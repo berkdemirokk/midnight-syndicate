@@ -8,10 +8,10 @@ const DIR: String = "res://assets/world/kits/street_fronts/"
 const SHOPS: PackedStringArray = ["cafe-front", "bookshop", "barber-shop", "florist", "pharmacy", "corner-shop"]
 const MANSIONS: PackedStringArray = ["town-mansion", "italianate-mansion", "second-empire-mansion"]
 const FILES: PackedStringArray = ["lod0", "lod1", "mirror"]
-## LOD0 cap, LOD1 and mirror copy (triangles, measured on the shipped GLBs with the configs in static_configs/).
-## The mansion LOD1 and mirror copies stop decimating near 2.4 to 3.1k (open window islands), so their caps are that.
-const SHOP_MAX_TRIS: Array = [6400, 720, 720]  ## florist and corner-shop stop decimating near 580 to 720 (no glass left at LOD1)
-const MANSION_MAX_TRIS: Array = [19500, 3100, 3100]
+## LOD0, LOD1 and mirror triangle caps: the budgets written in static_configs/*.json (lod0_max_tris, lod1_tris, mirror_tris).
+## The test is NOT loosened to match the shipped meshes: an overrun fails here until the decimation or the owner says otherwise.
+const SHOP_MAX_TRIS: Array = [6000, 600, 300]
+const MANSION_MAX_TRIS: Array = [16000, 2400, 900]
 const TRI_SLACK: float = 1.02  ## the decimator lands within a few per cent of its target
 const SURFACES_LOD0: int = 8
 const SURFACES_LOD1: int = 2

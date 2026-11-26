@@ -185,11 +185,13 @@ def orient(obj, pref):
     return front
 
 
-def drop_clutter(obj):
+def drop_clutter(obj, extra_materials=()):
     me = obj.data
     bm = bmesh.new()
     bm.from_mesh(me)
-    doomed = [f for f in bm.faces if mat_name(me, f.material_index).startswith(DROP_PREFIXES)]
+    # extra_materials: per-asset config "drop_materials" (roof flues and other props found by material name)
+    doomed = [f for f in bm.faces if mat_name(me, f.material_index).startswith(DROP_PREFIXES)
+              or mat_name(me, f.material_index) in extra_materials]
     bmesh.ops.delete(bm, geom=doomed, context="FACES")
     loose = [v for v in bm.verts if not v.link_faces]
     bmesh.ops.delete(bm, geom=loose, context="VERTS")
@@ -371,7 +373,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     obj = join_meshes(src, asset_id)
     front = orient(obj, cfg.get("front", "auto"))
-    drop_clutter(obj)
+    drop_clutter(obj, tuple(cfg.get("drop_materials", [])))
     set_sign_images(obj, cfg, cfg_dir)
     albedo, keep_tex = prepare_materials(obj, int(cfg.get("keep_textured", 6)))
     lod1_src = obj.copy()

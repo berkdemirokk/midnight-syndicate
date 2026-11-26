@@ -10265,14 +10265,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 5011,
+      "tris": 4641,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 562120,
-      "sha256": "82fd7e9cd15f17f68fada7c09a9e711f5ab7bd00e0882a1a085c9397cf3ffcf4",
+      "bytes": 542700,
+      "sha256": "88e730397217b3d9ea9493ecac7fcc7c1c3452b8a97c634d47d8308d6d6d3954",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Florist\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, signs repainted to Turkish, lod0 for the Ortakoy street fronts. Credit kept in asset.copyright."
+      "notes": "\"Florist\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, signs repainted to Turkish, roof flue removed (drop_materials), lod0 for the Ortakoy street fronts. Credit kept in asset.copyright."
     },
     {
       "id": "street_front_florist_lod1",
@@ -10282,14 +10282,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 714,
+      "tris": 676,
       "texture_sizes": {},
       "material_count": 1,
-      "bytes": 79320,
-      "sha256": "02dd4d08afe2e92b38202678f266810b1a262e13c6b5bdab6e6254811dc6b4ef",
+      "bytes": 75756,
+      "sha256": "3f7e4c91041ee7136b858f032366d53b983c67ff77d6673d81ef01be7eee6007",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Florist\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, signs repainted to Turkish, lod1 for the Ortakoy street fronts. Credit kept in asset.copyright."
+      "notes": "\"Florist\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: LOD1 decimated (glass lost), roof flue removed, for the Ortakoy street fronts. Credit kept in asset.copyright."
     },
     {
       "id": "vinish_pharmacy_source",
@@ -10605,14 +10605,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 714,
+      "tris": 676,
       "texture_sizes": {},
       "material_count": 1,
-      "bytes": 79324,
-      "sha256": "f7d1cec4d02c2277464868f948fd27b663474f352321c62d40e3cc09fff58d21",
+      "bytes": 75760,
+      "sha256": "96d4d441da44643e7dff071db7146ff13ee45a8893876a29367b31ec0516e483",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Florist\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, signs repainted to Turkish, mirror for the Ortakoy street fronts. Credit kept in asset.copyright."
+      "notes": "\"Florist\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: wet-road mirror copy, roof flue removed, for the Ortakoy street fronts. Credit kept in asset.copyright."
     },
     {
       "id": "street_front_pharmacy_mirror",

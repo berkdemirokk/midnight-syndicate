@@ -8,26 +8,26 @@
   "name": "bench_night_street",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 358,
-    "draw_calls_min": 293,
+    "draw_calls": 346,
+    "draw_calls_min": 281,
     "driver": "vulkan",
-    "fps": 466.741,
-    "frame_ms_avg": 2.143,
-    "frame_ms_p95": 2.84,
-    "frame_ms_p99": 3.411,
+    "fps": 446.781,
+    "frame_ms_avg": 2.238,
+    "frame_ms_p95": 3.276,
+    "frame_ms_p99": 4.563,
     "frames": 60,
-    "objects": 358,
+    "objects": 346,
     "os": "Windows",
-    "primitives": 318103,
+    "primitives": 306232,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 714.077,
+    "video_mem_mb": 714.052,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_f06593fb-43d-1/evidence/screens/ortakoy_benchmark/bench_night_street.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_f06593fb-43d-12/evidence/screens/ortakoy_benchmark/bench_night_street.png",
   "preset": "high",
   "scenario": "ortakoy_benchmark"
 }
