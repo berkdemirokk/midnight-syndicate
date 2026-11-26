@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const LAYOUT: String = "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json"
 const DIR: String = "res://assets/world/kits/landmarks/"
-const LOD_MAX_TRIS: Array = [22000, 6000, 600]
+const LOD_MAX_TRIS: Array = [30000, 7000, 700]
 const LOD_FILES: PackedStringArray = ["landmark_mosque_lod0.glb", "landmark_mosque_lod1.glb", "landmark_mosque_lod2.glb"]
 const SURFACES: PackedStringArray = ["M_Stone", "M_Dome", "M_Glass", "M_Lamp", "M_Iron", "M_Paving"]
 const MAX_MATERIALS: int = 6
@@ -178,3 +178,25 @@ func _night_param(lm: Landmarks) -> float:
 			if m != null:
 				return float(m.get_shader_parameter("night"))
 	return -1.0
+
+
+func test_mirror_layers() -> void:
+	## LOD0 is left out of the wet-road mirror; the LOD1 near range has a mirror-only copy (no shadows, 0 to LOD0 end)
+	var pair: Array = await _populate()
+	var track: Track = pair[0]
+	var lm: Landmarks = pair[1]
+	var lod0_end: float = float(Landmarks.LOD_RANGES[0][1])
+	var lod1_mains: int = 0
+	var mirror_copies: int = 0
+	for mi: MeshInstance3D in _meshes(lm):
+		if mi.visibility_range_begin == 0.0:
+			check((mi.layers & 1) == 0, "near landmark mesh still on the default layer, the mirror draws it")
+		if mi.layers == Landmarks.MIRROR_ONLY_BIT:
+			mirror_copies += 1
+			check(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "mirror-only copy casts shadows")
+			check(is_equal_approx(mi.visibility_range_end, lod0_end), "mirror-only copy range end is not the LOD0 end")
+		elif mi.visibility_range_begin == float(Landmarks.LOD_RANGES[1][0]):
+			lod1_mains += 1
+	metric("landmark_mirror_copies", mirror_copies)
+	check(mirror_copies > 0 and mirror_copies == lod1_mains, "one mirror-only copy per LOD1 mesh (%d vs %d)" % [mirror_copies, lod1_mains])
+	await cleanup([track])

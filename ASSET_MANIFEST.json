@@ -9342,14 +9342,14 @@
       "source_url": "",
       "license": "project-owned",
       "author": "project",
-      "tris": 0,
+      "tris": 26016,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 1124692,
-      "sha256": "bbf3e32b7b404c53afdce4e10cfcf05071c81b3c91d743c1710c60d94d16262d",
+      "bytes": 1546844,
+      "sha256": "5bf647692f5171157b72a0d1d03b4797bb4a2574544902fc991de88b9ffb1a9a",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "Waterfront mosque kit, original design, from assets_src/world/kit_landmarks/build_landmark.py, LOD0, vertex-colour baked AO (assets_src/pipeline/bake_vertex_ao.py)"
+      "notes": "Waterfront mosque kit, original design, pass 3, from assets_src/world/kit_landmarks/build_landmark.py, LOD0, vertex-colour baked AO (assets_src/pipeline/bake_vertex_ao.py)"
     },
     {
       "id": "landmark_mosque_lod1",
@@ -9359,14 +9359,14 @@
       "source_url": "",
       "license": "project-owned",
       "author": "project",
-      "tris": 0,
+      "tris": 6979,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 381888,
-      "sha256": "393a7b314532656d2fc2ad00c2e215770e6d2c4a51d839fd768e1f083a54cd24",
+      "bytes": 496484,
+      "sha256": "6137af3c8aa37ab5d0cd047cee6e14a41ba97330859a29956dcc6fb4879af364",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "Waterfront mosque kit, original design, from assets_src/world/kit_landmarks/build_landmark.py, LOD1, vertex-colour baked AO (assets_src/pipeline/bake_vertex_ao.py)"
+      "notes": "Waterfront mosque kit, original design, pass 3, from assets_src/world/kit_landmarks/build_landmark.py, LOD1, mirror-only copy made at runtime"
     },
     {
       "id": "landmark_mosque_lod2",
@@ -9375,15 +9375,15 @@
       "source": "generated:blender",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate team",
+      "author": "project",
       "tris": 576,
       "texture_sizes": {},
       "material_count": 4,
       "bytes": 35428,
-      "sha256": "243eb75492e829fa9d8015c5926d3d6bc7a796759cb4885fbc385efcf599abcb",
+      "sha256": "6b8e825d1bcd0541e20dcdec03136b4ac99f916dabfbc1f30b03cc34698c1671",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "Waterfront mosque kit, original design, from assets_src/world/kit_landmarks/build_landmark.py, LOD2 (detail pass)"
+      "notes": "Waterfront mosque kit, original design, pass 3, from assets_src/world/kit_landmarks/build_landmark.py, LOD2"
     },
     {
       "id": "event_banner_atlas",
