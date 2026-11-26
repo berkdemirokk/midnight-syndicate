@@ -8,26 +8,26 @@
   "name": "pack",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 391,
-    "draw_calls_min": 247,
+    "draw_calls": 479,
+    "draw_calls_min": 254,
     "driver": "vulkan",
-    "fps": 283.915,
-    "frame_ms_avg": 3.522,
-    "frame_ms_p95": 6.163,
-    "frame_ms_p99": 6.798,
+    "fps": 67.652,
+    "frame_ms_avg": 14.782,
+    "frame_ms_p95": 26.12,
+    "frame_ms_p99": 30.329,
     "frames": 60,
-    "objects": 13829,
+    "objects": 14499,
     "os": "Windows",
-    "primitives": 394828,
+    "primitives": 422508,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 564.056,
+    "video_mem_mb": 565.51,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/race_city/pack.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_2812458e-b03-6/evidence/screens/race_city/pack.png",
   "preset": "high",
   "scenario": "race_city"
 }
