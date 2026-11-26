@@ -54,7 +54,7 @@ var _probe := SphereShape3D.new()  ## trunk-and-crown-base clearance probe, radi
 
 
 ## Leaf tint per species (multiplies the atlas). Judas: muted blossom, the raw magenta glowed under the lamps. Cypress: its needles are painted almost black.
-const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72)}
+const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.6, 0.76, 0.5)}
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them
 
@@ -134,13 +134,11 @@ func _place() -> void:
 					s += _rng.randf_range(SPACING_MIN_M, SPACING_MAX_M)
 					continue
 				species = "cypress" if mix.has("cypress") else "street"
-			# A wide crown must not poke into a facade: try the next narrower species of this track, else skip the spot.
+			# A wide crown must not poke into a facade: the picked species keeps its weight, a spot that cannot take it is skipped.
 			if _crown_blocked(pos, float(CROWN_R_M.get(species, 1.5))):
-				species = _fit_species(pos, species, mix)
-				if species == "":
-					rejected["crown"] = int(rejected.get("crown", 0)) + 1
-					s += _rng.randf_range(SPACING_MIN_M, SPACING_MAX_M)
-					continue
+				rejected["crown"] = int(rejected.get("crown", 0)) + 1
+				s += _rng.randf_range(SPACING_MIN_M, SPACING_MAX_M)
+				continue
 			placements.append({"species": species, "pos": pos, "chunk": int(s / CHUNK_M),
 				"lateral": _track.get_lateral_offset(pos, s), "yaw": _rng.randf() * TAU,
 				"scale": _rng.randf_range(SPECIES[species].scale.x, SPECIES[species].scale.y)})
@@ -182,17 +180,6 @@ func _open_view(pos: Vector3, outward: Vector3) -> bool:
 		if space.intersect_ray(q).is_empty():
 			return true
 	return false
-
-
-## First species from the widest down that this track uses and whose crown fits the spot, "" when none does.
-## (Falling straight to cypress put three of four trees on the bogaz track in cypress.)
-func _fit_species(pos: Vector3, want: String, mix: Dictionary) -> String:
-	var order: Array[String] = ["plane", "judas", "street", "cypress"]
-	for i: int in range(maxi(order.find(want), 0) + 1, order.size()):
-		var sp: String = order[i]
-		if mix.has(sp) and not _crown_blocked(pos, float(CROWN_R_M.get(sp, 1.5))):
-			return sp
-	return ""
 
 
 ## True when static geometry (a facade, a balcony, a roof edge) is inside the crown's reach at crown height.

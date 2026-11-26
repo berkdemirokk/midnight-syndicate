@@ -8,8 +8,8 @@ const TRACKS: Dictionary = {
 }
 const DIR: String = "res://assets/world/kits/trees/"
 const SPECIES: PackedStringArray = ["plane", "judas", "cypress", "street"]
-const LOD0_MAX_TRIS: int = 6000
-const LOD1_MAX_TRIS: int = 1400
+const LOD0_MAX_TRIS: int = 3500
+const LOD1_MAX_TRIS: int = 900
 
 
 func _tris(mesh: Mesh) -> int:
@@ -100,14 +100,19 @@ func test_species_mix_follows_track() -> void:
 	var bogaz: Array = await _populate("bogaz")
 	for p: Dictionary in (bogaz[1] as Greenery).placements:
 		check(["judas", "cypress", "plane"].has(p.species), "bogaz tree %s not in its mix" % p.species)
-	metric("bogaz_species", (bogaz[1] as Greenery).species_counts())
+	var bc: Dictionary = (bogaz[1] as Greenery).species_counts()
+	metric("bogaz_species", bc)
+	# The weights are picked per spot; crown rejections thin planes, so judas (the heaviest weight) must still lead.
+	check(int(bc.get("judas", 0)) >= int(bc.get("cypress", 0)) and int(bc.get("judas", 0)) >= int(bc.get("plane", 0)), "bogaz: judas must lead the mix, got %s" % str(bc))
 	var nodes_b: Array[Node] = [bogaz[0]]
 	cleanup(nodes_b)
 	await frames(2)
 	var maslak: Array = await _populate("maslak")
 	for p: Dictionary in (maslak[1] as Greenery).placements:
 		check(["street", "plane"].has(p.species), "maslak tree %s not in its mix" % p.species)
-	metric("maslak_species", (maslak[1] as Greenery).species_counts())
+	var mc: Dictionary = (maslak[1] as Greenery).species_counts()
+	metric("maslak_species", mc)
+	check(int(mc.get("street", 0)) > int(mc.get("plane", 0)), "maslak: street must lead the mix, got %s" % str(mc))
 	var nodes_m: Array[Node] = [maslak[0]]
 	cleanup(nodes_m)
 	await frames(2)

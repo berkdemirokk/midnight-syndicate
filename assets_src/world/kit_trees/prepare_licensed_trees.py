@@ -28,16 +28,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 SRC_DIR = os.path.join(REPO, "assets_src", "third_party", "vinish_env")
 OUT_DIR = os.path.join(REPO, "game", "assets", "world", "kits", "trees")
-TRI_LIMIT = {0: 6000, 1: 1400, 2: 4}
+TRI_LIMIT = {0: 3500, 1: 900, 2: 4}
 RENDER_PX = 512
 
 SPECIES = {
     # target_h: height in metres after scaling (greenery draws 0.9-1.15 x around the plant's street size)
     # bark0 / bark1: bark triangle budget at LOD0 / LOD1; keep1: share of leaf cards kept at LOD1
     "plane": dict(src="plane-tree.glb", title="Plane Tree", target_h=12.0, drop_mats=("Seed",), drop_objs=(),
-                  bark0=4200, bark1=600, keep1=0.5, seed=11),
+                  bark0=2000, bark1=400, keep1=0.3, seed=11),
     "judas": dict(src="magnolia-tree.glb", title="Magnolia Tree", target_h=5.6, drop_mats=(), drop_objs=(),
-                  bark0=2600, bark1=500, keep1=0.6, seed=23),
+                  bark0=2500, bark1=350, keep1=0.5, seed=23),
     "cypress": dict(src="italian-cypress.glb", title="Italian Cypress", target_h=10.0, drop_mats=(), drop_objs=(),
                     bark0=900, bark1=300, keep1=0.4, seed=37),
     "street": dict(src="young-staked-tree.glb", title="Young Staked Tree", target_h=5.0, drop_mats=(),
