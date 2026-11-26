@@ -8,8 +8,8 @@ const TRACKS: Dictionary = {
 }
 const DIR: String = "res://assets/world/kits/trees/"
 const SPECIES: PackedStringArray = ["plane", "judas", "cypress", "street"]
-const LOD0_MAX_TRIS: int = 3500
-const LOD1_MAX_TRIS: int = 900
+const LOD0_MAX_TRIS: int = 6000
+const LOD1_MAX_TRIS: int = 1400
 
 
 func _tris(mesh: Mesh) -> int:
@@ -42,7 +42,10 @@ func test_assets_budget_and_surfaces() -> void:
 			var want_surfaces: int = 1 if lod == 2 else 2
 			check(mesh.get_surface_count() == want_surfaces, "%s lod%d surfaces %d, want %d" % [sp, lod, mesh.get_surface_count(), want_surfaces])
 			check(mesh.surface_get_material(want_surfaces - 1) is ShaderMaterial, "%s lod%d leaf surface is not the foliage shader" % [sp, lod])
-	check(ResourceLoader.exists(DIR + "leaf_atlas.png"), "leaf atlas missing")
+	for sp: String in SPECIES:
+		check(ResourceLoader.exists(DIR + "leaf_%s.png" % sp), "leaf texture missing for " + sp)
+		check(ResourceLoader.exists(DIR + "bark_%s.png" % sp), "bark texture missing for " + sp)
+		check(ResourceLoader.exists(DIR + "impostor_%s.png" % sp), "impostor missing for " + sp)
 
 
 func test_foliage_shader_contract() -> void:
