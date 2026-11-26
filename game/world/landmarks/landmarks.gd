@@ -15,7 +15,9 @@ const EDGE_LAT_M: float = -13.0  ## lateral of the quay's landward edge: the sea
 const CC0_DIR: String = "res://assets/textures/cc0/"
 const WORLD_LAYER: int = 1  ## buildings and static geometry, as Greenery and rain
 const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: the planar mirror leaves it out (PlanarReflection.excluded_layers)
-const MIRROR_ONLY_BIT: int = 1 << 3  ## mirror-only copy of LOD1: only the planar mirror's cull mask includes it
+## mirror-only copy of LOD1: only the planar mirror's cull mask includes it. Not CarLod's bit 3: the car fill and rim
+## lights see bit 3 (race_scene CAR_LIGHT_MASK), so a copy on bit 3 would be lit like a car.
+const MIRROR_ONLY_BIT: int = 1 << 5
 const HALL_CENTRE_LOCAL: Vector3 = Vector3(0.0, 8.0, -18.0)  ## local (Godot) centre of the prayer hall, at the walls' mid-height
 const WARM: Color = Color(1.0, 0.64, 0.3)  ## sodium floodlight gold (0.74, 0.46 read as cold white on pale stone)
 
@@ -23,7 +25,7 @@ const WARM: Color = Color(1.0, 0.64, 0.3)  ## sodium floodlight gold (0.74, 0.46
 const MATERIALS: Dictionary = {
 	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 0.85, "course": 0.0, "tex": "sandstone_blocks_08", "tile": 2.6, "glow_color": Color(1.0, 0.74, 0.46)},
 	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.3, "glow_color": WARM},
-	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 2.4, "flood": 0.0, "glow_color": Color(1.0, 0.7, 0.35)},
+	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 1.8, "flood": 0.0, "glow_color": Color(1.0, 0.7, 0.35)},
 	"M_Lamp": {"base": Color(1.0, 0.88, 0.6), "rough": 0.3, "metal": 0.0, "glow": 6.0, "flood": 0.0, "glow_color": Color(1.0, 0.85, 0.55)},
 	"M_Iron": {"base": Color(0.1, 0.1, 0.11), "rough": 0.4, "metal": 0.8, "glow": 0.0, "flood": 0.1, "glow_color": WARM},
 	"M_Paving": {"tex": "marble_01", "tile": 3.0, "base": Color(0.78, 0.76, 0.72), "rough": 0.25, "metal": 0.0, "glow": 0.0, "flood": 0.25, "glow_color": WARM},
@@ -50,6 +52,13 @@ func setup(track: Track) -> void:
 	_add_collider()
 	_add_lights()
 	set_night(_night)
+
+
+func _process(_delta: float) -> void:
+	# The current camera (chase, replay, capture) must not draw the mirror-only copy; the mirror camera is not current.
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam != null:
+		cam.cull_mask &= ~MIRROR_ONLY_BIT
 
 
 ## 0 day, 1 night. Emission and the two OmniLights follow it.
@@ -135,7 +144,7 @@ func _box(body: StaticBody3D, size: Vector3, at: Vector3) -> void:
 
 ## Two real lights in total: the road-side flood over the square and the sea-side flood on the back of the hall.
 func _add_lights() -> void:
-	_lights.append(_light("FrontFlood", Vector3(0.0, 6.0, -4.0), 46.0))
+	_lights.append(_light("FrontFlood", Vector3(0.0, 9.0, -1.5), 46.0))  ## was (0, 6, -4): 2 m from the portico arches, burnt them out
 	_lights.append(_light("SeaFlood", Vector3(0.0, 10.0, -36.0), 40.0))
 
 

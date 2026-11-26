@@ -9342,14 +9342,14 @@
       "source_url": "",
       "license": "project-owned",
       "author": "project",
-      "tris": 26016,
+      "tris": 21676,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 1546844,
-      "sha256": "5bf647692f5171157b72a0d1d03b4797bb4a2574544902fc991de88b9ffb1a9a",
+      "bytes": 1422816,
+      "sha256": "427e7442052a1d70d27e93af1fd0ae13158169fa573e8b4669724d11ed34cc8b",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "Waterfront mosque kit, original design, pass 3, from assets_src/world/kit_landmarks/build_landmark.py, LOD0, vertex-colour baked AO (assets_src/pipeline/bake_vertex_ao.py)"
+      "notes": "Waterfront mosque kit, original design, pass 3 review fixes, from assets_src/world/kit_landmarks/build_landmark.py, LOD0, vertex-colour baked AO (assets_src/pipeline/bake_vertex_ao.py, cell 10 m)"
     },
     {
       "id": "landmark_mosque_lod1",
@@ -9359,14 +9359,14 @@
       "source_url": "",
       "license": "project-owned",
       "author": "project",
-      "tris": 6979,
+      "tris": 5749,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 496484,
-      "sha256": "6137af3c8aa37ab5d0cd047cee6e14a41ba97330859a29956dcc6fb4879af364",
+      "bytes": 409356,
+      "sha256": "8d92493fa5dccf3bc781866eba1dfd7410da9e393afb2015b74e61fb5298fea6",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "Waterfront mosque kit, original design, pass 3, from assets_src/world/kit_landmarks/build_landmark.py, LOD1, mirror-only copy made at runtime"
+      "notes": "Waterfront mosque kit, original design, pass 3 review fixes, from assets_src/world/kit_landmarks/build_landmark.py, LOD1, no AO subdivision"
     },
     {
       "id": "landmark_mosque_lod2",

@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const LAYOUT: String = "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json"
 const DIR: String = "res://assets/world/kits/landmarks/"
-const LOD_MAX_TRIS: Array = [30000, 7000, 700]
+const LOD_MAX_TRIS: Array = [22000, 6000, 600]
 const LOD_FILES: PackedStringArray = ["landmark_mosque_lod0.glb", "landmark_mosque_lod1.glb", "landmark_mosque_lod2.glb"]
 const SURFACES: PackedStringArray = ["M_Stone", "M_Dome", "M_Glass", "M_Lamp", "M_Iron", "M_Paving"]
 const MAX_MATERIALS: int = 6
@@ -199,4 +199,12 @@ func test_mirror_layers() -> void:
 			lod1_mains += 1
 	metric("landmark_mirror_copies", mirror_copies)
 	check(mirror_copies > 0 and mirror_copies == lod1_mains, "one mirror-only copy per LOD1 mesh (%d vs %d)" % [mirror_copies, lod1_mains])
+	# the copy's bit is not a car light bit, is in the mirror's cull mask and is kept out of the current camera
+	check(Landmarks.MIRROR_ONLY_BIT & RaceScene.CAR_LIGHT_MASK == 0, "landmark mirror copy is lit by the car fill and rim lights")
+	check(Landmarks.MIRROR_ONLY_BIT & PlanarReflection.new().excluded_layers == 0, "planar mirror leaves the landmark copy out")
+	var cam := Camera3D.new()
+	track.add_child(cam)
+	cam.make_current()
+	await frames(2)
+	check(cam.cull_mask & Landmarks.MIRROR_ONLY_BIT == 0, "current camera still draws the landmark mirror copy")
 	await cleanup([track])

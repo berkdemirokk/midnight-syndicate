@@ -18,9 +18,9 @@ Frame (Blender metres, Z up; the glTF export turns Z into Godot Y, Blender Y int
   Quay top at Z 0.15 (the road kerbs sit at 0.15), the seaward steps run down to the water at Z -1.2.
 
 Output (game/assets/world/kits/landmarks/):
-  landmark_mosque_lod0.glb  <= 30 000 tris after AO subdivision, one surface per material name
-  landmark_mosque_lod1.glb  <= 7 000 tris
-  landmark_mosque_lod2.glb  <= 700 tris
+  landmark_mosque_lod0.glb  <= 22 000 tris after AO subdivision, one surface per material name
+  landmark_mosque_lod1.glb  <= 6 000 tris
+  landmark_mosque_lod2.glb  <= 600 tris
   landmark_mosque_report.json  triangle counts per LOD and material
 
 Materials (names are read by game/world/landmarks/landmarks.gd):
@@ -46,7 +46,7 @@ sys.path.insert(0, os.path.join(REPO, "assets_src", "pipeline"))
 import bake_vertex_ao as ao  # noqa: E402
 
 # baked ambient occlusion (vertex colour) per LOD: grid cell size in m, None = no subdivision (LOD1 budget is tight)
-AO_CELL = {0: 5.5, 1: None}
+AO_CELL = {0: 10.0, 1: None}
 
 MATS = ["M_Stone", "M_Dome", "M_Glass", "M_Lamp", "M_Iron", "M_Paving"]
 STONE, DOME, GLASS, LAMP, IRON, PAVE = range(6)
@@ -222,7 +222,8 @@ class Part:
             prof, steps, fancy = PROF_BIG[detail], {0: 8, 1: 5}[detail], detail == 0
         axis = fr.at(0.0, 0.5 * h, GLASS_OFF)
         self.poly([fr.at(u, v, GLASS_OFF) for u, v in arch_loop(w, h, steps)], GLASS, fr.n3)
-        self.surround(fr, lambda g: arch_loop(w, h, steps, g), prof, axis)
+        if not (small and detail == 1):  # LOD1 budget: the small openings are a glass pane only
+            self.surround(fr, lambda g: arch_loop(w, h, steps, g), prof, axis)
         if not small:
             self.lbox(fr, -(w / 2 + 0.6), w / 2 + 0.6, -0.36, -0.12, 0.0, 0.6, STONE)  # sill
         if fancy:
@@ -247,7 +248,8 @@ class Part:
         n = {0: 12, 1: 6}[detail]
         axis = fr.at(0.0, cv, GLASS_OFF)
         self.poly([fr.at(u, v, GLASS_OFF) for u, v in circle_pts(r, n, cv)], GLASS, fr.n3)
-        self.surround(fr, lambda g: circle_pts(r + g, n, cv), PROF_OCULUS[detail], axis)
+        if detail == 0:  # LOD1 budget: the oculi are a glass disc only
+            self.surround(fr, lambda g: circle_pts(r + g, n, cv), PROF_OCULUS[detail], axis)
         if detail == 0:
             self.band(fr, circle_pts(0.5 * r, n, cv), circle_pts(0.62 * r, n, cv), GLASS_OFF + 0.09)
 

@@ -11,23 +11,23 @@
     "draw_calls": 373,
     "draw_calls_min": 330,
     "driver": "vulkan",
-    "fps": 321.555,
-    "frame_ms_avg": 3.11,
-    "frame_ms_p95": 5.244,
-    "frame_ms_p99": 6.502,
+    "fps": 242.594,
+    "frame_ms_avg": 4.122,
+    "frame_ms_p95": 6.031,
+    "frame_ms_p99": 7.191,
     "frames": 60,
     "objects": 17371,
     "os": "Windows",
-    "primitives": 267588,
+    "primitives": 265128,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 610.211,
+    "video_mem_mb": 610.035,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_f06593fb-43d-4/evidence/screens/landmark_demo/landmark_night_approach150.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_f06593fb-43d-6/evidence/screens/landmark_demo/landmark_night_approach150.png",
   "preset": "high",
   "scenario": "landmark_demo"
 }
