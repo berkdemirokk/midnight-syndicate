@@ -8,26 +8,26 @@
   "name": "bench_night_gameplay",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 409,
-    "draw_calls_min": 321,
+    "draw_calls": 401,
+    "draw_calls_min": 318,
     "driver": "vulkan",
-    "fps": 277.698,
-    "frame_ms_avg": 3.601,
-    "frame_ms_p95": 4.889,
-    "frame_ms_p99": 7.082,
+    "fps": 330.877,
+    "frame_ms_avg": 3.022,
+    "frame_ms_p95": 4.098,
+    "frame_ms_p99": 4.598,
     "frames": 60,
-    "objects": 18639,
+    "objects": 18595,
     "os": "Windows",
-    "primitives": 349844,
+    "primitives": 358182,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 615.463,
+    "video_mem_mb": 614.764,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/ortakoy_benchmark/bench_night_gameplay.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/bld2/evidence/screens/ortakoy_benchmark/bench_night_gameplay.png",
   "preset": "high",
   "scenario": "ortakoy_benchmark"
 }
