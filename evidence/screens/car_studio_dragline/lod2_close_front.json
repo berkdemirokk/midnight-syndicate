@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.96,
+  "luma_min": 0.0,
+  "name": "lod2_close_front",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 43,
+    "draw_calls_min": 43,
+    "driver": "vulkan",
+    "fps": 1105.257,
+    "frame_ms_avg": 0.905,
+    "frame_ms_p95": 0.958,
+    "frame_ms_p99": 1.158,
+    "frames": 60,
+    "objects": 43,
+    "os": "Windows",
+    "primitives": 14766,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 494.319,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-fleetA/evidence/screens/car_studio_dragline/lod2_close_front.png",
+  "preset": "high",
+  "scenario": "car_studio_dragline"
+}

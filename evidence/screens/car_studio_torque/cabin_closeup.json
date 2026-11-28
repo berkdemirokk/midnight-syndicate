@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "cabin_closeup",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 48,
+    "draw_calls_min": 48,
+    "driver": "vulkan",
+    "fps": 688.523,
+    "frame_ms_avg": 1.452,
+    "frame_ms_p95": 1.733,
+    "frame_ms_p99": 1.754,
+    "frames": 60,
+    "objects": 48,
+    "os": "Windows",
+    "primitives": 144091,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 492.048,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-fleetA/evidence/screens/car_studio_torque/cabin_closeup.png",
+  "preset": "high",
+  "scenario": "car_studio_torque"
+}
