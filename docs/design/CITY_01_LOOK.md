@@ -309,8 +309,17 @@ Captures: `evidence/screens/city_districts/` (`waterfront_stacks_line.png` new, 
 - Light counts: the test build reports 156 built and 13 dropped; the capture build prints 67 to 68 dropped. Both read `report["dropped"]` from the same budget code. Cause not found (the capture and the test build the scene differently); not reconciled.
 - Downtown collider move is a fixed 1.5 m shift, not the per-sample building line; the mesh does not move. This is the requested collider-only fix.
 
-## Neon Wharf kit pass (wharf3d)
-- Kit: `assets_src/world/kit_wharf/build_wharf.py` (procedural Blender, no downloads) exports crate stack, steam vent, neon totem and cable reel with `_lod1` files to `game/assets/world/wharf_kit/`.
-- Placement: `_dress_wharf` in `city_builder.gd`, waterfront land side, through `_dress_at`. Committed spacing gives 15 pieces on City 01 (test_wharf_kit).
-- Capture (city_districts, night, High, RTX 5060 Ti): `evidence/screens/before_after_wharf3d/` (waterfront_lot, waterfront, waterfront_stacks_line, waterfront_harbour). Read and judged: the kit is NOT visible in these four frames. Only a faint magenta totem glow in `waterfront` and `waterfront_lot`. Draw calls unchanged (148) in waterfront_lot.
-- Not done: street-level read of the kit (pieces are too sparse, the land-side corridor rejects most candidate spots on walk and box rules), roller shutters, fire escapes, signage frames, lit shop interiors, sunset capture, perf JSON review on the whole track.
+## Neon Wharf kit pass (wharf3d): kit-only spike, not a finished look
+- Kit: `assets_src/world/kit_wharf/build_wharf.py` (procedural Blender, no downloads) exports crate stack, steam vent, neon totem and cable reel with `_lod1` files to `game/assets/world/wharf_kit/`. Records in ASSET_MANIFEST.json (licence `project-owned`, source `procedural, build_wharf.py`).
+- Materials: the first kit used names that were not in any materials.json, so every piece rendered as the magenta fallback (the test `test_city_01` caught it). The kit now uses existing library names: `M_Wood_Planks`, `M_Wood_Dark`, `M_Metal_Grey`, `M_Metal_Rusty`, `M_Metal_Dark`, `M_Neon_Magenta`, `M_Neon_Cyan`, `M_Rubber`. Test `test_city_01` 11 of 11 with 0 unbound.
+- Placement: `_dress_wharf` in `city_builder.gd`, waterfront land side, through `_dress_at`. Committed spacing gives 15 pieces on City 01 (crate stacks 4, vents 6, totems 3, reels 2). Most candidates are rejected on the walk and box rules.
+- Capture (city_districts, night, High preset, RTX 5060 Ti, rain on): `evidence/screens/before_after_wharf3d/`. BEFORE is base 0e37938 (no kit). AFTER is wp/wharf3d with the material fix.
+  - `waterfront_harbour`: the neon totem reads as a lit sign with a magenta and a cyan ring, and one crate stack is visible past the lamp. The rest of the frame is unchanged. This is the only clear visible change.
+  - `waterfront_lot`, `waterfront_stacks_line`, `waterfront`, `establishing_60m`: the kit is not visible at street level in these frames. Judged: no visible change beyond the harbour totem.
+- Measured draw calls and primitives (city_districts perf probe, 300 frames, same scenario, dev PC only):
+  - `waterfront_harbour`: 175 to 181 draw calls, 144946 to 146962 primitives.
+  - `waterfront_lot`: 148 to 148 draw calls, 82747 primitives unchanged.
+  - `waterfront_stacks_line`: 141 to 141, primitives unchanged.
+  - The fps and frame-time values in the probe JSON differ between runs by more than the kit changes; they are not a usable before and after comparison and are not reported as a gain.
+- Not done (owner decision or next pass): roller shutters, fire escapes, signage frames with invented names, lit shop interiors, sunset capture, a corridor-aware placement pass that finds more street-level slots, a whole-track race_city perf JSON, and a check of lamp reflections on the wet road against BEFORE. No downloads were needed for any of this.
+- Verdict: the kit improves one frame and adds about 6 draw calls at the harbour. It does not meet the brief's street-level goal. Do not describe it as the Neon Wharf look.
