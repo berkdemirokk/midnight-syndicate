@@ -1,0 +1,264 @@
+{
+ "car_id": "kestrel_apex",
+ "source": "assets_src/third_party/vinish_cars/incoming2/gt-race-supercar.glb",
+ "lod0": {
+  "tris": 86624,
+  "tris_by_node": {
+   "body": 25433,
+   "brake_FL": 2277,
+   "brake_FR": 2277,
+   "brake_RL": 2215,
+   "brake_RR": 2215,
+   "col_body": 90,
+   "exhaust": 3864,
+   "glass": 4046,
+   "interior": 7786,
+   "lights_front": 788,
+   "lights_rear": 752,
+   "plate_rear": 2,
+   "trim": 17222,
+   "underbody": 1750,
+   "wheel_FL": 3980,
+   "wheel_FR": 3980,
+   "wheel_RL": 3974,
+   "wheel_RR": 3973
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_Lens",
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Carbon",
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 23,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Carbon",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_Lens",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 13,
+  "box": [
+   [
+    -1.072460651397705,
+    -2.28664493560791,
+    0.0002213120460510254
+   ],
+   [
+    1.072460651397705,
+    2.319999933242798,
+    1.2999999523162842
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 2
+ },
+ "lod1": {
+  "tris": 22949,
+  "tris_by_node": {
+   "body": 6355,
+   "col_body": 90,
+   "glass": 808,
+   "interior": 3894,
+   "lights_front": 482,
+   "lights_rear": 376,
+   "trim": 7765,
+   "wheel_FL": 796,
+   "wheel_FR": 796,
+   "wheel_RL": 794,
+   "wheel_RR": 793
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 14,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.0742721557617188,
+    -2.283710241317749,
+    -0.0015407800674438477
+   ],
+   [
+    1.0742721557617188,
+    2.319999933242798,
+    1.2999999523162842
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 5756,
+  "tris_by_node": {
+   "body": 2518,
+   "col_body": 90,
+   "glass": 283,
+   "lights_rear": 60,
+   "trim": 1682,
+   "wheel_FL": 281,
+   "wheel_FR": 281,
+   "wheel_RL": 280,
+   "wheel_RR": 281
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 8,
+  "materials": [
+   "M_Glass",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 5,
+  "box": [
+   [
+    -1.0660561323165894,
+    -2.283700466156006,
+    -0.010085761547088623
+   ],
+   [
+    1.0685049295425415,
+    2.319999933242798,
+    1.2999999523162842
+   ]
+  ],
+  "stray_verts_moved": {
+   "body": 6,
+   "trim": 37
+  },
+  "tail_pipes": 0
+ }
+}
