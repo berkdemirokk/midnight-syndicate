@@ -321,5 +321,6 @@ Captures: `evidence/screens/city_districts/` (`waterfront_stacks_line.png` new, 
   - `waterfront_lot`: 148 to 148 draw calls, 82747 primitives unchanged.
   - `waterfront_stacks_line`: 141 to 141, primitives unchanged.
   - The fps and frame-time values in the probe JSON differ between runs by more than the kit changes; they are not a usable before and after comparison and are not reported as a gain.
-- Not done (owner decision or next pass): roller shutters, fire escapes, signage frames with invented names, lit shop interiors, sunset capture, a corridor-aware placement pass that finds more street-level slots, a whole-track race_city perf JSON, and a check of lamp reflections on the wet road against BEFORE. No downloads were needed for any of this.
+- Wet-road lamp reflections in `waterfront_lot`: checked on the sheet, the same in BEFORE and AFTER.
+- Not done (owner decision or next pass): roller shutters, fire escapes, signage frames with invented names, lit shop interiors, sunset capture, a corridor-aware placement pass that finds more street-level slots, and a whole-track race_city perf JSON. No downloads were needed for any of this.
 - Verdict: the kit improves one frame and adds about 6 draw calls at the harbour. It does not meet the brief's street-level goal. Do not describe it as the Neon Wharf look.
