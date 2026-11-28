@@ -27,7 +27,7 @@ Daylight clean-ups (each a preset field, all restored at night from values store
 
 - Road detail (wet_asphalt.gdshader, `dry_detail`, all hours): manhole covers (one per 40 m cell, about a third of the cells) and
   hairline cracks (contour lines of a slow noise, line width widened by `fwidth` so distance does not shimmer). Both are
-  ALU only, no texture or pass added. Measured effect at the chase camera is small (road luminance moves by under 1 level).
+  ALU only, no texture or pass added. Not visible at the chase camera in the before/after captures (`evidence/screens/before_after_lightgrade/`, no manhole in frame); GPU cost NOT measured (the harness timer is CPU-paced at about 300 fps). Merge gated on a GPU-timed measurement. Road luminance has no numeric claim: run-to-run traffic moves the same crop by more than the shader does (see `measure.json`).
 - `crown_scale`: the LED crown strips (`LedCrowns`) on tall towers are hidden at day and sunset (they read as floating
   wireframe lines against a lit sky).
 - `container_albedo`: shipping containers and red newspaper boxes (`M_Container_*`, `M_Metal_Red`) are darkened, a flat

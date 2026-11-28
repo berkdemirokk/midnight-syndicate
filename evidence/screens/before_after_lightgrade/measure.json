@@ -1,0 +1,151 @@
+{
+ "machine": "dev PC, NVIDIA GeForce RTX 5060 Ti, Windows 11 (not a phone)",
+ "method": "tod_tracks capture, one chase shot 10 s after GO per track and time of day, preset high, 1920x1080; frame times are the harness wall-clock over 60 frames (CPU-side pacing, not a GPU timer); road_Y is mean luma of the fixed lower-centre crop (x 30-70%, y 80-97%) of the same frame",
+ "caveat": "traffic and car position are not deterministic between runs, so road_Y differences of a few levels are run-to-run noise, not shader effect",
+ "shots": {
+  "city_day": {
+   "before_0e37938": {
+    "frame_ms_avg": 3.46,
+    "frame_ms_p95": 4.684,
+    "draw_calls": 381,
+    "primitives": 349257,
+    "road_Y": 53.37
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.195,
+    "frame_ms_p95": 4.231,
+    "draw_calls": 381,
+    "primitives": 349257,
+    "road_Y": 53.39
+   }
+  },
+  "city_sunset": {
+   "before_0e37938": {
+    "frame_ms_avg": 3.869,
+    "frame_ms_p95": 4.9,
+    "draw_calls": 398,
+    "primitives": 355740,
+    "road_Y": 9.42
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.775,
+    "frame_ms_p95": 4.944,
+    "draw_calls": 398,
+    "primitives": 355740,
+    "road_Y": 9.23
+   }
+  },
+  "city_night": {
+   "before_0e37938": {
+    "frame_ms_avg": 4.167,
+    "frame_ms_p95": 5.387,
+    "draw_calls": 424,
+    "primitives": 406841,
+    "road_Y": 23.71
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.958,
+    "frame_ms_p95": 5.456,
+    "draw_calls": 425,
+    "primitives": 407253,
+    "road_Y": 23.42
+   }
+  },
+  "maslak_day": {
+   "before_0e37938": {
+    "frame_ms_avg": 3.31,
+    "frame_ms_p95": 4.451,
+    "draw_calls": 326,
+    "primitives": 310200,
+    "road_Y": 63.49
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.504,
+    "frame_ms_p95": 5.228,
+    "draw_calls": 326,
+    "primitives": 310200,
+    "road_Y": 65.22
+   }
+  },
+  "maslak_sunset": {
+   "before_0e37938": {
+    "frame_ms_avg": 3.565,
+    "frame_ms_p95": 4.93,
+    "draw_calls": 331,
+    "primitives": 307028,
+    "road_Y": 7.87
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.95,
+    "frame_ms_p95": 6.894,
+    "draw_calls": 331,
+    "primitives": 307369,
+    "road_Y": 7.93
+   }
+  },
+  "maslak_night": {
+   "before_0e37938": {
+    "frame_ms_avg": 4.502,
+    "frame_ms_p95": 5.674,
+    "draw_calls": 366,
+    "primitives": 368747,
+    "road_Y": 7.76
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.702,
+    "frame_ms_p95": 4.624,
+    "draw_calls": 362,
+    "primitives": 367820,
+    "road_Y": 7.0
+   }
+  },
+  "bogaz_day": {
+   "before_0e37938": {
+    "frame_ms_avg": 3.243,
+    "frame_ms_p95": 4.294,
+    "draw_calls": 300,
+    "primitives": 333429,
+    "road_Y": 102.18
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 2.975,
+    "frame_ms_p95": 3.914,
+    "draw_calls": 300,
+    "primitives": 333293,
+    "road_Y": 92.25
+   }
+  },
+  "bogaz_sunset": {
+   "before_0e37938": {
+    "frame_ms_avg": 3.533,
+    "frame_ms_p95": 4.351,
+    "draw_calls": 310,
+    "primitives": 339112,
+    "road_Y": 28.37
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.732,
+    "frame_ms_p95": 5.001,
+    "draw_calls": 310,
+    "primitives": 339112,
+    "road_Y": 31.33
+   }
+  },
+  "bogaz_night": {
+   "before_0e37938": {
+    "frame_ms_avg": 8.211,
+    "frame_ms_p95": 5.716,
+    "draw_calls": 357,
+    "primitives": 383782,
+    "road_Y": 10.21
+   },
+   "after_a5895ea": {
+    "frame_ms_avg": 3.761,
+    "frame_ms_p95": 4.852,
+    "draw_calls": 352,
+    "primitives": 381835,
+    "road_Y": 10.84
+   }
+  }
+ }
+}
