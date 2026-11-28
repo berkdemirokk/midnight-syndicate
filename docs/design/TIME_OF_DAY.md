@@ -25,6 +25,9 @@ Tunnel strips, traffic signals and road paint keep their light at every hour.
 
 Daylight clean-ups (each a preset field, all restored at night from values stored in meta):
 
+- Road detail (wet_asphalt.gdshader, `dry_detail`, all hours): manhole covers (one per 40 m cell, about a third of the cells) and
+  hairline cracks (contour lines of a slow noise, line width widened by `fwidth` so distance does not shimmer). Both are
+  ALU only, no texture or pass added. Measured effect at the chase camera is small (road luminance moves by under 1 level).
 - `crown_scale`: the LED crown strips (`LedCrowns`) on tall towers are hidden at day and sunset (they read as floating
   wireframe lines against a lit sky).
 - `container_albedo`: shipping containers and red newspaper boxes (`M_Container_*`, `M_Metal_Red`) are darkened, a flat

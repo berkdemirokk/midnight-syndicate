@@ -118,6 +118,21 @@ void fragment() {
 	float grate = step(hash12(gcell + 29.0), 0.15) * dd;
 	tone *= 1.0 - grate * (disc * (0.55 - 0.3 * bars) + 0.3 * rim);
 
+	// Manhole covers: one per 40 m cell in about a third of the cells, a lighter lid with a dark seating ring.
+	vec2 mcell = floor(wp / 40.0);
+	vec2 md = (fract(wp / 40.0) - 0.5) * 40.0 - (vec2(hash12(mcell + 31.0), hash12(mcell + 37.0)) - 0.5) * 26.0;
+	float ml = length(md);
+	float mring = smoothstep(0.40, 0.43, ml) * (1.0 - smoothstep(0.48, 0.52, ml));
+	float mlid = (1.0 - smoothstep(0.38, 0.40, ml)) * (1.0 - 0.6 * smoothstep(0.1, 0.36, ml));
+	float manhole = step(hash12(mcell + 41.0), 0.35) * dd;
+	tone *= 1.0 + manhole * (mlid * 0.05 - mring * 0.2);
+	// Hairline cracks: thin dark contour lines of a slow noise, only on a third of the road. The line width is
+	// widened by the screen derivative so distant cracks average out instead of shimmering.
+	float cn = vnoise(wp / 6.0 + vec2(13.0, 7.0));
+	float cw = max(0.018, fwidth(cn) * 1.5);
+	float crack = (1.0 - smoothstep(0.0, cw, abs(cn - 0.5))) * smoothstep(0.55, 0.8, vnoise(wp / 19.0 + 5.0)) * dd;
+	tone *= 1.0 - 0.3 * crack;
+
 	// Damp asphalt: darker, a little glossy. Groove: darker and smoother.
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
 	vec3 col = alb.rgb * tint.rgb * mix(1.0, 0.3, damp);
