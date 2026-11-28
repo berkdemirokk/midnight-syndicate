@@ -71,6 +71,36 @@ const CARS: Array[Dictionary] = [
 		"len": 4.652, "width": 2.096, "height": 1.40,  # source GLB bounding box (metres), electric-super-gt.glb
 		"axle": 1.46, "front_r": 0.345, "rear_r": 0.345, "wheelbase": 2.92,
 	},
+	{
+		"id": "arden_tempest", "scene": "res://vehicles/arden_tempest/arden_tempest.tscn",
+		"spec": "res://vehicles/specs/arden_tempest.tres", "name": "Arden Tempest",
+		"len": 4.87, "width": 2.11, "height": 1.368,  # LOD0 bounding box (metres), american-v8-supercar.glb
+		"axle": 1.395, "front_r": 0.35, "rear_r": 0.36, "wheelbase": 2.79,
+	},
+	{
+		"id": "arden_fury", "scene": "res://vehicles/arden_fury/arden_fury.tscn",
+		"spec": "res://vehicles/specs/arden_fury.tres", "name": "Arden Fury",
+		"len": 4.87, "width": 2.11, "height": 1.368,  # LOD0 bounding box (metres), classic-v8-fastback.glb
+		"axle": 1.395, "front_r": 0.35, "rear_r": 0.36, "wheelbase": 2.79,
+	},
+	{
+		"id": "arden_dragline", "scene": "res://vehicles/arden_dragline/arden_dragline.tscn",
+		"spec": "res://vehicles/specs/arden_dragline.tres", "name": "Arden Dragline",
+		"len": 4.87, "width": 2.11, "height": 1.368,  # LOD0 bounding box (metres), drag-coupe.glb, rear rack removed
+		"axle": 1.395, "front_r": 0.35, "rear_r": 0.36, "wheelbase": 2.79,
+	},
+	{
+		"id": "arden_torque", "scene": "res://vehicles/arden_torque/arden_torque.tscn",
+		"spec": "res://vehicles/specs/arden_torque.tres", "name": "Arden Torque",
+		"len": 4.968, "width": 2.036, "height": 1.382,  # LOD0 bounding box (metres), drag-ready-coupe.glb, rear rack removed
+		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
+	},
+	{
+		"id": "arden_duke", "scene": "res://vehicles/arden_duke/arden_duke.tscn",
+		"spec": "res://vehicles/specs/arden_duke.tres", "name": "Arden Duke",
+		"len": 4.968, "width": 2.036, "height": 1.368,  # LOD0 bounding box (metres), ducktail-coupe.glb
+		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
+	},
 ]
 const REQUIRED: PackedStringArray = [
 	"body", "glass", "trim", "interior", "underbody", "exhaust", "plate_rear", "lights_front", "lights_rear",
@@ -90,7 +120,7 @@ const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
 const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr"]  ## no tail_cell in their config: plain red glow
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
-const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser"]
+const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "arden_tempest", "arden_fury", "arden_dragline", "arden_torque", "arden_duke"]
 const FLAME_MAX_HEIGHT_M: float = 0.6  ## above the road; the plate and the lamps sit higher
 const FX_SCENE: String = "res://fx/car_fx.tscn"
 

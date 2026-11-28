@@ -22,6 +22,11 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "kestrel_marten", "class": "sport", "price": 22000, "rep": 500, "rival": true},
 	{"id": "noctra_meridian", "class": "gt", "price": 28000, "rep": 700, "rival": true},
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 90000, "rep": 2500, "rival": true},
+	{"id": "arden_duke", "class": "muscle", "price": 13000, "rep": 250, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_fury", "class": "muscle", "price": 17000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_dragline", "class": "muscle", "price": 19000, "rep": 550, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_torque", "class": "muscle", "price": 21000, "rep": 650, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_tempest", "class": "super", "price": 48000, "rep": 1300, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 ]
 
 ## Tests swap this; the game never writes it.
