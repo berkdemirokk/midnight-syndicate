@@ -11,6 +11,7 @@ const PHONE_H: int = 1179
 
 
 func run() -> void:
+	Settings.language = "en"  # pinned for the sheet: user://settings.cfg is shared by every run and session
 	GameState.open_profile(PROFILE)
 	GameState.reset_profile()
 	GameState.record_result("wharf_sprint", 66.4, 1)

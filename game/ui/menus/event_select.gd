@@ -502,6 +502,7 @@ func _paint_board(c: Control) -> void:
 	# Pass 1: rects and stars.
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, 0.5))
 	ResultsScreen._fill_skewed(c, detail, MSTheme.PLATE_BG)
+	# No phone flag here: on a phone the detail panel has no spare height, so the free rect is empty and nothing is drawn.
 	if route_rect.size.x > 0.0 and route_rect.size.y > 0.0:
 		_draw_route(c, route_rect, get_selected_id())
 	for i: int in _row_btns.size():
