@@ -4,13 +4,12 @@ extends RefCounted
 ## missing are hidden (is_available), so cars that other work adds later light up with no code change.
 ## Stats for the UI come from the CarSpec through GarageStats, so there is one source of truth.
 
-const STARTER: String = "noctra_tayfun"
+const STARTER: String = "noctra_sable"
 const DEFAULT_CARS: Array[Dictionary] = [
 	# Every listed car is a CC BY 4.0 model, see THIRD_PARTY_LICENSES.md. "rival": true marks the cars that fill the rival
 	# grid: all but the Strix S (170 km/h) and the Vela (232 km/h). A rival drives its own spec, and a car slower than
 	# the track speed profile (Track.max_speed, 252 km/h) falls off the back of every grid, the final included.
-	{"id": "noctra_tayfun", "class": "street", "price": 0, "rep": 0, "rival": true},
-	{"id": "noctra_sable", "class": "street", "price": 2500, "rep": 0, "rival": true},
+	{"id": "noctra_sable", "class": "street", "price": 0, "rep": 0, "rival": true},
 	# The cheap tuner sedan. Its stock and taxi variants (project-made models) run in traffic only.
 	{"id": "atmaca_modified", "class": "classic", "price": 4000, "rep": 0,
 		"scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn", "spec": "res://vehicles/specs/atmaca_modified.tres"},

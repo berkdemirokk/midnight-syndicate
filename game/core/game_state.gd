@@ -6,9 +6,10 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 3
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
+const RETIRED_CAR: String = "noctra_tayfun"  ## left the game in save version 3 (owner decision: silhouette too close to a famous car)
 const STARTER_CASH: int = 5000
 const MAX_CASH: int = 1000000000
 const MAX_UPGRADE_LEVEL: int = 5
@@ -413,6 +414,20 @@ func _migrate(raw: Dictionary) -> Dictionary:
 			if not data.has("selected_car") or data["selected_car"] == OLD_STARTER_CAR:
 				data["selected_car"] = STARTER_CAR
 		version = 2
+	# Version 3: the Noctra Tayfun leaves the game. Its owners get the starter for free, and its upgrade levels carry over
+	# to the starter when the starter has no saved setup yet. Everything else the player owns stays.
+	if version < 3:
+		var owned3: Variant = data.get("owned_cars")
+		if owned3 is Array and (owned3 as Array).has(RETIRED_CAR):
+			(owned3 as Array).erase(RETIRED_CAR)
+			if not (owned3 as Array).has(STARTER_CAR):
+				(owned3 as Array).append(STARTER_CAR)
+		if data.get("selected_car") == RETIRED_CAR:
+			data["selected_car"] = STARTER_CAR
+		var setups3: Variant = data.get("car_setups")
+		if setups3 is Dictionary and (setups3 as Dictionary).has(RETIRED_CAR) and not (setups3 as Dictionary).has(STARTER_CAR):
+			(setups3 as Dictionary)[STARTER_CAR] = (setups3 as Dictionary)[RETIRED_CAR]
+		version = 3
 	data["version"] = version
 	return data
 

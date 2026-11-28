@@ -163,7 +163,7 @@ func test_migration_from_version_0() -> void:
 	check(gs.get_cash() == 1234, "v0 cash kept")
 	check(gs.has_car("rival_gt"), "v0 'cars' renamed to owned_cars")
 	check(gs.get_selected_car() == "rival_gt", "v0 selected car kept")
-	check(gs.profile["version"] == 2, "migrated to the current version")
+	check(gs.profile["version"] == 3, "migrated to the current version")
 	check(gs.has_car(CarCatalog.STARTER), "old save gets the new starter car")
 	check(not gs.profile.has("cars"), "old 'cars' key removed")
 	_close(gs)
@@ -177,6 +177,24 @@ func test_migration_moves_old_starter_to_new() -> void:
 	check(gs.has_car("noctra_sable"), "old starter stays owned")
 	check(gs.get_selected_car() == CarCatalog.STARTER, "a save in the old starter moves to the new one")
 	check(gs.get_cash() == 500, "cash kept")
+	_close(gs)
+	_wipe(path)
+
+
+func test_migration_retires_tayfun_to_starter() -> void:
+	var path := _path("v2_tayfun")
+	_wipe(path)
+	_write_text(path, JSON.stringify({"version": 2, "cash": 900, "owned_cars": ["noctra_tayfun", "bosfor_pera"],
+		"selected_car": "noctra_tayfun", "car_setups": {"noctra_tayfun": {"upgrades": {"engine": 3, "tires": 1, "nitro": 0, "weight": 0}}}}))
+	var gs: Node = _open(path)
+	check(not gs.has_car("noctra_tayfun"), "retired tayfun is no longer owned")
+	check(gs.has_car(CarCatalog.STARTER), "tayfun owners get the starter for free")
+	check(gs.has_car("bosfor_pera"), "other owned cars stay owned")
+	check(gs.get_selected_car() == CarCatalog.STARTER, "a tayfun selection moves to the starter")
+	check(gs.get_upgrade_level(CarCatalog.STARTER, "engine") == 3, "tayfun engine level carries over to the starter")
+	check(gs.get_upgrade_level(CarCatalog.STARTER, "tires") == 1, "tayfun tire level carries over to the starter")
+	check(gs.get_cash() == 900, "cash kept")
+	check(gs.profile["version"] == 3, "migrated to version 3")
 	_close(gs)
 	_wipe(path)
 
