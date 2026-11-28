@@ -1,7 +1,9 @@
 """Side-by-side before/after sheets from two folders of harness captures (same shot names = same camera and preset).
 
-Usage: py -3.10 tools/before_after.py <before_dir> <after_dir> <out_dir> [shot ...]
+Usage: py -3.10 tools/before_after.py [--before-label=TEXT] [--after-label=TEXT] <before_dir> <after_dir> <out_dir> [shot ...]
 Default shots: the Ortakoy benchmark views. Each sheet is BEFORE | AFTER at half size, labelled, JPEG quality 88.
+The labels are written into the sheet, so pass the real git ref or capture source of each side
+(for example --before-label=0e37938 --after-label=518d7db). Without them the sheet says only BEFORE / AFTER.
 """
 import os
 import sys
@@ -12,7 +14,7 @@ SHOTS = ["bench_day_hero", "bench_day_street", "bench_day_car34", "bench_day_mos
          "bench_night_hero", "bench_night_street", "bench_night_gameplay"]
 
 
-def sheet(before: str, after: str, out: str, label: str) -> None:
+def sheet(before: str, after: str, out: str, label: str, before_label: str, after_label: str) -> None:
     a = Image.open(before).convert("RGB")
     b = Image.open(after).convert("RGB")
     w, h = a.width // 2, a.height // 2
@@ -22,23 +24,31 @@ def sheet(before: str, after: str, out: str, label: str) -> None:
     s.paste(a, (0, 40))
     s.paste(b, (w + 8, 40))
     d = ImageDraw.Draw(s)
-    d.text((10, 12), "BEFORE (feature/vertical-slice a4c30a1)  " + label, fill=(230, 230, 230))
-    d.text((w + 18, 12), "AFTER (release/rc-2026-11-28)  " + label, fill=(230, 230, 230))
+    d.text((10, 12), "BEFORE (" + before_label + ")  " + label, fill=(230, 230, 230))
+    d.text((w + 18, 12), "AFTER (" + after_label + ")  " + label, fill=(230, 230, 230))
     s.save(out, quality=88)
 
 
 def main() -> int:
-    if len(sys.argv) < 4:
+    args = sys.argv[1:]
+    before_label, after_label = "BEFORE", "AFTER"
+    for a in [a for a in args if a.startswith("--before-label=") or a.startswith("--after-label=")]:
+        if a.startswith("--before-label="):
+            before_label = a.split("=", 1)[1]
+        else:
+            after_label = a.split("=", 1)[1]
+        args.remove(a)
+    if len(args) < 3:
         print(__doc__)
         return 2
-    src, dst, out = sys.argv[1], sys.argv[2], sys.argv[3]
-    shots = sys.argv[4:] or SHOTS
+    src, dst, out = args[0], args[1], args[2]
+    shots = args[3:] or SHOTS
     os.makedirs(out, exist_ok=True)
     n = 0
     for name in shots:
         p, q = os.path.join(src, name + ".png"), os.path.join(dst, name + ".png")
         if os.path.exists(p) and os.path.exists(q):
-            sheet(p, q, os.path.join(out, name + ".jpg"), name)
+            sheet(p, q, os.path.join(out, name + ".jpg"), name, before_label, after_label)
             n += 1
         else:
             print("missing:", name)
