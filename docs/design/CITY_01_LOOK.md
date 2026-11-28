@@ -308,3 +308,9 @@ Captures: `evidence/screens/city_districts/` (`waterfront_stacks_line.png` new, 
 - Bus shelters: 2, 120 m apart, alternating (528.8 m right, 648.8 m left). Only 148 m of street-level downtown exists before the deck, so 4 do not fit. Unchanged.
 - Light counts: the test build reports 156 built and 13 dropped; the capture build prints 67 to 68 dropped. Both read `report["dropped"]` from the same budget code. Cause not found (the capture and the test build the scene differently); not reconciled.
 - Downtown collider move is a fixed 1.5 m shift, not the per-sample building line; the mesh does not move. This is the requested collider-only fix.
+
+## Neon Wharf kit pass (wharf3d)
+- Kit: `assets_src/world/kit_wharf/build_wharf.py` (procedural Blender, no downloads) exports crate stack, steam vent, neon totem and cable reel with `_lod1` files to `game/assets/world/wharf_kit/`.
+- Placement: `_dress_wharf` in `city_builder.gd`, waterfront land side, through `_dress_at`. Committed spacing gives 15 pieces on City 01 (test_wharf_kit).
+- Capture (city_districts, night, High, RTX 5060 Ti): `evidence/screens/before_after_wharf3d/` (waterfront_lot, waterfront, waterfront_stacks_line, waterfront_harbour). Read and judged: the kit is NOT visible in these four frames. Only a faint magenta totem glow in `waterfront` and `waterfront_lot`. Draw calls unchanged (148) in waterfront_lot.
+- Not done: street-level read of the kit (pieces are too sparse, the land-side corridor rejects most candidate spots on walk and box rules), roller shutters, fire escapes, signage frames, lit shop interiors, sunset capture, perf JSON review on the whole track.
