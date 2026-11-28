@@ -33,7 +33,7 @@ var _cam: Camera3D
 
 
 func run() -> void:
-	var city: Node = await cap.load_scene(SCENE)
+	var city: Node = await _load_city()
 	if city == null:
 		return
 	print("maslak_districts: lights dropped=%s over_volumes=%s" % [city.get("light_report")["dropped"], city.get("light_report")["over_volumes"]])
@@ -90,6 +90,25 @@ func run() -> void:
 
 
 ## Centre height of the nearest placed prop of this kit ahead of arc length s, from the dressing log of the build.
+## --tod=day|sunset|night sets the track's time of day before the scene enters the tree (CityBuilder reads it in _ready).
+func _load_city() -> Node:
+	var tod: String = _tod_arg()
+	if tod == "":
+		return await cap.load_scene(SCENE)
+	var node: Node = (load(SCENE) as PackedScene).instantiate()
+	node.set("time_of_day", tod)
+	cap.get_tree().root.add_child(node)
+	await cap.get_tree().process_frame
+	return node
+
+
+func _tod_arg() -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--tod="):
+			return a.trim_prefix("--tod=")
+	return ""
+
+
 func _aim_point(city: Node, kit: String, s: float) -> Vector3:
 	var best: Dictionary = {}
 	for row: Dictionary in city.get("stats")["dressing"]:

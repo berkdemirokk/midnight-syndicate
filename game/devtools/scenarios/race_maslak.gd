@@ -63,7 +63,10 @@ var _go_ms_value: int = 0
 
 func run() -> void:
 	var cfg := RaceConfig.new()
-	cfg.use_garage_paint = false  # evidence shots use the brief's candy red, not whatever this machine's save holds
+	cfg.use_garage_paint = false
+	for a: String in OS.get_cmdline_user_args():  # --tod=day|sunset|night for the before/after sheets
+		if a.begins_with("--tod="):
+			cfg.time_of_day = a.trim_prefix("--tod=")  # evidence shots use the brief's candy red, not whatever this machine's save holds
 	cfg.autopilot = true
 	cfg.laps = LAPS
 	cfg.opponent_count = OPPONENTS
