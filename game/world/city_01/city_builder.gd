@@ -10,6 +10,7 @@ const FAR_LOD_UPDATE_MS: int = 100
 const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
 const BUILDING_DIR: String = "res://assets/world/kits/buildings/"
 const PROP_DIR: String = "res://assets/world/kits/props/"
+const WHARF_ROOT: String = "res://assets/world/"  ## Neon Wharf kit files carry a "wharf_kit/" prefix in DRESS_KIT
 const ISTANBUL_DIR: String = "res://assets/world/kits/istanbul/"  
 const VEHICLE_LAYER_BIT: int = 1 << 1
 const NIGHT_SKY: Shader = preload("res://world/materials/night_sky.gdshader")
@@ -39,6 +40,10 @@ const DRESS_KIT: Dictionary = {
 	"lamp_sodium": {"file": "prop_lamp_sodium.glb", "cat": "lamp", "half_l": 0.26, "half_w": 0.26, "front": "road", "walk": true},
 	"container_stack": {"file": "prop_container_stack.glb", "cat": "circuit", "half_l": 9.1, "half_w": 2.5, "front": "road", "walk": false},
 	"gantry_crane": {"file": "prop_gantry_crane.glb", "cat": "circuit", "half_l": 28.9, "half_w": 2.15, "front": "road", "walk": false},
+	"wharf_crate_stack": {"file": "wharf_kit/prop_wharf_crate_stack.glb", "cat": "furniture", "half_l": 1.15, "half_w": 0.6, "front": "road", "walk": true},
+	"wharf_steam_vent": {"file": "wharf_kit/prop_wharf_steam_vent.glb", "cat": "furniture", "half_l": 0.45, "half_w": 0.45, "front": "road", "walk": true},
+	"wharf_neon_totem": {"file": "wharf_kit/prop_wharf_neon_totem.glb", "cat": "furniture", "half_l": 0.5, "half_w": 0.15, "front": "road", "walk": true},
+	"wharf_cable_reel": {"file": "wharf_kit/prop_wharf_cable_reel.glb", "cat": "furniture", "half_l": 0.7, "half_w": 0.7, "front": "road", "walk": true},
 }
 const DRESS_FREE_STEP_M: float = 0.25  ## step of the walking-lane scan outward from a sidewalk prop
 const DRESS_SLACK_M: float = 0.1  ## kerb-side props sit this much inside the clearance line, not on it
@@ -144,6 +149,10 @@ const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD
 @export var dress_crane_from_end_m: float = 40.0  ## land-side gantry crane (58 m long), this far before the waterfront end
 @export var dress_crane_lat_m: float = 46.0  ## land-side gantry crane, lateral distance from the centreline
 @export var dress_shelter_step_m: float = 120.0  ## downtown bus shelters, alternating sides
+@export var dress_wharf_crate_step_m: float = 90.0  ## Neon Wharf kit spacing along the waterfront land side
+@export var dress_wharf_vent_step_m: float = 70.0
+@export var dress_wharf_totem_step_m: float = 150.0
+@export var dress_wharf_reel_step_m: float = 130.0
 @export var dress_deck_y_m: float = 0.5  ## centreline height above which the overpass deck is up
 @export var dress_approach_m: float = 12.0  ## bollards stand this far out on each overpass approach
 @export var downtown_collider_back_m: float = 1.5  ## downtown building collider boxes move this far onto the building line
@@ -1029,6 +1038,7 @@ func _dress_districts(inst: Array, lap: float, n_chunks: int) -> void:
 		_dress_at("gantry_crane", wf.y - dress_crane_from_end_m, 1.0, dress_crane_lat_m, "waterfront", lap, [40.0, 52.0, 58.0])
 		_dress_at("container_stack", wf.y - dress_stack_from_end_m, 1.0, dress_stack_lat_m, "waterfront", lap, [40.0, 46.0, 52.0, 58.0])
 		_dress_at("container_stack", wf.y - 20.0, 1.0, dress_stack_lat_m, "waterfront", lap, [40.0, 46.0, 52.0, 58.0])
+		_dress_wharf(wf, lap)
 	if dt.y > dt.x:
 		var k: int = 0
 		var t: float = dt.x + 25.0
@@ -1050,6 +1060,27 @@ func _dress_districts(inst: Array, lap: float, n_chunks: int) -> void:
 			u += dress_downtown_lamp_step_m
 	_dress_approaches(lap)
 	_dress_emit(lap, n_chunks)
+
+
+## Neon Wharf kit on the waterfront land side: crate stacks, steam vents, a neon totem and cable reels, each on its own
+## step so the promenade keeps its walking lane. Every piece goes through _dress_at, so corridor and clearance rules hold.
+func _dress_wharf(wf: Vector2, lap: float) -> void:
+	var s: float = wf.x + 30.0
+	while s <= wf.y - 20.0:
+		_dress_at("wharf_crate_stack", s, 1.0, _kerb_lat(s, 0.6), "waterfront", lap)
+		s += dress_wharf_crate_step_m
+	s = wf.x + 55.0
+	while s <= wf.y - 20.0:
+		_dress_at("wharf_steam_vent", s, 1.0, _kerb_lat(s, 0.45), "waterfront", lap)
+		s += dress_wharf_vent_step_m
+	s = wf.x + 80.0
+	while s <= wf.y - 20.0:
+		_dress_at("wharf_neon_totem", s, 1.0, _kerb_lat(s, 0.15), "waterfront", lap)
+		s += dress_wharf_totem_step_m
+	s = wf.x + 105.0
+	while s <= wf.y - 20.0:
+		_dress_at("wharf_cable_reel", s, 1.0, _kerb_lat(s, 0.7), "waterfront", lap)
+		s += dress_wharf_reel_step_m
 
 
 ## Bollards on both sidewalks at each end of the overpass deck: three at each end, dress_approach_m out from the ramp.
@@ -1710,6 +1741,8 @@ static func _bld_path(asset: String) -> String:
 
 
 static func _prop_path(file: String) -> String:
+	if file.begins_with("wharf_kit/"):
+		return WHARF_ROOT + file
 	var p: String = PROP_DIR + file
 	return p if ResourceLoader.exists(p) else ISTANBUL_DIR + file
 
