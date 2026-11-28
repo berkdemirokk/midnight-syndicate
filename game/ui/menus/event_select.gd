@@ -30,6 +30,8 @@ const STAR_STEP: float = 30.0
 const DETAIL_STAR_R: float = 18.0
 const FOCUS_PX: float = 2.0
 const RULE_LINES: int = 3
+const ROUTE_PTS: int = 64  ## vertices of the stylised route preview
+const ROUTE_WIDTH: float = 4.0
 const ARROW_R: float = 16.0
 const STAR_OFF: Color = Color(0.541, 0.580, 0.651, 0.3)
 
@@ -493,10 +495,15 @@ func _paint_board(c: Control) -> void:
 	for t: HudText in _d_rules:
 		t.pos = Vector2(rx, y)
 		y += t.height() + sep * 0.5
+	# Route preview fills the rest of the panel: a stylised loop per event, not the real road.
+	var route_top: float = y + sep
+	var route_rect := Rect2(rx, route_top, rr - rx, detail.end.y - pad - route_top)
 
 	# Pass 1: rects and stars.
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, 0.5))
 	ResultsScreen._fill_skewed(c, detail, MSTheme.PLATE_BG)
+	if route_rect.size.x > 0.0 and route_rect.size.y > 0.0:
+		_draw_route(c, route_rect, get_selected_id())
 	for i: int in _row_btns.size():
 		if not _row_btns[i].visible:
 			continue
@@ -533,6 +540,34 @@ func _paint_board(c: Control) -> void:
 				ResultsScreen._outline_skewed(c, _local_rect(b), MSTheme.MAGENTA, FOCUS_PX)
 	# Pass 3: text, one draw per pixel size.
 	HudText.paint(c, _all_texts)
+
+
+## Stylised route preview: a closed loop derived from the event id, so every event has its own shape.
+static func route_points(seed_key: String, count: int) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_key.hash()
+	var phase: Array[float] = [rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU]
+	var amp: Array[float] = [0.10 + rng.randf() * 0.12, 0.04 + rng.randf() * 0.08, 0.02 + rng.randf() * 0.04]
+	var pts := PackedVector2Array()
+	for i: int in count:
+		var t: float = TAU * float(i) / float(count)
+		# Radius stays above 0.6, so the loop is star-shaped and never crosses itself.
+		var r: float = 1.0 + amp[0] * sin(2.0 * t + phase[0]) + amp[1] * sin(3.0 * t + phase[1]) + amp[2] * sin(5.0 * t + phase[2])
+		pts.append(Vector2(cos(t) * r, sin(t) * r * 0.62))
+	return pts
+
+
+func _draw_route(c: CanvasItem, r: Rect2, id: String) -> void:
+	var unit: PackedVector2Array = route_points(id, ROUTE_PTS)
+	var sc: float = minf(r.size.x, r.size.y) * 0.42
+	var pts := PackedVector2Array()
+	for u: Vector2 in unit:
+		pts.append(r.get_center() + u * sc)
+	var col: Color = MSTheme.CYAN if GameState.is_event_unlocked(id) else MSTheme.MUTED
+	pts.append(pts[0])
+	c.draw_polyline(pts, Color(col.r, col.g, col.b, 0.35), ROUTE_WIDTH * 3.0, true)
+	c.draw_polyline(pts, col, ROUTE_WIDTH, true)
+	c.draw_circle(pts[0], ROUTE_WIDTH * 1.6, MSTheme.MAGENTA if GameState.is_event_unlocked(id) else MSTheme.MUTED)
 
 
 ## Chevron inside a footer button.
