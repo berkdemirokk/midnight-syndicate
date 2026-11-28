@@ -12474,11 +12474,45 @@
       "tris": 624,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 85292,
-      "sha256": "887175c9106a063e903d127293b036a059745d6595bb31839b3c82341087c070",
+      "bytes": 85360,
+      "sha256": "8fc54dc8e03259846c83ad28ca41a77d0ece2d056155836d0c36a67a4da601e4",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), flat kit geometry, albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
+      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), second art pass 2026-11-28 (day glass and emission reduced), albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
+    },
+    {
+      "id": "maslak_shopfront_bay_b",
+      "kind": "model",
+      "path": "game/assets/world/maslak_kit/prop_maslak_shopfront_bay_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 624,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 85288,
+      "sha256": "88fc4522d51bfd50b7744ffb15f935fa8aa3c7810cc4b5ba8c555213c862c196",
+      "test_result": "pass",
+      "added": "2026-11-28",
+      "notes": "generated: Blender kit_maslak build, shopfront variant b (dark and cool windows), alternates with variant a in maslak_dressing.gd"
+    },
+    {
+      "id": "maslak_shopfront_bay_b_lod1",
+      "kind": "model",
+      "path": "game/assets/world/maslak_kit/prop_maslak_shopfront_bay_b_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 180,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 34628,
+      "sha256": "2fc63ce32caa685040aee9be3dd781936d3243f7a5e4a9e17c6f1f8db392f7df",
+      "test_result": "pass",
+      "added": "2026-11-28",
+      "notes": "generated: Blender kit_maslak build, shopfront variant b (dark and cool windows), alternates with variant a in maslak_dressing.gd"
     },
     {
       "id": "maslak_shopfront_bay_lod1",
@@ -12491,11 +12525,11 @@
       "tris": 180,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 34420,
-      "sha256": "d2ea6e462f164cd15b6fa1ff96bd19b2b8cfa5cc4b70403f2573e51f21ba349b",
+      "bytes": 34700,
+      "sha256": "40ba51833dffd79e673faaa850dc0d673d1aa8d102b33edeefffacb675a19c1d",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), flat kit geometry, albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
+      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), second art pass 2026-11-28 (day glass and emission reduced), albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
     },
     {
       "id": "maslak_lobby_bay",
@@ -12508,11 +12542,11 @@
       "tris": 600,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 83172,
-      "sha256": "f8fe759dcd8f8ff1457821d67440a58453e39c25ac4b57f5da59f819d8af4c8b",
+      "bytes": 83148,
+      "sha256": "c5c7827a076fe676a38648ab8a86db0d073dc8ef054a45b06a78c12a7431be79",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), flat kit geometry, albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
+      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), second art pass 2026-11-28 (day glass and emission reduced), albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
     },
     {
       "id": "maslak_lobby_bay_lod1",
@@ -12525,11 +12559,11 @@
       "tris": 172,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 33540,
-      "sha256": "048d7a3389e7158709be799cf4750834b7d34ec7b44c6e305c364b67d85515d5",
+      "bytes": 33516,
+      "sha256": "ef95d7f30e3693cb00db74158352172667ad5e09f6dcfff0041a3488b4a4f9d6",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), flat kit geometry, albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
+      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), second art pass 2026-11-28 (day glass and emission reduced), albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
     },
     {
       "id": "maslak_planter",
@@ -12543,10 +12577,10 @@
       "texture_sizes": {},
       "material_count": 3,
       "bytes": 31420,
-      "sha256": "227705013ef9178f97c7901eb8f81492b46a65b4e463e9207d5e1b3b1df61741",
+      "sha256": "53a97ae10afc1e13540a861daa00d6c9829a31f8280905802756c95551d8a9e4",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), flat kit geometry, albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
+      "notes": "generated: Blender kit_maslak build (assets_src/world/kit_maslak/build_kit_maslak.py), second art pass 2026-11-28 (day glass and emission reduced), albedo from repo CC0 textures set at runtime (maslak_dressing.gd)"
     }
   ]
 }

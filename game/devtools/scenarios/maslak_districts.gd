@@ -89,8 +89,7 @@ func run() -> void:
 	_cam.fov = FOV_DEG
 
 
-## Centre height of the nearest placed prop of this kit ahead of arc length s, from the dressing log of the build.
-## --tod=day|sunset|night sets the track's time of day before the scene enters the tree (CityBuilder reads it in _ready).
+## Loads the Maslak city; --tod=day|sunset|night sets the track's time of day before the scene enters the tree (CityBuilder reads it in _ready).
 func _load_city() -> Node:
 	var tod: String = _tod_arg()
 	if tod == "":
@@ -109,6 +108,7 @@ func _tod_arg() -> String:
 	return ""
 
 
+## Centre height of the nearest placed prop of this kit ahead of arc length s, from the dressing log of the build.
 func _aim_point(city: Node, kit: String, s: float) -> Vector3:
 	var best: Dictionary = {}
 	for row: Dictionary in city.get("stats")["dressing"]:

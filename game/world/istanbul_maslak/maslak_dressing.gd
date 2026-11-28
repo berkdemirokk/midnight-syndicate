@@ -89,7 +89,8 @@ static func plan(centre: Dictionary) -> Array:
 			var is_lobby: bool = bay_index % LOBBY_EVERY == LOBBY_EVERY - 1
 			var width: float = LOBBY_WIDTH_M if is_lobby else BAY_WIDTH_M
 			var basis_b: Basis = _basis_facing(_flat_dir(centre_p - bld))  ## facade front faces the road
-			out.append({"kit": "lobby" if is_lobby else "shopfront", "xf": Transform3D(basis_b, bld), "s": s,
+			var kit: String = "lobby" if is_lobby else ("shopfront" if bay_index % 2 == 0 else "shopfront_b")  ## a/b windows alternate
+			out.append({"kit": kit, "xf": Transform3D(basis_b, bld), "s": s,
 					"district": district, "side": side, "clear_m": bld.distance_to(centre_p)})
 			bay_index += 1
 			next_bay_s = s + width + BAY_GAP_M
@@ -159,6 +160,8 @@ func _kit_mesh(kit: String, band: int) -> Mesh:
 	match kit:
 		"shopfront":
 			path = KIT_DIR + ("prop_maslak_shopfront_bay.glb" if band == 0 else "prop_maslak_shopfront_bay_lod1.glb")
+		"shopfront_b":
+			path = KIT_DIR + ("prop_maslak_shopfront_bay_b.glb" if band == 0 else "prop_maslak_shopfront_bay_b_lod1.glb")
 		"lobby":
 			path = KIT_DIR + ("prop_maslak_lobby_bay.glb" if band == 0 else "prop_maslak_lobby_bay_lod1.glb")
 		"planter":

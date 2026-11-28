@@ -9,7 +9,7 @@
       "size": [
         6.0,
         5.2,
-        1.1
+        0.6
       ],
       "tris": 624,
       "lod1_tris": 180,
@@ -17,12 +17,36 @@
       "materials": [
         "M_MStone",
         "M_MGranite",
-        "M_Metal_Dark",
+        "M_MFrame",
         "M_Window_Warm",
+        "M_Window_Dark",
         "M_MCanopy_Light"
       ],
       "emissive": true,
-      "notes": "Podium shopfront bay, two lit windows, canopy with cool underlight"
+      "notes": "Podium shopfront bay variant a: warm/dark or dark/cool windows"
+    },
+    {
+      "id": "maslak_shopfront_bay_b",
+      "category": "podium",
+      "file": "prop_maslak_shopfront_bay_b.glb",
+      "size": [
+        6.0,
+        5.2,
+        0.6
+      ],
+      "tris": 624,
+      "lod1_tris": 180,
+      "lod1_file": "prop_maslak_shopfront_bay_b_lod1.glb",
+      "materials": [
+        "M_MStone",
+        "M_MGranite",
+        "M_MFrame",
+        "M_Window_Dark",
+        "M_Window_Cool",
+        "M_MCanopy_Light"
+      ],
+      "emissive": true,
+      "notes": "Podium shopfront bay variant b: warm/dark or dark/cool windows"
     },
     {
       "id": "maslak_lobby_bay",
@@ -41,7 +65,7 @@
         "M_MGranite",
         "M_MLobby_Light",
         "M_Glass",
-        "M_Metal_Dark",
+        "M_MFrame",
         "M_MCanopy_Light"
       ],
       "emissive": true,

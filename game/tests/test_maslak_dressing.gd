@@ -19,9 +19,10 @@ func test_plan_places_podium_trees_and_planters() -> void:
 	if centre.is_empty():
 		return
 	var recs: Array = MaslakDressing.plan(centre)
-	var counts: Dictionary = {"shopfront": 0, "lobby": 0, "planter": 0, "tree": 0}
+	var counts: Dictionary = {"shopfront": 0, "shopfront_b": 0, "lobby": 0, "planter": 0, "tree": 0}
 	for r: Dictionary in recs:
 		counts[r["kit"]] = int(counts[r["kit"]]) + 1
+	counts["shopfront"] = int(counts["shopfront"]) + int(counts["shopfront_b"])  ## variant a and b are one podium type
 	metric("shopfronts", counts["shopfront"])
 	metric("lobbies", counts["lobby"])
 	metric("planters", counts["planter"])
@@ -34,7 +35,7 @@ func test_plan_places_podium_trees_and_planters() -> void:
 		check(not String(r["district"]).is_empty(), "piece without a district")
 		var xf: Transform3D = r["xf"]
 		check(is_equal_approx(xf.basis.y.y, 1.0) and xf.basis.z.length() > 0.99, "piece basis is not upright")
-		if xf.basis.z.length() > 0.5 and String(r["kit"]) in ["shopfront", "lobby", "planter"]:
+		if xf.basis.z.length() > 0.5 and String(r["kit"]) in ["shopfront", "shopfront_b", "lobby", "planter"]:
 			check(absf(xf.basis.z.y) < 0.001, "%s is tilted" % r["kit"])
 	var again: Array = MaslakDressing.plan(centre)
 	check(again.size() == recs.size(), "placement is not deterministic")
