@@ -32,3 +32,8 @@
 "Italianate Mansion" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Ortakoy street front, LODs.
 "Second Empire Mansion" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Ortakoy street front, LODs.
 "Sirens and Alarm Noise" by aquinn (https://opengameart.org/content/sirens-and-alarm-noise), CC0 1.0 public domain. Used: police siren.
+"American V8 Supercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Tempest.
+"Classic V8 Fastback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Fury.
+"Drag Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Dragline.
+"Drag-Ready Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Torque.
+"Ducktail Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Duke.

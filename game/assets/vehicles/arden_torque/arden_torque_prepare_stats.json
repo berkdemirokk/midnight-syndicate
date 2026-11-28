@@ -1,0 +1,266 @@
+{
+ "car_id": "arden_torque",
+ "source": "assets_src/third_party/vinish_cars/incoming2/drag-ready-coupe.glb",
+ "lod0": {
+  "tris": 75493,
+  "tris_by_node": {
+   "body": 24945,
+   "brake_FL": 1236,
+   "brake_FR": 1236,
+   "brake_RL": 1236,
+   "brake_RR": 1236,
+   "col_body": 90,
+   "exhaust": 8451,
+   "glass": 2718,
+   "interior": 7993,
+   "lights_front": 320,
+   "lights_rear": 458,
+   "plate_rear": 2,
+   "trim": 8055,
+   "underbody": 1598,
+   "wheel_FL": 3980,
+   "wheel_FR": 3979,
+   "wheel_RL": 3980,
+   "wheel_RR": 3980
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome",
+    "M_Trim"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 22,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 11,
+  "box": [
+   [
+    -1.0180093050003052,
+    -2.3877692222595215,
+    0.00022017955780029297
+   ],
+   [
+    1.0180093050003052,
+    2.5799906253814697,
+    1.3820111751556396
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod1": {
+  "tris": 24373,
+  "tris_by_node": {
+   "body": 7796,
+   "col_body": 90,
+   "glass": 776,
+   "interior": 4796,
+   "lights_front": 160,
+   "lights_rear": 226,
+   "trim": 7346,
+   "wheel_FL": 796,
+   "wheel_FR": 796,
+   "wheel_RL": 796,
+   "wheel_RR": 795
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 14,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.0160424709320068,
+    -2.3877692222595215,
+    -0.006257474422454834
+   ],
+   [
+    1.0160424709320068,
+    2.5799906253814697,
+    1.3812474012374878
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 5408,
+  "tris_by_node": {
+   "body": 2552,
+   "col_body": 90,
+   "glass": 388,
+   "interior": 10,
+   "lights_rear": 54,
+   "trim": 1227,
+   "wheel_FL": 272,
+   "wheel_FR": 272,
+   "wheel_RL": 272,
+   "wheel_RR": 271
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 9,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 6,
+  "box": [
+   [
+    -0.995528519153595,
+    -2.3814899921417236,
+    -0.0072273313999176025
+   ],
+   [
+    0.9933297038078308,
+    2.5575404167175293,
+    1.359063744544983
+   ]
+  ],
+  "stray_verts_moved": {
+   "body": 8,
+   "trim": 25
+  },
+  "tail_pipes": 0
+ }
+}

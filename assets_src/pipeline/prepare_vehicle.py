@@ -340,6 +340,9 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
     # "drop_ahead_lodN": {source material: metres}: its faces further forward of the axle midpoint than that are left
     # out at this LOD (the Vela's auxiliary lamp glasses share the head lamp lens material, which glows from LOD1 on).
     drop_ahead = cfg.get("drop_ahead_lod%d" % level, {})
+    # "drop_behind": {source material: metres}: faces further behind the axle midpoint than that are left out at every LOD.
+    # The drag models carry a spare-wheel rack and its rubber set about 3 m behind the car, as loose parts.
+    drop_behind = cfg.get("drop_behind", {})
     # "lift_mm_lodN": {source material: millimetres}: its faces move out along the vertex normals at this LOD. A second
     # paint (stripes) is a shell 1 to 4 mm over the paint; the collapsed body under it moves by more than that and
     # buries a third of the stripes. Only for a material whose faces share no vertex with another material.
@@ -365,7 +368,7 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
                 target = cfg["front_plate_material"]  # nose-side plate: a second plate would stretch the rear plate UVs
                 col = SPEC["M_Trim"]["base"][:3]  # and it stays a dark recess: in the plate's own colour it is a blank plate
             ov = by_obj_mat.get(o.name + "|" + src_mat, nodes_map.get(src_mat))
-            if ov == "drop" or -f.center.y > drop_ahead.get(src_mat, math.inf):  # the nose is -Y
+            if ov == "drop" or -f.center.y > drop_ahead.get(src_mat, math.inf) or f.center.y > drop_behind.get(src_mat, math.inf):  # the nose is -Y
                 continue
             if target == "M_Caliper":  # one surface per brake: the caliper colour is its vertex colour on M_BrakeDisc
                 target = "M_BrakeDisc"
