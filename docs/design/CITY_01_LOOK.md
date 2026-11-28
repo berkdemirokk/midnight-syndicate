@@ -320,7 +320,11 @@ Captures: `evidence/screens/city_districts/` (`waterfront_stacks_line.png` new, 
   - `waterfront_harbour`: 175 to 181 draw calls, 144946 to 146962 primitives.
   - `waterfront_lot`: 148 to 148 draw calls, 82747 primitives unchanged.
   - `waterfront_stacks_line`: 141 to 141, primitives unchanged.
+  - `waterfront`: 108 to 120 draw calls, 97519 to 101767 primitives, with no kit readable in the frame.
+  - `waterfront_stacks`: 42 to 50 draw calls, 62468 to 66884 primitives. `establishing_60m`: 262 to 262.
+  - Lead review: the kit costs 6 to 12 draw calls in three shots, including shots where it is not readable.
   - The fps and frame-time values in the probe JSON differ between runs by more than the kit changes; they are not a usable before and after comparison and are not reported as a gain.
 - Wet-road lamp reflections in `waterfront_lot`: checked on the sheet, the same in BEFORE and AFTER.
 - Not done (owner decision or next pass): roller shutters, fire escapes, signage frames with invented names, lit shop interiors, sunset capture, a corridor-aware placement pass that finds more street-level slots, and a whole-track race_city perf JSON. No downloads were needed for any of this.
+- Lead review (Opus, final gate): test_city_01 on base and branch both report 163 lights built, 3 dropped, waterfront lamps kept 15 of 15, so the light budget is unchanged. Mean luma of `waterfront_lot` is 42.60 before and 42.62 after; the visible differences are rain ripple decals, not reflections. In `waterfront_harbour` the crate stack reads as two plain grey boxes (no plank or slat detail) and the totem is a black board with two rings, one crossed by a bar. These read as placeholders and break the no-primitive-box rule; not merged into the RC.
 - Verdict: the kit improves one frame and adds about 6 draw calls at the harbour. It does not meet the brief's street-level goal. Do not describe it as the Neon Wharf look.
