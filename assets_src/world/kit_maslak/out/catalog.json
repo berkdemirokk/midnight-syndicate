@@ -1,0 +1,71 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/kit_maslak/build_kit_maslak.py",
+  "items": [
+    {
+      "id": "maslak_shopfront_bay",
+      "category": "podium",
+      "file": "prop_maslak_shopfront_bay.glb",
+      "size": [
+        6.0,
+        5.2,
+        1.1
+      ],
+      "tris": 624,
+      "lod1_tris": 180,
+      "lod1_file": "prop_maslak_shopfront_bay_lod1.glb",
+      "materials": [
+        "M_MStone",
+        "M_MGranite",
+        "M_Metal_Dark",
+        "M_Window_Warm",
+        "M_MCanopy_Light"
+      ],
+      "emissive": true,
+      "notes": "Podium shopfront bay, two lit windows, canopy with cool underlight"
+    },
+    {
+      "id": "maslak_lobby_bay",
+      "category": "podium",
+      "file": "prop_maslak_lobby_bay.glb",
+      "size": [
+        8.3,
+        6.475,
+        2.2
+      ],
+      "tris": 600,
+      "lod1_tris": 172,
+      "lod1_file": "prop_maslak_lobby_bay_lod1.glb",
+      "materials": [
+        "M_MStone",
+        "M_MGranite",
+        "M_MLobby_Light",
+        "M_Glass",
+        "M_Metal_Dark",
+        "M_MCanopy_Light"
+      ],
+      "emissive": true,
+      "notes": "Tower lobby: recessed glass with cool interior light, canopy with underlight"
+    },
+    {
+      "id": "maslak_planter",
+      "category": "furniture",
+      "file": "prop_maslak_planter.glb",
+      "size": [
+        2.5,
+        0.72,
+        1.3
+      ],
+      "tris": 228,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "materials": [
+        "M_MStone",
+        "M_MPlanter_Cap",
+        "M_MSoil"
+      ],
+      "emissive": false,
+      "notes": "Concrete tree planter with stone cap"
+    }
+  ]
+}
