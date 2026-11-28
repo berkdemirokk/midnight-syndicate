@@ -11,23 +11,23 @@
     "draw_calls": 219,
     "draw_calls_min": 219,
     "driver": "vulkan",
-    "fps": 488.341,
-    "frame_ms_avg": 2.048,
-    "frame_ms_p95": 2.066,
-    "frame_ms_p99": 2.076,
+    "fps": 492.465,
+    "frame_ms_avg": 2.031,
+    "frame_ms_p95": 2.055,
+    "frame_ms_p99": 2.085,
     "frames": 60,
-    "objects": 365,
+    "objects": 377,
     "os": "Windows",
-    "primitives": 390966,
+    "primitives": 390990,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 580.036,
+    "video_mem_mb": 573.35,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/garage/closeup_wheel.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/garage/closeup_wheel.png",
   "preset": "high",
   "scenario": "garage"
 }

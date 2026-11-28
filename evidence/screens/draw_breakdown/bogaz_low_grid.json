@@ -97,11 +97,11 @@
       "category": "city: ALL building geometry (FirstRow+SecondRow)",
       "d_draws_min": -34,
       "d_draws_peak": -34,
-      "d_prims": -5272,
+      "d_prims": -8402,
       "draws_min": 259,
       "draws_peak": 259,
       "objects": 17145,
-      "prims_peak": 215239
+      "prims_peak": 218369
     },
     {
       "category": "city: FirstRow buildings LOD0",

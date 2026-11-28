@@ -8,26 +8,26 @@
   "name": "lod2_close",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 40,
+    "draw_calls": 46,
     "draw_calls_min": 40,
     "driver": "vulkan",
-    "fps": 1159.241,
-    "frame_ms_avg": 0.863,
-    "frame_ms_p95": 0.875,
-    "frame_ms_p99": 0.931,
+    "fps": 1134.838,
+    "frame_ms_avg": 0.881,
+    "frame_ms_p95": 0.96,
+    "frame_ms_p99": 0.973,
     "frames": 60,
-    "objects": 40,
+    "objects": 46,
     "os": "Windows",
-    "primitives": 14724,
+    "primitives": 20768,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 493.424,
+    "video_mem_mb": 493.418,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wp-cars/evidence/screens/car_studio/lod2_close.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/car_studio/lod2_close.png",
   "preset": "high",
   "scenario": "car_studio"
 }
