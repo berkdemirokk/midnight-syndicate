@@ -66,6 +66,30 @@ const CARS: Array[Dictionary] = [
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},
 	{
+		"id": "bosfor_simsek", "scene": "res://vehicles/bosfor_simsek/bosfor_simsek.tscn",
+		"spec": "res://vehicles/specs/bosfor_simsek.tres", "name": "Bosfor Şimşek",
+		"len": 4.443, "width": 2.145, "height": 1.112,  # source GLB bounding box (metres), electric-hypercar.glb
+		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+	},
+	{
+		"id": "kestrel_talon", "scene": "res://vehicles/kestrel_talon/kestrel_talon.tscn",
+		"spec": "res://vehicles/specs/kestrel_talon.tres", "name": "Kestrel Talon",
+		"len": 4.811, "width": 2.075, "height": 1.327,  # source GLB bounding box (metres), front-engine-track-supercar.glb
+		"axle": 1.40, "front_r": 0.355, "rear_r": 0.36, "wheelbase": 2.80,
+	},
+	{
+		"id": "kestrel_apex", "scene": "res://vehicles/kestrel_apex/kestrel_apex.tscn",
+		"spec": "res://vehicles/specs/kestrel_apex.tres", "name": "Kestrel Apex",
+		"len": 4.607, "width": 2.145, "height": 1.300,  # source GLB bounding box (metres), gt-race-supercar.glb
+		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+	},
+	{
+		"id": "kestrel_blade", "scene": "res://vehicles/kestrel_blade/kestrel_blade.tscn",
+		"spec": "res://vehicles/specs/kestrel_blade.tres", "name": "Kestrel Blade",
+		"len": 4.456, "width": 2.145, "height": 1.160,  # source GLB bounding box (metres), wedge-supercar.glb
+		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+	},
+	{
 		"id": "kestrel_gtr", "scene": "res://vehicles/kestrel_gtr/kestrel_gtr.tscn",
 		"spec": "res://vehicles/specs/kestrel_gtr.tres", "name": "Kestrel GT",
 		"len": 4.652, "width": 2.096, "height": 1.40,  # source GLB bounding box (metres), electric-super-gt.glb
@@ -90,7 +114,7 @@ const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
 const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr"]  ## no tail_cell in their config: plain red glow
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
-const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser"]
+const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_simsek"]  ## the Simsek is electric too
 const FLAME_MAX_HEIGHT_M: float = 0.6  ## above the road; the plate and the lamps sit higher
 const FX_SCENE: String = "res://fx/car_fx.tscn"
 

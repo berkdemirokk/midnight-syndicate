@@ -15,7 +15,8 @@ const TRACK_MAX_SPEED_KMH: float = 252.0  ## Track.max_speed: a rival slower tha
 ## Surface ratchet (carmerge, 2026-11-28): LOD0 visible surfaces per car may not grow above what the shipped model has.
 ## These are the current counts, not the target: the draw-call target (<= 20 per car) needs a material merge that is not done yet.
 const LOD0_SURFACES_MAX: Dictionary = {
-	"arden_bruiser": 21, "arden_havoc": 22, "atmaca_modified": 23, "bosfor_yildirim": 23, "kestrel_gtr": 23, "kestrel_marten": 22,
+	"arden_bruiser": 21, "arden_havoc": 22, "atmaca_modified": 23, "bosfor_simsek": 23, "bosfor_yildirim": 23, "kestrel_apex": 23,
+	"kestrel_blade": 23, "kestrel_gtr": 23, "kestrel_marten": 22, "kestrel_talon": 23,
 	"kestrel_vanta": 23, "noctra_meridian": 23, "noctra_sable": 23, "noctra_tayfun": 23, "noctra_vela": 22,
 }
 
