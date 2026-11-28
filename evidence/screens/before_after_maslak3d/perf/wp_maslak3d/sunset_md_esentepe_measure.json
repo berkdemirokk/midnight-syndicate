@@ -1,0 +1,26 @@
+{
+  "name": "esentepe_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 429,
+    "draw_calls_min": 429,
+    "driver": "vulkan",
+    "fps": 641.015,
+    "frame_ms_avg": 1.56,
+    "frame_ms_p95": 1.768,
+    "frame_ms_p99": 1.926,
+    "frames": 300,
+    "objects": 429,
+    "os": "Windows",
+    "primitives": 313235,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 518.564,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "maslak_districts"
+}

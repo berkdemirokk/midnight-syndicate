@@ -1,0 +1,26 @@
+{
+  "name": "viaduct_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 180,
+    "draw_calls_min": 180,
+    "driver": "vulkan",
+    "fps": 781.669,
+    "frame_ms_avg": 1.279,
+    "frame_ms_p95": 1.456,
+    "frame_ms_p99": 1.621,
+    "frames": 300,
+    "objects": 180,
+    "os": "Windows",
+    "primitives": 115140,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 491.355,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "maslak_districts"
+}

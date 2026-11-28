@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.998,
+  "luma_min": 0.0,
+  "name": "esentepe",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 439,
+    "draw_calls_min": 439,
+    "driver": "vulkan",
+    "fps": 638.121,
+    "frame_ms_avg": 1.567,
+    "frame_ms_p95": 1.797,
+    "frame_ms_p99": 2.012,
+    "frames": 60,
+    "objects": 439,
+    "os": "Windows",
+    "primitives": 325774,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 518.624,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-maslak3d/evidence/screens/maslak_districts/esentepe.png",
+  "preset": "high",
+  "scenario": "maslak_districts"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "establishing_60m_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 202,
+    "draw_calls_min": 202,
+    "driver": "vulkan",
+    "fps": 622.099,
+    "frame_ms_avg": 1.607,
+    "frame_ms_p95": 1.71,
+    "frame_ms_p99": 1.748,
+    "frames": 300,
+    "objects": 202,
+    "os": "Windows",
+    "primitives": 230516,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 514.865,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "maslak_districts"
+}

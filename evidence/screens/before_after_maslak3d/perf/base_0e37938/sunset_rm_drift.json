@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "drift",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 225,
+    "draw_calls_min": 219,
+    "driver": "vulkan",
+    "fps": 267.455,
+    "frame_ms_avg": 3.739,
+    "frame_ms_p95": 4.939,
+    "frame_ms_p99": 6.264,
+    "frames": 60,
+    "objects": 18278,
+    "os": "Windows",
+    "primitives": 251474,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 714.283,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-maslak3d/evidence/screens/race_maslak/drift.png",
+  "preset": "high",
+  "scenario": "race_maslak"
+}

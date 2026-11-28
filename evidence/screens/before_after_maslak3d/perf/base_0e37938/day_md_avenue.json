@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.995,
+  "luma_min": 0.0,
+  "name": "avenue",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 354,
+    "draw_calls_min": 354,
+    "driver": "vulkan",
+    "fps": 616.795,
+    "frame_ms_avg": 1.621,
+    "frame_ms_p95": 2.903,
+    "frame_ms_p99": 3.256,
+    "frames": 60,
+    "objects": 354,
+    "os": "Windows",
+    "primitives": 161123,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 514.865,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-maslak3d/evidence/screens/maslak_districts/avenue.png",
+  "preset": "high",
+  "scenario": "maslak_districts"
+}

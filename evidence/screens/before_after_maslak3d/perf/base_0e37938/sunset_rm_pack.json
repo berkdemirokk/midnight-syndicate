@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.986,
+  "luma_min": 0.0,
+  "name": "pack",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 314,
+    "draw_calls_min": 297,
+    "driver": "vulkan",
+    "fps": 269.642,
+    "frame_ms_avg": 3.709,
+    "frame_ms_p95": 4.903,
+    "frame_ms_p99": 5.533,
+    "frames": 60,
+    "objects": 19216,
+    "os": "Windows",
+    "primitives": 302276,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 714.211,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-maslak3d/evidence/screens/race_maslak/pack.png",
+  "preset": "high",
+  "scenario": "race_maslak"
+}

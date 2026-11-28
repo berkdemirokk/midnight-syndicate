@@ -1,0 +1,26 @@
+{
+  "name": "underpass_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 163,
+    "draw_calls_min": 163,
+    "driver": "vulkan",
+    "fps": 869.472,
+    "frame_ms_avg": 1.15,
+    "frame_ms_p95": 1.234,
+    "frame_ms_p99": 1.295,
+    "frames": 300,
+    "objects": 163,
+    "os": "Windows",
+    "primitives": 185045,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 514.805,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "maslak_districts"
+}

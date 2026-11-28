@@ -58,39 +58,60 @@ Scenario `race_maslak` (copy of `race_city` on the new track, autopilot player +
 - The Bosphorus bridge silhouette is not modelled; the far skyline is the kit's skyline card (4 of them).
 - Blender font text is ASCII only, so Turkish letters are written without diacritics.
 
-## Street-level kit (maslak3d, session of 2026-11-28)
-What was added on top of the layout (the towers and the layout props are unchanged):
-- `assets_src/world/kit_maslak/build_kit_maslak.py` (Blender 5.3, uses kit_props/build_props helpers): `maslak_shopfront_bay`
-  (6.0 m podium bay: stone pilasters, granite plinth, two lit shop windows, fascia, canopy with cool underlight, 624 tris, LOD1 180),
-  `maslak_lobby_bay` (8.0 m tower lobby: recessed glass with a cool interior, stone frame, 2.0 m canopy, 600 tris, LOD1 172),
-  `maslak_planter` (2.4 m concrete planter with a stone cap and soil, 228 tris). Exports to `game/assets/world/maslak_kit/`.
-  The kit GLBs carry no images (`export_image_format` NONE, as every kit): the CC0 albedo (concrete_tile_facade,
-  brushed_concrete_03, concrete_pavers_02 from `game/assets/textures/cc0`) is set at runtime.
-- `game/world/istanbul_maslak/maslak_dressing.gd` (class `MaslakDressing`, child node `MaslakDressing` of the track scene).
-  `plan()` is pure: it reads the centreline kerb and building-line points per sample. Podium bays stand on the building line
-  on the Maslak Avenue, Levent Plaza and Esentepe Row samples (every fifth bay is a lobby). The sidewalk alternates per kerb:
-  76 m of podium, then a 14 m planter zone with a planter and a street tree every 9 m (trees and their materials come from
-  `Greenery._lod_mesh("street", lod)`). Pieces are merged per kit and per 60 m chunk into MultiMeshes, near band 0 to 55 m
-  (LOD0) and mid band 55 to 150 m (LOD1). Shadows are off for the podium.
-- Test `game/tests/test_maslak_dressing.gd`: placement counts on the real centreline (241 shopfront bays, 60 lobbies, 61 planters,
-  61 trees), every piece at least 8.5 m from the centreline (outside the corridor), upright bases, deterministic placement,
-  merged shopfront mesh under 2000 tris.
-- Capture scenarios: `maslak_districts` and `race_maslak` take `--tod=day|sunset|night` (before the scene enters the tree; the
-  scenario files were otherwise untouched). Evidence: `evidence/screens/before_after_maslak3d/<tod>_<md|rm>_<shot>.jpg`
-  (BEFORE = base commit 0e37938, AFTER = this branch, same scenario, camera and resolution, 1920x1080, RTX 5060 Ti desktop).
+## Street-level kit (maslak3d, 2026-11-28): PARTIAL, NOT ACCEPTED FOR RELEASE
+Status: the kit and the dressing are on the branch, the tests pass (469, 0 failed), but the look is not an improvement
+that can ship yet. Both street-level renders still show faults (see Known limits). The lead decides whether
+`MaslakDressing` stays enabled in the RC or is held back until a second art pass. Towers, footbridge, rooftop beacons
+and bus-stop additions are NOT done: they move to a follow-up package (`maslak3d-towers`).
 
-Measured on the dev PC (single capture per shot, not phone numbers; primitives from the perf probe):
-| shot (racing_10s_high) | BEFORE prims / draws | AFTER prims / draws |
+What is on the branch:
+- `assets_src/world/kit_maslak/build_kit_maslak.py` (Blender 5.3, uses kit_props/build_props helpers) writes four pieces:
+  `maslak_shopfront_bay` (variant a: warm and dark windows), `maslak_shopfront_bay_b` (variant b: dark and cool windows),
+  `maslak_lobby_bay` (8.0 m tower lobby, recessed glass, canopy) and `maslak_planter` (2.4 m, stone cap). Shopfront and
+  lobby have LOD1 files. Outputs to `assets_src/world/kit_maslak/out/` (GLBs gitignored) and are copied to
+  `game/assets/world/maslak_kit/`. Textures are the repo's CC0 sets, set at runtime.
+- Second art pass (this session): day glass changed from a bright cream albedo to dark tinted glass with a low sheen,
+  frames from metal 0.7 (rendered black) to dielectric grey, shop-window emission 2.2 to 1.1 (cool 0.9),
+  lobby glow 1.6 to 0.9, canopy glow 4.0 to 1.2, fascia and canopy 0.3 to 0.6 m proud to keep the layout sign in view.
+  Variant b alternates with a every other podium bay (`MaslakDressing.plan`, kit name `shopfront_b`).
+- `game/world/istanbul_maslak/maslak_dressing.gd` (class `MaslakDressing`, child node of the track scene): pure `plan()`
+  on the centreline kerb and building-line points; podium bays on Maslak Avenue, Levent Plaza and Esentepe Row (every fifth
+  bay a lobby), planters and street trees in 14 m zones per 90 m. MultiMesh per kit, per 60 m chunk, LOD0 0 to 55 m, LOD1 55 to 150 m.
+- Test `game/tests/test_maslak_dressing.gd`: placement counts on the real centreline (241 shopfront bays counting both variants,
+  60 lobbies, 61 planters, 61 trees), clearance from the centreline, upright bases, determinism, merged shopfront mesh under 2000 tris.
+- Capture scenarios `maslak_districts` and `race_maslak` take `--tod=day|sunset|night` (camera code unchanged).
+- Manifest: the five maslak kit GLBs were re-hashed and variant b (LOD0 and LOD1) added (`ASSET_MANIFEST.json`, validate 664, 0 failing).
+
+## Evidence
+Sheets: `evidence/screens/before_after_maslak3d/<tod>_<md|rm>_<shot>.jpg` (BEFORE = base commit 0e37938, same scene file
+with the base `istanbul_maslak.tscn`, same scenario scripts, same camera, 1920x1080, Mobile renderer, High preset; AFTER = this branch, second art pass).
+Perf JSON (one probe per shot, both sides): `evidence/screens/before_after_maslak3d/perf/base_0e37938/` and `.../wp_maslak3d/`.
+Desktop numbers (RTX 5060 Ti), not phone numbers.
+
+Primitives and draw calls from the perf probe (the frame times are NOT usable: the GPU was shared with other sessions' captures):
+| shot | BEFORE prims / draws | AFTER prims / draws |
 |---|---|---|
-| day | 310 200 / 326 | 338 739 / 341 |
-| sunset | 308 831 / 333 | 339 887 / 349 |
-| night | 368 749 / 366 | 412 490 / 385 |
-The night figure stays under the 450k High budget. Frame times of single runs are noisy on this PC (the lock is shared) and are not
-used as evidence of a speed change.
+| day, maslak_districts avenue | 161 123 / 354 | 202 224 / 388 (+25 %) |
+| night, maslak_districts plaza | 149 325 / 228 | 195 344 / 261 (+31 %) |
+| sunset, race racing_10s | 306 988 / 331 | 334 777 / 350 (+9 %) |
+| night, race racing_10s | 364 656 / 356 | 399 928 / 371 (+10 %) |
+| day, race racing_10s | not captured (BEFORE run failed: "player never inside the underpass") | 335 676 / 344 |
+All AFTER race shots stay under the 450k High primitive budget. The day avenue and night plaza cost is from the podium bays.
 
-Known limits (not done in this pass):
-- No curtain-wall towers were rebuilt: the tower facades are still the City kit buildings with the layout's window light patterns.
-- No footbridge, no rooftop beacons, no bus stops added by the dressing (the layout already has its own props).
-- Day look: the near podium bay on the avenue reads as a pale slab over the existing shopfront; the emission of the lit shop
-  windows (2.2) is overexposed at night on the plaza. Both need a second art pass (albedo and emission) before shipping.
-- Planter trees are the greenery street tree, so Maslak races also get greenery trees on the sidewalks outside the zones.
+Reconciliation of older numbers: the section above (racing_10s 383 draws / 444 304 prims) came from an earlier run with the scenario's default
+time of day, not the pinned `--tod` runs in this table, so it is not a baseline for these numbers. The 368 749 prims figure in the
+earlier revision of this section was another single run of the same night shot (about 1 % different from 364 656 here).
+Run-to-run variation on this PC is about 1 % in primitives. The cost direction (+9 to +31 %) is what this package adds.
+
+Tests: `godot --headless ... run_tests.gd`: 469 tests, 0 failed (baseline 467 plus the two dressing tests added earlier in this branch).
+
+## Known limits (not fixed, must be solved before this kit ships)
+- Day avenue: the near podium bay still covers the BOGAZ BALIK layout sign ("BC GAZ BALIK" in the AFTER frame), because the bay sits on the
+  building line in front of the sign. Needs the bay moved back or the sign re-placed (layout change, not done).
+- Day avenue: the near glass panel reads as a large flat pane with a heavy dark frame, not as curtain-wall depth.
+- Night plaza: the shop windows and lobby glow still read as blown-out flat panels (bloom at night), with no per-window variation
+  beyond the two-variant alternation. Needs lower emission or a texture with window mullions and per-pane variation.
+- No curtain-wall towers were rebuilt; the tower facades are still the City kit buildings with the layout's window light patterns.
+- No footbridge, rooftop beacons or bus-stop additions. Planter trees are the greenery street tree.
+- CityBuilder street dressing is keyed on the City 01 district names, so Maslak gets only the overpass bollards and layout props from it.
+- Blender font text is ASCII only, so Turkish letters are written without diacritics.

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.96,
+  "luma_min": 0.0,
+  "name": "grid",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 340,
+    "draw_calls_min": 340,
+    "driver": "vulkan",
+    "fps": 266.911,
+    "frame_ms_avg": 3.747,
+    "frame_ms_p95": 6.03,
+    "frame_ms_p99": 7.125,
+    "frames": 60,
+    "objects": 17508,
+    "os": "Windows",
+    "primitives": 258465,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 715.63,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-maslak3d/evidence/screens/race_maslak/grid.png",
+  "preset": "high",
+  "scenario": "race_maslak"
+}

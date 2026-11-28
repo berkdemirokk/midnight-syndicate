@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "establishing_60m",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 169,
+    "draw_calls_min": 169,
+    "driver": "vulkan",
+    "fps": 799.062,
+    "frame_ms_avg": 1.251,
+    "frame_ms_p95": 1.398,
+    "frame_ms_p99": 1.528,
+    "frames": 60,
+    "objects": 169,
+    "os": "Windows",
+    "primitives": 113308,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 491.355,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-maslak3d/evidence/screens/maslak_districts/establishing_60m.png",
+  "preset": "high",
+  "scenario": "maslak_districts"
+}
