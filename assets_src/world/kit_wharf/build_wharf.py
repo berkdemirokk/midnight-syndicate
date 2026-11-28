@@ -2,6 +2,7 @@
 
 Run: "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --python assets_src/world/kit_wharf/build_wharf.py
 Writes LOD0 and LOD1 GLBs to game/assets/world/wharf_kit/ (Godot local +Z = Blender -Y = front of each prop).
+Material names are the existing MaterialLibrary names (city_01 / kits materials.json): an unknown name renders magenta.
 Units: metres, origin at the footing centre. Neon tubes are emissive meshes (glTF emissive factor, strength > 1).
 """
 import math
@@ -86,8 +87,8 @@ def export(root_obj, fname):
 # --- pieces (lod 0 = full, lod 1 = fewer segments, no small parts) -------------------------------------
 
 def crate_stack(lod):
-    wood = mat("W_CrateWood", (0.42, 0.29, 0.16), 0.8)
-    dark = mat("W_CrateSlat", (0.25, 0.17, 0.10), 0.85)
+    wood = mat("M_Wood_Planks", (0.42, 0.29, 0.16), 0.8)
+    dark = mat("M_Wood_Dark", (0.25, 0.17, 0.10), 0.85)
     parts = []
     for ix, x in enumerate([-0.55, 0.55]):
         for iy, z in enumerate([0.5, 1.5]):
@@ -103,8 +104,8 @@ def crate_stack(lod):
 
 
 def steam_vent(lod):
-    steel = mat("M_VentSteel", (0.22, 0.23, 0.25), 0.45, 0.8)
-    rust = mat("M_VentRust", (0.36, 0.22, 0.12), 0.75, 0.4)
+    steel = mat("M_Metal_Grey", (0.22, 0.23, 0.25), 0.45, 0.8)
+    rust = mat("M_Metal_Rusty", (0.36, 0.22, 0.12), 0.75, 0.4)
     parts = [cyl("vent_base", 0.45, 0.5, (0, 0, 0.25), steel, 16 if lod == 0 else 8, 0.5)]
     parts.append(cyl("vent_stack", 0.22, 1.9, (0, 0, 1.45), rust, 16 if lod == 0 else 8, 0.2))
     parts.append(cyl("vent_cap", 0.3, 0.12, (0, 0, 2.47), steel, 16 if lod == 0 else 8))
@@ -114,9 +115,9 @@ def steam_vent(lod):
 
 
 def neon_totem(lod):
-    frame = mat("M_TotemFrame", (0.08, 0.08, 0.10), 0.5, 0.7)
-    magenta = mat("M_NeonMagenta", (1.0, 0.15, 0.55), 0.3, 0.0, (1.0, 0.1, 0.5), 6.0)
-    cyan = mat("M_NeonCyan", (0.1, 0.9, 1.0), 0.3, 0.0, (0.1, 0.9, 1.0), 6.0)
+    frame = mat("M_Metal_Dark", (0.08, 0.08, 0.10), 0.5, 0.7)
+    magenta = mat("M_Neon_Magenta", (1.0, 0.15, 0.55), 0.3, 0.0, (1.0, 0.1, 0.5), 6.0)
+    cyan = mat("M_Neon_Cyan", (0.1, 0.9, 1.0), 0.3, 0.0, (0.1, 0.9, 1.0), 6.0)
     segs = 24 if lod == 0 else 12
     parts = [box("post", (0.12, 0.12, 3.2), (0, 0, 1.6), frame, 0.0),
              box("panel", (0.9, 0.06, 1.6), (0, -0.06, 2.6), frame, 0.02)]
@@ -128,8 +129,8 @@ def neon_totem(lod):
 
 
 def cable_reel(lod):
-    wood = mat("W_ReelWood", (0.50, 0.36, 0.20), 0.85)
-    cable = mat("M_ReelCable", (0.10, 0.10, 0.10), 0.7)
+    wood = mat("M_Wood_Dark", (0.50, 0.36, 0.20), 0.85)
+    cable = mat("M_Rubber", (0.10, 0.10, 0.10), 0.7)
     n = 16 if lod == 0 else 8
     parts = [cyl("reel_core", 0.42, 0.9, (0, 0, 0.5), cable, n, 0.42)]
     parts.append(cyl("reel_flange_a", 0.7, 0.06, (0, 0, 0.05), wood, n))

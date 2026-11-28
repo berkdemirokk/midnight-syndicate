@@ -16,7 +16,9 @@ func test_kit_files_load_with_lod1() -> void:
 			var scene: PackedScene = load(p) as PackedScene if ResourceLoader.exists(p) else null
 			check(scene != null, "wharf kit file does not load as a scene: " + p)
 			if scene != null:
-				check(scene.instantiate().find_children("*", "MeshInstance3D", true, false).size() > 0, "no mesh in " + p)
+				var root: Node = scene.instantiate()
+				check(root.find_children("*", "MeshInstance3D", true, false).size() > 0, "no mesh in " + p)
+				root.free()
 
 
 func test_city_places_wharf_kit() -> void:
