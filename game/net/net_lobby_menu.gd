@@ -1,8 +1,10 @@
 class_name NetLobbyMenu
 extends Control
-## Online (LAN, experimental) lobby overlay, opened from the main menu when NetConfig.is_enabled().
+## Online (experimental) lobby overlay, opened from the main menu when NetConfig.is_enabled().
 ## Host a server on this PC (127.0.0.1 by default) or join one, set ready, and the race starts once
 ## NetConfig.MIN_START_READY players are ready. Built in code, plain controls, text through I18n.
+## Internet: "Host on internet" asks the router for the port (NetSession.host_internet) and shows an invite code;
+## a pasted or typed invite in the Invite field joins by it. No account, no server (docs/design/ONLINE_INTERNET.md).
 
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const DEFAULT_NAME: String = "Player"
@@ -11,6 +13,8 @@ var _address: LineEdit
 var _port: LineEdit
 var _name: LineEdit
 var _code: LineEdit
+var _invite: LineEdit  ## host: the invite to give away; joiner: the invite received
+var _make_code_btn: Button  ## manual path, shown when the router did not open the port
 var _ready_btn: Button
 var _players: Label
 var _status: Label
@@ -34,19 +38,25 @@ func _ready() -> void:
 	add_child(box)
 	box.add_child(MSTheme.make_label(I18n.t("net.title"), "display", MSTheme.px(44), MSTheme.TEXT))
 	box.add_child(_label(I18n.t("net.local_only"), 14))
+	box.add_child(_label(I18n.t("net.internet_note"), 14))
 	_address = _field(box, I18n.t("net.address"), NetConfig.cmdline_value("address", NetConfig.DEFAULT_BIND))
 	_address.text_changed.connect(_on_address_changed)
 	_port = _field(box, I18n.t("net.port"), str(NetConfig.DEFAULT_PORT))
 	_name = _field(box, I18n.t("net.name"), DEFAULT_NAME)
 	_code = _field(box, I18n.t("net.code"), NetConfig.cmdline_value("code", ""))
+	_invite = _field(box, I18n.t("net.invite"), NetConfig.cmdline_value("invite", ""))
+	_invite.placeholder_text = I18n.t("net.invite_hint")
 	var row := HBoxContainer.new()
 	row.add_child(_button(I18n.t("net.host"), _on_host))
+	row.add_child(_button(I18n.t("net.host_internet"), _on_host_internet))
 	row.add_child(_button(I18n.t("net.join"), _on_join))
 	_ready_btn = _button(I18n.t("net.ready"), _on_ready)
 	_ready_btn.theme_type_variation = &"PrimaryButton"  # the one primary action on this panel
 	row.add_child(_ready_btn)
 	row.add_child(_button(I18n.t("net.back"), _on_back))
 	box.add_child(row)
+	_make_code_btn = _button(I18n.t("net.make_code"), _on_make_code)
+	box.add_child(_make_code_btn)
 	_players = _label(I18n.t("net.no_lobby"), 16)
 	box.add_child(_players)
 	_status = _label("", 16)
@@ -57,6 +67,7 @@ func _ready() -> void:
 	_session.connection_lost.connect(_on_lost)
 	_session.race_starting.connect(_on_race_starting)
 	_session.server_results.connect(_on_server_results)
+	_session.internet_changed.connect(_on_internet)
 	if _session.role == NetSession.ROLE_SERVER:
 		_status.text = I18n.t("net.hosting_here")
 	_refresh_buttons()
@@ -93,6 +104,7 @@ func _button(text: String, handler: Callable) -> Button:
 func _refresh_buttons() -> void:
 	_ready_btn.visible = _session.role == NetSession.ROLE_CLIENT
 	_ready_btn.text = I18n.t("net.not_ready") if _ready_on else I18n.t("net.ready")
+	_make_code_btn.visible = _session.internet_state == NetSession.INTERNET_FAILED
 
 
 func _on_host() -> void:
@@ -105,6 +117,39 @@ func _on_host() -> void:
 	_refresh_buttons()
 
 
+## Hosts for players on other networks. The router answer arrives later (_on_internet); LAN joins work meanwhile.
+func _on_host_internet() -> void:
+	var laps: int = int(NetConfig.cmdline_value("laps", "1"))
+	var err: String = _session.host_internet(int(_port.text), laps, NetConfig.TRACK_SCENE, NetConfig.cmdline_value("code", ""))
+	if err != "":
+		_status.text = err
+		return
+	_refresh_buttons()
+
+
+func _on_internet(state: String) -> void:
+	match state:
+		NetSession.INTERNET_OPENING:
+			_status.text = I18n.t("net.internet_opening")
+		NetSession.INTERNET_OPEN:
+			_invite.text = NetInvite.grouped(_session.invite)
+			_status.text = I18n.t("net.internet_open") % _invite.text
+			if not NetInvite.is_public_ipv4(str(NetInvite.decode(_session.invite).get("address", ""))):
+				_status.text += "\n" + I18n.t("net.invite_private")
+		NetSession.INTERNET_FAILED:
+			_invite.text = ""  # no invite exists: an older one must not stay in the field
+			_status.text = I18n.t("net.internet_fail_" + _session.internet_reason) + "\n" + I18n.t("net.internet_manual") % _port.text
+	if state != NetSession.INTERNET_OPENING:  # players on the host's own network (and its second window) join with the plain code
+		_status.text += "\n" + I18n.t("net.join_code") % _session.join_code()
+	_refresh_buttons()
+
+
+## Manual path: the host forwarded the port in the router and typed the router's public address in the Address field.
+func _on_make_code() -> void:
+	if not _session.make_invite(_address.text.strip_edges()):
+		_status.text = I18n.t("net.address_bad")
+
+
 ## Warns while typing an address the server would refuse to host on (anything but loopback without --address).
 func _on_address_changed(text: String) -> void:
 	if not NetConfig.bind_allowed(text.strip_edges()) and text.strip_edges() != "":
@@ -112,6 +157,9 @@ func _on_address_changed(text: String) -> void:
 
 
 func _on_join() -> void:
+	if NetInvite.normalize(_invite.text) != "":
+		_join_by_invite()
+		return
 	var code: String = NetProtocol.normalize_code(_code.text)
 	if not NetProtocol.code_valid(code):
 		_status.text = I18n.t("net.code_needed")
@@ -121,6 +169,20 @@ func _on_join() -> void:
 		_status.text = err
 		return
 	_status.text = I18n.t("net.connecting") % [_address.text, _port.text]
+	_refresh_buttons()
+
+
+## Joins the host an invite names. A mistyped invite is refused here, before any connection is tried.
+func _join_by_invite() -> void:
+	var d: Dictionary = NetInvite.decode(_invite.text)
+	if str(d["error"]) != "":
+		_status.text = I18n.t("net.invite_bad_" + str(d["error"]))
+		return
+	var err: String = _session.connect_to_server(str(d["address"]), int(d["port"]), _name.text, str(d["code"]))
+	if err != "":
+		_status.text = err
+		return
+	_status.text = I18n.t("net.connecting_invite")
 	_refresh_buttons()
 
 
@@ -153,13 +215,15 @@ func _on_rejected(reason: String) -> void:
 		shown = I18n.t("net.reject_code")
 	elif _session.last_reject_key == NetProtocol.REJECT_RATE:
 		shown = I18n.t("net.reject_rate")
+	elif _session.last_reject_key == NetProtocol.REJECT_VERSION:
+		shown = I18n.t("net.reject_version")
 	_status.text = I18n.t("net.rejected") % shown
 	_ready_on = false
 	_ready_btn.visible = false  ## the server refused us: no Ready until a new Join (no lost-connection event follows)
 
 
 func _on_lost(reason: String) -> void:
-	_status.text = I18n.t("net.lost") if reason == NetSession.LOST_MESSAGE else reason
+	_status.text = I18n.t("net.lost") if reason == NetSession.LOST_MESSAGE else (I18n.t("net.unreachable") if reason == NetSession.UNREACHABLE_MESSAGE else reason)
 	_ready_on = false
 	_refresh_buttons()
 

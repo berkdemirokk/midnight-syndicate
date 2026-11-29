@@ -4,30 +4,30 @@
     1080
   ],
   "luma_max": 0.957,
-  "luma_min": 0.07,
+  "luma_min": 0.027,
   "name": "host_tr",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 22,
-    "draw_calls_min": 22,
+    "draw_calls": 27,
+    "draw_calls_min": 27,
     "driver": "vulkan",
-    "fps": 2710.394,
-    "frame_ms_avg": 0.369,
-    "frame_ms_p95": 0.451,
-    "frame_ms_p99": 2.092,
+    "fps": 2644.803,
+    "frame_ms_avg": 0.378,
+    "frame_ms_p95": 0.458,
+    "frame_ms_p99": 2.371,
     "frames": 60,
-    "objects": 227,
+    "objects": 456,
     "os": "Windows",
-    "primitives": 1506,
+    "primitives": 2244,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 168.082,
+    "video_mem_mb": 178.49,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_lobby/host_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ad60ef1d4415e1717/evidence/screens/ui_lobby/host_tr.png",
   "preset": "high",
   "scenario": "ui_lobby"
 }

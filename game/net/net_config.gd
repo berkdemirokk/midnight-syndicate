@@ -2,7 +2,8 @@ class_name NetConfig
 extends RefCounted
 ## LAN / local multiplayer settings (experimental). Online is OFF by default: the menu button and the
 ## network code only run when ENABLED is true or the command line has --experimental-online.
-## The server binds 127.0.0.1 unless a LAN address is passed explicitly. Not internet multiplayer.
+## The server binds 127.0.0.1 unless a LAN address is passed explicitly, or the host chooses internet hosting
+## (NetSession.host_internet: every interface, a router port through UPnP, an invite code; docs/design/ONLINE_INTERNET.md).
 
 const ENABLED: bool = false
 const FLAG: String = "--experimental-online"
@@ -13,6 +14,7 @@ const MAX_PLAYERS: int = 8  ## the grid has 8 slots
 const MIN_START_READY: int = 2  ## the countdown starts when this many players are ready
 const SNAP_HZ: float = 20.0  ## client car state rate
 const INTERP_DELAY_S: float = 0.1  ## remote cars are drawn this far behind the newest snapshot
+const EXTRAPOLATE_MAX_S: float = 0.25  ## a remote car with no newer snapshot keeps its last speed this long, then stands
 const COUNTDOWN_S: float = 3.0
 const RECONNECT_GRACE_S: float = 20.0  ## a player who drops out of a race keeps the seat this long (sim clock) to rejoin
 const FINISH_WAIT_S: float = 15.0  ## after the first finish, unfinished cars get this long, then DNF
@@ -33,6 +35,11 @@ const CODE_ALPHABET: String = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  ## no look-alik
 const HELLO_WINDOW_S: float = 10.0  ## server: hello attempts are counted per remote address over this window
 const HELLO_MAX: int = 5  ## server: hello attempts allowed per address in the window (wrong codes count too)
 const HELLO_DEADLINE_S: float = 5.0  ## server: a connection must send a valid hello within this many seconds
+const INTERNET_BIND: String = "*"  ## internet hosting listens on every interface: the router forwards to the LAN address
+const UPNP_DISCOVER_MS: int = 2000  ## how long the router search waits for an answer
+const CONNECT_TIMEOUT_S: float = 10.0  ## client: no answer from the host for this long is reported as unreachable
+const PEER_TIMEOUT_MIN_MS: int = 15000  ## a silent peer is dropped no sooner than this (ENet's own 5 s dropped a client while it loaded the track)
+const PEER_TIMEOUT_MAX_MS: int = 30000  ## and no later than this
 
 
 ## The track scene a start message names when it is allow-listed, else "" (the development circuit).

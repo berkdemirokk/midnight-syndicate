@@ -19,6 +19,7 @@ const MSG_PONG: String = "pong"
 const MSG_ORDER: String = "order"
 const REJECT_CODE: String = "code"  ## reject key: wrong join code (the client shows its own TR/EN text)
 const REJECT_RATE: String = "rate"  ## reject key: too many hello attempts from this address
+const REJECT_VERSION: String = "version"  ## reject key: the two games speak different protocol versions
 
 
 ## Live order rows from the server, validated on the client: integer pid, place 1..MAX_PLAYERS, lap 0..laps and

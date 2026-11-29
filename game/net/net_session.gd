@@ -15,6 +15,7 @@ signal results_received(rows: Array)
 signal connection_lost(reason: String)
 signal server_results(rows: Array)  ## server: results it sent to the clients
 signal order_received(rows: Array)  ## client: live order of the racers (NetProtocol.clean_order checks it)
+signal internet_changed(state: String)  ## server: internet hosting moved to INTERNET_OPENING, _OPEN or _FAILED
 
 const NODE_NAME: String = "NetSession"
 const ROLE_NONE: int = 0
@@ -24,6 +25,10 @@ const STATE_LOBBY: String = "lobby"
 const STATE_COUNTDOWN: String = "countdown"
 const STATE_RACING: String = "racing"
 const LOST_MESSAGE: String = "lost the connection to the server"  ## English on the wire; menus show net.lost
+const UNREACHABLE_MESSAGE: String = "the host did not answer"  ## client: the connect never got through; menus show net.unreachable
+const INTERNET_OPENING: String = "opening"  ## the router is being asked for the port
+const INTERNET_OPEN: String = "open"  ## an invite exists (router port open, or made from a typed public address)
+const INTERNET_FAILED: String = "failed"  ## the router did not open the port; internet_reason says why
 
 var role: int = ROLE_NONE
 var my_pid: int = -1
@@ -61,6 +66,13 @@ var _hello_limit: NetHelloLimiter = NetHelloLimiter.new()  ## server: hello atte
 var _unjoined: Dictionary = {}  ## server: peer key -> [connect time on the sim clock, peer], until its hello is accepted
 var _seats: NetReconnect = NetReconnect.new()  ## server: seats held for players who dropped out of a race
 var _start_msg: Dictionary = {}  ## server: the start message of this race, sent again to a player who resumes
+var internet_state: String = ""  ## server: "" (LAN or loopback only) or one of the INTERNET_* states
+var internet_reason: String = ""  ## server: NetUpnp reason key while internet_state is INTERNET_FAILED
+var invite: String = ""  ## server: the internet invite (address, port and join code). Shown to the host, never logged
+var internet_bind: String = NetConfig.INTERNET_BIND  ## tests set 127.0.0.1 so no outside interface is opened
+var _server_port: int = 0
+var _upnp: NetUpnp = null
+var _connect_t: float = -1.0  ## client: seconds since connect_to_server while the link is not up yet, else -1
 
 
 ## The session node under the scene root, created on first use.
@@ -84,9 +96,12 @@ func _process(delta: float) -> void:
 		if kind == ENetConnection.EVENT_NONE:
 			break
 		var peer: ENetPacketPeer = ev[1] as ENetPacketPeer
+		if kind == ENetConnection.EVENT_CONNECT and peer != null:
+			peer.set_timeout(32, NetConfig.PEER_TIMEOUT_MIN_MS, NetConfig.PEER_TIMEOUT_MAX_MS)  # 32: ENet's default limit
 		if kind == ENetConnection.EVENT_CONNECT and peer != null and role == ROLE_SERVER:
 			_unjoined[_peer_key(peer)] = [_sim_t, peer]
 		if kind == ENetConnection.EVENT_CONNECT and peer != null and role == ROLE_CLIENT:
+			_connect_t = -1.0
 			_send(peer, {"t": NetProtocol.MSG_HELLO, "v": NetConfig.PROTOCOL_VERSION, "name": my_name, "code": _hello_code})
 		if kind == ENetConnection.EVENT_RECEIVE and peer != null:
 			_on_packet(peer)
@@ -96,13 +111,70 @@ func _process(delta: float) -> void:
 			push_warning("net transport error")
 	if role == ROLE_SERVER:
 		_tick_server(delta)
+		if _upnp != null and internet_state == INTERNET_OPENING:
+			var answer: Dictionary = _upnp.poll()
+			if not answer.is_empty():
+				apply_internet_result(answer)
+	elif role == ROLE_CLIENT and _connect_t >= 0.0:
+		_connect_t += delta
+		if _connect_t > NetConfig.CONNECT_TIMEOUT_S:
+			# ENet itself gives up only after 15 to 30 s and then looks like a dropped link: say what happened.
+			close()
+			last_message = UNREACHABLE_MESSAGE
+			connection_lost.emit(last_message)
+
+
+## Server for players on other networks: listens on every interface, asks the router (UPnP) for the UDP port on a
+## thread and, when that works, builds the invite. "" on success (the router answer comes later: internet_changed),
+## else the start_server reason. `upnp`: a fake router in tests, else Godot's UPNP.
+func host_internet(port: int, laps: int, track_scene: String = NetConfig.TRACK_SCENE, join_code: String = "", upnp: Object = null) -> String:
+	var err: String = start_server(internet_bind, port, laps, track_scene, join_code, true)
+	if err != "":
+		return err
+	_upnp = NetUpnp.new()
+	_upnp.start(port, upnp)
+	_set_internet(INTERNET_OPENING, "")
+	return ""
+
+
+## Server: takes the router's answer (NetUpnp.open). Public so tests can feed an answer without a router.
+func apply_internet_result(answer: Dictionary) -> void:
+	if role != ROLE_SERVER or internet_state == "":
+		return
+	var ok: bool = bool(answer.get("ok", false))
+	invite = NetInvite.encode(str(answer.get("address", "")), _server_port, _join_code) if ok else ""
+	if invite != "":
+		_set_internet(INTERNET_OPEN, "")
+	else:
+		_set_internet(INTERNET_FAILED, NetUpnp.NO_ADDRESS if ok else str(answer.get("reason", NetUpnp.NO_GATEWAY)))
+
+
+## Server, manual path: the host forwarded the port by hand and typed the router's public IPv4 address.
+## False when this server is not hosting for the internet or the address is not IPv4.
+func make_invite(address: String) -> bool:
+	if role != ROLE_SERVER or internet_state == "":
+		return false
+	var made: String = NetInvite.encode(address, _server_port, _join_code)
+	if made == "":
+		return false
+	invite = made
+	_set_internet(INTERNET_OPEN, "")
+	return true
+
+
+func _set_internet(state: String, reason: String) -> void:
+	internet_state = state
+	internet_reason = reason
+	print("[net] internet hosting: %s%s" % [state, (" (" + reason + ")") if reason != "" else ""])
+	internet_changed.emit(state)
 
 
 ## Server: binds bind_address:port (127.0.0.1 unless a LAN address is given) and builds the dev circuit.
-func start_server(bind_address: String, port: int, laps: int, track_scene: String = NetConfig.TRACK_SCENE, join_code: String = "") -> String:
+## internet: the caller is host_internet; any bind address is then allowed (the host asked for it in the lobby).
+func start_server(bind_address: String, port: int, laps: int, track_scene: String = NetConfig.TRACK_SCENE, join_code: String = "", internet: bool = false) -> String:
 	if role != ROLE_NONE:
 		return "already running"
-	if not NetConfig.bind_allowed(bind_address):
+	if not internet and not NetConfig.bind_allowed(bind_address):
 		return "refused: %s is not loopback; start with --address=<LAN IP> to host on the LAN" % bind_address
 	# An empty code means a random one; a given code must be well formed (the menu shows the code it ends up with).
 	var code: String = NetProtocol.normalize_code(join_code)
@@ -118,6 +190,7 @@ func start_server(bind_address: String, port: int, laps: int, track_scene: Strin
 		return "could not open %s:%d (error %d)" % [bind_address, port, err]
 	role = ROLE_SERVER
 	_join_code = code
+	_server_port = port
 	my_pid = 0
 	_laps = maxi(laps, 1)
 	_track = NetTrack.instance(track_scene)
@@ -142,6 +215,7 @@ func connect_to_server(address: String, port: int, player_name: String, join_cod
 		return "could not create a client socket"
 	_server_link = _host.connect_to_host(address, port, 1, 0)
 	role = ROLE_CLIENT
+	_connect_t = 0.0
 	_rejected = false
 	last_reject_key = ""
 	my_name = player_name.strip_edges()
@@ -180,6 +254,13 @@ func close() -> void:
 		_host.destroy()
 	_host = null
 	_server_link = null
+	if _upnp != null:  # takes the router port mapping away with the server
+		_upnp.close()
+		_upnp = null
+	internet_state = ""
+	internet_reason = ""
+	invite = ""
+	_connect_t = -1.0
 	role = ROLE_NONE
 	my_pid = -1
 	race_info = {}
@@ -296,6 +377,8 @@ func _on_hello(peer: ENetPacketPeer, key: String, d: Dictionary) -> void:
 		reason_key = NetProtocol.REJECT_RATE
 	else:
 		reason = NetProtocol.check_hello(int(d.get("v", -1)), player_name)
+		if int(d.get("v", -1)) != NetConfig.PROTOCOL_VERSION:
+			reason_key = NetProtocol.REJECT_VERSION
 	if reason == "" and not NetProtocol.code_matches(_join_code, d.get("code", "")):
 		reason = "wrong join code"
 		reason_key = NetProtocol.REJECT_CODE

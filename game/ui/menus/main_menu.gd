@@ -111,7 +111,7 @@ func _ready() -> void:
 	# A lost online connection leaves its reason here once.
 	var net: NetSession = get_tree().root.get_node_or_null(NetSession.NODE_NAME) as NetSession
 	if net != null and net.last_message != "":
-		_show_toast(I18n.t("net.lost") if net.last_message == NetSession.LOST_MESSAGE else net.last_message)
+		_show_toast(I18n.t("net.lost") if net.last_message == NetSession.LOST_MESSAGE else (I18n.t("net.unreachable") if net.last_message == NetSession.UNREACHABLE_MESSAGE else net.last_message))
 		net.last_message = ""
 	call_deferred("_maybe_onboard")
 

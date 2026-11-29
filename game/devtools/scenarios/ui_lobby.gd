@@ -1,6 +1,7 @@
 extends "res://devtools/capture_scenario.gd"
-## Online (LAN, experimental) lobby overlay at 1920x1080, Turkish and English: the host view with the join code line
-## (server on 127.0.0.1, closed after the shot), and the join view with the Code field after Join was pressed empty.
+## Online (experimental) lobby overlay at 1920x1080, Turkish and English: the host view with the join code line
+## (server on 127.0.0.1, closed after the shot), the internet host with an invite and with a failed router request
+## (the router answer is fed in, no router is asked), and the join view after Join was pressed empty.
 ## No network beyond loopback.
 
 const DESKTOP_W: int = 1920
@@ -22,6 +23,14 @@ func run() -> void:
 		await cap.wait_frames(SETTLE_FRAMES)
 		await cap.shot("host_%s" % lang)
 		host._session.close()
+		# Internet host: loopback bind and a made-up router answer (203.0.113.7 is a documentation address).
+		for answer: Dictionary in [{"ok": true, "reason": "", "address": "203.0.113.7"}, {"ok": false, "reason": NetUpnp.NO_GATEWAY, "address": ""}]:
+			host._session.start_server(NetConfig.DEFAULT_BIND, NetConfig.DEFAULT_PORT, 1, NetConfig.TRACK_SCENE, "K7QF2M", true)
+			host._session.internet_state = NetSession.INTERNET_OPENING
+			host._session.apply_internet_result(answer)
+			await cap.wait_frames(SETTLE_FRAMES)
+			await cap.shot("internet_%s_%s" % ["open" if bool(answer["ok"]) else "failed", lang])
+			host._session.close()
 		host.queue_free()
 		await tree.process_frame
 		var join: Control = _lobby()

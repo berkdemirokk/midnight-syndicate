@@ -32,12 +32,29 @@ def new_code():
     return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LEN))
 
 
-def godot_cmd(godot, role, port, laps, name=None, code=None):
+def make_invite(address, port, code):
+    """The internet invite of game/net/net_invite.gd, written again here on purpose: the game decodes what another
+    implementation encoded. 10 characters (IPv4 and port in base 31), the join code, two check characters."""
+    a, b, c, d = (int(x) for x in address.split("."))
+    value = (a << 40) | (b << 32) | (c << 24) | (d << 16) | port
+    head = ""
+    for _ in range(10):
+        head = CODE_ALPHABET[value % 31] + head
+        value //= 31
+    data = head + code
+    linear = sum((i + 1) * CODE_ALPHABET.index(ch) for i, ch in enumerate(data)) % 31
+    square = sum((i + 1) * (i + 1) * CODE_ALPHABET.index(ch) for i, ch in enumerate(data)) % 31
+    return data + CODE_ALPHABET[linear] + CODE_ALPHABET[square]
+
+
+def godot_cmd(godot, role, port, laps, name=None, code=None, invite=None):
     args = [godot, "--headless", "--audio-driver", "Dummy", "--path", GAME,
             "-s", "res://devtools/net_smoke.gd", "--", "--role=" + role, "--port=%d" % port, "--laps=%d" % laps]
     if name:
         args.append("--name=" + name)
-    if code:
+    if invite:
+        args.append("--invite=" + invite)
+    elif code:
         args.append("--code=" + code)
     return args
 
@@ -76,6 +93,8 @@ def main():
     ap.add_argument("--run", default=datetime.datetime.now().strftime("run_%Y%m%d_%H%M%S"))
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--code", default="", help="join code for the host and the clients (random when empty)")
+    ap.add_argument("--invite", action="store_true",
+                    help="the two racers join by an internet invite for 127.0.0.1 instead of address, port and code")
     a = ap.parse_args()
     code = a.code.strip().upper() or new_code()
     if len(code) != CODE_LEN or any(c not in CODE_ALPHABET for c in code):
@@ -108,7 +127,8 @@ def main():
         except subprocess.TimeoutExpired:
             pass
         for n in CLIENTS:
-            start(n, godot_cmd(a.godot, "client", a.port, a.laps, n, code))
+            start(n, godot_cmd(a.godot, "client", a.port, a.laps, n, code,
+                               make_invite("127.0.0.1", a.port, code) if a.invite else None))
             time.sleep(1.0)
         deadline = time.time() + a.timeout
         for key, p in procs.items():
@@ -132,6 +152,8 @@ def main():
     checks["wrong_code_refused"] = ("[smoke] Eve rejected: wrong join code" in read(logs["eve"])
                                     and "[net] reject hello: wrong join code" in srv)
     checks["joins_2"] = len(re.findall(r"\[net\] join pid", srv)) == 2
+    if a.invite:
+        checks["joined_by_invite"] = all(("[smoke] %s joining by invite" % n) in cl[n] for n in CLIENTS)
     checks["ready_2"] = len(re.findall(r"\[net\] ready pid \d+: true", srv)) >= 2
     checks["start_2_racers"] = "[net] start: 2 racers" in srv
     checks["track_bogaz"] = "[net] track: res://world/istanbul_bogaz/istanbul_bogaz.tscn" in srv  ## no dev circuit fallback
