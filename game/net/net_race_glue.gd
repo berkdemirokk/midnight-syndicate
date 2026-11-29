@@ -16,7 +16,7 @@ var _send_t: float = 0.0
 var _seq: int = 0
 var _cars: Dictionary = {}  ## pid -> ArcadeCar (visual only)
 var _names: Dictionary = {}  ## pid -> display name, from the start message
-var _samples: Dictionary = {}  ## pid -> Array of [time_s: float, xf: Transform3D]
+var _samples: Dictionary = {}  ## pid -> RemoteBuffer
 var _last_origin: Vector3 = Vector3.ZERO
 var _has_last: bool = false
 
@@ -42,7 +42,9 @@ func _bind(scene: RaceScene) -> void:
 	_session.race_starting.connect(_on_start)
 	_session.order_received.connect(_on_order)
 	if not _session.race_info.is_empty():
-		_on_start(_session.race_info)
+		# Deferred: attach runs while the race scene is still being built, and the countdown's grid intro needs the
+		# camera that is made after it (called at once it raised "start_grid_intro in base Nil" on every online start).
+		_on_start.call_deferred(_session.race_info)
 
 
 func _on_start(info: Dictionary) -> void:
@@ -71,7 +73,7 @@ func _on_start(info: Dictionary) -> void:
 		car.reset_to(track.get_grid_transform(int(grid[pid])))
 		car.set_frozen_for_grid(true)
 		_cars[pid] = car
-		_samples[pid] = []
+		_samples[pid] = RemoteBuffer.new()
 	# until the first live order arrives, the standings show the grid
 	var grid_rows: Array = []
 	for pid: int in grid:
@@ -121,14 +123,54 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if _cars.is_empty():
 		return
-	var render_t: float = Time.get_ticks_msec() / 1000.0 - NetConfig.INTERP_DELAY_S
+	var now: float = Time.get_ticks_msec() / 1000.0
 	for pid: int in _cars:
-		var samples: Array = _samples.get(pid, [])
-		if samples.is_empty():
+		var buffer: RemoteBuffer = _samples.get(pid)
+		if buffer == null or buffer.is_empty():
 			continue
 		var car: ArcadeCar = _cars[pid]
-		car.global_transform = _sample_at(samples, render_t)
+		car.global_transform = buffer.sample(now)
 		car.reset_physics_interpolation()
+
+
+## The snapshots of one remote car and where to draw it now (tests/test_net_latency.gd drives it over a simulated link).
+## Built for internet links. Snapshots are placed on the sender's own clock (sequence number over SNAP_HZ), not on
+## their arrival time, so jitter does not speed the car up and slow it down. When the link stalls (two snapshots lost
+## in a row, a Wi-Fi hiccup) the car keeps its last speed for at most EXTRAPOLATE_MAX_S instead of freezing and then
+## leaping: measured on the simulated link, stamping by arrival gave steps of 3.6 m in one frame against 0.9 m.
+class RemoteBuffer extends RefCounted:
+	const OFFSET_CREEP_S: float = 0.0005  ## per snapshot: lets the clock offset follow a route that got slower (10 ms/s)
+	const RESTART_GAP_S: float = 1.0  ## a sequence this far back is a sender that started again (rejoin), not reordering
+
+	var _samples: Array = []  ## [sender_time_s, xf], oldest first
+	var _offset: float = INF  ## local clock minus sender clock over the fastest path seen lately
+
+	func is_empty() -> bool:
+		return _samples.is_empty()
+
+	## A snapshot that arrived at arrival_s (local clock) with the sender's sequence number.
+	func push(arrival_s: float, seq: int, xf: Transform3D) -> void:
+		var sent: float = float(seq) / NetConfig.SNAP_HZ
+		if not _samples.is_empty() and sent <= float((_samples[_samples.size() - 1] as Array)[0]):
+			if float((_samples[_samples.size() - 1] as Array)[0]) - sent < RESTART_GAP_S:
+				return  # late or duplicate: the newer state is already in
+			_samples.clear()
+			_offset = INF
+		_offset = minf(_offset + OFFSET_CREEP_S, arrival_s - sent)
+		_samples.append([sent, xf])
+		while _samples.size() > NetRaceGlue.SAMPLES_MAX:
+			_samples.pop_front()
+
+	## The transform to draw at local time now_s: INTERP_DELAY_S behind the sender's clock.
+	func sample(now_s: float) -> Transform3D:
+		var t: float = now_s - _offset - NetConfig.INTERP_DELAY_S
+		var last: Array = _samples[_samples.size() - 1]
+		if t <= float(last[0]) or _samples.size() < 2:
+			return NetRaceGlue._sample_at(_samples, t)
+		var prev: Array = _samples[_samples.size() - 2]
+		var velocity: Vector3 = ((last[1] as Transform3D).origin - (prev[1] as Transform3D).origin) / maxf(float(last[0]) - float(prev[0]), 0.0001)
+		var ahead: float = minf(t - float(last[0]), NetConfig.EXTRAPOLATE_MAX_S)
+		return Transform3D((last[1] as Transform3D).basis, (last[1] as Transform3D).origin + velocity * ahead)
 
 
 ## Interpolated transform at time t from [time_s, xf] samples sorted by time. Clamped at both ends.
@@ -156,10 +198,7 @@ func _on_snapshot(pid: int, d: Dictionary) -> void:
 	var xf: Variant = d.get("xf")
 	if not (xf is Transform3D) or not NetProtocol.xf_finite(xf):
 		return
-	var arr: Array = _samples[pid]
-	arr.append([Time.get_ticks_msec() / 1000.0, xf])
-	while arr.size() > SAMPLES_MAX:
-		arr.pop_front()
+	(_samples[pid] as RemoteBuffer).push(Time.get_ticks_msec() / 1000.0, int(d.get("seq", 0)) if d.get("seq") is int else 0, xf)
 
 
 func _on_peer_left(pid: int) -> void:

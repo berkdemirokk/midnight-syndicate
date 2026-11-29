@@ -1,8 +1,9 @@
 # Online LAN race (experimental)
 
-Status: experimental, OFF by default. Local network / loopback only. This is NOT internet multiplayer.
-No paid servers, no hosting, no port forwarding, no encryption, no authentication, no NAT traversal.
-Do not expose the PC to the internet with this build.
+Status: experimental, OFF by default. This file is the local network / loopback mode.
+Internet play (host through the home router, invite code, no account, no server) is built on top of it and has its
+own file: `docs/design/ONLINE_INTERNET.md`. No paid servers, no hosting, no encryption, no authentication.
+The plain Host button never opens the PC to the internet; only "Host on internet" does, and only while its lobby runs.
 
 ## How to switch it on
 - `game/net/net_config.gd`: `ENABLED = false` (default). Set it to true only for a deliberate test build.
@@ -12,7 +13,7 @@ Do not expose the PC to the internet with this build.
   (tests only; the code is then the same for every run that uses it). The code is checked on the server only and is
   never sent to other clients or written to the logs. It travels unencrypted in the hello, so anyone who can
   read LAN traffic can read it: the code keeps out guessers on a trusted LAN, not eavesdroppers.
-- With either, the main menu shows "Online (LAN, experimental)" (Turkish: "Online (LAN, deneysel)"). Without them the
+- With either, the main menu shows "Online (experimental)" (Turkish: "Online (deneysel)"). Without them the
   button does not exist. All menu and lobby text goes through I18n (keys `net.*` in `ui/i18n.gd`).
 - The server binds 127.0.0.1. A LAN address is accepted only when the game is started with `--address=<LAN IP>`;
   `0.0.0.0` and any other address are refused by the server itself (`NetSession.start_server`), not only by the UI.
