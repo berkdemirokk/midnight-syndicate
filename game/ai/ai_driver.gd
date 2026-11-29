@@ -5,6 +5,8 @@ extends Node
 ## sensing and avoidance (following, side clearance, passing with abort), stuck recovery and a bounded
 ## rubber band. Writes car.input every physics tick. Forward is -Z. Every tunable is an export.
 ## Sensing uses only Track progress and lateral offsets (no physics queries), so it is deterministic.
+## Ambient traffic (set_obstacles) is sensed further ahead, by time: the lane is kept clear of it, and a traffic
+## car that stops a rival does not count as a queue, so the stuck recovery still runs.
 
 enum Mode { RACE, REVERSE }
 
@@ -23,11 +25,10 @@ const SIDE_NONE: int = 0  ## pass side when no pass is under way (-1 = left, +1 
 const SIDE_BEHIND_M: float = 8.0  ## m, a car this far behind us on the target side can still come alongside
 const CORNER_BRAKE_MS: float = 1.0  ## m/s below the current speed that counts as braking into a corner
 const CORNER_SAMPLE_M: float = 10.0  ## m, spacing of the curvature samples ahead
-const AMBIENT_PASS_MARGIN_S: float = 0.5  ## s of slack on the lane-shift time when an ambient car is passed
-const AMBIENT_PREFILTER_M: float = 15.0  ## m, slack on the straight-line pre-check of ambient cars
 
 class NearCar extends RefCounted:
-	var car: Node3D = null  ## a race car (ArcadeCar) or an ambient TrafficCar
+	var car: Node3D = null  ## an ArcadeCar, or a TrafficCar when obstacle is set
+	var obstacle: bool = false  ## ambient traffic: never recovers by itself, drives its own lane, may come toward us
 	var along: float = 0.0  ## m along the line from us, positive = ahead
 	var dl: float = 0.0  ## m, its lateral offset minus ours, positive = right
 	var lat: float = 0.0  ## m, its lateral offset from the line
@@ -56,7 +57,6 @@ class NearCar extends RefCounted:
 @export var car_width: float = 1.9  ## m, body width: two cars overlap laterally within this plus lane_margin
 @export var car_length: float = 4.6  ## m, bumper to bumper gap = centre gap minus this
 @export var sense_range: float = 30.0  ## m along the line: cars this close are sensed (sensing list)
-@export var ambient_sense_range: float = 90.0  ## m along the line: ambient traffic is sensed this far, since a rival closes on it far faster than on a racer (braking distance)
 @export var lane_margin: float = 0.6  ## m, lateral overlap margin for a car ahead in our lane
 @export var side_clearance: float = 0.8  ## m, lateral clearance kept from a car alongside (body gap)
 @export var side_long_range: float = 7.0  ## m, a car this close along the track counts as alongside (overlaps longitudinally)
@@ -100,21 +100,25 @@ class NearCar extends RefCounted:
 @export var pass_commit_s: float = 0.0  ## s, a started pass is not aborted for a side filling up or a bend before this (the timeout still applies). 0 = base behaviour; 1.5 measured worse
 @export var defence_shift: float = 0.0  ## m, the one lateral move toward a faster car up to 8 m behind (until it is alongside: car_length) in our lane. 0 = off (default; measured no gain)
 @export var defence_hold_s: float = 3.0  ## s, a defence move is held at most this long
+@export var obstacle_look_s: float = 3.0  ## s, ambient traffic ahead is sensed and steered around this long before contact
+@export var obstacle_margin: float = 0.3  ## m, lateral margin around a traffic car that counts as in our way (rivals use lane_margin)
+@export var obstacle_gap: float = 11.0  ## m, centre gap to a traffic car at which the approach is down to obstacle_creep_ms (follow_gap is for rivals, who move on)
+@export var obstacle_creep_ms: float = 5.0  ## m/s, slowest speed kept toward a traffic car in our lane (above TrafficCar.HIT_MIN_SPEED, so a touch frees it)
 
 var stuck_count: int = 0  ## recovery starts so far
 
 var _track: Track
 var _car: ArcadeCar
 var _traffic: Array[ArcadeCar] = []
-var _ambient: Array[TrafficCar] = []  ## civilian traffic: sensed like slower race cars (oncoming ones as standing obstacles)
+## Ambient traffic: TrafficSystem.cars (shared array of TrafficCar). Untyped on purpose: naming TrafficCar here makes
+## every -s script that uses AIDriver compile it before the Settings autoload exists (diag_*.gd would not load).
+var _obstacles: Array = []
 var _racing: bool = false
 var _mode: Mode = Mode.RACE
 var _mode_t: float = 0.0
 var _idle_t: float = 0.0  ## s since the car last gained stuck_progress_m of forward progress
 var _crawl_t: float = 0.0  ## s since the car was last crawl_m away from _crawl_origin
 var _crawl_origin: Vector3 = Vector3.INF
-var _held_t: float = 0.0  ## s in a row held behind a car ahead
-const HELD_GIVE_UP_S: float = 6.0
 var _anchor_s: float = -1.0  ## track progress at the last forward gain (or at recovery start)
 var _shift: float = 0.0
 var _last_s: float = -1.0
@@ -126,6 +130,7 @@ var _reference_gap: float = 0.0  ## m of race distance, reference car minus this
 var _has_reference: bool = false
 var _near: Array[NearCar] = []  ## sensing list, reused every tick; the first _near_n entries are valid
 var _near_n: int = 0
+var _lane_cmd: float = 0.0  ## this tick: the lane offset the steering aims for (after _clamp_lane)
 var _lat_me: float = 0.0  ## this tick: our lateral offset from the line
 var _zone_curv: float = 0.0  ## this tick: signed curvature of largest magnitude in the passing zone ahead
 var _pass_ok: bool = false  ## this tick: a pass may start (zone not a bend, not held at the grid, not braking into a bend, no cooldown)
@@ -140,6 +145,7 @@ var _grid_hold: bool = false  ## started behind the line: keep the grid lane for
 var _race_m: float = 0.0  ## m along the race since GO, unwrapped (a lap is not wrapped back to zero)
 var _race_s_prev: float = 0.0  ## track progress on the last tick, for _race_m
 var _follow_brake: float = 0.0  ## this tick: brake (0..1) the car ahead needs from us, from the closing speed and the bumper gap
+var _cap_obstacle: bool = false  ## this tick: the speed cap comes from ambient traffic, which does not recover by itself
 var _held: bool = false  ## last tick: the car ahead caps our speed (a queue, not a wedge), so it is not counted as stuck
 var _defend_side: int = SIDE_NONE  ## side of the defence move (-1 = left, +1 = right), SIDE_NONE when not defending
 var _defend_car: Node3D = null  ## the attacker the defence move is for
@@ -177,10 +183,14 @@ func set_traffic(cars: Array[ArcadeCar]) -> void:
 	_traffic = cars
 
 
-## Ambient civilian cars (TrafficSystem.cars). The array is kept by reference: TrafficSystem reuses its cars,
-## so spawns and despawns need no refresh here. Unplaced cars are ignored.
-func set_ambient(cars: Array[TrafficCar]) -> void:
-	_ambient = cars
+## Ambient traffic to steer around (TrafficSystem calls this with its own car list).
+func set_obstacles(cars: Array) -> void:
+	_obstacles = cars
+
+
+## The release line's name for the same call (RaceManager.set_ambient_traffic, PursuitMode, tests).
+func set_ambient(cars: Array) -> void:
+	set_obstacles(cars)
 
 
 ## Race distance gap to the reference car (the player) in m, from RaceManager's unwrapped distances.
@@ -239,9 +249,7 @@ func _physics_process(delta: float) -> void:
 		_idle_t += delta
 	# Time since the car last got crawl_m away from a point: a car bouncing on a barrier keeps "progressing" by
 	# jitter but goes nowhere. Queued cars (_held) are left alone; the car they queue behind recovers itself.
-	_held_t = _held_t + delta if _held else 0.0
-	# Held behind a car that never moves (a stopped traffic car in a bend) counts as stuck after HELD_GIVE_UP_S.
-	if _crawl_origin == Vector3.INF or (_held and _held_t < HELD_GIVE_UP_S) or pos.distance_to(_crawl_origin) >= crawl_m:
+	if _crawl_origin == Vector3.INF or _held or pos.distance_to(_crawl_origin) >= crawl_m:
 		_crawl_origin = pos
 		_crawl_t = 0.0
 	else:
@@ -277,6 +285,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		lane = lane_offset + _shift + _line_base(s, v)
 	lane = _clamp_lane(lane)
+	_lane_cmd = lane
 	_drive(pos, s, v, lane)
 
 
@@ -307,7 +316,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var want: float = minf(_target_speed(s), _target_speed(ahead)) * skill * get_rubber_band()
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
 	var cap: float = _traffic_cap(v)
-	_held = cap < want
+	_held = cap < want and not _cap_obstacle
 	want = minf(want, cap)
 	want = minf(want, top_ms)
 	var err: float = want - v
@@ -415,12 +424,8 @@ func _spot_free(p: Vector3) -> bool:
 		d.y = 0.0
 		if d.length() < reset_clear_m:
 			return false
-	for t: TrafficCar in _ambient:
-		if not t.placed:
-			continue
-		var dt: Vector3 = t.global_position - p
-		dt.y = 0.0
-		if dt.length() < reset_clear_m:
+	for o: Variant in _obstacles:
+		if is_instance_valid(o) and o.placed and Vector2(o.global_position.x - p.x, o.global_position.z - p.z).length() < reset_clear_m:
 			return false
 	return true
 
@@ -432,36 +437,34 @@ func _sense(s: float, v: float) -> void:
 	for other: ArcadeCar in _traffic:
 		if other == _car or not is_instance_valid(other):
 			continue
-		_sense_one(other, other.forward_speed, sense_range, s, v)
-	var me: Vector3 = _car.global_position
-	var reach: float = ambient_sense_range + AMBIENT_PREFILTER_M
-	var reach_sq: float = reach * reach
-	for t: TrafficCar in _ambient:
-		if not is_instance_valid(t) or not t.placed:
+		var op: Vector3 = other.global_position
+		var so: float = _track.get_progress(op, s)
+		var along: float = _wrap_signed(so - s)
+		if absf(along) > sense_range:
 			continue
-		var dx: float = t.global_position.x - me.x
-		var dz: float = t.global_position.z - me.z
-		if dx * dx + dz * dz > reach_sq:
-			continue  # a chord is never longer than the track distance: skips the progress lookup
-		_sense_one(t, t.speed * float(t.dir), ambient_sense_range, s, v)  # oncoming (negative) is clamped to standing in _sense_one
+		_note(other, false, along, _lateral_at(op, so), maxf(other.forward_speed, 0.0), v)
+	for o: Variant in _obstacles:
+		if not is_instance_valid(o) or not o.placed:
+			continue
+		var along: float = _wrap_signed(o.s - s)
+		var speed: float = o.speed * float(o.dir)  # along the race direction: negative for oncoming cars
+		if along < -sense_range or along > sense_range + obstacle_look_s * maxf(v - speed, 0.0):
+			continue
+		_note(o, true, along, _track.get_lateral_offset(o.global_position, o.s), speed, v)
 
 
-func _sense_one(other: Node3D, fwd_speed: float, range_m: float, s: float, v: float) -> void:
-	var op: Vector3 = other.global_position
-	var so: float = _track.get_progress(op, s)
-	var along: float = _wrap_signed(so - s)
-	if absf(along) > range_m:
-		return
+func _note(car: Node3D, obstacle: bool, along: float, lat: float, speed: float, v: float) -> void:
 	if _near_n == _near.size():
 		_near.append(NearCar.new())
 	var n: NearCar = _near[_near_n]
 	_near_n += 1
-	n.car = other
+	n.car = car
+	n.obstacle = obstacle
 	n.along = along
-	n.lat = _lateral_at(op, so)
-	n.dl = n.lat - _lat_me
-	n.speed = maxf(fwd_speed, 0.0)
-	var closing: float = v - n.speed
+	n.lat = lat
+	n.dl = lat - _lat_me
+	n.speed = speed
+	var closing: float = v - speed
 	n.ttc = maxf(along - car_length, 0.0) / closing if (along > 0.0 and closing > 0.05) else INF
 
 
@@ -482,30 +485,39 @@ func _lead_index() -> int:
 ## Time rule: a car ahead closer than ttc_brake in time is matched in speed, unless a pass to a free side is possible.
 func _traffic_cap(v: float) -> float:
 	_follow_brake = 0.0
+	_cap_obstacle = false
 	if _pass_side != SIDE_NONE:
 		return INF  # already passing: the lane shift is the answer, not braking behind the car
 	var limit: float = INF
 	var band: float = car_width + lane_margin
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
-		if n.along <= 0.0 or absf(n.dl) >= band:
+		var band_n: float = band
+		if n.obstacle:
+			band_n = car_width + obstacle_margin
+			# Traffic the steering already takes us clear of (_clamp_lane) does not slow us: braking for a car one
+			# lane over gets a rival rear-ended. It does once it is close and still in front of us.
+			if n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
+				continue
+		if n.along <= 0.0 or absf(n.dl) >= band_n:
 			continue
+		var passable: bool = _pass_ok and _pick_side(n.car, n.dl) != SIDE_NONE
+		var cap: float = INF
 		if n.along <= follow_range:
-			limit = minf(limit, n.speed + follow_gain * (n.along - follow_gap))
-		if n.ttc < ttc_brake and not (_pass_ok and _pick_side(n.car, n.dl) != SIDE_NONE):
-			limit = minf(limit, n.speed)
+			cap = maxf(n.speed, 0.0) + follow_gain * (n.along - (obstacle_gap if n.obstacle else follow_gap))
+		if n.ttc < ttc_brake and not passable:
+			cap = minf(cap, maxf(n.speed, 0.0))
+		# Never a full stop for traffic: it stops for us too (TrafficSystem), and two stopped cars nose to nose
+		# never part. Rolling on lets the steering take us round it, or shoves it aside at walking pace.
+		if n.obstacle:
+			cap = maxf(cap, obstacle_creep_ms)
+		if cap < limit:
+			limit = cap
+			_cap_obstacle = n.obstacle
 		var closing: float = v - n.speed
-		if closing > 0.0 and not (_pass_ok and _pick_side(n.car, n.dl) != SIDE_NONE):
+		if closing > 0.0 and not passable and not (n.obstacle and v <= obstacle_creep_ms):
 			_follow_brake = maxf(_follow_brake, closing * closing / (2.0 * maxf(n.along - car_length, 0.05) * follow_decel))
 	return limit
-
-
-## How far ahead a pass of this car starts. A racer: overtake_range. An ambient car is passed from farther out by the
-## distance the closing speed covers while the lane shift moves (it is much slower than a racer, so the gap shrinks fast).
-func _pass_reach(n: NearCar, v: float) -> float:
-	if not n.car is TrafficCar:
-		return overtake_range
-	return overtake_range + maxf(v - n.speed, 0.0) * (overtake_shift / maxf(shift_rate, 0.1) + AMBIENT_PASS_MARGIN_S)
 
 
 ## Lane shift state: starts a pass of a slower car ahead, holds the pass, aborts it, or returns to the lane.
@@ -524,7 +536,10 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 		var lead: int = _lead_index()
 		if lead >= 0:
 			var n: NearCar = _near[lead]
-			if n.along < _pass_reach(n, v) and n.speed < v - 1.0:
+			# Traffic is slower than the lap wants, not only slower than we are now: without this a rival that has
+			# slowed down to a traffic car's speed (or stopped behind it) would never pull out.
+			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle else v) - 1.0
+			if n.along < overtake_range and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:
 					_pass_side = side
@@ -649,6 +664,18 @@ func _clamp_lane(lane: float) -> float:
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
 		if absf(n.along) >= side_long_range:
+			if not n.obstacle or n.ttc >= obstacle_look_s:
+				continue
+			# Traffic ahead: go by on the side that has road (its lane is by the kerb), whichever side of it we are on.
+			var left_ok: bool = n.lat - need >= -_lane_limit
+			var right_ok: bool = n.lat + need <= _lane_limit
+			var go_left: bool = n.dl >= 0.0  # no road on either side: stay on the side we are on
+			if left_ok != right_ok:
+				go_left = left_ok
+			if go_left:
+				hi = minf(hi, n.lat - need)
+			else:
+				lo = maxf(lo, n.lat + need)
 			continue
 		if n.dl >= 0.0:
 			hi = minf(hi, _lat_me + n.dl - need)

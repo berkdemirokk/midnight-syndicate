@@ -119,7 +119,8 @@ func test_progress_kinds() -> void:
 	gs.record_result("neon_strip_circuit", 130.0, 1)
 	check(gs.is_goal_done("night_rain_win"), "a night win completes Rain Check")
 	# own 5 cars
-	check(gs.goal_progress("own_5") == Vector2i(1, 5), "one car owned of five")
+	# the overpass_duel win above conquered district 1, whose reward is a car (DistrictCatalog): starter + reward
+	check(gs.goal_progress("own_5") == Vector2i(2, 5), "two cars owned of five (starter and the conquest reward)")
 	for id: String in ["car_a", "car_b", "car_c", "car_d"]:
 		gs.own_car(id)
 	check(gs.is_goal_done("own_5"), "five cars complete the collection goal")
