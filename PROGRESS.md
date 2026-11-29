@@ -486,3 +486,11 @@ worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing
   multiplayer work; store screenshots and preview video not re-made with the new menu and car; district loss and
   milestone rewards not built; never run on an iPhone; nobody listened to the audio; no human playtest of the boss
   races or the new drift defaults.
+- Parallel work found at push time: origin/release/rc-2026-11-28 had moved to 8b6dca37 (another session: free race and
+  goals, its own traffic-aware AI, smoke, bridge, sky, store screenshots, App Store Connect guide; its entry is
+  "Session 14" above). Not force-pushed. Merged into this branch (c55a5bba, 9 code conflicts). Duplicates resolved by
+  test evidence: this branch's `AIDriver` is kept (`set_ambient` is an alias of `set_obstacles`): with the release
+  line's AIDriver three traffic tests fail, with this one both sides' AI/traffic/race/pursuit tests pass (60/0). The
+  release line's tyre smoke, `fx_util` and bridge are kept (this branch's bridge colour change and smoke are dropped).
+  `GameState.record_result` carries both the conquest/XP block and the goals update; save version is 5.
+  `test_goals` now expects 2 of 5 cars after the overpass_duel win (the conquest reward is a car).
