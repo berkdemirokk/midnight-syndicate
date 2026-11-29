@@ -20,6 +20,9 @@ const AI_NAME: String = "AIDriver"
 const STUCK_SPEED_KMH: float = 5.0  ## auto-recovery: below this speed with no pedal held the player counts as wedged
 const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player() puts the car back on the racing line
 const SKILL_CAP: float = 0.99
+const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
+const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
+const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
 const SPEED_FX_NODE: String = "SpeedFx"
 const FORCED_NITRO_GAP_MS: float = -1000.0  ## AI nitro gate open at any speed
 const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
@@ -446,6 +449,18 @@ func _ensure_environment() -> void:
 	Settings.apply_to_environment(env)
 
 
+## The spec a rival drives: a private copy with the loose-car settings floored at the lowest values the other cars use.
+## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Arden
+## Bruiser: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
+## 2026-11-29); with the floors it is 1 to 2. The player's own car is never passed through here.
+static func rival_spec(spec: CarSpec) -> CarSpec:
+	var out: CarSpec = spec.duplicate() as CarSpec
+	out.yaw_damping = maxf(out.yaw_damping, RIVAL_YAW_DAMPING_MIN)
+	out.drift_entry_slip_deg = maxf(out.drift_entry_slip_deg, RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG)
+	out.drift_entry_speed_kmh = maxf(out.drift_entry_speed_kmh, RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH)
+	return out
+
+
 func _spawn_cars() -> void:
 	var spec: CarSpec = load(config_used.car_spec_path) as CarSpec
 	cars.clear()
@@ -471,7 +486,7 @@ func _spawn_cars() -> void:
 				var lv: int = int(boss["tune"])
 				r_scene = CarCatalog.scene_path(str(boss["car"]))
 				r_spec = GarageStats.tuned_spec(b_spec, {"engine": lv, "tires": lv, "nitro": lv, "weight": lv})
-		var car: ArcadeCar = CarFactory.create(r_scene, r_spec, config_used.opponent_paint(i))
+		var car: ArcadeCar = CarFactory.create(r_scene, rival_spec(r_spec), config_used.opponent_paint(i))
 		_car_paint[car] = config_used.opponent_paint(i)
 		_add_car(car, true)
 		_names.append(_opponent_name(i))
