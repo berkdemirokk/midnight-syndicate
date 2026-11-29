@@ -30,7 +30,11 @@ func run() -> void:
 	screen.select_district(EventSelect.D_ARDEN)
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("desktop_arden_tr_%dx%d" % [DESKTOP_W, DESKTOP_H])
-	Settings.set_language("en")
+	var phone_lang: String = "en"  # the phone frames follow --lang (store screenshots are made per language)
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			phone_lang = a.trim_prefix("--lang=")
+	Settings.set_language(phone_lang)
 	MSTheme.set_phone(true)  # the phone layout (type x1.5, 44 pt targets) is chosen at build time: rebuild the scene
 	cap.set_size(PHONE_W, PHONE_H)
 	screen = await _open(true) as EventSelect

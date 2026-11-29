@@ -3,31 +3,31 @@
     2868,
     1320
   ],
-  "luma_max": 0.989,
+  "luma_max": 0.997,
   "luma_min": 0.0,
   "name": "city_sunset_en",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 447,
-    "draw_calls_min": 426,
+    "draw_calls": 446,
+    "draw_calls_min": 423,
     "driver": "vulkan",
-    "fps": 167.02,
-    "frame_ms_avg": 5.987,
-    "frame_ms_p95": 7.14,
-    "frame_ms_p99": 7.497,
+    "fps": 218.586,
+    "frame_ms_avg": 4.575,
+    "frame_ms_p95": 5.889,
+    "frame_ms_p99": 6.296,
     "frames": 60,
-    "objects": 16959,
+    "objects": 17138,
     "os": "Windows",
-    "primitives": 465128,
+    "primitives": 565601,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1059.51,
+    "video_mem_mb": 1058.832,
     "viewport_size": [
       2868,
       1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/city_sunset_en.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/city_sunset_en.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }
