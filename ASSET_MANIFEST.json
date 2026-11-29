@@ -4602,8 +4602,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 16679,
-      "sha256": "4b52233bce5bdd77d9054e313994d8186197cb378ba7c74a3435d6466eb7e9ca",
+      "bytes": 16680,
+      "sha256": "eec92e5add101ef0c3909e252341d9c6b5ad39ed07fffc207dc865738596ccec",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "city_01 world kit, shipped by tools/ship_world.py"
@@ -5917,11 +5917,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 18369362,
-      "sha256": "aa2031ea89d8535f89dd35cdbb98fd635d89be50328d70108e8ea6927ce0553d",
+      "bytes": 17938241,
+      "sha256": "7382666e59add52c276577e2682a47dcab35cd5c302e0025b908611d036edc90",
       "test_result": "pass",
       "added": "2026-11-25",
-      "notes": "25 procedurally synthesised SFX/UI/music WAVs, stdlib only, deterministic; per-file data in game/assets/audio/audio_manifest.json. Plus engine/: 48 layered engine loops (4 engines x 6 rpm bands x on/off load) by tools/audio_synth/engine_layers.py (numpy, deterministic). Hash and size re-taken 2026-11-28 after the CC0 OGG set (police siren) was added under game/assets/audio/cc0/; re-taken 2026-11-29 after DC offset was removed from engine_mid_loop and engine_high_loop; generator: tools/audio_synth.py"
+      "notes": "24 procedurally synthesised SFX/UI WAVs (the 60 s race loop WAV was dropped 2026-11-29 for the CC0 race rotation), stdlib only, deterministic; per-file data in game/assets/audio/audio_manifest.json. Plus engine/: 48 layered engine loops (4 engines x 6 rpm bands x on/off load) by tools/audio_synth/engine_layers.py (numpy, deterministic). Hash and size re-taken 2026-11-28 after the CC0 OGG set (police siren) was added under game/assets/audio/cc0/; re-taken 2026-11-29 after DC offset was removed from engine_mid_loop and engine_high_loop; generator: tools/audio_synth.py; re-taken 2026-11-29 after the CC0 race and pursuit OGG tracks and the wind loop were added (their own records) and music_race_loop.wav was removed"
     },
     {
       "id": "branding_icon_1024",
@@ -13837,6 +13837,162 @@
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "Garage collection thumbnails rendered from the shipped car models by game/devtools/scenarios/ui_car_thumbs.gd (re-run after a model change)"
+    },
+    {
+      "id": "ui_track_thumbs",
+      "kind": "generated",
+      "path": "game/assets/ui/track_thumbs",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "city_day.jpg": [
+          640,
+          360
+        ],
+        "city_sunset.jpg": [
+          640,
+          360
+        ],
+        "city_night.jpg": [
+          640,
+          360
+        ],
+        "bogaz_day.jpg": [
+          640,
+          360
+        ],
+        "bogaz_sunset.jpg": [
+          640,
+          360
+        ],
+        "bogaz_night.jpg": [
+          640,
+          360
+        ],
+        "maslak_day.jpg": [
+          640,
+          360
+        ],
+        "maslak_sunset.jpg": [
+          640,
+          360
+        ],
+        "maslak_night.jpg": [
+          640,
+          360
+        ]
+      },
+      "material_count": 0,
+      "bytes": 613758,
+      "sha256": "4ec5a48bd7d76aa560a69f8fcb01c2a854a5594dd06042cffbf369f2041c5872",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Nine 640x360 JPG track frames for the career cards, from tod_tracks --nohud captures (no HUD baked in), resized with PIL. Folder hash as tools/asset_factory.hash_path."
+    },
+    {
+      "id": "audio_cc0_music_race_next_to_you",
+      "kind": "audio",
+      "path": "game/assets/audio/music/race_next_to_you.ogg",
+      "source": "cc0:opengameart",
+      "source_url": "https://opengameart.org/content/next-to-you",
+      "license": "CC0-1.0",
+      "author": "Joth",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1004151,
+      "sha256": "a2d3db5d41066c31a5c9bc709d42af3ef44b10bc7cf55ecbe7d9733de7da2c71",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Race music, track 3 of 4 in MusicPlayer.RACE_TRACKS. ffmpeg loudnorm I=-11 TP=-1.5 LRA=11, stereo 44.1 kHz libvorbis q4. Download: https://opengameart.org/sites/default/files/Next%20to%20You.mp3 (1674888 bytes, sha256 95d620e1ad7bd7c73366979e384f172be21ebc5fe68bdc1af3908faf8a7c7b44), licence proof: the page's 'License(s): CC0' line (https://opengameart.org/content/next-to-you). Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_cc0_music_race_cyberpunk_moonlight_sonata",
+      "kind": "audio",
+      "path": "game/assets/audio/music/race_cyberpunk_moonlight_sonata.ogg",
+      "source": "cc0:opengameart",
+      "source_url": "https://opengameart.org/content/cyberpunk-moonlight-sonata",
+      "license": "CC0-1.0",
+      "author": "Joth",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1958699,
+      "sha256": "8b8b6cbd63aaa0663e47441c4e6406bb1e49a21c859c74ff2572a44b028f63c3",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Race music, track 4 of 4 in MusicPlayer.RACE_TRACKS. ffmpeg loudnorm I=-11 TP=-1.5 LRA=11, stereo 44.1 kHz libvorbis q4. Download: https://opengameart.org/sites/default/files/Cyberpunk%20Moonlight%20Sonata%20v2.mp3 (2338920 bytes, sha256 c195845dab8b18c1086dafd1d70e5efd5350db3762d58a4abdaaee36bc82bff8), licence proof: the page's 'License(s): CC0' line (https://opengameart.org/content/cyberpunk-moonlight-sonata). Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_cc0_music_pursuit_battle_theme_a",
+      "kind": "audio",
+      "path": "game/assets/audio/music/pursuit_battle_theme_a.ogg",
+      "source": "cc0:opengameart",
+      "source_url": "https://opengameart.org/content/battle-theme-a",
+      "license": "CC0-1.0",
+      "author": "cynicmusic",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1534835,
+      "sha256": "ec505bd89873d60f0002d12acb5114e68c9c45a6c64d9f47f699d0632a1a343a",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Pursuit music (MusicPlayer.play_pursuit, from the first police car); restarts when it ends. ffmpeg loudnorm I=-11 TP=-1.5 LRA=11, stereo 44.1 kHz libvorbis q4. Download: https://opengameart.org/sites/default/files/battleThemeA.mp3 (3289143 bytes, sha256 6042399782e581d753d616bc703e66483d5eccb5fb687a20c9a552d68c49e620), licence proof: the page's 'License(s): CC0' line (https://opengameart.org/content/battle-theme-a). Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_cc0_wind_loop",
+      "kind": "audio",
+      "path": "game/assets/audio/sfx/wind_loop.ogg",
+      "source": "cc0:opengameart",
+      "source_url": "https://opengameart.org/content/wind-whoosh-loop",
+      "license": "CC0-1.0",
+      "author": "SketchMan3",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 33083,
+      "sha256": "e84974c78808c8d22fa7687025a386086e475a8c56eb472920e342735b14fc17",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Air-rush loop for the player car: CarAudio._update_wind, silent below about 90 km/h. ffmpeg loudnorm I=-20 TP=-2 LRA=7, mono 44.1 kHz libvorbis q4, 6.0 s. Download: https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg (251584 bytes, sha256 0cfdbd3f21ed449689a9024264edf267d0037a6495813a7010827672ec191dac), licence proof: the page's 'License(s): CC0' line (https://opengameart.org/content/wind-whoosh-loop). Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_cc0_music_race_pure_raceway",
+      "kind": "audio",
+      "path": "game/assets/audio/music/race_pure_raceway.ogg",
+      "source": "cc0:opengameart",
+      "source_url": "https://opengameart.org/content/pure-raceway",
+      "license": "CC0-1.0",
+      "author": "MintoDog",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1445698,
+      "sha256": "6acab038e90ae85a02fb93de2cfa16ee3fe764d85ebd31bdbf61a3014c24ed00",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Race music, track 1 of 4 in MusicPlayer.RACE_TRACKS (synthwave racing track, 'loopable' per the page; the game plays each once in rotation). Measured tempo ~161 BPM (onset autocorrelation), RMS 0.28. ffmpeg loudnorm I=-11 TP=-1.5 LRA=11, stereo 44.1 kHz libvorbis q4. Download: https://opengameart.org/sites/default/files/pure_raceway_bpm160_0.ogg (2928796 bytes, sha256 e384208fc0bed123b68fd31e28df2d7bc3e8463551e49d681d700b2c21565e5d), licence proof: the page's 'License(s): CC0' line (https://opengameart.org/content/pure-raceway). Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_cc0_music_race_pure_raceway_climax",
+      "kind": "audio",
+      "path": "game/assets/audio/music/race_pure_raceway_climax.ogg",
+      "source": "cc0:opengameart",
+      "source_url": "https://opengameart.org/content/pure-raceway",
+      "license": "CC0-1.0",
+      "author": "MintoDog",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1272815,
+      "sha256": "98fe921baf0971867b839d4ce84f4b031d5236ac9171b95f21ab9956a8480810",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Race music, track 2 of 4 in MusicPlayer.RACE_TRACKS: the 'climax' version (175 BPM per its file name) from the CC0 'Pure Raceway' page, written for a racing game. Replaced 'Midnight Drive' (80 BPM, too slow) on 2026-11-29. ffmpeg loudnorm I=-11 TP=-1.5 LRA=11, stereo 44.1 kHz libvorbis q4, 87.8 s. Download: https://opengameart.org/sites/default/files/pure_raceway_climax_bpm175_0.ogg (2589990 bytes, sha256 00e69714bcf9eb668308cc7f64b6b13e0f47434dd0cc65e5ac8c8a51ccba1331), licence proof: the page's 'License(s): CC0' line. Raw file not committed. Not listened to by a person."
     }
   ]
 }

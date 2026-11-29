@@ -73,6 +73,8 @@ class NearCar extends RefCounted:
 @export var noise_seed: int = 1  ## set per driver (RaceManager uses the grid slot) so the noise phases differ
 @export var stuck_progress_m: float = 2.0  ## m of forward progress along the line that counts as moving
 @export var stuck_time: float = 2.0  ## s without stuck_progress_m of forward progress while racing before recovery starts
+@export var crawl_m: float = 6.0  ## moving less than this (straight-line, metres) in crawl_time counts as stuck even when progress jitters (a car bouncing on a barrier)
+@export var crawl_time: float = 3.0
 @export var reverse_time: float = 1.5  ## s of reversing before checking whether the car is free
 @export var reset_yaw_deg: float = 40.0  ## heading error still above this after a reverse: teleport back onto the line
 @export var follow_range: float = 18.0  ## m, a slower car this close ahead in our lane caps our speed
@@ -105,6 +107,8 @@ var _racing: bool = false
 var _mode: Mode = Mode.RACE
 var _mode_t: float = 0.0
 var _idle_t: float = 0.0  ## s since the car last gained stuck_progress_m of forward progress
+var _crawl_t: float = 0.0  ## s since the car was last crawl_m away from _crawl_origin
+var _crawl_origin: Vector3 = Vector3.INF
 var _anchor_s: float = -1.0  ## track progress at the last forward gain (or at recovery start)
 var _shift: float = 0.0
 var _last_s: float = -1.0
@@ -221,6 +225,17 @@ func _physics_process(delta: float) -> void:
 		_idle_t = 0.0
 	else:
 		_idle_t += delta
+	# Time since the car last got crawl_m away from a point: a car bouncing on a barrier keeps "progressing" by
+	# jitter but goes nowhere. Queued cars (_held) are left alone; the car they queue behind recovers itself.
+	if _crawl_origin == Vector3.INF or _held or pos.distance_to(_crawl_origin) >= crawl_m:
+		_crawl_origin = pos
+		_crawl_t = 0.0
+	else:
+		_crawl_t += delta
+	if _crawl_t >= crawl_time:
+		_crawl_t = 0.0
+		_crawl_origin = pos
+		_idle_t = stuck_time
 	if _idle_t >= stuck_time:
 		stuck_count += 1
 		_idle_t = 0.0

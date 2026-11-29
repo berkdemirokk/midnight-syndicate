@@ -4,30 +4,30 @@
     1080
   ],
   "luma_max": 0.957,
-  "luma_min": 0.011,
+  "luma_min": 0.003,
   "name": "desktop_police_1920x1080",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 104,
-    "draw_calls_min": 104,
+    "draw_calls": 101,
+    "draw_calls_min": 101,
     "driver": "vulkan",
-    "fps": 2671.059,
-    "frame_ms_avg": 0.374,
-    "frame_ms_p95": 0.421,
-    "frame_ms_p99": 2.231,
+    "fps": 3039.976,
+    "frame_ms_avg": 0.329,
+    "frame_ms_p95": 0.35,
+    "frame_ms_p99": 0.377,
     "frames": 60,
-    "objects": 797,
+    "objects": 752,
     "os": "Windows",
-    "primitives": 3494,
+    "primitives": 3360,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 43.988,
+    "video_mem_mb": 59.423,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_event_select/desktop_police_1920x1080.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ui_event_select/desktop_police_1920x1080.png",
   "preset": "high",
   "scenario": "ui_event_select"
 }

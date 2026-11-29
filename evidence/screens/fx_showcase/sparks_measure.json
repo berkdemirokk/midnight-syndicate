@@ -2,23 +2,23 @@
   "name": "sparks_measure",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 4,
+    "draw_calls": 6,
     "draw_calls_min": 4,
     "driver": "vulkan",
-    "fps": 2338.215,
-    "frame_ms_avg": 0.428,
-    "frame_ms_p95": 0.546,
-    "frame_ms_p99": 0.641,
+    "fps": 2528.232,
+    "frame_ms_avg": 0.396,
+    "frame_ms_p95": 0.411,
+    "frame_ms_p99": 0.429,
     "frames": 300,
-    "objects": 4,
+    "objects": 6,
     "os": "Windows",
-    "primitives": 136,
+    "primitives": 360,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 104.032,
+    "video_mem_mb": 110.092,
     "viewport_size": [
       1920,
-      1061
+      1080
     ]
   },
   "preset": "high",

@@ -385,3 +385,37 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
 - Evidence (dev PC RTX 5060 Ti, not iPhone): full suite 623 tests, 0 failed; asset manifest 737 records, 0 failing.
 - Open: `game/assets/world/garage/garage_room.glb` is unused and still has a "SYNDICATE GARAGE" sign (deletion needs
   the owner); district control, player level not in the game; never run on an iPhone.
+
+## Session 13 — 2026-11-29 (gap audit and fixes)
+- Gap audit workflow: 6 lenses (player walkthrough, promised features, content, release, bugs, visual quality), each
+  finding adversarially verified, plus a completeness critic: 83 verified gaps (3 blockers, about 30 major).
+- Fix wave 1 (8 disjoint Haiku packages, each independently reviewed; first attempt lost to a brief that ended a
+  `git checkout` with a sentence period, redone from a clean tree):
+  - Touch: pads bottom-anchored clear of standings/clock/gauges, tilt hides pads, camera button, auto throttle forced
+    on touch devices, onboarding text matches.
+  - Results over the live race world, NEW BEST beside the caption, one money format "$12 345", phone font floor.
+  - Settings: difficulty (one table in Settings, applied in race_scene), haptics (`Settings.buzz` on hits, nitro, GO,
+    finish, bust), show-performance toggle, About (version, copyright, Godot MIT licence), mobile first-run Low preset,
+    window-close releases music, MOTION EFFECTS labels in the house upper case.
+  - Career: progression needs a podium (old saves keep the 1-star rule), class-matched rival pools without the player's
+    model, classic and hatch cups (open), repriced cheap cars, boss rival names, player auto-recovery (touch brake
+    counted), driver name, quick race picks a random unlocked event, weather override wired into race and city.
+  - Career UI: Ortakoy folded into Arden Bay, one brief per ladder event, chapter intros, OWNED badge on won chapter
+    bosses, pursuit REWARD caption, track thumbnails (re-made from `tod_tracks --nohud`, no HUD baked in).
+  - Visual: night facade lift keeps brick grain, nitro flame toned down, velocity sparks, rain-bead mipmaps, sign
+    housings painted (no black day slabs), bridge deck girders and lit edge (towers kept at full width; tyre smoke
+    reverted after the streak version read as curtains).
+  - Audio: race music is a CC0 OGG rotation (Pure Raceway, Pure Raceway climax 175 BPM, Next to You, Cyberpunk
+    Moonlight Sonata) plus a pursuit track (Battle Theme A); 7.7 MB race WAV removed; wind loop; UI sounds on
+    purchase, back and bust/escape. Nobody has listened to the new tracks.
+  - Store: metadata rewritten from the real data (45 events, 23 cars), privacy/support docs, PrivacyInfo patch step in
+    build-ios.yml, CI test minimum 600, App Store screenshots re-taken at 2868x1320 (7 frames; 3 UI frames scaled).
+  - Lead: version 1.0, exports drop devtools and the unused garage_room.glb, OFL licence shipped.
+- Regression found and handled: with chapter-1 pools widened to street+muscle, test_event_race failed in suite order
+  (baseline c09587f1 passes the same order). Cause: rivals do not sense ambient traffic and muscle rivals wedged on it.
+  wharf_sprint is back to the street pool; the AI also gets a displacement-based stuck check (crawl_m 6 m in 3 s).
+  Open: make AIDriver sense ambient traffic, then widen traffic events again.
+- Evidence (dev PC RTX 5060 Ti, not iPhone): full suite `== 657 tests, 0 failed ==`;
+  asset manifest 744 records, 0 failing.
+- Open: tyre smoke look, night bridge tower, drift-exit parity (WP-A3 not accepted), kit vertex AO, sign merge,
+  camera A/B/C pick (owner), App Store name (owner), iPhone session, listening test, English screenshot set.

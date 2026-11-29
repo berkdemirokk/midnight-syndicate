@@ -49,6 +49,7 @@ func _one(track_key: String, tod_id: String) -> void:
 	cfg.car_scene = CAR_SCENE
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod_id
+	cfg.rival_mix = true  # rivals drive a mix of catalog cars, as in the career, not six copies of the player's car
 	_go_seen = false
 	_scene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	_scene.config = cfg

@@ -4,30 +4,30 @@
     1179
   ],
   "luma_max": 0.965,
-  "luma_min": 0.0,
+  "luma_min": 0.001,
   "name": "overview_2556x1179",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
     "draw_calls": 241,
     "draw_calls_min": 241,
     "driver": "vulkan",
-    "fps": 967.898,
-    "frame_ms_avg": 1.033,
-    "frame_ms_p95": 1.071,
-    "frame_ms_p99": 1.138,
+    "fps": 969.916,
+    "frame_ms_avg": 1.031,
+    "frame_ms_p95": 1.049,
+    "frame_ms_p99": 1.088,
     "frames": 60,
-    "objects": 685,
+    "objects": 701,
     "os": "Windows",
-    "primitives": 346902,
+    "primitives": 369996,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 594.189,
+    "video_mem_mb": 602.137,
     "viewport_size": [
       2556,
       1179
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/garage/overview_2556x1179.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/garage/overview_2556x1179.png",
   "preset": "high",
   "scenario": "garage"
 }

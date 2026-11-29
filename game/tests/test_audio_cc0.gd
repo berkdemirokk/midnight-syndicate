@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 const SHIPPED: Array[String] = ["police_siren_wail.ogg"]
 ## CC0 OGG tracks and the wind loop under assets/audio/ (their licence records: ASSET_MANIFEST.json).
 const SHIPPED_UNDER_AUDIO: Array[String] = [
-	"music/race_town_theme_rpg.ogg", "music/race_the_field_of_dreams.ogg", "music/race_next_to_you.ogg",
+	"music/race_pure_raceway.ogg", "music/race_pure_raceway_climax.ogg", "music/race_next_to_you.ogg",
 	"music/race_cyberpunk_moonlight_sonata.ogg", "music/pursuit_battle_theme_a.ogg", "sfx/wind_loop.ogg",
 ]
 

@@ -73,8 +73,10 @@ func test_full_career_survives_restart() -> void:
 
 	var again: Node = _open(path)
 	check(_snapshot(again) == before, "every progression field matches after restart")
-	# 5000 start + 50000 grant - 8000 car - 800 - 1600 upgrades + 3600 (2nd) + 6000 (1st) + 2880 (time trial, 2 stars)
-	check(again.get_cash() == 69061, "cash is 69061 after restart, got %d" % again.get_cash())
+	# 5000 start + 50000 grant - car price (14000 since the 2026-11-29 repricing) - 800 - 1600 upgrades + 3600 (2nd)
+	# + 6000 (1st) + 2880 (time trial, 2 stars): 63061
+	check(CarCatalog.price(CAR) == 14000, "the ledger below assumes the Vela at 14000, got %d" % CarCatalog.price(CAR))
+	check(again.get_cash() == 63061, "cash is 63061 after restart, got %d" % again.get_cash())
 	check(again.has_car(CAR) and again.has_car(CarCatalog.STARTER), "both owned cars survive")
 	check(again.get_selected_car() == CAR, "selected car survives")
 	check(again.get_setup(CAR)["paint_color"] == "1e5aa0", "paint survives, got %s" % again.get_setup(CAR)["paint_color"])

@@ -5,20 +5,20 @@
     "draw_calls": 3,
     "draw_calls_min": 3,
     "driver": "vulkan",
-    "fps": 2202.401,
-    "frame_ms_avg": 0.454,
-    "frame_ms_p95": 0.527,
-    "frame_ms_p99": 0.628,
+    "fps": 2341.738,
+    "frame_ms_avg": 0.427,
+    "frame_ms_p95": 0.442,
+    "frame_ms_p99": 0.455,
     "frames": 300,
     "objects": 3,
     "os": "Windows",
     "primitives": 16,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 104.032,
+    "video_mem_mb": 110.092,
     "viewport_size": [
       1920,
-      1061
+      1080
     ]
   },
   "preset": "high",

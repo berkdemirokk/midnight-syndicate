@@ -134,16 +134,6 @@
    "seconds": 42.667,
    "sha256": "866b33fa31890e5b5bef160e1885d20ec297a7657d74609530028bc71e41d9d4"
   },
-  "music_race_loop": {
-   "bytes": 7680112,
-   "channels": 2,
-   "frames": 1920000,
-   "loop": true,
-   "path": "res://assets/audio/music/music_race_loop.wav",
-   "sample_rate": 32000,
-   "seconds": 60.0,
-   "sha256": "d604a87bbc66ebf0ca8691f9a5720030dfe50eae448ebed069ca9f1fd7b58930"
-  },
   "nitro_ignite": {
    "bytes": 97064,
    "channels": 1,

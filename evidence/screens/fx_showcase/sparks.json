@@ -1,33 +1,33 @@
 {
   "image_size": [
     1920,
-    1061
+    1080
   ],
-  "luma_max": 0.751,
+  "luma_max": 0.965,
   "luma_min": 0.0,
   "name": "sparks",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 4,
-    "draw_calls_min": 4,
+    "draw_calls": 6,
+    "draw_calls_min": 6,
     "driver": "vulkan",
-    "fps": 2334.812,
-    "frame_ms_avg": 0.428,
-    "frame_ms_p95": 0.516,
-    "frame_ms_p99": 0.552,
+    "fps": 2496.879,
+    "frame_ms_avg": 0.4,
+    "frame_ms_p95": 0.42,
+    "frame_ms_p99": 0.429,
     "frames": 60,
-    "objects": 4,
+    "objects": 6,
     "os": "Windows",
-    "primitives": 136,
+    "primitives": 360,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 104.032,
+    "video_mem_mb": 110.092,
     "viewport_size": [
       1920,
-      1061
+      1080
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/fx_showcase/sparks.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/fx_showcase/sparks.png",
   "preset": "high",
   "scenario": "fx_showcase"
 }

@@ -76,6 +76,7 @@ const FILES: Dictionary = {
 	&"impact_heavy": ["sfx/impact_heavy.wav", false],
 	&"scrape_loop": ["sfx/scrape_loop.wav", true],
 	&"rain_loop": ["sfx/rain_loop.wav", true],
+	&"wind_loop": ["sfx/wind_loop.ogg", true],  # CC0 wind woosh (OpenGameArt, see ASSET_MANIFEST.json)
 	&"ui_click": ["ui/ui_click.wav", false],
 	&"ui_confirm": ["ui/ui_confirm.wav", false],
 	&"ui_back": ["ui/ui_back.wav", false],
@@ -83,8 +84,13 @@ const FILES: Dictionary = {
 	&"countdown_go": ["ui/countdown_go.wav", false],
 	&"race_finish_sting": ["ui/race_finish_sting.wav", false],
 	&"cash_tick": ["ui/cash_tick.wav", false],
-	&"music_race_loop": ["music/music_race_loop.wav", true],
 	&"music_menu_loop": ["music/music_menu_loop.wav", true],
+	# CC0 tracks (public domain, OpenGameArt; see ASSET_MANIFEST.json). Not loops: MusicPlayer rotates them.
+	&"music_race_town": ["music/race_pure_raceway.ogg", false],
+	&"music_race_field": ["music/race_pure_raceway_climax.ogg", false],
+	&"music_race_next": ["music/race_next_to_you.ogg", false],
+	&"music_race_moon": ["music/race_cyberpunk_moonlight_sonata.ogg", false],
+	&"music_pursuit_battle": ["music/pursuit_battle_theme_a.ogg", false],
 }
 
 static var _cache: Dictionary = {}
@@ -110,6 +116,9 @@ static func get_stream(id: StringName) -> AudioStream:
 	if s == null:
 		push_warning("AudioLib: cannot load %s" % entry[0])
 		return null
+	var ogg := s as AudioStreamOggVorbis
+	if ogg != null:
+		ogg.loop = entry[1]  # OGG loops come from this flag (the .import loop param is not relied on)
 	var wav := s as AudioStreamWAV
 	if wav != null:
 		if entry[1]:

@@ -1,30 +1,30 @@
 {
   "image_size": [
-    1920,
-    1061
+    2868,
+    1320
   ],
-  "luma_max": 0.998,
+  "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "city_day",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 393,
-    "draw_calls_min": 383,
+    "draw_calls": 436,
+    "draw_calls_min": 408,
     "driver": "vulkan",
-    "fps": 371.2,
-    "frame_ms_avg": 2.694,
-    "frame_ms_p95": 3.423,
-    "frame_ms_p99": 3.727,
+    "fps": 290.757,
+    "frame_ms_avg": 3.439,
+    "frame_ms_p95": 4.341,
+    "frame_ms_p99": 4.526,
     "frames": 60,
-    "objects": 18357,
+    "objects": 16888,
     "os": "Windows",
-    "primitives": 401383,
+    "primitives": 467784,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 895.334,
+    "video_mem_mb": 1044.349,
     "viewport_size": [
-      1920,
-      1061
+      2868,
+      1320
     ]
   },
   "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/city_day.png",

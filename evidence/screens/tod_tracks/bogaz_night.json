@@ -1,33 +1,33 @@
 {
   "image_size": [
-    1920,
-    1061
+    2868,
+    1320
   ],
   "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "bogaz_night",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 388,
-    "draw_calls_min": 294,
+    "draw_calls": 398,
+    "draw_calls_min": 285,
     "driver": "vulkan",
-    "fps": 305.075,
-    "frame_ms_avg": 3.278,
-    "frame_ms_p95": 4.329,
-    "frame_ms_p99": 4.771,
+    "fps": 239.646,
+    "frame_ms_avg": 4.173,
+    "frame_ms_p95": 5.325,
+    "frame_ms_p99": 5.665,
     "frames": 60,
-    "objects": 18589,
+    "objects": 17624,
     "os": "Windows",
-    "primitives": 431697,
+    "primitives": 430238,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 894.904,
+    "video_mem_mb": 1023.378,
     "viewport_size": [
-      1920,
-      1061
+      2868,
+      1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wp-erguvannight/evidence/screens/tod_tracks/bogaz_night.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/bogaz_night.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

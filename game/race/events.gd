@@ -22,7 +22,8 @@ const EVENTS: Array[Dictionary] = [
 	# minute against street and muscle cars ("cls" is a comma list): a 352 km/h hypercar never starts on a first-hour grid.
 	# Every ladder event has a "cls" pool (chapters 1-4). Boss races name their rival ("boss_rival", an i18n key).
 	{"id": "ortakoy_night", "tod": "night", "laps": 1, "skills": [0.70, 0.68, 0.66], "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
-	{"id": "wharf_sprint", "tod": "sunset", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street,muscle", "chapter": 1},
+	# wharf_sprint stays "street": it runs ambient traffic, which rivals do not sense yet, and the heavier muscle cars wedge on it (test_event_race).
+	{"id": "wharf_sprint", "tod": "sunset", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
 	{"id": "neon_strip_circuit", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.88, 0.86, 0.85, 0.83, 0.82], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
 	{"id": "midnight_time_trial", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [72.0, 82.0, 100.0], "chapter": 1},
 	{"id": "overpass_duel", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},

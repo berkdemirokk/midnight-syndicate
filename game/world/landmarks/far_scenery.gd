@@ -13,6 +13,10 @@ const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 60
 const END_X: float = 500.0  ## deck end distance from the centre, m (1 km deck)
 const TOWER_H: float = 130.0  ## tower top above the deck, m
 const TOWER_PANEL_M: float = 8.0  ## height of one tower leg panel
+const LEG_HALF_BASE: float = 3.4  ## tower leg half width at the water, m (the old straight leg was 3.0): tapers to LEG_HALF_TOP
+const LEG_HALF_TOP: float = 2.5
+const FACE_MUL: Array[float] = [1.0, 0.45, 0.7, 0.55]  ## shade of a leg's -X, +X, -Z, +Z faces: the lit side reads against the dark ones
+const GIRDER_STEP_M: float = 12.0  ## spacing of the deck's underside cross girders
 const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
 const SHORE_RISE: float = 380.0  ## m over which the hills climb to full height (hill_height, the terrain contract)
@@ -136,15 +140,21 @@ func _build_bridge() -> void:
 			var n: int = 0
 			while y < top_y:
 				var h: float = minf(TOWER_PANEL_M, top_y - y)
-				tower_st.set_color(_bridge_tower_colour(y + h * 0.5, n))
-				_box(tower_st, Vector3(tx, y + h * 0.5, CENTRE.z + sz), Vector3(3.0, h * 0.5 - 0.12, 3.0))
+				_leg_panel(tower_st, Vector3(tx, 0.0, CENTRE.z + sz), y, y + h, top_y - (mid - half_h), _bridge_tower_colour(y + h * 0.5, n), _lit)
 				y += h
 				n += 1
 		for by: float in [DECK_Y + 25.0, DECK_Y + 75.0, DECK_Y + TOWER_H - 6.0]:
 			tower_st.set_color(_bridge_tower_colour(by, 0) * (1.15 if _lit else 1.0))
 			_box(tower_st, Vector3(tx, by, CENTRE.z), Vector3(2.0, 1.6, CABLE_Z + 1.0))
+	deck_st.set_color(Color.WHITE)
 	_box(deck_st, Vector3(CENTRE.x, DECK_Y - 1.5, CENTRE.z), Vector3(END_X, 1.5, 11.0))
+	deck_st.set_color(Color(0.45, 0.45, 0.5))  # underside and cross girders: darker than the deck top
+	_box(deck_st, Vector3(CENTRE.x, DECK_Y - 3.7, CENTRE.z), Vector3(END_X, 0.7, 9.0))
+	for gx: int in range(-int(END_X), int(END_X) + 1, int(GIRDER_STEP_M)):
+		_box(deck_st, Vector3(CENTRE.x + float(gx), DECK_Y - 4.4, CENTRE.z), Vector3(0.35, 2.0, 10.5))
 	_box(steel_st, Vector3(CENTRE.x, DECK_Y - 5.5, CENTRE.z), Vector3(END_X, 2.5, 2.0))
+	for sz: float in [-11.0, 11.0]:  # 4 m box-girder fascia at each deck edge: the deck reads as a structure, not a slab
+		_box(steel_st, Vector3(CENTRE.x, DECK_Y - 2.5, CENTRE.z + sz), Vector3(END_X, 2.0, 0.3))
 	for sz: float in [-11.2, 11.2]:
 		_box(deck_st, Vector3(CENTRE.x, DECK_Y + 0.6, CENTRE.z + sz), Vector3(END_X, 0.6, 0.2))
 	for sz: float in [-CABLE_Z, CABLE_Z]:
@@ -159,12 +169,20 @@ func _build_bridge() -> void:
 			var top: Vector3 = Vector3(CENTRE.x + lx, cable_height(lx), CENTRE.z + sz)
 			_bar(steel_st, top, Vector3(top.x, DECK_Y, top.z), 0.22)
 	var steel_mat: StandardMaterial3D = _mat(Color(0.14, 0.15, 0.17), 0.5, 0.5)
-	var deck_mat: StandardMaterial3D = _mat(Color(0.58, 0.58, 0.6), 0.0, 0.6)
-	var tower_mat: StandardMaterial3D = _mat(Color(0.55, 0.55, 0.57), 0.0, 0.6)
+	var deck_mat: StandardMaterial3D = _steel_mat(Color(0.58, 0.58, 0.6))
+	deck_mat.vertex_color_use_as_albedo = true
+	if _lit:  # a faint cool self-light so the deck and its girders read against the night sky
+		deck_mat.emission_enabled = true
+		deck_mat.emission = Color(0.16, 0.18, 0.24)
+		deck_mat.emission_energy_multiplier = 1.0 * _k
+	var tower_mat: StandardMaterial3D = _steel_mat(Color(0.55, 0.55, 0.57))
 	if _lit:
-		tower_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED  # the floodlight level is baked in the vertex colours
+		# shaded steel with a small self-light; the floodlight level is baked in the vertex colours
 		tower_mat.vertex_color_use_as_albedo = true
 		tower_mat.albedo_color = Color(_k, _k, _k)
+		tower_mat.emission_enabled = true
+		tower_mat.emission = Color(1.0, 0.3, 0.25)
+		tower_mat.emission_energy_multiplier = 0.1 * _k  # low, so the baked face shading shows
 	else:
 		tower_mat.vertex_color_use_as_albedo = true  # by day the legs darken toward the water
 	add_child(_mesh_node("BridgeSteel", steel_st.commit(), steel_mat))
@@ -191,10 +209,33 @@ func _build_bridge() -> void:
 	add_child(_glow_node("BridgeDeckLamps", pos, cols, 1.1))
 
 
+## One tapered tower leg panel from y0 to y1 (the leg is `span` m tall from the water): four shaded faces and a dark
+## vertical groove in the middle of each, all one surface, so a leg costs no extra draw call.
+static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: float, col: Color, lit: bool) -> void:
+
+	var w0: float = lerpf(LEG_HALF_BASE, LEG_HALF_TOP, clampf((y0 + 6.0) / span, 0.0, 1.0))
+	var w1: float = lerpf(LEG_HALF_BASE, LEG_HALF_TOP, clampf((y1 + 6.0) / span, 0.0, 1.0))
+	var outs: Array[Vector3] = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]
+	for f: int in 4:
+		var o: Vector3 = outs[f]
+		var t: Vector3 = Vector3.UP.cross(o)  # along the face
+		var lo: Vector3 = Vector3(c.x, y0, c.z) + o * w0
+		var hi: Vector3 = Vector3(c.x, y1, c.z) + o * w1
+		var face: Color = Color(col.r * FACE_MUL[f], col.g * FACE_MUL[f], col.b * FACE_MUL[f])
+		st.set_color(face)
+		_quad_out(st, [lo - t * w0, lo + t * w0, hi + t * w1, hi - t * w1], o)
+		var g0: float = 0.4
+		var groove: Color = Color(face.r * 0.12, face.g * 0.12, face.b * 0.12)
+		if not lit:
+			groove = face * 0.45
+		st.set_color(groove)
+		_quad_out(st, [lo - t * g0 + o * 0.3, lo + t * g0 + o * 0.3, hi + t * g0 + o * 0.3, hi - t * g0 + o * 0.3], o)
+
+
 ## Floodlit red of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
 static func _tower_colour(y: float, panel: int) -> Color:
-	var level: float = lerpf(1.25, 0.4, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.3, 0.9, clampf(y / DECK_Y, 0.0, 1.0))
-	level *= 0.94 if panel % 2 == 0 else 1.06
+	var level: float = lerpf(0.9, 0.4, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.3, 0.9, clampf(y / DECK_Y, 0.0, 1.0))
+	level *= 0.78 if panel % 2 == 0 else 1.22  # floodlit bands up the leg
 	return Color(1.0 * level, 0.13 * level, 0.09 * level)
 
 
@@ -306,6 +347,17 @@ func _mat(col: Color, metal: float, rough: float) -> StandardMaterial3D:
 	return m
 
 
+## Steel for the bridge: the CC0 blue metal plate, tinted grey, projected triplanar (the boxes have no UVs).
+func _steel_mat(tint: Color) -> StandardMaterial3D:
+	var m := _mat(tint, 0.0, 0.6)
+	m.albedo_texture = load("res://assets/textures/cc0/blue_metal_plate/basecolor.jpg") as Texture2D
+	m.normal_enabled = true
+	m.normal_texture = load("res://assets/textures/cc0/blue_metal_plate/normal.jpg") as Texture2D
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3(0.25, 0.25, 0.25)  # about one plate per 4 m
+	return m
+
+
 func _mesh_node(node_name: String, mesh: Mesh, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
@@ -394,6 +446,14 @@ static func _quad(st: SurfaceTool, p: Array[Vector3]) -> void:
 	for k: int in [0, 1, 2, 0, 2, 3]:
 		st.set_normal(n)
 		st.add_vertex(p[k])
+
+
+## Quad whose normal faces `out`, whatever the winding of p.
+static func _quad_out(st: SurfaceTool, p: Array[Vector3], out: Vector3) -> void:
+	var n: Vector3 = (p[1] - p[0]).cross(p[2] - p[0])
+	if n.dot(out) < 0.0:
+		p = [p[3], p[2], p[1], p[0]]
+	_quad(st, p)
 
 
 static func _quad_c(st: SurfaceTool, p: Array[Vector3], c: Array[Color]) -> void:
