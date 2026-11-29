@@ -402,8 +402,8 @@ def add_floor(cfg):
     underbody) for a concept source that is open underneath: the road mirror and low cameras see no hole."""
     c = wheel_centres()
     hx = min(abs(c[w][0].x) for w in WHEELS) - 0.18
-    y0 = min(c[w][0].y for w in WHEELS) - 0.55
-    y1 = max(c[w][0].y for w in WHEELS) + 0.55
+    y0 = min(c[w][0].y for w in WHEELS) - 0.4
+    y1 = max(c[w][0].y for w in WHEELS) + 0.4
     z = cfg["add_floor"].get("z", 0.14)
     _add_mesh("Floor_Added", [(-hx, y0, z), (hx, y0, z), (hx, y1, z), (-hx, y1, z)], [(0, 3, 2, 1)])  # faces the road
 
@@ -417,8 +417,9 @@ def add_exhaust(cfg):
     pipes = []
     for i, x in enumerate((-c["x"], c["x"])):
         hit = tree.ray_cast(Vector((x, 10.0, zc)), Vector((0.0, -1.0, 0.0)))[0]
-        if hit is None:
-            hit = Vector((x, max(v.co.y for o in bpy.data.objects for v in o.data.vertices) - 0.1, zc))
+        tail = max(v.co.y for o in bpy.data.objects for v in o.data.vertices)
+        if hit is None or hit.y < tail - 0.35:  # the ray went under the bumper and met the axle: sit under the bumper edge
+            hit = Vector((x, tail - 0.1, zc))
         ya, yb = hit.y - 0.12, hit.y + 0.05
         ring = [(math.cos(TAU * k / n) * r, math.sin(TAU * k / n) * r) for k in range(n)]
         verts = [(x + a, ya, zc + b) for a, b in ring] + [(x + a, yb, zc + b) for a, b in ring]
@@ -867,6 +868,7 @@ def main():
     colours, metallic = source_colours(src)
     colours.update(COLOUR_FIXES)
     print("COLOURS " + ", ".join("%s %.2f/%.2f/%.2f" % (k, v[0], v[1], v[2]) for k, v in sorted(colours.items())))
+    colours.setdefault("Floor_Added", (0.012, 0.012, 0.014))  # the added floor pan is black, not the white default
     colours.update({k: tuple(v) for k, v in cfg.get("source_colours", {}).items()})  # hand-set part colours (linear RGB)
     for level in cfg.get("lods", [0, 1, 2]):
         build_lod(src, cfg, level, out_dir, stats, colours, metallic)

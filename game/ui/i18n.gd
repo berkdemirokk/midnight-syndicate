@@ -508,6 +508,9 @@ const DICT: Dictionary = {
 	"car.kestrel_strike.tag": {"tr": "Gümüş ok: alçak, geniş, acımasız.", "en": "Silver arrow: low, wide, ruthless."},
 	"car.noctra_azure.tag": {"tr": "Boğaz mavisi bir büyük turcu.", "en": "A grand tourer in Bosphorus blue."},
 	"car.kestrel_revenant.tag": {"tr": "Sınırın ötesindeki hiper araç.", "en": "The hypercar beyond the limit."},
+	"car.bosfor_vali.tag": {"tr": "Makam arabası görünümlü sokak sedanı.", "en": "A street saloon that looks like official business."},
+	"car.kestrel_lynx.tag": {"tr": "Uzun kaput, kısa kuyruk, klasik GT duruşu.", "en": "Long bonnet, short tail, classic GT stance."},
+	"car.noctra_regent.tag": {"tr": "Beş buçuk metre sessiz güç.", "en": "Five and a half metres of quiet power."},
 	# --- free race and goals ---
 	"free.entry": {"tr": "SERBEST YARIŞ", "en": "FREE RACE"},
 	"free.title": {"tr": "SERBEST YARIŞ", "en": "FREE RACE"},

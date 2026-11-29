@@ -6,6 +6,24 @@ extends "res://tests/test_case.gd"
 
 const CARS: Array[Dictionary] = [
 	{
+		"id": "bosfor_vali", "scene": "res://vehicles/bosfor_vali/bosfor_vali.tscn",
+		"spec": "res://vehicles/specs/bosfor_vali.tres", "name": "Bosfor Vali",
+		"len": 4.978, "width": 2.105, "height": 1.499,  # built LOD0 box (metres), Generic Sedan Car (MMC Works, CC BY 4.0)
+		"axle": 1.46, "front_r": 0.344, "rear_r": 0.344, "wheelbase": 2.92,
+	},
+	{
+		"id": "kestrel_lynx", "scene": "res://vehicles/kestrel_lynx/kestrel_lynx.tscn",
+		"spec": "res://vehicles/specs/kestrel_lynx.tres", "name": "Kestrel Lynx",
+		"len": 4.725, "width": 2.274, "height": 1.353,  # built LOD0 box (metres), Generic Sport Coupe Car (MMC Works, CC BY 4.0)
+		"axle": 1.47, "front_r": 0.38, "rear_r": 0.38, "wheelbase": 2.94,
+	},
+	{
+		"id": "noctra_regent", "scene": "res://vehicles/noctra_regent/noctra_regent.tscn",
+		"spec": "res://vehicles/specs/noctra_regent.tres", "name": "Noctra Regent",
+		"len": 5.395, "width": 2.056, "height": 1.444,  # built LOD0 box (metres), Gourami - Luxury Saloon (Fishboe, CC BY 4.0)
+		"axle": 1.55, "front_r": 0.359, "rear_r": 0.359, "wheelbase": 3.1,
+	},
+	{
 		"id": "kestrel_strike", "scene": "res://vehicles/kestrel_strike/kestrel_strike.tscn",
 		"spec": "res://vehicles/specs/kestrel_strike.tres", "name": "Kestrel Strike",
 		"len": 4.018, "width": 2.07, "height": 1.039,  # built LOD0 box (metres), Unity Fan concept car 025 (public domain)
@@ -184,7 +202,7 @@ const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
 const HERO_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a project-made model: no vertex colours
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
-const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant"]  ## no tail_cell in their config: plain red glow
+const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent"]  ## no tail_cell in their config: plain red glow
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
 const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_kivilcim", "kestrel_apex"]
 const FLAME_MAX_HEIGHT_M: float = 0.6  ## above the road; the plate and the lamps sit higher

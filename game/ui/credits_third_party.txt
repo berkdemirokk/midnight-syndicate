@@ -55,3 +55,7 @@ Fonts (SIL Open Font License 1.1, files and licence in game/assets/branding/font
 Anton, Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont).
 Manrope, Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope).
 "Car Concept" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick (https://github.com/KhronosGroup/glTF-Sample-Assets), CC BY 4.0. Modified: Kestrel Apex.
+"Generic Sedan Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Bosfor Vali.
+"Generic Sport Coupé Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kestrel Lynx.
+"Gourami - Luxury Saloon" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: Noctra Regent.
+Concept cars 025, 049 and 050 by Unity Fan (https://sketchfab.com/unityfan777), public domain. Modified: Kestrel Strike, Noctra Azure, Kestrel Revenant.

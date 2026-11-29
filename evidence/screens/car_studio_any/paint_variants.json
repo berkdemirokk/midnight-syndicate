@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.965,
+  "luma_max": 0.961,
   "luma_min": 0.0,
   "name": "paint_variants",
   "perf": {
@@ -11,17 +11,17 @@
     "draw_calls": 142,
     "draw_calls_min": 142,
     "driver": "vulkan",
-    "fps": 739.745,
-    "frame_ms_avg": 1.352,
-    "frame_ms_p95": 1.369,
-    "frame_ms_p99": 1.392,
+    "fps": 962.402,
+    "frame_ms_avg": 1.039,
+    "frame_ms_p95": 1.055,
+    "frame_ms_p99": 1.115,
     "frames": 60,
     "objects": 142,
     "os": "Windows",
-    "primitives": 408226,
+    "primitives": 233258,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 466.041,
+    "video_mem_mb": 464.289,
     "viewport_size": [
       1920,
       1061

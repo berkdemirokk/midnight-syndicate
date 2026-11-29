@@ -1,0 +1,18 @@
+{
+  "source": "assets_src/third_party/sketchfab_ccby/coupe/source.glb",
+  "out": "assets_src/third_party/sketchfab_ccby/coupe/coupe-normalised.glb",
+  "nose": "-Y",
+  "wheel_materials": [],
+  "wheel_objects": [
+    "wheel-full",
+    "tire-low",
+    "brake-caliper"
+  ],
+  "unsubdivide_above": 0,
+  "axle_materials": [
+    "tire-low.001"
+  ],
+  "drop_materials": [
+    "<none>"
+  ]
+}

@@ -374,6 +374,39 @@
       "license_evidence": "assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md",
       "attribution": "not required (public domain by the author's statement); \"FREE Ai based ConceptCar 050 public domain (CC0)\" by Unity Fan",
       "sha256": "b60e6be9a31e04cecf96f496b010516e89a478ee6c7f5d6d59ad1c57131ea1b4"
+    },
+    {
+      "id": "sketchfab_sedan",
+      "path": "assets_src/third_party/sketchfab_ccby/sedan/source.glb",
+      "role": "vehicle (source model)",
+      "source_url": "https://sketchfab.com/3d-models/generic-sedan-car-58c33766470d46e7b2aed542650494e5",
+      "author": "MMC Works (@mmcworks)",
+      "license": "CC-BY-4.0",
+      "license_evidence": "assets_src/third_party/sketchfab_ccby/LICENSE_EVIDENCE.md",
+      "attribution": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0",
+      "sha256": "38d945860d5b25deb1ec6bc2dfb82e945234bf6d4c1e39358b6333adf1e3b6e4"
+    },
+    {
+      "id": "sketchfab_coupe",
+      "path": "assets_src/third_party/sketchfab_ccby/coupe/source.glb",
+      "role": "vehicle (source model)",
+      "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
+      "author": "MMC Works (@mmcworks)",
+      "license": "CC-BY-4.0",
+      "license_evidence": "assets_src/third_party/sketchfab_ccby/LICENSE_EVIDENCE.md",
+      "attribution": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0",
+      "sha256": "0cb413604280e36a31ea12c13daf882d6b84fc276aead443ec89adbce26e75ff"
+    },
+    {
+      "id": "sketchfab_gourami",
+      "path": "assets_src/third_party/sketchfab_ccby/gourami/source.glb",
+      "role": "vehicle (source model)",
+      "source_url": "https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875",
+      "author": "Fishboe (@ministephen)",
+      "license": "CC-BY-4.0",
+      "license_evidence": "assets_src/third_party/sketchfab_ccby/LICENSE_EVIDENCE.md",
+      "attribution": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0",
+      "sha256": "264b6aa96f0588af05cce9e735126f82a7d347be764870b29f827f35b0da233c"
     }
   ]
 }

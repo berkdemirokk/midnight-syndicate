@@ -36,4 +36,4 @@ func test_minimap_hides_eliminated_rival() -> void:
 
 
 func test_cash_reward_table() -> void:
-	check(GameState.REWARD_CASH == PackedInt32Array([8800, 5280, 2640, 880]), "cash reward table 8800/5280/2640/880 (x1.12 for the 27-car roster)")
+	check(GameState.REWARD_CASH == PackedInt32Array([8800, 5280, 2640, 880]), "cash reward table 8800/5280/2640/880 (x1.12 for the 30-car roster)")

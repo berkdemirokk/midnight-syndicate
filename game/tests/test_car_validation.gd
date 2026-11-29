@@ -19,7 +19,7 @@ const LOD0_SURFACES_MAX: Dictionary = {
 	"kestrel_vanta": 23, "noctra_meridian": 23, "noctra_sable": 23, "noctra_vela": 22,
 	"bosfor_kivilcim": 22, "bosfor_serce": 22, "arden_ramjet": 21, "arden_shaker": 21,
 	"bosfor_kartal": 23, "bosfor_lale": 23, "bosfor_galata": 23, "bosfor_moda": 23, "bosfor_pera": 23, "bosfor_sahil": 22,
-	"noctra_volta": 23, "noctra_sovereign": 23, "noctra_titan": 22, "kestrel_apex": 22, "kestrel_strike": 22, "noctra_azure": 21, "kestrel_revenant": 22,
+	"noctra_volta": 23, "noctra_sovereign": 23, "noctra_titan": 22, "kestrel_apex": 22, "bosfor_vali": 22, "kestrel_lynx": 23, "noctra_regent": 22, "kestrel_strike": 22, "noctra_azure": 21, "kestrel_revenant": 22,
 	"police_patrol": 23, "police_interceptor": 23, "police_suv": 23,
 }
 

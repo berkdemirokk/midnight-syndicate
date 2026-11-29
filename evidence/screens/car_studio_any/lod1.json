@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.814,
+  "luma_max": 0.894,
   "luma_min": 0.0,
   "name": "lod1",
   "perf": {
@@ -11,17 +11,17 @@
     "draw_calls": 63,
     "draw_calls_min": 63,
     "driver": "vulkan",
-    "fps": 2049.18,
-    "frame_ms_avg": 0.488,
-    "frame_ms_p95": 0.513,
-    "frame_ms_p99": 0.541,
+    "fps": 2068.609,
+    "frame_ms_avg": 0.483,
+    "frame_ms_p95": 0.512,
+    "frame_ms_p99": 0.54,
     "frames": 60,
     "objects": 63,
     "os": "Windows",
-    "primitives": 42330,
+    "primitives": 28706,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 465.099,
+    "video_mem_mb": 463.346,
     "viewport_size": [
       1920,
       1061

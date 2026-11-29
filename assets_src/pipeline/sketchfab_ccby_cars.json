@@ -253,7 +253,9 @@
   ],
   "ingest": {
    "wheel_objects": [
-    "wheel-full"
+    "wheel-full",
+    "tire-low",
+    "brake-caliper"
    ],
    "wheel_materials": [],
    "axle_materials": [

@@ -1,0 +1,26 @@
+{
+  "source": "assets_src/third_party/sketchfab_ccby/gourami/source.glb",
+  "out": "assets_src/third_party/sketchfab_ccby/gourami/gourami-normalised.glb",
+  "nose": "+Y",
+  "wheel_materials": [
+    "Tire",
+    "BlackWheel",
+    "SilverWheel",
+    "BrakeDisc",
+    "Caliper"
+  ],
+  "wheel_objects": [],
+  "unsubdivide_above": 0,
+  "axle_materials": [
+    "Tire"
+  ],
+  "drop_materials": [
+    "Background",
+    "FloorChrome",
+    "FloorColour",
+    "FloorTiles",
+    "Logo",
+    "NumberPlateF",
+    "NumberPlateR"
+  ]
+}

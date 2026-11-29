@@ -1,0 +1,118 @@
+{
+  "car_id": "bosfor_vali",
+  "display_name": "Bosfor Vali",
+  "source_title": "Generic Sedan Car",
+  "source_file": "assets_src/third_party/sketchfab_ccby/sedan/sedan-normalised.glb",
+  "copyright": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0, modified",
+  "plate_text": "34 BV 112",
+  "plate_image": "game/assets/vehicles/bosfor_vali/bosfor_vali_plate_base.png",
+  "lods": [
+    0,
+    1,
+    2
+  ],
+  "materials": {
+    "Car_Paint_-_All_Colors": "M_Paint",
+    "car-bottom": "M_Trim",
+    "interior": "M_Interior",
+    "engine": "M_Trim",
+    "Metal-dark": "M_Trim",
+    "suspension-pipe-brakes": "M_BrakeDisc",
+    "tire-low": "M_Tire",
+    "Glass_ext-tinted": "M_Glass",
+    "Plastic_ext_matt": "M_Trim",
+    "MetalStainlessSteelBrushedElongated005_2K": "M_Chrome",
+    "Glass_ext": "M_Glass",
+    "Headlight_Metal": "M_Chrome",
+    "Metal_-_Chrome_-_Rough": "M_Chrome",
+    "Glass_-_Red_-_Rough": "M_LightRear",
+    "MetalStainlessSteelBrushedElongated005_2K.001": "M_Chrome",
+    "Glass_-_Clear": "M_Lens",
+    "Glass_-_Red": "M_LightRear",
+    "Glass_-_Clear_-_Bumps": "M_LightFront",
+    "Metal_-_Black_-_Rough_0.2": "M_Trim",
+    "Plastic_ext_gloss": "M_Trim",
+    "honeycomb-grill-pattern": "M_Trim",
+    "honeycomb-grill-pattern-small": "M_Trim",
+    "Rubber_-_Black": "M_Trim"
+  },
+  "add_plate": {
+    "z": [
+      0.4,
+      0.52
+    ]
+  },
+  "add_floor": {
+    "z": 0.14
+  },
+  "add_exhaust": {
+    "x": 0.32,
+    "z": 0.24
+  },
+  "materials_lod1": {
+    "Glass_-_Clear": "M_LightFront",
+    "MetalStainlessSteelBrushedElongated005_2K": "M_Trim",
+    "Headlight_Metal": "M_Trim",
+    "Metal_-_Chrome_-_Rough": "M_Trim",
+    "MetalStainlessSteelBrushedElongated005_2K.001": "M_Trim"
+  },
+  "nodes_lod1": {
+    "suspension-pipe-brakes": "drop",
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim",
+    "MetalStainlessSteelBrushedElongated005_2K": "trim",
+    "Headlight_Metal": "trim",
+    "Metal_-_Chrome_-_Rough": "trim",
+    "MetalStainlessSteelBrushedElongated005_2K.001": "trim"
+  },
+  "nodes_lod2": {
+    "suspension-pipe-brakes": "drop",
+    "interior": "drop",
+    "MetalStainlessSteelBrushedElongated005_2K": "drop",
+    "Headlight_Metal": "drop",
+    "Metal_-_Chrome_-_Rough": "drop",
+    "MetalStainlessSteelBrushedElongated005_2K.001": "drop",
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim"
+  },
+  "wheel_fill_lod2": "M_Tire",
+  "decimate_retry": true,
+  "merge_vertices": true,
+  "decimate": {
+    "0": {
+      "body": 0.7001,
+      "exhaust": 0.0308,
+      "interior": 0.4272,
+      "lights_rear": 0.8078,
+      "trim": 0.4896
+    },
+    "1": {
+      "body": 0.2027,
+      "interior": 0.1709,
+      "lights_front": 0.2232,
+      "lights_rear": 0.2019,
+      "trim": 0.0981,
+      "wheel_FL": 0.2571,
+      "wheel_FR": 0.2571,
+      "wheel_RL": 0.2571,
+      "wheel_RR": 0.2571
+    },
+    "2": {
+      "body": 0.0479,
+      "glass": 0.5025,
+      "lights_front": 0.0446,
+      "lights_rear": 0.0404,
+      "trim": 0.0338,
+      "wheel_FL": 0.4167,
+      "wheel_FR": 0.4167,
+      "wheel_RL": 0.4167,
+      "wheel_RR": 0.4167
+    }
+  },
+  "nodes": {
+    "car-bottom": "underbody",
+    "engine": "drop"
+  }
+}

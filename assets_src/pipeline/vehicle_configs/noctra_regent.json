@@ -1,0 +1,101 @@
+{
+  "car_id": "noctra_regent",
+  "display_name": "Noctra Regent",
+  "source_title": "Gourami - Luxury Saloon",
+  "source_file": "assets_src/third_party/sketchfab_ccby/gourami/gourami-normalised.glb",
+  "copyright": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0, modified",
+  "plate_text": "34 NR 029",
+  "plate_image": "game/assets/vehicles/noctra_regent/noctra_regent_plate_base.png",
+  "lods": [
+    0,
+    1,
+    2
+  ],
+  "materials": {
+    "Paint": "M_Paint",
+    "Glass": "M_Glass",
+    "Tire": "M_Tire",
+    "MatteBlack": "M_Interior",
+    "Chrome": "M_Chrome",
+    "BlackWheel": "M_Rim",
+    "GlossBlack": "M_Trim",
+    "BrakeDisc": "M_BrakeDisc",
+    "Mesh": "M_Trim",
+    "Caliper": "M_Caliper",
+    "SilverWheel": "M_Rim",
+    "LightGlass": "M_Lens",
+    "material": "M_LightFront",
+    "IndicatorLED": "M_LightFront",
+    "RearLED": "M_LightRear",
+    "RearLightInner": "M_LightRear"
+  },
+  "add_plate": {
+    "z": [
+      0.4,
+      0.52
+    ]
+  },
+  "add_floor": {
+    "z": 0.14
+  },
+  "add_exhaust": {
+    "x": 0.32,
+    "z": 0.24
+  },
+  "materials_lod1": {
+    "LightGlass": "M_LightFront",
+    "Chrome": "M_Trim"
+  },
+  "nodes_lod1": {
+    "Caliper": "drop",
+    "BrakeDisc": "drop",
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim",
+    "Chrome": "trim"
+  },
+  "nodes_lod2": {
+    "Caliper": "drop",
+    "BrakeDisc": "drop",
+    "MatteBlack": "drop",
+    "Chrome": "drop",
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim"
+  },
+  "wheel_fill_lod2": "M_Tire",
+  "decimate_retry": true,
+  "merge_vertices": true,
+  "decimate": {
+    "0": {
+      "exhaust": 0.0131,
+      "lights_front": 0.7127,
+      "trim": 0.5922,
+      "wheel_FL": 0.6966,
+      "wheel_FR": 0.6966,
+      "wheel_RL": 0.6966,
+      "wheel_RR": 0.6966
+    },
+    "1": {
+      "body": 0.4351,
+      "interior": 0.6148,
+      "lights_front": 0.1425,
+      "lights_rear": 0.2694,
+      "trim": 0.0657,
+      "wheel_FL": 0.1132,
+      "wheel_FR": 0.1132,
+      "wheel_RL": 0.1132,
+      "wheel_RR": 0.1132
+    },
+    "2": {
+      "body": 0.1028,
+      "lights_front": 0.0285,
+      "lights_rear": 0.0539,
+      "trim": 0.0395,
+      "wheel_FL": 0.0383,
+      "wheel_FR": 0.0383,
+      "wheel_RL": 0.0383,
+      "wheel_RR": 0.0383
+    }
+  }
+}

@@ -112,7 +112,7 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 20373,
+  "tris": 20374,
   "tris_by_node": {
    "body": 10999,
    "col_body": 90,
@@ -120,7 +120,7 @@
    "interior": 1198,
    "lights_front": 496,
    "lights_rear": 500,
-   "trim": 2998,
+   "trim": 2999,
    "wheel_FL": 649,
    "wheel_FR": 648,
    "wheel_RL": 649,
@@ -197,14 +197,14 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6072,
+  "tris": 6062,
   "tris_by_node": {
    "body": 2615,
    "col_body": 90,
    "glass": 442,
    "lights_front": 100,
    "lights_rear": 100,
-   "trim": 1133,
+   "trim": 1123,
    "wheel_FL": 397,
    "wheel_FR": 377,
    "wheel_RL": 407,
@@ -266,7 +266,7 @@
    "body": 6,
    "glass": 22,
    "lights_front": 1,
-   "trim": 24,
+   "trim": 22,
    "wheel_FL": 20,
    "wheel_FR": 9,
    "wheel_RL": 21,

@@ -33,12 +33,16 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "noctra_sovereign", "class": "sport", "price": 20000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_volta", "class": "gt", "price": 26000, "rep": 650},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_titan", "class": "super", "price": 40000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	# CC BY 4.0 models from Sketchfab (MMC Works, Fishboe), see THIRD_PARTY_LICENSES.md and the in-game credits
+	{"id": "bosfor_vali", "class": "street", "price": 9000, "rep": 100},
+	{"id": "noctra_regent", "class": "sport", "price": 20000, "rep": 450},
+	{"id": "kestrel_lynx", "class": "sport", "price": 22000, "rep": 550, "rival": true},
 	# Concept cars by Unity Fan (Sketchfab), public domain by the author's statement: assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md
 	{"id": "noctra_azure", "class": "gt", "price": 30000, "rep": 750, "rival": true},
 	{"id": "kestrel_strike", "class": "super", "price": 52000, "rep": 1400, "rival": true},
 	{"id": "kestrel_apex", "class": "super", "price": 60000, "rep": 1600, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 90000, "rep": 2500, "rival": true},
-	{"id": "kestrel_revenant", "class": "hyper", "price": 120000, "rep": 3200, "rival": true},
+	{"id": "kestrel_revenant", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
 ]
 
 ## Tests swap this; the game never writes it.
