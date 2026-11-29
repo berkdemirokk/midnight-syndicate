@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-11-29T16:10:24"
+    "time": "2026-11-29T16:15:51"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -1242,7 +1242,7 @@
     "test_finishes_differ_and_keep_material_count": {
       "failures": [],
       "metrics": {
-        "surfaces": 45.0
+        "surfaces": 45
       },
       "pass": true
     },
@@ -1839,6 +1839,53 @@
       "pass": true
     },
     "test_shade_gradient": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
+  "test_district_defence.gd": {
+    "test_bad_defence_fields_are_sanitized": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_boss_replay_outside_a_challenge_changes_nothing": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_city_map_shows_the_attack_and_pays_milestones": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_crew_challenges_back_after_the_set_races": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_defence_state_survives_a_restart": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_losing_the_defence_loses_the_district_until_the_boss_is_beaten": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_milestones_pay_once": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_v5_save_migrates_defence_and_milestones": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_winning_the_defence_keeps_the_district_and_restarts_the_count": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -2654,7 +2701,7 @@
     "test_scene_instantiates": {
       "failures": [],
       "metrics": {
-        "omni_spot_lights": 0.0
+        "omni_spot_lights": 0
       },
       "pass": true
     },
@@ -2692,6 +2739,18 @@
       "pass": true
     },
     "test_upgrade_buys_when_affordable_only": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
+  "test_garage_fit.gd": {
+    "test_orbit_without_a_fit_keeps_the_preset_distances": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_presets_fit_a_short_and_a_long_car": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -2977,9 +3036,9 @@
     "test_feel_launch_per_class": {
       "failures": [],
       "metrics": {
-        "arden_bruiser_0_100_s": 4.76666666666667,
-        "arden_bruiser_90pct_top_s": 12.2666666666667,
-        "arden_bruiser_top_kmh": 270.758248901367,
+        "arden_bruiser_0_100_s": 4.23333333333333,
+        "arden_bruiser_90pct_top_s": 11.4833333333333,
+        "arden_bruiser_top_kmh": 268.179043579102,
         "atmaca_stock_0_100_s": 8.53333333333333,
         "atmaca_stock_90pct_top_s": 12.8166666666667,
         "atmaca_stock_top_kmh": 140.062898254395,
@@ -3985,7 +4044,7 @@
     "test_autopilot_completes_one_lap_with_results": {
       "failures": [],
       "metrics": {
-        "results_rows": 4.0,
+        "results_rows": 4,
         "winner_time_s": 47.6833333333319
       },
       "pass": true
@@ -4066,7 +4125,7 @@
       "failures": [],
       "metrics": {
         "wheel_error_grid_m": 0.0,
-        "wheel_error_racing_m": 0.00005342828080756
+        "wheel_error_racing_m": 0.0000534282808075659
       },
       "pass": true
     }
@@ -4370,66 +4429,66 @@
     "test_sheet_matches_measured_launch": {
       "failures": [],
       "metrics": {
-        "arden_bruiser_0_100_s": 4.77,
-        "arden_bruiser_hp": 715,
+        "arden_bruiser_0_100_s": 4.23,
+        "arden_bruiser_hp": 715.0,
         "arden_havoc_0_100_s": 3.87,
-        "arden_havoc_hp": 650,
+        "arden_havoc_hp": 650.0,
         "arden_ramjet_0_100_s": 3.77,
-        "arden_ramjet_hp": 635,
+        "arden_ramjet_hp": 635.0,
         "arden_shaker_0_100_s": 3.65,
-        "arden_shaker_hp": 665,
+        "arden_shaker_hp": 665.0,
         "atmaca_modified_0_100_s": 6.12,
-        "atmaca_modified_hp": 140,
+        "atmaca_modified_hp": 140.0,
         "bosfor_galata_0_100_s": 5.32,
-        "bosfor_galata_hp": 330,
+        "bosfor_galata_hp": 330.0,
         "bosfor_kartal_0_100_s": 5.2,
-        "bosfor_kartal_hp": 375,
+        "bosfor_kartal_hp": 375.0,
         "bosfor_kivilcim_0_100_s": 4.1,
-        "bosfor_kivilcim_hp": 345,
+        "bosfor_kivilcim_hp": 345.0,
         "bosfor_lale_0_100_s": 5.33,
-        "bosfor_lale_hp": 340,
+        "bosfor_lale_hp": 340.0,
         "bosfor_moda_0_100_s": 5.37,
-        "bosfor_moda_hp": 325,
+        "bosfor_moda_hp": 325.0,
         "bosfor_pera_0_100_s": 5.32,
-        "bosfor_pera_hp": 360,
+        "bosfor_pera_hp": 360.0,
         "bosfor_sahil_0_100_s": 5.42,
-        "bosfor_sahil_hp": 325,
+        "bosfor_sahil_hp": 325.0,
         "bosfor_serce_0_100_s": 4.18,
-        "bosfor_serce_hp": 385,
+        "bosfor_serce_hp": 385.0,
         "bosfor_vali_0_100_s": 4.22,
-        "bosfor_vali_hp": 400,
+        "bosfor_vali_hp": 400.0,
         "bosfor_yildirim_0_100_s": 2.92,
-        "bosfor_yildirim_hp": 920,
+        "bosfor_yildirim_hp": 920.0,
         "kestrel_apex_0_100_s": 3.23,
-        "kestrel_apex_hp": 700,
+        "kestrel_apex_hp": 700.0,
         "kestrel_gtr_0_100_s": 3.4,
-        "kestrel_gtr_hp": 590,
+        "kestrel_gtr_hp": 590.0,
         "kestrel_lynx_0_100_s": 3.28,
-        "kestrel_lynx_hp": 555,
+        "kestrel_lynx_hp": 555.0,
         "kestrel_marten_0_100_s": 3.08,
-        "kestrel_marten_hp": 515,
+        "kestrel_marten_hp": 515.0,
         "kestrel_revenant_0_100_s": 2.97,
-        "kestrel_revenant_hp": 990,
+        "kestrel_revenant_hp": 990.0,
         "kestrel_strike_0_100_s": 3.15,
-        "kestrel_strike_hp": 605,
+        "kestrel_strike_hp": 605.0,
         "kestrel_vanta_0_100_s": 3.28,
-        "kestrel_vanta_hp": 620,
+        "kestrel_vanta_hp": 620.0,
         "noctra_azure_0_100_s": 3.32,
-        "noctra_azure_hp": 615,
+        "noctra_azure_hp": 615.0,
         "noctra_meridian_0_100_s": 3.3,
-        "noctra_meridian_hp": 590,
+        "noctra_meridian_hp": 590.0,
         "noctra_regent_0_100_s": 3.68,
-        "noctra_regent_hp": 595,
+        "noctra_regent_hp": 595.0,
         "noctra_sable_0_100_s": 3.92,
-        "noctra_sable_hp": 460,
+        "noctra_sable_hp": 460.0,
         "noctra_sovereign_0_100_s": 3.28,
-        "noctra_sovereign_hp": 575,
+        "noctra_sovereign_hp": 575.0,
         "noctra_titan_0_100_s": 3.9,
-        "noctra_titan_hp": 700,
+        "noctra_titan_hp": 700.0,
         "noctra_vela_0_100_s": 4.12,
-        "noctra_vela_hp": 330,
+        "noctra_vela_hp": 330.0,
         "noctra_volta_0_100_s": 3.4,
-        "noctra_volta_hp": 610
+        "noctra_volta_hp": 610.0
       },
       "pass": true
     }
