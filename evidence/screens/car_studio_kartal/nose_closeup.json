@@ -11,17 +11,10 @@
     "draw_calls": 57,
     "draw_calls_min": 57,
     "driver": "vulkan",
-<<<<<<< HEAD
-    "fps": 1156.515,
-    "frame_ms_avg": 0.865,
-    "frame_ms_p95": 0.881,
-    "frame_ms_p99": 0.891,
-=======
     "fps": 1163.873,
     "frame_ms_avg": 0.859,
     "frame_ms_p95": 0.879,
     "frame_ms_p99": 0.92,
->>>>>>> wp/kartallod2
     "frames": 60,
     "objects": 57,
     "os": "Windows",
@@ -34,11 +27,7 @@
       1061
     ]
   },
-<<<<<<< HEAD
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/car_studio_kartal/nose_closeup.png",
-=======
   "png": "C:/Users/berk/car race/.claude/worktrees/wp-kartallod2/evidence/screens/car_studio_kartal/nose_closeup.png",
->>>>>>> wp/kartallod2
   "preset": "high",
   "scenario": "car_studio_kartal"
 }
