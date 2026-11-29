@@ -13849,11 +13849,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 830376,
-      "sha256": "0c1f8231b7de0ecff6f0b571557b39715af91255ea9d9cb0e91a486981b25a2a",
+      "bytes": 846449,
+      "sha256": "f1b9ca4232dcd573ef71b6c43c6afd577ff2bcb02f0a6e1a6421e8f27ee7af5d",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "Twelve 640x360 JPG track frames for the career cards (city, Maslak, Bogaz from tod_tracks --nohud captures; Galata from galata_gate tower_approach frames), no HUD baked in, resized with PIL. Folder hash as tools/asset_factory.hash_path."
+      "notes": "Twelve 640x360 JPG track frames for the career cards (city, Maslak, Bogaz from tod_tracks --nohud captures; Galata from galata_gate tower_approach frames, re-made after the start grid moved), no HUD baked in, resized with PIL. Folder hash as tools/asset_factory.hash_path."
     },
     {
       "id": "audio_cc0_music_race_next_to_you",
