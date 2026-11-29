@@ -3,10 +3,7 @@ extends RefCounted
 ## Shared builders for the FX scripts: particle emitters and materials, so each effect stays short.
 
 
-const CLOUD_PX: int = 128
-
 static var _soft: GradientTexture2D = null
-static var _cloud: ImageTexture = null
 
 
 ## Soft round sprite shared by all particle materials; soft = false for hard streaks (rain).
@@ -24,26 +21,32 @@ static func soft_sprite() -> GradientTexture2D:
 	return _soft
 
 
-## Lumpy cloud sprite for smoke: a radial falloff whose outline and density are broken up by noise, so a puff does
-## not read as a ball. Built once (128 px, about 16 k noise samples), shared by every smoke material.
-static func cloud_sprite() -> ImageTexture:
-	if _cloud == null:
+static var _smoke: ImageTexture = null
+const SMOKE_PX: int = 96
+
+
+## Billowy smoke sprite: fractal noise breakup under a radial falloff, so a puff is a lumpy cloud, not a round ball.
+## Built once from FastNoiseLite (the NoiseTexture2D recipe, baked synchronously so the first puff is never blank).
+static func smoke_sprite() -> ImageTexture:
+	if _smoke == null:
 		var noise := FastNoiseLite.new()
-		noise.seed = 7
 		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-		noise.fractal_octaves = 3
-		noise.frequency = 0.022
-		var img := Image.create(CLOUD_PX, CLOUD_PX, true, Image.FORMAT_RGBA8)
-		var half: float = CLOUD_PX * 0.5
-		for y: int in CLOUD_PX:
-			for x: int in CLOUD_PX:
-				var lump: float = noise.get_noise_2d(x, y)  # about -1..1
-				var r: float = Vector2(x + 0.5 - half, y + 0.5 - half).length() / half * (1.0 + 0.3 * lump)
-				var dens: float = 0.55 + 0.45 * noise.get_noise_2d(x * 2.3 + 300.0, y * 2.3)
-				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, pow(clampf(1.0 - r, 0.0, 1.0), 1.4) * clampf(dens, 0.0, 1.0)))
-		img.generate_mipmaps()
-		_cloud = ImageTexture.create_from_image(img)
-	return _cloud
+		noise.seed = 7
+		noise.frequency = 0.045
+		noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+		noise.fractal_octaves = 4
+		var img := Image.create(SMOKE_PX, SMOKE_PX, false, Image.FORMAT_RGBA8)
+		var half: float = SMOKE_PX * 0.5
+		for y: int in SMOKE_PX:
+			for x: int in SMOKE_PX:
+				var d: float = Vector2(x + 0.5 - half, y + 0.5 - half).length() / half
+				var fall: float = smoothstep(1.0, 0.1, d)
+				var n: float = noise.get_noise_2d(x, y) * 0.5 + 0.5
+				var a: float = clampf(fall * (0.35 + 1.5 * (n - 0.3)), 0.0, 1.0) * smoothstep(1.0, 0.8, d)
+				var c: float = lerpf(0.7, 1.0, n)
+				img.set_pixel(x, y, Color(c, c, c, a))
+		_smoke = ImageTexture.create_from_image(img)
+	return _smoke
 
 
 static func billboard_material(additive: bool, color: Color, soft: bool = true) -> StandardMaterial3D:

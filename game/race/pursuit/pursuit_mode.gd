@@ -58,6 +58,7 @@ var last_spawn_hidden: bool = false  ## the last police spawn was out of the cam
 
 var _track: Track = null
 var _race: RaceManager = null  ## the race whose finish ends the chase
+var ambient_traffic: Array[TrafficCar] = []  ## TrafficSystem.cars (same array, filled later): police sense traffic too
 var _cars: Array[ArcadeCar] = []  ## the race cars, player included: avoidance and spawn clearance
 var _hud: PursuitHud = null
 var _red: StandardMaterial3D = null
@@ -255,6 +256,8 @@ func spawn_police() -> bool:
 	car.add_child(drv)
 	drv.setup(_track)
 	drv.set_traffic(_cars)
+	if ambient_traffic.size() > 0:
+		drv.set_ambient(ambient_traffic)
 	drv.player = player
 	drv.set_racing(true)
 	police.append(car)

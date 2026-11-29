@@ -1,7 +1,7 @@
 {
   "image_size": [
     1920,
-    1080
+    1061
   ],
   "luma_max": 0.256,
   "luma_min": 0.0,
@@ -11,20 +11,20 @@
     "draw_calls": 3,
     "draw_calls_min": 3,
     "driver": "vulkan",
-    "fps": 2338.908,
-    "frame_ms_avg": 0.428,
-    "frame_ms_p95": 0.441,
-    "frame_ms_p99": 0.457,
+    "fps": 2034.243,
+    "frame_ms_avg": 0.492,
+    "frame_ms_p95": 0.557,
+    "frame_ms_p99": 0.627,
     "frames": 60,
     "objects": 3,
     "os": "Windows",
     "primitives": 16,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 110.092,
+    "video_mem_mb": 118.569,
     "viewport_size": [
       1920,
-      1080
+      1061
     ]
   },
   "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/fx_showcase/headlights.png",

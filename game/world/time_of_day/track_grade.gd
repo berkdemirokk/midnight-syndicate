@@ -18,17 +18,17 @@ const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", 
 const TABLE: Dictionary = {
 	"city": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.04, "ambient": Color(0.84, 1.0, 1.14), "fog": Color(0.74, 0.86, 0.88), "fog_mix": 0.2},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(0.82, 1.0, 1.14), "fog": Color(0.40, 0.46, 0.52), "fog_mix": 0.2},
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(0.82, 1.0, 1.14), "fog": Color(0.46, 0.40, 0.56), "fog_mix": 0.3},  # teal-magenta dusk haze
 		"night": {"exposure": 1.0, "contrast": 1.04, "saturation": 1.1, "ambient": Color(0.78, 1.02, 1.16), "fog": Color(0.10, 0.20, 0.22), "fog_mix": 0.3},
 	},
 	"maslak": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 0.86, "ambient": Color(0.88, 0.96, 1.18), "fog": Color(0.72, 0.80, 0.90), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.0, "saturation": 0.9, "ambient": Color(0.9, 0.97, 1.16), "fog": Color(0.45, 0.50, 0.62), "fog_mix": 0.2},
+		"sunset": {"exposure": 1.0, "contrast": 1.0, "saturation": 0.9, "ambient": Color(0.9, 0.97, 1.16), "fog": Color(0.42, 0.50, 0.64), "fog_mix": 0.3},  # cool steel
 		"night": {"exposure": 1.0, "contrast": 1.02, "saturation": 0.84, "ambient": Color(0.92, 1.0, 1.16), "fog": Color(0.66, 0.74, 0.84), "fog_mix": 0.2},
 	},
 	"bogaz": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.85, 0.60, 0.45), "fog_mix": 0.25},
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.4},  # warm gold haze on the Bosphorus
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
 	},
 }

@@ -31,7 +31,7 @@ func _ready() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_texture = FxUtil.cloud_sprite()  # lumpy, so overlapping puffs read as a cloud, not as balls
+	mat.albedo_texture = FxUtil.smoke_sprite()
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	mat.vertex_color_use_as_albedo = true
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
@@ -42,18 +42,25 @@ func _ready() -> void:
 	## A dim self-light floor so the grey stays readable on the night road; lit shading still gives the form.
 	mat.emission_enabled = true
 	mat.emission = Color(0.45, 0.47, 0.5, 1.0)
-	mat.emission_energy_multiplier = 0.3
+	mat.emission_energy_multiplier = 0.4
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 	mat.distance_fade_min_distance = 2.5  ## fully transparent inside this distance
 	mat.distance_fade_max_distance = 6.0  ## fully opaque beyond this distance
-	var ramp_colors := PackedColorArray([
+	mat.proximity_fade_enabled = true  ## puffs melt into the road instead of being cut by it
+	mat.proximity_fade_distance = 0.7
+	var ramp_g := Gradient.new()  ## dense at the wheel, thin and long-lived later
+	ramp_g.offsets = PackedFloat32Array([0.0, 0.1, 0.45, 1.0])
+	ramp_g.colors = PackedColorArray([
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, 0.0),
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA),
-		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA * 0.45),  # quick rise at the tyre, long thinning tail
+		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA * 0.45),
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, 0.0),
 	])
+	var ramp_tex := GradientTexture1D.new()
+	ramp_tex.gradient = ramp_g
 	var grow := Curve.new()  ## puffs start small at the tyre and billow out as they fall behind
-	grow.add_point(Vector2(0.0, 0.35))
+	grow.add_point(Vector2(0.0, 0.4))
+	grow.add_point(Vector2(0.3, 0.8))
 	grow.add_point(Vector2(1.0, 1.0))
 	var grow_tex := CurveTexture.new()
 	grow_tex.curve = grow
@@ -67,13 +74,18 @@ func _ready() -> void:
 		pm.scale_min = 1.0
 		pm.scale_max = SCALE_MAX
 		pm.scale_curve = grow_tex
-		pm.angle_min = -180.0  # each puff shows the cloud sprite at its own angle and turns slowly
+		pm.color_ramp = ramp_tex
+		pm.angle_min = -180.0  ## every puff starts at its own rotation and keeps turning slowly
 		pm.angle_max = 180.0
-		pm.angular_velocity_min = -25.0
-		pm.angular_velocity_max = 25.0
-		var fade := FxUtil.ramp(ramp_colors)
-		fade.gradient.offsets = PackedFloat32Array([0.0, 0.1, 0.45, 1.0])  # densest at the tyre, not a second behind the car
-		pm.color_ramp = fade
+		pm.angular_velocity_min = -35.0
+		pm.angular_velocity_max = 35.0
+		pm.damping_min = 0.25  ## puffs slow down and hang in the air instead of flying off
+		pm.damping_max = 0.6
+		pm.turbulence_enabled = true  ## gentle wind noise breaks the plume up
+		pm.turbulence_noise_strength = 0.5
+		pm.turbulence_noise_scale = 2.0
+		pm.turbulence_influence_min = 0.03
+		pm.turbulence_influence_max = 0.08
 		var e := FxUtil.emitter(puff_amount, FADE_S, pm, mat, Vector2(QUAD_M, QUAD_M))
 		e.layers = puff_layers
 		## The default culling box is 8 m around the emitter, and puffs trail up to ~13 m behind it: without this they are culled.
@@ -131,9 +143,7 @@ func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, la
 		if on and _was_on[i] == 0 and frame - _burst_frame[i] >= BURST_REARM_FRAMES:
 			_burst_frame[i] = frame
 			for k: int in BURST_PUFFS:
-				# fanned out: six puffs with one velocity travel as one dense ball
-				var fan: Vector3 = dir.normalized() + Vector3(randf_range(-0.4, 0.4), randf_range(0.0, 0.3), randf_range(-0.4, 0.4))
-				e.emit_particle(Transform3D(Basis.IDENTITY, world_points[i]), fan * (speed * 0.5 + 0.3) * randf_range(0.4, 1.2),
+				e.emit_particle(Transform3D(Basis.IDENTITY, world_points[i]), dir.normalized() * (speed * 0.5 + 0.3),
 					Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)
 		_was_on[i] = 1 if on else 0
 

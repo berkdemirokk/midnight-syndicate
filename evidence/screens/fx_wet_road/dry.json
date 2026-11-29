@@ -11,10 +11,10 @@
     "draw_calls": 29,
     "draw_calls_min": 29,
     "driver": "vulkan",
-    "fps": 1681.143,
-    "frame_ms_avg": 0.595,
-    "frame_ms_p95": 0.663,
-    "frame_ms_p99": 0.758,
+    "fps": 1432.87,
+    "frame_ms_avg": 0.698,
+    "frame_ms_p95": 0.744,
+    "frame_ms_p99": 0.801,
     "frames": 60,
     "objects": 29,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/fx_wet_road/dry.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/fx_wet_road/dry.png",
   "preset": "high",
   "scenario": "fx_wet_road"
 }

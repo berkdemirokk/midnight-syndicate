@@ -21,6 +21,11 @@ const OPPONENT_DB := -10.0
 const RIVAL_MID_FLOOR := 0.5  ## rival level floor (-6 dB): the mid weight is zero at redline
 const HEAVY_HIT_IMPULSE := 6000.0
 const MIN_HIT_IMPULSE := 700.0
+const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifting off is audible as a change of timbre
+const LOAD_TILT_OFF := 0.75
+const SHIFT_POP_DB := -11.0  ## small pop on every hard upshift, under the engine
+const PEAK_DECAY := 2.5  ## 1/s, throttle peak memory: the blow-off fires on a lift from a recent peak, even when the input eases off over a few frames
+const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is not 10 stacked voices
 const AUDIBLE_FLOOR := 0.0001  ## band weight below this counts as silent
 const STEAL_GAIN := 0.1  ## a silent band's slot may be taken by a new band once its voices are below this (-20 dB)
 const VOICE_FADE := 40.0  ## 1/s, layered voice gain smoothing (about 25 ms time constant)
@@ -68,6 +73,10 @@ var _shift_gain: float = 1.0
 var _first: bool = true
 var _cool_turbo: float = 0.0
 var _cool_bov: float = 0.0
+var _thr_peak: float = 0.0
+var _shift_pop_t: float = -1.0  ## time until the upshift pop, -1 none
+var _hit_cool: float = 0.0
+var _last_hit_impulse: float = 0.0
 var _pops: Array[float] = []  ## pending backfire times (seconds from now)
 var _rng := RandomNumberGenerator.new()
 var tyre: TyreAudio  ## player only: 4 per-wheel sliding voices; they replace the squeal loop's sound
@@ -245,9 +254,12 @@ func update_audio(delta: float) -> void:
 	if gear_now > _last_gear:
 		shift_timer = SHIFT_TIME
 		_cut_t = SHIFT_CUT_TIME
-		if is_player and thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
-			_pops.append(_rng.randf_range(0.04, 0.12))
+		if is_player and thr > 0.5 and car.rpm_norm > 0.4:
+			_shift_pop_t = SHIFT_CUT_TIME  ## pop as the cut ends, as the next gear catches
+			if thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
+				_pops.append(_rng.randf_range(0.04, 0.12))
 	_last_gear = gear_now
+	_hit_cool = maxf(0.0, _hit_cool - delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
 	_cut_t = maxf(0.0, _cut_t - delta)
 
@@ -306,7 +318,7 @@ func _update_layers(thr: float, delta: float) -> void:
 			var v: int = s * 2 + l
 			var target: float = 0.0
 			if b >= 0:
-				target = w[b * 2 + l] * EngineLayers.loop_norm(eng, b, l) * LAYER_GAIN * _duck * _bounce * _shift_gain
+				target = w[b * 2 + l] * (LOAD_TILT_ON if l == 1 else LOAD_TILT_OFF) * EngineLayers.loop_norm(eng, b, l) * LAYER_GAIN * _duck * _bounce * _shift_gain
 				_vpitch[v] = EngineLayers.band_pitch(_rpm_abs, b)
 				_lv[v].pitch_scale = _vpitch[v]
 			_vgain[v] = lerpf(_vgain[v], target, k)
@@ -412,15 +424,17 @@ func _update_hiss() -> void:
 
 ## Air rush: silent below ~90 km/h, full at the top speeds; a little higher in pitch with speed.
 func _update_wind() -> void:
-	var lvl: float = smoothstep(90.0, 260.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.5)
-	wind.pitch_scale = 0.9 + 0.2 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	_set_loop(wind, _db(lvl * 0.6) if lvl > 0.01 else -80.0)
+	var lvl: float = smoothstep(75.0, 250.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.5)
+	wind.pitch_scale = 0.85 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
+	_set_loop(wind, _db(lvl * 0.85) if lvl > 0.01 else -80.0)
 
 
 func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
 	if on and not _nitro_prev:
 		_one_shot(&"nitro_ignite", 0.0, 1.0)
+	if _nitro_prev and not on:
+		_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
 	_nitro_prev = on
 	_nitro_gain = move_toward(_nitro_gain, 1.0 if on else 0.0, (7.0 if on else 4.0) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
@@ -433,13 +447,21 @@ func _update_turbo(thr: float, delta: float) -> void:
 	if thr > 0.8 and _last_throttle < 0.4 and car.rpm_norm > 0.25 and _cool_turbo <= 0.0:
 		_one_shot(&"turbo_whoosh", -8.0, _rng.randf_range(0.95, 1.05))
 		_cool_turbo = 1.5
-	if thr < 0.15 and _last_throttle > 0.7 and car.rpm_norm > 0.45 and _cool_bov <= 0.0:
-		_one_shot(&"blowoff", -5.0, _rng.randf_range(0.95, 1.05))
+	_thr_peak = maxf(thr, _thr_peak - PEAK_DECAY * delta)
+	if thr < 0.15 and _thr_peak > 0.7 and car.rpm_norm > 0.45 and _cool_bov <= 0.0:
+		# louder with rpm (more boost to vent); the sample is quiet, so it sits near 0 dB at redline
+		_one_shot(&"blowoff", lerpf(-6.0, 3.0, clampf((car.rpm_norm - 0.45) / 0.55, 0.0, 1.0)), _rng.randf_range(0.95, 1.05))
 		_cool_bov = 1.0
+		_thr_peak = 0.0
 		if car.rpm_norm > 0.65 and _rng.randf() < 0.6:
 			_pops.append(_rng.randf_range(0.08, 0.2))
 			if _rng.randf() < 0.5:
 				_pops.append(_rng.randf_range(0.2, 0.4))
+	if _shift_pop_t >= 0.0:
+		_shift_pop_t -= delta
+		if _shift_pop_t < 0.0:
+			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), SHIFT_POP_DB, _rng.randf_range(1.15, 1.35))
+			_shift_pop_t = -1.0
 	var i: int = _pops.size() - 1
 	while i >= 0:
 		_pops[i] -= delta
@@ -473,8 +495,17 @@ func _one_shot(id: StringName, db: float, pitch: float) -> void:
 
 
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
-	if impulse < MIN_HIT_IMPULSE:
-		return
-	var heavy: bool = impulse >= HEAVY_HIT_IMPULSE
-	var lvl: float = clampf(impulse / 20000.0, 0.15, 1.0)
-	_one_shot(&"impact_heavy" if heavy else &"impact_light", linear_to_db(lvl), _rng.randf_range(0.92, 1.08))
+	if impulse < MIN_HIT_IMPULSE or (_hit_cool > 0.0 and impulse < _last_hit_impulse * 2.0):
+		return  # inside the cooldown only a clearly heavier hit (the wall after a scrape) plays
+	_hit_cool = HIT_COOLDOWN
+	_last_hit_impulse = impulse
+	# Level and pitch follow the impulse: a scrape tap is high and thin, a wall hit low and loud, and a heavy
+	# one adds the light impact underneath for the crunch.
+	var f: float = clampf(impulse / 20000.0, 0.0, 1.0)
+	var db: float = lerpf(-14.0, 0.0, sqrt(f))
+	var pitch: float = lerpf(1.2, 0.8, f) * _rng.randf_range(0.95, 1.05)
+	if impulse >= HEAVY_HIT_IMPULSE:
+		_one_shot(&"impact_heavy", db, pitch)
+		_one_shot(&"impact_light", db - 5.0, pitch * 0.9)
+	else:
+		_one_shot(&"impact_light", db, pitch)

@@ -10,6 +10,7 @@ const NITRO_BLUR: float = 0.35  ## extra blur while the nitro burns
 const BLUR_RATE: float = 4.0  ## 1/s smoothing so the blur does not pop
 const BURST_PEAK: float = 0.5  ## blur added on the frame nitro ignites
 const BURST_DECAY: float = 6.0  ## 1/s, the ignition burst is gone in about half a second
+const STREAK_RATE: float = 8.0  ## 1/s, nitro edge streaks fade in and out
 const BLUR_TAPS: Dictionary = {"low": 0, "medium": 3, "high": 5}  ## extra blur samples by graphics preset
 
 var _rect: ColorRect = ColorRect.new()
@@ -17,6 +18,7 @@ var _blur: float = 0.0
 var _target: float = 0.0
 var _burst: float = 0.0  ## decaying ignition blur
 var _was_nitro: bool = false
+var _streak: float = 0.0  ## eased nitro edge streak 0..1
 var _taps: int = 5
 
 
@@ -49,7 +51,10 @@ func _on_settings_changed(_section: String) -> void:
 func _process(delta: float) -> void:
 	_blur = lerpf(_blur, _target, 1.0 - exp(-BLUR_RATE * delta))
 	_burst *= exp(-BURST_DECAY * delta)
-	(_rect.material as ShaderMaterial).set_shader_parameter("blur", clampf(_blur + _burst, 0.0, 1.0))
+	var sm: ShaderMaterial = _rect.material as ShaderMaterial
+	sm.set_shader_parameter("blur", clampf(_blur + _burst, 0.0, 1.0))
+	_streak = lerpf(_streak, 1.0 if (_was_nitro and _taps > 0) else 0.0, 1.0 - exp(-STREAK_RATE * delta))
+	sm.set_shader_parameter("streak", _streak)
 
 
 func set_speed(kmh: float, nitro: bool) -> void:

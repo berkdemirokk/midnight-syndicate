@@ -11,6 +11,7 @@ uniform float contrast : hint_range(0.5, 1.6) = 1.06;
 uniform vec3 shadow_tint : source_color = vec3(0.92, 0.96, 1.08);
 uniform vec3 highlight_tint : source_color = vec3(1.04, 1.0, 0.95);
 uniform float vignette : hint_range(0.0, 1.0) = 0.32;
+uniform float streak : hint_range(0.0, 1.0) = 0.0;  // nitro: bright edge pixels smear into light streaks (no extra taps)
 uniform int blur_taps : hint_range(0, 5) = 5;  // extra samples per pixel; 0 turns the blur off
 
 void fragment() {
@@ -20,18 +21,22 @@ void fragment() {
 	vec3 c = texture(screen_tex, uv).rgb;
 	if (blur_taps > 0 && blur > 0.001) {
 		// Weak above the horizon: the skyline, the bridge lights and the far shore must stay readable at speed.
-		float amt = blur * 0.024 * smoothstep(0.28, 0.85, r) * mix(0.3, 1.0, smoothstep(-0.2, 0.15, d.y));
+		float edge = smoothstep(0.28, 0.85, r);
+		float amt = blur * 0.03 * edge * mix(0.3, 1.0, smoothstep(-0.2, 0.15, d.y));
 		if (amt > 0.0004) {
 			vec3 acc = c;
+			vec3 peak = c;
 			float n = 1.0;
 			for (int i = 1; i < 6; i++) {
 				if (i > blur_taps) {
 					break;
 				}
-				acc += texture(screen_tex, uv - d * amt * float(i)).rgb;
+				vec3 s = texture(screen_tex, uv - d * amt * float(i)).rgb;
+				acc += s;
+				peak = max(peak, s * (1.0 - 0.12 * float(i)));
 				n += 1.0;
 			}
-			c = acc / n;
+			c = mix(acc / n, max(acc / n, peak), streak * edge);
 		}
 	}
 	float l = dot(c, vec3(0.299, 0.587, 0.114));

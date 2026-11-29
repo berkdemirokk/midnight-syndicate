@@ -161,12 +161,13 @@ func _make_day() -> void:
 		"sun_disk_energy": 9.0, "halo_energy": 0.5, "halo_power": 30.0,
 		"band_energy": 0.0, "cloud_cover": 0.38,
 		"cloud_lit": Color(1.0, 0.995, 0.98), "cloud_shade": Color(0.72, 0.80, 0.92),
+		"haze_colour": Color(0.86, 0.88, 0.90), "haze_amount": 0.55, "haze_height": 0.10,  # pale warm haze on the horizon
 	}
 	fog_color = Color(0.80, 0.84, 0.90)
 	fog_begin_m = 60.0
 	fog_end_m = 1400.0
 	fog_sky_affect = 0.08  # the haze sits on the far shore, not on the sky (0.25 washed the sky white)
-	fog_density = 0.42  # aerial depth: the bridge and far shore recede instead of staying as sharp as the street
+	fog_density = 0.5  # aerial depth: the bridge and far shore recede instead of staying as sharp as the street
 	fog_aerial = 0.6
 	fog_sun_scatter = 0.1  # low: the day fill and car rim are directional lights too and add their own lobes
 	exposure = 1.2  # with white 6 (ACES midtones about 0.8 of white 1); 0.8 at white 1 clipped the walls anyway
@@ -215,25 +216,26 @@ func _make_sunset() -> void:
 	sun_elevation_deg = 6.0
 	sun_azimuth_deg = 28.0
 	sun_color = Color(1.0, 0.70, 0.46)
-	sun_energy = 1.1  # blue hour: the sun is almost down, the lamps carry the street (2.4 washed everything pink)
+	sun_energy = 1.5  # blue hour: the sun is almost down, the lamps carry the street (2.4 washed everything pink)
 	ambient_energy = 0.85
 	ambient_sky_mix = 0.3
 	ambient_color = Color(0.36, 0.40, 0.62)
 	reflection_energy = 1.0
 	sky_params = {
-		"zenith_colour": Color(0.05, 0.09, 0.30), "horizon_colour": Color(0.66, 0.50, 0.52),
+		"zenith_colour": Color(0.04, 0.07, 0.27), "horizon_colour": Color(0.72, 0.46, 0.46),
 		"ground_colour": Color(0.22, 0.15, 0.15), "sun_colour": Color(1.0, 0.62, 0.32),
-		"sun_disk_energy": 10.0, "halo_energy": 1.6, "halo_power": 10.0,
-		"band_colour": Color(1.0, 0.42, 0.22), "band_energy": 0.8, "band_height": 0.2, "band_spread": 1.6,
+		"sun_disk_energy": 10.0, "halo_energy": 1.8, "halo_power": 10.0,
+		"band_colour": Color(1.0, 0.40, 0.18), "band_energy": 1.0, "band_height": 0.2, "band_spread": 1.6,
+		"haze_colour": Color(1.0, 0.64, 0.42), "haze_amount": 0.6, "haze_height": 0.07,  # gold haze line, hotter toward the sun
 		"cloud_cover": 0.42, "cloud_lit": Color(0.98, 0.66, 0.56), "cloud_shade": Color(0.22, 0.24, 0.46),
 	}
 	fog_color = Color(0.40, 0.40, 0.56)
 	fog_begin_m = 240.0
 	fog_end_m = 1250.0
 	fog_sky_affect = 0.5
-	fog_density = 0.4
-	fog_aerial = 0.5
-	fog_sun_scatter = 0.25
+	fog_density = 0.52  # stronger haze at sunset: the far shore grades into the warm sky
+	fog_aerial = 0.7
+	fog_sun_scatter = 0.4
 	exposure = 1.0
 	tonemap_white = 2.5
 	glow_bloom = 0.06

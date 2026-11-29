@@ -95,7 +95,7 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 	for rc: ArcadeCar in race_cars:  # rivals steer around the traffic
 		for ch: Node in rc.get_children():
 			if ch is AIDriver:
-				(ch as AIDriver).set_obstacles(cars)
+				(ch as AIDriver).set_ambient(cars)
 
 
 ## The race manager places the cars on the grid during its setup, but the bodies only move a physics tick later:

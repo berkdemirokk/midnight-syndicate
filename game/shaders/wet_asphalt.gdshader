@@ -126,7 +126,7 @@ void fragment() {
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
 	vec3 col = alb.rgb * tint.rgb * mix(1.0, 0.3, damp);
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
-	float rubber = wear * (0.17 + 0.11 * vnoise(wp * 2.5)) * dd;
+	float rubber = wear * (0.27 + 0.14 * vnoise(wp * 2.5)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;
 	col *= tone * (1.0 - rubber) * (1.0 - 0.13 * oil);
 	col *= mix(vec3(1.0), vec3(0.96, 0.97, 1.02), patch);

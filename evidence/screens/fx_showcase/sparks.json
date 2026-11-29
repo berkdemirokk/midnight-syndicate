@@ -1,9 +1,9 @@
 {
   "image_size": [
     1920,
-    1080
+    1061
   ],
-  "luma_max": 0.965,
+  "luma_max": 0.964,
   "luma_min": 0.0,
   "name": "sparks",
   "perf": {
@@ -11,20 +11,20 @@
     "draw_calls": 6,
     "draw_calls_min": 6,
     "driver": "vulkan",
-    "fps": 2496.879,
-    "frame_ms_avg": 0.4,
-    "frame_ms_p95": 0.42,
-    "frame_ms_p99": 0.429,
+    "fps": 1883.18,
+    "frame_ms_avg": 0.531,
+    "frame_ms_p95": 0.645,
+    "frame_ms_p99": 0.782,
     "frames": 60,
     "objects": 6,
     "os": "Windows",
     "primitives": 360,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 110.092,
+    "video_mem_mb": 118.569,
     "viewport_size": [
       1920,
-      1080
+      1061
     ]
   },
   "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/fx_showcase/sparks.png",

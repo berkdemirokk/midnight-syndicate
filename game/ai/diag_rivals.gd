@@ -258,8 +258,9 @@ func _start() -> void:
 		city.add_child(mon.traffic)
 		mon.traffic.call("setup", city, cars[0], cars)
 		if blind:
+			var none: Array[TrafficCar] = []
 			for d: AIDriver in drivers:
-				d.set_obstacles([])
+				d.set_ambient(none)
 	manager.race_finished.connect(mon._on_finished)
 	manager.race_started.connect(func() -> void: drivers[0].set_racing(true))
 	root.add_child(mon)

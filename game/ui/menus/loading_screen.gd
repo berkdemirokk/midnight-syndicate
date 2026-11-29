@@ -4,6 +4,7 @@ extends Control
 ## (ResourceLoader.load_threaded_request) while the card shows track, event, a tip and the real load progress,
 ## then hands over to Router. Params: TARGET_KEY (scene path) and NEXT_KEY (params for that scene).
 
+const FREE_RACE: GDScript = preload("res://core/free_race.gd")  ## free race: the loading card names the track, not an event
 const SCENE: String = "res://ui/menus/loading_screen.tscn"
 const TARGET_KEY: String = "target"
 const NEXT_KEY: String = "next"
@@ -91,10 +92,12 @@ func _build() -> void:
 	col.add_child(MSTheme.make_label(I18n.t("menu.loading"), "tracked", MSTheme.px(LABEL_PX), MSTheme.CYAN, false))
 	var cfg: RaceConfig = _next.get(RaceScene.CONFIG_PARAM, null) as RaceConfig
 	var ev: Dictionary = EventCatalog.find(cfg.event_id) if cfg != null else {}
-	_track = MSTheme.make_label(_place_name(ev), "slant", MSTheme.px(TITLE_PX), MSTheme.TEXT, false)
+	var free: bool = cfg != null and cfg.event_id == FREE_RACE.EVENT_ID
+	var place: String = I18n.t(str(FREE_RACE.TRACK_NAME_KEYS.get(str(GameState.free_race_ctx.get("track", "")), ""))) if free else _place_name(ev)
+	_track = MSTheme.make_label(place, "slant", MSTheme.px(TITLE_PX), MSTheme.TEXT, false)
 	_track.name = "Track"
 	col.add_child(_track)
-	_event = MSTheme.make_label(_event_name(cfg, ev), "tracked", MSTheme.px(EVENT_PX), MSTheme.TITANIUM, false)
+	_event = MSTheme.make_label(I18n.t("free.title") if free else _event_name(cfg, ev), "tracked", MSTheme.px(EVENT_PX), MSTheme.TITANIUM, false)
 	_event.name = "Event"
 	col.add_child(_event)
 	_tip_label = MSTheme.make_label(I18n.t(tip_keys()[_tip]), "tracked", MSTheme.px(TIP_PX), MSTheme.MUTED, false)

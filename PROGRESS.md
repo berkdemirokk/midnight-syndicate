@@ -420,7 +420,32 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
 - Open: tyre smoke look, night bridge tower, drift-exit parity (WP-A3 not accepted), kit vertex AO, sign merge,
   camera A/B/C pick (owner), App Store name (owner), iPhone session, listening test, English screenshot set.
 
-## Session 14 — 2026-11-29 (final completion order: factory front end, first premium car, studio light, city domination)
+## Session 14 — 2026-11-29 (final code wave, quality push, App Store Connect)
+- Traffic-aware AI: rivals, the autopilot and pursuit police sense ambient traffic (follow, pass, reset spots);
+  wharf_sprint back to street+muscle; a car held behind a car that never moves recovers after 6 s.
+- Replay: FREE RACE (track/time/direction/rivals, 25 % payout, no stars or career record) and 15 one-time GOALS with
+  cash rewards (results toast, GOALS tab in records; old saves load). Loading card names the free-race track.
+- Visual: tyre smoke as noisy rotating billows with depth fade; Bosphorus towers as an H-frame with beams and red
+  tower lights (night still reads mostly dark red); camera preset B (car about 25-30 % of frame width at speed,
+  FOV budget 14.5 deg) with accel lag, corner swing, kerb rumble and landing dip (not yet seen in motion); day haze
+  and a warmer sunset sky with per-track sunset grades; brighter tail lamps, darker glass. Reverted after image
+  review: paint streak shader, rim/tyre values, wet-road smear and stone flecks (no gain or worse).
+- Audio: upshift pop, blow-off on lift (peak memory), deeper idle, load tilt, impulse-scaled impacts (a heavier hit
+  passes the cooldown), wind from 75 km/h, nitro cut-off hiss. Nobody has listened.
+- Drift exit parity (WP-A3): not reachable with the exit push alone; needs drift grip recovery work. Unchanged.
+- App Store Connect (owner approved fill and save, no submission): name Street Empire Racing, subtitles EN/TR,
+  Games > Racing/Action, age rating 13+, content rights, Turkish localization, EN/TR description/promo/keywords,
+  7 screenshots (2556x1179, earlier TR frames), review notes, manual release, privacy "Data Not Collected" (not
+  published: no policy URL yet). A Chinese (Simplified) localization appeared during the language switch; left for
+  the owner to remove. Not filled: support/privacy URLs, copyright, review contact, price, build.
+- Store screenshots: TR and EN sets at 2868x1320 and 2556x1179 in docs/release/screenshots/ (capture harness gained
+  --lang=en and tod_tracks --nohud). Guide: docs/store/APP_STORE_CONNECT_ADIM_ADIM.md.
+- Evidence (dev PC RTX 5060 Ti, not iPhone): full suite `== 676 tests, 0 failed ==`; asset manifest 744 records,
+  0 failing.
+- Open: night bridge tower look, camera feel in motion, owner listening test, iPhone session, Team ID and build
+  upload, privacy/support pages, App Store name trademark check, Chinese localization removal.
+
+## Session 15 — 2026-11-29 (parallel session, final completion order: factory front end, first premium car, studio light, city domination)
 Branch `claude/street-empire-final-completion-2cf624` from release/rc-2026-11-28 (c305ec7d). Fable 5.2 only (lead and two
 worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing here is an iPhone number.
 - Asset search: the owner's reference "TYPE 4 - Concept Car" is CC0 but BlendSwap needs a signed-in account (BLOCKERS

@@ -8,26 +8,26 @@
   "name": "iphone_2532x1170_tr",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 156,
-    "draw_calls_min": 156,
+    "draw_calls": 132,
+    "draw_calls_min": 132,
     "driver": "vulkan",
-    "fps": 2532.607,
-    "frame_ms_avg": 0.395,
-    "frame_ms_p95": 0.492,
-    "frame_ms_p99": 0.602,
+    "fps": 2624.213,
+    "frame_ms_avg": 0.381,
+    "frame_ms_p95": 0.461,
+    "frame_ms_p99": 0.514,
     "frames": 60,
-    "objects": 473,
+    "objects": 400,
     "os": "Windows",
-    "primitives": 4484,
+    "primitives": 3822,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 91.018,
+    "video_mem_mb": 99.168,
     "viewport_size": [
       2532,
       1170
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_records/iphone_2532x1170_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ui_records/iphone_2532x1170_tr.png",
   "preset": "high",
   "scenario": "ui_records"
 }
