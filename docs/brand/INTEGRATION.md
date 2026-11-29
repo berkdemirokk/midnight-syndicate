@@ -29,30 +29,30 @@ untouched; existing player progression loads as before.
   `test_events.gd` / `test_ui_r12.gd` window-count checks count rows of the current district (the list is grouped by
   district). No check was removed or loosened.
 
-## Lead-owned changes the branch did NOT make (please apply when merging)
-1. `game/project.godot`: `config/name="Street Empire"`; `boot_splash/bg_color=Color(0.063, 0.071, 0.086, 1)` (graphite,
-   matches the new splash).
-2. `game/export_presets.cfg`: Windows `product_name`, `company_name`, `file_description` → "Street Empire"; export file
-   names `StreetEmpire.exe` / `StreetEmpire.ipa` if wanted. **Do not change the iOS bundle identifier.** The iOS
+## Lead-owned changes (status 2026-11-29)
+1. Done 2026-11-29. `game/project.godot`: `config/name="Street Empire"`; `boot_splash/bg_color=Color(0.063, 0.071, 0.086, 1)` (graphite,
+   matches the new splash). The save folder stays pinned to the old `Godot/app_userdata/Midnight Syndicate` path (`config/custom_user_dir_name`), so existing saves still load.
+2. Done 2026-11-29. `game/export_presets.cfg`: Windows `product_name`, `company_name`, `file_description` → "Street Empire"; export file
+   names `StreetEmpire.exe` / `StreetEmpire.ipa` (done). **Do not change the iOS bundle identifier.** The iOS
    display name (`application/name` or the project name) becomes "Street Empire" only after the App Store name check
    (`docs/brand/NAME_CHECK.md`).
-3. `CLAUDE.md`, `ARCHITECTURE.md`, ROADMAP: product name.
+3. Done 2026-11-29 for `CLAUDE.md` and `ARCHITECTURE.md` (titles renamed). `ROADMAP.md` has no product name in its text, so nothing changed there.
 
 ## Known merge overlaps with other branches
 - `wp/uiresults` (results paint chips, NEW BEST tag) and `wp/uimenus` (event select route loop) edit the same screens.
   Their logic additions should be re-applied on top of this branch's layouts; colours must come from MSTheme tokens.
+  Note 2026-11-29: the NEW BEST tag from `wp/uiresults` is already applied on top of this branch (`results_screen.gd:76/295`), so that part is no longer an open overlap.
 - `i18n.gd`: expect line-level conflicts only.
 
 ## Requirements for the gameplay side (UI is ready, data is missing)
-- **NEW BEST on results**: the results screen needs a flag in the result dictionary (e.g. `"new_best": true` from
-  `GameState.record_result`), then it shows the GO tag.
+- **NEW BEST on results**: done 2026-11-29. `GameState.record_result` returns `new_best` (race mode only, `game_state.gd:203/224`), `race_scene.gd:898/913` passes it to `show_results`, and `results_screen.gd:295` shows the tag. Covered by `test_game_state.gd:202-220` and `test_ui_results_polish.gd:21-30`.
 - **District control** (rival crews, leaders, territory): not in the game; the UI shows only real stars per district.
   Needed: (1) a persisted owner per district in GameState with save versioning; (2) crew/leader data in EventCatalog
   from a real source; (3) take/lose rules (boss event, rival challenge); (4) a reward tied to owned districts; (5) tests
   for ownership transitions and migration. The career tabs and the main menu district rows are the places to show it.
 - **Player level**: no level exists; the menu shows REP with the next real car unlock (CarCatalog rep gates). A level
   would need a rule in GameState.
-- **Reduced motion**: a Settings flag would let the showroom camera and menu intro stand still.
+- **Reduced motion**: done 2026-11-29. The showroom camera, the menu intro and a Settings selector (off / low / high) honour `Settings.reduced_motion`, through `ChaseCamera.motion_gain`.
 
 ## How to verify
 ```

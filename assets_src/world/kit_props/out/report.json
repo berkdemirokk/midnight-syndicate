@@ -310,8 +310,8 @@
         2.6,
         1.42
       ],
-      "tris": 1904,
-      "lod1_tris": 242,
+      "tris": 1312,
+      "lod1_tris": 176,
       "lod1_ratio": 0.3,
       "lod1_file": "prop_sign_blade_syndicate_club_lod1.glb",
       "collider_tris": 0,
@@ -1644,7 +1644,7 @@
     {
       "id": "sign_blade_syndicate_club",
       "check": "tri_budget",
-      "tris": 1904,
+      "tris": 1312,
       "range": [
         400,
         3000
@@ -1654,7 +1654,7 @@
     {
       "id": "sign_blade_syndicate_club",
       "check": "lod1_le_35pct",
-      "lod1": 242,
+      "lod1": 176,
       "pass": true
     },
     {

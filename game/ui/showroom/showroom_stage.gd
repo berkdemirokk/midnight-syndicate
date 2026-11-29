@@ -87,8 +87,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
-	_intro = minf(_intro + delta / INTRO_S, 1.0)
+	var g: float = ChaseCamera.motion_gain(Settings.reduced_motion)  # off: path and dolly stand still, intro done
+	_t += delta * g
+	_intro = 1.0 if g == 0.0 else minf(_intro + delta * g / INTRO_S, 1.0)
 	_idle_s += delta
 	if absf(_yaw_vel) > 0.0001:
 		_yaw_off += _yaw_vel * delta

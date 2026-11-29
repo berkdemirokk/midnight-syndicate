@@ -1,16 +1,16 @@
-# MIDNIGHT SYNDICATE - iOS release checklist
+# STREET EMPIRE - iOS release checklist
 
 Status key: **not started** | **drafted** (file exists, never run) | **done** (evidence exists).
 Cost key: **free** | **paid** (Apple program $99/yr [S]) | **uses free quota** (GitHub Actions or Codemagic minutes).
 macOS: needs macOS for the step (yes/no). Export needs macOS [S]. Preset creation on Windows is unverified.
 Tags: [S] = in docs/research/07-ios-release-and-ci.md. [E] = estimate or search snippet. unverified = not in that file.
-Bundle identifier placeholder: `com.example.midnightsyndicate` (**owner must choose**).
+Bundle identifier: `com.berkdemirok.midnightsyndicate` (fixed; kept after the Street Empire rename, do not change).
 
 ## Steps only the account owner can do
 
 - Choose repo visibility (public or private). It changes Actions cost [E].
 - Choose the Mac path: GitHub macOS runner, Codemagic (500 min/mo [S]), or a borrowed Mac.
-- Choose the bundle identifier and app name. Run the trademark and name check (not done, unverified).
+- Choose the app name (Street Empire is the in-game brand; the store name is open). Run the trademark and name check (not done, unverified). The bundle identifier is fixed: com.berkdemirok.midnightsyndicate.
 - Enroll in the Apple Developer Program ($99/yr [S]) and accept the agreement [S].
 - Create the App Store Connect app record, API keys and any sandbox testers.
 - Create the distribution certificate, App Store provisioning profile and GitHub repository secrets [E].
@@ -26,7 +26,7 @@ Bundle identifier placeholder: `com.example.midnightsyndicate` (**owner must cho
 | # | step | owner | needs macOS | cost | status | evidence required to tick |
 |---|---|---|---|---|---|---|
 | 1 | Decide repo visibility (public or private) | owner | no | free | done | owner made the repo public 2026-11-24 (BLOCKERS B8) |
-| 2 | Choose bundle identifier. Preset has com.berkdemirok.midnightsyndicate; this list still says com.example.midnightsyndicate. Pick one and make both match | owner | no | free | not started | final ID typed into iOS preset and App Store Connect |
+| 2 | Bundle identifier: com.berkdemirok.midnightsyndicate (fixed, do not change) | owner | no | free | done | com.berkdemirok.midnightsyndicate in the iOS preset (game/export_presets.cfg:75); register the same id in App Store Connect |
 | 3 | Choose app name; trademark and name check | owner | no | free | not started | search record (unverified check) |
 | 4 | Decide Mac path: GitHub macOS (private: about 10x minutes [E]), Codemagic 500 min/mo [S], or borrowed Mac | owner | yes | uses free quota or free | not started | written decision |
 | 5 | Enroll in Apple Developer Program and accept agreement | owner | no | paid | not started | Apple membership confirmation [S] |
@@ -88,7 +88,7 @@ Bundle identifier placeholder: `com.example.midnightsyndicate` (**owner must cho
 ## Owner steps added 2026-11-28 (iOS package)
 
 - Set `application/app_store_team_id` in game/export_presets.cfg. Export is refused while it is empty.
-- Pick the bundle ID (step 2) and make the preset and App Store Connect match.
+- Register the bundle ID com.berkdemirok.midnightsyndicate (already in the preset, do not change) in App Store Connect.
 - Confirm the minimum device class. The generated Info.plist requires iphone-ipad-minimum-performance-a12.
 - Decide on iPad (step 27). The preset is iPhone only (`targeted_device_family=0`).
 - Enter the App Store Connect fields in docs/release/APP_STORE_METADATA.md; add the police-chase line to the store copy.

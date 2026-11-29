@@ -11,23 +11,23 @@
     "draw_calls": 23,
     "draw_calls_min": 23,
     "driver": "vulkan",
-    "fps": 2367.798,
-    "frame_ms_avg": 0.422,
-    "frame_ms_p95": 0.531,
-    "frame_ms_p99": 0.661,
+    "fps": 2702.824,
+    "frame_ms_avg": 0.37,
+    "frame_ms_p95": 0.38,
+    "frame_ms_p99": 0.508,
     "frames": 60,
     "objects": 66,
     "os": "Windows",
     "primitives": 654,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 69.357,
+    "video_mem_mb": 69.358,
     "viewport_size": [
       2532,
       1170
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_settings/iphone_2532x1170_language.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ui_settings/iphone_2532x1170_language.png",
   "preset": "high",
   "scenario": "ui_settings"
 }

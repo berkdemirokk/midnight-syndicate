@@ -500,9 +500,10 @@ func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 
 ## Elements fade in and rise, staggered. Runs one frame late so anchored panels have their final size and position.
 func _play_intro() -> void:
+	var still: bool = Settings.reduced_motion == "off"  # reduced motion: items appear at once, in place
 	for c: Control in _intro_items:
-		c.modulate.a = 0.0
-	if not is_inside_tree():
+		c.modulate.a = 1.0 if still else 0.0
+	if still or not is_inside_tree():
 		return
 	await get_tree().process_frame
 	if not is_inside_tree():
@@ -514,8 +515,8 @@ func _play_intro() -> void:
 		var tw: Tween = create_tween()
 		tw.tween_interval(INTRO_STAGGER_S * float(i))
 		tw.tween_property(c, "modulate:a", 1.0, INTRO_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		if c.get_parent() is Container:
-			continue  # a container child cannot move on its own
+		if c.get_parent() is Container or Settings.reduced_motion == "low":
+			continue  # a container child cannot move on its own; low reduced motion fades without the rise
 		var y0: float = c.position.y
 		c.position.y = y0 + INTRO_RISE_PX
 		tw.parallel().tween_property(c, "position:y", y0, INTRO_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

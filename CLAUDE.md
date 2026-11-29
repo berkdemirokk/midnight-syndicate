@@ -1,4 +1,6 @@
-# MIDNIGHT SYNDICATE — session instructions
+# STREET EMPIRE — session instructions
+
+Renamed from Midnight Syndicate on 2026-11-29. Do not change the iOS bundle id `com.berkdemirok.midnightsyndicate` (game/export_presets.cfg:75) or the save-dir pin `Godot/app_userdata/Midnight Syndicate` (game/project.godot:11).
 
 Original cinematic 3D arcade street racing game. Godot 4.7.2 stable, GDScript, Mobile renderer,
 iOS first, offline. Goal: a commercially shippable game, not a demo.

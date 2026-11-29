@@ -1282,7 +1282,7 @@ def prop_registry():
         ("sign_blade_kirin_noodle_bar", "blade", [("KOI", "M_Neon_Cyan"), ("NOODLE", "M_Neon_Cyan"), ("BAR", "M_Neon_Magenta")]),
         ("sign_blade_hotel_arden", "blade", [("HOTEL", "M_Neon_Magenta"), ("ARDEN", "M_Neon_Magenta")]),
         ("sign_blade_pixel_arcade", "blade", [("PIXEL", "M_Neon_Cyan"), ("ARCADE", "M_Neon_Amber")]),
-        ("sign_blade_syndicate_club", "blade", [("SYNDICATE", "M_Neon_Magenta"), ("CLUB", "M_Neon_Cyan")]),
+        ("sign_blade_syndicate_club", "blade", [("NEON", "M_Neon_Magenta"), ("CLUB", "M_Neon_Cyan")]),
         ("sign_blade_kapi_doner", "blade", [("KAPI", "M_Neon_Amber"), ("DONER", "M_Neon_Red")]),
         ("sign_box_lumen_cinema_4m", "box4", [("LUMEN CINEMA", "M_Neon_Amber")]),
         ("sign_box_volt_energy_4m", "box4", [("AMPERE ENERGY", "M_Neon_Magenta")]),

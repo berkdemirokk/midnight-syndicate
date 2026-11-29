@@ -1,5 +1,5 @@
 # =====================================================================
-# MIDNIGHT SYNDICATE - iOS build and TestFlight upload. MANUAL ONLY (workflow_dispatch), macOS runner.
+# STREET EMPIRE - iOS build and TestFlight upload. MANUAL ONLY (workflow_dispatch), macOS runner.
 #
 # Cost: the repo is public, so GitHub-hosted macOS runners are free (docs/research/07).
 #
@@ -125,7 +125,7 @@ jobs:
           sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
           mkdir -p build/ios
           "$GODOT" --headless --audio-driver Dummy --path game --import
-          "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/MidnightSyndicate.ipa"
+          "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa"
           ls -la build/ios
           PROJ=$(ls -d build/ios/*.xcodeproj | head -1)
           [ -n "$PROJ" ] || { echo "::error::No .xcodeproj produced"; exit 1; }
@@ -157,7 +157,7 @@ jobs:
           xcodebuild archive \
             -project "$PROJ" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$GITHUB_WORKSPACE/build/ios/MidnightSyndicate.xcarchive" \
+            -archivePath "$GITHUB_WORKSPACE/build/ios/StreetEmpire.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
 
@@ -184,7 +184,7 @@ jobs:
           </dict></plist>
           PLIST
           xcodebuild -exportArchive \
-            -archivePath "$GITHUB_WORKSPACE/build/ios/MidnightSyndicate.xcarchive" \
+            -archivePath "$GITHUB_WORKSPACE/build/ios/StreetEmpire.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$GITHUB_WORKSPACE/build/ios/export" \
             -allowProvisioningUpdates \

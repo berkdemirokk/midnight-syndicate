@@ -361,3 +361,27 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
   middle band in the 2532x1170 captures (pre-existing, same before the overhaul); pursuit_demo capture fails at the
   release's new hiding-spot step (gameplay, not UI); never run on an iPhone.
 - Commits: f231cb2, 3c5d95d, 1cab86f, 206d45e, bc0c684 and the commit that carries this entry.
+
+## Session 12 — 2026-11-29 (STREET EMPIRE integrated into the RC)
+- Merged `feature/street-empire-ui-overhaul` (draft PR #10) into `release/rc-2026-11-28` without conflicts; the branch
+  already carried session 11.
+- Lead-owned rename: `config/name="Street Empire"`, graphite boot splash, Windows/iOS export file names and Windows
+  product fields. Desktop saves pinned to the old folder (`config/custom_user_dir_name="Godot/app_userdata/Midnight
+  Syndicate"`, `OS.get_user_data_dir()` checked before and after). iOS bundle id unchanged. OFL.txt now ships in both
+  export presets.
+- Old name gone from what players see: the event-barrier sponsor board (atlas cell 0 redrawn with the OFL fonts,
+  seen in `evidence/screens/dressing_demo/bogaz_day_barrier.png`), the banner atlas, the city blade sign (now NEON /
+  CLUB, seen in `evidence/screens/tod_tracks/city_night.png`), CI export names, store/privacy/release docs, CLAUDE.md,
+  ARCHITECTURE.md, GDD, RELEASE_CHECKLIST. App Store name: "Street Empire Racing" is only a candidate; the owner
+  decides after a real trademark/name check.
+- Tayfun files retired (owner decision): model, scene, spec, studio scenario, manifest records, licence rows and the
+  in-game credit line.
+- Reduced motion now reaches the UI: showroom camera and menu intro honour it, and Settings > Controls has a MOTION
+  EFFECTS selector (OFF / REDUCED / FULL). The showroom test was run once with a GPU (headless it skips).
+- Menu-music exit leak fixed for the Quit button (control run reproduces the leak, fixed run is clean). Closing the
+  desktop window with X is not covered. Police siren OGG measured with Godot's own decoder: passes.
+- Integration audit (workflow, 28 agents, each finding adversarially verified) and fix workflow (4 Haiku workers, each
+  reviewed). NEW BEST was already wired end to end.
+- Evidence (dev PC RTX 5060 Ti, not iPhone): full suite 623 tests, 0 failed; asset manifest 737 records, 0 failing.
+- Open: `game/assets/world/garage/garage_room.glb` is unused and still has a "SYNDICATE GARAGE" sign (deletion needs
+  the owner); district control, player level not in the game; never run on an iPhone.

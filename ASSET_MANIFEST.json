@@ -725,11 +725,11 @@
       "source_url": "",
       "license": "project-owned",
       "author": "project",
-      "tris": 1904,
+      "tris": 1312,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 115296,
-      "sha256": "4e43ef6c32bbe151d54b524523194eace1fbc6ed0e9f246b5cd31c9a88701fcd",
+      "bytes": 85860,
+      "sha256": "37792f21efd0ca8959223f2f52030ffac77ed5b66e4744cfcdafe6ac4d91695c",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "CITY 01 props kit (sign): LOD0 + colliders; origin at mount point, forward -Y; no embedded images"
@@ -2866,11 +2866,11 @@
       "source_url": "",
       "license": "project-owned",
       "author": "project",
-      "tris": 242,
+      "tris": 176,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 23704,
-      "sha256": "bc7db93fc384687c41ff22ab5a8f6938b83ee3cbdd806e65a0e1c3cf729fd550",
+      "bytes": 19744,
+      "sha256": "6b3c127d7d1ac7c9a40c8ec6662abf21ebad2468bfeb02da8ee8ca0e40f15481",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "CITY 01 props kit LOD1 for props_kit_sign_blade_syndicate_club; engine hides it unless switching LOD"
@@ -4586,7 +4586,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 46052,
-      "sha256": "8c8afb00a51316adf19ba25219d3f729e8a45b4f5bb7df3dcfd9a42d92ba12ac",
+      "sha256": "45a4296854fad3952bc18e29e5399101e64464f80a29f29490dbde3ccae1df79",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "city_01 world kit, shipped by tools/ship_world.py"
@@ -5282,8 +5282,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 115296,
-      "sha256": "4e43ef6c32bbe151d54b524523194eace1fbc6ed0e9f246b5cd31c9a88701fcd",
+      "bytes": 85860,
+      "sha256": "37792f21efd0ca8959223f2f52030ffac77ed5b66e4744cfcdafe6ac4d91695c",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "city_01 world kit, shipped by tools/ship_world.py"
@@ -5299,8 +5299,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 23704,
-      "sha256": "bc7db93fc384687c41ff22ab5a8f6938b83ee3cbdd806e65a0e1c3cf729fd550",
+      "bytes": 19744,
+      "sha256": "6b3c127d7d1ac7c9a40c8ec6662abf21ebad2468bfeb02da8ee8ca0e40f15481",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "city_01 world kit, shipped by tools/ship_world.py"
@@ -5862,7 +5862,7 @@
       "source": "generated:blender",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate (generated)",
+      "author": "project",
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
@@ -5879,7 +5879,7 @@
       "source": "generated:blender",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate (generated)",
+      "author": "project",
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
@@ -5896,7 +5896,7 @@
       "source": "generated:blender",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate (generated)",
+      "author": "project",
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
@@ -5913,7 +5913,7 @@
       "source": "generated:script",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate (tools/audio_synth.py)",
+      "author": "project",
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
@@ -5921,7 +5921,7 @@
       "sha256": "aa2031ea89d8535f89dd35cdbb98fd635d89be50328d70108e8ea6927ce0553d",
       "test_result": "pass",
       "added": "2026-11-25",
-      "notes": "25 procedurally synthesised SFX/UI/music WAVs, stdlib only, deterministic; per-file data in game/assets/audio/audio_manifest.json. Plus engine/: 48 layered engine loops (4 engines x 6 rpm bands x on/off load) by tools/audio_synth/engine_layers.py (numpy, deterministic). Hash and size re-taken 2026-11-28 after the CC0 OGG set (police siren) was added under game/assets/audio/cc0/; re-taken 2026-11-29 after DC offset was removed from engine_mid_loop and engine_high_loop"
+      "notes": "25 procedurally synthesised SFX/UI/music WAVs, stdlib only, deterministic; per-file data in game/assets/audio/audio_manifest.json. Plus engine/: 48 layered engine loops (4 engines x 6 rpm bands x on/off load) by tools/audio_synth/engine_layers.py (numpy, deterministic). Hash and size re-taken 2026-11-28 after the CC0 OGG set (police siren) was added under game/assets/audio/cc0/; re-taken 2026-11-29 after DC offset was removed from engine_mid_loop and engine_high_loop; generator: tools/audio_synth.py"
     },
     {
       "id": "branding_icon_1024",
@@ -9297,7 +9297,7 @@
       "source": "generated:script",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate (tools/gen_water_textures.py)",
+      "author": "project",
       "tris": 0,
       "texture_sizes": {
         "water_swell.png": [
@@ -9310,7 +9310,7 @@
       "sha256": "44904783003fd106f5b4b9d2c4f6e17eafc7040972b674d07818f38a582fcf4b",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "procedural sea normal (slope encoded), stdlib only, deterministic; swell slope map, 16 m tile, 10 long waves (M_Water swell_tex)"
+      "notes": "procedural sea normal (slope encoded), stdlib only, deterministic; swell slope map, 16 m tile, 10 long waves (M_Water swell_tex); generator: tools/gen_water_textures.py"
     },
     {
       "id": "water_chop_normal",
@@ -9319,7 +9319,7 @@
       "source": "generated:script",
       "source_url": "",
       "license": "project-owned",
-      "author": "Midnight Syndicate (tools/gen_water_textures.py)",
+      "author": "project",
       "tris": 0,
       "texture_sizes": {
         "water_chop.png": [
@@ -9332,7 +9332,7 @@
       "sha256": "dc6a9704bb04d0c9d256b3031bcbc481294d911de023d004086b793f86c26135",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "procedural sea normal (slope encoded), stdlib only, deterministic; chop slope map, 4 m tile, 16 short waves (M_Water chop_tex)"
+      "notes": "procedural sea normal (slope encoded), stdlib only, deterministic; chop slope map, 4 m tile, 16 short waves (M_Water chop_tex); generator: tools/gen_water_textures.py"
     },
     {
       "id": "landmark_mosque_lod0",
@@ -9401,11 +9401,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 285920,
-      "sha256": "b9d5822a9401f651360027dfd1c1592435a0bc67c4ce0a1dbfaf3a0f262e22ec",
+      "bytes": 275563,
+      "sha256": "437c01188dab2b303faa917958e15b44b7f384ad0188349d91ed65e13ee51bd8",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "event kit texture, assets_src/world/kit_event/gen_event_textures.py"
+      "notes": "event kit texture, row 1 reads STREET EMPIRE (renamed 2026-11-29), assets_src/world/kit_event/gen_event_textures.py"
     },
     {
       "id": "event_crowd_atlas",
@@ -11372,11 +11372,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 175633,
-      "sha256": "272888b2652747f9d15b168f1225622116baab0158150fd913296efdf4a7c2e7",
+      "bytes": 181339,
+      "sha256": "05b3c816a934e300b2bff81a2cff607cda1227ef9795aa2436231e3c83f6e1c1",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "Four printed motorsport sponsor boards (MIDNIGHT SYNDICATE, ISTANBUL STREET RACING, NOCTRA, BOGAZ GP; letters checked one by one) cut from one straight-on picture generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project. Source PNG: assets_src/ai_generated/chatgpt/sponsor_boards_01.png; cells cut by assets_src/ai_generated/chatgpt/build_event_photo.py. Used on the barrier banners (board_sponsor.gdshader)."
+      "notes": "Four printed motorsport sponsor boards. Cell 0 is STREET EMPIRE (rebuilt 2026-11-29: drawn with PIL by street_empire_board() in assets_src/ai_generated/chatgpt/build_event_photo.py, Anton-Regular and Manrope-Bold, both OFL, graphite and racing-red). Cells 1-3 (ISTANBUL STREET RACING, NOCTRA, BOGAZ GP) come from one straight-on picture generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project. Source PNG: assets_src/ai_generated/chatgpt/sponsor_boards_01.png; cells cut by assets_src/ai_generated/chatgpt/build_event_photo.py. Used on the barrier banners (board_sponsor.gdshader)."
     },
     {
       "id": "event_photo_crowd_cards_atlas",

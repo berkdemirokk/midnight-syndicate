@@ -1,4 +1,4 @@
-# App Store Connect fields: Midnight Syndicate Street (1.0)
+# App Store Connect fields: Street Empire (1.0)
 
 Status: DRAFT for owner approval. Nothing is entered in App Store Connect, published or submitted.
 The full store texts (description, promotional text, keywords, "what's new") in English and Turkish live in
@@ -9,7 +9,7 @@ corrections found while checking the build.
 
 | Field | English (en-US) | Turkish (tr) | Limit | Note |
 |---|---|---|---|---|
-| App name | Midnight Syndicate Street | Midnight Syndicate Street | 30 | Trademark and availability check not done (RELEASE_CHECKLIST.md step 3). |
+| App name | TODO(owner): store name, Street Empire is the in-game brand | same as EN | 30 | "Street Empire" alone may be blocked or confusing next to "Street Empire Life Simulator" on the App Store (docs/brand/NAME_CHECK.md). Candidates: "Street Empire Racing" (20 characters), "Street Empire: Istanbul Racing" (30 characters). Trademark and availability check not done (RELEASE_CHECKLIST.md step 3). |
 | Subtitle | Offline night street racing | Çevrimdışı gece sokak yarışı | 30 | Text in docs/store/APP_STORE_METADATA.md. |
 | Primary category | Games > Racing | same | | |
 | Secondary category | Games > Action | same | | |
@@ -71,7 +71,6 @@ Connect's export compliance questions (RELEASE_CHECKLIST.md step 32).
 
 - Store copy does not mention police chases. Add one honest line to the description (EN and TR) or the owner
   accepts the omission. Apple expects the description to match the game.
-- Bundle ID in game/export_presets.cfg is `com.berkdemirok.midnightsyndicate`. RELEASE_CHECKLIST.md still shows the
-  placeholder `com.example.midnightsyndicate`. Pick one and make both match before App Store Connect records it.
+- Bundle ID is `com.berkdemirok.midnightsyndicate` (game/export_presets.cfg:75). It was kept on purpose after the rename to Street Empire, because the iOS save sandbox is tied to the bundle id. Do not change it. Use the same ID in App Store Connect.
 - Team ID (`application/app_store_team_id`) is empty. The Godot editor refuses to export the iOS preset until it is
   set, even for an Xcode-project-only export. Owner sets it; it is not a secret, but keep signing files out of git.

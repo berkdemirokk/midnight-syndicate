@@ -25,7 +25,7 @@ Owner: publish these two texts at one public URL, for example as one page with a
 
 ### English
 
-Midnight Syndicate Street does not collect, transmit, share or sell any personal data. The game works fully offline. It has no accounts, no advertising, no analytics and no in-app purchases.
+Street Empire does not collect, transmit, share or sell any personal data. The game works fully offline. It has no accounts, no advertising, no analytics and no in-app purchases.
 
 Your progress (career results, cash, garage choices and settings) is saved only on your device, in the app's own storage. We cannot see that data, and deleting the app deletes it.
 
@@ -35,7 +35,7 @@ Last updated: `TODO(owner): date`.
 
 ### Turkish
 
-Midnight Syndicate Street hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır. Hesap, reklam, analitik veya uygulama içi satın alma yoktur.
+Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır. Hesap, reklam, analitik veya uygulama içi satın alma yoktur.
 
 İlerlemeniz (kariyer sonuçları, nakit, garaj seçimleri ve ayarlar) yalnızca cihazınızda, uygulamanın kendi depolama alanında saklanır. Bu verilere biz erişemeyiz; uygulamayı silmek bu verileri de siler.
 
@@ -64,7 +64,7 @@ Searching the file for "privacy" finds nothing else. The preset does not set:
 - `privacy/collected_data/*`
 - any `*_access_reasons` key
 
-Other iOS preset values present in the file, for reference: bundle identifier `com.berkdemirok.midnightsyndicate`, minimum iOS 16.0, arm64, `application/app_store_team_id=""` (empty, owner must fill it), and `additional_plist_content` with `ITSAppUsesNonExemptEncryption` set to false. The export path is `../build/ios/MidnightSyndicate.ipa`.
+Other iOS preset values present in the file, for reference: bundle identifier `com.berkdemirok.midnightsyndicate`, minimum iOS 16.0, arm64, `application/app_store_team_id=""` (empty, owner must fill it), and `additional_plist_content` with `ITSAppUsesNonExemptEncryption` set to false. The export path is `../build/ios/StreetEmpire.ipa`.
 
 ### What Godot iOS exports typically need (not verified here)
 

@@ -84,3 +84,42 @@ func test_reduced_motion_gates_speed_shake_and_nitro_kick() -> void:
 	Settings.set_reduced_motion(prev_motion)
 	Settings.set_camera_shake(prev_shake)
 	Settings.autosave = prev_autosave
+
+
+## OFF freezes the showroom: the slow path and the intro dolly do not move (needs a GPU, so skipped headless).
+func test_reduced_motion_off_freezes_showroom_camera() -> void:
+	if not MainMenu.showroom_enabled:
+		return
+	var prev_motion: String = Settings.reduced_motion
+	var prev_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	Settings.set_reduced_motion("off")
+	var stage: Node3D = add((load(MainMenu.STAGE_SCRIPT) as Script).new()) as Node3D
+	await frames(1)
+	var yaw0: float = stage.call("camera_yaw_deg")
+	var pos0: Vector3 = (stage.get("camera") as Camera3D).position
+	await frames(30)
+	check(is_equal_approx(stage.call("camera_yaw_deg"), yaw0), "OFF must hold the showroom yaw")
+	check(((stage.get("camera") as Camera3D).position).is_equal_approx(pos0), "OFF must hold the showroom camera")
+	Settings.set_reduced_motion(prev_motion)
+	Settings.autosave = prev_autosave
+	await cleanup([stage])
+
+
+## The Settings screen shows the stored level and its selector writes Settings.reduced_motion.
+func test_settings_motion_selector_writes_reduced_motion() -> void:
+	var prev_motion: String = Settings.reduced_motion
+	var prev_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	Settings.set_reduced_motion("low")
+	var menu: Node = add((load("res://ui/menus/settings_menu.tscn") as PackedScene).instantiate())
+	await frames(2)
+	var opt: OptionButton = menu.get("_motion_opt")
+	check(opt.selected == Settings.REDUCED_MOTION_LEVELS.find("low"), "the selector shows the stored level")
+	for i: int in Settings.REDUCED_MOTION_LEVELS.size():
+		opt.select(i)
+		opt.item_selected.emit(i)
+		check(Settings.reduced_motion == Settings.REDUCED_MOTION_LEVELS[i], "selector index %d must set %s" % [i, Settings.REDUCED_MOTION_LEVELS[i]])
+	Settings.set_reduced_motion(prev_motion)
+	Settings.autosave = prev_autosave
+	await cleanup([menu])

@@ -1,4 +1,4 @@
-# App Store listing draft (MIDNIGHT SYNDICATE) - TR and EN
+# App Store listing draft (STREET EMPIRE) - TR and EN
 
 Status: DRAFT. Owner approves every line. Nothing here is published.
 Milestone tags: **VS** = vertical slice (one track, three cars, AI rivals, nitro, drift; ARCHITECTURE.md and
@@ -6,15 +6,15 @@ replica/recon.md). **LATER** = after the vertical slice. The repo does not defin
 Every feature line below is NOT BUILT YET. Do not publish a feature claim before its milestone ships.
 Character limits (subtitle, promotional text, description, keywords) are general App Store knowledge and are
 UNVERIFIED. Check them in App Store Connect before submitting.
-Trademark and name availability: NOT CHECKED (unverified).
+Trademark and name availability: web check only (docs/brand/NAME_CHECK.md, 2026-11-28); real TÜRKPATENT/EUIPO/USPTO search NOT DONE (unverified).
 
 ## 1. App name options
 
 | Option | Notes |
 |---|---|
-| Midnight Syndicate | current project name (project.godot config/name) |
-| Midnight Syndicate: Night Race | adds a descriptor; check length and trademark |
-| Midnight Syndicate Racing | alternative; check trademark |
+| Street Empire | current project name (project.godot config/name); high risk as an exact store name: "Street Empire Life Simulator" is already on the App Store, see docs/brand/NAME_CHECK.md |
+| Street Empire: Istanbul Racing | adds a descriptor (NAME_CHECK.md recommendation); check length and trademark |
+| Street Empire Racing | alternative (NAME_CHECK.md); check trademark |
 
 ## 2. Subtitle
 
@@ -30,7 +30,7 @@ Trademark and name availability: NOT CHECKED (unverified).
 
 ### English
 
-Midnight Syndicate is an arcade racer set in a rain-soaked city after dark. Take the wheel, read the wet
+Street Empire is an arcade racer set in a rain-soaked city after dark. Take the wheel, read the wet
 asphalt, and push your car through corners with drift and nitro.
 
 Features (each line is tagged with its milestone; none is built yet):
@@ -47,7 +47,7 @@ verify before publishing]
 
 ### Turkish
 
-Midnight Syndicate, yağmurlu ve neon ışıklı bir şehirde geçen bir arcade yarış oyunu. Direksiyona geç, ıslak
+Street Empire, yağmurlu ve neon ışıklı bir şehirde geçen bir arcade yarış oyunu. Direksiyona geç, ıslak
 asfaltı oku ve arabanı drift ve nitro ile virajlardan geçir.
 
 Özellikler (her satır kendi milestone'unu gösterir; hiçbiri henüz yapılmadı):

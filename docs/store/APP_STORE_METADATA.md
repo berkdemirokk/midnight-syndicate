@@ -1,4 +1,4 @@
-# App Store metadata: Midnight Syndicate Street
+# App Store metadata: Street Empire
 
 Status: DRAFT for owner approval. Nothing here is published or entered in App Store Connect.
 Character counts are Python len() of the exact text in each block (Unicode code points, so Turkish letters count as one).
@@ -19,10 +19,10 @@ Facts come from game/race/events.gd, PROGRESS.md and the game design document. F
 
 ## English (en-US)
 
-### App name (25 / 30 characters)
+### App name (20 / 30 characters)
 
 ```text
-Midnight Syndicate Street
+Street Empire Racing
 ```
 
 ### Subtitle (27 / 30 characters)
@@ -43,10 +43,10 @@ Drift for nitro, race through the rain at night and climb a ten-event career acr
 street racing,arcade racer,drift,nitro,night,rain,garage,tuning,offline,cars,racing game,sports car
 ```
 
-### Description (1575 / 4000 characters)
+### Description (1563 / 4000 characters)
 
 ```text
-Midnight Syndicate Street is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through ten career events: sprints, circuit races and time trials, run in daylight, at sunset and on rainy nights.
+Street Empire is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through ten career events: sprints, circuit races and time trials, run in daylight, at sunset and on rainy nights.
 
 The first six events take place in Arden Bay, a fictional port city. The last four are World Tour events on two fictional circuits inspired by Istanbul: Maslak, with its towers and viaduct, and Bogaz, a coast road with a suspension bridge.
 
@@ -75,10 +75,10 @@ First release. Ten career events in Arden Bay and on two Istanbul-inspired circu
 
 ## Turkish (tr)
 
-### Uygulama adı (25 / 30 characters)
+### Uygulama adı (20 / 30 characters)
 
 ```text
-Midnight Syndicate Street
+Street Empire Racing
 ```
 
 ### Alt başlık (28 / 30 characters)
@@ -99,10 +99,10 @@ Nitro için drift yap, gece yağmurda yarış ve Arden Bay ile İstanbul'dan esi
 sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,çevrimdışı,araba,spor araba,arcade
 ```
 
-### Açıklama (1708 / 4000 characters)
+### Açıklama (1696 / 4000 characters)
 
 ```text
-Midnight Syndicate Street, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: sprint, pist yarışı ve zamana karşı yarıştan oluşan on kariyer etkinliği. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
+Street Empire, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: sprint, pist yarışı ve zamana karşı yarıştan oluşan on kariyer etkinliği. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
 
 İlk altı etkinlik, kurgusal bir liman kenti olan Arden Bay'de geçer. Son dört etkinlik, İstanbul'dan esinlenilmiş iki kurgusal pistte yapılan Dünya Turu etkinlikleridir: gökdelenleri ve viyadüğüyle Maslak ile köprülü sahil yolu Boğaz.
 
@@ -131,7 +131,7 @@ Oyun tamamen çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın a
 
 ## Owner checks before this text is used
 
-- The name "Midnight Syndicate Street" has not had a trademark or availability check (RELEASE_CHECKLIST.md step 3). Do this before the name goes into App Store Connect.
+- The store name "Street Empire Racing" is a candidate from docs/brand/NAME_CHECK.md (the owner decides). Neither it nor the in-game brand "Street Empire" has had a trademark or availability check (RELEASE_CHECKLIST.md step 3). Do this before the name goes into App Store Connect.
 - Stars, cash and upgrade claims are taken from events.gd and the design document. Confirm them in a real play session.
 - The drift-to-nitro sentence comes from the design document. Confirm it in play.
 - The ambient traffic sentence: events.gd turns traffic on for the first two Arden Bay events only. The text says "some events" on purpose.

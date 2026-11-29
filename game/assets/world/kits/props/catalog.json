@@ -282,8 +282,8 @@
         2.6,
         1.42
       ],
-      "tris": 1904,
-      "lod1_tris": 242,
+      "tris": 1312,
+      "lod1_tris": 176,
       "lod1_file": "prop_sign_blade_syndicate_club_lod1.glb",
       "collider_tris": 0,
       "materials": [

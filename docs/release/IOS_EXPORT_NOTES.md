@@ -1,4 +1,4 @@
-# iOS export notes (MIDNIGHT SYNDICATE)
+# iOS export notes (STREET EMPIRE)
 
 Tags: [S] = in the fetched text of docs/research/07-ios-release-and-ci.md. [E] = estimate or search snippet.
 "unverified" = not in that research file. Nothing here is verified on a real Mac or device yet.
@@ -96,8 +96,8 @@ optional [E]. A no-IAP build avoids StoreKit entirely.
 - Library: built-in `InAppStore` singleton (methods: purchase, request_product_info, restore_purchases,
   pop_pending_event; finish_transaction or set_auto_finish_transaction) [E: from 4.3 doc snippet, 4.4 pages say
   "not yet updated"]. Verify on 4.7 before use. Third-party StoreKit plugins exist [E]: check licence and version.
-- Product IDs (placeholders, owner chooses): `com.example.midnightsyndicate.cosmetic.pack01`,
-  `com.example.midnightsyndicate.car.pack01`. Non-consumable for packs unless the owner decides otherwise.
+- Product IDs (post-1.0, no IAP in 1.0 per docs/store/APP_STORE_METADATA.md; owner chooses): `com.berkdemirok.midnightsyndicate.cosmetic.pack01`,
+  `com.berkdemirok.midnightsyndicate.car.pack01`. Non-consumable for packs unless the owner decides otherwise.
 - Receipt handling on device: validate the transaction on device with StoreKit before granting content.
   No server exists, so entitlement is on device only. [unverified: StoreKit 2 details not in research]
 - Restore flow: a visible "Restore purchases" button in settings calls restore_purchases and re-grants
@@ -126,6 +126,7 @@ temporary Team ID used for the dry run was reverted; the committed preset keeps 
 Results:
 - Export runs on Windows and writes the Xcode project (MidnightSyndicate.xcodeproj, MidnightSyndicate.pck, storyboard,
   Info.plist, Images.xcassets). The .ipa step is skipped with a warning: it needs macOS.
+- Note (2026-11-29 rename): the preset now exports to `../build/ios/StreetEmpire.ipa` (game/export_presets.cfg:58), so a fresh export writes `StreetEmpire.xcodeproj` and `StreetEmpire.pck`. The bundle id stays `com.berkdemirok.midnightsyndicate` (export_presets.cfg:75). The run above predates the rename and has not been repeated.
 - Refusal without a Team ID: "App Store Ekip Kimliği belirtilmemiş" (Team ID not set). Owner must set it before export.
 - Godot writes PrivacyInfo.xcprivacy itself from the preset. No hand-written file is added. Generated content:
   - NSPrivacyTracking = false

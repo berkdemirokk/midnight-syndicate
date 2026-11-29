@@ -1,4 +1,4 @@
-# MIDNIGHT SYNDICATE - Windows build. MANUAL ONLY (workflow_dispatch).
+# STREET EMPIRE - Windows build. MANUAL ONLY (workflow_dispatch).
 #
 # Manual on purpose: nothing runs on push or pull_request, which protects the free Actions quota.
 # Cost: Linux runner. Free for public repos [S][E]; private repos draw from the $12/mo allowance [S][E].
@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/build/windows"
-          godot --headless --path game --export-release "Windows Desktop" "$GITHUB_WORKSPACE/build/windows/MidnightSyndicate.exe"
+          godot --headless --path game --export-release "Windows Desktop" "$GITHUB_WORKSPACE/build/windows/StreetEmpire.exe"
           ls -la "$GITHUB_WORKSPACE/build/windows"
 
       - name: Upload Windows build

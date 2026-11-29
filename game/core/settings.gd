@@ -36,7 +36,7 @@ var steering_mode: String = "buttons"
 var auto_accelerate: bool = true
 var haptics: bool = true
 var camera_shake: float = 0.6
-var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick; low: half shake and kick, 3 blur taps
+var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
 var language: String = "en"
 ## Frame-time card (ui/hud/perf_card.gd). Default on only in TestFlight builds (export feature "testflight").
 ## No settings-screen row yet: set [general] perf_card in settings.cfg to turn it on elsewhere.

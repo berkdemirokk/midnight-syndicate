@@ -22,6 +22,23 @@ func test_menu_buttons_are_touch_size_and_race_leads() -> void:
 	await cleanup([menu as Node])
 
 
+## OFF reduced motion: every intro item is fully visible at once, with no fade to wait for.
+func test_reduced_motion_off_shows_menu_items_at_once() -> void:
+	var prev_motion: String = Settings.reduced_motion
+	var prev_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	Settings.set_reduced_motion("off")
+	var menu: Node = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(2)
+	var items: Array = menu.get("_intro_items")
+	check(items.size() > 0, "the main menu has intro items")
+	for c: Control in items:
+		check(c.modulate.a == 1.0, "%s is fully visible under OFF" % c.name)
+	Settings.set_reduced_motion(prev_motion)
+	Settings.autosave = prev_autosave
+	await cleanup([menu as Node])
+
+
 func test_quick_race_picks_an_unlocked_ladder_race() -> void:
 	var id: String = MainMenu.quick_race_id()
 	check(id != "", "QUICK RACE finds a race")

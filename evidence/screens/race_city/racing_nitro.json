@@ -8,26 +8,26 @@
   "name": "racing_nitro",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 186,
-    "draw_calls_min": 161,
+    "draw_calls": 427,
+    "draw_calls_min": 333,
     "driver": "vulkan",
-    "fps": 213.358,
-    "frame_ms_avg": 4.687,
-    "frame_ms_p95": 6.74,
-    "frame_ms_p99": 7.772,
+    "fps": 336.091,
+    "frame_ms_avg": 2.975,
+    "frame_ms_p95": 3.845,
+    "frame_ms_p99": 3.939,
     "frames": 60,
-    "objects": 14242,
+    "objects": 19497,
     "os": "Windows",
-    "primitives": 168608,
+    "primitives": 359285,
     "renderer": "mobile",
-    "scaling_3d_scale": 0.67,
-    "video_mem_mb": 486.513,
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 888.474,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/race_city/racing_nitro.png",
-  "preset": "low",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/race_city/racing_nitro.png",
+  "preset": "high",
   "scenario": "race_city"
 }
