@@ -11,10 +11,10 @@
     "draw_calls": 49,
     "draw_calls_min": 49,
     "driver": "vulkan",
-    "fps": 1172.585,
-    "frame_ms_avg": 0.853,
-    "frame_ms_p95": 0.895,
-    "frame_ms_p99": 0.996,
+    "fps": 1180.777,
+    "frame_ms_avg": 0.847,
+    "frame_ms_p95": 0.865,
+    "frame_ms_p99": 0.872,
     "frames": 60,
     "objects": 49,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wp-fleetC/evidence/screens/car_studio_volta/lod2_close_front.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/car_studio_volta/lod2_close_front.png",
   "preset": "high",
   "scenario": "car_studio_volta"
 }

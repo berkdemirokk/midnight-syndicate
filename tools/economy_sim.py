@@ -56,7 +56,7 @@ def parse_cars():
     pattern = r"\{\"id\": \"([^\"]+)\", \"class\": \"([^\"]+)\", \"price\": (\d+), \"rep\": (\d+)([^}]*)\}"
     for m in re.finditer(pattern, src, re.S):
         cars.append({"id": m.group(1), "class": m.group(2), "price": int(m.group(3)), "rep": int(m.group(4)),
-                     "starter": m.group(1) == "noctra_tayfun"})
+                     "starter": m.group(1) == "noctra_sable"})
     return cars
 
 

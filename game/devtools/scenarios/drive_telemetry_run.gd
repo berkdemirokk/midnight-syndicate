@@ -13,7 +13,7 @@ extends Node
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const SCRATCH_SAVE: String = "user://telemetry_save.json"
 const TRACK_SCENES: Dictionary = {"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn", "city01": "res://world/city_01/city_01.tscn"}
-const PLAYER_CARS: Array[String] = ["noctra_tayfun", "kestrel_marten", "bosfor_yildirim"]  ## starter, mid, top
+const PLAYER_CARS: Array[String] = ["noctra_sable", "kestrel_marten", "bosfor_yildirim"]  ## starter, mid, top
 const OPPONENT_COUNTS: Array[int] = [3, 7]  ## grid of 4 and grid of 8 (the player takes the last slot)
 const MATRIX_LAPS: int = 2
 const FIRST_RACE_PLAYER_SKILLS: Array[float] = [0.80, 0.90, 0.97]  ## autopilot stand-ins for the player
@@ -272,7 +272,7 @@ func _one_race(tag: String, cfg: RaceConfig) -> Dictionary:
 
 
 func _restart_block() -> Dictionary:
-	var cfg: RaceConfig = _config(TRACK_SCENES["bogaz"], "noctra_tayfun", 3, MATRIX_LAPS, "restart")
+	var cfg: RaceConfig = _config(TRACK_SCENES["bogaz"], "noctra_sable", 3, MATRIX_LAPS, "restart")
 	var scene: RaceScene = (load(RACE_SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	add_child(scene)
@@ -303,8 +303,8 @@ func _first_race_block() -> Array:
 	var out: Array = []
 	for skill: float in FIRST_RACE_PLAYER_SKILLS:
 		var cfg: RaceConfig = EventCatalog.config_for("ortakoy_night")
-		cfg.car_scene = CarCatalog.scene_path("noctra_tayfun")
-		cfg.car_spec_path = CarCatalog.spec_path("noctra_tayfun")
+		cfg.car_scene = CarCatalog.scene_path("noctra_sable")
+		cfg.car_spec_path = CarCatalog.spec_path("noctra_sable")
 		cfg.use_garage_paint = false
 		cfg.autopilot = true
 		cfg.autopilot_skill = skill
@@ -331,7 +331,7 @@ func _matrix_block() -> Array:
 ## For every career event: the rival models the game picks (same seed and class as _spawn_cars), against the starter.
 func _fairness_block() -> Array:
 	var out: Array = []
-	var starter_top: float = _spec_top("noctra_tayfun")
+	var starter_top: float = _spec_top("noctra_sable")
 	for ev: Dictionary in EventCatalog.EVENTS:
 		var id: String = str(ev["id"])
 		var cfg: RaceConfig = EventCatalog.config_for(id)
@@ -351,7 +351,7 @@ func _fairness_block() -> Array:
 
 ## Rendered run: one 8-car race, frame deltas from grid to GO plus HITCH_LENGTH_S after GO.
 func _hitch() -> Dictionary:
-	var cfg: RaceConfig = _config(TRACK_SCENES["bogaz"], "noctra_tayfun", 7, MATRIX_LAPS, "hitch")
+	var cfg: RaceConfig = _config(TRACK_SCENES["bogaz"], "noctra_sable", 7, MATRIX_LAPS, "hitch")
 	var scene: RaceScene = (load(RACE_SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	add_child(scene)
@@ -397,7 +397,7 @@ func _hitch() -> Dictionary:
 	return {"machine": MACHINE_NOTE, "mode": "hitch", "vsync_note": "rendered run, default vsync; see frames",
 		"adapter": RenderingServer.get_video_adapter_name(),
 		"screen_refresh_hz": DisplayServer.screen_get_refresh_rate(),
-		"track": cfg.track_scene.get_file(), "grid": 8, "car": "noctra_tayfun",
+		"track": cfg.track_scene.get_file(), "grid": 8, "car": "noctra_sable",
 		"countdown_start_ms": snappedf(cd_ms, 0.1), "go_ms": snappedf(go_ms, 0.1),
 		"max_frame_ms_grid_before_countdown": snappedf(max_grid, 0.01),
 		"max_frame_ms_countdown": snappedf(max_cd, 0.01),

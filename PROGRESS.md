@@ -280,6 +280,29 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
 - CI iOS compile check: OPEN, no run id (build-ios.yml runs on `ios-check-*` tags only; the worker did not push).
 - Lead review (Opus): key `shader_baker/enabled` found 4x in Godot_v4.7.2-stable_win64.exe. Local headless `--export-release "iOS"` with a dummy team id (as CI's sed does) finished with warnings only (`.ipa` needs macOS; pre-existing boot_splash warning), no Shader Baker error, so the CI headless export is not broken by the key; the bake itself is likely skipped headless. Full suite 572 tests, 0 failed, exit 0. Preset edit approved by the lead.
 
+## Session 11 — 2026-11-29 (overnight gap closing)
+
+What really changed (branch release/rc-2026-11-28):
+- Noctra Tayfun / Cyclon left the catalog (silhouette too close to a famous rear-engine sports car). Noctra Sable R is the
+  free starter; save version 3 migrates an owned/selected Tayfun to the Sable (test_migration_retires_tayfun_to_starter).
+  Arden Ramjet (262 km/h) moved to the street class so the 7 street events keep two rival models. Economy band 1.53.
+  The Tayfun files still ship (credit kept); deleting them is an owner call. Player fleet: 23 cars.
+- Erguvan crowns no longer glow pink at night (tree_photo.gdshader night_deep, judas only; day/sunset maths unchanged).
+  Night crown luminance 79.5 -> 25.8 on the Bogaz capture.
+- The "blank Kartal LOD2 frame" was a capture-harness false alarm (32x32 luma grid missed a 25 px car); capture.gd now
+  checks every pixel before failing a flat-looking frame.
+- New end-to-end test test_flow_e2e.gd: menu -> career -> race to finish -> results -> rewards saved -> garage buy and
+  upgrade -> settings -> reload save. 0 engine/script errors in the loop.
+- Audio level check (tools/audio_levels.py, docs/research/AUDIO_LEVELS_2026-11-29.md): 73 WAVs, none clip, loop seams
+  clean; DC offset removed from engine_mid_loop (4.7 %) and engine_high_loop (1.6 %). Nobody has listened yet.
+- App Store iPhone 6.9-inch screenshots: docs/release/screenshots/iphone_6_9 (6 frames, 2556x1179 RGB, harness only).
+
+Evidence: full suite `== 603 tests, 0 failed ==`; `734 record(s), 0 failing`. Reviews: erguvan and Kartal accepted by
+independent reviewers; Tayfun branch rejected by its reviewer for the empty street pool, fixed by the lead (Ramjet) and
+re-tested; flow test and audio/screenshots checked by the lead.
+Still open (owner): 30-car target (needs Sketchfab CC BY downloads), internet multiplayer account, iPhone session,
+listening test, bundle id / team id, OGG decoder for the siren level check, known exit-time leak of the menu music.
+
 ## Session 10 — 2026-11-28 (quality rescue, research sprint, production sprint)
 
 Owner rejected the RC quality. Director Opus 5.5, Haiku 5.5 workers in sparse worktrees, Haiku review + Opus gate per package.

@@ -82,7 +82,7 @@
    "path": "res://assets/audio/sfx/engine_high_loop.wav",
    "sample_rate": 44100,
    "seconds": 1.0,
-   "sha256": "e473d65dd10d2ab033889fee13e15f3575b811daa64e8dbb9b66ee7a85b92471"
+   "sha256": "212efcb5426b8aadefe3318a952a006189a0af585e35368013f2145bea0b4f2b"
   },
   "engine_low_loop": {
    "bytes": 176432,
@@ -102,7 +102,7 @@
    "path": "res://assets/audio/sfx/engine_mid_loop.wav",
    "sample_rate": 44100,
    "seconds": 1.0,
-   "sha256": "e3b26fbb605208497b47a2685b93f8ce94260f393886b268f9c42631ac5ba0ea"
+   "sha256": "b5465d2cbb22dc2a1db0d6fd48c6de44acbc07fb77fc01375cf6473d71c36191"
   },
   "impact_heavy": {
    "bytes": 97064,

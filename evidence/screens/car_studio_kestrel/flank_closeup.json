@@ -11,23 +11,23 @@
     "draw_calls": 47,
     "draw_calls_min": 47,
     "driver": "vulkan",
-    "fps": 599.7,
-    "frame_ms_avg": 1.668,
-    "frame_ms_p95": 1.689,
-    "frame_ms_p99": 1.785,
+    "fps": 595.22,
+    "frame_ms_avg": 1.68,
+    "frame_ms_p95": 1.718,
+    "frame_ms_p99": 1.764,
     "frames": 60,
     "objects": 47,
     "os": "Windows",
     "primitives": 172308,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 463.981,
+    "video_mem_mb": 463.983,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wp-cars/evidence/screens/car_studio_kestrel/flank_closeup.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/car_studio_kestrel/flank_closeup.png",
   "preset": "high",
   "scenario": "car_studio_kestrel"
 }

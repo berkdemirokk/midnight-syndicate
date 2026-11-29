@@ -5,8 +5,6 @@ extends "res://tests/test_case.gd"
 
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://test_ui_garage_brand_save.json"
-const CAR: String = "noctra_sable"  ## unowned, 2500, no rep needed
-const CAR_PRICE: int = 2500
 const ENGINE_COST: int = 800
 
 
@@ -42,6 +40,14 @@ func _cancel_event() -> InputEventAction:
 
 func test_buying_car_asks_before_spending() -> void:
 	var old: Dictionary = _open_temp_profile()
+	# the cheapest car a fresh profile can buy (no rep gate), the way the flow test picks it; cash covers it
+	var CAR: String = ""
+	for id: String in CarCatalog.available_ids():
+		if not GameState.has_car(id) and CarCatalog.rep_needed(id) <= GameState.get_rep() and (CAR == "" or CarCatalog.price(id) < CarCatalog.price(CAR)):
+			CAR = id
+	check(CAR != "", "a fresh profile has a car to buy")
+	var CAR_PRICE: int = CarCatalog.price(CAR)
+	GameState.profile["cash"] = CAR_PRICE + 2500
 	var g: Variant = _spawn_garage()
 	await frames(2)
 	g.show_car(CAR)

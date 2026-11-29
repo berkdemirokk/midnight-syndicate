@@ -11,7 +11,7 @@
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const SCRATCH_SAVE: String = "user://soak_save.json"
-const CAR_ID: String = "noctra_tayfun"
+const CAR_ID: String = "noctra_sable"
 const OPPONENTS: int = 5  ## grid of 6 (the player takes the last slot)
 const LAPS: int = 2
 const SETTLE_FRAMES: int = 10
