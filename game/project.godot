@@ -9,7 +9,7 @@ config/name="Street Empire"
 ; Saves stay where the Midnight Syndicate builds wrote them (renamed 2026-11-29; the iOS sandbox is per bundle id).
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Midnight Syndicate"
-config/version="0.1.0"
+config/version="1.0"
 run/main_scene="res://ui/menus/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 run/max_fps=60
