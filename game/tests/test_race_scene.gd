@@ -289,13 +289,19 @@ func test_finished_race_pays_table_rewards() -> void:
 	var cash0: int = GameState.get_cash()
 	var rep0: int = GameState.get_rep()
 	var done0: Array = ((GameState.profile["goals"] as Dictionary)["done"] as Array).duplicate()
+	var paid0: Array = (GameState.profile["milestones_paid"] as Array).duplicate()
 	scene._on_race_finished(_results(1, 4))
 	var goal_cash: int = 0  # a first win also completes goals; their one-time cash is paid on the same results screen
 	for id: Variant in (GameState.profile["goals"] as Dictionary)["done"]:
 		if not done0.has(id):
 			goal_cash += preload("res://core/goals.gd").reward(str(id))
+	# ... and career milestones (first win): paid once on that screen too. On a fresh profile (CI) both are paid here;
+	# a profile left by an earlier run has them already, so neither may be assumed.
+	for id: Variant in GameState.profile["milestones_paid"]:
+		if not paid0.has(id):
+			goal_cash += DistrictCatalog.milestone_cash(str(id))
 	var race_cash: int = GameState.get_cash() - cash0 - goal_cash
-	check(race_cash == GameState.REWARD_CASH[0], "1st paid %d cash (goals %d apart), table says %d" % [race_cash, goal_cash, GameState.REWARD_CASH[0]])
+	check(race_cash == GameState.REWARD_CASH[0], "1st paid %d cash (goals and milestones %d apart), table says %d" % [race_cash, goal_cash, GameState.REWARD_CASH[0]])
 	check(GameState.get_rep() - rep0 == GameState.REWARD_REP[0], "1st paid %d rep, table says %d" % [GameState.get_rep() - rep0, GameState.REWARD_REP[0]])
 	check(scene.results_screen.visible, "results screen not shown after the finish")
 	cash0 = GameState.get_cash()
