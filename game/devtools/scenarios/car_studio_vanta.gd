@@ -118,7 +118,7 @@ func run() -> void:
 
 
 func _spawn_car(paint: Color, force0: bool, x: float = 0.0) -> CarLod:
-	var packed: PackedScene = load(CAR_SCENE) as PackedScene
+	var packed: PackedScene = load(_car_scene()) as PackedScene
 	var car: CarLod = packed.instantiate() as CarLod
 	car.paint_colour = paint
 	car.force_lod0 = force0
@@ -129,6 +129,11 @@ func _spawn_car(paint: Color, force0: bool, x: float = 0.0) -> CarLod:
 		sh.position.x = x
 		_root.add_child(sh)
 	return car
+
+
+## Scenarios that extend this one name another car here.
+func _car_scene() -> String:
+	return CAR_SCENE
 
 
 func _aim(eye: Vector3) -> void:

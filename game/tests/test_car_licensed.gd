@@ -6,6 +6,12 @@ extends "res://tests/test_case.gd"
 
 const CARS: Array[Dictionary] = [
 	{
+		"id": "kestrel_apex", "scene": "res://vehicles/kestrel_apex/kestrel_apex.tscn",
+		"spec": "res://vehicles/specs/kestrel_apex.tres", "name": "Kestrel Apex",
+		"len": 4.357, "width": 2.338, "height": 1.151,  # normalised source box (metres), car-concept-normalised.glb (Khronos Car Concept, CC BY 4.0)
+		"axle": 1.4, "front_r": 0.385, "rear_r": 0.385, "wheelbase": 2.8,
+	},
+	{
 		"id": "kestrel_vanta", "scene": "res://vehicles/kestrel_vanta/kestrel_vanta.tscn",
 		"spec": "res://vehicles/specs/kestrel_vanta.tres", "name": "Kestrel Vanta",
 		"len": 4.456, "width": 2.145, "height": 1.16,  # source GLB bounding box (metres), mid-engine-supercar.glb
@@ -160,9 +166,9 @@ const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
 const HERO_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a project-made model: no vertex colours
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
-const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]  ## no tail_cell in their config: plain red glow
+const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex"]  ## no tail_cell in their config: plain red glow
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
-const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_kivilcim"]
+const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_kivilcim", "kestrel_apex"]
 const FLAME_MAX_HEIGHT_M: float = 0.6  ## above the road; the plate and the lamps sit higher
 const FX_SCENE: String = "res://fx/car_fx.tscn"
 

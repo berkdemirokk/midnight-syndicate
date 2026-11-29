@@ -13993,6 +13993,79 @@
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "Race music, track 2 of 4 in MusicPlayer.RACE_TRACKS: the 'climax' version (175 BPM per its file name) from the CC0 'Pure Raceway' page, written for a racing game. Replaced 'Midnight Drive' (80 BPM, too slow) on 2026-11-29. ffmpeg loudnorm I=-11 TP=-1.5 LRA=11, stereo 44.1 kHz libvorbis q4, 87.8 s. Download: https://opengameart.org/sites/default/files/pure_raceway_climax_bpm175_0.ogg (2589990 bytes, sha256 00e69714bcf9eb668308cc7f64b6b13e0f47434dd0cc65e5ac8c8a51ccba1331), licence proof: the page's 'License(s): CC0' line. Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "kestrel_apex_lod0",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_apex/kestrel_apex_lod0.glb",
+      "source": "cc-by:khronos",
+      "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+      "license": "CC-BY-4.0",
+      "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
+      "tris": 86340,
+      "texture_sizes": {},
+      "material_count": 12,
+      "bytes": 3036492,
+      "sha256": "a35950f8cf93e6dd52dd341b4f901207e37125a231531974876e7cae6f5ddc83",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
+    },
+    {
+      "id": "kestrel_apex_lod1",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_apex/kestrel_apex_lod1.glb",
+      "source": "cc-by:khronos",
+      "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+      "license": "CC-BY-4.0",
+      "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
+      "tris": 27272,
+      "texture_sizes": {},
+      "material_count": 8,
+      "bytes": 1106156,
+      "sha256": "2b0e2e329f64295136fae6ccda1f4217bf5cddcba4e17a4937e25e80343a47c1",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
+    },
+    {
+      "id": "kestrel_apex_lod2",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_apex/kestrel_apex_lod2.glb",
+      "source": "cc-by:khronos",
+      "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+      "license": "CC-BY-4.0",
+      "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
+      "tris": 6671,
+      "texture_sizes": {},
+      "material_count": 6,
+      "bytes": 345800,
+      "sha256": "f0ce2c81c0e7db602986cc6b93036e27566288a7f6dea10943f334e3800f8d4c",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
+    },
+    {
+      "id": "kestrel_apex_plate",
+      "kind": "texture",
+      "path": "game/assets/vehicles/kestrel_apex/kestrel_apex_plate_base.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "kestrel_apex_plate_base.png": [
+          512,
+          128
+        ]
+      },
+      "material_count": 0,
+      "bytes": 16887,
+      "sha256": "c32743f8b0b9b65114870f9674f8d312e6c405969efb49e155b3dbb508d5715c",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Number plate drawn by assets_src/vehicles/shared/build_plates.py"
     }
   ]
 }

@@ -33,7 +33,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 KINDS = ("texture", "model", "hdri", "audio", "generated", "font")
-SOURCES = ("cc0:polyhaven", "cc0:ambientcg", "cc-by:vinish.dev", "generated:blender", "generated:script", "generated:ai",
+SOURCES = ("cc0:polyhaven", "cc0:ambientcg", "cc-by:vinish.dev", "cc-by:khronos", "cc0:blendswap", "cc0:sketchfab", "cc-by:sketchfab", "generated:blender", "generated:script", "generated:ai",
            "ofl:google-fonts", "cc0:opengameart", "generated:capture", "generated:python")
 LICENCES = ("CC0-1.0", "CC-BY-4.0", "OFL-1.1", "project-owned")
 THIRD_PARTY_PREFIX = "cc0:"
@@ -243,7 +243,7 @@ def _register(args, root, manifest_path):
     third = _third_party_licence(args.source) is not None
     if third and args.license != _third_party_licence(args.source):
         raise SystemExit("third-party assets from %s must be %s" % (args.source, _third_party_licence(args.source)))
-    if third and args.license == "CC-BY-4.0" and "by vinish.dev" not in args.notes:
+    if third and args.license == "CC-BY-4.0" and not ("\" by " in args.notes and "CC BY 4.0" in args.notes):  # "Title" by Author ..., CC BY 4.0
         raise SystemExit("CC-BY records need the credit line in --notes")
     if not third and args.license != "project-owned":
         raise SystemExit("generated assets must be project-owned")
@@ -373,8 +373,8 @@ def cmd_licenses(args, root, manifest_path, out_path):
             "",
             "## CC BY 4.0 (credit required)",
             "",
-            "Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. Models by vinish.dev,",
-            "https://vinish.dev/free-3d-models/. Each row has the exact credit line; the game shows them in its credits.",
+            "Licence: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. Each row names its",
+            "author and has the exact credit line; the game shows them in its credits.",
             "",
             "| id | kind | source | URL | licence | author | credit, modification | downloaded | sha256 (first 12) |",
             "|---|---|---|---|---|---|---|---|---|",

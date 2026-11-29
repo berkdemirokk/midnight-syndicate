@@ -33,6 +33,7 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "noctra_sovereign", "class": "sport", "price": 20000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_volta", "class": "gt", "price": 26000, "rep": 650},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_titan", "class": "super", "price": 40000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "kestrel_apex", "class": "super", "price": 60000, "rep": 1600, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 90000, "rep": 2500, "rival": true},
 ]
 

@@ -54,3 +54,4 @@
 Fonts (SIL Open Font License 1.1, files and licence in game/assets/branding/fonts/):
 Anton, Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont).
 Manrope, Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope).
+"Car Concept" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick (https://github.com/KhronosGroup/glTF-Sample-Assets), CC BY 4.0. Modified: Kestrel Apex.
