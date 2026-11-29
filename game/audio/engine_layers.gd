@@ -96,8 +96,9 @@ static func loops_ready() -> bool:
 
 
 ## Engine index (into ENGINE_NAMES) for a car spec. Optional override: spec meta "engine_type" = "i4" | "v6" | "v8" | "hy".
-## Otherwise by top speed, since specs carry no engine field. Shortcut: a car's real engine is not in its spec,
-## so this is a guess from top speed; add an engine_type meta to a spec to override it.
+## Otherwise by top speed and mass, since specs carry no engine field: heavy cars (muscle, big SUV: 1600 kg and up)
+## get the V8 whatever their top speed, light ones (1100 kg and under) the four. Shortcut: a car's real engine is
+## not in its spec, so this is a guess; add an engine_type meta to a spec to override it.
 static func engine_for_spec(spec: CarSpec) -> int:
 	if spec == null:
 		return 2
@@ -106,10 +107,10 @@ static func engine_for_spec(spec: CarSpec) -> int:
 		if k >= 0:
 			return k
 	var kmh: float = spec.top_speed_kmh
-	if kmh <= 200.0:
-		return 0
-	if kmh <= 270.0:
-		return 1
-	if kmh <= 320.0:
+	if kmh > 320.0:
+		return 3
+	if kmh > 270.0 or spec.mass_kg >= 1600.0:
 		return 2
-	return 3
+	if kmh <= 200.0 or spec.mass_kg <= 1100.0:
+		return 0
+	return 1

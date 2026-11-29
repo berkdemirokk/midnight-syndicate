@@ -8,26 +8,26 @@
   "name": "pursuit_police_behind",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 465,
-    "draw_calls_min": 346,
+    "draw_calls": 484,
+    "draw_calls_min": 365,
     "driver": "vulkan",
-    "fps": 178.261,
-    "frame_ms_avg": 5.61,
-    "frame_ms_p95": 6.82,
-    "frame_ms_p99": 7.539,
+    "fps": 138.459,
+    "frame_ms_avg": 7.222,
+    "frame_ms_p95": 9.199,
+    "frame_ms_p99": 10.855,
     "frames": 60,
-    "objects": 19296,
+    "objects": 18846,
     "os": "Windows",
-    "primitives": 602762,
+    "primitives": 605266,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 903.908,
+    "video_mem_mb": 902.419,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wp-fleetP/evidence/screens/pursuit_demo/pursuit_police_behind.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a25b2ffab8b2325e6/evidence/screens/pursuit_demo/pursuit_police_behind.png",
   "preset": "high",
   "scenario": "pursuit_demo"
 }

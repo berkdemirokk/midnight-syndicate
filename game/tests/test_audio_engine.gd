@@ -104,6 +104,9 @@ func test_engine_mapping_per_car() -> void:
 		var spec: CarSpec = load(SPEC_DIR + SPECS[i] + ".tres") as CarSpec
 		check(EngineLayers.engine_for_spec(spec) == EXPECT_ENGINE[i], "%s maps to engine %d, expected %d" % [SPECS[i], EngineLayers.engine_for_spec(spec), EXPECT_ENGINE[i]])
 	check(EngineLayers.engine_for_spec(null) == 2, "null spec should map to the default v8")
+	# Mass decides where top speed alone would be wrong: a 268 km/h muscle car is a V8, a 1000 kg classic a four.
+	check(EngineLayers.engine_for_spec(load(SPEC_DIR + "arden_bruiser.tres") as CarSpec) == 2, "the muscle coupe should get the V8")
+	check(EngineLayers.engine_for_spec(load(SPEC_DIR + "bosfor_kartal.tres") as CarSpec) == 0, "the light classic should get the four")
 	var ov: CarSpec = (load(SPEC_DIR + "atmaca_stock.tres") as CarSpec).duplicate() as CarSpec
 	ov.set_meta(&"engine_type", "hy")
 	check(EngineLayers.engine_for_spec(ov) == 3, "engine_type meta override ignored")

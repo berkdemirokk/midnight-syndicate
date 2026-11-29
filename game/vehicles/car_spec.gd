@@ -84,9 +84,9 @@ extends Resource
 @export var counter_steer_start: float = 0.5  ## fraction of drift_max_angle_deg where the assist starts
 @export var drift_yaw_damp_mult: float = 6.0  ## extra yaw damping at full assist, so a spin past drift_max_angle_deg is caught
 @export var drift_throttle_grip: float = 0.5  ## while drifting, drive may use this fraction of the tyre load (throttle holds the slide)
-@export var drift_lift_grip_mult: float = 0.0  ## rear grip mult in a drift with throttle off; 0 = same as drift_rear_grip_mult (legacy)
-@export var drift_straighten_steer: float = 0.0  ## |steer| below this lets rear grip return, so a straightened wheel ends the drift; 0 = off (legacy)
-@export var drift_grip_recover: float = 100.0  ## 1/s, how fast rear grip returns when the drift ends or throttle lifts
+@export var drift_lift_grip_mult: float = 0.85  ## rear grip mult in a drift with throttle off; 0 = same as drift_rear_grip_mult (legacy)
+@export var drift_straighten_steer: float = 0.1  ## |steer| below this lets rear grip return, so a straightened wheel ends the drift; 0 = off (legacy: on throttle the slide never ends, measured 2026-11-29 on 7 cars)
+@export var drift_grip_recover: float = 3.0  ## 1/s, how fast rear grip returns when the drift ends or throttle lifts (100 = a snap)
 @export var drift_score_rate: float = 12.0  ## points per second per 10 deg at 100 km/h
 @export var drift_score_slip_norm_deg: float = 10.0  ## slip angle that scores one unit of drift_score_rate
 @export var drift_score_speed_norm_kmh: float = 100.0  ## speed that scores one unit of drift_score_rate

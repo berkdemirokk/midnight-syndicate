@@ -236,7 +236,9 @@ func _physics_process(delta: float) -> void:
 	if is_drifting:
 		drift_score += spec.drift_score_rate * (absf(slip) / maxf(spec.drift_score_slip_norm_deg, MIN_DIVISOR)) \
 			* (kmh / maxf(spec.drift_score_speed_norm_kmh, MIN_DIVISOR)) * delta
-		if absf(slip) < spec.drift_min_angle_deg:
+		# The handbrake is the player asking for a drift: the slip angle needs about half a second to build, and
+		# without this the drift ended (and paid the exit push) 0.35 s into its own entry.
+		if absf(slip) < spec.drift_min_angle_deg and not handbrake:
 			_drift_exit_t += delta
 		else:
 			_drift_exit_t = 0.0

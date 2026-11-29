@@ -102,7 +102,12 @@ func test_exit_push_drift_matches_grip() -> void:
 		accepted = accepted and parity
 		metric(name + "_parity_5pct", parity)
 		print("EXITPUSH %s parity within 5 %%: %s" % [name, str(parity)])
-		rows.append({"car": name, "parity_within_tol": parity, "drift": d, "grip": g})
+		# The plan's own criterion (PRODUCTION_PLAN WP-A3: "speed 2 s after exit, drift vs grip, within 5 %"). Enforced
+		# since the drift exit fix of 2026-11-29: before it the drift run measured the handbrake entry, not the exit.
+		var speed_gap: float = absf(d["v_2s_kmh"] - g["v_2s_kmh"]) / maxf(g["v_2s_kmh"], 0.001)
+		metric(name + "_exit_speed_gap_pct", snappedf(speed_gap * 100.0, 0.1))
+		check(speed_gap <= TOL, "%s: speed 2 s after the exit differs by %.1f %% (drift %.1f, grip %.1f km/h)" % [name, speed_gap * 100.0, d["v_2s_kmh"], g["v_2s_kmh"]])
+		rows.append({"car": name, "parity_within_tol": parity, "exit_speed_gap": speed_gap, "drift": d, "grip": g})
 	var dir: String = ProjectSettings.globalize_path("res://").path_join("../evidence/handling").simplify_path()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var f := FileAccess.open(dir.path_join("exit_push.json"), FileAccess.WRITE)
