@@ -441,8 +441,23 @@ worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing
 - Quality gate frames (real Godot captures): `evidence/screens/quality_gate/`, `ortakoy_benchmark/*_kestrel_apex.png`,
   `car_studio_apex/`. Lead judgement: menu and garage clearly better; the race frame is clean but the rest of the
   fleet is still the vinish.dev set; not proven equal to the commercial references.
-- Evidence (dev PC RTX 5060 Ti, not iPhone): full suite `== 671 tests, 0 failed ==` on 49164b8a (before the gameplay
-  worker's branch); asset manifest 749 records, 0 failing.
-- Open: gameplay/AI/audio worker branch not merged yet; fleet 24 of 30 (B16, B17); Besiktas/Galata/Levent not built;
-  no mobile optimisation pass; no internet multiplayer; Windows/iOS packages and store screenshots not re-made; never
-  run on an iPhone; nobody listened to the audio.
+- Gameplay worker (reviewed and merged, 4958366c): rivals sense ambient traffic (`AIDriver.set_obstacles`; 9 diagnostic
+  races: traffic hits 249 -> 160, stuck recoveries 86 -> 46, teleports 50 -> 27; hits are down, not gone), wharf_sprint
+  back to the street+muscle pool; drift exit fields are now `CarSpec` defaults (on 26 specs a slide never ended on
+  throttle) and a handbrake entry no longer ends its own drift (new `test_drift_exit`, `test_exit_push` enforces the
+  5 % exit-speed rule; the stricter gain parity is still false, WP-A3 acceptance stays with the owner); tyre smoke as
+  rotated noise puffs; engine loop type also by mass; pursuit_demo order fixed (10 shots, 0 errors). Not changed:
+  overtake/defence lines, collision feedback (already there), audio layers (already there). No human drove the new
+  drift defaults; nobody listened.
+- `devtools/soak_boot.tscn` had a UTF-8 BOM and did not parse: fixed (the iPhone test procedure uses it).
+- Evidence (dev PC RTX 5060 Ti, not iPhone): full suite `== 674 tests, 0 failed ==` on fffadc14 (everything merged;
+  671/0 on 49164b8a before the gameplay branch); asset manifest 749 records, 0 failing.
+- Packages from fffadc14: Windows release export `game/export/windows/StreetEmpire.exe` (554 MB, embedded pack; run as
+  `--main-pack` with the Godot binary for 900 frames, exit 0; the unsigned exe itself is still subject to B9) and
+  `game/export/StreetEmpire_RC_2026-11-29_win64.zip` (sha256 f8b7096dee22...; not in git). iOS dry export on Windows
+  with a temporary Team ID (reverted): writes StreetEmpire.xcodeproj, StreetEmpire.pck and PrivacyInfo.xcprivacy, exit 0;
+  no .ipa, no signing, no device run. A new TestFlight build needs the owner's `ios-release-N` tag.
+- Open: fleet 24 of 30 (B16, B17); Besiktas/Galata/Levent not built; no mobile optimisation pass; no internet
+  multiplayer work; store screenshots and preview video not re-made with the new menu and car; district loss and
+  milestone rewards not built; never run on an iPhone; nobody listened to the audio; no human playtest of the boss
+  races or the new drift defaults.
