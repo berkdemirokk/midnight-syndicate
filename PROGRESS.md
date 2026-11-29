@@ -538,3 +538,11 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   23 draw-time pipeline compiles in the 30 s after GO (not car LODs, not the mirror pass; probably track meshes),
   115 lossless textures of 1024 px and more (about 825 MB as RGBA8), garage floor mirror still draws LOD0. Numbers
   are in GRAPHICS_BENCHMARK.md; none is an iPhone number.
+- New district worker (reviewed with its frames, merged 1eb66783): Karakoy - Galata track `istanbul_galata` (1.49 km,
+  quay, tram street with catenary, tower square, cobbled S-bends), an original stone tower built with the kit
+  pipeline (3 LODs), three open events (galata_sprint, galata_circuit, galata_night; 48 events in all), in quick and
+  free race. Not in the career ladder or the city map. Weaker than Ortakoy: the start grid looks at barriers and
+  water, about half the rows reuse two Ortakoy facade pictures, the square is a plain paving disc, far buildings are
+  flat blocks, no slope (the road pipeline has no gradient). Peak 432 draws / 414340 primitives (budget 500/450000).
+  Nobody drove it by hand. Frames: `evidence/screens/galata_gate/`.
+- Full suite `== 705 tests, 0 failed ==` on 2fa648a4 (30 cars, career and mobile merges, before the Galata merge).
