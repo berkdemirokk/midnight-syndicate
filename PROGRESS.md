@@ -419,3 +419,30 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
   asset manifest 744 records, 0 failing.
 - Open: tyre smoke look, night bridge tower, drift-exit parity (WP-A3 not accepted), kit vertex AO, sign merge,
   camera A/B/C pick (owner), App Store name (owner), iPhone session, listening test, English screenshot set.
+
+## Session 14 — 2026-11-29 (final completion order: factory front end, first premium car, studio light, city domination)
+Branch `claude/street-empire-final-completion-2cf624` from release/rc-2026-11-28 (c305ec7d). Fable 5.2 only (lead and two
+worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing here is an iPhone number.
+- Asset search: the owner's reference "TYPE 4 - Concept Car" is CC0 but BlendSwap needs a signed-in account (BLOCKERS
+  B16); Sketchfab CC0 concept cars need the owner's login (B17). Two local candidates rendered and rejected
+  (innerscene "generic mid-engine supercar": crude and close to a known 80s wedge; an unlabelled `noctra_razor.glb`:
+  faceted, no provenance). Taken: Khronos "Car Concept" (CC BY 4.0, GitHub, no login).
+- Factory: `assets_src/pipeline/ingest_vehicle.py` turns a download (glb/gltf/blend/fbx/obj, scripts off) into the
+  prepare_vehicle source layout (joined wheels, straightened axles, tyres on the ground, part decimation);
+  `prepare_vehicle.py` gained `add_tail_bar`; `rebuild_vehicles.py` runs the ingest when the normalised file is missing.
+- Kestrel Apex: catalog car 24 (super, 60000, rival), LOD 86k/27k/6.7k tris, 22 surfaces, licence records, credit line.
+- Showroom (main menu, garage): Poly Haven Studio Small 08 HDRI (CC0) as image-based light and paint mirror, lit
+  cyclorama, camera 7.2 m. Before/after: `evidence/screens/ui_main_menu/desktop_1920x1080.png` (before, session 13)
+  against `evidence/screens/quality_gate/menu_kestrel_apex.png`.
+- Night bridge towers: floodlit warm-to-cool white instead of flat red.
+- City domination (worker, reviewed and merged): `DistrictCatalog` (4 districts, crews, leaders, boss rep gate, conquest
+  rewards), player level from XP, milestones, city map screen (TR/EN), save version 5 with migration from every older
+  version. Not built: losing a district, milestone rewards. Boss difficulty was never played by a human.
+- Quality gate frames (real Godot captures): `evidence/screens/quality_gate/`, `ortakoy_benchmark/*_kestrel_apex.png`,
+  `car_studio_apex/`. Lead judgement: menu and garage clearly better; the race frame is clean but the rest of the
+  fleet is still the vinish.dev set; not proven equal to the commercial references.
+- Evidence (dev PC RTX 5060 Ti, not iPhone): full suite `== 671 tests, 0 failed ==` on 49164b8a (before the gameplay
+  worker's branch); asset manifest 749 records, 0 failing.
+- Open: gameplay/AI/audio worker branch not merged yet; fleet 24 of 30 (B16, B17); Besiktas/Galata/Levent not built;
+  no mobile optimisation pass; no internet multiplayer; Windows/iOS packages and store screenshots not re-made; never
+  run on an iPhone; nobody listened to the audio.
