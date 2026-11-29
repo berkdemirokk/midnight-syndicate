@@ -14,14 +14,12 @@ Workers run in their own worktrees and report a branch; only the lead merges. Fu
 - [x] Night bridge towers, Apex tail light bar, soak_boot BOM.
 
 ## Queue (lead)
-1. Not done by the workers: district loss/counter-attack, milestone rewards, overtake/defence tuning, in-race smoke shot.
-2. Vehicles: 30 of 30 (done). TYPE 4 still needs a BlendSwap sign-in (B16). New Sketchfab cars: add a line to `assets_src/pipeline/unityfan_cars.json` (or an ingest config) and run `py -3.10 assets_src/pipeline/autoconfig_vehicle.py <id>`.
-3. Kestrel Apex polish: tail lamps readable from the chase camera, day paint saturation in the race scene.
-4. Garage framing: car clear of the side panels; garage room look (not only the menu stage).
-5. Istanbul: night bridge towers, facade depth on the foreground rows, sea wall and kerb; Besiktas/Galata/Levent are not built.
-6. Economy check with the larger roster (`tools/economy_sim.py`, test_economy band 1.5-2.0).
-7. Mobile: draw calls per car (22 surfaces at LOD0), frame spikes; no iPhone numbers exist.
-8. Full regression, Windows package, iOS dry export, PROGRESS session 14, PR update. Owner-only: tags, TestFlight, device test.
+1. Owner: sign in to BlendSwap for TYPE 4 (B16); device session on an iPhone; `ios-release-N` tag; App Store Connect steps.
+2. Galata into the career ladder and the city map (needs a save-compatible district 5); Besiktas and Levent are not built.
+3. Hitches in the 30 s after GO (track meshes entering view), lossless photo textures of 1024 px and more, garage floor mirror at LOD0.
+4. Captures still missing: under-attack city map, defended/lost results line, Low preset on Galata.
+5. Preview video (real capture); a results screenshot from a real race for the store set.
+6. Human playtest: boss and defence races, Galata, the six new cars, the drift defaults; a listening pass on the audio.
 
 ## Commands
 - Ingest: `blender -b --factory-startup --disable-autoexec -P assets_src/pipeline/ingest_vehicle.py -- assets_src/pipeline/ingest_configs/<id>.json`

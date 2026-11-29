@@ -546,3 +546,19 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   flat blocks, no slope (the road pipeline has no gradient). Peak 432 draws / 414340 primitives (budget 500/450000).
   Nobody drove it by hand. Frames: `evidence/screens/galata_gate/`.
 - Full suite `== 705 tests, 0 failed ==` on 2fa648a4 (30 cars, career and mobile merges, before the Galata merge).
+- CI on PR #11 failed once (Linux, a6dfec4c): `test_race_scene::test_finished_race_pays_table_rewards` paid 9800, not
+  8800. On a fresh profile the first win also pays the first-win milestone on the results screen; a test profile left
+  by earlier local runs hid it. The test now sets one-time milestone cash apart, as it did for goals (24d91b9b).
+- Store screenshots re-made: `docs/release/screenshots/iphone_6_9`, `iphone_6_9_en`, `iphone_6_1`, `iphone_6_1_en`,
+  8 frames each (four race frames, garage, Galata, career, city map), TR and EN. The mock results frame is no longer
+  in the set (mock driver names). The city map frame is from a test profile.
+- Final evidence of this entry (dev PC RTX 5060 Ti, not iPhone): full suite `== 710 tests, 0 failed ==` on 5f6f7892
+  and again on 857ab133 with an empty user data folder (as CI runs it); asset manifest 783 records, 0 failing.
+  Packages from 857ab133: Windows release export 577 MB (run as `--main-pack`, 900 frames, exit 0; the unsigned exe is
+  still subject to B9), `game/export/StreetEmpire_RC_2026-11-29_win64.zip` (sha256 196075f13112..., not in git), iOS
+  dry export (Xcode project, pack, PrivacyInfo; no .ipa, no signing).
+- Open: TYPE 4 still needs a BlendSwap sign-in (B16); Besiktas and Levent are not built and Galata is not in the
+  career or on the city map; hitches after GO and lossless photo textures (see GRAPHICS_BENCHMARK.md); garage floor
+  mirror draws LOD0; internet multiplayer needs an owner account; no preview video; no human playtest of the boss,
+  defence and Galata races or of the new cars' handling; nobody listened to the audio; never run on an iPhone;
+  the release tag, TestFlight and App Store steps are the owner's.
