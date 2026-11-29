@@ -75,14 +75,14 @@
    "sha256": "964d709f2558c60ec7b314832cb6b5ff050ca00c70a05099e8464a1f79b47da8"
   },
   "engine_high_loop": {
-   "bytes": 88312,
+   "bytes": 88244,
    "channels": 1,
    "frames": 44100,
    "loop": true,
    "path": "res://assets/audio/sfx/engine_high_loop.wav",
    "sample_rate": 44100,
    "seconds": 1.0,
-   "sha256": "e473d65dd10d2ab033889fee13e15f3575b811daa64e8dbb9b66ee7a85b92471"
+   "sha256": "00fd7066edd4f57e4eaddfc68727cf845d9690860cad45a77d922d1fa1bf92b1"
   },
   "engine_low_loop": {
    "bytes": 176432,
@@ -95,14 +95,14 @@
    "sha256": "0cf97882e715df1da84bf75405b940d1fa1a98f5d76ac0d231487a935fd57554"
   },
   "engine_mid_loop": {
-   "bytes": 88332,
+   "bytes": 88264,
    "channels": 1,
    "frames": 44110,
    "loop": true,
    "path": "res://assets/audio/sfx/engine_mid_loop.wav",
    "sample_rate": 44100,
    "seconds": 1.0,
-   "sha256": "e3b26fbb605208497b47a2685b93f8ce94260f393886b268f9c42631ac5ba0ea"
+   "sha256": "570d671bda06737ebd56ac75bce8da43968abb33ea2a110fcf7ac8cc2b655e90"
   },
   "impact_heavy": {
    "bytes": 97064,
