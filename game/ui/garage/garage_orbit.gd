@@ -16,6 +16,13 @@ const DRAG_DEG_PER_PX: float = 0.12
 const INERTIA_DECAY: float = 4.0  ## 1/s, how fast a flick slows down
 const SMOOTH_RATE: float = 10.0  ## 1/s, how fast the current pose follows the target
 const IDLE_START_S: float = 4.0  ## seconds without input before the turntable starts to turn
+const FIT_MARGIN: float = 1.14  ## air left and right of the car inside the free band (1.06 let the near end of a 5 m car, larger in perspective, reach the stat numbers)
+
+## Fit of the preset views to the car and the screen (set by garage.gd; band_per_m 0 = no fit, the preset distances
+## as written). car_size: body width and length in metres. band_per_m: width of the free band between the stat
+## column and the right panel, in metres per metre of camera distance.
+var car_size: Vector2 = Vector2.ZERO
+var band_per_m: float = 0.0
 
 var target: Vector3 = Vector3(0.0, 0.7, 0.0)
 var min_dist: float = 3.2
@@ -76,9 +83,9 @@ func set_pose(y: float, p: float, d: float) -> void:
 func go_preset(name: String) -> bool:
 	if not PRESETS.has(name):
 		return false
-	var p: Dictionary = PRESETS[name]
+	var p: Dictionary = preset_pose(name)
 	_from = Vector3(yaw, pitch, dist)
-	_to = Vector3(float(p["yaw"]), clamp_pitch(float(p["pitch"]), min_pitch, max_pitch), clamp_dist(float(p["dist"]), min_dist, max_dist))
+	_to = Vector3(float(p["yaw"]), float(p["pitch"]), float(p["dist"]))
 	_preset_t = 0.0
 	_preset_active = true
 	_yaw_vel = 0.0
@@ -99,8 +106,16 @@ func preset_pose(name: String) -> Dictionary:
 	return {
 		"yaw": float(p["yaw"]),
 		"pitch": clamp_pitch(float(p["pitch"]), min_pitch, max_pitch),
-		"dist": clamp_dist(float(p["dist"]), min_dist, max_dist),
+		"dist": clamp_dist(maxf(float(p["dist"]), fit_dist(float(p["yaw"]))), min_dist, max_dist),
 	}
+
+
+## Camera distance at which the car, seen from yaw y, is as wide as the free band (0 when no fit is set). A 5.4 m
+## saloon at the 4 m coupe's distance ran under the right panel and over the stat numbers.
+func fit_dist(y: float) -> float:
+	if band_per_m <= 0.0:
+		return 0.0
+	return (car_size.y * absf(sin(y)) + car_size.x * absf(cos(y))) * FIT_MARGIN / band_per_m
 
 
 ## One drag step in screen pixels (positive x moves the content right). Cancels a preset transition.

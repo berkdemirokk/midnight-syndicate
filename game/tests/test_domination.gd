@@ -190,7 +190,7 @@ func test_v4_save_migrates_ownership_xp_and_boss_pass() -> void:
 	var gs: Node = GS.new()
 	gs.open_profile(path)
 	var info: Dictionary = DistrictCatalog.find(1)
-	check(gs.profile["version"] == 5, "migrated to version 5")
+	check(gs.profile["version"] == GS.CURRENT_VERSION, "migrated to the current version")
 	check(gs.owned_districts() == [1], "a beaten boss becomes an owned district: %s" % str(gs.owned_districts()))
 	check(gs.get_cash() == 1000 + int(info["cash"]), "the old conquest is paid once on load (cash %d)" % gs.get_cash())
 	check(gs.has_car(str(info["car"])), "the trophy car arrives with the migration")

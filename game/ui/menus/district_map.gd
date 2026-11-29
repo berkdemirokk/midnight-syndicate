@@ -33,6 +33,7 @@ const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
 const STATUS_COL: Dictionary = {
 	DistrictCatalog.STATUS_OWNED: MSTheme.GOLD,
+	DistrictCatalog.STATUS_DEFEND: MSTheme.RED,  ## owned (gold fill) with the red ring of an open fight
 	DistrictCatalog.STATUS_CHALLENGE: MSTheme.RED,
 	DistrictCatalog.STATUS_CONTESTED: MSTheme.PEARL,
 	DistrictCatalog.STATUS_LOCKED: MSTheme.STEEL,
@@ -62,14 +63,15 @@ class MapPanel:
 			var st: String = DistrictCatalog.status(d)
 			var col: Color = DistrictMap.STATUS_COL[st]
 			draw_circle(c, r, MSTheme.GRAPHITE)
-			if st == DistrictCatalog.STATUS_OWNED:
+			var mine: bool = GameState.owns_district(d)
+			if mine:
 				draw_circle(c, r - 5.0, MSTheme.tint(MSTheme.GOLD, 0.9))
 			draw_arc(c, r, 0.0, TAU, 48, col, 3.0, true)
 			if d == screen.get_selected():
 				draw_arc(c, r + 8.0, 0.0, TAU, 48, MSTheme.RED, 3.0, true)
 			var num_px: int = MSTheme.px(30)
 			var num_w: float = num_font.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px).x
-			draw_string(num_font, c + Vector2(-num_w * 0.5, float(num_px) * 0.36), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, MSTheme.GRAPHITE if st == DistrictCatalog.STATUS_OWNED else col)
+			draw_string(num_font, c + Vector2(-num_w * 0.5, float(num_px) * 0.36), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, MSTheme.GRAPHITE if mine else col)
 			var name_px: int = MSTheme.font_px(MSTheme.px(17))
 			var nm: String = I18n.t(DistrictCatalog.name_key(d))
 			var name_w: float = name_font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px).x
@@ -120,6 +122,7 @@ func _ready() -> void:
 	body.add_child(_map_column())
 	body.add_child(_detail_panel())
 	_sel = default_district()
+	GameState.claim_milestones()  # milestones reached outside a race (a fifth car bought) are paid when the map opens
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(refresh)
 	refresh()
@@ -139,8 +142,12 @@ func select(district: int) -> void:
 	refresh()
 
 
-## The district the player is working on: the first one not owned yet, the last one when the city is theirs.
+## The district the player is working on: one under attack first, then the first one not owned yet, the last one
+## when the city is theirs.
 static func default_district() -> int:
+	for d: int in range(1, DistrictCatalog.count() + 1):
+		if DistrictCatalog.under_attack(d):
+			return d
 	for d: int in range(1, DistrictCatalog.count() + 1):
 		if not GameState.owns_district(d):
 			return d
@@ -366,7 +373,8 @@ func _refresh_milestones() -> void:
 		cell.add_theme_constant_override("separation", 0)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.add_child(_label(I18n.t("milestone.%s" % str(m["id"])), "tracked", MILESTONE_PX, MSTheme.GOLD if done else MSTheme.STEEL))
-		cell.add_child(_label("%d / %d" % [p[0], p[1]], "digits", MILESTONE_VAL_PX, MSTheme.GOLD if done else MSTheme.PEARL))
+		# progress and the cash it pays once (GameState.claim_milestones; paid when this screen opens or on the results)
+		cell.add_child(_label("%d / %d  ·  +%s" % [p[0], p[1], RaceHUD.money(int(m["cash"]))], "digits", MILESTONE_VAL_PX, MSTheme.GOLD if done else MSTheme.PEARL))
 		_milestones.add_child(cell)
 
 
@@ -395,9 +403,14 @@ func _refresh_detail() -> void:
 	_progress(float(passed) / float(maxi(q.size(), 1)))
 	_row("district.boss", I18n.t(EventCatalog.name_key(boss)))
 	_row("district.reward", reward_text(d), MSTheme.GOLD)
+	if GameState.owns_district(d):  # the crew challenges an owned district back after DEFENCE_AFTER_RACES career races
+		var left: int = DistrictCatalog.DEFENCE_AFTER_RACES - DistrictCatalog.races_held(d)
+		_row("district.defence", I18n.t("district.defence_now") if left <= 0 else I18n.t("district.defence_in") % left, MSTheme.RED if left <= 0 else MSTheme.TEXT)
 	match st:
 		DistrictCatalog.STATUS_OWNED:
 			_note(I18n.t("district.note.owned"), MSTheme.GOLD)
+		DistrictCatalog.STATUS_DEFEND:
+			_note(I18n.t("district.note.defend") % I18n.t(DistrictCatalog.leader_key(d)), MSTheme.RED)
 		DistrictCatalog.STATUS_CHALLENGE:
 			_note(I18n.t("district.note.challenge") % I18n.t(DistrictCatalog.leader_key(d)), MSTheme.RED)
 		DistrictCatalog.STATUS_CONTESTED:

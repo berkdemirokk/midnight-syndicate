@@ -35,6 +35,7 @@ var orbit: GarageOrbit = GarageOrbit.new()
 var car: CarLod = null
 var _pano: Texture2D = null
 var spec: CarSpec = null
+var _look_shift_per_m: float = 0.0  ## camera aim to the right of the car, per metre of distance (_fit_orbit)
 var car_id: String = ""
 
 var _turntable: Node3D = null
@@ -77,6 +78,10 @@ func _ready() -> void:
 	_build_hud()
 	Settings.attach_viewport(get_viewport())
 	Settings.changed.connect(_on_settings_changed)
+	_fit_orbit()
+	get_viewport().size_changed.connect(_fit_orbit)
+	var start: Dictionary = orbit.preset_pose("overview")
+	orbit.set_pose(float(start["yaw"]), float(start["pitch"]), float(start["dist"]))
 	_update_camera()
 
 
@@ -252,6 +257,9 @@ func show_car(id: String) -> void:
 	if car != null:
 		car.free()
 	_spawn_car()
+	_fit_orbit()
+	if orbit.dist < orbit.fit_dist(orbit.yaw):  # a longer car than the last: pull back so it stays clear of the panels
+		orbit.zoom(orbit.fit_dist(orbit.yaw) / orbit.dist)
 	_refresh_hud()
 
 
@@ -412,12 +420,26 @@ func _refresh_hud() -> void:
 		_hud.refresh(state())
 
 
+## Fits the orbit to the shown car and the screen: the free band between the stat column and the right panel (HUD
+## constants, safe insets) becomes the orbit's band, and the look shift puts the car in the middle of that band.
+func _fit_orbit() -> void:
+	var vw: float = maxf(get_viewport().get_visible_rect().size.x, 1.0)
+	var vh: float = maxf(get_viewport().get_visible_rect().size.y, 1.0)
+	var ins: Vector4 = MSTheme.safe_insets()
+	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.LEFT_W)) / vw
+	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.PANEL_W)) / vw
+	var span: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) * vw / vh  ## visible width per metre of distance
+	orbit.band_per_m = maxf(right - left, 0.2) * span
+	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
+	_look_shift_per_m = (0.5 - (left + right) * 0.5) * span
+
+
 func _update_camera() -> void:
 	var pos: Vector3 = orbit.camera_position()
 	var fwd: Vector3 = (orbit.target - pos).normalized()
 	var right: Vector3 = fwd.cross(Vector3.UP).normalized()
 	_camera.position = pos
-	_camera.look_at(orbit.target + right * LOOK_SHIFT_M, Vector3.UP)
+	_camera.look_at(orbit.target + right * (LOOK_SHIFT_M + _look_shift_per_m * orbit.dist), Vector3.UP)
 
 
 func _keyboard_orbit(delta: float) -> void:

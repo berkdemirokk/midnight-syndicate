@@ -349,6 +349,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_xp_tag.color = MSTheme.GOLD if bool(rewards.get("level_up", false)) else MSTheme.TITANIUM
 	if int(rewards.get("conquered", 0)) > 0:
 		_subtitle.set_text(conquest_text(rewards))
+	elif int(rewards.get("defended", 0)) > 0:  # the defence race of an owned district (DistrictCatalog.DEFENCE_AFTER_RACES)
+		_subtitle.set_text(I18n.t("results.defended") % I18n.t(DistrictCatalog.name_key(int(rewards["defended"]))))
+	elif int(rewards.get("lost", 0)) > 0:
+		_subtitle.set_text(I18n.t("results.lost") % I18n.t(DistrictCatalog.name_key(int(rewards["lost"]))))
 	_board.modulate.a = 0.0  # entrance: the board fades in (one alpha tween, no per-frame cost)
 	if _fade_tw != null and _fade_tw.is_valid():
 		_fade_tw.kill()
@@ -386,17 +390,26 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 		_toast.queue_free()
 		_toast = null
 		_toast_label = null
+	var lines := PackedStringArray()
 	var fresh: Variant = rewards.get("goals", [])
-	if not (fresh is Array) or (fresh as Array).is_empty():
+	if fresh is Array and not (fresh as Array).is_empty():
+		var claim: Dictionary = GameState.claim_goals()
+		var ids: Array = claim["ids"]
+		var money: String = RaceHUD.money(int(claim["cash"]))
+		if ids.size() == 1:
+			lines.append(I18n.t("goals.toast") % [I18n.t(GOALS.name_key(str(ids[0]))), money])
+		elif ids.size() > 1:
+			lines.append(I18n.t("goals.toast_many") % [ids.size(), money])
+	# Career milestones this result reached (DistrictCatalog.MILESTONES) are paid here, once, and named in the same toast.
+	var ms: Dictionary = GameState.claim_milestones() if not rewards.is_empty() else {"ids": [], "cash": 0}
+	var ms_ids: Array = ms["ids"]
+	if ms_ids.size() == 1:
+		lines.append(I18n.t("milestone.toast") % [I18n.t("milestone.%s" % str(ms_ids[0])), RaceHUD.money(int(ms["cash"]))])
+	elif ms_ids.size() > 1:
+		lines.append(I18n.t("milestone.toast_many") % [ms_ids.size(), RaceHUD.money(int(ms["cash"]))])
+	if lines.is_empty():
 		return
-	var claim: Dictionary = GameState.claim_goals()
-	var ids: Array = claim["ids"]
-	if ids.is_empty():
-		return
-	var money: String = RaceHUD.money(int(claim["cash"]))
-	var text: String = I18n.t("goals.toast_many") % [ids.size(), money]
-	if ids.size() == 1:
-		text = I18n.t("goals.toast") % [I18n.t(GOALS.name_key(str(ids[0]))), money]
+	var text: String = "\n".join(lines)
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", MSTheme.card(Color(0.063, 0.071, 0.086, 0.96), MSTheme.GO))
