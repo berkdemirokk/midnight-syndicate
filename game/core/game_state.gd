@@ -6,7 +6,7 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 5
+const CURRENT_VERSION: int = 6
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
 const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
@@ -67,6 +67,9 @@ func default_profile() -> Dictionary:
 		"xp": 0,  ## player level comes from it (level_for_xp)
 		"owned_districts": [],  ## DistrictCatalog ids the player conquered (boss race won), in conquest order
 		"boss_passes": [],  ## boss races that were open before the reputation gate existed (set by _migrate): they stay open
+		"districts_paid": [],  ## districts whose conquest reward was paid: a district lost and retaken pays nothing again
+		"district_clock": {},  ## district id (as text) -> stats.races when it was taken or last defended (DistrictCatalog.DEFENCE_AFTER_RACES)
+		"milestones_paid": [],  ## DistrictCatalog milestone ids whose cash was paid
 		"goals": _default_goals(),
 	}
 
@@ -247,15 +250,31 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	profile["xp"] = mini(get_xp() + int(out["xp"]), MAX_CASH)
 	out["level"] = get_level()
 	out["level_up"] = get_level() > level_before
-	# City domination: the first win of a district's boss race makes the district the player's and pays its reward.
+	# City domination: a win of a district's boss race makes the district the player's; the reward is paid the first
+	# time only. A boss race run while the crew challenges an owned district back is the defence race: a win keeps the
+	# district and restarts the count, any other finish loses it (DistrictCatalog.DEFENCE_AFTER_RACES).
 	var district: int = DistrictCatalog.of_boss(event_id)
-	if district > 0 and position == 1 and not owns_district(district):
+	if district > 0 and owns_district(district):
+		if DistrictCatalog.under_attack(district):
+			if position == 1:
+				(profile["district_clock"] as Dictionary)[str(district)] = int(stats["races"])
+				out["defended"] = district
+			else:
+				(profile["owned_districts"] as Array).erase(district)
+				(profile["district_clock"] as Dictionary).erase(str(district))
+				out["lost"] = district
+	elif district > 0 and position == 1:
 		(profile["owned_districts"] as Array).append(district)
-		var grant: Dictionary = _grant_district(profile, district)
-		stats["cash_earned"] = mini(int(stats["cash_earned"]) + int(grant["cash"]), MAX_CASH)
+		(profile["district_clock"] as Dictionary)[str(district)] = int(stats["races"])
 		out["conquered"] = district
-		out["conquest_cash"] = grant["cash"]
-		out["conquest_car"] = grant["car"]
+		out["conquest_cash"] = 0
+		out["conquest_car"] = ""
+		if not (profile["districts_paid"] as Array).has(district):
+			(profile["districts_paid"] as Array).append(district)
+			var grant: Dictionary = _grant_district(profile, district)
+			stats["cash_earned"] = mini(int(stats["cash_earned"]) + int(grant["cash"]), MAX_CASH)
+			out["conquest_cash"] = grant["cash"]
+			out["conquest_car"] = grant["car"]
 	var fresh: Array[String] = _goals_update()
 	_commit()
 	if not fresh.is_empty():
@@ -439,6 +458,21 @@ func owned_districts() -> Array:
 
 func owns_district(id: int) -> bool:
 	return owned_districts().has(id)
+
+
+## Pays every milestone the profile has reached and not been paid for (DistrictCatalog.MILESTONES "cash").
+## Returns {"ids": Array[String], "cash": int}; nothing is saved when none is due. The results screen and the city map
+## call it, so the player sees the payment; a save from before milestone rewards is paid at its first claim.
+func claim_milestones() -> Dictionary:
+	var ids: Array[String] = DistrictCatalog.milestones_due(profile)
+	var total: int = 0
+	for id: String in ids:
+		total += DistrictCatalog.milestone_cash(id)
+		(profile["milestones_paid"] as Array).append(id)
+	if not ids.is_empty():
+		profile["cash"] = mini(get_cash() + total, MAX_CASH)
+		_commit()
+	return {"ids": ids, "cash": total}
 
 
 ## Reputation still missing before event_id (a district boss race) can be challenged; 0 for every other event,
@@ -626,10 +660,32 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 			if b is String and DistrictCatalog.of_boss(b) > 0 and not passes.has(b):
 				passes.append(b)
 	out["boss_passes"] = passes
+	var paid_d: Array = []
+	if data.get("districts_paid") is Array:
+		for d: Variant in data["districts_paid"]:
+			var pid: int = int(d) if d is int or d is float else 0
+			if pid >= 1 and pid <= DistrictCatalog.count() and not paid_d.has(pid):
+				paid_d.append(pid)
+	out["districts_paid"] = paid_d
+	# An owned district without a valid count starts its count now: no defence race is due right after a load.
+	var clock: Dictionary = {}
+	var raw_clock: Dictionary = data["district_clock"] if data.get("district_clock") is Dictionary else {}
+	for id: int in districts:
+		clock[str(id)] = _as_int(raw_clock.get(str(id)), int(stats["races"]), 0, int(stats["races"]))
+	out["district_clock"] = clock
+	var paid_m: Array = []
+	if data.get("milestones_paid") is Array:
+		for m: Variant in data["milestones_paid"]:
+			if m is String and DistrictCatalog.milestone_cash(m) > 0 and not paid_m.has(m):
+				paid_m.append(m)
+	out["milestones_paid"] = paid_m
 	# A save from before city domination already won these bosses: it gets the conquest rewards once, on this load.
 	if _as_int(raw.get("version"), 0, 0, CURRENT_VERSION) < 5:
 		for id: int in districts:
 			_grant_district(out, id)
+	# Milestones are never paid here: a save from before milestone rewards has none marked paid, so the ones it has
+	# already reached are paid once at its first claim (city map or results), where the player sees it. A load
+	# never changes the cash of a save (test_goals, test_domination).
 	return out
 
 
@@ -712,6 +768,13 @@ func _migrate(raw: Dictionary) -> Dictionary:
 		data["boss_passes"] = passes5
 		data["xp"] = xp5
 		version = 5
+	# Version 6: district defence and milestone rewards. Every district the save owns has had its conquest reward
+	# (paid at the conquest, or by the version 5 step on this load), and its defence count starts at this load
+	# (_sanitize fills "district_clock"). Milestones already reached are paid once at the first claim. Nothing is removed.
+	if version < 6:
+		data["districts_paid"] = (data["owned_districts"] as Array).duplicate() if data.get("owned_districts") is Array else []
+		data.erase("district_clock")
+		version = 6
 	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
 	var career_m: Variant = data.get("career")
 	if career_m is Dictionary:
