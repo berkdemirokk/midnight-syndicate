@@ -27,7 +27,7 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "kestrel_vanta", "class": "super", "price": 45000, "rep": 1200, "rival": true},
 	{"id": "arden_havoc", "class": "muscle", "price": 16000, "rep": 400, "rival": true},
 	{"id": "kestrel_marten", "class": "sport", "price": 22000, "rep": 500, "rival": true},
-	{"id": "arden_ramjet", "class": "muscle", "price": 12000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_ramjet", "class": "street", "price": 12000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "arden_shaker", "class": "muscle", "price": 14000, "rep": 600, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_meridian", "class": "gt", "price": 28000, "rep": 700, "rival": true},
 	{"id": "noctra_sovereign", "class": "sport", "price": 20000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
