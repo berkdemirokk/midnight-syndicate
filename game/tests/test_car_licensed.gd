@@ -12,12 +12,6 @@ const CARS: Array[Dictionary] = [
 		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
 	},
 	{
-		"id": "noctra_tayfun", "scene": "res://vehicles/noctra_tayfun/noctra_tayfun.tscn",
-		"spec": "res://vehicles/specs/noctra_tayfun.tres", "name": "Noctra Cyclon",
-		"len": 4.335, "width": 2.027, "height": 1.259,  # source GLB bounding box (metres), widebody-drift-coupe.glb
-		"axle": 1.23, "front_r": 0.335, "rear_r": 0.35, "wheelbase": 2.46,
-	},
-	{
 		"id": "noctra_meridian", "scene": "res://vehicles/noctra_meridian/noctra_meridian.tscn",
 		"spec": "res://vehicles/specs/noctra_meridian.tres", "name": "Noctra Meridian",
 		"len": 4.783, "width": 2.075, "height": 1.327,  # source GLB bounding box (metres), grand-tourer.glb
