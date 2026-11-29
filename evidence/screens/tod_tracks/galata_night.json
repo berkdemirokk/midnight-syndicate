@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "galata_night",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 179,
+    "draw_calls_min": 136,
+    "driver": "vulkan",
+    "fps": 224.16,
+    "frame_ms_avg": 4.461,
+    "frame_ms_p95": 5.567,
+    "frame_ms_p99": 7.295,
+    "frames": 60,
+    "objects": 13489,
+    "os": "Windows",
+    "primitives": 333354,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 926.551,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ae753f251786bc6a1/evidence/screens/tod_tracks/galata_night.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

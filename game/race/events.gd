@@ -16,6 +16,7 @@ extends RefCounted
 const PODIUM_PLACES: int = 3
 const TRACK_MASLAK: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
 const TRACK_BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
+const TRACK_GALATA: String = "res://world/istanbul_galata/istanbul_galata.tscn"
 
 const EVENTS: Array[Dictionary] = [
 	# Showcase and first race: the Ortakoy coast at night, open from the first start ("open": true). One lap of about a
@@ -75,6 +76,11 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "pursuit_bogaz_survive", "tod": "night", "laps": 3, "skills": [0.94, 0.93, 0.92], "level": 3, "mult": 2.0, "survive_s": 150.0, "place": "bogaz", "track": TRACK_BOGAZ, "open": true, "pursuit": true},
 	{"id": "classic_cup", "tod": "day", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78], "level": 2, "mult": 1.5, "cls": "classic", "open": true},
 	{"id": "hatch_cup", "tod": "sunset", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78], "level": 2, "mult": 1.5, "cls": "hatch", "open": true},
+	# Karakoy - Galata (1.5 km: quay, tram street, tower square, cobbled bends). Open: outside the ladder, appended so
+	# old saves keep every unlock. The sprint runs ambient traffic and keeps the street pool, as wharf_sprint does.
+	{"id": "galata_sprint", "tod": "day", "laps": 1, "skills": [0.86, 0.84, 0.82], "level": 2, "mult": 1.5, "traffic": true, "cls": "street", "place": "galata", "track": TRACK_GALATA, "open": true},
+	{"id": "galata_circuit", "tod": "sunset", "laps": 3, "skills": [0.90, 0.88, 0.87, 0.85], "level": 2, "mult": 2.0, "cls": "street,muscle", "place": "galata", "track": TRACK_GALATA, "open": true},
+	{"id": "galata_night", "tod": "night", "laps": 2, "skills": [0.92, 0.90, 0.88, 0.86], "level": 3, "mult": 2.2, "cls": "muscle,sport,gt", "place": "galata", "track": TRACK_GALATA, "open": true},
 ]
 
 

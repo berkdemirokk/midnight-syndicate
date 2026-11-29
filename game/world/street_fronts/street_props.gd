@@ -21,6 +21,7 @@ const TREE_CELL_M: float = 120.0
 ## Per track flavour (each kind costs a draw per surface per cell: kept to the props that read at speed): share of shops with tables outside, planters, and the kerb-side props that fit the district.
 const FLAVOUR: Dictionary = {
 	"istanbul_bogaz": {"trees": true, "cafe": 0.35, "planter": 0.45, "kerb": ["trash_can", "fire_hydrant", "potted_plant", "utility_box"]},
+	"istanbul_galata": {"cafe": 0.3, "planter": 0.3, "kerb": ["trash_can", "utility_box", "wooden_crate", "fire_hydrant", "wooden_bench"]},
 	"istanbul_maslak": {"cafe": 0.12, "planter": 0.55, "kerb": ["trash_can", "utility_box_b", "fire_hydrant", "wooden_bench"]},
 	"city_01": {"cafe": 0.25, "planter": 0.25, "kerb": ["trash_can", "wooden_crate", "utility_box", "fire_hydrant"]},
 }

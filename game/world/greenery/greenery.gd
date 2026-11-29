@@ -54,6 +54,7 @@ const SPECIES: Dictionary = {
 const MIX: Dictionary = {
 	"bogaz": {"judas": 0.45, "cypress": 0.2, "plane": 0.35},
 	"maslak": {"street": 0.5, "plane": 0.5},
+	"galata": {"plane": 0.7, "cypress": 0.3},  # old stone quarter: planes and cypresses, no erguvan
 	"city": {"street": 1.0},
 }
 
@@ -227,6 +228,8 @@ func _mix_key() -> String:
 		return "bogaz"
 	if "maslak" in id:
 		return "maslak"
+	if "galata" in id:
+		return "galata"
 	return "city"
 
 

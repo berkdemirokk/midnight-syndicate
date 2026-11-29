@@ -11,7 +11,7 @@ extends RefCounted
 
 const BASE_META: StringName = &"grade_base"
 ## Track scene file name -> table key. Anything else (the development circuit, unknown tracks) is not graded.
-const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", "istanbul_bogaz": "bogaz"}
+const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", "istanbul_bogaz": "bogaz", "istanbul_galata": "bogaz"}
 ## Per track and hour. exposure, contrast and saturation multiply the environment's own values.
 ## ambient: rgb multiplier of the ambient light (the shadows, the street in shade); fog: the depth fog colour, mixed in by fog_mix.
 ## Every ambient multiplier stays at or under 1.2 (shade only: the sunlit faces are not multiplied) and luma_max is checked in the capture JSON.
