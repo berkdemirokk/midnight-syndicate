@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.999,
+  "luma_min": 0.0,
+  "name": "galata_night_square_floor",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 238,
+    "draw_calls_min": 190,
+    "driver": "vulkan",
+    "fps": 332.471,
+    "frame_ms_avg": 3.008,
+    "frame_ms_p95": 3.992,
+    "frame_ms_p99": 4.9,
+    "frames": 60,
+    "objects": 238,
+    "os": "Windows",
+    "primitives": 145713,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 991.513,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_night_square_floor.png",
+  "preset": "high",
+  "scenario": "galata_gate"
+}

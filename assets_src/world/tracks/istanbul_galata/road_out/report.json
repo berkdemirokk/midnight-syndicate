@@ -50,7 +50,7 @@
  "triangles_by_kind": {
   "decals": 464,
   "ground": 12738,
-  "markings": 6026,
+  "markings": 6044,
   "road": 20860,
   "sidewalk": 3652,
   "structure": 8940,
@@ -67,7 +67,7 @@
   "wall": 13,
   "water": 1
  },
- "triangles_total": 59136,
+ "triangles_total": 59154,
  "decals_placed": {
   "manholes": 24,
   "grates": 16

@@ -2,31 +2,31 @@
   "generator": "assets_src/world/tracks/istanbul_galata/build_tower.py",
   "lods": {
     "0": {
-      "tris": 9089,
+      "tris": 10233,
       "ao": {
         "landmark_tower_lod0": {
           "min": 0.35,
-          "mean": 0.724,
+          "mean": 0.725,
           "max": 1.0,
-          "loops": 17849,
-          "tris": 9089
+          "loops": 20185,
+          "tris": 10233
         }
       }
     },
     "1": {
-      "tris": 4433,
+      "tris": 5225,
       "ao": {
         "landmark_tower_lod1": {
           "min": 0.35,
-          "mean": 0.746,
+          "mean": 0.737,
           "max": 1.0,
-          "loops": 8733,
-          "tris": 4433
+          "loops": 10349,
+          "tris": 5225
         }
       }
     },
     "2": {
-      "tris": 1155,
+      "tris": 1403,
       "ao": null
     }
   }

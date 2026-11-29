@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 0.99,
+  "luma_max": 0.997,
   "luma_min": 0.0,
   "name": "galata_sunset_bank_street",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 315,
-    "draw_calls_min": 315,
+    "draw_calls": 344,
+    "draw_calls_min": 344,
     "driver": "vulkan",
-    "fps": 548.1,
-    "frame_ms_avg": 1.824,
-    "frame_ms_p95": 2.253,
-    "frame_ms_p99": 2.547,
+    "fps": 333.126,
+    "frame_ms_avg": 3.002,
+    "frame_ms_p95": 4.476,
+    "frame_ms_p99": 4.561,
     "frames": 60,
-    "objects": 315,
+    "objects": 344,
     "os": "Windows",
-    "primitives": 138649,
+    "primitives": 165722,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 903.058,
+    "video_mem_mb": 985.265,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ae753f251786bc6a1/evidence/screens/galata_gate/galata_sunset_bank_street.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_sunset_bank_street.png",
   "preset": "high",
   "scenario": "galata_gate"
 }

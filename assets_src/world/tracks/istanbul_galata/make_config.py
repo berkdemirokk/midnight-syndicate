@@ -26,12 +26,14 @@ r["prom_cp"] = [1, 5]
 r["piers"] = [{"cp": 3, "s": 10.0, "len": 34.0, "w": 7.0}]
 r["dist_names"] = ["Karakoy Rihtim", "Bankalar Caddesi", "Kule Meydani", "Yuksek Kaldirim", "Persembe Pazari"]
 r["dist_of_pt"] = [4, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4]
-r["start_cp"] = 2
-r["gate_cps"] = [4, 7, 10, 13]
-r["arrow_cp"] = 3
+# The grid stands on the cobbles before the tower square: the first frame of a race shows the tower over the open
+# square and the tram wires, not barriers and open water (start_cp 2, the quay, was the first build).
+r["start_cp"] = 9
+r["gate_cps"] = [11, 13, 3, 6]
+r["arrow_cp"] = 10
 r["zebra"] = [[3, 55.0], [7, 25.0]]
 r["lap_range"] = [1400.0, 1750.0]
-r["qa"]["start_label"] = [200.0, 200.0]
+r["qa"]["start_label"] = [-160.0, -60.0]
 L = c["layout"]
 L["out_dir"] = "assets_src/world/tracks/istanbul_galata/layout_out"
 L["seed"] = 20261129
@@ -41,12 +43,15 @@ L["district_names"] = {str(i): n for i, n in enumerate(r["dist_names"])}
 # Pools pick the look: bld_market gets the brick apartment pictures, the wooden rows and the yali get the bay-window
 # pictures (PhotoFronts.SETS["istanbul_galata"]). The kit warehouses (bld_waterfront) were tried on the quay and read
 # as plain boxes beside the start grid, so the quay is brick apartments too.
+# Second pass: the wooden bay-window rows (the Ortakoy pictures) stay only around the tower square and on part of the
+# cobbled bends; the quay, the market and the bank street are brick and stone blocks (market and neon-sign pictures,
+# and the modern office pictures on the yali slots of the bank street).
 L["bld_pool"] = {
-    "0": ["bld_market_02_b", "bld_market_02_a", "bld_ahsap_row_c", "bld_market_01_a", "bld_market_02_a", "bld_ahsap_row_b"],
-    "1": ["bld_ahsap_row_c", "bld_market_02_b", "bld_ahsap_row_b", "bld_market_02_a", "bld_yali_c"],
-    "2": ["bld_ahsap_row_a", "bld_ahsap_row_b", "bld_yali_c", "bld_ahsap_row_c"],
-    "3": ["bld_market_02_a", "bld_ahsap_row_b", "bld_market_01_a", "bld_ahsap_row_a"],
-    "4": ["bld_market_02_b", "bld_market_01_b", "bld_market_02_a", "bld_ahsap_row_c"],
+    "0": ["bld_market_02_b", "bld_market_02_a", "bld_market_01_a", "bld_yali_c", "bld_market_01_b"],
+    "1": ["bld_yali_c", "bld_market_02_b", "bld_yali_c", "bld_market_02_a", "bld_market_01_a"],
+    "2": ["bld_ahsap_row_a", "bld_ahsap_row_b", "bld_market_01_b", "bld_ahsap_row_c"],
+    "3": ["bld_market_02_a", "bld_ahsap_row_b", "bld_market_01_a", "bld_market_01_b"],
+    "4": ["bld_market_02_b", "bld_market_01_b", "bld_market_02_a", "bld_market_01_a"],
 }
 L["tram"] = {"asset": "tram_rail_segment", "cps": [5, 9], "u": 2.3, "step_m": 12.0}
 L["plaza"] = [
@@ -54,6 +59,6 @@ L["plaza"] = [
     {"cp": 4, "s": 20, "side": "left", "off": 11.4, "asset": "fish_cart", "y": 0.15, "face": "road"},
 ]
 L["skylines"] = []
-L["no_build"] = [{"side": "right", "s": [1012.0, 1152.0]}]  # the tower square: the landmark stands 38 m right of s 1080
+L["no_build"] = [{"side": "right", "s": [935.0, 1152.0]}]  # the tower square: the landmark stands 38 m right of s 1080
 json.dump(c, open(os.path.join(CFG, "istanbul_galata.json"), "w", encoding="utf-8"), indent=2)
 print("wrote configs/istanbul_galata.json")

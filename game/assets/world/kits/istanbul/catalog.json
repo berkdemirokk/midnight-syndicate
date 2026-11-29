@@ -499,11 +499,11 @@
    "file": "prop_tram_rail_segment.glb",
    "size": [
     12.007,
-    6.68,
-    4.32
+    6.615,
+    4.25
    ],
-   "tris": 1476,
-   "lod1_tris": 442,
+   "tris": 1548,
+   "lod1_tris": 464,
    "lod1_file": "prop_tram_rail_segment_lod1.glb",
    "collider_tris": 0,
    "materials": [

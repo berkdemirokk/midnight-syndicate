@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "galata_day_tower_square_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 162,
+    "draw_calls_min": 159,
+    "driver": "vulkan",
+    "fps": 54.156,
+    "frame_ms_avg": 18.465,
+    "frame_ms_p95": 25.29,
+    "frame_ms_p99": 31.571,
+    "frames": 60,
+    "objects": 162,
+    "os": "Windows",
+    "primitives": 142082,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 570.684,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_day_tower_square_low.png",
+  "preset": "low",
+  "scenario": "galata_gate"
+}

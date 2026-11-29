@@ -55,8 +55,13 @@ func test_district_table_matches_the_event_catalog() -> void:
 		check(EventCatalog.is_boss(boss) and EventCatalog.chapter_of(boss) == d, "district %d boss closes chapter %d" % [d, d])
 		check(not DistrictCatalog.qualifiers(d).is_empty(), "district %d has qualification races" % d)
 		check(not DistrictCatalog.qualifiers(d).has(boss), "district %d: the boss is not its own qualifier" % d)
-		check(DistrictCatalog.rep_needed(d) > last_rep, "district %d needs more reputation than the one before" % d)
-		last_rep = DistrictCatalog.rep_needed(d)
+		if d <= DistrictCatalog.MAIN_DISTRICTS:
+			check(DistrictCatalog.rep_needed(d) > last_rep, "district %d needs more reputation than the one before" % d)
+			last_rep = DistrictCatalog.rep_needed(d)
+		else:  # a side district: more than the district its route leaves, and every qualifier is a real open event
+			check(DistrictCatalog.rep_needed(d) > DistrictCatalog.rep_needed(DistrictCatalog.route_from(d)), "side district %d needs more reputation than the district it branches from" % d)
+			for q: String in DistrictCatalog.qualifiers(d):
+				check(EventCatalog.is_open(q) and DistrictCatalog.of_event(q) == d, "side district %d qualifier is an open event of its own: %s" % [d, q])
 		for key: String in [DistrictCatalog.name_key(d), DistrictCatalog.crew_key(d), DistrictCatalog.leader_key(d)]:
 			check(I18n.has_key(key), "text key exists: " + key)
 			for lang: String in ["tr", "en"]:

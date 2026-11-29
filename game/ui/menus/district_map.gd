@@ -27,7 +27,7 @@ const LEVEL_W: float = 340.0
 const NODE_R: float = 34.0
 const MILESTONE_COLS: int = 4
 ## Node centres as fractions of the map panel: the bay in the south-west, up the strait to the towers, then the crown.
-const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64)]
+const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.24, 0.22)]  ## Galata (5): the near shore, north of the strait mouth
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
 const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0.58, 0.34), Vector2(0.80, 0.50), Vector2(1.0, 0.58), Vector2(1.0, 0.92), Vector2(0.72, 0.74), Vector2(0.46, 0.60)]
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
@@ -53,9 +53,9 @@ class MapPanel:
 		draw_colored_polygon(water, DistrictMap.WATER_COL)
 		var n: int = DistrictCatalog.count()
 		var r: float = MSTheme.px(DistrictMap.NODE_R)
-		for d: int in range(1, n):  # the route: gold where the player holds the district it leaves
-			var held: bool = GameState.owns_district(d)
-			draw_line(DistrictMap.NODE_AT[d - 1] * size, DistrictMap.NODE_AT[d] * size, MSTheme.GOLD if held else MSTheme.BORDER, 3.0 if held else 2.0, true)
+		for d: int in range(2, n + 1):  # the route into each district: gold where the player holds the district it leaves
+			var held: bool = GameState.owns_district(DistrictCatalog.route_from(d))
+			draw_line(DistrictMap.NODE_AT[DistrictCatalog.route_from(d) - 1] * size, DistrictMap.NODE_AT[d - 1] * size, MSTheme.GOLD if held else MSTheme.BORDER, 3.0 if held else 2.0, true)
 		var num_font: Font = MSTheme.font("display")
 		var name_font: Font = MSTheme.font("bold")
 		for d: int in range(1, n + 1):
@@ -333,7 +333,10 @@ static func reward_text(district: int) -> String:
 	var parts: PackedStringArray = [RaceHUD.money(int(info.get("cash", 0)))]
 	if info.has("car"):
 		parts.append(RecordsScreen.car_name(str(info["car"])))
-	parts.append(I18n.t(DistrictCatalog.name_key(district + 1)) if district < DistrictCatalog.count() else I18n.t("district.reward_city"))
+	if DistrictCatalog.opens(district) > 0:
+		parts.append(I18n.t(DistrictCatalog.name_key(DistrictCatalog.opens(district))))
+	elif district == DistrictCatalog.MAIN_DISTRICTS:
+		parts.append(I18n.t("district.reward_city"))
 	return " · ".join(parts)
 
 

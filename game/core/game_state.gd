@@ -6,7 +6,7 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 6
+const CURRENT_VERSION: int = 7
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
 const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
@@ -68,6 +68,7 @@ func default_profile() -> Dictionary:
 		"owned_districts": [],  ## DistrictCatalog ids the player conquered (boss race won), in conquest order
 		"boss_passes": [],  ## boss races that were open before the reputation gate existed (set by _migrate): they stay open
 		"districts_paid": [],  ## districts whose conquest reward was paid: a district lost and retaken pays nothing again
+		"milestone_grants": [],  ## milestone ids a save reached under an older catalog (_migrate): they stay reached
 		"district_clock": {},  ## district id (as text) -> stats.races when it was taken or last defended (DistrictCatalog.DEFENCE_AFTER_RACES)
 		"milestones_paid": [],  ## DistrictCatalog milestone ids whose cash was paid
 		"goals": _default_goals(),
@@ -404,6 +405,8 @@ func is_event_unlocked(event_id: String) -> bool:
 	# A district boss takes the challenge only from a driver with the district's reputation (DistrictCatalog "rep").
 	if boss_rep_missing(event_id) > 0:
 		return false
+	if DistrictCatalog.qualifiers_missing(event_id) > 0:  # a side district's boss: a podium in each of its races first
+		return false
 	var gate: String = EventCatalog.unlock_gate(event_id)
 	if not gate.is_empty():
 		return event_stars(gate) >= 1
@@ -679,6 +682,12 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 			if m is String and DistrictCatalog.milestone_cash(m) > 0 and not paid_m.has(m):
 				paid_m.append(m)
 	out["milestones_paid"] = paid_m
+	var grants: Array = []
+	if data.get("milestone_grants") is Array:
+		for m: Variant in data["milestone_grants"]:
+			if m is String and DistrictCatalog.milestone_cash(m) > 0 and not grants.has(m):
+				grants.append(m)
+	out["milestone_grants"] = grants
 	# A save from before city domination already won these bosses: it gets the conquest rewards once, on this load.
 	if _as_int(raw.get("version"), 0, 0, CURRENT_VERSION) < 5:
 		for id: int in districts:
@@ -775,6 +784,13 @@ func _migrate(raw: Dictionary) -> Dictionary:
 		data["districts_paid"] = (data["owned_districts"] as Array).duplicate() if data.get("owned_districts") is Array else []
 		data.erase("district_clock")
 		version = 6
+	# Version 7: Galata is the fifth district. A save that held all four districts of the older catalog had reached
+	# "rule the city": it keeps the milestone (paid or still to claim) although the catalog now counts five.
+	if version < 7:
+		var owned7: Variant = data.get("owned_districts")
+		if owned7 is Array and (owned7 as Array).size() >= DistrictCatalog.MAIN_DISTRICTS:
+			data["milestone_grants"] = ["district_all"]
+		version = 7
 	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
 	var career_m: Variant = data.get("career")
 	if career_m is Dictionary:
