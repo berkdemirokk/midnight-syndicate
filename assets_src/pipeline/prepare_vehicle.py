@@ -249,9 +249,11 @@ def bake_part_ao(buckets):
     return out
 
 
-def load_source(path):
+def load_source(path, weld=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=path)
+    # weld ("merge_vertices" in the config): glTF splits a vertex at every UV seam and hard edge, and a collapse on
+    # split vertices tears the body open along those lines (holes all over a dense sub-D body at ratio 0.1)
+    bpy.ops.import_scene.gltf(filepath=path, merge_vertices=weld)
     for o in list(bpy.data.objects):
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
@@ -324,6 +326,11 @@ def add_plate(cfg):
     ys = [v.co.y for o in bpy.data.objects for v in o.data.vertices]
     y = max(ys) + 0.01
     hw, z0, z1 = 0.26, 0.42, 0.54
+    if isinstance(cfg["add_plate"], dict):  # {"z": [z0, z1]}: laid on the tail at that height by a ray from behind
+        z0, z1 = cfg["add_plate"]["z"]
+        hit = _body_tree().ray_cast(Vector((0.0, 10.0, (z0 + z1) / 2)), Vector((0.0, -1.0, 0.0)))[0]
+        if hit is not None:
+            y = hit.y + 0.012
     me = bpy.data.meshes.new("Plate_Added")
     me.from_pydata([(-hw, y, z0), (hw, y, z0), (hw, y, z1), (-hw, y, z1)], [], [(0, 3, 2, 1)])
     me.materials.append(bpy.data.materials.new("Plate_Added"))
@@ -372,6 +379,68 @@ def add_tail_bar(cfg):
     bm.to_mesh(me); bm.free()
 
 
+def _body_tree():
+    verts, polys = [], []
+    for o in bpy.data.objects:
+        if o.name.startswith("Wheel_"):
+            continue
+        base = len(verts)
+        verts += [v.co.copy() for v in o.data.vertices]
+        polys += [tuple(base + i for i in f.vertices) for f in o.data.polygons]
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def _add_mesh(name, verts, faces):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.materials.append(bpy.data.materials.new(name))
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
+
+
+def add_floor(cfg):
+    """config add_floor: {"z": height}: a closed floor pan between the axles (material Floor_Added -> M_Trim, node
+    underbody) for a concept source that is open underneath: the road mirror and low cameras see no hole."""
+    c = wheel_centres()
+    hx = min(abs(c[w][0].x) for w in WHEELS) - 0.18
+    y0 = min(c[w][0].y for w in WHEELS) - 0.55
+    y1 = max(c[w][0].y for w in WHEELS) + 0.55
+    z = cfg["add_floor"].get("z", 0.14)
+    _add_mesh("Floor_Added", [(-hx, y0, z), (hx, y0, z), (hx, y1, z), (-hx, y1, z)], [(0, 3, 2, 1)])  # faces the road
+
+
+def add_exhaust(cfg):
+    """config add_exhaust: {"x": half spacing, "z": height, "r": radius}: two tail pipe tips set into the tail (the tail
+    is +Y here), material Exhaust_Added -> M_Chrome, node exhaust. Also fills tail_pipes (the nitro flame markers)."""
+    c = cfg["add_exhaust"]
+    tree = _body_tree()
+    r, zc, n = c.get("r", 0.045), c["z"], 12
+    pipes = []
+    for i, x in enumerate((-c["x"], c["x"])):
+        hit = tree.ray_cast(Vector((x, 10.0, zc)), Vector((0.0, -1.0, 0.0)))[0]
+        if hit is None:
+            hit = Vector((x, max(v.co.y for o in bpy.data.objects for v in o.data.vertices) - 0.1, zc))
+        ya, yb = hit.y - 0.12, hit.y + 0.05
+        ring = [(math.cos(TAU * k / n) * r, math.sin(TAU * k / n) * r) for k in range(n)]
+        verts = [(x + a, ya, zc + b) for a, b in ring] + [(x + a, yb, zc + b) for a, b in ring]
+        verts += [(x + a * 0.8, yb, zc + b * 0.8) for a, b in ring] + [(x + a * 0.8, ya, zc + b * 0.8) for a, b in ring]
+        faces = []
+        for k in range(n):
+            j = (k + 1) % n
+            faces += [(k, j, n + j, n + k), (n + k, n + j, 2 * n + j, 2 * n + k), (2 * n + k, 2 * n + j, 3 * n + j, 3 * n + k)]
+        _add_mesh("Exhaust_Added" if i == 0 else "Exhaust_Added.%d" % i, verts, faces)
+        pipes.append([x, zc, -yb])
+    for o in bpy.data.objects:  # one material name for both tips
+        if o.name.startswith("Exhaust_Added"):
+            o.data.materials[0].name = "Exhaust_Added" if o.name == "Exhaust_Added" else o.data.materials[0].name
+            o.data.materials.clear()
+            o.data.materials.append(bpy.data.materials["Exhaust_Added"])
+    cfg["tail_pipes"] = pipes
+
+
+TAU = math.pi * 2.0
+ADDED_MATERIALS = {"Floor_Added": ("M_Trim", "underbody"), "Exhaust_Added": ("M_Chrome", "exhaust"), "TailBar_Added": ("M_LightRear", None), "Plate_Added": ("M_Plate", None), "Brake_Added": ("M_BrakeDisc", None)}
+
+
 def add_brakes(cfg):
     """config add_brakes: a flat disc on the outboard face of each source wheel (material Brake_Added -> M_BrakeDisc),
     for a source with no brake parts (vintage drum cars). The engine needs brake_FL..brake_RR nodes; a disc inside the
@@ -386,6 +455,8 @@ def add_brakes(cfg):
         r = (mx[2] - mn[2]) / 2 * 0.62
         sx = 1.0 if cx > 0 else -1.0
         x = (mx[0] if sx > 0 else mn[0]) - sx * 0.02
+        if isinstance(cfg["add_brakes"], dict) and cfg["add_brakes"].get("mid"):  # modern open-spoke wheel: behind the spokes
+            x, r = cx - sx * 0.02, r * 0.85
         base = len(verts)
         verts.append((x, cy, cz))
         for k in range(16):
@@ -431,13 +502,17 @@ def scale_lenses(cfg):
 
 
 def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
-    load_source(src)
+    load_source(src, bool(cfg.get("merge_vertices")))
     if cfg.get("add_plate"):
         add_plate(cfg)
     if cfg.get("add_brakes"):
         add_brakes(cfg)
     if cfg.get("add_tail_bar"):
         add_tail_bar(cfg)
+    if cfg.get("add_floor"):
+        add_floor(cfg)
+    if cfg.get("add_exhaust"):
+        add_exhaust(cfg)
     if cfg.get("lens_scale"):
         scale_lenses(cfg)
     centres = wheel_centres()
@@ -454,6 +529,10 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
     by_obj_mat = dict(cfg.get("by_object_material", {}))
     by_obj_mat.update(cfg.get("by_object_material_lod%d" % level, {}))
     mats_map = dict(cfg["materials"])
+    for added, (mat, node) in ADDED_MATERIALS.items():  # parts the add_* steps made: no config line needed
+        mats_map.setdefault(added, mat)
+        if node:
+            nodes_map.setdefault(added, node)
     mats_map.update(cfg.get("materials_lod%d" % level, {}))  # fewer surfaces at the far LODs
     mats_by_obj = dict(cfg.get("materials_by_object", {}))  # "Object|SourceMaterial": engine material, when it differs
     mats_by_obj.update(cfg.get("materials_by_object_lod%d" % level, {}))
@@ -617,6 +696,8 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
         ratio = dec.get(ob.name, dec.get(kind, 1.0))
         if ratio < 1.0 and len(ob.data.polygons) > 0:
             before = BVHTree.FromPolygons([v.co.copy() for v in ob.data.vertices], [tuple(p.vertices) for p in ob.data.polygons])
+            ob.data.calc_loop_triangles()
+            want = len(ob.data.loop_triangles) * ratio
             bpy.context.view_layer.objects.active = ob
             mod = ob.modifiers.new("dec", "DECIMATE")
             mod.decimate_type = "COLLAPSE"
@@ -624,6 +705,17 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             mod.use_symmetry = not ob.name.startswith(("wheel_", "brake_"))  # symmetry collapse left wheel_RL invalid
             mod.symmetry_axis = "X"
             bpy.ops.object.modifier_apply(modifier=mod.name)
+            # "decimate_retry": a dense source in many panels stalls far above the ratio (7861 of 3000 triangles
+            # wanted on a 327k body); collapse again toward the same target, three times at most.
+            for _ in range(3 if cfg.get("decimate_retry") else 0):
+                ob.data.calc_loop_triangles()
+                now = len(ob.data.loop_triangles)
+                if now <= want * 1.12:
+                    break
+                mod = ob.modifiers.new("dec", "DECIMATE")
+                mod.decimate_type = "COLLAPSE"
+                mod.ratio = want / now
+                bpy.ops.object.modifier_apply(modifier=mod.name)
             moved = pull_back_strays(ob, before)
             if moved:
                 strays[ob.name] = moved

@@ -71,6 +71,8 @@ var _msg_key: String = ""
 var _msg_error: bool = false
 var _car_name: Label
 var _car_class: Label
+var _spec_line: Label
+var _tagline: Label
 var _class_badge: Label
 var _chip_box: PanelContainer
 var _chip: Label
@@ -342,6 +344,13 @@ func _build_identity(ins: Vector4) -> void:
 	_car_class.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	class_row.add_child(_car_class)
 	col.add_child(class_row)
+	# the car's own numbers (SpecSheet: power from its force curve, measured 0-100, weight, the engine the audio plays)
+	_spec_line = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.PEARL)
+	col.add_child(_spec_line)
+	_tagline = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.STEEL)
+	_tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tagline.custom_minimum_size = Vector2(MSTheme.px(LEFT_W), 0.0)
+	col.add_child(_tagline)
 	_chip_box = PanelContainer.new()
 	_chip_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_chip = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.PEARL)
@@ -1038,6 +1047,10 @@ func get_message() -> String:
 func _refresh_car(state: Dictionary) -> void:
 	var id: String = str(state.get("car_id", ""))
 	_car_class.text = GarageText.t("garage.class_" + str(state.get("class", "street")))
+	_spec_line.text = str(state.get("spec_line", ""))
+	_tagline.text = str(state.get("tagline", ""))
+	_tagline.visible = _tagline.text != ""
+	_hint.visible = _spec_line.text == ""  # the spec line takes the hint's row: the stat block must stay clear of the car strip
 	_class_badge.text = str(CLASS_LETTER.get(str(state.get("class", "street")), "S"))
 	var status: Array = _status(id, false)
 	var ink: Color = status[1] as Color

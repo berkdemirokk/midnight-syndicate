@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "menu_kestrel_revenant",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 113,
+    "draw_calls_min": 113,
+    "driver": "vulkan",
+    "fps": 418.229,
+    "frame_ms_avg": 2.391,
+    "frame_ms_p95": 2.428,
+    "frame_ms_p99": 2.493,
+    "frames": 60,
+    "objects": 371,
+    "os": "Windows",
+    "primitives": 219410,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 580.97,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/quality_gate/menu_kestrel_revenant.png",
+  "preset": "high",
+  "scenario": "quality_gate"
+}

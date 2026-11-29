@@ -86,7 +86,10 @@ PIPELINE_PLATES = {"kestrel_vanta": "34 KV 517", "arden_havoc": "34 AH 208",
                    "noctra_volta": "34 NV 901", "noctra_sovereign": "34 NS 903", "noctra_titan": "34 NT 905",
                    "bosfor_kartal": "34 KR 141", "bosfor_lale": "34 BA 616", "bosfor_galata": "34 GT 304",
                    "bosfor_moda": "34 MA 211", "bosfor_pera": "34 TR 459", "bosfor_sahil": "34 SH 528",
-                   "kestrel_apex": "34 KA 700"}
+                   "kestrel_apex": "34 KA 700",
+                   "kestrel_strike": "34 KS 025",
+                   "noctra_azure": "34 NA 049", "kestrel_revenant": "34 KR 050",
+                   "bosfor_vali": "34 BV 112", "kestrel_lynx": "34 KY 820", "noctra_regent": "34 NR 029"}
 PLATE_DIRS = {"atmaca_modified": "bosfor_atmaca"}  # cars whose asset folder is not named after the car id
 for car, number in PIPELINE_PLATES.items():
     d = os.path.join(ROOT, "game", "assets", "vehicles", PLATE_DIRS.get(car, car))

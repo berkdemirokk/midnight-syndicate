@@ -1,0 +1,369 @@
+[
+ {
+  "id": "bosfor_vali",
+  "dir": "sedan",
+  "src_root": "assets_src/third_party/sketchfab_ccby/",
+  "name": "Bosfor Vali",
+  "title": "Generic Sedan Car",
+  "plate": "34 BV 112",
+  "rules": [
+   [
+    "Car_Paint",
+    "M_Paint"
+   ],
+   [
+    "car-body",
+    "M_Paint"
+   ],
+   [
+    "car-bottom",
+    "M_Trim"
+   ],
+   [
+    "mechanics",
+    "M_Trim"
+   ],
+   [
+    "engine",
+    "M_Trim"
+   ],
+   [
+    "interior",
+    "M_Interior"
+   ],
+   [
+    "media",
+    "M_Interior"
+   ],
+   [
+    "Metal-dark",
+    "M_Trim"
+   ],
+   [
+    "black-metal",
+    "M_Trim"
+   ],
+   [
+    "suspension",
+    "M_BrakeDisc"
+   ],
+   [
+    "tire",
+    "M_Tire"
+   ],
+   [
+    "Glass_ext",
+    "M_Glass"
+   ],
+   [
+    "Plastic",
+    "M_Trim"
+   ],
+   [
+    "wipers",
+    "M_Trim"
+   ],
+   [
+    "MetalStainless",
+    "M_Chrome"
+   ],
+   [
+    "wheel-brake-disc",
+    "M_Rim"
+   ],
+   [
+    "Headlight_Metal",
+    "M_Chrome"
+   ],
+   [
+    "Metal_-_Chrome",
+    "M_Chrome"
+   ],
+   [
+    "mirror",
+    "M_Chrome"
+   ],
+   [
+    "Glass_-_Red",
+    "M_LightRear"
+   ],
+   [
+    "Glass_-_Clear_-_Bumps",
+    "M_LightFront"
+   ],
+   [
+    "Glass_-_Clear_-_Ridged",
+    "M_LightFront"
+   ],
+   [
+    "Glass_-_Clear",
+    "M_Lens"
+   ],
+   [
+    "Metal_-_Black",
+    "M_Trim"
+   ],
+   [
+    "honeycomb",
+    "M_Trim"
+   ],
+   [
+    "front-grille",
+    "M_Trim"
+   ],
+   [
+    "Rubber",
+    "M_Trim"
+   ]
+  ],
+  "ingest": {
+   "wheel_objects": [
+    "DEF-Wheel"
+   ],
+   "wheel_materials": [],
+   "axle_materials": [
+    "tire-low"
+   ],
+   "unsubdivide_above": 0
+  },
+  "copyright": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0, modified",
+  "config": {
+   "nodes": {
+    "car-bottom": "underbody",
+    "engine": "drop"
+   }
+  }
+ },
+ {
+  "id": "kestrel_lynx",
+  "dir": "coupe",
+  "src_root": "assets_src/third_party/sketchfab_ccby/",
+  "name": "Kestrel Lynx",
+  "title": "Generic Sport Coupe Car",
+  "plate": "34 KY 820",
+  "rules": [
+   [
+    "Car_Paint",
+    "M_Paint"
+   ],
+   [
+    "car-body",
+    "M_Paint"
+   ],
+   [
+    "car-bottom",
+    "M_Trim"
+   ],
+   [
+    "mechanics",
+    "M_Trim"
+   ],
+   [
+    "engine",
+    "M_Trim"
+   ],
+   [
+    "interior",
+    "M_Interior"
+   ],
+   [
+    "media",
+    "M_Interior"
+   ],
+   [
+    "Metal-dark",
+    "M_Trim"
+   ],
+   [
+    "black-metal",
+    "M_Trim"
+   ],
+   [
+    "suspension",
+    "M_BrakeDisc"
+   ],
+   [
+    "tire",
+    "M_Tire"
+   ],
+   [
+    "Glass_ext",
+    "M_Glass"
+   ],
+   [
+    "Plastic",
+    "M_Trim"
+   ],
+   [
+    "wipers",
+    "M_Trim"
+   ],
+   [
+    "MetalStainless",
+    "M_Chrome"
+   ],
+   [
+    "wheel-brake-disc",
+    "M_Rim"
+   ],
+   [
+    "Headlight_Metal",
+    "M_Chrome"
+   ],
+   [
+    "Metal_-_Chrome",
+    "M_Chrome"
+   ],
+   [
+    "mirror",
+    "M_Chrome"
+   ],
+   [
+    "Glass_-_Red",
+    "M_LightRear"
+   ],
+   [
+    "Glass_-_Clear_-_Bumps",
+    "M_LightFront"
+   ],
+   [
+    "Glass_-_Clear_-_Ridged",
+    "M_LightFront"
+   ],
+   [
+    "Glass_-_Clear",
+    "M_Lens"
+   ],
+   [
+    "Metal_-_Black",
+    "M_Trim"
+   ],
+   [
+    "honeycomb",
+    "M_Trim"
+   ],
+   [
+    "front-grille",
+    "M_Trim"
+   ],
+   [
+    "Rubber",
+    "M_Trim"
+   ]
+  ],
+  "ingest": {
+   "wheel_objects": [
+    "wheel-full"
+   ],
+   "wheel_materials": [],
+   "axle_materials": [
+    "tire-low.001"
+   ],
+   "drop_materials": [
+    "<none>"
+   ],
+   "unsubdivide_above": 0
+  },
+  "copyright": "\"Generic Sport Coupe Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0, modified",
+  "config": {
+   "nodes": {
+    "mechanics": "underbody"
+   }
+  }
+ },
+ {
+  "id": "noctra_regent",
+  "dir": "gourami",
+  "src_root": "assets_src/third_party/sketchfab_ccby/",
+  "name": "Noctra Regent",
+  "title": "Gourami - Luxury Saloon",
+  "plate": "34 NR 029",
+  "rules": [
+   [
+    "Paint",
+    "M_Paint"
+   ],
+   [
+    "Glass",
+    "M_Glass"
+   ],
+   [
+    "Tire",
+    "M_Tire"
+   ],
+   [
+    "MatteBlack",
+    "M_Interior"
+   ],
+   [
+    "Chrome",
+    "M_Chrome"
+   ],
+   [
+    "BlackWheel",
+    "M_Rim"
+   ],
+   [
+    "SilverWheel",
+    "M_Rim"
+   ],
+   [
+    "GlossBlack",
+    "M_Trim"
+   ],
+   [
+    "BrakeDisc",
+    "M_BrakeDisc"
+   ],
+   [
+    "Mesh",
+    "M_Trim"
+   ],
+   [
+    "Caliper",
+    "M_Caliper"
+   ],
+   [
+    "LightGlass",
+    "M_Lens"
+   ],
+   [
+    "material",
+    "M_LightFront"
+   ],
+   [
+    "IndicatorLED",
+    "M_LightFront"
+   ],
+   [
+    "RearL",
+    "M_LightRear"
+   ]
+  ],
+  "ingest": {
+   "nose": "+Y",
+   "wheel_objects": [],
+   "wheel_materials": [
+    "Tire",
+    "BlackWheel",
+    "SilverWheel",
+    "BrakeDisc",
+    "Caliper"
+   ],
+   "axle_materials": [
+    "Tire"
+   ],
+   "drop_materials": [
+    "Background",
+    "FloorChrome",
+    "FloorColour",
+    "FloorTiles",
+    "Logo",
+    "NumberPlateF",
+    "NumberPlateR"
+   ],
+   "unsubdivide_above": 0
+  },
+  "copyright": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0, modified"
+ }
+]

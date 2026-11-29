@@ -8,12 +8,16 @@ Config (paths relative to the repo root):
   source        downloaded file
   out           normalised GLB (the vehicle config's source_file)
   wheels        {"Wheel_FL": [name prefixes or parent names], ...}: every mesh under or matching them joins that wheel
+  wheel_materials / wheel_objects   instead of wheels, for sources merged by material (all four tyres in one mesh):
+                faces whose material name starts with one of wheel_materials, or whose object path contains one of
+                wheel_objects, are wheel faces; they are split into the four wheels by side and by front/rear
   nose          "-Y" (default), "+Y", "+X" or "-X": where the nose points after import
   length_m      optional: uniform scale so the car is this long
   drop          optional: object name prefixes to delete (logos, ground planes, cameras' props)
   drop_materials optional: material names whose faces are deleted
   axle_materials optional: material names whose vertices find the axle (default: all wheel vertices)
   decimate_objects optional: {object name part: collapse ratio} for over-dense small parts
+  unsubdivide_above optional: triangle count; a denser object loses subdivision levels (sub-D bodies exported dense)
 Prints INGEST_REPORT {json}: size, wheel centres and radii, triangles and area per material.
 """
 import bpy
@@ -81,6 +85,70 @@ def bake_meshes():
     return out
 
 
+def split_wheels(items, mats, names):
+    """Wheel faces (by material prefix or object path) cut out of their meshes and sorted into the four wheels by the
+    side of the car and by front/rear (nose is -Y here). Returns {"Wheel_FL": [objects], ...}."""
+    import bmesh
+    def wheel_slots(ob, chain):
+        whole = any(k in n for n in chain for k in names)
+        return {i for i, m in enumerate(ob.data.materials) if whole or (m and m.name.startswith(tuple(mats)))}
+    ys = [f.center.y for ob, chain in items for f in ob.data.polygons if f.material_index in wheel_slots(ob, chain)]
+    if not ys:
+        raise SystemExit("no wheel faces: check wheel_materials / wheel_objects")
+    mid = (min(ys) + max(ys)) / 2
+    out = {k: [] for k in ("Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR")}
+    for ob, chain in items:
+        slots = wheel_slots(ob, chain)
+        if not slots:
+            continue
+        key = lambda f: ("Wheel_" + ("F" if f.calc_center_median().y < mid else "R") + ("L" if f.calc_center_median().x > 0.0 else "R")) if f.material_index in slots else None
+        for w in out:
+            me = ob.data.copy()
+            bm = bmesh.new(); bm.from_mesh(me)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if key(f) != w], context="FACES")
+            n = len(bm.faces)
+            bm.to_mesh(me); bm.free()
+            if n:
+                part = bpy.data.objects.new(w + "_part", me)
+                bpy.context.scene.collection.objects.link(part)
+                out[w].append(part)
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in slots], context="FACES")
+        left = len(bm.faces)
+        bm.to_mesh(ob.data); bm.free()
+        if not left:
+            bpy.data.objects.remove(ob, do_unlink=True)
+    return out
+
+
+def unsubdivide(ob, limit):
+    """A sub-D body exported at a high level (100k triangles a panel): weld, pair the triangles back into quads and take
+    subdivision levels off until the object is under `limit` triangles (two levels at most). Clean, unlike a collapse
+    at ratio 0.1, which folds triangles over and leaves holes. Returns [triangles before, after]."""
+    import bmesh
+    ob.data.calc_loop_triangles()
+    first = now = len(ob.data.loop_triangles)
+    for _ in range(2):
+        if now <= limit:
+            break
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bmesh.ops.join_triangles(bm, faces=bm.faces, angle_face_threshold=3.2, angle_shape_threshold=3.2)
+        bm.to_mesh(ob.data); bm.free()
+        mod = ob.modifiers.new("un", "DECIMATE")
+        mod.decimate_type = "UNSUBDIV"
+        mod.iterations = 2
+        with bpy.context.temp_override(active_object=ob, object=ob):
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        ob.data.calc_loop_triangles()
+        if len(ob.data.loop_triangles) >= now * 0.9:  # not a subdivision grid: leave it to the collapse
+            break
+        now = len(ob.data.loop_triangles)
+    for p in ob.data.polygons:
+        p.use_smooth = True
+    return [first, now]
+
+
 def join(obs, name):
     with bpy.context.temp_override(active_object=obs[0], selected_editable_objects=obs, selected_objects=obs):
         bpy.ops.object.join()
@@ -115,12 +183,22 @@ def main():
     cfg = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
     load(rel(cfg["source"]))
     items = bake_meshes()
+    spin = Matrix.Rotation(NOSE_TO_MINUS_Y[cfg.get("nose", "-Y")], 4, "Z")
+    for ob, _chain in items:
+        ob.data.transform(spin)
     drop = tuple(cfg.get("drop", []))
     wheels = {k: [] for k in ("Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR")}
+    kept = []
+    unsub = {}
     for ob, chain in items:
         if drop and any(n.startswith(drop) for n in chain):
             bpy.data.objects.remove(ob, do_unlink=True)
             continue
+        kept.append((ob, chain))
+        if cfg.get("unsubdivide_above"):
+            n = unsubdivide(ob, cfg["unsubdivide_above"])
+            if n[0] != n[1]:
+                unsub[ob.name[-28:]] = n
         for key, ratio in cfg.get("decimate_objects", {}).items():  # over-dense small parts (wipers, pads) before the LOD pass
             if key in ob.name:
                 mod = ob.modifiers.new("dec", "DECIMATE")
@@ -128,38 +206,39 @@ def main():
                 with bpy.context.temp_override(active_object=ob, object=ob):
                     bpy.ops.object.modifier_apply(modifier=mod.name)
                 break
-        for w, keys in cfg["wheels"].items():
+        for w, keys in cfg.get("wheels", {}).items():
             if any(n.startswith(tuple(keys)) for n in chain):
                 wheels[w].append(ob)
                 break
+    if "wheels" not in cfg:
+        wheels = split_wheels(kept, cfg.get("wheel_materials", []), cfg.get("wheel_objects", []))
     for w, obs in wheels.items():
         if not obs:
             raise SystemExit("no mesh matched wheel %s" % w)
-    spin = Matrix.Rotation(NOSE_TO_MINUS_Y[cfg.get("nose", "-Y")], 4, "Z")
-    for o in bpy.data.objects:
-        o.data.transform(spin)
     dm = set(cfg.get("drop_materials", []))
     if dm:
         import bmesh
         for o in bpy.data.objects:
-            idx = {i for i, m in enumerate(o.data.materials) if m and m.name in dm}
+            idx = {i for i, m in enumerate(o.data.materials) if (m and m.name in dm) or (m is None and "<none>" in dm)}
+            if "<none>" in dm and not o.data.materials:  # a mesh with no material at all (ground planes, helpers)
+                idx = {0}
             if idx:
                 bm = bmesh.new(); bm.from_mesh(o.data)
                 bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in idx], context="FACES")
                 bm.to_mesh(o.data); bm.free()
-    report = {"wheels": {}}
+    report = {"wheels": {}, "unsubdivided": unsub}
     radius_min_z = 1e9
     for w, obs in wheels.items():
         ob = join(obs, w)
         c, r, width, off = straighten(ob, set(cfg.get("axle_materials", [])))
         report["wheels"][w] = {"centre": [round(v, 3) for v in c], "radius": round(r, 3), "width": round(width, 3), "straightened_deg": round(off, 1)}
         radius_min_z = min(radius_min_z, c.z - r)
-    ys = [(o.matrix_world @ Vector(b)).y for o in bpy.data.objects for b in o.bound_box]
+    ys = [v.co.y for o in bpy.data.objects for v in o.data.vertices]  # not bound_box: it is stale after mesh.transform
     scale = cfg["length_m"] / (max(ys) - min(ys)) if cfg.get("length_m") else 1.0
     fix = Matrix.Scale(scale, 4) @ Matrix.Translation((0.0, 0.0, -radius_min_z))
     for o in bpy.data.objects:
         o.data.transform(fix)
-    pts = [o.matrix_world @ Vector(b) for o in bpy.data.objects for b in o.bound_box]
+    pts = [v.co for o in bpy.data.objects for v in o.data.vertices]
     report["size_m"] = [round(max(p[i] for p in pts) - min(p[i] for p in pts), 3) for i in range(3)]
     report["scale"] = round(scale, 4)
     mats = {}

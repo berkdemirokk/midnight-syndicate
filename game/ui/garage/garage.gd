@@ -220,6 +220,8 @@ func state() -> Dictionary:
 		"paint": Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT),
 		"rim": Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM),
 		"car_id": car_id,
+		"spec_line": SpecSheet.line(car_id, spec) if spec != null else "",
+		"tagline": I18n.t("car.%s.tag" % car_id) if I18n.has_key("car.%s.tag" % car_id) else "",
 		"class": CarCatalog.class_id(car_id),
 		"owned": GameState.has_car(car_id),
 		"selected": GameState.get_selected_car() == car_id,

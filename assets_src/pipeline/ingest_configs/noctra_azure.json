@@ -1,0 +1,24 @@
+{
+  "source": "assets_src/third_party/sketchfab_unityfan/cc049/source.glb",
+  "out": "assets_src/third_party/sketchfab_unityfan/cc049/cc049-normalised.glb",
+  "nose": "-Y",
+  "wheel_materials": [
+    "rims",
+    "rubber",
+    "tireProtector",
+    "tire_protector",
+    "brakeCalipers",
+    "metal_1"
+  ],
+  "wheel_objects": [
+    "rim_",
+    "tire_",
+    "brakes_"
+  ],
+  "unsubdivide_above": 14000,
+  "axle_materials": [
+    "rubber___tires.001",
+    "rubber_tires",
+    "rubber___tires"
+  ]
+}

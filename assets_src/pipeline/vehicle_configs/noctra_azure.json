@@ -1,0 +1,105 @@
+{
+  "car_id": "noctra_azure",
+  "display_name": "Noctra Azure",
+  "source_title": "FREE Ai based ConceptCar 049 public domain (CC0)",
+  "source_file": "assets_src/third_party/sketchfab_unityfan/cc049/cc049-normalised.glb",
+  "copyright": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan (https://sketchfab.com/unityfan777), public domain (CC0) by the author's statement, modified",
+  "plate_text": "34 NA 049",
+  "plate_image": "game/assets/vehicles/noctra_azure/noctra_azure_plate_base.png",
+  "lods": [
+    0,
+    1,
+    2
+  ],
+  "materials": {
+    "blocker": "M_Interior",
+    "silver": "M_Paint",
+    "plastic_smooth": "M_Trim",
+    "glass": "M_Glass",
+    "rims": "M_Rim",
+    "tire_protector_235": "M_Tire",
+    "rubber_tires": "M_Tire",
+    "chrome.001": "M_Chrome",
+    "taillights_cover": "M_LightRear",
+    "taillights_chrome": "M_LightRear",
+    "chrome": "M_Chrome",
+    "turnlights": "M_LightFront"
+  },
+  "add_plate": {
+    "z": [
+      0.4,
+      0.52
+    ]
+  },
+  "add_floor": {
+    "z": 0.14
+  },
+  "add_exhaust": {
+    "x": 0.32,
+    "z": 0.24
+  },
+  "materials_lod1": {
+    "chrome.001": "M_Trim",
+    "chrome": "M_Trim"
+  },
+  "nodes_lod1": {
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim",
+    "chrome.001": "trim",
+    "chrome": "trim",
+    "Brake_Added": "drop"
+  },
+  "nodes_lod2": {
+    "blocker": "drop",
+    "chrome.001": "drop",
+    "chrome": "drop",
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim",
+    "Brake_Added": "drop"
+  },
+  "wheel_fill_lod2": "M_Tire",
+  "decimate_retry": true,
+  "merge_vertices": true,
+  "decimate": {
+    "0": {
+      "body": 0.6577,
+      "exhaust": 0.0453,
+      "glass": 0.4078,
+      "interior": 0.3832,
+      "lights_front": 0.9645,
+      "trim": 0.324,
+      "wheel_FL": 0.3486,
+      "wheel_FR": 0.3486,
+      "wheel_RL": 0.3486,
+      "wheel_RR": 0.3486
+    },
+    "1": {
+      "body": 0.1904,
+      "glass": 0.1529,
+      "interior": 0.1533,
+      "lights_front": 0.1929,
+      "lights_rear": 0.25,
+      "trim": 0.0823,
+      "wheel_FL": 0.0566,
+      "wheel_FR": 0.0566,
+      "wheel_RL": 0.0566,
+      "wheel_RR": 0.0566
+    },
+    "2": {
+      "body": 0.045,
+      "glass": 0.0408,
+      "lights_front": 0.0386,
+      "lights_rear": 0.05,
+      "trim": 0.0216,
+      "wheel_FL": 0.0192,
+      "wheel_FR": 0.0192,
+      "wheel_RL": 0.0192,
+      "wheel_RR": 0.0192
+    }
+  },
+  "add_brakes": {
+    "mid": true
+  }
+}

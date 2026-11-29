@@ -8,26 +8,26 @@
   "name": "overview",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 233,
-    "draw_calls_min": 233,
+    "draw_calls": 234,
+    "draw_calls_min": 234,
     "driver": "vulkan",
-    "fps": 225.879,
-    "frame_ms_avg": 4.427,
-    "frame_ms_p95": 6.965,
-    "frame_ms_p99": 7.244,
+    "fps": 1142.139,
+    "frame_ms_avg": 0.876,
+    "frame_ms_p95": 0.891,
+    "frame_ms_p99": 0.902,
     "frames": 60,
-    "objects": 665,
+    "objects": 691,
     "os": "Windows",
-    "primitives": 369826,
+    "primitives": 369878,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 507.461,
+    "video_mem_mb": 515.687,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/garage/overview.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/garage/overview.png",
   "preset": "high",
   "scenario": "garage"
 }

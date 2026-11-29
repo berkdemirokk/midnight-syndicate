@@ -500,3 +500,25 @@ worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing
   `game/export/StreetEmpire_RC_2026-11-29_win64.zip` (sha256 5a3f6449d97d..., not in git), iOS dry export (Xcode
   project, pack, PrivacyInfo; no .ipa). The 674/0 and fffadc14 package lines above are the pre-merge state.
   Gate frames re-captured on the merged tree: `evidence/screens/quality_gate/`, `ortakoy_benchmark/*_kestrel_apex.png`.
+
+## Session 16 — 2026-11-29 (Sketchfab concept cars, spec sheet, launch balance)
+Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, improve the current ones too (names, specs)".
+- Sketchfab (owner's Chrome session): seven Unity Fan concept cars downloaded as GLB. The author's page text says
+  "public domain (CC0) ... No attribution required"; Sketchfab's label is "Free Standard". Evidence:
+  `assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md`. BLOCKERS B17 is cleared for this author.
+- Kept after Godot studio review: Kestrel Strike (025, super, 52000), Noctra Azure (049, gt, 30000), Kestrel Revenant
+  (050, hyper, 120000). Dropped as odd-looking: 039 (open speedster), 038 (pod coupe), 040 (stubby coupe); 011 unused.
+  Fleet 27. 049 and 050 are titled "Ai based" by the author (modelled after AI concept pictures): owner to judge.
+- Factory: `ingest_vehicle.py` splits wheels by material and position (sources merged by material), removes sub-D
+  levels from dense bodies (a collapse at ratio 0.1 left holes all over the body: seen in the first Godot frames),
+  fixes a stale-bounding-box scale bug; `prepare_vehicle.py` gains add_floor, add_exhaust, ray-placed add_plate,
+  brake discs behind the spokes, merge_vertices, decimate_retry; `autoconfig_vehicle.py` + `unityfan_cars.json`
+  write both configs from the author's material names and set the collapse ratios from a first undecimated build.
+- Spec sheet: `SpecSheet` (peak power from the spec's own force curve, measured 0-100 from
+  `vehicles/spec_sheet.json`, weight, the engine type the audio plays) as one line in the garage header, plus a
+  TR/EN tagline per car. `test_spec_sheet` launches every catalog car and fails if the file drifts from the physics.
+- Launch balance from that measurement: Velmar Fulmen (hyper) 3.47 s -> 2.93 s (grip +0.17/+0.2, force 20500);
+  Kestrel Marten 2.77 -> 3.10 s (force 12800); Noctra Sovereign 3.07 -> 3.30 s (force 14600). Arden Bruiser stays
+  4.78 s with 715 HP (not touched). Car names were not changed.
+- Economy: reward table 7840/4704/2352/784 -> 8800/5280/2640/880 for 27 cars (ratio about 1.80, band 1.5-2.0); the
+  tests that pin reward amounts were updated to the new table.

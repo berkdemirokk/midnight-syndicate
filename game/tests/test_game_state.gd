@@ -204,7 +204,7 @@ func test_record_result_keeps_best_time() -> void:
 	_wipe(path)
 	var gs: Node = _open(path)
 	var r1: Dictionary = gs.record_result("ev_harbor", 42.5, 2)
-	check(r1["cash"] == 4704, "2nd place pays 4704")
+	check(r1["cash"] == 5280, "2nd place pays 5280")
 	check(r1["new_best"] == true, "first run is a new best")
 	check(r1["stars"] == 2, "2nd place earns 2 stars")
 

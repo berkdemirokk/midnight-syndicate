@@ -8,26 +8,26 @@
   "name": "upgrades_tab",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 250,
-    "draw_calls_min": 250,
+    "draw_calls": 251,
+    "draw_calls_min": 251,
     "driver": "vulkan",
-    "fps": 1111.997,
-    "frame_ms_avg": 0.899,
-    "frame_ms_p95": 1.094,
-    "frame_ms_p99": 1.103,
+    "fps": 1086.76,
+    "frame_ms_avg": 0.92,
+    "frame_ms_p95": 0.942,
+    "frame_ms_p99": 1.017,
     "frames": 60,
-    "objects": 746,
+    "objects": 772,
     "os": "Windows",
-    "primitives": 371872,
+    "primitives": 371924,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 507.968,
+    "video_mem_mb": 516.195,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/garage/upgrades_tab.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/garage/upgrades_tab.png",
   "preset": "high",
   "scenario": "garage"
 }

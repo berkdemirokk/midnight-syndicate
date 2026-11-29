@@ -25,7 +25,7 @@ const UPGRADE_PARTS: PackedStringArray = ["engine", "tires", "nitro", "weight"]
 ## Upgrade from level n to n+1 costs base * (n + 1).
 const UPGRADE_BASE_COST: Dictionary = {"engine": 800, "tires": 500, "nitro": 1200, "weight": 900}
 ## Rewards by finishing position (index 0 = 1st). Positions past the table earn nothing.
-const REWARD_CASH: PackedInt32Array = [7840, 4704, 2352, 784]  ## x1.4 again on 2026-11-28 for the 24-car roster (6 classic Bosfor cars): owning everything stays 1.5-2.0 careers (tools/economy_sim.py)
+const REWARD_CASH: PackedInt32Array = [8800, 5280, 2640, 880]  ## x1.12 on 2026-11-29 for the 27-car roster (three concept cars; was 7840 for 24 cars): owning everything stays 1.5-2.0 careers (tools/economy_sim.py)
 const REWARD_REP: PackedInt32Array = [100, 60, 30, 10]
 const REWARD_STARS: PackedInt32Array = [3, 2, 1]
 const DEFAULT_PAINT: String = "8e0f1e"  ## candy red, the starter car colour in docs/art/CAR_01_BRIEF.md. Stored without # like every saved colour.
