@@ -1,5 +1,5 @@
 extends Node
-## Start-hitch probe (rendered only, not a test). Same race as drive_telemetry --mode=hitch (bogaz, 8 cars, tayfun),
+## Start-hitch probe (rendered only, not a test). Same race as drive_telemetry --mode=hitch (bogaz, 8 cars, sable),
 ## recorded from the grid to GO + LENGTH seconds, with per-frame timing and an event log of what happened in each
 ## frame: node additions, Timer timeouts, audio players starting or stopping, light visibility or shadow toggles,
 ## viewport scale changes, and pipeline compile counters. Lets a spike be matched to the event in the same frame.
@@ -103,8 +103,8 @@ func _run() -> void:
 	var cfg: RaceConfig = RaceConfig.new()
 	cfg.event_id = "hitch_probe"
 	cfg.track_scene = TRACK_SCENE
-	cfg.car_scene = CarCatalog.scene_path("noctra_tayfun")
-	cfg.car_spec_path = CarCatalog.spec_path("noctra_tayfun")
+	cfg.car_scene = CarCatalog.scene_path("noctra_sable")
+	cfg.car_spec_path = CarCatalog.spec_path("noctra_sable")
 	cfg.laps = 2
 	cfg.opponent_count = 7
 	cfg.rival_mix = false

@@ -8,8 +8,8 @@ extends SceneTree
 ## style) on the development circuit and sends its car state at SNAP_HZ. The server validates, relays, and decides
 ## laps, finish order and times. Prints "[smoke]" lines; exit code 0 when the results arrived.
 
-const CAR_SCENE: String = "res://vehicles/noctra_tayfun/noctra_tayfun.tscn"
-const SPEC_PATH: String = "res://vehicles/specs/noctra_tayfun.tres"
+const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
+const SPEC_PATH: String = "res://vehicles/specs/noctra_sable.tres"
 const PAINT: Color = Color("#8E0F1E")
 const AUTOPILOT_SKILL: float = 0.97
 const CLIENT_TIMEOUT_S: float = 240.0
