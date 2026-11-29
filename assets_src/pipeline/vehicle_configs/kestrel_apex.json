@@ -34,7 +34,8 @@
     "Brakelight": "M_LightRear",
     "License": "M_Plate",
     "Headlight": "M_LightFront",
-    "Signallight": "M_LightFront"
+    "Signallight": "M_LightFront",
+    "TailBar_Added": "M_LightRear"
   },
   "nodes": {
     "Mechanical": "underbody"
@@ -97,5 +98,13 @@
       "glass": 0.06,
       "default": 0.12
     }
+  },
+  "add_tail_bar": {
+    "z": [
+      0.8,
+      0.835
+    ],
+    "x": 0.86,
+    "gap": 0.0
   }
 }

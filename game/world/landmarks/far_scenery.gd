@@ -181,7 +181,7 @@ func _build_bridge() -> void:
 		tower_mat.vertex_color_use_as_albedo = true
 		tower_mat.albedo_color = Color(_k, _k, _k)
 		tower_mat.emission_enabled = true
-		tower_mat.emission = Color(1.0, 0.3, 0.25)
+		tower_mat.emission = Color(0.9, 0.82, 0.74)
 		tower_mat.emission_energy_multiplier = 0.1 * _k  # low, so the baked face shading shows
 	else:
 		tower_mat.vertex_color_use_as_albedo = true  # by day the legs darken toward the water
@@ -232,11 +232,13 @@ static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: 
 		_quad_out(st, [lo - t * g0 + o * 0.3, lo + t * g0 + o * 0.3, hi + t * g0 + o * 0.3, hi - t * g0 + o * 0.3], o)
 
 
-## Floodlit red of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
+## Floodlight on a tower panel at height y (m above the sea): warm white from the deck lamps, strongest at the deck,
+## cooling and fading to the top and to the water. A flat saturated red read as a red stick over the street.
 static func _tower_colour(y: float, panel: int) -> Color:
 	var level: float = lerpf(0.9, 0.4, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.3, 0.9, clampf(y / DECK_Y, 0.0, 1.0))
 	level *= 0.78 if panel % 2 == 0 else 1.22  # floodlit bands up the leg
-	return Color(1.0 * level, 0.13 * level, 0.09 * level)
+	var up: float = clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)
+	return Color(1.0, 0.80, 0.58).lerp(Color(0.52, 0.60, 0.86), up) * level
 
 
 # --- far shore -------------------------------------------------------------------------------------

@@ -331,6 +331,47 @@ def add_plate(cfg):
     bpy.context.scene.collection.objects.link(bpy.data.objects["Plate_Added"])
 
 
+def add_tail_bar(cfg):
+    """config add_tail_bar: {"z": [z0, z1], "x": half_width, "gap": centre_gap} in metres: a light bar laid on the tail by
+    rays from behind (the tail is +Y here), material TailBar_Added -> M_LightRear. For a source whose rear lamps do not
+    show from the chase camera. Columns whose rays miss the body are left out."""
+    c = cfg["add_tail_bar"]
+    verts, polys = [], []
+    for o in bpy.data.objects:
+        base = len(verts)
+        verts += [v.co.copy() for v in o.data.vertices]
+        polys += [tuple(base + i for i in f.vertices) for f in o.data.polygons]
+    tree = BVHTree.FromPolygons(verts, polys)
+    z0, z1 = c["z"]
+    hw, gap, n = c["x"], c.get("gap", 0.0), 48
+    pts, faces = [], []
+    for side in ((-1.0, 1.0) if gap > 0.0 else (0.0,)):
+        prev = None
+        for i in range(n + 1):
+            t = i / n
+            x = (gap + (hw - gap) * t) * side if side else -hw + 2.0 * hw * t
+            hits = [tree.ray_cast(Vector((x, 10.0, z)), Vector((0.0, -1.0, 0.0)))[0] for z in (z0, z1)]
+            if hits[0] is None or hits[1] is None or abs(hits[0].y - hits[1].y) > 0.12:
+                prev = None
+                continue
+            cur = (len(pts), len(pts) + 1)
+            pts += [h + Vector((0.0, 0.006, 0.0)) for h in hits]
+            if prev:
+                q = (prev[0], cur[0], cur[1], prev[1])
+                faces.append(q if (side >= 0.0) == (side != 0.0) or side == 0.0 else q[::-1])
+            prev = cur
+    me = bpy.data.meshes.new("TailBar_Added")
+    me.from_pydata(pts, [], faces)
+    me.materials.append(bpy.data.materials.new("TailBar_Added"))
+    ob = bpy.data.objects.new("TailBar_Added", me)
+    bpy.context.scene.collection.objects.link(ob)
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum(f.normal.y for f in bm.faces) < 0.0:  # the bar faces back (+Y)
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+
+
 def add_brakes(cfg):
     """config add_brakes: a flat disc on the outboard face of each source wheel (material Brake_Added -> M_BrakeDisc),
     for a source with no brake parts (vintage drum cars). The engine needs brake_FL..brake_RR nodes; a disc inside the
@@ -395,6 +436,8 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
         add_plate(cfg)
     if cfg.get("add_brakes"):
         add_brakes(cfg)
+    if cfg.get("add_tail_bar"):
+        add_tail_bar(cfg)
     if cfg.get("lens_scale"):
         scale_lenses(cfg)
     centres = wheel_centres()
