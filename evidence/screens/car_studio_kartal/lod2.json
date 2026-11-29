@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.012,
+  "luma_max": 0.961,
   "luma_min": 0.0,
   "name": "lod2",
   "perf": {
@@ -11,10 +11,10 @@
     "draw_calls": 36,
     "draw_calls_min": 36,
     "driver": "vulkan",
-    "fps": 2355.158,
-    "frame_ms_avg": 0.425,
-    "frame_ms_p95": 0.438,
-    "frame_ms_p99": 0.494,
+    "fps": 2343.658,
+    "frame_ms_avg": 0.427,
+    "frame_ms_p95": 0.466,
+    "frame_ms_p99": 0.488,
     "frames": 60,
     "objects": 36,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wp-fleetF/evidence/screens/car_studio_kartal/lod2.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-kartallod2/evidence/screens/car_studio_kartal/lod2.png",
   "preset": "high",
   "scenario": "car_studio_kartal"
 }

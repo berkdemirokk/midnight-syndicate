@@ -146,6 +146,8 @@ func shot(shot_name: String) -> void:
 		fail("cannot save " + png_path)
 		return
 	var luma: Vector2 = _luma_range(img)
+	if luma.y - luma.x < min_luma_range:
+		luma = _luma_range_full(img)  # the grid steps ~60 px and misses a small subject (a car at 100 m)
 	var perf: Dictionary = await _probe.measure(get_tree(), SHOT_PROBE_FRAMES)
 	_write_json(dir.path_join(shot_name + ".json"), {
 		"scenario": scenario_name,
@@ -198,6 +200,14 @@ func _luma_range(img: Image) -> Vector2:
 			lo = minf(lo, l)
 			hi = maxf(hi, l)
 	return Vector2(lo, hi)
+
+
+## Every pixel, grey as the (r+g+b)/3 that Image.convert(FORMAT_L8) writes. Only used when the grid looks flat.
+func _luma_range_full(img: Image) -> Vector2:
+	var grey: Image = img.duplicate()
+	grey.convert(Image.FORMAT_L8)
+	var data: Array = Array(grey.get_data())
+	return Vector2(data.min() / 255.0, data.max() / 255.0)
 
 
 func _write_json(path: String, data: Dictionary) -> void:
