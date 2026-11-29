@@ -11,23 +11,23 @@
     "draw_calls": 82,
     "draw_calls_min": 82,
     "driver": "vulkan",
-    "fps": 2441.307,
-    "frame_ms_avg": 0.41,
-    "frame_ms_p95": 0.466,
-    "frame_ms_p99": 2.159,
+    "fps": 3103.341,
+    "frame_ms_avg": 0.322,
+    "frame_ms_p95": 0.403,
+    "frame_ms_p99": 0.441,
     "frames": 60,
-    "objects": 569,
+    "objects": 627,
     "os": "Windows",
-    "primitives": 3156,
+    "primitives": 3272,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 49.09,
+    "video_mem_mb": 50.34,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a85011e3b3bd5ce74/evidence/screens/ui_district_map/desktop_1920x1080_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ac24d460ece935ce0/evidence/screens/ui_district_map/desktop_1920x1080_tr.png",
   "preset": "high",
   "scenario": "ui_district_map"
 }
