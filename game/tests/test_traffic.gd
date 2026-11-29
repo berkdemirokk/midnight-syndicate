@@ -139,6 +139,57 @@ func test_push_on_contact_and_follow() -> void:
 	await cleanup([traffic, racer, city] as Array[Node])
 
 
+## A rival in the traffic lane meets one traffic car: rolling up on it at speed, and from a standstill behind it while
+## it is parked (the old deadlock: both stopped and the rival counted as queued). Rolling up it must go round clean;
+## from a standstill 3.4 m behind there is no room to steer out, so it may shove the car, but it must get past.
+func _rival_meets_traffic(gap_m: float, racer_ms: float, traffic_ms: float, ticks: int, tag: String, clean: bool = true) -> void:
+	var city: CityBuilder = await _load_city()
+	var racer: ArcadeCar = _make_car(0.95, 1)
+	var cars: Array[ArcadeCar] = [racer]
+	var driver: AIDriver = racer.get_node("AIDriver") as AIDriver
+	driver.setup(city)
+	driver.set_traffic(cars)
+	var traffic := TrafficSystem.new()
+	traffic.count_override = 1
+	traffic.oncoming_fraction = 0.0
+	city.add_child(traffic)
+	traffic.setup(city, racer, cars)
+	await frames(TrafficSystem.WARMUP_TICKS + 2)
+	var c: TrafficCar = traffic.cars[0]
+	var s0: float = 600.0
+	c.place(city, s0)
+	c.cruise = traffic_ms
+	c.speed = traffic_ms
+	c.linear_velocity = c.linear_velocity.normalized() * traffic_ms
+	driver.lane_offset = c.lat  # the rival wants the traffic lane
+	var rp: Vector3 = city.get_point_at(s0 - gap_m)
+	var t0: Vector3 = city.get_tangent_at(s0 - gap_m)
+	racer.reset_to(Transform3D(Basis.looking_at(t0, Vector3.UP), rp + Vector3(-t0.z, 0.0, t0.x) * c.lat + Vector3.UP * 0.47))
+	racer.linear_velocity = t0 * racer_ms
+	driver.set_racing(true)
+	var passed_tick: int = -1
+	for i: int in ticks:
+		await frames(1)
+		var ahead: float = fposmod(city.get_progress(racer.global_position) - c.s + city.length * 0.5, city.length) - city.length * 0.5
+		if passed_tick < 0 and ahead > 6.0:
+			passed_tick = i
+	metric(tag + "_hits", c.hits)
+	metric(tag + "_passed_s", snappedf(float(passed_tick) / HZ, 0.01))
+	metric(tag + "_stuck", driver.stuck_count)
+	check(not clean or c.hits == 0, "%s: the rival hit the traffic car %d times" % [tag, c.hits])
+	check(not clean or driver.stuck_count == 0, "%s: the rival needed %d stuck recoveries" % [tag, driver.stuck_count])
+	check(passed_tick >= 0, "%s: the rival never got past the traffic car" % tag)
+	await cleanup([traffic, racer, city] as Array[Node])
+
+
+func test_rival_steers_around_slow_traffic() -> void:
+	await _rival_meets_traffic(70.0, 30.0, 6.0, 480, "rival_rolling")
+
+
+func test_rival_leaves_parked_traffic() -> void:
+	await _rival_meets_traffic(8.0, 0.0, 0.0, 900, "rival_standstill", false)
+
+
 func test_five_ai_race_with_traffic_finishes() -> void:
 	var city: CityBuilder = await _load_city()
 	var manager := RaceManager.new()

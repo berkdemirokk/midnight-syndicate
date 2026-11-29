@@ -99,6 +99,19 @@ func run() -> void:
 		cap.fail("police light bar is not in the camera frame")
 		return
 	await cap.shot("pursuit_police_behind")
+	# Hiding spot: wait until the player is inside one, then shot the HUD hint. Taken before the roadblock: the first
+	# spot (218 to 350 m on city_01) is where the roadblock shots happen, and at heat 5 the boxed player needs over
+	# a minute to reach the next one.
+	waited = 0.0
+	while HidingSpots.index_at(_scene.config_used.track_scene, pm._player_s, _scene.track.length) < 0 and waited < HIDE_WAIT_S:
+		await cap.wait_frames(1)
+		waited += WAIT_STEP_S
+	print("PURSUIT_DEMO hiding_spot index=%d progress=%.1f waited=%.1f" % [HidingSpots.index_at(_scene.config_used.track_scene, pm._player_s, _scene.track.length), pm._player_s, waited])
+	if HidingSpots.index_at(_scene.config_used.track_scene, pm._player_s, _scene.track.length) < 0:
+		cap.fail("the player never drove into a hiding spot")
+		return
+	await cap.wait_frames(2)
+	await cap.shot("pursuit_hiding_spot")
 	pm.state.heat = HEAT_FOR_ROADBLOCK
 	waited = 0.0
 	while pm.roadblock == null and waited < ROADBLOCK_WAIT_S:
@@ -147,17 +160,6 @@ func run() -> void:
 	# Back to the chase camera: the HUD hint and the box are judged from the player's view.
 	_scene.camera.make_current()
 	cam2.queue_free()
-	# Hiding spot: wait until the player is inside one, then shot the HUD hint.
-	waited = 0.0
-	while HidingSpots.index_at(_scene.config_used.track_scene, pm._player_s, _scene.track.length) < 0 and waited < HIDE_WAIT_S:
-		await cap.wait_frames(1)
-		waited += WAIT_STEP_S
-	print("PURSUIT_DEMO hiding_spot index=%d progress=%.1f waited=%.1f" % [HidingSpots.index_at(_scene.config_used.track_scene, pm._player_s, _scene.track.length), pm._player_s, waited])
-	if HidingSpots.index_at(_scene.config_used.track_scene, pm._player_s, _scene.track.length) < 0:
-		cap.fail("the player never drove into a hiding spot")
-		return
-	await cap.wait_frames(2)
-	await cap.shot("pursuit_hiding_spot")
 	# Boxing at heat 5: the first two police cars take the box points left and right of the player, ahead of it. The
 	# player is held at the barriers here; at full speed the stock police sedan cannot get ahead (see PURSUIT_MODE.md).
 	# Shot when both hold their point, or at the time limit as an attempt (the line says which).
