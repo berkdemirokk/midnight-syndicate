@@ -6,7 +6,7 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 4
+const CURRENT_VERSION: int = 5
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
 const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
@@ -17,6 +17,10 @@ const MAX_CASH: int = 1000000000
 const MAX_UPGRADE_LEVEL: int = 5
 const MAX_STARS: int = 3
 const MAX_TIME_S: float = 100000.0
+const MAX_LEVEL: int = 30
+const XP_BASE: int = 40  ## XP of any finished race, before the event's reward multiplier
+const XP_PER_STAR: int = 20
+const XP_LEVEL_STEP: int = 150  ## level L starts at XP_LEVEL_STEP * (L - 1) * L / 2
 const UPGRADE_PARTS: PackedStringArray = ["engine", "tires", "nitro", "weight"]
 ## Upgrade from level n to n+1 costs base * (n + 1).
 const UPGRADE_BASE_COST: Dictionary = {"engine": 800, "tires": 500, "nitro": 1200, "weight": 900}
@@ -57,6 +61,9 @@ func default_profile() -> Dictionary:
 		"hints_done": false,  ## the three first-race hints were shown or skipped
 		"driver_name": DEFAULT_DRIVER_NAME,
 		"legacy_unlocks": false,  ## saves from before the skill unlock rule keep the 1-star rule (set by _migrate)
+		"xp": 0,  ## player level comes from it (level_for_xp)
+		"owned_districts": [],  ## DistrictCatalog ids the player conquered (boss race won), in conquest order
+		"boss_passes": [],  ## boss races that were open before the reputation gate existed (set by _migrate): they stay open
 	}
 
 
@@ -183,7 +190,8 @@ func upgrade(car_id: String, part: String) -> bool:
 
 # --- career -----------------------------------------------------------------
 
-## Records a finished event and returns the rewards: {cash, rep, stars, new_best}.
+## Records a finished event and returns the rewards: {cash, rep, stars, new_best, xp, level, level_up} and, when the
+## result conquers a district, {conquered (district id), conquest_cash, conquest_car ("" = none)}.
 ## Rewards scale with the event's multiplier and stars follow its rule (EventCatalog); other ids use position only.
 ## score: the drift score of a drift event (score events take their stars from it); -1 for every other event.
 ## Returns an empty dictionary for a bad event id, time or position.
@@ -224,8 +232,23 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	if reward_position == 1:
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
 	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	var out: Dictionary = {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	var level_before: int = get_level()
+	out["xp"] = xp_for(event_id, stars)
+	profile["xp"] = mini(get_xp() + int(out["xp"]), MAX_CASH)
+	out["level"] = get_level()
+	out["level_up"] = get_level() > level_before
+	# City domination: the first win of a district's boss race makes the district the player's and pays its reward.
+	var district: int = DistrictCatalog.of_boss(event_id)
+	if district > 0 and position == 1 and not owns_district(district):
+		(profile["owned_districts"] as Array).append(district)
+		var grant: Dictionary = _grant_district(profile, district)
+		stats["cash_earned"] = mini(int(stats["cash_earned"]) + int(grant["cash"]), MAX_CASH)
+		out["conquered"] = district
+		out["conquest_cash"] = grant["cash"]
+		out["conquest_car"] = grant["car"]
 	_commit()
-	return {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	return out
 
 
 ## Personal record of an event: best_time, best_position, stars, best_score, car. Empty when never finished.
@@ -267,11 +290,15 @@ func best_time(event_id: String) -> float:
 
 ## The first event is always open. A started event stays open. Otherwise the event before it must be done: a non-boss
 ## race needs a podium (2 stars), a boss race a win. Saves with legacy_unlocks keep the old rule: 1 star.
+## A district boss race also needs the district's reputation (boss_rep_missing).
 ## "unlock_after" events (drift and elimination modes) open on the gate's star instead. Ids outside the ladder (the dev
 ## circuit) and showcase events are always open.
 func is_event_unlocked(event_id: String) -> bool:
 	if EventCatalog.is_open(event_id) or event_stars(event_id) >= 1:
 		return true
+	# A district boss takes the challenge only from a driver with the district's reputation (DistrictCatalog "rep").
+	if boss_rep_missing(event_id) > 0:
+		return false
 	var gate: String = EventCatalog.unlock_gate(event_id)
 	if not gate.is_empty():
 		return event_stars(gate) >= 1
@@ -316,6 +343,67 @@ func total_stars() -> int:
 	for i: int in EventCatalog.count():
 		n += event_stars(EventCatalog.id_at(i))
 	return n
+
+
+# --- city domination and player level ------------------------------------------
+
+func owned_districts() -> Array:
+	return profile["owned_districts"] as Array
+
+
+func owns_district(id: int) -> bool:
+	return owned_districts().has(id)
+
+
+## Reputation still missing before event_id (a district boss race) can be challenged; 0 for every other event,
+## for a boss already started and for a boss that an old save had open.
+func boss_rep_missing(event_id: String) -> int:
+	var district: int = DistrictCatalog.of_boss(event_id)
+	if district == 0 or event_stars(event_id) >= 1 or (profile["boss_passes"] as Array).has(event_id):
+		return 0
+	return maxi(DistrictCatalog.rep_needed(district) - get_rep(), 0)
+
+
+func get_xp() -> int:
+	return int(profile["xp"])
+
+
+func get_level() -> int:
+	return level_for_xp(get_xp())
+
+
+## XP of one finished race: more stars and a higher-paying event earn more.
+static func xp_for(event_id: String, stars: int) -> int:
+	return roundi(float(XP_BASE + XP_PER_STAR * clampi(stars, 0, MAX_STARS)) * EventCatalog.reward_multiplier(event_id))
+
+
+## XP at which level starts (level 1 = 0).
+static func xp_for_level(level: int) -> int:
+	return XP_LEVEL_STEP * (level - 1) * level / 2
+
+
+static func level_for_xp(xp: int) -> int:
+	var level: int = 1
+	while level < MAX_LEVEL and xp >= xp_for_level(level + 1):
+		level += 1
+	return level
+
+
+## Pays the conquest reward of district id into p: cash, and the trophy car (half its price when it is already
+## owned or not in the build). Returns {"cash": paid, "car": car id added or ""}.
+func _grant_district(p: Dictionary, id: int) -> Dictionary:
+	var info: Dictionary = DistrictCatalog.find(id)
+	var cash: int = int(info.get("cash", 0))
+	var car: String = str(info.get("car", ""))
+	if not car.is_empty():
+		if (p["owned_cars"] as Array).has(car) or not CarCatalog.is_available(car):
+			cash += CarCatalog.price(car) / 2
+			car = ""
+		else:
+			(p["owned_cars"] as Array).append(car)
+			(p["car_setups"] as Dictionary)[car] = _default_setup()
+	p["cash"] = mini(int(p["cash"]) + cash, MAX_CASH)
+	return {"cash": cash, "car": car}
 
 
 # --- persistence ------------------------------------------------------------
@@ -436,6 +524,25 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		for k: String in stats.keys():
 			stats[k] = _as_int(raw_stats.get(k), int(stats[k]), 0, MAX_CASH)
 	out["stats"] = stats
+
+	out["xp"] = _as_int(data.get("xp"), 0, 0, MAX_CASH)
+	var districts: Array = []
+	if data.get("owned_districts") is Array:
+		for d: Variant in data["owned_districts"]:
+			var id: int = int(d) if d is int or d is float else 0
+			if id >= 1 and id <= DistrictCatalog.count() and not districts.has(id):
+				districts.append(id)
+	out["owned_districts"] = districts
+	var passes: Array = []
+	if data.get("boss_passes") is Array:
+		for b: Variant in data["boss_passes"]:
+			if b is String and DistrictCatalog.of_boss(b) > 0 and not passes.has(b):
+				passes.append(b)
+	out["boss_passes"] = passes
+	# A save from before city domination already won these bosses: it gets the conquest rewards once, on this load.
+	if _as_int(raw.get("version"), 0, 0, CURRENT_VERSION) < 5:
+		for id: int in districts:
+			_grant_district(out, id)
 	return out
 
 
@@ -475,6 +582,28 @@ func _migrate(raw: Dictionary) -> Dictionary:
 	if version < 4:
 		data["legacy_unlocks"] = true
 		version = 4
+	# Version 5: city domination and the player level. Districts whose boss the save already beat are owned, XP is
+	# rebuilt from the best result of every event, and a boss race the old rules had open keeps its challenge
+	# (the reputation gate is new). Nothing is removed.
+	if version < 5:
+		var career5: Dictionary = data["career"] if data.get("career") is Dictionary else {}
+		var pass_stars: int = 1 if data.get("legacy_unlocks") == true else 2
+		var owned5: Array = []
+		var passes5: Array = []
+		for i: int in DistrictCatalog.count():
+			var boss: String = DistrictCatalog.boss_id(i + 1)
+			if _rec_int(career5, boss, "best_position") == 1:
+				owned5.append(i + 1)
+			if _rec_int(career5, EventCatalog.previous_id(boss), "stars") >= pass_stars:
+				passes5.append(boss)
+		var xp5: int = 0
+		for ev: Variant in career5:
+			if ev is String and _rec_int(career5, ev, "stars") > 0:
+				xp5 += xp_for(ev, _rec_int(career5, ev, "stars"))
+		data["owned_districts"] = owned5
+		data["boss_passes"] = passes5
+		data["xp"] = xp5
+		version = 5
 	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
 	var career_m: Variant = data.get("career")
 	if career_m is Dictionary:
@@ -514,6 +643,12 @@ func _as_color_html(v: Variant, fallback: String) -> String:
 	if v is String:
 		base = Color.from_string(v, base)
 	return base.to_html(false)
+
+
+## Integer field of a raw (unsanitized) career record, 0 when anything is missing or mistyped.
+func _rec_int(career: Dictionary, event_id: String, field: String) -> int:
+	var rec: Variant = career.get(event_id)
+	return _as_int((rec as Dictionary).get(field), 0, 0, 1000) if rec is Dictionary else 0
 
 
 func _as_car_id(v: Variant) -> String:

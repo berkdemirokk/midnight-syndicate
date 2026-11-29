@@ -111,6 +111,9 @@ func test_unlock_rules() -> void:
 	check(not GameState.is_event_unlocked("midnight_time_trial"), "a finish outside the podium does not open the trial")
 	GameState.record_result("neon_strip_circuit", 150.0, 2)
 	check(GameState.is_event_unlocked("midnight_time_trial"), "podium opens the trial")
+	# The duel is a district boss: it also needs the district's reputation (test_domination covers that gate).
+	# With the reputation in hand, the checks below are about the star rule alone.
+	GameState.add_rep(DistrictCatalog.rep_needed(1))
 	GameState.record_result("midnight_time_trial", 130.0, 1)  # a slow finish: 1 star
 	check(not GameState.is_event_unlocked("overpass_duel"), "a 1-star trial does not open the duel")
 	GameState.record_result("midnight_time_trial", 80.0, 1)  # under the 2-star time
@@ -235,6 +238,8 @@ func test_extended_tour_preserves_original_ids_and_unlocks() -> void:
 	for i: int in originals.size():
 		check(EventCatalog.id_at(i) == originals[i], "original event id/order unchanged")
 	check(not GameState.is_event_unlocked("maslak_time_trial"), "extension initially locked")
+	# District bosses also need reputation (test_domination); this test is about the ladder order, so it starts with it.
+	GameState.add_rep(DistrictCatalog.rep_needed(DistrictCatalog.count()))
 	GameState.record_result("bogaz_final", 210.0, 1)
 	check(GameState.is_event_unlocked("maslak_time_trial"), "old finale result unlocks extension")
 	for i: int in range(originals.size(), EventCatalog.count()):
