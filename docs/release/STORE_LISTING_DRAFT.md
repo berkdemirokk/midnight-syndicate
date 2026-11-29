@@ -1,5 +1,8 @@
 # App Store listing draft (STREET EMPIRE) - TR and EN
 
+> SUPERSEDED (2026-11-29): the store text now lives in docs/store/APP_STORE_METADATA.md (EN and TR). This older
+> vertical-slice draft (three cars, one track, "LATER" features) is kept as history only. Do not copy text from it.
+
 Status: DRAFT. Owner approves every line. Nothing here is published.
 Milestone tags: **VS** = vertical slice (one track, three cars, AI rivals, nitro, drift; ARCHITECTURE.md and
 replica/recon.md). **LATER** = after the vertical slice. The repo does not define further milestone names [E].

@@ -402,6 +402,26 @@ func test_touch_zones_drive_the_driver() -> void:
 	await _finish()
 
 
+## Touch has no gas zone, so a touch device gets auto throttle even with the Settings toggle off.
+func test_touch_device_forces_auto_throttle() -> void:
+	_rig(false)
+	await _settle()
+	var settings: Node = _settings_node()
+	_driver.auto_accelerate_fallback = false
+	if settings != null:
+		settings.set("auto_accelerate", false)
+	_driver.touch_device = false
+	await frames(2)
+	check_range(_car.input.throttle, 0.0, 0.001, "manual mode without a touchscreen: no throttle")
+	_driver.touch_device = true
+	await frames(2)
+	check_range(_car.input.throttle, 0.999, 1.0, "touch device forces auto throttle with the toggle off")
+	_driver.auto_accelerate_fallback = true
+	if settings != null:
+		settings.set("auto_accelerate", true)
+	await _finish()
+
+
 ## Static box at centre, size; layer 1 so the camera wall rays see it.
 func _add_box(centre: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()

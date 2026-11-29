@@ -8,7 +8,7 @@ Answer for App Store Connect: **Data Not Collected**. Tracking: **No**.
 
 Reasons, from the code as it stands (a code search, not a network capture):
 
-- No network code in game/. A search of game/ for HTTPRequest, HTTPClient, WebSocket, ENet, TCP and UDP peers, OS.shell_open and "analytics" found no matches in the game scripts or scenes.
+- The build includes local-network (LAN) multiplayer code in game/net/. It is off by default (game/net/net_config.gd:7 `ENABLED=false`) and only a developer command-line flag turns it on, so players cannot reach it in 1.0. Nothing contacts the internet: a search of game/ for HTTPRequest, HTTPClient, WebSocket, OS.shell_open and "analytics" found no internet calls in the game scripts or scenes.
 - No accounts, sign-in, ads or in-app purchases in the 1.0 feature list.
 - Save and settings data stay on the device. game/core/game_state.gd and game/core/settings.gd write local files; they do not send anything.
 - Apple's "collect" means sending data off the device in a way the developer or a third party can access. Local-only save data is not collected under that definition.
@@ -47,7 +47,7 @@ Son güncelleme: `TODO(owner): tarih`.
 
 ### What game/export_presets.cfg contains now (checked by reading the file)
 
-The file has two presets: "Windows Desktop" and "iOS" (preset.1). The checklist (step 13) says the iOS preset is "not started", but it exists in the file. The owner should treat the preset as drafted and check it on the Mac.
+The file has two presets: "Windows Desktop" and "iOS" (preset.1). The checklist (step 13) says the iOS preset is drafted. It exists in the file, and a dry export ran on Windows (docs/release/IOS_EXPORT_NOTES.md section 7). The owner should check it on the Mac.
 
 The iOS preset's privacy block holds only:
 
@@ -64,7 +64,7 @@ Searching the file for "privacy" finds nothing else. The preset does not set:
 - `privacy/collected_data/*`
 - any `*_access_reasons` key
 
-Other iOS preset values present in the file, for reference: bundle identifier `com.berkdemirok.midnightsyndicate`, minimum iOS 16.0, arm64, `application/app_store_team_id=""` (empty, owner must fill it), and `additional_plist_content` with `ITSAppUsesNonExemptEncryption` set to false. The export path is `../build/ios/StreetEmpire.ipa`.
+Other iOS preset values present in the file, for reference: bundle identifier `com.berkdemirok.midnightsyndicate`, minimum iOS 16.0, arm64, `application/app_store_team_id=""` (empty, owner must fill it). The export path is `../build/ios/StreetEmpire.ipa`. The template writes `ITSAppUsesNonExemptEncryption` = false; the duplicate in the preset was removed on 2026-11-28 (IOS_EXPORT_NOTES.md section 7).
 
 ### What Godot iOS exports typically need (not verified here)
 
@@ -74,11 +74,10 @@ Reason codes for each group come from Apple's required-reason API list. They wer
 
 ### Owner or lead to verify in the exported Xcode project (NOT verified here)
 
-1. Export the iOS project on a Mac (RELEASE_CHECKLIST.md step 18). Check the file list for PrivacyInfo.xcprivacy.
-2. If the file exists, read its contents: the declared tracking flag (expected No), the collected data types (expected none), and the required-reason API entries.
-3. If the file is missing, decide whether to add it by hand or set the `privacy/` keys in the preset so Godot writes it. Do not assume either.
-4. Compare the declared reason codes with what the engine and game actually call. Apple rejects uploads that use a listed API category without a declared reason.
-5. Check the exported Info.plist for `ITSAppUsesNonExemptEncryption` = NO (the preset sets it through additional_plist_content; confirm it reaches the plist).
-6. Note: the Xcode build and upload checks are the real test. Nothing in this document is an upload result.
+1. Export the iOS project on a Mac (RELEASE_CHECKLIST.md step 18). Godot writes PrivacyInfo.xcprivacy from the preset. The build-ios.yml workflow adds the two keys Godot leaves out (NSPrivacyTrackingDomains and NSPrivacyCollectedDataTypes, both empty) and runs plutil -lint.
+2. Read the file: the declared tracking flag (expected No), the collected data types (expected none), and the required-reason API entries (IOS_EXPORT_NOTES.md section 7).
+3. Compare the declared reason codes with what the engine and game actually call. Apple rejects uploads that use a listed API category without a declared reason.
+4. Confirm the key ITSAppUsesNonExemptEncryption appears exactly once in the exported Info.plist, with the value false (the Godot template writes it).
+5. Note: the Xcode build and upload checks are the real test. Nothing in this document is an upload result.
 
 No claim is made here that the privacy manifest is complete or correct. Status: not verified.

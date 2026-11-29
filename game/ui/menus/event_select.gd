@@ -1,7 +1,8 @@
 class_name EventSelect
 extends Control
-## Career screen as a city map: five district tabs (progress, lock state), the events of the selected district as cards
-## (mode, laps, time of day, 3 stars, lock reason) and a detail panel with the real rewards, targets and best time.
+## Career screen as a city map: four district tabs (progress, lock state), the events of the selected district as cards
+## (mode, laps, time of day, 3 stars, lock reason) and a detail panel with the brief, track thumbnail, real rewards,
+## targets and best time. A chapter whose boss race is won shows OWNED.
 ## Every EventCatalog event sits in exactly one district (district_of). START hands the event's RaceConfig to race_scene
 ## through Router params["config"]. No rival crews or territory exist yet: the screen shows only what EventCatalog and
 ## GameState hold.
@@ -13,13 +14,14 @@ const RACE_SCENE: String = "res://race/race_scene.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const DESKTOP_WINDOW_ROWS: int = 8  ## cards shown at once in a district on desktop (the rest scroll by selection)
 const PHONE_WINDOW_ROWS: int = 4  ## cards shown at once on a phone: 44 pt cards do not fit more
-const D_ARDEN: int = 0  ## events without "place": the Neon Wharf loop, its drift and elimination events
-const D_ORTAKOY: int = 1
-const D_MASLAK: int = 2
-const D_BOGAZ: int = 3
-const D_POLICE: int = 4  ## every event with "pursuit": true, career and open runs alike (the open ones show OPEN RUN)
-const DISTRICT_COUNT: int = 5
-const DISTRICT_KEYS: Array[String] = ["place.arden", "place.ortakoy", "place.maslak", "place.bogaz", "career.district.police"]
+const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the Neon Wharf loop, its drift and elimination events
+const D_MASLAK: int = 1
+const D_BOGAZ: int = 2
+const D_POLICE: int = 3  ## every event with "pursuit": true, career and open runs alike (the open ones show OPEN RUN)
+const DISTRICT_COUNT: int = 4
+const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police"]
+const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
+const THUMB_H: float = 150.0
 const TITLE_PX: int = 56
 const SUB_PX: int = 16
 const NAME_PX: int = 22
@@ -248,18 +250,37 @@ static func is_chapter_start(index: int) -> bool:
 	return index == 0 or EventCatalog.chapter_of(EventCatalog.id_at(index)) != EventCatalog.chapter_of(EventCatalog.id_at(index - 1))
 
 
+## "ortakoy" falls through to Arden Bay: Bogaz is locked at the start, so the showcase would hide behind a locked tab.
 static func district_of(id: String) -> int:
 	var ev: Dictionary = EventCatalog.find(id)
 	if bool(ev.get("pursuit", false)):
 		return D_POLICE
 	match str(ev.get("place", "arden")):
-		"ortakoy":
-			return D_ORTAKOY
 		"maslak":
 			return D_MASLAK
 		"bogaz":
 			return D_BOGAZ
 	return D_ARDEN
+
+
+## True once the boss race closing chapter ch is won (1st place on record). Old saves get it with no migration.
+static func chapter_owned(ch: int) -> bool:
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if EventCatalog.is_boss(id) and EventCatalog.chapter_of(id) == ch:
+			return int(GameState.career_record(id).get("best_position", 0)) == 1
+	return false
+
+
+## Track thumbnail of an event: its track and time of day, falling back to the night frame of that track, then the wharf.
+static func thumb_path(id: String) -> String:
+	var ev: Dictionary = EventCatalog.find(id)
+	var scene: String = str(ev.get("track", ""))
+	var track: String = "maslak" if scene.contains("maslak") else ("bogaz" if scene.contains("bogaz") else "city")
+	for p: String in ["%s%s_%s.jpg" % [THUMB_DIR, track, str(ev.get("tod", "night"))], "%s%s_night.jpg" % [THUMB_DIR, track], THUMB_DIR + "city_night.jpg"]:
+		if ResourceLoader.exists(p):
+			return p
+	return ""
 
 
 ## Mode label key of an event: pursuit, drift, elimination, time trial (no rivals), duel (one rival), else race.
@@ -649,6 +670,8 @@ func _info_line(id: String, open: bool) -> String:
 		parts.append("%d %s" % [rivals, I18n.t("event.rival" if rivals == 1 else "event.rivals")])
 	if EventCatalog.is_open(id):
 		parts.append(I18n.t("career.free"))
+	if EventCatalog.is_boss(id) and chapter_owned(EventCatalog.chapter_of(id)):
+		parts.append(I18n.t("garage.chip_owned"))
 	return " · ".join(parts)
 
 
@@ -677,10 +700,20 @@ func _refresh_detail() -> void:
 	for c: Node in _d_body.get_children():
 		_d_body.remove_child(c)
 		c.queue_free()
+	var thumb_file: String = thumb_path(id)
+	if not thumb_file.is_empty():
+		_d_body.add_child(_thumb(thumb_file))
+	if I18n.has_key("event.%s.brief" % id):
+		_d_body.add_child(_note(I18n.t("event.%s.brief" % id), MSTheme.TITANIUM))
 	if not open:
 		_d_body.add_child(_note(I18n.t("career.locked_by") % I18n.t(EventCatalog.name_key(EventCatalog.previous_id(id))), MSTheme.DANGER))
-	if EventCatalog.chapter_of(id) > 0:
-		_stat_row(_d_body, I18n.t("career.chapter_label"), _value(I18n.t(EventCatalog.chapter_name_key(EventCatalog.chapter_of(id)))))
+	var ch: int = EventCatalog.chapter_of(id)
+	if ch > 0 and EventCatalog.chapter_of(EventCatalog.previous_id(id)) != ch:  # first race of its chapter
+		_d_body.add_child(_note(I18n.t("chapter.%d.intro" % ch), MSTheme.MUTED))
+	if ch > 0:
+		_stat_row(_d_body, I18n.t("career.chapter_label"), _value(I18n.t(EventCatalog.chapter_name_key(ch))))
+		if chapter_owned(ch):
+			_d_body.add_child(_note(I18n.t("garage.chip_owned"), MSTheme.GOLD))
 	_stat_row(_d_body, I18n.t("career.mode_label"), _value(I18n.t(mode_key(id))))
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT:
 		_stat_row(_d_body, I18n.t("event.time_limit"), _value(I18n.t("event.time_limit_value") % int(ev["time_limit"])))
@@ -706,7 +739,7 @@ func _refresh_detail() -> void:
 	var reward: Dictionary = EventCatalog.win_rewards(id)
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
-	pair.add_child(_value(I18n.t("garage.money") % int(reward["cash"]), MSTheme.GOLD))
+	pair.add_child(_value(RaceHUD.money(int(reward["cash"])), MSTheme.GOLD))
 	pair.add_child(_value("%s %s" % [RaceHUD.group_int(int(reward["rep"])), I18n.t("results.reward_rep")], MSTheme.TITANIUM))
 	_stat_row(_d_body, I18n.t("event.win_reward"), pair)
 	_d_body.add_child(_rule())
@@ -752,6 +785,17 @@ func _stat_row(parent: Container, caption: String, value: Control) -> void:
 	h.add_child(cap)
 	h.add_child(value)
 	parent.add_child(h)
+
+
+func _thumb(path: String) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = load(path)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tr.custom_minimum_size = Vector2(0.0, THUMB_H * MSTheme.k())
+	tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
 
 
 func _note(text: String, col: Color) -> Label:

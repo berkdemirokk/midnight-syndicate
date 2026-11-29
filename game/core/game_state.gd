@@ -6,9 +6,11 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 3
+const CURRENT_VERSION: int = 4
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
+const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
+const DRIVER_NAME_MAX: int = 16
 const RETIRED_CAR: String = "noctra_tayfun"  ## left the game in save version 3 (owner decision: silhouette too close to a famous car)
 const STARTER_CASH: int = 5000
 const MAX_CASH: int = 1000000000
@@ -53,6 +55,8 @@ func default_profile() -> Dictionary:
 		"stats": {"races": 0, "wins": 0, "cash_earned": 0},
 		"onboarded": false,  ## the first-launch flow ran (saves from before it existed count as onboarded: see _sanitize)
 		"hints_done": false,  ## the three first-race hints were shown or skipped
+		"driver_name": DEFAULT_DRIVER_NAME,
+		"legacy_unlocks": false,  ## saves from before the skill unlock rule keep the 1-star rule (set by _migrate)
 	}
 
 
@@ -261,13 +265,50 @@ func best_time(event_id: String) -> float:
 	return float((profile["career"] as Dictionary).get(event_id, {}).get("best_time", 0.0))
 
 
-## The first event is always open; each later one opens with 1 star or more on the one before.
-## Ids outside the ladder (the dev circuit) are always open.
+## The first event is always open. A started event stays open. Otherwise the event before it must be done: a non-boss
+## race needs a podium (2 stars), a boss race a win. Saves with legacy_unlocks keep the old rule: 1 star.
+## "unlock_after" events (drift and elimination modes) open on the gate's star instead. Ids outside the ladder (the dev
+## circuit) and showcase events are always open.
 func is_event_unlocked(event_id: String) -> bool:
-	if EventCatalog.is_open(event_id):
+	if EventCatalog.is_open(event_id) or event_stars(event_id) >= 1:
 		return true
+	var gate: String = EventCatalog.unlock_gate(event_id)
+	if not gate.is_empty():
+		return event_stars(gate) >= 1
 	var prev: String = EventCatalog.previous_id(event_id)
-	return prev.is_empty() or EventCatalog.is_open(prev) or event_stars(prev) >= 1  # a showcase event does not gate the ladder
+	if prev.is_empty() or EventCatalog.is_open(prev):  # a showcase event does not gate the ladder
+		return true
+	if bool(profile.get("legacy_unlocks", false)):
+		return event_stars(prev) >= 1
+	if EventCatalog.is_boss(prev):
+		return int(career_record(prev).get("best_position", 0)) == 1
+	return event_stars(prev) >= 2
+
+
+## Quick race: a random unlocked race that is not a pursuit run and not exclude_id ("" when there is none).
+func quick_race_id(exclude_id: String) -> String:
+	var pool: Array[String] = []
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if id != exclude_id and not EventCatalog.is_pursuit(id) and is_event_unlocked(id):
+			pool.append(id)
+	return pool.pick_random() if not pool.is_empty() else ""
+
+
+## The player's name on results and standings.
+func get_driver_name() -> String:
+	return str(profile.get("driver_name", DEFAULT_DRIVER_NAME))
+
+
+func set_driver_name(raw: String) -> void:
+	profile["driver_name"] = clean_driver_name(raw)
+	_commit()
+
+
+## Trimmed and capped at DRIVER_NAME_MAX characters; DEFAULT_DRIVER_NAME when nothing is left.
+static func clean_driver_name(raw: Variant) -> String:
+	var s: String = (raw as String).strip_edges().left(DRIVER_NAME_MAX) if raw is String else ""
+	return s if not s.is_empty() else DEFAULT_DRIVER_NAME
 
 
 func total_stars() -> int:
@@ -353,6 +394,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	# with the hints already done, so an old player never sees the tutorial. Only a new profile starts with false.
 	out["onboarded"] = data.get("onboarded") if data.get("onboarded") is bool else true
 	out["hints_done"] = data.get("hints_done") if data.get("hints_done") is bool else true
+	out["driver_name"] = clean_driver_name(data.get("driver_name"))
+	out["legacy_unlocks"] = data.get("legacy_unlocks") == true
 
 	var owned: Array = []
 	var raw_owned: Variant = data.get("owned_cars")
@@ -428,6 +471,17 @@ func _migrate(raw: Dictionary) -> Dictionary:
 		if setups3 is Dictionary and (setups3 as Dictionary).has(RETIRED_CAR) and not (setups3 as Dictionary).has(STARTER_CAR):
 			(setups3 as Dictionary)[STARTER_CAR] = (setups3 as Dictionary)[RETIRED_CAR]
 		version = 3
+	# Version 4: the unlock rule needs skill (podium, boss win). Saves from before it keep the old 1-star rule.
+	if version < 4:
+		data["legacy_unlocks"] = true
+		version = 4
+	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
+	var career_m: Variant = data.get("career")
+	if career_m is Dictionary:
+		for ev: Variant in career_m:
+			var rec_m: Variant = (career_m as Dictionary)[ev]
+			if rec_m is Dictionary and (rec_m as Dictionary).get("car") == RETIRED_CAR:
+				(rec_m as Dictionary)["car"] = STARTER_CAR
 	data["version"] = version
 	return data
 

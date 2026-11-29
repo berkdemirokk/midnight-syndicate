@@ -36,7 +36,7 @@ func _wipe() -> void:
 
 
 func test_catalog_shape() -> void:
-	check(EventCatalog.count() == 43, "original eleven events, nineteen extended tour events, four mode events, the Bosphorus escape and eight pursuit events")
+	check(EventCatalog.count() == 45, "original eleven events, nineteen extended tour events, four mode events, the Bosphorus escape, eight pursuit events and two open class cups")
 	for id: String in ["maslak_sprint", "bogaz_circuit", "maslak_night", "bogaz_final"]:
 		var c: RaceConfig = EventCatalog.config_for(id)
 		check(c != null and ResourceLoader.exists(c.track_scene) and c.track_scene.contains("istanbul"), "%s races on an Istanbul track" % id)
@@ -102,18 +102,82 @@ func test_unlock_rules() -> void:
 	check(GameState.is_event_unlocked("wharf_sprint"), "first event open")
 	check(not GameState.is_event_unlocked("neon_strip_circuit"), "second locked at start")
 	check(GameState.is_event_unlocked("dev_circuit"), "dev circuit always open")
-	GameState.record_result("wharf_sprint", 70.0, 5)
-	check(GameState.is_event_unlocked("neon_strip_circuit"), "1 star opens the next event")
+	GameState.record_result("wharf_sprint", 70.0, 5)  # last place: 1 star
+	check(not GameState.is_event_unlocked("neon_strip_circuit"), "a 1-star finish does not open the next event")
+	GameState.record_result("wharf_sprint", 70.0, 3)  # podium: 2 stars
+	check(GameState.is_event_unlocked("neon_strip_circuit"), "a podium opens the next event")
 	check(not GameState.is_event_unlocked("midnight_time_trial"), "only one step opens")
 	GameState.record_result("neon_strip_circuit", 150.0, 4)
-	check(not GameState.is_event_unlocked("overpass_duel"), "the duel stays shut until the trial is finished")
-	GameState.record_result("midnight_time_trial", 130.0, 1)  # a slow finish still earns 1 star
-	check(GameState.is_event_unlocked("overpass_duel"), "any trial finish opens the next event")
+	check(not GameState.is_event_unlocked("midnight_time_trial"), "a finish outside the podium does not open the trial")
+	GameState.record_result("neon_strip_circuit", 150.0, 2)
+	check(GameState.is_event_unlocked("midnight_time_trial"), "podium opens the trial")
+	GameState.record_result("midnight_time_trial", 130.0, 1)  # a slow finish: 1 star
+	check(not GameState.is_event_unlocked("overpass_duel"), "a 1-star trial does not open the duel")
+	GameState.record_result("midnight_time_trial", 80.0, 1)  # under the 2-star time
+	check(GameState.is_event_unlocked("overpass_duel"), "a 2-star trial opens the duel")
 	GameState.record_result("midnight_time_trial", 99.0, 1)
-	check(GameState.is_event_unlocked("overpass_duel"), "trial under 1-star time unlocks the duel")
-	check(GameState.total_stars() == 3, "total stars add up")
-	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 99.0), "best time kept")
+	check(GameState.total_stars() == 6, "total stars add up")
+	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 80.0), "best time kept")
 	_end()
+
+
+func test_boss_needs_a_win_and_started_events_stay_open() -> void:
+	_begin()
+	GameState.record_result("overpass_duel", 150.0, 2)  # 2 stars, not a win
+	check(not GameState.is_event_unlocked("harbour_run"), "a boss podium does not open the next race")
+	GameState.record_result("overpass_duel", 150.0, 1)
+	check(GameState.is_event_unlocked("harbour_run"), "a boss win opens the next race")
+	check(GameState.is_event_unlocked("overpass_duel"), "a started event stays open")
+	_end()
+
+
+func test_legacy_save_keeps_the_one_star_rule() -> void:
+	_begin()
+	GameState.profile["legacy_unlocks"] = true  # what _migrate sets on a save from before the skill rule
+	GameState.record_result("wharf_sprint", 70.0, 5)
+	check(GameState.is_event_unlocked("neon_strip_circuit"), "an old save: 1 star opens the next event")
+	_end()
+
+
+func test_drift_and_elimination_gates() -> void:
+	_begin()
+	check(not GameState.is_event_unlocked("drift_harbour"), "drift harbour waits for the overpass duel")
+	GameState.record_result("overpass_duel", 150.0, 3)
+	check(GameState.is_event_unlocked("drift_harbour"), "an overpass star opens drift harbour")
+	check(not GameState.is_event_unlocked("elim_wharf"), "elimination wharf waits for the bogaz duel")
+	check(not GameState.is_event_unlocked("drift_bogaz"), "drift bogaz waits for elimination wharf")
+	_end()
+
+
+func test_quick_race_is_a_random_unlocked_non_pursuit_race() -> void:
+	_begin()
+	for i: int in 20:
+		var id: String = GameState.quick_race_id("wharf_sprint")
+		check(id != "" and id != "wharf_sprint", "quick race picks another event")
+		check(not EventCatalog.is_pursuit(id) and GameState.is_event_unlocked(id), "quick race is unlocked and not a pursuit: " + id)
+	_end()
+
+
+func test_chase_and_class_pools() -> void:
+	check(EventCatalog.is_pursuit("pursuit_maslak_hunt") and not EventCatalog.is_pursuit("wharf_sprint"), "pursuit flag")
+	check(EventCatalog.config_for("overpass_duel").boss_rival_key == "rival.boss.overpass", "boss rival key on the config")
+	check(EventCatalog.config_for("wharf_sprint").boss_rival_key.is_empty(), "no boss rival on a normal race")
+	for i: int in EventCatalog.count():  # every chapter race with rivals has a class pool of at least two rival models
+		var ev: Dictionary = EventCatalog.find(EventCatalog.id_at(i))
+		if int(ev.get("chapter", 0)) > 0 and not (ev.get("skills", []) as Array).is_empty():
+			var cls: String = str(ev.get("cls", ""))
+			var seen: Dictionary = {}
+			for r: Dictionary in CarCatalog.rival_models(5, 1, cls):
+				seen[r["id"]] = true
+			check(not cls.is_empty() and seen.size() >= 2, "ladder race has a class pool with 2+ rival models: " + str(ev["id"]))
+	for r: Dictionary in CarCatalog.rival_models(4, 3, "classic"):
+		check(CarCatalog.class_id(str(r["id"])) == "classic", "classic grid has classic cars only")
+	var grid: Array[Dictionary] = CarCatalog.rival_models(3, 9, "street,muscle", CarCatalog.STARTER)
+	var ids: Array[String] = []
+	for r: Dictionary in grid:
+		ids.append(str(r["id"]))
+		check(str(r["id"]) != CarCatalog.STARTER, "the player's car leaves the grid while the pool allows")
+	check(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2], "no model repeats in a three-car street grid")
 
 
 func test_event_select_screen() -> void:
@@ -177,8 +241,12 @@ func test_extended_tour_preserves_original_ids_and_unlocks() -> void:
 		var id: String = EventCatalog.id_at(i)
 		var cfg: RaceConfig = EventCatalog.config_for(id)
 		check(cfg != null and ResourceLoader.exists(cfg.track_scene), "valid track for " + id)
+		var gate: String = EventCatalog.unlock_gate(id)
+		if not gate.is_empty():  # drift and elimination modes open on their gate (a boss win here)
+			GameState.record_result(gate, 150.0, 1)
 		check(GameState.is_event_unlocked(id), "extension unlocks in order: " + id)
-		var result: Dictionary = GameState.record_result(id, 70.0 if EventCatalog.is_time_event(id) else 210.0, 1)
+		var score: float = 1400.0 if EventCatalog.is_score_event(id) else -1.0  # the top drift score: 3 stars
+		var result: Dictionary = GameState.record_result(id, 70.0 if EventCatalog.is_time_event(id) else 210.0, 1, score)
 		check(int(result["stars"]) >= 1, "finish earns star: " + id)
 		for lang: String in ["tr", "en"]:
 			Settings.set_language(lang)
@@ -191,7 +259,7 @@ func test_long_career_list_keeps_selected_row_visible() -> void:
 	var screen: EventSelect = (load(SELECT) as PackedScene).instantiate() as EventSelect
 	add(screen)
 	await frames(3)
-	check(screen.get_row_count() == 43, "all career events exist")
+	check(screen.get_row_count() == 45, "all career events exist")
 	var capacity: int = EventSelect.PHONE_WINDOW_ROWS if MSTheme.phone else EventSelect.DESKTOP_WINDOW_ROWS
 	for i: int in [0, 11, 30, 0]:
 		screen.select(i)

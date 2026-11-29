@@ -34,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 KINDS = ("texture", "model", "hdri", "audio", "generated", "font")
 SOURCES = ("cc0:polyhaven", "cc0:ambientcg", "cc-by:vinish.dev", "generated:blender", "generated:script", "generated:ai",
-           "ofl:google-fonts")
+           "ofl:google-fonts", "cc0:opengameart", "generated:capture", "generated:python")
 LICENCES = ("CC0-1.0", "CC-BY-4.0", "OFL-1.1", "project-owned")
 THIRD_PARTY_PREFIX = "cc0:"
 # third-party source prefix -> the one licence it may carry (CC BY needs a credit line: see cmd_licenses)

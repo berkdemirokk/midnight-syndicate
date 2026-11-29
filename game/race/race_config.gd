@@ -12,13 +12,15 @@ extends Resource
 @export var opponent_names: PackedStringArray = PackedStringArray(["Kade Vorne", "Mira Halloway", "Dex Ormond", "Ilse Crane", "Tomas Vey", "Runa Sable", "Pell Adair"])
 ## Saturated mid-value paints that read under the night car fill light. All distinct; the player keeps candy red.
 @export var opponent_paints: PackedColorArray = PackedColorArray([Color("#1F5BFF"), Color("#FF6A13"), Color("#7BE000"), Color("#E8ECF2"), Color("#8A3BFF"), Color("#F2C200"), Color("#12B5A5")])
-@export var player_name: String = "Nova Rike"
+@export var player_name: String = "Nova Rike"  ## the default; race_scene uses the profile's driver name instead
+@export var boss_rival_key: String = ""  ## i18n key of the boss rival's name (boss races): grid seat 0
 @export var player_paint: Color = Color("#8E0F1E")  ## candy red (car brief); used when the profile has no saved paint
 ## true: the player car wears the paint saved in the garage (GameState), false: always player_paint.
 @export var use_garage_paint: bool = true
 @export var autopilot: bool = false  ## the player car is driven by an AIDriver (tests and captures)
 @export_range(0.8, 1.0) var autopilot_skill: float = 0.97
 @export var time_of_day: String = "night"  ## "day", "sunset" or "night" (TimeOfDay presets); unknown values race at night
+@export var weather: String = ""  ## "wet" or "dry" overrides the hour's own rain; "" keeps the preset (night rains, day and sunset do not)
 @export var event_id: String = "dev_circuit"  ## key for GameState.record_result
 @export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.4  ## wet road mirror size, High preset
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_m: float = 60.0 ## mirror far clip, High preset (100 m put the replay orbit at 470k primitives)

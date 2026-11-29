@@ -101,7 +101,8 @@ var car_reflection_highlight: float = 0.0
 var audio_wetness: float = 1.0
 
 
-static func preset(preset_id: String) -> TimeOfDay:
+## weather "wet" or "dry" overrides the hour's own weather (rain, road, walls, audio); "" keeps the preset's.
+static func preset(preset_id: String, weather: String = "") -> TimeOfDay:
 	var t := TimeOfDay.new()
 	match preset_id:
 		DAY:
@@ -110,7 +111,19 @@ static func preset(preset_id: String) -> TimeOfDay:
 			t._make_sunset()
 		_:
 			pass  # night: the field defaults above are the shipped look
+	if weather == "wet" or weather == "dry":
+		t.set_weather(weather == "wet")
 	return t
+
+
+## Rain and everything that goes with it, set together: a dry night must not keep a wet road, and a wet sunset must not rain on a dry road.
+func set_weather(wet: bool) -> void:
+	rain = wet
+	road_wetness = 1.0 if wet else 0.0
+	road_puddles = 1.0 if wet else 0.0
+	wall_wet = 1.0 if wet else 0.1
+	road_mirror = wet and is_night()  # the planar mirror turned a wet sunset into a pink sky channel
+	audio_wetness = 1.0 if wet else 0.1
 
 
 static func is_valid(preset_id: String) -> bool:

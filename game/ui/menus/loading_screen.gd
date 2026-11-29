@@ -80,6 +80,7 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.name = "Card"
 	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	col.grow_vertical = Control.GROW_DIRECTION_BEGIN  # grows up from the bottom edge, so the bar is never cut off on phones
 	col.offset_left = ins.x + EDGE_PX
 	col.offset_right = -(ins.z + EDGE_PX)
 	col.offset_top = -(ins.w + EDGE_Y_PX + 320.0)

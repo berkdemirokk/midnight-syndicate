@@ -176,6 +176,7 @@ func buy_upgrade(part: String) -> bool:
 		return false
 	if GameState.upgrade(car_id, part):
 		_hud.show_message("garage.upgraded")
+		UiSounds.confirm()
 		_refresh_hud()
 		return true
 	_hud.show_message("garage.not_enough", true)
@@ -263,6 +264,7 @@ func car_action() -> bool:
 	if CarCatalog.buy(car_id):
 		GameState.select_car(car_id)
 		_hud.show_message("garage.car_bought")
+		UiSounds.cash()
 		_refresh_hud()
 		return true
 	if CarCatalog.buy_block(car_id) == "cash":

@@ -23,6 +23,7 @@ func _snapshot() -> Dictionary:
 		volumes[key] = Settings.get_volume(key)
 	return {"preset": Settings.get_preset_id(), "fps": Settings.get_fps_cap(), "volumes": volumes,
 		"steering": Settings.steering_mode, "auto_accel": Settings.auto_accelerate, "haptics": Settings.haptics,
+		"difficulty": Settings.difficulty, "perf_card": Settings.perf_card,
 		"shake": Settings.camera_shake, "lang": Settings.language}
 
 
@@ -36,6 +37,8 @@ func _restore(d: Dictionary) -> void:
 	Settings.set_steering_mode(d["steering"])
 	Settings.set_auto_accelerate(d["auto_accel"])
 	Settings.set_haptics(d["haptics"])
+	Settings.set_difficulty(d["difficulty"])
+	Settings.set_perf_card(d["perf_card"])
 	Settings.set_camera_shake(d["shake"])
 	Settings.set_language(d["lang"])
 
@@ -70,8 +73,11 @@ func test_every_control_persists_and_applies() -> void:
 	check(Engine.max_fps == 30, "frame cap 30 not applied to Engine.max_fps")
 	check(not (menu.get("_preset_desc") as Label).text.is_empty(), "preset description is empty")
 
-	# CONTROLS: steering, auto-accelerate, haptics, camera shake.
+	# CONTROLS: steering, auto-accelerate, haptics, camera shake, difficulty.
 	_pick(menu.get("_steer_opt"), 1)
+	_pick(menu.get("_diff_opt"), 2)
+	check(Settings.difficulty == "hard", "difficulty not applied")
+	check(Settings.difficulty_mult() > 1.0, "hard difficulty does not raise rival skill")
 	check(Settings.steering_mode == "tilt", "steering mode not applied")
 	var auto: CheckButton = menu.get("_auto_accel")
 	auto.button_pressed = not Settings.auto_accelerate
@@ -193,12 +199,15 @@ func test_credits_panel_shows_the_credits_file() -> void:
 	check(not file_text.is_empty(), "credits file missing")
 	var panel: CreditsPanel = add(CreditsPanel.new()) as CreditsPanel
 	await frames(2)
-	check(panel.shown_text() == file_text, "panel does not show the whole credits file")
+	check(panel.shown_text() == CreditsPanel.full_text(), "panel does not show the whole credits file and the engine licence")
 	check(panel.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED, "credits panel does not scroll")
 	check(panel.shown_text().contains("CC BY 4.0"), "CC BY credit line missing from panel")
+	check(panel.shown_text().contains("Godot Engine"), "Godot Engine licence missing from panel")
 	await cleanup([panel])
 	var menu: SettingsMenu = add(load(SCENE).instantiate()) as SettingsMenu
 	await frames(2)
 	var inner: CreditsPanel = menu.get("_credits")
-	check(inner != null and inner.shown_text() == file_text, "ABOUT tab does not show the credits file")
+	check(inner != null and inner.shown_text() == CreditsPanel.full_text(), "ABOUT tab does not show the credits file")
+	check((menu.get("_version_lbl") as Label).text.contains(str(ProjectSettings.get_setting("application/config/version"))), "ABOUT tab has no version")
+	check(not (menu.get("_support_btn") as Button).visible and not (menu.get("_privacy_btn") as Button).visible, "support and privacy buttons shown with empty URLs")
 	await cleanup([menu])

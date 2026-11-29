@@ -100,7 +100,7 @@ static func car_name(car_id: String) -> String:
 		return I18n.t("records.none")
 	var path: String = CarCatalog.spec_path(car_id)
 	if path.is_empty() or not ResourceLoader.exists(path):
-		return car_id
+		return I18n.t("records.none")  # never a raw car id on screen (a retired or unknown car)
 	var spec: Resource = load(path)
 	return str(spec.get("display_name")) if spec != null and spec.get("display_name") is String else car_id
 

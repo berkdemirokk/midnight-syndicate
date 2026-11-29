@@ -71,5 +71,5 @@ void fragment() {
 			glow = mix(glow, room, window * near);
 		}
 	}
-	EMISSION = glow * night * face + COLOR.rgb * vec3(1.0, 0.8, 0.6) * wall * night * 0.08;
+	EMISSION = glow * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08;  // plain keeps the brick and concrete grain after dark
 }

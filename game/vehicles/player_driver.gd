@@ -49,6 +49,7 @@ var touch_steer: float = 0.0
 var touch_brake: bool = false
 var touch_nitro: bool = false
 var touch_handbrake: bool = false
+var touch_device: bool = DisplayServer.is_touchscreen_available()  ## touch has no gas zone: auto throttle is forced (test seam)
 
 var _car: ArcadeCar = null
 var _settings: Node = null
@@ -236,7 +237,7 @@ static func _shape(v: float, deadzone: float, exponent: float) -> float:
 
 
 func _auto_accelerate() -> bool:
-	return bool(_setting("auto_accelerate", auto_accelerate_fallback))
+	return bool(_setting("auto_accelerate", auto_accelerate_fallback)) or touch_device
 
 
 func _setting_str(key: String, fallback: String) -> String:

@@ -89,6 +89,13 @@ static func px(v: float) -> int:
 	return roundi(v * k())
 
 
+## Phone text never goes below 11 pt: 30 px at the 1080 px base (see PHONE_BOOST). Takes an already scaled px size.
+const FONT_FLOOR_PX: int = 30
+
+static func font_px(px_scaled: int) -> int:
+	return maxi(px_scaled, FONT_FLOOR_PX) if phone else px_scaled
+
+
 static func button_h() -> float:
 	return PHONE_BUTTON_H if phone else BUTTON_MIN_H
 
@@ -183,7 +190,7 @@ static func make_label(text: String, kind: String, px: int, color: Color = TEXT,
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", font(kind))
-	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_font_size_override("font_size", font_px(px))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", OUTLINE)
 	l.add_theme_constant_override("outline_size", HUD_OUTLINE_PX if outlined else 0)

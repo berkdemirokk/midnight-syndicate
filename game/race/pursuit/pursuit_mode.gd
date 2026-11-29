@@ -154,6 +154,8 @@ func step(delta: float) -> void:
 		_spawn_t = SPAWN_INTERVAL_S
 	if police.is_empty() and not _had_police:
 		return  # every spawn spot blocked so far: no chase to escape from, so no reward
+	if not _had_police:
+		MusicPlayer.get_instance().play_pursuit()  # the first police car starts the chase track
 	_had_police = true
 	var nearest: float = INF
 	for c: ArcadeCar in police:
@@ -352,6 +354,10 @@ func _finish() -> void:
 		GameState.add_cash(escape_reward)
 	elif state.phase == PursuitState.Phase.BUSTED:
 		busted.emit()
+	if state.phase == PursuitState.Phase.ESCAPED or state.phase == PursuitState.Phase.BUSTED:
+		UiSounds.play(&"race_finish_sting", 0.0, 1.0 if state.phase == PursuitState.Phase.ESCAPED else 0.7)  # low sting on a bust
+		MusicPlayer.get_instance().duck(-10.0, 0.15)
+		get_tree().create_timer(2.5).timeout.connect(func() -> void: MusicPlayer.get_instance().unduck(1.0))
 	_update_hud()
 
 

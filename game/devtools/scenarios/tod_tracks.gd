@@ -86,6 +86,10 @@ func _one(track_key: String, tod_id: String) -> void:
 		_print_casters()
 	if "--red" in OS.get_cmdline_user_args():
 		_print_reds()
+	if "--nohud" in OS.get_cmdline_user_args():  # --nohud: clean frame (career track thumbnails), shot name gets _nohud
+		_scene.hud.visible = false
+		suffix += "_nohud"
+		await cap.wait_frames(3)
 	await cap.shot("%s_%s%s" % [track_key, tod_id, suffix])
 	if "--sky" in OS.get_cmdline_user_args():
 		await _sky_shot("%s_%s%s_sky" % [track_key, tod_id, suffix])

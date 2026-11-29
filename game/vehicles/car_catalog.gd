@@ -11,17 +11,17 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	# the track speed profile (Track.max_speed, 252 km/h) falls off the back of every grid, the final included.
 	{"id": "noctra_sable", "class": "street", "price": 0, "rep": 0, "rival": true},
 	# The cheap tuner sedan. Its stock and taxi variants (project-made models) run in traffic only.
-	{"id": "atmaca_modified", "class": "classic", "price": 4000, "rep": 0,
+	{"id": "atmaca_modified", "class": "classic", "price": 7000, "rep": 0,
 		"scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn", "spec": "res://vehicles/specs/atmaca_modified.tres"},
-	{"id": "noctra_vela", "class": "hatch", "price": 8000, "rep": 0},
-	{"id": "bosfor_kivilcim", "class": "hatch", "price": 1500, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_serce", "class": "hatch", "price": 2500, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_kartal", "class": "classic", "price": 9000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_lale", "class": "classic", "price": 7000, "rep": 200},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_galata", "class": "classic", "price": 5500, "rep": 150},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_moda", "class": "classic", "price": 6000, "rep": 200},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_pera", "class": "classic", "price": 3000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_sahil", "class": "classic", "price": 4000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "noctra_vela", "class": "hatch", "price": 14000, "rep": 150},
+	{"id": "bosfor_kivilcim", "class": "hatch", "price": 6000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_serce", "class": "hatch", "price": 9000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_kartal", "class": "classic", "price": 24000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_lale", "class": "classic", "price": 18000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_galata", "class": "classic", "price": 16000, "rep": 150},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_moda", "class": "classic", "price": 20000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_pera", "class": "classic", "price": 10000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_sahil", "class": "classic", "price": 12000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "arden_bruiser", "class": "muscle", "price": 15000, "rep": 300, "rival": true},
 	{"id": "kestrel_gtr", "class": "gt", "price": 30000, "rep": 800, "rival": true},
 	{"id": "kestrel_vanta", "class": "super", "price": 45000, "rep": 1200, "rival": true},
@@ -110,16 +110,17 @@ static func race_car_id() -> String:
 	return id if is_available(id) else STARTER
 
 
-## n rival models, deterministic for a seed: [{id, scene, spec}]. cls limits it to one class ("" = all available).
+## n rival models, deterministic for a seed: [{id, scene, spec}]. cls is a comma list of classes ("" = all available).
+## exclude_id (the player's car) leaves the pool while three or more models remain, so a grid never repeats the player.
 ## The caller (race_scene._spawn_cars) builds rival i from entry i instead of config.car_scene / car_spec_path.
-## Rivals come from the entries flagged "rival" when at least two are available, else from every available car.
-static func rival_models(count: int, seed_value: int, cls: String = "") -> Array[Dictionary]:
-	var pool: Array[String] = []
-	for id: String in _rival_ids():
-		if cls.is_empty() or class_id(id) == cls:
-			pool.append(id)
-	if pool.is_empty():
-		pool.append(STARTER)
+static func rival_models(count: int, seed_value: int, cls: String = "", exclude_id: String = "") -> Array[Dictionary]:
+	var pool: Array[String] = _rival_pool(cls)
+	var others: Array[String] = []
+	for id: String in pool:
+		if id != exclude_id:
+			others.append(id)
+	if others.size() >= 3:
+		pool = others
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var start: int = rng.randi() % pool.size()
@@ -129,6 +130,25 @@ static func rival_models(count: int, seed_value: int, cls: String = "") -> Array
 		var id: String = pool[(start + i) % pool.size()]
 		out.append({"id": id, "scene": scene_path(id), "spec": spec_path(id)})
 	return out
+
+
+## Rival candidates in cls: flagged cars first; a class with no flagged car (classic, hatch) takes every car of that class.
+static func _rival_pool(cls: String) -> Array[String]:
+	var pool: Array[String] = []
+	for id: String in _rival_ids():
+		if _in_class(id, cls):
+			pool.append(id)
+	if pool.is_empty():
+		for id: String in available_ids():
+			if _in_class(id, cls):
+				pool.append(id)
+	if pool.is_empty():
+		pool.append(STARTER)
+	return pool
+
+
+static func _in_class(id: String, cls: String) -> bool:
+	return cls.is_empty() or class_id(id) in cls.split(",")
 
 
 ## Available ids flagged "rival", or every available id while fewer than two are flagged and available.

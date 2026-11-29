@@ -10,6 +10,7 @@ extends Camera3D
 enum Mode { CHASE, HOOD, ORBIT }
 
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
+const HAPTIC_HIT_MIN: float = 0.2  ## hit strength (share of hit_impulse_full) below which the phone does not buzz
 const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alone sets the direction
 const MIN_DIR_LEN_SQ: float = 0.000001  ## numeric guard for a near-zero blended direction
 const MIN_CAMERA_HEIGHT_M: float = 0.2  ## lowest camera height above the car origin under a ceiling
@@ -289,12 +290,16 @@ func fov_cap_deg() -> float:
 
 
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
-	add_trauma(minf(impulse / maxf(hit_impulse_full, MIN_DIV), hit_trauma_max))
+	var k: float = impulse / maxf(hit_impulse_full, MIN_DIV)
+	add_trauma(minf(k, hit_trauma_max))
+	if k >= HAPTIC_HIT_MIN:
+		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
 
 
 func _on_nitro_started() -> void:
 	add_trauma(nitro_trauma)
 	_kick_clock = 0.0
+	Settings.buzz(30)
 
 
 ## One physics-state ray from from to to; the result dictionary is empty on no hit.

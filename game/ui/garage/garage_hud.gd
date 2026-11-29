@@ -844,8 +844,8 @@ func _open_confirm(kind: String, part: String) -> void:
 	var cash: int = int(_state.get("cash", GameState.get_cash()))
 	_pending = {"kind": kind, "part": part, "item": item, "cost": cost, "balance": cash - cost}
 	_confirm_item.text = item
-	_confirm_price.text = I18n.t("garage.money") % cost
-	_confirm_balance.text = I18n.t("garage.money") % (cash - cost)
+	_confirm_price.text = RaceHUD.money(cost)
+	_confirm_balance.text = RaceHUD.money(cash - cost)
 	_return_focus = get_viewport().gui_get_focus_owner()
 	_confirm.visible = true
 	_confirm_cancel.grab_focus()
@@ -925,7 +925,7 @@ func refresh(state: Dictionary) -> void:
 	_state = state.duplicate()
 	_car_name.text = str(state.get("name", ""))
 	_refresh_car(state)
-	_cash_value.text = I18n.t("garage.money") % int(state.get("cash", 0))
+	_cash_value.text = RaceHUD.money(int(state.get("cash", 0)))
 	_rep_value.text = str(int(state.get("rep", GameState.get_rep())))
 	_refresh_stats(state)
 	_refresh_parts(state)
@@ -1101,7 +1101,7 @@ func _refresh_parts(state: Dictionary) -> void:
 			buy.text = I18n.t("garage.max")
 			delta.text = ""
 		else:
-			price.text = I18n.t("garage.money") % cost
+			price.text = RaceHUD.money(cost)
 			buy.disabled = false
 			buy.text = I18n.t("garage.buy")
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
@@ -1134,7 +1134,7 @@ func _status(id: String, short: bool) -> Array:
 		if short:
 			return [I18n.t("garage.chip_locked"), MSTheme.STEEL]
 		return [I18n.t("garage.chip_rep") % CarCatalog.rep_needed(id), MSTheme.STEEL]
-	return [I18n.t("garage.money") % CarCatalog.price(id), MSTheme.GOLD]
+	return [RaceHUD.money(CarCatalog.price(id)), MSTheme.GOLD]
 
 
 ## "+4 KM/H": what one more level of the part adds to its stat, in the stat's unit. "" without a spec.

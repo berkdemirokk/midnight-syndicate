@@ -163,7 +163,7 @@ func test_migration_from_version_0() -> void:
 	check(gs.get_cash() == 1234, "v0 cash kept")
 	check(gs.has_car("rival_gt"), "v0 'cars' renamed to owned_cars")
 	check(gs.get_selected_car() == "rival_gt", "v0 selected car kept")
-	check(gs.profile["version"] == 3, "migrated to the current version")
+	check(gs.profile["version"] == GameState.CURRENT_VERSION, "migrated to the current version")
 	check(gs.has_car(CarCatalog.STARTER), "old save gets the new starter car")
 	check(not gs.profile.has("cars"), "old 'cars' key removed")
 	_close(gs)
@@ -194,7 +194,7 @@ func test_migration_retires_tayfun_to_starter() -> void:
 	check(gs.get_upgrade_level(CarCatalog.STARTER, "engine") == 3, "tayfun engine level carries over to the starter")
 	check(gs.get_upgrade_level(CarCatalog.STARTER, "tires") == 1, "tayfun tire level carries over to the starter")
 	check(gs.get_cash() == 900, "cash kept")
-	check(gs.profile["version"] == 3, "migrated to version 3")
+	check(gs.profile["version"] == GameState.CURRENT_VERSION, "migrated to the current version")
 	_close(gs)
 	_wipe(path)
 
@@ -281,3 +281,30 @@ func test_blocked_backup_stage_preserves_both_copies() -> void:
 	_close(gs)
 	DirAccess.remove_absolute(blocked)
 	_wipe(path)
+
+
+func test_v3_save_retired_records_and_legacy_flag() -> void:
+	var path := _path("v3_records")
+	_wipe(path)
+	_write_text(path, JSON.stringify({"version": 3, "cash": 100, "owned_cars": [CarCatalog.STARTER],
+		"career": {"wharf_sprint": {"best_time": 70.0, "best_position": 2, "stars": 2, "car": "noctra_tayfun"}}}))
+	var gs: Node = _open(path)
+	check(gs.career_record("wharf_sprint")["car"] == CarCatalog.STARTER, "a record of the retired car shows the starter")
+	check(bool(gs.profile["legacy_unlocks"]), "a save from before the skill rule keeps the one-star rule")
+	_close(gs)
+
+
+func test_driver_name_round_trip() -> void:
+	var path := _path("driver_name")
+	_wipe(path)
+	var gs: Node = _open(path)
+	check(gs.get_driver_name() == GameState.DEFAULT_DRIVER_NAME, "default driver name")
+	gs.set_driver_name("   Ayse Kaya the Fast Driver!!  ")
+	check(gs.get_driver_name() == "Ayse Kaya the Fa", "driver name trimmed and capped at 16 characters")
+	gs.set_driver_name("   ")
+	check(gs.get_driver_name() == GameState.DEFAULT_DRIVER_NAME, "an empty name falls back to the default")
+	gs.set_driver_name("Ece")
+	_close(gs)
+	gs = _open(path)
+	check(gs.get_driver_name() == "Ece", "driver name survives a save and load")
+	_close(gs)

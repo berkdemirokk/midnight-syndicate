@@ -66,3 +66,5 @@ Notes on the list:
 - The accepted App Store Connect sizes are not verified here.
 - No device capture exists yet. Store frames come from the dev PC capture harness, and that is stated in the store notes.
 - RELEASE_CHECKLIST.md step 26 needs its portrait sizes changed to landscape before use.
+- No App Store app preview video is planned yet (RELEASE_CHECKLIST.md step 43). A preview would be 15-30 seconds of real harness footage, cut from evidence/screens/gameplay_reel or captured with the harness, with no UI mockups. Its size is not verified here.
+- Capture note: race_city, race_bogaz, race_maslak, tod_tracks and city_night need `--timeout=420`. The default 120 s limit ends them before the last shot (game/devtools/capture.gd:21).

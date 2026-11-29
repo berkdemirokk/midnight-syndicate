@@ -19,58 +19,61 @@ const TRACK_BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 
 const EVENTS: Array[Dictionary] = [
 	# Showcase and first race: the Ortakoy coast at night, open from the first start ("open": true). One lap of about a
-	# minute against street-class cars ("cls"): before, the seeded rival draw put a 352 km/h hypercar on this grid.
-	{"id": "ortakoy_night", "tod": "night", "laps": 1, "skills": [0.70, 0.68, 0.66], "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street", "chapter": 1},
-	{"id": "wharf_sprint", "tod": "sunset", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
-	{"id": "neon_strip_circuit", "tod": "night", "laps": 2, "skills": [0.88, 0.86, 0.85, 0.83, 0.82], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
+	# minute against street and muscle cars ("cls" is a comma list): a 352 km/h hypercar never starts on a first-hour grid.
+	# Every ladder event has a "cls" pool (chapters 1-4). Boss races name their rival ("boss_rival", an i18n key).
+	{"id": "ortakoy_night", "tod": "night", "laps": 1, "skills": [0.70, 0.68, 0.66], "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
+	{"id": "wharf_sprint", "tod": "sunset", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street,muscle", "chapter": 1},
+	{"id": "neon_strip_circuit", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.88, 0.86, 0.85, 0.83, 0.82], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
 	{"id": "midnight_time_trial", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [72.0, 82.0, 100.0], "chapter": 1},
-	{"id": "overpass_duel", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
-	{"id": "harbour_run", "tod": "sunset", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 2.0, "chapter": 2},
-	{"id": "syndicate_final", "tod": "night", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 3.0, "chapter": 2},
+	{"id": "overpass_duel", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
+	{"id": "harbour_run", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 2.0, "chapter": 2},
+	{"id": "syndicate_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 3.0, "chapter": 2},
 	# World Tour: Istanbul (unlocked after the Arden Bay final)
-	{"id": "maslak_sprint", "tod": "day", "laps": 1, "skills": [0.92, 0.90, 0.88], "level": 3, "mult": 3.2, "track": TRACK_MASLAK, "place": "maslak", "chapter": 2},
-	{"id": "bogaz_circuit", "tod": "sunset", "laps": 2, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 3.5, "track": TRACK_BOGAZ, "place": "bogaz", "reverse": true, "chapter": 2},
-	{"id": "maslak_night", "tod": "night", "laps": 2, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 4.0, "track": TRACK_MASLAK, "place": "maslak", "chapter": 2},
-	{"id": "bogaz_final", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5.0, "track": TRACK_BOGAZ, "place": "bogaz", "chapter": 2},
+	{"id": "maslak_sprint", "cls": "muscle,sport,gt", "tod": "day", "laps": 1, "skills": [0.92, 0.90, 0.88], "level": 3, "mult": 3.2, "track": TRACK_MASLAK, "place": "maslak", "chapter": 2},
+	{"id": "bogaz_circuit", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 2, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 3.5, "track": TRACK_BOGAZ, "place": "bogaz", "reverse": true, "chapter": 2},
+	{"id": "maslak_night", "cls": "muscle,sport,gt", "tod": "night", "laps": 2, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 4.0, "track": TRACK_MASLAK, "place": "maslak", "chapter": 2},
+	{"id": "bogaz_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5.0, "track": TRACK_BOGAZ, "place": "bogaz", "chapter": 2},
 	# Extended tour: existing event ids and order remain unchanged.
 	{"id": "maslak_time_trial", "tod": "day", "laps": 1, "skills": [], "level": 2, "mult": 2, "place": "maslak", "star_times": [75, 90, 110], "track": TRACK_MASLAK, "chapter": 2},
-	{"id": "bogaz_duel", "tod": "day", "laps": 1, "skills": [0.93], "level": 3, "mult": 2.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 2, "boss": true},
-	{"id": "wharf_return", "tod": "day", "laps": 2, "skills": [0.91, 0.9, 0.88], "level": 3, "mult": 2.5, "chapter": 3},
-	{"id": "maslak_rush", "tod": "sunset", "laps": 2, "skills": [0.93, 0.92, 0.91], "level": 3, "mult": 3, "place": "maslak", "traffic": true, "track": TRACK_MASLAK, "reverse": true, "chapter": 3},
+	{"id": "bogaz_duel", "boss_rival": "rival.boss.bogaz", "cls": "muscle,sport,gt", "tod": "day", "laps": 1, "skills": [0.93], "level": 3, "mult": 2.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 2, "boss": true},
+	{"id": "wharf_return", "cls": "gt,super", "tod": "day", "laps": 2, "skills": [0.91, 0.9, 0.88], "level": 3, "mult": 2.5, "chapter": 3},
+	{"id": "maslak_rush", "cls": "gt,super", "tod": "sunset", "laps": 2, "skills": [0.93, 0.92, 0.91], "level": 3, "mult": 3, "place": "maslak", "traffic": true, "track": TRACK_MASLAK, "reverse": true, "chapter": 3},
 	{"id": "bogaz_time_trial", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 3, "place": "bogaz", "star_times": [75, 90, 110], "track": TRACK_BOGAZ, "chapter": 3},
-	{"id": "wharf_duel", "tod": "night", "laps": 2, "skills": [0.96], "level": 3, "mult": 3.2, "reverse": true, "chapter": 3},
-	{"id": "maslak_endurance", "tod": "day", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.9], "level": 3, "mult": 3.5, "place": "maslak", "track": TRACK_MASLAK, "chapter": 3},
-	{"id": "bogaz_rush", "tod": "day", "laps": 2, "skills": [0.94, 0.92, 0.9], "level": 3, "mult": 3.5, "place": "bogaz", "traffic": true, "track": TRACK_BOGAZ, "chapter": 3},
+	{"id": "wharf_duel", "cls": "gt,super", "tod": "night", "weather": "dry", "laps": 2, "skills": [0.96], "level": 3, "mult": 3.2, "reverse": true, "chapter": 3},
+	{"id": "maslak_endurance", "cls": "gt,super", "tod": "day", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.9], "level": 3, "mult": 3.5, "place": "maslak", "track": TRACK_MASLAK, "chapter": 3},
+	{"id": "bogaz_rush", "cls": "gt,super", "tod": "day", "laps": 2, "skills": [0.94, 0.92, 0.9], "level": 3, "mult": 3.5, "place": "bogaz", "traffic": true, "track": TRACK_BOGAZ, "chapter": 3},
 	{"id": "wharf_time_trial", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 3.5, "star_times": [68, 78, 95], "chapter": 3},
-	{"id": "maslak_duel", "tod": "night", "laps": 2, "skills": [0.97], "level": 4, "mult": 4, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 3, "boss": true},
-	{"id": "bogaz_blue_hour", "tod": "sunset", "laps": 3, "skills": [0.95, 0.94, 0.93, 0.92, 0.91], "level": 4, "mult": 4, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
-	{"id": "wharf_endurance", "tod": "night", "laps": 3, "skills": [0.96, 0.95, 0.94, 0.93, 0.92], "level": 4, "mult": 4.2, "reverse": true, "chapter": 4},
-	{"id": "maslak_elite", "tod": "sunset", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.3, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 4},
-	{"id": "bogaz_night_duel", "tod": "night", "laps": 2, "skills": [0.98], "level": 4, "mult": 4.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 4},
-	{"id": "wharf_elite", "tod": "day", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.5, "chapter": 4},
-	{"id": "maslak_master", "tod": "night", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 4.7, "place": "maslak", "track": TRACK_MASLAK, "chapter": 4},
-	{"id": "bogaz_master", "tod": "day", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 4.8, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
-	{"id": "wharf_championship", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5, "chapter": 4},
-	{"id": "istanbul_championship", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5.5, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4, "boss": true},
+	{"id": "maslak_duel", "boss_rival": "rival.boss.maslak", "cls": "gt,super", "tod": "night", "laps": 2, "skills": [0.97], "level": 4, "mult": 4, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 3, "boss": true},
+	{"id": "bogaz_blue_hour", "cls": "gt,super,hyper", "tod": "sunset", "weather": "wet", "laps": 3, "skills": [0.95, 0.94, 0.93, 0.92, 0.91], "level": 4, "mult": 4, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
+	{"id": "wharf_endurance", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.96, 0.95, 0.94, 0.93, 0.92], "level": 4, "mult": 4.2, "reverse": true, "chapter": 4},
+	{"id": "maslak_elite", "cls": "gt,super,hyper", "tod": "sunset", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.3, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 4},
+	{"id": "bogaz_night_duel", "cls": "gt,super,hyper", "tod": "night", "laps": 2, "skills": [0.98], "level": 4, "mult": 4.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 4},
+	{"id": "wharf_elite", "cls": "gt,super,hyper", "tod": "day", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.5, "chapter": 4},
+	{"id": "maslak_master", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 4.7, "place": "maslak", "track": TRACK_MASLAK, "chapter": 4},
+	{"id": "bogaz_master", "cls": "gt,super,hyper", "tod": "day", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 4.8, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
+	{"id": "wharf_championship", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5, "chapter": 4},
+	{"id": "istanbul_championship", "boss_rival": "rival.boss.istanbul", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5.5, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4, "boss": true},
 	# Modes, appended after the championship so existing saves keep every unlock (the ladder unlocks in order).
 	# Provisional tuning: score thresholds and time limits want a human playtest.
-	{"id": "drift_harbour", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 2, "mult": 2.0, "time_limit": 60.0, "star_scores": [1000, 600, 250]},
-	{"id": "elim_wharf", "mode": "elimination", "tod": "day", "laps": 3, "skills": [0.90, 0.88, 0.86], "level": 2, "mult": 2.5, "cls": "street"},
+	{"id": "drift_harbour", "unlock_after": "overpass_duel", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 2, "mult": 2.0, "time_limit": 60.0, "star_scores": [1000, 600, 250]},
+	{"id": "elim_wharf", "unlock_after": "bogaz_duel", "mode": "elimination", "tod": "day", "laps": 3, "skills": [0.90, 0.88, 0.86], "level": 2, "mult": 2.5, "cls": "street,muscle"},
 	{"id": "drift_bogaz", "mode": "drift", "tod": "night", "laps": 1, "skills": [], "level": 3, "mult": 3.5, "place": "bogaz", "track": TRACK_BOGAZ, "time_limit": 75.0, "star_scores": [1400, 800, 350]},
 	{"id": "elim_maslak", "mode": "elimination", "tod": "sunset", "laps": 4, "skills": [0.95, 0.94, 0.93, 0.92], "level": 3, "mult": 4.0, "place": "maslak", "track": TRACK_MASLAK},
 	# Career pursuit events, right after the last mode event so the ladder gates them in turn (an open row in front of
 	# them would unlock the first one at once). A survive run has laps x 60 s > survive_s: the race must not end first.
-	{"id": "pursuit_harbour_chase", "tod": "night", "laps": 3, "skills": [0.96, 0.95, 0.94], "level": 3, "mult": 2.5, "survive_s": 120.0, "traffic": true, "cls": "street", "pursuit": true},
+	{"id": "pursuit_harbour_chase", "tod": "night", "laps": 3, "skills": [0.96, 0.95, 0.94], "level": 3, "mult": 2.5, "survive_s": 120.0, "traffic": true, "cls": "street,muscle", "pursuit": true},
 	{"id": "pursuit_maslak_hunt", "tod": "night", "laps": 2, "skills": [0.97, 0.96, 0.95], "level": 4, "mult": 2.75, "place": "maslak", "track": TRACK_MASLAK, "pursuit": true},
 	{"id": "pursuit_bogaz_gauntlet", "tod": "sunset", "laps": 4, "skills": [0.98, 0.97, 0.96], "level": 4, "mult": 3.25, "survive_s": 180.0, "place": "bogaz", "track": TRACK_BOGAZ, "pursuit": true},
 	# Police chase on the Bosphorus at night: "open" (never locked, never gates the ladder), "pursuit" opts in to PursuitMode.
-	{"id": "bogaz_escape", "tod": "night", "laps": 2, "skills": [0.9, 0.88, 0.86], "level": 3, "mult": 3.0, "place": "bogaz", "track": TRACK_BOGAZ, "open": true, "pursuit": true, "cls": "street"},
+	{"id": "bogaz_escape", "tod": "night", "laps": 2, "skills": [0.9, 0.88, 0.86], "level": 3, "mult": 3.0, "place": "bogaz", "track": TRACK_BOGAZ, "open": true, "pursuit": true, "cls": "street,muscle"},
 	# Pursuit runs, open: independent of the career ladder, on all three tracks. "survive_s" = the survive goal (chase time, no bust).
-	{"id": "pursuit_wharf_escape", "tod": "night", "laps": 2, "skills": [0.9, 0.88, 0.86], "level": 2, "mult": 1.5, "traffic": true, "cls": "street", "open": true, "pursuit": true},
-	{"id": "pursuit_wharf_survive", "tod": "sunset", "laps": 3, "skills": [0.92, 0.9, 0.88], "level": 2, "mult": 1.75, "survive_s": 150.0, "traffic": true, "cls": "street", "open": true, "pursuit": true},
+	{"id": "pursuit_wharf_escape", "tod": "night", "laps": 2, "skills": [0.9, 0.88, 0.86], "level": 2, "mult": 1.5, "traffic": true, "cls": "street,muscle", "open": true, "pursuit": true},
+	{"id": "pursuit_wharf_survive", "tod": "sunset", "laps": 3, "skills": [0.92, 0.9, 0.88], "level": 2, "mult": 1.75, "survive_s": 150.0, "traffic": true, "cls": "street,muscle", "open": true, "pursuit": true},
 	{"id": "pursuit_maslak_escape", "tod": "day", "laps": 2, "skills": [0.92, 0.9, 0.88], "level": 3, "mult": 1.75, "place": "maslak", "track": TRACK_MASLAK, "open": true, "pursuit": true},
 	{"id": "pursuit_maslak_survive", "tod": "sunset", "laps": 3, "skills": [0.94, 0.92, 0.9], "level": 3, "mult": 2.0, "survive_s": 150.0, "place": "maslak", "track": TRACK_MASLAK, "open": true, "pursuit": true},
 	{"id": "pursuit_bogaz_survive", "tod": "night", "laps": 3, "skills": [0.94, 0.93, 0.92], "level": 3, "mult": 2.0, "survive_s": 150.0, "place": "bogaz", "track": TRACK_BOGAZ, "open": true, "pursuit": true},
+	{"id": "classic_cup", "tod": "day", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78], "level": 2, "mult": 1.5, "cls": "classic", "open": true},
+	{"id": "hatch_cup", "tod": "sunset", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78], "level": 2, "mult": 1.5, "cls": "hatch", "open": true},
 ]
 
 
@@ -87,6 +90,16 @@ static func is_score_event(id: String) -> bool:
 ## True for showcase events that never lock and never gate the ladder.
 static func is_open(id: String) -> bool:
 	return bool(find(id).get("open", false))
+
+
+## True for the police-chase runs (pursuit mode); Quick race leaves them out.
+static func is_pursuit(id: String) -> bool:
+	return bool(find(id).get("pursuit", false))
+
+
+## The event whose win or star unlocks id out of ladder order ("unlock_after"), or "" for the ladder rule.
+static func unlock_gate(id: String) -> String:
+	return str(find(id).get("unlock_after", ""))
 
 
 static func count() -> int:
@@ -210,8 +223,10 @@ static func config_for(id: String) -> RaceConfig:
 		c.time_limit_s = float(ev.get("time_limit", 60.0))
 	c.rival_mix = true
 	c.rival_class = str(ev.get("cls", ""))
+	c.boss_rival_key = str(ev.get("boss_rival", ""))
 	c.traffic_enabled = bool(ev.get("traffic", false))
 	c.time_of_day = str(ev.get("tod", "night"))
+	c.weather = str(ev.get("weather", ""))
 	c.reverse_route = bool(ev.get("reverse", false))
 	c.pursuit = bool(ev.get("pursuit", false))
 	c.pursuit_event = c.pursuit

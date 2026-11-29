@@ -127,6 +127,13 @@ jobs:
           "$GODOT" --headless --audio-driver Dummy --path game --import
           "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa"
           ls -la build/ios
+          # Godot 4.7 does not emit NSPrivacyTrackingDomains or NSPrivacyCollectedDataTypes: add both (empty = no tracking, no data collected).
+          f=$(find build/ios -name PrivacyInfo.xcprivacy | head -1)
+          [ -n "$f" ] || { echo "::error::No PrivacyInfo.xcprivacy produced"; exit 1; }
+          plutil -replace NSPrivacyTrackingDomains -array "$f"
+          plutil -replace NSPrivacyCollectedDataTypes -array "$f"
+          plutil -lint "$f"
+          plutil -p "$f"
           PROJ=$(ls -d build/ios/*.xcodeproj | head -1)
           [ -n "$PROJ" ] || { echo "::error::No .xcodeproj produced"; exit 1; }
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"

@@ -27,7 +27,7 @@ def verify(data, minimum):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("path", type=Path)
-    parser.add_argument("--minimum", type=int, default=335)
+    parser.add_argument("--minimum", type=int, default=600)
     args = parser.parse_args()
     try:
         count = verify(json.loads(args.path.read_text(encoding="utf-8")), args.minimum)

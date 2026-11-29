@@ -1,8 +1,9 @@
 class_name TouchControls
 extends CanvasLayer
-## On-screen controls for a PlayerDriver. Bottom-left: two steer zones above the minimap. Bottom-right: brake pedal
-## above the tachometer, nitro and drift above the pedal. Top centre: the pause button, beside the lap strip.
-## Every zone keeps clear of the HUD gauges (minimap, tachometer, nitro) by the RaceHUD offsets.
+## On-screen controls for a PlayerDriver. Bottom-left: two steer zones right of the minimap, bottom-aligned with it.
+## Bottom-right: brake pedal left of the tachometer, nitro and drift stacked left of the pedal. Top centre: the pause
+## button and the camera button, beside the lap strip. Nothing sits over the standings plate or the lap clock.
+## Tilt steering draws no steer zones.
 signal pause_pressed
 
 enum Zone { NONE, STEER_LEFT, STEER_RIGHT, BRAKE, NITRO, DRIFT }
@@ -25,6 +26,7 @@ const PAUSE_GAP_PX: float = 16.0  ## between the lap strip and the pause button
 var _driver: PlayerDriver = null
 var _pad: Control = null
 var _pause_btn: Button = null
+var _cam_btn: Button = null
 var _rects: Array[Rect2] = []
 var _touches: Dictionary = {}  ## touch index -> Zone
 var _held_mask: int = 0  ## bit z set when zone z is held, for the redraw without allocating
@@ -48,7 +50,17 @@ func _ready() -> void:
 	_pause_btn.draw.connect(_on_pause_draw)
 	_pause_btn.pressed.connect(func() -> void: pause_pressed.emit())
 	add_child(_pause_btn)
+	_cam_btn = Button.new()
+	_cam_btn.name = "CameraButton"
+	_cam_btn.focus_mode = Control.FOCUS_NONE
+	for state: String in ["normal", "hover", "focus"]:
+		_cam_btn.add_theme_stylebox_override(state, MSTheme.card(MSTheme.PLATE_BG, MSTheme.tint(MSTheme.TITANIUM, 0.5), 2))
+	_cam_btn.add_theme_stylebox_override("pressed", MSTheme.card(MSTheme.tint(MSTheme.RED, 0.85), MSTheme.RED, 2))
+	_cam_btn.draw.connect(_on_cam_draw)
+	_cam_btn.pressed.connect(_on_camera_pressed)
+	add_child(_cam_btn)
 	get_viewport().size_changed.connect(_on_viewport_resized)
+	Settings.changed.connect(_on_settings_changed)
 	_on_viewport_resized()
 
 
@@ -68,7 +80,14 @@ func get_pause_rect() -> Rect2:
 	return _pause_btn.get_rect()
 
 
+## Camera button rectangle in viewport pixels.
+func get_camera_rect() -> Rect2:
+	return _cam_btn.get_rect()
+
+
 func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.disconnect(_on_settings_changed)
 	_touches.clear()
 	_push()
 
@@ -107,6 +126,10 @@ func _on_viewport_resized() -> void:
 	_push()
 
 
+func _on_settings_changed(_section: String) -> void:
+	_on_viewport_resized()  # steering mode may have changed: tilt drops the pads
+
+
 func _layout(vp: Vector2) -> void:
 	if vp.x <= 0.0 or vp.y <= 0.0:
 		return
@@ -116,22 +139,25 @@ func _layout(vp: Vector2) -> void:
 	var uh: float = usable.size.y
 	var k: float = RaceHUD.hud_scale()
 	# HUD gauge boxes in viewport pixels, from the RaceHUD offsets (they scale with the HUD frame).
-	var mm_h: float = (RaceHUD.MM_PAD * 2.0 + RaceHUD.MM_R * 2.0) * k  ## minimap, bottom left
-	var tach_h: float = (RaceHUD.TACH_OFF_Y + RaceHUD.TACH_PLATE_R) * k  ## tachometer plate, bottom right
+	var mm_w: float = (RaceHUD.MM_PAD * 2.0 + RaceHUD.MM_R * 2.0) * k  ## minimap, bottom left, a square
+	var tach_w: float = (RaceHUD.TACH_OFF_X + RaceHUD.TACH_PLATE_R) * k  ## tachometer plate, bottom right, from the right edge
 	var zone_h: float = uh * zone_height_frac
-	var zone_w: float = uw * steer_width_frac
-	var left_x: float = usable.position.x + m
-	var steer_bottom: float = usable.end.y - mm_h - m
 	var pedal_w: float = uw * pedal_width_frac
-	var pedal_bottom: float = usable.end.y - tach_h - m
 	var btn: float = minf(uw, uh) * button_size_frac
-	var brake := Rect2(usable.end.x - m - pedal_w, pedal_bottom - zone_h, pedal_w, zone_h)
-	# Nitro and drift stack in the gap left of the pedal, bottom-aligned with it: the top corners hold the HUD clock.
+	var brake := Rect2(usable.end.x - tach_w - m - pedal_w, usable.end.y - m - zone_h, pedal_w, zone_h)
+	# Nitro and drift stack left of the pedal, bottom-aligned with it.
 	var nitro := Rect2(brake.position.x - m - btn, brake.end.y - btn, btn, btn)
 	var drift := Rect2(nitro.position.x, nitro.position.y - m - btn, btn, btn)
+	# Steer pads right of the minimap, bottom-aligned with it; the width shrinks so they never reach the nitro stack.
+	var steer_x: float = usable.position.x + m + mm_w + m
+	var steer_w: float = maxf(0.0, minf(uw * steer_width_frac, (nitro.position.x - m - steer_x - m) * 0.5))
+	var steer_y: float = usable.end.y - m - zone_h
 	_rects[Zone.NONE] = Rect2()
-	_rects[Zone.STEER_LEFT] = Rect2(left_x, steer_bottom - zone_h, zone_w, zone_h)
-	_rects[Zone.STEER_RIGHT] = Rect2(left_x + zone_w + m, steer_bottom - zone_h, zone_w, zone_h)
+	_rects[Zone.STEER_LEFT] = Rect2(steer_x, steer_y, steer_w, zone_h)
+	_rects[Zone.STEER_RIGHT] = Rect2(steer_x + steer_w + m, steer_y, steer_w, zone_h)
+	if Settings.steering_mode == "tilt":  # tilt steers by the device: no pads to draw or hit
+		_rects[Zone.STEER_LEFT] = Rect2()
+		_rects[Zone.STEER_RIGHT] = Rect2()
 	_rects[Zone.BRAKE] = brake
 	_rects[Zone.NITRO] = nitro
 	_rects[Zone.DRIFT] = drift
@@ -140,6 +166,8 @@ func _layout(vp: Vector2) -> void:
 	var strip_edge: float = (RaceHUD.STRIP_W * 0.5 + RaceHUD.PLATE_PAD + PAUSE_GAP_PX) * k
 	_pause_btn.position = Vector2(vp.x * 0.5 + strip_edge, usable.position.y + m * 0.5)
 	_pause_btn.size = Vector2(side, side)
+	_cam_btn.position = _pause_btn.position + Vector2(side + PAUSE_GAP_PX * k, 0.0)
+	_cam_btn.size = Vector2(side, side)
 
 
 ## The display safe area in viewport pixels; the whole pad when the platform reports none.
@@ -225,3 +253,21 @@ func _on_pause_draw() -> void:
 	var y: float = s.y * 0.29
 	_pause_btn.draw_rect(Rect2(Vector2(s.x * 0.31, y), bar), MSTheme.PEARL)
 	_pause_btn.draw_rect(Rect2(Vector2(s.x * 0.55, y), bar), MSTheme.PEARL)
+
+
+## Camera glyph: a body and a lens ring, no text.
+func _on_cam_draw() -> void:
+	var s: Vector2 = _cam_btn.size
+	_cam_btn.draw_rect(Rect2(s * Vector2(0.2, 0.32), s * Vector2(0.6, 0.42)), MSTheme.PEARL, false, 2.0)
+	_cam_btn.draw_arc(s * 0.5, s.x * 0.12, 0.0, TAU, 24, MSTheme.PEARL, 2.0)
+
+
+## Same action the keyboard C key and pad Y send, so the chase camera needs no touch code of its own.
+func _on_camera_pressed() -> void:
+	var ev := InputEventAction.new()
+	ev.action = "camera_toggle"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	var up := InputEventAction.new()  # matching release, so the action is not left held
+	up.action = "camera_toggle"
+	Input.parse_input_event(up)

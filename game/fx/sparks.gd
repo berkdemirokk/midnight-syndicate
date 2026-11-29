@@ -6,7 +6,7 @@ extends Node3D
 const POOL_SIZE: int = 4
 
 @export var spark_amount: int = 60
-@export var lifetime: float = 0.7
+@export var lifetime: float = 0.45
 
 var _pool: Array[GPUParticles3D] = []
 var _next: int = 0
@@ -14,7 +14,8 @@ var burst_count: int = 0  ## bursts since _ready, for tests and the perf log
 
 
 func _ready() -> void:
-	var mat := FxUtil.billboard_material(true, Color(1.0, 0.75, 0.35, 1.0))
+	var mat := FxUtil.billboard_material(true, Color(2.5, 1.6, 0.8, 1.0))  # HDR so the glow picks the hot core up
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED  # BILLBOARD_PARTICLES overrode align_y: sparks were upright dots, not streaks
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3(0.0, 1.0, 0.0)
 	pm.spread = 80.0

@@ -83,7 +83,7 @@ jobs:
       - name: Verify fresh test evidence
         run: |
           python3 -m unittest discover -s tools -p test_verify_test_evidence.py
-          python3 tools/verify_test_evidence.py evidence/test_results.json --minimum 335
+          python3 tools/verify_test_evidence.py evidence/test_results.json --minimum 600
 
       - name: Upload test evidence
         if: always()

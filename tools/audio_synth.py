@@ -654,7 +654,8 @@ def gen_music():
         "kick_steps": [0, 4, 8, 12], "kick_gain": 0.95, "snare_gain": 0.5, "hat_gain": 0.22, "clap": True,
         "duck_depth": 0.62, "sat": 1.15,
     }
-    res["music_race_loop"] = (render_track(race), race["sr"], True)
+    # Retired 2026-11-29: race music is now the CC0 OGG rotation (MusicPlayer.RACE_TRACKS); do not ship this WAV again.
+    # res["music_race_loop"] = (render_track(race), race["sr"], True)
 
     def menu_sections(b):  # 16 bars, 90 bpm = 42.7 s
         s = {"pad", "bass"}

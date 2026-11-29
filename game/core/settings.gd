@@ -11,6 +11,10 @@ const SECTION_GENERAL: String = "general"
 const PRESET_IDS: PackedStringArray = ["low", "medium", "high"]
 const STEERING_MODES: PackedStringArray = ["buttons", "tilt", "assist"]
 const LANGUAGES: PackedStringArray = ["tr", "en"]
+## Rival skill factor per difficulty (race_scene applies it on top of the event's skill, capped at 1.0).
+const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
+const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]
+const BUZZ_GAP_MS: int = 250
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
 ## Frame rate caps offered in the settings screen (Engine.max_fps).
 const FPS_CAPS: PackedInt32Array = [30, 60]
@@ -35,11 +39,12 @@ var autosave: bool = true
 var steering_mode: String = "buttons"
 var auto_accelerate: bool = true
 var haptics: bool = true
+var difficulty: String = "normal"  ## easy / normal / hard: rival skill, see difficulty_mult()
 var camera_shake: float = 0.6
 var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
 var language: String = "en"
 ## Frame-time card (ui/hud/perf_card.gd). Default on only in TestFlight builds (export feature "testflight").
-## No settings-screen row yet: set [general] perf_card in settings.cfg to turn it on elsewhere.
+## Turned on from the Graphics tab (SHOW PERFORMANCE), which works in every build, TestFlight or not.
 var perf_card: bool = OS.has_feature("testflight")
 
 var _presets: Dictionary = {}
@@ -51,13 +56,14 @@ var _since_step: float = 0.0
 var _volumes: Dictionary = {}
 var _viewport: Viewport = null
 var _loading: bool = false
+var _last_buzz_ms: int = -1000000
 
 
 func _init() -> void:
 	for id: String in PRESET_IDS:
 		_presets[id] = GraphicsPreset.build(id)
 	_volumes = DEFAULT_VOLUMES.duplicate()
-	_select_preset("medium")
+	_select_preset("low" if OS.has_feature("mobile") else "medium")  ## phones start on low until a first-run measurement says otherwise
 
 
 func _ready() -> void:
@@ -239,6 +245,31 @@ func set_haptics(on: bool) -> void:
 	_changed(SECTION_CONTROLS)
 
 
+## Vibrates for ms on phone builds when haptics is on. Desktop and headless runs do nothing.
+## Pulses closer than BUZZ_GAP_MS apart are dropped, so a hit burst does not turn into a constant buzz.
+func buzz(ms: int, amp: float = 0.5) -> void:
+	if not haptics or not OS.has_feature("mobile"):
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - _last_buzz_ms < BUZZ_GAP_MS:
+		return
+	_last_buzz_ms = now
+	Input.vibrate_handheld(ms, amp)
+
+
+func set_difficulty(id: String) -> bool:
+	if not DIFFICULTY_IDS.has(id):
+		return false
+	difficulty = id
+	_changed(SECTION_CONTROLS)
+	return true
+
+
+## Multiplier on the rival skill of the event (1.0 on normal).
+func difficulty_mult() -> float:
+	return DIFFICULTY_MULTS[DIFFICULTY_IDS.find(difficulty)]
+
+
 func set_camera_shake(amount: float) -> void:
 	camera_shake = clampf(amount, 0.0, 1.0)
 	_changed(SECTION_CONTROLS)
@@ -284,6 +315,7 @@ func save_settings() -> bool:
 	cfg.set_value(SECTION_CONTROLS, "steering_mode", steering_mode)
 	cfg.set_value(SECTION_CONTROLS, "auto_accelerate", auto_accelerate)
 	cfg.set_value(SECTION_CONTROLS, "haptics", haptics)
+	cfg.set_value(SECTION_CONTROLS, "difficulty", difficulty)
 	cfg.set_value(SECTION_CONTROLS, "camera_shake", camera_shake)
 	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
 	cfg.set_value(SECTION_GENERAL, "language", language)
@@ -309,6 +341,7 @@ func load_settings() -> bool:
 	steering_mode = _read_string(cfg, SECTION_CONTROLS, "steering_mode", steering_mode, STEERING_MODES)
 	auto_accelerate = _read_bool(cfg, SECTION_CONTROLS, "auto_accelerate", auto_accelerate)
 	haptics = _read_bool(cfg, SECTION_CONTROLS, "haptics", haptics)
+	difficulty = _read_string(cfg, SECTION_CONTROLS, "difficulty", difficulty, DIFFICULTY_IDS)
 	camera_shake = _read_float(cfg, SECTION_CONTROLS, "camera_shake", camera_shake, 0.0, 1.0)
 	reduced_motion = _read_string(cfg, SECTION_CONTROLS, "reduced_motion", reduced_motion, REDUCED_MOTION_LEVELS)
 	language = _read_string(cfg, SECTION_GENERAL, "language", language, LANGUAGES)

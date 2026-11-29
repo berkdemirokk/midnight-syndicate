@@ -219,7 +219,7 @@ func test_results_rewards_and_signals() -> void:
 	await frames(COUNT_UP_FRAMES)
 	check(screen.get_row_count() == names.size(), "results rows = %d, expected %d" % [screen.get_row_count(), names.size()])
 	var shown: Dictionary = screen.get_reward_text()
-	check(shown.get("cash", "") == "1 200", "cash did not count up to 1 200")
+	check(shown.get("cash", "") == "$1 200", "cash did not count up to $1 200")
 	check(shown.get("rep", "") == "85", "rep did not count up to 85")
 	(screen.get("_retry_btn") as Button).pressed.emit()
 	check(retried[0] == true, "retry_pressed not emitted")

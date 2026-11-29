@@ -44,6 +44,7 @@ var squeal: AudioStreamPlayer3D
 var hiss: AudioStreamPlayer3D
 var nitro: AudioStreamPlayer3D
 var scrape: AudioStreamPlayer3D
+var wind: AudioStreamPlayer3D  ## air rush at speed, player only
 
 var _lv: Array[AudioStreamPlayer3D] = []  ## layered voices, index slot * 2 + load (load 0 off, 1 on)
 var _slot_band := PackedInt32Array([-1, -1])  ## band held by each slot, -1 free
@@ -131,6 +132,7 @@ func _build() -> void:
 		tyre.setup(AudioLib.get_stream(&"tyre_squeal_loop"), _make_player.bind(true))
 		nitro = _loop_player(&"nitro_loop", -80.0, true)
 		scrape = _loop_player(&"scrape_loop", -80.0, true)
+		wind = _loop_player(&"wind_loop", -80.0, true)
 		for i: int in 4:
 			var p := _make_player(true)
 			p.max_polyphony = 2
@@ -139,7 +141,7 @@ func _build() -> void:
 	if AudioServer.get_bus_index(&"Engine") >= 0:
 		for p: AudioStreamPlayer3D in _engine_players():
 			p.bus = &"Engine"
-	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape]:
+	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind]:
 		if p != null and p.stream != null and p.is_inside_tree():
 			p.play()
 
@@ -155,7 +157,7 @@ func _engine_players() -> Array[AudioStreamPlayer3D]:
 
 func _all_players() -> Array[AudioStreamPlayer3D]:
 	var out: Array[AudioStreamPlayer3D] = []
-	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape]:
+	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind]:
 		if p != null:
 			out.append(p)
 	out.append_array(_lv)
@@ -269,6 +271,7 @@ func update_audio(delta: float) -> void:
 		_update_nitro(delta)
 		_update_turbo(thr, delta)
 		_update_hiss()
+		_update_wind()
 		var sc: float = clampf(scrape_level, 0.0, 1.0)
 		_set_loop(scrape, _db(sc * 0.8) if sc > 0.01 else -80.0)
 	_last_throttle = thr
@@ -405,6 +408,13 @@ func _update_hiss() -> void:
 	var lvl: float = wetness * smoothstep(20.0, 180.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.0)
 	hiss.pitch_scale = 0.9 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
 	_set_loop(hiss, _db(lvl * 0.6) if lvl > 0.01 else -80.0)
+
+
+## Air rush: silent below ~90 km/h, full at the top speeds; a little higher in pitch with speed.
+func _update_wind() -> void:
+	var lvl: float = smoothstep(90.0, 260.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.5)
+	wind.pitch_scale = 0.9 + 0.2 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
+	_set_loop(wind, _db(lvl * 0.6) if lvl > 0.01 else -80.0)
 
 
 func _update_nitro(delta: float) -> void:

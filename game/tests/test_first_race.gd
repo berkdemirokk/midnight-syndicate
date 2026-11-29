@@ -19,8 +19,10 @@ func test_first_event_is_one_short_lap_against_starter_class_cars() -> void:
 	check(cfg.laps == 1 and not cfg.traffic_enabled, "the first race is one lap without traffic (laps %d)" % cfg.laps)
 	check(cfg.time_of_day == "night", "the first race shows the game's night look")
 	var starter_class: String = CarCatalog.class_id(CarCatalog.STARTER)
+	var classes: PackedStringArray = cfg.rival_class.split(",")
+	check(starter_class in classes, "the first race's rival classes %s include the starter's class %s" % [cfg.rival_class, starter_class])
 	for r: Dictionary in CarCatalog.rival_models(cfg.opponent_count, hash(id), cfg.rival_class):
-		check(CarCatalog.class_id(str(r["id"])) == starter_class, "first-race rival %s is not a %s-class car" % [r["id"], starter_class])
+		check(CarCatalog.class_id(str(r["id"])) in classes, "first-race rival %s is outside %s" % [r["id"], cfg.rival_class])
 
 
 func test_a_newcomer_pace_finishes_first_or_second() -> void:

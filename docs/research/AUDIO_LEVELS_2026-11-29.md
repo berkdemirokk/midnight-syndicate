@@ -74,7 +74,7 @@ Tool: `py -3.10 tools/audio_levels.py [--md out.md]` (numpy + stdlib wave). Pass
 | engine/v8_b6_off.wav | 1.0 | -12.98 | -24.11 | 0.0 | 0 | 0.0 | 0.0 |  | yes |
 | engine/v8_b6_on.wav | 1.0 | -11.93 | -20.56 | 0.0 | 0 | 0.0 | 0.0 |  | yes |
 | music/music_menu_loop.wav | 42.67 | -1.94 | -11.62 | 0.023 | 0 | 0.0 | 0.0 | 0.4 | yes |
-| music/music_race_loop.wav | 60.0 | -1.94 | -9.87 | 0.038 | 0 | 0.0 | 0.0 | 1.5 | yes |
+| music/music_race_loop.wav (removed 2026-11-29, replaced by CC0 OGG tracks) | 60.0 | -1.94 | -9.87 | 0.038 | 0 | 0.0 | 0.0 | 1.5 | yes |
 | sfx/backfire_1.wav | 0.3 | -1.01 | -15.43 | 0.204 | 0 | 0.0 | 0.002 |  | yes |
 | sfx/backfire_2.wav | 0.35 | -1.01 | -17.15 | 0.181 | 0 | 0.0 | 0.004 |  | yes |
 | sfx/backfire_3.wav | 0.4 | -1.01 | -17.11 | 0.164 | 0 | 0.0 | 0.008 |  | yes |

@@ -16,6 +16,20 @@ static func credits_text() -> String:
 	return FileAccess.get_file_as_string(CREDITS_PATH).strip_edges()
 
 
+## Godot's MIT notice and the copyright lines of the engine's bundled libraries (the licence guide asks for both).
+static func engine_licence_text() -> String:
+	var out: String = "Godot Engine\n" + Engine.get_license_text().strip_edges()
+	for info: Dictionary in Engine.get_copyright_info():
+		for part: Dictionary in info["parts"]:
+			out += "\n\n%s: %s\n%s" % [info["name"], ", ".join(part["copyright"]), part["license"]]
+	return out
+
+
+## Everything the panel shows: the asset credits file, then the engine licence.
+static func full_text() -> String:
+	return credits_text() + "\n\n" + engine_licence_text()
+
+
 ## The text the panel shows (empty if the file is missing).
 func shown_text() -> String:
 	return _label.text if _label != null else ""
@@ -26,7 +40,7 @@ func _ready() -> void:
 	vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	custom_minimum_size = Vector2(0.0, MSTheme.px(PANEL_PX))
-	_label = MSTheme.make_label(credits_text(), "bold", MSTheme.px(TEXT_PX), MSTheme.TEXT)
+	_label = MSTheme.make_label(full_text(), "bold", MSTheme.px(TEXT_PX), MSTheme.TEXT)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(_label)

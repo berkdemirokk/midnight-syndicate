@@ -3,6 +3,11 @@ extends "res://tests/test_case.gd"
 ## pursuit hooks are in place.
 
 const SHIPPED: Array[String] = ["police_siren_wail.ogg"]
+## CC0 OGG tracks and the wind loop under assets/audio/ (their licence records: ASSET_MANIFEST.json).
+const SHIPPED_UNDER_AUDIO: Array[String] = [
+	"music/race_town_theme_rpg.ogg", "music/race_the_field_of_dreams.ogg", "music/race_next_to_you.ogg",
+	"music/race_cyberpunk_moonlight_sonata.ogg", "music/pursuit_battle_theme_a.ogg", "sfx/wind_loop.ogg",
+]
 
 
 func test_cc0_files_load_as_ogg() -> void:
@@ -13,6 +18,15 @@ func test_cc0_files_load_as_ogg() -> void:
 		check(s != null, "CC0 file does not load as OGG: %s" % path)
 		if s != null:
 			check(s.get_length() > 0.1, "CC0 file is empty: %s" % path)
+
+
+func test_cc0_tracks_and_wind_load_as_ogg() -> void:
+	for n: String in SHIPPED_UNDER_AUDIO:
+		var path: String = "res://assets/audio/" + n
+		var s := load(path) as AudioStreamOggVorbis
+		check(s != null, "CC0 OGG does not load: %s" % path)
+		if s != null:
+			check(s.get_length() > 5.0, "CC0 OGG too short: %s (%.1f s)" % [path, s.get_length()])
 
 
 func test_siren_file_is_a_loop() -> void:

@@ -32,6 +32,11 @@ const PRESET_DESC_KEYS: Array[String] = ["settings.preset_desc_low", "settings.p
 const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_tilt", "settings.steer_assist"]
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
 const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en"]
+const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", "settings.diff_hard"]  ## = Settings.DIFFICULTY_IDS
+## Empty until the owner publishes the pages: the buttons stay hidden while a URL is empty.
+const SUPPORT_URL: String = ""
+const PRIVACY_URL: String = ""
+const COPYRIGHT_TEXT: String = "© 2026 Street Empire"
 
 @export var overlay: bool = false
 
@@ -48,6 +53,11 @@ var _fps_opt: OptionButton
 var _steer_opt: OptionButton
 var _auto_accel: CheckButton
 var _haptics: CheckButton
+var _diff_opt: OptionButton
+var _perf_card: CheckButton
+var _version_lbl: Label
+var _support_btn: Button
+var _privacy_btn: Button
 var _shake: HSlider
 var _shake_val: Label
 var _motion_opt: OptionButton
@@ -104,7 +114,7 @@ func _build() -> void:
 	_texts[_title] = "settings.title"
 	_back_btn = Button.new()
 	_back_btn.custom_minimum_size = Vector2(MSTheme.px(BACK_W), MSTheme.px(TOUCH_PX))
-	_back_btn.pressed.connect(func() -> void: UiSounds.click())
+	_back_btn.pressed.connect(func() -> void: UiSounds.back())
 	_back_btn.pressed.connect(_on_back)
 	head.add_child(_back_btn)
 	_texts[_back_btn] = "common.back"
@@ -145,6 +155,8 @@ func _build() -> void:
 	_steer_opt.item_selected.connect(_on_steering)
 	_auto_accel.toggled.connect(_on_auto_accel)
 	_haptics.toggled.connect(_on_haptics)
+	_diff_opt.item_selected.connect(_on_difficulty)
+	_perf_card.toggled.connect(_on_perf_card)
 	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
 	_lang_opt.item_selected.connect(_on_language)
@@ -162,6 +174,7 @@ func _build_graphics(p: VBoxContainer) -> void:
 	for fps: int in Settings.FPS_CAPS:
 		_fps_opt.add_item("%d FPS" % fps)
 	_row(p, "settings.fps_cap", _fps_opt)
+	_perf_card = _toggle(p, "settings.show_perf")
 
 
 func _build_controls(p: VBoxContainer) -> void:
@@ -169,6 +182,9 @@ func _build_controls(p: VBoxContainer) -> void:
 	_steer_opt = _option(STEER_KEYS)
 	_row(p, "settings.steering", _steer_opt)
 	_auto_accel = _toggle(p, "settings.auto_accel")
+	_auto_accel.visible = not OS.has_feature("mobile")  # a touch player holds no pedal: the phone keeps its setting, no row
+	_diff_opt = _option(DIFF_KEYS)
+	_row(p, "settings.difficulty", _diff_opt)
 	_haptics = _toggle(p, "settings.haptics")
 	_shake_val = _value_label()
 	_shake = _slider()
@@ -195,6 +211,26 @@ func _build_language(p: VBoxContainer) -> void:
 
 
 func _build_about(p: VBoxContainer) -> void:
+	_section(p, "settings.about")
+	_version_lbl = MSTheme.make_label("", "bold", MSTheme.px(ROW_LABEL_PX), MSTheme.TEXT)
+	p.add_child(_version_lbl)
+	var copy: Label = MSTheme.make_label(COPYRIGHT_TEXT, "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
+	p.add_child(copy)
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	p.add_child(links)
+	_support_btn = Button.new()
+	_support_btn.custom_minimum_size = Vector2(MSTheme.px(CONTROL_W), MSTheme.px(TOUCH_PX))
+	_support_btn.visible = SUPPORT_URL != ""
+	_support_btn.pressed.connect(OS.shell_open.bind(SUPPORT_URL))
+	links.add_child(_support_btn)
+	_texts[_support_btn] = "settings.support"
+	_privacy_btn = Button.new()
+	_privacy_btn.custom_minimum_size = Vector2(MSTheme.px(CONTROL_W), MSTheme.px(TOUCH_PX))
+	_privacy_btn.visible = PRIVACY_URL != ""
+	_privacy_btn.pressed.connect(OS.shell_open.bind(PRIVACY_URL))
+	links.add_child(_privacy_btn)
+	_texts[_privacy_btn] = "settings.privacy"
 	_section(p, "settings.credits")
 	var hint: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -318,6 +354,8 @@ func _sync_from_settings() -> void:
 	_steer_opt.select(maxi(Settings.STEERING_MODES.find(Settings.steering_mode), 0))
 	_auto_accel.set_pressed_no_signal(Settings.auto_accelerate)
 	_haptics.set_pressed_no_signal(Settings.haptics)
+	_diff_opt.select(maxi(Settings.DIFFICULTY_IDS.find(Settings.difficulty), 0))
+	_perf_card.set_pressed_no_signal(Settings.perf_card)
 	_shake.set_value_no_signal(Settings.camera_shake)
 	_shake_val.text = _percent(Settings.camera_shake)
 	_motion_opt.select(maxi(Settings.REDUCED_MOTION_LEVELS.find(Settings.reduced_motion), 0))
@@ -334,6 +372,7 @@ func _refresh_text() -> void:
 			opt.set_item_text(i, I18n.t(keys[i]))
 	var idx: int = maxi(Settings.PRESET_IDS.find(Settings.get_preset_id()), 0)
 	_preset_desc.text = I18n.t(PRESET_DESC_KEYS[idx])
+	_version_lbl.text = I18n.t("menu.version") % str(ProjectSettings.get_setting("application/config/version"))
 
 
 func _percent(v: float) -> String:
@@ -373,6 +412,16 @@ func _on_auto_accel(on: bool) -> void:
 func _on_haptics(on: bool) -> void:
 	if not _syncing:
 		Settings.set_haptics(on)
+
+
+func _on_difficulty(index: int) -> void:
+	if not _syncing:
+		Settings.set_difficulty(Settings.DIFFICULTY_IDS[index])
+
+
+func _on_perf_card(on: bool) -> void:
+	if not _syncing:
+		Settings.set_perf_card(on)
 
 
 func _on_shake(value: float) -> void:

@@ -49,6 +49,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var road_glb: String = "res://assets/world/city_01/city_01_road.glb"
 @export var catalog_path: String = "res://assets/world/kits/buildings/catalog.json"
 @export var centre_path: String = "res://assets/world/city_01/city_01_centerline.json"
+@export var weather: String = ""  ## "wet" / "dry" override of the hour's rain (RaceConfig.weather); "" keeps the preset
 @export var time_of_day: String = "night"  ## "day", "sunset" or "night" (world/time_of_day); RaceScene sets it before the track enters the tree
 @export_group("Glass look (alpha 0 = kit default)")
 @export var pane_glow_tint: Color = Color(0.0, 0.0, 0.0, 0.0)  ## lit window colour of M_WindowAtlas and M_ImpostorAtlas: cool white for a glass district
@@ -1685,7 +1686,7 @@ func _build_environment() -> void:
 	moon.rotation_degrees = Vector3(-35.0, 140.0, 0.0)
 	var start_dir: Vector3 = get_tangent_at(0.0)
 	var heading_deg: float = rad_to_deg(atan2(start_dir.x, start_dir.z))
-	TimeOfDay.preset(time_of_day).apply_environment(env, moon, heading_deg)  # night: no change; day and sunset turn the moon into the sun
+	TimeOfDay.preset(time_of_day, weather).apply_environment(env, moon, heading_deg)  # night: no change; day and sunset turn the moon into the sun
 	_lighting.add_child(moon)
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
@@ -1695,7 +1696,7 @@ func _build_environment() -> void:
 
 ## Lamps and sign fills on or off, window, neon and road materials set for the hour (also restores night).
 func _apply_time_of_day() -> void:
-	var tod: TimeOfDay = TimeOfDay.preset(time_of_day)
+	var tod: TimeOfDay = TimeOfDay.preset(time_of_day, weather)
 	var start_dir: Vector3 = get_tangent_at(0.0)
 	tod.sun_world = tod.sun_vector(rad_to_deg(atan2(start_dir.x, start_dir.z)))
 	tod.apply_lights(_lighting)

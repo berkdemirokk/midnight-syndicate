@@ -90,12 +90,17 @@ var _buttons: Array[Button] = []
 var _count_tw: Tween = null
 var _fade_tw: Tween = null  ## entrance fade of the board, killed before a new one starts
 var _text_nodes: Array = []  ## [node, i18n key]
+var _over_race: bool = false  ## shown over the race world: no backdrop, the finish orbit shows through
+var _dim_alpha: float = 0.84  ## the board's full-screen dim: lighter over the race so the car reads
 
 
 func _ready() -> void:
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(MenuBackdrop.new(0.0, 0.5))
+	_over_race = _in_race_world()
+	_dim_alpha = 0.45 if _over_race else 0.84
+	if not _over_race:
+		add_child(MenuBackdrop.new(0.0, 0.5))
 	_board = Board.new()
 	_board.painter = _paint_board
 	_board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -136,7 +141,7 @@ func _ready() -> void:
 	_rep_val = _ptext("digits", REWARD_PX, MSTheme.TEXT)
 	_best_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.GO)
 	_best_tag.set_text("")
-	_cash_val.set_text("0")
+	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	for i: int in 5:
 		_head_texts.append(_text("bold", SUB_PX, MSTheme.MUTED))
@@ -159,6 +164,17 @@ func _ready() -> void:
 	_retry_btn.grab_focus()
 
 
+## True when a race scene owns this screen (its results overlay), so the 3D world is behind it. Checked by the
+## owner's `results_screen` field, not by class, so this script does not load the race scene.
+func _in_race_world() -> bool:
+	var n: Node = get_parent()
+	while n != null:
+		if n.get("results_screen") == self:
+			return true
+		n = n.get_parent()
+	return false
+
+
 ## HudText.paint needs the texts sorted by pixel size so each size is one batch.
 func _sort_texts() -> void:
 	_all_texts.sort_custom(func(a: HudText, b: HudText) -> bool: return a.size_px < b.size_px)
@@ -175,14 +191,14 @@ func _slot(parent: Container, min_size: Vector2) -> Control:
 
 
 func _text(kind: String, px: int, col: Color) -> HudText:
-	var t := HudText.new(kind, MSTheme.px(px), col, false)
+	var t := HudText.new(kind, MSTheme.font_px(MSTheme.px(px)), col, false)
 	_all_texts.append(t)
 	return t
 
 
 ## Text for the narrow reward panel (grows less than the table text on a phone).
 func _ptext(kind: String, px: int, col: Color) -> HudText:
-	var t := HudText.new(kind, roundi(px * minf(MSTheme.k(), PANEL_TEXT_MAX_K)), col, false)
+	var t := HudText.new(kind, MSTheme.font_px(roundi(px * minf(MSTheme.k(), PANEL_TEXT_MAX_K))), col, false)
 	_all_texts.append(t)
 	return t
 
@@ -359,11 +375,13 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 func _count_rewards(cash: int, rep: int) -> void:
 	if _count_tw != null and _count_tw.is_valid():
 		_count_tw.kill()
-	_cash_val.set_text("0")
+	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	_count_tw = create_tween().set_parallel(true)
 	_count_tw.tween_method(_set_cash, 0.0, float(cash), COUNT_UP_S)
 	_count_tw.tween_method(_set_rep, 0.0, float(rep), COUNT_UP_S)
+	if cash > 0:
+		UiSounds.cash()  # one tick when the payout starts counting up
 
 
 ## Earned stars pop in one after another (overshoot scale plus an expanding ring); unearned ones stay dim.
@@ -398,7 +416,7 @@ func get_star_pop() -> Array[float]:
 
 
 func _set_cash(v: float) -> void:
-	_cash_val.set_text(RaceHUD.group_int(int(v)))
+	_cash_val.set_text(RaceHUD.money(int(v)))
 	_board.queue_redraw()
 
 
@@ -495,14 +513,15 @@ func _paint_board(c: Control) -> void:
 	_rep_caption.pos = Vector2(rx, ry)
 	ry += _rep_caption.height() + sep
 	_rep_val.pos = Vector2(rx, ry)
-	_best_tag.pos = Vector2(rx, ry + _rep_val.height() + sep * 0.5)
+	# NEW BEST sits on the REP caption row, right of it: no extra height, so it never lands on the stars below.
+	_best_tag.pos = Vector2(rx + _rep_caption.width() + float(MSTheme.GRID_PX) * 2.0, _rep_caption.pos.y + (_rep_caption.height() - _best_tag.height()) * 0.5)
 	var star_r: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
 	var star_step: float = STAR_STEP * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
 	var star_y: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - star_r * 1.5
 	var star_right: float = rx + star_step * 2.0 + star_r * 2.0
 
 	# Pass 1: rects.
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, 0.84))
+	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, _dim_alpha))
 	_fill_chamfer(c, table, MSTheme.PLATE_BG)
 	_fill_chamfer(c, rewards, MSTheme.PLATE_BG)
 	if has_highlight:

@@ -864,3 +864,8 @@ static func group_int(v: int) -> String:
 			out += " "
 		out += digits[i]
 	return ("-" if v < 0 else "") + out
+
+
+## Cash as "$12 345" in both languages (the garage.money key holds the one mark).
+static func money(v: int) -> String:
+	return I18n.t("garage.money").replace("%d", group_int(v))

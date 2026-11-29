@@ -67,7 +67,7 @@ func _ready() -> void:
 	_back.custom_minimum_size = Vector2(ROW_W, maxf(TOUCH_H, MSTheme.button_h()))
 	_back.text = I18n.t("common.back")
 	_back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # the run rows' width, not the whole screen
-	_back.pressed.connect(func() -> void: UiSounds.click())
+	_back.pressed.connect(func() -> void: UiSounds.back())
 	_back.pressed.connect(back)
 	col.add_child(_back)
 	if _list.get_child_count() > 0:
@@ -99,13 +99,25 @@ func _fill_card(b: Button, id: String) -> void:
 	if ev.has("survive_s"):
 		goal = I18n.t("pursuit.goal.survive") % [int(ev["survive_s"]) / 60, int(ev["survive_s"]) % 60]
 	var meta: String = "%s  ·  %s  ·  %s" % [I18n.t("place." + str(ev.get("place", "arden"))), I18n.t("tod." + str(ev.get("tod", "night"))), goal]
+	var best: float = GameState.best_time(id)
+	if best > 0.0:  # the player's best finish on this run, as the career screen shows it
+		meta += "  ·  %s %s" % [I18n.t("event.best"), RaceHUD.fmt_time(best)]
 	var meta_l: Label = MSTheme.make_label(meta, "tracked", MSTheme.px(13), MSTheme.STEEL)
 	meta_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(meta_l)
+	# The multiplier stands under a small REWARD caption, so "x3.00" reads as the payout multiplier.
 	var mult_l: Label = MSTheme.make_label("x%.2f" % EventCatalog.reward_multiplier(id), "display", MSTheme.px(30), MSTheme.GOLD)
 	mult_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mult_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(mult_l)
+	var reward_caption: Label = MSTheme.make_label(I18n.t("pursuit.reward"), "tracked", MSTheme.px(12), MSTheme.STEEL)
+	reward_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var reward := VBoxContainer.new()
+	reward.alignment = BoxContainer.ALIGNMENT_CENTER
+	reward.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reward.add_child(reward_caption)
+	reward.add_child(mult_l)
+	row.add_child(reward)
 
 
 ## Starts one pursuit run through Router with its config (no config for a locked run).

@@ -17,6 +17,9 @@ const WATERMARK_PX: int = 180
 const WATERMARK_ALPHA: float = 0.22  ## low enough to read the HUD through it, high enough to never be missed
 const OVERLAY_LAYER: int = 20  ## above the HUD layer
 const AI_NAME: String = "AIDriver"
+const STUCK_SPEED_KMH: float = 5.0  ## auto-recovery: below this speed with no pedal held the player counts as wedged
+const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player() puts the car back on the racing line
+const SKILL_CAP: float = 0.99
 const SPEED_FX_NODE: String = "SpeedFx"
 const FORCED_NITRO_GAP_MS: float = -1000.0  ## AI nitro gate open at any speed
 const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
@@ -107,6 +110,7 @@ var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
+var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
 
 
 func _ready() -> void:
@@ -154,6 +158,29 @@ func _physics_process(delta: float) -> void:
 		_last_s = track.get_progress(player.global_position, _last_s)
 	_follow_road_height(delta)
 	_force_nitro_gate()
+	_check_stuck(delta)
+
+
+## Auto-recovery for a wedged player (a pile-up at 0 km/h with no pedal). The autopilot has its own stuck recovery.
+func _check_stuck(delta: float) -> void:
+	var wedged: bool = race.state == RaceManager.State.RACING and not config_used.autopilot and not wrong_way
+	var pd := player.get_node_or_null("PlayerDriver") as PlayerDriver
+	var touch_brake: float = 1.0 if pd != null and pd.touch_brake else 0.0  # the touch pedal sets no Input action
+	wedged = wedged and is_wedged(player.speed_kmh, Input.get_action_strength("accelerate"), maxf(Input.get_action_strength("brake"), touch_brake))
+	_stuck_t = stuck_timer_next(_stuck_t, delta, wedged)
+	if _stuck_t >= STUCK_RESET_S:
+		_stuck_t = 0.0
+		reset_player()
+
+
+## True when the car is at a standstill and no pedal is held.
+static func is_wedged(speed_kmh: float, accel: float, brake: float) -> bool:
+	return speed_kmh < STUCK_SPEED_KMH and accel <= 0.0 and brake <= 0.0
+
+
+## Next wedge timer: counts up while wedged, else back to 0.
+static func stuck_timer_next(t: float, delta: float, wedged: bool) -> float:
+	return t + delta if wedged else 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -277,7 +304,7 @@ func _build_race() -> void:
 	hud.visible = true
 	_reflection = null
 	_road_mats.clear()
-	tod = TimeOfDay.preset(config_used.time_of_day)
+	tod = TimeOfDay.preset(config_used.time_of_day, config_used.weather)
 	_world = Node3D.new()
 	_world.name = "World"
 	add_child(_world)
@@ -380,6 +407,8 @@ func _load_track() -> Track:
 			if t != null:
 				if "time_of_day" in t:
 					t.set("time_of_day", tod.id)  # before _ready builds the environment
+					if "weather" in t:
+						t.set("weather", config_used.weather)
 				dev_track_used = false
 				return t
 			inst.free()
@@ -416,7 +445,7 @@ func _spawn_cars() -> void:
 	var opponents: int = 0 if config_used.net_hold_grid else clampi(config_used.opponent_count, 0, MAX_OPPONENTS)  ## net: remote players are spawned by NetRaceGlue
 	var rivals: Array[Dictionary] = []
 	if config_used.rival_mix:
-		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class)
+		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, CarCatalog.race_car_id())
 	for i: int in opponents:
 		var r_scene: String = config_used.car_scene
 		var r_spec: CarSpec = spec
@@ -441,7 +470,10 @@ func _spawn_cars() -> void:
 	if use_setup:
 		var setup: Dictionary = GameState.get_setup(selected)
 		CarMaterials.set_rim_color(player, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
-	_names.append(config_used.player_name)
+	var pname: String = config_used.player_name
+	if pname == GameState.DEFAULT_DRIVER_NAME:  # the profile name (set in the main menu) replaces the config default
+		pname = GameState.get_driver_name()
+	_names.append(pname)
 	dev_car_used = bool(player.get_meta("dev_car", false))
 
 
@@ -547,19 +579,26 @@ func _car_lod(car: ArcadeCar) -> CarLod:
 	return null
 
 
+## Boss races: the boss rival holds seat 0. The other seats take the name list rotated by the event id, so a grid keeps
+## its order on a retry but two events do not start with the same names in the same order.
 func _opponent_name(index: int) -> String:
-	if config_used.track_scene.contains("istanbul") and index < ISTANBUL_NAMES.size():
-		return ISTANBUL_NAMES[index]
-	if index < config_used.opponent_names.size():
-		return config_used.opponent_names[index]
-	return "Driver %d" % (index + 1)
+	var boss: bool = not config_used.boss_rival_key.is_empty()
+	if boss and index == 0:
+		return I18n.t(config_used.boss_rival_key)
+	var names: PackedStringArray = ISTANBUL_NAMES if config_used.track_scene.contains("istanbul") else config_used.opponent_names
+	if names.is_empty():
+		return "Driver %d" % (index + 1)
+	var seat: int = index - 1 if boss else index
+	return names[posmod(seat + posmod(hash(config_used.event_id), names.size()), names.size())]
 
 
+## Settings.difficulty_mult() scales the opponents' skill (one table, in Settings), capped at SKILL_CAP.
 func _apply_opponent_skills() -> void:
+	var mult: float = Settings.difficulty_mult()
 	for i: int in cars.size() - 1:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
-			d.skill = config_used.opponent_skill(i)
+			d.skill = minf(config_used.opponent_skill(i) * mult, SKILL_CAP)
 
 
 ## Autopilot: an AIDriver on the player. Otherwise keyboard, controller and touch through PlayerDriver.
@@ -847,7 +886,13 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	UiSounds.countdown(seconds_left)
 
 
+## Haptic tick (Settings.buzz, gated by the haptics setting): GO, the finish and a bust.
+func _pulse() -> void:
+	Settings.buzz(40)
+
+
 func _on_race_started() -> void:
+	_pulse()
 	MusicPlayer.get_instance().play_race()
 	if recorder != null:
 		recorder.start()
@@ -862,6 +907,7 @@ func _on_pursuit_busted() -> void:
 	if _pursuit_busted or race.state == RaceManager.State.FINISHED:
 		return
 	_pursuit_busted = true
+	_pulse()
 	race.set_physics_process(false)
 	if player_ai != null:
 		player_ai.set_racing(false)  # autopilot stops with the race, as on a finish
@@ -885,6 +931,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	if _pursuit_busted:
 		return  ## busted: the result screen is already up with no reward
 	last_results = results
+	_pulse()
 	MusicPlayer.get_instance().duck(-10.0, 0.15)
 	UiSounds.finish()
 	get_tree().create_timer(2.5).timeout.connect(func() -> void: MusicPlayer.get_instance().unduck(1.0))
