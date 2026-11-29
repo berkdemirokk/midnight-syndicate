@@ -522,3 +522,19 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   4.78 s with 715 HP (not touched). Car names were not changed.
 - Economy: reward table 7840/4704/2352/784 -> 8800/5280/2640/880 for 27 cars (ratio about 1.80, band 1.5-2.0); the
   tests that pin reward amounts were updated to the new table.
+- Later the same session ("close all the gaps"): fleet 30. Three realistic unbranded CC BY 4.0 cars from Sketchfab:
+  Bosfor Vali ("Generic Sedan Car", MMC Works), Kestrel Lynx ("Generic Sport Coupé Car", MMC Works), Noctra Regent
+  ("Gourami - Luxury Saloon", Fishboe; its showroom set, logo meshes and plates removed). Evidence:
+  `assets_src/third_party/sketchfab_ccby/LICENSE_EVIDENCE.md`; credits in the game. Kestrel Revenant 100000; economy
+  ratio 1.95 with 30 cars (band 1.5-2.0, near the top). Added floor pan is black and shorter; exhaust tips sit under
+  the bumper edge when the ray passes below it. Bosfor Vali 0-100 4.23 s.
+- Career gaps worker (reviewed, merged 71ed32d2): 8 milestones pay 43000 in all, once (old saves at the first claim,
+  not on load); district defence (challenge after 12 career races, the boss event is the defence race, a loss removes
+  ownership until the boss is beaten again; save version 6); garage framing fits the car to the free band
+  (`GarageOrbit.fit_dist`, checked with the 5.4 m Noctra Regent); Arden Bruiser 0-100 4.78 -> 4.25 s (rear grip 1.24).
+  Not captured: the under-attack map state and the defended/lost results line (tests only). Nobody played a defence.
+- Mobile worker (reviewed, merged 2fa648a4): garage and menu cars cast their shadow from a LOD1 proxy (garage
+  overview 369878 -> 267434 primitives, 234 -> 232 draws; dev PC). In-race cars were already 10-21 draws. Not fixed:
+  23 draw-time pipeline compiles in the 30 s after GO (not car LODs, not the mirror pass; probably track meshes),
+  115 lossless textures of 1024 px and more (about 825 MB as RGBA8), garage floor mirror still draws LOD0. Numbers
+  are in GRAPHICS_BENCHMARK.md; none is an iPhone number.

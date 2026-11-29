@@ -15,7 +15,7 @@ Workers run in their own worktrees and report a branch; only the lead merges. Fu
 
 ## Queue (lead)
 1. Not done by the workers: district loss/counter-attack, milestone rewards, overtake/defence tuning, in-race smoke shot.
-2. Vehicles: 27 of 30. TYPE 4 still needs a BlendSwap sign-in (B16). New Sketchfab cars: add a line to `assets_src/pipeline/unityfan_cars.json` (or an ingest config) and run `py -3.10 assets_src/pipeline/autoconfig_vehicle.py <id>`.
+2. Vehicles: 30 of 30 (done). TYPE 4 still needs a BlendSwap sign-in (B16). New Sketchfab cars: add a line to `assets_src/pipeline/unityfan_cars.json` (or an ingest config) and run `py -3.10 assets_src/pipeline/autoconfig_vehicle.py <id>`.
 3. Kestrel Apex polish: tail lamps readable from the chase camera, day paint saturation in the race scene.
 4. Garage framing: car clear of the side panels; garage room look (not only the menu stage).
 5. Istanbul: night bridge towers, facade depth on the foreground rows, sea wall and kerb; Besiktas/Galata/Levent are not built.

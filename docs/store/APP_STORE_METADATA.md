@@ -2,7 +2,7 @@
 
 Status: DRAFT for owner approval. Nothing here is published or entered in App Store Connect.
 Character counts are Python len() of the exact text in each block (Unicode code points, so Turkish letters count as one).
-Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (27 cars), checked on 2026-11-29. Counts are written as "40+" and "27" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
+Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (30 cars), checked on 2026-11-29. Counts are written as "40+" and "30" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
 
 ## Shared fields
 
@@ -56,7 +56,7 @@ Each race has rival drivers in their own cars, with different skill levels. Some
 
 Win races to earn cash and reputation. Cash buys cars and performance upgrades for the engine, tyres, nitro and weight. Paint and rim colours are free in the garage. Every race ends on a results screen with stars: first place earns three, a podium finish two, and any finish at least one. Time trials give stars for beating set times.
 
-The 27 cars are original designs, from the street starter to a hypercar. The replay camera lets you watch a finished race again from several angles.
+The 30 cars are original designs, from the street starter to a hypercar. The replay camera lets you watch a finished race again from several angles.
 
 Also in the game:
 - Touch controls, a pause menu with settings and restart
@@ -70,7 +70,7 @@ The game runs fully offline. It has no accounts, no ads and no in-app purchases,
 ### What's new in 1.0 (247 characters, no fixed limit)
 
 ```text
-First release. More than 40 events in Arden Bay and on two Istanbul-inspired circuits: races, time trials, drift, elimination and police pursuits. A garage with 27 cars, paint, rims and upgrades, a replay camera, and Turkish and English interface.
+First release. More than 40 events in Arden Bay and on two Istanbul-inspired circuits: races, time trials, drift, elimination and police pursuits. A garage with 30 cars, paint, rims and upgrades, a replay camera, and Turkish and English interface.
 ```
 
 ## Turkish (tr)
@@ -112,7 +112,7 @@ Her yarışta farklı beceri seviyelerinde, kendi arabalarıyla sürüş yapan r
 
 Yarışları kazanarak nakit ve itibar kazanın. Nakitle araba satın alır, motor, lastik, nitro ve ağırlık için performans yükseltmeleri yaparsınız. Garajda boya ve jant renkleri ücretsizdir. Her yarış sonunda yıldızların görüldüğü bir sonuç ekranı çıkar: birincilik üç, ilk üçe girmek iki, yarışı bitirmek en az bir yıldız getirir. Zamana karşı etkinliklerde belirlenen süreleri tutturarak yıldız kazanılır.
 
-27 araba özgün tasarımdır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
+30 araba özgün tasarımdır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
 
 Oyunda ayrıca:
 - Dokunmatik kontroller; ayarlar ve yeniden başlatma seçenekli duraklatma menüsü
@@ -126,7 +126,7 @@ Oyun tamamen çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın a
 ### Yenilikler (1.0) (231 characters, no fixed limit)
 
 ```text
-İlk sürüm. Arden Bay ve İstanbul'dan esinlenen iki pistte 40'tan fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 27 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
+İlk sürüm. Arden Bay ve İstanbul'dan esinlenen iki pistte 40'tan fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 30 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
 ```
 
 ## Owner checks before this text is used
