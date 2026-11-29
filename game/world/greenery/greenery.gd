@@ -16,7 +16,7 @@ const BLOB_SHADER: Shader = preload("res://world/greenery/tree_blob.gdshader")
 const PHOTO: Dictionary = {
 	"plane": {"tex": "plane_atlas.png", "night": "plane_atlas_night.jpg", "h_m": 11.5, "w_ratio": 1.0, "halves": 2.0, "night_dim": 0.3},
 	"cypress": {"tex": "cypress.png", "night": "", "h_m": 10.3, "w_ratio": 0.25, "halves": 1.0, "night_dim": 0.5},
-	"judas": {"tex": "judas.png", "night": "", "h_m": 5.5, "w_ratio": 1.0, "halves": 1.0, "night_dim": 0.5},
+	"judas": {"tex": "judas.png", "night": "", "h_m": 5.5, "w_ratio": 1.0, "halves": 1.0, "night_dim": 0.5, "night_deep": 0.3},
 }
 const CORRIDOR_CLEAR_M: float = 1.0  ## a crown may overhang the pavement, but its inner edge stays this far outside the road edge
 const CROWN_SHADOW: bool = true
@@ -346,6 +346,7 @@ static func _photo_material(species: String) -> ShaderMaterial:
 	m.set_shader_parameter("night_tex", load(PHOTO_DIR + cfg.night) if cfg.night != "" else _black_texture())
 	m.set_shader_parameter("atlas_halves", cfg.halves)
 	m.set_shader_parameter("night_dim", cfg.night_dim)
+	m.set_shader_parameter("night_deep", cfg.get("night_deep", 1.0))  # the blossom photo is about twice as bright as the plane and cypress ones: it glowed under the lamps
 	m.set_shader_parameter("shade_fill", _shade_fill)
 	_leaf_materials.append(m)
 	_photo_materials[species] = m
