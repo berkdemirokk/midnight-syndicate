@@ -34,7 +34,7 @@ Offline night street racing
 ### Promotional text (170 / 170 characters)
 
 ```text
-Race through rain and neon at night: 40+ events of street races, drift, elimination and police pursuit across Arden Bay and two Istanbul-inspired circuits. Fully offline.
+Race through rain and neon at night: 40+ events of street races, drift, elimination and police pursuit across Arden Bay and three Istanbul-inspired circuits. Fully offline.
 ```
 
 ### Keywords (89 / 100 characters)
@@ -70,7 +70,7 @@ The game runs fully offline. It has no accounts, no ads and no in-app purchases,
 ### What's new in 1.0 (247 characters, no fixed limit)
 
 ```text
-First release. More than 40 events in Arden Bay and on two Istanbul-inspired circuits: races, time trials, drift, elimination and police pursuits. A garage with 30 cars, paint, rims and upgrades, a replay camera, and Turkish and English interface.
+First release. More than 40 events in Arden Bay and on three Istanbul-inspired circuits: races, time trials, drift, elimination and police pursuits. A garage with 30 cars, paint, rims and upgrades, a replay camera, and Turkish and English interface.
 ```
 
 ## Turkish (tr)
@@ -90,7 +90,7 @@ Street Empire Racing
 ### Tanıtım metni (161 / 170 characters)
 
 ```text
-Yağmurlu gecede neon altında yarış: Arden Bay ve İstanbul esintili iki pistte drift, eleme ve polis kovalamacası dahil 40'tan fazla etkinlik. Tamamen çevrimdışı.
+Yağmurlu gecede neon altında yarış: Arden Bay ve İstanbul esintili üç pistte drift, eleme ve polis kovalamacası dahil 40'tan fazla etkinlik. Tamamen çevrimdışı.
 ```
 
 ### Anahtar kelimeler (97 / 100 characters)
@@ -126,7 +126,7 @@ Oyun tamamen çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın a
 ### Yenilikler (1.0) (231 characters, no fixed limit)
 
 ```text
-İlk sürüm. Arden Bay ve İstanbul'dan esinlenen iki pistte 40'tan fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 30 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
+İlk sürüm. Arden Bay ve İstanbul'dan esinlenen üç pistte 40'tan fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 30 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
 ```
 
 ## Owner checks before this text is used
