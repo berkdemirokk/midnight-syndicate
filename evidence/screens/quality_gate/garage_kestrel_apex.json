@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.001,
+  "name": "garage_kestrel_apex",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 233,
+    "draw_calls_min": 233,
+    "driver": "vulkan",
+    "fps": 1076.832,
+    "frame_ms_avg": 0.929,
+    "frame_ms_p95": 0.952,
+    "frame_ms_p99": 1.017,
+    "frames": 60,
+    "objects": 636,
+    "os": "Windows",
+    "primitives": 246486,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 490.403,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/quality_gate/garage_kestrel_apex.png",
+  "preset": "high",
+  "scenario": "quality_gate"
+}

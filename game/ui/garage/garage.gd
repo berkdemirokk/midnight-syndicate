@@ -285,7 +285,7 @@ func _spawn_car() -> void:
 	if Settings.get_preset_id() != "low":
 		if _pano == null:
 			_pano = STAGE_SCRIPT.studio_pano()  # built once per run, shared with the main menu showroom
-		CarMaterials.set_reflection(car, _pano, 0.85, 1.4, 2.2)
+		CarMaterials.set_reflection(car, _pano, STAGE_SCRIPT.MIRROR_STRENGTH, STAGE_SCRIPT.MIRROR_BLUR, 0.0)
 
 
 ## Directional key (the one shadow) and a shadowless fill; the studio set adds no spots in the garage.

@@ -17,7 +17,7 @@ void fragment() {
 	vec2 uv = vec2(atan(r.x, r.z) / 6.2831853 + 0.5, acos(clamp(r.y, -1.0, 1.0)) / 3.1415927);
 	uv.x += (NODE_POSITION_WORLD.x + NODE_POSITION_WORLD.z) / slide_period_m;
 	float fresnel = 0.12 + 0.88 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
-	vec3 c = textureLod(pano, uv, blur).rgb;
+	vec3 c = min(textureLod(pano, uv, blur).rgb, vec3(6.0));  // an HDR studio photo holds softboxes at 50 and more
 	c *= 1.0 + highlight * smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b)));
 	ALBEDO = c * strength * fresnel;
 }

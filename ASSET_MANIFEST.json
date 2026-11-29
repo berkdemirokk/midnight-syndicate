@@ -14066,6 +14066,28 @@
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "Number plate drawn by assets_src/vehicles/shared/build_plates.py"
+    },
+    {
+      "id": "studio_small_08",
+      "kind": "hdri",
+      "path": "game/assets/textures/cc0/studio_small_08",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/studio_small_08",
+      "license": "CC0-1.0",
+      "author": "Sergej Majboroda",
+      "tris": 0,
+      "texture_sizes": {
+        "environment.hdr": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1508872,
+      "sha256": "27067423e7e090d384b92426df58a84673d831cdc342a382c615293d87ca2e7f",
+      "test_result": "pass",
+      "added": "2026-11-29",
+      "notes": "Poly Haven Studio Small 08, 1k HDR: showroom image-based light and paint mirror (main menu, garage). Downloaded 2026-11-29."
     }
   ]
 }

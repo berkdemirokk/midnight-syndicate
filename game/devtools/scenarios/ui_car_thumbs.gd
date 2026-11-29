@@ -55,7 +55,7 @@ func run() -> void:
 		if car is CarLod:
 			(car as CarLod).force_lod0 = true
 		world.add_child(car)
-		CarMaterials.set_reflection(car, STAGE.studio_pano(), 0.8, 1.4, 2.2)
+		CarMaterials.set_reflection(car, STAGE.studio_pano(), STAGE.MIRROR_STRENGTH, STAGE.MIRROR_BLUR, 0.0)
 		await cap.wait_frames(12)
 		await RenderingServer.frame_post_draw
 		var img: Image = vp.get_texture().get_image()

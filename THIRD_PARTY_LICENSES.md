@@ -53,6 +53,7 @@ https://polyhaven.com/license.
 | prop_cc0_wooden_bench | model | cc0:polyhaven | https://polyhaven.com/a/painted_wooden_bench | CC0-1.0 | Kirill Sannikov | StreetProps street furniture (LOD0); Poly Haven model painted_wooden_bench, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads). | 2026-11-28 | 9907966fbf28 |
 | prop_cc0_wooden_crate | model | cc0:polyhaven | https://polyhaven.com/a/wooden_crate_01 | CC0-1.0 | James Ray Cock | StreetProps street furniture (LOD0); Poly Haven model wooden_crate_01, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads). | 2026-11-28 | 3d9e1f3bcdf6 |
 | sandstone_blocks_08 | texture | cc0:polyhaven | https://polyhaven.com/a/sandstone_blocks_08 | CC0-1.0 | Rob Tuytel | M_Stone: landmark mosque walls and minarets: dressed sandstone blocks. Pinned in tools/cc0_assets.json. | 2026-11-26 | 7b7880fff6dc |
+| studio_small_08 | hdri | cc0:polyhaven | https://polyhaven.com/a/studio_small_08 | CC0-1.0 | Sergej Majboroda | Poly Haven Studio Small 08, 1k HDR: showroom image-based light and paint mirror (main menu, garage). Downloaded 2026-11-29. | 2026-11-29 | 27067423e7e0 |
 
 ## CC BY 4.0 (credit required)
 

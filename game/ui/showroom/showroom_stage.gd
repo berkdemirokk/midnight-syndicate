@@ -20,7 +20,7 @@ const YAW_SWING_DEG: float = 26.0  ## the slow path swings this far either way
 const PATH_PERIOD_S: float = 46.0
 const BASE_PITCH_DEG: float = 9.0
 const PITCH_SWING_DEG: float = 3.0
-const BASE_DIST: float = 8.6
+const BASE_DIST: float = 7.2  ## the car fills the frame (8.6 left it small in a dark field)
 const DIST_SWING: float = 0.45
 const INTRO_DIST_ADD: float = 3.2  ## the camera starts this much farther out and settles in
 const INTRO_S: float = 2.4
@@ -38,8 +38,15 @@ const KEY_COLOUR: Color = Color(1.0, 0.975, 0.95)
 const FILL_COLOUR: Color = Color(0.80, 0.86, 0.95)
 const RIM_COLOUR: Color = Color(0.96, 0.96, 0.98)
 const RED: Color = Color(0.941, 0.267, 0.196)
-const PANO_W: int = 512
-const PANO_H: int = 256
+const STUDIO_HDRI: String = "res://assets/textures/cc0/studio_small_08/environment.hdr"
+const MIRROR_STRENGTH: float = 0.3  ## paint mirror of the HDR studio photo (softboxes are far above 1.0)
+const MIRROR_BLUR: float = 1.0
+const SKY_ENERGY: float = 0.8  ## diffuse share of the studio photo (times SKY_MIRROR)
+const SKY_MIRROR: float = 0.45  ## image-based light from the studio photo: soft fill on rims, tyres, glass and trim
+const CYC_COLOUR: Color = Color(0.74, 0.76, 0.80)
+## The lit wall faces the camera's rest direction (BASE_YAW_DEG), 13 m behind the car and a little to the car's side of the frame.
+const CYC_FACE: Vector3 = Vector3(0.616, 0.0, 0.788)
+const CYC_POS: Vector3 = Vector3(-5.6, 3.2, -12.2)
 
 var quality: String = "full"
 var car: Node3D = null
@@ -57,7 +64,6 @@ var _t: float = 0.0
 var _intro: float = 0.0
 var _pivot: Node3D
 
-static var _pano: ImageTexture = null
 
 
 func _init(q: String = "full") -> void:
@@ -154,7 +160,7 @@ func show_car(id: String) -> void:
 		(node as CarLod).paint_colour = Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT)
 	_pivot.add_child(car)
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
-	CarMaterials.set_reflection(car, studio_pano(quality != "full"), 0.85, 1.4, 2.2)
+	CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, MIRROR_BLUR, 0.0)
 
 
 ## The studio set, shared by this stage (main menu) and the garage: environment, glossy floor with a planar mirror on
@@ -165,10 +171,17 @@ static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool 
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = BG
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.11, 0.115, 0.13)
-	e.ambient_light_energy = 0.7
-	e.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	var sky := Sky.new()
+	var sky_mat := PanoramaSkyMaterial.new()
+	sky_mat.panorama = studio_pano()
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128 if q == "full" else Sky.RADIANCE_SIZE_64
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY  # filtered once: the panorama never changes
+	e.sky = sky  # light and mirror only: the background stays the dark colour, the lit cyclorama is a mesh
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = SKY_ENERGY
+	e.background_energy_multiplier = SKY_MIRROR  # scales the sky as a mirror too: bright alloy mirrored the white studio floor as flat white
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_white = 6.0
 	e.tonemap_exposure = 1.05
@@ -225,12 +238,17 @@ static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool 
 			var st: MeshInstance3D = SHOWROOM_SET.softbox(Vector3(-1.5 + 1.5 * float(i), 6.2, 0.0), Vector2(0.35, 9.0), Vector3.DOWN, KEY_COLOUR, 2.6)
 			st.name = "Strip%d" % i
 			parent.add_child(st)
-		# The brand light: a broad, faint racing-red wash on the far wall behind the car (a backlit cyclorama), so the
-		# silhouette sits on red-tinted dark instead of a void. Mirrored softly by the floor.
-		var wash: MeshInstance3D = SHOWROOM_SET.softbox(Vector3(0.0, 3.2, -16.0), Vector2(34.0, 9.0), Vector3.BACK, RED, 0.22)
-		wash.name = "RedWash"
-		wash.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
-		parent.add_child(wash)
+		# The cyclorama: a wall behind the car lit by a soft pool, bright behind the body and falling to dark at the
+		# edges (where the menu text sits). The silhouette reads against light, as in a car photo studio; the floor
+		# mirrors the pool. A thin racing-red line low on the wall is the brand accent.
+		var cyc: MeshInstance3D = SHOWROOM_SET.softbox(CYC_POS, Vector2(34.0, 13.0), CYC_FACE, CYC_COLOUR, 1.0)
+		cyc.name = "Cyclorama"
+		cyc.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
+		parent.add_child(cyc)
+		var line: MeshInstance3D = SHOWROOM_SET.softbox(CYC_POS * Vector3(0.99, 0.0, 0.99) + Vector3(0.0, 0.12, 0.0), Vector2(22.0, 0.08), CYC_FACE, RED, 1.6)
+		line.name = "RedLine"
+		line.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
+		parent.add_child(line)
 	return {"env": e, "floor_material": fm, "planar": pl, "floor": mi}
 
 
@@ -250,41 +268,8 @@ static func _spot(parent: Node3D, pos: Vector3, colour: Color, energy: float, an
 	return sp
 
 
-## Equirectangular studio panorama for the paint mirror (u: atan(x, z), v: 0 up .. 1 down; see car_reflection.gdshader).
-## Bright strips overhead, two side panels, the red line low behind the car, dark floor. Made once per run.
-## small: quarter the pixels (lite tier), the paint mirror is blurred anyway; builds in a quarter of the time.
-static func studio_pano(small: bool = false) -> ImageTexture:
-	if _pano != null:
-		return _pano
-	var pw: int = PANO_W / 2 if small else PANO_W
-	var ph: int = PANO_H / 2 if small else PANO_H
-	var img := Image.create(pw, ph, false, Image.FORMAT_RGB8)
-	for y: int in ph:
-		var v: float = (float(y) + 0.5) / float(ph)
-		var elev: float = (0.5 - v) * PI  ## +pi/2 up
-		for x: int in pw:
-			var u: float = (float(x) + 0.5) / float(pw)
-			var az: float = (u - 0.5) * TAU  ## 0 = +Z (front of the car), +-pi = behind
-			var c := Color(0.020, 0.021, 0.025)
-			if elev > 0.0:
-				c = c.lerp(Color(0.045, 0.047, 0.055), elev / (PI * 0.5))
-				# overhead strips: long along Z, so they spread over every azimuth at high elevation
-				if elev > 0.85:
-					var across: float = sin(az) * cos(elev) / maxf(sin(elev), 0.05)  ## x / height on the ceiling
-					var strip: float = 0.0
-					for sx: float in [-0.25, 0.0, 0.25]:
-						strip = maxf(strip, 1.0 - smoothstep(0.03, 0.06, absf(across - sx)))
-					c = c.lerp(Color(1.0, 0.98, 0.95), strip * smoothstep(0.85, 1.05, elev))
-				# side panels at +-90 degrees, a little above the horizon
-				var side: float = (1.0 - smoothstep(0.30, 0.42, absf(absf(az) - PI * 0.5))) * (1.0 - smoothstep(0.10, 0.32, absf(elev - 0.22)))
-				c = c.lerp(Color(0.70, 0.74, 0.80), side * 0.55)
-			else:
-				c = c.lerp(Color(0.012, 0.012, 0.014), clampf(-elev / 0.4, 0.0, 1.0))
-			# red horizon line behind (az near +-pi)
-			var behind: float = 1.0 - smoothstep(0.55, 0.9, PI - absf(az))
-			var line: float = 1.0 - smoothstep(0.012, 0.03, absf(elev - 0.02))
-			c = c.lerp(Color(0.94, 0.27, 0.20), behind * line)
-			img.set_pixel(x, y, c)
-	img.generate_mipmaps()
-	_pano = ImageTexture.create_from_image(img)
-	return _pano
+## Studio panorama for the paint mirror and the image-based light: a real photo studio (white cyclorama, softboxes,
+## dark ceiling), Poly Haven "Studio Small 08" (CC0). Replaces the painted strip panorama: real softbox shapes in the
+## clear coat are what makes the body read as car paint and not plastic. `small` is kept for the callers.
+static func studio_pano(_small: bool = false) -> Texture2D:
+	return load(STUDIO_HDRI) as Texture2D
