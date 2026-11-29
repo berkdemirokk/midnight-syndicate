@@ -11,23 +11,23 @@
     "draw_calls": 326,
     "draw_calls_min": 322,
     "driver": "vulkan",
-    "fps": 337.035,
-    "frame_ms_avg": 2.967,
-    "frame_ms_p95": 4.01,
-    "frame_ms_p99": 5.565,
+    "fps": 302.258,
+    "frame_ms_avg": 3.308,
+    "frame_ms_p95": 4.292,
+    "frame_ms_p99": 4.475,
     "frames": 60,
     "objects": 18528,
     "os": "Windows",
     "primitives": 378871,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 906.505,
+    "video_mem_mb": 911.009,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/bogaz_day.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wp-erguvannight/evidence/screens/tod_tracks/bogaz_day.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }
