@@ -72,7 +72,7 @@ func _loop() -> void:
 	check(tree.current_scene == menu, "an onboarded profile stays on the menu")
 
 	# --- CAREER -> event select -------------------------------------------------
-	(menu.get("_race_btn") as Button).pressed.emit()
+	(menu.get("_career_btn") as Button).pressed.emit()  # STREET EMPIRE menu: CAREER has its own button (PLAY starts the featured race)
 	var sel: EventSelect = await _wait_scene(MainMenu.EVENT_SELECT_SCENE) as EventSelect
 	check(sel != null, "CAREER did not open the event select screen")
 	if sel == null:
