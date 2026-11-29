@@ -1,39 +1,29 @@
-# TASKS — final release mission (deadline 2026-11-26 23:59 TRT)
+# TASKS — STREET EMPIRE final completion (queue, newest state first)
 
-Lead: Fable 5.2. Subagents and reviewers: Haiku 5.5 (isolated worktrees, independent review, lead looks at real
-captures before accepting). Checkpoints: this file, PROGRESS.md, BLOCKERS.md, TEST_RESULTS.md,
-GRAPHICS_BENCHMARK.md, RELEASE_CHECKLIST.md.
+Branch `claude/street-empire-final-completion-2cf624` (from release/rc-2026-11-28 c305ec7d). Lead and workers: Fable 5.2 only (owner, 2026-11-29).
+Workers run in their own worktrees and report a branch; only the lead merges. Full suite runs once at integration.
 
-## P0 — blocks playing or shipping
-- [ ] iOS build: blocked. GitHub repository secrets are missing (count 0): APPLE_TEAM_ID, ASC_KEY_ID,
-      ASC_ISSUER_ID, ASC_KEY_P8. Workflow, export preset, App ID and App Store Connect record exist. Owner action.
-- [ ] Windows exe is blocked by Smart App Control on the dev PC (unsigned template). The exported pck runs.
-- [x] Full loop: menu -> career -> race -> results -> rewards -> garage/shop (tests cover it).
+## Done this session
+- [x] Factory front end `assets_src/pipeline/ingest_vehicle.py` (+ `ingest_configs/`): any glb/gltf/blend/fbx/obj -> prepare_vehicle source layout.
+- [x] Kestrel Apex (Khronos Car Concept, CC BY 4.0): LODs 86k/27k/6.7k, catalog (super, 60000), licence records, tests. Fleet 24.
+- [x] Showroom on the Poly Haven Studio Small 08 HDRI (CC0): image-based light, softbox paint mirror, lit cyclorama, closer camera.
+- [x] Quality gate frames: `evidence/screens/quality_gate/`, `evidence/screens/ortakoy_benchmark/*_kestrel_apex.png`.
 
-## P1 — graphics, driving, UX
-First milestone: ORTAKOY — BOSPHORUS RACE (track istanbul_bogaz; benchmark scenario `ortakoy_benchmark`, day / dusk / night).
-- [x] Waterfront mosque: relief, drum, turrets, fluted minarets, photo-based sandstone (CC0), baked AO
-- [x] 3D suspension bridge, far-shore lights, ferry, moon sky (flat skyline cards hidden)
-- [x] Race dressing: barriers with banners, flags, cafe terraces (spectator cards switched off: read as toys)
-- [x] Wheel spray, underglow, rain on lens
-- [x] HUD in the reference layout with live data
-- [x] Licensed cars: six CC BY 4.0 models (starter Noctra Tayfun, licensed rival grid), credits in settings
-- [x] Road: photo-based asphalt, rubber on the racing groove, oil stains
-- [x] Day light: sun, neutral sky fill, baked AO, dry walls without sky mirror
-- [x] Land-side street: licensed shop houses with Turkish signs, lit at night (generic style, see open items)
-- [x] Trees: licensed plane, cypress, magnolia, street tree
-- [x] Spectators as 3D figures, licensed ferry, rain beads on paint, mosque pass 3
-- [x] Photo-texture pipeline (generated straight-on pictures on simple geometry, night picture as glow map)
-- [x] Istanbul row houses with photo fronts on the whole Bosphorus lap; photo rows and towers on Maslak and Neon Wharf
-- [x] Mosque photo walls, far shore photo band, photo trees, printed sponsor boards, photo spectators, photo garage
-- [ ] Sea-side wall and kerb, bridge day material, car reflections of the new street, day GI
-- [ ] Gate: lead score about 81/100, target 90 not reached; owner review pending (rescue gate G6)
+## In progress (workers)
+- [ ] City domination (districts, crews, leaders, boss races, ownership, player level, map screen, save migration).
+- [ ] Rival AI senses traffic, stuck recovery, drift exit, collision feedback, smoke, pursuit completion, engine audio.
 
-## P2 — more content (only after the Ortakoy scene passes its gate)
-- [ ] Karakoy/Galata, Besiktas/Dolmabahce, Kadikoy/Moda, Taksim, Eurasia-tunnel themed tracks
-- [ ] Police pursuit, drag mode, story missions, Ultra preset
-- [ ] Pedestrians, more car models
+## Queue (lead)
+1. Merge the two worker branches; fix conflicts; targeted tests.
+2. Vehicles to 30: blocked on B16/B17 (owner sign-in to BlendSwap / Sketchfab). Then one ingest config + vehicle config per car.
+3. Kestrel Apex polish: tail lamps readable from the chase camera, day paint saturation in the race scene.
+4. Garage framing: car clear of the side panels; garage room look (not only the menu stage).
+5. Istanbul: night bridge towers, facade depth on the foreground rows, sea wall and kerb; Besiktas/Galata/Levent are not built.
+6. Economy check with the larger roster (`tools/economy_sim.py`, test_economy band 1.5-2.0).
+7. Mobile: draw calls per car (22 surfaces at LOD0), frame spikes; no iPhone numbers exist.
+8. Full regression, Windows package, iOS dry export, PROGRESS session 14, PR update. Owner-only: tags, TestFlight, device test.
 
-## Not possible on this machine today (stated, not hidden)
-- Real iPhone test and App Store submission (needs the secrets, then TestFlight, then a device).
-- Phone FPS numbers (all measurements are desktop RTX 5060 Ti).
+## Commands
+- Ingest: `blender -b --factory-startup --disable-autoexec -P assets_src/pipeline/ingest_vehicle.py -- assets_src/pipeline/ingest_configs/<id>.json`
+- Build LODs: `py -3.10 assets_src/pipeline/rebuild_vehicles.py <id>` then `godot --headless --audio-driver Dummy --path game --import`
+- Gate frames: capture `quality_gate` and `ortakoy_benchmark --car=<id> --tod=day`
