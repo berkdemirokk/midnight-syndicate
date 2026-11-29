@@ -21,6 +21,34 @@ static func soft_sprite() -> GradientTexture2D:
 	return _soft
 
 
+static var _smoke: ImageTexture = null
+const SMOKE_PX: int = 96
+
+
+## Billowy smoke sprite: fractal noise breakup under a radial falloff, so a puff is a lumpy cloud, not a round ball.
+## Built once from FastNoiseLite (the NoiseTexture2D recipe, baked synchronously so the first puff is never blank).
+static func smoke_sprite() -> ImageTexture:
+	if _smoke == null:
+		var noise := FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.seed = 7
+		noise.frequency = 0.045
+		noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+		noise.fractal_octaves = 4
+		var img := Image.create(SMOKE_PX, SMOKE_PX, false, Image.FORMAT_RGBA8)
+		var half: float = SMOKE_PX * 0.5
+		for y: int in SMOKE_PX:
+			for x: int in SMOKE_PX:
+				var d: float = Vector2(x + 0.5 - half, y + 0.5 - half).length() / half
+				var fall: float = smoothstep(1.0, 0.1, d)
+				var n: float = noise.get_noise_2d(x, y) * 0.5 + 0.5
+				var a: float = clampf(fall * (0.35 + 1.5 * (n - 0.3)), 0.0, 1.0) * smoothstep(1.0, 0.8, d)
+				var c: float = lerpf(0.7, 1.0, n)
+				img.set_pixel(x, y, Color(c, c, c, a))
+		_smoke = ImageTexture.create_from_image(img)
+	return _smoke
+
+
 static func billboard_material(additive: bool, color: Color, soft: bool = true) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	if soft:

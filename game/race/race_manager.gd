@@ -442,6 +442,13 @@ func _eliminate(r: Racer) -> void:
 	car_eliminated.emit(r.car, r.place)
 
 
+## Hands the ambient civilian cars (TrafficSystem.cars) to every rival driver.
+func set_ambient_traffic(ambient: Array[TrafficCar]) -> void:
+	for r: Racer in _racers:
+		if r.driver != null:
+			r.driver.set_ambient(ambient)
+
+
 func _active_racers() -> Array[Racer]:
 	var out: Array[Racer] = []
 	for r: Racer in _racers:

@@ -87,6 +87,7 @@ var hud: RaceHUD
 var pause_menu: PauseMenu
 var results_screen: ResultsScreen
 var player_ai: AIDriver  ## set only in autopilot mode
+var _ambient: Array[TrafficCar] = []  ## TrafficSystem.cars when this race has traffic
 var recorder: ReplayRecorder  ## records the race for the replay, see start_replay()
 var replay: ReplayPlayer  ## null unless a replay is playing
 var _post_fx: PostFx = null  ## speed blur, grade and vignette under the HUD
@@ -297,6 +298,7 @@ func _build_chrome() -> void:
 func _build_race() -> void:
 	_grid_t = 0.0
 	_last_s = -1.0
+	_ambient = []
 	wrong_way = false
 	_nitro_forced = false
 	_results_up = false
@@ -336,6 +338,11 @@ func _build_race() -> void:
 		traffic.name = "Traffic"
 		_world.add_child(traffic)
 		traffic.setup(track, player, cars)
+		_ambient = traffic.cars
+		race.set_ambient_traffic(_ambient)
+		var pm := _world.get_node_or_null("PursuitMode") as PursuitMode
+		if pm != null:
+			pm.ambient_traffic = _ambient
 	if not dev_track_used and Settings.get_preset_id() != "low":  # Low budget is 250 draws: trees cost about 30
 		var greenery := Greenery.new()
 		greenery.name = "Greenery"
@@ -611,6 +618,7 @@ func _setup_player_driver() -> void:
 		player.add_child(player_ai)
 		player_ai.setup(track)
 		player_ai.set_traffic(cars)
+		player_ai.set_ambient(_ambient)
 		_default_nitro_gap = player_ai.nitro_min_gap_ms
 		_default_nitro_curvature = player_ai.nitro_max_curvature
 		return

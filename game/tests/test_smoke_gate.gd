@@ -46,3 +46,24 @@ func test_puff_size_alpha_and_near_fade_are_capped() -> void:
 	check(mat.distance_fade_min_distance >= 2.5, "puffs not faded near the lens")
 	check(sm._emitters[0].draw_pass_1.size.x * (sm._pms[0].scale_max) <= TireSmoke.MAX_PUFF_M + 0.001, "scale exceeds cap")
 	await cleanup([sm])
+
+
+func test_smoke_is_noisy_rotating_billows_that_melt_into_the_ground() -> void:
+	var img: Image = FxUtil.smoke_sprite().get_image()
+	var mid: int = img.get_width() / 2
+	check(img.get_pixel(0, 0).a == 0.0 and img.get_pixel(img.get_width() - 1, mid).a == 0.0, "smoke sprite edge not transparent")
+	var lo: float = 1.0
+	var hi: float = 0.0
+	for x: int in range(mid - 16, mid + 16):
+		var a: float = img.get_pixel(x, mid).a
+		lo = minf(lo, a)
+		hi = maxf(hi, a)
+	check(hi - lo > 0.15, "smoke sprite has no noise breakup (alpha %.2f..%.2f)" % [lo, hi])
+	var sm := TireSmoke.new()
+	add(sm)
+	await frames(1)
+	var mat := (sm._emitters[0].draw_pass_1 as QuadMesh).material as StandardMaterial3D
+	check(mat.proximity_fade_enabled, "smoke has no depth fade: hard ground line")
+	check(sm._pms[0].angle_max > sm._pms[0].angle_min, "smoke puffs do not start at random rotations")
+	check(sm._pms[0].scale_curve != null, "smoke does not grow over its life")
+	await cleanup([sm])

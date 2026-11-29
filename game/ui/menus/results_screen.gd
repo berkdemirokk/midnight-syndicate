@@ -13,6 +13,9 @@ signal replay_pressed
 signal next_pressed
 
 const RACE_SCENE: String = "res://race/race_scene.tscn"
+const GOALS: GDScript = preload("res://core/goals.gd")
+const TOAST_S: float = 5.0  ## goal-complete toast: visible time before it fades
+const TOAST_PX: int = 22
 const STAR_R: float = 26.0
 const STAR_STEP: float = 66.0
 const COUNT_UP_S: float = 1.2
@@ -82,6 +85,9 @@ var _show_stars: bool = false  ## the finished event is on the career ladder: pa
 var _stars: int = 0
 var _next_id: String = ""  ## the unlocked event the NEXT EVENT button starts, "" = button hidden
 var _event_id_override: String = ""
+var _toast: Control = null  ## goal-complete toast, top right
+var _toast_label: Label = null
+var _toast_tw: Tween = null
 var _mode: String = RaceConfig.MODE_RACE  ## race mode of the finished run: title and the drift score / elimination cells
 var _garage_btn: Button
 var _menu_btn: Button
@@ -333,7 +339,52 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_hero_suffix.set_text(I18n.ordinal(player_pos) if player_pos > 0 else "")
 	_hero_suffix.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TITANIUM
 	_pop_stars()
+	_show_goal_toast(rewards)
 	_board.queue_redraw()
+
+
+## rewards["goals"] (set by GameState.record_result) lists the goals this result completed. Their cash is claimed here
+## (GameState.claim_goals also pays goals completed earlier by a purchase) and one toast names the goal or the count.
+func _show_goal_toast(rewards: Dictionary) -> void:
+	if _toast_tw != null and _toast_tw.is_valid():
+		_toast_tw.kill()
+	if _toast != null:
+		_toast.queue_free()
+		_toast = null
+		_toast_label = null
+	var fresh: Variant = rewards.get("goals", [])
+	if not (fresh is Array) or (fresh as Array).is_empty():
+		return
+	var claim: Dictionary = GameState.claim_goals()
+	var ids: Array = claim["ids"]
+	if ids.is_empty():
+		return
+	var money: String = RaceHUD.money(int(claim["cash"]))
+	var text: String = I18n.t("goals.toast_many") % [ids.size(), money]
+	if ids.size() == 1:
+		text = I18n.t("goals.toast") % [I18n.t(GOALS.name_key(str(ids[0]))), money]
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", MSTheme.card(Color(0.063, 0.071, 0.086, 0.96), MSTheme.GO))
+	_toast_label = MSTheme.make_label(text, "bold", MSTheme.px(TOAST_PX), MSTheme.GO)
+	panel.add_child(_toast_label)
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var ins: Vector4 = MSTheme.safe_insets()
+	panel.offset_left -= ins.z + EDGE_PX * 0.5
+	panel.offset_right -= ins.z + EDGE_PX * 0.5
+	panel.offset_top += ins.y + EDGE_Y_PX * 0.5
+	panel.offset_bottom += ins.y + EDGE_Y_PX * 0.5
+	_toast = panel
+	_toast_tw = create_tween()
+	_toast_tw.tween_interval(TOAST_S)
+	_toast_tw.tween_property(panel, "modulate:a", 0.0, 0.5)
+
+
+## Text of the goal toast, "" when none is showing.
+func get_toast_text() -> String:
+	return _toast_label.text if _toast_label != null else ""
 
 
 static func _paint_of(r: Dictionary) -> Color:

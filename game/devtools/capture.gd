@@ -25,6 +25,7 @@ const EXIT_TIMEOUT: int = 2
 var scenario_name: String = ""
 var _size: Vector2i = Vector2i.ZERO
 var _preset: String = DEFAULT_PRESET
+var _lang: String = ""  ## --lang=en|tr: UI language for this run (not saved); shot names get a _<lang> suffix
 var _shots: int = 0
 var _errors: int = 0
 var _done: bool = false
@@ -69,6 +70,8 @@ func _parse_args() -> void:
 				_size = Vector2i(int(parts[0]), int(parts[1]))
 			else:
 				push_warning("Capture: bad --size, expected WxH")
+		elif arg.begins_with("--lang="):
+			_lang = arg.trim_prefix("--lang=")
 		elif arg.begins_with(ARG_PRESET):
 			_preset = arg.trim_prefix(ARG_PRESET)
 		elif arg.begins_with("--timeout="):
@@ -93,6 +96,8 @@ func _run() -> void:
 	if _size != Vector2i.ZERO:
 		set_size(_size.x, _size.y)
 	Settings.autosave = false
+	if _lang != "":
+		Settings.set_language(_lang)
 	if not Settings.set_preset(_preset):
 		fail("unknown preset " + _preset)
 	Settings.attach_viewport(get_tree().root)
@@ -134,6 +139,8 @@ func set_size(width: int, height: int) -> void:
 ## Saves the viewport after the frame is drawn to evidence/screens/<scenario>/<name>.png,
 ## plus <name>.json with a 60-frame perf probe. Fails if the frame is uniform (blank or grey).
 func shot(shot_name: String) -> void:
+	if _lang != "":
+		shot_name += "_" + _lang
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
 	if img == null or img.is_empty():

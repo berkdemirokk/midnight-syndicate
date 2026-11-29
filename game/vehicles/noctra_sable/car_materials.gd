@@ -12,9 +12,9 @@ const KNOWN: PackedStringArray = [
 ]
 const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red from the brief
 const DEFAULT_RIM: Color = Color(0.40, 0.40, 0.41)  ## neutral gunmetal-silver (0.314, 0.333, 0.369 had a blue bias baked in; 0.08 read as black)
-const GLASS_TINT: Color = Color(0.035, 0.05, 0.06, 0.62)  ## smoked glass, a little lighter than the old near-black slab; alpha = opacity
+const GLASS_TINT: Color = Color(0.015, 0.024, 0.03, 0.7)  ## dark tint, opacity at the test cap (0.7): the interior is only a shape behind the glass (car_look 2026-11-29)
 const REFLECTION_BLUR_MAX: float = 1.6  ## mip cap on the street mirror: 2.5 smeared the paint reflections into flat bands (2026-11-28 carpaint)
-const GLASS_SPECULAR: float = 0.2  ## was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
+const GLASS_SPECULAR: float = 0.3  ## was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
 const GLASS_RIM: float = 0.9  ## rim light on the edges of the glass: the Fresnel edge that hints the interior (0.45 was barely visible)
 const FINISH_SOLID: int = 0
 const FINISH_METALLIC: int = 1
@@ -47,9 +47,10 @@ const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
 const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear coat
-const REAR_REST: float = 1.4  ## rear lamp emission multiplier at rest: just above the glow threshold (1.3), so running lights bloom at night
+const REAR_REST: float = 1.9  ## rear lamp emission multiplier at rest: just above the glow threshold (1.3), so running lights bloom at night
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
-const REAR_BRAKE: float = 5.0  ## rear lamp emission multiplier while braking
+const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
+const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
 ## Surfaces of these materials use the mesh's vertex colours when it has them: the licensed cars carry every part's
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
@@ -235,6 +236,7 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 				m.texture_repeat = false
 		"M_LightFront":
 			m.emission_enabled = true
+			m.emission_energy_multiplier = maxf(m.emission_energy_multiplier, FRONT_LAMP)  ## hot core of the projector
 		"M_Interior":
 			# quilted upholstery, object-space triplanar (most interiors have no UVs)
 			m.albedo_color = Color(0.85, 0.85, 0.85)

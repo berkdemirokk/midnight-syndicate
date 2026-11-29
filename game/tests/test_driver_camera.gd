@@ -346,7 +346,7 @@ func test_wall_between_car_and_camera_shortens_distance() -> void:
 	box.size = Vector3(20.0, 6.0, 0.5)
 	cs.shape = box
 	wall.add_child(cs)
-	wall.position = Vector3(0.0, 3.0, 4.0)
+	wall.position = Vector3(0.0, 3.0, 3.2)  # B rig sits about 4.2 m back, so the wall is closer than for the old 4.5 m rig
 	_nodes.append(add(wall))
 	await frames(SETTLE_FRAMES)
 	var after: float = _cam.global_position.distance_to(_car.global_position)

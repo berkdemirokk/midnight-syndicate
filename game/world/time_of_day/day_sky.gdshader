@@ -23,6 +23,10 @@ uniform float cloud_cover : hint_range(0.0, 1.0) = 0.45;
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.99, 0.97);
 uniform vec3 cloud_shade : source_color = vec3(0.62, 0.70, 0.82);
 uniform float cloud_scale = 1.3;
+// horizon haze: a bright thin layer of dust and moisture at the horizon, warmer toward the sun (amount 0 = off)
+uniform vec3 haze_colour : source_color = vec3(0.9, 0.85, 0.8);
+uniform float haze_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float haze_height = 0.12;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -63,6 +67,7 @@ void sky() {
 		// sunset band along the horizon, strongest toward the sun
 		float side = pow(cs, band_spread);
 		c += band_colour * band_energy * exp(-up / band_height) * (0.25 + 0.75 * side);
+		c = mix(c, haze_colour * (1.0 + 0.6 * side), haze_amount * exp(-up / haze_height));
 		c += sun_colour * halo_energy * pow(cs, halo_power);
 		// clouds on a plane above the city; thin out toward the horizon
 		vec2 uv = EYEDIR.xz / (up + 0.18) * cloud_scale;

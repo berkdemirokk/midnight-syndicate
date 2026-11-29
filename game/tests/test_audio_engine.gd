@@ -152,6 +152,33 @@ func test_upshift_cut_dips_throttle_and_ducks() -> void:
 	await cleanup([car])
 
 
+func test_lift_off_fires_blowoff_and_load_tilt_and_deep_idle() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.8
+	car.input.throttle = 1.0
+	for i: int in 30:
+		ca.update_audio(DT)
+	var pre: int = 0
+	for p: AudioStreamPlayer3D in ca._shots:
+		pre += 1 if p.playing else 0
+	car.input.throttle = 0.5  # eased lift over several frames still counts: the throttle peak is remembered
+	ca.update_audio(DT)
+	car.input.throttle = 0.0
+	ca.update_audio(DT)
+	var post: int = 0
+	for p: AudioStreamPlayer3D in ca._shots:
+		post += 1 if p.playing else 0
+	check(post > pre, "no blow-off after a lift at high rpm")
+	var w_on: float = ca.voice_gain(1)
+	var w_off: float = ca.voice_gain(0)
+	check(EngineLayers.band_pitch(900.0, 0) < 0.75, "idle is not deeper than the old clamp")
+	check(CarAudio.LOAD_TILT_ON > CarAudio.LOAD_TILT_OFF * 1.3, "on/off load level difference too small to hear")
+	metric("load_voice_gain_on_off", [snappedf(w_on, 0.001), snappedf(w_off, 0.001)])
+	await cleanup([car])
+
+
 func test_rival_level_follows_rpm_and_keeps_a_floor() -> void:
 	var rig := _rig(false)
 	var car: ArcadeCar = rig[0]

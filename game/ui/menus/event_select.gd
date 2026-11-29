@@ -12,6 +12,7 @@ extends Control
 
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
+const FREE_PANEL: GDScript = preload("res://ui/menus/free_race_panel.gd")  ## the FREE RACE setup, a modal over this screen
 const DESKTOP_WINDOW_ROWS: int = 8  ## cards shown at once in a district on desktop (the rest scroll by selection)
 const PHONE_WINDOW_ROWS: int = 4  ## cards shown at once on a phone: 44 pt cards do not fit more
 const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the Neon Wharf loop, its drift and elimination events
@@ -111,6 +112,8 @@ var _d_meta: Label
 var _d_body: VBoxContainer
 var _start_btn: Button
 var _back_btn: Button
+var _free_btn: Button
+var _free_panel: Control = null
 var _district: int = 0
 var _sel: int = 0  ## selected event index (catalog order)
 var _win: int = 0  ## first visible card position inside the district (phone and desktop)
@@ -232,6 +235,22 @@ func build_start_params() -> Dictionary:
 	if not GameState.is_event_unlocked(id):
 		return {}
 	return {RaceScene.CONFIG_PARAM: EventCatalog.config_for(id)}
+
+
+## Opens the FREE RACE setup over the career screen (track, time of day, direction, rivals). Returns the panel.
+func open_free_race() -> Control:
+	if _free_panel != null:
+		return _free_panel
+	_free_panel = FREE_PANEL.new() as Control
+	_free_panel.tree_exited.connect(_on_free_closed)
+	add_child(_free_panel)
+	return _free_panel
+
+
+func _on_free_closed() -> void:
+	_free_panel = null
+	if is_inside_tree() and _free_btn != null:
+		_free_btn.grab_focus()
 
 
 func start_race() -> void:
@@ -516,6 +535,7 @@ func _detail_panel() -> Control:
 	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	v.add_child(foot)
 	_back_btn = _button(foot, _on_back, false)
+	_free_btn = _button(foot, open_free_race, false)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -603,6 +623,7 @@ func _refresh_text() -> void:
 	_title.text = I18n.t("event.title")
 	_stars_label.text = I18n.t("career.stars") % [GameState.total_stars(), EventCatalog.count() * GameState.MAX_STARS]
 	_back_btn.text = I18n.t("common.back")
+	_free_btn.text = I18n.t("free.entry")
 	_start_btn.text = I18n.t("event.start")
 	_start_btn.disabled = not GameState.is_event_unlocked(get_selected_id())
 	for d: int in DISTRICT_COUNT:
@@ -831,6 +852,8 @@ func _on_back() -> void:
 
 ## Up/down move through the cards of the district, left/right switch district while a card has focus.
 func _input(event: InputEvent) -> void:
+	if _free_panel != null:
+		return
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	if focus == null:
 		return
@@ -853,6 +876,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _free_panel != null:
+		return  # the panel handles cancel itself
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_on_back()

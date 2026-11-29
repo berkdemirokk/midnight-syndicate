@@ -16,6 +16,9 @@ const TOWER_PANEL_M: float = 8.0  ## height of one tower leg panel
 const LEG_HALF_BASE: float = 3.4  ## tower leg half width at the water, m (the old straight leg was 3.0): tapers to LEG_HALF_TOP
 const LEG_HALF_TOP: float = 2.5
 const FACE_MUL: Array[float] = [1.0, 0.45, 0.7, 0.55]  ## shade of a leg's -X, +X, -Z, +Z faces: the lit side reads against the dark ones
+const LEG_SPLIT_X: float = 5.0  ## each tower is an H-frame seen from the shore: two legs this far either side of the tower line, a dark gap between them
+const INNER_MUL: float = 0.45  ## extra shade of the faces that look into the gap
+const BEAM_YS: Array[float] = [25.0, 62.0, 99.0, 124.0]  ## cross beam heights above the deck, m
 const GIRDER_STEP_M: float = 12.0  ## spacing of the deck's underside cross girders
 const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
@@ -136,16 +139,17 @@ func _build_bridge() -> void:
 		# the lamps stand, fading up the tower and down to the water), so the tower reads as lit steel, not a red beam.
 		var top_y: float = mid + half_h
 		for sz: float in [-CABLE_Z - 1.0, CABLE_Z + 1.0]:
-			var y: float = mid - half_h
-			var n: int = 0
-			while y < top_y:
-				var h: float = minf(TOWER_PANEL_M, top_y - y)
-				_leg_panel(tower_st, Vector3(tx, 0.0, CENTRE.z + sz), y, y + h, top_y - (mid - half_h), _bridge_tower_colour(y + h * 0.5, n), _lit)
-				y += h
-				n += 1
-		for by: float in [DECK_Y + 25.0, DECK_Y + 75.0, DECK_Y + TOWER_H - 6.0]:
-			tower_st.set_color(_bridge_tower_colour(by, 0) * (1.15 if _lit else 1.0))
-			_box(tower_st, Vector3(tx, by, CENTRE.z), Vector3(2.0, 1.6, CABLE_Z + 1.0))
+			for lx: float in [-LEG_SPLIT_X, LEG_SPLIT_X]:
+				var inner: int = 1 if lx < 0.0 else 0  # face index (-X, +X, -Z, +Z) that looks into the gap
+				var y: float = mid - half_h
+				while y < top_y:
+					var h: float = minf(TOWER_PANEL_M, top_y - y)
+					_leg_panel(tower_st, Vector3(tx + lx, 0.0, CENTRE.z + sz), y, y + h, top_y - (mid - half_h),
+							_bridge_tower_colour(y, -1), _bridge_tower_colour(y + h, -1), _lit, inner)
+					y += h
+		for by: float in BEAM_YS:
+			tower_st.set_color(_bridge_tower_colour(DECK_Y + by, 0) * (1.15 if _lit else 1.0))
+			_box(tower_st, Vector3(tx, DECK_Y + by, CENTRE.z), Vector3(LEG_SPLIT_X, 1.5, CABLE_Z + 1.0 + LEG_HALF_BASE))
 	deck_st.set_color(Color.WHITE)
 	_box(deck_st, Vector3(CENTRE.x, DECK_Y - 1.5, CENTRE.z), Vector3(END_X, 1.5, 11.0))
 	deck_st.set_color(Color(0.45, 0.45, 0.5))  # underside and cross girders: darker than the deck top
@@ -207,12 +211,29 @@ func _build_bridge() -> void:
 			pos.append(Vector3(CENTRE.x + float(i) * 14.0, DECK_Y + 1.2, CENTRE.z + sz))
 			cols.append(Color(1.6, 1.3, 0.85) * _k)
 	add_child(_glow_node("BridgeDeckLamps", pos, cols, 1.1))
+	# Tower lights: an aviation-red beacon on every leg top and soft floodlight halos up the legs, strongest at the deck.
+	pos = PackedVector3Array()
+	cols = PackedColorArray()
+	var sizes: Array[float] = []
+	for sx: float in [-TOWER_X, TOWER_X]:
+		for sz: float in [-CABLE_Z - 1.0, CABLE_Z + 1.0]:
+			for lx: float in [-LEG_SPLIT_X, LEG_SPLIT_X]:
+				var leg: Vector3 = Vector3(CENTRE.x + sx + lx, 0.0, CENTRE.z + sz)
+				pos.append(leg + Vector3(0.0, DECK_Y + TOWER_H + 3.0, 0.0))
+				cols.append(Color(2.2, 0.08, 0.05) * _k)
+				sizes.append(7.0)
+				for hy: float in [DECK_Y + 10.0, DECK_Y + 35.0, DECK_Y + 60.0, DECK_Y + 85.0, DECK_Y + 110.0]:
+					var fade: float = 1.0 - (hy - DECK_Y - 10.0) / 120.0
+					pos.append(leg + Vector3(0.0, hy, 0.0))
+					cols.append(Color(1.0, 0.3, 0.16) * (0.45 * fade) * _k)
+					sizes.append(22.0)
+	add_child(_glow_node("BridgeTowerLights", pos, cols, 1.0, sizes))
 
 
 ## One tapered tower leg panel from y0 to y1 (the leg is `span` m tall from the water): four shaded faces and a dark
-## vertical groove in the middle of each, all one surface, so a leg costs no extra draw call.
-static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: float, col: Color, lit: bool) -> void:
-
+## vertical groove in the middle of each, all one surface, so a leg costs no extra draw call. col0 and col1 are the
+## floodlight colour at the panel's foot and head (a smooth gradient up the leg); face `inner` looks into the H-frame's gap and is darkest.
+static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: float, col0: Color, col1: Color, lit: bool, inner: int) -> void:
 	var w0: float = lerpf(LEG_HALF_BASE, LEG_HALF_TOP, clampf((y0 + 6.0) / span, 0.0, 1.0))
 	var w1: float = lerpf(LEG_HALF_BASE, LEG_HALF_TOP, clampf((y1 + 6.0) / span, 0.0, 1.0))
 	var outs: Array[Vector3] = [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]
@@ -221,22 +242,29 @@ static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: 
 		var t: Vector3 = Vector3.UP.cross(o)  # along the face
 		var lo: Vector3 = Vector3(c.x, y0, c.z) + o * w0
 		var hi: Vector3 = Vector3(c.x, y1, c.z) + o * w1
-		var face: Color = Color(col.r * FACE_MUL[f], col.g * FACE_MUL[f], col.b * FACE_MUL[f])
-		st.set_color(face)
-		_quad_out(st, [lo - t * w0, lo + t * w0, hi + t * w1, hi - t * w1], o)
+		var m: float = FACE_MUL[f] * (INNER_MUL if f == inner else 1.0)
+		var f0: Color = Color(col0.r * m, col0.g * m, col0.b * m)
+		var f1: Color = Color(col1.r * m, col1.g * m, col1.b * m)
+		var corners: Array[Vector3] = [lo - t * w0, lo + t * w0, hi + t * w1, hi - t * w1]
+		var cc: Array[Color] = [f0, f0, f1, f1]
+		if f >= 2:  # the faces the shore sees: lit on the outer edge, shaded toward the gap, so the two legs read as solid steel
+			var gap_sign: float = 1.0 if inner == 1 else -1.0
+			for k: int in 4:
+				var dx: float = clampf((corners[k].x - c.x) * gap_sign / (w0 * 2.0) + 0.5, 0.0, 1.0)
+				cc[k] = cc[k] * lerpf(1.0, 0.5, dx)
+		_quad_out_c(st, corners, o, cc)
 		var g0: float = 0.4
-		var groove: Color = Color(face.r * 0.12, face.g * 0.12, face.b * 0.12)
-		if not lit:
-			groove = face * 0.45
-		st.set_color(groove)
-		_quad_out(st, [lo - t * g0 + o * 0.3, lo + t * g0 + o * 0.3, hi + t * g0 + o * 0.3, hi - t * g0 + o * 0.3], o)
+		var gk: float = 0.12 if lit else 0.45
+		_quad_out_c(st, [lo - t * g0 + o * 0.3, lo + t * g0 + o * 0.3, hi + t * g0 + o * 0.3, hi - t * g0 + o * 0.3], o,
+				[f0 * gk, f0 * gk, f1 * gk, f1 * gk])
 
 
 ## Floodlit red of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
 static func _tower_colour(y: float, panel: int) -> Color:
-	var level: float = lerpf(0.9, 0.4, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.3, 0.9, clampf(y / DECK_Y, 0.0, 1.0))
-	level *= 0.78 if panel % 2 == 0 else 1.22  # floodlit bands up the leg
-	return Color(1.0 * level, 0.13 * level, 0.09 * level)
+	var level: float = lerpf(1.3, 0.35, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.25, 1.3, clampf(y / DECK_Y, 0.0, 1.0))
+	if panel >= 0:
+		level *= 0.78 if panel % 2 == 0 else 1.22  # floodlit bands (beams only)
+	return Color(1.0 * level, 0.13 * level + 0.05 * level * level, 0.09 * level)
 
 
 # --- far shore -------------------------------------------------------------------------------------
@@ -454,6 +482,15 @@ static func _quad_out(st: SurfaceTool, p: Array[Vector3], out: Vector3) -> void:
 	if n.dot(out) < 0.0:
 		p = [p[3], p[2], p[1], p[0]]
 	_quad(st, p)
+
+
+## Quad whose normal faces `out`, with a colour per corner (reordered with the winding).
+static func _quad_out_c(st: SurfaceTool, p: Array[Vector3], out: Vector3, c: Array[Color]) -> void:
+	var n: Vector3 = (p[1] - p[0]).cross(p[2] - p[0])
+	if n.dot(out) < 0.0:
+		p = [p[3], p[2], p[1], p[0]]
+		c = [c[3], c[2], c[1], c[0]]
+	_quad_c(st, p, c)
 
 
 static func _quad_c(st: SurfaceTool, p: Array[Vector3], c: Array[Color]) -> void:

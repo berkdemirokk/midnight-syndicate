@@ -12,6 +12,7 @@ extends RefCounted
 
 const BANDS: int = 6
 const REF_RPM: Array[float] = [1500.0, 2100.0, 2880.0, 4020.0, 5520.0, 7200.0]  ## multiples of 60: f0 = rpm*cyl/120 is an exact integer Hz for 4/6/8/12 cyl, so the 1 s loop is exactly REF
+const IDLE_PITCH_MIN: float = 0.6  ## band 0 may play lower than the other bands (idle rpm below 1200): a deeper idle, a few cents of tuning error there
 const BAND_PITCH_MAX: float = 1.25  ## loop pitch limit inside a zone (+3.9 semitones / -3.9 semitones)
 
 
@@ -56,7 +57,7 @@ static func band_weights(rpm: float, throttle: float) -> PackedFloat32Array:
 
 ## Playback pitch multiplier for a loop of this band at this rpm (exact inside the band's zone).
 static func band_pitch(rpm: float, band: int) -> float:
-	return clampf(rpm / REF_RPM[band], 1.0 / BAND_PITCH_MAX, BAND_PITCH_MAX)
+	return clampf(rpm / REF_RPM[band], IDLE_PITCH_MIN if band == 0 else 1.0 / BAND_PITCH_MAX, BAND_PITCH_MAX)
 
 ## Engine types, in loop-file order (eng_<name>_b<band>_<on|off> in AudioLib.FILES).
 const ENGINE_NAMES: Array[String] = ["i4", "v6", "v8", "hy"]

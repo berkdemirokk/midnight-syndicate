@@ -26,10 +26,13 @@ const REWARD_REP: PackedInt32Array = [100, 60, 30, 10]
 const REWARD_STARS: PackedInt32Array = [3, 2, 1]
 const DEFAULT_PAINT: String = "8e0f1e"  ## candy red, the starter car colour in docs/art/CAR_01_BRIEF.md. Stored without # like every saved colour.
 const DEFAULT_RIM: String = "c0c0c0"
+const GOALS: GDScript = preload("res://core/goals.gd")  ## one-time goals as data (progress is read from the profile)
+const FREE_RACE: GDScript = preload("res://core/free_race.gd")  ## free race options, base event and payout
 
 var save_path: String = "user://save.json"
 var profile: Dictionary = {}
 var _announced_cash: int = -1
+var free_race_ctx: Dictionary = {}  ## set by the free race panel before the race (FreeRace.context); not saved
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func default_profile() -> Dictionary:
 		"hints_done": false,  ## the three first-race hints were shown or skipped
 		"driver_name": DEFAULT_DRIVER_NAME,
 		"legacy_unlocks": false,  ## saves from before the skill unlock rule keep the 1-star rule (set by _migrate)
+		"goals": _default_goals(),
 	}
 
 
@@ -112,6 +116,7 @@ func own_car(car_id: String) -> bool:
 		return false
 	(profile["owned_cars"] as Array).append(car_id)
 	_setups()[car_id] = _default_setup()
+	_goals_update()
 	_commit()
 	return true
 
@@ -123,6 +128,7 @@ func buy_car(car_id: String, price: int) -> bool:
 	profile["cash"] = get_cash() - price
 	(profile["owned_cars"] as Array).append(car_id)
 	_setups()[car_id] = _default_setup()
+	_goals_update()
 	_commit()
 	return true
 
@@ -177,6 +183,7 @@ func upgrade(car_id: String, part: String) -> bool:
 		return false
 	profile["cash"] = get_cash() - cost
 	upgrades[part] = level + 1
+	_goals_update()
 	_commit()
 	return true
 
@@ -192,6 +199,8 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	if event_id.is_empty() or not (time_s > 0.0 and time_s <= MAX_TIME_S) or position < 1:
 		push_warning("GameState: bad result for event '%s'" % event_id)
 		return {}
+	if event_id == FREE_RACE.EVENT_ID:
+		return _record_free(position)
 	var mult: float = EventCatalog.reward_multiplier(event_id)
 	var stars: int = EventCatalog.stars_for(event_id, time_s, position, score)
 	# A solo time trial or drift session always finishes in position 1. Pay by achieved star tier instead,
@@ -224,8 +233,86 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	if reward_position == 1:
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
 	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	var fresh: Array[String] = _goals_update()
 	_commit()
-	return {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	var out: Dictionary = {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	if not fresh.is_empty():
+		out["goals"] = fresh  # goals this result completed: the results screen claims them and shows the toast
+	return out
+
+
+## A finished free race: 25% of the base event's cash by place, no rep, no stars, no record, no career stats. Only the
+## free race counter and the goal flags (reverse finish, night win) move. The options come from free_race_ctx.
+func _record_free(position: int) -> Dictionary:
+	var ctx: Dictionary = free_race_ctx
+	var cash_reward: int = FREE_RACE.payout(str(ctx.get("base", "")), position, REWARD_CASH)
+	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
+	var stats: Dictionary = profile["stats"]
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	var g: Dictionary = profile["goals"]
+	g["free_races"] = mini(int(g["free_races"]) + 1, MAX_CASH)
+	var flags: Dictionary = g["flags"]
+	if bool(ctx.get("reverse", false)):
+		flags["reverse"] = true
+	if position == 1 and str(ctx.get("tod", "")) == "night" and str(ctx.get("weather", "")) != "dry":  # night rains unless forced dry
+		flags["night_rain_win"] = true
+	var fresh: Array[String] = _goals_update()
+	_commit()
+	var out: Dictionary = {"cash": cash_reward, "rep": 0, "stars": 0, "new_best": false, "free": true}
+	if not fresh.is_empty():
+		out["goals"] = fresh
+	return out
+
+
+# --- goals --------------------------------------------------------------------
+
+func is_goal_done(id: String) -> bool:
+	return ((profile["goals"] as Dictionary)["done"] as Array).has(id)
+
+
+func goals_done_count() -> int:
+	return ((profile["goals"] as Dictionary)["done"] as Array).size()
+
+
+## (current, target) of a goal for the goals list.
+func goal_progress(id: String) -> Vector2i:
+	return GOALS.progress(id, profile)
+
+
+## Done goals whose cash has not been paid yet.
+func goals_unclaimed() -> Array[String]:
+	var g: Dictionary = profile["goals"]
+	var out: Array[String] = []
+	for id: Variant in g["done"]:
+		if not (g["claimed"] as Array).has(id):
+			out.append(str(id))
+	return out
+
+
+## Pays every done and unclaimed goal. Returns {"ids": Array[String], "cash": int}; nothing is saved when none is due.
+func claim_goals() -> Dictionary:
+	var ids: Array[String] = goals_unclaimed()
+	var total: int = 0
+	for id: String in ids:
+		total += GOALS.reward(id)
+		((profile["goals"] as Dictionary)["claimed"] as Array).append(id)
+	if not ids.is_empty():
+		profile["cash"] = mini(get_cash() + total, MAX_CASH)
+		_commit()
+	return {"ids": ids, "cash": total}
+
+
+## Marks every goal the profile now meets as done and returns the new ids. The caller saves.
+func _goals_update() -> Array[String]:
+	var fresh: Array[String] = GOALS.pending(profile)
+	var done: Array = (profile["goals"] as Dictionary)["done"]
+	for id: String in fresh:
+		done.append(id)
+	return fresh
+
+
+func _default_goals() -> Dictionary:
+	return {"done": [], "claimed": [], "free_races": 0, "flags": {}}
 
 
 ## Personal record of an event: best_time, best_position, stars, best_score, car. Empty when never finished.
@@ -429,6 +516,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 					"car": _as_car_id(rec.get("car")),
 				}
 	out["career"] = career
+	out["goals"] = _sanitize_goals(data.get("goals"))
 
 	var stats: Dictionary = (out["stats"] as Dictionary)
 	var raw_stats: Variant = data.get("stats")
@@ -436,6 +524,27 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		for k: String in stats.keys():
 			stats[k] = _as_int(raw_stats.get(k), int(stats[k]), 0, MAX_CASH)
 	out["stats"] = stats
+	return out
+
+
+## Missing or damaged goals block = empty. Only known goal ids survive; claimed is a subset of done.
+func _sanitize_goals(raw: Variant) -> Dictionary:
+	var out: Dictionary = _default_goals()
+	if not (raw is Dictionary):
+		return out
+	var d: Dictionary = raw
+	for key: String in ["done", "claimed"]:
+		var src: Variant = d.get(key)
+		if src is Array:
+			for id: Variant in src:
+				if id is String and not GOALS.find(id).is_empty() and not (out[key] as Array).has(id):
+					(out[key] as Array).append(id)
+	out["claimed"] = (out["claimed"] as Array).filter(func(id: Variant) -> bool: return (out["done"] as Array).has(id))
+	out["free_races"] = _as_int(d.get("free_races"), 0, 0, MAX_CASH)
+	var flags: Variant = d.get("flags")
+	if flags is Dictionary:
+		for k: String in ["reverse", "night_rain_win"]:
+			(out["flags"] as Dictionary)[k] = (flags as Dictionary).get(k) == true
 	return out
 
 
