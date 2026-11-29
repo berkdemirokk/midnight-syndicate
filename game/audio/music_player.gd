@@ -40,6 +40,22 @@ func _ready() -> void:
 		_start(i)
 
 
+## Stops and drops both streams before quitting. A playback still running when the tree is freed stays in the
+## AudioServer and shows up as a leaked AudioStreamWAV at exit; it needs a couple of frames to be released.
+func release() -> void:
+	stop(0.0)
+	for p: AudioStreamPlayer in _players:
+		p.stop()
+		p.stream = null
+	for i: int in 2:
+		_levels[i] = 0.0
+		_ids[i] = &""
+	AudioLib._cache.erase(TRACK_MENU)
+	AudioLib._cache.erase(TRACK_RACE)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
 static func get_instance() -> MusicPlayer:
 	if is_instance_valid(_inst):
 		return _inst

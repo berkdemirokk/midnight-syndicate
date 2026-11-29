@@ -388,7 +388,11 @@ func _on_records() -> void:
 
 
 func _on_quit() -> void:
-	get_tree().quit()
+	var tree := get_tree()
+	var music := MusicPlayer.get_instance()
+	if music != null and music.is_inside_tree():
+		await music.release()
+	tree.quit()
 
 
 ## Opens a scene through Router when it exists. Missing scenes show a short toast instead.

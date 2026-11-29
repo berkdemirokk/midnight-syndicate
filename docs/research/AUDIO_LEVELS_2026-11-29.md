@@ -14,8 +14,10 @@ Tool: `py -3.10 tools/audio_levels.py [--md out.md]` (numpy + stdlib wave). Pass
   starts or stops. Fixed by subtracting the mean and renormalising to -1 dBFS peak; the manifest sha256/bytes were
   updated. After the fix all 73 files pass.
 - Loop seams: all 10 manifest loops join without a click (largest seam jump 5.3x the median step, tyre_squeal_loop).
-- `cc0/police_siren_wail.ogg` was not measured: no OGG decoder (soundfile/ffmpeg) is installed, and installing one
-  needs the owner's approval.
+- `cc0/police_siren_wail.ogg` was decoded with Godot's own Vorbis decoder (`AudioStreamPlayback.mix_audio`, nothing
+  installed; owner choice 2026-11-29) at 44.1 kHz: 1.50 s, peak -1.13 dBFS, RMS -10.11 dBFS, DC 0.030 %, 0 clipped
+  samples, end-to-start jump 12.0x the median step (under the 20x click limit). Passes. The script is a one-off
+  scratch probe, not part of tools/audio_levels.py.
 - Bus layout (game/default_bus_layout.tres): MusicDuck compressor on Music sidechained to SFX, master limiter at -1 dB.
   Note: running `godot --import` re-saves this file and drops `ratio = 4.0`; do not commit that change.
 

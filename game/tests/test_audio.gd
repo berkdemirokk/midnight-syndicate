@@ -235,6 +235,19 @@ func test_music_player_crossfade_and_duck() -> void:
 	m.stop(0.1)
 
 
+func test_music_release_drops_streams_before_quit() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.play_menu(0.0)
+	check(m.current_player().playing, "menu music not playing")
+	await m.release()
+	check(m.current_track() == &"", "track still selected after release")
+	check(not m.current_player().playing and m.current_player().stream == null, "player still holds a stream")
+	m.play_menu(0.0)  # usable again afterwards
+	check(m.current_player().stream != null, "cannot play after release")
+	m.stop(0.0)
+
+
 func test_ui_sounds_do_not_error() -> void:
 	var u := UiSounds.get_instance()
 	check(u != null, "no ui sounds node")
