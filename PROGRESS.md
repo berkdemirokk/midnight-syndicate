@@ -494,3 +494,9 @@ worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing
   release line's tyre smoke, `fx_util` and bridge are kept (this branch's bridge colour change and smoke are dropped).
   `GameState.record_result` carries both the conquest/XP block and the goals update; save version is 5.
   `test_goals` now expects 2 of 5 cars after the overpass_duel win (the conquest reward is a car).
+- Final state of this entry: release line merged twice (8b6dca37, c868ed48: wharf_sprint is the street pool again for
+  Linux CI). Full suite `== 693 tests, 0 failed ==` on b6f1e8ba (dev PC); manifest 749 records, 0 failing. Packages
+  re-made from b6f1e8ba: Windows export 554 MB (run as `--main-pack`, 900 frames, exit 0),
+  `game/export/StreetEmpire_RC_2026-11-29_win64.zip` (sha256 5a3f6449d97d..., not in git), iOS dry export (Xcode
+  project, pack, PrivacyInfo; no .ipa). The 674/0 and fffadc14 package lines above are the pre-merge state.
+  Gate frames re-captured on the merged tree: `evidence/screens/quality_gate/`, `ortakoy_benchmark/*_kestrel_apex.png`.
