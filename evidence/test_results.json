@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-11-29T15:52:50"
+    "time": "2026-11-29T16:14:44"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -3066,6 +3066,59 @@
       "pass": true
     }
   },
+  "test_istanbul_galata.gd": {
+    "test_five_ai_cars_finish_one_lap": {
+      "failures": [],
+      "metrics": {
+        "min_upright_y": 0.9923,
+        "race_time_s": 46.87,
+        "stuck_total": 1,
+        "stuck_worst_car": 1,
+        "wall_s": 1.8
+      },
+      "pass": true
+    },
+    "test_race_scene_runs_with_track_scene_config": {
+      "failures": [],
+      "metrics": {
+        "scene_min_upright_y": 0.9969,
+        "scene_stuck_total": 1
+      },
+      "pass": true
+    },
+    "test_scene_builds_with_real_content": {
+      "failures": [],
+      "metrics": {
+        "crown_strips": 0,
+        "first_row": 139,
+        "istanbul_sign_types": 12,
+        "lights_built": 116,
+        "lights_dropped": 8,
+        "load_ms": 825.0,
+        "prop_instances": 829,
+        "second_row": 149,
+        "track_length_m": 1482.7
+      },
+      "pass": true
+    },
+    "test_sprint_event_runs_with_traffic": {
+      "failures": [],
+      "metrics": {
+        "sprint_cars_moving": 4,
+        "sprint_traffic_cars": 14
+      },
+      "pass": true
+    },
+    "test_track_data_matches_layout": {
+      "failures": [],
+      "metrics": {
+        "cobble_samples": 269,
+        "hill_samples_over_2m": 0,
+        "water_samples": 248
+      },
+      "pass": true
+    }
+  },
   "test_istanbul_kit.gd": {
     "test_catalog_files_and_materials": {
       "failures": [],
@@ -3554,8 +3607,8 @@
     "test_full_career_survives_restart": {
       "failures": [],
       "metrics": {
-        "cash_after_restart": 66056,
-        "total_stars": 5
+        "cash_after_restart": 66056.0,
+        "total_stars": 5.0
       },
       "pass": true
     },
@@ -4730,7 +4783,7 @@
       "failures": [],
       "metrics": {
         "district_event_counts": [
-          17.0,
+          20.0,
           9.0,
           10.0,
           9.0,

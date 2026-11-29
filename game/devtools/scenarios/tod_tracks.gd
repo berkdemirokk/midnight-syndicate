@@ -12,6 +12,7 @@ const TRACKS: Dictionary = {
 	"city": "res://world/city_01/city_01.tscn",
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
+	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
 }
 const TODS: PackedStringArray = ["day", "sunset", "night"]
 const OPPONENTS: int = 5

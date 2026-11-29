@@ -373,6 +373,8 @@ func _build_race() -> void:
 			dressing.name = "EventDressing"
 			_world.add_child(dressing)
 			dressing.setup(track, config_used.time_of_day)
+	elif not dev_track_used and config_used.track_scene.contains(GalataDistrict.TRACK_KEY):
+		GalataDistrict.dress(_world, track, config_used.time_of_day, tod.is_night())
 	elif not dev_track_used and PhotoFronts.has_set(config_used.track_scene):
 		var rows := PhotoFronts.new()  # photo-textured rows replace the low kit buildings of the city tracks
 		rows.name = "StreetFronts"

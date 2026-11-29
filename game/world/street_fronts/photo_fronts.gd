@@ -15,6 +15,10 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 const SETS: Dictionary = {
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
 		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
+	# Karakoy - Galata: the market blocks get the brick apartment pictures, the wooden rows the bay-window pictures.
+	"istanbul_galata": {"layout": "res://assets/world/istanbul_galata/istanbul_galata_layout.json", "groups": [
+		{"match": ["bld_market"], "atlases": ["market_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.75, "wall_gain": 1.5, "wall_uv": 1.6, "shop": 0.22, "stone": Color(0.5, 0.46, 0.42)},
+		{"match": [], "atlases": ["facade_row_02", "facade_row_01"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
 	"istanbul_maslak": {"layout": "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json", "groups": [
 		{"match": ["bld_downtown"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01"},
 		{"match": [], "atlases": ["modern_row_01", "neon_row_01"], "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.22, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01"}]},

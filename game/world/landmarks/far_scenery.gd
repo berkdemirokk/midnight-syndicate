@@ -36,6 +36,7 @@ const SEED: int = 4417
 const FERRY_KIT: String = "res://assets/world/kits/bosphorus/ferry_lod0.glb"
 
 ## Light level: 1 at night, 0.6 at sunset, 0 by day. Lights, emission and reflections follow it.
+var with_bridge: bool = true  ## false on a track whose water side has no bridge in view (set before setup)
 var _k: float = 0.0
 var _lit: bool = false
 var _ferry: Node3D = null
@@ -55,10 +56,11 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		for n: Node in track.find_children("*" + HIDES_ASSET + "*", "", true, false):
 			if n is Node3D:
 				(n as Node3D).visible = false
-	_build_bridge()
+	if with_bridge:
+		_build_bridge()
 	_build_shore()
 	_build_ferry()
-	if _lit:
+	if _lit and with_bridge:  # the streaks lie under the bridge lamps
 		_build_reflections()
 
 
