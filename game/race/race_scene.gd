@@ -57,7 +57,7 @@ const MIRROR_KEEP_PROPS: PackedStringArray = ["street_signal", "street_glow"]  #
 const MIRROR_SKIP_ROOTS: PackedStringArray = ["Dressing", "ParkedCars", "SecondRow", "LOD2_Batches"]  ## far building batches: too small in the road reflection to pay for
 const ASPHALT_MATERIAL_NAME: String = "M_Asphalt"
 const ASPHALT_SHADER_PATH: String = "res://shaders/wet_asphalt.gdshader"
-const SHADOW_PROXY_NAME: String = "SunShadowProxy"
+const SHADOW_PROXY_NAME: String = CarLod.SHADOW_PROXY_NAME
 const FILL_LIGHT_NAME: String = "CarFillLight"
 const RIM_LIGHT_NAME: String = "CarRimLight"
 const UNDERGLOW_RIVAL: Array[Color] = [Color(1.0, 0.2, 0.55), Color(0.2, 0.75, 1.0), Color(1.0, 0.55, 0.15), Color(0.35, 1.0, 0.5)]  ## rival underglow colours, by grid slot
@@ -510,10 +510,10 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 		# The mirror-only copies are never drawn by the race camera: they must not cast a second sun shadow beside the real LOD.
 		for n: Node in lod.find_children("*", "MeshInstance3D", true, false):
 			var cm: MeshInstance3D = n as MeshInstance3D
-			if cm.layers == CarLod.MIRROR_LAYER_BIT:
+			if cm.layers == CarLod.MIRROR_LAYER_BIT and cm.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:  # not a shadow proxy
 				cm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if lod != null and not tod.is_night() and tod.sun_shadows and Settings.get_preset_id() != "low":
-		_add_shadow_proxy(lod)
+		lod.add_shadow_proxy()  # sun shadow from the 7k-triangle LOD2: every LOD0 cast cost about 25k primitives per car
 	if lod != null and tod.rain:
 		CarMaterials.set_wet(lod, true)  # rain beads on the clear coat
 	var pano_path: String = STREET_PANO if (tod.is_night() or config_used.time_of_day == "sunset") else STREET_PANO_DAY
@@ -557,31 +557,6 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 		# Smoke, sparks and flames are particles: they must not be drawn again in the sun's shadow pass.
 		for g: Node in fx.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-## Sun shadow of a car from its 7k-triangle LOD2 only: LOD0 and LOD1 stop casting (every car LOD0 cast cost about
-## 25k primitives per car in the shadow pass), and a copy of LOD2 on the mirror-only layer, shadows only, casts instead.
-## The race cameras skip that layer and the copy has no visibility range, so it is a plain shadow caster at any distance.
-func _add_shadow_proxy(lod: CarLod) -> void:
-	var src: Node3D = lod.get_node_or_null("LOD2") as Node3D
-	if src == null:
-		return
-	for n: Node in lod.find_children("*", "MeshInstance3D", true, false):
-		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var proxy: Node3D = src.duplicate() as Node3D
-	proxy.name = SHADOW_PROXY_NAME
-	proxy.visible = true
-	lod.add_child(proxy)
-	for n: Node in proxy.find_children("*", "MeshInstance3D", true, false):
-		var mi: MeshInstance3D = n as MeshInstance3D
-		if not CarMaterials.SHADOW_CASTERS.has(String(mi.name)):
-			mi.queue_free()  # glass, lamps and the like: not worth a draw in the shadow pass
-			continue
-		mi.layers = CarLod.MIRROR_LAYER_BIT
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		mi.visibility_range_begin = 0.0
-		mi.visibility_range_end = 0.0
-		mi.visible = not String(mi.name).begins_with(CarLod.COL_NAME)
 
 
 func _car_lod(car: ArcadeCar) -> CarLod:

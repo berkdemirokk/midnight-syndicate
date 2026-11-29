@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-11-29T15:52:50"
+    "time": "2026-11-29T16:14:33"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -490,7 +490,7 @@
     "test_col_body_never_visible": {
       "failures": [],
       "metrics": {
-        "col_body_nodes": 3.0
+        "col_body_nodes": 3
       },
       "pass": true
     },
@@ -543,12 +543,12 @@
     "test_triangle_and_material_budgets": {
       "failures": [],
       "metrics": {
-        "lod0_draw_objects": 17.0,
-        "lod0_materials": 13.0,
+        "lod0_draw_objects": 17,
+        "lod0_materials": 13,
         "tris": {
-          "lod0": 89095.0,
-          "lod1": 23389.0,
-          "lod2": 6537.0
+          "lod0": 89095,
+          "lod1": 23389,
+          "lod2": 6537
         }
       },
       "pass": true
@@ -717,194 +717,194 @@
     "test_budgets": {
       "failures": [],
       "metrics": {
-        "arden_bruiser_lod0_draw_objects": 17.0,
-        "arden_bruiser_lod0_materials": 11.0,
+        "arden_bruiser_lod0_draw_objects": 17,
+        "arden_bruiser_lod0_materials": 11,
         "arden_bruiser_tris": {
-          "lod0": 88540.0,
-          "lod1": 24103.0,
-          "lod2": 5181.0
+          "lod0": 88540,
+          "lod1": 24103,
+          "lod2": 5181
         },
-        "arden_havoc_lod0_draw_objects": 17.0,
-        "arden_havoc_lod0_materials": 12.0,
+        "arden_havoc_lod0_draw_objects": 17,
+        "arden_havoc_lod0_materials": 12,
         "arden_havoc_tris": {
-          "lod0": 88042.0,
-          "lod1": 27110.0,
-          "lod2": 6589.0
+          "lod0": 88042,
+          "lod1": 27110,
+          "lod2": 6589
         },
-        "arden_ramjet_lod0_draw_objects": 17.0,
-        "arden_ramjet_lod0_materials": 11.0,
+        "arden_ramjet_lod0_draw_objects": 17,
+        "arden_ramjet_lod0_materials": 11,
         "arden_ramjet_tris": {
-          "lod0": 84966.0,
-          "lod1": 25202.0,
-          "lod2": 6425.0
+          "lod0": 84966,
+          "lod1": 25202,
+          "lod2": 6425
         },
-        "arden_shaker_lod0_draw_objects": 17.0,
-        "arden_shaker_lod0_materials": 11.0,
+        "arden_shaker_lod0_draw_objects": 17,
+        "arden_shaker_lod0_materials": 11,
         "arden_shaker_tris": {
-          "lod0": 85036.0,
-          "lod1": 25450.0,
-          "lod2": 6515.0
+          "lod0": 85036,
+          "lod1": 25450,
+          "lod2": 6515
         },
-        "atmaca_modified_lod0_draw_objects": 17.0,
-        "atmaca_modified_lod0_materials": 13.0,
+        "atmaca_modified_lod0_draw_objects": 17,
+        "atmaca_modified_lod0_materials": 13,
         "atmaca_modified_tris": {
-          "lod0": 86907.0,
-          "lod1": 26862.0,
-          "lod2": 6495.0
+          "lod0": 86907,
+          "lod1": 26862,
+          "lod2": 6495
         },
-        "bosfor_galata_lod0_draw_objects": 17.0,
-        "bosfor_galata_lod0_materials": 11.0,
+        "bosfor_galata_lod0_draw_objects": 17,
+        "bosfor_galata_lod0_materials": 11,
         "bosfor_galata_tris": {
-          "lod0": 49183.0,
-          "lod1": 11423.0,
-          "lod2": 2915.0
+          "lod0": 49183,
+          "lod1": 11423,
+          "lod2": 2915
         },
-        "bosfor_kartal_lod0_draw_objects": 17.0,
-        "bosfor_kartal_lod0_materials": 11.0,
+        "bosfor_kartal_lod0_draw_objects": 17,
+        "bosfor_kartal_lod0_materials": 11,
         "bosfor_kartal_tris": {
-          "lod0": 47771.0,
-          "lod1": 10755.0,
-          "lod2": 2868.0
+          "lod0": 47771,
+          "lod1": 10755,
+          "lod2": 2868
         },
-        "bosfor_kivilcim_lod0_draw_objects": 17.0,
-        "bosfor_kivilcim_lod0_materials": 12.0,
+        "bosfor_kivilcim_lod0_draw_objects": 17,
+        "bosfor_kivilcim_lod0_materials": 12,
         "bosfor_kivilcim_tris": {
-          "lod0": 83096.0,
-          "lod1": 27368.0,
-          "lod2": 6861.0
+          "lod0": 83096,
+          "lod1": 27368,
+          "lod2": 6861
         },
-        "bosfor_lale_lod0_draw_objects": 17.0,
-        "bosfor_lale_lod0_materials": 11.0,
+        "bosfor_lale_lod0_draw_objects": 17,
+        "bosfor_lale_lod0_materials": 11,
         "bosfor_lale_tris": {
-          "lod0": 45768.0,
-          "lod1": 10067.0,
-          "lod2": 2458.0
+          "lod0": 45768,
+          "lod1": 10067,
+          "lod2": 2458
         },
-        "bosfor_moda_lod0_draw_objects": 17.0,
-        "bosfor_moda_lod0_materials": 11.0,
+        "bosfor_moda_lod0_draw_objects": 17,
+        "bosfor_moda_lod0_materials": 11,
         "bosfor_moda_tris": {
-          "lod0": 46955.0,
-          "lod1": 10740.0,
-          "lod2": 3067.0
+          "lod0": 46955,
+          "lod1": 10740,
+          "lod2": 3067
         },
-        "bosfor_pera_lod0_draw_objects": 17.0,
-        "bosfor_pera_lod0_materials": 11.0,
+        "bosfor_pera_lod0_draw_objects": 17,
+        "bosfor_pera_lod0_materials": 11,
         "bosfor_pera_tris": {
-          "lod0": 47192.0,
-          "lod1": 9791.0,
-          "lod2": 2811.0
+          "lod0": 47192,
+          "lod1": 9791,
+          "lod2": 2811
         },
-        "bosfor_sahil_lod0_draw_objects": 17.0,
-        "bosfor_sahil_lod0_materials": 11.0,
+        "bosfor_sahil_lod0_draw_objects": 17,
+        "bosfor_sahil_lod0_materials": 11,
         "bosfor_sahil_tris": {
-          "lod0": 45867.0,
-          "lod1": 12228.0,
-          "lod2": 3691.0
+          "lod0": 45867,
+          "lod1": 12228,
+          "lod2": 3691
         },
-        "bosfor_serce_lod0_draw_objects": 17.0,
-        "bosfor_serce_lod0_materials": 12.0,
+        "bosfor_serce_lod0_draw_objects": 17,
+        "bosfor_serce_lod0_materials": 12,
         "bosfor_serce_tris": {
-          "lod0": 78047.0,
-          "lod1": 21691.0,
-          "lod2": 6087.0
+          "lod0": 78047,
+          "lod1": 21691,
+          "lod2": 6087
         },
-        "bosfor_yildirim_lod0_draw_objects": 17.0,
-        "bosfor_yildirim_lod0_materials": 13.0,
+        "bosfor_yildirim_lod0_draw_objects": 17,
+        "bosfor_yildirim_lod0_materials": 13,
         "bosfor_yildirim_tris": {
-          "lod0": 89033.0,
-          "lod1": 23346.0,
-          "lod2": 6524.0
+          "lod0": 89033,
+          "lod1": 23346,
+          "lod2": 6524
         },
-        "kestrel_apex_lod0_draw_objects": 17.0,
-        "kestrel_apex_lod0_materials": 12.0,
+        "kestrel_apex_lod0_draw_objects": 17,
+        "kestrel_apex_lod0_materials": 12,
         "kestrel_apex_tris": {
-          "lod0": 86346.0,
-          "lod1": 27230.0,
-          "lod2": 6594.0
+          "lod0": 86346,
+          "lod1": 27230,
+          "lod2": 6594
         },
-        "kestrel_gtr_lod0_draw_objects": 17.0,
-        "kestrel_gtr_lod0_materials": 13.0,
+        "kestrel_gtr_lod0_draw_objects": 17,
+        "kestrel_gtr_lod0_materials": 13,
         "kestrel_gtr_tris": {
-          "lod0": 85365.0,
-          "lod1": 24364.0,
-          "lod2": 6626.0
+          "lod0": 85365,
+          "lod1": 24364,
+          "lod2": 6626
         },
-        "kestrel_marten_lod0_draw_objects": 17.0,
-        "kestrel_marten_lod0_materials": 12.0,
+        "kestrel_marten_lod0_draw_objects": 17,
+        "kestrel_marten_lod0_materials": 12,
         "kestrel_marten_tris": {
-          "lod0": 89425.0,
-          "lod1": 24557.0,
-          "lod2": 5599.0
+          "lod0": 89425,
+          "lod1": 24557,
+          "lod2": 5599
         },
-        "kestrel_revenant_lod0_draw_objects": 17.0,
-        "kestrel_revenant_lod0_materials": 12.0,
+        "kestrel_revenant_lod0_draw_objects": 17,
+        "kestrel_revenant_lod0_materials": 12,
         "kestrel_revenant_tris": {
-          "lod0": 72519.0,
-          "lod1": 20526.0,
-          "lod2": 6794.0
+          "lod0": 72519,
+          "lod1": 20526,
+          "lod2": 6794
         },
-        "kestrel_strike_lod0_draw_objects": 17.0,
-        "kestrel_strike_lod0_materials": 12.0,
+        "kestrel_strike_lod0_draw_objects": 17,
+        "kestrel_strike_lod0_materials": 12,
         "kestrel_strike_tris": {
-          "lod0": 78624.0,
-          "lod1": 20369.0,
-          "lod2": 5910.0
+          "lod0": 78624,
+          "lod1": 20369,
+          "lod2": 5910
         },
-        "kestrel_vanta_lod0_draw_objects": 17.0,
-        "kestrel_vanta_lod0_materials": 13.0,
+        "kestrel_vanta_lod0_draw_objects": 17,
+        "kestrel_vanta_lod0_materials": 13,
         "kestrel_vanta_tris": {
-          "lod0": 87505.0,
-          "lod1": 23042.0,
-          "lod2": 6363.0
+          "lod0": 87505,
+          "lod1": 23042,
+          "lod2": 6363
         },
-        "noctra_azure_lod0_draw_objects": 17.0,
-        "noctra_azure_lod0_materials": 11.0,
+        "noctra_azure_lod0_draw_objects": 17,
+        "noctra_azure_lod0_materials": 11,
         "noctra_azure_tris": {
-          "lod0": 74978.0,
-          "lod1": 20280.0,
-          "lod2": 5981.0
+          "lod0": 74978,
+          "lod1": 20280,
+          "lod2": 5981
         },
-        "noctra_meridian_lod0_draw_objects": 17.0,
-        "noctra_meridian_lod0_materials": 13.0,
+        "noctra_meridian_lod0_draw_objects": 17,
+        "noctra_meridian_lod0_materials": 13,
         "noctra_meridian_tris": {
-          "lod0": 89442.0,
-          "lod1": 23853.0,
-          "lod2": 6605.0
+          "lod0": 89442,
+          "lod1": 23853,
+          "lod2": 6605
         },
-        "noctra_sable_lod0_draw_objects": 17.0,
-        "noctra_sable_lod0_materials": 13.0,
+        "noctra_sable_lod0_draw_objects": 17,
+        "noctra_sable_lod0_materials": 13,
         "noctra_sable_tris": {
-          "lod0": 89095.0,
-          "lod1": 23389.0,
-          "lod2": 6537.0
+          "lod0": 89095,
+          "lod1": 23389,
+          "lod2": 6537
         },
-        "noctra_sovereign_lod0_draw_objects": 17.0,
-        "noctra_sovereign_lod0_materials": 13.0,
+        "noctra_sovereign_lod0_draw_objects": 17,
+        "noctra_sovereign_lod0_materials": 13,
         "noctra_sovereign_tris": {
-          "lod0": 77737.0,
-          "lod1": 25089.0,
-          "lod2": 6420.0
+          "lod0": 77737,
+          "lod1": 25089,
+          "lod2": 6420
         },
-        "noctra_titan_lod0_draw_objects": 17.0,
-        "noctra_titan_lod0_materials": 12.0,
+        "noctra_titan_lod0_draw_objects": 17,
+        "noctra_titan_lod0_materials": 12,
         "noctra_titan_tris": {
-          "lod0": 66997.0,
-          "lod1": 19141.0,
-          "lod2": 6797.0
+          "lod0": 66997,
+          "lod1": 19141,
+          "lod2": 6797
         },
-        "noctra_vela_lod0_draw_objects": 17.0,
-        "noctra_vela_lod0_materials": 12.0,
+        "noctra_vela_lod0_draw_objects": 17,
+        "noctra_vela_lod0_materials": 12,
         "noctra_vela_tris": {
-          "lod0": 87595.0,
-          "lod1": 27002.0,
-          "lod2": 6414.0
+          "lod0": 87595,
+          "lod1": 27002,
+          "lod2": 6414
         },
-        "noctra_volta_lod0_draw_objects": 17.0,
-        "noctra_volta_lod0_materials": 13.0,
+        "noctra_volta_lod0_draw_objects": 17,
+        "noctra_volta_lod0_materials": 13,
         "noctra_volta_tris": {
-          "lod0": 88094.0,
-          "lod1": 25196.0,
-          "lod2": 6855.0
+          "lod0": 88094,
+          "lod1": 25196,
+          "lod2": 6855
         }
       },
       "pass": true
@@ -1197,7 +1197,7 @@
     "test_finishes_differ_and_keep_material_count": {
       "failures": [],
       "metrics": {
-        "surfaces": 45.0
+        "surfaces": 45
       },
       "pass": true
     },
@@ -1288,66 +1288,66 @@
     "test_every_car_lod0_nodes_and_surfaces_within_limits": {
       "failures": [],
       "metrics": {
-        "arden_bruiser_lod0_objects": 17.0,
-        "arden_bruiser_lod0_surfaces": 21.0,
-        "arden_havoc_lod0_objects": 17.0,
-        "arden_havoc_lod0_surfaces": 22.0,
-        "arden_ramjet_lod0_objects": 17.0,
-        "arden_ramjet_lod0_surfaces": 21.0,
-        "arden_shaker_lod0_objects": 17.0,
-        "arden_shaker_lod0_surfaces": 21.0,
-        "atmaca_modified_lod0_objects": 17.0,
-        "atmaca_modified_lod0_surfaces": 23.0,
-        "bosfor_galata_lod0_objects": 17.0,
-        "bosfor_galata_lod0_surfaces": 23.0,
-        "bosfor_kartal_lod0_objects": 17.0,
-        "bosfor_kartal_lod0_surfaces": 23.0,
-        "bosfor_kivilcim_lod0_objects": 17.0,
-        "bosfor_kivilcim_lod0_surfaces": 22.0,
-        "bosfor_lale_lod0_objects": 17.0,
-        "bosfor_lale_lod0_surfaces": 23.0,
-        "bosfor_moda_lod0_objects": 17.0,
-        "bosfor_moda_lod0_surfaces": 23.0,
-        "bosfor_pera_lod0_objects": 17.0,
-        "bosfor_pera_lod0_surfaces": 23.0,
-        "bosfor_sahil_lod0_objects": 17.0,
-        "bosfor_sahil_lod0_surfaces": 22.0,
-        "bosfor_serce_lod0_objects": 17.0,
-        "bosfor_serce_lod0_surfaces": 22.0,
-        "bosfor_yildirim_lod0_objects": 17.0,
-        "bosfor_yildirim_lod0_surfaces": 23.0,
-        "kestrel_apex_lod0_objects": 17.0,
-        "kestrel_apex_lod0_surfaces": 22.0,
-        "kestrel_gtr_lod0_objects": 17.0,
-        "kestrel_gtr_lod0_surfaces": 23.0,
-        "kestrel_marten_lod0_objects": 17.0,
-        "kestrel_marten_lod0_surfaces": 22.0,
-        "kestrel_revenant_lod0_objects": 17.0,
-        "kestrel_revenant_lod0_surfaces": 22.0,
-        "kestrel_strike_lod0_objects": 17.0,
-        "kestrel_strike_lod0_surfaces": 22.0,
-        "kestrel_vanta_lod0_objects": 17.0,
-        "kestrel_vanta_lod0_surfaces": 23.0,
-        "noctra_azure_lod0_objects": 17.0,
-        "noctra_azure_lod0_surfaces": 21.0,
-        "noctra_meridian_lod0_objects": 17.0,
-        "noctra_meridian_lod0_surfaces": 23.0,
-        "noctra_sable_lod0_objects": 17.0,
-        "noctra_sable_lod0_surfaces": 23.0,
-        "noctra_sovereign_lod0_objects": 17.0,
-        "noctra_sovereign_lod0_surfaces": 23.0,
-        "noctra_titan_lod0_objects": 17.0,
-        "noctra_titan_lod0_surfaces": 22.0,
-        "noctra_vela_lod0_objects": 17.0,
-        "noctra_vela_lod0_surfaces": 22.0,
-        "noctra_volta_lod0_objects": 17.0,
-        "noctra_volta_lod0_surfaces": 23.0,
-        "police_interceptor_lod0_objects": 17.0,
-        "police_interceptor_lod0_surfaces": 23.0,
-        "police_patrol_lod0_objects": 17.0,
-        "police_patrol_lod0_surfaces": 23.0,
-        "police_suv_lod0_objects": 17.0,
-        "police_suv_lod0_surfaces": 23.0
+        "arden_bruiser_lod0_objects": 17,
+        "arden_bruiser_lod0_surfaces": 21,
+        "arden_havoc_lod0_objects": 17,
+        "arden_havoc_lod0_surfaces": 22,
+        "arden_ramjet_lod0_objects": 17,
+        "arden_ramjet_lod0_surfaces": 21,
+        "arden_shaker_lod0_objects": 17,
+        "arden_shaker_lod0_surfaces": 21,
+        "atmaca_modified_lod0_objects": 17,
+        "atmaca_modified_lod0_surfaces": 23,
+        "bosfor_galata_lod0_objects": 17,
+        "bosfor_galata_lod0_surfaces": 23,
+        "bosfor_kartal_lod0_objects": 17,
+        "bosfor_kartal_lod0_surfaces": 23,
+        "bosfor_kivilcim_lod0_objects": 17,
+        "bosfor_kivilcim_lod0_surfaces": 22,
+        "bosfor_lale_lod0_objects": 17,
+        "bosfor_lale_lod0_surfaces": 23,
+        "bosfor_moda_lod0_objects": 17,
+        "bosfor_moda_lod0_surfaces": 23,
+        "bosfor_pera_lod0_objects": 17,
+        "bosfor_pera_lod0_surfaces": 23,
+        "bosfor_sahil_lod0_objects": 17,
+        "bosfor_sahil_lod0_surfaces": 22,
+        "bosfor_serce_lod0_objects": 17,
+        "bosfor_serce_lod0_surfaces": 22,
+        "bosfor_yildirim_lod0_objects": 17,
+        "bosfor_yildirim_lod0_surfaces": 23,
+        "kestrel_apex_lod0_objects": 17,
+        "kestrel_apex_lod0_surfaces": 22,
+        "kestrel_gtr_lod0_objects": 17,
+        "kestrel_gtr_lod0_surfaces": 23,
+        "kestrel_marten_lod0_objects": 17,
+        "kestrel_marten_lod0_surfaces": 22,
+        "kestrel_revenant_lod0_objects": 17,
+        "kestrel_revenant_lod0_surfaces": 22,
+        "kestrel_strike_lod0_objects": 17,
+        "kestrel_strike_lod0_surfaces": 22,
+        "kestrel_vanta_lod0_objects": 17,
+        "kestrel_vanta_lod0_surfaces": 23,
+        "noctra_azure_lod0_objects": 17,
+        "noctra_azure_lod0_surfaces": 21,
+        "noctra_meridian_lod0_objects": 17,
+        "noctra_meridian_lod0_surfaces": 23,
+        "noctra_sable_lod0_objects": 17,
+        "noctra_sable_lod0_surfaces": 23,
+        "noctra_sovereign_lod0_objects": 17,
+        "noctra_sovereign_lod0_surfaces": 23,
+        "noctra_titan_lod0_objects": 17,
+        "noctra_titan_lod0_surfaces": 22,
+        "noctra_vela_lod0_objects": 17,
+        "noctra_vela_lod0_surfaces": 22,
+        "noctra_volta_lod0_objects": 17,
+        "noctra_volta_lod0_surfaces": 23,
+        "police_interceptor_lod0_objects": 17,
+        "police_interceptor_lod0_surfaces": 23,
+        "police_patrol_lod0_objects": 17,
+        "police_patrol_lod0_surfaces": 23,
+        "police_suv_lod0_objects": 17,
+        "police_suv_lod0_surfaces": 23
       },
       "pass": true
     },
@@ -2603,7 +2603,7 @@
     "test_scene_instantiates": {
       "failures": [],
       "metrics": {
-        "omni_spot_lights": 0.0
+        "omni_spot_lights": 0
       },
       "pass": true
     },
@@ -3554,8 +3554,8 @@
     "test_full_career_survives_restart": {
       "failures": [],
       "metrics": {
-        "cash_after_restart": 66056,
-        "total_stars": 5
+        "cash_after_restart": 66056.0,
+        "total_stars": 5.0
       },
       "pass": true
     },
@@ -3934,7 +3934,7 @@
     "test_autopilot_completes_one_lap_with_results": {
       "failures": [],
       "metrics": {
-        "results_rows": 4.0,
+        "results_rows": 4,
         "winner_time_s": 47.6833333333319
       },
       "pass": true
@@ -4015,7 +4015,7 @@
       "failures": [],
       "metrics": {
         "wheel_error_grid_m": 0.0,
-        "wheel_error_racing_m": 0.00005342828080756
+        "wheel_error_racing_m": 0.0000534282808075659
       },
       "pass": true
     }

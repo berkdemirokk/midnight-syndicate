@@ -12,6 +12,7 @@ const DETAIL_LAYER_BIT: int = 1 << 2  ## LOD0 meshes (instead of the default bit
 const MIRROR_LAYER_BIT: int = 1 << 3  ## mirror-only LOD1 copy: the main, chase and replay cameras leave it out
 const MIRROR_LOD_NAME: String = "LOD1Mirror"
 const MIRROR_LOD2_NAME: String = "LOD2Mirror"
+const SHADOW_PROXY_NAME: String = "SunShadowProxy"
 const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 copy from here to lod2_start_m: a blurry wet-road reflection does not need LOD1 there
 
 @export var lod1_start_m: float = 22.0  ## LOD0 ends and LOD1 starts here (metres from the camera)
@@ -35,6 +36,8 @@ func _ready() -> void:
 			_hide_col_body(lod)
 	CarMaterials.apply(self, paint_colour)
 	_apply_ranges()
+	if force_lod0:  # garage and menu: the key light's shadow pass drew body, trim and wheels of LOD0 again (about 65k triangles)
+		add_shadow_proxy(1)
 
 
 func _process(_delta: float) -> void:
@@ -58,6 +61,32 @@ func build_mirror_lod() -> void:
 			if mi.layers & MIRROR_LAYER_BIT == 0:  # not the copies (a copy of LOD1 sits under the car, not under LOD1)
 				mi.layers = (mi.layers & ~1) | DETAIL_LAYER_BIT  # no default bit: a camera that skips the detail layer must not see it
 	_apply_ranges()
+
+
+## Shadow of the car from one far LOD only: every mesh stops casting and a copy of that LOD (the SHADOW_CASTERS
+## nodes of it), on the mirror-only layer and shadows-only, casts instead. No camera draws the copy and it has no
+## visibility range, so it is a plain shadow caster at any distance. source_lod 2 (7k triangles) for the race sun,
+## 1 for a close-up light (garage): the far LOD's body sits centimetres off LOD0 and would shade it in patches.
+func add_shadow_proxy(source_lod: int = 2) -> void:
+	var src: Node3D = _lod_root(source_lod)
+	if src == null or has_node(SHADOW_PROXY_NAME):
+		return
+	for n: Node in find_children("*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var proxy: Node3D = src.duplicate() as Node3D
+	proxy.name = SHADOW_PROXY_NAME
+	proxy.visible = true
+	add_child(proxy)
+	for n: Node in proxy.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if not CarMaterials.SHADOW_CASTERS.has(String(mi.name)):
+			mi.queue_free()  # glass, lamps and the like: not worth a draw in the shadow pass
+			continue
+		mi.layers = MIRROR_LAYER_BIT
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		mi.visibility_range_begin = 0.0
+		mi.visibility_range_end = 0.0
+		mi.visible = not String(mi.name).begins_with(COL_NAME)
 
 
 func _make_mirror_copy(src: Node3D, copy_name: String) -> Node3D:

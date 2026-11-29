@@ -527,3 +527,35 @@ rain beads on paint, puddle break-up on the road.
 
 Benchmark peaks after the merge: 422 draw calls, 421256 primitives (budget 500 / 450000), desktop RTX 5060 Ti.
 The four independent Haiku reviews of the overnight parts did not approve them as final; their open findings are in PROGRESS.md.
+
+## Mobile pass, 2026-11-29 (dev PC, Windows 11, RTX 5060 Ti; none of this is an iPhone number)
+
+Scenarios: `draw_breakdown --track=bogaz --moments=grid,pack` (Medium, Low), `hitch_probe --length=30`, `garage`.
+Other GPU jobs ran on the machine at the same time, so only counts are reported, no frame times.
+
+| view | preset | draws | primitives | player car | 5 rivals |
+|---|---|---:|---:|---|---|
+| Bosphorus grid | Medium | 298 | 283304 | not at LOD0 in this camera | 63 draws, 127255 prims |
+| Bosphorus pack (10 s after GO) | Medium | 312 | 350318 | 21 draws, 114078 prims | 63 draws, 86665 prims |
+| Bosphorus grid | Low | 241 | 212735 | - | 47 draws, 64586 prims |
+| Bosphorus pack | Low | 258 | 281873 | 18 draws, 89097 prims | 49 draws, 50444 prims |
+
+- Cars in a race are inside the 20-draw target: the player costs 17 LOD0 draws (18 to 21 with FX and the mirror copy),
+  a rival 10 to 13. The "39 objects per car" FAIL in docs/design/CAR_VALIDATION_2026-11-28.md is the studio and
+  garage count, where the key light's shadow pass and the floor mirror draw LOD0 again.
+- Changed: a car with `force_lod0` (garage, menu) casts its shadow from a shadows-only copy of LOD1
+  (`CarLod.add_shadow_proxy`, the race's LOD2 proxy moved into CarLod). Garage overview 234 draws / 369878 prims ->
+  232 / 267434; wheel close-up 230 / 418456 -> 228 / 291312. No visible change in the before/after frames
+  (210 and 1364 pixels differ by more than 30 of 765, on shadow edges). The menu is unchanged at 113 / 219410.
+- Not changed, measured: the garage floor mirror still draws LOD0 (about 22 draws and one LOD0 of triangles); HUD 33 to
+  34 draws; road and start grid 68 to 82 draws; parked cars 14 to 19 draws and 41568 to 47872 prims.
+- Start hitches: 23 draw-time pipeline compiles in the 30 s after GO (10 in the first 5 s, 9 in the next 10 s, 4 after),
+  the same count in three runs. Drawing every car LOD and mirror copy on the grid did not move the count, and
+  neither did stopping the planar mirror (`--no-mirror`), so the compiles are not car LODs and not the mirror pass:
+  they are meshes of the track entering view for the first time. No warm-up was added, because the cause is not
+  attributed to a material yet. 16 more happen during the countdown, 53 to 56 while the scene loads.
+- Textures: `import_etc2_astc` is on. 109 textures are VRAM-compressed; 390 are imported lossless, and 115 of those
+  are 1024x1024 or larger (photo fronts day and night, garage photos, crowd atlas): about 825 MB as RGBA8 with mipmaps
+  if all were loaded at once. A race frame on this PC reports 890 MB of video memory. Moving the photo textures to
+  VRAM compression is the largest memory step left for a 4 GB iPhone; it changes how the facades look up close and was
+  not done here.
