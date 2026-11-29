@@ -46,7 +46,13 @@ untouched; existing player progression loads as before.
 
 ## Requirements for the gameplay side (UI is ready, data is missing)
 - **NEW BEST on results**: done 2026-11-29. `GameState.record_result` returns `new_best` (race mode only, `game_state.gd:203/224`), `race_scene.gd:898/913` passes it to `show_results`, and `results_screen.gd:295` shows the tag. Covered by `test_game_state.gd:202-220` and `test_ui_results_polish.gd:21-30`.
-- **District control** (rival crews, leaders, territory): not in the game; the UI shows only real stars per district.
+- **District control and player level**: done 2026-11-29. `game/race/districts.gd` (DistrictCatalog: one district per
+  chapter, crew, leader car and tune, reputation gate, conquest reward, milestones, completion), GameState save
+  version 5 (`owned_districts`, `xp`, `boss_passes`, migration from every older version), the city map
+  `game/ui/menus/district_map.gd` (from the career screen and the main menu district panel), XP and conquest lines on
+  results. Tests: `test_domination.gd`, `test_ui_district_map.gd`. Not built: losing a district, rival counter-attacks.
+  The requirement list below is kept for history.
+- **District control** (rival crews, leaders, territory), as it stood before: the UI showed only real stars per district.
   Needed: (1) a persisted owner per district in GameState with save versioning; (2) crew/leader data in EventCatalog
   from a real source; (3) take/lose rules (boss event, rival challenge); (4) a reward tied to owned districts; (5) tests
   for ownership transitions and migration. The career tabs and the main menu district rows are the places to show it.

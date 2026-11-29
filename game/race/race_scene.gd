@@ -446,6 +446,7 @@ func _spawn_cars() -> void:
 	var rivals: Array[Dictionary] = []
 	if config_used.rival_mix:
 		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, CarCatalog.race_car_id())
+	var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id) if not config_used.boss_rival_key.is_empty() else {}
 	for i: int in opponents:
 		var r_scene: String = config_used.car_scene
 		var r_spec: CarSpec = spec
@@ -454,6 +455,13 @@ func _spawn_cars() -> void:
 			if loaded != null:
 				r_scene = str(rivals[i]["scene"])
 				r_spec = loaded
+		if i == 0 and not boss.is_empty():
+			# District leader (seat 0, see _opponent_name): their own car with every part at the district's tune level.
+			var b_spec: CarSpec = load(CarCatalog.spec_path(str(boss["car"]))) as CarSpec
+			if b_spec != null:
+				var lv: int = int(boss["tune"])
+				r_scene = CarCatalog.scene_path(str(boss["car"]))
+				r_spec = GarageStats.tuned_spec(b_spec, {"engine": lv, "tires": lv, "nitro": lv, "weight": lv})
 		var car: ArcadeCar = CarFactory.create(r_scene, r_spec, config_used.opponent_paint(i))
 		_car_paint[car] = config_used.opponent_paint(i)
 		_add_car(car, true)

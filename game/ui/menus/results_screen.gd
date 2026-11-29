@@ -74,6 +74,7 @@ var _star_tw: Tween = null
 var _cash_val: HudText
 var _rep_val: HudText
 var _best_tag: HudText  ## NEW BEST, shown when the record improved
+var _xp_tag: HudText  ## XP earned and the player level, under the REP value
 var _row_paint: Array[Color] = []  ## per result row: the car's paint colour for its chip
 var _all_texts: Array[HudText] = []  ## sorted by pixel size, the order HudText.paint needs
 var _next_btn: Button
@@ -141,6 +142,8 @@ func _ready() -> void:
 	_rep_val = _ptext("digits", REWARD_PX, MSTheme.TEXT)
 	_best_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.GO)
 	_best_tag.set_text("")
+	_xp_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.TITANIUM)
+	_xp_tag.set_text("")
 	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	for i: int in 5:
@@ -277,6 +280,33 @@ func get_row_count() -> int:
 	return _row_texts.size()
 
 
+## XP line of the reward panel: "+120 XP  ·  LEVEL 4", "LEVEL UP" in front when the result raised the level.
+## Empty when the result paid no XP (a busted pursuit, an unrecorded run).
+static func xp_text(rewards: Dictionary) -> String:
+	if int(rewards.get("xp", 0)) <= 0:
+		return ""
+	var line: String = I18n.t("results.xp") % [int(rewards["xp"]), int(rewards.get("level", 1))]
+	return "%s  ·  %s" % [I18n.t("results.level_up"), line] if bool(rewards.get("level_up", false)) else line
+
+
+## Subtitle of a result that conquered a district: its name, the cash paid and the trophy car when there is one.
+static func conquest_text(rewards: Dictionary) -> String:
+	var parts: PackedStringArray = [I18n.t("results.conquered") % I18n.t(DistrictCatalog.name_key(int(rewards["conquered"])))]
+	if int(rewards.get("conquest_cash", 0)) > 0:
+		parts.append("+" + RaceHUD.money(int(rewards["conquest_cash"])))
+	if not str(rewards.get("conquest_car", "")).is_empty():
+		parts.append(RecordsScreen.car_name(str(rewards["conquest_car"])))
+	return "  ·  ".join(parts)
+
+
+func get_xp_text() -> String:
+	return _xp_tag.text
+
+
+func get_subtitle_text() -> String:
+	return _subtitle.text
+
+
 ## The reward texts as displayed: {"cash": String, "rep": String}.
 func get_reward_text() -> Dictionary:
 	return {"cash": _cash_val.text, "rep": _rep_val.text}
@@ -309,6 +339,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_sort_texts()
 	_count_rewards(int(rewards.get("cash", 0)), int(rewards.get("rep", 0)))
 	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
+	_xp_tag.set_text(xp_text(rewards))
+	_xp_tag.color = MSTheme.GOLD if bool(rewards.get("level_up", false)) else MSTheme.TITANIUM
+	if int(rewards.get("conquered", 0)) > 0:
+		_subtitle.set_text(conquest_text(rewards))
 	_board.modulate.a = 0.0  # entrance: the board fades in (one alpha tween, no per-frame cost)
 	if _fade_tw != null and _fade_tw.is_valid():
 		_fade_tw.kill()
@@ -513,6 +547,7 @@ func _paint_board(c: Control) -> void:
 	_rep_caption.pos = Vector2(rx, ry)
 	ry += _rep_caption.height() + sep
 	_rep_val.pos = Vector2(rx, ry)
+	_xp_tag.pos = Vector2(rx, ry + _rep_val.height() + sep)
 	# NEW BEST sits on the REP caption row, right of it: no extra height, so it never lands on the stars below.
 	_best_tag.pos = Vector2(rx + _rep_caption.width() + float(MSTheme.GRID_PX) * 2.0, _rep_caption.pos.y + (_rep_caption.height() - _best_tag.height()) * 0.5)
 	var star_r: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)

@@ -12,6 +12,8 @@ extends Control
 
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
+const MAP_SCENE: String = "res://ui/menus/district_map.tscn"
+const SELF_SCENE: String = "res://ui/menus/event_select.tscn"
 const DESKTOP_WINDOW_ROWS: int = 8  ## cards shown at once in a district on desktop (the rest scroll by selection)
 const PHONE_WINDOW_ROWS: int = 4  ## cards shown at once on a phone: 44 pt cards do not fit more
 const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the Neon Wharf loop, its drift and elimination events
@@ -111,6 +113,7 @@ var _d_meta: Label
 var _d_body: VBoxContainer
 var _start_btn: Button
 var _back_btn: Button
+var _map_btn: Button  ## opens the city map (DistrictMap), which returns here
 var _district: int = 0
 var _sel: int = 0  ## selected event index (catalog order)
 var _win: int = 0  ## first visible card position inside the district (phone and desktop)
@@ -146,7 +149,9 @@ func _ready() -> void:
 	body.add_child(_list_column())
 	body.add_child(_detail_panel())
 
-	_sel = _default_selection()
+	# The city map opens this screen on a district's next event ({"event": id}).
+	var want: int = EventCatalog.index_of(str(Router.take_params().get("event", "")))
+	_sel = want if want >= 0 else _default_selection()
 	_district = district_of(EventCatalog.id_at(_sel))
 	_update_window()
 	Settings.changed.connect(_on_settings_changed)
@@ -182,6 +187,19 @@ func select(index: int) -> void:
 
 func get_district() -> int:
 	return _district
+
+
+func open_map() -> void:
+	Router.goto(MAP_SCENE, {"back": SELF_SCENE})
+
+
+## Why a locked event is locked: a district boss short of reputation names the missing REP and the leader, every other
+## event names the event before it.
+static func lock_reason(id: String) -> String:
+	var missing: int = GameState.boss_rep_missing(id)
+	if missing > 0:
+		return I18n.t("career.boss_rep") % [RaceHUD.group_int(missing), I18n.t(DistrictCatalog.leader_key(DistrictCatalog.of_boss(id)))]
+	return I18n.t("career.locked_by") % I18n.t(EventCatalog.name_key(EventCatalog.previous_id(id)))
 
 
 ## Switches to district d and selects its first unfinished unlocked event (else its first event).
@@ -316,7 +334,9 @@ func _label(text: String, kind: String, px: float, col: Color) -> Label:
 
 
 func _header() -> Control:
+	var row := HBoxContainer.new()
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
 	_title = _label("", "display", TITLE_PX, MSTheme.TEXT)
 	box.add_child(_title)
@@ -328,7 +348,10 @@ func _header() -> Control:
 	_stars_label = _label("", "tracked", SUB_PX, MSTheme.MUTED)
 	sub.add_child(_stars_label)
 	box.add_child(sub)
-	return box
+	row.add_child(box)
+	_map_btn = _button(row, open_map, false)
+	_map_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return row
 
 
 func _tab_strip() -> Control:
@@ -603,6 +626,7 @@ func _refresh_text() -> void:
 	_title.text = I18n.t("event.title")
 	_stars_label.text = I18n.t("career.stars") % [GameState.total_stars(), EventCatalog.count() * GameState.MAX_STARS]
 	_back_btn.text = I18n.t("common.back")
+	_map_btn.text = I18n.t("menu.empire")
 	_start_btn.text = I18n.t("event.start")
 	_start_btn.disabled = not GameState.is_event_unlocked(get_selected_id())
 	for d: int in DISTRICT_COUNT:
@@ -657,7 +681,7 @@ func _refresh_row(i: int) -> void:
 
 func _info_line(id: String, open: bool) -> String:
 	if not open:
-		return I18n.t("career.locked_by") % I18n.t(EventCatalog.name_key(EventCatalog.previous_id(id)))
+		return lock_reason(id)
 	var ev: Dictionary = EventCatalog.find(id)
 	var parts: PackedStringArray = [I18n.t(mode_key(id)), I18n.t("tod.%s" % str(ev.get("tod", "night")))]
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT:
@@ -706,7 +730,7 @@ func _refresh_detail() -> void:
 	if I18n.has_key("event.%s.brief" % id):
 		_d_body.add_child(_note(I18n.t("event.%s.brief" % id), MSTheme.TITANIUM))
 	if not open:
-		_d_body.add_child(_note(I18n.t("career.locked_by") % I18n.t(EventCatalog.name_key(EventCatalog.previous_id(id))), MSTheme.DANGER))
+		_d_body.add_child(_note(lock_reason(id), MSTheme.DANGER))
 	var ch: int = EventCatalog.chapter_of(id)
 	if ch > 0 and EventCatalog.chapter_of(EventCatalog.previous_id(id)) != ch:  # first race of its chapter
 		_d_body.add_child(_note(I18n.t("chapter.%d.intro" % ch), MSTheme.MUTED))
@@ -714,6 +738,13 @@ func _refresh_detail() -> void:
 		_stat_row(_d_body, I18n.t("career.chapter_label"), _value(I18n.t(EventCatalog.chapter_name_key(ch))))
 		if chapter_owned(ch):
 			_d_body.add_child(_note(I18n.t("garage.chip_owned"), MSTheme.GOLD))
+	var district: int = DistrictCatalog.of_boss(id)
+	if district > 0:  # the boss race of a district: who holds it and what a win takes
+		_stat_row(_d_body, I18n.t("career.crew_label"), _value(I18n.t(DistrictCatalog.crew_key(district))))
+		var setup: Dictionary = DistrictCatalog.boss_setup(id)
+		var leader: String = I18n.t(DistrictCatalog.leader_key(district))
+		_stat_row(_d_body, I18n.t("career.leader_label"), _value(leader if setup.is_empty() else "%s · %s" % [leader, RecordsScreen.car_name(str(setup["car"]))]))
+		_stat_row(_d_body, I18n.t("career.prize_label"), _value(DistrictMap.reward_text(district), MSTheme.GOLD))
 	_stat_row(_d_body, I18n.t("career.mode_label"), _value(I18n.t(mode_key(id))))
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT:
 		_stat_row(_d_body, I18n.t("event.time_limit"), _value(I18n.t("event.time_limit_value") % int(ev["time_limit"])))

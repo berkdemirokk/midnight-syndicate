@@ -14,6 +14,7 @@ const EVENT_SELECT_SCENE: String = "res://ui/menus/event_select.tscn"
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const SETTINGS_SCENE: String = "res://ui/menus/settings_menu.tscn"
 const RECORDS_SCENE: String = "res://ui/menus/records_screen.tscn"
+const DISTRICT_MAP_SCENE: String = "res://ui/menus/district_map.tscn"
 const PURSUIT_SELECT_SCENE: String = "res://race/pursuit/pursuit_select.tscn"
 const ONBOARDING_SCENE: String = "res://ui/menus/onboarding.tscn"
 const RACE_SCENE: String = "res://race/race_scene.tscn"
@@ -75,6 +76,7 @@ var _toast: Label
 var _toast_tw: Tween = null
 var _district_rows: Array = []  ## [district id, name label, count label, bar]
 var _districts_title: Label
+var _map_btn: Button  ## CITY MAP, on the district panel's title row (desktop; phones open the map from the career screen)
 var _profile_card: Control = null
 var _intro_items: Array[Control] = []
 var _text_nodes: Array = []  ## [node, i18n key] pairs refreshed on language change
@@ -317,8 +319,24 @@ func _build_foreground() -> void:
 	dist.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(dist)
 	_intro_items.append(dist)
+	var dhead := HBoxContainer.new()
+	dhead.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dist.add_child(dhead)
 	_districts_title = MSTheme.make_label("", "tracked", 14, MSTheme.STEEL)
-	dist.add_child(_districts_title)
+	_districts_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dhead.add_child(_districts_title)
+	_map_btn = Button.new()
+	_map_btn.name = "CityMap"
+	_map_btn.add_theme_font_override("font", MSTheme.font("tracked"))
+	_map_btn.add_theme_font_size_override("font_size", 14)
+	_map_btn.add_theme_color_override("font_color", MSTheme.RED)
+	var flat: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
+	for state: String in ["normal", "hover", "pressed"]:
+		_map_btn.add_theme_stylebox_override(state, flat)
+	_map_btn.pressed.connect(func() -> void: UiSounds.click())
+	_map_btn.pressed.connect(_on_map)
+	dhead.add_child(_map_btn)
+	_text_nodes.append([_map_btn, "menu.empire"])
 	for d: int in CAREER_SCREEN.DISTRICT_COUNT:
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", 5)
@@ -762,7 +780,7 @@ func open_profile() -> void:
 ## While the profile card is open, nothing behind it can take keyboard or gamepad focus.
 func _set_background_focus(on: bool) -> void:
 	var btns: Array[Button] = _nav_btns.duplicate()
-	btns.append_array([_race_btn, _profile_btn])
+	btns.append_array([_race_btn, _profile_btn, _map_btn])
 	for b: Button in btns:
 		b.focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
 
@@ -783,6 +801,8 @@ func _fill_profile() -> void:
 		finished += 1 if s > 0 else 0
 		perfect += 1 if s >= GameState.MAX_STARS else 0
 	var rows: Array = [
+		["menu.level", "%d  ·  %s XP" % [GameState.get_level(), RaceHUD.group_int(GameState.get_xp())]],
+		["menu.districts_owned", "%d / %d" % [GameState.owned_districts().size(), DistrictCatalog.count()]],
 		["results.reward_rep", RaceHUD.group_int(GameState.get_rep())],
 		["results.reward_cash", _money(GameState.get_cash())],
 		["results.reward_stars", "%d / %d" % [GameState.total_stars(), EventCatalog.count() * GameState.MAX_STARS]],
@@ -864,6 +884,10 @@ func _on_settings() -> void:
 
 func _on_records() -> void:
 	_open(RECORDS_SCENE)
+
+
+func _on_map() -> void:
+	_open(DISTRICT_MAP_SCENE)
 
 
 func _on_quit() -> void:
