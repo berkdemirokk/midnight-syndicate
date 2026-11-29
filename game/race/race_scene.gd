@@ -611,6 +611,9 @@ func _setup_player_driver() -> void:
 		player.add_child(player_ai)
 		player_ai.setup(track)
 		player_ai.set_traffic(cars)
+		var traffic: TrafficSystem = _world.get_node_or_null("Traffic") as TrafficSystem
+		if traffic != null:
+			player_ai.set_obstacles(traffic.cars)
 		_default_nitro_gap = player_ai.nitro_min_gap_ms
 		_default_nitro_curvature = player_ai.nitro_max_curvature
 		return

@@ -5,6 +5,7 @@ extends SceneTree
 ## ahead in our lane within follow range), side-by-side pair-seconds, car contacts, stuck recoveries, teleports
 ## (reset-like jumps), and the finish spread.
 ## godot --headless --fixed-fps 60 --audio-driver Dummy --path game -s res://ai/diag_rivals.gd -- --track=bogaz --seed=1 --skills=1.0,0.95,0.9
+## --traffic=N adds N ambient traffic cars (seed = --seed) and reports traffic_hits; --blind keeps the drivers from sensing them.
 
 const TRACKS: Dictionary = {
 	"city": "res://world/city_01/city_01.tscn",
@@ -28,6 +29,7 @@ const STATE_FINISHED: int = 3  ## RaceManager.State.FINISHED
 class Monitor extends Node:
 	var city: Track
 	var manager: RaceManager
+	var traffic: Node = null  ## a TrafficSystem, loaded at run time (its script needs the Settings autoload)
 	var cars: Array[ArcadeCar] = []
 	var drivers: Array[AIDriver] = []
 	var skills: PackedFloat32Array = PackedFloat32Array()
@@ -150,6 +152,7 @@ class Monitor extends Node:
 			"follow_pct": snappedf(100.0 * float(follow_ticks) / maxf(float(car_ticks), 1.0), 0.1),
 			"side_by_side_pair_s": snappedf(float(sbs_ticks) / 60.0, 0.01),
 			"contacts": contacts, "stuck": stuck, "teleports": teleports,
+			"traffic_hits": int(traffic.get("hit_count")) if traffic != null else -1,
 			"finish_spread_s": snappedf(spread, 0.01), "results": results,
 		}
 		print("RIVALS " + JSON.stringify(summary))
@@ -178,6 +181,8 @@ func _start() -> void:
 	var sets: PackedStringArray = PackedStringArray()
 	var tsets: PackedStringArray = PackedStringArray()
 	var reverse: bool = false
+	var traffic_n: int = 0
+	var blind: bool = false
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--set="):
 			sets.append(a.trim_prefix("--set="))
@@ -185,6 +190,10 @@ func _start() -> void:
 			tsets.append(a.trim_prefix("--tset="))
 		if a == "--reverse":
 			reverse = true
+		if a == "--blind":
+			blind = true
+		if a.begins_with("--traffic="):
+			traffic_n = int(a.trim_prefix("--traffic="))
 		if a.begins_with("--track="):
 			track_key = a.trim_prefix("--track=")
 		if a.begins_with("--seed="):
@@ -242,6 +251,15 @@ func _start() -> void:
 	mon.prog.fill(0.0)
 	for car: ArcadeCar in cars:
 		mon.last_pos.append(car.global_position)
+	if traffic_n > 0:
+		mon.traffic = (load("res://traffic/traffic_system.gd") as GDScript).new() as Node
+		mon.traffic.set("count_override", traffic_n)
+		mon.traffic.set("seed_value", seed_v)
+		city.add_child(mon.traffic)
+		mon.traffic.call("setup", city, cars[0], cars)
+		if blind:
+			for d: AIDriver in drivers:
+				d.set_obstacles([])
 	manager.race_finished.connect(mon._on_finished)
 	manager.race_started.connect(func() -> void: drivers[0].set_racing(true))
 	root.add_child(mon)
