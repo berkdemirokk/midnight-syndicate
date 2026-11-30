@@ -68,7 +68,7 @@ var _rep_next: Label
 var _rep_bar: ProgressBar
 var _cash_val: Label
 var _stars_val: Label
-var _car_name: Label
+var _car_name: BrandBadge
 var _car_class: Label
 var _hint: Label
 var _version: Label
@@ -435,8 +435,7 @@ func _build_foreground() -> void:
 	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(13), MSTheme.RED)
 	_car_class.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(_car_class)
-	_car_name = MSTheme.make_label("", "slant", MSTheme.px(40), MSTheme.PEARL)
-	_car_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_car_name = BrandBadge.new(MSTheme.px(40), MSTheme.px(14), MSTheme.px(22), true)
 	plate.add_child(_car_name)
 	_hint = MSTheme.make_label("", "tracked", MSTheme.px(12), MSTheme.STEEL)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -618,15 +617,6 @@ static func rep_window(rep: int) -> Array:
 	return [prev, next, next_id]
 
 
-static func _car_display_name(id: String) -> String:
-	var path: String = CarCatalog.spec_path(id)
-	if ResourceLoader.exists(path):
-		var spec: CarSpec = load(path) as CarSpec
-		if spec != null:
-			return spec.display_name
-	return id
-
-
 func _event_meta(id: String) -> String:
 	var ev: Dictionary = EventCatalog.find(id)
 	var parts: Array[String] = []
@@ -701,7 +691,7 @@ func _refresh_stats() -> void:
 		var rw: Dictionary = EventCatalog.win_rewards(_featured_id)
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
-	_car_name.text = _car_display_name(car_id)
+	_car_name.set_car(car_id)
 	_car_class.text = GarageText.t("garage.class_" + CarCatalog.class_id(car_id))
 	if stage != null and str(stage.get("car_id")) != car_id:
 		stage.call("show_car", car_id)

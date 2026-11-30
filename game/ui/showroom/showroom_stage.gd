@@ -158,7 +158,7 @@ func show_car(id: String) -> void:
 	var setup: Dictionary = GameState.get_setup(id)
 	if node is CarLod:
 		(node as CarLod).force_lod0 = quality == "full"
-		(node as CarLod).paint_colour = Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT)
+		(node as CarLod).paint_colour = BrandPaint.for_car(id)  # the player's paint, else the maker's
 	_pivot.add_child(car)
 	if planar != null and node is CarLod:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer

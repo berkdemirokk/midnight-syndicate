@@ -69,7 +69,9 @@ var _keyed: Array = []  ## [node, i18n key, prefix] for static text
 var _state: Dictionary = {}
 var _msg_key: String = ""
 var _msg_error: bool = false
-var _car_name: Label
+var _car_name: Label  ## the model line of _brand
+var _brand: BrandBadge
+var _brand_tag: Label
 var _car_class: Label
 var _spec_line: Label
 var _tagline: Label
@@ -107,6 +109,7 @@ var _car_next: Button
 var _car_action: Button
 var _confirm: Control
 var _confirm_item: Label
+var _confirm_brand: BrandBadge  ## car purchases: maker emblem and model instead of the plain name
 var _confirm_price: Label
 var _confirm_balance: Label
 var _confirm_ok: Button
@@ -323,9 +326,13 @@ func _build_identity(ins: Vector4) -> void:
 	_back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	col.add_child(_back_btn)
 	col.add_child(_section("garage.section", MSTheme.px(16)))
-	_car_name = MSTheme.make_label("", "slant", MSTheme.px(62), MSTheme.PEARL)
-	_car_name.clip_text = true
-	col.add_child(_car_name)
+	_brand = BrandBadge.new(MSTheme.px(54), MSTheme.px(18), MSTheme.px(28))
+	_brand.name = "BrandBadge"
+	_car_name = _brand.model_label()
+	col.add_child(_brand)
+	_brand_tag = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
+	_brand_tag.name = "BrandTag"
+	_brand.add_child(_brand_tag)  # inside the badge: no extra row gap
 	var class_row := HBoxContainer.new()
 	class_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	class_row.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
@@ -500,10 +507,9 @@ func _strip_card(id: String) -> void:
 	inner.offset_right = -MSTheme.px(12)
 	inner.offset_top = MSTheme.px(10)
 	inner.offset_bottom = -MSTheme.px(10)
-	var nm: String = spec.display_name if spec != null else id
-	var name_l := MSTheme.make_label(nm, "slant", MSTheme.px(24), MSTheme.PEARL)
-	name_l.clip_text = true
-	inner.add_child(name_l)
+	var badge := BrandBadge.new(MSTheme.px(24), MSTheme.px(11), MSTheme.px(16))
+	badge.set_car(id)
+	inner.add_child(badge)
 	inner.add_child(MSTheme.make_label(GarageText.t("garage.class_" + CarCatalog.class_id(id)), "tracked", MSTheme.px(12), MSTheme.STEEL))
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -805,6 +811,9 @@ func _build_confirm() -> void:
 	col.add_child(_keyed_label("garage.confirm_title", "tracked", MSTheme.px(18), MSTheme.STEEL))
 	_confirm_item = MSTheme.make_label("", "display", MSTheme.px(44), MSTheme.PEARL)
 	col.add_child(_confirm_item)
+	_confirm_brand = BrandBadge.new(MSTheme.px(44), MSTheme.px(16), MSTheme.px(26), false, "display")
+	_confirm_brand.visible = false
+	col.add_child(_confirm_brand)
 	var price_row := HBoxContainer.new()
 	price_row.add_child(_keyed_label("garage.price", "tracked", MSTheme.px(18), MSTheme.STEEL))
 	price_row.add_child(_spacer())
@@ -853,6 +862,11 @@ func _open_confirm(kind: String, part: String) -> void:
 	var cash: int = int(_state.get("cash", GameState.get_cash()))
 	_pending = {"kind": kind, "part": part, "item": item, "cost": cost, "balance": cash - cost}
 	_confirm_item.text = item
+	var is_car: bool = kind != "upgrade" and CarBrands.brand_id(str(_state.get("car_id", ""))) != ""
+	_confirm_item.visible = not is_car
+	_confirm_brand.visible = is_car
+	if is_car:
+		_confirm_brand.set_car(str(_state.get("car_id", "")))
 	_confirm_price.text = RaceHUD.money(cost)
 	_confirm_balance.text = RaceHUD.money(cash - cost)
 	_return_focus = get_viewport().gui_get_focus_owner()
@@ -932,7 +946,9 @@ func _jump_to(id: String) -> void:
 ## class, owned, selected, price, block, rep_needed, car_count, preview (dict stat -> 0..1), and rep when given.
 func refresh(state: Dictionary) -> void:
 	_state = state.duplicate()
-	_car_name.text = str(state.get("name", ""))
+	_brand.set_car(str(state.get("car_id", "")))
+	_brand_tag.text = str(state.get("brand_tag", ""))
+	_brand_tag.visible = _brand_tag.text != "" and not MSTheme.phone  # the phone stat block has no row to spare
 	_refresh_car(state)
 	_cash_value.text = RaceHUD.money(int(state.get("cash", 0)))
 	_rep_value.text = str(int(state.get("rep", GameState.get_rep())))
@@ -1049,7 +1065,7 @@ func _refresh_car(state: Dictionary) -> void:
 	_car_class.text = GarageText.t("garage.class_" + str(state.get("class", "street")))
 	_spec_line.text = str(state.get("spec_line", ""))
 	_tagline.text = str(state.get("tagline", ""))
-	_tagline.visible = _tagline.text != ""
+	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)
 	_hint.visible = _spec_line.text == ""  # the spec line takes the hint's row: the stat block must stay clear of the car strip
 	_class_badge.text = str(CLASS_LETTER.get(str(state.get("class", "street")), "S"))
 	var status: Array = _status(id, false)
