@@ -16,7 +16,6 @@ func test_every_catalog_car_has_a_maker_and_model() -> void:
 		check(CarBrands.MODELS.has(id), "%s has no maker" % id)
 		check(CarBrands.BRANDS.has(CarBrands.brand_id(id)), "%s maker %s is unknown" % [id, CarBrands.brand_id(id)])
 		check(CarBrands.model_name(id) != "" and CarBrands.model_name(id) != id, "%s has no model name" % id)
-	await _done()
 
 
 func test_spec_name_matches_brand_and_ids_are_kept() -> void:
@@ -27,7 +26,6 @@ func test_spec_name_matches_brand_and_ids_are_kept() -> void:
 		if s != null:
 			check(s.display_name == CarBrands.display_name(id), "%s spec shows %s, maker says %s" % [id, s.display_name, CarBrands.display_name(id)])
 	check(CarCatalog.STARTER == "noctra_sable", "the starter id changed")
-	await _done()
 
 
 func test_seven_makers_with_emblem_and_wordmark() -> void:
@@ -39,7 +37,6 @@ func test_seven_makers_with_emblem_and_wordmark() -> void:
 		check(used.has(bid), "%s sells no car" % bid)
 		check(CarBrands.emblem_path(bid) != "", "%s has no emblem svg" % bid)
 		check(CarBrands.wordmark_path(bid) != "", "%s has no wordmark svg" % bid)
-	await _done()
 
 
 func test_no_real_make_in_any_name() -> void:
@@ -58,4 +55,3 @@ func test_no_real_make_in_any_name() -> void:
 			continue  # the stock variant shares the model line of atmaca_modified
 		check(not seen.has(dn), "%s is used twice" % dn)
 		seen[dn] = true
-	await _done()
