@@ -1,33 +1,33 @@
 {
   "image_size": [
-    1920,
-    1061
+    2868,
+    1320
   ],
   "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "galata_day",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 306,
-    "draw_calls_min": 302,
+    "draw_calls": 379,
+    "draw_calls_min": 333,
     "driver": "vulkan",
-    "fps": 273.874,
-    "frame_ms_avg": 3.651,
-    "frame_ms_p95": 4.488,
-    "frame_ms_p99": 4.776,
+    "fps": 56.699,
+    "frame_ms_avg": 17.637,
+    "frame_ms_p95": 24.578,
+    "frame_ms_p99": 28.538,
     "frames": 60,
-    "objects": 13940,
+    "objects": 14594,
     "os": "Windows",
-    "primitives": 521295,
+    "primitives": 348737,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 920.022,
+    "video_mem_mb": 1093.009,
     "viewport_size": [
-      1920,
-      1061
+      2868,
+      1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ae753f251786bc6a1/evidence/screens/tod_tracks/galata_day.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/tod_tracks/galata_day.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

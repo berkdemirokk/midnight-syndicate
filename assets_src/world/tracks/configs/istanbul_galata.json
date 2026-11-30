@@ -133,14 +133,14 @@
       3,
       4
     ],
-    "start_cp": 2,
+    "start_cp": 9,
     "gate_cps": [
-      4,
-      7,
-      10,
-      13
+      11,
+      13,
+      3,
+      6
     ],
-    "arrow_cp": 3,
+    "arrow_cp": 10,
     "arrow_lanes": [
       -5.25,
       -1.75,
@@ -171,8 +171,8 @@
     "qa": {
       "district_labels": [],
       "start_label": [
-        200.0,
-        200.0
+        -160.0,
+        -60.0
       ],
       "top_center": [
         20.0,
@@ -219,35 +219,34 @@
       "0": [
         "bld_market_02_b",
         "bld_market_02_a",
-        "bld_ahsap_row_c",
         "bld_market_01_a",
-        "bld_market_02_a",
-        "bld_ahsap_row_b"
+        "bld_yali_c",
+        "bld_market_01_b"
       ],
       "1": [
-        "bld_ahsap_row_c",
+        "bld_yali_c",
         "bld_market_02_b",
-        "bld_ahsap_row_b",
+        "bld_yali_c",
         "bld_market_02_a",
-        "bld_yali_c"
+        "bld_market_01_a"
       ],
       "2": [
         "bld_ahsap_row_a",
         "bld_ahsap_row_b",
-        "bld_yali_c",
+        "bld_market_01_b",
         "bld_ahsap_row_c"
       ],
       "3": [
         "bld_market_02_a",
         "bld_ahsap_row_b",
         "bld_market_01_a",
-        "bld_ahsap_row_a"
+        "bld_market_01_b"
       ],
       "4": [
         "bld_market_02_b",
         "bld_market_01_b",
         "bld_market_02_a",
-        "bld_ahsap_row_c"
+        "bld_market_01_a"
       ]
     },
     "sign_box": {
@@ -387,7 +386,7 @@
       {
         "side": "right",
         "s": [
-          1012.0,
+          935.0,
           1152.0
         ]
       }

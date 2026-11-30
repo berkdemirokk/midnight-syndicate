@@ -76,15 +76,19 @@ def p_tram():
         put(g, box((L, 0.1, 0.07), (L / 2, sy * 1.75, 0.035), "M_Concrete"))
     for px in (0.6, L - 0.6):
         py = 2.3
-        put(g, cyl(0.22, 0.5, "M_Concrete", 12, 1), (px, py, 0))
-        put(g, cyl(0.135, 6.1, "M_Metal_Dark", 12, 6, r2=0.085), (px, py, 0.4))
-        put(g, cyl(0.16, 0.14, "M_Metal_Dark", 12, 1), (px, py, 4.1))
-        put(g, cyl(0.11, 0.1, "M_Metal_Dark", 12, 1), (px, py, 2.6))
-        put(g, sphere(0.1, "M_Metal_Dark", 8, 5), (px, py, 6.58))
+        # slim tapered steel pole on a small cast boot (the first version, 27 cm at a white concrete block, read as a post)
+        put(g, cyl(0.15, 0.32, "M_Metal_Dark", 12, 1, r2=0.105), (px, py, 0))
+        put(g, cyl(0.085, 6.2, "M_Metal_Dark", 10, 6, r2=0.045), (px, py, 0.3))
+        put(g, cyl(0.075, 0.1, "M_Metal_Dark", 10, 1), (px, py, 4.1))
+        put(g, cyl(0.095, 0.08, "M_Metal_Dark", 10, 1), (px, py, 2.6))
+        put(g, sphere(0.065, "M_Metal_Dark", 8, 5), (px, py, 6.55))
+        for ky in (0.55, 1.5):  # porcelain insulators on the bracket arm
+            put(g, cyl(0.04, 0.14, "M_Concrete", 8, 1), (px, py - ky, 5.83 + 0.2 * math.sin(math.pi * ky / py)))
         arm = [(px, py - 1.15 * k / 8.0 * 2 * 1.0 / 2 * 2, 5.85 + 0.25 * math.sin(math.pi * k / 8.0) * 0.6 - 0.0 * k) for k in range(9)]
         arm = [(px, py - (py * k / 8.0), 5.9 + 0.22 * math.sin(math.pi * k / 8.0)) for k in range(9)]
-        put(g, tube(arm, 0.035, "M_Metal_Dark", 6))
-        put(g, tube([(px, py, 5.2), (px, py - 1.1, 5.95)], 0.025, "M_Metal_Dark", 5))
+        put(g, tube(arm, 0.026, "M_Metal_Dark", 6))
+        put(g, tube([(px, py, 5.2), (px, py - 1.1, 5.95)], 0.016, "M_Metal_Dark", 5))
+        put(g, tube([(px, py, 6.45), (px, py - 1.6, 6.02)], 0.01, "M_Metal_Dark", 4))  # tie wire from the pole top
         put(g, cyl(0.045, 0.2, "M_Concrete", 8, 1), (px, 0.0, 5.62))
     # contact wire straight, messenger wire sags between the poles, droppers join them
     put(g, tube([(0.0, 0, 5.5), (L, 0, 5.5)], 0.012, "M_Metal_Dark", 4))

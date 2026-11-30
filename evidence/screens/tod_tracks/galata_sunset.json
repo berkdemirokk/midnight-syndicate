@@ -1,33 +1,33 @@
 {
   "image_size": [
-    1920,
-    1061
+    2868,
+    1320
   ],
-  "luma_max": 0.996,
+  "luma_max": 0.997,
   "luma_min": 0.0,
   "name": "galata_sunset",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 354,
-    "draw_calls_min": 348,
+    "draw_calls": 407,
+    "draw_calls_min": 372,
     "driver": "vulkan",
-    "fps": 186.277,
-    "frame_ms_avg": 5.368,
-    "frame_ms_p95": 6.837,
-    "frame_ms_p99": 7.995,
+    "fps": 148.745,
+    "frame_ms_avg": 6.723,
+    "frame_ms_p95": 9.057,
+    "frame_ms_p99": 9.342,
     "frames": 60,
-    "objects": 13989,
+    "objects": 14604,
     "os": "Windows",
-    "primitives": 525975,
+    "primitives": 358914,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 920.249,
+    "video_mem_mb": 1093.217,
     "viewport_size": [
-      1920,
-      1061
+      2868,
+      1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ae753f251786bc6a1/evidence/screens/tod_tracks/galata_sunset.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/tod_tracks/galata_sunset.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

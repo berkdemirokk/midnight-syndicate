@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "galata_day_market_return_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 113,
+    "draw_calls_min": 113,
+    "driver": "vulkan",
+    "fps": 50.84,
+    "frame_ms_avg": 19.67,
+    "frame_ms_p95": 26.959,
+    "frame_ms_p99": 29.744,
+    "frames": 60,
+    "objects": 113,
+    "os": "Windows",
+    "primitives": 87783,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 570.689,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_day_market_return_low.png",
+  "preset": "low",
+  "scenario": "galata_gate"
+}

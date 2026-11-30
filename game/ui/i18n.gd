@@ -548,6 +548,14 @@ const DICT: Dictionary = {
 	"car.bosfor_vali.tag": {"tr": "Makam arabası görünümlü sokak sedanı.", "en": "A street saloon that looks like official business."},
 	"car.kestrel_lynx.tag": {"tr": "Uzun kaput, kısa kuyruk, klasik GT duruşu.", "en": "Long bonnet, short tail, classic GT stance."},
 	"car.noctra_regent.tag": {"tr": "Beş buçuk metre sessiz güç.", "en": "Five and a half metres of quiet power."},
+	# --- Galata side district (DistrictCatalog 5) ---
+	"district.5.name": {"tr": "GALATA", "en": "GALATA"},
+	"chapter.5.name": {"tr": "Yan bölge: Galata", "en": "Side district: Galata"},
+	"chapter.5.intro": {"tr": "Kule Nöbeti eski şehri tutuyor. Üç Galata yarışında podyuma çık, itibarını göster.", "en": "The Tower Watch holds the old town. Reach the podium in the three Galata races and bring the reputation."},
+	"district.5.crew": {"tr": "Kule Nöbeti", "en": "Tower Watch"},
+	"rival.boss.galata": {"tr": "Dario Kessan", "en": "Dario Kessan"},
+	"event.galata_duel.name": {"tr": "Kule Düellosu", "en": "Tower Duel"},
+	"event.galata_duel.brief": {"tr": "Kule Nöbeti'nin lideri kulenin altında bekliyor. İki tur, tek rakip.", "en": "The leader of the Tower Watch waits under the tower. Two laps, one rival."},
 	# --- free race and goals ---
 	"free.entry": {"tr": "SERBEST YARIŞ", "en": "FREE RACE"},
 	"free.title": {"tr": "SERBEST YARIŞ", "en": "FREE RACE"},

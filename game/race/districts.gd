@@ -8,6 +8,11 @@ extends RefCounted
 ## "rep": reputation needed before the boss can be challenged. "cash" and "car" are paid once, on the conquest;
 ## a car the player already owns pays half its price instead.
 ## Economy note: 33 000 cash and one 16 000 car over a career keep tools/economy_sim.py inside its 1.5-2.0 band.
+## Side districts (ids above MAIN_DISTRICTS) are not career chapters: they name their "qualifiers" (open events on
+## their own track), their boss opens with the reputation and a podium in every qualifier, and "from" is the district
+## the map draws their route from. Galata (5): its races are mid-career (street to gt pools), so its leader asks for
+## 4 000 reputation, between Maslak (3 000) and the City Crown (5 500): a second late target that the final
+## championship does not depend on. Reward 12 000, between the two as well.
 
 const STATUS_LOCKED: String = "locked"  ## the district before it is not owned yet
 const STATUS_CONTESTED: String = "contested"  ## open: qualification races running, the boss not yet reachable
@@ -26,7 +31,10 @@ const DISTRICTS: Array[Dictionary] = [
 	{"id": 2, "rep": 1500, "boss": "bogaz_duel", "leader_car": "kestrel_gtr", "tune": 2, "cash": 6000},
 	{"id": 3, "rep": 3000, "boss": "maslak_duel", "leader_car": "kestrel_vanta", "tune": 3, "cash": 9000},
 	{"id": 4, "rep": 5500, "boss": "istanbul_championship", "leader_car": "bosfor_yildirim", "tune": 3, "cash": 15000},
+	{"id": 5, "rep": 4000, "boss": "galata_duel", "leader_car": "kestrel_strike", "tune": 2, "cash": 12000, "from": 3,
+		"qualifiers": ["galata_sprint", "galata_circuit", "galata_night"]},
 ]
+const MAIN_DISTRICTS: int = 4  ## the career chapters; the districts after them are side districts
 
 
 static func count() -> int:
@@ -41,7 +49,12 @@ static func find(id: int) -> Dictionary:
 ## District of an event: its chapter. 0 for the modes and pursuit tail and for unknown ids.
 static func of_event(event_id: String) -> int:
 	var d: int = EventCatalog.chapter_of(event_id)
-	return d if d <= DISTRICTS.size() else 0
+	if d >= 1 and d <= MAIN_DISTRICTS:
+		return d
+	for side: Dictionary in DISTRICTS:
+		if side.has("qualifiers") and (side["boss"] == event_id or (side["qualifiers"] as Array).has(event_id)):
+			return int(side["id"])
+	return 0
 
 
 ## The district whose boss race is event_id, 0 when the event is not a boss race.
@@ -76,6 +89,9 @@ static func leader_key(id: int) -> String:
 ## The ladder races of the district without its boss race, in ladder order.
 static func qualifiers(id: int) -> Array[String]:
 	var out: Array[String] = []
+	if find(id).has("qualifiers"):  # a side district names its own
+		out.assign(find(id)["qualifiers"])
+		return out
 	for i: int in EventCatalog.count():
 		var ev: String = EventCatalog.id_at(i)
 		if EventCatalog.chapter_of(ev) == id and not EventCatalog.is_boss(ev):
@@ -91,6 +107,25 @@ static func qualifiers_passed(id: int) -> int:
 		if GameState.event_stars(ev) >= need:
 			n += 1
 	return n
+
+
+## Qualification races a side district's boss still asks for (a podium in each); 0 for every other event. The career
+## chapters need no such gate: the ladder itself reaches their boss only through every race before it.
+static func qualifiers_missing(event_id: String) -> int:
+	var id: int = of_boss(event_id)
+	if not find(id).has("qualifiers"):
+		return 0
+	return qualifiers(id).size() - qualifiers_passed(id)
+
+
+## The district a conquest of id opens on the map: the next career chapter, 0 after the last one and for side districts.
+static func opens(id: int) -> int:
+	return id + 1 if id < MAIN_DISTRICTS else 0
+
+
+## The district the map draws the route to id from.
+static func route_from(id: int) -> int:
+	return int(find(id).get("from", id - 1))
 
 
 ## Finished career races since district id was taken or last defended (0 when it is not owned).
@@ -151,7 +186,7 @@ const MILESTONES: Array[Dictionary] = [
 	{"id": "wins_10", "stat": "wins", "target": 10, "cash": 3000},
 	{"id": "wins_50", "stat": "wins", "target": 50, "cash": 8000},
 	{"id": "district_1", "stat": "districts", "target": 1, "cash": 2000},
-	{"id": "district_all", "stat": "districts", "target": 4, "cash": 10000},
+	{"id": "district_all", "stat": "districts", "target": -1, "cash": 10000},  ## target -1 = every district of the catalog
 	{"id": "cars_5", "stat": "cars", "target": 5, "cash": 3000},
 	{"id": "level_10", "stat": "level", "target": 10, "cash": 4000},
 	{"id": "stars_all", "stat": "stars", "target": 0, "cash": 12000},  ## target 0 = every star of the catalog
@@ -181,9 +216,17 @@ static func stat(stat_id: String, p: Dictionary = {}) -> int:
 
 ## [value, target] of milestone m; done when value >= target.
 static func milestone_progress(m: Dictionary, p: Dictionary = {}) -> Array[int]:
+	if p.is_empty():
+		p = GameState.profile
 	var target: int = int(m["target"])
-	if target <= 0:
+	if target < 0:
+		target = count()
+	elif target == 0:
 		target = EventCatalog.count() * GameState.MAX_STARS
+	# A milestone a save reached under an older catalog stays reached ("milestone_grants", set by the save migration):
+	# a player who owned all four districts before Galata was added keeps "rule the city".
+	if (p.get("milestone_grants", []) as Array).has(m["id"]):
+		return [target, target]
 	return [mini(stat(str(m["stat"]), p), target), target]
 
 

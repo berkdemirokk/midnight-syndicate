@@ -8,26 +8,26 @@
   "name": "galata_day_cobble_bends",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 313,
-    "draw_calls_min": 313,
+    "draw_calls": 282,
+    "draw_calls_min": 282,
     "driver": "vulkan",
-    "fps": 609.125,
-    "frame_ms_avg": 1.642,
-    "frame_ms_p95": 2.067,
-    "frame_ms_p99": 2.165,
+    "fps": 342.46,
+    "frame_ms_avg": 2.92,
+    "frame_ms_p95": 3.519,
+    "frame_ms_p99": 3.808,
     "frames": 60,
-    "objects": 313,
+    "objects": 282,
     "os": "Windows",
-    "primitives": 142934,
+    "primitives": 116787,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 894.401,
+    "video_mem_mb": 976.608,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ae753f251786bc6a1/evidence/screens/galata_gate/galata_day_cobble_bends.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_day_cobble_bends.png",
   "preset": "high",
   "scenario": "galata_gate"
 }

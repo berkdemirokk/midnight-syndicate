@@ -15,6 +15,7 @@ const VIEWS: Array[Dictionary] = [
 	{"name": "bank_street", "s": 640.0, "yaw": 0.0, "pitch": 6.0},
 	{"name": "tower_approach", "s": 960.0, "yaw": 0.0, "pitch": 12.0},
 	{"name": "tower_square", "s": 1045.0, "yaw": -62.0, "pitch": 24.0},
+	{"name": "square_floor", "s": 1080.0, "yaw": -90.0, "pitch": 2.0},
 	{"name": "cobble_bends", "s": 1290.0, "yaw": 0.0, "pitch": 6.0},
 	{"name": "market_return", "s": 1445.0, "yaw": 0.0, "pitch": 6.0},
 ]
@@ -28,6 +29,11 @@ func run() -> void:
 	tree.auto_accept_quit = false
 	for tod: String in (PackedStringArray(["day", "sunset", "night"]) if only == "" else PackedStringArray([only])):
 		await _one(tod)
+
+
+## "_low" for a run with --preset=low, so the Low frames sit beside the High ones.
+func _suffix() -> String:
+	return "_low" if "--preset=low" in OS.get_cmdline_user_args() else ""
 
 
 func _one(tod: String) -> void:
@@ -74,7 +80,7 @@ func _one(tod: String) -> void:
 		cam.global_transform = Transform3D(Basis.looking_at((s[2] as Vector3) - (s[1] as Vector3), Vector3.UP), s[1] as Vector3)
 		cam.make_current()
 		await cap.wait_frames(6)
-		await cap.shot("galata_%s_%s" % [tod, s[0]])
+		await cap.shot("galata_%s_%s%s" % [tod, s[0], _suffix()])
 		cam.queue_free()
 		await cap.wait_frames(2)
 	race.hud.visible = true
@@ -83,6 +89,6 @@ func _one(tod: String) -> void:
 		await cap.wait_seconds(0.1)
 		waited += 0.1
 	await cap.wait_seconds(3.0)
-	await cap.shot("galata_%s_gameplay" % tod)
+	await cap.shot("galata_%s_gameplay%s" % [tod, _suffix()])
 	race.queue_free()
 	await cap.wait_frames(5)

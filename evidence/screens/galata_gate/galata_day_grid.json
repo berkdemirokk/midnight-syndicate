@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 1.0,
+  "luma_max": 0.999,
   "luma_min": 0.0,
   "name": "galata_day_grid",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 267,
-    "draw_calls_min": 267,
+    "draw_calls": 266,
+    "draw_calls_min": 266,
     "driver": "vulkan",
-    "fps": 466.298,
-    "frame_ms_avg": 2.145,
-    "frame_ms_p95": 4.495,
-    "frame_ms_p99": 5.657,
+    "fps": 269.417,
+    "frame_ms_avg": 3.712,
+    "frame_ms_p95": 5.736,
+    "frame_ms_p99": 6.2,
     "frames": 60,
-    "objects": 267,
+    "objects": 266,
     "os": "Windows",
-    "primitives": 322417,
+    "primitives": 319183,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 894.401,
+    "video_mem_mb": 976.608,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ae753f251786bc6a1/evidence/screens/galata_gate/galata_day_grid.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_day_grid.png",
   "preset": "high",
   "scenario": "galata_gate"
 }

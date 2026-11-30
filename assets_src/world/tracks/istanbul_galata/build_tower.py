@@ -67,6 +67,16 @@ class Part:
                     p = [p[0], p[2], p[3]]
                 self.face(p, mat, smooth)
 
+    def lathe_at(self, cx, cy, profile, mat, n):
+        """lathe() about a vertical axis through (cx, cy): the fountain."""
+        first = len(self.bm.verts)
+        self.bm.verts.ensure_lookup_table()
+        self.lathe(profile, mat, True, n)
+        self.bm.verts.ensure_lookup_table()
+        for v in self.bm.verts[first:]:
+            v.co.x += cx
+            v.co.y += cy
+
     def on_wall(self, ang, u, v, r, off):
         """Point of an opening: u metres along the wall from angle ang, height v, `off` proud of radius r."""
         a = ang + u / r
@@ -105,7 +115,28 @@ class Part:
 def build(p):
     d = p.detail
     # square: paving disc with a rim, three steps up to the tower, lamp posts
-    p.lathe([(PLAZA_R, -0.3), (PLAZA_R, 0.15), (0.0, 0.15)], PAVING, smooth=False, n=max(p.n, 24))
+    n_sq = max(p.n, 24)
+    p.lathe([(PLAZA_R, -0.3), (PLAZA_R, 0.15)], STONE, smooth=False, n=n_sq)
+    # paving pattern: a stone kerb band, a paved ring, a thin stone course, the main paving, a stone course at the steps
+    for r_out, r_in, mat in ((PLAZA_R, 24.6, STONE), (24.6, 21.6, PAVING), (21.6, 21.1, STONE), (21.1, 14.4, PAVING), (14.4, 0.0, STONE)):
+        p.lathe([(r_out, 0.15), (r_in, 0.15)], mat, smooth=False, n=n_sq)
+    if d < 2:
+        for k in range(16):  # sixteen stone rays across the main paving
+            p.box_on(TAU * k / 16, 14.4, 21.1, 0.22, 0.15, 0.17, STONE)
+        for k in range(10):  # stone benches on the road half of the square, between the lamp posts
+            a = math.pi / 2 + (k - 4.5) * TAU / 24
+            if abs(k - 4.5) > 1.0:  # the fountain stands on the axis
+                p.box_on(a, 22.3, 22.9, 1.05, 0.15, 0.6, STONE)
+                p.box_on(a, 22.2, 23.0, 1.15, 0.6, 0.68, STONE)
+    # fountain in front of the door, on the axis to the road: basin, water, pedestal, bowl, finial
+    n_f = {0: 20, 1: 12, 2: 8}[d]
+    fy = 18.2
+    p.lathe_at(0.0, fy, [(2.9, 0.15), (2.9, 0.78), (2.55, 0.78), (2.55, 0.56)], STONE, n_f)
+    p.lathe_at(0.0, fy, [(2.55, 0.56), (0.0, 0.56)], GLASS, n_f)
+    if d < 2:
+        p.lathe_at(0.0, fy, [(0.5, 0.56), (0.32, 0.9), (0.28, 1.55), (1.2, 1.85), (1.25, 2.0), (1.05, 2.0), (1.0, 1.92)], STONE, n_f)
+        p.lathe_at(0.0, fy, [(1.0, 1.92), (0.0, 1.92)], GLASS, n_f)
+        p.lathe_at(0.0, fy, [(0.16, 1.92), (0.12, 2.5), (0.3, 2.62), (0.0, 2.9)], STONE, 8)
     for i, r in enumerate((13.0, 12.0, 11.0)):
         p.lathe([(r, 0.15 + 0.2 * i), (r, 0.35 + 0.2 * i), (r - 1.0, 0.35 + 0.2 * i)], STONE, smooth=False)
     if d < 2:
