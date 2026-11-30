@@ -84,7 +84,7 @@ const EVENTS: Array[Dictionary] = [
 	# Boss race of the Galata side district (DistrictCatalog 5): not open, appended last. It asks for the district's
 	# reputation and a podium in the three Galata races above (GameState.is_event_unlocked), not for the ladder.
 	# "chapter": 5 holds this one race: the career screen shows it as the side district's final.
-	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "night", "laps": 2, "skills": [0.97], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
+	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "sunset", "laps": 2, "skills": [0.97], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
 ]
 
 
