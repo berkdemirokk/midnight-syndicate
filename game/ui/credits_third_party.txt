@@ -45,3 +45,12 @@
 "Yellow City Cab" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Taksi (traffic cab).
 "City Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Minibus (traffic van).
 "Panel Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Panelvan (traffic panel van).
+"Ambulance" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Aegis.
+"Crew Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Crewmark.
+"Electric Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Kestrel Voltmule.
+"High Roof Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Skyhold.
+"Luton Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Boxhauler.
+"Passenger Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Bosfor Yolcu.
+"Refrigerated Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Kestrel Frostline.
+"Retro Camper" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Bosfor Kervan.
+"Step Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Stepper.

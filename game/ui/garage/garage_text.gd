@@ -11,6 +11,7 @@ const DICT: Dictionary = {
 	"garage.class_sport": {"tr": "SPOR", "en": "SPORTS CAR"},
 	"garage.class_super": {"tr": "SÜPER SPOR", "en": "SUPERCAR"},
 	"garage.class_hyper": {"tr": "HİPER SPOR", "en": "HYPERCAR"},
+	"garage.class_van": {"tr": "VAN", "en": "VAN"},
 	"garage.car_buy": {"tr": "SATIN AL  %d TL", "en": "BUY  $%d"},
 	"garage.car_select": {"tr": "SEÇ", "en": "SELECT"},
 	"garage.car_selected": {"tr": "SEÇİLİ", "en": "SELECTED"},

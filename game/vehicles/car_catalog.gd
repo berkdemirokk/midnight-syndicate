@@ -29,6 +29,15 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "noctra_volta", "class": "gt", "price": 26000, "rep": 650},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_titan", "class": "super", "price": 40000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 90000, "rep": 2500, "rival": true},
+	{"id": "noctra_aegis", "class": "van", "price": 9000, "rep": 250},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_crewmark", "class": "van", "price": 2500, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "kestrel_voltmule", "class": "van", "price": 6000, "rep": 120},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "noctra_skyhold", "class": "van", "price": 4500, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_boxhauler", "class": "van", "price": 7000, "rep": 150},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_yolcu", "class": "van", "price": 3500, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "kestrel_frostline", "class": "van", "price": 5000, "rep": 80},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_kervan", "class": "van", "price": 3800, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "noctra_stepper", "class": "van", "price": 4000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 ]
 
 ## Tests swap this; the game never writes it.

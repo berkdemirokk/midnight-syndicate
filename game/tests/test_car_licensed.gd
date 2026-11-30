@@ -113,6 +113,60 @@ const CARS: Array[Dictionary] = [
 		"len": 4.965, "width": 2.354, "height": 1.848,  # source GLB bounding box (metres), super-suv.glb
 		"axle": 1.5, "front_r": 0.38, "rear_r": 0.39, "wheelbase": 3.0,
 	},
+	{
+		"id": "noctra_aegis", "scene": "res://vehicles/noctra_aegis/noctra_aegis.tscn",
+		"spec": "res://vehicles/specs/noctra_aegis.tres", "name": "Noctra Aegis",
+		"len": 6.494, "width": 2.800, "height": 3.142,  # source GLB bounding box (metres), ambulance.glb
+		"axle": 1.490, "front_r": 0.420, "rear_r": 0.420, "wheelbase": 2.98,
+	},
+	{
+		"id": "arden_crewmark", "scene": "res://vehicles/arden_crewmark/arden_crewmark.tscn",
+		"spec": "res://vehicles/specs/arden_crewmark.tres", "name": "Arden Crewmark",
+		"len": 5.214, "width": 2.486, "height": 2.111,  # source GLB bounding box (metres), crew-van.glb
+		"axle": 1.580, "front_r": 0.340, "rear_r": 0.340, "wheelbase": 3.16,
+	},
+	{
+		"id": "kestrel_voltmule", "scene": "res://vehicles/kestrel_voltmule/kestrel_voltmule.tscn",
+		"spec": "res://vehicles/specs/kestrel_voltmule.tres", "name": "Kestrel Voltmule",
+		"len": 5.361, "width": 2.566, "height": 2.543,  # source GLB bounding box (metres), electric-van.glb
+		"axle": 1.685, "front_r": 0.350, "rear_r": 0.350, "wheelbase": 3.37,
+	},
+	{
+		"id": "noctra_skyhold", "scene": "res://vehicles/noctra_skyhold/noctra_skyhold.tscn",
+		"spec": "res://vehicles/specs/noctra_skyhold.tres", "name": "Noctra Skyhold",
+		"len": 6.869, "width": 2.599, "height": 3.155,  # source GLB bounding box (metres), high-roof-van.glb
+		"axle": 2.035, "front_r": 0.345, "rear_r": 0.345, "wheelbase": 4.07,
+	},
+	{
+		"id": "arden_boxhauler", "scene": "res://vehicles/arden_boxhauler/arden_boxhauler.tscn",
+		"spec": "res://vehicles/specs/arden_boxhauler.tres", "name": "Arden Boxhauler",
+		"len": 6.679, "width": 2.558, "height": 3.011,  # source GLB bounding box (metres), luton-van.glb
+		"axle": 2.215, "front_r": 0.345, "rear_r": 0.345, "wheelbase": 4.43,
+	},
+	{
+		"id": "bosfor_yolcu", "scene": "res://vehicles/bosfor_yolcu/bosfor_yolcu.tscn",
+		"spec": "res://vehicles/specs/bosfor_yolcu.tres", "name": "Bosfor Yolcu",
+		"len": 5.970, "width": 2.561, "height": 2.505,  # source GLB bounding box (metres), passenger-van.glb
+		"axle": 1.785, "front_r": 0.345, "rear_r": 0.345, "wheelbase": 3.57,
+	},
+	{
+		"id": "kestrel_frostline", "scene": "res://vehicles/kestrel_frostline/kestrel_frostline.tscn",
+		"spec": "res://vehicles/specs/kestrel_frostline.tres", "name": "Kestrel Frostline",
+		"len": 5.969, "width": 2.559, "height": 2.827,  # source GLB bounding box (metres), refrigerated-van.glb
+		"axle": 1.810, "front_r": 0.345, "rear_r": 0.345, "wheelbase": 3.62,
+	},
+	{
+		"id": "bosfor_kervan", "scene": "res://vehicles/bosfor_kervan/bosfor_kervan.tscn",
+		"spec": "res://vehicles/specs/bosfor_kervan.tres", "name": "Bosfor Kervan",
+		"len": 4.724, "width": 2.229, "height": 2.681,  # source GLB bounding box (metres), retro-camper.glb
+		"axle": 1.275, "front_r": 0.325, "rear_r": 0.325, "wheelbase": 2.55,
+	},
+	{
+		"id": "noctra_stepper", "scene": "res://vehicles/noctra_stepper/noctra_stepper.tscn",
+		"spec": "res://vehicles/specs/noctra_stepper.tres", "name": "Noctra Stepper",
+		"len": 6.516, "width": 2.831, "height": 2.745,  # source GLB bounding box (metres), step-van.glb
+		"axle": 1.825, "front_r": 0.400, "rear_r": 0.400, "wheelbase": 3.65,
+	},
 ]
 const REQUIRED: PackedStringArray = [
 	"body", "glass", "trim", "interior", "underbody", "exhaust", "plate_rear", "lights_front", "lights_rear",
