@@ -562,3 +562,21 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   mirror draws LOD0; internet multiplayer needs an owner account; no preview video; no human playtest of the boss,
   defence and Galata races or of the new cars' handling; nobody listened to the audio; never run on an iPhone;
   the release tag, TestFlight and App Store steps are the owner's.
+
+## Session 17 — 2026-11-30 (owner: "close everything"; lead Opus 5.5, Haiku workers from today)
+- Internet play without accounts (merged e6a11486): UPnP hosting with an 18-character invite code, manual port path
+  when UPnP fails, snapshot buffering (150 ms / 40 ms jitter / 5 % loss: 29 jumps -> 0), two online-start fixes.
+  The real UPnP attempt on the dev PC's network failed (`no_gateway`); no cross-network race was run. Experimental flag kept.
+- Galata second pass and district 5 (merged e5d549e3): start at the tower square, facade mix, square furniture,
+  slim catenary, tree belt; Galata is a side district (crew, leader, boss `galata_duel`, now at sunset), save v7.
+- Audio measured from the recorded mix (merged ca37887d): master true peak +0.8 -> -1.9 dBTP, music 10.4 dB under the
+  engine at speed (was level), quieter tyres and nitro; left: music duck pumps (20 dB worst half second), engine pitch
+  tracking worse in the race recording. docs/design/AUDIO_MEASURED.md has the listening checklist.
+- Texture compression (merged 769bfcea): 182 world/photo textures VRAM-compressed; Ortakoy video memory 924 -> 711 MB
+  (dev PC). Normal maps are not imported as normal maps (open). The hitch warm-up and garage-mirror LOD were not finished.
+- Career playthrough bot (merged 8c965545): 80 career races from a new save, 0 script errors, 0 blocked events,
+  bosses of districts 1-4 won (docs/design/CAREER_PLAYTHROUGH.md); rivals drive a floored copy of their spec (the
+  Bruiser spun 10-21 times a race as a rival); phone results layout; real results store frames; 1080p preview MP4.
+  Left: stuck/teleport clusters on istanbul_championship, bogaz_rush, maslak_master (cause not traced).
+- CI fix 94e4e5c2: test_career2 knows the Galata side chapter.
+- Full suite on a fresh profile: `== 739 tests, 0 failed ==` on 94e4e5c2 and `== 744 tests, 0 failed ==` on 8c965545 (after the playthrough merge).
