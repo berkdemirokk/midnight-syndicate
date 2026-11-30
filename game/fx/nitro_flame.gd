@@ -26,6 +26,9 @@ const MAGENTA: Color = Color(1.0, 0.1, 0.9)
 
 @export var light_energy: float = 3.0
 @export var light_range: float = 4.0
+## Rivals build no light (CarFx): a moving OmniLight changes the pipeline class of every mesh it passes (HITCHES.md).
+@export var with_light: bool = true
+static var diag_rival_light: bool = false  ## devtools A/B: rivals keep their nitro light
 @export var core_glow: float = 0.9  ## HDR brightness of the core; above 1.0 it blooms (3.5 washed the whole flame to white, 1.7 still did)
 @export var halo_glow: float = 0.5
 
@@ -58,12 +61,13 @@ func _ready() -> void:
 		var core := _flame_mesh(core_mesh, _core_mat)
 		holder.add_child(core)
 		_cores.append(core)
-	_light = OmniLight3D.new()
-	_light.light_color = Color(0.3, 0.55, 1.0)
-	_light.light_energy = 0.0
-	_light.omni_range = light_range
-	_light.shadow_enabled = false
-	add_child(_light)
+	if with_light:
+		_light = OmniLight3D.new()
+		_light.light_color = Color(0.3, 0.55, 1.0)
+		_light.light_energy = 0.0
+		_light.omni_range = light_range
+		_light.shadow_enabled = false
+		add_child(_light)
 	set_active(false)
 
 
@@ -74,19 +78,22 @@ func set_exhaust_points(points: PackedVector3Array) -> void:
 		_holders[i].position = points[i]
 		mid += points[i]
 	if points.size() > 0:
-		_light.position = mid / float(points.size()) + Vector3(0.0, 0.0, 0.5)
+		if _light != null:
+			_light.position = mid / float(points.size()) + Vector3(0.0, 0.0, 0.5)
 
 
 func set_active(on: bool) -> void:
 	_active = on
 	for h: Node3D in _holders:
 		h.visible = on
-	_light.visible = on
+	if _light != null:
+		_light.visible = on
 	if on:
 		set_process(true)
 	else:
 		_pop_timer = 0.0
-		_light.light_energy = 0.0
+		if _light != null:
+			_light.light_energy = 0.0
 		set_process(false)
 
 
@@ -130,7 +137,8 @@ func _process(delta: float) -> void:
 	var glow: float = (POP_GLOW_MUL if popping else 1.0) * (1.0 + jitter)
 	_core_mat.albedo_color = Color(core_glow, core_glow, core_glow) * glow
 	_halo_mat.albedo_color = Color(halo_glow, halo_glow, halo_glow) * glow
-	_light.light_energy = light_energy * _strength * (POP_LIGHT_MUL if popping else 1.0) if _active else 0.0
+	if _light != null:
+		_light.light_energy = light_energy * _strength * (POP_LIGHT_MUL if popping else 1.0) if _active else 0.0
 
 
 func _flame_mesh(mesh: ArrayMesh, mat: Material) -> MeshInstance3D:

@@ -65,8 +65,8 @@ static func plan(length: float, step_m: float = STEP_M, max_steps: int = MAX_STE
 ## own state with and without nitro, the rivals' idle state, a nitro rival near the camera, and the in-between counts
 ## (one spot, one or two omni) that decide a mesh's light class at the edge of a headlight cone. Lamps that do not
 ## exist (day races: no spots, no underglow) are left out.
-static func states_for(spots_on: bool, underglow_on: bool, fill_on: bool) -> Array[Vector4i]:
-	var sp: int = 2 if spots_on else 0
+static func states_for(spots_on: bool, underglow_on: bool, fill_on: bool, spot_count: int = 2) -> Array[Vector4i]:
+	var sp: int = spot_count if spots_on else 0
 	var ug: int = int(underglow_on)
 	var fl: int = int(fill_on)
 	var all: Array[Vector4i] = [Vector4i(sp, ug, 0, fl), Vector4i(sp, ug, 1, fl), Vector4i(0, 0, 0, 0), Vector4i(0, 0, 1, fl),
@@ -106,16 +106,18 @@ func _ready() -> void:
 	var spots_on: bool = false
 	var under_on: bool = false
 	var fill_on: bool = false
+	var spot_count: int = 0
 	for l: Light3D in lamps:
 		var on: bool = l.is_visible_in_tree()
 		match _lamp_kind(l):
 			"head":
 				spots_on = spots_on or on
+				spot_count += 1
 			"under":
 				under_on = under_on or on
 			"fill":
 				fill_on = fill_on or on
-	_states = states_for(spots_on, under_on, fill_on)
+	_states = states_for(spots_on, under_on, fill_on, clampi(spot_count, 1, 2))
 	if diag_states > 0:
 		_states = _states.slice(0, diag_states)
 	if _offsets.is_empty():

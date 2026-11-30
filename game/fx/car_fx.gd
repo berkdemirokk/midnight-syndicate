@@ -60,6 +60,7 @@ func _ready() -> void:
 		body_layers = (n as MeshInstance3D).layers
 		break
 	flames = NitroFlame.new()
+	flames.with_light = not lamp_pools or NitroFlame.diag_rival_light  # rivals (pool lamps) get no nitro light
 	smoke = TireSmoke.new()
 	smoke.set_puff_layers(body_layers)
 	skid = SkidMarks.new()

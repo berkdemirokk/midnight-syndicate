@@ -16,6 +16,12 @@ const POOL_COLOR: Color = Color(1.0, 0.95, 0.82)
 @export var cone_deg: float = 32.0
 @export var cast_shadows: bool = false
 @export var lamp_points: PackedVector3Array = PackedVector3Array([Vector3(-0.55, 0.45, -2.1), Vector3(0.55, 0.45, -2.1)])
+## One centred spot instead of two (docs/design/HITCHES.md): the Mobile renderer builds a pipeline per spot count (0, 1, 2)
+## on every mesh the beam touches, so one spot drops the "2 spots" classes. Same total energy, a wider cone covers both lanes.
+@export var merged: bool = true
+static var diag_two_spots: bool = false  ## devtools A/B: the old two-spot rig
+const MERGED_POINT: Vector3 = Vector3(0.0, 0.45, -2.1)
+const MERGED_CONE_MUL: float = 1.25
 
 var _lights: Array[SpotLight3D] = []
 var _pool: MeshInstance3D = null
@@ -27,12 +33,14 @@ func _ready() -> void:
 		_build_pool()
 		set_on(false)
 		return
-	for p: Vector3 in lamp_points:
+	var one: bool = merged and not diag_two_spots
+	var points: PackedVector3Array = PackedVector3Array([MERGED_POINT]) if one else lamp_points
+	for p: Vector3 in points:
 		var s := SpotLight3D.new()
 		s.light_color = Color(1.0, 0.95, 0.82)
-		s.light_energy = energy
+		s.light_energy = energy * float(lamp_points.size()) / float(points.size())
 		s.spot_range = range_m
-		s.spot_angle = cone_deg
+		s.spot_angle = cone_deg * (MERGED_CONE_MUL if one else 1.0)
 		s.spot_attenuation = 1.6
 		s.shadow_enabled = cast_shadows
 		s.position = p
