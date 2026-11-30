@@ -1,0 +1,31 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/kit_signs_owner/build_shato.py",
+  "items": [
+    {
+      "id": "sign_shato",
+      "category": "sign",
+      "file": "prop_sign_shato.glb",
+      "size": [
+        6.02,
+        1.745,
+        0.537
+      ],
+      "tris": 1812,
+      "lod1_tris": 537,
+      "lod1_file": "prop_sign_shato_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_Wood_Dark",
+        "M_Bollard",
+        "M_Awning_B",
+        "M_Lamp_Sodium",
+        "M_Metal_Dark"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "SHATO STEAK HOUSE shopfront sign, 6 x 1.5 m walnut board, brass frame, cream raised letters, two picture lamps. Text face toward Godot +Z."
+    }
+  ]
+}

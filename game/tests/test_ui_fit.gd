@@ -69,3 +69,27 @@ func test_screens_fit_every_viewport() -> void:
 					var tag: String = "%s %s %s %s" % [screen, "phone" if phone else "desktop", lang, size]
 					check(bad.is_empty(), "%s: %s" % [tag, "; ".join(bad.slice(0, 4))])
 	_end()
+
+
+## Phone garage: every page keeps its controls on screen and every visible button at the 44 pt floor (back, swatches,
+## tabs, RACE). The garage root is a Node3D, so it is hosted by hand and its HUD layer is probed.
+func test_phone_garage_pages_fit() -> void:
+	_begin()
+	for size: Vector2i in Fit.SIZES:
+		for lang: String in ["en", "tr"]:
+			Settings.set_language(lang)
+			MSTheme.set_phone(true)
+			var sv := SubViewport.new()
+			sv.size = size
+			tree.root.add_child(sv)
+			var g: Node3D = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate() as Node3D
+			sv.add_child(g)
+			await frames(4)
+			for page: String in ["paint", "rims", "upgrades"]:
+				g.get_hud().set_active_page(page)
+				await frames(3)
+				var bad: Array[String] = Fit.problems(g.get_hud(), size, true)
+				check(bad.is_empty(), "garage %s phone %s %s: %s" % [page, lang, size, "; ".join(bad.slice(0, 4))])
+			sv.queue_free()
+			await frames(1)
+	_end()

@@ -23,6 +23,7 @@ const FIT_MARGIN: float = 1.0  ## air left and right of the car inside the free 
 ## column and the right panel, in metres per metre of camera distance.
 var car_size: Vector2 = Vector2.ZERO
 var band_per_m: float = 0.0
+const PHONE_PRESET_K: float = 0.94  ## phone: the free band is wide enough for a closer car (55-60 % of the frame)
 
 var target: Vector3 = Vector3(0.0, 0.7, 0.0)
 var min_dist: float = 3.2
@@ -106,7 +107,7 @@ func preset_pose(name: String) -> Dictionary:
 	return {
 		"yaw": float(p["yaw"]),
 		"pitch": clamp_pitch(float(p["pitch"]), min_pitch, max_pitch),
-		"dist": clamp_dist(maxf(float(p["dist"]), fit_dist(float(p["yaw"]))), min_dist, max_dist),
+		"dist": clamp_dist(maxf(float(p["dist"]) * (PHONE_PRESET_K if MSTheme.phone else 1.0), fit_dist(float(p["yaw"]))), min_dist, max_dist),
 	}
 
 
