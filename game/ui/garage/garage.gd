@@ -74,6 +74,7 @@ func _ready() -> void:
 	_build_probe()
 	_build_environment()
 	_camera.fov = CAMERA_FOV
+	_camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
 	_camera.current = true
 	_build_hud()
 	Settings.attach_viewport(get_viewport())
@@ -290,6 +291,8 @@ func _spawn_car() -> void:
 	car.paint_colour = Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT)
 	car.rotation.y = CAR_TURN
 	_pivot.add_child(car)
+	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
+		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	# the studio strips in the paint; one more pass over the body, so not on the Low preset
 	if Settings.get_preset_id() != "low":
@@ -326,7 +329,7 @@ func _build_probe() -> void:
 	_probe.name = "StudioProbe"
 	_probe.position = Vector3(0.0, 3.0, 0.0)
 	_probe.size = Vector3(26.0, 8.0, 26.0)
-	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT  # strips and wash in the probe, not the floor
+	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT & ~CarLod.MIRROR_LAYER_BIT  # strips and wash in the probe, not the floor or the mirror-only car copy
 	_probe.box_projection = true
 	_probe.intensity = PROBE_INTENSITY
 	_probe.update_mode = ReflectionProbe.UPDATE_ONCE

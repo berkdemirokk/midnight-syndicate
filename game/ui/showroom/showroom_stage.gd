@@ -86,6 +86,7 @@ func _ready() -> void:
 	camera.h_offset = H_OFFSET
 	camera.near = 0.1
 	camera.far = 80.0
+	camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
 	add_child(camera)
 	camera.current = true
 	show_car(CarCatalog.race_car_id())
@@ -159,6 +160,8 @@ func show_car(id: String) -> void:
 		(node as CarLod).force_lod0 = quality == "full"
 		(node as CarLod).paint_colour = Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT)
 	_pivot.add_child(car)
+	if planar != null and node is CarLod:
+		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, MIRROR_BLUR, 0.0)
 
