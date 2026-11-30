@@ -8,26 +8,26 @@
   "name": "bosfor_serce_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 57,
-    "draw_calls_min": 57,
+    "draw_calls": 43,
+    "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 764.302,
-    "frame_ms_avg": 1.308,
-    "frame_ms_p95": 1.334,
-    "frame_ms_p99": 1.363,
+    "fps": 704.382,
+    "frame_ms_avg": 1.42,
+    "frame_ms_p95": 2.079,
+    "frame_ms_p99": 3.732,
     "frames": 60,
-    "objects": 57,
+    "objects": 43,
     "os": "Windows",
-    "primitives": 157722,
+    "primitives": 157730,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 498.56,
+    "video_mem_mb": 500.664,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_serce_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_serce_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

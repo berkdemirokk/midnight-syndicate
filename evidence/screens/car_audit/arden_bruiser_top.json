@@ -8,26 +8,26 @@
   "name": "arden_bruiser_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 59,
-    "draw_calls_min": 59,
+    "draw_calls": 47,
+    "draw_calls_min": 47,
     "driver": "vulkan",
-    "fps": 739.335,
-    "frame_ms_avg": 1.353,
-    "frame_ms_p95": 2.575,
-    "frame_ms_p99": 3.022,
+    "fps": 691.157,
+    "frame_ms_avg": 1.447,
+    "frame_ms_p95": 3.208,
+    "frame_ms_p99": 4.147,
     "frames": 60,
-    "objects": 59,
+    "objects": 47,
     "os": "Windows",
-    "primitives": 147224,
+    "primitives": 147198,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 498.959,
+    "video_mem_mb": 500.748,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/arden_bruiser_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/arden_bruiser_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

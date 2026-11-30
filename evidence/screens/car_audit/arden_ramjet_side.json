@@ -8,26 +8,26 @@
   "name": "arden_ramjet_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 52,
-    "draw_calls_min": 52,
+    "draw_calls": 38,
+    "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 941.339,
-    "frame_ms_avg": 1.062,
-    "frame_ms_p95": 1.166,
-    "frame_ms_p99": 1.524,
+    "fps": 741.904,
+    "frame_ms_avg": 1.348,
+    "frame_ms_p95": 3.262,
+    "frame_ms_p99": 3.381,
     "frames": 60,
-    "objects": 52,
+    "objects": 38,
     "os": "Windows",
-    "primitives": 139284,
+    "primitives": 139318,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 498.837,
+    "video_mem_mb": 500.447,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/arden_ramjet_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/arden_ramjet_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -8,26 +8,26 @@
   "name": "noctra_sable_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 50,
-    "draw_calls_min": 50,
+    "draw_calls": 38,
+    "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 926.183,
-    "frame_ms_avg": 1.08,
-    "frame_ms_p95": 1.122,
-    "frame_ms_p99": 1.22,
+    "fps": 737.817,
+    "frame_ms_avg": 1.355,
+    "frame_ms_p95": 3.285,
+    "frame_ms_p99": 4.006,
     "frames": 60,
-    "objects": 50,
+    "objects": 38,
     "os": "Windows",
-    "primitives": 167424,
+    "primitives": 167422,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.746,
+    "video_mem_mb": 502.416,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/noctra_sable_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/noctra_sable_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

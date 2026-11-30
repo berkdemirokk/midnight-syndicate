@@ -8,26 +8,26 @@
   "name": "bosfor_sahil_rear34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 59,
-    "draw_calls_min": 59,
+    "draw_calls": 45,
+    "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 900.36,
-    "frame_ms_avg": 1.111,
-    "frame_ms_p95": 1.165,
-    "frame_ms_p99": 1.734,
+    "fps": 821.94,
+    "frame_ms_avg": 1.217,
+    "frame_ms_p95": 1.246,
+    "frame_ms_p99": 4.298,
     "frames": 60,
-    "objects": 59,
+    "objects": 45,
     "os": "Windows",
-    "primitives": 66594,
+    "primitives": 72462,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.024,
+    "video_mem_mb": 468.819,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_sahil_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_sahil_rear34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

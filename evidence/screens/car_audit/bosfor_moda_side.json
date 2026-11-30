@@ -8,26 +8,26 @@
   "name": "bosfor_moda_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 51,
-    "draw_calls_min": 51,
+    "draw_calls": 37,
+    "draw_calls_min": 37,
     "driver": "vulkan",
-    "fps": 1070.511,
-    "frame_ms_avg": 0.934,
-    "frame_ms_p95": 0.958,
-    "frame_ms_p99": 0.96,
+    "fps": 685.323,
+    "frame_ms_avg": 1.459,
+    "frame_ms_p95": 4.018,
+    "frame_ms_p99": 4.726,
     "frames": 60,
-    "objects": 51,
+    "objects": 37,
     "os": "Windows",
-    "primitives": 57660,
+    "primitives": 62908,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 467.987,
+    "video_mem_mb": 468.665,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_moda_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_moda_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

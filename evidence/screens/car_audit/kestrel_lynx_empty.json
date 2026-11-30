@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1345.925,
-    "frame_ms_avg": 0.743,
-    "frame_ms_p95": 0.795,
-    "frame_ms_p99": 2.518,
+    "fps": 1468.465,
+    "frame_ms_avg": 0.681,
+    "frame_ms_p95": 0.706,
+    "frame_ms_p99": 0.734,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 470.358,
+    "video_mem_mb": 472.284,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/kestrel_lynx_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_lynx_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

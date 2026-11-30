@@ -8,26 +8,26 @@
   "name": "bosfor_galata_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 58,
-    "draw_calls_min": 58,
+    "draw_calls": 44,
+    "draw_calls_min": 44,
     "driver": "vulkan",
-    "fps": 826.936,
-    "frame_ms_avg": 1.209,
-    "frame_ms_p95": 2.006,
-    "frame_ms_p99": 2.22,
+    "fps": 771.03,
+    "frame_ms_avg": 1.297,
+    "frame_ms_p95": 2.905,
+    "frame_ms_p99": 2.956,
     "frames": 60,
-    "objects": 58,
+    "objects": 44,
     "os": "Windows",
-    "primitives": 66772,
+    "primitives": 68084,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.14,
+    "video_mem_mb": 469.04,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_galata_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_galata_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

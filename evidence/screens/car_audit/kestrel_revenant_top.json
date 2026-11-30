@@ -8,26 +8,26 @@
   "name": "kestrel_revenant_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 57,
-    "draw_calls_min": 57,
+    "draw_calls": 45,
+    "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 710.589,
-    "frame_ms_avg": 1.407,
-    "frame_ms_p95": 1.446,
-    "frame_ms_p99": 1.489,
+    "fps": 701.787,
+    "frame_ms_avg": 1.425,
+    "frame_ms_p95": 1.467,
+    "frame_ms_p99": 1.657,
     "frames": 60,
-    "objects": 57,
+    "objects": 45,
     "os": "Windows",
-    "primitives": 147598,
+    "primitives": 147596,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 471.617,
+    "video_mem_mb": 472.935,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a5495a191cc2caad5/evidence/screens/car_audit/kestrel_revenant_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_revenant_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -8,26 +8,26 @@
   "name": "kestrel_vanta_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 50,
-    "draw_calls_min": 50,
+    "draw_calls": 38,
+    "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 828.466,
-    "frame_ms_avg": 1.207,
-    "frame_ms_p95": 2.359,
-    "frame_ms_p99": 2.416,
+    "fps": 902.676,
+    "frame_ms_avg": 1.108,
+    "frame_ms_p95": 1.135,
+    "frame_ms_p99": 1.15,
     "frames": 60,
-    "objects": 50,
+    "objects": 38,
     "os": "Windows",
-    "primitives": 164242,
+    "primitives": 164250,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.75,
+    "video_mem_mb": 502.338,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/kestrel_vanta_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_vanta_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

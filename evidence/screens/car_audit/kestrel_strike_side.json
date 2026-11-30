@@ -8,26 +8,26 @@
   "name": "kestrel_strike_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 50,
-    "draw_calls_min": 50,
+    "draw_calls": 36,
+    "draw_calls_min": 36,
     "driver": "vulkan",
-    "fps": 896.446,
-    "frame_ms_avg": 1.116,
-    "frame_ms_p95": 1.243,
-    "frame_ms_p99": 1.257,
+    "fps": 861.599,
+    "frame_ms_avg": 1.161,
+    "frame_ms_p95": 1.415,
+    "frame_ms_p99": 1.481,
     "frames": 60,
-    "objects": 50,
+    "objects": 36,
     "os": "Windows",
-    "primitives": 121088,
+    "primitives": 132012,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.798,
+    "video_mem_mb": 470.33,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/kestrel_strike_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_strike_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

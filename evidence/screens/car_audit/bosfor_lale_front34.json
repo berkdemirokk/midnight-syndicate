@@ -8,26 +8,26 @@
   "name": "bosfor_lale_front34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 59,
-    "draw_calls_min": 59,
+    "draw_calls": 45,
+    "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 1002.389,
-    "frame_ms_avg": 0.998,
-    "frame_ms_p95": 1.064,
-    "frame_ms_p99": 1.099,
+    "fps": 753.069,
+    "frame_ms_avg": 1.328,
+    "frame_ms_p95": 3.355,
+    "frame_ms_p99": 4.583,
     "frames": 60,
-    "objects": 59,
+    "objects": 45,
     "os": "Windows",
-    "primitives": 74678,
+    "primitives": 84346,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 467.787,
+    "video_mem_mb": 469.049,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_lale_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_lale_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

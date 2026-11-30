@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1456.77,
-    "frame_ms_avg": 0.686,
-    "frame_ms_p95": 0.723,
-    "frame_ms_p99": 0.767,
+    "fps": 1199.904,
+    "frame_ms_avg": 0.833,
+    "frame_ms_p95": 1.196,
+    "frame_ms_p99": 3.349,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 498.959,
+    "video_mem_mb": 500.748,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/arden_bruiser_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/arden_bruiser_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

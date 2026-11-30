@@ -8,26 +8,26 @@
   "name": "bosfor_yildirim_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 50,
-    "draw_calls_min": 50,
+    "draw_calls": 38,
+    "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 865.251,
-    "frame_ms_avg": 1.156,
-    "frame_ms_p95": 1.265,
-    "frame_ms_p99": 2.678,
+    "fps": 791.087,
+    "frame_ms_avg": 1.264,
+    "frame_ms_p95": 2.314,
+    "frame_ms_p99": 4.544,
     "frames": 60,
-    "objects": 50,
+    "objects": 38,
     "os": "Windows",
     "primitives": 167298,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.837,
+    "video_mem_mb": 502.554,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_yildirim_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_yildirim_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

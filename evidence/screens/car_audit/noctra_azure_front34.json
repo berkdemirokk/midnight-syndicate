@@ -8,26 +8,26 @@
   "name": "noctra_azure_front34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 59,
-    "draw_calls_min": 59,
+    "draw_calls": 45,
+    "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 801.839,
-    "frame_ms_avg": 1.247,
-    "frame_ms_p95": 2.736,
-    "frame_ms_p99": 2.881,
+    "fps": 844.001,
+    "frame_ms_avg": 1.185,
+    "frame_ms_p95": 1.457,
+    "frame_ms_p99": 1.546,
     "frames": 60,
-    "objects": 59,
+    "objects": 45,
     "os": "Windows",
-    "primitives": 123876,
+    "primitives": 123862,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.598,
+    "video_mem_mb": 469.737,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/noctra_azure_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/noctra_azure_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }
