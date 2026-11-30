@@ -1,0 +1,313 @@
+extends Node
+## Career playthrough bot: plays the career from a new save the way the game offers it, in real race scenes, and writes
+## what happened per event. Machine evidence where no human has played the game end to end.
+##   godot --headless --audio-driver Dummy --fixed-fps 60 --path game -s res://devtools/career_bot_boot.gd -- [options]
+## (the boot script adds this node to the root: a -s script cannot name the autoloads at compile time)
+## Run it with APPDATA pointing at an empty folder: the bot resets the profile it opens (user://career_bot_save.json).
+## Options: --out=<json path> (default <repo>/evidence/playthrough/career_bot.json), --skill=0.97 (autopilot skill),
+## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only).
+## Rules: next event = a due district defence, else the first unlocked ladder event not yet passed (a podium, a win
+## for a boss); the player drives the fastest owned car; before each race the bot buys a clearly faster car when it
+## can pay for it; it upgrades (cheapest part first) only when no faster car is within its reputation. An event not passed after TRIES_BEFORE_GRIND tries is retried
+## after GRINDS_PER_TRY replays of the race it can expect the most cash from; after TRIES_MAX tries it is logged as blocked.
+## Drift events get a handbrake pulse on corner entry on top of the AI (the AI driver never drifts by itself).
+
+const SAVE: String = "user://career_bot_save.json"
+const RACE: String = "res://race/race_scene.tscn"
+const TRIES_BEFORE_GRIND: int = 2
+const TRIES_MAX: int = 6
+const GRINDS_PER_TRY: int = 2  ## replays for cash before each further try
+const FASTER_KMH: float = 12.0  ## a car is worth buying when it is this much faster than the current one
+const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick was reset
+const SECONDS_PER_LAP_CAP: float = 200.0
+const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursuit_wharf_survive", "pursuit_maslak_escape",
+	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
+
+
+class ErrLogger extends Logger:
+	var count: int = 0
+	var last: String = ""
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != Logger.ERROR_TYPE_WARNING:
+			count += 1
+			last = "%s:%d in %s: %s %s" % [file, line, function, code, rationale]
+
+
+## Handbrake pulse into corners for drift events; a child of the player after the AIDriver, so it runs after it.
+class DriftAssist extends Node:
+	var car: ArcadeCar
+	var _hold: float = 0.0
+	var _rest: float = 0.0
+
+	func _physics_process(delta: float) -> void:
+		if car == null:
+			return
+		_rest -= delta
+		if _hold > 0.0:
+			_hold -= delta
+			car.input.handbrake = true
+			car.input.throttle = 1.0
+			car.input.steer = signf(car.input.steer) * maxf(absf(car.input.steer), 0.6)
+		elif _rest <= 0.0 and absf(car.input.steer) > 0.1 and car.speed_kmh > 65.0:
+			_hold = 0.7
+			_rest = 1.6
+
+
+var _err := ErrLogger.new()
+var _rows: Array[Dictionary] = []
+var _tries: Dictionary = {}
+var _blocked: Array[String] = []
+var _skill: float = 0.97
+var _defences: int = 0
+
+
+func _ready() -> void:
+	OS.add_logger(_err)
+	_run.call_deferred()
+
+
+func _arg(key: String, fallback: String) -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with(key):
+			return a.trim_prefix(key)
+	return fallback
+
+
+func _run() -> void:
+	MusicPlayer.get_instance()
+	UiSounds.get_instance()
+	await get_tree().process_frame
+	_skill = float(_arg("--skill=", "0.97"))
+	var out_path: String = _arg("--out=", ProjectSettings.globalize_path("res://").path_join("../evidence/playthrough/career_bot.json"))
+	var max_races: int = int(_arg("--max-races=", "400"))
+	var only: PackedStringArray = _arg("--events=", "").split(",", false)
+	GameState.open_profile(SAVE)
+	GameState.reset_profile()
+	GameState.set_onboarded()
+	if not only.is_empty():
+		GameState.add_cash(int(_arg("--cash=", "0")))
+		GameState.add_rep(int(_arg("--rep=", "0")))
+		for id: String in only:
+			_shop()
+			_rows.append(await _race(id, "listed"))
+	else:
+		while _rows.size() < max_races:
+			var pick: Array = _next_event()
+			if pick.is_empty():
+				break
+			_shop()
+			_rows.append(await _race(str(pick[0]), str(pick[1])))
+			_write(out_path)
+		if "--no-tail" not in OS.get_cmdline_user_args():
+			for id: String in TAIL:
+				_shop()
+				_rows.append(await _race(id, "open"))
+				_write(out_path)
+	_write(out_path)
+	print("CAREER_BOT races=%d blocked=%s districts=%s defences=%d cash=%d rep=%d level=%d errors=%d" % [_rows.size(), str(_blocked),
+		str(GameState.owned_districts()), _defences, GameState.get_cash(), GameState.get_rep(), GameState.get_level(), _err.count])
+	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 else 1)
+
+
+## True when the event's result opens what comes after it: a win for a boss, a podium (2 stars) otherwise.
+static func passed(id: String) -> bool:
+	if EventCatalog.is_boss(id):
+		return int(GameState.career_record(id).get("best_position", 0)) == 1
+	var next: String = EventCatalog.next_id(id)
+	if next == "" or not EventCatalog.unlock_gate(next).is_empty():
+		return GameState.event_stars(id) >= 1  # nothing waits on this result: a finish is enough
+	return GameState.event_stars(id) >= 2
+
+
+## [event id, reason] or [] when the ladder is done (or everything left is blocked).
+func _next_event() -> Array:
+	for d: int in range(1, DistrictCatalog.count() + 1):
+		if GameState.owns_district(d) and DistrictCatalog.under_attack(d):
+			return [DistrictCatalog.boss_id(d), "defence"]
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if EventCatalog.is_open(id) or passed(id) or _blocked.has(id):
+			continue
+		if not GameState.is_event_unlocked(id):
+			if GameState.boss_rep_missing(id) > 0:
+				return [_best_paying(), "rep for " + id]
+			continue  # behind a blocked event
+		var n: int = int(_tries.get(id, 0))
+		if n >= TRIES_MAX:
+			_blocked.append(id)
+			continue
+		var g: int = int(_tries.get("grind:" + id, 0))
+		if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
+			_tries["grind:" + id] = g + 1
+			return [_best_paying(), "cash for " + id]
+		_tries[id] = n + 1
+		return [id, "ladder"]
+	return []
+
+
+## The race to replay for cash or reputation: the unlocked race the bot can expect the most cash from, going by its
+## own best finish there (an open race it has not tried counts as a second place). A player does the same: the open
+## first race pays a win every time, a later race where the car finishes fifth pays nothing.
+func _best_paying() -> String:
+	var best: String = EventCatalog.id_at(0)
+	var best_cash: float = -1.0
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if EventCatalog.is_pursuit(id) or EventCatalog.mode_of(id) != RaceConfig.MODE_RACE or EventCatalog.is_time_event(id) or not GameState.is_event_unlocked(id):
+			continue
+		var place: int = int(GameState.career_record(id).get("best_position", 0))
+		if place == 0:
+			place = 2 if EventCatalog.is_open(id) else 99
+		var cash: float = EventCatalog.reward_multiplier(id) * float(GameState.REWARD_CASH[place - 1]) if place <= GameState.REWARD_CASH.size() else 0.0
+		if cash > best_cash:
+			best_cash = cash
+			best = id
+	return best
+
+
+static func _top(id: String) -> float:
+	var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+	return spec.top_speed_kmh if spec != null else 0.0
+
+
+## Buy a clearly faster car when the cash and reputation allow it, drive the fastest owned car, then upgrade it.
+func _shop() -> void:
+	var cur: String = GameState.get_selected_car()
+	var buy: String = ""
+	for id: String in CarCatalog.available_ids():
+		if not GameState.has_car(id) and CarCatalog.rep_needed(id) <= GameState.get_rep() and CarCatalog.price(id) <= GameState.get_cash() \
+				and _top(id) >= _top(cur) + FASTER_KMH and (buy == "" or _top(id) > _top(buy)):
+			buy = id
+	if buy != "":
+		GameState.buy_car(buy, CarCatalog.price(buy))
+	for id: String in CarCatalog.available_ids():
+		if GameState.has_car(id) and _top(id) > _top(GameState.get_selected_car()):
+			GameState.select_car(id)
+	cur = GameState.get_selected_car()
+	# Saving rule: while a clearly faster car is within the player's reputation, the cash is kept for it (upgrades on
+	# the old car starved the next purchase in the first runs and the bot sat in fifth place with no income).
+	for id: String in CarCatalog.available_ids():
+		if not GameState.has_car(id) and CarCatalog.rep_needed(id) <= GameState.get_rep() and _top(id) >= _top(cur) + FASTER_KMH:
+			return
+	while true:
+		var part: String = ""
+		for p: String in GameState.UPGRADE_PARTS:
+			var lvl: int = GameState.get_upgrade_level(cur, p)
+			if lvl < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade_cost(p, lvl) <= GameState.get_cash() \
+					and (part == "" or GameState.upgrade_cost(p, lvl) < GameState.upgrade_cost(part, GameState.get_upgrade_level(cur, part))):
+				part = p
+		if part == "" or not GameState.upgrade(cur, part):
+			break
+
+
+func _race(id: String, why: String) -> Dictionary:
+	var cfg: RaceConfig = EventCatalog.config_for(id)
+	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
+		"pursuit": EventCatalog.is_pursuit(id), "position": 0, "stars": 0, "time_s": 0.0, "score": 0.0, "finished": false, "busted": false}
+	var defence: bool = why == "defence"
+	if cfg == null:
+		row["error"] = "no config"
+		return row
+	cfg.autopilot = true
+	cfg.autopilot_skill = _skill
+	var err0: int = _err.count
+	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
+	scene.config = cfg
+	get_tree().root.add_child(scene)
+	for i: int in 600:
+		if scene.race != null and scene.player != null:
+			break
+		await get_tree().physics_frame
+	if scene.race == null:
+		row["error"] = "race did not build"
+		scene.queue_free()
+		return row
+	if cfg.mode == RaceConfig.MODE_DRIFT:
+		var da := DriftAssist.new()
+		da.car = scene.player
+		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
+		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
+		scene.player.add_child(da)
+	row["field"] = scene.cars.size()
+	var last: Dictionary = {}
+	var seen_stuck: Dictionary = {}
+	var stuck_at: Array = []
+	var teleports: int = 0
+	var player_resets: int = 0
+	var cap: int = int((float(cfg.laps) * SECONDS_PER_LAP_CAP + maxf(cfg.time_limit_s, float(EventCatalog.find(id).get("survive_s", 0.0))) + 60.0) * 60.0)
+	var frames: int = 0
+	while frames < cap and scene.race.state != RaceManager.State.FINISHED and not scene._pursuit_busted:
+		await get_tree().physics_frame
+		frames += 1
+		if scene.race.state != RaceManager.State.RACING:
+			continue
+		for car: ArcadeCar in scene.cars:
+			if not is_instance_valid(car):
+				continue
+			var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):  # where on the lap, how fast, which car
+				seen_stuck[car] = ai.stuck_count
+				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1)])
+			var p: Vector3 = car.global_position
+			if last.has(car) and p.distance_to(last[car]) > TELEPORT_M:
+				teleports += 1
+				if car == scene.player:
+					player_resets += 1
+			last[car] = p
+	for i: int in 20:
+		await get_tree().physics_frame
+	row["frames"] = frames
+	row["finished"] = scene.race.state == RaceManager.State.FINISHED
+	row["busted"] = scene._pursuit_busted
+	for r: Dictionary in scene.last_results:
+		if bool(r.get("is_player", false)):
+			row["position"] = int(r.get("position", 0))
+			row["time_s"] = snappedf(float(r.get("total_time", 0.0)), 0.01)
+			row["score"] = snappedf(float(r.get("score", 0.0)), 0.1)
+	row["stars"] = EventCatalog.stars_for(id, float(row["time_s"]), int(row["position"]), float(row["score"])) if bool(row["finished"]) and not bool(row["busted"]) else 0
+	var stuck: int = 0
+	var stuck_by: Dictionary = {}  # car model -> recoveries: which cars wedge
+	for car: ArcadeCar in scene.cars:
+		var d: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver if is_instance_valid(car) else null
+		if d != null:
+			stuck += d.stuck_count
+			if d.stuck_count > 0:
+				var key: String = ("player " if car == scene.player else "") + car.spec.display_name
+				stuck_by[key] = int(stuck_by.get(key, 0)) + d.stuck_count
+	row["stuck_by"] = stuck_by
+	row["stuck_at"] = stuck_at  # [car, lap offset m, km/h, race time s]
+	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
+	row["stuck"] = stuck
+	row["teleports"] = teleports
+	row["player_resets"] = player_resets
+	row["traffic_hits"] = int(traffic.get("hit_count")) if traffic != null else -1
+	row["script_errors"] = _err.count - err0
+	if _err.count > err0:
+		row["last_error"] = _err.last
+	row["cash"] = GameState.get_cash()
+	row["rep"] = GameState.get_rep()
+	row["level"] = GameState.get_level()
+	row["districts"] = GameState.owned_districts().duplicate()
+	row["passed"] = passed(id)
+	if defence:
+		_defences += 1
+		row["defended"] = GameState.owns_district(DistrictCatalog.of_boss(id))
+	print("BOT %3d %-24s %-18s car=%-16s pos=%d/%d stars=%d t=%.1f stuck=%d tp=%d hits=%d err=%d cash=%d rep=%d%s" % [int(row["n"]), id, why, str(row["car"]),
+		int(row["position"]), int(row["field"]), int(row["stars"]), float(row["time_s"]), stuck, teleports, int(row["traffic_hits"]), int(row["script_errors"]),
+		int(row["cash"]), int(row["rep"]), ("" if bool(row["finished"]) else (" BUSTED" if bool(row["busted"]) else " NOT FINISHED")) + ((" " + str(stuck_by)) if not stuck_by.is_empty() else "")])
+	scene.queue_free()
+	for i: int in 10:
+		await get_tree().physics_frame
+	return row
+
+
+func _write(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "defences": _defences, "errors": _err.count,
+		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
+		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
+	f.close()

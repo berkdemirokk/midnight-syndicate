@@ -78,6 +78,9 @@ var _cash_val: HudText
 var _rep_val: HudText
 var _best_tag: HudText  ## NEW BEST, shown when the record improved
 var _xp_tag: HudText  ## XP earned and the player level, under the REP value
+var _lvl_moved: bool = false  ## the XP line was wider than the panel (phone layout): LEVEL UP went to the subtitle
+var _xp_full: String = ""  ## the whole XP line (xp_text)
+var _xp_short: String = ""  ## the XP line without the LEVEL UP prefix
 var _row_paint: Array[Color] = []  ## per result row: the car's paint colour for its chip
 var _all_texts: Array[HudText] = []  ## sorted by pixel size, the order HudText.paint needs
 var _next_btn: Button
@@ -306,7 +309,7 @@ static func conquest_text(rewards: Dictionary) -> String:
 
 
 func get_xp_text() -> String:
-	return _xp_tag.text
+	return _xp_full
 
 
 func get_subtitle_text() -> String:
@@ -345,7 +348,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_sort_texts()
 	_count_rewards(int(rewards.get("cash", 0)), int(rewards.get("rep", 0)))
 	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
-	_xp_tag.set_text(xp_text(rewards))
+	_xp_full = xp_text(rewards)
+	_xp_short = xp_text(rewards.merged({"level_up": false}, true))
+	_xp_tag.set_text(_xp_full)
+	_lvl_moved = false
 	_xp_tag.color = MSTheme.GOLD if bool(rewards.get("level_up", false)) else MSTheme.TITANIUM
 	if int(rewards.get("conquered", 0)) > 0:
 		_subtitle.set_text(conquest_text(rewards))
@@ -611,6 +617,13 @@ func _paint_board(c: Control) -> void:
 	_rep_caption.pos = Vector2(rx, ry)
 	ry += _rep_caption.height() + sep
 	_rep_val.pos = Vector2(rx, ry)
+	# The XP line under the REP value. On the phone layout the panel is narrow and short (seen in the 2868x1320 store
+	# frame: the line ran past the panel and the stars sat on it): LEVEL UP then moves to the subtitle under the title,
+	# and when the text block reaches the star row the stars move up beside the place.
+	if _xp_full != _xp_short and not _lvl_moved and _xp_tag.width() > rewards.end.x - MSTheme.BUTTON_PAD_X - rx:
+		_lvl_moved = true
+		_xp_tag.set_text(_xp_short)
+		_subtitle.set_text("%s  ·  %s" % [_subtitle.text, I18n.t("results.level_up")])
 	_xp_tag.pos = Vector2(rx, ry + _rep_val.height() + sep)
 	# NEW BEST sits on the REP caption row, right of it: no extra height, so it never lands on the stars below.
 	_best_tag.pos = Vector2(rx + _rep_caption.width() + float(MSTheme.GRID_PX) * 2.0, _rep_caption.pos.y + (_rep_caption.height() - _best_tag.height()) * 0.5)
@@ -618,6 +631,10 @@ func _paint_board(c: Control) -> void:
 	var star_step: float = STAR_STEP * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
 	var star_y: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - star_r * 1.5
 	var star_right: float = rx + star_step * 2.0 + star_r * 2.0
+	var text_bottom: float = (_xp_tag.pos.y + _xp_tag.height()) if _xp_tag.text != "" else _rep_val.pos.y + _rep_val.height()
+	if text_bottom > star_y - star_r - sep:
+		star_y = _hero_pos.pos.y + _hero_pos.height() * 0.5
+		star_right = rewards.end.x - MSTheme.BUTTON_PAD_X * 1.5
 
 	# Pass 1: rects.
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, _dim_alpha))
