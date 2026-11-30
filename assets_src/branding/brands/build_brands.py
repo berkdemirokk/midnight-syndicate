@@ -306,23 +306,13 @@ def word_ashcombe(b):
 
 
 def word_gallatin(b):
-    # American bold block slab: condensed heavy letters stretched wide with slab feet.
+    # American bold block letters: Anton, condensed heavy, stretched wide, with a red bar underneath.
     f = Face("Anton-Regular.ttf")
-    sr = {"A": ["bL", "bR"], "L": ["tl"], "I": ["bc", "tc"],
-          "N": ["bl", "br", "tl", "tr"]}
-    ds, ex, w = typeset(f, "GALLATIN", xs=1.28, track=125, serifs=sr, sw=1.8, sh=.3)
+    ds, ex, w = typeset(f, "GALLATIN", xs=1.30, track=60)
     cap = f.cap * 1000 / f.upm
-    ox = 0.0
-    for ch in "GALLATIN":
-        g = f.gs[f.cmap[ord(ch)]]
-        if ch == "L":
-            b0 = f.bounds(ch, 1.28)
-            sc = 1000 / f.upm
-            ex.append('<rect x="%s" y="%s" width="%s" height="%s"/>' % (fmt(ox + b0[0] * sc), fmt(-f.stem(1.28) * sc * .62), fmt((b0[2] - b0[0]) * sc + 70), fmt(f.stem(1.28) * sc * .62)))
-        ox += g.width * 1.28 * sc if False else g.width * 1.28 * 1000 / f.upm + 95
-    body = ('<g fill="%s" stroke="%s" stroke-width="4" stroke-linejoin="miter">%s%s</g>'
-            % (LIGHT, LIGHT, "".join('<path d="%s"/>' % d for d in ds), "".join(ex)))
-    return pack(body, (-6, -cap - 5, w + 80, 5), pad=14)
+    body = '<g fill="%s">%s</g>' % (LIGHT, "".join('<path d="%s"/>' % d for d in ds))
+    body += '<rect x="0" y="34" width="%s" height="22" fill="#E02E28"/>' % fmt(w)
+    return pack(body, (0, -cap, w, 56), pad=14)
 
 
 # --- hand-drawn stroke letters (cap height 100, stroke 18)
