@@ -93,6 +93,7 @@ var _tries: Dictionary = {}
 var _blocked: Array[String] = []
 var _skill: float = 0.97
 var _defences: int = 0
+var _probe: bool = false
 var _telemetry: bool = false  ## --telemetry: per-frame state for the 5 s before each stuck reset, in row["telemetry"]
 var _fixed_car: String = ""  ## --car=<id>: that car drives every race (comparable counts), shop off
 
@@ -122,6 +123,7 @@ func _run() -> void:
 	GameState.set_onboarded()
 	_fixed_car = _arg("--car=", "")
 	_telemetry = "--telemetry" in OS.get_cmdline_user_args()
+	_probe = "--probe" in OS.get_cmdline_user_args()
 	if _fixed_car != "":
 		GameState.own_car(_fixed_car)
 		GameState.select_car(_fixed_car)
@@ -299,6 +301,7 @@ func _race(id: String, why: String) -> Dictionary:
 	var teleport_at: Array = []
 	var tele: Dictionary = {}  ## car -> ring of per-frame telemetry (--telemetry): the 5 s before a reset
 	var tele_dump: Array = []
+	var probe: Dictionary = {}  ## --probe: per car frames, held, full throttle, braking, mean km/h, nitro, at top speed
 	var impacts: Array = []
 	var prev_kmh: Dictionary = {}
 	var lane_err: Dictionary = {}  ## car model -> [sum of squared lane error, samples]
@@ -321,6 +324,26 @@ func _race(id: String, why: String) -> Dictionary:
 				e[0] = float(e[0]) + (ai._lat_me - ai._lane_cmd) * (ai._lat_me - ai._lane_cmd)
 				e[1] = int(e[1]) + 1
 				lane_err[key] = e
+			if _probe and ai != null:
+				var key2: String = ("player " if car == scene.player else "") + car.spec.display_name
+				var pr: Array = probe.get(key2, [0, 0, 0, 0, 0.0, 0, 0])  # frames, held, full throttle, braking, sum km/h, nitro, over top
+				pr[0] = int(pr[0]) + 1
+				pr[1] = int(pr[1]) + int(ai._held)
+				pr[2] = int(pr[2]) + int(car.input.throttle > 0.99)
+				pr[3] = int(pr[3]) + int(car.input.brake > 0.05)
+				pr[4] = float(pr[4]) + car.speed_kmh
+				pr[5] = int(pr[5]) + int(car.input.nitro)
+				pr[6] = int(pr[6]) + int(car.speed_kmh > car.spec.top_speed_kmh - 3.0)
+				probe[key2] = pr
+				if ai._held and car == scene.player:
+					var why: String = "passing" if ai._pass_side != 0 else ("bend" if absf(ai._zone_curv) >= ai.shift_stop_curvature else ("cooldown" if ai._cooldown_t > 0.0 else ("frozen" if not ai._pass_ok else "noside")))
+					var hb: Dictionary = probe.get("held_why", {})
+					hb[why] = int(hb.get(why, 0)) + 1
+					probe["held_why"] = hb
+					var hs: Dictionary = probe.get("held_s", {})
+					var bucket: String = str(int(ai._last_s / 100.0) * 100)
+					hs[bucket] = int(hs.get(bucket, 0)) + 1
+					probe["held_s"] = hs
 			if _telemetry and ai != null:
 				_tele_push(tele, car, ai, scene.track, scene)
 				_impact_probe(impacts, prev_kmh, car, ai, scene, tele)
@@ -366,6 +389,13 @@ func _race(id: String, why: String) -> Dictionary:
 				var key: String = ("player " if car == scene.player else "") + car.spec.display_name
 				stuck_by[key] = int(stuck_by.get(key, 0)) + d.stuck_count
 	row["stuck_by"] = stuck_by
+	if _probe:
+		for k: String in probe:
+			if k.begins_with("held"):
+				continue
+			var q: Array = probe[k]
+			q[4] = snappedf(float(q[4]) / maxf(float(q[0]), 1.0), 0.1)
+		row["probe"] = probe
 	var rms: Dictionary = {}
 	for key: String in lane_err:
 		var e: Array = lane_err[key]
