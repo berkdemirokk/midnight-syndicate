@@ -19,7 +19,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	tower.setup(track)
 	tower.set_night(1.0 if night else (0.6 if time_of_day_id == "sunset" else 0.0))
 	_dress_square(tower, Settings.get_preset_id() == "low")
-	var rows := PhotoFronts.new()
+	var rows := GalataFronts.new()
 	rows.name = "StreetFronts"
 	world.add_child(rows)
 	rows.setup(track, time_of_day_id)
