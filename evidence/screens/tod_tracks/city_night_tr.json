@@ -8,26 +8,26 @@
   "name": "city_night_tr",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 477,
-    "draw_calls_min": 339,
+    "draw_calls": 485,
+    "draw_calls_min": 331,
     "driver": "vulkan",
-    "fps": 232.104,
-    "frame_ms_avg": 4.308,
-    "frame_ms_p95": 5.464,
-    "frame_ms_p99": 5.722,
+    "fps": 110.567,
+    "frame_ms_avg": 9.044,
+    "frame_ms_p95": 10.778,
+    "frame_ms_p99": 11.012,
     "frames": 60,
-    "objects": 17173,
+    "objects": 18146,
     "os": "Windows",
-    "primitives": 642176,
+    "primitives": 479853,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1061.494,
+    "video_mem_mb": 879.343,
     "viewport_size": [
       2868,
       1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/city_night_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/tod_tracks/city_night_tr.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

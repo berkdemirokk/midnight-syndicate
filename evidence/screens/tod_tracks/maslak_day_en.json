@@ -3,31 +3,31 @@
     2868,
     1320
   ],
-  "luma_max": 0.997,
+  "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "maslak_day_en",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 335,
-    "draw_calls_min": 310,
+    "draw_calls": 357,
+    "draw_calls_min": 328,
     "driver": "vulkan",
-    "fps": 264.089,
-    "frame_ms_avg": 3.787,
-    "frame_ms_p95": 4.769,
-    "frame_ms_p99": 4.95,
+    "fps": 117.313,
+    "frame_ms_avg": 8.524,
+    "frame_ms_p95": 11.595,
+    "frame_ms_p99": 12.345,
     "frames": 60,
-    "objects": 17611,
+    "objects": 18381,
     "os": "Windows",
-    "primitives": 392009,
+    "primitives": 316314,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1028.793,
+    "video_mem_mb": 864.627,
     "viewport_size": [
       2868,
       1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/maslak_day_en.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/tod_tracks/maslak_day_en.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

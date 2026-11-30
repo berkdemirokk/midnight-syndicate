@@ -11,23 +11,23 @@
     "draw_calls": 188,
     "draw_calls_min": 188,
     "driver": "vulkan",
-    "fps": 2761.922,
-    "frame_ms_avg": 0.362,
-    "frame_ms_p95": 0.529,
-    "frame_ms_p99": 0.732,
+    "fps": 2996.853,
+    "frame_ms_avg": 0.334,
+    "frame_ms_p95": 0.359,
+    "frame_ms_p99": 0.363,
     "frames": 60,
-    "objects": 522,
+    "objects": 524,
     "os": "Windows",
-    "primitives": 5274,
+    "primitives": 5326,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 92.308,
+    "video_mem_mb": 91.352,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ui_records/desktop_1920x1080_en.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/ui_records/desktop_1920x1080_en.png",
   "preset": "high",
   "scenario": "ui_records"
 }

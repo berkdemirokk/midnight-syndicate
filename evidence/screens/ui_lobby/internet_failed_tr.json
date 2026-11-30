@@ -4,30 +4,30 @@
     1080
   ],
   "luma_max": 0.957,
-  "luma_min": 0.027,
+  "luma_min": 0.07,
   "name": "internet_failed_tr",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 29,
-    "draw_calls_min": 29,
+    "draw_calls": 30,
+    "draw_calls_min": 30,
     "driver": "vulkan",
-    "fps": 2790.438,
-    "frame_ms_avg": 0.358,
-    "frame_ms_p95": 0.471,
-    "frame_ms_p99": 2.135,
+    "fps": 2949.128,
+    "frame_ms_avg": 0.339,
+    "frame_ms_p95": 0.407,
+    "frame_ms_p99": 1.083,
     "frames": 60,
-    "objects": 632,
+    "objects": 639,
     "os": "Windows",
-    "primitives": 2664,
+    "primitives": 2026,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 178.493,
+    "video_mem_mb": 156.151,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ad60ef1d4415e1717/evidence/screens/ui_lobby/internet_failed_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/ui_lobby/internet_failed_tr.png",
   "preset": "high",
   "scenario": "ui_lobby"
 }

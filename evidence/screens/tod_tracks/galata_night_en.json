@@ -8,26 +8,26 @@
   "name": "galata_night_en",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 354,
-    "draw_calls_min": 260,
+    "draw_calls": 439,
+    "draw_calls_min": 322,
     "driver": "vulkan",
-    "fps": 237.256,
-    "frame_ms_avg": 4.215,
-    "frame_ms_p95": 5.283,
-    "frame_ms_p99": 5.89,
+    "fps": 112.946,
+    "frame_ms_avg": 8.854,
+    "frame_ms_p95": 10.326,
+    "frame_ms_p99": 18.099,
     "frames": 60,
-    "objects": 15001,
+    "objects": 14683,
     "os": "Windows",
-    "primitives": 388381,
+    "primitives": 515192,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1053.427,
+    "video_mem_mb": 895.754,
     "viewport_size": [
       2868,
       1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/galata_night_en.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/tod_tracks/galata_night_en.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

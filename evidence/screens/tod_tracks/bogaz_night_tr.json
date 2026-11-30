@@ -3,31 +3,31 @@
     2868,
     1320
   ],
-  "luma_max": 0.994,
+  "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "bogaz_night_tr",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 395,
-    "draw_calls_min": 300,
+    "draw_calls": 394,
+    "draw_calls_min": 304,
     "driver": "vulkan",
-    "fps": 221.934,
-    "frame_ms_avg": 4.506,
-    "frame_ms_p95": 5.607,
-    "frame_ms_p99": 6.237,
+    "fps": 82.621,
+    "frame_ms_avg": 12.103,
+    "frame_ms_p95": 10.669,
+    "frame_ms_p99": 206.506,
     "frames": 60,
-    "objects": 17723,
+    "objects": 18586,
     "os": "Windows",
-    "primitives": 413887,
+    "primitives": 411668,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1039.29,
+    "video_mem_mb": 857.654,
     "viewport_size": [
       2868,
       1320
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/bogaz_night_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/tod_tracks/bogaz_night_tr.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

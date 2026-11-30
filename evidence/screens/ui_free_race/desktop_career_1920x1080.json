@@ -4,30 +4,30 @@
     1080
   ],
   "luma_max": 0.957,
-  "luma_min": 0.003,
+  "luma_min": 0.005,
   "name": "desktop_career_1920x1080",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 100,
-    "draw_calls_min": 100,
+    "draw_calls": 102,
+    "draw_calls_min": 102,
     "driver": "vulkan",
-    "fps": 3210.445,
-    "frame_ms_avg": 0.311,
-    "frame_ms_p95": 0.342,
-    "frame_ms_p99": 0.371,
+    "fps": 3037.206,
+    "frame_ms_avg": 0.329,
+    "frame_ms_p95": 0.356,
+    "frame_ms_p99": 0.375,
     "frames": 60,
-    "objects": 825,
+    "objects": 834,
     "os": "Windows",
-    "primitives": 3536,
+    "primitives": 3574,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 54.675,
+    "video_mem_mb": 47.176,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ui_free_race/desktop_career_1920x1080.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/ui_free_race/desktop_career_1920x1080.png",
   "preset": "high",
   "scenario": "ui_free_race"
 }

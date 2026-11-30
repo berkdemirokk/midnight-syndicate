@@ -11,10 +11,10 @@
     "draw_calls": 20,
     "draw_calls_min": 20,
     "driver": "vulkan",
-    "fps": 2688.774,
-    "frame_ms_avg": 0.372,
-    "frame_ms_p95": 0.526,
-    "frame_ms_p99": 0.708,
+    "fps": 2992.071,
+    "frame_ms_avg": 0.334,
+    "frame_ms_p95": 0.36,
+    "frame_ms_p99": 0.415,
     "frames": 60,
     "objects": 73,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_pause/desktop_1920x1080.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/ui_pause/desktop_1920x1080.png",
   "preset": "high",
   "scenario": "ui_pause"
 }

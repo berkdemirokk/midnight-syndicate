@@ -8,26 +8,26 @@
   "name": "join_tr",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 27,
-    "draw_calls_min": 27,
+    "draw_calls": 28,
+    "draw_calls_min": 28,
     "driver": "vulkan",
-    "fps": 2762.94,
-    "frame_ms_avg": 0.362,
-    "frame_ms_p95": 0.434,
-    "frame_ms_p99": 1.971,
+    "fps": 2910.079,
+    "frame_ms_avg": 0.344,
+    "frame_ms_p95": 0.344,
+    "frame_ms_p99": 1.217,
     "frames": 60,
-    "objects": 419,
+    "objects": 426,
     "os": "Windows",
-    "primitives": 2170,
+    "primitives": 1532,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 157.048,
+    "video_mem_mb": 134.711,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ad60ef1d4415e1717/evidence/screens/ui_lobby/join_tr.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/ui_lobby/join_tr.png",
   "preset": "high",
   "scenario": "ui_lobby"
 }

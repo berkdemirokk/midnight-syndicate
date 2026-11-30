@@ -3,31 +3,31 @@
     1920,
     1080
   ],
-  "luma_max": 0.957,
+  "luma_max": 0.973,
   "luma_min": 0.0,
   "name": "rear34_en",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 232,
-    "draw_calls_min": 232,
+    "draw_calls": 241,
+    "draw_calls_min": 241,
     "driver": "vulkan",
-    "fps": 1093.294,
-    "frame_ms_avg": 0.915,
-    "frame_ms_p95": 0.934,
-    "frame_ms_p99": 0.954,
+    "fps": 632.158,
+    "frame_ms_avg": 1.582,
+    "frame_ms_p95": 3.315,
+    "frame_ms_p99": 5.201,
     "frames": 60,
-    "objects": 682,
+    "objects": 664,
     "os": "Windows",
-    "primitives": 266982,
+    "primitives": 184594,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 515.696,
+    "video_mem_mb": 530.501,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/garage/rear34_en.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-adb825b41101931b2/evidence/screens/garage/rear34_en.png",
   "preset": "high",
   "scenario": "garage"
 }
