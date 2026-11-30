@@ -1,0 +1,4847 @@
+{
+ "blocked": [],
+ "cars_owned": 5,
+ "cash": 1146140,
+ "defences": 11,
+ "districts": [
+  1,
+  3
+ ],
+ "errors": 0,
+ "level": 17,
+ "rep": 16094,
+ "rows": [
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 6880,
+   "districts": [],
+   "event": "wharf_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 5362,
+   "level": 1,
+   "mode": "race",
+   "n": 1,
+   "passed": true,
+   "player_resets": 2,
+   "position": 2,
+   "pursuit": false,
+   "rep": 60,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Noctra Sable R",
+     983,
+     0,
+     32.9
+    ],
+    [
+     "Noctra Sable R",
+     1031,
+     33,
+     37.3
+    ],
+    [
+     "Noctra Sable R",
+     63,
+     2,
+     81.4
+    ]
+   ],
+   "stuck_by": {
+    "player Noctra Sable R": 3
+   },
+   "teleports": 2,
+   "time_s": 76.7,
+   "traffic_hits": 11,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 19420,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 10277,
+   "level": 2,
+   "mode": "race",
+   "n": 2,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 190,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 13,
+   "stuck_at": [
+    [
+     "Arden Bruiser",
+     697,
+     0,
+     30.0
+    ],
+    [
+     "Noctra Sable R",
+     690,
+     0,
+     33.1
+    ],
+    [
+     "Arden Bruiser",
+     1083,
+     4,
+     47.0
+    ],
+    [
+     "Arden Bruiser",
+     1283,
+     0,
+     54.7
+    ],
+    [
+     "Arden Havoc",
+     2058,
+     1,
+     74.2
+    ],
+    [
+     "Noctra Sable R",
+     1850,
+     56,
+     75.0
+    ],
+    [
+     "Arden Ramjet",
+     2111,
+     0,
+     79.9
+    ],
+    [
+     "Arden Shaker",
+     921,
+     0,
+     119.4
+    ],
+    [
+     "Arden Bruiser",
+     1208,
+     0,
+     148.7
+    ],
+    [
+     "Arden Bruiser",
+     1200,
+     30,
+     153.2
+    ],
+    [
+     "Arden Bruiser",
+     1207,
+     0,
+     155.3
+    ],
+    [
+     "Arden Havoc",
+     2131,
+     1,
+     162.0
+    ],
+    [
+     "Arden Ramjet",
+     2081,
+     14,
+     163.1
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 6,
+    "Arden Havoc": 2,
+    "Arden Ramjet": 2,
+    "Arden Shaker": 1,
+    "player Noctra Sable R": 2
+   },
+   "teleports": 2,
+   "time_s": 151.75,
+   "traffic_hits": 18,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 11180,
+   "districts": [],
+   "event": "midnight_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 4055,
+   "level": 2,
+   "mode": "race",
+   "n": 3,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 310,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 63.05,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 27660,
+   "districts": [
+    1
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8693,
+   "level": 3,
+   "mode": "race",
+   "n": 4,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 470,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Arden Havoc",
+     1234,
+     0,
+     41.6
+    ],
+    [
+     "Arden Havoc",
+     1245,
+     0,
+     124.9
+    ]
+   ],
+   "stuck_by": {
+    "Arden Havoc": 2
+   },
+   "teleports": 1,
+   "time_s": 125.35,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "arden_havoc",
+   "cash": 15220,
+   "districts": [
+    1
+   ],
+   "event": "harbour_run",
+   "field": 6,
+   "finished": true,
+   "frames": 14265,
+   "level": 3,
+   "mode": "race",
+   "n": 5,
+   "passed": true,
+   "player_resets": 1,
+   "position": 2,
+   "pursuit": false,
+   "rep": 590,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 11,
+   "stuck_at": [
+    [
+     "Arden Shaker",
+     400,
+     0,
+     12.7
+    ],
+    [
+     "Noctra Meridian",
+     455,
+     0,
+     15.8
+    ],
+    [
+     "Arden Bruiser",
+     473,
+     28,
+     16.0
+    ],
+    [
+     "Arden Bruiser",
+     484,
+     0,
+     18.6
+    ],
+    [
+     "Arden Bruiser",
+     731,
+     8,
+     35.8
+    ],
+    [
+     "Arden Havoc",
+     1228,
+     1,
+     40.5
+    ],
+    [
+     "Noctra Meridian",
+     730,
+     0,
+     41.0
+    ],
+    [
+     "Arden Bruiser",
+     1209,
+     17,
+     60.8
+    ],
+    [
+     "Arden Bruiser",
+     431,
+     13,
+     121.6
+    ],
+    [
+     "Arden Bruiser",
+     739,
+     0,
+     138.2
+    ],
+    [
+     "Arden Bruiser",
+     968,
+     0,
+     153.0
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 7,
+    "Arden Shaker": 1,
+    "Noctra Meridian": 2,
+    "player Arden Havoc": 1
+   },
+   "teleports": 4,
+   "time_s": 218.22,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "arden_havoc",
+   "cash": 23140,
+   "districts": [
+    1
+   ],
+   "event": "syndicate_final",
+   "field": 6,
+   "finished": true,
+   "frames": 13856,
+   "level": 3,
+   "mode": "race",
+   "n": 6,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 680,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Arden Bruiser",
+     504,
+     32,
+     19.1
+    ],
+    [
+     "Arden Bruiser",
+     709,
+     0,
+     33.6
+    ],
+    [
+     "Arden Bruiser",
+     706,
+     0,
+     37.1
+    ],
+    [
+     "Arden Bruiser",
+     1223,
+     35,
+     62.2
+    ],
+    [
+     "Arden Bruiser",
+     683,
+     4,
+     131.7
+    ],
+    [
+     "Kestrel Marten",
+     1420,
+     0,
+     191.6
+    ],
+    [
+     "Arden Shaker",
+     1441,
+     0,
+     192.2
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 5,
+    "Arden Shaker": 1,
+    "Kestrel Marten": 1
+   },
+   "teleports": 5,
+   "time_s": 211.4,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 3456,
+   "districts": [
+    1
+   ],
+   "event": "maslak_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 4227,
+   "level": 4,
+   "mode": "race",
+   "n": 7,
+   "passed": false,
+   "player_resets": 1,
+   "position": 4,
+   "pursuit": false,
+   "rep": 712,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Kestrel Marten",
+     1617,
+     13,
+     42.0
+    ]
+   ],
+   "stuck_by": {
+    "player Kestrel Marten": 1
+   },
+   "teleports": 1,
+   "time_s": 65.92,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 9204,
+   "districts": [
+    1
+   ],
+   "event": "maslak_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 4858,
+   "level": 4,
+   "mode": "race",
+   "n": 8,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 808,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Arden Havoc",
+     825,
+     0,
+     24.5
+    ],
+    [
+     "Kestrel Marten",
+     970,
+     0,
+     29.8
+    ],
+    [
+     "Arden Shaker",
+     968,
+     0,
+     30.1
+    ]
+   ],
+   "stuck_by": {
+    "Arden Havoc": 1,
+    "Arden Shaker": 1,
+    "player Kestrel Marten": 1
+   },
+   "teleports": 2,
+   "time_s": 73.9,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 4184,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 8570,
+   "level": 5,
+   "mode": "race",
+   "n": 9,
+   "passed": false,
+   "player_resets": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 843,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Kestrel Marten",
+     438,
+     0,
+     12.3
+    ],
+    [
+     "Noctra Azure",
+     777,
+     1,
+     17.3
+    ],
+    [
+     "Arden Havoc",
+     767,
+     13,
+     20.8
+    ],
+    [
+     "Kestrel GT",
+     865,
+     0,
+     21.2
+    ],
+    [
+     "Kestrel GT",
+     898,
+     0,
+     27.1
+    ],
+    [
+     "Arden Havoc",
+     928,
+     49,
+     33.9
+    ],
+    [
+     "Arden Bruiser",
+     354,
+     29,
+     80.9
+    ],
+    [
+     "Arden Bruiser",
+     361,
+     0,
+     82.4
+    ],
+    [
+     "Arden Bruiser",
+     668,
+     1,
+     94.8
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 3,
+    "Arden Havoc": 2,
+    "Kestrel GT": 2,
+    "Noctra Azure": 1,
+    "player Kestrel Marten": 1
+   },
+   "teleports": 1,
+   "time_s": 123.3,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 20264,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 7483,
+   "level": 5,
+   "mode": "race",
+   "n": 10,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 1053,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Arden Bruiser",
+     1846,
+     0,
+     47.0
+    ],
+    [
+     "Arden Bruiser",
+     1844,
+     0,
+     50.5
+    ],
+    [
+     "Kestrel Lynx",
+     1018,
+     53,
+     74.9
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 2,
+    "Kestrel Lynx": 1
+   },
+   "teleports": 0,
+   "time_s": 105.17,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 5784,
+   "districts": [
+    1
+   ],
+   "event": "maslak_night",
+   "field": 6,
+   "finished": true,
+   "frames": 8914,
+   "level": 5,
+   "mode": "race",
+   "n": 11,
+   "passed": false,
+   "player_resets": 1,
+   "position": 4,
+   "pursuit": false,
+   "rep": 1093,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 6,
+   "stuck_at": [
+    [
+     "Arden Havoc",
+     612,
+     0,
+     17.4
+    ],
+    [
+     "Kestrel Marten",
+     938,
+     13,
+     30.6
+    ],
+    [
+     "Arden Bruiser",
+     973,
+     0,
+     31.2
+    ],
+    [
+     "Arden Bruiser",
+     487,
+     0,
+     89.4
+    ],
+    [
+     "Arden Bruiser",
+     1140,
+     1,
+     119.4
+    ],
+    [
+     "Arden Bruiser",
+     1784,
+     11,
+     141.6
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 4,
+    "Arden Havoc": 1,
+    "player Kestrel Marten": 1
+   },
+   "teleports": 5,
+   "time_s": 129.03,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 22904,
+   "districts": [
+    1
+   ],
+   "event": "maslak_night",
+   "field": 6,
+   "finished": true,
+   "frames": 8345,
+   "level": 6,
+   "mode": "race",
+   "n": 12,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 1333,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Arden Bruiser",
+     995,
+     23,
+     33.1
+    ],
+    [
+     "Arden Havoc",
+     1399,
+     1,
+     47.3
+    ],
+    [
+     "Arden Havoc",
+     1653,
+     2,
+     61.2
+    ],
+    [
+     "Arden Havoc",
+     1875,
+     27,
+     74.3
+    ],
+    [
+     "Arden Havoc",
+     359,
+     5,
+     103.3
+    ],
+    [
+     "Arden Bruiser",
+     604,
+     23,
+     108.9
+    ],
+    [
+     "Arden Bruiser",
+     1070,
+     25,
+     130.2
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 3,
+    "Arden Havoc": 4
+   },
+   "teleports": 6,
+   "time_s": 119.55,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 49304,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_final",
+   "field": 6,
+   "finished": true,
+   "frames": 10594,
+   "level": 6,
+   "mode": "race",
+   "n": 13,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 1633,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Arden Shaker",
+     985,
+     29,
+     24.5
+    ],
+    [
+     "Noctra Meridian",
+     1342,
+     0,
+     34.8
+    ],
+    [
+     "Kestrel Lynx",
+     1310,
+     24,
+     85.6
+    ],
+    [
+     "Kestrel Lynx",
+     1319,
+     0,
+     87.9
+    ],
+    [
+     "Noctra Meridian",
+     1976,
+     0,
+     117.2
+    ],
+    [
+     "Arden Shaker",
+     1053,
+     0,
+     139.2
+    ],
+    [
+     "Kestrel Lynx",
+     1319,
+     0,
+     144.1
+    ],
+    [
+     "Kestrel Lynx",
+     1324,
+     0,
+     144.6
+    ],
+    [
+     "Noctra Meridian",
+     1418,
+     0,
+     161.3
+    ]
+   ],
+   "stuck_by": {
+    "Arden Shaker": 2,
+    "Kestrel Lynx": 4,
+    "Noctra Meridian": 3
+   },
+   "teleports": 1,
+   "time_s": 157.03,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 18704,
+   "districts": [
+    1
+   ],
+   "event": "maslak_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 3647,
+   "level": 6,
+   "mode": "race",
+   "n": 14,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 1833,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 56.25,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 13804,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3380,
+   "level": 7,
+   "mode": "race",
+   "n": 15,
+   "passed": false,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 1983,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 51.8,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 16604,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3395,
+   "level": 7,
+   "mode": "race",
+   "n": 16,
+   "passed": false,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 2133,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 52.05,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 17384,
+   "defended": true,
+   "districts": [
+    1
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 9002,
+   "level": 7,
+   "mode": "race",
+   "n": 17,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 2293,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 132.15,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 37784,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_final",
+   "field": 6,
+   "finished": true,
+   "frames": 10513,
+   "level": 7,
+   "mode": "race",
+   "n": 18,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 2593,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 10,
+   "stuck_at": [
+    [
+     "Kestrel Marten",
+     1101,
+     40,
+     24.7
+    ],
+    [
+     "Kestrel Lynx",
+     1096,
+     1,
+     26.0
+    ],
+    [
+     "Kestrel Lynx",
+     1544,
+     30,
+     43.2
+    ],
+    [
+     "Kestrel Lynx",
+     1551,
+     0,
+     45.0
+    ],
+    [
+     "Arden Havoc",
+     899,
+     1,
+     75.5
+    ],
+    [
+     "Kestrel Vanta",
+     1181,
+     0,
+     79.1
+    ],
+    [
+     "Noctra Meridian",
+     939,
+     0,
+     81.7
+    ],
+    [
+     "Arden Havoc",
+     952,
+     36,
+     83.1
+    ],
+    [
+     "Arden Havoc",
+     1204,
+     40,
+     96.4
+    ],
+    [
+     "Kestrel Marten",
+     1077,
+     7,
+     139.1
+    ]
+   ],
+   "stuck_by": {
+    "Arden Havoc": 3,
+    "Kestrel Lynx": 3,
+    "Kestrel Marten": 2,
+    "Noctra Meridian": 1,
+    "player Kestrel Vanta": 1
+   },
+   "teleports": 4,
+   "time_s": 155.68,
+   "traffic_hits": -1,
+   "why": "cash for bogaz_duel"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 64184,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_final",
+   "field": 6,
+   "finished": true,
+   "frames": 10098,
+   "level": 8,
+   "mode": "race",
+   "n": 19,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 2893,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Kestrel Marten",
+     866,
+     1,
+     20.2
+    ],
+    [
+     "Arden Shaker",
+     1521,
+     1,
+     36.3
+    ],
+    [
+     "Kestrel Marten",
+     849,
+     1,
+     77.2
+    ],
+    [
+     "Arden Havoc",
+     857,
+     1,
+     77.6
+    ],
+    [
+     "Kestrel Marten",
+     1460,
+     48,
+     96.8
+    ]
+   ],
+   "stuck_by": {
+    "Arden Havoc": 1,
+    "Arden Shaker": 1,
+    "Kestrel Marten": 3
+   },
+   "teleports": 2,
+   "time_s": 148.77,
+   "traffic_hits": -1,
+   "why": "cash for bogaz_duel"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_vanta",
+   "cash": 92184,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3323,
+   "level": 8,
+   "mode": "race",
+   "n": 20,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 3143,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 46.72,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 30384,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "wharf_return",
+   "field": 4,
+   "finished": true,
+   "frames": 9195,
+   "level": 8,
+   "mode": "race",
+   "n": 21,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 3393,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     471,
+     0,
+     14.0
+    ],
+    [
+     "Noctra Azure",
+     451,
+     0,
+     14.1
+    ],
+    [
+     "Kestrel Apex",
+     1415,
+     0,
+     52.4
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 2,
+    "Noctra Azure": 1
+   },
+   "teleports": 2,
+   "time_s": 133.72,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 19424,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "maslak_rush",
+   "field": 4,
+   "finished": true,
+   "frames": 8761,
+   "level": 8,
+   "mode": "race",
+   "n": 22,
+   "passed": true,
+   "player_resets": 2,
+   "position": 2,
+   "pursuit": false,
+   "rep": 3573,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     896,
+     0,
+     25.2
+    ],
+    [
+     "Velmar Fulmen",
+     1562,
+     2,
+     46.3
+    ],
+    [
+     "Kestrel Strike",
+     257,
+     0,
+     69.4
+    ],
+    [
+     "Velmar Fulmen",
+     783,
+     0,
+     89.6
+    ],
+    [
+     "Noctra Azure",
+     888,
+     0,
+     94.6
+    ],
+    [
+     "Velmar Fulmen",
+     1050,
+     26,
+     105.7
+    ],
+    [
+     "Kestrel Apex",
+     1475,
+     0,
+     106.8
+    ],
+    [
+     "Kestrel Strike",
+     1339,
+     48,
+     115.9
+    ],
+    [
+     "Kestrel Apex",
+     1876,
+     1,
+     124.7
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 3,
+    "Kestrel Strike": 2,
+    "Noctra Azure": 1,
+    "player Velmar Fulmen": 3
+   },
+   "teleports": 5,
+   "time_s": 140.15,
+   "traffic_hits": 44,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 28924,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 3122,
+   "level": 8,
+   "mode": "race",
+   "n": 23,
+   "passed": true,
+   "player_resets": 1,
+   "position": 1,
+   "pursuit": false,
+   "rep": 3873,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     593,
+     15,
+     10.0
+    ]
+   ],
+   "stuck_by": {
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 1,
+   "time_s": 47.5,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 51084,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "wharf_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8342,
+   "level": 9,
+   "mode": "race",
+   "n": 24,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 4193,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 128.1,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 84884,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "maslak_endurance",
+   "field": 6,
+   "finished": true,
+   "frames": 10981,
+   "level": 9,
+   "mode": "race",
+   "n": 25,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 4543,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     1426,
+     15,
+     38.4
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 1
+   },
+   "teleports": 1,
+   "time_s": 163.48,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 87964,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_rush",
+   "field": 4,
+   "finished": true,
+   "frames": 11600,
+   "level": 9,
+   "mode": "race",
+   "n": 26,
+   "passed": false,
+   "player_resets": 2,
+   "position": 4,
+   "pursuit": false,
+   "rep": 4578,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 10,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     460,
+     1,
+     10.4
+    ],
+    [
+     "Velmar Fulmen",
+     646,
+     8,
+     13.1
+    ],
+    [
+     "Velmar Fulmen",
+     666,
+     0,
+     15.4
+    ],
+    [
+     "Kestrel Apex",
+     713,
+     0,
+     24.4
+    ],
+    [
+     "Kestrel Strike",
+     1562,
+     0,
+     40.2
+    ],
+    [
+     "Kestrel Strike",
+     1587,
+     1,
+     45.7
+    ],
+    [
+     "Kestrel Apex",
+     1513,
+     36,
+     51.5
+    ],
+    [
+     "Velmar Fulmen",
+     1554,
+     0,
+     98.4
+    ],
+    [
+     "Velmar Fulmen",
+     1389,
+     1,
+     156.8
+    ],
+    [
+     "Velmar Fulmen",
+     1863,
+     0,
+     173.4
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 3,
+    "Kestrel Strike": 2,
+    "player Velmar Fulmen": 5
+   },
+   "teleports": 5,
+   "time_s": 188.8,
+   "traffic_hits": 29,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 106444,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_rush",
+   "field": 4,
+   "finished": true,
+   "frames": 10107,
+   "level": 9,
+   "mode": "race",
+   "n": 27,
+   "passed": true,
+   "player_resets": 5,
+   "position": 2,
+   "pursuit": false,
+   "rep": 4788,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 16,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     460,
+     1,
+     10.4
+    ],
+    [
+     "Velmar Fulmen",
+     646,
+     8,
+     13.1
+    ],
+    [
+     "Velmar Fulmen",
+     666,
+     0,
+     15.4
+    ],
+    [
+     "Kestrel Strike",
+     1347,
+     21,
+     40.2
+    ],
+    [
+     "Velmar Fulmen",
+     1674,
+     0,
+     48.5
+    ],
+    [
+     "Kestrel Strike",
+     1885,
+     0,
+     60.4
+    ],
+    [
+     "Velmar Fulmen",
+     1882,
+     13,
+     63.8
+    ],
+    [
+     "Velmar Fulmen",
+     2171,
+     52,
+     75.7
+    ],
+    [
+     "Kestrel Strike",
+     433,
+     21,
+     88.1
+    ],
+    [
+     "Kestrel Strike",
+     440,
+     0,
+     90.0
+    ],
+    [
+     "Velmar Fulmen",
+     757,
+     48,
+     101.3
+    ],
+    [
+     "Kestrel GT",
+     1082,
+     0,
+     114.7
+    ],
+    [
+     "Kestrel Strike",
+     982,
+     0,
+     115.6
+    ],
+    [
+     "Kestrel GT",
+     1225,
+     0,
+     126.3
+    ],
+    [
+     "Velmar Fulmen",
+     2032,
+     0,
+     149.8
+    ],
+    [
+     "Kestrel GT",
+     2061,
+     7,
+     155.1
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 1,
+    "Kestrel GT": 3,
+    "Kestrel Strike": 5,
+    "player Velmar Fulmen": 7
+   },
+   "teleports": 9,
+   "time_s": 156.3,
+   "traffic_hits": 46,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 145244,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "wharf_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 4108,
+   "level": 10,
+   "mode": "race",
+   "n": 28,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 5138,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 63.93,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 189444,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6779,
+   "level": 10,
+   "mode": "race",
+   "n": 29,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 5538,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 105.87,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 203524,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8737,
+   "level": 10,
+   "mode": "race",
+   "n": 30,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 5698,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 128.0,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 241224,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_blue_hour",
+   "field": 6,
+   "finished": true,
+   "frames": 9596,
+   "level": 10,
+   "mode": "race",
+   "n": 31,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 6098,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     1112,
+     4,
+     25.6
+    ],
+    [
+     "Kestrel Revenant",
+     1094,
+     1,
+     28.3
+    ],
+    [
+     "Noctra Azure",
+     1788,
+     0,
+     39.1
+    ],
+    [
+     "Kestrel Apex",
+     649,
+     5,
+     74.5
+    ],
+    [
+     "Kestrel Strike",
+     1023,
+     13,
+     75.8
+    ],
+    [
+     "Kestrel GT",
+     1094,
+     0,
+     78.4
+    ],
+    [
+     "Kestrel GT",
+     1166,
+     0,
+     86.6
+    ],
+    [
+     "Noctra Azure",
+     1296,
+     0,
+     137.2
+    ],
+    [
+     "Kestrel Revenant",
+     1322,
+     12,
+     138.9
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 2,
+    "Kestrel GT": 2,
+    "Kestrel Revenant": 2,
+    "Kestrel Strike": 1,
+    "Noctra Azure": 2
+   },
+   "teleports": 0,
+   "time_s": 140.4,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 252312,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "wharf_endurance",
+   "field": 6,
+   "finished": true,
+   "frames": 14088,
+   "level": 10,
+   "mode": "race",
+   "n": 32,
+   "passed": true,
+   "player_resets": 1,
+   "position": 3,
+   "pursuit": false,
+   "rep": 6224,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 14,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     908,
+     0,
+     30.8
+    ],
+    [
+     "Noctra Azure",
+     1129,
+     0,
+     38.2
+    ],
+    [
+     "Kestrel Strike",
+     1126,
+     0,
+     41.7
+    ],
+    [
+     "Kestrel Apex",
+     2184,
+     4,
+     74.2
+    ],
+    [
+     "Kestrel Strike",
+     5,
+     0,
+     79.7
+    ],
+    [
+     "Noctra Azure",
+     2180,
+     13,
+     83.8
+    ],
+    [
+     "Kestrel Strike",
+     15,
+     0,
+     152.9
+    ],
+    [
+     "Kestrel Strike",
+     21,
+     0,
+     153.6
+    ],
+    [
+     "Noctra Azure",
+     2182,
+     0,
+     154.3
+    ],
+    [
+     "Kestrel Revenant",
+     1102,
+     0,
+     177.4
+    ],
+    [
+     "Velmar Fulmen",
+     1264,
+     0,
+     183.9
+    ],
+    [
+     "Velmar Fulmen",
+     1265,
+     0,
+     186.4
+    ],
+    [
+     "Kestrel Apex",
+     1261,
+     0,
+     187.8
+    ],
+    [
+     "Kestrel Strike",
+     1055,
+     0,
+     192.3
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 2,
+    "Kestrel Revenant": 1,
+    "Kestrel Strike": 5,
+    "Noctra Azure": 3,
+    "player Velmar Fulmen": 3
+   },
+   "teleports": 6,
+   "time_s": 216.22,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 274312,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3879,
+   "level": 11,
+   "mode": "race",
+   "n": 33,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 6474,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     793,
+     10,
+     16.5
+    ],
+    [
+     "Kestrel GT",
+     1142,
+     6,
+     28.1
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel GT": 1,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 0,
+   "time_s": 51.33,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 274312,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 7836,
+   "level": 11,
+   "mode": "race",
+   "n": 34,
+   "passed": false,
+   "player_resets": 2,
+   "position": 5,
+   "pursuit": false,
+   "rep": 6474,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 4,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     894,
+     2,
+     26.4
+    ],
+    [
+     "Kestrel Revenant",
+     919,
+     0,
+     27.5
+    ],
+    [
+     "Noctra Meridian",
+     1089,
+     30,
+     34.7
+    ],
+    [
+     "Velmar Fulmen",
+     4,
+     29,
+     62.7
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Revenant": 1,
+    "Noctra Meridian": 1,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 4,
+   "time_s": 123.53,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 278096,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 8146,
+   "level": 11,
+   "mode": "race",
+   "n": 35,
+   "passed": false,
+   "player_resets": 2,
+   "position": 4,
+   "pursuit": false,
+   "rep": 6517,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     894,
+     2,
+     26.4
+    ],
+    [
+     "Kestrel Revenant",
+     919,
+     0,
+     27.5
+    ],
+    [
+     "Noctra Meridian",
+     1090,
+     38,
+     34.5
+    ],
+    [
+     "Velmar Fulmen",
+     2243,
+     28,
+     62.8
+    ],
+    [
+     "Noctra Azure",
+     1034,
+     0,
+     99.7
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Revenant": 1,
+    "Noctra Azure": 1,
+    "Noctra Meridian": 1,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 4,
+   "time_s": 123.15,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 313296,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6779,
+   "level": 11,
+   "mode": "race",
+   "n": 36,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 6917,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 105.87,
+   "traffic_hits": -1,
+   "why": "cash for maslak_elite"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 348496,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6779,
+   "level": 11,
+   "mode": "race",
+   "n": 37,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 7317,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 105.87,
+   "traffic_hits": -1,
+   "why": "cash for maslak_elite"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 359848,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 7635,
+   "level": 12,
+   "mode": "race",
+   "n": 38,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 7446,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Kestrel GT",
+     1496,
+     32,
+     47.8
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel GT": 1
+   },
+   "teleports": 1,
+   "time_s": 116.1,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 383608,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_night_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6495,
+   "level": 12,
+   "mode": "race",
+   "n": 39,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 7716,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     761,
+     40,
+     16.2
+    ]
+   ],
+   "stuck_by": {
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 0,
+   "time_s": 103.72,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 423208,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "wharf_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 8782,
+   "level": 12,
+   "mode": "race",
+   "n": 40,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 8166,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Kestrel Strike",
+     1361,
+     0,
+     42.9
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Strike": 1
+   },
+   "teleports": 0,
+   "time_s": 134.22,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 464568,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_master",
+   "field": 6,
+   "finished": true,
+   "frames": 11097,
+   "level": 12,
+   "mode": "race",
+   "n": 41,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 8636,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Noctra Azure",
+     612,
+     0,
+     16.7
+    ],
+    [
+     "Kestrel Revenant",
+     783,
+     0,
+     79.6
+    ],
+    [
+     "Kestrel Vanta",
+     852,
+     0,
+     86.6
+    ],
+    [
+     "Kestrel GT",
+     877,
+     1,
+     88.2
+    ],
+    [
+     "Kestrel Revenant",
+     876,
+     16,
+     88.5
+    ],
+    [
+     "Kestrel Vanta",
+     852,
+     0,
+     88.8
+    ],
+    [
+     "Kestrel Revenant",
+     1730,
+     0,
+     114.8
+    ],
+    [
+     "Kestrel GT",
+     1741,
+     0,
+     115.3
+    ],
+    [
+     "Kestrel Revenant",
+     608,
+     0,
+     149.3
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel GT": 2,
+    "Kestrel Revenant": 4,
+    "Kestrel Vanta": 2,
+    "Noctra Azure": 1
+   },
+   "teleports": 7,
+   "time_s": 165.42,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 499768,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6779,
+   "level": 13,
+   "mode": "race",
+   "n": 42,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 9036,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 105.87,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 513848,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8737,
+   "level": 13,
+   "mode": "race",
+   "n": 43,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 9196,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 128.0,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 518072,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_master",
+   "field": 6,
+   "finished": true,
+   "frames": 10519,
+   "level": 13,
+   "mode": "race",
+   "n": 44,
+   "passed": false,
+   "player_resets": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 9244,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 4,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     273,
+     0,
+     59.6
+    ],
+    [
+     "Kestrel Strike",
+     1019,
+     27,
+     80.2
+    ],
+    [
+     "Kestrel Strike",
+     1028,
+     0,
+     82.4
+    ],
+    [
+     "Kestrel Strike",
+     1261,
+     40,
+     146.6
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Strike": 3,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 0,
+   "time_s": 155.78,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 518072,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_master",
+   "field": 6,
+   "finished": true,
+   "frames": 10877,
+   "level": 13,
+   "mode": "race",
+   "n": 45,
+   "passed": false,
+   "player_resets": 1,
+   "position": 5,
+   "pursuit": false,
+   "rep": 9244,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Kestrel Vanta",
+     922,
+     0,
+     22.5
+    ],
+    [
+     "Velmar Fulmen",
+     1003,
+     1,
+     25.6
+    ],
+    [
+     "Noctra Meridian",
+     1021,
+     0,
+     26.3
+    ],
+    [
+     "Kestrel Vanta",
+     1051,
+     0,
+     32.6
+    ],
+    [
+     "Kestrel GT",
+     113,
+     37,
+     52.7
+    ],
+    [
+     "Kestrel Vanta",
+     1820,
+     0,
+     55.4
+    ],
+    [
+     "Kestrel Strike",
+     1131,
+     51,
+     83.8
+    ],
+    [
+     "Velmar Fulmen",
+     1120,
+     0,
+     88.9
+    ],
+    [
+     "Kestrel Vanta",
+     1530,
+     0,
+     157.2
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel GT": 1,
+    "Kestrel Strike": 1,
+    "Kestrel Vanta": 4,
+    "Noctra Meridian": 1,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 3,
+   "time_s": 168.03,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 531272,
+   "defended": false,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3413,
+   "level": 13,
+   "mode": "race",
+   "n": 46,
+   "passed": true,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 9394,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 52.35,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 543680,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "maslak_master",
+   "field": 6,
+   "finished": true,
+   "frames": 11059,
+   "level": 13,
+   "mode": "race",
+   "n": 47,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 9535,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Noctra Azure",
+     612,
+     0,
+     16.7
+    ],
+    [
+     "Noctra Meridian",
+     2098,
+     0,
+     112.7
+    ]
+   ],
+   "stuck_by": {
+    "Noctra Azure": 1,
+    "Noctra Meridian": 1
+   },
+   "teleports": 2,
+   "time_s": 168.55,
+   "traffic_hits": -1,
+   "why": "cash for bogaz_master"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 556088,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "maslak_master",
+   "field": 6,
+   "finished": true,
+   "frames": 11485,
+   "level": 13,
+   "mode": "race",
+   "n": 48,
+   "passed": true,
+   "player_resets": 1,
+   "position": 3,
+   "pursuit": false,
+   "rep": 9676,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Noctra Azure",
+     612,
+     0,
+     16.7
+    ],
+    [
+     "Noctra Meridian",
+     883,
+     1,
+     141.4
+    ],
+    [
+     "Noctra Azure",
+     886,
+     0,
+     141.5
+    ],
+    [
+     "Noctra Meridian",
+     890,
+     0,
+     144.6
+    ],
+    [
+     "Velmar Fulmen",
+     1608,
+     42,
+     151.1
+    ]
+   ],
+   "stuck_by": {
+    "Noctra Azure": 2,
+    "Noctra Meridian": 2,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 4,
+   "time_s": 171.88,
+   "traffic_hits": -1,
+   "why": "cash for bogaz_master"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 568760,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "bogaz_master",
+   "field": 6,
+   "finished": true,
+   "frames": 10454,
+   "level": 14,
+   "mode": "race",
+   "n": 49,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 9820,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Kestrel Strike",
+     899,
+     1,
+     23.3
+    ],
+    [
+     "Velmar Fulmen",
+     1654,
+     82,
+     37.8
+    ],
+    [
+     "Kestrel GT",
+     1403,
+     0,
+     84.2
+    ],
+    [
+     "Kestrel Vanta",
+     1567,
+     43,
+     148.0
+    ],
+    [
+     "Noctra Meridian",
+     1585,
+     9,
+     152.8
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel GT": 1,
+    "Kestrel Strike": 1,
+    "Kestrel Vanta": 1,
+    "Noctra Meridian": 1,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 1,
+   "time_s": 165.02,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 612760,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "wharf_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 12981,
+   "level": 14,
+   "mode": "race",
+   "n": 50,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 10320,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Noctra Meridian",
+     503,
+     17,
+     15.4
+    ],
+    [
+     "Noctra Meridian",
+     503,
+     0,
+     19.0
+    ],
+    [
+     "Noctra Meridian",
+     63,
+     26,
+     78.5
+    ],
+    [
+     "Noctra Meridian",
+     70,
+     0,
+     81.1
+    ],
+    [
+     "Velmar Fulmen",
+     417,
+     1,
+     208.4
+    ]
+   ],
+   "stuck_by": {
+    "Noctra Meridian": 4,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 2,
+   "time_s": 196.82,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 617600,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 10907,
+   "level": 14,
+   "mode": "race",
+   "n": 51,
+   "passed": false,
+   "player_resets": 1,
+   "position": 4,
+   "pursuit": false,
+   "rep": 10375,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 10,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     1169,
+     22,
+     28.2
+    ],
+    [
+     "Kestrel Vanta",
+     1562,
+     0,
+     35.5
+    ],
+    [
+     "Kestrel Vanta",
+     1866,
+     4,
+     50.5
+    ],
+    [
+     "Velmar Fulmen",
+     1916,
+     0,
+     51.7
+    ],
+    [
+     "Velmar Fulmen",
+     114,
+     1,
+     51.8
+    ],
+    [
+     "Noctra Azure",
+     1466,
+     1,
+     93.0
+    ],
+    [
+     "Velmar Fulmen",
+     1908,
+     0,
+     109.8
+    ],
+    [
+     "Noctra Azure",
+     1893,
+     0,
+     111.8
+    ],
+    [
+     "Velmar Fulmen",
+     1897,
+     1,
+     147.4
+    ],
+    [
+     "Kestrel Vanta",
+     1347,
+     21,
+     151.7
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Vanta": 3,
+    "Noctra Azure": 2,
+    "Velmar Fulmen": 2,
+    "player Velmar Fulmen": 3
+   },
+   "teleports": 2,
+   "time_s": 171.07,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 646640,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 10639,
+   "level": 14,
+   "mode": "race",
+   "n": 52,
+   "passed": false,
+   "player_resets": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 10705,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Kestrel Vanta",
+     1042,
+     0,
+     23.6
+    ],
+    [
+     "Velmar Fulmen",
+     1258,
+     1,
+     29.8
+    ],
+    [
+     "Noctra Azure",
+     1255,
+     1,
+     30.2
+    ],
+    [
+     "Noctra Azure",
+     1254,
+     0,
+     31.9
+    ],
+    [
+     "Noctra Meridian",
+     369,
+     0,
+     72.4
+    ],
+    [
+     "Kestrel Vanta",
+     921,
+     0,
+     86.1
+    ],
+    [
+     "Velmar Fulmen",
+     1200,
+     14,
+     86.9
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Vanta": 2,
+    "Noctra Azure": 2,
+    "Noctra Meridian": 1,
+    "Velmar Fulmen": 2
+   },
+   "teleports": 0,
+   "time_s": 158.0,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 690640,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "wharf_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 12941,
+   "level": 14,
+   "mode": "race",
+   "n": 53,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 11205,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Noctra Meridian",
+     503,
+     17,
+     15.4
+    ],
+    [
+     "Noctra Meridian",
+     503,
+     0,
+     19.0
+    ],
+    [
+     "Noctra Azure",
+     372,
+     13,
+     149.2
+    ]
+   ],
+   "stuck_by": {
+    "Noctra Azure": 1,
+    "Noctra Meridian": 2
+   },
+   "teleports": 2,
+   "time_s": 196.82,
+   "traffic_hits": -1,
+   "why": "cash for istanbul_championship"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 734640,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "wharf_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 12920,
+   "level": 15,
+   "mode": "race",
+   "n": 54,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 11705,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Noctra Meridian",
+     502,
+     15,
+     15.4
+    ],
+    [
+     "Noctra Meridian",
+     500,
+     0,
+     19.0
+    ],
+    [
+     "Velmar Fulmen",
+     417,
+     1,
+     208.4
+    ]
+   ],
+   "stuck_by": {
+    "Noctra Meridian": 2,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 1,
+   "time_s": 196.82,
+   "traffic_hits": -1,
+   "why": "cash for istanbul_championship"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 769840,
+   "defended": true,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6779,
+   "level": 15,
+   "mode": "race",
+   "n": 55,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 12105,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 105.87,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 783920,
+   "defended": true,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8737,
+   "level": 15,
+   "mode": "race",
+   "n": 56,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 12265,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 128.0,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 847320,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 10274,
+   "level": 15,
+   "mode": "race",
+   "n": 57,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 12815,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 11,
+   "stuck_at": [
+    [
+     "Noctra Azure",
+     681,
+     0,
+     15.2
+    ],
+    [
+     "Kestrel Strike",
+     720,
+     13,
+     15.8
+    ],
+    [
+     "Velmar Fulmen",
+     1103,
+     44,
+     25.6
+    ],
+    [
+     "Noctra Meridian",
+     1117,
+     84,
+     28.4
+    ],
+    [
+     "Kestrel Strike",
+     1114,
+     29,
+     31.6
+    ],
+    [
+     "Noctra Meridian",
+     1524,
+     0,
+     43.9
+    ],
+    [
+     "Velmar Fulmen",
+     1509,
+     14,
+     44.5
+    ],
+    [
+     "Kestrel Strike",
+     1214,
+     1,
+     88.5
+    ],
+    [
+     "Kestrel Strike",
+     1385,
+     20,
+     150.0
+    ],
+    [
+     "Noctra Azure",
+     1899,
+     0,
+     153.6
+    ],
+    [
+     "Velmar Fulmen",
+     1895,
+     16,
+     158.1
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Strike": 4,
+    "Noctra Azure": 2,
+    "Noctra Meridian": 2,
+    "Velmar Fulmen": 3
+   },
+   "teleports": 4,
+   "time_s": 151.7,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 852600,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "drift_harbour",
+   "field": 1,
+   "finished": true,
+   "frames": 3873,
+   "level": 15,
+   "mode": "drift",
+   "n": 58,
+   "passed": true,
+   "player_resets": 2,
+   "position": 1,
+   "pursuit": false,
+   "rep": 12875,
+   "score": 516.9,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 6,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     444,
+     66,
+     13.4
+    ],
+    [
+     "Velmar Fulmen",
+     505,
+     10,
+     21.1
+    ],
+    [
+     "Velmar Fulmen",
+     657,
+     0,
+     31.7
+    ],
+    [
+     "Velmar Fulmen",
+     701,
+     0,
+     38.5
+    ],
+    [
+     "Velmar Fulmen",
+     749,
+     0,
+     45.4
+    ],
+    [
+     "Velmar Fulmen",
+     801,
+     0,
+     53.0
+    ]
+   ],
+   "stuck_by": {
+    "player Velmar Fulmen": 6
+   },
+   "teleports": 2,
+   "time_s": 60.02,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 874600,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "elim_wharf",
+   "field": 4,
+   "finished": true,
+   "frames": 13793,
+   "level": 15,
+   "mode": "elimination",
+   "n": 59,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 13125,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Arden Shaker",
+     438,
+     0,
+     12.8
+    ],
+    [
+     "Arden Shaker",
+     440,
+     0,
+     15.3
+    ],
+    [
+     "Arden Ramjet",
+     691,
+     1,
+     22.4
+    ],
+    [
+     "Arden Ramjet",
+     694,
+     0,
+     24.7
+    ],
+    [
+     "Noctra Sable R",
+     685,
+     0,
+     26.7
+    ],
+    [
+     "Arden Shaker",
+     398,
+     0,
+     89.1
+    ],
+    [
+     "Arden Ramjet",
+     444,
+     14,
+     90.5
+    ]
+   ],
+   "stuck_by": {
+    "Arden Ramjet": 3,
+    "Arden Shaker": 3,
+    "Noctra Sable R": 1
+   },
+   "teleports": 3,
+   "time_s": 225.35,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 895080,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "level": 15,
+   "mode": "drift",
+   "n": 60,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 13335,
+   "score": 1169.5,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 4,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     719,
+     1,
+     14.0
+    ],
+    [
+     "Velmar Fulmen",
+     906,
+     1,
+     28.3
+    ],
+    [
+     "Velmar Fulmen",
+     1352,
+     0,
+     44.1
+    ],
+    [
+     "Velmar Fulmen",
+     1906,
+     0,
+     61.9
+    ]
+   ],
+   "stuck_by": {
+    "player Velmar Fulmen": 4
+   },
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 930280,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "elim_maslak",
+   "field": 5,
+   "finished": true,
+   "frames": 14581,
+   "level": 16,
+   "mode": "elimination",
+   "n": 61,
+   "passed": true,
+   "player_resets": 1,
+   "position": 1,
+   "pursuit": false,
+   "rep": 13735,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Noctra Meridian",
+     548,
+     23,
+     17.3
+    ],
+    [
+     "Noctra Meridian",
+     560,
+     0,
+     19.8
+    ],
+    [
+     "Velmar Fulmen",
+     1499,
+     19,
+     40.5
+    ],
+    [
+     "Kestrel Marten",
+     1517,
+     25,
+     41.2
+    ],
+    [
+     "Arden Ramjet",
+     2008,
+     15,
+     117.1
+    ],
+    [
+     "Velmar Fulmen",
+     973,
+     71,
+     145.4
+    ],
+    [
+     "Arden Shaker",
+     982,
+     15,
+     145.6
+    ]
+   ],
+   "stuck_by": {
+    "Arden Ramjet": 1,
+    "Arden Shaker": 1,
+    "Kestrel Marten": 1,
+    "Noctra Meridian": 2,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 4,
+   "time_s": 238.48,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 954780,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "pursuit_harbour_chase",
+   "field": 4,
+   "finished": true,
+   "frames": 15272,
+   "level": 16,
+   "mode": "race",
+   "n": 62,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 13985,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Arden Ramjet",
+     503,
+     0,
+     16.7
+    ],
+    [
+     "Arden Ramjet",
+     500,
+     0,
+     20.2
+    ],
+    [
+     "Arden Ramjet",
+     1675,
+     0,
+     65.9
+    ],
+    [
+     "Arden Bruiser",
+     1785,
+     13,
+     76.2
+    ],
+    [
+     "Arden Havoc",
+     451,
+     0,
+     105.6
+    ],
+    [
+     "Velmar Fulmen",
+     1597,
+     0,
+     209.7
+    ],
+    [
+     "Arden Ramjet",
+     1764,
+     0,
+     222.7
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 1,
+    "Arden Havoc": 1,
+    "Arden Ramjet": 4,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 2,
+   "time_s": 235.0,
+   "traffic_hits": 40,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 957750,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "pursuit_maslak_hunt",
+   "field": 4,
+   "finished": true,
+   "frames": 7699,
+   "level": 16,
+   "mode": "race",
+   "n": 63,
+   "passed": false,
+   "player_resets": 1,
+   "position": 4,
+   "pursuit": true,
+   "rep": 14013,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     611,
+     0,
+     16.2
+    ],
+    [
+     "Velmar Fulmen",
+     553,
+     1,
+     71.3
+    ],
+    [
+     "Velmar Fulmen",
+     1898,
+     1,
+     109.8
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 1,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 2,
+   "time_s": 123.78,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 960720,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "pursuit_maslak_hunt",
+   "field": 4,
+   "finished": true,
+   "frames": 7699,
+   "level": 16,
+   "mode": "race",
+   "n": 64,
+   "passed": false,
+   "player_resets": 1,
+   "position": 4,
+   "pursuit": true,
+   "rep": 14041,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     611,
+     0,
+     16.2
+    ],
+    [
+     "Velmar Fulmen",
+     553,
+     1,
+     71.3
+    ],
+    [
+     "Velmar Fulmen",
+     1898,
+     1,
+     109.8
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 1,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 2,
+   "time_s": 123.78,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 960720,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 10447,
+   "level": 16,
+   "mode": "race",
+   "n": 65,
+   "passed": true,
+   "player_resets": 0,
+   "position": 5,
+   "pursuit": false,
+   "rep": 14041,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 4,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     727,
+     0,
+     16.0
+    ],
+    [
+     "Kestrel Strike",
+     1241,
+     8,
+     31.7
+    ],
+    [
+     "Velmar Fulmen",
+     811,
+     0,
+     125.6
+    ],
+    [
+     "Noctra Meridian",
+     966,
+     0,
+     135.2
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Strike": 1,
+    "Noctra Meridian": 1,
+    "Velmar Fulmen": 1,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 0,
+   "time_s": 166.47,
+   "traffic_hits": -1,
+   "why": "cash for pursuit_maslak_hunt"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 960720,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 10920,
+   "level": 16,
+   "mode": "race",
+   "n": 66,
+   "passed": true,
+   "player_resets": 1,
+   "position": 5,
+   "pursuit": false,
+   "rep": 14041,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 9,
+   "stuck_at": [
+    [
+     "Kestrel Vanta",
+     1047,
+     2,
+     24.7
+    ],
+    [
+     "Kestrel Strike",
+     1086,
+     0,
+     27.2
+    ],
+    [
+     "Velmar Fulmen",
+     1217,
+     65,
+     27.7
+    ],
+    [
+     "Kestrel Strike",
+     1383,
+     10,
+     40.7
+    ],
+    [
+     "Noctra Azure",
+     1024,
+     0,
+     76.2
+    ],
+    [
+     "Kestrel Strike",
+     1209,
+     20,
+     94.7
+    ],
+    [
+     "Noctra Meridian",
+     1408,
+     0,
+     141.4
+    ],
+    [
+     "Kestrel Strike",
+     1361,
+     41,
+     155.1
+    ],
+    [
+     "Kestrel Strike",
+     1366,
+     0,
+     157.3
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Strike": 5,
+    "Kestrel Vanta": 1,
+    "Noctra Azure": 1,
+    "Noctra Meridian": 1,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 1,
+   "time_s": 162.47,
+   "traffic_hits": -1,
+   "why": "cash for pursuit_maslak_hunt"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 968530,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "pursuit_maslak_hunt",
+   "field": 4,
+   "finished": true,
+   "frames": 7431,
+   "level": 16,
+   "mode": "race",
+   "n": 67,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": true,
+   "rep": 14124,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Kestrel Apex",
+     605,
+     0,
+     16.2
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Apex": 1
+   },
+   "teleports": 1,
+   "time_s": 115.17,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1003730,
+   "defended": true,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6779,
+   "level": 16,
+   "mode": "race",
+   "n": 68,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 14524,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 105.87,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1017810,
+   "defended": true,
+   "districts": [
+    1,
+    3,
+    4
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8737,
+   "level": 16,
+   "mode": "race",
+   "n": 69,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 14684,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 128.0,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1017810,
+   "defended": false,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 11253,
+   "level": 17,
+   "mode": "race",
+   "n": 70,
+   "passed": true,
+   "player_resets": 2,
+   "position": 5,
+   "pursuit": false,
+   "rep": 14684,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 10,
+   "stuck_at": [
+    [
+     "Noctra Azure",
+     783,
+     35,
+     19.4
+    ],
+    [
+     "Velmar Fulmen",
+     1187,
+     0,
+     29.8
+    ],
+    [
+     "Kestrel Strike",
+     1210,
+     23,
+     31.8
+    ],
+    [
+     "Kestrel Strike",
+     1017,
+     18,
+     83.8
+    ],
+    [
+     "Noctra Azure",
+     1471,
+     43,
+     93.4
+    ],
+    [
+     "Velmar Fulmen",
+     1608,
+     47,
+     102.9
+    ],
+    [
+     "Noctra Meridian",
+     1677,
+     1,
+     105.4
+    ],
+    [
+     "Noctra Meridian",
+     1716,
+     0,
+     111.8
+    ],
+    [
+     "Velmar Fulmen",
+     1710,
+     0,
+     111.9
+    ],
+    [
+     "Noctra Meridian",
+     1234,
+     1,
+     159.9
+    ]
+   ],
+   "stuck_by": {
+    "Kestrel Strike": 2,
+    "Noctra Azure": 2,
+    "Noctra Meridian": 3,
+    "player Velmar Fulmen": 3
+   },
+   "teleports": 4,
+   "time_s": 178.72,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1047060,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "pursuit_bogaz_gauntlet",
+   "field": 4,
+   "finished": true,
+   "frames": 12548,
+   "level": 17,
+   "mode": "race",
+   "n": 71,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 15009,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Kestrel Marten",
+     891,
+     36,
+     72.3
+    ],
+    [
+     "Kestrel Marten",
+     895,
+     0,
+     74.1
+    ],
+    [
+     "Arden Shaker",
+     1333,
+     36,
+     90.1
+    ],
+    [
+     "Arden Shaker",
+     1339,
+     0,
+     92.4
+    ],
+    [
+     "Kestrel Marten",
+     409,
+     0,
+     172.2
+    ],
+    [
+     "Kestrel Marten",
+     806,
+     1,
+     191.6
+    ],
+    [
+     "Arden Shaker",
+     1208,
+     0,
+     203.5
+    ]
+   ],
+   "stuck_by": {
+    "Arden Shaker": 3,
+    "Kestrel Marten": 4
+   },
+   "teleports": 1,
+   "time_s": 189.6,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1055580,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "bogaz_escape",
+   "field": 4,
+   "finished": true,
+   "frames": 6812,
+   "level": 17,
+   "mode": "race",
+   "n": 72,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": true,
+   "rep": 15099,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     532,
+     0,
+     13.4
+    ],
+    [
+     "Arden Shaker",
+     559,
+     2,
+     14.0
+    ],
+    [
+     "Velmar Fulmen",
+     602,
+     0,
+     21.1
+    ]
+   ],
+   "stuck_by": {
+    "Arden Shaker": 1,
+    "player Velmar Fulmen": 2
+   },
+   "teleports": 0,
+   "time_s": 107.58,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1063800,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "pursuit_wharf_escape",
+   "field": 4,
+   "finished": true,
+   "frames": 10250,
+   "level": 17,
+   "mode": "race",
+   "n": 73,
+   "passed": true,
+   "player_resets": 1,
+   "position": 2,
+   "pursuit": true,
+   "rep": 15189,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 7,
+   "stuck_at": [
+    [
+     "Arden Bruiser",
+     400,
+     0,
+     13.0
+    ],
+    [
+     "Velmar Fulmen",
+     992,
+     0,
+     32.0
+    ],
+    [
+     "Noctra Sable R",
+     1013,
+     0,
+     32.8
+    ],
+    [
+     "Arden Havoc",
+     1283,
+     28,
+     50.4
+    ],
+    [
+     "Arden Havoc",
+     1293,
+     0,
+     53.0
+    ],
+    [
+     "Arden Bruiser",
+     62,
+     0,
+     96.8
+    ],
+    [
+     "Arden Bruiser",
+     64,
+     0,
+     99.2
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 3,
+    "Arden Havoc": 2,
+    "Noctra Sable R": 1,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 4,
+   "time_s": 151.3,
+   "traffic_hits": 22,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1073390,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "pursuit_wharf_survive",
+   "field": 4,
+   "finished": true,
+   "frames": 15608,
+   "level": 17,
+   "mode": "race",
+   "n": 74,
+   "passed": true,
+   "player_resets": 1,
+   "position": 2,
+   "pursuit": true,
+   "rep": 15294,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 10,
+   "stuck_at": [
+    [
+     "Arden Havoc",
+     433,
+     11,
+     14.1
+    ],
+    [
+     "Noctra Sable R",
+     1008,
+     18,
+     32.9
+    ],
+    [
+     "Noctra Sable R",
+     1597,
+     17,
+     56.7
+    ],
+    [
+     "Velmar Fulmen",
+     1640,
+     8,
+     57.8
+    ],
+    [
+     "Arden Bruiser",
+     1613,
+     1,
+     62.5
+    ],
+    [
+     "Velmar Fulmen",
+     322,
+     0,
+     89.4
+    ],
+    [
+     "Velmar Fulmen",
+     362,
+     0,
+     95.1
+    ],
+    [
+     "Noctra Sable R",
+     353,
+     0,
+     95.3
+    ],
+    [
+     "Velmar Fulmen",
+     1594,
+     1,
+     142.2
+    ],
+    [
+     "Noctra Sable R",
+     1248,
+     0,
+     200.1
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 1,
+    "Arden Havoc": 1,
+    "Noctra Sable R": 4,
+    "player Velmar Fulmen": 4
+   },
+   "teleports": 6,
+   "time_s": 240.6,
+   "traffic_hits": 30,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1089140,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "pursuit_maslak_escape",
+   "field": 4,
+   "finished": true,
+   "frames": 7817,
+   "level": 17,
+   "mode": "race",
+   "n": 75,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 15469,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 6,
+   "stuck_at": [
+    [
+     "Arden Bruiser",
+     277,
+     1,
+     8.6
+    ],
+    [
+     "Arden Bruiser",
+     615,
+     20,
+     25.3
+    ],
+    [
+     "Arden Bruiser",
+     1020,
+     14,
+     45.2
+    ],
+    [
+     "Arden Bruiser",
+     1356,
+     18,
+     62.6
+    ],
+    [
+     "Kestrel GT",
+     2033,
+     23,
+     113.1
+    ],
+    [
+     "Kestrel GT",
+     2042,
+     0,
+     115.0
+    ]
+   ],
+   "stuck_by": {
+    "Arden Bruiser": 4,
+    "Kestrel GT": 2
+   },
+   "teleports": 3,
+   "time_s": 110.73,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1104340,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "classic_cup",
+   "field": 5,
+   "finished": true,
+   "frames": 9168,
+   "level": 17,
+   "mode": "race",
+   "n": 76,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 15619,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 4,
+   "stuck_at": [
+    [
+     "Velmar Strix S",
+     436,
+     13,
+     15.4
+    ],
+    [
+     "Velmar Strix S",
+     1795,
+     18,
+     81.7
+    ],
+    [
+     "Velmar Strix S",
+     63,
+     1,
+     107.4
+    ],
+    [
+     "Velmar Strix S",
+     474,
+     0,
+     127.0
+    ]
+   ],
+   "stuck_by": {
+    "Velmar Strix S": 4
+   },
+   "teleports": 3,
+   "time_s": 133.27,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1117540,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "hatch_cup",
+   "field": 5,
+   "finished": true,
+   "frames": 9612,
+   "level": 17,
+   "mode": "race",
+   "n": 77,
+   "passed": true,
+   "player_resets": 1,
+   "position": 1,
+   "pursuit": false,
+   "rep": 15769,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     364,
+     30,
+     12.6
+    ],
+    [
+     "Noctra Vela",
+     428,
+     0,
+     14.2
+    ]
+   ],
+   "stuck_by": {
+    "Noctra Vela": 1,
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 1,
+   "time_s": 140.67,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1121500,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "galata_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 3615,
+   "level": 17,
+   "mode": "race",
+   "n": 78,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 15814,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     713,
+     39,
+     25.5
+    ]
+   ],
+   "stuck_by": {
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 0,
+   "time_s": 52.78,
+   "traffic_hits": 11,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1126780,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "galata_circuit",
+   "field": 5,
+   "finished": true,
+   "frames": 9008,
+   "level": 17,
+   "mode": "race",
+   "n": 79,
+   "passed": true,
+   "player_resets": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 15874,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Velmar Fulmen",
+     423,
+     1,
+     12.1
+    ]
+   ],
+   "stuck_by": {
+    "player Velmar Fulmen": 1
+   },
+   "teleports": 0,
+   "time_s": 130.6,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1146140,
+   "districts": [
+    1,
+    3
+   ],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 5585,
+   "level": 17,
+   "mode": "race",
+   "n": 80,
+   "passed": true,
+   "player_resets": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 16094,
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleports": 0,
+   "time_s": 80.03,
+   "traffic_hits": -1,
+   "why": "open"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 113
+}
