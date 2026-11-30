@@ -18,6 +18,7 @@ const BUZZ_GAP_MS: int = 250
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
 ## Frame rate caps offered in the settings screen (Engine.max_fps).
 const FPS_CAPS: PackedInt32Array = [30, 60]
+const PERF_MODES: PackedStringArray = ["performance", "quality"]  ## 60 FPS cap / stable 30 FPS cap
 ## Settings key -> AudioServer bus name. Missing buses are created at startup.
 const AUDIO_BUSES: Dictionary = {"master": "Master", "music": "Music", "sfx": "SFX", "engine": "Engine", "ui": "UI"}
 const DEFAULT_VOLUMES: Dictionary = {"master": 1.0, "music": 0.8, "sfx": 1.0, "engine": 1.0, "ui": 1.0}
@@ -78,7 +79,35 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _dynamic_resolution and is_instance_valid(_viewport):
-		dynamic_resolution_tick(delta * 1000.0, delta)
+		var rid: RID = _viewport.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		dynamic_resolution_tick(pressure_ms(gpu, cpu, delta * 1000.0, fps_cap), delta)
+
+
+## Frame time the dynamic-resolution controller reacts to. Under a frame cap the raw frame delta never drops below the cap
+## interval, so it can never say "there is headroom"; the measured GPU and CPU render time can. Render time is scaled by
+## 1.25 (a frame that uses 80 % of its budget reads as exactly on budget), and a real missed frame (delta over the
+## budget by 20 %) always counts. No GPU timing (0): fall back to the raw delta. Pure, tested.
+static func pressure_ms(gpu_ms: float, cpu_ms: float, delta_ms: float, cap: int) -> float:
+	var budget: float = 1000.0 / float(maxi(cap, 1))
+	var work: float = maxf(gpu_ms, cpu_ms)
+	if work <= 0.0:
+		return delta_ms
+	return maxf(work * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
+
+
+## Performance: 60 FPS cap. Quality: stable 30 FPS cap. Both keep dynamic resolution (when the preset allows it) and
+## scale its thresholds to the cap (see dynamic_resolution_tick).
+func get_perf_mode() -> String:
+	return "quality" if fps_cap == 30 else "performance"
+
+
+func set_perf_mode(id: String) -> bool:
+	if not PERF_MODES.has(id):
+		return false
+	return set_fps_cap(60 if id == "performance" else 30)
 
 
 # --- graphics ---------------------------------------------------------------
@@ -164,9 +193,10 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 	if _since_step + TIME_EPS < dyn_step_interval_s:
 		return _scale
 	var next: float = _scale
-	if frame_ms > dyn_slow_ms:
+	var k: float = 60.0 / float(maxi(fps_cap, 1))  ## the thresholds are written for a 60 FPS budget; 30 FPS doubles them
+	if frame_ms > dyn_slow_ms * k:
 		next = _scale - dyn_step
-	elif frame_ms < dyn_fast_ms:
+	elif frame_ms < dyn_fast_ms * k:
 		next = _scale + dyn_step
 	var p: GraphicsPreset = get_preset()
 	next = clampf(next, p.min_scaling_3d_scale, p.effective_scale())
