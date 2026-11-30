@@ -29,12 +29,12 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "midnight_time_trial", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [72.0, 82.0, 100.0], "chapter": 1},
 	{"id": "overpass_duel", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
 	{"id": "harbour_run", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 2.0, "chapter": 2},
-	{"id": "syndicate_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 3.0, "chapter": 2},
+	{"id": "syndicate_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 3.0, "chapter": 2},
 	# World Tour: Istanbul (unlocked after the Arden Bay final)
 	{"id": "maslak_sprint", "cls": "muscle,sport,gt", "tod": "day", "laps": 1, "skills": [0.92, 0.90, 0.88], "level": 3, "mult": 3.2, "track": TRACK_MASLAK, "place": "maslak", "chapter": 2},
 	{"id": "bogaz_circuit", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 2, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 3.5, "track": TRACK_BOGAZ, "place": "bogaz", "reverse": true, "chapter": 2},
 	{"id": "maslak_night", "cls": "muscle,sport,gt", "tod": "night", "laps": 2, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 4.0, "track": TRACK_MASLAK, "place": "maslak", "chapter": 2},
-	{"id": "bogaz_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5.0, "track": TRACK_BOGAZ, "place": "bogaz", "chapter": 2},
+	{"id": "bogaz_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.96, 0.955, 0.95, 0.945, 0.94], "level": 4, "mult": 5.0, "track": TRACK_BOGAZ, "place": "bogaz", "chapter": 2},
 	# Extended tour: existing event ids and order remain unchanged.
 	{"id": "maslak_time_trial", "tod": "day", "laps": 1, "skills": [], "level": 2, "mult": 2, "place": "maslak", "star_times": [75, 90, 110], "track": TRACK_MASLAK, "chapter": 2},
 	{"id": "bogaz_duel", "boss_rival": "rival.boss.bogaz", "cls": "muscle,sport,gt", "tod": "day", "laps": 1, "skills": [0.93], "level": 3, "mult": 2.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 2, "boss": true},
@@ -51,10 +51,10 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "maslak_elite", "cls": "gt,super,hyper", "tod": "sunset", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.3, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 4},
 	{"id": "bogaz_night_duel", "cls": "gt,super,hyper", "tod": "night", "laps": 2, "skills": [0.98], "level": 4, "mult": 4.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 4},
 	{"id": "wharf_elite", "cls": "gt,super,hyper", "tod": "day", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.5, "chapter": 4},
-	{"id": "maslak_master", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 4.7, "place": "maslak", "track": TRACK_MASLAK, "chapter": 4},
-	{"id": "bogaz_master", "cls": "gt,super,hyper", "tod": "day", "laps": 3, "skills": [0.99, 0.98, 0.97, 0.96, 0.95], "level": 4, "mult": 4.8, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
-	{"id": "wharf_championship", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5, "chapter": 4},
-	{"id": "istanbul_championship", "boss_rival": "rival.boss.istanbul", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.99, 0.99, 0.98, 0.97, 0.96], "level": 4, "mult": 5.5, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4, "boss": true},
+	{"id": "maslak_master", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 4.7, "place": "maslak", "track": TRACK_MASLAK, "chapter": 4},
+	{"id": "bogaz_master", "cls": "gt,super,hyper", "tod": "day", "laps": 3, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 4.8, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
+	{"id": "wharf_championship", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.96, 0.955, 0.95, 0.945, 0.94], "level": 4, "mult": 5, "chapter": 4},
+	{"id": "istanbul_championship", "boss_rival": "rival.boss.istanbul", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.93, 0.95, 0.945, 0.94, 0.935], "level": 4, "mult": 5.5, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4, "boss": true},
 	# Modes, appended after the championship so existing saves keep every unlock (the ladder unlocks in order).
 	# Provisional tuning: score thresholds and time limits want a human playtest.
 	{"id": "drift_harbour", "unlock_after": "overpass_duel", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 2, "mult": 2.0, "time_limit": 60.0, "star_scores": [1000, 600, 250]},

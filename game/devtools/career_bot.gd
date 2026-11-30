@@ -281,6 +281,10 @@ func _race(id: String, why: String) -> Dictionary:
 	row["frames"] = frames
 	row["finished"] = scene.race.state == RaceManager.State.FINISHED
 	row["busted"] = scene._pursuit_busted
+	var order: Array = []
+	for r: Dictionary in scene.last_results:
+		order.append([str(r.get("name", "")), int(r.get("position", 0)), snappedf(float(r.get("total_time", 0.0)), 0.01), bool(r.get("is_player", false))])
+	row["results"] = order  # finishing order: [name, position, time s, is player]
 	for r: Dictionary in scene.last_results:
 		if bool(r.get("is_player", false)):
 			row["position"] = int(r.get("position", 0))

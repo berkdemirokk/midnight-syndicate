@@ -594,3 +594,5 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
 - Result, `noctra_sable`, bot skills 0.97 and 1.0, headless: stuck + teleports on bogaz_rush, bogaz_final,
   istanbul_championship 67 -> 4 over 6 races (94 % fewer). Not fixed: maslak_master (7/7 -> 8/4, five cars leave the road at
   s 530 at 135-148 km/h against a 121 km/h corner target).
+
+- Follow-up (brake points + boss pace): brake points planned from the real braking distance (`_planned_speed`), cornering brake cut off when over speed; maslak_master 8/4 -> 0/0 and 2/1. Championship-tier rival skills lowered below the 0.97 bot, boss-event rubber band 8 %% -> 3 %% (the boss pace followed the rubber band, not its skill): bot with the top car wins istanbul_championship at skill 0.97. Full suite `== 744 tests, 0 failed ==`.

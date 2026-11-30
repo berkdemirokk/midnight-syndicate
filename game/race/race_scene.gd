@@ -20,6 +20,7 @@ const AI_NAME: String = "AIDriver"
 const STUCK_SPEED_KMH: float = 5.0  ## auto-recovery: below this speed with no pedal held the player counts as wedged
 const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player() puts the car back on the racing line
 const SKILL_CAP: float = 0.99
+const BOSS_RUBBER_BAND_MAX: float = 0.03  ## boss rivals: the catch-up (and the slow-down when ahead) is 3 %, not 8 %: at 8 % a boss at skill 0.93 and one at 0.96 both finished within 0.5 s of the player
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
@@ -611,6 +612,8 @@ func _apply_opponent_skills() -> void:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
 			d.skill = minf(config_used.opponent_skill(i) * mult, SKILL_CAP)
+			if EventCatalog.is_boss(config_used.event_id):
+				d.rubber_band_max = BOSS_RUBBER_BAND_MAX
 
 
 ## Autopilot: an AIDriver on the player. Otherwise keyboard, controller and touch through PlayerDriver.

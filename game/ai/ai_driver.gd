@@ -24,6 +24,8 @@ const AI_PHYSICS_PRIORITY: int = -1  ## runs before ArcadeCar (priority 0) so th
 const SIDE_NONE: int = 0  ## pass side when no pass is under way (-1 = left, +1 = right)
 const SIDE_BEHIND_M: float = 8.0  ## m, a car this far behind us on the target side can still come alongside
 const CORNER_BRAKE_MS: float = 1.0  ## m/s below the current speed that counts as braking into a corner
+const PLAN_STEP_M: float = 10.0  ## m, spacing of the brake-point samples
+const OVERSPEED_FULL_BRAKE_MS: float = 4.0  ## m/s over the target speed at which the cornering brake cut is gone
 const GRAVITY_MS2: float = 9.81
 const REVERSE_STEER_DEG: float = 40.0  ## deg of heading error at which the reverse steering is full
 const LANE_SLACK_MIN: float = 0.6  ## lowest speed factor from the lane error
@@ -101,6 +103,8 @@ class NearCar extends RefCounted:
 @export var reset_probe_step_m: float = 8.0  ## if the spot is taken, try this much further ahead
 @export var reset_probe_tries: int = 6
 @export var repeat_stuck_m: float = 15.0  ## a new stuck event this close to the last one skips the reverse attempt
+@export var brake_plan_decel: float = 8.0  ## m/s^2 the brake-point planning assumes the car can brake at
+@export var brake_plan_max_m: float = 140.0  ## m, furthest brake point looked at
 @export var brake_corner_cut: float = 0.6  ## share of the brake taken away at full cornering load (yaw rate x speed against the front grip)
 @export var lane_slack_m: float = 1.0  ## m off the lane target above which the target speed starts to drop
 @export var lane_slack_gain: float = 0.12  ## fraction of target speed lost per m off the lane beyond lane_slack_m
@@ -337,8 +341,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	steer = clampf(steer + steer_noise * _noise(NOISE_STEER), -1.0, 1.0)
 	steer = _limit_front_slip(steer, v, lock_deg)
 	# Speed: target speed read a little ahead, scaled by skill, rubber band and braking-point noise.
-	var ahead: float = s + clampf(target_look_ahead_time * v, 0.0, target_look_ahead_max)
-	var want: float = minf(_target_speed(s), _target_speed(ahead)) * skill * get_rubber_band()
+	var want: float = _planned_speed(s, v) * skill * get_rubber_band()
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
 	# Off the lane by more than lane_slack_m: a car at the grip limit in a bend has nothing left to steer back with, and
 	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
@@ -363,7 +366,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 		inp.brake = clampf(-err * brake_gain, 0.0, 1.0)
 	# Cornering uses the grip braking would need: a hard brake in a bend at 40 m/s ran the car wide into the oncoming lane.
 	var corner_use: float = clampf(absf(v * _car.angular_velocity.y) / (spec.grip_front * GRAVITY_MS2), 0.0, 1.0)
-	inp.brake *= 1.0 - brake_corner_cut * corner_use
+	inp.brake *= 1.0 - brake_corner_cut * corner_use * clampf(1.0 + err / OVERSPEED_FULL_BRAKE_MS, 0.0, 1.0)  # no cut when well over the target speed
 	# Sliding sideways: brake too, so the tyres get back the grip the lateral slide is using.
 	inp.brake = maxf(inp.brake, clampf((slip_deg - slide_lift_deg) * slide_brake_gain, 0.0, 1.0))
 	# Closing on the car ahead: brake for the closing speed, not only toward its speed (no throttle while doing so).
@@ -403,6 +406,19 @@ func _limit_front_slip(steer: float, v: float, lock_deg: float) -> float:
 	var limit: float = deg_to_rad(spec.peak_slip_deg * front_slip_limit)
 	var lock: float = deg_to_rad(maxf(lock_deg, 0.1))
 	return clampf(steer, (heading - limit) / lock, (heading + limit) / lock)
+
+
+## Target speed with brake points: the speed now, and at every 10 m ahead the speed that can still be braked down to the
+## track's target there at brake_plan_decel. The profile itself assumes 11 m/s^2, and the old fixed 0.6 s look-ahead (29 m at
+## 48 m/s) saw a 121 km/h corner only when 76 m of braking was needed: cars arrived 15-27 km/h over it and left the road.
+func _planned_speed(s: float, v: float) -> float:
+	var best: float = _target_speed(s)
+	var reach: float = minf(maxf(v * v - best * best, 0.0) / (2.0 * brake_plan_decel) + PLAN_STEP_M, brake_plan_max_m)
+	var d: float = PLAN_STEP_M
+	while d <= reach:
+		best = minf(best, sqrt(_target_speed(s + d) * _target_speed(s + d) + 2.0 * brake_plan_decel * d))
+		d += PLAN_STEP_M
+	return best
 
 
 func _look_ahead(v: float) -> float:
