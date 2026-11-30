@@ -82,3 +82,23 @@ func test_guard_stops_a_slow_warm_up() -> void:
 	RaceWarmup.guard_s = old_guard
 	check(not is_instance_valid(w), "the guard ends a warm-up that cannot finish in time")
 	await cleanup([host])
+
+
+func test_early_free_and_restart_restore_vsync_and_cap() -> void:
+	var cap: int = Engine.max_fps
+	var vs: DisplayServer.VSyncMode = DisplayServer.window_get_vsync_mode()
+	var host: Node = add(Node.new())
+	var track := StubTrack.new()
+	host.add_child(track)
+	var scene := StubScene.new()
+	host.add_child(scene)
+	var w1: RaceWarmup = RaceWarmup.start(host, track, scene)
+	await frames(2)
+	var w2: RaceWarmup = RaceWarmup.start(host, track, scene)  ## restart mid warm-up
+	await frames(2)
+	check(not is_instance_valid(w1), "old warm-up ended by the restart")
+	check(host.get_children().filter(func(n: Node) -> bool: return n is RaceWarmup).size() == 1, "one warm-up at a time")
+	w2.free()  ## race left mid warm-up: no _finish
+	check(Engine.max_fps == cap, "frame cap restored after early free, got %d" % Engine.max_fps)
+	check(DisplayServer.window_get_vsync_mode() == vs, "vsync restored after early free")
+	await cleanup([host])

@@ -47,6 +47,7 @@ var _job_s: PackedFloat32Array = PackedFloat32Array()  ## route offset of each j
 var _job_state: Array[Vector4i] = []  ## light state of each job
 var _vsync: DisplayServer.VSyncMode = DisplayServer.VSYNC_ENABLED
 var _max_fps: int = 0
+var _saved: bool = false  ## vsync and fps cap are changed and still to be restored
 
 
 ## Route offsets to visit: every step_m along length, thinned evenly to at most max_steps.
@@ -80,6 +81,10 @@ static func states_for(spots_on: bool, underglow_on: bool, fill_on: bool) -> Arr
 ## Adds the warm-up under host and holds scene._grid_t until it is done. track needs length, get_point_at and
 ## get_point_ahead (Track). scene may carry cars (Array[ArcadeCar]), player (ArcadeCar) and camera for the ghost rig.
 static func start(host: Node, track: Object, scene: Object = null) -> RaceWarmup:
+	for old: Node in host.get_children():  ## a restart during a warm-up: end the old one now so its restore runs first
+		if old is RaceWarmup:
+			host.remove_child(old)
+			old.queue_free()
 	var w := RaceWarmup.new()
 	w.name = "RaceWarmup"
 	w._track = track
@@ -140,6 +145,7 @@ func _ready() -> void:
 		return
 	_vsync = DisplayServer.window_get_vsync_mode()
 	_max_fps = Engine.max_fps
+	_saved = true
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  ## one view per frame: do not wait for the display
 
@@ -203,10 +209,20 @@ func _finish() -> void:
 		if cam != null and _cam != null:
 			cam.make_current()
 		_scene.set("_grid_t", clampf(elapsed_s, 0.0, maxf(0.0, RaceScene.GRID_BEAT_S - MIN_BEAT_S)))
-	if _cam != null and not diag_keep_vsync:
-		DisplayServer.window_set_vsync_mode(_vsync)
-		Engine.max_fps = _max_fps
+	_restore()
 	queue_free()
+
+
+func _exit_tree() -> void:
+	_restore()  ## also when the node is freed before _finish (race left or restarted mid warm-up)
+
+
+func _restore() -> void:
+	if not _saved:
+		return
+	_saved = false
+	DisplayServer.window_set_vsync_mode(_vsync)
+	Engine.max_fps = _max_fps
 
 
 ## The player's SpotLight3D / OmniLight3D nodes (headlights, underglow, nitro light) and the camera's car fill light.
