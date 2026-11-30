@@ -5,6 +5,7 @@ extends Node3D
 ## Applies the engine materials to all LODs with one paint per car (CarMaterials.apply).
 
 const LOD_NAMES: PackedStringArray = ["LOD0", "LOD1", "LOD2", "LOD3"]
+const PLATE_INTO_TRIM: PackedStringArray = ["noctra_titan", "noctra_regent"]  ## one draw over the 20 budget: their plate quad becomes white trim
 const COL_NAME: String = "col_body"
 const WHEEL_NAMES: PackedStringArray = ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"]
 const BRAKE_NAMES: PackedStringArray = ["brake_FL", "brake_FR", "brake_RL", "brake_RR"]
@@ -57,6 +58,8 @@ func _batch_lods() -> void:
 	for i: int in mini(_lods.size(), 2):
 		if _lods[i] != null:
 			CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
+			if PLATE_INTO_TRIM.has(CarBadge.car_id_of(self)):
+				CarDrawMerge.merge_plate(_lods[i], "trim", "plate_rear")
 			CarWheelBatch.build(self, _lods[i], i, WHEEL_NAMES, BRAKE_NAMES)
 
 

@@ -42,6 +42,7 @@ const MARGIN_PX: float = 40.0
 const TOP_BAR_H: float = 64.0
 const LEFT_W: float = 380.0  ## identity and stats column, before MSTheme.px
 const PANEL_W: float = 460.0  ## right panel, before MSTheme.px
+const PANEL_W_PHONE: float = 400.0  ## slimmer on the phone: the car gets the room
 const PANEL_PAD_PX: float = 64.0  ## the right panel's own padding on top of PANEL_W (its plate is this much wider)
 const LEFT_W_DESKTOP: float = 350.0  ## slimmer stat column on desktop: the car gets the room
 const PANEL_GAP_PX: float = 24.0  ## gap between the collection strip and the right panel
@@ -189,6 +190,10 @@ class GradientStrip extends Control:
 
 
 ## Width of the identity and stats column. The phone keeps the wider one (two stat columns side by side).
+static func panel_w() -> float:
+	return PANEL_W_PHONE if MSTheme.phone else PANEL_W
+
+
 static func left_w() -> float:
 	return LEFT_W if MSTheme.phone else LEFT_W_DESKTOP
 
@@ -465,7 +470,7 @@ func _build_strip(ins: Vector4) -> void:
 	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bottom: float = -(ins.w + MARGIN_PX)
 	var strip_h: float = _card_h() + MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2
-	_place(wrap, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - strip_h, -(ins.z + MARGIN_PX + MSTheme.px(PANEL_W) + MSTheme.px(PANEL_GAP_PX)), bottom)
+	_place(wrap, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - strip_h, -(ins.z + MARGIN_PX + MSTheme.px(panel_w() + (PANEL_PAD_PX if MSTheme.phone else 0.0)) + MSTheme.px(PANEL_GAP_PX)), bottom)
 	wrap.add_child(_section("garage.collection", MSTheme.px(17)))
 
 	var row := HBoxContainer.new()
@@ -562,7 +567,7 @@ func _build_panel(ins: Vector4) -> void:
 	panel.name = "Panel"
 	panel.add_theme_stylebox_override("panel", MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE_2, 0.94), MSTheme.BORDER))
 	var top: float = _content_y(ins)
-	_place(panel, 1.0, 0.0, 1.0, 0.0, -(ins.z + MARGIN_PX + MSTheme.px(PANEL_W)), top, -(ins.z + MARGIN_PX), top)
+	_place(panel, 1.0, 0.0, 1.0, 0.0, -(ins.z + MARGIN_PX + MSTheme.px(panel_w())), top, -(ins.z + MARGIN_PX), top)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # wider content (Turkish tabs) grows inward, never off the right edge
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
@@ -632,7 +637,7 @@ func _build_panel(ins: Vector4) -> void:
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_msg)
 
-	_race_btn = _button("garage.race", Vector2(MSTheme.px(PANEL_W), maxf(MSTheme.px(84.0), MSTheme.button_h())), "", "  »")
+	_race_btn = _button("garage.race", Vector2(MSTheme.px(panel_w()), maxf(MSTheme.px(84.0), MSTheme.button_h())), "", "  »")
 	_race_btn.name = "Race"
 	_race_btn.theme_type_variation = &"PrimaryButton"  ## the one primary action on the screen
 	_race_btn.icon = _icon_tex("flag", MSTheme.px(40))

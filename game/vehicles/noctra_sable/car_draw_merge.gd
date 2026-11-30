@@ -132,3 +132,48 @@ static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D) -> Arra
 		out[Mesh.ARRAY_TEX_UV2] = uv2
 	out[Mesh.ARRAY_INDEX] = index
 	return out
+
+
+## Folds a plain plate quad (own M_Plate material, no vertex colours) into the trim mesh as white trim: one surface
+## and two draws less. The plate node keeps its mesh and material (the badge decals find the plate through it) and is
+## hidden; the number and the maker emblem are decals, so the quad only carries the white base. False when the layouts differ.
+static func merge_plate(lod: Node3D, into_name: String, plate_name: String) -> bool:
+	var into: MeshInstance3D = lod.find_child(into_name, true, false) as MeshInstance3D
+	var plate: MeshInstance3D = lod.find_child(plate_name, true, false) as MeshInstance3D
+	if into == null or plate == null or not _plain(into) or not _plain(plate) or into.get_parent() != plate.get_parent() or plate.mesh.get_surface_count() != 1 or into.mesh.get_surface_count() != 1:
+		return false
+	var am: ArrayMesh = plate.mesh as ArrayMesh
+	var arr: Array = am.surface_get_arrays(0)
+	arr[Mesh.ARRAY_TEX_UV] = null  # the trim mesh carries no UVs: the layouts must match (decals do not need them)
+	var cols := PackedColorArray()
+	cols.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	cols.fill(Color.WHITE)
+	arr[Mesh.ARRAY_COLOR] = cols
+	var tmp := MeshInstance3D.new()
+	tmp.name = "PlateAsTrim"
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	tmp.mesh = m
+	tmp.transform = plate.transform
+	tmp.set_surface_override_material(0, into.get_active_material(0))
+	plate.get_parent().add_child(tmp)
+	var ok: bool = merge_into(lod, into_name, "PlateAsTrim")
+	plate.get_parent().remove_child(tmp)
+	tmp.free()
+	if ok:
+		plate.visible = false
+		var pm: StandardMaterial3D = plate.get_active_material(0) as StandardMaterial3D
+		if pm != null and pm.albedo_texture != null and lod.get_node_or_null("PlatePicture") == null:
+			var box: AABB = plate.transform * am.get_aabb()  # the plate's number picture goes back on as a decal (the trim mesh has no UVs)
+			var d := Decal.new()
+			d.name = "PlatePicture"
+			d.texture_albedo = pm.albedo_texture
+			d.cull_mask = CarBadge.CAR_LAYERS
+			d.size = Vector3(box.size.x, 0.2, box.size.y)
+			d.position = box.get_center() + Vector3(0.0, 0.0, -0.05)
+			d.basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.UP, PI)  # forward projection, picture upright
+			d.distance_fade_enabled = true
+			d.distance_fade_begin = CarBadge.FADE_BEGIN_M
+			d.distance_fade_length = CarBadge.FADE_LEN_M
+			plate.get_parent().add_child(d)
+	return ok
