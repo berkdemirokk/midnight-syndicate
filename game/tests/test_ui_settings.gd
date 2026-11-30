@@ -209,5 +209,7 @@ func test_credits_panel_shows_the_credits_file() -> void:
 	var inner: CreditsPanel = menu.get("_credits")
 	check(inner != null and inner.shown_text() == CreditsPanel.full_text(), "ABOUT tab does not show the credits file")
 	check((menu.get("_version_lbl") as Label).text.contains(str(ProjectSettings.get_setting("application/config/version"))), "ABOUT tab has no version")
-	check(not (menu.get("_support_btn") as Button).visible and not (menu.get("_privacy_btn") as Button).visible, "support and privacy buttons shown with empty URLs")
+	# The buttons follow the URLs: visible exactly when a URL is set (both published on 2026-12-01).
+	check((menu.get("_support_btn") as Button).visible == (SettingsMenu.SUPPORT_URL != ""), "support button visibility does not follow SUPPORT_URL")
+	check((menu.get("_privacy_btn") as Button).visible == (SettingsMenu.PRIVACY_URL != ""), "privacy button visibility does not follow PRIVACY_URL")
 	await cleanup([menu])
