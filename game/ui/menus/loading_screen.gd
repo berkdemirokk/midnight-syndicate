@@ -78,6 +78,11 @@ func _ready() -> void:
 
 func _build() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
+	var logo := Logotype.new(0.62 if not MSTheme.phone else 0.75, true)  # the top half was an empty gradient: brand it
+	logo.name = "Logo"
+	logo.position = Vector2(ins.x + EDGE_PX, ins.y + EDGE_Y_PX - 8.0)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(logo)
 	var col := VBoxContainer.new()
 	col.name = "Card"
 	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)

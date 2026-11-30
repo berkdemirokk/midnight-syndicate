@@ -270,7 +270,7 @@ func _build_foreground() -> void:
 	rep_side.add_theme_constant_override("separation", 4)
 	rep_side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rep_row.add_child(rep_side)
-	_rep_next = MSTheme.make_label("", "tracked", MSTheme.px(12), MSTheme.STEEL)
+	_rep_next = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
 	rep_side.add_child(_rep_next)
 	_rep_bar = ProgressBar.new()
 	_rep_bar.show_percentage = false
@@ -287,7 +287,7 @@ func _build_foreground() -> void:
 	# Left: navigation.
 	var navbox := VBoxContainer.new()
 	navbox.name = "Menu"
-	navbox.add_theme_constant_override("separation", 0 if not MSTheme.phone else 8)
+	navbox.add_theme_constant_override("separation", 6 if not MSTheme.phone else 8)
 	navbox.anchor_top = 0.5
 	navbox.anchor_bottom = 0.5
 	navbox.offset_left = ex - MSTheme.px(16)
@@ -322,13 +322,13 @@ func _build_foreground() -> void:
 	var dhead := HBoxContainer.new()
 	dhead.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dist.add_child(dhead)
-	_districts_title = MSTheme.make_label("", "tracked", 14, MSTheme.STEEL)
+	_districts_title = MSTheme.make_label("", "tracked", 15, MSTheme.STEEL)
 	_districts_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dhead.add_child(_districts_title)
 	_map_btn = Button.new()
 	_map_btn.name = "CityMap"
 	_map_btn.add_theme_font_override("font", MSTheme.font("tracked"))
-	_map_btn.add_theme_font_size_override("font_size", 14)
+	_map_btn.add_theme_font_size_override("font_size", 15)
 	_map_btn.add_theme_color_override("font_color", MSTheme.RED)
 	var flat: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
 	for state: String in ["normal", "hover", "pressed"]:
@@ -343,9 +343,9 @@ func _build_foreground() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var head := HBoxContainer.new()
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nm: Label = MSTheme.make_label("", "bold", 17, MSTheme.PEARL)
+		var nm: Label = MSTheme.make_label("", "bold", 19, MSTheme.PEARL)
 		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var cnt: Label = MSTheme.make_label("", "digits", 15, MSTheme.TITANIUM)
+		var cnt: Label = MSTheme.make_label("", "digits", 17, MSTheme.TITANIUM)
 		head.add_child(nm)
 		head.add_child(cnt)
 		var bar := ProgressBar.new()
@@ -384,13 +384,13 @@ func _build_foreground() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", MSTheme.px(8))
 	card.add_child(col)
-	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.RED)
+	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	col.add_child(_f_caption)
 	_f_name = MSTheme.make_label("", "display", MSTheme.px(46), MSTheme.PEARL)
 	_f_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_f_name.clip_text = true
 	col.add_child(_f_name)
-	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
+	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.TITANIUM)
 	col.add_child(_f_meta)
 	var rew := HBoxContainer.new()
 	rew.add_theme_constant_override("separation", MSTheme.px(18))
@@ -432,17 +432,17 @@ func _build_foreground() -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(plate)
 	_intro_items.append(plate)
-	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(13), MSTheme.RED)
+	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	_car_class.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(_car_class)
 	_car_name = BrandBadge.new(MSTheme.px(40), MSTheme.px(14), MSTheme.px(22), true)
 	plate.add_child(_car_name)
-	_hint = MSTheme.make_label("", "tracked", MSTheme.px(12), MSTheme.STEEL)
+	_hint = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.visible = stage != null
 	plate.add_child(_hint)
 
-	_version = MSTheme.make_label("", "tracked", 12, MSTheme.tint(MSTheme.STEEL, 0.7))
+	_version = MSTheme.make_label("", "tracked", 14, MSTheme.tint(MSTheme.STEEL, 0.7))
 	_version.name = "Version"
 	_version.anchor_left = 1.0
 	_version.anchor_right = 1.0
@@ -477,7 +477,7 @@ func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 0)
 	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var cap: Label = MSTheme.make_label("", "tracked", MSTheme.px(12), MSTheme.STEEL)
+	var cap: Label = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
 	box.add_child(cap)
 	_text_nodes.append([cap, cap_key])
 	parent.add_child(box)
@@ -492,7 +492,7 @@ func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override("font", MSTheme.font("display"))
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
-	var clear: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
+	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.5), MSTheme.tint(MSTheme.TITANIUM, 0.22), 2)  # a plate, so the column reads as buttons
 	clear.content_margin_left = MSTheme.px(18)
 	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.8), MSTheme.tint(MSTheme.TITANIUM, 0.6), 3)
 	hover.content_margin_left = MSTheme.px(18)

@@ -6,8 +6,8 @@ const SCENE: String = "res://ui/menus/settings_menu.tscn"
 const SETTLE_FRAMES: int = 30
 const DESKTOP_W: int = 1920
 const DESKTOP_H: int = 1080
-const PHONE_W: int = 2532
-const PHONE_H: int = 1170
+const PHONE_W: int = 2796
+const PHONE_H: int = 1290
 const TAB_SUFFIX: Array[String] = ["", "_controls", "_audio", "_language", "_about"]
 
 

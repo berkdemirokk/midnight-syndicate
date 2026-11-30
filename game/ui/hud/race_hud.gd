@@ -243,7 +243,7 @@ func _build_texts() -> void:
 func _apply_insets() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
 	var k: float = hud_scale()
-	var m: float = MSTheme.SAFE_MARGIN_PX
+	var m: float = MSTheme.SAFE_MARGIN_PX + PLATE_PAD * k + (16.0 if MSTheme.phone else 0.0)  # plates stick out by PLATE_PAD: keep them inside the margin
 	_frame.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_frame.position = Vector2(ins.x + m, ins.y + m)
 	_frame.size = (_root.size - Vector2(ins.x + ins.z + m * 2.0, ins.y + ins.w + m * 2.0)) / k

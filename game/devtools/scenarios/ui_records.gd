@@ -7,8 +7,8 @@ const PROFILE: String = "user://capture_records.json"
 const SETTLE_FRAMES: int = 40
 const DESKTOP_W: int = 1920
 const DESKTOP_H: int = 1080
-const PHONE_W: int = 2532
-const PHONE_H: int = 1170
+const PHONE_W: int = 2796
+const PHONE_H: int = 1290
 
 
 func run() -> void:

@@ -378,9 +378,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	for r: Dictionary in results:
 		if bool(r.get("is_player", false)):
 			player_pos = int(r.get("position", 0))
-	_hero_pos.set_text(str(player_pos) if player_pos > 0 else "-")
+	var tr_dot: bool = Settings.language == "tr" and player_pos > 0  # the Turkish ordinal is a lone dot: set it in the hero face
+	_hero_pos.set_text((str(player_pos) + ("." if tr_dot else "")) if player_pos > 0 else "-")
 	_hero_pos.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TEXT
-	_hero_suffix.set_text(I18n.ordinal(player_pos) if player_pos > 0 else "")
+	_hero_suffix.set_text(I18n.ordinal(player_pos) if player_pos > 0 and not tr_dot else "")
 	_hero_suffix.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TITANIUM
 	_pop_stars()
 	_show_goal_toast(rewards)

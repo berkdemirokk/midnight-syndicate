@@ -31,6 +31,8 @@ const PITCH_MAX_DEG: float = 32.0
 const INERTIA: float = 3.5  ## 1/s decay of the flick velocity
 const RESUME_AFTER_S: float = 4.0
 const RESUME_RATE: float = 0.6  ## 1/s blend back onto the cinematic path
+const PHONE_H_OFFSET: float = 0.7  ## phone: the feature card is wider, so the car sits between the nav column and the card
+const PHONE_V_OFFSET: float = -0.3  ## phone: lifts the car clear of the name plate
 const H_OFFSET: float = -0.55  ## frames the car right of centre (menu column on the left)
 
 const BG: Color = Color(0.018, 0.020, 0.025)
@@ -83,7 +85,8 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "Camera"
 	camera.fov = CAMERA_FOV
-	camera.h_offset = H_OFFSET
+	camera.h_offset = PHONE_H_OFFSET if MSTheme.phone else H_OFFSET
+	camera.v_offset = PHONE_V_OFFSET if MSTheme.phone else 0.0
 	camera.near = 0.1
 	camera.far = 80.0
 	camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone

@@ -29,16 +29,27 @@ func _ready() -> void:
 	shade.color = Color(MSTheme.GRAPHITE.r, MSTheme.GRAPHITE.g, MSTheme.GRAPHITE.b, 0.96)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
+	var card := PanelContainer.new()  # one graphite card, like every other STREET EMPIRE screen
+	var csb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE_2, 0.96), MSTheme.BORDER)
+	csb.set_border_width_all(0)
+	csb.border_width_top = 4
+	csb.border_color = MSTheme.RED
+	csb.content_margin_left = MSTheme.px(40)
+	csb.content_margin_right = MSTheme.px(40)
+	csb.content_margin_top = MSTheme.px(30)
+	csb.content_margin_bottom = MSTheme.px(34)
+	card.add_theme_stylebox_override("panel", csb)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.custom_minimum_size = Vector2(minf(float(MSTheme.px(1040)), 1700.0), 0)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(card)
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	box.custom_minimum_size = Vector2(520, 0)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	box.add_theme_constant_override("separation", 10)
-	add_child(box)
-	box.add_child(MSTheme.make_label(I18n.t("net.title"), "display", MSTheme.px(44), MSTheme.TEXT))
-	box.add_child(_label(I18n.t("net.local_only"), 14))
-	box.add_child(_label(I18n.t("net.internet_note"), 14))
+	box.add_theme_constant_override("separation", MSTheme.px(12))
+	card.add_child(box)
+	box.add_child(MSTheme.make_label(I18n.t("net.title"), "display", MSTheme.px(48), MSTheme.TEXT))
+	box.add_child(_label(I18n.t("net.local_only"), 18, MSTheme.TITANIUM))
+	box.add_child(_label(I18n.t("net.internet_note"), 18, MSTheme.TITANIUM))
 	_address = _field(box, I18n.t("net.address"), NetConfig.cmdline_value("address", NetConfig.DEFAULT_BIND))
 	_address.text_changed.connect(_on_address_changed)
 	_port = _field(box, I18n.t("net.port"), str(NetConfig.DEFAULT_PORT))
@@ -47,6 +58,7 @@ func _ready() -> void:
 	_invite = _field(box, I18n.t("net.invite"), NetConfig.cmdline_value("invite", ""))
 	_invite.placeholder_text = I18n.t("net.invite_hint")
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", MSTheme.px(12))
 	row.add_child(_button(I18n.t("net.host"), _on_host))
 	row.add_child(_button(I18n.t("net.host_internet"), _on_host_internet))
 	row.add_child(_button(I18n.t("net.join"), _on_join))
@@ -57,9 +69,9 @@ func _ready() -> void:
 	box.add_child(row)
 	_make_code_btn = _button(I18n.t("net.make_code"), _on_make_code)
 	box.add_child(_make_code_btn)
-	_players = _label(I18n.t("net.no_lobby"), 16)
+	_players = _label(I18n.t("net.no_lobby"), 20, MSTheme.PEARL)
 	box.add_child(_players)
-	_status = _label("", 16)
+	_status = _label("", 18, MSTheme.TITANIUM)
 	box.add_child(_status)
 	_session.lobby_changed.connect(_on_lobby)
 	_session.welcomed.connect(_on_welcomed)
@@ -73,20 +85,29 @@ func _ready() -> void:
 	_refresh_buttons()
 
 
-func _label(text: String, px: int) -> Label:
+func _label(text: String, px: int, col: Color = MSTheme.PEARL) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(px)))
+	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
 
 func _field(parent: Container, caption: String, value: String) -> LineEdit:
 	var row := HBoxContainer.new()
-	var cap := _label(caption, 16)
-	cap.custom_minimum_size = Vector2(90, 0)
+	var cap := _label(caption, 18, MSTheme.TITANIUM)
+	cap.custom_minimum_size = Vector2(MSTheme.px(150), 0)
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(cap)
 	var e := LineEdit.new()
+	e.custom_minimum_size = Vector2(0, maxf(56.0, MSTheme.button_h() * 0.7))
+	e.add_theme_font_override("font", MSTheme.font("bold"))
+	e.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(22)))
+	var fsb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE, 0.9), MSTheme.tint(MSTheme.TITANIUM, 0.22))
+	var fsb_focus: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE, 0.9), MSTheme.RED, 2)
+	e.add_theme_stylebox_override("normal", fsb)
+	e.add_theme_stylebox_override("focus", fsb_focus)
 	e.text = value
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(e)
@@ -97,6 +118,8 @@ func _field(parent: Container, caption: String, value: String) -> LineEdit:
 func _button(text: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.custom_minimum_size = Vector2(0, MSTheme.button_h())
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(handler)
 	return b
 
