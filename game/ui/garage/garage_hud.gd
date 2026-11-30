@@ -40,12 +40,14 @@ const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 const PAGE_KEYS: Dictionary = {"paint": "garage.tab_paint", "rims": "garage.tab_rims", "upgrades": "garage.tab_upgrades"}
 const MARGIN_PX: float = 40.0
 const TOP_BAR_H: float = 64.0
-const LEFT_W: float = 440.0  ## identity and stats column, before MSTheme.px
-const PANEL_W: float = 500.0  ## right panel, before MSTheme.px
+const LEFT_W: float = 380.0  ## identity and stats column, before MSTheme.px
+const PANEL_W: float = 460.0  ## right panel, before MSTheme.px
+const PANEL_PAD_PX: float = 64.0  ## the right panel's own padding on top of PANEL_W (its plate is this much wider)
+const LEFT_W_DESKTOP: float = 350.0  ## slimmer stat column on desktop: the car gets the room
 const PANEL_GAP_PX: float = 24.0  ## gap between the collection strip and the right panel
 const SWATCH_PX: float = 64.0
-const PIP_PX: float = 16.0
-const PIP_GAP_PX: float = 6.0
+const PIP_PX: float = 24.0
+const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
 const CARD_W: float = 316.0  ## collection card, before MSTheme.px
 const CARD_H: float = 136.0
@@ -186,6 +188,11 @@ class GradientStrip extends Control:
 		changed.emit(t)
 
 
+## Width of the identity and stats column. The phone keeps the wider one (two stat columns side by side).
+static func left_w() -> float:
+	return LEFT_W if MSTheme.phone else LEFT_W_DESKTOP
+
+
 func _ready() -> void:
 	build()
 
@@ -318,7 +325,7 @@ func _build_identity(ins: Vector4) -> void:
 	col.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top: float = _content_y(ins)
-	_place(col, 0.0, 0.0, 0.0, 0.0, ins.x + MARGIN_PX, top, ins.x + MARGIN_PX + MSTheme.px(LEFT_W), top)
+	_place(col, 0.0, 0.0, 0.0, 0.0, ins.x + MARGIN_PX, top, ins.x + MARGIN_PX + MSTheme.px(left_w()), top)
 
 	_back_btn = _button("common.back", Vector2(MSTheme.px(180.0), MSTheme.px(48.0)))
 	_back_btn.name = "Back"
@@ -360,7 +367,7 @@ func _build_identity(ins: Vector4) -> void:
 	col.add_child(_spec_line)
 	_tagline = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.STEEL)
 	_tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tagline.custom_minimum_size = Vector2(MSTheme.px(LEFT_W), 0.0)
+	_tagline.custom_minimum_size = Vector2(MSTheme.px(left_w()), 0.0)
 	col.add_child(_tagline)
 	_chip_box = PanelContainer.new()
 	_chip_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -376,7 +383,7 @@ func _build_identity(ins: Vector4) -> void:
 		grid.columns = 2
 		grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX * 4)
 		grid.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
-		grid.custom_minimum_size.x = MSTheme.px(LEFT_W) * 1.05
+		grid.custom_minimum_size.x = MSTheme.px(left_w()) * 1.05
 		stats = grid
 	else:
 		var vb := VBoxContainer.new()
@@ -389,7 +396,7 @@ func _build_identity(ins: Vector4) -> void:
 
 	_car_action = Button.new()
 	_car_action.name = "CarAction"
-	_car_action.custom_minimum_size = Vector2(MSTheme.px(LEFT_W), _touch_h())
+	_car_action.custom_minimum_size = Vector2(MSTheme.px(left_w()), _touch_h())
 	_car_action.focus_mode = Control.FOCUS_ALL
 	_car_action.pressed.connect(_on_car_action)
 	col.add_child(_car_action)
@@ -1288,11 +1295,11 @@ func _gain_fill(on: bool) -> StyleBox:
 
 
 func _pip_on() -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.RED, MSTheme.RED, 0)
+	return MSTheme.card(MSTheme.RED, MSTheme.PEARL, 1)
 
 
 func _pip_off() -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.GRAPHITE_3, MSTheme.tint(MSTheme.TITANIUM, 0.3), 1)
+	return MSTheme.card(MSTheme.GRAPHITE, MSTheme.STEEL, 2)
 
 
 func _show_page(p: String) -> void:

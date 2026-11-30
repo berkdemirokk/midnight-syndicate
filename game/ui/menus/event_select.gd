@@ -844,7 +844,7 @@ func _thumb(path: String) -> TextureRect:
 	tr.texture = load(path)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	tr.custom_minimum_size = Vector2(0.0, THUMB_H * MSTheme.k())
+	tr.custom_minimum_size = Vector2(0.0, THUMB_H * MSTheme.k() * (0.5 if MSTheme.phone else 1.0))  # phone: the panel is short, the description needs the height
 	tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return tr

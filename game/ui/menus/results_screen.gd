@@ -610,14 +610,21 @@ func _paint_board(c: Control) -> void:
 	var ry: float = rewards.position.y + MSTheme.BUTTON_PAD_Y
 	_hero_pos.pos = Vector2(rx, ry)
 	_hero_suffix.pos = Vector2(rx + _hero_pos.width() + float(MSTheme.GRID_PX), ry + (_hero_pos.height() - _hero_suffix.height()) * 0.28)
-	ry += _hero_pos.height() + sep
+	# Free height in the panel is shared between the block gaps (hero, cash, REP, XP, stars), so no hole opens above the stars.
+	var xp_h: float = (_xp_tag.height() + sep) if _xp_tag.text != "" else 0.0
+	var text_h: float = _hero_pos.height() + _cash_caption.height() + _cash_val.height() + _rep_caption.height() + _rep_val.height() + xp_h + sep * 5.0
+	var star_r0: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
+	var free_h: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - star_r0 * 2.5 - ry - text_h - sep
+	var gap: float = clampf(free_h / 4.0, 0.0, sep * 2.0) if _show_stars else 0.0
+	ry += _hero_pos.height() + sep + gap
 	_cash_caption.pos = Vector2(rx, ry)
 	ry += _cash_caption.height() + sep
 	_cash_val.pos = Vector2(rx, ry)
-	ry += _cash_val.height() + sep
+	ry += _cash_val.height() + sep + gap
 	_rep_caption.pos = Vector2(rx, ry)
 	ry += _rep_caption.height() + sep
 	_rep_val.pos = Vector2(rx, ry)
+	ry += gap
 	# The XP line under the REP value. On the phone layout the panel is narrow and short (seen in the 2868x1320 store
 	# frame: the line ran past the panel and the stars sat on it): LEVEL UP then moves to the subtitle under the title,
 	# and when the text block reaches the star row the stars move up beside the place.
@@ -633,6 +640,7 @@ func _paint_board(c: Control) -> void:
 	var star_y: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - star_r * 1.5
 	var star_right: float = rx + star_step * 2.0 + star_r * 2.0
 	var text_bottom: float = (_xp_tag.pos.y + _xp_tag.height()) if _xp_tag.text != "" else _rep_val.pos.y + _rep_val.height()
+	star_y = minf(star_y, text_bottom + sep + gap + star_r)
 	if text_bottom > star_y - star_r - sep:
 		star_y = _hero_pos.pos.y + _hero_pos.height() * 0.5
 		star_right = rewards.end.x - MSTheme.BUTTON_PAD_X * 1.5

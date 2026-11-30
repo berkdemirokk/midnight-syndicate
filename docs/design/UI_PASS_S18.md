@@ -15,18 +15,19 @@ Before/after: `ui_main_menu__desktop_1920x1080`, `__iphone_2796x1290`.
 
 ## Career / event select (ui_event_select)
 - Row sub-captions 15 px, locked-row hints and detail description text small -> fixed: info 16, notes 18, captions 17, rows 68 px.
-- Open: detail panel on a phone clips the second description paragraph under the footer (scrolls; not truncated in data).
+- Phone detail panel clipped the second description paragraph under the footer -> fixed: the track thumbnail is half height on a phone, both paragraphs show, the rest scrolls with a visible bar. After: `after_ui_event_select__iphone_arden_2796x1290`.
 Before/after: `ui_event_select__desktop_arden_1920x1080`, `__iphone_arden_2796x1290`.
 
 ## City map (ui_district_map)
 - Map was a flat dark block with a hard-cut water polygon -> fixed: graphite panel with street grid, deeper water band with shoreline stroke, red top rule, node halos, 19 px district names.
 - Milestone captions 13 px -> 15 px.
-- Open: the detail panel on desktop still has empty space under the notes; the BOSPHORUS SHORE label crosses the route line.
+- Desktop detail panel had empty space under the notes -> fixed: row spacing 28 px on desktop (rows share the height). BOSPHORUS SHORE label crossed the route line -> fixed: that name sits right of its ring. After: `after_ui_district_map__desktop_1920x1080_en`.
 Before/after: `ui_district_map__desktop_1920x1080_en`, `__iphone_2796x1290_tr`.
 
 ## Upgrades tab (ui_garage_touch, garage files untouched)
 - Checked at 1920x1080 and 2796x1290 TR/EN: no truncation, BUY buttons are 44 pt on the phone.
-- Open: upgrade pips are small and low-contrast grey; garage files were frozen for this pass.
+- Upgrade pips were small and low-contrast grey -> fixed: 24 px (was 16), 2 px STEEL outline on a graphite fill when empty, theme red with a pearl edge when owned. After: `after_ui_garage_touch__upgrades_en_*`.
+- Garage car width (fraction of frame width, measured by projecting every vertex of the drawn car meshes through the camera, `garage_premium` scenario, prints CARWIDTH): desktop 1920x1080 52 % hidden under the panels before (first measure 53.3 % with the car cut by the right panel) -> 55.8 % with the right edge at 1352 px, clear of the panel (1357 px); phone 2796x1290 33.3 % before -> 48.7 %. The phone target of 55 % is not reached: the stat grid and the collection strip sit on both sides and a larger car runs under the strip. Changes: stat column 350 px on desktop, right panel 460 px plus its 64 px padding counted in the fit, tighter fit margin, car aimed 3 % right, phone band x1.04. After: `evidence/screens/garage_premium/after_*.jpg`.
 Frames: `ui_garage_touch__upgrades_*`.
 
 ## Race HUD (ui_hud_mock for layout; tod_tracks for a real mid-race frame)
@@ -36,7 +37,7 @@ Frames: `after_hud_phone.jpg`, `after_hud_desktop.jpg`, `ui_hud_mock__*`.
 
 ## Results (ui_results_mock, ui_results_cash)
 - Turkish finishing place showed "2" with a lone 32 px dot as ordinal -> fixed: the dot is set in the 88 px hero face ("2.").
-- Open: reward panel has a gap between the REP block and the stars on desktop.
+- Reward panel gap between the REP block and the stars on desktop -> fixed: spare height is shared between the block gaps and the stars follow the text. After: `after_ui_results_mock__desktop_1920x1080`.
 Before/after: `ui_results_mock__desktop_1920x1080`, `__iphone_2796x1290`.
 
 ## Settings (ui_settings)
