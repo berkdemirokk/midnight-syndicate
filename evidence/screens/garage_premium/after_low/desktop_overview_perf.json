@@ -1,0 +1,26 @@
+{
+  "name": "desktop_overview_perf",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 209,
+    "draw_calls_min": 209,
+    "driver": "vulkan",
+    "fps": 1407.79,
+    "frame_ms_avg": 0.71,
+    "frame_ms_p95": 0.838,
+    "frame_ms_p99": 0.902,
+    "frames": 90,
+    "objects": 627,
+    "os": "Windows",
+    "primitives": 117515,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 433.809,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "preset": "low",
+  "scenario": "garage_premium"
+}

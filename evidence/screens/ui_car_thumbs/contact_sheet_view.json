@@ -11,23 +11,23 @@
     "draw_calls": 2,
     "draw_calls_min": 2,
     "driver": "vulkan",
-    "fps": 2816.769,
-    "frame_ms_avg": 0.355,
-    "frame_ms_p95": 0.454,
-    "frame_ms_p99": 2.062,
+    "fps": 833.275,
+    "frame_ms_avg": 1.2,
+    "frame_ms_p95": 2.387,
+    "frame_ms_p99": 3.242,
     "frames": 60,
     "objects": 2,
     "os": "Windows",
     "primitives": 4,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 92.446,
+    "video_mem_mb": 99.919,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_car_thumbs/contact_sheet_view.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a564238dbd1f9fa7b/evidence/screens/ui_car_thumbs/contact_sheet_view.png",
   "preset": "high",
   "scenario": "ui_car_thumbs"
 }

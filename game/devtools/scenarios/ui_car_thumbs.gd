@@ -1,5 +1,5 @@
 extends "res://devtools/capture_scenario.gd"
-## Renders the garage collection thumbnails: every available car in its default paint (not the player's saved colour:
+## Renders the garage collection thumbnails: every available car in its the maker's paint with its badge decals (not the player's saved colour:
 ## the thumbnails are shipped files), 3/4 front, studio light, transparent background, 480x240.
 ## Output: res://assets/ui/car_thumbs/<id>.png (generated, project-owned; re-run after a car model changes).
 
@@ -54,6 +54,7 @@ func run() -> void:
 		var car: Node3D = packed.instantiate() as Node3D
 		if car is CarLod:
 			(car as CarLod).force_lod0 = true
+			(car as CarLod).paint_colour = BrandPaint.maker_paint(id, CarMaterials.DEFAULT_PAINT)  # the maker's paint; badge decals attach in CarLod._ready
 		world.add_child(car)
 		CarMaterials.set_reflection(car, STAGE.studio_pano(), STAGE.MIRROR_STRENGTH, STAGE.MIRROR_BLUR, 0.0)
 		await cap.wait_frames(12)
