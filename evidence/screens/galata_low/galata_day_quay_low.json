@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "galata_day_quay_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 142,
+    "draw_calls_min": 142,
+    "driver": "vulkan",
+    "fps": 629.829,
+    "frame_ms_avg": 1.588,
+    "frame_ms_p95": 2.148,
+    "frame_ms_p99": 2.462,
+    "frames": 60,
+    "objects": 142,
+    "os": "Windows",
+    "primitives": 90035,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 342.363,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-af8dcb904f9dceedb/evidence/screens/galata_low/galata_day_quay_low.png",
+  "preset": "low",
+  "scenario": "galata_low"
+}
