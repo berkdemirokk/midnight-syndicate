@@ -28,3 +28,14 @@ func test_pass_rule_follows_the_gates() -> void:
 	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func test_player_ai_settings_and_drift_techniques_are_well_formed() -> void:
+	var ai := AIDriver.new()
+	for k: String in BOT.PLAYER_AI:
+		check(ai.get(k) != null, "PLAYER_AI names an AIDriver setting: " + k)
+	check(ai.lane_slack_lag_s == 0.0, "the rivals keep the lane slack as it was: the lag is the bot own setting")
+	ai.free()
+	check(BOT.DRIFT_TECHNIQUES.size() == 6, "six drift techniques, one per try")
+	for t: Array in BOT.DRIFT_TECHNIQUES:
+		check(t.size() == 8, "a drift technique has its 8 values")
