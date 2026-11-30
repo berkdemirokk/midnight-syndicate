@@ -9,7 +9,10 @@ The runner fails a test that (a) records a failed check, (b) hits a GDScript run
 crashed race-scene test leaked the whole city into later vehicle tests and an earlier version
 counted the crashed test as passed.
 
-## Last full run — 2026-11-24, Godot 4.7.2 stable, Jolt, dev PC (Windows 11)
+## Last full run — 2026-11-30, session 18
+754 tests, 0 failed, fresh profile (`APPDATA` pointed at an empty folder), commit 0cccc655, Godot 4.7.2, dev PC (Windows 11, RTX 5060 Ti). Asset manifest: 797 records, 0 failing.
+
+## Full run — 2026-11-24, Godot 4.7.2 stable, Jolt, dev PC (Windows 11)
 110 tests, 0 failed (commit c0c065d).
 
 | file | pass | what it covers |

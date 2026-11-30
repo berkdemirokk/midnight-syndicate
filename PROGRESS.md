@@ -596,3 +596,44 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   s 530 at 135-148 km/h against a 121 km/h corner target).
 
 - Follow-up (brake points + boss pace): brake points planned from the real braking distance (`_planned_speed`), cornering brake cut off when over speed; maslak_master 8/4 -> 0/0 and 2/1. Championship-tier rival skills lowered below the 0.97 bot, boss-event rubber band 8 %% -> 3 %% (the boss pace followed the rubber band, not its skill): bot with the top car wins istanbul_championship at skill 0.97. Full suite `== 744 tests, 0 failed ==`.
+
+## Session 18 — 2026-11-30 (vehicle brand identity + AAA quality overhaul; lead Opus 5.5, Haiku workers)
+Quality gate: 72/100, first gate (80) FAIL. Per-row evidence in QUALITY_GATE_REPORT.md; status per item in MASTER_CHECKLIST.md.
+
+### Done, with evidence
+- Seven fictional makers (`game/vehicles/car_brands.gd`, `CarBrands`): Ardore (IT, hyper), Ashcombe (GB, GT), Gallatin (US,
+  muscle), Shinryu (JP), Marigny (FR, hatch), Vossberg (DE, sport), Lodos (TR, heritage). All 30 cars renamed in the specs;
+  car ids, saves, owned cars, upgrades and career unchanged (`test_car_brands`). Catalog with old/new names and the trademark
+  check status: `docs/design/VEHICLE_BRANDS.md`. Two web trademark rounds replaced 14 conflicting names; legal search is the
+  owner's (BLOCKERS B18). (715b3e0e, ead539e4, 700e1c0a)
+- Vector emblems and wordmarks for all seven makers (`game/assets/branding/brands/`, generator
+  `assets_src/branding/brands/build_brands.py`, review sheet `docs/design/brands/all_brands.png`). (809513c3)
+- Brand integration: BrandBadge in the garage header, cards, buy dialog, main menu and loading card; 3D emblem decals on
+  every car (`CarBadge`); maker paint and calipers for unpainted cars and rivals; TR/EN taglines. Evidence
+  `evidence/screens/brand_ui/`. (7707f84e)
+- Car audit: 30 cars x 4 engine angles, 30/30 visual PASS after the Revenant roof fix (`docs/design/CAR_AUDIT.md`,
+  `evidence/screens/car_audit/`). (d61f377d, 4d8ddb80)
+- Draw batching: wheels and brakes in one skinned mesh, tyres in MultiMeshes, underbody merged into trim. Main-pass draws per
+  car 17 -> 10-11 (5 cars measured, desktop). (3edc1089)
+- Premium garage pass: mezzanine, ceiling panels, concrete wall, card layout, maker-paint thumbnails, phone layout
+  (`evidence/screens/garage_premium/after/`). Car fills about 52 % of the width (target 55-60 %, open). (0e118760)
+- UI pass screen by screen with before/after captures (`docs/design/UI_PASS_S18.md`); App Store sets regenerated with the
+  maker names. (a859bca8)
+- Audio: pumping sidechain replaced by a scripted -5 dB music bed (deepest dip 12.1 -> 5.1 dB), rpm follow 24/s
+  (`docs/design/AUDIO_MEASURED.md`). Human listening test NOT RUN. (74e46410)
+- Perf: garage/showroom mirror draws the LOD1 copy; 81 normal maps imported as normal maps. Post-GO hitches open. (f90c3a69)
+- AI: three rounds (learned yaw gain, slip-angle slide rule, lane rate limit, speed-scaled gaps, braking look-ahead, yaw-rate
+  loop, look-ahead time, traction caps for weak cars, reverse guard, direct reset count). 80-race protocol, `--skill=0.97`,
+  fresh profile, same rules as the baseline (`evidence/playthrough/career_bot_s18c.json`, 83 races): stuck 4.26 -> 0.59 per
+  race (-86.2 %, target -95 % FAIL), 6 m teleports 1.76 -> 0.084 per race (-95.2 %). 30 of the 49 stuck are drift races.
+  `wharf_endurance` and `drift_bogaz` stay blocked for the bot. An independent review before the merge found the first
+  report's "-95.3 %" compared totals of 80 vs 69 races, undercounted teleports and cut drift tries; all fixed before merge.
+  (5ac1a49e, 53abb411, 92249ba7, a5e18fab, 0cccc655)
+- First race rivals 0.64/0.62/0.60 so a 0.72 newcomer finishes 2nd (test_first_race). (a5e18fab)
+- Full suite on a fresh profile after the last merge (0cccc655): `== 754 tests, 0 failed ==`; asset manifest 797 records, 0 failing.
+
+### Not done / not verified
+- iPhone FPS, thermal, memory, input latency: NOT RUN (no device). Desktop numbers only (Windows 11, RTX 5060 Ti).
+- Trademark legal search (B18), garage reference images (B19), boss skill balance (B20): owner.
+- Post-GO hitches (about 600 specialisation compiles), LOD3, garage framing 55-60 %, upgrade pips, results REP-to-stars gap,
+  city map panel space, city day/sunset/night re-check per district, Windows package rebuild after the brand pass.

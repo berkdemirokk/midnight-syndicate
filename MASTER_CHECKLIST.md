@@ -32,9 +32,10 @@
 ## Driving and AI
 | Item | Status | Evidence |
 |---|---|---|
-| Bogaz and championship resets −95 % | FAIL (−94 %) | `docs/design/CAREER_PLAYTHROUGH.md`, 67 → 4 over six races |
-| Maslak Master resets | FAIL | 12 per race, open |
-| 80-race protocol re-run after the fixes | NOT RUN | |
+| 80-race protocol: stuck resets −95 % per race | FAIL (−86.2 %) | `evidence/playthrough/career_bot_s18c.json`: 4.26 → 0.59 per race (49 in 83 races). 30 of the 49 are in the 7 drift races; without them −94.1 %. |
+| 80-race protocol: teleports −95 % per race | PASS (6 m metric, −95.2 %) | 1.76 → 0.084 per race (7 in 83). A new direct reset count gives 23 (0.28 per race); it has no baseline. |
+| Career ladder completes | FAIL | `wharf_endurance` and `drift_bogaz` stay blocked for the bot; `maslak_duel` now passes (boss 0.92) |
+| 80-race protocol re-run after the fixes | PASS (run) | 83 races, fresh profile, `--skill=0.97`, same rules as the baseline (6 tries per event) |
 | Player handling unchanged by the AI fix | PASS | `arcade_car.gd` untouched; handling tests pass |
 
 ## Audio
@@ -47,7 +48,7 @@
 ## Performance and stability
 | Item | Status | Evidence |
 |---|---|---|
-| Logic suite | PASS | 752 tests, 0 failed (fresh profile) |
+| Logic suite | PASS | 754 tests, 0 failed (fresh profile, 0cccc655) |
 | 80-race bot run, script errors | PASS | 0 errors (session 17) |
 | Post-GO 30 s hitches | FAIL | about 600 specialisation compiles; the warm-up had no effect |
 | iPhone FPS, p95/p99, thermal, memory, input latency | NOT RUN | no device |
