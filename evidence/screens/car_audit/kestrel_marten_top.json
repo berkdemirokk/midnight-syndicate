@@ -8,26 +8,26 @@
   "name": "kestrel_marten_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 45,
-    "draw_calls_min": 45,
+    "draw_calls": 43,
+    "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 775.124,
-    "frame_ms_avg": 1.29,
-    "frame_ms_p95": 1.315,
-    "frame_ms_p99": 1.412,
+    "fps": 769.231,
+    "frame_ms_avg": 1.3,
+    "frame_ms_p95": 1.438,
+    "frame_ms_p99": 1.525,
     "frames": 60,
-    "objects": 45,
+    "objects": 43,
     "os": "Windows",
-    "primitives": 157878,
+    "primitives": 157890,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 501.425,
+    "video_mem_mb": 501.549,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_marten_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/kestrel_marten_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

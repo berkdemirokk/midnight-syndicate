@@ -11,23 +11,23 @@
     "draw_calls": 46,
     "draw_calls_min": 46,
     "driver": "vulkan",
-    "fps": 831.612,
-    "frame_ms_avg": 1.202,
-    "frame_ms_p95": 3.034,
-    "frame_ms_p99": 4.356,
+    "fps": 1064.226,
+    "frame_ms_avg": 0.94,
+    "frame_ms_p95": 1.011,
+    "frame_ms_p99": 1.103,
     "frames": 60,
     "objects": 46,
     "os": "Windows",
     "primitives": 89900,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 470.89,
+    "video_mem_mb": 470.992,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/noctra_regent_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_regent_rear34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -11,23 +11,23 @@
     "draw_calls": 36,
     "draw_calls_min": 36,
     "driver": "vulkan",
-    "fps": 896.164,
-    "frame_ms_avg": 1.116,
-    "frame_ms_p95": 1.155,
-    "frame_ms_p99": 1.204,
+    "fps": 893.11,
+    "frame_ms_avg": 1.12,
+    "frame_ms_p95": 1.269,
+    "frame_ms_p99": 1.339,
     "frames": 60,
     "objects": 36,
     "os": "Windows",
     "primitives": 159532,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 472.441,
+    "video_mem_mb": 472.572,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_gtr_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/kestrel_gtr_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

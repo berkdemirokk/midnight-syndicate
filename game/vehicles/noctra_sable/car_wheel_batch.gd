@@ -13,6 +13,7 @@ const RIG_NAME: String = "wheel_rig"  ## the skinned mesh; listed in CarMaterial
 const WHEEL_PREFIX: String = "wheel"
 const TYRE_MATERIAL: String = "M_Tire"
 const SIZE_TOLERANCE: float = 0.03  ## tyres of one group differ by at most this share of their largest size
+const SCALE_TOLERANCE: float = 0.60  ## tyres of a different size (front and rear) share a group when every axis differs by less than this: the leader is scaled per axis
 const CENTRE_TOLERANCE_M: float = 0.012
 const RIG_MARGIN_M: float = 0.5  ## culling boxes extend this far around the parts' rest boxes (suspension travel, steering)
 const PRIORITY: int = 100  ## after CarVisual has posed the parts this frame
@@ -331,12 +332,18 @@ static func _tyre_of(mi: MeshInstance3D, s: int) -> Dictionary:
 ## The mesh-space transform that lets the group's leader tyre stand in for this wheel's tyre: identity on the same
 ## side, a half turn about Y on the opposite side. Null when the tyres differ in material, size or position.
 func _pre_for(group: Dictionary, mi: MeshInstance3D, tyre: Dictionary, mat: Material) -> Variant:
-	if group["material"] != mat:
-		return null
 	var a: AABB = group["tyre"]["aabb"]
 	var b: AABB = tyre["aabb"]
 	var tol: float = SIZE_TOLERANCE * maxf(a.size.x, maxf(a.size.y, a.size.z))
-	if _maxc((a.size - b.size).abs()) > tol:
+	var exact: bool = _maxc((a.size - b.size).abs()) <= tol
+	var ratio: Vector3 = Vector3.ONE
+	if not exact:
+		if minf(a.size.x, minf(a.size.y, a.size.z)) <= 0.0:
+			return null
+		ratio = Vector3(b.size.x / a.size.x, b.size.y / a.size.y, b.size.z / a.size.z)
+		if _maxc((ratio - Vector3.ONE).abs()) > SCALE_TOLERANCE:
+			return null
+	if group["material"] != mat and not _same_tyre_look(group["material"] as Material, mat, ratio.y):
 		return null
 	var same_side: bool = signf(_side(group["part"] as MeshInstance3D)) == signf(_side(mi))
 	var ca: Vector3 = a.get_center()
@@ -344,7 +351,24 @@ func _pre_for(group: Dictionary, mi: MeshInstance3D, tyre: Dictionary, mat: Mate
 	var want: Vector3 = ca if same_side else Vector3(-ca.x, ca.y, -ca.z)
 	if _maxc((want - cb).abs()) > CENTRE_TOLERANCE_M:
 		return null
-	return Transform3D.IDENTITY if same_side else Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	var turn: Basis = Basis.IDENTITY if same_side else Basis(Vector3.UP, PI)
+	if exact:
+		return Transform3D(turn, Vector3.ZERO)
+	var sc: Basis = Basis.from_scale(ratio)
+	return Transform3D(sc * turn, cb - sc * want)  # the follower's own size: a scaled leader, same mesh and material
+
+
+## Two tyre materials that differ only by the picture scale (CarMaterials scales it with the tyre diameter): the leader's
+## material scaled by the follower's size ratio draws the same picture, so one MultiMesh serves both.
+static func _same_tyre_look(a: Material, b: Material, size_ratio: float) -> bool:
+	var ma: StandardMaterial3D = a as StandardMaterial3D
+	var mb: StandardMaterial3D = b as StandardMaterial3D
+	if ma == null or mb == null or ma.resource_name != TYRE_MATERIAL or mb.resource_name != TYRE_MATERIAL:
+		return false
+	if ma.albedo_texture != mb.albedo_texture or ma.normal_texture != mb.normal_texture or ma.uv1_triplanar != mb.uv1_triplanar \
+			or ma.albedo_color != mb.albedo_color or not is_equal_approx(ma.roughness, mb.roughness) or not is_equal_approx(ma.metallic_specular, mb.metallic_specular):
+		return false
+	return absf(ma.uv1_scale.x / mb.uv1_scale.x - size_ratio) <= SIZE_TOLERANCE * size_ratio
 
 
 static func _maxc(v: Vector3) -> float:

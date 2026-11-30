@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1411.333,
-    "frame_ms_avg": 0.709,
-    "frame_ms_p95": 0.839,
-    "frame_ms_p99": 0.934,
+    "fps": 1456.311,
+    "frame_ms_avg": 0.687,
+    "frame_ms_p95": 0.73,
+    "frame_ms_p99": 0.904,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 502.338,
+    "video_mem_mb": 502.465,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/kestrel_vanta_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/kestrel_vanta_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

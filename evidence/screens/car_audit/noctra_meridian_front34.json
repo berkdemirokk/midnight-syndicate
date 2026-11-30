@@ -8,26 +8,26 @@
   "name": "noctra_meridian_front34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 47,
-    "draw_calls_min": 47,
+    "draw_calls": 45,
+    "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 734.7,
-    "frame_ms_avg": 1.361,
-    "frame_ms_p95": 3.081,
-    "frame_ms_p99": 4.527,
+    "fps": 933.925,
+    "frame_ms_avg": 1.071,
+    "frame_ms_p95": 1.139,
+    "frame_ms_p99": 1.273,
     "frames": 60,
-    "objects": 47,
+    "objects": 45,
     "os": "Windows",
-    "primitives": 168066,
+    "primitives": 168154,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 502.085,
+    "video_mem_mb": 502.211,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/noctra_meridian_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_meridian_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

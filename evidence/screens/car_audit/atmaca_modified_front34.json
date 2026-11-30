@@ -11,23 +11,23 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 933.954,
-    "frame_ms_avg": 1.071,
-    "frame_ms_p95": 1.109,
-    "frame_ms_p99": 1.115,
+    "fps": 921.418,
+    "frame_ms_avg": 1.085,
+    "frame_ms_p95": 1.245,
+    "frame_ms_p99": 1.284,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
     "primitives": 160900,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 502.051,
+    "video_mem_mb": 502.177,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/atmaca_modified_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/atmaca_modified_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

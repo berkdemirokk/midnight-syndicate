@@ -39,6 +39,15 @@ func run() -> void:
 	_cam.current = true
 	_car = _spawn_car(PAINTS[0], false)
 	_car.set_forced(LOD_FORCED)
+	for a: String in OS.get_cmdline_user_args():  # --hide=name,name: measurement only, hides those nodes of the car
+		if a.begins_with("--nocast="):  # measurement only: these nodes stop casting shadows
+			for nm: String in a.trim_prefix("--nocast=").split(","):
+				for n: Node in _car.find_children(nm, "", true, false):
+					(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if a.begins_with("--hide="):
+			for nm: String in a.trim_prefix("--hide=").split(","):
+				for n: Node in _car.find_children(nm, "", true, false):
+					(n as Node3D).visible = false
 	await cap.wait_frames(SETTLE_FRAMES)
 
 	var box: AABB = _lod0_box(_car)

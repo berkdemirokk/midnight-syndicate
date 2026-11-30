@@ -160,3 +160,19 @@ Before batching these cars measured 34 to 35 draws (table above). The 22-draw ca
 Visual check: the contact sheets show all 30 cars with wheels, glass and lights present at thumbnail size, read by eye. The per-car visual verdicts in the Results table predate the batching; the byte-identity check covers only the five cars listed in the batching section. Kestrel Revenant's top shot shows a grey panel on the roof area that was not checked at full size in this pass.
 
 LOD3 (very far, 1.5 to 3k tris): NOT DONE. It needs a new LOD3 budget and decimation run in `assets_src/pipeline/autoconfig_vehicle.py` and `prepare_vehicle.py` for all 30 cars (Blender 5.3), new GLB files and manifest entries, an extra LOD slot in `car_lod.gd` (LOD0 to LOD2 arrays, mirror copies, shadow proxy and draw batching are keyed to three LODs), tests, and a distance capture. None of that was done, so no LOD3 files, no `car_lod.gd` change and no manifest entries were added. Shipped size change: 0 MB.
+
+## Draw merge round 2 and LOD3 (2026-11-30)
+
+Same audit metric as above (worst of four angles minus the empty stage, LOD0 forced, Vanta stage, RTX 5060 Ti desktop, draw counts only). All 30 cars re-run with `sh assets_src/pipeline/run_car_audits.sh <ids>`. Result: 28 of 30 at 20 draws, 2 at 21.
+
+Change (`car_wheel_batch.gd`): front and rear tyres of different size now share one MultiMesh. The 11 failing cars had two tyre groups, and each extra group costs 2 draws (main pass plus the studio mirror pass). The follower tyre is the group leader scaled per axis (up to 60 % per axis). The tyre materials may differ only by picture scale, which CarMaterials ties to the tyre diameter, so the scaled leader draws the same picture. Equal tyres still use identity or a half turn. M_Paint is untouched.
+
+| Car | Before | After |
+|---|---|---|
+| noctra_sable, arden_bruiser, kestrel_vanta, arden_havoc, kestrel_marten, noctra_meridian, kestrel_lynx, bosfor_yildirim, kestrel_revenant | 22 | 20 |
+| noctra_titan, noctra_regent | 21 | 21 |
+| the other 19 cars | 20 | 20 |
+
+Not reached: titan and regent. They have one tyre group and 12 surfaces like the Vela (20); the extra draw shows only in the side, rear and top angles (mirror-pass culling). Cutting it needs a surface to go (plate, lens, interior or chrome into another material) and every candidate changes the look, so none was done. Visual check by eye: Bruiser side (rear tyre 56 % wider than the front) and Sable rear34, before and after, show the same tyres; the other cars were not compared one by one. Renders: `evidence/screens/car_audit/`, `evidence/screens/car_draws/`.
+
+LOD3, done for all 30: `assets_src/pipeline/make_lod3.py` builds `<car>_lod3.glb` from the shipped LOD2 file (about 2.3k triangles including the 90-triangle col_body, 3 materials: M_Paint, M_Glass, M_Trim; lamps fold into M_Glass, wheels into dark M_Trim). `make_lod3_all.py` runs it for the catalog, adds the LOD3 node to each car scene and registers the files. LOD0 to LOD2 files were not touched. `car_lod.gd`: `lod3_start_m` = 140 m, LOD2 ends there with a dither fade, a car without a LOD3 node ends at LOD2. Added 4.30 MB (30 files, 4 505 756 bytes). Distance check, 30 cars in three rows, LOD2 and LOD3 forced and automatic at 130 m and 150 m: `evidence/screens/car_lod3/`; every car shows in all shots, active LOD 2 at 130 m and 3 at 150 m. Head lamp glints are gone at LOD3. Test: `game/tests/test_car_lod3.gd`. Manifest: 30 new `*_lod3` records, validate 0 failing. Full suite: 756 tests, 0 failed.

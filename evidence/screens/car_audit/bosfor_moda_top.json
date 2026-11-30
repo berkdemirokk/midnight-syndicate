@@ -11,23 +11,23 @@
     "draw_calls": 43,
     "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 600.366,
-    "frame_ms_avg": 1.666,
-    "frame_ms_p95": 3.569,
-    "frame_ms_p99": 7.003,
+    "fps": 859.611,
+    "frame_ms_avg": 1.163,
+    "frame_ms_p95": 1.319,
+    "frame_ms_p99": 1.376,
     "frames": 60,
     "objects": 43,
     "os": "Windows",
     "primitives": 62980,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.665,
+    "video_mem_mb": 468.772,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_5b478eea-615-4/evidence/screens/car_audit/bosfor_moda_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/bosfor_moda_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }
