@@ -1,16 +1,15 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://db2aik73if6f0"]
 
-[sub_resource type="AudioEffectLimiter" id="AudioEffectLimiter_master"]
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectLimiter_master"]
 resource_name = "Limiter"
-ceiling_db = -1.0
-threshold_db = -2.0
+ceiling_db = -2.0
 
 [sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_duck"]
 resource_name = "MusicDuck"
-threshold = -24.0
-ratio = 4.0
-attack_us = 50000.0
-release_ms = 400.0
+threshold = -20.0
+ratio = 2.0
+attack_us = 20000.0
+release_ms = 500.0
 sidechain = &"SFX"
 
 [resource]

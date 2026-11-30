@@ -405,7 +405,7 @@ func _update_tyres(delta: float) -> void:
 		target = 0.0
 	_squeal_gain = move_toward(_squeal_gain, target, (6.0 if target > _squeal_gain else 4.0) * delta)
 	squeal.pitch_scale = 0.88 + 0.3 * slip + 0.15 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	var db: float = _db(_squeal_gain * 0.8) + (0.0 if is_player else OPPONENT_DB)
+	var db: float = _db(_squeal_gain * 0.4) + (0.0 if is_player else OPPONENT_DB)
 	if tyre != null:
 		# Wheel voices carry the sound. The squeal loop stays silent; its level is still set for the tests.
 		tyre.update(car.wheel_slip, car.speed_kmh, car.is_grounded, delta)
@@ -426,31 +426,31 @@ func _update_hiss() -> void:
 func _update_wind() -> void:
 	var lvl: float = smoothstep(75.0, 250.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.5)
 	wind.pitch_scale = 0.85 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	_set_loop(wind, _db(lvl * 0.85) if lvl > 0.01 else -80.0)
+	_set_loop(wind, _db(lvl * 1.2) if lvl > 0.01 else -80.0)  # up from 0.85 with the louder engine, so speed still adds air
 
 
 func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
 	if on and not _nitro_prev:
-		_one_shot(&"nitro_ignite", 0.0, 1.0)
+		_one_shot(&"nitro_ignite", -4.0, 1.0)
 	if _nitro_prev and not on:
 		_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
 	_nitro_prev = on
 	_nitro_gain = move_toward(_nitro_gain, 1.0 if on else 0.0, (7.0 if on else 4.0) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
-	_set_loop(nitro, _db(_nitro_gain * 0.9) if _nitro_gain > 0.005 else -80.0)
+	_set_loop(nitro, _db(_nitro_gain * 0.75) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured)
 
 
 func _update_turbo(thr: float, delta: float) -> void:
 	_cool_turbo = maxf(0.0, _cool_turbo - delta)
 	_cool_bov = maxf(0.0, _cool_bov - delta)
 	if thr > 0.8 and _last_throttle < 0.4 and car.rpm_norm > 0.25 and _cool_turbo <= 0.0:
-		_one_shot(&"turbo_whoosh", -8.0, _rng.randf_range(0.95, 1.05))
+		_one_shot(&"turbo_whoosh", -12.0, _rng.randf_range(0.95, 1.05))
 		_cool_turbo = 1.5
 	_thr_peak = maxf(thr, _thr_peak - PEAK_DECAY * delta)
 	if thr < 0.15 and _thr_peak > 0.7 and car.rpm_norm > 0.45 and _cool_bov <= 0.0:
 		# louder with rpm (more boost to vent); the sample is quiet, so it sits near 0 dB at redline
-		_one_shot(&"blowoff", lerpf(-6.0, 3.0, clampf((car.rpm_norm - 0.45) / 0.55, 0.0, 1.0)), _rng.randf_range(0.95, 1.05))
+		_one_shot(&"blowoff", lerpf(-9.0, -3.0, clampf((car.rpm_norm - 0.45) / 0.55, 0.0, 1.0)), _rng.randf_range(0.95, 1.05))  # +3 dB put its peak over full scale
 		_cool_bov = 1.0
 		_thr_peak = 0.0
 		if car.rpm_norm > 0.65 and _rng.randf() < 0.6:
@@ -466,7 +466,7 @@ func _update_turbo(thr: float, delta: float) -> void:
 	while i >= 0:
 		_pops[i] -= delta
 		if _pops[i] <= 0.0:
-			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), -6.0, _rng.randf_range(0.9, 1.1))
+			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), -9.0, _rng.randf_range(0.9, 1.1))
 			_pops.remove_at(i)
 		i -= 1
 
@@ -502,7 +502,7 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	# Level and pitch follow the impulse: a scrape tap is high and thin, a wall hit low and loud, and a heavy
 	# one adds the light impact underneath for the crunch.
 	var f: float = clampf(impulse / 20000.0, 0.0, 1.0)
-	var db: float = lerpf(-14.0, 0.0, sqrt(f))
+	var db: float = lerpf(-12.0, -1.0, sqrt(f))  # floor up from -14: a light tap sat 8 dB under the engine (measured)
 	var pitch: float = lerpf(1.2, 0.8, f) * _rng.randf_range(0.95, 1.05)
 	if impulse >= HEAVY_HIT_IMPULSE:
 		_one_shot(&"impact_heavy", db, pitch)
