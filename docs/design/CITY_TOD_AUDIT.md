@@ -5,84 +5,72 @@ Capture: `tod_tracks` scenario, real race scene, autopilot player, 5 rivals, cha
 1920x1080, Forward Mobile renderer, desktop only (Windows 11, RTX 5060 Ti 8 GB). These are desktop
 frames, not iPhone frames.
 
-Frames: `evidence/screens/city_tod/high/*.jpg` and `evidence/screens/city_tod/low/*.jpg` (1280 px JPG),
-before copies in `evidence/screens/city_tod/before/` (High, from the committed run before this audit).
-
-Revision 2 (correction): the first table marked frames "PASS with note" although the note named a defect class from the
-rule below. Under the rule those are FAIL. Table redone. Facade close-up frames (`--facade` flag added to `tod_tracks`) are in
-`evidence/screens/city_tod/before_facade/` (High, before any fix; City, Maslak and Bogaz all hours, Galata not captured
-because the capture run was stopped on the owner's request).
-
-**No preset or material fix is kept in this branch.** Four candidate fixes were written (below) but none was recaptured
-after the change, so none is claimed and all were reverted. The "after" column is therefore "not done".
-
-## Per-district PASS/FAIL (chase view, High unless noted), before = after
+Revision 3 (city lane, 2026-11-30): fixes applied and every frame recaptured and looked at (High and Low, day, sunset, night,
+all four tracks; High also with the `--facade` close-up). The PASS/FAIL table below is the after state.
 
 Rule: FAIL when a frame shows one of the listed defect classes (blown sky, black facade, missing street light, flat colour,
 fog banding, unreadable road, floating props, aliasing) in the main view. A note that names such a class is a FAIL.
 
-| Track | Day | Sunset | Night | Night Low | Reason for each FAIL |
+## Per-district PASS/FAIL after the fixes (chase view, High unless noted)
+
+Before (revision 2): City 4/4 FAIL, Galata 4/4 FAIL, Bogaz sunset, night and night Low FAIL, Maslak sunset FAIL.
+
+| Track | Day | Sunset | Night | Night Low | Remaining reason for each FAIL |
 |---|---|---|---|---|---|
-| City 01 (Arden Bay) | FAIL | FAIL | FAIL | FAIL | Day: flat black rectangles (sign plates) float over the street. Sunset: same, and the road reads as an orange water surface. Night: same plates, sky near black. Low: road and car nearly black. |
-| Maslak | PASS (sky barely visible, glass reads) | FAIL | PASS | not reviewed | Sunset: road is a rippled orange sheet, unreadable as asphalt. |
-| Bogaz (Ortakoy Sahil) | PASS | FAIL | FAIL | FAIL | Sunset: rippled orange road. Night: dotted cable artefacts, near-black sky. Low: same cables, black sea. |
-| Galata (Karakoy) | FAIL | FAIL | FAIL | FAIL | Day: navy saturated cobbles read as flat colour, dark panel floats at left. Sunset: panel plus cobble moire. Night: cobble glitter and moire, panel. Low: cobble noise. |
+| City 01 (Arden Bay) | FAIL | FAIL | PASS | FAIL | Day, sunset: the blank back of blade signs (one text plate per blade, the other side is an unprinted slab) floats as a dark or pale rectangle above the street. Night Low: foreground road and car read almost black (no planar mirror on Low, by preset design). |
+| Maslak | PASS | PASS | PASS | not reviewed | Sunset road now reads as asphalt on High and Low. |
+| Bogaz (Ortakoy Sahil) | PASS | PASS | PASS | PASS | Night sky is dusk blue with cloud, bridge lights read as lit strands, sunset road is asphalt, Low sea and road read. |
+| Galata (Karakoy) | FAIL | FAIL | FAIL | FAIL | Same unprinted blade slab floats at the left edge in every hour (dark in day, pale at sunset and night). Cobbles themselves now PASS (warm, textured, far moire gone). |
 
-Facade close-up (before): City day, sunset and night read well (textured brick, lit shopfronts, neon); the back of blade signs is a
-flat grey or black slab. Maslak day: glass and shop interiors read, side walls flat. Bogaz night: lit facades read, the far
-sky is near black. Galata: not captured.
+## What changed (all desktop-measured, no iPhone claim)
 
-## Root causes found (not fixed in this branch)
+1. Sunset road ripple (`game/shaders/wet_asphalt.gdshader`, `time_of_day.gd`): the normal map and grain tilt were not scaled by
+   wetness, so the 6 degree sun glinted on every texel (worst on Low, where no shadow breaks the sun). New uniform
+   `normal_strength` (default 1.0), set absolute by `TimeOfDay.road_normal` (sunset 0.1, other hours 1.0).
+   Before: Maslak, Bogaz, City sunset roads read as rippled orange water. After: asphalt with a warm sheen.
+2. Night sky (`night_sky.gdshader` defaults, `istanbul_bogaz.tscn`, `istanbul_galata.tscn` mid colour): zenith, mid colour and
+   glow height lifted. Before: near black. After: dusk blue gradient with the cloud deck visible.
+3. Galata cobbles (`material_library.gd`, `M_Cobble`): warm albedo multiplier, normal scale 0.35, anisotropic filter,
+   lower specular. Before: flat navy with moire and glitter. After: warm textured pavers, far moire gone at day and sunset.
+4. Flat facades and far models:
+   - `wet_facade.gdshader`: `bay_variation` gives every roughly 11 m stretch of wall its own tone and warmth.
+   - `window_atlas.gdshader`: per-window brightness and a few cool windows (was one flat warm value per atlas cell); `shade_lift`
+     (set by `TimeOfDay.impostor_lift`, 0 by day) keeps the shaded side of far impostor towers a dark blue volume instead of pure black.
+   - `M_SignBox`: albedo 0.3 to 0.38/0.40/0.46 plus a faint emission (scaled by the hour's neon factor). The unprinted side of a
+     blade sign was pure black at dusk; it is now dark metal. It is still a blank slab (see remaining FAILs).
+5. Contact shadow where cars meet the road: already present (`game/fx/contact_shadow.gd`), not changed.
 
-1. Black floating plates (City, Galata): `--red` diagnostic on City day pixel hits `prop_sign_blade_*` MultiMesh with
-   `M_SignBox` (albedo 0.3 grey) and `vertex_color_use_as_albedo = true`; the kit mesh vertex colour is near black, so the
-   plates draw black. Candidate fix: exclude `M_SignBox` from vertex colour in `game/world/materials/material_library.gd`
-   (`_standard`). Written, not recaptured, reverted.
-2. Sunset road reads as orange water (City, Maslak, Bogaz): `TimeOfDay._make_sunset` `road_wetness 0.6`, `road_puddles 0.5`.
-   Candidate: 0.25 and 0.15. Not recaptured, reverted.
-3. Near-black night sky: `game/world/materials/night_sky.gdshader` defaults (`mid_colour`, `glow_height`). Candidate: lift both.
-   Affects every night track, so it needs a four-track recapture. Reverted.
-4. Galata cobbles: `M_Cobble` is a textured StandardMaterial3D (navy albedo, strong normal map, no anisotropic filter).
-   Candidate: warm albedo, `normal_scale 0.55`, anisotropic filter. Reverted.
+Closer view (facade frames, High): `evidence/screens/city_tod/after_facade/` against `before_facade/` (City, Maslak, Bogaz at the
+audit; Galata facade has no before). City and Galata show the new per-building tone variation, lit windows with varied brightness.
 
-## Defect list
+## Cost (Low preset, draw calls / primitives at the shot, desktop)
 
-Each defect is listed once with its class from the audit brief and a file hint. Only defects in light and
-environment presets are in scope for a fix in this pass. The rest are hints for the owner.
+Measured with the `COUNTS` line added to `tod_tracks` (`draws_before_low.txt`, `draws_after_low.txt`, `draws_after_high.txt`).
+No mesh, light or MultiMesh was added; changes are shader arithmetic and parameters.
 
-1. Floating dark panels above the roofline and beside shopfronts (City 01 day, sunset, night; Galata day).
-   Class: floating props. Hint: street-front or dressing kits, `game/world/street_fronts/street_fronts.gd`,
-   `game/world/street_fronts/photo_fronts.gd`, `game/world/event_dressing/event_dressing.gd`. Not confirmed
-   which kit they come from. Needs a closer capture (facade angle) before a fix.
-2. Blown or near-black night sky on City 01 (sky is near black, tower silhouettes are flat).
-   Class: black facades / flat sky. Hint: `game/world/time_of_day/time_of_day.gd` (`preset()` at line 105 and the night branch of the environment
-   code; `_make_day` at line 144, `_make_sunset` at line 213). Not changed in this pass.
-3. Cobble moire and aliasing in the distance on Galata (day and night).
-   Class: aliasing. Hint: paving shader `game/shaders/paving.gdshader` (mip or detail fade). Not in the
-   time-of-day presets, so not changed here.
-4. Dotted bridge cables on Bogaz at night.
-   Class: stray light or aliasing. Hint: bridge cable mesh or its lights in `game/world/istanbul_bogaz/`. Not
-   confirmed.
-5. Low preset on night City 01: road and car read almost black, no reflection cues.
-   Class: missing lights on Low. Hint: the Low branch of `time_of_day.gd` (`apply_lights`). Expected by
-   preset design, so it is recorded, not treated as a regression.
+| Low | before draws / prims | after draws / prims |
+|---|---|---|
+| City day / sunset / night | 183 / 221354, 181 / 218786, 182 / 219212 | identical |
+| Maslak | 171 / 190186, 169 / 187568, 170 / 190064 | 170 / 190156, 169 / 187568, 169 / 190034 |
+| Bogaz | 188 / 224215, 190 / 223549, 191 / 224419 | 188 / 224459, 190 / 223305, 191 / 224419 |
+| Galata | 184 / 228995, 182 / 227087, 183 / 227521 | identical |
+
+Per-pixel cost is not measured: the window shader gained one hash and a multiply, the facade shader one hash.
+
+## Not fixed, with root cause
+
+- Blade signs (City day/sunset, Galata every hour): `prop_sign_blade_*` has its text plate on one side only; seen from the
+  other side the slab is blank. A proper fix needs the plate mirrored onto the other face, which adds a MultiMesh surface (more
+  draws on Low) or an asset edit. Not done in this pass. The earlier suspicion (kit vertex colour) was only part of it:
+  `M_SignBox` is a plain 0.3 grey material, which simply renders black under dusk ambient.
+- City night on Low: foreground road reads near black without the planar mirror. Preset design, recorded.
+- Bridge cable lights on Bogaz night now read as lit strands; no aliasing seen in the frame, but not checked in motion.
+- Maslak night Low not reviewed. Besiktas and Levent out of scope.
+- Dev-track and iPhone numbers: none. CI result is in the lane report.
 
 ## Evidence
 
-- High chase frames (12): `evidence/screens/city_tod/high/`
-- Low chase frames (12): `evidence/screens/city_tod/low/`
-- High before (12): `evidence/screens/city_tod/before/`
-- Raw runs: `tod_tracks` with `--preset=high` and `--preset=low`, exit code 0 on both.
-
-## Not checked
-
-- Galata facade close-up (capture stopped); Low facade frames for every track; all after-fix recaptures.
-- Low frames for Maslak and Galata sunset, Bogaz day, City day (captured, not viewed).
-- Logic tests: only a diagnostic scenario flag changed (see report).
-- Numbers are desktop only. No iPhone performance claim.
-
-## Lead fixes after the audit (2026-11-30)
-- Black floating plates: `M_SignBox` no longer uses the kit vertex colour (`material_library.gd`). City sunset after: the blade signs show their faces (HOTEL, ARDEN, KOI) instead of black rectangles. Fixed on City sunset; other tracks/TODs not recaptured.
-- Sunset road as orange water: `road_wetness` 0.6 -> 0.25, `road_puddles` 0.5 -> 0.15 (`time_of_day.gd`). City sunset after: less orange, but the road still reads wavy and wet (the normal ripple is not scaled by wetness). Partly fixed; still FAIL.
-- Evidence: `evidence/screens/city_tod/after/city_sunset_before.jpg`, `city_sunset_after.jpg` (desktop, High).
-- Not done: night sky lift, Galata cobbles, recaptures of the other tracks.
+- After, High chase frames (12): `evidence/screens/city_tod/high/`; facade close-ups (12): `evidence/screens/city_tod/after_facade/`
+- After, Low chase frames (12): `evidence/screens/city_tod/low/`
+- Before: High `evidence/screens/city_tod/before/`, Low `evidence/screens/city_tod/before_low/`, facade `before_facade/`
+- Captures: `tod_tracks` with `--preset=high --facade` and `--preset=low`; `after/city_sunset_*.jpg` is the earlier lead fix pair.

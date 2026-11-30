@@ -43,6 +43,9 @@ uniform float reflection_saturation : hint_range(0.0, 1.0) = 0.85;
 uniform float damp_patchiness : hint_range(0.0, 1.0) = 0.45;
 // How much the baked contact AO darkens the road (kerbs, wall bases). 0 = off.
 uniform float ao_strength : hint_range(0.0, 1.0) = 0.8;
+// Share of the normal map and grain tilt kept. TimeOfDay lowers it at sunset: the 6 degree sun glints on every
+// tilted texel and a dry road read as a rippled orange water sheet (CITY_TOD_AUDIT.md).
+uniform float normal_strength : hint_range(0.0, 1.0) = 1.0;
 
 varying vec3 world_pos;
 
@@ -143,13 +146,13 @@ void fragment() {
 	// World-space normal for a flat road: texture x -> world X, texture y -> world Z, up = Y.
 	// Puddles flatten it to up and carry ripples.
 	vec2 tn = base_n.xy * 2.0 - 1.0;
-	vec3 wn = normalize(vec3(tn.x * 0.5, 1.0, tn.y * 0.5));
+	vec3 wn = normalize(vec3(tn.x * 0.5 * normal_strength, 1.0, tn.y * 0.5 * normal_strength));
 	// Damp asphalt keeps its grain: that grain is what breaks the mirror into wet glitter.
 	// Only standing water goes flat.
 	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), clamp(puddle + damp * 0.3, 0.0, 1.0)));
 	// Fine grain tilt: the low sun shows it as a fine speckle on dry road.
 	vec2 gr = vec2(vnoise(wp * 7.0 + vec2(0.5, 0.0)) - vnoise(wp * 7.0 - vec2(0.5, 0.0)), vnoise(wp * 7.0 + vec2(0.0, 0.5)) - vnoise(wp * 7.0 - vec2(0.0, 0.5)));
-	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * (1.0 - puddle));
+	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * normal_strength * (1.0 - puddle));
 	if (puddle > 0.001) {
 		float t = TIME * (0.8 + 1.2 * rain_intensity);
 		vec2 r1 = ripple_offset(world_pos.xz * 1.5, t);

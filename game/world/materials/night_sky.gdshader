@@ -2,11 +2,11 @@
 // low broken cloud lit from below, and a full moon with a soft halo. Static (no per-frame input), so the radiance map is drawn once.
 shader_type sky;
 
-uniform vec3 zenith_colour : source_color = vec3(0.02, 0.035, 0.085);
-uniform vec3 mid_colour : source_color = vec3(0.05, 0.085, 0.19);
+uniform vec3 zenith_colour : source_color = vec3(0.04, 0.07, 0.17);
+uniform vec3 mid_colour : source_color = vec3(0.09, 0.15, 0.32);
 uniform vec3 glow_colour : source_color = vec3(0.20, 0.09, 0.25);
 // how far up the horizon glow reaches (0 = horizon, 1 = zenith)
-uniform float glow_height : hint_range(0.01, 1.0) = 0.12;
+uniform float glow_height : hint_range(0.01, 1.0) = 0.24;
 uniform float glow_energy = 1.0;
 uniform float cloud_strength : hint_range(0.0, 1.0) = 0.25;
 // below the horizon (over the bay, behind the skyline cards)

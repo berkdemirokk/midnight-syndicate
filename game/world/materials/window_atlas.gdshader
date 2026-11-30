@@ -57,6 +57,8 @@ uniform vec3 sun_colour : source_color = vec3(0.0, 0.0, 0.0);
 // Window frame colour in the mullion gaps.
 uniform vec3 frame_colour : source_color = vec3(0.10, 0.11, 0.12);
 
+uniform float shade_lift : hint_range(0.0, 1.0) = 0.0;
+
 varying vec3 world_pos;
 
 float hash13(vec3 p3) {
@@ -107,6 +109,10 @@ void fragment() {
 		lum *= mix(0.7, 1.15, hash13(vec3(cell.yx, 7.0)));
 	}
 	vec3 glow = mix(white * lum, e, glow_saturation) * on * glow_energy;
+	// Every lit window gets its own brightness and a few turn cool: the atlas gives one flat warm value per cell, which
+	// read as a uniform wash on far facades (CITY_TOD_AUDIT.md). Walls are axis aligned, so x + z runs along the wall.
+	float wv = hash13(vec3(floor((world_pos.x + world_pos.z) / 1.3), floor(world_pos.y / 1.7), 3.0));
+	glow *= mix(0.55, 1.3, wv) * mix(vec3(1.0), vec3(0.8, 0.92, 1.12), step(0.86, fract(wv * 7.31)));
 	if (interior_strength > 0.0 || glass_reflect > 0.0) {
 		vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		vec3 view = normalize(world_pos - CAMERA_POSITION_WORLD);
@@ -169,5 +175,8 @@ void fragment() {
 			glow = glow * (1.0 - 0.35 * clamp(amount, 0.0, 1.0)) + sky * amount;
 		}
 	}
+	// Far impostor towers: the side turned away from the sun or moon got ambient only and drew pure black. A small
+	// sky-blue fill on the albedo keeps them as dark blue volumes (impostors only; 0 elsewhere).
+	glow += (ALBEDO + 0.4) * vec3(0.55, 0.62, 0.9) * shade_lift;
 	EMISSION = glow;
 }

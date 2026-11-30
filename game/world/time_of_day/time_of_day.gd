@@ -86,6 +86,8 @@ var sign_light_scale: float = 1.0  ## energy of the omni fills that sit under ne
 var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (night: as authored)
 var road_puddles: float = 1.0
 var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
+var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
+var road_normal: float = 1.0  ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -193,6 +195,7 @@ func _make_day() -> void:
 	parked_metal = 0.45
 	lamps_on = false
 	sign_light_scale = 0.0
+	impostor_lift = 0.0
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
 	wall_wet = 0.1
@@ -261,6 +264,8 @@ func _make_sunset() -> void:
 	sign_light_scale = 0.8
 	road_wetness = 0.25  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
 	road_puddles = 0.15
+	impostor_lift = 0.14
+	road_normal = 0.1  # (0.3 still rippled on Low, where no shadow breaks the grazing sun) # the normal ripple is not scaled by wetness: it rippled the whole road under the 6 degree sun
 	wall_wet = 0.35
 	road_mirror = false  # the planar mirror turned the whole road into a pink sky channel and broke the primitive budget
 	rain = false
@@ -496,6 +501,7 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "wetness", road_wetness)
 				_scale_param(sm, "puddle_level", road_puddles)
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
+				sm.set_shader_parameter("normal_strength", road_normal)
 				_scale_tint(sm, "tint", road_brightness)
 				_scale_param(sm, "specular_scale", std_specular)
 			PAVING_SHADER:
@@ -532,6 +538,7 @@ func _tune_window(sm: ShaderMaterial) -> void:
 	if sm.resource_name == "M_ImpostorAtlas":
 		var it: Variant = _base_param(sm, "tint")
 		var ic: Color = it if it is Color else Color.WHITE
+		sm.set_shader_parameter("shade_lift", impostor_lift)
 		var g: float = ic.get_luminance()
 		var v3: Vector3 = Vector3(ic.r, ic.g, ic.b).lerp(Vector3(g, g, g), impostor_desat) * impostor_scale
 		sm.set_shader_parameter("tint", Color(v3.x, v3.y, v3.z, ic.a))

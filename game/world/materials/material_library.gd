@@ -292,6 +292,15 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.albedo_texture = null
 		m.albedo_color = tuning.rooftop_plant_colour
 		m.metallic = tuning.rooftop_metal_metallic
+	if mat_name == "M_SignBox":
+		m.albedo_color = Color(0.38, 0.40, 0.46)  # 0.3 grey lit by dusk ambient only rendered pure black: blade signs read as holes in the street (CITY_TOD_AUDIT.md)
+		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day
+		m.emission = Color(0.07, 0.075, 0.09)
+	if mat_name == "M_Cobble":  # navy texture read as flat saturated colour, strong normal map aliased to moire (CITY_TOD_AUDIT.md)
+		m.albedo_color = Color(1.3, 1.08, 0.82)
+		m.normal_scale = 0.35  # 0.55 still glittered at sunset and night
+		m.metallic_specular = 0.3
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if mat_name == "M_Curb":
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.kerb_albedo_scale)
 	if mat_name == "M_Paving":
