@@ -89,3 +89,67 @@ Tests: `--only=test_race_warmup` passes (4 tests, in `game/tests/test_race_warmu
   cache misses.
 - `spec_probe.gd`, `compile_attrib.gd` (options `--off=lights|lamps|carlights|probes|fx|fade|shadows`, `--nowarm`, `--classify`,
   `--stepm=`, `--states=`, `--nocars`, `--guard=`, `--keepvsync`) are the measurement tools; none ships in the game.
+
+## Lane gpu-perf: fewer moving lights, perf modes, leak check (desktop numbers only)
+
+Machine: Windows 11 dev PC, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080, Bogaz night, 8 cars, autopilot, fresh empty
+user-data folder (cold pipeline cache), `devtools/scenarios/compile_attrib.gd`. Other lanes shared the GPU and CPU during every run.
+Not a phone.
+
+### Light changes (what moves, what was removed)
+- Player headlights: two SpotLight3D became one centred spot (`Headlights.merged`, same total energy, cone x1.25). Removes the
+  "2 spots" pipeline classes on every mesh the beam touches.
+- Rival NitroFlame: no OmniLight (`NitroFlame.with_light`, set false by CarFx for pool-lamp rivals). The player keeps its nitro
+  light. Rivals already had no spots (lamp pools).
+- Warm-up: the light states follow the player's real spot count (`states_for(..., spot_count)`), so the ghost rig no longer
+  switches a second spot.
+- A/B switch: `compile_attrib --oldlights` restores the old rig (two spots, rival nitro lights).
+
+### Compiles in the 30 s after GO (same folder state, same track)
+| setup | runs | after GO | change |
+|---|---|---|---|
+| old lights, no warm-up | 1 | 478 | baseline |
+| new lights, no warm-up | 1 | 339 | -29 % |
+| old lights, warm-up | 4 | 150, 194, 178, 182 (mean 176) | -63 % |
+| new lights, warm-up | 4 | 153, 144, 150, 154 (mean 150) | -69 % |
+
+The -95 % target is **not met**: best is -69 % against the cold no-warm-up baseline (about 150 left). The remainder is
+deterministic (33, 7, 24, 53, 21, 15 compiles per 5 s window, identical in both runs). `--classify` shows 291 of the 392 combinations
+first seen after GO are car meshes (all four LODs, mirror copies, wheel batch, glow pools) under (omni, spot, probe) classes the
+ghost rig does not produce, mostly the probe dimension (probes 0 vs 2) and omni 1 vs 2, which depend on the exact lane and
+position.
+
+### Frame-time telemetry, 30 s after GO (1080p, warm-up on, cap 60)
+| setup | run | frames | p95 ms | p99 ms | max ms | over 33 ms | over 50 ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| old lights | 1 | 1796 | 29.8 | 31.3 | 51.5 | 6 | 2 |
+| old lights | 2 | 1782 | 30.3 | 32.6 | 113.0 | 9 | 5 |
+| old lights | 3 | 1800 | 30.1 | 31.4 | 50.9 | 2 | 1 |
+| old lights | 4 | 1801 | 17.4 | 17.8 | 32.2 | 0 | 0 |
+| new lights | 1 | 1791 | 30.0 | 31.1 | 79.6 | 7 | 6 |
+| new lights | 2 | 1792 | 30.0 | 31.5 | 65.1 | 7 | 6 |
+| new lights | 3 | 1801 | 29.8 | 31.3 | 32.3 | 0 | 0 |
+| new lights | 4 | 1802 | 30.0 | 31.3 | 53.8 | 2 | 1 |
+
+No-warm-up runs: 13 (old) and 11 (new) frames over 33 ms, none over 50 ms. Reading: the spikes are **not tied to compiles**
+(at every spike frame the specialisation counter did not move, spec delta 0 in the 6 inspected) and the count varies from 0 to 9
+between identical runs, so this PC cannot show a difference between old and new lights or with and without warm-up. The p95 of
+about 30 ms is the 60 FPS cap's frame pacing (a bimodal 9-12 / 15-20 ms pattern; one quiet run shows p95 17.4) while other lanes were
+using the machine, not a compile effect. Frame-time proof of a compile hitch would need a quiet machine or a device with a cold
+cache; neither was available.
+
+### Memory over repeated races (headless, `devtools/soak.gd` sim and the new `leak_probe.gd`)
+- Before: static memory +7.6 MB per 6-car race, monotonic (216 to 271 MB over 8 races, +99 objects); nodes and orphans flat.
+- Bisect with `leak_probe.gd`: track scene alone 0.02 MB per build and free; 0 rivals 1.3 MB; 5 rivals 7.6 MB; 0.05 MB with the two
+  caches cleared after each cycle. Cause: `CarWheelBatch._cache` and `CarDrawMerge._cache` key by mesh instance id and pin the
+  source meshes; every race reloads the models, so entries never hit again (24 entries per race).
+- Fix: both caches clear at 96 entries (`CACHE_MAX`). 12 races now sawtooth between 203 and 229 MB instead of climbing.
+  Not verified: video memory (headless has none) and a 16-minute rendered soak.
+
+### Perf modes and dynamic resolution
+- `Settings.set_perf_mode("performance" | "quality")` maps onto the existing 60 / 30 FPS cap (nothing new is saved).
+- Dynamic resolution now reacts to the measured GPU / CPU render time (`Settings.pressure_ms`, smoothed over 0.5 s) instead of the raw
+  frame delta. Under a frame cap the delta never drops below the cap interval, so the old controller could step the scale down but
+  never back up. Thresholds scale with the cap (30 FPS doubles them). It still runs only on a preset confirmed on a device
+  (`scaling_confirmed_on_device`), so it is off in shipping builds until an iPhone measurement says otherwise; the desktop
+  runs below simulate the confirmation.
