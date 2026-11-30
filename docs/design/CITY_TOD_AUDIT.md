@@ -80,3 +80,9 @@ environment presets are in scope for a fix in this pass. The rest are hints for 
 - Low frames for Maslak and Galata sunset, Bogaz day, City day (captured, not viewed).
 - Logic tests: only a diagnostic scenario flag changed (see report).
 - Numbers are desktop only. No iPhone performance claim.
+
+## Lead fixes after the audit (2026-11-30)
+- Black floating plates: `M_SignBox` no longer uses the kit vertex colour (`material_library.gd`). City sunset after: the blade signs show their faces (HOTEL, ARDEN, KOI) instead of black rectangles. Fixed on City sunset; other tracks/TODs not recaptured.
+- Sunset road as orange water: `road_wetness` 0.6 -> 0.25, `road_puddles` 0.5 -> 0.15 (`time_of_day.gd`). City sunset after: less orange, but the road still reads wavy and wet (the normal ripple is not scaled by wetness). Partly fixed; still FAIL.
+- Evidence: `evidence/screens/city_tod/after/city_sunset_before.jpg`, `city_sunset_after.jpg` (desktop, High).
+- Not done: night sky lift, Galata cobbles, recaptures of the other tracks.

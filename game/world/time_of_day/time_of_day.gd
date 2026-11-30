@@ -259,8 +259,8 @@ func _make_sunset() -> void:
 	parked_metal = 0.55
 	lamps_on = true
 	sign_light_scale = 0.8
-	road_wetness = 0.6  # patchy damp, not an even purple sky channel
-	road_puddles = 0.5
+	road_wetness = 0.25  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
+	road_puddles = 0.15
 	wall_wet = 0.35
 	road_mirror = false  # the planar mirror turned the whole road into a pink sky channel and broke the primitive budget
 	rain = false

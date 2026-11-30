@@ -255,7 +255,7 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 	m.albedo_color = Color(c.r * (1.0 - 0.3 * wet), c.g * (1.0 - 0.3 * wet), c.b * (1.0 - 0.3 * wet))
 	m.roughness = clampf(float(r["roughness"]) * (1.0 - 0.5 * wet), 0.08, 1.0)
 	m.metallic = float(r["metallic"])
-	m.vertex_color_use_as_albedo = not ROAD_VERTEX_DATA.has(mat_name)  # baked ambient occlusion from the kit builds; meshes without colours stay white
+	m.vertex_color_use_as_albedo = not ROAD_VERTEX_DATA.has(mat_name) and mat_name != "M_SignBox"  # baked ambient occlusion from the kit builds; meshes without colours stay white. M_SignBox: the kit vertex colour is near black, plates drew black (CITY_TOD_AUDIT.md)
 	if tex.has("basecolor"):
 		m.albedo_texture = _tex(tex["basecolor"])
 	if tex.has("normal"):
