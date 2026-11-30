@@ -1,0 +1,117 @@
+{
+ "blocked": [],
+ "cars_owned": 2,
+ "cash": 6500,
+ "defences": 0,
+ "districts": [],
+ "errors": 0,
+ "level": 2,
+ "rep": 0,
+ "rows": [
+  {
+   "busted": false,
+   "car": "noctra_meridian",
+   "cash": 6500,
+   "districts": [],
+   "event": "wharf_endurance",
+   "field": 6,
+   "field_cars": [
+    [
+     "Pell Adair",
+     "Ashcombe Kelham"
+    ],
+    [
+     "Kade Vorne",
+     "Ardore Favilla"
+    ],
+    [
+     "Mira Halloway",
+     "Ardore Tromba"
+    ],
+    [
+     "Dex Ormond",
+     "Ardore Vampa"
+    ],
+    [
+     "Ilse Crane",
+     "Ardore Vortice"
+    ],
+    [
+     "Nova Rike",
+     "Ashcombe Calder"
+    ]
+   ],
+   "finished": true,
+   "frames": 13330,
+   "lane_rms_m": {
+    "Ardore Favilla": 0.83,
+    "Ardore Tromba": 0.81,
+    "Ardore Vampa": 0.68,
+    "Ardore Vortice": 0.63,
+    "Ashcombe Calder": 0.69,
+    "Ashcombe Kelham": 0.8
+   },
+   "level": 2,
+   "mode": "race",
+   "n": 1,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 6,
+   "pursuit": false,
+   "rep": 0,
+   "resets": 0,
+   "results": [
+    [
+     "Pell Adair",
+     1,
+     203.28,
+     false
+    ],
+    [
+     "Kade Vorne",
+     2,
+     206.1,
+     false
+    ],
+    [
+     "Mira Halloway",
+     3,
+     207.88,
+     false
+    ],
+    [
+     "Dex Ormond",
+     4,
+     208.55,
+     false
+    ],
+    [
+     "Ilse Crane",
+     5,
+     209.3,
+     false
+    ],
+    [
+     "Nova Rike",
+     6,
+     217.63,
+     true
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 217.63,
+   "traffic_hits": -1,
+   "why": "listed"
+  }
+ ],
+ "skill": 0.85,
+ "stars": 1
+}

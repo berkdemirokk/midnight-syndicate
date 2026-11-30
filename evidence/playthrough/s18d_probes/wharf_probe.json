@@ -1,0 +1,91 @@
+{
+ "blocked": [],
+ "cars_owned": 2,
+ "cash": 20088,
+ "defences": 0,
+ "districts": [],
+ "errors": 0,
+ "level": 2,
+ "rep": 126,
+ "rows": [
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 20088,
+   "districts": [],
+   "event": "wharf_endurance",
+   "field": 6,
+   "finished": true,
+   "frames": 12508,
+   "lane_rms_m": {
+    "Ardore Favilla": 0.97,
+    "Ardore Tromba": 0.98,
+    "Ardore Vampa": 0.81,
+    "Ardore Vortice": 0.77,
+    "Ashcombe Calder": 0.88,
+    "Ashcombe Kelham": 0.89
+   },
+   "level": 2,
+   "mode": "race",
+   "n": 1,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 126,
+   "resets": 0,
+   "results": [
+    [
+     "Pell Adair",
+     1,
+     195.82,
+     false
+    ],
+    [
+     "Kade Vorne",
+     2,
+     197.55,
+     false
+    ],
+    [
+     "Nova Rike",
+     3,
+     199.27,
+     true
+    ],
+    [
+     "Mira Halloway",
+     4,
+     200.62,
+     false
+    ],
+    [
+     "Dex Ormond",
+     5,
+     203.37,
+     false
+    ],
+    [
+     "Ilse Crane",
+     6,
+     203.93,
+     false
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 199.27,
+   "traffic_hits": -1,
+   "why": "listed"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 2
+}

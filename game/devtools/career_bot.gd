@@ -25,15 +25,17 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 
 
 ## Handbrake techniques for the drift events: [pulse s, max slip deg, max start heading deg, max pulse km/h, rest s, sustain deg].
-## Measured with the career Revenant (upgraded) at race 52-56: the first technique has the fewest wall resets (drift_harbour 3, drift_bogaz 2 and 1),
-## none reaches the 800 points of drift_bogaz there (120 to 530); on a fresh Revenant or the Vampa 829 to 839 was reached. The last is the unlimited pulse of the first version.
+## Session 18d (evidence/playthrough/s18d_probes): on the stock Vampa (bosfor_yildirim, --car=) the row 1 (slip limit 55 deg,
+## heading limit 90 deg) scored 849 on drift_bogaz with 1 wall reset, and row 2 (35 deg) 650 with 0. On the fully upgraded Vampa
+## (--upgrade) every row hit the wall 4 to 5 times (895 for row 1): the power spins the car, not the technique. The throttle
+## during a pulse (7th value) did not separate the rows either (709 to 919, 1 to 6 resets). Row 1 is first in the order.
 const DRIFT_TECHNIQUES: Array = [
-	[0.7, 35.0, 45.0, 999.0, 0.9, 0.0],
-	[1.5, 45.0, 60.0, 999.0, 1.0, 0.0],
-	[0.9, 45.0, 60.0, 999.0, 1.0, 30.0],
-	[1.2, 45.0, 60.0, 999.0, 1.4, 0.0],
 	[1.2, 55.0, 90.0, 999.0, 1.4, 0.0],
+	[0.7, 35.0, 45.0, 999.0, 0.9, 0.0],
+	[0.9, 45.0, 60.0, 999.0, 1.0, 30.0],
 	[0.7, 90.0, 90.0, 999.0, 1.6, 0.0],
+	[1.5, 45.0, 60.0, 999.0, 1.0, 0.0],
+	[1.2, 45.0, 60.0, 999.0, 1.4, 0.0],
 ]
 
 
@@ -55,6 +57,7 @@ class DriftAssist extends Node:
 	var max_pulse_kmh: float = 999.0  ## no pulse faster than this
 	var rest_s: float = 1.6  ## time from the start of a pulse to the next possible one
 	var sustain_deg: float = 0.0  ## 0 = off; body slip below which a drift keeps its throttle
+	var pulse_throttle: float = 1.0  ## throttle during a pulse; the upgraded hypercar spins under full power in every technique
 	var car: ArcadeCar
 	var ai: AIDriver
 	var _hold: float = 0.0
@@ -76,7 +79,7 @@ class DriftAssist extends Node:
 				_hold = 0.0
 				return
 			car.input.handbrake = true
-			car.input.throttle = 1.0
+			car.input.throttle = pulse_throttle
 			car.input.steer = signf(car.input.steer) * maxf(absf(car.input.steer), 0.6)
 		elif _rest <= 0.0 and absf(car.input.steer) > 0.1 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh \
 				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg):
@@ -122,6 +125,11 @@ func _run() -> void:
 	if _fixed_car != "":
 		GameState.own_car(_fixed_car)
 		GameState.select_car(_fixed_car)
+		if "--upgrade" in OS.get_cmdline_user_args():  # every part to the max, as the career bot reaches it by the end
+			GameState.add_cash(10000000)
+			for p: String in GameState.UPGRADE_PARTS:
+				for i: int in GameState.MAX_UPGRADE_LEVEL:
+					GameState.upgrade(_fixed_car, p)
 	if not only.is_empty():
 		GameState.add_cash(int(_arg("--cash=", "0")))
 		GameState.add_rep(int(_arg("--rep=", "0")))
@@ -278,6 +286,7 @@ func _race(id: String, why: String) -> Dictionary:
 		da.max_pulse_kmh = float(dp[3])
 		da.rest_s = float(dp[4])
 		da.sustain_deg = float(dp[5])
+		da.pulse_throttle = float(dp[6]) if dp.size() > 6 else 1.0
 		row["drift_technique"] = ",".join(dp)
 		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
 		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
@@ -337,6 +346,10 @@ func _race(id: String, why: String) -> Dictionary:
 	for r: Dictionary in scene.last_results:
 		order.append([str(r.get("name", "")), int(r.get("position", 0)), snappedf(float(r.get("total_time", 0.0)), 0.01), bool(r.get("is_player", false))])
 	row["results"] = order  # finishing order: [name, position, time s, is player]
+	var field_cars: Array = []  # [driver, car model] per car: which rival car beat the bot
+	for i: int in mini(scene.cars.size(), scene._names.size()):
+		field_cars.append([scene._names[i], (scene.cars[i] as ArcadeCar).spec.display_name])
+	row["field_cars"] = field_cars
 	for r: Dictionary in scene.last_results:
 		if bool(r.get("is_player", false)):
 			row["position"] = int(r.get("position", 0))

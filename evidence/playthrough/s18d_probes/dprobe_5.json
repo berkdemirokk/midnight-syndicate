@@ -1,0 +1,72 @@
+{
+ "blocked": [],
+ "cars_owned": 2,
+ "cash": 23480,
+ "defences": 0,
+ "districts": [],
+ "errors": 0,
+ "level": 2,
+ "rep": 210,
+ "rows": [
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 23480,
+   "districts": [],
+   "drift_technique": "1.2,55,90,999,1.4,0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {},
+   "level": 2,
+   "mode": "drift",
+   "n": 1,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 210,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "score": 848.7,
+   "script_errors": 0,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     940,
+     0,
+     24.3,
+     105,
+     326,
+     -90.0,
+     0.0,
+     235,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 1
+   },
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 2
+}
