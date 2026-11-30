@@ -82,7 +82,7 @@ func add_shadow_proxy(source_lod: int = 2) -> void:
 		if not CarMaterials.SHADOW_CASTERS.has(String(mi.name)):
 			mi.queue_free()  # glass, lamps and the like: not worth a draw in the shadow pass
 			continue
-		mi.layers = MIRROR_LAYER_BIT
+		mi.layers = DETAIL_LAYER_BIT if force_lod0 else MIRROR_LAYER_BIT  # garage and menu cameras leave the mirror layer out
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		mi.visibility_range_begin = 0.0
 		mi.visibility_range_end = 0.0
