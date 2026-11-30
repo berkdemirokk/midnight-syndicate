@@ -205,6 +205,11 @@ func get_road_span(offset: float) -> Vector2:
 	return Vector2(-width * 0.5, width * 0.5)
 
 
+## Each kerb line on its own, same convention as get_road_span (TrackGuard builds its wall from this).
+func get_kerb_span(offset: float) -> Vector2:
+	return get_road_span(offset)
+
+
 ## Signed metres from the line, positive = right of the race direction.
 func get_lateral_offset(world_pos: Vector3, hint: float = UNSET_HINT) -> float:
 	if _count == 0:

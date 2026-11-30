@@ -21,12 +21,15 @@ const KMH_PER_MS: float = 3.6
 const DIV_EPS: float = 1e-6  ## numeric guard for normalisation and division by a tiny value, not a tunable
 const MIN_DIVISOR: float = 0.01  ## floor for speeds, radii and travel used as divisors, not a tunable
 const BODY_LAYER: int = 2
-const BODY_MASK: int = 11  ## world 1 + vehicles 2 + props 8
+const BODY_MASK: int = 43  ## world 1 + vehicles 2 + props 8 + track guard wall 32 (TrackGuard)
 const RAY_MASK: int = 9  ## world 1 + props 8
 ## Body contacts (walls, props, cars) only. Tyres are rays, so grip is unaffected. Low friction keeps a glancing
 ## scrape from killing momentum; a little bounce gives the hit some life.
 const BODY_FRICTION: float = 0.05  ## shortcut: one value for every class, upgrade to a CarSpec field with car_spec.gd
 const BODY_BOUNCE: float = 0.1
+## A wall hit may spin the car, but not like a top: the corner impulse of a 15 degree scrape gave 6-17 rad/s in one tick.
+## Yaw rate is clamped to this while the body touches something (a drift or a hard corner stays far below it).
+const IMPACT_YAW_MAX_RAD_S: float = 3.5
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
 ## keeps steer_return_speed). Not a CarSpec field because car_spec.gd is outside this package.
 const STEER_TURN_IN_LOW_MULT: float = 1.35  ## shortcut: one curve for every class, upgrade to a CarSpec field
@@ -398,6 +401,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if state.get_contact_count() > 0:
+		var up_axis: Vector3 = state.transform.basis.y
+		var yaw_rate: float = state.angular_velocity.dot(up_axis)
+		if absf(yaw_rate) > IMPACT_YAW_MAX_RAD_S:
+			state.angular_velocity -= up_axis * (yaw_rate - signf(yaw_rate) * IMPACT_YAW_MAX_RAD_S)
 	var best: float = 0.0
 	var best_local: Vector3 = Vector3.ZERO
 	for i: int in state.get_contact_count():

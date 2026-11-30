@@ -173,6 +173,8 @@ var _bodies: Dictionary = {}  ## chunk index -> merged StaticBody3D of props wit
 var _c_pos: PackedVector2Array = PackedVector2Array()  ## centreline samples (x, z), 2 m apart
 var _c_right: PackedVector2Array = PackedVector2Array()  ## unit right vector per sample (x, z)
 var _c_half: PackedFloat32Array = PackedFloat32Array()  ## corridor half width per sample: kerb + margin
+var _c_kerb_l: PackedFloat32Array = PackedFloat32Array()  ## signed m of the left kerb line from the centreline sample (negative)
+var _c_kerb_r: PackedFloat32Array = PackedFloat32Array()  ## signed m of the right kerb line from the centreline sample (positive)
 var _c_y: PackedFloat32Array = PackedFloat32Array()  ## centreline height per sample
 var _c_land: PackedFloat32Array = PackedFloat32Array()  ## lateral distance to the land-side building line (right)
 var _c_water: PackedFloat32Array = PackedFloat32Array()  ## lateral distance to the water-side building line (left)
@@ -227,6 +229,7 @@ func _ready() -> void:
 		_build_probes(d["reflection_probes"])
 	_build_environment()
 	_apply_time_of_day()
+	TrackGuard.build(self)  # one smooth wall in front of every collider seam and building box (glancing scrapes slide)
 	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	stats["load_time_ms"] = load_time_ms
 
@@ -548,6 +551,8 @@ func _load_corridor() -> void:
 		var rt: Vector2 = Vector2(r.x, r.z).normalized()
 		_c_right.append(rt)
 		_c_half.append(maxf(Vector2(lk.x, lk.z).length(), Vector2(rk.x, rk.z).length()) + CORRIDOR_MARGIN_M)
+		_c_kerb_l.append(Vector2(lk.x, lk.z).dot(rt))
+		_c_kerb_r.append(Vector2(rk.x, rk.z).dot(rt))
 		var rb: Vector3 = _vec(e["right_building"]) - p
 		var lb: Vector3 = _vec(e["left_building"]) - p
 		_c_land.append(Vector2(rb.x, rb.z).dot(rt))
@@ -572,6 +577,24 @@ func get_road_span(offset: float) -> Vector2:
 	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
 	var half: float = _c_half[best] - CORRIDOR_MARGIN_M
 	return Vector2(centre_lat - half, centre_lat + half)
+
+
+## Each kerb line on its own (get_road_span is symmetric about the road centre, wrong where the promenade side is narrower).
+func get_kerb_span(offset: float) -> Vector2:
+	if _c_pos.is_empty():
+		return super.get_kerb_span(offset)
+	var p: Vector3 = get_point_at(offset)
+	var q: Vector2 = Vector2(p.x, p.z)
+	var best: int = 0
+	var best_d2: float = INF
+	for i: int in _c_pos.size():
+		var d2: float = q.distance_squared_to(_c_pos[i])
+		if d2 < best_d2:
+			best_d2 = d2
+			best = i
+	var t: Vector3 = get_tangent_at(offset)
+	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
+	return Vector2(centre_lat + _c_kerb_l[best], centre_lat + _c_kerb_r[best])
 
 
 ## Signed margin of point q (x, z) inside the corridor: positive = inside kerb line + margin.
