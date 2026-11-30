@@ -13830,10 +13830,131 @@
       "license": "project-owned",
       "author": "project",
       "tris": 0,
-      "texture_sizes": {},
+      "texture_sizes": {
+        "arden_bruiser.png": [
+          480,
+          240
+        ],
+        "arden_havoc.png": [
+          480,
+          240
+        ],
+        "arden_ramjet.png": [
+          480,
+          240
+        ],
+        "arden_shaker.png": [
+          480,
+          240
+        ],
+        "atmaca_modified.png": [
+          480,
+          240
+        ],
+        "bosfor_galata.png": [
+          480,
+          240
+        ],
+        "bosfor_kartal.png": [
+          480,
+          240
+        ],
+        "bosfor_kivilcim.png": [
+          480,
+          240
+        ],
+        "bosfor_lale.png": [
+          480,
+          240
+        ],
+        "bosfor_moda.png": [
+          480,
+          240
+        ],
+        "bosfor_pera.png": [
+          480,
+          240
+        ],
+        "bosfor_sahil.png": [
+          480,
+          240
+        ],
+        "bosfor_serce.png": [
+          480,
+          240
+        ],
+        "bosfor_vali.png": [
+          480,
+          240
+        ],
+        "bosfor_yildirim.png": [
+          480,
+          240
+        ],
+        "kestrel_apex.png": [
+          480,
+          240
+        ],
+        "kestrel_gtr.png": [
+          480,
+          240
+        ],
+        "kestrel_lynx.png": [
+          480,
+          240
+        ],
+        "kestrel_marten.png": [
+          480,
+          240
+        ],
+        "kestrel_revenant.png": [
+          480,
+          240
+        ],
+        "kestrel_strike.png": [
+          480,
+          240
+        ],
+        "kestrel_vanta.png": [
+          480,
+          240
+        ],
+        "noctra_azure.png": [
+          480,
+          240
+        ],
+        "noctra_meridian.png": [
+          480,
+          240
+        ],
+        "noctra_regent.png": [
+          480,
+          240
+        ],
+        "noctra_sable.png": [
+          480,
+          240
+        ],
+        "noctra_sovereign.png": [
+          480,
+          240
+        ],
+        "noctra_titan.png": [
+          480,
+          240
+        ],
+        "noctra_vela.png": [
+          480,
+          240
+        ],
+        "noctra_volta.png": [
+          480,
+          240
+        ]
+      },
       "material_count": 0,
-      "bytes": 1119395,
-      "sha256": "1309f258ba5531c08115844b44932e3228dd3db5ca8e088d654fd37dd8d9c283",
+      "bytes": 1545902,
+      "sha256": "8bd716777fd0fe2f90b2b06fba29964cce1a4d2b622e86e89f8ce645cd5be136",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "Garage collection thumbnails rendered from the shipped car models by game/devtools/scenarios/ui_car_thumbs.gd (re-run after a model change)"
