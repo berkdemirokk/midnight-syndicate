@@ -378,7 +378,10 @@ func _build_identity(ins: Vector4) -> void:
 	_chip_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_chip = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.PEARL)
 	_chip_box.add_child(_chip)
-	col.add_child(_chip_box)
+	if MSTheme.phone:  # class and ownership chip share one row: the stat block rises clear of the car's nose
+		class_row.add_child(_chip_box)
+	else:
+		col.add_child(_chip_box)
 	_hint = _keyed_label("garage.hint", "tracked", MSTheme.px(16), MSTheme.STEEL)
 	col.add_child(_hint)
 
