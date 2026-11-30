@@ -31,7 +31,8 @@ const PITCH_MAX_DEG: float = 32.0
 const INERTIA: float = 3.5  ## 1/s decay of the flick velocity
 const RESUME_AFTER_S: float = 4.0
 const RESUME_RATE: float = 0.6  ## 1/s blend back onto the cinematic path
-const PHONE_H_OFFSET: float = 0.7  ## phone: the feature card is wider, so the car sits between the nav column and the card
+const PHONE_DIST_K: float = 1.16  ## phone: the car must fit between the nav column and the feature card
+const PHONE_H_OFFSET: float = 0.55  ## phone: the feature card is wider, so the car sits between the nav column and the card
 const PHONE_V_OFFSET: float = -0.3  ## phone: lifts the car clear of the name plate
 const H_OFFSET: float = -0.55  ## frames the car right of centre (menu column on the left)
 
@@ -138,7 +139,7 @@ func _update_camera(_delta: float) -> void:
 	var pitch: float = clampf(deg_to_rad(base_pitch) + _pitch_off, deg_to_rad(PITCH_MIN_DEG), deg_to_rad(PITCH_MAX_DEG))
 	_pitch_off = pitch - deg_to_rad(base_pitch)
 	var ease_in: float = 1.0 - pow(1.0 - _intro, 3.0)
-	var dist: float = BASE_DIST + DIST_SWING * sin(TAU * _t / (PATH_PERIOD_S * 1.31)) + INTRO_DIST_ADD * (1.0 - ease_in)
+	var dist: float = (PHONE_DIST_K if MSTheme.phone else 1.0) * BASE_DIST + DIST_SWING * sin(TAU * _t / (PATH_PERIOD_S * 1.31)) + INTRO_DIST_ADD * (1.0 - ease_in)
 	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	camera.position = TARGET + dir * dist
 	camera.look_at(TARGET, Vector3.UP)

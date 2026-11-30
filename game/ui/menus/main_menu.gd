@@ -488,7 +488,7 @@ func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
 func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
-	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else 560.0, maxf(NAV_H_PX, MSTheme.button_h()))
+	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else 500.0, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override("font", MSTheme.font("display"))
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
