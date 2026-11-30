@@ -51,7 +51,10 @@ func run() -> void:
 	MSTheme.set_phone(false)
 
 
-func _open(_phone: bool) -> Node:
+func _open(phone: bool) -> Node:
 	var node: Node = await cap.load_scene(SCENE)
 	await cap.wait_frames(SETTLE_FRAMES)
+	if phone and node is EventSelect:  # store frames: always start on Arden Bay, never a locked district tab
+		(node as EventSelect).select_district(EventSelect.D_ARDEN)
+		await cap.wait_frames(SETTLE_FRAMES)
 	return node
