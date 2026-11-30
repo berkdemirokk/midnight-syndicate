@@ -117,7 +117,7 @@ The `open` events (Galata included, district 5) run from race 72 on. The run end
 
 ## Defects seen in the log
 
-1. **Stuck and teleport resets cluster on four events.** `istanbul_championship` (51 stuck over its races), `bogaz_rush` (26 stuck, 14 teleports, race 27 had 16 stuck and 9 teleports), `bogaz_final` (24 stuck, 7 teleports) and `maslak_master` (16 stuck, 13 teleports). `player_resets` was 5 on race 27. The cause is not established: the bot records the reset, not the place. Next step: log the position at each reset.
+1. **Stuck and teleport resets cluster on four events.** `istanbul_championship` (51 stuck over its races), `bogaz_rush` (26 stuck, 14 teleports, race 27 had 16 stuck and 9 teleports), `bogaz_final` (24 stuck, 7 teleports) and `maslak_master` (16 stuck, 13 teleports). `player_resets` was 5 on race 27. **Cause found 2026-11-30, see "Defects fixed".**
 2. **Replays are deterministic.** The same car on the same event gives the same time: `maslak_duel` 105.87 s in six races (29, 36, 37, 42, 55, 68), `overpass_duel` 128.0 s in four, `wharf_championship` 196.82 s in three. Retries only change outcome when the car or the parts change. A grind loop that replays with no change repeats the same result.
 3. **Boss defences are lost.** District 2 was lost at race 46 (2 of 2) and district 4 at race 70 (5 of 6). These follow the game rule (any finish but a win loses the district). Whether the boss car is too strong for the bot's upgrade path is not established. Balance question for the owner, not a bug.
 4. **Pursuit hunt failed twice identically.** `pursuit_maslak_hunt` finished 4 of 4 in races 63 and 64 (same time 123.78 s, same 1 reset, 2 teleports), won at race 67.
@@ -125,10 +125,31 @@ The `open` events (Galata included, district 5) run from race 72 on. The run end
 
 ## Defects fixed
 
-None in this pass. The bot ran clean: 0 script errors, 0 blocked events, exit 0.
+**Defect 1 (stuck and teleport resets), fixed 2026-11-30.** Measured with `career_bot.gd --telemetry` (per-frame steer, throttle, brake, yaw rate, body slip, wheel contact, ground height, lane target, nearest traffic for the 5 s before each reset, and every hit of 25 km/h or more and every 35 deg spin with what is within 5 m). Most Bogaz resets were not stuck cars at all: they were the end of a crash at 150 to 220 km/h. Causes, in the order they act:
+
+1. **The pursuit steer assumed a bicycle model.** The cars make 0.3 to 0.55 of the yaw rate the model gives for the same wheel angle at 150 km/h (tyre slip speed grows with speed), so a gentle bend let the car drift 3 m wide at steer 0.08, and the late, large correction overshot: a heading swing of +-30 deg every 40 m at 100 km/h, then a spin. The AI now learns the ratio from its own wheel angle and yaw rate (`_yaw_gain`) and divides the steer by it, and it cuts the steer so the front tyres are not asked for more than 0.7 x their peak slip angle (`_limit_front_slip`).
+2. **The slide rule braked in ordinary cornering.** It used speed across the track (2.5 m/s lifts, 4 m/s cuts): a 5 m lane change at 200 km/h is 4 m/s, so the AI braked at 0.3 while steering, unloaded the rear and spun. It now uses body slip angle (5 and 9 deg, measured against at least 8 m/s so a crawl against a wall is not a slide: the first version of this change held the throttle off at a standstill and never left the wall).
+3. **Speed was planned at the grip limit.** Corner speed came from 9.5 m/s^2 lateral; with the car's slip needs there was nothing left to steer back with, so a car that ran wide stayed wide (into the oncoming lane on `bogaz_rush`, into the kerb elsewhere). `Track.lateral_accel_limit` is now 8.5 (7.5 cleared the resets best but made the solo test lap 5.3 % slower than its baseline, over the 5 % limit of `test_single_car_two_laps_keep_pace`), the AI slows by 12 % per metre it is more than 1 m off its lane, and a hard brake is cut by up to 60 % at full cornering load (a hard brake in a bend ran the car wide).
+4. **Pack contacts at 200 km/h.** Lane targets stepped by metres in one tick (clamp and release), cars followed at 6 m (0.03 s at 200 km/h), passed too late for a 1.5 m/s lane shift to open the gap, and kept 0.8 m side gap. Now: the lane target moves at most 2.5 m/s, the follow gap grows by 0.3 s of speed, a pass starts 2.5 s of closing time ahead and the AI brakes as for a queue until the lateral gap exists, side clearance grows by 0.015 m per m/s.
+5. **Recovery.** The reverse now steers the nose toward the line, so it ends facing along it more often than in a teleport.
+
+Not causes (as far as the traces show): all 4 wheels were grounded at every sample before the first impact on the Bogaz traces (no launch), nitro was on in some spins and off in others, and no reset was a standing wedge in a building (the previous Maslak fix stays). Oncoming traffic on `bogaz_rush` was hit head-on at 120 to 200 km/h only after the car had already run 3 to 4 m off its lane (cause 1 and 3).
+
+Result (car `noctra_sable`, `--car=`, the bot's autopilot at skills 0.97 and 1.0, headless; stuck + teleports summed over the 6 races): 67 before, 4 after (94 % fewer). The three events:
+
+| event | skill | before stuck / teleports | before time (s) | before place | after stuck / teleports | after time (s) | after place |
+|---|---|---|---|---|---|---|---|
+| bogaz_rush | 0.97 | 7 / 2 | 122.58 | 1 of 4 | 0 / 0 | 109.8 | 4 of 4 |
+| bogaz_rush | 1.0 | 13 / 7 | 157.62 | 4 of 4 | 3 / 1 | 119.97 | 3 of 4 |
+| bogaz_final | 0.97 | 7 / 1 | 160.8 | 2 of 6 | 0 / 0 | 155.92 | 3 of 6 |
+| bogaz_final | 1.0 | 10 / 1 | 169.03 | 2 of 6 | 0 / 0 | 151.13 | 3 of 6 |
+| istanbul_championship | 0.97 | 10 / 2 | 144.47 | 1 of 6 | 0 / 0 | 154.9 | 6 of 6 |
+| istanbul_championship | 1.0 | 4 / 3 | 149.15 | 2 of 6 | 0 / 0 | 150.87 | 6 of 6 |
+
+Side effect to know: the bot's places fell on the championship (1st to 6th) because the rivals no longer crash out in front of it: before, those wins came from other cars' wrecks, not from pace. The bot (a Noctra Sable R) will not win the last boss any more without upgrades; the owner may want to re-check the boss balance.
 
 ## Not verified
 
 - Human play: none. The skill (0.97) is the bot's autopilot, not a player.
-- The log does not give the place of each teleport, so defect 1 is not explained.
+- Defect 1 was measured on `bogaz_rush`, `bogaz_final` and `istanbul_championship` with one car and two bot skills (deterministic headless runs), not on a full 80-race career. The 4 resets left (5 of the 6 races have none) are one `bogaz_rush` race (skill 1.0): pack and oncoming-traffic contacts at 120 to 200 km/h. `maslak_master` is not fixed: 7 stuck / 7 teleports before, 8 / 4 after, five cars leave the road at s 530 at 135 to 148 km/h against a 121 km/h corner target.
 - The phone (iPhone) performance and feel are not tested by this run.

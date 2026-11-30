@@ -60,6 +60,7 @@ var _tries: Dictionary = {}
 var _blocked: Array[String] = []
 var _skill: float = 0.97
 var _defences: int = 0
+var _telemetry: bool = false  ## --telemetry: per-frame state for the 5 s before each stuck reset, in row["telemetry"]
 var _fixed_car: String = ""  ## --car=<id>: that car drives every race (comparable counts), shop off
 
 
@@ -87,6 +88,7 @@ func _run() -> void:
 	GameState.reset_profile()
 	GameState.set_onboarded()
 	_fixed_car = _arg("--car=", "")
+	_telemetry = "--telemetry" in OS.get_cmdline_user_args()
 	if _fixed_car != "":
 		GameState.own_car(_fixed_car)
 		GameState.select_car(_fixed_car)
@@ -241,6 +243,10 @@ func _race(id: String, why: String) -> Dictionary:
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
 	var teleport_at: Array = []
+	var tele: Dictionary = {}  ## car -> ring of per-frame telemetry (--telemetry): the 5 s before a reset
+	var tele_dump: Array = []
+	var impacts: Array = []
+	var prev_kmh: Dictionary = {}
 	var teleports: int = 0
 	var player_resets: int = 0
 	var cap: int = int((float(cfg.laps) * SECONDS_PER_LAP_CAP + maxf(cfg.time_limit_s, float(EventCatalog.find(id).get("survive_s", 0.0))) + 60.0) * 60.0)
@@ -254,6 +260,12 @@ func _race(id: String, why: String) -> Dictionary:
 			if not is_instance_valid(car):
 				continue
 			var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+			if _telemetry and ai != null:
+				_tele_push(tele, car, ai, scene.track, scene)
+				_impact_probe(impacts, prev_kmh, car, ai, scene, tele)
+			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):
+				if _telemetry:
+					tele_dump.append({"car": car.spec.display_name, "t": snappedf(scene.race.race_time, 0.1), "rows": (tele[car] as Array).duplicate()})
 			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):  # where on the lap, how fast, which car
 				seen_stuck[car] = ai.stuck_count
 				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1), roundi(car.global_position.x), roundi(car.global_position.z)] + _reset_probe(car, scene.track, ai._last_s))
@@ -285,6 +297,9 @@ func _race(id: String, why: String) -> Dictionary:
 				var key: String = ("player " if car == scene.player else "") + car.spec.display_name
 				stuck_by[key] = int(stuck_by.get(key, 0)) + d.stuck_count
 	row["stuck_by"] = stuck_by
+	if _telemetry:
+		row["telemetry"] = tele_dump
+		row["impacts"] = impacts
 	row["stuck_at"] = stuck_at  # [car, lap offset m, km/h, race time s, x, z]
 	row["teleport_at"] = teleport_at  # [car, from x, from z, to x, to z, race time s]
 	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
@@ -329,6 +344,88 @@ func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
 		var hit: Dictionary = space.intersect_ray(q)
 		hit_names.append(String((hit["collider"] as Node).name) if hit.has("collider") else "")
 	return [snappedf(head, 0.1), snappedf(car.forward_speed, 0.01), idx, hit_names[0], hit_names[1], hit_names[2]]
+
+
+## One telemetry row (0.033 s): [x, z, s, lateral m, km/h, fwd m/s, lateral speed m/s, yaw rate rad/s,
+## heading err deg (+ = nose left of the line), steer, throttle, brake, handbrake, nitro, grounded wheels, y, lane cmd, drifting,
+## nearest traffic ahead: along, lateral, dir, curvature (+ = right), target km/h, road span left, right]. Every 2 frames, last 200 rows.
+func _tele_push(tele: Dictionary, car: ArcadeCar, ai: AIDriver, track: Track, scene: RaceScene) -> void:
+	if not tele.has(car):
+		tele[car] = []
+	var n: int = Engine.get_physics_frames()
+	if n % 2 != 0:
+		return
+	var s: float = ai._last_s
+	var tg: Vector3 = track.get_tangent_at(s)
+	var fwd: Vector3 = -car.global_transform.basis.z
+	var head: float = rad_to_deg(atan2(fwd.x * tg.z - fwd.z * tg.x, fwd.x * tg.x + fwd.z * tg.z))
+	var lat_v: float = car.linear_velocity.dot(Vector3(-tg.z, 0.0, tg.x))
+	var c: Vector3 = track.get_point_at(s)
+	var lat: float = Vector3(car.global_position.x - c.x, 0.0, car.global_position.z - c.z).dot(Vector3(-tg.z, 0.0, tg.x))
+	var ring: Array = tele[car]
+	var tr: Array = [0.0, 0.0, 0.0]  ## nearest traffic car ahead (race direction) within 150 m: along m, actual lateral m, dir
+	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
+	if traffic != null:
+		var best: float = 150.0
+		for t: Node3D in traffic.get("cars"):
+			if is_instance_valid(t) and bool(t.get("placed")):
+				var ts: float = float(t.get("s"))
+				var al: float = fposmod(ts - s + track.length * 0.5, track.length) - track.length * 0.5
+				if al > -3.0 and al < best:
+					best = al
+					tr = [snappedf(al, 0.1), snappedf(track.get_lateral_offset(t.global_position, ts), 0.1), int(t.get("dir"))]
+	ring.append([snappedf(car.global_position.x, 0.1), snappedf(car.global_position.z, 0.1), roundi(s), snappedf(lat, 0.1), roundi(car.speed_kmh),
+		snappedf(car.forward_speed, 0.1), snappedf(lat_v, 0.1), snappedf(car.angular_velocity.y, 0.01), snappedf(head, 1.0),
+		snappedf(car.input.steer, 0.01), snappedf(car.input.throttle, 0.01), snappedf(car.input.brake, 0.01), int(car.input.handbrake),
+		int(car.input.nitro), car.grounded_wheels, snappedf(car.global_position.y, 0.01), snappedf(ai._lane_cmd, 0.1), int(car.is_drifting), tr[0], tr[1], tr[2], snappedf(track.get_curvature(s), 0.0001), roundi(track.get_target_speed(s) * 3.6),
+		snappedf(track.get_road_span(s).x, 0.1), snappedf(track.get_road_span(s).y, 0.1), snappedf(float(ai.get("_yaw_gain") if ai.get("_yaw_gain") != null else 0.0), 0.01)])
+	if ring.size() > 200:
+		ring.pop_front()
+
+
+## A one-frame speed drop of 25 km/h or more is a hit: log where, and what is within 5 m (rays on four sides, traffic cars).
+func _impact_probe(impacts: Array, prev: Dictionary, car: ArcadeCar, ai: AIDriver, scene: RaceScene, tele: Dictionary) -> void:
+	var before: float = float(prev.get(car, car.speed_kmh))
+	prev[car] = car.speed_kmh
+	var ring0: Array = tele.get(car, []) as Array
+	var spun: bool = false  ## a spin: more than 35 deg off the line above 70 km/h (logged once per 4 s, the cause comes before any hit)
+	if not ring0.is_empty() and absf(float((ring0[-1] as Array)[8])) > 35.0 and car.speed_kmh > 70.0 and Engine.get_physics_frames() - int(prev.get(str(car.get_instance_id()), -999)) > 240:
+		spun = true
+		prev[str(car.get_instance_id())] = Engine.get_physics_frames()
+	if before - car.speed_kmh < 25.0 and not spun:
+		return
+	var b: Basis = car.global_transform.basis
+	var space: PhysicsDirectSpaceState3D = car.get_world_3d().direct_space_state
+	var o: Vector3 = car.global_position + Vector3.UP * 0.4
+	var names: Array = []
+	for d: Vector3 in [-b.z, b.z, -b.x, b.x]:
+		var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(o, o + d * 5.0)
+		q.exclude = [car.get_rid()]
+		var hit: Dictionary = space.intersect_ray(q)
+		names.append(String((hit["collider"] as Node).name) + "@%.1f" % o.distance_to(hit["position"]) if hit.has("collider") else "")
+	var near_traffic: float = INF
+	var tinfo: Array = []
+	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
+	if traffic != null:
+		for t: Node3D in traffic.get("cars"):
+			if is_instance_valid(t) and t.visible:
+				var dd: float = t.global_position.distance_to(car.global_position)
+				if dd < near_traffic:
+					near_traffic = dd
+					var loc: Vector3 = car.global_transform.affine_inverse() * t.global_position
+					tinfo = [t.name, int(t.get("dir")), snappedf(float(t.get("lat")), 0.1), snappedf(float(t.get("speed")), 0.1), snappedf(loc.x, 0.1), snappedf(-loc.z, 0.1)]
+	var other_car: float = INF
+	var oinfo: Array = []  ## nearest other race car: name, its position in this car's frame (x right, z ahead), its km/h, its heading vs ours (deg)
+	for c: ArcadeCar in scene.cars:
+		if c != car and is_instance_valid(c):
+			var dd2: float = c.global_position.distance_to(car.global_position)
+			if dd2 < other_car:
+				other_car = dd2
+				var loc2: Vector3 = car.global_transform.affine_inverse() * c.global_position
+				var rel: Vector3 = c.global_transform.basis.inverse() * -car.global_transform.basis.z
+				oinfo = [c.spec.display_name, snappedf(loc2.x, 0.1), snappedf(-loc2.z, 0.1), roundi(c.speed_kmh), roundi(rad_to_deg(atan2(rel.x, -rel.z)))]
+	impacts.append([car.spec.display_name + (" SPIN" if spun else ""), snappedf(scene.race.race_time, 0.1), roundi(ai._last_s), roundi(before), roundi(car.speed_kmh),
+		snappedf(ai._lat_me, 0.1), names, snappedf(near_traffic, 0.1), snappedf(other_car, 0.1), tinfo, oinfo, (tele[car] as Array).slice(-90) if tele.has(car) else []])
 
 
 func _write(path: String) -> void:

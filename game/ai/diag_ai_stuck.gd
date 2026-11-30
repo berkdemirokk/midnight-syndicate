@@ -156,7 +156,7 @@ func _start() -> void:
 	var n: int = 6
 	var out_name: String = "stuck_events.json"
 	var trace_s: PackedStringArray = PackedStringArray(["1100", "1190"])
-	var slide: float = -1.0  ## --slide=<m/s> overrides AIDriver.slide_lift_ms (a huge value turns the rule off)
+	var slide: float = -1.0  ## --slide=<deg> overrides AIDriver.slide_lift_deg (a huge value turns the rule off)
 	var nitro_kmh: float = 0.0  ## --nitro=<kmh> sets AIDriver.nitro_min_start_kmh for every car (test settings 0, 100, 140)
 	var reversed_order: bool = false  ## --order=b gives the skills in reverse grid order (test order B)
 	var set_args: PackedStringArray = PackedStringArray()  ## --set=<property>=<value>, any AIDriver export, for experiments
@@ -193,8 +193,8 @@ func _start() -> void:
 		for kv: String in set_args:
 			d.set(kv.get_slice("=", 0), kv.get_slice("=", 1).to_float())
 		if slide >= 0.0:
-			d.slide_lift_ms = slide
-			d.slide_cut_ms = slide + 1.5
+			d.slide_lift_deg = slide
+			d.slide_cut_deg = slide + 4.0
 		car.add_child(d)
 		cars.append(car)
 		names.append("S%d" % i)
