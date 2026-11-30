@@ -28,6 +28,7 @@ const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turn
 const FILL_ENERGY: float = 3.0  ## shadowless fill from the viewer's side, so the front and flanks catch light
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
+const FRAME_OVERLAP: float = 0.20  ## the car may spread this much (fraction of the width) under the translucent side panels: ~58 % of the screen
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
 
 var layout: Dictionary = {}
@@ -435,7 +436,7 @@ func _fit_orbit() -> void:
 	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.LEFT_W)) / vw
 	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.PANEL_W)) / vw
 	var span: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) * vw / vh  ## visible width per metre of distance
-	orbit.band_per_m = maxf(right - left, 0.2) * span
+	orbit.band_per_m = minf(maxf(right - left, 0.2) + (0.06 if MSTheme.phone else FRAME_OVERLAP), 0.72) * span
 	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
 	_look_shift_per_m = (0.5 - (left + right) * 0.5) * span
 

@@ -3,6 +3,9 @@ extends RefCounted
 ## - floor-to-ceiling glass on a 11 m ring with slim dark mullions and a transom; through it the Istanbul night skyline
 ##   photo (assets/world/far_photo/far_city_night.jpg) on a far ring, so it parallaxes like a real view;
 ## - one polished concrete wall section carrying the STREET EMPIRE sign and a red light column;
+## - a mezzanine (second storey) on both flanks of the sign wall: slab, glass balustrade, handrail, red cove line, steel
+##   columns; steel fins and ceiling beams (all steel in one merged mesh), big rectangular ceiling light panels with
+##   real spot lights and a wall wash;
 ## - dark ceiling with large soft light panels (the long highlights on the paint);
 ## - polished concrete floor (ShowroomSet floor shader with the concrete picture, planar mirror on Medium/High);
 ## - the turntable: satin top, chrome lip and a glowing racing-red ring on the floor around it.
@@ -20,6 +23,12 @@ const SIGN_ANGLE: float = 0.80  ## direction (atan2 x, z) of the sign wall: stra
 const SIGN_HALF_RAD: float = 0.36
 const RED: Color = Color(0.941, 0.267, 0.196)
 const PANEL_COLOUR: Color = Color(1.0, 0.97, 0.93)
+const WALL_NORMAL: String = "res://assets/textures/cc0/concrete_panels/normal.jpg"
+const WALL_ROUGH: String = "res://assets/textures/cc0/concrete_panels/roughness.jpg"
+const MEZZ_Y: float = 3.1  ## underside of the second-floor slab
+const MEZZ_R: float = 7.4  ## the slab's free edge; it runs out to the glass
+const MEZZ_GAP_RAD: float = 0.40  ## clear of the sign wall on each side
+const MEZZ_SPAN_RAD: float = 1.55
 
 
 static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: float, plate_y: float) -> void:
@@ -28,6 +37,9 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	_glass_frame(parent)
 	_sign_wall(parent)
 	_ceiling(parent)
+	_mezzanine(parent)
+	_structure(parent)
+	_spot_lights(parent)
 	_turntable_glow(parent, turntable_r, plate_y)
 
 
@@ -133,11 +145,17 @@ static func _glass_frame(parent: Node3D) -> void:
 ## Polished concrete wall section with the STREET EMPIRE sign (brand face, red blade) and a red light column.
 static func _sign_wall(parent: Node3D) -> void:
 	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.17, 0.17, 0.18)  # dark polished concrete: the sign carries the wall, not the panels
-	wall.roughness = 0.55
+	wall.albedo_color = Color(0.36, 0.36, 0.38)  # polished concrete panels, lit by the wall wash: not a flat dark slab
+	wall.roughness = 0.6
 	if ResourceLoader.exists(WALL_PANELS):
 		wall.albedo_texture = load(WALL_PANELS) as Texture2D
 		wall.uv1_scale = Vector3(2.4, 2.0, 1.0)
+	if ResourceLoader.exists(WALL_NORMAL):
+		wall.normal_enabled = true
+		wall.normal_texture = load(WALL_NORMAL) as Texture2D
+		wall.normal_scale = 1.2
+	if ResourceLoader.exists(WALL_ROUGH):
+		wall.roughness_texture = load(WALL_ROUGH) as Texture2D
 	var r: float = GLASS_R - 0.4
 	var width: float = 2.0 * r * sin(SIGN_HALF_RAD)
 	var c := Vector3(sin(SIGN_ANGLE) * r, ROOM_H * 0.5, cos(SIGN_ANGLE) * r)
@@ -150,23 +168,23 @@ static func _sign_wall(parent: Node3D) -> void:
 	sign.text = "STREET EMPIRE"
 	sign.font = MSTheme.font("slant")
 	sign.font_size = 160
-	sign.pixel_size = 0.0042
+	sign.pixel_size = 0.0030  # smaller: the sign is a feature of the wall, not the picture
 	sign.outline_size = 0
 	sign.modulate = Color(1.3, 1.3, 1.3)  # a touch over white so the glow lifts it like a backlit sign
 	sign.shaded = false
 	parent.add_child(sign)
-	sign.transform = Transform3D(basis, face + Vector3(0.0, 0.55, 0.0))
+	sign.transform = Transform3D(basis, face + Vector3(0.0, 0.25, 0.0))
 	var tag := Label3D.new()
 	tag.name = "BrandTagline"
 	tag.text = "R U L E   T H E   C I T Y"
 	tag.font = MSTheme.font("tracked")
 	tag.font_size = 64
-	tag.pixel_size = 0.0034
+	tag.pixel_size = 0.0024
 	tag.outline_size = 0
 	tag.modulate = MSTheme.TITANIUM
 	tag.shaded = false
 	parent.add_child(tag)
-	tag.transform = Transform3D(basis, face + Vector3(0.0, -0.05, 0.0))
+	tag.transform = Transform3D(basis, face + Vector3(0.0, -0.3, 0.0))
 	# Red light column at the wall's left edge, floor to ceiling.
 	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.25
 	var col := _box(parent, "RedColumn", Vector3(0.14, ROOM_H, 0.08), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _unshaded(Color(1.2, 0.25, 0.18)))
@@ -195,6 +213,20 @@ static func _ceiling(parent: Node3D) -> void:
 		var p: MeshInstance3D = SHOWROOM_SET.softbox(Vector3(x, ROOM_H - 0.02, z), Vector2(2.8, 2.6), Vector3.DOWN, PANEL_COLOUR, 2.2)
 		p.name = "CeilingPanel%d" % i
 		parent.add_child(p)
+	# large rectangular light panels in a grid down the view axis (behind the car), each in a thin steel frame
+	var u := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))  ## along the view
+	var side := Vector3(u.z, 0.0, -u.x)
+	var steel: SurfaceTool = _steel_tool()
+	var glow := SurfaceTool.new()
+	glow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ti: int in 3:
+		for li: int in 2:
+			var c: Vector3 = u * (2.6 + 3.1 * ti) + side * (-2.8 if li == 0 else 2.8)
+			var basis := Basis(Vector3.UP, SIGN_ANGLE)
+			_append_box(glow, Vector3(c.x, ROOM_H - 0.04, c.z), Vector3(2.1, 0.04, 2.5), basis)
+			_append_box(steel, Vector3(c.x, ROOM_H - 0.07, c.z), Vector3(2.3, 0.08, 2.7), basis)
+	_commit(parent, "LightGrid", glow, _unshaded(Color(2.2, 2.15, 2.0)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
+	_commit(parent, "LightGridFrames", steel, _steel_material(), 1)
 
 
 ## Glowing red ring on the floor round the turntable and a chrome lip on its edge.
@@ -230,3 +262,152 @@ static func _turntable_glow(parent: Node3D, r: float, plate_y: float) -> void:
 	lip.position.y = plate_y - 0.01
 	lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(lip)
+
+
+static func _steel_material() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.07, 0.075, 0.085)
+	m.metallic = 0.75
+	m.roughness = 0.38
+	return m
+
+
+static func _steel_tool() -> SurfaceTool:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+
+## Adds a box (centre, size, orientation) to a SurfaceTool: many boxes become one mesh and one draw call.
+static func _append_box(st: SurfaceTool, centre: Vector3, size: Vector3, basis: Basis) -> void:
+	var bm := BoxMesh.new()
+	bm.size = size
+	st.append_from(bm, 0, Transform3D(basis, centre))
+
+
+static func _commit(parent: Node3D, nm: String, st: SurfaceTool, mat: Material, layers: int) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.layers = layers
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+## Flat ring segment at height y between radii r0 and r1, angles a0..a1; normal up (or down when `down`).
+static func _annulus(r0: float, r1: float, y: float, a0: float, a1: float, segments: int, down: bool) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.DOWN if down else Vector3.UP)
+	for i: int in segments:
+		var t0: float = lerpf(a0, a1, float(i) / float(segments))
+		var t1: float = lerpf(a0, a1, float(i + 1) / float(segments))
+		var a := Vector3(sin(t0) * r0, y, cos(t0) * r0)
+		var b := Vector3(sin(t1) * r0, y, cos(t1) * r0)
+		var c := Vector3(sin(t1) * r1, y, cos(t1) * r1)
+		var d := Vector3(sin(t0) * r1, y, cos(t0) * r1)
+		for v: Vector3 in [a, c, b, a, d, c]:
+			st.set_uv(Vector2(v.x, v.z))
+			st.add_vertex(v)
+	return st.commit()
+
+
+static func _mesh(parent: Node3D, nm: String, mesh: Mesh, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.layers = 1
+	parent.add_child(mi)
+
+
+## Second storey on both flanks of the sign wall: slab with a red cove line, glass balustrade, handrail, steel columns.
+static func _mezzanine(parent: Node3D) -> void:
+	var root := Node3D.new()
+	root.name = "Mezzanine"
+	parent.add_child(root)
+	var slab_mat := StandardMaterial3D.new()
+	slab_mat.albedo_color = Color(0.2, 0.2, 0.21)
+	slab_mat.roughness = 0.5
+	slab_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(CONCRETE):
+		slab_mat.albedo_texture = load(CONCRETE) as Texture2D
+		slab_mat.uv1_scale = Vector3(0.3, 0.3, 1.0)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.55, 0.75, 0.9, 0.16)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var steel: StandardMaterial3D = _steel_material()
+	steel.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var posts: SurfaceTool = _steel_tool()
+	for sgn: float in [-1.0, 1.0]:
+		var a0: float = SIGN_ANGLE + sgn * MEZZ_GAP_RAD
+		var a1: float = SIGN_ANGLE + sgn * (MEZZ_GAP_RAD + MEZZ_SPAN_RAD)
+		var lo: float = minf(a0, a1)
+		var hi: float = maxf(a0, a1)
+		var tag: String = "L" if sgn < 0.0 else "R"
+		_mesh(root, "Slab" + tag, _annulus(MEZZ_R, GLASS_R - 0.05, MEZZ_Y + 0.3, lo, hi, 24, false), slab_mat)
+		_mesh(root, "Under" + tag, _annulus(MEZZ_R, GLASS_R - 0.05, MEZZ_Y, lo, hi, 24, true), slab_mat)
+		_mesh(root, "Edge" + tag, _band(MEZZ_R, MEZZ_Y, MEZZ_Y + 0.3, lo, hi, 24, 1.0), slab_mat)
+		_mesh(root, "Cove" + tag, _band(MEZZ_R - 0.02, MEZZ_Y - 0.05, MEZZ_Y + 0.02, lo, hi, 24, 1.0), _unshaded(Color(1.4, 0.22, 0.14)))
+		_mesh(root, "Glass" + tag, _band(MEZZ_R + 0.1, MEZZ_Y + 0.3, MEZZ_Y + 1.4, lo, hi, 24, 1.0), glass)
+		_mesh(root, "Rail" + tag, _band(MEZZ_R + 0.1, MEZZ_Y + 1.4, MEZZ_Y + 1.48, lo, hi, 24, 1.0), steel)
+		_mesh(root, "Beam" + tag, _band(MEZZ_R - 0.06, MEZZ_Y - 0.28, MEZZ_Y, lo, hi, 24, 1.0), steel)
+		var a: float = lo
+		while a <= hi + 0.001:  # balustrade posts; no floor columns (the orbit camera sweeps through that radius), the slab is a cantilever on its steel beam
+			var p := Vector3(sin(a) * (MEZZ_R + 0.1), MEZZ_Y + 0.85, cos(a) * (MEZZ_R + 0.1))
+			_append_box(posts, p, Vector3(0.07, 1.1, 0.07), Basis(Vector3.UP, a))
+			a += 0.36
+	_commit(root, "Posts", posts, steel, 1)
+
+
+## Steel fins in front of the sign wall (each with a warm slot light beside it) and cross beams under the ceiling.
+static func _structure(parent: Node3D) -> void:
+	var steel: SurfaceTool = _steel_tool()
+	var glow: SurfaceTool = _steel_tool()
+	var r: float = GLASS_R - 0.4
+	var inward := Vector3(-sin(SIGN_ANGLE), 0.0, -cos(SIGN_ANGLE))
+	var along := Vector3(cos(SIGN_ANGLE), 0.0, -sin(SIGN_ANGLE))
+	var c := Vector3(sin(SIGN_ANGLE) * r, 0.0, cos(SIGN_ANGLE) * r)
+	var basis := Basis(Vector3.UP, SIGN_ANGLE)
+	for off: float in [-2.5, 2.5]:  # clear of the sign lettering (about 1.5 m either side of the centre)
+		var base: Vector3 = c + along * off + inward * 0.4
+		_append_box(steel, base + Vector3(0.0, ROOM_H * 0.5, 0.0), Vector3(0.1, ROOM_H, 0.3), basis)
+		_append_box(glow, base + along * 0.2 + Vector3(0.0, ROOM_H * 0.5, 0.0), Vector3(0.03, ROOM_H - 0.8, 0.04), basis)
+	for ti: int in 4:  # cross beams across the ceiling, perpendicular to the view
+		var cc := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE)) * (1.0 + 3.1 * ti)
+		_append_box(steel, Vector3(cc.x, ROOM_H - 0.3, cc.z), Vector3(2.0 * GLASS_R - 2.0, 0.5, 0.22), basis)
+	_commit(parent, "WallFins", steel, _steel_material(), 1)
+	_commit(parent, "FinGlow", glow, _unshaded(Color(1.6, 1.2, 0.8)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
+
+
+## Two real spot lights from the ceiling panels onto the car, one wash on the sign wall. Shadowless: the Mobile
+## renderer shadow-maps only the directional key.
+static func _spot_lights(parent: Node3D) -> void:
+	var u := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))
+	var side := Vector3(u.z, 0.0, -u.x)
+	for sgn: float in [-1.0, 1.0]:
+		var sp := SpotLight3D.new()
+		sp.name = "PanelSpot%s" % ("L" if sgn < 0.0 else "R")
+		sp.light_color = Color(1.0, 0.96, 0.9)
+		sp.light_energy = 3.5
+		sp.spot_range = 12.0
+		sp.spot_angle = 32.0
+		sp.shadow_enabled = false
+		parent.add_child(sp)
+		sp.position = u * 1.5 + side * (2.8 * sgn) + Vector3(0.0, ROOM_H - 0.3, 0.0)
+		sp.look_at(Vector3(0.0, 0.5, 0.0), Vector3.UP)
+	var wash := SpotLight3D.new()
+	wash.name = "WallWash"
+	wash.light_color = Color(1.0, 0.9, 0.8)
+	wash.light_energy = 5.0
+	wash.spot_range = 12.0
+	wash.spot_angle = 48.0
+	wash.shadow_enabled = false
+	parent.add_child(wash)
+	wash.position = u * 4.0 + Vector3(0.0, ROOM_H - 0.3, 0.0)
+	wash.look_at(u * (GLASS_R - 0.5) + Vector3(0.0, 2.2, 0.0), Vector3.UP)

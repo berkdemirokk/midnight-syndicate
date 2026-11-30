@@ -47,8 +47,9 @@ const SWATCH_PX: float = 64.0
 const PIP_PX: float = 16.0
 const PIP_GAP_PX: float = 6.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
-const CARD_W: float = 268.0  ## collection card, before MSTheme.px
+const CARD_W: float = 316.0  ## collection card, before MSTheme.px
 const CARD_H: float = 136.0
+const CARD_H_PHONE: float = 160.0  ## phone cards do not take the 1.5 boost: the strip must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 6.0  ## stat bar height
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -215,6 +216,8 @@ func _build_scrims() -> void:
 		var g := Gradient.new()
 		g.set_color(0, Color(MSTheme.GRAPHITE, 0.86 if side == "left" else 0.8))
 		g.set_color(1, Color(MSTheme.GRAPHITE, 0.0))
+		if side == "left":  # holds its darkness under the stat numbers (the car runs under them), then fades
+			g.add_point(0.62, Color(MSTheme.GRAPHITE, 0.78))
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
 		gt.fill_from = Vector2.ZERO if side == "left" else Vector2(0.0, 1.0)
@@ -227,7 +230,7 @@ func _build_scrims() -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if side == "left":
 			tr.anchor_bottom = 1.0
-			tr.anchor_right = 0.4
+			tr.anchor_right = 0.46
 		else:
 			tr.anchor_top = 0.68
 			tr.anchor_right = 1.0
@@ -325,7 +328,8 @@ func _build_identity(ins: Vector4) -> void:
 	_back_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_back_btn.pressed.connect(func() -> void: back_pressed.emit())
 	col.add_child(_back_btn)
-	col.add_child(_section("garage.section", MSTheme.px(16)))
+	if not MSTheme.phone:  # the phone stat block has no row to spare
+		col.add_child(_section("garage.section", MSTheme.px(16)))
 	_brand = BrandBadge.new(MSTheme.px(54), MSTheme.px(18), MSTheme.px(28))
 	_brand.name = "BrandBadge"
 	_car_name = _brand.model_label()
@@ -366,9 +370,19 @@ func _build_identity(ins: Vector4) -> void:
 	_hint = _keyed_label("garage.hint", "tracked", MSTheme.px(16), MSTheme.STEEL)
 	col.add_child(_hint)
 
-	var stats := VBoxContainer.new()
+	var stats: Container
+	if MSTheme.phone:  # 2x2 grid: four full rows would run into the collection strip
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX * 4)
+		grid.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
+		grid.custom_minimum_size.x = MSTheme.px(LEFT_W) * 1.05
+		stats = grid
+	else:
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
+		stats = vb
 	stats.name = "Stats"
-	stats.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(stats)
 	_build_stats(stats)
@@ -381,7 +395,7 @@ func _build_identity(ins: Vector4) -> void:
 	col.add_child(_car_action)
 
 
-func _build_stats(box: VBoxContainer) -> void:
+func _build_stats(box: Container) -> void:
 	for s: String in STATS:
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", MSTheme.GRID_PX / 2)
@@ -389,7 +403,8 @@ func _build_stats(box: VBoxContainer) -> void:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", MSTheme.GRID_PX)
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		head.add_child(ICON.new(STAT_ICONS[s], float(MSTheme.px(24)), MSTheme.TITANIUM))
+		if not MSTheme.phone:
+			head.add_child(ICON.new(STAT_ICONS[s], float(MSTheme.px(24)), MSTheme.TITANIUM))
 		var lab: Label = _keyed_label(STAT_KEYS[s], "tracked", MSTheme.px(17), MSTheme.TITANIUM)
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -402,8 +417,10 @@ func _build_stats(box: VBoxContainer) -> void:
 		head.add_child(value)
 		var unit: Label = _keyed_label(STAT_UNIT_KEYS[s], "tracked", MSTheme.px(16), MSTheme.TITANIUM)
 		unit.size_flags_vertical = Control.SIZE_SHRINK_END
+		unit.visible = not MSTheme.phone
 		head.add_child(unit)
 		row.add_child(head)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		# the live bar sits on top of a ghost bar that carries the track and, in preview, the gain
 		var holder := Control.new()
 		holder.custom_minimum_size = Vector2(0.0, BAR_PX)
@@ -440,7 +457,7 @@ func _build_strip(ins: Vector4) -> void:
 	wrap.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bottom: float = -(ins.w + MARGIN_PX)
-	var strip_h: float = MSTheme.px(CARD_H) + MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2
+	var strip_h: float = _card_h() + MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2
 	_place(wrap, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - strip_h, -(ins.z + MARGIN_PX + MSTheme.px(PANEL_W) + MSTheme.px(PANEL_GAP_PX)), bottom)
 	wrap.add_child(_section("garage.collection", MSTheme.px(17)))
 
@@ -465,11 +482,15 @@ func _build_strip(ins: Vector4) -> void:
 	row.add_child(_car_next)
 
 
+func _card_h() -> float:
+	return CARD_H_PHONE if MSTheme.phone else float(MSTheme.px(CARD_H))
+
+
 func _arrow(txt: String, node_name: String, dir: int) -> Button:
 	var b := Button.new()
 	b.name = node_name
 	b.text = txt
-	b.custom_minimum_size = Vector2(maxf(MSTheme.px(72.0), MSTheme.button_h()), MSTheme.px(CARD_H))
+	b.custom_minimum_size = Vector2(maxf(MSTheme.px(72.0), MSTheme.button_h()), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(func() -> void: car_step_pressed.emit(dir))
 	return b
@@ -481,7 +502,7 @@ func _strip_card(id: String) -> void:
 	var spec: CarSpec = _spec_of(id)
 	var b := Button.new()
 	b.name = "Card_" + id
-	b.custom_minimum_size = Vector2(MSTheme.px(CARD_W), MSTheme.px(CARD_H))
+	b.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else MSTheme.px(CARD_W) * 0.85, _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
 	var thumb_path: String = THUMB_DIR + id + ".png"
@@ -492,25 +513,30 @@ func _strip_card(id: String) -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.anchor_left = 0.3
-		tr.anchor_top = 0.24
+		tr.anchor_left = 0.5  # thumbnail on the right half, text column on the left half: the picture never covers the class text
+		tr.anchor_top = 0.0
 		tr.anchor_right = 1.0
 		tr.anchor_bottom = 1.0
 		tr.offset_right = -MSTheme.GRID_PX
+		tr.offset_top = MSTheme.GRID_PX
 		tr.offset_bottom = -MSTheme.GRID_PX
 		b.add_child(tr)
 	var inner := VBoxContainer.new()
 	inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.add_theme_constant_override("separation", 0)
+	inner.anchor_right = 0.5
 	inner.offset_left = MSTheme.px(14)
-	inner.offset_right = -MSTheme.px(12)
+	inner.offset_right = 0.0
 	inner.offset_top = MSTheme.px(10)
 	inner.offset_bottom = -MSTheme.px(10)
 	var badge := BrandBadge.new(MSTheme.px(24), MSTheme.px(11), MSTheme.px(16))
 	badge.set_car(id)
 	inner.add_child(badge)
-	inner.add_child(MSTheme.make_label(GarageText.t("garage.class_" + CarCatalog.class_id(id)), "tracked", MSTheme.px(12), MSTheme.STEEL))
+	var cls: Label = MSTheme.make_label(GarageText.t("garage.class_" + CarCatalog.class_id(id)), "tracked", MSTheme.px(12), MSTheme.STEEL)
+	cls.clip_text = true
+	cls.visible = not MSTheme.phone  # the phone card has no row to spare: the class is in the header
+	inner.add_child(cls)
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1066,7 +1092,8 @@ func _refresh_car(state: Dictionary) -> void:
 	_spec_line.text = str(state.get("spec_line", ""))
 	_tagline.text = str(state.get("tagline", ""))
 	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)
-	_hint.visible = _spec_line.text == ""  # the spec line takes the hint's row: the stat block must stay clear of the car strip
+	_spec_line.visible = not MSTheme.phone
+	_hint.visible = _spec_line.text == "" and not MSTheme.phone  # the spec line takes the hint's row: the stat block must stay clear of the car strip
 	_class_badge.text = str(CLASS_LETTER.get(str(state.get("class", "street")), "S"))
 	var status: Array = _status(id, false)
 	var ink: Color = status[1] as Color
