@@ -205,3 +205,27 @@ Findings, in order:
 5. `maslak_master` was not re-examined; `wharf_elite` (level-5 Vampa, one run) finished 5th after a pile-up at s 700 on lap 1 (a spun Funkel, 3 stuck), not understood further.
 
 Not done: the 80-race protocol, the stuck -95 % target, a per-race table against the baseline, CI result at the time of writing (run 46438675005 was still running).
+
+
+## Session 20: bot technique, full run `evidence/playthrough/career_bot_s20.json`
+
+One headless run, `--skill=0.97 --max-races=80`, fresh APPDATA, Windows 11 dev PC under load from other lanes. The career ended after 54 races (every ladder event and the open tail played), so the 80-race cap was not reached.
+
+| item | s19 (84 races) | s20 (54 races) |
+|---|---|---|
+| blocked events | maslak_elite, drift_bogaz | none |
+| stuck per race | 0.56 (47) | 0.37 (20) |
+| teleports over 6 m per race | 0.13 (11) | 0.09 (5) |
+| script errors | 0 | 5 (see below) |
+| districts owned at end | 2 | 4 |
+
+Baseline of the 95 % targets (80-race run of session 17): 4.26 stuck and 1.76 teleports per race. s20 is -91 % on stuck (target 0.21 per race not met) and -95 % on teleports.
+
+Review fix (independent review of the s20 claims). Evidence files: `career_bot_s20_drift_bogaz.json`, `_drift_vampa.json`, `_drift_rombo.json`, `_maslak_style0.json`, `_maslak_defaults.json` (every row now carries `skill` and `style`).
+- Bug found and fixed: `_race` built the event config (which copies the selected car) before `select_car(_drift_car())`, so a drift race ran the previously selected car while the row printed the agile one. In `career_bot_s20.json` row 40 says `kestrel_vanta` (Ardore Rombo) but the roster shows the player as Ardore Vortice: the 890-point pass was the Vortice. The selection now happens before `config_for`. The s20 full run was NOT repeated, so its drift rows still show the old behaviour.
+- drift_bogaz, six techniques each, same seed, headless dev PC: Ardore Vortice (shop-bought, upgraded) 736 to 1057 (3 of 6 at 800 or more), Ardore Vampa fully upgraded 691 to 958 (4 of 6), Ardore Rombo fully upgraded 500 to 911 (2 of 6). The earlier text (Vortice 424 to 741, never 800; Vampa 578 to 1004) is not reproduced and is withdrawn. The car choice (short wheelbase) is a heuristic with a small measured edge, not a proven cause.
+- maslak_elite, same car (Vortice), same seed: 105.28 s and 4th with the rivals' settings (brake_noise 0.04, corner_derate 0.3), 103.65 s and 2nd with style 0 (brake_noise 0, corner_derate 0.15). The earlier 101.6 s figure is not reproduced; the committed full run has 103.75 s, 2nd.
+- neon_strip_circuit: the player is 0.1 to 0.3 s from the podium cut. Fresh profile, same car, one run each: 149.53 s (style 0, skill 0.97), 149.55 s (style 1), 149.40 s (style 0, skill 0.98), all 3rd. So style and skill do move the race, by 0.02 to 0.15 s. In the full run rows 2 and 3 (try 1 with style 0 and skill 0.97, try 2 with style 1 and skill 0.98) are both 4th at 152.53 s: that identical pair is unexplained, and the later pass (row 6, the third ladder try, style 2, skill 0.99, 3rd at 149.3 s) cannot be credited to the style. Earlier text said fourth try and +0.03 skill: wrong. The per-style times quoted before (152.28, 156.3, 152.33, 155.7) are not in committed evidence and are withdrawn.
+- A repeated `--events=` entry cycles the drift techniques like the ladder tries do; `_write` warns when the out path cannot be opened.
+
+Open: the 5 script errors are all `GameState: save verification failed for user://career_bot_save.json.tmp` at races 45 to 48 (pursuit events), a save read-back failure in `core/game_state.gd` (not in this lane), not a driving error; no earlier run had it. drift_bogaz still produces 5 of the 20 stuck recoveries (the player spins after a handbrake pulse). Rival wedges in harbour_run, syndicate_final, elim_wharf and galata_sprint (Gallatin cars, 2 each) remain.

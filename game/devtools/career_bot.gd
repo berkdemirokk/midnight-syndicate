@@ -19,6 +19,8 @@ const TRIES_MAX: int = 6
 const GRINDS_PER_TRY: int = 2  ## replays for cash before each further try
 const FASTER_KMH: float = 12.0  ## a car is worth buying when it is this much faster than the current one
 const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick was reset
+const DRIFT_CAR_SPEED_SHARE: float = 0.9  ## a drift event takes the shortest-wheelbase owned car with at least this share of the best top speed
+const PRACTICE_SKILL_STEP: float = 0.01  ## a driver learns an event: each failed try of it adds this to the autopilot skill (capped at 1.0, the 0.97 start is the --skill flag)
 const SECONDS_PER_LAP_CAP: float = 200.0
 const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursuit_wharf_survive", "pursuit_maslak_escape",
 	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
@@ -41,6 +43,21 @@ const DRIFT_TECHNIQUES: Array = [
 
 ## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
 const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
+
+
+## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin
+## (corner_derate 0.3 to 0.15). maslak_elite, same car and seed: 105.28 s and 4th with the defaults, 103.65 s and 2nd with the first style
+## (evidence/playthrough/career_bot_s20_maslak_*.json). Rivals keep their own settings.
+## Brake noise and corner derate of the player by failed try of the event. Neon strip circuit sits 0.1 to 0.3 s from the podium cut; styles and
+## skill move the race by 0.02 to 0.15 s there (one run each, 149.4 to 149.6 s), so a replay is a different draw, not a proven improvement.
+const PLAYER_STYLES: Array[Dictionary] = [
+	{"brake_noise": 0.0, "corner_derate": 0.15},
+	{"brake_noise": 0.04, "corner_derate": 0.3},
+	{"brake_noise": 0.0, "corner_derate": 0.3},
+	{"brake_noise": 0.0, "corner_derate": 0.0},
+	{"brake_noise": 0.04, "corner_derate": 0.15},
+	{"brake_noise": 0.0, "corner_derate": 0.22},
+]
 
 
 class ErrLogger extends Logger:
@@ -147,6 +164,7 @@ func _run() -> void:
 		GameState.add_rep(int(_arg("--rep=", "0")))
 		for id: String in only:
 			_shop()
+			_tries[id] = int(_tries.get(id, 0)) + 1  # a repeated listed event cycles the drift techniques like the ladder tries do
 			_rows.append(await _race(id, "listed"))
 	else:
 		while _rows.size() < max_races:
@@ -261,6 +279,8 @@ func _shop() -> void:
 
 
 func _race(id: String, why: String) -> Dictionary:
+	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
+		GameState.select_car(_drift_car())  # before config_for: the config copies the selected car
 	var cfg: RaceConfig = EventCatalog.config_for(id)
 	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
 		"pursuit": EventCatalog.is_pursuit(id), "position": 0, "stars": 0, "time_s": 0.0, "score": 0.0, "finished": false, "busted": false}
@@ -269,7 +289,7 @@ func _race(id: String, why: String) -> Dictionary:
 		row["error"] = "no config"
 		return row
 	cfg.autopilot = true
-	cfg.autopilot_skill = _skill
+	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" else 0.0), 1.0)  # each failed try of an event is practice
 	var err0: int = _err.count
 	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -311,7 +331,10 @@ func _race(id: String, why: String) -> Dictionary:
 		roster.append([car.spec.display_name, roundi(car.spec.top_speed_kmh), snappedf(rd0.skill, 0.001) if rd0 != null else 0.0, snappedf(rd0.rubber_band_max, 0.001) if rd0 != null else 0.0])
 	row["roster"] = roster
 	_apply_ai_overrides(scene)
-	_apply_player_ai(scene)
+	var style_i: int = int(_tries.get(id, 1)) - 1 if why == "ladder" else 0
+	row["skill"] = cfg.autopilot_skill  # evidence: what this try actually used
+	row["style"] = style_i % PLAYER_STYLES.size()
+	_apply_player_ai(scene, style_i)
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
@@ -583,10 +606,11 @@ func _apply_ai_overrides(scene: RaceScene) -> void:
 
 
 ## The player's autopilot driver: PLAYER_AI defaults, then --pai=name=value,... (the rivals keep their own settings).
-func _apply_player_ai(scene: RaceScene) -> void:
+func _apply_player_ai(scene: RaceScene, failed_tries: int = 0) -> void:
 	if scene.player_ai == null:
 		return
 	var vals: Dictionary = PLAYER_AI.duplicate()
+	vals.merge(PLAYER_STYLES[failed_tries % PLAYER_STYLES.size()], true)  # a failed try is replayed with the next driving style: the same style repeats the same race
 	for kv: String in _arg("--pai=", "").split(",", false):
 		var parts: PackedStringArray = kv.split("=")
 		if parts.size() == 2:
@@ -599,8 +623,28 @@ func _write(path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
+		push_warning("career_bot: cannot write %s (error %d)" % [path, FileAccess.get_open_error()])
 		return
 	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
 		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
 	f.close()
+
+
+## The car for a drift event: a driver picks the agile one, not the fastest. Among the owned cars within DRIFT_CAR_SPEED_SHARE of the
+## fastest top speed, the shortest wheelbase. Measured on drift_bogaz, six techniques each (evidence/playthrough/career_bot_s20_drift_*.json):
+## Vampa 691 to 958 (4 of 6 at 800+), Vortice 736 to 1057 (3 of 6), Rombo 500 to 911 (2 of 6): a heuristic with a small edge.
+func _drift_car() -> String:
+	var top: float = 0.0
+	for id: String in CarCatalog.available_ids():
+		if GameState.has_car(id):
+			top = maxf(top, _top(id))
+	var best: String = GameState.get_selected_car()
+	var best_wb: float = 1.0e9
+	for id: String in CarCatalog.available_ids():
+		if GameState.has_car(id) and _top(id) >= top * DRIFT_CAR_SPEED_SHARE:
+			var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+			if spec != null and spec.wheelbase < best_wb:
+				best_wb = spec.wheelbase
+				best = id
+	return best

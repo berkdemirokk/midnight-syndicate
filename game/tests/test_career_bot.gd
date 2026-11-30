@@ -39,3 +39,28 @@ func test_player_ai_settings_and_drift_techniques_are_well_formed() -> void:
 	check(BOT.DRIFT_TECHNIQUES.size() == 6, "six drift techniques, one per try")
 	for t: Array in BOT.DRIFT_TECHNIQUES:
 		check(t.size() == 8, "a drift technique has its 8 values")
+
+
+func test_drift_events_take_the_agile_car() -> void:
+	var prev: String = GameState.save_path
+	GameState.open_profile(SAVE)
+	GameState.reset_profile()
+	GameState.own_car("kestrel_revenant")
+	var bot: Node = BOT.new()
+	check(bot._drift_car() == "kestrel_revenant", "one car owned: that car")
+	GameState.own_car("bosfor_yildirim")
+	check(bot._drift_car() == "bosfor_yildirim", "the shorter wheelbase within 90 % of the top speed beats the faster car")
+	bot.free()
+	GameState.open_profile(prev)
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func test_player_styles_name_aidriver_settings() -> void:
+	var ai := AIDriver.new()
+	check(BOT.PLAYER_STYLES.size() >= 2, "more than one style to replay with")
+	for st: Dictionary in BOT.PLAYER_STYLES:
+		for k: String in st:
+			check(ai.get(k) != null, "a style names an AIDriver setting: " + k)
+	ai.free()
