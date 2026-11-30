@@ -10,10 +10,10 @@ const LAUNCH_CAP_TICKS: int = 60 * 60
 const SPEC_NAMES: Array[String] = ["noctra_sable", "noctra_vela", "kestrel_gtr", "arden_bruiser", "atmaca_stock"]
 ## The Bruiser bands moved down with the grip balance fix (rear grip 1.24 -> 1.46: the old rear spun the wheels, 4.25 s -> 3.47 s).
 ## 0-100 km/h bands per class (dev PC, headless, 60 Hz): each class keeps its own pull.
-const LAUNCH_BAND: Dictionary = {"noctra_sable": [3.6, 4.4], "noctra_vela": [3.6, 4.6], "kestrel_gtr": [3.0, 3.9], "arden_bruiser": [3.2, 4.1], "atmaca_stock": [8.0, 10.0]}
+const LAUNCH_BAND: Dictionary = {"noctra_sable": [3.6, 4.4], "noctra_vela": [3.6, 4.6], "kestrel_gtr": [3.0, 3.9], "arden_bruiser": [3.9, 4.7], "atmaca_stock": [8.0, 10.0]}
 ## 90 % of top speed from rest (s), pinned to about +-8 % of the 2026-11-28 speed-feel tune (HANDLING doc, "Speed feel").
 ## Street cars must stay within STREET_TIME90_MAX_S (13 s). A tuning pass moves these bands on purpose.
-const TIME90_BAND: Dictionary = {"noctra_sable": [11.9, 13.9], "noctra_vela": [10.5, 12.3], "kestrel_gtr": [13.5, 15.8], "arden_bruiser": [9.8, 11.3], "atmaca_stock": [11.8, 13.8]}
+const TIME90_BAND: Dictionary = {"noctra_sable": [11.9, 13.9], "noctra_vela": [10.5, 12.3], "kestrel_gtr": [13.5, 15.8], "arden_bruiser": [10.4, 12.2], "atmaca_stock": [11.8, 13.8]}
 ## Street cars (all but the Kestrel GT) must also reach 90 % of top speed within the brief target of 13 s.
 const STREET_TIME90_MAX_S: float = 13.0
 
@@ -51,6 +51,7 @@ func _wall_box(size: Vector3, at: Vector3) -> StaticBody3D:
 func test_feel_launch_per_class() -> void:
 	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
 	add(ground)
+	var t100s: Dictionary = {}
 	for spec_name: String in SPEC_NAMES:
 		var car: ArcadeCar = _spawn(spec_name, 0.0)
 		car.input.throttle = 1.0
@@ -66,6 +67,7 @@ func test_feel_launch_per_class() -> void:
 				t90 = float(tick + 1) / HZ
 			top = maxf(top, car.speed_kmh)
 		_say(spec_name + "_0_100_s", t100)
+		t100s[spec_name] = t100
 		var band: Array = LAUNCH_BAND[spec_name]
 		check_range(t100, band[0], band[1], spec_name + " 0-100 km/h (s)")
 		var band90: Array = TIME90_BAND[spec_name]
@@ -75,6 +77,9 @@ func test_feel_launch_per_class() -> void:
 		_say(spec_name + "_90pct_top_s", t90)
 		_say(spec_name + "_top_kmh", top)
 		await cleanup([car])
+	# class identity: the heavy truck and the Vela launch slower than the hero car (the rear-grip fix had made them quicker)
+	check(float(t100s["arden_bruiser"]) > float(t100s["noctra_sable"]), "Bruiser 0-100 %.2f s must be slower than Sable %.2f s" % [t100s["arden_bruiser"], t100s["noctra_sable"]])
+	check(float(t100s["noctra_vela"]) > float(t100s["noctra_sable"]), "Vela 0-100 %.2f s must be slower than Sable %.2f s" % [t100s["noctra_vela"], t100s["noctra_sable"]])
 	await cleanup([ground])
 
 
