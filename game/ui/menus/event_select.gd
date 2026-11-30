@@ -38,6 +38,9 @@ const ROW_H: float = 68.0  ## desktop card height
 const ROW_GAP_PX: float = 6.0
 const TAB_H: float = 92.0
 const LIST_W: float = 760.0
+const LIST_W_PHONE: float = 640.0  ## phone list column: the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
+const EDGE_Y_PHONE_PX: float = 24.0  ## phone top and bottom margin: four 44 pt cards, tabs and header must fit 1080 px with a home-bar inset
+const TITLE_PHONE_PX: int = 38  ## unboosted: the 84 px title cost 43 px of height the cards need
 const EDGE_PX: float = 96.0
 const EDGE_Y_PX: float = 56.0
 const ACCENT_PX: int = 4  ## red left edge of the selected card, underline of the active tab
@@ -135,9 +138,9 @@ func _ready() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
+	margin.add_theme_constant_override("margin_top", int(ins.y + _edge_y()))
 	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
-	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
+	margin.add_theme_constant_override("margin_bottom", int(ins.w + _edge_y()))
 	add_child(margin)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
@@ -357,7 +360,7 @@ func _header() -> Control:
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
-	_title = _label("", "display", TITLE_PX, MSTheme.TEXT)
+	_title = MSTheme.make_label("", "display", MSTheme.font_px(TITLE_PHONE_PX) if MSTheme.phone else TITLE_PX, MSTheme.TEXT)
 	box.add_child(_title)
 	var sub := HBoxContainer.new()
 	sub.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
@@ -435,7 +438,7 @@ func _tab_strip() -> Control:
 
 func _list_column() -> Control:
 	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = LIST_W * MSTheme.k()
+	col.custom_minimum_size.x = LIST_W_PHONE if MSTheme.phone else LIST_W
 	col.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
@@ -575,6 +578,10 @@ func _button(parent: Container, handler: Callable, primary: bool) -> Button:
 	b.theme_type_variation = &"PrimaryButton" if primary else &"GhostButton"
 	parent.add_child(b)
 	return b
+
+
+func _edge_y() -> float:
+	return EDGE_Y_PHONE_PX if MSTheme.phone else EDGE_Y_PX
 
 
 func _row_h() -> float:

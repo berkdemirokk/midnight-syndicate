@@ -1,0 +1,40 @@
+extends "res://tests/test_case.gd"
+## Audit fixes: the pause panel hides while the Settings overlay is open and returns when it closes; the About page
+## shows the offline privacy text in both languages because no public privacy URL exists yet.
+
+const PAUSE: String = "res://ui/menus/pause_menu.tscn"
+const SETTINGS: String = "res://ui/menus/settings_menu.tscn"
+
+
+func test_pause_panel_hidden_behind_settings() -> void:
+	var pause: PauseMenu = add((load(PAUSE) as PackedScene).instantiate()) as PauseMenu
+	await frames(2)
+	var centre: CenterContainer = pause.get("_centre") as CenterContainer
+	pause.visible = true
+	check(centre.visible, "pause panel visible before settings")
+	pause.call("_on_settings")
+	await frames(2)
+	check(not centre.visible, "pause panel still visible behind the settings overlay")
+	var s: SettingsMenu = pause.get("_settings") as SettingsMenu
+	check(s != null and s.is_visible_in_tree(), "settings overlay did not open")
+	s.closed.emit()
+	await frames(2)
+	check(centre.visible, "pause panel not restored after settings closed")
+	check(pause.get("_settings") == null, "settings reference kept after close")
+	await cleanup([pause])
+
+
+func test_about_shows_privacy_text() -> void:
+	var lang: String = Settings.language
+	for l: String in ["tr", "en"]:
+		Settings.set_language(l)
+		var menu: SettingsMenu = add((load(SETTINGS) as PackedScene).instantiate()) as SettingsMenu
+		await frames(2)
+		var found: bool = false
+		for n: Node in menu.find_children("*", "Label", true, false):
+			if (n as Label).text == I18n.t("settings.privacy_text"):
+				found = true
+		check(found, "%s: About page has no privacy text" % l)
+		check(I18n.t("settings.privacy_text") != "settings.privacy_text" and I18n.t("settings.privacy_text").length() > 80, "%s: privacy text missing" % l)
+		await cleanup([menu])
+	Settings.set_language(lang)

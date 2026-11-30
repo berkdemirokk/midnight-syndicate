@@ -33,7 +33,8 @@ const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_til
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
 const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en"]
 const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", "settings.diff_hard"]  ## = Settings.DIFFICULTY_IDS
-## Empty until the owner publishes the pages: the buttons stay hidden while a URL is empty.
+## Empty until the owner publishes the pages: the buttons stay hidden while a URL is empty (the About page shows the
+## privacy text in the app meanwhile; the App Store needs the public privacy URL, see BLOCKERS.md).
 const SUPPORT_URL: String = ""
 const PRIVACY_URL: String = ""
 const COPYRIGHT_TEXT: String = "© 2026 Street Empire"
@@ -243,6 +244,11 @@ func _build_about(p: VBoxContainer) -> void:
 	_privacy_btn.pressed.connect(OS.shell_open.bind(PRIVACY_URL))
 	links.add_child(_privacy_btn)
 	_texts[_privacy_btn] = "settings.privacy"
+	_section(p, "settings.privacy")  # the policy URL is not published yet (owner blocker), so the page shows the policy itself
+	var policy: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
+	policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.add_child(policy)
+	_texts[policy] = "settings.privacy_text"
 	_section(p, "settings.credits")
 	var hint: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
