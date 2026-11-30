@@ -7,6 +7,7 @@ extends Control
 signal closed
 
 const MAIN_MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
+const PERF_SCENE: String = "res://ui/perf/perf_test.tscn"
 const TITLE_PX: int = 44
 const SECTION_PX: int = 18
 const ROW_LABEL_PX: int = 24
@@ -29,6 +30,7 @@ var _section_labels: Dictionary = {}  ## section key -> [Label, text key]
 var _row_labels: Dictionary = {}  ## row key -> [Label or Button, text key]
 var _preset_opt: OptionButton
 var _dynres: CheckButton
+var _perf_btn: Button = null  ## PERFORMANCE TEST row; absent in the pause overlay, where a race is open
 var _steer_opt: OptionButton
 var _auto_accel: CheckButton
 var _haptics: CheckButton
@@ -120,6 +122,14 @@ func _build() -> void:
 	_preset_opt = _option()
 	_row(left, "preset", "settings.preset", _preset_opt)
 	_dynres = _toggle(left, "dynres", "settings.dynres")
+	if not overlay:
+		_perf_btn = Button.new()
+		_perf_btn.custom_minimum_size = Vector2(0.0, _row_h())
+		_perf_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_perf_btn.pressed.connect(func() -> void: UiSounds.click())
+		_perf_btn.pressed.connect(func() -> void: Router.goto(PERF_SCENE))
+		left.add_child(_perf_btn)
+		_row_labels["perf"] = [_perf_btn, "settings.perf_test"]
 	_section(left, "audio", "settings.audio")
 	for key: String in VOLUME_KEYS:
 		var v: Label = _value_label()

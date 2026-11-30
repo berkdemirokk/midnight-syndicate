@@ -104,9 +104,12 @@ var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, 
 var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
+var _load_from_ms: int = 0  ## Time ticks at "start race"; the countdown closes the load time (PerfSession.race_load_ms)
 
 
 func _ready() -> void:
+	# "Start race" is the Router call that opened this scene; a race built in place starts the clock here.
+	_load_from_ms = Router.goto_started_ms if get_tree().current_scene == self else Time.get_ticks_msec()
 	config_used = config if config != null else _config_from_router()
 	Settings.attach_viewport(get_viewport())
 	Settings.changed.connect(_on_settings_changed)
@@ -141,6 +144,7 @@ func _process(delta: float) -> void:
 		_grid_t += delta
 		if _grid_t >= GRID_BEAT_S:
 			race.start_countdown()
+			PerfSession.get_instance().race_load_ms = Time.get_ticks_msec() - _load_from_ms
 			_start_grid_intro()
 
 
@@ -172,6 +176,7 @@ func reset_player() -> void:
 
 ## Fresh race from the grid with the same config. Used by RETRY and by the pause menu's restart.
 func retry() -> void:
+	_load_from_ms = Time.get_ticks_msec()
 	_release_reflection()
 	if _world != null:
 		_world.queue_free()
@@ -653,6 +658,8 @@ func _release_reflection() -> void:
 
 
 func _on_settings_changed(section: String) -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return  # a race on its way out builds no mirror (the performance test puts the preset back as it frees its race)
 	if section == Settings.SECTION_GRAPHICS and track != null and _world != null:
 		_apply_reflection()
 
@@ -774,7 +781,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 			ca.set_enabled(false)  # rivals fall silent behind the results; the player car idles on
 	var rewards: Dictionary = {}
 	for r: Dictionary in results:
-		if bool(r.get("is_player", false)):
+		if bool(r.get("is_player", false)) and not config_used.perf_run:  # a performance run leaves the career alone
 			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)))
 	if player_ai != null:
 		player_ai.set_racing(false)

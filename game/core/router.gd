@@ -7,6 +7,7 @@ signal scene_changed(path: String)
 @export_range(0.0, 2.0, 0.01) var fade_seconds: float = 0.25
 
 var current_path: String = ""
+var goto_started_ms: int = 0  ## Time ticks at the last accepted goto(): where a race's load time starts (RaceScene)
 var _params: Dictionary = {}
 var _busy: bool = false
 var _fade_enabled: bool = true
@@ -33,6 +34,7 @@ func goto(scene_path: String, params: Dictionary = {}) -> void:
 		push_warning("Router: busy, ignoring goto " + scene_path)
 		return
 	_busy = true
+	goto_started_ms = Time.get_ticks_msec()
 	_params = params.duplicate()
 	if _fade_enabled:
 		await _fade(1.0)

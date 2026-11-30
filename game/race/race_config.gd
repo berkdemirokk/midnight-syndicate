@@ -39,6 +39,9 @@ extends Resource
 @export var traffic_enabled: bool = false  ## ambient civilian traffic (TrafficSystem); career events switch it on
 @export var rival_mix: bool = false  ## rivals drive a mix of the available car models (CarCatalog), else the player's model
 @export var force_nitro_above_kmh: float = -1.0  ## capture only: autopilot nitro gate opens above this speed; 0 or less = off
+## Performance test (PerfRunner): the race leaves the career alone. No reward, record, star or save; tutorials and
+## other first-time triggers must skip a race that has this set.
+@export var perf_run: bool = false
 
 
 ## Opponent paint by index, cycling through the list. Falls back to the player colour when no list is set.

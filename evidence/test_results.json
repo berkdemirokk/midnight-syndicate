@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-11-27T19:06:39"
+    "time": "2026-11-27T23:44:43"
   },
   "test_ai_race.gd": {
     "test_countdown": {
@@ -680,9 +680,11 @@
   },
   "test_car_shop.gd": {
     "test_buy_flow": {
-      "failures": [],
+      "failures": [
+        "owned car survives a reload"
+      ],
       "metrics": {},
-      "pass": true
+      "pass": false
     },
     "test_catalog_hides_missing_files": {
       "failures": [],
@@ -820,7 +822,7 @@
         "light_budget_log": 4,
         "light_worst_per_mesh_omni": 8,
         "light_worst_per_mesh_spot": 8,
-        "load_time_ms": 1053.0,
+        "load_time_ms": 2133.0,
         "probe_worst_per_mesh": 3
       },
       "pass": true
@@ -886,7 +888,7 @@
         "8car_orderA_nitro100_race_time_s": 75.63,
         "8car_orderA_nitro100_stuck_events": 0,
         "8car_orderA_nitro100_stuck_worst_car": 0,
-        "8car_orderA_nitro100_wall_s": 4.4
+        "8car_orderA_nitro100_wall_s": 4.9
       },
       "pass": true
     },
@@ -898,7 +900,7 @@
         "8car_orderA_nitro140_race_time_s": 74.9,
         "8car_orderA_nitro140_stuck_events": 0,
         "8car_orderA_nitro140_stuck_worst_car": 0,
-        "8car_orderA_nitro140_wall_s": 4.3
+        "8car_orderA_nitro140_wall_s": 4.7
       },
       "pass": true
     },
@@ -910,7 +912,7 @@
         "8car_orderA_nitro0_race_time_s": 74.25,
         "8car_orderA_nitro0_stuck_events": 0,
         "8car_orderA_nitro0_stuck_worst_car": 0,
-        "8car_orderA_nitro0_wall_s": 4.5
+        "8car_orderA_nitro0_wall_s": 5.3
       },
       "pass": true
     },
@@ -922,7 +924,7 @@
         "8car_orderB_nitro100_race_time_s": 78.57,
         "8car_orderB_nitro100_stuck_events": 2,
         "8car_orderB_nitro100_stuck_worst_car": 1,
-        "8car_orderB_nitro100_wall_s": 4.9
+        "8car_orderB_nitro100_wall_s": 6.9
       },
       "pass": true
     },
@@ -934,7 +936,7 @@
         "8car_orderB_nitro140_race_time_s": 82.55,
         "8car_orderB_nitro140_stuck_events": 5,
         "8car_orderB_nitro140_stuck_worst_car": 2,
-        "8car_orderB_nitro140_wall_s": 5.5
+        "8car_orderB_nitro140_wall_s": 6.2
       },
       "pass": true
     },
@@ -946,7 +948,7 @@
         "8car_orderB_nitro0_race_time_s": 82.4,
         "8car_orderB_nitro0_stuck_events": 7,
         "8car_orderB_nitro0_stuck_worst_car": 2,
-        "8car_orderB_nitro0_wall_s": 5.8
+        "8car_orderB_nitro0_wall_s": 6.7
       },
       "pass": true
     },
@@ -969,7 +971,7 @@
         "6car_nitro100_race_time_s": 73.75,
         "6car_nitro100_stuck_events": 0,
         "6car_nitro100_stuck_worst_car": 0,
-        "6car_nitro100_wall_s": 2.9
+        "6car_nitro100_wall_s": 3.3
       },
       "pass": true
     },
@@ -981,7 +983,7 @@
         "6car_nitro140_race_time_s": 73.75,
         "6car_nitro140_stuck_events": 0,
         "6car_nitro140_stuck_worst_car": 0,
-        "6car_nitro140_wall_s": 2.9
+        "6car_nitro140_wall_s": 3.0
       },
       "pass": true
     },
@@ -993,7 +995,7 @@
         "6car_nitro0_race_time_s": 73.52,
         "6car_nitro0_stuck_events": 0,
         "6car_nitro0_stuck_worst_car": 0,
-        "6car_nitro0_wall_s": 3.0
+        "6car_nitro0_wall_s": 3.4
       },
       "pass": true
     }
@@ -1809,7 +1811,7 @@
         "race_time_s": 52.97,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 1.9
+        "wall_s": 2.0
       },
       "pass": true
     },
@@ -1829,7 +1831,7 @@
         "istanbul_sign_types": 7,
         "lights_built": 150,
         "lights_dropped": 19,
-        "load_ms": 665.0,
+        "load_ms": 935.0,
         "prop_instances": 991,
         "second_row": 155,
         "track_length_m": 2205.4
@@ -1881,7 +1883,7 @@
         "race_time_s": 60.48,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 2.1
+        "wall_s": 2.2
       },
       "pass": true
     },
@@ -1901,7 +1903,7 @@
         "istanbul_sign_types": 12,
         "lights_built": 138,
         "lights_dropped": 0,
-        "load_ms": 738.0,
+        "load_ms": 1100.0,
         "prop_instances": 1252,
         "second_row": 102,
         "track_length_m": 2243.6
@@ -1955,6 +1957,119 @@
         "landmark_origin_lateral_m": -13.0,
         "layout_instances_in_footprint": 0
       },
+      "pass": true
+    }
+  },
+  "test_perf_card.gd": {
+    "test_bench_config_is_the_desktop_benchmark_race": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_card_fits_a_phone_screen": {
+      "failures": [],
+      "metrics": {
+        "card_height_px": 730.0,
+        "table_width_px": 1782.0
+      },
+      "pass": true
+    },
+    "test_card_prints_the_stored_numbers": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_empty_run_is_zero_and_never_passes": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_every_perf_text_key_exists": {
+      "failures": [],
+      "metrics": {
+        "perf_keys": 51
+      },
+      "pass": true
+    },
+    "test_failed_step_or_teardown_mid_run_restores": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_frame_times_are_real_time_not_the_fixed_delta": {
+      "failures": [],
+      "metrics": {
+        "tick_ms": 62.6
+      },
+      "pass": true
+    },
+    "test_last_result_survives_a_missing_or_damaged_file": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_launch_time_is_logged_per_launch": {
+      "failures": [],
+      "metrics": {
+        "menu_launch_ms": 167738
+      },
+      "pass": true
+    },
+    "test_memory_warning_is_counted": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_pass_line_boundaries": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_pause_or_app_interruption_ends_the_run_with_its_data": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_perf_run_finish_leaves_the_career_alone": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_quick_run_visits_three_presets_and_restores_everything": {
+      "failures": [],
+      "metrics": {
+        "low_fps_headless": 545.7,
+        "low_frames": 164.0
+      },
+      "pass": true
+    },
+    "test_settings_row_opens_the_screen": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_shipped_code_never_loads_devtools": {
+      "failures": [],
+      "metrics": {
+        "files_scanned": 141
+      },
+      "pass": true
+    },
+    "test_stats_minute_buckets": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_stats_shares_worst_and_percentile": {
+      "failures": [],
+      "metrics": {
+        "p95_ms": 25.0
+      },
+      "pass": true
+    },
+    "test_touch_cancels_and_restores": {
+      "failures": [],
+      "metrics": {},
       "pass": true
     }
   },
@@ -2309,12 +2424,12 @@
       "failures": [],
       "metrics": {
         "race_traffic_grid_min_m": 119.9,
-        "race_traffic_hits": 8,
-        "race_traffic_min_upright_y": 0.9962,
+        "race_traffic_hits": 9,
+        "race_traffic_min_upright_y": 0.9932,
         "race_traffic_respawns": 48,
-        "race_traffic_stuck_total": 0,
-        "race_traffic_stuck_worst_car": 0,
-        "race_traffic_time_s": 73.68
+        "race_traffic_stuck_total": 1,
+        "race_traffic_stuck_worst_car": 1,
+        "race_traffic_time_s": 81.98
       },
       "pass": true
     },
@@ -2360,8 +2475,8 @@
     "test_i18n_keys_complete_and_used": {
       "failures": [],
       "metrics": {
-        "i18n_keys": 159,
-        "i18n_keys_used": 81
+        "i18n_keys": 210,
+        "i18n_keys_used": 82
       },
       "pass": true
     },
@@ -2373,7 +2488,7 @@
     "test_main_menu_focus_and_backdrop": {
       "failures": [],
       "metrics": {
-        "main_menu_focus": "@Button@21493"
+        "main_menu_focus": "@Button@24868"
       },
       "pass": true
     },
@@ -2409,7 +2524,7 @@
     "test_every_menu_button_is_a_44pt_target_on_phone": {
       "failures": [],
       "metrics": {
-        "phone_buttons_checked": 24
+        "phone_buttons_checked": 25
       },
       "pass": true
     },

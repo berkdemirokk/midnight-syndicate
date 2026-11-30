@@ -40,6 +40,8 @@ var _text_nodes: Array = []  ## [node, i18n key] pairs refreshed on language cha
 
 
 func _ready() -> void:
+	if get_tree().current_scene == self:  # the scene the game booted into; tests and captures add the menu by hand
+		PerfSession.get_instance().stamp_launch()
 	MusicPlayer.get_instance().play_menu()
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
