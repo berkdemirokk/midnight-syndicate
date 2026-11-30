@@ -19,7 +19,8 @@ func test_blur_mapping_and_low_preset() -> void:
 	fx.set_time_of_day("night")
 	fx.set_speed(300.0, true)
 	await frames(60)
-	check(fx.get_blur() > 0.5, "blur did not rise toward the target, got %.2f" % fx.get_blur())
+	# Speed blur removed on 2026-11-30 (owner report: smeared screen edges); blur_for keeps its mapping for reference only.
+	check(fx.get_blur() == 0.0, "speed blur must stay off on High, got %.2f" % fx.get_blur())
 	Settings.set_preset(prev)
 	Settings.autosave = prev_autosave
 	await cleanup([fx])
