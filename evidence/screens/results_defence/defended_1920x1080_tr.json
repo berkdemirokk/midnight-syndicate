@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.047,
+  "name": "defended_1920x1080_tr",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 59,
+    "draw_calls_min": 59,
+    "driver": "vulkan",
+    "fps": 1423.386,
+    "frame_ms_avg": 0.703,
+    "frame_ms_p95": 0.773,
+    "frame_ms_p99": 2.251,
+    "frames": 60,
+    "objects": 409,
+    "os": "Windows",
+    "primitives": 1490,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 39.435,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-af8dcb904f9dceedb/evidence/screens/results_defence/defended_1920x1080_tr.png",
+  "preset": "high",
+  "scenario": "results_defence"
+}
