@@ -45,10 +45,11 @@ const DRIFT_TECHNIQUES: Array = [
 const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
 
 
-## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin (corner_derate 0.3 to 0.15):
-## maslak_elite, same car and seed: 105.3 s and 4th with the defaults, 101.6 s and 2nd with the first style (brake noise 0 alone: 105.3 s, 4th). Rivals keep their own settings.
-## Brake noise and corner derate of the player by failed try of the event. Neon strip circuit, one run each (same car): 4th 152.28 s with the first,
-## 5th 156.3 s with the second, 4th 152.33 s with the third, 5th 155.7 s with the fourth; 3rd needs 152.1 s, so the replays differ by luck at the cusp.
+## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin
+## (corner_derate 0.3 to 0.15). maslak_elite, same car and seed: 105.28 s and 4th with the defaults, 103.65 s and 2nd with the first style
+## (evidence/playthrough/career_bot_s20_maslak_*.json). Rivals keep their own settings.
+## Brake noise and corner derate of the player by failed try of the event. Neon strip circuit sits 0.1 to 0.3 s from the podium cut; styles and
+## skill move the race by 0.02 to 0.15 s there (one run each, 149.4 to 149.6 s), so a replay is a different draw, not a proven improvement.
 const PLAYER_STYLES: Array[Dictionary] = [
 	{"brake_noise": 0.0, "corner_derate": 0.15},
 	{"brake_noise": 0.04, "corner_derate": 0.3},
@@ -278,9 +279,9 @@ func _shop() -> void:
 
 
 func _race(id: String, why: String) -> Dictionary:
-	var cfg: RaceConfig = EventCatalog.config_for(id)
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
-		GameState.select_car(_drift_car())
+		GameState.select_car(_drift_car())  # before config_for: the config copies the selected car
+	var cfg: RaceConfig = EventCatalog.config_for(id)
 	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
 		"pursuit": EventCatalog.is_pursuit(id), "position": 0, "stars": 0, "time_s": 0.0, "score": 0.0, "finished": false, "busted": false}
 	var defence: bool = why == "defence"
@@ -330,7 +331,10 @@ func _race(id: String, why: String) -> Dictionary:
 		roster.append([car.spec.display_name, roundi(car.spec.top_speed_kmh), snappedf(rd0.skill, 0.001) if rd0 != null else 0.0, snappedf(rd0.rubber_band_max, 0.001) if rd0 != null else 0.0])
 	row["roster"] = roster
 	_apply_ai_overrides(scene)
-	_apply_player_ai(scene, int(_tries.get(id, 1)) - 1 if why == "ladder" else 0)
+	var style_i: int = int(_tries.get(id, 1)) - 1 if why == "ladder" else 0
+	row["skill"] = cfg.autopilot_skill  # evidence: what this try actually used
+	row["style"] = style_i % PLAYER_STYLES.size()
+	_apply_player_ai(scene, style_i)
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
@@ -628,8 +632,8 @@ func _write(path: String) -> void:
 
 
 ## The car for a drift event: a driver picks the agile one, not the fastest. Among the owned cars within DRIFT_CAR_SPEED_SHARE of the
-## fastest top speed, the shortest wheelbase. Measured on drift_bogaz, six techniques each: the Ardore Vampa (2.64 m) 578 to 1004 points
-## (2 of 6 tries under the 800 gate), the Ardore Vortice (2.88 m, 362 km/h) 543 to 741 (0 of 6), stock or fully upgraded alike.
+## fastest top speed, the shortest wheelbase. Measured on drift_bogaz, six techniques each (evidence/playthrough/career_bot_s20_drift_*.json):
+## Vampa 691 to 958 (4 of 6 at 800+), Vortice 736 to 1057 (3 of 6), Rombo 500 to 911 (2 of 6): a heuristic with a small edge.
 func _drift_car() -> String:
 	var top: float = 0.0
 	for id: String in CarCatalog.available_ids():

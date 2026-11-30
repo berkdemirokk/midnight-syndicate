@@ -1,0 +1,617 @@
+{
+ "blocked": [],
+ "cars_owned": 2,
+ "cash": 100046400,
+ "defences": 0,
+ "districts": [],
+ "errors": 0,
+ "level": 5,
+ "rep": 1050,
+ "rows": [
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 99972480,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 110,
+    "mean_slip_deg": 24.8,
+    "share_drifting": 0.42
+   },
+   "drift_technique": "0.5,30.0,30.0,999.0,0.9,26.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vampa": 1.55
+   },
+   "level": 2,
+   "mode": "drift",
+   "n": 1,
+   "passed": true,
+   "player_resets": 1,
+   "player_resets_direct": 1,
+   "position": 1,
+   "pursuit": false,
+   "rep": 210,
+   "resets": 1,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 957.6,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     887,
+     0,
+     18.6,
+     157,
+     315,
+     -86.0,
+     0.0,
+     221,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     885,
+     0,
+     22.2,
+     160,
+     318,
+     0.0,
+     0.0,
+     221,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     2092,
+     0,
+     72.2,
+     49,
+     -387,
+     -89.8,
+     0.0,
+     523,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 3
+   },
+   "style": 0,
+   "teleport_at": [
+    [
+     "Ardore Vampa",
+     165,
+     322,
+     160,
+     318,
+     22.2
+    ]
+   ],
+   "teleports": 1,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 99990960,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 103,
+    "mean_slip_deg": 23.8,
+    "share_drifting": 0.42
+   },
+   "drift_technique": "0.7,35.0,45.0,999.0,0.9,28.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vampa": 1.12
+   },
+   "level": 3,
+   "mode": "drift",
+   "n": 2,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 420,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 864.5,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     1203,
+     0,
+     33.5,
+     -146,
+     264,
+     90.4,
+     0.0,
+     301,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1243,
+     0,
+     40.9,
+     -173,
+     234,
+     -89.7,
+     0.0,
+     311,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 2
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 100009440,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 110,
+    "mean_slip_deg": 21.9,
+    "share_drifting": 0.43
+   },
+   "drift_technique": "0.7,40.0,30.0,999.0,0.9,28.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.76
+   },
+   "level": 3,
+   "mode": "drift",
+   "n": 3,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 630,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 838.7,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 1,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     1857,
+     3,
+     58.1,
+     -175,
+     -328,
+     136.2,
+     0.84,
+     464,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 1
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 100027920,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 115,
+    "mean_slip_deg": 23.2,
+    "share_drifting": 0.42
+   },
+   "drift_technique": "1.2,50.0,60.0,999.0,1.2,28.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.67
+   },
+   "level": 4,
+   "mode": "drift",
+   "n": 4,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 1,
+   "position": 1,
+   "pursuit": false,
+   "rep": 840,
+   "resets": 1,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 912.8,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     2036,
+     0,
+     58.3,
+     -6,
+     -382,
+     -90.2,
+     0.0,
+     509,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     2038,
+     0,
+     61.9,
+     -5,
+     -387,
+     0.0,
+     0.0,
+     509,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 2
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 100037160,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 99,
+    "mean_slip_deg": 27.8,
+    "share_drifting": 0.33
+   },
+   "drift_technique": "1.0,45.0,45.0,999.0,0.9,30.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {},
+   "level": 4,
+   "mode": "drift",
+   "n": 5,
+   "passed": true,
+   "player_resets": 1,
+   "player_resets_direct": 2,
+   "position": 1,
+   "pursuit": false,
+   "rep": 945,
+   "resets": 2,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 703.6,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 8,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     856,
+     0,
+     16.6,
+     189,
+     314,
+     89.9,
+     0.0,
+     214,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     859,
+     0,
+     20.2,
+     184,
+     309,
+     0.0,
+     0.0,
+     215,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1057,
+     0,
+     29.6,
+     -10,
+     317,
+     -90.1,
+     0.0,
+     264,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1119,
+     0,
+     38.9,
+     -71,
+     304,
+     90.2,
+     0.0,
+     280,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1156,
+     0,
+     46.6,
+     -102,
+     282,
+     -89.7,
+     0.0,
+     289,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1157,
+     0,
+     48.5,
+     -104,
+     285,
+     0.0,
+     0.0,
+     289,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1401,
+     0,
+     59.5,
+     -261,
+     106,
+     89.7,
+     0.0,
+     350,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vampa",
+     1509,
+     0,
+     73.9,
+     -273,
+     -2,
+     90.0,
+     0.0,
+     377,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 8
+   },
+   "style": 0,
+   "teleport_at": [
+    [
+     "Ardore Vampa",
+     -102,
+     291,
+     -104,
+     285,
+     48.5
+    ]
+   ],
+   "teleports": 1,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 100046400,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 104,
+    "mean_slip_deg": 25.8,
+    "share_drifting": 0.31
+   },
+   "drift_technique": "0.7,40.0,30.0,999.0,0.9,24.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vampa": 1.46
+   },
+   "level": 5,
+   "mode": "drift",
+   "n": 6,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 1050,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 690.5,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 2
+}
