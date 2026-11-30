@@ -380,7 +380,10 @@ func _make_turntable() -> Node3D:
 	cyl.radial_segments = 96
 	disc.mesh = cyl
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.03, 0.032, 0.038)
+	m.albedo_color = Color(0.02, 0.021, 0.025)
+	m.emission_enabled = true  # red-lit platform: a deep red glow in the matte top, no extra light or draw
+	m.emission = Color(0.9, 0.06, 0.04)
+	m.emission_energy_multiplier = 0.12
 	m.metallic = 0.0
 	m.roughness = 0.75  # matte black: any gloss mirrors the ceiling panels as a white patch in the rear views
 	disc.material_override = m
