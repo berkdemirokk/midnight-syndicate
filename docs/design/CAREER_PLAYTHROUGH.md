@@ -205,3 +205,26 @@ Findings, in order:
 5. `maslak_master` was not re-examined; `wharf_elite` (level-5 Vampa, one run) finished 5th after a pile-up at s 700 on lap 1 (a spun Funkel, 3 stuck), not understood further.
 
 Not done: the 80-race protocol, the stuck -95 % target, a per-race table against the baseline, CI result at the time of writing (run 46438675005 was still running).
+
+
+## Session 20: bot technique, full run `evidence/playthrough/career_bot_s20.json`
+
+One headless run, `--skill=0.97 --max-races=80`, fresh APPDATA, Windows 11 dev PC under load from other lanes. The career ended after 54 races (every ladder event and the open tail played), so the 80-race cap was not reached.
+
+| item | s19 (84 races) | s20 (54 races) |
+|---|---|---|
+| blocked events | maslak_elite, drift_bogaz | none |
+| stuck per race | 0.56 (47) | 0.37 (20) |
+| teleports over 6 m per race | 0.13 (11) | 0.09 (5) |
+| script errors | 0 | 5 (see below) |
+| districts owned at end | 2 | 4 |
+
+Baseline of the 95 % targets (80-race run of session 17): 4.26 stuck and 1.76 teleports per race. s20 is -91 % on stuck (target 0.21 per race not met) and -95 % on teleports.
+
+What changed (bot only, player physics and rivals untouched):
+- drift_bogaz: the bot took the fastest car (Ardore Vortice, 2.88 m wheelbase). Measured with six techniques each, stock and fully upgraded: Vortice 424 to 741 points (never 800), Vampa 578 to 1004. A drift event now takes the shortest-wheelbase owned car within 90 % of the best top speed. s20: 890 points on the first try.
+- maslak_elite: the player's pace is set by the track speed profile times skill, not by the car (fully upgraded Vortice 105.3 s, stock 104.5 s; nitro alone changed 0.1 s). Setting the player's brake noise to 0 and corner derate to 0.15 (a driver brakes at the same point and uses more of the grip than the rivals' margin) gave 101.6 s and 2nd instead of 105.3 s and 4th. Rivals keep their settings.
+- neon_strip_circuit sits within 0.1 to 0.3 s of the podium cut (4th at 152.3 s, 3rd needs 152.1 s). A failed try now replays with the next of six driving styles and +0.01 skill (capped at 1.0): the same setup repeats the same race to the hundredth of a second. It passed on the fourth try (3rd, 149.3 s).
+- A repeated `--events=` entry now cycles the drift techniques like the ladder tries do; `_write` warns when the out path cannot be opened (an `--out=` path with a missing value wrote nothing, silently).
+
+Open: the 5 script errors are all `GameState: save verification failed for user://career_bot_save.json.tmp` at races 45 to 48 (pursuit events), a save read-back failure in `core/game_state.gd` (not in this lane), not a driving error; no earlier run had it. drift_bogaz still produces 5 of the 20 stuck recoveries (the player spins after a handbrake pulse). Rival wedges in harbour_run, syndicate_final, elim_wharf and galata_sprint (Gallatin cars, 2 each) remain.
