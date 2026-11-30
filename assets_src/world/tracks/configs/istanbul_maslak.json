@@ -518,8 +518,8 @@
       "sign_billboard_maslak_kule_12x5",
       "sign_billboard_lale_plaza_12x5"
     ],
-    "billboard_count": 6,
-    "accent_count": 6,
+    "billboard_count": 2,
+    "accent_count": 0,
     "bus_district": 1,
     "bus_fracs": [
       [
@@ -670,6 +670,7 @@
     },
     "extra_building_catalogs": [
       "assets_src/world/kit_towers_maslak/out/catalog.json"
-    ]
+    ],
+    "neon_cap": 12
   }
 }
