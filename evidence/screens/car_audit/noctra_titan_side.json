@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.959,
+  "luma_min": 0.0,
+  "name": "noctra_titan_side",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 52,
+    "draw_calls_min": 52,
+    "driver": "vulkan",
+    "fps": 875.414,
+    "frame_ms_avg": 1.142,
+    "frame_ms_p95": 1.23,
+    "frame_ms_p99": 1.776,
+    "frames": 60,
+    "objects": 52,
+    "os": "Windows",
+    "primitives": 134346,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 498.079,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/noctra_titan_side.png",
+  "preset": "high",
+  "scenario": "car_audit"
+}

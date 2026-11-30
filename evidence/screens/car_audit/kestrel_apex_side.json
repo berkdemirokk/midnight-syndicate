@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "kestrel_apex_side",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 51,
+    "draw_calls_min": 51,
+    "driver": "vulkan",
+    "fps": 855.957,
+    "frame_ms_avg": 1.168,
+    "frame_ms_p95": 2.296,
+    "frame_ms_p99": 2.323,
+    "frames": 60,
+    "objects": 51,
+    "os": "Windows",
+    "primitives": 111642,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 470.229,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/kestrel_apex_side.png",
+  "preset": "high",
+  "scenario": "car_audit"
+}
