@@ -216,6 +216,8 @@ func _build_scrims() -> void:
 		var g := Gradient.new()
 		g.set_color(0, Color(MSTheme.GRAPHITE, 0.86 if side == "left" else 0.8))
 		g.set_color(1, Color(MSTheme.GRAPHITE, 0.0))
+		if side == "left":  # holds its darkness under the stat numbers (the car runs under them), then fades
+			g.add_point(0.62, Color(MSTheme.GRAPHITE, 0.78))
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
 		gt.fill_from = Vector2.ZERO if side == "left" else Vector2(0.0, 1.0)
@@ -228,7 +230,7 @@ func _build_scrims() -> void:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if side == "left":
 			tr.anchor_bottom = 1.0
-			tr.anchor_right = 0.4
+			tr.anchor_right = 0.46
 		else:
 			tr.anchor_top = 0.68
 			tr.anchor_right = 1.0

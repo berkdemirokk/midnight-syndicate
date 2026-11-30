@@ -374,12 +374,10 @@ static func _structure(parent: Node3D) -> void:
 	var along := Vector3(cos(SIGN_ANGLE), 0.0, -sin(SIGN_ANGLE))
 	var c := Vector3(sin(SIGN_ANGLE) * r, 0.0, cos(SIGN_ANGLE) * r)
 	var basis := Basis(Vector3.UP, SIGN_ANGLE)
-	for i: int in 5:
-		var off: float = (float(i) - 2.0) * 1.6
+	for off: float in [-2.5, 2.5]:  # clear of the sign lettering (about 1.5 m either side of the centre)
 		var base: Vector3 = c + along * off + inward * 0.4
 		_append_box(steel, base + Vector3(0.0, ROOM_H * 0.5, 0.0), Vector3(0.1, ROOM_H, 0.3), basis)
-		if i != 2:  # the centre bay stays free for the sign
-			_append_box(glow, base + along * 0.2 + Vector3(0.0, ROOM_H * 0.5, 0.0), Vector3(0.03, ROOM_H - 0.8, 0.04), basis)
+		_append_box(glow, base + along * 0.2 + Vector3(0.0, ROOM_H * 0.5, 0.0), Vector3(0.03, ROOM_H - 0.8, 0.04), basis)
 	for ti: int in 4:  # cross beams across the ceiling, perpendicular to the view
 		var cc := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE)) * (1.0 + 3.1 * ti)
 		_append_box(steel, Vector3(cc.x, ROOM_H - 0.3, cc.z), Vector3(2.0 * GLASS_R - 2.0, 0.5, 0.22), basis)
