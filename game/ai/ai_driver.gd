@@ -117,6 +117,7 @@ class NearCar extends RefCounted:
 @export var brake_plan_max_m: float = 140.0  ## m, furthest brake point looked at
 @export var brake_corner_cut: float = 0.6  ## share of the brake taken away at full cornering load (yaw rate x speed against the front grip)
 @export var lane_slack_m: float = 1.0  ## m off the lane target above which the target speed starts to drop
+@export var lane_slack_lag_s: float = 0.0  ## s. 0 = off. The lane error a moving lane target causes (lane speed x this lag, the steering's response time) is not counted by the lane slack cut: every pass and bend bias move of 1.5-2.5 m/s showed as a 1-2 m error and slowed the car, whatever its skill
 @export var lane_slack_gain: float = 0.12  ## fraction of target speed lost per m off the lane beyond lane_slack_m
 @export var corner_derate: float = 0.3  ## 0 = off. Share of the profile's lateral acceleration given up for a corner taken at corner_derate_from_ms + CORNER_DERATE_SPAN_MS or faster (linear from corner_derate_from_ms)
 @export var corner_derate_from_ms: float = 30.0  ## m/s (108 km/h): corners below this keep the profile's speed
@@ -174,6 +175,7 @@ var _reference_gap: float = 0.0  ## m of race distance, reference car minus this
 var _has_reference: bool = false
 var _near: Array[NearCar] = []  ## sensing list, reused every tick; the first _near_n entries are valid
 var _near_n: int = 0
+var _lane_speed: float = 0.0  ## m/s, smoothed speed of the lane target (lane_slack_lag_s)
 var _lane_cmd: float = 0.0  ## this tick: the lane offset the steering aims for (after _clamp_lane)
 var _lat_me: float = 0.0  ## this tick: our lateral offset from the line
 var _zone_curv: float = 0.0  ## this tick: signed curvature of largest magnitude in the passing zone ahead
@@ -333,8 +335,10 @@ func _physics_process(delta: float) -> void:
 	lane = _clamp_lane(lane)
 	# The clamps and the lane release jump by metres in one tick; a step in the target at 200 km/h saturated the steer
 	# and the car overshot. The steering follows the lane at lane_rate_ms at most.
+	var lane_prev: float = _lane_f
 	_lane_f = lane if is_nan(_lane_f) else move_toward(_lane_f, lane, lane_rate_ms * delta)
 	lane = _lane_f
+	_lane_speed = lerpf(_lane_speed, 0.0 if is_nan(lane_prev) else (lane - lane_prev) / maxf(delta, 0.0001), clampf(delta / 0.3, 0.0, 1.0))
 	_lane_cmd = lane
 	_drive(pos, s, v, lane)
 
@@ -374,7 +378,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
 	# Off the lane by more than lane_slack_m: a car at the grip limit in a bend has nothing left to steer back with, and
 	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
-	want *= clampf(1.0 - lane_slack_gain * (absf(_lat_me - lane) - lane_slack_m), lane_slack_min, 1.0)
+	want *= clampf(1.0 - lane_slack_gain * (maxf(absf(_lat_me - lane) - absf(_lane_speed) * lane_slack_lag_s, 0.0) - lane_slack_m), lane_slack_min, 1.0)
 	var cap: float = _traffic_cap(v)
 	_held = cap < want and not _cap_obstacle
 	want = minf(want, cap)

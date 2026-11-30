@@ -24,17 +24,23 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
 
 
-## Handbrake techniques for the drift events: [pulse s, max slip deg, max start heading deg, max pulse km/h, rest s, sustain deg].
-## Measured with the career Revenant (upgraded) at race 52-56: the first technique has the fewest wall resets (drift_harbour 3, drift_bogaz 2 and 1),
-## none reaches the 800 points of drift_bogaz there (120 to 530); on a fresh Revenant or the Vampa 829 to 839 was reached. The last is the unlimited pulse of the first version.
+## Handbrake techniques for the drift events: [pulse s, max slip deg (with the rotation still to come), max start heading deg, max pulse km/h, rest s,
+## sustain deg (the body slip the throttle holds in a drift), max start yaw rate, min bend curvature (0 = any steering)].
+## Measured with the top-level Ardore Vampa (bosfor_yildirim, every part at level 5, --maxup) on drift_bogaz, one run each: 874, 837, 916, 970, 780, 765
+## points (800 = the 2 star gate); on drift_harbour (gate for 1 star: 250) 598, 626, 410, 454, 333, 363 with 1 to 5 wall resets. The order puts the
+## technique with the fewest resets on both events first. Each try of the same event uses the next one (a replay with the same one repeats the score).
 const DRIFT_TECHNIQUES: Array = [
-	[0.7, 35.0, 45.0, 999.0, 0.9, 0.0],
-	[1.5, 45.0, 60.0, 999.0, 1.0, 0.0],
-	[0.9, 45.0, 60.0, 999.0, 1.0, 30.0],
-	[1.2, 45.0, 60.0, 999.0, 1.4, 0.0],
-	[1.2, 55.0, 90.0, 999.0, 1.4, 0.0],
-	[0.7, 90.0, 90.0, 999.0, 1.6, 0.0],
+	[0.5, 30.0, 30.0, 999.0, 0.9, 26.0, 99.0, 0.0],
+	[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0],
+	[0.7, 40.0, 30.0, 999.0, 0.9, 28.0, 99.0, 0.0],
+	[1.2, 50.0, 60.0, 999.0, 1.2, 28.0, 99.0, 0.0],
+	[1.0, 45.0, 45.0, 999.0, 0.9, 30.0, 99.0, 0.0],
+	[0.7, 40.0, 30.0, 999.0, 0.9, 24.0, 99.0, 0.0],
 ]
+
+
+## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
+const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
 
 
 class ErrLogger extends Logger:
@@ -49,12 +55,17 @@ class ErrLogger extends Logger:
 
 ## Handbrake pulse into corners for drift events; a child of the player after the AIDriver, so it runs after it.
 class DriftAssist extends Node:
+	const PULSE_LEAD_S: float = 0.25  ## s of yaw rate added to the slip angle when the pulse ends
+	const SUSTAIN_GAIN: float = 0.05  ## throttle per deg of body slip under the target
+	const CORNER_LOOK_M: float = 15.0  ## m ahead of the car where the bend is read
 	var hold_s: float = 0.7  ## length of a pulse
-	var max_angle_deg: float = 35.0  ## body slip beyond which the pulse ends (held 0.7 s with no limit a hypercar spun to 50 deg into the wall)
+	var max_angle_deg: float = 35.0  ## slip angle (plus the rotation still to come, PULSE_LEAD_S) beyond which the pulse ends (held 0.7 s with no limit a hypercar spun to 50 deg into the wall)
 	var start_heading_deg: float = 25.0  ## no pulse while the nose is further than this off the line (the second pulse of a spin made it worse)
 	var max_pulse_kmh: float = 999.0  ## no pulse faster than this
 	var rest_s: float = 1.6  ## time from the start of a pulse to the next possible one
-	var sustain_deg: float = 0.0  ## 0 = off; body slip below which a drift keeps its throttle
+	var sustain_deg: float = 0.0  ## 0 = off; body slip the throttle controller holds while drifting
+	var max_start_yaw: float = 99.0  ## rad/s: no pulse while the car already turns faster (a second pulse in a rotation spun the car through 90 deg)
+	var corner_k: float = 0.0  ## 1/m, 0 = off (a pulse on any steering input). A pulse starts only for a bend at least this tight, steered into it: on a straight the old trigger (steer > 0.1) fired the pulse on every small correction and the car wobbled +-30 deg
 	var car: ArcadeCar
 	var ai: AIDriver
 	var _hold: float = 0.0
@@ -64,22 +75,25 @@ class DriftAssist extends Node:
 		if car == null:
 			return
 		_rest -= delta
-		# Sustain: the AI lifts the throttle and brakes in any slide, which ends the drift (and its score) at once. While the car
-		# drifts at a moderate angle and still faces roughly along the line, keep the throttle on so the rear stays loose.
-		if sustain_deg > 0.0 and _hold <= 0.0 and car.is_drifting and absf(car.drift_angle_deg) < sustain_deg \
-				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg + 20.0):
-			car.input.throttle = 1.0
+		var k: float = ai._track.get_curvature(ai._last_s + CORNER_LOOK_M) if ai != null and corner_k > 0.0 else 0.0
+		var heading_ok: bool = ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg
+		# Sustain: the AI lifts the throttle and brakes in any slide (slide rule: full brake at 17 deg), which ends the drift (and its
+		# score) at once, and a brake in a 40 deg slide of the upgraded hypercar spun it to 90 deg into the wall. While the car drifts in
+		# a bend and still faces roughly along the line, a throttle controller holds the body slip at sustain_deg: no brake, throttle up
+		# when under the target, off when over it (the AI's counter-steer stays).
+		if sustain_deg > 0.0 and _hold <= 0.0 and car.is_drifting and (corner_k <= 0.0 or absf(k) >= corner_k * 0.5) 				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg + 20.0):
 			car.input.brake = 0.0
+			car.input.throttle = clampf(0.5 + (sustain_deg - absf(car.drift_angle_deg)) * SUSTAIN_GAIN, 0.0, 1.0)
 		if _hold > 0.0:
 			_hold -= delta
-			if absf(car.drift_angle_deg) > max_angle_deg:
+			if absf(car.drift_angle_deg) + rad_to_deg(absf(car.angular_velocity.y)) * PULSE_LEAD_S > max_angle_deg:
 				_hold = 0.0
 				return
 			car.input.handbrake = true
 			car.input.throttle = 1.0
-			car.input.steer = signf(car.input.steer) * maxf(absf(car.input.steer), 0.6)
-		elif _rest <= 0.0 and absf(car.input.steer) > 0.1 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh \
-				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg):
+			var dir: float = signf(k) if corner_k > 0.0 else signf(car.input.steer)
+			car.input.steer = dir * maxf(absf(car.input.steer), 0.6)
+		elif _rest <= 0.0 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh and absf(car.angular_velocity.y) < max_start_yaw and heading_ok 				and ((corner_k > 0.0 and absf(k) >= corner_k) or (corner_k <= 0.0 and absf(car.input.steer) > 0.1)):
 			_hold = hold_s
 			_rest = rest_s
 
@@ -122,6 +136,12 @@ func _run() -> void:
 	if _fixed_car != "":
 		GameState.own_car(_fixed_car)
 		GameState.select_car(_fixed_car)
+		if "--maxup" in OS.get_cmdline_user_args():  # every part of the fixed car at the top level (the car of the late career)
+			GameState.add_cash(100000000)
+			for part: String in GameState.UPGRADE_PARTS:
+				while GameState.get_upgrade_level(_fixed_car, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(_fixed_car, part):
+					pass
+			GameState.add_cash(-100000000)
 	if not only.is_empty():
 		GameState.add_cash(int(_arg("--cash=", "0")))
 		GameState.add_rep(int(_arg("--rep=", "0")))
@@ -269,21 +289,29 @@ func _race(id: String, why: String) -> Dictionary:
 		# --drift=hold s,max slip deg,max start heading deg,max pulse km/h,rest s,sustain deg overrides the technique; by default each
 		# try of the same event uses the next technique of DRIFT_TECHNIQUES (a replay with the same one repeats the same score).
 		var dp: PackedStringArray = _arg("--drift=", "").split(",", false)
-		if dp.size() < 6:
+		if dp.size() < 8:
 			var tech: Array = DRIFT_TECHNIQUES[maxi(int(_tries.get(id, 1)) - 1, 0) % DRIFT_TECHNIQUES.size()]
-			dp = PackedStringArray([str(tech[0]), str(tech[1]), str(tech[2]), str(tech[3]), str(tech[4]), str(tech[5])])
+			dp = PackedStringArray([str(tech[0]), str(tech[1]), str(tech[2]), str(tech[3]), str(tech[4]), str(tech[5]), str(tech[6]), str(tech[7])])
 		da.hold_s = float(dp[0])
 		da.max_angle_deg = float(dp[1])
 		da.start_heading_deg = float(dp[2])
 		da.max_pulse_kmh = float(dp[3])
 		da.rest_s = float(dp[4])
 		da.sustain_deg = float(dp[5])
+		da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
+		da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
 		row["drift_technique"] = ",".join(dp)
 		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
 		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
 		scene.player.add_child(da)
 	row["field"] = scene.cars.size()
+	var roster: Array = []  ## [spec name, top km/h, AI skill, rubber band max] per car, the player last: who is in the field
+	for car: ArcadeCar in scene.cars:
+		var rd0: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+		roster.append([car.spec.display_name, roundi(car.spec.top_speed_kmh), snappedf(rd0.skill, 0.001) if rd0 != null else 0.0, snappedf(rd0.rubber_band_max, 0.001) if rd0 != null else 0.0])
+	row["roster"] = roster
 	_apply_ai_overrides(scene)
+	_apply_player_ai(scene)
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
@@ -291,6 +319,10 @@ func _race(id: String, why: String) -> Dictionary:
 	var tele: Dictionary = {}  ## car -> ring of per-frame telemetry (--telemetry): the 5 s before a reset
 	var tele_dump: Array = []
 	var impacts: Array = []
+	var probe: Dictionary = {}
+	var dstat: Array = [0, 0, 0.0, 0.0]  ## drift events: ticks, ticks drifting, sum |slip|, sum km/h
+	var probe_side: Dictionary = {}
+	var probe_rows: Array = []
 	var prev_kmh: Dictionary = {}
 	var lane_err: Dictionary = {}  ## car model -> [sum of squared lane error, samples]
 	var teleports: int = 0
@@ -312,6 +344,24 @@ func _race(id: String, why: String) -> Dictionary:
 				e[0] = float(e[0]) + (ai._lat_me - ai._lane_cmd) * (ai._lat_me - ai._lane_cmd)
 				e[1] = int(e[1]) + 1
 				lane_err[key] = e
+			if car == scene.player and ai != null and "--laneprobe" in OS.get_cmdline_user_args():
+				var bk: int = int(ai._last_s / 50.0)
+				var lp: Array = probe.get(bk, [0, 0, 0.0, 0.0])
+				var le: float = absf(ai._lat_me - ai._lane_cmd)
+				lp[0] = int(lp[0]) + 1
+				lp[1] = int(lp[1]) + (1 if le > 1.0 else 0)
+				lp[2] = float(lp[2]) + le
+				lp[3] = float(lp[3]) + car.speed_kmh
+				probe[bk] = lp
+				var pw: PackedStringArray = _arg("--probe_s=", "").split(",", false)
+				if pw.size() == 2 and ai._last_s > float(pw[0]) and ai._last_s < float(pw[1]) and frames % 6 == 0 and probe_rows.size() < 400:
+					probe_rows.append([snappedf(scene.race.race_time, 0.1), roundi(ai._last_s), snappedf(ai._lat_me, 0.1), snappedf(ai._lane_cmd, 0.1), roundi(car.speed_kmh),
+						snappedf(scene.track.get_curvature(ai._last_s + 10.0), 0.0001), roundi(scene.track.get_target_speed(ai._last_s) * 3.6), snappedf(car.input.steer, 0.01), snappedf(car.input.throttle, 0.01), snappedf(car.input.brake, 0.01),
+						snappedf(car.angular_velocity.y, 0.01), snappedf(ai._yaw_gain, 0.01)])
+				if le > 1.0:  # inside or outside of the bend: + = the car is on the inner side of its lane target
+					var kk: float = scene.track.get_curvature(ai._last_s + 15.0)
+					var side: String = "straight" if absf(kk) < 0.002 else ("inside" if (ai._lat_me - ai._lane_cmd) * kk > 0.0 else "outside")
+					probe_side[side] = int(probe_side.get(side, 0)) + 1
 			if _telemetry and ai != null:
 				_tele_push(tele, car, ai, scene.track, scene)
 				_impact_probe(impacts, prev_kmh, car, ai, scene, tele)
@@ -321,6 +371,12 @@ func _race(id: String, why: String) -> Dictionary:
 			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):  # where on the lap, how fast, which car
 				seen_stuck[car] = ai.stuck_count
 				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1), roundi(car.global_position.x), roundi(car.global_position.z)] + _reset_probe(car, scene.track, ai._last_s))
+			if car == scene.player and cfg.mode == RaceConfig.MODE_DRIFT:
+				dstat[0] += 1
+				if car.is_drifting:
+					dstat[1] += 1
+					dstat[2] += absf(car.drift_angle_deg)
+					dstat[3] += car.speed_kmh
 			var p: Vector3 = car.global_position
 			if last.has(car) and p.distance_to(last[car]) > TELEPORT_M:
 				teleports += 1
@@ -331,6 +387,17 @@ func _race(id: String, why: String) -> Dictionary:
 	for i: int in 20:
 		await get_tree().physics_frame
 	row["frames"] = frames
+	if int(dstat[0]) > 0:
+		var nd: float = maxf(float(dstat[1]), 1.0)
+		row["drift_stats"] = {"share_drifting": snappedf(float(dstat[1]) / float(dstat[0]), 0.01), "mean_slip_deg": snappedf(float(dstat[2]) / nd, 0.1), "mean_kmh": roundi(float(dstat[3]) / nd)}
+	if not probe.is_empty():
+		var pr: Array = []
+		for bk: int in probe:
+			var lp: Array = probe[bk]
+			pr.append([bk * 50, int(lp[0]), snappedf(float(lp[1]) / float(lp[0]), 0.01), snappedf(float(lp[2]) / float(lp[0]), 0.01), roundi(float(lp[3]) / float(lp[0]))])
+		row["laneprobe_side"] = probe_side
+		row["laneprobe_rows"] = probe_rows
+		row["laneprobe"] = pr  # [s m, ticks, share of ticks >1 m off the lane, mean abs lane error m, mean km/h]
 	row["finished"] = scene.race.state == RaceManager.State.FINISHED
 	row["busted"] = scene._pursuit_busted
 	var order: Array = []
@@ -513,6 +580,19 @@ func _apply_ai_overrides(scene: RaceScene) -> void:
 			var parts: PackedStringArray = kv.split("=")
 			if parts.size() == 2:
 				ai.set(parts[0], float(parts[1]))
+
+
+## The player's autopilot driver: PLAYER_AI defaults, then --pai=name=value,... (the rivals keep their own settings).
+func _apply_player_ai(scene: RaceScene) -> void:
+	if scene.player_ai == null:
+		return
+	var vals: Dictionary = PLAYER_AI.duplicate()
+	for kv: String in _arg("--pai=", "").split(",", false):
+		var parts: PackedStringArray = kv.split("=")
+		if parts.size() == 2:
+			vals[parts[0]] = float(parts[1])
+	for k: String in vals:
+		scene.player_ai.set(k, float(vals[k]))
 
 
 func _write(path: String) -> void:
