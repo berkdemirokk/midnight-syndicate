@@ -8,26 +8,28 @@
   "name": "maslak_day",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 314,
-    "draw_calls_min": 300,
+    "buffer_mem_mb": 50.144,
+    "draw_calls": 325,
+    "draw_calls_min": 306,
     "driver": "vulkan",
-    "fps": 408.714,
-    "frame_ms_avg": 2.447,
-    "frame_ms_p95": 3.24,
-    "frame_ms_p99": 4.24,
+    "fps": 314.823,
+    "frame_ms_avg": 3.176,
+    "frame_ms_p95": 4.113,
+    "frame_ms_p99": 4.977,
     "frames": 60,
-    "objects": 19176,
+    "objects": 19223,
     "os": "Windows",
-    "primitives": 302336,
+    "primitives": 302292,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 715.016,
+    "texture_mem_mb": 824.022,
+    "video_mem_mb": 951.663,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/tod_tracks/maslak_day.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/texture-diet/evidence/screens/tod_tracks/maslak_day.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

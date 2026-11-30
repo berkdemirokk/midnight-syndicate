@@ -8,26 +8,28 @@
   "name": "upgrades_tab",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "buffer_mem_mb": 26.125,
     "draw_calls": 296,
     "draw_calls_min": 296,
     "driver": "vulkan",
-    "fps": 557.196,
-    "frame_ms_avg": 1.795,
-    "frame_ms_p95": 1.81,
-    "frame_ms_p99": 1.814,
+    "fps": 433.626,
+    "frame_ms_avg": 2.306,
+    "frame_ms_p95": 4.725,
+    "frame_ms_p99": 5.308,
     "frames": 60,
     "objects": 473,
     "os": "Windows",
     "primitives": 350098,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 580.018,
+    "texture_mem_mb": 563.702,
+    "video_mem_mb": 632.188,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/garage/upgrades_tab.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/texture-diet/evidence/screens/garage/upgrades_tab.png",
   "preset": "high",
   "scenario": "garage"
 }

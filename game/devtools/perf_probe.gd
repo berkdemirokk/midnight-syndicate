@@ -55,6 +55,8 @@ func measure(tree: SceneTree, frames: int) -> Dictionary:
 		"primitives": prims_max,
 		"objects": objects_max,
 		"video_mem_mb": _round3(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / BYTES_PER_MB),
+		"texture_mem_mb": _round3(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / BYTES_PER_MB),
+		"buffer_mem_mb": _round3(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / BYTES_PER_MB),
 		"adapter": RenderingServer.get_video_adapter_name(),
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"driver": RenderingServer.get_current_rendering_driver_name(),

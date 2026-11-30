@@ -8,26 +8,28 @@
   "name": "closeup_wheel",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "buffer_mem_mb": 26.143,
     "draw_calls": 219,
     "draw_calls_min": 219,
     "driver": "vulkan",
-    "fps": 488.341,
-    "frame_ms_avg": 2.048,
-    "frame_ms_p95": 2.066,
-    "frame_ms_p99": 2.076,
+    "fps": 400.569,
+    "frame_ms_avg": 2.496,
+    "frame_ms_p95": 4.834,
+    "frame_ms_p99": 5.06,
     "frames": 60,
     "objects": 365,
     "os": "Windows",
     "primitives": 390966,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 580.036,
+    "texture_mem_mb": 563.702,
+    "video_mem_mb": 632.206,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/garage/closeup_wheel.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/texture-diet/evidence/screens/garage/closeup_wheel.png",
   "preset": "high",
   "scenario": "garage"
 }

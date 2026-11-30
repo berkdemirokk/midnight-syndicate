@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dltvi57d1urff"
-path="res://.godot/imported/town-mansion_lod0_roofFlat.jpg-c2abea4ffe896c10e8b048ec0c3cee45.ctex"
+path.s3tc="res://.godot/imported/town-mansion_lod0_roofFlat.jpg-c2abea4ffe896c10e8b048ec0c3cee45.s3tc.ctex"
+path.etc2="res://.godot/imported/town-mansion_lod0_roofFlat.jpg-c2abea4ffe896c10e8b048ec0c3cee45.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f96791da911e319024357fc550638166"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/town-mansion_lod0_roofFlat.jpg"
-dest_files=["res://.godot/imported/town-mansion_lod0_roofFlat.jpg-c2abea4ffe896c10e8b048ec0c3cee45.ctex"]
+dest_files=["res://.godot/imported/town-mansion_lod0_roofFlat.jpg-c2abea4ffe896c10e8b048ec0c3cee45.s3tc.ctex", "res://.godot/imported/town-mansion_lod0_roofFlat.jpg-c2abea4ffe896c10e8b048ec0c3cee45.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=1

@@ -8,26 +8,28 @@
   "name": "overview",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "buffer_mem_mb": 26.053,
     "draw_calls": 277,
     "draw_calls_min": 277,
     "driver": "vulkan",
-    "fps": 557.3,
-    "frame_ms_avg": 1.794,
-    "frame_ms_p95": 1.814,
-    "frame_ms_p99": 1.867,
+    "fps": 471.05,
+    "frame_ms_avg": 2.123,
+    "frame_ms_p95": 3.995,
+    "frame_ms_p99": 4.599,
     "frames": 60,
     "objects": 423,
     "os": "Windows",
     "primitives": 348618,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 579.695,
+    "texture_mem_mb": 563.452,
+    "video_mem_mb": 631.866,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/garage/overview.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/texture-diet/evidence/screens/garage/overview.png",
   "preset": "high",
   "scenario": "garage"
 }

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csww4swrqc4ur"
-path="res://.godot/imported/pharmacy_lod0_oak_normal.jpg-3baf6f0cf8f979dc5d847ff57943bd35.ctex"
+path.s3tc="res://.godot/imported/pharmacy_lod0_oak_normal.jpg-3baf6f0cf8f979dc5d847ff57943bd35.s3tc.ctex"
+path.etc2="res://.godot/imported/pharmacy_lod0_oak_normal.jpg-3baf6f0cf8f979dc5d847ff57943bd35.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c0aed91a855014e6e234596ef1e8194d"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/pharmacy_lod0_oak_normal.jpg"
-dest_files=["res://.godot/imported/pharmacy_lod0_oak_normal.jpg-3baf6f0cf8f979dc5d847ff57943bd35.ctex"]
+dest_files=["res://.godot/imported/pharmacy_lod0_oak_normal.jpg-3baf6f0cf8f979dc5d847ff57943bd35.s3tc.ctex", "res://.godot/imported/pharmacy_lod0_oak_normal.jpg-3baf6f0cf8f979dc5d847ff57943bd35.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=1

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cu5raq1rcod6l"
-path="res://.godot/imported/corner-shop_lod0_corner_shop_Sign_Grocer.png-7aea012afd0301bad1f0b29f71d0f4f6.ctex"
+path.s3tc="res://.godot/imported/corner-shop_lod0_corner_shop_Sign_Grocer.png-7aea012afd0301bad1f0b29f71d0f4f6.s3tc.ctex"
+path.etc2="res://.godot/imported/corner-shop_lod0_corner_shop_Sign_Grocer.png-7aea012afd0301bad1f0b29f71d0f4f6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "96502f5fcffec0bf73689d5cb1bfe6ce"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/corner-shop_lod0_corner_shop_Sign_Grocer.png"
-dest_files=["res://.godot/imported/corner-shop_lod0_corner_shop_Sign_Grocer.png-7aea012afd0301bad1f0b29f71d0f4f6.ctex"]
+dest_files=["res://.godot/imported/corner-shop_lod0_corner_shop_Sign_Grocer.png-7aea012afd0301bad1f0b29f71d0f4f6.s3tc.ctex", "res://.godot/imported/corner-shop_lod0_corner_shop_Sign_Grocer.png-7aea012afd0301bad1f0b29f71d0f4f6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=1

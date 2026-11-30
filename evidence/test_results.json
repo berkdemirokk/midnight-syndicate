@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-11-27T19:06:39"
+    "time": "2026-11-27T23:44:16"
   },
   "test_ai_race.gd": {
     "test_countdown": {
@@ -820,7 +820,7 @@
         "light_budget_log": 4,
         "light_worst_per_mesh_omni": 8,
         "light_worst_per_mesh_spot": 8,
-        "load_time_ms": 1053.0,
+        "load_time_ms": 2103.1,
         "probe_worst_per_mesh": 3
       },
       "pass": true
@@ -886,7 +886,7 @@
         "8car_orderA_nitro100_race_time_s": 75.63,
         "8car_orderA_nitro100_stuck_events": 0,
         "8car_orderA_nitro100_stuck_worst_car": 0,
-        "8car_orderA_nitro100_wall_s": 4.4
+        "8car_orderA_nitro100_wall_s": 4.8
       },
       "pass": true
     },
@@ -898,7 +898,7 @@
         "8car_orderA_nitro140_race_time_s": 74.9,
         "8car_orderA_nitro140_stuck_events": 0,
         "8car_orderA_nitro140_stuck_worst_car": 0,
-        "8car_orderA_nitro140_wall_s": 4.3
+        "8car_orderA_nitro140_wall_s": 4.8
       },
       "pass": true
     },
@@ -910,7 +910,7 @@
         "8car_orderA_nitro0_race_time_s": 74.25,
         "8car_orderA_nitro0_stuck_events": 0,
         "8car_orderA_nitro0_stuck_worst_car": 0,
-        "8car_orderA_nitro0_wall_s": 4.5
+        "8car_orderA_nitro0_wall_s": 5.5
       },
       "pass": true
     },
@@ -922,7 +922,7 @@
         "8car_orderB_nitro100_race_time_s": 78.57,
         "8car_orderB_nitro100_stuck_events": 2,
         "8car_orderB_nitro100_stuck_worst_car": 1,
-        "8car_orderB_nitro100_wall_s": 4.9
+        "8car_orderB_nitro100_wall_s": 7.8
       },
       "pass": true
     },
@@ -934,7 +934,7 @@
         "8car_orderB_nitro140_race_time_s": 82.55,
         "8car_orderB_nitro140_stuck_events": 5,
         "8car_orderB_nitro140_stuck_worst_car": 2,
-        "8car_orderB_nitro140_wall_s": 5.5
+        "8car_orderB_nitro140_wall_s": 6.2
       },
       "pass": true
     },
@@ -946,7 +946,7 @@
         "8car_orderB_nitro0_race_time_s": 82.4,
         "8car_orderB_nitro0_stuck_events": 7,
         "8car_orderB_nitro0_stuck_worst_car": 2,
-        "8car_orderB_nitro0_wall_s": 5.8
+        "8car_orderB_nitro0_wall_s": 6.4
       },
       "pass": true
     },
@@ -969,7 +969,7 @@
         "6car_nitro100_race_time_s": 73.75,
         "6car_nitro100_stuck_events": 0,
         "6car_nitro100_stuck_worst_car": 0,
-        "6car_nitro100_wall_s": 2.9
+        "6car_nitro100_wall_s": 3.4
       },
       "pass": true
     },
@@ -981,7 +981,7 @@
         "6car_nitro140_race_time_s": 73.75,
         "6car_nitro140_stuck_events": 0,
         "6car_nitro140_stuck_worst_car": 0,
-        "6car_nitro140_wall_s": 2.9
+        "6car_nitro140_wall_s": 3.0
       },
       "pass": true
     },
@@ -993,7 +993,7 @@
         "6car_nitro0_race_time_s": 73.52,
         "6car_nitro0_stuck_events": 0,
         "6car_nitro0_stuck_worst_car": 0,
-        "6car_nitro0_wall_s": 3.0
+        "6car_nitro0_wall_s": 3.4
       },
       "pass": true
     }
@@ -1809,7 +1809,7 @@
         "race_time_s": 52.97,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 1.9
+        "wall_s": 2.1
       },
       "pass": true
     },
@@ -1829,7 +1829,7 @@
         "istanbul_sign_types": 7,
         "lights_built": 150,
         "lights_dropped": 19,
-        "load_ms": 665.0,
+        "load_ms": 985.0,
         "prop_instances": 991,
         "second_row": 155,
         "track_length_m": 2205.4
@@ -1881,7 +1881,7 @@
         "race_time_s": 60.48,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 2.1
+        "wall_s": 2.3
       },
       "pass": true
     },
@@ -1901,7 +1901,7 @@
         "istanbul_sign_types": 12,
         "lights_built": 138,
         "lights_dropped": 0,
-        "load_ms": 738.0,
+        "load_ms": 1021.0,
         "prop_instances": 1252,
         "second_row": 102,
         "track_length_m": 2243.6
@@ -2259,6 +2259,21 @@
       "metrics": {
         "replaced_kit_buildings": 35
       },
+      "pass": true
+    }
+  },
+  "test_texture_imports.gd": {
+    "test_3d_textures_compressed_mipmapped_and_within_size": {
+      "failures": [],
+      "metrics": {
+        "textures_3d": 354,
+        "textures_3d_lossless_allowed": 16
+      },
+      "pass": true
+    },
+    "test_interface_textures_stay_exact": {
+      "failures": [],
+      "metrics": {},
       "pass": true
     }
   },

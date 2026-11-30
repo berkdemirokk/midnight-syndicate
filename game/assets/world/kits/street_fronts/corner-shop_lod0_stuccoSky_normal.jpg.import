@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://si5n2nl1734w"
-path="res://.godot/imported/corner-shop_lod0_stuccoSky_normal.jpg-d99788a84cd8f0582720f5a8a19fa541.ctex"
+path.s3tc="res://.godot/imported/corner-shop_lod0_stuccoSky_normal.jpg-d99788a84cd8f0582720f5a8a19fa541.s3tc.ctex"
+path.etc2="res://.godot/imported/corner-shop_lod0_stuccoSky_normal.jpg-d99788a84cd8f0582720f5a8a19fa541.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b73339b0e1e67db869d0add37fbace16"
@@ -14,17 +16,17 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/corner-shop_lod0_stuccoSky_normal.jpg"
-dest_files=["res://.godot/imported/corner-shop_lod0_stuccoSky_normal.jpg-d99788a84cd8f0582720f5a8a19fa541.ctex"]
+dest_files=["res://.godot/imported/corner-shop_lod0_stuccoSky_normal.jpg-d99788a84cd8f0582720f5a8a19fa541.s3tc.ctex", "res://.godot/imported/corner-shop_lod0_stuccoSky_normal.jpg-d99788a84cd8f0582720f5a8a19fa541.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -39,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=2048
 detect_3d/compress_to=1

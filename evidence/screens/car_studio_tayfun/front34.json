@@ -8,26 +8,28 @@
   "name": "front34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "buffer_mem_mb": 19.129,
     "draw_calls": 59,
     "draw_calls_min": 59,
     "driver": "vulkan",
-    "fps": 962.557,
-    "frame_ms_avg": 1.039,
-    "frame_ms_p95": 1.066,
-    "frame_ms_p99": 1.205,
+    "fps": 789.328,
+    "frame_ms_avg": 1.267,
+    "frame_ms_p95": 3.154,
+    "frame_ms_p99": 3.814,
     "frames": 60,
     "objects": 59,
     "os": "Windows",
     "primitives": 170646,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 513.519,
+    "texture_mem_mb": 462.462,
+    "video_mem_mb": 511.195,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/car_studio_tayfun/front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/texture-diet/evidence/screens/car_studio_tayfun/front34.png",
   "preset": "high",
   "scenario": "car_studio_tayfun"
 }
