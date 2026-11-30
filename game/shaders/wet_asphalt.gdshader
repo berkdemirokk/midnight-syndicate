@@ -99,6 +99,12 @@ void fragment() {
 
 	// Daylight detail in world metres, so it never tiles visibly.
 	vec2 wp = world_pos.xz;
+	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
+	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
+	float px = length(fwidth(wp));
+	float aa_grain = 1.0 - smoothstep(0.02, 0.06, px);  // 0.14 m grain normal
+	float aa_bars = 1.0 - smoothstep(0.01, 0.04, px);   // 0.11 m grate bars
+	float aa_rubber = 1.0 - smoothstep(0.08, 0.2, px);  // 0.4 m rubber noise
 	// Wet roads (night, rain) keep the mirror look: the dry detail fades with wetness.
 	float dd = dry_detail * (1.0 - 0.6 * wetness);
 	float macro = vnoise(wp / 14.0) * 0.6 + vnoise(wp / 4.5) * 0.3 + vnoise(wp / 1.3) * 0.1 - 0.5;
@@ -121,7 +127,7 @@ void fragment() {
 	float gl = length(gd);
 	float disc = 1.0 - smoothstep(0.36, 0.40, gl);
 	float rim = smoothstep(0.34, 0.38, gl) * (1.0 - smoothstep(0.42, 0.46, gl));
-	float bars = max(smoothstep(0.35, 0.5, abs(fract(gq.x * 9.0) - 0.5)), smoothstep(0.35, 0.5, abs(fract(gq.y * 9.0) - 0.5)));
+	float bars = mix(0.5, max(smoothstep(0.35, 0.5, abs(fract(gq.x * 9.0) - 0.5)), smoothstep(0.35, 0.5, abs(fract(gq.y * 9.0) - 0.5))), aa_bars);
 	float grate = step(hash12(gcell + 29.0), 0.15) * dd;
 	tone *= 1.0 - grate * (disc * (0.55 - 0.3 * bars) + 0.3 * rim);
 
@@ -129,7 +135,7 @@ void fragment() {
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
 	vec3 col = alb.rgb * tint.rgb * mix(1.0, 0.3, damp);
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
-	float rubber = wear * (0.27 + 0.14 * vnoise(wp * 2.5)) * dd;
+	float rubber = wear * (0.27 + 0.14 * mix(0.5, vnoise(wp * 2.5), aa_rubber)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;
 	col *= tone * (1.0 - rubber) * (1.0 - 0.13 * oil);
 	col *= mix(vec3(1.0), vec3(0.96, 0.97, 1.02), patch);
@@ -152,7 +158,7 @@ void fragment() {
 	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), clamp(puddle + damp * 0.3, 0.0, 1.0)));
 	// Fine grain tilt: the low sun shows it as a fine speckle on dry road.
 	vec2 gr = vec2(vnoise(wp * 7.0 + vec2(0.5, 0.0)) - vnoise(wp * 7.0 - vec2(0.5, 0.0)), vnoise(wp * 7.0 + vec2(0.0, 0.5)) - vnoise(wp * 7.0 - vec2(0.0, 0.5)));
-	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * normal_strength * (1.0 - puddle));
+	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * normal_strength * (1.0 - puddle) * aa_grain);
 	if (puddle > 0.001) {
 		float t = TIME * (0.8 + 1.2 * rain_intensity);
 		vec2 r1 = ripple_offset(world_pos.xz * 1.5, t);
@@ -181,12 +187,10 @@ void fragment() {
 		float smear = reflection_smear * mix(1.0, 0.3, puddle);
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
-		// Per-pixel jitter of the taps (interleaved gradient noise): turns the visible stack of
-		// discrete copies into fine grain, which reads as wet asphalt texture.
-		float jit = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
-		// 5 taps at double spacing cover the same +-4.5 step kernel as 9 (the jitter turns the gaps into grain).
-		for (int i = -2; i <= 2; i++) {
-			float fi = (float(i) + jit) * 2.0;
+		// 7 even taps over the same +-4.5 step kernel. The earlier per-pixel jitter was anchored to the screen
+		// (FRAGCOORD): while the road scrolled under the car the grain stood still, so the road read as sliding.
+		for (int i = -3; i <= 3; i++) {
+			float fi = float(i) * 1.5;
 			float w = exp(-fi * fi * 0.18);
 			refl += texture(planar_reflection, suv + vec2(0.0, fi * smear)).rgb * w;
 			wsum += w;
