@@ -22,6 +22,12 @@
   "drop": [
    "shadow"
   ],
+  "budget": {
+   "0": {"glass": 12000}
+  },
+  "config": {
+   "nodes_lod2": {"blocker": "drop", "chrome": "drop", "Plate_Added": "drop", "Exhaust_Added": "drop", "Floor_Added": "trim", "Brake_Added": "drop", "grill": "drop", "grill.001": "drop", "red_deco": "drop", "body": "drop"}
+  },
   "materials": {
    "plastic_smooth": "M_Paint",
    "body": "M_Carbon"

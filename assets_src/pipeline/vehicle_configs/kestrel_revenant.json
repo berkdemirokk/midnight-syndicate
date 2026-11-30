@@ -67,7 +67,7 @@
   "decimate": {
     "0": {
       "body": 0.7573,
-      "glass": 0.2559,
+      "glass": 0.7677,
       "interior": 0.5774,
       "trim": 0.3146,
       "wheel_FL": 0.1423,
@@ -92,7 +92,6 @@
       "glass": 0.0256,
       "lights_front": 0.142,
       "lights_rear": 0.0622,
-      "trim": 0.021,
       "wheel_FL": 0.0084,
       "wheel_FR": 0.0084,
       "wheel_RL": 0.0084,
