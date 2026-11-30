@@ -62,6 +62,7 @@ var _go_ms_value: int = 0
 
 
 func run() -> void:
+	RaceScene.warmup_enabled = not _has_arg("--nowarm")  # A/B for the hitch evidence (docs/design/HITCHES.md)
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false  # evidence shots use the brief's candy red, not whatever this machine's save holds
 	cfg.autopilot = true
@@ -92,6 +93,8 @@ func run() -> void:
 	_scene.race.countdown_tick.connect(_on_tick)
 	_scene.race.race_started.connect(_on_go)
 	_scene.race.lap_completed.connect(_on_lap_completed)
+	while _scene.get_node_or_null("RaceWarmup") != null:  # the pre-race warm-up draws behind a black card
+		await cap.wait_frames(POLL_FRAMES)
 	await cap.wait_seconds(GRID_SHOT_DELAY_S)
 	if not short_run:
 		await _grid_shot()

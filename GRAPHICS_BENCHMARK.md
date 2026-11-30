@@ -559,3 +559,21 @@ Other GPU jobs ran on the machine at the same time, so only counts are reported,
   if all were loaded at once. A race frame on this PC reports 890 MB of video memory. Moving the photo textures to
   VRAM compression is the largest memory step left for a 4 GB iPhone; it changes how the facades look up close and was
   not done here.
+
+
+## Race-start pipeline compiles (lane agent/hitches, 2026-11-30; dev PC only, not an iPhone number)
+
+Details and method: docs/design/HITCHES.md. Counter: pipeline SPECIALIZATION compiles in the 30 s after GO, real race, autopilot.
+
+| track, user-data folder | baseline | with pre-race warm-up |
+|---|---|---|
+| Bogaz night, shared | 861 to 868 (4 runs) | 337, 354, 340 |
+| City 01 night, shared | 770, 771 | 289 |
+| Bogaz night, fresh folder | 477 | 95, 186 |
+
+- Cause (A/B): the Mobile renderer compiles a pipeline per omni, spot and reflection probe count (each clamps at 2) of a mesh.
+  The moving car lights are the biggest source (862 to 305 with them off), the 37 probes second (to 516), street lamps third.
+  Particles, fade, light shadows: no effect.
+- Fix: `RaceWarmup` flies the route in the main viewport behind a black card with a ghost rig (car meshes and the player's lamps
+  in six light states). Target of 95 % fewer was not met (60 to 62 % in the shared-folder runs). Countdown starts 1.4 to 1.6 s
+  later on Bogaz. Not measured on a phone, where the one-view-per-frame warm-up would be slower.

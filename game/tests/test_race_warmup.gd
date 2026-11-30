@@ -1,0 +1,84 @@
+extends "res://tests/test_case.gd"
+## RaceWarmup: the route plan covers the route within the step cap, the light states fit the lamps the car has, and the
+## node issues one job per (step, state), holds the scene's grid timer, hands over to the scene's camera, restores the
+## frame cap and frees itself.
+
+class StubTrack extends Node3D:
+	var length: float = 900.0
+
+	func get_point_at(offset: float) -> Vector3:
+		return Vector3(offset, 0.0, 0.0)
+
+	func get_point_ahead(offset: float, distance: float) -> Vector3:
+		return get_point_at(offset + distance)
+
+
+class StubScene extends Node:
+	var _grid_t: float = 0.5
+	var cars: Array = []
+	var player: Node3D = null
+	var camera: Camera3D = null
+
+
+func test_plan_covers_route_and_respects_cap() -> void:
+	var p: PackedFloat32Array = RaceWarmup.plan(900.0, 30.0, 240)
+	check(p.size() == 30, "900 m at 30 m steps is 30 views, got %d" % p.size())
+	check(is_equal_approx(p[0], 0.0) and p[p.size() - 1] < 900.0 and p[p.size() - 1] > 850.0, "plan spans the route")
+	var capped: PackedFloat32Array = RaceWarmup.plan(100000.0, 30.0, 240)
+	check(capped.size() == 240, "cap holds, got %d" % capped.size())
+	check(is_equal_approx(capped[1] - capped[0], 100000.0 / 240.0), "capped plan is thinned evenly")
+	check(RaceWarmup.plan(0.0).is_empty(), "no route, no views")
+
+
+func test_states_follow_the_lamps() -> void:
+	var night: Array[Vector4i] = RaceWarmup.states_for(true, true, true)
+	check(night.has(Vector4i(2, 1, 0, 1)) and night.has(Vector4i(2, 1, 1, 1)), "player with and without nitro")
+	check(night.has(Vector4i(0, 0, 0, 0)), "idle rival state")
+	check(night.has(Vector4i(1, 0, 0, 0)), "one spot state")
+	var day: Array[Vector4i] = RaceWarmup.states_for(false, false, false)
+	for s: Vector4i in day:
+		check(s.x == 0 and s.y == 0 and s.w == 0, "day race has no spots, underglow or fill: %s" % s)
+	check(day.size() == 2, "day keeps idle and nitro only, got %d" % day.size())
+	for i: int in night.size():
+		check(not night.slice(i + 1).has(night[i]), "no duplicate state %s" % night[i])
+
+
+func test_runs_every_job_holds_and_frees() -> void:
+	var cap: int = Engine.max_fps
+	var host: Node = add(Node.new())
+	var track := StubTrack.new()
+	host.add_child(track)
+	var scene := StubScene.new()
+	host.add_child(scene)
+	var w: RaceWarmup = RaceWarmup.start(host, track, scene)
+	var expected: PackedFloat32Array = RaceWarmup.plan(track.length)
+	await frames(2)
+	check(is_instance_valid(w) and not w.finished, "still running after 2 frames")
+	check(scene._grid_t < -1.0e8, "grid timer held while the warm-up runs")
+	var jobs: int = expected.size() * RaceWarmup.states_for(false, false, false).size()
+	var seen := PackedFloat32Array()
+	for i: int in jobs + 6:
+		await frames(1)
+		if is_instance_valid(w):
+			seen = w.steps_visited
+			check(w.jobs_done <= jobs, "never more jobs than planned")
+	check(not is_instance_valid(w), "warm-up frees itself")
+	check(seen == expected, "every planned offset visited once, in order (%d of %d)" % [seen.size(), expected.size()])
+	check(scene._grid_t >= 0.0 and scene._grid_t <= RaceScene.GRID_BEAT_S - RaceWarmup.MIN_BEAT_S + 0.001, "grid timer released with a bounded credit, got %f" % scene._grid_t)
+	check(Engine.max_fps == cap, "frame cap restored")
+	check(host.get_node_or_null("RaceWarmup") == null, "no warm-up node left under the host")
+	await cleanup([host])
+
+
+func test_guard_stops_a_slow_warm_up() -> void:
+	var host: Node = add(Node.new())
+	var track := StubTrack.new()
+	track.length = 1.0e6
+	host.add_child(track)
+	var old_guard: float = RaceWarmup.guard_s
+	RaceWarmup.guard_s = 0.05
+	var w: RaceWarmup = RaceWarmup.start(host, track, null)
+	await frames(30)
+	RaceWarmup.guard_s = old_guard
+	check(not is_instance_valid(w), "the guard ends a warm-up that cannot finish in time")
+	await cleanup([host])
