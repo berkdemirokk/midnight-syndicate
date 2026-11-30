@@ -16,7 +16,7 @@ const DRAG_DEG_PER_PX: float = 0.12
 const INERTIA_DECAY: float = 4.0  ## 1/s, how fast a flick slows down
 const SMOOTH_RATE: float = 10.0  ## 1/s, how fast the current pose follows the target
 const IDLE_START_S: float = 4.0  ## seconds without input before the turntable starts to turn
-const FIT_MARGIN: float = 1.14  ## air left and right of the car inside the free band (1.06 let the near end of a 5 m car, larger in perspective, reach the stat numbers)
+const FIT_MARGIN: float = 1.0  ## air left and right of the car inside the free band (1.06 let the near end of a 5 m car, larger in perspective, reach the stat numbers)
 
 ## Fit of the preset views to the car and the screen (set by garage.gd; band_per_m 0 = no fit, the preset distances
 ## as written). car_size: body width and length in metres. band_per_m: width of the free band between the stat

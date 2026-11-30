@@ -30,6 +30,7 @@ const MILESTONE_COLS: int = 4
 const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.24, 0.22)]  ## Galata (5): the near shore, north of the strait mouth
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
 const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0.58, 0.34), Vector2(0.80, 0.50), Vector2(1.0, 0.58), Vector2(1.0, 0.92), Vector2(0.72, 0.74), Vector2(0.46, 0.60)]
+const LABEL_RIGHT: int = 2  ## district whose name sits right of its ring (the route from Arden Bay ran through it below)
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
 const STATUS_COL: Dictionary = {
 	DistrictCatalog.STATUS_OWNED: MSTheme.GOLD,
@@ -95,7 +96,10 @@ class MapPanel:
 			var name_px: int = MSTheme.font_px(MSTheme.px(19))
 			var nm: String = I18n.t(DistrictCatalog.name_key(d))
 			var name_w: float = name_font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px).x
-			draw_string(name_font, c + Vector2(-name_w * 0.5, r + 12.0 + float(name_px)), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, MSTheme.PEARL if st != DistrictCatalog.STATUS_LOCKED else MSTheme.STEEL)
+			var at: Vector2 = c + Vector2(-name_w * 0.5, r + 12.0 + float(name_px))
+			if d == DistrictMap.LABEL_RIGHT:  # the routes in and out of this node pass left and above it: its name goes to the right
+				at = c + Vector2(r + 24.0, float(name_px) * 0.9)
+			draw_string(name_font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, MSTheme.PEARL if st != DistrictCatalog.STATUS_LOCKED else MSTheme.STEEL)
 		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.BORDER, false, 1.0)
 
 
@@ -296,7 +300,7 @@ func _detail_panel() -> Control:
 	scroll.add_child(inner)
 	_d_body = VBoxContainer.new()
 	_d_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_d_body.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
+	_d_body.add_theme_constant_override("separation", int(MSTheme.GRID_PX) if MSTheme.phone else int(MSTheme.GRID_PX * 3.5))  # desktop: rows share the panel height
 	inner.add_child(_d_body)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))

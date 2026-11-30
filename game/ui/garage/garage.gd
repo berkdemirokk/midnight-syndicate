@@ -28,7 +28,8 @@ const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turn
 const FILL_ENERGY: float = 3.0  ## shadowless fill from the viewer's side, so the front and flanks catch light
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
-const FRAME_OVERLAP: float = 0.20  ## the car may spread this much (fraction of the width) under the translucent side panels: ~58 % of the screen
+const FRAME_OVERLAP: float = 0.04  ## the car may spread this much (fraction of the width) under the stat column on desktop
+const CAR_BIAS: float = 0.03  ## fraction of the width the aim moves left so the car sits in the middle of its band
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
 
 var layout: Dictionary = {}
@@ -433,12 +434,13 @@ func _fit_orbit() -> void:
 	var vw: float = maxf(get_viewport().get_visible_rect().size.x, 1.0)
 	var vh: float = maxf(get_viewport().get_visible_rect().size.y, 1.0)
 	var ins: Vector4 = MSTheme.safe_insets()
-	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.LEFT_W)) / vw
-	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.PANEL_W)) / vw
+	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.left_w())) / vw
+	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.PANEL_W + GarageHud.PANEL_PAD_PX)) / vw
 	var span: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) * vw / vh  ## visible width per metre of distance
-	orbit.band_per_m = minf(maxf(right - left, 0.2) + (0.06 if MSTheme.phone else FRAME_OVERLAP), 0.72) * span
+	left -= 0.06 if MSTheme.phone else FRAME_OVERLAP  # the car may reach this far under the stat column (text, no plate), never under the right panel
+	orbit.band_per_m = minf(maxf(right - left, 0.2), 0.72) * span * (1.17 if MSTheme.phone else 1.124)  # the bound is the car's widest extent; the 3/4 view is narrower, so the band is stretched (phone: the right panel leaves slack too)
 	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
-	_look_shift_per_m = (0.5 - (left + right) * 0.5) * span
+	_look_shift_per_m = (0.5 - (left + right) * 0.5 - (0.0 if MSTheme.phone else CAR_BIAS)) * span  # the 3/4 car sits left of its own centre: aim a little further left
 
 
 func _update_camera() -> void:
