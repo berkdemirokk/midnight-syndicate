@@ -60,6 +60,7 @@ var _tries: Dictionary = {}
 var _blocked: Array[String] = []
 var _skill: float = 0.97
 var _defences: int = 0
+var _fixed_car: String = ""  ## --car=<id>: that car drives every race (comparable counts), shop off
 
 
 func _ready() -> void:
@@ -85,6 +86,10 @@ func _run() -> void:
 	GameState.open_profile(SAVE)
 	GameState.reset_profile()
 	GameState.set_onboarded()
+	_fixed_car = _arg("--car=", "")
+	if _fixed_car != "":
+		GameState.own_car(_fixed_car)
+		GameState.select_car(_fixed_car)
 	if not only.is_empty():
 		GameState.add_cash(int(_arg("--cash=", "0")))
 		GameState.add_rep(int(_arg("--rep=", "0")))
@@ -173,6 +178,8 @@ static func _top(id: String) -> float:
 
 ## Buy a clearly faster car when the cash and reputation allow it, drive the fastest owned car, then upgrade it.
 func _shop() -> void:
+	if _fixed_car != "":  # --car=: the same car in every race, no buying or upgrades
+		return
 	var cur: String = GameState.get_selected_car()
 	var buy: String = ""
 	for id: String in CarCatalog.available_ids():
@@ -249,7 +256,7 @@ func _race(id: String, why: String) -> Dictionary:
 			var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
 			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):  # where on the lap, how fast, which car
 				seen_stuck[car] = ai.stuck_count
-				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1), roundi(car.global_position.x), roundi(car.global_position.z)])
+				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1), roundi(car.global_position.x), roundi(car.global_position.z)] + _reset_probe(car, scene.track, ai._last_s))
 			var p: Vector3 = car.global_position
 			if last.has(car) and p.distance_to(last[car]) > TELEPORT_M:
 				teleports += 1
@@ -303,6 +310,25 @@ func _race(id: String, why: String) -> Dictionary:
 	for i: int in 10:
 		await get_tree().physics_frame
 	return row
+
+
+## At a stuck reset: heading error vs the track (deg, + = nose to the right of the line), forward speed (m/s), the track
+## sample index, and the collider 3 m to each side and ahead at bumper height ("" = nothing hit).
+func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
+	var b: Basis = car.global_transform.basis
+	var fwd: Vector3 = -b.z
+	var tg: Vector3 = track.get_tangent_at(s)
+	var head: float = rad_to_deg(atan2(fwd.x * tg.z - fwd.z * tg.x, fwd.x * tg.x + fwd.z * tg.z))
+	var idx: int = roundi(s / (track.length / float(track.get_minimap_points().size())))
+	var space: PhysicsDirectSpaceState3D = car.get_world_3d().direct_space_state
+	var o: Vector3 = car.global_position + Vector3.UP * 0.4
+	var hit_names: Array = []
+	for d: Vector3 in [-b.x, b.x, fwd]:
+		var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(o, o + d * 3.0)
+		q.exclude = [car.get_rid()]
+		var hit: Dictionary = space.intersect_ray(q)
+		hit_names.append(String((hit["collider"] as Node).name) if hit.has("collider") else "")
+	return [snappedf(head, 0.1), snappedf(car.forward_speed, 0.01), idx, hit_names[0], hit_names[1], hit_names[2]]
 
 
 func _write(path: String) -> void:
