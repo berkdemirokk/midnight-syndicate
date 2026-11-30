@@ -1,92 +1,92 @@
 {
  "noctra_sable": {
-  "t100": 3.93
- },
- "atmaca_modified": {
-  "t100": 6.13
- },
- "noctra_vela": {
-  "t100": 4.13
- },
- "bosfor_kivilcim": {
-  "t100": 4.12
- },
- "bosfor_serce": {
-  "t100": 4.2
- },
- "bosfor_kartal": {
-  "t100": 5.22
- },
- "bosfor_lale": {
-  "t100": 5.35
- },
- "bosfor_galata": {
-  "t100": 5.33
- },
- "bosfor_moda": {
-  "t100": 5.38
- },
- "bosfor_pera": {
-  "t100": 5.33
- },
- "bosfor_sahil": {
-  "t100": 5.43
- },
- "arden_bruiser": {
-  "t100": 4.25
- },
- "kestrel_gtr": {
-  "t100": 3.42
- },
- "kestrel_vanta": {
-  "t100": 3.3
- },
- "arden_havoc": {
-  "t100": 3.88
- },
- "kestrel_marten": {
-  "t100": 3.1
- },
- "arden_ramjet": {
-  "t100": 3.78
- },
- "arden_shaker": {
-  "t100": 3.67
- },
- "noctra_meridian": {
-  "t100": 3.32
- },
- "noctra_sovereign": {
-  "t100": 3.3
- },
- "noctra_volta": {
-  "t100": 3.42
- },
- "noctra_titan": {
   "t100": 3.92
  },
- "bosfor_vali": {
-  "t100": 4.23
+ "atmaca_modified": {
+  "t100": 5.92
  },
- "noctra_regent": {
-  "t100": 3.7
+ "noctra_vela": {
+  "t100": 3.77
  },
- "kestrel_lynx": {
+ "bosfor_kivilcim": {
+  "t100": 4.05
+ },
+ "bosfor_serce": {
+  "t100": 3.8
+ },
+ "bosfor_kartal": {
+  "t100": 4.78
+ },
+ "bosfor_lale": {
+  "t100": 4.9
+ },
+ "bosfor_galata": {
+  "t100": 4.88
+ },
+ "bosfor_moda": {
+  "t100": 4.93
+ },
+ "bosfor_pera": {
+  "t100": 4.83
+ },
+ "bosfor_sahil": {
+  "t100": 4.9
+ },
+ "arden_bruiser": {
+  "t100": 3.47
+ },
+ "kestrel_gtr": {
+  "t100": 3.4
+ },
+ "kestrel_vanta": {
+  "t100": 3.28
+ },
+ "arden_havoc": {
+  "t100": 3.53
+ },
+ "kestrel_marten": {
+  "t100": 3.08
+ },
+ "arden_ramjet": {
+  "t100": 3.77
+ },
+ "arden_shaker": {
+  "t100": 3.65
+ },
+ "noctra_meridian": {
   "t100": 3.3
  },
+ "noctra_sovereign": {
+  "t100": 3.28
+ },
+ "noctra_volta": {
+  "t100": 3.4
+ },
+ "noctra_titan": {
+  "t100": 3.63
+ },
+ "bosfor_vali": {
+  "t100": 4.22
+ },
+ "noctra_regent": {
+  "t100": 3.68
+ },
+ "kestrel_lynx": {
+  "t100": 3.28
+ },
  "noctra_azure": {
-  "t100": 3.33
+  "t100": 3.32
  },
  "kestrel_strike": {
-  "t100": 3.17
+  "t100": 3.15
  },
  "kestrel_apex": {
-  "t100": 3.25
+  "t100": 3.23
  },
  "bosfor_yildirim": {
-  "t100": 2.93
+  "t100": 2.92
  },
  "kestrel_revenant": {
-  "t100": 2.98
+  "t100": 2.97
  }
 }

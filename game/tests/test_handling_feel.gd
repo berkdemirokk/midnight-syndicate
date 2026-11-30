@@ -8,11 +8,12 @@ const HZ: float = 60.0
 const KMH_PER_MS: float = 3.6
 const LAUNCH_CAP_TICKS: int = 60 * 60
 const SPEC_NAMES: Array[String] = ["noctra_sable", "noctra_vela", "kestrel_gtr", "arden_bruiser", "atmaca_stock"]
+## The Bruiser bands moved down with the grip balance fix (rear grip 1.24 -> 1.46: the old rear spun the wheels, 4.25 s -> 3.47 s).
 ## 0-100 km/h bands per class (dev PC, headless, 60 Hz): each class keeps its own pull.
-const LAUNCH_BAND: Dictionary = {"noctra_sable": [3.6, 4.4], "noctra_vela": [3.6, 4.6], "kestrel_gtr": [3.0, 3.9], "arden_bruiser": [4.2, 5.3], "atmaca_stock": [8.0, 10.0]}
+const LAUNCH_BAND: Dictionary = {"noctra_sable": [3.6, 4.4], "noctra_vela": [3.6, 4.6], "kestrel_gtr": [3.0, 3.9], "arden_bruiser": [3.2, 4.1], "atmaca_stock": [8.0, 10.0]}
 ## 90 % of top speed from rest (s), pinned to about +-8 % of the 2026-11-28 speed-feel tune (HANDLING doc, "Speed feel").
 ## Street cars must stay within STREET_TIME90_MAX_S (13 s). A tuning pass moves these bands on purpose.
-const TIME90_BAND: Dictionary = {"noctra_sable": [11.9, 13.9], "noctra_vela": [10.5, 12.3], "kestrel_gtr": [13.5, 15.8], "arden_bruiser": [11.3, 13.2], "atmaca_stock": [11.8, 13.8]}
+const TIME90_BAND: Dictionary = {"noctra_sable": [11.9, 13.9], "noctra_vela": [10.5, 12.3], "kestrel_gtr": [13.5, 15.8], "arden_bruiser": [9.8, 11.3], "atmaca_stock": [11.8, 13.8]}
 ## Street cars (all but the Kestrel GT) must also reach 90 % of top speed within the brief target of 13 s.
 const STREET_TIME90_MAX_S: float = 13.0
 

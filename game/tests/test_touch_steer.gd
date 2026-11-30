@@ -6,8 +6,8 @@ const FlatWorld = preload("res://tests/helpers/flat_world.gd")
 const DT: float = 1.0 / 60.0
 const LOCK: float = 0.9
 const MAX_TICKS: int = 60
-const TOUCH_LIMIT_60_KMH: int = 9
-const TOUCH_LIMIT_200_KMH: int = 15
+const TOUCH_LIMIT_60_KMH: int = 12  ## was 9 and 15 (14 steer units/s, lock in 70 ms): a tap at speed spun cars, the ramp is speed-scaled now
+const TOUCH_LIMIT_200_KMH: int = 20
 
 var _car: ArcadeCar = null
 var _driver: PlayerDriver = null

@@ -31,7 +31,9 @@ const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 @export var centre_rate_mult: float = 2.5  ## returning to centre is this many times faster than turning in
 @export var speed_norm_kmh: float = 286.0  ## speed at which turn_rate_high applies
 @export_group("Touch steering")
-@export var touch_turn_rate: float = 14.0  ## steer units per second toward a touch zone, the same at every speed
+@export var touch_turn_rate_low: float = 7.0  ## steer units per second toward a touch zone at standstill (full lock in 0.14 s)
+@export var touch_turn_rate_high: float = 3.0  ## the same at touch_speed_norm_kmh and above: a tap at speed is a nudge, holding builds the lock
+@export var touch_speed_norm_kmh: float = 200.0  ## speed at which touch_turn_rate_high applies
 @export_group("Stick")
 @export var stick_deadzone: float = 0.15
 @export var stick_exponent: float = 1.6
@@ -149,7 +151,8 @@ func _manual_steer(delta: float) -> float:
 	var high: float = clampf(_car.speed_kmh / maxf(speed_norm_kmh, MIN_DIV), 0.0, 1.0)
 	var rate: float = lerpf(turn_rate_low, turn_rate_high, high)
 	if touch_steer != 0.0:
-		rate = touch_turn_rate  # no speed cap: touch must reach lock fast at every speed
+		# the pad is binary: a 14/s ramp (full lock in 70 ms) turned a tap at 120 km/h into a spin, so the ramp is speed-scaled
+		rate = lerpf(touch_turn_rate_low, touch_turn_rate_high, clampf(_car.speed_kmh / maxf(touch_speed_norm_kmh, MIN_DIV), 0.0, 1.0))
 	if target == 0.0:
 		rate *= centre_rate_mult
 	steer = move_toward(steer, target, rate * delta)

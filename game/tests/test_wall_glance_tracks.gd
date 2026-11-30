@@ -142,6 +142,8 @@ func _guard_in_front(key: String) -> void:
 			if not w.is_empty():
 				var margin: float = from.distance_to(w["position"]) - from.distance_to(g["position"])
 				if margin < 0.1:
+					if bad < 6:
+						print("GUARDBAD %s s=%.0f side=%.0f world=%.2f guard=%.2f" % [key, s, side, from.distance_to(w["position"]), from.distance_to(g["position"])])
 					bad += 1
 					worst = maxf(worst, 0.1 - margin)
 		s += 6.0

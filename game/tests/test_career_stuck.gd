@@ -20,3 +20,12 @@ func test_timer_resets_the_car_after_three_seconds() -> void:
 			reset_at = elapsed
 	check(reset_at > 2.9 and reset_at < 3.2, "a wedged player is reset about 3 s in, got %s" % reset_at)
 	check(RaceScene.stuck_timer_next(2.0, 0.05, false) == 0.0, "a moving or pedalled car clears the timer")
+
+
+func test_pinned_rule() -> void:
+	check(RaceScene.is_pinned(8.0, 1.0, 0.0, true), "creeping at 8 km/h against a wall with the throttle held is pinned")
+	check(not RaceScene.is_pinned(8.0, 1.0, 0.0, false), "a slow car that touches nothing is just accelerating")
+	check(not RaceScene.is_pinned(8.0, 0.0, 0.0, true), "no throttle is the wedge rule, not the pinned rule")
+	check(not RaceScene.is_pinned(8.0, 1.0, 1.0, true), "braking or reversing out is not pinned")
+	check(not RaceScene.is_pinned(40.0, 1.0, 0.0, true), "a moving car that rubs a wall is not pinned")
+

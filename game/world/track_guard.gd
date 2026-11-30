@@ -8,13 +8,25 @@ extends RefCounted
 
 const GUARD_LAYER: int = 32  ## physics layer 6
 const STEP_M: float = 4.0  ## m between wall vertices (the track's own sample spacing)
-const OUTSET_M: float = -0.4  ## wall face distance outside the kerb line, negative = inside it: the edge barrier of bogaz starts at the kerb and the span data is only good to a few dm, so the wall stands clearly in front
+const KERB_SLACK_M: float = 0.15  ## wall face outside the kerb line when nothing stands in front of it
+const RAY_HEIGHT_M: float = 0.45  ## above the line: hits the 0.55 m edge barrier
+const RAY_REACH_M: float = 6.0
+const WORLD_MASK: int = 1
+const FRONT_GAP_M: float = 0.12  ## the wall stands this far in front of a world collider
+const MIN_OFFSET_M: float = 1.5
 const THICKNESS_M: float = 0.5
 const BELOW_M: float = 0.6  ## wall bottom below the line height (covers a sloping sidewalk)
 const ABOVE_M: float = 1.6  ## wall top above the line height (a jump over it is allowed, a scrape is not)
-const WIDEN_WINDOW: int = 0  ## samples either side: the wall is never closer to the road than any of them
 const SMOOTH_WINDOW: int = 1
-const MAX_STEP_M: float = 1.5  ## largest change of the wall offset between two vertices (the track data steps at most 0.5 m per 4 m)
+
+
+## Builds the wall one physics frame after the track is ready (the ray tests below need its colliders in the physics space).
+static func build_soon(track: Track) -> void:
+	if not track.is_inside_tree():
+		return
+	await track.get_tree().physics_frame
+	if is_instance_valid(track) and track.is_inside_tree():
+		build(track)
 
 
 ## Builds the wall and adds it to track as "GuardRails". Returns it (null when the track has no line).
@@ -31,16 +43,17 @@ static func build(track: Track) -> StaticBody3D:
 	right.resize(n)
 	left_off.resize(n)
 	right_off.resize(n)
+	var space: PhysicsDirectSpaceState3D = track.get_world_3d().direct_space_state
 	for i: int in n:
 		var s: float = float(i) * ds
 		var t: Vector3 = track.get_tangent_at(s)
 		centre[i] = track.get_point_at(s)
 		right[i] = Vector3(-t.z, 0.0, t.x)
 		var span: Vector2 = track.get_kerb_span(s)
-		left_off[i] = -span.x + OUTSET_M
-		right_off[i] = span.y + OUTSET_M
-	_conservative(left_off)
-	_conservative(right_off)
+		left_off[i] = _inset(space, centre[i], -right[i], -span.x + KERB_SLACK_M)
+		right_off[i] = _inset(space, centre[i], right[i], span.y + KERB_SLACK_M)
+	_smooth(left_off)
+	_smooth(right_off)
 	var verts := PackedVector3Array()
 	_ribbon(verts, centre, right, left_off, -1.0)
 	_ribbon(verts, centre, right, right_off, 1.0)
@@ -61,33 +74,29 @@ static func build(track: Track) -> StaticBody3D:
 	return body
 
 
-## Widen to the outermost neighbour, limit the change per vertex (only ever outward), then smooth. The wall may sit
-## further out than the kerb, never further in.
-static func _conservative(off: PackedFloat32Array) -> void:
+## Wall distance from the line on one side: just outside the kerb line, but always in front of the first world collider a
+## body-height ray meets (the edge barrier of some roads stands inside the kerb data).
+static func _inset(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, kerb_m: float) -> float:
+	var o: float = kerb_m
+	var down: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP, from - Vector3.UP * 3.0, WORLD_MASK))
+	var base: Vector3 = (down["position"] as Vector3) if not down.is_empty() else from  # the line may float above the road
+	var q := PhysicsRayQueryParameters3D.create(base + Vector3.UP * RAY_HEIGHT_M, base + Vector3.UP * RAY_HEIGHT_M + dir * (kerb_m + RAY_REACH_M), WORLD_MASK)
+	var hit: Dictionary = space.intersect_ray(q)
+	if not hit.is_empty():
+		o = minf(o, (hit["position"] as Vector3).distance_to(q.from) - FRONT_GAP_M)
+	return maxf(o, MIN_OFFSET_M)
+
+
+## Average over the neighbours, never further out than the vertex's own value.
+static func _smooth(off: PackedFloat32Array) -> void:
 	var n: int = off.size()
-	var wide := PackedFloat32Array()
-	wide.resize(n)
-	for i: int in n:
-		var m: float = off[i]
-		for k: int in range(-WIDEN_WINDOW, WIDEN_WINDOW + 1):
-			m = maxf(m, off[posmod(i + k, n)])
-		wide[i] = m
-	for _pass: int in 2:  # two laps so the wrap-around seam settles
-		for i: int in n * 2:
-			var a: int = i % n
-			var b: int = (i + 1) % n
-			wide[b] = maxf(wide[b], wide[a] - MAX_STEP_M)
-		for i: int in n * 2:
-			var a: int = (n - (i % n)) % n
-			var b: int = posmod(a - 1, n)
-			wide[b] = maxf(wide[b], wide[a] - MAX_STEP_M)
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for i: int in n:
 		var sum: float = 0.0
 		for k: int in range(-SMOOTH_WINDOW, SMOOTH_WINDOW + 1):
-			sum += wide[posmod(i + k, n)]
-		out[i] = maxf(sum / float(SMOOTH_WINDOW * 2 + 1), off[i])  # smoothing may not pull the wall inside the kerb
+			sum += off[posmod(i + k, n)]
+		out[i] = minf(sum / float(SMOOTH_WINDOW * 2 + 1), off[i])
 	for i: int in n:
 		off[i] = out[i]
 
@@ -113,7 +122,7 @@ static func _ribbon(verts: PackedVector3Array, centre: PackedVector3Array, right
 			var p1: Vector3 = quad[1]
 			var p2: Vector3 = quad[2]
 			var p3: Vector3 = quad[3]
-			if side > 0.0:
+			if side < 0.0:
 				verts.append_array([p0, p2, p1, p0, p3, p2])
 			else:
 				verts.append_array([p0, p1, p2, p0, p2, p3])

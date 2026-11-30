@@ -229,7 +229,7 @@ func _ready() -> void:
 		_build_probes(d["reflection_probes"])
 	_build_environment()
 	_apply_time_of_day()
-	TrackGuard.build(self)  # one smooth wall in front of every collider seam and building box (glancing scrapes slide)
+	TrackGuard.build_soon(self)  # a physics frame later, once the colliders above are in the space: one smooth wall in front of every seam and building box
 	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	stats["load_time_ms"] = load_time_ms
 
