@@ -46,6 +46,7 @@ uniform float grime : hint_range(0.0, 1.0) = 0.2;
 // Breaks the visible texture repeat: slow tone and warmth drift over 6-25 m, plus soot under the roofline and
 // a dark contact band where the wall meets the pavement (the Mobile renderer has no ambient occlusion).
 uniform float macro_variation : hint_range(0.0, 1.0) = 0.35;
+uniform float bay_variation : hint_range(0.0, 1.0) = 0.6;
 uniform float contact_dark : hint_range(0.0, 1.0) = 0.45;
 uniform float contact_height_m : hint_range(0.05, 3.0) = 0.9;
 uniform float ao_strength : hint_range(0.0, 1.0) = 0.6;
@@ -124,6 +125,11 @@ void fragment() {
 	float m1 = vnoise(mp / 13.0) * 0.6 + vnoise(mp / 4.3 + 17.0) * 0.4;
 	col *= mix(1.0, 0.72 + 0.56 * m1, macro_variation);
 	col = mix(col, col * vec3(1.06, 1.0, 0.92), macro_variation * (vnoise(mp / 21.0 + 5.0) - 0.5));
+	// bay variation: every ~11 m stretch of wall (about one building) gets its own tone and warmth, so a street of one
+	// material does not read as one painted slab. Walls are axis aligned, so the hash also keeps the two axes apart.
+	float bay = hash12(vec2(floor(along / 11.0), floor(w_pos.x + w_pos.z - along) * 0.37));
+	col *= mix(1.0, 0.8 + 0.4 * bay, bay_variation);
+	col = mix(col, col * vec3(1.1, 1.0, 0.86), bay_variation * clamp((bay - 0.5) * 2.0, -1.0, 1.0));
 	// contact band at the pavement and grime creeping up from it
 	float contact = 1.0 - smoothstep(0.0, contact_height_m, w_pos.y + 0.6 * vnoise(vec2(uv.x * tile_m * 0.7, 3.0)));
 	col *= 1.0 - contact_dark * contact * contact;

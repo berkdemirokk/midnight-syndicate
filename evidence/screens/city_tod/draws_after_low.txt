@@ -1,0 +1,50 @@
+
+
+tod_tracks: COUNTS city/day_low draws=183 prims=221354
+
+
+
+tod_tracks: COUNTS city/sunset_low draws=181 prims=218786
+
+
+
+tod_tracks: COUNTS city/night_low draws=182 prims=219212
+
+
+
+tod_tracks: COUNTS maslak/day_low draws=170 prims=190156
+
+
+
+tod_tracks: COUNTS maslak/sunset_low draws=169 prims=187568
+
+
+
+tod_tracks: COUNTS maslak/night_low draws=169 prims=190034
+
+
+
+tod_tracks: COUNTS bogaz/day_low draws=188 prims=224459
+
+
+
+tod_tracks: COUNTS bogaz/sunset_low draws=190 prims=223305
+
+
+
+tod_tracks: COUNTS bogaz/night_low draws=191 prims=224419
+
+
+
+tod_tracks: COUNTS galata/day_low draws=184 prims=228995
+
+
+
+tod_tracks: COUNTS galata/sunset_low draws=182 prims=227087
+
+
+
+tod_tracks: COUNTS galata/night_low draws=183 prims=227521
+
+
+DONE

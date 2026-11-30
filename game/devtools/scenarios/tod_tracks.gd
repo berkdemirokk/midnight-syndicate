@@ -92,6 +92,11 @@ func _one(track_key: String, tod_id: String) -> void:
 		_scene.hud.visible = false
 		suffix += "_nohud"
 		await cap.wait_frames(3)
+	await cap.wait_frames(2)
+	var vp_rid: RID = tree.root.get_viewport_rid()
+	print("tod_tracks: COUNTS %s/%s%s draws=%d prims=%d" % [track_key, tod_id, suffix,
+		RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
 	await cap.shot("%s_%s%s" % [track_key, tod_id, suffix])
 	if "--sky" in OS.get_cmdline_user_args():
 		await _sky_shot("%s_%s%s_sky" % [track_key, tod_id, suffix])
@@ -185,6 +190,7 @@ func _print_reds() -> void:
 						var tag: String = m2.resource_name if m2 != null else "null"
 						if sm2 != null:
 							tag += " albedo=%s metal=%s rough=%s emis=%s vc=%s" % [str(sm2.albedo_color), str(sm2.metallic), str(sm2.roughness), str(sm2.emission_enabled), str(sm2.vertex_color_use_as_albedo)]
+							tag += " shade=%d transp=%d amb_off=%s unshaded_cull=%d tex=%s nrm=%s ao=%s" % [sm2.shading_mode, sm2.transparency, str(sm2.disable_ambient_light), sm2.cull_mode, str(sm2.albedo_texture != null), str(sm2.normal_enabled), str(sm2.ao_enabled)]
 						mats2.append(tag)
 					print("tod_tracks: mmhit area=%.0f %s #%d mats=%s override=%s" % [(hi2.x - lo2.x) * (hi2.y - lo2.y), _scene.get_path_to(mmi), k, str(mats2), str(mmi.material_override)])
 			continue
