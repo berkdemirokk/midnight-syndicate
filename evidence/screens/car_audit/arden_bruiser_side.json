@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "arden_bruiser_side",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 52,
+    "draw_calls_min": 52,
+    "driver": "vulkan",
+    "fps": 958.757,
+    "frame_ms_avg": 1.043,
+    "frame_ms_p95": 1.079,
+    "frame_ms_p99": 1.789,
+    "frames": 60,
+    "objects": 52,
+    "os": "Windows",
+    "primitives": 147080,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 498.959,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/arden_bruiser_side.png",
+  "preset": "high",
+  "scenario": "car_audit"
+}
