@@ -34,6 +34,19 @@ const CC0_SETS: Dictionary = {
 	"M_Stone_Plinth": "sandstone_blocks_08",
 }
 const ASPHALT_SET: String = "asphalt_02"
+## Round 2 CC0 PBR sets that replace the texture of a recipe (JSON untouched): set id and metres per repeat = real size of the scan
+## (Poly Haven lists it: granite setts 2.0 m, pan tiles 2.6 m, limestone blocks 3.0 m, worn brick 1.8 m, lime plaster 2.2 m).
+const CC0_OVERRIDES: Dictionary = {
+	"M_Cobble": ["cobblestone_floor_08", 2.0],
+	"M_Roof_Tile": ["clay_roof_tiles_03", 2.6],
+	"M_Stone_Plinth": ["large_sandstone_blocks_01", 3.0],
+	"M_Brick_Painted": ["painted_worn_brick", 1.8],
+	"M_Plaster_Butter": ["plastered_wall_02", 2.2],
+	"M_Plaster_Rose": ["plastered_wall_02", 2.2],
+	"M_Plaster_Sky": ["plastered_wall_02", 2.2],
+	"M_Plaster_Sage": ["plastered_wall_02", 2.2],
+	"M_Plaster_Cream": ["plastered_wall_02", 2.2],
+}
 const WATER_TEX: String = "res://assets/world/water/"  ## tools/gen_water_textures.py
 ## Names rendered unshaded with neon.gdshader (HDR colour that feeds the glow).
 const NEON_PREFIXES: Array[String] = ["M_Neon_", "M_Bulb_", "M_Lamp_", "M_Signal_Red", "M_CeilingStrip", "M_TunnelLight", "M_Aircraft_Red"]
@@ -152,7 +165,11 @@ static func _ensure_loaded() -> void:
 			var n: String = d["name"]
 			if _recipes.has(n):
 				continue  # first file wins if a name repeats
-			_recipes[n] = _recipe_from(d, path)
+			var rec: Dictionary = _recipe_from(d, path)
+			if CC0_OVERRIDES.has(n):
+				rec["textures"] = _cc0_set(CC0_OVERRIDES[n][0])
+				rec["tile_m"] = float(CC0_OVERRIDES[n][1])
+			_recipes[n] = rec
 
 
 static func _recipe_from(d: Dictionary, json_path: String) -> Dictionary:
@@ -297,8 +314,8 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day
 		m.emission = Color(0.07, 0.075, 0.09)
 	if mat_name == "M_Cobble":  # navy texture read as flat saturated colour, strong normal map aliased to moire (CITY_TOD_AUDIT.md)
-		m.albedo_color = Color(1.3, 1.08, 0.82)
-		m.normal_scale = 0.35  # 0.55 still glittered at sunset and night
+		m.albedo_color = Color(0.95, 0.88, 0.78)  # granite setts (cobblestone_floor_08): only a slight warm lift now that the texture is real stone
+		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
 		m.metallic_specular = 0.3
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if mat_name == "M_Curb":

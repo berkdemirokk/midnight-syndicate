@@ -17243,6 +17243,156 @@
       "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "cobblestone_floor_08",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/cobblestone_floor_08",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/cobblestone_floor_08",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          2048,
+          2048
+        ],
+        "normal.jpg": [
+          2048,
+          2048
+        ],
+        "roughness.jpg": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 1,
+      "bytes": 7896024,
+      "sha256": "98d70c34c32862a7e4a306e5a1f4752208550bede6df05c0add0aaf69774f14b",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "M_Cobble: granite setts, Galata lanes and old-town streets (2.0 m tile). Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "clay_roof_tiles_03",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/clay_roof_tiles_03",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 2385913,
+      "sha256": "e561ecd71e430fdf6a8d5a06387bfbffc30f1bf25ae07234e166fadfb2564b11",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "M_Roof_Tile: terracotta pan-tile roofs (2.6 m tile). Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "large_sandstone_blocks_01",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/large_sandstone_blocks_01",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 1882155,
+      "sha256": "ff7a536b3b9cecbdc16a4214f263aaf9a6a92a0c67e411704fc103fef99229a0",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "M_Stone_Plinth: limestone and travertine block walls, plinths, quay edges (3.0 m tile). Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "painted_worn_brick",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/painted_worn_brick",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/painted_worn_brick",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 2344572,
+      "sha256": "ef9a608c43780848b1f2f3bb94f91963608d8c2d5fb42a9f91f5ed630f287163",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "M_Brick_Painted: worn painted historic brick (1.8 m tile). Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "plastered_wall_02",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/plastered_wall_02",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/plastered_wall_02",
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 1570566,
+      "sha256": "b57c5640f0966ddd45b3d83d5b94b9977f851b543f4c65a847390807e74785c1",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "M_Plaster_Butter: old lime plaster, tinted per house colour (2.2 m tile). Pinned in tools/cc0_assets.json."
     }
   ]
 }

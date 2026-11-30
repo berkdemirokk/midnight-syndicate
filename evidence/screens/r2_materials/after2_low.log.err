@@ -1,0 +1,75 @@
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] build (res://vehicles/noctra_sable/car_wheel_batch.gd:71)
+       [2] _batch_lods (res://vehicles/noctra_sable/car_lod.gd:63)
+       [3] _ready (res://vehicles/noctra_sable/car_lod.gd:42)
+       [4] _add_car (res://race/race_scene.gd:533)
+       [5] _spawn_cars (res://race/race_scene.gd:511)
+       [6] _build_race (res://race/race_scene.gd:336)
+       [7] _ready (res://race/race_scene.gd:129)
+       [8] _one (res://devtools/scenarios/tod_tracks.gd:58)
+       [9] run (res://devtools/scenarios/tod_tracks.gd:38)
+       [10] _one (res://devtools/scenarios/tod_tracks.gd:106)
+       [11] wait_frames (res://devtools/capture.gd:128)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)

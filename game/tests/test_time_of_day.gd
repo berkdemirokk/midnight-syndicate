@@ -163,7 +163,7 @@ func test_lights_toggle() -> void:
 	TimeOfDay.preset("sunset").apply_lights(root)
 	check((root.get_node("lamp_head_001") as Light3D).visible, "sunset: street lamp on")
 	TimeOfDay.preset("night").apply_lights(root)
-	check((root.get_node("lamp_head_001") as Light3D).visible and is_equal_approx((root.get_node("neon_fill_004") as Light3D).light_energy, 2.0), "night restores lamps and neon fills")
+	check((root.get_node("lamp_head_001") as Light3D).visible and is_equal_approx((root.get_node("neon_fill_004") as Light3D).light_energy, 2.0 * 0.5), "night restores lamps and neon fills (night fill scale 0.5, round 2)")
 	root.free()
 
 

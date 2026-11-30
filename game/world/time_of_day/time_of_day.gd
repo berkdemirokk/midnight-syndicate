@@ -30,6 +30,8 @@ const SKYLINE_PREFIX: String = "M_Skyline"
 const KEEP_EMISSION: PackedStringArray = ["M_RoadPaint", "M_TunnelStripe", "M_CeilingStrip", "M_Signal_Red", "M_Aircraft_Red"]
 ## Light name prefixes (CityBuilder names lights "<source>_<index>").
 const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_wash_", "string_light_", "ferry_pier_light_", "plaza_light_", "bay_crane_light_"]
+## Lamp colour temperature by kind: the base colour is pulled 60 % toward it (sodium street heads, warm plaza and string bulbs, cooler floods).
+const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.72, 0.42), "plaza_light_": Color(1.0, 0.82, 0.6), "string_light_": Color(1.0, 0.78, 0.5), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.85, 0.66)}
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -81,7 +83,7 @@ var std_specular: float = 1.0  ## multiplies the specular of non-metal standard 
 var parked_metal: float = 1.0  ## parked car paint: metallic multiplier (a metallic dark paint mirrors the sky as flat grey)
 # --- street lights ---
 var lamps_on: bool = true
-var sign_light_scale: float = 1.0  ## energy of the omni fills that sit under neon signs
+var sign_light_scale: float = 0.5  ## energy of the omni fills that sit under neon signs
 # --- road ---
 var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (night: as authored)
 var road_puddles: float = 1.0
@@ -154,7 +156,7 @@ func _make_day() -> void:
 	ambient_energy = 1.15  # sky fill: with baked AO the shaded street fronts need it, or they read near black
 	ambient_sky_mix = 0.3
 	ambient_color = Color(0.78, 0.83, 0.95)  # sky fill: a little cool, not blue paint
-	road_brightness = 1.0
+	road_brightness = 1.2  # dry sun-lit asphalt is mid grey, not black (round 2)
 	reflection_energy = 1.0
 	sky_params = {
 		# hazy Bosphorus horizon, a deep but not candy zenith; the ground half is street-dark so the cars' lower
@@ -248,7 +250,7 @@ func _make_sunset() -> void:
 	glow_scale = 1.0
 	glow_threshold = 1.2
 	window_scale = 0.9
-	neon_scale = 0.8
+	neon_scale = 0.6
 	skyline_scale = 0.6
 	skyline_brighten = 1.2
 	pane_albedo_scale = 5.0
@@ -263,7 +265,7 @@ func _make_sunset() -> void:
 	parked_albedo = 1.15
 	parked_metal = 0.55
 	lamps_on = true
-	sign_light_scale = 0.8
+	sign_light_scale = 0.5
 	road_wetness = 0.25  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
 	road_puddles = 0.15
 	impostor_lift = 0.14
@@ -354,6 +356,11 @@ func apply_lights(lighting: Node) -> void:
 		var base: float = float(l.get_meta(BASE_META))
 		if _has_prefix(nm, LAMP_PREFIXES):
 			l.visible = lamps_on
+			if not l.has_meta(&"tod_color"):
+				l.set_meta(&"tod_color", l.light_color)
+			for pre: String in LAMP_TEMPS:
+				if nm.begins_with(pre):
+					l.light_color = (l.get_meta(&"tod_color") as Color).lerp(LAMP_TEMPS[pre], 0.6)
 		elif _has_prefix(nm, SIGN_FILL_PREFIXES):
 			l.light_energy = base * sign_light_scale
 			l.visible = sign_light_scale > 0.001

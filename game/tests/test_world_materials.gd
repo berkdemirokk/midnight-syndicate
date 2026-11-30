@@ -48,7 +48,7 @@ func test_stone_plinth_is_textured_sandstone() -> void:
 	if m == null:
 		return
 	check(not m.vertex_color_use_as_albedo, "M_Stone_Plinth multiplies road vertex data into albedo")
-	check(m.albedo_texture != null and m.albedo_texture.resource_path.contains("sandstone_blocks_08"), "M_Stone_Plinth is not bound to sandstone_blocks_08")
+	check(m.albedo_texture != null and m.albedo_texture.resource_path.contains("large_sandstone_blocks_01"), "M_Stone_Plinth is not bound to large_sandstone_blocks_01 (round 2 limestone set)")
 	check(m.albedo_color.get_luminance() > 0.6, "M_Stone_Plinth tint too dark: %s" % str(m.albedo_color))
 
 

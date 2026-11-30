@@ -99,3 +99,29 @@ Day and sunset Low: shader branch is off (strength 0), frames in `low_after/sdef
 High night keeps the planar mirror (sheen branch inactive), so the High frames above stand. Not done in this lane: new CC0
 texture downloads, a PBR rework of the other surfaces, and High before/after captures (GPU queue shared by 7 lanes).
 Test: `test_road_sheen.gd`.
+
+## Revision 6 (materials lane, round 2, 2026-12-01): CC0 PBR sets, toned neon, lamp colour temperature
+
+Desktop RTX 5060 Ti only, no iPhone claim. Frames: `evidence/screens/r2_materials/before_high|before_low` (round-1 build cb6994b3)
+and `after2_high|after2_low` (final build), 12 frames each (4 tracks x day/sunset/night). Looked at as 3x4 contact sheets, not only single frames.
+`after_high|after_low` is an intermediate pass (road brightness 1.35, brighter cobble tint) kept for comparison.
+
+Changes: five new Poly Haven CC0 sets (2K cobble, 1K others, 15.3 MB total, recorded in ASSET_MANIFEST.json and THIRD_PARTY_LICENSES.md,
+`py -3.10 tools/asset_factory.py validate` 0 failing): `cobblestone_floor_08` (M_Cobble, 2.0 m), `clay_roof_tiles_03` (M_Roof_Tile, 2.6 m),
+`large_sandstone_blocks_01` (M_Stone_Plinth, 3.0 m), `painted_worn_brick` (M_Brick_Painted, 1.8 m), `plastered_wall_02` (five M_Plaster_* tints, 2.2 m).
+Tile sizes are the real scan sizes; asphalt tile 4.0 to 3.0 m (asphalt_02 is 3.0 m). Colour spaces: albedo sRGB, normal OpenGL, roughness linear (existing pipeline).
+Neon: `neon_energy_scale` 1.0 to 0.6, night and sunset `sign_light_scale` 0.5, sunset `neon_scale` 0.6. Lamp light colour pulled 60 % toward a
+per-kind temperature (`LAMP_TEMPS`: sodium street heads, warm plaza and string lights, cooler floodlights). Day road brightness 1.2 (was 1.0, near black).
+No mesh, light or draw call added. Tests changed to encode the new behaviour: `test_stone_plinth_is_textured_sandstone` (new set), `test_lights_toggle` (night fill 0.5).
+
+| Track | Day High | Sunset High | Night High | Day Low | Sunset Low | Night Low |
+|---|---|---|---|---|---|---|
+| City | PASS, road now grey asphalt (was near black) | FAIL, purple glow on road | FAIL, still heavy neon and purple reflection | PASS | PASS | FAIL, foreground road dark, unchanged |
+| Maslak | PASS | FAIL, purple road glow | FAIL, neon still strong on glass and road | PASS | PASS | PASS borderline |
+| Bogaz | PASS | FAIL, orange cast on road at High | FAIL, wet mirror road with magenta streaks | PASS, road a little pale | PASS | PASS |
+| Galata | PASS, real granite setts (was brick-like) | PASS, warm lit setts but purple under car | FAIL, magenta sign wash | PASS, setts bright | PASS | PASS |
+
+Verdict: the Galata cobbles and the day roads are clearly better. Night and sunset at High are NOT fixed: the purple road wash is the car underglow
+(vehicle lane) plus the planar mirror of neon signs, and the mirror road still reads as wet glass. The tone-down of neon is visible but small; not 90/100.
+Not done: new wet asphalt set (none on Poly Haven fits; the shader darkening stays), glass and metal rework, sea water per hour, road markings (kept),
+a per-track sky change, and any change to city_builder lamp colours (other lane). Roof tile and plinth sets are bound but not isolated in a close-up frame.
