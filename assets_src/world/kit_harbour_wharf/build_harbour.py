@@ -233,7 +233,7 @@ def t_logistics(sp, vr, lod, rng):
             pitch = (W - off - 4.0) / nd
             for k in range(nd):
                 cu = off + 2.0 + (k + 0.5) * pitch
-                ops.append(dict(kind="door", u0=cu - 1.6, u1=cu + 1.6, v0=1.1, v1=4.6, r=r, glass="M_Metal_Painted", wall=wall))
+                ops.append(dict(kind="door", u0=cu - 1.6, u1=cu + 1.6, v0=1.1, v1=4.6, r=r, glass="M_Metal_Grey", wall=wall))
             # office wing at the left end: two floors of glazing and an entrance
             nb = max(2, int(off // 3))
             bw = off / nb
@@ -363,7 +363,7 @@ FAMILIES = [
          b=dict(W=22.0, D=18.0, floors=2, storeys=2, vr=dict(wall="M_Plaster_Ochre", base="M_Concrete_Stained", trim="M_Plaster_Cream", roof="M_Roof_Tile"))),
     dict(id="bld_hb_logistics", fn=t_logistics, tags=["wharf", "logistics", "dock_doors", "modern"],
          a=dict(W=29.0, D=30.0, H=11.0, docks=4, office_w=8.0, units=3, storeys=2,
-                vr=dict(wall="M_Metal_Painted", base="M_Concrete_Panels")),
+                vr=dict(wall="M_Metal_Corrugated", base="M_Concrete_Panels")),
          b=dict(W=29.0, D=34.0, H=13.0, docks=3, office_w=8.0, units=3, stacks=True, storeys=2,
                 vr=dict(wall="M_Concrete_Panels", base="M_Concrete_Smooth"))),
     dict(id="bld_hb_office", fn=t_office, tags=["wharf", "port_office", "signal_mast"],
