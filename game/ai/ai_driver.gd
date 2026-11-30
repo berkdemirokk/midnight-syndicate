@@ -147,6 +147,7 @@ class NearCar extends RefCounted:
 
 var _lane_f: float = NAN  ## the lane target after the rate limit (NAN = not started)
 var stuck_count: int = 0  ## recovery starts so far
+var reset_count: int = 0  ## teleports back onto the line so far (_reset_to_line that found a free spot)
 var _corner_scale: float = 1.0  ## 1 = the car takes the track's corner speeds; below 1 its tyres are weaker (grip / corner_grip_ref)
 var _yaw_gain: float = 1.0 ## smoothed ratio of the yaw rate the car makes to the bicycle-model rate for its wheel angle (1 = neutral, below 1 = understeer)
 
@@ -573,6 +574,7 @@ func _reset_to_line() -> bool:
 	_clear_pass()
 	_shift = 0.0
 	_car.reset_to(Transform3D(Basis(rgt, Vector3.UP, -t), c + Vector3.UP * reset_height))
+	reset_count += 1
 	_last_s = s
 	_lane_f = NAN
 	return true
@@ -837,7 +839,7 @@ func _clamp_lane(lane: float) -> float:
 		# A car that closes on us (or that we close on) is alongside sooner: at 200 km/h a 29 m/s gap closes the 7 m window in 0.24 s,
 		# too late for a 2.5 m/s lane move, and the steer toward each other ended side by side (1.9 m apart).
 		var window: float = side_long_range
-		if not n.obstacle and side_lead_s > 0.0:
+		if not n.obstacle and side_lead_s > 0.0 and absf(n.dl) >= car_width * 0.5:  # in line: the follow and pass logic answers, not a hard sidestep
 			window += minf(side_lead_s * maxf((n.speed - _car.forward_speed) if n.along < 0.0 else (_car.forward_speed - n.speed), 0.0), SIDE_LEAD_MAX_M)
 		if absf(n.along) >= window:
 			if not n.obstacle or n.ttc >= obstacle_look_s:

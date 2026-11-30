@@ -16,7 +16,6 @@ const SAVE: String = "user://career_bot_save.json"
 const RACE: String = "res://race/race_scene.tscn"
 const TRIES_BEFORE_GRIND: int = 2
 const TRIES_MAX: int = 6
-const DRIFT_TRIES_MAX: int = 3  ## a drift event is scored by the bot's handbrake technique, not by the AI: three techniques, then it is logged as blocked (each try of a hypercar costs 3 to 8 wall resets)
 const GRINDS_PER_TRY: int = 2  ## replays for cash before each further try
 const FASTER_KMH: float = 12.0  ## a car is worth buying when it is this much faster than the current one
 const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick was reset
@@ -172,7 +171,7 @@ func _next_event() -> Array:
 				return [_best_paying(), "rep for " + id]
 			continue  # behind a blocked event
 		var n: int = int(_tries.get(id, 0))
-		if n >= (DRIFT_TRIES_MAX if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT else TRIES_MAX):
+		if n >= TRIES_MAX:
 			_blocked.append(id)
 			continue
 		var g: int = int(_tries.get("grind:" + id, 0))
@@ -368,7 +367,17 @@ func _race(id: String, why: String) -> Dictionary:
 	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
 	row["stuck"] = stuck
 	row["teleports"] = teleports
-	row["player_resets"] = player_resets
+	row["player_resets"] = player_resets  # the 6 m metric (kept to compare with the first run); a reset that lands near the car is not seen by it
+	var resets: int = 0  # direct count: every teleport onto the line by an AIDriver
+	var player_direct: int = 0
+	for car: ArcadeCar in scene.cars:
+		var rd: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver if is_instance_valid(car) else null
+		if rd != null:
+			resets += rd.reset_count
+			if car == scene.player:
+				player_direct += rd.reset_count
+	row["resets"] = resets
+	row["player_resets_direct"] = player_direct
 	row["traffic_hits"] = int(traffic.get("hit_count")) if traffic != null else -1
 	row["script_errors"] = _err.count - err0
 	if _err.count > err0:
