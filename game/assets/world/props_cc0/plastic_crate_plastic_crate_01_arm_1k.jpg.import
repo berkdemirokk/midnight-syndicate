@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bckhmeivyvf20"
-path="res://.godot/imported/plastic_crate_plastic_crate_01_arm_1k.jpg-25cdc193abb24df0b360e91446f864bb.ctex"
+path.s3tc="res://.godot/imported/plastic_crate_plastic_crate_01_arm_1k.jpg-25cdc193abb24df0b360e91446f864bb.s3tc.ctex"
+path.etc2="res://.godot/imported/plastic_crate_plastic_crate_01_arm_1k.jpg-25cdc193abb24df0b360e91446f864bb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "15899248eddda236aef6e041eb6e2481"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/props_cc0/plastic_crate_plastic_crate_01_arm_1k.jpg"
-dest_files=["res://.godot/imported/plastic_crate_plastic_crate_01_arm_1k.jpg-25cdc193abb24df0b360e91446f864bb.ctex"]
+dest_files=["res://.godot/imported/plastic_crate_plastic_crate_01_arm_1k.jpg-25cdc193abb24df0b360e91446f864bb.s3tc.ctex", "res://.godot/imported/plastic_crate_plastic_crate_01_arm_1k.jpg-25cdc193abb24df0b360e91446f864bb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

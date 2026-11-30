@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bac6f0ytxerm4"
-path="res://.godot/imported/road_barrier_concrete_road_barrier_diff_1k.jpg-17fe418999ed35207ebe964c6b61c48e.ctex"
+path.s3tc="res://.godot/imported/road_barrier_concrete_road_barrier_diff_1k.jpg-17fe418999ed35207ebe964c6b61c48e.s3tc.ctex"
+path.etc2="res://.godot/imported/road_barrier_concrete_road_barrier_diff_1k.jpg-17fe418999ed35207ebe964c6b61c48e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6e21a8f9cb8d98d965bcd5ea366d9028"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/props_cc0/road_barrier_concrete_road_barrier_diff_1k.jpg"
-dest_files=["res://.godot/imported/road_barrier_concrete_road_barrier_diff_1k.jpg-17fe418999ed35207ebe964c6b61c48e.ctex"]
+dest_files=["res://.godot/imported/road_barrier_concrete_road_barrier_diff_1k.jpg-17fe418999ed35207ebe964c6b61c48e.s3tc.ctex", "res://.godot/imported/road_barrier_concrete_road_barrier_diff_1k.jpg-17fe418999ed35207ebe964c6b61c48e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bejxo3hhc5jgx"
-path="res://.godot/imported/street_seating_modular_street_seating_connectors_diff_1k.jpg-f9e6d0e630adb6cf56ffce84cca8c689.ctex"
+path.s3tc="res://.godot/imported/street_seating_modular_street_seating_connectors_diff_1k.jpg-f9e6d0e630adb6cf56ffce84cca8c689.s3tc.ctex"
+path.etc2="res://.godot/imported/street_seating_modular_street_seating_connectors_diff_1k.jpg-f9e6d0e630adb6cf56ffce84cca8c689.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "899fa7e2ed73aed47dd1e92c409af566"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/props_cc0/street_seating_modular_street_seating_connectors_diff_1k.jpg"
-dest_files=["res://.godot/imported/street_seating_modular_street_seating_connectors_diff_1k.jpg-f9e6d0e630adb6cf56ffce84cca8c689.ctex"]
+dest_files=["res://.godot/imported/street_seating_modular_street_seating_connectors_diff_1k.jpg-f9e6d0e630adb6cf56ffce84cca8c689.s3tc.ctex", "res://.godot/imported/street_seating_modular_street_seating_connectors_diff_1k.jpg-f9e6d0e630adb6cf56ffce84cca8c689.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

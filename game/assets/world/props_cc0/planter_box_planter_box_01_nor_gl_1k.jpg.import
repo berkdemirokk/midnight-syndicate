@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jfre2gwka0c7"
-path="res://.godot/imported/planter_box_planter_box_01_nor_gl_1k.jpg-50d4f397b3432361feb04076340a6750.ctex"
+path.s3tc="res://.godot/imported/planter_box_planter_box_01_nor_gl_1k.jpg-50d4f397b3432361feb04076340a6750.s3tc.ctex"
+path.etc2="res://.godot/imported/planter_box_planter_box_01_nor_gl_1k.jpg-50d4f397b3432361feb04076340a6750.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63b73a23989730280b8cea3a7f5bab71"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/props_cc0/planter_box_planter_box_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/planter_box_planter_box_01_nor_gl_1k.jpg-50d4f397b3432361feb04076340a6750.ctex"]
+dest_files=["res://.godot/imported/planter_box_planter_box_01_nor_gl_1k.jpg-50d4f397b3432361feb04076340a6750.s3tc.ctex", "res://.godot/imported/planter_box_planter_box_01_nor_gl_1k.jpg-50d4f397b3432361feb04076340a6750.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
