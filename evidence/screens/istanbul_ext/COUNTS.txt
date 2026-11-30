@@ -1,0 +1,3 @@
+Draws/prims, High, desktop RTX 5060 Ti, chase shot 10 s after GO.
+Before (evidence/screens/city_tod/draws_after_high.txt): bogaz day/sunset/night 229/243/247 draws, 293773/288777/292417 prims; galata 254/261/265 draws, 307446/305502/308154 prims.
+After: bogaz 235/250/254 draws, 382181/381369/385009 prims; galata 266/271/274 draws, 312433/310413/312921 prims.
