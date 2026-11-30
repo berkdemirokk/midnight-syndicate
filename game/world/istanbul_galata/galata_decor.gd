@@ -94,7 +94,7 @@ func _dress_house(track: Track, shop: Dictionary, heights: Array, low_preset: bo
 			_put(bk, xf, face, Vector3(bx, GROUND_FLOOR_M + float(bf) * FLOOR_M + 0.35, -0.01), Vector3.ONE, colour)
 	if low_preset:
 		return
-	_put("ist_cornice_1m", xf, face, Vector3(0.0, GROUND_FLOOR_M - 0.42, -0.0), Vector3(w, 1.0, 1.0), colour)
+	# no string course: the photo shopfronts carry their own stone band (a 3D one doubled it, seen in the facade frame)
 	if rng.randf() < 0.55:
 		var side: float = 1.0 if rng.randf() < 0.5 else -1.0
 		_put("ist_downpipe_1m", xf, face, Vector3(side * (w * 0.5 - 0.12), 0.0, -0.03), Vector3(1.0, h - 0.8, 1.0), colour)

@@ -160,7 +160,7 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 				var w: float = rng.randf_range(9.0, 16.0)
 				var d: float = rng.randf_range(8.0, 11.5)
 				var yaw: float = PI * 0.5 + rng.randf_range(-0.35, 0.35)
-				_add_house(walls, roofs, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.85 + 0.25 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
+				_add_house(walls, roofs, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.7 + 0.2 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
 			zc += step_z
 		x_cur += step_x
 	_commit_boxes("FarHouses", _box_mesh(), walls, true)
@@ -176,7 +176,7 @@ func _add_house(walls: Array, roofs: Array, rng: RandomNumberGenerator, at: Vect
 	var basis := Basis(Vector3.UP, yaw)
 	var custom := Color(sink, lit, rng.randf() * 5.0, 0.0)
 	walls.append([Transform3D(basis.scaled(Vector3(d, h + sink, w)), origin), plaster * tone, custom])  # facing the water along -X
-	var tile: Color = Color(0.42, 0.14, 0.09) * rng.randf_range(0.8, 1.15) if rng.randf() < 0.8 else Color(0.2, 0.2, 0.22)
+	var tile: Color = Color(0.3, 0.15, 0.11) * rng.randf_range(0.75, 1.1) if rng.randf() < 0.75 else Color(0.17, 0.17, 0.19)
 	var rise: float = rng.randf_range(2.2, 3.6)
 	roofs.append([Transform3D(basis.scaled(Vector3(d + 1.2, rise, w + 1.2)), Vector3(at.x, g + h, at.z)), tile, Color(0, 0, 0, 0)])
 	if plinth:

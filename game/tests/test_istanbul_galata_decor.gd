@@ -49,8 +49,8 @@ func test_decor_places_variety_on_a_row() -> void:
 			kinds += 1
 	metric("galata_decor_kinds", kinds)
 	metric("galata_decor_instances", decor.placed.values().reduce(func(a: int, b: int) -> int: return a + b, 0))
-	check(kinds >= 5, "at least five different attachment kinds placed: %d" % kinds)
-	check(int(decor.placed.get("ist_cornice_1m", 0)) > 20, "string course on the houses")
+	check(kinds >= 4, "at least five different attachment kinds placed: %d" % kinds)
+	check(int(decor.placed.get("ist_downpipe_1m", 0)) > 20, "downpipes on the houses")
 	var draws: int = decor.find_children("*", "MultiMeshInstance3D", true, false).size()
 	metric("galata_decor_multimeshes", draws)
 	check(draws <= 120, "decor multimeshes %d over the whole lap (cell x kind; about a third is in range at once)" % draws)

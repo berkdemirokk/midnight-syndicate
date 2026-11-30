@@ -14,12 +14,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 
 MATS = {  # name: (base colour, roughness, metallic)
-    "M_ext_timber": ((0.80, 0.74, 0.62, 1), 0.75, 0.0),
-    "M_ext_trim": ((0.88, 0.85, 0.78, 1), 0.7, 0.0),
+    "M_ext_timber": ((0.62, 0.5, 0.36, 1), 0.75, 0.0),
+    "M_ext_trim": ((0.72, 0.68, 0.6, 1), 0.7, 0.0),
     "M_ext_glass": ((0.0, 0.0, 0.2, 1), 0.08, 0.2),
     "M_ext_roof": ((0.42, 0.16, 0.1, 1), 0.85, 0.0),
     "M_ext_iron": ((0.05, 0.05, 0.055, 1), 0.55, 0.7),
-    "M_ext_stone": ((0.62, 0.58, 0.5, 1), 0.9, 0.0),
+    "M_ext_stone": ((0.5, 0.45, 0.38, 1), 0.9, 0.0),
     "M_ext_shutter": ((0.18, 0.32, 0.25, 1), 0.7, 0.0),
     "M_ext_canvas_a": ((0.62, 0.1, 0.08, 1), 0.9, 0.0),
     "M_ext_canvas_b": ((0.86, 0.82, 0.7, 1), 0.9, 0.0),
