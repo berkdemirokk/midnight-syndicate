@@ -59,7 +59,7 @@
 ## Release
 | Item | Status | Evidence |
 |---|---|---|
-| Windows package | PASS | `game/export/StreetEmpire_RC_2026-11-30_win64.zip` (before the brand pass) |
+| Windows package | PASS (built, not launched) | `game/export/StreetEmpire_RC_2026-11-30b_win64.zip` (420 MB, after the brand, UI, LOD3 and city merges, commit 614296ea). Not launched: Smart App Control blocks unsigned exes on the dev PC (B9). |
 | iOS export (dry) | PASS | the Xcode project is written |
 | iOS cloud build, signing, TestFlight | BLOCKED | owner tag and App Store Connect |
 | Device test on iPhone | BLOCKED | owner |
