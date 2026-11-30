@@ -308,19 +308,27 @@ def word_ashcombe(b):
 def word_gallatin(b):
     # American bold block slab: condensed heavy letters stretched wide with slab feet.
     f = Face("Anton-Regular.ttf")
-    sr = {"A": ["bL", "bR"], "L": ["bl", "tl"], "I": ["bc", "tc"],
+    sr = {"A": ["bL", "bR"], "L": ["tl"], "I": ["bc", "tc"],
           "N": ["bl", "br", "tl", "tr"]}
-    ds, ex, w = typeset(f, "GALLATIN", xs=1.28, track=95, serifs=sr, sw=2.1, sh=.42)
+    ds, ex, w = typeset(f, "GALLATIN", xs=1.28, track=125, serifs=sr, sw=1.8, sh=.3)
     cap = f.cap * 1000 / f.upm
+    ox = 0.0
+    for ch in "GALLATIN":
+        g = f.gs[f.cmap[ord(ch)]]
+        if ch == "L":
+            b0 = f.bounds(ch, 1.28)
+            sc = 1000 / f.upm
+            ex.append('<rect x="%s" y="%s" width="%s" height="%s"/>' % (fmt(ox + b0[0] * sc), fmt(-f.stem(1.28) * sc * .62), fmt((b0[2] - b0[0]) * sc + 70), fmt(f.stem(1.28) * sc * .62)))
+        ox += g.width * 1.28 * sc if False else g.width * 1.28 * 1000 / f.upm + 95
     body = ('<g fill="%s" stroke="%s" stroke-width="4" stroke-linejoin="miter">%s%s</g>'
             % (LIGHT, LIGHT, "".join('<path d="%s"/>' % d for d in ds), "".join(ex)))
-    return pack(body, (-6, -cap - 5, w + 6, 5), pad=14)
+    return pack(body, (-6, -cap - 5, w + 80, 5), pad=14)
 
 
 # --- hand-drawn stroke letters (cap height 100, stroke 18)
 SHIN = {
     "S": ("M61 9 H19 L9 19 V38 L19 50 H51 L61 62 V81 L51 91 H9", 70),
-    "H": ("M9 9 V91 M61 9 V91 M9 72 L61 28", 70),
+    "H": ("M9 9 V91 M61 9 V91 M9 50 H61", 70),
     "I": ("M9 9 V91", 18),
     "N": ("M9 91 V9 L61 91 V9", 70),
     "R": ("M9 91 V9 H47 L61 23 V38 L47 52 H9 M36 52 L61 91", 70),
@@ -336,7 +344,7 @@ def word_shinryu(b):
         parts.append('<path d="%s" transform="translate(%s 0)"/>' % (d, fmt(x)))
         x += w + gap
     total = x - gap + 9
-    body = ('<g fill="none" stroke="%s" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="6">%s</g>'
+    body = ('<g fill="none" stroke="%s" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="2">%s</g>'
             % (LIGHT, "".join(parts))
             + '<path d="M-44 100 L-16 0 L-2 0 L-30 100 Z" fill="%s"/>' % hexc(b["accent"], 1.15)
             + '<path d="M-72 100 L-50 22 L-40 22 L-62 100 Z" fill="%s" opacity=".6"/>' % hexc(b["accent"], 1.15))
