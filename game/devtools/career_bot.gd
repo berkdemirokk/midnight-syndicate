@@ -233,6 +233,7 @@ func _race(id: String, why: String) -> Dictionary:
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
+	var teleport_at: Array = []
 	var teleports: int = 0
 	var player_resets: int = 0
 	var cap: int = int((float(cfg.laps) * SECONDS_PER_LAP_CAP + maxf(cfg.time_limit_s, float(EventCatalog.find(id).get("survive_s", 0.0))) + 60.0) * 60.0)
@@ -248,12 +249,13 @@ func _race(id: String, why: String) -> Dictionary:
 			var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
 			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):  # where on the lap, how fast, which car
 				seen_stuck[car] = ai.stuck_count
-				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1)])
+				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1), roundi(car.global_position.x), roundi(car.global_position.z)])
 			var p: Vector3 = car.global_position
 			if last.has(car) and p.distance_to(last[car]) > TELEPORT_M:
 				teleports += 1
 				if car == scene.player:
 					player_resets += 1
+				teleport_at.append([car.spec.display_name, roundi(last[car].x), roundi(last[car].z), roundi(p.x), roundi(p.z), snappedf(scene.race.race_time, 0.1)])
 			last[car] = p
 	for i: int in 20:
 		await get_tree().physics_frame
@@ -276,7 +278,8 @@ func _race(id: String, why: String) -> Dictionary:
 				var key: String = ("player " if car == scene.player else "") + car.spec.display_name
 				stuck_by[key] = int(stuck_by.get(key, 0)) + d.stuck_count
 	row["stuck_by"] = stuck_by
-	row["stuck_at"] = stuck_at  # [car, lap offset m, km/h, race time s]
+	row["stuck_at"] = stuck_at  # [car, lap offset m, km/h, race time s, x, z]
+	row["teleport_at"] = teleport_at  # [car, from x, from z, to x, to z, race time s]
 	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
 	row["stuck"] = stuck
 	row["teleports"] = teleports
