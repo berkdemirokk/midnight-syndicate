@@ -1,0 +1,71 @@
+extends "res://tests/test_case.gd"
+## Career screen and city map must fit the viewport on every phone size and on desktop (the audit found the phone
+## layout wider than a 1334x750 screen: the top-right button and the card buttons were cut off).
+
+const Fit = preload("res://tests/helpers/ui_fit.gd")
+const SCREENS: Dictionary = {
+	"event_select": "res://ui/menus/event_select.tscn",
+	"district_map": "res://ui/menus/district_map.tscn",
+	"main_menu": "res://ui/menus/main_menu.tscn",
+	"settings": "res://ui/menus/settings_menu.tscn",
+	"pause": "res://ui/menus/pause_menu.tscn",
+	"results": "res://ui/menus/results_screen.tscn",
+}
+const PROFILE: String = "user://test_ui_fit_profile.json"
+
+var _saved_path: String = ""
+var _saved_lang: String = "en"
+var _saved_autosave: bool = true
+
+
+func _begin() -> void:
+	_saved_path = GameState.save_path
+	_saved_lang = Settings.language
+	_saved_autosave = Settings.autosave
+	Settings.autosave = false
+	GameState.open_profile(PROFILE)
+	GameState.reset_profile()
+
+
+func _end() -> void:
+	for p: String in [PROFILE, PROFILE + ".bak", PROFILE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	GameState.open_profile(_saved_path)
+	Settings.set_language(_saved_lang)
+	Settings.autosave = _saved_autosave
+	MSTheme.set_phone(false)
+
+
+func _fit(screen: String, phone: bool, lang: String, size: Vector2i) -> Array[String]:
+	Settings.set_language(lang)
+	MSTheme.set_phone(phone)
+	var node: Control = (load(SCREENS[screen]) as PackedScene).instantiate() as Control
+	if node is DistrictMap:
+		(node as DistrictMap).nav = func(_p: String, _q: Dictionary = {}) -> void: pass
+	var sv: SubViewport = Fit.host(tree, node, size)
+	await frames(4)
+	if node is PauseMenu:
+		node.visible = true  # not pause(): that would freeze the test tree
+	elif node is ResultsScreen:
+		var res: ResultsScreen = node as ResultsScreen
+		res.set_event_id("ortakoy_night")
+		res.show_results([{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 20.0, "is_player": true}], {"cash": 13200, "rep": 150, "stars": 3, "xp": 150, "level": 2, "level_up": true})
+		res.visible = true
+		await frames(4)
+	var out: Array[String] = Fit.problems(node, size, phone)
+	sv.queue_free()
+	await frames(1)
+	return out
+
+
+func test_screens_fit_every_viewport() -> void:
+	_begin()
+	for screen: String in SCREENS:
+		for phone: bool in [true, false]:
+			for lang: String in ["en", "tr"]:
+				for size: Vector2i in Fit.SIZES:
+					var bad: Array[String] = await _fit(screen, phone, lang, size)
+					var tag: String = "%s %s %s %s" % [screen, "phone" if phone else "desktop", lang, size]
+					check(bad.is_empty(), "%s: %s" % [tag, "; ".join(bad.slice(0, 4))])
+	_end()

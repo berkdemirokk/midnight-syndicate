@@ -287,7 +287,7 @@ func _build_foreground() -> void:
 	# Left: navigation.
 	var navbox := VBoxContainer.new()
 	navbox.name = "Menu"
-	navbox.add_theme_constant_override("separation", 6 if not MSTheme.phone else 8)
+	navbox.add_theme_constant_override("separation", 6 if not MSTheme.phone else 2)  # phone: seven 44 pt rows must leave a bottom margin (was 4 px on a 1080 px canvas)
 	navbox.anchor_top = 0.5
 	navbox.anchor_bottom = 0.5
 	navbox.offset_left = ex - MSTheme.px(16)

@@ -214,11 +214,13 @@ func _header() -> Control:
 	_title = _label("", "display", TITLE_PX, MSTheme.TEXT)
 	left.add_child(_title)
 	_sub = _label("", "tracked", SUB_PX, MSTheme.MUTED)
+	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long line wraps instead of widening the screen past the viewport
+	_sub.custom_minimum_size.x = 0.0
 	left.add_child(_sub)
 	row.add_child(left)
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 6)
-	lv.custom_minimum_size = Vector2(MSTheme.px(LEVEL_W), 0.0)
+	lv.custom_minimum_size = Vector2(LEVEL_W, 0.0)  # not phone-boosted: the level block must not take a third of a 1334x750 screen
 	lv.size_flags_vertical = Control.SIZE_SHRINK_END
 	_level = _label("", "display", LEVEL_PX, MSTheme.PEARL)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -281,7 +283,7 @@ func _place_nodes() -> void:
 func _detail_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", MSTheme.box(MSTheme.PLATE_BG, MSTheme.BORDER))
-	panel.custom_minimum_size = Vector2(MSTheme.px(DETAIL_W), 0.0)
+	panel.custom_minimum_size = Vector2(DETAIL_W, 0.0)  # not phone-boosted: the map column keeps the rest of a 1334x750 screen
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
@@ -332,6 +334,9 @@ func _row(caption_key: String, value: String, col: Color = MSTheme.TEXT) -> void
 	h.add_child(cap)
 	var val: Label = _label(value, "digits", VAL_PX, col)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long reward line wraps instead of widening the panel past the viewport
+	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	val.size_flags_stretch_ratio = 2.0
 	h.add_child(val)
 	_d_body.add_child(h)
 

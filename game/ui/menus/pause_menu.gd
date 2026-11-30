@@ -19,6 +19,7 @@ const RULE_H: float = 3.0
 
 var _open: bool = false
 var _column: VBoxContainer
+var _centre: CenterContainer  ## holds the panel; hidden while the settings overlay is open
 var _title: Label
 var _resume_btn: Button
 var _restart_btn: Button
@@ -42,6 +43,7 @@ func _ready() -> void:
 	add_child(dim)
 
 	var centre := CenterContainer.new()
+	_centre = centre
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centre)
@@ -182,11 +184,11 @@ func _on_settings() -> void:
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.closed.connect(_on_settings_closed)
 	_settings = s
-	_column.visible = false
+	_centre.visible = false
 	add_child(s)
 
 
 func _on_settings_closed() -> void:
 	_settings = null
-	_column.visible = true
+	_centre.visible = true
 	_resume_btn.grab_focus()
