@@ -38,7 +38,7 @@ const ROW_H: float = 68.0  ## desktop card height
 const ROW_GAP_PX: float = 6.0
 const TAB_H: float = 92.0
 const LIST_W: float = 760.0
-const LIST_W_PHONE: float = 640.0  ## phone list column: the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
+const LIST_W_PHONE: float = 740.0  ## phone list column: the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
 const EDGE_Y_PHONE_PX: float = 24.0  ## phone top and bottom margin: four 44 pt cards, tabs and header must fit 1080 px with a home-bar inset
 const TITLE_PHONE_PX: int = 38  ## unboosted: the 84 px title cost 43 px of height the cards need
 const EDGE_PX: float = 96.0
@@ -488,10 +488,12 @@ func _row(parent: Container, index: int) -> Button:
 	h.add_child(text)
 	var name_l: Label = _label("", "bold", NAME_PX, MSTheme.TEXT)
 	name_l.clip_text = true
+	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # a cut name ends in an ellipsis, not mid-letter
 	name_l.custom_minimum_size.x = 0.0
 	text.add_child(name_l)
 	var info_l: Label = _label("", "tracked", INFO_PX, MSTheme.MUTED)
 	info_l.clip_text = true
+	info_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info_l.custom_minimum_size.x = 0.0
 	text.add_child(info_l)
 	var lock_l: Label = _label("", "tracked", INFO_PX, MSTheme.DANGER)

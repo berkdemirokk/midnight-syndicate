@@ -38,3 +38,22 @@ func test_about_shows_privacy_text() -> void:
 		check(I18n.t("settings.privacy_text") != "settings.privacy_text" and I18n.t("settings.privacy_text").length() > 80, "%s: privacy text missing" % l)
 		await cleanup([menu])
 	Settings.set_language(lang)
+
+
+const Fit = preload("res://tests/helpers/ui_fit.gd")
+
+
+func test_phone_main_menu_keeps_a_bottom_margin() -> void:
+	MSTheme.set_phone(true)
+	for size: Vector2i in Fit.SIZES:
+		var node: Control = (load("res://ui/menus/main_menu.tscn") as PackedScene).instantiate() as Control
+		var sv: SubViewport = Fit.host(tree, node, size)
+		await frames(4)
+		var nav: Control = node.find_child("Menu", true, false) as Control
+		check(nav != null, "main menu has no nav column")
+		if nav != null:
+			var bottom: float = nav.get_global_rect().end.y
+			check(bottom <= float(size.y) - 24.0, "%s: nav column ends at %.0f of %d, no bottom margin" % [size, bottom, size.y])
+		sv.queue_free()
+		await frames(1)
+	MSTheme.set_phone(false)
