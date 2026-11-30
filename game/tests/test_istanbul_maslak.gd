@@ -65,7 +65,9 @@ func test_scene_builds_with_real_content() -> void:
 	metric("track_length_m", snappedf(track.length, 0.1))
 	check(int(st["first_row"]) >= 100, "only %d first-row buildings" % int(st["first_row"]))
 	check(int(st["missing_props"]) == 0, "%d props missing (new sign files not shipped?)" % int(st["missing_props"]))
-	check(int(st.get("crown_strips", 0)) > 0, "LED crowns were not built")
+	# env-maslak-wharf lane: the cyan LED crown strips are switched off (crown_color alpha 0, owner directive "less neon"); the strips are
+	# built at the bounding box of a tower, which the setback towers of the new office kit do not fill. The check now follows the scene setting.
+	check((int(st.get("crown_strips", 0)) > 0) == (track.crown_color.a > 0.0), "LED crowns do not match crown_color (strips %d, alpha %.2f)" % [int(st.get("crown_strips", 0)), track.crown_color.a])
 	check(track.length > LAP_MIN_M and track.length < LAP_MAX_M, "track length %.1f m outside %.0f to %.0f" % [track.length, LAP_MIN_M, LAP_MAX_M])
 	check(track.get_node("StartGrid").get_child_count() == 8, "grid has %d slots" % track.get_node("StartGrid").get_child_count())
 	check(MaterialLibrary.report_unbound().is_empty(), "unbound materials: %s" % str(MaterialLibrary.report_unbound()))

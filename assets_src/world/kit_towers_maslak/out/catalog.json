@@ -1,0 +1,1685 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_towers.py",
+ "seed": 20261130,
+ "kit": "maslak_towers",
+ "buildings": [
+  {
+   "id": "bld_mt_slab_a",
+   "type": "bld_mt_slab",
+   "variant": "a",
+   "file": "bld_mt_slab_a.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "fin_wall",
+    "podium"
+   ],
+   "storeys": 30,
+   "width": 37.1,
+   "depth": 31.3,
+   "height": 131.022,
+   "tris": {
+    "LOD0": 14292,
+    "LOD1": 2088,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_slab_a_basecolor.png",
+    "textures/impostor_bld_mt_slab_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -14.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -7.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      7.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      14.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_slab_a-colonly",
+    "type": "box",
+    "size": [
+     37.1,
+     131.022,
+     31.3
+    ],
+    "center": [
+     0.0,
+     65.5109,
+     -14.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_slab_b",
+   "type": "bld_mt_slab",
+   "variant": "b",
+   "file": "bld_mt_slab_b.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "fin_wall",
+    "podium"
+   ],
+   "storeys": 36,
+   "width": 33.1,
+   "depth": 29.3,
+   "height": 154.822,
+   "tris": {
+    "LOD0": 15784,
+    "LOD1": 2412,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_slab_b_basecolor.png",
+    "textures/impostor_bld_mt_slab_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -13.125,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -7.375,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      7.375,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      13.125,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_slab_b-colonly",
+    "type": "box",
+    "size": [
+     33.1,
+     154.822,
+     29.3
+    ],
+    "center": [
+     0.0,
+     77.4111,
+     -13.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_slab_c",
+   "type": "bld_mt_slab",
+   "variant": "c",
+   "file": "bld_mt_slab_c.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "fin_wall",
+    "podium"
+   ],
+   "storeys": 26,
+   "width": 29.1,
+   "depth": 27.3,
+   "height": 116.163,
+   "tris": {
+    "LOD0": 10060,
+    "LOD1": 1640,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_slab_c_basecolor.png",
+    "textures/impostor_bld_mt_slab_c_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -11.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -6.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      6.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      11.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_slab_c-colonly",
+    "type": "box",
+    "size": [
+     29.1,
+     116.163,
+     27.3
+    ],
+    "center": [
+     0.0,
+     58.0813,
+     -12.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_stepped_a",
+   "type": "bld_mt_stepped",
+   "variant": "a",
+   "file": "bld_mt_stepped_a.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "setback",
+    "terraces"
+   ],
+   "storeys": 32,
+   "width": 35.1,
+   "depth": 33.3,
+   "height": 145.022,
+   "tris": {
+    "LOD0": 15480,
+    "LOD1": 2200,
+    "LOD2": 40
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_stepped_a_basecolor.png",
+    "textures/impostor_bld_mt_stepped_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -14.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -8.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      8.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      14.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_stepped_a-colonly",
+    "type": "box",
+    "size": [
+     35.1,
+     145.022,
+     33.3
+    ],
+    "center": [
+     0.0,
+     72.5108,
+     -15.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_stepped_b",
+   "type": "bld_mt_stepped",
+   "variant": "b",
+   "file": "bld_mt_stepped_b.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "setback",
+    "terraces"
+   ],
+   "storeys": 29,
+   "width": 31.1,
+   "depth": 31.3,
+   "height": 129.611,
+   "tris": {
+    "LOD0": 13194,
+    "LOD1": 2010,
+    "LOD2": 30
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_stepped_b_basecolor.png",
+    "textures/impostor_bld_mt_stepped_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -12.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -7.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      7.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      12.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_stepped_b-colonly",
+    "type": "box",
+    "size": [
+     31.1,
+     129.611,
+     31.3
+    ],
+    "center": [
+     0.0,
+     64.8055,
+     -14.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_stepped_c",
+   "type": "bld_mt_stepped",
+   "variant": "c",
+   "file": "bld_mt_stepped_c.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "setback",
+    "terraces"
+   ],
+   "storeys": 21,
+   "width": 27.1,
+   "depth": 27.3,
+   "height": 100.674,
+   "tris": {
+    "LOD0": 9990,
+    "LOD1": 1386,
+    "LOD2": 30
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_stepped_c_basecolor.png",
+    "textures/impostor_bld_mt_stepped_c_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -11.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -7.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      7.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      11.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_stepped_c-colonly",
+    "type": "box",
+    "size": [
+     27.1,
+     100.674,
+     27.3
+    ],
+    "center": [
+     0.0,
+     50.337,
+     -12.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_sloped_a",
+   "type": "bld_mt_sloped",
+   "variant": "a",
+   "file": "bld_mt_sloped_a.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "slender",
+    "sloped_crown"
+   ],
+   "storeys": 32,
+   "width": 27.1,
+   "depth": 27.3,
+   "height": 147.1,
+   "tris": {
+    "LOD0": 12262,
+    "LOD1": 1862,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_sloped_a_basecolor.png",
+    "textures/impostor_bld_mt_sloped_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -8.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      8.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_sloped_a-colonly",
+    "type": "box",
+    "size": [
+     27.1,
+     147.1,
+     27.3
+    ],
+    "center": [
+     0.0,
+     73.55,
+     -12.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_sloped_b",
+   "type": "bld_mt_sloped",
+   "variant": "b",
+   "file": "bld_mt_sloped_b.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "slender",
+    "sloped_crown"
+   ],
+   "storeys": 26,
+   "width": 25.1,
+   "depth": 25.3,
+   "height": 123.7,
+   "tris": {
+    "LOD0": 10150,
+    "LOD1": 1574,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_sloped_b_basecolor.png",
+    "textures/impostor_bld_mt_sloped_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -8.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      8.0,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_sloped_b-colonly",
+    "type": "box",
+    "size": [
+     25.1,
+     123.7,
+     25.3
+    ],
+    "center": [
+     0.0,
+     61.85,
+     -11.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_sloped_c",
+   "type": "bld_mt_sloped",
+   "variant": "c",
+   "file": "bld_mt_sloped_c.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "slender",
+    "sloped_crown"
+   ],
+   "storeys": 22,
+   "width": 23.1,
+   "depth": 25.3,
+   "height": 108.1,
+   "tris": {
+    "LOD0": 7526,
+    "LOD1": 1374,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_sloped_c_basecolor.png",
+    "textures/impostor_bld_mt_sloped_c_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -7.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      7.5,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_sloped_c-colonly",
+    "type": "box",
+    "size": [
+     23.1,
+     108.1,
+     25.3
+    ],
+    "center": [
+     0.0,
+     54.05,
+     -11.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_drum_a",
+   "type": "bld_mt_drum",
+   "variant": "a",
+   "file": "bld_mt_drum_a.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "round",
+    "rings"
+   ],
+   "storeys": 29,
+   "width": 35.1,
+   "depth": 35.3,
+   "height": 134.773,
+   "tris": {
+    "LOD0": 14046,
+    "LOD1": 2320,
+    "LOD2": 32
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_drum_a_basecolor.png",
+    "textures/impostor_bld_mt_drum_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -13.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -7.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      7.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      13.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_drum_a-colonly",
+    "type": "box",
+    "size": [
+     35.1,
+     134.773,
+     35.3
+    ],
+    "center": [
+     0.0,
+     67.3866,
+     -16.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_drum_b",
+   "type": "bld_mt_drum",
+   "variant": "b",
+   "file": "bld_mt_drum_b.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "round",
+    "rings"
+   ],
+   "storeys": 23,
+   "width": 31.1,
+   "depth": 31.3,
+   "height": 109.223,
+   "tris": {
+    "LOD0": 11406,
+    "LOD1": 1900,
+    "LOD2": 32
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_drum_b_basecolor.png",
+    "textures/impostor_bld_mt_drum_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -12.375,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -7.125,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      7.125,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      12.375,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_drum_b-colonly",
+    "type": "box",
+    "size": [
+     31.1,
+     109.223,
+     31.3
+    ],
+    "center": [
+     0.0,
+     54.6114,
+     -14.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_drum_c",
+   "type": "bld_mt_drum",
+   "variant": "c",
+   "file": "bld_mt_drum_c.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "round",
+    "rings"
+   ],
+   "storeys": 19,
+   "width": 27.1,
+   "depth": 27.3,
+   "height": 95.825,
+   "tris": {
+    "LOD0": 7630,
+    "LOD1": 1596,
+    "LOD2": 32
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_drum_c_basecolor.png",
+    "textures/impostor_bld_mt_drum_c_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -10.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -6.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      6.625,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      10.875,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_drum_c-colonly",
+    "type": "box",
+    "size": [
+     27.1,
+     95.825,
+     27.3
+    ],
+    "center": [
+     0.0,
+     47.9123,
+     -12.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_twin_a",
+   "type": "bld_mt_twin",
+   "variant": "a",
+   "file": "bld_mt_twin_a.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "twin",
+    "link_bridge"
+   ],
+   "storeys": 30,
+   "width": 45.1,
+   "depth": 31.3,
+   "height": 133.193,
+   "tris": {
+    "LOD0": 20026,
+    "LOD1": 2886,
+    "LOD2": 30
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_twin_a_basecolor.png",
+    "textures/impostor_bld_mt_twin_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -17.75,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -9.25,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      9.25,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      17.75,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_twin_a-colonly",
+    "type": "box",
+    "size": [
+     45.1,
+     133.193,
+     31.3
+    ],
+    "center": [
+     0.0,
+     66.5967,
+     -14.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_twin_b",
+   "type": "bld_mt_twin",
+   "variant": "b",
+   "file": "bld_mt_twin_b.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "twin",
+    "link_bridge"
+   ],
+   "storeys": 28,
+   "width": 41.1,
+   "depth": 29.3,
+   "height": 123.314,
+   "tris": {
+    "LOD0": 17322,
+    "LOD1": 2682,
+    "LOD2": 30
+   },
+   "materials": [
+    "M_Aircraft_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_twin_b_basecolor.png",
+    "textures/impostor_bld_mt_twin_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -16.25,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -8.75,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      8.75,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      16.25,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_twin_b-colonly",
+    "type": "box",
+    "size": [
+     41.1,
+     123.314,
+     29.3
+    ],
+    "center": [
+     0.0,
+     61.6571,
+     -13.35
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_mid_a",
+   "type": "bld_mt_mid",
+   "variant": "a",
+   "file": "bld_mt_mid_a.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "midrise",
+    "punched"
+   ],
+   "storeys": 11,
+   "width": 41.1,
+   "depth": 23.6,
+   "height": 45.1,
+   "tris": {
+    "LOD0": 13068,
+    "LOD1": 1728,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Concrete_Panels",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_mid_a_basecolor.png",
+    "textures/impostor_bld_mt_mid_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -12.3,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      12.3,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_mid_a-colonly",
+    "type": "box",
+    "size": [
+     41.1,
+     45.1,
+     23.6
+    ],
+    "center": [
+     0.0,
+     22.55,
+     -10.5
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_mid_b",
+   "type": "bld_mt_mid",
+   "variant": "b",
+   "file": "bld_mt_mid_b.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "midrise",
+    "punched"
+   ],
+   "storeys": 15,
+   "width": 35.1,
+   "depth": 25.6,
+   "height": 60.3,
+   "tris": {
+    "LOD0": 18932,
+    "LOD1": 2240,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Plaster_Beige",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_mid_b_basecolor.png",
+    "textures/impostor_bld_mt_mid_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -10.8,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      10.8,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_mid_b-colonly",
+    "type": "box",
+    "size": [
+     35.1,
+     60.3,
+     25.6
+    ],
+    "center": [
+     0.0,
+     30.15,
+     -11.5
+    ]
+   }
+  },
+  {
+   "id": "bld_mt_mid_c",
+   "type": "bld_mt_mid",
+   "variant": "c",
+   "file": "bld_mt_mid_c.glb",
+   "district": "maslak",
+   "tags": [
+    "maslak",
+    "office",
+    "midrise",
+    "punched"
+   ],
+   "storeys": 9,
+   "width": 27.55,
+   "depth": 23.6,
+   "height": 37.5,
+   "tris": {
+    "LOD0": 9364,
+    "LOD1": 1160,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Brick_Painted",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_mt_mid_c_basecolor.png",
+    "textures/impostor_bld_mt_mid_c_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -8.8,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      8.8,
+      3.65,
+      0.2
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "collider": {
+    "name": "bld_mt_mid_c-colonly",
+    "type": "box",
+    "size": [
+     27.55,
+     37.5,
+     23.6
+    ],
+    "center": [
+     0.225,
+     18.75,
+     -10.5
+    ]
+   }
+  }
+ ]
+}
