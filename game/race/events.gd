@@ -37,7 +37,7 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "bogaz_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.96, 0.955, 0.95, 0.945, 0.94], "level": 4, "mult": 5.0, "track": TRACK_BOGAZ, "place": "bogaz", "chapter": 2},
 	# Extended tour: existing event ids and order remain unchanged.
 	{"id": "maslak_time_trial", "tod": "day", "laps": 1, "skills": [], "level": 2, "mult": 2, "place": "maslak", "star_times": [75, 90, 110], "track": TRACK_MASLAK, "chapter": 2},
-	{"id": "bogaz_duel", "boss_rival": "rival.boss.bogaz", "cls": "muscle,sport,gt", "tod": "day", "laps": 1, "skills": [0.93], "level": 3, "mult": 2.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 2, "boss": true},
+	{"id": "bogaz_duel", "boss_rival": "rival.boss.bogaz", "cls": "muscle,sport,gt", "tod": "day", "laps": 1, "skills": [0.95], "level": 3, "mult": 2.5, "place": "bogaz", "track": TRACK_BOGAZ, "reverse": true, "chapter": 2, "boss": true},
 	{"id": "wharf_return", "cls": "gt,super", "tod": "day", "laps": 2, "skills": [0.91, 0.9, 0.88], "level": 3, "mult": 2.5, "chapter": 3},
 	{"id": "maslak_rush", "cls": "gt,super", "tod": "sunset", "laps": 2, "skills": [0.93, 0.92, 0.91], "level": 3, "mult": 3, "place": "maslak", "traffic": true, "track": TRACK_MASLAK, "reverse": true, "chapter": 3},
 	{"id": "bogaz_time_trial", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 3, "place": "bogaz", "star_times": [75, 90, 110], "track": TRACK_BOGAZ, "chapter": 3},
@@ -45,7 +45,7 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "maslak_endurance", "cls": "gt,super", "tod": "day", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.9], "level": 3, "mult": 3.5, "place": "maslak", "track": TRACK_MASLAK, "chapter": 3},
 	{"id": "bogaz_rush", "cls": "gt,super", "tod": "day", "laps": 2, "skills": [0.94, 0.92, 0.9], "level": 3, "mult": 3.5, "place": "bogaz", "traffic": true, "track": TRACK_BOGAZ, "chapter": 3},
 	{"id": "wharf_time_trial", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 3.5, "star_times": [68, 78, 95], "chapter": 3},
-	{"id": "maslak_duel", "boss_rival": "rival.boss.maslak", "cls": "gt,super", "tod": "night", "laps": 2, "skills": [0.92], "level": 4, "mult": 4, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 3, "boss": true},
+	{"id": "maslak_duel", "boss_rival": "rival.boss.maslak", "cls": "gt,super", "tod": "night", "laps": 2, "skills": [0.97], "level": 4, "mult": 4, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 3, "boss": true},
 	{"id": "bogaz_blue_hour", "cls": "gt,super,hyper", "tod": "sunset", "weather": "wet", "laps": 3, "skills": [0.95, 0.94, 0.93, 0.92, 0.91], "level": 4, "mult": 4, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
 	{"id": "wharf_endurance", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.96, 0.95, 0.94, 0.93, 0.92], "level": 4, "mult": 4.2, "reverse": true, "chapter": 4},
 	{"id": "maslak_elite", "cls": "gt,super,hyper", "tod": "sunset", "laps": 2, "skills": [0.98, 0.97, 0.96, 0.95, 0.94], "level": 4, "mult": 4.3, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 4},
@@ -84,7 +84,7 @@ const EVENTS: Array[Dictionary] = [
 	# Boss race of the Galata side district (DistrictCatalog 5): not open, appended last. It asks for the district's
 	# reputation and a podium in the three Galata races above (GameState.is_event_unlocked), not for the ladder.
 	# "chapter": 5 holds this one race: the career screen shows it as the side district's final.
-	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "sunset", "laps": 2, "skills": [0.94], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
+	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "sunset", "laps": 2, "skills": [0.95], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
 ]
 
 
