@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.963,
+  "luma_min": 0.0,
+  "name": "shato_sunset_chase",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 337,
+    "draw_calls_min": 333,
+    "driver": "vulkan",
+    "fps": 303.191,
+    "frame_ms_avg": 3.298,
+    "frame_ms_p95": 4.254,
+    "frame_ms_p99": 4.456,
+    "frames": 60,
+    "objects": 17577,
+    "os": "Windows",
+    "primitives": 366132,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 809.783,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-5/evidence/screens/shato_sign/shato_sunset_chase.png",
+  "preset": "high",
+  "scenario": "shato_sign"
+}

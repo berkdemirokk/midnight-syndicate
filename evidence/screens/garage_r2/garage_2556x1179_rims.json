@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2556,
+    1179
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "garage_2556x1179_rims",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 215,
+    "draw_calls_min": 215,
+    "driver": "vulkan",
+    "fps": 536.937,
+    "frame_ms_avg": 1.862,
+    "frame_ms_p95": 1.895,
+    "frame_ms_p99": 1.934,
+    "frames": 60,
+    "objects": 480,
+    "os": "Windows",
+    "primitives": 183726,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 639.215,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-5/evidence/screens/garage_r2/garage_2556x1179_rims.png",
+  "preset": "high",
+  "scenario": "garage_r2"
+}

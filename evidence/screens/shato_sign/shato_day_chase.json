@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "shato_day_chase",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 322,
+    "draw_calls_min": 318,
+    "driver": "vulkan",
+    "fps": 354.298,
+    "frame_ms_avg": 2.822,
+    "frame_ms_p95": 3.642,
+    "frame_ms_p99": 3.918,
+    "frames": 60,
+    "objects": 17562,
+    "os": "Windows",
+    "primitives": 363270,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 803.345,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-5/evidence/screens/shato_sign/shato_day_chase.png",
+  "preset": "high",
+  "scenario": "shato_sign"
+}
