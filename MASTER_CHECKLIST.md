@@ -49,7 +49,7 @@
 | Item | Status | Evidence |
 |---|---|---|
 | Logic suite | PASS | CI full suite green on `22f19dc6` (runs 46468084475, 46468069220) |
-| City day/sunset/night per track | FAIL (partial) | `docs/design/CITY_TOD_AUDIT.md`: Bogaz 4/4 and Maslak 3/3 PASS; City 1/4, Galata 0/4 (blank blade-sign backs) |
+| City day/sunset/night per track | FAIL (City night Low only) | `docs/design/CITY_TOD_AUDIT.md`: Bogaz 4/4, Maslak 3/3, City 3/4, Galata 3/3 (High) PASS after the blade-sign back fix; City night Low FAIL, Galata night Low not re-captured |
 | Post-GO hitches −95 % | FAIL (−60 to −62 %) | `docs/design/HITCHES.md`: Bogaz 861–868 → 337–354, City 770 → 289 |
 | 80-race bot run, script errors | PASS | 0 errors in 84 races |
 | iPhone FPS, p95/p99, thermal, memory, input latency | NOT RUN | no device |

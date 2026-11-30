@@ -1,33 +1,33 @@
 {
   "image_size": [
-    2868,
-    1320
+    1920,
+    1061
   ],
-  "luma_max": 0.997,
+  "luma_max": 0.988,
   "luma_min": 0.0,
   "name": "galata_sunset",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 407,
-    "draw_calls_min": 372,
+    "draw_calls": 402,
+    "draw_calls_min": 383,
     "driver": "vulkan",
-    "fps": 148.745,
-    "frame_ms_avg": 6.723,
-    "frame_ms_p95": 9.057,
-    "frame_ms_p99": 9.342,
+    "fps": 174.096,
+    "frame_ms_avg": 5.744,
+    "frame_ms_p95": 8.095,
+    "frame_ms_p99": 10.844,
     "frames": 60,
-    "objects": 14604,
+    "objects": 14617,
     "os": "Windows",
-    "primitives": 358914,
+    "primitives": 357840,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1093.217,
+    "video_mem_mb": 850.516,
     "viewport_size": [
-      2868,
-      1320
+      1920,
+      1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/tod_tracks/galata_sunset.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/galata_sunset.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

@@ -154,6 +154,26 @@ func test_split_keeps_tunnel_lights() -> void:
 	await cleanup(nodes)
 
 
+func test_blade_sign_lettering_on_both_faces() -> void:
+	var city: CityBuilder = await _load_city()
+	var info: Dictionary = city._prototype("res://assets/world/kits/props/prop_sign_blade_hotel_arden.glb", "")
+	var front: Dictionary = {}
+	var back: Dictionary = {}
+	for m: Dictionary in info["meshes"]:
+		if String(m["name"]).ends_with("_neon"):
+			front = m
+		elif String(m["name"]).ends_with("_neon_back"):
+			back = m
+	check(not front.is_empty() and not back.is_empty(), "blade sign neon front and back both present")
+	if not back.is_empty():
+		var f: AABB = (front["xf"] as Transform3D) * (front["mesh"] as Mesh).get_aabb()
+		var b: AABB = (back["xf"] as Transform3D) * (back["mesh"] as Mesh).get_aabb()
+		check(f.position.x > 0.0 and b.end.x < 0.0, "lettering on opposite faces: front x %.3f, back x %.3f" % [f.position.x, b.end.x])
+		check(absf(f.position.z - b.position.z) < 0.01 and absf(f.end.z - b.end.z) < 0.01, "back lettering keeps the same distance from the wall")
+	var nodes: Array[Node] = [city]
+	await cleanup(nodes)
+
+
 func test_track_data_and_grid() -> void:
 	var city: CityBuilder = await _load_city()
 	var rel: float = absf(city.length - LAYOUT_LAP_M) / LAYOUT_LAP_M

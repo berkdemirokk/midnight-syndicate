@@ -870,6 +870,18 @@ func _multimesh_node(m: Dictionary, xfs: Array, node_name: String, begin: float,
 	return mmi
 
 
+## The kit's blade signs carry the neon lettering on the +x face only; the other face read as a blank slab floating over
+## the street (CITY_TOD_AUDIT.md). Adds the lettering a second time, turned 180 degrees about the vertical axis so it reads
+## the right way round from the other side and keeps the same distance from the wall.
+static func _print_blade_back(meshes: Array) -> void:
+	for m: Dictionary in meshes.duplicate():
+		if not String(m["name"]).contains("_neon"):
+			continue
+		var box: AABB = (m["mesh"] as Mesh).get_aabb()
+		var turn := Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.0, box.position.z * 2.0 + box.size.z))
+		meshes.append({"name": String(m["name"]) + "_back", "mesh": m["mesh"], "xf": (m["xf"] as Transform3D) * turn})
+
+
 ## Mesh children and collision shapes of a prototype GLB, library materials bound. Cached per path and owner.
 func _prototype(path: String, owner_id: String) -> Dictionary:
 	var key: String = path + "|" + owner_id
@@ -884,6 +896,8 @@ func _prototype(path: String, owner_id: String) -> Dictionary:
 		elif n is CollisionShape3D and (n as CollisionShape3D).shape != null:
 			shapes.append({"shape": (n as CollisionShape3D).shape, "xf": _rel_xf(n, root)})
 	root.free()  # the prototype never enters the tree; its meshes and shapes survive as resources
+	if path.get_file().begins_with("prop_sign_blade"):
+		_print_blade_back(meshes)
 	var info: Dictionary = {"meshes": meshes, "shapes": shapes}
 	_proto[key] = info
 	return info

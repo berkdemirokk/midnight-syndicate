@@ -683,3 +683,7 @@ Directive: "STREET EMPIRE - FINAL AAA DELIVERY SPRINT" (replaces the earlier sto
 - Owner: trademark search (B18), garage reference images (B19), boss balance (B20), iOS tag and signing, listening test.
 - Blade-sign back faces (City/Galata FAILs), drift_bogaz and maslak_elite, -95 % stuck/teleport/compile targets, two EN
   store frames.
+- Lead fix after the report (owner pick "Blank sign backs"): `CityBuilder._print_blade_back` puts the neon lettering of every
+  blade sign on its back face too (turned 180 degrees, reads correctly). test_city_01 12/0 including the new
+  test_blade_sign_lettering_on_both_faces. City and Galata day/sunset/night captures looked at: no blank slab left; City
+  draws +6 to +8. City audit now Bogaz 4/4, Maslak 3/3, City 3/4, Galata 3/3 (High). Quality gate 83/100.

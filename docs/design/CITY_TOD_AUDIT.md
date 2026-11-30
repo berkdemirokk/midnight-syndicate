@@ -17,10 +17,15 @@ Before (revision 2): City 4/4 FAIL, Galata 4/4 FAIL, Bogaz sunset, night and nig
 
 | Track | Day | Sunset | Night | Night Low | Remaining reason for each FAIL |
 |---|---|---|---|---|---|
-| City 01 (Arden Bay) | FAIL | FAIL | PASS | FAIL | Day, sunset: the blank back of blade signs (one text plate per blade, the other side is an unprinted slab) floats as a dark or pale rectangle above the street. Night Low: foreground road and car read almost black (no planar mirror on Low, by preset design). |
+| City 01 (Arden Bay) | PASS | PASS | PASS | FAIL | Blade signs now carry their lettering on both faces (session 19 lead fix, see below). Night Low: foreground road and car read almost black (no planar mirror on Low, by preset design). |
 | Maslak | PASS | PASS | PASS | not reviewed | Sunset road now reads as asphalt on High and Low. |
 | Bogaz (Ortakoy Sahil) | PASS | PASS | PASS | PASS | Night sky is dusk blue with cloud, bridge lights read as lit strands, sunset road is asphalt, Low sea and road read. |
-| Galata (Karakoy) | FAIL | FAIL | FAIL | FAIL | Same unprinted blade slab floats at the left edge in every hour (dark in day, pale at sunset and night). Cobbles themselves now PASS (warm, textured, far moire gone). |
+| Galata (Karakoy) | PASS | PASS | PASS | not re-captured | The blade at the left edge now shows NAR MEYHANE in every hour. Cobbles PASS (warm, textured, far moire gone). Night Low was a FAIL only for the blade slab; not re-captured after the fix. |
+
+**Session 19 lead fix, blade sign backs:** `CityBuilder._print_blade_back` adds the neon lettering of every `prop_sign_blade_*`
+(near and LOD1) a second time, turned 180 degrees about the vertical axis, so it reads the right way round from the other side.
+`test_city_01::test_blade_sign_lettering_on_both_faces`. Captures `evidence/screens/tod_tracks/{city,galata}_{day,sunset,night}.png`
+(High, desktop RTX 5060 Ti) looked at: no blank slab left. Cost: City draws 259 → 265 (day), 268 → 276 (sunset).
 
 ## What changed (all desktop-measured, no iPhone claim)
 

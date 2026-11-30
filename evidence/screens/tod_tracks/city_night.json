@@ -1,33 +1,33 @@
 {
   "image_size": [
-    2868,
-    1320
+    1920,
+    1061
   ],
   "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "city_night",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 510,
-    "draw_calls_min": 335,
+    "draw_calls": 467,
+    "draw_calls_min": 321,
     "driver": "vulkan",
-    "fps": 227.964,
-    "frame_ms_avg": 4.387,
-    "frame_ms_p95": 5.53,
-    "frame_ms_p99": 5.978,
+    "fps": 143.356,
+    "frame_ms_avg": 6.976,
+    "frame_ms_p95": 9.859,
+    "frame_ms_p99": 10.337,
     "frames": 60,
-    "objects": 17010,
+    "objects": 18228,
     "os": "Windows",
-    "primitives": 547885,
+    "primitives": 479880,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1062.172,
+    "video_mem_mb": 804.417,
     "viewport_size": [
-      2868,
-      1320
+      1920,
+      1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/city_night.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/city_night.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }
