@@ -29,6 +29,7 @@ const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is
 const AUDIBLE_FLOOR := 0.0001  ## band weight below this counts as silent
 const STEAL_GAIN := 0.1  ## a silent band's slot may be taken by a new band once its voices are below this (-20 dB)
 const VOICE_FADE := 40.0  ## 1/s, layered voice gain smoothing (about 25 ms time constant)
+const RPM_SMOOTH_RATE := 24.0  ## 1/s, rpm follow rate: the pitch lags the car by about 1/rate
 
 @export var is_player: bool = true
 @export_range(0.0, 1.0) var wetness: float = 0.0  ## set by the weather system; scales tyre hiss on wet road
@@ -271,7 +272,7 @@ func update_audio(delta: float) -> void:
 		_last_throttle = thr
 		_nitro_prev = car.nitro_active
 		_first = false
-	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-14.0 * delta))
+	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 24/s: about 42 ms lag, was 71 ms at 14/s
 	_shift_gain = move_toward(_shift_gain, 0.55 if shift_timer > 0.0 else 1.0, 7.0 * delta)
 
 	if layered:

@@ -7,7 +7,68 @@ CSV logs and event marks: `evidence/audio/mix/*.csv`. WAV recordings are not com
 
 Machine: Windows 11 build machine, not an iPhone. Nothing here is a listening test.
 
-## Master bus
+The tables under "Session 18 re-measurement" are the current numbers. The older tables below are the earlier
+measurement, kept for the record; where they disagree with the session 18 section, the session 18 section wins.
+
+## Session 18 re-measurement (2026-11-30)
+
+Same capture, same tool. Three runs on this machine: `base` is the code before this change (commit 80b90e9d), `after 1`
+and `after 2` are the code after it. Reports: `evidence/audio/mix_s18_base.md`, `mix_s18_after1.md`, `mix_s18_after2.md`.
+The base row values come from the current tool, which adds the swing and the -6 dB limit (see Measuring below).
+
+What changed in the code:
+- Music: the sidechain compressor on the Music bus (fed by SFX, ratio 2) is gone. A scripted gain (`MusicBed`, an
+  AudioEffectAmplify on the Music bus) eases to -5 dB while a race or pursuit track plays and back to 0 dB for menu and
+  garage, at 2.5 dB per second both ways. The -10 dB finish duck fires after the racing window and is unchanged.
+- Engine: the rpm follow rate went from 14/s to 24/s (lag 71 ms -> 42 ms). The band pitch (rpm / REF_RPM, exact inside each
+  band's zone) was checked and not changed.
+- Measuring: the capture logs `rpm_true` (the car's own rpm, no smoothing, no upshift dip) and the tool reports pitch
+  against it. The duck check fails below -6 dB (was -12) and a level swing above 3 dB fails the pump check.
+
+Music duck while racing (music stem against the same stem before the bus effect, dB):
+
+| measure | base | after 1 | after 2 |
+|---|---|---|---|
+| race: mean duck while racing | -3.4 | -5.0 | -5.0 |
+| race: deepest half second, racing | -12.1 | -5.1 | -5.1 |
+| race: level swing while racing | 12.1 | 0.1 | 0.1 |
+| pursuit: mean duck while racing | -0.8 | -5.0 | -5.0 |
+| pursuit: deepest half second, racing | -8.5 | -5.2 | -5.3 |
+| pursuit: level swing while racing | 8.5 | 0.2 | 0.3 |
+
+Music against engine while racing: race -8.1 -> -10.4 / -9.8 dB; pursuit -4.9 -> -9.0 / -9.4 dB (check: under -3 dB).
+Race master loudness -14.0 -> -14.1 LUFS (approx.); race against menu 2.8 -> 2.6 / 2.7 LU (limit 4).
+
+Engine pitch against logged rpm (`rpm_abs`, the audio's own rpm), 8 cylinders, median error in cents and share within 60 cents:
+
+| segment | base | after 1 | after 2 |
+|---|---|---|---|
+| race | 13.4 / 97.3 % | 8.8 / 99.7 % | 6.9 / 99.1 % |
+| pursuit | 7.0 / 98.0 % | 5.3 / 94.6 % | 4.5 / 97.4 % |
+
+Engine pitch against the car's true rpm (`rpm_true`): base not logged.
+
+| segment | after 1 | after 2 |
+|---|---|---|
+| race | 5.2 / 98.2 % | 7.9 / 96.3 % |
+| pursuit | 16.1 / 90.8 % | 14.2 / 95.5 % |
+
+Events (light and heavy hit, nitro, slide) move between runs by several dB, so they are not a basis for a change here. The
+light hit was masked in base (-4.3 dB against the engine, a failing check) and was not in after 1 or after 2 (+3 and +5 dB).
+
+Failing checks: base: race music pumps (-12.1 dB), race light hit masked. after 1: none. after 2: none.
+
+Read this with care. The pitch error sits at 5 to 15 cents in every run. The base code gave 13.4 cents for race here, while
+the earlier table gave 19.2 cents for what looks like the same code: the capture itself varies by several cents. Two runs
+of the new code do not establish a change of that size. The pursuit median against the car's true rpm is above 10 cents
+in both runs.
+
+Where the remaining error comes from: in every run the audio trails the logged rpm by about 80 ms. Shifting the audio
+time by 0.06 to 0.08 s brings the race median to about 5 cents (lag scan on the base capture; not repeated on the after
+captures). It is either output delay in the capture (Dummy driver buffer) or device latency. It was not separated and
+not measured on a phone. Compensating for it in the game would need that number from a phone.
+
+## Master bus (earlier measurement)
 
 | segment | LUFS (approx.) before -> after | sample peak dBFS before -> after | true peak dBTP before -> after | LRA LU before -> after |
 |---|---|---|---|---|
@@ -73,11 +134,15 @@ K-weighting, standard gating). The capture runs on the Dummy driver, which runs 
 
 ## Left open
 
-- Music still pumps: duck 20.2 dB (race) and 13.1 dB (pursuit); both checks still fail. The MusicDuck compressor was
-  softened (ratio 2:1, attack 20 ms, release 500 ms), not removed.
-- Engine stem peaks at 0.0 dBFS in the race recording (was -7.6). Master stays at -2.0 dBFS; the stem itself is at full scale.
-- Race pitch accuracy worse (19.2 cents median, 84.8 % within 60). Not fixed.
+- Music: the race bed is a flat -5 dB, not a sound-designed duck. Whether it sits right under the engine is a listening
+  question (checklist item 4). The pump is gone by measurement (swing 0.1 to 0.3 dB), not by listening.
+- Pitch: the audible pitch trails the logged rpm by about 80 ms in the capture. Not compensated. Needs a phone measurement
+  before a latency compensation is added. Pursuit against the car's true rpm stays at 14 to 16 cents median.
+- Pitch run-to-run variation (see Session 18) is about the size of the change; more runs are needed before claiming a
+  pitch improvement from the smoothing change alone.
+- Engine stem peak at 0.0 dBFS in the race recording (was -7.6), not re-checked in session 18. Master stays at -2.0 dBFS.
 - No before value for wind or sliding-tyre bed against engine.
+- Shipped engine loops are unchanged in this session.
 
 ## Ten-minute listening checklist (owner)
 

@@ -306,17 +306,17 @@ def _lvl(x, rate, t0, t1) -> float:
     return round(db(rms(_win(x, rate, t0, t1))), 1)
 
 
-def engine_pitch(eng, rate, log: list, cylinders: int) -> dict:
-    """Engine stem against the logged rpm: for every 0.2 s frame the strongest firing-order line near the expected
-    fundamental (rpm/60 * cylinders/2). Returns the median error in cents, the share of frames within 60 cents and the
-    correlation of measured and expected pitch."""
+def engine_pitch(eng, rate, log: list, cylinders: int, col: str = "rpm_abs") -> dict:
+    """Engine stem against the logged rpm column `col` (rpm_abs: the audio's own rpm, rpm_true: the car's rpm): for
+    every 0.2 s frame the strongest firing-order line near the expected fundamental (rpm/60 * cylinders/2). Returns
+    the median error in cents, the share of frames within 60 cents and the correlation of measured and expected pitch."""
     if eng is None or not log:
         return {}
     mono = eng.mean(axis=1)
     n = 8192
     got, want = [], []
     t = np.array([float(r["t"]) for r in log])
-    rpm = np.array([float(r["rpm_abs"]) for r in log])
+    rpm = np.array([float(r[col]) for r in log])
     for start in range(0, len(mono) - n, int(0.2 * rate)):
         tc = (start + n / 2) / rate
         i = int(np.searchsorted(t, tc))
@@ -432,13 +432,17 @@ def segment_report(mix: pathlib.Path, seg: str) -> tuple:
         if pre is not None and rms(_win(pre, rate, *racing)) > 1e-5:
             duck_race = _lvl(mus, rate, *racing) - _lvl(pre, rate, *racing)
             duck_grid = _lvl(mus, rate, max(go - 6.0, 0.0), max(go - 3.0, 0.5)) - _lvl(pre, rate, max(go - 6.0, 0.0), max(go - 3.0, 0.5))
-            out.append(f"- Music ducking (stem after the compressor minus before): {round(duck_grid, 1)} dB on the grid, {round(duck_race, 1)} dB while racing.")
+            out.append(f"- Music ducking (stem after the music bed minus before): {round(duck_grid, 1)} dB on the grid, {round(duck_race, 1)} dB while racing.")
         cyl = 8  # the capture drives the default race car (Noctra Sable R, V8 loops: EngineLayers.engine_for_spec)
         ep = engine_pitch(eng, rate, log, cyl)
         gs = gear_steps(log)
         out.append(f"- Engine pitch against logged rpm ({cyl} cylinders): {ep}. Upshifts: {gs}.")
         if ep.get("frames", 0) >= 5 and (ep["within_60_cents_pct"] < 80.0 or ep["corr"] < 0.9):
             fails.append(f"{seg}: engine pitch does not follow rpm ({ep})")
+        if "rpm_true" in log[0]:
+            # the car's own rpm: includes the audio smoothing lag and the upshift dip, which the pitch is meant to follow
+            et = engine_pitch(eng, rate, log, cyl, "rpm_true")
+            out.append(f"- Engine pitch against the car's true rpm (rpm_true, {cyl} cylinders): {et}.")
         rows = []
         lt = np.array([float(r["t"]) for r in log])
         nitro_t = lt[np.array([int(r["nitro"]) for r in log]) == 1]
@@ -486,10 +490,15 @@ def segment_report(mix: pathlib.Path, seg: str) -> tuple:
                 if lv - e > 6.0:
                     fails.append(f"{seg}: sliding tyres are {round(lv - e, 1)} dB above the engine")
         if pre is not None:
-            worst = min((_lvl(mus, rate, a, a + 0.5) - _lvl(pre, rate, a, a + 0.5) for a in np.arange(racing[0], racing[1], 0.5)), default=0.0)
-            out.append(f"- Deepest music duck in any half second while racing: {round(worst, 1)} dB.")
-            if worst < -12.0:
-                fails.append(f"{seg}: the music pumps (ducked {round(worst, 1)} dB by the effects bus)")
+            # music stem minus the music before the bus effects, per half second: the bed (scripted gain) is what it measures
+            duck_t = [_lvl(mus, rate, a, a + 0.5) - _lvl(pre, rate, a, a + 0.5) for a in np.arange(racing[0], racing[1], 0.5)]
+            worst = min(duck_t, default=0.0)
+            swing = (max(duck_t) - worst) if duck_t else 0.0
+            out.append(f"- Deepest music duck in any half second while racing: {round(worst, 1)} dB; level swing over the race {round(swing, 1)} dB.")
+            if worst < -6.0:
+                fails.append(f"{seg}: the music is ducked {round(worst, 1)} dB while racing (limit -6)")
+            if swing > 3.0:
+                fails.append(f"{seg}: the music pumps (level swings {round(swing, 1)} dB while racing)")
     return out, fails
 
 
