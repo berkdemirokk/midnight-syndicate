@@ -1,4 +1,4 @@
-# City time-of-day audit (day, sunset, night per track)
+﻿# City time-of-day audit (day, sunset, night per track)
 
 Scope: the four race tracks (City 01 "Arden Bay", Maslak, Bogaz "Ortakoy Sahil", Galata "Karakoy - Galata").
 Capture: `tod_tracks` scenario, real race scene, autopilot player, 5 rivals, chase view 10 s after GO,
@@ -17,10 +17,10 @@ Before (revision 2): City 4/4 FAIL, Galata 4/4 FAIL, Bogaz sunset, night and nig
 
 | Track | Day | Sunset | Night | Night Low | Remaining reason for each FAIL |
 |---|---|---|---|---|---|
-| City 01 (Arden Bay) | PASS | PASS | PASS | FAIL | Blade signs now carry their lettering on both faces (session 19 lead fix, see below). Night Low: foreground road and car read almost black (no planar mirror on Low, by preset design). |
-| Maslak | PASS | PASS | PASS | not reviewed | Sunset road now reads as asphalt on High and Low. |
+| City 01 (Arden Bay) | PASS | PASS | PASS | FAIL (foreground road near black) | Blade signs now carry their lettering on both faces (session 19 lead fix, see below). Night Low (revision 5): the sheen barely changes the frame; the foreground road and the area under the car still read near black, which is the original FAIL reason. Sheen 1.1 only adds square tile patches. Needs lamp light on the road (not a shader-only fix). |
+| Maslak | PASS | PASS | PASS | PASS (dark, borderline) | Sunset road now reads as asphalt on High and Low. Night Low (revision 5 frame): crosswalk, lane lines and wet streaks are readable; the near foreground is still very dark. |
 | Bogaz (Ortakoy Sahil) | PASS | PASS | PASS | PASS | Night sky is dusk blue with cloud, bridge lights read as lit strands, sunset road is asphalt, Low sea and road read. |
-| Galata (Karakoy) | PASS | PASS | PASS | not re-captured | The blade at the left edge now shows NAR MEYHANE in every hour. Cobbles PASS (warm, textured, far moire gone). Night Low was a FAIL only for the blade slab; not re-captured after the fix. |
+| Galata (Karakoy) | PASS | PASS | PASS | PASS | The blade at the left edge now shows NAR MEYHANE in every hour. Cobbles PASS (warm, textured, far moire gone). Night Low (revision 5 frame): road is warm lit cobble, readable. This is the paving shader, not wet_asphalt, so the sheen did not cause this PASS. |
 
 **Session 19 lead fix, blade sign backs:** `CityBuilder._print_blade_back` adds the neon lettering of every `prop_sign_blade_*`
 (near and LOD1) a second time, turned 180 degrees about the vertical axis, so it reads the right way round from the other side.
@@ -79,3 +79,23 @@ Per-pixel cost is not measured: the window shader gained one hash and a multiply
 - After, Low chase frames (12): `evidence/screens/city_tod/low/`
 - Before: High `evidence/screens/city_tod/before/`, Low `evidence/screens/city_tod/before_low/`, facade `before_facade/`
 - Captures: `tod_tracks` with `--preset=high --facade` and `--preset=low`; `after/city_sunset_*.jpg` is the earlier lead fix pair.
+
+## Revision 4 (materials-lighting lane, 2026-11-30): Low night road
+
+Root cause: on Low the planar mirror is off, and the night road is wet-darkened (albedo x0.3), so only headlights and lamp pools
+lit it. Fix: `wet_asphalt.gdshader` gained `sheen_strength` / `sheen_color`, a cheap fake sky sheen in EMISSION used only when
+`planar_enabled` is off (no texture read, no light, no draw call). `TimeOfDay.road_sheen` = 0.6 at night, 0 at day and sunset
+(set absolutely every hour). Two earlier strengths were rejected after looking: 0.9 and 1.8 with a saturated blue colour read
+as blue plastic with square patches. Final: neutral cool grey-blue, soft noise, grazing-angle weighted.
+Frames (Low, desktop RTX 5060 Ti): before `evidence/screens/mat_light/low_before_night_nosheen/` (same build, `-- --sheen=0`),
+after `evidence/screens/mat_light/low_after/sdef/`.
+Revision 5 (review fix): all four night Low frames retaken with the final shader, `evidence/screens/mat_light/fix/s06/`
+(sheen 0.6), plus City/Maslak/Bogaz at sheen 1.1 in `fix/s11/`. Verdicts: City FAIL (foreground still near black; sheen 1.1 adds
+square tile patches, not light, so 0.6 stays). Maslak PASS borderline (markings readable, foreground very dark). Galata PASS
+from cobbles (paving shader, not affected by the sheen). Bogaz PASS: lamp reflections light the road and markings read; this
+is the first Bogaz frame taken with the final shader. The earlier "City, Maslak, Galata PASS" was a lowered bar and is withdrawn
+for City. Remaining City fix: lamp pools on the Low road (a light or baked decal), outside this lane's shader scope.
+Day and sunset Low: shader branch is off (strength 0), frames in `low_after/sdef/` unchanged in look. High: not recaptured;
+High night keeps the planar mirror (sheen branch inactive), so the High frames above stand. Not done in this lane: new CC0
+texture downloads, a PBR rework of the other surfaces, and High before/after captures (GPU queue shared by 7 lanes).
+Test: `test_road_sheen.gd`.

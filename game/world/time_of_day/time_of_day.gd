@@ -88,6 +88,7 @@ var road_puddles: float = 1.0
 var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
 var road_normal: float = 1.0  ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
+var road_sheen: float = 0.6 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -198,6 +199,7 @@ func _make_day() -> void:
 	impostor_lift = 0.0
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
+	road_sheen = 0.0
 	wall_wet = 0.1
 	road_mirror = false
 	rain = false
@@ -265,6 +267,7 @@ func _make_sunset() -> void:
 	road_wetness = 0.25  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
 	road_puddles = 0.15
 	impostor_lift = 0.14
+	road_sheen = 0.0
 	road_normal = 0.1  # (0.3 still rippled on Low, where no shadow breaks the grazing sun) # the normal ripple is not scaled by wetness: it rippled the whole road under the 6 degree sun
 	wall_wet = 0.35
 	road_mirror = false  # the planar mirror turned the whole road into a pink sky channel and broke the primitive budget
@@ -502,6 +505,7 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "puddle_level", road_puddles)
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				sm.set_shader_parameter("normal_strength", road_normal)
+				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen))
 				_scale_tint(sm, "tint", road_brightness)
 				_scale_param(sm, "specular_scale", std_specular)
 			PAVING_SHADER:
@@ -575,6 +579,14 @@ func _base_param(sm: ShaderMaterial, param: String) -> Variant:
 	if not sm.has_meta(key):
 		sm.set_meta(key, {"v": sm.get_shader_parameter(param)})  # boxed: set_meta(null) would erase the key
 	return (sm.get_meta(key) as Dictionary)["v"]
+
+
+## Capture tuning only: `-- --sheen=0` gives the before frames of CITY_TOD_AUDIT.md, other values try a strength.
+static func _sheen_arg(default_value: float) -> float:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--sheen="):
+			return float(a.trim_prefix("--sheen="))
+	return default_value
 
 
 func _scale_param(sm: ShaderMaterial, param: String, factor: float) -> void:

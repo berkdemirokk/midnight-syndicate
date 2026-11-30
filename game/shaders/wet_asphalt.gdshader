@@ -47,6 +47,11 @@ uniform float ao_strength : hint_range(0.0, 1.0) = 0.8;
 // tilted texel and a dry road read as a rippled orange water sheet (CITY_TOD_AUDIT.md).
 uniform float normal_strength : hint_range(0.0, 1.0) = 1.0;
 
+// Cheap stand-in for the planar mirror (Low preset, night): a cool dusk-sky sheen in patches, strongest at grazing angles.
+// No light, no texture read: the Low road reads as wet asphalt instead of black. 0 = off. Set by TimeOfDay.road_sheen.
+uniform float sheen_strength : hint_range(0.0, 2.0) = 0.0;
+uniform vec3 sheen_color : source_color = vec3(0.18, 0.22, 0.30);
+
 varying vec3 world_pos;
 
 // Cheap 2D hash, no sin(): stable on Mobile GPUs.
@@ -204,5 +209,12 @@ void fragment() {
 		// The whole wet road reflects, puddles most. Dry road: nothing.
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
 		EMISSION = refl * fres * amount * reflection_strength * ao;
+	} else if (sheen_strength > 0.0) {
+		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
+		float f2 = 0.25 + 0.75 * pow(1.0 - ndv2, 3.0);
+		// soft broad variation (the hard wet_noise threshold drew visible square patches here)
+		float patchy = 0.7 + 0.3 * vnoise(wp / 5.0) + 0.15 * (vnoise(wp * 0.9) - 0.5);
+		// a dry night road keeps half of it: it still reflects the lit sky a little
+		EMISSION = sheen_color * sheen_strength * f2 * patchy * (0.5 + 0.5 * wetness) * ao;
 	}
 }
