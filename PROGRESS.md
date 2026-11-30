@@ -580,3 +580,17 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   Left: stuck/teleport clusters on istanbul_championship, bogaz_rush, maslak_master (cause not traced).
 - CI fix 94e4e5c2: test_career2 knows the Galata side chapter.
 - Full suite on a fresh profile: `== 739 tests, 0 failed ==` on 94e4e5c2 and `== 744 tests, 0 failed ==` on 8c965545 (after the playthrough merge).
+
+## Stuck and teleport resets on Bogaz (2026-11-30)
+- Cause measured with the new `career_bot.gd --telemetry` (per-frame steer, brake, yaw, body slip, lane target, traffic;
+  hit and spin log with what is within 5 m): the resets were the end of crashes at 120-220 km/h. The pursuit steer assumed a
+  bicycle model (the cars make 0.3-0.55 of its yaw rate at speed), the slide rule braked in lane changes, corners were planned
+  at the grip limit, and the pack followed and passed at gaps that are 0.03 s at 200 km/h. Details and the table in
+  docs/design/CAREER_PLAYTHROUGH.md "Defects fixed".
+- Fixes in shared code: `ai_driver.gd` (learned yaw gain, front-slip steer limit, slip-angle slide rule, lane target rate limit,
+  lane-error speed governor, brake cut at cornering load, speed-scaled follow gap and side clearance, earlier pass with queue
+  braking until the gap exists, reverse that steers toward the line) and `Track.lateral_accel_limit` 9.5 -> 8.5. Player car
+  physics (`arcade_car.gd`) not touched.
+- Result, `noctra_sable`, bot skills 0.97 and 1.0, headless: stuck + teleports on bogaz_rush, bogaz_final,
+  istanbul_championship 67 -> 4 over 6 races (94 % fewer). Not fixed: maslak_master (7/7 -> 8/4, five cars leave the road at
+  s 530 at 135-148 km/h against a 121 km/h corner target).

@@ -16,7 +16,7 @@ const LINE_SMOOTH: int = 2  ## samples either side averaged before the line offs
 
 @export var width: float = 14.0  ## drivable width in m; AI lane offsets stay inside it
 @export var sample_spacing: float = 4.0  ## m between line samples
-@export var lateral_accel_limit: float = 9.5  ## m/s^2 allowed in corners: v = sqrt(a * r)
+@export var lateral_accel_limit: float = 8.5  ## m/s^2 allowed in corners: v = sqrt(a * r). Was 9.5: at 9.5 the AI drove the bends at the grip limit, ran wide and spun (docs/design/CAREER_PLAYTHROUGH.md defect 1); 7.5 slowed the solo test lap past its 5 % pace limit
 @export var max_speed: float = 70.0  ## m/s, cap of the speed profile
 @export var brake_decel: float = 11.0  ## m/s^2 that the backward pass assumes for braking
 @export var accel_limit: float = 9.0  ## m/s^2 that the forward pass assumes for acceleration

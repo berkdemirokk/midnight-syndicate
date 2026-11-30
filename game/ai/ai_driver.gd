@@ -24,6 +24,15 @@ const AI_PHYSICS_PRIORITY: int = -1  ## runs before ArcadeCar (priority 0) so th
 const SIDE_NONE: int = 0  ## pass side when no pass is under way (-1 = left, +1 = right)
 const SIDE_BEHIND_M: float = 8.0  ## m, a car this far behind us on the target side can still come alongside
 const CORNER_BRAKE_MS: float = 1.0  ## m/s below the current speed that counts as braking into a corner
+const GRAVITY_MS2: float = 9.81
+const REVERSE_STEER_DEG: float = 40.0  ## deg of heading error at which the reverse steering is full
+const LANE_SLACK_MIN: float = 0.6  ## lowest speed factor from the lane error
+const SLIDE_MIN_SPEED_MS: float = 8.0  ## m/s, body slip is measured against at least this speed (a crawl against a wall has no slip angle)
+const SLIP_LIMIT_MIN_MS: float = 3.0  ## m/s, no front slip limit below this
+const YAW_GAIN_MIN: float = 0.25  ## lowest learned yaw gain (steer is divided by it)
+const YAW_GAIN_TAU: float = 1.5  ## s, smoothing of the learned yaw gain
+const YAW_GAIN_MIN_MS: float = 12.0  ## m/s, no learning below this speed
+const YAW_GAIN_MIN_RATE: float = 0.05  ## rad/s, the bicycle-model yaw rate must be this large to learn from
 const CORNER_SAMPLE_M: float = 10.0  ## m, spacing of the curvature samples ahead
 
 class NearCar extends RefCounted:
@@ -52,12 +61,14 @@ class NearCar extends RefCounted:
 @export var shift_stop_curvature: float = 0.008  ## 1/m (radius 125 m): a lane pass starts and continues only while the road in the overtake zone ahead (overtake_range + side_long_range) is gentler than this
 @export var kerb_margin: float = 1.5  ## m: a pass whose target offset is this close to a kerb is refused
 @export var overtake_range: float = 20.0  ## m, a slower car this close ahead in our lane is passed
+@export var pass_lead_s: float = 2.5  ## s of closing time: a pass starts this early on a car we are catching, when that is further than overtake_range (needs sense_range to match)
 @export var overtake_shift: float = 2.5  ## m lane shift to pass
 @export var shift_rate: float = 1.5  ## m/s that the lane shift moves
 @export var car_width: float = 1.9  ## m, body width: two cars overlap laterally within this plus lane_margin
 @export var car_length: float = 4.6  ## m, bumper to bumper gap = centre gap minus this
-@export var sense_range: float = 30.0  ## m along the line: cars this close are sensed (sensing list)
+@export var sense_range: float = 45.0  ## m along the line: cars this close are sensed (sensing list)
 @export var lane_margin: float = 0.6  ## m, lateral overlap margin for a car ahead in our lane
+@export var side_clearance_per_ms: float = 0.015  ## m of extra body gap per m/s of own speed: a car wanders ~0.5 m laterally at 200 km/h and side-by-side contacts started pile-ups
 @export var side_clearance: float = 0.8  ## m, lateral clearance kept from a car alongside (body gap)
 @export var side_long_range: float = 7.0  ## m, a car this close along the track counts as alongside (overlaps longitudinally)
 @export var follow_decel: float = 4.0  ## m/s^2, braking that stops short of a car ahead in our lane: the brake needed for the closing speed over the bumper gap, at this deceleration = full brake
@@ -82,6 +93,7 @@ class NearCar extends RefCounted:
 @export var reset_yaw_deg: float = 40.0  ## heading error still above this after a reverse: teleport back onto the line
 @export var follow_range: float = 18.0  ## m, a slower car this close ahead in our lane caps our speed
 @export var follow_gap: float = 6.0  ## m, the gap at which we match the speed of the car ahead
+@export var follow_time_s: float = 0.3  ## s of own speed added to follow_gap and follow_range for a rival ahead (not for traffic)
 @export var follow_gain: float = 0.6  ## m/s allowed per m of gap beyond follow_gap
 @export var reset_height: float = 0.47  ## car origin height used when placing it back on the line
 @export var reset_advance_m: float = 4.0  ## a reset lands this far ahead of where the car was stuck
@@ -89,9 +101,14 @@ class NearCar extends RefCounted:
 @export var reset_probe_step_m: float = 8.0  ## if the spot is taken, try this much further ahead
 @export var reset_probe_tries: int = 6
 @export var repeat_stuck_m: float = 15.0  ## a new stuck event this close to the last one skips the reverse attempt
-@export var slide_lift_ms: float = 2.5  ## m/s sideways speed across the track where the throttle starts to ease off (sliding)
-@export var slide_cut_ms: float = 4.0  ## m/s sideways speed at which the throttle is fully lifted; ramps in between (no step)
-@export var slide_brake_gain: float = 0.15  ## brake per m/s of sideways speed above slide_lift_ms (full brake at about 9 m/s)
+@export var brake_corner_cut: float = 0.6  ## share of the brake taken away at full cornering load (yaw rate x speed against the front grip)
+@export var lane_slack_m: float = 1.0  ## m off the lane target above which the target speed starts to drop
+@export var lane_slack_gain: float = 0.12  ## fraction of target speed lost per m off the lane beyond lane_slack_m
+@export var lane_rate_ms: float = 2.5  ## m/s, fastest move of the lane target the steering follows (the clamps and releases jump)
+@export var front_slip_limit: float = 0.7  ## x the car's peak slip angle: the steer is cut so the front tyres are not asked for more. 0 = off
+@export var slide_lift_deg: float = 5.0  ## deg of body slip angle (velocity vs the car's own heading) where the throttle starts to ease off (sliding). Tyre peak is about 8 deg: ordinary cornering and lane changes stay below it
+@export var slide_cut_deg: float = 9.0  ## deg of body slip at which the throttle is fully lifted; ramps in between (no step)
+@export var slide_brake_gain: float = 0.08  ## brake per deg of body slip above slide_lift_deg (full brake at about 17 deg)
 @export var bend_bias_start: float = 0.006  ## 1/m: tighter bends than this start to move the lane to the inside
 @export var bend_bias_full: float = 0.0075  ## 1/m: the inside bias reaches bend_bias_m at this curvature
 @export var bend_bias_m: float = 1.5  ## m: inside lane bias in a tight bend, so a car that runs wide still has room to the kerb
@@ -105,7 +122,9 @@ class NearCar extends RefCounted:
 @export var obstacle_gap: float = 11.0  ## m, centre gap to a traffic car at which the approach is down to obstacle_creep_ms (follow_gap is for rivals, who move on)
 @export var obstacle_creep_ms: float = 5.0  ## m/s, slowest speed kept toward a traffic car in our lane (above TrafficCar.HIT_MIN_SPEED, so a touch frees it)
 
+var _lane_f: float = NAN  ## the lane target after the rate limit (NAN = not started)
 var stuck_count: int = 0  ## recovery starts so far
+var _yaw_gain: float = 1.0  ## smoothed ratio of the yaw rate the car makes to the bicycle-model rate for its wheel angle (1 = neutral, below 1 = understeer)
 
 var _track: Track
 var _car: ArcadeCar
@@ -168,6 +187,7 @@ func setup(track: Track) -> void:
 	rng.seed = noise_seed
 	_phase = PackedFloat32Array([rng.randf() * TAU, rng.randf() * TAU])
 	_last_s = -1.0
+	_lane_f = NAN
 	_shift = 0.0
 	_mode = Mode.RACE
 	_idle_t = 0.0
@@ -274,6 +294,7 @@ func _physics_process(delta: float) -> void:
 		_tick_reverse(delta)
 		return
 	var v: float = maxf(_car.forward_speed, 0.0)
+	_learn_yaw_gain(v, delta)
 	_lat_me = _lateral_at(pos, s)
 	_race_m += _wrap_signed(s - _race_s_prev)
 	_race_s_prev = s
@@ -285,6 +306,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		lane = lane_offset + _shift + _line_base(s, v)
 	lane = _clamp_lane(lane)
+	# The clamps and the lane release jump by metres in one tick; a step in the target at 200 km/h saturated the steer
+	# and the car overshot. The steering follows the lane at lane_rate_ms at most.
+	_lane_f = lane if is_nan(_lane_f) else move_toward(_lane_f, lane, lane_rate_ms * delta)
+	lane = _lane_f
 	_lane_cmd = lane
 	_drive(pos, s, v, lane)
 
@@ -297,7 +322,6 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var o: float = s + _look_ahead(v)
 	var c: Vector3 = _track.get_point_at(o)
 	var t: Vector3 = _track.get_tangent_at(o)
-	var tg: Vector3 = _track.get_tangent_at(s)
 	var target: Vector3 = c + Vector3(-t.z, 0.0, t.x) * lane
 	var b: Basis = _car.global_transform.basis
 	var fwd: Vector3 = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
@@ -309,12 +333,16 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var ld2: float = maxf(lx * lx + lz * lz, MIN_LOOK_AHEAD_SQ)
 	var wheel_rad: float = atan(2.0 * spec.wheelbase * lx / ld2)
 	var lock_deg: float = lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, clampf(v / top_ms, 0.0, 1.0))
-	var steer: float = clampf(wheel_rad / deg_to_rad(lock_deg), -1.0, 1.0)
+	var steer: float = clampf(wheel_rad / deg_to_rad(lock_deg) / _yaw_gain, -1.0, 1.0)
 	steer = clampf(steer + steer_noise * _noise(NOISE_STEER), -1.0, 1.0)
+	steer = _limit_front_slip(steer, v, lock_deg)
 	# Speed: target speed read a little ahead, scaled by skill, rubber band and braking-point noise.
 	var ahead: float = s + clampf(target_look_ahead_time * v, 0.0, target_look_ahead_max)
 	var want: float = minf(_target_speed(s), _target_speed(ahead)) * skill * get_rubber_band()
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
+	# Off the lane by more than lane_slack_m: a car at the grip limit in a bend has nothing left to steer back with, and
+	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
+	want *= clampf(1.0 - lane_slack_gain * (absf(_lat_me - lane) - lane_slack_m), LANE_SLACK_MIN, 1.0)
 	var cap: float = _traffic_cap(v)
 	_held = cap < want and not _cap_obstacle
 	want = minf(want, cap)
@@ -322,17 +350,22 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var err: float = want - v
 	inp.steer = steer
 	inp.handbrake = false
-	var lat_v: float = _car.linear_velocity.dot(Vector3(-tg.z, 0.0, tg.x))
+	# Body slip, not speed across the track: a lane change or a bend crosses the track at speed while the car grips,
+	# and braking in it (measured at 200 km/h) unloaded the rear and spun the car.
+	var slip_deg: float = rad_to_deg(atan2(absf(_car.linear_velocity.dot(b.x)), maxf(absf(_car.forward_speed), SLIDE_MIN_SPEED_MS)))
 	if err >= 0.0:
 		inp.throttle = clampf(err * throttle_gain, 0.0, 1.0)
 		inp.brake = 0.0
-		var ease: float = clampf((slide_cut_ms - absf(lat_v)) / maxf(slide_cut_ms - slide_lift_ms, 0.01), 0.0, 1.0)
+		var ease: float = clampf((slide_cut_deg - slip_deg) / maxf(slide_cut_deg - slide_lift_deg, 0.01), 0.0, 1.0)
 		inp.throttle *= ease
 	else:
 		inp.throttle = 0.0
 		inp.brake = clampf(-err * brake_gain, 0.0, 1.0)
+	# Cornering uses the grip braking would need: a hard brake in a bend at 40 m/s ran the car wide into the oncoming lane.
+	var corner_use: float = clampf(absf(v * _car.angular_velocity.y) / (spec.grip_front * GRAVITY_MS2), 0.0, 1.0)
+	inp.brake *= 1.0 - brake_corner_cut * corner_use
 	# Sliding sideways: brake too, so the tyres get back the grip the lateral slide is using.
-	inp.brake = maxf(inp.brake, clampf((absf(lat_v) - slide_lift_ms) * slide_brake_gain, 0.0, 1.0))
+	inp.brake = maxf(inp.brake, clampf((slip_deg - slide_lift_deg) * slide_brake_gain, 0.0, 1.0))
 	# Closing on the car ahead: brake for the closing speed, not only toward its speed (no throttle while doing so).
 	if _follow_brake > 0.0:
 		inp.brake = maxf(inp.brake, clampf(_follow_brake, 0.0, 1.0))
@@ -342,6 +375,34 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	# No nitro while a slower car is in follow range: it would arrive too fast to pass it cleanly.
 	var fast_enough: bool = _car.nitro_active or _car.speed_kmh >= nitro_min_start_kmh
 	inp.nitro = err > nitro_min_gap_ms and charged and fast_enough and is_inf(cap) and _straight_ahead(s)
+
+
+## The pursuit steer assumes the bicycle model: yaw rate = v * tan(wheel angle) / wheelbase. Tyres give less at speed (a
+## measured 0.3 at 150 km/h), so the line drifted 3 m wide on a gentle bend and the late correction spun the car.
+## Learns the ratio from the car's own wheel angle and yaw rate while it grips (slowly, so a transient does not move it).
+func _learn_yaw_gain(v: float, delta: float) -> void:
+	if _car.grounded_wheels < 3 or _car.is_drifting or v < YAW_GAIN_MIN_MS:
+		return
+	var model: float = v * tan(_car.steer_angle_rad) / _car.spec.wheelbase
+	var made: float = -_car.angular_velocity.y  # positive = turning right, like the wheel angle
+	if absf(model) < YAW_GAIN_MIN_RATE or model * made <= 0.0:
+		return
+	_yaw_gain = lerpf(_yaw_gain, clampf(made / model, YAW_GAIN_MIN, 1.0), clampf(delta / YAW_GAIN_TAU, 0.0, 1.0))
+
+
+## Steering that the front tyres can use: the wheel stays within front_slip_limit * peak slip of where the front axle is
+## heading. Beyond the peak the tyre pushes instead of turning, the pursuit asks for more, the car then snaps back:
+## measured as a +-30 deg heading swing every 40 m at 100 km/h. Past the limit this also counter-steers a slide.
+func _limit_front_slip(steer: float, v: float, lock_deg: float) -> float:
+	if v < SLIP_LIMIT_MIN_MS or front_slip_limit <= 0.0:
+		return steer
+	var spec: CarSpec = _car.spec
+	var b: Basis = _car.global_transform.basis
+	var front_vy: float = _car.linear_velocity.dot(b.x) - spec.wheelbase * (1.0 - spec.weight_front) * _car.angular_velocity.y
+	var heading: float = atan2(front_vy, maxf(_car.forward_speed, 1.0))  # where the front axle moves, + = right
+	var limit: float = deg_to_rad(spec.peak_slip_deg * front_slip_limit)
+	var lock: float = deg_to_rad(maxf(lock_deg, 0.1))
+	return clampf(steer, (heading - limit) / lock, (heading + limit) / lock)
 
 
 func _look_ahead(v: float) -> float:
@@ -365,7 +426,10 @@ func _tick_reverse(delta: float) -> void:
 	var inp: VehicleInput = _car.input
 	inp.throttle = 0.0
 	inp.brake = 1.0
-	inp.steer = 0.0
+	# Back out turning the nose toward the line (a reversing car turns the other way round), so the car faces along it
+	# when it is free and the check below does not end in a teleport.
+	var line_s: float = _track.get_progress(_car.global_position, _last_s)
+	inp.steer = -clampf(_heading_signed_deg(line_s) / REVERSE_STEER_DEG, -1.0, 1.0)
 	inp.handbrake = false
 	inp.nitro = false
 	if _mode_t < reverse_time:
@@ -377,8 +441,17 @@ func _tick_reverse(delta: float) -> void:
 	if not free:
 		_reset_to_line()  # last resort: teleport back onto the line
 	_mode = Mode.RACE
+	_lane_f = NAN
 	_idle_t = 0.0
 	_anchor_s = -1.0
+
+
+## Heading of the car against the line in degrees, + = nose to the left of the line's direction.
+func _heading_signed_deg(s: float) -> float:
+	var b: Basis = _car.global_transform.basis
+	var fwd: Vector3 = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
+	var t: Vector3 = _track.get_tangent_at(s).normalized()
+	return rad_to_deg(atan2(fwd.x * t.z - fwd.z * t.x, fwd.dot(t)))
 
 
 func _heading_error_deg(s: float) -> float:
@@ -413,6 +486,7 @@ func _reset_to_line() -> bool:
 	_shift = 0.0
 	_car.reset_to(Transform3D(Basis(rgt, Vector3.UP, -t), c + Vector3.UP * reset_height))
 	_last_s = s
+	_lane_f = NAN
 	return true
 
 
@@ -502,9 +576,14 @@ func _traffic_cap(v: float) -> float:
 		if n.along <= 0.0 or absf(n.dl) >= band_n:
 			continue
 		var passable: bool = _pass_ok and _pick_side(n.car, n.dl) != SIDE_NONE
+		# A pass only answers the car ahead once the lateral gap is there: at 15 m/s closing the shift (1.5 m/s) has not
+		# opened it, and the rear-end at 150+ km/h was the commonest start of a pile-up. Until then brake as for a queue.
+		if passable and _pass_side == SIDE_NONE and absf(n.dl) + minf(shift_rate * n.ttc, overtake_shift) < car_width + lane_margin:
+			passable = false
 		var cap: float = INF
-		if n.along <= follow_range:
-			cap = maxf(n.speed, 0.0) + follow_gain * (n.along - (obstacle_gap if n.obstacle else follow_gap))
+		var headway: float = 0.0 if n.obstacle else follow_time_s * v  # a gap that is 0.03 s at 200 km/h touches on any speed wobble
+		if n.along <= follow_range + headway:
+			cap = maxf(n.speed, 0.0) + follow_gain * (n.along - (obstacle_gap if n.obstacle else follow_gap + headway))
 		if n.ttc < ttc_brake and not passable:
 			cap = minf(cap, maxf(n.speed, 0.0))
 		# Never a full stop for traffic: it stops for us too (TrafficSystem), and two stopped cars nose to nose
@@ -539,7 +618,7 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			# Traffic is slower than the lap wants, not only slower than we are now: without this a rival that has
 			# slowed down to a traffic car's speed (or stopped behind it) would never pull out.
 			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle else v) - 1.0
-			if n.along < overtake_range and slower:
+			if n.along < maxf(overtake_range, pass_lead_s * maxf(v - n.speed, 0.0)) and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:
 					_pass_side = side
@@ -643,7 +722,7 @@ func _side_passable(side: int, anchor: float, blocker: Node3D) -> bool:
 ## car_width + side_clearance to the target offset, within the manoeuvre window (behind to ahead).
 func _side_free(side: int, anchor: float, exclude: Node3D) -> bool:
 	var target: float = anchor + float(side) * overtake_shift
-	var need: float = car_width + side_clearance
+	var need: float = car_width + _clearance()
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
 		if n.car == exclude:
@@ -657,8 +736,12 @@ func _side_free(side: int, anchor: float, exclude: Node3D) -> bool:
 
 ## Lane target kept clear of cars alongside: never steer toward a car that overlaps longitudinally, and keep
 ## side_clearance from it. Then the kerb limit (edge_margin inside the kerb line).
+func _clearance() -> float:
+	return side_clearance + side_clearance_per_ms * maxf(_car.forward_speed, 0.0)
+
+
 func _clamp_lane(lane: float) -> float:
-	var need: float = car_width + side_clearance
+	var need: float = car_width + _clearance()
 	var lo: float = -INF
 	var hi: float = INF
 	for i: int in _near_n:
