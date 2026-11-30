@@ -8,26 +8,26 @@
   "name": "noctra_titan_rear34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 44,
-    "draw_calls_min": 44,
+    "draw_calls": 43,
+    "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 907.4,
-    "frame_ms_avg": 1.102,
-    "frame_ms_p95": 1.263,
-    "frame_ms_p99": 1.294,
+    "fps": 653.033,
+    "frame_ms_avg": 1.531,
+    "frame_ms_p95": 4.491,
+    "frame_ms_p99": 7.596,
     "frames": 60,
-    "objects": 44,
+    "objects": 43,
     "os": "Windows",
-    "primitives": 135284,
+    "primitives": 135286,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.846,
+    "video_mem_mb": 500.258,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_titan_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/noctra_titan_rear34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -11,10 +11,10 @@
     "draw_calls": 43,
     "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 752.984,
-    "frame_ms_avg": 1.328,
-    "frame_ms_p95": 1.476,
-    "frame_ms_p99": 1.514,
+    "fps": 565.275,
+    "frame_ms_avg": 1.769,
+    "frame_ms_p95": 5.198,
+    "frame_ms_p99": 10.373,
     "frames": 60,
     "objects": 43,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/kestrel_lynx_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/kestrel_lynx_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

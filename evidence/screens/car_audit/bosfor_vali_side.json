@@ -11,10 +11,10 @@
     "draw_calls": 39,
     "draw_calls_min": 39,
     "driver": "vulkan",
-    "fps": 932.415,
-    "frame_ms_avg": 1.072,
-    "frame_ms_p95": 1.234,
-    "frame_ms_p99": 1.269,
+    "fps": 293.907,
+    "frame_ms_avg": 3.402,
+    "frame_ms_p95": 7.467,
+    "frame_ms_p99": 11.621,
     "frames": 60,
     "objects": 39,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/bosfor_vali_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/bosfor_vali_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

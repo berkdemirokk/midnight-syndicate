@@ -8,26 +8,26 @@
   "name": "noctra_regent_front34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 45,
-    "draw_calls_min": 45,
+    "draw_calls": 43,
+    "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 1077.915,
-    "frame_ms_avg": 0.928,
-    "frame_ms_p95": 0.983,
-    "frame_ms_p99": 1.11,
+    "fps": 976.356,
+    "frame_ms_avg": 1.024,
+    "frame_ms_p95": 0.997,
+    "frame_ms_p99": 4.065,
     "frames": 60,
-    "objects": 45,
+    "objects": 43,
     "os": "Windows",
     "primitives": 89898,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 470.992,
+    "video_mem_mb": 471.192,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_regent_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/noctra_regent_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

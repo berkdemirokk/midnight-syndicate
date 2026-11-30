@@ -11,10 +11,10 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 915.513,
-    "frame_ms_avg": 1.092,
-    "frame_ms_p95": 1.227,
-    "frame_ms_p99": 1.278,
+    "fps": 787.164,
+    "frame_ms_avg": 1.27,
+    "frame_ms_p95": 3.322,
+    "frame_ms_p99": 4.252,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/bosfor_yildirim_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/bosfor_yildirim_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

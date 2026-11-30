@@ -11,10 +11,10 @@
     "draw_calls": 39,
     "draw_calls_min": 39,
     "driver": "vulkan",
-    "fps": 934.871,
-    "frame_ms_avg": 1.07,
-    "frame_ms_p95": 1.226,
-    "frame_ms_p99": 1.257,
+    "fps": 659.681,
+    "frame_ms_avg": 1.516,
+    "frame_ms_p95": 5.098,
+    "frame_ms_p99": 9.441,
     "frames": 60,
     "objects": 39,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/atmaca_modified_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/atmaca_modified_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -11,10 +11,10 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 816.427,
-    "frame_ms_avg": 1.225,
-    "frame_ms_p95": 1.362,
-    "frame_ms_p99": 1.417,
+    "fps": 645.856,
+    "frame_ms_avg": 1.548,
+    "frame_ms_p95": 3.97,
+    "frame_ms_p99": 7.858,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/arden_ramjet_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/arden_ramjet_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

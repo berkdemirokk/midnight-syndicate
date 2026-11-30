@@ -11,10 +11,10 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1456.311,
-    "frame_ms_avg": 0.687,
-    "frame_ms_p95": 0.73,
-    "frame_ms_p99": 0.904,
+    "fps": 1207.365,
+    "frame_ms_avg": 0.828,
+    "frame_ms_p95": 0.767,
+    "frame_ms_p99": 8.887,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/kestrel_vanta_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/kestrel_vanta_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

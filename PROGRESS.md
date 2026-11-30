@@ -650,3 +650,36 @@ Quality gate: 72/100, first gate (80) FAIL. Per-row evidence in QUALITY_GATE_REP
 - Not merged: AI round 4 (no gain: 0.627 stuck per race) and round 5 (stopped on the owner's call, unfinished); hitches
   (measured 851 compiles after GO, warm-up unmeasured, stopped). Owner: no more heavy work after this.
 - Quality gate 75/100, first gate FAIL.
+
+## Session 19 - final delivery sprint (2026-11-30)
+Directive: "STREET EMPIRE - FINAL AAA DELIVERY SPRINT" (replaces the earlier stop). Four Sonnet lanes in their own worktrees
+(workflow wf_a2e97e71-58d), each with an independent review and a fix pass, all merged into the PR branch:
+- Garage and cars (9a1ca13a): phone garage car 48.8 -> 55.4 % of the width (slimmer right panel, wider camera band); titan
+  and regent plate quad folded into the trim, 21 -> 19 draws; red platform glow. Lead check on the final build: audit metric
+  (worst of 4 angles minus empty stage) 30/30 at 20 draws or fewer.
+- City (da40ceaa): sunset road normal scaled per hour, night sky lifted, Galata cobbles (warm albedo, low normal, anisotropic),
+  facade bay and window variety, far impostor towers no longer pure black, sign slab not black. `CITY_TOD_AUDIT.md`: Bogaz
+  4/4 and Maslak 3/3 PASS, City 1/4, Galata 0/4 (blank back of the blade signs floats as a slab).
+- Hitches (f8c47d0d): `RaceWarmup` flies the route behind a black card before GO with a ghost rig of car lamps. Post-GO
+  compiles Bogaz 861-868 -> 337-354, City 770 -> 289 (-60 to -62 %, target -95 % FAIL); countdown +1.4 to +1.6 s. Review
+  found vsync/fps cap not restored on an early free or restart; fixed with `_exit_tree` and test_race_warmup.
+- Career AI (22f19dc6): bot-only player autopilot lane-slack lag (`career_bot.gd` PLAYER_AI; rivals unchanged), drift
+  technique rework. The lane first raised the boss skills; the review flagged it and the fix pass put them back to the owner
+  values (0.92/0.93/0.94).
+- 80-race protocol on the final build (`evidence/playthrough/career_bot_s19.json`, fresh profile, --skill=0.97, 84 races):
+  0 script errors; stuck 0.56 per race (-86.9 %, FAIL); 6 m teleports 0.131 per race (-92.6 %, FAIL; -95.2 % in S18);
+  `wharf_endurance`, `drift_harbour`, `maslak_duel` pass; `drift_bogaz` (best 699) and `maslak_elite` (new) blocked (B20).
+- Release: Windows ZIP `game/export/StreetEmpire_RC_2026-11-30c_win64.zip` (401 MB, sha256 F20A336A803D..., not in git,
+  not launched: B9). iOS dry export with a temporary Team ID (reverted): Xcode project, pack and PrivacyInfo in `build/ios/`.
+  60 s gameplay: `docs/release/gameplay_60s_city_night.mp4` (58 s, 1080p30, harness, not in git; contact sheet in git).
+  Store screenshots: 28 of 32 regenerated from the final build; EN `02_ortakoy_night` and `07_career` are older (B21).
+  30-car `car_audit` re-run, all four angles looked at, no broken car seen.
+- Lead housekeeping: killed 4 orphan captures (172 min past their timeout) and one hung retry.
+- CI full suite green on 22f19dc6 (runs 46468084475, 46468069220). Quality gate 81/100, first gate PASS by one point
+  (desktop evidence only).
+
+### Not done / not verified
+- iPhone: NOT RUN (no device). Desktop numbers only.
+- Owner: trademark search (B18), garage reference images (B19), boss balance (B20), iOS tag and signing, listening test.
+- Blade-sign back faces (City/Galata FAILs), drift_bogaz and maslak_elite, -95 % stuck/teleport/compile targets, two EN
+  store frames.

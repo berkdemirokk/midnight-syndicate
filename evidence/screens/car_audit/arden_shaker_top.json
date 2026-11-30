@@ -11,10 +11,10 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 806.896,
-    "frame_ms_avg": 1.239,
-    "frame_ms_p95": 1.399,
-    "frame_ms_p99": 1.508,
+    "fps": 513.576,
+    "frame_ms_avg": 1.947,
+    "frame_ms_p95": 4.783,
+    "frame_ms_p99": 6.745,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/arden_shaker_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/arden_shaker_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

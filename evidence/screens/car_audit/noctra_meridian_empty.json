@@ -11,10 +11,10 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1453.207,
-    "frame_ms_avg": 0.688,
-    "frame_ms_p95": 0.777,
-    "frame_ms_p99": 0.849,
+    "fps": 1194.077,
+    "frame_ms_avg": 0.837,
+    "frame_ms_p95": 0.724,
+    "frame_ms_p99": 10.0,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_meridian_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/noctra_meridian_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }
