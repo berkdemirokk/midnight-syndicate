@@ -96,6 +96,12 @@ Machine: Windows 11 dev PC, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x
 user-data folder (cold pipeline cache), `devtools/scenarios/compile_attrib.gd`. Other lanes shared the GPU and CPU during every run.
 Not a phone.
 
+Raw evidence is committed in `evidence/gpu_perf/`: `ca_{old,new}_{nowarm,warm_1..4}.json` (compile attribution, the compile count is
+`frames[-1][2] - spec_at_go`; re-derived from these files: 478, 339, warm-up old 150/194/178/182, warm-up new 153/144/150/154),
+`ca_p60_*` and `ca_q30_*` (perf-mode runs), `soak_sim_new.json` and `leak_probe_12_cycles.txt` (12 races after the cache fix).
+Left out for size: the 13 MB `ca_q30_fixed.json` (a per-frame dump; its summary `ca_q30_fixed2.json` is kept) and the per-material
+class dump `ca_cls_new.json`.
+
 ### Light changes (what moves, what was removed)
 - Player headlights: two SpotLight3D became one centred spot (`Headlights.merged`, same total energy, cone x1.25). Removes the
   "2 spots" pipeline classes on every mesh the beam touches.
@@ -137,6 +143,18 @@ between identical runs, so this PC cannot show a difference between old and new 
 about 30 ms is the 60 FPS cap's frame pacing (a bimodal 9-12 / 15-20 ms pattern; one quiet run shows p95 17.4) while other lanes were
 using the machine, not a compile effect. Frame-time proof of a compile hitch would need a quiet machine or a device with a cold
 cache; neither was available.
+
+### Headlight look, merged spot against two spots (rendered, looked at)
+`devtools/scenarios/headlight_ab.gd` (dark test road, stand-in block, real `Headlights` node, merged against
+`Headlights.diag_two_spots`) and `gameplay_reel.gd --twospots` (real Bogaz night race, chase camera). Images in
+`evidence/screens/headlight_ab/`.
+- From above (`headlight_ab_*_high.png`): both beams reach the same distance and have the same brightness at the bumper. The merged
+  footprint is about 25 percent wider (roughly 560 px against 450 px at its widest, the cone multiplier) and is one smooth teardrop;
+  the two-spot rig is two overlapping lobes with a notch at the front. It is not flatter or hotter, just wider and rounder.
+- Race frame (`race_bogaz_*_chase.png`, the two frames are a fraction of a second apart so the cars differ): on the wet Bogaz road
+  the beam is dominated by the lamp-post reflections and the underglow, and no difference in lane coverage or shading can be seen.
+- Low test view (`headlight_ab_*_low.png`) is almost black in both variants, so it says nothing either way.
+- Verdict: kept the single spot. Not measured: a side by side with oncoming traffic or a tight corner at night.
 
 ### Memory over repeated races (headless, `devtools/soak.gd` sim and the new `leak_probe.gd`)
 - Before: static memory +7.6 MB per 6-car race, monotonic (216 to 271 MB over 8 races, +99 objects); nodes and orphans flat.
