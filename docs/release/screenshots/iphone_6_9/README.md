@@ -13,7 +13,7 @@ The owner approves before upload (RELEASE_CHECKLIST step 26).
 | 04_arden_bay_day.png | same run (city_day) | native |
 | 05_garage.png | `--capture=garage` (overview_2556x1179) | scaled to 2868 wide, cropped to 1320 |
 | 06_galata_sunset.png | the tod_tracks run (galata_sunset) | native |
-| 07_career.png | `--capture=ui_event_select` (iphone_arden_2556x1179) | scaled |
+| 07_career.png | `--capture=ui_event_select` (iphone_arden_2796x1290; EN run 2026-11-30 with `--lang=en`, scaled to 2868 wide, cropped to 1320) | scaled |
 | 08_city_map.png | `--capture=ui_district_map` (iphone_2532x1170) | scaled |
 | 09_results.png | `--capture=evidence_career --only=results --phone --size=2868x1320 --preset=high` (results_first_win): the results screen of a real finished race, the first career race (Ortakoy night) won by the autopilot player on a new profile; rival names are the game's own | native |
 
