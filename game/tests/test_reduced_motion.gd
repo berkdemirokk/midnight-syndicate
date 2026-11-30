@@ -4,11 +4,10 @@ extends "res://tests/test_case.gd"
 
 func test_blur_taps_and_motion_gain() -> void:
 	check(PostFx.blur_taps_for("low", "high") == 0, "low preset has no blur")
-	check(PostFx.blur_taps_for("medium", "high") == 3, "medium preset has 3 taps")
-	check(PostFx.blur_taps_for("high", "high") == 5, "high preset has 5 taps")
-	check(PostFx.blur_taps_for("high", "off") == 0, "reduced motion off removes the blur")
-	check(PostFx.blur_taps_for("high", "low") == 3, "reduced motion low caps the taps at 3")
-	check(PostFx.blur_taps_for("medium", "low") == 3, "low never adds taps")
+	# Speed blur is off on every preset since 2026-11-30 (owner report, ship directive: no artificial motion blur).
+	for preset: String in ["low", "medium", "high"]:
+		for motion: String in ["off", "low", "high"]:
+			check(PostFx.blur_taps_for(preset, motion) == 0, "no speed blur on %s / reduced motion %s" % [preset, motion])
 	check(ChaseCamera.motion_gain("off") == 0.0, "off gives zero shake and kick gain")
 	check(ChaseCamera.motion_gain("low") == 0.5, "low gives half gain")
 	check(ChaseCamera.motion_gain("high") == 1.0, "high gives full gain")
@@ -34,8 +33,8 @@ func test_off_gives_zero_blur_and_high_keeps_it() -> void:
 	Settings.set_reduced_motion("high")
 	fx.set_speed(300.0, false)
 	await frames(60)
-	check(fx.get_blur() > 0.5, "high must keep the blur, got %.2f" % fx.get_blur())
-	check(int(mat.get_shader_parameter("blur_taps")) == 5, "high on the High preset must use 5 taps")
+	check(fx.get_blur() == 0.0, "high must not bring the removed speed blur back, got %.2f" % fx.get_blur())
+	check(int(mat.get_shader_parameter("blur_taps")) == 0, "high on the High preset uses 0 blur taps")
 	Settings.set_preset(prev_preset)
 	Settings.set_reduced_motion(prev_motion)
 	Settings.autosave = prev_autosave

@@ -557,20 +557,19 @@ func test_side_wall_limits_camera_swing() -> void:
 	await _finish()
 
 
-func test_nitro_ignition_bursts_post_blur_then_settles() -> void:
+func test_nitro_ignition_adds_no_post_blur() -> void:
+	# The speed blur and its nitro burst were removed on 2026-11-30 (owner: smeared screen edges at speed).
 	var fx := PostFx.new()
 	_nodes.append(add(fx))
 	await frames(2)
-	fx.set_speed(0.0, false)
+	fx.set_speed(250.0, false)
 	await frames(2)
-	fx.set_speed(0.0, true)
+	fx.set_speed(250.0, true)
 	await frames(1)
 	var mat: ShaderMaterial = fx._rect.material as ShaderMaterial
 	var shown: float = mat.get_shader_parameter("blur")
 	metric("blur_at_ignition", shown)
-	check(shown > fx.get_blur() + 0.3, "nitro ignition adds a blur burst on top of the eased blur")
-	await frames(60)
-	check(absf(float(mat.get_shader_parameter("blur")) - fx.get_blur()) < 0.01, "blur burst gone about 1 s after ignition")
+	check(shown == 0.0, "no screen blur at 250 km/h with nitro ignition, got %.3f" % shown)
 	await _finish()
 
 

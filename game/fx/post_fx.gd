@@ -11,7 +11,9 @@ const BLUR_RATE: float = 4.0  ## 1/s smoothing so the blur does not pop
 const BURST_PEAK: float = 0.5  ## blur added on the frame nitro ignites
 const BURST_DECAY: float = 6.0  ## 1/s, the ignition burst is gone in about half a second
 const STREAK_RATE: float = 8.0  ## 1/s, nitro edge streaks fade in and out
-const BLUR_TAPS: Dictionary = {"low": 0, "medium": 3, "high": 5}  ## extra blur samples by graphics preset
+## Extra blur samples by graphics preset. All 0 since 2026-11-30: the owner saw the screen edges smear at speed ("yanlarda
+## hep bir bulaniklik") and the ship directive bans artificial motion blur. The grade and vignette stay.
+const BLUR_TAPS: Dictionary = {"low": 0, "medium": 0, "high": 0}
 
 var _rect: ColorRect = ColorRect.new()
 var _blur: float = 0.0

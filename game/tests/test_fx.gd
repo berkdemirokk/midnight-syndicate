@@ -172,7 +172,7 @@ func test_speed_lines_schedule() -> void:
 	check_range(sl.intensity_for(140.0, true), 0.0, 0.0, "speed lines show below 150 km/h with nitro")
 	check_range(sl.intensity_for(120.0, false), 0.0, 0.0, "speed lines show at 120 km/h")
 	check(sl.intensity_for(200.0, true) > 0.5, "speed lines weak at 200 km/h with nitro")
-	check(sl.intensity_for(180.0, false) > 0.5, "speed lines not clearly visible at 180 km/h")
+	check_range(sl.intensity_for(220.0, false), 0.0, 0.0, "speed lines show without nitro (owner: no edge smear when not boosting)")
 	check(sl.intensity_for(200.0, true) > sl.intensity_for(200.0, false), "nitro does not strengthen speed lines")
 	sl.set_speed(200.0, true)
 	check(sl.get_intensity() > 0.5, "set_speed did not reach the shader")

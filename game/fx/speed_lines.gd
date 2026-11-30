@@ -5,7 +5,7 @@ extends CanvasLayer
 
 @export var from_kmh: float = 160.0  ## lines start to show here
 @export var full_kmh: float = 180.0  ## full strength here (clearly visible from 180 km/h)
-@export var no_nitro_mul: float = 0.75  ## strength scale without nitro; nitro gives 1.0
+@export var no_nitro_mul: float = 0.0  ## strength scale without nitro; nitro gives 1.0. 0: lines only while nitro burns (owner: edges looked blurred at speed)
 
 var _rect: ColorRect = ColorRect.new()
 
