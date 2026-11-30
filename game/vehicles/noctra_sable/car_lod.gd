@@ -38,6 +38,10 @@ func _ready() -> void:
 	_apply_ranges()
 	if force_lod0:  # garage and menu: the key light's shadow pass drew body, trim and wheels of LOD0 again (about 65k triangles)
 		add_shadow_proxy(1)
+	var maker_car: String = CarBadge.car_id_of(self)  # catalog cars only: maker emblem decals and calipers
+	if maker_car != "":
+		CarBadge.attach(self, maker_car)
+		BrandPaint.apply_caliper(self, maker_car)
 
 
 func _process(_delta: float) -> void:

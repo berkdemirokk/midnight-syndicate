@@ -163,6 +163,13 @@ func get_setup(car_id: String) -> Dictionary:
 	return _default_setup()
 
 
+## True once the player picked a paint for this car (or an older save holds a non-default one): the maker's paint
+## then stays out of the way (BrandPaint.for_car).
+func has_chosen_paint(car_id: String) -> bool:
+	var setup: Dictionary = get_setup(car_id)
+	return bool(setup.get("paint_set", false)) or str(setup.get("paint_color", DEFAULT_PAINT)) != DEFAULT_PAINT
+
+
 func set_paint(car_id: String, color: Color) -> bool:
 	return _set_color(car_id, "paint_color", color)
 
@@ -809,6 +816,8 @@ func _sanitize_setup(raw: Variant) -> Dictionary:
 	var d: Dictionary = raw
 	s["paint_color"] = _as_color_html(d.get("paint_color"), DEFAULT_PAINT)
 	s["rim_color"] = _as_color_html(d.get("rim_color"), DEFAULT_RIM)
+	if d.get("paint_set") == true:
+		s["paint_set"] = true
 	var raw_up: Variant = d.get("upgrades")
 	if raw_up is Dictionary:
 		var up: Dictionary = s["upgrades"]
@@ -875,5 +884,7 @@ func _set_color(car_id: String, key: String, color: Color) -> bool:
 		return false
 	var setup: Dictionary = _setup_ref(car_id)
 	setup[key] = color.to_html(false)
+	if key == "paint_color":
+		setup["paint_set"] = true
 	_commit()
 	return true

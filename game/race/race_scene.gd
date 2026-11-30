@@ -486,8 +486,13 @@ func _spawn_cars() -> void:
 				var lv: int = int(boss["tune"])
 				r_scene = CarCatalog.scene_path(str(boss["car"]))
 				r_spec = GarageStats.tuned_spec(b_spec, {"engine": lv, "tires": lv, "nitro": lv, "weight": lv})
-		var car: ArcadeCar = CarFactory.create(r_scene, rival_spec(r_spec), config_used.opponent_paint(i))
-		_car_paint[car] = config_used.opponent_paint(i)
+		var r_paint: Color = config_used.opponent_paint(i)
+		if i < rivals.size():
+			r_paint = BrandPaint.maker_paint(str(rivals[i]["id"]), r_paint)  # rivals wear their maker's colours
+		if i == 0 and not boss.is_empty():
+			r_paint = BrandPaint.maker_paint(str(boss["car"]), r_paint)
+		var car: ArcadeCar = CarFactory.create(r_scene, rival_spec(r_spec), r_paint)
+		_car_paint[car] = r_paint
 		_add_car(car, true)
 		_names.append(_opponent_name(i))
 	# Apply purchased upgrades only to the actual selected, owned player car, never to rivals or dev mules.
@@ -996,6 +1001,8 @@ func _player_paint() -> Color:
 	if not config_used.use_garage_paint:
 		return config_used.player_paint
 	var setup: Dictionary = GameState.get_setup(GameState.get_selected_car())
+	if not GameState.has_chosen_paint(GameState.get_selected_car()) and CarBrands.brand_id(GameState.get_selected_car()) != "":
+		return BrandPaint.for_car(GameState.get_selected_car())
 	var c: Variant = setup.get("paint_color")
 	if c is Color:
 		return c

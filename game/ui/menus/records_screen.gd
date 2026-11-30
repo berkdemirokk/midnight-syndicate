@@ -171,6 +171,8 @@ static func best_text(id: String, rec: Dictionary) -> String:
 static func car_name(car_id: String) -> String:
 	if car_id.is_empty():
 		return I18n.t("records.none")
+	if CarBrands.brand_id(car_id) != "":
+		return CarBrands.display_name(car_id)  # "Brand Model"
 	var path: String = CarCatalog.spec_path(car_id)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return I18n.t("records.none")  # never a raw car id on screen (a retired or unknown car)

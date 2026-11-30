@@ -542,11 +542,11 @@ const DICT: Dictionary = {
 	"car.kestrel_vanta.tag": {"tr": "Ortadan motorlu, pist doğumlu.", "en": "Mid-engined and born on track."},
 	"car.kestrel_apex.tag": {"tr": "Stüdyodan çıkmış konsept, sokakta.", "en": "A studio concept let loose on the street."},
 	"car.bosfor_yildirim.tag": {"tr": "Şehrin tacı için yapıldı.", "en": "Built to take the city's crown."},
-	"car.kestrel_strike.tag": {"tr": "Gümüş ok: alçak, geniş, acımasız.", "en": "Silver arrow: low, wide, ruthless."},
-	"car.noctra_azure.tag": {"tr": "Boğaz mavisi bir büyük turcu.", "en": "A grand tourer in Bosphorus blue."},
+	"car.kestrel_strike.tag": {"tr": "Kıvılcım gibi parlar: alçak, geniş, acımasız.", "en": "A spark with wheels: low, wide, ruthless."},
+	"car.noctra_azure.tag": {"tr": "Uzun yolların sessiz ve zarif turcusu.", "en": "The quiet, elegant grand tourer for long roads."},
 	"car.kestrel_revenant.tag": {"tr": "Sınırın ötesindeki hiper araç.", "en": "The hypercar beyond the limit."},
-	"car.bosfor_vali.tag": {"tr": "Makam arabası görünümlü sokak sedanı.", "en": "A street saloon that looks like official business."},
-	"car.kestrel_lynx.tag": {"tr": "Uzun kaput, kısa kuyruk, klasik GT duruşu.", "en": "Long bonnet, short tail, classic GT stance."},
+	"car.bosfor_vali.tag": {"tr": "Sedan kılığında bir dağ yolu silahı.", "en": "A mountain-road weapon in a saloon suit."},
+	"car.kestrel_lynx.tag": {"tr": "Uzun kaput, kısa kuyruk: gecenin sakin ve keskin kupası.", "en": "Long bonnet, short tail: the calm, sharp night coupe."},
 	"car.noctra_regent.tag": {"tr": "Beş buçuk metre sessiz güç.", "en": "Five and a half metres of quiet power."},
 	# --- Galata side district (DistrictCatalog 5) ---
 	"district.5.name": {"tr": "GALATA", "en": "GALATA"},
@@ -605,6 +605,22 @@ const DICT: Dictionary = {
 	"goal.stars_10.desc": {"tr": "10 etkinlikte 3 yıldız topla.", "en": "Earn 3 stars on 10 events."},
 	"goal.free_5.name": {"tr": "Keyfi Sürüş", "en": "Just for Fun"},
 	"goal.free_5.desc": {"tr": "5 serbest yarış bitir.", "en": "Finish 5 free races."},
+	"car.atmaca_stock.tag": {"tr": "Mahallenin sade ve dürüst klasiği.", "en": "The honest, unmodified back-street original."},
+	# --- car makers (CarBrands): country label and tagline per brand ---
+	"brand.ardore.country": {"tr": "İtalya", "en": "Italy"},
+	"brand.ardore.tag": {"tr": "Hız, el işçiliğiyle.", "en": "Speed, made by hand."},
+	"brand.ashcombe.country": {"tr": "Birleşik Krallık", "en": "United Kingdom"},
+	"brand.ashcombe.tag": {"tr": "Zahmetsiz güç, özel sipariş.", "en": "Effortless power, made to order."},
+	"brand.gallatin.country": {"tr": "ABD", "en": "USA"},
+	"brand.gallatin.tag": {"tr": "Gürültülü doğdu, sağlam yapıldı.", "en": "Born loud, built to last."},
+	"brand.shinryu.country": {"tr": "Japonya", "en": "Japan"},
+	"brand.shinryu.tag": {"tr": "Dağ yolunda doğdu.", "en": "Born on the mountain pass."},
+	"brand.marigny.country": {"tr": "Fransa", "en": "France"},
+	"brand.marigny.tag": {"tr": "Küçük araba, büyük tavır.", "en": "Small cars, big attitude."},
+	"brand.vossberg.country": {"tr": "Almanya", "en": "Germany"},
+	"brand.vossberg.tag": {"tr": "İhtiyaçtan fazlası, mühendislikle.", "en": "Engineered beyond need."},
+	"brand.lodos.country": {"tr": "Türkiye", "en": "Türkiye"},
+	"brand.lodos.tag": {"tr": "Miras, hâlâ yolda.", "en": "Heritage, still on the road."},
 }
 
 const ORDINAL_SUFFIX_KEYS: Dictionary = {1: "ord.st", 2: "ord.nd", 3: "ord.rd"}

@@ -113,6 +113,21 @@ static func set_paint(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
 
 
+## Brake caliper colour of this car only: each caliper surface gets its own plain-colour copy of the shared material
+## (the shared one carries per-part vertex colours and is used by every car).
+static func set_caliper(car: Node, colour: Color) -> void:
+	for mi: MeshInstance3D in _mesh_instances(car):
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			if m != null and m.resource_name == "M_Caliper":
+				var own: StandardMaterial3D = m.duplicate() as StandardMaterial3D
+				own.vertex_color_use_as_albedo = false
+				own.albedo_color = colour
+				mi.set_surface_override_material(s, own)
+
+
 static func set_rim_color(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
 

@@ -100,6 +100,12 @@ func _build() -> void:
 	_event = MSTheme.make_label(I18n.t("free.title") if free else _event_name(cfg, ev), "tracked", MSTheme.px(EVENT_PX), MSTheme.TITANIUM, false)
 	_event.name = "Event"
 	col.add_child(_event)
+	var car_id: String = _loading_car_id(cfg)
+	if CarBrands.brand_id(car_id) != "":
+		var brand := BrandBadge.new(MSTheme.px(EVENT_PX), MSTheme.px(EVENT_PX - 2), MSTheme.px(EVENT_PX + 8))
+		brand.name = "Car"
+		brand.set_car(car_id)
+		col.add_child(brand)
 	_tip_label = MSTheme.make_label(I18n.t(tip_keys()[_tip]), "tracked", MSTheme.px(TIP_PX), MSTheme.MUTED, false)
 	_tip_label.name = "Tip"
 	_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -119,6 +125,15 @@ func _build() -> void:
 	_pct = MSTheme.make_label("0%", "digits", MSTheme.px(LABEL_PX), MSTheme.CYAN, false)
 	_pct.name = "Percent"
 	row.add_child(_pct)
+
+
+## The player's car on this card: the race config's car when it is a catalog car, else the selected one.
+func _loading_car_id(cfg: RaceConfig) -> String:
+	if cfg != null:
+		for id: String in CarCatalog.available_ids():
+			if CarCatalog.scene_path(id) == cfg.car_scene:
+				return id
+	return CarCatalog.race_car_id()
 
 
 ## Track name of the event's place ("MASLAK" / "BOĞAZ"); empty for a race without an event.

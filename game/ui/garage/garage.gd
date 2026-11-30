@@ -216,18 +216,21 @@ func state() -> Dictionary:
 		costs[part] = cost
 		afford[part] = cost < 0 or cost <= GameState.get_cash()
 	return {
-		"name": spec.display_name if spec != null else car_id,
+		"name": CarBrands.display_name(car_id),
+		"brand": CarBrands.brand_name(car_id),
+		"model": CarBrands.model_name(car_id),
 		"cash": GameState.get_cash(),
 		"stats": GarageStats.compute(spec, upgrades),
 		"preview": _upgrade_preview(upgrades),
 		"levels": levels,
 		"costs": costs,
 		"can_afford": afford,
-		"paint": Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT),
+		"paint": BrandPaint.for_car(car_id),
 		"rim": Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM),
 		"car_id": car_id,
 		"spec_line": SpecSheet.line(car_id, spec) if spec != null else "",
 		"tagline": I18n.t("car.%s.tag" % car_id) if I18n.has_key("car.%s.tag" % car_id) else "",
+		"brand_tag": BrandBadge.tagline(car_id),
 		"class": CarCatalog.class_id(car_id),
 		"owned": GameState.has_car(car_id),
 		"selected": GameState.get_selected_car() == car_id,
@@ -288,7 +291,7 @@ func _spawn_car() -> void:
 	car = packed.instantiate() as CarLod
 	var setup: Dictionary = GameState.get_setup(car_id)
 	car.force_lod0 = true
-	car.paint_colour = Color.from_string(str(setup["paint_color"]), CarMaterials.DEFAULT_PAINT)
+	car.paint_colour = BrandPaint.for_car(car_id)  # the player's paint, else the maker's
 	car.rotation.y = CAR_TURN
 	_pivot.add_child(car)
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
