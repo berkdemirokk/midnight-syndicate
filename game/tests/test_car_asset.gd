@@ -140,6 +140,8 @@ func test_lod0_bounding_box_matches_brief() -> void:
 		var b: AABB = _to_root(mi, car) * mi.mesh.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
+	for mm: Node in lod0.find_children("*", "MultiMeshInstance3D", true, false):  # batched tyres (CarWheelBatch)
+		box = box.merge(_to_root(mm as Node3D, car) * (mm as MultiMeshInstance3D).multimesh.get_aabb())
 	var sz: Vector3 = box.size
 	metric("bbox_size_m", [snappedf(sz.x, 0.001), snappedf(sz.y, 0.001), snappedf(sz.z, 0.001)])
 	check_range(sz.z, LEN_M * (1.0 - SIZE_TOL), LEN_M * (1.0 + SIZE_TOL), "LOD0 length (Z)")
@@ -283,7 +285,7 @@ func test_mirror_lod_stands_in_for_lod0() -> void:
 	var copy: Node3D = car.get_mirror_lod()
 	check(copy != null and car.find_children(CarLod.MIRROR_LOD_NAME, "", true, false).size() == 1, "exactly one mirror LOD expected")
 	if copy != null:
-		var lod1_meshes: Array[MeshInstance3D] = _mesh_nodes(car.get_node("LOD1"))
+		var lod1_meshes: Array = _mesh_nodes(car.get_node("LOD1")).filter(func(m: MeshInstance3D) -> bool: return m.name != CarWheelBatch.RIG_NAME)  # the copy is unbatched
 		var copy_meshes: Array[MeshInstance3D] = _mesh_nodes(copy)
 		check(copy_meshes.size() == lod1_meshes.size() and copy_meshes.size() > 0, "mirror LOD mesh count differs from LOD1")
 		for i: int in mini(copy_meshes.size(), lod1_meshes.size()):

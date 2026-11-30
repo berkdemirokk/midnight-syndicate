@@ -97,6 +97,8 @@ func test_budgets_and_bounding_box() -> void:
 		var b: AABB = _to_root(mi, car) * mi.mesh.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
+	for mm: Node in car.get_node("LOD0").find_children("*", "MultiMeshInstance3D", true, false):  # batched tyres (CarWheelBatch)
+		box = box.merge(_to_root(mm as Node3D, car) * (mm as MultiMeshInstance3D).multimesh.get_aabb())
 	metric("bbox_size_m", [snappedf(box.size.x, 0.001), snappedf(box.size.y, 0.001), snappedf(box.size.z, 0.001)])
 	check_range(box.size.z, LEN_M * (1.0 - SIZE_TOL), LEN_M * (1.0 + 2.0 * SIZE_TOL), "LOD0 length (Z)")
 	check_range(box.size.x, WIDTH_M * (1.0 - SIZE_TOL), WIDTH_M * (1.0 + SIZE_TOL), "LOD0 width (X)")

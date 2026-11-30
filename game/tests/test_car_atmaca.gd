@@ -36,7 +36,7 @@ func _mesh_nodes(root: Node) -> Array[MeshInstance3D]:
 func _tris(root: Node) -> int:
 	var total: int = 0
 	for mi: MeshInstance3D in _mesh_nodes(root):
-		if mi.name == "col_body" or mi.mesh == null:
+		if mi.name == "col_body" or mi.mesh == null or not mi.visible:  # visible: batched parts are drawn by the wheel rig
 			continue
 		var am: ArrayMesh = mi.mesh as ArrayMesh
 		for s: int in mi.mesh.get_surface_count():

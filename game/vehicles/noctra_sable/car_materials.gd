@@ -56,7 +56,7 @@ const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
 ## tan seats and black seals without one more surface.
 const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim"]
 const SHADOW_CASTERS: PackedStringArray = [
-	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR",
+	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "wheel_rig",
 ]
 
 static var _shared: Dictionary = {}
@@ -116,16 +116,19 @@ static func set_paint(car: Node, colour: Color) -> void:
 ## Brake caliper colour of this car only: each caliper surface gets its own plain-colour copy of the shared material
 ## (the shared one carries per-part vertex colours and is used by every car).
 static func set_caliper(car: Node, colour: Color) -> void:
+	var own_of: Dictionary = {}  ## one copy per shared material, so the batched wheel mesh still merges the four calipers
 	for mi: MeshInstance3D in _mesh_instances(car):
 		if mi.mesh == null:
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
 			if m != null and m.resource_name == "M_Caliper":
-				var own: StandardMaterial3D = m.duplicate() as StandardMaterial3D
-				own.vertex_color_use_as_albedo = false
-				own.albedo_color = colour
-				mi.set_surface_override_material(s, own)
+				if not own_of.has(m):
+					var own: StandardMaterial3D = m.duplicate() as StandardMaterial3D
+					own.vertex_color_use_as_albedo = false
+					own.albedo_color = colour
+					own_of[m] = own
+				mi.set_surface_override_material(s, own_of[m])
 
 
 static func set_rim_color(car: Node, colour: Color) -> void:

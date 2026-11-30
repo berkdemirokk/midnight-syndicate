@@ -70,3 +70,46 @@ All 30 cars are over 20 draws (34 to 35 each). Cause: LOD0 is split into separat
 - Maker paint and brand decals were not rendered (candy red for all); see the brand UI evidence for those.
 - Interior detail was judged only from the four angles; no close-up interior shots.
 - Performance numbers are draw and primitive counts only, not frame time. No iPhone numbers.
+
+## Draw-call batching of wheels, brakes and underbody (2026-11-30)
+
+Goal: bring the 34 to 35 draws per car (frame delta incl. the studio's mirror pass) down toward 20 without changing how a car looks or drives.
+
+### What changed (LOD0 and LOD1 of every CarLod car)
+
+- `game/vehicles/noctra_sable/car_wheel_batch.gd` (`CarWheelBatch`): the eight `wheel_*` and `brake_*` MeshInstance3Ds stay in the scene and keep spinning and steering exactly as before (CarVisual, `get_wheel_nodes()`, `get_brake_nodes()`, suspension and tests are untouched). Only their own drawing is switched off (`visible = false`). Their pose is copied every frame (a late `process_priority`, and only when a pose changed) into:
+  - rims, brake discs and calipers of all eight parts: ONE skinned mesh (`wheel_rig`, one bone per part, one surface per material, 2 draws on most cars). Skinning keeps every part's own geometry, so mirrored left/right parts and front/rear differences need no assumption.
+  - tyres: one MultiMesh per group of equal tyres (same material, same size within 3 %). An opposite-side tyre uses the group leader turned 180 degrees about Y, so no negative determinant and no flipped winding. Tyres stay out of the skinned mesh because their material projects the tyre picture triplanar in the mesh's own space, which skinning would move into car space.
+- `game/vehicles/noctra_sable/car_draw_merge.gd` (`CarDrawMerge`): `underbody` is merged into `trim` (same M_Trim material object), cached per source meshes. M_Paint never merges, so paint isolation is unchanged.
+- `car_lod.gd`: runs both at the end of `_ready` (after `CarMaterials.apply`, before the visibility ranges and the brand paint), extends the ranges, the detail/mirror layer switch and the shadow-proxy cast-off to MultiMeshInstance3D, and strips the batch from the mirror copy and the shadow proxy (`CarWheelBatch.unbatch`), which stay plain scenes. `CarLod.batch_draws = false` turns the whole thing off (measurement).
+- `car_materials.gd`: `wheel_rig` is a shadow caster; `set_caliper` makes one colour copy per shared material (so the four calipers still merge into one surface and `BrandPaint.apply_caliper` still colours them).
+- Shadows: the wheel batch and the trim cast like the parts they replace. `add_shadow_proxy` switches every geometry node of the car off (now including the MultiMeshInstance3Ds) and casts from the LOD2 or LOD1 copy as before, so nothing casts twice.
+- Tests adjusted for the new node layout (6 files): the LOD0 bounding-box tests also merge the tyre MultiMesh boxes, the atmaca triangle count skips hidden parts, the mirror-LOD mesh count ignores `wheel_rig`.
+
+Gotchas found on the way: a code-built MeshInstance3D has an empty `skeleton` path, so the skin is silently not applied until `rig.skeleton = NodePath("..")` is set; writing an unchanged transform every frame redraws the light's cached shadow map even for a parked car, hence the "only write changes" rule.
+
+### Numbers (Windows 11, RTX 5060 Ti, Godot 4.7.2 desktop renderer, Vanta studio stage, LOD forced to 0)
+
+Audit metric = worst of the four angles minus the empty-stage frame, as in the table above. Main pass only = the same frame with the car off the mirror layer and shadows off (the cost of the car's own draws in the main view).
+
+| Car | Audit draws before | Audit draws after | Main pass before | Main pass after |
+|---|---|---|---|---|
+| noctra_sable | 34 | 22 | 17 | 11 |
+| kestrel_apex | 34 | 20 | 17 | 10 |
+| arden_bruiser | 34 | 22 | 17 | 11 |
+| bosfor_kartal | 34 | 20 | 17 | 10 |
+| noctra_titan | 35 | 21 | 17 | 10 |
+
+Reading: the audit metric counts the car twice (the studio's planar mirror draws LOD0 again, `build_mirror_lod` is not called there), so main pass x 2 is about the audit number. The 20-draw target is met by apex and kartal, missed by one draw on titan (21) and by two on sable and bruiser (22): those two have different front and rear tyre sizes (two tyre groups) and sable also carries a lens surface. Going lower needs fewer distinct materials per car (a modelling task), not more batching. Primitives are unchanged (kartal +1.4 %, not investigated).
+
+### Visual check
+
+- Static audit renders at LOD0 for the five cars, four angles each, before and after: the front34 of sable and bruiser, rear34 of apex, side of kartal and top of titan are byte-identical JPGs (`evidence/screens/car_draws/before_*` against `after_*`); the other angles were read by eye and match.
+- Spin and steer: a scenario that spins and steers all four wheels by hand and lifts them 0 to 9 cm, with and without batching, gives the same picture (`pose_batch_*` against `pose_nobatch_*`, a few bytes apart). A 0.9 m lift of each wheel showed rim, brake and tyre leaving the arch together.
+- Real race (City 01, autopilot, 3 rivals, player at 25 to 45 m/s): wheel node angles change every sample, the skinned bone poses match the wheel nodes to 6e-8 and the tyre instances to 4 mm at worst, no script errors. The chase camera barely shows the wheels, so this part is numeric, not visual.
+
+### Not covered
+
+- LOD2 is not batched (4 wheel meshes, no brakes). Rivals at LOD1 are batched like LOD0 but were only exercised in the race run above, not measured.
+- No iPhone numbers, no frame times; draw counts only. Skinning cost on a phone GPU is not measured.
+- The mirror copy of LOD1 (garage floor, race road reflection) is deliberately left unbatched.
