@@ -33,13 +33,11 @@ const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_til
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
 const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en"]
 const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", "settings.diff_hard"]  ## = Settings.DIFFICULTY_IDS
-## Empty until the owner publishes the pages: the buttons stay hidden while a URL is empty (the About page shows the
-## privacy text in the app meanwhile; the App Store needs the public privacy URL, see BLOCKERS.md).
-const SUPPORT_URL: String = ""
-const PRIVACY_URL: String = ""
-## Owner must approve docs/store/PRIVACY.md (RELEASE_CHECKLIST step 31, BLOCKERS B22) before this is set true.
-## The in-app text is a draft; the TR text is unreviewed. Not a substitute for the public privacy URL.
-const PRIVACY_TEXT_APPROVED: bool = false
+## Public pages published by the owner's go-ahead on 2026-12-01 (GitHub Pages, `pages` branch).
+const SUPPORT_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/support.html"
+const PRIVACY_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/privacy.html"
+## Owner approved publishing the privacy policy on 2026-12-01 ("Yes, publish"); the in-app text matches the published page.
+const PRIVACY_TEXT_APPROVED: bool = true
 const COPYRIGHT_TEXT: String = "© 2026 Street Empire"
 
 @export var overlay: bool = false

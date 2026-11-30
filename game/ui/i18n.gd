@@ -93,7 +93,7 @@ const DICT: Dictionary = {
 	"settings.show_perf": {"tr": "PERFORMANS KARTINI GÖSTER", "en": "SHOW PERFORMANCE CARD"},
 	"settings.support": {"tr": "DESTEK", "en": "SUPPORT"},
 	"settings.privacy": {"tr": "GİZLİLİK", "en": "PRIVACY"},
-	# DRAFT: shown only when SettingsMenu.PRIVACY_TEXT_APPROVED (owner approval, PRIVACY.md). TR is an unreviewed translation.
+	# Same text as the published privacy page (owner approved publishing on 2026-12-01).
 	"settings.privacy_text": {
 		"tr": "Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır: hesap, reklam, analitik veya uygulama içi satın alma yoktur. İlerlemeniz ve ayarlarınız yalnızca cihazınızda saklanır; uygulamayı silmek bu verileri de siler.",
 		"en": "Street Empire does not collect, transmit, share or sell any personal data. The game works fully offline: no accounts, no advertising, no analytics and no in-app purchases. Your progress and settings are saved only on your device, and deleting the app deletes them.",
