@@ -17,6 +17,11 @@ static var _inst: MusicPlayer
 ## Race and pursuit tracks sit this much lower than the menu loop: under the engine instead of level with it
 ## (measured: docs/design/AUDIO_MEASURED.md).
 const RACE_TRIM_DB: float = -6.0
+## Music bed under a race or chase: a scripted gain on the Music bus (AudioEffectAmplify "MusicBed" in
+## default_bus_layout.tres), eased in and out at BED_SLEW_DB_PER_S. It replaced a sidechain compressor on the SFX
+## signal, which pumped the music with every engine swell and hit (measured: docs/design/AUDIO_MEASURED.md).
+const RACE_BED_DB: float = -5.0
+const BED_SLEW_DB_PER_S: float = 2.5  ## -5 dB takes 2 s to reach and 2 s to leave: no audible pumping
 
 var _players: Array[AudioStreamPlayer] = []
 var _levels: Array[float] = [0.0, 0.0]
@@ -28,6 +33,9 @@ var _active: int = 0
 var _duck_db: float = 0.0
 var _duck_target_db: float = 0.0
 var _duck_speed: float = 60.0
+var _bed_fx: AudioEffectAmplify  ## the MusicBed effect on the Music bus; null when the bus has none
+var _bed_db: float = 0.0
+var _bed_target_db: float = 0.0
 
 
 func _init() -> void:
@@ -44,6 +52,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	AudioLib.ensure_buses()
+	_bed_fx = _find_bed()
 	for i: int in 2:
 		_start(i)
 	get_tree().auto_accept_quit = false  # the window X quits through _notification below, after release()
@@ -108,7 +117,17 @@ func play_pursuit(fade: float = 0.8) -> void:
 	_set_rotation([PURSUIT_TRACK], fade)
 
 
+func _find_bed() -> AudioEffectAmplify:
+	var bus: int = AudioServer.get_bus_index(AudioLib.BUS_MUSIC)
+	for k: int in AudioServer.get_bus_effect_count(bus):
+		var fx: AudioEffect = AudioServer.get_bus_effect(bus, k)
+		if fx is AudioEffectAmplify:
+			return fx
+	return null
+
+
 func _set_rotation(pool: Array, fade: float) -> void:
+	_bed_target_db = RACE_BED_DB
 	_rotation = pool
 	if pool.has(current_track()):
 		return
@@ -117,6 +136,7 @@ func _set_rotation(pool: Array, fade: float) -> void:
 
 ## Crossfade to `id`. No-op when it already plays. fade <= 0 switches instantly. Leaves any rotation.
 func play_track(id: StringName, fade: float = 1.5, restart: bool = false) -> void:
+	_bed_target_db = 0.0
 	_rotation = []
 	if id == _ids[_active] and _targets[_active] > 0.0 and not restart:
 		return
@@ -192,6 +212,9 @@ func _start(i: int) -> void:
 
 func _process(delta: float) -> void:
 	_duck_db = move_toward(_duck_db, _duck_target_db, _duck_speed * delta)
+	_bed_db = move_toward(_bed_db, _bed_target_db, BED_SLEW_DB_PER_S * delta)
+	if _bed_fx != null:
+		_bed_fx.volume_db = _bed_db
 	for i: int in 2:
 		_levels[i] = move_toward(_levels[i], _targets[i], _rates[i] * delta)
 	_apply()

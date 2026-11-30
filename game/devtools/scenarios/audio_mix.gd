@@ -157,7 +157,7 @@ func _pursuit() -> void:
 
 
 func _start() -> void:
-	_log = PackedStringArray(["t,speed_kmh,rpm_norm,rpm_abs,gear,throttle,nitro,drifting,duck_db,slip"])
+	_log = PackedStringArray(["t,speed_kmh,rpm_norm,rpm_abs,gear,throttle,nitro,drifting,duck_db,slip,rpm_true"])
 	_marks = PackedStringArray()
 	for fx: AudioEffectRecord in _rec.values():
 		fx.set_recording_active(true)
@@ -188,8 +188,10 @@ func _hold(seconds: float, car: ArcadeCar) -> void:
 			var slip: float = 0.0
 			for s: float in car.wheel_slip:
 				slip = maxf(slip, s)
-			_log.append("%.3f,%.1f,%.3f,%.0f,%d,%.2f,%d,%d,%.1f,%.2f" % [_now(), car.speed_kmh, car.rpm_norm, ca.rpm_abs() if ca != null else 0.0,
-				car.gear, car.input.throttle, int(car.nitro_active), int(car.is_drifting), MusicPlayer.get_instance().duck_db(), slip])
+			# rpm_true: the car's own rpm from rpm_norm, before the audio smoothing and the upshift dip (what the pitch should follow)
+			var rpm_true: float = car.spec.idle_rpm + car.rpm_norm * (car.spec.redline_rpm - car.spec.idle_rpm) if car.spec != null else 0.0
+			_log.append("%.3f,%.1f,%.3f,%.0f,%d,%.2f,%d,%d,%.1f,%.2f,%.0f" % [_now(), car.speed_kmh, car.rpm_norm, ca.rpm_abs() if ca != null else 0.0,
+				car.gear, car.input.throttle, int(car.nitro_active), int(car.is_drifting), MusicPlayer.get_instance().duck_db(), slip, rpm_true])
 
 
 func _stop(seg: String) -> void:

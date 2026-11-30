@@ -4,13 +4,8 @@
 resource_name = "Limiter"
 ceiling_db = -2.0
 
-[sub_resource type="AudioEffectCompressor" id="AudioEffectCompressor_duck"]
-resource_name = "MusicDuck"
-threshold = -20.0
-ratio = 2.0
-attack_us = 20000.0
-release_ms = 500.0
-sidechain = &"SFX"
+[sub_resource type="AudioEffectAmplify" id="AudioEffectAmplify_bed"]
+resource_name = "MusicBed"
 
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectLimiter_master")
@@ -21,7 +16,7 @@ bus/1/mute = false
 bus/1/bypass_fx = false
 bus/1/volume_db = 0.0
 bus/1/send = &"Master"
-bus/1/effect/0/effect = SubResource("AudioEffectCompressor_duck")
+bus/1/effect/0/effect = SubResource("AudioEffectAmplify_bed")
 bus/1/effect/0/enabled = true
 bus/2/name = &"SFX"
 bus/2/solo = false
