@@ -56,6 +56,17 @@ func set_track(points: PackedVector2Array) -> void:
 	set_forward(Vector2(0.0, -1.0))
 
 
+## Refits the ring and the outline to another radius (the touch layout has less room than the desktop corner).
+func set_radius(r: float) -> void:
+	if r <= 0.0 or is_equal_approx(r, radius_px):
+		return
+	var k: float = r / radius_px
+	radius_px = r
+	for i: int in _local.size():
+		_local[i] *= k
+		_rot[i] = _turn(_local[i])
+
+
 func set_dot_count(n: int) -> void:
 	_dot_t.resize(n)
 	_dot_player.resize(n)

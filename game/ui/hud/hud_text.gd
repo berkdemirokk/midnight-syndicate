@@ -37,6 +37,15 @@ func set_text(t: String) -> bool:
 	return true
 
 
+## Reshapes the line at another pixel size. The caller sorts its list again: paint needs it ordered by size.
+func set_size_px(px: int) -> void:
+	if px == size_px:
+		return
+	size_px = px
+	_line.clear()
+	_line.add_string(text, _font, size_px)
+
+
 func width() -> float:
 	return _line.get_size().x
 

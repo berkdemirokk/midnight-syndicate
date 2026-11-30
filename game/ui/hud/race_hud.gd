@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Layout (heading up, reference style): top left position and leaderboard of four rows around the player; top centre
 ## lap progress strip with the track name and length; top right completion and race clock; bottom left round minimap;
 ## bottom right round tachometer, speed, gear and a round nitro button.
+## With the touch controls on screen (set_touch) the gauges leave the thumb corners, see _layout.
 ## Every displayed string is cached in _shown, so a text is reshaped only when its value changes.
 ## get_readout() returns that cache for tests and captures.
 ## Draw cost: the whole HUD is painted from one canvas item (_paint) in four passes (rects, lines, dots, text) so
@@ -63,6 +64,8 @@ const GEAR_DY: float = 74.0  ## gear ring below the tachometer centre, in the ga
 const NITRO_R: float = 50.0
 const NITRO_OFF_X: float = 84.0
 const NITRO_OFF_Y: float = 150.0
+const TOUCH_TACH_R: float = 96.0  ## plate radius of the compact tachometer that stands on the right-hand touch controls
+const TOUCH_GAP: float = 14.0  ## between a gauge and the touch zone or HUD cluster next to it
 
 const TOP_SCRIM_PX: float = 300.0  ## height of the dark gradient behind the top HUD clusters
 const TOP_SCRIM_ALPHA: float = 0.6
@@ -107,6 +110,19 @@ var _ints: Dictionary = {}  ## last integer behind each readout; strings are bui
 var _bank_tw: Tween = null
 var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
 var _me_row: int = -1  ## leaderboard row of the player this frame, -1 when not shown
+var _touch: TouchControls = null  ## set by the touch layer that sits on this HUD
+var _compact: bool = false  ## touch layout in use: smaller speed and gear type, no scale numbers
+## Written by _layout, in frame units.
+var _lb_top: float = 0.0
+var _strip_l: float = 0.0
+var _tl_plate: Rect2 = Rect2()
+var _strip_plate: Rect2 = Rect2()
+var _tr_plate: Rect2 = Rect2()
+var _mm_c: Vector2 = Vector2.ZERO
+var _tach_c: Vector2 = Vector2.ZERO
+var _tach_r: float = TACH_PLATE_R
+var _gear_c: Vector2 = Vector2.ZERO
+var _nitro_c: Vector2 = Vector2.ZERO
 
 var _root: Control
 var _frame: HudCanvas
@@ -210,12 +226,60 @@ func _build_texts() -> void:
 	_countdown.scale = COUNTDOWN_BASE
 	for t: HudText in [_drift_label, _bank_label, _wrong_label, _finish_label, _countdown]:
 		t.visible = false
-	_texts.sort_custom(func(a: HudText, b: HudText) -> bool: return a.size_px < b.size_px)
+	_texts.sort_custom(_by_size)
+
+
+static func _by_size(a: HudText, b: HudText) -> bool:
+	return a.size_px < b.size_px
+
+
+## Called by the touch layer that sits on this HUD. While it is on screen the HUD uses the touch layout.
+func set_touch(touch: TouchControls) -> void:
+	_touch = touch
+
+
+func _touch_on() -> bool:
+	return _touch != null and is_instance_valid(_touch) and _touch.visible
+
+
+## A touch zone in frame units.
+func _zone(zone: int) -> Rect2:
+	var r: Rect2 = _touch.get_zone_rect(zone)
+	return Rect2((r.position - _frame.position) / _frame.scale, r.size / _frame.scale)
+
+
+## Touch layout: speed and gear step down one type size, and the scale numbers, the unit and the nitro caption go.
+func _set_compact(on: bool) -> void:
+	_compact = on
+	_speed_label.set_size_px(MID_PX if on else SPEED_PX)
+	_gear_label.set_size_px(SMALL_PX if on else GEAR_PX)
+	for t: HudText in _tach_nums:
+		t.visible = not on
+	_unit_label.visible = not on
+	_nitro_label.visible = not on
+	_texts.sort_custom(_by_size)
+
+
+## Where the gauges and the top clusters are, in viewport units. Tests check that no touch zone covers one.
+func get_layout_rects() -> Dictionary:
+	_layout(_frame.size)
+	var xf: Transform2D = _frame.get_transform()
+	var mm: Vector2 = Vector2.ONE * _minimap.radius_px
+	var tach: Vector2 = Vector2.ONE * _tach_r
+	var nitro: Vector2 = Vector2.ONE * (_nitro.radius_px + _nitro.ring_px)
+	return {
+		"minimap": xf * Rect2(_mm_c - mm, mm * 2.0),
+		"tach": xf * Rect2(_tach_c - tach, tach * 2.0),
+		"nitro": xf * Rect2(_nitro_c - nitro, nitro * 2.0),
+		"leaderboard": xf * _tl_plate,
+		"strip": xf * _strip_plate,
+		"clock": xf * _tr_plate,
+	}
 
 
 ## Keeps the HUD clear of notches and rounded corners. Zero insets on desktop.
 func _apply_insets() -> void:
-	var ins: Vector4 = MSTheme.safe_insets()
+	var ins: Vector4 = SafeArea.insets(get_viewport())
 	var k: float = hud_scale()
 	var m: float = MSTheme.SAFE_MARGIN_PX
 	_frame.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -224,54 +288,75 @@ func _apply_insets() -> void:
 	_frame.scale = Vector2(k, k)
 
 
-## Lays every element out and paints it. Pass order is what makes the batches: rects, lines, dots, text.
-func _paint(c: Control) -> void:
-	var sz: Vector2 = c.size
+## Places every element, in frame units. With the touch controls on screen the gauges leave the thumb corners: the
+## minimap stands on the steer zones, a compact tachometer on the right-hand controls, the nitro gauge fills the
+## nitro zone (the gauge is the button) and the clock makes room for the pause button.
+func _layout(sz: Vector2) -> void:
 	var pad: float = float(MSTheme.GRID_PX)
+	var touch: bool = _touch_on()
+	if touch != _compact:
+		_set_compact(touch)
 
 	# Top left: big position, then the leaderboard window around the player.
 	_pos_total.pos = Vector2(_pos_num.width() + pad * 0.5, _pos_num.height() - _pos_total.height() - pad)
-	var lb_top: float = _pos_num.height() + pad * 0.5
+	_lb_top = _pos_num.height() + pad * 0.5
 	var tl_w: float = maxf(_pos_num.width() + pad * 0.5 + _pos_total.width(), LB_W)
 	for i: int in LB_ROWS:
-		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - 4.0 - _lb_place[i].height()) * 0.5
+		var ty: float = _lb_top + float(i) * LB_ROW_H + (LB_ROW_H - 4.0 - _lb_place[i].height()) * 0.5
 		_lb_place[i].pos = Vector2(LB_PAD_X, ty)
 		_lb_name[i].pos = Vector2(LB_NAME_X, ty)
 		_lb_gap[i].pos = Vector2(LB_W - LB_PAD_X - _lb_gap[i].width(), ty)
-	var tl_plate: Rect2 = Rect2(-PLATE_PAD, -PLATE_PAD * 0.5, tl_w + PLATE_PAD * 2.0,
-		lb_top + float(LB_ROWS) * LB_ROW_H + PLATE_PAD * 0.5)
+	_tl_plate = Rect2(-PLATE_PAD, -PLATE_PAD * 0.5, tl_w + PLATE_PAD * 2.0,
+		_lb_top + float(LB_ROWS) * LB_ROW_H + PLATE_PAD * 0.5)
 
 	# Top centre: lap strip with the track name and length under it.
-	var strip_l: float = sz.x * 0.5 - STRIP_W * 0.5
+	_strip_l = sz.x * 0.5 - STRIP_W * 0.5
 	_track_label.pos = Vector2(sz.x * 0.5 - _track_label.width() * 0.5, STRIP_Y + STRIP_H + pad)
-	var strip_plate: Rect2 = Rect2(strip_l - PLATE_PAD, STRIP_Y - PLATE_PAD * 0.5, STRIP_W + PLATE_PAD * 2.0,
+	_strip_plate = Rect2(_strip_l - PLATE_PAD, STRIP_Y - PLATE_PAD * 0.5, STRIP_W + PLATE_PAD * 2.0,
 		_track_label.pos.y + _track_label.height() - STRIP_Y + PLATE_PAD)
 
-	# Top right: completion, race clock, lap.
-	_pct.pos = Vector2(sz.x - _pct.width(), 0.0)
-	_clock.pos = Vector2(sz.x - _clock.width(), _pct.height() - pad * 0.5)
-	_lap_val.pos = Vector2(sz.x - _lap_val.width(), _clock.pos.y + _clock.height())
+	# Top right: completion, race clock, lap. The pause button has the corner when the touch controls are up.
+	var right: float = _zone(TouchControls.Zone.PAUSE).position.x - PLATE_PAD - TOUCH_GAP if touch else sz.x
+	_pct.pos = Vector2(right - _pct.width(), 0.0)
+	_clock.pos = Vector2(right - _clock.width(), _pct.height() - pad * 0.5)
+	_lap_val.pos = Vector2(right - _lap_val.width(), _clock.pos.y + _clock.height())
 	var tr_w: float = maxf(_pct.width(), maxf(_clock.width(), _lap_val.width()))
-	var tr_plate: Rect2 = Rect2(sz.x - tr_w - PLATE_PAD * 1.5, -PLATE_PAD * 0.5, tr_w + PLATE_PAD * 2.5,
+	_tr_plate = Rect2(right - tr_w - PLATE_PAD * 1.5, -PLATE_PAD * 0.5, tr_w + PLATE_PAD * 2.5,
 		_lap_val.pos.y + _lap_val.height() + PLATE_PAD * 0.5)
 
-	# Bottom left: round minimap, N marker on the rim.
-	var mm_c: Vector2 = Vector2(MM_PAD + MM_R, sz.y - MM_PAD - MM_R)
+	# Gauges. Desktop: minimap bottom left, tachometer and nitro button bottom right.
+	if touch:
+		var steer_top: float = _zone(TouchControls.Zone.STEER_LEFT).position.y - TOUCH_GAP
+		var mm_r: float = minf(MM_R, (steer_top - _tl_plate.end.y - TOUCH_GAP) * 0.5)
+		_minimap.set_radius(mm_r)
+		_mm_c = Vector2(MM_PAD + mm_r, steer_top - mm_r)
+		var nitro: Rect2 = _zone(TouchControls.Zone.NITRO)
+		var row_top: float = minf(nitro.position.y, _zone(TouchControls.Zone.DRIFT).position.y) - TOUCH_GAP
+		_tach_r = minf(TOUCH_TACH_R, (row_top - _tr_plate.end.y - TOUCH_GAP) * 0.5)
+		_tach_c = Vector2(sz.x - _tach_r, row_top - _tach_r)
+		_nitro.radius_px = nitro.size.x * 0.5 - _nitro.ring_px
+		_nitro_c = nitro.get_center()
+	else:
+		_minimap.set_radius(MM_R)
+		_mm_c = Vector2(MM_PAD + MM_R, sz.y - MM_PAD - MM_R)
+		_tach_r = TACH_PLATE_R
+		_tach_c = Vector2(sz.x - TACH_OFF_X, sz.y - TACH_OFF_Y)
+		_nitro.radius_px = NITRO_R
+		_nitro_c = Vector2(sz.x - NITRO_OFF_X, sz.y - NITRO_OFF_Y)
+	var s: float = _tach_r / TACH_PLATE_R
+	_speedo.radius_px = TACH_R * s
+	_speedo.arc_width_px = TACH_ARC_W * s
 	var nd: Vector2 = _minimap.north_dir()
-	_north.pos = mm_c + nd * (MM_R - 18.0) - Vector2(_north.width(), _north.height()) * 0.5
-
-	# Bottom right: tachometer, speed, gear ring, nitro button.
-	var tc: Vector2 = Vector2(sz.x - TACH_OFF_X, sz.y - TACH_OFF_Y)
-	_speed_label.pos = tc - Vector2(_speed_label.width(), _speed_label.height()) * 0.5 + Vector2(0.0, -22.0)
-	_unit_label.pos = Vector2(tc.x - _unit_label.width() * 0.5, tc.y + 24.0)
-	var gear_c: Vector2 = tc + Vector2(0.0, GEAR_DY)
-	_gear_label.pos = gear_c - Vector2(_gear_label.width(), _gear_label.height()) * 0.5
+	_north.pos = _mm_c + nd * (_minimap.radius_px - 18.0) - Vector2(_north.width(), _north.height()) * 0.5
+	_speed_label.pos = _tach_c - Vector2(_speed_label.width(), _speed_label.height()) * 0.5 + Vector2(0.0, -22.0 * s)
+	_unit_label.pos = Vector2(_tach_c.x - _unit_label.width() * 0.5, _tach_c.y + 24.0)
+	_gear_c = _tach_c + Vector2(0.0, GEAR_DY * s)
+	_gear_label.pos = _gear_c - Vector2(_gear_label.width(), _gear_label.height()) * 0.5
 	for i: int in _tach_nums.size():
 		var a: float = deg_to_rad(_speedo.start_deg + _speedo.sweep_deg * float(i) / float(_tach_nums.size() - 1))
 		var n: HudText = _tach_nums[i]
-		n.pos = tc + Vector2(cos(a), sin(a)) * TACH_NUM_R - Vector2(n.width(), n.height()) * 0.5
-	var nc: Vector2 = Vector2(sz.x - NITRO_OFF_X, sz.y - NITRO_OFF_Y)
-	_nitro_label.pos = Vector2(nc.x - _nitro_label.width() * 0.5, nc.y + NITRO_R + 16.0)
+		n.pos = _tach_c + Vector2(cos(a), sin(a)) * TACH_NUM_R - Vector2(n.width(), n.height()) * 0.5
+	_nitro_label.pos = Vector2(_nitro_c.x - _nitro_label.width() * 0.5, _nitro_c.y + NITRO_R + 16.0)
 
 	# Centre column: drift popup, bank flash, wrong-way and finish text stack under the top strip.
 	var cy: float = CENTRE_TOP_PX
@@ -282,36 +367,41 @@ func _paint(c: Control) -> void:
 	_countdown.pos = (sz - Vector2(_countdown.width(), _countdown.height())) * 0.5
 	_countdown.pivot = sz * 0.5
 
+
+## Lays every element out and paints it. Pass order is what makes the batches: rects, lines, dots, text.
+func _paint(c: Control) -> void:
+	_layout(c.size)
+
 	# Pass 1: rects.
 	_paint_scrim(c)
-	_paint_skew_fill(c, tl_plate, MSTheme.PLATE_BG)
-	_paint_skew_fill(c, strip_plate, MSTheme.PLATE_BG)
-	_paint_skew_fill(c, tr_plate, MSTheme.PLATE_BG)
+	_paint_skew_fill(c, _tl_plate, MSTheme.PLATE_BG)
+	_paint_skew_fill(c, _strip_plate, MSTheme.PLATE_BG)
+	_paint_skew_fill(c, _tr_plate, MSTheme.PLATE_BG)
 	if _me_row >= 0:
-		var y: float = lb_top + float(_me_row) * LB_ROW_H
+		var y: float = _lb_top + float(_me_row) * LB_ROW_H
 		_paint_skew_fill(c, Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.tint(VIOLET, 0.9))
 	for t: HudText in [_drift_label, _bank_label, _wrong_label, _finish_label]:
 		if t.visible and t.text != "":
 			_paint_skew_fill(c, Rect2(t.pos.x - POPUP_PAD_X, t.pos.y, t.width() + POPUP_PAD_X * 2.0, t.height()),
 				MSTheme.tint(MSTheme.PLATE_BG, MSTheme.PLATE_BG.a * t.modulate.a))
-	var strip: Rect2 = Rect2(strip_l, STRIP_Y, STRIP_W, STRIP_H)
+	var strip: Rect2 = Rect2(_strip_l, STRIP_Y, STRIP_W, STRIP_H)
 	c.draw_rect(strip, MSTheme.tint(MSTheme.TEXT, 0.2))
-	c.draw_rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), VIOLET)
+	c.draw_rect(Rect2(_strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), VIOLET)
 	for r: ArcadeCar in _rivals:
 		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
-		c.draw_rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
+		c.draw_rect(Rect2(_strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
 			MSTheme.tint(MSTheme.TEXT, 0.6))
-	c.draw_circle(tc, TACH_PLATE_R, MSTheme.PLATE_BG)
-	_minimap.paint_rects(c, mm_c)
-	_nitro.paint_rects(c, nc)
+	c.draw_circle(_tach_c, _tach_r, MSTheme.PLATE_BG)
+	_minimap.paint_rects(c, _mm_c)
+	_nitro.paint_rects(c, _nitro_c)
 	# Pass 2: lines.
-	_speedo.paint_lines(c, tc)
-	c.draw_multiline(SpeedGauge.ring_segments(gear_c, GEAR_R, 0.0, TAU, 32), GEAR_RING_COL, 2.0, true)
-	_minimap.paint_lines(c, mm_c)
-	_nitro.paint_lines(c, nc)
+	_speedo.paint_lines(c, _tach_c)
+	c.draw_multiline(SpeedGauge.ring_segments(_gear_c, GEAR_R * _tach_r / TACH_PLATE_R, 0.0, TAU, 32), GEAR_RING_COL, 2.0, true)
+	_minimap.paint_lines(c, _mm_c)
+	_nitro.paint_lines(c, _nitro_c)
 	# Pass 3: dots.
-	_minimap.paint_dots(c, mm_c)
-	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.TEXT)
+	_minimap.paint_dots(c, _mm_c)
+	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(_strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.TEXT)
 	# Pass 4: text, outlines first.
 	HudText.paint(c, _texts)
 

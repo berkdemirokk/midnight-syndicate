@@ -68,6 +68,15 @@ const WORLD_LAYER_MASK: int = 1  ## physics layer 1: world and static, the road 
 const PLANE_PROBE_UP_M: float = 1.0  ## the road probe starts this far above the car origin...
 const PLANE_PROBE_DOWN_M: float = 6.0  ## ...and looks this far down
 const PLANE_FOLLOW_RATE: float = 12.0  ## 1/s: the mirror plane eases to the road height under the car
+const AUTO_RESET_S: float = 3.0  ## in trouble this long: the car is put back on the line for the player
+const TIME_EPS: float = 0.0001  ## 180 ticks of 1/60 s sum to just under 3 s: the reset must not wait for tick 181
+const RESET_OFFER_S: float = 1.0  ## in trouble this long: the touch layer shows RESET (a launch or a hard stop is shorter)
+const STUCK_KMH: float = 5.0  ## slower than this counts as standing still (a car pushing on a wall creeps at 0.5 km/h)
+const FLIPPED_UP_Y: float = 0.35  ## car up axis below this: on its side or roof (tilted more than about 70 degrees)
+const OFF_LINE_DOT: float = 0.7  ## nose more than about 45 degrees off the race direction
+const HAPTIC_GO_MS: int = 60
+const HAPTIC_NITRO_MS: int = 40
+const HAPTIC_HIT_MS: int = 30
 
 @export var config: RaceConfig  ## null = Router params, else the default RaceConfig
 
@@ -90,6 +99,9 @@ var last_results: Array[Dictionary] = []
 var dev_track_used: bool = false
 var dev_car_used: bool = false
 var wrong_way: bool = false
+var reset_offered: bool = false  ## the car is in trouble: the touch layer shows RESET
+## A phone loses focus for a call, the control centre or the app switcher. Capture and test windows never have focus.
+var pause_on_focus_out: bool = OS.has_feature("mobile")
 
 var _world: Node3D = null
 var _overlay: CanvasLayer = null
@@ -104,6 +116,7 @@ var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, 
 var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
+var _trouble_t: float = 0.0  ## seconds the player has been in trouble without a break, see _in_trouble
 
 
 func _ready() -> void:
@@ -151,12 +164,45 @@ func _physics_process(delta: float) -> void:
 		_last_s = track.get_progress(player.global_position, _last_s)
 	_follow_road_height(delta)
 	_force_nitro_gate()
+	_watch_trouble(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reset_car") and race != null and race.state != RaceManager.State.FINISHED:
 		reset_player()
 		get_viewport().set_input_as_handled()
+
+
+## The app went to the background or lost focus mid-race: the player comes back to the pause menu, not to a moving car.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or (what == NOTIFICATION_APPLICATION_FOCUS_OUT and pause_on_focus_out):
+		if race != null and race.state != RaceManager.State.FINISHED:
+			pause_menu.pause()
+
+
+## Counts how long the player has been in trouble. RESET is offered after RESET_OFFER_S (at once when far off the
+## road) and the car is put back on the line after AUTO_RESET_S. The autopilot has its own recovery (AIDriver).
+func _watch_trouble(delta: float) -> void:
+	var racing: bool = race.state == RaceManager.State.RACING and player_ai == null
+	_trouble_t = _trouble_t + delta if racing and _in_trouble() else 0.0
+	reset_offered = racing and (_trouble_t + TIME_EPS >= RESET_OFFER_S or absf(track.get_lateral_offset(player.global_position, _last_s)) > track.width)
+	if _touch != null:
+		(_touch as TouchControls).show_reset(reset_offered)
+	if _trouble_t + TIME_EPS >= AUTO_RESET_S:
+		reset_player()
+
+
+## On its roof or side, driving the wrong way, or standing still with a pedal down, off the road or nose off the line.
+## Never true on the grid or in the countdown (the caller checks the race state), in a slow corner or in a drift.
+func _in_trouble() -> bool:
+	if player.global_basis.y.y < FLIPPED_UP_Y or wrong_way:
+		return true
+	if player.speed_kmh > STUCK_KMH:
+		return false
+	var s: float = track.get_progress(player.global_position, _last_s)
+	return player.input.throttle > 0.0 or player.input.brake > 0.0 \
+		or absf(track.get_lateral_offset(player.global_position, s)) > track.width * 0.5 \
+		or (-player.global_basis.z).dot(track.get_tangent_at(s)) < OFF_LINE_DOT
 
 
 ## Puts the player back on the racing line at its last progress, facing forward, at zero speed.
@@ -168,6 +214,7 @@ func reset_player() -> void:
 	var t: Vector3 = track.get_tangent_at(s)
 	player.reset_to(Transform3D(Basis.looking_at(t, Vector3.UP), p + Vector3(0.0, CAR_RESET_HEIGHT_M, 0.0)))
 	_last_s = s
+	_trouble_t = 0.0
 
 
 ## Fresh race from the grid with the same config. Used by RETRY and by the pause menu's restart.
@@ -514,10 +561,15 @@ func _setup_player_driver() -> void:
 	pd.name = "PlayerDriver"
 	player.add_child(pd)
 	# reset_car is handled once, in _unhandled_input, for both driver paths (PlayerDriver's signal is not wired).
+	player.nitro_started.connect(Haptics.pulse.bind(HAPTIC_NITRO_MS))
+	player.hit.connect(func(_impulse: float, _at: Vector3) -> void: Haptics.pulse(HAPTIC_HIT_MS))
 	if ResourceLoader.exists(TOUCH_SCENE):
 		_touch = (load(TOUCH_SCENE) as PackedScene).instantiate()
 		hud.add_child(_touch)
-		(_touch as TouchControls).bind(pd)
+		var touch: TouchControls = _touch as TouchControls
+		touch.bind(pd)
+		touch.pause_pressed.connect(pause_menu.pause)
+		touch.reset_pressed.connect(reset_player)
 
 
 ## Orbit over the grid, chase at GO. The chase camera follows the player only.
@@ -752,6 +804,8 @@ func end_replay() -> void:
 
 func _on_countdown_tick(seconds_left: int) -> void:
 	UiSounds.countdown(seconds_left)
+	if seconds_left == 0:
+		Haptics.pulse(HAPTIC_GO_MS)
 
 
 func _on_race_started() -> void:

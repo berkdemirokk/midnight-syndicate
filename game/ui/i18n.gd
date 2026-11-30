@@ -32,6 +32,9 @@ const DICT: Dictionary = {
 	"hud.percent": {"tr": "%% %d", "en": "%% %d"},
 	"hud.track_name": {"tr": "Boğaz Sahil", "en": "Bosphorus Shore"},
 	"hud.track_info": {"tr": "%s  |  %.1f km", "en": "%s  |  %.1f km"},
+	# Touch controls (vehicles/touch/touch_controls.gd). Nitro and drift reuse the HUD keys.
+	"touch.brake": {"tr": "FREN", "en": "BRAKE"},
+	"touch.reset": {"tr": "YOLA DÖN", "en": "RESET"},
 	"ord.st": {"tr": ".", "en": "ST"},
 	"ord.nd": {"tr": ".", "en": "ND"},
 	"ord.rd": {"tr": ".", "en": "RD"},

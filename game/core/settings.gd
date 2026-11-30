@@ -254,7 +254,9 @@ func save_settings() -> bool:
 
 
 ## Invalid values in the file fall back to the current value. Returns false if the file is missing.
-func load_settings() -> bool:
+## The first run starts in Turkish on a device set to Turkish and in English on any other; a saved language wins.
+func load_settings(device_language: String = OS.get_locale_language()) -> bool:
+	language = "tr" if device_language == "tr" else "en"
 	var cfg := ConfigFile.new()
 	if cfg.load(config_path) != OK:
 		return false
