@@ -142,7 +142,19 @@ func _build() -> void:
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", SECTION_GAP_PX)
-	_scroll.add_child(stack)
+	var card := PanelContainer.new()  # one graphite card under every tab: short pages no longer float on an empty screen
+	var csb: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.82), MSTheme.BORDER)
+	csb.border_width_top = 3
+	csb.border_color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
+	csb.content_margin_left = MSTheme.px(36)
+	csb.content_margin_right = MSTheme.px(36)
+	csb.content_margin_top = MSTheme.px(24)
+	csb.content_margin_bottom = MSTheme.px(28)
+	card.add_theme_stylebox_override("panel", csb)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.add_child(stack)
+	_scroll.add_child(card)
 
 	_build_graphics(_page(stack))
 	_build_controls(_page(stack))

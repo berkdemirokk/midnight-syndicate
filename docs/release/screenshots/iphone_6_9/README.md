@@ -1,6 +1,6 @@
 # iPhone App Store screenshots (landscape, RGB PNG, no alpha)
 
-Four sets, nine frames each, from the capture harness on 2026-11-29 (dev PC, RTX 5060 Ti; not an iPhone render),
+Four sets, nine frames each, re-made 2026-11-30 (UI pass S18; career and city map frames come from the 2796x1290 phone scenarios), from the capture harness on 2026-11-29 (dev PC, RTX 5060 Ti; not an iPhone render),
 High preset, build with 30 cars and the Karakoy - Galata track:
 `iphone_6_9` (Turkish, 2868x1320), `iphone_6_9_en` (English), `iphone_6_1` (Turkish, 2556x1179), `iphone_6_1_en`.
 The owner approves before upload (RELEASE_CHECKLIST step 26).

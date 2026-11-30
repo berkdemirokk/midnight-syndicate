@@ -20,7 +20,7 @@ const DETAIL_TITLE_PX: int = 40
 const CAPTION_PX: int = 16
 const VAL_PX: int = 22
 const NOTE_PX: int = 16
-const MILESTONE_PX: int = 13
+const MILESTONE_PX: int = 15
 const MILESTONE_VAL_PX: int = 20
 const DETAIL_W: float = 600.0
 const LEVEL_W: float = 340.0
@@ -46,11 +46,30 @@ class MapPanel:
 	var screen: DistrictMap
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.PLATE_BG)
+		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.tint(MSTheme.GRAPHITE_2, 0.92))
+		var step: float = float(MSTheme.px(56))  # faint street grid: the map reads as a city, not an empty block
+		var gx: float = step
+		while gx < size.x:
+			draw_line(Vector2(gx, 0.0), Vector2(gx, size.y), MSTheme.tint(MSTheme.TITANIUM, 0.05), 1.0)
+			gx += step
+		var gy: float = step
+		while gy < size.y:
+			draw_line(Vector2(0.0, gy), Vector2(size.x, gy), MSTheme.tint(MSTheme.TITANIUM, 0.05), 1.0)
+			gy += step
 		var water := PackedVector2Array()
+		var centre := Vector2.ZERO
 		for f: Vector2 in DistrictMap.WATER:
 			water.append(f * size)
+			centre += f * size / float(DistrictMap.WATER.size())
 		draw_colored_polygon(water, DistrictMap.WATER_COL)
+		var deep := PackedVector2Array()
+		for p: Vector2 in water:
+			deep.append(centre + (p - centre) * 0.78)
+		draw_colored_polygon(deep, MSTheme.tint(Color(0.16, 0.25, 0.36), 0.38))
+		var shore := PackedVector2Array(water)
+		shore.append(water[0])
+		draw_polyline(shore, MSTheme.tint(MSTheme.TITANIUM, 0.22), 2.0, true)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4.0)), MSTheme.tint(MSTheme.RED, 0.85))
 		var n: int = DistrictCatalog.count()
 		var r: float = MSTheme.px(DistrictMap.NODE_R)
 		for d: int in range(2, n + 1):  # the route into each district: gold where the player holds the district it leaves
@@ -62,6 +81,7 @@ class MapPanel:
 			var c: Vector2 = DistrictMap.NODE_AT[d - 1] * size
 			var st: String = DistrictCatalog.status(d)
 			var col: Color = DistrictMap.STATUS_COL[st]
+			draw_circle(c, r + float(MSTheme.px(20)), MSTheme.tint(col, 0.09))
 			draw_circle(c, r, MSTheme.GRAPHITE)
 			var mine: bool = GameState.owns_district(d)
 			if mine:
@@ -72,7 +92,7 @@ class MapPanel:
 			var num_px: int = MSTheme.px(30)
 			var num_w: float = num_font.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px).x
 			draw_string(num_font, c + Vector2(-num_w * 0.5, float(num_px) * 0.36), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, MSTheme.GRAPHITE if mine else col)
-			var name_px: int = MSTheme.font_px(MSTheme.px(17))
+			var name_px: int = MSTheme.font_px(MSTheme.px(19))
 			var nm: String = I18n.t(DistrictCatalog.name_key(d))
 			var name_w: float = name_font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px).x
 			draw_string(name_font, c + Vector2(-name_w * 0.5, r + 12.0 + float(name_px)), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, MSTheme.PEARL if st != DistrictCatalog.STATUS_LOCKED else MSTheme.STEEL)

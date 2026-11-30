@@ -8,8 +8,8 @@ const PROFILE: String = "user://capture_goals.json"
 const SETTLE_FRAMES: int = 40
 const DESKTOP_W: int = 1920
 const DESKTOP_H: int = 1080
-const PHONE_W: int = 2556
-const PHONE_H: int = 1179
+const PHONE_W: int = 2796
+const PHONE_H: int = 1290
 
 
 func run() -> void:

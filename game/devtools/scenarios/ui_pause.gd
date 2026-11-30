@@ -6,8 +6,8 @@ const MockRace = preload("res://devtools/scenarios/ui_mock_race.gd")
 const SETTLE_FRAMES: int = 30
 const DESKTOP_W: int = 1920
 const DESKTOP_H: int = 1080
-const PHONE_W: int = 2556
-const PHONE_H: int = 1179
+const PHONE_W: int = 2796
+const PHONE_H: int = 1290
 
 
 func run() -> void:
