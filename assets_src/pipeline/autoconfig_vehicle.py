@@ -101,7 +101,8 @@ def make(car):
         for lod in (0, 1, 2):
             dec = {}
             for node, tris in stats["lod%d" % lod]["tris_by_node"].items():
-                want = BUDGET[lod].get(node.split("_")[0] if node.startswith(("wheel_", "brake_")) else node)
+                key = node.split("_")[0] if node.startswith(("wheel_", "brake_")) else node
+                want = car.get("budget", {}).get(str(lod), {}).get(key, BUDGET[lod].get(key))  # per-car "budget" override
                 if want and tris > want:
                     dec[node] = round(want / tris, 4)
             cfg["decimate"][str(lod)] = dec

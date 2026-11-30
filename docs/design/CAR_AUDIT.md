@@ -47,13 +47,13 @@ Draw target: at most 20 draws for the car alone at LOD0. Visual verdict: PASS or
 | kestrel_strike | Ardore Favilla | 34 | FAIL | 139,490 | 78,714 | 20,459 | 6,001 | PASS | Clean; dark canopy glass, no artefacts. |
 | kestrel_apex | Ardore Tromba | 34 | FAIL | 110,072 | 86,436 | 27,320 | 6,684 | PASS | Clean; carbon panels read. |
 | bosfor_yildirim | Ardore Vampa | 34 | FAIL | 165,714 | 89,123 | 23,436 | 6,614 | PASS | Clean. |
-| kestrel_revenant | Ardore Vortice | 34 | FAIL | 142,374 | 72,609 | 20,663 | 6,886 | FAIL | Top view: roof panel missing (black hole) with floating shard slivers; rear quarter panels torn. |
+| kestrel_revenant | Ardore Vortice | 34 | FAIL | 145,970 | 80,608 | 20,663 | 6,886 | PASS | Re-audited 2026-11-30 after the fix: roof glass closed and smooth in the top view, quarters intact in all four angles. Small facets at the right front bonnet corner remain. |
 
-Summary: visual PASS 29, FAIL 1. Draw target (<= 20): 0 of 30 pass, every car measures 34 to 35 draws.
+Summary: visual PASS 30, FAIL 0. Draw target (<= 20): 0 of 30 pass, every car measures 34 to 35 draws.
 
 ## Worst five
 
-1. `kestrel_revenant` (FAIL): roof panel missing from the top view, a black hole with floating slivers, and torn rear quarter panels. Needs a mesh fix before it ships.
+1. `kestrel_revenant` (fixed, was FAIL): the glass roof (26k triangles) was collapsed to 4k at LOD0 and broke into slivers. Fixed with a per-car LOD0 glass budget of 12000 and the LOD2 node drops the committed config already had, which keeps LOD2 under 7000. Now PASS.
 2. `bosfor_sahil` (judgement): cream body with an orange rear door reads as a split livery, not a defect.
 3. `bosfor_kartal` (judgement): roadster silhouette is thin in side view; wheel arches read light. No holes.
 4. `kestrel_strike` (judgement): dark canopy glass reads almost black from the top; no artefacts.

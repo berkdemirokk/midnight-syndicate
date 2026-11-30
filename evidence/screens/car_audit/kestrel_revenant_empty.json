@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1438.021,
-    "frame_ms_avg": 0.695,
-    "frame_ms_p95": 0.719,
-    "frame_ms_p99": 0.856,
+    "fps": 1490.054,
+    "frame_ms_avg": 0.671,
+    "frame_ms_p95": 0.683,
+    "frame_ms_p99": 0.704,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 471.332,
+    "video_mem_mb": 471.617,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/kestrel_revenant_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a5495a191cc2caad5/evidence/screens/car_audit/kestrel_revenant_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }
