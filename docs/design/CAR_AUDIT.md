@@ -113,3 +113,66 @@ Reading: the audit metric counts the car twice (the studio's planar mirror draws
 - LOD2 is not batched (4 wheel meshes, no brakes). Rivals at LOD1 are batched like LOD0 but were only exercised in the race run above, not measured.
 - No iPhone numbers, no frame times; draw counts only. Skinning cost on a phone GPU is not measured.
 - The mirror copy of LOD1 (garage floor, race road reflection) is deliberately left unbatched.
+
+## Draw audit of all 30 catalog cars, batching on (2026-11-30)
+
+Run: `car_audit` per car with the batching on (`CarLod.batch_draws = true`, the default), LOD0 forced, Vanta stage, the same method as the Results table above (audit metric = worst of four angles minus `<id>_empty`). Desktop numbers (Windows 11, RTX 5060 Ti, Godot 4.7.2), draw counts only, no frame times, no iPhone numbers. Raw perf per shot: `evidence/screens/car_audit/<id>_<angle>.json`. Contact sheets of the front34 and top shots: `evidence/screens/car_draws/contact_front34.jpg` and `contact_top.jpg`; 1280 px JPGs per car in `evidence/screens/car_draws/`.
+
+Main-pass only (car off the mirror layer, shadows off) was NOT measured for all 30 cars in this run. The numbers below are the audit metric, which includes the studio's planar mirror pass.
+
+Target: at most 20 draws per car. Result: 19 PASS, 11 FAIL (21 or 22 draws). Empty stage = 25 draws for every car.
+
+| id | Draws (car) | <= 20 | Primitives (car, max angle) |
+|---|---|---|---|
+| noctra_sable | 22 | FAIL | 165838 |
+| atmaca_modified | 20 | PASS | 159238 |
+| noctra_vela | 20 | PASS | 161174 |
+| bosfor_kivilcim | 20 | PASS | 151724 |
+| bosfor_serce | 20 | PASS | 156102 |
+| bosfor_kartal | 20 | PASS | 63164 |
+| bosfor_lale | 20 | PASS | 82684 |
+| bosfor_galata | 20 | PASS | 66508 |
+| bosfor_moda | 20 | PASS | 67826 |
+| bosfor_pera | 20 | PASS | 84948 |
+| bosfor_sahil | 20 | PASS | 70800 |
+| arden_bruiser | 22 | FAIL | 145546 |
+| kestrel_gtr | 20 | PASS | 157948 |
+| kestrel_vanta | 22 | FAIL | 162666 |
+| arden_havoc | 22 | FAIL | 175294 |
+| kestrel_marten | 22 | FAIL | 172074 |
+| arden_ramjet | 20 | PASS | 137890 |
+| arden_shaker | 20 | PASS | 138026 |
+| noctra_meridian | 22 | FAIL | 166404 |
+| noctra_sovereign | 20 | PASS | 152976 |
+| noctra_volta | 20 | PASS | 163538 |
+| noctra_titan | 21 | FAIL | 133622 |
+| bosfor_vali | 20 | PASS | 136902 |
+| noctra_regent | 21 | FAIL | 88238 |
+| kestrel_lynx | 22 | FAIL | 133808 |
+| noctra_azure | 20 | PASS | 124388 |
+| kestrel_strike | 20 | PASS | 150414 |
+| kestrel_apex | 20 | PASS | 110088 |
+| bosfor_yildirim | 22 | FAIL | 165714 |
+| kestrel_revenant | 22 | FAIL | 146370 |
+
+Before batching these cars measured 34 to 35 draws (table above). The 22-draw cars have two tyre sizes (front and rear groups) and a lens or extra surface; going lower needs fewer distinct materials per car (a modelling task).
+
+Visual check: the contact sheets show all 30 cars with wheels, glass and lights present at thumbnail size, read by eye. The per-car visual verdicts in the Results table predate the batching; the byte-identity check covers only the five cars listed in the batching section. Kestrel Revenant's top shot shows a grey panel on the roof area that was not checked at full size in this pass.
+
+LOD3 (very far, 1.5 to 3k tris): NOT DONE. It needs a new LOD3 budget and decimation run in `assets_src/pipeline/autoconfig_vehicle.py` and `prepare_vehicle.py` for all 30 cars (Blender 5.3), new GLB files and manifest entries, an extra LOD slot in `car_lod.gd` (LOD0 to LOD2 arrays, mirror copies, shadow proxy and draw batching are keyed to three LODs), tests, and a distance capture. None of that was done, so no LOD3 files, no `car_lod.gd` change and no manifest entries were added. Shipped size change: 0 MB.
+
+## Draw merge round 2 and LOD3 (2026-11-30)
+
+Same audit metric as above (worst of four angles minus the empty stage, LOD0 forced, Vanta stage, RTX 5060 Ti desktop, draw counts only). All 30 cars re-run with `sh assets_src/pipeline/run_car_audits.sh <ids>`. Result: 28 of 30 at 20 draws, 2 at 21.
+
+Change (`car_wheel_batch.gd`): front and rear tyres of different size now share one MultiMesh. The 11 failing cars had two tyre groups, and each extra group costs 2 draws (main pass plus the studio mirror pass). The follower tyre is the group leader scaled per axis (up to 60 % per axis). The tyre materials may differ only by picture scale, which CarMaterials ties to the tyre diameter, so the scaled leader draws the same picture. Equal tyres still use identity or a half turn. M_Paint is untouched.
+
+| Car | Before | After |
+|---|---|---|
+| noctra_sable, arden_bruiser, kestrel_vanta, arden_havoc, kestrel_marten, noctra_meridian, kestrel_lynx, bosfor_yildirim, kestrel_revenant | 22 | 20 |
+| noctra_titan, noctra_regent | 21 | 21 |
+| the other 19 cars | 20 | 20 |
+
+Not reached: titan and regent. They have one tyre group and 12 surfaces like the Vela (20); the extra draw shows only in the side, rear and top angles (mirror-pass culling). Cutting it needs a surface to go (plate, lens, interior or chrome into another material) and every candidate changes the look, so none was done. Visual check by eye: Bruiser side (rear tyre 56 % wider than the front) and Sable rear34, before and after, show the same tyres; the other cars were not compared one by one. Renders: `evidence/screens/car_audit/`, `evidence/screens/car_draws/`.
+
+LOD3, done for all 30: `assets_src/pipeline/make_lod3.py` builds `<car>_lod3.glb` from the shipped LOD2 file (about 2.3k triangles including the 90-triangle col_body, 3 materials: M_Paint, M_Glass, M_Trim; lamps fold into M_Glass, wheels into dark M_Trim). `make_lod3_all.py` runs it for the catalog, adds the LOD3 node to each car scene and registers the files. LOD0 to LOD2 files were not touched. `car_lod.gd`: `lod3_start_m` = 140 m, LOD2 ends there with a dither fade, a car without a LOD3 node ends at LOD2. Added 4.30 MB (30 files, 4 505 756 bytes). Distance check, 30 cars in three rows, LOD2 and LOD3 forced and automatic at 130 m and 150 m: `evidence/screens/car_lod3/`; every car shows in all shots, active LOD 2 at 130 m and 3 at 150 m. Head lamp glints are gone at LOD3. Test: `game/tests/test_car_lod3.gd`. Manifest: 30 new `*_lod3` records, validate 0 failing. Full suite: 756 tests, 0 failed.

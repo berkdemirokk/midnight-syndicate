@@ -8,26 +8,26 @@
   "name": "noctra_regent_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 54,
-    "draw_calls_min": 54,
+    "draw_calls": 40,
+    "draw_calls_min": 40,
     "driver": "vulkan",
-    "fps": 1089.859,
-    "frame_ms_avg": 0.918,
-    "frame_ms_p95": 0.943,
-    "frame_ms_p99": 1.055,
+    "fps": 1081.14,
+    "frame_ms_avg": 0.925,
+    "frame_ms_p95": 1.063,
+    "frame_ms_p99": 1.104,
     "frames": 60,
-    "objects": 54,
+    "objects": 40,
     "os": "Windows",
-    "primitives": 82264,
+    "primitives": 89828,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 469.674,
+    "video_mem_mb": 470.992,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/noctra_regent_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_regent_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

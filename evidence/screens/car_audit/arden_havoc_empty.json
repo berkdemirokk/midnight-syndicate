@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1327.816,
-    "frame_ms_avg": 0.753,
-    "frame_ms_p95": 1.354,
-    "frame_ms_p99": 1.911,
+    "fps": 1456.735,
+    "frame_ms_avg": 0.686,
+    "frame_ms_p95": 0.727,
+    "frame_ms_p99": 0.875,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.027,
+    "video_mem_mb": 501.381,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/arden_havoc_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/arden_havoc_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

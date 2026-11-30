@@ -8,26 +8,26 @@
   "name": "noctra_sovereign_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 51,
-    "draw_calls_min": 51,
+    "draw_calls": 37,
+    "draw_calls_min": 37,
     "driver": "vulkan",
-    "fps": 888.586,
-    "frame_ms_avg": 1.125,
-    "frame_ms_p95": 1.582,
-    "frame_ms_p99": 1.762,
+    "fps": 912.076,
+    "frame_ms_avg": 1.096,
+    "frame_ms_p95": 1.19,
+    "frame_ms_p99": 1.279,
     "frames": 60,
-    "objects": 51,
+    "objects": 37,
     "os": "Windows",
     "primitives": 152064,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 501.189,
+    "video_mem_mb": 503.708,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/noctra_sovereign_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/noctra_sovereign_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

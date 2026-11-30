@@ -8,26 +8,26 @@
   "name": "bosfor_vali_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 53,
-    "draw_calls_min": 53,
+    "draw_calls": 39,
+    "draw_calls_min": 39,
     "driver": "vulkan",
-    "fps": 882.561,
-    "frame_ms_avg": 1.133,
-    "frame_ms_p95": 1.813,
-    "frame_ms_p99": 1.879,
+    "fps": 932.415,
+    "frame_ms_avg": 1.072,
+    "frame_ms_p95": 1.234,
+    "frame_ms_p99": 1.269,
     "frames": 60,
-    "objects": 53,
+    "objects": 39,
     "os": "Windows",
     "primitives": 138492,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.448,
+    "video_mem_mb": 469.893,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_vali_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/bosfor_vali_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

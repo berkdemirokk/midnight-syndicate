@@ -3131,6 +3131,23 @@
       "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
+      "id": "noctra_sable_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_sable/noctra_sable_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/sports-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 155340,
+      "sha256": "235876b39b7a597d1ba7cf9998a92d6e43ec8361dc877d0d127a4369595c8ceb",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "world_world_city_01_city_01_road",
       "kind": "model",
       "path": "game/assets/world/city_01/city_01_road.glb",
@@ -8663,6 +8680,23 @@
       "notes": "\"Drift Sedan\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Velmar Strix S). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
+      "id": "atmaca_modified_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_atmaca/atmaca_modified_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/drift-and-drag-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2286,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 155480,
+      "sha256": "96a49b48038a5f574e264a537e94331f14d6379499ad1f60ca1703cc2491127a",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Drift Sedan\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Velmar Strix S). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "atmaca_taxi_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/bosfor_atmaca/atmaca_taxi_lod0.glb",
@@ -8765,6 +8799,23 @@
       "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
+      "id": "kestrel_gtr_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_gtr/kestrel_gtr_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/supercars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2289,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 156780,
+      "sha256": "073c2fffe4304683e666d36b9cdc8321c3ecf83d0d38c28d813f06b2cf6aa48c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "arden_bruiser_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/arden_bruiser/arden_bruiser_lod0.glb",
@@ -8816,6 +8867,23 @@
       "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Arden Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
+      "id": "arden_bruiser_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/arden_bruiser/arden_bruiser_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/muscle-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 153364,
+      "sha256": "67b3342267c6be50462f459922d972bded0f42ba2412fc72d5738ea1700a5478",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Arden Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "noctra_vela_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_vela/noctra_vela_lod0.glb",
@@ -8865,6 +8933,23 @@
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Rally Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Vela). Downloaded 2026-11-27; it replaced the project-made model of that car."
+    },
+    {
+      "id": "noctra_vela_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_vela/noctra_vela_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/sports-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 157000,
+      "sha256": "ce0281c1eca9113288fb58e242ed31d05aa7b5d323b40b5aa1cac6e51667b88d",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Rally Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Vela). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "car_flake_normal",
@@ -9705,6 +9790,23 @@
       "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
     },
     {
+      "id": "kestrel_vanta_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 156960,
+      "sha256": "fc053b3d4c384d4eaf6b68ff3361d7288e0242bd3def69588e9c0ddf9e0c5a36",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "arden_havoc_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/arden_havoc/arden_havoc_lod0.glb",
@@ -9754,6 +9856,23 @@
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Arden Havoc). Downloaded 2026-11-26."
+    },
+    {
+      "id": "arden_havoc_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/arden_havoc/arden_havoc_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 152252,
+      "sha256": "ad3586d87392e8982c0b5a29a68f1b7164797f155a8d0226054e88cd4ff3cb52",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Arden Havoc). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "vinish_widebody_drift_coupe",
@@ -9841,6 +9960,23 @@
       "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26."
     },
     {
+      "id": "noctra_meridian_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_meridian/noctra_meridian_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 152068,
+      "sha256": "1841c4685c222821cd214140fecac224042f4007be3c03a8f951577951c41cd7",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "vinish_rear_engine_sports_coupe",
       "kind": "model",
       "path": "assets_src/third_party/vinish_cars/rear-engine-sports-coupe.glb",
@@ -9909,6 +10045,23 @@
       "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26."
     },
     {
+      "id": "kestrel_marten_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_marten/kestrel_marten_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 153360,
+      "sha256": "6bd20f8bef1bd54d5e60158227bb1ecf13a5b4547911a0d608ae18cc7589f7be",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "vinish_hypercar",
       "kind": "model",
       "path": "assets_src/third_party/vinish_cars/hypercar.glb",
@@ -9975,6 +10128,23 @@
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+    },
+    {
+      "id": "bosfor_yildirim_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_yildirim/bosfor_yildirim_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 154044,
+      "sha256": "3e5158466469ef7ab0381e9e50240af2c88836bd3e7148def9a58ed2326e3016",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "sandstone_blocks_08",
@@ -12753,6 +12923,23 @@
       "notes": "\"EV Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Kıvılcım). Downloaded 2026-11-28."
     },
     {
+      "id": "bosfor_kivilcim_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_kivilcim/bosfor_kivilcim_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2283,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 163216,
+      "sha256": "c03307694e9d2cb1b37bac81fb7624247127a7eb830ebf76736f952fb8649083",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"EV Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Kıvılcım). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "vinish_pocket_rocket_hatch",
       "kind": "model",
       "path": "assets_src/third_party/vinish_cars/incoming2/pocket-rocket-hatch.glb",
@@ -12819,6 +13006,23 @@
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28."
+    },
+    {
+      "id": "bosfor_serce_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_serce/bosfor_serce_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2284,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 160908,
+      "sha256": "9746b53e91fa57056593166de210541b191ac286efa833fa4504adf13dbcee0b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "vinish_ram_air_coupe",
@@ -12889,6 +13093,23 @@
       "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Ramjet). Downloaded 2026-11-28."
     },
     {
+      "id": "arden_ramjet_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/arden_ramjet/arden_ramjet_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2284,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 152940,
+      "sha256": "a53f01c53e4022c4c7299c1d63042f4eeb07ca202a32871d8659076fb1f18db1",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Ramjet). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "vinish_shaker_hood_coupe",
       "kind": "model",
       "path": "assets_src/third_party/vinish_cars/incoming2/shaker-hood-coupe.glb",
@@ -12957,6 +13178,23 @@
       "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Shaker). Downloaded 2026-11-28."
     },
     {
+      "id": "arden_shaker_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/arden_shaker/arden_shaker_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2286,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 153504,
+      "sha256": "7f8a8efb8dcaa584928f205ac8d26c8077f83e143079d0bbe9382f3d95663b50",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Shaker). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "noctra_volta_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_volta/noctra_volta_lod0.glb",
@@ -13006,6 +13244,23 @@
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
+    },
+    {
+      "id": "noctra_volta_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_volta/noctra_volta_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2286,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 168596,
+      "sha256": "325490345a5ef5c536099ea919c8a13d11cbef0429ee61da949e03fa5177abab",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "noctra_sovereign_lod0",
@@ -13059,6 +13314,23 @@
       "notes": "\"Super Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
     },
     {
+      "id": "noctra_sovereign_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_sovereign/noctra_sovereign_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 164704,
+      "sha256": "2990ad3fb16aa74428b5aca630b88a5f9f8840591905ec654a6d7610b83f0cf8",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Super Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "noctra_titan_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_titan/noctra_titan_lod0.glb",
@@ -13108,6 +13380,23 @@
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
+    },
+    {
+      "id": "noctra_titan_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_titan/noctra_titan_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 158616,
+      "sha256": "84d45f61b15eff22a785f6b1e69f19f2d28f916d910c23246ee154e308ca6233",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "police_patrol_lod0",
@@ -13482,6 +13771,23 @@
       "notes": "\"Boattail Speedster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Kartal). Downloaded 2026-11-28."
     },
     {
+      "id": "bosfor_kartal_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_kartal/bosfor_kartal_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2286,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 123004,
+      "sha256": "81a4dd0bd4422fabb3e5fff4ec87e996b0711769a7b5697a58bae2694ed2ce29",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Boattail Speedster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Kartal). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "bosfor_lale_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/bosfor_lale/bosfor_lale_lod0.glb",
@@ -13531,6 +13837,23 @@
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Roadster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Lale). Downloaded 2026-11-28."
+    },
+    {
+      "id": "bosfor_lale_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_lale/bosfor_lale_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 134004,
+      "sha256": "dfc08ccd860b52e08d0e50750bfedd9dabd0166c04d46796c26388bd4b3ae00a",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Vintage Roadster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Lale). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "bosfor_galata_lod0",
@@ -13584,6 +13907,23 @@
       "notes": "\"Vintage Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Galata). Downloaded 2026-11-28."
     },
     {
+      "id": "bosfor_galata_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_galata/bosfor_galata_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 125972,
+      "sha256": "06ecba7f53fe213b34e6d54f3ce2e6c03bc6f16b191445703188dd3a9e9ec2f8",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Vintage Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Galata). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "bosfor_moda_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/bosfor_moda/bosfor_moda_lod0.glb",
@@ -13633,6 +13973,23 @@
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Convertible\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Moda). Downloaded 2026-11-28."
+    },
+    {
+      "id": "bosfor_moda_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_moda/bosfor_moda_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 130680,
+      "sha256": "ffadf495141f663078fb7dcc8ae83a67b3d124217dc55ee9de8f823261403dc0",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Vintage Convertible\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Moda). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "bosfor_pera_lod0",
@@ -13686,6 +14043,23 @@
       "notes": "\"Touring Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Pera). Downloaded 2026-11-28."
     },
     {
+      "id": "bosfor_pera_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_pera/bosfor_pera_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2284,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 137924,
+      "sha256": "a59ad8e22b96a4fe72b60cd4934d81325d1bad910fe2f6fa500780e6f9bff166",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Touring Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Pera). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "bosfor_sahil_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/bosfor_sahil/bosfor_sahil_lod0.glb",
@@ -13735,6 +14109,23 @@
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28."
+    },
+    {
+      "id": "bosfor_sahil_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_sahil/bosfor_sahil_lod3.glb",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 2286,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 141036,
+      "sha256": "5dc166ef3076615274e1d58609455eee4a7bd94a5605703a0bf2756e703cffc5",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "branding_wordmark",
@@ -14009,6 +14400,23 @@
       "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
     },
     {
+      "id": "kestrel_apex_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_apex/kestrel_apex_lod3.glb",
+      "source": "cc-by:khronos",
+      "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+      "license": "CC-BY-4.0",
+      "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 135864,
+      "sha256": "f47c306ef06d01b11b9c3b2e63222878d6d944674c847cd71645fb26ce360146",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "kestrel_apex_plate",
       "kind": "texture",
       "path": "game/assets/vehicles/kestrel_apex/kestrel_apex_plate_base.png",
@@ -14104,6 +14512,23 @@
       "notes": "\"FREE Concept Car 025 - public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
     },
     {
+      "id": "kestrel_strike_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_strike/kestrel_strike_lod3.glb",
+      "source": "cc0:sketchfab",
+      "source_url": "https://sketchfab.com/3d-models/free-concept-car-025-public-domain-cc0-e3a65443d3e44c33b594cec591c01c05",
+      "license": "CC0-1.0",
+      "author": "Unity Fan (@unityfan777)",
+      "tris": 2286,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 150612,
+      "sha256": "ac595d8e11c7f6203c43064d73d008f968a9dcd366ec7a1e50ac13431b095c3c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"FREE Concept Car 025 - public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "kestrel_strike_plate",
       "kind": "texture",
       "path": "game/assets/vehicles/kestrel_strike/kestrel_strike_plate_base.png",
@@ -14175,6 +14600,23 @@
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
+    },
+    {
+      "id": "noctra_azure_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_azure/noctra_azure_lod3.glb",
+      "source": "cc0:sketchfab",
+      "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
+      "license": "CC0-1.0",
+      "author": "Unity Fan (@unityfan777)",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 173628,
+      "sha256": "8138a8cc76d5a9d2ce59327ec0fa64d95d244fb3974dd2ed8b5819f7cbb746e5",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "noctra_azure_plate",
@@ -14250,6 +14692,23 @@
       "notes": "\"FREE Ai based ConceptCar 050 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
     },
     {
+      "id": "kestrel_revenant_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_revenant/kestrel_revenant_lod3.glb",
+      "source": "cc0:sketchfab",
+      "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-050-public-domain-cc0-3f7a98a53efe48068adddf0c0f3ddbae",
+      "license": "CC0-1.0",
+      "author": "Unity Fan (@unityfan777)",
+      "tris": 2290,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 186220,
+      "sha256": "71771eff5a52c3082aa2334c883396b51f2d5289d1cf8ccc5bdb3680a1121acb",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"FREE Ai based ConceptCar 050 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "kestrel_revenant_plate",
       "kind": "texture",
       "path": "game/assets/vehicles/kestrel_revenant/kestrel_revenant_plate_base.png",
@@ -14321,6 +14780,23 @@
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Bosfor Vali). Downloaded 2026-11-29."
+    },
+    {
+      "id": "bosfor_vali_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/bosfor_vali/bosfor_vali_lod3.glb",
+      "source": "cc-by:sketchfab",
+      "source_url": "https://sketchfab.com/3d-models/generic-sedan-car-58c33766470d46e7b2aed542650494e5",
+      "license": "CC-BY-4.0",
+      "author": "MMC Works (@mmcworks)",
+      "tris": 2285,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 123684,
+      "sha256": "41ebdb1c6046d0697a3fb386fe87385968077a591fef75aa96cf1259a54f77cb",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Bosfor Vali). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "bosfor_vali_plate",
@@ -14396,6 +14872,23 @@
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29."
     },
     {
+      "id": "kestrel_lynx_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/kestrel_lynx/kestrel_lynx_lod3.glb",
+      "source": "cc-by:sketchfab",
+      "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
+      "license": "CC-BY-4.0",
+      "author": "MMC Works (@mmcworks)",
+      "tris": 2287,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 157744,
+      "sha256": "247d759d7126042f6d417a2d5eed68895a3709dfbd9faefc4378596e2ae5f23d",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+    },
+    {
       "id": "kestrel_lynx_plate",
       "kind": "texture",
       "path": "game/assets/vehicles/kestrel_lynx/kestrel_lynx_plate_base.png",
@@ -14467,6 +14960,23 @@
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29."
+    },
+    {
+      "id": "noctra_regent_lod3",
+      "kind": "model",
+      "path": "game/assets/vehicles/noctra_regent/noctra_regent_lod3.glb",
+      "source": "cc-by:sketchfab",
+      "source_url": "https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875",
+      "license": "CC-BY-4.0",
+      "author": "Fishboe (@ministephen)",
+      "tris": 2288,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 116252,
+      "sha256": "867f02b3b37302f4287ea1b083f0b3b5d7fd75f7e56e89d4ef725b3e7b5b9f51",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "noctra_regent_plate",

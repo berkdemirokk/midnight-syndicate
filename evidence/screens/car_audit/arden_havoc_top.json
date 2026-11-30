@@ -8,26 +8,26 @@
   "name": "arden_havoc_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 58,
-    "draw_calls_min": 58,
+    "draw_calls": 44,
+    "draw_calls_min": 44,
     "driver": "vulkan",
-    "fps": 794.923,
-    "frame_ms_avg": 1.258,
-    "frame_ms_p95": 1.284,
-    "frame_ms_p99": 1.33,
+    "fps": 781.545,
+    "frame_ms_avg": 1.28,
+    "frame_ms_p95": 1.433,
+    "frame_ms_p99": 1.479,
     "frames": 60,
-    "objects": 58,
+    "objects": 44,
     "os": "Windows",
-    "primitives": 162540,
+    "primitives": 162630,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.027,
+    "video_mem_mb": 501.381,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/arden_havoc_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/arden_havoc_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

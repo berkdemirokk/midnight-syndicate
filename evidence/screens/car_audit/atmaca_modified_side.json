@@ -8,26 +8,26 @@
   "name": "atmaca_modified_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 53,
-    "draw_calls_min": 53,
+    "draw_calls": 39,
+    "draw_calls_min": 39,
     "driver": "vulkan",
-    "fps": 949.547,
-    "frame_ms_avg": 1.053,
-    "frame_ms_p95": 1.076,
-    "frame_ms_p99": 1.096,
+    "fps": 934.871,
+    "frame_ms_avg": 1.07,
+    "frame_ms_p95": 1.226,
+    "frame_ms_p99": 1.257,
     "frames": 60,
-    "objects": 53,
+    "objects": 39,
     "os": "Windows",
     "primitives": 146252,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.844,
+    "video_mem_mb": 502.177,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/atmaca_modified_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/atmaca_modified_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

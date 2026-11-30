@@ -1,10 +1,10 @@
 class_name CarLod
 extends Node3D
-## Root of the Noctra Sable scene. Holds LOD0, LOD1 and LOD2 models, switches them by distance with visibility
+## Root of the Noctra Sable scene. Holds LOD0 to LOD3 models (LOD3 is optional: a car without it ends at LOD2), switches them by distance with visibility
 ## ranges, hides col_body in every LOD and says which LOD's wheel nodes are the active set (get_wheel_nodes).
 ## Applies the engine materials to all LODs with one paint per car (CarMaterials.apply).
 
-const LOD_NAMES: PackedStringArray = ["LOD0", "LOD1", "LOD2"]
+const LOD_NAMES: PackedStringArray = ["LOD0", "LOD1", "LOD2", "LOD3"]
 const COL_NAME: String = "col_body"
 const WHEEL_NAMES: PackedStringArray = ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"]
 const BRAKE_NAMES: PackedStringArray = ["brake_FL", "brake_FR", "brake_RL", "brake_RR"]
@@ -17,9 +17,10 @@ const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 cop
 
 @export var lod1_start_m: float = 22.0  ## LOD0 ends and LOD1 starts here (metres from the camera)
 @export var lod2_start_m: float = 70.0  ## LOD1 ends and LOD2 starts here
+@export var lod3_start_m: float = 140.0  ## LOD2 ends and LOD3 (about 2k triangles, 3 materials) starts here
 @export var fade_margin_m: float = 2.0  ## dithered fade band at each switch, metres
 @export var force_lod0: bool = false  ## player car and garage: LOD0 always, no distance switching
-@export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..2 forces that LOD
+@export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..3 forces that LOD
 @export var paint_colour: Color = CarMaterials.DEFAULT_PAINT
 
 static var batch_draws: bool = true  ## off: wheels, brakes and underbody keep their own draws (set before the car enters the tree)
@@ -135,12 +136,14 @@ func lod_for_distance(d: float) -> int:
 	if force_lod0:
 		return 0
 	if force_lod >= 0:
-		return clampi(force_lod, 0, 2)
+		return clampi(force_lod, 0, 3 if _has_lod3() else 2)
 	if d < lod1_start_m:
 		return 0
 	if d < lod2_start_m:
 		return 1
-	return 2
+	if d < lod3_start_m or not _has_lod3():
+		return 2
+	return 3
 
 
 ## The LOD the distance rule or force picks this frame (updated each process frame).
@@ -158,6 +161,10 @@ func get_brake_nodes() -> Array[Node3D]:
 	return _nodes_of(_lod_root(_active), BRAKE_NAMES)
 
 
+func _has_lod3() -> bool:
+	return _lods.size() > 3 and _lods[3] != null
+
+
 func _forced_index() -> int:
 	if force_lod0:
 		return 0
@@ -173,9 +180,9 @@ func _apply_ranges() -> void:
 			continue
 		var forced: bool = f >= 0
 		lod.visible = not forced or i == f
-		var begin: float = 0.0 if i == 0 else (lod1_start_m if i == 1 else lod2_start_m)
-		var end: float = lod1_start_m if i == 0 else (lod2_start_m if i == 1 else 0.0)
-		var margin: float = fade_margin_m if i < 2 else 0.0
+		var begin: float = 0.0 if i == 0 else (lod1_start_m if i == 1 else (lod2_start_m if i == 2 else lod3_start_m))
+		var end: float = lod1_start_m if i == 0 else (lod2_start_m if i == 1 else (lod3_start_m if i == 2 and _has_lod3() else 0.0))
+		var margin: float = fade_margin_m if i < 2 or (i == 2 and _has_lod3()) else 0.0
 		if forced:
 			begin = 0.0
 			end = 0.0

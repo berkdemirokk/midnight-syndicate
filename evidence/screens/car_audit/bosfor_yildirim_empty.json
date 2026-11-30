@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1206.709,
-    "frame_ms_avg": 0.829,
-    "frame_ms_p95": 2.537,
-    "frame_ms_p99": 2.569,
+    "fps": 1449.661,
+    "frame_ms_avg": 0.69,
+    "frame_ms_p95": 0.741,
+    "frame_ms_p99": 0.889,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 499.837,
+    "video_mem_mb": 502.678,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/bosfor_yildirim_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/bosfor_yildirim_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -8,26 +8,26 @@
   "name": "kestrel_lynx_side",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 50,
-    "draw_calls_min": 50,
+    "draw_calls": 36,
+    "draw_calls_min": 36,
     "driver": "vulkan",
-    "fps": 837.346,
-    "frame_ms_avg": 1.194,
-    "frame_ms_p95": 2.531,
-    "frame_ms_p99": 3.104,
+    "fps": 896.901,
+    "frame_ms_avg": 1.115,
+    "frame_ms_p95": 1.24,
+    "frame_ms_p99": 1.313,
     "frames": 60,
-    "objects": 50,
+    "objects": 36,
     "os": "Windows",
-    "primitives": 134508,
+    "primitives": 134552,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 470.358,
+    "video_mem_mb": 472.413,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a2ad066c8127f8ead/evidence/screens/car_audit/kestrel_lynx_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_audit/kestrel_lynx_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }
