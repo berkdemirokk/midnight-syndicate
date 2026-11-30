@@ -24,7 +24,8 @@ func test_pause_panel_hidden_behind_settings() -> void:
 	await cleanup([pause])
 
 
-func test_about_shows_privacy_text() -> void:
+func test_about_privacy_text_follows_owner_approval() -> void:
+	# The policy text is a draft until the owner approves it (docs/store/PRIVACY.md), so it ships hidden.
 	var lang: String = Settings.language
 	for l: String in ["tr", "en"]:
 		Settings.set_language(l)
@@ -34,9 +35,10 @@ func test_about_shows_privacy_text() -> void:
 		for n: Node in menu.find_children("*", "Label", true, false):
 			if (n as Label).text == I18n.t("settings.privacy_text"):
 				found = true
-		check(found, "%s: About page has no privacy text" % l)
-		check(I18n.t("settings.privacy_text") != "settings.privacy_text" and I18n.t("settings.privacy_text").length() > 80, "%s: privacy text missing" % l)
+		check(found == SettingsMenu.PRIVACY_TEXT_APPROVED, "%s: privacy text shown=%s but approved=%s" % [l, found, SettingsMenu.PRIVACY_TEXT_APPROVED])
+		check(not SettingsMenu.PRIVACY_TEXT_APPROVED or I18n.t("settings.privacy_text").length() > 80, "%s: privacy text missing" % l)
 		await cleanup([menu])
+	check(not SettingsMenu.PRIVACY_TEXT_APPROVED, "privacy text enabled: owner approval must be recorded first")
 	Settings.set_language(lang)
 
 

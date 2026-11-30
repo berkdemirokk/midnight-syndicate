@@ -37,6 +37,9 @@ const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", 
 ## privacy text in the app meanwhile; the App Store needs the public privacy URL, see BLOCKERS.md).
 const SUPPORT_URL: String = ""
 const PRIVACY_URL: String = ""
+## Owner must approve docs/store/PRIVACY.md (RELEASE_CHECKLIST step 31, BLOCKERS B22) before this is set true.
+## The in-app text is a draft; the TR text is unreviewed. Not a substitute for the public privacy URL.
+const PRIVACY_TEXT_APPROVED: bool = false
 const COPYRIGHT_TEXT: String = "© 2026 Street Empire"
 
 @export var overlay: bool = false
@@ -244,11 +247,12 @@ func _build_about(p: VBoxContainer) -> void:
 	_privacy_btn.pressed.connect(OS.shell_open.bind(PRIVACY_URL))
 	links.add_child(_privacy_btn)
 	_texts[_privacy_btn] = "settings.privacy"
-	_section(p, "settings.privacy")  # the policy URL is not published yet (owner blocker), so the page shows the policy itself
-	var policy: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
-	policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	p.add_child(policy)
-	_texts[policy] = "settings.privacy_text"
+	if PRIVACY_TEXT_APPROVED:
+		_section(p, "settings.privacy")  # the policy URL is not published yet (owner blocker), so the page shows the policy itself
+		var policy: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
+		policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p.add_child(policy)
+		_texts[policy] = "settings.privacy_text"
 	_section(p, "settings.credits")
 	var hint: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
