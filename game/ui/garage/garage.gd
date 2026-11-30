@@ -435,10 +435,10 @@ func _fit_orbit() -> void:
 	var vh: float = maxf(get_viewport().get_visible_rect().size.y, 1.0)
 	var ins: Vector4 = MSTheme.safe_insets()
 	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.left_w())) / vw
-	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.PANEL_W + GarageHud.PANEL_PAD_PX)) / vw
+	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.panel_w() + GarageHud.PANEL_PAD_PX)) / vw
 	var span: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) * vw / vh  ## visible width per metre of distance
-	left -= 0.06 if MSTheme.phone else FRAME_OVERLAP  # the car may reach this far under the stat column (text, no plate), never under the right panel
-	orbit.band_per_m = minf(maxf(right - left, 0.2), 0.72) * span * (1.17 if MSTheme.phone else 1.124)  # the bound is the car's widest extent; the 3/4 view is narrower, so the band is stretched (phone: the right panel leaves slack too)
+	left -= 0.10 if MSTheme.phone else FRAME_OVERLAP  # the car may reach this far under the stat column (text, no plate), never under the right panel
+	orbit.band_per_m = minf(maxf(right - left, 0.2), 0.72) * span * (1.33 if MSTheme.phone else 1.124)  # the bound is the car's widest extent; the 3/4 view is narrower, so the band is stretched (phone: the right panel leaves slack too)
 	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
 	_look_shift_per_m = (0.5 - (left + right) * 0.5 - (0.0 if MSTheme.phone else CAR_BIAS)) * span  # the 3/4 car sits left of its own centre: aim a little further left
 
