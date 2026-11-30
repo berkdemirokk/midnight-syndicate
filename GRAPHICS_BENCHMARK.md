@@ -577,3 +577,15 @@ Details and method: docs/design/HITCHES.md. Counter: pipeline SPECIALIZATION com
 - Fix: `RaceWarmup` flies the route in the main viewport behind a black card with a ghost rig (car meshes and the player's lamps
   in six light states). Target of 95 % fewer was not met (60 to 62 % in the shared-folder runs). Countdown starts 1.4 to 1.6 s
   later on Bogaz. Not measured on a phone, where the one-view-per-frame warm-up would be slower.
+
+## Lane gpu-perf (2026-11-30): fewer car lights, perf modes, leak fix
+
+Desktop only (Windows 11, RTX 5060 Ti, shared with other jobs). Full tables and caveats: docs/design/HITCHES.md.
+
+- Compiles in the 30 s after GO (Bogaz night, cold cache): 478 without warm-up and old lights; 339 with the merged lights alone;
+  about 150 with the warm-up (4 runs: 153, 144, 150, 154) against a 176 mean with the old lights. That is -69 %, not the -95 % target.
+- Frame time 30 s after GO (1080p, 60 cap): spikes over 33 ms ranged 0 to 9 per run with either light rig; p99 31 to 33 ms in noisy
+  runs, 17.8 ms in the one quiet run. Spikes do not line up with compiles. No before/after difference can be shown on this PC.
+- Memory: the car mesh caches leaked 7.6 MB per race (216 to 271 MB over 8 races); now bounded (203 to 229 MB over 12 races).
+- Perf modes: the 60 cap holds a 16.7 ms average at 4K with smoothed dynamic resolution; the 30 cap holds a 33.3 ms average but with
+  uneven pacing (p95 47 ms) on this desktop.

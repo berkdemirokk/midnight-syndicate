@@ -132,7 +132,7 @@ position.
 | new lights | 4 | 1802 | 30.0 | 31.3 | 53.8 | 2 | 1 |
 
 No-warm-up runs: 13 (old) and 11 (new) frames over 33 ms, none over 50 ms. Reading: the spikes are **not tied to compiles**
-(at every spike frame the specialisation counter did not move, spec delta 0 in the 6 inspected) and the count varies from 0 to 9
+(in new-lights run 1, 5 of 7 spike frames had no compile at all and 2 had a single one; the 13 spikes of the old no-warm-up run: 11 with none, 2 with one) and the count varies from 0 to 9
 between identical runs, so this PC cannot show a difference between old and new lights or with and without warm-up. The p95 of
 about 30 ms is the 60 FPS cap's frame pacing (a bimodal 9-12 / 15-20 ms pattern; one quiet run shows p95 17.4) while other lanes were
 using the machine, not a compile effect. Frame-time proof of a compile hitch would need a quiet machine or a device with a cold
@@ -153,3 +153,19 @@ cache; neither was available.
   never back up. Thresholds scale with the cap (30 FPS doubles them). It still runs only on a preset confirmed on a device
   (`scaling_confirmed_on_device`), so it is off in shipping builds until an iPhone measurement says otherwise; the desktop
   runs below simulate the confirmation.
+
+### Perf mode runs (desktop, 3840x2160, Bogaz night, 30 s after GO, other lanes on the GPU)
+| mode | dynamic resolution | scale (min..max, changes) | avg ms | p50 | p95 | p99 | max | over 33 ms |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| performance (60 cap), Medium | off | 0.85 fixed | 16.7 | 16.6 | 21.2 | 30.3 | 33.2 | 0 |
+| performance (60 cap), High | on, before smoothing | 0.90..1.00, 9 changes | 16.7 | 16.7 | 19.6 | 31.1 | 53.2 | 11 |
+| performance (60 cap), High | on, smoothed | 0.95..1.00, 3 changes | 16.8 | 16.7 | 17.3 | 17.7 | 94.3 | 9 (8 over 50) |
+| quality (30 cap), Medium | off | 0.85 fixed | 33.3 | 31.4 | 47.1 | 48.8 | 66.6 | 135 of 902 |
+| quality (30 cap), High | on, smoothed | 1.00, no change | 33.3 | 31.4 | 46.6 | 48.8 | 50.2 | 140 of 901 |
+
+Reading, without over-claiming: the 60 FPS mode holds 16.7 ms on average at 4K and the smoothed scale controller settles (3 changes in
+30 s against 9 before). The 8 frames over 50 ms in that run are unexplained (the run compiled 306 pipelines after GO, twice the
+Medium runs, and the GPU was shared). The 30 FPS mode **does not give even pacing on this desktop**: the average is 33.3 ms
+but frames alternate short and long (p50 31.4, p95 47 ms) because Godot's `max_fps` limiter sleeps without display sync here. That
+is a desktop-window result; on iOS the display link paces a 30 FPS cap, which was not measured. So "stable 30" is not demonstrated
+on this PC. No iPhone number is claimed anywhere in this section.
