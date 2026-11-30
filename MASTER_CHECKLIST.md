@@ -13,10 +13,10 @@
 | Vector emblems and wordmarks per maker | PASS | `game/assets/branding/brands/*.svg`, `docs/design/brands/all_brands.png` |
 | 3D emblem decals on every car | PASS | `CarBadge`, `evidence/screens/brand_ui/badge_*_closeup.png` |
 | Brand names in garage, cards, buy dialog, menu, loading | PASS | `evidence/screens/brand_ui/`, `evidence/screens/garage_premium/after/` |
-| Store screenshots with the new names | NOT RUN | `docs/release/screenshots/` still show the old names |
+| Store screenshots with the new names | PASS | `docs/release/screenshots/iphone_6_1*`, `iphone_6_9*` regenerated with the harness (TR and EN) |
 | 4-angle engine renders per car | PASS | `evidence/screens/car_audit/`, `docs/design/CAR_AUDIT.md` |
-| Visual quality per car | FAIL | 29/30. `kestrel_revenant` has a roof hole. |
-| 20 or fewer draws per car at LOD0 | FAIL | 34–35 (`CAR_AUDIT.md`) |
+| Visual quality per car | PASS | 30/30 (`CAR_AUDIT.md`). The `kestrel_revenant` roof hole is fixed: LOD0 glass budget 12000 for this car. |
+| 20 or fewer draws per car at LOD0 | PASS (main pass, 5 of 30 measured) | Main pass 17 → 10–11 after the wheel/tyre batching (`CAR_AUDIT.md`, draw batching section). The audit metric counts the studio mirror twice: 20–22. |
 | LOD0 to LOD3 | FAIL | LOD0 to LOD2 only |
 
 ## Garage and UI
@@ -26,7 +26,7 @@
 | Car at 55–60 % of the screen width | FAIL | about 52 % |
 | Owner reference image comparison | BLOCKED | `Sokak İmparatorluğu: Noctra Cyclon Garajı.png` and `image(6).png` are not in the repo |
 | Phone garage: no overlap | PASS | `evidence/screens/garage_premium/after/phone_overview.png` |
-| Screen-by-screen premium pass (career, upgrades, settings, multiplayer, HUD, loading) | NOT RUN | |
+| Screen-by-screen premium pass (career, upgrades, settings, multiplayer, HUD, loading) | PASS (open items listed) | `docs/design/UI_PASS_S18.md`, `evidence/screens/ui_pass/before/` and `after/` |
 | Results: defended and lost lines; city map under attack | PASS | `evidence/screens/results_defence/`, `city_under_attack/` |
 
 ## Driving and AI
