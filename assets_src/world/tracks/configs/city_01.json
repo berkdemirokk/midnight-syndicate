@@ -488,24 +488,54 @@
     ],
     "bay": [
       {
-        "i": 560,
-        "off": 370.0,
-        "asset": "container_stack"
+        "i": 530,
+        "off": 340.0,
+        "asset": "harbour_crane_sts"
+      },
+      {
+        "i": 575,
+        "off": 352.0,
+        "asset": "harbour_crane_sts"
+      },
+      {
+        "i": 620,
+        "off": 340.0,
+        "asset": "harbour_crane_sts"
+      },
+      {
+        "i": 665,
+        "off": 352.0,
+        "asset": "harbour_crane_sts"
+      },
+      {
+        "i": 505,
+        "off": 372.0,
+        "asset": "harbour_container_stack_a"
+      },
+      {
+        "i": 548,
+        "off": 381.0,
+        "asset": "harbour_container_stack_b"
+      },
+      {
+        "i": 590,
+        "off": 390.0,
+        "asset": "harbour_container_stack_c"
       },
       {
         "i": 640,
-        "off": 370.0,
-        "asset": "container_stack"
+        "off": 372.0,
+        "asset": "harbour_container_stack_a"
       },
       {
-        "i": 600,
-        "off": 350.0,
-        "asset": "gantry_crane"
+        "i": 685,
+        "off": 381.0,
+        "asset": "harbour_container_stack_b"
       },
       {
-        "i": 700,
-        "off": 350.0,
-        "asset": "gantry_crane"
+        "i": 722,
+        "off": 390.0,
+        "asset": "harbour_container_stack_c"
       }
     ],
     "skylines": [
@@ -608,6 +638,35 @@
         ]
       },
       "lane_seed": 78
-    }
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_harbour_wharf/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_harbour_wharf/out_props/catalog.json"
+    ],
+    "plaza": [
+      {
+        "i": 545,
+        "side": "left",
+        "off": 11.6,
+        "y": 0.15,
+        "asset": "harbour_lamp_highmast"
+      },
+      {
+        "i": 600,
+        "side": "left",
+        "off": 11.6,
+        "y": 0.15,
+        "asset": "harbour_lamp_highmast"
+      },
+      {
+        "i": 660,
+        "side": "left",
+        "off": 11.6,
+        "y": 0.15,
+        "asset": "harbour_lamp_highmast"
+      }
+    ]
   }
 }

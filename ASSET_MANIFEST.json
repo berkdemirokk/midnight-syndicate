@@ -3226,11 +3226,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 524593,
-      "sha256": "777f232e571fdc943ddf48f9c4ad321ef5e8c1749ff14f592db5cbbf9489c4c0",
-      "test_result": "pass",
-      "added": "2026-11-24",
-      "notes": "city_01 world kit, shipped by tools/ship_world.py"
+      "bytes": 509236,
+      "sha256": "5bbd1c143acf644f8ecff1ceb57ef296d213c85ce8da1b87628b03a4403d876b",
+      "test_result": "unvalidated",
+      "added": "2026-11-30",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
       "id": "world_world_kits_buildings_bld_downtown_01_a",
@@ -16156,11 +16156,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 72168,
-      "sha256": "a60ed15f2ead8e8505ee7915f29edd4a47abe59c6f85b857c7399ee76dce1744",
+      "bytes": 72165,
+      "sha256": "a237b51ace3413d5c6bc0a1d74a1729f98b67acc02548be400d63c8738ca07fb",
       "test_result": "unvalidated",
       "added": "2026-11-30",
-      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
     {
       "id": "wharf_harbour_kits_istanbul_bld_hb_customs_a_glb",
@@ -16173,9 +16173,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 446376,
-      "sha256": "1594507d03b66f386dc343ffb312fb71cbe9a887a5fae9d8a1766a3ce5db3ee4",
-      "test_result": "pass",
+      "bytes": 418524,
+      "sha256": "25ae50272e36c3ed52704f7563d2e9a093099d74c0944b2646398e42623749c7",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16192,7 +16192,7 @@
       "material_count": 0,
       "bytes": 269688,
       "sha256": "921e25d36566f5fe901c321f676eb390b150b3c9ea4eb719566ddf10c8956ac7",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16207,9 +16207,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 93700,
-      "sha256": "45b0203dc333152531eaf864eb2466c565f2a1cf03704cfebed9174523e1df24",
-      "test_result": "pass",
+      "bytes": 81452,
+      "sha256": "8d1dada120120025ab7f216b4e2b8424e61837d31f51862c4cdba9194dd688c5",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16224,9 +16224,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 112044,
-      "sha256": "b411123237715657864a4c88e3b8f3c34fc62a8e8cf3c94b6a6b03947275440f",
-      "test_result": "pass",
+      "bytes": 102164,
+      "sha256": "74eb389520b03d3f55212194fe28db5aaeb20c5b38059192dd4ea298c687b865",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16241,9 +16241,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 155028,
-      "sha256": "d618957dc44094090ab67877fb26c16e4553232ea70ce628f3efc99e03d2f6e3",
-      "test_result": "pass",
+      "bytes": 121980,
+      "sha256": "8993e71dda9db1e04eb28b7a901dc4da13a14b1175a8847d84f456dd5fdc4563",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16258,9 +16258,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 108180,
-      "sha256": "024d974d103b3326efef74f8a7903de72325da3187d62b1a97ed08a9f93444da",
-      "test_result": "pass",
+      "bytes": 102192,
+      "sha256": "133d6682279d3ad8ae85b94f70cac911ed374f1665bf256edba534121bdc6323",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16277,7 +16277,7 @@
       "material_count": 0,
       "bytes": 229076,
       "sha256": "216aac4ebbe7ed55834e096db5b6a469479bb47e4e5a58398ea7e202d7726049",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16294,7 +16294,7 @@
       "material_count": 0,
       "bytes": 176844,
       "sha256": "28b6c793a03c000e01b5ae574510b7e4f54eafc88977c04bd5771aecfe1135bb",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16314,9 +16314,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 6924,
-      "sha256": "3e941332cbba4fdcfb2abada1dcc58ef8051aced4a04980c63764a7e6251ed0f",
-      "test_result": "pass",
+      "bytes": 6892,
+      "sha256": "e1309928907cd4ec568c8b9672cfc88bfc73f137606dfef56e3e9bfe9680d249",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16336,9 +16336,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 3032,
-      "sha256": "37193f6795ddbd8bc21a1b56f8ae09738ef43708e55a50a8d56ad34e414c1da4",
-      "test_result": "pass",
+      "bytes": 2917,
+      "sha256": "5050f09ef905b32a18361f4489d87448efbb02d8d29db35c583a04dc96094ec3",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16360,7 +16360,7 @@
       "material_count": 0,
       "bytes": 7342,
       "sha256": "b46f857db9680c12b22160fd6f648f244806ba65bb7e83fbed86b6f1ae2c4e85",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16382,7 +16382,7 @@
       "material_count": 0,
       "bytes": 3502,
       "sha256": "f89bca871895f1c1686824346b22bf058e97d42bf2a957a4a7a93649d6a85b35",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16402,9 +16402,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 8216,
-      "sha256": "d85b18c7c8e09904519d9b417d8048aa282f248d643052ae2f756a3f70237d36",
-      "test_result": "pass",
+      "bytes": 7480,
+      "sha256": "84732a41aac8960deda852ceef8856a881574780b278c2138dca2dba4aab9cb3",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16424,9 +16424,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 4029,
-      "sha256": "8a44f46578f3dbabaae921290580a7770b2a33102d07505135f4388eed3fca3a",
-      "test_result": "pass",
+      "bytes": 4243,
+      "sha256": "a70310f4a07556955df82be0a83365bcd942217e59e9b17da921db1748e236d3",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16446,9 +16446,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 6757,
-      "sha256": "4664beae99354311d57572fae628f37b432a1f65cbc4bba3375953638ee84b2b",
-      "test_result": "pass",
+      "bytes": 6810,
+      "sha256": "6fd12082d63521e3d160f12f232e2e6423e57c6af87f0bce298af3d17cd2880a",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16468,9 +16468,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 4003,
-      "sha256": "f0ac2f80c3ad0d53635d2c4d99fd14bd38a0527452708c7eae2813c2869169da",
-      "test_result": "pass",
+      "bytes": 3584,
+      "sha256": "ca22ece52b5b1bf29c0585c269f965458d12134b0b0554f029b3a85dadfa2bdf",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16490,9 +16490,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 7064,
-      "sha256": "7ffecdf6e8826d429c8b98aa736a188ab303d0b9393f1a57f84bc42ccc36c6a5",
-      "test_result": "pass",
+      "bytes": 6256,
+      "sha256": "8a9867abb7abadf58dd85af34a072024c363f4c1e7f9baf995632b721ae05ccb",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16512,9 +16512,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 3687,
-      "sha256": "39ca433d759f7915706c2aa0c4cc06f53a2b14a6d5462c02782c5ace1f298704",
-      "test_result": "pass",
+      "bytes": 3283,
+      "sha256": "7f2da75203b1a3974d2b6b118a55ed4f5fb731fe23a31824d4e0da98af00982e",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16534,9 +16534,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 8547,
-      "sha256": "074d4d051d170203cc1f5fa040f4240fa14dfcc86f7c26e05376234257289928",
-      "test_result": "pass",
+      "bytes": 7555,
+      "sha256": "c0f395d0cd4dfba81d29c8b66b77c29ff9372b069f5d1988b246685a5d30e987",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16556,9 +16556,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 3793,
-      "sha256": "ad302d669553cadf4547239bf1efde66c2a2c522911ef61fafea4b1bb5545fc3",
-      "test_result": "pass",
+      "bytes": 3833,
+      "sha256": "ea495d5fe44dc104b2e7c9ee593c2a09f038c0f2299c9ac44052454a03dec2e9",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16580,7 +16580,7 @@
       "material_count": 0,
       "bytes": 6625,
       "sha256": "4531fd6a617ef359f121a13337e0f700aac21f03d0ab8879189e44f3e96d1c14",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16602,7 +16602,7 @@
       "material_count": 0,
       "bytes": 2653,
       "sha256": "42676ff68f40a232ba8595aee08e688614ff1434e0449e0251cbad2cf8dc9a3f",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16624,7 +16624,7 @@
       "material_count": 0,
       "bytes": 6741,
       "sha256": "04fa6d1a455b5e46550478569a7f3c7ef6d8abb03cf6db0df0ed5750b74a05d5",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16646,7 +16646,7 @@
       "material_count": 0,
       "bytes": 2440,
       "sha256": "3c9abc2e1d13a5141087044370439c306c98868939b18926aacc368c0e976ea6",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16663,7 +16663,7 @@
       "material_count": 0,
       "bytes": 685528,
       "sha256": "a750ecf6e4c74eee429bc7820216122322bc87fbbb036263c3ef6235cfa6d4f4",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16680,7 +16680,7 @@
       "material_count": 0,
       "bytes": 24232,
       "sha256": "475bb4a012cc9a26dfe2bb382225dc3959b403dacbc195fe157ab8e66ef9eaaa",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16697,7 +16697,7 @@
       "material_count": 0,
       "bytes": 686544,
       "sha256": "136326e998404332898d5ff3c3ae3b44236a5fff66702a01b09399be775f1d73",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16714,7 +16714,7 @@
       "material_count": 0,
       "bytes": 20676,
       "sha256": "e53fea49d3d3378d0948014558bc7a4f01b7def1746229510f107cf834721741",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16731,7 +16731,7 @@
       "material_count": 0,
       "bytes": 926548,
       "sha256": "70e280d79ba49cdc343cf1373bae26cd895ab46dd9c346477d62fb9a9967331c",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16748,7 +16748,7 @@
       "material_count": 0,
       "bytes": 31740,
       "sha256": "763c2afd6ba0f449789a59785053ae73525a439fbc5e1d08ca920023f66ee2c3",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16765,7 +16765,7 @@
       "material_count": 0,
       "bytes": 130408,
       "sha256": "355e28317b908023de55d4c146fe98f3a3987e52de4aac4779563950f7ae9e55",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16782,7 +16782,7 @@
       "material_count": 0,
       "bytes": 48364,
       "sha256": "db493d62e4c5d95601e4d5af49cd7fa50e635b869f27ecba670950d6ccb4ce8b",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16799,7 +16799,7 @@
       "material_count": 0,
       "bytes": 17792,
       "sha256": "b5a81905500e681ea935f3b20e7e1b12011fc4889c36bd3ba7a41ba1728724a8",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
@@ -16816,7 +16816,7 @@
       "material_count": 0,
       "bytes": 12960,
       "sha256": "bdd663211457e6de089af9f1c114f054af96813448e59ddbf883704315c9ea9d",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-11-30",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },

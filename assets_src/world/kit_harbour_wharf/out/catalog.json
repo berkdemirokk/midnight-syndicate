@@ -17,12 +17,12 @@
     "industrial"
    ],
    "storeys": 2,
-   "width": 30.7,
-   "depth": 45.28,
-   "height": 14.3,
+   "width": 23.7,
+   "depth": 37.28,
+   "height": 13.8,
    "tris": {
-    "LOD0": 1028,
-    "LOD1": 158,
+    "LOD0": 864,
+    "LOD1": 146,
     "LOD2": 10
    },
    "materials": [
@@ -42,14 +42,14 @@
     "name": "bld_hb_hangar_a-colonly",
     "type": "box",
     "size": [
-     30.7,
-     14.3,
-     45.28
+     23.7,
+     13.8,
+     37.28
     ],
     "center": [
      0.0,
-     7.15,
-     -21.44
+     6.9,
+     -17.44
     ]
    }
   },
@@ -66,12 +66,12 @@
     "industrial"
    ],
    "storeys": 2,
-   "width": 32.7,
-   "depth": 41.28,
+   "width": 29.7,
+   "depth": 31.28,
    "height": 14.5,
    "tris": {
-    "LOD0": 1146,
-    "LOD1": 168,
+    "LOD0": 1022,
+    "LOD1": 156,
     "LOD2": 10
    },
    "materials": [
@@ -92,14 +92,14 @@
     "name": "bld_hb_hangar_b-colonly",
     "type": "box",
     "size": [
-     32.7,
+     29.7,
      14.5,
-     41.28
+     31.28
     ],
     "center": [
      0.0,
      7.25,
-     -19.44
+     -14.44
     ]
    }
   },
@@ -116,12 +116,12 @@
     "old_port"
    ],
    "storeys": 3,
-   "width": 26.28,
-   "depth": 21.44,
-   "height": 20.65,
+   "width": 23.28,
+   "depth": 23.44,
+   "height": 20.35,
    "tris": {
-    "LOD0": 3804,
-    "LOD1": 384,
+    "LOD0": 3552,
+    "LOD1": 360,
     "LOD2": 10
    },
    "materials": [
@@ -147,14 +147,14 @@
     "name": "bld_hb_customs_a-colonly",
     "type": "box",
     "size": [
-     26.28,
-     20.65,
-     21.44
+     23.28,
+     20.35,
+     23.44
     ],
     "center": [
      0.0,
-     10.325,
-     -9.42
+     10.175,
+     -10.42
     ]
    }
   },
@@ -226,12 +226,12 @@
     "modern"
    ],
    "storeys": 2,
-   "width": 42.6,
-   "depth": 37.6,
+   "width": 29.6,
+   "depth": 31.6,
    "height": 13.15,
    "tris": {
-    "LOD0": 1140,
-    "LOD1": 196,
+    "LOD0": 848,
+    "LOD1": 160,
     "LOD2": 10
    },
    "materials": [
@@ -256,14 +256,14 @@
     "name": "bld_hb_logistics_a-colonly",
     "type": "box",
     "size": [
-     42.6,
+     29.6,
      13.15,
-     37.6
+     31.6
     ],
     "center": [
      0.0,
      6.575,
-     -17.5
+     -14.5
     ]
    }
   },
@@ -280,12 +280,12 @@
     "modern"
    ],
    "storeys": 2,
-   "width": 36.6,
+   "width": 29.6,
    "depth": 35.6,
    "height": 22.0,
    "tris": {
-    "LOD0": 1036,
-    "LOD1": 172,
+    "LOD0": 970,
+    "LOD1": 158,
     "LOD2": 10
    },
    "materials": [
@@ -310,7 +310,7 @@
     "name": "bld_hb_logistics_b-colonly",
     "type": "box",
     "size": [
-     36.6,
+     29.6,
      22.0,
      35.6
     ],
