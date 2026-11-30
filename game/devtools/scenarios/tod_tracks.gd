@@ -95,6 +95,8 @@ func _one(track_key: String, tod_id: String) -> void:
 	await cap.shot("%s_%s%s" % [track_key, tod_id, suffix])
 	if "--sky" in OS.get_cmdline_user_args():
 		await _sky_shot("%s_%s%s_sky" % [track_key, tod_id, suffix])
+	if "--facade" in OS.get_cmdline_user_args():
+		await _facade_shot("%s_%s%s_facade" % [track_key, tod_id, suffix])
 	_scene.queue_free()
 	await cap.wait_frames(5)
 
@@ -225,6 +227,28 @@ func _sky_shot(shot_name: String) -> void:
 	fwd.y = 0.0
 	cam.global_position = p + Vector3.UP * 4.0
 	cam.look_at(cam.global_position + fwd.normalized() * 10.0 + Vector3.UP * 5.0)
+	cam.current = true
+	_scene.hud.visible = false
+	await cap.wait_frames(3)
+	await cap.shot(shot_name)
+	cam.queue_free()
+	_scene.camera.make_current()
+	_scene.hud.visible = true
+
+
+## Diagnostic (--facade): close facade angle. Camera 2.2 m above the player, looking at the right-hand frontage 6 m
+## ahead and 4 m up, 55 degree fov, so wall material, signs, shop windows and street lights show at pavement distance.
+func _facade_shot(shot_name: String) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 55.0
+	tree.root.add_child(cam)
+	var p: Vector3 = _scene.player.global_position
+	var fwd: Vector3 = -_scene.player.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var right: Vector3 = fwd.cross(Vector3.UP)
+	cam.global_position = p + Vector3.UP * 2.2
+	cam.look_at(cam.global_position + right * 14.0 + fwd * 6.0 + Vector3.UP * 4.0)
 	cam.current = true
 	_scene.hud.visible = false
 	await cap.wait_frames(3)
