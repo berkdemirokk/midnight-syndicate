@@ -28,6 +28,7 @@ var _fps: float = 8.0
 var _seconds: float = 20.0
 var _side: bool = false
 var _tod: String = "night"
+var _two_spots: bool = false  ## --twospots: the old two-spot player headlight rig (A/B against the merged single spot)
 
 
 func run() -> void:
@@ -35,6 +36,7 @@ func run() -> void:
 	if not TRACKS.has(_track_key):
 		cap.fail("gameplay_reel: unknown --track=" + _track_key)
 		return
+	Headlights.diag_two_spots = _two_spots
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
@@ -49,7 +51,7 @@ func run() -> void:
 	var scene: RaceScene = (load(RACE_SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	tree.root.add_child(scene)
-	var out_dir: String = ProjectSettings.globalize_path("res://").path_join(OUT_REL + "%s_%s_%s" % [_track_key, "side" if _side else "chase", _tod]).simplify_path()
+	var out_dir: String = ProjectSettings.globalize_path("res://").path_join(OUT_REL + "%s_%s_%s%s" % [_track_key, "side" if _side else "chase", _tod, "_2spot" if _two_spots else ""]).simplify_path()
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var meta: Array = []
 	var cam: Camera3D = null
@@ -85,7 +87,7 @@ func run() -> void:
 		if float(Time.get_ticks_msec() - started) > GUARD_S * 1000.0:
 			cap.fail("gameplay_reel: guard timeout, race never reached RACING")
 			return
-	await cap.shot("reel_end")
+	await cap.shot("reel_end_%s_%s%s" % [_track_key, "side" if _side else "chase", "_2spot" if _two_spots else ""])
 	var data: Dictionary = {"machine": "Windows 11 dev PC, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2. Not a phone.",
 		"track": _track_key, "side_camera": _side, "fps": _fps, "frame_size": [OUT_W, OUT_H],
 		"time_of_day": _tod, "frames": meta.size(), "fields": ["t_s", "player_speed_kmh"], "rows": meta}
@@ -106,6 +108,8 @@ func _parse_args() -> void:
 			_fps = a.trim_prefix("--fps=").to_float()
 		elif a.begins_with("--seconds="):
 			_seconds = a.trim_prefix("--seconds=").to_float()
+		elif a == "--twospots":
+			_two_spots = true
 		elif a.begins_with("--tod="):
 			_tod = a.trim_prefix("--tod=")
 		elif a == "--side":

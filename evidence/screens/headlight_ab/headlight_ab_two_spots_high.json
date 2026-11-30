@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.26,
+  "luma_min": 0.0,
+  "name": "headlight_ab_two_spots_high",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 24,
+    "draw_calls_min": 24,
+    "driver": "vulkan",
+    "fps": 2427.184,
+    "frame_ms_avg": 0.412,
+    "frame_ms_p95": 0.452,
+    "frame_ms_p99": 0.482,
+    "frames": 60,
+    "objects": 24,
+    "os": "Windows",
+    "primitives": 58,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 108.164,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_df9faa78-a69-20/evidence/screens/headlight_ab/headlight_ab_two_spots_high.png",
+  "preset": "high",
+  "scenario": "headlight_ab"
+}

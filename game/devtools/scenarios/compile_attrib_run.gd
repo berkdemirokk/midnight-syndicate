@@ -30,6 +30,9 @@ var _events: Array = []  ## [t_ms, spec_delta, lod_signature, visible_lights] fo
 var _last_spec: int = 0
 var _spec_at_cd: int = -1
 var _spec_at_go: int = -1
+var _perf_mode: String = ""  ## --perfmode=performance|quality: Settings perf mode (60 / stable 30 FPS cap)
+var _dynres: bool = false  ## --dynres: dynamic resolution on (preset High, simulated device confirmation: desktop measurement only)
+var _scale_log: Array = []  ## [t_ms, render scale] whenever the scale changed
 
 
 ## Bisect switches (measurement only): turn one system off so its share of the compiles shows in the counters.
@@ -109,6 +112,13 @@ func _ready() -> void:
 			RaceWarmup.diag_keep_vsync = true
 		elif a.begins_with("--stepm="):
 			RaceWarmup.diag_step_m = a.trim_prefix("--stepm=").to_float()
+		elif a == "--oldlights":  ## A/B: the pre-merge light rig (two spots, rival nitro lights)
+			Headlights.diag_two_spots = true
+			NitroFlame.diag_rival_light = true
+		elif a.begins_with("--perfmode="):
+			_perf_mode = a.trim_prefix("--perfmode=")
+		elif a == "--dynres":
+			_dynres = true
 		elif a == "--nowarm":
 			RaceScene.warmup_enabled = false
 		elif a == "--scan":
@@ -116,7 +126,22 @@ func _ready() -> void:
 		elif a.begins_with("--length="):
 			_length_s = a.trim_prefix("--length=").to_float()
 	get_node("/root/GameState").call("open_profile", "user://compile_attrib_save.json")
+	_apply_perf()
 	_run()
+
+
+## Perf mode and dynamic resolution as the player would set them. Dynamic resolution needs a confirmed preset: simulated here (desktop only).
+func _apply_perf() -> void:
+	var st: Node = get_node("/root/Settings")
+	st.set("autosave", false)
+	if _dynres:
+		st.call("set_preset", "high")
+		(st.call("get_preset") as GraphicsPreset).scaling_confirmed_on_device = true
+		st.call("set_preset", "high")
+		st.call("set_dynamic_resolution", true)
+	if not _perf_mode.is_empty():
+		st.call("set_perf_mode", _perf_mode)
+	st.call("attach_viewport", get_tree().root)
 
 
 func _now_ms() -> float:
@@ -256,6 +281,9 @@ func _run() -> void:
 		if spec != _last_spec and go_ms >= 0.0:
 			_events.append([snappedf(_now_ms() - go_ms, 0.1), spec - _last_spec, _signature(scene), _count_lights(), snappedf(scene.track.get_progress(scene.player.global_position), 1.0)])
 		_last_spec = spec
+		var sc: float = float(get_node("/root/Settings").call("get_render_scale"))
+		if _scale_log.is_empty() or absf(float(_scale_log[-1][1]) - sc) > 0.001:
+			_scale_log.append([snappedf(_now_ms(), 0.1), snappedf(sc, 0.001)])
 		_frames.append([snappedf(_now_ms(), 0.1), snappedf(dt_ms, 0.01), spec, surf, draw])
 		if _classify_on:
 			_classify(get_viewport().get_camera_3d(), frame, "pre" if go_ms < 0.0 else "race")
@@ -277,7 +305,7 @@ func _write(cd_ms: float, go_ms: float) -> void:
 		"adapter": RenderingServer.get_video_adapter_name(), "countdown_ms": snappedf(cd_ms, 0.1),
 		"go_ms": snappedf(go_ms, 0.1), "frame_fields": ["t_ms", "dt_ms", "spec_cum", "surf_cum", "draw_cum"],
 		"frames": _frames, "first_seen": _first, "events": _events, "off": _off, "track": _track,
-		"spec_at_countdown": _spec_at_cd, "spec_at_go": _spec_at_go, "combos": _combo_log}
+		"perf_mode": _perf_mode, "dynres": _dynres, "scale_log": _scale_log, "spec_at_countdown": _spec_at_cd, "spec_at_go": _spec_at_go, "combos": _combo_log}
 	if _out_path.is_empty():
 		push_error("compile_attrib: --out=<absolute path> is required")
 		return

@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Rival lamps are glow pools on the road, not SpotLight3D. The player keeps its two spots.
+## Rival lamps are glow pools on the road, not SpotLight3D. The player keeps one merged spot.
 
 const SPEC_PATH: String = "res://vehicles/specs/noctra_sable.tres"
 
@@ -21,7 +21,7 @@ func test_six_car_night_race_has_two_spots_and_five_pools() -> void:
 	for car: Node in cars:
 		spots += car.find_children("*", "SpotLight3D", true, false).size()
 		pools += car.find_children("LampPool", "MeshInstance3D", true, false).size()
-	check(spots == 2, "%d SpotLight3D in a 6-car night race, expected 2 (the player only)" % spots)
+	check(spots == 1, "%d SpotLight3D in a 6-car night race, expected 1 (the player's merged headlight)" % spots)
 	check(pools == 5, "%d lamp pools, expected 5 (cars - 1)" % pools)
 	await cleanup(cars)
 

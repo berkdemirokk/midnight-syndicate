@@ -5,6 +5,9 @@ extends RefCounted
 ## mesh is a cached copy shared by every car of the same scene. Paint is untouched (M_Paint never merges).
 
 static var _cache: Dictionary = {}
+## Keys hold mesh instance ids and pin their sources; a new race reloads the models, so old entries never hit again.
+## Unbounded, that leaked about 7 MB per race with 6 cars (devtools/scenarios/leak_probe.gd).
+const CACHE_MAX: int = 96  ## about 24 entries per race: a few races of slack, then the oldest generation goes
 
 
 ## Merges `from_name` into `into_name` under lod0. False (and nothing changed) when either is missing or not a plain triangle ArrayMesh.
@@ -36,6 +39,8 @@ static func merge_into(lod0: Node3D, into_name: String, from_name: String) -> bo
 			if arrays.is_empty():
 				return false
 			merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if _cache.size() >= CACHE_MAX:
+			_cache.clear()  # live cars keep their own references
 		_cache[key] = {"mesh": merged, "pin": [into.mesh, from.mesh]}  # pin: the source ids must not be reused
 	into.mesh = merged
 	for si: int in group_list.size():

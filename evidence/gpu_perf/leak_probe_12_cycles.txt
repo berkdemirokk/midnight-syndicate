@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+leak_probe start: static_mb 80.35 objects 1694 nodes 14 orphans 0 resources 142
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 1: static_mb 208.43 objects 2159 nodes 14 orphans 0 resources 322 caches wheel 32 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 2: static_mb 216.05 objects 2171 nodes 14 orphans 0 resources 322 caches wheel 56 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 3: static_mb 223.65 objects 2183 nodes 14 orphans 0 resources 322 caches wheel 80 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 4: static_mb 203.48 objects 2151 nodes 14 orphans 0 resources 322 caches wheel 16 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 5: static_mb 211.09 objects 2163 nodes 14 orphans 0 resources 322 caches wheel 40 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 6: static_mb 218.68 objects 2175 nodes 14 orphans 0 resources 322 caches wheel 64 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 7: static_mb 226.29 objects 2187 nodes 14 orphans 0 resources 322 caches wheel 88 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 8: static_mb 206.14 objects 2155 nodes 14 orphans 0 resources 322 caches wheel 24 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 9: static_mb 213.75 objects 2167 nodes 14 orphans 0 resources 322 caches wheel 48 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 10: static_mb 221.34 objects 2179 nodes 14 orphans 0 resources 322 caches wheel 72 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 11: static_mb 228.95 objects 2191 nodes 14 orphans 0 resources 322 caches wheel 96 merge 1
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+leak_probe cycle 12: static_mb 208.76 objects 2159 nodes 14 orphans 0 resources 322 caches wheel 32 merge 1
