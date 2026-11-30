@@ -441,7 +441,7 @@ func test_spec_is_a_real_car_and_matches_the_model() -> void:
 		check(s != null, "%s spec did not load" % c["id"])
 		if s == null or h == null:
 			continue
-		check(s.display_name == c["name"], "%s display_name is %s" % [c["id"], s.display_name])
+		check(s.display_name == CarBrands.display_name(c["id"]), "%s display_name is %s" % [c["id"], s.display_name])
 		check(absf(s.wheelbase - float(c["wheelbase"])) <= POS_TOL_M * 2.0, "%s wheelbase %.2f vs model %.2f" % [c["id"], s.wheelbase, c["wheelbase"]])
 		check(absf(s.wheel_radius_front - float(c["front_r"])) <= POS_TOL_M, "%s front radius does not match the model" % c["id"])
 		check(absf(s.wheel_radius_rear - float(c["rear_r"])) <= POS_TOL_M, "%s rear radius does not match the model" % c["id"])

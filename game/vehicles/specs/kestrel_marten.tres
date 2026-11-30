@@ -7,7 +7,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.2, 0.92), 0.0, 0.0, 0, 0, Vect
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Kestrel Marten"
+display_name = "Vossberg Elster"
 mass_kg = 1280.0
 wheelbase = 2.46
 track_front = 1.54

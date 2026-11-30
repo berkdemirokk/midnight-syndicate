@@ -219,7 +219,7 @@ func test_spec_is_heavy_strong_and_loose() -> void:
 	check(s != null and h != null, "spec did not load")
 	if s == null or h == null:
 		return
-	check(s.display_name == "Arden Bruiser", "display_name is %s" % s.display_name)
+	check(s.display_name == CarBrands.display_name("arden_bruiser"), "display_name is %s" % s.display_name)
 	check(s.mass_kg > h.mass_kg * 1.25, "not heavy: %.0f kg vs hero %.0f" % [s.mass_kg, h.mass_kg])
 	check(s.engine_force / s.mass_kg > h.engine_force / h.mass_kg * 1.1, "acceleration not stronger than the hero")
 	check(s.grip_rear < s.grip_front and s.grip_rear < h.grip_rear, "rear is not looser than front and hero")
