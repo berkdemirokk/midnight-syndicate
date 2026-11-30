@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "city_night_t52",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 231,
+    "draw_calls_min": 191,
+    "driver": "vulkan",
+    "fps": 343.631,
+    "frame_ms_avg": 2.91,
+    "frame_ms_p95": 3.889,
+    "frame_ms_p99": 4.031,
+    "frames": 60,
+    "objects": 17377,
+    "os": "Windows",
+    "primitives": 275009,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 791.377,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_df9faa78-a69-18/evidence/screens/tod_tracks/city_night_t52.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

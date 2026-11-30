@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "city_day_t26",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 300,
+    "draw_calls_min": 291,
+    "driver": "vulkan",
+    "fps": 307.893,
+    "frame_ms_avg": 3.248,
+    "frame_ms_p95": 4.286,
+    "frame_ms_p99": 4.547,
+    "frames": 60,
+    "objects": 17314,
+    "os": "Windows",
+    "primitives": 228652,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 803.186,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_df9faa78-a69-2/evidence/screens/tod_tracks/city_day_t26.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

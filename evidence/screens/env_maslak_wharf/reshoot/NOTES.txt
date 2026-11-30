@@ -1,0 +1,9 @@
+Fix pass reshoot (env-maslak-wharf). Desktop, Windows 11, RTX 5060 Ti, High, City 01, autopilot chase view, harness tod_tracks --only=city:<tod> --at=<s after GO>.
+run.log: the first 6 COUNTS lines ("city/") come from a command-line quoting mistake (no --only/--at applied); ignore them. Valid lines have a tag like day_t47.
+
+1. Run-to-run noise. Same build, same camera time: city day t42 prims 372115 (earlier run) vs 229990 (this run); before-build run 216064. The prims count at a fixed second moves +-35 % with traffic and rival positions.
+   The +72 % t42 figure in the review is therefore noise, not a regression. No same-position before/after pair exists, so no City draw/prim gain or loss is claimed.
+2. Wharf location. The lap is about 77 s. The Waterfront district is 1008 to 1467 m of 2203 m, race percent 23 to 33, so clock 36 to 51 s on lap 1 (and 112 to 128 s on lap 2). The earlier t42 frame was at the very start of it.
+   city_day_t42.png and city_day_t47.png are the in-engine wharf frames: the sea side shows the 28 m high mast and a distant harbour shed (light blue, right of centre at t42); the land side still reads as the old brick street.
+   t52 and later are inside the underpass (tunnel), not the wharf.
+3. Honest read: the harbour kit is only 9 of the 10 first-row buildings of a 460 m district, and no crane or container stack is in frame of the autopilot chase view. "Neon Wharf became a port" is NOT supported by these frames.

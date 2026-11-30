@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.98,
+  "luma_min": 0.0,
+  "name": "city_sunset_t80",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 354,
+    "draw_calls_min": 343,
+    "driver": "vulkan",
+    "fps": 319.178,
+    "frame_ms_avg": 3.133,
+    "frame_ms_p95": 4.114,
+    "frame_ms_p99": 4.299,
+    "frames": 60,
+    "objects": 18460,
+    "os": "Windows",
+    "primitives": 317438,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 802.921,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_df9faa78-a69-18/evidence/screens/tod_tracks/city_sunset_t80.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

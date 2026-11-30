@@ -49,6 +49,15 @@ func _load_track() -> CityBuilder:
 	return t
 
 
+func test_led_crowns_build_when_enabled() -> void:
+	var t: CityBuilder = (load(SCENE_PATH) as PackedScene).instantiate() as CityBuilder
+	t.crown_color = Color(0.3, 0.9, 1.0, 1.0)
+	add(t)
+	await frames(2)
+	check(int(t.stats.get("crown_strips", 0)) > 0, "LED crowns were not built with crown_color alpha 1")
+	await cleanup([t])
+
+
 func test_scene_builds_with_real_content() -> void:
 	var t0: int = Time.get_ticks_msec()
 	var track: CityBuilder = await _load_track()
@@ -65,7 +74,9 @@ func test_scene_builds_with_real_content() -> void:
 	metric("track_length_m", snappedf(track.length, 0.1))
 	check(int(st["first_row"]) >= 100, "only %d first-row buildings" % int(st["first_row"]))
 	check(int(st["missing_props"]) == 0, "%d props missing (new sign files not shipped?)" % int(st["missing_props"]))
-	check(int(st.get("crown_strips", 0)) > 0, "LED crowns were not built")
+	# LED crowns are off in the shipped scene (owner directive "less neon": the strips follow the bounding box, which setback towers do not fill).
+	# The engine is still guarded: test_led_crowns_build_when_enabled below turns them on and requires strips.
+	check(track.crown_color.a == 0.0 and int(st.get("crown_strips", 0)) == 0, "shipped Maslak scene must keep LED crowns off (alpha %.2f, strips %d)" % [track.crown_color.a, int(st.get("crown_strips", 0))])
 	check(track.length > LAP_MIN_M and track.length < LAP_MAX_M, "track length %.1f m outside %.0f to %.0f" % [track.length, LAP_MIN_M, LAP_MAX_M])
 	check(track.get_node("StartGrid").get_child_count() == 8, "grid has %d slots" % track.get_node("StartGrid").get_child_count())
 	check(MaterialLibrary.report_unbound().is_empty(), "unbound materials: %s" % str(MaterialLibrary.report_unbound()))

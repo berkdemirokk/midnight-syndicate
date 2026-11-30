@@ -304,37 +304,63 @@
       "4": "Esentepe Row"
     },
     "extra_prop_catalogs": [
-      "assets_src/world/tracks/istanbul_maslak/props_out/catalog.json"
+      "assets_src/world/tracks/istanbul_maslak/props_out/catalog.json",
+      "assets_src/world/kit_harbour_wharf/out_props/catalog.json"
     ],
     "bld_pool": {
       "0": [
-        "bld_downtown_01_a",
-        "bld_downtown_01_b",
-        "bld_downtown_02_a",
-        "bld_downtown_02_b",
-        "bld_downtown_03_b",
-        "bld_neon_03_a"
+        "bld_mt_slab_a",
+        "bld_mt_stepped_a",
+        "bld_mt_drum_a",
+        "bld_mt_twin_a",
+        "bld_mt_sloped_a",
+        "bld_mt_slab_b",
+        "bld_mt_mid_a",
+        "bld_mt_stepped_b",
+        "bld_mt_twin_b",
+        "bld_mt_sloped_b",
+        "bld_mt_drum_b",
+        "bld_mt_mid_b",
+        "bld_mt_slab_c",
+        "bld_mt_stepped_c",
+        "bld_mt_sloped_c",
+        "bld_mt_drum_c",
+        "bld_mt_mid_c"
       ],
       "1": [
-        "bld_neon_02_a",
-        "bld_neon_02_b",
-        "bld_neon_03_a",
-        "bld_neon_03_b",
-        "bld_downtown_01_a"
+        "bld_mt_mid_a",
+        "bld_mt_drum_c",
+        "bld_mt_mid_b",
+        "bld_mt_sloped_c",
+        "bld_mt_slab_c",
+        "bld_mt_mid_c",
+        "bld_mt_drum_b",
+        "bld_mt_sloped_b",
+        "bld_mt_mid_a",
+        "bld_mt_stepped_c"
       ],
       "2": [
-        "bld_downtown_01_a",
-        "bld_downtown_02_a",
-        "bld_downtown_03_a",
-        "bld_neon_03_b",
-        "bld_neon_02_b"
+        "bld_mt_stepped_b",
+        "bld_mt_sloped_a",
+        "bld_mt_slab_a",
+        "bld_mt_drum_a",
+        "bld_mt_mid_b",
+        "bld_mt_slab_c",
+        "bld_mt_sloped_c",
+        "bld_mt_mid_c",
+        "bld_mt_drum_c"
       ],
       "4": [
-        "bld_neon_01_a",
-        "bld_neon_01_b",
-        "bld_neon_02_a",
+        "bld_mt_mid_a",
+        "bld_mt_mid_b",
+        "bld_mt_drum_c",
+        "bld_mt_sloped_c",
+        "bld_mt_mid_c",
+        "bld_mt_mid_a",
+        "bld_mt_slab_c",
         "bld_neon_02_b",
-        "bld_neon_03_b"
+        "bld_neon_01_b",
+        "bld_neon_01_a"
       ]
     },
     "sign_box": {
@@ -368,10 +394,10 @@
       "sign_blade_marti_kafe"
     ],
     "sign_p": {
-      "0": 0.6,
-      "1": 0.85,
-      "2": 0.5,
-      "4": 0.85
+      "0": 0.3,
+      "1": 0.4,
+      "2": 0.25,
+      "4": 0.4
     },
     "furniture": [
       [
@@ -406,7 +432,7 @@
       ]
     ],
     "lamp_asset": {},
-    "lamp_default": "lamp_led_double",
+    "lamp_default": "lamp_davit_led",
     "lamp_skip_districts": [
       3
     ],
@@ -428,21 +454,21 @@
         [
           1
         ],
-        0.7
+        0.8
       ],
       [
         30.0,
         [
           2
         ],
-        0.7
+        0.8
       ],
       [
         30.0,
         [
           4
         ],
-        0.6
+        0.7
       ],
       [
         60.0,
@@ -450,6 +476,24 @@
           0
         ],
         0.9
+      ],
+      [
+        100.0,
+        [
+          0,
+          2
+        ],
+        0.85
+      ],
+      [
+        140.0,
+        [
+          0,
+          1,
+          2,
+          4
+        ],
+        0.8
       ]
     ],
     "second_row_districts": [
@@ -474,8 +518,8 @@
       "sign_billboard_maslak_kule_12x5",
       "sign_billboard_lale_plaza_12x5"
     ],
-    "billboard_count": 6,
-    "accent_count": 6,
+    "billboard_count": 2,
+    "accent_count": 0,
     "bus_district": 1,
     "bus_fracs": [
       [
@@ -490,7 +534,7 @@
     "string_district": null,
     "market_district": null,
     "cable_district": null,
-    "guardrails": false,
+    "guardrails": true,
     "apex_guess": [
       338,
       540,
@@ -537,6 +581,24 @@
         "side": "left",
         "off": 280.0,
         "district": 4
+      },
+      {
+        "i": 300,
+        "side": "right",
+        "off": 330.0,
+        "district": 0
+      },
+      {
+        "i": 760,
+        "side": "left",
+        "off": 320.0,
+        "district": 2
+      },
+      {
+        "i": 900,
+        "side": "right",
+        "off": 300.0,
+        "district": 4
       }
     ],
     "street": {
@@ -548,8 +610,8 @@
           4
         ],
         "step_m": [
-          95.0,
-          140.0
+          110.0,
+          170.0
         ],
         "width_m": [
           9.0,
@@ -557,8 +619,8 @@
         ],
         "max_len_m": 34.0,
         "signal_every": 3,
-        "kiosk_p": 0.4,
-        "steam_p": 0.4,
+        "kiosk_p": 0.2,
+        "steam_p": 0.15,
         "barrier_p": 0.25,
         "cables_p": 0.7,
         "fire_escape_p": 0.4
@@ -586,25 +648,7 @@
         "step": 4,
         "items": [
           [
-            "street_trash_bags",
-            0.05,
-            0.8,
-            "rand"
-          ],
-          [
-            "street_crate_stack",
-            0.03,
-            0.8,
-            "rand"
-          ],
-          [
             "street_scooter_a",
-            0.03,
-            1.2,
-            "along"
-          ],
-          [
-            "street_scooter_b",
             0.03,
             1.2,
             "along"
@@ -620,15 +664,13 @@
             0.02,
             0.9,
             "face"
-          ],
-          [
-            "street_dumpster",
-            0.015,
-            1.4,
-            "face"
           ]
         ]
       }
-    }
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_towers_maslak/out/catalog.json"
+    ],
+    "neon_cap": 12
   }
 }

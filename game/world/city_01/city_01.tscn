@@ -5,6 +5,9 @@
 [node name="City01" type="Node3D"]
 script = ExtResource("1_builder")
 track_name = "Arden Bay"
+catalog_path = "res://assets/world/kits/towers/catalog.json"
+sky_glow_colour = Color(0.3, 0.2, 0.13, 1)
+sky_mid_colour = Color(0.07, 0.11, 0.24, 1)
 
 [node name="Geometry" type="Node3D" parent="."]
 

@@ -3227,7 +3227,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 524593,
-      "sha256": "777f232e571fdc943ddf48f9c4ad321ef5e8c1749ff14f592db5cbbf9489c4c0",
+      "sha256": "5bbd1c143acf644f8ecff1ceb57ef296d213c85ce8da1b87628b03a4403d876b",
       "test_result": "pass",
       "added": "2026-11-24",
       "notes": "city_01 world kit, shipped by tools/ship_world.py"
@@ -6105,7 +6105,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 532758,
-      "sha256": "ab3e7e3810056ddb3ef263f668f319b3720252d5e881facd941c4f52835ef23b",
+      "sha256": "bb6c70687c0224c66542d856257a67750edda8d85ddf9e4eb97f09d2bd3f6011",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -15426,7 +15426,7 @@
       "material_count": 0,
       "bytes": 37660,
       "sha256": "242b4a99d17a2ecddf9053a1504e3c9dc507cc8677709935d75b9b3950567d5d",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
     },
@@ -15443,7 +15443,7 @@
       "material_count": 0,
       "bytes": 68572,
       "sha256": "78db8fe86d387a9cbfeaa6120580614bfa80266c64be8151c8683b6359235c26",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
     },
@@ -15460,7 +15460,7 @@
       "material_count": 0,
       "bytes": 14212,
       "sha256": "bc867ba69666e64416e076e0af31a1faec9b1696da2ccfdfd041c872c1b47afc",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
     },
@@ -15477,7 +15477,7 @@
       "material_count": 0,
       "bytes": 36740,
       "sha256": "859d0566554c1a4f534e73ad92f07b80265961ada52924b9254b06ee15599503",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
     },
@@ -15494,7 +15494,7 @@
       "material_count": 0,
       "bytes": 45164,
       "sha256": "d42dc01d14c3bee2bf7c3e0b412cf97bf5c04f74f7f353b7bc6c2fe449c8e2d0",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
     },
@@ -15511,7 +15511,7 @@
       "material_count": 0,
       "bytes": 28312,
       "sha256": "2a973d861a614047e8d2b32ff20063d332b2c9c21ab4cc406bb4efd2001710c6",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
     },
@@ -15528,9 +15528,1721 @@
       "material_count": 0,
       "bytes": 3964,
       "sha256": "8999f8adcb2d95f86abc55e9c4d415509d3925cb43ebf21de7a1eeb1bc74be57",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_drum_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_drum_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1165028,
+      "sha256": "ba204077531a899fdf478470f3544b5619e03aa1bd5f9f6f4abbeb6a698223e2",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_drum_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_drum_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 952276,
+      "sha256": "f9b7e2f8df5f26dde29f56343bb4fd55385f1d660ab649f89c835fd3bde3c3e3",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_mid_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_mid_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1526832,
+      "sha256": "1bbddeeba8ec4f8d439db0071a524592b222f58bb6d245af6a290b68623673fc",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_mid_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_mid_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2175852,
+      "sha256": "8fc1d8ffc3bb53a90c005838f0f17d5c0eddf0b2bed5069721c5d9874a17819e",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_slab_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_slab_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1693804,
+      "sha256": "0e22c40d32febac3666cca47cb82336cae684dcf6a0f153b892b7c0ffdad565b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_slab_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_slab_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1879048,
+      "sha256": "b1b5155f9b243e22f389e22d1168769a1dfbb4c70987f0e360d93b110f447ae8",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_sloped_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_sloped_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1462948,
+      "sha256": "6b2f642194cbdf5295be32baa567c2504915d57bdcc159f313dece1e646f0151",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_sloped_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_sloped_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1219880,
+      "sha256": "8dc16acc28ff2f3718119c242962d03e99bac6abb3b3dee6b4212f3663858301",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_stepped_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_stepped_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1828768,
+      "sha256": "5003569d2c44a16806537f5aba44a32b148ffda9772a05434698b79b44658966",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_stepped_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_stepped_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1577032,
+      "sha256": "41792703a6722ee288b5cba4bf894c2bb8af13ac7a0bd11ea7fa71df96c7aec9",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_twin_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_twin_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2362640,
+      "sha256": "55eeb09c4af764e5d80148894984f5d3323d05790d19c0b0dff3f1a0440e17cd",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_twin_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_twin_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2067772,
+      "sha256": "a91eb95b670ef24aece873b7731cef5c95d7da251cdba22a51c1db7f37712f23",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_drum_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_drum_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_drum_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8387,
+      "sha256": "4d479f290fa6e2c42455e981707b94cef8e1dbef211a90b1aaee7ebede152241",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_drum_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_drum_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_drum_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 4331,
+      "sha256": "4ed84391b8346b4affcc54e591561c5ffe79a992e81563da9649a3f0fa41d6d9",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_drum_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_drum_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_drum_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8314,
+      "sha256": "f02d517b5cc1412882e09ceb2cb1b121c2e666100624e0b6f496207b6a93ed4e",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_drum_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_drum_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_drum_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3854,
+      "sha256": "61ba9bfd0955486c88dc803b5265981a94f9cf3448495bc4d63ed7b8e0c4e069",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_mid_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_mid_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_mid_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7932,
+      "sha256": "4a78348a6293088d26124a891cd3f725f1d690663d967cc597ad6214cb2b5508",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_mid_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_mid_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_mid_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3496,
+      "sha256": "574d4b9a7800c46b0afd066e33cda51d73907158b5ec8402be8d49f47d429356",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_mid_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_mid_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_mid_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8934,
+      "sha256": "14f3fcd38546d28edc2c580020abed83e6f402ff925f55e56f2d3f2a7be4fda9",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_mid_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_mid_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_mid_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3555,
+      "sha256": "e06c99dd044a111cc8dace4f085f803c7efb788582a8bc0613a4f0830375a1c4",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_slab_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_slab_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_slab_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8298,
+      "sha256": "bddffee4c25593d87f351d78a41a85dca45708cd03ca812e00b8c0f1cc138f24",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_slab_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_slab_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_slab_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 4102,
+      "sha256": "65f8061586351b7361040eda5c7ed29842cd476a72b592c60199026a19b10e2c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_slab_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_slab_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_slab_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8170,
+      "sha256": "6d9f0aca4c9c616b260e654f66cfe42f72332205ab99833372f6b6e4be559208",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_slab_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_slab_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_slab_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3743,
+      "sha256": "134ef972d565222990d57dec616b3d45b8d10d4eb06b75c3bd7cba25cfea8ede",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_sloped_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_sloped_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_sloped_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7531,
+      "sha256": "e23b6f748be1d261bfee6cf30e1bc1d84def7378e9e8dc3249ac5bac12771996",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_sloped_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_sloped_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_sloped_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3564,
+      "sha256": "f65456128a0e30f17a47408a75927e9b93be9c37b9a0c71d14974e3164fcca19",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_sloped_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_sloped_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_sloped_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8465,
+      "sha256": "8693c031bfe4d92f13cf704b65ae01a93177fd1c4249853a34b0eb1f994cbf6d",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_sloped_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_sloped_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_sloped_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3636,
+      "sha256": "c91479bf428bd74df3b874d8bc6779686e50318f4e288f7387abac41e2bf0554",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_stepped_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_stepped_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_stepped_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8084,
+      "sha256": "db3dbae9be1a3be48318e06978e349fdc3a973b219d4d32487f6831ac27e0820",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_stepped_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_stepped_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_stepped_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3968,
+      "sha256": "8345be85792f5c1d22b07f252f6fef05a0e0a7aee50c9297697909095e9796dc",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_stepped_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_stepped_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_stepped_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8698,
+      "sha256": "9517f69794d4f79b37b30e75a6205f0152659b66e6978cf448638ef7adebfd79",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_stepped_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_stepped_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_stepped_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3598,
+      "sha256": "61aa0b8f1a70a69a3605a51c7af08d29067c4ecd300e652f32d142e0e2377103",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twin_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twin_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twin_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8037,
+      "sha256": "8e99333070fcc5cc535c1550720fd93d4bd7c2bf65c1e1273ba55f557c79b6bc",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twin_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twin_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twin_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 4083,
+      "sha256": "3952fdfd619ed113f02df59d8e5d637771cbd1841bc74d42d289ec1f4c98e59c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twin_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twin_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twin_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8436,
+      "sha256": "46f2d0571e3b31f91ccc611a4a9ae1148697752b9873b21397eba71ef45a8023",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twin_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twin_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twin_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3765,
+      "sha256": "0b712a18196f4a92437356f5fa66102c53d63eac9974c44a4beec49126865d88",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_towers_catalog_json",
+      "kind": "generated",
+      "path": "game/assets/world/kits/towers/catalog.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 72192,
+      "sha256": "674891f3f565f7a1c92568b643a965c755b1ac6d4b6d1f26ee2817549e0f7e3b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_customs_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_customs_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 418524,
+      "sha256": "25ae50272e36c3ed52704f7563d2e9a093099d74c0944b2646398e42623749c7",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_customs_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_customs_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 269688,
+      "sha256": "921e25d36566f5fe901c321f676eb390b150b3c9ea4eb719566ddf10c8956ac7",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_hangar_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_hangar_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 81452,
+      "sha256": "8d1dada120120025ab7f216b4e2b8424e61837d31f51862c4cdba9194dd688c5",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_hangar_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_hangar_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 102164,
+      "sha256": "74eb389520b03d3f55212194fe28db5aaeb20c5b38059192dd4ea298c687b865",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_logistics_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_logistics_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 124296,
+      "sha256": "a40af38dfdbd77217e4aa9cc634ecc24839879a4f3ebf5f8302c598c5ef539c5",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_logistics_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_logistics_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 102912,
+      "sha256": "2d64b413552611a7a734e0e4485ccefafbc0a5af2ccfe3491634c1da3a3f3a1b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_office_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_office_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 229076,
+      "sha256": "216aac4ebbe7ed55834e096db5b6a469479bb47e4e5a58398ea7e202d7726049",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_bld_hb_office_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_hb_office_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 176844,
+      "sha256": "28b6c793a03c000e01b5ae574510b7e4f54eafc88977c04bd5771aecfe1135bb",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_customs_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_customs_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_customs_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6892,
+      "sha256": "e1309928907cd4ec568c8b9672cfc88bfc73f137606dfef56e3e9bfe9680d249",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_customs_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_customs_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_customs_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2917,
+      "sha256": "5050f09ef905b32a18361f4489d87448efbb02d8d29db35c583a04dc96094ec3",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_customs_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_customs_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_customs_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7342,
+      "sha256": "b46f857db9680c12b22160fd6f648f244806ba65bb7e83fbed86b6f1ae2c4e85",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_customs_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_customs_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_customs_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3502,
+      "sha256": "f89bca871895f1c1686824346b22bf058e97d42bf2a957a4a7a93649d6a85b35",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_hangar_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_hangar_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_hangar_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7480,
+      "sha256": "84732a41aac8960deda852ceef8856a881574780b278c2138dca2dba4aab9cb3",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_hangar_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_hangar_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_hangar_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 4243,
+      "sha256": "a70310f4a07556955df82be0a83365bcd942217e59e9b17da921db1748e236d3",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_hangar_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_hangar_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_hangar_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6810,
+      "sha256": "6fd12082d63521e3d160f12f232e2e6423e57c6af87f0bce298af3d17cd2880a",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_hangar_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_hangar_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_hangar_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3584,
+      "sha256": "ca22ece52b5b1bf29c0585c269f965458d12134b0b0554f029b3a85dadfa2bdf",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_logistics_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_logistics_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_logistics_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6880,
+      "sha256": "75f2ef6da25707a85a1b88292fcb71eb3ee1b6db32b55923807ab959e05b71da",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_logistics_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_logistics_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_logistics_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3283,
+      "sha256": "7f2da75203b1a3974d2b6b118a55ed4f5fb731fe23a31824d4e0da98af00982e",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_logistics_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_logistics_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_logistics_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7555,
+      "sha256": "c0f395d0cd4dfba81d29c8b66b77c29ff9372b069f5d1988b246685a5d30e987",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_logistics_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_logistics_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_logistics_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3833,
+      "sha256": "ea495d5fe44dc104b2e7c9ee593c2a09f038c0f2299c9ac44052454a03dec2e9",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_office_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_office_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_office_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6625,
+      "sha256": "4531fd6a617ef359f121a13337e0f700aac21f03d0ab8879189e44f3e96d1c14",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_office_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_office_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_office_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2653,
+      "sha256": "42676ff68f40a232ba8595aee08e688614ff1434e0449e0251cbad2cf8dc9a3f",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_office_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_office_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_office_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6741,
+      "sha256": "04fa6d1a455b5e46550478569a7f3c7ef6d8abb03cf6db0df0ed5750b74a05d5",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_buildings_textures_impostor_bld_hb_office_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_hb_office_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_hb_office_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2440,
+      "sha256": "3c9abc2e1d13a5141087044370439c306c98868939b18926aacc368c0e976ea6",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_container_stack_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_container_stack_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 685528,
+      "sha256": "a750ecf6e4c74eee429bc7820216122322bc87fbbb036263c3ef6235cfa6d4f4",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_container_stack_a_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_container_stack_a_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 24232,
+      "sha256": "475bb4a012cc9a26dfe2bb382225dc3959b403dacbc195fe157ab8e66ef9eaaa",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_container_stack_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_container_stack_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 686544,
+      "sha256": "136326e998404332898d5ff3c3ae3b44236a5fff66702a01b09399be775f1d73",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_container_stack_b_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_container_stack_b_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 20676,
+      "sha256": "e53fea49d3d3378d0948014558bc7a4f01b7def1746229510f107cf834721741",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_container_stack_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_container_stack_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 926548,
+      "sha256": "70e280d79ba49cdc343cf1373bae26cd895ab46dd9c346477d62fb9a9967331c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_container_stack_c_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_container_stack_c_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 31740,
+      "sha256": "763c2afd6ba0f449789a59785053ae73525a439fbc5e1d08ca920023f66ee2c3",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_crane_sts_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_crane_sts.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 130408,
+      "sha256": "355e28317b908023de55d4c146fe98f3a3987e52de4aac4779563950f7ae9e55",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_crane_sts_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_crane_sts_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 48364,
+      "sha256": "db493d62e4c5d95601e4d5af49cd7fa50e635b869f27ecba670950d6ccb4ce8b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_harbour_lamp_highmast_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_harbour_lamp_highmast.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 17792,
+      "sha256": "b5a81905500e681ea935f3b20e7e1b12011fc4889c36bd3ba7a41ba1728724a8",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_lamp_davit_led_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_lamp_davit_led.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 12960,
+      "sha256": "bdd663211457e6de089af9f1c114f054af96813448e59ddbf883704315c9ea9d",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_drum_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_drum_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 665176,
+      "sha256": "f38cff75808d09c296188ea7d1f19b3ec7a0e545b37147703a5c29f4f5a7e395",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_mid_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_mid_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1092592,
+      "sha256": "dac560a951e9de784c7dd803d0c8328c3644f8d3d4a612e66287d4d7018094ad",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_slab_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_slab_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1216408,
+      "sha256": "d387b4cdfe759b752c9c9382206642d76f73b3c5554e8cc34682a342a2f8a1db",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_sloped_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_sloped_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 929996,
+      "sha256": "ff2008d84af7c2bcc8ec55bcfd4bc68d465151a0b9f3f74876371b68ed4a1e76",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_stepped_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_stepped_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1184624,
+      "sha256": "6f71998971d74a903dd27a0c6086d36617bfa44fc8ce2da7e21a585afa68a8c0",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_drum_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_drum_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_drum_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7494,
+      "sha256": "78ff0b0d3df57bfb51062f9fde6bc88c3efc0833fc93c15c85d239585051ba06",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_drum_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_drum_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_drum_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3438,
+      "sha256": "10a876cf27330dbf5d460d99513ddf8c236b7c4d6070eb934c32e1a100a64c4c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_mid_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_mid_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_mid_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8300,
+      "sha256": "3734145dc75bf26ad13e6ea1d16a3dc01a56546eb4af1957064bf17c4ac7748b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_mid_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_mid_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_mid_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2862,
+      "sha256": "9d23396f26fbcacf12a1408d30d5027a67b0dd24e849fc09044594c6c69df05a",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_slab_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_slab_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_slab_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7237,
+      "sha256": "d045c1a8a109e760f7d798ad85ee80182cdb4bcbf8411f1a2836760fc84a7f8b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_slab_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_slab_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_slab_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3843,
+      "sha256": "477dec1fb337cfd1f0d3fa2518eb81dbf7b7600c50cb36f8a659e896553db25c",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_sloped_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_sloped_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_sloped_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7267,
+      "sha256": "353226247e6815667ed15e0905ffc6256cdf8605db93146b56c6d51ba8021b1d",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_sloped_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_sloped_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_sloped_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3370,
+      "sha256": "b240c5fa831cb230c61838a335cfbdf4e7fd5c42a4bf10a92a7c2bdcf58ef1bc",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_stepped_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_stepped_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_stepped_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7688,
+      "sha256": "fd180aebf9029ff60dc547294b8f24f3a111d79f730190eb18016c62d7fdc46b",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_stepped_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_stepped_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_stepped_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3726,
+      "sha256": "a438dbb8dfc3af2be0b0dc6e739f168d8d6471a75d72b74cf6e71114690e5074",
+      "test_result": "pass",
+      "added": "2026-11-30",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     }
   ]
 }
