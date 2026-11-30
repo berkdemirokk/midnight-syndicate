@@ -61,15 +61,18 @@ static func band_pitch(rpm: float, band: int) -> float:
 
 ## Engine types, in loop-file order (eng_<name>_b<band>_<on|off> in AudioLib.FILES).
 const ENGINE_NAMES: Array[String] = ["i4", "v6", "v8", "hy"]
-## Loop RMS as measured by tools/audio_synth (index: engine * 12 + band * 2 + load, load 0 = off, 1 = on).
-## The synth uses one global gain, so loudness differs by about 15 dB between loops; CarAudio scales each loop to TARGET_RMS.
+## Every loop is written at this RMS by tools/audio_synth/engine_layers.py (per-loop gain since 2026-11-29).
+const LOOP_RMS_ALL: float = 0.16
 const LOOP_RMS: Array[float] = [
-	0.0278, 0.0526, 0.0408, 0.0661, 0.0418, 0.0811, 0.0491, 0.0984, 0.0604, 0.1232, 0.0700, 0.1169,
-	0.0373, 0.0604, 0.0480, 0.0742, 0.0588, 0.0960, 0.0556, 0.0939, 0.0633, 0.0924, 0.0730, 0.0980,
-	0.0342, 0.0785, 0.0452, 0.0857, 0.0458, 0.0822, 0.0569, 0.0904, 0.0553, 0.1014, 0.0623, 0.0937,
-	0.0515, 0.0903, 0.0598, 0.1087, 0.0789, 0.1274, 0.0866, 0.1321, 0.0974, 0.1410, 0.1263, 0.1600,
+	0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16,
+	0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16,
+	0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16,
+	0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16,
 ]
-const TARGET_RMS: float = 0.10  ## RMS of one full-weight loop after normalising (about -20 dBFS); a level choice, not a listened one
+## RMS of one full-weight loop in the game. Measured on the recorded race mix (docs/design/AUDIO_MEASURED.md): at 0.10
+## the engine stem sat at -23.6 dBFS, 7 dB under the tyre and effect bed and level with the music. The engine is the
+## anchor of a racing mix, so it is the loudest sustained source.
+const TARGET_RMS: float = 0.17
 
 static var _loops_ok: int = -1  ## cache: 1 when all 48 loops load, 0 when any is missing, -1 not checked yet
 

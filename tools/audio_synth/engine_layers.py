@@ -136,11 +136,11 @@ def main(argv):
             for li, load in enumerate(LOADS):
                 rng = np.random.default_rng(20261128 + ei * 100 + band * 10 + li)
                 loops[(eng, band, load)] = synth(eng, band, load, rng)
-    # one global gain keeps relative levels between bands and loads (loudness balance is set in the game)
-    rms_max = max(float(np.sqrt(np.mean(v * v))) for v in loops.values())
-    g = TARGET_RMS / rms_max
+    # Every loop at TARGET_RMS. One global gain left 15 dB between loops; the game levelled them with up to +11 dB of
+    # voice gain, and AudioStreamPlayer3D caps a voice at +3 dB (max_db): the quiet loops (idle, off-load) fell short.
+    gains = {k: TARGET_RMS / float(np.sqrt(np.mean(v * v))) for k, v in loops.items()}
     for (eng, band, load), x in loops.items():
-        y = x * g
+        y = x * gains[(eng, band, load)]
         peak = float(np.max(np.abs(y)))
         assert peak < 0.98, f"clip risk {eng} {band} {load} peak {peak:.3f}"
         name = f"{eng}_{BANDS[band]}_{load}"
@@ -155,7 +155,7 @@ def main(argv):
             "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
         }
     if ev:
-        evidence(ev, {k: v * g for k, v in loops.items()})
+        evidence(ev, {k: v * gains[k] for k, v in loops.items()})
     json.dump(manifest, sys.stdout, indent=1)
     print()
 

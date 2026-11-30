@@ -14,6 +14,9 @@ static var _inst: MusicPlayer
 
 ## Level of the music relative to the SFX bus (the Music bus carries the user's volume setting).
 @export var track_volume_db: float = -3.0
+## Race and pursuit tracks sit this much lower than the menu loop: under the engine instead of level with it
+## (measured: docs/design/AUDIO_MEASURED.md).
+const RACE_TRIM_DB: float = -6.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _levels: Array[float] = [0.0, 0.0]
@@ -197,6 +200,6 @@ func _process(delta: float) -> void:
 func _apply() -> void:
 	for i: int in 2:
 		var p: AudioStreamPlayer = _players[i]
-		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db
+		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB)
 		if _levels[i] <= 0.0 and _targets[i] <= 0.0 and p.playing:
 			p.stop()

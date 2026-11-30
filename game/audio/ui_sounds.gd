@@ -3,6 +3,8 @@ extends Node
 ## One-shot UI / race-flow sounds on the "UI" bus. No autoload needed: the static helpers create
 ## the node under the scene-tree root on first use. Usage: UiSounds.click(), UiSounds.countdown(3).
 
+## Every UI one-shot peaks at -1 dBFS and plays over music: 4 dB down keeps a click at the music's level.
+const TRIM_DB: float = -4.0
 const POOL_SIZE := 6
 
 static var _inst: UiSounds
@@ -51,7 +53,7 @@ func _play(id: StringName, volume_db: float, pitch: float) -> void:
 	var p: AudioStreamPlayer = _pool[_next]
 	_next = (_next + 1) % POOL_SIZE
 	p.stream = s
-	p.volume_db = volume_db
+	p.volume_db = volume_db + TRIM_DB
 	p.pitch_scale = pitch
 	p.play()
 
@@ -73,11 +75,11 @@ static func countdown(step: int) -> void:
 	if step <= 0:
 		play(&"countdown_go")
 	else:
-		play(&"countdown_beep", 0.0, 1.0 if step > 1 else 1.06)
+		play(&"countdown_beep", -6.0, 1.0 if step > 1 else 1.06)  # the beep file is a near-full-scale tone (RMS -3.4 dBFS)
 
 
 static func finish() -> void:
-	play(&"race_finish_sting")
+	play(&"race_finish_sting", -3.0)  # at 0 dB it was the loudest moment of a race (Master -7.8 dBFS RMS)
 
 
 static func cash() -> void:

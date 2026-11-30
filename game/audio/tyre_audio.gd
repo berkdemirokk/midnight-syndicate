@@ -16,7 +16,9 @@ const PITCH_MID := 1.0
 const PITCH_HIGH := 1.08  ## high slip sits +8 % above mid
 ## Same stream, same position: 4 voices at 0.4 with staggered starts sum (in power) to the old single squeal's 0.8.
 ## At 0.8 each, voices started in one frame summed coherently to 3.2 linear.
-const GAIN_SCALE := 0.4
+## 0.2 since the measured mix (docs/design/AUDIO_MEASURED.md): at 0.4 every corner put the tyres 9 to 12 dB above the
+## engine and ducked the music by up to 20 dB.
+const GAIN_SCALE := 0.2
 const AUDIBLE_GAIN := 0.005
 
 var players: Array[AudioStreamPlayer3D] = []
