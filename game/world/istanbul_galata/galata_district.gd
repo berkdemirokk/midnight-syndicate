@@ -23,6 +23,10 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	rows.name = "StreetFronts"
 	world.add_child(rows)
 	rows.setup(track, time_of_day_id)
+	var decor := GalataDecor.new()  # cumba bays, balconies, string course and downpipes on the photo rows
+	decor.name = "FacadeDecor"
+	world.add_child(decor)
+	decor.setup(track, rows, time_of_day_id, Settings.get_preset_id() == "low")
 	if Settings.get_preset_id() != "low":
 		var dressing := EventDressing.new()
 		dressing.name = "EventDressing"
