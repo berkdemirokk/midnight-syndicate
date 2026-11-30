@@ -18,6 +18,7 @@ const BUZZ_GAP_MS: int = 250
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
 ## Frame rate caps offered in the settings screen (Engine.max_fps).
 const FPS_CAPS: PackedInt32Array = [30, 60]
+const PRESSURE_SMOOTH_S: float = 0.5
 const PERF_MODES: PackedStringArray = ["performance", "quality"]  ## 60 FPS cap / stable 30 FPS cap
 ## Settings key -> AudioServer bus name. Missing buses are created at startup.
 const AUDIO_BUSES: Dictionary = {"master": "Master", "music": "Music", "sfx": "SFX", "engine": "Engine", "ui": "UI"}
@@ -54,6 +55,7 @@ var _dynamic_resolution: bool = false
 var _scale: float = 0.85
 var fps_cap: int = 60
 var _since_step: float = 0.0
+var _pressure: float = 0.0  ## smoothed pressure_ms while dynamic resolution runs, 0 = no sample yet
 var _volumes: Dictionary = {}
 var _viewport: Viewport = null
 var _loading: bool = false
@@ -83,7 +85,12 @@ func _process(delta: float) -> void:
 		RenderingServer.viewport_set_measure_render_time(rid, true)
 		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
 		var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
-		dynamic_resolution_tick(pressure_ms(gpu, cpu, delta * 1000.0, fps_cap), delta)
+		var p: float = pressure_ms(gpu, cpu, delta * 1000.0, fps_cap)
+		# Smoothed over about half a second: one slow frame (a shared GPU, a spike) must not flip the scale; a sustained overload still does.
+		_pressure = p if _pressure <= 0.0 else lerpf(_pressure, p, 1.0 - exp(-delta / PRESSURE_SMOOTH_S))
+		dynamic_resolution_tick(_pressure, delta)
+	else:
+		_pressure = 0.0
 
 
 ## Frame time the dynamic-resolution controller reacts to. Under a frame cap the raw frame delta never drops below the cap
