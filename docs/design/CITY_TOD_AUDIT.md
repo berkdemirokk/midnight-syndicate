@@ -8,23 +8,42 @@ frames, not iPhone frames.
 Frames: `evidence/screens/city_tod/high/*.jpg` and `evidence/screens/city_tod/low/*.jpg` (1280 px JPG),
 before copies in `evidence/screens/city_tod/before/` (High, from the committed run before this audit).
 
-Not done in this pass: the close facade angle (no scenario written), a Low frame review of every
-district, and a fix pass. No code or preset was changed, so "after" equals "before" within capture noise.
+Revision 2 (correction): the first table marked frames "PASS with note" although the note named a defect class from the
+rule below. Under the rule those are FAIL. Table redone. Facade close-up frames (`--facade` flag added to `tod_tracks`) are in
+`evidence/screens/city_tod/before_facade/` (High, before any fix; City, Maslak and Bogaz all hours, Galata not captured
+because the capture run was stopped on the owner's request).
 
-## Per-district PASS/FAIL (chase view)
+**No preset or material fix is kept in this branch.** Four candidate fixes were written (below) but none was recaptured
+after the change, so none is claimed and all were reverted. The "after" column is therefore "not done".
 
-Verdict rule: FAIL when a frame shows one of the listed defect classes in the main view. PASS with note when the
-frame reads correctly and only a minor point is seen.
+## Per-district PASS/FAIL (chase view, High unless noted), before = after
 
-| Track | Day (High) | Sunset (High) | Night (High) | Night (Low) | Notes |
+Rule: FAIL when a frame shows one of the listed defect classes (blown sky, black facade, missing street light, flat colour,
+fog banding, unreadable road, floating props, aliasing) in the main view. A note that names such a class is a FAIL.
+
+| Track | Day | Sunset | Night | Night Low | Reason for each FAIL |
 |---|---|---|---|---|---|
-| City 01 (Arden Bay) | FAIL: dark flat panels float above the roofline (top-left, mid-frame) | PASS with note: same floating panels, warm sky reads well | FAIL: sky near black, dark panels float above roofs; tower silhouettes flat | FAIL: road and car nearly black, no reflections (expected on Low), panels still floating | Floating panels unverified: could be sign or billboard boxes from the street-front dressing |
-| Maslak | PASS with note: flat grey canyon sky, no sky visible | PASS: warm glass facades, wet road reads | PASS: lit glass fronts and wet reflections, no defect seen | not reviewed | Night glass reads well |
-| Bogaz (Ortakoy Sahil) | PASS: bridge, sea and blossom trees read | PASS: pink sky, bridge tower and wet road read | PASS with note: bridge cables show dotted line artefacts (likely aliasing or stray lights) | PASS with note: same dotted cables, sea is black, otherwise readable | Sun is off at night (by design) |
-| Galata (Karakoy) | PASS with note: a dark flat sign panel floats beside the first shopfront (left) | PASS: cobbles and facades read, warm light | PASS with note: cobble moire in the distance, dark panel floats at left | PASS with note: cobble noise at distance, otherwise readable | Cobble aliasing is the main visual issue |
+| City 01 (Arden Bay) | FAIL | FAIL | FAIL | FAIL | Day: flat black rectangles (sign plates) float over the street. Sunset: same, and the road reads as an orange water surface. Night: same plates, sky near black. Low: road and car nearly black. |
+| Maslak | PASS (sky barely visible, glass reads) | FAIL | PASS | not reviewed | Sunset: road is a rippled orange sheet, unreadable as asphalt. |
+| Bogaz (Ortakoy Sahil) | PASS | FAIL | FAIL | FAIL | Sunset: rippled orange road. Night: dotted cable artefacts, near-black sky. Low: same cables, black sea. |
+| Galata (Karakoy) | FAIL | FAIL | FAIL | FAIL | Day: navy saturated cobbles read as flat colour, dark panel floats at left. Sunset: panel plus cobble moire. Night: cobble glitter and moire, panel. Low: cobble noise. |
 
-Sun is off at night on every track (`sun=false` in the log, by design of the night preset). `shadow=false` on
-all Low frames (by design of the Low preset).
+Facade close-up (before): City day, sunset and night read well (textured brick, lit shopfronts, neon); the back of blade signs is a
+flat grey or black slab. Maslak day: glass and shop interiors read, side walls flat. Bogaz night: lit facades read, the far
+sky is near black. Galata: not captured.
+
+## Root causes found (not fixed in this branch)
+
+1. Black floating plates (City, Galata): `--red` diagnostic on City day pixel hits `prop_sign_blade_*` MultiMesh with
+   `M_SignBox` (albedo 0.3 grey) and `vertex_color_use_as_albedo = true`; the kit mesh vertex colour is near black, so the
+   plates draw black. Candidate fix: exclude `M_SignBox` from vertex colour in `game/world/materials/material_library.gd`
+   (`_standard`). Written, not recaptured, reverted.
+2. Sunset road reads as orange water (City, Maslak, Bogaz): `TimeOfDay._make_sunset` `road_wetness 0.6`, `road_puddles 0.5`.
+   Candidate: 0.25 and 0.15. Not recaptured, reverted.
+3. Near-black night sky: `game/world/materials/night_sky.gdshader` defaults (`mid_colour`, `glow_height`). Candidate: lift both.
+   Affects every night track, so it needs a four-track recapture. Reverted.
+4. Galata cobbles: `M_Cobble` is a textured StandardMaterial3D (navy albedo, strong normal map, no anisotropic filter).
+   Candidate: warm albedo, `normal_scale 0.55`, anisotropic filter. Reverted.
 
 ## Defect list
 
@@ -57,7 +76,7 @@ environment presets are in scope for a fix in this pass. The rest are hints for 
 
 ## Not checked
 
-- Facade close-up angle at any hour (no scenario written in this pass).
+- Galata facade close-up (capture stopped); Low facade frames for every track; all after-fix recaptures.
 - Low frames for Maslak and Galata sunset, Bogaz day, City day (captured, not viewed).
-- Logic tests were not run: no code changed.
+- Logic tests: only a diagnostic scenario flag changed (see report).
 - Numbers are desktop only. No iPhone performance claim.
