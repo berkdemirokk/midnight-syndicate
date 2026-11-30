@@ -637,3 +637,16 @@ Quality gate: 72/100, first gate (80) FAIL. Per-row evidence in QUALITY_GATE_REP
 - Trademark legal search (B18), garage reference images (B19), boss skill balance (B20): owner.
 - Post-GO hitches (about 600 specialisation compiles), LOD3, garage framing 55-60 %, upgrade pips, results REP-to-stars gap,
   city map panel space, city day/sunset/night re-check per district, Windows package rebuild after the brand pass.
+
+### Session 18, second half (2026-11-30)
+- Five more work streams ran (Haiku workflow, then Sonnet agents). Merged:
+  - UI open items (d0e326aa): garage car 55.8 % desktop (phone 48.8 %, target 55-60 % FAIL), larger upgrade pips, results
+    REP-to-stars gap, city map label and panel, phone event detail. CI on the branch caught one test (`test_garage_fit`) and
+    the branch fixed it.
+  - Car draws + LOD3 (42d19b44): shared front/rear tyre MultiMesh, 28 of 30 cars at 20 draws or fewer (titan, regent 21);
+    LOD3 ~2.3k tris for all 30 cars from 140 m (+4.3 MB), `test_car_lod3`; local full suite on the branch 756/0.
+  - City TOD audit (159455ea) and lead fixes (3e4b4045): honest per-track table (most frames FAIL), facade capture flag;
+    sign plates no longer black, sunset road wetness lowered (partly fixed).
+- Not merged: AI round 4 (no gain: 0.627 stuck per race) and round 5 (stopped on the owner's call, unfinished); hitches
+  (measured 851 compiles after GO, warm-up unmeasured, stopped). Owner: no more heavy work after this.
+- Quality gate 75/100, first gate FAIL.

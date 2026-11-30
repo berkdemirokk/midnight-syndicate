@@ -16,17 +16,17 @@
 | Store screenshots with the new names | PASS | `docs/release/screenshots/iphone_6_1*`, `iphone_6_9*` regenerated with the harness (TR and EN) |
 | 4-angle engine renders per car | PASS | `evidence/screens/car_audit/`, `docs/design/CAR_AUDIT.md` |
 | Visual quality per car | PASS | 30/30 (`CAR_AUDIT.md`). The `kestrel_revenant` roof hole is fixed: LOD0 glass budget 12000 for this car. |
-| 20 or fewer draws per car at LOD0 | PASS (main pass, 5 of 30 measured) | Main pass 17 → 10–11 after the wheel/tyre batching (`CAR_AUDIT.md`, draw batching section). The audit metric counts the studio mirror twice: 20–22. |
-| LOD0 to LOD3 | FAIL | LOD0 to LOD2 only |
+| 20 or fewer draws per car at LOD0 | FAIL (28 of 30) | All 30 measured on the audit metric (`CAR_AUDIT.md`): 28 at 20 or fewer after the shared front/rear tyre MultiMesh; `noctra_titan` and `noctra_regent` stay at 21. |
+| LOD0 to LOD3 | PASS | LOD3 (~2.3k tris, 3 materials) for all 30 cars from 140 m, +4.3 MB; distance captures at 130/150 m, `test_car_lod3` |
 
 ## Garage and UI
 | Item | Status | Evidence |
 |---|---|---|
 | Real 3D garage: glass, city view, mezzanine, ceiling panels, red platform | PASS | `evidence/screens/garage_premium/after/` |
-| Car at 55–60 % of the screen width | FAIL | about 52 % |
+| Car at 55–60 % of the screen width | FAIL (desktop PASS, phone FAIL) | Desktop 55.8 %, phone 48.8 % (projected mesh extent, `garage_premium` CARWIDTH); phone limited by the stat grid and collection strip |
 | Owner reference image comparison | BLOCKED | `Sokak İmparatorluğu: Noctra Cyclon Garajı.png` and `image(6).png` are not in the repo |
 | Phone garage: no overlap | PASS | `evidence/screens/garage_premium/after/phone_overview.png` |
-| Screen-by-screen premium pass (career, upgrades, settings, multiplayer, HUD, loading) | PASS (open items listed) | `docs/design/UI_PASS_S18.md`, `evidence/screens/ui_pass/before/` and `after/` |
+| Screen-by-screen premium pass (career, upgrades, settings, multiplayer, HUD, loading) | PASS (open items closed except phone garage width) | `docs/design/UI_PASS_S18.md`, `evidence/screens/ui_pass/before/` and `after/` |
 | Results: defended and lost lines; city map under attack | PASS | `evidence/screens/results_defence/`, `city_under_attack/` |
 
 ## Driving and AI
@@ -48,7 +48,9 @@
 ## Performance and stability
 | Item | Status | Evidence |
 |---|---|---|
-| Logic suite | PASS | 754 tests, 0 failed (fresh profile, 0cccc655) |
+| Logic suite | PASS | 756 tests, 0 failed (car branch, local fresh profile); merged head: see PROGRESS.md / CI |
+| City day/sunset/night per track | FAIL | `docs/design/CITY_TOD_AUDIT.md`: City 4/4 FAIL, Galata 4/4 FAIL, Bogaz 3 FAIL, Maslak sunset FAIL. Sign plates fixed, sunset road partly. |
+| Post-GO hitches fixed | FAIL | `docs/design/HITCHES.md`: 851 compiles in 30 s after GO measured; cause not attributed; warm-up work stopped unmeasured |
 | 80-race bot run, script errors | PASS | 0 errors (session 17) |
 | Post-GO 30 s hitches | FAIL | about 600 specialisation compiles; the warm-up had no effect |
 | iPhone FPS, p95/p99, thermal, memory, input latency | NOT RUN | no device |
