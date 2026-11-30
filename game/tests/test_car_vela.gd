@@ -115,6 +115,8 @@ func test_vela_size_wheels_and_budgets() -> void:
 		var b: AABB = _to_root(mi, car) * mi.mesh.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
+	for mm: Node in lod0.find_children("*", "MultiMeshInstance3D", true, false):  # batched tyres (CarWheelBatch)
+		box = box.merge(_to_root(mm as Node3D, car) * (mm as MultiMeshInstance3D).multimesh.get_aabb())
 	var body: MeshInstance3D = lod0.find_child("body", true, false) as MeshInstance3D
 	var bw: float = (_to_root(body, car) * body.mesh.get_aabb()).size.x
 	metric("bbox_size_m", [snappedf(box.size.x, 0.001), snappedf(box.size.y, 0.001), snappedf(box.size.z, 0.001)])

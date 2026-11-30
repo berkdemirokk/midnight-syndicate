@@ -1,0 +1,134 @@
+class_name CarDrawMerge
+extends RefCounted
+## Load-time merge of static LOD0 parts that share a material, so they cost one draw instead of two: the underbody
+## goes into the trim mesh (same M_Trim material object). The underbody node stays in the tree, hidden; the trim
+## mesh is a cached copy shared by every car of the same scene. Paint is untouched (M_Paint never merges).
+
+static var _cache: Dictionary = {}
+
+
+## Merges `from_name` into `into_name` under lod0. False (and nothing changed) when either is missing or not a plain triangle ArrayMesh.
+static func merge_into(lod0: Node3D, into_name: String, from_name: String) -> bool:
+	var into: MeshInstance3D = lod0.find_child(into_name, true, false) as MeshInstance3D
+	var from: MeshInstance3D = lod0.find_child(from_name, true, false) as MeshInstance3D
+	if into == null or from == null or not _plain(into) or not _plain(from) or into.get_parent() != from.get_parent():
+		return false
+	var rel: Transform3D = into.transform.affine_inverse() * from.transform
+	var groups: Dictionary = {}  ## material object id -> {material, items: Array of [mi, surface]}
+	var key_parts: PackedStringArray = []
+	for mi: MeshInstance3D in [into, from]:
+		for s: int in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_active_material(s)
+			var id: int = mat.get_instance_id()
+			if not groups.has(id):
+				groups[id] = {"material": mat, "items": []}
+			(groups[id]["items"] as Array).append([mi, s])
+			key_parts.append("%d:%d:%d" % [mi.mesh.get_instance_id(), s, id])
+	var key: String = "%s|%s" % [";".join(key_parts), var_to_str(rel)]
+	var group_list: Array = groups.values()
+	var merged: ArrayMesh
+	if _cache.has(key):
+		merged = _cache[key]["mesh"]
+	else:
+		merged = ArrayMesh.new()
+		for g: Dictionary in group_list:
+			var arrays: Array = _merge(g["items"], into, rel)
+			if arrays.is_empty():
+				return false
+			merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		_cache[key] = {"mesh": merged, "pin": [into.mesh, from.mesh]}  # pin: the source ids must not be reused
+	into.mesh = merged
+	for si: int in group_list.size():
+		into.set_surface_override_material(si, group_list[si]["material"] as Material)
+	from.visible = false
+	return true
+
+
+static func _plain(mi: MeshInstance3D) -> bool:
+	var am: ArrayMesh = mi.mesh as ArrayMesh
+	if am == null:
+		return false
+	for s: int in am.get_surface_count():
+		var f: int = am.surface_get_format(s)
+		if am.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES or mi.get_active_material(s) == null:
+			return false
+		if f & (Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_CUSTOM2 | Mesh.ARRAY_FORMAT_CUSTOM3 | Mesh.ARRAY_FORMAT_BONES) != 0:
+			return false
+	return true
+
+
+## Arrays of one merged surface; the `from` node's vertices are moved into the `into` node's space. Empty when the
+## items disagree on which vertex arrays they carry.
+static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D) -> Array:
+	var layout: int = -1
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var colours := PackedColorArray()
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var index := PackedInt32Array()
+	var basis: Basis = rel.basis
+	var normal_basis: Basis = basis.inverse().transposed()
+	for e: Array in items:
+		var mi: MeshInstance3D = e[0]
+		var am: ArrayMesh = mi.mesh as ArrayMesh
+		var f: int = am.surface_get_format(e[1]) & (Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TEX_UV2)
+		if layout >= 0 and f != layout:
+			return []
+		layout = f
+		var moved: bool = mi != into
+		var arr: Array = am.surface_get_arrays(e[1])
+		var base: int = verts.size()
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if moved:
+			for i: int in v.size():
+				v[i] = rel * v[i]
+		verts.append_array(v)
+		if arr[Mesh.ARRAY_NORMAL] != null:
+			var nm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			if moved:
+				for i: int in nm.size():
+					nm[i] = (normal_basis * nm[i]).normalized()
+			normals.append_array(nm)
+		if arr[Mesh.ARRAY_TANGENT] != null:
+			var tg: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+			if moved:
+				for i: int in range(0, tg.size(), 4):
+					var t: Vector3 = (basis * Vector3(tg[i], tg[i + 1], tg[i + 2])).normalized()
+					tg[i] = t.x
+					tg[i + 1] = t.y
+					tg[i + 2] = t.z
+			tangents.append_array(tg)
+		if arr[Mesh.ARRAY_COLOR] != null:
+			colours.append_array(arr[Mesh.ARRAY_COLOR])
+		if arr[Mesh.ARRAY_TEX_UV] != null:
+			uv.append_array(arr[Mesh.ARRAY_TEX_UV])
+		if arr[Mesh.ARRAY_TEX_UV2] != null:
+			uv2.append_array(arr[Mesh.ARRAY_TEX_UV2])
+		var idx: PackedInt32Array
+		if arr[Mesh.ARRAY_INDEX] != null:
+			idx = arr[Mesh.ARRAY_INDEX]
+		else:
+			idx.resize(v.size())
+			for i: int in v.size():
+				idx[i] = i
+		var at: int = index.size()
+		index.append_array(idx)
+		for k: int in idx.size():
+			index[at + k] += base
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = verts
+	if not normals.is_empty():
+		out[Mesh.ARRAY_NORMAL] = normals
+	if not tangents.is_empty():
+		out[Mesh.ARRAY_TANGENT] = tangents
+	if not colours.is_empty():
+		out[Mesh.ARRAY_COLOR] = colours
+	if not uv.is_empty():
+		out[Mesh.ARRAY_TEX_UV] = uv
+	if not uv2.is_empty():
+		out[Mesh.ARRAY_TEX_UV2] = uv2
+	out[Mesh.ARRAY_INDEX] = index
+	return out

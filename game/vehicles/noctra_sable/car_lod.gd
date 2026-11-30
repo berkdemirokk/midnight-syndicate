@@ -22,6 +22,8 @@ const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 cop
 @export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..2 forces that LOD
 @export var paint_colour: Color = CarMaterials.DEFAULT_PAINT
 
+static var batch_draws: bool = true  ## off: wheels, brakes and underbody keep their own draws (set before the car enters the tree)
+
 var _lods: Array[Node3D] = []
 var _active: int = 0
 var _mirror_lod: Node3D = null
@@ -35,6 +37,7 @@ func _ready() -> void:
 		if lod != null:
 			_hide_col_body(lod)
 	CarMaterials.apply(self, paint_colour)
+	_batch_lods()
 	_apply_ranges()
 	if force_lod0:  # garage and menu: the key light's shadow pass drew body, trim and wheels of LOD0 again (about 65k triangles)
 		add_shadow_proxy(1)
@@ -42,6 +45,18 @@ func _ready() -> void:
 	if maker_car != "":
 		CarBadge.attach(self, maker_car)
 		BrandPaint.apply_caliper(self, maker_car)
+
+
+## LOD0 and LOD1 draw batching (docs/design/CAR_AUDIT.md): underbody into trim, wheels and brakes into one skinned mesh
+## plus tyre MultiMeshes. Runs after CarMaterials.apply (it copies the finished materials) and before the ranges and
+## the brand paint, so the new nodes get both. batch_draws = false (measurement, tests) leaves the car as authored.
+func _batch_lods() -> void:
+	if not batch_draws:
+		return
+	for i: int in mini(_lods.size(), 2):
+		if _lods[i] != null:
+			CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
+			CarWheelBatch.build(self, _lods[i], i, WHEEL_NAMES, BRAKE_NAMES)
 
 
 func _process(_delta: float) -> void:
@@ -60,8 +75,8 @@ func build_mirror_lod() -> void:
 	if _lods.size() > 2 and _lods[2] != null:
 		_mirror_lod2 = _make_mirror_copy(_lods[2], MIRROR_LOD2_NAME)
 	for lod: Node3D in [_lods[0], _lods[1]]:
-		for n: Node in lod.find_children("*", "MeshInstance3D", true, false):
-			var mi: MeshInstance3D = n as MeshInstance3D
+		for n: Node in _geometry_of(lod):
+			var mi: GeometryInstance3D = n as GeometryInstance3D
 			if mi.layers & MIRROR_LAYER_BIT == 0:  # not the copies (a copy of LOD1 sits under the car, not under LOD1)
 				mi.layers = (mi.layers & ~1) | DETAIL_LAYER_BIT  # no default bit: a camera that skips the detail layer must not see it
 	_apply_ranges()
@@ -75,9 +90,10 @@ func add_shadow_proxy(source_lod: int = 2) -> void:
 	var src: Node3D = _lod_root(source_lod)
 	if src == null or has_node(SHADOW_PROXY_NAME):
 		return
-	for n: Node in find_children("*", "MeshInstance3D", true, false):
-		(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for n: Node in _geometry_of(self):  # includes the wheel batch's tyres: they must not cast beside the proxy
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var proxy: Node3D = src.duplicate() as Node3D
+	CarWheelBatch.unbatch(proxy)  # a LOD1 source carries the wheel batch: the proxy casts from the plain wheel meshes
 	proxy.name = SHADOW_PROXY_NAME
 	proxy.visible = true
 	add_child(proxy)
@@ -96,6 +112,7 @@ func add_shadow_proxy(source_lod: int = 2) -> void:
 func _make_mirror_copy(src: Node3D, copy_name: String) -> Node3D:
 	var copy: Node3D = src.duplicate() as Node3D
 	copy.name = copy_name
+	CarWheelBatch.unbatch(copy)  # the copy is a plain scene again: its own nodes are posed by nobody
 	add_child(copy)
 	for n: Node in copy.find_children("*", "MeshInstance3D", true, false):
 		(n as MeshInstance3D).layers = MIRROR_LAYER_BIT
@@ -163,8 +180,8 @@ func _apply_ranges() -> void:
 			begin = 0.0
 			end = 0.0
 			margin = 0.0
-		for n: Node in lod.find_children("*", "MeshInstance3D", true, false):
-			var mi: MeshInstance3D = n as MeshInstance3D
+		for n: Node in _geometry_of(lod):
+			var mi: GeometryInstance3D = n as GeometryInstance3D
 			mi.visibility_range_begin = begin
 			mi.visibility_range_end = end
 			mi.visibility_range_end_margin = margin
@@ -200,6 +217,11 @@ func _distance_to_camera() -> float:
 	if cam == null:
 		return 0.0
 	return cam.global_position.distance_to(global_position)
+
+
+## Every mesh and multimesh instance under root (the wheel batch adds MultiMeshInstance3Ds).
+func _geometry_of(root: Node) -> Array[Node]:
+	return root.find_children("*", "MeshInstance3D", true, false) + root.find_children("*", "MultiMeshInstance3D", true, false)
 
 
 func _lod_root(i: int) -> Node3D:

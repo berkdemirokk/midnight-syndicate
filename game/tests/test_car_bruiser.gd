@@ -111,6 +111,8 @@ func test_lod0_bounding_box_matches_brief() -> void:
 		var b: AABB = _to_root(mi, car) * mi.mesh.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
+	for mm: Node in lod0.find_children("*", "MultiMeshInstance3D", true, false):  # batched tyres (CarWheelBatch)
+		box = box.merge(_to_root(mm as Node3D, car) * (mm as MultiMeshInstance3D).multimesh.get_aabb())
 	var sz: Vector3 = box.size
 	metric("bbox_size_m", [snappedf(sz.x, 0.001), snappedf(sz.y, 0.001), snappedf(sz.z, 0.001)])
 	check_range(sz.z, LEN_M * (1.0 - SIZE_TOL), LEN_M * (1.0 + SIZE_TOL), "length (Z)")
