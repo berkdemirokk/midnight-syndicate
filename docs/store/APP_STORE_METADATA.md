@@ -10,9 +10,9 @@ Facts come from game/race/events.gd (the career ladder, the mode events and the 
 - Primary category: Games > Racing
 - Secondary category: Games > Action
 - Copyright: `TODO(owner): 2026 <legal name of copyright holder>`
-- Support URL: `TODO(owner): public support page or contact page URL` (docs/store/SUPPORT.md is the text to host)
+- Support URL: https://berkdemirokk.github.io/midnight-syndicate/support.html (published 2026-12-01 from the `pages` branch)
 - Marketing URL (optional): `TODO(owner): URL or leave empty`
-- Privacy policy URL: `TODO(owner): public URL of the policy text in PRIVACY.md, section 2`
+- Privacy policy URL: https://berkdemirokk.github.io/midnight-syndicate/privacy.html (published 2026-12-01 from the `pages` branch)
 - Price and availability: owner decision (not part of this draft).
 - Platform: iPhone only, landscape. iPad is not decided (see RELEASE_CHECKLIST.md step 27).
 - In-app purchases: none for 1.0.
