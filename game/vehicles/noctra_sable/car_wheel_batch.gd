@@ -20,6 +20,9 @@ const PRIORITY: int = 100  ## after CarVisual has posed the parts this frame
 const META_BATCHED: StringName = &"batched_by_wheel_batch"
 const BATCH_NAME: String = "WheelBatch"
 
+## Keys hold mesh instance ids and pin their sources; a new race reloads the models, so old entries never hit again.
+## Unbounded, that leaked about 7 MB per race with 6 cars (devtools/scenarios/leak_probe.gd).
+const CACHE_MAX: int = 96  ## about 24 entries per race: a few races of slack, then the oldest generation goes
 static var _cache: Dictionary = {}  ## mesh data built once per source meshes (cars of one scene share them): key -> ArrayMesh or {mesh, aabb}
 
 var _lod: CarLod
@@ -154,6 +157,8 @@ func _build_rig(entries: Array[Array]) -> bool:
 		mesh = ArrayMesh.new()
 		for g: Dictionary in group_list:
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _merge(g["items"]))
+		if _cache.size() >= CACHE_MAX:
+			_cache.clear()  # live cars keep their own references
 		_cache[cache_key] = mesh
 		_cache[cache_key + "|pin"] = entries.map(func(e: Array) -> Mesh: return (e[0] as MeshInstance3D).mesh)  ## keeps the source ids from being reused
 	_skeleton = Skeleton3D.new()
@@ -325,6 +330,8 @@ static func _tyre_of(mi: MeshInstance3D, s: int) -> Dictionary:
 		lo = lo.min(p)
 		hi = hi.max(p)
 	var out: Dictionary = {"mesh": mesh, "aabb": AABB(lo, hi - lo), "src": am}  # src pins the source id
+	if _cache.size() >= CACHE_MAX:
+		_cache.clear()
 	_cache[key] = out
 	return out
 
