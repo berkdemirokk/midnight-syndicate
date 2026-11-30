@@ -28,6 +28,7 @@ var _pad: Control = null
 var _pause_btn: Button = null
 var _cam_btn: Button = null
 var _rects: Array[Rect2] = []
+var _hit_rects: Array[Rect2] = []  ## the drawn zones grown by half the margin: a thumb between two pads still lands on one
 var _touches: Dictionary = {}  ## touch index -> Zone
 var _held_mask: int = 0  ## bit z set when zone z is held, for the redraw without allocating
 
@@ -35,6 +36,7 @@ var _held_mask: int = 0  ## bit z set when zone z is held, for the redraw withou
 func _ready() -> void:
 	visible = force_visible or DisplayServer.is_touchscreen_available()
 	_rects.resize(ZONE_COUNT)
+	_hit_rects.resize(ZONE_COUNT)
 	_pad = Control.new()
 	add_child(_pad)
 	_pad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -161,6 +163,8 @@ func _layout(vp: Vector2) -> void:
 	_rects[Zone.BRAKE] = brake
 	_rects[Zone.NITRO] = nitro
 	_rects[Zone.DRIFT] = drift
+	for z: int in ZONE_COUNT:
+		_hit_rects[z] = _rects[z].grow(m * 0.5) if _rects[z].size != Vector2.ZERO else Rect2()
 	# Beside the lap strip, right of centre; the position board and the clock keep the two top corners.
 	var side: float = maxf(PAUSE_SIDE_PX, MSTheme.button_h())
 	var strip_edge: float = (RaceHUD.STRIP_W * 0.5 + RaceHUD.PLATE_PAD + PAUSE_GAP_PX) * k
@@ -182,7 +186,7 @@ func _usable_rect(vp: Vector2) -> Rect2:
 
 func _zone_at(p: Vector2) -> int:
 	for z: int in range(1, ZONE_COUNT):
-		if _rects[z].has_point(p):
+		if _hit_rects[z].has_point(p):
 			return z
 	return Zone.NONE
 

@@ -19,6 +19,7 @@ const OVERLAY_LAYER: int = 20  ## above the HUD layer
 const AI_NAME: String = "AIDriver"
 const STUCK_SPEED_KMH: float = 5.0  ## auto-recovery: below this speed with no pedal held the player counts as wedged
 const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player() puts the car back on the racing line
+const PINNED_SPEED_KMH: float = 12.0  ## a car creeping below this with the throttle held and its body against something is pinned (the 5 km/h rule never saw it)
 const SKILL_CAP: float = 0.99
 const BOSS_RUBBER_BAND_MAX: float = 0.03  ## boss rivals: the catch-up (and the slow-down when ahead) is 3 %, not 8 %: at 8 % a boss at skill 0.93 and one at 0.96 both finished within 0.5 s of the player
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
@@ -117,6 +118,7 @@ var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
+var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned); not hidden, read by tests and the career bot
 
 
 func _ready() -> void:
@@ -172,16 +174,25 @@ func _check_stuck(delta: float) -> void:
 	var wedged: bool = race.state == RaceManager.State.RACING and not config_used.autopilot and not wrong_way
 	var pd := player.get_node_or_null("PlayerDriver") as PlayerDriver
 	var touch_brake: float = 1.0 if pd != null and pd.touch_brake else 0.0  # the touch pedal sets no Input action
+	var racing: bool = wedged
 	wedged = wedged and is_wedged(player.speed_kmh, Input.get_action_strength("accelerate"), maxf(Input.get_action_strength("brake"), touch_brake))
+	if not wedged and racing:  # throttle held (auto-accelerate counts) but the car is stuck against a wall at a crawl
+		wedged = is_pinned(player.speed_kmh, player.input.throttle, player.input.brake, player.get_colliding_bodies().size() > 0)
 	_stuck_t = stuck_timer_next(_stuck_t, delta, wedged)
 	if _stuck_t >= STUCK_RESET_S:
 		_stuck_t = 0.0
+		stuck_resets += 1
 		reset_player()
 
 
 ## True when the car is at a standstill and no pedal is held.
 static func is_wedged(speed_kmh: float, accel: float, brake: float) -> bool:
 	return speed_kmh < STUCK_SPEED_KMH and accel <= 0.0 and brake <= 0.0
+
+
+## True when the throttle is held, the car crawls and its body touches something: pinned against a wall.
+static func is_pinned(speed_kmh: float, throttle: float, brake: float, touching: bool) -> bool:
+	return touching and throttle > 0.0 and brake <= 0.0 and speed_kmh < PINNED_SPEED_KMH
 
 
 ## Next wedge timer: counts up while wedged, else back to 0.

@@ -21,12 +21,22 @@ const KMH_PER_MS: float = 3.6
 const DIV_EPS: float = 1e-6  ## numeric guard for normalisation and division by a tiny value, not a tunable
 const MIN_DIVISOR: float = 0.01  ## floor for speeds, radii and travel used as divisors, not a tunable
 const BODY_LAYER: int = 2
-const BODY_MASK: int = 11  ## world 1 + vehicles 2 + props 8
+const BODY_MASK: int = 43  ## world 1 + vehicles 2 + props 8 + track guard wall 32 (TrackGuard)
 const RAY_MASK: int = 9  ## world 1 + props 8
 ## Body contacts (walls, props, cars) only. Tyres are rays, so grip is unaffected. Low friction keeps a glancing
 ## scrape from killing momentum; a little bounce gives the hit some life.
 const BODY_FRICTION: float = 0.05  ## shortcut: one value for every class, upgrade to a CarSpec field with car_spec.gd
 const BODY_BOUNCE: float = 0.1
+## A wall hit may spin the car, but not like a top: the corner impulse of a 15 degree scrape gave 6-17 rad/s in one tick.
+## Yaw rate is clamped to this while the body touches something (a drift or a hard corner stays far below it).
+const IMPACT_YAW_MAX_RAD_S: float = 3.5
+## Turn-in overshoot and wobble: a held steer showed a yaw peak twice the steady rate, a dip to near zero and a second rise
+## about every second. Torque against the fast part of the yaw rate only (rate minus its own 0.5 s average), so a steady
+## corner is untouched. Off in a drift and on the handbrake, where the slide is the point.
+const YAW_WOBBLE_DAMP: float = 3.0  ## shortcut: one value for every class, upgrade to a CarSpec field with car_spec.gd
+const YAW_WOBBLE_AVG_S: float = 0.5
+const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
+
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
 ## keeps steer_return_speed). Not a CarSpec field because car_spec.gd is outside this package.
 const STEER_TURN_IN_LOW_MULT: float = 1.35  ## shortcut: one curve for every class, upgrade to a CarSpec field
@@ -34,7 +44,9 @@ const STEER_TURN_IN_HIGH_MULT: float = 0.8
 ## Exit push: a drift or a grip turn that ends above drift_entry_speed_kmh gets a short engine-force boost.
 const EXIT_PUSH_TIME_S: float = 0.3
 const EXIT_PUSH_MULT: float = 1.15
-const GRIP_TURN_YAW_RAD_S: float = 0.6  ## yaw rate that counts as a grip turn (the push arms when it falls below)
+const DRIFT_EXIT_PUSH_TIME_S: float = 0.7  ## and lasts longer
+const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
+const GRIP_TURN_YAW_RAD_S: float = 0.45  ## yaw rate that counts as a grip turn (the push arms when it falls below)
 
 @export var spec: CarSpec
 
@@ -70,6 +82,7 @@ var _compression: PackedFloat32Array = PackedFloat32Array()  ## spring compressi
 var _spring: PackedFloat32Array = PackedFloat32Array()  ## spring normal force in N after clamps
 var _drift_exit_t: float = 0.0
 var _exit_push_t: float = 0.0  ## seconds of exit push left
+var _exit_push_mult: float = EXIT_PUSH_MULT
 var _turning: bool = false  ## a grip turn above the threshold is in progress
 var _gear_dip_t: float = 0.0
 var _shift_t: float = 0.0
@@ -78,6 +91,7 @@ var _rpm_raw: float = 0.0
 var _rpm_disp: float = 0.0
 var _brake_applied: float = 0.0
 var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, throttle control and exit
+var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
 var _static_load_r: float = 1.0
 
@@ -245,7 +259,8 @@ func _physics_process(delta: float) -> void:
 		if _drift_exit_t >= spec.drift_exit_time or kmh < spec.drift_entry_speed_kmh * spec.drift_stop_fraction:
 			is_drifting = false
 			if kmh > spec.drift_entry_speed_kmh:
-				_exit_push_t = EXIT_PUSH_TIME_S
+				_exit_push_t = DRIFT_EXIT_PUSH_TIME_S
+				_exit_push_mult = DRIFT_EXIT_PUSH_MULT
 			drift_ended.emit(drift_score)
 	elif grounded >= 2 and kmh > spec.drift_entry_speed_kmh and (handbrake or absf(slip) > spec.drift_entry_slip_deg):
 		is_drifting = true
@@ -262,6 +277,7 @@ func _physics_process(delta: float) -> void:
 	elif _turning and absf(steer_in) < 0.1 and absf(w.dot(up)) < GRIP_TURN_YAW_RAD_S * 0.5:
 		_turning = false
 		_exit_push_t = EXIT_PUSH_TIME_S
+		_exit_push_mult = EXIT_PUSH_MULT
 
 	# 4. Steering: speed-sensitive lock, first-order follow, counter-steer assist while drifting.
 	var over: float = 0.0
@@ -308,7 +324,7 @@ func _physics_process(delta: float) -> void:
 			if nitro_active:
 				eng *= spec.nitro_force_mult
 			if _exit_push_t > 0.0:
-				eng *= EXIT_PUSH_MULT
+				eng *= _exit_push_mult
 	elif brake > 0.0 and v_long < spec.reverse_engage_ms:
 		if -v_long < spec.reverse_speed_kmh / KMH_PER_MS:
 			eng = -spec.engine_force * spec.reverse_force_share * brake
@@ -378,6 +394,10 @@ func _physics_process(delta: float) -> void:
 	var w_tilt: Vector3 = w - up * w.dot(up)
 	apply_torque(tilt_axis * (spec.upright_stiffness * tilt) - w_tilt * spec.upright_damping)
 	apply_torque(-up * (spec.yaw_damping * mass * w.dot(up) * (1.0 + spec.drift_yaw_damp_mult * over)))
+	var yaw_rate: float = w.dot(up)
+	_yaw_avg = lerpf(_yaw_avg, yaw_rate, clampf(delta / YAW_WOBBLE_AVG_S, 0.0, 1.0))
+	if grounded >= 2 and not is_drifting and not handbrake:
+		apply_torque(-up * (YAW_WOBBLE_DAMP * mass * (yaw_rate - _yaw_avg)))
 	if grounded == 0:
 		apply_central_force(Vector3.DOWN * (mass * _gravity * (spec.airborne_gravity_mult - 1.0)))
 		apply_torque(up * (-steer_in * spec.air_control_torque))
@@ -398,6 +418,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if state.get_contact_count() > 0:
+		var up_axis: Vector3 = state.transform.basis.y
+		var yaw_rate: float = state.angular_velocity.dot(up_axis)
+		if absf(yaw_rate) > IMPACT_YAW_MAX_RAD_S:
+			state.angular_velocity -= up_axis * (yaw_rate - signf(yaw_rate) * IMPACT_YAW_MAX_RAD_S)
 	var best: float = 0.0
 	var best_local: Vector3 = Vector3.ZERO
 	for i: int in state.get_contact_count():
@@ -430,6 +455,7 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_shift_t = 0.0
 	_brake_applied = 0.0
 	_rear_scale = 1.0
+	_yaw_avg = 0.0
 	_exit_push_t = 0.0
 	_turning = false
 	gear = 1
@@ -472,11 +498,12 @@ func _total_ratio(g: int) -> float:
 
 ## Wheel drive force from engine torque, current gear and rpm. Zero during a shift cut and at the limiter.
 func _gear_drive_force() -> float:
-	if _shift_t > 0.0 or _rpm_raw >= spec.redline_rpm:
+	if _rpm_raw >= spec.redline_rpm:
 		return 0.0
+	var cut: float = SHIFT_CUT_KEEP if _shift_t > 0.0 else 1.0  # a hard zero here kicked the yaw rate of a held corner at every shift
 	var rpm_eff: float = maxf(_rpm_raw, spec.launch_rpm)
 	var torque: float = spec.peak_torque_nm * spec.torque_curve.sample(clampf(rpm_eff / spec.redline_rpm, 0.0, 1.0))
-	return torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	return cut * torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
 
 
 ## Slip-angle tyre curve, x = slip / peak slip: smooth rise to the peak, then a fall to the sliding grip.

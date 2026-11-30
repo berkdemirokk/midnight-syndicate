@@ -224,7 +224,7 @@ func test_spec_is_heavy_strong_and_loose() -> void:
 	check(s.display_name == CarBrands.display_name("arden_bruiser"), "display_name is %s" % s.display_name)
 	check(s.mass_kg > h.mass_kg * 1.25, "not heavy: %.0f kg vs hero %.0f" % [s.mass_kg, h.mass_kg])
 	check(s.engine_force / s.mass_kg > h.engine_force / h.mass_kg * 1.1, "acceleration not stronger than the hero")
-	check(s.grip_rear < s.grip_front and s.grip_rear < h.grip_rear, "rear is not looser than front and hero")
+	check(s.grip_rear >= s.grip_front and s.grip_rear < h.grip_rear, "rear grip must hold the front (steer-only slip stays controllable, test_steer_hold_cars) and stay looser than the hero")
 	check(s.drift_rear_grip_mult < h.drift_rear_grip_mult, "drift rear grip not lower than the hero")
 	check(s.drift_entry_slip_deg < h.drift_entry_slip_deg and s.drift_entry_speed_kmh < h.drift_entry_speed_kmh, "drift entry not easier than the hero")
 	check(is_equal_approx(s.wheelbase, 2.0 * AXLE_M), "wheelbase %.2f, the model has %.2f" % [s.wheelbase, 2.0 * AXLE_M])
