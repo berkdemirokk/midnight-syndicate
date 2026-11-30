@@ -19,6 +19,7 @@ const TRIES_MAX: int = 6
 const GRINDS_PER_TRY: int = 2  ## replays for cash before each further try
 const FASTER_KMH: float = 12.0  ## a car is worth buying when it is this much faster than the current one
 const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick was reset
+const DRIFT_CAR_SPEED_SHARE: float = 0.9  ## a drift event takes the shortest-wheelbase owned car with at least this share of the best top speed
 const SECONDS_PER_LAP_CAP: float = 200.0
 const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursuit_wharf_survive", "pursuit_maslak_escape",
 	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
@@ -40,7 +41,9 @@ const DRIFT_TECHNIQUES: Array = [
 
 
 ## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
-const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
+## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin (corner_derate 0.3 to 0.15):
+## maslak_elite, same car, same seed: 105.3 s and 4th with the defaults, 101.6 s and 2nd with these two (brake noise 0 alone: 105.3 s, 4th). Rivals keep their own settings.
+const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8, "brake_noise": 0.0, "corner_derate": 0.15}
 
 
 class ErrLogger extends Logger:
@@ -147,6 +150,7 @@ func _run() -> void:
 		GameState.add_rep(int(_arg("--rep=", "0")))
 		for id: String in only:
 			_shop()
+			_tries[id] = int(_tries.get(id, 0)) + 1  # a repeated listed event cycles the drift techniques like the ladder tries do
 			_rows.append(await _race(id, "listed"))
 	else:
 		while _rows.size() < max_races:
@@ -262,6 +266,8 @@ func _shop() -> void:
 
 func _race(id: String, why: String) -> Dictionary:
 	var cfg: RaceConfig = EventCatalog.config_for(id)
+	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
+		GameState.select_car(_drift_car())
 	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
 		"pursuit": EventCatalog.is_pursuit(id), "position": 0, "stars": 0, "time_s": 0.0, "score": 0.0, "finished": false, "busted": false}
 	var defence: bool = why == "defence"
@@ -599,8 +605,28 @@ func _write(path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
+		push_warning("career_bot: cannot write %s (error %d)" % [path, FileAccess.get_open_error()])
 		return
 	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
 		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
 	f.close()
+
+
+## The car for a drift event: a driver picks the agile one, not the fastest. Among the owned cars within DRIFT_CAR_SPEED_SHARE of the
+## fastest top speed, the shortest wheelbase. Measured on drift_bogaz, six techniques each: the Ardore Vampa (2.64 m) 578 to 1004 points
+## (2 of 6 tries under the 800 gate), the Ardore Vortice (2.88 m, 362 km/h) 543 to 741 (0 of 6), stock or fully upgraded alike.
+func _drift_car() -> String:
+	var top: float = 0.0
+	for id: String in CarCatalog.available_ids():
+		if GameState.has_car(id):
+			top = maxf(top, _top(id))
+	var best: String = GameState.get_selected_car()
+	var best_wb: float = 1.0e9
+	for id: String in CarCatalog.available_ids():
+		if GameState.has_car(id) and _top(id) >= top * DRIFT_CAR_SPEED_SHARE:
+			var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+			if spec != null and spec.wheelbase < best_wb:
+				best_wb = spec.wheelbase
+				best = id
+	return best
