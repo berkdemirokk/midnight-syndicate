@@ -84,14 +84,7 @@ func _dress_house(track: Track, shop: Dictionary, heights: Array, low_preset: bo
 		used_floor = 1 + rng.randi() % maxi(floors - 1, 1) if floors > 1 else 0
 		var x: float = rng.randf_range(-1.0, 1.0) * maxf(w * 0.5 - float(CUMBA_W[kind]) * 0.5 - 0.4, 0.0) * 0.6
 		_put(kind, xf, face, Vector3(x, GROUND_FLOOR_M + float(used_floor) * FLOOR_M + 0.55, -0.01), Vector3.ONE, colour)
-	if rng.randf() < 0.5 and floors >= 1 and w >= 4.2:
-		var bf: int = rng.randi() % floors
-		if bf == used_floor:
-			bf = (bf + 1) % floors
-		if bf != used_floor:
-			var bk: String = BALCONY_KINDS[rng.randi() % 2]
-			var bx: float = rng.randf_range(-0.25, 0.25) * w
-			_put(bk, xf, face, Vector3(bx, GROUND_FLOOR_M + float(bf) * FLOOR_M + 0.35, -0.01), Vector3.ONE, colour)
+	# no balconies: the photo rows are flat pictures, window positions are unknown, a slab pasted over a photo window floats (seen in the facade frame)
 	if low_preset:
 		return
 	# no string course: the photo shopfronts carry their own stone band (a 3D one doubled it, seen in the facade frame)
