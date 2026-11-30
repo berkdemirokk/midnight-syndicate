@@ -24,6 +24,19 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
 
 
+## Handbrake techniques for the drift events: [pulse s, max slip deg, max start heading deg, max pulse km/h, rest s, sustain deg].
+## Measured with the career Revenant (upgraded) at race 52-56: the first technique has the fewest wall resets (drift_harbour 3, drift_bogaz 2 and 1),
+## none reaches the 800 points of drift_bogaz there (120 to 530); on a fresh Revenant or the Vampa 829 to 839 was reached. The last is the unlimited pulse of the first version.
+const DRIFT_TECHNIQUES: Array = [
+	[0.7, 35.0, 45.0, 999.0, 0.9, 0.0],
+	[1.5, 45.0, 60.0, 999.0, 1.0, 0.0],
+	[0.9, 45.0, 60.0, 999.0, 1.0, 30.0],
+	[1.2, 45.0, 60.0, 999.0, 1.4, 0.0],
+	[1.2, 55.0, 90.0, 999.0, 1.4, 0.0],
+	[0.7, 90.0, 90.0, 999.0, 1.6, 0.0],
+]
+
+
 class ErrLogger extends Logger:
 	var count: int = 0
 	var last: String = ""
@@ -36,7 +49,14 @@ class ErrLogger extends Logger:
 
 ## Handbrake pulse into corners for drift events; a child of the player after the AIDriver, so it runs after it.
 class DriftAssist extends Node:
+	var hold_s: float = 0.7  ## length of a pulse
+	var max_angle_deg: float = 35.0  ## body slip beyond which the pulse ends (held 0.7 s with no limit a hypercar spun to 50 deg into the wall)
+	var start_heading_deg: float = 25.0  ## no pulse while the nose is further than this off the line (the second pulse of a spin made it worse)
+	var max_pulse_kmh: float = 999.0  ## no pulse faster than this
+	var rest_s: float = 1.6  ## time from the start of a pulse to the next possible one
+	var sustain_deg: float = 0.0  ## 0 = off; body slip below which a drift keeps its throttle
 	var car: ArcadeCar
+	var ai: AIDriver
 	var _hold: float = 0.0
 	var _rest: float = 0.0
 
@@ -44,14 +64,24 @@ class DriftAssist extends Node:
 		if car == null:
 			return
 		_rest -= delta
+		# Sustain: the AI lifts the throttle and brakes in any slide, which ends the drift (and its score) at once. While the car
+		# drifts at a moderate angle and still faces roughly along the line, keep the throttle on so the rear stays loose.
+		if sustain_deg > 0.0 and _hold <= 0.0 and car.is_drifting and absf(car.drift_angle_deg) < sustain_deg \
+				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg + 20.0):
+			car.input.throttle = 1.0
+			car.input.brake = 0.0
 		if _hold > 0.0:
 			_hold -= delta
+			if absf(car.drift_angle_deg) > max_angle_deg:
+				_hold = 0.0
+				return
 			car.input.handbrake = true
 			car.input.throttle = 1.0
 			car.input.steer = signf(car.input.steer) * maxf(absf(car.input.steer), 0.6)
-		elif _rest <= 0.0 and absf(car.input.steer) > 0.1 and car.speed_kmh > 65.0:
-			_hold = 0.7
-			_rest = 1.6
+		elif _rest <= 0.0 and absf(car.input.steer) > 0.1 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh \
+				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg):
+			_hold = hold_s
+			_rest = rest_s
 
 
 var _err := ErrLogger.new()
@@ -235,10 +265,25 @@ func _race(id: String, why: String) -> Dictionary:
 	if cfg.mode == RaceConfig.MODE_DRIFT:
 		var da := DriftAssist.new()
 		da.car = scene.player
+		da.ai = scene.player_ai
+		# --drift=hold s,max slip deg,max start heading deg,max pulse km/h,rest s,sustain deg overrides the technique; by default each
+		# try of the same event uses the next technique of DRIFT_TECHNIQUES (a replay with the same one repeats the same score).
+		var dp: PackedStringArray = _arg("--drift=", "").split(",", false)
+		if dp.size() < 6:
+			var tech: Array = DRIFT_TECHNIQUES[maxi(int(_tries.get(id, 1)) - 1, 0) % DRIFT_TECHNIQUES.size()]
+			dp = PackedStringArray([str(tech[0]), str(tech[1]), str(tech[2]), str(tech[3]), str(tech[4]), str(tech[5])])
+		da.hold_s = float(dp[0])
+		da.max_angle_deg = float(dp[1])
+		da.start_heading_deg = float(dp[2])
+		da.max_pulse_kmh = float(dp[3])
+		da.rest_s = float(dp[4])
+		da.sustain_deg = float(dp[5])
+		row["drift_technique"] = ",".join(dp)
 		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
 		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
 		scene.player.add_child(da)
 	row["field"] = scene.cars.size()
+	_apply_ai_overrides(scene)
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
@@ -247,6 +292,7 @@ func _race(id: String, why: String) -> Dictionary:
 	var tele_dump: Array = []
 	var impacts: Array = []
 	var prev_kmh: Dictionary = {}
+	var lane_err: Dictionary = {}  ## car model -> [sum of squared lane error, samples]
 	var teleports: int = 0
 	var player_resets: int = 0
 	var cap: int = int((float(cfg.laps) * SECONDS_PER_LAP_CAP + maxf(cfg.time_limit_s, float(EventCatalog.find(id).get("survive_s", 0.0))) + 60.0) * 60.0)
@@ -260,6 +306,12 @@ func _race(id: String, why: String) -> Dictionary:
 			if not is_instance_valid(car):
 				continue
 			var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+			if ai != null and car.speed_kmh > 60.0 and absf(scene.track.get_curvature(ai._last_s)) < 0.0008:  # lane-keeping on straights: how far the car is off its lane target
+				var key: String = car.spec.display_name
+				var e: Array = lane_err.get(key, [0.0, 0])
+				e[0] = float(e[0]) + (ai._lat_me - ai._lane_cmd) * (ai._lat_me - ai._lane_cmd)
+				e[1] = int(e[1]) + 1
+				lane_err[key] = e
 			if _telemetry and ai != null:
 				_tele_push(tele, car, ai, scene.track, scene)
 				_impact_probe(impacts, prev_kmh, car, ai, scene, tele)
@@ -301,6 +353,12 @@ func _race(id: String, why: String) -> Dictionary:
 				var key: String = ("player " if car == scene.player else "") + car.spec.display_name
 				stuck_by[key] = int(stuck_by.get(key, 0)) + d.stuck_count
 	row["stuck_by"] = stuck_by
+	var rms: Dictionary = {}
+	for key: String in lane_err:
+		var e: Array = lane_err[key]
+		if int(e[1]) > 200:
+			rms[key] = snappedf(sqrt(float(e[0]) / float(e[1])), 0.01)
+	row["lane_rms_m"] = rms  # per car model: RMS of (lateral offset - lane target) on straights above 60 km/h
 	if _telemetry:
 		row["telemetry"] = tele_dump
 		row["impacts"] = impacts
@@ -309,7 +367,17 @@ func _race(id: String, why: String) -> Dictionary:
 	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
 	row["stuck"] = stuck
 	row["teleports"] = teleports
-	row["player_resets"] = player_resets
+	row["player_resets"] = player_resets  # the 6 m metric (kept to compare with the first run); a reset that lands near the car is not seen by it
+	var resets: int = 0  # direct count: every teleport onto the line by an AIDriver
+	var player_direct: int = 0
+	for car: ArcadeCar in scene.cars:
+		var rd: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver if is_instance_valid(car) else null
+		if rd != null:
+			resets += rd.reset_count
+			if car == scene.player:
+				player_direct += rd.reset_count
+	row["resets"] = resets
+	row["player_resets_direct"] = player_direct
 	row["traffic_hits"] = int(traffic.get("hit_count")) if traffic != null else -1
 	row["script_errors"] = _err.count - err0
 	if _err.count > err0:
@@ -430,6 +498,21 @@ func _impact_probe(impacts: Array, prev: Dictionary, car: ArcadeCar, ai: AIDrive
 				oinfo = [c.spec.display_name, snappedf(loc2.x, 0.1), snappedf(-loc2.z, 0.1), roundi(c.speed_kmh), roundi(rad_to_deg(atan2(rel.x, -rel.z)))]
 	impacts.append([car.spec.display_name + (" SPIN" if spun else ""), snappedf(scene.race.race_time, 0.1), roundi(ai._last_s), roundi(before), roundi(car.speed_kmh),
 		snappedf(ai._lat_me, 0.1), names, snappedf(near_traffic, 0.1), snappedf(other_car, 0.1), tinfo, oinfo, (tele[car] as Array).slice(-90) if tele.has(car) else []])
+
+
+## --ai=name=value,name=value: sets those AIDriver exports on every car's driver (A/B tests of an AI tunable).
+func _apply_ai_overrides(scene: RaceScene) -> void:
+	var spec: String = _arg("--ai=", "")
+	if spec == "":
+		return
+	for car: ArcadeCar in scene.cars:
+		var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+		if ai == null:
+			continue
+		for kv: String in spec.split(",", false):
+			var parts: PackedStringArray = kv.split("=")
+			if parts.size() == 2:
+				ai.set(parts[0], float(parts[1]))
 
 
 func _write(path: String) -> void:
