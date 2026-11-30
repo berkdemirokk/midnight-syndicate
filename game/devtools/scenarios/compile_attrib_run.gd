@@ -20,12 +20,57 @@ var _armed: bool = false
 var _seen: Dictionary = {}  ## material key -> frame index first seen
 var _first: Array = []  ## [frame, t_ms, key, node_path]
 var _frames: Array = []  ## [t_ms, dt_ms, spec_cum, surf_cum, draw_cum]
+var _track: String = TRACK_SCENE
+var _off: PackedStringArray = []  ## bisect switches applied at countdown start: fade, lights, shadows, fx, rivals
+var _scan: bool = false  ## per-frame material scan (CPU heavy, off by default)
+var _events: Array = []  ## [t_ms, spec_delta, lod_signature, visible_lights] for frames where the counter moved
+var _last_spec: int = 0
+var _spec_at_cd: int = -1
+var _spec_at_go: int = -1
+
+
+## Bisect switches (measurement only): turn one system off so its share of the compiles shows in the counters.
+func _apply_off() -> void:
+	for n: Node in get_tree().root.find_children("*", "", true, false):
+		if _off.has("fade") and n is GeometryInstance3D:
+			(n as GeometryInstance3D).visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		if n is Light3D:
+			if _off.has("lights") and n is not DirectionalLight3D:
+				(n as Light3D).visible = false
+			if _off.has("shadows"):
+				(n as Light3D).shadow_enabled = false
+		if _off.has("fx") and (n is GPUParticles3D or n is CPUParticles3D):
+			(n as Node3D).visible = false
+
+
+func _signature(scene: RaceScene) -> String:
+	var s: String = ""
+	for c: ArcadeCar in scene.cars:
+		var lod: CarLod = scene._car_lod(c)
+		s += str(lod.get_active_lod()) if lod != null else "x"
+	return s
+
+
+func _count_lights() -> int:
+	var n: int = 0
+	for l: Node in get_tree().root.find_children("*", "Light3D", true, false):
+		if (l as Light3D).is_visible_in_tree():
+			n += 1
+	return n
 
 
 func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out_path = a.trim_prefix("--out=")
+		elif a.begins_with("--track="):
+			_track = a.trim_prefix("--track=")
+		elif a.begins_with("--off="):
+			_off = a.trim_prefix("--off=").split(",")
+		elif a == "--nowarm":
+			RaceScene.warmup_enabled = false
+		elif a == "--scan":
+			_scan = true
 		elif a.begins_with("--length="):
 			_length_s = a.trim_prefix("--length=").to_float()
 	get_node("/root/GameState").call("open_profile", "user://compile_attrib_save.json")
@@ -67,7 +112,7 @@ func _scan_visible(cam: Camera3D, frame: int, t: float) -> void:
 func _run() -> void:
 	var cfg: RaceConfig = RaceConfig.new()
 	cfg.event_id = "compile_attrib"
-	cfg.track_scene = TRACK_SCENE
+	cfg.track_scene = _track
 	cfg.car_scene = CarCatalog.scene_path("noctra_sable")
 	cfg.car_spec_path = CarCatalog.spec_path("noctra_sable")
 	cfg.laps = 2
@@ -95,13 +140,22 @@ func _run() -> void:
 		if not _armed and state == RaceManager.State.COUNTDOWN:
 			_armed = true
 			cd_ms = _now_ms()
+			if not _off.is_empty():
+				_apply_off()
 		if go_ms < 0.0 and state == RaceManager.State.RACING:
 			go_ms = _now_ms()
 		var spec: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION))
+		if _armed and _spec_at_cd < 0:
+			_spec_at_cd = spec
+		if go_ms >= 0.0 and _spec_at_go < 0:
+			_spec_at_go = spec
 		var surf: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE))
 		var draw: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW))
+		if spec != _last_spec and go_ms >= 0.0:
+			_events.append([snappedf(_now_ms() - go_ms, 0.1), spec - _last_spec, _signature(scene), _count_lights()])
+		_last_spec = spec
 		_frames.append([snappedf(_now_ms(), 0.1), snappedf(dt_ms, 0.01), spec, surf, draw])
-		if _armed:
+		if _armed and _scan:
 			var cam: Camera3D = get_viewport().get_camera_3d()
 			_scan_visible(cam, frame, _now_ms())
 		frame += 1
@@ -111,13 +165,15 @@ func _run() -> void:
 			break
 	_write(cd_ms, go_ms)
 	get_tree().quit(0)
+	OS.kill(OS.get_process_id())  # quit hangs after a rendered race (known); the JSON is already written
 
 
 func _write(cd_ms: float, go_ms: float) -> void:
 	var data: Dictionary = {"machine": MACHINE_NOTE, "mode": "compile_attrib", "length_s": _length_s,
 		"adapter": RenderingServer.get_video_adapter_name(), "countdown_ms": snappedf(cd_ms, 0.1),
 		"go_ms": snappedf(go_ms, 0.1), "frame_fields": ["t_ms", "dt_ms", "spec_cum", "surf_cum", "draw_cum"],
-		"frames": _frames, "first_seen": _first}
+		"frames": _frames, "first_seen": _first, "events": _events, "off": _off, "track": _track,
+		"spec_at_countdown": _spec_at_cd, "spec_at_go": _spec_at_go}
 	if _out_path.is_empty():
 		push_error("compile_attrib: --out=<absolute path> is required")
 		return

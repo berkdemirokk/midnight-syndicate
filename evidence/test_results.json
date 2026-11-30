@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-11-29T21:10:56"
+    "time": "2026-11-30T16:00:46"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -2405,7 +2405,7 @@
     "test_event_select_screen": {
       "failures": [],
       "metrics": {
-        "event_select_draw_calls_headless": 0
+        "event_select_draw_calls_headless": 0.0
       },
       "pass": true
     },
@@ -2482,10 +2482,10 @@
     "test_budget_night_and_day": {
       "failures": [],
       "metrics": {
-        "far_scenery_day_draws": 6,
-        "far_scenery_day_prims": 12876,
-        "far_scenery_night_draws": 10,
-        "far_scenery_night_prims": 14600
+        "far_scenery_day_draws": 6.0,
+        "far_scenery_day_prims": 12876.0,
+        "far_scenery_night_draws": 10.0,
+        "far_scenery_night_prims": 14600.0
       },
       "pass": true
     },
@@ -2530,12 +2530,12 @@
       "failures": [],
       "metrics": {
         "bought_car": "bosfor_kivilcim",
-        "cash_reward": 18700,
-        "count_errors": 0,
-        "count_warnings": 0,
-        "player_place": 1,
-        "race_frames": 3900,
-        "stars": 3
+        "cash_reward": 18700.0,
+        "count_errors": 0.0,
+        "count_warnings": 0.0,
+        "player_place": 1.0,
+        "race_frames": 3900.0,
+        "stars": 3.0
       },
       "pass": true
     }
@@ -2678,7 +2678,7 @@
     "test_round_trip": {
       "failures": [],
       "metrics": {
-        "cash_after_round_trip": 4450
+        "cash_after_round_trip": 4450.0
       },
       "pass": true
     },
@@ -2690,7 +2690,7 @@
     "test_upgrade_costs_and_max_level": {
       "failures": [],
       "metrics": {
-        "engine_max_total_cost": 12000
+        "engine_max_total_cost": 12000.0
       },
       "pass": true
     },
@@ -2915,18 +2915,18 @@
     "test_assets_budget_and_surfaces": {
       "failures": [],
       "metrics": {
-        "tris_cypress_lod0": 2132,
-        "tris_cypress_lod1": 807,
-        "tris_cypress_lod2": 4,
-        "tris_judas_lod0": 3460,
-        "tris_judas_lod1": 794,
-        "tris_judas_lod2": 4,
-        "tris_plane_lod0": 3437,
-        "tris_plane_lod1": 746,
-        "tris_plane_lod2": 4,
-        "tris_street_lod0": 1320,
-        "tris_street_lod1": 549,
-        "tris_street_lod2": 4
+        "tris_cypress_lod0": 2132.0,
+        "tris_cypress_lod1": 807.0,
+        "tris_cypress_lod2": 4.0,
+        "tris_judas_lod0": 3460.0,
+        "tris_judas_lod1": 794.0,
+        "tris_judas_lod2": 4.0,
+        "tris_plane_lod0": 3437.0,
+        "tris_plane_lod1": 746.0,
+        "tris_plane_lod2": 4.0,
+        "tris_street_lod0": 1320.0,
+        "tris_street_lod1": 549.0,
+        "tris_street_lod2": 4.0
       },
       "pass": true
     },
@@ -2947,8 +2947,8 @@
       "failures": [],
       "metrics": {
         "city_min_lateral_m": 9.5,
-        "city_multimesh_nodes": 40,
-        "city_trees": 107
+        "city_multimesh_nodes": 40.0,
+        "city_trees": 107.0
       },
       "pass": true
     },
@@ -2960,17 +2960,17 @@
     "test_photo_cards_contract": {
       "failures": [],
       "metrics": {
-        "photo_tris_cypress": 6,
-        "photo_tris_judas": 6,
-        "photo_tris_plane": 6
+        "photo_tris_cypress": 6.0,
+        "photo_tris_judas": 6.0,
+        "photo_tris_plane": 6.0
       },
       "pass": true
     },
     "test_photo_trees_in_bogaz": {
       "failures": [],
       "metrics": {
-        "bogaz_photo_nodes": 20,
-        "bogaz_planes": 21
+        "bogaz_photo_nodes": 20.0,
+        "bogaz_planes": 21.0
       },
       "pass": true
     },
@@ -2978,22 +2978,22 @@
       "failures": [],
       "metrics": {
         "bogaz_rejected": {
-          "crown": 69,
-          "inside": 33
+          "crown": 69.0,
+          "inside": 33.0
         },
         "bogaz_species": {
-          "cypress": 23,
-          "judas": 31,
-          "plane": 21
+          "cypress": 23.0,
+          "judas": 31.0,
+          "plane": 21.0
         },
         "maslak_rejected": {
-          "crown": 74,
-          "inside": 31,
-          "roof": 6
+          "crown": 74.0,
+          "inside": 31.0,
+          "roof": 6.0
         },
         "maslak_species": {
-          "plane": 4,
-          "street": 61
+          "plane": 4.0,
+          "street": 61.0
         }
       },
       "pass": true
@@ -3209,8 +3209,8 @@
       "metrics": {
         "min_upright_y": 0.9964,
         "race_time_s": 64.37,
-        "stuck_total": 0,
-        "stuck_worst_car": 0,
+        "stuck_total": 0.0,
+        "stuck_worst_car": 0.0,
         "wall_s": 2.3
       },
       "pass": true
@@ -3219,21 +3219,21 @@
       "failures": [],
       "metrics": {
         "scene_min_upright_y": 0.9878,
-        "scene_stuck_total": 1
+        "scene_stuck_total": 1.0
       },
       "pass": true
     },
     "test_scene_builds_with_real_content": {
       "failures": [],
       "metrics": {
-        "crown_strips": 0,
-        "first_row": 148,
-        "istanbul_sign_types": 12,
-        "lights_built": 118,
-        "lights_dropped": 6,
+        "crown_strips": 0.0,
+        "first_row": 148.0,
+        "istanbul_sign_types": 12.0,
+        "lights_built": 118.0,
+        "lights_dropped": 6.0,
         "load_ms": 802.0,
-        "prop_instances": 902,
-        "second_row": 167,
+        "prop_instances": 902.0,
+        "second_row": 167.0,
         "track_length_m": 1482.7
       },
       "pass": true
@@ -3241,17 +3241,17 @@
     "test_sprint_event_runs_with_traffic": {
       "failures": [],
       "metrics": {
-        "sprint_cars_moving": 4,
-        "sprint_traffic_cars": 10
+        "sprint_cars_moving": 4.0,
+        "sprint_traffic_cars": 10.0
       },
       "pass": true
     },
     "test_track_data_matches_layout": {
       "failures": [],
       "metrics": {
-        "cobble_samples": 269,
-        "hill_samples_over_2m": 0,
-        "water_samples": 248
+        "cobble_samples": 269.0,
+        "hill_samples_over_2m": 0.0,
+        "water_samples": 248.0
       },
       "pass": true
     }
@@ -3428,7 +3428,7 @@
       "failures": [],
       "metrics": {
         "drift_score_autopilot": 700.0,
-        "frames_drift_harbour": 3873
+        "frames_drift_harbour": 3873.0
       },
       "pass": true
     },
@@ -3450,9 +3450,9 @@
     "test_elimination_event_places_every_car": {
       "failures": [],
       "metrics": {
-        "elim_player_out_lap": 0,
-        "elim_player_place": 1,
-        "frames_elim_wharf": 13205
+        "elim_player_out_lap": 0.0,
+        "elim_player_place": 1.0,
+        "frames_elim_wharf": 13205.0
       },
       "pass": true
     },
@@ -3744,8 +3744,8 @@
     "test_full_career_survives_restart": {
       "failures": [],
       "metrics": {
-        "cash_after_restart": 66056,
-        "total_stars": 5
+        "cash_after_restart": 66056.0,
+        "total_stars": 5.0
       },
       "pass": true
     },
@@ -3786,8 +3786,8 @@
     "test_city_tracks_get_rows": {
       "failures": [],
       "metrics": {
-        "city_01.tscn_rows": 130,
-        "istanbul_maslak.tscn_rows": 147
+        "city_01.tscn_rows": 130.0,
+        "istanbul_maslak.tscn_rows": 147.0
       },
       "pass": true
     },
@@ -3799,8 +3799,8 @@
     "test_houses_fill_the_frontages_outside_the_corridor": {
       "failures": [],
       "metrics": {
-        "houses": 557,
-        "rows": 157
+        "houses": 557.0,
+        "rows": 157.0
       },
       "pass": true
     },
@@ -4124,7 +4124,7 @@
     "test_autopilot_completes_one_lap_with_results": {
       "failures": [],
       "metrics": {
-        "results_rows": 4,
+        "results_rows": 4.0,
         "winner_time_s": 47.6833333333319
       },
       "pass": true
@@ -4205,8 +4205,20 @@
       "failures": [],
       "metrics": {
         "wheel_error_grid_m": 0.0,
-        "wheel_error_racing_m": 0.0000534282808075659
+        "wheel_error_racing_m": 0.00005342828080756
       },
+      "pass": true
+    }
+  },
+  "test_race_warmup.gd": {
+    "test_plan_covers_route_and_respects_cap": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_visits_every_offset_holds_and_frees": {
+      "failures": [],
+      "metrics": {},
       "pass": true
     }
   },
@@ -4660,15 +4672,15 @@
     "test_every_track_gets_props_outside_the_corridor": {
       "failures": [],
       "metrics": {
-        "city_01.tscn_kinds": 7,
-        "city_01.tscn_props": 191,
-        "city_01.tscn_trees": 0,
-        "istanbul_bogaz.tscn_kinds": 6,
-        "istanbul_bogaz.tscn_props": 798,
-        "istanbul_bogaz.tscn_trees": 282,
-        "istanbul_maslak.tscn_kinds": 6,
-        "istanbul_maslak.tscn_props": 328,
-        "istanbul_maslak.tscn_trees": 0
+        "city_01.tscn_kinds": 7.0,
+        "city_01.tscn_props": 191.0,
+        "city_01.tscn_trees": 0.0,
+        "istanbul_bogaz.tscn_kinds": 6.0,
+        "istanbul_bogaz.tscn_props": 798.0,
+        "istanbul_bogaz.tscn_trees": 282.0,
+        "istanbul_maslak.tscn_kinds": 6.0,
+        "istanbul_maslak.tscn_props": 328.0,
+        "istanbul_maslak.tscn_trees": 0.0
       },
       "pass": true
     }
@@ -4876,8 +4888,8 @@
     "test_i18n_keys_complete_and_used": {
       "failures": [],
       "metrics": {
-        "i18n_keys": 570,
-        "i18n_keys_used": 138
+        "i18n_keys": 570.0,
+        "i18n_keys_used": 138.0
       },
       "pass": true
     },
@@ -4906,7 +4918,7 @@
     "test_scenes_instantiate": {
       "failures": [],
       "metrics": {
-        "scenes_instantiated": 5
+        "scenes_instantiated": 5.0
       },
       "pass": true
     }
@@ -4926,11 +4938,11 @@
       "failures": [],
       "metrics": {
         "district_event_counts": [
-          21,
-          9,
-          10,
-          9,
-          0
+          21.0,
+          9.0,
+          10.0,
+          9.0,
+          0.0
         ]
       },
       "pass": true

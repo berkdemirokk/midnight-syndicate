@@ -106,6 +106,7 @@ var _overlay: CanvasLayer = null
 var _watermark: Label = null
 var _touch: Node = null
 var _grid_t: float = 0.0
+static var warmup_enabled: bool = true  ## measurement switch (devtools): false skips RaceWarmup
 var _last_s: float = -1.0
 var _names: PackedStringArray = PackedStringArray()
 var _default_nitro_gap: float = 0.0
@@ -408,6 +409,8 @@ func _build_race() -> void:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
+	if warmup_enabled and DisplayServer.get_name() != "headless":
+		RaceWarmup.start(self, track, self)  # route fly-through under the real lamps, grid hold paused meanwhile
 
 
 ## The track scene when it exists and is a Track, else the development circuit.
