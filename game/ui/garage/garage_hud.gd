@@ -378,7 +378,10 @@ func _build_identity(ins: Vector4) -> void:
 	_chip_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_chip = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.PEARL)
 	_chip_box.add_child(_chip)
-	col.add_child(_chip_box)
+	if MSTheme.phone:  # class and ownership chip share one row: the stat block rises clear of the car's nose
+		class_row.add_child(_chip_box)
+	else:
+		col.add_child(_chip_box)
 	_hint = _keyed_label("garage.hint", "tracked", MSTheme.px(16), MSTheme.STEEL)
 	col.add_child(_hint)
 
@@ -396,7 +399,17 @@ func _build_identity(ins: Vector4) -> void:
 		stats = vb
 	stats.name = "Stats"
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(stats)
+	if MSTheme.phone:  # the car nose still passes behind the stats (free band is too narrow): a dark scrim keeps the numbers legible
+		var scrim := PanelContainer.new()
+		scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.03, 0.035, 0.05, 0.82)
+		sb.set_content_margin_all(MSTheme.px(8.0))
+		scrim.add_theme_stylebox_override("panel", sb)
+		scrim.add_child(stats)
+		col.add_child(scrim)
+	else:
+		col.add_child(stats)
 	_build_stats(stats)
 
 	_car_action = Button.new()

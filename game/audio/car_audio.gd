@@ -257,6 +257,7 @@ func update_audio(delta: float) -> void:
 		_cut_t = SHIFT_CUT_TIME
 		if is_player and thr > 0.5 and car.rpm_norm > 0.4:
 			_shift_pop_t = SHIFT_CUT_TIME  ## pop as the cut ends, as the next gear catches
+			Settings.buzz(10, 0.25)  ## faint tick under the thumb: the gear catching
 			if thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
 				_pops.append(_rng.randf_range(0.04, 0.12))
 	_last_gear = gear_now
