@@ -55,3 +55,12 @@ func test_drift_events_take_the_agile_car() -> void:
 	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func test_player_styles_name_aidriver_settings() -> void:
+	var ai := AIDriver.new()
+	check(BOT.PLAYER_STYLES.size() >= 2, "more than one style to replay with")
+	for st: Dictionary in BOT.PLAYER_STYLES:
+		for k: String in st:
+			check(ai.get(k) != null, "a style names an AIDriver setting: " + k)
+	ai.free()

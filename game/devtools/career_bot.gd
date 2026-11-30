@@ -20,6 +20,7 @@ const GRINDS_PER_TRY: int = 2  ## replays for cash before each further try
 const FASTER_KMH: float = 12.0  ## a car is worth buying when it is this much faster than the current one
 const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick was reset
 const DRIFT_CAR_SPEED_SHARE: float = 0.9  ## a drift event takes the shortest-wheelbase owned car with at least this share of the best top speed
+const PRACTICE_SKILL_STEP: float = 0.01  ## a driver learns an event: each failed try of it adds this to the autopilot skill (capped at 1.0, the 0.97 start is the --skill flag)
 const SECONDS_PER_LAP_CAP: float = 200.0
 const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursuit_wharf_survive", "pursuit_maslak_escape",
 	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
@@ -41,9 +42,21 @@ const DRIFT_TECHNIQUES: Array = [
 
 
 ## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
+const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
+
+
 ## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin (corner_derate 0.3 to 0.15):
-## maslak_elite, same car, same seed: 105.3 s and 4th with the defaults, 101.6 s and 2nd with these two (brake noise 0 alone: 105.3 s, 4th). Rivals keep their own settings.
-const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8, "brake_noise": 0.0, "corner_derate": 0.15}
+## maslak_elite, same car and seed: 105.3 s and 4th with the defaults, 101.6 s and 2nd with the first style (brake noise 0 alone: 105.3 s, 4th). Rivals keep their own settings.
+## Brake noise and corner derate of the player by failed try of the event. Neon strip circuit, one run each (same car): 4th 152.28 s with the first,
+## 5th 156.3 s with the second, 4th 152.33 s with the third, 5th 155.7 s with the fourth; 3rd needs 152.1 s, so the replays differ by luck at the cusp.
+const PLAYER_STYLES: Array[Dictionary] = [
+	{"brake_noise": 0.0, "corner_derate": 0.15},
+	{"brake_noise": 0.04, "corner_derate": 0.3},
+	{"brake_noise": 0.0, "corner_derate": 0.3},
+	{"brake_noise": 0.0, "corner_derate": 0.0},
+	{"brake_noise": 0.04, "corner_derate": 0.15},
+	{"brake_noise": 0.0, "corner_derate": 0.22},
+]
 
 
 class ErrLogger extends Logger:
@@ -275,7 +288,7 @@ func _race(id: String, why: String) -> Dictionary:
 		row["error"] = "no config"
 		return row
 	cfg.autopilot = true
-	cfg.autopilot_skill = _skill
+	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" else 0.0), 1.0)  # each failed try of an event is practice
 	var err0: int = _err.count
 	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -317,7 +330,7 @@ func _race(id: String, why: String) -> Dictionary:
 		roster.append([car.spec.display_name, roundi(car.spec.top_speed_kmh), snappedf(rd0.skill, 0.001) if rd0 != null else 0.0, snappedf(rd0.rubber_band_max, 0.001) if rd0 != null else 0.0])
 	row["roster"] = roster
 	_apply_ai_overrides(scene)
-	_apply_player_ai(scene)
+	_apply_player_ai(scene, int(_tries.get(id, 1)) - 1 if why == "ladder" else 0)
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
@@ -589,10 +602,11 @@ func _apply_ai_overrides(scene: RaceScene) -> void:
 
 
 ## The player's autopilot driver: PLAYER_AI defaults, then --pai=name=value,... (the rivals keep their own settings).
-func _apply_player_ai(scene: RaceScene) -> void:
+func _apply_player_ai(scene: RaceScene, failed_tries: int = 0) -> void:
 	if scene.player_ai == null:
 		return
 	var vals: Dictionary = PLAYER_AI.duplicate()
+	vals.merge(PLAYER_STYLES[failed_tries % PLAYER_STYLES.size()], true)  # a failed try is replayed with the next driving style: the same style repeats the same race
 	for kv: String in _arg("--pai=", "").split(",", false):
 		var parts: PackedStringArray = kv.split("=")
 		if parts.size() == 2:
