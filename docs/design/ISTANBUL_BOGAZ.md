@@ -85,3 +85,71 @@ What would have to change before a second try (owner decision on the time): per-
 shop signs and awnings on the ground floor, a real plaster albedo and roughness check in a QA render before any capture,
 and a check of the photo_fronts test that pins the photo rows on Bogaz (it would have to change with the flag).
 Not done: street life (kerbs, lamps, benches, bins, bollards, trees and parked vehicles were not added), no new lamp or tree assets.
+
+## Round 2, lane bogaz: Ortakoy waterfront, yali, far shore (2026-12-01)
+
+Brief: Ortakoy mosque and Bosphorus bridge (round 1 skipped them), waterside yali with boat sheds, quay railings and paving,
+distant ferries, and a day far shore that read as a flat pink backdrop. Desktop numbers only (RTX 5060 Ti), never iPhone numbers.
+
+Already in the build (found, not rebuilt): the neo-baroque waterfront mosque (`assets_src/world/kit_landmarks/build_landmark.py`,
+`game/world/landmarks/landmarks.gd`, LOD0 21,676 / LOD1 5,749 / LOD2 576 tris, dome, two minarets, quay at s 300) and the 3D
+suspension bridge with towers, main cables, hangers and deck lights, built in code by `FarScenery` (`game/world/landmarks/far_scenery.gd`:
+1 km deck, 130 m towers, one ferry). Both are outside this lane's file ownership and read well in the new captures
+(`bogaz_mosque_*`, `bogaz_bridge_*`), so no second mosque or bridge was built. A Blender bridge with LODs would need `FarScenery` to
+drop its code bridge (not this lane's file); not done.
+
+New and changed:
+- `assets_src/world/kit_landmarks/build_yali.py` (Blender 5.3): four original waterside yali variants a to d (stone ground floor with
+  arched boat sheds open to the water, two timber storeys overhanging on corbels, a cumba bay over the road side and one over the sea
+  front, framed windows half lit at night, belt course, corner boards, deep-eaved hipped roof with rafter tails, chimney, stone quay
+  shelf with kerb and mooring bollards) and a 12 m stone quay module. LOD0, LOD1, LOD2 per yali, baked vertex AO. Real counts after
+  AO (`landmark_yali_report.json`): yali a 6,558 / 1,173 / 64 tris, b 5,532 / 1,053 / 64, c 7,246 / 1,269 / 64, d 4,414 / 825 / 64;
+  quay 324 / 60. LOD0 has 8 surfaces (M_Timber, M_Trim, M_Stone, M_Paving, M_Roof, M_Glass, M_Dark, M_Iron), LOD1 7, LOD2 4.
+- `game/world/istanbul_bogaz/bogaz_waterfront.gd` (BogazWaterfront, node `Waterfront` in `istanbul_bogaz.tscn`): reads the centreline
+  JSON, places 5 yali (3 on Low) on the sea side beyond the railing at s 214, 457, 522, 588 and 689, clear of the mosque quay and both
+  piers, fills open stretches with the quay module (MultiMesh chunks of 6, 13 modules), and sails two more ferries (one on Low) at x 556
+  and 600. Materials are code-side from CC0 sets already shipped (planks, sandstone, pavers, clay), triplanar, tinted per variant,
+  baked AO from vertex colour; at dusk and night a faint warm wash keeps the houses from going black. No download in this lane.
+- `bogaz_shore.gd` and `bogaz_shore.gdshader` (far Asian shore): the pink came from big saturated terracotta roof hats, a pastel plaster
+  palette, and the scene fog bleaching the hill toward white. Now: smaller houses (7 to 12.5 m), roofs of gable, cross-gable and flat grey
+  concrete, plaster weighted to cream, grey, sage and ochre, terrain painted in pine, scrub, olive, dry grass and earth patches, own
+  aerial perspective per depth (`_haze_k`, colour per time of day) so each ridge turns bluer, `disable_fog` and `fog_disabled` on the
+  shore materials (fog still acts on everything else), an albedo scale of 0.5 (the first capture with the new colours was snow-white:
+  the day light lifts albedo about 2.7 times), crest raised to 238 m so the FarScenery photo band (225 m) no longer shows over it, and
+  the six far mosques merged into one MultiMesh (shore draws 11 to 7).
+- `game/devtools/scenarios/bogaz_landmarks.gd`: capture scenario, four sea-side views (mosque, shore, bridge, quay) per time of day.
+- Tests: `test_istanbul_bogaz_waterfront.gd` (3 tests: placement and keep-out, materials and cost, kit LODs and bounds).
+  `test_istanbul_bogaz_shore.gd` unchanged and passing (7 draws, about 97.6k tris). `test_istanbul_bogaz`, `test_far_scenery`,
+  `test_landmarks`, `test_bogaz_stay_on_road` pass.
+
+Evidence: `evidence/screens/bogaz_r2/before` (base cb6994b3) and `after`, side by side in `sheet_*.jpg`. The first before set of
+mosque and shore views was black (the scenario cut to its camera before the intro fade ended); it was retaken from a clean worktree of
+the base with the fixed scenario, so every before frame is real.
+
+Counts before to after (draw calls / primitives from the harness `COUNTS` line; desktop RTX 5060 Ti, 1920x1080). Chase view 10 s after GO,
+the shipping camera (`tod_tracks`):
+
+| shot | draws | primitives |
+|---|---|---|
+| Bogaz day, High | 243 to 248 | 399,190 to 418,237 |
+| Bogaz sunset, High | 260 to 264 | 398,865 to 417,791 |
+| Bogaz night, High | 262 to 267 | 402,018 to 421,065 |
+| Bogaz night, Low | 208 to 210 | 289,896 to 301,671 |
+
+Budgets: High 500 draws / 450k primitives, Low 250 draws. All four are inside. The cost is the yali (about 4.4k to 7.2k tris each at LOD0,
+8 surfaces, up to 5 in range), the quay chunks and the two ferries; the far shore itself went from 11 to 7 draws (about 97.6k tris now; the old tri count was not measured).
+Sea-side views from the road (`bogaz_landmarks`), draws / primitives before to after: day mosque 169 to 174 / 217,461 to 232,417,
+shore 47 to 50 / 161,309 to 182,871, bridge 60 to 62 / 177,126 to 193,312, quay 166 to 171 / 241,756 to 263,220; night Low mosque 149 to 152,
+shore 42 to 44, bridge 52 to 52, quay 147 to 150 draws. Frame times were not measured in this lane.
+
+What the frames show (all looked at, before and after side by side):
+- Day far shore (`sheet_bogaz_shore_day`, `sheet_bogaz_quay_day`, `sheet_bogaz_day`): the salmon and white backdrop is a green and
+  grey layered hillside with brown, grey and flat roofs and a bluer back ridge. It reads as a real hillside now, but the houses are still
+  plain boxes and gables at 700 m: closer to a model town than to a photograph. Not 90 percent on its own.
+- Sunset and night shore: the same warm sunset glow and lit windows as before (a first attempt with fog off at every hour turned the sunset
+  shore into a black silhouette and was reverted for dusk and night).
+- Yali: read as Bosphorus waterfront houses from the road (timber walls, cumba, boat sheds, corbels, lit windows, floodlit at night). Seen
+  from the chase camera they stand beside the railing as one or two houses at a time. Weak points: the plinth and quay shelf are plain
+  boxes, the roof tiles are a flat colour with a clay texture, no boats in the sheds.
+- Mosque and bridge: unchanged and good (mosque views, bridge views). The bridge still has no Blender LODs.
+- Ferries: the two new ones are far out and small in the shore frames; not clearly visible in the chase view.

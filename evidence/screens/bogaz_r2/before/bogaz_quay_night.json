@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "bogaz_quay_night",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 223,
+    "draw_calls_min": 179,
+    "driver": "vulkan",
+    "fps": 647.298,
+    "frame_ms_avg": 1.545,
+    "frame_ms_p95": 1.815,
+    "frame_ms_p99": 1.919,
+    "frames": 60,
+    "objects": 223,
+    "os": "Windows",
+    "primitives": 374696,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 720.969,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/AppData/Local/Temp/claude/cfe28a340fbffd1f/fd2b5ff7-7d80-44dc-a655-bedd51528aa9/scratchpad/bogaz_lane/base/evidence/screens/bogaz_landmarks/bogaz_quay_night.png",
+  "preset": "high",
+  "scenario": "bogaz_landmarks"
+}
