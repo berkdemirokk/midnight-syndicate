@@ -702,7 +702,7 @@ def place_seaside():
         yaw = math.atan2(-t[1], t[0])          # local +X (the 6 m run) along the direction of travel
         prop(QUAY["railing"], [pt[0], Y[i] + 0.15, pt[2]], yaw, int(DIST[i]), "left", i, lights_on=False)
         n += 1
-    s = RNG.uniform(0, 8.0)
+    s = RNG.uniform(0, 8.0) if QUAY.get("lamp") else L   # no lamp: the promenade keeps the street lamps only
     lamps = 0
     while s < L:
         i = int(s / SP) % N

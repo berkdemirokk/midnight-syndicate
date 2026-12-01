@@ -89,7 +89,9 @@ def base_config(track_id, name, cp, dist, dist_names, districts, lap_range, seed
         # shopfront signs on the kit anchors: about every third shop bay, warm letters (no neon strip)
         "sign_box": {str(i): SHOP_SIGNS for i in range(len(districts))}, "sign_blade": BLADES,
         "sign_p": {str(i): 0.35 for i in range(len(districts))}, "sign_districts": list(range(len(districts))),
-        "blade_keep": {str(i): 0.4 for i in range(len(districts))}, "neon_cap": 16,
+        "blade_keep": {str(i): 0.4 for i in range(len(districts))},
+        # no fill lights for the signs: extra omni lights push road meshes over the 8-light budget and MeshSplitter breaks them
+        "neon_cap": 0,
         "billboard": [], "billboard_count": 0, "tram": None, "quay": None, "pier_lights": None, "plaza": [],
         "skylines": [], "no_build": [], "lamp_default": "lamp_led_double", "lamp_asset": {}, "lamp_on_deck": False,
         "second_row": [[30.0, list(range(len(districts))), 0.8]],
@@ -113,16 +115,15 @@ def street_bcn(c):
 
 def coast_quay(c, palm_p):
     """Seaside promenade on the water side (prom_cp band, quay face 6 m outside the building line): the kit's blue-grey sea railing
-    on a stone kerb in 6 m runs instead of the Istanbul quay railing and jersey barriers, warm promenade lamps, palms and benches."""
-    c["layout"]["quay"] = {"railing": "sea_railing_segment", "railing_step": 3, "railing_k": -6.0, "lamp": "lamp_led_double",
-                           "lamp_step_m": [24.0, 28.0], "lamp_k": -4.8,
+    on a stone kerb in 6 m runs instead of the Istanbul quay railing and jersey barriers, palms and benches (no extra lamps: light budget)."""
+    c["layout"]["quay"] = {"railing": "sea_railing_segment", "railing_step": 3, "railing_k": -6.0, "lamp": None,
                            "furniture": [["palm", palm_p, -2.6], ["bcn_bench", 0.25, -4.0], ["litter_bin", 0.1, -4.4]]}
 
 
 def retaining_walls(c, runs):
     """Dry-laid stone retaining walls (kit, 12 m segments) on the building line where no house stands: [(side, s0, s1)]."""
     c["layout"]["edge_runs"] = [{"asset": "stone_retaining_wall_segment", "side": sd, "s": [a, b], "step_m": 12.0, "k": 0.0,
-                                 "yoff": -0.25} for sd, a, b in runs]
+                                 "yoff": -1.0} for sd, a, b in runs]
 
 
 def write(c):

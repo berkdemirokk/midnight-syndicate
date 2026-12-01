@@ -473,12 +473,7 @@
       "railing": "sea_railing_segment",
       "railing_step": 3,
       "railing_k": -6.0,
-      "lamp": "lamp_led_double",
-      "lamp_step_m": [
-        24.0,
-        28.0
-      ],
-      "lamp_k": -4.8,
+      "lamp": null,
       "furniture": [
         [
           "palm",
@@ -584,7 +579,7 @@
       "3": 0.4,
       "4": 0.4
     },
-    "neon_cap": 16,
+    "neon_cap": 0,
     "edge_runs": [
       {
         "asset": "stone_retaining_wall_segment",
@@ -595,7 +590,7 @@
         ],
         "step_m": 12.0,
         "k": 0.0,
-        "yoff": -0.25
+        "yoff": -1.0
       }
     ]
   }

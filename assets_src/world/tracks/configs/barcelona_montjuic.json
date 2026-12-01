@@ -593,7 +593,7 @@
       "3": 0.4,
       "4": 0.4
     },
-    "neon_cap": 16,
+    "neon_cap": 0,
     "edge_runs": [
       {
         "asset": "stone_retaining_wall_segment",
@@ -604,7 +604,7 @@
         ],
         "step_m": 12.0,
         "k": 0.0,
-        "yoff": -0.25
+        "yoff": -1.0
       },
       {
         "asset": "stone_retaining_wall_segment",
@@ -615,7 +615,7 @@
         ],
         "step_m": 12.0,
         "k": 0.0,
-        "yoff": -0.25
+        "yoff": -1.0
       }
     ]
   }

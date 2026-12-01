@@ -527,7 +527,7 @@
         ]
       }
     },
-    "neon_cap": 16,
+    "neon_cap": 0,
     "fixed_buildings": [
       {
         "bid": "bld_bcn_xamfra_a",

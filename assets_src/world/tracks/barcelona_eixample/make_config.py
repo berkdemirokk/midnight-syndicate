@@ -145,7 +145,7 @@ L["sign_box"] = {str(i): bc.SHOP_SIGNS for i in range(5)}
 L["sign_blade"] = bc.BLADES
 L["sign_p"] = {str(i): 0.2 for i in range(5)}
 L["sign_districts"] = [0, 1, 2, 3, 4]
-L["neon_cap"] = 16
+L["neon_cap"] = 0  # no sign fill lights (8-light mesh budget)
 bc.street_bcn(c)
 # Chamfered "xamfra" corner blocks on the inside of the four right-angle junction turns: the chamfer face fronts the arc apex
 # and its two 45 degree wings follow the streets (arc mid offsets from the road's control_offsets_m; inside side measured on
