@@ -11,10 +11,10 @@
     "draw_calls": 38,
     "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 960.461,
-    "frame_ms_avg": 1.041,
-    "frame_ms_p95": 1.061,
-    "frame_ms_p99": 1.075,
+    "fps": 958.482,
+    "frame_ms_avg": 1.043,
+    "frame_ms_p95": 1.062,
+    "frame_ms_p99": 1.081,
     "frames": 60,
     "objects": 38,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_bruiser_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/arden_bruiser_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

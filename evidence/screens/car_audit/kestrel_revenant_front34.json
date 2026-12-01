@@ -11,10 +11,10 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 867.19,
-    "frame_ms_avg": 1.153,
-    "frame_ms_p95": 1.181,
-    "frame_ms_p99": 1.212,
+    "fps": 875.146,
+    "frame_ms_avg": 1.143,
+    "frame_ms_p95": 1.164,
+    "frame_ms_p99": 1.175,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/kestrel_revenant_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/kestrel_revenant_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

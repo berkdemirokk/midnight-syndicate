@@ -11,10 +11,10 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1484.01,
-    "frame_ms_avg": 0.674,
-    "frame_ms_p95": 0.688,
-    "frame_ms_p99": 0.697,
+    "fps": 1478.816,
+    "frame_ms_avg": 0.676,
+    "frame_ms_p95": 0.698,
+    "frame_ms_p99": 0.715,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/noctra_meridian_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/noctra_meridian_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

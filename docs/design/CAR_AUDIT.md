@@ -200,3 +200,10 @@ sources with thin fenders, flat seats and few parts; the Gallatins were one body
   at 20 draws or fewer (two at 19).
 - Not done: mesh detail for the Lodos cars and the other weak cars (needs modelling, not config), brake discs and tyre
   sidewall geometry, a real PBR pass beyond the flake/clear coat/glass/rubber/chrome/carbon that already existed.
+
+## Lane A fix stage (2026-12-01)
+
+- Garage dark patches: cause was the LOD0 paint normals (smooth_paint in prepare_vehicle.py smoothed by vertex index, so vertices split at seams kept their own normals and the clearcoat mirrored that jitter). Now welded by position plus 3 relaxation passes; Tenko R rebuilt, garage clearcoat back to the race values. Evidence: evidence/screens/garage_normals/. Only noctra_sable and the cars below were rebuilt with the new normals; the other cars keep their committed LOD0 files until their next rebuild.
+- Lodos cars (kartal, lale, galata, moda, pera, sahil): detail_vehicle.py adds lamp and tail bezels, radiator frame and slats, hub caps, rim bead, lug nuts and a windscreen frame, all in the existing Chrome material (no new surface). Audit: 20 draws each.
+- Gallatin: Ironclad is a notchback (long greenhouse, upright rear window, flat boot, rear door lines); Mallet bed has raised rails, inner walls, ribbed liner, tailgate seams and latch; Anvil flare falloff is smooth. 20 draws each.
+- Not done: maker stripes as a livery layer (a separate paint-following material is one more surface and one more draw, so Tenko R and Voile R would leave the 20-draw budget).
