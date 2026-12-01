@@ -399,6 +399,17 @@ def cmd_licenses(args, root, manifest_path, out_path):
             lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                 r["id"], r["kind"], r["source"], r["source_url"], r["license"], r["author"] or "-",
                 (r.get("notes") or "-").replace("|", "/"), r["added"], r["sha256"][:12]))
+    # The StoreKit plugin is compiled in CI and never stored in the repo, so it has no manifest record; keep its notice here.
+    lines += [
+        "",
+        "## MIT (iOS StoreKit plugin, built in CI, not stored in the repo)",
+        "",
+        "\"InAppStore\" from godot-ios-plugins (https://github.com/godotengine/godot-ios-plugins, plugins/inappstore), Copyright (c) 2021 Godot Engine,",
+        "MIT licence (https://github.com/godotengine/godot-ios-plugins/blob/master/LICENCE). Source pinned to commit caafb2c7fbfb5c72a64f163c76449274fa49abaa",
+        "and patched by tools/ios/patch_inappstore.py (two lines: error code and Ask to Buy). `.github/workflows/build-ios.yml` clones it and compiles it",
+        "on the macOS runner against Godot 4.7.2-stable headers; only the compiled iOS library goes into the app. No binary of it is committed.",
+        "Used for: real-money purchases (game/store/). Only on iOS builds. The notice is repeated in game/ui/credits_third_party.txt.",
+    ]
     lines.append("")
     tmp = out_path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:

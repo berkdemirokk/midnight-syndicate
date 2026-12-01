@@ -314,3 +314,11 @@ Licence: https://openfontlicense.org. The copyright lines and the full licence s
 | font_manrope_bold | font | ofl:google-fonts | https://github.com/googlefonts/manrope | OFL-1.1 | The Manrope Project Authors | STREET EMPIRE UI (UI captions and labels). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. | 2026-11-28 | 42f1d9457585 |
 | font_manrope_extrabold | font | ofl:google-fonts | https://github.com/googlefonts/manrope | OFL-1.1 | The Manrope Project Authors | STREET EMPIRE UI (UI buttons, titles and figures). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. | 2026-11-28 | 3182b364667e |
 | font_manrope_medium | font | ofl:google-fonts | https://github.com/googlefonts/manrope | OFL-1.1 | The Manrope Project Authors | STREET EMPIRE UI (UI body text). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. | 2026-11-28 | 107539ab6cbc |
+
+## MIT (iOS StoreKit plugin, built in CI, not stored in the repo)
+
+"InAppStore" from godot-ios-plugins (https://github.com/godotengine/godot-ios-plugins, plugins/inappstore), Copyright (c) 2021 Godot Engine,
+MIT licence (https://github.com/godotengine/godot-ios-plugins/blob/master/LICENCE). Source pinned to commit caafb2c7fbfb5c72a64f163c76449274fa49abaa
+and patched by tools/ios/patch_inappstore.py (two lines: error code and Ask to Buy). `.github/workflows/build-ios.yml` clones it and compiles it
+on the macOS runner against Godot 4.7.2-stable headers; only the compiled iOS library goes into the app. No binary of it is committed.
+Used for: real-money purchases (game/store/). Only on iOS builds. The notice is repeated in game/ui/credits_third_party.txt.
