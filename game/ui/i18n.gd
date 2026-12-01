@@ -29,7 +29,7 @@ const DICT: Dictionary = {
 	"hud.no_time": {"tr": "--:--.--", "en": "--:--.--"},
 	"hud.you": {"tr": "Sen", "en": "You"},
 	"hud.rival": {"tr": "Rakip", "en": "Rival"},
-	"hud.percent": {"tr": "%% %d", "en": "%% %d"},
+	"hud.percent": {"tr": "%% %d", "en": "%d%%"},
 	"hud.track_name": {"tr": "Boğaz Sahil", "en": "Bosphorus Shore"},
 	"hud.track_info": {"tr": "%s  |  %.1f km", "en": "%s  |  %.1f km"},
 	"ord.st": {"tr": ".", "en": "ST"},

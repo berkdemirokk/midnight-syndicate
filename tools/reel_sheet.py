@@ -47,7 +47,7 @@ def main() -> int:
         sheet.paste(im, (x, y + 20))
         label = "frame %d" % i
         if i < len(rows):
-            label = "t=%.2fs  %.0f km/h" % (rows[i][0], rows[i][1])
+            label = "t=%.2fs  %.0f km/h" % (rows[i][0], rows[i][1]) + ("  P%d" % rows[i][2] if len(rows[i]) > 2 else "")
         d.text((x + 6, y + 4), label, fill=(230, 230, 230))
     sheet.save(prefix + "_sheet.jpg", quality=85)
     print("sheet:", prefix + "_sheet.jpg", "frames:", len(picked))
