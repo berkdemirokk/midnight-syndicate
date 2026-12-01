@@ -4,11 +4,10 @@ the Maslak layout's towers for them: py -3.10 assets_src/world/kit_towers_maslak
 
 Why a pass and not a pool edit: the layout generator draws every building and gap from one random stream, so a changed pool moves
 every building of the lap (see kit_harbour_wharf/apply_wharf.py). This keeps each slot (position, yaw, side, s) and only swaps the
-asset when the new tower's footprint fits inside the old one's. Seeded, but NOT idempotent: run it once on a layout that still has the original towers (git checkout the two layout files first).
+asset when the new tower's footprint fits inside the old one's. Not idempotent in effect but safe to re-run: swapped records no longer match the map.
 Writes assets_src/world/tracks/istanbul_maslak/layout_out/istanbul_maslak_layout.json and the shipped copy."""
 import json
 import os
-import random
 import shutil
 import sys
 
@@ -21,9 +20,7 @@ OUT = os.path.join(HERE, "out_new")
 KITS = os.path.join(REPO, "game", "assets", "world", "kits")
 LAYOUT_SRC = os.path.join(REPO, "assets_src", "world", "tracks", "istanbul_maslak", "layout_out", "istanbul_maslak_layout.json")
 LAYOUT_GAME = os.path.join(REPO, "game", "assets", "world", "istanbul_maslak", "istanbul_maslak_layout.json")
-SEED = 20261201
-SWAP_FAMILIES = ("bld_mt_slab", "bld_mt_stepped", "bld_mt_sloped", "bld_mt_drum", "bld_mt_twin")
-SHARE = 0.38   # about this share of the swappable towers
+SWAP_MAP = {"bld_mt_slab_c": "bld_mt_chamfer_b", "bld_mt_sloped_a": "bld_mt_twist_b"}   # chamfer_a and twist_a ship as spares
 
 
 def main():
@@ -47,34 +44,22 @@ def main():
     old = {b["id"]: b for b in cat["buildings"]}
 
     lay = json.load(open(LAYOUT_SRC, encoding="utf-8"))
-    rng = random.Random(SEED)
-    used = {k: 0 for k in new}
     swapped = 0
-    cand_ids = sorted(new)
-    # a building and its far LOD2-only twin are separate records at different s: decide per record, balanced by use
+    # Whole asset types are replaced, so the number of distinct tower assets in a frame (draw calls) stays the same, and each pair
+    # fits the old footprint with LOD0 and LOD1 triangle counts close to the old ones (frame budget).
     for inst in lay["instances"]:
-        if not inst["kind"].startswith("building"):
+        if not inst["kind"].startswith("building") or inst["asset"] not in SWAP_MAP:
             continue
-        fam = inst["asset"].rsplit("_", 1)[0]
-        if fam not in SWAP_FAMILIES:
-            continue
-        r = rng.random()
-        if r > SHARE:
-            continue
-        w, d = float(inst["width_m"]), float(inst["depth_m"])
-        fits = [k for k in cand_ids if float(new[k]["width"]) <= w + 0.05 and float(new[k]["depth"]) <= d + 0.05]
-        if not fits:
-            continue
-        pick = sorted(fits, key=lambda k: (used[k], rng.random()))[0]
-        used[pick] += 1
+        pick = SWAP_MAP[inst["asset"]]
         b = new[pick]
+        assert float(b["width"]) <= float(inst["width_m"]) + 0.05 and float(b["depth"]) <= float(inst["depth_m"]) + 0.05, (inst["asset"], pick)
         inst["asset"] = pick
         inst["file"] = "assets_src/world/kit_towers_maslak/out_new/%s.glb" % pick
         inst["storeys"], inst["height_m"], inst["width_m"], inst["depth_m"] = b["storeys"], b["height"], b["width"], b["depth"]
         swapped += 1
     for path in (LAYOUT_SRC, LAYOUT_GAME):
         json.dump(lay, open(path, "w", encoding="utf-8"), separators=(",", ":"))
-    print("towers swapped", swapped, used)
+    print("towers swapped", swapped)
 
 
 if __name__ == "__main__":

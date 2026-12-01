@@ -21,9 +21,9 @@
    "depth": 29.3,
    "height": 161.1,
    "tris": {
-    "LOD0": 13666,
-    "LOD1": 2814,
-    "LOD2": 40
+    "LOD0": 12562,
+    "LOD1": 2334,
+    "LOD2": 38
    },
    "materials": [
     "M_Aircraft_Red",
@@ -123,14 +123,14 @@
     "chamfered",
     "fins"
    ],
-   "storeys": 27,
+   "storeys": 28,
    "width": 29.1,
    "depth": 27.3,
-   "height": 133.8,
+   "height": 137.7,
    "tris": {
-    "LOD0": 12038,
-    "LOD1": 2274,
-    "LOD2": 40
+    "LOD0": 10930,
+    "LOD1": 1962,
+    "LOD2": 38
    },
    "materials": [
     "M_Aircraft_Red",
@@ -209,12 +209,12 @@
     "type": "box",
     "size": [
      29.1,
-     133.8,
+     137.7,
      27.3
     ],
     "center": [
      0.0,
-     66.9,
+     68.85,
      -12.35
     ]
    }
@@ -238,7 +238,7 @@
    "tris": {
     "LOD0": 16408,
     "LOD1": 2012,
-    "LOD2": 100
+    "LOD2": 48
    },
    "materials": [
     "M_Aircraft_Red",
@@ -345,7 +345,7 @@
    "tris": {
     "LOD0": 12490,
     "LOD1": 1762,
-    "LOD2": 90
+    "LOD2": 48
    },
    "materials": [
     "M_Aircraft_Red",

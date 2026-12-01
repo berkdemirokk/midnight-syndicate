@@ -220,15 +220,17 @@ def lod2_hull(boxes, drums=()):
         b.poly([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1), mat, [(0.006, 0.006), (0.02, 0.006), (0.02, 0.02), (0.006, 0.02)])
     if boxes:   # skyline read: the tallest volume carries a mechanical crown and an antenna mast, so a far tower is not a bare box
         x0, x1, y0, y1, z0, z1 = max(boxes, key=lambda bx: bx[5])
-        if z1 > 70.0 and (x1 - x0) > 8.0 and (y1 - y0) > 8.0:
+        if z1 > 100.0 and (x1 - x0) > 8.0 and (y1 - y0) > 8.0:
             patch = [(0.006, 0.006), (0.02, 0.006), (0.02, 0.02), (0.006, 0.02)]
-            for (a0, a1, b0, b1, c0, c1) in ((x0 + 1.5, x1 - 1.5, y0 + 1.5, y1 - 1.5, z1, z1 + 4.0),
-                                             (0.5 * (x0 + x1) - 0.3, 0.5 * (x0 + x1) + 0.3, 0.5 * (y0 + y1) - 0.3, 0.5 * (y0 + y1) + 0.3, z1 + 4.0, z1 + 16.0)):
+            for (a0, a1, b0, b1, c0, c1, cap) in ((x0 + 1.5, x1 - 1.5, y0 + 1.5, y1 - 1.5, z1, z1 + 4.0, True),
+                                                  (0.5 * (x0 + x1) - 0.3, 0.5 * (x0 + x1) + 0.3, 0.5 * (y0 + y1) - 0.3, 0.5 * (y0 + y1) + 0.3, z1 + 4.0, z1 + 16.0, False)):
                 for pts, nn in (([(a0, b0, c0), (a1, b0, c0), (a1, b0, c1), (a0, b0, c1)], (0, -1, 0)),
                                 ([(a1, b1, c0), (a0, b1, c0), (a0, b1, c1), (a1, b1, c1)], (0, 1, 0)),
                                 ([(a0, b1, c0), (a0, b0, c0), (a0, b0, c1), (a0, b1, c1)], (-1, 0, 0)),
                                 ([(a1, b0, c0), (a1, b1, c0), (a1, b1, c1), (a1, b0, c1)], (1, 0, 0)),
                                 ([(a0, b0, c1), (a1, b0, c1), (a1, b1, c1), (a0, b1, c1)], (0, 0, 1))):
+                    if nn == (0, 0, 1) and not cap:
+                        continue   # the mast's tip is invisible from the street: no cap, 2 triangles less
                     b.poly(pts, nn, mat, patch)
     for (cx, cy, R, n, z0, z1) in drums:
         names = ["front", "right", "back", "left"]
@@ -420,7 +422,10 @@ def prism_faces(b, rng, lod, pts, z0, nfl, fh, bay_w, p_lit, wall, style, street
         A = (ax / w, ay / w, 0.0)
         N = (A[1], -A[0], 0.0)
         f = Face((p0[0], p0[1], z0), A, N, w, H)
-        curtain(b, rng, lod, f, nfl, fh, bay_w, p_lit, wall, detail=(N[1] < street_n), style=style)
+        if lod == 1 and w < 6.0 and nfl % 2 == 0:   # LOD1: the narrow cut corners get panes two floors tall (half the windows, same height)
+            curtain(b, rng, lod, f, nfl // 2, fh * 2.0, bay_w, p_lit, wall, detail=False, style=style)
+        else:
+            curtain(b, rng, lod, f, nfl, fh, bay_w, p_lit, wall, detail=(N[1] < street_n and w >= 6.0), style=style)   # no mullions or deep reveals on the narrow cut corners
     return z0 + H
 
 
@@ -488,6 +493,14 @@ def t_twist(sp, vr, lod, rng):
         vol.append((cx - half, cx + half, cy - half, cy + half, z, top))
         z = top
     roof_kit(b, rng, lod, cx - tw * 0.35, cx + tw * 0.35, cy - td * 0.35, cy + td * 0.35, z, screen=False)
+    # LOD2 hull: the turn is invisible from afar, so the shaft is two boxes (lower and upper half), not one per block
+    if len(vol) > 3:
+        shaft = vol[1:]
+        half = len(shaft) // 2
+        merged = []
+        for grp in (shaft[:half], shaft[half:]):
+            merged.append((min(g[0] for g in grp), max(g[1] for g in grp), min(g[2] for g in grp), max(g[3] for g in grp), grp[0][4], grp[-1][5]))
+        vol = [vol[0]] + merged
     return b, vol, [], z
 
 
@@ -536,7 +549,7 @@ FAMILIES = [
     dict(id="bld_mt_chamfer", fn=t_chamfer, kind="tower", tags=["maslak", "office", "chamfered", "fins"],
          a=dict(W=32.0, D=28.0, tw=24.0, td=20.0, ty=4.0, c=4.0, floors=30, storeys=34,
                 vr=dict(wall="M_Metal_Painted", podium="M_Concrete_Smooth", base="M_Concrete_Stained", fins=0.45, spandrel=1.0)),
-         b=dict(W=28.0, D=26.0, tw=20.0, td=18.0, ty=4.0, c=3.5, floors=23, storeys=27,
+         b=dict(W=28.0, D=26.0, tw=20.0, td=18.0, ty=4.0, c=3.5, floors=24, storeys=28,
                 vr=dict(wall="M_Concrete_Smooth", podium="M_Concrete_Panels", base="M_Concrete_Stained", bands=(0.35, 0.22), spandrel=1.0))),
     dict(id="bld_mt_twist", fn=t_twist, kind="tower", tags=["maslak", "office", "twisted", "ledges"],
          a=dict(W=30.0, D=28.0, tw=20.0, td=20.0, ty=4.0, segs=7, seg_floors=4, rot=4.0, storeys=32,

@@ -33,6 +33,8 @@ const CONT_L: float = 12.5  ## container pitch along the quay
 const BLOCK_GAP: float = 16.0
 const SLAB_STEP: float = 8.0
 const SLAB_DEPTH: float = 3.2
+const SLAB_RANGE_M: float = 400.0
+const SHOW_RADIUS_M: float = 430.0
 const PALETTE: Array = [  ## weathered paint, multiplied into the near-white base (the day albedo scale of the terminal then takes it down)
 	Color(0.78, 0.2, 0.12), Color(0.9, 0.62, 0.15), Color(0.12, 0.5, 0.5), Color(0.16, 0.32, 0.68), Color(0.92, 0.4, 0.1),
 	Color(0.36, 0.5, 0.2), Color(0.62, 0.63, 0.65), Color(0.9, 0.88, 0.8), Color(0.5, 0.1, 0.14), Color(0.22, 0.4, 0.62)]
@@ -47,9 +49,14 @@ var _step_m: float = 2.0
 var _centre: Array = []  ## [{s, pos, tangent, right}]
 var _scenes: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var _centre_pt: Vector3 = Vector3.ZERO
+var _poll_s: float = 0.0
 
 
 func _ready() -> void:
+	if "--no-port" in OS.get_cmdline_user_args():  # A/B for the frame budget captures
+		return
+	set_process(false)
 	_low = Settings.get_preset_id() == "low"
 	_night = _find_night()
 	if not _load_centreline():
@@ -58,13 +65,27 @@ func _ready() -> void:
 	_rng.seed = SEED
 	_build_slab()
 	_build_blocks()
-	_place_prop("port_rtg", RTG_S, LAT_RTG, 1.0, Vector2(0.0, 150.0), Vector2(150.0, 480.0), false)
-	_place_prop("port_sts", CRANE_S, LAT_CRANE, CRANE_SCALE, Vector2(0.0, 260.0), Vector2(260.0, 900.0), true)
-	_place_prop("port_shed_" + String(SHED_A[1]), [SHED_A[0]], LAT_SHED, 1.0, Vector2(0.0, 160.0), Vector2(160.0, 500.0), false)
-	_place_prop("port_shed_" + String(SHED_B[1]), [SHED_B[0]], LAT_SHED, 1.0, Vector2(0.0, 160.0), Vector2(160.0, 500.0), false)
+	_centre_pt = _point((S0 + S1) * 0.5, -32.0)
+	set_process(true)
+	_place_prop("port_rtg", RTG_S, LAT_RTG, 1.0, Vector2(0.0, 130.0), Vector2(130.0, 380.0), false)
+	_place_prop("port_sts", CRANE_S, LAT_CRANE, CRANE_SCALE, Vector2(0.0, 220.0), Vector2(220.0, 400.0), true)
+	_place_prop("port_shed_" + String(SHED_A[1]), [SHED_A[0]], LAT_SHED, 1.0, Vector2(0.0, 150.0), Vector2(150.0, 400.0), false)
+	_place_prop("port_shed_" + String(SHED_B[1]), [SHED_B[0]], LAT_SHED, 1.0, Vector2(0.0, 150.0), Vector2(150.0, 400.0), false)
 	_place_masts()
 	_place_row("port_fence", LAT_FENCE, 12.0, Vector2(0.0, 110.0), Vector2(110.0, 260.0), 0.0)
 	_place_row("port_bollard", LAT_EDGE - 1.6, 12.0, Vector2(0.0, 70.0), Vector2(70.0, 220.0), 4.0)
+
+
+## The whole yard is hidden while the camera is more than SHOW_RADIUS_M from its middle: on the start straight and downtown it
+## costs no draw call at all (the per-mesh visibility ranges measure to a box 380 m long, not to the part nearest the camera).
+func _process(delta: float) -> void:
+	_poll_s -= delta
+	if _poll_s > 0.0:
+		return
+	_poll_s = 0.25
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam != null:
+		visible = cam.global_position.distance_to(_centre_pt) < SHOW_RADIUS_M
 
 
 func _find_night() -> float:
@@ -232,6 +253,7 @@ func _add(mesh: Mesh, mat: Material, node_name: String) -> void:
 	mi.material_override = mat
 	mi.layers = WORLD_LAYER | MIRROR_SKIP_BIT
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = SLAB_RANGE_M  # measured to the mesh centre: the 380 m slab is out of the start straight's frame
 	add_child(mi)
 
 
@@ -347,7 +369,7 @@ func _build_blocks() -> void:
 		total += xfs.size()
 		var lo: float = 0.55 if _low else 1.0
 		_multimesh("blk%d_near" % blk, near_mesh, xfs, cols, 0.0, 70.0 * lo)
-		_multimesh("blk%d_far" % blk, far_mesh, xfs, cols, 70.0 * lo, 420.0)
+		_multimesh("blk%d_far" % blk, far_mesh, xfs, cols, 70.0 * lo, 380.0)
 		blk += 1
 		s += block_len + BLOCK_GAP
 		if _low and blk % 2 == 1:
@@ -362,7 +384,7 @@ func _place_masts() -> void:
 	var xfs: Array = []
 	for s: Variant in MAST_S:
 		xfs.append(Transform3D(_basis(float(s)), _point(float(s), LAT_MAST, 0.1)))
-	_multimesh("masts", _kit_mesh("prop_harbour_lamp_highmast.glb"), xfs, [], 0.0, 520.0)
+	_multimesh("masts", _kit_mesh("prop_harbour_lamp_highmast.glb"), xfs, [], 0.0, 380.0)
 	if _night < 0.2:
 		return
 	for s: Variant in MAST_S:
