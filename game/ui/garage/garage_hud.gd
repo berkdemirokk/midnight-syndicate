@@ -40,13 +40,14 @@ const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 const PAGE_KEYS: Dictionary = {"paint": "garage.tab_paint", "rims": "garage.tab_rims", "upgrades": "garage.tab_upgrades"}
 const MARGIN_PX: float = 40.0
 const TOP_BAR_H: float = 64.0
-const LEFT_W: float = 380.0  ## identity and stats column, before MSTheme.px
+const LEFT_W: float = 280.0  ## phone identity column, before MSTheme.px (the phone stat block sits right of it, not under the car)
 const PANEL_W: float = 460.0  ## right panel, before MSTheme.px
-const PANEL_W_PHONE: float = 400.0  ## slimmer on the phone: the car gets the room
+const PANEL_W_PHONE: float = 348.0  ## phone: 4 swatches of 124 px + gaps = 522 px; the car gets the rest
 const PANEL_PAD_PX: float = 64.0  ## the right panel's own padding on top of PANEL_W (its plate is this much wider)
 const LEFT_W_DESKTOP: float = 350.0  ## slimmer stat column on desktop: the car gets the room
 const PANEL_GAP_PX: float = 24.0  ## gap between the collection strip and the right panel
 const SWATCH_PX: float = 64.0
+const PAGE_H_PHONE: float = 524.0  ## phone page area height in px: 4 upgrade rows of 124 px + 8 px gaps
 const PIP_PX: float = 24.0
 const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
@@ -288,7 +289,10 @@ func _build_top_bar(ins: Vector4) -> void:
 	bar.add_theme_constant_override("separation", MSTheme.GRID_PX * 3)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top: float = _top_y(ins)
-	_place(bar, 0.0, 0.0, 1.0, 0.0, ins.x + MARGIN_PX, top, -(ins.z + MARGIN_PX), top + _bar_h())
+	var bar_right: float = ins.z + MARGIN_PX
+	if MSTheme.phone:  # the phone panel starts at the top margin: the view labels must end before its plate, not run under it
+		bar_right += MSTheme.px(panel_w() + PANEL_PAD_PX + PANEL_GAP_PX)
+	_place(bar, 0.0, 0.0, 1.0, 0.0, ins.x + MARGIN_PX, top, -bar_right, top + _bar_h())
 
 	var logo := Logotype.new(0.42 * MSTheme.k(), true)
 	logo.name = "Logo"
@@ -332,7 +336,7 @@ func _build_identity(ins: Vector4) -> void:
 	var top: float = _content_y(ins)
 	_place(col, 0.0, 0.0, 0.0, 0.0, ins.x + MARGIN_PX, top, ins.x + MARGIN_PX + MSTheme.px(left_w()), top)
 
-	_back_btn = _button("common.back", Vector2(MSTheme.px(180.0), MSTheme.px(48.0)))
+	_back_btn = _button("common.back", Vector2(MSTheme.px(180.0), maxf(MSTheme.px(48.0), MSTheme.button_h())))
 	_back_btn.name = "Back"
 	_back_btn.theme_type_variation = &"GhostButton"
 	_back_btn.icon = _icon_tex("back", MSTheme.px(22))
@@ -389,9 +393,8 @@ func _build_identity(ins: Vector4) -> void:
 	if MSTheme.phone:  # 2x2 grid: four full rows would run into the collection strip
 		var grid := GridContainer.new()
 		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX * 4)
+		grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX * 3)
 		grid.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
-		grid.custom_minimum_size.x = MSTheme.px(left_w()) * 1.05
 		stats = grid
 	else:
 		var vb := VBoxContainer.new()
@@ -407,7 +410,8 @@ func _build_identity(ins: Vector4) -> void:
 		sb.set_content_margin_all(MSTheme.px(8.0))
 		scrim.add_theme_stylebox_override("panel", sb)
 		scrim.add_child(stats)
-		col.add_child(scrim)
+		var sx: float = ins.x + MARGIN_PX + MSTheme.px(left_w()) + MSTheme.px(16.0)
+		_place(scrim, 0.0, 0.0, 0.0, 0.0, sx, top, sx, top)  # right of the name column, above the car's roof: the nose stays clear
 	else:
 		col.add_child(stats)
 	_build_stats(stats)
@@ -580,6 +584,8 @@ func _build_panel(ins: Vector4) -> void:
 	panel.name = "Panel"
 	panel.add_theme_stylebox_override("panel", MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE_2, 0.94), MSTheme.BORDER))
 	var top: float = _content_y(ins)
+	if MSTheme.phone:
+		top = _top_y(ins)  # the phone panel takes the full height: 124 px swatches, tabs and RACE need it
 	_place(panel, 1.0, 0.0, 1.0, 0.0, -(ins.z + MARGIN_PX + MSTheme.px(panel_w())), top, -(ins.z + MARGIN_PX), top)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # wider content (Turkish tabs) grows inward, never off the right edge
 	var col := VBoxContainer.new()
@@ -637,7 +643,16 @@ func _build_panel(ins: Vector4) -> void:
 		_tabs[p] = b
 
 	var pages := VBoxContainer.new()
-	col.add_child(pages)
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if MSTheme.phone:  # fixed-height page area: four 124 px upgrade rows fit it exactly, nothing pushes RACE off the screen
+		var sc := ScrollContainer.new()
+		sc.name = "PageScroll"
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.custom_minimum_size = Vector2(0.0, PAGE_H_PHONE)
+		sc.add_child(pages)
+		col.add_child(sc)
+	else:
+		col.add_child(pages)
 	_pages["paint"] = _build_paint_page()
 	_pages["rims"] = _build_rims_page()
 	_pages["upgrades"] = _build_upgrades_page()
@@ -646,9 +661,13 @@ func _build_panel(ins: Vector4) -> void:
 	_show_page("paint")
 
 	_msg = MSTheme.make_label("", "tracked", MSTheme.px(20), MSTheme.TITANIUM)
-	_msg.custom_minimum_size = Vector2(0.0, MSTheme.px(30.0))
+	_msg.custom_minimum_size = Vector2(0.0, 0.0 if MSTheme.phone else MSTheme.px(30.0))
 	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_msg)
+	if MSTheme.phone:  # the panel has no row to spare: messages show under the car action in the left column
+		_msg.custom_minimum_size = Vector2(MSTheme.px(left_w()), 0.0)
+		(find_child("CarHead", false, false) as VBoxContainer).add_child(_msg)
+	else:
+		col.add_child(_msg)
 
 	_race_btn = _button("garage.race", Vector2(MSTheme.px(panel_w()), maxf(MSTheme.px(84.0), MSTheme.button_h())), "", "  »")
 	_race_btn.name = "Race"
@@ -669,7 +688,7 @@ func _build_panel(ins: Vector4) -> void:
 
 ## Segmented tab: graphite cell, the active one filled racing red (owner reference board), icon + label.
 func _tab_button(key: String) -> Button:
-	var b: Button = _button(key, Vector2(0.0, maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.75)))
+	var b: Button = _button(key, Vector2(0.0, maxf(MSTheme.px(56.0), MSTheme.button_h())))
 	b.toggle_mode = true
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var off: StyleBoxFlat = MSTheme.box(MSTheme.GRAPHITE_3, MSTheme.tint(MSTheme.TITANIUM, 0.12), 1)
@@ -743,9 +762,11 @@ static func _line_icon_texture(kind: String, px: int) -> ImageTexture:
 func _build_paint_page() -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
-	page.add_child(_keyed_label("garage.color_pick", "tracked", MSTheme.px(15), MSTheme.TITANIUM))
+	var cap: Label = _keyed_label("garage.color_pick", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
+	cap.visible = not MSTheme.phone  # captions go on the phone: the swatches and strips are self-evident and the panel is short
+	page.add_child(cap)
 	var grid := GridContainer.new()
-	grid.columns = 6
+	grid.columns = 4 if MSTheme.phone else 6
 	grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX)
 	grid.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
 	for c: Color in PAINTS:
@@ -753,13 +774,17 @@ func _build_paint_page() -> Control:
 		grid.add_child(b)
 		_swatch_buttons.append(b)
 	page.add_child(grid)
-	page.add_child(_keyed_label("garage.hue_only", "tracked", MSTheme.px(15), MSTheme.TITANIUM))
+	var cap_h: Label = _keyed_label("garage.hue_only", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
+	cap_h.visible = not MSTheme.phone
+	page.add_child(cap_h)
 	_hue_strip = GradientStrip.new()
 	_hue_strip.mode = "hue"
 	_hue_strip.changed.connect(_on_hue_changed)
 	_hue_strip.released.connect(_on_strip_released)
 	page.add_child(_hue_strip)
-	page.add_child(_keyed_label("garage.value_only", "tracked", MSTheme.px(15), MSTheme.TITANIUM))
+	var cap_v: Label = _keyed_label("garage.value_only", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
+	cap_v.visible = not MSTheme.phone
+	page.add_child(cap_v)
 	_value_strip = GradientStrip.new()
 	_value_strip.mode = "value"
 	_value_strip.changed.connect(_on_value_changed)
@@ -771,11 +796,14 @@ func _build_paint_page() -> Control:
 func _build_rims_page() -> Control:
 	var page := GridContainer.new()
 	page.columns = 2
-	page.add_theme_constant_override("h_separation", MSTheme.GRID_PX * 2)
+	page.add_theme_constant_override("h_separation", MSTheme.GRID_PX if MSTheme.phone else MSTheme.GRID_PX * 2)
 	page.add_theme_constant_override("v_separation", MSTheme.GRID_PX * 2)
 	for i: int in RIM_KEYS.size():
-		var b: Button = _button(RIM_KEYS[i], Vector2(MSTheme.px(228.0), _touch_h() * 0.75))
-		b.icon = _disc(int(MSTheme.ICON_PX * 1.6), RIM_COLOURS[i])
+		var b: Button = _button(RIM_KEYS[i], Vector2(0.0 if MSTheme.phone else MSTheme.px(228.0), maxf(_touch_h() * 0.75, MSTheme.button_h())))
+		b.icon = _disc(int(MSTheme.ICON_PX * (1.0 if MSTheme.phone else 1.6)), RIM_COLOURS[i])
+		if MSTheme.phone:  # two columns inside the narrow phone panel
+			b.add_theme_constant_override("h_separation", 6)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.expand_icon = false
 		var col: Color = RIM_COLOURS[i]
 		b.pressed.connect(func() -> void: rim_pressed.emit(col))
@@ -786,7 +814,7 @@ func _build_rims_page() -> Control:
 
 func _build_upgrades_page() -> Control:
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
+	page.add_theme_constant_override("separation", MSTheme.GRID_PX if MSTheme.phone else MSTheme.GRID_PX * 2)
 	for part: String in PARTS:
 		page.add_child(_upgrade_row(part))
 	return page
@@ -799,12 +827,13 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.custom_minimum_size = Vector2(0.0, _touch_h())
 	var name_col := VBoxContainer.new()
-	name_col.custom_minimum_size = Vector2(MSTheme.px(150.0), 0.0)
+	name_col.custom_minimum_size = Vector2(MSTheme.px(120.0 if MSTheme.phone else 150.0), 0.0)
 	name_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	name_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_col.add_child(_keyed_label(PART_KEYS[part], "bold", MSTheme.px(20), MSTheme.PEARL))
 	var delta := MSTheme.make_label("", "digits", MSTheme.px(16), MSTheme.GO)
 	name_col.add_child(delta)
+	delta.visible = not MSTheme.phone  # the gain shows on the stat bars; the phone row has no line to spare
 	row.add_child(name_col)
 	var pips := HBoxContainer.new()
 	pips.add_theme_constant_override("separation", int(PIP_GAP_PX))
@@ -812,7 +841,8 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	var pip_list: Array = []
 	for i: int in GameState.MAX_UPGRADE_LEVEL:
 		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(MSTheme.px(PIP_PX), MSTheme.px(PIP_PX))
+		var pip_px: int = MSTheme.px(PIP_PX * (0.67 if MSTheme.phone else 1.0))
+		pip.custom_minimum_size = Vector2(pip_px, pip_px)
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pips.add_child(pip)
@@ -821,8 +851,13 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	var price := MSTheme.make_label("", "digits", MSTheme.px(22), MSTheme.GOLD)
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(price)
-	var buy: Button = _button("garage.buy", Vector2(MSTheme.px(124.0), _touch_h()))
+	if MSTheme.phone:  # price under the part name: the row has to fit the narrow phone panel
+		price.size_flags_horizontal = Control.SIZE_FILL
+		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		name_col.add_child(price)
+	else:
+		row.add_child(price)
+	var buy: Button = _button("garage.buy", Vector2(MSTheme.px(90.0 if MSTheme.phone else 124.0), _touch_h()))
 	buy.pressed.connect(_on_buy_pressed.bind(part))
 	buy.mouse_entered.connect(func() -> void: preview_requested.emit(part))
 	buy.button_down.connect(func() -> void: preview_requested.emit(part))
@@ -1360,7 +1395,8 @@ func _on_strip_released(_t: float) -> void:
 
 func _swatch(c: Color) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(MSTheme.px(SWATCH_PX), MSTheme.px(SWATCH_PX))
+	var side: float = maxf(float(MSTheme.px(SWATCH_PX)), MSTheme.button_h()) if MSTheme.phone else float(MSTheme.px(SWATCH_PX))  # phone: the whole swatch is the 44 pt target
+	b.custom_minimum_size = Vector2(side, side)
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(func() -> void: paint_committed.emit(c))
 	return b

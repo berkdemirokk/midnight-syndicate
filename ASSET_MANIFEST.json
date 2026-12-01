@@ -6104,8 +6104,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 532758,
-      "sha256": "bb6c70687c0224c66542d856257a67750edda8d85ddf9e4eb97f09d2bd3f6011",
+      "bytes": 459633,
+      "sha256": "d4fc75381ecdd92571386ecd1d58b43f1258dafd6463a474b7cd0ba970823d0d",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -17648,6 +17648,40 @@
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "yali kit build report"
+    },
+    {
+      "id": "props_owner_sign_shato",
+      "kind": "model",
+      "path": "assets_src/world/kit_signs_owner/out/prop_sign_shato.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 1812,
+      "texture_sizes": {},
+      "material_count": 5,
+      "bytes": 181144,
+      "sha256": "c3c53cfec9c4b0771d9af7068964b20ae0a4488e0d3be04d9518dd58cd8b312a",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "SHATO STEAK HOUSE shopfront sign (owner restaurant), text-only original, LOD0 1812 tris, 5 library materials"
+    },
+    {
+      "id": "props_owner_sign_shato_lod1",
+      "kind": "model",
+      "path": "assets_src/world/kit_signs_owner/out/prop_sign_shato_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 537,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 58560,
+      "sha256": "85dbc4aadf283b94931a37fd12856d14709f4d12f79d46f411daeae9b0422a93",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "SHATO STEAK HOUSE sign LOD1 (flat lettering), 537 tris"
     }
   ]
 }
