@@ -340,7 +340,7 @@ def plan_nsdeco(sp):
     cw = c * math.sqrt(2.0)
     ch = []
     ch.append(dict(k="shop", u0=0.4, u1=cw - 0.4, v0=0.3, v1=st, name=sp["corner_shop"], deep=4.0, style="boutique"))
-    ch.append(dict(k="fascia", u0=0.3, u1=cw - 0.3, v0=st + 0.1, v1=GH - 0.4, anchor=True))
+    ch.append(dict(k="fascia", u0=0.3, u1=cw - 0.3, v0=st + 0.1, v1=GH - 0.4, anchor=False))
     ch.append(dict(k="band", u0=0.0, u1=cw, v0=GH - 0.4, v1=GH + 0.05, proud=0.3, mat="trim"))
     for fl in range(1, F):
         z0 = zs[fl]

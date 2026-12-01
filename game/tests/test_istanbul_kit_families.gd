@@ -176,3 +176,69 @@ func test_families_are_distinct_architecture() -> void:
 	check(notes.contains("KUZEY YILDIZI") and notes.contains("TEPE PALAS") and notes.contains("Hunkar Motor Salonu"), "hotel and showroom names missing from the catalog notes")
 	var b1: Dictionary = ents.get("bld_ns_b1", {})
 	check(b1.has("tags") and (b1["tags"] as Array).has("chamfer"), "bld_ns_b1 should carry the chamfer tag")
+
+
+const TK_SIGNS: Dictionary = {
+	"sign_box_tk_akasya_eczanesi_4m": "Akasya Eczanesi", "sign_box_tk_sedef_kirtasiye_8m": "Sedef Kırtasiye", "sign_box_tk_basaran_optik_4m": "Başaran Optik",
+	"sign_box_tk_lale_pastanesi_8m": "Lale Pastanesi", "sign_box_tk_kalender_doner_evi_8m": "Kalender Döner Evi", "sign_box_tk_ceylan_saat_tamir_4m": "Ceylan Saat Tamir",
+	"sign_box_tk_gunes_gazete_bayii_8m": "Güneş Gazete Bayii", "sign_box_tk_ada_sigorta_acentesi_8m": "Ada Sigorta Acentesi", "sign_box_tk_yildiz_simitcisi_8m": "Yıldız Simitçisi",
+	"sign_box_tk_karanfil_cicekcilik_8m": "Karanfil Çiçekçilik", "sign_box_tk_deniz_kuruyemis_4m": "Deniz Kuruyemiş", "sign_box_tk_bora_ayakkabi_tamiri_8m": "Bora Ayakkabı Tamiri",
+	"sign_box_tk_pinar_kuafor_4m": "Pınar Kuaför"}
+const NS_SIGNS: Dictionary = {
+	"sign_box_ns_maison_serce_4m": "Maison Serçe", "sign_box_ns_kuzgun_lale_4m": "Kuzgun & Lale", "sign_box_ns_atelier_ilgaz_4m": "Atelier Ilgaz",
+	"sign_box_ns_mehtap_kuyum_4m": "Mehtap Kuyum", "sign_box_ns_sarkac_saatcilik_8m": "Sarkaç Saatçilik", "sign_box_ns_patisserie_cinar_8m": "Patisserie Çınar",
+	"sign_box_ns_bonbon_lalezar_8m": "Bonbon Lalezar", "sign_box_ns_ebru_parfum_4m": "Ebru Parfüm", "sign_box_ns_galeri_pervane_8m": "Galeri Pervane",
+	"sign_box_ns_otel_sedir_han_8m": "Otel Sedir Han"}
+
+
+func _check_signs(cat_path: String, signs: Dictionary) -> void:
+	var items: Dictionary = _by_id(_json(cat_path).get("items", []))
+	for sid: String in signs:
+		check(items.has(sid), "%s has no %s" % [cat_path, sid])
+		if not items.has(sid):
+			continue
+		var it: Dictionary = items[sid]
+		check(String(it["category"]) == "sign" and bool(it["emissive"]), "%s should be an emissive sign" % sid)
+		check(String(it["notes"]).contains(String(signs[sid])), "%s notes do not carry '%s'" % [sid, String(signs[sid])])
+		check(it["lod1_file"] != null and ResourceLoader.exists("res://assets/world/kits/props/" + String(it["lod1_file"])), "%s has no LOD1 file" % sid)
+		var root: Node = _instance("res://assets/world/kits/props/" + String(it["file"]))
+		if root != null:
+			var tris: int = 0
+			for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
+				tris += _tris(mi as MeshInstance3D)
+			check(tris == int(it["tris"]) and tris > 0 and tris < 4000, "%s has %d tris, catalog says %d" % [sid, tris, int(it["tris"])])
+			root.free()
+
+
+func test_city_signs_load() -> void:
+	_check_signs("res://assets/world/istanbul_taksim/catalog.json", TK_SIGNS)
+	_check_signs("res://assets/world/istanbul_nisantasi/catalog.json", NS_SIGNS)
+
+
+func _layout_mix(path: String, prefixes: Array[String]) -> Array:
+	var d: Dictionary = _json(path)
+	var distinct: Dictionary = {}
+	var fam: int = 0
+	var total: int = 0
+	for v: Variant in d.get("instances", []):
+		var i: Dictionary = v
+		if String(i["kind"]) != "building":
+			continue
+		total += 1
+		for p: String in prefixes:
+			if String(i["asset"]).begins_with(p):
+				fam += 1
+				distinct[String(i["asset"])] = true
+	return [distinct.size(), fam, total]
+
+
+func test_layouts_use_the_new_families() -> void:
+	var tk: Array = _layout_mix("res://assets/world/istanbul_taksim/istanbul_taksim_layout.json", ["bld_tk_"])
+	metric("taksim_layout_family_types_family_buildings_total", tk)
+	check(int(tk[0]) >= 5 and float(tk[1]) >= 0.7 * float(tk[2]), "Taksim layout: %d Taksim types, %d of %d buildings" % [int(tk[0]), int(tk[1]), int(tk[2])])
+	var ns: Array = _layout_mix("res://assets/world/istanbul_nisantasi/istanbul_nisantasi_layout.json", ["bld_ns_"])
+	metric("nisantasi_layout_family_types_family_buildings_total", ns)
+	check(int(ns[0]) >= 4 and float(ns[1]) >= 0.7 * float(ns[2]), "Nisantasi layout: %d Nisantasi types, %d of %d buildings" % [int(ns[0]), int(ns[1]), int(ns[2])])
+	var dd: Array = _layout_mix("res://assets/world/istanbul_dolapdere/istanbul_dolapdere_layout.json", ["bld_dd_"])
+	metric("dolapdere_layout_family_types_family_buildings_total", dd)
+	check(int(dd[0]) >= 5 and float(dd[1]) >= 0.6 * float(dd[2]), "Dolapdere layout: %d Dolapdere types, %d of %d buildings" % [int(dd[0]), int(dd[1]), int(dd[2])])

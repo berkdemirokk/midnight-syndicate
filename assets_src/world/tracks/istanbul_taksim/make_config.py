@@ -13,8 +13,10 @@ turn across the square's south apron at the start end, both of radius OFFSET_M /
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
 CFG = os.path.join(HERE, "..", "configs")
 design = json.load(open(os.path.join(HERE, "taksim_centerline_design.json"), encoding="utf-8"))
 P = design["points"]
@@ -108,7 +110,9 @@ Ly["district_names"] = {str(i): nm for i, nm in enumerate(r["dist_names"])}
 Ly["sign_p"] = {"0": 0.8, "1": 0.6, "2": 0.7, "3": 0.5}
 Ly["fixed_buildings"] = []
 Ly["extra_building_catalogs"] = ["assets_src/world/kit_istanbul/out/catalog.json", "assets_src/world/kit_istanbul_modular/out/catalog.json"]
-# Pools: Taksim families (bld_tk_*) when the kit has them, else the stone and concrete Dolapdere families, else apartman.
+# Pools: the Taksim families (bld_tk_*: pre-1950 stone apartments a1-a3, travertine slab b1, hotels c1-c2) carry every district;
+# a few existing blocks (Yildirim apartman, Dolapdere stone) are mixed in only for variety. Falls back to the Dolapdere families, then
+# to the apartman kit, when the Taksim families are not built.
 KIT = os.path.join(HERE, "..", "..", "kit_istanbul_modular", "out", "catalog.json")
 cat = json.load(open(KIT, encoding="utf-8"))
 items = cat.get("buildings") if isinstance(cat.get("buildings"), list) else list(cat.get("items", {}).values())
@@ -116,12 +120,19 @@ ids = sorted(str(b["id"]) for b in items)
 tk = [i for i in ids if i.startswith("bld_tk_")]
 stone = [i for i in ids if i.startswith("bld_dd_g")]
 conc = [i for i in ids if i.startswith("bld_dd_h")]
-# All ten apartman blocks plus the stone ahsap rows (kit_istanbul): stone and render fronts of mixed heights; the Taksim families
-# (stone 6-9 storey, travertine slabs, hotel towers) replace them when they are built.
 APT = ["bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2", "bld_apt_c1", "bld_apt_c2", "bld_apt_d1", "bld_apt_d2", "bld_apt_e1",
        "bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c"]
-base = tk or (stone + conc) or APT
-Ly["bld_pool"] = {"0": base + stone[:1], "1": base, "2": base + conc[:1], "3": base}
+if len(tk) >= 6:
+    # (weights by repetition) avenue: stone apartments and slabs; Harbiye bend: mostly stone; hotel street: hotels and slabs; square apron: slabs and hotels
+    Ly["bld_pool"] = {"0": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_tk_a1", "bld_apt_d1"],
+                      "1": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_a3", "bld_tk_b1", "bld_dd_g1"],
+                      "2": ["bld_tk_c1", "bld_tk_c2", "bld_tk_b1", "bld_tk_a3", "bld_tk_a1", "bld_tk_c1", "bld_apt_d2"],
+                      "3": ["bld_tk_b1", "bld_tk_c1", "bld_tk_c2", "bld_tk_a3", "bld_tk_a2", "bld_apt_e1"]}
+    import city_sign_fit
+    Ly["sign_fit"]["bays"].update(city_sign_fit.sign_fit_bays())
+else:
+    base = tk or (stone + conc) or APT
+    Ly["bld_pool"] = {"0": base + stone[:1], "1": base, "2": base + conc[:1], "3": base}
 PCAT = os.path.join(HERE, "props_out", "catalog.json")
 if os.path.exists(PCAT):
     pit = json.load(open(PCAT, encoding="utf-8")).get("items", {})
