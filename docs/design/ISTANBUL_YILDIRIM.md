@@ -11,11 +11,11 @@ gates below are accepted by the lead. Desktop numbers are named as desktop (RTX 
 | Road, centreline, layout, props | `assets_src/world/tracks/istanbul_yildirim/` (`make_config.py` -> `configs/istanbul_yildirim.json` -> `build_road.py` -> `build_layout.py`), shipped by `tools/ship_world.py --track istanbul_yildirim` to `game/assets/world/istanbul_yildirim/` |
 | Modular apartman kit (10 blocks, 5 families x 2 parameter sets, LOD0/1/2, impostor atlases) | `assets_src/world/kit_istanbul_modular/` (`build_modular.py`, `ship_modular.py`, `render_modular.py`), shipped to `game/assets/world/yildirim/kit/` |
 | Shop signs (invented names, warm amber and white lightboxes) | `assets_src/world/tracks/istanbul_yildirim/build_props_yildirim.py` |
-| SHATO STEAK HOUSE sign on the start straight | existing `sign_shato` prop on the ground floor of `bld_apt_e2` (double-height shop), 46 m after the start line, `layout.fixed_buildings` in the config |
-| Starter career event (open, appended last) and free-race track | `yildirim_simit` in `game/race/events.gd`, key `yildirim` in `game/core/free_race.gd` |
-| Tests | `game/tests/test_istanbul_yildirim.gd` (6), `yildirim` cases in `test_wall_glance_tracks.gd` (2) and `test_wall_head_on_tracks.gd` (1) |
-| Capture scenario | `game/devtools/scenarios/yildirim_gate.gd` (14 frames per time of day and preset) and `tod_tracks` (`--tracks=yildirim`) |
-| Evidence | `evidence/screens/ship_yildirim/` (169 JPG frames with per-frame JSON, `perf_summary.json`, a Blender QA frame of the kit) |
+| SHATO STEAK HOUSE sign on Sehit Kamil Balkan Caddesi | existing `sign_shato` prop on the ground floor of `bld_apt_e2` (double-height shop), left side, 392 m after the start line (sector 1, district `balkan`) on the outside of the 22 degree right-hander at s=300, so a car coming up the street sees the fascia head-on; `layout.fixed_buildings` in the config. Owner request: it moved here from the start straight, which now has ordinary blocks |
+| Starter career event (open, appended last) and free-race track | `yildirim_simit` (3 laps, ambient traffic) in `game/race/events.gd`, key `yildirim` in `game/core/free_race.gd` |
+| Tests | `game/tests/test_istanbul_yildirim.gd` (6; the 3 AI races run the event's 3 laps), `yildirim` cases in `test_wall_glance_tracks.gd` (2) and `test_wall_head_on_tracks.gd` (1) |
+| Capture scenario | `game/devtools/scenarios/yildirim_gate.gd` (16 frames per time of day and preset, with ambient traffic, three race-camera frames of the SHATO sign), `tod_tracks` (`--tracks=yildirim`), `yildirim_prims.gd` (headless primitive attribution by node group) |
+| Evidence | `evidence/screens/ship_yildirim/` (96 gate JPG frames, 6 tod_tracks frames, per-frame JSON, `perf_summary.json`, a Blender QA frame of the kit) |
 
 ## The centreline is an estimate
 
@@ -39,7 +39,8 @@ Building age, floor counts and shop details are design intent (the design file s
 - `city_builder.gd`: a third building folder (`yildirim/kit`) after `kits/buildings` and `kits/istanbul`;
   `material_library.gd`: the kit's `materials.json` plus `APT_LIFT` (1.7) for `M_Plaster_Apt_*` (the Poly Haven stucco
   sets have a mean albedo of 0.55 to 0.68 and read brown in the lit street without a lift);
-  `track_grade.gd`, `greenery.gd`: Yildirim entries; `track_guard.gd`: `FRONT_GAP_M` 0.12 -> 0.2 (see gates).
+  `track_grade.gd` (own `yildirim` key: the Bogaz grade plus a day `low_exposure` 0.86 on the Low preset), `greenery.gd`: Yildirim entries; `track_guard.gd`: the front gap is 0.2 m only on a road under 11 m wide (`FRONT_GAP_NARROW_M`), every other track keeps 0.12.
+`city_builder.gd`: new export `sign_cell_m` (facade signs grouped in cells along the lap instead of 240 m chunks; 0 = off, the other tracks); `traffic_system.gd`: narrow-road mode below 11 m (one lane with the race direction, 1.5 m inside the kerb, 4 cars on High and 2 on Low); `material_library.gd`: on Low the apartman stucco normal strength is 0.35 and roughness at least 0.9 (white sparkle along the edges without MSAA).
 
 ## Kit
 
@@ -65,43 +66,35 @@ Terzi Hatice), ASCII capitals because the Blender font has no dotless i or s-ced
 
 ## Gates
 
+Fix stage 2026-12-01 (desktop RTX 5060 Ti 8 GB, never iPhone numbers). Frames: `evidence/screens/ship_yildirim/`.
+
 | Gate | Result |
 |---|---|
-| AI, 3 consecutive 5-car 1-lap races | 0 stuck recoveries, 0 position jumps over 6 m per tick, min upright y 0.997, all finish (62.07, 63.03, 63.85 s), worst margin to the road edge 0.79 m inside (`test_three_ai_races_no_stuck_no_teleports`) |
-| Collision walls | 1616 outward rays (both sides, every 2 m) all hit a barrier within 5.07 m of the centreline (the kerb barrier, 0 misses); `TrackGuard` in front of every world collider at 536 samples; head-on at 200 and 286 km/h: nobody through the wall; glance: 0 pinned, 0 slow runs |
-| Grade | max 6.0 % over 40 m (limit in the test 6.5 %); the AI profile and suspension are proven to 3.4 % on shipped tracks, 6 % is new ground: AI and the wall tests pass, a human crest test is not done |
-| Draws and primitives (High, tod_tracks, 5 rivals) | 179 to 194 draws, 323k to 327k primitives |
-| Draws and primitives (Low, tod_tracks) | 134 to 139 draws, 224k to 250k primitives |
-| Worst frame of the 14 gate frames (free cameras and one gameplay frame) | High 282 to 328 draws, 425k to 546k primitives (the day gameplay frame: four cars at LOD0 close up); Low 189 to 191 draws, 295k to 317k primitives |
-| Captures | `evidence/screens/ship_yildirim/`: day, sunset, night, High and Low, 14 views each; all looked at |
+| AI, 3 consecutive 5-car races at the event's 3 laps | 0 stuck recoveries, 0 position jumps over 6 m per tick, min upright y 0.997, all finish (174.1, 176.6, 179.8 s), worst margin to the road edge 0.79 m inside (`test_three_ai_races_no_stuck_no_teleports`) |
+| Ambient traffic on the 9.5 m street | one lane with the race direction (narrow-road mode): 4 cars on High, the event field averages 90 km/h over 20 s with traffic (was 19 km/h with two lanes) and 2 or more traffic cars are moving (`test_starter_event_runs_and_free_race_lists_the_track`) |
+| Collision walls | 1616 outward rays (both sides, every 2 m) all hit a barrier within 5.07 m of the centreline; `TrackGuard` in front of every world collider; head-on at 200 and 286 km/h: nobody through the wall; glance: 0 pinned, 0 slow runs; Bogaz, Galata, City and Maslak wall suites pass with the 0.12 m gap again |
+| Grade | max 6.0 % over 40 m (limit in the test 6.5 %); AI and wall tests pass, a human crest test is not done |
+| Primitives, High, gate frames (3 rivals, traffic) | worst frame per time of day: day 349k (street), sunset 360k (grid), night 438k (gameplay); budget 450k. Was 546k day and 469k night |
+| Primitives, High, tod_tracks (5 rivals) | day 418k, sunset 408k, night 416k |
+| Draws, High | 294 (day), 299 (sunset), 323 (night), tod_tracks up to 353; budget 500 |
+| Primitives, Low, gate frames | 228k (day street), 223k (sunset), 211k (night): inside the 230k expansion target. Was 295k to 317k |
+| Primitives, Low, tod_tracks (5 rivals) | day 244k, sunset 243k, night 266k: above 230k, car-dominated (see open items) |
+| Draws, Low | 206 to 208 gate, up to 209 tod_tracks; budget 250, expansion target 230 |
 
-Budget reading: draws are inside the Bogaz budget on both presets. Primitives are inside 450k on Low and on High in the
-standard tod_tracks view; the busiest free-camera and gameplay frames on High reach 546k because of the cars. The
-expansion target of 230k on Low for the worst view is met in tod_tracks (224k to 250k, night 250k slightly over) and not in
-the street-long free views (295k to 317k).
-Tuning knob: `lod0_end_m` 30 and `lod1_end_m` 100 in the scene (38 and 120 gave 428k High and 350k Low).
+What moved the numbers: the Yildirim sign LOD1 is a board plus one lit bar per text line (34 to 36 triangles, was 160 to 300) and has two or three meshes instead of five; signs are grouped in 45 m cells (`sign_cell_m`) so only the signs within 20 m of a cell draw their letters; first-row LOD0 ends at 18 m (was 30), LOD1 at 140 m (was 100); props end at 110 m (was 200); 48 parked cars (was 80). Draw calls rise with the number of sign cells in view, which is why the cell is 45 m and the far LOD has no brackets or plate. A back-row LOD1 band (cells of 50 m) was tried and dropped: it added about 200 draws on High and 170 on Low.
+Budget reading: High is under 450k in every gate frame, with 2.6 % margin in the worst (night gameplay). The rivals are drawn at random per run (`rival_mix`): a close grid frame with a 112k-triangle rival swings by tens of thousands, so repeat runs differ.
 
 ## Open items (honest list)
 
-- Ambient traffic is OFF for `yildirim_simit`. `TrafficSystem` puts two lanes at +-2.75 m on this 9.5 m street; the cars
-  stop (several at 0 km/h) and hold the field at 19 km/h. The design's minibus, double-parked van and school lay-by are
-  not built. Parked cars are the generic CityBuilder ones (80).
-- Only one of the design's six starter events is registered (a 3-lap race). No side district 6, no boss, no save
-  migration, no district map node, no thumbnail table beyond the three JPGs: that is the lead's integration step
-  (README phase 6). `career_bot.gd` does not race it. `test_events`, `test_modes`, `test_goals`, `test_career2` and
-  `test_district_galata` counts were changed for the extra open event (49 -> 50 events, 4 free-race tracks).
-- No mosque, school gate, bus shelter, minibus, dual-to-single median transition, cable tangle, laundry lines, murals or
-  weekly-market stalls. No far-skyline card. Greenery uses the existing Bogaz/Maslak species set, sparse.
-- The ground-floor shop glass is dark by day and the interior cards are the shared four; the lit-window atlas gives the
-  night read. Sunset and night look right, day is the weakest.
-- `TrackGuard.FRONT_GAP_M` is a shared constant (0.12 -> 0.2): all tracks' guards moved 8 cm toward the road; the wall
-  tests of every track pass. Review it.
-- `racing_line_max_shift_m` and `terrain_follow` are new config keys read by the shared builders; existing configs do
-  not set them and build as before (not re-built here, so not verified byte for byte).
-- Not measured on an iPhone. Dolapdere: not started (the ENGINE_ELEVATION test scene was not built; Yildirim took the
-  time, and the 6 % result is the evidence the lead needs before the 8 % district).
-- The disk filled several times during the run (other lanes); two evidence runs were repeated and one e2e test failed
-  once from a failed save write (`test_flow_e2e`, passes with free space).
+- Ambient traffic is one lane only. The design's minibus, double-parked van and school lay-by are not built. Parked cars are the generic CityBuilder ones (48).
+- Only one of the design's six starter events is registered (a 3-lap race). No side district 6, no boss, no save migration, no district map node, no thumbnail table beyond the three JPGs: that is the lead's integration step (README phase 6). `career_bot.gd` does not race it. `test_events`, `test_modes`, `test_goals`, `test_career2` and `test_district_galata` counts were changed for the extra open event (49 -> 50 events, 4 free-race tracks).
+- No mosque, school gate, bus shelter, minibus, dual-to-single median transition, laundry lines, murals or weekly-market stalls. No far-skyline card. Greenery uses the existing Bogaz/Maslak species set, sparse.
+- The ground-floor shop glass is dark by day and the interior cards are the shared four. Sunset and night look right, day is the weakest.
+- Beyond 140 m a block is the 10-triangle LOD2 impostor box with a baked facade atlas. Back-row blocks (28 and 56 m behind the first row) are impostor boxes at every distance.
+- Low tod_tracks frames with five rivals are 243k to 266k, above the 230k target: one rival model (KestrelGtr) is 112k triangles at LOD0 and the cars are about half of a grid frame. Car LOD ranges are not part of this track.
+- The SHATO board is 6 m wide at scale 1.0 and reads at about 30 m from the race camera; a larger board would run into the first-floor balconies of the block.
+- `racing_line_max_shift_m` and `terrain_follow` are new config keys read by the shared builders; existing configs do not set them and build as before (not re-built here, so not verified byte for byte). `sign_fit` and `sign_cell_m` are likewise Yildirim-only.
+- Not measured on an iPhone. Dolapdere: not started.
 
 ## Reproduce
 

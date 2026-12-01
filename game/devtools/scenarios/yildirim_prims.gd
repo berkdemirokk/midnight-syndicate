@@ -7,7 +7,7 @@ const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const TRACK: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
-const S_LIST: Array[float] = [150.0, 1500.0]
+const S_LIST: Array[float] = [20.0, 45.0]
 
 var _tri_cache: Dictionary = {}
 
@@ -131,11 +131,11 @@ func _report(race: Node, cam: Camera3D, s: float) -> void:
 	var keys: Array = groups.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return int(groups[a]) > int(groups[b]))
 	print("PRIMS s=%d total=%d draws=%d" % [int(s), total, total_draws])
-	for i: int in mini(8, keys.size()):
+	for i: int in mini(16, keys.size()):
 		print("  %8d  %s" % [int(groups[keys[i]]), keys[i]])
 	var dk: Array = draws.keys()
 	dk.sort_custom(func(a: Variant, b: Variant) -> bool: return int(draws[a]) > int(draws[b]))
-	for i: int in mini(26, dk.size()):
+	for i: int in mini(6, dk.size()):
 		print("  DRAWS %4d  %s" % [int(draws[dk[i]]), dk[i]])
 
 

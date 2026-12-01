@@ -1,34 +1,33 @@
 {
- "image_size": [
-  1920,
-  1061
- ],
- "luma_max": 1.0,
- "luma_min": 0.0,
- "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
- "name": "yildirim_day_millet_descent",
- "perf": {
-  "adapter": "NVIDIA GeForce RTX 5060 Ti",
-  "draw_calls": 200,
-  "draw_calls_min": 199,
-  "driver": "vulkan",
-  "fps": 529.115,
-  "frame_ms_avg": 1.89,
-  "frame_ms_p95": 2.492,
-  "frame_ms_p99": 2.552,
-  "frames": 60,
-  "objects": 200,
-  "os": "Windows",
-  "primitives": 202342,
-  "renderer": "mobile",
-  "scaling_3d_scale": 1.0,
-  "video_mem_mb": 726.41,
-  "viewport_size": [
-   1920,
-   1061
-  ]
- },
- "png": "evidence/screens/ship_yildirim/yildirim_day_millet_descent.jpg",
- "preset": "high",
- "scenario": "yildirim_gate"
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day_millet_descent",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 193,
+    "draw_calls_min": 193,
+    "driver": "vulkan",
+    "fps": 510.174,
+    "frame_ms_avg": 1.96,
+    "frame_ms_p95": 2.837,
+    "frame_ms_p99": 3.098,
+    "frames": 60,
+    "objects": 193,
+    "os": "Windows",
+    "primitives": 161524,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 726.331,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_millet_descent.png",
+  "preset": "high",
+  "scenario": "yildirim_gate"
 }

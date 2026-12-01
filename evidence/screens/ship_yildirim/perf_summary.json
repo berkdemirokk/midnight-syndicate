@@ -1,48 +1,82 @@
 {
  "budget": "High 500 draws / 450k prims, Low 250 draws / 450k prims (GRAPHICS_BENCHMARK.md); expansion target on Low 230 draws / 230k prims",
  "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer; desktop numbers, NOT iPhone",
+ "run": "fix stage 2026-12-01: yildirim_gate (3 rivals, ambient traffic as the starter event, 16 frames per time of day and preset) and tod_tracks (5 rivals, chase view 10 s after GO)",
+ "note": "rival models are drawn at random per run (rival_mix): a grid frame with a 112k-triangle rival close up swings by 60k+ primitives, so repeated runs differ by a few percent to tens of percent on the car-dominated frames",
  "worst_frame_per_preset_and_time_of_day": {
   "high/day": {
-   "draws": 282,
-   "frame_ms_p95": 4.718,
-   "prims": 546374,
-   "shots": 14,
-   "worst_prims_shot": "yildirim_day_gameplay"
+   "prims": 349475,
+   "draws": 294,
+   "shots": 16,
+   "frame_ms_p95": 3.601,
+   "worst_prims_shot": "yildirim_day_street"
   },
   "high/night": {
-   "draws": 328,
-   "frame_ms_p95": 3.591,
-   "prims": 469126,
-   "shots": 14,
+   "prims": 438387,
+   "draws": 323,
+   "shots": 16,
+   "frame_ms_p95": 3.98,
    "worst_prims_shot": "yildirim_night_gameplay"
   },
   "high/sunset": {
-   "draws": 287,
-   "frame_ms_p95": 3.821,
-   "prims": 425340,
-   "shots": 14,
-   "worst_prims_shot": "yildirim_sunset_gameplay"
+   "prims": 359530,
+   "draws": 299,
+   "shots": 16,
+   "frame_ms_p95": 4.359,
+   "worst_prims_shot": "yildirim_sunset_grid"
   },
   "low/day": {
-   "draws": 191,
-   "frame_ms_p95": 2.967,
-   "prims": 317042,
-   "shots": 14,
+   "prims": 228254,
+   "draws": 208,
+   "shots": 16,
+   "frame_ms_p95": 5.145,
    "worst_prims_shot": "yildirim_day_street_low"
   },
   "low/night": {
-   "draws": 190,
-   "frame_ms_p95": 2.774,
-   "prims": 308488,
-   "shots": 14,
-   "worst_prims_shot": "yildirim_night_shato_approach_low"
+   "prims": 211405,
+   "draws": 207,
+   "shots": 16,
+   "frame_ms_p95": 5.332,
+   "worst_prims_shot": "yildirim_night_grid_low"
   },
   "low/sunset": {
-   "draws": 189,
-   "frame_ms_p95": 5.402,
-   "prims": 295244,
-   "shots": 14,
-   "worst_prims_shot": "yildirim_sunset_shato_approach_low"
+   "prims": 223057,
+   "draws": 206,
+   "shots": 16,
+   "frame_ms_p95": 5.541,
+   "worst_prims_shot": "yildirim_sunset_gameplay_low"
+  }
+ },
+ "tod_tracks_standard_view": {
+  "high/day": {
+   "prims": 417591,
+   "draws": 289,
+   "frame_ms_p95": 5.204
+  },
+  "high/night": {
+   "prims": 415663,
+   "draws": 353,
+   "frame_ms_p95": 4.184
+  },
+  "high/sunset": {
+   "prims": 407876,
+   "draws": 292,
+   "frame_ms_p95": 4.127
+  },
+  "low/day": {
+   "prims": 243723,
+   "draws": 206,
+   "frame_ms_p95": 3.439
+  },
+  "low/night": {
+   "prims": 265774,
+   "draws": 208,
+   "frame_ms_p95": 5.584
+  },
+  "low/sunset": {
+   "prims": 242843,
+   "draws": 205,
+   "frame_ms_p95": 4.375
   }
  }
 }

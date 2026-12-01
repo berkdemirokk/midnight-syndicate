@@ -1,34 +1,33 @@
 {
- "image_size": [
-  1920,
-  1061
- ],
- "luma_max": 1.0,
- "luma_min": 0.0,
- "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
- "name": "yildirim_night_hairpin_low",
- "perf": {
-  "adapter": "NVIDIA GeForce RTX 5060 Ti",
-  "draw_calls": 124,
-  "draw_calls_min": 124,
-  "driver": "vulkan",
-  "fps": 745.24,
-  "frame_ms_avg": 1.342,
-  "frame_ms_p95": 1.848,
-  "frame_ms_p99": 1.981,
-  "frames": 60,
-  "objects": 124,
-  "os": "Windows",
-  "primitives": 117090,
-  "renderer": "mobile",
-  "scaling_3d_scale": 0.67,
-  "video_mem_mb": 316.401,
-  "viewport_size": [
-   1920,
-   1061
-  ]
- },
- "png": "evidence/screens/ship_yildirim/yildirim_night_hairpin_low.jpg",
- "preset": "low",
- "scenario": "yildirim_gate"
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_night_hairpin_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 92,
+    "draw_calls_min": 92,
+    "driver": "vulkan",
+    "fps": 654.736,
+    "frame_ms_avg": 1.527,
+    "frame_ms_p95": 2.414,
+    "frame_ms_p99": 2.768,
+    "frames": 60,
+    "objects": 92,
+    "os": "Windows",
+    "primitives": 84590,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 316.144,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_night_hairpin_low.png",
+  "preset": "low",
+  "scenario": "yildirim_gate"
 }
