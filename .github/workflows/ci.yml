@@ -26,7 +26,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # One group per branch for push AND pull_request (head_ref is the PR branch): the later run cancels the earlier,
+  # so a push to a PR branch does not run the whole suite twice.
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:

@@ -68,6 +68,9 @@ jobs:
       - name: Print Blender version
         run: blender --background --factory-startup --version
 
+      - name: Install layout generator dependency (numpy, pinned)
+        run: python3 -m pip install --user --disable-pip-version-check "numpy==2.2.6"
+
       - name: Build Barcelona kit and track roads/layouts
         run: bash tools/ci/blender_build.sh
 
