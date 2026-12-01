@@ -565,8 +565,8 @@ Other GPU jobs ran on the machine at the same time, so only counts are reported,
 
 Machine: Windows 11, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080 window (viewport 1920x1061), `--audio-driver Dummy`,
 other jobs sharing the PC. Method: `capture_boot.tscn -- --capture=tod_tracks --preset=high|low` (all 4 tracks x 3 hours in one run, real race
-scene, autopilot player, 5 rivals, mixed catalog cars, shot 10 s after GO, chase camera). Raw: `evidence/perf_r3/tod_high.log`,
-`tod_low.log` (COUNTS lines), `evidence/perf_r3/*.json` (per-shot perf block), `evidence/screens/r3_perf/table.json`.
+scene, autopilot player, 5 rivals, mixed catalog cars, shot 10 s after GO, chase camera). Raw: `evidence/perf_r3/tod_high.log.txt`,
+`tod_low.log.txt` (stdout of the two runs, COUNTS lines; `.txt` because `*.log` is git-ignored), `evidence/perf_r3/*.json` (per-shot perf block), `evidence/screens/r3_perf/table.json`.
 Frames looked at: `evidence/screens/r3_perf/bogaz_night.png` (High) and `galata_night_low.png` (Low), both valid races.
 
 Two different counters exist and the numbers in older notes mix them:
@@ -597,7 +597,7 @@ On COUNTS the maxima are High 286 draws (Galata night) / 419.6k primitives (Gala
 inside High 500 / 450k and Low 250, matching the lead's run at 0e4b854e (282 / 423k, 213). On the JSON peak the budget would read
 differently: High primitives exceed 450k on Bogaz (467k to 619k) and Galata (458k to 549k), and Low draws exceed 250 on Bogaz (258 to
 263). Whether the budget should be defined on the TOTAL peak (it includes the mirror and shadow passes the GPU really pays for) is a
-decision for the lead; both are listed so no reviewer has to guess. Not measured here: `--phone` (code read: it only switches the HUD
+decision for the lead (**open, not decided in this lane**: if the TOTAL peak defines the budget, Bogaz and Galata need a High primitive cut or a cheaper mirror there); both are listed so no reviewer has to guess. Not measured here: `--phone` (code read: it only switches the HUD
 layout through `MSTheme.set_phone`, the 3D load is unchanged) and `--facade` (a separate close camera shot that prints no COUNTS line).
 Single-frame COUNTS vary by a few draws between runs (rivals' positions); the three hours of one track differ by that and by lamps.
 

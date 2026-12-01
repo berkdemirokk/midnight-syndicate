@@ -1,0 +1,162 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+Godot_v4.7.2-stable_win64_console.exe : WARNING: [Physics interpolation] MultiMesh interpolation is being triggered fro
+m outside physics process, this might lead to issues (possibly benign).
+At C:\Users\berk\AppData\Local\Temp\claude\cfe28a340fbffd1f\fd2b5ff7-7d80-44dc-a655-bedd51528aa9\scratchpad\tod.ps1:13 
+char:3
++   & "C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe" ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: [Physi...ssibly benign).:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: city/day sun=true shadow=true
+tod_tracks: COUNTS city/day draws=238 prims=296702
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: city/sunset sun=true shadow=true
+tod_tracks: COUNTS city/sunset draws=247 prims=294282
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: city/night sun=false shadow=false
+tod_tracks: COUNTS city/night draws=251 prims=297088
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] build (res://vehicles/noctra_sable/car_wheel_batch.gd:71)
+       [2] _batch_lods (res://vehicles/noctra_sable/car_lod.gd:63)
+       [3] _ready (res://vehicles/noctra_sable/car_lod.gd:42)
+       [4] _add_car (res://race/race_scene.gd:533)
+       [5] _spawn_cars (res://race/race_scene.gd:511)
+       [6] _build_race (res://race/race_scene.gd:336)
+       [7] _ready (res://race/race_scene.gd:129)
+       [8] _one (res://devtools/scenarios/tod_tracks.gd:58)
+       [9] run (res://devtools/scenarios/tod_tracks.gd:38)
+       [10] _one (res://devtools/scenarios/tod_tracks.gd:106)
+       [11] wait_frames (res://devtools/capture.gd:128)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: maslak/day sun=true shadow=true
+tod_tracks: COUNTS maslak/day draws=177 prims=253574
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: maslak/sunset sun=true shadow=true
+tod_tracks: COUNTS maslak/sunset draws=186 prims=251054
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: maslak/night sun=false shadow=false
+tod_tracks: COUNTS maslak/night draws=190 prims=254216
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: bogaz/day sun=true shadow=true
+tod_tracks: COUNTS bogaz/day draws=250 prims=418461
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WARNING: [Physics interpolation] Interpolated Camera3D triggered from outside physics process: "/root/RaceScene/RaceWar
+mup/@Camera3D@9198" (possibly benign).
+   at: _notification (scene/3d/camera_3d.cpp:218)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: bogaz/sunset sun=true shadow=true
+tod_tracks: COUNTS bogaz/sunset draws=266 prims=418015
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: bogaz/night sun=false shadow=false
+tod_tracks: COUNTS bogaz/night draws=268 prims=417295
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: galata/day sun=true shadow=true
+tod_tracks: COUNTS galata/day draws=272 prims=418561
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: galata/sunset sun=true shadow=true
+tod_tracks: COUNTS galata/sunset draws=283 prims=417837
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] update_far_lod (res://world/city_01/city_builder.gd:497)
+       [1] _process (res://world/city_01/city_builder.gd:476)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might le
+ad to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: galata/night sun=false shadow=false
+tod_tracks: COUNTS galata/night draws=286 prims=419582
+[CAPTURE] scenario=tod_tracks shots=12 errors=0 exit=0
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

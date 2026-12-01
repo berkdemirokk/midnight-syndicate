@@ -143,3 +143,38 @@ func test_rig_has_a_second_ghost_set_ahead() -> void:
 	src.free()
 	rig.free()
 	rig2.free()
+
+
+func test_rig_duplicates_lamps_with_kind_and_scaled_reach() -> void:
+	var host: Node3D = add(Node3D.new()) as Node3D
+	var player := Node3D.new()
+	host.add_child(player)
+	var omni := OmniLight3D.new()
+	omni.omni_range = 3.0
+	var spot := SpotLight3D.new()
+	spot.spot_range = 10.0
+	spot.spot_angle = 20.0
+	player.add_child(omni)
+	player.add_child(spot)
+	var src := MeshInstance3D.new()
+	src.mesh = BoxMesh.new()
+	var specs: Array[Dictionary] = [{"src": src, "xf": Transform3D.IDENTITY}]
+	var lamps: Array[Light3D] = [omni, spot]
+	var rig := Node3D.new()
+	host.add_child(rig)
+	RaceWarmup._build_rig(rig, specs, lamps, player)
+	check(rig.get_child_count() == 4, "2 ghost sets plus 2 lamps, got %d" % rig.get_child_count())
+	var seen_omni: bool = false
+	var seen_spot: bool = false
+	for c: Node in rig.get_children():
+		if c is OmniLight3D:
+			seen_omni = true
+			check(c.has_meta("warm_kind") and str(c.get_meta("warm_kind")) == "under", "omni copy tagged under")
+			check(is_equal_approx((c as OmniLight3D).omni_range, 3.0 * RaceWarmup.REACH_SCALE), "omni reach scaled")
+		elif c is SpotLight3D:
+			seen_spot = true
+			check(str(c.get_meta("warm_kind", "")) == "head", "spot copy tagged head")
+			check(is_equal_approx((c as SpotLight3D).spot_range, 10.0 * RaceWarmup.REACH_SCALE), "spot reach scaled")
+	check(seen_omni and seen_spot, "both lamp kinds present in the rig")
+	src.free()
+	await cleanup([host])

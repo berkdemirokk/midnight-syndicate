@@ -284,6 +284,7 @@ Machine: Windows 11, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080. R
 is **unset** (Godot cannot build `%APPDATA%\Godot\app_userdata\Midnight Syndicate`). With an empty `APPDATA` folder, with a
 non-existent one, and with one that has `Godot\` but no `app_userdata\`, the export (`godot --main-pack StreetEmpire.exe`) creates the
 whole path itself (`logs/`, `shader_cache/` with about 30 renderer shader folders, `vulkan/`, `settings.cfg`) and logs no error.
+(The stdout of these reproduction runs was not kept; the statements above are observations of the lane, not files in the repo.)
 Windows always sets `APPDATA`, so a real install gets a working `user://` and cache. The error is raised in the renderer constructor,
 before any autoload runs, so an autoload fix could not help; nothing was changed in code for this. Two runs on one folder left 110 and
 111 files, 124 MB, in the user dir.
@@ -303,9 +304,13 @@ The rig's lamps sit inside its own meshes and the real player's body is behind i
 | Bogaz | 100, 98, 100 (mean 99.3) | 99, 99, 100 (mean 99.3) | 2.12 s / 2.29 s (+0.17) | 3.26 s / 3.39 s |
 | City 01 | 91, 93, 92 (mean 92.0) | 84, 86, 88 (mean 86.0) | 2.22 s / 2.32 s (+0.10) | 3.01 s / 3.12 s |
 
-Reading: Bogaz unchanged, City -7 %. Time cost +0.1 to +0.2 s (limit +0.5 s). Against the earlier cold no-warm-up baseline (478 on
-Bogaz, lane gpu-perf, not re-measured today) the warm-up stands at about -79 % on Bogaz. The -95 % target (24 or fewer) is **not
-met**; the hypothesis explains at most a few percent. A same-session `--noahead` run on Bogaz gave 100.
+Reading: Bogaz unchanged, City -7 %. Time cost +0.1 to +0.2 s (limit +0.5 s). The -95 % target is **not met**; the hypothesis
+explains at most a few percent.
+
+Same-commit cold re-measure (lead, after the lane; this commit, Bogaz night, fresh empty `APPDATA` per run, 3 runs per cell,
+`evidence/perf_r3/cold_bogaz_{nowarm,warm}_N.json`): no warm-up 225, 225, 225; warm-up 100, 99, 100. That is **-56 %** after GO
+for the warm-up today, not -79 % (the old 478 baseline was measured at an older commit with older lights and probes, which have
+since cut the no-warm-up count by themselves). Countdown starts 3.4 to 3.5 s with the warm-up against 2.0 s without. A same-session `--noahead` run on Bogaz gave 100.
 
 One bisect (Bogaz, a group switched off at the countdown): fx 95, fade 95, car lights off 59, probes off 175, street lamps off 211.
 The last two rise because switching them changes every light class at once, so they are not attributions. With the car lamps off 59
@@ -314,5 +319,6 @@ and many line up with a rival's car LOD changing (the `events` signature in the 
 missing route position. Next lead: LOD2 and LOD3 meshes and mirror copies placed in the ghost rig at rival distances.
 
 A first "after" batch ran with a typed-array error in the rig builder (the rig had no lamps: 154 to 181 compiles, 437 before GO). It was
-discarded and re-run after the fix; `test_race_warmup` now has a test (`test_rig_has_a_second_ghost_set_ahead`) that fails on a broken
-builder.
+discarded and re-run after the fix; `test_race_warmup` now has two tests: `test_rig_has_a_second_ghost_set_ahead` (set count and offset) and
+`test_rig_duplicates_lamps_with_kind_and_scaled_reach` (a real player node, one omni and one spot: 2 ghost sets plus 2 lamp copies, `warm_kind`
+meta, reach scaled), which is the one that fails when the builder drops the lamps.
