@@ -21,8 +21,8 @@ const QUAY_STEP_M: float = 12.0
 const QUAY_CHUNK: int = 6  ## modules per MultiMesh: one draw per surface per chunk
 ## s intervals the quay and houses leave alone: the mosque quay (Landmarks), the two ferry piers
 const KEEP_OUT: Array = [[246.0, 354.0], [386.0, 422.0], [626.0, 658.0]]
-const LOD_RANGES: Array = [[0.0, 110.0], [110.0, 320.0], [320.0, 1600.0]]
-const LOD_RANGES_LOW: Array = [[0.0, 70.0], [70.0, 220.0], [220.0, 1600.0]]
+const LOD_RANGES: Array = [[0.0, 80.0], [80.0, 260.0], [260.0, 1600.0]]
+const LOD_RANGES_LOW: Array = [[0.0, 45.0], [45.0, 170.0], [170.0, 1600.0]]
 const QUAY_END_M: float = 420.0
 const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: the planar mirror leaves it out (PlanarReflection.excluded_layers)
 const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}

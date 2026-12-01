@@ -126,21 +126,32 @@ Evidence: `evidence/screens/bogaz_r2/before` (base cb6994b3) and `after`, side b
 mosque and shore views was black (the scenario cut to its camera before the intro fade ended); it was retaken from a clean worktree of
 the base with the fixed scenario, so every before frame is real.
 
-Counts before to after (draw calls / primitives from the harness `COUNTS` line; desktop RTX 5060 Ti, 1920x1080). Chase view 10 s after GO,
-the shipping camera (`tod_tracks`):
+Counts (committed harness JSON `evidence/screens/tod_tracks/bogaz_*.json`, `perf.draw_calls` / `perf.primitives` = the maximum over a
+60-frame probe; desktop RTX 5060 Ti, 1920x1080; chase view 10 s after GO, the shipping camera). An earlier version of this section quoted
+243 to 267 draws and 399k to 421k primitives from the `COUNTS` console line, which is a different measurement and is not committed; it
+disagreed with the JSON and is withdrawn. The JSON is the number of record.
 
-| shot | draws | primitives |
-|---|---|---|
-| Bogaz day, High | 243 to 248 | 399,190 to 418,237 |
-| Bogaz sunset, High | 260 to 264 | 398,865 to 417,791 |
-| Bogaz night, High | 262 to 267 | 402,018 to 421,065 |
-| Bogaz night, Low | 208 to 210 | 289,896 to 301,671 |
+A/B in this fix pass, same code, same machine, only the `Waterfront` node removed (yali, quay, extra ferries). Shore rework stays in both:
 
-Budgets: High 500 draws / 450k primitives, Low 250 draws. All four are inside. The cost is the yali (about 4.4k to 7.2k tris each at LOD0,
-8 surfaces, up to 5 in range), the quay chunks and the two ferries; the far shore itself went from 11 to 7 draws (about 97.6k tris now; the old tri count was not measured).
+| shot | without Waterfront | with Waterfront (LOD0 110 m, first shipped) | with Waterfront, LOD0 80 m (now) | Waterfront cost now |
+|---|---|---|---|---|
+| day, High | 331 / 447,068 | 335 / 466,453 | 339 / 454,677 | +8 / +7,609 |
+| sunset, High | 354 / 450,210 | 354 / 467,199 | 359 / 456,997 | +5 / +6,787 |
+| night, High | 393 / 599,974 | 396 / 618,187 | 394 / 618,187 | +1 / +18,213 |
+| night, Low | 258 / 325,112 | 262 / 335,609 | 262 / 334,548 | +4 / +9,436 |
+| day, Low | 251 / 324,860 | 254 / 335,405 | 259 / 323,457 | +8 / -1,403 |
+
+(Draw calls move by about 5 between runs; read them as a band, not a point.) Budgets: High 500 draws / 450k primitives, Low 250 draws.
+**Not all four are inside.** Day and sunset High are 5k to 7k primitives over 450k, night High is 168k over, and Low is 9 to 12 draws over 250 at night and by day. The Waterfront is only about 7k to 18k of that. Without it Bogaz is
+already over budget (447k, 450k, 600k; Low 258 and 251 draws), so the overshoot comes from the road, buildings, lights and shadow passes, not from the yali.
+The committed cb6994b3 JSON (344k day, 398k night, 250 Low) is lower than the without-Waterfront A/B above; that baseline JSON was not re-measured
+from a clean checkout of cb6994b3 in this pass, so how much of the gap is the shore rework and how much is round-1 drift is unknown. The Bogaz track
+is therefore not claimed to be inside the budget; closing it needs a city-side lane (night light and shadow cost), outside this lane's files.
+Change in this pass: the Waterfront LOD0 range went from 110 m to 80 m (Low 70 to 45 m) and LOD1 to 260 m (Low 170 m), which takes about 12k primitives
+off day and sunset High; night High and Low are unchanged within noise.
 Sea-side views from the road (`bogaz_landmarks`), draws / primitives before to after: day mosque 169 to 174 / 217,461 to 232,417,
 shore 47 to 50 / 161,309 to 182,871, bridge 60 to 62 / 177,126 to 193,312, quay 166 to 171 / 241,756 to 263,220; night Low mosque 149 to 152,
-shore 42 to 44, bridge 52 to 52, quay 147 to 150 draws. Frame times were not measured in this lane.
+shore 42 to 44, bridge 52 to 52, quay 147 to 150 draws. Those sea-side numbers come from the `bogaz_landmarks` scenario `COUNTS` line (not committed as JSON), taken before the LOD change above. Frame time in the chase view is 2.7 to 3.0 ms High, 2.3 to 4.0 ms Low.
 
 What the frames show (all looked at, before and after side by side):
 - Day far shore (`sheet_bogaz_shore_day`, `sheet_bogaz_quay_day`, `sheet_bogaz_day`): the salmon and white backdrop is a green and
