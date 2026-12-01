@@ -545,7 +545,9 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 			# Low: hard switches, so one car never draws two LODs. Rivals skip LOD0 (74-112k triangles; LOD1 is 20-28k).
 			# The player keeps LOD0 (its LOD1 loses the plate, the carbon and the round exhaust in the chase view).
 			# Every car takes its imported mesh LODs sooner (the player body 25k -> 12.5k at chase distance).
+			# Script switching: one LOD root per car, chosen from the car origin (engine ranges switch each mesh on its own centre).
 			lod.fade_margin_m = 0.0
+			lod.script_switch = true
 			lod.mesh_lod_bias = CAR_MESH_LOD_BIAS_LOW
 			if rival:
 				lod.min_lod = 1

@@ -22,6 +22,12 @@ const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 cop
 @export var fade_margin_m: float = 2.0  ## dithered fade band at the LOD1/LOD2/LOD3 switches, metres; 0 = hard switches everywhere (Low)
 @export_range(0, 1) var min_lod: int = 0  ## 1 (race on Low): LOD0 is never drawn, LOD1 covers the near range from 0 m
 @export_range(0.05, 1.0) var mesh_lod_bias: float = 1.0  ## lod_bias of every LOD's meshes: below 1 the engine picks their imported mesh LODs sooner (Low)
+## Script switching (race on Low): exactly one LOD root is visible at a time, picked from the camera's distance to the
+## car origin, with hysteresis_m against flicker at a boundary. Engine visibility ranges measure each mesh's own AABB
+## centre, so wheels, glass and body of one car switched at different distances: two LODs drew together for a few
+## metres (a rival in the band cost 97-115k primitives) and a part could vanish for a frame. No ranges are set then.
+@export var script_switch: bool = false
+@export_range(0.0, 5.0, 0.1) var hysteresis_m: float = 1.0
 @export var force_lod0: bool = false  ## player car and garage: LOD0 always, no distance switching
 @export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..3 forces that LOD
 @export var paint_colour: Color = CarMaterials.DEFAULT_PAINT
@@ -66,9 +72,33 @@ func _batch_lods() -> void:
 
 
 func _process(_delta: float) -> void:
-	_active = lod_for_distance(_distance_to_camera())
+	var prev: int = _active
 	if _forced_index() >= 0:
 		_active = _forced_index()
+	elif script_switch:
+		_active = _switched_lod(_distance_to_camera(), _active)
+	else:
+		_active = lod_for_distance(_distance_to_camera())
+	if script_switch and _active != prev:
+		_show_only(_active)
+
+
+## Script switching: the LOD for distance d given the LOD shown now. A switch happens only hysteresis_m past the
+## boundary, in either direction, so a car held at a boundary does not swap meshes every frame.
+func _switched_lod(d: float, current: int) -> int:
+	var want: int = lod_for_distance(d)
+	if want == current or _lod_root(current) == null:
+		return want
+	var nearer: int = lod_for_distance(maxf(d - hysteresis_m, 0.0))
+	var farther: int = lod_for_distance(d + hysteresis_m)
+	return current if (want > current and nearer == current) or (want < current and farther == current) else want
+
+
+## Script switching: the one LOD root that draws (the others are hidden with all their meshes and wheel batches).
+func _show_only(index: int) -> void:
+	for i: int in _lods.size():
+		if _lods[i] != null:
+			_lods[i].visible = i == index
 
 
 ## Race only: copies of LOD1 and LOD2 (shared meshes and materials) on the mirror-only layer, LOD0 and LOD1 on the
@@ -151,10 +181,13 @@ func lod_for_distance(d: float) -> int:
 	return 3
 
 
-## LOD indices a camera at distance d (metres) draws: visibility range widened by its margins (a fade band draws both
+## LODs a camera at distance d (metres) draws: visibility range widened by its margins (a fade band draws both
 ## sides of the switch). Measurement scenarios and tests read it.
 func lods_drawn_at(d: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
+	if script_switch and _forced_index() < 0:
+		out.append(_active)
+		return out
 	for i: int in _lods.size():
 		if _lods[i] == null or not _lods[i].visible:
 			continue
@@ -197,17 +230,19 @@ func _forced_index() -> int:
 ## Distance ranges per LOD (0 = no limit). A forced LOD is the only one drawn and has no range at all.
 func _apply_ranges() -> void:
 	var f: int = _forced_index()
+	if script_switch and f < 0:
+		_active = lod_for_distance(_distance_to_camera())  # never the stale LOD0 of before the switch was set (min_lod 1)
 	for i: int in _lods.size():
 		var lod: Node3D = _lods[i]
 		if lod == null:
 			continue
 		var forced: bool = f >= 0
-		lod.visible = i == f if forced else i >= min_lod
+		lod.visible = i == f if forced else (i == _active if script_switch else i >= min_lod)
 		var begin: float = 0.0 if i <= min_lod else (lod1_start_m if i == 1 else (lod2_start_m if i == 2 else lod3_start_m))
 		var end: float = lod1_start_m if i == 0 else (lod2_start_m if i == 1 else (lod3_start_m if i == 2 and _has_lod3() else 0.0))
 		# LOD0 -> LOD1 is a hard switch: a fade band draws both meshes, and LOD0 is 75-112k triangles (a rival in the band cost 97-115k)
 		var margin: float = fade_margin_m if i == 1 or (i == 2 and _has_lod3()) else 0.0
-		if forced:
+		if forced or script_switch:
 			begin = 0.0
 			end = 0.0
 			margin = 0.0
@@ -245,7 +280,7 @@ func _set_mirror_range(root: Node3D, shown: bool, begin: float, end: float) -> v
 
 
 func _distance_to_camera() -> float:
-	var cam: Camera3D = get_viewport().get_camera_3d()
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam == null:
 		return 0.0
 	return cam.global_position.distance_to(global_position)
