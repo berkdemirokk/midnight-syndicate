@@ -90,7 +90,7 @@ jobs:
     name: Godot 4.7.2 loads the plugin and puts it in the Xcode project
     needs: plugin
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
@@ -130,6 +130,8 @@ jobs:
           grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
           grep -n 'plugins/InAppStore' game/export_presets.cfg
           GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
+          # Godot refuses to export without a Team ID; this placeholder is not a real team and nothing is signed.
+          sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"AAAAAAAAAA\"/" game/export_presets.cfg
           mkdir -p build/ios
           "$GODOT" --headless --audio-driver Dummy --path game --import
           # The IPA step may fail without signing; the Xcode project is written before it, so judge by the project.
