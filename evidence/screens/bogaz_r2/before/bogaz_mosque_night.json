@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bogaz_mosque_night",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 216,
+    "draw_calls_min": 178,
+    "driver": "vulkan",
+    "fps": 646.155,
+    "frame_ms_avg": 1.548,
+    "frame_ms_p95": 1.731,
+    "frame_ms_p99": 1.836,
+    "frames": 60,
+    "objects": 216,
+    "os": "Windows",
+    "primitives": 347205,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 720.945,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/AppData/Local/Temp/claude/cfe28a340fbffd1f/fd2b5ff7-7d80-44dc-a655-bedd51528aa9/scratchpad/bogaz_lane/base/evidence/screens/bogaz_landmarks/bogaz_mosque_night.png",
+  "preset": "high",
+  "scenario": "bogaz_landmarks"
+}

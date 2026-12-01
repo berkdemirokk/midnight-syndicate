@@ -9,27 +9,43 @@ extends Node3D
 
 const SHADER: Shader = preload("res://world/istanbul_bogaz/bogaz_shore.gdshader")
 const X0: float = 652.0  ## water line of the far shore (FarScenery.SHORE_X is 640)
-const X1: float = 1185.0  ## back edge, in front of the FarScenery photo band at 1200
+const X1: float = 1188.0  ## back edge, in front of the FarScenery photo band at 1200
 const Z_HALF: float = 1000.0
-const TOP_M: float = 175.0
+const TOP_M: float = 238.0  ## above the photo band's 225 m, so no flat picture shows over the crest
 const SEED: int = 20261130
+## Albedo scale per hour: the day sun and sky lift an albedo about 2.7 times (terrain and roofs at their painted value blew out to white
+## in the round 2 capture), dusk and night light it far less, so those keep the full value.
+const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 1.2, "night": 1.0}
 const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
-const HAZE: Color = Color(0.42, 0.5, 0.6)
+const HAZE_BY_TOD: Dictionary = {  ## aerial perspective colour (linear): the far ridges turn toward this
+	"day": Color(0.5, 0.62, 0.78), "sunset": Color(0.55, 0.38, 0.34), "night": Color(0.025, 0.035, 0.07)}
 const MOSQUES: Array = [[-720.0, 0.13], [-430.0, 0.26], [-140.0, 0.18], [150.0, 0.31], [520.0, 0.15], [820.0, 0.24]]  ## z, depth fraction
-const PLASTER: Array = [  # linear colours: cream, ochre, rose, sage, sky, white, terracotta
-	Color(0.55, 0.49, 0.36), Color(0.55, 0.38, 0.17), Color(0.5, 0.27, 0.22), Color(0.36, 0.43, 0.31),
-	Color(0.34, 0.42, 0.5), Color(0.62, 0.6, 0.55), Color(0.5, 0.26, 0.15)]
-const YALI: Array = [Color(0.6, 0.5, 0.3), Color(0.5, 0.28, 0.25), Color(0.34, 0.44, 0.5), Color(0.38, 0.46, 0.34), Color(0.62, 0.58, 0.5)]
+## Wall plaster, linear colours, weighted by repetition: whitewash and cream dominate, ochre, grey and sage are accents, rose is rare.
+const PLASTER: Array = [
+	Color(0.5, 0.47, 0.4), Color(0.5, 0.47, 0.4), Color(0.45, 0.4, 0.3), Color(0.45, 0.4, 0.3), Color(0.42, 0.34, 0.22),
+	Color(0.35, 0.35, 0.33), Color(0.3, 0.34, 0.27), Color(0.3, 0.34, 0.38), Color(0.4, 0.28, 0.22), Color(0.55, 0.53, 0.48)]
+const YALI: Array = [Color(0.5, 0.38, 0.2), Color(0.42, 0.2, 0.17), Color(0.34, 0.38, 0.4), Color(0.5, 0.48, 0.4), Color(0.55, 0.52, 0.44)]
+## Roof tiles: weathered terracotta (most), brown-red, slate grey; flat grey concrete roofs cap the taller blocks.
+const TILES: Array = [Color(0.3, 0.13, 0.09), Color(0.26, 0.12, 0.08), Color(0.34, 0.17, 0.1), Color(0.2, 0.2, 0.21), Color(0.24, 0.1, 0.07)]
+const FLAT_ROOF: Color = Color(0.26, 0.26, 0.25)
+## Ground cover: dark pine, scrub, olive, dry grass, bare earth
+const GREENS: Array = [Color(0.035, 0.085, 0.03), Color(0.07, 0.13, 0.04), Color(0.12, 0.16, 0.05), Color(0.2, 0.19, 0.08), Color(0.16, 0.11, 0.06)]
 
 var stats: Dictionary = {}  ## counts for tests and the report
 var _noise := FastNoiseLite.new()
 var _clump := FastNoiseLite.new()
 var _tod: String = "day"
 var _low: bool = false
+var _haze: Color = HAZE_BY_TOD["day"]
+var _albedo_k: float = 0.5
+var _fog_off: bool = true  ## by day the scene fog bleached the shore pink-white: it carries its own haze then; at dusk and night the warm or dark fog helps
 
 
 func _ready() -> void:
 	_tod = _find_tod()
+	_haze = HAZE_BY_TOD.get(_tod, HAZE_BY_TOD["day"])
+	_albedo_k = float(ALBEDO_BY_TOD.get(_tod, 0.5))
+	_fog_off = _tod == "day"
 	_low = Settings.get_preset_id() == "low"
 	_noise.seed = SEED
 	_noise.frequency = 0.01
@@ -54,6 +70,12 @@ func _find_tod() -> String:
 	return "day"
 
 
+## Share of the aerial-perspective colour at depth fraction u (0 at the water line, 1 at the back ridge): the near houses
+## keep their own colour, each ridge behind turns bluer and paler.
+func _haze_k(u: float) -> float:
+	return 0.08 + 0.64 * pow(u, 1.1)
+
+
 func _night() -> float:
 	return float(NIGHT_GLOW.get(_tod, 0.0))
 
@@ -75,7 +97,6 @@ func _build_terrain() -> void:
 	var nz: int = 100
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var green := Color(0.13, 0.19, 0.08)
 	var rock := Color(0.22, 0.2, 0.15)
 	var grid: Array = []
 	for i: int in nx + 1:
@@ -94,14 +115,21 @@ func _build_terrain() -> void:
 			for tri: Array in [[p00, p01, p10], [p10, p01, p11]]:
 				for p: Vector3 in [tri[0], tri[2], tri[1]]:
 					var u: float = clampf((p.x - X0) / (X1 - X0), 0.0, 1.0)
-					var slope_rock: float = clampf(absf(_noise.get_noise_2d(p.x * 0.3, p.z * 0.3)) * 2.0, 0.0, 1.0)
-					var c: Color = green.lerp(rock, slope_rock * 0.5).lerp(HAZE * 0.55, 0.08 + 0.4 * pow(u, 1.4))
+					var patch: float = (_noise.get_noise_2d(p.x * 0.55, p.z * 0.55) + 1.0) * 0.5  # scrub, pine and dry-grass patches
+					var fine: float = (_clump.get_noise_2d(p.x * 2.3, p.z * 2.3) + 1.0) * 0.5
+					var gi: float = clampf(patch * 3.2 + (fine - 0.5) * 1.1, 0.0, float(GREENS.size() - 1) - 0.001)
+					var c: Color = (GREENS[int(gi)] as Color).lerp(GREENS[int(gi) + 1], gi - floorf(gi))
+					var steep: float = clampf(absf(_noise.get_noise_2d(p.x * 0.3, p.z * 0.3)) * 2.2, 0.0, 1.0)
+					c = c.lerp(rock, steep * 0.45)
+					c = c.lerp(_haze * 0.7, _haze_k(u) * (1.0 + 0.35 * (1.0 - patch) * smoothstep(0.1, 0.5, u)))  # gullies hold a little more mist
 					st.set_color(c)
 					st.add_vertex(p)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0
+	mat.disable_fog = _fog_off  # own aerial perspective in the vertex colours
+	mat.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
 	var mi := MeshInstance3D.new()
 	mi.name = "FarHills"
 	mi.mesh = st.commit()
@@ -130,18 +158,19 @@ func _near_mosque(at: Vector3, spots: Array[Transform3D]) -> bool:
 func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void:
 	var walls: Array = []  # [xf, colour, custom]
 	var roofs: Array = []
+	var flats: Array = []
 	# waterfront: a row of yali on stone plinths, gaps for jetties
 	var z: float = -Z_HALF + 20.0
 	while z < Z_HALF - 20.0:
-		var w: float = rng.randf_range(16.0, 30.0)
+		var w: float = rng.randf_range(11.0, 22.0)
 		if rng.randf() < 0.14:
 			z += rng.randf_range(20.0, 50.0)
 			continue
 		var x: float = X0 + rng.randf_range(4.0, 8.0)
-		var h: float = rng.randf_range(6.5, 9.5)
-		var d: float = rng.randf_range(8.0, 11.0)
+		var h: float = rng.randf_range(6.0, 8.5)
+		var d: float = rng.randf_range(7.0, 9.5)
 		var yaw: float = PI * 0.5 + rng.randf_range(-0.05, 0.05)
-		_add_house(walls, roofs, rng, Vector3(x, 0.0, z + w * 0.5), yaw, w, h, d, YALI[rng.randi() % YALI.size()], 1.3, 0.35, true)
+		_add_house(walls, roofs, flats, rng, Vector3(x, 0.0, z + w * 0.5), yaw, w, h, d, YALI[rng.randi() % YALI.size()], 1.3, 0.35, true)
 		z += w + rng.randf_range(0.5, 3.0)
 	# terraced village: grid candidates, density falls with depth and breaks up in clumps
 	var step_x: float = 15.0 if not _low else 22.0
@@ -157,30 +186,39 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 			var dens: float = (0.95 - 1.05 * u) * smoothstep(0.32, 0.6, clump + 0.18 * (1.0 - u))
 			if rng.randf() < dens and not _near_mosque(at, spots):
 				var floors: float = rng.randf_range(2.0, 4.6) if u < 0.3 else rng.randf_range(1.8, 3.6)
-				var w: float = rng.randf_range(9.0, 16.0)
-				var d: float = rng.randf_range(8.0, 11.5)
+				var w: float = rng.randf_range(7.0, 12.5)
+				var d: float = rng.randf_range(6.5, 9.5)
 				var yaw: float = PI * 0.5 + rng.randf_range(-0.35, 0.35)
-				_add_house(walls, roofs, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.7 + 0.2 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
+				_add_house(walls, roofs, flats, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.7 + 0.2 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
 			zc += step_z
 		x_cur += step_x
 	_commit_boxes("FarHouses", _box_mesh(), walls, true)
 	_commit_boxes("FarRoofs", _gable_mesh(), roofs, false)
+	_commit_boxes("FarFlatRoofs", _box_mesh(), flats, false)
 	stats["houses"] = walls.size()
 
 
-func _add_house(walls: Array, roofs: Array, rng: RandomNumberGenerator, at: Vector3, yaw: float, w: float, h: float, d: float, plaster: Color, tone: float, lit: float, plinth: bool) -> void:
+func _add_house(walls: Array, roofs: Array, flats: Array, rng: RandomNumberGenerator, at: Vector3, yaw: float, w: float, h: float, d: float, plaster: Color, tone: float, lit: float, plinth: bool) -> void:
 	var g: float = height_at(at.x, at.z)
 	var gx: float = absf(height_at(at.x + d, at.z) - height_at(at.x - d, at.z)) * 0.5
 	var sink: float = 2.0 + gx
 	var origin := Vector3(at.x, g - sink, at.z)
 	var basis := Basis(Vector3.UP, yaw)
+	var hz: float = _haze_k(clampf((at.x - X0) / (X1 - X0), 0.0, 1.0))
 	var custom := Color(sink, lit, rng.randf() * 5.0, 0.0)
-	walls.append([Transform3D(basis.scaled(Vector3(d, h + sink, w)), origin), plaster * tone, custom])  # facing the water along -X
-	var tile: Color = Color(0.3, 0.15, 0.11) * rng.randf_range(0.75, 1.1) if rng.randf() < 0.75 else Color(0.17, 0.17, 0.19)
-	var rise: float = rng.randf_range(2.2, 3.6)
-	roofs.append([Transform3D(basis.scaled(Vector3(d + 1.2, rise, w + 1.2)), Vector3(at.x, g + h, at.z)), tile, Color(0, 0, 0, 0)])
+	walls.append([Transform3D(basis.scaled(Vector3(d, h + sink, w)), origin), (plaster * tone).lerp(_haze * 0.8, hz), custom])  # facing the water along -X
+	var tile: Color = (TILES[rng.randi() % TILES.size()] as Color) * rng.randf_range(0.8, 1.15)
+	tile = tile.lerp(_haze * 0.7, hz)
+	if not plinth and h > 8.0 and rng.randf() < 0.35:  # taller blocks get a flat grey roof
+		flats.append([Transform3D(basis.scaled(Vector3(d + 0.5, 0.7, w + 0.5)), Vector3(at.x, g + h, at.z)), FLAT_ROOF.lerp(_haze * 0.7, hz), Color(0, 0, 0, 0)])
+	else:
+		var rise: float = rng.randf_range(1.9, 3.1)
+		var rb: Basis = basis.scaled(Vector3(d + 0.5, rise, w + 0.5))
+		if not plinth and rng.randf() < 0.35:  # ridge across: the gable end faces the water
+			rb = Basis(Vector3.UP, yaw + PI * 0.5).scaled(Vector3(w + 0.5, rise, d + 0.5))
+		roofs.append([Transform3D(rb, Vector3(at.x, g + h, at.z)), tile, Color(0, 0, 0, 0)])
 	if plinth:
-		walls.append([Transform3D(basis.scaled(Vector3(d + 1.0, 1.4 + sink, w + 1.0)), origin), Color(0.26, 0.24, 0.2), Color(sink, 0.0, 0.0, 0.0)])
+		walls.append([Transform3D(basis.scaled(Vector3(d + 1.0, 1.4 + sink, w + 1.0)), origin), Color(0.26, 0.24, 0.2).lerp(_haze * 0.8, hz), Color(sink, 0.0, 0.0, 0.0)])
 
 
 func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: bool) -> void:
@@ -205,12 +243,19 @@ func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: boo
 	if wall_shader:
 		var sm := ShaderMaterial.new()
 		sm.shader = SHADER
+		if _fog_off:
+			var day_shader := Shader.new()
+			day_shader.code = SHADER.code.replace("// FOG_MARKER", "render_mode fog_disabled;")
+			sm.shader = day_shader
 		sm.set_shader_parameter("night", _night())
+		sm.set_shader_parameter("albedo_k", _albedo_k)
 		mmi.material_override = sm
 	else:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.9
+		m.disable_fog = _fog_off
+		m.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
 		mmi.material_override = m
 	add_child(mmi)
 
@@ -266,9 +311,9 @@ func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void
 		var s: float = rng.randf_range(0.8, 1.5)
 		var g: float = rng.randf_range(0.7, 1.15)
 		if rng.randf() < 0.3:  # cypress: tall dark cone
-			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 2.4, s * 15.0, s * 2.4)), at), Color(0.05, 0.1, 0.05) * g, Color()])
+			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 2.4, s * 15.0, s * 2.4)), at), (Color(0.04, 0.09, 0.04) * g).lerp(_haze * 0.6, _haze_k(u)), Color()])
 		else:  # pine / plane crown: a flattened green mass
-			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 9.0, s * 8.0, s * 9.0)), at + Vector3(0, 2.0, 0)), Color(0.1, 0.18, 0.07) * g, Color()])
+			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 9.0, s * 8.0, s * 9.0)), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 1.05 * g).lerp(_haze * 0.6, _haze_k(u)), Color()])
 	_commit_boxes("FarCypress", _cone_mesh(), cones, false)
 	_commit_boxes("FarCrowns", _blob_mesh(), blobs, false)
 	stats["trees"] = cones.size() + blobs.size()
@@ -312,7 +357,7 @@ func _blob_mesh() -> Mesh:
 func _build_mosques(spots: Array[Transform3D]) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var stone := Color(0.55, 0.52, 0.45)
+	var stone := Color(0.6, 0.57, 0.5)
 	var lead := Color(0.3, 0.33, 0.37)
 	_prism(st, Vector3(0, 0, 0), 11.0, 11.0, 14.0, stone)  # prayer hall, 22 m square, 14 m tall
 	_dome(st, Vector3(0, 14.0, 0), 9.5, lead)
@@ -323,17 +368,10 @@ func _build_mosques(spots: Array[Transform3D]) -> void:
 		_cone(st, c + Vector3(0, 36.0, 0), 1.9, 8.0, lead)
 	st.generate_normals()
 	var mesh := st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9
-	for i: int in spots.size():
-		var mi := MeshInstance3D.new()
-		mi.name = "FarMosque%d" % i
-		mi.mesh = mesh
-		mi.material_override = mat
-		mi.transform = spots[i]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
+	var items: Array = []
+	for t: Transform3D in spots:
+		items.append([t, Color.WHITE, Color()])
+	_commit_boxes("FarMosques", mesh, items, false)  # one draw for all six
 	stats["mosques"] = spots.size()
 
 

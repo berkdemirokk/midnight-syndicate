@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_shore.gd" id="2_shore"]
+[ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_waterfront.gd" id="3_waterfront"]
 
 [node name="IstanbulBogaz" type="Node3D"]
 script = ExtResource("1_builder")
@@ -42,3 +43,6 @@ prop_far_end_m = 200.0
 
 [node name="FarShore" type="Node3D" parent="."]
 script = ExtResource("2_shore")
+
+[node name="Waterfront" type="Node3D" parent="."]
+script = ExtResource("3_waterfront")

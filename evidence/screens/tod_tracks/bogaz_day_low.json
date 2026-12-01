@@ -8,26 +8,26 @@
   "name": "bogaz_day_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 248,
-    "draw_calls_min": 244,
+    "draw_calls": 259,
+    "draw_calls_min": 250,
     "driver": "vulkan",
-    "fps": 425.556,
-    "frame_ms_avg": 2.35,
-    "frame_ms_p95": 2.999,
-    "frame_ms_p99": 4.06,
+    "fps": 296.34,
+    "frame_ms_avg": 3.375,
+    "frame_ms_p95": 4.73,
+    "frame_ms_p99": 4.811,
     "frames": 60,
-    "objects": 18450,
+    "objects": 18559,
     "os": "Windows",
-    "primitives": 291470,
+    "primitives": 323457,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 514.121,
+    "video_mem_mb": 378.655,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/bogaz_day_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-13/evidence/screens/tod_tracks/bogaz_day_low.png",
   "preset": "low",
   "scenario": "tod_tracks"
 }

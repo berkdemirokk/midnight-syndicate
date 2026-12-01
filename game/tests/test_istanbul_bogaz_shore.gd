@@ -41,6 +41,33 @@ func test_shore_builds_layers_and_stays_in_budget() -> void:
 	shore.free()
 
 
+class FakeConfig extends RefCounted:
+	var time_of_day: String = "day"
+
+
+class FakeRace extends Node3D:
+	var config := FakeConfig.new()
+
+
+## By day the shore carries its own haze (scene fog off, albedo scaled down); at sunset and night the scene fog stays and the albedo is full.
+func test_fog_and_albedo_follow_the_hour() -> void:
+	for tod: String in ["day", "sunset", "night"]:
+		var race := FakeRace.new()
+		race.config.time_of_day = tod
+		add(race)
+		var shore := BogazShore.new()
+		race.add_child(shore)
+		await frames(2)
+		var hills: MeshInstance3D = shore.get_node("FarHills") as MeshInstance3D
+		var mat: StandardMaterial3D = hills.material_override as StandardMaterial3D
+		check(mat.disable_fog == (tod == "day"), "%s: terrain fog switch" % tod)
+		check_range(mat.albedo_color.r, float(BogazShore.ALBEDO_BY_TOD[tod]) - 0.001, float(BogazShore.ALBEDO_BY_TOD[tod]) + 0.001, "%s: terrain albedo scale" % tod)
+		var houses: GeometryInstance3D = shore.get_node("FarHouses") as GeometryInstance3D
+		var code: String = ((houses.material_override as ShaderMaterial).shader as Shader).code
+		check(code.contains("render_mode fog_disabled;") == (tod == "day"), "%s: house shader fog mode" % tod)
+		race.free()
+
+
 func test_unit_meshes_face_outward() -> void:
 	var shore := BogazShore.new()
 	for pair: Array in [[shore._box_mesh(), Vector3(0.0, 0.5, 0.0)], [shore._gable_mesh(), Vector3(0.0, 0.3, 0.0)], [shore._cone_mesh(), Vector3(0.0, 0.3, 0.0)]]:

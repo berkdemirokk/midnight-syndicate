@@ -1,33 +1,33 @@
 {
   "image_size": [
-    2868,
-    1320
+    1920,
+    1061
   ],
-  "luma_max": 0.99,
+  "luma_max": 0.993,
   "luma_min": 0.0,
   "name": "bogaz_sunset",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 337,
-    "draw_calls_min": 328,
+    "draw_calls": 359,
+    "draw_calls_min": 339,
     "driver": "vulkan",
-    "fps": 201.14,
-    "frame_ms_avg": 4.972,
-    "frame_ms_p95": 6.23,
-    "frame_ms_p99": 7.008,
+    "fps": 347.568,
+    "frame_ms_avg": 2.877,
+    "frame_ms_p95": 3.497,
+    "frame_ms_p99": 4.092,
     "frames": 60,
-    "objects": 17098,
+    "objects": 18659,
     "os": "Windows",
-    "primitives": 343742,
+    "primitives": 456997,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 1031.797,
+    "video_mem_mb": 777.875,
     "viewport_size": [
-      2868,
-      1320
+      1920,
+      1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/bogaz_sunset.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-13/evidence/screens/tod_tracks/bogaz_sunset.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }
