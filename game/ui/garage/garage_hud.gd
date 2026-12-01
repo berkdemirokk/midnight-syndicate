@@ -102,6 +102,7 @@ var _views: Dictionary = {}
 var _cards: Dictionary = {}  ## car id -> {button, state}
 var _strip_ids: Array[String] = []
 var _strip_row: HBoxContainer
+var _strip_scroll: ScrollContainer
 var _msg: Label
 var _msg_tw: Tween = null
 var _shake_tw: Tween = null
@@ -223,6 +224,11 @@ func build() -> void:
 
 # --- layout ------------------------------------------------------------------
 
+## Multiplier that turns the white thumbnail body to the paint's hue; value lifted so dark paints do not go black.
+static func _paint_tint(paint: Color) -> Color:
+	return Color.from_hsv(paint.h, minf(paint.s * 0.9, 0.9), 1.0)
+
+
 ## Graphite gradients behind the left column and the collection strip: type stays readable over the bright city view.
 func _build_scrims() -> void:
 	for side: String in ["left", "bottom"]:
@@ -261,7 +267,7 @@ func _section(key: String, px: int) -> HBoxContainer:
 	return row
 
 func _bar_h() -> float:
-	return maxf(TOP_BAR_H, MSTheme.button_h())
+	return maxf(maxf(TOP_BAR_H, MSTheme.button_h()), MSTheme.px(TOUCH_H) if MSTheme.phone else 0.0)  # phone: the camera tabs are 132 px touch targets
 
 
 func _touch_h() -> float:
@@ -305,15 +311,23 @@ func _build_top_bar(ins: Vector4) -> void:
 	views.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	views.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for v: String in VIEWS:
-		var b: Button = _button(VIEW_KEYS[v], Vector2(0.0, _bar_h()))
+		var b: Button = _button(VIEW_KEYS[v], Vector2(MSTheme.px(TOUCH_H) if MSTheme.phone else 0.0, _bar_h()))
 		b.theme_type_variation = &"GhostButton"
 		b.add_theme_font_override("font", MSTheme.font("tracked"))
-		b.add_theme_font_size_override("font_size", MSTheme.px(15))
+		b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(15)))
 		var view: String = v
 		b.pressed.connect(func() -> void: view_pressed.emit(view))
 		views.add_child(b)
 		_views[v] = b
-	bar.add_child(views)  # quiet text row: the studio is dark, no plate needed
+	if MSTheme.phone:  # bare 10 pt text over the city photo was unreadable: a plate, 11 pt type
+		var plate: PanelContainer = _plate(views, "ViewsPlate")
+		var sb: StyleBoxFlat = plate.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		sb.set_content_margin_all(2.0)
+		plate.add_theme_stylebox_override("panel", sb)
+		views.add_theme_constant_override("separation", 0)
+		bar.add_child(plate)
+	else:
+		bar.add_child(views)  # quiet text row: the studio is dark, no plate needed
 	bar.add_child(_spacer())
 
 
@@ -501,6 +515,8 @@ func _build_strip(ins: Vector4) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	row.add_child(scroll)
+	_strip_scroll = scroll
+	scroll.resized.connect(_fit_cards)
 	_strip_row = HBoxContainer.new()
 	_strip_row.name = "Cards"
 	_strip_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
@@ -509,6 +525,31 @@ func _build_strip(ins: Vector4) -> void:
 		_strip_card(id)
 	_car_next = _arrow(">", "CarNext", 1)
 	row.add_child(_car_next)
+
+
+## Whole cards only: the strip shows n cards that share its width, so none is cut mid-word at the arrow button.
+func _fit_cards() -> void:
+	var sep: float = float(MSTheme.GRID_PX)
+	var min_w: float = _card_min_w()
+	var w: float = _strip_scroll.size.x
+	if w < min_w:
+		return
+	var n: int = maxi(1, int((w + sep) / (min_w + sep)))
+	var cw: float = (w - sep * float(n - 1)) / float(n)
+	for id: String in _strip_ids:
+		((_cards[id] as Dictionary)["button"] as Button).custom_minimum_size.x = cw
+	_show_current_card.call_deferred()
+
+
+func _card_min_w() -> float:
+	return MSTheme.px(CARD_W) * (0.85 if MSTheme.phone else 1.0)
+
+
+## Scrolls the strip so the shown car's card is in view.
+func _show_current_card() -> void:
+	var id: String = str(_state.get("car_id", ""))
+	if _cards.has(id) and _strip_scroll != null:
+		_strip_scroll.ensure_control_visible((_cards[id] as Dictionary)["button"] as Control)
 
 
 func _card_h() -> float:
@@ -531,7 +572,7 @@ func _strip_card(id: String) -> void:
 	var spec: CarSpec = _spec_of(id)
 	var b := Button.new()
 	b.name = "Card_" + id
-	b.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else MSTheme.px(CARD_W) * 0.85, _card_h())
+	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
 	var thumb_path: String = THUMB_DIR + id + ".png"
@@ -1234,10 +1275,14 @@ func _refresh_strip(state: Dictionary) -> void:
 		b.add_theme_stylebox_override("normal", _card_style(current, false))
 		b.add_theme_stylebox_override("hover", _card_style(current, true))
 		b.add_theme_stylebox_override("pressed", _card_style(current, true))
+		var thumb: Control = b.get_node_or_null("Thumb") as Control
+		if thumb != null:  # the thumbnail is the maker's livery: a car the player repainted shows its paint
+			thumb.modulate = _paint_tint(BrandPaint.for_car(id)) if GameState.has_chosen_paint(id) else Color.WHITE
 		var status: Array = _status(id, true)
 		var lab: Label = c["state"]
 		lab.text = str(status[0])
 		lab.add_theme_color_override("font_color", status[1] as Color)
+	_show_current_card.call_deferred()
 
 
 ## [text, colour] for the chip (long: LOCKED with the rep needed) or a card (short: LOCKED). Real data only.

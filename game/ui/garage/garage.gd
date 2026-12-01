@@ -334,7 +334,7 @@ func _build_probe() -> void:
 	_probe.name = "StudioProbe"
 	_probe.position = Vector3(0.0, 3.0, 0.0)
 	_probe.size = Vector3(26.0, 8.0, 26.0)
-	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT & ~CarLod.MIRROR_LAYER_BIT  # strips and wash in the probe, not the floor or the mirror-only car copy
+	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT & ~CarLod.MIRROR_LAYER_BIT & ~CarLod.DETAIL_LAYER_BIT  # the car itself stays out: its own box-projected copy in the paint drew the sawtooth band along the sill and blotches on the door; strips and wash in the probe, not the floor or the mirror-only car copy
 	_probe.box_projection = true
 	_probe.intensity = PROBE_INTENSITY
 	_probe.update_mode = ReflectionProbe.UPDATE_ONCE

@@ -235,7 +235,7 @@ const DICT: Dictionary = {
 	"garage.price": {"tr": "FİYAT", "en": "PRICE"},
 	"garage.view_front": {"tr": "ÖN", "en": "FRONT"},
 	"garage.view_side": {"tr": "YAN", "en": "SIDE"},
-	"garage.view_rear": {"tr": "ARKA ÜÇ ÇEYREK", "en": "REAR 3/4"},
+	"garage.view_rear": {"tr": "ARKA 3/4", "en": "REAR 3/4"},
 	"garage.view_overview": {"tr": "GENEL", "en": "OVERVIEW"},
 	"garage.max_reached": {"tr": "EN YÜKSEK SEVİYE", "en": "MAX LEVEL REACHED"},
 	"garage.upgraded": {"tr": "YÜKSELTİLDİ", "en": "UPGRADED"},
