@@ -11,10 +11,10 @@
     "draw_calls": 219,
     "draw_calls_min": 219,
     "driver": "vulkan",
-    "fps": 523.382,
-    "frame_ms_avg": 1.911,
-    "frame_ms_p95": 1.934,
-    "frame_ms_p99": 2.014,
+    "fps": 523.949,
+    "frame_ms_avg": 1.909,
+    "frame_ms_p95": 1.924,
+    "frame_ms_p99": 2.005,
     "frames": 60,
     "objects": 451,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1179
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-5/evidence/screens/garage_r2/garage_2556x1179.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-11/evidence/screens/garage_r2/garage_2556x1179.png",
   "preset": "high",
   "scenario": "garage_r2"
 }

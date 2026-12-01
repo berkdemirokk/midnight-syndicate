@@ -289,7 +289,10 @@ func _build_top_bar(ins: Vector4) -> void:
 	bar.add_theme_constant_override("separation", MSTheme.GRID_PX * 3)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top: float = _top_y(ins)
-	_place(bar, 0.0, 0.0, 1.0, 0.0, ins.x + MARGIN_PX, top, -(ins.z + MARGIN_PX), top + _bar_h())
+	var bar_right: float = ins.z + MARGIN_PX
+	if MSTheme.phone:  # the phone panel starts at the top margin: the view labels must end before its plate, not run under it
+		bar_right += MSTheme.px(panel_w() + PANEL_PAD_PX + PANEL_GAP_PX)
+	_place(bar, 0.0, 0.0, 1.0, 0.0, ins.x + MARGIN_PX, top, -bar_right, top + _bar_h())
 
 	var logo := Logotype.new(0.42 * MSTheme.k(), true)
 	logo.name = "Logo"
