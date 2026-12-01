@@ -697,3 +697,16 @@ Directive: "STREET EMPIRE - FINAL AAA DELIVERY SPRINT" (replaces the earlier sto
 - Far Ortakoy shore: houses sit on a visible hill at every hour (flat box normals, own haze at sunset, roofs on bodies). Photo tree cards edge-on to the camera are cut at card_face < 0.15 (hard cut, no dither), so the magenta vertical streak in the erguvan tree is gone.
 - Store frame 01 re-shot for TR and EN (HUD 50.04, kestrel_vanta, High): streak gone in the re-shot frame, not reproduced frame-exact before the fix. Open: dark crown blobs on the upper hill read flat at sunset; cypress spikes thin.
 - Tests: full suite 828 tests, 0 failed. Evidence: evidence/screens/r5_hillside/ (before/after sheets predate the dither-to-hard-cut change; the store frame is after it).
+
+## Session 20 - overnight final sprint, closing summary (2026-12-01)
+Lead Opus 5.5, Sonnet lane workers, every lane built, reviewed by an independent agent, then fixed. Desktop numbers only (RTX 5060 Ti); iPhone NOT RUN.
+- Round 3 (merged 3230e15e): native 1080p reel with the player leading, EN `51%`, city map and garage layout, Galata skyline tower and tram, Bogaz bridge lights, far mosque, day grade without clipped walls, softer night mirror, perf diagnosis (user:// error only with APPDATA unset; same-commit cold compiles 225 to 100, -56 %).
+- Owner report "o kırık hep var oynanışta": the rain-on-lens drops bent kerbs and cobbles; removed from races (750ff88f). Kerb geometry sweep of 4 tracks found no folds (63237aa4, `test_kerb_geometry`).
+- Round 4 (merged 3dfbed50): Maslak/City sunset golden hour, City night Low patch gone, night sky less violet, garage sill sawtooth (probe box projection off), 132 px garage camera tabs, Galata start traced (no crash).
+- R5 (merged d4020e71): Ortakoy hillside houses grounded, magenta tree-card streak removed, store frame 01 re-shot.
+- Career bot, fresh profile: a7076e96 52 races 0 blocked 0 stuck 0 teleports; 3dfbed50 65 races, 4 districts, 0 blocked, 2 stuck, 0 teleports, 0 errors (`evidence/playthrough/career_bot_head.json`).
+- Independent quality gate: 53/100 on 3230e15e, 55/100 on 3dfbed50 (reviewers plus skeptics); target 90 not met. Not re-scored after d4020e71.
+- Tests on d4020e71: 828, 0 failed; manifest 942 records, 0 failing.
+- Builds from d4020e71 (not in git): `final_build/STREET_EMPIRE_FINAL_WIN64.zip` 438 650 761 bytes SHA256 f35e92f43e03f7e647e369039a213a4a77055aec0d031b54320f7941427ec3c0; iOS dry export 47 files, preset restored. Video `docs/release/STREET_EMPIRE_gameplay_60s.mp4` SHA256 d05b34a2de4c5e6623dd94d46499e5765e10b3a5b9589536fc25fb622fddd41b (recorded on 3dfbed50).
+- Reports: FINAL_RELEASE_REPORT.md, QUALITY_GATE_REPORT.md, MASTER_CHECKLIST.md, BLOCKERS.md (B21 closed, B23 added), docs/release/APP_STORE_READINESS.md.
+- Open for the owner: iPhone test (B2), Team ID and iOS tag (B7), trademark search (B18), garage reference images (B19), boss balance (B20), budget counter (B23), store screenshot approval, App Store Connect answers.

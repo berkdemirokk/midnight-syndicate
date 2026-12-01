@@ -2,7 +2,7 @@
 
 **Status values:** PASS, FAIL, BLOCKED (needs the owner or outside access), NOT RUN.
 
-**Last update:** 2026-12-01, build `3dfbed50` (round 4 merged). Desktop numbers come from Windows 11 with an RTX 5060 Ti and are never iPhone numbers.
+**Last update:** 2026-12-01, build `d4020e71` (round 4 and the Ortakoy hillside fix merged). Desktop numbers come from Windows 11 with an RTX 5060 Ti and are never iPhone numbers.
 
 ## Quality gate
 | Item | Status | Evidence |
@@ -57,14 +57,14 @@
 | Bogaz night Low road | FAIL | orange-brown sheet |
 | City and Maslak sunset distinct from night | PASS | `sbs_maslak_high.jpg`, `sbs_city_low.jpg` |
 | Kerbs and road edges free of folds | PASS | `test_kerb_geometry`; the bending was the rain-on-lens effect, removed from races |
-| Ortakoy hillside grounded in store frame 01 | FAIL | floating houses and a magenta tree streak (fix lane running) |
+| Ortakoy hillside grounded in store frame 01 | PASS | `evidence/screens/r5_hillside/`, frame 01 re-shot TR/EN |
 | Galata tower, tram and Bogaz bridge visible in race | PASS | round 3 lane `landmarks`, `06_galata_sunset.png` |
 | Neon Wharf reads as a port | FAIL | reviewer: no port read in the chase frame |
 
 ## Performance and stability
 | Item | Status | Evidence |
 |---|---|---|
-| Logic suite | PASS | 827 tests, 0 failed on `3dfbed50` (`evidence/test_results.json`) |
+| Logic suite | PASS | 828 tests, 0 failed on `d4020e71` (`evidence/test_results.json`) |
 | Post-GO hitches −95 % | FAIL (−56 %) | `docs/design/HITCHES.md` round 3, same-commit cold runs |
 | Draw and primitive budgets | PASS per frame / FAIL total peak | `GRAPHICS_BENCHMARK.md`, counter choice open |
 | 60/30 FPS modes, dynamic resolution | PASS (desktop) | `test_perf_modes`, `GRAPHICS_BENCHMARK.md` |
@@ -73,7 +73,7 @@
 ## Release
 | Item | Status | Evidence |
 |---|---|---|
-| Windows package | PASS (built, pack smoke-tested) | `final_build/STREET_EMPIRE_FINAL_WIN64.zip`, 438 649 783 bytes, SHA256 `0fbb6a60359925f4a09eef5a2090db3b4d129683bcd9026323cb036d0b3a5670`, from `3dfbed50`. The exe itself is blocked by Smart App Control on the dev PC (B9) |
+| Windows package | PASS (built, pack smoke-tested) | `final_build/STREET_EMPIRE_FINAL_WIN64.zip`, 438 650 761 bytes, SHA256 `f35e92f43e03f7e647e369039a213a4a77055aec0d031b54320f7941427ec3c0`, from `d4020e71`. The exe itself is blocked by Smart App Control on the dev PC (B9) |
 | iOS export (dry) | PASS | `final_build/ios/StreetEmpire.xcodeproj` (47 files), temporary Team ID reverted, nothing signed or uploaded |
 | 60 s gameplay video | PASS (with limits) | `docs/release/STREET_EMPIRE_gameplay_60s.mp4` (1080p30, 60 s, no traffic, re-recorded on `3dfbed50` without lens drops, SHA256 `d05b34a2...d41b`), not in git |
 | iOS cloud build, signing, TestFlight | BLOCKED | owner tag, Team ID (B7), App Store Connect |

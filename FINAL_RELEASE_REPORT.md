@@ -1,18 +1,18 @@
 # STREET EMPIRE: final release report
 
-**Date:** 2026-12-01. **Branch:** `claude/street-empire-final-completion-2cf624` (PR #11). **Source commit of the builds:** `3dfbed50`.
+**Date:** 2026-12-01. **Branch:** `claude/street-empire-final-completion-2cf624` (PR #11). **Source commit of the builds:** `d4020e71`.
 **Machine for every number:** Windows 11, NVIDIA RTX 5060 Ti 8 GB. **No number here is an iPhone number.** No iPhone test has been run (B2).
 
 ## Verdict
 
-**Not App Store ready, and not at the 90/100 quality target.** Independent score: **55/100** (three reviewers, then one skeptic per area who tried to refute each point; `QUALITY_GATE_REPORT.md`). The game builds, runs, finishes its whole career on a fresh profile with a bot, and passes 827 automated tests. What keeps it from shipping: the city does not look photoreal, there is no device evidence, and the owner-only release steps (signing, Team ID, trademark search, App Store Connect) are not done.
+**Not App Store ready, and not at the 90/100 quality target.** Independent score: **55/100** on `3dfbed50`, before the Ortakoy hillside fix (not re-scored after it) (three reviewers, then one skeptic per area who tried to refute each point; `QUALITY_GATE_REPORT.md`). The game builds, runs, finishes its whole career on a fresh profile with a bot, and passes 828 automated tests. What keeps it from shipping: the city does not look photoreal, there is no device evidence, and the owner-only release steps (signing, Team ID, trademark search, App Store Connect) are not done.
 
 ## Deliverables
 
 | Item | Where | Size | SHA256 |
 |---|---|---|---|
-| Windows build (zip, exe with embedded pack, README_FIRST) | `C:\Users\berk\car race\.claude\worktrees\final_build\STREET_EMPIRE_FINAL_WIN64.zip` (not in git) | 438 649 783 bytes | `0fbb6a60359925f4a09eef5a2090db3b4d129683bcd9026323cb036d0b3a5670` |
-| `StreetEmpire.exe` inside the zip | `final_build\win64\StreetEmpire.exe` | 604 671 312 bytes | `d18c6a7af7d361a4675c3861132c174c79c05e4362186cc406f6cef80d97906e` |
+| Windows build (zip, exe with embedded pack, README_FIRST) | `C:\Users\berk\car race\.claude\worktrees\final_build\STREET_EMPIRE_FINAL_WIN64.zip` (not in git) | 438 650 761 bytes | `f35e92f43e03f7e647e369039a213a4a77055aec0d031b54320f7941427ec3c0` |
+| `StreetEmpire.exe` inside the zip | `final_build\win64\StreetEmpire.exe` | 604 677 320 bytes | `413c56685c00e4187172ee061d6d47da3da01196f66d44e517a017fb1932b58f` |
 | iOS export (dry, Xcode project, unsigned) | `final_build\ios\StreetEmpire.xcodeproj` + pack, 47 files, about 840 MB (not in git) | | made with a temporary Team ID, preset restored; nothing signed or uploaded |
 | 60 s gameplay video, 1080p30 | `docs/release/STREET_EMPIRE_gameplay_60s.mp4` (not in git) | 74 514 676 bytes | `d05b34a2de4c5e6623dd94d46499e5765e10b3a5b9589536fc25fb622fddd41b` |
 | 60 s gameplay video, 720p | `docs/release/STREET_EMPIRE_gameplay_60s_720p.mp4` (not in git) | 29 867 105 bytes | `a5d86f5140ac71c664fece8d0941e7a40135e2e9ea8b71aba0c84c9aa7497723` |
@@ -39,11 +39,12 @@ Windows smoke test: the exported pack ran 900 frames with the allowed Godot bina
 | Garage | Sill sawtooth removed (reflection probe box projection off), 132 px camera tabs on phone, whole collection cards, matching thumbnail | `evidence/r4_garage_store/sill_before_after.jpg` |
 | Store frames | 36 of 36 from the final builds; EN percent format `51%`; B21 closed | `docs/release/screenshots/` |
 | Galata start | Traced second by second: no crash; the player brakes in first gear for a bend, the red rival drives the inside line | `game/tests/test_galata_start.gd`, `tod_tracks --trace` |
-| Tests | 827 tests, 0 failed; asset manifest 942 records, 0 failing | `evidence/test_results.json` |
+| Ortakoy hillside (store frame 01) | Houses grounded on a visible hill with roofs on bodies (flat normals, shore haze at sunset); magenta streak from edge-on tree cards removed; frame 01 re-shot TR/EN | `evidence/screens/r5_hillside/` |
+| Tests | 828 tests, 0 failed; asset manifest 942 records, 0 failing | `evidence/test_results.json` |
 
 ## Known defects (not fixed)
 
-- The Ortakoy sunset store frame 01 shows floating hillside houses and a magenta streak in a blossom tree (fix lane `r5-bogaz-hillside` running at the time of writing).
+- Ortakoy upper hill at sunset: a flat brown slope with dark tree crowns and thin cypress spikes (houses no longer float).
 - Not photoreal: flat landmark and side-wall materials, Neon Wharf has no port read, Maslak reads as a generic downtown, sunset is a strong colour wash.
 - Garage hero car: soft dark reflection patches and faint old livery on a repainted door.
 - 4 Gallatin cars share one body; 6 Lodos cars are vintage and less detailed.
