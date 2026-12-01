@@ -8,7 +8,7 @@ Nothing was deleted and nothing was force-pushed. Every local-only branch is on 
 
 ## 1. Where the code is
 
-**Release candidate (RC): `claude/street-empire-final-completion-2cf624` (PR #11, not merged to `main`).** The head is the commit that adds this file. Its parent `631bc124` passed CI (push and pull_request, full suite on ubuntu, 835+ tests, 0 failed).
+**Baseline: `main`.** PR #11 was merged into `main` on 2026-12-01 at the owner's request (merge commit `4688a977`, merge commit only, no squash, nothing deleted). `main` and the RC branch `claude/street-empire-final-completion-2cf624` point to the same commit. Start new work from `main`. The RC content commit `c0d12247` added this file. Its parent `631bc124` passed CI (push and pull_request, full suite on ubuntu, 835+ tests, 0 failed). `c0d12247` changes only docs and evidence; its CI was still queued at merge time.
 
 What the RC contains on top of the previous build `fff61e69` / `d4020e71`:
 
