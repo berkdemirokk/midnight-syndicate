@@ -23,6 +23,7 @@ const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.45, "night": 1.0}
 var placed: Dictionary = {}  ## kind -> instance count (tests, metrics)
 var _cells: Dictionary = {}  ## Vector2i -> {kind -> Array[Transform3D] (world), kind -> Array[Color]}
 var _mat: ShaderMaterial = null
+var trim: GalataTrim = null  ## window surrounds, balconies, awnings, cornices (galata_trim.gd)
 
 
 ## rows: the PhotoFronts of the track, after its setup(): its shop list gives every house (street face at z 0 facing -Z).
@@ -34,8 +35,14 @@ func setup(track: Track, rows: Node, time_of_day_id: String, low_preset: bool) -
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_mat.set_shader_parameter("night", float(NIGHT_GLOW.get(time_of_day_id, 0.0)))
+	trim = GalataTrim.new()
+	trim.name = "Trim"
+	add_child(trim)
+	trim.setup(float(NIGHT_GLOW.get(time_of_day_id, 0.0)), low_preset)
 	for i: int in shops.size():
-		_dress_house(track, shops[i] as Dictionary, heights, low_preset)
+		var shop: Dictionary = shops[i]
+		_dress_house(track, shop, heights, low_preset, trim.add_house(shop))
+	trim.build()
 	_build(low_preset)
 
 
@@ -62,7 +69,7 @@ func _height_at(at: Vector3, heights: Array) -> float:
 	return best
 
 
-func _dress_house(track: Track, shop: Dictionary, heights: Array, low_preset: bool) -> void:
+func _dress_house(track: Track, shop: Dictionary, heights: Array, low_preset: bool, trimmed: bool) -> void:
 	var xf: Transform3D = shop["xf"]
 	var w: float = float(shop["w"])
 	if w < 3.6:
@@ -77,7 +84,7 @@ func _dress_house(track: Track, shop: Dictionary, heights: Array, low_preset: bo
 	var colour := Color(tint, tint * rng.randf_range(0.94, 1.0), tint * rng.randf_range(0.88, 1.0), 1.0)
 	var face := xf.basis * Basis(Vector3.UP, PI)  # asset +Z (out of the wall) -> house -Z (the street)
 	var used_floor: int = -1
-	if rng.randf() < 0.42 and w >= 4.6:
+	if not trimmed and rng.randf() < 0.42 and w >= 4.6:  # a trimmed house has its windows modelled: a bay pasted over them would cut through
 		var kind: String = CUMBA_KINDS[rng.randi() % CUMBA_KINDS.size()]
 		if w < float(CUMBA_W[kind]) + 1.2:
 			kind = "ist_cumba_c"

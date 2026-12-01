@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.977,
+  "luma_min": 0.0,
+  "name": "galata_night_facade",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 177,
+    "draw_calls_min": 106,
+    "driver": "vulkan",
+    "fps": 534.017,
+    "frame_ms_avg": 1.873,
+    "frame_ms_p95": 2.746,
+    "frame_ms_p99": 2.93,
+    "frames": 60,
+    "objects": 177,
+    "os": "Windows",
+    "primitives": 151362,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 791.229,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-4/evidence/screens/tod_tracks/galata_night_facade.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

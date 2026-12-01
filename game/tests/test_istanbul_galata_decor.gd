@@ -56,3 +56,58 @@ func test_decor_places_variety_on_a_row() -> void:
 	check(draws <= 120, "decor multimeshes %d over the whole lap (cell x kind; about a third is in range at once)" % draws)
 	decor.free()
 	rows.free()
+
+
+func _house(atlas: String, house: int, flat: bool) -> Dictionary:
+	return {"xf": Transform3D(Basis(Vector3.UP, 0.3), Vector3(210.0, 0.0, -40.0)), "w": 6.6, "h": 17.6, "atlas": atlas, "house": house, "flat": flat}
+
+
+func test_trim_models_windows_balconies_awnings_on_a_picture_house() -> void:
+	var trim := GalataTrim.new()
+	add(trim)
+	trim.setup(0.0, false)
+	check(trim.add_house(_house("market_row_01", 0, true)), "market house 0 is dressed")
+	check(not trim.add_house(_house("neon_row_01", 0, true)), "a curtain-wall picture house gets nothing")
+	check(not trim.add_house({"xf": Transform3D.IDENTITY, "w": 6.0}), "a house without picture info gets nothing")
+	trim.build()
+	check(int(trim.counts.get("window", 0)) == 9, "9 windows (3 x 3 grid): %s" % str(trim.counts.get("window")))
+	check(int(trim.counts.get("balcony", 0)) == 1, "the painted balcony gets an iron one")
+	check(int(trim.counts.get("awning", 0)) == 1, "the shop awning is modelled")
+	check(int(trim.counts.get("cornice", 0)) == 1 and int(trim.counts.get("pilaster", 0)) == 2, "flat roof: cornice and two pilasters")
+	metric("galata_trim_tris_basic_one_house", int(trim.tris["basic"]))
+	metric("galata_trim_tris_detail_one_house", int(trim.tris["detail"]))
+	check(int(trim.tris["basic"]) > 300 and int(trim.tris["detail"]) > 1000, "real geometry: %s" % str(trim.tris))
+	check(int(trim.tris["detail"]) < 6000, "one house stays under 6000 detail triangles: %s" % str(trim.tris))
+	var meshes: Array[Node] = trim.find_children("Trim_*", "MeshInstance3D", true, false)
+	check(meshes.size() == 2, "one cell: a basic and a detail mesh")
+	var ends: Array[float] = []
+	for n: Node in meshes:
+		var mi: MeshInstance3D = n as MeshInstance3D
+		check(mi.visibility_range_end > 0.0, "%s has a LOD range" % mi.name)
+		check(mi.mesh.get_surface_count() == 1, "%s is one draw" % mi.name)
+		ends.append(mi.visibility_range_end)
+	check(ends.min() < ends.max(), "detail is seen closer than the basic trim: %s" % str(ends))
+	trim.free()
+
+
+func test_trim_low_preset_drops_the_detail_mesh() -> void:
+	var trim := GalataTrim.new()
+	add(trim)
+	trim.setup(0.0, true)
+	check(trim.add_house(_house("facade_row_02", 0, false)), "timber house dressed")
+	trim.build()
+	check(trim.find_children("Trim_detail*", "MeshInstance3D", true, false).is_empty(), "Low: no detail mesh")
+	check(not trim.find_children("Trim_basic*", "MeshInstance3D", true, false).is_empty(), "Low: sills, lintels and awning stay")
+	check(int(trim.counts.get("balcony", 0)) == 0 and int(trim.counts.get("ac", 0)) == 0, "Low: no balconies or air conditioners")
+	trim.free()
+
+
+func test_window_data_is_sane() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GalataTrim.WINDOWS))
+	for atlas: String in d:
+		check((d[atlas] as Array).size() == 4, atlas + " has four houses")
+		for rec: Dictionary in d[atlas]:
+			for c: Array in rec.get("cols", []):
+				check(float(c[0]) >= 0.0 and float(c[1]) <= 500.0 and float(c[1]) > float(c[0]), "%s col in house width %s" % [atlas, str(c)])
+			for r: Array in rec.get("rows", []):
+				check(float(r[0]) >= 0.0 and float(r[1]) <= 780.0 and float(r[1]) > float(r[0]), "%s row above the shop zone %s" % [atlas, str(r)])
