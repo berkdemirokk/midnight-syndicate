@@ -2,64 +2,78 @@
 
 **Status values:** PASS, FAIL, BLOCKED (needs the owner or outside access), NOT RUN.
 
-**Last update:** 2026-11-30, session 19, final build `22f19dc6`. Desktop numbers come from Windows 11 with an RTX 5060 Ti and are never iPhone numbers.
+**Last update:** 2026-12-01, build `3230e15e` (round 3 merged), evidence `a9efe9ee`. Desktop numbers come from Windows 11 with an RTX 5060 Ti and are never iPhone numbers.
+
+## Quality gate
+| Item | Status | Evidence |
+|---|---|---|
+| 90/100 independent score | FAIL (53/100) | `QUALITY_GATE_REPORT.md`: 3 reviewers 59, after skeptics 53 |
 
 ## Vehicles and brands
 | Item | Status | Evidence |
 |---|---|---|
-| 30 catalog cars, licensed or own models | PASS | `THIRD_PARTY_LICENSES.md`, `ASSET_MANIFEST.json` (827 records, 0 failing) |
-| 7 fictional makers, all 30 cars renamed, ids unchanged | PASS | `game/vehicles/car_brands.gd`, `test_car_brands`, `docs/design/VEHICLE_BRANDS.md` |
-| Brand names cleared as trademarks | BLOCKED | Web check only; the owner needs a TURKPATENT/EUIPO/USPTO search (B18) |
-| Vector emblems and wordmarks per maker | PASS | `game/assets/branding/brands/*.svg`, `docs/design/brands/all_brands.png` |
-| 3D emblem decals on every car | PASS | `CarBadge`, `evidence/screens/brand_ui/badge_*_closeup.png` |
-| Brand names in garage, cards, buy dialog, menu, loading | PASS | `evidence/screens/brand_ui/`, `evidence/screens/garage_premium/after/` |
-| 4-angle engine renders per car, final build | PASS | `evidence/screens/car_audit/` re-run on `22f19dc6`; all 30 cars, 4 angles looked at |
-| 20 or fewer draws per car at LOD0 | PASS (30 of 30) | Audit metric (worst of 4 angles minus empty stage) on the final build: max 20, `noctra_titan` and `noctra_regent` 19 |
-| LOD0 to LOD3 | PASS | LOD3 (~2.3k tris) for all 30 cars from 140 m, `test_car_lod3` |
+| 30 catalog cars, licensed or own models | PASS | `THIRD_PARTY_LICENSES.md`, `ASSET_MANIFEST.json` (942 records, 0 failing) |
+| 7 fictional makers, ids unchanged | PASS | `game/vehicles/car_brands.gd`, `test_car_brands` |
+| Brand names cleared as trademarks | BLOCKED | owner search (B18) |
+| 20 or fewer draws per car at LOD0 | PASS (30 of 30) | `evidence/screens/car_audit/`, max 20 |
+| LOD0 to LOD3 | PASS | `test_car_lod3` |
+| 30-car catalog image | PASS | `docs/release/car_catalog_30.jpg` |
+| Distinct silhouettes and photoreal materials | FAIL | reviewer: 4 Gallatin cars share one body, 6 vintage Lodos cars, mobile-grade materials |
 
 ## Garage and UI
 | Item | Status | Evidence |
 |---|---|---|
-| Real 3D garage: glass, city view, mezzanine, ceiling panels, red platform | PASS | `evidence/screens/garage_premium/after/`, `s19/` |
-| Car at 55–60 % of the screen width | PASS | Desktop 55.8 %, phone 55.4 % (`evidence/screens/garage_premium/s19/phone_overview.jpg`) |
-| Owner reference image comparison | BLOCKED | The reference images were not attached and are not in the repo (B19) |
-| Screen-by-screen premium pass | PASS | `docs/design/UI_PASS_S18.md` |
-| Store screenshots from the final build | FAIL (28 of 32) | `docs/release/screenshots/iphone_6_9{,_en}`, `iphone_6_1{,_en}`: 28 regenerated; EN `02_ortakoy_night` and `07_career` (both sizes) are from the previous build |
-| Multiplayer off in release | PASS | `game/net/net_config.gd` `ENABLED = false`; the Online button only shows with `--experimental-online` |
-| Galata in the career and on the map | PASS | `district_map.gd` node 5, 5 Galata events; bot raced `galata_sprint`, `galata_circuit`, `galata_night` |
+| Phone garage: car 55-60 % of width, no nose overlap | PASS | round 2 lane `garage-shato`: 56.6 % at 16:9, no overlap at 19.5:9 |
+| Garage hero store frame clean | FAIL | `05_garage`: sill sawtooth, clipped card, thumbnail mismatch, logo twice (round 4 lane) |
+| Owner reference image comparison | BLOCKED | images not in the repo (B19) |
+| Store screenshots from the final build, TR and EN | PASS (36 of 36) | `docs/release/screenshots/` (01-04, 06 from `3230e15e`; 05, 07, 08, 09 from round 3) |
+| EN percent format `12%` | PASS | `test_hud_percent_lang` |
+| Store screenshots approved | BLOCKED | owner (RELEASE_CHECKLIST step 26) |
+| Privacy and support pages | PASS | published 2026-12-01, About buttons (B22) |
+| Multiplayer off in release | PASS | `NetConfig.ENABLED = false` |
 
 ## Driving and AI
 | Item | Status | Evidence |
 |---|---|---|
-| 80-race protocol run on the final build | PASS (run) | `evidence/playthrough/career_bot_s19.json`: 84 races, fresh profile, `--skill=0.97`, 0 script errors |
-| Stuck resets −95 % per race | FAIL (−86.9 %) | 4.26 → 0.56 per race (47 in 84); 24 of them in 6 `drift_bogaz` tries |
-| 6 m teleports −95 % per race | FAIL (−92.6 %) | 1.76 → 0.131 per race (11 in 84); direct reset count 16 |
-| Career ladder completes | FAIL | `wharf_endurance`, `drift_harbour`, `maslak_duel` now pass; `drift_bogaz` (best 699) and `maslak_elite` (4th ×6) blocked |
-| Boss skills fair and unchanged | PASS | 0.92/0.93/0.94 kept (owner values); the bot won all three in single runs |
-| Player handling unchanged by the AI work | PASS | `arcade_car.gd` untouched; the lane-slack lag is bot-only (`career_bot.gd` `PLAYER_AI`) |
+| Career completes on a fresh profile | PASS (bot) | `evidence/playthrough/career_bot_final.json`: 52 races, 4 districts, blocked [] |
+| Stuck resets −95 % per race | PASS (bot) | 0 in 52 races (was 4.26 per race) |
+| 6 m teleports −95 % per race | PASS (bot) | 0 in 52 races (was 1.76 per race) |
+| Same run on the head build | NOT RUN | run was at `a7076e96`; `race_warmup.gd` changed since |
+| Galata start clean | FAIL | rival stopped on the kerb at 10 s in every capture (round 4 lane) |
+| Boss balance | BLOCKED | owner decision (B20) |
+| Human playtest | NOT RUN | owner |
 
 ## Audio
 | Item | Status | Evidence |
 |---|---|---|
-| Music pumping | PASS (measured) | `docs/design/AUDIO_MEASURED.md` |
-| Engine pitch against rpm | PASS (measured) | `docs/design/AUDIO_MEASURED.md` |
+| Music pumping, engine pitch | PASS (measured) | `docs/design/AUDIO_MEASURED.md` |
 | Human listening test | NOT RUN | owner |
+
+## City and lighting
+| Item | Status | Evidence |
+|---|---|---|
+| 4 tracks x day/sunset/night captured High and Low on the head build | PASS (captured) | `evidence/screens/final_r3/` |
+| City night Low road | FAIL | grey patch and black wedge |
+| Bogaz night Low road | FAIL | orange-brown sheet |
+| City and Maslak sunset distinct from night | FAIL | reviewer, `maslak_sunset.png` |
+| Galata tower, tram and Bogaz bridge visible in race | PASS | round 3 lane `landmarks`, `06_galata_sunset.png` |
+| Neon Wharf reads as a port | FAIL | reviewer: no port read in the chase frame |
 
 ## Performance and stability
 | Item | Status | Evidence |
 |---|---|---|
-| Logic suite | PASS | CI full suite green on `22f19dc6` (runs 46468084475, 46468069220) |
-| City day/sunset/night per track | FAIL (City night Low only) | `docs/design/CITY_TOD_AUDIT.md`: Bogaz 4/4, Maslak 3/3, City 3/4, Galata 3/3 (High) PASS after the blade-sign back fix; City night Low FAIL, Galata night Low not re-captured |
-| Post-GO hitches −95 % | FAIL (−60 to −62 %) | `docs/design/HITCHES.md`: Bogaz 861–868 → 337–354, City 770 → 289 |
-| 80-race bot run, script errors | PASS | 0 errors in 84 races |
-| iPhone FPS, p95/p99, thermal, memory, input latency | NOT RUN | no device |
+| Logic suite | PASS | 823 tests, 0 failed on `3230e15e` (`evidence/test_results.json`) |
+| Post-GO hitches −95 % | FAIL (−56 %) | `docs/design/HITCHES.md` round 3, same-commit cold runs |
+| Draw and primitive budgets | PASS per frame / FAIL total peak | `GRAPHICS_BENCHMARK.md`, counter choice open |
+| 60/30 FPS modes, dynamic resolution | PASS (desktop) | `test_perf_modes`, `GRAPHICS_BENCHMARK.md` |
+| iPhone FPS, thermal, memory, input latency | NOT RUN | no device (B2) |
 
 ## Release
 | Item | Status | Evidence |
 |---|---|---|
-| Windows package | PASS (built, not launched) | `game/export/StreetEmpire_RC_2026-11-30c_win64.zip` (401 MB, `22f19dc6`, not in git). Not launched: Smart App Control blocks unsigned exes on the dev PC (B9) |
-| iOS export (dry) | PASS | `build/ios/StreetEmpire.xcodeproj`, `.pck`, `PrivacyInfo.xcprivacy` with a temporary Team ID (reverted); no `.ipa` without macOS |
-| 60 s gameplay recording | PASS | `docs/release/gameplay_60s_city_night.mp4` (58 s, 1080p30, harness capture, not in git), sheet in git |
-| iOS cloud build, signing, TestFlight | BLOCKED | owner tag and App Store Connect |
-| Device test on iPhone | NOT RUN | no device |
+| Windows package | PASS (built, pack smoke-tested) | `final_build/STREET_EMPIRE_FINAL_WIN64.zip`, 438 647 139 bytes, SHA256 `b5f2b237155947954e5f651afad29678353b7a47abb8d5b9a1e0528d02e4f6d6`, from `3230e15e`. The exe itself is blocked by Smart App Control on the dev PC (B9) |
+| iOS export (dry) | PASS | `final_build/ios/StreetEmpire.xcodeproj` (47 files), temporary Team ID reverted, nothing signed or uploaded |
+| 60 s gameplay video | PASS (with limits) | `docs/release/STREET_EMPIRE_gameplay_60s.mp4` (1080p30, 60 s, no traffic), not in git |
+| iOS cloud build, signing, TestFlight | BLOCKED | owner tag, Team ID (B7), App Store Connect |
+| Device test on iPhone | NOT RUN | no device (B2) |
 | Privacy and licences | PASS | `THIRD_PARTY_LICENSES.md`, in-game credits |
