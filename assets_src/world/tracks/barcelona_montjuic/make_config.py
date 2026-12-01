@@ -21,5 +21,7 @@ c["layout"]["min_cl_m"] = 8.5  # 12 m road: the building line sits 9.8 m from th
 c["layout"]["canopy_min_m"] = 7.0
 c["layout"]["bld_pool"] = {str(i): ["bld_bcn_villa_a", "bld_bcn_med_white_a", "bld_bcn_eixample_b"] for i in range(5)}
 c["layout"]["second_row"] = [[40.0, [0, 4], 0.5]]
+# Park hill: gardens and terraces instead of continuous frontage on the hill legs.
+c["layout"]["no_build"] = [{"side": "right", "s": [260.0, 700.0]}, {"side": "left", "s": [650.0, 1050.0]}]
 c["layout"]["second_row_districts"] = [0, 4]
 bc.write(c)

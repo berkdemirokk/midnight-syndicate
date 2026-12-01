@@ -103,6 +103,15 @@ func test_track_data_matches_layout() -> void:
 	for want: String in ["Gran Via", "Eixample Dreta", "Diagonal", "Eixample Esquerra"]:
 		check(names.has(want), "district %s missing from the centreline" % want)
 	check((l["racing"]["grid_slots"] as Array).size() == 8, "8 grid slots expected")
+	# Barcelona's own architecture kit only: no Istanbul or generic city models in the first row.
+	var kinds: Dictionary = {}
+	for d: Variant in l["instances"]:
+		if String((d as Dictionary)["kind"]) == "building":
+			kinds[String((d as Dictionary)["asset"])] = true
+	metric("building_types", kinds.size())
+	check(kinds.size() >= 4, "only %d building types" % kinds.size())
+	for a: String in kinds:
+		check(a.begins_with("bld_bcn_"), "non-Barcelona building %s on Eixample" % a)
 
 
 func test_five_ai_cars_finish_one_lap() -> void:

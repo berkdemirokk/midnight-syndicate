@@ -8,7 +8,7 @@ track_name = "Barcelona – Eixample"
 width = 16.0
 layout_path = "res://assets/world/barcelona_eixample/barcelona_eixample_layout.json"
 road_glb = "res://assets/world/barcelona_eixample/barcelona_eixample_road.glb"
-catalog_path = "res://assets/world/kits/buildings/catalog.json"
+catalog_path = "res://assets/world/kits/barcelona/catalog.json"
 centre_path = "res://assets/world/barcelona_eixample/barcelona_eixample_centerline.json"
 lamp_district_scale = {
 "granvia": 4.0,

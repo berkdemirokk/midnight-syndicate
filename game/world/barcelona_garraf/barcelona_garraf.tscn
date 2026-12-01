@@ -8,7 +8,7 @@ track_name = "Costa del Garraf"
 width = 14.0
 layout_path = "res://assets/world/barcelona_garraf/barcelona_garraf_layout.json"
 road_glb = "res://assets/world/barcelona_garraf/barcelona_garraf_road.glb"
-catalog_path = "res://assets/world/kits/buildings/catalog.json"
+catalog_path = "res://assets/world/kits/barcelona/catalog.json"
 centre_path = "res://assets/world/barcelona_garraf/barcelona_garraf_centerline.json"
 lamp_district_scale = {
 "costa": 4.0,

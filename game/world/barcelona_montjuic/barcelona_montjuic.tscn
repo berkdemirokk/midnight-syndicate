@@ -8,7 +8,7 @@ track_name = "Barcelona – Montjuïc"
 width = 12.0
 layout_path = "res://assets/world/barcelona_montjuic/barcelona_montjuic_layout.json"
 road_glb = "res://assets/world/barcelona_montjuic/barcelona_montjuic_road.glb"
-catalog_path = "res://assets/world/kits/buildings/catalog.json"
+catalog_path = "res://assets/world/kits/barcelona/catalog.json"
 centre_path = "res://assets/world/barcelona_montjuic/barcelona_montjuic_centerline.json"
 lamp_district_scale = {
 "estadi": 4.0,

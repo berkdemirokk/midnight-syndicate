@@ -437,7 +437,22 @@
     "guardrails": false,
     "corner_barriers": false,
     "apex_guess": [],
-    "no_build": [],
+    "no_build": [
+      {
+        "side": "right",
+        "s": [
+          260.0,
+          700.0
+        ]
+      },
+      {
+        "side": "left",
+        "s": [
+          650.0,
+          1050.0
+        ]
+      }
+    ],
     "quay": null,
     "tram": null,
     "pier_lights": null,
