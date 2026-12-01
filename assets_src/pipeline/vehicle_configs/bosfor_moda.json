@@ -175,7 +175,7 @@
       -2.5
     ]
   ],
-  "source_file": "assets_src/third_party/vinish_cars/incoming3/vintage-convertible.glb",
+  "source_file": "assets_src/third_party/vinish_cars/lodos/bosfor_moda.glb",
   "add_plate": true,
   "_dims": {
     "len": 4.635,
@@ -195,5 +195,10 @@
   },
   "lens_scale": {
     "Lens_Red": 2.2
+  },
+  "deform": {
+    "preset": "vintage",
+    "script": "detail_vehicle.py",
+    "from": "assets_src/third_party/vinish_cars/incoming3/vintage-convertible.glb"
   }
 }

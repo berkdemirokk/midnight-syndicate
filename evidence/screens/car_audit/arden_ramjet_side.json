@@ -11,23 +11,23 @@
     "draw_calls": 38,
     "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 969.869,
-    "frame_ms_avg": 1.031,
-    "frame_ms_p95": 1.05,
-    "frame_ms_p99": 1.058,
+    "fps": 955.947,
+    "frame_ms_avg": 1.046,
+    "frame_ms_p95": 1.064,
+    "frame_ms_p99": 1.083,
     "frames": 60,
     "objects": 38,
     "os": "Windows",
-    "primitives": 139318,
+    "primitives": 139364,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 500.567,
+    "video_mem_mb": 500.673,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/arden_ramjet_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/arden_ramjet_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

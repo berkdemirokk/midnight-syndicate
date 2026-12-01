@@ -210,5 +210,10 @@
       0.33,
       -2.46
     ]
-  ]
+  ],
+  "source_file": "assets_src/third_party/vinish_cars/gallatin/arden_havoc.glb",
+  "deform": {
+    "preset": "widebody",
+    "from": "assets_src/third_party/vinish_cars/muscle-coupe.glb"
+  }
 }

@@ -1,6 +1,6 @@
 # iPhone App Store screenshots (landscape, RGB PNG, no alpha)
 
-Four sets, nine frames each, re-made 2026-12-01 (final round 3 pass, re-captured on build head 3dfbed50: frames 01-04 and 06 regenerated; 07, 08 and 09 unchanged; 05 regenerated in round 4) from the capture harness (TR and EN; dev PC, RTX 5060 Ti; not an iPhone render),
+Four sets, nine frames each, re-made 2026-12-01 (final round 3 pass, re-captured on build head 3dfbed50: frames 01-04 and 06 regenerated; 07 and 09 unchanged; 08 re-shot after the lane A fix stage (own vector Istanbul backdrop: Bosphorus running north to south, Golden Horn as an inlet off its west bank, Marmara Sea at the foot, two bridges); 05 regenerated in round 4) from the capture harness (TR and EN; dev PC, RTX 5060 Ti; not an iPhone render),
 High preset, build with 30 cars and the Karakoy - Galata track:
 `iphone_6_9` (Turkish, 2868x1320), `iphone_6_9_en` (English), `iphone_6_1` (Turkish, 2556x1179), `iphone_6_1_en`.
 The owner approves before upload (RELEASE_CHECKLIST step 26).

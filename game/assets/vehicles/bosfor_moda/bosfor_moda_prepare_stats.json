@@ -1,8 +1,8 @@
 {
  "car_id": "bosfor_moda",
- "source": "assets_src/third_party/vinish_cars/incoming3/vintage-convertible.glb",
+ "source": "assets_src/third_party/vinish_cars/lodos/bosfor_moda.glb",
  "lod0": {
-  "tris": 47045,
+  "tris": 53573,
   "tris_by_node": {
    "body": 25892,
    "brake_FL": 16,
@@ -10,7 +10,7 @@
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
-   "exhaust": 6221,
+   "exhaust": 8909,
    "glass": 44,
    "interior": 868,
    "lights_front": 168,
@@ -18,10 +18,10 @@
    "plate_rear": 2,
    "trim": 2404,
    "underbody": 112,
-   "wheel_FL": 2768,
-   "wheel_FR": 2768,
-   "wheel_RL": 2768,
-   "wheel_RR": 2768
+   "wheel_FL": 3728,
+   "wheel_FR": 3728,
+   "wheel_RL": 3728,
+   "wheel_RR": 3728
   },
   "slots_by_node": {
    "body": [
@@ -114,9 +114,9 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 10830,
+  "tris": 11874,
   "tris_by_node": {
-   "body": 6473,
+   "body": 6470,
    "brake_FL": 1,
    "brake_FR": 1,
    "brake_RL": 1,
@@ -127,11 +127,11 @@
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 2355,
-   "wheel_FL": 332,
-   "wheel_FR": 332,
-   "wheel_RL": 332,
-   "wheel_RR": 332
+   "trim": 2946,
+   "wheel_FL": 446,
+   "wheel_FR": 446,
+   "wheel_RL": 446,
+   "wheel_RR": 446
   },
   "slots_by_node": {
    "body": [
@@ -203,12 +203,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.8839379549026489,
+    -0.8831443190574646,
     -2.125361442565918,
-    -0.00585445761680603
+    0.012144416570663452
    ],
    [
-    0.8839379549026489,
+    0.8807308673858643,
     2.515000104904175,
     1.3890972137451172
    ]
@@ -222,9 +222,9 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3158,
+  "tris": 3159,
   "tris_by_node": {
-   "body": 2070,
+   "body": 2069,
    "brake_FL": 0,
    "brake_FR": 0,
    "brake_RL": 0,
@@ -235,7 +235,7 @@
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 267,
+   "trim": 269,
    "wheel_FL": 130,
    "wheel_FR": 130,
    "wheel_RL": 130,
@@ -307,12 +307,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.9013533592224121,
-    -2.1052517890930176,
-    -0.00585445761680603
+    -0.8930858969688416,
+    -2.1041669845581055,
+    -0.005854487419128418
    ],
    [
-    0.9013533592224121,
+    0.8930858969688416,
     2.515000104904175,
     1.3890972137451172
    ]

@@ -135,6 +135,14 @@ static func set_rim_color(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
 
 
+## Clear coat roughness of this car's paint.
+static func set_clearcoat_roughness(car: Node, rough: float, base_rough: float = -1.0) -> void:
+	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
+		m.clearcoat_roughness = rough
+		if base_rough >= 0.0:
+			m.roughness = base_rough)
+
+
 ## Rain on the clear coat: beads replace the flake normal on the paint (object-space triplanar, so every model
 ## gets them whatever its UVs are). Call once after apply() when it rains.
 static func set_wet(car: Node, wet: bool) -> void:

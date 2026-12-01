@@ -41,6 +41,18 @@ def build(car_id):
     cfg = load_config(car_id)
     src, out = paths(cfg)
     ingest = os.path.join(HERE, "ingest_configs", car_id + ".json")
+    if cfg.get("deform"):  # a reshaped body (the Gallatin cars): derived from the vinish source, redone on every run
+        os.makedirs(os.path.dirname(os.path.join(ROOT, src)), exist_ok=True)
+        if os.path.exists(os.path.join(ROOT, src)):
+            os.remove(os.path.join(ROOT, src))  # a failed deform must not leave a stale derived source behind
+        dres = subprocess.run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-P", os.path.join(HERE, cfg["deform"].get("script", "deform_vehicle.py")), "--",
+                               cfg["deform"]["preset"], os.path.join(ROOT, cfg["deform"]["from"]), os.path.join(ROOT, src)],
+                              cwd=ROOT, capture_output=True, text=True, errors="replace")
+        if dres.returncode != 0 or not os.path.exists(os.path.join(ROOT, src)):
+            print("%s: the %s step failed (exit %d)" % (car_id, cfg["deform"].get("script", "deform_vehicle.py"), dres.returncode))
+            for ln in (dres.stdout + dres.stderr).splitlines()[-6:]:
+                print("   " + ln)
+            return False
     if not os.path.exists(os.path.join(ROOT, src)) and os.path.exists(ingest):  # the normalised source is derived: make it
         subprocess.run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-P", os.path.join(HERE, "ingest_vehicle.py"), "--", ingest],
                        cwd=ROOT, capture_output=True, text=True, errors="replace")

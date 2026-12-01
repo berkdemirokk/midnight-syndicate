@@ -1,8 +1,8 @@
 {
  "car_id": "bosfor_kartal",
- "source": "assets_src/third_party/vinish_cars/incoming2/boattail-speedster.glb",
+ "source": "assets_src/third_party/vinish_cars/lodos/bosfor_kartal.glb",
  "lod0": {
-  "tris": 47861,
+  "tris": 54341,
   "tris_by_node": {
    "body": 25723,
    "brake_FL": 16,
@@ -10,7 +10,7 @@
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
-   "exhaust": 7085,
+   "exhaust": 9725,
    "glass": 44,
    "interior": 570,
    "lights_front": 168,
@@ -18,10 +18,10 @@
    "plate_rear": 2,
    "trim": 2311,
    "underbody": 112,
-   "wheel_FL": 2896,
-   "wheel_FR": 2896,
-   "wheel_RL": 2896,
-   "wheel_RR": 2896
+   "wheel_FL": 3856,
+   "wheel_FR": 3856,
+   "wheel_RL": 3856,
+   "wheel_RR": 3856
   },
   "slots_by_node": {
    "body": [
@@ -114,9 +114,9 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 10845,
+  "tris": 11890,
   "tris_by_node": {
-   "body": 6429,
+   "body": 6430,
    "brake_FL": 1,
    "brake_FR": 1,
    "brake_RL": 1,
@@ -127,11 +127,11 @@
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 2507,
-   "wheel_FL": 346,
-   "wheel_FR": 346,
-   "wheel_RL": 346,
-   "wheel_RR": 346
+   "trim": 3087,
+   "wheel_FL": 462,
+   "wheel_FR": 462,
+   "wheel_RL": 462,
+   "wheel_RR": 462
   },
   "slots_by_node": {
    "body": [
@@ -222,9 +222,9 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 2958,
+  "tris": 2959,
   "tris_by_node": {
-   "body": 2054,
+   "body": 2056,
    "brake_FL": 0,
    "brake_FR": 0,
    "brake_RL": 0,
@@ -235,7 +235,7 @@
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 258,
+   "trim": 257,
    "wheel_FL": 101,
    "wheel_FR": 101,
    "wheel_RL": 101,
@@ -307,12 +307,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.8666929602622986,
+    -0.8663832545280457,
     -2.123711109161377,
     0.0010107457637786865
    ],
    [
-    0.8619250059127808,
+    0.8663832545280457,
     2.629999876022339,
     1.3304084539413452
    ]

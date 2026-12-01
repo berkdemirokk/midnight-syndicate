@@ -176,7 +176,7 @@
       -2.2
     ]
   ],
-  "source_file": "assets_src/third_party/vinish_cars/incoming3/vintage-roadster.glb",
+  "source_file": "assets_src/third_party/vinish_cars/lodos/bosfor_lale.glb",
   "add_plate": true,
   "_dims": {
     "len": 4.28,
@@ -201,5 +201,10 @@
   },
   "lens_scale": {
     "Lens_Red": 2.2
+  },
+  "deform": {
+    "preset": "vintage",
+    "script": "detail_vehicle.py",
+    "from": "assets_src/third_party/vinish_cars/incoming3/vintage-roadster.glb"
   }
 }

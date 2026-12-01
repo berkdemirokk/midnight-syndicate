@@ -11,10 +11,10 @@
     "draw_calls": 42,
     "draw_calls_min": 42,
     "driver": "vulkan",
-    "fps": 945.284,
-    "frame_ms_avg": 1.058,
-    "frame_ms_p95": 1.075,
-    "frame_ms_p99": 1.09,
+    "fps": 943.96,
+    "frame_ms_avg": 1.059,
+    "frame_ms_p95": 1.081,
+    "frame_ms_p99": 1.121,
     "frames": 60,
     "objects": 42,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/bosfor_serce_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/bosfor_serce_rear34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

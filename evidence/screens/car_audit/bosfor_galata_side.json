@@ -11,23 +11,23 @@
     "draw_calls": 37,
     "draw_calls_min": 37,
     "driver": "vulkan",
-    "fps": 1040.835,
-    "frame_ms_avg": 0.961,
-    "frame_ms_p95": 0.977,
-    "frame_ms_p99": 1.027,
+    "fps": 1029.46,
+    "frame_ms_avg": 0.971,
+    "frame_ms_p95": 0.991,
+    "frame_ms_p99": 1.025,
     "frames": 60,
     "objects": 37,
     "os": "Windows",
-    "primitives": 68094,
+    "primitives": 81146,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 469.142,
+    "video_mem_mb": 469.537,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/bosfor_galata_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/bosfor_galata_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

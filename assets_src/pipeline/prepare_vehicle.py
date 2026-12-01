@@ -279,11 +279,19 @@ def wheel_centres():
 
 
 SMOOTH_COS = math.cos(math.radians(40.0))  # corners across an edge sharper than 40 degrees keep their own normal
+SMOOTH_PASSES = 3  # relaxation passes over the paint normals
+SMOOTH_NEIGHBOUR = 0.5  # weight of each neighbouring corner normal against the corner's own (1.0)
 
 
 def smooth_paint(verts, faces):
     """LOD0 only: area-weighted vertex normals for the M_Paint faces of one bucket. Neighbours across an edge
-    sharper than 40 degrees (panel gaps) do not blend. Returns {face index: [normal per corner]}."""
+    sharper than 40 degrees (panel gaps) do not blend. Vertices are welded by position: a source that splits vertices
+    at UV or material seams would otherwise give each copy its own normal, and the clearcoat mirrors that jitter as dark
+    patches on doors and fenders (Tenko R). Returns {face index: [normal per corner]}."""
+    def key(vi):
+        v = verts[vi]
+        return (round(v.x * 2e4), round(v.y * 2e4), round(v.z * 2e4))
+
     face_n, vfaces = {}, {}
     for fi, (idx, target, *_) in enumerate(faces):
         if target != "M_Paint" or len(idx) < 3:
@@ -293,18 +301,43 @@ def smooth_paint(verts, faces):
             continue
         face_n[fi] = (c.normalized(), c.length * 0.5)
         for vi in idx:
-            vfaces.setdefault(vi, []).append(fi)
+            vfaces.setdefault(key(vi), []).append(fi)
     out = {}
     for fi, (n, _) in face_n.items():
         corners = []
         for vi in faces[fi][0]:
             acc = Vector((0.0, 0.0, 0.0))
-            for gi in vfaces[vi]:
+            for gi in vfaces[key(vi)]:
                 ng, ag = face_n[gi]
                 if n.dot(ng) >= SMOOTH_COS:
                     acc += ng * ag
             corners.append(acc.normalized() if acc.length > 1e-12 else n)
         out[fi] = corners
+    # Relaxation: each corner normal blends with the normals at the neighbouring vertices (same panel only: within
+    # SMOOTH_COS of its own). Area-weighted normals of a decimated body still wobble from triangle to triangle, and a
+    # sharp clearcoat turns that wobble into wavy dark and bright bands.
+    nbr = {}
+    for fi in face_n:
+        ks = [key(vi) for vi in faces[fi][0]]
+        for i, k in enumerate(ks):
+            nbr.setdefault(k, set()).update((ks[i - 1], ks[(i + 1) % len(ks)]))
+    for _ in range(SMOOTH_PASSES):
+        at = {}
+        for fi, corners in out.items():
+            for vi, n in zip(faces[fi][0], corners):
+                at.setdefault(key(vi), []).append(n)
+        nxt = {}
+        for fi, corners in out.items():
+            res = []
+            for vi, n in zip(faces[fi][0], corners):
+                acc = n * 1.0
+                for kj in nbr.get(key(vi), ()):
+                    for m in at.get(kj, ()):
+                        if n.dot(m) >= SMOOTH_COS:
+                            acc += m * SMOOTH_NEIGHBOUR
+                res.append(acc.normalized() if acc.length > 1e-12 else n)
+            nxt[fi] = res
+        out = nxt
     return out
 
 

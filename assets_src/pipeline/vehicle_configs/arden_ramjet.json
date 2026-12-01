@@ -254,5 +254,9 @@
       -2.55
     ]
   ],
-  "source_file": "assets_src/third_party/vinish_cars/incoming2/ram-air-coupe.glb"
+  "source_file": "assets_src/third_party/vinish_cars/gallatin/arden_ramjet.glb",
+  "deform": {
+    "preset": "saloon",
+    "from": "assets_src/third_party/vinish_cars/incoming2/ram-air-coupe.glb"
+  }
 }

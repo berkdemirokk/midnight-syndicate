@@ -47,30 +47,11 @@ class MapPanel:
 	extends Control
 	var screen: DistrictMap
 
+	func _init() -> void:
+		clip_contents = true  # the backdrop's streets run past the panel edge
+
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.tint(MSTheme.GRAPHITE_2, 0.92))
-		var step: float = float(MSTheme.px(56))  # faint street grid: the map reads as a city, not an empty block
-		var gx: float = step
-		while gx < size.x:
-			draw_line(Vector2(gx, 0.0), Vector2(gx, size.y), MSTheme.tint(MSTheme.TITANIUM, 0.05), 1.0)
-			gx += step
-		var gy: float = step
-		while gy < size.y:
-			draw_line(Vector2(0.0, gy), Vector2(size.x, gy), MSTheme.tint(MSTheme.TITANIUM, 0.05), 1.0)
-			gy += step
-		var water := PackedVector2Array()
-		var centre := Vector2.ZERO
-		for f: Vector2 in DistrictMap.WATER:
-			water.append(f * size)
-			centre += f * size / float(DistrictMap.WATER.size())
-		draw_colored_polygon(water, DistrictMap.WATER_COL)
-		var deep := PackedVector2Array()
-		for p: Vector2 in water:
-			deep.append(centre + (p - centre) * 0.78)
-		draw_colored_polygon(deep, MSTheme.tint(Color(0.16, 0.25, 0.36), 0.38))
-		var shore := PackedVector2Array(water)
-		shore.append(water[0])
-		draw_polyline(shore, MSTheme.tint(MSTheme.TITANIUM, 0.22), 2.0, true)
+		CityBackdrop.paint(self, size, MSTheme.font("regular"))
 		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4.0)), MSTheme.tint(MSTheme.RED, 0.85))
 		var n: int = DistrictCatalog.count()
 		var r: float = MSTheme.px(DistrictMap.NODE_R)
