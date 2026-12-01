@@ -5,7 +5,8 @@ extends Node
 ## (the boot script adds this node to the root: a -s script cannot name the autoloads at compile time)
 ## Run it with APPDATA pointing at an empty folder: the bot resets the profile it opens (user://career_bot_save.json).
 ## Options: --out=<json path> (default <repo>/evidence/playthrough/career_bot.json), --skill=0.97 (autopilot skill),
-## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only).
+## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only),
+## --resume (keep the profile and continue the --out json: rows, blocked, tries and defences are read back; --max-races counts all rows).
 ## Rules: next event = a due district defence, else the first unlocked ladder event not yet passed (a podium, a win
 ## for a boss); the player drives the fastest owned car; before each race the bot buys a clearly faster car when it
 ## can pay for it; it upgrades (cheapest part first) only when no faster car is within its reputation. An event not passed after TRIES_BEFORE_GRIND tries is retried
@@ -146,7 +147,21 @@ func _run() -> void:
 	var max_races: int = int(_arg("--max-races=", "400"))
 	var only: PackedStringArray = _arg("--events=", "").split(",", false)
 	GameState.open_profile(SAVE)
-	GameState.reset_profile()
+	if "--resume" in OS.get_cmdline_user_args():  # continue the run of the same out json and APPDATA save (one tool call cannot hold a whole career)
+		var prev: Variant = JSON.parse_string(FileAccess.get_file_as_string(out_path))
+		if prev is Dictionary and (prev as Dictionary).has("tries"):
+			for r: Variant in (prev as Dictionary)["rows"]:
+				_rows.append(r as Dictionary)
+			for b: Variant in (prev as Dictionary)["blocked"]:
+				_blocked.append(str(b))
+			_tries = (prev as Dictionary)["tries"] as Dictionary
+			_defences = int((prev as Dictionary)["defences"])
+		else:
+			push_error("career_bot --resume: no resumable out json at " + out_path)
+			get_tree().quit(2)
+			return
+	else:
+		GameState.reset_profile()
 	GameState.set_onboarded()
 	_fixed_car = _arg("--car=", "")
 	_telemetry = "--telemetry" in OS.get_cmdline_user_args()
@@ -625,7 +640,7 @@ func _write(path: String) -> void:
 	if f == null:
 		push_warning("career_bot: cannot write %s (error %d)" % [path, FileAccess.get_open_error()])
 		return
-	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "defences": _defences, "errors": _err.count,
+	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "tries": _tries, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
 		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
 	f.close()
