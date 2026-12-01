@@ -36,7 +36,7 @@ func _wipe() -> void:
 
 
 func test_catalog_shape() -> void:
-	check(EventCatalog.count() == 50, "the Yildirim starter event, the Galata boss race, three open Galata events, original eleven events, nineteen extended tour events, four mode events, the Bosphorus escape, eight pursuit events and two open class cups")
+	check(EventCatalog.count() == 55, "the six Yildirim events, the Galata boss race, three open Galata events, original eleven events, nineteen extended tour events, four mode events, the Bosphorus escape, eight pursuit events and two open class cups")
 	for id: String in ["maslak_sprint", "bogaz_circuit", "maslak_night", "bogaz_final"]:
 		var c: RaceConfig = EventCatalog.config_for(id)
 		check(c != null and ResourceLoader.exists(c.track_scene) and c.track_scene.contains("istanbul"), "%s races on an Istanbul track" % id)
@@ -239,7 +239,10 @@ func test_extended_tour_preserves_original_ids_and_unlocks() -> void:
 		check(EventCatalog.id_at(i) == originals[i], "original event id/order unchanged")
 	check(not GameState.is_event_unlocked("maslak_time_trial"), "extension initially locked")
 	# District bosses also need reputation (test_domination); this test is about the ladder order, so it starts with it.
-	GameState.add_rep(DistrictCatalog.rep_needed(DistrictCatalog.count()))
+	var top_rep: int = 0
+	for d: int in range(1, DistrictCatalog.count() + 1):
+		top_rep = maxi(top_rep, DistrictCatalog.rep_needed(d))
+	GameState.add_rep(top_rep)
 	GameState.record_result("bogaz_final", 210.0, 1)
 	check(GameState.is_event_unlocked("maslak_time_trial"), "old finale result unlocks extension")
 	for i: int in range(originals.size(), EventCatalog.count()):
@@ -264,7 +267,7 @@ func test_long_career_list_keeps_selected_row_visible() -> void:
 	var screen: EventSelect = (load(SELECT) as PackedScene).instantiate() as EventSelect
 	add(screen)
 	await frames(3)
-	check(screen.get_row_count() == 50, "all career events exist")
+	check(screen.get_row_count() == 55, "all career events exist")
 	var capacity: int = EventSelect.PHONE_WINDOW_ROWS if MSTheme.phone else EventSelect.DESKTOP_WINDOW_ROWS
 	for i: int in [0, 11, 30, 0]:
 		screen.select(i)

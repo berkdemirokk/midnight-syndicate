@@ -6,7 +6,7 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 7
+const CURRENT_VERSION: int = 8
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
 const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
@@ -825,6 +825,21 @@ func _migrate(raw: Dictionary) -> Dictionary:
 		if owned7 is Array and (owned7 as Array).size() >= DistrictCatalog.MAIN_DISTRICTS:
 			data["milestone_grants"] = ["district_all"]
 		version = 7
+	# Version 8: Yildirim is the sixth district. A save that held every district of the five-district catalog keeps
+	# "rule the city" (paid or still to claim). Nothing else changes: the Yildirim races are appended and open.
+	if version < 8:
+		var owned8: Variant = data.get("owned_districts")
+		if owned8 is Array:
+			var all5: bool = true
+			for d8: int in range(1, 6):
+				if not ((owned8 as Array).has(d8) or (owned8 as Array).has(float(d8))):
+					all5 = false
+			if all5:
+				var grants8: Array = data.get("milestone_grants", []) if data.get("milestone_grants") is Array else []
+				if not grants8.has("district_all"):
+					grants8.append("district_all")
+				data["milestone_grants"] = grants8
+		version = 8
 	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
 	var career_m: Variant = data.get("career")
 	if career_m is Dictionary:

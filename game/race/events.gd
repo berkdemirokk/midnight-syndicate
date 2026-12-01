@@ -90,6 +90,16 @@ const EVENTS: Array[Dictionary] = [
 	# last (outside the ladder and with no chapter, so nothing before it moves and old saves keep every unlock). Three weak rivals and
 	# ambient traffic: one lane with the race direction (TrafficSystem narrow-road mode), so the 9.5 m street keeps moving.
 	{"id": "yildirim_simit", "tod": "day", "laps": 3, "skills": [0.78, 0.76, 0.74], "level": 1, "mult": 1.2, "traffic": true, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	# Yildirim side district (DistrictCatalog 6, the starting region): four more open races, appended after the starter in
+	# the design order (warm-up time trial, Cumba sprint, minibus traffic race, school-gate drift), then the boss. Open rows
+	# neither gate the ladder nor move an unlock, so old saves keep every unlock. star_times are from the autopilot lap
+	# (test_istanbul_yildirim race times, about 60 s a lap) and want a play test.
+	{"id": "yildirim_isinma", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.1, "star_times": [66.0, 74.0, 90.0], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_cumba_sprint", "tod": "night", "laps": 1, "skills": [0.80, 0.78, 0.76], "level": 1, "mult": 1.2, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_dolmus", "tod": "day", "laps": 2, "skills": [0.82, 0.80, 0.78, 0.76], "level": 1, "mult": 1.3, "traffic": true, "cls": "street,muscle", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_okul_drift", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.3, "time_limit": 60.0, "star_scores": [900, 550, 220], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	# Boss of the Yildirim district: not open, asks for the district reputation and a podium in its four qualifiers. "chapter": 6.
+	{"id": "yildirim_duel", "boss_rival": "rival.boss.yildirim", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.90], "level": 2, "mult": 1.8, "place": "yildirim", "track": TRACK_YILDIRIM, "chapter": 6, "boss": true},
 ]
 
 
