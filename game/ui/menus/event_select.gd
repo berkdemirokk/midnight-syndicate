@@ -21,8 +21,10 @@ const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the 
 const D_MASLAK: int = 1
 const D_BOGAZ: int = 2
 const D_POLICE: int = 3  ## every event with "pursuit": true, career and open runs alike (the open ones show OPEN RUN)
-const DISTRICT_COUNT: int = 4
-const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police"]
+const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildirim, Dolapdere, Taksim, Nisantasi): they fell through to Arden Bay (45 rows there)
+const NEIGHBOURHOOD_PLACES: PackedStringArray = ["galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
+const DISTRICT_COUNT: int = 5
+const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
 const THUMB_H: float = 150.0
 const TITLE_PX: int = 56
@@ -300,6 +302,8 @@ static func district_of(id: String) -> int:
 			return D_MASLAK
 		"bogaz":
 			return D_BOGAZ
+	if NEIGHBOURHOOD_PLACES.has(str(ev.get("place", ""))):
+		return D_NEIGHBOURHOODS
 	return D_ARDEN
 
 
