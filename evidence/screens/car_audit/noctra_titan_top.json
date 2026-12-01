@@ -11,10 +11,10 @@
     "draw_calls": 44,
     "draw_calls_min": 44,
     "driver": "vulkan",
-    "fps": 784.15,
-    "frame_ms_avg": 1.275,
-    "frame_ms_p95": 1.294,
-    "frame_ms_p99": 1.314,
+    "fps": 782.381,
+    "frame_ms_avg": 1.278,
+    "frame_ms_p95": 1.298,
+    "frame_ms_p99": 1.318,
     "frames": 60,
     "objects": 44,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/noctra_titan_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/noctra_titan_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

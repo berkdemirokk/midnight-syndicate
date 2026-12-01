@@ -2,7 +2,7 @@ extends "res://devtools/scenarios/car_studio_vanta.gd"
 ## Catalog audit: one car per run on the Vanta studio stage, four angles at LOD0 (LOD forced, so the pictures and the
 ## draw counts are the close-up model). Camera distance and height scale with the car's own bounds, so a small car and
 ## a long one fill the frame alike. Run once per car:
-##   -- --capture=car_audit --car=<id>
+##   -- --capture=car_audit --car=<id> [--paint=<hex>]
 ## Shots (evidence/screens/car_audit/): <id>_empty (car hidden, stage baseline), <id>_front34, <id>_side, <id>_rear34,
 ## <id>_top (high front). Each json carries perf.draw_calls and perf.primitives: the car's own cost is the angle shot
 ## minus the empty shot. Front is +z, as in car_studio_vanta.gd.
@@ -37,7 +37,7 @@ func run() -> void:
 	_cam.fov = CAM_FOV
 	_root.add_child(_cam)
 	_cam.current = true
-	_car = _spawn_car(PAINTS[0], false)
+	_car = _spawn_car(_audit_paint(), false)
 	_car.set_forced(LOD_FORCED)
 	for a: String in OS.get_cmdline_user_args():  # --hide=name,name: measurement only, hides those nodes of the car
 		if a.begins_with("--nocast="):  # measurement only: these nodes stop casting shadows
@@ -69,6 +69,14 @@ func run() -> void:
 
 	_car.queue_free()
 	await cap.wait_frames(SHOT_SETTLE_FRAMES)
+
+
+## The paint from --paint=<hex> (the catalog sheet gives every car its own); the Vanta scenario's first paint otherwise.
+func _audit_paint() -> Color:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--paint="):
+			return Color.from_string(a.trim_prefix("--paint="), PAINTS[0])
+	return PAINTS[0]
 
 
 ## The car id from --car=<id>; empty when missing.

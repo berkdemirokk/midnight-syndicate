@@ -176,3 +176,27 @@ Change (`car_wheel_batch.gd`): front and rear tyres of different size now share 
 Not reached: titan and regent. They have one tyre group and 12 surfaces like the Vela (20); the extra draw shows only in the side, rear and top angles (mirror-pass culling). Cutting it needs a surface to go (plate, lens, interior or chrome into another material) and every candidate changes the look, so none was done. Visual check by eye: Bruiser side (rear tyre 56 % wider than the front) and Sable rear34, before and after, show the same tyres; the other cars were not compared one by one. Renders: `evidence/screens/car_audit/`, `evidence/screens/car_draws/`.
 
 LOD3, done for all 30: `assets_src/pipeline/make_lod3.py` builds `<car>_lod3.glb` from the shipped LOD2 file (about 2.3k triangles including the 90-triangle col_body, 3 materials: M_Paint, M_Glass, M_Trim; lamps fold into M_Glass, wheels into dark M_Trim). `make_lod3_all.py` runs it for the catalog, adds the LOD3 node to each car scene and registers the files. LOD0 to LOD2 files were not touched. `car_lod.gd`: `lod3_start_m` = 140 m, LOD2 ends there with a dither fade, a car without a LOD3 node ends at LOD2. Added 4.30 MB (30 files, 4 505 756 bytes). Distance check, 30 cars in three rows, LOD2 and LOD3 forced and automatic at 130 m and 150 m: `evidence/screens/car_lod3/`; every car shows in all shots, active LOD 2 at 130 m and 3 at 150 m. Head lamp glints are gone at LOD3. Test: `game/tests/test_car_lod3.gd`. Manifest: 30 new `*_lod3` records, validate 0 failing. Full suite: 756 tests, 0 failed.
+
+
+## Lane A: Gallatin silhouettes, livery, garage, city map (2026-12-01)
+
+Worst 8 by eye from the car_audit renders (worst first): Lodos Ufuk (bosfor_pera), Lodos Sümbül (bosfor_lale), Lodos Liman
+(bosfor_moda), Lodos Rüzgar (bosfor_kartal), Lodos Galata (bosfor_galata), Lodos Kumsal (bosfor_sahil), Gallatin Mallet
+and Gallatin Ironclad (before this change: the same coupe as Sledge and Anvil). Reasons: the six Lodos cars are vintage
+sources with thin fenders, flat seats and few parts; the Gallatins were one body with small hood changes.
+
+- Gallatin: `assets_src/pipeline/deform_vehicle.py` reshapes the shared vinish.dev body (smooth vertex warps, wheels and
+  brakes untouched, nose and tail within a few cm) and writes `assets_src/third_party/vinish_cars/gallatin/<id>.glb`
+  (derived, git-ignored; `rebuild_vehicles.py` makes it from the config's `deform` block). Sledge = fastback coupe,
+  Anvil = widebody with flares, skirts and a GT wing, Ironclad = tall-greenhouse notchback, Mallet = pickup with a bed.
+  Ids, wheel positions and colliders are unchanged; LOD0 to LOD3 rebuilt (`tools/car_cycle.sh <id>`).
+- Bruiser bonnet corner: the flap was the panel-gap trim torn by the 0.6 LOD0 decimation; trim is now 1.0 (config).
+- Livery: Tenko R and Voile R stripes were a separate M_Trim shell lying on the paint, so a repaint left them (gold
+  ghost stripes through blue). They are M_Paint now and follow the repaint. The maker's stripes are gone by design.
+- Garage: the dark patches on doors and fenders come from the reflection probe read through the body's normals; a softer
+  clear coat and base roughness in the garage only (`GARAGE_*_ROUGHNESS`) lessens them but does not remove them.
+- City map: `game/ui/menus/city_backdrop.gd`, own vector art (no map data, so no OSM attribution is needed).
+- Catalog sheet: `py -3.10 tools/car_catalog.py` (each car in its own paint, `--paint=<hex>` on car_audit): 30 of 30 cars
+  at 20 draws or fewer (two at 19).
+- Not done: mesh detail for the Lodos cars and the other weak cars (needs modelling, not config), brake discs and tyre
+  sidewall geometry, a real PBR pass beyond the flake/clear coat/glass/rubber/chrome/carbon that already existed.
