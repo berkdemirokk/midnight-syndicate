@@ -42,6 +42,14 @@ const DISTRICTS: Array[Dictionary] = [
 	# level, design README), drives a level 2 Kestrel Marten; reward 9 000. Drawn from Yildirim.
 	{"id": 7, "rep": 1500, "boss": "dolapdere_duel", "leader_car": "kestrel_marten", "tune": 2, "cash": 9000, "from": 6,
 		"qualifiers": ["dolapdere_sprint", "dolapdere_hill_tt", "dolapdere_reverse", "dolapdere_circuit"]},
+	# Taksim (8): the ridge hub, opened by racing the Dolapdere duel. Leader asks for 2 500 reputation, drives a level 2
+	# Noctra Azure (gt); reward 10 000. Drawn from Dolapdere.
+	{"id": 8, "rep": 2500, "boss": "taksim_duel", "leader_car": "noctra_azure", "tune": 2, "cash": 10000, "from": 7,
+		"qualifiers": ["taksim_sprint", "taksim_time_attack", "taksim_circuit", "taksim_reverse"]},
+	# Nisantasi (9): the prestige district, opened by racing the Taksim duel. Leader asks for 4 500 reputation (design README),
+	# drives a level 2 Kestrel Apex; reward 14 000. Drawn from Taksim.
+	{"id": 9, "rep": 4500, "boss": "nisantasi_duel", "leader_car": "kestrel_apex", "tune": 2, "cash": 14000, "from": 8,
+		"qualifiers": ["nisantasi_time_attack", "nisantasi_sprint", "nisantasi_reverse", "nisantasi_elite"]},
 ]
 const MAIN_DISTRICTS: int = 4  ## the career chapters; the districts after them are side districts
 

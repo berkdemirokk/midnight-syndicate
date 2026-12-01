@@ -316,7 +316,7 @@ static func chapter_owned(ch: int) -> bool:
 static func thumb_path(id: String) -> String:
 	var ev: Dictionary = EventCatalog.find(id)
 	var scene: String = str(ev.get("track", ""))
-	var track: String = "maslak" if scene.contains("maslak") else ("bogaz" if scene.contains("bogaz") else ("galata" if scene.contains("galata") else ("yildirim" if scene.contains("yildirim") else ("dolapdere" if scene.contains("dolapdere") else "city"))))
+	var track: String = "maslak" if scene.contains("maslak") else ("bogaz" if scene.contains("bogaz") else ("galata" if scene.contains("galata") else ("yildirim" if scene.contains("yildirim") else ("dolapdere" if scene.contains("dolapdere") else ("taksim" if scene.contains("taksim") else ("nisantasi" if scene.contains("nisantasi") else "city"))))))
 	for p: String in ["%s%s_%s.jpg" % [THUMB_DIR, track, str(ev.get("tod", "night"))], "%s%s_night.jpg" % [THUMB_DIR, track], THUMB_DIR + "city_night.jpg"]:
 		if ResourceLoader.exists(p):
 			return p

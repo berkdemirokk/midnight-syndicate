@@ -236,7 +236,7 @@ func test_bad_domination_fields_are_sanitized() -> void:
 	var path: String = "user://test_domination_bad.json"
 	_wipe(path)
 	_write(path, {"version": 5, "cash": 700, "owned_cars": [CarCatalog.STARTER], "selected_car": CarCatalog.STARTER,
-		"xp": -5, "owned_districts": [1, 1, 9, "x", 2.0, null], "boss_passes": ["overpass_duel", "wharf_sprint", 3]})
+		"xp": -5, "owned_districts": [1, 1, 99, "x", 2.0, null], "boss_passes": ["overpass_duel", "wharf_sprint", 3]})
 	var gs: Node = GS.new()
 	gs.open_profile(path)
 	check(gs.owned_districts() == [1, 2], "district ids are cleaned: %s" % str(gs.owned_districts()))
