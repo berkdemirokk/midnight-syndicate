@@ -14,6 +14,7 @@ const MATERIAL_JSON: Array[String] = [
 	"res://assets/world/yildirim/kit/materials.json",
 	"res://assets/world/yildirim/details/materials.json",
 	"res://assets/world/istanbul_bogaz/road/materials.json",
+	"res://assets/world/kits/barcelona/materials.json",  ## city pack kit (cities/barcelona)
 ]
 const CC0_ROOT: String = "res://assets/textures/cc0/"
 const BUILDING_TEX: String = "res://assets/world/kits/buildings/textures/"
@@ -48,6 +49,11 @@ const CC0_OVERRIDES: Dictionary = {
 	"M_Plaster_Sky": ["plastered_wall_02", 2.2],
 	"M_Plaster_Sage": ["plastered_wall_02", 2.2],
 	"M_Plaster_Cream": ["plastered_wall_02", 2.2],
+	# Barcelona kit: lime plaster like the Istanbul plasters (the kit JSON points at the beige wall set, which made
+	# the whitewashed coast houses read tan).
+	"M_Plaster_White": ["plastered_wall_02", 2.2],
+	"M_Plaster_Sand": ["plastered_wall_02", 2.2],
+	"M_Plaster_Blush": ["plastered_wall_02", 2.2],
 }
 ## Container terminal (wharf_port.gd): painted and corrugated steel instead of flat colour, projected in world metres.
 const PORT_OVERRIDES: Dictionary = {

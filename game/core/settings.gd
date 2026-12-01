@@ -10,7 +10,7 @@ const SECTION_CONTROLS: String = "controls"
 const SECTION_GENERAL: String = "general"
 const PRESET_IDS: PackedStringArray = ["low", "medium", "high"]
 const STEERING_MODES: PackedStringArray = ["buttons", "tilt", "assist"]
-const LANGUAGES: PackedStringArray = ["tr", "en"]
+const LANGUAGES: PackedStringArray = ["tr", "en", "es", "ca"]
 ## Rival skill factor per difficulty (race_scene applies it on top of the event's skill, capped at 1.0).
 const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
 const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]

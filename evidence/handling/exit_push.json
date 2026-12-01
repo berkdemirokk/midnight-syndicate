@@ -36,14 +36,14 @@
 				"v_2s_kmh": 132.708100891113,
 				"v_exit_kmh": 88.2852333068848
 			},
-			"exit_speed_gap": 0.0449823894857339,
+			"exit_speed_gap": 0.0449822951040009,
 			"grip": {
 				"armed": true,
 				"drift": false,
 				"gain_kmh": 37.401326751709,
 				"seen": true,
-				"v_2s_kmh": 138.958799743652,
-				"v_exit_kmh": 101.557472991943
+				"v_2s_kmh": 138.958786010742,
+				"v_exit_kmh": 101.557459259033
 			},
 			"parity_within_tol": false
 		}

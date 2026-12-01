@@ -201,7 +201,7 @@ func _refresh() -> void:
 
 func _refresh_card(sku: String) -> void:
 	var c: Dictionary = _cards[sku]
-	var def: Dictionary = IapCatalog.PRODUCTS[sku]
+	var def: Dictionary = IapCatalog.def_of(sku)
 	(c["name"] as Label).text = I18n.t(str(def["title"]))
 	(c["desc"] as Label).text = I18n.t(str(def["desc"]))
 	(c["extra"] as Label).text = _contents_text(sku)

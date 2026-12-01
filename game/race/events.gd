@@ -178,10 +178,11 @@ static func index_of(id: String) -> int:
 	return -1
 
 
-## The event dictionary for id, or an empty one.
+## The event dictionary for id, or an empty one. Ids outside this ladder are looked up in the city packs
+## (CityCatalog.city_event): their events share this schema, so configs, stars and rewards work unchanged.
 static func find(id: String) -> Dictionary:
 	var i: int = index_of(id)
-	return EVENTS[i] if i >= 0 else {}
+	return EVENTS[i] if i >= 0 else CityCatalog.city_event(id)
 
 
 static func id_at(index: int) -> String:

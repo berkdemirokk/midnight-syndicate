@@ -72,7 +72,8 @@ func default_profile() -> Dictionary:
 		"district_clock": {},  ## district id (as text) -> stats.races when it was taken or last defended (DistrictCatalog.DEFENCE_AFTER_RACES)
 		"milestones_paid": [],  ## DistrictCatalog milestone ids whose cash was paid
 		"goals": _default_goals(),
-		"iap": IapCatalog.default_save(),  ## real-money entitlements (IAPService); an older save has none = empty, no version bump needed
+		"iap": IapCatalog.default_save(),
+		"city": {"selected": CityCatalog.DEFAULT_CITY},  ## city screen choice (CityCatalog); an older save has none = Istanbul, no version bump  ## real-money entitlements (IAPService); an older save has none = empty, no version bump needed
 	}
 
 
@@ -125,7 +126,7 @@ func iap_owns(sku: String) -> bool:
 ## Saves the product and the transaction id in one write. False (nothing written) when the transaction id was
 ## already seen: a store that repeats an event cannot grant twice. An empty id is never a duplicate.
 func iap_record(sku: String, transaction_id: String) -> bool:
-	if not IapCatalog.PRODUCTS.has(sku):
+	if not IapCatalog.is_known(sku):
 		return false
 	var iap: Dictionary = profile["iap"]
 	var tx: Array = iap["tx"]
@@ -137,6 +138,23 @@ func iap_record(sku: String, transaction_id: String) -> bool:
 			iap["tx"] = tx.slice(tx.size() - IapCatalog.TX_KEEP)
 	if not (iap["products"] as Array).has(sku):
 		(iap["products"] as Array).append(sku)
+	_commit()
+	return true
+
+
+# --- cities -----------------------------------------------------------------
+
+## The city the city screen and the career open on. Falls back to the default city when the saved one is gone.
+func get_selected_city() -> String:
+	var c: String = str((profile.get("city", {}) as Dictionary).get("selected", ""))
+	return c if CityCatalog.has_city(c) else CityCatalog.default_city()
+
+
+## Saves the choice. False (nothing written) for a city that is not playable now.
+func select_city(city_id: String) -> bool:
+	if not CityCatalog.is_playable(city_id):
+		return false
+	profile["city"] = {"selected": city_id}
 	_commit()
 	return true
 
@@ -433,6 +451,8 @@ func best_time(event_id: String) -> float:
 ## "unlock_after" events (drift and elimination modes) open on the gate's star instead. Ids outside the ladder (the dev
 ## circuit) and showcase events are always open.
 func is_event_unlocked(event_id: String) -> bool:
+	if CityCatalog.is_city_event(event_id):  # a city pack event: its own ladder, and the city must be playable
+		return CityCatalog.is_city_event_unlocked(event_id)
 	if EventCatalog.is_open(event_id) or event_stars(event_id) >= 1:
 		return true
 	# A district boss takes the challenge only from a driver with the district's reputation (DistrictCatalog "rep").
@@ -675,6 +695,9 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	out["career"] = career
 	out["goals"] = _sanitize_goals(data.get("goals"))
 	out["iap"] = IapCatalog.sanitize(data.get("iap"))
+	var raw_city: Dictionary = data["city"] if data.get("city") is Dictionary else {}
+	var sel_city: Variant = raw_city.get("selected")
+	out["city"] = {"selected": sel_city if sel_city is String and CityCatalog.has_city(sel_city) else CityCatalog.default_city()}
 
 	var stats: Dictionary = (out["stats"] as Dictionary)
 	var raw_stats: Variant = data.get("stats")

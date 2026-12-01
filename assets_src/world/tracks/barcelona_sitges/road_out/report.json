@@ -1,0 +1,115 @@
+{
+ "checks": {
+  "lap_length_m": 1502.05,
+  "lap_length_ok": true,
+  "min_radius_m": 20.6,
+  "min_radius_method": "circumradius of 3 consecutive 2 m centreline samples",
+  "min_radius_at_s": 772.0,
+  "min_radius_ok": true,
+  "max_gradient_pct": 0.0,
+  "max_gradient_ok": true,
+  "nonadjacent_def": "arc separation >= 150 m (shorter spans are the same bend or sweep)",
+  "nonadjacent_min_plan_dist_m": 119.4,
+  "nonadjacent_pair_s": [
+   696.0,
+   846.0
+  ],
+  "nonadjacent_ok_45m": true,
+  "nonadjacent_min_arc45_m": [
+   42.22,
+   748.0,
+   794.0
+  ],
+  "nonadjacent_min_arc100_m": [
+   82.97,
+   722.0,
+   822.0
+  ],
+  "sample_spacing_m": 2.0001,
+  "sample_count": 751,
+  "seam_gap_m": 2.0,
+  "cp_s_m": [
+   0.0,
+   21.6,
+   43.1,
+   122.3,
+   134.4,
+   146.5,
+   223.2,
+   299.9,
+   312.0,
+   324.1,
+   387.6,
+   451.1,
+   459.7,
+   468.3,
+   546.0,
+   623.8,
+   633.7,
+   643.6,
+   696.6,
+   749.7,
+   771.4,
+   793.1,
+   837.1,
+   881.0,
+   892.3,
+   903.6,
+   951.3,
+   999.0,
+   1008.2,
+   1017.4,
+   1097.2,
+   1177.1,
+   1256.9,
+   1336.8,
+   1416.7,
+   1427.6,
+   1438.5
+  ]
+ },
+ "road_normals_up_fraction": 0.8571,
+ "triangles_by_kind": {
+  "decals": 464,
+  "ground": 12272,
+  "markings": 8514,
+  "road": 21028,
+  "sidewalk": 3488,
+  "structure": 9012,
+  "wall": 6008,
+  "water": 484
+ },
+ "objects_by_kind": {
+  "decals": 9,
+  "ground": 1,
+  "markings": 13,
+  "road": 13,
+  "sidewalk": 13,
+  "structure": 13,
+  "wall": 13,
+  "water": 1
+ },
+ "triangles_total": 61270,
+ "decals_placed": {
+  "manholes": 24,
+  "grates": 16
+ },
+ "ground_cells_kept": [
+  6136,
+  5922
+ ],
+ "chunks": 13,
+ "chunk_m": 120.0,
+ "district_sample_counts": {
+  "Passeig Mar\u00edtim": 264,
+  "Port": 112,
+  "Vila Blanca": 162,
+  "Cases d'Indians": 161,
+  "Platja": 52
+ },
+ "elevated_samples": 0,
+ "tube_samples": 0,
+ "cut_samples": 0,
+ "water_samples": 242,
+ "runtime_s": 2.1
+}

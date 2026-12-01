@@ -759,6 +759,25 @@ Pack cars keep the rep gate (owned but locked, `IAPService.locked_cars()`); stor
 - Yildirim (agent/expansion-yildirim 75adbf0a) not merged: Low gate fails because of car cost after GO (game-wide), not the district. Dolapdere, Taksim, Nisantasi: design only (agent/expansion-design 4c5ba2c4).
 - 63 local-only branches pushed under archive/local/* (457 MB, no file over 20 MB, secret scan clean). No branch deleted, no force push.
 - Full state, open items and commands: HANDOVER.md.
+## Cloud session 2026-12-01: world platform + Barcelona + cloud CI (branch claude/barcelona-cloud-expansion-xg5bi3, PR #12 -> RC)
+Base: RC `claude/street-empire-final-completion-2cf624` @ 631bc124. Linux cloud container, Godot 4.7.2 and Blender 5.3.0 CPU only, no GPU.
+- City contract: `game/cities/city_catalog.gd` + `cities/<id>/city.json` (docs/design/CITY_CONTRACT.md). Istanbul default free (legacy ladder
+  untouched, EventCatalog.find falls back to city events), Barcelona `in_development` (debug-build play, never sold), Tokyo/Dubai/Paris/
+  Monaco/Milano `coming_soon`. City selection in the save (old saves open on Istanbul, no version bump). City sku `city_barcelona` offered
+  only once the city is `available`; restore always recognised; grant refused without a transaction id.
+- City screen `ui/menus/city_select` (STREET EMPIRE — RULE THE WORLD), CITIES on the main menu (phone: Records row moves to the profile panel).
+- Barcelona: four playable tracks built in the cloud with the shared pipeline (configs from `assets_src/world/tracks/barcelona_common.py`):
+  Eixample 1.41 km, Montjuic 1.35 km, Garraf 1.64 km (sea outside), Sitges 1.49 km (seafront); Barcelona architecture kit
+  (`assets_src/world/kit_barcelona`, 9 buildings, 6 props, deterministic 13 s CPU build); 12 city events in en/tr/es/ca. docs/design/BARCELONA.md.
+- Spanish and Catalan UI (668 keys, placeholder-checked).
+- Cloud CI: city-matrix job, career-bot.yml, blender-assets.yml (pinned Blender, determinism report), build-windows.yml (windows-latest
+  export + headless smoke + zip/sha256). Windows export job green on GitHub (run 46692347183). Local GPU render pass: tools/render_barcelona.ps1.
+- Tests (Linux container, headless): full suite 872 run, 2 failed (phone menu fit, fixed in 9a333d6c, those files re-run 0 failed);
+  new: test_city_catalog 6, test_city_entitlement 3, test_barcelona_eixample 6, test_barcelona_tracks 5 (5-AI laps 0 stuck on all four tracks).
+- NOT done / not evidence: no GPU frame of any Barcelona track (lavapipe software render gave a black frame and was discarded); no
+  performance number; Montjuic is flat (B25); real iPhone purchase/restore NOT RUN (B26); Barcelona not for sale (B27).
+- Commits: a522f9b4, a5d619bb, 0e95e57e, a7bcf7da, 4bf759b9, 0df27b83, 9db98d0b, 443ed388, ffaa7cac, f8c34a14, 2a7ff85d, 9a333d6c.
+
 
 ## Yildirim fix stage 2 — 2026-12-01 (branch agent/expansion-yildirim, not merged)
 - Signs: LOD1 text is the flat glyphs (no lit bar across the letters), board drawn in one band (`_keep`, no dithered hole that showed the front text mirrored), blade arms moved off the back-face text. Checked in new gate shots `sign_blade_front/back`, `sign_box_14m`.
@@ -773,7 +792,7 @@ Environment: Linux cloud container, 4 CPU, no GPU. Godot 4.7.2 and Blender 5.3 i
 - Yildirim (P0, `agent/expansion-yildirim` merged 408b6eca; f6ea1f57): five more events (warm-up time trial, Cumba sprint, dolmus traffic race, school-run drift, boss duel), side district 6 (rep 300, Ramjet level 1, 3 000), map node, save v8 migration (owning all five older districts keeps "rule the city"), TR/EN. Neighbourhood detail (worker lane, b7978d06, reviewed from renders): dolmus x3, bus shelters x2, school gate, small mosque, four market stalls, delivery vans x3 appended to the layout; the first 1384 instances and the SHATO sign unchanged (test pins them). `test_district_yildirim` 5/5, `test_yildirim_details` 4/4, `test_istanbul_yildirim` 6/6 (worker run: AI 3-lap races 174.0 / 176.7 s, 0 stuck).
 - Dolapdere (08876ad3): 2.56 km closed hill loop, 47 m of height, 8.3 % over 40 m, R 9.4 m hairpin; the design climb plus an authored descent. Terrain-following road and collision, baked AO. `road.grade_max` config in build_road.py (default 6 % unchanged) and opt-in `Track.grade_profile` (g * slope in the AI braking and acceleration passes). Six events opened by racing the Yildirim duel, district 7. `test_istanbul_dolapdere` 6/6: road collider within 0.098 m of the centreline height, 0 wall gaps in 2 560 rays, two 5-AI 2-lap races 153.8 / 156.1 s, 0 stuck, 0 teleports.
 - Taksim and Nisantasi (b21f38a5): Taksim Ridge Loop 2.05 km (design outbound kept, return rebuilt 130 m away because the design's 14 m carriageway offset cannot be built), district 8; Nisantasi Prestige Loop 1.22 km (four apexes eased, 11.8 m min radius), district 9, elite classes. AI races 0 stuck 0 teleports on both (59 s and 48 s laps). Both still use the Yildirim apartman kit: their building-variety check fails until the Taksim/Nisantasi families exist.
-- Economy: the four side districts share about 30 reward multiplier points so `test_economy` stays in its 1.5-2.0 band (see BLOCKERS B25).
+- Economy: the four side districts share about 30 reward multiplier points so `test_economy` stays in its 1.5-2.0 band (see BLOCKERS B28).
 - Tooling: `tools/gpu_verify.py`, one command on the owner's PC (LOD gate, tod_tracks every track x day/sunset/night x High/Low, car_launch peaks x 3 runs, PASS/FAIL table against Low 230k/230 and High 450k/500).
 - CI: first push 46e9711a ran 878 tests with 1 failure (Dolapdere gate test, fixed in the next push). Later heads: see the PR checks.
 

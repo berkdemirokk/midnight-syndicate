@@ -11,7 +11,8 @@ const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
 const BUILDING_DIR: String = "res://assets/world/kits/buildings/"
 const PROP_DIR: String = "res://assets/world/kits/props/"
 const YILDIRIM_DIR: String = "res://assets/world/yildirim/kit/"  ## modular apartman kit (assets_src/world/kit_istanbul_modular)
-const ISTANBUL_DIR: String = "res://assets/world/kits/istanbul/"  
+const ISTANBUL_DIR: String = "res://assets/world/kits/istanbul/"
+const BARCELONA_DIR: String = "res://assets/world/kits/barcelona/"  ## city pack kit (cities/barcelona): searched after the folders above
 const VEHICLE_LAYER_BIT: int = 1 << 1
 const NIGHT_SKY: Shader = preload("res://world/materials/night_sky.gdshader")
 const TRIGGER_LAYER_BIT: int = 1 << 2
@@ -1955,16 +1956,17 @@ func _apply_time_of_day() -> void:
 # --- helpers --------------------------------------------------------------------------------
 
 static func _bld_path(asset: String) -> String:
-	var p: String = BUILDING_DIR + asset + ".glb"
-	if ResourceLoader.exists(p):
-		return p
-	var y: String = YILDIRIM_DIR + asset + ".glb"
-	return y if ResourceLoader.exists(y) else ISTANBUL_DIR + asset + ".glb"
+	for dir: String in [BUILDING_DIR, YILDIRIM_DIR, ISTANBUL_DIR]:  # Istanbul modular kit (PR #13) before the Barcelona pack (PR #12)
+		if ResourceLoader.exists(dir + asset + ".glb"):
+			return dir + asset + ".glb"
+	return BARCELONA_DIR + asset + ".glb"
 
 
 static func _prop_path(file: String) -> String:
-	var p: String = PROP_DIR + file
-	return p if ResourceLoader.exists(p) else ISTANBUL_DIR + file
+	for dir: String in [PROP_DIR, ISTANBUL_DIR]:
+		if ResourceLoader.exists(dir + file):
+			return dir + file
+	return BARCELONA_DIR + file
 
 
 func _scene(path: String) -> PackedScene:

@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "id": "paris",
+ "order": 12,
+ "asset_version": "0.0.0",
+ "country": "FR",
+ "names": {
+  "en": "Paris",
+  "tr": "Paris",
+  "es": "París",
+  "ca": "París"
+ },
+ "country_names": {
+  "en": "France",
+  "tr": "Fransa"
+ },
+ "languages": [
+  "en",
+  "tr"
+ ],
+ "availability": "coming_soon",
+ "entitlement": {
+  "free": true
+ },
+ "preview": "",
+ "preview_is_capture": false,
+ "tracks": [],
+ "events": []
+}

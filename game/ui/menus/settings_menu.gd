@@ -31,7 +31,7 @@ const PRESET_KEYS: Array[String] = ["settings.preset_low", "settings.preset_medi
 const PRESET_DESC_KEYS: Array[String] = ["settings.preset_desc_low", "settings.preset_desc_medium", "settings.preset_desc_high"]
 const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_tilt", "settings.steer_assist"]
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
-const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en"]
+const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en", "settings.lang_es", "settings.lang_ca"]
 const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", "settings.diff_hard"]  ## = Settings.DIFFICULTY_IDS
 ## Public pages published by the owner's go-ahead on 2026-12-01 (GitHub Pages, `pages` branch).
 const SUPPORT_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/support.html"

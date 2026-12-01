@@ -1,0 +1,117 @@
+{
+ "checks": {
+  "lap_length_m": 1655.69,
+  "lap_length_ok": true,
+  "min_radius_m": 23.07,
+  "min_radius_method": "circumradius of 3 consecutive 2 m centreline samples",
+  "min_radius_at_s": 947.8,
+  "min_radius_ok": true,
+  "max_gradient_pct": 0.0,
+  "max_gradient_ok": true,
+  "nonadjacent_def": "arc separation >= 150 m (shorter spans are the same bend or sweep)",
+  "nonadjacent_min_plan_dist_m": 124.98,
+  "nonadjacent_pair_s": [
+   100.0,
+   1603.7
+  ],
+  "nonadjacent_ok_45m": true,
+  "nonadjacent_min_arc45_m": [
+   42.82,
+   2.0,
+   48.0
+  ],
+  "nonadjacent_min_arc100_m": [
+   87.56,
+   74.0,
+   1627.7
+  ],
+  "sample_spacing_m": 1.9996,
+  "sample_count": 828,
+  "seam_gap_m": 2.0,
+  "cp_s_m": [
+   0.0,
+   24.4,
+   48.8,
+   134.4,
+   148.8,
+   163.1,
+   232.9,
+   302.6,
+   312.9,
+   323.2,
+   406.4,
+   489.5,
+   499.3,
+   509.2,
+   585.7,
+   662.2,
+   680.3,
+   698.4,
+   779.4,
+   800.9,
+   822.5,
+   875.7,
+   928.9,
+   944.6,
+   960.3,
+   1039.7,
+   1119.1,
+   1127.2,
+   1135.3,
+   1198.5,
+   1261.7,
+   1324.9,
+   1333.1,
+   1341.3,
+   1418.4,
+   1495.5,
+   1513.1,
+   1530.6,
+   1593.1
+  ]
+ },
+ "road_normals_up_fraction": 0.8571,
+ "triangles_by_kind": {
+  "decals": 464,
+  "ground": 12158,
+  "markings": 9248,
+  "road": 23184,
+  "sidewalk": 4032,
+  "structure": 9936,
+  "wall": 6624,
+  "water": 720
+ },
+ "objects_by_kind": {
+  "decals": 8,
+  "ground": 1,
+  "markings": 14,
+  "road": 14,
+  "sidewalk": 14,
+  "structure": 14,
+  "wall": 14,
+  "water": 1
+ },
+ "triangles_total": 66366,
+ "decals_placed": {
+  "manholes": 24,
+  "grates": 16
+ },
+ "ground_cells_kept": [
+  6079,
+  6336
+ ],
+ "chunks": 14,
+ "chunk_m": 120.0,
+ "district_sample_counts": {
+  "Costa": 157,
+  "Penya-segats": 173,
+  "Cala": 144,
+  "Tur\u00f3": 198,
+  "Pinars": 156
+ },
+ "elevated_samples": 0,
+ "tube_samples": 0,
+ "cut_samples": 0,
+ "water_samples": 360,
+ "runtime_s": 3.1
+}
