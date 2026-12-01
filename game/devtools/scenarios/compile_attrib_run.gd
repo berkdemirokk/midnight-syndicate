@@ -119,6 +119,10 @@ func _ready() -> void:
 			_perf_mode = a.trim_prefix("--perfmode=")
 		elif a == "--dynres":
 			_dynres = true
+		elif a == "--extra":  ## A/B: the warm-up with the lane / class survey views (off by default)
+			RaceWarmup.extra_enabled = true
+		elif a == "--noextra":
+			RaceWarmup.extra_enabled = false
 		elif a == "--nowarm":
 			RaceScene.warmup_enabled = false
 		elif a == "--scan":
@@ -300,12 +304,35 @@ func _run() -> void:
 	OS.kill(OS.get_process_id())  # quit hangs after a rendered race (known); the JSON is already written
 
 
+## Frame-time statistics of the frames from GO to the end of the window.
+func _frame_stats(go_ms: float) -> Dictionary:
+	var dts: Array = []
+	for f: Array in _frames:
+		if float(f[0]) >= go_ms:
+			dts.append(float(f[1]))
+	if dts.is_empty():
+		return {}
+	var sorted: Array = dts.duplicate()
+	sorted.sort()
+	var n: int = sorted.size()
+	var sum: float = 0.0
+	var o33: int = 0
+	var o50: int = 0
+	for d: float in dts:
+		sum += d
+		o33 += int(d > 33.0)
+		o50 += int(d > 50.0)
+	return {"frames": n, "avg_ms": snappedf(sum / n, 0.01), "p95_ms": sorted[int(0.95 * (n - 1))], "p99_ms": sorted[int(0.99 * (n - 1))],
+		"max_ms": sorted[n - 1], "over_33ms": o33, "over_50ms": o50}
+
+
 func _write(cd_ms: float, go_ms: float) -> void:
 	var data: Dictionary = {"machine": MACHINE_NOTE, "mode": "compile_attrib", "length_s": _length_s,
 		"adapter": RenderingServer.get_video_adapter_name(), "countdown_ms": snappedf(cd_ms, 0.1),
 		"go_ms": snappedf(go_ms, 0.1), "frame_fields": ["t_ms", "dt_ms", "spec_cum", "surf_cum", "draw_cum"],
 		"frames": _frames, "first_seen": _first, "events": _events, "off": _off, "track": _track,
-		"perf_mode": _perf_mode, "dynres": _dynres, "scale_log": _scale_log, "spec_at_countdown": _spec_at_cd, "spec_at_go": _spec_at_go, "combos": _combo_log}
+		"perf_mode": _perf_mode, "dynres": _dynres, "scale_log": _scale_log, "spec_at_countdown": _spec_at_cd, "spec_at_go": _spec_at_go, "combos": _combo_log,
+		"compiles_after_go": _last_spec - _spec_at_go, "frame_stats": _frame_stats(go_ms), "warmup": RaceWarmup.last_stats}
 	if _out_path.is_empty():
 		push_error("compile_attrib: --out=<absolute path> is required")
 		return

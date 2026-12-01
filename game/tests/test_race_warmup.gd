@@ -30,6 +30,29 @@ func test_plan_covers_route_and_respects_cap() -> void:
 	check(RaceWarmup.plan(0.0).is_empty(), "no route, no views")
 
 
+func test_plan_extra_finds_classes_off_the_centre_line() -> void:
+	var track := StubTrack.new()
+	add(track)
+	var base: PackedFloat32Array = RaceWarmup.plan(track.length)
+	var none: Array[Vector2] = RaceWarmup.plan_extra(track, [], [], base, 10)
+	check(none.is_empty(), "no lamps and no probes, no extra views")
+	var lamp: Array[Vector4] = [Vector4(100.0, 1.0, 3.5, 1.5)]  ## only a car in the right lane meets it
+	var extra: Array[Vector2] = RaceWarmup.plan_extra(track, lamp, [], base, 10)
+	check(not extra.is_empty(), "a lamp only the right lane reaches adds a view")
+	var lane_view: bool = false
+	for e: Vector2 in extra:
+		check(absf(e.x - 100.0) < 14.0, "extra view sits at the lamp, got %s" % e)
+		lane_view = lane_view or e.y > 0.0
+	check(lane_view, "one extra view is in the lamp's lane")
+	var spot: Array[Vector4] = [Vector4(200.0, 6.0, 3.5, 12.0), Vector4(0.0, -1.0, 0.0, 0.5)]  ## a lamp head shining straight down
+	var se: Array[Vector2] = RaceWarmup.plan_extra(track, [], [], base, 10, spot)
+	check(not se.is_empty() and absf(se[0].x - 200.0) < 14.0, "a world spot adds a view where its cone meets the road, got %s" % [se])
+	var probe: Array[AABB] = [AABB(Vector3(400.0, -1.0, 2.0), Vector3(40.0, 4.0, 4.0))]  ## beside the road
+	var pe: Array[Vector2] = RaceWarmup.plan_extra(track, [], probe, base, 1)
+	check(pe.size() == 1 and pe[0].x > 390.0 and pe[0].x < 450.0, "probe edge adds one capped view, got %s" % [pe])
+	await cleanup([track])
+
+
 func test_states_follow_the_lamps() -> void:
 	var night: Array[Vector4i] = RaceWarmup.states_for(true, true, true)
 	check(night.has(Vector4i(2, 1, 0, 1)) and night.has(Vector4i(2, 1, 1, 1)), "player with and without nitro")
