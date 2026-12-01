@@ -451,6 +451,9 @@ static func _paving(mat_name: String, r: Dictionary) -> ShaderMaterial:
 	sm.shader = load(PAVING_SHADER) as Shader
 	var kerb: bool = mat_name == "M_Curb"
 	var c: Color = r["colour"]
+	if not kerb:  # recipe #5D6168 read blue-grey in day frames (round 2 review): same lightness, neutral warm stone
+		var l: float = c.get_luminance()
+		c = Color(l * 1.03, l, l * 0.95)
 	# Kerb: 0.7 of the tuned kerb lift, so the stripe along the road reads as concrete, not white paint.
 	var s: float = tuning.kerb_albedo_scale * 0.7 if kerb else tuning.sidewalk_albedo_scale
 	sm.set_shader_parameter("base_colour", Color(c.r * s, c.g * s, c.b * s, 1.0))

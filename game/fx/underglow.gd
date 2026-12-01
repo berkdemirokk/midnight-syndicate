@@ -5,18 +5,18 @@ extends Node3D
 ## Shown at night and sunset only: pass the race's TimeOfDay id to apply_time_of_day().
 
 const SHADER_PATH: String = "res://shaders/glow_pool.gdshader"
-const DEFAULT_COLOR: Color = Color(0.62, 0.18, 0.95)  ## violet-magenta
+const DEFAULT_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet: the saturated 0.62/0.18/0.95 washed the night road purple (round 2 review)
 const RADIUS_M: float = 2.7
 const ROAD_Y_LOCAL: float = -0.44  ## the car origin is 0.47 m above the road (CAR_RESET_HEIGHT_M); the pool sits 3 cm above it
 const LIGHT_RANGE_M: float = 4.5
-const LIGHT_ENERGY: float = 1.2
+const LIGHT_ENERGY: float = 0.6  ## was 1.2: the body and tarmac read purple in every night frame
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
 
 @export var color: Color = DEFAULT_COLOR:
 	set(v):
 		color = v
 		_apply_color()
-@export_range(0.0, 2.0, 0.01) var strength: float = 1.3:
+@export_range(0.0, 2.0, 0.01) var strength: float = 0.8:
 	set(v):
 		strength = v
 		if _mat != null:
