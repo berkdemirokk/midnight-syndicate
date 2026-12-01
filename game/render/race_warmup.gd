@@ -37,6 +37,8 @@ static var diag_no_cars: bool = false  ## devtools: lamps only, no ghost cars
 static var diag_states: int = 0  ## devtools: use only the first n light states (0 = all)
 static var diag_step_m: float = 0.0  ## devtools: override STEP_M
 static var diag_keep_vsync: bool = false  ## devtools: keep vsync on during the warm-up
+static var far_sets: PackedFloat32Array = PackedFloat32Array()  ## extra ghost sets this many m ahead of the rig (a rival at LOD2/LOD3 distance, under other street lamps); devtools --far=30,70
+static var mirror_ghosts: bool = false  ## devtools --mirror: the rig also draws the mirror-only LOD copies (round 4 test, no gain)
 static var ahead_set: bool = true  ## devtools A/B (--noahead): the ghost cars only at the rig, as before round 3
 static var extra_enabled: bool = false  ## survey extras (lane and class views): measured too small a gain for their time, so off (HITCHES.md)
 static var plan_info: Dictionary = {}  ## devtools: class patterns the base pass covers / the survey found beyond it
@@ -153,7 +155,8 @@ func _ready() -> void:
 	add_child(_rig)
 	_lamps = _rig_lamps(_rig)
 	_cam = Camera3D.new()
-	_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
+	if not mirror_ghosts:
+		_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	_cam.fov = 85.0
 	_cam.far = CAM_FAR_M
 	add_child(_cam)
@@ -442,7 +445,7 @@ static func _ghost_specs(cars: Array) -> Array[Dictionary]:
 			var gi: GeometryInstance3D = n as GeometryInstance3D
 			if gi is not MeshInstance3D and gi is not MultiMeshInstance3D:
 				continue
-			if gi.layers != 0 and (gi.layers & ~CarLod.MIRROR_LAYER_BIT) == 0:
+			if not mirror_ghosts and gi.layers != 0 and (gi.layers & ~CarLod.MIRROR_LAYER_BIT) == 0:
 				continue  ## mirror-only copies are drawn by the planar mirror camera, not by this one
 			var key: String = _geo_key(gi)
 			if key.is_empty() or seen.has(key):
@@ -478,6 +481,8 @@ static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Ligh
 	_add_ghosts(rig, ghosts, Vector3.ZERO)
 	if ahead_set:
 		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M))
+	for d: float in far_sets:
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -d))
 	if player == null:
 		return
 	var inv: Transform3D = player.global_transform.affine_inverse()

@@ -123,6 +123,10 @@ func _ready() -> void:
 			RaceWarmup.extra_enabled = true
 		elif a == "--noahead":  ## A/B: no second ghost set ahead of the rig (round 3)
 			RaceWarmup.ahead_set = false
+		elif a.begins_with("--far="):  ## A/B (round 4): extra ghost sets this many m ahead, e.g. --far=30,70
+			RaceWarmup.far_sets = PackedFloat32Array(Array(a.trim_prefix("--far=").split(",")).map(func(x: String) -> float: return x.to_float()))
+		elif a == "--mirror":
+			RaceWarmup.mirror_ghosts = true
 		elif a == "--noextra":
 			RaceWarmup.extra_enabled = false
 		elif a == "--nowarm":

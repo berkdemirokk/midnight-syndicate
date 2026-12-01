@@ -299,12 +299,17 @@ func is_reversed() -> bool:
 	return _reversed
 
 
+## Progress (m along the current line direction) of the painted start/finish line; laps start and end here, also while reversed.
+func get_finish_s() -> float:
+	return fposmod(-finish_offset_m, length) if _reversed else finish_offset_m
+
+
 ## Grid slot xf moved to the mirror position of the line (same distance from progress 0 on the other side, same
 ## lateral position on the road) and turned to face the reversed tangent there.
 func _mirror_slot(xf: Transform3D) -> Transform3D:
 	var s: float = get_progress(xf.origin)
 	var lat: float = get_lateral_offset(xf.origin)
-	var d: float = fposmod(-s, length)  # distance behind the start line in the authored direction
+	var d: float = fposmod(2.0 * finish_offset_m - s, length)  # mirrored about the painted start/finish line (finish_offset_m 0 = about progress 0)
 	var c: Vector3 = get_point_at(d)
 	var t: Vector3 = get_tangent_at(d)
 	var origin: Vector3 = c + Vector3(-t.z, 0.0, t.x) * lat

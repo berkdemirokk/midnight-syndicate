@@ -307,3 +307,26 @@ func test_props_crowns_and_restore() -> void:
 	check(is_equal_approx(night.road_track_lift, 1.0), "night: no Maslak road lift")
 	root.free()
 
+
+
+func test_low_night_road_tint() -> void:
+	var before: String = Settings.get_preset_id()
+	var bogaz := Node.new()
+	bogaz.scene_file_path = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
+	var other := Node.new()
+	other.scene_file_path = "res://world/city_01/city_01.tscn"
+	var night: TimeOfDay = TimeOfDay.preset("night")
+	var day: TimeOfDay = TimeOfDay.preset("day")
+	Settings.set_preset("low")
+	night.apply_materials(bogaz)
+	check_range(night.road_low_night_tint, 0.59, 0.61, "Low + night + Bogaz darkens the asphalt x0.6")
+	night.apply_materials(other)
+	check_range(night.road_low_night_tint, 0.99, 1.01, "Low + night elsewhere keeps the road")
+	day.apply_materials(bogaz)
+	check_range(day.road_low_night_tint, 0.99, 1.01, "Low + day keeps the road")
+	Settings.set_preset("high")
+	night.apply_materials(bogaz)  # a preset switch is picked up by the next build, which re-runs apply_materials
+	check_range(night.road_low_night_tint, 0.99, 1.01, "High + night + Bogaz keeps the road")
+	Settings.set_preset(before)
+	bogaz.free()
+	other.free()
