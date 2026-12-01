@@ -40,3 +40,8 @@ Not verified: the plugin build against Godot 4.7.2 (CI only), any StoreKit call,
 - Plugin build proof: workflow `build-iap-plugin.yml` (macOS, no secrets, no signing). See PROGRESS.md for the latest run.
 - Known limit: the plugin uses StoreKit 1 (deprecated by Apple) with no receipt validation; a jailbroken device could fake an entitlement.
   Acceptable for an offline game whose products are cosmetic or reservations; a StoreKit 2 bridge is a later option.
+
+Plugin build proof (workflow `build-iap-plugin.yml`, run https://github.com/berkdemirokk/midnight-syndicate/actions/runs/46627460215, SHA 2d3b60ab):
+the InAppStore plugin compiles for device and simulator against the Godot 4.7.2 headers with the patch applied, and Godot 4.7.2 (macOS editor)
+loads the .gdip and puts InAppStore into the exported Xcode project. Still unproven: signing, a StoreKit call, a sandbox purchase (device, owner).
+Finding from the first export try: Godot refuses an iOS export with an empty Team ID (build-ios.yml already fills it from the secret). The macOS import of the project takes about 26 minutes.

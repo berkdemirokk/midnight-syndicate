@@ -710,3 +710,6 @@ Lead Opus 5.5, Sonnet lane workers, every lane built, reviewed by an independent
 - Builds from d4020e71 (not in git): `final_build/STREET_EMPIRE_FINAL_WIN64.zip` 438 650 761 bytes SHA256 f35e92f43e03f7e647e369039a213a4a77055aec0d031b54320f7941427ec3c0; iOS dry export 47 files, preset restored. Video `docs/release/STREET_EMPIRE_gameplay_60s.mp4` SHA256 d05b34a2de4c5e6623dd94d46499e5765e10b3a5b9589536fc25fb622fddd41b (recorded on 3dfbed50).
 - Reports: FINAL_RELEASE_REPORT.md, QUALITY_GATE_REPORT.md, MASTER_CHECKLIST.md, BLOCKERS.md (B21 closed, B23 added), docs/release/APP_STORE_READINESS.md.
 - Open for the owner: iPhone test (B2), Team ID and iOS tag (B7), trademark search (B18), garage reference images (B19), boss balance (B20), budget counter (B23), store screenshot approval, App Store Connect answers.
+
+## Session note: lane E fix (agent/monetization)
+Pack cars keep the rep gate (owned but locked, `IAPService.locked_cars()`); store, privacy and age rating notes updated (owner re-answers, BLOCKERS B24); plugin build check workflow `build-iap-plugin.yml` green on macOS (run 46627460215): plugin compiles against 4.7.2 headers and lands in the exported Xcode project. Targeted test: test_iap 13/0 locally; full suite on CI. Not tested: any StoreKit call on a device.
