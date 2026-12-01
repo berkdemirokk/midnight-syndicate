@@ -121,6 +121,8 @@ func _ready() -> void:
 			_dynres = true
 		elif a == "--extra":  ## A/B: the warm-up with the lane / class survey views (off by default)
 			RaceWarmup.extra_enabled = true
+		elif a == "--noahead":  ## A/B: no second ghost set ahead of the rig (round 3)
+			RaceWarmup.ahead_set = false
 		elif a == "--noextra":
 			RaceWarmup.extra_enabled = false
 		elif a == "--nowarm":

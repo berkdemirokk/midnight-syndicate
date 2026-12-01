@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+CENSUS lights: { "OmniLight3D world vis shadow=false": 159, "DirectionalLight3D world vis shadow=false": 2, "OmniLight3D car hidden shadow=false": 8, "OmniLight3D car vis shadow=false": 1, "SpotLight3D car vis shadow=false": 1 }
+CENSUS probes: 37
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+compile_attrib: wrote C:/Users/berk/car race/.claude/worktrees/wf_4e188953-78d-12/evidence/perf_r3/cold_bogaz_warm_1.json
