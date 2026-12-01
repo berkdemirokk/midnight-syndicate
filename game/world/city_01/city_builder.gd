@@ -82,10 +82,15 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export_range(0, 8) var split_min_excess: int = 1  ## a mesh is only split when it is touched by more than 8 + this many lights of one type: every split costs draw calls, one or two lights over are cheaper to drop
 @export_range(0.0, 8.0) var string_light_energy_scale: float = 3.0  ## market string lights: warm dapple on the street under them
 @export var lamp_spot_angle_deg: float = 55.0  ## wide cone for street lamp heads
+@export var lamp_pool_radius_m: float = 18.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
+@export var lamp_pool_strength: float = 0.3  ## centre brightness of that pool, linear; 0 switches the pools off
+@export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
 @export var light_fade_begin_m: float = 70.0
 @export var light_fade_length_m: float = 30.0
 @export var occluder_shrink: float = 0.9  ## occluder box as a fraction of the collider box
 @export var probe_max_distance_m: float = 160.0
+@export var probe_length_scale: float = 2.0  ## the probe boxes overlap: any car-sized mesh on the road touches two probes (the mobile pipeline class clamps at 2), not one then two, so a car changes pipeline class 26 times a lap on City 01, not 74 (about 90 percent of the lap at class 2, was 10 percent)
+@export var probe_width_scale: float = 1.6  ## wider as well, or the overlap fails in bends (hairpins, ramps and the tunnel still fall back to one probe)
 @export var flip_signs: bool = false  ## turn sign props 180 degrees if their text reads mirrored in a capture
 @export var ambient_color: Color = Color("#1E2740")  ## night fill for unlit walls; was #1B2B4D, walls read black
 @export_range(0.0, 4.0) var ambient_energy: float = 1.2  ## was 0.6: facades away from lamps were black slabs
@@ -150,6 +155,11 @@ const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD
 @export var downtown_collider_back_m: float = 1.5  ## downtown building collider boxes move this far onto the building line
 const DOWNTOWN_DISTRICT: String = "Downtown canyon"
 
+## Wharf yard props of the layout: catalog.json footprint (length x, depth z, m). A stack's origin is its front-left corner, a crane's the portal centre (size zero).
+const YARD_FLOOD: Dictionary = {"harbour_container_stack_a": Vector2(37.5, 5.04), "harbour_container_stack_b": Vector2(50.1, 5.04),
+	"harbour_container_stack_c": Vector2(24.9, 7.64), "harbour_crane_sts": Vector2.ZERO}
+@export var yard_flood_range_m: float = 34.0
+@export var yard_flood_gain: float = 1.6  ## the yard spots sit low and close, so they lift the stack faces; energy relative to floodlight_energy
 @export var floodlight_energy: float = 9.0  ## JSON-scale energy, x light_energy_scale
 @export var floodlight_color: String = "#FFF1D6"
 @export var floodlight_range_m: float = 30.0
@@ -225,6 +235,7 @@ func _ready() -> void:
 	_dress_districts(inst, lap, n_chunks)
 	_build_parked_cars(lap)
 	_build_lights(d["lights"], inst)
+	_build_lamp_pools(d["lights"])
 	if Settings.get_preset().reflection_probes_enabled:
 		_build_probes(d["reflection_probes"])
 	_build_environment()
@@ -699,6 +710,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 			continue
 		var cat: String = String(d.get("category", "circuit"))
 		var xf := Transform3D(Basis(Vector3.UP, float(d["yaw"])), _vec(d["position"]))
+		if d.has("scale"):  # quay cranes of the wharf yard are built smaller than the bay backdrop ones (the apron is 6 m deep)
+			xf.basis = xf.basis.scaled(Vector3.ONE * float(d["scale"]))
 		if flip_signs and cat == "sign":
 			xf = xf * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		var chunk: int = _chunk_of(float(d.get("s_offset_m", 0.0)), lap, n_chunks)
@@ -1609,6 +1622,62 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		stats["lights"] = int(stats["lights"]) + 1
 
 
+## Baked lamp pools for the presets without the planar road mirror (Low, Medium): the night road under a lamp that lost its spot
+## to the light budget, and the foreground in front of the car, read near black. One flat additive quad under every street lamp
+## head (the shared glow_pool shader, unshaded, no light, no shadow): two draws for the whole lap, one per lamp colour.
+func _build_lamp_pools(raw: Array) -> void:
+	if time_of_day != "night" or Settings.get_preset_id() == "high" or lamp_pool_strength <= 0.0 or _c_pos.is_empty():
+		return
+	var heads: Array[Vector3] = []
+	var warm: Array[Transform3D] = []
+	var cool: Array[Transform3D] = []
+	for v: Variant in raw + _dress_lights:
+		var d: Dictionary = v
+		if String(d["source"]) != "lamp_head":
+			continue
+		var p: Vector3 = _vec(d["position"])
+		var dup: bool = false
+		for q: Vector3 in heads:
+			dup = dup or q.distance_to(p) < lamp_merge_m
+		if dup:
+			continue
+		heads.append(p)
+		var p2 := Vector2(p.x, p.z)
+		var k: int = 0
+		var best: float = INF
+		for i: int in _c_pos.size():
+			var dd: float = _c_pos[i].distance_squared_to(p2)
+			if dd < best:
+				best = dd
+				k = i
+		var to_c: Vector2 = _c_pos[k] - p2
+		var c: Vector2 = p2 + to_c.normalized() * minf(lamp_pool_shift_m, to_c.length())
+		var col: Color = Color.html(String(d["color"]))
+		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(Basis.IDENTITY, Vector3(c.x, _c_y[k] + 0.06, c.y)))
+	var root := Node3D.new()
+	root.name = "LampPools"
+	_geo.add_child(root)
+	for set_i: int in 2:
+		var xfs: Array[Transform3D] = warm if set_i == 0 else cool
+		if xfs.is_empty():
+			continue
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ONE * lamp_pool_radius_m * 2.0
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
+		sm.set_shader_parameter("tint", Color(1.0, 0.64, 0.34) if set_i == 0 else Color(0.86, 0.9, 1.0))
+		sm.set_shader_parameter("strength", lamp_pool_strength)
+		sm.set_shader_parameter("radius_m", lamp_pool_radius_m)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "LampPools_warm" if set_i == 0 else "LampPools_cool"
+		mmi.multimesh = _multimesh_of(plane, xfs)
+		mmi.material_override = sm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# no visibility range: it is measured to the centre of the whole MultiMesh, which for one draw over the lap is hundreds of metres away
+		root.add_child(mmi)
+	stats["lamp_pools"] = warm.size() + cool.size()
+
+
 ## One warm spot per warehouse, spaced along the waterfront stretch: over the road, aimed at the facade.
 func _wall_wash_lights(inst: Array) -> Array:
 	var out: Array = []
@@ -1643,6 +1712,20 @@ func _floodlights(inst: Array) -> Array:
 		if String(d["kind"]) != "prop" or String(d["district"]) != "waterfront":
 			continue
 		var asset: String = String(d["asset"])
+		if d.get("yard", false) and YARD_FLOOD.has(asset):
+			# wharf yard of the layout: no light of its own, so the apron was black. One spot per 40 m of stack, or the crane portal.
+			var sz: Vector2 = YARD_FLOOD[asset]
+			var rot := Basis(Vector3.UP, float(d["yaw"]))
+			var base: Vector3 = _vec(d["position"])
+			if sz.x <= 0.0:  # crane: road side is local -z (the boom points to the water)
+				out.append(_yard_flood(base + rot * Vector3(0.0, 14.0, -9.0), base + rot * Vector3(0.0, 8.0, 0.0)))
+				continue
+			# stack: the front face (local z 0) looks at the road; the spot hangs 4 m in front of it and washes the face and the apron
+			var n_spots: int = maxi(1, roundi(sz.x / 40.0))
+			for k: int in n_spots:
+				var cx: float = sz.x * (k + 0.5) / n_spots
+				out.append(_yard_flood(base + rot * Vector3(cx, 12.0, 4.0), base + rot * Vector3(cx, 3.0, -1.0)))
+			continue
 		if asset != "container_stack" and asset != "gantry_crane":
 			continue
 		var s: float = float(d["s_offset_m"])
@@ -1655,6 +1738,13 @@ func _floodlights(inst: Array) -> Array:
 			out.append(_floodlight_at((rec["xf"] as Transform3D).origin))
 	stats["floodlights"] = out.size()
 	return out
+
+
+func _yard_flood(pos: Vector3, aim: Vector3) -> Dictionary:
+	var dir: Vector3 = (aim - pos).normalized()
+	return {"type": "spot", "pos": pos, "range": yard_flood_range_m,
+		"src": {"source": "floodlight", "district": "waterfront", "color": floodlight_color,
+			"energy": floodlight_energy * yard_flood_gain, "direction": [dir.x, dir.y, dir.z]}}
 
 
 func _floodlight_at(b: Vector3) -> Dictionary:
@@ -1674,7 +1764,10 @@ func _build_probes(raw: Array) -> void:
 		var ext: Vector3 = _vec(d["extents_half"])
 		var rp := ReflectionProbe.new()
 		rp.name = "Probe%02d" % i
-		rp.size = ext * 2.0
+		var scl := Vector3(probe_width_scale, 1.0, probe_length_scale)
+		if "--oldprobes" in OS.get_cmdline_user_args():  # A/B switch for the compile measurement (devtools/scenarios/compile_attrib.gd)
+			scl = Vector3.ONE
+		rp.size = ext * 2.0 * scl
 		rp.box_projection = true
 		rp.interior = false
 		rp.update_mode = ReflectionProbe.UPDATE_ONCE

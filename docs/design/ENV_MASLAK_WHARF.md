@@ -43,3 +43,26 @@ masts on the quay side; fewer neon fascia signs on the Neon Strip.
 ## Not changed (outside the lane)
 `city_builder.gd` land-side dressing still places the old `gantry_crane` and `container_stack` props (hard-coded names), and the
 floodlights above them; `material_library.gd` container colours are flat colours.
+
+## Round 2 (lane city-layout): the port on the apron
+Problem found in round 1: the Waterfront has 10 first-row buildings in 460 m, all land side, and the harbour cranes and stacks stood in the
+`bay` backdrop 340 to 390 m across the water, so they never read from the chase view.
+
+`assets_src/world/tracks/build_layout.py` `place_wharf_yard()` (config `wharf_yard` in `configs/city_01.json`, no random draws, so the 140 first-row
+buildings, the 56 second-row boxes and every other slot are unchanged):
+- 3 ship-to-shore cranes ON the water-side apron, boom over the water, built at scale 0.65 (`scale` field of the instance, read by `city_builder.gd`): the
+  apron is 6 m deep (building line 13.3 m, quay railing 19.3 m from the centreline), a full-size crane needs 14 m.
+- 5 container stacks (a and b, 5 m deep) parallel to the road on the apron, 1 stack on the open land-side lot at the end of the warehouse row. Each slides
+  up to 1.2 m and along the lap until both ends of the chord stay between 11.8 and 19.9 m from the centreline (a 50 m stack on a bend), and
+  it must be clear of lamps, masts, bollards, benches and the other yard props. 11 apron jersey barriers under them were removed.
+- No lights on the new props (the crane aircraft lights and the floodlights are not added): the lamp, mast and floodlight budget is unchanged.
+- 4 of 10 requested stacks and 1 of 4 requested cranes were refused by the clearance rules (masts, the zebra crossing at 1150 to 1185 m, the trench);
+  the list is in the generator output (`yard {... 'skipped': [...]}`).
+- Neon Strip: `blade_keep` 0.4 keeps 64 of the 128 blade signs (a second, seeded draw after every main-stream draw, so the other signs do not move).
+
+Frames (chase view, autopilot, desktop RTX 5060 Ti, same time after GO): `evidence/screens/r2_layout/before_wf` against `after_wf`, City night 37 s
+and 43 s, day 43 s, Low night 43 s (the waterfront is lap 23 to 33 percent, the HUD percent counts the 2-lap race). Looked at: day, the crane portal and boom
+now stand beside the road in front of the sea; night, the crane portal and boom read as dark steel silhouettes against the dusk sky, the stacks are
+close to black (no light on them, flat dark container colours). That is not "photoreal": see not done.
+Old land-side dressing (`gantry_crane`, 2 `container_stack`, flat colour, 22 and 46 m behind the row) is still there and still pinned by `test_city_01`.
+Tests: `test_city_wharf_yard` (yard counts, neon blades, probe overlap).

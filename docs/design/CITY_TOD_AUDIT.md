@@ -99,3 +99,24 @@ Day and sunset Low: shader branch is off (strength 0), frames in `low_after/sdef
 High night keeps the planar mirror (sheen branch inactive), so the High frames above stand. Not done in this lane: new CC0
 texture downloads, a PBR rework of the other surfaces, and High before/after captures (GPU queue shared by 7 lanes).
 Test: `test_road_sheen.gd`.
+
+## Revision 6 (city-layout lane, round 2): City night Low lamp pools, thinner Neon Strip, probe look check
+Desktop RTX 5060 Ti frames, `evidence/screens/r2_layout/` (before = the merged round 1 build in a detached worktree, after = this lane).
+
+- Lamp pools (`CityBuilder._build_lamp_pools`, Low and Medium night only, every track that uses the builder): one flat additive quad under each street lamp
+  head, the existing `glow_pool.gdshader` (unshaded, no light, no shadow), 2 draws for the whole lap (61 pools on City 01: 25 warm sodium, 36 cool LED).
+  First tries read wrong and were rejected after looking: radius 7 at 0.2 did nothing, because a MultiMesh visibility range is measured to the centre of the
+  whole lap-long MultiMesh and hid every pool (fixed: no range); radius 11 at 0.3 made a pale flat slab on the right lane (`pool3`). Final radius 15 m, strength 0.22
+  (`pool4/city_night_low_t8.png`, `after/maslak_night_low_t10.png`): the road around the car and the lane under the next lamps now read as lit asphalt, where the
+  before frame (`before/city_night_low_t8.png`) was black. Honest verdict: City night Low is better but NOT a clean PASS yet, the strip of road right
+  behind the bumper and the left lane far from a lamp are still near black. Maslak night Low gets the same soft lift (road readable, no patches); High is
+  unchanged (the pools are off there, the planar mirror is on). The City day and sunset frames are not affected (night only).
+- Neon Strip signs: 64 of 128 blade signs removed (`blade_keep` 0.4), the start frame (`before/city_night_low_t8.png` against `after/...`) shows about half
+  the hanging blades on the left wall; the fascia boxes were already thinned by `apply_wharf.py`.
+- Probes: City night High t10 `before/city_night_t10.png` against `after/city_night_t10.png`, Maslak night High t10: car paint, the wet road reflections and the lamp
+  streaks read the same by eye (single frames, not a motion test). The probe boxes are longer and wider; no visible degradation seen, a parallax shift of a
+  reflected lamp of a few metres would not show at this size.
+- Cost: draws and prims at the shots are in the `COUNTS` lines of `evidence/screens/r2_layout/*/log_*.txt` (`before/log_*`, `after/log_*`).
+- Counts (draws / primitives, High unless noted): wharf night 37 s 171 / 261 972 to 176 / 275 832, night 43 s 164 / 379 251 to 167 / 380 535, day 43 s 151 to 154,
+  Low night 43 s 125 to 128; City Low night start (8 s) 187 / 200 437 to 200 / 209 067 (the 2 pool draws and a different rival grouping), High night start (10 s)
+  266 to 251 (fewer signs). Draw counts move by a few with the rivals, they are one frame each.

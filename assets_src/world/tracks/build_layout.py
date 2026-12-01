@@ -69,6 +69,9 @@ MARKET_D = LC.get("market_district")
 CABLE_D = LC.get("cable_district", 0)
 APEX_GUESS = LC["apex_guess"]
 BAY = LC.get("bay", [])           # [{"i":, "off":, "asset":}]
+BLADE_KEEP = {int(k): float(v) for k, v in LC.get("blade_keep", {}).items()}   # district -> share of blade signs kept
+BLADE_RNG = random.Random(int(LC.get("blade_seed", 7)))
+WYARD = LC.get("wharf_yard")      # stacks and quay cranes on the waterfront apron, see place_wharf_yard
 SKYLINES = LC.get("skylines", [])  # [{"i":, "off":, "district":}]
 BILLBOARD = LC.get("billboard", "sign_billboard_zenith_tower_12x5")
 if isinstance(BILLBOARD, str):
@@ -748,6 +751,119 @@ def place_bay_backdrop():
     return n
 
 
+YARD_SHIFTS = (0.0, 5.0, -5.0, 10.0, -10.0, 15.0, -15.0, 20.0, -20.0)   # metres along the lap tried when a slot is taken
+YARD_OBSTACLES = ("harbour_lamp_highmast", "lamp_sodium", "traffic_light", "bollard", "bench", "litter_bin", "fire_hydrant",
+                  "chevron_board", "bus_shelter", "planter_shrub")
+
+
+def place_wharf_yard():
+    """Container stacks and ship-to-shore cranes ON the waterfront apron (water side, between the building line and the quay railing)
+    and on the open land-side lot, so the port is seen from the chase view; the bay backdrop 340 m out vanishes in the fog.
+    Stack origin is its front-left corner (x along the stack, z -depth..0), the crane origin is the portal centre (boom toward +z).
+    No random draws: the main stream and the building slots do not move. Config: wharf_yard."""
+    if not WYARD:
+        return {}
+    cnt = {"stack_water": 0, "stack_land": 0, "crane": 0, "barriers_removed": 0, "skipped": []}
+    rects = []   # (origin, u, f, x0, x1, z0, z1) plan rectangles of everything placed here
+    obst = [(np.array([r["position"][0], r["position"][2]]), 3.2 if r["asset"] == "harbour_lamp_highmast" else 1.8)
+            for r in INST if r["kind"] == "prop" and r["district"] == "waterfront" and r["asset"] in YARD_OBSTACLES]
+
+    def inside(p, rc, m):
+        d = np.asarray(p) - rc[0]
+        x, z = float(d @ rc[1]), float(d @ rc[2])
+        return rc[3] - m <= x <= rc[4] + m and rc[5] - m <= z <= rc[6] + m
+
+    def free(rc):
+        o, u, f, x0, x1, z0, z1 = rc
+        corners = [o + u * x + f * z for x in (x0, x1) for z in (z0, z1)]
+        for other in rects:
+            oc = [other[0] + other[1] * x + other[2] * z for x in (other[3], other[4]) for z in (other[5], other[6])]
+            if any(inside(c, other, 0.6) for c in corners) or any(inside(c, rc, 0.6) for c in oc):
+                return False
+        return not any(inside(pt, rc, m) for pt, m in obst)
+
+    def water_ok(sf, half_m):
+        return all(WATER[int(round(sf + t)) % N] for t in (-half_m / SP, 0.0, half_m / SP))
+
+    def put_stack(side, aid, s, k_front, lo, hi):
+        length, depth = PCAT[aid]["size"][0], PCAT[aid]["size"][2]
+        sf = s / SP
+        if (side == "left" and not water_ok(sf, length / 2)) or DIST[int(sf) % N] != 2:
+            why.append("district")
+            return False
+        f = unit(at(INW[side], sf))
+        u = np.array([f[1], -f[0]])
+        for dk in (0.0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2):    # a long stack on a bend: slide it until both ends keep the band
+            F = at(LINE_PL[side], sf) + f * (k_front + dk)       # front-face centre; k_front < 0 moves away from the road
+            o = F - u * (length / 2)
+            rc = (o, u, f, 0.0, length, -depth, 0.0)
+            corners = np.array([o + u * x + f * z for x in (0.0, length) for z in (-depth, 0.0)])
+            dist = cl_dist(corners)
+            if dist.min() >= lo and dist.max() <= hi:
+                break
+        else:
+            why.append("cl %.1f..%.1f" % (dist.min(), dist.max()))
+            return False
+        if side == "right" and Y[int(sf) % N] < -0.8:   # the water side apron stays up above the road trench
+            why.append("trench")
+            return False
+        if side == "right":     # the land side shares the lot with the warehouse row: same SAT test the buildings use
+            cand = np.array([F + u * lx + f * lz for lx, lz in ((-length / 2 - MARGIN, 0.8), (length / 2 + MARGIN, 0.8),
+                                                               (length / 2 + MARGIN, -depth - MARGIN), (-length / 2 - MARGIN, -depth - MARGIN))])
+            if any(sat_overlap(cand, p["corners"]) for p in PLACED if np.linalg.norm(p["F"] - F) < length + depth + 40.0):
+                why.append("building")
+                return False
+        if not free(rc):
+            why.append("taken")
+            return False
+        y = min(float(at(LINE_Y[side], sf + t)) for t in np.linspace(-length / SP / 2, length / SP / 2, 5)) + 0.15
+        rects.append(rc)
+        prop(aid, [float(o[0]), y, float(o[1])], yaw_from_front(f), 2, side, sf, lights_on=False, extra={"yard": True})
+        return True
+
+    def put_crane(s, k_out, scale):
+        sf = s / SP
+        half_gauge, half_depth = 15.0 * scale + 1.0, 7.0 * scale + 1.2     # rail gauge 30 m, portal legs 14 m apart, footings
+        if not water_ok(sf, half_gauge) or DIST[int(sf) % N] != 2:
+            return False
+        f = -unit(at(INW["left"], sf))                 # boom over the water
+        u = np.array([f[1], -f[0]])
+        C = at(LINE_PL["left"], sf) + f * k_out
+        rc = (C, u, f, -half_gauge, half_gauge, -half_depth, half_depth)
+        if not free(rc):
+            return False
+        rects.append(rc)
+        y = float(at(LINE_Y["left"], sf)) + 0.15
+        prop("harbour_crane_sts", [float(C[0]), y, float(C[1])], yaw_from_front(f), 2, "left", sf, lights_on=False,
+             extra={"yard": True, "scale": scale})
+        return True
+
+    why = []
+    cfg_w, cfg_l = WYARD.get("water", {}), WYARD.get("land", {})
+    for s0 in cfg_w.get("cranes", []):
+        if any(put_crane(s0 + sh, cfg_w.get("crane_k_out", 1.3), cfg_w.get("crane_scale", 0.65)) for sh in YARD_SHIFTS[:5]):
+            cnt["crane"] += 1
+        else:
+            cnt["skipped"].append(("crane", s0))
+    for side, cfg, key in (("left", cfg_w, "water"), ("right", cfg_l, "land")):
+        for s0, aid in cfg.get("stacks", []):
+            if any(put_stack(side, aid, s0 + sh, cfg.get("k_front", -0.3), cfg.get("min_cl", 12.8), cfg.get("max_cl", 19.0))
+                   for sh in YARD_SHIFTS):
+                cnt["stack_" + key] += 1
+            else:
+                cnt["skipped"].append((aid, s0, sorted(set(why))))
+    # jersey barriers stood on the apron where the stacks and cranes now are
+    keep = []
+    for r in INST:
+        if r["kind"] == "prop" and r["asset"] == "jersey_barrier" and r["district"] == "waterfront" and r["side"] == "left" \
+                and any(inside(np.array([r["position"][0], r["position"][2]]), rc, 1.0) for rc in rects):
+            cnt["barriers_removed"] += 1
+            continue
+        keep.append(r)
+    INST[:] = keep
+    return cnt
+
+
 def place_plaza():
     """Original props (fountain sculpture) in an open stretch, off the road on the given side."""
     n = 0
@@ -798,6 +914,8 @@ def place_signs_and_roofs():
                 pos = local_to_world([base[0], wy, base[2]], rec["yaw"], lp)
                 if flip:
                     pos = [pos[0] + f[0] * 1.4, pos[1], pos[2] + f[1] * 1.4]
+                if BLADE_RNG.random() >= BLADE_KEEP.get(d, 1.0):   # thinned after every main-stream draw: the other signs do not move
+                    continue
                 prop(asset, pos, yaw, d, rec["side"], rec["sf"] + (ax + rec["w"] / 2) / SP,
                      lights_on=False, extra={"sign": True, "flipped": flip})
                 signs.append({"asset": asset, "pos": pos, "yaw": yaw, "area": 2.6 * 1.4, "kind": "blade",
@@ -1261,6 +1379,7 @@ def main():
     counts_quay = place_quay()
     counts_bay = place_bay_backdrop()
     counts_plaza = place_plaza()
+    counts_yard = place_wharf_yard()
     counts_tram = place_tram()
     counts_pier = place_pier_lights()
     counts_street = place_street_props(lanes) if STREET else {}
@@ -1329,7 +1448,7 @@ def main():
     print("lamps", counts_lamps, "tunnel", counts_tunnel, "furniture", counts_furn)
     print("barriers", counts_barr, "guardrails", counts_guard, "chevrons/cones", counts_chev, "apexes", apexes)
     print("zebra", counts_zeb, "bus", counts_bus, "string/cable", counts_str, "stalls", counts_stall,
-          "quay", counts_quay, "bay", counts_bay, "plaza", counts_plaza, "signs", len(signs), "neon fills", n_neon, "accents", n_acc)
+          "quay", counts_quay, "bay", counts_bay, "yard", counts_yard, "plaza", counts_plaza, "signs", len(signs), "neon fills", n_neon, "accents", n_acc)
     print("tram", counts_tram, "pier lights", counts_pier, "street", counts_street, "lane gaps", len(LANES), "lanes built", len(lanes))
     print("max lights within 60 m", max60, "at offset", max60_at)
     print("racing line max shift", round(max_shift, 3), "points", len(line_pts))
