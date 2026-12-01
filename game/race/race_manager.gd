@@ -108,7 +108,8 @@ func setup(track: Node3D, cars: Array[ArcadeCar], player: ArcadeCar, driver_name
 		car.set_frozen_for_grid(true)
 		r.progress = _track.get_progress(xf.origin)
 		r.seg = _segment_of(r.progress)
-		r.distance = r.progress - _track.length if r.progress > _track.length * 0.5 else r.progress
+		var lap_s: float = _lap_s(r.progress)
+		r.distance = lap_s - _track.length if lap_s > _track.length * 0.5 else lap_s
 		r.place = i + 1
 	for i: int in _racers.size():
 		var r: Racer = _racers[i]
@@ -474,8 +475,13 @@ func _by_time(a: Racer, b: Racer) -> bool:
 	return a.total_time < b.total_time
 
 
+## Metres since the start/finish line (Track.finish_offset_m); grid slots behind the line come out near the lap length.
+func _lap_s(p: float) -> float:
+	return fposmod(p - _track.finish_offset_m, _track.length)
+
+
 func _segment_of(p: float) -> int:
-	return clampi(int(p / (_track.length / float(GATE_COUNT))), 0, GATE_COUNT - 1)
+	return clampi(int(_lap_s(p) / (_track.length / float(GATE_COUNT))), 0, GATE_COUNT - 1)
 
 
 func _wrap_signed(d: float) -> float:

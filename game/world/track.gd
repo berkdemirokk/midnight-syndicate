@@ -22,6 +22,8 @@ const LINE_SMOOTH: int = 2  ## samples either side averaged before the line offs
 @export var accel_limit: float = 9.0  ## m/s^2 that the forward pass assumes for acceleration
 @export var search_window: float = 120.0  ## m around a progress hint that get_progress searches first
 
+@export var finish_offset_m: float = 0.0  ## m along the line where laps start and end (the start/finish line). 0 = the line's own origin; Galata starts at its tower-square cobbles, 987 m in
+
 var length: float = 0.0
 
 var _ds: float = 0.0
