@@ -271,6 +271,7 @@ func test_props_crowns_and_restore() -> void:
 	pane.albedo_color = Color(0.12, 0.15, 0.22)
 	var imp: ShaderMaterial = _shader_mat(WINDOW_SHADER, "M_ImpostorAtlas")
 	imp.set_shader_parameter("tint", Color(1.0, 0.2, 0.1))
+	imp.set_shader_parameter("glow_energy", 2.0)
 	var root := Node3D.new()
 	root.add_child(crowns)
 	root.add_child(parked)
@@ -295,4 +296,14 @@ func test_props_crowns_and_restore() -> void:
 	var sunset: TimeOfDay = TimeOfDay.preset("sunset")
 	sunset.apply_materials(root)
 	check(not crowns.visible and (sunset.pane_std_albedo > 1.0), "sunset: crowns hidden, Istanbul panes lighter")
+	var g_night: float = float(imp.get_shader_parameter("glow_energy"))
+	sunset.tune_material(imp)
+	var g_sun: float = float(imp.get_shader_parameter("glow_energy"))
+	check(g_night > 0.0 and g_sun < g_night * 0.2, "sunset: far impostor windows nearly dark (%f vs night %f)" % [g_sun, g_night])
+	root.scene_file_path = "res://world/istanbul_maslak/istanbul_maslak.tscn"
+	sunset.apply_materials(root)
+	check(is_equal_approx(sunset.road_track_lift, 1.5), "sunset: Maslak road lift 1.5")
+	night.apply_materials(root)
+	check(is_equal_approx(night.road_track_lift, 1.0), "night: no Maslak road lift")
 	root.free()
+

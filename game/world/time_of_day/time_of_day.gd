@@ -32,6 +32,8 @@ const KEEP_EMISSION: PackedStringArray = ["M_RoadPaint", "M_TunnelStripe", "M_Ce
 const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_wash_", "string_light_", "ferry_pier_light_", "plaza_light_", "bay_crane_light_"]
 ## Lamp colour temperature by kind: the base colour is pulled 60 % toward it (sodium street heads, warm plaza and string bulbs, cooler floods).
 const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_light_": Color(1.0, 0.86, 0.68), "string_light_": Color(1.0, 0.82, 0.58), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.88, 0.72)}
+## Track scene file name part -> hour -> extra asphalt multiplier: Maslak's day road sits in canyon shade and read dark and flat (round 4).
+const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5}}
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -68,6 +70,7 @@ var glow_threshold: float = 1.3
 var window_scale: float = 1.0
 var neon_scale: float = 0.65  ## night: tamed from the authored 1.0 (round 2 fix pass: the signs read cyberpunk)
 var skyline_scale: float = 1.0
+var impostor_glow: float = -1.0  ## lit-window energy of the far impostor atlas; negative = follow window_scale (sunset: far towers must not show night grids)
 var skyline_brighten: float = 1.0  ## multiplies the far skyline card tint (day: pale hazy towers instead of black cut-outs)
 var pane_albedo_scale: float = 1.0  ## multiplies the window pane albedo (day: lighter, sky-blue glass)
 var pane_reflect: float = 0.0  ## day: extra metallic on panes so they mirror the sky
@@ -88,6 +91,7 @@ var sign_light_scale: float = 0.3  ## energy of the omni fills that sit under ne
 var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (night: as authored)
 var road_puddles: float = 1.0
 var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
+var road_track_lift: float = 1.0  ## extra asphalt multiplier for one track and hour (ROAD_LIFT), set by apply_materials
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
 var road_specular: float = 0.75  ## extra multiplier on the asphalt specular: stacked lamp highlights read as a white glass sheet (night; day and sunset set 1)
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
@@ -222,66 +226,68 @@ func _make_day() -> void:
 func _make_sunset() -> void:
 	id = SUNSET
 	label = "Sunset"
-	sun_elevation_deg = 6.0
-	sun_azimuth_deg = 28.0
-	sun_color = Color(1.0, 0.76, 0.58)
-	sun_energy = 1.5  # blue hour: the sun is almost down, the lamps carry the street (2.4 washed everything pink)
-	ambient_energy = 0.85
-	ambient_sky_mix = 0.3
-	ambient_color = Color(0.36, 0.40, 0.62)
+	sun_elevation_deg = 13.0  # golden hour (round 4): was 6, which left the street canyon in blue shade and read as night
+	sun_azimuth_deg = 100.0  # from behind and to the side: the faces the driver looks at are lit gold, the sky ahead keeps the glow
+	sun_color = Color(1.0, 0.74, 0.46)
+	sun_energy = 3.0
+	ambient_energy = 1.2
+	ambient_sky_mix = 0.4
+	ambient_color = Color(0.60, 0.55, 0.58)  # warm-neutral fill, not the blue-violet shade of round 3
 	reflection_energy = 1.0
 	sky_params = {
-		"zenith_colour": Color(0.04, 0.07, 0.27), "horizon_colour": Color(0.72, 0.46, 0.46),
-		"ground_colour": Color(0.22, 0.15, 0.15), "sun_colour": Color(1.0, 0.62, 0.32),
+		"zenith_colour": Color(0.10, 0.20, 0.52), "horizon_colour": Color(0.95, 0.62, 0.40),
+		"ground_colour": Color(0.30, 0.22, 0.18), "sun_colour": Color(1.0, 0.70, 0.38),
 		"sun_disk_energy": 10.0, "halo_energy": 1.8, "halo_power": 10.0,
-		"band_colour": Color(1.0, 0.40, 0.18), "band_energy": 1.0, "band_height": 0.2, "band_spread": 1.6,
-		"haze_colour": Color(1.0, 0.64, 0.42), "haze_amount": 0.6, "haze_height": 0.07,  # gold haze line, hotter toward the sun
-		"cloud_cover": 0.42, "cloud_lit": Color(0.98, 0.66, 0.56), "cloud_shade": Color(0.22, 0.24, 0.46),
+		"band_colour": Color(1.0, 0.55, 0.25), "band_energy": 1.0, "band_height": 0.2, "band_spread": 1.6,
+		"haze_colour": Color(1.0, 0.72, 0.45), "haze_amount": 0.6, "haze_height": 0.07,  # gold haze line, hotter toward the sun
+		"cloud_cover": 0.42, "cloud_lit": Color(1.0, 0.72, 0.52), "cloud_shade": Color(0.45, 0.36, 0.50),
 	}
-	fog_color = Color(0.40, 0.40, 0.56)
-	fog_begin_m = 240.0
+	fog_color = Color(0.86, 0.60, 0.45)
+	fog_begin_m = 140.0
 	fog_end_m = 1250.0
-	fog_sky_affect = 0.5
-	fog_density = 0.52  # stronger haze at sunset: the far shore grades into the warm sky
-	fog_aerial = 0.7
-	fog_sun_scatter = 0.4
+	fog_sky_affect = 0.4
+	fog_density = 0.45  # warm haze: the far shore grades into the golden sky
+	fog_aerial = 0.6
+	fog_sun_scatter = 0.3
 	exposure = 1.0
-	tonemap_white = 2.5
+	tonemap_white = 4.0  # a lit cream wall must not clip (round 3 day grade rule: no more luma >= 250 pixels than before)
 	glow_bloom = 0.06
-	grade_contrast = 1.04
-	glow_scale = 1.0
-	glow_threshold = 1.2
-	window_scale = 0.9
-	neon_scale = 0.6
-	skyline_scale = 0.6
-	skyline_brighten = 1.2
+	grade_contrast = 1.06
+	grade_saturation = 1.05
+	glow_scale = 0.7
+	glow_threshold = 1.6
+	window_scale = 0.45
+	neon_scale = 0.35
+	skyline_scale = 0.2
+	impostor_glow = 0.04
+	skyline_brighten = 2.2  # far towers catch the gold light instead of standing as dark cut-outs
 	pane_albedo_scale = 5.0
 	pane_reflect = 0.3
 	glass_sky_reflect = 0.8
 	crown_scale = 0.0
 	impostor_desat = 0.45
-	impostor_scale = 0.75
-	container_albedo = 0.28
+	impostor_scale = 1.1
+	container_albedo = 0.4
 	pane_std_albedo = 2.6
 	std_specular = 0.4
 	parked_albedo = 1.15
 	parked_metal = 0.55
 	lamps_on = true
-	sign_light_scale = 0.35
+	sign_light_scale = 0.2
 	road_specular = 1.0
-	road_brightness = 0.8  # Low has no sun shadow: the orange sun tinted the whole road
-	road_wetness = 0.25  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
-	road_puddles = 0.15
-	impostor_lift = 0.14
+	road_brightness = 1.2  # dry-looking, mid grey asphalt in warm light (was 0.8: the road read as a dark slab)
+	road_wetness = 0.2  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
+	road_puddles = 0.1
+	impostor_lift = 0.2
 	road_sheen = 0.0
-	road_normal = 0.1  # (0.3 still rippled on Low, where no shadow breaks the grazing sun) # the normal ripple is not scaled by wetness: it rippled the whole road under the 6 degree sun
-	wall_wet = 0.35
+	road_normal = 0.1  # the normal ripple is not scaled by wetness: it rippled the whole road under a low sun
+	wall_wet = 0.3
 	road_mirror = false  # the planar mirror turned the whole road into a pink sky channel and broke the primitive budget
 	rain = false
 	headlights_on = true
 	car_fill_scale = 0.7
 	car_rim_scale = 0.8
-	car_fill_color = Color(0.95, 0.85, 0.9)
+	car_fill_color = Color(1.0, 0.88, 0.8)
 	car_rim_color = Color(1.0, 0.7, 0.5)
 	audio_wetness = 0.5
 	car_reflection = 0.3
@@ -431,6 +437,10 @@ static func _is_non_caster(gi: GeometryInstance3D, root: Node) -> bool:
 ## sets them from that, never from an earlier hour's result.
 func apply_materials(root: Node) -> void:
 	var seen: Dictionary = {}
+	road_track_lift = 1.0
+	for part: String in ROAD_LIFT:
+		if root.scene_file_path.contains(part):
+			road_track_lift = float((ROAD_LIFT[part] as Dictionary).get(id, 1.0))
 	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		if n.name == "LedCrowns":
 			_tune_crowns(n as MultiMeshInstance3D, seen)
@@ -517,7 +527,7 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				sm.set_shader_parameter("normal_strength", road_normal)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen))
-				_scale_tint(sm, "tint", road_brightness)
+				_scale_tint(sm, "tint", road_brightness * road_track_lift)
 				_scale_param(sm, "specular_scale", std_specular * road_specular)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
@@ -549,7 +559,10 @@ func tune_material(m: Material) -> void:
 
 func _tune_window(sm: ShaderMaterial) -> void:
 	var skyline: bool = sm.resource_name.begins_with(SKYLINE_PREFIX)
-	_scale_param(sm, "glow_energy", skyline_scale if skyline else window_scale)
+	var glow: float = skyline_scale if skyline else window_scale
+	if sm.resource_name == "M_ImpostorAtlas" and impostor_glow >= 0.0:
+		glow = impostor_glow
+	_scale_param(sm, "glow_energy", glow)
 	if sm.resource_name == "M_ImpostorAtlas":
 		var it: Variant = _base_param(sm, "tint")
 		var ic: Color = it if it is Color else Color.WHITE

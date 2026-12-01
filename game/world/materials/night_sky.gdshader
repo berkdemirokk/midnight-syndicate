@@ -4,7 +4,9 @@ shader_type sky;
 
 uniform vec3 zenith_colour : source_color = vec3(0.04, 0.07, 0.17);
 uniform vec3 mid_colour : source_color = vec3(0.09, 0.15, 0.32);
-uniform vec3 glow_colour : source_color = vec3(0.20, 0.09, 0.25);
+uniform vec3 glow_colour : source_color = vec3(0.24, 0.15, 0.09);  // warm sodium pollution (was violet 0.20, 0.09, 0.25)
+// pulls the sky toward grey: blue mid colour plus orange glow mixed to mauve, and the night skies read purple
+uniform float sky_saturation : hint_range(0.0, 1.0) = 0.45;
 // how far up the horizon glow reaches (0 = horizon, 1 = zenith)
 uniform float glow_height : hint_range(0.01, 1.0) = 0.24;
 uniform float glow_energy = 1.0;
@@ -46,6 +48,7 @@ void sky() {
 		float thr = mix(0.72, 0.42, cloud_cover);
 		float cloud = smoothstep(thr, thr + 0.22, n) * smoothstep(0.02, 0.12, up) * (1.0 - smoothstep(0.35, 0.8, up));
 		c += glow_colour * glow_energy * cloud * cloud_strength * (0.4 + glow);
+		c = mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, sky_saturation);
 		// moon: disc, soft halo, and clouds lit silver-blue on the side that faces it
 		vec3 md = normalize(moon_dir);
 		float toward = max(dot(EYEDIR, md), 0.0);

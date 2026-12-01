@@ -82,8 +82,8 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export_range(0, 8) var split_min_excess: int = 1  ## a mesh is only split when it is touched by more than 8 + this many lights of one type: every split costs draw calls, one or two lights over are cheaper to drop
 @export_range(0.0, 8.0) var string_light_energy_scale: float = 3.0  ## market string lights: warm dapple on the street under them
 @export var lamp_spot_angle_deg: float = 55.0  ## wide cone for street lamp heads
-@export var lamp_pool_radius_m: float = 18.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
-@export var lamp_pool_strength: float = 0.3  ## centre brightness of that pool, linear; 0 switches the pools off
+@export var lamp_pool_radius_m: float = 10.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
+@export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
 @export var light_fade_begin_m: float = 70.0
 @export var light_fade_length_m: float = 30.0
@@ -98,7 +98,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var glow_bloom: float = 0.05
 @export var glow_threshold: float = 1.3
 @export var track_name: String = ""  ## shown on the HUD lap strip; empty = the generic HUD name
-@export var sky_glow_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## horizon light-pollution colour of the night sky; alpha 0 keeps the shader default (violet, Arden Bay)
+@export var sky_glow_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## horizon light-pollution colour of the night sky; alpha 0 keeps the shader default (warm sodium)
 @export var sky_mid_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## sky colour above the glow; alpha 0 keeps the shader default
 @export_range(0.0, 1.0) var moon_energy: float = 0.25  ## weak cool directional fill for far facades and roofs, no shadows
 @export var moon_color: Color = Color("#8FA8D8")
@@ -1655,7 +1655,20 @@ func _build_lamp_pools(raw: Array) -> void:
 		var to_c: Vector2 = _c_pos[k] - p2
 		var c: Vector2 = p2 + to_c.normalized() * minf(lamp_pool_shift_m, to_c.length())
 		var col: Color = Color.html(String(d["color"]))
-		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(Basis.IDENTITY, Vector3(c.x, _c_y[k] + 0.06, c.y)))
+		# the quad follows the road pitch: a flat quad at the centreline height floated above a falling road (hard-edged pale patch) or sank under a rising one
+		var n_c: int = _c_pos.size()
+		var k0: int = maxi(k - 4, 0)
+		var k1: int = mini(k + 4, n_c - 1)
+		var run: Vector2 = _c_pos[k1] - _c_pos[k0]
+		var rise: float = _c_y[k1] - _c_y[k0]
+		var fwd_h: Vector3 = Vector3(run.x, 0.0, run.y)
+		var basis_p: Basis = Basis.IDENTITY
+		if fwd_h.length() > 0.5:
+			fwd_h = fwd_h.normalized()
+			var fwd: Vector3 = Vector3(fwd_h.x, rise / run.length(), fwd_h.z).normalized()
+			var right: Vector3 = Vector3.UP.cross(fwd).normalized()
+			basis_p = Basis(right, fwd.cross(right).normalized(), fwd)
+		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(basis_p, Vector3(c.x, _c_y[k] + 0.10, c.y)))
 	var root := Node3D.new()
 	root.name = "LampPools"
 	_geo.add_child(root)
@@ -1667,7 +1680,7 @@ func _build_lamp_pools(raw: Array) -> void:
 		plane.size = Vector2.ONE * lamp_pool_radius_m * 2.0
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
-		sm.set_shader_parameter("tint", Color(1.0, 0.64, 0.34) if set_i == 0 else Color(0.86, 0.9, 1.0))
+		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else Color(0.78, 0.76, 0.74))
 		sm.set_shader_parameter("strength", lamp_pool_strength)
 		sm.set_shader_parameter("radius_m", lamp_pool_radius_m)
 		var mmi := MultiMeshInstance3D.new()
