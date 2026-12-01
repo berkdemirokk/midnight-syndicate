@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1490.091,
-    "frame_ms_avg": 0.671,
-    "frame_ms_p95": 0.691,
-    "frame_ms_p99": 0.701,
+    "fps": 1477.905,
+    "frame_ms_avg": 0.677,
+    "frame_ms_p95": 0.699,
+    "frame_ms_p99": 0.742,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 502.54,
+    "video_mem_mb": 502.586,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/noctra_sable_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/noctra_sable_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -257,7 +257,7 @@
   "decimate": {
     "0": {
       "wheel": 0.6,
-      "trim": 0.6,
+      "trim": 1.0,
       "interior": 0.6,
       "underbody": 0.5,
       "exhaust": 0.8

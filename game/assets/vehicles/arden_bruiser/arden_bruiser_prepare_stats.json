@@ -2,7 +2,7 @@
  "car_id": "arden_bruiser",
  "source": "assets_src/third_party/vinish_cars/gallatin/arden_bruiser.glb",
  "lod0": {
-  "tris": 88627,
+  "tris": 94813,
   "tris_by_node": {
    "body": 31108,
    "brake_FL": 1236,
@@ -16,7 +16,7 @@
    "lights_front": 320,
    "lights_rear": 232,
    "plate_rear": 2,
-   "trim": 9279,
+   "trim": 15465,
    "underbody": 1599,
    "wheel_FL": 3980,
    "wheel_FR": 3980,
@@ -105,7 +105,7 @@
    [
     1.0180277824401855,
     2.5799906253814697,
-    1.3513778448104858
+    1.351546049118042
    ]
   ],
   "stray_verts_moved": {},

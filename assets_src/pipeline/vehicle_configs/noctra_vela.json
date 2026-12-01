@@ -107,7 +107,7 @@
     "Tread_Car": "M_Tire",
     "Glass_Dark": "M_Glass",
     "Paint_White": "M_Paint",
-    "Paint_Rally_Blue": "M_Trim"
+    "Paint_Rally_Blue": "M_Paint"
   },
   "nodes": {
     "Under": "underbody",

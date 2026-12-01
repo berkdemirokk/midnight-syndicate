@@ -2,9 +2,9 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/vinish_cars/track-day-coupe.glb",
  "lod0": {
-  "tris": 89185,
+  "tris": 89309,
   "tris_by_node": {
-   "body": 24699,
+   "body": 25007,
    "brake_FL": 2277,
    "brake_FR": 2277,
    "brake_RL": 2215,
@@ -16,7 +16,7 @@
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17557,
+   "trim": 17373,
    "underbody": 1750,
    "wheel_FL": 4717,
    "wheel_FR": 4717,
@@ -116,15 +116,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23479,
+  "tris": 23491,
   "tris_by_node": {
-   "body": 6171,
+   "body": 6251,
    "col_body": 90,
    "glass": 808,
    "interior": 3894,
    "lights_front": 482,
    "lights_rear": 376,
-   "trim": 7887,
+   "trim": 7819,
    "wheel_FL": 942,
    "wheel_FR": 943,
    "wheel_RL": 943,
@@ -181,12 +181,12 @@
   "material_count": 8,
   "box": [
    [
-    -1.0693929195404053,
-    -2.28664493560791,
+    -1.070002794265747,
+    -2.284205913543701,
     -0.0015407800674438477
    ],
    [
-    1.0693929195404053,
+    1.068878173828125,
     2.319999933242798,
     1.2999999523162842
    ]
@@ -195,13 +195,13 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6627,
+  "tris": 6619,
   "tris_by_node": {
-   "body": 2448,
+   "body": 2458,
    "col_body": 90,
    "glass": 403,
    "lights_rear": 90,
-   "trim": 1801,
+   "trim": 1783,
    "wheel_FL": 449,
    "wheel_FR": 448,
    "wheel_RL": 449,
@@ -245,19 +245,19 @@
   "material_count": 5,
   "box": [
    [
-    -1.087963581085205,
-    -2.287071943283081,
+    -1.087196707725525,
+    -2.26999831199646,
     -0.00754159688949585
    ],
    [
-    1.087963581085205,
+    1.087196707725525,
     2.319999933242798,
     1.2999999523162842
    ]
   ],
   "stray_verts_moved": {
    "body": 6,
-   "trim": 34
+   "trim": 42
   },
   "tail_pipes": 0
  }

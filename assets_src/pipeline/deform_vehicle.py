@@ -83,6 +83,40 @@ INTERIOR = ("Glass", "Frit", "Skin_Tan", "Carpet", "Headliner", "Seat", "Screens
             "Pedal", "Wiper", "Seal", "Gap")
 
 
+def smooth_corner(me, centre, radius, passes=10):
+    """Laplacian-smooths the PAINT vertices around one point (a source flaw: the bonnet corner of the Supercharged Street
+    Machine pinches into a small flap at the front fenders). Only vertices whose faces are all paint move, and they average
+    over paint neighbours only, so the panel gap and seal strips keep their place. Weight falls off to 0 at the radius."""
+    mats = [m.name if m else "" for m in me.materials]
+    bm = bmesh.new()
+    bm.from_mesh(me)
+
+    def is_paint(f):
+        n = mats[f.material_index]
+        return n.startswith("Paint_") and n != "Paint_Black"
+
+    cx, cy, cz = centre
+    near = []
+    for v in bm.verts:
+        d = ((abs(v.co.x) - cx) ** 2 + (v.co.y - cy) ** 2 + (v.co.z - cz) ** 2) ** 0.5
+        if d < radius and v.link_faces and all(is_paint(f) for f in v.link_faces):
+            near.append((v, 1.0 - d / radius))
+    for _ in range(passes):
+        new = []
+        for v, w in near:
+            nb = [e.other_vert(v).co for e in v.link_edges if all(is_paint(f) for f in e.link_faces)]
+            if nb:
+                avg = sum(nb, v.co * 0) / len(nb)
+                new.append(v.co.lerp(avg, 0.7 * min(1.0, w * 2.0)))
+            else:
+                new.append(v.co.copy())
+        for (v, _w), c in zip(near, new):
+            v.co = c
+    bm.to_mesh(me)
+    bm.free()
+    print("smoothed %d paint vertices around %s" % (len(near), centre))
+
+
 def add_box(bm, centre, size, mat_index):
     geom = bmesh.ops.create_cube(bm, size=1.0)["verts"]
     bmesh.ops.scale(bm, vec=size, verts=geom)

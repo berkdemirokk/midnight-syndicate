@@ -27,6 +27,8 @@ const KEY_ENERGY: float = 2.4 ## the paint is metallic: with a dark room it read
 const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
 const FILL_ENERGY: float = 3.0  ## shadowless fill from the viewer's side, so the front and flanks catch light
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
+const GARAGE_CLEARCOAT_ROUGHNESS: float = 0.32 ## a still car in a dark room: the sharp coat (0.04) mirrored the room through the body's uneven normals as dark patches on doors and fenders
+const GARAGE_BASE_ROUGHNESS: float = 0.55 ## base layer of the paint: the probe is read through a blurrier mip, so its dark and bright regions blend instead of patching
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
 const FRAME_OVERLAP: float = 0.04  ## the car may spread this much (fraction of the width) under the stat column on desktop
 const CAR_BIAS: float = 0.03  ## fraction of the width the aim moves left so the car sits in the middle of its band
@@ -299,6 +301,7 @@ func _spawn_car() -> void:
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
+	CarMaterials.set_clearcoat_roughness(car, GARAGE_CLEARCOAT_ROUGHNESS, GARAGE_BASE_ROUGHNESS)
 	# the studio strips in the paint; one more pass over the body, so not on the Low preset
 	if Settings.get_preset_id() != "low":
 		if _pano == null:
