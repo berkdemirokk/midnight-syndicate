@@ -7,6 +7,11 @@ SHOPS = {   # awning materials (stripe pair), shutter kind, interior card
     "firin": (("M_Awning_Red", "M_Plaster_Apt_Cream"), False, 0),
     "oto": (("M_Apt_AwningOchre", "M_Apt_AwningOchre"), True, 3),
     "mixed": (("M_Awning_Teal", "M_Plaster_Apt_Cream"), False, 2),
+    # Dolapdere shop kinds (new keys only: the existing blocks never name them)
+    "cay": (("M_Apt_AwningBlue", "M_Plaster_Apt_Cream"), False, 1),
+    "kirtasiye": (("M_Awning_Teal", "M_Plaster_Apt_Cream"), False, 2),
+    "yedek": (("M_Apt_AwningOchre", "M_Apt_AwningOchre"), True, 3),
+    "ekmek": (("M_Awning_Red", "M_Plaster_Apt_Cream"), False, 0),
 }
 # bal: one string per upper floor, one char per bay: g glass balcony, o open balcony, b angled bay, . plain window
 SPECS = [
@@ -41,3 +46,36 @@ SPECS = [
          wall="M_Plaster_Apt_Sage", trim="M_Plaster_Apt_Cream", base="M_Concrete_Smooth", lobby="L", shop=["shato"],
          bal=["gogg", "g.g.", "gogg", "g.g.", "gogg"], roof="flat", tanks=1, dishes=2, ac=3, stair=True),
 ]
+
+# ----------------------------------------------------------------------------- Dolapdere families (ids bld_dd_*, reusable by later districts)
+# family "shed": workshop shed row (sanayi). bays: one char per repair bay, c closed shutter, h half-open shutter, o open (interior with lift,
+#   tyres, shelves). F storeys (1 or 2). roof "gable" = corrugated low-pitch gable (ridge along the front), "flat" = concrete roof with parapet.
+# family "stone": late-Ottoman stone / brick block with cumba bays, rusticated plinth, cornice, shuttered windows, shop ground floor.
+#   bal: one string per upper floor, b cumba bay, . plain window.  roof "hip" tiled or "flat".
+# family "apt70": 1960s-70s concrete apartman, open balconies with laundry lines. bal: o open balcony, . plain window, c closed-in balcony.
+#   accent: render colour behind the balconies; laundry: one string per floor (1 = a laundry line on that balcony).
+DD_SPECS = [
+    dict(id="bld_dd", variant="f1", family="shed", name="F1 workshop shed row, three bays (half open, open, closed), corrugated gable roof",
+         F=1, W=15.0, D=17.0, GH=4.7, bays=["h", "o", "c"], shutters=["M_Dd_ShutterGreen", "M_Dd_ShutterGrey", "M_Dd_ShutterRust"],
+         wall="M_Brick_Painted", trim="M_Concrete_Smooth", base="M_Concrete_Stained", roof="gable", tanks=0, dishes=0, ac=0),
+    dict(id="bld_dd", variant="f2", family="shed", name="F2 two-storey workshop block, two bays (open, half open), offices above, concrete roof",
+         F=2, W=10.4, D=15.0, GH=4.7, bays=["o", "h"], shutters=["M_Dd_ShutterBlue", "M_Dd_ShutterRust"],
+         wall="M_Plaster_Apt_Faded", trim="M_Concrete_Smooth", base="M_Concrete_Stained", roof="flat", tanks=2, dishes=1, ac=3),
+    dict(id="bld_dd", variant="g1", family="stone", name="G1 five-storey late-Ottoman block, ochre render, cumba bays on floors 1-3, tiled hip roof, bakkal",
+         F=5, W=12.2, D=13.0, N=3, GH=4.2, FH=3.2, wall="M_Plaster_Apt_Ochre", trim="M_Stone_Ashlar", base="M_Stone_Ashlar",
+         lobby="R", shop=["bakkal"], bal=[".b.", ".b.", ".b.", "..."], roof="hip", tanks=0, dishes=1, ac=1),
+    dict(id="bld_dd", variant="g2", family="stone", name="G2 four-storey brick block with stone bands, cumba on the left bay, flat roof behind a heavy cornice, cay ocagi",
+         F=4, W=10.6, D=12.5, N=3, GH=4.0, FH=3.3, wall="M_Brick_Red", trim="M_Stone_Ashlar", base="M_Stone_Dark",
+         lobby="L", shop=["cay"], bal=["b..", "b..", "b.."], roof="flat", tanks=1, dishes=1, ac=2),
+    dict(id="bld_dd", variant="h1", family="apt70", name="H1 seven-storey 1970s apartman, faded ochre render, rust accents, laundry balconies",
+         F=7, W=11.4, D=14.0, N=3, GH=4.0, wall="M_Plaster_Apt_Faded", accent="M_Plaster_Apt_Rust", trim="M_Concrete_Smooth",
+         base="M_Concrete_Stained", lobby="C", shop=["yedek"],
+         bal=["ooo", "o.o", "ooo", ".oo", "ooo", "o.o"], laundry=["101", "010", "110", "011", "101", "010"],
+         roof="flat", tanks=3, dishes=3, ac=4, stair=True),
+    dict(id="bld_dd", variant="h2", family="apt70", name="H2 six-storey 1960s apartman, washed-green render, rust accents, four bays, bakkal and kirtasiye",
+         F=6, W=13.0, D=13.5, N=4, GH=4.0, wall="M_Plaster_Apt_Wash", accent="M_Plaster_Apt_Rust", trim="M_Concrete_Smooth",
+         base="M_Concrete_Stained", lobby="C", shop=["bakkal", "kirtasiye"],
+         bal=["oo.o", "o.oo", "oo.o", "o.oo", "oo.o"], laundry=["1001", "0110", "1010", "0101", "1001"],
+         roof="flat", tanks=2, dishes=4, ac=5, stair=True),
+]
+SPECS += DD_SPECS
