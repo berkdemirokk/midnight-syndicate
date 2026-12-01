@@ -1,6 +1,6 @@
 # iPhone App Store screenshots (landscape, RGB PNG, no alpha)
 
-Four sets, nine frames each, re-made 2026-11-30 (UI pass S18; career and city map frames come from the 2796x1290 phone scenarios), from the capture harness on 2026-11-29 (dev PC, RTX 5060 Ti; not an iPhone render),
+Four sets, nine frames each, re-made 2026-12-01 from the capture harness at build 0e4b854e (all nine frames per set, TR and EN; dev PC, RTX 5060 Ti; not an iPhone render),
 High preset, build with 30 cars and the Karakoy - Galata track:
 `iphone_6_9` (Turkish, 2868x1320), `iphone_6_9_en` (English), `iphone_6_1` (Turkish, 2556x1179), `iphone_6_1_en`.
 The owner approves before upload (RELEASE_CHECKLIST step 26).
@@ -13,8 +13,8 @@ The owner approves before upload (RELEASE_CHECKLIST step 26).
 | 04_arden_bay_day.png | same run (city_day) | native |
 | 05_garage.png | `--capture=garage` (overview_2556x1179) | scaled to 2868 wide, cropped to 1320 |
 | 06_galata_sunset.png | the tod_tracks run (galata_sunset) | native |
-| 07_career.png | `--capture=ui_event_select` (iphone_arden_2796x1290; EN run 2026-11-30 with `--lang=en`, scaled to 2868 wide, cropped to 1320) | scaled |
-| 08_city_map.png | `--capture=ui_district_map` (iphone_2532x1170) | scaled |
+| 07_career.png | `--capture=ui_event_select --lang=tr|en` (iphone_arden_2796x1290_<lang>; scaled to 2868 wide, cropped to 1320) | scaled |
+| 08_city_map.png | `--capture=ui_district_map` (iphone_2796x1290_<lang>_<lang>, scaled to 2868 wide, cropped to 1320) | scaled |
 | 09_results.png | `--capture=evidence_career --only=results --phone --size=2868x1320 --preset=high` (results_first_win): the results screen of a real finished race, the first career race (Ortakoy night) won by the autopilot player on a new profile; rival names are the game's own | native |
 
 The 6.1-inch sets are the same frames resized to 2556x1179.
