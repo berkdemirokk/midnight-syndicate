@@ -17255,24 +17255,24 @@
       "tris": 0,
       "texture_sizes": {
         "basecolor.jpg": [
-          2048,
-          2048
+          1024,
+          1024
         ],
         "normal.jpg": [
-          2048,
-          2048
+          1024,
+          1024
         ],
         "roughness.jpg": [
-          2048,
-          2048
+          1024,
+          1024
         ]
       },
       "material_count": 1,
-      "bytes": 7896024,
-      "sha256": "98d70c34c32862a7e4a306e5a1f4752208550bede6df05c0add0aaf69774f14b",
+      "bytes": 1211522,
+      "sha256": "605399134b20e6bd4ae31d130936299263b2776c011a7fafbb300da4d97b4384",
       "test_result": "pass",
       "added": "2026-12-01",
-      "notes": "M_Cobble: granite setts, Galata lanes and old-town streets (2.0 m tile). Pinned in tools/cc0_assets.json."
+      "notes": "M_Cobble: granite setts, Galata lanes and old-town streets (2.0 m tile). Downscaled from the 2K Poly Haven set to 1024 in the r2 fix pass (iPhone memory); VRAM compressed with mipmaps. Pinned in tools/cc0_assets.json."
     },
     {
       "id": "clay_roof_tiles_03",

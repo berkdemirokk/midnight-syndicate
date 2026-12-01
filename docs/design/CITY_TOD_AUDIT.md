@@ -125,3 +125,10 @@ Verdict: the Galata cobbles and the day roads are clearly better. Night and suns
 (vehicle lane) plus the planar mirror of neon signs, and the mirror road still reads as wet glass. The tone-down of neon is visible but small; not 90/100.
 Not done: new wet asphalt set (none on Poly Haven fits; the shader darkening stays), glass and metal rework, sea water per hour, road markings (kept),
 a per-track sky change, and any change to city_builder lamp colours (other lane). Roof tile and plinth sets are bound but not isolated in a close-up frame.
+
+## Revision 7: fix pass on the round-2 review
+
+- Real defect found: the five new CC0 sets were imported lossless with no mipmaps (compress/mode 0, mipmaps off, normal map flag off). On iPhone that is uncompressed RGBA, and no mips means shimmer. All 15 .import files now use VRAM compression (mode 2), mipmaps on, normal-map flag on, like the older sets.
+- Cobble set downscaled from 2048 to 1024 (3 files, 7.9 MB to 1.2 MB on disk; scan tile is 2.0 m so about 512 px per metre). ASSET_MANIFEST.json re-registered.
+- Night: neon_scale 1.0 to 0.65 (class default is the night preset), City night saturation 1.1 to 0.96 and the blue ambient multiplier reduced. City day shade ambient (0.84, 1.0, 1.14) to (0.94, 1.0, 1.06) so the sidewalk stops reading blue-grey. Two test assertions updated to encode night neon 0.65.
+- Not fixed here: the purple underglow under the car (vehicle lane) and the wet planar mirror at night. No iPhone numbers exist for any of this; desktop only.
