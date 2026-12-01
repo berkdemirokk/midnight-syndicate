@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 1.0,
-  "luma_min": 0.003,
+  "luma_max": 0.999,
+  "luma_min": 0.0,
   "name": "maslak_sunset_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 209,
-    "draw_calls_min": 196,
+    "draw_calls": 196,
+    "draw_calls_min": 194,
     "driver": "vulkan",
-    "fps": 148.988,
-    "frame_ms_avg": 6.712,
-    "frame_ms_p95": 8.89,
-    "frame_ms_p99": 11.037,
+    "fps": 376.242,
+    "frame_ms_avg": 2.658,
+    "frame_ms_p95": 3.755,
+    "frame_ms_p99": 4.041,
     "frames": 60,
-    "objects": 14575,
+    "objects": 18350,
     "os": "Windows",
-    "primitives": 264344,
+    "primitives": 212694,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 487.074,
+    "video_mem_mb": 434.232,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "evidence/screens/tod_tracks/maslak_sunset_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/maslak_sunset_low.png",
   "preset": "low",
   "scenario": "tod_tracks"
 }

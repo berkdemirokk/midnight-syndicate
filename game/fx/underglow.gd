@@ -9,14 +9,14 @@ const DEFAULT_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet: the satura
 const RADIUS_M: float = 2.7
 const ROAD_Y_LOCAL: float = -0.44  ## the car origin is 0.47 m above the road (CAR_RESET_HEIGHT_M); the pool sits 3 cm above it
 const LIGHT_RANGE_M: float = 4.5
-const LIGHT_ENERGY: float = 0.6  ## was 1.2: the body and tarmac read purple in every night frame
+const LIGHT_ENERGY: float = 0.15  ## was 1.2: A/B city sunset (final pass) showed the purple road wash is this light plus the pool
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
 
 @export var color: Color = DEFAULT_COLOR:
 	set(v):
 		color = v
 		_apply_color()
-@export_range(0.0, 2.0, 0.01) var strength: float = 0.8:
+@export_range(0.0, 2.0, 0.01) var strength: float = 0.35:
 	set(v):
 		strength = v
 		if _mat != null:
