@@ -1,7 +1,8 @@
 class_name IapCatalog
 extends RefCounted
 ## The five real-money products. Cosmetic or time-saver only: no stat boost, no random reward, no currency.
-## Every car is a normal in-game purchase for free players (CarCatalog); a pack only unlocks it early.
+## Every car is a normal in-game purchase for free players (CarCatalog); a pack reserves it
+## (no cash needed) but it still opens only at its normal rep gate (IAPService.reapply_entitlements).
 ## Prices are never stored here: StoreKit supplies the localized price at runtime (IAPService.price_text).
 
 const PREFIX: String = "com.berkdemirok.midnightsyndicate."

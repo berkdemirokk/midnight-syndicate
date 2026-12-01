@@ -209,10 +209,11 @@ func _refresh_card(sku: String) -> void:
 	var pending: bool = IAPService.pending_skus.has(sku)
 	var price: String = IAPService.price_text(sku)
 	var price_l: Label = c["price"]
-	price_l.text = "" if owned else (price if not price.is_empty() else I18n.t("store.price_wait"))
-	price_l.visible = not owned
+	var offline: bool = IAPService.status == "error" or IAPService.status == "unavailable"
+	price_l.text = "" if owned or offline else (price if not price.is_empty() else I18n.t("store.price_wait"))
+	price_l.visible = not owned and not offline  # an old price is not shown while the store cannot sell
 	var buy: Button = c["buy"]
-	buy.visible = not owned
+	buy.visible = not owned and not offline
 	if pending:
 		buy.text = I18n.t("store.pending")
 	elif IAPService.busy_sku == sku:
@@ -228,15 +229,22 @@ func _refresh_card(sku: String) -> void:
 func _contents_text(sku: String) -> String:
 	var parts: PackedStringArray = []
 	var cars: Array = IapCatalog.cars_of(sku)
-	if not cars.is_empty():
+	if not cars.is_empty() and IAPService.is_owned(sku):
+		for id: Variant in cars:  # bought: each car is in the garage or waits for its rep gate
+			if IAPService.is_reserved(str(id)):
+				parts.append(I18n.t("store.car_reserved") % [_car_name(str(id)), CarCatalog.rep_needed(str(id))])
+			else:
+				parts.append(I18n.t("store.car_open") % _car_name(str(id)))
+	elif not cars.is_empty():
 		var names: PackedStringArray = []
 		for id: Variant in cars:
-			names.append(_car_name(str(id)))
+			names.append(I18n.t("store.car_rep") % [_car_name(str(id)), CarCatalog.rep_needed(str(id))])
 		parts.append(I18n.t("store.cars_unlocked") + " " + ", ".join(names))
 	var paints: Array = IapCatalog.paints_of(sku)
 	if not paints.is_empty():
 		parts.append(I18n.t("store.paints_count") % paints.size())
-	return "  |  ".join(parts)
+	return "
+".join(parts)
 
 
 func _car_name(id: String) -> String:

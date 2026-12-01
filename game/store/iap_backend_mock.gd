@@ -2,7 +2,8 @@ class_name IapBackendMock
 extends IapBackend
 ## Fake store for tests and desktop development. IAPService refuses to build it unless IAPService.mock_allowed()
 ## (debug build only), so a release export can never grant a purchase without Apple.
-## `next` picks the outcome of the next purchase: "ok", "cancel", "pending", "fail", "dup" (ok twice, same transaction).
+## `next` picks the outcome of the next purchase: "ok", "cancel", "pending", "fail", "dup" (ok twice, same transaction),
+## "hang" (the sheet never answers).
 
 var next: String = "ok"
 var products_fail: bool = false
@@ -38,6 +39,8 @@ func purchase(product_id: String) -> bool:
 			events.append(_ok(product_id, tid))
 		"cancel":
 			events.append({"type": "purchase", "result": "cancelled", "product_id": product_id, "transaction_id": "", "error": ""})
+		"hang":
+			pass
 		"pending":
 			pending.append(product_id)
 			events.append({"type": "purchase", "result": "pending", "product_id": product_id, "transaction_id": "", "error": ""})

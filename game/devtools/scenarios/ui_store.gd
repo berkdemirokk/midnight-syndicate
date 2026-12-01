@@ -1,43 +1,73 @@
 extends "res://devtools/capture_scenario.gd"
-## The real-money shop on the debug-only mock store: loaded (prices are the mock's strings, not real ones), two products
-## bought (OWNED, VIP badge, a success message), and the store-offline error state. Desktop and iPhone sizes, TR and EN.
+## The real-money shop on the debug-only mock store: loaded (prices are the mock's strings, not real ones), three products
+## bought at career start (OWNED, VIP badge, a success message, the legendary cars listed as reserved with their rep
+## gate), and the store-offline error state. Desktop and iPhone sizes, TR and EN. Then the garage on the phone with a
+## reserved pack car (RESERVED, opens at its rep, no cash price). Runs on a temporary save.
 
 const SCENE: String = "res://ui/menus/store_menu.tscn"
+const GARAGE: String = "res://ui/garage/garage.tscn"
+const TEMP_SAVE: String = "user://capture_ui_store_save.json"
 const SETTLE_FRAMES: int = 20
 const DESKTOP: Vector2i = Vector2i(1920, 1080)
 const PHONE: Vector2i = Vector2i(2796, 1290)
+const RESERVED_CAR: String = "noctra_titan"
 
 
 func run() -> void:
+	var old_path: String = GameState.save_path
+	var old_profile: Dictionary = GameState.profile.duplicate(true)
+	GameState.open_profile(TEMP_SAVE)
 	GameState.reset_profile()
 	await _states("desktop", DESKTOP)
 	MSTheme.set_phone(true)
 	await _states("iphone", PHONE)
+	await _garage()
 	MSTheme.set_phone(false)
-	GameState.reset_profile()
+	_set_lang("en")
+	GameState.save_path = old_path
+	GameState.profile = old_profile
+	for suffix: String in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(TEMP_SAVE + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE + suffix))
+
+
+func _set_lang(lang: String) -> void:
+	Settings.language = lang
+	Settings.changed.emit(Settings.SECTION_GENERAL)
 
 
 func _states(prefix: String, size: Vector2i) -> void:
+	GameState.reset_profile()
 	Settings.language = "en"
 	var mock := IapBackendMock.new()
 	IAPService.pending_skus.clear()
 	IAPService.use_backend(mock, true)
 	IAPService.pump()
 	cap.set_size(size.x, size.y)
-	await cap.load_scene(SCENE)
+	var menu: Node = await cap.load_scene(SCENE)
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_loaded_en" % prefix)
-	Settings.language = "tr"
-	Settings.changed.emit(Settings.SECTION_GENERAL)
+	_set_lang("tr")
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_loaded_tr" % prefix)
-	Settings.language = "en"
-	Settings.changed.emit(Settings.SECTION_GENERAL)
-	for sku: String in ["starter_pack", "vip_collection"]:
+	_set_lang("en")
+	for sku: String in ["starter_pack", "legendary_collection", "vip_collection"]:
 		IAPService.buy(sku)
 		IAPService.pump()
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_owned_en" % prefix)
+	# scroll to the legendary card: its three cars are reserved (rep 0 < their gates)
+	var scroll: ScrollContainer = menu.find_children("*", "ScrollContainer", true, false)[0]
+	var card: Control = scroll.get_child(0).get_child(IapCatalog.skus().find("legendary_collection")) as Control
+	scroll.ensure_control_visible(card)
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_reserved_en" % prefix)
+	_set_lang("tr")
+	await cap.wait_frames(SETTLE_FRAMES)
+	scroll.ensure_control_visible(card)  # the longer TR footer shrinks the list: scroll again
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_reserved_tr" % prefix)
+	_set_lang("en")
 	var broken := IapBackendMock.new()
 	broken.products_fail = true
 	IAPService.use_backend(broken, true)
@@ -46,4 +76,24 @@ func _states(prefix: String, size: Vector2i) -> void:
 	await cap.load_scene(SCENE)
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_error_en" % prefix)
+
+
+## Phone garage on the reserved legendary car, EN and TR. The pack is bought on a fresh profile (rep 0).
+func _garage() -> void:
 	GameState.reset_profile()
+	IAPService.use_backend(IapBackendMock.new(), true)
+	IAPService.pump()
+	IAPService.buy("legendary_collection")
+	IAPService.pump()
+	for lang: String in ["en", "tr"]:
+		Settings.language = lang
+		cap.set_size(PHONE.x, PHONE.y)
+		var g: Variant = await cap.load_scene(GARAGE)
+		await cap.wait_frames(40)
+		for i: int in CarCatalog.available_ids().size():
+			if g.car_id == RESERVED_CAR:
+				break
+			g.step_car(1)
+		await cap.wait_frames(40)
+		g.orbit.touch()
+		await cap.shot("iphone_garage_reserved_%s" % lang)

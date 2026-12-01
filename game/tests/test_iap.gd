@@ -279,3 +279,79 @@ func test_mock_is_debug_only_in_files() -> void:
 	var src: String = FileAccess.get_file_as_string("res://store/iap_service.gd")
 	check(src.contains("mock_allowed(is_debug)") and src.contains("OS.is_debug_build()"), "mock gated by the debug flag")
 	check(not FileAccess.get_file_as_string("res://export_presets.cfg").contains("iap-mock"), "no export preset passes --iap-mock")
+
+
+func test_purchase_timeout_frees_the_shop() -> void:
+	var old: Dictionary = _open()
+	var s: Array = _service()
+	var svc: Node = s[0]
+	var mock: IapBackendMock = s[1]
+	var results: Array[String] = []
+	svc.purchase_finished.connect(func(_sku: String, r: String) -> void: results.append(r))
+	mock.next = "hang"
+	check(svc.buy(STARTER_PACK), "buy starts")
+	svc.pump()
+	check(svc.busy_sku == STARTER_PACK and results.is_empty(), "no answer yet: still busy")
+	svc.busy_since_ms -= SERVICE.PURCHASE_TIMEOUT_MS + 1
+	svc.pump()
+	check(results == ["error"] and svc.busy_sku.is_empty() and svc.last_error == "timeout", "timeout frees the shop: %s" % str(results))
+	check(not svc.is_owned(STARTER_PACK), "a timeout grants nothing")
+	mock.next = "ok"
+	check(svc.buy(STARTER_PACK), "can buy again after a timeout")
+	svc.pump()
+	check(svc.is_owned(STARTER_PACK), "second try works")
+	svc.free()
+	_restore(old)
+
+
+## A pack bought at low rep: the shop card lists each car as reserved with its rep gate, the garage chip says RESERVED
+## with the rep and never shows the cash price; once the rep is reached the car is OWNED.
+func test_reserved_cars_shown_in_store_and_garage() -> void:
+	var old: Dictionary = _open()
+	var lang: String = Settings.language
+	Settings.language = "en"
+	var menu := StoreMenu.new()
+	var hud := GarageHud.new()
+	var before: String = menu._contents_text("legendary_collection")
+	check(before.contains("no cash needed") and before.contains("(1000 rep)") and not before.to_lower().contains("early"),
+		"unowned card names the rep gate: %s" % before)
+	var s: Array = _service()
+	var svc: Node = s[0]
+	svc.buy("legendary_collection")
+	svc.pump()
+	var text: String = menu._contents_text("legendary_collection")
+	for car: String in IapCatalog.cars_of("legendary_collection"):
+		var line: String = "%s: opens at %d rep" % [menu._car_name(car), CarCatalog.rep_needed(car)]
+		check(IAPService.is_reserved(car) and text.contains(line), "owned card: '%s' in %s" % [line, text])
+		var chip: String = str(hud._status(car, false)[0])
+		check(chip == "RESERVED, OPENS AT %d REP" % CarCatalog.rep_needed(car), "garage chip: %s" % chip)
+		check(not chip.contains(RaceHUD.money(CarCatalog.price(car))), "no cash price for a reserved car")
+		check(str(hud._status(car, true)[0]) == "RESERVED", "strip card says RESERVED")
+	check(not IAPService.is_reserved("noctra_vela"), "a car in no owned pack is not reserved")
+	Settings.language = "tr"
+	check(menu._contents_text("legendary_collection").contains("1000 itibarda açılır"), "TR reserved line")
+	check(str(hud._status("noctra_titan", false)[0]) == "AYRILDI, 1000 İTİBARDA AÇILIR", "TR garage chip")
+	Settings.language = "en"
+	GameState.add_rep(1000)
+	svc.reapply_entitlements()
+	check(not IAPService.is_reserved("noctra_titan") and str(hud._status("noctra_titan", false)[0]) == "OWNED", "opens at its rep: OWNED")
+	check(menu._contents_text("legendary_collection").contains(menu._car_name("noctra_titan") + ": in your garage"), "owned card shows it in the garage")
+	Settings.language = lang
+	for x: Object in [menu, hud, svc]:
+		x.free()
+	_restore(old)
+
+
+func test_error_screen_shows_no_prices() -> void:
+	var menu := StoreMenu.new()
+	var card: Control = menu._build_card(STARTER_PACK)
+	var c: Dictionary = menu._cards[STARTER_PACK]
+	var status: String = IAPService.status
+	for st: String in ["error", "unavailable"]:
+		IAPService.status = st
+		menu._refresh_card(STARTER_PACK)
+		check(not (c["price"] as Label).visible and (c["price"] as Label).text == "" and not (c["buy"] as Button).visible,
+			"%s: no price, no BUY" % st)
+	IAPService.status = status
+	card.free()
+	menu.free()

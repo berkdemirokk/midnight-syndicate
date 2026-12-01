@@ -11,10 +11,13 @@ signal entitlements_changed
 
 const MOCK_ARG: String = "--iap-mock"
 const POLL_S: float = 0.25
+## A purchase sheet with no answer after this long frees the shop (an "error" result); a late answer still grants.
+const PURCHASE_TIMEOUT_MS: int = 180000
 
 var backend: IapBackend = null
 var status: String = "idle"  ## "idle", "loading", "ready", "error", "unavailable"
 var busy_sku: String = ""  ## the purchase sheet is open for this product
+var busy_since_ms: int = 0  ## Time.get_ticks_msec() when busy_sku was set
 var restoring: bool = false
 var last_error: String = ""
 var pending_skus: Array[String] = []  ## Ask to Buy: waiting for approval
@@ -74,6 +77,11 @@ func pump() -> void:
 	if backend == null:
 		return
 	backend.poll()
+	if not busy_sku.is_empty() and Time.get_ticks_msec() - busy_since_ms > PURCHASE_TIMEOUT_MS:
+		var sku: String = busy_sku
+		busy_sku = ""
+		last_error = "timeout"
+		purchase_finished.emit(sku, "error")
 	while true:
 		var e: Dictionary = backend.pop_event()
 		if e.is_empty():
@@ -116,6 +124,7 @@ func buy(sku: String) -> bool:
 	if not can_buy(sku):
 		return false
 	busy_sku = sku
+	busy_since_ms = Time.get_ticks_msec()
 	if not backend.purchase(IapCatalog.product_id(sku)):
 		busy_sku = ""
 		purchase_finished.emit(sku, "error")
@@ -173,6 +182,16 @@ func reapply_entitlements() -> void:
 	_applying = false
 	if changed:
 		entitlements_changed.emit()
+
+
+## True when an owned product holds this car and it is not in the garage yet (it waits for its rep gate).
+func is_reserved(car_id: String) -> bool:
+	if GameState.has_car(car_id):
+		return false
+	for sku: String in IapCatalog.PRODUCTS:
+		if is_owned(sku) and IapCatalog.cars_of(sku).has(car_id):
+			return true
+	return false
 
 
 ## Cars of owned products still waiting for their rep: [{id, rep}] (owned but locked).
