@@ -1033,6 +1033,9 @@ def place_probes():
     return probes
 
 
+RL_MAX = float(LC.get("racing_line_max_shift_m", 4.5))   # a 9.5 m street needs about 2.4: the line must not hug the kerb barrier
+
+
 def racing_line():
     T = T2 / np.linalg.norm(T2, axis=1)[:, None]
     dT = (np.roll(T, -1, 0) - np.roll(T, 1, 0)) / (2 * SP)
@@ -1041,12 +1044,12 @@ def racing_line():
     g = np.exp(-0.5 * (np.arange(-8, 9) / 4.0) ** 2)
     g /= g.sum()
     krs = np.convolve(k, g, mode="same")[8:-8]
-    shift = np.clip(135.0 * krs, -4.5, 4.5)
+    shift = np.clip(135.0 * krs, -RL_MAX, RL_MAX)
     k2 = np.pad(shift, 10, mode="wrap")
     g2 = np.exp(-0.5 * (np.arange(-10, 11) / 5.0) ** 2)
     g2 /= g2.sum()
     off = np.convolve(k2, g2, mode="same")[10:-10]
-    off = np.clip(off, -4.5, 4.5)
+    off = np.clip(off, -RL_MAX, RL_MAX)
     pts = P2 + R2 * off[:, None]
     pts3 = [[round(float(pts[i, 0]), 3), round(float(Y[i]), 3), round(float(pts[i, 1]), 3)] for i in range(0, N, 2)]
     return pts3, float(np.abs(off).max())

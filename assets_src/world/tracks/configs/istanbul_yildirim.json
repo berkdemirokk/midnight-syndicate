@@ -770,6 +770,7 @@
         ]
       }
     },
+    "racing_line_max_shift_m": 1.6,
     "fixed_buildings": [
       {
         "bid": "bld_apt_e2",

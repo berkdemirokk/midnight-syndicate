@@ -58,6 +58,7 @@ L = c["layout"]
 L["out_dir"] = "assets_src/world/tracks/istanbul_yildirim/layout_out"
 L["seed"] = 20261201
 L["lap_range"] = [1500.0, 1750.0]
+L["racing_line_max_shift_m"] = 1.6   # 9.5 m road: the 4.5 m default put the line 0.6 m from the kerb barrier in the hairpin
 L["min_cl_m"] = 8.3
 L["canopy_min_m"] = 6.2
 L["districts"] = {"0": "balkan", "1": "sadullah", "2": "millet", "3": "basgil"}
