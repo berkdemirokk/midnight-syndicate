@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-12-01T18:55:09"
+    "time": "2026-12-01T21:16:18"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -132,7 +132,7 @@
         "curvature_hairpin_radius_m": 27.0688531996069,
         "lateral_3m_left_m": -2.99999666213989,
         "lateral_3m_right_m": 2.99999642372131,
-        "progress_max_error_m": 1.188000067031e-05,
+        "progress_max_error_m": 0.00001188000067031,
         "target_speed_hairpin_ms": 15.1685609817505,
         "target_speed_straight_ms": 57.0691261291504,
         "track_length_m": 1265.146484375,
@@ -357,7 +357,7 @@
     "test_crossfade_power_sums": {
       "failures": [],
       "metrics": {
-        "crossfade_power_error": 1.1230604712e-07
+        "crossfade_power_error": 0.00000011230604712
       },
       "pass": true
     },
@@ -461,7 +461,7 @@
     "test_tyre_range_weights_equal_power": {
       "failures": [],
       "metrics": {
-        "tyre_range_power_error": 5.203582897e-08
+        "tyre_range_power_error": 0.00000005203582897
       },
       "pass": true
     },
@@ -476,7 +476,7 @@
     "test_weights_equal_power": {
       "failures": [],
       "metrics": {
-        "max_power_error": 9.460434191e-08
+        "max_power_error": 0.00000009460434191
       },
       "pass": true
     },
@@ -523,7 +523,7 @@
       "failures": [],
       "metrics": {
         "event": "bcn_eixample_sprint",
-        "retry_cars_moving": 4,
+        "retry_cars_moving": 4.0,
         "scene_min_upright_y": 0.9995
       },
       "pass": true
@@ -533,8 +533,8 @@
       "metrics": {
         "min_upright_y": 0.9998,
         "race_time_s": 53.17,
-        "stuck_total": 0,
-        "stuck_worst_car": 0,
+        "stuck_total": 0.0,
+        "stuck_worst_car": 0.0,
         "wall_s": 2.6,
         "winner_time_s": 45.48
       },
@@ -543,11 +543,11 @@
     "test_scene_builds_with_real_content": {
       "failures": [],
       "metrics": {
-        "first_row": 104,
-        "lights_built": 51,
+        "first_row": 104.0,
+        "lights_built": 51.0,
         "load_ms": 411.0,
-        "prop_instances": 717,
-        "second_row": 111,
+        "prop_instances": 717.0,
+        "second_row": 111.0,
         "track_length_m": 1408.9
       },
       "pass": true
@@ -555,22 +555,22 @@
     "test_sprint_with_traffic": {
       "failures": [],
       "metrics": {
-        "sprint_cars_moving": 4,
-        "sprint_traffic_cars": 14
+        "sprint_cars_moving": 4.0,
+        "sprint_traffic_cars": 14.0
       },
       "pass": true
     },
     "test_track_data_matches_layout": {
       "failures": [],
       "metrics": {
-        "building_types": 4
+        "building_types": 4.0
       },
       "pass": true
     },
     "test_track_is_registered_in_the_city_contract": {
       "failures": [],
       "metrics": {
-        "raceable_eixample_events": 4
+        "raceable_eixample_events": 4.0
       },
       "pass": true
     }
@@ -586,7 +586,7 @@
       "metrics": {
         "bcn_garraf_min_upright_y": 0.9998,
         "bcn_garraf_race_time_s": 63.5,
-        "bcn_garraf_stuck_total": 0
+        "bcn_garraf_stuck_total": 0.0
       },
       "pass": true
     },
@@ -595,7 +595,7 @@
       "metrics": {
         "bcn_montjuic_min_upright_y": 0.9983,
         "bcn_montjuic_race_time_s": 59.73,
-        "bcn_montjuic_stuck_total": 0
+        "bcn_montjuic_stuck_total": 0.0
       },
       "pass": true
     },
@@ -604,22 +604,22 @@
       "metrics": {
         "bcn_sitges_min_upright_y": 0.9995,
         "bcn_sitges_race_time_s": 57.72,
-        "bcn_sitges_stuck_total": 0
+        "bcn_sitges_stuck_total": 0.0
       },
       "pass": true
     },
     "test_tracks_registered_and_built": {
       "failures": [],
       "metrics": {
-        "bcn_garraf_first_row": 123,
+        "bcn_garraf_first_row": 123.0,
         "bcn_garraf_length_m": 1638.5,
-        "bcn_garraf_sea_samples": 360,
-        "bcn_montjuic_first_row": 75,
+        "bcn_garraf_sea_samples": 360.0,
+        "bcn_montjuic_first_row": 75.0,
         "bcn_montjuic_length_m": 1346.6,
-        "bcn_montjuic_sea_samples": 0,
-        "bcn_sitges_first_row": 115,
+        "bcn_montjuic_sea_samples": 0.0,
+        "bcn_sitges_first_row": 115.0,
         "bcn_sitges_length_m": 1486.0,
-        "bcn_sitges_sea_samples": 242
+        "bcn_sitges_sea_samples": 242.0
       },
       "pass": true
     }
@@ -2223,6 +2223,18 @@
       "pass": true
     }
   },
+  "test_district_dolapdere.gd": {
+    "test_gate_order_and_conquest": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_six_events_appended_after_yildirim": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
   "test_district_galata.gd": {
     "test_boss_needs_reputation_and_every_qualifier_podium": {
       "failures": [],
@@ -2245,6 +2257,122 @@
       "pass": true
     },
     "test_rule_the_city_counts_five_districts": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
+  "test_district_nisantasi.gd": {
+    "test_gate_order_and_conquest": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_six_events_appended_after_taksim": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
+  "test_district_taksim.gd": {
+    "test_gate_order_and_conquest": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_six_events_appended_after_dolapdere": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
+  "test_district_yildirim.gd": {
+    "test_boss_gate_and_conquest": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_district_six_on_the_map": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_free_race_lists_yildirim": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_six_events_appended_on_the_yildirim_track": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_v7_save_migrates_without_loss": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
+  "test_dolapdere_kit.gd": {
+    "test_building_glbs_have_the_kit_structure": {
+      "failures": [],
+      "metrics": {
+        "bld_dd_f1_tris": [
+          4482,
+          262,
+          10
+        ],
+        "bld_dd_f2_tris": [
+          4556,
+          418,
+          10
+        ],
+        "bld_dd_g1_tris": [
+          8905,
+          492,
+          10
+        ],
+        "bld_dd_g2_tris": [
+          7476,
+          494,
+          10
+        ],
+        "bld_dd_h1_tris": [
+          7468,
+          1552,
+          10
+        ],
+        "bld_dd_h2_tris": [
+          7426,
+          1558,
+          10
+        ]
+      },
+      "pass": true
+    },
+    "test_catalog_entries_match_files": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_old_blocks_keep_their_numbers": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_signs_load_with_lod1": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_stepped_lane_riser_height_is_17_cm": {
+      "failures": [],
+      "metrics": {
+        "lane_collider_top_m": 1.7
+      },
+      "pass": true
+    },
+    "test_workshop_and_stone_props_load_with_colliders": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -2436,10 +2564,10 @@
         "camera_back_m": 4.47733068466187,
         "camera_distance_m": 4.62708330154419,
         "camera_height_above_car_m": 1.11933124065399,
-        "camera_lateral_m": 6.1419913e-10,
+        "camera_lateral_m": 0.00000000061419913,
         "camera_to_ideal_gap_m": 0.00423504272475839,
         "car_angle_from_view_deg": 11.1589505712384,
-        "car_slip_deg": 2.188596126e-08,
+        "car_slip_deg": 0.00000002188596126,
         "speed_kmh_after_5s": 146.562451171875
       },
       "pass": true
@@ -3724,6 +3852,71 @@
       "pass": true
     }
   },
+  "test_istanbul_dolapdere.gd": {
+    "test_scene_builds_with_real_content": {
+      "failures": [],
+      "metrics": {
+        "apartman_types_first_row": 10,
+        "first_row": 323,
+        "lights_built": 129,
+        "load_ms": 2221.0,
+        "prop_instances": 901,
+        "second_row": 566,
+        "sign_types": 16,
+        "track_length_m": 2550.1
+      },
+      "pass": true
+    },
+    "test_sprint_event_runs_and_free_race_lists_the_track": {
+      "failures": [],
+      "metrics": {
+        "event_cars_moving": 4
+      },
+      "pass": true
+    },
+    "test_start_line_and_road_surface_follow_the_centreline": {
+      "failures": [],
+      "metrics": {
+        "surface_rays": 128,
+        "surface_worst_dy_m": 0.098
+      },
+      "pass": true
+    },
+    "test_three_ai_races_no_stuck_no_teleports": {
+      "failures": [],
+      "metrics": {
+        "race0_min_upright_y": 0.9941,
+        "race0_stuck_total": 0,
+        "race0_teleports": 0,
+        "race0_time_s": 153.75,
+        "race1_min_upright_y": 0.9941,
+        "race1_stuck_total": 0,
+        "race1_teleports": 0,
+        "race1_time_s": 156.05,
+        "worst_over_road_edge_at_s": 750.0,
+        "worst_over_road_edge_m": -0.72
+      },
+      "pass": true
+    },
+    "test_track_data_matches_layout": {
+      "failures": [],
+      "metrics": {
+        "max_grade_40m": 0.083,
+        "max_y_m": 47.0,
+        "min_y_m": 0.0
+      },
+      "pass": true
+    },
+    "test_walls_are_continuous_both_sides": {
+      "failures": [],
+      "metrics": {
+        "wall_first_hit_worst_m": 4.82,
+        "wall_ray_misses": 0,
+        "wall_rays": 2560
+      },
+      "pass": true
+    }
+  },
   "test_istanbul_galata.gd": {
     "test_five_ai_cars_finish_one_lap": {
       "failures": [],
@@ -3833,6 +4026,115 @@
       "pass": true
     }
   },
+  "test_istanbul_kit_families.gd": {
+    "test_building_glbs_have_the_kit_structure_and_budgets": {
+      "failures": [],
+      "metrics": {
+        "bld_ns_a1_tris": [
+          5354,
+          668,
+          10
+        ],
+        "bld_ns_a2_tris": [
+          4764,
+          626,
+          10
+        ],
+        "bld_ns_a3_tris": [
+          5048,
+          798,
+          10
+        ],
+        "bld_ns_a4_tris": [
+          4732,
+          586,
+          10
+        ],
+        "bld_ns_b1_tris": [
+          8958,
+          1879,
+          10
+        ],
+        "bld_ns_b2_tris": [
+          7140,
+          1491,
+          10
+        ],
+        "bld_ns_s1_tris": [
+          3314,
+          266,
+          10
+        ],
+        "bld_tk_a1_tris": [
+          7126,
+          808,
+          10
+        ],
+        "bld_tk_a2_tris": [
+          5330,
+          672,
+          10
+        ],
+        "bld_tk_a3_tris": [
+          7972,
+          954,
+          10
+        ],
+        "bld_tk_b1_tris": [
+          8940,
+          1468,
+          10
+        ],
+        "bld_tk_c1_tris": [
+          9437,
+          1466,
+          20
+        ],
+        "bld_tk_c2_tris": [
+          8534,
+          1364,
+          20
+        ]
+      },
+      "pass": true
+    },
+    "test_catalog_entries_match_files": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_city_signs_load": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_families_are_distinct_architecture": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_layouts_use_the_new_families": {
+      "failures": [],
+      "metrics": {
+        "dolapdere_layout_family_types_family_buildings_total": [
+          6,
+          248,
+          323
+        ],
+        "nisantasi_layout_family_types_family_buildings_total": [
+          7,
+          133,
+          141
+        ],
+        "taksim_layout_family_types_family_buildings_total": [
+          6,
+          194,
+          222
+        ]
+      },
+      "pass": true
+    }
+  },
   "test_istanbul_maslak.gd": {
     "test_city_builder_defaults_are_city_01": {
       "failures": [],
@@ -3883,6 +4185,136 @@
       "metrics": {
         "elevated_samples": 271.0,
         "tunnel_samples": 129.0
+      },
+      "pass": true
+    }
+  },
+  "test_istanbul_nisantasi.gd": {
+    "test_scene_builds_with_real_content": {
+      "failures": [],
+      "metrics": {
+        "apartman_types_first_row": 9,
+        "first_row": 141,
+        "lights_built": 87,
+        "load_ms": 923.0,
+        "prop_instances": 528,
+        "second_row": 194,
+        "sign_types": 14,
+        "track_length_m": 1211.8
+      },
+      "pass": true
+    },
+    "test_sprint_event_runs_and_free_race_lists_the_track": {
+      "failures": [],
+      "metrics": {
+        "event_cars_moving": 4
+      },
+      "pass": true
+    },
+    "test_start_line_and_road_surface_follow_the_centreline": {
+      "failures": [],
+      "metrics": {
+        "surface_rays": 62,
+        "surface_worst_dy_m": 0.077
+      },
+      "pass": true
+    },
+    "test_three_ai_races_no_stuck_no_teleports": {
+      "failures": [],
+      "metrics": {
+        "race0_min_upright_y": 0.9991,
+        "race0_stuck_total": 0,
+        "race0_teleports": 0,
+        "race0_time_s": 96.13,
+        "race1_min_upright_y": 0.9992,
+        "race1_stuck_total": 0,
+        "race1_teleports": 0,
+        "race1_time_s": 97.27,
+        "worst_over_road_edge_at_s": 439.0,
+        "worst_over_road_edge_m": -0.78
+      },
+      "pass": true
+    },
+    "test_track_data_matches_layout": {
+      "failures": [],
+      "metrics": {
+        "max_grade_40m": 0.025,
+        "max_y_m": 7.9,
+        "min_y_m": 0.0
+      },
+      "pass": true
+    },
+    "test_walls_are_continuous_both_sides": {
+      "failures": [],
+      "metrics": {
+        "wall_first_hit_worst_m": 4.75,
+        "wall_ray_misses": 0,
+        "wall_rays": 1224
+      },
+      "pass": true
+    }
+  },
+  "test_istanbul_taksim.gd": {
+    "test_scene_builds_with_real_content": {
+      "failures": [],
+      "metrics": {
+        "apartman_types_first_row": 9,
+        "first_row": 222,
+        "lights_built": 114,
+        "load_ms": 1548.0,
+        "prop_instances": 901,
+        "second_row": 355,
+        "sign_types": 17,
+        "track_length_m": 2036.5
+      },
+      "pass": true
+    },
+    "test_sprint_event_runs_and_free_race_lists_the_track": {
+      "failures": [],
+      "metrics": {
+        "event_cars_moving": 4
+      },
+      "pass": true
+    },
+    "test_start_line_and_road_surface_follow_the_centreline": {
+      "failures": [],
+      "metrics": {
+        "surface_rays": 103,
+        "surface_worst_dy_m": 0.087
+      },
+      "pass": true
+    },
+    "test_three_ai_races_no_stuck_no_teleports": {
+      "failures": [],
+      "metrics": {
+        "race0_min_upright_y": 0.9992,
+        "race0_stuck_total": 0,
+        "race0_teleports": 0,
+        "race0_time_s": 117.78,
+        "race1_min_upright_y": 0.9992,
+        "race1_stuck_total": 0,
+        "race1_teleports": 0,
+        "race1_time_s": 119.65,
+        "worst_over_road_edge_at_s": 1883.0,
+        "worst_over_road_edge_m": -1.3
+      },
+      "pass": true
+    },
+    "test_track_data_matches_layout": {
+      "failures": [],
+      "metrics": {
+        "max_grade_40m": 0.021,
+        "max_y_m": 15.0,
+        "min_y_m": 1.5
+      },
+      "pass": true
+    },
+    "test_walls_are_continuous_both_sides": {
+      "failures": [],
+      "metrics": {
+        "wall_first_hit_worst_m": 5.5,
+        "wall_ray_misses": 0,
+        "wall_rays": 2050
       },
       "pass": true
     }
@@ -4972,7 +5404,7 @@
     "test_reset_car_puts_displaced_car_back_on_line": {
       "failures": [],
       "metrics": {
-        "reset_lateral_m": 5.8695906091e-07
+        "reset_lateral_m": 0.00000058695906091
       },
       "pass": true
     },
@@ -4990,7 +5422,7 @@
       "failures": [],
       "metrics": {
         "wheel_error_grid_m": 0.0,
-        "wheel_error_racing_m": 9.146332740783e-05
+        "wheel_error_racing_m": 0.00009146332740783
       },
       "pass": true
     }
@@ -6221,16 +6653,16 @@
     "test_drop": {
       "failures": [],
       "metrics": {
-        "drop_creep_5s_m": 5.8114528656e-05,
-        "drop_vertical_speed_3s_mps": 8.257729433e-08
+        "drop_creep_5s_m": 0.000058114528656,
+        "drop_vertical_speed_3s_mps": 0.00000008257729433
       },
       "pass": true
     },
     "test_drop_platform": {
       "failures": [],
       "metrics": {
-        "drop_platform_creep_5s_m": 5.8114528656e-05,
-        "drop_platform_vertical_speed_3s_mps": 1.1160076951e-07
+        "drop_platform_creep_5s_m": 0.000058114528656,
+        "drop_platform_vertical_speed_3s_mps": 0.00000011160076951
       },
       "pass": true
     },
@@ -6281,9 +6713,9 @@
     "test_settle": {
       "failures": [],
       "metrics": {
-        "settle_creep_5s_m": 4.023313522338e-05,
+        "settle_creep_5s_m": 0.00004023313522338,
         "settle_origin_height_m": 0.467834055423737,
-        "settle_vertical_speed_mps": 3.3256134202e-07
+        "settle_vertical_speed_mps": 0.00000033256134202
       },
       "pass": true
     },
@@ -6301,7 +6733,7 @@
       "failures": [],
       "metrics": {
         "top_speed_kmh": 286.169430541992,
-        "top_speed_lateral_wander_m": 9.09696245798e-06,
+        "top_speed_lateral_wander_m": 0.00000909696245798,
         "top_speed_reach_96pct_s": 14.4666666666667
       },
       "pass": true
@@ -6591,296 +7023,38 @@
       "pass": true
     }
   },
-  "test_district_dolapdere.gd": {
-    "test_gate_order_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_after_yildirim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_nisantasi.gd": {
-    "test_gate_order_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_after_taksim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_taksim.gd": {
-    "test_gate_order_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_after_dolapdere": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_yildirim.gd": {
-    "test_boss_gate_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_district_six_on_the_map": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_free_race_lists_yildirim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_on_the_yildirim_track": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_v7_save_migrates_without_loss": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_istanbul_dolapdere.gd": {
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "apartman_types_first_row": 9,
-        "first_row": 348,
-        "lights_built": 131,
-        "load_ms": 2306.0,
-        "prop_instances": 1125,
-        "second_row": 625,
-        "sign_types": 12,
-        "track_length_m": 2550.1
-      },
-      "pass": true
-    },
-    "test_sprint_event_runs_and_free_race_lists_the_track": {
-      "failures": [],
-      "metrics": {
-        "event_cars_moving": 4
-      },
-      "pass": true
-    },
-    "test_start_line_and_road_surface_follow_the_centreline": {
-      "failures": [],
-      "metrics": {
-        "surface_rays": 128,
-        "surface_worst_dy_m": 0.098
-      },
-      "pass": true
-    },
-    "test_three_ai_races_no_stuck_no_teleports": {
-      "failures": [],
-      "metrics": {
-        "race0_min_upright_y": 0.9941,
-        "race0_stuck_total": 0,
-        "race0_teleports": 0,
-        "race0_time_s": 153.75,
-        "race1_min_upright_y": 0.9941,
-        "race1_stuck_total": 0,
-        "race1_teleports": 0,
-        "race1_time_s": 156.05,
-        "worst_over_road_edge_at_s": 750.0,
-        "worst_over_road_edge_m": -0.72
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "max_grade_40m": 0.083,
-        "max_y_m": 47.0,
-        "min_y_m": 0.0
-      },
-      "pass": true
-    },
-    "test_walls_are_continuous_both_sides": {
-      "failures": [],
-      "metrics": {
-        "wall_first_hit_worst_m": 4.82,
-        "wall_ray_misses": 0,
-        "wall_rays": 2560
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_nisantasi.gd": {
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "apartman_types_first_row": 12,
-        "first_row": 144,
-        "lights_built": 87,
-        "load_ms": 749.0,
-        "prop_instances": 550,
-        "second_row": 200,
-        "sign_types": 12,
-        "track_length_m": 1211.8
-      },
-      "pass": true
-    },
-    "test_sprint_event_runs_and_free_race_lists_the_track": {
-      "failures": [],
-      "metrics": {
-        "event_cars_moving": 4
-      },
-      "pass": true
-    },
-    "test_start_line_and_road_surface_follow_the_centreline": {
-      "failures": [],
-      "metrics": {
-        "surface_rays": 62,
-        "surface_worst_dy_m": 0.077
-      },
-      "pass": true
-    },
-    "test_three_ai_races_no_stuck_no_teleports": {
-      "failures": [],
-      "metrics": {
-        "race0_min_upright_y": 0.9991,
-        "race0_stuck_total": 0,
-        "race0_teleports": 0,
-        "race0_time_s": 96.13,
-        "race1_min_upright_y": 0.9992,
-        "race1_stuck_total": 0,
-        "race1_teleports": 0,
-        "race1_time_s": 97.27,
-        "worst_over_road_edge_at_s": 439.0,
-        "worst_over_road_edge_m": -0.78
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "max_grade_40m": 0.025,
-        "max_y_m": 7.9,
-        "min_y_m": 0.0
-      },
-      "pass": true
-    },
-    "test_walls_are_continuous_both_sides": {
-      "failures": [],
-      "metrics": {
-        "wall_first_hit_worst_m": 4.75,
-        "wall_ray_misses": 0,
-        "wall_rays": 1224
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_taksim.gd": {
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "apartman_types_first_row": 12,
-        "first_row": 246,
-        "lights_built": 111,
-        "load_ms": 1307.0,
-        "prop_instances": 810,
-        "second_row": 397,
-        "sign_types": 12,
-        "track_length_m": 2036.5
-      },
-      "pass": true
-    },
-    "test_sprint_event_runs_and_free_race_lists_the_track": {
-      "failures": [],
-      "metrics": {
-        "event_cars_moving": 4
-      },
-      "pass": true
-    },
-    "test_start_line_and_road_surface_follow_the_centreline": {
-      "failures": [],
-      "metrics": {
-        "surface_rays": 103,
-        "surface_worst_dy_m": 0.087
-      },
-      "pass": true
-    },
-    "test_three_ai_races_no_stuck_no_teleports": {
-      "failures": [],
-      "metrics": {
-        "race0_min_upright_y": 0.9992,
-        "race0_stuck_total": 0,
-        "race0_teleports": 0,
-        "race0_time_s": 117.78,
-        "race1_min_upright_y": 0.9992,
-        "race1_stuck_total": 0,
-        "race1_teleports": 0,
-        "race1_time_s": 119.65,
-        "worst_over_road_edge_at_s": 1883.0,
-        "worst_over_road_edge_m": -1.3
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "max_grade_40m": 0.021,
-        "max_y_m": 15.0,
-        "min_y_m": 1.5
-      },
-      "pass": true
-    },
-    "test_walls_are_continuous_both_sides": {
-      "failures": [],
-      "metrics": {
-        "wall_first_hit_worst_m": 5.5,
-        "wall_ray_misses": 0,
-        "wall_rays": 2050
-      },
-      "pass": true
-    }
-  },
   "test_yildirim_details.gd": {
     "test_every_new_asset_glb_loads_with_collider_lod1_and_budget": {
       "failures": [],
       "metrics": {
-        "tris_lod0_yd_bus_shelter": 898,
-        "tris_lod0_yd_delivery_van": 1284,
-        "tris_lod0_yd_delivery_van_blue": 1284,
-        "tris_lod0_yd_dolmus": 1562,
-        "tris_lod0_yd_market_stall_a": 1721,
-        "tris_lod0_yd_market_stall_b": 1721,
-        "tris_lod0_yd_market_stall_c": 1721,
-        "tris_lod0_yd_mosque": 2382,
-        "tris_lod0_yd_school_gate": 1839,
-        "tris_lod1_yd_bus_shelter": 176,
-        "tris_lod1_yd_delivery_van": 192,
-        "tris_lod1_yd_delivery_van_blue": 192,
-        "tris_lod1_yd_dolmus": 228,
-        "tris_lod1_yd_market_stall_a": 236,
-        "tris_lod1_yd_market_stall_b": 236,
-        "tris_lod1_yd_market_stall_c": 236,
-        "tris_lod1_yd_mosque": 544,
-        "tris_lod1_yd_school_gate": 380
+        "tris_lod0_yd_bus_shelter": 898.0,
+        "tris_lod0_yd_delivery_van": 1284.0,
+        "tris_lod0_yd_delivery_van_blue": 1284.0,
+        "tris_lod0_yd_dolmus": 1562.0,
+        "tris_lod0_yd_market_stall_a": 1721.0,
+        "tris_lod0_yd_market_stall_b": 1721.0,
+        "tris_lod0_yd_market_stall_c": 1721.0,
+        "tris_lod0_yd_mosque": 2382.0,
+        "tris_lod0_yd_school_gate": 1839.0,
+        "tris_lod1_yd_bus_shelter": 176.0,
+        "tris_lod1_yd_delivery_van": 192.0,
+        "tris_lod1_yd_delivery_van_blue": 192.0,
+        "tris_lod1_yd_dolmus": 228.0,
+        "tris_lod1_yd_market_stall_a": 236.0,
+        "tris_lod1_yd_market_stall_b": 236.0,
+        "tris_lod1_yd_market_stall_c": 236.0,
+        "tris_lod1_yd_mosque": 544.0,
+        "tris_lod1_yd_school_gate": 380.0
       },
       "pass": true
     },
     "test_layout_appends_without_moving_anything": {
       "failures": [],
       "metrics": {
-        "instances_total": 1398,
-        "new_instances": 14,
-        "pre_buildings": 210,
-        "pre_lod2_buildings": 377
+        "instances_total": 1398.0,
+        "new_instances": 14.0,
+        "pre_buildings": 210.0,
+        "pre_lod2_buildings": 377.0
       },
       "pass": true
     },
@@ -6895,10 +7069,10 @@
     "test_scene_builds_the_details_without_missing_props_or_unbound_materials": {
       "failures": [],
       "metrics": {
-        "missing_props": 0,
-        "prop_instances": 780,
-        "signs_dropped_overlap": 31,
-        "yd_multimesh_nodes": 26
+        "missing_props": 0.0,
+        "prop_instances": 780.0,
+        "signs_dropped_overlap": 31.0,
+        "yd_multimesh_nodes": 26.0
       },
       "pass": true
     }

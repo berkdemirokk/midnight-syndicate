@@ -620,106 +620,106 @@
       "assets_src/world/tracks/istanbul_maslak/props_out/catalog.json",
       "assets_src/world/tracks/istanbul_bogaz/props_out/catalog.json",
       "assets_src/world/tracks/istanbul_yildirim/props_out/catalog.json",
-      "assets_src/world/kit_signs_owner/out/catalog.json"
+      "assets_src/world/kit_signs_owner/out/catalog.json",
+      "assets_src/world/tracks/istanbul_dolapdere/props_out/catalog.json",
+      "assets_src/world/tracks/istanbul_taksim/props_out/catalog.json"
     ],
     "bld_pool": {
       "0": [
-        "bld_apt_a1",
-        "bld_apt_a2",
-        "bld_apt_b1",
-        "bld_apt_b2",
-        "bld_apt_c1",
-        "bld_apt_c2",
-        "bld_apt_d1",
-        "bld_apt_d2",
-        "bld_apt_e1",
-        "bld_ahsap_row_a",
-        "bld_ahsap_row_b",
-        "bld_ahsap_row_c"
+        "bld_tk_a1",
+        "bld_tk_a2",
+        "bld_tk_a3",
+        "bld_tk_b1",
+        "bld_tk_c2",
+        "bld_tk_a1",
+        "bld_apt_d1"
       ],
       "1": [
-        "bld_apt_a1",
-        "bld_apt_a2",
-        "bld_apt_b1",
-        "bld_apt_b2",
-        "bld_apt_c1",
-        "bld_apt_c2",
-        "bld_apt_d1",
-        "bld_apt_d2",
-        "bld_apt_e1",
-        "bld_ahsap_row_a",
-        "bld_ahsap_row_b",
-        "bld_ahsap_row_c"
+        "bld_tk_a1",
+        "bld_tk_a2",
+        "bld_tk_a3",
+        "bld_tk_a3",
+        "bld_tk_b1",
+        "bld_dd_g1"
       ],
       "2": [
-        "bld_apt_a1",
-        "bld_apt_a2",
-        "bld_apt_b1",
-        "bld_apt_b2",
-        "bld_apt_c1",
-        "bld_apt_c2",
-        "bld_apt_d1",
-        "bld_apt_d2",
-        "bld_apt_e1",
-        "bld_ahsap_row_a",
-        "bld_ahsap_row_b",
-        "bld_ahsap_row_c"
+        "bld_tk_c1",
+        "bld_tk_c2",
+        "bld_tk_b1",
+        "bld_tk_a3",
+        "bld_tk_a1",
+        "bld_tk_c1",
+        "bld_apt_d2"
       ],
       "3": [
-        "bld_apt_a1",
-        "bld_apt_a2",
-        "bld_apt_b1",
-        "bld_apt_b2",
-        "bld_apt_c1",
-        "bld_apt_c2",
-        "bld_apt_d1",
-        "bld_apt_d2",
-        "bld_apt_e1",
-        "bld_ahsap_row_a",
-        "bld_ahsap_row_b",
-        "bld_ahsap_row_c"
+        "bld_tk_b1",
+        "bld_tk_c1",
+        "bld_tk_c2",
+        "bld_tk_a3",
+        "bld_tk_a2",
+        "bld_apt_e1"
       ]
     },
     "sign_box": {
       "0": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
       ],
       "1": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
       ],
       "2": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
       ],
       "3": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
       ]
     },
     "sign_blade": [
@@ -965,6 +965,102 @@
           "free": [
             4.85,
             4.85
+          ]
+        },
+        "bld_tk_a1": {
+          "gh": 4.25,
+          "z": 3.55,
+          "free": [
+            3.6,
+            3.6
+          ]
+        },
+        "bld_tk_a2": {
+          "gh": 4.05,
+          "z": 3.55,
+          "free": [
+            5.1
+          ]
+        },
+        "bld_tk_a3": {
+          "gh": 4.45,
+          "z": 3.55,
+          "free": [
+            4.7,
+            4.7
+          ]
+        },
+        "bld_tk_b1": {
+          "gh": 4.4,
+          "z": 3.75,
+          "free": [
+            5.667,
+            5.667,
+            5.667
+          ]
+        },
+        "bld_tk_c1": {
+          "gh": 4.55,
+          "z": 3.85,
+          "free": [
+            7.4,
+            7.4
+          ]
+        },
+        "bld_tk_c2": {
+          "gh": 4.55,
+          "z": 3.85,
+          "free": [
+            6.0,
+            6.0
+          ]
+        },
+        "bld_ns_a1": {
+          "gh": 4.5,
+          "z": 3.9,
+          "free": [
+            4.24,
+            4.24
+          ]
+        },
+        "bld_ns_a2": {
+          "gh": 4.3,
+          "z": 3.9,
+          "free": [
+            3.44,
+            3.44
+          ]
+        },
+        "bld_ns_a3": {
+          "gh": 4.6,
+          "z": 3.9,
+          "free": [
+            4.24,
+            4.24
+          ]
+        },
+        "bld_ns_b1": {
+          "gh": 4.15,
+          "z": 3.63,
+          "free": [
+            5.05,
+            5.05
+          ]
+        },
+        "bld_ns_a4": {
+          "gh": 4.4,
+          "z": 3.9,
+          "free": [
+            3.84,
+            3.84
+          ]
+        },
+        "bld_ns_b2": {
+          "gh": 4.05,
+          "z": 3.63,
+          "free": [
+            4.05,
+            4.05
           ]
         }
       }

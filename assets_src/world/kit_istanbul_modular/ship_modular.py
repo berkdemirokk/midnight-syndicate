@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Ship the modular Istanbul kit: py -3.10 assets_src/world/kit_istanbul_modular/ship_modular.py [--impostors]
+"""Ship the modular Istanbul kit: py -3.10 assets_src/world/kit_istanbul_modular/ship_modular.py [--impostors] [--only id [id ...]]
+--only copies and registers just the named blocks (GLBs, impostor atlases) plus the shared catalog.json / materials.json / report.json,
+so the shipped files of every other block stay byte-identical (bld_dd_* were shipped this way).
 out/ -> game/assets/world/yildirim/kit (GLBs, catalog.json, materials.json flat; impostor PNGs only in
 kits/buildings/textures/, where MaterialLibrary._impostor reads them). Every file is registered in ASSET_MANIFEST.json
 (generated:blender, project-owned; the plaster materials name their CC0 Poly Haven sets in materials.json). Re-runnable."""
@@ -38,7 +40,11 @@ def ship_impostors():
             reg(os.path.join(BTEX, name), "texture", "generated:python")
 
 
+SHARED = ("catalog.json", "materials.json", "report.json")
+
+
 def main():
+    only = sys.argv[sys.argv.index("--only") + 1:] if "--only" in sys.argv else []
     if "--impostors" in sys.argv:
         ship_impostors()
         return
@@ -47,9 +53,13 @@ def main():
         full = os.path.join(OUT, name)
         if os.path.isdir(full):
             continue
+        if only and name not in SHARED and not any(name == i + ".glb" for i in only):
+            continue
         shutil.copy2(full, os.path.join(DST, name))
         reg(os.path.join(DST, name), "model" if name.endswith(".glb") else "generated")
     for name in sorted(os.listdir(os.path.join(OUT, "textures"))):
+        if only and not any(name.startswith("impostor_" + i + "_") for i in only):
+            continue
         if name.startswith("impostor_"):   # one copy, where MaterialLibrary._impostor reads it (catalog impostor_textures points there)
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(BTEX, name))
             reg(os.path.join(BTEX, name), "texture", "generated:python")   # painted by impostor_facade.py
@@ -57,8 +67,9 @@ def main():
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(DST, "textures", name))
             reg(os.path.join(DST, "textures", name), "texture")
     cat = os.path.join(DST, "catalog.json")
-    text = open(cat, encoding="utf-8").read().replace('"textures/impostor_', '"../../kits/buildings/textures/impostor_')
+    text = open(cat, encoding="utf-8", newline="").read().replace('"textures/impostor_', '"../../kits/buildings/textures/impostor_')
     open(cat, "w", encoding="utf-8", newline="").write(text)
+    reg(cat, "generated")          # the path rewrite changed the bytes after the first registration
 
 
 if __name__ == "__main__":

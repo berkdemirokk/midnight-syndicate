@@ -950,9 +950,10 @@ def place_signs_and_roofs():
                         if small:
                             asset = small[int(rec["sf"]) % len(small)]
                             wide = PCAT[asset]["size"][0]
-                    hmax = fit["gh"] + 0.05 - SIGN_FIT["fascia_z"]
+                    fz = fit.get("z", SIGN_FIT["fascia_z"])      # optional per-building foot height of the sign (Taksim/Nisantasi families)
+                    hmax = fit["gh"] + 0.05 - fz
                     sc = min(fitw / wide, hmax / PCAT[asset]["size"][1], SIGN_FIT["max_scale"])
-                    ay = SIGN_FIT["fascia_z"]
+                    ay = fz
                 if abs(ax) + wide * sc / 2 > rec["w"] / 2 - 0.5:
                     continue
                 lp = [ax, ay, az]

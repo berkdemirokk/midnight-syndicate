@@ -90,9 +90,9 @@ if dd:
     conc = [i for i in dd if "_h" in i] or dd
     L["bld_pool"] = {
         "0": shed + conc[:1] + shed + stone[:1],          # valley floor: workshop rows with the odd apartman
-        "1": stone + conc + ["bld_apt_c1", "bld_apt_a2"],  # hairpin: old stone blocks and concrete apartman
-        "2": conc + stone + ["bld_apt_d1", "bld_apt_e1"],  # climb: stacked apartman toward the Taksim end
-        "3": conc + APT[:4] + stone[:1],                   # descent: mixed housing
+        "1": stone + conc + shed[:1] + ["bld_apt_c1"],      # hairpin: old stone blocks, concrete apartman and a workshop row
+        "2": conc + stone + shed[:1] + ["bld_apt_d1"],      # climb: stacked apartman toward the Taksim end, a workshop row
+        "3": conc + stone[:1] + shed[:1] + APT[:2],         # descent: mixed housing
     }
 else:
     L["bld_pool"] = {str(i): APT for i in range(4)}

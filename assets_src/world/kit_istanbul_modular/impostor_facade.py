@@ -25,7 +25,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from specs_modular import FH, SHOPS, SPECS  # noqa: E402
+from specs_modular import CITY_MATS, FH, SHOPS, SPECS  # noqa: E402
 
 SIZE = 1024                    # atlas edge; a quadrant is SIZE / 2 (was 512 / 256: a 13 m facade got 20 px a metre)
 SEED = 20261201                # build_modular.SEED
@@ -34,7 +34,15 @@ KIT_MATS = os.path.join(HERE, "..", "..", "..", "game", "assets", "world", "yild
 FIXED = {                      # impostor tints of the shared materials (building kit tint column)
     "M_Concrete_Smooth": "#8A8882", "M_Concrete_Stained": "#7A766E", "M_Brick_Painted": "#B9B1A3",
     "M_Awning_Red": "#8E2A24", "M_Awning_Teal": "#22646A", "M_Paint_Door_Blue": "#34495A",
+    # Dolapdere families (bld_dd_*): tints of build_modular.NEW (same values) and two shared materials the old blocks never paint
+    "M_Brick_Red": "#8A4A3A", "M_Paint_Shutter_Green": "#2F5B4A",
+    "M_Plaster_Apt_Faded": "#B79E68", "M_Plaster_Apt_Rust": "#A56A55", "M_Plaster_Apt_Wash": "#8FA087",
+    "M_Stone_Ashlar": "#A99E8A", "M_Stone_Dark": "#8A7D6B", "M_Dd_ShutterGrey": "#7C8286", "M_Dd_ShutterGreen": "#46705A",
+    "M_Dd_ShutterBlue": "#46638A", "M_Dd_ShutterRust": "#8C5236", "M_Dd_RoofCorrug": "#8E9193",
 }
+
+
+FIXED.update({k: v[2] for k, v in CITY_MATS.items()})   # Taksim / Nisantasi materials (not yet in the shipped materials.json while building)
 
 
 def rgb(h):
@@ -327,6 +335,555 @@ def plain(sp, rng, mats, q, Wm, side):
     return f
 
 
+# ----------------------------------------------------------------------------- Dolapdere families (shed, stone, apt70)
+def dd_heights(sp):
+    """(floor z list, eave z) exactly as build_modular's build_shed / build_stone / build_apt70 lay them out."""
+    fam, F, GH = sp["family"], sp["F"], sp["GH"]
+    if fam == "shed":
+        return ([0.0] if F == 1 else [0.0, GH]), (GH + 0.4 if F == 1 else GH + 3.0)
+    fh = sp.get("FH", FH)
+    return [0.0] + [GH + i * fh for i in range(F - 1)], GH + (F - 1) * fh
+
+
+def ground_paint(f, rng, sp, mats, W, GH, PIER, trim, base, wall, sh_top):
+    """Lobby door and shop fronts with fascia band, pilasters and awning (the apt front() ground floor, shop top as a parameter)."""
+    lw = 1.5
+    lobby_u = {"L": PIER + 0.2, "R": W - PIER - 0.2 - lw, "C": 0.5 * (W - lw)}[sp["lobby"]]
+    door = tint("M_Paint_Door_Blue", mats)
+    f.fill(lobby_u - 0.14, lobby_u + lw + 0.14, 2.5, 2.64, trim * 1.05)
+    f.fill(lobby_u, lobby_u + lw, 0.0, 2.5, door)
+    f.vgrad(lobby_u + 0.15, lobby_u + lw - 0.15, 1.2, 2.3, SKY_TOP * 0.7, SKY_LOW)
+    f.fill(lobby_u, lobby_u + f.min_px_u(0.08), 0.0, 2.5, door * 0.5)
+    f.emit(lobby_u + 0.15, lobby_u + lw - 0.15, 1.2, 2.3, WARM * 0.6)
+    if sp["lobby"] == "L":
+        free = [(lobby_u + lw + 0.35, W - PIER)]
+    elif sp["lobby"] == "R":
+        free = [(PIER, lobby_u - 0.35)]
+    else:
+        free = [(PIER, lobby_u - 0.35), (lobby_u + lw + 0.35, W - PIER)]
+    for si, (a, c) in enumerate(free):
+        if si >= len(sp["shop"]):
+            continue
+        cfg = SHOPS.get(sp["shop"][si], SHOPS["mixed"])
+        v0 = 0.15 if cfg[1] else 0.55
+        a0, c0 = a + 0.15, c - 0.15
+        f.fill(a0, c0, v0, sh_top, rgb("#151B20"))
+        interior = rng.random()
+        for j in range(int((c0 - a0) / 0.45)):
+            uu = a0 + 0.1 + j * 0.45
+            col = rgb(rng.choice(["#6B4A2F", "#3F5E4A", "#7A3A30", "#8C7A4A", "#40506A"])) * (0.35 + 0.2 * interior)
+            f.fill(uu, uu + 0.32, v0 + 0.3, v0 + 0.3 + rng.uniform(0.5, 1.6), col)
+        f.emit(a0, c0, v0, sh_top, WARM * 0.75)
+        f.fill(a0, c0, sh_top - f.min_px_v(0.1), sh_top, wall * 0.25)
+        if cfg[1]:
+            shut = tint("M_Dd_ShutterGrey", mats)
+            f.fill(a0, c0, 1.6, sh_top, shut)
+            k = 1.6
+            while k < sh_top:
+                f.fill(a0, c0, k, k + f.min_px_v(0.03), shut * 0.7)
+                k += 0.12
+        f.fill(a - 0.1, c + 0.1, sh_top + 0.12, GH - 0.3, rgb("#2A2B2F"))
+        f.fill(a - 0.12, a, 0.0, GH - 0.3, trim)
+        f.fill(c, c + 0.12, 0.0, GH - 0.3, trim * 0.85)
+        c1, c2 = tint(cfg[0][0], mats), tint(cfg[0][1], mats)
+        y = 2.45
+        stripes = max(4, int((c - a) / 0.35))
+        for j in range(stripes):
+            f.fill(a + (c - a) * j / stripes, a + (c - a) * (j + 1) / stripes, y, sh_top + 0.1, c1 if j % 2 == 0 else c2)
+        f.fill(a, c, y - f.min_px_v(0.25), y, wall * 0.3)
+
+
+def shed_front(sp, rng, mats, q):
+    W, F, GH, bays = sp["W"], sp["F"], sp["GH"], sp["bays"]
+    zs, ze = dd_heights(sp)
+    wall, trim, base = tint(sp["wall"], mats), tint(sp["trim"], mats), tint(sp["base"], mats)
+    f = Face(W, ze, q)
+    _plaster(f, rng, wall)
+    n = len(bays)
+    OH, PE, PM = 3.3, 0.6, 0.5
+    bw = (W - 2 * PE - (n - 1) * PM) / n
+    FB = OH + 0.18
+    FT = FB + 1.3
+    conc = rgb("#A9A59C")
+    f.fill(0.0, W, 0.0, 1.0, base)
+    if F == 2:
+        for k in range(n):
+            u0 = PE + k * (bw + PM)
+            cu = u0 + bw / 2
+            for du in (-0.95, 0.95):
+                window(f, rng, cu + du - 0.65, cu + du + 0.65, GH + 0.8, GH + 2.35, wall, trim, 0.4)
+    for k in range(n + 1):                                              # concrete piers
+        a = 0.0 if k == 0 else PE + (k - 1) * (bw + PM) + bw
+        c = PE if k == 0 else (W if k == n else a + PM)
+        if k == n:
+            a, c = W - PE, W
+        f.fill(a, c, 0.0, ze if F == 1 else GH, conc * (0.95 if k % 2 else 1.0))
+    for k in range(n):
+        u0 = PE + k * (bw + PM)
+        u1 = u0 + bw
+        sh = tint(sp["shutters"][k], mats)
+        if bays[k] == "c":
+            f.fill(u0, u1, 0.0, OH, sh)
+            v = 0.1
+            while v < OH - 0.4:
+                f.fill(u0, u1, v, v + f.min_px_v(0.04), sh * 0.62)
+                v += 0.2
+        else:
+            f.fill(u0, u1, 0.0, OH, rgb("#1A1916"))
+            f.vgrad(u0, u1, 0.0, 0.5, rgb("#3C3A36"), rgb("#2A2927"))                                # lit floor
+            f.fill(u0 + 0.08, u0 + 0.5, 0.0, 2.1, rgb("#2F4E7A") * 0.8)                              # parts shelf
+            for j in range(4):
+                f.fill(u0 + 0.1, u0 + 0.46, 0.3 + j * 0.55, 0.3 + j * 0.55 + 0.35, rgb("#9A7650") * 0.7)
+            cu = 0.5 * (u0 + u1)
+            for ux in (cu - 1.25, cu + 1.25):
+                f.fill(ux - 0.11, ux + 0.11, 0.0, 2.75, rgb("#D8A21C") * 0.85)                      # lift posts
+            f.fill(cu - 1.2, cu + 1.2, 1.15 if bays[k] == "o" else 0.55, 1.3 if bays[k] == "o" else 0.7, rgb("#D8A21C") * 0.7)
+            f.fill(u1 - 0.9, u1 - 0.25, 0.0, 1.0, rgb("#131315"))                                    # tyre stacks
+            f.fill(u1 - 1.55, u1 - 1.0, 0.0, 0.6, rgb("#131315"))
+            f.emit(u0 + 0.2, u1 - 0.2, OH - 0.62, OH - 0.5, WARM * 0.9)
+            f.emit(u0 + 0.2, u1 - 0.2, 0.0, OH - 0.62, WARM * 0.22)
+            if bays[k] == "h":
+                f.fill(u0, u1, 1.5, OH, sh)
+                v = 1.66
+                while v < OH - 0.4:
+                    f.fill(u0, u1, v, v + f.min_px_v(0.04), sh * 0.62)
+                    v += 0.2
+                f.fill(u0, u1, 1.4, 1.5, rgb("#2B2E31"))
+                f.emit(u0, u1, 1.5, OH, rgb("#000000"))
+        f.fill(u0, u1, OH - 0.42, OH, sh * 0.8)                                                     # curtain housing
+        f.fill(u0, u1, OH - 0.46, OH - 0.42, rgb("#2B2F38"))
+        f.fill(u0, u0 + f.min_px_u(0.08), 0.0, OH, rgb("#2B2F38"))
+        f.fill(u1 - f.min_px_u(0.08), u1, 0.0, OH, rgb("#2B2F38"))
+    f.fill(0.0, W, OH, OH + 0.18, conc)
+    f.fill(0.0, W, OH - f.min_px_v(0.1), OH, wall * 0.3)
+    f.fill(0.0, W, FB, FT, rgb("#2A2B2F"))                                                          # fascia band
+    f.fill(0.0, W, FT, FT + 0.14, trim * 1.05)
+    f.fill(0.0, W, FT - f.min_px_v(0.1), FT, rgb("#17181B"))
+    if F == 2:
+        f.fill(0.0, W, GH - 0.12, GH + 0.1, conc)
+        for k in range(n + 1):
+            uc = 0.0 if k == 0 else (W if k == n else PE + (k - 1) * (bw + PM) + bw + PM / 2)
+            f.fill(max(0.0, uc - 0.2), min(W, uc + 0.2), GH, ze, conc * 0.95)
+        for _ in range(sp["ac"]):
+            k = rng.randrange(n)
+            u0 = PE + k * (bw + PM)
+            uu = rng.choice((u0 + 0.3, u0 + bw - 1.15))
+            f.fill(uu, uu + 0.82, GH + 0.2, GH + 0.75, rgb("#C9CDCF"))
+    f.fill(0.0, W, ze - 0.22, ze, trim * 1.05)
+    f.fill(0.0, W, 0.0, 0.16, tint("M_Concrete_Smooth", mats))
+    for uu in (0.12, W - 0.21):
+        f.fill(uu, uu + f.min_px_u(0.09), 0.16, ze - 0.25 if F == 1 else GH - 0.2, rgb("#6D6F70"))
+    f.mul(0.0, W, 0.0, 0.7, 0.9)
+    return f
+
+
+def stone_front(sp, rng, mats, q):
+    W, F, N, GH = sp["W"], sp["F"], sp["N"], sp["GH"]
+    FHs = sp["FH"]
+    zs, ze = dd_heights(sp)
+    wall, trim, base = tint(sp["wall"], mats), tint(sp["trim"], mats), tint(sp["base"], mats)
+    f = Face(W, ze, q)
+    _plaster(f, rng, wall)
+    if sp["wall"] == "M_Brick_Red":                                                  # brick courses read as fine horizontal lines
+        v = 0.0
+        while v < ze:
+            f.mul(0.0, W, v, v + f.min_px_v(0.02), 0.88)
+            v += 0.31
+    f.fill(0.0, W, 0.0, GH, base)
+    v = 0.18
+    while v < GH - 0.34:
+        f.fill(0.0, W, v, v + f.min_px_v(0.04), base * 0.72)
+        v += 0.42
+    PIER = 0.6
+    bw = (W - 2 * PIER) / N
+    shut = tint("M_Paint_Shutter_Green", mats)
+    for fl in range(1, F):
+        z0 = zs[fl]
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        for k in range(N):
+            cu = PIER + (k + 0.5) * bw
+            if row[k % len(row)] == "b":
+                continue
+            u0, u1, v0, v1 = cu - 0.55, cu + 0.55, z0 + 0.45, z0 + FHs - 0.55
+            window(f, rng, u0, u1, v0, v1, wall, trim, 0.35)
+            if (fl + k) % 3 != 2:                                                      # closed shutter leaves on both sides
+                f.fill(u0 - 0.6, u0 - 0.1, v0, v1, shut)
+                f.fill(u1 + 0.1, u1 + 0.6, v0, v1, shut * 0.9)
+                s = v0 + 0.12
+                while s < v1:
+                    f.fill(u0 - 0.6, u0 - 0.1, s, s + f.min_px_v(0.03), shut * 0.6)
+                    f.fill(u1 + 0.1, u1 + 0.6, s, s + f.min_px_v(0.03), shut * 0.55)
+                    s += 0.16
+    f.fill(0.0, W, GH - 0.34, GH + 0.1, trim * 1.05)                                    # belt course
+    f.fill(0.0, W, GH - 0.34 - f.min_px_v(0.12), GH - 0.34, wall * 0.45)
+    for fl in range(2, F):
+        f.fill(0.0, W, zs[fl] - 0.12, zs[fl] + 0.08, trim * 1.02)
+    for fl in range(1, F):                                                              # corner quoins
+        z = zs[fl] + 0.05
+        top = ze - 0.45 if fl == F - 1 else zs[fl + 1] - 0.05
+        k = 0
+        while z < top - 0.1:
+            h = 0.55 if k % 2 == 0 else 0.4
+            wq = 0.55 if k % 2 == 0 else 0.35
+            f.fill(0.0, wq, z, min(z + h, top), trim * 1.0)
+            f.fill(W - wq, W, z, min(z + h, top), trim * 0.9)
+            z += h + 0.04
+            k += 1
+    f.fill(0.0, W, ze - 0.45, ze - 0.2, trim * 0.95)                                    # cornice, frieze and corona with modillion shadows
+    u = 0.3
+    while u < W - 0.3:
+        f.fill(u, u + 0.18, ze - 0.45, ze - 0.2, trim * 1.1)
+        f.fill(u + 0.18, u + 0.3, ze - 0.45, ze - 0.2, trim * 0.6)
+        u += 0.62
+    f.fill(0.0, W, ze - 0.2, ze + 0.0, trim * 1.12)
+    f.fill(0.0, W, ze - 0.2 - f.min_px_v(0.2), ze - 0.2, wall * 0.35)
+    sh_top = 3.2
+    ground_paint(f, rng, sp, mats, W, GH, PIER, trim, base, wall, sh_top)
+    for fl in range(1, F):
+        z0 = zs[fl]
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        for k in range(N):
+            if row[k % len(row)] == "b":
+                bay(f, rng, PIER + (k + 0.5) * bw, min(2.3, bw - 0.7), z0 + 0.1, FHs - 0.3, wall, trim, 0.4)
+    for _ in range(sp["ac"]):
+        fl, k = rng.randrange(1, F), rng.randrange(N)
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        if row[k % len(row)] == "b":
+            continue
+        cu = PIER + (k + 0.5) * bw + 0.6
+        f.fill(cu, cu + 0.8, zs[fl] + 0.12, zs[fl] + 0.67, rgb("#C9CDCF"))
+    for uu in (0.18, W - 0.27):
+        f.fill(uu, uu + f.min_px_u(0.09), 0.18, ze - 0.45, rgb("#6D6F70"))
+    return f
+
+
+def balcony70(f, rng, u0, u1, z0, wall, trim, accent, laundry, p_lit):
+    """Concrete cantilever balcony seen from the front: French window behind, slab edge and shadow, accent-render upstand, rail, laundry."""
+    cu = 0.5 * (u0 + u1)
+    window(f, rng, cu - 0.62, cu + 0.62, z0 + 0.1, z0 + 2.4, wall, trim, p_lit, surround=False, sill=False)
+    f.mul(u0, u1, z0 + 0.1, z0 + 2.4, 0.9)
+    f.fill(u0, u1, z0 - 0.2, z0, rgb("#A9A59C"))
+    f.fill(u0, u1, z0 - 0.2 - f.min_px_v(0.2), z0 - 0.2, wall * 0.42)
+    f.fill(u0, u1, z0, z0 + 0.5, accent)
+    f.fill(u0, u1, z0 + 0.5 - f.min_px_v(0.04), z0 + 0.5, accent * 0.7)
+    rail = rgb("#2B2E31")
+    f.fill(u0, u1, z0 + 1.02, z0 + 1.02 + f.min_px_v(0.05), rail)
+    f.fill(u0, u1, z0 + 0.78, z0 + 0.78 + f.min_px_v(0.03), rail)
+    k = u0 + 0.05
+    while k < u1 - 0.02:
+        f.fill(k, k + f.min_px_u(0.03), z0 + 0.5, z0 + 1.02, rail)
+        k += 0.5
+    if laundry:
+        top = z0 + 2.55
+        f.fill(u0 + 0.12, u0 + 0.12 + f.min_px_u(0.03), z0, top, rail)
+        f.fill(u1 - 0.15, u1 - 0.15 + f.min_px_u(0.03), z0, top, rail)
+        f.fill(u0 + 0.12, u1 - 0.12, top - 0.35, top - 0.35 + f.min_px_v(0.03), rail)
+        x = u0 + 0.3
+        while x < u1 - 0.55:
+            w = rng.uniform(0.28, 0.5)
+            h = rng.uniform(0.45, 0.9)
+            col = rgb(rng.choice(["#E8E5DB", "#4C78AA", "#C4566A", "#D8B545"])) * 0.95
+            f.fill(x, x + w, top - 0.35 - h, top - 0.36, col)
+            x += w + rng.uniform(0.08, 0.2)
+
+
+def apt70_front(sp, rng, mats, q):
+    W, F, N, GH = sp["W"], sp["F"], sp["N"], sp["GH"]
+    zs, ze = dd_heights(sp)
+    wall, trim, base = tint(sp["wall"], mats), tint(sp["trim"], mats), tint(sp["base"], mats)
+    accent = tint(sp["accent"], mats)
+    f = Face(W, ze, q)
+    _plaster(f, rng, wall)
+    f.fill(0.0, W, 0.0, GH, base)
+    PIER = 0.6
+    bw = (W - 2 * PIER) / N
+    conc = rgb("#A9A59C")
+    for fl in range(1, F):
+        z0 = zs[fl]
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        for k in range(N):
+            cu = PIER + (k + 0.5) * bw
+            if row[k % len(row)] != "o":
+                window(f, rng, cu - 0.62, cu + 0.62, z0 + 0.8, z0 + 2.25, wall, trim, 0.35)
+    frame(f, rng, zs, ze, GH, wall, trim, 0.0, mats)
+    for k in range(N + 1):
+        uc = PIER + k * bw
+        f.fill(uc - 0.17, uc + 0.17, GH - 0.2, ze - 0.3, conc * (0.96 if k % 2 else 1.04))
+        f.fill(uc + 0.17 - f.min_px_u(0.05), uc + 0.17, GH - 0.2, ze - 0.3, wall * 0.5)
+    f.fill(0.0, W, GH - 0.28, GH + 0.1, conc)
+    ground_paint(f, rng, sp, mats, W, GH, PIER, trim, base, wall, 3.05)
+    for fl in range(1, F):
+        z0 = zs[fl]
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        lrow = sp["laundry"][min(fl - 1, len(sp["laundry"]) - 1)]
+        for k in range(N):
+            if row[k % len(row)] == "o":
+                cu = PIER + (k + 0.5) * bw
+                balcony70(f, rng, cu - bw / 2 + 0.28, cu + bw / 2 - 0.28, z0, wall, trim, accent, lrow[k % len(lrow)] == "1", 0.35)
+    for _ in range(sp["ac"]):
+        fl, k = rng.randrange(1, F), rng.randrange(N)
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        if row[k % len(row)] == "o":
+            continue
+        cu = PIER + (k + 0.5) * bw + 0.62
+        f.fill(cu, cu + 0.8, zs[fl] + 0.12, zs[fl] + 0.67, rgb("#C9CDCF"))
+    for uu in (0.12, W - 0.21):
+        f.fill(uu, uu + f.min_px_u(0.09), 0.18, ze - 0.3, rgb("#6D6F70"))
+    return f
+
+
+def plain_dd(sp, rng, mats, q, Wm, side):
+    """Back and side faces of the Dolapdere families: plain windows where build_modular puts them."""
+    fam, F, GH = sp["family"], sp["F"], sp["GH"]
+    zs, ze = dd_heights(sp)
+    wall, trim, base = tint(sp["wall"], mats), tint(sp["trim"], mats), tint(sp["base"], mats)
+    f = Face(Wm, ze, q)
+    _plaster(f, rng, wall)
+    f.fill(0.0, Wm, 0.0, 1.0, base)
+    if fam == "shed":
+        nb = max(2, int(round(Wm / 4.4)))
+        bw = Wm / nb
+        for k in range(nb):
+            cu = (k + 0.5) * bw
+            window(f, rng, cu - 0.6, cu + 0.6, 2.3, 3.2, wall, trim, 0.3, surround=False, sill=False)
+            if F == 2:
+                window(f, rng, cu - 0.55, cu + 0.55, GH + 0.9, GH + 2.3, wall, trim, 0.3, surround=False)
+        frame(f, rng, zs, ze, 1.0, wall, trim, 0.3, mats)
+        return f
+    fh = sp.get("FH", FH)
+    nb = max(2, int(round(Wm / (3.8 if fam == "stone" else 3.5))))
+    bw = Wm / nb
+    for z0 in [1.0] + [z + (0.45 if fam == "stone" else 0.55) for z in zs[1:]]:
+        for k in range(nb):
+            cu = (k + 0.5) * bw
+            ww, hh = (0.475, fh - 1.0) if fam == "stone" else (0.55, 1.5)
+            window(f, rng, cu - ww, cu + ww, z0 + 0.6, z0 + 0.6 + hh, wall, trim, 0.3, surround=False)
+    frame(f, rng, zs, ze, 1.0, wall, trim, 0.3, mats)
+    return f
+
+
+
+# ----------------------------------------------------------------------------- Taksim and Nisantasi families (plans from city_plan.py)
+import city_plan  # noqa: E402
+
+CITY_FAMILIES = ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow")
+GOLD = rgb("#C99A3F")
+
+
+def _mat(sp, name):
+    return {"wall": sp["wall"], "trim": sp["trim"], "base": sp["base"], "spand": sp.get("spand", "M_Metal_Dark")}.get(name, name)
+
+
+def paint_items(f, items, sp, rng, mats, du=0.0, su=1.0):
+    """Paint a plan's items (facade metres) onto a Face: same bays, balconies, shop fronts and bands as the modelled block.
+    du/su shift and scale u (the chamfer is painted squeezed into its projected width)."""
+    wall, trim, base = tint(sp["wall"], mats), tint(sp["trim"], mats), tint(sp["base"], mats)
+    its = []
+    for it in items:
+        o = dict(it)
+        for k in ("u0", "u1", "uc"):
+            if k in o:
+                o[k] = o[k] * su + du
+        if "w" in o and it["k"] == "bay":
+            o["w"] = o["w"] * su
+        its.append(o)
+    shut = tint(sp.get("shutter", "M_Paint_Shutter_Green"), mats)
+    first = [i for i in its if i["k"] in ("win", "ribbon", "shop", "showroom", "door", "bay", "iron")]
+    second = [i for i in its if i["k"] not in ("win", "ribbon", "shop", "showroom", "door", "bay", "iron")]
+    for it in first:
+        k = it["k"]
+        if k == "win":
+            st = it["style"]
+            window(f, rng, it["u0"], it["u1"], it["v0"], it["v1"], wall, trim, it["p"], surround=st in ("sash", "french"), sill=st == "sash")
+            if it.get("head") in ("pedi", "seg"):
+                um = 0.5 * (it["u0"] + it["u1"])
+                for j in range(4):
+                    hw = (0.5 * (it["u1"] - it["u0"]) + 0.34) * (1.0 - j / 4.0)
+                    f.fill(um - hw, um + hw, it["v1"] + 0.2 + j * 0.1, it["v1"] + 0.3 + j * 0.1, trim * (1.04 - 0.03 * j))
+            if it.get("shut") and st in ("sash", "french"):
+                for sgn in (-1, 1):
+                    a = it["u0"] - 0.6 if sgn < 0 else it["u1"] + 0.1
+                    f.fill(a, a + 0.5, it["v0"], it["v1"], shut * (1.0 if sgn < 0 else 0.9))
+                    f.mul(a, a + 0.5, it["v0"], it["v1"], 0.9)
+        elif k == "ribbon":
+            n = max(1, int(round((it["u1"] - it["u0"]) / it["mull"])))
+            w = (it["u1"] - it["u0"]) / n
+            f.fill(it["u0"] - 0.05, it["u1"] + 0.05, it["v0"] - 0.05, it["v1"] + 0.05, rgb("#2B2F38"))
+            for j in range(n):
+                a, c = it["u0"] + j * w + 0.03, it["u0"] + (j + 1) * w - 0.03
+                f.vgrad(a, c, it["v0"], it["v1"], SKY_TOP * rng.uniform(0.8, 1.1), SKY_LOW)
+                if it.get("lit") or rng.random() < it["p"]:
+                    f.emit(a, c, it["v0"], it["v1"], (WARM if rng.random() < 0.6 else COOL) * 0.9)
+            vt = it["v0"] + 0.64 * (it["v1"] - it["v0"])
+            f.fill(it["u0"], it["u1"], vt - f.min_px_v(0.025), vt + f.min_px_v(0.025), rgb("#2B2F38"))
+            f.fill(it["u0"], it["u1"], it["v1"] - f.min_px_v(0.12), it["v1"], wall * 0.35)
+        elif k in ("shop", "showroom"):
+            premium = k == "showroom" or it.get("style") in ("boutique", "lobby")
+            a0, c0, v0, v1 = it["u0"], it["u1"], it["v0"], it["v1"]
+            f.fill(a0, c0, v0, v1, rgb("#2B1F16") if premium else rgb("#151B20"))
+            f.emit(a0, c0, v0, v1, WARM * (0.85 if premium else 0.7))
+            if k == "showroom":                                         # two car silhouettes under the lit back wall
+                f.fill(a0, c0, 1.6, 2.1, WARM * 0.0 + rgb("#2B2E33"))
+                f.emit(a0 + 1.0, c0 - 1.0, 1.6, 2.1, WARM)
+                for cx, col in ((a0 + (c0 - a0) * 0.3, rgb("#B9BEC4")), (a0 + (c0 - a0) * 0.7, rgb("#1D3A66"))):
+                    f.fill(cx - 2.0, cx + 2.0, 0.3, 1.0, col)
+                    f.fill(cx - 1.1, cx + 1.1, 1.0, 1.4, col * 0.6)
+                    f.emit(cx - 2.0, cx + 2.0, 0.3, 1.0, col * 0.5)
+                    f.fill(cx - 1.7, cx - 1.1, 0.3, 0.65, rgb("#111111"))
+                    f.fill(cx + 1.1, cx + 1.7, 0.3, 0.65, rgb("#111111"))
+            elif premium:
+                for j in range(int((c0 - a0) / 1.2)):
+                    uu = a0 + 0.6 + j * 1.2
+                    f.fill(uu - 0.14, uu + 0.14, v0 + 0.3, v0 + 1.7, rgb("#D9D3C7") * 0.8)
+                f.fill(a0, c0, v1 - f.min_px_v(0.12), v1, rgb("#FFE7B0"))
+                f.emit(a0, c0, v1 - f.min_px_v(0.12), v1, WARM)
+                f.fill(a0 - 0.12, a0, 0.0, v1 + 0.12, GOLD)
+                f.fill(c0, c0 + 0.12, 0.0, v1 + 0.12, GOLD)
+                f.fill(a0 - 0.12, c0 + 0.12, v1, v1 + 0.12, GOLD)
+            else:
+                interior = rng.random()
+                for j in range(int((c0 - a0) / 0.45)):
+                    uu = a0 + 0.1 + j * 0.45
+                    col = rgb(rng.choice(["#6B4A2F", "#3F5E4A", "#7A3A30", "#8C7A4A", "#40506A"])) * (0.35 + 0.2 * interior)
+                    f.fill(uu, uu + 0.32, v0 + 0.3, v0 + 0.3 + rng.uniform(0.5, 1.6), col)
+                cfg = SHOPS.get(it.get("name", ""), SHOPS["mixed"])
+                c1, c2 = tint(cfg[0][0], mats), tint(cfg[0][1], mats)
+                stripes = max(4, int((c0 - a0) / 0.35))
+                for j in range(stripes):
+                    f.fill(a0 + (c0 - a0) * j / stripes, a0 + (c0 - a0) * (j + 1) / stripes, 2.45, v1 + 0.1, c1 if j % 2 == 0 else c2)
+                f.fill(a0, c0, 2.45 - f.min_px_v(0.25), 2.45, wall * 0.3)
+                f.fill(a0 - 0.12, a0, 0.0, v1 + 0.12, trim)
+                f.fill(c0, c0 + 0.12, 0.0, v1 + 0.12, trim * 0.85)
+            f.fill(a0, c0, v1 - f.min_px_v(0.1), v1, wall * 0.25)
+        elif k == "door":
+            prem = it.get("style") == "premium"
+            dc = tint("M_Door_Dark", mats) if prem else tint("M_Paint_Door_Blue", mats)
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], dc)
+            f.vgrad(it["u0"] + 0.15, it["u1"] - 0.15, 1.1, it["v1"] - 0.3, SKY_TOP * 0.7, SKY_LOW)
+            f.emit(it["u0"] + 0.15, it["u1"] - 0.15, 1.1, it["v1"] - 0.3, WARM * 0.6)
+            if prem:
+                f.fill(it["u0"], it["u1"], it["v1"] - 0.12, it["v1"], rgb("#FFE7B0"))
+                f.emit(it["u0"], it["u1"], it["v1"] - 0.12, it["v1"], WARM)
+                f.fill(it["u0"] - 0.2, it["u0"], 0.0, it["v1"] + 0.2, trim)
+                f.fill(it["u1"], it["u1"] + 0.2, 0.0, it["v1"] + 0.2, trim * 0.9)
+                f.fill(0.5 * (it["u0"] + it["u1"]) - 0.03, 0.5 * (it["u0"] + it["u1"]) + 0.03, it["v0"], it["v1"], GOLD)
+            else:
+                f.fill(it["u0"] - 0.14, it["u1"] + 0.14, it["v1"], it["v1"] + 0.14, trim * 1.05)
+        elif k == "bay":
+            bay(f, rng, it["uc"], it["w"], it["v"], it["h"], wall, trim, 0.4)
+        elif k == "iron":
+            u0, u1, v = it["u0"], it["u1"], it["v"]
+            rail = rgb("#1D1E22")
+            if it["kind"] == "juliet":
+                f.mul(u0, u1, v + 0.1, v + 0.96, 0.82)
+                f.fill(u0, u1, v + 0.96, v + 0.96 + f.min_px_v(0.05), rail)
+            else:
+                f.fill(u0 - 0.12, u1 + 0.12, v - 0.17, v, trim * 1.02)
+                f.fill(u0 - 0.12, u1 + 0.12, v - 0.17 - f.min_px_v(0.2), v - 0.17, wall * 0.5)
+                f.mul(u0 - 0.1, u1 + 0.1, v + 0.1, v + 1.0, 0.7)
+                f.fill(u0 - 0.1, u1 + 0.1, v + 0.98, v + 0.98 + f.min_px_v(0.06), rail)
+                f.fill(u0 - 0.1, u1 + 0.1, v + 0.1, v + 0.1 + f.min_px_v(0.05), rail)
+                x = u0
+                while x < u1:
+                    f.fill(x, x + f.min_px_u(0.02), v + 0.1, v + 0.98, rail)
+                    x += 0.17
+    for it in second:
+        k = it["k"]
+        mat = tint(_mat(sp, it.get("mat", "trim")), mats)
+        if k == "band":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], mat * 1.03)
+            f.fill(it["u0"], it["u1"], it["v1"] - f.min_px_v(0.03), it["v1"], mat * 1.15)
+            f.fill(it["u0"], it["u1"], it["v0"] - f.min_px_v(0.08 + 0.12 * it["proud"]), it["v0"], wall * 0.5)
+        elif k == "panel":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], mat)
+            f.mul(it["u1"] - f.min_px_u(0.08), it["u1"], it["v0"], it["v1"], 0.78)
+            f.mul(it["u0"], it["u0"] + f.min_px_u(0.05), it["v0"], it["v1"], 1.08)
+        elif k == "rust":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], mat)
+            v = it["v0"]
+            while v < it["v1"]:
+                f.fill(it["u0"], it["u1"], v, v + f.min_px_v(0.04), mat * 0.7)
+                v += 0.42
+        elif k == "dentil":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], mat * 0.9)
+            u = it["u0"]
+            while u < it["u1"]:
+                f.fill(u, u + it["w"], it["v0"], it["v1"], mat * 1.12)
+                u += it["pitch"]
+        elif k == "quoin":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], mat * 0.98)
+        elif k == "fascia":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v1"], tint(_mat(sp, it.get("mat", "M_SignBand")), mats) if it.get("mat") else rgb("#2A2B2F"))
+        elif k == "canopy":
+            f.fill(it["u0"], it["u1"], it["v"] - it["thick"], it["v"], tint(sp["trim"], mats))
+            f.fill(it["u0"], it["u1"], it["v"] - it["thick"] - f.min_px_v(0.1), it["v"] - it["thick"], rgb("#FFE0A0"))
+            f.emit(it["u0"], it["u1"], it["v"] - it["thick"] - f.min_px_v(0.1), it["v"] - it["thick"], WARM)
+            f.mul(it["u0"], it["u1"], it["v"] - it["thick"] - 0.9, it["v"] - it["thick"] - 0.1, 0.8)
+        elif k == "balust":
+            f.fill(it["u0"], it["u1"], it["v0"], it["v0"] + it["h"], trim * 0.9)
+            u = it["u0"] + 0.05
+            while u < it["u1"]:
+                f.fill(u, u + f.min_px_u(0.1), it["v0"] + 0.12, it["v0"] + it["h"] - 0.12, trim * 1.1)
+                u += 0.42
+        elif k == "text":
+            f.fill(it["u0"] - 0.4, it["u1"] + 0.4, it["v0"] - 0.25, it["v1"] + 0.25, rgb("#20242A"))
+            u = it["u0"]
+            n = len(it["text"])
+            for j, ch in enumerate(it["text"]):
+                a = it["u0"] + (it["u1"] - it["u0"]) * j / n
+                if ch != " ":
+                    f.fill(a + 0.05, a + (it["u1"] - it["u0"]) / n - 0.08, it["v0"] + 0.1, it["v1"] - 0.1, GOLD * 0.9)
+                    f.emit(a + 0.05, a + (it["u1"] - it["u0"]) / n - 0.08, it["v0"] + 0.1, it["v1"] - 0.1, rgb("#FFD08A"))
+
+
+def city_front(sp, rng, mats, q):
+    plan = city_plan.PLANS[sp["family"]](sp)
+    ze = plan["ze"]
+    W = sp["W"]
+    wall, base = tint(sp["wall"], mats), tint(sp["base"], mats)
+    f = Face(W, ze, q)
+    _plaster(f, rng, wall)
+    GH = sp["GH"]
+    if sp["family"] != "nsshow" or True:
+        f.fill(0.0, W, 0.0, GH if sp["family"] not in ("tkhotel",) else GH, base)
+    if sp["family"] == "tkhotel":                      # tower walls above the podium only; the rest of the atlas is never sampled
+        pass
+    paint_items(f, plan["items"], sp, rng, mats)
+    if sp["family"] == "nsdeco":                       # chamfer squeezed into the corner, projected width c
+        c = sp["chamfer"]
+        Wf = plan["Wf"]
+        paint_items(f, plan["chamfer_items"], sp, rng, mats, du=Wf, su=c / plan["cw"])
+    return f
+
+
+def city_side(sp, rng, mats, q, span, side):
+    plan = city_plan.PLANS[sp["family"]](sp)
+    ze = plan["ze"]
+    wall, trim, base = tint(sp["wall"], mats), tint(sp["trim"], mats), tint(sp["base"], mats)
+    f = Face(span, ze, q)
+    _plaster(f, rng, wall)
+    f.fill(0.0, span, 0.0, 0.9, base)
+    fam = sp["family"]
+    GH = sp["GH"]
+    if fam == "tkhotel":
+        zl = [GH + i * sp["FHp"] for i in range(sp["Fp"] - 1)]
+        wins = city_plan.side_windows(sp, span, zl, sp["FHp"], (1.3, 3.4))
+        zt = [plan["ze_p"] + i * sp["FHt"] for i in range(sp["Ft"] - 1)]
+        wins += city_plan.side_windows(sp, span, zt, sp["FHt"], None)
+    elif fam == "nsshow":
+        wins = city_plan.side_windows(sp, span, [GH], 3.0, None)
+    else:
+        zs = plan["zs"]
+        wins = city_plan.side_windows(sp, span, zs[1:], sp["FH"])
+    for (u0, u1, v0, v1) in wins:
+        window(f, rng, u0, u1, v0, v1, wall, trim, 0.3, surround=False)
+    if fam == "nsdeco" and side == "right":
+        paint_items(f, plan["right_items"], sp, rng, mats, du=sp["chamfer"])
+    f.fill(0.0, span, ze - 0.3, ze + 0.1, trim * 1.05)
+    f.fill(0.0, span, ze - 0.3 - f.min_px_v(0.1), ze - 0.3, wall * 0.5)
+    return f
+
+
 def _plaster(f, rng, wall):
     """Painted render: the tint with soft mottling, a slightly darker, dirtier lower half and a sun-faded top."""
     q = f.q
@@ -342,8 +899,17 @@ def atlas(sp, idx, mats=None):
         mats = json.load(open(KIT_MATS, encoding="utf-8"))["materials"]
     rng = random.Random(SEED + idx * 13)
     q = SIZE // 2
-    faces = [front(sp, rng, mats, q), plain(sp, rng, mats, q, sp["W"], False),
-             plain(sp, rng, mats, q, sp["D"], True), plain(sp, rng, mats, q, sp["D"], True)]
+    fam = sp.get("family", "apt")
+    if fam == "apt":
+        faces = [front(sp, rng, mats, q), plain(sp, rng, mats, q, sp["W"], False),
+                 plain(sp, rng, mats, q, sp["D"], True), plain(sp, rng, mats, q, sp["D"], True)]
+    elif fam in CITY_FAMILIES:
+        faces = [city_front(sp, rng, mats, q), city_side(sp, rng, mats, q, sp["W"], "back"),
+                 city_side(sp, rng, mats, q, sp["D"], "left"), city_side(sp, rng, mats, q, sp["D"], "right")]
+    else:
+        frontp = {"shed": shed_front, "stone": stone_front, "apt70": apt70_front}[fam]
+        faces = [frontp(sp, rng, mats, q), plain_dd(sp, rng, mats, q, sp["W"], False),
+                 plain_dd(sp, rng, mats, q, sp["D"], True), plain_dd(sp, rng, mats, q, sp["D"], True)]
     B = np.zeros((SIZE, SIZE, 3), np.float32)
     E = np.zeros((SIZE, SIZE, 3), np.float32)
     for (r0, c0), f in zip([(0, 0), (0, q), (q, 0), (q, q)], faces):

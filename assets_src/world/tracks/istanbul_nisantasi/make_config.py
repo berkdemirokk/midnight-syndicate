@@ -11,8 +11,10 @@ stone fronts, no neon; the pools take the Nisantasi families (bld_ns_*) when the
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
 CFG = os.path.join(HERE, "..", "configs")
 design = json.load(open(os.path.join(HERE, "nisantasi_centerline_design.json"), encoding="utf-8"))
 PTS = design["points"]
@@ -68,10 +70,20 @@ items = cat.get("buildings") if isinstance(cat.get("buildings"), list) else list
 ids = sorted(str(b["id"]) for b in items)
 ns = [i for i in ids if i.startswith("bld_ns_")]
 stone = [i for i in ids if i.startswith("bld_dd_g") or i.startswith("bld_tk_")]
-# Until the Nisantasi families exist: the stone ahsap rows first, then all ten apartman blocks (mixed widths and heights).
-base = ns or stone or ["bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c", "bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2",
-                       "bld_apt_c1", "bld_apt_c2", "bld_apt_d1", "bld_apt_d2", "bld_apt_e1"]
-Ly["bld_pool"] = {str(i): base for i in range(4)}
+if len(ns) >= 7:
+    # Nisantasi families: Belle-Epoque a1-a3, Art Deco corner block b1, the Hunkar Motor Salonu showroom s1 (once in the two main streets);
+    # one existing apartman per pool only for variety.
+    Ly["bld_pool"] = {"0": ["bld_ns_a1", "bld_ns_a2", "bld_ns_a3", "bld_ns_a4", "bld_ns_b1", "bld_ns_b2", "bld_ns_s1", "bld_apt_c1"],
+                      "1": ["bld_ns_a1", "bld_ns_a2", "bld_ns_a3", "bld_ns_a4", "bld_ns_b1", "bld_ns_b2", "bld_apt_c2"],
+                      "2": ["bld_ns_a1", "bld_ns_b1", "bld_ns_b2", "bld_ns_s1", "bld_ns_a3", "bld_ns_a4", "bld_ns_a2"],
+                      "3": ["bld_ns_a2", "bld_ns_a3", "bld_ns_a1", "bld_ns_a4", "bld_ns_b1", "bld_ns_b2"]}
+    import city_sign_fit
+    Ly["sign_fit"]["bays"].update(city_sign_fit.sign_fit_bays())
+else:
+    # Until the Nisantasi families exist: the stone ahsap rows first, then all ten apartman blocks (mixed widths and heights).
+    base = ns or stone or ["bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c", "bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2",
+                           "bld_apt_c1", "bld_apt_c2", "bld_apt_d1", "bld_apt_d2", "bld_apt_e1"]
+    Ly["bld_pool"] = {str(i): base for i in range(4)}
 PCAT = os.path.join(HERE, "props_out", "catalog.json")
 if os.path.exists(PCAT):
     pit = json.load(open(PCAT, encoding="utf-8")).get("items", {})
