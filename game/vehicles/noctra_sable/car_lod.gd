@@ -19,7 +19,9 @@ const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 cop
 @export var lod1_start_m: float = 22.0  ## LOD0 ends and LOD1 starts here (metres from the camera)
 @export var lod2_start_m: float = 70.0  ## LOD1 ends and LOD2 starts here
 @export var lod3_start_m: float = 140.0  ## LOD2 ends and LOD3 (about 2k triangles, 3 materials) starts here
-@export var fade_margin_m: float = 2.0  ## dithered fade band at each switch, metres
+@export var fade_margin_m: float = 2.0  ## dithered fade band at the LOD1/LOD2/LOD3 switches, metres; 0 = hard switches everywhere (Low)
+@export_range(0, 1) var min_lod: int = 0  ## 1 (race on Low): LOD0 is never drawn, LOD1 covers the near range from 0 m
+@export_range(0.05, 1.0) var mesh_lod_bias: float = 1.0  ## lod_bias of every LOD's meshes: below 1 the engine picks their imported mesh LODs sooner (Low)
 @export var force_lod0: bool = false  ## player car and garage: LOD0 always, no distance switching
 @export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..3 forces that LOD
 @export var paint_colour: Color = CarMaterials.DEFAULT_PAINT
@@ -141,12 +143,30 @@ func lod_for_distance(d: float) -> int:
 	if force_lod >= 0:
 		return clampi(force_lod, 0, 3 if _has_lod3() else 2)
 	if d < lod1_start_m:
-		return 0
+		return min_lod
 	if d < lod2_start_m:
 		return 1
 	if d < lod3_start_m or not _has_lod3():
 		return 2
 	return 3
+
+
+## LOD indices a camera at distance d (metres) draws: visibility range widened by its margins (a fade band draws both
+## sides of the switch). Measurement scenarios and tests read it.
+func lods_drawn_at(d: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i: int in _lods.size():
+		if _lods[i] == null or not _lods[i].visible:
+			continue
+		var geo: Array[Node] = _geometry_of(_lods[i])
+		if geo.is_empty():
+			continue
+		var mi: GeometryInstance3D = geo[0] as GeometryInstance3D
+		var begin_ok: bool = mi.visibility_range_begin <= 0.0 or d >= mi.visibility_range_begin - mi.visibility_range_begin_margin
+		var end_ok: bool = mi.visibility_range_end <= 0.0 or d < mi.visibility_range_end + mi.visibility_range_end_margin
+		if begin_ok and end_ok:
+			out.append(i)
+	return out
 
 
 ## The LOD the distance rule or force picks this frame (updated each process frame).
@@ -182,10 +202,11 @@ func _apply_ranges() -> void:
 		if lod == null:
 			continue
 		var forced: bool = f >= 0
-		lod.visible = not forced or i == f
-		var begin: float = 0.0 if i == 0 else (lod1_start_m if i == 1 else (lod2_start_m if i == 2 else lod3_start_m))
+		lod.visible = i == f if forced else i >= min_lod
+		var begin: float = 0.0 if i <= min_lod else (lod1_start_m if i == 1 else (lod2_start_m if i == 2 else lod3_start_m))
 		var end: float = lod1_start_m if i == 0 else (lod2_start_m if i == 1 else (lod3_start_m if i == 2 and _has_lod3() else 0.0))
-		var margin: float = fade_margin_m if i < 2 or (i == 2 and _has_lod3()) else 0.0
+		# LOD0 -> LOD1 is a hard switch: a fade band draws both meshes, and LOD0 is 75-112k triangles (a rival in the band cost 97-115k)
+		var margin: float = fade_margin_m if i == 1 or (i == 2 and _has_lod3()) else 0.0
 		if forced:
 			begin = 0.0
 			end = 0.0
@@ -195,7 +216,8 @@ func _apply_ranges() -> void:
 			mi.visibility_range_begin = begin
 			mi.visibility_range_end = end
 			mi.visibility_range_end_margin = margin
-			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if margin > 0.0 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			mi.lod_bias = mesh_lod_bias
 	_apply_mirror_ranges(f)
 
 

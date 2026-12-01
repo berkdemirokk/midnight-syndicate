@@ -156,7 +156,9 @@ func _build_rig(entries: Array[Array]) -> bool:
 	else:
 		mesh = ArrayMesh.new()
 		for g: Dictionary in group_list:
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _merge(g["items"]))
+			var lods: Dictionary = {}
+			var arrays: Array = _merge(g["items"], lods)
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()  # live cars keep their own references
 		_cache[cache_key] = mesh
@@ -198,7 +200,8 @@ static func _layout(am: ArrayMesh, s: int) -> String:
 
 
 ## Arrays of one skinned surface: the items' triangles concatenated, every vertex bound fully to its part's bone.
-static func _merge(items: Array) -> Array:
+## lods_out receives the parts' mesh LODs (CarDrawMerge.merged_lods).
+static func _merge(items: Array, lods_out: Dictionary) -> Array:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var tangents := PackedFloat32Array()
@@ -208,6 +211,7 @@ static func _merge(items: Array) -> Array:
 	var index := PackedInt32Array()
 	var bones := PackedInt32Array()
 	var weights := PackedFloat32Array()
+	var parts: Array = []
 	for e: Array in items:
 		var arr: Array = ((e[0] as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(e[1])
 		var rest: Transform3D = e[3]
@@ -238,6 +242,7 @@ static func _merge(items: Array) -> Array:
 		if arr[Mesh.ARRAY_TEX_UV2] != null:
 			uv2.append_array(arr[Mesh.ARRAY_TEX_UV2])
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else _sequence(n)
+		parts.append([base, idx, CarDrawMerge.surface_lods((e[0] as MeshInstance3D).mesh as ArrayMesh, e[1]) if arr[Mesh.ARRAY_INDEX] != null else []])
 		var at: int = index.size()
 		index.append_array(idx)
 		for k: int in idx.size():
@@ -265,6 +270,7 @@ static func _merge(items: Array) -> Array:
 	out[Mesh.ARRAY_INDEX] = index
 	out[Mesh.ARRAY_BONES] = bones
 	out[Mesh.ARRAY_WEIGHTS] = weights
+	lods_out.merge(CarDrawMerge.merged_lods(parts))
 	return out
 
 
@@ -322,7 +328,8 @@ static func _tyre_of(mi: MeshInstance3D, s: int) -> Dictionary:
 	var am: ArrayMesh = mi.mesh as ArrayMesh
 	var arr: Array = am.surface_get_arrays(s)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var lods: Dictionary = CarDrawMerge.merged_lods([[0, arr[Mesh.ARRAY_INDEX], CarDrawMerge.surface_lods(am, s)]]) if arr[Mesh.ARRAY_INDEX] != null else {}
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var lo: Vector3 = v[0]
 	var hi: Vector3 = v[0]
