@@ -6,6 +6,7 @@
 script = ExtResource("1_builder")
 track_name = "Karaköy – Galata"
 width = 14.0
+finish_offset_m = 987.083
 layout_path = "res://assets/world/istanbul_galata/istanbul_galata_layout.json"
 road_glb = "res://assets/world/istanbul_galata/istanbul_galata_road.glb"
 catalog_path = "res://assets/world/kits/istanbul/catalog.json"
