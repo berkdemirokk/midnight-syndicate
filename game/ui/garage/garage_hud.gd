@@ -800,6 +800,13 @@ static func _line_icon_texture(kind: String, px: int) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
+## The free swatches, then the colours of the paint packs the player bought (IAPService).
+func _paints() -> Array[Color]:
+	var out: Array[Color] = PAINTS.duplicate()
+	out.append_array(IAPService.extra_paints())
+	return out
+
+
 func _build_paint_page() -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
@@ -810,7 +817,7 @@ func _build_paint_page() -> Control:
 	grid.columns = 4 if MSTheme.phone else 6
 	grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX)
 	grid.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
-	for c: Color in PAINTS:
+	for c: Color in _paints():
 		var b: Button = _swatch(c)
 		grid.add_child(b)
 		_swatch_buttons.append(b)
@@ -1210,7 +1217,7 @@ func _refresh_car(state: Dictionary) -> void:
 	elif bool(state.get("owned", true)):
 		_car_action.text = GarageText.t("garage.car_select")
 		_car_action.disabled = false
-	elif str(state.get("block", "")) == "rep":
+	elif str(state.get("block", "")) == "rep" or IAPService.is_reserved(id):
 		_car_action.text = GarageText.t("garage.car_rep") % int(state.get("rep_needed", 0))
 		_car_action.disabled = true
 	else:
@@ -1291,6 +1298,10 @@ func _status(id: String, short: bool) -> Array:
 		return [I18n.t("garage.chip_selected"), MSTheme.PEARL]
 	if GameState.has_car(id):
 		return [I18n.t("garage.chip_owned"), MSTheme.GO]
+	if IAPService.is_reserved(id):  # bought in a pack: never a cash price, it opens at its rep gate
+		if short:
+			return [I18n.t("garage.chip_reserved_short"), MSTheme.GOLD]
+		return [I18n.t("garage.chip_reserved") % CarCatalog.rep_needed(id), MSTheme.GOLD]
 	if CarCatalog.buy_block(id) == "rep":
 		if short:
 			return [I18n.t("garage.chip_locked"), MSTheme.STEEL]
@@ -1348,8 +1359,9 @@ func _sync_strips(paint: Color) -> void:
 
 ## The chip matching the paint is ringed in pearl (2 px); the others get a hairline.
 func _sync_swatches(paint: Color) -> void:
+	var paints: Array[Color] = _paints()
 	for i: int in _swatch_buttons.size():
-		var c: Color = PAINTS[i]
+		var c: Color = paints[i]
 		var on: bool = c.is_equal_approx(paint)
 		var b: Button = _swatch_buttons[i]
 		b.add_theme_stylebox_override("normal", MSTheme.box(c, MSTheme.PEARL if on else MSTheme.tint(MSTheme.TITANIUM, 0.25), 2 if on else 1))

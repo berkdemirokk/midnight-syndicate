@@ -53,3 +53,6 @@ assets_src/third_party/**/*-normalised.glb
 evidence/audio/mix/
 assets_src/third_party/vinish_cars/gallatin/
 assets_src/third_party/vinish_cars/lodos/
+
+# StoreKit plugin: built in CI only (.github/workflows/build-ios.yml)
+game/ios/plugins/

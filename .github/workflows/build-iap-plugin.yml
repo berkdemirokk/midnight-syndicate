@@ -1,0 +1,144 @@
+# =====================================================================
+# STREET EMPIRE - StoreKit plugin build check. Builds ONLY the InAppStore plugin (godot-ios-plugins, MIT) on a macOS
+# runner against the Godot 4.7.2 headers. No signing, no upload, no secrets, no tags, nothing is committed.
+# It proves the plugin compiles; the full iOS build (build-ios.yml) repeats the same steps before exporting.
+#
+# Triggers: workflow_dispatch (gh workflow run build-iap-plugin.yml --ref agent/monetization), plus a push to
+# the monetization branch that touches the plugin tooling. The push trigger exists because GitHub only dispatches
+# workflows that exist on the default branch, and main has no workflows yet.
+# =====================================================================
+
+name: build-iap-plugin (check only, macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/monetization
+    paths:
+      - ".github/workflows/build-iap-plugin.yml"
+      - "tools/ios/patch_inappstore.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iap-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    name: InAppStore plugin against Godot 4.7.2 headers
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      GODOT_TAG: "4.7.2-stable"
+      IAP_PLUGIN_REPO: "https://github.com/godotengine/godot-ios-plugins.git"
+      IAP_PLUGIN_SHA: "caafb2c7fbfb5c72a64f163c76449274fa49abaa"
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Build the StoreKit plugin (InAppStore, MIT)
+        run: |
+          set -euo pipefail
+          brew install scons
+          W="$RUNNER_TEMP/iapbuild"
+          rm -rf "$W" && mkdir -p "$W" && cd "$W"
+          git clone "$IAP_PLUGIN_REPO" src
+          cd src
+          git checkout "$IAP_PLUGIN_SHA"
+          # The submodule is not fetched: the engine source of the SAME tag as the editor and templates takes its place.
+          rm -rf godot
+          git clone --depth 1 --branch "$GODOT_TAG" https://github.com/godotengine/godot.git godot
+          # Generated headers appear in the first minutes of an engine build; the build is stopped after 5 minutes on purpose.
+          (cd godot && perl -e 'alarm shift; exec @ARGV' 300 scons platform=ios target=template_release || true)
+          pkill -f scons || true
+          for h in godot/core/version_generated.gen.h godot/modules/modules_enabled.gen.h; do
+            [ -f "$h" ] || { echo "::error::Godot did not generate $h"; exit 1; }
+          done
+          python3 "$GITHUB_WORKSPACE/tools/ios/patch_inappstore.py" plugins/inappstore/in_app_store.mm
+          for t in release release_debug; do ./scripts/generate_xcframework.sh inappstore "$t" 4.0; done
+          OUT="$RUNNER_TEMP/iapout"
+          mkdir -p "$OUT"
+          cp plugins/inappstore/inappstore.gdip "$OUT/"
+          cp -R bin/inappstore.release.xcframework "$OUT/"
+          cp -R bin/inappstore.release_debug.xcframework "$OUT/inappstore.debug.xcframework"
+          cp LICENCE "$OUT/LICENCE.inappstore.txt"
+          ls -R "$OUT" | head -40
+          echo "IAP_OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Keep the built plugin for inspection (3 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: inappstore-plugin
+          path: ${{ env.IAP_OUT }}
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Hand the plugin to the export step
+        uses: actions/upload-artifact@v4
+        with:
+          name: inappstore-plugin-export
+          path: ${{ env.IAP_OUT }}
+          retention-days: 1
+          if-no-files-found: error
+
+  export:
+    name: Godot 4.7.2 loads the plugin and puts it in the Xcode project
+    needs: plugin
+    runs-on: macos-latest
+    timeout-minutes: 80
+    env:
+      GODOT_TAG: "4.7.2-stable"
+      GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
+      TPZ_FILE: "Godot_v4.7.2-stable_export_templates.tpz"
+      TPL_DIR_NAME: "4.7.2.stable"
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: inappstore-plugin-export
+          path: game/ios/plugins
+
+      - name: Download and verify Godot macOS editor and iOS export template
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot-mac" && cd "$RUNNER_TEMP/godot-mac"
+          BASE="https://github.com/godotengine/godot/releases/download/$GODOT_TAG"
+          curl -fsSL -o "$GODOT_MAC_ZIP" "$BASE/$GODOT_MAC_ZIP"
+          curl -fsSL -o "$TPZ_FILE" "$BASE/$TPZ_FILE"
+          curl -fsSL -o SHA512-SUMS.txt "$BASE/SHA512-SUMS.txt"
+          grep -F " $GODOT_MAC_ZIP" SHA512-SUMS.txt | shasum -a 512 -c -
+          grep -F " $TPZ_FILE" SHA512-SUMS.txt | shasum -a 512 -c -
+          unzip -q -o "$GODOT_MAC_ZIP"
+          DEST="$HOME/Library/Application Support/Godot/export_templates/$TPL_DIR_NAME"
+          mkdir -p "$DEST"
+          unzip -q -o -j "$TPZ_FILE" "templates/version.txt" "templates/ios.zip" -d "$DEST"
+          rm -f "$GODOT_MAC_ZIP" "$TPZ_FILE"
+
+      - name: Export the Xcode project with the plugin switched on (no signing, nothing uploaded)
+        run: |
+          set -euo pipefail
+          ls -R game/ios/plugins | head -30
+          grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
+          grep -n 'plugins/InAppStore' game/export_presets.cfg
+          GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
+          # Godot refuses to export without a Team ID; this placeholder is not a real team and nothing is signed.
+          sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"AAAAAAAAAA\"/" game/export_presets.cfg
+          mkdir -p build/ios
+          "$GODOT" --headless --audio-driver Dummy --path game --import
+          # The IPA step may fail without signing; the Xcode project is written before it, so judge by the project.
+          "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" || echo "export returned non-zero (expected without signing)"
+          ls -la build/ios
+          PROJ=$(ls -d build/ios/*.xcodeproj | head -1)
+          [ -n "$PROJ" ] || { echo "::error::No .xcodeproj produced"; exit 1; }
+          grep -i "inappstore" "$PROJ/project.pbxproj" | head -10
+          grep -qi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
+          echo "InAppStore is in the Xcode project"

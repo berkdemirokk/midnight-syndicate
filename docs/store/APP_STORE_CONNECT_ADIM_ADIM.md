@@ -67,7 +67,8 @@ Not: `docs/store/AGE_RATING.md` içindeki "polis kovalamacası yok" cümlesi yan
 | Unrestricted Web Access | No |
 | User-Generated Content / Messaging | No |
 | Advertising | No |
-| In-App Purchases / Loot Boxes | No |
+| In-App Purchases | Yes (BLOCKED: sahip yeniden yanıtlar, 5 ürün) |
+| Loot Boxes | No |
 
 Çıkan yaş sınırını not al (`docs/store/AGE_RATING.md` sonundaki TODO satırı).
 
@@ -80,7 +81,8 @@ Not: `docs/store/AGE_RATING.md` içindeki "polis kovalamacası yok" cümlesi yan
 
 - "Do you or your third-party partners collect data from this app?" → **No, we do not collect data from this app**
 - Sonuç: **Data Not Collected**. Tracking: **No**.
-- Gerekçe: oyun tamamen çevrimdışı, hesap, reklam, analitik yok (`docs/store/PRIVACY.md` bölüm 1).
+- Gerekçe: oyun çevrimdışı, hesap, reklam, analitik yok (`docs/store/PRIVACY.md` bölüm 1).
+- BLOCKED (sahip): IAP dalı birleşirse bu etiketi App Store Connect'te yeniden yanıtla; satın alma verisi Apple'da kalır, oyun sunucuya hiçbir şey göndermez. Güncel formu oku, tahmin etme.
 
 ## 7. Sürüm sayfası (iOS App → 1.0 Prepare for Submission)
 

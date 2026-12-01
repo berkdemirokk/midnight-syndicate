@@ -1,0 +1,309 @@
+class_name StoreMenu
+extends Control
+## The real-money shop: five cosmetic / time-saver products, restore, terms and privacy links. Prices are the strings
+## StoreKit returns (IAPService.price_text), shown only once loaded. Touch targets are 88 px (132 px on the phone layout).
+## overlay = false: BACK goes to the main menu. overlay = true: BACK emits closed and frees itself.
+
+signal closed
+
+const MAIN_MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
+const TOUCH_PX: float = 88.0
+const TITLE_PX: int = 44
+const NAME_PX: int = 28
+const BODY_PX: int = 20
+const PRICE_PX: int = 28
+const CARD_GAP_PX: int = 16
+const EDGE_PX: float = 96.0
+const EDGE_Y_PX: float = 48.0
+const BUY_W: float = 260.0
+const BACK_W: float = 220.0
+## Apple's standard licensed-application EULA: the terms link App Review expects when the app has no custom EULA.
+const TERMS_URL: String = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
+
+@export var overlay: bool = false
+
+var _title: Label
+var _vip: Label
+var _back_btn: Button
+var _status: Label
+var _retry_btn: Button
+var _restore_btn: Button
+var _terms_btn: Button
+var _privacy_btn: Button
+var _footer: Label
+var _cards: Dictionary = {}  ## sku -> {name, desc, extra, price, buy, owned}
+var _message_key: String = ""  ## last purchase / restore outcome, shown in the status line
+var _message_arg: int = -1
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = MSTheme.build()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if overlay:
+		var bg := ColorRect.new()
+		bg.color = Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, 0.97)
+		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_STOP
+		add_child(bg)
+	else:
+		add_child(MenuBackdrop.new(0.0, 0.5))
+		var dim := ColorRect.new()
+		dim.color = Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, 0.78)
+		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(dim)
+	_build()
+	IAPService.products_changed.connect(_refresh)
+	IAPService.entitlements_changed.connect(_refresh)
+	IAPService.purchase_finished.connect(_on_purchase_finished)
+	IAPService.restore_finished.connect(_on_restore_finished)
+	Settings.changed.connect(_on_settings_changed)
+	if IAPService.status == "idle" or IAPService.status == "error":
+		IAPService.refresh_products()
+	_refresh()
+
+
+func _build() -> void:
+	var ins: Vector4 = MSTheme.safe_insets()
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
+	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
+	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
+	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
+	add_child(margin)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", MSTheme.px(16))
+	margin.add_child(col)
+
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", MSTheme.px(20))
+	col.add_child(head)
+	_title = MSTheme.make_label("", "display", MSTheme.px(TITLE_PX), MSTheme.TEXT)
+	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_title)
+	_vip = MSTheme.make_label("", "tracked", MSTheme.px(BODY_PX), MSTheme.GOLD)
+	_vip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_vip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_vip)
+	_back_btn = _button(BACK_W)
+	_back_btn.pressed.connect(func() -> void: UiSounds.back())
+	_back_btn.pressed.connect(_on_back)
+	head.add_child(_back_btn)
+
+	var status_row := HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", MSTheme.px(20))
+	col.add_child(status_row)
+	_status = MSTheme.make_label("", "body", MSTheme.px(BODY_PX), MSTheme.TITANIUM)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_row.add_child(_status)
+	_retry_btn = _button(BUY_W)
+	_retry_btn.pressed.connect(IAPService.refresh_products)
+	status_row.add_child(_retry_btn)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	col.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", MSTheme.px(CARD_GAP_PX))
+	scroll.add_child(list)
+	for sku: String in IapCatalog.skus():
+		list.add_child(_build_card(sku))
+
+	_footer = MSTheme.make_label("", "body", MSTheme.px(BODY_PX - 2), MSTheme.MUTED)
+	_footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_footer)
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
+	col.add_child(links)
+	_restore_btn = _button(BUY_W * 1.6)
+	_restore_btn.pressed.connect(IAPService.restore)
+	links.add_child(_restore_btn)
+	_terms_btn = _button(BUY_W)
+	_terms_btn.pressed.connect(OS.shell_open.bind(TERMS_URL))
+	links.add_child(_terms_btn)
+	_privacy_btn = _button(BUY_W)
+	_privacy_btn.pressed.connect(OS.shell_open.bind(SettingsMenu.PRIVACY_URL))
+	links.add_child(_privacy_btn)
+
+
+func _button(w: float) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(MSTheme.px(w), MSTheme.px(TOUCH_PX))
+	return b
+
+
+func _build_card(sku: String) -> Control:
+	var card := PanelContainer.new()
+	var sb: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.88), MSTheme.BORDER)
+	sb.content_margin_left = MSTheme.px(28)
+	sb.content_margin_right = MSTheme.px(28)
+	sb.content_margin_top = MSTheme.px(18)
+	sb.content_margin_bottom = MSTheme.px(18)
+	card.add_theme_stylebox_override("panel", sb)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", MSTheme.px(24))
+	card.add_child(row)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", MSTheme.px(4))
+	row.add_child(left)
+	var name_l: Label = MSTheme.make_label("", "display", MSTheme.px(NAME_PX), MSTheme.TEXT)
+	left.add_child(name_l)
+	var desc_l: Label = MSTheme.make_label("", "body", MSTheme.px(BODY_PX), MSTheme.TITANIUM)
+	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left.add_child(desc_l)
+	var extra_l: Label = MSTheme.make_label("", "body", MSTheme.px(BODY_PX - 2), MSTheme.MUTED)
+	extra_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	left.add_child(extra_l)
+	var right := VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", MSTheme.px(6))
+	row.add_child(right)
+	var price_l: Label = MSTheme.make_label("", "display", MSTheme.px(PRICE_PX), MSTheme.GOLD)
+	price_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(price_l)
+	var buy := _button(BUY_W)
+	buy.pressed.connect(_on_buy.bind(sku))
+	right.add_child(buy)
+	var owned_l: Label = MSTheme.make_label("", "tracked", MSTheme.px(BODY_PX), MSTheme.GO)
+	owned_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	owned_l.custom_minimum_size = Vector2(MSTheme.px(BUY_W), MSTheme.px(TOUCH_PX))
+	owned_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	right.add_child(owned_l)
+	_cards[sku] = {"name": name_l, "desc": desc_l, "extra": extra_l, "price": price_l, "buy": buy, "owned": owned_l}
+	return card
+
+
+## Repaints every state-dependent text and button from IAPService. Called on every store signal and language change.
+func _refresh() -> void:
+	_title.text = I18n.t("store.title")
+	_back_btn.text = I18n.t("common.back")
+	_vip.text = ("★ " + I18n.t("store.vip_badge")) if IAPService.has_vip() else ""
+	_footer.text = I18n.t("store.footer")
+	_restore_btn.text = I18n.t("store.restore")
+	_restore_btn.disabled = IAPService.restoring or not IAPService.busy_sku.is_empty() or IAPService.backend == null
+	_terms_btn.text = I18n.t("store.terms")
+	_privacy_btn.text = I18n.t("settings.privacy")
+	_retry_btn.text = I18n.t("store.retry")
+	_retry_btn.visible = IAPService.status == "error" or IAPService.status == "unavailable"
+	for sku: String in _cards:
+		_refresh_card(sku)
+	_status.text = _status_text()
+
+
+func _refresh_card(sku: String) -> void:
+	var c: Dictionary = _cards[sku]
+	var def: Dictionary = IapCatalog.PRODUCTS[sku]
+	(c["name"] as Label).text = I18n.t(str(def["title"]))
+	(c["desc"] as Label).text = I18n.t(str(def["desc"]))
+	(c["extra"] as Label).text = _contents_text(sku)
+	var owned: bool = IAPService.is_owned(sku)
+	var pending: bool = IAPService.pending_skus.has(sku)
+	var price: String = IAPService.price_text(sku)
+	var price_l: Label = c["price"]
+	var offline: bool = IAPService.status == "error" or IAPService.status == "unavailable"
+	price_l.text = "" if owned or offline else (price if not price.is_empty() else I18n.t("store.price_wait"))
+	price_l.visible = not owned and not offline  # an old price is not shown while the store cannot sell
+	var buy: Button = c["buy"]
+	buy.visible = not owned and not offline
+	if pending:
+		buy.text = I18n.t("store.pending")
+	elif IAPService.busy_sku == sku:
+		buy.text = I18n.t("store.working")
+	else:
+		buy.text = I18n.t("store.buy")
+	buy.disabled = not IAPService.can_buy(sku)
+	var owned_l: Label = c["owned"]
+	owned_l.visible = owned
+	owned_l.text = "✓ " + I18n.t("store.owned")
+
+
+func _contents_text(sku: String) -> String:
+	var parts: PackedStringArray = []
+	var cars: Array = IapCatalog.cars_of(sku)
+	if not cars.is_empty() and IAPService.is_owned(sku):
+		for id: Variant in cars:  # bought: each car is in the garage or waits for its rep gate
+			if IAPService.is_reserved(str(id)):
+				parts.append(I18n.t("store.car_reserved") % [_car_name(str(id)), CarCatalog.rep_needed(str(id))])
+			else:
+				parts.append(I18n.t("store.car_open") % _car_name(str(id)))
+	elif not cars.is_empty():
+		var names: PackedStringArray = []
+		for id: Variant in cars:
+			names.append(I18n.t("store.car_rep") % [_car_name(str(id)), CarCatalog.rep_needed(str(id))])
+		parts.append(I18n.t("store.cars_unlocked") + " " + ", ".join(names))
+	var paints: Array = IapCatalog.paints_of(sku)
+	if not paints.is_empty():
+		parts.append(I18n.t("store.paints_count") % paints.size())
+	return "
+".join(parts)
+
+
+func _car_name(id: String) -> String:
+	var path: String = CarCatalog.spec_path(id)
+	if ResourceLoader.exists(path):
+		var spec: Resource = load(path)
+		if spec != null and spec.get("display_name") != null:
+			return str(spec.get("display_name"))
+	return id
+
+
+func _status_text() -> String:
+	if IAPService.restoring:
+		return I18n.t("store.working")
+	match IAPService.status:
+		"loading", "idle":
+			return I18n.t("store.loading")
+		"error", "unavailable":
+			return I18n.t("store.error")
+	if _message_key.is_empty():
+		return ""
+	var t: String = I18n.t(_message_key)
+	return t % _message_arg if _message_arg >= 0 else t
+
+
+func _on_buy(sku: String) -> void:
+	UiSounds.click()
+	_message_key = ""
+	if IAPService.buy(sku):
+		_refresh()
+
+
+func _on_purchase_finished(_sku: String, result: String) -> void:
+	_message_key = "store.purchase_" + result
+	_message_arg = -1
+	_refresh()
+
+
+func _on_restore_finished(result: String, count: int) -> void:
+	if result != "ok":
+		_message_key = "store.restore_error"
+		_message_arg = -1
+	elif count > 0:
+		_message_key = "store.restore_done"
+		_message_arg = count
+	else:
+		_message_key = "store.restore_none"
+		_message_arg = -1
+	_refresh()
+
+
+func _on_settings_changed(section: String) -> void:
+	if section == Settings.SECTION_GENERAL:
+		_refresh()
+
+
+func _on_back() -> void:
+	if overlay:
+		closed.emit()
+		queue_free()
+	else:
+		Router.goto(MAIN_MENU_SCENE)

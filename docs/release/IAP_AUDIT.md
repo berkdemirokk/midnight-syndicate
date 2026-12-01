@@ -19,3 +19,29 @@ Whole repo (game/, docs/, tools/, workflows) for: StoreKit, InAppStore, IAP, in-
 Owner decision first. Then, in order: verify `InAppStore` exists and works on Godot 4.7.2 iOS (unverified), add products in App Store Connect, add a visible Restore Purchases button, validate transactions on device, disclose odds for any paid random item, re-answer the App Privacy label, update the store text that now says "no in-app purchases", add the sandbox testers. Needs a Mac and a real device for the StoreKit test.
 
 Not done and not claimed: no sandbox purchase, no StoreKit run, no paid-server system built (as instructed).
+
+## Update 2026-12-01 (branch agent/monetization, not merged into the release candidate)
+
+The statements above describe the release candidate. This branch adds real-money purchases: five non-consumable cosmetic or time-saver
+products, a Restore Purchases button, StoreKit through the godot-ios-plugins `InAppStore` plugin built in CI, a debug-only mock store, and
+entitlements in the save. Details, product ids, owner steps and the device test: `docs/release/STOREKIT_SANDBOX_TEST.md`.
+Merging it means updating `docs/store/*` ("no in-app purchases") and re-answering the App Privacy and age rating questions.
+Not verified: the plugin build against Godot 4.7.2 (CI only), any StoreKit call, any sandbox purchase.
+
+## Update 2026-12-01 (fix stage, lane E)
+
+- Pack cars keep the rep gate: `IAPService.reapply_entitlements()` grants a pack car only when the career rep is at or above the catalog
+  `rep` of that car, and runs again whenever the profile changes. Until then the car is owned but locked (`IAPService.locked_cars()`).
+  Nobody starts with a supercar; the legendary pack opens at rep 1000 / 1200 / 1600. Test: `test_pack_cars_keep_the_rep_gate`.
+- Store copy, App Privacy and age rating notes in `docs/store/*` and `docs/release/*` now describe the five products. The owner must
+  re-answer both forms in App Store Connect and create the products there: BLOCKED(owner), BLOCKERS.md B24.
+- The mock store is debug-only: `pick()` and `use_backend()` refuse it in a release build, no export preset passes `--iap-mock`
+  (`test_mock_disabled_in_release`, `test_mock_is_debug_only_in_files`).
+- Plugin build proof: workflow `build-iap-plugin.yml` (macOS, no secrets, no signing). See PROGRESS.md for the latest run.
+- Known limit: the plugin uses StoreKit 1 (deprecated by Apple) with no receipt validation; a jailbroken device could fake an entitlement.
+  Acceptable for an offline game whose products are cosmetic or reservations; a StoreKit 2 bridge is a later option.
+
+Plugin build proof (workflow `build-iap-plugin.yml`, run https://github.com/berkdemirokk/midnight-syndicate/actions/runs/46627460215, SHA 2d3b60ab):
+the InAppStore plugin compiles for device and simulator against the Godot 4.7.2 headers with the patch applied, and Godot 4.7.2 (macOS editor)
+loads the .gdip and puts InAppStore into the exported Xcode project. Still unproven: signing, a StoreKit call, a sandbox purchase (device, owner).
+Finding from the first export try: Godot refuses an iOS export with an empty Team ID (build-ios.yml already fills it from the secret). The macOS import of the project takes about 26 minutes.

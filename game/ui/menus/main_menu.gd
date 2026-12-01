@@ -13,6 +13,7 @@ extends Control
 const EVENT_SELECT_SCENE: String = "res://ui/menus/event_select.tscn"
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const SETTINGS_SCENE: String = "res://ui/menus/settings_menu.tscn"
+const STORE_SCENE: String = "res://ui/menus/store_menu.tscn"
 const RECORDS_SCENE: String = "res://ui/menus/records_screen.tscn"
 const DISTRICT_MAP_SCENE: String = "res://ui/menus/district_map.tscn"
 const PURSUIT_SELECT_SCENE: String = "res://race/pursuit/pursuit_select.tscn"
@@ -301,6 +302,9 @@ func _build_foreground() -> void:
 	# Experimental LAN online: only with NetConfig.ENABLED or --experimental-online (see docs/design/ONLINE_LAN.md).
 	if NetConfig.is_enabled():
 		_online_btn = _nav_button(navbox, "net.menu_button", _on_online)
+	# Real-money store: only where a store exists (the Apple plugin on a device build, or --iap-mock in a debug build).
+	if IAPService.store_visible():
+		_nav_button(navbox, "menu.store", _on_store)
 	_settings_btn = _nav_button(navbox, "menu.settings", _on_settings)
 	_quit_btn = _nav_button(navbox, "menu.quit", _on_quit)
 	_quit_btn.visible = not (OS.has_feature("ios") or OS.has_feature("android"))
@@ -866,6 +870,10 @@ func _on_online() -> void:
 	var lobby := NetLobbyMenu.new()
 	lobby.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(lobby)
+
+
+func _on_store() -> void:
+	_open(STORE_SCENE)
 
 
 func _on_settings() -> void:
