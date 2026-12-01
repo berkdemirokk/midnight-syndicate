@@ -10,6 +10,7 @@ const FAR_LOD_UPDATE_MS: int = 100
 const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
 const BUILDING_DIR: String = "res://assets/world/kits/buildings/"
 const PROP_DIR: String = "res://assets/world/kits/props/"
+const YILDIRIM_DIR: String = "res://assets/world/yildirim/kit/"  ## modular apartman kit (assets_src/world/kit_istanbul_modular)
 const ISTANBUL_DIR: String = "res://assets/world/kits/istanbul/"  
 const VEHICLE_LAYER_BIT: int = 1 << 1
 const NIGHT_SKY: Shader = preload("res://world/materials/night_sky.gdshader")
@@ -1853,7 +1854,10 @@ func _apply_time_of_day() -> void:
 
 static func _bld_path(asset: String) -> String:
 	var p: String = BUILDING_DIR + asset + ".glb"
-	return p if ResourceLoader.exists(p) else ISTANBUL_DIR + asset + ".glb"
+	if ResourceLoader.exists(p):
+		return p
+	var y: String = YILDIRIM_DIR + asset + ".glb"
+	return y if ResourceLoader.exists(y) else ISTANBUL_DIR + asset + ".glb"
 
 
 static func _prop_path(file: String) -> String:

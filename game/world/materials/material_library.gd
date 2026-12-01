@@ -11,6 +11,7 @@ const MATERIAL_JSON: Array[String] = [
 	"res://assets/world/kits/buildings/materials.json",
 	"res://assets/world/kits/props/materials.json",
 	"res://assets/world/kits/istanbul/materials.json",
+	"res://assets/world/yildirim/kit/materials.json",
 	"res://assets/world/istanbul_bogaz/road/materials.json",
 ]
 const CC0_ROOT: String = "res://assets/textures/cc0/"

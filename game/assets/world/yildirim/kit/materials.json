@@ -1,0 +1,179 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_modular.py",
+ "materials": {
+  "M_Plaster_Apt_Cream": {
+   "base_color": "#F1E4C2",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#B5A98C",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/white_stucco_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/white_stucco_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/white_stucco_02/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set white_stucco_02"
+  },
+  "M_Plaster_Apt_Pink": {
+   "base_color": "#E8B5AB",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A88078",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/white_stucco_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/white_stucco_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/white_stucco_02/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set white_stucco_02"
+  },
+  "M_Plaster_Apt_Grey": {
+   "base_color": "#C9CFCF",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#9AA0A0",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/white_stucco_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/white_stucco_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/white_stucco_02/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set white_stucco_02"
+  },
+  "M_Plaster_Apt_Ochre": {
+   "base_color": "#FFDDA0",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A8895A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/grey_plaster_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/grey_plaster_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/grey_plaster_03/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set grey_plaster_03"
+  },
+  "M_Plaster_Apt_Sage": {
+   "base_color": "#D8E2D0",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8E9C86",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/grey_plaster_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/grey_plaster_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/grey_plaster_02/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set grey_plaster_02"
+  },
+  "M_Plaster_Apt_Terra": {
+   "base_color": "#F8D4C4",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#95604C",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/red_plaster_weathered/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/red_plaster_weathered/normal.jpg",
+    "roughness": "game/assets/textures/cc0/red_plaster_weathered/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set red_plaster_weathered"
+  },
+  "M_Apt_AC": {
+   "base_color": "#DADEDF",
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#B8BDBF",
+   "licence": "project-owned"
+  },
+  "M_Apt_Tank": {
+   "base_color": "#CBD0D3",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A5AAAD",
+   "licence": "project-owned"
+  },
+  "M_Apt_TankDark": {
+   "base_color": "#2A2D31",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#2A2D31",
+   "licence": "project-owned"
+  },
+  "M_Apt_Dish": {
+   "base_color": "#E6E5DF",
+   "roughness": 0.45,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#C9C8C2",
+   "licence": "project-owned"
+  },
+  "M_Apt_AwningGreen": {
+   "base_color": "#2C5A3A",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#2C5A3A",
+   "licence": "project-owned"
+  },
+  "M_Apt_AwningBlue": {
+   "base_color": "#27456F",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#27456F",
+   "licence": "project-owned"
+  },
+  "M_Apt_AwningOchre": {
+   "base_color": "#B4812E",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#B4812E",
+   "licence": "project-owned"
+  }
+ },
+ "notes": "New names only; M_Concrete_*, M_Metal_*, M_WindowAtlas, M_ShopGlass, ... come from the other materials.json files."
+}

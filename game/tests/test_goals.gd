@@ -224,7 +224,7 @@ func test_damaged_goals_block_is_cleaned() -> void:
 func test_free_race_tracks_and_config() -> void:
 	var gs: Node = _fresh("free")
 	var tracks: Array[String] = FREE.available_tracks(gs)
-	check(tracks == ["arden", "bogaz", "galata"], "a new profile has the wharf, the Ortakoy coast and the open Galata loop, got %s" % str(tracks))
+	check(tracks == ["arden", "bogaz", "galata", "yildirim"], "a new profile has the wharf, the Ortakoy coast, the open Galata loop and the open Yildirim loop, got %s" % str(tracks))
 	check(FREE.base_event(gs, "maslak").is_empty(), "Maslak is closed on a new profile")
 	check(FREE.build(gs, "maslak", "night", false, 3) == null, "a closed track builds nothing")
 	check(FREE.build(gs, "arden", "noon", false, 3) == null and FREE.build(gs, "arden", "day", false, 0) == null and FREE.build(gs, "arden", "day", false, 6) == null, "bad options build nothing")
