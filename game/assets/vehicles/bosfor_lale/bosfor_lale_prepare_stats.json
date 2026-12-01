@@ -1,8 +1,8 @@
 {
  "car_id": "bosfor_lale",
- "source": "assets_src/third_party/vinish_cars/incoming3/vintage-roadster.glb",
+ "source": "assets_src/third_party/vinish_cars/lodos/bosfor_lale.glb",
  "lod0": {
-  "tris": 45858,
+  "tris": 52314,
   "tris_by_node": {
    "body": 6926,
    "brake_FL": 16,
@@ -10,7 +10,7 @@
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
-   "exhaust": 7026,
+   "exhaust": 9642,
    "glass": 44,
    "interior": 511,
    "lights_front": 168,
@@ -18,10 +18,10 @@
    "plate_rear": 2,
    "trim": 19223,
    "underbody": 112,
-   "wheel_FL": 2896,
-   "wheel_FR": 2896,
-   "wheel_RL": 2896,
-   "wheel_RR": 2896
+   "wheel_FL": 3856,
+   "wheel_FR": 3856,
+   "wheel_RL": 3856,
+   "wheel_RR": 3856
   },
   "slots_by_node": {
    "body": [
@@ -114,7 +114,7 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 10157,
+  "tris": 11192,
   "tris_by_node": {
    "body": 1731,
    "brake_FL": 1,
@@ -127,11 +127,11 @@
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 6545,
-   "wheel_FL": 347,
-   "wheel_FR": 347,
-   "wheel_RL": 347,
-   "wheel_RR": 347
+   "trim": 7122,
+   "wheel_FL": 461,
+   "wheel_FR": 461,
+   "wheel_RL": 462,
+   "wheel_RR": 462
   },
   "slots_by_node": {
    "body": [
@@ -222,7 +222,7 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 2548,
+  "tris": 2547,
   "tris_by_node": {
    "body": 553,
    "brake_FL": 0,
@@ -235,7 +235,7 @@
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 1362,
+   "trim": 1361,
    "wheel_FL": 101,
    "wheel_FR": 101,
    "wheel_RL": 101,
@@ -307,12 +307,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.867367684841156,
+    -0.8649946451187134,
     -1.8929927349090576,
     -0.0051316022872924805
    ],
    [
-    0.8633317947387695,
+    0.8641922473907471,
     2.324960708618164,
     1.3585394620895386
    ]

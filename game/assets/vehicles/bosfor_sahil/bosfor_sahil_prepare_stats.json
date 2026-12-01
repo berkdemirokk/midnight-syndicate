@@ -1,8 +1,8 @@
 {
  "car_id": "bosfor_sahil",
- "source": "assets_src/third_party/vinish_cars/incoming3/woodie-wagon.glb",
+ "source": "assets_src/third_party/vinish_cars/lodos/bosfor_sahil.glb",
  "lod0": {
-  "tris": 45957,
+  "tris": 52459,
   "tris_by_node": {
    "body": 20712,
    "brake_FL": 16,
@@ -10,18 +10,18 @@
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
-   "exhaust": 3170,
+   "exhaust": 5834,
    "glass": 359,
-   "interior": 6538,
+   "interior": 6536,
    "lights_front": 168,
    "lights_rear": 108,
    "plate_rear": 2,
    "trim": 2914,
    "underbody": 760,
-   "wheel_FL": 2768,
-   "wheel_FR": 2768,
-   "wheel_RL": 2768,
-   "wheel_RR": 2768
+   "wheel_FL": 3728,
+   "wheel_FR": 3728,
+   "wheel_RL": 3728,
+   "wheel_RR": 3728
   },
   "slots_by_node": {
    "body": [
@@ -113,7 +113,7 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 12318,
+  "tris": 13362,
   "tris_by_node": {
    "body": 5178,
    "brake_FL": 1,
@@ -122,16 +122,16 @@
    "brake_RR": 1,
    "col_body": 90,
    "glass": 71,
-   "interior": 3266,
+   "interior": 3269,
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 1863,
+   "trim": 2446,
    "underbody": 380,
-   "wheel_FL": 332,
-   "wheel_FR": 332,
-   "wheel_RL": 332,
-   "wheel_RR": 332
+   "wheel_FL": 446,
+   "wheel_FR": 447,
+   "wheel_RL": 446,
+   "wheel_RR": 447
   },
   "slots_by_node": {
    "body": [
@@ -205,12 +205,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.8900834321975708,
-    -2.2257063388824463,
-    -0.00585445761680603
+    -0.8900976181030273,
+    -2.2253613471984863,
+    0.008285939693450928
    ],
    [
-    0.8900834321975708,
+    0.8900976181030273,
     2.4599311351776123,
     1.720563292503357
    ]
@@ -224,16 +224,16 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3781,
+  "tris": 3778,
   "tris_by_node": {
-   "body": 1654,
+   "body": 1653,
    "brake_FL": 0,
    "brake_FR": 0,
    "brake_RL": 0,
    "brake_RR": 0,
    "col_body": 90,
    "glass": 35,
-   "interior": 1036,
+   "interior": 1034,
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
@@ -312,12 +312,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.9003142714500427,
-    -2.149613380432129,
-    -0.00585445761680603
+    -0.906019926071167,
+    -2.1485788822174072,
+    -0.005854487419128418
    ],
    [
-    0.9003142714500427,
+    0.906019926071167,
     2.4599311351776123,
     1.720563292503357
    ]
@@ -327,6 +327,7 @@
    "brake_FR": 2,
    "brake_RL": 2,
    "brake_RR": 2,
+   "glass": 2,
    "wheel_FL": 1,
    "wheel_FR": 1,
    "wheel_RL": 1,

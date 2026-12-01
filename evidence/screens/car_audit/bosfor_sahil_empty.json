@@ -11,23 +11,23 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1502.441,
-    "frame_ms_avg": 0.666,
-    "frame_ms_p95": 0.691,
-    "frame_ms_p99": 0.733,
+    "fps": 1485.038,
+    "frame_ms_avg": 0.673,
+    "frame_ms_p95": 0.727,
+    "frame_ms_p99": 0.799,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
     "primitives": 1662,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 468.934,
+    "video_mem_mb": 469.325,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/bosfor_sahil_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/bosfor_sahil_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }

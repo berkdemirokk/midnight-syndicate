@@ -174,7 +174,7 @@
       -2.6
     ]
   ],
-  "source_file": "assets_src/third_party/vinish_cars/incoming2/boattail-speedster.glb",
+  "source_file": "assets_src/third_party/vinish_cars/lodos/bosfor_kartal.glb",
   "add_plate": true,
   "_dims": {
     "len": 4.835,
@@ -194,5 +194,10 @@
   },
   "lens_scale": {
     "Lens_Red": 2.2
+  },
+  "deform": {
+    "preset": "vintage",
+    "script": "detail_vehicle.py",
+    "from": "assets_src/third_party/vinish_cars/incoming2/boattail-speedster.glb"
   }
 }

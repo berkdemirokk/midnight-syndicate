@@ -1,8 +1,8 @@
 {
  "car_id": "bosfor_pera",
- "source": "assets_src/third_party/vinish_cars/incoming3/touring-car.glb",
+ "source": "assets_src/third_party/vinish_cars/lodos/bosfor_pera.glb",
  "lod0": {
-  "tris": 47282,
+  "tris": 53426,
   "tris_by_node": {
    "body": 6140,
    "brake_FL": 16,
@@ -10,7 +10,7 @@
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
-   "exhaust": 4168,
+   "exhaust": 6472,
    "glass": 44,
    "interior": 2252,
    "lights_front": 168,
@@ -18,10 +18,10 @@
    "plate_rear": 2,
    "trim": 24204,
    "underbody": 112,
-   "wheel_FL": 2496,
-   "wheel_FR": 2496,
-   "wheel_RL": 2496,
-   "wheel_RR": 2496
+   "wheel_FL": 3456,
+   "wheel_FR": 3456,
+   "wheel_RL": 3456,
+   "wheel_RR": 3456
   },
   "slots_by_node": {
    "body": [
@@ -114,7 +114,7 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 9881,
+  "tris": 10849,
   "tris_by_node": {
    "body": 1532,
    "brake_FL": 1,
@@ -127,11 +127,11 @@
    "lights_front": 84,
    "lights_rear": 26,
    "plate_rear": 2,
-   "trim": 6265,
-   "wheel_FL": 299,
-   "wheel_FR": 299,
-   "wheel_RL": 299,
-   "wheel_RR": 299
+   "trim": 6773,
+   "wheel_FL": 414,
+   "wheel_FR": 414,
+   "wheel_RL": 414,
+   "wheel_RR": 414
   },
   "slots_by_node": {
    "body": [
@@ -204,7 +204,7 @@
   "box": [
    [
     -0.8539999723434448,
-    -2.0085270404815674,
+    -2.0083179473876953,
     0.007241547107696533
    ],
    [
@@ -222,7 +222,7 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 2903,
+  "tris": 2902,
   "tris_by_node": {
    "body": 490,
    "brake_FL": 0,
@@ -235,7 +235,7 @@
    "lights_front": 20,
    "lights_rear": 6,
    "plate_rear": 2,
-   "trim": 1457,
+   "trim": 1456,
    "wheel_FL": 141,
    "wheel_FR": 141,
    "wheel_RL": 141,
@@ -307,12 +307,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.8500000238418579,
-    -2.0083179473876953,
+    -0.8500000834465027,
+    -2.0088658332824707,
     0.0017622113227844238
    ],
    [
-    0.8500000238418579,
+    0.8500000834465027,
     2.234999895095825,
     1.485235333442688
    ]
@@ -321,8 +321,7 @@
    "brake_FL": 1,
    "brake_FR": 1,
    "brake_RL": 1,
-   "brake_RR": 1,
-   "trim": 2
+   "brake_RR": 1
   },
   "tail_pipes": 0
  }

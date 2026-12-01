@@ -11,23 +11,23 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 951.762,
-    "frame_ms_avg": 1.051,
-    "frame_ms_p95": 1.129,
-    "frame_ms_p99": 1.345,
+    "fps": 977.485,
+    "frame_ms_avg": 1.023,
+    "frame_ms_p95": 1.055,
+    "frame_ms_p99": 1.093,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
-    "primitives": 84346,
+    "primitives": 97258,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 469.159,
+    "video_mem_mb": 469.739,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/bosfor_lale_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/bosfor_lale_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }
