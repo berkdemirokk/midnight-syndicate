@@ -82,7 +82,7 @@ def banner_atlas():
     d = ImageDraw.Draw(b1)
     for x in range(0, W, 64):
         d.line([(x, 0), (x + 40, 256)], fill=(20, 26, 44, 255), width=3)
-    t1 = "MIDNIGHT SYNDICATE"
+    t1 = "STREET EMPIRE"
     italic_text(b1, t1, fit_font(IMPACT, t1, 900, 160), (120, 240, 255, 255), (W // 2, 128),
                 stroke=4, stroke_fill=(10, 60, 90, 255))
     # Row 2: sponsor strip, three invented names on warm cream

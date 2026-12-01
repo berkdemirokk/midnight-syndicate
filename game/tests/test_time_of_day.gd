@@ -25,7 +25,7 @@ func test_presets() -> void:
 	check(TimeOfDay.preset("nonsense").is_night(), "an unknown id is night")
 	check(TimeOfDay.is_valid("day") and not TimeOfDay.is_valid("noon"), "is_valid")
 	# day: strong sun, dim signs, glass windows, no lamps, dry road, no rain, no headlights
-	check(day.sun_energy > sunset.sun_energy * 0.9 and day.sun_elevation_deg > 40.0, "day sun is high and strong")
+	check(day.sun_energy > sunset.sun_energy * 0.9 and day.sun_elevation_deg > 30.0, "day sun is high and strong")  # afternoon sun 34 deg since 2026-11-28
 	check(not day.lamps_on and day.window_scale == 0.0 and day.neon_scale < 0.3, "day: lamps off, windows not emissive, neon dim")
 	check(day.road_wetness < 0.3 and not day.rain and not day.headlights_on, "day: dry road, no rain, no headlights")
 	# sunset: low warm sun, lamps and headlights on, no rain
@@ -170,6 +170,19 @@ func test_lights_toggle() -> void:
 func test_race_config_field() -> void:
 	var c := RaceConfig.new()
 	check(c.time_of_day == "night", "RaceConfig defaults to night (the shipped look)")
+	check(c.weather == "", "RaceConfig weather defaults to the preset")
+
+
+## A weather override moves rain and the road, walls and audio together, and "" keeps the preset.
+func test_weather_override() -> void:
+	var dry_night: TimeOfDay = TimeOfDay.preset("night", "dry")
+	check(not dry_night.rain and dry_night.road_wetness == 0.0 and dry_night.road_puddles == 0.0 and not dry_night.road_mirror, "dry night keeps a wet road")
+	check(dry_night.wall_wet < 0.5 and dry_night.audio_wetness < 0.5, "dry night keeps wet walls or audio")
+	var wet_sunset: TimeOfDay = TimeOfDay.preset("sunset", "wet")
+	check(wet_sunset.rain and is_equal_approx(wet_sunset.road_wetness, 1.0) and is_equal_approx(wet_sunset.wall_wet, 1.0), "wet sunset has a dry road under the rain")
+	check(not wet_sunset.road_mirror, "wet sunset must not get the planar mirror (pink sky channel)")
+	check(TimeOfDay.preset("night").rain and TimeOfDay.preset("sunset", "").rain == false, "empty weather keeps the preset rain")
+	check(TimeOfDay.preset("night", "wet").road_mirror, "wet night keeps the mirror")
 
 
 ## One real city race at day: sun with its shadow, no rain, no headlights, no street lamp spot visible.

@@ -10,45 +10,69 @@ extends Camera3D
 enum Mode { CHASE, HOOD, ORBIT }
 
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
+const HAPTIC_HIT_MIN: float = 0.2  ## hit strength (share of hit_impulse_full) below which the phone does not buzz
 const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alone sets the direction
 const MIN_DIR_LEN_SQ: float = 0.000001  ## numeric guard for a near-zero blended direction
 const MIN_CAMERA_HEIGHT_M: float = 0.2  ## lowest camera height above the car origin under a ceiling
 const KICK_CLOCK_IDLE_S: float = 1000.0  ## starts the nitro kick clock far past its end
+const NITRO_PUNCH_S: float = 0.18  ## time constant of the nitro ignition FOV punch
+const MAX_HFOV_DEG: float = 125.0  ## horizontal FOV ceiling, whatever the aspect
+## Chase presets {rest distance m, top-speed distance m, height m, look height m}: A is the old rig, B and C sit closer.
+## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C after the harness "--".
+const CAMERA_PRESET: String = "B"
+const PRESETS: Dictionary = {
+	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85},
+	"B": {"rest": 4.0, "top": 4.5, "height": 1.15, "look_h": 0.45},
+	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35},
+}
+const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
+const ACCEL_SMOOTH_S: float = 0.25
+const BUMP_FULL: float = 6.0  ## wheel compression change per second (sum, 0..1 units) that gives full rumble
+const LANDING_MIN_AIR_S: float = 0.15
+const LANDING_DIP_S: float = 0.3
 
 @export var target: ArcadeCar: set = set_target
 @export var mode: Mode = Mode.CHASE
 @export_group("Chase")
 @export var distance_rest_m: float = 4.5
-@export var distance_top_m: float = 5.4
-@export var height_m: float = 1.28
-@export var look_ahead_m: float = 3.0
-@export var look_height_m: float = 0.55
+@export var distance_top_m: float = 5.9
+@export var height_m: float = 1.18
+@export var look_ahead_m: float = 9.0
+@export var look_height_m: float = 0.45
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
 @export var offset_smooth_s: float = 0.2  ## critically damped smoothing time of the offsets
 @export var drift_swing_m: float = 1.2
 @export var drift_swing_norm_deg: float = 30.0
 @export var fallback_top_speed_kmh: float = 286.0  ## used when the car has no spec
-@export var min_distance_m: float = 3.0
+@export var min_distance_m: float = 2.4
 @export_group("Look, roll and speed feel")
-@export var look_inside_m: float = 1.2  ## look point shift toward the inside of a corner, at full yaw
+@export var look_inside_m: float = 3.0  ## look point shift toward the inside of a corner, at full yaw
 @export var look_smooth_s: float = 0.35  ## time constant of the look shift
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.06  ## camera lowered by this much at top speed
 @export var speed_shake_m: float = 0.012  ## high-frequency shake amplitude at full shake speed
-@export var speed_shake_from_kmh: float = 180.0
+@export var speed_shake_from_kmh: float = 150.0
 @export var speed_shake_full_kmh: float = 240.0
 @export var speed_shake_hz: float = 35.0
-@export var nitro_kick_back_m: float = 0.4  ## camera pushed back on nitro ignition, eased to 0
-@export var nitro_kick_back_s: float = 0.8
+@export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
+@export var corner_swing_m: float = 0.4  ## camera drifts to the outside of a corner at full yaw
+@export var speed_sway_m: float = 0.022  ## low-frequency sway at full shake speed
+@export var speed_sway_hz: float = 6.0
+@export var bump_rumble_m: float = 0.03  ## vertical rumble on kerbs and rough ground at full bump
+@export var landing_dip_m: float = 0.1  ## camera drops this far after a full landing, eased back
+@export var nitro_kick_back_m: float = 0.85  ## camera pushed back on nitro ignition, eased to 0
+@export var nitro_kick_back_s: float = 1.1
 @export_group("Lens")
 @export var fov_rest: float = 62.0
-@export var fov_top: float = 78.0
-@export var nitro_fov_kick: float = 8.0
-@export var nitro_kick_rate: float = 5.0  ## 1/s
+@export var fov_top: float = 68.0  ## rest-to-top 6 deg + nitro 5.5 deg + punch 3 deg stays under 16
+@export var nitro_fov_kick: float = 5.5
+@export var nitro_kick_rate: float = 9.0  ## 1/s
 @export var fov_rate: float = 3.0  ## 1/s
+@export var max_hfov_gain_deg: float = 14.0  ## horizontal FOV allowed above the rest lens, so wide phones keep their edges
+@export var nitro_punch_deg: float = 3.0  ## FOV spike on nitro ignition, gone in about half a second
 @export_group("Shake")
 @export var max_shake_m: float = 0.35
 @export var shake_hz: float = 16.0
@@ -65,10 +89,11 @@ const KICK_CLOCK_IDLE_S: float = 1000.0  ## starts the nitro kick clock far past
 @export_group("Hood and orbit")
 @export var hood_offset: Vector3 = Vector3(0.0, 0.5, -0.6)
 @export var hood_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
-@export var orbit_radius_m: float = 9.0
-@export var orbit_height_m: float = 2.5
-@export var orbit_rate_rad_s: float = 0.15
-@export var orbit_look_height_m: float = 0.8
+@export var orbit_radius_m: float = 6.5
+@export var orbit_height_m: float = 0.95
+@export var orbit_rate_rad_s: float = 0.09
+@export var orbit_look_height_m: float = 0.55
+@export var orbit_fov_deg: float = 38.0  ## long lens for the grid and finish orbit
 @export_group("Grid intro")
 @export var intro_fov_deg: float = 52.0  ## wide lens at the start of the intro, eased to the live lens
 
@@ -77,6 +102,10 @@ var nitro_kick: float = 0.0  ## 0..1, eased nitro state that drives the FOV kick
 var kick_back_m: float = 0.0  ## current nitro push-back distance, eased to 0
 var look_side: float = 0.0  ## smoothed corner look: +1 shifts right, -1 shifts left
 var roll_rad: float = 0.0  ## smoothed roll; negative leans the camera left
+var accel_n: float = 0.0  ## smoothed longitudinal acceleration, -1 braking .. +1 accelerating
+var bump_n: float = 0.0  ## smoothed 0..1 roughness of the ground under the wheels
+var landing_dip: float = 0.0  ## 0..1, decays after a landing
+var impact_punch: float = 0.0  ## FOV spike (deg) from a hit, decays
 
 var _settings: Node = null
 var _initialised: bool = false
@@ -85,10 +114,14 @@ var _dir_vel: Vector3 = Vector3.ZERO
 var _off: Vector3 = Vector3.ZERO  ## smoothed offsets: x = distance behind, y = lateral swing
 var _off_vel: Vector3 = Vector3.ZERO
 var _wall_limit: float = INF  ## distance behind the car where a wall stops the camera
+var _orbit_limit: float = INF  ## ORBIT radius where a wall stops the camera
 var _ceiling_height_m: float = INF  ## camera height above the car origin where a ceiling stops it
 var _side_limit_right_m: float = INF  ## lateral swing to the right before a wall
 var _side_limit_left_m: float = INF  ## lateral swing to the left before a wall
 var _fov_now: float = 62.0
+var _prev_fwd_speed: float = 0.0
+var _prev_comp: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _air_s: float = 0.0
 var _shake_clock: float = 0.0
 var _kick_clock: float = KICK_CLOCK_IDLE_S
 var _orbit_angle: float = 0.0
@@ -102,11 +135,30 @@ var _intro_from_look: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	apply_preset(_preset_id())
 	_settings = get_node_or_null("/root/Settings")
 	_fov_now = fov_rest
 	fov = fov_rest
 	if is_instance_valid(target):
 		snap()
+
+
+## Sets distance, height and look height from a PRESETS key; unknown keys leave the rig as it is.
+func apply_preset(id: String) -> void:
+	var p: Dictionary = PRESETS.get(id, {})
+	if p.is_empty():
+		return
+	distance_rest_m = p["rest"]
+	distance_top_m = p["top"]
+	height_m = p["height"]
+	look_height_m = p["look_h"]
+
+
+func _preset_id() -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--camera="):
+			return a.trim_prefix("--camera=").to_upper()
+	return CAMERA_PRESET
 
 
 ## Moves the hit and nitro connections to the new car, so a target set at any time gets trauma.
@@ -136,7 +188,7 @@ func _physics_process(_delta: float) -> void:
 	var xf: Transform3D = target.global_transform
 	var dir: Vector3 = _goal_dir(xf)
 	var right: Vector3 = dir.cross(Vector3.UP)
-	var base: float = lerpf(distance_rest_m, distance_top_m, _speed_t())
+	var base: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m
 	var rear: Vector3 = xf.origin - dir * base
 	var hit: Dictionary = _cast(xf.origin + Vector3.UP * wall_ray_height_m, rear + Vector3.UP * height_m)
 	_wall_limit = INF
@@ -150,6 +202,12 @@ func _physics_process(_delta: float) -> void:
 		_ceiling_height_m = maxf(roof_y - xf.origin.y - wall_margin_m, MIN_CAMERA_HEIGHT_M)
 	_side_limit_right_m = _side_limit(xf.origin, right)
 	_side_limit_left_m = _side_limit(xf.origin, -right)
+	_orbit_limit = INF
+	if mode == Mode.ORBIT:
+		var ohit: Dictionary = _cast(xf.origin + Vector3.UP * wall_ray_height_m, _orbit_point(xf, orbit_radius_m))
+		if not ohit.is_empty():
+			var op: Vector3 = ohit["position"]
+			_orbit_limit = maxf(Vector2(op.x - xf.origin.x, op.z - xf.origin.z).length() - wall_margin_m, 0.0)
 
 
 func _process(delta: float) -> void:
@@ -178,7 +236,7 @@ func _process(delta: float) -> void:
 	look_at(_look_point(xf), Vector3.UP)
 	_apply_roll()
 	var b: Basis = global_transform.basis
-	global_position = pos + _shake_offset(b) + _speed_shake_offset(b)
+	global_position = pos + _shake_offset(b) + _speed_shake_offset(b) + _rumble_offset(b)
 
 
 ## Where the camera should be right now, without smoothing or shake.
@@ -202,11 +260,14 @@ func snap() -> void:
 	_dir = _goal_dir(xf)
 	_off = _goal_offset()
 	_dir_vel = Vector3.ZERO
+	_prev_fwd_speed = target.forward_speed  # no fake acceleration or landing after a teleport or respawn
+	_prev_comp = target.wheel_compression.duplicate()
+	_air_s = 0.0
 	_off_vel = Vector3.ZERO
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
-	_fov_now = compute_base_fov() + nitro_fov_kick * nitro_kick
-	fov = _fov_now
+	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
+	fov = minf(_fov_now, fov_cap_deg())
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
 
@@ -253,7 +314,7 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	global_position = _intro_from_pos.lerp(_chase_pos(xf, _dir, _off), w)
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()
-	fov = lerpf(intro_fov_deg, _fov_now, w)
+	fov = minf(lerpf(intro_fov_deg, _fov_now, w), fov_cap_deg())
 	if _intro_t >= _intro_s:
 		_intro_t = -1.0
 
@@ -267,13 +328,27 @@ func compute_base_fov() -> float:
 	return lerpf(fov_rest, fov_top, _speed_t())
 
 
+## Vertical FOV cap: horizontal FOV may grow at most max_hfov_gain_deg past the rest lens.
+func fov_cap_deg() -> float:
+	var sz: Vector2 = get_viewport().get_visible_rect().size
+	var asp: float = sz.x / maxf(sz.y, 1.0)
+	var rest_h: float = 2.0 * atan(tan(deg_to_rad(fov_rest) * 0.5) * asp)
+	var cap_h: float = minf(rest_h + deg_to_rad(max_hfov_gain_deg), deg_to_rad(MAX_HFOV_DEG))
+	return rad_to_deg(2.0 * atan(tan(cap_h * 0.5) / asp))
+
+
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
-	add_trauma(minf(impulse / maxf(hit_impulse_full, MIN_DIV), hit_trauma_max))
+	var k: float = impulse / maxf(hit_impulse_full, MIN_DIV)
+	add_trauma(minf(k, hit_trauma_max))
+	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
+	if k >= HAPTIC_HIT_MIN:
+		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
 
 
 func _on_nitro_started() -> void:
 	add_trauma(nitro_trauma)
 	_kick_clock = 0.0
+	Settings.buzz(30)
 
 
 ## One physics-state ray from from to to; the result dictionary is empty on no hit.
@@ -304,6 +379,26 @@ func _update_feel(delta: float) -> void:
 	if mode == Mode.CHASE:
 		roll_goal = -yaw_norm * deg_to_rad(max_roll_deg)
 	roll_rad = lerpf(roll_rad, roll_goal, 1.0 - exp(-delta / maxf(roll_smooth_s, MIN_DIV)))
+	var dt: float = maxf(delta, MIN_DIV)
+	var accel: float = (target.forward_speed - _prev_fwd_speed) / dt
+	_prev_fwd_speed = target.forward_speed
+	accel_n = lerpf(accel_n, clampf(accel / ACCEL_FULL_MS2, -1.0, 1.0), 1.0 - exp(-delta / ACCEL_SMOOTH_S))
+	var rough: float = 0.0
+	for i: int in 4:
+		rough += absf(target.wheel_compression[i] - _prev_comp[i])
+		_prev_comp[i] = target.wheel_compression[i]
+	var kmh_gate: float = clampf(target.speed_kmh / 60.0 - 0.5, 0.0, 1.0)
+	bump_n = lerpf(bump_n, clampf(rough / dt / BUMP_FULL, 0.0, 1.0) * kmh_gate, 1.0 - exp(-delta / 0.08))
+	if target.is_grounded:
+		if _air_s > LANDING_MIN_AIR_S:
+			var k: float = clampf(_air_s / 0.6, 0.2, 1.0)
+			landing_dip = maxf(landing_dip, k)
+			add_trauma(0.3 * k)
+			impact_punch = maxf(impact_punch, 1.5 * k * _motion_gain())
+		_air_s = 0.0
+	else:
+		_air_s += delta
+	landing_dip = maxf(0.0, landing_dip - delta / LANDING_DIP_S)
 
 
 func _apply_roll() -> void:
@@ -353,10 +448,11 @@ func _goal_dir(xf: Transform3D) -> Vector3:
 
 
 func _goal_offset() -> Vector3:
-	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m
+	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m + accel_lag_m * accel_n * _motion_gain()
 	dist = maxf(minf(dist, _wall_limit), min_distance_m)
 	var slip: float = target.drift_angle_deg
 	var swing: float = -clampf(slip / maxf(drift_swing_norm_deg, MIN_DIV), -1.0, 1.0) * drift_swing_m
+	swing -= look_side * corner_swing_m * _motion_gain()  # outside of the corner
 	swing = minf(swing, _side_limit_right_m)
 	swing = maxf(swing, -_side_limit_left_m)
 	return Vector3(dist, swing, 0.0)
@@ -364,7 +460,7 @@ func _goal_offset() -> Vector3:
 
 ## Camera height at this speed: a few centimetres lower at top speed, never above the ceiling limit.
 func _chase_height() -> float:
-	return minf(height_m - speed_drop_m * _speed_t(), _ceiling_height_m)
+	return minf(height_m - speed_drop_m * _speed_t() - landing_dip_m * landing_dip, _ceiling_height_m)
 
 
 func _chase_pos(xf: Transform3D, dir: Vector3, off: Vector3) -> Vector3:
@@ -383,16 +479,22 @@ func _look_point(xf: Transform3D) -> Vector3:
 
 
 func _orbit_pos(xf: Transform3D) -> Vector3:
-	var ring: Vector3 = Vector3(cos(_orbit_angle), 0.0, sin(_orbit_angle)) * orbit_radius_m
+	return _orbit_point(xf, maxf(minf(orbit_radius_m, _orbit_limit), min_distance_m))
+
+
+func _orbit_point(xf: Transform3D, radius: float) -> Vector3:
+	var ring: Vector3 = Vector3(cos(_orbit_angle), 0.0, sin(_orbit_angle)) * radius
 	return xf.origin + ring + Vector3.UP * orbit_height_m
 
 
 func _update_lens(delta: float) -> void:
 	var nitro_goal: float = 1.0 if target.nitro_active else 0.0
 	nitro_kick = lerpf(nitro_kick, nitro_goal, 1.0 - exp(-nitro_kick_rate * delta))
-	var goal: float = compute_base_fov() + nitro_fov_kick * nitro_kick
+	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
-	fov = _fov_now
+	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
+	impact_punch *= exp(-delta / NITRO_PUNCH_S)
+	fov = minf(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch, fov_cap_deg())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.
@@ -409,11 +511,21 @@ func _shake_offset(b: Basis) -> Vector3:
 ## Very small high-frequency shake that ramps in above speed_shake_from_kmh, scaled by camera_shake.
 func _speed_shake_offset(b: Basis) -> Vector3:
 	var k: float = clampf((target.speed_kmh - speed_shake_from_kmh) / maxf(speed_shake_full_kmh - speed_shake_from_kmh, MIN_DIV), 0.0, 1.0)
-	var amp: float = speed_shake_m * k * _shake_scale()
+	var amp: float = speed_shake_m * k * _shake_scale() * _motion_gain()
 	if amp <= 0.0:
 		return Vector3.ZERO
 	var ph: float = _shake_clock * TAU * speed_shake_hz
 	return (b.x * sin(ph) + b.y * 0.5 * sin(ph * 1.37 + 0.8)) * amp
+
+
+## Low-frequency sway at very high speed plus kerb and rough-ground rumble; scaled by camera_shake and reduced motion.
+func _rumble_offset(b: Basis) -> Vector3:
+	var k: float = clampf((target.speed_kmh - speed_shake_from_kmh) / maxf(speed_shake_full_kmh - speed_shake_from_kmh, MIN_DIV), 0.0, 1.0)
+	var gain: float = _shake_scale() * _motion_gain()
+	var sp: float = _shake_clock * TAU * speed_sway_hz
+	var out: Vector3 = (b.x * sin(sp * 0.71 + 1.1) + b.y * sin(sp)) * (speed_sway_m * k * gain)
+	var amp: float = bump_rumble_m * bump_n * gain
+	return out + b.y * (sin(_shake_clock * TAU * 23.0) + 0.6 * sin(_shake_clock * TAU * 37.0 + 1.9)) * amp
 
 
 func _shake_scale() -> float:
@@ -423,6 +535,20 @@ func _shake_scale() -> float:
 	if v == null:
 		return 1.0
 	return clampf(float(v), 0.0, 1.0)
+
+
+## Gain of the speed shake and nitro FOV kick for a reduced_motion level: off 0, low half, high full.
+static func motion_gain(level: String) -> float:
+	if level == "off":
+		return 0.0
+	return 0.5 if level == "low" else 1.0
+
+
+func _motion_gain() -> float:
+	if _settings == null:
+		return 1.0
+	var v: Variant = _settings.get("reduced_motion")
+	return motion_gain(str(v)) if v != null else 1.0
 
 
 func _speed_t() -> float:

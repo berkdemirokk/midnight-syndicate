@@ -49,9 +49,11 @@ func _one(track_key: String, tod_id: String) -> void:
 	cfg.car_scene = CAR_SCENE
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod_id
+	cfg.rival_mix = true  # rivals drive a mix of catalog cars, as in the career, not six copies of the player's car
 	_go_seen = false
 	_scene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	_scene.config = cfg
+	MSTheme.set_phone("--phone" in OS.get_cmdline_user_args())  # --phone: iPhone HUD layout for the race capture
 	tree.root.add_child(_scene)
 	await cap.wait_frames(SETTLE_FRAMES)
 	if _scene.dev_track_used or _scene.dev_car_used or _scene.find_child("DevWatermark", true, false) != null:
@@ -85,6 +87,10 @@ func _one(track_key: String, tod_id: String) -> void:
 		_print_casters()
 	if "--red" in OS.get_cmdline_user_args():
 		_print_reds()
+	if "--nohud" in OS.get_cmdline_user_args():  # --nohud: clean frame (career track thumbnails), shot name gets _nohud
+		_scene.hud.visible = false
+		suffix += "_nohud"
+		await cap.wait_frames(3)
 	await cap.shot("%s_%s%s" % [track_key, tod_id, suffix])
 	if "--sky" in OS.get_cmdline_user_args():
 		await _sky_shot("%s_%s%s_sky" % [track_key, tod_id, suffix])

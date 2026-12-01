@@ -8,26 +8,26 @@
   "name": "grid",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 192,
-    "draw_calls_min": 192,
+    "draw_calls": 368,
+    "draw_calls_min": 259,
     "driver": "vulkan",
-    "fps": 204.343,
-    "frame_ms_avg": 4.894,
-    "frame_ms_p95": 7.622,
-    "frame_ms_p99": 48.377,
+    "fps": 318.289,
+    "frame_ms_avg": 3.142,
+    "frame_ms_p95": 4.973,
+    "frame_ms_p99": 5.707,
     "frames": 60,
-    "objects": 12561,
+    "objects": 16591,
     "os": "Windows",
-    "primitives": 167634,
+    "primitives": 332526,
     "renderer": "mobile",
-    "scaling_3d_scale": 0.67,
-    "video_mem_mb": 482.371,
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 883.204,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/race_city/grid.png",
-  "preset": "low",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/race_city/grid.png",
+  "preset": "high",
   "scenario": "race_city"
 }

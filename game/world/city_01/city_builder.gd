@@ -49,6 +49,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var road_glb: String = "res://assets/world/city_01/city_01_road.glb"
 @export var catalog_path: String = "res://assets/world/kits/buildings/catalog.json"
 @export var centre_path: String = "res://assets/world/city_01/city_01_centerline.json"
+@export var weather: String = ""  ## "wet" / "dry" override of the hour's rain (RaceConfig.weather); "" keeps the preset
 @export var time_of_day: String = "night"  ## "day", "sunset" or "night" (world/time_of_day); RaceScene sets it before the track enters the tree
 @export_group("Glass look (alpha 0 = kit default)")
 @export var pane_glow_tint: Color = Color(0.0, 0.0, 0.0, 0.0)  ## lit window colour of M_WindowAtlas and M_ImpostorAtlas: cool white for a glass district
@@ -222,7 +223,8 @@ func _ready() -> void:
 	_dress_districts(inst, lap, n_chunks)
 	_build_parked_cars(lap)
 	_build_lights(d["lights"], inst)
-	_build_probes(d["reflection_probes"])
+	if Settings.get_preset().reflection_probes_enabled:
+		_build_probes(d["reflection_probes"])
 	_build_environment()
 	_apply_time_of_day()
 	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
@@ -284,6 +286,7 @@ func _build_road() -> void:
 	var road: Node3D = _scene(road_glb).instantiate() as Node3D
 	road.name = "Road"
 	stats["road_surfaces"] = MaterialLibrary.apply(road)
+	stats["road_ao_surfaces"] = MaterialLibrary.bind_road_ao(road, road_glb.get_basename() + "_ao.png")
 	# The "ground" plane collider sits at about -0.3 m, above the underpass approach where the road drops below it,
 	# so cars stepped off it. The road and sidewalk colliders cover the drivable surface; the ground mesh stays.
 	var ground: Node = road.get_node_or_null("ground")
@@ -550,6 +553,25 @@ func _load_corridor() -> void:
 		_c_land.append(Vector2(rb.x, rb.z).dot(rt))
 		_c_water.append(-Vector2(lb.x, lb.z).dot(rt))
 		_c_dist.append(String(s.get("district_name", "")))
+
+
+## Kerb lines from the centreline file, relative to the racing line at offset: the racing line is not the road centre.
+func get_road_span(offset: float) -> Vector2:
+	if _c_pos.is_empty():
+		return super.get_road_span(offset)
+	var p: Vector3 = get_point_at(offset)
+	var q: Vector2 = Vector2(p.x, p.z)
+	var best: int = 0
+	var best_d2: float = INF
+	for i: int in _c_pos.size():  # shortcut: full scan (about 1100 samples), fine for a rare roadblock query
+		var d2: float = q.distance_squared_to(_c_pos[i])
+		if d2 < best_d2:
+			best_d2 = d2
+			best = i
+	var t: Vector3 = get_tangent_at(offset)
+	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
+	var half: float = _c_half[best] - CORRIDOR_MARGIN_M
+	return Vector2(centre_lat - half, centre_lat + half)
 
 
 ## Signed margin of point q (x, z) inside the corridor: positive = inside kerb line + margin.
@@ -1664,7 +1686,7 @@ func _build_environment() -> void:
 	moon.rotation_degrees = Vector3(-35.0, 140.0, 0.0)
 	var start_dir: Vector3 = get_tangent_at(0.0)
 	var heading_deg: float = rad_to_deg(atan2(start_dir.x, start_dir.z))
-	TimeOfDay.preset(time_of_day).apply_environment(env, moon, heading_deg)  # night: no change; day and sunset turn the moon into the sun
+	TimeOfDay.preset(time_of_day, weather).apply_environment(env, moon, heading_deg)  # night: no change; day and sunset turn the moon into the sun
 	_lighting.add_child(moon)
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
@@ -1674,7 +1696,7 @@ func _build_environment() -> void:
 
 ## Lamps and sign fills on or off, window, neon and road materials set for the hour (also restores night).
 func _apply_time_of_day() -> void:
-	var tod: TimeOfDay = TimeOfDay.preset(time_of_day)
+	var tod: TimeOfDay = TimeOfDay.preset(time_of_day, weather)
 	var start_dir: Vector3 = get_tangent_at(0.0)
 	tod.sun_world = tod.sun_vector(rad_to_deg(atan2(start_dir.x, start_dir.z)))
 	tod.apply_lights(_lighting)

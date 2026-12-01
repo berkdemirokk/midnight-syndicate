@@ -11,23 +11,23 @@
     "draw_calls": 58,
     "draw_calls_min": 58,
     "driver": "vulkan",
-    "fps": 1460.814,
-    "frame_ms_avg": 0.685,
-    "frame_ms_p95": 0.812,
-    "frame_ms_p99": 1.237,
+    "fps": 1312.422,
+    "frame_ms_avg": 0.762,
+    "frame_ms_p95": 0.854,
+    "frame_ms_p99": 0.898,
     "frames": 60,
     "objects": 58,
     "os": "Windows",
     "primitives": 126404,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 155.347,
+    "video_mem_mb": 152.172,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/fx_wet_road/wet_rain_planar.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/fx_wet_road/wet_rain_planar.png",
   "preset": "high",
   "scenario": "fx_wet_road"
 }

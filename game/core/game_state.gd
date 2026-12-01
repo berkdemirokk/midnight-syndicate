@@ -6,9 +6,12 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 4
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
+const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
+const DRIVER_NAME_MAX: int = 16
+const RETIRED_CAR: String = "noctra_tayfun"  ## left the game in save version 3 (owner decision: silhouette too close to a famous car)
 const STARTER_CASH: int = 5000
 const MAX_CASH: int = 1000000000
 const MAX_UPGRADE_LEVEL: int = 5
@@ -18,15 +21,18 @@ const UPGRADE_PARTS: PackedStringArray = ["engine", "tires", "nitro", "weight"]
 ## Upgrade from level n to n+1 costs base * (n + 1).
 const UPGRADE_BASE_COST: Dictionary = {"engine": 800, "tires": 500, "nitro": 1200, "weight": 900}
 ## Rewards by finishing position (index 0 = 1st). Positions past the table earn nothing.
-const REWARD_CASH: PackedInt32Array = [1000, 600, 300, 100]
+const REWARD_CASH: PackedInt32Array = [7840, 4704, 2352, 784]  ## x1.4 again on 2026-11-28 for the 24-car roster (6 classic Bosfor cars): owning everything stays 1.5-2.0 careers (tools/economy_sim.py)
 const REWARD_REP: PackedInt32Array = [100, 60, 30, 10]
 const REWARD_STARS: PackedInt32Array = [3, 2, 1]
-const DEFAULT_PAINT: String = "#8e0f1e"  ## candy red, the starter car colour in docs/art/CAR_01_BRIEF.md
-const DEFAULT_RIM: String = "#c0c0c0"
+const DEFAULT_PAINT: String = "8e0f1e"  ## candy red, the starter car colour in docs/art/CAR_01_BRIEF.md. Stored without # like every saved colour.
+const DEFAULT_RIM: String = "c0c0c0"
+const GOALS: GDScript = preload("res://core/goals.gd")  ## one-time goals as data (progress is read from the profile)
+const FREE_RACE: GDScript = preload("res://core/free_race.gd")  ## free race options, base event and payout
 
 var save_path: String = "user://save.json"
 var profile: Dictionary = {}
 var _announced_cash: int = -1
+var free_race_ctx: Dictionary = {}  ## set by the free race panel before the race (FreeRace.context); not saved
 
 
 func _ready() -> void:
@@ -50,6 +56,11 @@ func default_profile() -> Dictionary:
 		"car_setups": {STARTER_CAR: _default_setup()},
 		"career": {},
 		"stats": {"races": 0, "wins": 0, "cash_earned": 0},
+		"onboarded": false,  ## the first-launch flow ran (saves from before it existed count as onboarded: see _sanitize)
+		"hints_done": false,  ## the three first-race hints were shown or skipped
+		"driver_name": DEFAULT_DRIVER_NAME,
+		"legacy_unlocks": false,  ## saves from before the skill unlock rule keep the 1-star rule (set by _migrate)
+		"goals": _default_goals(),
 	}
 
 
@@ -72,7 +83,7 @@ func add_cash(amount: int) -> void:
 	if amount < 0:
 		push_warning("GameState: add_cash with negative amount")
 		return
-	profile["cash"] = mini(get_cash() + amount, MAX_CASH)
+	profile["cash"] = get_cash() + mini(amount, MAX_CASH - get_cash())
 	_commit()
 
 
@@ -89,7 +100,7 @@ func add_rep(amount: int) -> void:
 	if amount < 0:
 		push_warning("GameState: add_rep with negative amount")
 		return
-	profile["rep"] = mini(get_rep() + amount, MAX_CASH)
+	profile["rep"] = get_rep() + mini(amount, MAX_CASH - get_rep())
 	_commit()
 
 
@@ -105,6 +116,7 @@ func own_car(car_id: String) -> bool:
 		return false
 	(profile["owned_cars"] as Array).append(car_id)
 	_setups()[car_id] = _default_setup()
+	_goals_update()
 	_commit()
 	return true
 
@@ -116,6 +128,7 @@ func buy_car(car_id: String, price: int) -> bool:
 	profile["cash"] = get_cash() - price
 	(profile["owned_cars"] as Array).append(car_id)
 	_setups()[car_id] = _default_setup()
+	_goals_update()
 	_commit()
 	return true
 
@@ -170,6 +183,7 @@ func upgrade(car_id: String, part: String) -> bool:
 		return false
 	profile["cash"] = get_cash() - cost
 	upgrades[part] = level + 1
+	_goals_update()
 	_commit()
 	return true
 
@@ -178,21 +192,36 @@ func upgrade(car_id: String, part: String) -> bool:
 
 ## Records a finished event and returns the rewards: {cash, rep, stars, new_best}.
 ## Rewards scale with the event's multiplier and stars follow its rule (EventCatalog); other ids use position only.
+## score: the drift score of a drift event (score events take their stars from it); -1 for every other event.
 ## Returns an empty dictionary for a bad event id, time or position.
-func record_result(event_id: String, time_s: float, position: int) -> Dictionary:
+func record_result(event_id: String, time_s: float, position: int, score: float = -1.0) -> Dictionary:
 	# Written as a positive test so NaN (every comparison false) and infinity are rejected too.
 	if event_id.is_empty() or not (time_s > 0.0 and time_s <= MAX_TIME_S) or position < 1:
 		push_warning("GameState: bad result for event '%s'" % event_id)
 		return {}
+	if event_id == FREE_RACE.EVENT_ID:
+		return _record_free(position)
 	var mult: float = EventCatalog.reward_multiplier(event_id)
-	var cash_reward: int = roundi(_reward(REWARD_CASH, position) * mult)
-	var rep_reward: int = roundi(_reward(REWARD_REP, position) * mult)
-	var stars: int = EventCatalog.stars_for(event_id, time_s, position)
+	var stars: int = EventCatalog.stars_for(event_id, time_s, position, score)
+	# A solo time trial or drift session always finishes in position 1. Pay by achieved star tier instead,
+	# using the existing 1st/2nd/3rd reward table, so a slow lap or a low score does not earn the top prize.
+	var by_stars: bool = EventCatalog.is_time_event(event_id) or EventCatalog.is_score_event(event_id)
+	var reward_position: int = (MAX_STARS - stars + 1) if by_stars else position
+	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult)
+	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
 	var career: Dictionary = profile["career"]
-	var rec: Dictionary = career.get(event_id, {"best_time": 0.0, "best_position": 0, "stars": 0})
-	var new_best: bool = float(rec["best_time"]) <= 0.0 or time_s < float(rec["best_time"])
+	var rec: Dictionary = career.get(event_id, {"best_time": 0.0, "best_position": 0, "stars": 0, "best_score": 0.0, "car": ""})
+	# Drift sessions always last the time limit and an early elimination is short: only race mode keeps a best time.
+	var keeps_best: bool = EventCatalog.mode_of(event_id) == RaceConfig.MODE_RACE
+	var new_best: bool = keeps_best and (float(rec["best_time"]) <= 0.0 or time_s < float(rec["best_time"]))
 	if new_best:
 		rec["best_time"] = time_s
+	var new_score: bool = score >= 0.0 and EventCatalog.is_score_event(event_id) and score > float(rec["best_score"])
+	if new_score:
+		rec["best_score"] = minf(score, float(MAX_CASH))
+	# The car of the best result is the one the record screen shows. Keeps the first car until a result improves.
+	if new_best or new_score or str(rec["car"]).is_empty():
+		rec["car"] = get_selected_car()
 	var best_pos: int = int(rec["best_position"])
 	rec["best_position"] = position if best_pos <= 0 else mini(best_pos, position)
 	rec["stars"] = maxi(int(rec["stars"]), stars)
@@ -200,12 +229,117 @@ func record_result(event_id: String, time_s: float, position: int) -> Dictionary
 	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
 	profile["rep"] = mini(get_rep() + rep_reward, MAX_CASH)
 	var stats: Dictionary = profile["stats"]
-	stats["races"] = int(stats["races"]) + 1
-	if position == 1:
-		stats["wins"] = int(stats["wins"]) + 1
-	stats["cash_earned"] = int(stats["cash_earned"]) + cash_reward
+	stats["races"] = mini(int(stats["races"]) + 1, MAX_CASH)
+	if reward_position == 1:
+		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	var fresh: Array[String] = _goals_update()
 	_commit()
-	return {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	var out: Dictionary = {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	if not fresh.is_empty():
+		out["goals"] = fresh  # goals this result completed: the results screen claims them and shows the toast
+	return out
+
+
+## A finished free race: 25% of the base event's cash by place, no rep, no stars, no record, no career stats. Only the
+## free race counter and the goal flags (reverse finish, night win) move. The options come from free_race_ctx.
+func _record_free(position: int) -> Dictionary:
+	var ctx: Dictionary = free_race_ctx
+	var cash_reward: int = FREE_RACE.payout(str(ctx.get("base", "")), position, REWARD_CASH)
+	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
+	var stats: Dictionary = profile["stats"]
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	var g: Dictionary = profile["goals"]
+	g["free_races"] = mini(int(g["free_races"]) + 1, MAX_CASH)
+	var flags: Dictionary = g["flags"]
+	if bool(ctx.get("reverse", false)):
+		flags["reverse"] = true
+	if position == 1 and str(ctx.get("tod", "")) == "night" and str(ctx.get("weather", "")) != "dry":  # night rains unless forced dry
+		flags["night_rain_win"] = true
+	var fresh: Array[String] = _goals_update()
+	_commit()
+	var out: Dictionary = {"cash": cash_reward, "rep": 0, "stars": 0, "new_best": false, "free": true}
+	if not fresh.is_empty():
+		out["goals"] = fresh
+	return out
+
+
+# --- goals --------------------------------------------------------------------
+
+func is_goal_done(id: String) -> bool:
+	return ((profile["goals"] as Dictionary)["done"] as Array).has(id)
+
+
+func goals_done_count() -> int:
+	return ((profile["goals"] as Dictionary)["done"] as Array).size()
+
+
+## (current, target) of a goal for the goals list.
+func goal_progress(id: String) -> Vector2i:
+	return GOALS.progress(id, profile)
+
+
+## Done goals whose cash has not been paid yet.
+func goals_unclaimed() -> Array[String]:
+	var g: Dictionary = profile["goals"]
+	var out: Array[String] = []
+	for id: Variant in g["done"]:
+		if not (g["claimed"] as Array).has(id):
+			out.append(str(id))
+	return out
+
+
+## Pays every done and unclaimed goal. Returns {"ids": Array[String], "cash": int}; nothing is saved when none is due.
+func claim_goals() -> Dictionary:
+	var ids: Array[String] = goals_unclaimed()
+	var total: int = 0
+	for id: String in ids:
+		total += GOALS.reward(id)
+		((profile["goals"] as Dictionary)["claimed"] as Array).append(id)
+	if not ids.is_empty():
+		profile["cash"] = mini(get_cash() + total, MAX_CASH)
+		_commit()
+	return {"ids": ids, "cash": total}
+
+
+## Marks every goal the profile now meets as done and returns the new ids. The caller saves.
+func _goals_update() -> Array[String]:
+	var fresh: Array[String] = GOALS.pending(profile)
+	var done: Array = (profile["goals"] as Dictionary)["done"]
+	for id: String in fresh:
+		done.append(id)
+	return fresh
+
+
+func _default_goals() -> Dictionary:
+	return {"done": [], "claimed": [], "free_races": 0, "flags": {}}
+
+
+## Personal record of an event: best_time, best_position, stars, best_score, car. Empty when never finished.
+func career_record(event_id: String) -> Dictionary:
+	var rec: Variant = (profile["career"] as Dictionary).get(event_id)
+	return (rec as Dictionary).duplicate(true) if rec is Dictionary else {}
+
+
+## True once the first-launch flow ran (or the save predates it). Drives the onboarding screen.
+func is_onboarded() -> bool:
+	return bool(profile["onboarded"])
+
+
+func set_onboarded() -> void:
+	profile["onboarded"] = true
+	_commit()
+
+
+func hints_done() -> bool:
+	return bool(profile["hints_done"])
+
+
+func mark_hints_done() -> void:
+	if hints_done():
+		return
+	profile["hints_done"] = true
+	_commit()
 
 
 ## Best stars earned on an event (0 = never finished).
@@ -218,13 +352,50 @@ func best_time(event_id: String) -> float:
 	return float((profile["career"] as Dictionary).get(event_id, {}).get("best_time", 0.0))
 
 
-## The first event is always open; each later one opens with 1 star or more on the one before.
-## Ids outside the ladder (the dev circuit) are always open.
+## The first event is always open. A started event stays open. Otherwise the event before it must be done: a non-boss
+## race needs a podium (2 stars), a boss race a win. Saves with legacy_unlocks keep the old rule: 1 star.
+## "unlock_after" events (drift and elimination modes) open on the gate's star instead. Ids outside the ladder (the dev
+## circuit) and showcase events are always open.
 func is_event_unlocked(event_id: String) -> bool:
-	if EventCatalog.is_open(event_id):
+	if EventCatalog.is_open(event_id) or event_stars(event_id) >= 1:
 		return true
+	var gate: String = EventCatalog.unlock_gate(event_id)
+	if not gate.is_empty():
+		return event_stars(gate) >= 1
 	var prev: String = EventCatalog.previous_id(event_id)
-	return prev.is_empty() or EventCatalog.is_open(prev) or event_stars(prev) >= 1  # a showcase event does not gate the ladder
+	if prev.is_empty() or EventCatalog.is_open(prev):  # a showcase event does not gate the ladder
+		return true
+	if bool(profile.get("legacy_unlocks", false)):
+		return event_stars(prev) >= 1
+	if EventCatalog.is_boss(prev):
+		return int(career_record(prev).get("best_position", 0)) == 1
+	return event_stars(prev) >= 2
+
+
+## Quick race: a random unlocked race that is not a pursuit run and not exclude_id ("" when there is none).
+func quick_race_id(exclude_id: String) -> String:
+	var pool: Array[String] = []
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if id != exclude_id and not EventCatalog.is_pursuit(id) and is_event_unlocked(id):
+			pool.append(id)
+	return pool.pick_random() if not pool.is_empty() else ""
+
+
+## The player's name on results and standings.
+func get_driver_name() -> String:
+	return str(profile.get("driver_name", DEFAULT_DRIVER_NAME))
+
+
+func set_driver_name(raw: String) -> void:
+	profile["driver_name"] = clean_driver_name(raw)
+	_commit()
+
+
+## Trimmed and capped at DRIVER_NAME_MAX characters; DEFAULT_DRIVER_NAME when nothing is left.
+static func clean_driver_name(raw: Variant) -> String:
+	var s: String = (raw as String).strip_edges().left(DRIVER_NAME_MAX) if raw is String else ""
+	return s if not s.is_empty() else DEFAULT_DRIVER_NAME
 
 
 func total_stars() -> int:
@@ -256,12 +427,16 @@ func save_profile() -> bool:
 	var g_tmp: String = ProjectSettings.globalize_path(tmp_path)
 	var g_bak: String = ProjectSettings.globalize_path(bak_path)
 	if _read_file(save_path) != null:
-		if FileAccess.file_exists(bak_path):
-			DirAccess.remove_absolute(g_bak)
-		if DirAccess.copy_absolute(g_main, g_bak) != OK:
-			push_warning("GameState: backup of %s failed" % save_path)
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(g_main)
+		# Stage the backup without deleting the last known-good backup or primary.
+		var g_bak_tmp: String = g_bak + ".tmp"
+		if DirAccess.dir_exists_absolute(g_bak) or DirAccess.dir_exists_absolute(g_bak_tmp):
+			push_warning("GameState: backup path blocked for %s; saving without a new backup" % save_path)
+		var copied: bool = DirAccess.copy_absolute(g_main, g_bak_tmp) == OK
+		if not copied or _read_file(bak_path + ".tmp") == null or DirAccess.rename_absolute(g_bak_tmp, g_bak) != OK:
+			push_warning("GameState: backup of %s failed; saving without a new backup" % save_path)
+			if FileAccess.file_exists(bak_path + ".tmp"):
+				DirAccess.remove_absolute(g_bak_tmp)
+	# Godot supports replacing an existing file by rename. Do not remove the primary first.
 	var renamed: bool = DirAccess.rename_absolute(g_tmp, g_main) == OK
 	if not renamed:
 		push_error("GameState: cannot move %s into place" % tmp_path)
@@ -302,6 +477,12 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	var out: Dictionary = default_profile()
 	out["cash"] = _as_int(data.get("cash"), STARTER_CASH, 0, MAX_CASH)
 	out["rep"] = _as_int(data.get("rep"), 0, 0, MAX_CASH)
+	# Added with the first-launch flow. A save without these fields was written before it: treat it as onboarded
+	# with the hints already done, so an old player never sees the tutorial. Only a new profile starts with false.
+	out["onboarded"] = data.get("onboarded") if data.get("onboarded") is bool else true
+	out["hints_done"] = data.get("hints_done") if data.get("hints_done") is bool else true
+	out["driver_name"] = clean_driver_name(data.get("driver_name"))
+	out["legacy_unlocks"] = data.get("legacy_unlocks") == true
 
 	var owned: Array = []
 	var raw_owned: Variant = data.get("owned_cars")
@@ -331,8 +512,11 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 					"best_time": _as_float(rec.get("best_time"), 0.0, 0.0, MAX_TIME_S),
 					"best_position": _as_int(rec.get("best_position"), 0, 0, 1000),
 					"stars": _as_int(rec.get("stars"), 0, 0, MAX_STARS),
+					"best_score": _as_float(rec.get("best_score"), 0.0, 0.0, float(MAX_CASH)),
+					"car": _as_car_id(rec.get("car")),
 				}
 	out["career"] = career
+	out["goals"] = _sanitize_goals(data.get("goals"))
 
 	var stats: Dictionary = (out["stats"] as Dictionary)
 	var raw_stats: Variant = data.get("stats")
@@ -340,6 +524,27 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 		for k: String in stats.keys():
 			stats[k] = _as_int(raw_stats.get(k), int(stats[k]), 0, MAX_CASH)
 	out["stats"] = stats
+	return out
+
+
+## Missing or damaged goals block = empty. Only known goal ids survive; claimed is a subset of done.
+func _sanitize_goals(raw: Variant) -> Dictionary:
+	var out: Dictionary = _default_goals()
+	if not (raw is Dictionary):
+		return out
+	var d: Dictionary = raw
+	for key: String in ["done", "claimed"]:
+		var src: Variant = d.get(key)
+		if src is Array:
+			for id: Variant in src:
+				if id is String and not GOALS.find(id).is_empty() and not (out[key] as Array).has(id):
+					(out[key] as Array).append(id)
+	out["claimed"] = (out["claimed"] as Array).filter(func(id: Variant) -> bool: return (out["done"] as Array).has(id))
+	out["free_races"] = _as_int(d.get("free_races"), 0, 0, MAX_CASH)
+	var flags: Variant = d.get("flags")
+	if flags is Dictionary:
+		for k: String in ["reverse", "night_rain_win"]:
+			(out["flags"] as Dictionary)[k] = (flags as Dictionary).get(k) == true
 	return out
 
 
@@ -361,6 +566,31 @@ func _migrate(raw: Dictionary) -> Dictionary:
 			if not data.has("selected_car") or data["selected_car"] == OLD_STARTER_CAR:
 				data["selected_car"] = STARTER_CAR
 		version = 2
+	# Version 3: the Noctra Tayfun leaves the game. Its owners get the starter for free, and its upgrade levels carry over
+	# to the starter when the starter has no saved setup yet. Everything else the player owns stays.
+	if version < 3:
+		var owned3: Variant = data.get("owned_cars")
+		if owned3 is Array and (owned3 as Array).has(RETIRED_CAR):
+			(owned3 as Array).erase(RETIRED_CAR)
+			if not (owned3 as Array).has(STARTER_CAR):
+				(owned3 as Array).append(STARTER_CAR)
+		if data.get("selected_car") == RETIRED_CAR:
+			data["selected_car"] = STARTER_CAR
+		var setups3: Variant = data.get("car_setups")
+		if setups3 is Dictionary and (setups3 as Dictionary).has(RETIRED_CAR) and not (setups3 as Dictionary).has(STARTER_CAR):
+			(setups3 as Dictionary)[STARTER_CAR] = (setups3 as Dictionary)[RETIRED_CAR]
+		version = 3
+	# Version 4: the unlock rule needs skill (podium, boss win). Saves from before it keep the old 1-star rule.
+	if version < 4:
+		data["legacy_unlocks"] = true
+		version = 4
+	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
+	var career_m: Variant = data.get("career")
+	if career_m is Dictionary:
+		for ev: Variant in career_m:
+			var rec_m: Variant = (career_m as Dictionary)[ev]
+			if rec_m is Dictionary and (rec_m as Dictionary).get("car") == RETIRED_CAR:
+				(rec_m as Dictionary)["car"] = STARTER_CAR
 	data["version"] = version
 	return data
 
@@ -393,6 +623,10 @@ func _as_color_html(v: Variant, fallback: String) -> String:
 	if v is String:
 		base = Color.from_string(v, base)
 	return base.to_html(false)
+
+
+func _as_car_id(v: Variant) -> String:
+	return v if v is String and (v as String).length() <= 64 else ""
 
 
 func _as_int(v: Variant, fallback: int, lo: int, hi: int) -> int:

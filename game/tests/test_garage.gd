@@ -51,7 +51,7 @@ func test_scene_instantiates() -> void:
 	await frames(3)
 	check(g.get("car") != null, "garage spawns the car")
 	check(g.get_hud() != null, "garage builds the HUD")
-	check(g.get_probe() != null and g.get_probe().box_projection, "room has a box-projected reflection probe")
+	check(g.get_probe() != null and g.get_probe().box_projection, "studio has a box-projected reflection probe")
 	var lights: Node3D = g.get_node("Lights") as Node3D
 	var omni_spot: int = 0
 	var directional: int = 0
@@ -66,7 +66,12 @@ func test_scene_instantiates() -> void:
 		if n is DirectionalLight3D and (n as DirectionalLight3D).shadow_enabled:
 			shadowed += 1
 	check(directional == 2 and shadowed == 1, "one shadowed key and one shadowless fill, got %d lights, %d shadowed" % [directional, shadowed])
-	check(_mat_named(g.get_node("Room"), "M_Light_Emit") != null, "room fixtures are bound by material name")
+	# STREET EMPIRE (2026-11-28): the workshop room was replaced by the studio set shared with the main menu.
+	check(g.get_node_or_null("Room") == null, "the retired workshop room is not loaded")
+	check(g.find_children("CeilingPanel*", "MeshInstance3D", true, false).size() == 4, "showroom: four ceiling light panels light the paint")
+	check(g.find_child("CityView", true, false) != null, "showroom: the Istanbul skyline behind the glass")
+	check(g.find_child("BrandSign", true, false) is Label3D, "showroom: STREET EMPIRE sign on the wall")
+	check(g.find_child("Turntable", true, false) != null, "studio: the car stands on a turntable")
 	metric("omni_spot_lights", omni_spot)
 	await cleanup([g])
 	_restore(old)
@@ -218,3 +223,23 @@ func test_stats_grow_with_upgrades() -> void:
 		check(float(base[s]) >= 0.0 and float(base[s]) <= 1.0 and float(up[s]) <= 1.0, "%s stays in 0..1" % s)
 	metric("stats_base", base)
 	metric("stats_max", up)
+
+
+func test_tuned_spec_does_not_change_shared_resource() -> void:
+	var spec := CarSpec.new()
+	var base_mass: float = spec.mass_kg
+	var base_force: float = spec.engine_force
+	var base_torque: float = spec.peak_torque_nm
+	var tuned: CarSpec = GarageStats.tuned_spec(spec, {"engine": 2, "tires": 3, "nitro": 1, "weight": 4})
+	check(tuned != spec, "upgrades use a private spec")
+	check(is_equal_approx(tuned.engine_force, base_force * 1.10), "legacy drive force increases")
+	check(is_equal_approx(tuned.peak_torque_nm, base_torque * 1.10), "geared engine torque increases")
+	check(is_equal_approx(tuned.mass_kg, base_mass * 0.92), "weight reduction applies")
+	check(is_equal_approx(tuned.top_speed_kmh, spec.top_speed_kmh + 8.0), "speed cap rises")
+	check(is_equal_approx(tuned.grip_front, spec.grip_front * 1.12), "front grip increases")
+	check(is_equal_approx(tuned.grip_rear, spec.grip_rear * 1.12), "rear grip increases")
+	check(is_equal_approx(tuned.nitro_capacity_s, spec.nitro_capacity_s * 1.10), "nitro capacity increases")
+	check(is_equal_approx(spec.mass_kg, base_mass) and is_equal_approx(spec.peak_torque_nm, base_torque), "base spec unchanged")
+	var clamped: CarSpec = GarageStats.tuned_spec(spec, {"engine": 99, "weight": -3})
+	check(is_equal_approx(clamped.peak_torque_nm, base_torque * 1.25), "engine level capped at five")
+	check(is_equal_approx(clamped.mass_kg, base_mass), "negative level clamped")

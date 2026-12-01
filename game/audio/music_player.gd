@@ -3,9 +3,12 @@ extends Node
 ## Menu / race music with crossfade and a ducking hook. Works as an autoload
 ## (MusicPlayer="*res://audio/music_player.gd" is NOT needed: MusicPlayer.get_instance() creates it).
 ## Usage: MusicPlayer.get_instance().play_race(); .duck(-9.0, 0.15) on a stinger; .unduck(0.6).
+## Race and pursuit play a rotation: each track plays once through, then the next one (never the same twice in a row).
 
 const TRACK_MENU := &"music_menu_loop"
-const TRACK_RACE := &"music_race_loop"
+const TRACK_RACE := &"music_race_loop"  ## the old 60 s race loop; no longer played, kept so release() still drops it
+const RACE_TRACKS := [&"music_race_town", &"music_race_field", &"music_race_next", &"music_race_moon"]
+const PURSUIT_TRACK := &"music_pursuit_battle"
 
 static var _inst: MusicPlayer
 
@@ -17,6 +20,7 @@ var _levels: Array[float] = [0.0, 0.0]
 var _targets: Array[float] = [0.0, 0.0]
 var _rates: Array[float] = [1.0, 1.0]
 var _ids: Array[StringName] = [&"", &""]
+var _rotation: Array = []  ## track ids the finished signal rotates through; empty for a single track
 var _active: int = 0
 var _duck_db: float = 0.0
 var _duck_target_db: float = 0.0
@@ -31,6 +35,7 @@ func _init() -> void:
 		p.bus = AudioLib.BUS_MUSIC
 		p.volume_db = -80.0
 		add_child(p)
+		p.finished.connect(_on_track_finished.bind(p))
 		_players.append(p)
 
 
@@ -38,6 +43,41 @@ func _ready() -> void:
 	AudioLib.ensure_buses()
 	for i: int in 2:
 		_start(i)
+	get_tree().auto_accept_quit = false  # the window X quits through _notification below, after release()
+
+
+## Window close (X, Alt+F4) quits like the Quit button: music is released first, so no stream leaks at exit.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_quit_after_release()
+
+
+## quit_on_close = false lets a test run the release without ending the process.
+var quit_on_close: bool = true
+
+
+func _quit_after_release() -> void:
+	await release()
+	if quit_on_close:
+		get_tree().quit()
+
+
+## Stops and drops both streams before quitting. A playback still running when the tree is freed stays in the
+## AudioServer and shows up as a leaked AudioStreamWAV at exit; it needs a couple of frames to be released.
+func release() -> void:
+	stop(0.0)
+	for p: AudioStreamPlayer in _players:
+		p.stop()
+		p.stream = null
+	for i: int in 2:
+		_levels[i] = 0.0
+		_ids[i] = &""
+	AudioLib._cache.erase(TRACK_MENU)
+	AudioLib._cache.erase(TRACK_RACE)
+	for id: StringName in RACE_TRACKS + [PURSUIT_TRACK]:
+		AudioLib._cache.erase(id)
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 static func get_instance() -> MusicPlayer:
@@ -55,14 +95,46 @@ func play_menu(fade: float = 1.5) -> void:
 	play_track(TRACK_MENU, fade)
 
 
+## A race track from RACE_TRACKS (keeps the current one when it already is a race track).
 func play_race(fade: float = 1.0) -> void:
-	play_track(TRACK_RACE, fade)
+	_set_rotation(RACE_TRACKS, fade)
 
 
-## Crossfade to `id`. No-op when it already plays. fade <= 0 switches instantly.
+## The pursuit track; it restarts itself when it ends.
+func play_pursuit(fade: float = 0.8) -> void:
+	_set_rotation([PURSUIT_TRACK], fade)
+
+
+func _set_rotation(pool: Array, fade: float) -> void:
+	_rotation = pool
+	if pool.has(current_track()):
+		return
+	_crossfade(_pick(pool, _ids[_active]), fade)
+
+
+## Crossfade to `id`. No-op when it already plays. fade <= 0 switches instantly. Leaves any rotation.
 func play_track(id: StringName, fade: float = 1.5, restart: bool = false) -> void:
+	_rotation = []
 	if id == _ids[_active] and _targets[_active] > 0.0 and not restart:
 		return
+	_crossfade(id, fade)
+
+
+func _pick(pool: Array, avoid: StringName) -> StringName:
+	var choices: Array = pool.filter(func(id: Variant) -> bool: return id != avoid)
+	if choices.is_empty():
+		choices = pool
+	return choices.pick_random()
+
+
+## A rotation track ended on the audible player: start the next one. Stopped or fading-out players do nothing.
+func _on_track_finished(p: AudioStreamPlayer) -> void:
+	if _rotation.is_empty() or p != _players[_active] or _targets[_active] <= 0.0:
+		return
+	_crossfade(_pick(_rotation, _ids[_active]), 1.0)
+
+
+func _crossfade(id: StringName, fade: float) -> void:
 	var old: int = _active
 	var nw: int = 1 - _active
 	_targets[old] = 0.0

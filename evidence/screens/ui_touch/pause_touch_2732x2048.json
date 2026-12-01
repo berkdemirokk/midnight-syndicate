@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2732,
+    2048
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.02,
+  "name": "pause_touch_2732x2048",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 96,
+    "draw_calls_min": 96,
+    "driver": "vulkan",
+    "fps": 1494.992,
+    "frame_ms_avg": 0.669,
+    "frame_ms_p95": 0.685,
+    "frame_ms_p99": 0.695,
+    "frames": 60,
+    "objects": 8437,
+    "os": "Windows",
+    "primitives": 10184,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 99.915,
+    "viewport_size": [
+      2732,
+      2048
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ui_touch/pause_touch_2732x2048.png",
+  "preset": "high",
+  "scenario": "ui_touch"
+}

@@ -1,29 +1,30 @@
 class_name RaceHUD
 extends CanvasLayer
 ## Race HUD. Reads ArcadeCar and RaceManager state and reacts to race signals; it never drives race logic.
-## Layout (heading up, reference style): top left position and leaderboard of four rows around the player; top centre
-## lap progress strip with the track name and length; top right completion and race clock; bottom left round minimap;
-## bottom right round tachometer, speed, gear and a round nitro button.
+## Broadcast layout (heading up): top left position and a four-row standings card around the player (red edge on
+## the player's row); top centre a thin lap strip with the track name and length as a tracked caption; top right
+## lap, race clock and completion; bottom left round minimap; bottom right tachometer with the speed, a gear box,
+## and a segmented round nitro gauge. Popups sit in the centre column on graphite plates with a red edge.
 ## Every displayed string is cached in _shown, so a text is reshaped only when its value changes.
 ## get_readout() returns that cache for tests and captures.
 ## Draw cost: the whole HUD is painted from one canvas item (_paint) in four passes (rects, lines, dots, text) so
-## Godot batches each pass into a few draw calls. Text is HudText, not Label: see hud_text.gd. Budget: <= 24 draws.
+## Godot batches each pass into a few draw calls. Text is HudText, not Label: see hud_text.gd. Budget: <= 30 draws.
 
-const VIOLET: Color = Color(0.706, 0.361, 1.0)  ## #B45CFF, the accent; CYAN is the secondary colour
-const GEAR_RING_COL: Color = Color(0.06, 0.43, 0.49)  ## BORDER pre-blended (translucent chords bead)
 const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whose track has no length
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
 
-## Three pixel sizes only: every size is one more draw call per pass, so the whole HUD uses 80, 40 and 20.
-const BIG_PX: int = 80  ## position, speed, countdown
-const MID_PX: int = 40  ## completion, clock, gear, popups, position total
-const SMALL_PX: int = 20  ## leaderboard, track line, scale numbers, labels
+## Four pixel sizes: every size is one more draw call per pass. Speed and position are the two display sizes.
+const SPEED_BIG_PX: int = 92  ## speed: the largest HUD element, sized so three digits clear the tick numbers
+const BIG_PX: int = 92  ## position, countdown
+const MID_PX: int = 40  ## completion, clock, lap value, gear, popups, position total
+const SMALL_PX: int = 20  ## leaderboard, track line, captions, scale numbers
 const POS_PX: int = BIG_PX
 const POS_TOTAL_PX: int = MID_PX
-const PCT_PX: int = MID_PX
+const PCT_PX: int = SMALL_PX
 const CLOCK_PX: int = MID_PX
 const ROW_PX: int = SMALL_PX
-const SPEED_PX: int = BIG_PX
+const SPEED_PX: int = SPEED_BIG_PX
+const SPEED_LIFT_PX: float = 22.0  ## speed digits sit this far above the tachometer centre, the unit caption below
 const GEAR_PX: int = MID_PX
 const DRIFT_PX: int = MID_PX
 const BANK_PX: int = MID_PX
@@ -42,24 +43,32 @@ const LB_W: float = 300.0
 const LB_PAD_X: float = 12.0
 const LB_NAME_X: float = 56.0
 const LB_NAME_CHARS: int = 12
+const EDGE_PX: float = 4.0  ## red edge on the player row, popups and the gear box (MSTheme.edged weight)
 
 const STRIP_W: float = 520.0
-const STRIP_H: float = 6.0
+const STRIP_H: float = 4.0
 const STRIP_Y: float = 14.0
-const STRIP_MARK_PX: float = 7.0
+const STRIP_MARK_PX: float = 6.0
+const STRIP_CHECKS: Array[float] = [0.25, 0.5, 0.75]  ## checkpoint ticks on the lap strip
 const CENTRE_TOP_PX: float = 84.0
+const PURSUIT_RESERVE_PX: float = 84.0  ## room for PursuitHud's heat and goal lines (group "pursuit_hud") above the popups
+static var STRIP_TRACK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.2)
+static var STRIP_TICK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.5)
 
 const MM_R: float = 116.0  ## minimap radius
 const MM_PAD: float = 16.0
 
 const TACH_R: float = 124.0  ## arc radius of the tachometer
-const TACH_ARC_W: float = 12.0
+const TACH_ARC_W: float = 6.0  ## thin arc: the speed is the element, the arc is the scale
 const TACH_PLATE_R: float = 150.0
 const TACH_OFF_X: float = 300.0  ## centre of the tachometer, from the right and bottom edge
 const TACH_OFF_Y: float = 186.0
-const TACH_NUM_R: float = 88.0  ## radius of the 0..8 scale numbers
+const TACH_NUM_R: float = 138.0  ## radius of the 0..8 scale numbers: outside the arc (124), inside the plate (150)
 const GEAR_R: float = 28.0
-const GEAR_DY: float = 74.0  ## gear ring below the tachometer centre, in the gap of the arc
+const GEAR_BOX_W: float = 64.0
+const GEAR_BOX_H: float = 52.0
+const GEAR_EDGE_PX: float = 4.0
+const GEAR_DY: float = 104.0  ## gear box below the tachometer centre, in the gap of the arc, clear of the caption
 const NITRO_R: float = 50.0
 const NITRO_OFF_X: float = 84.0
 const NITRO_OFF_Y: float = 150.0
@@ -76,10 +85,11 @@ const WRONG_MIN_KMH: float = 20.0
 const WRONG_MAX_STEP: float = 0.5  ## larger progress jumps are a lap wrap, not a reversal
 const WRONG_BLINK_HZ: float = 3.0
 const REVERSE_MS: float = 0.5
-const PANEL_SKEW: float = MSTheme.SKEW_RATIO * 0.5  ## same shear as MSTheme.box()
 const PLATE_PAD: float = 14.0  ## backing plates under every cluster: HUD text stays readable on bright signage
 const PHONE_HUD_SCALE: float = 1.4  ## 20 px labels are about 6 pt on an iPhone at the 1080 px base: scale the whole frame
 const POPUP_PAD_X: float = 24.0
+const OUT_SHOW_S: float = 2.5  ## elimination: the "out" line stays this long after a car leaves the race
+const ELIM_SHOW_S: float = 15.0  ## elimination: the countdown to the next car out shows inside this many seconds
 
 
 ## The single canvas item the HUD paints into.
@@ -96,6 +106,7 @@ var _race: RaceManager = null
 var _track: Node3D = null
 var _cars: Array[ArcadeCar] = []  ## every car in the race, player included
 var _rivals: Array[ArcadeCar] = []
+var _online_rows: Array = []  ## online race: the server's live order, rows of {car, name, place, distance}; empty offline
 var _connections: Array = []  ## [Signal, Callable] pairs made by bind()
 var _shown: Dictionary = {}
 var _pulse_t: float = 0.0
@@ -122,6 +133,7 @@ var _lb_name: Array[HudText] = []
 var _lb_gap: Array[HudText] = []
 var _pct: HudText
 var _clock: HudText
+var _lap_cap: HudText  ## "LAP" caption, empty when the mode has no laps
 var _lap_val: HudText
 var _track_label: HudText
 var _speed_label: HudText
@@ -131,10 +143,17 @@ var _tach_nums: Array[HudText] = []
 var _north: HudText
 var _nitro_label: HudText
 var _countdown: HudText
-var _drift_label: HudText
+var _drift_cap: HudText  ## "DRIFT" caption on the left of the drift score
+var _drift_label: HudText  ## drift score, Anton slant
 var _bank_label: HudText
+var _mode_label: HudText  ## drift score and chain, or cars left
+var _out_label: HudText  ## elimination: the car that just went out
+var _elim_label: HudText  ## elimination: seconds until the last car is out
+var _out_t: float = 0.0
 var _wrong_label: HudText
 var _finish_label: HudText
+var _best_label: HudText  ## best lap of the player, top right
+var _delta_label: HudText  ## live delta to the best lap: green ahead, red behind
 
 
 func _ready() -> void:
@@ -185,30 +204,37 @@ func _text(kind: String, px: int, col: Color, initial: String) -> HudText:
 
 
 func _build_texts() -> void:
-	_pos_num = _text("slant", POS_PX, MSTheme.TEXT, "1")
-	_pos_total = _text("digits", POS_TOTAL_PX, MSTheme.MUTED, "/ 1")
+	_pos_num = _text("display", POS_PX, MSTheme.PEARL, "1")
+	_pos_total = _text("display", POS_TOTAL_PX, MSTheme.TITANIUM, "/ 1")
 	for i: int in LB_ROWS:
-		_lb_place.append(_text("digits", ROW_PX, MSTheme.TEXT, ""))
-		_lb_name.append(_text("digits", ROW_PX, MSTheme.TEXT, ""))
-		_lb_gap.append(_text("digits", ROW_PX, MSTheme.MUTED, ""))
-	_pct = _text("digits", PCT_PX, MSTheme.TEXT, "% 0")
-	_clock = _text("digits", CLOCK_PX, MSTheme.TEXT, I18n.t("hud.no_time"))
-	_lap_val = _text("digits", ROW_PX, MSTheme.MUTED, "1 / 1")
-	_track_label = _text("digits", ROW_PX, MSTheme.TEXT, "")
-	_speed_label = _text("digits", SPEED_PX, MSTheme.TEXT, "0")
-	_unit_label = _text("digits", ROW_PX, MSTheme.MUTED, I18n.t("hud.kmh"))
-	_gear_label = _text("digits", GEAR_PX, MSTheme.CYAN, "N")
+		_lb_place.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
+		_lb_name.append(_text("bold", ROW_PX, MSTheme.TITANIUM, ""))
+		_lb_gap.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
+	_pct = _text("tracked", PCT_PX, MSTheme.STEEL, "% 0")
+	_clock = _text("digits", CLOCK_PX, MSTheme.PEARL, I18n.t("hud.no_time"))
+	_lap_cap = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.lap"))
+	_lap_val = _text("display", MID_PX, MSTheme.PEARL, "1 / 1")
+	_best_label = _text("tracked", ROW_PX, MSTheme.STEEL, "")
+	_delta_label = _text("digits", ROW_PX, MSTheme.PEARL, "")
+	_track_label = _text("tracked", ROW_PX, MSTheme.TITANIUM, "")
+	_speed_label = _text("display", SPEED_PX, MSTheme.PEARL, "0")
+	_unit_label = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.kmh").to_upper())
+	_gear_label = _text("display", GEAR_PX, MSTheme.PEARL, "N")
 	for i: int in 9:
-		_tach_nums.append(_text("digits", SMALL_PX, MSTheme.MUTED, str(i)))
-	_north = _text("digits", SMALL_PX, MSTheme.MUTED, "N")
-	_nitro_label = _text("digits", ROW_PX, MSTheme.CYAN, I18n.t("hud.nitro"))
-	_drift_label = _text("digits", DRIFT_PX, MSTheme.CYAN, "")
-	_bank_label = _text("digits", BANK_PX, MSTheme.MAGENTA, "")
-	_wrong_label = _text("digits", WRONG_PX, MSTheme.DANGER, I18n.t("hud.wrong_way"))
-	_finish_label = _text("digits", FINISH_PX, MSTheme.TEXT, I18n.t("hud.finished"))
-	_countdown = _text("digits", COUNTDOWN_PX, MSTheme.TEXT, "")
+		_tach_nums.append(_text("digits", SMALL_PX, MSTheme.STEEL, str(i)))
+	_north = _text("digits", SMALL_PX, MSTheme.STEEL, "N")
+	_nitro_label = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.nitro"))
+	_drift_cap = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.drift"))
+	_drift_label = _text("slant", DRIFT_PX, MSTheme.PEARL, "")
+	_bank_label = _text("digits", BANK_PX, MSTheme.PEARL, "")
+	_mode_label = _text("digits", MID_PX, MSTheme.TITANIUM, "")
+	_out_label = _text("display", FINISH_PX, MSTheme.DANGER, "")
+	_elim_label = _text("display", MID_PX, MSTheme.GOLD, "")
+	_wrong_label = _text("display", WRONG_PX, MSTheme.DANGER, I18n.t("hud.wrong_way"))
+	_finish_label = _text("display", FINISH_PX, MSTheme.PEARL, I18n.t("hud.finished"))
+	_countdown = _text("display", COUNTDOWN_PX, MSTheme.PEARL, "")
 	_countdown.scale = COUNTDOWN_BASE
-	for t: HudText in [_drift_label, _bank_label, _wrong_label, _finish_label, _countdown]:
+	for t: HudText in [_drift_cap, _drift_label, _bank_label, _wrong_label, _finish_label, _mode_label, _out_label, _elim_label, _countdown]:
 		t.visible = false
 	_texts.sort_custom(func(a: HudText, b: HudText) -> bool: return a.size_px < b.size_px)
 
@@ -229,7 +255,7 @@ func _paint(c: Control) -> void:
 	var sz: Vector2 = c.size
 	var pad: float = float(MSTheme.GRID_PX)
 
-	# Top left: big position, then the leaderboard window around the player.
+	# Top left: big position, then the standings card around the player.
 	_pos_total.pos = Vector2(_pos_num.width() + pad * 0.5, _pos_num.height() - _pos_total.height() - pad)
 	var lb_top: float = _pos_num.height() + pad * 0.5
 	var tl_w: float = maxf(_pos_num.width() + pad * 0.5 + _pos_total.width(), LB_W)
@@ -241,30 +267,35 @@ func _paint(c: Control) -> void:
 	var tl_plate: Rect2 = Rect2(-PLATE_PAD, -PLATE_PAD * 0.5, tl_w + PLATE_PAD * 2.0,
 		lb_top + float(LB_ROWS) * LB_ROW_H + PLATE_PAD * 0.5)
 
-	# Top centre: lap strip with the track name and length under it.
+	# Top centre: lap strip, track name and length as a caption under it. No box: a small plate under the caption only.
 	var strip_l: float = sz.x * 0.5 - STRIP_W * 0.5
 	_track_label.pos = Vector2(sz.x * 0.5 - _track_label.width() * 0.5, STRIP_Y + STRIP_H + pad)
-	var strip_plate: Rect2 = Rect2(strip_l - PLATE_PAD, STRIP_Y - PLATE_PAD * 0.5, STRIP_W + PLATE_PAD * 2.0,
-		_track_label.pos.y + _track_label.height() - STRIP_Y + PLATE_PAD)
+	var track_plate: Rect2 = Rect2(_track_label.pos.x - PLATE_PAD, _track_label.pos.y - PLATE_PAD * 0.5,
+		_track_label.width() + PLATE_PAD * 2.0, _track_label.height() + PLATE_PAD)
 
-	# Top right: completion, race clock, lap.
-	_pct.pos = Vector2(sz.x - _pct.width(), 0.0)
-	_clock.pos = Vector2(sz.x - _clock.width(), _pct.height() - pad * 0.5)
-	_lap_val.pos = Vector2(sz.x - _lap_val.width(), _clock.pos.y + _clock.height())
-	var tr_w: float = maxf(_pct.width(), maxf(_clock.width(), _lap_val.width()))
-	var tr_plate: Rect2 = Rect2(sz.x - tr_w - PLATE_PAD * 1.5, -PLATE_PAD * 0.5, tr_w + PLATE_PAD * 2.5,
-		_lap_val.pos.y + _lap_val.height() + PLATE_PAD * 0.5)
+	# Top right: lap caption and value, race clock, completion. Empty lines (a timed drift has no laps) take no room.
+	var tr_items: Array[HudText] = [_lap_cap, _lap_val, _clock, _pct, _best_label, _delta_label]
+	var tr_w: float = 0.0
+	var ry: float = 0.0
+	for t: HudText in tr_items:
+		if t.text == "":
+			continue
+		t.pos = Vector2(sz.x - t.width(), ry)
+		tr_w = maxf(tr_w, t.width())
+		ry += t.height()
+	var tr_plate: Rect2 = Rect2(sz.x - tr_w - PLATE_PAD * 1.5, -PLATE_PAD * 0.5, tr_w + PLATE_PAD * 2.5, ry + PLATE_PAD)
 
 	# Bottom left: round minimap, N marker on the rim.
 	var mm_c: Vector2 = Vector2(MM_PAD + MM_R, sz.y - MM_PAD - MM_R)
 	var nd: Vector2 = _minimap.north_dir()
 	_north.pos = mm_c + nd * (MM_R - 18.0) - Vector2(_north.width(), _north.height()) * 0.5
 
-	# Bottom right: tachometer, speed, gear ring, nitro button.
+	# Bottom right: tachometer, speed, gear box, nitro button.
 	var tc: Vector2 = Vector2(sz.x - TACH_OFF_X, sz.y - TACH_OFF_Y)
-	_speed_label.pos = tc - Vector2(_speed_label.width(), _speed_label.height()) * 0.5 + Vector2(0.0, -22.0)
-	_unit_label.pos = Vector2(tc.x - _unit_label.width() * 0.5, tc.y + 24.0)
+	_speed_label.pos = tc - Vector2(_speed_label.width(), _speed_label.height()) * 0.5 + Vector2(0.0, -SPEED_LIFT_PX)
+	_unit_label.pos = Vector2(tc.x - _unit_label.width() * 0.5, tc.y + 36.0)
 	var gear_c: Vector2 = tc + Vector2(0.0, GEAR_DY)
+	var gear_box := Rect2(gear_c - Vector2(GEAR_BOX_W, GEAR_BOX_H) * 0.5, Vector2(GEAR_BOX_W, GEAR_BOX_H))
 	_gear_label.pos = gear_c - Vector2(_gear_label.width(), _gear_label.height()) * 0.5
 	for i: int in _tach_nums.size():
 		var a: float = deg_to_rad(_speedo.start_deg + _speedo.sweep_deg * float(i) / float(_tach_nums.size() - 1))
@@ -273,45 +304,70 @@ func _paint(c: Control) -> void:
 	var nc: Vector2 = Vector2(sz.x - NITRO_OFF_X, sz.y - NITRO_OFF_Y)
 	_nitro_label.pos = Vector2(nc.x - _nitro_label.width() * 0.5, nc.y + NITRO_R + 16.0)
 
-	# Centre column: drift popup, bank flash, wrong-way and finish text stack under the top strip.
-	var cy: float = CENTRE_TOP_PX
-	for t: HudText in [_drift_label, _bank_label, _wrong_label, _finish_label]:
-		if t.visible:
+	# Centre column: mode line, drift, out, bank, wrong-way and finish, stacked under the top strip on graphite plates.
+	# A plate's edge is red for a notification, DANGER for wrong way and out, none for the persistent mode line.
+	var cy: float = CENTRE_TOP_PX + (PURSUIT_RESERVE_PX if is_inside_tree() and get_tree().get_first_node_in_group("pursuit_hud") != null else 0.0)
+	var popups: Array[Dictionary] = []
+	for t: HudText in [_mode_label, _elim_label, _drift_label, _out_label, _bank_label, _wrong_label, _finish_label]:
+		if not t.visible:
+			continue
+		var edge: Color = MSTheme.RED
+		if t == _mode_label:
+			edge = Color(0.0, 0.0, 0.0, 0.0)
+		elif t == _elim_label:
+			edge = MSTheme.GOLD
+		elif t == _out_label or t == _wrong_label:
+			edge = MSTheme.DANGER
+		if t == _drift_label:
+			var group_w: float = _drift_cap.width() + pad + t.width()
+			var x0: float = (sz.x - group_w) * 0.5
+			_drift_cap.pos = Vector2(x0, cy + (t.height() - _drift_cap.height()) * 0.5)
+			t.pos = Vector2(x0 + _drift_cap.width() + pad, cy)
+			popups.append({"rect": Rect2(x0 - POPUP_PAD_X, cy, group_w + POPUP_PAD_X * 2.0, t.height()), "edge": edge, "alpha": t.modulate.a})
+		else:
 			t.pos = Vector2((sz.x - t.width()) * 0.5, cy)
-			cy += t.height() + pad * 2.0
+			popups.append({"rect": Rect2(t.pos.x - POPUP_PAD_X, t.pos.y, t.width() + POPUP_PAD_X * 2.0, t.height()), "edge": edge, "alpha": t.modulate.a})
+		cy += t.height() + pad * 2.0
 	_countdown.pos = (sz - Vector2(_countdown.width(), _countdown.height())) * 0.5
 	_countdown.pivot = sz * 0.5
 
 	# Pass 1: rects.
 	_paint_scrim(c)
-	_paint_skew_fill(c, tl_plate, MSTheme.PLATE_BG)
-	_paint_skew_fill(c, strip_plate, MSTheme.PLATE_BG)
-	_paint_skew_fill(c, tr_plate, MSTheme.PLATE_BG)
+	_paint_chamfer(c, tl_plate, MSTheme.PLATE_BG)
+	_paint_chamfer(c, track_plate, MSTheme.PLATE_BG)
+	_paint_chamfer(c, tr_plate, MSTheme.PLATE_BG)
 	if _me_row >= 0:
 		var y: float = lb_top + float(_me_row) * LB_ROW_H
-		_paint_skew_fill(c, Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.tint(VIOLET, 0.9))
-	for t: HudText in [_drift_label, _bank_label, _wrong_label, _finish_label]:
-		if t.visible and t.text != "":
-			_paint_skew_fill(c, Rect2(t.pos.x - POPUP_PAD_X, t.pos.y, t.width() + POPUP_PAD_X * 2.0, t.height()),
-				MSTheme.tint(MSTheme.PLATE_BG, MSTheme.PLATE_BG.a * t.modulate.a))
+		c.draw_rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.GRAPHITE_3)
+		c.draw_rect(Rect2(0.0, y, EDGE_PX, LB_ROW_H - 4.0), MSTheme.RED)
+	for p: Dictionary in popups:
+		var r: Rect2 = p["rect"]
+		var a_mod: float = p["alpha"]
+		_paint_chamfer(c, r, MSTheme.tint(MSTheme.PLATE_BG, MSTheme.PLATE_BG.a * a_mod))
+		var edge_col: Color = p["edge"]
+		if edge_col.a > 0.0:
+			c.draw_rect(Rect2(r.position.x, r.position.y, EDGE_PX, r.size.y), MSTheme.tint(edge_col, a_mod))
 	var strip: Rect2 = Rect2(strip_l, STRIP_Y, STRIP_W, STRIP_H)
-	c.draw_rect(strip, MSTheme.tint(MSTheme.TEXT, 0.2))
-	c.draw_rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), VIOLET)
+	c.draw_rect(strip, STRIP_TRACK_COL)
+	c.draw_rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.RED)
+	for f: float in STRIP_CHECKS:
+		c.draw_rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 3.0, 2.0, STRIP_H + 6.0), STRIP_TICK_COL)
 	for r: ArcadeCar in _rivals:
 		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
 		c.draw_rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
-			MSTheme.tint(MSTheme.TEXT, 0.6))
+			MSTheme.tint(MSTheme.PEARL, 0.6))
 	c.draw_circle(tc, TACH_PLATE_R, MSTheme.PLATE_BG)
+	_paint_chamfer(c, gear_box, MSTheme.GRAPHITE_2)
+	c.draw_rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED)
 	_minimap.paint_rects(c, mm_c)
 	_nitro.paint_rects(c, nc)
 	# Pass 2: lines.
 	_speedo.paint_lines(c, tc)
-	c.draw_multiline(SpeedGauge.ring_segments(gear_c, GEAR_R, 0.0, TAU, 32), GEAR_RING_COL, 2.0, true)
 	_minimap.paint_lines(c, mm_c)
 	_nitro.paint_lines(c, nc)
 	# Pass 3: dots.
 	_minimap.paint_dots(c, mm_c)
-	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.TEXT)
+	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.PEARL)
 	# Pass 4: text, outlines first.
 	HudText.paint(c, _texts)
 
@@ -329,11 +385,15 @@ func _paint_scrim(c: Control) -> void:
 		c.draw_rect(Rect2(left, top + float(i * SCRIM_STEP_PX), _root.size.x / k, float(SCRIM_STEP_PX)), Color(0.0, 0.0, 0.0, a))
 
 
-## Panel fill sheared like MSTheme.box(): a skewed rect keeps the rect batch (a quad polygon measured 6 draws more).
-func _paint_skew_fill(c: CanvasItem, r: Rect2, col: Color = MSTheme.PANEL_BG) -> void:
-	c.draw_set_transform_matrix(Transform2D(Vector2(1.0, 0.0), Vector2(PANEL_SKEW, 1.0), Vector2(-PANEL_SKEW * (r.position.y + r.size.y * 0.5), 0.0)))
-	c.draw_rect(r, col)
-	c.draw_set_transform_matrix(Transform2D.IDENTITY)
+## Panel fill with the MSTheme.box() chamfer: top-right and bottom-left corners cut. One polygon per panel.
+func _paint_chamfer(c: CanvasItem, r: Rect2, col: Color = MSTheme.PANEL_BG) -> void:
+	var ch: float = minf(float(MSTheme.CHAMFER_PX), minf(r.size.x, r.size.y) * 0.5)
+	var x0: float = r.position.x
+	var y0: float = r.position.y
+	var x1: float = r.end.x
+	var y1: float = r.end.y
+	c.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1 - ch, y0), Vector2(x1, y0 + ch),
+		Vector2(x1, y1), Vector2(x0 + ch, y1), Vector2(x0, y1 - ch)]), col)
 
 
 ## Connects to one car and one race. Earlier bindings are dropped first.
@@ -354,6 +414,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 		_connect(race.race_started, _on_race_started)
 		_connect(race.position_changed, _on_position_changed)
 		_connect(race.race_finished, _on_race_finished)
+		_connect(race.car_eliminated, _on_car_eliminated)
 	_cars = _all_cars()
 	_rivals.clear()
 	for c: ArcadeCar in _cars:
@@ -420,6 +481,8 @@ func _track_length() -> float:
 
 ## Race standings in place order. Without a set-up race, the cars ordered by lap progress.
 func _standings() -> Array:
+	if not _online_rows.is_empty():
+		return _online_rows
 	var rows: Array = []
 	if _race == null:
 		return rows
@@ -465,6 +528,7 @@ func _process(delta: float) -> void:
 	_refresh_speed()
 	_nitro.set_state(_car.nitro_amount, _car.nitro_active, _pulse_t)
 	_refresh_drift()
+	_refresh_mode(delta)
 	if _race != null:
 		_refresh_race()
 		_refresh_minimap()
@@ -507,26 +571,75 @@ func _refresh_race() -> void:
 	var laps_total: int = maxi(_race.total_laps, 1)
 	var lap_p: float = _race.get_lap_progress(_car)
 	_strip_p = fposmod(lap_p, 1.0)
+	var timed: bool = _race.mode == RaceConfig.MODE_DRIFT
 	var lap_changed: bool = _int_changed("lap", lap)
 	var laps_changed: bool = _int_changed("laps_total", laps_total)
 	if lap_changed or laps_changed:
-		_set_text("lap", _lap_val, I18n.t("hud.lap_of") % [lap, laps_total])
+		# A timed drift session has no laps: its clock and percent count the time limit instead.
+		_set_text("lap", _lap_val, "" if timed else I18n.t("hud.lap_of") % [lap, laps_total])
+		_set_text("lap_cap", _lap_cap, "" if timed else I18n.t("hud.lap"))
 	var pct: int = clampi(roundi((float(lap - 1) + lap_p) / float(laps_total) * 100.0), 0, 100)
+	var clock_s: float = _race.race_time
+	if timed:
+		clock_s = maxf(_race.time_limit_s - _race.race_time, 0.0)
+		pct = clampi(roundi(_race.race_time / maxf(_race.time_limit_s, 0.1) * 100.0), 0, 100)
 	if _int_changed("pct", pct):
 		_set_text("pct", _pct, I18n.t("hud.percent") % pct)
-	if _int_changed("time", _centis(_race.race_time)):
-		_set_text("time", _clock, fmt_time(_race.race_time))
-	var total: int = _race.get_car_count()
+	if _int_changed("time", _centis(clock_s)):
+		_set_text("time", _clock, fmt_time(clock_s))
+	var total: int = _online_rows.size() if not _online_rows.is_empty() else _race.get_car_count()
 	if _int_changed("car_count", total):
 		_set_text("position_total", _pos_total, I18n.t("hud.of") % total)
+	_refresh_lap_delta(timed)
 	_refresh_position()
 	_refresh_leaderboard()
 
 
+## Best lap, and the live delta to it: elapsed time minus the best lap's time at the same progress. Green is ahead.
+func _refresh_lap_delta(timed: bool) -> void:
+	var best: float = _race.get_best_lap_time(_car)
+	var elapsed: float = _race.get_current_lap_time(_car)
+	var best_text: String = ""
+	if not timed:
+		best_text = "%s  %s" % [I18n.t("hud.best"), fmt_time(best) if best > 0.0 else I18n.t("hud.no_time")]
+	_set_text("best", _best_label, best_text)
+	var delta_text: String = ""
+	var delta_col: Color = MSTheme.TEXT
+	if not timed and best > 0.0 and elapsed > 0.0:
+		var d: float = lap_delta(elapsed, best, _race.get_lap_progress(_car))  # already clamped 0..1: no wrap at the line
+		delta_text = fmt_delta(d)
+		delta_col = MSTheme.GOOD if d < 0.0 else MSTheme.DANGER
+	_delta_label.color = delta_col
+	_set_text("delta", _delta_label, delta_text)
+
+
+## Seconds ahead (negative) or behind (positive) the best lap at this lap progress (0..1 within the lap).
+static func lap_delta(elapsed_s: float, best_s: float, lap_progress: float) -> float:
+	return elapsed_s - best_s * clampf(lap_progress, 0.0, 1.0)
+
+
+## Signed, two decimals: "-0.18", "+0.42".
+static func fmt_delta(d: float) -> String:
+	return "%s%.2f" % ["-" if d < 0.0 else "+", absf(d)]
+
+
 func _refresh_position() -> void:
-	var pos: int = _race.get_position(_car)
+	var pos: int = _online_place() if not _online_rows.is_empty() else _race.get_position(_car)
 	if _int_changed("position", pos):
 		_set_text("position", _pos_num, str(pos))
+
+
+## Place of the player in the online order (the race only knows the local car online).
+func _online_place() -> int:
+	for row: Dictionary in _online_rows:
+		if row["car"] == _car:
+			return int(row["place"])
+	return _race.get_position(_car)
+
+
+## Online race: the server's live order replaces the race's own standings, which hold only the local car.
+func set_online_rows(rows: Array) -> void:
+	_online_rows = rows
 
 
 ## Four rows around the player: the window starts one place above the player, or at the top of the order.
@@ -557,8 +670,13 @@ func _refresh_leaderboard() -> void:
 		var shown_name: String = I18n.t("hud.you") if mine else str(row["name"])
 		_lb_place[i].set_text(str(int(row["place"])))
 		_lb_name[i].set_text(shown_name.left(LB_NAME_CHARS))
-		_lb_gap[i].set_text("0.00" if mine else _gap_text(float(row["distance"]) - my_d, v))
-		_lb_gap[i].color = MSTheme.TEXT if mine else MSTheme.MUTED
+		var out: bool = _race != null and _race.is_eliminated(row["car"] as ArcadeCar)
+		_lb_gap[i].set_text(I18n.t("hud.out_tag") if out else "0.00" if mine else _gap_text(float(row["distance"]) - my_d, v))
+		# The player row is pearl; rivals are titanium; an eliminated row reads in DANGER.
+		var row_col: Color = MSTheme.PEARL if mine else MSTheme.TITANIUM
+		_lb_place[i].color = row_col
+		_lb_name[i].color = row_col
+		_lb_gap[i].color = MSTheme.DANGER if out else row_col
 
 
 ## Gap in seconds from the player. A row ahead (more distance) reads "-", a row behind reads "+".
@@ -573,15 +691,75 @@ func _refresh_minimap() -> void:
 	_minimap.set_forward(Vector2(fwd.x, fwd.z))
 	_minimap.set_dot(0, _race.get_lap_progress(_car), true)
 	for i: int in _rivals.size():
-		_minimap.set_dot(i + 1, _race.get_lap_progress(_rivals[i]), false)
+		# An eliminated car is frozen on the track: hide its dot rather than leave it stuck there.
+		var out: bool = _race.is_eliminated(_rivals[i])
+		_minimap.set_dot(i + 1, _race.get_lap_progress(_rivals[i]), false, not out)
+
+
+## Drift: the banked score and the running chain. Elimination: cars left, and the car that just went out.
+func _refresh_mode(delta: float) -> void:
+	var mode: String = _race.mode if _race != null else RaceConfig.MODE_RACE
+	if mode == RaceConfig.MODE_DRIFT:
+		var text: String = "%s  %s" % [I18n.t("mode.drift"), group_int(int(_race.drift_score_now()))]
+		if _car.is_drifting:
+			text += "  ·  %s +%s" % [I18n.t("hud.chain"), group_int(int(_car.drift_score))]
+		_set_text("mode", _mode_label, text)
+		_mode_label.visible = true
+	elif mode == RaceConfig.MODE_ELIMINATION:
+		_set_text("mode", _mode_label, I18n.t("hud.cars_left") % [_race.active_count(), _race.get_car_count()])
+		_mode_label.visible = true
+		_refresh_elim_eta()
+	else:
+		_mode_label.visible = false
+		_elim_label.visible = false
+	_out_t = maxf(_out_t - delta, 0.0)
+	_out_label.visible = _out_t > 0.0
+
+
+## Elimination: the last car across its line is out. Estimate of seconds until that: the trailing car's distance to
+## the next line over its speed. Hidden when more than ELIM_SHOW_S away or when one car is left.
+func _refresh_elim_eta() -> void:
+	var eta: float = -1.0
+	if _race.active_count() > 1:
+		var trailing: Dictionary = {}
+		for row: Dictionary in _race.get_standings():
+			if _race.is_eliminated(row["car"]):
+				continue
+			if trailing.is_empty() or float(row["distance"]) < float(trailing["distance"]):
+				trailing = row
+		if not trailing.is_empty():
+			var out_count: int = _race.get_car_count() - _race.active_count()
+			eta = elim_eta_s(float(trailing["distance"]), _track_length(), out_count, (trailing["car"] as ArcadeCar).forward_speed)
+	var show: bool = eta >= 0.0 and eta <= ELIM_SHOW_S
+	if show:
+		_set_text("elim", _elim_label, I18n.t("hud.elim_in") % ceili(eta))
+	_elim_label.visible = show
+
+
+## Seconds until the trailing car reaches line (out_count + 1) * lap_m, at speed_ms (floored at GAP_MIN_MS).
+static func elim_eta_s(trailing_m: float, lap_m: float, out_count: int, speed_ms: float) -> float:
+	var remaining: float = float(out_count + 1) * lap_m - trailing_m
+	return maxf(remaining, 0.0) / maxf(speed_ms, GAP_MIN_MS)
+
+
+func _on_car_eliminated(_car_out: ArcadeCar, place: int) -> void:
+	_set_text("out", _out_label, I18n.t("hud.out") % ("%d%s" % [place, I18n.ordinal(place)]))
+	_out_t = OUT_SHOW_S
+
+
+## Shows or hides the drift popup: its caption and its score move together.
+func _show_drift(on: bool) -> void:
+	_drift_label.visible = on
+	_drift_cap.visible = on
+	_shown["drift_visible"] = on
 
 
 func _refresh_drift() -> void:
-	var drifting: bool = _car.is_drifting
-	_drift_label.visible = drifting
-	_shown["drift_visible"] = drifting
+	# A timed drift session shows the chain in the mode readout instead of a second popup.
+	var drifting: bool = _car.is_drifting and (_race == null or _race.mode != RaceConfig.MODE_DRIFT)
+	_show_drift(drifting)
 	if drifting and _int_changed("drift", int(_car.drift_score)):
-		_set_text("drift", _drift_label, "%s  %s" % [I18n.t("hud.drift"), group_int(int(_car.drift_score))])
+		_set_text("drift", _drift_label, group_int(int(_car.drift_score)))
 
 
 ## Samples lap progress a few times a second. Steady backward progress at speed shows the warning.
@@ -604,8 +782,7 @@ func _refresh_wrong_way(delta: float) -> void:
 
 
 func _on_drift_started() -> void:
-	_drift_label.visible = true
-	_shown["drift_visible"] = true
+	_show_drift(true)
 
 
 func _on_drift_ended(score: float) -> void:
@@ -622,9 +799,8 @@ func _on_drift_ended(score: float) -> void:
 func _on_countdown_tick(seconds_left: int) -> void:
 	var go: bool = seconds_left <= 0
 	var text: String = I18n.t("hud.go") if go else str(seconds_left)
-	var col: Color = MSTheme.CYAN
-	if not go:
-		col = MSTheme.DANGER if seconds_left == 1 else MSTheme.AMBER
+	# GO in green, the last second in racing red, the lights before it in pearl.
+	var col: Color = MSTheme.GO if go else (MSTheme.RED if seconds_left == 1 else MSTheme.PEARL)
 	_countdown.color = col
 	_countdown.set_text(text)
 	_shown["countdown"] = text
@@ -663,7 +839,7 @@ func _on_race_finished(_results: Array[Dictionary]) -> void:
 
 
 func _set_text(key: String, label: HudText, text: String) -> void:
-	if _shown.get(key, "") == text:
+	if _shown.has(key) and _shown[key] == text:  # has(): a first "" must still clear the label's initial text
 		return
 	_shown[key] = text
 	label.set_text(text)
@@ -688,3 +864,8 @@ static func group_int(v: int) -> String:
 			out += " "
 		out += digits[i]
 	return ("-" if v < 0 else "") + out
+
+
+## Cash as "$12 345" in both languages (the garage.money key holds the one mark).
+static func money(v: int) -> String:
+	return I18n.t("garage.money").replace("%d", group_int(v))

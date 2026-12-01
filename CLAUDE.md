@@ -1,4 +1,6 @@
-# MIDNIGHT SYNDICATE — session instructions
+# STREET EMPIRE — session instructions
+
+Renamed from Midnight Syndicate on 2026-11-29. Do not change the iOS bundle id `com.berkdemirok.midnightsyndicate` (game/export_presets.cfg:75) or the save-dir pin `Godot/app_userdata/Midnight Syndicate` (game/project.godot:11).
 
 Original cinematic 3D arcade street racing game. Godot 4.7.2 stable, GDScript, Mobile renderer,
 iOS first, offline. Goal: a commercially shippable game, not a demo.
@@ -22,7 +24,7 @@ godot --headless --path game --import
 # logic tests (exit code 0 = pass, results in evidence/test_results.json)
 godot --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd [-- --only=test_x]
 # real screenshots (the only screenshots that count as evidence)
-godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=<scenario>
+godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=<scenario> [--timeout=420]
 # (opens off-screen, never takes focus, silent; add --show-window / --with-audio after -- to watch / hear it)
 # asset manifest
 py -3.10 tools/asset_factory.py validate

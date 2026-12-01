@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 // Sponsor boards on the barrier banner. The atlas (assets/world/kits/event_photo/sponsor_boards_atlas.jpg) holds four
-// boards in cells 512 x 256, left to right: MIDNIGHT SYNDICATE, ISTANBUL STREET RACING, NOCTRA, BOGAZ GP. A barrier
+// boards in cells 512 x 256, left to right: STREET EMPIRE, ISTANBUL STREET RACING, NOCTRA, BOGAZ GP. A barrier
 // segment is 4 m long: each quarter of its banner carries one board, in the order that starts at INSTANCE_CUSTOM.r * 4
 // (so neighbouring segments show the boards in different orders). The banner band is v 0.25 .. 0.75 of the kit UV;
 // the base and cap of the barrier stay concrete grey.

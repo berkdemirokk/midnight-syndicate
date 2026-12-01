@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 0.978,
+  "luma_max": 0.995,
   "luma_min": 0.0,
   "name": "bogaz_night_wide",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 129,
-    "draw_calls_min": 102,
+    "draw_calls": 173,
+    "draw_calls_min": 137,
     "driver": "vulkan",
-    "fps": 325.86,
-    "frame_ms_avg": 3.069,
-    "frame_ms_p95": 4.437,
-    "frame_ms_p99": 5.205,
+    "fps": 397.944,
+    "frame_ms_avg": 2.513,
+    "frame_ms_p95": 3.704,
+    "frame_ms_p99": 4.195,
     "frames": 60,
-    "objects": 12588,
+    "objects": 16472,
     "os": "Windows",
-    "primitives": 157944,
+    "primitives": 106176,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 584.165,
+    "video_mem_mb": 907.231,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_e6f9104d-5ed-3/evidence/screens/dressing_demo/bogaz_night_wide.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/dressing_demo/bogaz_night_wide.png",
   "preset": "high",
   "scenario": "dressing_demo"
 }

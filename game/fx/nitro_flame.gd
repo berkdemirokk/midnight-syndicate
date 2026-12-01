@@ -6,7 +6,7 @@ extends Node3D
 ## The flames are meshes, not particles: a particle puff read as white smoke at speed (see FX_AND_SHADERS.md).
 
 const LEN_MIN: float = 0.6  ## metres at ignition
-const LEN_MAX: float = 1.6  ## metres at full strength
+const LEN_MAX: float = 1.0  ## metres at full strength
 const CORE_RADIUS: float = 0.06  ## base radius: 0.12 m wide
 const HALO_RADIUS: float = 0.16
 const HALO_ROOT: float = 0.4  ## the halo starts at pipe width and swells: a 32 cm root hid the number plate over centre pipes
@@ -15,7 +15,7 @@ const RINGS: int = 4
 const SIDES: int = 12
 const POP_TIME: float = 0.15
 const POP_LEN_MUL: float = 1.35
-const POP_GLOW_MUL: float = 2.5
+const POP_GLOW_MUL: float = 1.4
 const POP_LIGHT_MUL: float = 2.0
 const FLICKER_HZ: float = 23.0
 const FLICKER_LEN: float = 0.07  ## length jitter from the sine
@@ -26,8 +26,8 @@ const MAGENTA: Color = Color(1.0, 0.1, 0.9)
 
 @export var light_energy: float = 3.0
 @export var light_range: float = 4.0
-@export var core_glow: float = 1.7  ## HDR brightness of the core; above 1.0 it blooms (3.5 washed the whole flame to white)
-@export var halo_glow: float = 1.5
+@export var core_glow: float = 0.9  ## HDR brightness of the core; above 1.0 it blooms (3.5 washed the whole flame to white, 1.7 still did)
+@export var halo_glow: float = 0.5
 
 var _holders: Array[Node3D] = []
 var _cores: Array[MeshInstance3D] = []

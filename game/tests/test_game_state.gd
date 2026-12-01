@@ -10,7 +10,7 @@ func _path(tag: String) -> String:
 
 
 func _wipe(path: String) -> void:
-	for p: String in [path, path + ".bak", path + ".tmp"]:
+	for p: String in [path, path + ".bak", path + ".tmp", path + ".bak.tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
@@ -163,7 +163,7 @@ func test_migration_from_version_0() -> void:
 	check(gs.get_cash() == 1234, "v0 cash kept")
 	check(gs.has_car("rival_gt"), "v0 'cars' renamed to owned_cars")
 	check(gs.get_selected_car() == "rival_gt", "v0 selected car kept")
-	check(gs.profile["version"] == 2, "migrated to the current version")
+	check(gs.profile["version"] == GameState.CURRENT_VERSION, "migrated to the current version")
 	check(gs.has_car(CarCatalog.STARTER), "old save gets the new starter car")
 	check(not gs.profile.has("cars"), "old 'cars' key removed")
 	_close(gs)
@@ -181,12 +181,30 @@ func test_migration_moves_old_starter_to_new() -> void:
 	_wipe(path)
 
 
+func test_migration_retires_tayfun_to_starter() -> void:
+	var path := _path("v2_tayfun")
+	_wipe(path)
+	_write_text(path, JSON.stringify({"version": 2, "cash": 900, "owned_cars": ["noctra_tayfun", "bosfor_pera"],
+		"selected_car": "noctra_tayfun", "car_setups": {"noctra_tayfun": {"upgrades": {"engine": 3, "tires": 1, "nitro": 0, "weight": 0}}}}))
+	var gs: Node = _open(path)
+	check(not gs.has_car("noctra_tayfun"), "retired tayfun is no longer owned")
+	check(gs.has_car(CarCatalog.STARTER), "tayfun owners get the starter for free")
+	check(gs.has_car("bosfor_pera"), "other owned cars stay owned")
+	check(gs.get_selected_car() == CarCatalog.STARTER, "a tayfun selection moves to the starter")
+	check(gs.get_upgrade_level(CarCatalog.STARTER, "engine") == 3, "tayfun engine level carries over to the starter")
+	check(gs.get_upgrade_level(CarCatalog.STARTER, "tires") == 1, "tayfun tire level carries over to the starter")
+	check(gs.get_cash() == 900, "cash kept")
+	check(gs.profile["version"] == GameState.CURRENT_VERSION, "migrated to the current version")
+	_close(gs)
+	_wipe(path)
+
+
 func test_record_result_keeps_best_time() -> void:
 	var path := _path("result")
 	_wipe(path)
 	var gs: Node = _open(path)
 	var r1: Dictionary = gs.record_result("ev_harbor", 42.5, 2)
-	check(r1["cash"] == 600, "2nd place pays 600")
+	check(r1["cash"] == 4704, "2nd place pays 4704")
 	check(r1["new_best"] == true, "first run is a new best")
 	check(r1["stars"] == 2, "2nd place earns 2 stars")
 
@@ -216,3 +234,77 @@ func test_record_result_keeps_best_time() -> void:
 	check(is_equal_approx(saved["best_time"], 40.0), "best time survives reload")
 	_close(again)
 	_wipe(path)
+
+
+## A blocked backup path skips the backup but still commits the verified new save.
+func test_blocked_backup_preserves_primary() -> void:
+	var path := _path("blocked_backup")
+	var blocked: String = ProjectSettings.globalize_path(path + ".bak")
+	if DirAccess.dir_exists_absolute(blocked):
+		DirAccess.remove_absolute(blocked)
+	_wipe(path)
+	var gs: Node = _open(path)
+	gs.add_rep(7)
+	var original: String = FileAccess.get_file_as_string(path)
+	check(DirAccess.make_dir_absolute(blocked) == OK, "backup obstruction created")
+	gs.profile["rep"] = 99
+	check(gs.save_profile(), "save succeeds when the backup path is blocked")
+	check(FileAccess.get_file_as_string(path) != original, "primary holds the new save")
+	check(not FileAccess.file_exists(path + ".tmp"), "save moves its staging file into place")
+	check(DirAccess.dir_exists_absolute(blocked), "backup obstruction is not deleted")
+	_close(gs)
+	var restored: Node = _open(path)
+	check(restored.get_rep() == 99, "new save is readable after reload")
+	_close(restored)
+	DirAccess.remove_absolute(blocked)
+	_wipe(path)
+
+
+## Failure staging the next backup must retain BOTH previously valid copies.
+func test_blocked_backup_stage_preserves_both_copies() -> void:
+	var path := _path("blocked_backup_stage")
+	var blocked: String = ProjectSettings.globalize_path(path + ".bak.tmp")
+	if DirAccess.dir_exists_absolute(blocked):
+		DirAccess.remove_absolute(blocked)
+	_wipe(path)
+	var gs: Node = _open(path)
+	gs.add_rep(7)
+	gs.add_rep(2)
+	var original: String = FileAccess.get_file_as_string(path)
+	var backup: String = FileAccess.get_file_as_string(path + ".bak")
+	check(not original.is_empty() and not backup.is_empty(), "both valid copies exist")
+	check(DirAccess.make_dir_absolute(blocked) == OK, "backup staging obstruction created")
+	gs.profile["rep"] = 99
+	check(gs.save_profile(), "save succeeds when backup staging is blocked")
+	check(FileAccess.get_file_as_string(path) != original, "primary holds the new save")
+	check(FileAccess.get_file_as_string(path + ".bak") == backup, "previous backup unchanged")
+	_close(gs)
+	DirAccess.remove_absolute(blocked)
+	_wipe(path)
+
+
+func test_v3_save_retired_records_and_legacy_flag() -> void:
+	var path := _path("v3_records")
+	_wipe(path)
+	_write_text(path, JSON.stringify({"version": 3, "cash": 100, "owned_cars": [CarCatalog.STARTER],
+		"career": {"wharf_sprint": {"best_time": 70.0, "best_position": 2, "stars": 2, "car": "noctra_tayfun"}}}))
+	var gs: Node = _open(path)
+	check(gs.career_record("wharf_sprint")["car"] == CarCatalog.STARTER, "a record of the retired car shows the starter")
+	check(bool(gs.profile["legacy_unlocks"]), "a save from before the skill rule keeps the one-star rule")
+	_close(gs)
+
+
+func test_driver_name_round_trip() -> void:
+	var path := _path("driver_name")
+	_wipe(path)
+	var gs: Node = _open(path)
+	check(gs.get_driver_name() == GameState.DEFAULT_DRIVER_NAME, "default driver name")
+	gs.set_driver_name("   Ayse Kaya the Fast Driver!!  ")
+	check(gs.get_driver_name() == "Ayse Kaya the Fa", "driver name trimmed and capped at 16 characters")
+	gs.set_driver_name("   ")
+	check(gs.get_driver_name() == GameState.DEFAULT_DRIVER_NAME, "an empty name falls back to the default")
+	gs.set_driver_name("Ece")
+	_close(gs)
+	gs = _open(path)
+	check(gs.get_driver_name() == "Ece", "driver name survives a save and load")
+	_close(gs)

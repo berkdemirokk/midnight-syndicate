@@ -15,6 +15,54 @@ const FILES: Dictionary = {
 	&"engine_low_loop": ["sfx/engine_low_loop.wav", true],
 	&"engine_mid_loop": ["sfx/engine_mid_loop.wav", true],
 	&"engine_high_loop": ["sfx/engine_high_loop.wav", true],
+	&"eng_i4_b1_on": ["engine/i4_b1_on.wav", true],
+	&"eng_i4_b1_off": ["engine/i4_b1_off.wav", true],
+	&"eng_i4_b2_on": ["engine/i4_b2_on.wav", true],
+	&"eng_i4_b2_off": ["engine/i4_b2_off.wav", true],
+	&"eng_i4_b3_on": ["engine/i4_b3_on.wav", true],
+	&"eng_i4_b3_off": ["engine/i4_b3_off.wav", true],
+	&"eng_i4_b4_on": ["engine/i4_b4_on.wav", true],
+	&"eng_i4_b4_off": ["engine/i4_b4_off.wav", true],
+	&"eng_i4_b5_on": ["engine/i4_b5_on.wav", true],
+	&"eng_i4_b5_off": ["engine/i4_b5_off.wav", true],
+	&"eng_i4_b6_on": ["engine/i4_b6_on.wav", true],
+	&"eng_i4_b6_off": ["engine/i4_b6_off.wav", true],
+	&"eng_v6_b1_on": ["engine/v6_b1_on.wav", true],
+	&"eng_v6_b1_off": ["engine/v6_b1_off.wav", true],
+	&"eng_v6_b2_on": ["engine/v6_b2_on.wav", true],
+	&"eng_v6_b2_off": ["engine/v6_b2_off.wav", true],
+	&"eng_v6_b3_on": ["engine/v6_b3_on.wav", true],
+	&"eng_v6_b3_off": ["engine/v6_b3_off.wav", true],
+	&"eng_v6_b4_on": ["engine/v6_b4_on.wav", true],
+	&"eng_v6_b4_off": ["engine/v6_b4_off.wav", true],
+	&"eng_v6_b5_on": ["engine/v6_b5_on.wav", true],
+	&"eng_v6_b5_off": ["engine/v6_b5_off.wav", true],
+	&"eng_v6_b6_on": ["engine/v6_b6_on.wav", true],
+	&"eng_v6_b6_off": ["engine/v6_b6_off.wav", true],
+	&"eng_v8_b1_on": ["engine/v8_b1_on.wav", true],
+	&"eng_v8_b1_off": ["engine/v8_b1_off.wav", true],
+	&"eng_v8_b2_on": ["engine/v8_b2_on.wav", true],
+	&"eng_v8_b2_off": ["engine/v8_b2_off.wav", true],
+	&"eng_v8_b3_on": ["engine/v8_b3_on.wav", true],
+	&"eng_v8_b3_off": ["engine/v8_b3_off.wav", true],
+	&"eng_v8_b4_on": ["engine/v8_b4_on.wav", true],
+	&"eng_v8_b4_off": ["engine/v8_b4_off.wav", true],
+	&"eng_v8_b5_on": ["engine/v8_b5_on.wav", true],
+	&"eng_v8_b5_off": ["engine/v8_b5_off.wav", true],
+	&"eng_v8_b6_on": ["engine/v8_b6_on.wav", true],
+	&"eng_v8_b6_off": ["engine/v8_b6_off.wav", true],
+	&"eng_hy_b1_on": ["engine/hy_b1_on.wav", true],
+	&"eng_hy_b1_off": ["engine/hy_b1_off.wav", true],
+	&"eng_hy_b2_on": ["engine/hy_b2_on.wav", true],
+	&"eng_hy_b2_off": ["engine/hy_b2_off.wav", true],
+	&"eng_hy_b3_on": ["engine/hy_b3_on.wav", true],
+	&"eng_hy_b3_off": ["engine/hy_b3_off.wav", true],
+	&"eng_hy_b4_on": ["engine/hy_b4_on.wav", true],
+	&"eng_hy_b4_off": ["engine/hy_b4_off.wav", true],
+	&"eng_hy_b5_on": ["engine/hy_b5_on.wav", true],
+	&"eng_hy_b5_off": ["engine/hy_b5_off.wav", true],
+	&"eng_hy_b6_on": ["engine/hy_b6_on.wav", true],
+	&"eng_hy_b6_off": ["engine/hy_b6_off.wav", true],
 	&"turbo_whoosh": ["sfx/turbo_whoosh.wav", false],
 	&"blowoff": ["sfx/blowoff.wav", false],
 	&"backfire_1": ["sfx/backfire_1.wav", false],
@@ -28,6 +76,7 @@ const FILES: Dictionary = {
 	&"impact_heavy": ["sfx/impact_heavy.wav", false],
 	&"scrape_loop": ["sfx/scrape_loop.wav", true],
 	&"rain_loop": ["sfx/rain_loop.wav", true],
+	&"wind_loop": ["sfx/wind_loop.ogg", true],  # CC0 wind woosh (OpenGameArt, see ASSET_MANIFEST.json)
 	&"ui_click": ["ui/ui_click.wav", false],
 	&"ui_confirm": ["ui/ui_confirm.wav", false],
 	&"ui_back": ["ui/ui_back.wav", false],
@@ -35,8 +84,13 @@ const FILES: Dictionary = {
 	&"countdown_go": ["ui/countdown_go.wav", false],
 	&"race_finish_sting": ["ui/race_finish_sting.wav", false],
 	&"cash_tick": ["ui/cash_tick.wav", false],
-	&"music_race_loop": ["music/music_race_loop.wav", true],
 	&"music_menu_loop": ["music/music_menu_loop.wav", true],
+	# CC0 tracks (public domain, OpenGameArt; see ASSET_MANIFEST.json). Not loops: MusicPlayer rotates them.
+	&"music_race_town": ["music/race_pure_raceway.ogg", false],
+	&"music_race_field": ["music/race_pure_raceway_climax.ogg", false],
+	&"music_race_next": ["music/race_next_to_you.ogg", false],
+	&"music_race_moon": ["music/race_cyberpunk_moonlight_sonata.ogg", false],
+	&"music_pursuit_battle": ["music/pursuit_battle_theme_a.ogg", false],
 }
 
 static var _cache: Dictionary = {}
@@ -62,6 +116,9 @@ static func get_stream(id: StringName) -> AudioStream:
 	if s == null:
 		push_warning("AudioLib: cannot load %s" % entry[0])
 		return null
+	var ogg := s as AudioStreamOggVorbis
+	if ogg != null:
+		ogg.loop = entry[1]  # OGG loops come from this flag (the .import loop param is not relied on)
 	var wav := s as AudioStreamWAV
 	if wav != null:
 		if entry[1]:

@@ -60,7 +60,7 @@ def define_materials():
     mdef("M_Container_Blue", (0.05, 0.14, 0.3), 0.6)
     mdef("M_Container_Green", (0.07, 0.25, 0.12), 0.6)
     mdef("M_Container_Grey", (0.3, 0.31, 0.33), 0.6)
-    mdef("M_SignBox", (0.02, 0.02, 0.025), 0.7)
+    mdef("M_SignBox", (0.30, 0.31, 0.35), 0.55, 0.05)  # painted housing: the old base colour (0.02, 0.02, 0.025) read as a black slab by day
     mdef("M_Lamp_Sodium", (1.0, 0.70, 0.42), 0.4, 0.0, (1.0, 0.70, 0.42), 14.0)
     mdef("M_Lamp_Cool", (0.75, 0.85, 1.0), 0.4, 0.0, (0.75, 0.85, 1.0), 10.0)
     mdef("M_Signal_Red", (0.3, 0.02, 0.02), 0.3, 0.0, (1.0, 0.23, 0.19), 10.0)
@@ -1282,7 +1282,7 @@ def prop_registry():
         ("sign_blade_kirin_noodle_bar", "blade", [("KOI", "M_Neon_Cyan"), ("NOODLE", "M_Neon_Cyan"), ("BAR", "M_Neon_Magenta")]),
         ("sign_blade_hotel_arden", "blade", [("HOTEL", "M_Neon_Magenta"), ("ARDEN", "M_Neon_Magenta")]),
         ("sign_blade_pixel_arcade", "blade", [("PIXEL", "M_Neon_Cyan"), ("ARCADE", "M_Neon_Amber")]),
-        ("sign_blade_syndicate_club", "blade", [("SYNDICATE", "M_Neon_Magenta"), ("CLUB", "M_Neon_Cyan")]),
+        ("sign_blade_syndicate_club", "blade", [("NEON", "M_Neon_Magenta"), ("CLUB", "M_Neon_Cyan")]),
         ("sign_blade_kapi_doner", "blade", [("KAPI", "M_Neon_Amber"), ("DONER", "M_Neon_Red")]),
         ("sign_box_lumen_cinema_4m", "box4", [("LUMEN CINEMA", "M_Neon_Amber")]),
         ("sign_box_volt_energy_4m", "box4", [("AMPERE ENERGY", "M_Neon_Magenta")]),

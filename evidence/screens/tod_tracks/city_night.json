@@ -1,33 +1,33 @@
 {
   "image_size": [
-    1920,
-    1061
+    2868,
+    1320
   ],
   "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "city_night",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 423,
-    "draw_calls_min": 303,
+    "draw_calls": 510,
+    "draw_calls_min": 335,
     "driver": "vulkan",
-    "fps": 336.804,
-    "frame_ms_avg": 2.969,
-    "frame_ms_p95": 3.879,
-    "frame_ms_p99": 3.964,
+    "fps": 227.964,
+    "frame_ms_avg": 4.387,
+    "frame_ms_p95": 5.53,
+    "frame_ms_p99": 5.978,
     "frames": 60,
-    "objects": 18717,
+    "objects": 17010,
     "os": "Windows",
-    "primitives": 410342,
+    "primitives": 547885,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 703.751,
+    "video_mem_mb": 1062.172,
     "viewport_size": [
-      1920,
-      1061
+      2868,
+      1320
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/tod_tracks/city_night.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/tod_tracks/city_night.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

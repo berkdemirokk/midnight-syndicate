@@ -581,12 +581,12 @@
     },
     "M_SignBox": {
       "base_color": [
-        0.02,
-        0.02,
-        0.025
+        0.30,
+        0.31,
+        0.35
       ],
-      "roughness": 0.7,
-      "metallic": 0.0,
+      "roughness": 0.55,
+      "metallic": 0.05,
       "emission_color": null,
       "emission_strength": 0.0,
       "texture": null,

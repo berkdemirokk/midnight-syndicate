@@ -288,8 +288,14 @@ func test_finished_race_pays_table_rewards() -> void:
 	await frames(2)
 	var cash0: int = GameState.get_cash()
 	var rep0: int = GameState.get_rep()
+	var done0: Array = ((GameState.profile["goals"] as Dictionary)["done"] as Array).duplicate()
 	scene._on_race_finished(_results(1, 4))
-	check(GameState.get_cash() - cash0 == GameState.REWARD_CASH[0], "1st paid %d cash, table says %d" % [GameState.get_cash() - cash0, GameState.REWARD_CASH[0]])
+	var goal_cash: int = 0  # a first win also completes goals; their one-time cash is paid on the same results screen
+	for id: Variant in (GameState.profile["goals"] as Dictionary)["done"]:
+		if not done0.has(id):
+			goal_cash += preload("res://core/goals.gd").reward(str(id))
+	var race_cash: int = GameState.get_cash() - cash0 - goal_cash
+	check(race_cash == GameState.REWARD_CASH[0], "1st paid %d cash (goals %d apart), table says %d" % [race_cash, goal_cash, GameState.REWARD_CASH[0]])
 	check(GameState.get_rep() - rep0 == GameState.REWARD_REP[0], "1st paid %d rep, table says %d" % [GameState.get_rep() - rep0, GameState.REWARD_REP[0]])
 	check(scene.results_screen.visible, "results screen not shown after the finish")
 	cash0 = GameState.get_cash()
@@ -369,4 +375,48 @@ func test_mirror_layers_results_and_retry() -> void:
 	check(refl != null and refl.is_enabled(), "mirror not restored by retry")
 	Settings.set_preset(prev_preset)
 	Settings.autosave = prev_autosave
+	await cleanup([scene])
+
+
+func test_owned_player_upgrades_do_not_tune_rivals() -> void:
+	var original_path: String = GameState.save_path
+	var original_profile: Dictionary = GameState.profile.duplicate(true)
+	var path: String = "user://test_race_upgrades.json"
+	GameState.open_profile(path)
+	GameState.reset_profile()
+	var id: String = CarCatalog.STARTER
+	GameState.profile["car_setups"][id]["upgrades"] = {"engine": 2, "tires": 1, "nitro": 1, "weight": 1}
+	var cfg: RaceConfig = _cfg(false, 1, 1)
+	cfg.car_scene = CarCatalog.scene_path(id)
+	cfg.car_spec_path = CarCatalog.spec_path(id)
+	var base_spec: CarSpec = load(cfg.car_spec_path) as CarSpec
+	var base_torque: float = base_spec.peak_torque_nm
+	var scene: RaceScene = _make_scene(cfg)
+	await frames(2)
+	check(scene.player.spec != base_spec, "player has a private spec")
+	check(is_equal_approx(scene.player.spec.peak_torque_nm, base_torque * 1.10), "player receives purchased engine upgrade")
+	check(is_equal_approx(scene.player.spec.mass_kg, base_spec.mass_kg * 0.98), "player receives weight upgrade")
+	check(is_equal_approx(scene.cars[0].spec.peak_torque_nm, base_torque), "rival engine remains stock")
+	check(is_equal_approx(base_spec.peak_torque_nm, base_torque), "loaded resource remains stock")
+	await cleanup([scene])
+	GameState.open_profile(original_path)
+	GameState.profile = original_profile
+	for suffix: String in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+
+
+## A busted race has no pause: neither the touch button nor leaving the window opens the pause menu.
+func test_busted_race_cannot_be_paused() -> void:
+	var scene: RaceScene = _make_scene(_cfg(true, 1, 2))
+	await frames(2)
+	scene._pursuit_busted = true
+	scene._on_touch_pause()
+	check(not scene.pause_menu.is_paused_menu_open(), "touch pause is blocked after a bust")
+	scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(not scene.pause_menu.is_paused_menu_open(), "focus out does not pause a busted race")
+	scene._pursuit_busted = false
+	scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(scene.pause_menu.is_paused_menu_open(), "focus out pauses a race that is not busted")
+	scene.pause_menu.resume()
 	await cleanup([scene])

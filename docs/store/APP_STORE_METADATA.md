@@ -1,8 +1,8 @@
-# App Store metadata: Midnight Syndicate Street
+# App Store metadata: Street Empire
 
 Status: DRAFT for owner approval. Nothing here is published or entered in App Store Connect.
 Character counts are Python len() of the exact text in each block (Unicode code points, so Turkish letters count as one).
-Facts come from game/race/events.gd, PROGRESS.md and the game design document. Feature claims the owner has not play-tested are listed under Owner checks below.
+Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (23 cars), checked on 2026-11-29. Counts are written as "40+" and "23" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
 
 ## Shared fields
 
@@ -10,7 +10,7 @@ Facts come from game/race/events.gd, PROGRESS.md and the game design document. F
 - Primary category: Games > Racing
 - Secondary category: Games > Action
 - Copyright: `TODO(owner): 2026 <legal name of copyright holder>`
-- Support URL: `TODO(owner): public support page or contact page URL`
+- Support URL: `TODO(owner): public support page or contact page URL` (docs/store/SUPPORT.md is the text to host)
 - Marketing URL (optional): `TODO(owner): URL or leave empty`
 - Privacy policy URL: `TODO(owner): public URL of the policy text in PRIVACY.md, section 2`
 - Price and availability: owner decision (not part of this draft).
@@ -19,10 +19,10 @@ Facts come from game/race/events.gd, PROGRESS.md and the game design document. F
 
 ## English (en-US)
 
-### App name (25 / 30 characters)
+### App name (20 / 30 characters)
 
 ```text
-Midnight Syndicate Street
+Street Empire Racing
 ```
 
 ### Subtitle (27 / 30 characters)
@@ -31,32 +31,32 @@ Midnight Syndicate Street
 Offline night street racing
 ```
 
-### Promotional text (154 / 170 characters)
+### Promotional text (170 / 170 characters)
 
 ```text
-Drift for nitro, race through the rain at night and climb a ten-event career across Arden Bay and two fictional Istanbul-inspired circuits. Fully offline.
+Race through rain and neon at night: 40+ events of street races, drift, elimination and police pursuit across Arden Bay and two Istanbul-inspired circuits. Fully offline.
 ```
 
-### Keywords (99 / 100 characters)
+### Keywords (89 / 100 characters)
 
 ```text
-street racing,arcade racer,drift,nitro,night,rain,garage,tuning,offline,cars,racing game,sports car
+street racing,arcade racer,drift,nitro,night,rain,garage,tuning,police chase,offline,cars
 ```
 
-### Description (1575 / 4000 characters)
+### Description (1615 / 4000 characters)
 
 ```text
-Midnight Syndicate Street is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through ten career events: sprints, circuit races and time trials, run in daylight, at sunset and on rainy nights.
+Street Empire is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through more than 40 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
 
-The first six events take place in Arden Bay, a fictional port city. The last four are World Tour events on two fictional circuits inspired by Istanbul: Maslak, with its towers and viaduct, and Bogaz, a coast road with a suspension bridge.
+Races take place in Arden Bay, a fictional port city, and on two fictional circuits inspired by Istanbul: Maslak, with its towers and viaduct, and Bogaz, a coast road with a suspension bridge. Some events run the track in reverse, and some chapters end with a boss duel.
 
 Races are short and easy to read. Drift to fill your nitro, then spend it on a burst of speed when the road opens up. The controls are touch based.
 
-Each race has rival drivers in their own cars, with different skill levels. On some events, ambient traffic shares the road.
+Each race has rival drivers in their own cars, with different skill levels. Some events add ambient traffic to the road.
 
-Win races to earn cash and reputation. Spend cash in the garage on paint, finishes and rims, and on performance upgrades for the engine, tyres, nitro and weight. Every race ends on a results screen with stars: first place earns three, a podium finish earns two, and any finish earns at least one. Time trials give stars for beating set times.
+Win races to earn cash and reputation. Cash buys cars and performance upgrades for the engine, tyres, nitro and weight. Paint and rim colours are free in the garage. Every race ends on a results screen with stars: first place earns three, a podium finish two, and any finish at least one. Time trials give stars for beating set times.
 
-The cars are original designs: Noctra Sable, Noctra Vela, Arden Bruiser, Kestrel GT and Bosfor Atmaca. The replay camera lets you watch a finished race again from several angles.
+The 23 cars are original designs, from the street starter to a hypercar. The replay camera lets you watch a finished race again from several angles.
 
 Also in the game:
 - Touch controls, a pause menu with settings and restart
@@ -67,18 +67,18 @@ Also in the game:
 The game runs fully offline. It has no accounts, no ads and no in-app purchases, and it collects no data.
 ```
 
-### What's new in 1.0 (185 characters, no fixed limit)
+### What's new in 1.0 (247 characters, no fixed limit)
 
 ```text
-First release. Ten career events in Arden Bay and on two Istanbul-inspired circuits, a garage for paint, finishes, rims and upgrades, a replay camera, and Turkish and English interface.
+First release. More than 40 events in Arden Bay and on two Istanbul-inspired circuits: races, time trials, drift, elimination and police pursuits. A garage with 23 cars, paint, rims and upgrades, a replay camera, and Turkish and English interface.
 ```
 
 ## Turkish (tr)
 
-### Uygulama adı (25 / 30 characters)
+### Uygulama adı (20 / 30 characters)
 
 ```text
-Midnight Syndicate Street
+Street Empire Racing
 ```
 
 ### Alt başlık (28 / 30 characters)
@@ -87,32 +87,32 @@ Midnight Syndicate Street
 Çevrimdışı gece sokak yarışı
 ```
 
-### Tanıtım metni (156 / 170 characters)
+### Tanıtım metni (161 / 170 characters)
 
 ```text
-Nitro için drift yap, gece yağmurda yarış ve Arden Bay ile İstanbul'dan esinlenen iki kurgusal pistte on etkinlikli bir kariyere tırman. Tamamen çevrimdışı.
+Yağmurlu gecede neon altında yarış: Arden Bay ve İstanbul esintili iki pistte drift, eleme ve polis kovalamacası dahil 40'tan fazla etkinlik. Tamamen çevrimdışı.
 ```
 
-### Anahtar kelimeler (98 / 100 characters)
+### Anahtar kelimeler (97 / 100 characters)
 
 ```text
-sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,çevrimdışı,araba,spor araba,arcade
+sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,polis,kovalamaca,çevrimdışı,araba
 ```
 
-### Açıklama (1708 / 4000 characters)
+### Açıklama (1763 / 4000 characters)
 
 ```text
-Midnight Syndicate Street, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: sprint, pist yarışı ve zamana karşı yarıştan oluşan on kariyer etkinliği. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
+Street Empire, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 40'tan fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
 
-İlk altı etkinlik, kurgusal bir liman kenti olan Arden Bay'de geçer. Son dört etkinlik, İstanbul'dan esinlenilmiş iki kurgusal pistte yapılan Dünya Turu etkinlikleridir: gökdelenleri ve viyadüğüyle Maslak ile köprülü sahil yolu Boğaz.
+Yarışlar, kurgusal bir liman kenti olan Arden Bay'de ve İstanbul'dan esinlenilmiş iki kurgusal pistte yapılır: gökdelenleri ve viyadüğüyle Maslak ile köprülü sahil yolu Boğaz. Bazı etkinlikler pisti ters yönde sürer; bazı bölümler patron düellosuyla biter.
 
 Yarışlar kısa ve okunabilir. Drift yaparak nitro doldurun, yol açıldığında hız patlaması için kullanın. Kontroller dokunmatik ekran üzerinden çalışır.
 
 Her yarışta farklı beceri seviyelerinde, kendi arabalarıyla sürüş yapan rakipler bulunur. Bazı etkinliklerde yoldaki trafik de sürüşe eşlik eder.
 
-Yarışları kazanarak nakit ve itibar kazanın. Nakitle garajda arabanızın boyasını, kaplamasını ve jantlarını değiştirin; motor, lastik, nitro ve ağırlık için performans yükseltmeleri satın alın. Her yarış sonunda yıldızların görüldüğü bir sonuç ekranı çıkar: birincilik üç, ilk üçe girmek iki, yarışı bitirmek en az bir yıldız getirir. Zamana karşı etkinliklerde belirlenen süreleri tutturarak yıldız kazanılır.
+Yarışları kazanarak nakit ve itibar kazanın. Nakitle araba satın alır, motor, lastik, nitro ve ağırlık için performans yükseltmeleri yaparsınız. Garajda boya ve jant renkleri ücretsizdir. Her yarış sonunda yıldızların görüldüğü bir sonuç ekranı çıkar: birincilik üç, ilk üçe girmek iki, yarışı bitirmek en az bir yıldız getirir. Zamana karşı etkinliklerde belirlenen süreleri tutturarak yıldız kazanılır.
 
-Arabalar özgün tasarımlardır: Noctra Sable, Noctra Vela, Arden Bruiser, Kestrel GT ve Bosfor Atmaca. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
+23 araba özgün tasarımdır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
 
 Oyunda ayrıca:
 - Dokunmatik kontroller; ayarlar ve yeniden başlatma seçenekli duraklatma menüsü
@@ -123,18 +123,20 @@ Oyunda ayrıca:
 Oyun tamamen çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın alma yoktur; hiçbir veri toplanmaz.
 ```
 
-### Yenilikler (1.0) (172 characters, no fixed limit)
+### Yenilikler (1.0) (231 characters, no fixed limit)
 
 ```text
-İlk sürüm. Arden Bay ve İstanbul'dan esinlenen iki pistte on kariyer etkinliği, boya, kaplama, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
+İlk sürüm. Arden Bay ve İstanbul'dan esinlenen iki pistte 40'tan fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 23 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
 ```
 
 ## Owner checks before this text is used
 
-- The name "Midnight Syndicate Street" has not had a trademark or availability check (RELEASE_CHECKLIST.md step 3). Do this before the name goes into App Store Connect.
+- The store name "Street Empire Racing" is a candidate from docs/brand/NAME_CHECK.md (the owner decides). Neither it nor the in-game brand "Street Empire" has had a trademark or availability check (RELEASE_CHECKLIST.md step 3). Do this before the name goes into App Store Connect.
 - Stars, cash and upgrade claims are taken from events.gd and the design document. Confirm them in a real play session.
 - The drift-to-nitro sentence comes from the design document. Confirm it in play.
-- The ambient traffic sentence: events.gd turns traffic on for the first two Arden Bay events only. The text says "some events" on purpose.
+- The ambient traffic sentence: events.gd turns traffic on for some events only. The text says "some events" on purpose.
 - Replay camera and graphics presets are listed as features; confirm they are in the shipped build.
+- The copy names no finishes, no paid paint or rims, and no car names beyond the in-game brand. Feature claims for drag mode, wheels, body kits, wraps, callsign plates and tuning dyno are not made: they are not built. GAME_DESIGN_DOCUMENT.md still lists some of them as planned modes; it needs an owner pass.
+- Sprint and drag are not sold as modes. The store copy lists the real modes (circuit races, time trials, drift, elimination, boss duels, police pursuits) and does not use the word "sprint"; the in-game event names are a separate decision (i18n).
 - No FPS, performance, battery or device claims are made. None were measured on an iPhone.
-- docs/release/STORE_LISTING_DRAFT.md is an older draft that was not edited here. Reconcile the two before submission.
+- docs/release/STORE_LISTING_DRAFT.md is superseded by this file and is kept only as history. Do not copy text from it.

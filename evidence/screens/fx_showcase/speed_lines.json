@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.724,
+  "luma_max": 0.618,
   "luma_min": 0.0,
   "name": "speed_lines",
   "perf": {
@@ -11,23 +11,23 @@
     "draw_calls": 8,
     "draw_calls_min": 8,
     "driver": "vulkan",
-    "fps": 2024.565,
-    "frame_ms_avg": 0.494,
+    "fps": 1916.137,
+    "frame_ms_avg": 0.522,
     "frame_ms_p95": 0.604,
-    "frame_ms_p99": 0.829,
+    "frame_ms_p99": 0.805,
     "frames": 60,
     "objects": 8,
     "os": "Windows",
     "primitives": 402,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 104.014,
+    "video_mem_mb": 110.101,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/fx_showcase/speed_lines.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/fx_showcase/speed_lines.png",
   "preset": "high",
   "scenario": "fx_showcase"
 }

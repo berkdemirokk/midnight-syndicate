@@ -92,3 +92,18 @@ func test_night_sky_is_static_with_moon() -> void:
 	check(not ("TIME" in src), "night sky must not use TIME (radiance map is drawn once)")
 	for u: String in ["moon_dir", "moon_size", "moon_energy", "cloud_cover", "cloud_strength", "zenith_colour", "glow_colour"]:
 		check(u in src, "night sky uniform missing: " + u)
+
+
+func test_tower_is_an_h_frame_with_lights_at_night() -> void:
+	check(FarScenery.LEG_HALF_BASE >= 3.4 and FarScenery.LEG_HALF_TOP >= 2.5, "tower legs got narrower than the old 6 m legs")
+	check(FarScenery.LEG_SPLIT_X > FarScenery.LEG_HALF_BASE, "the two legs of a tower overlap: no gap")
+	var fs := FarScenery.new()
+	add(fs)
+	await frames(2)
+	fs.setup(null, "night")
+	await frames(2)
+	check(fs.get_node_or_null("BridgeTowerLights") != null, "night tower beacons and floodlight halos missing")
+	fs.setup(null, "day")
+	await frames(2)
+	check(fs.get_node_or_null("BridgeTowerLights") == null, "day must have no tower lights")
+	await cleanup([fs])

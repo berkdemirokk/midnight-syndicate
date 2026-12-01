@@ -2,13 +2,14 @@ extends "res://tests/test_case.gd"
 ## Audio: every generated stream loads, loops are flagged and seamless, CarAudio reacts to car state.
 
 
-func _rig(is_player: bool = true) -> Array:
+func _rig(is_player: bool = true, layered: bool = false) -> Array:
 	var car := ArcadeCar.new()
 	add(car)
 	car.is_grounded = true
 	car.speed_kmh = 120.0
 	var ca := CarAudio.new()
 	ca.is_player = is_player
+	ca.layered_engine = layered  ## these checks read the old low/mid/high loops; the layered path has its own tests in test_audio_engine.gd
 	car.add_child(ca)
 	return [car, ca]
 
@@ -33,6 +34,10 @@ func test_all_streams_load() -> void:
 func test_loops_flagged_and_seamless() -> void:
 	var seams := {}
 	for id: StringName in AudioLib.FILES:
+		var ogg := AudioLib.get_stream(id) as AudioStreamOggVorbis
+		if ogg != null:  # OGG: music tracks play once (MusicPlayer rotates them); the wind loop loops
+			check(ogg.loop == AudioLib.is_loop(id), "OGG loop flag does not match the catalogue: %s" % id)
+			continue
 		var s := AudioLib.get_stream(id) as AudioStreamWAV
 		check(s != null, "not an AudioStreamWAV: %s" % id)
 		if s == null:
@@ -65,6 +70,8 @@ func test_files_have_smpl_loop_chunk() -> void:
 		var path: String = AudioLib.DIR + (AudioLib.FILES[id] as Array)[0]
 		var bytes := FileAccess.get_file_as_bytes(path)
 		check(bytes.size() > 100, "missing file " + path)
+		if path.ends_with(".ogg"):  # OGG loops are set in code (AudioLib.get_stream), not by a WAV smpl chunk
+			continue
 		var has_smpl: bool = bytes.slice(bytes.size() - 68, bytes.size()).get_string_from_ascii().contains("smpl")
 		check(has_smpl == AudioLib.is_loop(id), "smpl chunk mismatch for %s (has=%s)" % [id, has_smpl])
 
@@ -194,6 +201,29 @@ func test_wet_hiss_needs_rain_and_speed() -> void:
 	await cleanup([car])
 
 
+func test_wind_rises_with_speed() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.speed_kmh = 60.0
+	_settle(ca)
+	check(ca.wind.volume_db <= -60.0, "wind audible at 60 km/h: %.1f" % ca.wind.volume_db)
+	car.speed_kmh = 240.0
+	_settle(ca)
+	check(ca.wind.playing and ca.wind.volume_db > -20.0, "wind too quiet at 240 km/h: %.1f" % ca.wind.volume_db)
+	await cleanup([car])
+
+
+func test_ui_sound_hooks_are_in_place() -> void:
+	var g := FileAccess.get_file_as_string("res://ui/garage/garage.gd")
+	check(g.contains("UiSounds.confirm()") and g.contains("UiSounds.cash()"), "garage purchase/upgrade is silent")
+	var s := FileAccess.get_file_as_string("res://ui/menus/settings_menu.gd")
+	check(s.contains("UiSounds.back()"), "settings Back is silent")
+	var p := FileAccess.get_file_as_string("res://race/pursuit/pursuit_mode.gd")
+	check(p.contains("play_pursuit()"), "pursuit track is never started")
+	check(p.contains("race_finish_sting"), "BUSTED/ESCAPED has no sting")
+
+
 func test_opponent_has_fewer_layers_and_is_quieter() -> void:
 	var p := _rig(true)
 	var o := _rig(false)
@@ -220,9 +250,9 @@ func test_music_player_crossfade_and_duck() -> void:
 	check(m.current_track() == MusicPlayer.TRACK_MENU, "menu track not selected")
 	await frames(10)
 	m.play_race(0.5)
-	check(m.current_track() == MusicPlayer.TRACK_RACE, "race track not selected")
+	check(MusicPlayer.RACE_TRACKS.has(m.current_track()), "race track not selected")
 	var pl: AudioStreamPlayer = m.current_player()
-	check(pl.stream != null and (pl.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "race music not looping")
+	check(pl.stream != null and pl.stream is AudioStreamOggVorbis, "race track is not an OGG stream")
 	await frames(45)
 	var base: float = pl.volume_db
 	m.duck(-10.0, 0.1)
@@ -232,6 +262,41 @@ func test_music_player_crossfade_and_duck() -> void:
 	await frames(15)
 	check_range(pl.volume_db, base - 0.5, base + 0.5, "unduck restores level")
 	m.stop(0.1)
+
+
+func test_race_rotates_and_pursuit_restarts() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.play_race(0.0)
+	var first: StringName = m.current_track()
+	check(MusicPlayer.RACE_TRACKS.has(first), "no race track after play_race")
+	m.current_player().emit_signal("finished")  # the track ran to its end
+	var second: StringName = m.current_track()
+	check(MusicPlayer.RACE_TRACKS.has(second) and second != first, "race did not move on from %s (now %s)" % [first, second])
+	check(m.current_player().playing, "next race track is not playing")
+	m.play_pursuit(0.0)
+	check(m.current_track() == MusicPlayer.PURSUIT_TRACK, "pursuit track not selected")
+	m.current_player().emit_signal("finished")
+	check(m.current_track() == MusicPlayer.PURSUIT_TRACK and m.current_player().playing, "pursuit track did not restart")
+	m.stop(0.0)
+	m.current_player().emit_signal("finished")  # stopped music must not start again
+	check(m.current_track() == &"", "a track started after stop()")
+	m.play_race(0.0)
+	check(MusicPlayer.RACE_TRACKS.has(m.current_track()), "race not playable after stop")
+	m.stop(0.0)
+
+
+func test_music_release_drops_streams_before_quit() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.play_menu(0.0)
+	check(m.current_player().playing, "menu music not playing")
+	await m.release()
+	check(m.current_track() == &"", "track still selected after release")
+	check(not m.current_player().playing and m.current_player().stream == null, "player still holds a stream")
+	m.play_menu(0.0)  # usable again afterwards
+	check(m.current_player().stream != null, "cannot play after release")
+	m.stop(0.0)
 
 
 func test_ui_sounds_do_not_error() -> void:

@@ -4,7 +4,7 @@ extends Control
 ## that count up. Emits retry_pressed, garage_pressed or menu_pressed.
 ## Draw cost: containers only place empty slots and the four buttons. Every panel, row and text is painted by one
 ## canvas item (_paint_board) in passes (rects, lines, text by size), so the overlay batches to a handful of draws.
-## The buttons draw only their label; their skewed backgrounds are painted under them by the same board.
+## The buttons draw only their label; their chamfered backgrounds are painted under them by the same board.
 
 signal retry_pressed
 signal garage_pressed
@@ -13,6 +13,9 @@ signal replay_pressed
 signal next_pressed
 
 const RACE_SCENE: String = "res://race/race_scene.tscn"
+const GOALS: GDScript = preload("res://core/goals.gd")
+const TOAST_S: float = 5.0  ## goal-complete toast: visible time before it fades
+const TOAST_PX: int = 22
 const STAR_R: float = 26.0
 const STAR_STEP: float = 66.0
 const COUNT_UP_S: float = 1.2
@@ -39,9 +42,10 @@ const REWARD_W: float = 340.0
 const EDGE_PX: float = 96.0
 const EDGE_Y_PX: float = 56.0
 const BUTTON_GAP_PX: float = 16.0
-const PANEL_SKEW: float = MSTheme.SKEW_RATIO * 0.5  ## same shear as MSTheme.box()
 const ROW_PAD_Y: float = MSTheme.BUTTON_PAD_Y * 0.5
 const FOCUS_COL_PX: float = 2.0
+const CHIP_W: float = 12.0  ## car paint chip beside each driver name
+const BUTTON_MIN_H_PX: float = 88.0  ## footer buttons, desktop and phone (the phone height is larger)
 
 
 ## The single canvas item the screen paints into.
@@ -72,6 +76,8 @@ var _star_pop: Array[float] = [0.0, 0.0, 0.0]  ## 0..1 pop progress per star
 var _star_tw: Tween = null
 var _cash_val: HudText
 var _rep_val: HudText
+var _best_tag: HudText  ## NEW BEST, shown when the record improved
+var _row_paint: Array[Color] = []  ## per result row: the car's paint colour for its chip
 var _all_texts: Array[HudText] = []  ## sorted by pixel size, the order HudText.paint needs
 var _next_btn: Button
 var _retry_btn: Button
@@ -79,18 +85,28 @@ var _show_stars: bool = false  ## the finished event is on the career ladder: pa
 var _stars: int = 0
 var _next_id: String = ""  ## the unlocked event the NEXT EVENT button starts, "" = button hidden
 var _event_id_override: String = ""
+var _toast: Control = null  ## goal-complete toast, top right
+var _toast_label: Label = null
+var _toast_tw: Tween = null
+var _mode: String = RaceConfig.MODE_RACE  ## race mode of the finished run: title and the drift score / elimination cells
 var _garage_btn: Button
 var _menu_btn: Button
 var _replay_btn: Button
 var _buttons: Array[Button] = []
 var _count_tw: Tween = null
+var _fade_tw: Tween = null  ## entrance fade of the board, killed before a new one starts
 var _text_nodes: Array = []  ## [node, i18n key]
+var _over_race: bool = false  ## shown over the race world: no backdrop, the finish orbit shows through
+var _dim_alpha: float = 0.84  ## the board's full-screen dim: lighter over the race so the car reads
 
 
 func _ready() -> void:
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(MenuBackdrop.new(0.0, 0.5))
+	_over_race = _in_race_world()
+	_dim_alpha = 0.45 if _over_race else 0.84
+	if not _over_race:
+		add_child(MenuBackdrop.new(0.0, 0.5))
 	_board = Board.new()
 	_board.painter = _paint_board
 	_board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -110,8 +126,8 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	margin.add_child(col)
 
-	_title = _text("bold", TITLE_PX, MSTheme.TEXT)
-	_subtitle = _text("tracked", SUB_PX, MSTheme.CYAN)
+	_title = _text("display", TITLE_PX + 16, MSTheme.TEXT)
+	_subtitle = _text("tracked", SUB_PX, MSTheme.TITANIUM)
 	_title_slot = _slot(col, Vector2(0.0, _title.height()))
 	_sub_slot = _slot(col, Vector2(0.0, _subtitle.height()))
 
@@ -123,13 +139,15 @@ func _ready() -> void:
 	_table_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reward_slot = _slot(body, Vector2(REWARD_W * (1.0 + (MSTheme.k() - 1.0) * 0.6), 0.0))
 
-	_hero_pos = _ptext("digits", HERO_PX, MSTheme.TEXT)
-	_hero_suffix = _ptext("digits", HERO_SUFFIX_PX, MSTheme.CYAN)
+	_hero_pos = _ptext("display", HERO_PX, MSTheme.TEXT)
+	_hero_suffix = _ptext("display", HERO_SUFFIX_PX, MSTheme.TITANIUM)
 	_cash_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
-	_cash_val = _ptext("digits", REWARD_PX, MSTheme.AMBER)
+	_cash_val = _ptext("digits", REWARD_PX, MSTheme.GOLD)
 	_rep_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
-	_rep_val = _ptext("digits", REWARD_PX, MSTheme.CYAN)
-	_cash_val.set_text("0")
+	_rep_val = _ptext("digits", REWARD_PX, MSTheme.TEXT)
+	_best_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.GO)
+	_best_tag.set_text("")
+	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	for i: int in 5:
 		_head_texts.append(_text("bold", SUB_PX, MSTheme.MUTED))
@@ -152,6 +170,17 @@ func _ready() -> void:
 	_retry_btn.grab_focus()
 
 
+## True when a race scene owns this screen (its results overlay), so the 3D world is behind it. Checked by the
+## owner's `results_screen` field, not by class, so this script does not load the race scene.
+func _in_race_world() -> bool:
+	var n: Node = get_parent()
+	while n != null:
+		if n.get("results_screen") == self:
+			return true
+		n = n.get_parent()
+	return false
+
+
 ## HudText.paint needs the texts sorted by pixel size so each size is one batch.
 func _sort_texts() -> void:
 	_all_texts.sort_custom(func(a: HudText, b: HudText) -> bool: return a.size_px < b.size_px)
@@ -168,21 +197,22 @@ func _slot(parent: Container, min_size: Vector2) -> Control:
 
 
 func _text(kind: String, px: int, col: Color) -> HudText:
-	var t := HudText.new(kind, MSTheme.px(px), col, false)
+	var t := HudText.new(kind, MSTheme.font_px(MSTheme.px(px)), col, false)
 	_all_texts.append(t)
 	return t
 
 
 ## Text for the narrow reward panel (grows less than the table text on a phone).
 func _ptext(kind: String, px: int, col: Color) -> HudText:
-	var t := HudText.new(kind, roundi(px * minf(MSTheme.k(), PANEL_TEXT_MAX_K)), col, false)
+	var t := HudText.new(kind, MSTheme.font_px(roundi(px * minf(MSTheme.k(), PANEL_TEXT_MAX_K))), col, false)
 	_all_texts.append(t)
 	return t
 
 
 func _button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(MSTheme.BUTTON_MIN_W * 0.5 * (1.0 + (MSTheme.k() - 1.0) * 0.8), MSTheme.button_h())
+	b.custom_minimum_size = Vector2(MSTheme.BUTTON_MIN_W * 0.5 * (1.0 + (MSTheme.k() - 1.0) * 0.8), maxf(MSTheme.button_h(), BUTTON_MIN_H_PX))
+	b.set_meta("base_w", b.custom_minimum_size.x)  # the label may widen it (Turkish), never shrink it
 	b.pressed.connect(handler)
 	# The board paints the background; the button keeps only its label (same font, colours and size from the theme).
 	var none := StyleBoxEmpty.new()
@@ -198,7 +228,10 @@ func _button(parent: Container, key: String, handler: Callable) -> Button:
 
 func _refresh_text() -> void:
 	for pair: Array in _text_nodes:
-		(pair[0] as Button).text = I18n.t(pair[1])
+		var btn: Button = pair[0]
+		btn.text = I18n.t(pair[1])
+		var text_w: float = btn.get_theme_font("font").get_string_size(btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, btn.get_theme_font_size("font_size")).x
+		btn.custom_minimum_size.x = maxf(float(btn.get_meta("base_w", 0.0)), text_w + 40.0)
 	_cash_caption.set_text(I18n.t("results.reward_cash"))
 	_rep_caption.set_text(I18n.t("results.reward_rep"))
 	var keys: Array[String] = ["results.col_pos", "results.col_driver", "results.col_time", "results.col_gap", "results.col_best"]
@@ -237,7 +270,7 @@ func _current_event_id() -> String:
 func _on_next() -> void:
 	next_pressed.emit()
 	if not _next_id.is_empty():
-		Router.goto(RACE_SCENE, {RaceScene.CONFIG_PARAM: EventCatalog.config_for(_next_id)})
+		Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE, {RaceScene.CONFIG_PARAM: EventCatalog.config_for(_next_id)}))
 
 
 ## Shows the REPLAY button only when the race has a recording to play.
@@ -264,18 +297,29 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		if int(r.get("position", 0)) == 1:
 			leader_time = float(r.get("total_time", 0.0))
 			player_won = bool(r.get("is_player", false))
-	_title.set_text(I18n.t("results.title"))
+	_mode = str(rewards.get("mode", RaceConfig.MODE_RACE))
+	_title.set_text(I18n.t("results.title") if _mode == RaceConfig.MODE_RACE else "%s · %s" % [I18n.t("results.title"), I18n.t("mode.%s" % _mode)])
 	_subtitle.set_text(I18n.t("results.won") if player_won else I18n.t("results.done"))
+	if int(rewards.get("evade_bonus", 0)) > 0:
+		_subtitle.set_text("%s  ·  %s" % [_subtitle.text, I18n.t("pursuit.evade") % int(rewards["evade_bonus"])])
 	for row: Array in _row_texts:
 		for t: HudText in row:
 			_all_texts.erase(t)
 	_row_texts.clear()
 	_row_player.clear()
+	_row_paint.clear()
 	for r: Dictionary in results:
 		_row_texts.append(_result_row(r, leader_time))
 		_row_player.append(bool(r.get("is_player", false)))
+		_row_paint.append(_paint_of(r))
 	_sort_texts()
 	_count_rewards(int(rewards.get("cash", 0)), int(rewards.get("rep", 0)))
+	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
+	_board.modulate.a = 0.0  # entrance: the board fades in (one alpha tween, no per-frame cost)
+	if _fade_tw != null and _fade_tw.is_valid():
+		_fade_tw.kill()
+	_fade_tw = create_tween()
+	_fade_tw.tween_property(_board, "modulate:a", 1.0, 0.3)
 	var event_id: String = _current_event_id()
 	_show_stars = EventCatalog.index_of(event_id) >= 0
 	_stars = int(rewards.get("stars", 0))
@@ -291,11 +335,61 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		if bool(r.get("is_player", false)):
 			player_pos = int(r.get("position", 0))
 	_hero_pos.set_text(str(player_pos) if player_pos > 0 else "-")
-	_hero_pos.color = MSTheme.AMBER if player_pos == 1 else MSTheme.TEXT
+	_hero_pos.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TEXT
 	_hero_suffix.set_text(I18n.ordinal(player_pos) if player_pos > 0 else "")
-	_hero_suffix.color = MSTheme.AMBER if player_pos == 1 else MSTheme.CYAN
+	_hero_suffix.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TITANIUM
 	_pop_stars()
+	_show_goal_toast(rewards)
 	_board.queue_redraw()
+
+
+## rewards["goals"] (set by GameState.record_result) lists the goals this result completed. Their cash is claimed here
+## (GameState.claim_goals also pays goals completed earlier by a purchase) and one toast names the goal or the count.
+func _show_goal_toast(rewards: Dictionary) -> void:
+	if _toast_tw != null and _toast_tw.is_valid():
+		_toast_tw.kill()
+	if _toast != null:
+		_toast.queue_free()
+		_toast = null
+		_toast_label = null
+	var fresh: Variant = rewards.get("goals", [])
+	if not (fresh is Array) or (fresh as Array).is_empty():
+		return
+	var claim: Dictionary = GameState.claim_goals()
+	var ids: Array = claim["ids"]
+	if ids.is_empty():
+		return
+	var money: String = RaceHUD.money(int(claim["cash"]))
+	var text: String = I18n.t("goals.toast_many") % [ids.size(), money]
+	if ids.size() == 1:
+		text = I18n.t("goals.toast") % [I18n.t(GOALS.name_key(str(ids[0]))), money]
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", MSTheme.card(Color(0.063, 0.071, 0.086, 0.96), MSTheme.GO))
+	_toast_label = MSTheme.make_label(text, "bold", MSTheme.px(TOAST_PX), MSTheme.GO)
+	panel.add_child(_toast_label)
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var ins: Vector4 = MSTheme.safe_insets()
+	panel.offset_left -= ins.z + EDGE_PX * 0.5
+	panel.offset_right -= ins.z + EDGE_PX * 0.5
+	panel.offset_top += ins.y + EDGE_Y_PX * 0.5
+	panel.offset_bottom += ins.y + EDGE_Y_PX * 0.5
+	_toast = panel
+	_toast_tw = create_tween()
+	_toast_tw.tween_interval(TOAST_S)
+	_toast_tw.tween_property(panel, "modulate:a", 0.0, 0.5)
+
+
+## Text of the goal toast, "" when none is showing.
+func get_toast_text() -> String:
+	return _toast_label.text if _toast_label != null else ""
+
+
+static func _paint_of(r: Dictionary) -> Color:
+	var p: Variant = r.get("paint")
+	return p if p is Color else Color.from_string(str(p), MSTheme.MUTED)
 
 
 func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
@@ -303,13 +397,22 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var pos: int = int(r.get("position", 0))
 	var total: float = float(r.get("total_time", 0.0))
 	var best: float = float(r.get("best_lap", 0.0))
-	var ink: Color = MSTheme.CYAN if is_player else MSTheme.TEXT
+	var ink: Color = MSTheme.RED if is_player else MSTheme.TEXT
+	var out_lap: int = int(r.get("out_lap", 0))
 	var gap_text: String = I18n.t("results.leader") if pos == 1 else "+%.3f" % (total - leader_time)
+	var time_text: String = RaceHUD.fmt_time(total) if total > 0.0 else I18n.t("hud.no_time")
+	if _mode == RaceConfig.MODE_ELIMINATION and pos != 1:
+		gap_text = ""  # cars still in when the race ended share the session time: a gap would read +0.000
+	if out_lap > 0:  # elimination: the lap the car went out at, no gap
+		time_text = I18n.t("results.out") % out_lap
+		gap_text = ""
+	elif is_player and _mode == RaceConfig.MODE_DRIFT:
+		gap_text = I18n.t("results.pts") % RaceHUD.group_int(int(r.get("score", 0.0)))
 	var cells: Array[HudText] = []
 	var specs: Array = [
 		["digits", str(pos), ink],
 		["bold", str(r.get("name", "")), ink],
-		["digits", RaceHUD.fmt_time(total) if total > 0.0 else I18n.t("hud.no_time"), ink],
+		["digits", time_text, ink],
 		["digits", gap_text, MSTheme.MUTED],
 		["digits", RaceHUD.fmt_time(best) if best > 0.0 else I18n.t("hud.no_time"), ink]]
 	for s: Array in specs:
@@ -323,11 +426,13 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 func _count_rewards(cash: int, rep: int) -> void:
 	if _count_tw != null and _count_tw.is_valid():
 		_count_tw.kill()
-	_cash_val.set_text("0")
+	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	_count_tw = create_tween().set_parallel(true)
 	_count_tw.tween_method(_set_cash, 0.0, float(cash), COUNT_UP_S)
 	_count_tw.tween_method(_set_rep, 0.0, float(rep), COUNT_UP_S)
+	if cash > 0:
+		UiSounds.cash()  # one tick when the payout starts counting up
 
 
 ## Earned stars pop in one after another (overshoot scale plus an expanding ring); unearned ones stay dim.
@@ -362,7 +467,7 @@ func get_star_pop() -> Array[float]:
 
 
 func _set_cash(v: float) -> void:
-	_cash_val.set_text(RaceHUD.group_int(int(v)))
+	_cash_val.set_text(RaceHUD.money(int(v)))
 	_board.queue_redraw()
 
 
@@ -379,24 +484,27 @@ func _local_rect(n: Control) -> Rect2:
 	return Rect2(g.position - _board.get_global_rect().position, g.size)
 
 
-## The four corners of r sheared like a StyleBoxFlat with MSTheme.SKEW_RATIO (about the vertical centre).
-static func _skewed(r: Rect2) -> PackedVector2Array:
-	var mid: float = r.position.y + r.size.y * 0.5
-	var pts := PackedVector2Array()
-	for p: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
-		pts.append(Vector2(p.x + PANEL_SKEW * (p.y - mid), p.y))
-	return pts
+## Chamfered outline of r like MSTheme.box(): top-right and bottom-left corners cut, straight sides.
+static func _chamfer_pts(r: Rect2) -> PackedVector2Array:
+	var cut: float = minf(float(MSTheme.CHAMFER_PX), minf(r.size.x, r.size.y) * 0.5)
+	return PackedVector2Array([
+		r.position,
+		Vector2(r.end.x - cut, r.position.y),
+		Vector2(r.end.x, r.position.y + cut),
+		r.end,
+		Vector2(r.position.x + cut, r.end.y),
+		Vector2(r.position.x, r.end.y - cut)])
 
 
-static func _fill_skewed(c: CanvasItem, r: Rect2, col: Color) -> void:
-	c.draw_set_transform_matrix(Transform2D(Vector2(1.0, 0.0), Vector2(PANEL_SKEW, 1.0), Vector2(-PANEL_SKEW * (r.position.y + r.size.y * 0.5), 0.0)))
-	c.draw_rect(r, col)
-	c.draw_set_transform_matrix(Transform2D.IDENTITY)
+static func _fill_chamfer(c: CanvasItem, r: Rect2, col: Color) -> void:
+	c.draw_colored_polygon(_chamfer_pts(r), col)
 
 
-static func _outline_skewed(c: CanvasItem, r: Rect2, col: Color, width: float) -> void:
-	var p: PackedVector2Array = _skewed(r.grow(-width * 0.5))
-	c.draw_multiline(PackedVector2Array([p[0], p[1], p[1], p[2], p[2], p[3], p[3], p[0]]), col, width, true)
+static func _outline_chamfer(c: CanvasItem, r: Rect2, col: Color, width: float) -> void:
+	var p: PackedVector2Array = _chamfer_pts(r.grow(-width * 0.5))
+	var loop: PackedVector2Array = p.duplicate()
+	loop.append(p[0])
+	c.draw_polyline(loop, col, width, true)
 
 
 func _paint_board(c: Control) -> void:
@@ -428,6 +536,7 @@ func _paint_board(c: Control) -> void:
 	y += head_h
 	var highlight: Rect2 = Rect2()
 	var has_highlight: bool = false
+	var chips: Array[Rect2] = []
 	var row_slot: float = (table.end.y - MSTheme.BUTTON_PAD_Y - y) / maxf(float(_row_texts.size()), 1.0)
 	for ri: int in _row_texts.size():
 		var cells: Array = _row_texts[ri]
@@ -435,6 +544,8 @@ func _paint_board(c: Control) -> void:
 		for i: int in cells.size():
 			var t: HudText = cells[i]
 			t.pos = Vector2(_aligned_x(col_x[i], col_w[i], t.width(), i >= 2), y + (row_h - t.height()) * 0.5)
+		var name_h: float = (cells[1] as HudText).height()
+		chips.append(Rect2(col_x[1] - CHIP_W - 14.0, y + (row_h - name_h * 0.9) * 0.5, CHIP_W, name_h * 0.9))
 		if _row_player[ri]:
 			highlight = Rect2(inner_x, y, inner_w, row_h)
 			has_highlight = true
@@ -453,45 +564,49 @@ func _paint_board(c: Control) -> void:
 	_rep_caption.pos = Vector2(rx, ry)
 	ry += _rep_caption.height() + sep
 	_rep_val.pos = Vector2(rx, ry)
+	# NEW BEST sits on the REP caption row, right of it: no extra height, so it never lands on the stars below.
+	_best_tag.pos = Vector2(rx + _rep_caption.width() + float(MSTheme.GRID_PX) * 2.0, _rep_caption.pos.y + (_rep_caption.height() - _best_tag.height()) * 0.5)
 	var star_r: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
 	var star_step: float = STAR_STEP * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
 	var star_y: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - star_r * 1.5
 	var star_right: float = rx + star_step * 2.0 + star_r * 2.0
 
 	# Pass 1: rects.
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, 0.84))
-	_fill_skewed(c, table, MSTheme.PLATE_BG)
-	_fill_skewed(c, rewards, MSTheme.PLATE_BG)
+	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, _dim_alpha))
+	_fill_chamfer(c, table, MSTheme.PLATE_BG)
+	_fill_chamfer(c, rewards, MSTheme.PLATE_BG)
 	if has_highlight:
-		_fill_skewed(c, highlight, MSTheme.tint(MSTheme.CYAN, 0.14))
+		_fill_chamfer(c, highlight, MSTheme.tint(MSTheme.RED, 0.14))
+	for ci: int in chips.size():
+		c.draw_rect(chips[ci], _row_paint[ci])  # paint chip: a plain swatch
 	if _show_stars:
 		for i: int in GameState.MAX_STARS:
 			var cx: float = star_right - star_r - float(GameState.MAX_STARS - 1 - i) * star_step
 			if i < _stars:
 				var sc: float = pop_scale(_star_pop[i])
 				if sc > 0.0:
-					c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r * sc), MSTheme.AMBER)
+					c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r * sc), MSTheme.GOLD)
 			else:
 				c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r), EventSelect.STAR_OFF)
 	for b: Button in _buttons:
 		if b.visible:
-			_fill_skewed(c, _local_rect(b), _button_fill(b))
+			_fill_chamfer(c, _local_rect(b), _button_fill(b))
 	# Pass 2: lines.
-	_outline_skewed(c, table, MSTheme.BORDER, 1.0)
-	_outline_skewed(c, rewards, MSTheme.BORDER, 1.0)
+	_outline_chamfer(c, table, MSTheme.BORDER, 1.0)
+	_outline_chamfer(c, rewards, MSTheme.BORDER, 1.0)
 	if has_highlight:
-		_outline_skewed(c, highlight, MSTheme.CYAN, 1.0)
+		_outline_chamfer(c, highlight, MSTheme.RED, 1.0)
 	if _show_stars:
 		for i: int in mini(_stars, GameState.MAX_STARS):
 			var t: float = _star_pop[i]
 			if t > 0.0 and t < 1.0:
 				var cx2: float = star_right - star_r - float(GameState.MAX_STARS - 1 - i) * star_step
-				c.draw_arc(Vector2(cx2, star_y), star_r * (1.0 + t * BURST_GROW), 0.0, TAU, 40, MSTheme.tint(MSTheme.AMBER, 1.0 - t), 3.0, true)
+				c.draw_arc(Vector2(cx2, star_y), star_r * (1.0 + t * BURST_GROW), 0.0, TAU, 40, MSTheme.tint(MSTheme.GOLD, 1.0 - t), 3.0, true)
 	for b: Button in _buttons:
 		if b.visible:
-			_outline_skewed(c, _local_rect(b), _button_edge(b), 1.0)
+			_outline_chamfer(c, _local_rect(b), _button_edge(b), 1.0)
 			if b.has_focus():
-				_outline_skewed(c, _local_rect(b), MSTheme.MAGENTA, FOCUS_COL_PX)
+				_outline_chamfer(c, _local_rect(b), MSTheme.PEARL, FOCUS_COL_PX)
 	# Pass 3: text, one draw per pixel size.
 	HudText.paint(c, _all_texts)
 
@@ -503,12 +618,12 @@ static func _aligned_x(x: float, w: float, text_w: float, right: bool) -> float:
 func _button_fill(b: Button) -> Color:
 	if b == _primary and not b.disabled:
 		var hot: bool = b.get_draw_mode() in [BaseButton.DRAW_HOVER, BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
-		return Color(0.45, 0.95, 1.0, 1.0) if hot else MSTheme.PRIMARY_FILL
+		return Color(1.0, 0.36, 0.29, 1.0) if hot else MSTheme.PRIMARY_FILL
 	match b.get_draw_mode():
 		BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED:
-			return MSTheme.tint(MSTheme.CYAN, 0.32)
+			return MSTheme.tint(MSTheme.RED, 0.32)
 		BaseButton.DRAW_HOVER:
-			return MSTheme.tint(MSTheme.CYAN, 0.16)
+			return MSTheme.tint(MSTheme.RED, 0.16)
 		BaseButton.DRAW_DISABLED:
 			return MSTheme.DISABLED_BG
 	return MSTheme.PANEL_BG
@@ -517,7 +632,7 @@ func _button_fill(b: Button) -> Color:
 func _button_edge(b: Button) -> Color:
 	match b.get_draw_mode():
 		BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED, BaseButton.DRAW_HOVER:
-			return MSTheme.CYAN
+			return MSTheme.RED
 		BaseButton.DRAW_DISABLED:
 			return MSTheme.tint(MSTheme.MUTED, 0.3)
 	return MSTheme.BORDER

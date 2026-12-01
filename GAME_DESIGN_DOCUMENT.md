@@ -1,4 +1,4 @@
-# MIDNIGHT SYNDICATE: Game Design Document
+# STREET EMPIRE: Game Design Document
 
 Version 0.1, 2026-11-24. Godot 4.7.2, GDScript, Mobile renderer, iOS first, offline.
 Sources: REA_ANALYSIS.md (REA §n), COMPETITOR_ANALYSIS.md (CA), replica/recon.md (recon), replica/features.csv (FEAT), ARCHITECTURE.md (ARCH), docs/art/CAR_01_BRIEF.md (CAR), docs/art/CITY_01_BRIEF.md (CITY).
@@ -6,7 +6,7 @@ FP = first-pass number, to be tuned by simulation or on device. Unmarked numbers
 
 ## 1. Pillars and pitch
 
-Pitch: MIDNIGHT SYNDICATE is an offline, one-price arcade street racer in a rain-soaked night city, where you climb an underground racing ladder through short readable races, drift for nitro, and lose the police for real.
+Pitch: STREET EMPIRE (tagline RULE THE CITY) is an offline, one-price arcade street racer in a rain-soaked night city, where you climb an underground racing ladder through short readable races, drift for nitro, and lose the police for real.
 
 Pillars, in priority order:
 1. Fair money, always. One price up front; optional cosmetics and car packs only. No timers, energy, fuel, loot boxes or paid random items (REA §13).

@@ -12,13 +12,15 @@ Outputs (game/assets/world/kits/event_photo/):
 
 Run: py -3.10 assets_src/ai_generated/chatgpt/build_event_photo.py
 """
+import math
 import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = os.path.join(HERE, "..", "..", "..", "game", "assets", "branding", "fonts")
 OUT = os.path.join(HERE, "..", "..", "..", "game", "assets", "world", "kits", "event_photo")
 PEOPLE = 11
 CELL_W, CELL_H = 256, 512
@@ -30,6 +32,41 @@ def load_rgb(name: str) -> np.ndarray:
     return np.asarray(Image.open(os.path.join(HERE, name)).convert("RGB")).astype(np.float32)
 
 
+def street_empire_board() -> Image.Image:
+    """Cell 0 (512x256): graphite board, red chamfer, pearl STREET EMPIRE leaning 8 degrees, RULE THE CITY."""
+    lean = math.tan(math.radians(8.0))
+    graphite, red, pearl, titan = (16, 18, 22), (240, 68, 50), (244, 244, 244), (196, 200, 206)
+    W, H = 512, 256
+    img = Image.new("RGB", (W, H), graphite)
+    d = ImageDraw.Draw(img)
+    d.polygon([(0, H - 16), (W, H - 36), (W, H - 26), (0, H - 6)], fill=red)  # thin red chamfer band near the bottom
+    d.rectangle([0, 0, W, 4], fill=(60, 64, 72))  # thin bevel on the top edge
+    size = 110
+    anton = ImageFont.truetype(os.path.join(FONTS, "Anton-Regular.ttf"), size)
+    while anton.getlength("STREET EMPIRE") > 400:  # leave room for the lean and the margins
+        size -= 2
+        anton = ImageFont.truetype(os.path.join(FONTS, "Anton-Regular.ttf"), size)
+    manrope = ImageFont.truetype(os.path.join(FONTS, "Manrope-Bold.ttf"), 22)
+    LH = 130
+    word = Image.new("RGBA", (W, LH), (0, 0, 0, 0))
+    wd = ImageDraw.Draw(word)
+    wd.text((W // 2, LH // 2), "STREET EMPIRE", font=anton, fill=pearl + (255,), anchor="mm")
+    pad = int(LH * lean) + 2
+    wide = Image.new("RGBA", (W + pad, LH), (0, 0, 0, 0))
+    wide.paste(word, (0, 0))
+    wide = wide.transform(wide.size, Image.AFFINE, (1, lean, -lean * LH, 0, 1, 0), resample=Image.BICUBIC)
+    lean_layer = wide.crop((0, 0, W, LH))
+    img.paste(lean_layer, (0, 30), lean_layer)
+    d = ImageDraw.Draw(img)
+    d.text((W // 2, 200), "R U L E   T H E   C I T Y", font=manrope, fill=titan, anchor="mm")
+    grain = np.random.default_rng(11).normal(0.0, 5.0, (H, W, 1))  # print grain, seeded so the build is repeatable
+    arr = np.clip(np.asarray(img).astype(np.float32) + grain, 0, 255)
+    yy, xx = np.mgrid[0:H, 0:W]
+    v = np.hypot((xx / W - 0.5) * 1.1, (yy / H - 0.5) * 1.3)
+    arr *= (1.0 - 0.35 * v * v)[..., None]  # soft vignette so it is not flat
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+
+
 def build_boards() -> None:
     rgb = load_rgb("sponsor_boards_01.png")
     # the four boards of the 2172x724 picture (white background; the white board 2 has no edge to detect)
@@ -39,6 +76,7 @@ def build_boards() -> None:
     for i, (x0, x1) in enumerate(runs):
         board = Image.fromarray(rgb[y0:y1, x0:x1].astype(np.uint8)).resize((512, 256), Image.LANCZOS)
         atlas.paste(board, (i * 512, 0))
+    atlas.paste(street_empire_board(), (0, 0))  # cell 0 is ours, not the ChatGPT board
     os.makedirs(OUT, exist_ok=True)
     atlas.save(os.path.join(OUT, "sponsor_boards_atlas.jpg"), quality=93)
     print("boards", runs, "rows", y0, y1)

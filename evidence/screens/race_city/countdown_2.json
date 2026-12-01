@@ -8,26 +8,26 @@
   "name": "countdown_2",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 194,
-    "draw_calls_min": 194,
+    "draw_calls": 368,
+    "draw_calls_min": 259,
     "driver": "vulkan",
-    "fps": 460.024,
-    "frame_ms_avg": 2.174,
-    "frame_ms_p95": 2.917,
-    "frame_ms_p99": 3.725,
+    "fps": 400.011,
+    "frame_ms_avg": 2.5,
+    "frame_ms_p95": 3.691,
+    "frame_ms_p99": 3.998,
     "frames": 60,
-    "objects": 12563,
+    "objects": 16593,
     "os": "Windows",
-    "primitives": 167638,
+    "primitives": 332530,
     "renderer": "mobile",
-    "scaling_3d_scale": 0.67,
-    "video_mem_mb": 486.371,
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 883.204,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/evidence/screens/race_city/countdown_2.png",
-  "preset": "low",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/race_city/countdown_2.png",
+  "preset": "high",
   "scenario": "race_city"
 }

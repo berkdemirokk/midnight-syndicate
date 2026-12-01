@@ -4,21 +4,23 @@ extends Resource
 ## The player always takes the last grid slot (slot = opponent_count). Driver names are fictional.
 
 @export var track_scene: String = "res://world/city_01/city_01.tscn"  ## missing file = development circuit
-@export var car_scene: String = "res://vehicles/noctra_tayfun/noctra_tayfun.tscn"  ## missing file = dev mule
-@export var car_spec_path: String = "res://vehicles/specs/noctra_tayfun.tres"
+@export var car_scene: String = "res://vehicles/noctra_sable/noctra_sable.tscn"  ## missing file = dev mule
+@export var car_spec_path: String = "res://vehicles/specs/noctra_sable.tres"
 @export_range(1, 10) var laps: int = 3
 @export_range(0, 7) var opponent_count: int = 5  ## the grid has 8 slots, the player takes the last one
 @export var opponent_skills: PackedFloat32Array = PackedFloat32Array([0.93, 0.91, 0.89, 0.87, 0.85, 0.83, 0.81])
 @export var opponent_names: PackedStringArray = PackedStringArray(["Kade Vorne", "Mira Halloway", "Dex Ormond", "Ilse Crane", "Tomas Vey", "Runa Sable", "Pell Adair"])
 ## Saturated mid-value paints that read under the night car fill light. All distinct; the player keeps candy red.
 @export var opponent_paints: PackedColorArray = PackedColorArray([Color("#1F5BFF"), Color("#FF6A13"), Color("#7BE000"), Color("#E8ECF2"), Color("#8A3BFF"), Color("#F2C200"), Color("#12B5A5")])
-@export var player_name: String = "Nova Rike"
+@export var player_name: String = "Nova Rike"  ## the default; race_scene uses the profile's driver name instead
+@export var boss_rival_key: String = ""  ## i18n key of the boss rival's name (boss races): grid seat 0
 @export var player_paint: Color = Color("#8E0F1E")  ## candy red (car brief); used when the profile has no saved paint
 ## true: the player car wears the paint saved in the garage (GameState), false: always player_paint.
 @export var use_garage_paint: bool = true
 @export var autopilot: bool = false  ## the player car is driven by an AIDriver (tests and captures)
 @export_range(0.8, 1.0) var autopilot_skill: float = 0.97
 @export var time_of_day: String = "night"  ## "day", "sunset" or "night" (TimeOfDay presets); unknown values race at night
+@export var weather: String = ""  ## "wet" or "dry" overrides the hour's own rain; "" keeps the preset (night rains, day and sunset do not)
 @export var event_id: String = "dev_circuit"  ## key for GameState.record_result
 @export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.4  ## wet road mirror size, High preset
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_m: float = 60.0 ## mirror far clip, High preset (100 m put the replay orbit at 470k primitives)
@@ -40,6 +42,15 @@ extends Resource
 @export var rival_mix: bool = false  ## rivals drive a mix of the available car models (CarCatalog), else the player's model
 @export var rival_class: String = ""  ## with rival_mix: only rival models of this catalog class ("street", ...); empty = every rival model
 @export var force_nitro_above_kmh: float = -1.0  ## capture only: autopilot nitro gate opens above this speed; 0 or less = off
+@export var net_hold_grid: bool = false  ## online race (net/): the grid waits for the server start message; no AI opponents are spawned
+@export var pursuit: bool = false  ## police pursuit (race/pursuit/PursuitMode); only with PursuitMode.ENABLED, normal races never add it
+const MODE_RACE: String = "race"  ## finish the laps, placed by finish order
+const MODE_DRIFT: String = "drift"  ## timed solo run, scored by the drift chains (time_limit_s, no rivals)
+const MODE_ELIMINATION: String = "elimination"  ## last car out at the end of each lap; laps = cars - 1
+@export var mode: String = MODE_RACE  ## MODE_RACE, MODE_DRIFT or MODE_ELIMINATION (see RaceManager)
+@export var time_limit_s: float = 0.0  ## drift: race time limit in seconds; 0 = not timed
+@export var reverse_route: bool = false  ## the track runs the other way: Track.set_reversed (grid and racing line mirrored)
+@export var pursuit_event: bool = false  ## set by an event that opts in (EventCatalog "pursuit": true); the gate accepts it without ENABLED
 
 
 ## Opponent paint by index, cycling through the list. Falls back to the player colour when no list is set.
