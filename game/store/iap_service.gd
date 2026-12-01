@@ -280,7 +280,13 @@ func _on_restore(e: Dictionary) -> void:
 
 
 ## True when this transaction was new. The cars are (re)granted either way.
+## City packs (IapCatalog.CITY_PRODUCTS) are only granted with a transaction id: StoreKit always sends one for a real
+## purchase or restore, so an event without one is refused. This is a client-side guard, not receipt validation
+## (no server exists; docs/design/CITY_CONTRACT.md "Known limits").
 func _grant(sku: String, transaction_id: String) -> bool:
+	if IapCatalog.is_city_pack(sku) and transaction_id.strip_edges().is_empty():
+		last_error = "no_transaction"
+		return false
 	var fresh: bool = GameState.iap_record(sku, transaction_id)
 	reapply_entitlements()
 	if fresh:

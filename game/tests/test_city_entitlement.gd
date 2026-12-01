@@ -59,6 +59,10 @@ func test_city_pack_gating_and_restore() -> void:
 	check(not CityCatalog.is_purchasable("barcelona"), "an owned city is not sold again")
 	check(not GameState.iap_record("city_barcelona", "restore_tx_1"), "duplicate transaction ignored")
 	check(IapCatalog.def_of("city_barcelona").get("cars", null) == [], "a city pack carries no cars, no cash")
+	# A city pack event without a transaction id is refused by the service (StoreKit always sends one).
+	GameState.reset_profile()
+	check(not IAPService._grant("city_barcelona", ""), "a city pack without a transaction id is refused")
+	check(not CityCatalog.owns("barcelona"), "and not owned")
 	CityCatalog.reload()  # back to the manifest on disk (in development)
 	check(CityCatalog.availability("barcelona") == CityCatalog.IN_DEVELOPMENT, "manifest on disk unchanged")
 	_close_temp(old)
