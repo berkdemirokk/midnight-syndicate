@@ -13,8 +13,8 @@ const MAX_RIVALS: int = 5
 const DEFAULT_RIVALS: int = 3
 ## Track keys in menu order. "arden" is the default city (no "track" in the event), the other two name their scene.
 const CUP_CLASSES: PackedStringArray = ["classic", "hatch"]  ## the open cups run one car class: not a base for a free race
-const TRACKS: PackedStringArray = ["arden", "maslak", "bogaz", "galata"]
-const TRACK_NAME_KEYS: Dictionary = {"arden": "place.arden", "maslak": "place.maslak", "bogaz": "place.bogaz", "galata": "place.galata"}
+const TRACKS: PackedStringArray = ["arden", "maslak", "bogaz", "galata", "yildirim"]
+const TRACK_NAME_KEYS: Dictionary = {"arden": "place.arden", "maslak": "place.maslak", "bogaz": "place.bogaz", "galata": "place.galata", "yildirim": "place.yildirim"}
 
 
 ## "arden", "maslak" or "bogaz" for an event dictionary.
@@ -24,6 +24,8 @@ static func track_of(ev: Dictionary) -> String:
 		return "maslak"
 	if scene.contains("galata"):
 		return "galata"
+	if scene.contains("yildirim"):
+		return "yildirim"
 	return "bogaz" if scene.contains("bogaz") else "arden"
 
 

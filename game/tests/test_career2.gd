@@ -83,7 +83,7 @@ func test_chapter_headers_in_select() -> void:
 	for i: int in EventCatalog.count():
 		if EventSelect.is_chapter_start(i):
 			starts.append(i)
-	check(starts == [0, 5, 13, 21, 30, 48], "headers at chapters 1-4, the tail and the Galata duel, got %s" % str(starts))
+	check(starts == [0, 5, 13, 21, 30, 48, 49], "headers at chapters 1-4, the tail, the Galata duel and the open Yildirim starter event after it, got %s" % str(starts))
 	for i: int in starts:
 		var key: String = EventCatalog.chapter_name_key(EventCatalog.chapter_of(EventCatalog.id_at(i)))
 		check(I18n.t(key) != key, "header %d has text" % i)

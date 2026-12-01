@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.988,
+  "luma_min": 0.001,
+  "name": "yildirim_sunset_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 211,
+    "draw_calls_min": 202,
+    "driver": "vulkan",
+    "fps": 387.419,
+    "frame_ms_avg": 2.581,
+    "frame_ms_p95": 3.396,
+    "frame_ms_p99": 3.895,
+    "frames": 60,
+    "objects": 14598,
+    "os": "Windows",
+    "primitives": 207588,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 428.059,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/tod_tracks_yildirim_sunset_low.jpg (converted from the harness PNG)",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

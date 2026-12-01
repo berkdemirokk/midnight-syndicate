@@ -17,6 +17,7 @@ const PODIUM_PLACES: int = 3
 const TRACK_MASLAK: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
 const TRACK_BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const TRACK_GALATA: String = "res://world/istanbul_galata/istanbul_galata.tscn"
+const TRACK_YILDIRIM: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
 
 const EVENTS: Array[Dictionary] = [
 	# Showcase and first race: the Ortakoy coast at night, open from the first start ("open": true). One lap of about a
@@ -85,6 +86,10 @@ const EVENTS: Array[Dictionary] = [
 	# reputation and a podium in the three Galata races above (GameState.is_event_unlocked), not for the ladder.
 	# "chapter": 5 holds this one race: the career screen shows it as the side district's final.
 	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "sunset", "laps": 2, "skills": [0.94], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
+	# Bayrampasa - Yildirim Mahallesi (1.6 km apartment-street loop, expansion lane C). Starter event of the district: open, appended
+	# last (outside the ladder and with no chapter, so nothing before it moves and old saves keep every unlock). Three weak rivals and
+	# ambient traffic: one lane with the race direction (TrafficSystem narrow-road mode), so the 9.5 m street keeps moving.
+	{"id": "yildirim_simit", "tod": "day", "laps": 3, "skills": [0.78, 0.76, 0.74], "level": 1, "mult": 1.2, "traffic": true, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
 ]
 
 

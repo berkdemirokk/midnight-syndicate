@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "yildirim_sunset_millet_descent",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 223,
+    "draw_calls_min": 223,
+    "driver": "vulkan",
+    "fps": 477.597,
+    "frame_ms_avg": 2.094,
+    "frame_ms_p95": 2.926,
+    "frame_ms_p99": 3.168,
+    "frames": 60,
+    "objects": 223,
+    "os": "Windows",
+    "primitives": 148272,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 818.206,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_millet_descent.jpg (converted from the harness PNG)",
+  "preset": "high",
+  "scenario": "yildirim_gate"
+}

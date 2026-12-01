@@ -11,6 +11,7 @@ const MATERIAL_JSON: Array[String] = [
 	"res://assets/world/kits/buildings/materials.json",
 	"res://assets/world/kits/props/materials.json",
 	"res://assets/world/kits/istanbul/materials.json",
+	"res://assets/world/yildirim/kit/materials.json",
 	"res://assets/world/istanbul_bogaz/road/materials.json",
 ]
 const CC0_ROOT: String = "res://assets/textures/cc0/"
@@ -69,6 +70,7 @@ static var _debug: StandardMaterial3D
 
 
 ## True when the name has a recipe in one of the materials.json files.
+const APT_LIFT: float = 1.7  ## Yildirim apartman renders (Poly Haven stucco sets, mean albedo 0.55 to 0.68) read brown in the lit street without a lift
 const WOOD_LIFT: float = 2.6  ## dark timber photo set times a dark tint rendered the wooden houses black
 ## Materials of the road GLB: its vertex colours carry asphalt shader data (wear, lanes), so they must not be read as AO.
 const ROAD_VERTEX_DATA: PackedStringArray = ["M_Asphalt", "M_Cobble", "M_Concrete_Wall", "M_Curb", "M_Grate", "M_Ground", "M_Manhole", "M_Paving", "M_Rail", "M_RoadPaint", "M_Stone_Plinth", "M_Water"]
@@ -389,7 +391,8 @@ static func _facade(mat_name: String, r: Dictionary, tex: Dictionary) -> ShaderM
 	var wet: float = tuning.wetness
 	var c: Color = r["colour"]
 	var scaled: bool = mat_name.begins_with("M_Brick") or mat_name.begins_with("M_Concrete") or mat_name == "M_Facade_Tile"
-	var tint: Vector3 = Vector3(c.r, c.g, c.b) * (1.0 - 0.3 * wet) * (tuning.wall_albedo_scale if scaled else (WOOD_LIFT if mat_name.begins_with("M_Wood") else 1.0))
+	var lift: float = tuning.wall_albedo_scale if scaled else (WOOD_LIFT if mat_name.begins_with("M_Wood") else (APT_LIFT if mat_name.begins_with("M_Plaster_Apt_") else 1.0))
+	var tint: Vector3 = Vector3(c.r, c.g, c.b) * (1.0 - 0.3 * wet) * lift
 	sm.set_shader_parameter("albedo_tex", _tex(tex["basecolor"]))
 	sm.set_shader_parameter("normal_tex", _tex(tex["normal"]))
 	sm.set_shader_parameter("roughness_tex", _tex(tex["roughness"]))
@@ -412,6 +415,9 @@ static func _facade(mat_name: String, r: Dictionary, tex: Dictionary) -> ShaderM
 	sm.set_shader_parameter("grime", tuning.facade_grime)
 	if ROAD_VERTEX_DATA.has(mat_name):
 		sm.set_shader_parameter("ao_strength", 0.0)  # the road mesh keeps shader data in its vertex colours, not AO
+	if mat_name.begins_with("M_Plaster_Apt_") and Settings.get_preset_id() == "low":
+		sm.set_shader_parameter("normal_strength", 0.35)  # no MSAA on Low: the stucco normal map sparkled white along the edges
+		sm.set_shader_parameter("roughness_base", maxf(float(sm.get_shader_parameter("roughness_base")), 0.9))
 	return sm
 
 
