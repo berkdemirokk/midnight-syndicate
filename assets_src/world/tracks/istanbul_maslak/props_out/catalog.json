@@ -120,6 +120,84 @@
       "notes": "Fascia box sign 8 m wide"
     },
     {
+      "id": "sign_box_is_merkezi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_is_merkezi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1140,
+      "lod1_tris": 145,
+      "lod1_file": "prop_sign_box_is_merkezi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_box_finans_hatti_8m",
+      "category": "sign",
+      "file": "prop_sign_box_finans_hatti_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1068,
+      "lod1_tris": 134,
+      "lod1_file": "prop_sign_box_finans_hatti_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
       "id": "sign_box_yildiz_sinema_4m",
       "category": "sign",
       "file": "prop_sign_box_yildiz_sinema_4m.glb",

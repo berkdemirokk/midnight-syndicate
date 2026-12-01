@@ -27,6 +27,8 @@ SIGNS = [
     ("sign_box_gece_kahvesi_8m", "box8", [("GECE KAHVESI", AM)]),
     ("sign_box_bogaz_balik_8m", "box8", [("BOGAZ BALIK", CY)]),
     ("sign_box_lale_pasaji_8m", "box8", [("LALE PASAJI", MG)]),
+    ("sign_box_is_merkezi_8m", "box8", [("IS MERKEZI", CY)]),
+    ("sign_box_finans_hatti_8m", "box8", [("FINANS HATTI", AM)]),
     ("sign_box_yildiz_sinema_4m", "box4", [("YILDIZ SINEMA", AM)]),
     ("sign_box_kule_kitap_4m", "box4", [("KULE KITAP", CY)]),
     ("sign_box_ay_isigi_4m", "box4", [("AY ISIGI", MG)]),

@@ -309,6 +309,12 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.albedo_texture = null
 		m.albedo_color = tuning.rooftop_plant_colour
 		m.metallic = tuning.rooftop_metal_metallic
+	if mat_name == "M_Rail":
+		# Tram and parapet rails: worn steel. The kit value (0.49, 0.51, 0.56 at metallic 0.8) mirrored the blue sky and drew saturated blue strips.
+		m.albedo_color = Color(0.30, 0.29, 0.28)
+		m.metallic = 0.3
+		m.roughness = 0.52
+		m.metallic_specular = 0.4
 	if mat_name == "M_SignBox":
 		m.albedo_color = Color(0.38, 0.40, 0.46)  # 0.3 grey lit by dusk ambient only rendered pure black: blade signs read as holes in the street (CITY_TOD_AUDIT.md)
 		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day
