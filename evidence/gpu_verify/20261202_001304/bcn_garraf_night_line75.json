@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bcn_garraf_night_line75",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 121,
+    "draw_calls_min": 95,
+    "driver": "vulkan",
+    "fps": 461.897,
+    "frame_ms_avg": 2.165,
+    "frame_ms_p95": 3.223,
+    "frame_ms_p99": 4.312,
+    "frames": 60,
+    "objects": 121,
+    "os": "Windows",
+    "primitives": 82122,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 668.079,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/gpu-quality-85/evidence/screens/barcelona_tracks/bcn_garraf_night_line75.png",
+  "preset": "high",
+  "scenario": "barcelona_tracks"
+}
