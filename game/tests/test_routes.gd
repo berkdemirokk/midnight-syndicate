@@ -82,7 +82,7 @@ func test_reverse_grid_faces_new_direction() -> void:
 		var s: float = track.get_progress(xf.origin)
 		auth_s.append(s)
 		auth_lat.append(track.get_lateral_offset(xf.origin))
-		auth_mirror_pt.append(track.get_point_at(fposmod(2.0 * track.finish_offset_m - s, len)))  # mirrored about the painted line
+		auth_mirror_pt.append(track.get_point_at(fposmod(-s, len)))
 		auth_dy.append(xf.origin.y - track.get_point_at(s).y)
 		auth_line_y.append(track.get_point_at(s).y)
 		if (-xf.basis.z).dot(track.get_tangent_at(s)) > FACE_DOT_MIN:
@@ -100,7 +100,7 @@ func test_reverse_grid_faces_new_direction() -> void:
 	for xf: Transform3D in _grid_transforms(track):
 		var s: float = track.get_progress(xf.origin)
 		# mirror keeps the numeric progress: the reversed line at s is the authored line at len - s
-		var ds: float = absf(wrapf(s - fposmod(auth_s[i] - 2.0 * track.finish_offset_m, len), -len * 0.5, len * 0.5))
+		var ds: float = absf(wrapf(s - auth_s[i], -len * 0.5, len * 0.5))
 		progress_worst = maxf(progress_worst, ds)
 		# slot sits on the authored mirror point, offset by its lateral distance from the road centre
 		var c: Vector3 = auth_mirror_pt[i]

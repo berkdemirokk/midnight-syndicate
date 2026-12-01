@@ -34,10 +34,6 @@ const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_was
 const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_light_": Color(1.0, 0.86, 0.68), "string_light_": Color(1.0, 0.82, 0.58), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.88, 0.72)}
 ## Track scene file name part -> hour -> extra asphalt multiplier: Maslak's day road sits in canyon shade and read dark and flat (round 4).
 const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5}}
-## Low preset, night, Bogaz: no planar mirror, so the sodium-lit road read as a flat orange-brown sheet. Asphalt tint multiplier
-## that makes it dark wet asphalt in which the lamp pools still show; the sheen is doubled. Other tracks, High and Medium are untouched.
-const LOW_NIGHT_ROAD: Dictionary = {"istanbul_bogaz": 0.6}
-const LOW_NIGHT_ROAD_SHEEN: float = 2.0
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -95,7 +91,6 @@ var sign_light_scale: float = 0.3  ## energy of the omni fills that sit under ne
 var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (night: as authored)
 var road_puddles: float = 1.0
 var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
-var road_low_night_tint: float = 1.0  ## LOW_NIGHT_ROAD for this track when the preset is Low and it is a wet night, else 1
 var road_track_lift: float = 1.0  ## extra asphalt multiplier for one track and hour (ROAD_LIFT), set by apply_materials
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
 var road_specular: float = 0.75  ## extra multiplier on the asphalt specular: stacked lamp highlights read as a white glass sheet (night; day and sunset set 1)
@@ -442,11 +437,6 @@ static func _is_non_caster(gi: GeometryInstance3D, root: Node) -> bool:
 ## sets them from that, never from an earlier hour's result.
 func apply_materials(root: Node) -> void:
 	var seen: Dictionary = {}
-	road_low_night_tint = 1.0
-	if id == NIGHT and road_wetness > 0.0 and Settings.get_preset_id() == "low":
-		for part: String in LOW_NIGHT_ROAD:
-			if root.scene_file_path.contains(part):
-				road_low_night_tint = float(LOW_NIGHT_ROAD[part])
 	road_track_lift = 1.0
 	for part: String in ROAD_LIFT:
 		if root.scene_file_path.contains(part):
@@ -536,9 +526,8 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "puddle_level", road_puddles)
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				sm.set_shader_parameter("normal_strength", road_normal)
-				var low_night: bool = road_low_night_tint < 1.0
-				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if low_night else 1.0))
-				_scale_tint(sm, "tint", road_brightness * road_track_lift * road_low_night_tint)
+				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen))
+				_scale_tint(sm, "tint", road_brightness * road_track_lift)
 				_scale_param(sm, "specular_scale", std_specular * road_specular)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)

@@ -322,35 +322,3 @@ A first "after" batch ran with a typed-array error in the rig builder (the rig h
 discarded and re-run after the fix; `test_race_warmup` now has two tests: `test_rig_has_a_second_ghost_set_ahead` (set count and offset) and
 `test_rig_duplicates_lamps_with_kind_and_scaled_reach` (a real player node, one omni and one spot: 2 ghost sets plus 2 lamp copies, `warm_kind`
 meta, reach scaled), which is the one that fails when the builder drops the lamps.
-
-## Round 4 (lane D, 2026-12-01, desktop only, not an iPhone number)
-
-Machine: Windows 11, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080, High preset, Bogaz night, 8 cars, autopilot. Same commit for every cell,
-a fresh empty `APPDATA` per run (cold pipeline cache), `compile_attrib`, 30 s after GO, other jobs shared the GPU (lock folder). Raw JSON:
-`evidence/perf_r4/` (`base*`, `far*`, `mirror*`). The 60 FPS cap paces at 16.7 ms here (round 2 saw 30 ms with other jobs running).
-
-Hypothesis from round 3: the residual follows rival LOD changes meeting light classes, so ghost car sets at rival distances (and the mirror-only LOD copies) in
-the warm-up rig should cover them. Built as devtools options only (`RaceWarmup.far_sets`, `--far=30,70`; `RaceWarmup.mirror_ghosts`, `--mirror`), off by default.
-The rig already draws every LOD mesh (the ghost copies take all LOD0 to LOD3 meshes of the 8 cars, without visibility ranges); what the far sets add is the same
-meshes under the lamps of other route positions at 12 to 140 m.
-
-| cell | compiles after GO | mean | warm-up elapsed | countdown start | frames over 33 ms / over 50 ms per run | max frame ms |
-|---|---|---:|---:|---:|---|---|
-| base (today's warm-up), 3 runs | 98, 98, 100 | 98.7 | 2.27 to 2.43 s | 3.38 to 3.50 s | 2, 3, 3 / 0, 0, 1 | 36.8 to 67.4 |
-| far 30 m + 70 m, 3 runs | 91, 92, 91 | 91.3 (-7.5 %) | 2.66 to 2.73 s (+0.4 s) | 3.81 to 3.85 s | 3, 1, 3 / 0, 0, 0 | 35.2 to 43.4 |
-| far 12 + 45 + 100 m, 2 runs | 93, 96 | 94.5 | 2.69 to 2.95 s | 3.80 to 4.04 s | 3, 4 / 0, 0 | 45.0, 48.0 |
-| far 100 + 140 m, 2 runs | 98, 92 | 95 | 2.18 to 2.66 s | 3.28 to 3.75 s | 4, 4 / 1, 0 | 52.4, 41.8 |
-| mirror-only copies drawn by the rig, 2 runs | 97, 100 | 98.5 | 2.36 to 2.38 s | 3.45 s | 3, 1 / 0, 0 | 38.0, 40.6 |
-| mirror copies + far 30 + 70, 2 runs | 91, 91 | 91 | 2.74 to 2.85 s | 3.81 to 4.00 s | 3, 3 / 0, 0 | 39.2, 39.8 |
-
-Reading: the best cell removes 7 to 8 compiles of about 99 (-7.5 %; against the 225 without a warm-up that is -59 % instead of -56 %) for +0.4 s of warm-up,
-inside the +0.5 s limit but not worth it: it is the same few percent as the round 3 "ahead" set, and only the 30/70 m pair does it (12/45/100 and 100/140 are within the
-spread of the base). The mirror copies change nothing (they share mesh and materials with the LOD1 and LOD2 the rig already draws; the mirror camera would only matter if its
-viewport had its own pipeline format, which these numbers do not show). So the residual is not a missing mesh, LOD or route position: it is combinations the rig cannot name
-(the real cars' lights and probes at the moment a rival passes a lamp zone). Nothing shipped: `far_sets` is empty and `mirror_ghosts` is false by default; the game is unchanged.
-
-Frame-time spikes (`frame_stats`, separate from the compile count): 1 to 4 frames over 33 ms and 0 to 1 over 50 ms in 30 s in every cell, p95 17.1 to 17.3 ms, p99 17.5 to 17.8 ms,
-max 35 to 67 ms. No cell differs from another beyond that spread, so this desktop cannot show a compile hitch in frame time (as in rounds 1 to 3): the compile count is a counter and the
-hitch it causes needs a cold-cache phone. The numbers say nothing about iPhone.
-
-Open: about 99 compiles over 30 s remain; knowing how many are visible needs an iPhone cold-cache run. No further warm-up change is worth its time cost on this evidence.

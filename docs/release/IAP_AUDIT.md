@@ -19,3 +19,11 @@ Whole repo (game/, docs/, tools/, workflows) for: StoreKit, InAppStore, IAP, in-
 Owner decision first. Then, in order: verify `InAppStore` exists and works on Godot 4.7.2 iOS (unverified), add products in App Store Connect, add a visible Restore Purchases button, validate transactions on device, disclose odds for any paid random item, re-answer the App Privacy label, update the store text that now says "no in-app purchases", add the sandbox testers. Needs a Mac and a real device for the StoreKit test.
 
 Not done and not claimed: no sandbox purchase, no StoreKit run, no paid-server system built (as instructed).
+
+## Update 2026-12-01 (branch agent/monetization, not merged into the release candidate)
+
+The statements above describe the release candidate. This branch adds real-money purchases: five non-consumable cosmetic or time-saver
+products, a Restore Purchases button, StoreKit through the godot-ios-plugins `InAppStore` plugin built in CI, a debug-only mock store, and
+entitlements in the save. Details, product ids, owner steps and the device test: `docs/release/STOREKIT_SANDBOX_TEST.md`.
+Merging it means updating `docs/store/*` ("no in-app purchases") and re-answering the App Privacy and age rating questions.
+Not verified: the plugin build against Godot 4.7.2 (CI only), any StoreKit call, any sandbox purchase.

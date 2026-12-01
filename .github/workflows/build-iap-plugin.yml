@@ -1,0 +1,79 @@
+# =====================================================================
+# STREET EMPIRE - StoreKit plugin build check. Builds ONLY the InAppStore plugin (godot-ios-plugins, MIT) on a macOS
+# runner against the Godot 4.7.2 headers. No signing, no upload, no secrets, no tags, nothing is committed.
+# It proves the plugin compiles; the full iOS build (build-ios.yml) repeats the same steps before exporting.
+#
+# Triggers: workflow_dispatch (gh workflow run build-iap-plugin.yml --ref agent/monetization), plus a push to
+# the monetization branch that touches the plugin tooling. The push trigger exists because GitHub only dispatches
+# workflows that exist on the default branch, and main has no workflows yet.
+# =====================================================================
+
+name: build-iap-plugin (check only, macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/monetization
+    paths:
+      - ".github/workflows/build-iap-plugin.yml"
+      - "tools/ios/patch_inappstore.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iap-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    name: InAppStore plugin against Godot 4.7.2 headers
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      GODOT_TAG: "4.7.2-stable"
+      IAP_PLUGIN_REPO: "https://github.com/godotengine/godot-ios-plugins.git"
+      IAP_PLUGIN_SHA: "caafb2c7fbfb5c72a64f163c76449274fa49abaa"
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Build the StoreKit plugin (InAppStore, MIT)
+        run: |
+          set -euo pipefail
+          brew install scons
+          W="$RUNNER_TEMP/iapbuild"
+          rm -rf "$W" && mkdir -p "$W" && cd "$W"
+          git clone "$IAP_PLUGIN_REPO" src
+          cd src
+          git checkout "$IAP_PLUGIN_SHA"
+          # The submodule is not fetched: the engine source of the SAME tag as the editor and templates takes its place.
+          rm -rf godot
+          git clone --depth 1 --branch "$GODOT_TAG" https://github.com/godotengine/godot.git godot
+          # Generated headers appear in the first minutes of an engine build; the build is stopped after 5 minutes on purpose.
+          (cd godot && perl -e 'alarm shift; exec @ARGV' 300 scons platform=ios target=template_release || true)
+          pkill -f scons || true
+          for h in godot/core/version_generated.gen.h godot/modules/modules_enabled.gen.h; do
+            [ -f "$h" ] || { echo "::error::Godot did not generate $h"; exit 1; }
+          done
+          python3 "$GITHUB_WORKSPACE/tools/ios/patch_inappstore.py" plugins/inappstore/in_app_store.mm
+          for t in release release_debug; do ./scripts/generate_xcframework.sh inappstore "$t" 4.0; done
+          OUT="$RUNNER_TEMP/iapout"
+          mkdir -p "$OUT"
+          cp plugins/inappstore/inappstore.gdip "$OUT/"
+          cp -R bin/inappstore.release.xcframework "$OUT/"
+          cp -R bin/inappstore.release_debug.xcframework "$OUT/inappstore.debug.xcframework"
+          cp LICENCE "$OUT/LICENCE.inappstore.txt"
+          ls -R "$OUT" | head -40
+          echo "IAP_OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Keep the built plugin for inspection (3 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: inappstore-plugin
+          path: ${{ env.IAP_OUT }}
+          retention-days: 3
+          if-no-files-found: error

@@ -25,7 +25,7 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "ortakoy_night", "tod": "night", "laps": 1, "skills": [0.64, 0.62, 0.60], "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
 	# wharf_sprint stays "street": with traffic on, a muscle rival still wedges in CI (test_event_race, 2 of 4 moving on Linux) even with traffic sensing.
 	{"id": "wharf_sprint", "tod": "sunset", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
-	{"id": "neon_strip_circuit", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78, 0.76], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
+	{"id": "neon_strip_circuit", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.88, 0.86, 0.85, 0.83, 0.82], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
 	{"id": "midnight_time_trial", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [72.0, 82.0, 100.0], "chapter": 1},
 	{"id": "overpass_duel", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
 	{"id": "harbour_run", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 2.0, "chapter": 2},

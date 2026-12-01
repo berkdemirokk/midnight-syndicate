@@ -52,7 +52,7 @@ func setup(track: Track, laps: int, names: Dictionary, grid: Dictionary) -> void
 		d.grid = int(grid[pid])
 		var origin: Vector3 = _track.get_grid_transform(d.grid).origin
 		d.progress = _track.get_progress(origin)
-		var lap_s: float = fposmod(d.progress - _track.get_finish_s(), _track.length)  # from the start/finish line
+		var lap_s: float = fposmod(d.progress - _track.finish_offset_m, _track.length)  # from the start/finish line
 		d.distance = lap_s if lap_s <= _track.length * 0.5 else lap_s - _track.length
 		_drivers[pid] = d
 

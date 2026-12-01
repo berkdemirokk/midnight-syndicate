@@ -63,7 +63,7 @@ func test_no_crash_on_the_grid_or_first_corner() -> void:
 	check(go_tick >= 0, "race never started")
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/istanbul_galata/istanbul_galata_layout.json"))
 	var line_s: float = float(layout["racing"]["start_line"]["offset_m"])
-	check(absf(scene.track.finish_offset_m - line_s) < 6.0, "finish_offset_m %.2f is not the layout's start line %.2f (centre line metres, the racing line is a few m longer): laps would not start at the painted line" % [scene.track.finish_offset_m, line_s])
+	check(absf(scene.track.finish_offset_m - line_s) < 0.01, "finish_offset_m %.2f is not the layout's start line %.2f: laps would not start at the painted line" % [scene.track.finish_offset_m, line_s])
 	var stuck_total: int = 0
 	for n: Node in scene.find_children("AIDriver", "AIDriver", true, false):
 		stuck_total += (n as AIDriver).stuck_count
