@@ -86,3 +86,21 @@ func test_coverage_list_and_side_district_and_city_rules() -> void:
 	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func test_further_tries_rotate_through_the_fastest_cars() -> void:
+	var prev: String = GameState.save_path
+	GameState.open_profile(SAVE)
+	GameState.reset_profile()
+	var bot: Node = BOT.new()
+	var only: String = GameState.get_selected_car()
+	check(bot._car_for_try(5) == only, "one car owned: that car on every try")
+	GameState.own_car("kestrel_strike")
+	GameState.own_car("kestrel_revenant")
+	check(bot._car_for_try(3) == "kestrel_revenant", "the first further try keeps the fastest car")
+	check(bot._car_for_try(4) == "kestrel_strike", "the next one tries the second fastest")
+	bot.free()
+	GameState.open_profile(prev)
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

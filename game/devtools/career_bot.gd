@@ -374,6 +374,11 @@ func _shop() -> void:
 	for id: String in CarCatalog.available_ids():
 		if not GameState.has_car(id) and CarCatalog.rep_needed(id) <= GameState.get_rep() and _top(id) >= _top(cur) + FASTER_KMH:
 			return
+	_upgrade(cur)
+
+
+## Upgrades car cur with the cash there is, cheapest part first.
+func _upgrade(cur: String) -> void:
 	while true:
 		var part: String = ""
 		for p: String in GameState.UPGRADE_PARTS:
@@ -388,6 +393,9 @@ func _shop() -> void:
 func _race(id: String, why: String) -> Dictionary:
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
 		GameState.select_car(_drift_car())  # before config_for: the config copies the selected car
+	elif why == "ladder" and _fixed_car == "" and int(_tries.get(id, 1)) > TRIES_BEFORE_GRIND:
+		GameState.select_car(_car_for_try(int(_tries.get(id, 1))))  # a driver who keeps losing tries another of the cars in the garage
+		_upgrade(GameState.get_selected_car())
 	var unlocked: bool = GameState.is_event_unlocked(id)  # before the race: a coverage race of a locked event says so
 	var cfg: RaceConfig = EventCatalog.config_for(id)
 	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "city": CityCatalog.city_of_event(id), "unlocked": unlocked, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
@@ -762,3 +770,17 @@ func _drift_car() -> String:
 				best_wb = spec.wheelbase
 				best = id
 	return best
+
+
+## The car for a further try of an event the fastest car failed: the next owned car by top speed (fastest first, the four
+## fastest in turn). Top speed is not pace everywhere: on the 1.22 km Nisantasi loop a fully upgraded super car (Kestrel
+## Strike) is 3rd where the faster hypercars finish 4th and 5th (nisantasi_elite, --car --maxup, 2026-12-02).
+func _car_for_try(tries: int) -> String:
+	var owned: Array[String] = []
+	for id: String in CarCatalog.available_ids():
+		if GameState.has_car(id):
+			owned.append(id)
+	owned.sort_custom(func(a: String, b: String) -> bool: return _top(a) > _top(b))
+	if owned.is_empty():
+		return GameState.get_selected_car()
+	return owned[(tries - TRIES_BEFORE_GRIND - 1) % mini(owned.size(), 4)] if tries > TRIES_BEFORE_GRIND + 1 else owned[0]
