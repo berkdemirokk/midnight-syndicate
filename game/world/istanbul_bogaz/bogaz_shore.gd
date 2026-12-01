@@ -179,7 +179,7 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 		_add_house(walls, roofs, flats, rng, Vector3(x, 0.0, z + w * 0.5), yaw, w, h, d, YALI[rng.randi() % YALI.size()], 1.3, 0.35, true)
 		z += w + rng.randf_range(0.5, 3.0)
 	# terraced village: grid candidates, density falls with depth and breaks up in clumps
-	var step_x: float = 15.0 if not _low else 22.0
+	var step_x: float = 16.8 if not _low else 26.4  # 15.0 and 22.0 before the far mosque and bridge truss took ~3 000 triangles of the frame budget
 	var step_z: float = 14.0 if not _low else 20.0
 	var x_cur: float = X0 + 22.0
 	while x_cur < X0 + (X1 - X0) * 0.78:

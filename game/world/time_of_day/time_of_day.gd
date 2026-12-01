@@ -235,14 +235,14 @@ func _make_sunset() -> void:
 	ambient_color = Color(0.60, 0.55, 0.58)  # warm-neutral fill, not the blue-violet shade of round 3
 	reflection_energy = 1.0
 	sky_params = {
-		"zenith_colour": Color(0.10, 0.20, 0.52), "horizon_colour": Color(0.95, 0.62, 0.40),
+		"zenith_colour": Color(0.12, 0.26, 0.58), "horizon_colour": Color(0.98, 0.70, 0.44),
 		"ground_colour": Color(0.30, 0.22, 0.18), "sun_colour": Color(1.0, 0.70, 0.38),
 		"sun_disk_energy": 10.0, "halo_energy": 1.8, "halo_power": 10.0,
-		"band_colour": Color(1.0, 0.55, 0.25), "band_energy": 1.0, "band_height": 0.2, "band_spread": 1.6,
+		"band_colour": Color(1.0, 0.66, 0.30), "band_energy": 0.8, "band_height": 0.2, "band_spread": 1.15,  # natural golden hour: an orange band over a blue sky, not a pink wash across it
 		"haze_colour": Color(1.0, 0.72, 0.45), "haze_amount": 0.6, "haze_height": 0.07,  # gold haze line, hotter toward the sun
-		"cloud_cover": 0.42, "cloud_lit": Color(1.0, 0.72, 0.52), "cloud_shade": Color(0.45, 0.36, 0.50),
+		"cloud_cover": 0.42, "cloud_lit": Color(1.0, 0.78, 0.58), "cloud_shade": Color(0.52, 0.45, 0.52),
 	}
-	fog_color = Color(0.86, 0.60, 0.45)
+	fog_color = Color(0.88, 0.67, 0.50)
 	fog_begin_m = 140.0
 	fog_end_m = 1250.0
 	fog_sky_affect = 0.4

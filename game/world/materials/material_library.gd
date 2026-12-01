@@ -47,6 +47,14 @@ const CC0_OVERRIDES: Dictionary = {
 	"M_Plaster_Sage": ["plastered_wall_02", 2.2],
 	"M_Plaster_Cream": ["plastered_wall_02", 2.2],
 }
+## Container terminal (wharf_port.gd): painted and corrugated steel instead of flat colour, projected in world metres.
+const PORT_OVERRIDES: Dictionary = {
+	"M_Shed_Cream": ["corrugated_iron_03", 2.4], "M_Shed_Blue": ["corrugated_iron_03", 2.4],
+	"M_Shed_RoofGreen": ["corrugated_iron_03", 2.4], "M_Shed_RoofGrey": ["corrugated_iron_03", 2.4],
+	"M_Crane_Blue": ["corrugated_iron", 3.0], "M_Port_Yellow": ["corrugated_iron", 3.0], "M_Port_Steel": ["corrugated_iron", 3.0],
+	"M_Port_Grey": ["corrugated_iron", 3.0], "M_Crane_Orange": ["corrugated_iron", 3.0], "M_Door_Orange": ["corrugated_iron_03", 2.0],
+	"M_Container_Base": ["corrugated_iron", 3.0],
+}
 const WATER_TEX: String = "res://assets/world/water/"  ## tools/gen_water_textures.py
 ## Names rendered unshaded with neon.gdshader (HDR colour that feeds the glow).
 const NEON_PREFIXES: Array[String] = ["M_Neon_", "M_Bulb_", "M_Lamp_", "M_Signal_Red", "M_CeilingStrip", "M_TunnelLight", "M_Aircraft_Red"]
@@ -169,6 +177,10 @@ static func _ensure_loaded() -> void:
 			if CC0_OVERRIDES.has(n):
 				rec["textures"] = _cc0_set(CC0_OVERRIDES[n][0])
 				rec["tile_m"] = float(CC0_OVERRIDES[n][1])
+			if PORT_OVERRIDES.has(n):
+				rec["textures"] = _cc0_set(PORT_OVERRIDES[n][0])
+				rec["tile_m"] = float(PORT_OVERRIDES[n][1])
+				rec["kit"] = false  # world-space triplanar (the kit UVs are not tiled for these)
 			_recipes[n] = rec
 
 
@@ -309,6 +321,12 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.albedo_texture = null
 		m.albedo_color = tuning.rooftop_plant_colour
 		m.metallic = tuning.rooftop_metal_metallic
+	if mat_name == "M_Rail":
+		# Tram and parapet rails: worn steel. The kit value (0.49, 0.51, 0.56 at metallic 0.8) mirrored the blue sky and drew saturated blue strips.
+		m.albedo_color = Color(0.30, 0.29, 0.28)
+		m.metallic = 0.3
+		m.roughness = 0.52
+		m.metallic_specular = 0.4
 	if mat_name == "M_SignBox":
 		m.albedo_color = Color(0.38, 0.40, 0.46)  # 0.3 grey lit by dusk ambient only rendered pure black: blade signs read as holes in the street (CITY_TOD_AUDIT.md)
 		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day

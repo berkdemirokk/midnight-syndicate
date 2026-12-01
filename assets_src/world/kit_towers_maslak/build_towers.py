@@ -25,7 +25,8 @@ sys.argv = _argv
 
 Builder, Face, fbox, quad_face, wall_decomp, emit_ops = kb.Builder, kb.Face, kb.fbox, kb.quad_face, kb.wall_decomp, kb.emit_ops
 Vector, Z = kb.Vector, kb.Z
-OUT = os.path.join(HERE, "out")
+ONLY = [t for t in os.environ.get("TOWER_ONLY", "").split(",") if t]   # e.g. bld_mt_chamfer,bld_mt_twist: build just those into out_new
+OUT = os.path.join(HERE, "out_new" if ONLY else "out")
 SEED = 20261130
 
 FLOOR = 3.9      # office floor to floor
@@ -217,6 +218,20 @@ def lod2_hull(boxes, drums=()):
         b.poly([(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)], (-1, 0, 0), mat, uvq("left"))
         b.poly([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], (1, 0, 0), mat, uvq("right"))
         b.poly([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, 1), mat, [(0.006, 0.006), (0.02, 0.006), (0.02, 0.02), (0.006, 0.02)])
+    if boxes:   # skyline read: the tallest volume carries a mechanical crown and an antenna mast, so a far tower is not a bare box
+        x0, x1, y0, y1, z0, z1 = max(boxes, key=lambda bx: bx[5])
+        if z1 > 100.0 and (x1 - x0) > 8.0 and (y1 - y0) > 8.0:
+            patch = [(0.006, 0.006), (0.02, 0.006), (0.02, 0.02), (0.006, 0.02)]
+            for (a0, a1, b0, b1, c0, c1, cap) in ((x0 + 1.5, x1 - 1.5, y0 + 1.5, y1 - 1.5, z1, z1 + 4.0, True),
+                                                  (0.5 * (x0 + x1) - 0.3, 0.5 * (x0 + x1) + 0.3, 0.5 * (y0 + y1) - 0.3, 0.5 * (y0 + y1) + 0.3, z1 + 4.0, z1 + 16.0, False)):
+                for pts, nn in (([(a0, b0, c0), (a1, b0, c0), (a1, b0, c1), (a0, b0, c1)], (0, -1, 0)),
+                                ([(a1, b1, c0), (a0, b1, c0), (a0, b1, c1), (a1, b1, c1)], (0, 1, 0)),
+                                ([(a0, b1, c0), (a0, b0, c0), (a0, b0, c1), (a0, b1, c1)], (-1, 0, 0)),
+                                ([(a1, b0, c0), (a1, b1, c0), (a1, b1, c1), (a1, b0, c1)], (1, 0, 0)),
+                                ([(a0, b0, c1), (a1, b0, c1), (a1, b1, c1), (a0, b1, c1)], (0, 0, 1))):
+                    if nn == (0, 0, 1) and not cap:
+                        continue   # the mast's tip is invisible from the street: no cap, 2 triangles less
+                    b.poly(pts, nn, mat, patch)
     for (cx, cy, R, n, z0, z1) in drums:
         names = ["front", "right", "back", "left"]
         pts = [(cx + R * math.cos(2 * math.pi * k / n), cy + R * math.sin(2 * math.pi * k / n)) for k in range(n)]
@@ -393,6 +408,102 @@ def t_mid(sp, vr, lod, rng):
     return b, [(-W / 2, W / 2, 0.0, D, 0.0, H + 0.5)], [], H
 
 
+# ----------------------------------------------------------------------------- ship-city lane B: two more archetypes
+def prism_faces(b, rng, lod, pts, z0, nfl, fh, bay_w, p_lit, wall, style, street_n=0.35):
+    """Curtain walls on every edge of a counter-clockwise plan polygon. Returns the top z."""
+    H = nfl * fh
+    n = len(pts)
+    for k in range(n):
+        p0, p1 = pts[k], pts[(k + 1) % n]
+        ax, ay = p1[0] - p0[0], p1[1] - p0[1]
+        w = math.hypot(ax, ay)
+        if w < 0.5:
+            continue
+        A = (ax / w, ay / w, 0.0)
+        N = (A[1], -A[0], 0.0)
+        f = Face((p0[0], p0[1], z0), A, N, w, H)
+        if lod == 1 and w < 6.0 and nfl % 2 == 0:   # LOD1: the narrow cut corners get panes two floors tall (half the windows, same height)
+            curtain(b, rng, lod, f, nfl // 2, fh * 2.0, bay_w, p_lit, wall, detail=False, style=style)
+        else:
+            curtain(b, rng, lod, f, nfl, fh, bay_w, p_lit, wall, detail=(N[1] < street_n and w >= 6.0), style=style)   # no mullions or deep reveals on the narrow cut corners
+    return z0 + H
+
+
+def t_chamfer(sp, vr, lod, rng):
+    """07 chamfer: glass shaft with 45 degree cut corners (eight curtain faces) and vertical fins, a stepped crown with a blade."""
+    b = Builder()
+    W, D = sp["W"], sp["D"]
+    Hp = podium(b, rng, lod, W, D, 3, vr["podium"], vr["base"], vr, lobby_w=9.0)
+    tw, td, y0, c = sp["tw"], sp["td"], sp["ty"], sp["c"]
+    x0, x1, y1 = -tw / 2, tw / 2, y0 + td
+    plan = [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+    top = prism_faces(b, rng, lod, plan, Hp, sp["floors"], FLOOR, 2.7, 0.4, vr["wall"], vr)
+    b.poly([(p[0], p[1], top) for p in plan], (0, 0, 1), "M_Roof_Bitumen")
+    # crown: a three floor setback octagon in painted metal with a slot band, then the plant
+    k = 2.2
+    cp = [(x0 + k + c * 0.7, y0 + k), (x1 - k - c * 0.7, y0 + k), (x1 - k, y0 + k + c * 0.7), (x1 - k, y1 - k - c * 0.7),
+          (x1 - k - c * 0.7, y1 - k), (x0 + k + c * 0.7, y1 - k), (x0 + k, y1 - k - c * 0.7), (x0 + k, y0 + k + c * 0.7)]
+    for i in range(len(cp)):
+        p0, p1 = cp[i], cp[(i + 1) % len(cp)]
+        ax, ay = p1[0] - p0[0], p1[1] - p0[1]
+        w = math.hypot(ax, ay)
+        A = (ax / w, ay / w, 0.0)
+        N = (A[1], -A[0], 0.0)
+        quad_face(b, Face((p0[0], p0[1], top), A, N, w, 3 * FLOOR), 0.0, w, 0.0, 3 * FLOOR, 0.0, "M_Metal_Painted")
+        if lod == 0:
+            quad_face(b, Face((p0[0], p0[1], top), A, N, w, 3 * FLOOR), 0.4, w - 0.4, FLOOR * 1.2, FLOOR * 1.2 + 0.7, -0.05, "M_Frame")
+    ztop = top + 3 * FLOOR
+    b.poly([(p[0], p[1], ztop) for p in cp], (0, 0, 1), "M_Roof_Bitumen")
+    if lod == 0:
+        b.box((-0.2, y0 + td / 2 - 0.2, ztop), (0.2, y0 + td / 2 + 0.2, ztop + 14.0), "M_Metal_Painted")
+        b.box((-0.3, y0 + td / 2 - 0.3, ztop + 14.0), (0.3, y0 + td / 2 + 0.3, ztop + 14.6), "M_Aircraft_Red")
+    vol = [(-W / 2, W / 2, 0.0, D, 0.0, Hp), (x0, x1, y0, y1, Hp, top + 3 * FLOOR)]
+    return b, vol, [], ztop
+
+
+def t_twist(sp, vr, lod, rng):
+    """08 twist: the shaft is stacked storeys-blocks of equal plan, each turned a few degrees from the one below, so the corners
+    spiral and every block overhangs a ledge. Rectangular podium and canopy below."""
+    b = Builder()
+    W, D = sp["W"], sp["D"]
+    Hp = podium(b, rng, lod, W, D, 3, vr["podium"], vr["base"], vr, lobby_w=9.0)
+    tw, td, y0 = sp["tw"], sp["td"], sp["ty"]
+    cx, cy = 0.0, y0 + td / 2
+    z = Hp
+    vol = [(-W / 2, W / 2, 0.0, D, 0.0, Hp)]
+    segs = sp["segs"]
+    for sgi in range(segs):
+        ang = math.radians(sp["rot"] * sgi)
+        ca, sa = math.cos(ang), math.sin(ang)
+        pts = []
+        for (px, py) in ((-tw / 2, -td / 2), (tw / 2, -td / 2), (tw / 2, td / 2), (-tw / 2, td / 2)):
+            pts.append((cx + px * ca - py * sa, cy + px * sa + py * ca))
+        top = prism_faces(b, rng, lod, pts, z, sp["seg_floors"], FLOOR, 3.0, 0.4, vr["wall"], vr)
+        b.poly([(p[0], p[1], top) for p in pts], (0, 0, 1), "M_Roof_Bitumen")
+        if lod == 0:   # a slim metal ledge band where the block turns
+            ring = [(cx + (px * 1.012) * ca - (py * 1.012) * sa, cy + (px * 1.012) * sa + (py * 1.012) * ca) for (px, py) in ((-tw / 2, -td / 2), (tw / 2, -td / 2), (tw / 2, td / 2), (-tw / 2, td / 2))]
+            for i in range(4):
+                p0, p1 = ring[i], ring[(i + 1) % 4]
+                ax, ay = p1[0] - p0[0], p1[1] - p0[1]
+                w = math.hypot(ax, ay)
+                A = (ax / w, ay / w, 0.0)
+                N = (A[1], -A[0], 0.0)
+                quad_face(b, Face((p0[0], p0[1], z), A, N, w, 0.7), 0.0, w, 0.0, 0.7, -0.12, "M_Metal_Painted")
+        half = 0.5 * max(tw, td) * (abs(ca) + abs(sa)) * 0.92
+        vol.append((cx - half, cx + half, cy - half, cy + half, z, top))
+        z = top
+    roof_kit(b, rng, lod, cx - tw * 0.35, cx + tw * 0.35, cy - td * 0.35, cy + td * 0.35, z, screen=False)
+    # LOD2 hull: the turn is invisible from afar, so the shaft is two boxes (lower and upper half), not one per block
+    if len(vol) > 3:
+        shaft = vol[1:]
+        half = len(shaft) // 2
+        merged = []
+        for grp in (shaft[:half], shaft[half:]):
+            merged.append((min(g[0] for g in grp), max(g[1] for g in grp), min(g[2] for g in grp), max(g[3] for g in grp), grp[0][4], grp[-1][5]))
+        vol = [vol[0]] + merged
+    return b, vol, [], z
+
+
 # ----------------------------------------------------------------------------- specs
 FAMILIES = [
     dict(id="bld_mt_slab", fn=t_slab, kind="tower", tags=["maslak", "office", "fin_wall", "podium"],
@@ -435,6 +546,16 @@ FAMILIES = [
                 vr=dict(wall="M_Plaster_Beige", podium="M_Concrete_Smooth", base="M_Concrete_Stained")),
          c=dict(W=26.0, D=22.0, floors=9, storeys=9,
                 vr=dict(wall="M_Brick_Painted", podium="M_Concrete_Smooth", base="M_Concrete_Stained"))),
+    dict(id="bld_mt_chamfer", fn=t_chamfer, kind="tower", tags=["maslak", "office", "chamfered", "fins"],
+         a=dict(W=32.0, D=28.0, tw=24.0, td=20.0, ty=4.0, c=4.0, floors=30, storeys=34,
+                vr=dict(wall="M_Metal_Painted", podium="M_Concrete_Smooth", base="M_Concrete_Stained", fins=0.45, spandrel=1.0)),
+         b=dict(W=28.0, D=26.0, tw=20.0, td=18.0, ty=4.0, c=3.5, floors=24, storeys=28,
+                vr=dict(wall="M_Concrete_Smooth", podium="M_Concrete_Panels", base="M_Concrete_Stained", bands=(0.35, 0.22), spandrel=1.0))),
+    dict(id="bld_mt_twist", fn=t_twist, kind="tower", tags=["maslak", "office", "twisted", "ledges"],
+         a=dict(W=30.0, D=28.0, tw=20.0, td=20.0, ty=4.0, segs=7, seg_floors=4, rot=4.0, storeys=32,
+                vr=dict(wall="M_Metal_Painted", podium="M_Concrete_Smooth", base="M_Concrete_Stained", fins=0.35, spandrel=1.0)),
+         b=dict(W=26.0, D=26.0, tw=17.0, td=17.0, ty=4.0, segs=6, seg_floors=4, rot=5.0, storeys=27,
+                vr=dict(wall="M_Concrete_Smooth", podium="M_Concrete_Panels", base="M_Concrete_Stained", bands=(0.3, 0.2), spandrel=1.0))),
 ]
 
 
@@ -446,6 +567,8 @@ def main():
     for fam in FAMILIES:
         for vk in [k for k in ("a", "b", "c") if k in fam]:
             idx += 1
+            if ONLY and fam["id"] not in ONLY:
+                continue
             sp = dict(fam[vk])
             vr = sp.pop("vr")
             name = "%s_%s" % (fam["id"], vk)

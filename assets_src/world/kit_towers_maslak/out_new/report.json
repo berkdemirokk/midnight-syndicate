@@ -1,0 +1,64 @@
+{
+ "buildings": {
+  "bld_mt_chamfer_a": {
+   "tris": {
+    "LOD0": 12562,
+    "LOD1": 2334,
+    "LOD2": 38
+   },
+   "lod1_ratio": 0.186,
+   "height_m": 161.1,
+   "footprint": [
+    33.1,
+    29.3
+   ],
+   "anchors": 4,
+   "windows": 948
+  },
+  "bld_mt_chamfer_b": {
+   "tris": {
+    "LOD0": 10930,
+    "LOD1": 1962,
+    "LOD2": 38
+   },
+   "lod1_ratio": 0.18,
+   "height_m": 137.7,
+   "footprint": [
+    29.1,
+    27.3
+   ],
+   "anchors": 4,
+   "windows": 720
+  },
+  "bld_mt_twist_a": {
+   "tris": {
+    "LOD0": 16408,
+    "LOD1": 2012,
+    "LOD2": 48
+   },
+   "lod1_ratio": 0.123,
+   "height_m": 143.1,
+   "footprint": [
+    31.1,
+    29.3
+   ],
+   "anchors": 4,
+   "windows": 886
+  },
+  "bld_mt_twist_b": {
+   "tris": {
+    "LOD0": 12490,
+    "LOD1": 1762,
+    "LOD2": 48
+   },
+   "lod1_ratio": 0.141,
+   "height_m": 121.0,
+   "footprint": [
+    27.1,
+    27.3
+   ],
+   "anchors": 4,
+   "windows": 666
+  }
+ }
+}

@@ -4619,11 +4619,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 16680,
-      "sha256": "eec92e5add101ef0c3909e252341d9c6b5ad39ed07fffc207dc865738596ccec",
-      "test_result": "pass",
-      "added": "2026-11-24",
-      "notes": "city_01 world kit, shipped by tools/ship_world.py"
+      "bytes": 22052,
+      "sha256": "1c86111915e4b1a7d19f9ae1bd3b9a6546c31fad81394cff62326c9f64d9feb1",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
     {
       "id": "world_world_kits_props_prop_bench",
@@ -6104,10 +6104,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 459633,
-      "sha256": "d4fc75381ecdd92571386ecd1d58b43f1258dafd6463a474b7cd0ba970823d0d",
+      "bytes": 461184,
+      "sha256": "6d0880b5d4e9364f17c00de25e40ca622b4d5718bef7f61659f8194bd58986ea",
       "test_result": "pass",
-      "added": "2026-11-28",
+      "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -6121,10 +6121,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 12017,
-      "sha256": "0535c97c26c500b76ce02999949ba09c2a9d36aa87013aa1c436003ef1e02526",
+      "bytes": 13728,
+      "sha256": "e05f6adf236aa3475e10d74b5f3431cf88212ff6b9c81a7eb118523fac6395cc",
       "test_result": "pass",
-      "added": "2026-11-28",
+      "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -15546,7 +15546,7 @@
       "bytes": 1165028,
       "sha256": "ba204077531a899fdf478470f3544b5619e03aa1bd5f9f6f4abbeb6a698223e2",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15563,7 +15563,7 @@
       "bytes": 952276,
       "sha256": "f9b7e2f8df5f26dde29f56343bb4fd55385f1d660ab649f89c835fd3bde3c3e3",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15580,7 +15580,7 @@
       "bytes": 1526832,
       "sha256": "1bbddeeba8ec4f8d439db0071a524592b222f58bb6d245af6a290b68623673fc",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15597,7 +15597,7 @@
       "bytes": 2175852,
       "sha256": "8fc1d8ffc3bb53a90c005838f0f17d5c0eddf0b2bed5069721c5d9874a17819e",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15611,10 +15611,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1693804,
-      "sha256": "0e22c40d32febac3666cca47cb82336cae684dcf6a0f153b892b7c0ffdad565b",
+      "bytes": 1695640,
+      "sha256": "fabd9689a6fc35c737e05d20c7cd6770f6d84c846912985e0fb02b834f11223e",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15628,10 +15628,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1879048,
-      "sha256": "b1b5155f9b243e22f389e22d1168769a1dfbb4c70987f0e360d93b110f447ae8",
+      "bytes": 1880888,
+      "sha256": "a3dab8ace3308c6c85cd2d67f947f7401d225d67151efdbd709cf08f09bb3f12",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15645,10 +15645,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1462948,
-      "sha256": "6b2f642194cbdf5295be32baa567c2504915d57bdcc159f313dece1e646f0151",
+      "bytes": 1464788,
+      "sha256": "6320b00bc8cfe295f922e5a23858d1b0e82db472e420d8cd4ad498185130d342",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15662,10 +15662,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1219880,
-      "sha256": "8dc16acc28ff2f3718119c242962d03e99bac6abb3b3dee6b4212f3663858301",
+      "bytes": 1221720,
+      "sha256": "24cbe5c8e0b1b7cfba57b580d04edd322cba99adb1c43df1b770526f57be3bd1",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15679,10 +15679,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1828768,
-      "sha256": "5003569d2c44a16806537f5aba44a32b148ffda9772a05434698b79b44658966",
+      "bytes": 1830612,
+      "sha256": "27487634b081744a5c1f6ddf876cdab2e573e1ceb7998d0ab178473ca5974896",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15696,10 +15696,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1577032,
-      "sha256": "41792703a6722ee288b5cba4bf894c2bb8af13ac7a0bd11ea7fa71df96c7aec9",
+      "bytes": 1578448,
+      "sha256": "c440326008d5b23b6bdff4727c45761c4ff8e405842f917e18c6171eea9d7d76",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15713,10 +15713,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 2362640,
-      "sha256": "55eeb09c4af764e5d80148894984f5d3323d05790d19c0b0dff3f1a0440e17cd",
+      "bytes": 2364056,
+      "sha256": "69050d9c94657a4e0e1add5ee58ae5974512c95fbcbd0357fded33dba96809bc",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15730,10 +15730,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 2067772,
-      "sha256": "a91eb95b670ef24aece873b7731cef5c95d7da251cdba22a51c1db7f37712f23",
+      "bytes": 2069192,
+      "sha256": "4046b5ad17c613c3a269bcb9eb617a5e19e1d998c4cb9bceacb686869b172164",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15755,7 +15755,7 @@
       "bytes": 8387,
       "sha256": "4d479f290fa6e2c42455e981707b94cef8e1dbef211a90b1aaee7ebede152241",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15777,7 +15777,7 @@
       "bytes": 4331,
       "sha256": "4ed84391b8346b4affcc54e591561c5ffe79a992e81563da9649a3f0fa41d6d9",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15799,7 +15799,7 @@
       "bytes": 8314,
       "sha256": "f02d517b5cc1412882e09ceb2cb1b121c2e666100624e0b6f496207b6a93ed4e",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15821,7 +15821,7 @@
       "bytes": 3854,
       "sha256": "61ba9bfd0955486c88dc803b5265981a94f9cf3448495bc4d63ed7b8e0c4e069",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15843,7 +15843,7 @@
       "bytes": 7932,
       "sha256": "4a78348a6293088d26124a891cd3f725f1d690663d967cc597ad6214cb2b5508",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15865,7 +15865,7 @@
       "bytes": 3496,
       "sha256": "574d4b9a7800c46b0afd066e33cda51d73907158b5ec8402be8d49f47d429356",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15887,7 +15887,7 @@
       "bytes": 8934,
       "sha256": "14f3fcd38546d28edc2c580020abed83e6f402ff925f55e56f2d3f2a7be4fda9",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15909,7 +15909,7 @@
       "bytes": 3555,
       "sha256": "e06c99dd044a111cc8dace4f085f803c7efb788582a8bc0613a4f0830375a1c4",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15931,7 +15931,7 @@
       "bytes": 8298,
       "sha256": "bddffee4c25593d87f351d78a41a85dca45708cd03ca812e00b8c0f1cc138f24",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15953,7 +15953,7 @@
       "bytes": 4102,
       "sha256": "65f8061586351b7361040eda5c7ed29842cd476a72b592c60199026a19b10e2c",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15975,7 +15975,7 @@
       "bytes": 8170,
       "sha256": "6d9f0aca4c9c616b260e654f66cfe42f72332205ab99833372f6b6e4be559208",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -15997,7 +15997,7 @@
       "bytes": 3743,
       "sha256": "134ef972d565222990d57dec616b3d45b8d10d4eb06b75c3bd7cba25cfea8ede",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16019,7 +16019,7 @@
       "bytes": 7531,
       "sha256": "e23b6f748be1d261bfee6cf30e1bc1d84def7378e9e8dc3249ac5bac12771996",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16041,7 +16041,7 @@
       "bytes": 3564,
       "sha256": "f65456128a0e30f17a47408a75927e9b93be9c37b9a0c71d14974e3164fcca19",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16063,7 +16063,7 @@
       "bytes": 8465,
       "sha256": "8693c031bfe4d92f13cf704b65ae01a93177fd1c4249853a34b0eb1f994cbf6d",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16085,7 +16085,7 @@
       "bytes": 3636,
       "sha256": "c91479bf428bd74df3b874d8bc6779686e50318f4e288f7387abac41e2bf0554",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16107,7 +16107,7 @@
       "bytes": 8084,
       "sha256": "db3dbae9be1a3be48318e06978e349fdc3a973b219d4d32487f6831ac27e0820",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16129,7 +16129,7 @@
       "bytes": 3968,
       "sha256": "8345be85792f5c1d22b07f252f6fef05a0e0a7aee50c9297697909095e9796dc",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16151,7 +16151,7 @@
       "bytes": 8698,
       "sha256": "9517f69794d4f79b37b30e75a6205f0152659b66e6978cf448638ef7adebfd79",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16173,7 +16173,7 @@
       "bytes": 3598,
       "sha256": "61aa0b8f1a70a69a3605a51c7af08d29067c4ecd300e652f32d142e0e2377103",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16195,7 +16195,7 @@
       "bytes": 8037,
       "sha256": "8e99333070fcc5cc535c1550720fd93d4bd7c2bf65c1e1273ba55f557c79b6bc",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16217,7 +16217,7 @@
       "bytes": 4083,
       "sha256": "3952fdfd619ed113f02df59d8e5d637771cbd1841bc74d42d289ec1f4c98e59c",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16239,7 +16239,7 @@
       "bytes": 8436,
       "sha256": "46f2d0571e3b31f91ccc611a4a9ae1148697752b9873b21397eba71ef45a8023",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16261,7 +16261,7 @@
       "bytes": 3765,
       "sha256": "0b712a18196f4a92437356f5fa66102c53d63eac9974c44a4beec49126865d88",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16275,11 +16275,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 72192,
-      "sha256": "674891f3f565f7a1c92568b643a965c755b1ac6d4b6d1f26ee2817549e0f7e3b",
+      "bytes": 79184,
+      "sha256": "6bf58e9f7a81d9f10eebe51328ea94c3031fee86729c404226a0dede02fdeef8",
       "test_result": "pass",
-      "added": "2026-11-30",
-      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
       "id": "wharf_harbour_kits_istanbul_bld_hb_customs_a_glb",
@@ -16882,10 +16882,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 130408,
-      "sha256": "355e28317b908023de55d4c146fe98f3a3987e52de4aac4779563950f7ae9e55",
-      "test_result": "pass",
-      "added": "2026-11-30",
+      "bytes": 130612,
+      "sha256": "a03e2f26fd563f23a83a4092c0aa6314cd30befaed0ef4334ea8b90df455108a",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
     {
@@ -16899,10 +16899,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 48364,
-      "sha256": "db493d62e4c5d95601e4d5af49cd7fa50e635b869f27ecba670950d6ccb4ce8b",
-      "test_result": "pass",
-      "added": "2026-11-30",
+      "bytes": 48564,
+      "sha256": "f02cbf0228e15527cd6d28926410f35c075e50a50fe5772e3d11576e8abd67d4",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
       "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
     },
     {
@@ -16953,7 +16953,7 @@
       "bytes": 665176,
       "sha256": "f38cff75808d09c296188ea7d1f19b3ec7a0e545b37147703a5c29f4f5a7e395",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16970,7 +16970,7 @@
       "bytes": 1092592,
       "sha256": "dac560a951e9de784c7dd803d0c8328c3644f8d3d4a612e66287d4d7018094ad",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -16984,10 +16984,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1216408,
-      "sha256": "d387b4cdfe759b752c9c9382206642d76f73b3c5554e8cc34682a342a2f8a1db",
+      "bytes": 1218244,
+      "sha256": "416d7830be067cd0f9210f3f07d9756592bfe71b8ccbcb631914eb78f4d5f02d",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17004,7 +17004,7 @@
       "bytes": 929996,
       "sha256": "ff2008d84af7c2bcc8ec55bcfd4bc68d465151a0b9f3f74876371b68ed4a1e76",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17021,7 +17021,7 @@
       "bytes": 1184624,
       "sha256": "6f71998971d74a903dd27a0c6086d36617bfa44fc8ce2da7e21a585afa68a8c0",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17043,7 +17043,7 @@
       "bytes": 7494,
       "sha256": "78ff0b0d3df57bfb51062f9fde6bc88c3efc0833fc93c15c85d239585051ba06",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17065,7 +17065,7 @@
       "bytes": 3438,
       "sha256": "10a876cf27330dbf5d460d99513ddf8c236b7c4d6070eb934c32e1a100a64c4c",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17087,7 +17087,7 @@
       "bytes": 8300,
       "sha256": "3734145dc75bf26ad13e6ea1d16a3dc01a56546eb4af1957064bf17c4ac7748b",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17109,7 +17109,7 @@
       "bytes": 2862,
       "sha256": "9d23396f26fbcacf12a1408d30d5027a67b0dd24e849fc09044594c6c69df05a",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17131,7 +17131,7 @@
       "bytes": 7237,
       "sha256": "d045c1a8a109e760f7d798ad85ee80182cdb4bcbf8411f1a2836760fc84a7f8b",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17153,7 +17153,7 @@
       "bytes": 3843,
       "sha256": "477dec1fb337cfd1f0d3fa2518eb81dbf7b7600c50cb36f8a659e896553db25c",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17175,7 +17175,7 @@
       "bytes": 7267,
       "sha256": "353226247e6815667ed15e0905ffc6256cdf8605db93146b56c6d51ba8021b1d",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17197,7 +17197,7 @@
       "bytes": 3370,
       "sha256": "b240c5fa831cb230c61838a335cfbdf4e7fd5c42a4bf10a92a7c2bdcf58ef1bc",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17219,7 +17219,7 @@
       "bytes": 7688,
       "sha256": "fd180aebf9029ff60dc547294b8f24f3a111d79f730190eb18016c62d7fdc46b",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17241,7 +17241,7 @@
       "bytes": 3726,
       "sha256": "a438dbb8dfc3af2be0b0dc6e739f168d8d6471a75d72b74cf6e71114690e5074",
       "test_result": "pass",
-      "added": "2026-11-30",
+      "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     },
     {
@@ -17682,6 +17682,617 @@
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "SHATO STEAK HOUSE sign LOD1 (flat lettering), 537 tris"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_bollard_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_bollard.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 9300,
+      "sha256": "5f2a0a3d2559a2a17ac7d1df9f1f41eb85cb378f81c4306c27ae42eb2ff777d8",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_bollard_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_bollard_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 7160,
+      "sha256": "0c0126d626e73156212620983664e5f2fdf502f915d08668c92ce66fc1ebb898",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_container_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_container.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 36220,
+      "sha256": "f0fef8576faa4183a815262908ef23c536e39ed05f65c9c12f33ff413cc902ab",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_container_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_container_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2656,
+      "sha256": "f96bc7dd51edb3b5fff5d07a0502871942ddce31f3e5816b197fcc22d28bbec6",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_fence_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_fence.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 76092,
+      "sha256": "40d80e78e0875716b25157c4eb458686a9df0c802caaf7d7a1f04c5bc2e4c2e3",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_fence_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_fence_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 14880,
+      "sha256": "2b28257b7181c6c5ee92e1d39843eca9fb532be8619431d5e5f5bfe781240386",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_rtg_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_rtg.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 47296,
+      "sha256": "555c19c09c0591ea03df77b1f9f3029e3479302e8e901c80dc2592e5fd87c9db",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_rtg_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_rtg_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 35384,
+      "sha256": "4b7775c8f3abcd61c7967ac783ac833773cc2c69a4d1f0580ebcc2af48fff63a",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_shed_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_shed_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 82036,
+      "sha256": "053c09f8e28ae06abc031f23513a514152cf72b2c095ab871b0a9e8e3ce95111",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_shed_a_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_shed_a_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 21168,
+      "sha256": "c82f55793332d21e17610df186efbcc41657515fa87639248122119e5b914c62",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_shed_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_shed_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 69724,
+      "sha256": "dfb5c14b6285c09b6f8ad5029404361b31f3e297c9255ed767bcc03400f67862",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_shed_b_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_shed_b_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 19776,
+      "sha256": "30bce11ed56a63bdf9e38e49b0c89a1676bada5a1b55b38067d3cbe2948c3e53",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_sts_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_sts.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 130612,
+      "sha256": "a03e2f26fd563f23a83a4092c0aa6314cd30befaed0ef4334ea8b90df455108a",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_istanbul_prop_port_sts_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_port_sts_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 48564,
+      "sha256": "f02cbf0228e15527cd6d28926410f35c075e50a50fe5772e3d11576e8abd67d4",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_props_container_ribs_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/props/container_ribs_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "container_ribs_basecolor.png": [
+          256,
+          256
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6906,
+      "sha256": "e67e2562f72620904575c289e5b4e1e72bad913f9fe7404ddbb25a6a54f89329",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_harbour_kits_props_container_ribs_normal_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/props/container_ribs_normal.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "container_ribs_normal.png": [
+          256,
+          256
+        ]
+      },
+      "material_count": 0,
+      "bytes": 824,
+      "sha256": "d44df87be9063d1f47902c4ee7814b3fd69cefc5b772e4feb02bbb09971c9b14",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "wharf_port_kits_props_materials_json",
+      "kind": "generated",
+      "path": "game/assets/world/kits/props/materials.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 22052,
+      "sha256": "1c86111915e4b1a7d19f9ae1bd3b9a6546c31fad81394cff62326c9f64d9feb1",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Neon Wharf harbour kit (assets_src/world/kit_harbour_wharf)"
+    },
+    {
+      "id": "world_world_kits_props_prop_sign_box_is_merkezi_8m",
+      "kind": "model",
+      "path": "game/assets/world/kits/props/prop_sign_box_is_merkezi_8m.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 77756,
+      "sha256": "5a3f84c6c72321e48ae7b0cd82ad2c39f8ba0bf34faa016b3f956848f3eaf7d8",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_kits_props_prop_sign_box_is_merkezi_8m_lod1",
+      "kind": "model",
+      "path": "game/assets/world/kits/props/prop_sign_box_is_merkezi_8m_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 14500,
+      "sha256": "e62b155395503af0866ff584225ab9cc4156715dec4a0e06ba6fac45d69b7059",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_kits_props_prop_sign_box_finans_hatti_8m",
+      "kind": "model",
+      "path": "game/assets/world/kits/props/prop_sign_box_finans_hatti_8m.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 75700,
+      "sha256": "4f75532695f119bd2a7f4146c37a623698bed73b1a146bdf4c796d41e82066d2",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_kits_props_prop_sign_box_finans_hatti_8m_lod1",
+      "kind": "model",
+      "path": "game/assets/world/kits/props/prop_sign_box_finans_hatti_8m_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 14012,
+      "sha256": "a90e26564d4eda121364c289e059a3fb7ac778ee9ccfad2a7b41d98eb182720d",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_chamfer_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_chamfer_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1064000,
+      "sha256": "0091e02c04f543f438eaccfac19cadcd05f96bd20512a07053014899a7e45539",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_chamfer_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_chamfer_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 925224,
+      "sha256": "f401ae4e10e28db5e2af19baa84d573d8cddedc0724481178aa4cb77989c317a",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_twist_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_twist_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1903632,
+      "sha256": "50f06effc22fc0a65d50e546ddbdedbf4b9cfcdcec068042f7f50d796409f17b",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_istanbul_bld_mt_twist_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/bld_mt_twist_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1480424,
+      "sha256": "ee857d93a2c203e4957184323c1dfab06efe349fb2cebf282df04cbed8354d61",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_chamfer_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_chamfer_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_chamfer_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7208,
+      "sha256": "f104846d5e007f10cc4109b80e963ca2f58367d6edb1c21753c20efe63d02f62",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_chamfer_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_chamfer_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_chamfer_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3753,
+      "sha256": "6162051cfe2b9cbede10b08d3ff08c60871dee7c3b7430ee2111b21de64dd2d2",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_chamfer_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_chamfer_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_chamfer_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7865,
+      "sha256": "d8e1a522571ece1a912445b812aa5cc7716eef7dbfc2ff10deb48d59bbab251b",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_chamfer_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_chamfer_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_chamfer_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3590,
+      "sha256": "dababebb494e14a4648118e2feedbf6fc07b87900e0db4f25bdb2c77a2b748d1",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twist_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twist_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twist_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7154,
+      "sha256": "eba5af1b9894f748ac3bc701f076bb569b30c39d81559ec4162c0cefe0e74463",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twist_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twist_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twist_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3470,
+      "sha256": "e166efdb27995dbfc3a7389f0954f1ba8e758bf6e94d5e91b47c431f729a14c2",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twist_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twist_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twist_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8191,
+      "sha256": "56fdfbbf839ba7acdfe669bb6d80757132103222d63578004adf2f68ef4cd36a",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "maslak_towers_kits_buildings_textures_impostor_bld_mt_twist_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_mt_twist_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_mt_twist_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3343,
+      "sha256": "970b9a17983d62b31a742151a9a04263794afb28f1fa1d87b2b267131b2d89b0",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
     }
   ]
 }

@@ -1,0 +1,77 @@
+{
+ "M_Container_Base": {
+  "base": "#D9D9D4",
+  "roughness": 0.62,
+  "metallic": 0.05
+ },
+ "M_Port_Yellow": {
+  "base": "#C9A21B",
+  "roughness": 0.55,
+  "metallic": 0.1
+ },
+ "M_Port_Steel": {
+  "base": "#6E7378",
+  "roughness": 0.5,
+  "metallic": 0.45
+ },
+ "M_Port_Dark": {
+  "base": "#34373D",
+  "roughness": 0.5,
+  "metallic": 0.4
+ },
+ "M_Port_Grey": {
+  "base": "#8A8E93",
+  "roughness": 0.55,
+  "metallic": 0.3
+ },
+ "M_Shed_Cream": {
+  "base": "#B9AE90",
+  "roughness": 0.7,
+  "metallic": 0.35
+ },
+ "M_Shed_Blue": {
+  "base": "#51708F",
+  "roughness": 0.7,
+  "metallic": 0.35
+ },
+ "M_Shed_RoofGreen": {
+  "base": "#3C6A58",
+  "roughness": 0.65,
+  "metallic": 0.4
+ },
+ "M_Shed_RoofGrey": {
+  "base": "#7C8286",
+  "roughness": 0.65,
+  "metallic": 0.4
+ },
+ "M_Door_Orange": {
+  "base": "#B4531C",
+  "roughness": 0.6,
+  "metallic": 0.2
+ },
+ "M_Bollard_Iron": {
+  "base": "#25262A",
+  "roughness": 0.6,
+  "metallic": 0.6
+ },
+ "M_Bollard_Band": {
+  "base": "#D9B400",
+  "roughness": 0.6,
+  "metallic": 0.1
+ },
+ "M_Fence_Wire": {
+  "base": "#8A9096",
+  "roughness": 0.5,
+  "metallic": 0.7
+ },
+ "M_Crane_Blue": {
+  "base": "#5F7B97",
+  "roughness": 0.55,
+  "metallic": 0.3
+ },
+ "M_Crane_Orange": {
+  "base": "#C2561E",
+  "roughness": 0.55,
+  "metallic": 0.2
+ }
+}
