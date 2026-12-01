@@ -612,6 +612,7 @@
       "3": "Meydan Apronu"
     },
     "extra_building_catalogs": [
+      "assets_src/world/kit_istanbul/out/catalog.json",
       "assets_src/world/kit_istanbul_modular/out/catalog.json"
     ],
     "extra_prop_catalogs": [
@@ -623,28 +624,60 @@
     ],
     "bld_pool": {
       "0": [
+        "bld_apt_a1",
+        "bld_apt_a2",
+        "bld_apt_b1",
         "bld_apt_b2",
-        "bld_apt_d2",
+        "bld_apt_c1",
         "bld_apt_c2",
-        "bld_apt_a2"
+        "bld_apt_d1",
+        "bld_apt_d2",
+        "bld_apt_e1",
+        "bld_ahsap_row_a",
+        "bld_ahsap_row_b",
+        "bld_ahsap_row_c"
       ],
       "1": [
+        "bld_apt_a1",
+        "bld_apt_a2",
+        "bld_apt_b1",
         "bld_apt_b2",
-        "bld_apt_d2",
+        "bld_apt_c1",
         "bld_apt_c2",
-        "bld_apt_a2"
+        "bld_apt_d1",
+        "bld_apt_d2",
+        "bld_apt_e1",
+        "bld_ahsap_row_a",
+        "bld_ahsap_row_b",
+        "bld_ahsap_row_c"
       ],
       "2": [
+        "bld_apt_a1",
+        "bld_apt_a2",
+        "bld_apt_b1",
         "bld_apt_b2",
-        "bld_apt_d2",
+        "bld_apt_c1",
         "bld_apt_c2",
-        "bld_apt_a2"
+        "bld_apt_d1",
+        "bld_apt_d2",
+        "bld_apt_e1",
+        "bld_ahsap_row_a",
+        "bld_ahsap_row_b",
+        "bld_ahsap_row_c"
       ],
       "3": [
+        "bld_apt_a1",
+        "bld_apt_a2",
+        "bld_apt_b1",
         "bld_apt_b2",
-        "bld_apt_d2",
+        "bld_apt_c1",
         "bld_apt_c2",
-        "bld_apt_a2"
+        "bld_apt_d1",
+        "bld_apt_d2",
+        "bld_apt_e1",
+        "bld_ahsap_row_a",
+        "bld_ahsap_row_b",
+        "bld_ahsap_row_c"
       ]
     },
     "sign_box": {
