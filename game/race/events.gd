@@ -26,7 +26,7 @@ const EVENTS: Array[Dictionary] = [
 	# wharf_sprint stays "street": with traffic on, a muscle rival still wedges in CI (test_event_race, 2 of 4 moving on Linux) even with traffic sensing.
 	{"id": "wharf_sprint", "tod": "sunset", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
 	{"id": "neon_strip_circuit", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78, 0.76], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
-	{"id": "midnight_time_trial", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [72.0, 82.0, 100.0], "chapter": 1},
+	{"id": "midnight_time_trial", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [76.0, 86.0, 104.0], "chapter": 1},
 	{"id": "overpass_duel", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
 	{"id": "harbour_run", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 2.0, "chapter": 2},
 	{"id": "syndicate_final", "cls": "muscle,sport,gt", "tod": "night", "laps": 3, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 3.0, "chapter": 2},
@@ -44,7 +44,7 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "wharf_duel", "cls": "gt,super", "tod": "night", "weather": "dry", "laps": 2, "skills": [0.96], "level": 3, "mult": 3.2, "reverse": true, "chapter": 3},
 	{"id": "maslak_endurance", "cls": "gt,super", "tod": "day", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.9], "level": 3, "mult": 3.5, "place": "maslak", "track": TRACK_MASLAK, "chapter": 3},
 	{"id": "bogaz_rush", "cls": "gt,super", "tod": "day", "laps": 2, "skills": [0.94, 0.92, 0.9], "level": 3, "mult": 3.5, "place": "bogaz", "traffic": true, "track": TRACK_BOGAZ, "chapter": 3},
-	{"id": "wharf_time_trial", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 3.5, "star_times": [68, 78, 95], "chapter": 3},
+	{"id": "wharf_time_trial", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 3.5, "star_times": [72, 82, 99], "chapter": 3},
 	{"id": "maslak_duel", "boss_rival": "rival.boss.maslak", "cls": "gt,super", "tod": "night", "laps": 2, "skills": [0.92], "level": 4, "mult": 4, "place": "maslak", "track": TRACK_MASLAK, "reverse": true, "chapter": 3, "boss": true},
 	{"id": "bogaz_blue_hour", "cls": "gt,super,hyper", "tod": "sunset", "weather": "wet", "laps": 3, "skills": [0.95, 0.94, 0.93, 0.92, 0.91], "level": 4, "mult": 4, "place": "bogaz", "track": TRACK_BOGAZ, "chapter": 4},
 	{"id": "wharf_endurance", "cls": "gt,super,hyper", "tod": "night", "laps": 3, "skills": [0.96, 0.95, 0.94, 0.93, 0.92], "level": 4, "mult": 4.2, "reverse": true, "chapter": 4},

@@ -31,6 +31,9 @@ func _check_track(tag: String, scene_path: String, layout_path: String) -> void:
 		var on_line: float = absf(_wrap(track.get_progress(line) - fin, track.length))
 		metric(label + "_line_err_m", snappedf(on_line, 0.01))
 		check(on_line < LINE_TOL_M, "%s: finish trigger %.1f m from the painted line, limit %.0f" % [label, on_line, LINE_TOL_M])
+		var cp0: Node3D = track.get_node("Checkpoints/CP0") as Node3D  # the painted band is centred on start_line.pos, and so is CP0
+		var cp_err: float = absf(_wrap(track.get_progress(cp0.global_position) - fin, track.length))
+		check(cp_err < LINE_TOL_M, "%s: CP0 is %.1f m from the finish trigger, limit %.0f" % [label, cp_err, LINE_TOL_M])
 		var worst_behind: float = INF
 		for i: int in 8:
 			var behind: float = fposmod(fin - track.get_progress(track.get_grid_transform(i).origin), track.length)

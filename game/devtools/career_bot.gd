@@ -156,6 +156,7 @@ func _run() -> void:
 				_blocked.append(str(b))
 			_tries = (prev as Dictionary)["tries"] as Dictionary
 			_defences = int((prev as Dictionary)["defences"])
+			_err.count += int((prev as Dictionary).get("errors", 0))  # keep the earlier chunks' error count
 		else:
 			push_error("career_bot --resume: no resumable out json at " + out_path)
 			get_tree().quit(2)
