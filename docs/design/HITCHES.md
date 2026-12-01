@@ -360,7 +360,7 @@ Open: about 99 compiles over 30 s remain; knowing how many are visible needs an 
 Machine: Windows 11, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080, High preset, City 01 (the Neon Wharf track) at night, 8 cars,
 autopilot, warm-up on, a fresh empty `APPDATA` per run (cold pipeline cache), `compile_attrib --track=res://world/city_01/city_01.tscn --length=60`
 (60 s after GO, so the player drives the whole port stretch: race arc length 0 to 1813 m, the yard is s 1012 to 1392 and is shown while the camera is
-within 430 m of its middle). GPU lock folder held; no other Godot process was running when each batch started (other agents may have used the CPU). Raw JSON and logs: `evidence/rc_wharf_hitch/`.
+within 430 m of its middle). GPU lock folder held; no other Godot process was running when each batch started (other agents may have used the CPU). Raw JSON: `evidence/rc_wharf_hitch/` (the run logs stay local: `*.log` is git-ignored).
 Compiles are split by the player's arc length at the moment the counter moved (`events[*][4]`): "wharf" = s 950 to 1450 (reached 34 to 48 s after GO).
 The forward direction was measured; `wharf_duel` runs the same layout in reverse and was not measured.
 
