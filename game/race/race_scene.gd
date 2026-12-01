@@ -839,11 +839,8 @@ func _attach_optional() -> void:
 		_world.add_child(petals)
 	if tod.rain and ResourceLoader.exists(FX_RAIN_SCENE):
 		_world.add_child((load(FX_RAIN_SCENE) as PackedScene).instantiate())
-	if tod.rain and get_node_or_null("RainOnLens") == null:
-		var lens := RainOnLens.new()  # a few drops sliding on the lens, under the HUD; off on Low by itself
-		lens.name = "RainOnLens"
-		add_child(lens)
-		lens.set_strength(1.0)
+	# No RainOnLens in races (2026-12-01): its sliding drops bent kerbs and cobbles at the screen edges and the owner
+	# read them as broken geometry ("o kırık hep var oynanışta"). The class stays for the wetfx_demo scenario.
 
 
 func _ensure_watermark() -> void:
