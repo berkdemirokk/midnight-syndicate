@@ -36,7 +36,7 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 ## points (800 = the 2 star gate); on drift_harbour (gate for 1 star: 250) 598, 626, 410, 454, 333, 363 with 1 to 5 wall resets. The order puts the
 ## technique with the fewest resets on both events first. Each try of the same event uses the next one (a replay with the same one repeats the score).
 const DRIFT_TECHNIQUES: Array = [
-	[0.5, 30.0, 30.0, 999.0, 0.9, 26.0, 99.0, 0.0],
+	[0.5, 30.0, 30.0, 110.0, 0.9, 26.0, 99.0, 0.0],
 	[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0],
 	[0.7, 40.0, 30.0, 999.0, 0.9, 28.0, 99.0, 0.0],
 	[1.2, 50.0, 60.0, 999.0, 1.2, 28.0, 99.0, 0.0],

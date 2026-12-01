@@ -57,6 +57,10 @@ func test_drift_harbour_runs_without_recovery() -> void:
 			check(scene.player_ai.stuck_count == 0, "no stuck recovery (stuck=%d)" % scene.player_ai.stuck_count)
 			check(scene.player_ai.reset_count == 0, "no reset onto the line (resets=%d)" % scene.player_ai.reset_count)
 			check(teleports == 0, "no teleport (%d)" % teleports)
+			# The fix must not stop the drifting: the session still earns at least the 1-star score of the event.
+			var score: float = scene.race.drift_score_now()
+			metric("drift_harbour_score", roundi(score))
+			check(score >= float((EventCatalog.find(EVENT)["star_scores"] as Array)[2]), "drift score %.0f under the 1-star gate" % score)
 			metric("drift_harbour_stuck", scene.player_ai.stuck_count)
 			metric("drift_harbour_teleports", teleports)
 		scene.queue_free()
