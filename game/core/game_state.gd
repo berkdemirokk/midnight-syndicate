@@ -72,6 +72,7 @@ func default_profile() -> Dictionary:
 		"district_clock": {},  ## district id (as text) -> stats.races when it was taken or last defended (DistrictCatalog.DEFENCE_AFTER_RACES)
 		"milestones_paid": [],  ## DistrictCatalog milestone ids whose cash was paid
 		"goals": _default_goals(),
+		"iap": IapCatalog.default_save(),  ## real-money entitlements (IAPService); an older save has none = empty, no version bump needed
 	}
 
 
@@ -113,6 +114,31 @@ func add_rep(amount: int) -> void:
 		return
 	profile["rep"] = get_rep() + mini(amount, MAX_CASH - get_rep())
 	_commit()
+
+
+# --- real-money entitlements (written only by IAPService) ---------------------
+
+func iap_owns(sku: String) -> bool:
+	return ((profile["iap"] as Dictionary)["products"] as Array).has(sku)
+
+
+## Saves the product and the transaction id in one write. False (nothing written) when the transaction id was
+## already seen: a store that repeats an event cannot grant twice. An empty id is never a duplicate.
+func iap_record(sku: String, transaction_id: String) -> bool:
+	if not IapCatalog.PRODUCTS.has(sku):
+		return false
+	var iap: Dictionary = profile["iap"]
+	var tx: Array = iap["tx"]
+	if not transaction_id.is_empty() and tx.has(transaction_id):
+		return false
+	if not transaction_id.is_empty():
+		tx.append(transaction_id)
+		if tx.size() > IapCatalog.TX_KEEP:
+			iap["tx"] = tx.slice(tx.size() - IapCatalog.TX_KEEP)
+	if not (iap["products"] as Array).has(sku):
+		(iap["products"] as Array).append(sku)
+	_commit()
+	return true
 
 
 # --- garage -----------------------------------------------------------------
@@ -648,6 +674,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 				}
 	out["career"] = career
 	out["goals"] = _sanitize_goals(data.get("goals"))
+	out["iap"] = IapCatalog.sanitize(data.get("iap"))
 
 	var stats: Dictionary = (out["stats"] as Dictionary)
 	var raw_stats: Variant = data.get("stats")
