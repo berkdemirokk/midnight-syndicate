@@ -240,10 +240,20 @@ Clipping check (share of pixels with luma >= 250, whole frame incl. HUD, round 3
 sunset and night frames of City and Maslak equal or lower (e.g. City sunset High 0.25 / 0.20, Maslak sunset Low 0.10 / 0.05). City day Low +0.1 points is frame noise (rivals and HUD digits
 differ, the day preset is unchanged). Day presets were not touched except the Maslak road lift. Bogaz sunset High 0.12 / 0.23 (still far below day).
 
-Verdicts (full-size look): City sunset High and Low PASS (golden hour, lit right-hand facades, readable road; High keeps dark cast shadows on the road), Maslak sunset High and Low PASS,
+Verdicts (full-size look): City sunset High and Low PASS (golden hour, lit right-hand facades, readable road; High keeps dark cast shadows on the road), Maslak sunset High and Low (partial in Rev 8, fixed in Rev 9),
 City night Low PASS (patch and wedge gone, asphalt readable, foreground still dark by design), Bogaz night Low PASS, Maslak day High PASS, night skies PASS (not purple).
 Bogaz and Galata sunset share the preset and were re-shot: both stay warm and readable (Galata sunset clipping 0.73 / 0.13 High).
 
 Not fixed: the violet car underglow patch under the player car at sunset High (vehicle lane); High sunset road in tower shade is still very dark under shadows (shadow lift not
 tuned to avoid flattening the sun); pools are still a flat additive card (no light on the wet texture), so lamp pools do not mirror neon; Medium preset not shot.
 Galata route files untouched; its sunset and night frames change only through the shared preset and the night sky shader.
+
+## Revision 9 (round 4 fix stage, lane sunset-low)
+
+Review of Rev 8 answered. Desktop RTX 5060 Ti only. Frames: `evidence/screens/r4_sunset_low/after/` (re-shot, 1280x720 JPG) and `sbs_*.jpg`; the `before/` folder was removed (it duplicated round 3 frames already under `evidence/screens/tod_tracks`; the sheets carry the before row).
+- **Maslak sunset (was wrongly PASS in Rev 8).** Cause: far towers use `M_ImpostorAtlas`, whose window glow followed `window_scale` (0.45), not `skyline_scale`. New `TimeOfDay.impostor_glow` (sunset 0.04; negative = follow `window_scale`, so day and night are unchanged). `ROAD_LIFT` now also has Maslak sunset x1.5. Re-shot and looked at full size: far towers no longer show night window grids, the road is mid grey with texture, near facades are lit warm. Verdict: Maslak sunset High and Low PASS (golden hour). Remaining: far towers are plain grey cut-outs and some left-hand near facades are in shade.
+- **City Low before/after not the same moment (review finding).** Before re-shot at a9efe9ee (`sbs_city_low.jpg`). The moments are still not identical: before 10.03 s and 146 km/h, after 9.85 s and 155 km/h (the shot is taken 10 s of wall clock after GO and the autopilot speed differs run to run), about the same stretch of the climb. The night patch and wedge are clearly present before and absent after. Clipping share luma>=250 on this re-shot pair (before / after): City Low day 1.24 / 1.21, sunset 0.23 / 0.16, night 0.55 / 0.46. The Rev 8 "1.13 / 1.24, frame noise" claim is withdrawn: the round 3 figure came from other frames; like for like the Low day share did not rise.
+- Other pairs (before from round 3 JPG, after from PNG, so about +-0.03 noise): City High day 0.62 / 0.58, Maslak High day 0.64 / 0.66, Maslak Low day 0.91 / 0.91. Maslak night High 0.43 / 0.50 (night only, small lit signs; the day grade is untouched).
+- **Night sky.** `sky_saturation` 0.62 lowered to 0.45. Bogaz night High re-shot: slate navy with a warm horizon, no indigo-violet seen. The claim is limited to the City, Maslak and Bogaz High frames looked at.
+- Tests: `test_time_of_day` gained asserts for impostor_glow at sunset and the Maslak road lift (sunset x1.5, night x1.0). The `city_builder.gd` comment is corrected (warm sodium default).
+- Not fixed: Maslak far towers read as grey blocks at sunset; Bogaz sunset and Galata not re-judged beyond the shared preset; no iPhone numbers.

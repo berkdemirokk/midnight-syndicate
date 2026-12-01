@@ -6,7 +6,7 @@ uniform vec3 zenith_colour : source_color = vec3(0.04, 0.07, 0.17);
 uniform vec3 mid_colour : source_color = vec3(0.09, 0.15, 0.32);
 uniform vec3 glow_colour : source_color = vec3(0.24, 0.15, 0.09);  // warm sodium pollution (was violet 0.20, 0.09, 0.25)
 // pulls the sky toward grey: blue mid colour plus orange glow mixed to mauve, and the night skies read purple
-uniform float sky_saturation : hint_range(0.0, 1.0) = 0.62;
+uniform float sky_saturation : hint_range(0.0, 1.0) = 0.45;
 // how far up the horizon glow reaches (0 = horizon, 1 = zenith)
 uniform float glow_height : hint_range(0.01, 1.0) = 0.24;
 uniform float glow_energy = 1.0;

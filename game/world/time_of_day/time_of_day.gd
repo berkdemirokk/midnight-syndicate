@@ -33,7 +33,7 @@ const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_was
 ## Lamp colour temperature by kind: the base colour is pulled 60 % toward it (sodium street heads, warm plaza and string bulbs, cooler floods).
 const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_light_": Color(1.0, 0.86, 0.68), "string_light_": Color(1.0, 0.82, 0.58), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.88, 0.72)}
 ## Track scene file name part -> hour -> extra asphalt multiplier: Maslak's day road sits in canyon shade and read dark and flat (round 4).
-const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5}}
+const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5}}
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -70,6 +70,7 @@ var glow_threshold: float = 1.3
 var window_scale: float = 1.0
 var neon_scale: float = 0.65  ## night: tamed from the authored 1.0 (round 2 fix pass: the signs read cyberpunk)
 var skyline_scale: float = 1.0
+var impostor_glow: float = -1.0  ## lit-window energy of the far impostor atlas; negative = follow window_scale (sunset: far towers must not show night grids)
 var skyline_brighten: float = 1.0  ## multiplies the far skyline card tint (day: pale hazy towers instead of black cut-outs)
 var pane_albedo_scale: float = 1.0  ## multiplies the window pane albedo (day: lighter, sky-blue glass)
 var pane_reflect: float = 0.0  ## day: extra metallic on panes so they mirror the sky
@@ -258,6 +259,7 @@ func _make_sunset() -> void:
 	window_scale = 0.45
 	neon_scale = 0.35
 	skyline_scale = 0.2
+	impostor_glow = 0.04
 	skyline_brighten = 2.2  # far towers catch the gold light instead of standing as dark cut-outs
 	pane_albedo_scale = 5.0
 	pane_reflect = 0.3
@@ -557,7 +559,10 @@ func tune_material(m: Material) -> void:
 
 func _tune_window(sm: ShaderMaterial) -> void:
 	var skyline: bool = sm.resource_name.begins_with(SKYLINE_PREFIX)
-	_scale_param(sm, "glow_energy", skyline_scale if skyline else window_scale)
+	var glow: float = skyline_scale if skyline else window_scale
+	if sm.resource_name == "M_ImpostorAtlas" and impostor_glow >= 0.0:
+		glow = impostor_glow
+	_scale_param(sm, "glow_energy", glow)
 	if sm.resource_name == "M_ImpostorAtlas":
 		var it: Variant = _base_param(sm, "tint")
 		var ic: Color = it if it is Color else Color.WHITE
