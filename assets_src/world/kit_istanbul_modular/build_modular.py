@@ -2,8 +2,13 @@
 
 Run (Blender 5.3, deterministic, CPU only):
   blender.exe --background --factory-startup --python build_modular.py -- build [id ...]
-Writes out/: bld_apt_<family><n>.glb (LOD0, LOD1, LOD2 impostor, -colonly box), textures/ (impostor atlases),
+Writes out/: <id>.glb (LOD0, LOD1, LOD2 impostor, -colonly box), textures/ (impostor atlases),
 materials.json (new names only), catalog.json (building-kit format), report.json.
+With ids (e.g. build bld_dd_f1 bld_dd_g2) only those blocks are built and MERGED into the existing catalog.json, report.json and
+materials.json (entries already there stay byte-identical, the files keep their CRLF line ends); every other out/ file is untouched.
+KIT_OUT=<dir> redirects all output (experiments). Families: "apt" (A-E, Yildirim, the default), "shed" (F workshop shed row),
+"stone" (G late-Ottoman block), "apt70" (H 1960s-70s concrete apartman); the last three are the Dolapdere ids bld_dd_f1..h2
+(specs in specs_modular.DD_SPECS, drawn by build_shed / build_stone / build_apt70, painted for the LOD2 impostor by impostor_facade).
 Then: py -3.10 ship_modular.py  (copies to game/assets/world/yildirim/kit and the impostor atlases to kits/buildings/textures).
 
 Geometry, not photographs. Every block is MODELLED: a concrete frame (floor slab bands and party-wall columns proud of the
@@ -40,7 +45,7 @@ import build_istanbul as bi  # noqa: E402
 import istanbul_detail as idt  # noqa: E402
 sys.argv = _argv
 
-OUT = os.path.join(KIT, "out")
+OUT = os.environ.get("KIT_OUT") or os.path.join(KIT, "out")
 TEXD = os.path.join(OUT, "textures")
 bi.OUT, bi.TEXD = OUT, TEXD            # export_building writes through the Istanbul kit module globals
 SEED = 20261201
@@ -66,7 +71,31 @@ NEW = {
     "M_Apt_AwningGreen": ("#2C5A3A", 0.9, "#2C5A3A", None, 1.0),
     "M_Apt_AwningBlue": ("#27456F", 0.9, "#27456F", None, 1.0),
     "M_Apt_AwningOchre": ("#B4812E", 0.9, "#B4812E", None, 1.0),
+    # Dolapdere families (bld_dd_*): CC0 sets already in the repo, tinted
+    "M_Plaster_Apt_Faded": ("#F0D9A0", 0.85, "#B79E68", "grey_plaster_03", 2.2),
+    "M_Plaster_Apt_Rust": ("#E8B9A0", 0.88, "#A56A55", "red_plaster_weathered", 2.2),
+    "M_Plaster_Apt_Wash": ("#C8DCC0", 0.85, "#8FA087", "grey_plaster_02", 2.2),
+    "M_Stone_Ashlar": ("#EADFC8", 0.85, "#A99E8A", "sandstone_blocks_08", 2.4),
+    "M_Stone_Dark": ("#CDBBA2", 0.85, "#8A7D6B", "large_sandstone_blocks_01", 3.0),
+    "M_Dd_ShutterGrey": ("#9AA0A5", 0.5, "#7C8286", "corrugated_iron_03", 1.5),
+    "M_Dd_ShutterGreen": ("#5E8E73", 0.55, "#46705A", "corrugated_iron_03", 1.5),
+    "M_Dd_ShutterBlue": ("#5F82AD", 0.55, "#46638A", "corrugated_iron_03", 1.5),
+    "M_Dd_ShutterRust": ("#C0764F", 0.65, "#8C5236", "corrugated_iron", 1.5),
+    "M_Dd_RoofCorrug": ("#B3B6B8", 0.55, "#8E9193", "corrugated_iron_03", 1.5),
+    "M_Dd_Tyre": ("#1D1D1F", 0.9, "#1D1D1F", None, 1.0),
+    "M_Dd_LiftYellow": ("#D8A21C", 0.5, "#D8A21C", None, 1.0),
+    "M_Dd_ShelfBlue": ("#3B6396", 0.6, "#3B6396", None, 1.0),
+    "M_Dd_ShelfRed": ("#A63B2A", 0.6, "#A63B2A", None, 1.0),
+    "M_Dd_Cardboard": ("#A9835B", 0.9, "#A9835B", None, 1.0),
+    "M_Dd_Oil": ("#17140F", 0.18, "#17140F", None, 1.0),
+    "M_Dd_DrumBlue": ("#2D5C92", 0.5, "#2D5C92", None, 1.0),
+    "M_Dd_ClothWhite": ("#E8E5DB", 0.9, "#E8E5DB", None, 1.0),
+    "M_Dd_ClothBlue": ("#4C78AA", 0.9, "#4C78AA", None, 1.0),
+    "M_Dd_ClothRose": ("#C4566A", 0.9, "#C4566A", None, 1.0),
+    "M_Dd_ClothYellow": ("#D8B545", 0.9, "#D8B545", None, 1.0),
 }
+METAL = {"M_Dd_ShutterGrey": 0.3, "M_Dd_ShutterGreen": 0.3, "M_Dd_ShutterBlue": 0.3, "M_Dd_ShutterRust": 0.3, "M_Dd_RoofCorrug": 0.3,
+         "M_Dd_LiftYellow": 0.3, "M_Dd_DrumBlue": 0.3}
 
 
 def register_slots():
@@ -80,7 +109,7 @@ def write_materials(used):
     for name, (base, rough, tint, cc, tile) in NEW.items():
         if name not in used:
             continue
-        rec = dict(base_color=base, roughness=rough, metallic=0.0, emission_color="#000000", emission_strength=0.0,
+        rec = dict(base_color=base, roughness=rough, metallic=METAL.get(name, 0.0), emission_color="#000000", emission_strength=0.0,
                    uv="metres, tiled every uv_tile_m", tint_for_impostor=tint, licence="project-owned")
         if cc:
             rec["textures"] = dict(basecolor=CC0 + cc + "/basecolor.jpg", normal=CC0 + cc + "/normal.jpg",
@@ -89,7 +118,7 @@ def write_materials(used):
             rec["licence"] = "CC0-1.0"
             rec["source"] = "Poly Haven cc0 set " + cc
         mats[name] = rec
-    with open(os.path.join(OUT, "materials.json"), "w") as fh:
+    with open(os.path.join(OUT, "materials.json"), "w", newline="\r\n") as fh:   # CRLF: the shipped files were written on Windows, byte-identical rewrites
         json.dump({"coords": "godot_y_up", "generator": "build_modular.py", "materials": mats,
                    "notes": "New names only; M_Concrete_*, M_Metal_*, M_WindowAtlas, M_ShopGlass, ... come from the other materials.json files."},
                   fh, indent=1)
@@ -389,9 +418,576 @@ def build_apt(sp, lod, rng):
     return b, ze
 
 
+# ----------------------------------------------------------------------------- Dolapdere families (F shed, G stone block, H 1970s apartman)
+# Same generator, same conventions (front -Y, origin = centre of the front facade at the pavement), same Face/ops machinery as build_apt.
+CLOTH = ["M_Dd_ClothWhite", "M_Dd_ClothBlue", "M_Dd_ClothRose", "M_Dd_ClothYellow"]
+
+
+def faces_of(W, D, ze):
+    return {
+        "front": bb.Face((-W / 2, 0, 0), (1, 0, 0), (0, -1, 0), W, ze),
+        "right": bb.Face((W / 2, 0, 0), (0, 1, 0), (1, 0, 0), D, ze),
+        "back": bb.Face((W / 2, D, 0), (-1, 0, 0), (0, 1, 0), W, ze),
+        "left": bb.Face((-W / 2, D, 0), (0, -1, 0), (-1, 0, 0), D, ze),
+    }
+
+
+def rib(b, f, u0, u1, v, h, t0, t1, mat):
+    """Horizontal rib proud of a flat surface at depth t0 (front, top, bottom faces only: 6 triangles)."""
+    b.poly([f.P(u0, v, t1), f.P(u1, v, t1), f.P(u1, v + h, t1), f.P(u0, v + h, t1)], f.N, mat)
+    b.poly([f.P(u0, v + h, t1), f.P(u1, v + h, t1), f.P(u1, v + h, t0), f.P(u0, v + h, t0)], Z, mat)
+    b.poly([f.P(u0, v, t0), f.P(u1, v, t0), f.P(u1, v, t1), f.P(u0, v, t1)], -Z, mat)
+
+
+def blotch(b, cx, cy, z, rx, ry, mat, rng, n=8):
+    """Irregular flat stain (oil, tyre marks) laid on a floor: an n-gon with jittered radii."""
+    pts = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        j = rng.uniform(0.7, 1.15)
+        pts.append((cx + math.cos(a) * rx * j, cy + math.sin(a) * ry * j, z))
+    b.poly(pts, Z, mat)
+
+
+def tyre_stack(b, x, y, n, rng, r=0.32):
+    z = 0.0
+    for k in range(n):
+        rr = r * rng.uniform(0.97, 1.03)
+        b.prism(x + rng.uniform(-0.02, 0.02), y + rng.uniform(-0.02, 0.02), z, rr, 0.19, 8, "M_Dd_Tyre")
+        z += 0.2
+
+
+def oil_drum(b, x, y, z, mat):
+    b.prism(x, y, z, 0.29, 0.88, 8, mat)
+    for dz in (0.1, 0.44, 0.76):
+        b.prism(x, y, z + dz, 0.3, 0.035, 8, "M_Dd_Tyre")
+
+
+def lift_post(b, f, ux, ty, mat, arms_v):
+    """Two-post car lift column: base plate, post, carriage with two swing arms pointing toward the bay centre (u) and back (t)."""
+    bb.fbox(b, f, ux - 0.3, ux + 0.3, 0.02, 0.06, ty - 0.3, ty + 0.3, "M_Frame")
+    bb.fbox(b, f, ux - 0.11, ux + 0.11, 0.06, 2.75, ty - 0.14, ty + 0.14, mat)
+    bb.fbox(b, f, ux - 0.14, ux + 0.14, arms_v, arms_v + 0.3, ty - 0.17, ty + 0.17, mat)
+    sgn = 1.0 if ux < 0 else -1.0
+    for dt in (-0.55, 0.55):
+        bb.fbox(b, f, ux + sgn * 0.14, ux + sgn * 1.0, arms_v + 0.05, arms_v + 0.2, ty + dt - 0.06, ty + dt + 0.06, mat)
+
+
+def shelf_unit(b, f, ua, ub, t0, t1, rng):
+    """Steel parts shelf against a side wall (u range ua..ub is the shelf depth, t0..t1 its length): uprights, four boards, stock."""
+    for tt in (t0, t1 - 0.05):
+        for uu in (ua, ub - 0.05):
+            bb.fbox(b, f, uu, uu + 0.05, 0.02, 2.1, tt, tt + 0.05, "M_Dd_ShelfBlue")
+    for vv in (0.3, 0.85, 1.4, 1.95):
+        bb.fbox(b, f, ua, ub, vv, vv + 0.04, t0, t1, "M_Dd_ShelfBlue")
+        t = t0 + 0.12
+        while t < t1 - 0.45:
+            w = rng.uniform(0.28, 0.5)
+            h = rng.uniform(0.25, 0.45)
+            bb.fbox(b, f, ua + 0.05, ub - 0.06, vv + 0.04, vv + 0.04 + h, t, t + w, rng.choice(["M_Dd_Cardboard", "M_Dd_Cardboard", "M_Dd_ShelfRed", "M_Frame"]))
+            t += w + rng.uniform(0.05, 0.2)
+
+
+def shed_interior(b, f, u0, u1, OH, kind, rng, depth=5.0):
+    """What you see through an open or half-open repair bay: floor with oil stains, side and back walls, ceiling strip light,
+    a two-post lift, tyre stacks, a drum, a bench and a parts shelf."""
+    cu = 0.5 * (u0 + u1)
+    P = f.P
+    b.poly([P(u0, 0.02, 0), P(u1, 0.02, 0), P(u1, 0.02, depth), P(u0, 0.02, depth)], Z, "M_Concrete_Smooth")
+    b.poly([P(u0, OH, 0), P(u1, OH, 0), P(u1, OH, depth), P(u0, OH, depth)], -Z, "M_Concrete_Stained")
+    b.poly([P(u0, 0.02, depth), P(u1, 0.02, depth), P(u1, OH, depth), P(u0, OH, depth)], f.N, "M_Concrete_Stained")
+    b.poly([P(u0, 0.02, 0), P(u0, 0.02, depth), P(u0, OH, depth), P(u0, OH, 0)], f.A, "M_Concrete_Stained")
+    b.poly([P(u1, 0.02, 0), P(u1, 0.02, depth), P(u1, OH, depth), P(u1, OH, 0)], -f.A, "M_Concrete_Stained")
+    wx = lambda u: P(u, 0, 0).x
+    blotch(b, wx(cu - 0.2), 1.9, 0.03, 1.0, 0.7, "M_Dd_Oil", rng)
+    blotch(b, wx(cu + 0.7), 3.2, 0.03, 0.5, 0.4, "M_Dd_Oil", rng)
+    bb.fbox(b, f, cu - 0.8, cu + 0.8, OH - 0.22, OH - 0.1, 2.2, 2.34, "M_CeilingStrip")
+    bb.fbox(b, f, cu - 0.8, cu + 0.8, OH - 0.22, OH - 0.1, 3.7, 3.84, "M_CeilingStrip")
+    lift_post(b, f, cu - 1.25, 3.0, "M_Dd_LiftYellow", 0.55 if kind == "h" else 1.15)
+    lift_post(b, f, cu + 1.25, 3.0, "M_Dd_LiftYellow", 0.55 if kind == "h" else 1.15)
+    shelf_unit(b, f, u0, u0 + 0.5, 1.2, 4.4, rng)
+    tyre_stack(b, wx(u1 - 0.55), 1.1, 5, rng)
+    tyre_stack(b, wx(u1 - 0.55), 1.8, 4, rng)
+    tyre_stack(b, wx(u1 - 1.25), 1.35, 3, rng)
+    oil_drum(b, wx(u1 - 0.5), 4.5, 0.02, "M_Dd_DrumBlue")
+    bb.fbox(b, f, u1 - 1.6, u1 - 0.1, 0.02, 0.9, 4.6, 5.0, "M_Dd_ShelfBlue")                 # work bench against the back wall
+    bb.fbox(b, f, u1 - 1.65, u1 - 0.05, 0.9, 0.95, 4.55, 5.0, "M_Wood_Planks")
+
+
+def roll_shutter(b, f, u0, u1, OH, v_bottom, mat, detail):
+    tc = 0.2 if detail else 0.02
+    """Roll-down shutter in the bay opening: housing box under the lintel, corrugated curtain with ribs, bottom bar, guide rails."""
+    bb.fbox(b, f, u0, u1, OH - 0.42, OH, 0.04, 0.36, mat)
+    bb.fbox(b, f, u0, u1, OH - 0.46, OH - 0.42, 0.0, 0.36, "M_Frame")
+    vt = OH - 0.42
+    b.poly([f.P(u0, v_bottom, tc), f.P(u1, v_bottom, tc), f.P(u1, vt, tc), f.P(u0, vt, tc)], f.N, mat)
+    if detail:
+        v = v_bottom + 0.16
+        while v < vt - 0.1:
+            rib(b, f, u0 + 0.07, u1 - 0.07, v, 0.045, 0.14, 0.2, mat)
+            v += 0.2
+        for uu in (u0, u1 - 0.08):
+            bb.fbox(b, f, uu, uu + 0.08, 0.0, OH, 0.04, 0.22, "M_Frame")
+        bb.fbox(b, f, u0 + 0.08, u1 - 0.08, v_bottom - 0.02, v_bottom + 0.1, 0.1, 0.24, "M_Frame")
+        bb.fbox(b, f, 0.5 * (u0 + u1) - 0.05, 0.5 * (u0 + u1) + 0.05, v_bottom + 0.0, v_bottom + 0.22, 0.04, 0.1, "M_Frame")   # pull handle / padlock
+
+
+def flat_roof_dd(b, sp, W, D, ze, wall, trim, detail, rng, PAR=0.95):
+    """Flat roof with parapet and coping, rooftop water tanks, stair-head, dishes, an AC box and aerials (as build_apt, parameters from the spec)."""
+    t = 0.2
+    b.poly([(-W / 2, 0, ze), (W / 2, 0, ze), (W / 2, D, ze), (-W / 2, D, ze)], (0, 0, 1), "M_Roof_Bitumen")
+    b.box((-W / 2 - 0.05, -0.05, ze), (W / 2 + 0.05, t, ze + PAR), wall)
+    b.box((-W / 2 - 0.05, D - t, ze), (W / 2 + 0.05, D + 0.05, ze + PAR), wall)
+    b.box((-W / 2 - 0.05, 0, ze), (-W / 2 + t, D, ze + PAR), wall)
+    b.box((W / 2 - t, 0, ze), (W / 2 + 0.05, D, ze + PAR), wall)
+    b.box((-W / 2 - 0.12, -0.12, ze + PAR), (W / 2 + 0.12, t + 0.1, ze + PAR + 0.1), trim)
+    if detail:
+        b.box((-W / 2 - 0.12, D - t - 0.1, ze + PAR), (W / 2 + 0.12, D + 0.12, ze + PAR + 0.1), trim)
+        b.box((-W / 2 - 0.12, 0, ze + PAR), (-W / 2 + t + 0.1, D, ze + PAR + 0.1), trim)
+        b.box((W / 2 - t - 0.1, 0, ze + PAR), (W / 2 + 0.12, D, ze + PAR + 0.1), trim)
+    spots = [(-0.28 * W, 0.42 * D), (0.27 * W, 0.58 * D), (0.0, 0.3 * D), (-0.3 * W, 0.75 * D)]
+    for ti in range(sp["tanks"]):
+        x, y = spots[ti % 4]
+        water_tank(b, x, y, ze, rng.uniform(0.62, 0.8), rng.uniform(1.1, 1.5), TANK if (ti + sp["F"]) % 2 == 0 else TANK2, detail)
+    if sp.get("stair"):
+        stairhead(b, W * 0.18, D - 3.4, W * 0.18 + 3.0, D - 0.9, ze, wall, trim) if detail else \
+            b.box((W * 0.18, D - 3.4, ze), (W * 0.18 + 3.0, D - 0.9, ze + 2.7), wall)
+    if detail:
+        for k in range(sp["dishes"]):
+            tilted_dish(b, -W * 0.4 + k * 1.2, D * 0.25, ze + PAR + 0.1, 0.32, rng)
+        b.box((W * 0.38, D * 0.4, ze), (W * 0.38 + 0.8, D * 0.4 + 0.4, ze + 0.55), ACM)
+        for k in range(2):
+            b.box((-W * 0.1 + k * 0.5, D * 0.8, ze), (-W * 0.1 + k * 0.5 + 0.03, D * 0.8 + 0.03, ze + 3.2), "M_Metal_Painted")
+
+
+def ground_dd(b, f, ops, sp, rng, detail, lod, W, GH, PIER, trim, base):
+    """Lobby door and shop fronts of the stone and 1970s families (build_apt's ground floor, taller shop opening on stone blocks).
+    Appends the ops and returns (shop_geo, lobby_op)."""
+    lw = 1.5
+    lobby_u = {"L": PIER + 0.2, "R": W - PIER - 0.2 - lw, "C": 0.5 * (W - lw)}[sp["lobby"]]
+    lop = dict(kind="door", u0=lobby_u, u1=lobby_u + lw, v0=0.0, v1=2.5, r=0.25 if detail else 0.05, glass="M_Paint_Door_Blue", wall=base)
+    ops.append(lop)
+    if sp["lobby"] == "L":
+        free = [(lobby_u + lw + 0.35, W - PIER)]
+    elif sp["lobby"] == "R":
+        free = [(PIER, lobby_u - 0.35)]
+    else:
+        free = [(PIER, lobby_u - 0.35), (lobby_u + lw + 0.35, W - PIER)]
+    geo = []
+    sh_top = sp.get("shop_top", 3.05)
+    for si, (a, c) in enumerate(free):
+        if si >= len(sp["shop"]):
+            continue
+        kind = sp["shop"][si]
+        cfg = SHOPS.get(kind, SHOPS["mixed"])
+        v0 = 0.15 if cfg[1] else 0.55
+        ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=v0, v1=sh_top, r=0.5 if detail else 0.05,
+                        glass="M_ShopGlass", wall=base, interior=True, q=bb.shop_quad(cfg[2] + si)))
+        geo.append((a + 0.15, c - 0.15, kind))
+    return geo, lop
+
+
+def shop_dress(b, f, sp, geo, lop, trim, GH, detail, lod):
+    sh_top = sp.get("shop_top", 3.05)
+    idx = 0
+    for (a, c, kind) in geo:
+        cfg = SHOPS.get(kind, SHOPS["mixed"])
+        fas_lo = sh_top + 0.12
+        bb.fbox(b, f, a - 0.1, c + 0.1, fas_lo, GH - 0.3, -0.12, 0.0, "M_SignBand")
+        idx += 1
+        if lod == 0:
+            b.anchor("anchor_sign_%02d" % idx, f.P(0.5 * (a + c), fas_lo + 0.45, -0.14), f.N)
+        awning(b, f, a, c, sh_top + 0.1 if detail else sh_top, 2.45, 1.15, cfg[0])
+        if detail:
+            bb.fbox(b, f, a - 0.12, a, 0.0, GH - 0.3, -0.12, 0.0, trim)
+            bb.fbox(b, f, c, c + 0.12, 0.0, GH - 0.3, -0.12, 0.0, trim)
+            idt.awning_arms(b, f, [a + 0.2, c - 0.25], 2.45, 1.15, "M_Metal_Painted")
+            if cfg[1]:
+                bb.fbox(b, f, a, c, sh_top - 0.25, sh_top + 0.1, -0.3, -0.04, "M_Dd_ShutterGrey")
+                bb.fbox(b, f, a + 0.05, c - 0.05, 1.6, sh_top - 0.25, -0.1, -0.04, "M_Dd_ShutterGrey")
+    if detail:
+        bb.fbox(b, f, lop["u0"] - 0.14, lop["u1"] + 0.14, lop["v1"], lop["v1"] + 0.14, -0.4, 0.05, trim)
+        for k in range(2):
+            bb.fbox(b, f, lop["u0"] - 0.1, lop["u1"] + 0.1, 0.0, 0.14 * (k + 1), -0.3 + 0.14 * k, 0.0, "M_Concrete_Smooth")
+        idt.lantern(b, f, lop["u1"] + 0.2, 1.8, "M_Metal_Painted")
+    if lod == 0:
+        b.anchor("anchor_blade_01", f.P(0.35 if sp["lobby"] != "R" else sp["W"] - 0.35, GH + 0.6, -0.3), f.N)
+
+
+# ----------------------------------------------------------------------------- F: workshop shed row
+def build_shed(sp, lod, rng):
+    b = bb.Builder()
+    detail = lod == 0
+    W, D, F, GH = sp["W"], sp["D"], sp["F"], sp["GH"]
+    wall, trim, base = sp["wall"], sp["trim"], sp["base"]
+    bays, shut = sp["bays"], sp["shutters"]
+    n = len(bays)
+    OH = 3.3                                                  # opening height of a repair bay
+    PE, PM = 0.6, 0.5
+    bw = (W - 2 * PE - (n - 1) * PM) / n
+    ze = GH + 0.4 if F == 1 else GH + 3.0
+    FB = OH + 0.18                                            # fascia band bottom
+    FT = FB + 1.3                                             # fascia band top
+    f = faces_of(W, D, ze)
+    rise = math.tan(math.radians(10.0)) * D / 2.0
+    bay_u = [(PE + k * (bw + PM), PE + k * (bw + PM) + bw) for k in range(n)]
+    for name, fc in f.items():
+        ops = []
+        dface = detail and name == "front"
+        if name == "front":
+            for k, (u0, u1) in enumerate(bay_u):
+                st = bays[k]
+                if st == "c":
+                    ops.append(dict(kind="door", u0=u0, u1=u1, v0=0.0, v1=OH, r=0.3 if detail else 0.08, glass=shut[k], wall=base))
+                elif detail:
+                    ops.append(dict(kind="open", u0=u0, u1=u1, v0=0.0, v1=OH, r=0.0, wall=base))
+                else:
+                    ops.append(dict(kind="shop", u0=u0, u1=u1, v0=0.0, v1=OH, r=0.05, glass="M_ShopGlass", wall=base,
+                                    interior=True, q=bb.shop_quad(0)))
+            if F == 2:
+                for k, (u0, u1) in enumerate(bay_u):
+                    cu = 0.5 * (u0 + u1)
+                    for du in (-0.95, 0.95):
+                        bi.win_op(ops, rng, cu + du - 0.65, cu + du + 0.65, GH + 0.8, GH + 2.35, wall, 0.4, dface)
+        else:
+            span = fc.W
+            nb = max(2, int(round(span / 4.4)))
+            bwd = span / nb
+            for k in range(nb):
+                cu = (k + 0.5) * bwd
+                bi.win_op(ops, rng, cu - 0.6, cu + 0.6, OH - 1.0, OH - 0.1, wall, 0.3, False)
+                if F == 2:
+                    bi.win_op(ops, rng, cu - 0.55, cu + 0.55, GH + 0.9, GH + 2.3, wall, 0.4, False)
+        bb.wall_decomp(b, fc, ops, wall, base, 1.0 if name == "front" else 0.9)
+        bb.emit_ops(b, fc, ops, dface)
+        if detail:
+            win_frames_lite(b, fc, ops, trim, surround=(name == "front"))
+            bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.22, ze, -0.14, 0.0, trim)                 # cornice / eave band
+        if name != "front":
+            if name == "back" and detail:
+                bb.fbox(b, fc, fc.W * 0.5 - 1.0, fc.W * 0.5 + 1.0, 0.0, 2.6, -0.06, 0.0, "M_Dd_ShutterGrey")   # back roller door
+            continue
+        # ---- front: concrete frame, lintel, fascia, shutters, interiors
+        f0 = fc
+        piers = [(0.0, PE)] + [(bay_u[k][1], bay_u[k + 1][0]) for k in range(n - 1)] + [(W - PE, W)]
+        for (a, c) in piers:
+            bb.fbox(b, f0, a, c, 0.0, ze if F == 1 else GH, -0.12, 0.0, "M_Concrete_Stained")
+        bb.fbox(b, f0, 0.0, W, OH, OH + 0.18, -0.14, 0.0, "M_Concrete_Stained")                 # lintel beam
+        bb.fbox(b, f0, 0.0, W, FB, FT, -0.16, -0.02, "M_SignBand")                              # fascia band
+        bb.fbox(b, f0, -0.04, W + 0.04, FT, FT + 0.14, -0.2, 0.0, trim)                         # coping
+        if F == 2:
+            bb.fbox(b, f0, 0.0, W, GH - 0.12, GH + 0.1, -0.12, 0.0, "M_Concrete_Stained")       # slab edge
+            for k in range(n + 1):
+                uc = 0.0 if k == 0 else (W if k == n else bay_u[k - 1][1] + PM / 2)
+                bb.fbox(b, f0, max(0.0, uc - 0.2), min(W, uc + 0.2), GH, ze, -0.1, 0.0, "M_Concrete_Stained")
+        bb.fbox(b, f0, 0.0, W, 0.0, 0.16, -0.1, 0.0, "M_Concrete_Smooth")                      # plinth
+        if lod == 0:
+            for k, (u0, u1) in enumerate(bay_u):
+                b.anchor("anchor_sign_%02d" % (k + 1), f0.P(0.5 * (u0 + u1), FB + 0.12, -0.16), f0.N)
+            if W >= 9.5:
+                b.anchor("anchor_sign_wide", f0.P(0.5 * W, FB + 0.12, -0.16), f0.N)
+        for k, (u0, u1) in enumerate(bay_u):
+            st = bays[k]
+            if st == "c":
+                roll_shutter(b, f0, u0, u1, OH, 0.1, shut[k], detail)
+            elif st == "h":
+                roll_shutter(b, f0, u0, u1, OH, 1.5, shut[k], detail)
+                if detail:
+                    shed_interior(b, f0, u0, u1, OH, "h", rng)
+            else:
+                bb.fbox(b, f0, u0, u1, OH - 0.42, OH, 0.04, 0.36, shut[k])                      # rolled-up curtain housing
+                if detail:
+                    bb.fbox(b, f0, u0, u1, OH - 0.46, OH - 0.42, 0.0, 0.36, "M_Frame")
+                    for uu in (u0, u1 - 0.08):
+                        bb.fbox(b, f0, uu, uu + 0.08, 0.0, OH, 0.04, 0.22, "M_Frame")
+                    shed_interior(b, f0, u0, u1, OH, "o", rng)
+        if detail:
+            for k in range(n + 1):
+                uc = 0.12 if k == 0 else (W - 0.2 if k == n else bay_u[k - 1][1] + PM / 2 - 0.04)
+                if k in (0, n):
+                    idt.downpipe(b, f0, uc, 0.16, ze - 0.25 if F == 1 else GH - 0.2, "M_Metal_Painted")
+        # oil-stained concrete apron over the pavement edge
+        b.box((-W / 2, -1.3, 0.0), (W / 2, 0.0, 0.05), "M_Concrete_Stained")
+        if detail:
+            for k, (u0, u1) in enumerate(bay_u):
+                cu = f0.P(0.5 * (u0 + u1), 0, 0).x
+                blotch(b, cu - 0.3, -0.7, 0.056, 1.3, 0.45, "M_Dd_Oil", rng)
+                blotch(b, cu + 1.0, -0.4, 0.056, 0.45, 0.25, "M_Dd_Oil", rng)
+            b.box((-W / 2 + 0.3, -1.3, 0.0), (-W / 2 + 0.5, -1.22, 0.055), "M_Frame")      # drain slot
+            b.box((W / 2 - 0.9, -1.0, 0.05), (W / 2 - 0.1, -0.6, 0.058), "M_Frame")          # drain grate
+    # ---- roof
+    if sp["roof"] == "gable":
+        bi.gable_roof_x(b, -W / 2, W / 2, 0.0, D, ze, rise, 0.5, 0.4, 0.15, "M_Dd_RoofCorrug", wall, trim, detail)
+        if detail:
+            s = rise / (D / 2.0)
+            for xx in (-W * 0.25, W * 0.2):
+                yy = D * 0.72
+                zz = ze + s * (D - yy)
+                b.prism(xx, yy, zz, 0.32, 0.55, 8, "M_Metal_Rusty")
+                b.prism(xx, yy, zz + 0.55, 0.4, 0.06, 8, "M_Metal_Rusty")
+            b.prism(W * 0.33, D * 0.8, ze + s * D * 0.2, 0.09, 1.3, 6, "M_Metal_Rusty")
+    else:
+        flat_roof_dd(b, sp, W, D, ze, wall, trim, detail, rng)
+    if detail and F == 2:
+        f0 = f["front"]
+        for _ in range(sp["ac"]):
+            k = rng.randrange(n)
+            u0, u1 = bay_u[k]
+            ac_wall(b, f0, rng.choice((u0 + 0.3, u1 - 1.15)), GH + 0.2)
+    return b, ze
+
+
+# ----------------------------------------------------------------------------- G: late-Ottoman stone / brick block
+def rusticate(b, f, ua, ub, v0, v1, mat, course=0.42, proud=0.05):
+    """Stone courses on a wall segment: each course front face proud of the wall with a lit top and shaded underside (6 triangles a course)."""
+    v = v0
+    while v < v1 - 0.05:
+        h = min(course - 0.04, v1 - v)
+        b.poly([f.P(ua, v, -proud), f.P(ub, v, -proud), f.P(ub, v + h, -proud), f.P(ua, v + h, -proud)], f.N, mat)
+        b.poly([f.P(ua, v + h, -proud), f.P(ub, v + h, -proud), f.P(ub, v + h, 0.0), f.P(ua, v + h, 0.0)], Z, mat)
+        b.poly([f.P(ua, v, 0.0), f.P(ub, v, 0.0), f.P(ub, v, -proud), f.P(ua, v, -proud)], -Z, mat)
+        v += course
+
+
+def build_stone(sp, lod, rng):
+    b = bb.Builder()
+    detail = lod == 0
+    W, D, F, N, GH = sp["W"], sp["D"], sp["F"], sp["N"], sp["GH"]
+    FHs = sp["FH"]
+    wall, trim, base = sp["wall"], sp["trim"], sp["base"]
+    zs = [0.0] + [GH + i * FHs for i in range(F - 1)]
+    ze = GH + (F - 1) * FHs
+    PIER = 0.6
+    bw = (W - 2 * PIER) / N
+    faces = faces_of(W, D, ze)
+    sp = dict(sp, shop_top=3.2)
+    shop_geo, lop = [], None
+    for name, f in faces.items():
+        ops = []
+        dface = detail and name == "front"
+        if name == "front":
+            shop_geo, lop = ground_dd(b, f, ops, sp, rng, detail, lod, W, GH, PIER, trim, base)
+            for fl in range(1, F):
+                z0 = zs[fl]
+                row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+                for k in range(N):
+                    cu = PIER + (k + 0.5) * bw
+                    if row[k % len(row)] == "b":
+                        continue
+                    bi.win_op(ops, rng, cu - 0.55, cu + 0.55, z0 + 0.45, z0 + FHs - 0.55, wall, 0.45, dface, shut=True)
+        else:
+            nb = max(2, int(round(f.W / 3.8)))
+            floors_z = [1.0] + [zz + 0.45 for zz in zs[1:]]
+            ops = bi.plain_ops(rng, f, False, floors_z, nb, wall, 0.4, 0.95, FHs - 1.0)
+        bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 1.0)
+        bb.emit_ops(b, f, ops, dface)
+        if detail:
+            if name == "front":
+                bi.win_frames(b, f, ops, trim, "M_Paint_Shutter_Green", True)
+                for o in ops:
+                    if o["kind"] == "door" and o["glass"] == "M_Paint_Door_Blue":
+                        idt.door_panels(b, f, o, trim)
+            else:
+                win_frames_lite(b, f, ops, trim, surround=False)
+            # belt course over the stone ground floor, string courses, corner quoins, heavy cornice with modillions
+            bb.fbox(b, f, -0.05, f.W + 0.05, GH - 0.34, GH + 0.1, -0.2, 0.0, trim)
+            for fl in range(2, F):
+                bb.fbox(b, f, -0.03, f.W + 0.03, zs[fl] - 0.12, zs[fl] + 0.08, -0.1, 0.0, trim)
+            for fl in range(1, F):
+                z = zs[fl] + 0.05
+                top = ze - 0.45 if fl == F - 1 else zs[fl + 1] - 0.05
+                k = 0
+                while z < top - 0.1:
+                    h = 0.55 if k % 2 == 0 else 0.4
+                    wq = 0.55 if k % 2 == 0 else 0.35
+                    bb.fbox(b, f, 0.0, wq, z, min(z + h, top), -0.07, 0.0, trim)
+                    bb.fbox(b, f, f.W - wq, f.W, z, min(z + h, top), -0.07, 0.0, trim)
+                    z += h + 0.04
+                    k += 1
+            bb.fbox(b, f, -0.06, f.W + 0.06, ze - 0.45, ze - 0.2, -0.18, 0.0, trim)
+            bb.fbox(b, f, -0.1, f.W + 0.1, ze - 0.2, ze - 0.02, -0.38, 0.0, trim)
+            bb.fbox(b, f, -0.14, f.W + 0.14, ze - 0.02, ze + 0.18, -0.52, 0.0, trim)
+            u = 0.3
+            while u < f.W - 0.3:
+                bb.fbox(b, f, u, u + 0.18, ze - 0.45, ze - 0.2, -0.36, -0.18, trim)
+                u += 0.62
+        if name != "front":
+            continue
+        # ---- front only: rustication, shop details, cumba bays, AC, downpipes
+        if detail:
+            cuts = sorted([(o["u0"] - 0.0, o["u1"]) for o in ops if o["v0"] < 2.0 and o["u1"] - o["u0"] > 0.5])
+            cur = 0.0
+            for (a, c) in cuts + [(W, W)]:
+                if a - cur > 0.2:
+                    rusticate(b, f, cur, a, 0.18, GH - 0.34, base)
+                cur = max(cur, c)
+            for o in ops:                                       # arch-less stone lintels with keystone over the shop and the lobby
+                if o["kind"] in ("shop", "door"):
+                    if o["kind"] == "shop":
+                        bb.fbox(b, f, o["u0"] - 0.12, o["u1"] + 0.12, o["v1"], o["v1"] + 0.22, -0.1, 0.0, trim)
+            bb.fbox(b, f, 0.0, W, 0.0, 0.18, -0.08, 0.0, "M_Concrete_Smooth")
+        shop_dress(b, f, sp, shop_geo, lop, trim, GH, detail, lod)
+        for fl in range(1, F):
+            z0 = zs[fl]
+            row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+            nxt = sp["bal"][fl] if fl < len(sp["bal"]) else ""
+            for k in range(N):
+                cu = PIER + (k + 0.5) * bw
+                if row[k % len(row)] == "b":
+                    hood = (not (len(nxt) > k and nxt[k] == "b")) and sp["roof"] == "hip"
+                    bi.cumba(b, f, cu, min(2.3, bw - 0.7), 0.85, z0 + 0.1, FHs - 0.3, wall, trim, rng, detail, 0.55, roof=hood)
+        if detail:
+            for _ in range(sp["ac"]):
+                fl = rng.randrange(1, F)
+                k = rng.randrange(N)
+                row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+                if row[k % len(row)] == "b":
+                    continue
+                ac_wall(b, f, PIER + (k + 0.5) * bw + 0.6, zs[fl] + 0.12)
+            for uu in (0.18, W - 0.18 - 0.09):
+                idt.downpipe(b, f, uu, 0.18, ze - 0.45, "M_Metal_Painted")
+    # ---- roof
+    if sp["roof"] == "hip":
+        zr = bi.hip_roof(b, -W / 2, W / 2, 0.0, D, ze, 24, 0.75, 0.35, 0.5, "M_Roof_Tile", trim, detail)
+        if detail:
+            bi.chimney(b, -W * 0.25, D * 0.55, ze + 0.5, zr - ze + 0.6)
+            bi.chimney(b, W * 0.3, D * 0.7, ze + 0.5, zr - ze + 0.5)
+            for _ in range(sp["dishes"]):
+                tilted_dish(b, rng.uniform(-W * 0.35, W * 0.35), -0.7, ze + 0.6 + rng.uniform(0.2, 0.9), 0.3, rng)
+    else:
+        flat_roof_dd(b, sp, W, D, ze + 0.18, wall, trim, detail, rng, PAR=0.8)
+    return b, ze
+
+
+# ----------------------------------------------------------------------------- H: 1960s-70s concrete apartman
+def balcony_70s(b, f, u0, u1, vb, proj, wall, accent, laundry, rng, detail, lit_dish=False):
+    """Cantilevered concrete balcony: slab with a drip edge, rendered upstand in the accent colour, pipe railing with posts,
+    and (laundry) two poles to the soffit above with a washing line and a few garments."""
+    t = lambda mat, a, c, v0, v1, t0, t1: bb.fbox(b, f, a, c, v0, v1, t0, t1, mat)
+    t(FRAME, u0, u1, vb - 0.2, vb, -proj, 0.0)
+    t(accent, u0, u1, vb, vb + 0.5, -proj, -proj + 0.1)
+    if detail:
+        t(accent, u0, u0 + 0.1, vb, vb + 0.5, -proj, 0.0)
+        t(accent, u1 - 0.1, u1, vb, vb + 0.5, -proj, 0.0)
+    rail = "M_Metal_Painted"
+    t(rail, u0, u1, vb + 1.02, vb + 1.07, -proj - 0.01, -proj + 0.04)
+    if detail:
+        t(rail, u0, u1, vb + 0.78, vb + 0.81, -proj - 0.01, -proj + 0.03)
+        n = max(2, int((u1 - u0) / 1.5))
+        for k in range(n + 1):
+            uc = u0 + 0.04 + k * (u1 - u0 - 0.08) / n
+            t(rail, uc - 0.02, uc + 0.02, vb + 0.5, vb + 1.02, -proj, -proj + 0.04)
+    if laundry:
+        top = vb + 2.55
+        for uu in (u0 + 0.12, u1 - 0.15):
+            t(rail, uu, uu + 0.03, vb, top, -proj + 0.14, -proj + 0.17)
+        t(rail, u0 + 0.12, u1 - 0.12, top - 0.35, top - 0.33, -proj + 0.14, -proj + 0.16)
+        if detail:
+            x = u0 + 0.3
+            while x < u1 - 0.55:
+                w = rng.uniform(0.28, 0.5)
+                h = rng.uniform(0.45, 0.9)
+                m = rng.choice(CLOTH)
+                b.poly([f.P(x, top - 0.35 - h, -proj + 0.15), f.P(x + w, top - 0.35 - h, -proj + 0.15),
+                        f.P(x + w, top - 0.36, -proj + 0.15), f.P(x, top - 0.36, -proj + 0.15)], f.N, m)
+                x += w + rng.uniform(0.08, 0.2)
+    if detail and lit_dish:
+        tilted_dish(b, f.P(0.5 * (u0 + u1), 0, 0).x + 0.4, -proj + 0.1, vb + 1.35, 0.28, rng)
+
+
+def build_apt70(sp, lod, rng):
+    b = bb.Builder()
+    detail = lod == 0
+    W, D, F, N, GH = sp["W"], sp["D"], sp["F"], sp["N"], sp["GH"]
+    wall, trim, base, accent = sp["wall"], sp["trim"], sp["base"], sp["accent"]
+    zs = [0.0] + [GH + i * FH for i in range(F - 1)]
+    ze = GH + (F - 1) * FH
+    PIER = 0.6
+    bw = (W - 2 * PIER) / N
+    faces = faces_of(W, D, ze)
+    shop_geo, lop = [], None
+    for name, f in faces.items():
+        ops = []
+        dface = detail and name == "front"
+        if name == "front":
+            shop_geo, lop = ground_dd(b, f, ops, sp, rng, detail, lod, W, GH, PIER, trim, base)
+            for fl in range(1, F):
+                z0 = zs[fl]
+                row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+                for k in range(N):
+                    cu = PIER + (k + 0.5) * bw
+                    if row[k % len(row)] == "o":
+                        bi.win_op(ops, rng, cu - 0.66, cu + 0.66, z0 + 0.1, z0 + 2.4, wall, 0.45, dface)
+                    else:
+                        bi.win_op(ops, rng, cu - 0.62, cu + 0.62, z0 + 0.8, z0 + 2.25, wall, 0.5, dface)
+        else:
+            nb = max(2, int(round(f.W / 3.5)))
+            floors_z = [1.0] + [zz + 0.55 for zz in zs[1:]]
+            ops = bi.plain_ops(rng, f, False, floors_z, nb, wall, 0.4, 1.1, 1.5)
+        bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 1.0)
+        bb.emit_ops(b, f, ops, dface)
+        if detail:
+            if name == "front":                  # side and back windows keep their reveals only (draw budget: 7 storeys)
+                win_frames_lite(b, f, ops, trim, surround=True)
+                for o in ops:
+                    if o["kind"] == "door" and o["glass"] == "M_Paint_Door_Blue":
+                        idt.door_panels(b, f, o, trim)
+            for fl in range(1, F):
+                bb.fbox(b, f, 0.0, f.W, zs[fl] - 0.22, zs[fl] + 0.12, -0.1, 0.0, FRAME)
+            bb.fbox(b, f, -0.05, f.W + 0.05, ze - 0.3, ze + 0.12, -0.22, 0.0, trim)
+            if name != "front":
+                for uu in (0.0, f.W - 0.3):
+                    bb.fbox(b, f, uu, uu + 0.3, 1.0, ze - 0.3, -0.07, 0.0, FRAME)
+        if name != "front":
+            continue
+        if detail:
+            for k in range(N + 1):                                # concrete frame columns between the bays
+                uc = PIER + k * bw
+                bb.fbox(b, f, uc - 0.17, uc + 0.17, GH - 0.2, ze - 0.3, -0.1, 0.0, FRAME)
+            bb.fbox(b, f, 0.0, W, GH - 0.28, GH + 0.1, -0.13, 0.0, FRAME)
+            bb.fbox(b, f, 0.0, W, 0.0, 0.18, -0.08, 0.0, "M_Concrete_Smooth")
+        shop_dress(b, f, sp, shop_geo, lop, trim, GH, detail, lod)
+        for fl in range(1, F):
+            z0 = zs[fl]
+            row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+            lrow = sp["laundry"][min(fl - 1, len(sp["laundry"]) - 1)]
+            for k in range(N):
+                cu = PIER + (k + 0.5) * bw
+                if row[k % len(row)] == "o":
+                    balcony_70s(b, f, cu - bw / 2 + 0.28, cu + bw / 2 - 0.28, z0, 1.25, wall, accent,
+                                lrow[k % len(lrow)] == "1", rng, detail, lit_dish=(rng.random() < 0.25))
+        if detail:
+            for _ in range(sp["ac"]):
+                fl = rng.randrange(1, F)
+                k = rng.randrange(N)
+                cu = PIER + (k + 0.5) * bw
+                row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+                if row[k % len(row)] == "o":
+                    continue
+                ac_wall(b, f, cu + 0.62 - 0.05, zs[fl] + 0.12)
+            for uu in (0.12, W - 0.12 - 0.09):
+                idt.downpipe(b, f, uu, 0.18, ze - 0.3, "M_Metal_Painted")
+    flat_roof_dd(b, sp, W, D, ze, wall, trim, detail, rng)
+    return b, ze
+
+
+DD_BUILD = {"shed": build_shed, "stone": build_stone, "apt70": build_apt70}
+
+
 def lod2_apt(sp, ze):
     W, D = sp["W"], sp["D"]
     return bi.lod2_boxes([(-W / 2, W / 2, ze, ze)], D, "flat")
+
+
+def lod2_dd(sp, ze):
+    W, D = sp["W"], sp["D"]
+    return bi.lod2_boxes([(-W / 2, W / 2, ze, ze)], D, "flat")
+
+
+FAMILY_TAGS = {"apt": ["istanbul", "apartman", "residential", "shops", "balcony"],
+               "shed": ["istanbul", "dolapdere", "sanayi", "workshop", "shutters", "repair_bays"],
+               "stone": ["istanbul", "dolapdere", "late_ottoman", "stone", "cumba", "shops"],
+               "apt70": ["istanbul", "dolapdere", "apartman", "concrete_1970s", "balcony", "laundry", "shops"]}
 
 
 def build_all(only):
@@ -407,23 +1003,51 @@ def build_all(only):
         name = "%s_%s" % (sp["id"], sp["variant"])
         if only and name not in only:
             continue
-        l0, ze = build_apt(sp, 0, random.Random(SEED + idx))
-        l1, _ = build_apt(sp, 1, random.Random(SEED + idx))
+        fam = sp.get("family", "apt")
+        build = build_apt if fam == "apt" else DD_BUILD[fam]
+        l0, ze = build(sp, 0, random.Random(SEED + idx))
+        l1, _ = build(sp, 1, random.Random(SEED + idx))
         spv = dict(sp, storeys=sp["F"])
         ib, ie = impostor_facade.atlas(sp, idx)   # facades painted from these parameters (was bb.impostor_atlas: flat rectangles)
         bb.write_png(os.path.join(TEXD, "impostor_%s_basecolor.png" % name), ib)
         bb.write_png(os.path.join(TEXD, "impostor_%s_emissive.png" % name), ie)
-        l2 = lod2_apt(sp, ze)
+        l2 = lod2_apt(sp, ze) if fam == "apt" else lod2_dd(sp, ze)
         used.update(bi.export_building(name, sp["id"], sp["variant"], "apartman", {0: l0, 1: l1, 2: l2}, None, spv, None,
-                                       ["istanbul", "apartman", "residential", "shops", "balcony"], cat, rep))
+                                       FAMILY_TAGS[fam], cat, rep))
+    mpath = os.path.join(OUT, "materials.json")
+    old_mats = json.load(open(mpath, encoding="utf-8")) if only and os.path.isfile(mpath) else None
     write_materials(used)
+    if old_mats is not None:      # filtered build: the shipped entries stay as they are, the new materials are appended
+        new_mats = json.load(open(mpath, encoding="utf-8"))
+        old_mats["materials"].update({k: v for k, v in new_mats["materials"].items() if k not in old_mats["materials"]})
+        with open(mpath, "w", newline="\r\n") as fh:
+            json.dump(old_mats, fh, indent=1)
+    if only:
+        cpath, rpath = os.path.join(OUT, "catalog.json"), os.path.join(OUT, "report.json")
+        oc = json.load(open(cpath, encoding="utf-8"))
+        orp = json.load(open(rpath, encoding="utf-8"))
+        have = {bd["id"]: i for i, bd in enumerate(oc["buildings"])}
+        for bd in cat["buildings"]:
+            if bd["id"] in have:
+                oc["buildings"][have[bd["id"]]] = bd
+            else:
+                oc["buildings"].append(bd)
+        orp["buildings"].update(rep["buildings"])
+        orp["summary"] = dict(buildings=len(oc["buildings"]),
+                              all_lod1_ok=all(v["lod1_ok"] for v in orp["buildings"].values()),
+                              all_lod0_in_budget=all(v["lod0_in_budget"] for v in orp["buildings"].values()))
+        with open(cpath, "w", newline="\r\n") as fh:
+            json.dump(oc, fh, indent=1)
+        with open(rpath, "w", newline="\r\n") as fh:
+            json.dump(orp, fh, indent=1)
+        print("SUMMARY", json.dumps(orp["summary"]))
+        return
     rep["summary"] = dict(buildings=len(cat["buildings"]),
                           all_lod1_ok=all(v["lod1_ok"] for v in rep["buildings"].values()),
                           all_lod0_in_budget=all(v["lod0_in_budget"] for v in rep["buildings"].values()))
-    suffix = "" if not only else "_partial"
-    with open(os.path.join(OUT, "catalog%s.json" % suffix), "w") as fh:
+    with open(os.path.join(OUT, "catalog.json"), "w", newline="\r\n") as fh:
         json.dump(cat, fh, indent=1)
-    with open(os.path.join(OUT, "report%s.json" % suffix), "w") as fh:
+    with open(os.path.join(OUT, "report.json"), "w", newline="\r\n") as fh:
         json.dump(rep, fh, indent=1)
     print("SUMMARY", json.dumps(rep["summary"]))
 

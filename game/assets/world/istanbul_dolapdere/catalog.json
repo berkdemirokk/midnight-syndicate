@@ -1,0 +1,716 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/tracks/istanbul_dolapdere/build_props_dolapdere.py",
+  "items": [
+    {
+      "id": "sign_box_dd_yesilvadi_oto_yedek_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_yesilvadi_oto_yedek_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 3164,
+      "lod1_tris": 372,
+      "lod1_file": "prop_sign_box_dd_yesilvadi_oto_yedek_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Yeşilvadi Oto Yedek"
+    },
+    {
+      "id": "sign_box_dd_arslantas_egzoz_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_arslantas_egzoz_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2756,
+      "lod1_tris": 331,
+      "lod1_file": "prop_sign_box_dd_arslantas_egzoz_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Arslantaş Egzoz"
+    },
+    {
+      "id": "sign_box_dd_bereket_lastik_4m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_bereket_lastik_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1804,
+      "lod1_tris": 204,
+      "lod1_file": "prop_sign_box_dd_bereket_lastik_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Bereket Lastik"
+    },
+    {
+      "id": "sign_box_dd_kirmizi_cekic_kaporta_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_kirmizi_cekic_kaporta_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2684,
+      "lod1_tris": 306,
+      "lod1_file": "prop_sign_box_dd_kirmizi_cekic_kaporta_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Red"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.231,
+            0.188
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Kırmızı Çekiç Kaporta"
+    },
+    {
+      "id": "sign_box_dd_dereboyu_bakkal_4m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_dereboyu_bakkal_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1996,
+      "lod1_tris": 238,
+      "lod1_file": "prop_sign_box_dd_dereboyu_bakkal_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Dereboyu Bakkal"
+    },
+    {
+      "id": "sign_box_dd_ustalar_cay_ocagi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_ustalar_cay_ocagi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2932,
+      "lod1_tris": 348,
+      "lod1_file": "prop_sign_box_dd_ustalar_cay_ocagi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Ustalar Çay Ocağı"
+    },
+    {
+      "id": "sign_box_dd_gunes_rot_balans_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_gunes_rot_balans_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 3276,
+      "lod1_tris": 394,
+      "lod1_file": "prop_sign_box_dd_gunes_rot_balans_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Güneş Rot Balans"
+    },
+    {
+      "id": "sign_box_dd_karakus_yedek_parca_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_karakus_yedek_parca_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 3340,
+      "lod1_tris": 404,
+      "lod1_file": "prop_sign_box_dd_karakus_yedek_parca_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Karakuş Yedek Parça"
+    },
+    {
+      "id": "sign_box_dd_tepebasi_ekmek_firini_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_tepebasi_ekmek_firini_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2940,
+      "lod1_tris": 344,
+      "lod1_file": "prop_sign_box_dd_tepebasi_ekmek_firini_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Tepebaşı Ekmek Fırını"
+    },
+    {
+      "id": "sign_box_dd_cinaralti_kirtasiye_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_cinaralti_kirtasiye_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2252,
+      "lod1_tris": 252,
+      "lod1_file": "prop_sign_box_dd_cinaralti_kirtasiye_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Çınaraltı Kırtasiye"
+    },
+    {
+      "id": "sign_box_dd_nalbant_kaynak_atolyesi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_nalbant_kaynak_atolyesi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2532,
+      "lod1_tris": 283,
+      "lod1_file": "prop_sign_box_dd_nalbant_kaynak_atolyesi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Nalbant Kaynak Atölyesi"
+    },
+    {
+      "id": "sign_box_dd_sazlidere_oto_elektrik_8m",
+      "category": "sign",
+      "file": "prop_sign_box_dd_sazlidere_oto_elektrik_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2548,
+      "lod1_tris": 287,
+      "lod1_file": "prop_sign_box_dd_sazlidere_oto_elektrik_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Sazlıdere Oto Elektrik"
+    },
+    {
+      "id": "dd_tyre_stack_3",
+      "category": "furniture",
+      "file": "prop_dd_tyre_stack_3.glb",
+      "size": [
+        0.603,
+        0.6,
+        0.605
+      ],
+      "tris": 552,
+      "lod1_tris": 164,
+      "lod1_file": "prop_dd_tyre_stack_3_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Rubber",
+        "M_Metal_Grey"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Stack of 3 car tyres, 0.6 m, box collider -colonly"
+    },
+    {
+      "id": "dd_tyre_stack_5",
+      "category": "furniture",
+      "file": "prop_dd_tyre_stack_5.glb",
+      "size": [
+        0.634,
+        1.0,
+        0.622
+      ],
+      "tris": 920,
+      "lod1_tris": 276,
+      "lod1_file": "prop_dd_tyre_stack_5_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Rubber",
+        "M_Metal_Grey"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Stack of 5 car tyres, 1.0 m, box collider -colonly"
+    },
+    {
+      "id": "dd_tyre_stack_8",
+      "category": "furniture",
+      "file": "prop_dd_tyre_stack_8.glb",
+      "size": [
+        0.641,
+        1.6,
+        0.651
+      ],
+      "tris": 1472,
+      "lod1_tris": 440,
+      "lod1_file": "prop_dd_tyre_stack_8_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Rubber",
+        "M_Metal_Grey"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Stack of 8 car tyres, 1.6 m, box collider -colonly"
+    },
+    {
+      "id": "dd_oil_drum_group",
+      "category": "furniture",
+      "file": "prop_dd_oil_drum_group.glb",
+      "size": [
+        3.127,
+        1.085,
+        1.356
+      ],
+      "tris": 1448,
+      "lod1_tris": 434,
+      "lod1_file": "prop_dd_oil_drum_group_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Wood_Planks",
+        "M_Dd_DrumBlue",
+        "M_Metal_Dark",
+        "M_Metal_Grey",
+        "M_Container_Red",
+        "M_Metal_Rusty",
+        "M_Container_Green",
+        "M_Dd_Oil"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Four oil drums on a pallet and one lying drum, oil stain, box collider -colonly"
+    },
+    {
+      "id": "dd_parts_shelf",
+      "category": "furniture",
+      "file": "prop_dd_parts_shelf.glb",
+      "size": [
+        1.8,
+        2.0,
+        0.5
+      ],
+      "tris": 976,
+      "lod1_tris": 292,
+      "lod1_file": "prop_dd_parts_shelf_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Dd_ShelfBlue",
+        "M_Metal_Rusty",
+        "M_Metal_Grey",
+        "M_Metal_Red",
+        "M_Bollard",
+        "M_Dd_Cardboard"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Steel parts shelf 1.8 x 0.5 x 2 m with boxes, oil cans, brake discs and exhaust pipes, box collider -colonly"
+    },
+    {
+      "id": "dd_hand_cart",
+      "category": "furniture",
+      "file": "prop_dd_hand_cart.glb",
+      "size": [
+        2.399,
+        1.12,
+        1.1
+      ],
+      "tris": 540,
+      "lod1_tris": 162,
+      "lod1_file": "prop_dd_hand_cart_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Wood_Planks",
+        "M_Metal_Green",
+        "M_Metal_Dark",
+        "M_Rubber",
+        "M_Metal_Grey",
+        "M_Dd_Cardboard"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Two-wheel hand cart (el arabasi) with a load of cartons, handles toward -X, box collider -colonly"
+    },
+    {
+      "id": "dd_engine_block_pallet",
+      "category": "furniture",
+      "file": "prop_dd_engine_block_pallet.glb",
+      "size": [
+        1.2,
+        0.735,
+        0.8
+      ],
+      "tris": 404,
+      "lod1_tris": 120,
+      "lod1_file": "prop_dd_engine_block_pallet_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Wood_Planks",
+        "M_Metal_Rusty",
+        "M_Metal_Grey",
+        "M_Metal_Dark"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Engine block with bell housing and manifold on a wooden pallet, box collider -colonly"
+    },
+    {
+      "id": "dd_retaining_wall_2m",
+      "category": "circuit",
+      "file": "prop_dd_retaining_wall_2m.glb",
+      "size": [
+        8.06,
+        2.0,
+        0.828
+      ],
+      "tris": 244,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 12,
+      "materials": [
+        "M_Stone_Dark",
+        "M_Stone_Ashlar",
+        "M_Dd_Oil",
+        "M_Concrete_Stained"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Stone retaining wall 2 m high, 8 m long, batter 0.12 m, weep holes, stone capping, box collider -colonly"
+    },
+    {
+      "id": "dd_retaining_wall_4m",
+      "category": "circuit",
+      "file": "prop_dd_retaining_wall_4m.glb",
+      "size": [
+        8.06,
+        4.0,
+        1.32
+      ],
+      "tris": 524,
+      "lod1_tris": 157,
+      "lod1_file": "prop_dd_retaining_wall_4m_lod1.glb",
+      "collider_tris": 12,
+      "materials": [
+        "M_Stone_Dark",
+        "M_Stone_Ashlar",
+        "M_Dd_Oil",
+        "M_Concrete_Stained"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Stone retaining wall 4 m high, 8 m long, batter 0.30 m, weep holes, stone capping, box collider -colonly"
+    },
+    {
+      "id": "dd_stepped_lane",
+      "category": "circuit",
+      "file": "prop_dd_stepped_lane.glb",
+      "size": [
+        1.2,
+        1.885,
+        3.625
+      ],
+      "tris": 648,
+      "lod1_tris": 194,
+      "lod1_file": "prop_dd_stepped_lane_lod1.glb",
+      "collider_tris": 132,
+      "materials": [
+        "M_Stone_Dark",
+        "M_Concrete_Smooth",
+        "M_Stone_Ashlar",
+        "M_Dd_Oil"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Stepped lane 1.2 m wide, 10 risers of 17 cm, treads 30 cm, raised edges, top landing 0.6 m; climbs toward +Y; one box collider per step -colonly"
+    }
+  ]
+}

@@ -173,6 +173,286 @@
    "uv": "metres, tiled every uv_tile_m",
    "tint_for_impostor": "#B4812E",
    "licence": "project-owned"
+  },
+  "M_Plaster_Apt_Faded": {
+   "base_color": "#F0D9A0",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#B79E68",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/grey_plaster_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/grey_plaster_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/grey_plaster_03/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set grey_plaster_03"
+  },
+  "M_Plaster_Apt_Rust": {
+   "base_color": "#E8B9A0",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A56A55",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/red_plaster_weathered/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/red_plaster_weathered/normal.jpg",
+    "roughness": "game/assets/textures/cc0/red_plaster_weathered/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set red_plaster_weathered"
+  },
+  "M_Plaster_Apt_Wash": {
+   "base_color": "#C8DCC0",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8FA087",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/grey_plaster_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/grey_plaster_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/grey_plaster_02/roughness.jpg"
+   },
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set grey_plaster_02"
+  },
+  "M_Stone_Ashlar": {
+   "base_color": "#EADFC8",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A99E8A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/sandstone_blocks_08/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/sandstone_blocks_08/normal.jpg",
+    "roughness": "game/assets/textures/cc0/sandstone_blocks_08/roughness.jpg"
+   },
+   "uv_tile_m": 2.4,
+   "source": "Poly Haven cc0 set sandstone_blocks_08"
+  },
+  "M_Stone_Dark": {
+   "base_color": "#CDBBA2",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8A7D6B",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/large_sandstone_blocks_01/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/large_sandstone_blocks_01/normal.jpg",
+    "roughness": "game/assets/textures/cc0/large_sandstone_blocks_01/roughness.jpg"
+   },
+   "uv_tile_m": 3.0,
+   "source": "Poly Haven cc0 set large_sandstone_blocks_01"
+  },
+  "M_Dd_ShutterGrey": {
+   "base_color": "#9AA0A5",
+   "roughness": 0.5,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#7C8286",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron_03/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron_03"
+  },
+  "M_Dd_ShutterGreen": {
+   "base_color": "#5E8E73",
+   "roughness": 0.55,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#46705A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron_03/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron_03"
+  },
+  "M_Dd_ShutterBlue": {
+   "base_color": "#5F82AD",
+   "roughness": 0.55,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#46638A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron_03/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron_03"
+  },
+  "M_Dd_ShutterRust": {
+   "base_color": "#C0764F",
+   "roughness": 0.65,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8C5236",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron"
+  },
+  "M_Dd_RoofCorrug": {
+   "base_color": "#B3B6B8",
+   "roughness": 0.55,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8E9193",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron_03/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron_03"
+  },
+  "M_Dd_Tyre": {
+   "base_color": "#1D1D1F",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#1D1D1F",
+   "licence": "project-owned"
+  },
+  "M_Dd_LiftYellow": {
+   "base_color": "#D8A21C",
+   "roughness": 0.5,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#D8A21C",
+   "licence": "project-owned"
+  },
+  "M_Dd_ShelfBlue": {
+   "base_color": "#3B6396",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#3B6396",
+   "licence": "project-owned"
+  },
+  "M_Dd_ShelfRed": {
+   "base_color": "#A63B2A",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A63B2A",
+   "licence": "project-owned"
+  },
+  "M_Dd_Cardboard": {
+   "base_color": "#A9835B",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A9835B",
+   "licence": "project-owned"
+  },
+  "M_Dd_Oil": {
+   "base_color": "#17140F",
+   "roughness": 0.18,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#17140F",
+   "licence": "project-owned"
+  },
+  "M_Dd_DrumBlue": {
+   "base_color": "#2D5C92",
+   "roughness": 0.5,
+   "metallic": 0.3,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#2D5C92",
+   "licence": "project-owned"
+  },
+  "M_Dd_ClothWhite": {
+   "base_color": "#E8E5DB",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#E8E5DB",
+   "licence": "project-owned"
+  },
+  "M_Dd_ClothBlue": {
+   "base_color": "#4C78AA",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#4C78AA",
+   "licence": "project-owned"
+  },
+  "M_Dd_ClothRose": {
+   "base_color": "#C4566A",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#C4566A",
+   "licence": "project-owned"
+  },
+  "M_Dd_ClothYellow": {
+   "base_color": "#D8B545",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#D8B545",
+   "licence": "project-owned"
   }
  },
  "notes": "New names only; M_Concrete_*, M_Metal_*, M_WindowAtlas, M_ShopGlass, ... come from the other materials.json files."

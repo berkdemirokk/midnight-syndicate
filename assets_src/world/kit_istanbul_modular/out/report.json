@@ -79,10 +79,58 @@
    "lod1_ratio": 0.19,
    "lod1_ok": true,
    "lod0_in_budget": true
+  },
+  "bld_dd_f1": {
+   "lod0": 4482,
+   "lod1": 262,
+   "lod2": 10,
+   "lod1_ratio": 0.058,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_f2": {
+   "lod0": 4556,
+   "lod1": 418,
+   "lod2": 10,
+   "lod1_ratio": 0.092,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_g1": {
+   "lod0": 8905,
+   "lod1": 492,
+   "lod2": 10,
+   "lod1_ratio": 0.055,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_g2": {
+   "lod0": 7476,
+   "lod1": 494,
+   "lod2": 10,
+   "lod1_ratio": 0.066,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_h1": {
+   "lod0": 7468,
+   "lod1": 1552,
+   "lod2": 10,
+   "lod1_ratio": 0.208,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_h2": {
+   "lod0": 7426,
+   "lod1": 1558,
+   "lod2": 10,
+   "lod1_ratio": 0.21,
+   "lod1_ok": true,
+   "lod0_in_budget": true
   }
  },
  "summary": {
-  "buildings": 10,
+  "buildings": 16,
   "all_lod1_ok": true,
   "all_lod0_in_budget": true
  }

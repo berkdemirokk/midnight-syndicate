@@ -922,6 +922,633 @@
      -6.575
     ]
    }
+  },
+  {
+   "id": "bld_dd_f1",
+   "type": "bld_dd",
+   "variant": "f1",
+   "file": "bld_dd_f1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "sanayi",
+    "workshop",
+    "shutters",
+    "repair_bays"
+   ],
+   "storeys": 1,
+   "width": 15.3,
+   "depth": 18.9,
+   "height": 7.0,
+   "tris": {
+    "LOD0": 4482,
+    "LOD1": 262,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Brick_Painted",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_Cardboard",
+    "M_Dd_DrumBlue",
+    "M_Dd_LiftYellow",
+    "M_Dd_Oil",
+    "M_Dd_RoofCorrug",
+    "M_Dd_ShelfBlue",
+    "M_Dd_ShelfRed",
+    "M_Dd_ShutterGreen",
+    "M_Dd_ShutterGrey",
+    "M_Dd_ShutterRust",
+    "M_Dd_Tyre",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Metal_Rusty",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_f1_basecolor.png",
+    "textures/impostor_bld_dd_f1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -4.7667,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      0.0,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      4.7667,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_wide",
+     "position": [
+      0.0,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "F1 workshop shed row, three bays (half open, open, closed), corrugated gable roof",
+   "collider": {
+    "name": "bld_dd_f1-colonly",
+    "type": "box",
+    "size": [
+     15.3,
+     7.0,
+     18.9
+    ],
+    "center": [
+     0.0,
+     3.4998,
+     -8.15
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_f2",
+   "type": "bld_dd",
+   "variant": "f2",
+   "file": "bld_dd_f2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "sanayi",
+    "workshop",
+    "shutters",
+    "repair_bays"
+   ],
+   "storeys": 2,
+   "width": 10.68,
+   "depth": 16.44,
+   "height": 10.9,
+   "tris": {
+    "LOD0": 4556,
+    "LOD1": 418,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_Cardboard",
+    "M_Dd_DrumBlue",
+    "M_Dd_LiftYellow",
+    "M_Dd_Oil",
+    "M_Dd_ShelfBlue",
+    "M_Dd_ShelfRed",
+    "M_Dd_ShutterBlue",
+    "M_Dd_ShutterGrey",
+    "M_Dd_ShutterRust",
+    "M_Dd_Tyre",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Plaster_Apt_Faded",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_f2_basecolor.png",
+    "textures/impostor_bld_dd_f2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -2.425,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      2.425,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_wide",
+     "position": [
+      0.0,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "F2 two-storey workshop block, two bays (open, half open), offices above, concrete roof",
+   "collider": {
+    "name": "bld_dd_f2-colonly",
+    "type": "box",
+    "size": [
+     10.68,
+     10.9,
+     16.44
+    ],
+    "center": [
+     0.0,
+     5.45,
+     -6.92
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_g1",
+   "type": "bld_dd",
+   "variant": "g1",
+   "file": "bld_dd_g1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "late_ottoman",
+    "stone",
+    "cumba",
+    "shops"
+   ],
+   "storeys": 5,
+   "width": 13.24,
+   "depth": 14.69,
+   "height": 21.412,
+   "tris": {
+    "LOD0": 8905,
+    "LOD1": 492,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Ochre",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Ashlar",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_g1_basecolor.png",
+    "textures/impostor_bld_dd_g1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.77,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      5.75,
+      4.8,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "G1 five-storey late-Ottoman block, ochre render, cumba bays on floors 1-3, tiled hip roof, bakkal",
+   "collider": {
+    "name": "bld_dd_g1-colonly",
+    "type": "box",
+    "size": [
+     13.24,
+     21.412,
+     14.69
+    ],
+    "center": [
+     0.0,
+     10.7061,
+     -6.195
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_g2",
+   "type": "bld_dd",
+   "variant": "g2",
+   "file": "bld_dd_g2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "late_ottoman",
+    "stone",
+    "cumba",
+    "shops"
+   ],
+   "storeys": 4,
+   "width": 11.64,
+   "depth": 14.17,
+   "height": 17.28,
+   "tris": {
+    "LOD0": 7476,
+    "LOD1": 494,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningBlue",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Apt_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Ashlar",
+    "M_Stone_Dark",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_g2_basecolor.png",
+    "textures/impostor_bld_dd_g2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.77,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -4.95,
+      4.6,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "G2 four-storey brick block with stone bands, cumba on the left bay, flat roof behind a heavy cornice, cay ocagi",
+   "collider": {
+    "name": "bld_dd_g2-colonly",
+    "type": "box",
+    "size": [
+     11.64,
+     17.28,
+     14.17
+    ],
+    "center": [
+     0.0,
+     8.64,
+     -5.935
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_h1",
+   "type": "bld_dd",
+   "variant": "h1",
+   "file": "bld_dd_h1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "apartman",
+    "concrete_1970s",
+    "balcony",
+    "laundry",
+    "shops"
+   ],
+   "storeys": 7,
+   "width": 11.84,
+   "depth": 15.574,
+   "height": 25.2,
+   "tris": {
+    "LOD0": 7468,
+    "LOD1": 1552,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningOchre",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Dd_ShutterGrey",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Faded",
+    "M_Plaster_Apt_Rust",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_h1_basecolor.png",
+    "textures/impostor_bld_dd_h1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.1,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.35,
+      4.6,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "H1 seven-storey 1970s apartman, faded ochre render, rust accents, laundry balconies",
+   "collider": {
+    "name": "bld_dd_h1-colonly",
+    "type": "box",
+    "size": [
+     11.84,
+     25.2,
+     15.574
+    ],
+    "center": [
+     0.0,
+     12.6,
+     -6.4331
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_h2",
+   "type": "bld_dd",
+   "variant": "h2",
+   "file": "bld_dd_h2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "apartman",
+    "concrete_1970s",
+    "balcony",
+    "laundry",
+    "shops"
+   ],
+   "storeys": 6,
+   "width": 13.44,
+   "depth": 15.074,
+   "height": 22.2,
+   "tris": {
+    "LOD0": 7426,
+    "LOD1": 1558,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Awning_Teal",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Rust",
+    "M_Plaster_Apt_Wash",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_h2_basecolor.png",
+    "textures/impostor_bld_dd_h2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.5,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.5,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -6.15,
+      4.6,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "H2 six-storey 1960s apartman, washed-green render, rust accents, four bays, bakkal and kirtasiye",
+   "collider": {
+    "name": "bld_dd_h2-colonly",
+    "type": "box",
+    "size": [
+     13.44,
+     22.2,
+     15.074
+    ],
+    "center": [
+     0.0,
+     11.1,
+     -6.1831
+    ]
+   }
   }
  ],
  "items": []
