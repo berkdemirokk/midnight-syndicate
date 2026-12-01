@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 1.0,
+  "luma_max": 0.997,
   "luma_min": 0.0,
   "name": "bogaz_sunset_low",
   "perf": {
@@ -11,17 +11,17 @@
     "draw_calls": 262,
     "draw_calls_min": 253,
     "driver": "vulkan",
-    "fps": 286.489,
-    "frame_ms_avg": 3.491,
-    "frame_ms_p95": 5.073,
-    "frame_ms_p99": 5.17,
+    "fps": 271.102,
+    "frame_ms_avg": 3.689,
+    "frame_ms_p95": 5.207,
+    "frame_ms_p99": 5.512,
     "frames": 60,
-    "objects": 18558,
+    "objects": 18556,
     "os": "Windows",
-    "primitives": 333954,
+    "primitives": 333763,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 459.756,
+    "video_mem_mb": 461.586,
     "viewport_size": [
       1920,
       1061

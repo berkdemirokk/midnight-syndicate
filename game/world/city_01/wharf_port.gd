@@ -50,7 +50,6 @@ var _centre: Array = []  ## [{s, pos, tangent, right}]
 var _scenes: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _centre_pt: Vector3 = Vector3.ZERO
-var _poll_s: float = 0.0
 var _max_lat: float = -1e9  ## highest lateral any placement used (must stay on the sea side, negative)
 
 
@@ -79,11 +78,9 @@ func _ready() -> void:
 
 ## The whole yard is hidden while the camera is more than SHOW_RADIUS_M from its middle: on the start straight and downtown it
 ## costs no draw call at all (the per-mesh visibility ranges measure to a box 380 m long, not to the part nearest the camera).
-func _process(delta: float) -> void:
-	_poll_s -= delta
-	if _poll_s > 0.0:
-		return
-	_poll_s = 0.25
+## Checked every frame, not on a timer: the pre-race warm-up (RaceWarmup) moves the camera one route step per frame, and a
+## 0.25 s poll left the yard hidden for the first views near it, so its mast-spot pipelines were not compiled before GO.
+func _process(_delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null:
 		visible = cam.global_position.distance_to(_centre_pt) < SHOW_RADIUS_M

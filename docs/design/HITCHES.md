@@ -354,3 +354,36 @@ max 35 to 67 ms. No cell differs from another beyond that spread, so this deskto
 hitch it causes needs a cold-cache phone. The numbers say nothing about iPhone.
 
 Open: about 99 compiles over 30 s remain; knowing how many are visible needs an iPhone cold-cache run. No further warm-up change is worth its time cost on this evidence.
+
+## RC check (head 424442c9 + this fix, 2026-12-01): night Neon Wharf, desktop only, not an iPhone number
+
+Machine: Windows 11, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080, High preset, City 01 (the Neon Wharf track) at night, 8 cars,
+autopilot, warm-up on, a fresh empty `APPDATA` per run (cold pipeline cache), `compile_attrib --track=res://world/city_01/city_01.tscn --length=60`
+(60 s after GO, so the player drives the whole port stretch: race arc length 0 to 1813 m, the yard is s 1012 to 1392 and is shown while the camera is
+within 430 m of its middle). GPU lock folder held; no other Godot process was running when each batch started (other agents may have used the CPU). Raw JSON and logs: `evidence/rc_wharf_hitch/`.
+Compiles are split by the player's arc length at the moment the counter moved (`events[*][4]`): "wharf" = s 950 to 1450 (reached 34 to 48 s after GO).
+The forward direction was measured; `wharf_duel` runs the same layout in reverse and was not measured.
+
+Question: are the port's three mast `SpotLight3D` (night only, `wharf_port.gd _place_masts`) warmed? The warm-up draws the world as it is when the
+camera passes; the port hid or showed itself on a 0.25 s poll, while the warm-up moves the camera one route step (60 m) per frame at about 90 views
+per second, so the yard was shown about 4 steps late (and hidden 4 steps late). `race_warmup.gd _world_spots` skips hidden lights, but it only feeds the
+lane survey, which is off (`extra_enabled = false`), so it does not decide what is warmed.
+
+Fix: `WharfPort._process` checks the camera distance every frame (no 0.25 s timer), so the yard and its mast spots follow the warm-up camera view by
+view. Test: `test_wharf_port::test_yard_shows_on_the_first_frame_the_camera_is_near` (fails on the old 0.25 s poll, passes now).
+
+| cell | runs | compiles 0 to 60 s after GO | wharf s 950-1450 | before s 950 | after s 1450 | pipelines compiled before GO | warm-up elapsed | countdown start |
+|---|---|---|---|---|---|---|---|---|
+| old poll (head 424442c9) | 2 | 195, 195 | 31, 31 | 97, 95 | 67, 69 | 1153, 1150 | 2.39, 2.41 s | 3.16, 3.18 s |
+| port not built (`--no-port`, A/B) | 2 | 194, 193 | 29, 27 | 96, 99 | 69, 67 | 1141, 1132 | 2.46, 2.17 s | 3.22, 2.97 s |
+| per-frame check (this fix) | 3 | 195, 196, 194 | 30, 31, 31 | 98, 96, 96 | 67, 69, 67 | 1153, 1154, 1155 | 2.38 to 2.43 s | 3.16 to 3.22 s |
+
+Two 45 s runs on the old poll (`base_1`, `base_2`: 119 and 123 after GO, 27 and 25 in the wharf window up to s 1297) are kept for reference.
+
+Reading: the whole port costs 2 to 4 compiles after GO in the wharf window (31 against 27 to 29 without it) and 10 to 20 more before GO. The
+per-frame check does not change either number beyond the run spread (30 to 31 in the wharf window, 1153 to 1155 before GO): the 0.25 s lag was real but
+the yard was already visible for most of the warm-up views near it, so its mast-spot pipelines were already compiled. The fix is kept because it is
+correct for the warm-up and costs one distance check per frame, but it is **not** a measured gain. The 2 to 4 port compiles that remain are of the same
+kind as the rest (car meshes under a light class the rig does not produce). Frame times (`frame_stats`, 60 s): p95 17.0 to 17.1 ms, p99 17.5 to 17.6 ms,
+8 to 9 frames over 33 ms and 2 to 5 over 50 ms per run in every cell, no cell differs from another: as in rounds 1 to 4 this desktop cannot show a
+compile hitch in frame time. Nothing here says anything about an iPhone.

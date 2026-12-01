@@ -37,6 +37,24 @@ func test_port_builds_and_low_is_lighter() -> void:
 	await cleanup([high, low])
 
 
+func test_yard_shows_on_the_first_frame_the_camera_is_near() -> void:
+	# The warm-up moves the camera one route step per frame; the yard (and its mast spots) must follow it frame by frame.
+	var port: Node3D = _build("high")
+	var cam := Camera3D.new()
+	add(cam)
+	cam.make_current()
+	cam.global_position = Vector3(1.0e5, 0.0, 0.0)
+	await frames(2)
+	check(not port.visible, "yard visible with the camera 100 km away")
+	cam.global_position = port.get("_centre_pt") as Vector3
+	await frames(1)
+	check(port.visible, "yard still hidden one frame after the camera reached its middle")
+	cam.global_position = Vector3(1.0e5, 0.0, 0.0)
+	await frames(1)
+	check(not port.visible, "yard still shown one frame after the camera left")
+	await cleanup([port, cam])
+
+
 func test_nothing_is_placed_on_the_road_side() -> void:
 	# MultiMesh transforms cannot be read back on the headless renderer, so the builder records the highest lateral it used
 	# (negative = sea side of the centre line; the slab's landward edge is the closest placement, LAT_IN = -17 m).

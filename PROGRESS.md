@@ -720,3 +720,28 @@ Lead Opus 5.5, Sonnet lane workers, every lane built, reviewed by an independent
 - Tests: 832 run, 0 failed (156 files, in four chunks of the runner). iPhone NOT RUN; desktop numbers only.
 
 - Lane D fix stage (dd2a4fdc + next): CP0-vs-finish assert in test_finish_line, Low night road tint test, time-trial star_times retuned for the full-lap distance (midnight 76/86/104, wharf 72/82/99; bot times rose 2-7 s), career_bot --resume carries errors. Clean career bot rerun: 51 races, blocked [], script_errors 0, stuck 0, teleports 0 (evidence/playthrough/career_bot_ship.json). Neon Strip: 2 stars on the bot run (position 3); traffic hits still unfixed, 11 replays is thin evidence.
+
+## Lane A (agent/ship-cars-garage, head 2fb5e3d8, 2026-12-01): cars and garage
+- 7097efe2: Gallatin cars get four silhouettes (fastback, widebody with wing, notchback saloon, pickup with bed) from `deform_vehicle.py` on the vinish source; Arden configs updated, manifest and licences rewritten for the rebuilt glbs.
+- 9b089b9c: livery stripes follow the repaint (Tenko R, Voile R), the Bruiser bonnet corner no longer tears, garage paint softened.
+- 7f650de4, d5d34403: city map gets its own vector Istanbul backdrop (Bosphorus north to south, Golden Horn as an inlet off its west bank, Marmara at the foot, two bridges, parks, street grids) instead of a grid and two polygons; 08_city_map re-shot in all four store sets.
+- 02abd5af, 2fb5e3d8: car catalog sheet in 30 paints (30/30 cars at 20 draws or fewer), `car_audit --paint`, audit evidence as JPG.
+- 4d4561c2: garage dark paint patches fixed at the cause: LOD0 paint normals welded by position and relaxed in `prepare_vehicle.py` (Tenko R rebuilt), garage clearcoat back to the race values (`garage_normals.gd` devtool).
+- c82b96ec: modelled detail on the six vintage Lodos cars (lamp and tail bezels, chrome radiator slats, hub caps, rim bead, lug nuts, windscreen frame) via `detail_vehicle.py`, 20 draws kept.
+- d1bc8ba8: Gallatin review nits (Ironclad notchback greenhouse and boot, pickup bed rails, tailgate seams, Anvil flare falloff).
+- Merged into the RC branch by 4e1013e9.
+
+## Lane B (agent/ship-city-architecture, head 61508d58, 2026-12-01): city architecture
+- c3f689fc: container terminal yard on the Neon Wharf (`world/city_01/wharf_port.gd`, kit from `assets_src/world/kit_harbour_wharf/build_port.py`), steel tram rails, Maslak business signs, natural golden-hour sky.
+- be230134: chamfer and twist Maslak towers swapped into the layout, tower LOD2 crowns, far mosque from LOD1, bridge deck truss, Galata cumba bays and window reveals, Bogaz house density trimmed for the frame budget.
+- e57d99ca, 35ead684: frame budgets held (yard shown only near, whole-asset tower swaps, cumba share, tower LOD tuning, Bogaz house step for Low); manifest records for the port kit and tower swaps.
+- d582bc27, 673f979a: before and after High and Low sheets and port frames; fix stage: port yard textured steel and corrugated sheds, floating crane parts removed, floodlight wash at night, `test_wharf_port`.
+- 61508d58: frame budget trims (bridge truss panels, cumba share), after sheets with all 24 frames, COUNTS log.
+- Merged into the RC branch by 3af84ad7. Lane D (agent/ship-finish-perf) merged by 79819fd8 (see its section above). 424442c9 validated the 19 port-kit manifest records.
+
+## RC evidence on the merged head 424442c9 (2026-12-01)
+- Import cache: the worktree's `game/.godot` lacked the lane B kit imports (16 glbs failed to load in the first capture, Maslak drew 135 instead of 177); re-imported (`--headless --import`, 0 errors) before every pass below.
+- tod_tracks High and Low re-shot: evidence/screens/final_r3/COUNTS.md (new table, cells above the 3dfbed50 reference marked; largest rise city/night Low +7 draws), tod_high_sheet.jpg, tod_low_sheet.jpg. All 24 frames looked at: no floating objects or black patches; notes on a low-detail back building (Bogaz night), a frame-edge sign (Maslak) and the flat tram rails (Galata).
+- Store frames 01-06 re-shot in all four sets on 424442c9 (raw logs and meta in evidence/screens/rc_424442c9/store_raw/); 07-09 kept. 05_garage shows the 4d4561c2 paint fix: door blotches gone, one soft dark reflection patch remains at the door's leading edge (README).
+- Night Neon Wharf hitch check (docs/design/HITCHES.md, RC check): the port costs 2 to 4 compiles after GO; `WharfPort` now checks the camera every frame so the warm-up sees the yard on time (new test `test_yard_shows_on_the_first_frame_the_camera_is_near`), but the measured count did not change (195 before and 194 to 196 after, 60 s, cold cache, desktop).
+- Career bot (headless, fresh APPDATA, skill 0.97, max 80): evidence/playthrough/career_bot_rc.json: 51 races (every event tried once; the bot stops when its ladder is done, which happened before the 80 cap), blocked [], stuck 0, teleports 0, resets 0, script errors 0, all 51 passed (39 wins, 10 second, 2 third), level 14, 4 districts, 5 defences.
