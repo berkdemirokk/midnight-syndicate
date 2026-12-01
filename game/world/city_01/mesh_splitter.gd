@@ -9,6 +9,7 @@ extends RefCounted
 
 const MIN_CELL_M: float = 2.0  ## a cell whose triangle centroids span less than this on every axis is not cut further
 const MAX_DEPTH: int = 10
+const CUSTOM_FORMAT_MASK: int = (1 << (Mesh.ARRAY_FORMAT_CUSTOM_BITS * 4)) - 1  ## the four custom channel formats, above ARRAY_FORMAT_CUSTOM_BASE
 
 
 ## Returns the number of pieces created (0 = left alone: under budget, not triangles, or nothing to cut).
@@ -130,7 +131,11 @@ static func _make_piece(src: MeshInstance3D, mesh: Mesh, ctx: Dictionary, ids: P
 	keys.sort()
 	for s: int in keys:
 		var j: int = am.get_surface_count()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _surface_arrays(ctx["arrays"][s], ctx["idx"][s], per_surface[s]))
+		# The source's custom channel formats go along: without them a float custom channel (RGBA_FLOAT, as the Taksim and Nisantasi
+		# kits carry) is read as the default RGBA8 bytes, the surface is refused (rendering_server "PACKED_BYTE_ARRAY") and the piece
+		# stays empty: a hole in the street front and 220-285 engine errors per race (career_bot_q85.json).
+		var custom_bits: int = mesh.surface_get_format(s) & (CUSTOM_FORMAT_MASK << Mesh.ARRAY_FORMAT_CUSTOM_BASE) if mesh is ArrayMesh else 0
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _surface_arrays(ctx["arrays"][s], ctx["idx"][s], per_surface[s]), [], {}, custom_bits)
 		am.surface_set_material(j, src.get_active_material(s))  # override if the source has one, else the mesh's
 		am.surface_set_name(j, mesh.surface_get_name(s))
 	piece.mesh = am
