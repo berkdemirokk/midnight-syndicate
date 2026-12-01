@@ -7,11 +7,11 @@ extends Resource
 ## Metres per texture repeat for CC0 sets that carry no uv_tile_m of their own.
 @export_range(0.5, 20.0) var texture_tile_m: float = 4.0
 ## Asphalt tile size and the wet-road parameters passed to shaders/wet_asphalt.gdshader.
-@export_range(0.5, 20.0) var asphalt_tile_m: float = 4.0
+@export_range(0.5, 20.0) var asphalt_tile_m: float = 3.0  ## asphalt_02 scan is 3.0 m wide
 @export_range(0.0, 1.0) var asphalt_puddle_level: float = 0.6
 @export_range(0.0, 1.0) var asphalt_rain: float = 0.2
 ## Multiplies every JSON emission energy for neon, lamp and bulb materials (glow strength).
-@export_range(0.0, 4.0) var neon_energy_scale: float = 1.0
+@export_range(0.0, 4.0) var neon_energy_scale: float = 0.6  ## round 2: 1.0 read as cyberpunk, real street light should dominate
 ## Multiplies window and shop-interior emission (lit windows glow).
 @export_range(0.0, 4.0) var window_energy_scale: float = 0.8
 ## Atlas values below this do not glow. The window atlas is pale blue and orange across most facade cells.

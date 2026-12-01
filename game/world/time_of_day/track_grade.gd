@@ -17,9 +17,9 @@ const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", 
 ## Every ambient multiplier stays at or under 1.2 (shade only: the sunlit faces are not multiplied) and luma_max is checked in the capture JSON.
 const TABLE: Dictionary = {
 	"city": {
-		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.04, "ambient": Color(0.84, 1.0, 1.14), "fog": Color(0.74, 0.86, 0.88), "fog_mix": 0.2},
+		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.04, "ambient": Color(0.94, 1.0, 1.06), "fog": Color(0.74, 0.86, 0.88), "fog_mix": 0.2},
 		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(0.82, 1.0, 1.14), "fog": Color(0.46, 0.40, 0.56), "fog_mix": 0.3},  # teal-magenta dusk haze
-		"night": {"exposure": 1.0, "contrast": 1.04, "saturation": 1.1, "ambient": Color(0.78, 1.02, 1.16), "fog": Color(0.10, 0.20, 0.22), "fog_mix": 0.3},
+		"night": {"exposure": 1.0, "contrast": 1.04, "saturation": 0.96, "ambient": Color(0.88, 1.02, 1.1), "fog": Color(0.10, 0.20, 0.22), "fog_mix": 0.3},
 	},
 	"maslak": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 0.86, "ambient": Color(0.88, 0.96, 1.18), "fog": Color(0.72, 0.80, 0.90), "fog_mix": 0.3},

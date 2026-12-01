@@ -1036,6 +1036,236 @@
         },
         "pinned_utc": "2026-11-26T14:47:02Z"
       }
+    },
+    {
+      "id": "cobblestone_floor_08",
+      "kind": "texture",
+      "res": "2k",
+      "material": "M_Cobble",
+      "use": "granite setts, Galata lanes and old-town streets (2.0 m tile)",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Cobblestone Floor 08",
+        "category": "Stone/Cobblestone & Paving/Cut Setts & Pavers",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/cobblestone_floor_08",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_diff_2k.jpg",
+            "md5": "56404e8a3cdf04c8697dbbc7f9ddd65c",
+            "size": 2289909,
+            "filename": "cobblestone_floor_08_diff_2k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_nor_gl_2k.jpg",
+            "md5": "3d1c34ed083de54949e8375d69033b0b",
+            "size": 3948187,
+            "filename": "cobblestone_floor_08_nor_gl_2k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_rough_2k.jpg",
+            "md5": "caae39f3ea47e2c09ca897d8dffa00ea",
+            "size": 1657928,
+            "filename": "cobblestone_floor_08_rough_2k.jpg"
+          }
+        },
+        "pinned_utc": "2026-11-30T22:42:41Z"
+      }
+    },
+    {
+      "id": "clay_roof_tiles_03",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Roof_Tile",
+      "use": "terracotta pan-tile roofs (2.6 m tile)",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Clay Roof Tiles 03",
+        "category": "Ceramic/Terracotta",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_diff_1k.jpg",
+            "md5": "3600516ecf26b60a8d46dabe2007a7ba",
+            "size": 970368,
+            "filename": "clay_roof_tiles_03_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_nor_gl_1k.jpg",
+            "md5": "61b471769ef1f72674d1647ff08cc87b",
+            "size": 974757,
+            "filename": "clay_roof_tiles_03_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_rough_1k.jpg",
+            "md5": "5cdfb71209d75ba0642b9ac03256b335",
+            "size": 440788,
+            "filename": "clay_roof_tiles_03_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-11-30T22:42:41Z"
+      }
+    },
+    {
+      "id": "large_sandstone_blocks_01",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Stone_Plinth",
+      "use": "limestone and travertine block walls, plinths, quay edges (3.0 m tile)",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Large Sandstone Blocks 01",
+        "category": "Brick & Block/Stone Block & Paver/Sandstone Brick & Block",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_diff_1k.jpg",
+            "md5": "78dd6175efd141c63bf19cc40f97cb9a",
+            "size": 611293,
+            "filename": "large_sandstone_blocks_01_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_nor_gl_1k.jpg",
+            "md5": "cb9717ae6a54990c0bc57b1e10f674a8",
+            "size": 949976,
+            "filename": "large_sandstone_blocks_01_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks_01/large_sandstone_blocks_01_rough_1k.jpg",
+            "md5": "86bbd9600437cdcacc989423a8d49b1d",
+            "size": 320886,
+            "filename": "large_sandstone_blocks_01_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-11-30T22:42:41Z"
+      }
+    },
+    {
+      "id": "painted_worn_brick",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Brick_Painted",
+      "use": "worn painted historic brick (1.8 m tile)",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Painted Worn Brick",
+        "category": "Brick & Block/Clay Brick/Running-Bond",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/painted_worn_brick",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_diff_1k.jpg",
+            "md5": "496d32a03be8d2ca45201c3316a2fe79",
+            "size": 818739,
+            "filename": "painted_worn_brick_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_nor_gl_1k.jpg",
+            "md5": "b6aee2fd4b7a7d94acc7fef07362bb41",
+            "size": 1062458,
+            "filename": "painted_worn_brick_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_worn_brick/painted_worn_brick_rough_1k.jpg",
+            "md5": "c79a82a46a32256e6c32c2c7e091a84a",
+            "size": 463375,
+            "filename": "painted_worn_brick_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-11-30T22:42:42Z"
+      }
+    },
+    {
+      "id": "plastered_wall_02",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Plaster_Butter",
+      "use": "old lime plaster, tinted per house colour (2.2 m tile)",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Plastered Wall 02",
+        "category": "Concrete/Plaster & Stucco/Bare Plaster",
+        "authors": [
+          "Charlotte Baglioni"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/plastered_wall_02",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_diff_1k.jpg",
+            "md5": "3ca0d02e87ad5c6eb21efa4b05b7748e",
+            "size": 436395,
+            "filename": "plastered_wall_02_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_nor_gl_1k.jpg",
+            "md5": "5419137dd937f95a849b884258fb8bb5",
+            "size": 960241,
+            "filename": "plastered_wall_02_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_02/plastered_wall_02_rough_1k.jpg",
+            "md5": "2d4a4a40491eb5a115c086bb65aba32c",
+            "size": 173930,
+            "filename": "plastered_wall_02_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-11-30T22:42:42Z"
+      }
     }
   ]
 }

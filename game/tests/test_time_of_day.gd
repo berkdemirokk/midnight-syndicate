@@ -32,7 +32,7 @@ func test_presets() -> void:
 	check(sunset.sun_elevation_deg < 15.0 and sunset.sun_color.r > sunset.sun_color.b, "sunset: low warm sun")
 	check(sunset.lamps_on and sunset.headlights_on and not sunset.rain, "sunset: lamps and headlights on, no rain")
 	# night is the shipped look
-	check(night.lamps_on and night.headlights_on and night.rain and night.window_scale == 1.0 and night.neon_scale == 1.0, "night defaults")
+	check(night.lamps_on and night.headlights_on and night.rain and night.window_scale == 1.0 and night.neon_scale == 0.65, "night defaults")
 	check(day.sun_shadows and day.shadow_max_distance_m >= 60.0 and day.shadow_max_distance_m <= 80.0, "day shadow distance 60 to 80 m")
 	# the sun vector follows elevation
 	check_range(day.sun_vector().y, sin(deg_to_rad(day.sun_elevation_deg)) - EPS, sin(deg_to_rad(day.sun_elevation_deg)) + EPS, "sun vector height")
@@ -137,11 +137,11 @@ func test_material_scaling_and_restore() -> void:
 	check(is_equal_approx(float(win.get_shader_parameter("metallic_value")), 0.55), "night restores pane metallic")
 	check(is_equal_approx(float(sky.get_shader_parameter("glow_energy")), 2.2), "night restores skyline glow")
 	check((sky.get_shader_parameter("tint") as Vector3).distance_to(Vector3(0.4, 0.4, 0.5)) < EPS, "night restores skyline tint")
-	check(is_equal_approx(float(neon.get_shader_parameter("energy")), 4.0), "night restores neon")
+	check(is_equal_approx(float(neon.get_shader_parameter("energy")), 4.0 * 0.65), "night neon is the authored value times 0.65")
 	check(is_equal_approx(float(road.get_shader_parameter("wetness")), 1.0), "night restores wetness")
 	check(is_equal_approx(float(road.get_shader_parameter("puddle_level")), 0.6), "night restores puddles")
 	check(is_equal_approx(float(road.get_shader_parameter("rain_intensity")), 0.2), "night restores rain ripples")
-	check(is_equal_approx(post.emission_energy_multiplier, 2.2), "night restores poster emission")
+	check(is_equal_approx(post.emission_energy_multiplier, 2.2 * 0.65), "night poster emission is the authored value times 0.65")
 
 
 func test_lights_toggle() -> void:
@@ -163,7 +163,7 @@ func test_lights_toggle() -> void:
 	TimeOfDay.preset("sunset").apply_lights(root)
 	check((root.get_node("lamp_head_001") as Light3D).visible, "sunset: street lamp on")
 	TimeOfDay.preset("night").apply_lights(root)
-	check((root.get_node("lamp_head_001") as Light3D).visible and is_equal_approx((root.get_node("neon_fill_004") as Light3D).light_energy, 2.0), "night restores lamps and neon fills")
+	check((root.get_node("lamp_head_001") as Light3D).visible and is_equal_approx((root.get_node("neon_fill_004") as Light3D).light_energy, 2.0 * 0.5), "night restores lamps and neon fills (night fill scale 0.5, round 2)")
 	root.free()
 
 
