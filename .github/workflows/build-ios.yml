@@ -52,6 +52,9 @@ jobs:
       TPZ_FILE: "Godot_v4.7.2-stable_export_templates.tpz"
       TPL_DIR_NAME: "4.7.2.stable"
       BUNDLE_ID: "com.berkdemirok.midnightsyndicate"
+      # StoreKit bridge: godot-ios-plugins (MIT), pinned commit. Built here, never committed (see docs/release/STOREKIT_SANDBOX_TEST.md).
+      IAP_PLUGIN_REPO: "https://github.com/godotengine/godot-ios-plugins.git"
+      IAP_PLUGIN_SHA: "caafb2c7fbfb5c72a64f163c76449274fa49abaa"
     steps:
       - name: Checkout (no LFS)
         uses: actions/checkout@v4
@@ -114,6 +117,50 @@ jobs:
           ls -la "$DEST"
           rm -f "$TPZ_FILE"
 
+      - name: Cache the StoreKit plugin build
+        id: cache-iap
+        uses: actions/cache@v4
+        with:
+          path: game/ios/plugins
+          key: storekit-inappstore-${{ env.GODOT_TAG }}-${{ env.IAP_PLUGIN_SHA }}-${{ hashFiles('tools/ios/patch_inappstore.py') }}-v1
+
+      - name: Build the StoreKit plugin (InAppStore, MIT) against Godot headers
+        if: steps.cache-iap.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          brew install scons
+          W="$RUNNER_TEMP/iapbuild"
+          rm -rf "$W" && mkdir -p "$W" && cd "$W"
+          git clone "$IAP_PLUGIN_REPO" src
+          cd src
+          git checkout "$IAP_PLUGIN_SHA"
+          # The submodule is not fetched: the engine source of the SAME tag as the editor and templates takes its place.
+          rm -rf godot
+          git clone --depth 1 --branch "$GODOT_TAG" https://github.com/godotengine/godot.git godot
+          # Generated headers appear in the first minutes of an engine build; the build is stopped after 5 minutes on purpose.
+          (cd godot && perl -e 'alarm shift; exec @ARGV' 300 scons platform=ios target=template_release || true)
+          pkill -f scons || true
+          for h in godot/core/version_generated.gen.h godot/modules/modules_enabled.gen.h; do
+            [ -f "$h" ] || { echo "::error::Godot did not generate $h"; exit 1; }
+          done
+          python3 "$GITHUB_WORKSPACE/tools/ios/patch_inappstore.py" plugins/inappstore/in_app_store.mm
+          for t in release release_debug; do ./scripts/generate_xcframework.sh inappstore "$t" 4.0; done
+          OUT="$GITHUB_WORKSPACE/game/ios/plugins"
+          mkdir -p "$OUT"
+          cp plugins/inappstore/inappstore.gdip "$OUT/"
+          cp -R bin/inappstore.release.xcframework "$OUT/"
+          # Godot picks inappstore.<debug|release>.xcframework next to the .gdip.
+          cp -R bin/inappstore.release_debug.xcframework "$OUT/inappstore.debug.xcframework"
+          cp LICENCE "$OUT/LICENCE.inappstore.txt"
+          ls -R "$OUT" | head -40
+
+      - name: Switch the StoreKit plugin on in the iOS preset
+        run: |
+          set -euo pipefail
+          [ -f game/ios/plugins/inappstore.gdip ] || { echo "::error::StoreKit plugin missing"; exit 1; }
+          grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
+          grep -n 'plugins/InAppStore' game/export_presets.cfg
+
       - name: Export the Xcode project from Godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -138,6 +185,8 @@ jobs:
           [ -n "$PROJ" ] || { echo "::error::No .xcodeproj produced"; exit 1; }
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$PROJ" .xcodeproj)" >> "$GITHUB_ENV"
+          # The purchase code needs the StoreKit plugin inside the project: stop here when the export left it out.
+          grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
 
       - name: Xcode and SDK versions
         run: |
