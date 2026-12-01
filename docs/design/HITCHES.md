@@ -219,3 +219,55 @@ Raw files: `evidence/r2_layout_hitches/{bogaz,city}/ca_{old,new}_*.json`. No fra
 Look check, reflections: the boxes keep box projection and the capture centres, they are only longer and wider (120 x 34 m against 60 x 21 m), so a
 reflected lamp or facade is projected onto a wall further away. Frames `evidence/screens/r2_layout/before` against `after` (same scenario and time):
 see CITY_TOD_AUDIT.md revision 6 for the judgement.
+## Round 2, lane warmup: more warm-up coverage (measured, no shippable gain)
+
+Goal: the ~150 compiles left after GO (car meshes under light classes the ghost rig does not reach) cut further with at most
++0.5 s of warm-up. Same machine and method as above (Windows 11, RTX 5060 Ti, Godot 4.7.2, 1920x1080, Forward Mobile, a fresh
+empty `APPDATA` per run = cold pipeline cache, `compile_attrib`, 30 s after GO, other lanes used the machine). Not a phone.
+Raw per-run JSON (with the new `compiles_after_go`, `frame_stats` and `warmup` fields): `evidence/warmup_cov/` (`r1_*` baseline and
+first survey, `r2_dense_*`, `r3_*`, `r4_*` final survey; `classify/` the two `--classify` runs).
+
+What was built (`RaceWarmup`, off by default, `compile_attrib --extra` turns it on): a class survey. Before the warm-up it walks the
+route every 8 m in three lanes (-3.5, 0, +3.5 m), computes for a car placed there which (omni, spot, probe) class its big meshes
+and its small parts fall in (street omni and spot lamps and the 37 probes, counts clamped at 2), packs that into a pattern, drops
+the patterns the regular centre-line pass already produces and adds the most frequent of the rest as extra views (route offset
+plus lane offset), each under all six light states. 19 to 22 ms of planning on Bogaz, 26 to 30 ms on City.
+Unit test: `test_plan_extra_finds_classes_off_the_centre_line`.
+
+Compiles in the 30 s after GO (cold cache, count = `compiles_after_go`):
+
+| setup | Bogaz runs | mean | City runs | mean | warm-up elapsed |
+|---|---|---:|---|---:|---:|
+| baseline, today's warm-up (`--noextra`) | 135, 129, 138 | 134 | 163, 161, 161 | 162 | 1.9 to 2.3 s |
+| survey v1 (omni+probe, 5 points, 14 views) | 131, 135, 129 | 132 | 142, 148, 141 | 144 | 2.1 to 2.8 s |
+| survey v2 (+spots, 6 points, 12 views) | 147, 140, 136 | 141 | 134, 146, 137 | 139 | 2.6 to 2.9 s |
+| survey v3, final (+spots, 2 points, 12 views) | 125, 125, 126 | 125 | 144, 138, 141 | 141 | 2.6 to 2.8 s |
+| dense: base route every 15 m instead of 60 m (888 jobs) | 128 | 128 | 123 | 123 | 5.6 s |
+
+Reading: even 4x the views (dense) removes only 5 % (Bogaz) and 24 % (City) of the residual and costs 3.5 s, so the residual is
+mostly **not** a matter of visiting more positions. The survey is -7 % on Bogaz and -13 % on City for +0.6 to 0.8 s: over the
++0.5 s budget and too small, so it ships off (`extra_enabled = false`); nothing changes in the game. The patterns also do not fit
+the view budget: with six points 105 distinct patterns were missed on Bogaz (175 on City), with two points 19 (45).
+(The baseline and dense rows were measured with the survey code absent or disabled; v1 ran with 5 points, the CarFx lamps and
+spots were not yet in the survey. The 0.6 to 0.8 s includes the compile work that moved into the warm-up.)
+
+What the `--classify` runs say (`evidence/warmup_cov/classify/`, run with a raised guard so the warm-up finished): after GO most new
+(mesh, class) combinations are the real cars (LOD0 to LOD3, mirror copies, wheel batch, lamp pools, contact shadow). On Bogaz 65 of
+them are in class (2 omni, 0 spot, 2 probes), a class the ghost rig never produced in any view; the rest are classes the ghost did
+produce but for other meshes. On City the missing classes involve the street-lamp spot count (the City lamps are spot lights; the
+first survey ignored them, v2 and v3 include them). Open question for the next round: the warm-up rig's own lamps sit inside its
+own meshes (doubled reach and cone), the real player's body is outside its own headlight cone, and rivals meet the player's lamps from
+outside; the six states may be missing "own spot does not reach own body" and "rival under player's spot and underglow". Not tested.
+
+### Frame-time telemetry (30 s after GO, same runs; `frame_stats` in each JSON)
+
+| setup | track | runs | p95 ms | p99 ms | frames over 33 ms per run | over 50 ms per run |
+|---|---|---|---|---|---|---|
+| baseline | Bogaz | 3 | 30.2 to 30.5 | 31.4 to 32.2 | 6, 5, 10 | 2, 2, 0 |
+| baseline | City | 3 | 30.3 to 30.7 | 32.0 to 33.0 | 18, 10, 10 | 3, 4, 6 |
+| survey v3 | Bogaz | 3 | 30.2 to 30.5 | 31.4 to 32.8 | 4, 6, 18 | 2, 3, 2 |
+| survey v3 | City | 3 | 30.3 to 30.5 | 31.9 to 32.4 | 10, 8, 12 | 5, 5, 3 |
+
+Same reading as in the gpu-perf lane: p95 of about 30 ms is the 60 FPS cap's pacing on this PC with other jobs running, spikes per
+run vary from 4 to 18 between identical runs, and no setup differs from another beyond that noise. This desktop cannot show a
+compile hitch in frame time; it needs a cold-cache device.

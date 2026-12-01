@@ -589,3 +589,11 @@ Desktop only (Windows 11, RTX 5060 Ti, shared with other jobs). Full tables and 
 - Memory: the car mesh caches leaked 7.6 MB per race (216 to 271 MB over 8 races); now bounded (203 to 229 MB over 12 races).
 - Perf modes: the 60 cap holds a 16.7 ms average at 4K with smoothed dynamic resolution; the 30 cap holds a 33.3 ms average but with
   uneven pacing (p95 47 ms) on this desktop.
+
+## Warm-up coverage experiment (lane warmup, round 2, desktop only)
+
+Details: docs/design/HITCHES.md, raw runs `evidence/warmup_cov/`. Compiles in the 30 s after GO, cold cache, 3 runs per cell:
+Bogaz 134 mean with today's warm-up, 125 with a lane and class survey (12 extra views); City 162 against 141. The survey adds
+0.6 to 0.8 s to the warm-up (budget was 0.5 s), and a dense 4x route pass that costs 3.5 s extra only reaches 128 and 123, so it
+is not shipped (off by default). Frame time 30 s after GO: p95 about 30 ms, p99 31 to 33 ms, 4 to 18 frames over 33 ms per run in
+every setup (pacing noise on a shared PC). The residual is mostly not route coverage; see the open question in HITCHES.md.
