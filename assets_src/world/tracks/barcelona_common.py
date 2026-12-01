@@ -12,6 +12,11 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_DIR = os.path.join(HERE, "configs")
 KIT_CATALOG = "assets_src/world/kit_barcelona/out/catalog.json"
+SIGN_CATALOG = "assets_src/world/kit_barcelona/signs_out/catalog.json"   # original Catalan shop/hotel signs (build_signs_bcn.py)
+SHOP_SIGNS = ["sign_bcn_forn_8m", "sign_bcn_llibreria_8m", "sign_bcn_cafe_8m", "sign_bcn_farmacia_4m", "sign_bcn_celler_4m",
+              "sign_bcn_tapes_4m", "sign_bcn_merceria_4m"]
+COAST_SIGNS = ["sign_bcn_peix_8m", "sign_bcn_xiringuito_8m", "sign_bcn_gelats_4m", "sign_bcn_tapes_4m", "sign_bcn_cafe_8m"]
+BLADES = ["sign_bcn_blade_forn", "sign_bcn_blade_bar"]
 
 
 def _unit(a, b):
@@ -80,9 +85,11 @@ def base_config(track_id, name, cp, dist, dist_names, districts, lap_range, seed
         "min_cl_m": 10.0, "canopy_min_m": 8.0, "min_storeys": {},
         "districts": {str(i): k for i, k in enumerate(districts)},
         "district_names": {str(i): v for i, v in enumerate(dist_names)},
-        "extra_building_catalogs": [KIT_CATALOG], "extra_prop_catalogs": [KIT_CATALOG],
-        "sign_box": {str(i): [] for i in range(len(districts))}, "sign_blade": [],
-        "sign_p": {str(i): 0.0 for i in range(len(districts))}, "sign_districts": [],
+        "extra_building_catalogs": [KIT_CATALOG], "extra_prop_catalogs": [KIT_CATALOG, SIGN_CATALOG],
+        # shopfront signs on the kit anchors: about every third shop bay, warm letters (no neon strip)
+        "sign_box": {str(i): SHOP_SIGNS for i in range(len(districts))}, "sign_blade": BLADES,
+        "sign_p": {str(i): 0.35 for i in range(len(districts))}, "sign_districts": list(range(len(districts))),
+        "blade_keep": {str(i): 0.4 for i in range(len(districts))}, "neon_cap": 16,
         "billboard": [], "billboard_count": 0, "tram": None, "quay": None, "pier_lights": None, "plaza": [],
         "skylines": [], "no_build": [], "lamp_default": "lamp_led_double", "lamp_asset": {}, "lamp_on_deck": False,
         "second_row": [[30.0, list(range(len(districts))), 0.8]],
@@ -90,7 +97,32 @@ def base_config(track_id, name, cp, dist, dist_names, districts, lap_range, seed
         "furniture": [["bcn_bench", 0.04, 2.0], ["bcn_bollard", 0.05, 1.2], ["bcn_planter", 0.03, 2.0], ["litter_bin", 0.04, 1.8]],
         "second_row_districts": list(range(len(districts))),
     })
+    street_bcn(c)
     return c
+
+
+def street_bcn(c):
+    """Side-street dressing without the Istanbul look: no cables strung over the street, no steam vents, no rubbish heaps on
+    the pavement; motor scooters, newsstands and hydrants stay (all common on Barcelona pavements)."""
+    st = c["layout"].get("street")
+    if not st:
+        return
+    st["lanes"].update({"cables_p": 0.0, "steam_p": 0.0, "barrier_p": 0.1, "fire_escape_p": 0.0})
+    st["sidewalk"]["items"] = [x for x in st["sidewalk"]["items"] if x[0] not in ("street_crate_stack", "street_trash_bags")]
+
+
+def coast_quay(c, palm_p):
+    """Seaside promenade on the water side (prom_cp band, quay face 6 m outside the building line): the kit's blue-grey sea railing
+    on a stone kerb in 6 m runs instead of the Istanbul quay railing and jersey barriers, warm promenade lamps, palms and benches."""
+    c["layout"]["quay"] = {"railing": "sea_railing_segment", "railing_step": 3, "railing_k": -6.0, "lamp": "lamp_led_double",
+                           "lamp_step_m": [24.0, 28.0], "lamp_k": -4.8,
+                           "furniture": [["palm", palm_p, -2.6], ["bcn_bench", 0.25, -4.0], ["litter_bin", 0.1, -4.4]]}
+
+
+def retaining_walls(c, runs):
+    """Dry-laid stone retaining walls (kit, 12 m segments) on the building line where no house stands: [(side, s0, s1)]."""
+    c["layout"]["edge_runs"] = [{"asset": "stone_retaining_wall_segment", "side": sd, "s": [a, b], "step_m": 12.0, "k": 0.0,
+                                 "yoff": -0.25} for sd, a, b in runs]
 
 
 def write(c):

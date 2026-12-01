@@ -37,4 +37,7 @@ c["layout"]["second_row"] = [[40.0, [0, 4], 0.5]]
 # Park hill: gardens and terraces instead of continuous frontage on the hill legs.
 c["layout"]["no_build"] = [{"side": "right", "s": [260.0, 700.0]}, {"side": "left", "s": [650.0, 1050.0]}]
 c["layout"]["second_row_districts"] = [0, 4]
+c["layout"]["sign_p"] = {str(i): 0.25 for i in range(5)}
+c["layout"]["furniture"] = c["layout"]["furniture"] + [["palm", 0.05, 2.4]]  # park palms between the planes and cypresses
+bc.retaining_walls(c, [("right", 250.0, 710.0), ("left", 640.0, 1060.0)])  # hill legs: terraces held by stone walls
 bc.write(c)

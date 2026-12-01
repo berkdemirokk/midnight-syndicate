@@ -136,6 +136,23 @@ L["lamp_on_deck"] = False
 L["second_row"] = [[30.0, [0, 1, 2, 3, 4], 0.9], [60.0, [0, 1, 2, 3, 4], 0.7]]
 L["second_row_districts"] = [0, 1, 2, 3, 4]
 L["furniture"] = [["bcn_bench", 0.04, 2.0], ["bcn_bollard", 0.05, 1.2], ["bcn_planter", 0.03, 2.0], ["litter_bin", 0.04, 1.8]]
+# Original Catalan shop signs, Barcelona side-street dressing (shared with the other Barcelona tracks).
+import sys  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, ".."))
+import barcelona_common as bc  # noqa: E402
+L["extra_prop_catalogs"] = [bc.KIT_CATALOG, bc.SIGN_CATALOG]
+L["sign_box"] = {str(i): bc.SHOP_SIGNS for i in range(5)}
+L["sign_blade"] = bc.BLADES
+L["sign_p"] = {str(i): 0.2 for i in range(5)}
+L["sign_districts"] = [0, 1, 2, 3, 4]
+L["neon_cap"] = 16
+bc.street_bcn(c)
+# Chamfered "xamfra" corner blocks on the inside of the four right-angle junction turns: the chamfer face fronts the arc apex
+# and its two 45 degree wings follow the streets (arc mid offsets from the road's control_offsets_m; inside side measured on
+# the centreline tangents). The packer fills the frontage around them.
+L["fixed_buildings"] = [{"bid": bid, "side": "left", "s": round(apex - 15.0, 1), "apex": True}
+                        for apex, bid in ((24.865, "bld_bcn_xamfra_a"), (464.038, "bld_bcn_xamfra_b"),
+                                          (789.945, "bld_bcn_xamfra_a"), (1268.758, "bld_bcn_xamfra_b"))]
 out = os.path.join(CFG, "barcelona_eixample.json")
 json.dump(c, open(out, "w", encoding="utf-8"), indent=2)
 print("wrote", out, "cps", len(cp))

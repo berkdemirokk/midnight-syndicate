@@ -334,7 +334,8 @@
       "assets_src/world/kit_barcelona/out/catalog.json"
     ],
     "extra_prop_catalogs": [
-      "assets_src/world/kit_barcelona/out/catalog.json"
+      "assets_src/world/kit_barcelona/out/catalog.json",
+      "assets_src/world/kit_barcelona/signs_out/catalog.json"
     ],
     "bld_pool": {
       "0": [
@@ -364,19 +365,52 @@
       ]
     },
     "sign_box": {
-      "0": [],
-      "1": [],
-      "2": [],
-      "3": [],
-      "4": []
+      "0": [
+        "sign_bcn_peix_8m",
+        "sign_bcn_xiringuito_8m",
+        "sign_bcn_gelats_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_cafe_8m"
+      ],
+      "1": [
+        "sign_bcn_peix_8m",
+        "sign_bcn_xiringuito_8m",
+        "sign_bcn_gelats_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_cafe_8m"
+      ],
+      "2": [
+        "sign_bcn_peix_8m",
+        "sign_bcn_xiringuito_8m",
+        "sign_bcn_gelats_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_cafe_8m"
+      ],
+      "3": [
+        "sign_bcn_peix_8m",
+        "sign_bcn_xiringuito_8m",
+        "sign_bcn_gelats_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_cafe_8m"
+      ],
+      "4": [
+        "sign_bcn_peix_8m",
+        "sign_bcn_xiringuito_8m",
+        "sign_bcn_gelats_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_cafe_8m"
+      ]
     },
-    "sign_blade": [],
+    "sign_blade": [
+      "sign_bcn_blade_forn",
+      "sign_bcn_blade_bar"
+    ],
     "sign_p": {
-      "0": 0.0,
-      "1": 0.0,
-      "2": 0.0,
-      "3": 0.0,
-      "4": 0.0
+      "0": 0.3,
+      "1": 0.3,
+      "2": 0.3,
+      "3": 0.3,
+      "4": 0.3
     },
     "furniture": [
       [
@@ -415,7 +449,13 @@
     "lamp_on_deck": false,
     "second_row": [],
     "second_row_districts": [],
-    "sign_districts": [],
+    "sign_districts": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
     "tall_districts": [],
     "billboard": [],
     "billboard_count": 0,
@@ -429,7 +469,34 @@
     "corner_barriers": false,
     "apex_guess": [],
     "no_build": [],
-    "quay": null,
+    "quay": {
+      "railing": "sea_railing_segment",
+      "railing_step": 3,
+      "railing_k": -6.0,
+      "lamp": "lamp_led_double",
+      "lamp_step_m": [
+        24.0,
+        28.0
+      ],
+      "lamp_k": -4.8,
+      "furniture": [
+        [
+          "palm",
+          0.25,
+          -2.6
+        ],
+        [
+          "bcn_bench",
+          0.25,
+          -4.0
+        ],
+        [
+          "litter_bin",
+          0.1,
+          -4.4
+        ]
+      ]
+    },
     "tram": null,
     "pier_lights": null,
     "plaza": [],
@@ -454,9 +521,9 @@
         "max_len_m": 28.0,
         "signal_every": 0,
         "kiosk_p": 0.5,
-        "steam_p": 0.2,
-        "barrier_p": 0.2,
-        "cables_p": 0.8,
+        "steam_p": 0.0,
+        "barrier_p": 0.1,
+        "cables_p": 0.0,
         "fire_escape_p": 0.0
       },
       "facade": {
@@ -496,12 +563,6 @@
             "along"
           ],
           [
-            "street_crate_stack",
-            0.03,
-            0.8,
-            "rand"
-          ],
-          [
             "street_newsstand",
             0.015,
             0.9,
@@ -512,15 +573,30 @@
             0.02,
             2.6,
             "face"
-          ],
-          [
-            "street_trash_bags",
-            0.03,
-            0.8,
-            "rand"
           ]
         ]
       }
-    }
+    },
+    "blade_keep": {
+      "0": 0.4,
+      "1": 0.4,
+      "2": 0.4,
+      "3": 0.4,
+      "4": 0.4
+    },
+    "neon_cap": 16,
+    "edge_runs": [
+      {
+        "asset": "stone_retaining_wall_segment",
+        "side": "right",
+        "s": [
+          0.0,
+          1650.0
+        ],
+        "step_m": 12.0,
+        "k": 0.0,
+        "yoff": -0.25
+      }
+    ]
   }
 }
