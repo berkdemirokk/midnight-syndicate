@@ -21,7 +21,7 @@ func run() -> void:
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(TEMP_SAVE)
 	GameState.reset_profile()
-	# mid-career wallet, the same level 4 as the other store frames (a fresh profile showed REP 0 / $5 000)
+	# mid-career wallet: level 4 like the city map test profile; REP and cash are picked so Voile R shows a price (a fresh profile showed REP 0 / $5 000)
 	GameState.profile["xp"] = GameState.xp_for_level(4)
 	GameState.add_rep(600)
 	GameState.add_cash(13000)

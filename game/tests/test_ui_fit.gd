@@ -93,6 +93,14 @@ func test_phone_garage_pages_fit() -> void:
 				var views: Control = g.get_hud().find_child("Views", true, false)
 				var panel: Control = g.get_hud().find_child("Panel", true, false)
 				check(views.get_global_rect().end.x <= panel.get_global_rect().position.x, "garage %s phone %s %s: view labels run under the panel (%.0f > %.0f)" % [page, lang, size, views.get_global_rect().end.x, panel.get_global_rect().position.x])
+			for view: String in ["front", "side", "rear34", "overview"]:  # the camera tabs are 88 px touch targets, not bare text
+				var vb: Button = g.get_hud().get_view_button(view)
+				check(vb.size.x >= float(MSTheme.px(88)) - 1.0 and vb.size.y >= float(MSTheme.px(88)) - 1.0, "garage phone %s %s: camera tab %s is %s, under the 88 px target" % [lang, size, view, vb.size])
+			var scroll: ScrollContainer = g.get_hud().find_child("Cards", true, false).get_parent() as ScrollContainer
+			var edge: float = scroll.get_global_rect().end.x
+			for id: String in g.get_hud().get_strip_ids():  # whole cards only: no visible card is cut by the arrow button
+				var r: Rect2 = g.get_hud().get_strip_button(id).get_global_rect()
+				check(r.end.x <= edge + 4.0 or r.position.x >= edge - 1.0, "garage phone %s %s: card %s is cut at the strip edge (%.0f-%.0f, edge %.0f)" % [lang, size, id, r.position.x, r.end.x, edge])
 			sv.queue_free()
 			await frames(1)
 	_end()
