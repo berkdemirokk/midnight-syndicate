@@ -114,14 +114,16 @@ def crane(lod):
                 for dx in (-3.0, 3.0):
                     beam(b, pk + Vector((dx, 0, 0)), pn + nrm * 3.2 + Vector((dx, 0, 0)), 0.4, G)
     beam(b, (0.0, ay, az), (0.0, tip.y, tip.z + 1.0), 0.6, G)            # fore stay
-    beam(b, (0.0, ay, az), (0.0, yb - 22.0, hp + 4.0), 0.7, G)            # back stay
-    beam(b, (-2.0, yb - 22.0, hp + 3.0), (2.0, yb - 22.0, hp + 3.0), 1.2, G)
-    for tx in (-1.0, 1.0):
-        beam(b, (tx * 2.0, yb - 22.0, hp + 3.0), (tx * 2.0, yb - 22.0, hp - 6.0), 1.0, G)
+    # back stay: ties down to the rear of the machinery house (it ended 15 m out in the air on two hanging posts before)
+    beam(b, (0.0, ay, az), (0.0, yb - 4.0, hp + 5.8), 0.9, G)
+    b.box((-2.5, yb - 5.2, hp + 5.8), (2.5, yb - 3.0, hp + 8.4), "M_Metal_Dark")  # counterweight on the house roof
     # tip, red aircraft lights, cabin hanging under the trolley rail
     b.box((-0.4, tip.y - 0.4, tip.z + 1.0), (0.4, tip.y + 0.4, tip.z + 1.8), "M_Aircraft_Red")
     b.box((-0.4, ay - 0.4, az), (0.4, ay + 0.4, az + 0.8), "M_Aircraft_Red")
-    b.box((-3.0, yf + 8.0, hp - 3.5), (3.0, yf + 11.5, hp - 0.5), "M_Metal_Dark")
+    # trolley cab: hung from the boom's lower chord by two posts (it floated 10 m below the boom before)
+    b.box((-3.0, yf + 8.0, hp + 6.6), (3.0, yf + 11.5, hp + 9.6), "M_Metal_Dark")
+    for px in (-2.4, 2.4):
+        beam(b, (px, yf + 9.6, hp + 9.5), (px, yf + 9.6, hp + 11.4), 0.7, G)
     lights = [dict(pos_godot=[0.0, round(tip.z + 1.4, 2), round(-tip.y, 2)], color=[1.0, 0.23, 0.19], energy=3.0, range=40.0, type="omni", direction_godot=None),
               dict(pos_godot=[0.0, round(az + 0.5, 2), round(-ay, 2)], color=[1.0, 0.23, 0.19], energy=3.0, range=40.0, type="omni", direction_godot=None)]
     # the boom reaches over the water towards the road (front = -Y), so mirror the build about the XZ plane

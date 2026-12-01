@@ -47,6 +47,14 @@ const CC0_OVERRIDES: Dictionary = {
 	"M_Plaster_Sage": ["plastered_wall_02", 2.2],
 	"M_Plaster_Cream": ["plastered_wall_02", 2.2],
 }
+## Container terminal (wharf_port.gd): painted and corrugated steel instead of flat colour, projected in world metres.
+const PORT_OVERRIDES: Dictionary = {
+	"M_Shed_Cream": ["corrugated_iron_03", 2.4], "M_Shed_Blue": ["corrugated_iron_03", 2.4],
+	"M_Shed_RoofGreen": ["corrugated_iron_03", 2.4], "M_Shed_RoofGrey": ["corrugated_iron_03", 2.4],
+	"M_Crane_Blue": ["corrugated_iron", 3.0], "M_Port_Yellow": ["corrugated_iron", 3.0], "M_Port_Steel": ["corrugated_iron", 3.0],
+	"M_Port_Grey": ["corrugated_iron", 3.0], "M_Crane_Orange": ["corrugated_iron", 3.0], "M_Door_Orange": ["corrugated_iron_03", 2.0],
+	"M_Container_Base": ["corrugated_iron", 3.0],
+}
 const WATER_TEX: String = "res://assets/world/water/"  ## tools/gen_water_textures.py
 ## Names rendered unshaded with neon.gdshader (HDR colour that feeds the glow).
 const NEON_PREFIXES: Array[String] = ["M_Neon_", "M_Bulb_", "M_Lamp_", "M_Signal_Red", "M_CeilingStrip", "M_TunnelLight", "M_Aircraft_Red"]
@@ -169,6 +177,10 @@ static func _ensure_loaded() -> void:
 			if CC0_OVERRIDES.has(n):
 				rec["textures"] = _cc0_set(CC0_OVERRIDES[n][0])
 				rec["tile_m"] = float(CC0_OVERRIDES[n][1])
+			if PORT_OVERRIDES.has(n):
+				rec["textures"] = _cc0_set(PORT_OVERRIDES[n][0])
+				rec["tile_m"] = float(PORT_OVERRIDES[n][1])
+				rec["kit"] = false  # world-space triplanar (the kit UVs are not tiled for these)
 			_recipes[n] = rec
 
 

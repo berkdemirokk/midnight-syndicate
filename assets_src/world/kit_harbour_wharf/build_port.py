@@ -144,8 +144,8 @@ def rtg(b, lod):
     b.box((-1.3, -gy + 0.2, hg - 3.4), (1.3, -gy + 2.6, hg - 0.9), "M_Door_Orange")
     b.box((-1.1, -gy + 0.1, hg - 2.7), (1.1, -gy + 0.4, hg - 1.4), "M_Port_Dark")  # cabin window band
     for sy in (-1.0, 1.0):
-        beam(b, (-0.8, sy * 0.6 + 0.0, hg - 0.3), (-0.8, sy * 0.6, 12.4), 0.09, "M_Port_Dark")
-        beam(b, (0.8, sy * 0.6, hg - 0.3), (0.8, sy * 0.6, 12.4), 0.09, "M_Port_Dark")
+        beam(b, (-0.8, sy * 0.6 + 0.0, hg - 0.3), (-0.8, sy * 0.6, 12.4), 0.2, "M_Port_Dark")
+        beam(b, (0.8, sy * 0.6, hg - 0.3), (0.8, sy * 0.6, 12.4), 0.2, "M_Port_Dark")
     b.box((-3.2, -0.7, 12.0), (3.2, 0.7, 12.5), S)
     if lod == 0:
         # a lift of two containers on the spreader

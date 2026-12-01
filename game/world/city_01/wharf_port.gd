@@ -51,6 +51,7 @@ var _scenes: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _centre_pt: Vector3 = Vector3.ZERO
 var _poll_s: float = 0.0
+var _max_lat: float = -1e9  ## highest lateral any placement used (must stay on the sea side, negative)
 
 
 func _ready() -> void:
@@ -136,6 +137,8 @@ func _at(s: float) -> Dictionary:
 func _point(s: float, lat: float, dy: float = 0.12) -> Vector3:
 	var f: Dictionary = _at(s)
 	var p: Vector3 = f["pos"]
+	_max_lat = maxf(_max_lat, lat)
+	stats["max_lateral_m"] = _max_lat
 	return p + (f["r"] as Vector3) * lat + Vector3(0.0, dy, 0.0)
 
 
@@ -391,12 +394,46 @@ func _place_masts() -> void:
 		var sp := SpotLight3D.new()
 		sp.name = "mast_light_%d" % int(s)
 		sp.light_color = Color(0.85, 0.92, 1.0)
-		sp.light_energy = 14.0 * _night
-		sp.spot_range = 70.0
-		sp.spot_angle = 55.0
+		sp.light_energy = 40.0 * _night
+		sp.spot_range = 95.0
+		sp.spot_angle = 68.0
 		sp.shadow_enabled = false
 		sp.light_cull_mask = WORLD_LAYER | MIRROR_SKIP_BIT
 		add_child(sp)
 		sp.global_position = _point(float(s), LAT_MAST, 27.0)
-		sp.look_at(_point(float(s), LAT_MAST - 16.0, 2.0), Vector3.FORWARD)
+		sp.look_at(_point(float(s), LAT_MAST - 22.0, 2.0), Vector3.FORWARD)
 	stats["mast_lights"] = MAST_S.size()
+	_build_light_pools()
+
+
+## The 8-per-mesh light limit of the Mobile renderer starves the big yard meshes of the mast spots, so each mast also paints its
+## light with unshaded additive quads (the road lamps' glow_pool shader): a pool on the slab and a wash on the container faces.
+func _build_light_pools() -> void:
+	var shader: Shader = load("res://shaders/glow_pool.gdshader") as Shader
+	var ground := ShaderMaterial.new()
+	ground.shader = shader
+	ground.set_shader_parameter("tint", Color(0.7, 0.82, 1.0))
+	ground.set_shader_parameter("strength", 0.55 * _night)
+	ground.set_shader_parameter("radius_m", 30.0)
+	var wash := ShaderMaterial.new()
+	wash.shader = shader
+	wash.set_shader_parameter("tint", Color(0.8, 0.88, 1.0))
+	wash.set_shader_parameter("strength", 0.38 * _night)
+	wash.set_shader_parameter("radius_m", 20.0)
+	wash.set_shader_parameter("vertical", true)
+	var pool_mesh := PlaneMesh.new()
+	pool_mesh.size = Vector2(60.0, 60.0)
+	var wash_mesh := QuadMesh.new()
+	wash_mesh.size = Vector2(40.0, 40.0)
+	for s: Variant in MAST_S:
+		var f: Dictionary = _at(float(s))
+		var b := Basis(f["t"], Vector3.UP, f["r"])
+		for spec: Array in [[pool_mesh, ground, _point(float(s), LAT_MAST - 12.0, 0.4), b], [wash_mesh, wash, _point(float(s), LAT_BLOCK0 + 1.4, 5.0), b]]:
+			var mi := MeshInstance3D.new()
+			mi.name = "mast_pool"
+			mi.mesh = spec[0]
+			mi.material_override = spec[1]
+			mi.transform = Transform3D(spec[3], spec[2])
+			mi.layers = WORLD_LAYER | MIRROR_SKIP_BIT
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
