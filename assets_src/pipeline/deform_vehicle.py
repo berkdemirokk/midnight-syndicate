@@ -14,7 +14,8 @@ import bmesh
 import bpy
 import numpy as np
 import sys
-from mathutils import Matrix
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 BELT = 0.95
 
@@ -47,8 +48,8 @@ def widebody(a):
     y = a[:, 1]
     front = np.exp(-((y + 1.45) / 0.75) ** 2)
     rear = np.exp(-((y - 1.34) / 0.80) ** 2)
-    mid = 0.25
-    flare = np.maximum(np.maximum(front, rear), mid * (y > -1.45) * (y < 1.34))
+    mid = 0.25 * sm((y + 1.85) / 0.45) * (1.0 - sm((y - 1.05) / 0.45))  # the sill between the axles: a smooth shoulder, no step at the wheel arches
+    flare = np.maximum(np.maximum(front, rear), mid)
     outer = sm((np.abs(a[:, 0]) - 0.78) / 0.10)
     height = sm((a[:, 2] - 0.30) / 0.15) * (1.0 - sm((a[:, 2] - 1.02) / 0.20))
     a[:, 0] += np.sign(a[:, 0]) * 0.11 * flare * outer * height
@@ -57,13 +58,20 @@ def widebody(a):
     return a
 
 
+NOTCH_Y0, NOTCH_Y1 = 1.95, 2.17  # the rear window stands between these two y values; behind it the boot deck is flat
+
+
 def saloon(a):
     w = cabin_window(a[:, 1])
     up = a[:, 2] > BELT
     a[up, 2] = BELT + (a[up, 2] - BELT) * (1.0 + 0.08 * w[up])  # a tall greenhouse
     k = sm((a[:, 2] - 1.05) / 0.25) * sm((a[:, 1] - 0.2) / 0.8) * (1.0 - sm((a[:, 1] - 1.7) / 0.2))
-    a[:, 1] += 0.45 * k  # the roof runs back over the rear seats: a notchback
+    a[:, 1] += 0.45 * k  # the roof runs back over the rear seats: a long greenhouse
     a[:, 2] += 0.025 * sm((-a[:, 1] - 1.2) / 0.8) * sm((a[:, 2] - 0.6) / 0.25)  # a blunt, upright nose
+    # notch: above the belt line everything behind NOTCH_Y0 sinks onto the deck, so the rear window is nearly upright and a short boot follows
+    drop = sm((a[:, 1] - NOTCH_Y0) / (NOTCH_Y1 - NOTCH_Y0))
+    hi = a[:, 2] > BELT
+    a[hi, 2] = BELT + 0.012 + (a[hi, 2] - BELT) * (1.0 - drop[hi])
     return a
 
 
@@ -139,13 +147,37 @@ def add_parts(preset, body, a_orig):
             add_box(bm, (x, 2.14, 1.09), (0.05, 0.16, 0.22), black)
         for x in (-0.93, 0.93):
             add_box(bm, (x, 0.0, 0.30), (0.06, 1.55, 0.10), black)
-    elif preset == "pickup":  # bed: two side rails, bulkhead behind the cab, tailgate, dark liner
-        z0, h = 0.935, 0.20
+    elif preset == "pickup":  # bed: raised side rails with caps and dark inner walls, bulkhead, tailgate with seams and handle, ribbed liner
+        z0, h = 0.935, 0.26
         for x in (-0.82, 0.82):
             add_box(bm, (x, 1.70, z0 + h / 2), (0.12, 1.40, h), paint)
+            add_box(bm, (x, 1.70, z0 + h + 0.008), (0.15, 1.42, 0.02), black)  # rail cap
+            add_box(bm, (x * 0.923, 1.70, z0 + h / 2 - 0.01), (0.012, 1.34, h - 0.04), black)  # inner wall liner, visible from above
         add_box(bm, (0, 1.04, z0 + h / 2 + 0.03), (1.76, 0.10, h + 0.06), paint)
         add_box(bm, (0, 2.38, z0 + h / 2), (1.76, 0.08, h), paint)
         add_box(bm, (0, 1.71, z0 + 0.004), (1.52, 1.28, 0.01), black)
+        for x in (-0.55, -0.33, -0.11, 0.11, 0.33, 0.55):  # liner ribs
+            add_box(bm, (x, 1.71, z0 + 0.012), (0.035, 1.22, 0.012), paint)
+        add_box(bm, (0, 2.423, z0 + h * 0.42), (1.76, 0.006, 0.010), black)  # tailgate seams: one across, two at the posts
+        for x in (-0.80, 0.80):
+            add_box(bm, (x, 2.423, z0 + h / 2), (0.010, 0.006, h), black)
+        add_box(bm, (0, 2.425, z0 + h * 0.78), (0.20, 0.012, 0.030), black)  # latch handle
+    elif preset == "saloon":  # rear doors: a shut line behind them, a handle, a glass pillar, a deck lip
+        tree = BVHTree.FromBMesh(bm)
+
+        def side_x(x_from, y, z):
+            hit = tree.ray_cast(Vector((x_from, y, z)), Vector((-1 if x_from > 0 else 1, 0, 0)), 3.0)
+            return hit[0].x if hit[0] is not None else None
+
+        for sgn in (-1.0, 1.0):
+            for y, z, size in ((1.72, 0.70, (0.012, 0.010, 0.52)), (0.86, 1.08, (0.012, 0.030, 0.26))):
+                x = side_x(2.0 * sgn, y, z)
+                if x is not None:
+                    add_box(bm, (x - sgn * 0.003, y, z), size, black)
+            x = side_x(2.0 * sgn, 1.52, 0.80)
+            if x is not None:
+                add_box(bm, (x - sgn * 0.006, 1.52, 0.80), (0.014, 0.13, 0.022), black)
+        add_box(bm, (0, 2.46, BELT + 0.036), (1.50, 0.08, 0.026), paint)
     bm.to_mesh(body.data)
     bm.free()
 
@@ -185,6 +217,16 @@ def main():
         bm.to_mesh(me)
         bm.free()
         print("pickup: deleted %d cabin faces behind the cab" % len(dead))
+    if preset == "saloon":  # glass and cabin furniture the notch flattened onto the boot deck would z-fight: delete those faces
+        mats = [m.name if m else "" for m in me.materials]
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        dead = [f for f in bm.faces if mats[f.material_index] in INTERIOR and all(a[v.index, 1] > NOTCH_Y1 and orig[v.index, 2] > BELT + 0.02 for v in f.verts)]
+        bmesh.ops.delete(bm, geom=dead, context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+        print("saloon: deleted %d faces on the boot deck" % len(dead))
     me.update()
     add_parts(preset, body, orig)
     me.update()

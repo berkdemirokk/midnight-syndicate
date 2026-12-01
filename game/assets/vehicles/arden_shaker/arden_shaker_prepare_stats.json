@@ -2,9 +2,9 @@
  "car_id": "arden_shaker",
  "source": "assets_src/third_party/vinish_cars/gallatin/arden_shaker.glb",
  "lod0": {
-  "tris": 83119,
+  "tris": 83233,
   "tris_by_node": {
-   "body": 31326,
+   "body": 31398,
    "brake_FL": 1030,
    "brake_FR": 1030,
    "brake_RL": 1030,
@@ -16,7 +16,7 @@
    "lights_front": 640,
    "lights_rear": 736,
    "plate_rear": 2,
-   "trim": 7776,
+   "trim": 7818,
    "underbody": 1598,
    "wheel_FL": 3311,
    "wheel_FR": 3312,
@@ -112,9 +112,9 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24827,
+  "tris": 24865,
   "tris_by_node": {
-   "body": 7831,
+   "body": 7849,
    "brake_FL": 75,
    "brake_FR": 75,
    "brake_RL": 75,
@@ -125,7 +125,7 @@
    "interior": 4530,
    "lights_front": 320,
    "lights_rear": 366,
-   "trim": 7549,
+   "trim": 7569,
    "wheel_FL": 794,
    "wheel_FR": 794,
    "wheel_RL": 793,
@@ -213,9 +213,9 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6171,
+  "tris": 6185,
   "tris_by_node": {
-   "body": 2503,
+   "body": 2511,
    "brake_FL": 37,
    "brake_FR": 37,
    "brake_RL": 36,
@@ -226,7 +226,7 @@
    "interior": 684,
    "lights_front": 76,
    "lights_rear": 88,
-   "trim": 1199,
+   "trim": 1205,
    "wheel_FL": 272,
    "wheel_FR": 272,
    "wheel_RL": 271,
@@ -307,7 +307,7 @@
   ],
   "stray_verts_moved": {
    "exhaust": 4,
-   "trim": 12
+   "trim": 16
   },
   "tail_pipes": 0
  }

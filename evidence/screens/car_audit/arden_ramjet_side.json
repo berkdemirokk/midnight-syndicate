@@ -11,23 +11,23 @@
     "draw_calls": 38,
     "draw_calls_min": 38,
     "driver": "vulkan",
-    "fps": 945.016,
-    "frame_ms_avg": 1.058,
-    "frame_ms_p95": 1.075,
-    "frame_ms_p99": 1.095,
+    "fps": 963.005,
+    "frame_ms_avg": 1.038,
+    "frame_ms_p95": 1.061,
+    "frame_ms_p99": 1.088,
     "frames": 60,
     "objects": 38,
     "os": "Windows",
-    "primitives": 139290,
+    "primitives": 139364,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 500.702,
+    "video_mem_mb": 500.673,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_ramjet_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/arden_ramjet_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

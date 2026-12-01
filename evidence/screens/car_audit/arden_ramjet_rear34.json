@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.965,
+  "luma_max": 0.964,
   "luma_min": 0.0,
   "name": "arden_ramjet_rear34",
   "perf": {
@@ -11,23 +11,23 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 994.085,
-    "frame_ms_avg": 1.006,
-    "frame_ms_p95": 1.03,
-    "frame_ms_p99": 1.128,
+    "fps": 1003.68,
+    "frame_ms_avg": 0.996,
+    "frame_ms_p95": 1.018,
+    "frame_ms_p99": 1.072,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
-    "primitives": 139364,
+    "primitives": 139438,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 500.702,
+    "video_mem_mb": 500.673,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_ramjet_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/arden_ramjet_rear34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

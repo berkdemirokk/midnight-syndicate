@@ -11,10 +11,10 @@
     "draw_calls": 25,
     "draw_calls_min": 25,
     "driver": "vulkan",
-    "fps": 1461.454,
-    "frame_ms_avg": 0.684,
-    "frame_ms_p95": 0.707,
-    "frame_ms_p99": 0.734,
+    "fps": 1474.346,
+    "frame_ms_avg": 0.678,
+    "frame_ms_p95": 0.702,
+    "frame_ms_p99": 0.709,
     "frames": 60,
     "objects": 25,
     "os": "Windows",
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_havoc_empty.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/arden_havoc_empty.png",
   "preset": "high",
   "scenario": "car_audit"
 }
