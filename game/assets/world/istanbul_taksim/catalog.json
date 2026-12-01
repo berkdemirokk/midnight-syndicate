@@ -1,0 +1,513 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/tracks/build_signs_city.py (taksim)",
+  "items": [
+    {
+      "id": "sign_box_tk_akasya_eczanesi_4m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_akasya_eczanesi_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1868,
+      "lod1_tris": 210,
+      "lod1_file": "prop_sign_box_tk_akasya_eczanesi_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Akasya Eczanesi"
+    },
+    {
+      "id": "sign_box_tk_sedef_kirtasiye_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_sedef_kirtasiye_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1916,
+      "lod1_tris": 214,
+      "lod1_file": "prop_sign_box_tk_sedef_kirtasiye_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Sedef Kırtasiye"
+    },
+    {
+      "id": "sign_box_tk_basaran_optik_4m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_basaran_optik_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2796,
+      "lod1_tris": 344,
+      "lod1_file": "prop_sign_box_tk_basaran_optik_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Başaran Optik"
+    },
+    {
+      "id": "sign_box_tk_lale_pastanesi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_lale_pastanesi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1668,
+      "lod1_tris": 187,
+      "lod1_file": "prop_sign_box_tk_lale_pastanesi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Red"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.231,
+            0.188
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Lale Pastanesi"
+    },
+    {
+      "id": "sign_box_tk_kalender_doner_evi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_kalender_doner_evi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2292,
+      "lod1_tris": 259,
+      "lod1_file": "prop_sign_box_tk_kalender_doner_evi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Kalender Döner Evi"
+    },
+    {
+      "id": "sign_box_tk_ceylan_saat_tamir_4m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_ceylan_saat_tamir_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1908,
+      "lod1_tris": 215,
+      "lod1_file": "prop_sign_box_tk_ceylan_saat_tamir_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Ceylan Saat Tamir"
+    },
+    {
+      "id": "sign_box_tk_gunes_gazete_bayii_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_gunes_gazete_bayii_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 3596,
+      "lod1_tris": 422,
+      "lod1_file": "prop_sign_box_tk_gunes_gazete_bayii_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Güneş Gazete Bayii"
+    },
+    {
+      "id": "sign_box_tk_ada_sigorta_acentesi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_ada_sigorta_acentesi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2884,
+      "lod1_tris": 333,
+      "lod1_file": "prop_sign_box_tk_ada_sigorta_acentesi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Ada Sigorta Acentesi"
+    },
+    {
+      "id": "sign_box_tk_yildiz_simitcisi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_yildiz_simitcisi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2580,
+      "lod1_tris": 285,
+      "lod1_file": "prop_sign_box_tk_yildiz_simitcisi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Yıldız Simitçisi"
+    },
+    {
+      "id": "sign_box_tk_karanfil_cicekcilik_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_karanfil_cicekcilik_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 3188,
+      "lod1_tris": 359,
+      "lod1_file": "prop_sign_box_tk_karanfil_cicekcilik_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Red"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.231,
+            0.188
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Karanfil Çiçekçilik"
+    },
+    {
+      "id": "sign_box_tk_deniz_kuruyemis_4m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_deniz_kuruyemis_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 3108,
+      "lod1_tris": 365,
+      "lod1_file": "prop_sign_box_tk_deniz_kuruyemis_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Deniz Kuruyemiş"
+    },
+    {
+      "id": "sign_box_tk_bora_ayakkabi_tamiri_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_bora_ayakkabi_tamiri_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2724,
+      "lod1_tris": 323,
+      "lod1_file": "prop_sign_box_tk_bora_ayakkabi_tamiri_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Bora Ayakkabı Tamiri"
+    },
+    {
+      "id": "sign_box_tk_pinar_kuafor_4m",
+      "category": "sign",
+      "file": "prop_sign_box_tk_pinar_kuafor_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1700,
+      "lod1_tris": 197,
+      "lod1_file": "prop_sign_box_tk_pinar_kuafor_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Pınar Kuaför"
+    }
+  ]
+}

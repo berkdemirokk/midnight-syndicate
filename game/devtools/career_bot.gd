@@ -6,11 +6,14 @@ extends Node
 ## Run it with APPDATA pointing at an empty folder: the bot resets the profile it opens (user://career_bot_save.json).
 ## Options: --out=<json path> (default <repo>/evidence/playthrough/career_bot.json), --skill=0.97 (autopilot skill),
 ## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only),
-## --resume (keep the profile and continue the --out json: rows, blocked, tries and defences are read back; --max-races counts all rows).
+## --no-cities (skip the city packs, Barcelona), --resume (keep the profile and continue the --out json: rows, blocked, tries and defences are read back; --max-races counts all rows).
 ## Rules: next event = a due district defence, else the first unlocked ladder event not yet passed (a podium, a win
 ## for a boss); the player drives the fastest owned car; before each race the bot buys a clearly faster car when it
 ## can pay for it; it upgrades (cheapest part first) only when no faster car is within its reputation. An event not passed after TRIES_BEFORE_GRIND tries is retried
 ## after GRINDS_PER_TRY replays of the race it can expect the most cash from; after TRIES_MAX tries it is logged as blocked.
+## After the ladder the bot plays every open event once (TAIL first), then each in-development city pack through the city contract's own dev path
+## (CityCatalog.dev_override: debug builds only, never a purchase; the city stays unpurchasable and nothing is written to the iap block),
+## and writes a per-event and per-district report ("report" in the json: stuck, teleports, errors, blocked, unreached).
 ## Drift events get a handbrake pulse on corner entry on top of the AI (the AI driver never drifts by itself).
 
 const SAVE: String = "user://career_bot_save.json"
@@ -33,7 +36,7 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 ## points (800 = the 2 star gate); on drift_harbour (gate for 1 star: 250) 598, 626, 410, 454, 333, 363 with 1 to 5 wall resets. The order puts the
 ## technique with the fewest resets on both events first. Each try of the same event uses the next one (a replay with the same one repeats the score).
 const DRIFT_TECHNIQUES: Array = [
-	[0.5, 30.0, 30.0, 999.0, 0.9, 26.0, 99.0, 0.0],
+	[0.5, 30.0, 30.0, 110.0, 0.9, 26.0, 99.0, 0.0],
 	[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0],
 	[0.7, 40.0, 30.0, 999.0, 0.9, 28.0, 99.0, 0.0],
 	[1.2, 50.0, 60.0, 999.0, 1.2, 28.0, 99.0, 0.0],
@@ -84,6 +87,7 @@ class DriftAssist extends Node:
 	var sustain_deg: float = 0.0  ## 0 = off; body slip the throttle controller holds while drifting
 	var max_start_yaw: float = 99.0  ## rad/s: no pulse while the car already turns faster (a second pulse in a rotation spun the car through 90 deg)
 	var corner_k: float = 0.0  ## 1/m, 0 = off (a pulse on any steering input). A pulse starts only for a bend at least this tight, steered into it: on a straight the old trigger (steer > 0.1) fired the pulse on every small correction and the car wobbled +-30 deg
+	var edge_margin_m: float = 0.0  ## m, 0 = off. No pulse starts (and a running one ends) while the car is closer than this to the road edge (the guard rail): a pulse there threw the car into the rail
 	var car: ArcadeCar
 	var ai: AIDriver
 	var _hold: float = 0.0
@@ -95,6 +99,11 @@ class DriftAssist extends Node:
 		_rest -= delta
 		var k: float = ai._track.get_curvature(ai._last_s + CORNER_LOOK_M) if ai != null and corner_k > 0.0 else 0.0
 		var heading_ok: bool = ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg
+		if edge_margin_m > 0.0 and ai != null:
+			var span: Vector2 = ai._track.get_road_span(ai._last_s)
+			if minf(ai._lat_me - span.x, span.y - ai._lat_me) < edge_margin_m:  # too close to the rail: no pulse, a running one ends
+				_hold = 0.0
+				heading_ok = false
 		# Sustain: the AI lifts the throttle and brakes in any slide (slide rule: full brake at 17 deg), which ends the drift (and its
 		# score) at once, and a brake in a 40 deg slide of the upgraded hypercar spun it to 90 deg into the wall. While the car drifts in
 		# a bend and still faces roughly along the line, a throttle controller holds the body slip at sustain_deg: no brake, throttle up
@@ -109,6 +118,7 @@ class DriftAssist extends Node:
 				return
 			car.input.handbrake = true
 			car.input.throttle = 1.0
+			car.input.brake = 0.0  # the AI's slide rule had braked (full brake from 17 deg of slip): brake and handbrake with full throttle together
 			var dir: float = signf(k) if corner_k > 0.0 else signf(car.input.steer)
 			car.input.steer = dir * maxf(absf(car.input.steer), 0.6)
 		elif _rest <= 0.0 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh and absf(car.angular_velocity.y) < max_start_yaw and heading_ok 				and ((corner_k > 0.0 and absf(k) >= corner_k) or (corner_k <= 0.0 and absf(car.input.steer) > 0.1)):
@@ -123,6 +133,8 @@ var _blocked: Array[String] = []
 var _skill: float = 0.97
 var _defences: int = 0
 var _telemetry: bool = false  ## --telemetry: per-frame state for the 5 s before each stuck reset, in row["telemetry"]
+var _cities_on: bool = false  ## the city packs are part of this run (default on for a full run)
+var _max_races: int = 0
 var _fixed_car: String = ""  ## --car=<id>: that car drives every race (comparable counts), shop off
 
 
@@ -145,6 +157,7 @@ func _run() -> void:
 	_skill = float(_arg("--skill=", "0.97"))
 	var out_path: String = _arg("--out=", ProjectSettings.globalize_path("res://").path_join("../evidence/playthrough/career_bot.json"))
 	var max_races: int = int(_arg("--max-races=", "400"))
+	_max_races = max_races
 	var only: PackedStringArray = _arg("--events=", "").split(",", false)
 	GameState.open_profile(SAVE)
 	if "--resume" in OS.get_cmdline_user_args():  # continue the run of the same out json and APPDATA save (one tool call cannot hold a whole career)
@@ -183,6 +196,9 @@ func _run() -> void:
 			_tries[id] = int(_tries.get(id, 0)) + 1  # a repeated listed event cycles the drift techniques like the ladder tries do
 			_rows.append(await _race(id, "listed"))
 	else:
+		_cities_on = "--no-cities" not in OS.get_cmdline_user_args() and "--no-tail" not in OS.get_cmdline_user_args()
+		if _cities_on and not CityCatalog.dev_unlocked():
+			CityCatalog.dev_override = true  # the contract's test switch for in_development cities; no purchase is granted
 		while _rows.size() < max_races:
 			var pick: Array = _next_event()
 			if pick.is_empty():
@@ -190,28 +206,62 @@ func _run() -> void:
 			_shop()
 			_rows.append(await _race(str(pick[0]), str(pick[1])))
 			_write(out_path)
-		if "--no-tail" not in OS.get_cmdline_user_args():
-			for id: String in TAIL:
-				_shop()
-				_rows.append(await _race(id, "open"))
-				_write(out_path)
 	_write(out_path)
+	var cov: Dictionary = coverage()
 	print("CAREER_BOT races=%d blocked=%s districts=%s defences=%d cash=%d rep=%d level=%d errors=%d" % [_rows.size(), str(_blocked),
 		str(GameState.owned_districts()), _defences, GameState.get_cash(), GameState.get_rep(), GameState.get_level(), _err.count])
+	print("CAREER_BOT_COVERAGE events %d/%d played, unreached=%s" % [int(cov["covered"]), int(cov["total"]), str(cov["unreached"])])
 	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 else 1)
 
 
 ## True when the event's result opens what comes after it: a win for a boss, a podium (2 stars) otherwise.
+## A city pack event follows its own ladder (the next raceable event of the city); a side district's qualifier needs the podium its boss asks for.
 static func passed(id: String) -> bool:
 	if EventCatalog.is_boss(id):
 		return int(GameState.career_record(id).get("best_position", 0)) == 1
+	if CityCatalog.is_city_event(id):
+		var ladder: Array[String] = CityCatalog.raceable_event_ids(CityCatalog.city_of_event(id))
+		var i: int = ladder.find(id)
+		return GameState.event_stars(id) >= (2 if i >= 0 and i + 1 < ladder.size() else 1)
+	if _is_side_qualifier(id):
+		return GameState.event_stars(id) >= (1 if bool(GameState.profile.get("legacy_unlocks", false)) else 2)
 	var next: String = EventCatalog.next_id(id)
 	if next == "" or not EventCatalog.unlock_gate(next).is_empty():
 		return GameState.event_stars(id) >= 1  # nothing waits on this result: a finish is enough
 	return GameState.event_stars(id) >= 2
 
 
-## [event id, reason] or [] when the ladder is done (or everything left is blocked).
+## True for a race the boss of a side district asks a podium in (DistrictCatalog "qualifiers").
+static func _is_side_qualifier(id: String) -> bool:
+	for d: int in range(DistrictCatalog.MAIN_DISTRICTS + 1, DistrictCatalog.count() + 1):
+		if DistrictCatalog.find(d).has("qualifiers") and (DistrictCatalog.find(d)["qualifiers"] as Array).has(id):
+			return true
+	return false
+
+
+## The tries, grind and block rule of one event: [id, why] to race it now, a grind race for cash first, or [] when it is blocked.
+func _attempt(id: String, why: String) -> Array:
+	var n: int = int(_tries.get(id, 0))
+	if n >= TRIES_MAX:
+		if not _blocked.has(id):
+			_blocked.append(id)
+		return []
+	var g: int = int(_tries.get("grind:" + id, 0))
+	if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
+		_tries["grind:" + id] = g + 1
+		return [_best_paying(), "cash for " + id]
+	_tries[id] = n + 1
+	return [id, why]
+
+
+func _played(id: String) -> bool:
+	for r: Dictionary in _rows:
+		if str(r.get("event", "")) == id:
+			return true
+	return false
+
+
+## [event id, reason] or [] when everything is done (or what is left is blocked or behind a blocked event, or the open and city events are off).
 func _next_event() -> Array:
 	for d: int in range(1, DistrictCatalog.count() + 1):
 		if GameState.owns_district(d) and DistrictCatalog.under_attack(d):
@@ -223,18 +273,45 @@ func _next_event() -> Array:
 		if not GameState.is_event_unlocked(id):
 			if GameState.boss_rep_missing(id) > 0:
 				return [_best_paying(), "rep for " + id]
+			if DistrictCatalog.qualifiers_missing(id) > 0:  # a side district's boss: the podium in its qualifiers first (open races off the ladder)
+				for q: String in DistrictCatalog.qualifiers(DistrictCatalog.of_boss(id)):
+					if not passed(q) and not _blocked.has(q) and GameState.is_event_unlocked(q):
+						var qp: Array = _attempt(q, "ladder")
+						if not qp.is_empty():
+							return qp
 			continue  # behind a blocked event
-		var n: int = int(_tries.get(id, 0))
-		if n >= TRIES_MAX:
-			_blocked.append(id)
-			continue
-		var g: int = int(_tries.get("grind:" + id, 0))
-		if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
-			_tries["grind:" + id] = g + 1
-			return [_best_paying(), "cash for " + id]
-		_tries[id] = n + 1
-		return [id, "ladder"]
+		var pick: Array = _attempt(id, "ladder")
+		if not pick.is_empty():
+			return pick
+	if "--no-tail" in OS.get_cmdline_user_args():
+		return []
+	for id: String in _open_events():  # every open event once: the showcase, the cups, the Galata and the district starters
+		if not _played(id):
+			return [id, "open"]
+	if _cities_on:
+		for cid: String in CityCatalog.ids():
+			if cid == CityCatalog.default_city() or not CityCatalog.is_playable(cid):
+				continue
+			for id: String in CityCatalog.raceable_event_ids(cid):
+				if passed(id) or _blocked.has(id) or not GameState.is_event_unlocked(id):
+					continue
+				var cp: Array = _attempt(id, "city")
+				if not cp.is_empty():
+					return cp
 	return []
+
+
+## The open events, the TAIL order first (as the earlier bot runs played them), then the rest in catalog order.
+func _open_events() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in TAIL:
+		if EventCatalog.is_open(id):
+			out.append(id)
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if EventCatalog.is_open(id) and not out.has(id):
+			out.append(id)
+	return out
 
 
 ## The race to replay for cash or reputation: the unlocked race the bot can expect the most cash from, going by its
@@ -255,6 +332,34 @@ func _best_paying() -> String:
 			best_cash = cash
 			best = id
 	return best
+
+
+## The technique number n (0 = the first try of an event) as the --drift= value list.
+static func technique_args(n: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for v: Variant in DRIFT_TECHNIQUES[n % DRIFT_TECHNIQUES.size()]:
+		out.append(str(v))
+	return out
+
+
+## Adds the handbrake assist to the scene's autopilot player; dp is the value list of DRIFT_TECHNIQUES (see there).
+static func attach_drift_assist(scene: RaceScene, dp: PackedStringArray) -> DriftAssist:
+	var da := DriftAssist.new()
+	da.car = scene.player
+	da.ai = scene.player_ai
+	da.hold_s = float(dp[0])
+	da.max_angle_deg = float(dp[1])
+	da.start_heading_deg = float(dp[2])
+	da.max_pulse_kmh = float(dp[3])
+	da.rest_s = float(dp[4])
+	da.sustain_deg = float(dp[5])
+	da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
+	da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
+	da.edge_margin_m = float(dp[8]) if dp.size() > 8 else 0.0
+	scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
+	da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
+	scene.player.add_child(da)
+	return da
 
 
 static func _top(id: String) -> float:
@@ -305,7 +410,7 @@ func _race(id: String, why: String) -> Dictionary:
 		row["error"] = "no config"
 		return row
 	cfg.autopilot = true
-	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" else 0.0), 1.0)  # each failed try of an event is practice
+	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" or why == "city" else 0.0), 1.0)  # each failed try of an event is practice
 	var err0: int = _err.count
 	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -319,27 +424,13 @@ func _race(id: String, why: String) -> Dictionary:
 		scene.queue_free()
 		return row
 	if cfg.mode == RaceConfig.MODE_DRIFT:
-		var da := DriftAssist.new()
-		da.car = scene.player
-		da.ai = scene.player_ai
 		# --drift=hold s,max slip deg,max start heading deg,max pulse km/h,rest s,sustain deg overrides the technique; by default each
 		# try of the same event uses the next technique of DRIFT_TECHNIQUES (a replay with the same one repeats the same score).
 		var dp: PackedStringArray = _arg("--drift=", "").split(",", false)
 		if dp.size() < 8:
-			var tech: Array = DRIFT_TECHNIQUES[maxi(int(_tries.get(id, 1)) - 1, 0) % DRIFT_TECHNIQUES.size()]
-			dp = PackedStringArray([str(tech[0]), str(tech[1]), str(tech[2]), str(tech[3]), str(tech[4]), str(tech[5]), str(tech[6]), str(tech[7])])
-		da.hold_s = float(dp[0])
-		da.max_angle_deg = float(dp[1])
-		da.start_heading_deg = float(dp[2])
-		da.max_pulse_kmh = float(dp[3])
-		da.rest_s = float(dp[4])
-		da.sustain_deg = float(dp[5])
-		da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
-		da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
+			dp = technique_args(maxi(int(_tries.get(id, 1)) - 1, 0))
+		attach_drift_assist(scene, dp)
 		row["drift_technique"] = ",".join(dp)
-		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
-		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
-		scene.player.add_child(da)
 	row["field"] = scene.cars.size()
 	var roster: Array = []  ## [spec name, top km/h, AI skill, rubber band max] per car, the player last: who is in the field
 	for car: ArcadeCar in scene.cars:
@@ -347,7 +438,7 @@ func _race(id: String, why: String) -> Dictionary:
 		roster.append([car.spec.display_name, roundi(car.spec.top_speed_kmh), snappedf(rd0.skill, 0.001) if rd0 != null else 0.0, snappedf(rd0.rubber_band_max, 0.001) if rd0 != null else 0.0])
 	row["roster"] = roster
 	_apply_ai_overrides(scene)
-	var style_i: int = int(_tries.get(id, 1)) - 1 if why == "ladder" else 0
+	var style_i: int = int(_tries.get(id, 1)) - 1 if why == "ladder" or why == "city" else 0
 	row["skill"] = cfg.autopilot_skill  # evidence: what this try actually used
 	row["style"] = style_i % PLAYER_STYLES.size()
 	_apply_player_ai(scene, style_i)
@@ -635,6 +726,99 @@ func _apply_player_ai(scene: RaceScene, failed_tries: int = 0) -> void:
 		scene.player_ai.set(k, float(vals[k]))
 
 
+## Every event the bot is expected to play: the EventCatalog events and, in a run with the city packs, each city's raceable events.
+func _universe() -> Array[String]:
+	var out: Array[String] = []
+	for i: int in EventCatalog.count():
+		if not out.has(EventCatalog.id_at(i)):  # (the catalog lists wharf_championship twice)
+			out.append(EventCatalog.id_at(i))
+	if _cities_on:
+		for cid: String in CityCatalog.ids():
+			if cid != CityCatalog.default_city() and CityCatalog.is_playable(cid):
+				out.append_array(CityCatalog.raceable_event_ids(cid))
+	return out
+
+
+## The report group of an event: its Istanbul district (1-9, "d6" = Yildirim), a city pack ("city:barcelona"), else "other" (modes, pursuit, cups).
+static func district_label(id: String) -> String:
+	if CityCatalog.is_city_event(id):
+		return "city:" + CityCatalog.city_of_event(id)
+	var d: int = DistrictCatalog.of_event(id)
+	return ("d%d" % d) if d > 0 else "other"
+
+
+## {"total", "covered", "unreached": [ids never raced], "played_once": share}: an event is covered once it has one race row.
+func coverage() -> Dictionary:
+	var uni: Array[String] = _universe()
+	var unreached: Array[String] = []
+	for id: String in uni:
+		if not _played(id):
+			unreached.append(id)
+	return {"total": uni.size(), "covered": uni.size() - unreached.size(), "unreached": unreached}
+
+
+## Per event and per group: races, best finish, stuck recoveries, teleports (the 6 m metric), script errors, blocked and unreached.
+func _report() -> Dictionary:
+	var events: Dictionary = {}
+	for id: String in _universe():
+		events[id] = {"district": district_label(id), "races": 0, "finished": 0, "best_position": 0, "best_stars": 0, "stuck": 0, "teleports": 0,
+			"errors": 0, "busted": 0, "not_finished": 0, "passed": false, "blocked": _blocked.has(id), "status": "unreached"}
+	for r: Dictionary in _rows:
+		var id: String = str(r.get("event", ""))
+		if not events.has(id):
+			events[id] = {"district": district_label(id), "races": 0, "finished": 0, "best_position": 0, "best_stars": 0, "stuck": 0, "teleports": 0,
+				"errors": 0, "busted": 0, "not_finished": 0, "passed": false, "blocked": _blocked.has(id), "status": "unreached"}
+		var e: Dictionary = events[id]
+		e["races"] = int(e["races"]) + 1
+		e["finished"] = int(e["finished"]) + (1 if bool(r.get("finished", false)) else 0)
+		e["busted"] = int(e["busted"]) + (1 if bool(r.get("busted", false)) else 0)
+		e["not_finished"] = int(e["not_finished"]) + (0 if bool(r.get("finished", false)) or bool(r.get("busted", false)) else 1)
+		e["stuck"] = int(e["stuck"]) + int(r.get("stuck", 0))
+		e["teleports"] = int(e["teleports"]) + int(r.get("teleports", 0))
+		e["errors"] = int(e["errors"]) + int(r.get("script_errors", 0)) + (1 if r.has("error") else 0)
+		var pos: int = int(r.get("position", 0))
+		if pos > 0 and (int(e["best_position"]) == 0 or pos < int(e["best_position"])):
+			e["best_position"] = pos
+		e["best_stars"] = maxi(int(e["best_stars"]), int(r.get("stars", 0)))
+	var groups: Dictionary = {}
+	for id: String in events:
+		var e: Dictionary = events[id]
+		e["passed"] = passed(id)
+		e["status"] = "blocked" if bool(e["blocked"]) else ("played" if int(e["races"]) > 0 else "unreached")
+		var lab: String = str(e["district"])
+		if not groups.has(lab):
+			groups[lab] = {"events": 0, "covered": 0, "races": 0, "stuck": 0, "teleports": 0, "errors": 0, "blocked": [], "unreached": [], "stuck_events": [], "teleport_events": [], "error_events": []}
+		var g: Dictionary = groups[lab]
+		g["events"] = int(g["events"]) + 1
+		g["covered"] = int(g["covered"]) + (1 if int(e["races"]) > 0 else 0)
+		g["races"] = int(g["races"]) + int(e["races"])
+		g["stuck"] = int(g["stuck"]) + int(e["stuck"])
+		g["teleports"] = int(g["teleports"]) + int(e["teleports"])
+		g["errors"] = int(g["errors"]) + int(e["errors"])
+		if bool(e["blocked"]):
+			(g["blocked"] as Array).append(id)
+		if int(e["races"]) == 0:
+			(g["unreached"] as Array).append(id)
+		if int(e["stuck"]) > 0:
+			(g["stuck_events"] as Array).append(id)
+		if int(e["teleports"]) > 0:
+			(g["teleport_events"] as Array).append(id)
+		if int(e["errors"]) > 0:
+			(g["error_events"] as Array).append(id)
+	for lab: String in groups:
+		if lab.begins_with("d"):
+			var did: int = int(lab.trim_prefix("d"))
+			(groups[lab] as Dictionary)["owned"] = GameState.owns_district(did)
+	var cov: Dictionary = coverage()
+	cov["cities"] = {}
+	for cid: String in CityCatalog.ids():
+		if cid != CityCatalog.default_city():
+			cov["cities"][cid] = {"availability": CityCatalog.availability(cid), "played_via": ("dev_override" if CityCatalog.dev_override else ("debug_build" if CityCatalog.is_playable(cid) else "not playable")), "purchasable": CityCatalog.is_purchasable(cid),
+				"owned_by_purchase": CityCatalog.owns(cid) and not CityCatalog.is_free(cid)}
+	cov["max_races_reached"] = _max_races > 0 and _rows.size() >= _max_races
+	return {"coverage": cov, "events": events, "districts": groups}
+
+
 func _write(path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -643,7 +827,7 @@ func _write(path: String) -> void:
 		return
 	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "tries": _tries, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
-		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
+		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size(), "report": _report()}, " "))
 	f.close()
 
 

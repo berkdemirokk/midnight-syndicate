@@ -1,0 +1,241 @@
+{
+ "buildings": {
+  "bld_apt_a1": {
+   "lod0": 5984,
+   "lod1": 984,
+   "lod2": 10,
+   "lod1_ratio": 0.164,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_a2": {
+   "lod0": 7266,
+   "lod1": 1450,
+   "lod2": 10,
+   "lod1_ratio": 0.2,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_b1": {
+   "lod0": 7646,
+   "lod1": 1028,
+   "lod2": 10,
+   "lod1_ratio": 0.134,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_b2": {
+   "lod0": 7574,
+   "lod1": 970,
+   "lod2": 10,
+   "lod1_ratio": 0.128,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_c1": {
+   "lod0": 3614,
+   "lod1": 402,
+   "lod2": 10,
+   "lod1_ratio": 0.111,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_c2": {
+   "lod0": 3682,
+   "lod1": 450,
+   "lod2": 10,
+   "lod1_ratio": 0.122,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_d1": {
+   "lod0": 9360,
+   "lod1": 1196,
+   "lod2": 10,
+   "lod1_ratio": 0.128,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_d2": {
+   "lod0": 8972,
+   "lod1": 1894,
+   "lod2": 10,
+   "lod1_ratio": 0.211,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_e1": {
+   "lod0": 9118,
+   "lod1": 1640,
+   "lod2": 10,
+   "lod1_ratio": 0.18,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_apt_e2": {
+   "lod0": 8654,
+   "lod1": 1642,
+   "lod2": 10,
+   "lod1_ratio": 0.19,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_f1": {
+   "lod0": 4482,
+   "lod1": 262,
+   "lod2": 10,
+   "lod1_ratio": 0.058,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_f2": {
+   "lod0": 4556,
+   "lod1": 418,
+   "lod2": 10,
+   "lod1_ratio": 0.092,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_g1": {
+   "lod0": 8905,
+   "lod1": 492,
+   "lod2": 10,
+   "lod1_ratio": 0.055,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_g2": {
+   "lod0": 7476,
+   "lod1": 494,
+   "lod2": 10,
+   "lod1_ratio": 0.066,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_h1": {
+   "lod0": 7468,
+   "lod1": 1552,
+   "lod2": 10,
+   "lod1_ratio": 0.208,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_h2": {
+   "lod0": 7426,
+   "lod1": 1558,
+   "lod2": 10,
+   "lod1_ratio": 0.21,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_tk_a1": {
+   "lod0": 7126,
+   "lod1": 808,
+   "lod2": 10,
+   "lod1_ratio": 0.113,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_tk_b1": {
+   "lod0": 8940,
+   "lod1": 1468,
+   "lod2": 10,
+   "lod1_ratio": 0.164,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_tk_c1": {
+   "lod0": 9437,
+   "lod1": 1466,
+   "lod2": 20,
+   "lod1_ratio": 0.155,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_tk_c2": {
+   "lod0": 8534,
+   "lod1": 1364,
+   "lod2": 20,
+   "lod1_ratio": 0.16,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_a1": {
+   "lod0": 5354,
+   "lod1": 668,
+   "lod2": 10,
+   "lod1_ratio": 0.125,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_a2": {
+   "lod0": 4764,
+   "lod1": 626,
+   "lod2": 10,
+   "lod1_ratio": 0.131,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_a3": {
+   "lod0": 5048,
+   "lod1": 798,
+   "lod2": 10,
+   "lod1_ratio": 0.158,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_b1": {
+   "lod0": 8958,
+   "lod1": 1879,
+   "lod2": 10,
+   "lod1_ratio": 0.21,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_s1": {
+   "lod0": 3314,
+   "lod1": 266,
+   "lod2": 10,
+   "lod1_ratio": 0.08,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_tk_a2": {
+   "lod0": 5330,
+   "lod1": 672,
+   "lod2": 10,
+   "lod1_ratio": 0.126,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_tk_a3": {
+   "lod0": 7972,
+   "lod1": 954,
+   "lod2": 10,
+   "lod1_ratio": 0.12,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_a4": {
+   "lod0": 4732,
+   "lod1": 586,
+   "lod2": 10,
+   "lod1_ratio": 0.124,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_b2": {
+   "lod0": 7140,
+   "lod1": 1491,
+   "lod2": 10,
+   "lod1_ratio": 0.209,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  }
+ },
+ "summary": {
+  "buildings": 29,
+  "all_lod1_ok": true,
+  "all_lod0_in_budget": true
+ }
+}

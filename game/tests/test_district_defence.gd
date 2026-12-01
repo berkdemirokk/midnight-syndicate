@@ -208,7 +208,7 @@ func test_city_map_shows_the_attack_and_pays_milestones() -> void:
 
 func test_bad_defence_fields_are_sanitized() -> void:
 	_begin()
-	_write(PROFILE, {"version": 6, "owned_districts": [1, 2], "districts_paid": [1, 9, "x", 1], "district_clock": {"1": 99999, "2": "soon", "7": 3},
+	_write(PROFILE, {"version": 6, "owned_districts": [1, 2], "districts_paid": [1, 99, "x", 1], "district_clock": {"1": 99999, "2": "soon", "7": 3},
 		"milestones_paid": ["first_win", "nope", 4, "first_win"], "stats": {"races": 20, "wins": 0, "cash_earned": 0}})
 	var gs: Node = GS.new()
 	gs.save_path = PROFILE

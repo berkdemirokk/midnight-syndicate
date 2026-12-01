@@ -1,0 +1,547 @@
+{
+  "id": "barcelona_montjuic",
+  "name": "Barcelona - Montjuic: park hill roads, stone walls, castle panorama",
+  "road": {
+    "out_dir": "assets_src/world/tracks/barcelona_montjuic/road_out",
+    "render_dir": "assets_src/world/tracks/barcelona_montjuic/road_renders",
+    "cp": [
+      [
+        -8.54,
+        11.38,
+        0.0
+      ],
+      [
+        1.49,
+        2.83,
+        0.02
+      ],
+      [
+        14.21,
+        -0.59,
+        0.08
+      ],
+      [
+        85.98,
+        -3.58,
+        1.15
+      ],
+      [
+        157.74,
+        -6.57,
+        3.36
+      ],
+      [
+        229.5,
+        -9.56,
+        6.52
+      ],
+      [
+        239.31,
+        -8.07,
+        7.01
+      ],
+      [
+        247.86,
+        -3.02,
+        7.52
+      ],
+      [
+        282.14,
+        27.46,
+        10.0
+      ],
+      [
+        316.42,
+        57.93,
+        12.62
+      ],
+      [
+        325.15,
+        71.5,
+        13.55
+      ],
+      [
+        325.59,
+        87.63,
+        14.49
+      ],
+      [
+        314.57,
+        131.7,
+        17.12
+      ],
+      [
+        303.56,
+        175.77,
+        19.63
+      ],
+      [
+        303.94,
+        188.77,
+        20.31
+      ],
+      [
+        311.04,
+        199.66,
+        20.98
+      ],
+      [
+        364.88,
+        246.77,
+        24.24
+      ],
+      [
+        373.27,
+        261.32,
+        24.88
+      ],
+      [
+        371.02,
+        277.97,
+        25.47
+      ],
+      [
+        340.01,
+        339.98,
+        27.28
+      ],
+      [
+        326.66,
+        353.37,
+        27.59
+      ],
+      [
+        307.96,
+        356.11,
+        27.81
+      ],
+      [
+        238.88,
+        343.92,
+        27.83
+      ],
+      [
+        169.79,
+        331.73,
+        26.2
+      ],
+      [
+        161.06,
+        328.33,
+        25.86
+      ],
+      [
+        154.3,
+        321.86,
+        25.49
+      ],
+      [
+        127.21,
+        283.16,
+        23.26
+      ],
+      [
+        100.13,
+        244.46,
+        20.49
+      ],
+      [
+        88.03,
+        234.7,
+        19.49
+      ],
+      [
+        72.58,
+        232.9,
+        18.45
+      ],
+      [
+        32.58,
+        239.57,
+        15.64
+      ],
+      [
+        -7.42,
+        246.24,
+        12.75
+      ],
+      [
+        -26.38,
+        243.16,
+        11.4
+      ],
+      [
+        -39.59,
+        229.22,
+        10.07
+      ],
+      [
+        -61.55,
+        181.65,
+        6.67
+      ],
+      [
+        -83.5,
+        134.09,
+        3.78
+      ],
+      [
+        -85.75,
+        120.45,
+        3.14
+      ],
+      [
+        -80.69,
+        107.59,
+        2.54
+      ],
+      [
+        -44.61,
+        59.49,
+        0.65
+      ]
+    ],
+    "helper": null,
+    "road_w": 12.0,
+    "edge_barrier": 0.55,
+    "edge_barrier_material": "M_Stone_Plinth",
+    "narrow_w": 11.0,
+    "narrow_cp": null,
+    "cobble_cp": null,
+    "wide_cp": null,
+    "prom_cp": null,
+    "bank_cp": null,
+    "tube_cp": null,
+    "piers": [],
+    "dist_names": [
+      "Avinguda de l'Estadi",
+      "Jardins",
+      "Mirador",
+      "Cam\u00ed del Castell",
+      "Passeig de Miramar"
+    ],
+    "dist_of_pt": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "start_cp": 1,
+    "gate_cps": [
+      7,
+      15,
+      23,
+      31
+    ],
+    "arrow_cp": 2,
+    "arrow_lanes": [
+      -5.25,
+      -1.75,
+      1.75,
+      5.25
+    ],
+    "zebra": [],
+    "hairpin_cp": null,
+    "lane_lines": [
+      -3.0,
+      0.0,
+      3.0
+    ],
+    "lap_range": [
+      1300.0,
+      1800.0
+    ],
+    "rmin_m": 18.0,
+    "qa": {
+      "district_labels": [],
+      "start_label": [
+        -160.0,
+        -60.0
+      ],
+      "top_center": [
+        20.0,
+        30.0
+      ],
+      "top_scale": 1000.0,
+      "views": []
+    },
+    "wide_w": 16.0,
+    "terrain_follow": true,
+    "grade_max": 0.08
+  },
+  "layout": {
+    "out_dir": "assets_src/world/tracks/barcelona_montjuic/layout_out",
+    "seed": 20261202,
+    "lap_range": [
+      1300.0,
+      1800.0
+    ],
+    "min_cl_m": 8.5,
+    "canopy_min_m": 7.0,
+    "min_storeys": {},
+    "tunnel_district": null,
+    "districts": {
+      "0": "estadi",
+      "1": "jardins",
+      "2": "mirador",
+      "3": "castell",
+      "4": "miramar"
+    },
+    "district_names": {
+      "0": "Avinguda de l'Estadi",
+      "1": "Jardins",
+      "2": "Mirador",
+      "3": "Cam\u00ed del Castell",
+      "4": "Passeig de Miramar"
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "bld_pool": {
+      "0": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a",
+        "bld_bcn_eixample_b"
+      ],
+      "1": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a",
+        "bld_bcn_eixample_b"
+      ],
+      "2": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a",
+        "bld_bcn_eixample_b"
+      ],
+      "3": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a",
+        "bld_bcn_eixample_b"
+      ],
+      "4": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a",
+        "bld_bcn_eixample_b"
+      ]
+    },
+    "sign_box": {
+      "0": [],
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    },
+    "sign_blade": [],
+    "sign_p": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "furniture": [
+      [
+        "bcn_bench",
+        0.04,
+        2.0
+      ],
+      [
+        "bcn_bollard",
+        0.05,
+        1.2
+      ],
+      [
+        "bcn_planter",
+        0.03,
+        2.0
+      ],
+      [
+        "litter_bin",
+        0.04,
+        1.8
+      ]
+    ],
+    "lamp_asset": {},
+    "lamp_default": "lamp_led_double",
+    "lamp_skip_districts": [],
+    "lamp_step_m": [
+      30.0,
+      34.0
+    ],
+    "lamp_on_deck": false,
+    "second_row": [
+      [
+        40.0,
+        [
+          0,
+          4
+        ],
+        0.5
+      ]
+    ],
+    "second_row_districts": [
+      0,
+      4
+    ],
+    "sign_districts": [],
+    "tall_districts": [],
+    "billboard": [],
+    "billboard_count": 0,
+    "accent_count": 0,
+    "bus_district": null,
+    "bus_fracs": [],
+    "string_district": null,
+    "market_district": null,
+    "cable_district": null,
+    "guardrails": false,
+    "corner_barriers": false,
+    "apex_guess": [],
+    "no_build": [
+      {
+        "side": "right",
+        "s": [
+          260.0,
+          700.0
+        ]
+      },
+      {
+        "side": "left",
+        "s": [
+          650.0,
+          1050.0
+        ]
+      }
+    ],
+    "quay": null,
+    "tram": null,
+    "pier_lights": null,
+    "plaza": [],
+    "skylines": [],
+    "street": {
+      "lanes": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step_m": [
+          90.0,
+          130.0
+        ],
+        "width_m": [
+          7.5,
+          10.0
+        ],
+        "max_len_m": 28.0,
+        "signal_every": 0,
+        "kiosk_p": 0.5,
+        "steam_p": 0.2,
+        "barrier_p": 0.2,
+        "cables_p": 0.8,
+        "fire_escape_p": 0.0
+      },
+      "facade": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "ac": 0.4,
+        "ac_max": 2,
+        "cluster": 0.0,
+        "fire_escape": 0.0,
+        "ac_zmax": 9.0
+      },
+      "sidewalk": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step": 4,
+        "items": [
+          [
+            "street_scooter_a",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_scooter_b",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_crate_stack",
+            0.03,
+            0.8,
+            "rand"
+          ],
+          [
+            "street_newsstand",
+            0.015,
+            0.9,
+            "face"
+          ],
+          [
+            "street_hydrant",
+            0.02,
+            2.6,
+            "face"
+          ],
+          [
+            "street_trash_bags",
+            0.03,
+            0.8,
+            "rand"
+          ]
+        ]
+      }
+    }
+  }
+}

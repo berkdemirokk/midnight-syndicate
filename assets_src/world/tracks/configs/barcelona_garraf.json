@@ -1,0 +1,526 @@
+{
+  "id": "barcelona_garraf",
+  "name": "Garraf coast: cliff bends, retaining walls, sea views",
+  "road": {
+    "out_dir": "assets_src/world/tracks/barcelona_garraf/road_out",
+    "render_dir": "assets_src/world/tracks/barcelona_garraf/road_renders",
+    "cp": [
+      [
+        633.2,
+        58.9,
+        0
+      ],
+      [
+        630.3,
+        34.96,
+        0
+      ],
+      [
+        612.59,
+        18.58,
+        0
+      ],
+      [
+        533.76,
+        -14.27,
+        0
+      ],
+      [
+        519.82,
+        -17.6,
+        0
+      ],
+      [
+        505.54,
+        -16.38,
+        0
+      ],
+      [
+        437.89,
+        0.53,
+        0
+      ],
+      [
+        370.24,
+        17.44,
+        0
+      ],
+      [
+        360.02,
+        18.63,
+        0
+      ],
+      [
+        349.83,
+        17.18,
+        0
+      ],
+      [
+        269.72,
+        -5.08,
+        0
+      ],
+      [
+        189.61,
+        -27.33,
+        0
+      ],
+      [
+        179.94,
+        -28.91,
+        0
+      ],
+      [
+        170.16,
+        -28.36,
+        0
+      ],
+      [
+        94.69,
+        -15.78,
+        0
+      ],
+      [
+        19.21,
+        -3.2,
+        0
+      ],
+      [
+        2.6,
+        3.66,
+        0
+      ],
+      [
+        -9.33,
+        17.1,
+        0
+      ],
+      [
+        -48.07,
+        88.13,
+        0
+      ],
+      [
+        -52.1,
+        109.05,
+        0
+      ],
+      [
+        -43.24,
+        128.43,
+        0
+      ],
+      [
+        -7.48,
+        167.78,
+        0
+      ],
+      [
+        28.29,
+        207.12,
+        0
+      ],
+      [
+        41.42,
+        215.53,
+        0
+      ],
+      [
+        57.0,
+        216.22,
+        0
+      ],
+      [
+        134.46,
+        199.01,
+        0
+      ],
+      [
+        211.93,
+        181.79,
+        0
+      ],
+      [
+        219.99,
+        180.96,
+        0
+      ],
+      [
+        228.02,
+        182.0,
+        0
+      ],
+      [
+        289.32,
+        197.33,
+        0
+      ],
+      [
+        350.62,
+        212.66,
+        0
+      ],
+      [
+        411.93,
+        227.98,
+        0
+      ],
+      [
+        420.03,
+        229.14,
+        0
+      ],
+      [
+        428.21,
+        228.63,
+        0
+      ],
+      [
+        504.25,
+        215.96,
+        0
+      ],
+      [
+        580.3,
+        203.28,
+        0
+      ],
+      [
+        595.87,
+        195.59,
+        0
+      ],
+      [
+        604.57,
+        180.56,
+        0
+      ],
+      [
+        618.89,
+        119.73,
+        0
+      ]
+    ],
+    "helper": null,
+    "road_w": 14.0,
+    "edge_barrier": 0.55,
+    "edge_barrier_material": "M_Stone_Plinth",
+    "narrow_w": 11.0,
+    "narrow_cp": null,
+    "cobble_cp": null,
+    "wide_cp": null,
+    "prom_cp": [
+      1,
+      17
+    ],
+    "bank_cp": null,
+    "tube_cp": null,
+    "piers": [],
+    "dist_names": [
+      "Costa",
+      "Penya-segats",
+      "Cala",
+      "Tur\u00f3",
+      "Pinars"
+    ],
+    "dist_of_pt": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2
+    ],
+    "start_cp": 3,
+    "gate_cps": [
+      7,
+      15,
+      23,
+      31
+    ],
+    "arrow_cp": 2,
+    "arrow_lanes": [
+      -5.25,
+      -1.75,
+      1.75,
+      5.25
+    ],
+    "zebra": [],
+    "hairpin_cp": null,
+    "lane_lines": [
+      -3.5,
+      0.0,
+      3.5
+    ],
+    "lap_range": [
+      1500.0,
+      2100.0
+    ],
+    "rmin_m": 20.0,
+    "qa": {
+      "district_labels": [],
+      "start_label": [
+        -160.0,
+        -60.0
+      ],
+      "top_center": [
+        20.0,
+        30.0
+      ],
+      "top_scale": 1000.0,
+      "views": []
+    },
+    "wide_w": 16.0
+  },
+  "layout": {
+    "out_dir": "assets_src/world/tracks/barcelona_garraf/layout_out",
+    "seed": 20261203,
+    "lap_range": [
+      1500.0,
+      2100.0
+    ],
+    "min_cl_m": 10.0,
+    "canopy_min_m": 8.0,
+    "min_storeys": {},
+    "tunnel_district": null,
+    "districts": {
+      "0": "costa",
+      "1": "penyasegat",
+      "2": "cala",
+      "3": "turo",
+      "4": "pinar"
+    },
+    "district_names": {
+      "0": "Costa",
+      "1": "Penya-segats",
+      "2": "Cala",
+      "3": "Tur\u00f3",
+      "4": "Pinars"
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "bld_pool": {
+      "0": [
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b",
+        "bld_bcn_villa_a"
+      ],
+      "1": [
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b",
+        "bld_bcn_villa_a"
+      ],
+      "2": [
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b",
+        "bld_bcn_villa_a"
+      ],
+      "3": [
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b",
+        "bld_bcn_villa_a"
+      ],
+      "4": [
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b",
+        "bld_bcn_villa_a"
+      ]
+    },
+    "sign_box": {
+      "0": [],
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    },
+    "sign_blade": [],
+    "sign_p": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "furniture": [
+      [
+        "bcn_bench",
+        0.04,
+        2.0
+      ],
+      [
+        "bcn_bollard",
+        0.05,
+        1.2
+      ],
+      [
+        "bcn_planter",
+        0.03,
+        2.0
+      ],
+      [
+        "litter_bin",
+        0.04,
+        1.8
+      ],
+      [
+        "palm",
+        0.06,
+        2.4
+      ]
+    ],
+    "lamp_asset": {},
+    "lamp_default": "lamp_led_double",
+    "lamp_skip_districts": [],
+    "lamp_step_m": [
+      30.0,
+      34.0
+    ],
+    "lamp_on_deck": false,
+    "second_row": [],
+    "second_row_districts": [],
+    "sign_districts": [],
+    "tall_districts": [],
+    "billboard": [],
+    "billboard_count": 0,
+    "accent_count": 0,
+    "bus_district": null,
+    "bus_fracs": [],
+    "string_district": null,
+    "market_district": null,
+    "cable_district": null,
+    "guardrails": false,
+    "corner_barriers": false,
+    "apex_guess": [],
+    "no_build": [],
+    "quay": null,
+    "tram": null,
+    "pier_lights": null,
+    "plaza": [],
+    "skylines": [],
+    "street": {
+      "lanes": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step_m": [
+          90.0,
+          130.0
+        ],
+        "width_m": [
+          7.5,
+          10.0
+        ],
+        "max_len_m": 28.0,
+        "signal_every": 0,
+        "kiosk_p": 0.5,
+        "steam_p": 0.2,
+        "barrier_p": 0.2,
+        "cables_p": 0.8,
+        "fire_escape_p": 0.0
+      },
+      "facade": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "ac": 0.4,
+        "ac_max": 2,
+        "cluster": 0.0,
+        "fire_escape": 0.0,
+        "ac_zmax": 9.0
+      },
+      "sidewalk": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step": 4,
+        "items": [
+          [
+            "street_scooter_a",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_scooter_b",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_crate_stack",
+            0.03,
+            0.8,
+            "rand"
+          ],
+          [
+            "street_newsstand",
+            0.015,
+            0.9,
+            "face"
+          ],
+          [
+            "street_hydrant",
+            0.02,
+            2.6,
+            "face"
+          ],
+          [
+            "street_trash_bags",
+            0.03,
+            0.8,
+            "rand"
+          ]
+        ]
+      }
+    }
+  }
+}

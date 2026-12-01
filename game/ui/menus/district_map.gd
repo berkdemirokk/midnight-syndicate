@@ -27,7 +27,7 @@ const LEVEL_W: float = 340.0
 const NODE_R: float = 34.0
 const MILESTONE_COLS: int = 4
 ## Node centres as fractions of the map panel: the bay in the south-west, up the strait to the towers, then the crown.
-const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.24, 0.22)]  ## Galata (5): the near shore, north of the strait mouth
+const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.24, 0.22), Vector2(0.06, 0.42), Vector2(0.30, 0.36), Vector2(0.34, 0.28), Vector2(0.40, 0.18)]  ## Galata (5): the near shore, north of the strait mouth; Yildirim (6): inland west, Bayrampasa; Dolapdere (7): the valley below Taksim; Taksim (8): the ridge above it; Nisantasi (9): north-east of Taksim
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
 const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0.58, 0.34), Vector2(0.80, 0.50), Vector2(1.0, 0.58), Vector2(1.0, 0.92), Vector2(0.72, 0.74), Vector2(0.46, 0.60)]
 const LABEL_ABOVE: int = 3  ## Maslak: the route to node 4 leaves below it, so its name sits above the ring

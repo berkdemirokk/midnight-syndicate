@@ -371,7 +371,7 @@ func _build_showroom() -> void:
 	GARAGE_ROOM.build(_set, _set.floor_material, TURNTABLE_R, CAR_Y)
 
 
-## Satin black disc the car stands on (top at CAR_Y); it turns with the car. Its chrome lip and the red floor glow come
+## Satin graphite disc the car stands on (top at CAR_Y); it turns with the car. Its chrome lip and the red floor ring come
 ## from garage_showroom.gd.
 func _make_turntable() -> Node3D:
 	var root := Node3D.new()
@@ -384,12 +384,12 @@ func _make_turntable() -> Node3D:
 	cyl.radial_segments = 96
 	disc.mesh = cyl
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.02, 0.021, 0.025)
-	m.emission_enabled = true  # red-lit platform: a deep red glow in the matte top, no extra light or draw
-	m.emission = Color(0.9, 0.06, 0.04)
-	m.emission_energy_multiplier = 0.12
+	# Neutral graphite with a satin sheen: the red-glowing top filled a third of the overview frame with maroon and pulled
+	# the eye off the car (cloud lavapipe render of the garage overview, 2026-12-01). The brand red stays on the edge ring
+	# (garage_showroom.gd TurntableGlow) and the chrome lip, as on a car-maker reveal stage.
+	m.albedo_color = Color(0.032, 0.033, 0.037)
 	m.metallic = 0.0
-	m.roughness = 0.75  # matte black: any gloss mirrors the ceiling panels as a white patch in the rear views
+	m.roughness = 0.58  # satin, not gloss: a glossy top mirrors the ceiling panels as a white patch in the rear views
 	disc.material_override = m
 	disc.position.y = CAR_Y * 0.5
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

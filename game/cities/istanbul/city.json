@@ -1,0 +1,77 @@
+{
+ "schema": 1,
+ "id": "istanbul",
+ "order": 1,
+ "default": true,
+ "asset_version": "1.0.0",
+ "country": "TR",
+ "names": {
+  "en": "Istanbul",
+  "tr": "İstanbul",
+  "es": "Estambul",
+  "ca": "Istanbul"
+ },
+ "country_names": {
+  "en": "Türkiye",
+  "tr": "Türkiye",
+  "es": "Turquía",
+  "ca": "Turquia"
+ },
+ "tagline": {
+  "en": "The free career: Bosphorus, Maslak, Galata",
+  "tr": "Ücretsiz kariyer: Boğaz, Maslak, Galata"
+ },
+ "languages": [
+  "tr",
+  "en"
+ ],
+ "availability": "available",
+ "entitlement": {
+  "free": true
+ },
+ "preview": "",
+ "preview_is_capture": false,
+ "events_source": "event_catalog",
+ "tracks": [
+  {
+   "id": "neon_wharf",
+   "scene": "res://world/city_01/city_01.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Neon Wharf Loop",
+    "tr": "Neon Rıhtım Turu"
+   }
+  },
+  {
+   "id": "bogaz",
+   "scene": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Bosphorus Shore",
+    "tr": "Boğaz Sahil"
+   }
+  },
+  {
+   "id": "maslak",
+   "scene": "res://world/istanbul_maslak/istanbul_maslak.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Maslak",
+    "tr": "Maslak"
+   }
+  },
+  {
+   "id": "galata",
+   "scene": "res://world/istanbul_galata/istanbul_galata.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Karaköy – Galata",
+    "tr": "Karaköy – Galata"
+   }
+  }
+ ],
+ "career": {
+  "source": "event_catalog",
+  "districts": "DistrictCatalog"
+ }
+}

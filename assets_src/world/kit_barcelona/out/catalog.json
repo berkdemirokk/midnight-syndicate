@@ -1,0 +1,1195 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_barcelona.py",
+ "seed": 20261201,
+ "kit": "barcelona",
+ "source": "assets_src/world/kit_barcelona/build_barcelona.py",
+ "materials_file": "materials.json",
+ "buildings": [
+  {
+   "id": "bld_bcn_eixample_a",
+   "type": "bld_bcn_eixample",
+   "variant": "a",
+   "file": "bld_bcn_eixample_a.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "eixample",
+    "street_wall",
+    "shops",
+    "balconies",
+    "modernista"
+   ],
+   "storeys": 6,
+   "width": 21.6,
+   "depth": 17.91,
+   "height": 23.25,
+   "tris": {
+    "LOD0": 8832,
+    "LOD1": 684,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Metal_Grey",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Cream",
+    "M_Plaster_Ochre",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Eixample",
+    "M_WindowAtlas",
+    "M_Wood_Dark",
+    "M_Zinc_Roof"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_eixample_a_basecolor.png",
+    "textures/impostor_bld_bcn_eixample_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -8.3333,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -5.0,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      1.6667,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      5.0,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_05",
+     "position": [
+      8.3333,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Ochre 19th c. block, balustrade, right tribuna, attic",
+   "collider": {
+    "name": "bld_bcn_eixample_a-colonly",
+    "type": "box",
+    "size": [
+     21.6,
+     23.25,
+     17.91
+    ],
+    "center": [
+     0.0,
+     11.625,
+     -7.845
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_eixample_b",
+   "type": "bld_bcn_eixample",
+   "variant": "b",
+   "file": "bld_bcn_eixample_b.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "eixample",
+    "street_wall",
+    "shops",
+    "balconies",
+    "modernista"
+   ],
+   "storeys": 7,
+   "width": 23.6,
+   "depth": 19.91,
+   "height": 26.55,
+   "tris": {
+    "LOD0": 10520,
+    "LOD1": 828,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Metal_Grey",
+    "M_Plaster_Cream",
+    "M_Plaster_Sand",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Eixample",
+    "M_Trencadis",
+    "M_WindowAtlas",
+    "M_Wood_Dark",
+    "M_Zinc_Roof"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_eixample_b_basecolor.png",
+    "textures/impostor_bld_bcn_eixample_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -9.1667,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -5.5,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      -1.8333,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      5.5,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_05",
+     "position": [
+      9.1667,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Sand-stone modernista block, wavy parapet, trencadis frieze, long first balcony, left tribuna, attic",
+   "collider": {
+    "name": "bld_bcn_eixample_b-colonly",
+    "type": "box",
+    "size": [
+     23.6,
+     26.55,
+     19.91
+    ],
+    "center": [
+     0.0,
+     13.275,
+     -8.845
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_eixample_c",
+   "type": "bld_bcn_eixample",
+   "variant": "c",
+   "file": "bld_bcn_eixample_c.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "eixample",
+    "street_wall",
+    "shops",
+    "balconies",
+    "modernista"
+   ],
+   "storeys": 5,
+   "width": 17.6,
+   "depth": 15.6,
+   "height": 20.85,
+   "tris": {
+    "LOD0": 7428,
+    "LOD1": 546,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Plaster_Blush",
+    "M_Plaster_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Grey",
+    "M_WindowAtlas",
+    "M_Wood_Dark"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_eixample_c_basecolor.png",
+    "textures/impostor_bld_bcn_eixample_c_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -6.4,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -3.2,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      3.2,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      6.4,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Pale rose plain block, pediment crown, no attic",
+   "collider": {
+    "name": "bld_bcn_eixample_c-colonly",
+    "type": "box",
+    "size": [
+     17.6,
+     20.85,
+     15.6
+    ],
+    "center": [
+     0.0,
+     10.425,
+     -7.0
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_eixample_d",
+   "type": "bld_bcn_eixample",
+   "variant": "d",
+   "file": "bld_bcn_eixample_d.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "eixample",
+    "street_wall",
+    "shops",
+    "balconies",
+    "modernista"
+   ],
+   "storeys": 7,
+   "width": 25.6,
+   "depth": 18.91,
+   "height": 26.55,
+   "tris": {
+    "LOD0": 11432,
+    "LOD1": 838,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Metal_Grey",
+    "M_Plaster_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Grey",
+    "M_WindowAtlas",
+    "M_Wood_Dark",
+    "M_Zinc_Roof"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_eixample_d_basecolor.png",
+    "textures/impostor_bld_bcn_eixample_d_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -10.2857,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -6.8571,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      -3.4286,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      3.4286,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_05",
+     "position": [
+      6.8571,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_06",
+     "position": [
+      10.2857,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Grey stone block, balustrade, right tribuna, attic",
+   "collider": {
+    "name": "bld_bcn_eixample_d-colonly",
+    "type": "box",
+    "size": [
+     25.6,
+     26.55,
+     18.91
+    ],
+    "center": [
+     0.0,
+     13.275,
+     -8.345
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_xamfra_a",
+   "type": "bld_bcn_xamfra",
+   "variant": "a",
+   "file": "bld_bcn_xamfra_a.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "eixample",
+    "chamfer",
+    "corner",
+    "shops"
+   ],
+   "storeys": 5,
+   "width": 28.94,
+   "depth": 15.048,
+   "height": 25.44,
+   "tris": {
+    "LOD0": 11042,
+    "LOD1": 710,
+    "LOD2": 16
+   },
+   "materials": [
+    "M_Ceramic_Green",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Eixample",
+    "M_Trencadis",
+    "M_WindowAtlas",
+    "M_Wood_Dark"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_xamfra_a_basecolor.png",
+    "textures/impostor_bld_bcn_xamfra_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -12.3134,
+      4.0,
+      -4.1719
+     ],
+     "normal": [
+      -0.7071,
+      0.0,
+      0.7071
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -9.4849,
+      4.0,
+      -1.3435
+     ],
+     "normal": [
+      -0.7071,
+      0.0,
+      0.7071
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      -6.4,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      -3.2,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_05",
+     "position": [
+      3.2,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_06",
+     "position": [
+      6.4,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_07",
+     "position": [
+      9.4849,
+      4.0,
+      -1.3435
+     ],
+     "normal": [
+      0.7071,
+      0.0,
+      0.7071
+     ]
+    },
+    {
+     "name": "anchor_sign_08",
+     "position": [
+      12.3134,
+      4.0,
+      -4.1719
+     ],
+     "normal": [
+      0.7071,
+      0.0,
+      0.7071
+     ]
+    }
+   ],
+   "notes": "Cream chamfer corner, ceramic dome, long first balcony",
+   "collider": {
+    "name": "bld_bcn_xamfra_a-colonly",
+    "type": "box",
+    "size": [
+     28.94,
+     25.44,
+     15.048
+    ],
+    "center": [
+     0.0,
+     12.72,
+     -6.7109
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_xamfra_b",
+   "type": "bld_bcn_xamfra",
+   "variant": "b",
+   "file": "bld_bcn_xamfra_b.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "eixample",
+    "chamfer",
+    "corner",
+    "shops"
+   ],
+   "storeys": 6,
+   "width": 30.233,
+   "depth": 15.699,
+   "height": 28.74,
+   "tris": {
+    "LOD0": 11300,
+    "LOD1": 792,
+    "LOD2": 16
+   },
+   "materials": [
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Plaster_Blush",
+    "M_Plaster_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Grey",
+    "M_WindowAtlas",
+    "M_Wood_Dark",
+    "M_Zinc_Roof"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_xamfra_b_basecolor.png",
+    "textures/impostor_bld_bcn_xamfra_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -13.0482,
+      4.0,
+      -3.9068
+     ],
+     "normal": [
+      -0.7071,
+      0.0,
+      0.7071
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      -10.3965,
+      4.0,
+      -1.2551
+     ],
+     "normal": [
+      -0.7071,
+      0.0,
+      0.7071
+     ]
+    },
+    {
+     "name": "anchor_sign_03",
+     "position": [
+      -7.2,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_04",
+     "position": [
+      -3.6,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_05",
+     "position": [
+      3.6,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_06",
+     "position": [
+      7.2,
+      4.0,
+      0.1
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_07",
+     "position": [
+      10.3965,
+      4.0,
+      -1.2551
+     ],
+     "normal": [
+      0.7071,
+      0.0,
+      0.7071
+     ]
+    },
+    {
+     "name": "anchor_sign_08",
+     "position": [
+      13.0482,
+      4.0,
+      -3.9068
+     ],
+     "normal": [
+      0.7071,
+      0.0,
+      0.7071
+     ]
+    }
+   ],
+   "notes": "Pale rose chamfer corner, central tribuna, zinc dome",
+   "collider": {
+    "name": "bld_bcn_xamfra_b-colonly",
+    "type": "box",
+    "size": [
+     30.233,
+     28.74,
+     15.699
+    ],
+    "center": [
+     0.0,
+     14.37,
+     -6.7393
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_med_white_a",
+   "type": "bld_bcn_med_white",
+   "variant": "a",
+   "file": "bld_bcn_med_white_a.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "coast",
+    "whitewashed",
+    "mediterranean",
+    "garraf"
+   ],
+   "storeys": 3,
+   "width": 12.3,
+   "depth": 10.85,
+   "height": 11.82,
+   "tris": {
+    "LOD0": 1871,
+    "LOD1": 202,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Foliage",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Paint_Shutter_Blue",
+    "M_Plaster_White",
+    "M_Roof_Tile",
+    "M_Stone_Grey",
+    "M_Terracotta",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_med_white_a_basecolor.png",
+    "textures/impostor_bld_bcn_med_white_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      0.0,
+      2.95,
+      0.05
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Whitewashed 3-storey house, blue shutters, arched ground floor, terracotta hip roof",
+   "collider": {
+    "name": "bld_bcn_med_white_a-colonly",
+    "type": "box",
+    "size": [
+     12.3,
+     11.82,
+     10.85
+    ],
+    "center": [
+     0.0,
+     5.91,
+     -4.725
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_med_white_b",
+   "type": "bld_bcn_med_white",
+   "variant": "b",
+   "file": "bld_bcn_med_white_b.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "coast",
+    "whitewashed",
+    "mediterranean",
+    "garraf"
+   ],
+   "storeys": 2,
+   "width": 16.1,
+   "depth": 11.85,
+   "height": 10.3,
+   "tris": {
+    "LOD0": 1693,
+    "LOD1": 164,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Foliage",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Paint_Shutter_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_White",
+    "M_Roof_Bitumen",
+    "M_Roof_Tile",
+    "M_Terracotta",
+    "M_WindowAtlas",
+    "M_Wood_Slat",
+    "M_Zinc_Roof"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_med_white_b_basecolor.png",
+    "textures/impostor_bld_bcn_med_white_b_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -0.0,
+      3.8,
+      0.05
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Whitewashed 2-storey house, arched loggia, green shutters, roof terrace with pergola",
+   "collider": {
+    "name": "bld_bcn_med_white_b-colonly",
+    "type": "box",
+    "size": [
+     16.1,
+     10.3,
+     11.85
+    ],
+    "center": [
+     0.0,
+     5.15,
+     -5.325
+    ]
+   }
+  },
+  {
+   "id": "bld_bcn_villa_a",
+   "type": "bld_bcn_villa",
+   "variant": "a",
+   "file": "bld_bcn_villa_a.glb",
+   "district": "barcelona",
+   "tags": [
+    "barcelona",
+    "coast",
+    "villa",
+    "tower",
+    "garden_wall"
+   ],
+   "storeys": 3,
+   "width": 22.5,
+   "depth": 17.0,
+   "height": 22.0,
+   "tris": {
+    "LOD0": 5763,
+    "LOD1": 709,
+    "LOD2": 20
+   },
+   "materials": [
+    "M_Ceramic_Green",
+    "M_Foliage",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Forged",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Cream",
+    "M_Roof_Tile",
+    "M_Stone_Eixample",
+    "M_Stone_Grey",
+    "M_Terracotta",
+    "M_WindowAtlas",
+    "M_Wood_Dark"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_bcn_villa_a_basecolor.png",
+    "textures/impostor_bld_bcn_villa_a_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      0.0,
+      2.55,
+      -0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "Seaside indiano villa, 3 storeys, corner tower, columned porch with terrace balustrade, garden wall and gate",
+   "collider": {
+    "name": "bld_bcn_villa_a-colonly",
+    "type": "box",
+    "size": [
+     22.5,
+     22.0,
+     17.0
+    ],
+    "center": [
+     0.0,
+     11.0,
+     -8.18
+    ]
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "palm",
+   "category": "vegetation",
+   "file": "prop_palm.glb",
+   "size": [
+    9.016,
+    13.184,
+    9.237
+   ],
+   "tris": 832,
+   "lod1_tris": 248,
+   "lod1_file": "prop_palm_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Palm_Trunk",
+    "M_Palm_Frond",
+    "M_Palm_Dead"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Tall Washingtonia-like fan palm (original mesh), 11 m trunk with a leaning crown, 22 live fronds and a dead skirt; origin at the trunk base"
+  },
+  {
+   "id": "bcn_bench",
+   "category": "furniture",
+   "file": "prop_bcn_bench.glb",
+   "size": [
+    1.9,
+    1.02,
+    0.682
+   ],
+   "tris": 692,
+   "lod1_tris": null,
+   "lod1_file": null,
+   "collider_tris": 0,
+   "materials": [
+    "M_Wood_Slat",
+    "M_Iron_Cast"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Cast-iron and teak slat bench, 1.9 m, scrolled arms; runs along +X, seat faces -Y"
+  },
+  {
+   "id": "bcn_bollard",
+   "category": "furniture",
+   "file": "prop_bcn_bollard.glb",
+   "size": [
+    0.32,
+    0.885,
+    0.32
+   ],
+   "tris": 432,
+   "lod1_tris": null,
+   "lod1_file": null,
+   "collider_tris": 0,
+   "materials": [
+    "M_Iron_Cast"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Cast-iron bollard, 0.9 m, domed head, six ribs"
+  },
+  {
+   "id": "bcn_planter",
+   "category": "furniture",
+   "file": "prop_bcn_planter.glb",
+   "size": [
+    1.7,
+    1.31,
+    1.7
+   ],
+   "tris": 550,
+   "lod1_tris": null,
+   "lod1_file": null,
+   "collider_tris": 0,
+   "materials": [
+    "M_Panot",
+    "M_Stone_Eixample",
+    "M_Soil",
+    "M_Wood_Dark",
+    "M_Foliage"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Stone-edged planter on a 1.7 m panot pad with a shrub; origin at the pad centre"
+  },
+  {
+   "id": "stone_retaining_wall_segment",
+   "category": "circuit",
+   "file": "prop_stone_retaining_wall_segment.glb",
+   "size": [
+    12.2,
+    3.4,
+    1.22
+   ],
+   "tris": 888,
+   "lod1_tris": 266,
+   "lod1_file": "prop_stone_retaining_wall_segment_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Stone_Grey",
+    "M_Stone_Eixample",
+    "M_Soil"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "12 m dry-laid stone retaining wall, 3.2 m, battered face on -Y, five buttresses, coping, weep holes; runs along +X; earth on +Y"
+  },
+  {
+   "id": "sea_railing_segment",
+   "category": "furniture",
+   "file": "prop_sea_railing_segment.glb",
+   "size": [
+    6.06,
+    1.265,
+    0.38
+   ],
+   "tris": 1248,
+   "lod1_tris": 374,
+   "lod1_file": "prop_sea_railing_segment_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Stone_Grey",
+    "M_Iron_BlueGrey"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "6 m blue-grey coastal railing on a stone kerb, finial posts, scroll rings; runs along +X, sea side on -Y"
+  }
+ ]
+}

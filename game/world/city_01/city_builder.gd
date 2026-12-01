@@ -10,7 +10,9 @@ const FAR_LOD_UPDATE_MS: int = 100
 const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
 const BUILDING_DIR: String = "res://assets/world/kits/buildings/"
 const PROP_DIR: String = "res://assets/world/kits/props/"
-const ISTANBUL_DIR: String = "res://assets/world/kits/istanbul/"  
+const YILDIRIM_DIR: String = "res://assets/world/yildirim/kit/"  ## modular apartman kit (assets_src/world/kit_istanbul_modular)
+const ISTANBUL_DIR: String = "res://assets/world/kits/istanbul/"
+const BARCELONA_DIR: String = "res://assets/world/kits/barcelona/"  ## city pack kit (cities/barcelona): searched after the folders above
 const VEHICLE_LAYER_BIT: int = 1 << 1
 const NIGHT_SKY: Shader = preload("res://world/materials/night_sky.gdshader")
 const TRIGGER_LAYER_BIT: int = 1 << 2
@@ -61,15 +63,21 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export_group("General")
 @export var lod0_end_m: float = 45.0  ## first-row building LOD0 up to here, LOD1 to lod1_end_m, LOD2 beyond
 @export var lod1_end_m: float = 180.0
+@export var lod1_end_low_m: float = 0.0  ## > 0: lod1_end_m on the Low preset (Yildirim: the painted impostor takes over sooner); 0 = lod1_end_m everywhere
+@export var lod0_end_low_m: float = 0.0  ## > 0: lod0_end_m on the Low preset; 0 = lod0_end_m everywhere
+@export var second_row_cell_m: float = 0.0  ## > 0: back-row impostors are batched per asset and per cell this long along the lap (frustum-culled), not one MultiMesh per asset over the whole map; 0 = per asset
+@export var ground_cell_m: float = 0.0  ## > 0: the road GLB's map-sized "ground" mesh is cut into square cells this size so the frustum culls the part behind and beside the camera (Yildirim: 15k triangles drawn in every frame); 0 = one mesh
 @export var lod_fade_m: float = 4.0  ## dithered cross-fade band on every LOD and category switch
 @export var prop_lod1_begin_m: float = 60.0  ## props with a _lod1 file switch to it here
 @export var prop_furniture_end_m: float = 90.0  ## small street furniture
 @export var prop_far_end_m: float = 250.0  ## circuit, lamps, signs, overhead; bay backdrop is unlimited (0)
 @export var prop_far_end_low_m: float = 75.0  ## Low preset: lamps, signs and overhead props end here (budget 250 draws)
 @export var prop_sign_end_low_m: float = 40.0  ## Low preset: multi-surface signs are the costliest props per draw
+@export var sign_lod1_begin_low_m: float = 0.0  ## > 0: Low preset, sign props switch to their _lod1 file here instead of prop_lod1_begin_m (Yildirim: flat letters, the tube letters are 1-2k triangles a sign); 0 = off
 @export var sign_gap_m: float = 0.4  ## minimum free space between two signs on a facade
 @export var sign_overlap_height_m: float = 1.5  ## signs further apart vertically never collide
 @export var chunk_m: float = 240.0  ## road chunk length for prop MultiMeshes, merged colliders and light budget
+@export var sign_cell_m: float = 0.0  ## > 0: facade signs are grouped in cells this long along the lap instead of chunk_m ones, so a chunk of 40 signs does not draw every one at the range of its centre
 @export var light_energy_scale: float = 0.6  ## layout energies are Blender-scale; tuned in the capture
 ## Street lamp spot energy multiplier per district. Waterfront and market lamps had no visible pool at 0.6 x 14.
 @export var lamp_district_scale: Dictionary = {"neon": 1.0, "downtown": 4.0, "waterfront": 10.0, "market": 4.0, "underpass": 1.0}
@@ -218,6 +226,10 @@ func _ready() -> void:
 	var racing: Dictionary = d["racing"]
 	var lap: float = float(d["lap_length"])
 	_dress_lap = lap  # _c_index needs the lap before the dressing pass
+	if lod1_end_low_m > 0.0 and Settings.get_preset_id() == "low":
+		lod1_end_m = lod1_end_low_m
+	if lod0_end_low_m > 0.0 and Settings.get_preset_id() == "low":
+		lod0_end_m = lod0_end_low_m
 	stats ={"first_row": 0, "second_row_instances": 0, "second_row_multimeshes": 0, "prop_instances": 0,
 		"prop_multimeshes": 0, "prop_colliders": 0, "missing_props": 0, "occluders": 0, "lights": 0,
 		"lights_dropped": 0, "probes": 0, "road_surfaces": 0, "road_colliders": 0, "corridor_pushes": []}
@@ -314,6 +326,8 @@ func _build_road() -> void:
 				c.free()
 				removed += 1
 	stats["ground_colliders_removed"] = removed
+	if ground is MeshInstance3D and ground_cell_m > 0.0:
+		stats["ground_cells"] = _split_ground(ground as MeshInstance3D, ground_cell_m)
 	var colliders: int = 0
 	for n: Node in _all_nodes(road):
 		if n is StaticBody3D:
@@ -321,6 +335,84 @@ func _build_road() -> void:
 	stats["road_colliders"] = colliders
 	_geo.add_child(road)
 	_add_fall_floor()
+
+
+## Replaces the ground mesh by one MeshInstance3D per square cell of its triangles (by centroid), named ground_<x>_<z> so
+## every "ground" name rule (light budget, shadow casters) still applies. Materials, shadow and layer settings are kept.
+## Returns the number of cells.
+static func _split_ground(ground: MeshInstance3D, cell: float) -> int:
+	var src: Mesh = ground.mesh
+	if src == null:
+		return 0
+	var cells: Dictionary = {}  # Vector2i -> {surface index: PackedInt32Array of source indices}
+	for s: int in src.get_surface_count():
+		var arr: Array = src.surface_get_arrays(s)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		for t: int in range(0, idx.size() - 2, 3):
+			var c: Vector3 = (v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0
+			var key := Vector2i(floori(c.x / cell), floori(c.z / cell))
+			if not cells.has(key):
+				cells[key] = {}
+			var per: Dictionary = cells[key]
+			if not per.has(s):
+				per[s] = PackedInt32Array()
+			var tri: PackedInt32Array = per[s]
+			tri.append_array([idx[t], idx[t + 1], idx[t + 2]])
+			per[s] = tri
+	var parent: Node = ground.get_parent()
+	for key: Vector2i in cells.keys():
+		var mesh := ArrayMesh.new()
+		var mats: Array[Material] = []
+		var per: Dictionary = cells[key]
+		for s: int in per.keys():
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _sub_arrays(src.surface_get_arrays(s), per[s]))
+			mesh.surface_set_material(mesh.get_surface_count() - 1, src.surface_get_material(s))
+			mats.append(ground.get_surface_override_material(s) if s < ground.get_surface_override_material_count() else null)
+		var mi := MeshInstance3D.new()
+		mi.name = "ground_%d_%d" % [key.x, key.y]
+		mi.mesh = mesh
+		mi.transform = ground.transform
+		mi.cast_shadow = ground.cast_shadow
+		mi.visibility_range_end = cell * 2.5  # far ground cells are behind the blocks; the fog ends beyond them anyway
+		mi.layers = ground.layers
+		for i: int in mats.size():
+			if mats[i] != null:
+				mi.set_surface_override_material(i, mats[i])
+		parent.add_child(mi)
+	parent.remove_child(ground)
+	ground.free()
+	return cells.size()
+
+
+## The vertex arrays of one surface restricted to the given source indices (vertices renumbered in first-use order).
+static func _sub_arrays(arr: Array, tri: PackedInt32Array) -> Array:
+	var n: int = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var remap: Dictionary = {}
+	var order := PackedInt32Array()
+	var new_idx := PackedInt32Array()
+	new_idx.resize(tri.size())
+	for i: int in tri.size():
+		var o: int = tri[i]
+		if not remap.has(o):
+			remap[o] = order.size()
+			order.append(o)
+		new_idx[i] = remap[o]
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	for a: int in Mesh.ARRAY_MAX:
+		if a == Mesh.ARRAY_INDEX or arr[a] == null:
+			continue
+		var src: Variant = arr[a]
+		var k: int = src.size() / n  # components per vertex (4 for tangents, 1 for the vector arrays)
+		var dst: Variant = src.duplicate()
+		dst.resize(order.size() * k)
+		for j: int in order.size():
+			for q: int in k:
+				dst[j * k + q] = src[order[j] * k + q]
+		out[a] = dst
+	out[Mesh.ARRAY_INDEX] = new_idx
+	return out
 
 
 ## Catch plane far below the circuit so a car that leaves the walls falls onto something instead of forever.
@@ -349,7 +441,7 @@ func _build_buildings(inst: Array, lap: float) -> void:
 	second.name = "SecondRow"
 	_geo.add_child(first)
 	_geo.add_child(second)
-	var lod2_xfs: Dictionary = {}  # asset -> Array of building transforms
+	var lod2_xfs: Dictionary = {}  # asset (or "asset|cell" with second_row_cell_m) -> Array of building transforms
 	for v: Variant in inst:
 		var d: Dictionary = v
 		var kind: String = String(d["kind"])
@@ -358,9 +450,12 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		if kind == "building" and colliders.has(asset):
 			xf = _clear_corridor(xf, asset, float(d.get("s_offset_m", 0.0)), lap, colliders[asset])
 		if kind == "building_lod2_only":
-			if not lod2_xfs.has(asset):
-				lod2_xfs[asset] = []
-			(lod2_xfs[asset] as Array).append(xf)
+			var bucket: String = asset
+			if second_row_cell_m > 0.0:
+				bucket = "%s|%d" % [asset, int(float(d.get("s_offset_m", 0.0)) / second_row_cell_m)]
+			if not lod2_xfs.has(bucket):
+				lod2_xfs[bucket] = []
+			(lod2_xfs[bucket] as Array).append(xf)
 			continue
 		if kind != "building":
 			continue
@@ -381,8 +476,9 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		_collect_crown(d, xf)
 	_emit_far_lod(first)
 	_emit_crowns(first)
-	for asset: String in lod2_xfs.keys():
-		var arr: Array = lod2_xfs[asset]
+	for bucket: String in lod2_xfs.keys():
+		var arr: Array = lod2_xfs[bucket]
+		var asset: String = bucket.get_slice("|", 0)
 		if colliders.has(asset):
 			for xf_v: Variant in arr:
 				_solid.append(_box_entry((xf_v as Transform3D) * Transform3D(Basis(), colliders[asset]["center"] as Vector3), colliders[asset]["size"] as Vector3))
@@ -398,7 +494,7 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		for i: int in arr.size():
 			mm.set_instance_transform(i, (arr[i] as Transform3D) * rel)
 		var mmi := MultiMeshInstance3D.new()
-		mmi.name = asset + "_LOD2"
+		mmi.name = bucket.replace("|", "_LOD2_") if bucket.contains("|") else asset + "_LOD2"
 		mmi.multimesh = mm
 		second.add_child(mmi)
 		stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
@@ -719,6 +815,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 		var chunk: int = _chunk_of(float(d.get("s_offset_m", 0.0)), lap, n_chunks)
 		if _is_street_cat(cat):
 			chunk = 1000 + int(float(d.get("s_offset_m", 0.0)) / street_cell_m)  # own cells: street props are small and short-ranged
+		elif cat == "sign" and sign_cell_m > 0.0:
+			chunk = 2000 + int(float(d.get("s_offset_m", 0.0)) / sign_cell_m)
 		var key: String = "%s|%d|%s" % [file, chunk, cat]
 		if not buckets.has(key):
 			buckets[key] = {"file": file, "chunk": chunk, "cat": cat, "xfs": []}
@@ -744,6 +842,8 @@ func _emit_prop_meshes(parent: Node3D, file: String, chunk: int, cat: String, xf
 		if file.contains("sign") or file.contains("neon") or file.contains("billboard"):
 			end_m = minf(end_m, prop_sign_end_low_m)
 	var lod1_at: float = prop_lod1_begin_m
+	if cat == "sign" and sign_lod1_begin_low_m > 0.0 and Settings.get_preset_id() == "low":
+		lod1_at = sign_lod1_begin_low_m
 	var street: bool = _is_street_cat(cat)
 	if cat == "furniture":
 		end_m = prop_furniture_end_m
@@ -760,7 +860,9 @@ func _emit_prop_meshes(parent: Node3D, file: String, chunk: int, cat: String, xf
 	var base: String = "%s_%02d" % [file.get_basename(), chunk]
 	var near_end: float = lod1_at if has_lod1 else end_m
 	for m: Dictionary in near["meshes"]:
-		var mmi: MultiMeshInstance3D = _multimesh_node(m, xfs, base + "_" + String(m["name"]), 0.0, near_end)
+		# a "_keep" mesh (Yildirim sign boards) has no LOD1 copy and stays in one band to the end: it never dithers out under the LOD switch
+		var keep_end: float = end_m if String(m["name"]).ends_with("_keep") else near_end
+		var mmi: MultiMeshInstance3D = _multimesh_node(m, xfs, base + "_" + String(m["name"]), 0.0, keep_end)
 		parent.add_child(mmi)
 		if street:
 			_street_hooks(mmi, String(m["name"]), cat)
@@ -1854,13 +1956,17 @@ func _apply_time_of_day() -> void:
 # --- helpers --------------------------------------------------------------------------------
 
 static func _bld_path(asset: String) -> String:
-	var p: String = BUILDING_DIR + asset + ".glb"
-	return p if ResourceLoader.exists(p) else ISTANBUL_DIR + asset + ".glb"
+	for dir: String in [BUILDING_DIR, YILDIRIM_DIR, ISTANBUL_DIR]:  # Istanbul modular kit (PR #13) before the Barcelona pack (PR #12)
+		if ResourceLoader.exists(dir + asset + ".glb"):
+			return dir + asset + ".glb"
+	return BARCELONA_DIR + asset + ".glb"
 
 
 static func _prop_path(file: String) -> String:
-	var p: String = PROP_DIR + file
-	return p if ResourceLoader.exists(p) else ISTANBUL_DIR + file
+	for dir: String in [PROP_DIR, ISTANBUL_DIR]:
+		if ResourceLoader.exists(dir + file):
+			return dir + file
+	return BARCELONA_DIR + file
 
 
 func _scene(path: String) -> PackedScene:

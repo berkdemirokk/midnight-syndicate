@@ -1,0 +1,846 @@
+{
+  "id": "istanbul_yildirim",
+  "name": "Bayrampasa - Yildirim Mahallesi: apartment streets and Millet ridge loop",
+  "road": {
+    "out_dir": "assets_src/world/tracks/istanbul_yildirim/road_out",
+    "render_dir": "assets_src/world/tracks/istanbul_yildirim/road_renders",
+    "cp": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        -26,
+        6,
+        -0.3
+      ],
+      [
+        -51,
+        12,
+        -0.5
+      ],
+      [
+        -74,
+        16,
+        -0.8
+      ],
+      [
+        -97,
+        21,
+        -0.9
+      ],
+      [
+        -120,
+        25,
+        -1.1
+      ],
+      [
+        -143,
+        30,
+        -1.2
+      ],
+      [
+        -166,
+        34,
+        -1.4
+      ],
+      [
+        -189,
+        40,
+        -1.5
+      ],
+      [
+        -213,
+        45,
+        -1.6
+      ],
+      [
+        -236,
+        51,
+        -1.7
+      ],
+      [
+        -262,
+        66,
+        -1.9
+      ],
+      [
+        -289,
+        80,
+        -2.0
+      ],
+      [
+        -304,
+        97,
+        -2.1
+      ],
+      [
+        -319,
+        115,
+        -2.2
+      ],
+      [
+        -334,
+        132,
+        -2.4
+      ],
+      [
+        -352,
+        152,
+        -1.6
+      ],
+      [
+        -371,
+        172,
+        -0.8
+      ],
+      [
+        -390,
+        193,
+        0.1
+      ],
+      [
+        -408,
+        213,
+        0.9
+      ],
+      [
+        -418,
+        240,
+        1.7
+      ],
+      [
+        -429,
+        267,
+        2.5
+      ],
+      [
+        -439,
+        294,
+        3.2
+      ],
+      [
+        -433,
+        322,
+        3.9
+      ],
+      [
+        -428,
+        351,
+        4.6
+      ],
+      [
+        -422,
+        379,
+        5.9
+      ],
+      [
+        -406,
+        393,
+        7.2
+      ],
+      [
+        -391,
+        407,
+        8.4
+      ],
+      [
+        -375,
+        421,
+        9.7
+      ],
+      [
+        -364,
+        443,
+        11.0
+      ],
+      [
+        -354,
+        464,
+        12.2
+      ],
+      [
+        -340.1,
+        479.5,
+        12.8
+      ],
+      [
+        -318,
+        477,
+        13.9
+      ],
+      [
+        -299,
+        465,
+        14.5
+      ],
+      [
+        -279,
+        452,
+        15.1
+      ],
+      [
+        -260,
+        440,
+        15.6
+      ],
+      [
+        -236,
+        424,
+        16.2
+      ],
+      [
+        -213,
+        409,
+        16.8
+      ],
+      [
+        -189,
+        396,
+        17.4
+      ],
+      [
+        -166,
+        382,
+        17.1
+      ],
+      [
+        -142,
+        369,
+        16.7
+      ],
+      [
+        -121,
+        357,
+        16.4
+      ],
+      [
+        -99,
+        346,
+        15.5
+      ],
+      [
+        -78,
+        334,
+        14.7
+      ],
+      [
+        -55,
+        320,
+        13.8
+      ],
+      [
+        -31,
+        305,
+        13.0
+      ],
+      [
+        -8,
+        291,
+        12.1
+      ],
+      [
+        16,
+        277,
+        11.3
+      ],
+      [
+        39,
+        263,
+        10.4
+      ],
+      [
+        63,
+        249,
+        9.5
+      ],
+      [
+        83,
+        237,
+        8.6
+      ],
+      [
+        104,
+        225,
+        7.4
+      ],
+      [
+        124,
+        213,
+        6.1
+      ],
+      [
+        146,
+        193,
+        4.9
+      ],
+      [
+        158.8,
+        173.4,
+        4.0
+      ],
+      [
+        149,
+        155,
+        3.1
+      ],
+      [
+        132,
+        137,
+        2.2
+      ],
+      [
+        114,
+        119,
+        2.1
+      ],
+      [
+        96,
+        101,
+        1.9
+      ],
+      [
+        80,
+        85,
+        1.7
+      ],
+      [
+        65,
+        68,
+        1.4
+      ],
+      [
+        50,
+        52,
+        1.1
+      ],
+      [
+        34,
+        36,
+        0.8
+      ],
+      [
+        17,
+        18,
+        0.5
+      ]
+    ],
+    "helper": null,
+    "road_w": 9.5,
+    "edge_barrier": 0.5,
+    "edge_barrier_material": null,
+    "narrow_w": 9.5,
+    "narrow_cp": null,
+    "cobble_cp": null,
+    "wide_cp": null,
+    "prom_cp": null,
+    "bank_cp": null,
+    "tube_cp": null,
+    "piers": [],
+    "dist_names": [
+      "Sehit Kamil Balkan Caddesi",
+      "Sehit Sadullah Balkan Sokagi",
+      "Millet Caddesi",
+      "Ali Fuat Basgil Caddesi"
+    ],
+    "dist_of_pt": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "start_cp": 60,
+    "gate_cps": [
+      12,
+      31,
+      43,
+      54
+    ],
+    "arrow_cp": 1,
+    "arrow_lanes": [
+      -2.4,
+      2.4
+    ],
+    "zebra": [
+      [
+        6,
+        5.0
+      ],
+      [
+        40,
+        8.0
+      ],
+      [
+        52,
+        6.0
+      ],
+      [
+        62,
+        10.0
+      ]
+    ],
+    "hairpin_cp": [
+      29,
+      33
+    ],
+    "lane_lines": [
+      0.0
+    ],
+    "lap_range": [
+      1500.0,
+      1750.0
+    ],
+    "rmin_m": 9.0,
+    "qa": {
+      "district_labels": [],
+      "start_label": [
+        0.0,
+        0.0
+      ],
+      "top_center": [
+        -170.0,
+        220.0
+      ],
+      "top_scale": 700.0,
+      "views": []
+    },
+    "terrain_follow": true
+  },
+  "layout": {
+    "out_dir": "assets_src/world/tracks/istanbul_yildirim/layout_out",
+    "seed": 20261201,
+    "lap_range": [
+      1500.0,
+      1750.0
+    ],
+    "min_cl_m": 8.3,
+    "canopy_min_m": 6.2,
+    "min_storeys": {},
+    "tunnel_district": null,
+    "districts": {
+      "0": "balkan",
+      "1": "sadullah",
+      "2": "millet",
+      "3": "basgil"
+    },
+    "district_names": {
+      "0": "Sehit Kamil Balkan Caddesi",
+      "1": "Sehit Sadullah Balkan Sokagi",
+      "2": "Millet Caddesi",
+      "3": "Ali Fuat Basgil Caddesi"
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_istanbul_modular/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_istanbul/out/catalog.json",
+      "assets_src/world/tracks/istanbul_maslak/props_out/catalog.json",
+      "assets_src/world/tracks/istanbul_bogaz/props_out/catalog.json",
+      "assets_src/world/tracks/istanbul_yildirim/props_out/catalog.json",
+      "assets_src/world/kit_signs_owner/out/catalog.json"
+    ],
+    "bld_pool": {
+      "0": [
+        "bld_apt_a1",
+        "bld_apt_b1",
+        "bld_apt_c1",
+        "bld_apt_d1",
+        "bld_apt_e1",
+        "bld_apt_a2",
+        "bld_apt_b2",
+        "bld_apt_c2",
+        "bld_apt_d2",
+        "bld_apt_e2"
+      ],
+      "1": [
+        "bld_apt_c1",
+        "bld_apt_a2",
+        "bld_apt_e1",
+        "bld_apt_b2",
+        "bld_apt_d1",
+        "bld_apt_c2",
+        "bld_apt_a1"
+      ],
+      "2": [
+        "bld_apt_b2",
+        "bld_apt_d2",
+        "bld_apt_a1",
+        "bld_apt_e2",
+        "bld_apt_c1",
+        "bld_apt_b1",
+        "bld_apt_d1",
+        "bld_apt_a2",
+        "bld_apt_c2",
+        "bld_apt_e1"
+      ],
+      "3": [
+        "bld_apt_d1",
+        "bld_apt_e2",
+        "bld_apt_b1",
+        "bld_apt_a2",
+        "bld_apt_c2",
+        "bld_apt_d2",
+        "bld_apt_e1",
+        "bld_apt_a1"
+      ]
+    },
+    "sign_box": {
+      "0": [
+        "sign_box_firin_kara_simit_8m",
+        "sign_box_cumba_cay_ocagi_8m",
+        "sign_box_kir_kahvesi_yildiz_8m",
+        "sign_box_bakkal_gulizar_4m",
+        "sign_box_manav_taze_dal_4m",
+        "sign_box_hirdavat_cekic_4m",
+        "sign_box_tamirci_yilmaz_usta_8m",
+        "sign_box_pide_salonu_ocak_8m"
+      ],
+      "1": [
+        "sign_box_firin_kara_simit_8m",
+        "sign_box_cumba_cay_ocagi_8m",
+        "sign_box_kir_kahvesi_yildiz_8m",
+        "sign_box_bakkal_gulizar_4m",
+        "sign_box_manav_taze_dal_4m",
+        "sign_box_hirdavat_cekic_4m",
+        "sign_box_tamirci_yilmaz_usta_8m",
+        "sign_box_pide_salonu_ocak_8m"
+      ],
+      "2": [
+        "sign_box_firin_kara_simit_8m",
+        "sign_box_cumba_cay_ocagi_8m",
+        "sign_box_kir_kahvesi_yildiz_8m",
+        "sign_box_bakkal_gulizar_4m",
+        "sign_box_manav_taze_dal_4m",
+        "sign_box_hirdavat_cekic_4m",
+        "sign_box_tamirci_yilmaz_usta_8m",
+        "sign_box_pide_salonu_ocak_8m"
+      ],
+      "3": [
+        "sign_box_firin_kara_simit_8m",
+        "sign_box_cumba_cay_ocagi_8m",
+        "sign_box_kir_kahvesi_yildiz_8m",
+        "sign_box_bakkal_gulizar_4m",
+        "sign_box_manav_taze_dal_4m",
+        "sign_box_hirdavat_cekic_4m",
+        "sign_box_tamirci_yilmaz_usta_8m",
+        "sign_box_pide_salonu_ocak_8m"
+      ]
+    },
+    "sign_blade": [
+      "sign_blade_eczane_sefa",
+      "sign_blade_berber_sinan_abi",
+      "sign_blade_kuafor_nergis",
+      "sign_blade_terzi_hatice"
+    ],
+    "sign_p": {
+      "0": 0.8,
+      "1": 0.7,
+      "2": 0.9,
+      "3": 0.8
+    },
+    "furniture": [
+      [
+        "bench",
+        0.012,
+        2.0
+      ],
+      [
+        "litter_bin",
+        0.05,
+        1.6
+      ],
+      [
+        "planter_shrub",
+        0.02,
+        1.8
+      ],
+      [
+        "newspaper_box",
+        0.01,
+        2.0
+      ],
+      [
+        "fire_hydrant",
+        0.012,
+        2.4
+      ]
+    ],
+    "lamp_asset": {},
+    "lamp_default": "promenade_lamp",
+    "lamp_skip_districts": [],
+    "lamp_step_m": [
+      28.0,
+      34.0
+    ],
+    "lamp_on_deck": true,
+    "second_row": [
+      [
+        28.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        0.9
+      ],
+      [
+        56.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        0.8
+      ]
+    ],
+    "second_row_districts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "sign_districts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tall_districts": [],
+    "billboard": [
+      "sign_billboard_lale_plaza_12x5"
+    ],
+    "billboard_count": 0,
+    "accent_count": 0,
+    "bus_district": null,
+    "bus_fracs": [],
+    "string_district": null,
+    "market_district": null,
+    "cable_district": null,
+    "guardrails": false,
+    "corner_barriers": false,
+    "apex_guess": [],
+    "no_build": [],
+    "plaza": [],
+    "skylines": [],
+    "street": {
+      "lanes": {
+        "districts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "step_m": [
+          70.0,
+          110.0
+        ],
+        "width_m": [
+          5.0,
+          7.0
+        ],
+        "max_len_m": 26.0,
+        "signal_every": 0,
+        "kiosk_p": 0.5,
+        "steam_p": 0.2,
+        "barrier_p": 0.2,
+        "cables_p": 0.8,
+        "fire_escape_p": 0.0
+      },
+      "facade": {
+        "districts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ac": 0.25,
+        "ac_max": 1,
+        "cluster": 0.0,
+        "fire_escape": 0.0,
+        "ac_zmax": 14.0
+      },
+      "sidewalk": {
+        "districts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "step": 4,
+        "items": [
+          [
+            "street_scooter_a",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_scooter_b",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_crate_stack",
+            0.03,
+            0.8,
+            "rand"
+          ],
+          [
+            "street_newsstand",
+            0.015,
+            0.9,
+            "face"
+          ],
+          [
+            "street_hydrant",
+            0.02,
+            2.6,
+            "face"
+          ],
+          [
+            "street_trash_bags",
+            0.03,
+            0.8,
+            "rand"
+          ]
+        ]
+      }
+    },
+    "racing_line_max_shift_m": 1.6,
+    "fixed_buildings": [
+      {
+        "bid": "bld_apt_e2",
+        "side": "left",
+        "s": 300.0,
+        "sign": "sign_shato",
+        "anchor": "anchor_shato"
+      }
+    ],
+    "sign_fit": {
+      "fascia_z": 3.22,
+      "max_scale": 0.75,
+      "bays": {
+        "bld_apt_a1": {
+          "gh": 3.9,
+          "free": [
+            7.85
+          ]
+        },
+        "bld_apt_a2": {
+          "gh": 4.1,
+          "free": [
+            8.45
+          ]
+        },
+        "bld_apt_b1": {
+          "gh": 3.8,
+          "free": [
+            3.35
+          ]
+        },
+        "bld_apt_b2": {
+          "gh": 4.0,
+          "free": [
+            9.25
+          ]
+        },
+        "bld_apt_c1": {
+          "gh": 3.7,
+          "free": [
+            8.85
+          ]
+        },
+        "bld_apt_c2": {
+          "gh": 3.7,
+          "free": [
+            7.45
+          ]
+        },
+        "bld_apt_d1": {
+          "gh": 3.9,
+          "free": [
+            6.05
+          ]
+        },
+        "bld_apt_d2": {
+          "gh": 3.9,
+          "free": [
+            3.55,
+            3.55
+          ]
+        },
+        "bld_apt_e1": {
+          "gh": 4.2,
+          "free": [
+            4.85,
+            4.85
+          ]
+        }
+      }
+    }
+  }
+}

@@ -54,9 +54,9 @@ func _old_save(owned: Array, paid_milestones: Array) -> Dictionary:
 
 
 func test_galata_is_a_district_with_its_own_races() -> void:
-	check(DistrictCatalog.count() == 5 and DistrictCatalog.MAIN_DISTRICTS == 4, "five districts, four of them career chapters")
+	check(DistrictCatalog.count() == 9 and DistrictCatalog.MAIN_DISTRICTS == 4, "nine districts, four of them career chapters")
 	check(DistrictCatalog.boss_id(GALATA) == BOSS and EventCatalog.is_boss(BOSS) and not EventCatalog.is_open(BOSS), "the boss race is a locked boss event")
-	check(EventCatalog.index_of(BOSS) == EventCatalog.count() - 1, "the boss race is appended last: no older event moves")
+	check(EventCatalog.index_of(BOSS) == 48 and EventCatalog.id_at(49) == "yildirim_simit", "the boss race stays at index 48, only the Yildirim rows come after it: no older event moves")
 	var q: Array[String] = DistrictCatalog.qualifiers(GALATA)
 	check(q == (["galata_sprint", "galata_circuit", "galata_night"] as Array[String]), "its qualifiers are the three Galata races, got %s" % str(q))
 	for ev: String in q + ([BOSS] as Array[String]):
@@ -128,12 +128,14 @@ func test_rule_the_city_counts_five_districts() -> void:
 	for it: Dictionary in DistrictCatalog.MILESTONES:
 		if it["id"] == "district_all":
 			m = it
-	check(DistrictCatalog.milestone_progress(m) == ([0, 5] as Array[int]), "a new profile: 0 of 5, got %s" % str(DistrictCatalog.milestone_progress(m)))
+	check(DistrictCatalog.milestone_progress(m) == ([0, 9] as Array[int]), "a new profile: 0 of 9, got %s" % str(DistrictCatalog.milestone_progress(m)))
 	var four: Dictionary = GameState.profile.duplicate(true)
 	four["owned_districts"] = [1, 2, 3, 4]
-	check(not DistrictCatalog.milestones_due(four).has("district_all"), "four of five districts do not rule the city on a new save")
+	check(not DistrictCatalog.milestones_due(four).has("district_all"), "four of nine districts do not rule the city on a new save")
 	four["owned_districts"] = [1, 2, 3, 4, 5]
-	check(DistrictCatalog.milestones_due(four).has("district_all"), "five do")
+	check(not DistrictCatalog.milestones_due(four).has("district_all"), "five of nine do not either")
+	four["owned_districts"] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+	check(DistrictCatalog.milestones_due(four).has("district_all"), "nine do")
 	_end()
 
 
