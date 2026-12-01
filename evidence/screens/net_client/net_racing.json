@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.999,
+  "luma_min": 0.0,
+  "name": "net_racing",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 377,
+    "draw_calls_min": 231,
+    "driver": "vulkan",
+    "fps": 27.444,
+    "frame_ms_avg": 36.438,
+    "frame_ms_p95": 46.562,
+    "frame_ms_p99": 176.156,
+    "frames": 60,
+    "objects": 17731,
+    "os": "Windows",
+    "primitives": 336503,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 898.284,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ad60ef1d4415e1717/evidence/screens/net_client/net_racing.png",
+  "preset": "high",
+  "scenario": "net_client"
+}

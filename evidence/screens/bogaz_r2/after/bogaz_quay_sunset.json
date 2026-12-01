@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.977,
+  "luma_min": 0.0,
+  "name": "bogaz_quay_sunset",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 205,
+    "draw_calls_min": 201,
+    "driver": "vulkan",
+    "fps": 601.335,
+    "frame_ms_avg": 1.663,
+    "frame_ms_p95": 1.917,
+    "frame_ms_p99": 1.99,
+    "frames": 60,
+    "objects": 205,
+    "os": "Windows",
+    "primitives": 285678,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 716.896,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-3/evidence/screens/bogaz_landmarks/bogaz_quay_sunset.png",
+  "preset": "high",
+  "scenario": "bogaz_landmarks"
+}

@@ -1,0 +1,276 @@
+{
+ "car_id": "bosfor_vali",
+ "source": "assets_src/third_party/sketchfab_ccby/sedan/sedan-normalised.glb",
+ "lod0": {
+  "tris": 70059,
+  "tris_by_node": {
+   "body": 37997,
+   "brake_FL": 807,
+   "brake_FR": 813,
+   "brake_RL": 654,
+   "brake_RR": 654,
+   "col_body": 90,
+   "exhaust": 398,
+   "glass": 796,
+   "interior": 2998,
+   "lights_front": 2240,
+   "lights_rear": 2000,
+   "plate_rear": 2,
+   "trim": 9000,
+   "underbody": 1498,
+   "wheel_FL": 2528,
+   "wheel_FR": 2528,
+   "wheel_RL": 2528,
+   "wheel_RR": 2528
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_Lens",
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 22,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_Lens",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 12,
+  "box": [
+   [
+    -1.052546501159668,
+    -2.369133472442627,
+    0.0
+   ],
+   [
+    1.0523183345794678,
+    2.608612537384033,
+    1.498944640159607
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 2
+ },
+ "lod1": {
+  "tris": 21178,
+  "tris_by_node": {
+   "body": 11001,
+   "col_body": 90,
+   "glass": 796,
+   "interior": 1200,
+   "lights_front": 499,
+   "lights_rear": 499,
+   "trim": 3001,
+   "underbody": 1496,
+   "wheel_FL": 649,
+   "wheel_FR": 649,
+   "wheel_RL": 649,
+   "wheel_RR": 649
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 15,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.051888108253479,
+    -2.368537664413452,
+    -0.0043250322341918945
+   ],
+   [
+    1.0516600608825684,
+    2.607947826385498,
+    1.4992117881774902
+   ]
+  ],
+  "stray_verts_moved": {
+   "interior": 2
+  },
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 6261,
+  "tris_by_node": {
+   "body": 2599,
+   "col_body": 90,
+   "glass": 399,
+   "lights_front": 99,
+   "lights_rear": 99,
+   "trim": 600,
+   "underbody": 1496,
+   "wheel_FL": 219,
+   "wheel_FR": 220,
+   "wheel_RL": 220,
+   "wheel_RR": 220
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "lights_front": [
+    "M_Lens",
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 11,
+  "materials": [
+   "M_Glass",
+   "M_Lens",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 7,
+  "box": [
+   [
+    -1.0466806888580322,
+    -2.3775157928466797,
+    -0.0043250322341918945
+   ],
+   [
+    1.047318696975708,
+    2.6036181449890137,
+    1.4971458911895752
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ }
+}

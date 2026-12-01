@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bench_day_gameplay_kestrel_apex",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 334,
+    "draw_calls_min": 321,
+    "driver": "vulkan",
+    "fps": 226.567,
+    "frame_ms_avg": 4.414,
+    "frame_ms_p95": 5.898,
+    "frame_ms_p99": 7.103,
+    "frames": 60,
+    "objects": 17576,
+    "os": "Windows",
+    "primitives": 307191,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 891.55,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/ortakoy_benchmark/bench_day_gameplay_kestrel_apex.png",
+  "preset": "high",
+  "scenario": "ortakoy_benchmark"
+}

@@ -1,0 +1,28 @@
+{
+  "source": "assets_src/third_party/khronos_carconcept/CarConcept.glb",
+  "out": "assets_src/third_party/khronos_carconcept/car-concept-normalised.glb",
+  "nose": "-Y",
+  "wheels": {
+    "Wheel_FL": [
+      "WheelFrontL"
+    ],
+    "Wheel_FR": [
+      "WheelFrontR"
+    ],
+    "Wheel_RL": [
+      "WheelRearL"
+    ],
+    "Wheel_RR": [
+      "WheelRearR"
+    ]
+  },
+  "axle_materials": [
+    "Tireside",
+    "Tiretread"
+  ],
+  "decimate_objects": {
+    "WindshieldWipers": 0.12,
+    "BrakePad": 0.3,
+    "Rim": 0.4
+  }
+}

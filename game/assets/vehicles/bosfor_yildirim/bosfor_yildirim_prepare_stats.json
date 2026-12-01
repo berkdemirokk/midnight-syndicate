@@ -1,0 +1,264 @@
+{
+ "car_id": "bosfor_yildirim",
+ "source": "assets_src/third_party/vinish_cars/hypercar.glb",
+ "lod0": {
+  "tris": 89123,
+  "tris_by_node": {
+   "body": 24701,
+   "brake_FL": 2277,
+   "brake_FR": 2277,
+   "brake_RL": 2215,
+   "brake_RR": 2215,
+   "col_body": 90,
+   "exhaust": 3864,
+   "glass": 4046,
+   "interior": 7786,
+   "lights_front": 788,
+   "lights_rear": 752,
+   "plate_rear": 2,
+   "trim": 17365,
+   "underbody": 1750,
+   "wheel_FL": 4749,
+   "wheel_FR": 4749,
+   "wheel_RL": 4749,
+   "wheel_RR": 4748
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_Lens",
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Carbon",
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 23,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Carbon",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_Lens",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 13,
+  "box": [
+   [
+    -1.072460651397705,
+    -2.2410261631011963,
+    0.0002213120460510254
+   ],
+   [
+    1.072460651397705,
+    2.2144999504089355,
+    1.1125156879425049
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 2
+ },
+ "lod1": {
+  "tris": 23436,
+  "tris_by_node": {
+   "body": 6175,
+   "col_body": 90,
+   "glass": 808,
+   "interior": 3894,
+   "lights_front": 482,
+   "lights_rear": 376,
+   "trim": 7817,
+   "wheel_FL": 949,
+   "wheel_FR": 949,
+   "wheel_RL": 948,
+   "wheel_RR": 948
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 14,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.0693929195404053,
+    -2.242947816848755,
+    -0.0015407800674438477
+   ],
+   [
+    1.0693929195404053,
+    2.215501546859741,
+    1.1110756397247314
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 6614,
+  "tris_by_node": {
+   "body": 2441,
+   "col_body": 90,
+   "glass": 403,
+   "lights_rear": 90,
+   "trim": 1783,
+   "wheel_FL": 452,
+   "wheel_FR": 452,
+   "wheel_RL": 451,
+   "wheel_RR": 452
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 8,
+  "materials": [
+   "M_Glass",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 5,
+  "box": [
+   [
+    -1.087196707725525,
+    -2.2627179622650146,
+    -0.010085761547088623
+   ],
+   [
+    1.087196707725525,
+    2.216794490814209,
+    1.1180355548858643
+   ]
+  ],
+  "stray_verts_moved": {
+   "body": 6,
+   "trim": 40
+  },
+  "tail_pipes": 0
+ }
+}

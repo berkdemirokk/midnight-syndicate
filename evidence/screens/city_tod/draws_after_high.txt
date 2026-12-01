@@ -1,0 +1,51 @@
+
+
+tod_tracks: COUNTS city/day draws=259 prims=320689
+
+
+
+tod_tracks: COUNTS city/sunset draws=268 prims=318143
+
+
+TIMEOUT city:night
+
+tod_tracks: COUNTS city/night draws=272 prims=321009
+
+
+
+tod_tracks: COUNTS maslak/day draws=211 prims=258520
+
+
+
+tod_tracks: COUNTS maslak/sunset draws=220 prims=255924
+
+
+
+tod_tracks: COUNTS maslak/night draws=225 prims=260890
+
+
+
+tod_tracks: COUNTS bogaz/day draws=229 prims=293773
+
+
+
+tod_tracks: COUNTS bogaz/sunset draws=243 prims=288777
+
+
+
+tod_tracks: COUNTS bogaz/night draws=247 prims=292417
+
+
+
+tod_tracks: COUNTS galata/day draws=254 prims=307446
+
+
+
+tod_tracks: COUNTS galata/sunset draws=261 prims=305502
+
+
+
+tod_tracks: COUNTS galata/night draws=265 prims=308154
+
+
+DONE

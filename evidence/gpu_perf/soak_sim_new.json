@@ -1,0 +1,298 @@
+{
+  "car": "noctra_sable",
+  "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+  "flags": {
+    "nodes": {
+      "first": 25.0,
+      "flag_monotonic_growth": false,
+      "growth": 0.0,
+      "last": 25.0,
+      "non_decreasing": true
+    },
+    "objects": {
+      "first": 2230.0,
+      "flag_monotonic_growth": true,
+      "growth": 99.0,
+      "last": 2329.0,
+      "non_decreasing": true
+    },
+    "orphan_nodes": {
+      "first": 0.0,
+      "flag_monotonic_growth": false,
+      "growth": 0.0,
+      "last": 0.0,
+      "non_decreasing": true
+    },
+    "resources": {
+      "first": 336.0,
+      "flag_monotonic_growth": true,
+      "growth": 2.0,
+      "last": 338.0,
+      "non_decreasing": true
+    },
+    "static_mb": {
+      "first": 216.15,
+      "flag_monotonic_growth": true,
+      "growth": 54.72,
+      "last": 270.87,
+      "non_decreasing": true
+    }
+  },
+  "godot": "4.7.2-stable (official)",
+  "grid": 6,
+  "laps": 2,
+  "machine": "Windows 11 dev PC, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2. Desktop numbers, not a phone.",
+  "mode": "sim",
+  "races": [
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2230,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 216.15,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 10975,
+        "orphan_nodes": 0,
+        "resources": 1498,
+        "static_mb": 340.35,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 15,
+        "objects": 1695,
+        "orphan_nodes": 0,
+        "resources": 142,
+        "static_mb": 80.43,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.07,
+      "tag": "sim_01",
+      "ticks": 6747,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2256,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 223.92,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 10988,
+        "orphan_nodes": 0,
+        "resources": 1498,
+        "static_mb": 347.97,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2231,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 216.15,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.07,
+      "tag": "sim_02",
+      "ticks": 6746,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2267,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 231.5,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 11008,
+        "orphan_nodes": 0,
+        "resources": 1498,
+        "static_mb": 355.65,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2257,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 223.93,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 107.13,
+      "tag": "sim_03",
+      "ticks": 6690,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2278,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 239.14,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 11010,
+        "orphan_nodes": 0,
+        "resources": 1498,
+        "static_mb": 363.2,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2268,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 231.51,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.08,
+      "tag": "sim_04",
+      "ticks": 6747,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2281,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 246.64,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 11031,
+        "orphan_nodes": 0,
+        "resources": 1498,
+        "static_mb": 370.9,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2279,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 239.14,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.1,
+      "tag": "sim_05",
+      "ticks": 6748,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2293,
+        "orphan_nodes": 0,
+        "resources": 338,
+        "static_mb": 255.48,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 11045,
+        "orphan_nodes": 0,
+        "resources": 1500,
+        "static_mb": 379.76,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2282,
+        "orphan_nodes": 0,
+        "resources": 336,
+        "static_mb": 246.64,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.08,
+      "tag": "sim_06",
+      "ticks": 6747,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2318,
+        "orphan_nodes": 0,
+        "resources": 338,
+        "static_mb": 263.24,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 11055,
+        "orphan_nodes": 0,
+        "resources": 1500,
+        "static_mb": 387.35,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2294,
+        "orphan_nodes": 0,
+        "resources": 338,
+        "static_mb": 255.48,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.07,
+      "tag": "sim_07",
+      "ticks": 6746,
+      "timed_out": false
+    },
+    {
+      "after_free": {
+        "nodes": 25,
+        "objects": 2329,
+        "orphan_nodes": 0,
+        "resources": 338,
+        "static_mb": 270.87,
+        "video_mem_mb": 0.0
+      },
+      "at_finish": {
+        "nodes": 4525,
+        "objects": 11065,
+        "orphan_nodes": 0,
+        "resources": 1500,
+        "static_mb": 394.98,
+        "video_mem_mb": 0.0
+      },
+      "before": {
+        "nodes": 25,
+        "objects": 2319,
+        "orphan_nodes": 0,
+        "resources": 338,
+        "static_mb": 263.24,
+        "video_mem_mb": 0.0
+      },
+      "player_position": 3,
+      "race_time_s": 108.07,
+      "tag": "sim_08",
+      "ticks": 6746,
+      "timed_out": false
+    }
+  ],
+  "time_of_day": "night",
+  "track": "istanbul_bogaz.tscn"
+}

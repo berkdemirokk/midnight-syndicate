@@ -1,0 +1,26 @@
+{
+  "name": "neon_strip_low_300f",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 163,
+    "draw_calls_min": 163,
+    "driver": "vulkan",
+    "fps": 1172.732,
+    "frame_ms_avg": 0.853,
+    "frame_ms_p95": 1.638,
+    "frame_ms_p99": 2.577,
+    "frames": 300,
+    "objects": 163,
+    "os": "Windows",
+    "primitives": 127476,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 442.344,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "low",
+  "scenario": "city_presets"
+}

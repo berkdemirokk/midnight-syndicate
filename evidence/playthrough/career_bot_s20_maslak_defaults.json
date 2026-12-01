@@ -1,0 +1,131 @@
+{
+ "blocked": [],
+ "cars_owned": 2,
+ "cash": 2861284,
+ "defences": 0,
+ "districts": [],
+ "errors": 0,
+ "level": 2,
+ "rep": 20043,
+ "rows": [
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2861284,
+   "districts": [],
+   "event": "maslak_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 6681,
+   "lane_rms_m": {
+    "Ardore Rombo": 0.9,
+    "Ardore Vampa": 0.85,
+    "Ardore Vortice": 1.01,
+    "Ashcombe Calder": 0.96,
+    "Ashcombe Kelham": 1.08,
+    "Vossberg Funkel GT": 0.75
+   },
+   "level": 2,
+   "mode": "race",
+   "n": 1,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 20043,
+   "resets": 0,
+   "results": [
+    [
+     "Kerem",
+     1,
+     100.75,
+     false
+    ],
+    [
+     "Deniz",
+     2,
+     104.07,
+     false
+    ],
+    [
+     "Aras",
+     3,
+     104.8,
+     false
+    ],
+    [
+     "Nova Rike",
+     4,
+     105.28,
+     true
+    ],
+    [
+     "Baran",
+     5,
+     105.68,
+     false
+    ],
+    [
+     "Selim",
+     6,
+     106.82,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     352,
+     0.98,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.97,
+     0.08
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.96,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 105.28,
+   "traffic_hits": -1,
+   "why": "listed"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 1
+}

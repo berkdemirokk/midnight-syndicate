@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.973,
+  "luma_min": 0.001,
+  "name": "front_tr",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 239,
+    "draw_calls_min": 239,
+    "driver": "vulkan",
+    "fps": 772.36,
+    "frame_ms_avg": 1.295,
+    "frame_ms_p95": 1.319,
+    "frame_ms_p99": 1.347,
+    "frames": 60,
+    "objects": 639,
+    "os": "Windows",
+    "primitives": 185683,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 531.824,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/garage/front_tr.png",
+  "preset": "high",
+  "scenario": "garage"
+}

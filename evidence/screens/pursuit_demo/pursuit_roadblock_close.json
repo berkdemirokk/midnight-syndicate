@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "pursuit_roadblock_close",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 452,
+    "draw_calls_min": 327,
+    "driver": "vulkan",
+    "fps": 142.153,
+    "frame_ms_avg": 7.035,
+    "frame_ms_p95": 10.152,
+    "frame_ms_p99": 11.76,
+    "frames": 60,
+    "objects": 18003,
+    "os": "Windows",
+    "primitives": 435496,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 911.676,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a25b2ffab8b2325e6/evidence/screens/pursuit_demo/pursuit_roadblock_close.png",
+  "preset": "high",
+  "scenario": "pursuit_demo"
+}

@@ -5,19 +5,28 @@ config_version=5
 
 [application]
 
-config/name="Midnight Syndicate"
-config/version="0.1.0"
+config/name="Street Empire"
+; Saves stay where the Midnight Syndicate builds wrote them (renamed 2026-11-29; the iOS sandbox is per bundle id).
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Midnight Syndicate"
+config/version="1.0"
 run/main_scene="res://ui/menus/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 run/max_fps=60
+config/icon="res://assets/branding/icon_1024.png"
+boot_splash/bg_color=Color(0.063, 0.071, 0.086, 1)
+boot_splash/image="res://assets/branding/splash_1920.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
+boot_splash/show_image=true
 
 [autoload]
 
 InputSetup="*res://core/input_setup.gd"
 Settings="*res://core/settings.gd"
 GameState="*res://core/game_state.gd"
+IAPService="*res://store/iap_service.gd"
 Router="*res://core/router.gd"
-Capture="*res://devtools/capture.gd"
 
 [display]
 
@@ -43,6 +52,8 @@ common/physics_interpolation=true
 common/max_physics_steps_per_frame=4
 
 [rendering]
+
+occlusion_culling/use_occlusion_culling=true
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"

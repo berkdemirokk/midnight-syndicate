@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.964,
+  "luma_min": 0.0,
+  "name": "kestrel_strike_empty",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 25,
+    "draw_calls_min": 25,
+    "driver": "vulkan",
+    "fps": 1483.203,
+    "frame_ms_avg": 0.674,
+    "frame_ms_p95": 0.689,
+    "frame_ms_p99": 0.711,
+    "frames": 60,
+    "objects": 25,
+    "os": "Windows",
+    "primitives": 1662,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 470.448,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/kestrel_strike_empty.png",
+  "preset": "high",
+  "scenario": "car_audit"
+}

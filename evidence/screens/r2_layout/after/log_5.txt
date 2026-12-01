@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+tod_tracks: maslak/night sun=false shadow=false
+tod_tracks: COUNTS maslak/night_t10 draws=190 prims=254248
+[CAPTURE] scenario=tod_tracks shots=1 errors=0 exit=0

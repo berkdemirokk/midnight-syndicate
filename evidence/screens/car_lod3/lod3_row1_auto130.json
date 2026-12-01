@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.079,
+  "luma_min": 0.0,
+  "name": "lod3_row1_auto130",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 124,
+    "draw_calls_min": 124,
+    "driver": "vulkan",
+    "fps": 1706.727,
+    "frame_ms_avg": 0.586,
+    "frame_ms_p95": 0.722,
+    "frame_ms_p99": 0.836,
+    "frames": 60,
+    "objects": 124,
+    "os": "Windows",
+    "primitives": 60532,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 715.399,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-acc3b6b17ebe3c425/evidence/screens/car_lod3/lod3_row1_auto130.png",
+  "preset": "high",
+  "scenario": "car_lod3"
+}

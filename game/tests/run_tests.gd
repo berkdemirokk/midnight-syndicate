@@ -4,11 +4,33 @@ extends SceneTree
 ## Exit code 0 = all passed. Results: <repo>/evidence/test_results.json (merged per test file).
 
 
+## Counts script runtime errors. A coroutine that hits one simply returns, so without this a
+## crashed test would be reported as passed.
+class ErrLogger extends Logger:
+	var script_errors: int = 0
+	var last: String = ""
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == Logger.ERROR_TYPE_SCRIPT:
+			script_errors += 1
+			last = "%s:%d in %s: %s %s" % [file, line, function, code, rationale]
+
+
+var _err := ErrLogger.new()
+
+
 func _initialize() -> void:
+	OS.add_logger(_err)
 	_run.call_deferred()
 
 
 func _run() -> void:
+	# The audio singletons live under root for the whole game, as they do at runtime: create them before any
+	# test snapshots root, so the leak check does not count (and free) them.
+	MusicPlayer.get_instance()
+	UiSounds.get_instance()
+	await process_frame
+	await process_frame
 	var only := PackedStringArray()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
@@ -22,7 +44,8 @@ func _run() -> void:
 
 	var out_path: String = ProjectSettings.globalize_path("res://").path_join("../evidence/test_results.json").simplify_path()
 	var results: Dictionary = {}
-	if FileAccess.file_exists(out_path):
+	# A full run rebuilds the file; a partial run (--only) merges into it.
+	if not only.is_empty() and FileAccess.file_exists(out_path):
 		var prev: Variant = JSON.parse_string(FileAccess.get_file_as_string(out_path))
 		if prev is Dictionary:
 			results = prev
@@ -45,8 +68,24 @@ func _run() -> void:
 			var t: Object = script.new()
 			t.tree = self
 			total += 1
+			var errors_before: int = _err.script_errors
+			var root_before: Array[Node] = root.get_children()
 			await t.call(mname)
 			var fails: Array = t.failures
+			if _err.script_errors > errors_before:
+				fails.append("script error during the test: " + _err.last)
+			# Isolation: a test that crashed before its cleanup must not leave a scene for the next one.
+			var leaked := 0
+			for n: Node in root.get_children():
+				if not root_before.has(n):
+					leaked += 1
+					n.queue_free()
+			if leaked > 0:
+				await physics_frame
+				fails.append("left %d node(s) in the tree (freed by the runner)" % leaked)
+			if paused:
+				paused = false
+				fails.append("left the tree paused")
 			if fails.is_empty():
 				print("[PASS] %s::%s %s" % [f, mname, JSON.stringify(t.metrics)])
 			else:

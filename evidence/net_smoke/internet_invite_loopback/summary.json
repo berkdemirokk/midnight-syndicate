@@ -1,0 +1,70 @@
+{
+  "run": "internet_invite_loopback",
+  "port": 24663,
+  "laps": 1,
+  "checks": {
+    "server_exit_0": true,
+    "wrong_code_refused": true,
+    "joins_2": true,
+    "joined_by_invite": true,
+    "ready_2": true,
+    "start_2_racers": true,
+    "track_bogaz": true,
+    "server_go": true,
+    "server_results": true,
+    "results_both_cars": true,
+    "car_finished": true,
+    "Ada_go": true,
+    "Ada_results": true,
+    "Ada_exit_0": true,
+    "Ada_snapshots": true,
+    "Ada_orders": true,
+    "Bo_go": true,
+    "Bo_results": true,
+    "Bo_exit_0": true,
+    "Bo_snapshots": true,
+    "Bo_orders": true
+  },
+  "passed": true,
+  "server_results": [
+    {
+      "pid": 1,
+      "name": "Ada",
+      "position": 1,
+      "finished": true,
+      "dnf": false,
+      "time_s": 45.6174873333348
+    },
+    {
+      "pid": 2,
+      "name": "Bo",
+      "position": 2,
+      "finished": true,
+      "dnf": false,
+      "time_s": 45.9674733333348
+    }
+  ],
+  "accepted_by_pid": "{ 2: 866, 1: 877 }",
+  "client_snapshots": {
+    "Ada": 866,
+    "Bo": 877
+  },
+  "client_rtt_ms_last_min_avg": {
+    "Ada": [
+      17.07,
+      16.62,
+      19.85
+    ],
+    "Bo": [
+      17.05,
+      15.39,
+      18.79
+    ]
+  },
+  "exit_codes": {
+    "server": 0,
+    "eve": 1,
+    "Ada": 0,
+    "Bo": 0
+  }
+}

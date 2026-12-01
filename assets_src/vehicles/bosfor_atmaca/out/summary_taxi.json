@@ -1,0 +1,14 @@
+{
+  "variant": "taxi",
+  "tris": {
+    "lod0": 33910,
+    "lod1": 11995,
+    "lod2": 4996
+  },
+  "dims": {
+    "width": 1.65,
+    "length": 4.31,
+    "height": 1.46
+  },
+  "blender": "5.3.0"
+}

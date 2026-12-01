@@ -1,0 +1,261 @@
+{
+ "car_id": "arden_havoc",
+ "source": "assets_src/third_party/vinish_cars/gallatin/arden_havoc.glb",
+ "lod0": {
+  "tris": 88163,
+  "tris_by_node": {
+   "body": 28446,
+   "brake_FL": 2275,
+   "brake_FR": 2275,
+   "brake_RL": 2212,
+   "brake_RR": 2212,
+   "col_body": 90,
+   "exhaust": 3426,
+   "glass": 3872,
+   "interior": 8214,
+   "lights_front": 1560,
+   "lights_rear": 2064,
+   "plate_rear": 2,
+   "trim": 13976,
+   "underbody": 1631,
+   "wheel_FL": 3980,
+   "wheel_FR": 3980,
+   "wheel_RL": 3974,
+   "wheel_RR": 3974
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_Lens",
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 22,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_Lens",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 12,
+  "box": [
+   [
+    -1.090004801750183,
+    -2.3554303646087646,
+    0.00022137165069580078
+   ],
+   [
+    1.090004801750183,
+    2.5145983695983887,
+    1.3390425443649292
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 2
+ },
+ "lod1": {
+  "tris": 27211,
+  "tris_by_node": {
+   "body": 7899,
+   "col_body": 90,
+   "glass": 772,
+   "interior": 4926,
+   "lights_front": 1060,
+   "lights_rear": 1032,
+   "trim": 8252,
+   "wheel_FL": 796,
+   "wheel_FR": 796,
+   "wheel_RL": 794,
+   "wheel_RR": 794
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 14,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.0904804468154907,
+    -2.3553731441497803,
+    -0.003295987844467163
+   ],
+   [
+    1.0904804468154907,
+    2.5153815746307373,
+    1.3427278995513916
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 6500,
+  "tris_by_node": {
+   "body": 2528,
+   "col_body": 90,
+   "glass": 386,
+   "lights_rear": 246,
+   "trim": 1750,
+   "wheel_FL": 375,
+   "wheel_FR": 375,
+   "wheel_RL": 375,
+   "wheel_RR": 375
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 8,
+  "materials": [
+   "M_Glass",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 5,
+  "box": [
+   [
+    -1.0905704498291016,
+    -2.3553731441497803,
+    -0.008514255285263062
+   ],
+   [
+    1.0905704498291016,
+    2.5025277137756348,
+    1.3434250354766846
+   ]
+  ],
+  "stray_verts_moved": {
+   "trim": 2
+  },
+  "tail_pipes": 0
+ }
+}

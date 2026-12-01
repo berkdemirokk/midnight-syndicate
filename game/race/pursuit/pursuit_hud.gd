@@ -1,0 +1,173 @@
+class_name PursuitHud
+extends CanvasLayer
+## Pursuit HUD: heat segments, the goal line (escape, or the survive timer), bust and escape gauges, a radar of the
+## police cars, and the BUSTED / ESCAPED banner. Same visual language as the race HUD: graphite, racing red, titanium
+## hairlines, tracked captions. Visuals only: the pursuit rules set the values. The radar sits on the left, under the
+## position list; the gauges sit under the heat line. Hidden until the chase starts (heat above 0).
+
+const RADAR_RANGE_M: float = 120.0  ## police beyond this range are drawn on the rim
+const RADAR_RADIUS_PX: float = 96.0
+const RADAR_POS: Vector2 = Vector2(30.0, 330.0)  ## top-left of the radar box, pixels at 1080 p height; scaled with the screen
+const BAR_W_PX: float = 170.0  ## at 1080 p height; scaled with the screen
+const BAR_H_PX: float = 10.0
+const SEG_W_PX: float = 34.0  ## one heat segment, a skewed bar
+const SEG_H_PX: float = 10.0
+const SEG_GAP_PX: float = 6.0
+const SCALE_MIN: float = 0.6  ## phone landscape (about 390 px high) keeps the gauges readable and on screen
+const SCALE_MAX: float = 1.25
+const SKEW_PX: float = 4.0  ## segment lean: the top edge sits this far right of the bottom edge
+const BUST_COLOUR: Color = MSTheme.DANGER
+const ESCAPE_COLOUR: Color = MSTheme.GO
+const HEAT_COLOUR: Color = MSTheme.RED
+const POLICE_COLOUR: Color = MSTheme.DANGER
+static var EMPTY_SEG_COLOUR: Color = MSTheme.GRAPHITE_3
+static var RADAR_BG: Color = MSTheme.PLATE_BG
+static var RADAR_RING: Color = MSTheme.tint(MSTheme.TITANIUM, 0.35)
+
+var _heat: Label
+var _goal: Label
+var _banner: Label
+var _hint: Label
+var _panel: Control
+var _heat_now: int = 0
+var _heat_max: int = 5
+var _bust: float = 0.0
+var _escape: float = 0.0
+var _dots: PackedVector2Array = PackedVector2Array()
+var _ui_scale: float = 1.0  ## screen height over 1080, clamped: the radar and gauges follow the screen
+
+
+func _init() -> void:
+	add_to_group("pursuit_hud")  # RaceHUD starts its centre popups below the heat and goal lines
+	layer = 4
+	_heat = Label.new()
+	# Top centre, under the track name: the top-left corner holds the race position list.
+	_heat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_heat.offset_top = 92.0
+	_heat.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_heat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_heat.add_theme_font_override("font", MSTheme.font("tracked"))
+	_heat.add_theme_font_size_override("font_size", 26)
+	_heat.add_theme_color_override("font_color", MSTheme.TITANIUM)
+	add_child(_heat)
+	_goal = Label.new()
+	_goal.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_goal.offset_top = 124.0
+	_goal.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal.add_theme_font_override("font", MSTheme.font("tracked"))
+	_goal.add_theme_font_size_override("font_size", 18)
+	_goal.add_theme_color_override("font_color", MSTheme.STEEL)
+	add_child(_goal)
+	_panel = Control.new()
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.draw.connect(_draw_panel)
+	add_child(_panel)
+	_hint = Label.new()  # hiding spot hint: bottom centre, clear of the heat line, goal and gauges
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_hint.offset_top = -150.0
+	_hint.offset_bottom = -120.0
+	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_size_override("font_size", 22)
+	_hint.add_theme_color_override("font_color", ESCAPE_COLOUR)
+	_hint.visible = false
+	add_child(_hint)
+	_banner = Label.new()
+	_banner.set_anchors_preset(Control.PRESET_CENTER)
+	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.add_theme_font_override("font", MSTheme.font("display"))
+	_banner.add_theme_font_size_override("font_size", 96)
+	_banner.add_theme_color_override("font_color", MSTheme.PEARL)
+	_banner.add_theme_color_override("font_outline_color", MSTheme.OUTLINE)
+	_banner.add_theme_constant_override("outline_size", 6)
+	add_child(_banner)
+
+
+func set_heat(heat: int, max_heat: int) -> void:
+	_heat.text = "" if heat <= 0 else I18n.t("pursuit.heat") % [heat, max_heat]
+	_heat_now = heat
+	_heat_max = max_heat
+	_goal.visible = heat > 0
+	_panel.visible = heat > 0
+	_panel.queue_redraw()
+
+
+func set_goal(text: String) -> void:
+	_goal.text = text
+
+
+## Empty text hides the hint.
+func set_hint(text: String) -> void:
+	_hint.text = text
+	_hint.visible = text != "" and _heat_now > 0
+
+
+## The bust banner is DANGER; every other banner (escaped, survived) is GO.
+func set_banner(text: String) -> void:
+	_banner.text = text
+	var col: Color = MSTheme.DANGER if text == I18n.t("pursuit.busted") else MSTheme.GO
+	_banner.add_theme_color_override("font_color", col)
+
+
+## bust and escape are 0..1 fills; dots are police positions in the player's frame (x right, y ahead, metres).
+func set_gauges(bust: float, escape: float, dots: PackedVector2Array) -> void:
+	var b: float = clampf(bust, 0.0, 1.0)
+	var e: float = clampf(escape, 0.0, 1.0)
+	if b == _bust and e == _escape and dots == _dots:  # called every physics step: redraw only on change
+		return
+	_bust = b
+	_escape = e
+	_dots = dots
+	_panel.queue_redraw()
+
+
+func _draw_panel() -> void:
+	if _heat_now <= 0:
+		return
+	var sz: Vector2 = _panel.size
+	_ui_scale = clampf(sz.y / 1080.0, SCALE_MIN, SCALE_MAX)
+	var u: float = _ui_scale
+	var cx: float = sz.x * 0.5
+	# Heat: one skewed segment per heat level, lit in racing red and in DANGER at the top of the ladder.
+	var seg_col: Color = BUST_COLOUR if _heat_now >= _heat_max else HEAT_COLOUR
+	var seg_w: float = SEG_W_PX * u
+	var seg_h: float = SEG_H_PX * u
+	var lean: float = SKEW_PX * u
+	var total: float = float(_heat_max) * seg_w + float(_heat_max - 1) * SEG_GAP_PX * u
+	for i: int in _heat_max:
+		var x0: float = cx - total * 0.5 + float(i) * (seg_w + SEG_GAP_PX * u)
+		var y0: float = 200.0 * u  # below the gauge captions
+		var poly := PackedVector2Array([Vector2(x0 + lean, y0), Vector2(x0 + seg_w + lean, y0),
+			Vector2(x0 + seg_w, y0 + seg_h), Vector2(x0, y0 + seg_h)])
+		_panel.draw_colored_polygon(poly, seg_col if i < _heat_now else EMPTY_SEG_COLOUR)
+	_bar(Vector2(cx - (12.0 + BAR_W_PX) * u, 164.0 * u), _bust, BUST_COLOUR, I18n.t("pursuit.gauge.bust"))
+	_bar(Vector2(cx + 12.0 * u, 164.0 * u), _escape, ESCAPE_COLOUR, I18n.t("pursuit.gauge.escape"))
+	var r: float = RADAR_RADIUS_PX * u
+	var centre: Vector2 = RADAR_POS * u + Vector2(r, r)
+	_panel.draw_circle(centre, r, RADAR_BG)
+	_panel.draw_arc(centre, r, 0.0, TAU, 48, RADAR_RING, 2.0 * u)
+	var arrow: float = u
+	_panel.draw_colored_polygon(PackedVector2Array([centre + Vector2(0.0, -10.0) * arrow, centre + Vector2(-7.0, 7.0) * arrow, centre + Vector2(7.0, 7.0) * arrow]), MSTheme.PEARL)
+	var k: float = r / RADAR_RANGE_M
+	for d: Vector2 in _dots:  # drawn over the player arrow: a car alongside must not hide under it
+		var p: Vector2 = centre + Vector2(d.x, -d.y) * k  # d.y is ahead: negative (behind) is down the screen
+		var off: Vector2 = p - centre
+		if off.length() > r:
+			p = centre + off.normalized() * r
+		_panel.draw_circle(p, 6.0 * u, POLICE_COLOUR)
+
+
+## A gauge: graphite track, a hairline in the fill colour, the fill, and a tracked caption in the fill colour.
+func _bar(pos: Vector2, ratio: float, colour: Color, caption: String) -> void:
+	var w: float = BAR_W_PX * _ui_scale
+	var rect := Rect2(pos, Vector2(w, BAR_H_PX * _ui_scale))
+	_panel.draw_rect(rect, MSTheme.GRAPHITE_3)
+	if ratio > 0.0:
+		_panel.draw_rect(Rect2(pos, Vector2(w * ratio, rect.size.y)), colour)
+	_panel.draw_rect(rect, MSTheme.tint(MSTheme.TITANIUM, 0.35), false, maxf(1.0, 1.5 * _ui_scale))
+	var fs: int = roundi(15.0 * _ui_scale)
+	_panel.draw_string(MSTheme.font("tracked"), pos + Vector2(0.0, rect.size.y + fs + 2.0 * _ui_scale), caption, HORIZONTAL_ALIGNMENT_LEFT, w, fs, colour)

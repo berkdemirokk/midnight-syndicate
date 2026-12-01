@@ -1,0 +1,92 @@
+{
+ "noctra_sable": {
+  "t100": 3.92
+ },
+ "atmaca_modified": {
+  "t100": 5.92
+ },
+ "noctra_vela": {
+  "t100": 4.08
+ },
+ "bosfor_kivilcim": {
+  "t100": 4.05
+ },
+ "bosfor_serce": {
+  "t100": 3.8
+ },
+ "bosfor_kartal": {
+  "t100": 4.78
+ },
+ "bosfor_lale": {
+  "t100": 4.9
+ },
+ "bosfor_galata": {
+  "t100": 4.88
+ },
+ "bosfor_moda": {
+  "t100": 4.93
+ },
+ "bosfor_pera": {
+  "t100": 4.83
+ },
+ "bosfor_sahil": {
+  "t100": 4.9
+ },
+ "arden_bruiser": {
+  "t100": 4.32
+ },
+ "kestrel_gtr": {
+  "t100": 3.4
+ },
+ "kestrel_vanta": {
+  "t100": 3.28
+ },
+ "arden_havoc": {
+  "t100": 3.53
+ },
+ "kestrel_marten": {
+  "t100": 3.08
+ },
+ "arden_ramjet": {
+  "t100": 3.77
+ },
+ "arden_shaker": {
+  "t100": 3.65
+ },
+ "noctra_meridian": {
+  "t100": 3.3
+ },
+ "noctra_sovereign": {
+  "t100": 3.28
+ },
+ "noctra_volta": {
+  "t100": 3.4
+ },
+ "noctra_titan": {
+  "t100": 3.63
+ },
+ "bosfor_vali": {
+  "t100": 4.22
+ },
+ "noctra_regent": {
+  "t100": 3.68
+ },
+ "kestrel_lynx": {
+  "t100": 3.28
+ },
+ "noctra_azure": {
+  "t100": 3.32
+ },
+ "kestrel_strike": {
+  "t100": 3.15
+ },
+ "kestrel_apex": {
+  "t100": 3.23
+ },
+ "bosfor_yildirim": {
+  "t100": 2.92
+ },
+ "kestrel_revenant": {
+  "t100": 2.97
+ }
+}

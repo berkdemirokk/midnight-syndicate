@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.998,
+  "luma_min": 0.0,
+  "name": "galata_day_bank_street",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 307,
+    "draw_calls_min": 307,
+    "driver": "vulkan",
+    "fps": 355.078,
+    "frame_ms_avg": 2.816,
+    "frame_ms_p95": 3.404,
+    "frame_ms_p99": 5.123,
+    "frames": 60,
+    "objects": 307,
+    "os": "Windows",
+    "primitives": 155965,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 976.608,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_day_bank_street.png",
+  "preset": "high",
+  "scenario": "galata_gate"
+}

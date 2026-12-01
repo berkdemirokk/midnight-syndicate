@@ -1,0 +1,53 @@
+{
+	"accepted": false,
+	"cruise_kmh": 100.0,
+	"hz": 60.0,
+	"push_mult": 1.15,
+	"push_s": 0.3,
+	"rows": [
+		{
+			"car": "sable",
+			"drift": {
+				"armed": true,
+				"drift": true,
+				"gain_kmh": 57.3750274658203,
+				"seen": true,
+				"v_2s_kmh": 155.003727722168,
+				"v_exit_kmh": 97.6287002563477
+			},
+			"exit_speed_gap": 0.0399094572222291,
+			"grip": {
+				"armed": true,
+				"drift": false,
+				"gain_kmh": 48.2815406799316,
+				"seen": true,
+				"v_2s_kmh": 161.446989440918,
+				"v_exit_kmh": 113.165448760986
+			},
+			"parity_within_tol": false
+		},
+		{
+			"car": "vela",
+			"drift": {
+				"armed": true,
+				"drift": true,
+				"gain_kmh": 44.4228675842285,
+				"seen": true,
+				"v_2s_kmh": 132.708100891113,
+				"v_exit_kmh": 88.2852333068848
+			},
+			"exit_speed_gap": 0.0449823894857339,
+			"grip": {
+				"armed": true,
+				"drift": false,
+				"gain_kmh": 37.401326751709,
+				"seen": true,
+				"v_2s_kmh": 138.958799743652,
+				"v_exit_kmh": 101.557472991943
+			},
+			"parity_within_tol": false
+		}
+	],
+	"tolerance": 0.05,
+	"window_s": 2.0
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "bogaz_quay_night",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 231,
+    "draw_calls_min": 188,
+    "driver": "vulkan",
+    "fps": 641.43,
+    "frame_ms_avg": 1.559,
+    "frame_ms_p95": 1.929,
+    "frame_ms_p99": 1.98,
+    "frames": 60,
+    "objects": 231,
+    "os": "Windows",
+    "primitives": 402404,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 724.361,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-3/evidence/screens/bogaz_landmarks/bogaz_quay_night.png",
+  "preset": "high",
+  "scenario": "bogaz_landmarks"
+}

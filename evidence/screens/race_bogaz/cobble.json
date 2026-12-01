@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "cobble",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 153,
+    "draw_calls_min": 94,
+    "driver": "vulkan",
+    "fps": 114.909,
+    "frame_ms_avg": 8.703,
+    "frame_ms_p95": 11.904,
+    "frame_ms_p99": 17.444,
+    "frames": 60,
+    "objects": 14008,
+    "os": "Windows",
+    "primitives": 223042,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 571.133,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_2812458e-b03-6/evidence/screens/race_bogaz/cobble.png",
+  "preset": "high",
+  "scenario": "race_bogaz"
+}

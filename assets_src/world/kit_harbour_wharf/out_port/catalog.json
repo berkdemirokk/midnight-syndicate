@@ -1,0 +1,175 @@
+{
+ "coords": "godot_y_up",
+ "source": "assets_src/world/kit_harbour_wharf/build_port.py",
+ "items": [
+  {
+   "id": "port_sts",
+   "category": "bay",
+   "file": "prop_port_sts.glb",
+   "size": [
+    32.4,
+    78.671,
+    71.6
+   ],
+   "tris": 1224,
+   "lod1_tris": 420,
+   "lod1_file": "prop_port_sts_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Aircraft_Red",
+    "M_Concrete",
+    "M_Crane_Blue",
+    "M_Crane_Orange",
+    "M_Port_Dark"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Quay crane repainted for the container terminal, boom raised"
+  },
+  {
+   "id": "port_container",
+   "category": "bay",
+   "file": "prop_port_container.glb",
+   "size": [
+    12.25,
+    2.59,
+    2.44
+   ],
+   "tris": 320,
+   "lod1_tris": 12,
+   "lod1_file": "prop_port_container_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Container_Base",
+    "M_Port_Dark",
+    "M_Port_Grey"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "40 ft container, ridged sides, tinted per instance (vertex colour white base)"
+  },
+  {
+   "id": "port_rtg",
+   "category": "bay",
+   "file": "prop_port_rtg.glb",
+   "size": [
+    11.84,
+    20.47,
+    23.6
+   ],
+   "tris": 648,
+   "lod1_tris": 448,
+   "lod1_file": "prop_port_rtg_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Door_Orange",
+    "M_Port_Dark",
+    "M_Port_Steel",
+    "M_Port_Yellow",
+    "M_Rubber"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Rubber-tyred gantry crane, yellow, lift on the spreader"
+  },
+  {
+   "id": "port_shed_a",
+   "category": "bay",
+   "file": "prop_port_shed_a.glb",
+   "size": [
+    56.45,
+    10.9,
+    25.4
+   ],
+   "tris": 1090,
+   "lod1_tris": 234,
+   "lod1_file": "prop_port_shed_a_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Concrete",
+    "M_Door_Orange",
+    "M_Port_Dark",
+    "M_Port_Grey",
+    "M_Shed_Cream",
+    "M_Shed_RoofGreen"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "56x24 m corrugated shed, cream walls, green roof"
+  },
+  {
+   "id": "port_shed_b",
+   "category": "bay",
+   "file": "prop_port_shed_b.glb",
+   "size": [
+    44.45,
+    10.9,
+    23.4
+   ],
+   "tris": 914,
+   "lod1_tris": 214,
+   "lod1_file": "prop_port_shed_b_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Concrete",
+    "M_Door_Orange",
+    "M_Port_Dark",
+    "M_Port_Grey",
+    "M_Shed_Blue",
+    "M_Shed_RoofGrey"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "44x22 m corrugated shed, blue walls, grey roof"
+  },
+  {
+   "id": "port_bollard",
+   "category": "lamp",
+   "file": "prop_port_bollard.glb",
+   "size": [
+    0.9,
+    0.58,
+    0.9
+   ],
+   "tris": 96,
+   "lod1_tris": 60,
+   "lod1_file": "prop_port_bollard_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Bollard_Band",
+    "M_Bollard_Iron",
+    "M_Concrete"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "Cast-iron mooring bollard with a yellow band"
+  },
+  {
+   "id": "port_fence",
+   "category": "lamp",
+   "file": "prop_port_fence.glb",
+   "size": [
+    12.12,
+    3.071,
+    0.438
+   ],
+   "tris": 732,
+   "lod1_tris": 132,
+   "lod1_file": "prop_port_fence_lod1.glb",
+   "collider_tris": 0,
+   "materials": [
+    "M_Fence_Wire"
+   ],
+   "lights": [],
+   "emissive": false,
+   "mount": "ground",
+   "notes": "12 m chain-link panel with a barbed arm"
+  }
+ ]
+}

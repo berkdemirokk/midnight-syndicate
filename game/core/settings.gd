@@ -1,2 +1,415 @@
 extends Node
-## Stub. Owner agent replaces this file.
+## Graphics presets, audio buses, controls and language. Saved to user://settings.cfg.
+## Graphics values come from GraphicsPreset (see graphics_preset.gd).
+
+signal changed(section: String)
+
+const SECTION_GRAPHICS: String = "graphics"
+const SECTION_AUDIO: String = "audio"
+const SECTION_CONTROLS: String = "controls"
+const SECTION_GENERAL: String = "general"
+const PRESET_IDS: PackedStringArray = ["low", "medium", "high"]
+const STEERING_MODES: PackedStringArray = ["buttons", "tilt", "assist"]
+const LANGUAGES: PackedStringArray = ["tr", "en"]
+## Rival skill factor per difficulty (race_scene applies it on top of the event's skill, capped at 1.0).
+const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
+const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]
+const BUZZ_GAP_MS: int = 250
+const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
+## Frame rate caps offered in the settings screen (Engine.max_fps).
+const FPS_CAPS: PackedInt32Array = [30, 60]
+const PRESSURE_SMOOTH_S: float = 0.5
+const PERF_MODES: PackedStringArray = ["performance", "quality"]  ## 60 FPS cap / stable 30 FPS cap
+## Settings key -> AudioServer bus name. Missing buses are created at startup.
+const AUDIO_BUSES: Dictionary = {"master": "Master", "music": "Music", "sfx": "SFX", "engine": "Engine", "ui": "UI"}
+const DEFAULT_VOLUMES: Dictionary = {"master": 1.0, "music": 0.8, "sfx": 1.0, "engine": 1.0, "ui": 1.0}
+const MUTE_DB: float = -80.0
+## Float slack so that a step lands once per interval even after summing many frame deltas.
+const TIME_EPS: float = 0.0001
+
+@export var config_path: String = "user://settings.cfg"
+## Dynamic resolution: frames slower than dyn_slow_ms step the scale down, faster than
+## dyn_fast_ms step it up. The gap between the two is the hysteresis band.
+@export_range(1.0, 100.0, 0.5) var dyn_slow_ms: float = 18.0
+@export_range(1.0, 100.0, 0.5) var dyn_fast_ms: float = 13.0
+@export_range(0.01, 0.5, 0.01) var dyn_step: float = 0.05
+@export_range(0.1, 10.0, 0.1) var dyn_step_interval_s: float = 1.0
+
+## When false, setters change memory only and nothing is written to config_path.
+## The capture harness turns this off so a screenshot run never rewrites the player's settings.
+var autosave: bool = true
+var steering_mode: String = "buttons"
+var auto_accelerate: bool = true
+var haptics: bool = true
+var difficulty: String = "normal"  ## easy / normal / hard: rival skill, see difficulty_mult()
+var camera_shake: float = 0.6
+var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
+var language: String = "en"
+## Frame-time card (ui/hud/perf_card.gd). Default on only in TestFlight builds (export feature "testflight").
+## Turned on from the Graphics tab (SHOW PERFORMANCE), which works in every build, TestFlight or not.
+var perf_card: bool = OS.has_feature("testflight")
+
+var _presets: Dictionary = {}
+var _preset_id: String = "medium"
+var _dynamic_resolution: bool = false
+var _scale: float = 0.85
+var fps_cap: int = 60
+var _since_step: float = 0.0
+var _pressure: float = 0.0  ## smoothed pressure_ms while dynamic resolution runs, 0 = no sample yet
+var _volumes: Dictionary = {}
+var _viewport: Viewport = null
+var _loading: bool = false
+var _last_buzz_ms: int = -1000000
+
+
+func _init() -> void:
+	for id: String in PRESET_IDS:
+		_presets[id] = GraphicsPreset.build(id)
+	_volumes = DEFAULT_VOLUMES.duplicate()
+	_select_preset("low" if OS.has_feature("mobile") else "medium")  ## phones start on low until a first-run measurement says otherwise
+
+
+func _ready() -> void:
+	ensure_audio_buses()
+	load_settings()
+	Engine.max_fps = fps_cap
+	for key: String in AUDIO_BUSES:
+		_apply_bus(key)
+	_apply_renderer()
+	attach_viewport(get_tree().root)
+
+
+func _process(delta: float) -> void:
+	if _dynamic_resolution and is_instance_valid(_viewport):
+		var rid: RID = _viewport.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(rid, true)
+		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		var p: float = pressure_ms(gpu, cpu, delta * 1000.0, fps_cap)
+		# Smoothed over about half a second: one slow frame (a shared GPU, a spike) must not flip the scale; a sustained overload still does.
+		_pressure = p if _pressure <= 0.0 else lerpf(_pressure, p, 1.0 - exp(-delta / PRESSURE_SMOOTH_S))
+		dynamic_resolution_tick(_pressure, delta)
+	else:
+		_pressure = 0.0
+
+
+## Frame time the dynamic-resolution controller reacts to. Under a frame cap the raw frame delta never drops below the cap
+## interval, so it can never say "there is headroom"; the measured GPU and CPU render time can. Render time is scaled by
+## 1.25 (a frame that uses 80 % of its budget reads as exactly on budget), and a real missed frame (delta over the
+## budget by 20 %) always counts. No GPU timing (0): fall back to the raw delta. Pure, tested.
+static func pressure_ms(gpu_ms: float, cpu_ms: float, delta_ms: float, cap: int) -> float:
+	var budget: float = 1000.0 / float(maxi(cap, 1))
+	var work: float = maxf(gpu_ms, cpu_ms)
+	if work <= 0.0:
+		return delta_ms
+	return maxf(work * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
+
+
+## Performance: 60 FPS cap. Quality: stable 30 FPS cap. Both keep dynamic resolution (when the preset allows it) and
+## scale its thresholds to the cap (see dynamic_resolution_tick).
+func get_perf_mode() -> String:
+	return "quality" if fps_cap == 30 else "performance"
+
+
+func set_perf_mode(id: String) -> bool:
+	if not PERF_MODES.has(id):
+		return false
+	return set_fps_cap(60 if id == "performance" else 30)
+
+
+# --- graphics ---------------------------------------------------------------
+
+func get_preset() -> GraphicsPreset:
+	return _presets[_preset_id] as GraphicsPreset
+
+
+func get_preset_id() -> String:
+	return _preset_id
+
+
+func get_render_scale() -> float:
+	return _scale
+
+
+func get_dynamic_resolution() -> bool:
+	return _dynamic_resolution
+
+
+func get_fps_cap() -> int:
+	return fps_cap
+
+
+## Caps the frame rate through Engine.max_fps. Only values in FPS_CAPS are accepted.
+func set_fps_cap(fps: int) -> bool:
+	if not FPS_CAPS.has(fps):
+		return false
+	fps_cap = fps
+	Engine.max_fps = fps
+	_changed(SECTION_GRAPHICS)
+	return true
+
+
+func set_preset(id: String) -> bool:
+	if not _presets.has(id):
+		push_warning("Settings: unknown preset '%s'" % id)
+		return false
+	_select_preset(id)
+	_apply_renderer()
+	if is_instance_valid(_viewport):
+		apply_to_viewport(_viewport)
+	_changed(SECTION_GRAPHICS)
+	return true
+
+
+## Ignored (stays off) unless the preset's scaling is confirmed on device.
+func set_dynamic_resolution(on: bool) -> void:
+	var p: GraphicsPreset = get_preset()
+	_dynamic_resolution = on and p.scaling_confirmed_on_device
+	_since_step = 0.0
+	if not _dynamic_resolution:
+		_scale = p.effective_scale()
+	if is_instance_valid(_viewport):
+		_viewport.scaling_3d_scale = _scale
+	_changed(SECTION_GRAPHICS)
+
+
+## Makes vp the viewport that dynamic resolution steps and that set_preset() updates.
+func attach_viewport(vp: Viewport) -> void:
+	_viewport = vp
+	apply_to_viewport(vp)
+
+
+func apply_to_viewport(vp: Viewport) -> void:
+	vp.msaa_3d = get_preset().msaa_3d
+	vp.screen_space_aa = get_preset().screen_space_aa
+	vp.scaling_3d_scale = _scale
+
+
+func apply_to_environment(env: Environment) -> void:
+	var p: GraphicsPreset = get_preset()
+	env.glow_enabled = p.glow_enabled
+	env.glow_intensity = p.glow_intensity
+
+
+## Call once per frame with the frame time in ms and the delta in seconds. Returns the scale in use.
+## Steps at most once per dyn_step_interval_s, and only when the frame time leaves the hysteresis band.
+func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
+	if not _dynamic_resolution:
+		return _scale
+	_since_step += delta_s
+	if _since_step + TIME_EPS < dyn_step_interval_s:
+		return _scale
+	var next: float = _scale
+	var k: float = 60.0 / float(maxi(fps_cap, 1))  ## the thresholds are written for a 60 FPS budget; 30 FPS doubles them
+	if frame_ms > dyn_slow_ms * k:
+		next = _scale - dyn_step
+	elif frame_ms < dyn_fast_ms * k:
+		next = _scale + dyn_step
+	var p: GraphicsPreset = get_preset()
+	next = clampf(next, p.min_scaling_3d_scale, p.effective_scale())
+	if is_equal_approx(next, _scale):
+		return _scale
+	_scale = next
+	_since_step = 0.0
+	if is_instance_valid(_viewport):
+		_viewport.scaling_3d_scale = _scale
+	return _scale
+
+
+func _select_preset(id: String) -> void:
+	_preset_id = id
+	var p: GraphicsPreset = _presets[id] as GraphicsPreset
+	_dynamic_resolution = p.dynamic_resolution and p.scaling_confirmed_on_device
+	_scale = p.effective_scale()
+	_since_step = 0.0
+
+
+func _apply_renderer() -> void:
+	RenderingServer.directional_shadow_atlas_set_size(get_preset().directional_shadow_size, false)
+	RenderingServer.directional_soft_shadow_filter_set_quality(get_preset().shadow_filter)
+
+
+# --- audio ------------------------------------------------------------------
+
+func ensure_audio_buses() -> void:
+	for key: String in AUDIO_BUSES:
+		var bus_name: String = AUDIO_BUSES[key]
+		if AudioServer.get_bus_index(bus_name) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
+
+
+func get_volume(key: String) -> float:
+	return _volumes[key]
+
+
+## linear 0..1, stored in settings and applied to the bus in dB.
+func set_volume(key: String, linear: float) -> void:
+	if not AUDIO_BUSES.has(key):
+		push_warning("Settings: unknown audio bus '%s'" % key)
+		return
+	_volumes[key] = clampf(linear, 0.0, 1.0)
+	_apply_bus(key)
+	_changed(SECTION_AUDIO)
+
+
+func _apply_bus(key: String) -> void:
+	var bus_name: String = AUDIO_BUSES[key]
+	var idx: int = AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return
+	var v: float = _volumes[key]
+	AudioServer.set_bus_volume_db(idx, MUTE_DB if v <= 0.0 else linear_to_db(v))
+
+
+# --- controls and language --------------------------------------------------
+
+func set_steering_mode(mode: String) -> bool:
+	if not STEERING_MODES.has(mode):
+		return false
+	steering_mode = mode
+	_changed(SECTION_CONTROLS)
+	return true
+
+
+func set_auto_accelerate(on: bool) -> void:
+	auto_accelerate = on
+	_changed(SECTION_CONTROLS)
+
+
+func set_haptics(on: bool) -> void:
+	haptics = on
+	_changed(SECTION_CONTROLS)
+
+
+## Vibrates for ms on phone builds when haptics is on. Desktop and headless runs do nothing.
+## Pulses closer than BUZZ_GAP_MS apart are dropped, so a hit burst does not turn into a constant buzz.
+func buzz(ms: int, amp: float = 0.5) -> void:
+	if not haptics or not OS.has_feature("mobile"):
+		return
+	var now: int = Time.get_ticks_msec()
+	if now - _last_buzz_ms < BUZZ_GAP_MS:
+		return
+	_last_buzz_ms = now
+	Input.vibrate_handheld(ms, amp)
+
+
+func set_difficulty(id: String) -> bool:
+	if not DIFFICULTY_IDS.has(id):
+		return false
+	difficulty = id
+	_changed(SECTION_CONTROLS)
+	return true
+
+
+## Multiplier on the rival skill of the event (1.0 on normal).
+func difficulty_mult() -> float:
+	return DIFFICULTY_MULTS[DIFFICULTY_IDS.find(difficulty)]
+
+
+func set_camera_shake(amount: float) -> void:
+	camera_shake = clampf(amount, 0.0, 1.0)
+	_changed(SECTION_CONTROLS)
+
+
+func set_reduced_motion(level: String) -> bool:
+	if not REDUCED_MOTION_LEVELS.has(level):
+		return false
+	reduced_motion = level
+	_changed(SECTION_CONTROLS)
+	return true
+
+
+func set_language(lang: String) -> bool:
+	if not LANGUAGES.has(lang):
+		return false
+	language = lang
+	_changed(SECTION_GENERAL)
+	return true
+
+
+func set_perf_card(on: bool) -> void:
+	perf_card = on
+	_changed(SECTION_GENERAL)
+
+
+## Emits changed, and writes config_path first unless autosave is off or a load is in progress.
+func _changed(section: String) -> void:
+	if autosave and not _loading:
+		save_settings()
+	changed.emit(section)
+
+
+# --- persistence ------------------------------------------------------------
+
+func save_settings() -> bool:
+	var cfg := ConfigFile.new()
+	cfg.set_value(SECTION_GRAPHICS, "preset", _preset_id)
+	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution)
+	cfg.set_value(SECTION_GRAPHICS, "fps_cap", fps_cap)
+	for key: String in AUDIO_BUSES:
+		cfg.set_value(SECTION_AUDIO, key, _volumes[key])
+	cfg.set_value(SECTION_CONTROLS, "steering_mode", steering_mode)
+	cfg.set_value(SECTION_CONTROLS, "auto_accelerate", auto_accelerate)
+	cfg.set_value(SECTION_CONTROLS, "haptics", haptics)
+	cfg.set_value(SECTION_CONTROLS, "difficulty", difficulty)
+	cfg.set_value(SECTION_CONTROLS, "camera_shake", camera_shake)
+	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
+	cfg.set_value(SECTION_GENERAL, "language", language)
+	cfg.set_value(SECTION_GENERAL, "perf_card", perf_card)
+	var ok: bool = cfg.save(config_path) == OK
+	if not ok:
+		push_warning("Settings: cannot write %s" % config_path)
+	return ok
+
+
+## Invalid values in the file fall back to the current value. Returns false if the file is missing.
+func load_settings() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(config_path) != OK:
+		return false
+	_loading = true
+	set_preset(_read_string(cfg, SECTION_GRAPHICS, "preset", _preset_id, PRESET_IDS))
+	set_dynamic_resolution(_read_bool(cfg, SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution))
+	set_fps_cap(_read_fps(cfg))
+	for key: String in AUDIO_BUSES:
+		_volumes[key] = _read_float(cfg, SECTION_AUDIO, key, _volumes[key], 0.0, 1.0)
+		_apply_bus(key)
+	steering_mode = _read_string(cfg, SECTION_CONTROLS, "steering_mode", steering_mode, STEERING_MODES)
+	auto_accelerate = _read_bool(cfg, SECTION_CONTROLS, "auto_accelerate", auto_accelerate)
+	haptics = _read_bool(cfg, SECTION_CONTROLS, "haptics", haptics)
+	difficulty = _read_string(cfg, SECTION_CONTROLS, "difficulty", difficulty, DIFFICULTY_IDS)
+	camera_shake = _read_float(cfg, SECTION_CONTROLS, "camera_shake", camera_shake, 0.0, 1.0)
+	reduced_motion = _read_string(cfg, SECTION_CONTROLS, "reduced_motion", reduced_motion, REDUCED_MOTION_LEVELS)
+	language = _read_string(cfg, SECTION_GENERAL, "language", language, LANGUAGES)
+	perf_card = _read_bool(cfg, SECTION_GENERAL, "perf_card", perf_card)
+	_loading = false
+	for section: String in [SECTION_GRAPHICS, SECTION_AUDIO, SECTION_CONTROLS, SECTION_GENERAL]:
+		changed.emit(section)
+	return true
+
+
+func _read_fps(cfg: ConfigFile) -> int:
+	var v: Variant = cfg.get_value(SECTION_GRAPHICS, "fps_cap", fps_cap)
+	if (v is int or v is float) and FPS_CAPS.has(int(v)):
+		return int(v)
+	return fps_cap
+
+
+func _read_bool(cfg: ConfigFile, section: String, key: String, fallback: bool) -> bool:
+	var v: Variant = cfg.get_value(section, key, fallback)
+	return v if v is bool else fallback
+
+
+func _read_float(cfg: ConfigFile, section: String, key: String, fallback: float, lo: float, hi: float) -> float:
+	var v: Variant = cfg.get_value(section, key, fallback)
+	if v is float or v is int:
+		return clampf(float(v), lo, hi)
+	return fallback
+
+
+func _read_string(cfg: ConfigFile, section: String, key: String, fallback: String, allowed: PackedStringArray) -> String:
+	var v: Variant = cfg.get_value(section, key, fallback)
+	if v is String and allowed.has(v):
+		return v
+	return fallback

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "grid_intro_mid",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 392,
+    "draw_calls_min": 243,
+    "driver": "vulkan",
+    "fps": 459.679,
+    "frame_ms_avg": 2.175,
+    "frame_ms_p95": 3.418,
+    "frame_ms_p99": 4.005,
+    "frames": 60,
+    "objects": 12757,
+    "os": "Windows",
+    "primitives": 381997,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 562.635,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/evidence/screens/race_replay/grid_intro_mid.png",
+  "preset": "high",
+  "scenario": "race_replay"
+}

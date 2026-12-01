@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bench_night_mosque_kestrel_apex",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 124,
+    "draw_calls_min": 90,
+    "driver": "vulkan",
+    "fps": 338.769,
+    "frame_ms_avg": 2.952,
+    "frame_ms_p95": 5.64,
+    "frame_ms_p99": 6.94,
+    "frames": 60,
+    "objects": 124,
+    "os": "Windows",
+    "primitives": 148698,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 897.985,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/ortakoy_benchmark/bench_night_mosque_kestrel_apex.png",
+  "preset": "high",
+  "scenario": "ortakoy_benchmark"
+}

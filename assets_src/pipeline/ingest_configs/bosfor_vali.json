@@ -1,0 +1,13 @@
+{
+  "source": "assets_src/third_party/sketchfab_ccby/sedan/source.glb",
+  "out": "assets_src/third_party/sketchfab_ccby/sedan/sedan-normalised.glb",
+  "nose": "-Y",
+  "wheel_materials": [],
+  "wheel_objects": [
+    "DEF-Wheel"
+  ],
+  "unsubdivide_above": 0,
+  "axle_materials": [
+    "tire-low"
+  ]
+}

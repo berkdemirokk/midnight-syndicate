@@ -1,4 +1,4 @@
-# MIDNIGHT SYNDICATE — Architecture
+# STREET EMPIRE — Architecture
 
 Engine: Godot 4.7.2 stable, GDScript only, Mobile renderer (Metal on iOS, Vulkan/D3D12 on the
 Windows dev machine). Physics: Jolt (engine default), 60 Hz fixed step, physics interpolation on.

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.991,
+  "luma_min": 0.0,
+  "name": "maslak_sunset",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 353,
+    "draw_calls_min": 321,
+    "driver": "vulkan",
+    "fps": 132.897,
+    "frame_ms_avg": 7.525,
+    "frame_ms_p95": 9.371,
+    "frame_ms_p99": 10.187,
+    "frames": 60,
+    "objects": 18460,
+    "os": "Windows",
+    "primitives": 314076,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 765.693,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_df9faa78-a69-2/evidence/screens/tod_tracks/maslak_sunset.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

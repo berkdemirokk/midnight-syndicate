@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "underpass_high",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 107,
+    "draw_calls_min": 107,
+    "driver": "vulkan",
+    "fps": 1058.294,
+    "frame_ms_avg": 0.945,
+    "frame_ms_p95": 1.142,
+    "frame_ms_p99": 1.614,
+    "frames": 60,
+    "objects": 107,
+    "os": "Windows",
+    "primitives": 83796,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 505.41,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/evidence/screens/city_presets/underpass_high.png",
+  "preset": "high",
+  "scenario": "city_presets"
+}

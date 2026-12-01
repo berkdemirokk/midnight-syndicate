@@ -1,0 +1,228 @@
+class_name MusicPlayer
+extends Node
+## Menu / race music with crossfade and a ducking hook. Works as an autoload
+## (MusicPlayer="*res://audio/music_player.gd" is NOT needed: MusicPlayer.get_instance() creates it).
+## Usage: MusicPlayer.get_instance().play_race(); .duck(-9.0, 0.15) on a stinger; .unduck(0.6).
+## Race and pursuit play a rotation: each track plays once through, then the next one (never the same twice in a row).
+
+const TRACK_MENU := &"music_menu_loop"
+const TRACK_RACE := &"music_race_loop"  ## the old 60 s race loop; no longer played, kept so release() still drops it
+const RACE_TRACKS := [&"music_race_town", &"music_race_field", &"music_race_next", &"music_race_moon"]
+const PURSUIT_TRACK := &"music_pursuit_battle"
+
+static var _inst: MusicPlayer
+
+## Level of the music relative to the SFX bus (the Music bus carries the user's volume setting).
+@export var track_volume_db: float = -3.0
+## Race and pursuit tracks sit this much lower than the menu loop: under the engine instead of level with it
+## (measured: docs/design/AUDIO_MEASURED.md).
+const RACE_TRIM_DB: float = -6.0
+## Music bed under a race or chase: a scripted gain on the Music bus (AudioEffectAmplify "MusicBed" in
+## default_bus_layout.tres), eased in and out at BED_SLEW_DB_PER_S. It replaced a sidechain compressor on the SFX
+## signal, which pumped the music with every engine swell and hit (measured: docs/design/AUDIO_MEASURED.md).
+const RACE_BED_DB: float = -5.0
+const BED_SLEW_DB_PER_S: float = 2.5  ## -5 dB takes 2 s to reach and 2 s to leave: no audible pumping
+
+var _players: Array[AudioStreamPlayer] = []
+var _levels: Array[float] = [0.0, 0.0]
+var _targets: Array[float] = [0.0, 0.0]
+var _rates: Array[float] = [1.0, 1.0]
+var _ids: Array[StringName] = [&"", &""]
+var _rotation: Array = []  ## track ids the finished signal rotates through; empty for a single track
+var _active: int = 0
+var _duck_db: float = 0.0
+var _duck_target_db: float = 0.0
+var _duck_speed: float = 60.0
+var _bed_fx: AudioEffectAmplify  ## the MusicBed effect on the Music bus; null when the bus has none
+var _bed_db: float = 0.0
+var _bed_target_db: float = 0.0
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # keeps playing and fading in the pause menu
+	name = "MusicPlayer"
+	for i: int in 2:
+		var p := AudioStreamPlayer.new()
+		p.bus = AudioLib.BUS_MUSIC
+		p.volume_db = -80.0
+		add_child(p)
+		p.finished.connect(_on_track_finished.bind(p))
+		_players.append(p)
+
+
+func _ready() -> void:
+	AudioLib.ensure_buses()
+	_bed_fx = _find_bed()
+	for i: int in 2:
+		_start(i)
+	get_tree().auto_accept_quit = false  # the window X quits through _notification below, after release()
+
+
+## Window close (X, Alt+F4) quits like the Quit button: music is released first, so no stream leaks at exit.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_quit_after_release()
+
+
+## quit_on_close = false lets a test run the release without ending the process.
+var quit_on_close: bool = true
+
+
+func _quit_after_release() -> void:
+	await release()
+	if quit_on_close:
+		get_tree().quit()
+
+
+## Stops and drops both streams before quitting. A playback still running when the tree is freed stays in the
+## AudioServer and shows up as a leaked AudioStreamWAV at exit; it needs a couple of frames to be released.
+func release() -> void:
+	stop(0.0)
+	for p: AudioStreamPlayer in _players:
+		p.stop()
+		p.stream = null
+	for i: int in 2:
+		_levels[i] = 0.0
+		_ids[i] = &""
+	AudioLib._cache.erase(TRACK_MENU)
+	AudioLib._cache.erase(TRACK_RACE)
+	for id: StringName in RACE_TRACKS + [PURSUIT_TRACK]:
+		AudioLib._cache.erase(id)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+static func get_instance() -> MusicPlayer:
+	if is_instance_valid(_inst):
+		return _inst
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return null
+	_inst = MusicPlayer.new()
+	tree.root.add_child.call_deferred(_inst)
+	return _inst
+
+
+func play_menu(fade: float = 1.5) -> void:
+	play_track(TRACK_MENU, fade)
+
+
+## A race track from RACE_TRACKS (keeps the current one when it already is a race track).
+func play_race(fade: float = 1.0) -> void:
+	_set_rotation(RACE_TRACKS, fade)
+
+
+## The pursuit track; it restarts itself when it ends.
+func play_pursuit(fade: float = 0.8) -> void:
+	_set_rotation([PURSUIT_TRACK], fade)
+
+
+func _find_bed() -> AudioEffectAmplify:
+	var bus: int = AudioServer.get_bus_index(AudioLib.BUS_MUSIC)
+	for k: int in AudioServer.get_bus_effect_count(bus):
+		var fx: AudioEffect = AudioServer.get_bus_effect(bus, k)
+		if fx is AudioEffectAmplify:
+			return fx
+	return null
+
+
+func _set_rotation(pool: Array, fade: float) -> void:
+	_bed_target_db = RACE_BED_DB
+	_rotation = pool
+	if pool.has(current_track()):
+		return
+	_crossfade(_pick(pool, _ids[_active]), fade)
+
+
+## Crossfade to `id`. No-op when it already plays. fade <= 0 switches instantly. Leaves any rotation.
+func play_track(id: StringName, fade: float = 1.5, restart: bool = false) -> void:
+	_bed_target_db = 0.0
+	_rotation = []
+	if id == _ids[_active] and _targets[_active] > 0.0 and not restart:
+		return
+	_crossfade(id, fade)
+
+
+func _pick(pool: Array, avoid: StringName) -> StringName:
+	var choices: Array = pool.filter(func(id: Variant) -> bool: return id != avoid)
+	if choices.is_empty():
+		choices = pool
+	return choices.pick_random()
+
+
+## A rotation track ended on the audible player: start the next one. Stopped or fading-out players do nothing.
+func _on_track_finished(p: AudioStreamPlayer) -> void:
+	if _rotation.is_empty() or p != _players[_active] or _targets[_active] <= 0.0:
+		return
+	_crossfade(_pick(_rotation, _ids[_active]), 1.0)
+
+
+func _crossfade(id: StringName, fade: float) -> void:
+	var old: int = _active
+	var nw: int = 1 - _active
+	_targets[old] = 0.0
+	_rates[old] = 1.0 / maxf(fade, 0.001)
+	_players[nw].stop()
+	_players[nw].stream = AudioLib.get_stream(id)
+	_ids[nw] = id
+	_targets[nw] = 1.0
+	_rates[nw] = 1.0 / maxf(fade, 0.001)
+	_levels[nw] = 0.0
+	_active = nw
+	if fade <= 0.0:
+		_levels[old] = 0.0
+		_levels[nw] = 1.0
+	_start(nw)
+	_apply()
+
+
+func stop(fade: float = 1.0) -> void:
+	for i: int in 2:
+		_targets[i] = 0.0
+		_rates[i] = 1.0 / maxf(fade, 0.001)
+
+
+## Lower the music by `db` (negative) over `time` seconds, e.g. under a finish sting or a pause menu.
+func duck(db: float = -10.0, time: float = 0.15) -> void:
+	_duck_target_db = minf(db, 0.0)
+	_duck_speed = absf(_duck_target_db - _duck_db) / maxf(time, 0.001)
+
+
+func unduck(time: float = 0.6) -> void:
+	duck(0.0, time)
+
+
+func current_track() -> StringName:
+	return _ids[_active] if _targets[_active] > 0.0 else &""
+
+
+func current_player() -> AudioStreamPlayer:
+	return _players[_active]
+
+
+func duck_db() -> float:
+	return _duck_db
+
+
+func _start(i: int) -> void:
+	var p: AudioStreamPlayer = _players[i]
+	if is_inside_tree() and p.stream != null and not p.playing:
+		p.play()
+
+
+func _process(delta: float) -> void:
+	_duck_db = move_toward(_duck_db, _duck_target_db, _duck_speed * delta)
+	_bed_db = move_toward(_bed_db, _bed_target_db, BED_SLEW_DB_PER_S * delta)
+	if _bed_fx != null:
+		_bed_fx.volume_db = _bed_db
+	for i: int in 2:
+		_levels[i] = move_toward(_levels[i], _targets[i], _rates[i] * delta)
+	_apply()
+
+
+func _apply() -> void:
+	for i: int in 2:
+		var p: AudioStreamPlayer = _players[i]
+		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB)
+		if _levels[i] <= 0.0 and _targets[i] <= 0.0 and p.playing:
+			p.stop()

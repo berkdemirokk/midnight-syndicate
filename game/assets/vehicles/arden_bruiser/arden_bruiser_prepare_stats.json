@@ -1,0 +1,259 @@
+{
+ "car_id": "arden_bruiser",
+ "source": "assets_src/third_party/vinish_cars/gallatin/arden_bruiser.glb",
+ "lod0": {
+  "tris": 94813,
+  "tris_by_node": {
+   "body": 31108,
+   "brake_FL": 1236,
+   "brake_FR": 1236,
+   "brake_RL": 1236,
+   "brake_RR": 1236,
+   "col_body": 90,
+   "exhaust": 11723,
+   "glass": 3884,
+   "interior": 9539,
+   "lights_front": 320,
+   "lights_rear": 232,
+   "plate_rear": 2,
+   "trim": 15465,
+   "underbody": 1599,
+   "wheel_FL": 3980,
+   "wheel_FR": 3980,
+   "wheel_RL": 3974,
+   "wheel_RR": 3973
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 21,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 11,
+  "box": [
+   [
+    -1.0180277824401855,
+    -2.3878846168518066,
+    0.00022074580192565918
+   ],
+   [
+    1.0180277824401855,
+    2.5799906253814697,
+    1.351546049118042
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod1": {
+  "tris": 24195,
+  "tris_by_node": {
+   "body": 7777,
+   "col_body": 90,
+   "glass": 776,
+   "interior": 4770,
+   "lights_front": 160,
+   "lights_rear": 114,
+   "trim": 7329,
+   "wheel_FL": 795,
+   "wheel_FR": 796,
+   "wheel_RL": 794,
+   "wheel_RR": 794
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 14,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.0199943780899048,
+    -2.3878846168518066,
+    -0.004021793603897095
+   ],
+   [
+    1.0199943780899048,
+    2.5799906253814697,
+    1.349530816078186
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 5166,
+  "tris_by_node": {
+   "body": 2487,
+   "col_body": 90,
+   "glass": 388,
+   "lights_rear": 26,
+   "trim": 1087,
+   "wheel_FL": 272,
+   "wheel_FR": 272,
+   "wheel_RL": 272,
+   "wheel_RR": 272
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 8,
+  "materials": [
+   "M_Glass",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 5,
+  "box": [
+   [
+    -0.9755285382270813,
+    -2.376359224319458,
+    -0.004021793603897095
+   ],
+   [
+    0.9733296632766724,
+    2.5575404167175293,
+    1.342052698135376
+   ]
+  ],
+  "stray_verts_moved": {
+   "trim": 4
+  },
+  "tail_pipes": 0
+ }
+}

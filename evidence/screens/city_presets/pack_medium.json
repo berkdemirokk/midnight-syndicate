@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.96,
+  "luma_min": 0.0,
+  "name": "pack_medium",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 243,
+    "draw_calls_min": 231,
+    "driver": "vulkan",
+    "fps": 176.683,
+    "frame_ms_avg": 5.66,
+    "frame_ms_p95": 7.598,
+    "frame_ms_p99": 8.16,
+    "frames": 60,
+    "objects": 15198,
+    "os": "Windows",
+    "primitives": 235574,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.85,
+    "video_mem_mb": 501.195,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/evidence/screens/city_presets/pack_medium.png",
+  "preset": "medium",
+  "scenario": "city_presets"
+}

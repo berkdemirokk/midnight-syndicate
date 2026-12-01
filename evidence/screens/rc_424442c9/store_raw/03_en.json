@@ -1,0 +1,1 @@
+{"car":"kestrel_vanta","exact":true,"fields":["t_s","player_speed_kmh","player_place","track_s_m"],"fps":30.0,"frame_size":[2868,1320],"frames":2,"machine":"Windows 11 dev PC, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2. Not a phone.","rows":[[50.0,171.5,4,1971.0],[50.03,169.9,4,1972.5]],"side_camera":false,"skill":1.0,"skip_s":50.0,"time_of_day":"night","track":"maslak"}

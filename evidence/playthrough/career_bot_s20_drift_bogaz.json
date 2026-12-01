@@ -1,0 +1,740 @@
+{
+ "blocked": [],
+ "cars_owned": 2,
+ "cash": 2941160,
+ "defences": 0,
+ "districts": [],
+ "errors": 0,
+ "level": 4,
+ "rep": 20945,
+ "rows": [
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2863240,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 121,
+    "mean_slip_deg": 24.9,
+    "share_drifting": 0.31
+   },
+   "drift_technique": "0.5,30.0,30.0,999.0,0.9,26.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {},
+   "level": 2,
+   "mode": "drift",
+   "n": 1,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 4,
+   "position": 1,
+   "pursuit": false,
+   "rep": 20105,
+   "resets": 4,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 757.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 6,
+   "stuck_at": [
+    [
+     "Ardore Vortice",
+     962,
+     58,
+     20.1,
+     84,
+     326,
+     177.0,
+     15.98,
+     240,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1309,
+     1,
+     37.7,
+     -216,
+     186,
+     -97.3,
+     0.05,
+     327,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1312,
+     0,
+     40.8,
+     -220,
+     185,
+     0.0,
+     0.0,
+     328,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1480,
+     32,
+     49.2,
+     -264,
+     26,
+     -171.3,
+     9.01,
+     370,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     2000,
+     0,
+     69.3,
+     -44,
+     -387,
+     89.9,
+     0.0,
+     500,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     2001,
+     0,
+     73.0,
+     -42,
+     -382,
+     0.0,
+     0.0,
+     500,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vortice": 6
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2881720,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 125,
+    "mean_slip_deg": 25.7,
+    "share_drifting": 0.31
+   },
+   "drift_technique": "0.7,35.0,45.0,999.0,0.9,28.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vortice": 1.15
+   },
+   "level": 3,
+   "mode": "drift",
+   "n": 2,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 4,
+   "position": 1,
+   "pursuit": false,
+   "rep": 20315,
+   "resets": 4,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 849.1,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Ardore Vortice",
+     1022,
+     75,
+     22.3,
+     25,
+     323,
+     167.9,
+     20.85,
+     255,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1303,
+     2,
+     36.1,
+     -213,
+     191,
+     -121.3,
+     0.32,
+     325,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1489,
+     1,
+     46.6,
+     -266,
+     18,
+     -106.9,
+     0.12,
+     372,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1975,
+     0,
+     64.5,
+     -68,
+     -382,
+     89.2,
+     0.0,
+     493,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1977,
+     0,
+     68.2,
+     -65,
+     -377,
+     0.0,
+     0.0,
+     494,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vortice": 5
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2890960,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 107,
+    "mean_slip_deg": 19.8,
+    "share_drifting": 0.42
+   },
+   "drift_technique": "0.7,40.0,30.0,999.0,0.9,28.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {},
+   "level": 3,
+   "mode": "drift",
+   "n": 3,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 2,
+   "position": 1,
+   "pursuit": false,
+   "rep": 20420,
+   "resets": 2,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 794.6,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 3,
+   "stuck_at": [
+    [
+     "Ardore Vortice",
+     1041,
+     62,
+     22.6,
+     6,
+     319,
+     -178.1,
+     17.18,
+     260,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1252,
+     60,
+     36.1,
+     -184,
+     233,
+     172.3,
+     16.71,
+     313,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1442,
+     1,
+     49.5,
+     -262,
+     64,
+     -81.4,
+     0.19,
+     360,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vortice": 3
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2900200,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 115,
+    "mean_slip_deg": 23.9,
+    "share_drifting": 0.31
+   },
+   "drift_technique": "1.2,50.0,60.0,999.0,1.2,28.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {},
+   "level": 4,
+   "mode": "drift",
+   "n": 4,
+   "passed": true,
+   "player_resets": 1,
+   "player_resets_direct": 2,
+   "position": 1,
+   "pursuit": false,
+   "rep": 20525,
+   "resets": 2,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 736.3,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 4,
+   "stuck_at": [
+    [
+     "Ardore Vortice",
+     815,
+     11,
+     15.3,
+     221,
+     286,
+     -150.3,
+     3.06,
+     204,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1019,
+     71,
+     31.6,
+     27,
+     329,
+     -170.6,
+     19.65,
+     255,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1710,
+     42,
+     57.1,
+     -243,
+     -199,
+     -174.4,
+     11.77,
+     427,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1886,
+     11,
+     69.3,
+     -145,
+     -336,
+     -149.1,
+     2.84,
+     471,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vortice": 4
+   },
+   "style": 0,
+   "teleport_at": [
+    [
+     "Ardore Vortice",
+     -241,
+     -206,
+     -245,
+     -211,
+     60.6
+    ]
+   ],
+   "teleports": 1,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2918680,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 118,
+    "mean_slip_deg": 31.0,
+    "share_drifting": 0.31
+   },
+   "drift_technique": "1.0,45.0,45.0,999.0,0.9,30.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {},
+   "level": 4,
+   "mode": "drift",
+   "n": 5,
+   "passed": true,
+   "player_resets": 1,
+   "player_resets_direct": 3,
+   "position": 1,
+   "pursuit": false,
+   "rep": 20735,
+   "resets": 3,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 909.5,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 5,
+   "stuck_at": [
+    [
+     "Ardore Vortice",
+     859,
+     0,
+     17.0,
+     186,
+     315,
+     90.1,
+     0.0,
+     215,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     858,
+     0,
+     20.7,
+     185,
+     309,
+     0.0,
+     0.0,
+     214,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1081,
+     47,
+     30.8,
+     -33,
+     310,
+     -176.2,
+     12.91,
+     270,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1352,
+     0,
+     45.2,
+     -244,
+     152,
+     90.4,
+     0.0,
+     338,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1729,
+     65,
+     60.6,
+     -244,
+     -220,
+     172.7,
+     18.18,
+     432,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vortice": 5
+   },
+   "style": 0,
+   "teleport_at": [
+    [
+     "Ardore Vortice",
+     187,
+     303,
+     185,
+     309,
+     20.7
+    ]
+   ],
+   "teleports": 1,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_revenant",
+   "cash": 2941160,
+   "districts": [],
+   "drift_stats": {
+    "mean_kmh": 110,
+    "mean_slip_deg": 26.3,
+    "share_drifting": 0.45
+   },
+   "drift_technique": "0.7,40.0,30.0,999.0,0.9,24.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vortice": 2.9
+   },
+   "level": 4,
+   "mode": "drift",
+   "n": 6,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 20945,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     382,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 1056.9,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Ardore Vortice",
+     1258,
+     0,
+     32.5,
+     -188,
+     229,
+     89.5,
+     0.0,
+     314,
+     "",
+     "",
+     ""
+    ],
+    [
+     "Ardore Vortice",
+     1474,
+     2,
+     45.4,
+     -265,
+     32,
+     -90.5,
+     0.57,
+     368,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vortice": 2
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "listed"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 2
+}

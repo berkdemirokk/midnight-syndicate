@@ -1,0 +1,26 @@
+{
+  "name": "wet_rain_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 32,
+    "draw_calls_min": 32,
+    "driver": "vulkan",
+    "fps": 1377.619,
+    "frame_ms_avg": 0.726,
+    "frame_ms_p95": 0.802,
+    "frame_ms_p99": 0.856,
+    "frames": 300,
+    "objects": 32,
+    "os": "Windows",
+    "primitives": 67224,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 146.51,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "fx_wet_road"
+}

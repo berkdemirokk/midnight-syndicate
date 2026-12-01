@@ -25,3 +25,34 @@ Thumbs.db
 *.keystore
 .env
 export_credentials.cfg
+# Third-party CC0 downloads are reproducible via tools/fetch_cc0.py (pinned ids); only the
+# processed copies under game/assets are committed.
+assets_src/textures/cc0/
+assets_src/**/out/*.blend
+assets_src/**/*.blend1
+# Rejected car attempts (judge panel round 1) stay local
+assets_src/vehicles/noctra_sable/attempt_*/
+evidence/tmp/
+
+# Agent worktrees (local only)
+.claude/worktrees/
+
+# AI concept image supplied by the owner: reference only, never shipped or published
+MIDNIGHT_RESCUE/reference/
+asset_inbox/
+assets_src/third_party/polyhaven_models/
+# Raw CC0 audio downloads (archives, extracted packs, source wav/mp3): reproducible from source.json; only game/assets/audio/cc0 is committed
+assets_src/third_party/audio_cc0/**/*.zip
+assets_src/third_party/audio_cc0/**/extracted/
+assets_src/third_party/audio_cc0/**/*.wav
+assets_src/third_party/audio_cc0/**/*.mp3
+assets_src/third_party/audio_cc0/**/*.ogg
+assets_src/third_party/vinish_cars/incoming2/
+assets_src/third_party/vinish_cars/incoming3/
+assets_src/third_party/**/*-normalised.glb
+evidence/audio/mix/
+assets_src/third_party/vinish_cars/gallatin/
+assets_src/third_party/vinish_cars/lodos/
+
+# StoreKit plugin: built in CI only (.github/workflows/build-ios.yml)
+game/ios/plugins/

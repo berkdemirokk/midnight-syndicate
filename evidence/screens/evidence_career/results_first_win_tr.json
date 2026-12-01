@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2868,
+    1320
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.031,
+  "name": "results_first_win_tr",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 332,
+    "draw_calls_min": 306,
+    "driver": "vulkan",
+    "fps": 286.674,
+    "frame_ms_avg": 3.488,
+    "frame_ms_p95": 4.034,
+    "frame_ms_p99": 4.211,
+    "frames": 60,
+    "objects": 629,
+    "os": "Windows",
+    "primitives": 349054,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 899.795,
+    "viewport_size": [
+      2868,
+      1320
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/evidence_career/results_first_win_tr.png",
+  "preset": "high",
+  "scenario": "evidence_career"
+}

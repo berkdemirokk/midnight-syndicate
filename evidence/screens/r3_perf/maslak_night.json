@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "maslak_night",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 323,
+    "draw_calls_min": 250,
+    "driver": "vulkan",
+    "fps": 322.411,
+    "frame_ms_avg": 3.102,
+    "frame_ms_p95": 4.148,
+    "frame_ms_p99": 4.824,
+    "frames": 60,
+    "objects": 18479,
+    "os": "Windows",
+    "primitives": 352725,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 853.403,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_4e188953-78d-4/evidence/screens/tod_tracks/maslak_night.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "bogaz_sunset_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 262,
+    "draw_calls_min": 253,
+    "driver": "vulkan",
+    "fps": 271.102,
+    "frame_ms_avg": 3.689,
+    "frame_ms_p95": 5.207,
+    "frame_ms_p99": 5.512,
+    "frames": 60,
+    "objects": 18556,
+    "os": "Windows",
+    "primitives": 333763,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 461.586,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/bogaz_sunset_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

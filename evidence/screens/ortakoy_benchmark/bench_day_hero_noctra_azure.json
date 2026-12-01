@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "bench_day_hero_noctra_azure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 290,
+    "draw_calls_min": 290,
+    "driver": "vulkan",
+    "fps": 538.909,
+    "frame_ms_avg": 1.856,
+    "frame_ms_p95": 2.77,
+    "frame_ms_p99": 3.264,
+    "frames": 60,
+    "objects": 290,
+    "os": "Windows",
+    "primitives": 273119,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 877.432,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/ortakoy_benchmark/bench_day_hero_noctra_azure.png",
+  "preset": "high",
+  "scenario": "ortakoy_benchmark"
+}

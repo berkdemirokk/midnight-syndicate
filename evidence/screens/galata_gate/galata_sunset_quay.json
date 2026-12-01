@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.987,
+  "luma_min": 0.0,
+  "name": "galata_sunset_quay",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 212,
+    "draw_calls_min": 212,
+    "driver": "vulkan",
+    "fps": 410.127,
+    "frame_ms_avg": 2.438,
+    "frame_ms_p95": 3.911,
+    "frame_ms_p99": 4.119,
+    "frames": 60,
+    "objects": 212,
+    "os": "Windows",
+    "primitives": 113009,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 985.265,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_sunset_quay.png",
+  "preset": "high",
+  "scenario": "galata_gate"
+}

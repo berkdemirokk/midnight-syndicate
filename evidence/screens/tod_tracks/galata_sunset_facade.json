@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.99,
+  "luma_min": 0.0,
+  "name": "galata_sunset_facade",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 165,
+    "draw_calls_min": 164,
+    "driver": "vulkan",
+    "fps": 536.49,
+    "frame_ms_avg": 1.864,
+    "frame_ms_p95": 2.634,
+    "frame_ms_p99": 2.812,
+    "frames": 60,
+    "objects": 165,
+    "os": "Windows",
+    "primitives": 133990,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 802.731,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_40cbd11c-aab-4/evidence/screens/tod_tracks/galata_sunset_facade.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

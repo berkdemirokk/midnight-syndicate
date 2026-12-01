@@ -1,0 +1,36 @@
+[
+ {
+  "id": "kestrel_strike",
+  "dir": "cc025",
+  "name": "Kestrel Strike",
+  "title": "FREE Concept Car 025 - public domain (CC0)",
+  "plate": "34 KS 025"
+ },
+ {
+  "id": "noctra_azure",
+  "dir": "cc049",
+  "name": "Noctra Azure",
+  "title": "FREE Ai based ConceptCar 049 public domain (CC0)",
+  "plate": "34 NA 049"
+ },
+ {
+  "id": "kestrel_revenant",
+  "dir": "cc050",
+  "name": "Kestrel Revenant",
+  "title": "FREE Ai based ConceptCar 050 public domain (CC0)",
+  "plate": "34 KR 050",
+  "drop": [
+   "shadow"
+  ],
+  "budget": {
+   "0": {"glass": 12000}
+  },
+  "config": {
+   "nodes_lod2": {"blocker": "drop", "chrome": "drop", "Plate_Added": "drop", "Exhaust_Added": "drop", "Floor_Added": "trim", "Brake_Added": "drop", "grill": "drop", "grill.001": "drop", "red_deco": "drop", "body": "drop"}
+  },
+  "materials": {
+   "plastic_smooth": "M_Paint",
+   "body": "M_Carbon"
+  }
+ }
+]

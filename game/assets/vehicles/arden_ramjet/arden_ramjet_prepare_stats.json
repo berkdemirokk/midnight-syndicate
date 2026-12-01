@@ -1,0 +1,313 @@
+{
+ "car_id": "arden_ramjet",
+ "source": "assets_src/third_party/vinish_cars/gallatin/arden_ramjet.glb",
+ "lod0": {
+  "tris": 85093,
+  "tris_by_node": {
+   "body": 31276,
+   "brake_FL": 1030,
+   "brake_FR": 1030,
+   "brake_RL": 1030,
+   "brake_RR": 1030,
+   "col_body": 90,
+   "exhaust": 14884,
+   "glass": 3884,
+   "interior": 7155,
+   "lights_front": 640,
+   "lights_rear": 668,
+   "plate_rear": 2,
+   "trim": 7529,
+   "underbody": 1598,
+   "wheel_FL": 3311,
+   "wheel_FR": 3312,
+   "wheel_RL": 3312,
+   "wheel_RR": 3312
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 21,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 11,
+  "box": [
+   [
+    -1.0180277824401855,
+    -2.3877692222595215,
+    0.00022116303443908691
+   ],
+   [
+    1.0180277824401855,
+    2.5799906253814697,
+    1.4137914180755615
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 2
+ },
+ "lod1": {
+  "tris": 25303,
+  "tris_by_node": {
+   "body": 7816,
+   "brake_FL": 75,
+   "brake_FR": 75,
+   "brake_RL": 75,
+   "brake_RR": 75,
+   "col_body": 90,
+   "exhaust": 124,
+   "glass": 774,
+   "interior": 4770,
+   "lights_front": 320,
+   "lights_rear": 332,
+   "trim": 7603,
+   "wheel_FL": 794,
+   "wheel_FR": 793,
+   "wheel_RL": 793,
+   "wheel_RR": 794
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 19,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 10,
+  "box": [
+   [
+    -1.0171126127243042,
+    -2.3878846168518066,
+    -0.0007688403129577637
+   ],
+   [
+    1.0171126127243042,
+    2.5799906253814697,
+    1.4140197038650513
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 6318,
+  "tris_by_node": {
+   "body": 2499,
+   "brake_FL": 37,
+   "brake_FR": 37,
+   "brake_RL": 36,
+   "brake_RR": 36,
+   "col_body": 90,
+   "exhaust": 28,
+   "glass": 386,
+   "interior": 759,
+   "lights_front": 76,
+   "lights_rear": 80,
+   "trim": 1167,
+   "wheel_FL": 272,
+   "wheel_FR": 272,
+   "wheel_RL": 271,
+   "wheel_RR": 272
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 15,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 9,
+  "box": [
+   [
+    -0.933028519153595,
+    -2.371354818344116,
+    -0.003769606351852417
+   ],
+   [
+    0.9307067394256592,
+    2.5575404167175293,
+    1.4161787033081055
+   ]
+  ],
+  "stray_verts_moved": {
+   "trim": 11
+  },
+  "tail_pipes": 0
+ }
+}

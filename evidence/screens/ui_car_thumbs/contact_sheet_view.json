@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "contact_sheet_view",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 2,
+    "draw_calls_min": 2,
+    "driver": "vulkan",
+    "fps": 634.444,
+    "frame_ms_avg": 1.576,
+    "frame_ms_p95": 2.659,
+    "frame_ms_p99": 2.868,
+    "frames": 60,
+    "objects": 2,
+    "os": "Windows",
+    "primitives": 4,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 99.919,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-a5495a191cc2caad5/evidence/screens/ui_car_thumbs/contact_sheet_view.png",
+  "preset": "high",
+  "scenario": "ui_car_thumbs"
+}

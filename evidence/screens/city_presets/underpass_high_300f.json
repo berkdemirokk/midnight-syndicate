@@ -1,0 +1,26 @@
+{
+  "name": "underpass_high_300f",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 107,
+    "draw_calls_min": 107,
+    "driver": "vulkan",
+    "fps": 1082.618,
+    "frame_ms_avg": 0.924,
+    "frame_ms_p95": 1.118,
+    "frame_ms_p99": 1.676,
+    "frames": 300,
+    "objects": 107,
+    "os": "Windows",
+    "primitives": 83796,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 505.41,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "city_presets"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "waterfront_harbour_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 118,
+    "draw_calls_min": 118,
+    "driver": "vulkan",
+    "fps": 796.616,
+    "frame_ms_avg": 1.255,
+    "frame_ms_p95": 2.648,
+    "frame_ms_p99": 3.485,
+    "frames": 300,
+    "objects": 118,
+    "os": "Windows",
+    "primitives": 94860,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 444.798,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "low",
+  "scenario": "city_districts"
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.998,
+  "luma_min": 0.0,
+  "name": "bogaz_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 340,
+    "draw_calls_min": 326,
+    "driver": "vulkan",
+    "fps": 224.234,
+    "frame_ms_avg": 4.46,
+    "frame_ms_p95": 7.992,
+    "frame_ms_p99": 10.192,
+    "frames": 60,
+    "objects": 18634,
+    "os": "Windows",
+    "primitives": 456708,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 874.445,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/bogaz_day.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

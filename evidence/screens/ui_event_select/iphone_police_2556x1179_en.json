@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2556,
+    1179
+  ],
+  "luma_max": 0.983,
+  "luma_min": 0.002,
+  "name": "iphone_police_2556x1179_en",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 66,
+    "draw_calls_min": 66,
+    "driver": "vulkan",
+    "fps": 2806.624,
+    "frame_ms_avg": 0.356,
+    "frame_ms_p95": 0.366,
+    "frame_ms_p99": 0.404,
+    "frames": 60,
+    "objects": 391,
+    "os": "Windows",
+    "primitives": 2028,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 139.515,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/ui_event_select/iphone_police_2556x1179_en.png",
+  "preset": "high",
+  "scenario": "ui_event_select"
+}

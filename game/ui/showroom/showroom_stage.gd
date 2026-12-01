@@ -1,0 +1,282 @@
+extends Node3D
+## STREET EMPIRE showroom: the player's selected car on a graphite studio floor, lit like a car-maker reveal.
+## Used behind the main menu (inside a SubViewport). Original set, built in code from Mobile-renderer features:
+## - dark glossy floor (ShowroomSet floor shader) with a planar mirror on Medium/High, fading into depth fog;
+## - three long overhead soft strips, two side panels and a thin racing-red horizon line low behind the car;
+## - a key spot with one soft shadow (not on Low), cool side fills, a pearl rim from behind;
+## - a generated studio panorama mirrored in the paint (CarMaterials.set_reflection), so the body shows the strips;
+## - a slow cinematic camera path, drag to orbit with inertia, auto-resume after the player lets go.
+## Tiers (quality): "full" mirror + shadow + reflection; "lite" (Low preset or phone fallback) no mirror, no shadow,
+## reflection kept (one cheap extra pass on the paint only).
+## Car frame: model nose toward +Z, tyre contact plane at y = 0.
+
+const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
+const PLANAR: Script = preload("res://fx/planar_reflection.gd")
+
+const TARGET: Vector3 = Vector3(0.0, 0.62, 0.0)
+const CAMERA_FOV: float = 34.0  ## long lens: flatter, more premium perspective on the body
+const BASE_YAW_DEG: float = 38.0  ## front three-quarter, driver side toward the camera
+const YAW_SWING_DEG: float = 26.0  ## the slow path swings this far either way
+const PATH_PERIOD_S: float = 46.0
+const BASE_PITCH_DEG: float = 9.0
+const PITCH_SWING_DEG: float = 3.0
+const BASE_DIST: float = 7.2  ## the car fills the frame (8.6 left it small in a dark field)
+const DIST_SWING: float = 0.45
+const INTRO_DIST_ADD: float = 3.2  ## the camera starts this much farther out and settles in
+const INTRO_S: float = 2.4
+const DRAG_YAW_PER_PX: float = 0.0045
+const DRAG_PITCH_PER_PX: float = 0.0025
+const PITCH_MIN_DEG: float = 2.0
+const PITCH_MAX_DEG: float = 32.0
+const INERTIA: float = 3.5  ## 1/s decay of the flick velocity
+const RESUME_AFTER_S: float = 4.0
+const RESUME_RATE: float = 0.6  ## 1/s blend back onto the cinematic path
+const PHONE_DIST_K: float = 1.16  ## phone: the car must fit between the nav column and the feature card
+const PHONE_H_OFFSET: float = 0.55  ## phone: the feature card is wider, so the car sits between the nav column and the card
+const PHONE_V_OFFSET: float = -0.3  ## phone: lifts the car clear of the name plate
+const H_OFFSET: float = -0.55  ## frames the car right of centre (menu column on the left)
+
+const BG: Color = Color(0.018, 0.020, 0.025)
+const KEY_COLOUR: Color = Color(1.0, 0.975, 0.95)
+const FILL_COLOUR: Color = Color(0.80, 0.86, 0.95)
+const RIM_COLOUR: Color = Color(0.96, 0.96, 0.98)
+const RED: Color = Color(0.941, 0.267, 0.196)
+const STUDIO_HDRI: String = "res://assets/textures/cc0/studio_small_08/environment.hdr"
+const MIRROR_STRENGTH: float = 0.3  ## paint mirror of the HDR studio photo (softboxes are far above 1.0)
+const MIRROR_BLUR: float = 1.0
+const SKY_ENERGY: float = 0.8  ## diffuse share of the studio photo (times SKY_MIRROR)
+const SKY_MIRROR: float = 0.45  ## image-based light from the studio photo: soft fill on rims, tyres, glass and trim
+const CYC_COLOUR: Color = Color(0.74, 0.76, 0.80)
+## The lit wall faces the camera's rest direction (BASE_YAW_DEG), 13 m behind the car and a little to the car's side of the frame.
+const CYC_FACE: Vector3 = Vector3(0.616, 0.0, 0.788)
+const CYC_POS: Vector3 = Vector3(-5.6, 3.2, -12.2)
+
+var quality: String = "full"
+var car: Node3D = null
+var car_id: String = ""
+var camera: Camera3D
+var floor_material: ShaderMaterial
+var planar: Node = null
+var env: Environment
+
+var _yaw_off: float = 0.0  ## player's drag offset from the cinematic path, radians
+var _pitch_off: float = 0.0
+var _yaw_vel: float = 0.0
+var _idle_s: float = 100.0
+var _t: float = 0.0
+var _intro: float = 0.0
+var _pivot: Node3D
+
+
+
+func _init(q: String = "full") -> void:
+	quality = q
+	name = "Showroom"
+
+
+func _ready() -> void:
+	var built: Dictionary = build_studio(self, quality, true)
+	env = built["env"]
+	floor_material = built["floor_material"]
+	planar = built["planar"]
+	_pivot = Node3D.new()
+	_pivot.name = "CarPivot"
+	add_child(_pivot)
+	_pivot.add_child(SHOWROOM_SET.make_contact_shadow(0.006))
+	camera = Camera3D.new()
+	camera.name = "Camera"
+	camera.fov = CAMERA_FOV
+	camera.h_offset = PHONE_H_OFFSET if MSTheme.phone else H_OFFSET
+	camera.v_offset = PHONE_V_OFFSET if MSTheme.phone else 0.0
+	camera.near = 0.1
+	camera.far = 80.0
+	camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
+	add_child(camera)
+	camera.current = true
+	show_car(CarCatalog.race_car_id())
+	_update_camera(0.0)
+
+
+func _process(delta: float) -> void:
+	var g: float = ChaseCamera.motion_gain(Settings.reduced_motion)  # off: path and dolly stand still, intro done
+	_t += delta * g
+	_intro = 1.0 if g == 0.0 else minf(_intro + delta * g / INTRO_S, 1.0)
+	_idle_s += delta
+	if absf(_yaw_vel) > 0.0001:
+		_yaw_off += _yaw_vel * delta
+		_yaw_vel *= exp(-INERTIA * delta)
+	if _idle_s > RESUME_AFTER_S:
+		var k: float = 1.0 - exp(-RESUME_RATE * delta)
+		_yaw_off = lerpf(_yaw_off, 0.0, k)
+		_pitch_off = lerpf(_pitch_off, 0.0, k)
+	_update_camera(delta)
+
+
+## Drag from the menu's orbit area, in screen pixels.
+func orbit_drag(rel: Vector2) -> void:
+	_idle_s = 0.0
+	_yaw_off -= rel.x * DRAG_YAW_PER_PX
+	_pitch_off += rel.y * DRAG_PITCH_PER_PX
+	_yaw_vel = -rel.x * DRAG_YAW_PER_PX * 30.0
+
+
+func orbit_release() -> void:
+	_idle_s = 0.0
+
+
+## Current camera yaw in degrees (tests, captures).
+func camera_yaw_deg() -> float:
+	return rad_to_deg(_path_yaw() + _yaw_off)
+
+
+func _path_yaw() -> float:
+	return deg_to_rad(BASE_YAW_DEG + YAW_SWING_DEG * sin(TAU * _t / PATH_PERIOD_S))
+
+
+func _update_camera(_delta: float) -> void:
+	var yaw: float = _path_yaw() + _yaw_off
+	var base_pitch: float = BASE_PITCH_DEG + PITCH_SWING_DEG * sin(TAU * _t / (PATH_PERIOD_S * 0.73) + 1.3)
+	var pitch: float = clampf(deg_to_rad(base_pitch) + _pitch_off, deg_to_rad(PITCH_MIN_DEG), deg_to_rad(PITCH_MAX_DEG))
+	_pitch_off = pitch - deg_to_rad(base_pitch)
+	var ease_in: float = 1.0 - pow(1.0 - _intro, 3.0)
+	var dist: float = (PHONE_DIST_K if MSTheme.phone else 1.0) * BASE_DIST + DIST_SWING * sin(TAU * _t / (PATH_PERIOD_S * 1.31)) + INTRO_DIST_ADD * (1.0 - ease_in)
+	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	camera.position = TARGET + dir * dist
+	camera.look_at(TARGET, Vector3.UP)
+
+
+## Swaps the car on the stage to `id` with the player's saved paint and rims.
+func show_car(id: String) -> void:
+	if car != null:
+		car.queue_free()
+		car = null
+	car_id = id
+	var path: String = CarCatalog.scene_path(id)
+	if not ResourceLoader.exists(path):
+		return
+	var packed: PackedScene = load(path) as PackedScene
+	if packed == null:
+		return
+	var node: Node = packed.instantiate()
+	car = node as Node3D
+	var setup: Dictionary = GameState.get_setup(id)
+	if node is CarLod:
+		(node as CarLod).force_lod0 = quality == "full"
+		(node as CarLod).paint_colour = BrandPaint.for_car(id)  # the player's paint, else the maker's
+	_pivot.add_child(car)
+	if planar != null and node is CarLod:
+		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
+	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
+	CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, MIRROR_BLUR, 0.0)
+
+
+## The studio set, shared by this stage (main menu) and the garage: environment, glossy floor with a planar mirror on
+## the "full" tier, fill and rim spots when spots (plus a shadowed key spot when key_spot), three overhead strips and the
+## red wash. The garage passes spots false: it lights the car with its own directional key and fill.
+## Returns {"env", "floor_material", "planar", "floor"}. Every node is added to `parent`.
+static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool = true, decor: bool = true) -> Dictionary:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = BG
+	var sky := Sky.new()
+	var sky_mat := PanoramaSkyMaterial.new()
+	sky_mat.panorama = studio_pano()
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128 if q == "full" else Sky.RADIANCE_SIZE_64
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY  # filtered once: the panorama never changes
+	e.sky = sky  # light and mirror only: the background stays the dark colour, the lit cyclorama is a mesh
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = SKY_ENERGY
+	e.background_energy_multiplier = SKY_MIRROR  # scales the sky as a mirror too: bright alloy mirrored the white studio floor as flat white
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_white = 6.0
+	e.tonemap_exposure = 1.05
+	e.fog_enabled = true
+	e.fog_light_color = BG
+	e.fog_density = 0.035
+	e.fog_sky_affect = 0.0
+	e.glow_enabled = q == "full"  # no full-screen glow pass on the phone / Low tier
+	e.glow_intensity = 0.45
+	e.glow_bloom = 0.0
+	e.glow_hdr_threshold = 1.4
+	e.glow_hdr_scale = 1.6
+	var we := WorldEnvironment.new()
+	we.name = "Environment"
+	we.environment = e
+	parent.add_child(we)
+
+	var mi := MeshInstance3D.new()
+	mi.name = "Floor"
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(70.0, 70.0)
+	mi.mesh = mesh
+	var fm: ShaderMaterial = SHOWROOM_SET.make_floor_material(4.2, 22.0)
+	fm.set_shader_parameter("fade_start", 6.0)
+	fm.set_shader_parameter("light_specular", 0.06)  # the key mirrored as a hot white blob in front of the car
+	mi.material_override = fm
+	mi.layers = SHOWROOM_SET.MIRROR_LAYER_BIT
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	var pl: Node = null
+	if q == "full":
+		pl = PLANAR.new()
+		pl.name = "FloorMirror"
+		pl.set("plane_height", 0.0)
+		pl.set("resolution_fraction", 0.5)
+		pl.set("max_distance_m", 40.0)
+		parent.add_child(pl)
+		pl.call("add_target_material", fm)
+		pl.call("set_enabled", true)
+
+	if key_spot:
+		_spot(parent, Vector3(0.6, 7.5, 1.2), KEY_COLOUR, 7.0, 34.0, q == "full").name = "Key"
+	if spots:
+		var fill: SpotLight3D = _spot(parent, Vector3(-6.5, 2.6, 2.5), FILL_COLOUR, 3.2, 30.0, false)
+		fill.name = "FillL"
+		fill.spot_range = 9.0  # stops at the car: no pool on the far floor
+		var rim: SpotLight3D = _spot(parent, Vector3(0.0, 2.2, -7.5), RIM_COLOUR, 5.5, 32.0, false)
+		rim.name = "Rim"
+		rim.spot_range = 10.0  # rim only, no pool in front of the car
+
+	if decor:  # the garage brings its own room (garage_showroom.gd)
+		# Three long strips overhead along the car: the long highlights on the roof, bonnet and shoulders.
+		for i: int in 3:
+			var st: MeshInstance3D = SHOWROOM_SET.softbox(Vector3(-1.5 + 1.5 * float(i), 6.2, 0.0), Vector2(0.35, 9.0), Vector3.DOWN, KEY_COLOUR, 2.6)
+			st.name = "Strip%d" % i
+			parent.add_child(st)
+		# The cyclorama: a wall behind the car lit by a soft pool, bright behind the body and falling to dark at the
+		# edges (where the menu text sits). The silhouette reads against light, as in a car photo studio; the floor
+		# mirrors the pool. A thin racing-red line low on the wall is the brand accent.
+		var cyc: MeshInstance3D = SHOWROOM_SET.softbox(CYC_POS, Vector2(34.0, 13.0), CYC_FACE, CYC_COLOUR, 1.0)
+		cyc.name = "Cyclorama"
+		cyc.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
+		parent.add_child(cyc)
+		var line: MeshInstance3D = SHOWROOM_SET.softbox(CYC_POS * Vector3(0.99, 0.0, 0.99) + Vector3(0.0, 0.12, 0.0), Vector2(22.0, 0.08), CYC_FACE, RED, 1.6)
+		line.name = "RedLine"
+		line.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
+		parent.add_child(line)
+	return {"env": e, "floor_material": fm, "planar": pl, "floor": mi}
+
+
+static func _spot(parent: Node3D, pos: Vector3, colour: Color, energy: float, angle: float, shadow: bool) -> SpotLight3D:
+	var sp := SpotLight3D.new()
+	sp.light_color = colour
+	sp.light_energy = energy
+	sp.spot_angle = angle
+	sp.spot_range = 22.0
+	sp.spot_attenuation = 0.6
+	sp.shadow_enabled = shadow
+	sp.shadow_blur = 2.0
+	sp.position = pos
+	var up: Vector3 = Vector3.UP if absf(pos.normalized().y) < 0.99 else Vector3.FORWARD
+	sp.transform = Transform3D(Basis.looking_at(TARGET - pos, up), pos)
+	parent.add_child(sp)
+	return sp
+
+
+## Studio panorama for the paint mirror and the image-based light: a real photo studio (white cyclorama, softboxes,
+## dark ceiling), Poly Haven "Studio Small 08" (CC0). Replaces the painted strip panorama: real softbox shapes in the
+## clear coat are what makes the body read as car paint and not plastic. `small` is kept for the callers.
+static func studio_pano(_small: bool = false) -> Texture2D:
+	return load(STUDIO_HDRI) as Texture2D

@@ -1,0 +1,110 @@
+{
+  "car_id": "kestrel_apex",
+  "display_name": "Kestrel Apex",
+  "source_title": "Car Concept",
+  "source_file": "assets_src/third_party/khronos_carconcept/car-concept-normalised.glb",
+  "copyright": "\"Car Concept\" by Khronos Group / Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0, modified",
+  "plate_text": "34 KA 700",
+  "plate_image": "game/assets/vehicles/kestrel_apex/kestrel_apex_plate_base.png",
+  "lods": [
+    0,
+    1,
+    2
+  ],
+  "materials": {
+    "Material_2": "M_Trim",
+    "Mechanical": "M_Trim",
+    "Paint 1 Carmine": "M_Paint",
+    "Paint 2 Carmine": "M_Carbon",
+    "Interior 1": "M_Interior",
+    "Interior 2": "M_Interior",
+    "Interior 3 Carmine": "M_Interior",
+    "Panel Sides": "M_Interior",
+    "Floormat": "M_Interior",
+    "Dashboard": "M_Interior",
+    "Glass": "M_Glass",
+    "Rim1": "M_Rim",
+    "Rim2": "M_Rim",
+    "Tiretread": "M_Tire",
+    "Tireside": "M_Tire",
+    "Disc": "M_BrakeDisc",
+    "Brake": "M_Caliper",
+    "Hardware": "M_Chrome",
+    "Mirror": "M_Chrome",
+    "Brakelight": "M_LightRear",
+    "License": "M_Plate",
+    "Headlight": "M_LightFront",
+    "Signallight": "M_LightFront",
+    "TailBar_Added": "M_LightRear"
+  },
+  "nodes": {
+    "Mechanical": "underbody"
+  },
+  "materials_lod1": {
+    "Paint 2 Carmine": "M_Trim",
+    "Hardware": "M_Trim",
+    "Mirror": "M_Trim",
+    "Brake": "M_Trim",
+    "Disc": "M_Rim"
+  },
+  "nodes_lod1": {
+    "Disc": "drop",
+    "Brake": "drop",
+    "License": "drop",
+    "Mechanical": "trim",
+    "Hardware": "trim",
+    "Mirror": "trim"
+  },
+  "nodes_lod2": {
+    "Disc": "drop",
+    "Brake": "drop",
+    "License": "drop",
+    "Mechanical": "trim",
+    "Hardware": "drop",
+    "Mirror": "drop",
+    "Interior 1": "drop",
+    "Interior 2": "drop",
+    "Interior 3 Carmine": "drop",
+    "Panel Sides": "drop",
+    "Floormat": "drop",
+    "Dashboard": "drop",
+    "Signallight": "drop"
+  },
+  "materials_lod2": {
+    "Paint 2 Carmine": "M_Trim"
+  },
+  "wheel_fill_lod2": "M_Tire",
+  "decimate": {
+    "0": {
+      "wheel": 0.75,
+      "trim": 0.27,
+      "interior": 0.25,
+      "glass": 0.5,
+      "underbody": 0.5,
+      "exhaust": 0.5
+    },
+    "1": {
+      "body": 0.3,
+      "wheel": 0.12,
+      "interior": 0.2,
+      "trim": 0.12,
+      "glass": 0.2,
+      "default": 0.5
+    },
+    "2": {
+      "body": 0.075,
+      "wheel": 0.05,
+      "trim": 0.021,
+      "glass": 0.06,
+      "default": 0.12
+    }
+  },
+  "add_tail_bar": {
+    "z": [
+      0.8,
+      0.835
+    ],
+    "x": 0.86,
+    "gap": 0.0
+  }
+}

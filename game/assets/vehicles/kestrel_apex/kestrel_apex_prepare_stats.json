@@ -1,0 +1,269 @@
+{
+ "car_id": "kestrel_apex",
+ "source": "assets_src/third_party/khronos_carconcept/car-concept-normalised.glb",
+ "lod0": {
+  "tris": 86436,
+  "tris_by_node": {
+   "body": 38303,
+   "brake_FL": 1068,
+   "brake_FR": 1068,
+   "brake_RL": 1068,
+   "brake_RR": 1068,
+   "col_body": 90,
+   "exhaust": 1811,
+   "glass": 4942,
+   "interior": 4789,
+   "lights_front": 440,
+   "lights_rear": 320,
+   "plate_rear": 34,
+   "trim": 14045,
+   "underbody": 1275,
+   "wheel_FL": 4028,
+   "wheel_FR": 4029,
+   "wheel_RL": 4029,
+   "wheel_RR": 4029
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "exhaust": [
+    "M_Chrome"
+   ],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Carbon",
+    "M_Trim"
+   ],
+   "underbody": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 22,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Carbon",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 12,
+  "box": [
+   [
+    -1.1689555644989014,
+    -2.331346035003662,
+    0.0
+   ],
+   [
+    1.1689553260803223,
+    2.026040554046631,
+    1.151348352432251
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod1": {
+  "tris": 27320,
+  "tris_by_node": {
+   "body": 11488,
+   "col_body": 90,
+   "glass": 1975,
+   "interior": 3832,
+   "lights_front": 218,
+   "lights_rear": 160,
+   "trim": 6982,
+   "wheel_FL": 644,
+   "wheel_FR": 644,
+   "wheel_RL": 643,
+   "wheel_RR": 644
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 14,
+  "materials": [
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 8,
+  "box": [
+   [
+    -1.1691944599151611,
+    -2.331313133239746,
+    -0.009094864130020142
+   ],
+   [
+    1.1691944599151611,
+    2.026040554046631,
+    1.1537021398544312
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 0
+ },
+ "lod2": {
+  "tris": 6684,
+  "tris_by_node": {
+   "body": 2871,
+   "col_body": 90,
+   "glass": 592,
+   "lights_front": 32,
+   "lights_rear": 37,
+   "trim": 1990,
+   "wheel_FL": 268,
+   "wheel_FR": 268,
+   "wheel_RL": 268,
+   "wheel_RR": 268
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "trim": [
+    "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Tire"
+   ]
+  },
+  "surfaces": 9,
+  "materials": [
+   "M_Glass",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Tire",
+   "M_Trim"
+  ],
+  "material_count": 6,
+  "box": [
+   [
+    -1.170832633972168,
+    -2.3324131965637207,
+    -0.009094864130020142
+   ],
+   [
+    1.170832633972168,
+    2.0274322032928467,
+    1.1459728479385376
+   ]
+  ],
+  "stray_verts_moved": {
+   "trim": 141,
+   "wheel_FL": 2,
+   "wheel_FR": 1,
+   "wheel_RL": 1
+  },
+  "tail_pipes": 0
+ }
+}

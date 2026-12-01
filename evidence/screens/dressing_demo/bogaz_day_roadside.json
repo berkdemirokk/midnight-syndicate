@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bogaz_day_roadside",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 201,
+    "draw_calls_min": 201,
+    "driver": "vulkan",
+    "fps": 343.169,
+    "frame_ms_avg": 2.914,
+    "frame_ms_p95": 4.86,
+    "frame_ms_p99": 5.928,
+    "frames": 60,
+    "objects": 16498,
+    "os": "Windows",
+    "primitives": 146632,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 901.064,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/dressing_demo/bogaz_day_roadside.png",
+  "preset": "high",
+  "scenario": "dressing_demo"
+}

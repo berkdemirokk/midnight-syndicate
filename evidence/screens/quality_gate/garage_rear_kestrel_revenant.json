@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "garage_rear_kestrel_revenant",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 232,
+    "draw_calls_min": 232,
+    "driver": "vulkan",
+    "fps": 1117.09,
+    "frame_ms_avg": 0.895,
+    "frame_ms_p95": 0.916,
+    "frame_ms_p99": 0.944,
+    "frames": 60,
+    "objects": 672,
+    "os": "Windows",
+    "primitives": 290474,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 493.523,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ac0cab4b4f843fdd6/evidence/screens/quality_gate/garage_rear_kestrel_revenant.png",
+  "preset": "high",
+  "scenario": "quality_gate"
+}

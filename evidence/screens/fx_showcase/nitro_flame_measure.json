@@ -1,0 +1,26 @@
+{
+  "name": "nitro_flame_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 7,
+    "draw_calls_min": 7,
+    "driver": "vulkan",
+    "fps": 1925.459,
+    "frame_ms_avg": 0.519,
+    "frame_ms_p95": 0.674,
+    "frame_ms_p99": 1.018,
+    "frames": 300,
+    "objects": 7,
+    "os": "Windows",
+    "primitives": 400,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 110.101,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "scenario": "fx_showcase"
+}

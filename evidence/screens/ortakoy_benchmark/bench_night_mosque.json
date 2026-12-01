@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bench_night_mosque",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 263,
+    "draw_calls_min": 221,
+    "driver": "vulkan",
+    "fps": 612.933,
+    "frame_ms_avg": 1.632,
+    "frame_ms_p95": 1.951,
+    "frame_ms_p99": 2.956,
+    "frames": 60,
+    "objects": 263,
+    "os": "Windows",
+    "primitives": 260765,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 909.083,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fable-graphics-visual-quality-105c41/evidence/screens/ortakoy_benchmark/bench_night_mosque.png",
+  "preset": "high",
+  "scenario": "ortakoy_benchmark"
+}

@@ -1,0 +1,571 @@
+class_name MaterialLibrary
+extends RefCounted
+## One shared material per material name from the three city_01 materials.json files. Bind by name on
+## any imported node tree with MaterialLibrary.apply(root, building_id). Shared materials are the same
+## instance everywhere (instancing friendly). The impostor atlas is the exception: one per building id.
+## Unknown names get a magenta debug material and are listed by report_unbound().
+## All state is static: there is no instance to create.
+
+const MATERIAL_JSON: Array[String] = [
+	"res://assets/world/city_01/road/materials.json",
+	"res://assets/world/kits/buildings/materials.json",
+	"res://assets/world/kits/props/materials.json",
+	"res://assets/world/kits/istanbul/materials.json",
+	"res://assets/world/istanbul_bogaz/road/materials.json",
+]
+const CC0_ROOT: String = "res://assets/textures/cc0/"
+const BUILDING_TEX: String = "res://assets/world/kits/buildings/textures/"
+const PROP_TEX: String = "res://assets/world/kits/props/"
+const ASPHALT_SHADER: String = "res://shaders/wet_asphalt.gdshader"
+const PAVING_SHADER: String = "res://shaders/paving.gdshader"
+const NEON_SHADER: String = "res://shaders/neon.gdshader"
+const TUNNEL_SHADER: String = "res://shaders/tunnel_light.gdshader"
+const WATER_SHADER: String = "res://world/materials/water.gdshader"
+const WINDOW_SHADER: String = "res://world/materials/window_atlas.gdshader"
+const FACADE_SHADER: String = "res://shaders/wet_facade.gdshader"
+## Wall materials that get wet_facade.gdshader (only when the CC0 set has all three maps).
+const FACADE_PREFIXES: Array[String] = ["M_Brick_", "M_Concrete_", "M_Plaster_", "M_Facade_Tile"]
+## CC0 set used for names whose JSON entry carries no texture of its own.
+const CC0_SETS: Dictionary = {
+	"M_Curb": "brushed_concrete_03",
+	"M_Paving": "concrete_pavers_02",
+	"M_Ground": "concrete_pavement_03",
+	"M_Concrete_Wall": "concrete_wall_006",
+	"M_Stone_Plinth": "sandstone_blocks_08",
+}
+const ASPHALT_SET: String = "asphalt_02"
+## Round 2 CC0 PBR sets that replace the texture of a recipe (JSON untouched): set id and metres per repeat = real size of the scan
+## (Poly Haven lists it: granite setts 2.0 m, pan tiles 2.6 m, limestone blocks 3.0 m, worn brick 1.8 m, lime plaster 2.2 m).
+const CC0_OVERRIDES: Dictionary = {
+	"M_Cobble": ["cobblestone_floor_08", 2.0],
+	"M_Roof_Tile": ["clay_roof_tiles_03", 2.6],
+	"M_Stone_Plinth": ["large_sandstone_blocks_01", 3.0],
+	"M_Brick_Painted": ["painted_worn_brick", 1.8],
+	"M_Plaster_Butter": ["plastered_wall_02", 2.2],
+	"M_Plaster_Rose": ["plastered_wall_02", 2.2],
+	"M_Plaster_Sky": ["plastered_wall_02", 2.2],
+	"M_Plaster_Sage": ["plastered_wall_02", 2.2],
+	"M_Plaster_Cream": ["plastered_wall_02", 2.2],
+}
+## Container terminal (wharf_port.gd): painted and corrugated steel instead of flat colour, projected in world metres.
+const PORT_OVERRIDES: Dictionary = {
+	"M_Shed_Cream": ["corrugated_iron_03", 2.4], "M_Shed_Blue": ["corrugated_iron_03", 2.4],
+	"M_Shed_RoofGreen": ["corrugated_iron_03", 2.4], "M_Shed_RoofGrey": ["corrugated_iron_03", 2.4],
+	"M_Crane_Blue": ["corrugated_iron", 3.0], "M_Port_Yellow": ["corrugated_iron", 3.0], "M_Port_Steel": ["corrugated_iron", 3.0],
+	"M_Port_Grey": ["corrugated_iron", 3.0], "M_Crane_Orange": ["corrugated_iron", 3.0], "M_Door_Orange": ["corrugated_iron_03", 2.0],
+	"M_Container_Base": ["corrugated_iron", 3.0],
+}
+const WATER_TEX: String = "res://assets/world/water/"  ## tools/gen_water_textures.py
+## Names rendered unshaded with neon.gdshader (HDR colour that feeds the glow).
+const NEON_PREFIXES: Array[String] = ["M_Neon_", "M_Bulb_", "M_Lamp_", "M_Signal_Red", "M_CeilingStrip", "M_TunnelLight", "M_Aircraft_Red"]
+
+static var tuning: WorldMaterialTuning = WorldMaterialTuning.new()
+static var _recipes: Dictionary = {}          # name -> recipe Dictionary (from the JSON files)
+static var _shared: Dictionary = {}           # name -> Material (shared instance)
+static var _per_building: Dictionary = {}     # "name|building_id" -> Material
+static var _unbound: Dictionary = {}          # name -> hits that fell back to magenta
+static var _textures_used: Dictionary = {}    # res:// path -> true
+static var _debug: StandardMaterial3D
+
+
+## True when the name has a recipe in one of the materials.json files.
+const WOOD_LIFT: float = 2.6  ## dark timber photo set times a dark tint rendered the wooden houses black
+## Materials of the road GLB: its vertex colours carry asphalt shader data (wear, lanes), so they must not be read as AO.
+const ROAD_VERTEX_DATA: PackedStringArray = ["M_Asphalt", "M_Cobble", "M_Concrete_Wall", "M_Curb", "M_Grate", "M_Ground", "M_Manhole", "M_Paving", "M_Rail", "M_RoadPaint", "M_Stone_Plinth", "M_Water"]
+
+
+static func is_bound(mat_name: String) -> bool:
+	_ensure_loaded()
+	return _recipes.has(mat_name)
+
+
+static func known_names() -> PackedStringArray:
+	_ensure_loaded()
+	return PackedStringArray(_recipes.keys())
+
+
+## Material for one name. Unknown names return the magenta debug material and are counted.
+static func get_material(mat_name: String, building_id: String = "") -> Material:
+	_ensure_loaded()
+	if not _recipes.has(mat_name):
+		_unbound[mat_name] = int(_unbound.get(mat_name, 0)) + 1
+		return _magenta()
+	if mat_name == "M_ImpostorAtlas" and building_id != "":
+		var key: String = mat_name + "|" + building_id
+		if not _per_building.has(key):
+			_per_building[key] = _impostor(building_id)
+		return _per_building[key]
+	if not _shared.has(mat_name):
+		_shared[mat_name] = _build(mat_name)
+	return _shared[mat_name]
+
+
+## Binds every mesh surface under root to its library material. Returns the number of surfaces bound.
+static func apply(root: Node, building_id: String = "") -> int:
+	var bound: int = 0
+	for mi: MeshInstance3D in _meshes(root):
+		var mesh: Mesh = mi.mesh
+		if mesh == null:
+			continue
+		for s: int in mesh.get_surface_count():
+			var src: Material = mesh.surface_get_material(s)
+			var mat_name: String = src.resource_name if src != null else ""
+			mi.set_surface_override_material(s, get_material(mat_name, building_id))
+			bound += 1
+		_set_lod_range(mi)
+	return bound
+
+
+## Building GLBs ship LOD0, LOD1 and LOD2 as sibling nodes. Godot keeps all three visible unless a
+## visibility range is set, and the LOD2 impostor box would cover the facade, so each LOD gets a range.
+static func _set_lod_range(mi: MeshInstance3D) -> void:
+	var lod: int = -1
+	var n: Node = mi
+	while n != null and lod < 0:
+		var nm: String = n.name
+		if nm.length() == 4 and nm.begins_with("LOD") and nm.substr(3, 1).is_valid_int():
+			lod = nm.substr(3, 1).to_int()
+		n = n.get_parent()
+	if lod < 0:
+		return
+	mi.visibility_range_begin = 0.0 if lod == 0 else (tuning.lod0_end_m if lod == 1 else tuning.lod1_end_m)
+	mi.visibility_range_end = tuning.lod0_end_m if lod == 0 else (tuning.lod1_end_m if lod == 1 else 0.0)
+
+
+## Names that fell back to magenta since start, with hit counts. Empty means nothing is blank.
+static func report_unbound() -> Dictionary:
+	return _unbound.duplicate()
+
+
+## Every res:// texture path handed to a material so far (tests check each one exists).
+static func texture_paths_used() -> PackedStringArray:
+	return PackedStringArray(_textures_used.keys())
+
+
+static func _meshes(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if root is MeshInstance3D:
+		out.append(root)
+	for child: Node in root.get_children():
+		out.append_array(_meshes(child))
+	return out
+
+
+static func _ensure_loaded() -> void:
+	if not _recipes.is_empty():
+		return
+	for path: String in MATERIAL_JSON:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			push_error("MaterialLibrary: cannot parse " + path)
+			continue
+		var mats: Variant = parsed.get("materials")
+		var entries: Array = []
+		if mats is Array:
+			entries = mats  # road: list of dicts with "name"
+		elif mats is Dictionary:
+			for k: String in mats.keys():  # kits: dict keyed by name
+				var e: Dictionary = mats[k]
+				e["name"] = k
+				entries.append(e)
+		for e: Variant in entries:
+			var d: Dictionary = e
+			var n: String = d["name"]
+			if _recipes.has(n):
+				continue  # first file wins if a name repeats
+			var rec: Dictionary = _recipe_from(d, path)
+			if CC0_OVERRIDES.has(n):
+				rec["textures"] = _cc0_set(CC0_OVERRIDES[n][0])
+				rec["tile_m"] = float(CC0_OVERRIDES[n][1])
+			if PORT_OVERRIDES.has(n):
+				rec["textures"] = _cc0_set(PORT_OVERRIDES[n][0])
+				rec["tile_m"] = float(PORT_OVERRIDES[n][1])
+				rec["kit"] = false  # world-space triplanar (the kit UVs are not tiled for these)
+			_recipes[n] = rec
+
+
+static func _recipe_from(d: Dictionary, json_path: String) -> Dictionary:
+	var colour: Color = _colour(d.get("base_colour_srgb", d.get("base_color")))
+	var emit: Color = _colour(d.get("emissive_srgb", d.get("emission_color")))
+	var tex: Dictionary = {}
+	var from_kit: bool = json_path.contains("kits/props")
+	if d.get("textures") is Dictionary:
+		for k: String in d["textures"]:
+			tex[k] = "res://" + String(d["textures"][k]).trim_prefix("game/")
+	var texture: String = ""
+	if d.get("texture") is String:
+		texture = PROP_TEX + String(d["texture"])
+	return {
+		"colour": colour,
+		"roughness": float(d.get("roughness", 0.5)),
+		"metallic": float(d.get("metallic", 0.0)),
+		"emit": emit,
+		"emit_strength": float(d.get("emissive_strength", d.get("emission_strength", 0.0))),
+		"textures": tex,
+		"texture": texture,
+		"tile_m": float(d.get("uv_tile_m", tuning.texture_tile_m)),
+		"kit": from_kit,
+	}
+
+
+static func _colour(v: Variant) -> Color:
+	if v is String:
+		return Color.html(v) if String(v).begins_with("#") else Color.BLACK
+	if v is Array and v.size() >= 3:
+		return Color(float(v[0]), float(v[1]), float(v[2]))
+	return Color.BLACK
+
+
+static func _build(mat_name: String) -> Material:
+	if IstanbulMaterials.handles(mat_name):
+		return IstanbulMaterials.build(mat_name)
+	var r: Dictionary = _recipes[mat_name]
+	if mat_name == "M_Asphalt":
+		return _asphalt()
+	if mat_name == "M_Paving" or mat_name == "M_Curb":
+		return _paving(mat_name, r)
+	if mat_name == "M_Water":
+		return _water()
+	if mat_name == "M_WindowAtlas":
+		var w: ShaderMaterial = _emissive_atlas(mat_name, BUILDING_TEX + "window_atlas_basecolor.png", BUILDING_TEX + "window_atlas_emissive.png", tuning.window_energy_scale)
+		# Panes are glass, not lit plaster: dark, glossy, reflective.
+		w.set_shader_parameter("albedo_scale", tuning.pane_albedo_scale)
+		w.set_shader_parameter("roughness_value", tuning.pane_roughness)
+		w.set_shader_parameter("metallic_value", tuning.pane_metallic)
+		w.set_shader_parameter("cell_size_m", tuning.pane_cell_size_m)
+		w.set_shader_parameter("lit_fraction", tuning.pane_lit_fraction)
+		# Rooms behind the glass and a faint night-sky reflection; TimeOfDay raises the reflection by day.
+		w.set_shader_parameter("interior_strength", tuning.pane_interior_strength)
+		w.set_shader_parameter("glass_reflect", tuning.pane_night_reflect)
+		return w
+	if mat_name == "M_ShopInterior":
+		return _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+	if mat_name == "M_ShopGlass":
+		return _glass(mat_name, r)
+	if mat_name == "M_Skyline":
+		return _skyline(r)
+	if tuning.use_wet_facade and _is_facade(mat_name) and _wall_set(mat_name, r).size() == 3:
+		return _facade(mat_name, r, _wall_set(mat_name, r))
+	if mat_name == "M_TunnelLight":
+		return _tunnel_light(r)
+	if _is_neon(mat_name):
+		return _neon(mat_name, r)
+	return _standard(mat_name, r)
+
+
+static func _tunnel_light(r: Dictionary) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_TunnelLight"
+	sm.shader = load(TUNNEL_SHADER) as Shader
+	sm.set_shader_parameter("base_color", r["emit"])
+	sm.set_shader_parameter("energy", tuning.tunnel_light_energy)
+	sm.set_shader_parameter("run_dir", tuning.tunnel_run_dir.normalized())
+	sm.set_shader_parameter("lit_m", tuning.tunnel_light_lit_m)
+	sm.set_shader_parameter("period_m", tuning.tunnel_light_period_m)
+	return sm
+
+
+static func _is_neon(mat_name: String) -> bool:
+	for p: String in NEON_PREFIXES:
+		if mat_name.begins_with(p) or mat_name == p:
+			return true
+	return false
+
+
+static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.resource_name = mat_name
+	var tex: Dictionary = r["textures"]
+	var kit_tex: bool = r["kit"]
+	if tex.is_empty() and CC0_SETS.has(mat_name):
+		tex = _cc0_set(CC0_SETS[mat_name])
+	var wet: float = tuning.wetness if not tex.is_empty() else 0.0
+	var c: Color = r["colour"]
+	m.albedo_color = Color(c.r * (1.0 - 0.3 * wet), c.g * (1.0 - 0.3 * wet), c.b * (1.0 - 0.3 * wet))
+	m.roughness = clampf(float(r["roughness"]) * (1.0 - 0.5 * wet), 0.08, 1.0)
+	m.metallic = float(r["metallic"])
+	m.vertex_color_use_as_albedo = not ROAD_VERTEX_DATA.has(mat_name) and mat_name != "M_SignBox"  # baked ambient occlusion from the kit builds; meshes without colours stay white. M_SignBox: the kit vertex colour is near black, plates drew black (CITY_TOD_AUDIT.md)
+	if tex.has("basecolor"):
+		m.albedo_texture = _tex(tex["basecolor"])
+	if tex.has("normal"):
+		m.normal_enabled = true
+		m.normal_texture = _tex(tex["normal"])
+	if tex.has("roughness"):
+		m.roughness_texture = _tex(tex["roughness"])
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	if mat_name.begins_with("M_Brick") or mat_name.begins_with("M_Concrete") or mat_name == "M_Facade_Tile":
+		m.albedo_color = _scale_rgb(m.albedo_color, tuning.wall_albedo_scale)  # facade walls: the building kit uses these
+	if mat_name.begins_with("M_Wood"):
+		m.albedo_color = _scale_rgb(m.albedo_color, WOOD_LIFT)
+	if not tex.is_empty() and not kit_tex:
+		# Walls and ground have no UVs in metres, so project them in world space.
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		m.uv1_scale = Vector3.ONE / float(r["tile_m"])
+	if String(r["texture"]) != "":
+		m.albedo_texture = _tex(r["texture"])
+		m.emission_enabled = true
+		m.emission_texture = m.albedo_texture
+		m.emission = Color.WHITE
+		m.emission_energy_multiplier = float(r["emit_strength"]) * (tuning.skyline_emission_scale if mat_name == "M_Skyline" else 1.0)
+		return m
+	var emit_strength: float = float(r["emit_strength"])
+	if mat_name == "M_TunnelStripe":
+		m.albedo_color = tuning.tunnel_stripe_colour
+		m.roughness = tuning.tunnel_stripe_roughness
+		return m
+	if mat_name == "M_Roof_Bitumen":
+		m.albedo_color = _scale_rgb(m.albedo_color, tuning.roof_albedo_scale)
+	if mat_name == "M_Metal_Corrugated" or mat_name == "M_Metal_Painted":
+		# Rooftop plant and fire-escape metal: neutral grey (the painted plate was saturated blue from 60 m).
+		m.albedo_texture = null
+		m.albedo_color = tuning.rooftop_plant_colour
+		m.metallic = tuning.rooftop_metal_metallic
+	if mat_name == "M_Rail":
+		# Tram and parapet rails: worn steel. The kit value (0.49, 0.51, 0.56 at metallic 0.8) mirrored the blue sky and drew saturated blue strips.
+		m.albedo_color = Color(0.30, 0.29, 0.28)
+		m.metallic = 0.3
+		m.roughness = 0.52
+		m.metallic_specular = 0.4
+	if mat_name == "M_SignBox":
+		m.albedo_color = Color(0.38, 0.40, 0.46)  # 0.3 grey lit by dusk ambient only rendered pure black: blade signs read as holes in the street (CITY_TOD_AUDIT.md)
+		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day
+		m.emission = Color(0.07, 0.075, 0.09)
+	if mat_name == "M_Cobble":  # navy texture read as flat saturated colour, strong normal map aliased to moire (CITY_TOD_AUDIT.md)
+		m.albedo_color = Color(0.9, 0.87, 0.83)  # granite setts (cobblestone_floor_08): only a slight warm lift now that the texture is real stone
+		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
+		m.metallic_specular = 0.3
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if mat_name == "M_Curb":
+		m.albedo_color = _scale_rgb(m.albedo_color, tuning.kerb_albedo_scale)
+	if mat_name == "M_Paving":
+		m.albedo_color = _scale_rgb(m.albedo_color, tuning.sidewalk_albedo_scale)
+	if mat_name == "M_RoadPaint":
+		# Wet worn paint: grey-white, glossy, readable under lamps and headlights, never brighter
+		# than the lit scene around it.
+		m.albedo_color = Color(tuning.road_paint_albedo, tuning.road_paint_albedo, tuning.road_paint_albedo * 0.97)
+		m.roughness = tuning.road_paint_roughness
+		emit_strength = tuning.road_paint_glow
+		# Paint lies on the asphalt grain: the asphalt normal map in world metres keeps the start squares and lines
+		# from reading as flat stickers under the sun.
+		var paint_set: Dictionary = _cc0_set(ASPHALT_SET)
+		m.normal_enabled = true
+		m.normal_texture = _tex(paint_set["normal"])
+		m.normal_scale = 0.8
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		var k: float = 1.0 / maxf(tuning.asphalt_tile_m, 0.5)
+		m.uv1_scale = Vector3(k, k, k)
+	if emit_strength > 0.0:
+		m.emission_enabled = true
+		m.emission = r["emit"]
+		m.emission_energy_multiplier = emit_strength
+	return m
+
+
+static func _is_facade(mat_name: String) -> bool:
+	for p: String in FACADE_PREFIXES:
+		if mat_name.begins_with(p):
+			return true
+	return false
+
+
+## The three CC0 maps for a wall name (JSON textures, or the CC0_SETS fallback). Empty when there are none.
+static func _wall_set(mat_name: String, r: Dictionary) -> Dictionary:
+	var tex: Dictionary = r["textures"]
+	if tex.is_empty() and CC0_SETS.has(mat_name):
+		tex = _cc0_set(CC0_SETS[mat_name])
+	if tex.has("basecolor") and tex.has("normal") and tex.has("roughness"):
+		return tex
+	return {}
+
+
+## Wall with the wet look. Albedo and roughness get the same wetness and wall scaling as _standard(),
+## then the shader adds the wet band, rain streaks and grime (tuning facade_*).
+static func _facade(mat_name: String, r: Dictionary, tex: Dictionary) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = mat_name
+	sm.shader = load(FACADE_SHADER) as Shader
+	var wet: float = tuning.wetness
+	var c: Color = r["colour"]
+	var scaled: bool = mat_name.begins_with("M_Brick") or mat_name.begins_with("M_Concrete") or mat_name == "M_Facade_Tile"
+	var tint: Vector3 = Vector3(c.r, c.g, c.b) * (1.0 - 0.3 * wet) * (tuning.wall_albedo_scale if scaled else (WOOD_LIFT if mat_name.begins_with("M_Wood") else 1.0))
+	sm.set_shader_parameter("albedo_tex", _tex(tex["basecolor"]))
+	sm.set_shader_parameter("normal_tex", _tex(tex["normal"]))
+	sm.set_shader_parameter("roughness_tex", _tex(tex["roughness"]))
+	sm.set_shader_parameter("tile_m", float(r["tile_m"]))
+	sm.set_shader_parameter("albedo_tint", tint)
+	sm.set_shader_parameter("roughness_base", clampf(float(r["roughness"]) * (1.0 - 0.5 * wet), 0.08, 1.0))
+	sm.set_shader_parameter("wall_darken", tuning.facade_wall_darken)
+	sm.set_shader_parameter("wall_gloss", tuning.facade_wall_gloss)
+	sm.set_shader_parameter("wet_band_m", tuning.facade_wet_band_m)
+	sm.set_shader_parameter("wet_soft_m", tuning.facade_wet_soft_m)
+	sm.set_shader_parameter("wet_darken", tuning.facade_wet_darken)
+	sm.set_shader_parameter("wet_gloss", tuning.facade_wet_gloss)
+	sm.set_shader_parameter("storey_m", tuning.facade_storey_m)
+	sm.set_shader_parameter("streak_density", tuning.facade_streak_density)
+	sm.set_shader_parameter("streak_stretch", tuning.facade_streak_stretch)
+	sm.set_shader_parameter("streak_threshold", tuning.facade_streak_threshold)
+	sm.set_shader_parameter("streak_darken", tuning.facade_streak_darken)
+	sm.set_shader_parameter("streak_gloss", tuning.facade_streak_gloss)
+	sm.set_shader_parameter("sill_boost", tuning.facade_sill_boost)
+	sm.set_shader_parameter("grime", tuning.facade_grime)
+	if ROAD_VERTEX_DATA.has(mat_name):
+		sm.set_shader_parameter("ao_strength", 0.0)  # the road mesh keeps shader data in its vertex colours, not AO
+	return sm
+
+
+static func _neon(mat_name: String, r: Dictionary) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = mat_name
+	sm.shader = load(NEON_SHADER) as Shader
+	var colour: Color = r["emit"] if r["emit"] != Color.BLACK else r["colour"]
+	sm.set_shader_parameter("base_color", colour)
+	var energy: float = float(r["emit_strength"]) * tuning.neon_energy_scale
+	if mat_name.begins_with("M_CeilingStrip"):
+		energy *= tuning.ceiling_energy_scale
+	sm.set_shader_parameter("energy", clampf(energy, 0.0, 16.0))
+	return sm
+
+
+static func _scale_rgb(c: Color, s: float) -> Color:
+	return Color(c.r * s, c.g * s, c.b * s, c.a)
+
+
+## Binds the road's baked contact AO (UV2 atlas PNG) to every wet asphalt surface under root. Called per track, after apply().
+static func bind_road_ao(root: Node, ao_path: String) -> int:
+	var bound: int = 0
+	# M_Asphalt is one shared material: a road without a PNG clears the previous track's atlas (white = no AO).
+	var ao: Texture2D = _tex(ao_path) if ResourceLoader.exists(ao_path) else null
+	for mi: MeshInstance3D in _meshes(root):
+		for s: int in mi.get_surface_override_material_count():
+			var m: ShaderMaterial = mi.get_surface_override_material(s) as ShaderMaterial
+			if m != null and m.resource_name == "M_Asphalt":
+				m.set_shader_parameter("ao_tex", ao)
+				bound += 1 if ao != null else 0
+	return bound
+
+
+static func _asphalt() -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_Asphalt"
+	sm.shader = load(ASPHALT_SHADER) as Shader
+	var set_tex: Dictionary = _cc0_set(ASPHALT_SET)
+	sm.set_shader_parameter("albedo_tex", _tex(set_tex["basecolor"]))
+	sm.set_shader_parameter("normal_tex", _tex(set_tex["normal"]))
+	sm.set_shader_parameter("roughness_tex", _tex(set_tex["roughness"]))
+	sm.set_shader_parameter("tile_metres", tuning.asphalt_tile_m)
+	sm.set_shader_parameter("wetness", 1.0)
+	sm.set_shader_parameter("puddle_level", tuning.asphalt_puddle_level)
+	sm.set_shader_parameter("rain_intensity", tuning.asphalt_rain)
+	sm.set_shader_parameter("specular_scale", 1.0)  # authored, so TimeOfDay can scale it per hour
+	return sm
+
+
+## Sidewalk slabs and kerb stones: the recipe colour, lifted like the old StandardMaterial, with the stone shader.
+static func _paving(mat_name: String, r: Dictionary) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = mat_name
+	sm.shader = load(PAVING_SHADER) as Shader
+	var kerb: bool = mat_name == "M_Curb"
+	var c: Color = r["colour"]
+	if not kerb:  # recipe #5D6168 read blue-grey in day frames (round 2 review): same lightness, neutral warm stone
+		var l: float = c.get_luminance()
+		c = Color(l * 1.03, l, l * 0.95)
+	# Kerb: 0.7 of the tuned kerb lift, so the stripe along the road reads as concrete, not white paint.
+	var s: float = tuning.kerb_albedo_scale * 0.7 if kerb else tuning.sidewalk_albedo_scale
+	sm.set_shader_parameter("base_colour", Color(c.r * s, c.g * s, c.b * s, 1.0))
+	sm.set_shader_parameter("stone_m", 1.0 if kerb else 0.4)
+	sm.set_shader_parameter("joints", 0.0 if kerb else 1.0)
+	sm.set_shader_parameter("roughness_value", float(r["roughness"]))
+	sm.set_shader_parameter("specular_scale", 1.0)  # authored values: TimeOfDay scales both per hour
+	sm.set_shader_parameter("wetness", 0.8)
+	return sm
+
+
+static func _water() -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_Water"
+	sm.shader = load(WATER_SHADER) as Shader
+	sm.set_shader_parameter("swell_tex", _tex(WATER_TEX + "water_swell.png"))
+	sm.set_shader_parameter("chop_tex", _tex(WATER_TEX + "water_chop.png"))
+	sm.set_shader_parameter("swell_scroll", tuning.water_scroll)
+	sm.set_shader_parameter("chop_scroll", -tuning.water_scroll * 2.5)  # chop runs against the swell
+	return sm
+
+
+## Window and shop atlases glow only above a threshold (window_atlas.gdshader), see the shader header.
+static func _emissive_atlas(mat_name: String, base_path: String, emit_path: String, scale: float) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = mat_name
+	sm.shader = load(WINDOW_SHADER) as Shader
+	var r: Dictionary = _recipes[mat_name]
+	sm.set_shader_parameter("albedo_tex", _tex(base_path))
+	sm.set_shader_parameter("emissive_tex", _tex(emit_path))
+	var facade: Color = r["colour"] * tuning.facade_albedo_scale
+	sm.set_shader_parameter("tint", Color(facade.r, facade.g, facade.b))
+	sm.set_shader_parameter("glow_tint", Vector3(tuning.window_glow_tint.r, tuning.window_glow_tint.g, tuning.window_glow_tint.b))
+	sm.set_shader_parameter("glow_energy", float(r["emit_strength"]) * scale)
+	sm.set_shader_parameter("glow_threshold", tuning.window_glow_threshold)
+	sm.set_shader_parameter("glow_saturation", tuning.window_glow_saturation)
+	return sm
+
+
+## Far bay skyline card: dark silhouette, only the lit windows above the threshold emit (was a white slab).
+static func _skyline(r: Dictionary) -> ShaderMaterial:
+	var sm: ShaderMaterial = _emissive_atlas("M_Skyline", r["texture"], r["texture"], tuning.skyline_window_energy)
+	sm.set_shader_parameter("tint", tuning.skyline_tint)
+	sm.set_shader_parameter("albedo_scale", 1.0)
+	sm.set_shader_parameter("roughness_value", 0.9)
+	sm.set_shader_parameter("skyline_towers", tuning.skyline_towers)
+	return sm
+
+
+static func _glass(mat_name: String, r: Dictionary) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.resource_name = mat_name
+	m.albedo_color = Color(r["colour"].r, r["colour"].g, r["colour"].b, tuning.glass_alpha)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.05
+	m.metallic_specular = 0.8
+	return m
+
+
+## Far buildings. The impostor emissive texture is grey across the whole facade, so it goes through
+## the same threshold as the window atlas; without it a far tower renders as a white slab.
+static func _impostor(building_id: String) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_ImpostorAtlas"
+	sm.shader = load(WINDOW_SHADER) as Shader
+	sm.set_shader_parameter("albedo_tex", _tex(BUILDING_TEX + "impostor_%s_basecolor.png" % building_id))
+	sm.set_shader_parameter("emissive_tex", _tex(BUILDING_TEX + "impostor_%s_emissive.png" % building_id))
+	sm.set_shader_parameter("tint", Color.WHITE)
+	sm.set_shader_parameter("albedo_scale", tuning.impostor_albedo_scale)
+	sm.set_shader_parameter("roughness_value", 0.8)
+	sm.set_shader_parameter("glow_tint", Vector3(tuning.window_glow_tint.r, tuning.window_glow_tint.g, tuning.window_glow_tint.b))
+	sm.set_shader_parameter("glow_energy", float(_recipes["M_ImpostorAtlas"]["emit_strength"]) * tuning.window_energy_scale)
+	sm.set_shader_parameter("glow_threshold", tuning.window_glow_threshold)
+	sm.set_shader_parameter("glow_saturation", tuning.window_glow_saturation)
+	return sm
+
+
+static func _cc0_set(set_id: String) -> Dictionary:
+	var root: String = CC0_ROOT + set_id + "/"
+	return {"basecolor": root + "basecolor.jpg", "normal": root + "normal.jpg", "roughness": root + "roughness.jpg"}
+
+
+static func _tex(path: String) -> Texture2D:
+	_textures_used[path] = true
+	var t: Texture2D = load(path) as Texture2D
+	if t == null:
+		push_error("MaterialLibrary: missing texture " + path)
+	return t
+
+
+static func _magenta() -> StandardMaterial3D:
+	if _debug == null:
+		_debug = StandardMaterial3D.new()
+		_debug.resource_name = "M_Unbound_Debug"
+		_debug.albedo_color = Color(1.0, 0.0, 1.0)
+		_debug.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return _debug

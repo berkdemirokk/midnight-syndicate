@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.07,
+  "name": "host_en",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 27,
+    "draw_calls_min": 27,
+    "driver": "vulkan",
+    "fps": 1452.327,
+    "frame_ms_avg": 0.689,
+    "frame_ms_p95": 0.748,
+    "frame_ms_p99": 0.831,
+    "frames": 60,
+    "objects": 469,
+    "os": "Windows",
+    "primitives": 2270,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 178.49,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ad60ef1d4415e1717/evidence/screens/ui_lobby/host_en.png",
+  "preset": "high",
+  "scenario": "ui_lobby"
+}

@@ -1,0 +1,110 @@
+{
+  "car_id": "kestrel_lynx",
+  "display_name": "Kestrel Lynx",
+  "source_title": "Generic Sport Coupe Car",
+  "source_file": "assets_src/third_party/sketchfab_ccby/coupe/coupe-normalised.glb",
+  "copyright": "\"Generic Sport Coupe Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0, modified",
+  "plate_text": "34 KY 820",
+  "plate_image": "game/assets/vehicles/kestrel_lynx/kestrel_lynx_plate_base.png",
+  "lods": [
+    0,
+    1,
+    2
+  ],
+  "materials": {
+    "mechanics": "M_Trim",
+    "car-body": "M_Paint",
+    "interior": "M_Interior",
+    "wheel-brake-disc": "M_Rim",
+    "tire-low.001": "M_Tire",
+    "Glass_ext-tinted": "M_Glass",
+    "black-metal": "M_Trim",
+    "Glass_ext": "M_Glass",
+    "Glass_-_Red": "M_LightRear",
+    "Rubber_-_Black": "M_Trim",
+    "front-grille-texture": "M_Trim",
+    "Glass_-_Clear": "M_Lens",
+    "Glass_-_Clear_-_Ridged_-_UV": "M_LightFront",
+    "Glass_-_Red_-_Rough": "M_LightRear",
+    "Glass_-_Clear_-_Ridged": "M_LightFront",
+    "media": "M_Interior",
+    "wipers": "M_Trim",
+    "mirror": "M_Chrome",
+    "Glass_-_Clear_-_Bumps": "M_LightFront"
+  },
+  "add_plate": {
+    "z": [
+      0.4,
+      0.52
+    ]
+  },
+  "add_floor": {
+    "z": 0.14
+  },
+  "add_exhaust": {
+    "x": 0.32,
+    "z": 0.24
+  },
+  "materials_lod1": {
+    "Glass_-_Clear": "M_LightFront",
+    "mirror": "M_Trim"
+  },
+  "nodes_lod1": {
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim",
+    "mirror": "trim",
+    "Brake_Added": "drop"
+  },
+  "nodes_lod2": {
+    "interior": "drop",
+    "media": "drop",
+    "mirror": "drop",
+    "Plate_Added": "drop",
+    "Exhaust_Added": "drop",
+    "Floor_Added": "trim",
+    "Brake_Added": "drop"
+  },
+  "wheel_fill_lod2": "M_Tire",
+  "decimate_retry": true,
+  "merge_vertices": true,
+  "decimate": {
+    "0": {
+      "body": 0.7366,
+      "exhaust": 0.9662,
+      "interior": 0.1527,
+      "wheel_FL": 0.5128,
+      "wheel_FR": 0.5128,
+      "wheel_RL": 0.5128,
+      "wheel_RR": 0.5128
+    },
+    "1": {
+      "body": 0.2132,
+      "interior": 0.0611,
+      "lights_front": 0.2311,
+      "lights_rear": 0.4883,
+      "trim": 0.6865,
+      "wheel_FL": 0.0833,
+      "wheel_FR": 0.0833,
+      "wheel_RL": 0.0833,
+      "wheel_RR": 0.0833
+    },
+    "2": {
+      "body": 0.0428,
+      "glass": 0.2907,
+      "lights_front": 0.0462,
+      "lights_rear": 0.0977,
+      "trim": 0.1244,
+      "wheel_FL": 0.0282,
+      "wheel_FR": 0.0282,
+      "wheel_RL": 0.0282,
+      "wheel_RR": 0.0282
+    }
+  },
+  "add_brakes": {
+    "mid": true
+  },
+  "nodes": {
+    "mechanics": "underbody"
+  }
+}

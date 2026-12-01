@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "neon_strip_high",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 166,
+    "draw_calls_min": 166,
+    "driver": "vulkan",
+    "fps": 738.843,
+    "frame_ms_avg": 1.353,
+    "frame_ms_p95": 2.733,
+    "frame_ms_p99": 3.319,
+    "frames": 60,
+    "objects": 166,
+    "os": "Windows",
+    "primitives": 129916,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 505.41,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/evidence/screens/city_presets/neon_strip_high.png",
+  "preset": "high",
+  "scenario": "city_presets"
+}

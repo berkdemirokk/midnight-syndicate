@@ -1,0 +1,108 @@
+{
+ "buildings": {
+  "bld_hb_hangar_a": {
+   "tris": {
+    "LOD0": 864,
+    "LOD1": 146,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.169,
+   "height_m": 13.8,
+   "footprint": [
+    23.7,
+    37.3
+   ]
+  },
+  "bld_hb_hangar_b": {
+   "tris": {
+    "LOD0": 1022,
+    "LOD1": 156,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.153,
+   "height_m": 14.5,
+   "footprint": [
+    29.7,
+    31.3
+   ]
+  },
+  "bld_hb_customs_a": {
+   "tris": {
+    "LOD0": 3552,
+    "LOD1": 360,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.101,
+   "height_m": 20.4,
+   "footprint": [
+    23.3,
+    23.4
+   ]
+  },
+  "bld_hb_customs_b": {
+   "tris": {
+    "LOD0": 2216,
+    "LOD1": 232,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.105,
+   "height_m": 15.6,
+   "footprint": [
+    22.3,
+    19.4
+   ]
+  },
+  "bld_hb_logistics_a": {
+   "tris": {
+    "LOD0": 848,
+    "LOD1": 160,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.189,
+   "height_m": 13.1,
+   "footprint": [
+    29.6,
+    31.6
+   ]
+  },
+  "bld_hb_logistics_b": {
+   "tris": {
+    "LOD0": 970,
+    "LOD1": 158,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.163,
+   "height_m": 22.0,
+   "footprint": [
+    29.6,
+    35.6
+   ]
+  },
+  "bld_hb_office_a": {
+   "tris": {
+    "LOD0": 1582,
+    "LOD1": 466,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.295,
+   "height_m": 33.2,
+   "footprint": [
+    20.4,
+    17.5
+   ]
+  },
+  "bld_hb_office_b": {
+   "tris": {
+    "LOD0": 1182,
+    "LOD1": 338,
+    "LOD2": 10
+   },
+   "lod1_ratio": 0.286,
+   "height_m": 29.5,
+   "footprint": [
+    17.4,
+    16.5
+   ]
+  }
+ }
+}

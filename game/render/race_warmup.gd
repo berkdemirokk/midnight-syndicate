@@ -1,0 +1,521 @@
+class_name RaceWarmup
+extends Node
+## Pre-race pipeline warm-up (docs/design/HITCHES.md). The Mobile renderer specialises every material on how many omni
+## lights, spot lights and reflection probes touch each mesh (each count clamps at 2), so a mesh meets a new pipeline
+## the first time it sits under a new light combination. Measured on Bogaz, 30 s after GO: 862 compiles; without the
+## car lights 305, without the reflection probes 516.
+## Fix: before the countdown the main camera flies the route behind a black card, one view per frame. A "ghost rig"
+## rides with the camera: copies of the real cars' meshes and of the player's lamps (headlights, underglow, nitro light,
+## the camera's car fill light), switched through the light states the race produces. Every pipeline the race will ask
+## for is then compiled while the grid is held. It draws in the main viewport on purpose: a SubViewport compiled
+## measurably fewer of the same pipelines (see the doc). The grid timer is held meanwhile and the time spent is
+## credited against the grid beat (RaceScene), so the countdown does not start much later.
+
+const STEP_M: float = 60.0  ## route metres between two views
+const MAX_STEPS: int = 400  ## cap whatever the track length
+const REACH_SCALE: float = 2.0  ## ghost lamps reach this much further than the real ones
+const CAM_BACK_M: float = 9.0
+const CAM_UP_M: float = 2.6
+const LOOK_AHEAD_M: float = 30.0
+const RIG_UP_M: float = 0.5
+const CAM_FAR_M: float = 900.0
+const HOLD_VALUE: float = -1.0e9  ## RaceScene._grid_t while holding
+const MIN_BEAT_S: float = 0.5  ## grid beat left after the warm-up
+const CARD_LAYER: int = 120
+const AHEAD_M: float = 5.0  ## second ghost set this far ahead of the rig (a rival in the player's beam)
+const EXTRA_MAX: int = 12## extra views (each x light states) for classes the centre-line pass misses
+const EXTRA_STEP_M: float = 8.0  ## route spacing of the class survey
+const EXTRA_LANES: Array[float] = [-3.5, 0.0, 3.5]  ## lateral offsets surveyed (m, + = right of travel)
+const SURVEY_Y_M: float = 0.7  ## height of the surveyed car centre over the road
+## Surveyed car points (x, y, z in car space, w = reach): the whole car (a big mesh such as the body touches the most
+## lights), then a small part that touches fewer. More points were tried (nose, tail, flanks): 105 patterns missed on
+## Bogaz, far more than the extra views can cover, and no fewer compiles (docs/design/HITCHES.md).
+const SURVEY_POINTS: Array[Vector4] = [Vector4(0, 0, 0, 2.7), Vector4(0, 0, 0, 0.6)]
+
+static var guard_s: float = 4.0  ## never hold the grid longer than this (devtools may raise it)
+static var diag_no_cars: bool = false  ## devtools: lamps only, no ghost cars
+static var diag_states: int = 0  ## devtools: use only the first n light states (0 = all)
+static var diag_step_m: float = 0.0  ## devtools: override STEP_M
+static var diag_keep_vsync: bool = false  ## devtools: keep vsync on during the warm-up
+static var far_sets: PackedFloat32Array = PackedFloat32Array()  ## extra ghost sets this many m ahead of the rig (a rival at LOD2/LOD3 distance, under other street lamps); devtools --far=30,70
+static var mirror_ghosts: bool = false  ## devtools --mirror: the rig also draws the mirror-only LOD copies (round 4 test, no gain)
+static var ahead_set: bool = true  ## devtools A/B (--noahead): the ghost cars only at the rig, as before round 3
+static var extra_enabled: bool = false  ## survey extras (lane and class views): measured too small a gain for their time, so off (HITCHES.md)
+static var plan_info: Dictionary = {}  ## devtools: class patterns the base pass covers / the survey found beyond it
+static var last_stats: Dictionary = {}  ## devtools: views, jobs, extra views, survey ms, elapsed of the last warm-up
+
+var steps_visited: PackedFloat32Array = PackedFloat32Array()  ## route offsets with a job issued (tests read this)
+var jobs_done: int = 0
+var finished: bool = false
+var elapsed_s: float = 0.0
+
+var _track: Object = null
+var _scene: Object = null  ## owner of the grid hold (RaceScene), may be null in tests
+var _offsets: PackedFloat32Array = PackedFloat32Array()
+var _states: Array[Vector4i] = []
+var _cam: Camera3D = null
+var _rig: Node3D = null
+var _lamps: Array = []
+var _card: CanvasLayer = null
+var _job: int = 0
+var _job_s: PackedFloat32Array = PackedFloat32Array()  ## route offset of each job
+var _job_lat: PackedFloat32Array = PackedFloat32Array()  ## lateral offset of each job (0 on the centre line)
+var _base_jobs: int = 0  ## jobs of the regular route pass, the survey extras come after
+var _extra: Array[Vector2] = []  ## (route offset, lateral) of the survey extras
+var _survey_ms: float = 0.0
+var _job_state: Array[Vector4i] = []  ## light state of each job
+var _vsync: DisplayServer.VSyncMode = DisplayServer.VSYNC_ENABLED
+var _max_fps: int = 0
+var _saved: bool = false  ## vsync and fps cap are changed and still to be restored
+
+
+## Route offsets to visit: every step_m along length, thinned evenly to at most max_steps.
+static func plan(length: float, step_m: float = STEP_M, max_steps: int = MAX_STEPS) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if length <= 0.0 or step_m <= 0.0 or max_steps <= 0:
+		return out
+	var n: int = mini(max_steps, maxi(1, ceili(length / step_m)))
+	for k: int in n:
+		out.append(length * float(k) / float(n))
+	return out
+
+
+## Light states worth drawing, x spots (0..2), y underglow, z nitro light, w the camera's car fill light. The player's
+## own state with and without nitro, the rivals' idle state, a nitro rival near the camera, and the in-between counts
+## (one spot, one or two omni) that decide a mesh's light class at the edge of a headlight cone. Lamps that do not
+## exist (day races: no spots, no underglow) are left out.
+static func states_for(spots_on: bool, underglow_on: bool, fill_on: bool, spot_count: int = 2) -> Array[Vector4i]:
+	var sp: int = spot_count if spots_on else 0
+	var ug: int = int(underglow_on)
+	var fl: int = int(fill_on)
+	var all: Array[Vector4i] = [Vector4i(sp, ug, 0, fl), Vector4i(sp, ug, 1, fl), Vector4i(0, 0, 0, 0), Vector4i(0, 0, 1, fl),
+		Vector4i(mini(sp, 1), 0, 0, 0), Vector4i(mini(sp, 1), ug, 1, 0)]
+	var out: Array[Vector4i] = []
+	for s: Vector4i in all:
+		if not out.has(s):
+			out.append(s)
+	return out
+
+
+## Adds the warm-up under host and holds scene._grid_t until it is done. track needs length, get_point_at and
+## get_point_ahead (Track). scene may carry cars (Array[ArcadeCar]), player (ArcadeCar) and camera for the ghost rig.
+static func start(host: Node, track: Object, scene: Object = null) -> RaceWarmup:
+	for old: Node in host.get_children():  ## a restart during a warm-up: end the old one now so its restore runs first
+		if old is RaceWarmup:
+			host.remove_child(old)
+			old.queue_free()
+	var w := RaceWarmup.new()
+	w.name = "RaceWarmup"
+	w._track = track
+	w._scene = scene
+	w._offsets = plan(float(track.get("length")), diag_step_m if diag_step_m > 0.0 else STEP_M)
+	host.add_child(w)
+	return w
+
+
+func _ready() -> void:
+	var cars: Array = []
+	var player: Node3D = null
+	var cam_node: Node3D = null
+	if _scene != null:
+		cars = _scene.get("cars") as Array
+		player = _scene.get("player") as Node3D
+		cam_node = _scene.get("camera") as Node3D
+	var lamps: Array[Light3D] = _player_lamps(player, cam_node)
+	var spots_on: bool = false
+	var under_on: bool = false
+	var fill_on: bool = false
+	var spot_count: int = 0
+	for l: Light3D in lamps:
+		var on: bool = l.is_visible_in_tree()
+		match _lamp_kind(l):
+			"head":
+				spots_on = spots_on or on
+				spot_count += 1
+			"under":
+				under_on = under_on or on
+			"fill":
+				fill_on = fill_on or on
+	_states = states_for(spots_on, under_on, fill_on, clampi(spot_count, 1, 2))
+	if diag_states > 0:
+		_states = _states.slice(0, diag_states)
+	if _offsets.is_empty():
+		_finish()
+		return
+	if extra_enabled:
+		var t0: int = Time.get_ticks_usec()
+		var world: Node = get_parent()
+		if world != null:
+			_extra = plan_extra(_track, _world_omnis(world), _world_probes(world), _offsets, EXTRA_MAX, _world_spots(world))
+		_survey_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	_plan_jobs()
+	_rig = Node3D.new()
+	_rig.name = "Rig"
+	_build_rig(_rig, _ghost_specs([] if diag_no_cars else cars), lamps, player)
+	add_child(_rig)
+	_lamps = _rig_lamps(_rig)
+	_cam = Camera3D.new()
+	if not mirror_ghosts:
+		_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
+	_cam.fov = 85.0
+	_cam.far = CAM_FAR_M
+	add_child(_cam)
+	_cam.current = true
+	_card = CanvasLayer.new()  ## black card: the fly-through is never seen
+	_card.layer = CARD_LAYER
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(black)
+	add_child(_card)
+	if diag_keep_vsync:
+		return
+	_vsync = DisplayServer.window_get_vsync_mode()
+	_max_fps = Engine.max_fps
+	_saved = true
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  ## one view per frame: do not wait for the display
+
+
+func _process(delta: float) -> void:
+	if finished:
+		return
+	elapsed_s += delta
+	if _scene != null:
+		_scene.set("_grid_t", HOLD_VALUE)
+	if _job >= _job_s.size() or elapsed_s > guard_s:
+		_finish()
+		return
+	_place(_job)
+	_job += 1
+	jobs_done += 1
+
+
+## Jobs: every route step under every light state, then the survey extras (other lanes, probe and lamp edges).
+func _plan_jobs() -> void:
+	for s: float in _offsets:
+		for st: Vector4i in _states:
+			_job_s.append(s)
+			_job_lat.append(0.0)
+			_job_state.append(st)
+	_base_jobs = _job_s.size()
+	for e: Vector2 in _extra:
+		for st: Vector4i in _states:
+			_job_s.append(e.x)
+			_job_lat.append(e.y)
+			_job_state.append(st)
+
+
+## One job per frame: the rig and camera at the job's route offset, the rig's lamps in the job's light state.
+func _place(job: int) -> void:
+	var s: float = _job_s[job]
+	var st: Vector4i = _job_state[job]
+	if job < _base_jobs and (steps_visited.is_empty() or steps_visited[steps_visited.size() - 1] != s):
+		steps_visited.append(s)
+	var pos: Vector3 = (_track.call("get_point_at", s) as Vector3) + Vector3.UP * RIG_UP_M
+	var ahead: Vector3 = (_track.call("get_point_ahead", s, LOOK_AHEAD_M) as Vector3) + Vector3.UP * RIG_UP_M
+	var dir: Vector3 = ahead - pos
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		dir = Vector3.FORWARD
+	dir = dir.normalized()
+	var lat: float = _job_lat[job]
+	if lat != 0.0:  # a lane-offset view: same heading, shifted sideways
+		var off: Vector3 = dir.cross(Vector3.UP) * lat
+		pos += off
+		ahead += off
+	_rig.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), pos)
+	var eye: Vector3 = pos - dir * CAM_BACK_M + Vector3.UP * CAM_UP_M
+	_cam.global_transform = Transform3D(Basis.looking_at(ahead - eye, Vector3.UP), eye)
+	var spot_i: int = 0
+	for l: Light3D in _lamps:
+		match _lamp_kind(l):
+			"head":
+				l.visible = spot_i < st.x
+				spot_i += 1
+			"under":
+				l.visible = st.y == 1
+			"nitro":
+				l.visible = st.z == 1
+			"fill":
+				l.visible = st.w == 1
+
+
+func _finish() -> void:
+	finished = true
+	last_stats = {"base_views": _offsets.size(), "extra_views": _extra.size(), "states": _states.size(), "jobs_planned": _job_s.size(),
+		"jobs_done": jobs_done, "survey_ms": snappedf(_survey_ms, 0.1), "patterns_missed": plan_info.get("missed", 0), "patterns_covered": plan_info.get("covered", 0), "elapsed_s": snappedf(elapsed_s, 0.001)}
+	if _scene != null and is_instance_valid(_scene):
+		var cam: Camera3D = _scene.get("camera") as Camera3D
+		if cam != null and _cam != null:
+			cam.make_current()
+		_scene.set("_grid_t", clampf(elapsed_s, 0.0, maxf(0.0, RaceScene.GRID_BEAT_S - MIN_BEAT_S)))
+	_restore()
+	queue_free()
+
+
+func _exit_tree() -> void:
+	_restore()  ## also when the node is freed before _finish (race left or restarted mid warm-up)
+
+
+func _restore() -> void:
+	if not _saved:
+		return
+	_saved = false
+	DisplayServer.window_set_vsync_mode(_vsync)
+	Engine.max_fps = _max_fps
+
+
+## World omni lamps (street lamps) as Vector4(x, y, z, range). Car, camera and warm-up lamps are left out: they move.
+static func _world_omnis(world: Node) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	for n: Node in world.find_children("*", "OmniLight3D", true, false):
+		var l: OmniLight3D = n as OmniLight3D
+		if not l.is_visible_in_tree() or l.light_energy <= 0.0:
+			continue
+		var moving: bool = false
+		var p: Node = l.get_parent()
+		while p != null and p != world:
+			if p is ArcadeCar or p is Camera3D or p is RaceWarmup:
+				moving = true
+				break
+			p = p.get_parent()
+		if not moving:
+			var g: Vector3 = l.global_position
+			out.append(Vector4(g.x, g.y, g.z, l.omni_range))
+	return out
+
+
+static func _world_probes(world: Node) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for n: Node in world.find_children("*", "ReflectionProbe", true, false):
+		var rp: ReflectionProbe = n as ReflectionProbe
+		if rp.is_visible_in_tree():
+			out.append(AABB(rp.global_position - rp.size * 0.5, rp.size))
+	return out
+
+
+## World spot lamps as pairs of Vector4: (x, y, z, range), (dir x, dir y, dir z, cone half angle in radians).
+static func _world_spots(world: Node) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	for n: Node in world.find_children("*", "SpotLight3D", true, false):
+		var l: SpotLight3D = n as SpotLight3D
+		if not l.is_visible_in_tree() or l.light_energy <= 0.0:
+			continue
+		var moving: bool = false
+		var p: Node = l.get_parent()
+		while p != null and p != world:
+			if p is ArcadeCar or p is Camera3D or p is RaceWarmup:
+				moving = true
+				break
+			p = p.get_parent()
+		if not moving:
+			var g: Vector3 = l.global_position
+			var d: Vector3 = -l.global_transform.basis.z.normalized()
+			out.append(Vector4(g.x, g.y, g.z, l.spot_range))
+			out.append(Vector4(d.x, d.y, d.z, deg_to_rad(l.spot_angle)))
+	return out
+
+
+static func _in_spot(sp: Vector4, sd: Vector4, q: Vector3, r: float) -> bool:
+	var v: Vector3 = q - Vector3(sp.x, sp.y, sp.z)
+	var dist: float = v.length()
+	if dist > sp.w + r:
+		return false
+	if dist < r:
+		return true
+	return Vector3(sd.x, sd.y, sd.z).angle_to(v) < sd.w + asin(clampf(r / dist, 0.0, 1.0))
+
+
+## Pattern of a car placed at route offset s and lateral lat: for each surveyed car point the (omni, spot, probe) class a
+## mesh there falls in (each count clamps at 2, like the renderer's pipeline key), packed into one int.
+static func _pattern(track: Object, s: float, lat: float, omnis: Array[Vector4], probes: Array[AABB], spots: Array[Vector4] = []) -> int:
+	var pos: Vector3 = track.call("get_point_at", s) as Vector3
+	var dir: Vector3 = (track.call("get_point_ahead", s, LOOK_AHEAD_M) as Vector3) - pos
+	dir.y = 0.0
+	dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
+	var basis: Basis = Basis.looking_at(dir, Vector3.UP)
+	var c: Vector3 = pos + dir.cross(Vector3.UP) * lat + Vector3.UP * SURVEY_Y_M
+	var near_o: Array[Vector4] = []
+	for o: Vector4 in omnis:
+		if Vector3(o.x, o.y, o.z).distance_to(c) < o.w + 3.0:
+			near_o.append(o)
+	var near_p: Array[AABB] = []
+	for b: AABB in probes:
+		if b.grow(3.0).has_point(c):
+			near_p.append(b)
+	var near_s: Array[int] = []
+	for i: int in range(0, spots.size(), 2):
+		if Vector3(spots[i].x, spots[i].y, spots[i].z).distance_to(c) < spots[i].w + 3.0:
+			near_s.append(i)
+	var pat: int = 0
+	for sp: Vector4 in SURVEY_POINTS:
+		var q: Vector3 = c + basis * Vector3(sp.x, sp.y, sp.z)
+		var no: int = 0
+		for o: Vector4 in near_o:
+			if Vector3(o.x, o.y, o.z).distance_to(q) < o.w + sp.w:
+				no += 1
+		var ns: int = 0
+		for i: int in near_s:
+			if _in_spot(spots[i], spots[i + 1], q, sp.w):
+				ns += 1
+		var np: int = 0
+		for b: AABB in near_p:
+			if b.grow(sp.w).has_point(q):
+				np += 1
+		pat = pat * 27 + mini(no, 2) * 9 + mini(ns, 2) * 3 + mini(np, 2)
+	return pat
+
+
+## Extra views (route offset, lateral) for the light/probe class patterns the centre-line pass never produces, the most
+## frequent along the route first, at most max_n. The survey walks the route every EXTRA_STEP_M in three lanes.
+static func plan_extra(track: Object, omnis: Array[Vector4], probes: Array[AABB], base: PackedFloat32Array, max_n: int, spots: Array[Vector4] = []) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var length: float = float(track.get("length"))
+	if length <= 0.0 or max_n <= 0 or (omnis.is_empty() and probes.is_empty() and spots.is_empty()):
+		return out
+	var seen: Dictionary = {}
+	for s: float in base:
+		seen[_pattern(track, s, 0.0, omnis, probes, spots)] = true
+	var n: int = ceili(length / EXTRA_STEP_M)
+	var found: Dictionary = {}  ## pattern -> [count, Vector2 first place]
+	for k: int in n:
+		var s: float = length * float(k) / float(n)
+		for lat: float in EXTRA_LANES:
+			var pat: int = _pattern(track, s, lat, omnis, probes, spots)
+			if seen.has(pat):
+				continue
+			if found.has(pat):
+				(found[pat] as Array)[0] = int((found[pat] as Array)[0]) + 1
+			else:
+				found[pat] = [1, Vector2(s, lat)]
+	plan_info = {"covered": seen.size(), "missed": found.size()}
+	var rows: Array = found.values()
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	for r: Array in rows.slice(0, max_n):
+		out.append(r[1] as Vector2)
+	return out
+
+
+## The player's SpotLight3D / OmniLight3D nodes (headlights, underglow, nitro light) and the camera's car fill light.
+static func _player_lamps(player: Node3D, cam: Node3D) -> Array[Light3D]:
+	var out: Array[Light3D] = []
+	if player == null:
+		return out
+	for n: Node in player.find_children("*", "Light3D", true, false):
+		if n is SpotLight3D or n is OmniLight3D:
+			out.append(n as Light3D)
+	if cam != null:
+		for n: Node in cam.find_children("*", "OmniLight3D", true, false):
+			out.append(n as Light3D)
+	return out
+
+
+static func _lamp_kind(l: Light3D) -> String:
+	if l is SpotLight3D:
+		return "head"
+	var p: Node = l.get_parent()
+	if p != null and p is NitroFlame:
+		return "nitro"
+	if p != null and p is Camera3D:
+		return "fill"
+	if l.has_meta("warm_kind"):
+		return str(l.get_meta("warm_kind"))
+	return "under"
+
+
+static func _rig_lamps(rig: Node3D) -> Array:
+	var out: Array = []
+	for n: Node in rig.find_children("*", "Light3D", true, false):
+		out.append(n)
+	return out
+
+
+## One entry per distinct mesh+materials among the cars: the source node and its car-local transform.
+static func _ghost_specs(cars: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for c: Variant in cars:
+		var car: Node3D = c as Node3D
+		if car == null or not is_instance_valid(car):
+			continue
+		var inv: Transform3D = car.global_transform.affine_inverse()
+		for n: Node in car.find_children("*", "GeometryInstance3D", true, false):
+			var gi: GeometryInstance3D = n as GeometryInstance3D
+			if gi is not MeshInstance3D and gi is not MultiMeshInstance3D:
+				continue
+			if not mirror_ghosts and gi.layers != 0 and (gi.layers & ~CarLod.MIRROR_LAYER_BIT) == 0:
+				continue  ## mirror-only copies are drawn by the planar mirror camera, not by this one
+			var key: String = _geo_key(gi)
+			if key.is_empty() or seen.has(key):
+				continue
+			seen[key] = true
+			out.append({"src": gi, "xf": inv * gi.global_transform})
+	return out
+
+
+static func _geo_key(gi: GeometryInstance3D) -> String:
+	var k: String = ""
+	if gi is MeshInstance3D:
+		var mi: MeshInstance3D = gi as MeshInstance3D
+		if mi.mesh == null:
+			return ""
+		k = "m%d" % mi.mesh.get_instance_id()
+		for i: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_surface_override_material(i)
+			k += "|%d" % (m.get_instance_id() if m != null else 0)
+	else:
+		var mm: MultiMeshInstance3D = gi as MultiMeshInstance3D
+		if mm.multimesh == null:
+			return ""
+		k = "mm%d" % mm.multimesh.get_instance_id()
+	if gi.material_override != null:
+		k += "|o%d" % gi.material_override.get_instance_id()
+	return k
+
+
+static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Light3D], player: Node3D) -> void:
+	# Second set of the same meshes AHEAD_M in front: a rival in the player's beam and underglow. The lamps sit inside the
+	# first set's own bodies, so that set never meets "a spot plus the underglow" (HITCHES.md, round 3).
+	_add_ghosts(rig, ghosts, Vector3.ZERO)
+	if ahead_set:
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M))
+	for d: float in far_sets:
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -d))
+	if player == null:
+		return
+	var inv: Transform3D = player.global_transform.affine_inverse()
+	for l: Light3D in lamps:
+		var dup: Light3D = l.duplicate() as Light3D
+		dup.set_meta("warm_kind", _lamp_kind(l))
+		dup.transform = inv * l.global_transform
+		if dup is OmniLight3D:  ## only the count of lights per mesh matters, so a longer reach covers more meshes per view
+			(dup as OmniLight3D).omni_range *= REACH_SCALE
+		elif dup is SpotLight3D:
+			(dup as SpotLight3D).spot_range *= REACH_SCALE
+			(dup as SpotLight3D).spot_angle = minf(80.0, (dup as SpotLight3D).spot_angle * REACH_SCALE)
+		rig.add_child(dup)
+
+
+static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) -> void:
+	for g: Dictionary in ghosts:
+		var src: GeometryInstance3D = g["src"] as GeometryInstance3D
+		var copy: GeometryInstance3D = null
+		if src is MeshInstance3D:
+			var mi := MeshInstance3D.new()
+			mi.mesh = (src as MeshInstance3D).mesh
+			for i: int in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(i, (src as MeshInstance3D).get_surface_override_material(i))
+			copy = mi
+		else:
+			var mm := MultiMeshInstance3D.new()
+			mm.multimesh = (src as MultiMeshInstance3D).multimesh
+			copy = mm
+		copy.material_override = src.material_override
+		copy.material_overlay = src.material_overlay
+		copy.layers = src.layers
+		copy.cast_shadow = src.cast_shadow
+		var xf: Transform3D = g["xf"] as Transform3D
+		copy.transform = Transform3D(xf.basis, xf.origin + shift)
+		rig.add_child(copy)
