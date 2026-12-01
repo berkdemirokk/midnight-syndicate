@@ -211,3 +211,39 @@ Not viewed at full size, so unverified: every other cell (galata_day/sunset/nigh
 The PASS marks for those cells in the table above come from the contact sheets and the first pass, not from a full-size look.
 
 Budgets in the fix pass (COUNTS, chase frame): High max 284 draws (Galata sunset/night), 421k primitives; Low max 213 draws (Bogaz night). Under 500 / 450k and 250.
+
+## Revision 8 (round 4, lane sunset-low): golden-hour sunset, City night Low patch, Bogaz night Low road, night skies
+
+Desktop RTX 5060 Ti only, no iPhone claim. Before frames are the round 3 build a9efe9ee (`evidence/screens/r4_sunset_low/before/`), after frames the final
+build (`after/`), 1920x1080 chase view 10 s after GO. Side by side: `sbs_<track>_<high|low>.jpg` (before row on top, day / sunset / night), and
+`sbs_bogaz_night_low.jpg`, `sbs_bogaz_sunset_*`, `sbs_galata_sunset_*` (before left, after right). All looked at with the image viewer, not only the metrics.
+
+Causes found and what changed:
+- **Sunset read as night (City, Maslak, both presets).** Sun 6 degrees and almost behind the camera's gaze (azimuth 28), blue-violet ambient, windows and neon
+  near night strength: the street canyon sat in blue shade. `TimeOfDay._make_sunset`: sun 13 degrees, azimuth 100 (from behind and the side, so the facades the
+  driver looks at are lit gold), energy 3.0, warm sun colour, warm-neutral ambient (energy 1.2), hotter horizon and gold fog, ACES white 4, windows 0.45,
+  neon 0.35, far skyline tint 2.2 and impostor 1.1 (far towers catch the light instead of standing as dark cut-outs), road brightness 1.2 (was 0.8). Sky shader unchanged.
+- **City night Low pale patch and black wedge (the "ground plane showing through" guess was wrong).** Hiding `Road/ground` did not isolate it; hiding
+  `LampPools` removed the patch completely. Cause: `CityBuilder._build_lamp_pools` put a flat 36 m additive quad at the centreline height under each lamp. On the
+  climb after the start (centreline y 0 to 3 m) the road rose through the quad: the quad showed only where it was above the asphalt (pale, hard edged), the road
+  showed black where it was above the quad. Fix in the builder: each pool quad is tilted to the road pitch (8 samples = 16 m span), lifted 0.10 m, radius 18 to 10 m,
+  strength 0.3 to 0.17, tint toned (warm 1.0,0.64,0.34 to 0.95,0.70,0.48; cool 0.86,0.9,1.0 to 0.78,0.76,0.74). Two intermediate tries were rejected after looking:
+  tilt alone with strength 0.3 gave a flat lavender sheet with the same wedge; a 0.4 m lift gave the sheet without the wedge; a warm tint at 0.28 gave an orange-brown sheet.
+  Pools stay 2 draws for the lap (City Low night 185 draws / 219k prims in `tod_tracks` COUNTS, round 3 was 181 / 217k range).
+- **Bogaz night Low orange sheet.** Same code (the Bogaz scene uses CityBuilder): the 18 m warm pools overlapped into an orange-brown sheet. The smaller, weaker, less
+  saturated pools give dark asphalt with soft lamp pools (`sbs_bogaz_night_low.jpg`). Maslak night Low gets the same change: road readable, no patches.
+- **Night skies purple.** Blue mid colour plus orange glow mixes to mauve. `night_sky.gdshader`: new `sky_saturation` 0.62 applied before the moon, default glow
+  colour from violet (0.20,0.09,0.25) to warm (0.24,0.15,0.09) (Maslak had no override). City and Bogaz now read slate-navy.
+- **Maslak day road dark and flat.** `TimeOfDay.ROAD_LIFT` (new, keyed by track scene file and hour): Maslak day asphalt x1.5 on top of the day 1.2. The asphalt texture and cracks now read.
+
+Clipping check (share of pixels with luma >= 250, whole frame incl. HUD, round 3 / now): City day High 0.66 / 0.61, Low 1.13 / 1.24, Maslak day High 0.66 / 0.67, Low 0.90 / 0.90,
+sunset and night frames of City and Maslak equal or lower (e.g. City sunset High 0.25 / 0.20, Maslak sunset Low 0.10 / 0.05). City day Low +0.1 points is frame noise (rivals and HUD digits
+differ, the day preset is unchanged). Day presets were not touched except the Maslak road lift. Bogaz sunset High 0.12 / 0.23 (still far below day).
+
+Verdicts (full-size look): City sunset High and Low PASS (golden hour, lit right-hand facades, readable road; High keeps dark cast shadows on the road), Maslak sunset High and Low PASS,
+City night Low PASS (patch and wedge gone, asphalt readable, foreground still dark by design), Bogaz night Low PASS, Maslak day High PASS, night skies PASS (not purple).
+Bogaz and Galata sunset share the preset and were re-shot: both stay warm and readable (Galata sunset clipping 0.73 / 0.13 High).
+
+Not fixed: the violet car underglow patch under the player car at sunset High (vehicle lane); High sunset road in tower shade is still very dark under shadows (shadow lift not
+tuned to avoid flattening the sun); pools are still a flat additive card (no light on the wet texture), so lamp pools do not mirror neon; Medium preset not shot.
+Galata route files untouched; its sunset and night frames change only through the shared preset and the night sky shader.
