@@ -718,3 +718,5 @@ Lead Opus 5.5, Sonnet lane workers, every lane built, reviewed by an independent
 - Warm-up round 4: far ghost sets and mirror copies measured, -7.5 % compiles for +0.4 s at best, not shipped (docs/design/HITCHES.md). Devtools only: `--far=`, `--mirror`.
 - Career bot `--resume`; fresh run `evidence/playthrough/career_bot_ship.json`: 51 races, 0 blocked, 0 stuck, 0 teleports.
 - Tests: 832 run, 0 failed (156 files, in four chunks of the runner). iPhone NOT RUN; desktop numbers only.
+
+- Lane D fix stage (dd2a4fdc + next): CP0-vs-finish assert in test_finish_line, Low night road tint test, time-trial star_times retuned for the full-lap distance (midnight 76/86/104, wharf 72/82/99; bot times rose 2-7 s), career_bot --resume carries errors. Clean career bot rerun: 51 races, blocked [], script_errors 0, stuck 0, teleports 0 (evidence/playthrough/career_bot_ship.json). Neon Strip: 2 stars on the bot run (position 3); traffic hits still unfixed, 11 replays is thin evidence.
