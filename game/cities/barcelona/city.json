@@ -41,7 +41,7 @@
   {
    "id": "bcn_eixample",
    "scene": "res://world/barcelona_eixample/barcelona_eixample.tscn",
-   "state": "planned",
+   "state": "playable",
    "names": {
     "en": "Eixample",
     "tr": "Eixample",
