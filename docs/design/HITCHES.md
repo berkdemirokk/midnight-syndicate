@@ -271,3 +271,48 @@ outside; the six states may be missing "own spot does not reach own body" and "r
 Same reading as in the gpu-perf lane: p95 of about 30 ms is the 60 FPS cap's pacing on this PC with other jobs running, spikes per
 run vary from 4 to 18 between identical runs, and no setup differs from another beyond that noise. This desktop cannot show a
 compile hitch in frame time; it needs a cold-cache device.
+
+## Round 3 (lane perf, 2026-12-01, desktop only, not an iPhone number)
+
+Machine: Windows 11, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080. Raw files: `evidence/perf_r3/` (`before_*`, `after_*`,
+`twice_*`, `bis_*` are `compile_attrib` JSONs). Every run: fresh empty user-data folder (cold pipeline cache) unless noted, night,
+8 cars, autopilot, compiles in the 30 s after GO (`compiles_after_go`). Another job (a career bot) shared the PC.
+
+### The user:// error in the exported build (not a code bug)
+
+`final_build/win_smoke.log` shows `Can't create shader cache folder ... user://`. Reproduced: the message appears only when `APPDATA`
+is **unset** (Godot cannot build `%APPDATA%\Godot\app_userdata\Midnight Syndicate`). With an empty `APPDATA` folder, with a
+non-existent one, and with one that has `Godot\` but no `app_userdata\`, the export (`godot --main-pack StreetEmpire.exe`) creates the
+whole path itself (`logs/`, `shader_cache/` with about 30 renderer shader folders, `vulkan/`, `settings.cfg`) and logs no error.
+Windows always sets `APPDATA`, so a real install gets a working `user://` and cache. The error is raised in the renderer constructor,
+before any autoload runs, so an autoload fix could not help; nothing was changed in code for this. Two runs on one folder left 110 and
+111 files, 124 MB, in the user dir.
+
+Second launch on the same folder (Bogaz night): `compiles_after_go` 100 then 99, but the countdown starts at 2.1 s instead of 3.4 s.
+The counter counts compile calls; a populated cache makes each call cheap, so a second launch is about 1.3 s faster without compiling
+fewer pipelines by this counter. The earlier "43 after GO" hot-cache figure was not reproduced.
+
+### Warm-up hypothesis: a second ghost set ahead of the rig
+
+The rig's lamps sit inside its own meshes and the real player's body is behind its own headlight, so the rig never showed a mesh under
+"one spot plus the underglow" (a rival ahead of the player). `RaceWarmup` now adds a second copy of the ghost car meshes
+`AHEAD_M = 5 m` in front of the rig (inside the cone and inside the 2x underglow reach). `--noahead` in `compile_attrib` turns it off.
+
+| track (night, cold cache) | before (3 runs) | after (3 runs) | warm-up elapsed before / after | countdown start before / after |
+|---|---|---|---|---|
+| Bogaz | 100, 98, 100 (mean 99.3) | 99, 99, 100 (mean 99.3) | 2.12 s / 2.29 s (+0.17) | 3.26 s / 3.39 s |
+| City 01 | 91, 93, 92 (mean 92.0) | 84, 86, 88 (mean 86.0) | 2.22 s / 2.32 s (+0.10) | 3.01 s / 3.12 s |
+
+Reading: Bogaz unchanged, City -7 %. Time cost +0.1 to +0.2 s (limit +0.5 s). Against the earlier cold no-warm-up baseline (478 on
+Bogaz, lane gpu-perf, not re-measured today) the warm-up stands at about -79 % on Bogaz. The -95 % target (24 or fewer) is **not
+met**; the hypothesis explains at most a few percent. A same-session `--noahead` run on Bogaz gave 100.
+
+One bisect (Bogaz, a group switched off at the countdown): fx 95, fade 95, car lights off 59, probes off 175, street lamps off 211.
+The last two rise because switching them changes every light class at once, so they are not attributions. With the car lamps off 59
+of the 100 remain, so over half of the residual is not car-lamp driven. Compiles trickle in over the whole 30 s (70 events on Bogaz)
+and many line up with a rival's car LOD changing (the `events` signature in the JSONs): LOD meshes meeting a light class, not a
+missing route position. Next lead: LOD2 and LOD3 meshes and mirror copies placed in the ghost rig at rival distances.
+
+A first "after" batch ran with a typed-array error in the rig builder (the rig had no lamps: 154 to 181 compiles, 437 before GO). It was
+discarded and re-run after the fix; `test_race_warmup` now has a test (`test_rig_has_a_second_ghost_set_ahead`) that fails on a broken
+builder.

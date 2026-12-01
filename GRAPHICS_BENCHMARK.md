@@ -561,6 +561,46 @@ Other GPU jobs ran on the machine at the same time, so only counts are reported,
   not done here.
 
 
+## Authoritative budget table (lane perf round 3, 2026-12-01; commit 6c8881e6 plus the warm-up change; dev PC only, not an iPhone number)
+
+Machine: Windows 11, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080 window (viewport 1920x1061), `--audio-driver Dummy`,
+other jobs sharing the PC. Method: `capture_boot.tscn -- --capture=tod_tracks --preset=high|low` (all 4 tracks x 3 hours in one run, real race
+scene, autopilot player, 5 rivals, mixed catalog cars, shot 10 s after GO, chase camera). Raw: `evidence/perf_r3/tod_high.log`,
+`tod_low.log` (COUNTS lines), `evidence/perf_r3/*.json` (per-shot perf block), `evidence/screens/r3_perf/table.json`.
+Frames looked at: `evidence/screens/r3_perf/bogaz_night.png` (High) and `galata_night_low.png` (Low), both valid races.
+
+Two different counters exist and the numbers in older notes mix them:
+
+- **COUNTS (the budget figure)**: the `tod_tracks: COUNTS` stdout line. Main viewport only (`viewport_get_render_info`, type VISIBLE),
+  **one frame** read 2 frames after the settle. Budgets (High 500 draws / 450k primitives, Low 250 draws) are defined on it.
+- **perf JSON**: the `perf` block of `<track>_<hour>.json`, from `PerfProbe`: `RENDERING_INFO_TOTAL_*`, i.e. all viewports and passes
+  (shadow maps, the wet-road mirror camera), **peak over 60 frames**. The High mirror renders every second frame, so the peak is the
+  mirror frame. This is why a reviewer saw Bogaz 618k and Galata 551k primitives on High and Low Bogaz at 257 to 263 draws: they read
+  the JSON peak, which is always higher than COUNTS (High night primitives +31 % to +48 % on Galata and Bogaz, Low draws +20 to +30 %).
+
+| track | hour | High COUNTS draws / prims | High JSON peak draws / prims | Low COUNTS draws / prims | Low JSON peak draws / prims |
+|---|---|---|---|---|---|
+| city | day | 238 / 296k | 375 / 374k | 183 / 221k | 223 / 242k |
+| city | sunset | 247 / 294k | 396 / 371k | 182 / 220k | 219 / 239k |
+| city | night | 251 / 297k | 423 / 434k | 183 / 217k | 223 / 239k |
+| maslak | day | 177 / 253k | 292 / 299k | 157 / 188k | 198 / 215k |
+| maslak | sunset | 186 / 251k | 309 / 304k | 155 / 186k | 196 / 212k |
+| maslak | night | 190 / 254k | 323 / 352k | 157 / 187k | 198 / 213k |
+| bogaz | day | 250 / 418k | 339 / 466k | 212 / 304k | 259 / 334k |
+| bogaz | sunset | 266 / 418k | 358 / 467k | 211 / 299k | 258 / 333k |
+| bogaz | night | 268 / 417k | 396 / 619k | 213 / 300k | 263 / 334k |
+| galata | day | 272 / 418k | 382 / 458k | 201 / 320k | 238 / 336k |
+| galata | sunset | 283 / 417k | 409 / 467k | 199 / 318k | 236 / 334k |
+| galata | night | 286 / 419k | 445 / 549k | 201 / 319k | 238 / 334k |
+
+On COUNTS the maxima are High 286 draws (Galata night) / 419.6k primitives (Galata night) and Low 213 draws (Bogaz night): every cell is
+inside High 500 / 450k and Low 250, matching the lead's run at 0e4b854e (282 / 423k, 213). On the JSON peak the budget would read
+differently: High primitives exceed 450k on Bogaz (467k to 619k) and Galata (458k to 549k), and Low draws exceed 250 on Bogaz (258 to
+263). Whether the budget should be defined on the TOTAL peak (it includes the mirror and shadow passes the GPU really pays for) is a
+decision for the lead; both are listed so no reviewer has to guess. Not measured here: `--phone` (code read: it only switches the HUD
+layout through `MSTheme.set_phone`, the 3D load is unchanged) and `--facade` (a separate close camera shot that prints no COUNTS line).
+Single-frame COUNTS vary by a few draws between runs (rivals' positions); the three hours of one track differ by that and by lamps.
+
 ## Race-start pipeline compiles (lane agent/hitches, 2026-11-30; dev PC only, not an iPhone number)
 
 Details and method: docs/design/HITCHES.md. Counter: pipeline SPECIALIZATION compiles in the 30 s after GO, real race, autopilot.

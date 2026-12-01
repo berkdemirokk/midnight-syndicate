@@ -22,6 +22,7 @@ const CAM_FAR_M: float = 900.0
 const HOLD_VALUE: float = -1.0e9  ## RaceScene._grid_t while holding
 const MIN_BEAT_S: float = 0.5  ## grid beat left after the warm-up
 const CARD_LAYER: int = 120
+const AHEAD_M: float = 5.0  ## second ghost set this far ahead of the rig (a rival in the player's beam)
 const EXTRA_MAX: int = 12## extra views (each x light states) for classes the centre-line pass misses
 const EXTRA_STEP_M: float = 8.0  ## route spacing of the class survey
 const EXTRA_LANES: Array[float] = [-3.5, 0.0, 3.5]  ## lateral offsets surveyed (m, + = right of travel)
@@ -36,6 +37,7 @@ static var diag_no_cars: bool = false  ## devtools: lamps only, no ghost cars
 static var diag_states: int = 0  ## devtools: use only the first n light states (0 = all)
 static var diag_step_m: float = 0.0  ## devtools: override STEP_M
 static var diag_keep_vsync: bool = false  ## devtools: keep vsync on during the warm-up
+static var ahead_set: bool = true  ## devtools A/B (--noahead): the ghost cars only at the rig, as before round 3
 static var extra_enabled: bool = false  ## survey extras (lane and class views): measured too small a gain for their time, so off (HITCHES.md)
 static var plan_info: Dictionary = {}  ## devtools: class patterns the base pass covers / the survey found beyond it
 static var last_stats: Dictionary = {}  ## devtools: views, jobs, extra views, survey ms, elapsed of the last warm-up
@@ -471,6 +473,27 @@ static func _geo_key(gi: GeometryInstance3D) -> String:
 
 
 static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Light3D], player: Node3D) -> void:
+	# Second set of the same meshes AHEAD_M in front: a rival in the player's beam and underglow. The lamps sit inside the
+	# first set's own bodies, so that set never meets "a spot plus the underglow" (HITCHES.md, round 3).
+	_add_ghosts(rig, ghosts, Vector3.ZERO)
+	if ahead_set:
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M))
+	if player == null:
+		return
+	var inv: Transform3D = player.global_transform.affine_inverse()
+	for l: Light3D in lamps:
+		var dup: Light3D = l.duplicate() as Light3D
+		dup.set_meta("warm_kind", _lamp_kind(l))
+		dup.transform = inv * l.global_transform
+		if dup is OmniLight3D:  ## only the count of lights per mesh matters, so a longer reach covers more meshes per view
+			(dup as OmniLight3D).omni_range *= REACH_SCALE
+		elif dup is SpotLight3D:
+			(dup as SpotLight3D).spot_range *= REACH_SCALE
+			(dup as SpotLight3D).spot_angle = minf(80.0, (dup as SpotLight3D).spot_angle * REACH_SCALE)
+		rig.add_child(dup)
+
+
+static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) -> void:
 	for g: Dictionary in ghosts:
 		var src: GeometryInstance3D = g["src"] as GeometryInstance3D
 		var copy: GeometryInstance3D = null
@@ -488,18 +511,6 @@ static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Ligh
 		copy.material_overlay = src.material_overlay
 		copy.layers = src.layers
 		copy.cast_shadow = src.cast_shadow
-		copy.transform = g["xf"] as Transform3D
+		var xf: Transform3D = g["xf"] as Transform3D
+		copy.transform = Transform3D(xf.basis, xf.origin + shift)
 		rig.add_child(copy)
-	if player == null:
-		return
-	var inv: Transform3D = player.global_transform.affine_inverse()
-	for l: Light3D in lamps:
-		var dup: Light3D = l.duplicate() as Light3D
-		dup.set_meta("warm_kind", _lamp_kind(l))
-		dup.transform = inv * l.global_transform
-		if dup is OmniLight3D:  ## only the count of lights per mesh matters, so a longer reach covers more meshes per view
-			(dup as OmniLight3D).omni_range *= REACH_SCALE
-		elif dup is SpotLight3D:
-			(dup as SpotLight3D).spot_range *= REACH_SCALE
-			(dup as SpotLight3D).spot_angle = minf(80.0, (dup as SpotLight3D).spot_angle * REACH_SCALE)
-		rig.add_child(dup)

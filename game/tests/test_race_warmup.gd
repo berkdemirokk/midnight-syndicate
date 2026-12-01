@@ -125,3 +125,21 @@ func test_early_free_and_restart_restore_vsync_and_cap() -> void:
 	check(Engine.max_fps == cap, "frame cap restored after early free, got %d" % Engine.max_fps)
 	check(DisplayServer.window_get_vsync_mode() == vs, "vsync restored after early free")
 	await cleanup([host])
+
+
+func test_rig_has_a_second_ghost_set_ahead() -> void:
+	var src := MeshInstance3D.new()
+	src.mesh = BoxMesh.new()
+	var specs: Array[Dictionary] = [{"src": src, "xf": Transform3D.IDENTITY}]
+	var rig := Node3D.new()
+	RaceWarmup._build_rig(rig, specs, [] as Array[Light3D], null)
+	check(rig.get_child_count() == 2, "two ghost sets, got %d" % rig.get_child_count())
+	check(is_equal_approx((rig.get_child(1) as Node3D).position.z, -RaceWarmup.AHEAD_M), "second set sits AHEAD_M in front (-Z)")
+	RaceWarmup.ahead_set = false
+	var rig2 := Node3D.new()
+	RaceWarmup._build_rig(rig2, specs, [] as Array[Light3D], null)
+	RaceWarmup.ahead_set = true
+	check(rig2.get_child_count() == 1, "--noahead keeps one set")
+	src.free()
+	rig.free()
+	rig2.free()
