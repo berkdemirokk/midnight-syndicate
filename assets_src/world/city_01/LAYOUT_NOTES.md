@@ -68,3 +68,10 @@ Preview: `build_layout_preview.py` (Blender 5.3, EEVEE, about 10 s for all 7 ren
 - Racing line: smoothed Gaussian shift, max shift 3.48 m (limit 4.5 m). Not driven.
 - Far skyline towers beyond the second row are not placed, only the two skyline cards.
 - Centreline helper point at (530, 20, 0) is from the road agent's file, not this layout; the Waterfront bulge follows from it.
+
+## Round 2 (city-layout lane)
+- `build_layout.py` gained `place_wharf_yard()` (config `wharf_yard`) and `blade_keep` (neon blade thinning); see docs/design/ENV_MASLAK_WHARF.md round 2.
+- Pipeline (the order matters, the committed layout is the product of all three): `py -3.10 assets_src/world/city_01/build_layout.py`, then
+  `py -3.10 assets_src/world/kit_harbour_wharf/apply_wharf.py`, then copy `layout_out/city_01_layout.json` to `game/assets/world/city_01/` and re-register it
+  (`tools/asset_factory.py register`, the sha256 is checked by `validate`). Rerunning the first two reproduces the committed file byte for byte.
+- Result: 1465 instances (1528 before): 140 first-row buildings and 56 second-row boxes unchanged, 9 yard props added, 64 blade signs fewer.

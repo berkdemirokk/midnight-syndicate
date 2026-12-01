@@ -3226,11 +3226,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 524593,
-      "sha256": "5bbd1c143acf644f8ecff1ceb57ef296d213c85ce8da1b87628b03a4403d876b",
+      "bytes": 488838,
+      "sha256": "0d5eb9b6755556747f62aa015b2b68fea89aee16d660e8a9e90d08c5b2d46541",
       "test_result": "pass",
-      "added": "2026-11-24",
-      "notes": "city_01 world kit, shipped by tools/ship_world.py"
+      "added": "2026-12-01",
+      "notes": "city_01 world kit, shipped by tools/ship_world.py (round 2: wharf yard, thinner neon blades)"
     },
     {
       "id": "world_world_kits_buildings_bld_downtown_01_a",

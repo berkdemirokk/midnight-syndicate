@@ -187,3 +187,35 @@ Medium runs, and the GPU was shared). The 30 FPS mode **does not give even pacin
 but frames alternate short and long (p50 31.4, p95 47 ms) because Godot's `max_fps` limiter sleeps without display sync here. That
 is a desktop-window result; on iOS the display link paces a 30 FPS cap, which was not measured. So "stable 30" is not demonstrated
 on this PC. No iPhone number is claimed anywhere in this section.
+
+## Round 2 (lane city-layout): overlapping reflection probes (desktop numbers only)
+
+Machine: Windows 11 dev PC, RTX 5060 Ti 8 GB, Godot 4.7.2, Forward Mobile, 1920x1080, night, 8 cars, autopilot, warm-up on, a fresh empty
+user-data folder per run (cold pipeline cache), `devtools/scenarios/compile_attrib.gd`, compiles 0 to 30 s after GO. Other lanes shared the GPU
+(and two of my own runs overlapped for a moment). Not a phone.
+
+What the remaining ~150 compiles were: car meshes meeting an (omni, spot, probe) class the ghost rig did not produce, mostly the probe dimension.
+The class clamps at 2 probes (spec_probe: 0, 1, 2). The 37 probes were 60 m boxes on a 60 m step, so a car-sized mesh on the road touched ONE
+probe for about 90 percent of the lap and TWO only near a seam (plan view on the racing line, City 01: class 1 for 90.2 percent, class 2 for 9.7,
+74 class changes per lap). The car and every static prop kept moving between probe class 1 and class 2.
+
+Fix (`city_builder.gd` `probe_length_scale` 2.0 and `probe_width_scale` 1.6, applied at load on every track; the 37 probe centres and the count do not
+move): the boxes overlap, so a car on the road touches two probes nearly everywhere. City 01: class 2 for about 90 percent of the lap, 26 class changes
+per lap instead of 74 (what is left: hairpins, ramps and the tunnel, where a straight box cannot follow the road). Bogaz, Maslak and Galata (plan view,
+height ignored): 99 percent at class 2, 4 changes per lap against 74, 76 and 50. Test: `test_city_wharf_yard::test_probes_overlap_so_a_car_sees_two`.
+A/B switch: `-- --oldprobes` on the command line restores the 1x boxes (read by the builder, `compile_attrib.gd` is unchanged).
+
+| track (night, High) | setup | runs, compiles 0 to 30 s after GO | mean | pipelines compiled before GO |
+|---|---|---|---:|---:|
+| Bogaz | old probes | 139, 146, 138 | 141 | 1000 to 1053 |
+| Bogaz | overlapping probes | 96, 94, 94 | 95 | 769 to 790 |
+| City 01 | old probes | 159, 157 | 158 | 1247, 1260 |
+| City 01 | overlapping probes | 94, 92 | 93 | 1063, 1064 |
+
+Bogaz -33 percent and City 01 -41 percent after GO, on top of the round 1 warm-up (about 150 left). Against the cold no-warm-up Bogaz baseline of 478 the
+Bogaz number is about -80 percent; the 95 percent target is NOT met. About 23 percent fewer pipelines are also compiled during the warm-up itself.
+Raw files: `evidence/r2_layout_hitches/{bogaz,city}/ca_{old,new}_*.json`. No frame time claim: this PC never tied a spike to a compile.
+
+Look check, reflections: the boxes keep box projection and the capture centres, they are only longer and wider (120 x 34 m against 60 x 21 m), so a
+reflected lamp or facade is projected onto a wall further away. Frames `evidence/screens/r2_layout/before` against `after` (same scenario and time):
+see CITY_TOD_AUDIT.md revision 6 for the judgement.
