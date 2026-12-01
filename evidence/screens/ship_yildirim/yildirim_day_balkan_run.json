@@ -8,26 +8,26 @@
   "name": "yildirim_day_balkan_run",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 178,
-    "draw_calls_min": 178,
+    "draw_calls": 202,
+    "draw_calls_min": 201,
     "driver": "vulkan",
-    "fps": 512.413,
-    "frame_ms_avg": 1.952,
-    "frame_ms_p95": 2.686,
-    "frame_ms_p99": 3.291,
+    "fps": 517.545,
+    "frame_ms_avg": 1.932,
+    "frame_ms_p95": 2.744,
+    "frame_ms_p99": 2.88,
     "frames": 60,
-    "objects": 178,
+    "objects": 202,
     "os": "Windows",
-    "primitives": 160028,
+    "primitives": 148162,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.331,
+    "video_mem_mb": 814.009,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_balkan_run.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_balkan_run.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

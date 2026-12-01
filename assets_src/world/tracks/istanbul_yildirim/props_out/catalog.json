@@ -11,8 +11,8 @@
         1.0,
         0.254
       ],
-      "tris": 1596,
-      "lod1_tris": 34,
+      "tris": 1500,
+      "lod1_tris": 166,
       "lod1_file": "prop_sign_box_firin_kara_simit_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -50,8 +50,8 @@
         1.0,
         0.254
       ],
-      "tris": 2116,
-      "lod1_tris": 34,
+      "tris": 2020,
+      "lod1_tris": 237,
       "lod1_file": "prop_sign_box_cumba_cay_ocagi_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -89,8 +89,8 @@
         1.0,
         0.254
       ],
-      "tris": 1580,
-      "lod1_tris": 34,
+      "tris": 1484,
+      "lod1_tris": 158,
       "lod1_file": "prop_sign_box_kir_kahvesi_yildiz_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -128,8 +128,8 @@
         1.0,
         0.254
       ],
-      "tris": 1924,
-      "lod1_tris": 34,
+      "tris": 1828,
+      "lod1_tris": 201,
       "lod1_file": "prop_sign_box_tamirci_yilmaz_usta_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -167,8 +167,8 @@
         1.0,
         0.254
       ],
-      "tris": 1972,
-      "lod1_tris": 34,
+      "tris": 1876,
+      "lod1_tris": 217,
       "lod1_file": "prop_sign_box_pide_salonu_ocak_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -206,8 +206,8 @@
         1.0,
         0.254
       ],
-      "tris": 1692,
-      "lod1_tris": 34,
+      "tris": 1596,
+      "lod1_tris": 184,
       "lod1_file": "prop_sign_box_bakkal_gulizar_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -245,8 +245,8 @@
         1.0,
         0.254
       ],
-      "tris": 1132,
-      "lod1_tris": 34,
+      "tris": 1036,
+      "lod1_tris": 114,
       "lod1_file": "prop_sign_box_manav_taze_dal_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -284,8 +284,8 @@
         1.0,
         0.254
       ],
-      "tris": 1556,
-      "lod1_tris": 34,
+      "tris": 1460,
+      "lod1_tris": 163,
       "lod1_file": "prop_sign_box_hirdavat_cekic_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -319,12 +319,12 @@
       "category": "sign",
       "file": "prop_sign_blade_eczane_sefa.glb",
       "size": [
-        0.265,
-        2.6,
+        0.25,
+        2.7,
         1.42
       ],
-      "tris": 1296,
-      "lod1_tris": 36,
+      "tris": 1200,
+      "lod1_tris": 128,
       "lod1_file": "prop_sign_blade_eczane_sefa_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -360,12 +360,12 @@
       "category": "sign",
       "file": "prop_sign_blade_berber_sinan_abi.glb",
       "size": [
-        0.265,
-        2.6,
+        0.25,
+        2.7,
         1.42
       ],
-      "tris": 2304,
-      "lod1_tris": 36,
+      "tris": 2208,
+      "lod1_tris": 262,
       "lod1_file": "prop_sign_blade_berber_sinan_abi_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -401,12 +401,12 @@
       "category": "sign",
       "file": "prop_sign_blade_kuafor_nergis.glb",
       "size": [
-        0.265,
-        2.6,
+        0.25,
+        2.7,
         1.42
       ],
-      "tris": 1984,
-      "lod1_tris": 36,
+      "tris": 1888,
+      "lod1_tris": 214,
       "lod1_file": "prop_sign_blade_kuafor_nergis_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -442,12 +442,12 @@
       "category": "sign",
       "file": "prop_sign_blade_terzi_hatice.glb",
       "size": [
-        0.265,
-        2.6,
+        0.25,
+        2.7,
         1.42
       ],
-      "tris": 1232,
-      "lod1_tris": 36,
+      "tris": 1136,
+      "lod1_tris": 118,
       "lod1_file": "prop_sign_blade_terzi_hatice_lod1.glb",
       "collider_tris": 0,
       "materials": [

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_night_sign_box_14m_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 76,
+    "draw_calls_min": 76,
+    "driver": "vulkan",
+    "fps": 776.709,
+    "frame_ms_avg": 1.287,
+    "frame_ms_p95": 2.049,
+    "frame_ms_p99": 2.273,
+    "frames": 60,
+    "objects": 76,
+    "os": "Windows",
+    "primitives": 21051,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 403.823,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_night_sign_box_14m_low.jpg (converted from the harness PNG)",
+  "preset": "low",
+  "scenario": "yildirim_gate"
+}

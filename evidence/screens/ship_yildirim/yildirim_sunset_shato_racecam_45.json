@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 0.993,
+  "luma_max": 0.995,
   "luma_min": 0.0,
   "name": "yildirim_sunset_shato_racecam_45",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 215,
-    "draw_calls_min": 215,
+    "draw_calls": 233,
+    "draw_calls_min": 233,
     "driver": "vulkan",
-    "fps": 502.858,
-    "frame_ms_avg": 1.989,
-    "frame_ms_p95": 2.754,
-    "frame_ms_p99": 3.413,
+    "fps": 499.102,
+    "frame_ms_avg": 2.004,
+    "frame_ms_p95": 2.78,
+    "frame_ms_p99": 2.97,
     "frames": 60,
-    "objects": 215,
+    "objects": 233,
     "os": "Windows",
-    "primitives": 175657,
+    "primitives": 155090,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.277,
+    "video_mem_mb": 818.193,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_sunset_shato_racecam_45.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_shato_racecam_45.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

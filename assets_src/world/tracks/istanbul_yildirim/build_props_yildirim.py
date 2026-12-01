@@ -18,51 +18,43 @@ os.makedirs(OUT, exist_ok=True)
 bp.OUT = OUT
 bp.TEXD = os.path.join(OUT, "textures")
 
-_neon_lines = bp.neon_lines
+# Sign LODs (fix stage 2, 2026-12-01). The LOD1 used to be one lit bar per text line; prop LODs switch per 45 m cell with a
+# dithered cross-fade, so near signs showed the bar and the letters at once and read struck through. Now:
+# - LOD1 text is the kit's flat glyphs (the tube letters' own outlines, flat on the face), so in the cross-fade band the
+#   two LODs draw the same letters, never a bar across them;
+# - the board ("_keep") is one plain box drawn from 0 m to the end of the sign range (CityBuilder keeps a "_keep" mesh in
+#   one band and the LOD1 file has none), so it never dithers away and the letters on the far face never show through it;
+# - blade brackets are arms along the top and bottom edges of the board, outside the text area: they used to float
+#   0.1 m behind the board, right across the copy of the text that CityBuilder prints on the back face.
+bp.LOD1_MIN_TRIS = 300      # every sign gets a LOD1 file (the 4 m boards are under the kit's 800)
 
 
-def neon_lines_bars(lines, w, h, depth, origin, U, V, N, gap=0.2, fill=0.92):
-    """Same neon letters at LOD0; the LOD1 stand-in is one lit bar per text line (2 triangles) instead of the flat glyphs
-    (about 250 triangles a sign): a Yildirim street shows 40+ signs at once and they are read from 30 m or more as a lit panel."""
-    g = _neon_lines(lines, w, h, depth, origin, U, V, N, gap, fill)
-    n = len(lines)
-    O, U, V = bp.Vector(origin), bp.Vector(U), bp.Vector(V)
-    href = bp.glyph("H", res=bp.NEON_RES)[3]
-    line_h = h / (n + (n - 1) * gap)
-    bars = bp.Geo()
-    top = h
-    for txt, mat in lines:
-        if txt.strip():
-            w0 = bp.glyph(txt, res=bp.NEON_RES)[2]
-            s = line_h / href
-            if w0 * s > w * fill:
-                s = w * fill / w0
-            ox, oy = (w - w0 * s) / 2.0, top - line_h
-            bw, bh = w0 * s * 0.92, href * s * 0.6
-            ox += (w0 * s - bw) / 2.0
-            oy += (line_h - bh) / 2.0
-            pts = [O + U * ox + V * oy, O + U * (ox + bw) + V * oy, O + U * (ox + bw) + V * (oy + bh), O + U * ox + V * (oy + bh)]
-            bars.add(pts, [(0, 1, 2, 3)], mat, False)
-        top -= line_h * (1 + gap)
-    g.lod = bars
-    return g
-
-
-bp.neon_lines = neon_lines_bars
-
-_blade_sign, _box_sign = bp.blade_sign, bp.box_sign
-
-
-def _far_lod_lean(spec):
-    """LOD1 keeps the board and the lit bars only: every extra mesh of a sign is one more draw call per sign type per cell."""
+def _board_keep(spec, body_suffix):
     for part in spec["parts"]:
-        if part["name"].endswith(("_brackets", "_plate")):
+        if part["name"].endswith(body_suffix):
+            part["name"] += "_keep"
+            part["bevel"] = 0.0          # 12 triangles: it is drawn over the whole sign range now
+            part["geo"].lod = bp.Geo()   # nothing in the LOD1 file
+        elif part["name"].endswith("_plate"):
             part["geo"].lod = bp.Geo()
     return spec
 
 
-bp.blade_sign = lambda *a, **k: _far_lod_lean(_blade_sign(*a, **k))
-bp.box_sign = lambda *a, **k: _far_lod_lean(_box_sign(*a, **k))
+def blade_sign(pid, lines, wp=1.4, hh=2.6, thick=0.12):
+    spec = _blade_sign(pid, lines, wp, hh, thick)
+    arms = bp.Geo()
+    for z in (-hh / 2 - 0.03, hh / 2 + 0.03):   # just above and below the board, full reach from the wall plate
+        arms.merge(bp.box((0.04, wp + 0.02, 0.04), (0, -wp / 2.0 + 0.01, z), "M_Metal_Dark"))
+    arms.lod = bp.Geo()
+    for part in spec["parts"]:
+        if part["name"].endswith("_brackets"):
+            part["geo"] = arms
+    return _board_keep(spec, "_blade")
+
+
+_blade_sign, _box_sign = bp.blade_sign, bp.box_sign
+bp.blade_sign = blade_sign
+bp.box_sign = lambda *a, **k: _board_keep(_box_sign(*a, **k), "_box")
 
 CY, MG, AM, RD, WH = "M_Neon_Cyan", "M_Neon_Magenta", "M_Neon_Amber", "M_Neon_Red", "M_Neon_White"
 

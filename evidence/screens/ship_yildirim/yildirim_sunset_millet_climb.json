@@ -8,26 +8,26 @@
   "name": "yildirim_sunset_millet_climb",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 299,
-    "draw_calls_min": 299,
+    "draw_calls": 349,
+    "draw_calls_min": 347,
     "driver": "vulkan",
-    "fps": 446.419,
-    "frame_ms_avg": 2.24,
-    "frame_ms_p95": 3.239,
-    "frame_ms_p99": 3.91,
+    "fps": 488.826,
+    "frame_ms_avg": 2.046,
+    "frame_ms_p95": 2.804,
+    "frame_ms_p99": 3.198,
     "frames": 60,
-    "objects": 299,
+    "objects": 349,
     "os": "Windows",
-    "primitives": 201531,
+    "primitives": 192210,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.277,
+    "video_mem_mb": 818.193,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_sunset_millet_climb.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_millet_climb.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

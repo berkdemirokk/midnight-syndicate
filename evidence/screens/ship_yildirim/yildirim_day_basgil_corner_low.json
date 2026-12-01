@@ -8,26 +8,26 @@
   "name": "yildirim_day_basgil_corner_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 82,
-    "draw_calls_min": 82,
+    "draw_calls": 72,
+    "draw_calls_min": 72,
     "driver": "vulkan",
-    "fps": 771.923,
-    "frame_ms_avg": 1.295,
-    "frame_ms_p95": 2.072,
-    "frame_ms_p99": 2.168,
+    "fps": 797.321,
+    "frame_ms_avg": 1.254,
+    "frame_ms_p95": 1.875,
+    "frame_ms_p99": 2.188,
     "frames": 60,
-    "objects": 82,
+    "objects": 72,
     "os": "Windows",
-    "primitives": 91031,
+    "primitives": 38644,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 318.621,
+    "video_mem_mb": 406.312,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_basgil_corner_low.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_basgil_corner_low.jpg (converted from the harness PNG)",
   "preset": "low",
   "scenario": "yildirim_gate"
 }

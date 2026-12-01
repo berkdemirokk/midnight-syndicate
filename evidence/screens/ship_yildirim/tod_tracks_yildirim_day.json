@@ -8,26 +8,26 @@
   "name": "yildirim_day",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 289,
-    "draw_calls_min": 282,
+    "draw_calls": 318,
+    "draw_calls_min": 293,
     "driver": "vulkan",
-    "fps": 287.266,
-    "frame_ms_avg": 3.481,
-    "frame_ms_p95": 5.204,
-    "frame_ms_p99": 6.23,
+    "fps": 315.859,
+    "frame_ms_avg": 3.166,
+    "frame_ms_p95": 4.058,
+    "frame_ms_p99": 4.753,
     "frames": 60,
-    "objects": 14672,
+    "objects": 14753,
     "os": "Windows",
-    "primitives": 417591,
+    "primitives": 407251,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 742.211,
+    "video_mem_mb": 829.377,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/tod_tracks/yildirim_day.png",
+  "png": "evidence/screens/ship_yildirim/tod_tracks_yildirim_day.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "tod_tracks"
 }

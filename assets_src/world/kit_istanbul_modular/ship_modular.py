@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ship the modular Istanbul kit: py -3.10 assets_src/world/kit_istanbul_modular/ship_modular.py
+"""Ship the modular Istanbul kit: py -3.10 assets_src/world/kit_istanbul_modular/ship_modular.py [--impostors]
 out/ -> game/assets/world/yildirim/kit (GLBs, catalog.json, materials.json flat; impostor PNGs only in
 kits/buildings/textures/, where MaterialLibrary._impostor reads them). Every file is registered in ASSET_MANIFEST.json
 (generated:blender, project-owned; the plaster materials name their CC0 Poly Haven sets in materials.json). Re-runnable."""
@@ -18,11 +18,11 @@ BTEX = os.path.join(REPO, "game", "assets", "world", "kits", "buildings", "textu
 MANIFEST = os.path.join(REPO, "ASSET_MANIFEST.json")
 
 
-def reg(path, kind):
+def reg(path, kind, source="generated:blender"):
     rel = os.path.relpath(path, REPO).replace("\\", "/")
     ident = "yildirim_kit_" + "".join(c if c.isalnum() else "_" for c in rel[len("game/assets/world/"):]).strip("_")
     argv = ["--root", REPO, "--manifest", MANIFEST, "register", "--id", ident, "--kind", kind, "--path", rel,
-            "--source", "generated:blender", "--license", "project-owned",
+            "--source", source, "--license", "project-owned",
             "--notes", "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"]
     if kind == "model":
         argv += ["--materials", "0"]
@@ -30,7 +30,18 @@ def reg(path, kind):
         raise SystemExit("register failed: " + rel)
 
 
+def ship_impostors():
+    """Only the impostor atlases (after py -3.10 impostor_facade.py), without touching the GLBs."""
+    for name in sorted(os.listdir(os.path.join(OUT, "textures"))):
+        if name.startswith("impostor_"):
+            shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(BTEX, name))
+            reg(os.path.join(BTEX, name), "texture", "generated:python")
+
+
 def main():
+    if "--impostors" in sys.argv:
+        ship_impostors()
+        return
     os.makedirs(os.path.join(DST, "textures"), exist_ok=True)
     for name in sorted(os.listdir(OUT)):
         full = os.path.join(OUT, name)
@@ -41,7 +52,7 @@ def main():
     for name in sorted(os.listdir(os.path.join(OUT, "textures"))):
         if name.startswith("impostor_"):   # one copy, where MaterialLibrary._impostor reads it (catalog impostor_textures points there)
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(BTEX, name))
-            reg(os.path.join(BTEX, name), "texture")
+            reg(os.path.join(BTEX, name), "texture", "generated:python")   # painted by impostor_facade.py
         else:
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(DST, "textures", name))
             reg(os.path.join(DST, "textures", name), "texture")

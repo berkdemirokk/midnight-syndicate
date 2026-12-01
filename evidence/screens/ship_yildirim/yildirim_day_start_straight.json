@@ -8,26 +8,26 @@
   "name": "yildirim_day_start_straight",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 250,
-    "draw_calls_min": 249,
+    "draw_calls": 287,
+    "draw_calls_min": 283,
     "driver": "vulkan",
-    "fps": 482.913,
-    "frame_ms_avg": 2.071,
-    "frame_ms_p95": 2.901,
-    "frame_ms_p99": 3.21,
+    "fps": 481.491,
+    "frame_ms_avg": 2.077,
+    "frame_ms_p95": 2.886,
+    "frame_ms_p99": 2.956,
     "frames": 60,
-    "objects": 250,
+    "objects": 287,
     "os": "Windows",
-    "primitives": 196374,
+    "primitives": 184527,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.343,
+    "video_mem_mb": 814.022,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_start_straight.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_start_straight.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

@@ -73,8 +73,23 @@ func _one(tod: String) -> void:
 		["street", at + fwd * 8.0 + right * 1.0 + Vector3.UP * 0.9, at + fwd * 60.0 + right * 9.0 + Vector3.UP * 5.0, 60.0],
 	]
 	var lay: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
+	var sign_shots: Dictionary = {}
 	for inst: Variant in lay["instances"]:
 		var d: Dictionary = inst
+		var asset: String = String(d["asset"])
+		var basis := Basis(Vector3.UP, float(d["yaw"]))
+		var at_p: Vector3 = Vector3(d["position"][0], d["position"][1], d["position"][2])
+		# both faces of a blade sign (text must read the right way round from either side, nothing across it) and a fascia
+		# board at 14 m, inside the range where its two text LODs cross-fade (the struck-through look of the first gate)
+		if asset == "sign_blade_eczane_sefa" and not sign_shots.has("blade"):
+			sign_shots["blade"] = true
+			var c: Vector3 = at_p + basis * Vector3(0.0, 0.0, 0.7)
+			shots.append(["sign_blade_front", c + basis.x * 5.0 - Vector3.UP * 0.6, c, 50.0])
+			shots.append(["sign_blade_back", c - basis.x * 5.0 - Vector3.UP * 0.6, c, 50.0])
+		elif asset == "sign_box_pide_salonu_ocak_8m" and not sign_shots.has("box"):
+			sign_shots["box"] = true
+			var c2: Vector3 = at_p + Vector3.UP * 0.5
+			shots.append(["sign_box_14m", c2 + basis.z * 8.0 + basis.x * 11.5 - Vector3.UP * 2.0, c2, 50.0])
 		if String(d["asset"]) == "sign_shato":
 			var sp: Array = d["position"]
 			var sign_c: Vector3 = Vector3(sp[0], sp[1] + 0.8, sp[2])

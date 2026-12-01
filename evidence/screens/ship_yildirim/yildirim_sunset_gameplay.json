@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 0.997,
+  "luma_max": 0.99,
   "luma_min": 0.0,
   "name": "yildirim_sunset_gameplay",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 271,
-    "draw_calls_min": 259,
+    "draw_calls": 293,
+    "draw_calls_min": 276,
     "driver": "vulkan",
-    "fps": 337.431,
-    "frame_ms_avg": 2.964,
-    "frame_ms_p95": 3.866,
-    "frame_ms_p99": 4.264,
+    "fps": 295.753,
+    "frame_ms_avg": 3.381,
+    "frame_ms_p95": 4.84,
+    "frame_ms_p99": 5.126,
     "frames": 60,
-    "objects": 15341,
+    "objects": 15901,
     "os": "Windows",
-    "primitives": 331600,
+    "primitives": 337244,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.305,
+    "video_mem_mb": 818.221,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_sunset_gameplay.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_gameplay.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

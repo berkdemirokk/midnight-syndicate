@@ -8,26 +8,26 @@
   "name": "yildirim_sunset",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 292,
-    "draw_calls_min": 273,
+    "draw_calls": 330,
+    "draw_calls_min": 324,
     "driver": "vulkan",
-    "fps": 309.017,
-    "frame_ms_avg": 3.236,
-    "frame_ms_p95": 4.127,
-    "frame_ms_p99": 4.353,
+    "fps": 307.278,
+    "frame_ms_avg": 3.254,
+    "frame_ms_p95": 4.185,
+    "frame_ms_p99": 4.518,
     "frames": 60,
-    "objects": 14750,
+    "objects": 14732,
     "os": "Windows",
-    "primitives": 407876,
+    "primitives": 395194,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 748.641,
+    "video_mem_mb": 835.832,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/tod_tracks/yildirim_sunset.png",
+  "png": "evidence/screens/ship_yildirim/tod_tracks_yildirim_sunset.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "tod_tracks"
 }

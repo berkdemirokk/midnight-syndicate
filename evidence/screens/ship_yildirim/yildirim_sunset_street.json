@@ -8,26 +8,26 @@
   "name": "yildirim_sunset_street",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 240,
-    "draw_calls_min": 237,
+    "draw_calls": 260,
+    "draw_calls_min": 255,
     "driver": "vulkan",
-    "fps": 388.284,
-    "frame_ms_avg": 2.575,
-    "frame_ms_p95": 3.783,
-    "frame_ms_p99": 3.854,
+    "fps": 363.837,
+    "frame_ms_avg": 2.748,
+    "frame_ms_p95": 3.995,
+    "frame_ms_p99": 4.09,
     "frames": 60,
-    "objects": 240,
+    "objects": 260,
     "os": "Windows",
-    "primitives": 340113,
+    "primitives": 325101,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.277,
+    "video_mem_mb": 818.193,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_sunset_street.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_street.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

@@ -8,26 +8,26 @@
   "name": "yildirim_day_hairpin",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 124,
-    "draw_calls_min": 124,
+    "draw_calls": 162,
+    "draw_calls_min": 162,
     "driver": "vulkan",
-    "fps": 555.149,
-    "frame_ms_avg": 1.801,
-    "frame_ms_p95": 2.699,
-    "frame_ms_p99": 3.234,
+    "fps": 602.742,
+    "frame_ms_avg": 1.659,
+    "frame_ms_p95": 2.423,
+    "frame_ms_p99": 2.569,
     "frames": 60,
-    "objects": 124,
+    "objects": 162,
     "os": "Windows",
-    "primitives": 109441,
+    "primitives": 100550,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 726.331,
+    "video_mem_mb": 814.009,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_hairpin.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_hairpin.jpg (converted from the harness PNG)",
   "preset": "high",
   "scenario": "yildirim_gate"
 }

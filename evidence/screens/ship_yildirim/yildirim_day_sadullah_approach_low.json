@@ -8,26 +8,26 @@
   "name": "yildirim_day_sadullah_approach_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 124,
-    "draw_calls_min": 124,
+    "draw_calls": 114,
+    "draw_calls_min": 114,
     "driver": "vulkan",
-    "fps": 739.29,
-    "frame_ms_avg": 1.353,
+    "fps": 762.031,
+    "frame_ms_avg": 1.312,
     "frame_ms_p95": 2.039,
-    "frame_ms_p99": 2.209,
+    "frame_ms_p99": 2.293,
     "frames": 60,
-    "objects": 124,
+    "objects": 114,
     "os": "Windows",
-    "primitives": 86332,
+    "primitives": 48813,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 318.621,
+    "video_mem_mb": 406.3,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_sadullah_approach_low.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_sadullah_approach_low.jpg (converted from the harness PNG)",
   "preset": "low",
   "scenario": "yildirim_gate"
 }

@@ -8,26 +8,26 @@
   "name": "yildirim_day_shato_racecam_45_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 112,
-    "draw_calls_min": 112,
+    "draw_calls": 107,
+    "draw_calls_min": 107,
     "driver": "vulkan",
-    "fps": 706.922,
-    "frame_ms_avg": 1.415,
-    "frame_ms_p95": 2.238,
-    "frame_ms_p99": 2.773,
+    "fps": 765.472,
+    "frame_ms_avg": 1.306,
+    "frame_ms_p95": 1.876,
+    "frame_ms_p99": 2.242,
     "frames": 60,
-    "objects": 112,
+    "objects": 107,
     "os": "Windows",
-    "primitives": 86199,
+    "primitives": 29281,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 318.621,
+    "video_mem_mb": 406.3,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_shato_racecam_45_low.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_shato_racecam_45_low.jpg (converted from the harness PNG)",
   "preset": "low",
   "scenario": "yildirim_gate"
 }

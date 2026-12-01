@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 0.98,
+  "luma_max": 0.977,
   "luma_min": 0.0,
   "name": "yildirim_sunset_sadullah_approach_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 122,
-    "draw_calls_min": 122,
+    "draw_calls": 112,
+    "draw_calls_min": 112,
     "driver": "vulkan",
-    "fps": 672.269,
-    "frame_ms_avg": 1.487,
-    "frame_ms_p95": 2.297,
-    "frame_ms_p99": 2.438,
+    "fps": 757.203,
+    "frame_ms_avg": 1.321,
+    "frame_ms_p95": 1.94,
+    "frame_ms_p99": 2.186,
     "frames": 60,
-    "objects": 122,
+    "objects": 112,
     "os": "Windows",
-    "primitives": 84006,
+    "primitives": 46487,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 318.568,
+    "video_mem_mb": 410.484,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_sunset_sadullah_approach_low.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_sadullah_approach_low.jpg (converted from the harness PNG)",
   "preset": "low",
   "scenario": "yildirim_gate"
 }

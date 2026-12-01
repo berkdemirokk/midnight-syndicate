@@ -8,26 +8,26 @@
   "name": "yildirim_day_grid_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 185,
-    "draw_calls_min": 180,
+    "draw_calls": 179,
+    "draw_calls_min": 170,
     "driver": "vulkan",
-    "fps": 362.702,
-    "frame_ms_avg": 2.757,
-    "frame_ms_p95": 5.145,
-    "frame_ms_p99": 5.331,
+    "fps": 284.022,
+    "frame_ms_avg": 3.521,
+    "frame_ms_p95": 4.626,
+    "frame_ms_p99": 4.776,
     "frames": 60,
-    "objects": 185,
+    "objects": 179,
     "os": "Windows",
-    "primitives": 209352,
+    "primitives": 160746,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 318.621,
+    "video_mem_mb": 406.3,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-3/evidence/screens/yildirim_gate/yildirim_day_grid_low.png",
+  "png": "evidence/screens/ship_yildirim/yildirim_day_grid_low.jpg (converted from the harness PNG)",
   "preset": "low",
   "scenario": "yildirim_gate"
 }

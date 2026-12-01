@@ -14,8 +14,8 @@ gates below are accepted by the lead. Desktop numbers are named as desktop (RTX 
 | SHATO STEAK HOUSE sign on Sehit Kamil Balkan Caddesi | existing `sign_shato` prop on the ground floor of `bld_apt_e2` (double-height shop), left side, 392 m after the start line (sector 1, district `balkan`) on the outside of the 22 degree right-hander at s=300, so a car coming up the street sees the fascia head-on; `layout.fixed_buildings` in the config. Owner request: it moved here from the start straight, which now has ordinary blocks |
 | Starter career event (open, appended last) and free-race track | `yildirim_simit` (3 laps, ambient traffic) in `game/race/events.gd`, key `yildirim` in `game/core/free_race.gd` |
 | Tests | `game/tests/test_istanbul_yildirim.gd` (6; the 3 AI races run the event's 3 laps), `yildirim` cases in `test_wall_glance_tracks.gd` (2) and `test_wall_head_on_tracks.gd` (1) |
-| Capture scenario | `game/devtools/scenarios/yildirim_gate.gd` (16 frames per time of day and preset, with ambient traffic, three race-camera frames of the SHATO sign), `tod_tracks` (`--tracks=yildirim`), `yildirim_prims.gd` (headless primitive attribution by node group) |
-| Evidence | `evidence/screens/ship_yildirim/` (96 gate JPG frames, 6 tod_tracks frames, per-frame JSON, `perf_summary.json`, a Blender QA frame of the kit) |
+| Capture scenario | `game/devtools/scenarios/yildirim_gate.gd` (19 frames per time of day and preset, with ambient traffic, three race-camera frames of the SHATO sign, both faces of a blade sign and a fascia board at 14 m), `tod_tracks` (`--tracks=yildirim`), `yildirim_prims.gd` (headless primitive attribution by node group) |
+| Evidence | `evidence/screens/ship_yildirim/` (114 gate JPG frames, 6 tod_tracks frames, per-frame JSON, `perf_summary.json`, a Blender QA frame of the kit) |
 
 ## The centreline is an estimate
 
@@ -66,7 +66,7 @@ Terzi Hatice), ASCII capitals because the Blender font has no dotless i or s-ced
 
 ## Gates
 
-Fix stage 2026-12-01 (desktop RTX 5060 Ti 8 GB, never iPhone numbers). Frames: `evidence/screens/ship_yildirim/`.
+Fix stage 2, 2026-12-01 (desktop RTX 5060 Ti 8 GB, never iPhone numbers). Frames and `perf_summary.json`: `evidence/screens/ship_yildirim/`.
 
 | Gate | Result |
 |---|---|
@@ -74,14 +74,22 @@ Fix stage 2026-12-01 (desktop RTX 5060 Ti 8 GB, never iPhone numbers). Frames: `
 | Ambient traffic on the 9.5 m street | one lane with the race direction (narrow-road mode): 4 cars on High, the event field averages 90 km/h over 20 s with traffic (was 19 km/h with two lanes) and 2 or more traffic cars are moving (`test_starter_event_runs_and_free_race_lists_the_track`) |
 | Collision walls | 1616 outward rays (both sides, every 2 m) all hit a barrier within 5.07 m of the centreline; `TrackGuard` in front of every world collider; head-on at 200 and 286 km/h: nobody through the wall; glance: 0 pinned, 0 slow runs; Bogaz, Galata, City and Maslak wall suites pass with the 0.12 m gap again |
 | Grade | max 6.0 % over 40 m (limit in the test 6.5 %); AI and wall tests pass, a human crest test is not done |
-| Primitives, High, gate frames (3 rivals, traffic) | worst frame per time of day: day 349k (street), sunset 360k (grid), night 438k (gameplay); budget 450k. Was 546k day and 469k night |
-| Primitives, High, tod_tracks (5 rivals) | day 418k, sunset 408k, night 416k |
-| Draws, High | 294 (day), 299 (sunset), 323 (night), tod_tracks up to 353; budget 500 |
-| Primitives, Low, gate frames | 228k (day street), 223k (sunset), 211k (night): inside the 230k expansion target. Was 295k to 317k |
-| Primitives, Low, tod_tracks (5 rivals) | day 244k, sunset 243k, night 266k: above 230k, car-dominated (see open items) |
-| Draws, Low | 206 to 208 gate, up to 209 tod_tracks; budget 250, expansion target 230 |
+| Primitives, High, gate frames (3 rivals, traffic) | worst frame per time of day: day 334k (street), sunset 339k (grid), night 349k (street); budget 450k (22 % margin at the worst). Stage 1: 349k / 360k / 438k |
+| Primitives, High, tod_tracks (5 rivals) | day 407k, sunset 395k, night 391k. Stage 1: 418k / 408k / 416k |
+| Draws, High | gate up to 346 (day), 349 (sunset), 353 (night), tod_tracks up to 362; budget 500 |
+| Primitives, Low, gate frames | worst: day 161k (grid), sunset 163k (grid), night 230k (street, a 15-frame transient after the free-camera cut, see below; the other night frames are 160k and less). Stage 1: 228k / 223k / 211k |
+| Primitives, Low, tod_tracks (5 rivals) | day 212k, sunset 208k, night 208k (a first run of the same build: 210k / 183k / 182k). Stage 1: 244k / 243k / 266k |
+| Draws, Low | gate up to 220, tod_tracks up to 217; budget 250, expansion target 230 (stage 1: 206 to 209) |
 
-What moved the numbers: the Yildirim sign LOD1 is a board plus one lit bar per text line (34 to 36 triangles, was 160 to 300) and has two or three meshes instead of five; signs are grouped in 45 m cells (`sign_cell_m`) so only the signs within 20 m of a cell draw their letters; first-row LOD0 ends at 18 m (was 30), LOD1 at 140 m (was 100); props end at 110 m (was 200); 48 parked cars (was 80). Draw calls rise with the number of sign cells in view, which is why the cell is 45 m and the far LOD has no brackets or plate. A back-row LOD1 band (cells of 50 m) was tried and dropped: it added about 200 draws on High and 170 on Low.
+Stage 2 changes (Yildirim only, every other track builds as before: the new CityBuilder exports default to off):
+- `ground_cell_m` 150: the road GLB's one 15k-triangle ground mesh is cut into 150 m cells (visibility range 375 m), so the frustum culls it; 40 m cells were tried and cost 170 draws.
+- Low preset: `lod0_end_low_m` 10, `lod1_end_low_m` 35 (the painted impostor takes over from 35 m), `sign_lod1_begin_low_m` 1 (signs draw the flat letters, not the 1-2k-triangle tube letters), `second_row_cell_m` 300 (back-row impostors batched per 300 m, frustum-culled).
+- Signs (`build_props_yildirim.py`): LOD1 text is the flat glyphs of the tube letters, not one lit bar per line, so the two LODs never cross each other in the dithered cross-fade (the struck-through NERGIS, HATICE, PIDE SALONU OCAK); the board is a `_keep` mesh drawn in one band to the end of the sign range, so it never dithers away and the front letters never show mirrored through it; blade brackets are arms along the top and bottom edges, they used to float behind the board across the back-face text. Checked in `yildirim_<tod>_sign_blade_front/back` and `sign_box_14m` (new gate shots).
+- Impostors (`assets_src/world/kit_istanbul_modular/impostor_facade.py`, plain Python): the LOD2 atlas of every block is painted from its build parameters (piers, bays, storeys, balcony rhythm, shop fronts with awnings and sign band, lobby door) with window surrounds, reveals shaded top and left, mullions, sills with a cast shadow, slab-edge bands, party columns, cornice, glazed and open balconies, bays, AC units and downpipes; 1024 px (was 512 of flat rectangles) and mipmapped (the old imports had no mipmaps).
+- Measured with `devtools/scenarios/yildirim_attr.gd` (GPU, hides one group at a time): in the tod_tracks Low frame the six cars are 132k to 157k of about 210k; the player car alone is 89k at 5 m. Car LODs are shared and were not changed.
+- The night street Low frame: a per-frame trace of that shot (`yildirim_attr.gd --street`) reads about 90k for 16 frames after the camera cut, 230-234k for frames 20 to 35, then 158k and 128k. The harness reports the 60-frame maximum, 230.5k; it is reported as measured.
+
+Stage 1: the Yildirim sign LOD1 is a board plus one lit bar per text line (34 to 36 triangles, was 160 to 300) and has two or three meshes instead of five; signs are grouped in 45 m cells (`sign_cell_m`) so only the signs within 20 m of a cell draw their letters; first-row LOD0 ends at 18 m (was 30), LOD1 at 140 m (was 100); props end at 110 m (was 200); 48 parked cars (was 80). Draw calls rise with the number of sign cells in view, which is why the cell is 45 m and the far LOD has no brackets or plate. A back-row LOD1 band (cells of 50 m) was tried and dropped: it added about 200 draws on High and 170 on Low.
 Budget reading: High is under 450k in every gate frame, with 2.6 % margin in the worst (night gameplay). The rivals are drawn at random per run (`rival_mix`): a close grid frame with a 112k-triangle rival swings by tens of thousands, so repeat runs differ.
 
 ## Open items (honest list)
@@ -90,8 +98,8 @@ Budget reading: High is under 450k in every gate frame, with 2.6 % margin in the
 - Only one of the design's six starter events is registered (a 3-lap race). No side district 6, no boss, no save migration, no district map node, no thumbnail table beyond the three JPGs: that is the lead's integration step (README phase 6). `career_bot.gd` does not race it. `test_events`, `test_modes`, `test_goals`, `test_career2` and `test_district_galata` counts were changed for the extra open event (49 -> 50 events, 4 free-race tracks).
 - No mosque, school gate, bus shelter, minibus, dual-to-single median transition, laundry lines, murals or weekly-market stalls. No far-skyline card. Greenery uses the existing Bogaz/Maslak species set, sparse.
 - The ground-floor shop glass is dark by day and the interior cards are the shared four. Sunset and night look right, day is the weakest.
-- Beyond 140 m a block is the 10-triangle LOD2 impostor box with a baked facade atlas. Back-row blocks (28 and 56 m behind the first row) are impostor boxes at every distance.
-- Low tod_tracks frames with five rivals are 243k to 266k, above the 230k target: one rival model (KestrelGtr) is 112k triangles at LOD0 and the cars are about half of a grid frame. Car LOD ranges are not part of this track.
+- Beyond 140 m (35 m on Low) a block is the 10-triangle LOD2 impostor box; back-row blocks (28 and 56 m behind the first row) are impostor boxes at every distance. Their atlas is now a painted facade (reveals, sills, cornice, balconies), but the box has no relief: balconies and bays do not stand out at a grazing angle, and the hip roofs of C1/C2 are flat on the impostor.
+- Low: signs show flat letters at every distance and blocks swap to the impostor from 35 m; that is the price of the 220k target with the cars at 130k to 160k. The night street Low gate frame peaks at 230.5k for about 15 frames after the camera cut (cause not isolated; the cars and traffic are the candidates).
 - The SHATO board is 6 m wide at scale 1.0 and reads at about 30 m from the race camera; a larger board would run into the first-floor balconies of the block.
 - `racing_line_max_shift_m` and `terrain_follow` are new config keys read by the shared builders; existing configs do not set them and build as before (not re-built here, so not verified byte for byte). `sign_fit` and `sign_cell_m` are likewise Yildirim-only.
 - Not measured on an iPhone. Dolapdere: not started.

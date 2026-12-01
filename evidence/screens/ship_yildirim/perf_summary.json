@@ -1,82 +1,93 @@
 {
- "budget": "High 500 draws / 450k prims, Low 250 draws / 450k prims (GRAPHICS_BENCHMARK.md); expansion target on Low 230 draws / 230k prims",
+ "budget": "High 500 draws / 450k prims, Low 250 draws (GRAPHICS_BENCHMARK.md); expansion gate on Low: 230k prims with 5 rivals, target 220k",
  "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer; desktop numbers, NOT iPhone",
- "run": "fix stage 2026-12-01: yildirim_gate (3 rivals, ambient traffic as the starter event, 16 frames per time of day and preset) and tod_tracks (5 rivals, chase view 10 s after GO)",
- "note": "rival models are drawn at random per run (rival_mix): a grid frame with a 112k-triangle rival close up swings by 60k+ primitives, so repeated runs differ by a few percent to tens of percent on the car-dominated frames",
+ "run": "fix stage 2 2026-12-01: yildirim_gate (3 rivals, ambient traffic, 19 frames per time of day and preset incl. sign checks) and tod_tracks (5 rivals, chase view 10 s after GO)",
+ "primitives": "PerfProbe max of RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME over 60 frames after the shot (all passes)",
  "worst_frame_per_preset_and_time_of_day": {
   "high/day": {
-   "prims": 349475,
-   "draws": 294,
-   "shots": 16,
-   "frame_ms_p95": 3.601,
+   "prims": 333853,
+   "draws": 346,
+   "shots": 19,
+   "frame_ms_p95": 5.046,
    "worst_prims_shot": "yildirim_day_street"
   },
   "high/night": {
-   "prims": 438387,
-   "draws": 323,
-   "shots": 16,
-   "frame_ms_p95": 3.98,
-   "worst_prims_shot": "yildirim_night_gameplay"
+   "prims": 349369,
+   "draws": 353,
+   "shots": 19,
+   "frame_ms_p95": 4.156,
+   "worst_prims_shot": "yildirim_night_street"
   },
   "high/sunset": {
-   "prims": 359530,
-   "draws": 299,
-   "shots": 16,
-   "frame_ms_p95": 4.359,
+   "prims": 339150,
+   "draws": 349,
+   "shots": 19,
+   "frame_ms_p95": 4.84,
    "worst_prims_shot": "yildirim_sunset_grid"
   },
   "low/day": {
-   "prims": 228254,
-   "draws": 208,
-   "shots": 16,
-   "frame_ms_p95": 5.145,
-   "worst_prims_shot": "yildirim_day_street_low"
+   "prims": 160746,
+   "draws": 220,
+   "shots": 19,
+   "frame_ms_p95": 4.626,
+   "worst_prims_shot": "yildirim_day_grid_low"
   },
   "low/night": {
-   "prims": 211405,
-   "draws": 207,
-   "shots": 16,
-   "frame_ms_p95": 5.332,
-   "worst_prims_shot": "yildirim_night_grid_low"
+   "prims": 230451,
+   "draws": 219,
+   "shots": 19,
+   "frame_ms_p95": 3.057,
+   "worst_prims_shot": "yildirim_night_street_low"
   },
   "low/sunset": {
-   "prims": 223057,
-   "draws": 206,
-   "shots": 16,
-   "frame_ms_p95": 5.541,
-   "worst_prims_shot": "yildirim_sunset_gameplay_low"
+   "prims": 163044,
+   "draws": 218,
+   "shots": 19,
+   "frame_ms_p95": 4.976,
+   "worst_prims_shot": "yildirim_sunset_grid_low"
   }
  },
- "tod_tracks_standard_view": {
+ "tod_tracks_5_rivals": {
   "high/day": {
-   "prims": 417591,
-   "draws": 289,
-   "frame_ms_p95": 5.204
+   "prims": 407251,
+   "draws": 318,
+   "frame_ms_p95": 4.058
   },
   "high/night": {
-   "prims": 415663,
-   "draws": 353,
-   "frame_ms_p95": 4.184
+   "prims": 391325,
+   "draws": 362,
+   "frame_ms_p95": 4.534
   },
   "high/sunset": {
-   "prims": 407876,
-   "draws": 292,
-   "frame_ms_p95": 4.127
+   "prims": 395194,
+   "draws": 330,
+   "frame_ms_p95": 4.185
   },
   "low/day": {
-   "prims": 243723,
-   "draws": 206,
-   "frame_ms_p95": 3.439
+   "prims": 212261,
+   "draws": 217,
+   "frame_ms_p95": 5.562
   },
   "low/night": {
-   "prims": 265774,
-   "draws": 208,
-   "frame_ms_p95": 5.584
+   "prims": 207694,
+   "draws": 212,
+   "frame_ms_p95": 5.976
   },
   "low/sunset": {
-   "prims": 242843,
-   "draws": 205,
-   "frame_ms_p95": 4.375
+   "prims": 207588,
+   "draws": 211,
+   "frame_ms_p95": 3.396
   }
- }
+ },
+ "tod_tracks_5_rivals_earlier_run_same_build": {
+  "low/day": 209914,
+  "low/sunset": 182976,
+  "low/night": 182419,
+  "note": "first tod_tracks Low run of this build; the run above is the second, shipped one"
+ },
+ "notes": [
+  "yildirim_night_street_low reached 230,451 (and 231,757 in a first run): the 60-frame max of a transient. A per-frame trace of the same shot (devtools/scenarios/yildirim_attr.gd --street, night, Low) reads about 90k for 16 frames after the free-camera cut, 230-234k for frames 20 to 35, then 158k and 128k steady. The other 18 night Low frames are 14k to 160k. Not hidden and not re-measured with a longer settle: the reported number is the harness number.",
+  "Prims are dominated by the cars: in the tod_tracks Low frame the six cars are 132k to 157k of about 210k (GPU attribution, yildirim_attr.gd, hiding one group at a time); the player car alone is 89k at 5 m. Car LODs are shared and were not changed.",
+  "Before this stage (same scenarios, previous build): tod_tracks Low 243,723 / 242,843 / 265,774; gate Low worst 228,254 (day street); gate High worst 438,387 (night gameplay)."
+ ]
 }
