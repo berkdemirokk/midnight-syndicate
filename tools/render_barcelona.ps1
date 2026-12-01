@@ -1,3 +1,5 @@
+# SUPERSEDED: tools/gpu_verify.py (or tools\gpu_verify.bat) runs this Barcelona pass together with every Istanbul track,
+# the garage and the launch peaks, and writes one PASS/FAIL report. Kept for a Barcelona-only rerun.
 # Consolidated Barcelona render pass for the LOCAL GPU session (Windows 11, RTX 5060 Ti). Cloud sessions have no GPU:
 # their software renders are never quality or performance evidence. Run from the repo root in PowerShell:
 #   powershell -ExecutionPolicy Bypass -File tools\render_barcelona.ps1 [-Track eixample] [-Tod night] [-LowOnly]
