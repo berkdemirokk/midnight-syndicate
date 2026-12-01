@@ -5,6 +5,11 @@ extends RefCounted
 ## rows with 3D shop fronts, and the race-day dressing. RaceScene calls dress() for a track scene with TRACK_KEY.
 
 const TRACK_KEY: String = "istanbul_galata"
+## The skyline tower: on the line of sight down the street from the grid and the 10 s chase view (heading about 28 degrees
+## north of east at s 1230), 500 m on (measured: camera (-93, -113) facing (0.75, -0.66) 10 s after GO), 7 degrees right of the view axis, in the clear sky between the two tram poles and the right-hand rows. 2.2 times the model: 136 m, the tower on its hill.
+const SKYLINE_AT: Vector3 = Vector3(314.0, 0.0, -392.0)
+const SKYLINE_YAW: float = 2.18  ## the door (local -Z) faces the road
+const SKYLINE_SCALE: float = 2.2
 
 
 static func dress(world: Node, track: Track, time_of_day_id: String, night: bool) -> void:
@@ -19,6 +24,11 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	tower.setup(track)
 	tower.set_night(1.0 if night else (0.6 if time_of_day_id == "sunset" else 0.0))
 	_dress_square(tower, Settings.get_preset_id() == "low")
+	var sky := GalataTower.new()  # the same tower on the skyline of the race-day street (far LOD, scaled up)
+	sky.name = "SkylineTower"
+	world.add_child(sky)
+	sky.setup_skyline(SKYLINE_AT, SKYLINE_YAW, SKYLINE_SCALE)
+	sky.set_night(1.0 if night else (0.6 if time_of_day_id == "sunset" else 0.0))
 	var rows := GalataFronts.new()
 	rows.name = "StreetFronts"
 	world.add_child(rows)

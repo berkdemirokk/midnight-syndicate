@@ -7,7 +7,21 @@ extends Node3D
 ## Add this node under the Track (the Track sits at the origin) and call setup() after the Track has built its city.
 
 const HIDES_ASSET: String = "skyline"  ## the flat skyline cards (bridge, far city with lit windows) that setup() hides: the 3D far shore replaces them
-const CENTRE: Vector3 = Vector3(650.0, 0.0, 330.0)  ## bridge centre over the strait
+## Bridge centre over the strait. z 800: the whole bridge stands far ahead of the coast road (its loop ends at z 330), so no
+## deck or tower is ever over the road; from the first straight it reads as a high bridge in the distance.
+const CENTRE: Vector3 = Vector3(650.0, 0.0, 800.0)
+const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_lod2.glb"  ## the mosque kit's far LOD (about 600 triangles)
+const MOSQUE_AT: Vector3 = Vector3(345.0, 0.0, 570.0)  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
+const MOSQUE_SCALE: float = 2.4  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
+const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
+## Mosque colours per kit surface: [day, night]. Night is floodlit gold, windows warm, no saturated hue.
+const MOSQUE_COLOURS: Dictionary = {
+	"M_Stone": [Color(0.88, 0.74, 0.55), Color(0.9, 0.62, 0.34)],
+	"M_Dome": [Color(0.3, 0.45, 0.43), Color(0.5, 0.4, 0.28)],
+	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.5, 0.95, 0.45)],
+	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.7, 1.25, 0.7)],
+	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
+	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.45, 0.38, 0.3)]}
 const DECK_Y: float = 75.0  ## deck top above the sea, m
 const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 600 m)
 const END_X: float = 500.0  ## deck end distance from the centre, m (1 km deck)
@@ -58,6 +72,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 				(n as Node3D).visible = false
 	if with_bridge:
 		_build_bridge()
+		_build_mosque()
 	_build_shore()
 	_build_ferry()
 	if _lit and with_bridge:  # the streaks lie under the bridge lamps
@@ -187,7 +202,7 @@ func _build_bridge() -> void:
 		tower_mat.vertex_color_use_as_albedo = true
 		tower_mat.albedo_color = Color(_k, _k, _k)
 		tower_mat.emission_enabled = true
-		tower_mat.emission = Color(1.0, 0.3, 0.25)
+		tower_mat.emission = Color(1.0, 0.72, 0.4)
 		tower_mat.emission_energy_multiplier = 0.1 * _k  # low, so the baked face shading shows
 	else:
 		tower_mat.vertex_color_use_as_albedo = true  # by day the legs darken toward the water
@@ -213,7 +228,7 @@ func _build_bridge() -> void:
 			pos.append(Vector3(CENTRE.x + float(i) * 14.0, DECK_Y + 1.2, CENTRE.z + sz))
 			cols.append(Color(1.6, 1.3, 0.85) * _k)
 	add_child(_glow_node("BridgeDeckLamps", pos, cols, 1.1))
-	# Tower lights: an aviation-red beacon on every leg top and soft floodlight halos up the legs, strongest at the deck.
+	# Tower lights: a small aviation-red beacon on every leg top and soft floodlight halos up the legs, strongest at the deck.
 	pos = PackedVector3Array()
 	cols = PackedColorArray()
 	var sizes: Array[float] = []
@@ -222,12 +237,12 @@ func _build_bridge() -> void:
 			for lx: float in [-LEG_SPLIT_X, LEG_SPLIT_X]:
 				var leg: Vector3 = Vector3(CENTRE.x + sx + lx, 0.0, CENTRE.z + sz)
 				pos.append(leg + Vector3(0.0, DECK_Y + TOWER_H + 3.0, 0.0))
-				cols.append(Color(2.2, 0.08, 0.05) * _k)
-				sizes.append(7.0)
+				cols.append(Color(2.2, 0.08, 0.05) * _k)  # aviation red: only these four per tower, on the leg tops
+				sizes.append(4.5)
 				for hy: float in [DECK_Y + 10.0, DECK_Y + 35.0, DECK_Y + 60.0, DECK_Y + 85.0, DECK_Y + 110.0]:
 					var fade: float = 1.0 - (hy - DECK_Y - 10.0) / 120.0
 					pos.append(leg + Vector3(0.0, hy, 0.0))
-					cols.append(Color(1.0, 0.3, 0.16) * (0.45 * fade) * _k)
+					cols.append(Color(1.0, 0.74, 0.42) * (0.45 * fade) * _k)
 					sizes.append(22.0)
 	add_child(_glow_node("BridgeTowerLights", pos, cols, 1.0, sizes))
 
@@ -261,12 +276,50 @@ static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: 
 				[f0 * gk, f0 * gk, f1 * gk, f1 * gk])
 
 
-## Floodlit red of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
+## Floodlit warm white of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
 static func _tower_colour(y: float, panel: int) -> Color:
 	var level: float = lerpf(1.3, 0.35, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.25, 1.3, clampf(y / DECK_Y, 0.0, 1.0))
 	if panel >= 0:
 		level *= 0.78 if panel % 2 == 0 else 1.22  # floodlit bands (beams only)
-	return Color(1.0 * level, 0.13 * level + 0.05 * level * level, 0.09 * level)
+	return Color(1.0 * level, 0.76 * level, 0.46 * level)
+
+
+# --- mosque ----------------------------------------------------------------------------------------
+
+## The mosque kit's far LOD merged into one unshaded mesh (one draw): colours per surface with a fake key-light shade
+## baked in, floodlit gold at night. The kit has the dome and the two minarets, so the silhouette reads from the road.
+func _build_mosque() -> void:
+	if not ResourceLoader.exists(MOSQUE_KIT):
+		return
+	var inst: Node = (load(MOSQUE_KIT) as PackedScene).instantiate()
+	var xf := Transform3D(Basis(Vector3.UP, MOSQUE_YAW).scaled(Vector3.ONE * MOSQUE_SCALE), MOSQUE_AT)
+	var key: Vector3 = Vector3(0.3, 0.8, 0.5).normalized()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		var local: Transform3D = xf * (mi as MeshInstance3D).transform
+		for i: int in mesh.get_surface_count():
+			var src: Material = mesh.surface_get_material(i)
+			var pair: Array = MOSQUE_COLOURS.get(src.resource_name if src != null else "", MOSQUE_COLOURS["M_Stone"])
+			var col: Color = (pair[0] as Color).lerp(pair[1], _k)
+			var arrays: Array = mesh.surface_get_arrays(i)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+			var n: int = (idx as PackedInt32Array).size() if idx != null else verts.size()
+			for k: int in n:
+				var j: int = (idx as PackedInt32Array)[k] if idx != null else k
+				var nw: Vector3 = (local.basis * norms[j]).normalized()
+				var shade: float = lerpf(0.55, 1.0, clampf(nw.dot(key) * 0.5 + 0.5, 0.0, 1.0))
+				st.set_color(Color(col.r * shade, col.g * shade, col.b * shade))
+				st.set_normal(nw)
+				st.add_vertex(local * verts[j])
+	inst.free()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	add_child(_mesh_node("FarMosque", st.commit(), mat))
 
 
 # --- far shore -------------------------------------------------------------------------------------
@@ -337,7 +390,7 @@ func _build_ferry() -> void:
 func _build_reflections() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var red: Color = Color(1.0, 0.22, 0.14) * _k * 1.8
+	var red: Color = Color(1.0, 0.72, 0.4) * _k * 1.8  # gold: the tower floodlights (the name is kept)
 	var blue: Color = Color(0.6, 0.8, 1.4) * _k * 1.8
 	_streak(st, CENTRE + Vector3(-TOWER_X, 0.0, 0.0), red)
 	_streak(st, CENTRE, blue)
