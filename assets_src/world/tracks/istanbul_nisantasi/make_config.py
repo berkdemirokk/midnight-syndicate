@@ -61,13 +61,16 @@ Ly["districts"] = {"0": "tesvikiye", "1": "valikonagi", "2": "abdiipekci", "3": 
 Ly["district_names"] = {str(i): nm for i, nm in enumerate(r["dist_names"])}
 Ly["sign_p"] = {"0": 0.9, "1": 0.7, "2": 0.9, "3": 0.8}
 Ly["fixed_buildings"] = []
+Ly["extra_building_catalogs"] = ["assets_src/world/kit_istanbul/out/catalog.json", "assets_src/world/kit_istanbul_modular/out/catalog.json"]
 KIT = os.path.join(HERE, "..", "..", "kit_istanbul_modular", "out", "catalog.json")
 cat = json.load(open(KIT, encoding="utf-8"))
 items = cat.get("buildings") if isinstance(cat.get("buildings"), list) else list(cat.get("items", {}).values())
 ids = sorted(str(b["id"]) for b in items)
 ns = [i for i in ids if i.startswith("bld_ns_")]
 stone = [i for i in ids if i.startswith("bld_dd_g") or i.startswith("bld_tk_")]
-base = ns or stone or ["bld_apt_b2", "bld_apt_c2", "bld_apt_a2", "bld_apt_d2"]
+# Until the Nisantasi families exist: the stone ahsap rows first, then all ten apartman blocks (mixed widths and heights).
+base = ns or stone or ["bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c", "bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2",
+                       "bld_apt_c1", "bld_apt_c2", "bld_apt_d1", "bld_apt_d2", "bld_apt_e1"]
 Ly["bld_pool"] = {str(i): base for i in range(4)}
 PCAT = os.path.join(HERE, "props_out", "catalog.json")
 if os.path.exists(PCAT):
