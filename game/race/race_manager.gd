@@ -475,9 +475,9 @@ func _by_time(a: Racer, b: Racer) -> bool:
 	return a.total_time < b.total_time
 
 
-## Metres since the start/finish line (Track.finish_offset_m); grid slots behind the line come out near the lap length.
+## Metres since the start/finish line (Track.get_finish_s); grid slots behind the line come out near the lap length.
 func _lap_s(p: float) -> float:
-	return fposmod(p - _track.finish_offset_m, _track.length)
+	return fposmod(p - _track.get_finish_s(), _track.length)
 
 
 func _segment_of(p: float) -> int:

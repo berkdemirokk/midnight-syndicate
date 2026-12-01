@@ -223,6 +223,8 @@ func _ready() -> void:
 		"lights_dropped": 0, "probes": 0, "road_surfaces": 0, "road_colliders": 0, "corridor_pushes": []}
 	_build_racing_line(racing["racing_line"])
 	_build_line()  # Track: samples the line and the speed profile
+	if finish_offset_m == 0.0:  # laps start and end at the painted start line of the layout, not at the line's own origin
+		finish_offset_m = get_progress(_vec((racing["start_line"] as Dictionary)["pos"]))
 	_build_start_grid(racing["grid_slots"])
 	_build_grid()  # Track: collects Grid0..Grid7
 	_build_checkpoints(racing["start_line"], racing["gates"])
