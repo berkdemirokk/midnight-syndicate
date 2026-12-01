@@ -753,6 +753,12 @@ Pack cars keep the rep gate (owned but locked, `IAPService.locked_cars()`); stor
 - Store frames 05_garage, 07_career and 09_results re-shot in all four sets on this head; 09 now shows a win with three stars (README updated). A first TR results run was an unexplained outlier (01:00.29, camera in foliage), re-run; kept as evidence/screens/evidence_career/results_first_win_tr_run1_outlier.jpg.
 - Local tests: test_garage, test_car_materials, test_car_asset, test_car_licensed (part-colour check now allows the paint shade), test_car_validation, test_car_lod3, test_garage_look, test_garage_photo, test_car_vela, test_car_bruiser, test_car_kestrel, test_car_atmaca, test_car_shop pass. Full suite: CI on push.
 
+## Session 20 - stop and handover to Claude Cloud (2026-12-01, owner request)
+- Stopped the Low car LOD workflow mid-work; its changes are on `wip/low-car-lod` (941daf2d), unreviewed and not merged. No Godot or Blender process left running, GPU lock cleared.
+- RC head before handover: 631bc124 (CI green). Merged today: lanes A (4e1013e9), B (3af84ad7), D (79819fd8), E StoreKit (c80f4566), garage fix 5af57c8a, licence notice 631bc124. StoreKit UI evidence (reserved-car states) copied into evidence/screens/ui_store/.
+- Yildirim (agent/expansion-yildirim 75adbf0a) not merged: Low gate fails because of car cost after GO (game-wide), not the district. Dolapdere, Taksim, Nisantasi: design only (agent/expansion-design 4c5ba2c4).
+- 63 local-only branches pushed under archive/local/* (457 MB, no file over 20 MB, secret scan clean). No branch deleted, no force push.
+- Full state, open items and commands: HANDOVER.md.
 ## Cloud session 2026-12-01: world platform + Barcelona + cloud CI (branch claude/barcelona-cloud-expansion-xg5bi3, PR #12 -> RC)
 Base: RC `claude/street-empire-final-completion-2cf624` @ 631bc124. Linux cloud container, Godot 4.7.2 and Blender 5.3.0 CPU only, no GPU.
 - City contract: `game/cities/city_catalog.gd` + `cities/<id>/city.json` (docs/design/CITY_CONTRACT.md). Istanbul default free (legacy ladder

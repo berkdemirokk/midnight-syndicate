@@ -66,4 +66,4 @@ Windows smoke test: the exported pack ran 900 frames with the allowed Godot bina
 
 ## Source
 
-Every change is on PR #11, branch `claude/street-empire-final-completion-2cf624`; nothing was pushed to `main`, no tag was pushed. Large binaries (zip, mp4, Xcode export) are outside git.
+Every change is on `main` (PR #11 merged, 4688a977); no tag was pushed. Large binaries (zip, mp4, Xcode export) are outside git.
