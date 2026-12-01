@@ -135,7 +135,7 @@ static func set_rim_color(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
 
 
-## Clear coat roughness of this car's paint (the garage uses a softer coat than the race: see GARAGE_CLEARCOAT_ROUGHNESS).
+## Clear coat roughness of this car's paint.
 static func set_clearcoat_roughness(car: Node, rough: float, base_rough: float = -1.0) -> void:
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
 		m.clearcoat_roughness = rough

@@ -3090,8 +3090,8 @@
       "tris": 89309,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3527732,
-      "sha256": "db86341ec4b609c5402da25236705a75dba5e5ccc3deb21e6c75d8c9939402f1",
+      "bytes": 3497776,
+      "sha256": "0443fc582616d257753beaa16d7f5b54dfe007af007fd0871bcab6723a44d7f9",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
