@@ -1,5 +1,19 @@
 # Quality gate report
 
+## Latest: build `3dfbed50` (round 4 merged), 2026-12-01 09:30
+
+**Result: 55/100 (independent, after the skeptic pass). Target 90: NOT MET.** Reviewers gave 13 + 23 + 18 = 54. Skeptics: city stays 13 (two half points off, two half points back); vehicles/UI 23 to 22 (vehicles 13 to 11, UI 10 after one point off and one back); physics/AI/perf 18 to 20 (two points restored with file evidence, none removed).
+
+| Area | Max | Reviewer | After skeptic | Change since 3230e15e |
+|---|---|---|---|---|
+| City and lighting | 25 | 13 | **13** | Sunset now golden hour, City night Low patch gone, lens drops removed; but store frame 01 shows floating hillside houses and a magenta tree streak, Bogaz side walls flat, sunset is a colour wash |
+| Vehicles, garage, UI | 40 | 23 | **22** | Garage sill fixed, tabs 132 px; skeptic found old livery showing through a repaint, a bumper corner sticking out on `arden_bruiser`, a schematic city map and mixed profiles across store frames |
+| Physics/AI, performance | 35 | 18 | **20** | Career on the head build: 65 races, 0 blocked, 2 stuck, 0 teleports; traffic contacts are measured (skeptic corrected the reviewer); finale loss was under-levelled, not broken. Still no iPhone data, hitches −56 %, TOTAL budget over on High Bogaz and Galata |
+
+Workflow journal: `wf_5e376167-09c`. (An earlier pass on this build, `wf_39608b95-955`, was discarded: its capture agent quit before its runs finished and the reviewers scored stale frames.)
+
+## Previous: build `3230e15e` (round 3 merged)
+
 **Date:** 2026-12-01 (overnight final sprint). **Build scored:** `3230e15e` (round 3 merged), evidence commit `a9efe9ee`.
 **Machine:** Windows 11, RTX 5060 Ti 8 GB (desktop). No iPhone numbers exist (B2).
 
