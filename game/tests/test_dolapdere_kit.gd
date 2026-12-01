@@ -74,7 +74,7 @@ func test_catalog_entries_match_files() -> void:
 	var ents: Dictionary = _by_id(cat.get("buildings", []))
 	for id: String in OLD_BUILDINGS:
 		check(ents.has(id), "existing catalog entry %s is gone" % id)
-	check(OLD_BUILDINGS.size() + BUILDINGS.size() == ents.size(), "catalog has %d buildings, expected %d" % [ents.size(), OLD_BUILDINGS.size() + BUILDINGS.size()])
+	check(ents.size() >= OLD_BUILDINGS.size() + BUILDINGS.size(), "catalog has %d buildings, expected at least %d" % [ents.size(), OLD_BUILDINGS.size() + BUILDINGS.size()])   # later families (bld_tk_*, bld_ns_*) are added beside them
 	var kinds: Dictionary = {}
 	for id: String in BUILDINGS:
 		check(ents.has(id), "catalog has no entry %s" % id)

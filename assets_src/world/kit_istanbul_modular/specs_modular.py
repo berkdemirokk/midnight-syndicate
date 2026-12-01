@@ -79,3 +79,94 @@ DD_SPECS = [
          roof="flat", tanks=2, dishes=4, ac=5, stair=True),
 ]
 SPECS += DD_SPECS
+
+# ----------------------------------------------------------------------------- Taksim (bld_tk_*) and Nisantasi (bld_ns_*) families
+# Plans come from city_plan.PLANS[family](spec); geometry from city_families.py, impostor painting from impostor_facade.py.
+# New materials (name -> base hex, roughness, impostor tint, CC0 set already in the repo or None, uv tile m); shared by build_modular (NEW) and the painter.
+CITY_MATS = {
+    "M_Plaster_Limestone": ("#EADFC6", 0.8, "#B9AE94", "plastered_wall_02", 2.2),
+    "M_Plaster_Stucco_Cream": ("#F2EAD6", 0.8, "#C4BBA4", "white_stucco_02", 2.2),
+    "M_Plaster_Stucco_Sand": ("#E8D7B2", 0.82, "#B9A982", "white_stucco_02", 2.2),
+    "M_Plaster_Stone_White": ("#F4EFE2", 0.78, "#CFC9BA", "white_stucco_02", 2.2),
+    "M_Plaster_Greige": ("#D2CBBB", 0.85, "#9E9888", "grey_plaster_02", 2.2),
+    "M_Stone_Travertine": ("#E6D4AF", 0.62, "#BBA880", "marble_01", 2.6),
+    "M_Floor_Polished": ("#D6D2C8", 0.18, "#8E8B84", "marble_01", 2.0),
+    "M_Roof_Zinc": ("#8A98A4", 0.5, "#6F7B85", "blue_metal_plate", 1.0),
+    "M_Iron_Black": ("#1D1E22", 0.45, "#1D1E22", None, 1.0),
+    "M_Brass": ("#B88A3A", 0.35, "#B88A3A", None, 1.0),
+    "M_Metal_Dark": ("#2B2E33", 0.45, "#2B2E33", None, 1.0),
+    "M_Door_Dark": ("#1F2A2C", 0.4, "#1F2A2C", None, 1.0),
+    "M_Awn_Navy": ("#1E2B4A", 0.9, "#1E2B4A", None, 1.0),
+    "M_Awn_Burgundy": ("#6B1F2E", 0.9, "#6B1F2E", None, 1.0),
+    "M_Awn_Cream": ("#E8DEC4", 0.9, "#BDB59C", None, 1.0),
+    "M_Awn_Black": ("#1B1B1D", 0.9, "#1B1B1D", None, 1.0),
+    "M_Mannequin": ("#D9D3C7", 0.6, "#D9D3C7", None, 1.0),
+    "M_Car_Silver": ("#B9BEC4", 0.28, "#B9BEC4", None, 1.0),
+    "M_Car_Blue": ("#1D3A66", 0.25, "#1D3A66", None, 1.0),
+    "M_Car_Glass": ("#10161C", 0.1, "#10161C", None, 1.0),
+    # emissive (the engine builds M_Neon_* / M_Lamp_* with its neon shader): warm lobby light, lit interior walls, sign letters
+    "M_Lamp_Warm": ("#FFC27A", 0.6, "#FFC27A", None, 1.0),
+    "M_Lamp_Interior": ("#B8793F", 0.8, "#B8793F", None, 1.0),
+    "M_Neon_Letters_Warm": ("#FFD08A", 0.5, "#FFD08A", None, 1.0),
+    "M_Neon_Letters_Gold": ("#FFBE55", 0.5, "#FFBE55", None, 1.0),
+}
+CITY_EMIT = {"M_Lamp_Warm": ("#FFC27A", 4.0), "M_Lamp_Interior": ("#FFAA5E", 1.3), "M_Neon_Letters_Warm": ("#FFD08A", 5.5),
+             "M_Neon_Letters_Gold": ("#FFBE55", 5.5)}
+CITY_METAL = {"M_Roof_Zinc": 0.3, "M_Iron_Black": 0.4, "M_Brass": 0.7, "M_Metal_Dark": 0.5, "M_Car_Silver": 0.7, "M_Car_Blue": 0.6}
+
+SHOPS.update({   # Taksim and Nisantasi shop kinds: (awning stripe pair, roll shutter, interior card 0 goods 1 cafe 2 boutique 3 bar)
+    "eczane": (("M_Awning_Teal", "M_Plaster_Apt_Cream"), False, 2), "optik": (("M_Awn_Navy", "M_Awn_Cream"), False, 2),
+    "gazete": (("M_Awning_Red", "M_Plaster_Apt_Cream"), False, 0), "pastane": (("M_Awn_Burgundy", "M_Awn_Cream"), False, 1),
+    "doner": (("M_Awning_Red", "M_Plaster_Apt_Cream"), False, 1), "sigorta": (("M_Awn_Navy", "M_Awn_Navy"), False, 2),
+    "saat": (("M_Awn_Black", "M_Awn_Cream"), False, 0), "simit": (("M_Apt_AwningOchre", "M_Plaster_Apt_Cream"), False, 0),
+    "cicek": (("M_Apt_AwningGreen", "M_Plaster_Apt_Cream"), False, 0), "kuafor": (("M_Awn_Black", "M_Awn_Black"), False, 2),
+    "butik": (("M_Awn_Cream", "M_Awn_Cream"), False, 2), "kuyum": (("M_Awn_Black", "M_Awn_Black"), False, 2),
+    "parfum": (("M_Awn_Navy", "M_Awn_Cream"), False, 2), "atelier": (("M_Awn_Burgundy", "M_Awn_Burgundy"), False, 2),
+    "lobby": (("M_Awn_Black", "M_Awn_Black"), False, 2),
+})
+
+TK_SPECS = [
+    dict(id="bld_tk", variant="a1", family="tkstone", name="A1 seven-storey pre-1950 limestone apartment, rusticated ground floor, cast-iron balconies on floors 1 and 5, shutters, cornice, eczane and optik",
+         F=7, W=10.8, D=14.0, N=3, GH=4.6, FH=3.4, wall="M_Plaster_Limestone", trim="M_Plaster_Stone_White", base="M_Stone_Ashlar",
+         shutter="M_Paint_Shutter_Green", ground=["shop:eczane", "door", "shop:optik"], rows=["FFF", "pwp", "wjw", "pwp", "FFF", "www"],
+         tanks=1, dishes=2, ac=1, chim=2),
+    dict(id="bld_tk", variant="a2", family="tkstone", name="A2 six-storey narrow sand-ochre render apartment, dark stone base, individual iron balconies, gazete bayii",
+         F=6, W=8.4, D=13.0, N=2, GH=4.4, FH=3.4, wall="M_Plaster_Apt_Ochre", trim="M_Plaster_Stone_White", base="M_Stone_Dark",
+         shutter="M_Paint_Door_Blue", ground=["door", "shop:gazete"], rows=["ff", "pp", "ff", "pp", "jj"],
+         tanks=1, dishes=1, ac=1, chim=1),
+    dict(id="bld_tk", variant="a3", family="tkstone", name="A3 seven-storey greige apartment, four bays, balconies on the two middle bays, pastane and doner evi",
+         F=7, W=13.0, D=14.0, N=4, GH=4.8, FH=3.4, wall="M_Plaster_Greige", trim="M_Plaster_Stone_White", base="M_Stone_Ashlar",
+         shutter="M_Paint_Shutter_Green", ground=["shop:pastane", "door", "shop:doner"],
+         rows=["wFFw", "pjjp", "wwww", "wFFw", "pjjp", "wwww"], tanks=2, dishes=2, ac=2, chim=2),
+    dict(id="bld_tk", variant="b1", family="tkslab", name="B1 nine-storey modernist travertine slab, ribbon windows with brise-soleil slabs, arcade shops (sigorta, saat, simit)",
+         F=9, W=21.0, D=15.0, GH=4.8, FH=3.3, wall="M_Stone_Travertine", trim="M_Plaster_Stone_White", base="M_Stone_Dark",
+         ground=["shop:sigorta", "shop:saat", "door", "shop:simit"], fins=3, PE=0.6, side_pitch=4.2, side_w=0.6,
+         tanks=2, dishes=3, ac=0),
+    dict(id="bld_tk", variant="c1", family="tkhotel", name="C1 eleven-storey hotel block, three-storey podium, lit lobby canopy, KUZEY YILDIZI OTELI crown sign",
+         W=26.0, D=18.0, Wt=17.6, tx=4.2, Nt=7, GH=5.4, FHp=3.0, Fp=3, Ft=8, FHt=3.1, lobby_w=8.4, shops=["pastane", "optik"],
+         wall="M_Plaster_Stone_White", trim="M_Stone_Travertine", base="M_Stone_Dark", sign="KUZEY YILDIZI OTELİ", F=11, FH=3.1,
+         tanks=2, dishes=2, ac=0, side_pitch=5.6, side_w=0.7),
+    dict(id="bld_tk", variant="c2", family="tkhotel", name="C2 ten-storey hotel block, podium, lit lobby canopy, TEPE PALAS OTEL crown sign",
+         W=22.0, D=17.0, Wt=15.2, tx=3.4, Nt=6, GH=5.4, FHp=3.0, Fp=3, Ft=7, FHt=3.2, lobby_w=7.2, shops=["kuafor", "cicek"],
+         wall="M_Plaster_Greige", trim="M_Plaster_Stone_White", base="M_Stone_Dark", sign="TEPE PALAS OTEL", F=10, FH=3.2,
+         tanks=1, dishes=2, ac=0, side_pitch=4.4, side_w=0.7),
+]
+
+NS_SPECS = [
+    dict(id="bld_ns", variant="a1", family="nsbelle", name="A1 six-storey Belle-Epoque cream stucco apartment, 4 m boutique windows, recessed entrance, wrought-iron balconies, dentil cornice, mansard attic",
+         F=6, W=12.0, D=14.0, N=3, GH=4.9, FH=3.5, wall="M_Plaster_Stucco_Cream", trim="M_Plaster_Stone_White", base="M_Plaster_Limestone",
+         ground=["shop:butik:4.0", "door", "shop:kuyum:4.0"], rows=["FFF", "pwp", "jwj", "pwp", "www"], mans_h=2.7, dishes=1, chim=2),
+    dict(id="bld_ns", variant="a2", family="nsbelle", name="A2 five-storey sand stucco apartment, individual wrought-iron balconies, parfum and butik, mansard attic",
+         F=5, W=10.4, D=13.5, N=3, GH=4.7, FH=3.4, wall="M_Plaster_Stucco_Sand", trim="M_Plaster_Stone_White", base="M_Plaster_Limestone",
+         ground=["shop:parfum", "door", "shop:butik"], rows=["fff", "pwp", "jwj", "www"], mans_h=2.5, dishes=1, chim=2),
+    dict(id="bld_ns", variant="a3", family="nsbelle", name="A3 six-storey limestone apartment, four bays with angled bays on floors 1-3, atelier and butik, mansard attic",
+         F=6, W=13.6, D=14.0, N=4, GH=5.0, FH=3.5, wall="M_Plaster_Limestone", trim="M_Plaster_Stone_White", base="M_Plaster_Stucco_Cream",
+         ground=["shop:atelier:4.0", "door", "shop:butik:4.0"], rows=["wbbw", "wbbw", "wbbw", "pwwp", "wwww"], mans_h=2.8, dishes=2, chim=2),
+    dict(id="bld_ns", variant="b1", family="nsdeco", name="B1 seven-storey Art Deco corner block with a chamfered corner, piers, window triples, stepped crown, shops on both streets",
+         F=7, W=17.0, D=15.0, chamfer=3.2, GH=4.6, FH=3.4, wall="M_Plaster_Stucco_Cream", trim="M_Stone_Travertine", base="M_Stone_Dark",
+         spand="M_Metal_Dark", ground=["shop:butik", "door", "shop:saat"], corner_shop="kuyum", right_shop="parfum", dishes=1, side_pitch=3.5),
+    dict(id="bld_ns", variant="s1", family="nsshow", name="S1 Hunkar Motor Salonu luxury car showroom, 12 m glass front, two cars on a polished floor, office floor above, gold name letters",
+         F=2, W=12.0, D=14.0, GH=5.6, FH=3.9, ZE=9.5, wall="M_Plaster_Stucco_Cream", trim="M_Plaster_Stone_White", base="M_Stone_Dark",
+         spand="M_Metal_Dark", sign="HÜNKAR MOTOR SALONU", dishes=0),
+]
+SPECS += TK_SPECS + NS_SPECS

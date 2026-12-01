@@ -86,3 +86,39 @@ elif group == "dd":
                 ri.lamp(sc, (lx, -5.0, 4.0), 900.0, (1.0, 0.8, 0.55))
             ri.cam(sc, eye, tgt, lens)
             ri.render(os.path.join(ri.REN, "dd_%s%s.png" % (i[len("bld_dd_"):], tag)))
+if group == "city":
+    # Taksim / Nisantasi families: bld_tk_* / bld_ns_*  ->  ../renders/tk_<v>[_close|_corner|_back][_day].png
+    cat = {b["id"]: b for b in ri.jload(os.path.join(ri.OUT, "catalog.json"))["buildings"]}
+    only = os.environ.get("CITY_VIEWS", "main,close").split(",")
+    for i in ids:
+        bd = cat[i]
+        H, Wd, Dd = bd["height"], bd["width"], bd["depth"]
+        short = i[len("bld_"):]
+        views = {"main": ((-0.45 * Wd - 4.0, -max(16.0, 1.15 * H + 8.0), 1.7), (0.0, 0.0, 0.42 * H), 32.0),
+                 "close": ((-0.18 * Wd - 1.0, -11.0, 1.7), (0.0, 0.0, 3.2), 30.0),
+                 "corner": ((0.75 * Wd + 12.0, -max(14.0, 0.9 * H), 1.7), (0.0, 0.0, 0.42 * H), 32.0),
+                 "back": ((0.7 * Wd + 6.0, Dd + max(18.0, 1.3 * H), H + 7.0), (0.0, 0.5 * Dd, 0.55 * H), 30.0)}
+        for tag in only:
+            eye, tgt, lens = views[tag]
+            sc = ri.setup(1200, 900)
+            ri.sun(sc, 0.35)
+            ri.import_glb(i + ".glb")
+            ri.ground(sc, -80, 80, -50, 0.0)
+            ri.ground(sc, -80, 80, 0.0, 14.0, "M_Walk_QA", (0.09, 0.09, 0.10), 0.7)
+            ri.ground(sc, -80, 80, 14.0, 80.0)
+            for lx in (-6.0, 0.0, 6.0):
+                ri.lamp(sc, (lx, -5.0, 4.0), 900.0, (1.0, 0.8, 0.55))
+            ri.cam(sc, eye, tgt, lens)
+            ri.render(os.path.join(ri.REN, "%s%s.png" % (short, "" if tag == "main" else "_" + tag)))
+if group == "lod2":
+    # LOD2 impostor cards of the given ids side by side, front view, at street distance: ../renders/lod2_<ids>_day.png
+    sc = ri.setup(1600, 700)
+    ri.sun(sc, 0.35)
+    x = 0.0
+    for fn in files:
+        ri.import_glb(fn, (x, 0, 0), 0.0, (2,))
+        x += 26.0
+    ri.ground(sc, -80, 200, -60, 0.0)
+    ri.ground(sc, -80, 200, 0.0, 14.0, "M_Walk_QA", (0.09, 0.09, 0.10), 0.7)
+    ri.cam(sc, (0.5 * (x - 26.0), -62.0, 6.0), (0.5 * (x - 26.0), 0.0, 13.0), 28.0)
+    ri.render(os.path.join(ri.REN, "lod2_%s.png" % "_".join(i[4:] for i in ids)))

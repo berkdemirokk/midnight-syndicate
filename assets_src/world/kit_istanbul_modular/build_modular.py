@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.join(KIT, "..", "..", "..", "assets_src", "pipeline")
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+sys.modules.setdefault("build_modular", sys.modules[__name__])      # city_families.py imports the helpers of this module
 import build_buildings as bb  # noqa: E402
 import build_istanbul as bi  # noqa: E402
 import istanbul_detail as idt  # noqa: E402
@@ -94,14 +95,19 @@ NEW = {
     "M_Dd_ClothRose": ("#C4566A", 0.9, "#C4566A", None, 1.0),
     "M_Dd_ClothYellow": ("#D8B545", 0.9, "#D8B545", None, 1.0),
 }
+from specs_modular import CITY_EMIT, CITY_MATS, CITY_METAL  # noqa: E402
+NEW.update(CITY_MATS)                  # Taksim / Nisantasi families (bld_tk_*, bld_ns_*)
 METAL = {"M_Dd_ShutterGrey": 0.3, "M_Dd_ShutterGreen": 0.3, "M_Dd_ShutterBlue": 0.3, "M_Dd_ShutterRust": 0.3, "M_Dd_RoofCorrug": 0.3,
          "M_Dd_LiftYellow": 0.3, "M_Dd_DrumBlue": 0.3}
+METAL.update(CITY_METAL)
 
 
 def register_slots():
     bi.register_blender_slots()
     for name, (base, rough, tint, cc, tile) in NEW.items():
-        bb.FLAT_SLOTS[name] = dict(base=base, rough=rough, metal=0.0, emit="#000000", estr=0.0, tint=tint, uv="metres")
+        em = CITY_EMIT.get(name)
+        bb.FLAT_SLOTS[name] = dict(base=base, rough=rough, metal=CITY_METAL.get(name, 0.0), emit=em[0] if em else "#000000",
+                                   estr=em[1] if em else 0.0, tint=tint, uv="metres")
 
 
 def write_materials(used):
@@ -109,7 +115,9 @@ def write_materials(used):
     for name, (base, rough, tint, cc, tile) in NEW.items():
         if name not in used:
             continue
-        rec = dict(base_color=base, roughness=rough, metallic=METAL.get(name, 0.0), emission_color="#000000", emission_strength=0.0,
+        em = CITY_EMIT.get(name)
+        rec = dict(base_color=base, roughness=rough, metallic=METAL.get(name, 0.0), emission_color=em[0] if em else "#000000",
+                   emission_strength=em[1] if em else 0.0,
                    uv="metres, tiled every uv_tile_m", tint_for_impostor=tint, licence="project-owned")
         if cc:
             rec["textures"] = dict(basecolor=CC0 + cc + "/basecolor.jpg", normal=CC0 + cc + "/normal.jpg",
@@ -972,6 +980,9 @@ def build_apt70(sp, lod, rng):
 
 
 DD_BUILD = {"shed": build_shed, "stone": build_stone, "apt70": build_apt70}
+import city_families  # noqa: E402,F401  (Taksim and Nisantasi families: needs the helpers above)
+for _f in ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow"):
+    DD_BUILD[_f] = city_families.build_city
 
 
 def lod2_apt(sp, ze):
@@ -981,13 +992,24 @@ def lod2_apt(sp, ze):
 
 def lod2_dd(sp, ze):
     W, D = sp["W"], sp["D"]
+    if sp.get("family") == "tkhotel":       # podium and tower: two boxes sharing the front plane
+        import city_plan
+        zp = city_plan.PLANS["tkhotel"](sp)["ze_p"]
+        x0 = -W / 2 + sp["tx"]
+        return bi.lod2_boxes([(-W / 2, W / 2, zp, zp), (x0, x0 + sp["Wt"], ze, ze)], D, "flat")
     return bi.lod2_boxes([(-W / 2, W / 2, ze, ze)], D, "flat")
 
 
 FAMILY_TAGS = {"apt": ["istanbul", "apartman", "residential", "shops", "balcony"],
                "shed": ["istanbul", "dolapdere", "sanayi", "workshop", "shutters", "repair_bays"],
                "stone": ["istanbul", "dolapdere", "late_ottoman", "stone", "cumba", "shops"],
-               "apt70": ["istanbul", "dolapdere", "apartman", "concrete_1970s", "balcony", "laundry", "shops"]}
+               "apt70": ["istanbul", "dolapdere", "apartman", "concrete_1970s", "balcony", "laundry", "shops"],
+               "tkstone": ["istanbul", "taksim", "apartman", "stone", "cast_iron_balcony", "rustication", "shops"],
+               "tkslab": ["istanbul", "taksim", "modernist", "travertine", "ribbon_windows", "shops"],
+               "tkhotel": ["istanbul", "taksim", "hotel", "podium", "lobby_canopy"],
+               "nsbelle": ["istanbul", "nisantasi", "belle_epoque", "mansard", "boutique", "wrought_iron"],
+               "nsdeco": ["istanbul", "nisantasi", "art_deco", "corner_block", "chamfer", "shops"],
+               "nsshow": ["istanbul", "nisantasi", "showroom", "glass_front"]}
 
 
 def build_all(only):
