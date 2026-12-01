@@ -66,6 +66,18 @@ static func cluster(hits: Array) -> Array:
 	return out
 
 
+## "fold" or "uvstretch" for one triangle (positions pa..pc in metres, UVs ua..uc), "" when it is fine. flat = road, cobble or paving.
+static func tri_flag(pa: Vector3, pb: Vector3, pc: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, flat: bool) -> String:
+	var nrm: Vector3 = (pc - pa).cross(pb - pa)  # Godot front faces wind clockwise
+	var area2: float = nrm.length()
+	if area2 < 1e-7:
+		return ""
+	if flat and nrm.y / area2 < MIN_UP_Y:
+		return "fold"
+	var ratio: float = absf((ub - ua).cross(uc - ua)) / area2
+	return "uvstretch" if ratio < UV_RATIO_MIN or ratio > UV_RATIO_MAX else ""
+
+
 func test_detectors_catch_a_kinked_kerb() -> void:
 	# a straight kerb line with one swapped pair of points: folds back and crosses its neighbour
 	var pts := PackedVector2Array()
@@ -81,6 +93,16 @@ func test_detectors_catch_a_kinked_kerb() -> void:
 	check(not hits.is_empty(), "a folded kerb line was not flagged")
 	check(segs_cross(Vector2(0, 0), Vector2(2, 2), Vector2(0, 2), Vector2(2, 0)), "crossing segments not detected")
 	check(not segs_cross(Vector2(0, 0), Vector2(2, 0), Vector2(0, 1), Vector2(2, 1)), "parallel segments flagged as crossing")
+	# mesh detectors: a 2 m x 2 m flat triangle, its UVs in metres, then folded (flipped over) and UV-stretched copies
+	var a := Vector3(0, 0, 0)
+	var b := Vector3(2, 0, 0)
+	var c := Vector3(0, 0, 2)
+	var u0 := Vector2(0, 0)
+	check(tri_flag(a, b, c, u0, Vector2(2, 0), Vector2(0, 2), true) == "", "a clean flat triangle was flagged")
+	check(tri_flag(a, c, b, u0, Vector2(0, 2), Vector2(2, 0), true) == "fold", "a flipped (face-down) flat triangle was not flagged")
+	check(tri_flag(a, b, c, u0, Vector2(20, 0), Vector2(0, 20), false) == "uvstretch", "a 10x stretched UV triangle was not flagged")
+	var wall: String = tri_flag(a, b, Vector3(0, 2, 0), Vector2(0, 0), Vector2(2, 0), Vector2(0, 2), true)
+	check(wall == "fold", "a flat-surface triangle standing on edge was not flagged: " + wall)
 
 
 func test_all_tracks_kerb_geometry_clean() -> void:
@@ -153,18 +175,14 @@ func _sweep(glb_path: String, centre_path: String) -> Dictionary:
 				var pa: Vector3 = xf * vs[a]
 				var pb: Vector3 = xf * vs[b]
 				var pc: Vector3 = xf * vs[c]
-				var nrm: Vector3 = (pc - pa).cross(pb - pa)  # Godot front faces wind clockwise
-				var area2: float = nrm.length()
-				if area2 < 1e-7:
+				var nrm: Vector3 = (pc - pa).cross(pb - pa)
+				if nrm.length() < 1e-7:
 					continue
 				tris += 1
-				var s: float = 1.0 - (uvs[a].y + uvs[b].y + uvs[c].y) / 3.0
-				if flat and nrm.y / area2 < MIN_UP_Y:
-					(hits["fold"] as Array).append(fposmod(s, float(n) * spacing))
-				var uv_area2: float = absf((uvs[b] - uvs[a]).cross(uvs[c] - uvs[a]))
-				var ratio: float = uv_area2 / area2
-				if ratio < UV_RATIO_MIN or ratio > UV_RATIO_MAX:
-					(hits["uvstretch"] as Array).append(fposmod(s, float(n) * spacing))
+				var s: float = fposmod(1.0 - (uvs[a].y + uvs[b].y + uvs[c].y) / 3.0, float(n) * spacing)
+				var flag: String = tri_flag(pa, pb, pc, uvs[a], uvs[b], uvs[c], flat)
+				if flag != "":
+					(hits[flag] as Array).append(s)
 				if mname == "M_Curb":
 					for vi: int in [a, b, c]:
 						var sv: float = 1.0 - uvs[vi].y
@@ -180,9 +198,40 @@ func _sweep(glb_path: String, centre_path: String) -> Dictionary:
 	return hits
 
 
-## The lens drop must displace the frame smoothly: a refraction that points away from the drop centre with unit length has a
-## singularity at the centre (a starburst of stretched pixels that reads as a kinked kerb and swirled cobbles next to the car).
+## The lens drop must displace the frame smoothly. The shader maps sample = c + dd * (1 - k * mask) (k = lens_gain * strength); this
+## evaluates that map on a grid (mask = the shader's falloff, worst case strength 1) and asserts it is continuous and never folds.
 func test_rain_lens_drop_is_smooth() -> void:
 	var src: String = FileAccess.get_file_as_string("res://shaders/rain_on_lens.gdshader")
-	check(not src.contains("normalize(dd)"), "rain_on_lens.gdshader pushes pixels along normalize(dd): singular at the drop centre")
+	check(not src.contains("normalize(dd)") and not src.contains("/ length(dd)") and not src.contains("/length(dd)"), "rain_on_lens.gdshader divides by the drop distance: singular at the centre")
 	check(src.contains("lens_gain"), "rain_on_lens.gdshader lost its continuous lens_gain refraction")
+	var gain: float = 0.5
+	var radius: float = 0.04
+	var step: float = radius / 40.0
+	var prev: Vector2 = Vector2.ZERO
+	var max_jump: float = 0.0
+	var min_det: float = 1e9
+	for iy: int in range(-100, 101):
+		for ix: int in range(-100, 101):
+			var dd := Vector2(float(ix), float(iy)) * step
+			var m: float = 1.0 - smoothstep(radius * 0.6, radius, dd.length())
+			var f: Vector2 = dd * (1.0 - gain * m)
+			if ix > -100:
+				max_jump = maxf(max_jump, (f - prev).length())
+			prev = f
+			var dm: float = -smoothstep_slope(radius * 0.6, radius, dd.length())
+			# d f / d dd for f = dd (1 - k m(r)): det = (1 - k m) * (1 - k m - k r m'); folds when it goes <= 0
+			var r: float = dd.length()
+			min_det = minf(min_det, (1.0 - gain * m) * (1.0 - gain * m - gain * r * dm))
+	metric("lens_map_max_step", max_jump)
+	metric("lens_map_min_jacobian", min_det)
+	# Lipschitz: the rim stretches at most ~2.5x; the old normalize(dd) form jumped ~50 steps
+	check(max_jump < step * 4.0, "lens refraction jumps between neighbouring pixels: %f" % max_jump)
+	check(min_det > 0.05, "lens refraction folds the image (jacobian %f)" % min_det)
+
+
+## Derivative of smoothstep(a, b, x) with respect to x.
+static func smoothstep_slope(a: float, b: float, x: float) -> float:
+	if x <= a or x >= b:
+		return 0.0
+	var t: float = (x - a) / (b - a)
+	return 6.0 * t * (1.0 - t) / (b - a)

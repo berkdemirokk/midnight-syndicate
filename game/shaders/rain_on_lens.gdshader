@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // Rain on the lens: a few drops slide down the glass and refract the frame behind them. Each drop is a lens
-// (the image shifts in proportion to the distance from the drop centre, so it is continuous: a small inverted copy of
+// (the image shifts in proportion to the distance from the drop centre, so it is continuous: a magnified, upright view of
 // the street, no starburst) and a short tail above it. The first version pushed pixels along the unit direction away from the centre, which is
 // singular at the centre; at 84 s on Bogaz it bent the kerb and swirled the cobbles beside the car like broken geometry. Drops start near the left and right edges, so the centre
 // (the car and the road ahead) stays clear. Drawn under the race HUD (rain_on_lens.gd sets the layer).
@@ -8,6 +8,7 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float strength : hint_range(0.0, 1.0) = 0.0;
 uniform float lens_gain : hint_range(0.0, 1.0) = 0.5;  // shift inside the drop = this x the distance from its centre
 uniform float drop_radius : hint_range(0.01, 0.15) = 0.04;
+uniform float debug_time = -1.0;  // >= 0 pins the drop clock (capture tools only)
 uniform float highlight : hint_range(0.0, 1.0) = 0.25;
 
 float hash1(float n) {
@@ -25,7 +26,7 @@ void fragment() {
 		float edge_w = smoothstep(0.1, 0.45, abs(x - 0.5));
 		float period = 4.0 + 3.0 * hash1(fi * 7.3 + 2.0);
 		float phase = hash1(fi * 3.1 + 3.0);
-		float y = 1.0 - fract(TIME / period + phase);  // falls from the top edge to the bottom
+		float y = 1.0 - fract((debug_time >= 0.0 ? debug_time : TIME) / period + phase);  // falls from the top edge to the bottom
 		float vis = smoothstep(0.0, 0.08, y) * smoothstep(1.0, 0.92, y) * edge_w;
 		vec2 dd = (uv - vec2(x, y)) * vec2(aspect, 1.0);
 		if (dd.y < 0.0) {

@@ -84,6 +84,9 @@ func run() -> void:
 			continue
 		if OS.get_cmdline_user_args().has("--nolens") and scene.get_node_or_null("RainOnLens") != null:
 			scene.get_node("RainOnLens").queue_free()
+		for ua: String in OS.get_cmdline_user_args():
+			if ua.begins_with("--lenstime=") and scene.get_node_or_null("RainOnLens") != null:  # pins the drop clock: T0 + frames since GO / fps
+				scene.get_node("RainOnLens").set_debug_time(ua.trim_prefix("--lenstime=").to_float() + float(n_frames) / _fps)
 		if go_ms < 0.0 and scene.race.state == RaceManager.State.RACING:
 			go_ms = float(Time.get_ticks_msec())
 			if _side:

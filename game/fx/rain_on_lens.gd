@@ -50,6 +50,11 @@ func set_strength(v: float) -> void:
 	_target = clampf(v, 0.0, 1.0) * max_strength
 
 
+## Capture tools: pin the drop clock to t seconds (-1 = follow TIME again).
+func set_debug_time(t: float) -> void:
+	_mat.set_shader_parameter("debug_time", t)
+
+
 func level() -> float:
 	return _level
 
