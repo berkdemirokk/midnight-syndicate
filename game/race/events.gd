@@ -87,8 +87,8 @@ const EVENTS: Array[Dictionary] = [
 	# "chapter": 5 holds this one race: the career screen shows it as the side district's final.
 	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "sunset", "laps": 2, "skills": [0.94], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
 	# Bayrampasa - Yildirim Mahallesi (1.6 km apartment-street loop, expansion lane C). Starter event of the district: open, appended
-	# last (outside the ladder and with no chapter, so nothing before it moves and old saves keep every unlock). Three weak rivals.
-	{"id": "yildirim_simit", "tod": "day", "laps": 3, "skills": [0.78, 0.76, 0.74], "level": 1, "mult": 1.2, "traffic": true, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	# last (outside the ladder and with no chapter, so nothing before it moves and old saves keep every unlock). Three weak rivals, no ambient traffic yet (its lanes jam on this 9.5 m street).
+	{"id": "yildirim_simit", "tod": "day", "laps": 3, "skills": [0.78, 0.76, 0.74], "level": 1, "mult": 1.2, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
 ]
 
 
