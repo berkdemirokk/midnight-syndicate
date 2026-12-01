@@ -752,3 +752,22 @@ Pack cars keep the rep gate (owned but locked, `IAPService.locked_cars()`); stor
 - 05_garage door patch: cause was the studio panorama pass (the photo's dark back wall mirrored on the front door), isolated by toggle captures; fixed with a garage panorama yaw (PANO_TURN 0.75). Tenko R bonnet stripes restored on all paints as a 0.3 M_Paint vertex shade (no extra surface; lost in 9b089b9c when the stripes became plain M_Paint). Details: docs/design/CAR_AUDIT.md last section.
 - Store frames 05_garage, 07_career and 09_results re-shot in all four sets on this head; 09 now shows a win with three stars (README updated). A first TR results run was an unexplained outlier (01:00.29, camera in foliage), re-run; kept as evidence/screens/evidence_career/results_first_win_tr_run1_outlier.jpg.
 - Local tests: test_garage, test_car_materials, test_car_asset, test_car_licensed (part-colour check now allows the paint shade), test_car_validation, test_car_lod3, test_garage_look, test_garage_photo, test_car_vela, test_car_bruiser, test_car_kestrel, test_car_atmaca, test_car_shop pass. Full suite: CI on push.
+
+## Cloud session 2026-12-01: world platform + Barcelona + cloud CI (branch claude/barcelona-cloud-expansion-xg5bi3, PR #12 -> RC)
+Base: RC `claude/street-empire-final-completion-2cf624` @ 631bc124. Linux cloud container, Godot 4.7.2 and Blender 5.3.0 CPU only, no GPU.
+- City contract: `game/cities/city_catalog.gd` + `cities/<id>/city.json` (docs/design/CITY_CONTRACT.md). Istanbul default free (legacy ladder
+  untouched, EventCatalog.find falls back to city events), Barcelona `in_development` (debug-build play, never sold), Tokyo/Dubai/Paris/
+  Monaco/Milano `coming_soon`. City selection in the save (old saves open on Istanbul, no version bump). City sku `city_barcelona` offered
+  only once the city is `available`; restore always recognised; grant refused without a transaction id.
+- City screen `ui/menus/city_select` (STREET EMPIRE — RULE THE WORLD), CITIES on the main menu (phone: Records row moves to the profile panel).
+- Barcelona: four playable tracks built in the cloud with the shared pipeline (configs from `assets_src/world/tracks/barcelona_common.py`):
+  Eixample 1.41 km, Montjuic 1.35 km, Garraf 1.64 km (sea outside), Sitges 1.49 km (seafront); Barcelona architecture kit
+  (`assets_src/world/kit_barcelona`, 9 buildings, 6 props, deterministic 13 s CPU build); 12 city events in en/tr/es/ca. docs/design/BARCELONA.md.
+- Spanish and Catalan UI (668 keys, placeholder-checked).
+- Cloud CI: city-matrix job, career-bot.yml, blender-assets.yml (pinned Blender, determinism report), build-windows.yml (windows-latest
+  export + headless smoke + zip/sha256). Windows export job green on GitHub (run 46692347183). Local GPU render pass: tools/render_barcelona.ps1.
+- Tests (Linux container, headless): full suite 872 run, 2 failed (phone menu fit, fixed in 9a333d6c, those files re-run 0 failed);
+  new: test_city_catalog 6, test_city_entitlement 3, test_barcelona_eixample 6, test_barcelona_tracks 5 (5-AI laps 0 stuck on all four tracks).
+- NOT done / not evidence: no GPU frame of any Barcelona track (lavapipe software render gave a black frame and was discarded); no
+  performance number; Montjuic is flat (B25); real iPhone purchase/restore NOT RUN (B26); Barcelona not for sale (B27).
+- Commits: a522f9b4, a5d619bb, 0e95e57e, a7bcf7da, 4bf759b9, 0df27b83, 9db98d0b, 443ed388, ffaa7cac, f8c34a14, 2a7ff85d, 9a333d6c.
