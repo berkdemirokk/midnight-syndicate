@@ -24,4 +24,5 @@ c["layout"]["bld_pool"] = {"0": ["bld_bcn_villa_a", "bld_bcn_med_white_a", "bld_
                            "2": ["bld_bcn_med_white_a", "bld_bcn_med_white_b", "bld_bcn_eixample_d"],
                            "3": ["bld_bcn_villa_a", "bld_bcn_med_white_a"],
                            "4": ["bld_bcn_med_white_b", "bld_bcn_villa_a"]}
+c["layout"]["furniture"] = c["layout"]["furniture"] + [["palm", 0.4, 2.2]]  # palm-lined boulevard
 bc.write(c)

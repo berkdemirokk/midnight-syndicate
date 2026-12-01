@@ -86,6 +86,8 @@ def base_config(track_id, name, cp, dist, dist_names, districts, lap_range, seed
         "billboard": [], "billboard_count": 0, "tram": None, "quay": None, "pier_lights": None, "plaza": [],
         "skylines": [], "no_build": [], "lamp_default": "lamp_led_double", "lamp_asset": {}, "lamp_on_deck": False,
         "second_row": [[30.0, list(range(len(districts))), 0.8]],
+        # Barcelona street furniture from the kit (bench, bollard, planter) plus the shared litter bin.
+        "furniture": [["bcn_bench", 0.04, 2.0], ["bcn_bollard", 0.05, 1.2], ["bcn_planter", 0.03, 2.0], ["litter_bin", 0.04, 1.8]],
         "second_row_districts": list(range(len(districts))),
     })
     return c

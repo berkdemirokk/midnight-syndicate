@@ -135,6 +135,7 @@ L["lamp_asset"] = {}
 L["lamp_on_deck"] = False
 L["second_row"] = [[30.0, [0, 1, 2, 3, 4], 0.9], [60.0, [0, 1, 2, 3, 4], 0.7]]
 L["second_row_districts"] = [0, 1, 2, 3, 4]
+L["furniture"] = [["bcn_bench", 0.04, 2.0], ["bcn_bollard", 0.05, 1.2], ["bcn_planter", 0.03, 2.0], ["litter_bin", 0.04, 1.8]]
 out = os.path.join(CFG, "barcelona_eixample.json")
 json.dump(c, open(out, "w", encoding="utf-8"), indent=2)
 print("wrote", out, "cps", len(cp))

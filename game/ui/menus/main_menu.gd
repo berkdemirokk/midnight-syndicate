@@ -301,6 +301,7 @@ func _build_foreground() -> void:
 	_garage_btn = _nav_button(navbox, "menu.garage", _on_garage)
 	_pursuit_btn = _nav_button(navbox, "menu.pursuit", _on_pursuit)
 	_records_btn = _nav_button(navbox, "menu.records", _on_records)
+	_records_btn.visible = not MSTheme.phone  # phone: CITIES takes the row; records stay one tap away in the profile panel
 	# Experimental LAN online: only with NetConfig.ENABLED or --experimental-online (see docs/design/ONLINE_LAN.md).
 	if NetConfig.is_enabled():
 		_online_btn = _nav_button(navbox, "net.menu_button", _on_online)

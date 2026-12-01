@@ -323,29 +323,24 @@
     },
     "furniture": [
       [
-        "bench",
+        "bcn_bench",
+        0.04,
+        2.0
+      ],
+      [
+        "bcn_bollard",
+        0.05,
+        1.2
+      ],
+      [
+        "bcn_planter",
         0.03,
         2.0
       ],
       [
         "litter_bin",
-        0.05,
+        0.04,
         1.8
-      ],
-      [
-        "planter_shrub",
-        0.05,
-        2.0
-      ],
-      [
-        "newspaper_box",
-        0.01,
-        2.2
-      ],
-      [
-        "fire_hydrant",
-        0.015,
-        3.0
       ]
     ],
     "lamp_asset": {},

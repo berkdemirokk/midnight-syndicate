@@ -35,4 +35,5 @@ c["layout"]["bld_pool"] = {str(i): ["bld_bcn_med_white_a", "bld_bcn_med_white_b"
 c["layout"]["second_row"] = []
 c["layout"]["second_row_districts"] = []
 c["layout"]["quay"] = None
+c["layout"]["furniture"] = c["layout"]["furniture"] + [["palm", 0.06, 2.4]]
 bc.write(c)
