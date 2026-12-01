@@ -130,7 +130,13 @@ static func _make_piece(src: MeshInstance3D, mesh: Mesh, ctx: Dictionary, ids: P
 	keys.sort()
 	for s: int in keys:
 		var j: int = am.get_surface_count()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _surface_arrays(ctx["arrays"][s], ctx["idx"][s], per_surface[s]))
+		# Custom vertex channels (the road GLB carries CUSTOM0 and CUSTOM1) are only accepted with their format bits in the
+		# flags: without them the surface was rejected, so the split road pieces of Taksim and Nisantasi went missing and every
+		# load logged "surface_set_name: Index p_idx = 0 is out of bounds" (220-285 per race, career bot full-coverage run).
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _surface_arrays(ctx["arrays"][s], ctx["idx"][s], per_surface[s]), [], {}, _custom_flags(mesh.surface_get_format(s)))
+		if am.get_surface_count() == j:
+			push_warning("MeshSplitter: %s surface %d could not be rebuilt" % [src.name, s])
+			continue
 		am.surface_set_material(j, src.get_active_material(s))  # override if the source has one, else the mesh's
 		am.surface_set_name(j, mesh.surface_get_name(s))
 	piece.mesh = am
@@ -150,6 +156,15 @@ static func _make_piece(src: MeshInstance3D, mesh: Mesh, ctx: Dictionary, ids: P
 
 
 ## Surface arrays of the triangles at the given index slots, vertices renumbered.
+## The custom-channel format bits of a surface format (CUSTOM0 to CUSTOM3), as add_surface_from_arrays wants them in flags.
+static func _custom_flags(fmt: int) -> int:
+	var out: int = 0
+	for c: int in 4:
+		var shift: int = Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + c * Mesh.ARRAY_FORMAT_CUSTOM_BITS
+		out |= fmt & (Mesh.ARRAY_FORMAT_CUSTOM_MASK << shift)
+	return out
+
+
 static func _surface_arrays(a: Array, ix: PackedInt32Array, slots: PackedInt32Array) -> Array:
 	var vcount: int = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	var remap: PackedInt32Array = PackedInt32Array()
