@@ -84,6 +84,7 @@ class DriftAssist extends Node:
 	var sustain_deg: float = 0.0  ## 0 = off; body slip the throttle controller holds while drifting
 	var max_start_yaw: float = 99.0  ## rad/s: no pulse while the car already turns faster (a second pulse in a rotation spun the car through 90 deg)
 	var corner_k: float = 0.0  ## 1/m, 0 = off (a pulse on any steering input). A pulse starts only for a bend at least this tight, steered into it: on a straight the old trigger (steer > 0.1) fired the pulse on every small correction and the car wobbled +-30 deg
+	var edge_margin_m: float = 0.0  ## m, 0 = off. No pulse starts (and a running one ends) while the car is closer than this to the road edge (the guard rail): a pulse there threw the car into the rail
 	var car: ArcadeCar
 	var ai: AIDriver
 	var _hold: float = 0.0
@@ -95,6 +96,11 @@ class DriftAssist extends Node:
 		_rest -= delta
 		var k: float = ai._track.get_curvature(ai._last_s + CORNER_LOOK_M) if ai != null and corner_k > 0.0 else 0.0
 		var heading_ok: bool = ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg
+		if edge_margin_m > 0.0 and ai != null:
+			var span: Vector2 = ai._track.get_road_span(ai._last_s)
+			if minf(ai._lat_me - span.x, span.y - ai._lat_me) < edge_margin_m:  # too close to the rail: no pulse, a running one ends
+				_hold = 0.0
+				heading_ok = false
 		# Sustain: the AI lifts the throttle and brakes in any slide (slide rule: full brake at 17 deg), which ends the drift (and its
 		# score) at once, and a brake in a 40 deg slide of the upgraded hypercar spun it to 90 deg into the wall. While the car drifts in
 		# a bend and still faces roughly along the line, a throttle controller holds the body slip at sustain_deg: no brake, throttle up
@@ -109,6 +115,7 @@ class DriftAssist extends Node:
 				return
 			car.input.handbrake = true
 			car.input.throttle = 1.0
+			car.input.brake = 0.0  # the AI's slide rule had braked (full brake from 17 deg of slip): brake and handbrake with full throttle together
 			var dir: float = signf(k) if corner_k > 0.0 else signf(car.input.steer)
 			car.input.steer = dir * maxf(absf(car.input.steer), 0.6)
 		elif _rest <= 0.0 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh and absf(car.angular_velocity.y) < max_start_yaw and heading_ok 				and ((corner_k > 0.0 and absf(k) >= corner_k) or (corner_k <= 0.0 and absf(car.input.steer) > 0.1)):
@@ -257,6 +264,34 @@ func _best_paying() -> String:
 	return best
 
 
+## The technique number n (0 = the first try of an event) as the --drift= value list.
+static func technique_args(n: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for v: Variant in DRIFT_TECHNIQUES[n % DRIFT_TECHNIQUES.size()]:
+		out.append(str(v))
+	return out
+
+
+## Adds the handbrake assist to the scene's autopilot player; dp is the value list of DRIFT_TECHNIQUES (see there).
+static func attach_drift_assist(scene: RaceScene, dp: PackedStringArray) -> DriftAssist:
+	var da := DriftAssist.new()
+	da.car = scene.player
+	da.ai = scene.player_ai
+	da.hold_s = float(dp[0])
+	da.max_angle_deg = float(dp[1])
+	da.start_heading_deg = float(dp[2])
+	da.max_pulse_kmh = float(dp[3])
+	da.rest_s = float(dp[4])
+	da.sustain_deg = float(dp[5])
+	da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
+	da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
+	da.edge_margin_m = float(dp[8]) if dp.size() > 8 else 0.0
+	scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
+	da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
+	scene.player.add_child(da)
+	return da
+
+
 static func _top(id: String) -> float:
 	var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
 	return spec.top_speed_kmh if spec != null else 0.0
@@ -319,27 +354,13 @@ func _race(id: String, why: String) -> Dictionary:
 		scene.queue_free()
 		return row
 	if cfg.mode == RaceConfig.MODE_DRIFT:
-		var da := DriftAssist.new()
-		da.car = scene.player
-		da.ai = scene.player_ai
 		# --drift=hold s,max slip deg,max start heading deg,max pulse km/h,rest s,sustain deg overrides the technique; by default each
 		# try of the same event uses the next technique of DRIFT_TECHNIQUES (a replay with the same one repeats the same score).
 		var dp: PackedStringArray = _arg("--drift=", "").split(",", false)
 		if dp.size() < 8:
-			var tech: Array = DRIFT_TECHNIQUES[maxi(int(_tries.get(id, 1)) - 1, 0) % DRIFT_TECHNIQUES.size()]
-			dp = PackedStringArray([str(tech[0]), str(tech[1]), str(tech[2]), str(tech[3]), str(tech[4]), str(tech[5]), str(tech[6]), str(tech[7])])
-		da.hold_s = float(dp[0])
-		da.max_angle_deg = float(dp[1])
-		da.start_heading_deg = float(dp[2])
-		da.max_pulse_kmh = float(dp[3])
-		da.rest_s = float(dp[4])
-		da.sustain_deg = float(dp[5])
-		da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
-		da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
+			dp = technique_args(maxi(int(_tries.get(id, 1)) - 1, 0))
+		attach_drift_assist(scene, dp)
 		row["drift_technique"] = ",".join(dp)
-		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
-		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
-		scene.player.add_child(da)
 	row["field"] = scene.cars.size()
 	var roster: Array = []  ## [spec name, top km/h, AI skill, rubber band max] per car, the player last: who is in the field
 	for car: ArcadeCar in scene.cars:
