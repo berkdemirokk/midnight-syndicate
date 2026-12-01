@@ -1,0 +1,496 @@
+{
+ "schema": 1,
+ "id": "barcelona",
+ "order": 2,
+ "asset_version": "0.1.0",
+ "country": "ES",
+ "names": {
+  "en": "Barcelona & Costa Garraf",
+  "tr": "Barselona ve Garraf Kıyısı",
+  "es": "Barcelona y Costa del Garraf",
+  "ca": "Barcelona i Costa del Garraf"
+ },
+ "country_names": {
+  "en": "Spain",
+  "tr": "İspanya",
+  "es": "España",
+  "ca": "Espanya"
+ },
+ "tagline": {
+  "en": "Grid streets, hill roads and the Mediterranean coast",
+  "tr": "Izgara sokaklar, tepe yolları ve Akdeniz kıyısı",
+  "es": "Calles en cuadrícula, carreteras de montaña y la costa mediterránea",
+  "ca": "Carrers en quadrícula, carreteres de muntanya i la costa mediterrània"
+ },
+ "languages": [
+  "en",
+  "tr",
+  "es",
+  "ca"
+ ],
+ "availability": "in_development",
+ "entitlement": {
+  "free": false,
+  "sku": "city_barcelona",
+  "proposed_price_usd": 4.99
+ },
+ "preview": "",
+ "preview_is_capture": false,
+ "data_notes": "Track geometry is inspired by public street maps and is not a survey. See docs/design/BARCELONA.md.",
+ "tracks": [
+  {
+   "id": "bcn_eixample",
+   "scene": "res://world/barcelona_eixample/barcelona_eixample.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Eixample",
+    "tr": "Eixample",
+    "es": "Eixample",
+    "ca": "Eixample"
+   }
+  },
+  {
+   "id": "bcn_montjuic",
+   "scene": "res://world/barcelona_montjuic/barcelona_montjuic.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Montjuïc Hill",
+    "tr": "Montjuïc Tepesi",
+    "es": "Montaña de Montjuïc",
+    "ca": "Muntanya de Montjuïc"
+   }
+  },
+  {
+   "id": "bcn_garraf",
+   "scene": "res://world/barcelona_garraf/barcelona_garraf.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Garraf Coast",
+    "tr": "Garraf Kıyısı",
+    "es": "Costa del Garraf",
+    "ca": "Costa del Garraf"
+   }
+  },
+  {
+   "id": "bcn_sitges",
+   "scene": "res://world/barcelona_sitges/barcelona_sitges.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Sitges Seafront",
+    "tr": "Sitges Sahili",
+    "es": "Paseo de Sitges",
+    "ca": "Passeig de Sitges"
+   }
+  },
+  {
+   "id": "bcn_passeig_gracia",
+   "scene": "res://world/barcelona_passeig_gracia/barcelona_passeig_gracia.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Passeig de Gràcia",
+    "tr": "Passeig de Gràcia",
+    "es": "Paseo de Gracia",
+    "ca": "Passeig de Gràcia"
+   }
+  },
+  {
+   "id": "bcn_barceloneta",
+   "scene": "res://world/barcelona_barceloneta/barcelona_barceloneta.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Barceloneta",
+    "tr": "Barceloneta",
+    "es": "Barceloneta",
+    "ca": "Barceloneta"
+   }
+  },
+  {
+   "id": "bcn_castelldefels",
+   "scene": "res://world/barcelona_castelldefels/barcelona_castelldefels.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Castelldefels",
+    "tr": "Castelldefels",
+    "es": "Castelldefels",
+    "ca": "Castelldefels"
+   }
+  },
+  {
+   "id": "bcn_tibidabo",
+   "scene": "res://world/barcelona_tibidabo/barcelona_tibidabo.tscn",
+   "state": "planned",
+   "names": {
+    "en": "Tibidabo",
+    "tr": "Tibidabo",
+    "es": "Tibidabo",
+    "ca": "Tibidabo"
+   }
+  }
+ ],
+ "events": [
+  {
+   "id": "bcn_eixample_sprint",
+   "track_id": "bcn_eixample",
+   "tod": "day",
+   "laps": 1,
+   "skills": [
+    0.88,
+    0.86,
+    0.84
+   ],
+   "level": 3,
+   "mult": 3.0,
+   "city_chapter": 1,
+   "cls": "street,muscle,sport",
+   "open": false,
+   "traffic": true
+  },
+  {
+   "id": "bcn_eixample_circuit",
+   "track_id": "bcn_eixample",
+   "tod": "sunset",
+   "laps": 2,
+   "skills": [
+    0.92,
+    0.91,
+    0.9,
+    0.89,
+    0.88
+   ],
+   "level": 3,
+   "mult": 3.3,
+   "city_chapter": 1,
+   "cls": "muscle,sport,gt"
+  },
+  {
+   "id": "bcn_eixample_time_trial",
+   "track_id": "bcn_eixample",
+   "tod": "night",
+   "laps": 1,
+   "skills": [],
+   "level": 3,
+   "mult": 3.0,
+   "city_chapter": 1,
+   "star_times": [
+    70.0,
+    82.0,
+    100.0
+   ]
+  },
+  {
+   "id": "bcn_eixample_duel",
+   "track_id": "bcn_eixample",
+   "tod": "night",
+   "laps": 2,
+   "skills": [
+    0.95
+   ],
+   "level": 3,
+   "mult": 3.8,
+   "city_chapter": 1,
+   "cls": "sport,gt,super",
+   "boss": true,
+   "reverse": true,
+   "boss_rival": "rival.boss.bcn_1"
+  },
+  {
+   "id": "bcn_montjuic_climb",
+   "track_id": "bcn_montjuic",
+   "tod": "day",
+   "laps": 1,
+   "skills": [
+    0.92,
+    0.9,
+    0.88
+   ],
+   "level": 3,
+   "mult": 3.6,
+   "city_chapter": 2,
+   "cls": "sport,gt"
+  },
+  {
+   "id": "bcn_montjuic_circuit",
+   "track_id": "bcn_montjuic",
+   "tod": "sunset",
+   "laps": 3,
+   "skills": [
+    0.94,
+    0.93,
+    0.92,
+    0.91,
+    0.9
+   ],
+   "level": 3,
+   "mult": 4.0,
+   "city_chapter": 2,
+   "cls": "gt,super"
+  },
+  {
+   "id": "bcn_montjuic_duel",
+   "track_id": "bcn_montjuic",
+   "tod": "night",
+   "laps": 2,
+   "skills": [
+    0.96
+   ],
+   "level": 3,
+   "mult": 4.4,
+   "city_chapter": 2,
+   "cls": "gt,super",
+   "boss": true,
+   "reverse": true,
+   "boss_rival": "rival.boss.bcn_2"
+  },
+  {
+   "id": "bcn_garraf_run",
+   "track_id": "bcn_garraf",
+   "tod": "day",
+   "laps": 1,
+   "skills": [
+    0.94,
+    0.93,
+    0.92
+   ],
+   "level": 4,
+   "mult": 4.2,
+   "city_chapter": 3,
+   "cls": "gt,super"
+  },
+  {
+   "id": "bcn_garraf_cliffs",
+   "track_id": "bcn_garraf",
+   "tod": "sunset",
+   "laps": 2,
+   "skills": [
+    0.95,
+    0.94,
+    0.93,
+    0.92,
+    0.91
+   ],
+   "level": 4,
+   "mult": 4.5,
+   "city_chapter": 3,
+   "cls": "gt,super,hyper"
+  },
+  {
+   "id": "bcn_garraf_duel",
+   "track_id": "bcn_garraf",
+   "tod": "night",
+   "laps": 2,
+   "skills": [
+    0.96
+   ],
+   "level": 4,
+   "mult": 4.8,
+   "city_chapter": 3,
+   "cls": "super,hyper",
+   "boss": true,
+   "boss_rival": "rival.boss.bcn_3"
+  },
+  {
+   "id": "bcn_sitges_boulevard",
+   "track_id": "bcn_sitges",
+   "tod": "sunset",
+   "laps": 2,
+   "skills": [
+    0.95,
+    0.94,
+    0.93,
+    0.92,
+    0.91
+   ],
+   "level": 4,
+   "mult": 5.0,
+   "city_chapter": 4,
+   "cls": "super,hyper"
+  },
+  {
+   "id": "bcn_sitges_championship",
+   "track_id": "bcn_sitges",
+   "tod": "night",
+   "laps": 3,
+   "skills": [
+    0.95,
+    0.955,
+    0.95,
+    0.945,
+    0.94
+   ],
+   "level": 4,
+   "mult": 5.5,
+   "city_chapter": 4,
+   "cls": "super,hyper",
+   "boss": true,
+   "boss_rival": "rival.boss.bcn_4"
+  }
+ ],
+ "career": {
+  "chapters": [
+   {
+    "id": 1,
+    "name_key": "city.barcelona.chapter.1"
+   },
+   {
+    "id": 2,
+    "name_key": "city.barcelona.chapter.2"
+   },
+   {
+    "id": 3,
+    "name_key": "city.barcelona.chapter.3"
+   },
+   {
+    "id": 4,
+    "name_key": "city.barcelona.chapter.4"
+   }
+  ],
+  "ladder": [
+   "bcn_eixample_sprint",
+   "bcn_eixample_circuit",
+   "bcn_eixample_time_trial",
+   "bcn_eixample_duel",
+   "bcn_montjuic_climb",
+   "bcn_montjuic_circuit",
+   "bcn_montjuic_duel",
+   "bcn_garraf_run",
+   "bcn_garraf_cliffs",
+   "bcn_garraf_duel",
+   "bcn_sitges_boulevard",
+   "bcn_sitges_championship"
+  ]
+ },
+ "strings": {
+  "event.bcn_eixample_sprint.name": {
+   "en": "Eixample Sprint",
+   "tr": "Eixample Sprint",
+   "es": "Sprint del Eixample",
+   "ca": "Esprint de l'Eixample"
+  },
+  "event.bcn_eixample_circuit.name": {
+   "en": "Chamfer Circuit",
+   "tr": "Pahlı Köşe Pisti",
+   "es": "Circuito de los Chaflanes",
+   "ca": "Circuit dels Xamfrans"
+  },
+  "event.bcn_eixample_time_trial.name": {
+   "en": "Eixample Time Trial",
+   "tr": "Eixample Zamana Karşı",
+   "es": "Contrarreloj del Eixample",
+   "ca": "Contrarellotge de l'Eixample"
+  },
+  "event.bcn_eixample_duel.name": {
+   "en": "Grid Kings Duel",
+   "tr": "Izgara Kralları Düellosu",
+   "es": "Duelo de los Reyes de la Cuadrícula",
+   "ca": "Duel dels Reis de la Quadrícula"
+  },
+  "event.bcn_eixample_duel.reverse.name": {
+   "en": "Grid Kings Duel (Reverse)",
+   "tr": "Izgara Kralları Düellosu (Ters Yön)",
+   "es": "Duelo de los Reyes de la Cuadrícula (Inverso)",
+   "ca": "Duel dels Reis de la Quadrícula (Invers)"
+  },
+  "event.bcn_montjuic_climb.name": {
+   "en": "Montjuïc Climb",
+   "tr": "Montjuïc Tırmanışı",
+   "es": "Subida a Montjuïc",
+   "ca": "Pujada a Montjuïc"
+  },
+  "event.bcn_montjuic_circuit.name": {
+   "en": "Montjuïc Circuit",
+   "tr": "Montjuïc Pisti",
+   "es": "Circuito de Montjuïc",
+   "ca": "Circuit de Montjuïc"
+  },
+  "event.bcn_montjuic_duel.name": {
+   "en": "Castle Road Duel",
+   "tr": "Kale Yolu Düellosu",
+   "es": "Duelo del Camino del Castillo",
+   "ca": "Duel del Camí del Castell"
+  },
+  "event.bcn_montjuic_duel.reverse.name": {
+   "en": "Castle Road Duel (Reverse)",
+   "tr": "Kale Yolu Düellosu (Ters Yön)",
+   "es": "Duelo del Camino del Castillo (Inverso)",
+   "ca": "Duel del Camí del Castell (Invers)"
+  },
+  "event.bcn_garraf_run.name": {
+   "en": "Garraf Coast Run",
+   "tr": "Garraf Kıyı Koşusu",
+   "es": "Carrera de la Costa del Garraf",
+   "ca": "Cursa de la Costa del Garraf"
+  },
+  "event.bcn_garraf_cliffs.name": {
+   "en": "Cliff Bends",
+   "tr": "Uçurum Virajları",
+   "es": "Curvas del Acantilado",
+   "ca": "Revolts del Penya-segat"
+  },
+  "event.bcn_garraf_duel.name": {
+   "en": "Lighthouse Duel",
+   "tr": "Deniz Feneri Düellosu",
+   "es": "Duelo del Faro",
+   "ca": "Duel del Far"
+  },
+  "event.bcn_sitges_boulevard.name": {
+   "en": "Seafront Boulevard",
+   "tr": "Sahil Bulvarı",
+   "es": "Bulevar del Paseo Marítimo",
+   "ca": "Bulevard del Passeig Marítim"
+  },
+  "event.bcn_sitges_championship.name": {
+   "en": "Costa Garraf Championship",
+   "tr": "Costa Garraf Şampiyonası",
+   "es": "Campeonato Costa Garraf",
+   "ca": "Campionat Costa Garraf"
+  },
+  "city.barcelona.chapter.1": {
+   "en": "Eixample",
+   "tr": "Eixample",
+   "es": "Eixample",
+   "ca": "Eixample"
+  },
+  "city.barcelona.chapter.2": {
+   "en": "Montjuïc",
+   "tr": "Montjuïc",
+   "es": "Montjuïc",
+   "ca": "Montjuïc"
+  },
+  "city.barcelona.chapter.3": {
+   "en": "Garraf",
+   "tr": "Garraf",
+   "es": "Garraf",
+   "ca": "Garraf"
+  },
+  "city.barcelona.chapter.4": {
+   "en": "Sitges",
+   "tr": "Sitges",
+   "es": "Sitges",
+   "ca": "Sitges"
+  },
+  "rival.boss.bcn_1": {
+   "en": "Jordi \"Xamfrà\" Vell",
+   "tr": "Jordi \"Xamfrà\" Vell",
+   "es": "Jordi \"Xamfrà\" Vell",
+   "ca": "Jordi \"Xamfrà\" Vell"
+  },
+  "rival.boss.bcn_2": {
+   "en": "Laia Ferrer",
+   "tr": "Laia Ferrer",
+   "es": "Laia Ferrer",
+   "ca": "Laia Ferrer"
+  },
+  "rival.boss.bcn_3": {
+   "en": "Marc Garriga",
+   "tr": "Marc Garriga",
+   "es": "Marc Garriga",
+   "ca": "Marc Garriga"
+  },
+  "rival.boss.bcn_4": {
+   "en": "Nuria \"Costa\" Blau",
+   "tr": "Nuria \"Costa\" Blau",
+   "es": "Nuria \"Costa\" Blau",
+   "ca": "Nuria \"Costa\" Blau"
+  }
+ }
+}

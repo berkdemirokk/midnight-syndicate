@@ -28,12 +28,43 @@ const PRODUCTS: Dictionary = {
 		"title": "store.vip.title", "desc": "store.vip.desc"},
 }
 
+## City packs (CityCatalog "entitlement"): sku -> {city, title/desc i18n keys}. A city sku is offered by the store only
+## while its city is finished ("available", CityCatalog.sellable_skus), so an unfinished city is never sold; it is
+## always recognised (sku_of, sanitize) so a restored purchase is never lost. The five products above are unchanged.
+const CITY_PRODUCTS: Dictionary = {
+	"city_barcelona": {"city": "barcelona", "title": "store.city_barcelona.title", "desc": "store.city_barcelona.desc"},
+}
 
+
+## Products the store shows now: the five packs, then the city packs whose city is finished.
 static func skus() -> Array[String]:
 	var out: Array[String] = []
 	for k: String in PRODUCTS:
 		out.append(k)
+	for k: String in CityCatalog.sellable_skus():
+		if CITY_PRODUCTS.has(k):
+			out.append(k)
 	return out
+
+
+## Any sku of ours, sellable now or not (purchase records, restore).
+static func is_known(sku: String) -> bool:
+	return PRODUCTS.has(sku) or CITY_PRODUCTS.has(sku)
+
+
+static func is_city_pack(sku: String) -> bool:
+	return CITY_PRODUCTS.has(sku)
+
+
+## Product definition for the store card: a pack, or a city pack (no cars, no paints, no vip).
+static func def_of(sku: String) -> Dictionary:
+	if PRODUCTS.has(sku):
+		return PRODUCTS[sku]
+	if CITY_PRODUCTS.has(sku):
+		var c: Dictionary = (CITY_PRODUCTS[sku] as Dictionary).duplicate()
+		c.merge({"cars": [], "paints": [], "vip": false})
+		return c
+	return {}
 
 
 static func product_id(sku: String) -> String:
@@ -45,12 +76,12 @@ static func sku_of(pid: String) -> String:
 	if not pid.begins_with(PREFIX):
 		return ""
 	var sku: String = pid.trim_prefix(PREFIX)
-	return sku if PRODUCTS.has(sku) else ""
+	return sku if is_known(sku) else ""
 
 
 static func store_ids() -> PackedStringArray:
 	var out := PackedStringArray()
-	for sku: String in PRODUCTS:
+	for sku: String in skus():
 		out.append(product_id(sku))
 	return out
 
@@ -75,7 +106,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 	var d: Dictionary = raw
 	if d.get("products") is Array:
 		for p: Variant in d["products"]:
-			if p is String and PRODUCTS.has(p) and not (out["products"] as Array).has(p):
+			if p is String and is_known(p) and not (out["products"] as Array).has(p):
 				(out["products"] as Array).append(p)
 	if d.get("tx") is Array:
 		for t: Variant in d["tx"]:

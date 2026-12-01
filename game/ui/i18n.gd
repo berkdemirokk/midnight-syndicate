@@ -665,6 +665,28 @@ const DICT: Dictionary = {
 	"store.paints.desc": {"tr": "Garaj boya listesine sekiz özel renk. Sadece görünüş.", "en": "Eight exclusive colours for the garage paint list. Looks only."},
 	"store.vip.title": {"tr": "VIP KOLEKSİYONU", "en": "VIP COLLECTION"},
 	"store.vip.desc": {"tr": "VIP rozeti ve dört özel metalik boya. Sadece görünüş.", "en": "A VIP badge and four exclusive metallic paints. Looks only."},
+	# World cities (cities/<id>/city.json). City names, tracks and events come from the manifests.
+	"menu.cities": {"tr": "ŞEHİRLER", "en": "CITIES"},
+	"city.title": {"tr": "STREET EMPIRE — DÜNYAYA HÜKMET", "en": "STREET EMPIRE — RULE THE WORLD"},
+	"city.free": {"tr": "ÜCRETSİZ", "en": "FREE"},
+	"city.owned": {"tr": "SAHİPSİN", "en": "OWNED"},
+	"city.in_dev": {"tr": "GELİŞTİRMEDE", "en": "IN DEVELOPMENT"},
+	"city.dev_preview": {"tr": "Geliştirme sürümü önizlemesi: satışta değil", "en": "Development build preview: not for sale"},
+	"city.coming_soon": {"tr": "YAKINDA", "en": "COMING SOON"},
+	"city.tracks": {"tr": "Pist: %d / %d hazır", "en": "Tracks: %d / %d ready"},
+	"city.progress": {"tr": "Kariyer: %d / %d", "en": "Career: %d / %d"},
+	"city.enter": {"tr": "GİR", "en": "ENTER"},
+	"city.locked": {"tr": "KİLİTLİ", "en": "LOCKED"},
+	"city.no_preview": {"tr": "Henüz oyun içi görüntü yok", "en": "No in-game capture yet"},
+	"city.buy": {"tr": "SATIN AL  %s", "en": "BUY  %s"},
+	"city.price_wait": {"tr": "Fiyat yükleniyor", "en": "Loading price"},
+	"city.back": {"tr": "GERİ", "en": "BACK"},
+	"city.events": {"tr": "YARIŞLAR", "en": "EVENTS"},
+	"city.race": {"tr": "YARIŞ", "en": "RACE"},
+	"city.event_locked": {"tr": "Önceki yarışta podyum gerekli", "en": "Needs a podium in the race before"},
+	"city.not_built": {"tr": "Pist yapım aşamasında", "en": "Track in production"},
+	"store.city_barcelona.title": {"tr": "Barselona ve Garraf Kıyısı", "en": "Barcelona & Costa Garraf"},
+	"store.city_barcelona.desc": {"tr": "Şehir paketi: Eixample, Montjuïc, Garraf ve Sitges pistleri, kendi kariyeriyle.", "en": "City pack: Eixample, Montjuïc, Garraf and Sitges tracks with their own career."},
 }
 
 const ORDINAL_SUFFIX_KEYS: Dictionary = {1: "ord.st", 2: "ord.nd", 3: "ord.rd"}
@@ -673,6 +695,9 @@ const ORDINAL_SUFFIX_KEYS: Dictionary = {1: "ord.st", 2: "ord.nd", 3: "ord.rd"}
 ## Current language's text for key. Falls back to English, then to the key itself.
 static func t(key: String) -> String:
 	if not DICT.has(key):
+		var city_text: String = CityCatalog.find_text(key)  # city packs carry their own strings (cities/<id>/city.json)
+		if not city_text.is_empty():
+			return city_text
 		push_warning("I18n: unknown key " + key)
 		return key
 	var entry: Dictionary = DICT[key]
