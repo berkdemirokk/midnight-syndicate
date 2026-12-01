@@ -1,0 +1,482 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/tracks/istanbul_yildirim/build_props_yildirim.py",
+  "items": [
+    {
+      "id": "sign_box_firin_kara_simit_8m",
+      "category": "sign",
+      "file": "prop_sign_box_firin_kara_simit_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1500,
+      "lod1_tris": 166,
+      "lod1_file": "prop_sign_box_firin_kara_simit_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_box_cumba_cay_ocagi_8m",
+      "category": "sign",
+      "file": "prop_sign_box_cumba_cay_ocagi_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2020,
+      "lod1_tris": 237,
+      "lod1_file": "prop_sign_box_cumba_cay_ocagi_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_box_kir_kahvesi_yildiz_8m",
+      "category": "sign",
+      "file": "prop_sign_box_kir_kahvesi_yildiz_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1484,
+      "lod1_tris": 158,
+      "lod1_file": "prop_sign_box_kir_kahvesi_yildiz_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_box_tamirci_yilmaz_usta_8m",
+      "category": "sign",
+      "file": "prop_sign_box_tamirci_yilmaz_usta_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1828,
+      "lod1_tris": 201,
+      "lod1_file": "prop_sign_box_tamirci_yilmaz_usta_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_box_pide_salonu_ocak_8m",
+      "category": "sign",
+      "file": "prop_sign_box_pide_salonu_ocak_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1876,
+      "lod1_tris": 217,
+      "lod1_file": "prop_sign_box_pide_salonu_ocak_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_box_bakkal_gulizar_4m",
+      "category": "sign",
+      "file": "prop_sign_box_bakkal_gulizar_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1596,
+      "lod1_tris": 184,
+      "lod1_file": "prop_sign_box_bakkal_gulizar_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_box_manav_taze_dal_4m",
+      "category": "sign",
+      "file": "prop_sign_box_manav_taze_dal_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1036,
+      "lod1_tris": 114,
+      "lod1_file": "prop_sign_box_manav_taze_dal_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_box_hirdavat_cekic_4m",
+      "category": "sign",
+      "file": "prop_sign_box_hirdavat_cekic_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1460,
+      "lod1_tris": 163,
+      "lod1_file": "prop_sign_box_hirdavat_cekic_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_blade_eczane_sefa",
+      "category": "sign",
+      "file": "prop_sign_blade_eczane_sefa.glb",
+      "size": [
+        0.25,
+        2.7,
+        1.42
+      ],
+      "tris": 1200,
+      "lod1_tris": 128,
+      "lod1_file": "prop_sign_blade_eczane_sefa_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Red",
+        "M_Neon_White",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.231,
+            0.188
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    },
+    {
+      "id": "sign_blade_berber_sinan_abi",
+      "category": "sign",
+      "file": "prop_sign_blade_berber_sinan_abi.glb",
+      "size": [
+        0.25,
+        2.7,
+        1.42
+      ],
+      "tris": 2208,
+      "lod1_tris": 262,
+      "lod1_file": "prop_sign_blade_berber_sinan_abi_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber",
+        "M_Neon_White",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    },
+    {
+      "id": "sign_blade_kuafor_nergis",
+      "category": "sign",
+      "file": "prop_sign_blade_kuafor_nergis.glb",
+      "size": [
+        0.25,
+        2.7,
+        1.42
+      ],
+      "tris": 1888,
+      "lod1_tris": 214,
+      "lod1_file": "prop_sign_blade_kuafor_nergis_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White",
+        "M_Neon_Amber",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    },
+    {
+      "id": "sign_blade_terzi_hatice",
+      "category": "sign",
+      "file": "prop_sign_blade_terzi_hatice.glb",
+      "size": [
+        0.25,
+        2.7,
+        1.42
+      ],
+      "tris": 1136,
+      "lod1_tris": 118,
+      "lod1_file": "prop_sign_blade_terzi_hatice_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber",
+        "M_Neon_White",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    }
+  ]
+}

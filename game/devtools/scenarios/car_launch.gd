@@ -4,7 +4,7 @@ extends "res://devtools/capture_scenario.gd"
 ## reads the frame primitive count (all passes: shadows and the road mirror included, what PerfProbe reports) and the
 ## main viewport's visible primitives; each 0.25 s window prints its max, the peak frame prints every car's distance to
 ## the camera and which LOD meshes it draws. At the end the tree is paused and each car is hidden in turn: the drop is
-## that car's share at that moment. No shots. Options: --track=city|maslak|bogaz|galata (default city), --at=<s>.
+## that car's share at that moment. No shots. Options: --track=city|maslak|bogaz|galata|yildirim|dolapdere (default city), --at=<s>.
 ## Summary line: "CAR_LAUNCH <track> <preset> peak_total=<n> peak_visible=<n> peak_at=<s> peak_draws=<n>".
 
 const SCENE: String = "res://race/race_scene.tscn"
@@ -15,6 +15,8 @@ const TRACKS: Dictionary = {
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
+	"dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
 }
 
 

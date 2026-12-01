@@ -17,6 +17,8 @@ const PODIUM_PLACES: int = 3
 const TRACK_MASLAK: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
 const TRACK_BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const TRACK_GALATA: String = "res://world/istanbul_galata/istanbul_galata.tscn"
+const TRACK_YILDIRIM: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
+const TRACK_DOLAPDERE: String = "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn"
 
 const EVENTS: Array[Dictionary] = [
 	# Showcase and first race: the Ortakoy coast at night, open from the first start ("open": true). One lap of about a
@@ -85,6 +87,32 @@ const EVENTS: Array[Dictionary] = [
 	# reputation and a podium in the three Galata races above (GameState.is_event_unlocked), not for the ladder.
 	# "chapter": 5 holds this one race: the career screen shows it as the side district's final.
 	{"id": "galata_duel", "boss_rival": "rival.boss.galata", "cls": "sport,gt,super", "tod": "sunset", "laps": 2, "skills": [0.94], "level": 4, "mult": 4.2, "place": "galata", "track": TRACK_GALATA, "chapter": 5, "boss": true},
+	# Bayrampasa - Yildirim Mahallesi (1.6 km apartment-street loop, expansion lane C). Starter event of the district: open, appended
+	# last (outside the ladder and with no chapter, so nothing before it moves and old saves keep every unlock). Three weak rivals and
+	# ambient traffic: one lane with the race direction (TrafficSystem narrow-road mode), so the 9.5 m street keeps moving.
+	{"id": "yildirim_simit", "tod": "day", "laps": 3, "skills": [0.78, 0.76, 0.74], "level": 1, "mult": 1.2, "traffic": true, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	# Yildirim side district (DistrictCatalog 6, the starting region): four more open races, appended after the starter in
+	# the design order (warm-up time trial, Cumba sprint, minibus traffic race, school-gate drift), then the boss. Open rows
+	# neither gate the ladder nor move an unlock, so old saves keep every unlock. star_times are from the autopilot lap
+	# (test_istanbul_yildirim race times, about 60 s a lap) and want a play test.
+	{"id": "yildirim_isinma", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.1, "star_times": [66.0, 74.0, 90.0], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_cumba_sprint", "tod": "night", "laps": 1, "skills": [0.80, 0.78, 0.76], "level": 1, "mult": 1.2, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_dolmus", "tod": "day", "laps": 2, "skills": [0.82, 0.80, 0.78, 0.76], "level": 1, "mult": 1.3, "traffic": true, "cls": "street,muscle", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_okul_drift", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.3, "time_limit": 60.0, "star_scores": [900, 550, 220], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	# Boss of the Yildirim district: not open, asks for the district reputation and a podium in its four qualifiers. "chapter": 6.
+	{"id": "yildirim_duel", "boss_rival": "rival.boss.yildirim", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.90], "level": 2, "mult": 1.8, "place": "yildirim", "track": TRACK_YILDIRIM, "chapter": 6, "boss": true},
+	# Dolapdere side district (DistrictCatalog 7): the hill loop (2.56 km, 47 m climb, R 9 m hairpin). The district opens once the
+	# Yildirim duel has been raced ("unlock_after"), so the Istanbul order Yildirim -> Dolapdere holds without touching the ladder:
+	# appended, gated by their own row, old saves keep every unlock. Five race types: sprint with traffic, hill-climb time trial,
+	# hairpin drift, the loop run in reverse (the descent becomes the climb), the day circuit, then the boss duel (chapter 7).
+	# Hill-climb stars: the best AI laps the loop in about 77 s (test_istanbul_dolapdere, 2 laps in 153.8 s); 3 stars at 1.2x
+	# that, as midnight_time_trial does against the 64 s City 01 autopilot lap. Want a play test.
+	{"id": "dolapdere_sprint", "unlock_after": "yildirim_duel", "tod": "day", "laps": 1, "skills": [0.88, 0.86, 0.84], "level": 2, "mult": 1.6, "traffic": true, "cls": "street,muscle", "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_hill_tt", "unlock_after": "yildirim_duel", "tod": "sunset", "laps": 1, "skills": [], "level": 2, "mult": 1.6, "star_times": [92.0, 104.0, 125.0], "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_drift", "unlock_after": "yildirim_duel", "mode": "drift", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.8, "time_limit": 75.0, "star_scores": [1200, 700, 300], "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_reverse", "unlock_after": "yildirim_duel", "tod": "sunset", "laps": 2, "skills": [0.90, 0.88, 0.86, 0.84], "level": 3, "mult": 2.0, "reverse": true, "cls": "muscle,sport", "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_circuit", "unlock_after": "yildirim_duel", "tod": "day", "laps": 2, "skills": [0.92, 0.90, 0.88, 0.86, 0.84], "level": 3, "mult": 2.2, "cls": "muscle,sport,gt", "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_duel", "unlock_after": "yildirim_duel", "boss_rival": "rival.boss.dolapdere", "cls": "sport,gt", "tod": "night", "laps": 2, "skills": [0.93], "level": 3, "mult": 3.0, "place": "dolapdere", "track": TRACK_DOLAPDERE, "chapter": 7, "boss": true},
 ]
 
 

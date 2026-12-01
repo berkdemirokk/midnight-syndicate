@@ -759,3 +759,10 @@ Pack cars keep the rep gate (owned but locked, `IAPService.locked_cars()`); stor
 - Yildirim (agent/expansion-yildirim 75adbf0a) not merged: Low gate fails because of car cost after GO (game-wide), not the district. Dolapdere, Taksim, Nisantasi: design only (agent/expansion-design 4c5ba2c4).
 - 63 local-only branches pushed under archive/local/* (457 MB, no file over 20 MB, secret scan clean). No branch deleted, no force push.
 - Full state, open items and commands: HANDOVER.md.
+
+## Yildirim fix stage 2 — 2026-12-01 (branch agent/expansion-yildirim, not merged)
+- Signs: LOD1 text is the flat glyphs (no lit bar across the letters), board drawn in one band (`_keep`, no dithered hole that showed the front text mirrored), blade arms moved off the back-face text. Checked in new gate shots `sign_blade_front/back`, `sign_box_14m`.
+- Impostors: painted facade atlases from the kit parameters (`assets_src/world/kit_istanbul_modular/impostor_facade.py`), 1024 px, mipmapped.
+- Budget (Yildirim-only CityBuilder exports, other tracks unchanged): ground mesh in 150 m cells; Low LOD0 10 m, LOD1 35 m, flat sign letters, back-row impostors per 300 m.
+- Desktop RTX 5060 Ti numbers (not iPhone): tod_tracks Low 5 rivals 212k / 208k / 208k (was 244k / 243k / 266k); gate High worst 349k (was 438k); gate Low worst 230.5k at night street (a 15-frame transient after the camera cut, the other Low frames are 163k and less). Evidence `evidence/screens/ship_yildirim/` and `perf_summary.json`; details in docs/design/ISTANBUL_YILDIRIM.md.
+- Tests: test_istanbul_yildirim locally 6/6 pass; full suite on CI for the pushed SHA.

@@ -7,6 +7,7 @@ const SPEC_PATH: String = "res://vehicles/specs/noctra_sable.tres"
 const TRACKS: Dictionary = {
 	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
 	"city_01": "res://world/city_01/city_01.tscn",
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 }
@@ -77,6 +78,10 @@ func test_head_on_bogaz() -> void:
 
 func test_head_on_galata() -> void:
 	await _run_track("galata")
+
+
+func test_head_on_yildirim() -> void:
+	await _run_track("yildirim")
 
 
 func test_head_on_city() -> void:

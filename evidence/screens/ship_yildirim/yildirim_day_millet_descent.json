@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day_millet_descent",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 224,
+    "draw_calls_min": 224,
+    "driver": "vulkan",
+    "fps": 517.429,
+    "frame_ms_avg": 1.933,
+    "frame_ms_p95": 2.744,
+    "frame_ms_p99": 3.244,
+    "frames": 60,
+    "objects": 224,
+    "os": "Windows",
+    "primitives": 151864,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 814.022,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_day_millet_descent.jpg (converted from the harness PNG)",
+  "preset": "high",
+  "scenario": "yildirim_gate"
+}

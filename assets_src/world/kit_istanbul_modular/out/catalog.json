@@ -1,0 +1,928 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_modular.py",
+ "seed": 20261201,
+ "kit": "istanbul_modular",
+ "source": "assets_src/world/kit_istanbul_modular/build_modular.py",
+ "materials_file": "materials.json",
+ "buildings": [
+  {
+   "id": "bld_apt_a1",
+   "type": "bld_apt",
+   "variant": "a1",
+   "file": "bld_apt_a1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 5,
+   "width": 11.4,
+   "depth": 15.35,
+   "height": 19.1,
+   "tris": {
+    "LOD0": 5984,
+    "LOD1": 984,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Grey",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_a1_basecolor.png",
+    "textures/impostor_bld_apt_a1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.225,
+      4.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A1 five storeys cream, glass balconies, bakkal",
+   "collider": {
+    "name": "bld_apt_a1-colonly",
+    "type": "box",
+    "size": [
+     11.4,
+     19.1,
+     15.35
+    ],
+    "center": [
+     0.0,
+     9.55,
+     -6.525
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_a2",
+   "type": "bld_apt",
+   "variant": "a2",
+   "file": "bld_apt_a2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 6,
+   "width": 12.0,
+   "depth": 14.35,
+   "height": 22.3,
+   "tris": {
+    "LOD0": 7266,
+    "LOD1": 1450,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Awning_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Ochre",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_a2_basecolor.png",
+    "textures/impostor_bld_apt_a2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      5.525,
+      4.7,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A2 six storeys ochre, glass balconies, firin",
+   "collider": {
+    "name": "bld_apt_a2-colonly",
+    "type": "box",
+    "size": [
+     12.0,
+     22.3,
+     14.35
+    ],
+    "center": [
+     0.0,
+     11.15,
+     -6.025
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_b1",
+   "type": "bld_apt",
+   "variant": "b1",
+   "file": "bld_apt_b1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 6,
+   "width": 10.4,
+   "depth": 15.518,
+   "height": 22.0,
+   "tris": {
+    "LOD0": 7646,
+    "LOD1": 1028,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningBlue",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Pink",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_b1_basecolor.png",
+    "textures/impostor_bld_apt_b1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -2.775,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -4.725,
+      4.4,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B1 six storeys pink, open balconies, kahvehane",
+   "collider": {
+    "name": "bld_apt_b1-colonly",
+    "type": "box",
+    "size": [
+     10.4,
+     22.0,
+     15.518
+    ],
+    "center": [
+     0.0,
+     11.0,
+     -6.4408
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_b2",
+   "type": "bld_apt",
+   "variant": "b2",
+   "file": "bld_apt_b2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 5,
+   "width": 12.8,
+   "depth": 16.518,
+   "height": 19.2,
+   "tris": {
+    "LOD0": 7574,
+    "LOD1": 970,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningOchre",
+    "M_Apt_Dish",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Grey",
+    "M_Plaster_Apt_Sage",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_b2_basecolor.png",
+    "textures/impostor_bld_apt_b2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.925,
+      4.6,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B2 five storeys sage, four bays, oto yedek parca",
+   "collider": {
+    "name": "bld_apt_b2-colonly",
+    "type": "box",
+    "size": [
+     12.8,
+     19.2,
+     16.518
+    ],
+    "center": [
+     0.0,
+     9.6,
+     -6.9408
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_c1",
+   "type": "bld_apt",
+   "variant": "c1",
+   "file": "bld_apt_c1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 4,
+   "width": 12.78,
+   "depth": 14.69,
+   "height": 17.112,
+   "tris": {
+    "LOD0": 3614,
+    "LOD1": 402,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Brick_Painted",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Ochre",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_c1_basecolor.png",
+    "textures/impostor_bld_apt_c1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      5.725,
+      4.3,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "C1 four storeys old block with cumba bays, tiled hip roof, bakkal",
+   "collider": {
+    "name": "bld_apt_c1-colonly",
+    "type": "box",
+    "size": [
+     12.78,
+     17.112,
+     14.69
+    ],
+    "center": [
+     0.0,
+     8.5561,
+     -6.195
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_c2",
+   "type": "bld_apt",
+   "variant": "c2",
+   "file": "bld_apt_c2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 4,
+   "width": 11.38,
+   "depth": 14.19,
+   "height": 17.001,
+   "tris": {
+    "LOD0": 3682,
+    "LOD1": 450,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awning_Red",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Pink",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_c2_basecolor.png",
+    "textures/impostor_bld_apt_c2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.025,
+      4.3,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "C2 four storeys pink, bays on the left bay, tiled hip roof, firin",
+   "collider": {
+    "name": "bld_apt_c2-colonly",
+    "type": "box",
+    "size": [
+     11.38,
+     17.001,
+     14.19
+    ],
+    "center": [
+     0.0,
+     8.5005,
+     -5.945
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_d1",
+   "type": "bld_apt",
+   "variant": "d1",
+   "file": "bld_apt_d1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 7,
+   "width": 9.6,
+   "depth": 16.518,
+   "height": 25.1,
+   "tris": {
+    "LOD0": 9360,
+    "LOD1": 1196,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningOchre",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Grey",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_d1_basecolor.png",
+    "textures/impostor_bld_apt_d1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      4.325,
+      4.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "D1 seven storeys renewal block, wide open balconies, oto yedek parca",
+   "collider": {
+    "name": "bld_apt_d1-colonly",
+    "type": "box",
+    "size": [
+     9.6,
+     25.1,
+     16.518
+    ],
+    "center": [
+     0.0,
+     12.55,
+     -6.9408
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_d2",
+   "type": "bld_apt",
+   "variant": "d2",
+   "file": "bld_apt_d2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 7,
+   "width": 10.8,
+   "depth": 15.35,
+   "height": 25.1,
+   "tris": {
+    "LOD0": 8972,
+    "LOD1": 1894,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningBlue",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Terra",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_d2_basecolor.png",
+    "textures/impostor_bld_apt_d2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -2.875,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      2.875,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -4.925,
+      4.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "D2 seven storeys terracotta, glass balconies, two shops",
+   "collider": {
+    "name": "bld_apt_d2-colonly",
+    "type": "box",
+    "size": [
+     10.8,
+     25.1,
+     15.35
+    ],
+    "center": [
+     0.0,
+     12.55,
+     -6.525
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_e1",
+   "type": "bld_apt",
+   "variant": "e1",
+   "file": "bld_apt_e1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 6,
+   "width": 13.4,
+   "depth": 15.518,
+   "height": 22.4,
+   "tris": {
+    "LOD0": 9118,
+    "LOD1": 1640,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Awning_Teal",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Pink",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_e1_basecolor.png",
+    "textures/impostor_bld_apt_e1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.525,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.525,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -6.225,
+      4.8,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "E1 six storeys corner-type block, mixed balconies, wide bakkal",
+   "collider": {
+    "name": "bld_apt_e1-colonly",
+    "type": "box",
+    "size": [
+     13.4,
+     22.4,
+     15.518
+    ],
+    "center": [
+     0.0,
+     11.2,
+     -6.4408
+    ]
+   }
+  },
+  {
+   "id": "bld_apt_e2",
+   "type": "bld_apt",
+   "variant": "e2",
+   "file": "bld_apt_e2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony"
+   ],
+   "storeys": 6,
+   "width": 14.8,
+   "depth": 15.25,
+   "height": 23.1,
+   "tris": {
+    "LOD0": 8654,
+    "LOD1": 1642,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Sage",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_apt_e2_basecolor.png",
+    "textures/impostor_bld_apt_e2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_shato",
+     "position": [
+      1.025,
+      3.09,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -6.925,
+      5.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "E2 six storeys sage, double-height shop for the SHATO sign",
+   "collider": {
+    "name": "bld_apt_e2-colonly",
+    "type": "box",
+    "size": [
+     14.8,
+     23.1,
+     15.25
+    ],
+    "center": [
+     0.0,
+     11.55,
+     -6.575
+    ]
+   }
+  }
+ ],
+ "items": []
+}

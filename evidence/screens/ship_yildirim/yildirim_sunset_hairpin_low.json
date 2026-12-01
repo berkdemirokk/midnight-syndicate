@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_sunset_hairpin_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 93,
+    "draw_calls_min": 93,
+    "driver": "vulkan",
+    "fps": 779.687,
+    "frame_ms_avg": 1.283,
+    "frame_ms_p95": 1.838,
+    "frame_ms_p99": 2.134,
+    "frames": 60,
+    "objects": 93,
+    "os": "Windows",
+    "primitives": 46425,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 410.484,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_hairpin_low.jpg (converted from the harness PNG)",
+  "preset": "low",
+  "scenario": "yildirim_gate"
+}

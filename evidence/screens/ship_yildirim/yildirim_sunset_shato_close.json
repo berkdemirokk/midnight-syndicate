@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.988,
+  "luma_min": 0.0,
+  "name": "yildirim_sunset_shato_close",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 86,
+    "draw_calls_min": 86,
+    "driver": "vulkan",
+    "fps": 498.144,
+    "frame_ms_avg": 2.007,
+    "frame_ms_p95": 2.82,
+    "frame_ms_p99": 3.01,
+    "frames": 60,
+    "objects": 86,
+    "os": "Windows",
+    "primitives": 86925,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 818.193,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_shato_close.jpg (converted from the harness PNG)",
+  "preset": "high",
+  "scenario": "yildirim_gate"
+}

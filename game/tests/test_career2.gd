@@ -44,7 +44,7 @@ func test_reverse_events_spread_and_unique() -> void:
 			reverse_count += 1
 			tracks[_track_key(ev)] = true
 	check(reverse_count >= 10, "at least 10 reverse events, got %d" % reverse_count)
-	check(tracks.size() == 3, "reverse events cover all three tracks, got %d" % tracks.size())
+	check(tracks.size() >= 3, "reverse events cover at least the three original tracks, got %d" % tracks.size())
 	for id: String in REVERSE_IDS:
 		check(EventCatalog.find(id).get("reverse", false), "%s is a reverse variant" % id)
 		check(EventCatalog.config_for(id).reverse_route, "%s config reverses the route" % id)
@@ -67,7 +67,7 @@ func test_chapters_and_bosses() -> void:
 			last_of[ch] = id
 		if EventCatalog.is_boss(id):
 			boss_of[ch] = id
-	check(last_of.size() == 5, "four ladder chapters and the Galata side district")
+	check(last_of.size() == 7, "four ladder chapters and the Galata, Yildirim and Dolapdere side districts")
 	for ch: int in [1, 2, 3, 4, 5]:
 		check(boss_of.get(ch, "") == last_of.get(ch, "?"), "chapter %d ends with its boss" % ch)
 		check(I18n.t("chapter.%d.name" % ch) != "chapter.%d.name" % ch, "chapter %d has a name" % ch)
@@ -83,7 +83,7 @@ func test_chapter_headers_in_select() -> void:
 	for i: int in EventCatalog.count():
 		if EventSelect.is_chapter_start(i):
 			starts.append(i)
-	check(starts == [0, 5, 13, 21, 30, 48], "headers at chapters 1-4, the tail and the Galata duel, got %s" % str(starts))
+	check(starts == [0, 5, 13, 21, 30, 48, 49, 54, 55, 60], "headers at chapters 1-4, the tail, the Galata duel, the open Yildirim races, the Yildirim duel, the gated Dolapdere races and the Dolapdere duel, got %s" % str(starts))
 	for i: int in starts:
 		var key: String = EventCatalog.chapter_name_key(EventCatalog.chapter_of(EventCatalog.id_at(i)))
 		check(I18n.t(key) != key, "header %d has text" % i)
