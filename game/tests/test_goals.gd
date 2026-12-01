@@ -273,7 +273,7 @@ func test_free_race_panel_options_and_start() -> void:
 	var old: Dictionary = _swap_autoload()
 	var panel: Object = add(PANEL.new())
 	await frames(2)
-	check(panel.track_count() == 3 and panel.get_track() == "arden", "the panel lists the open tracks (wharf, Ortakoy coast, Galata)")
+	check(panel.track_count() == 4 and panel.get_track() == "arden", "the panel lists the open tracks (wharf, Ortakoy coast, Galata, Yildirim)")
 	check(panel.get_tod() == "night" and not panel.is_reverse() and panel.get_rivals() == 3, "defaults: night, forward, three rivals")
 	panel.step(0, 1)
 	panel.step(1, 1)

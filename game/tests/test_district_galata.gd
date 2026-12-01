@@ -56,7 +56,7 @@ func _old_save(owned: Array, paid_milestones: Array) -> Dictionary:
 func test_galata_is_a_district_with_its_own_races() -> void:
 	check(DistrictCatalog.count() == 5 and DistrictCatalog.MAIN_DISTRICTS == 4, "five districts, four of them career chapters")
 	check(DistrictCatalog.boss_id(GALATA) == BOSS and EventCatalog.is_boss(BOSS) and not EventCatalog.is_open(BOSS), "the boss race is a locked boss event")
-	check(EventCatalog.index_of(BOSS) == EventCatalog.count() - 1, "the boss race is appended last: no older event moves")
+	check(EventCatalog.index_of(BOSS) == EventCatalog.count() - 2, "the boss race was appended last, only the open Yildirim starter event comes after it: no older event moves")
 	var q: Array[String] = DistrictCatalog.qualifiers(GALATA)
 	check(q == (["galata_sprint", "galata_circuit", "galata_night"] as Array[String]), "its qualifiers are the three Galata races, got %s" % str(q))
 	for ev: String in q + ([BOSS] as Array[String]):
