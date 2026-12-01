@@ -4,6 +4,7 @@
     py -3.10 tools/gpu_verify.py                 # everything: about 60-90 minutes on the RTX 5060 Ti
     py -3.10 tools/gpu_verify.py --quick         # one run per cell, day and night only
     py -3.10 tools/gpu_verify.py --tracks=yildirim,dolapdere --presets=low
+    py -3.10 tools/gpu_verify.py --compare=20261201_120000   # before/after sheets against an earlier run folder
 
 What it runs (all through the capture harness, off-screen, silent, one Godot process at a time):
   1. headless logic gate for the car LOD rule (tests/test_car_lod_single.gd) - a fail stops the run;
@@ -11,7 +12,10 @@ What it runs (all through the capture harness, off-screen, silent, one Godot pro
      each shot writes a PNG plus a JSON with frame time (avg, p95, p99), draw calls and primitives (PerfProbe);
   3. car_launch: every track x High/Low x RUNS runs, night, 5 rivals: per-frame primitive peak through the start (the
      Low spike after GO that wip/low-car-lod targets), peak draws, and each car's share and the LODs it draws;
-  4. writes evidence/gpu_verify/<stamp>/summary.json and GPU_VERIFY.md (PASS / FAIL against the budgets below, the
+  4. garage_premium: the garage hero frame, the four camera presets and the phone layout (High and Low), PerfProbe;
+  5. contact sheets (PIL) from those real captures: one per preset (rows = tracks, columns = day/sunset/night), one for the
+     garage, and with --compare a before/after sheet per frame pair (same scenario, seeds and camera time, so the views match);
+  6. writes evidence/gpu_verify/<stamp>/summary.json and GPU_VERIFY.md (PASS / FAIL against the budgets below, the
      adapter name from the perf JSON, never an iPhone claim).
 
 Budgets (CLAUDE.md, ROADMAP): Low 230 000 primitives and 230 draw calls in the worst view; High 450 000 and 500.
@@ -62,6 +66,55 @@ def capture(exe, scenario, extra, log_path, timeout=900):
     return run(cmd, log_path, timeout)
 
 
+def contact_sheets(out, tracks, tods, presets, compare):
+    """Contact sheets from the captures of this run (and side-by-side pairs with an earlier run). PIL only; skipped with a note
+    when PIL is missing. Every tile is a real capture file; a missing capture is a grey tile labelled MISSING."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        print("PIL not installed: contact sheets skipped (py -3.10 -m pip install pillow, owner approval)")
+        return []
+    made = []
+    tw, th = 480, 270
+
+    def tile(path, label):
+        im = Image.open(path).convert("RGB").resize((tw, th)) if path and os.path.exists(path) else Image.new("RGB", (tw, th), (60, 60, 60))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, tw, 18], fill=(0, 0, 0))
+        d.text((4, 3), label if path and os.path.exists(path) else label + " MISSING", fill=(255, 255, 255))
+        return im
+
+    for preset in presets:
+        sheet = Image.new("RGB", (tw * len(tods), th * len(tracks)), (20, 20, 20))
+        for ri, t in enumerate(tracks):
+            for ci, tod in enumerate(tods):
+                name = "%s_%s%s" % (t, tod, "" if preset == "high" else "_" + preset)
+                sheet.paste(tile(os.path.join(out, name + ".png"), name), (ci * tw, ri * th))
+        p = os.path.join(out, "sheet_tracks_%s.jpg" % preset)
+        sheet.save(p, quality=88)
+        made.append(os.path.basename(p))
+        gfiles = sorted(glob.glob(os.path.join(out, "garage_" + preset, "*.png")))[:8]
+        if gfiles:
+            gs = Image.new("RGB", (tw * 4, th * ((len(gfiles) + 3) // 4)), (20, 20, 20))
+            for k, f in enumerate(gfiles):
+                gs.paste(tile(f, os.path.basename(f)), ((k % 4) * tw, (k // 4) * th))
+            p = os.path.join(out, "sheet_garage_%s.jpg" % preset)
+            gs.save(p, quality=88)
+            made.append(os.path.basename(p))
+    if compare:
+        old = os.path.join(REPO, "evidence", "gpu_verify", compare)
+        pairs = [f for f in sorted(glob.glob(os.path.join(out, "*.png"))) if os.path.exists(os.path.join(old, os.path.basename(f)))]
+        for f in pairs:
+            name = os.path.basename(f)[:-4]
+            ba = Image.new("RGB", (tw * 2, th), (20, 20, 20))
+            ba.paste(tile(os.path.join(old, name + ".png"), "BEFORE " + compare + " " + name), (0, 0))
+            ba.paste(tile(f, "AFTER " + os.path.basename(out) + " " + name), (tw, 0))
+            p = os.path.join(out, "before_after_%s.jpg" % name)
+            ba.save(p, quality=88)
+            made.append(os.path.basename(p))
+    return made
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -70,6 +123,8 @@ def main():
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--skip-tod", action="store_true")
     ap.add_argument("--skip-launch", action="store_true")
+    ap.add_argument("--skip-garage", action="store_true")
+    ap.add_argument("--compare", default="", help="stamp of an earlier evidence/gpu_verify run for before/after sheets")
     a = ap.parse_args()
     tracks = [t for t in a.tracks.split(",") if t]
     presets = [p for p in a.presets.split(",") if p]
@@ -82,7 +137,7 @@ def main():
     summary = {"stamp": stamp, "godot": exe, "tracks": tracks, "presets": presets, "tods": tods, "runs": runs,
                "budget": BUDGET, "adapter": None, "lod_gate": None, "tod": [], "launch": []}
 
-    print("[1/4] import and car LOD logic gate")
+    print("[1/5] import and car LOD logic gate")
     run([exe, "--headless", "--path", GAME, "--import"], os.path.join(out, "import.log"), 3600)
     code, text = run([exe, "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", GAME, "-s",
                       "res://tests/run_tests.gd", "--", "--only=test_car_lod_single"], os.path.join(out, "lod_gate.log"), 1800)
@@ -92,7 +147,7 @@ def main():
         raise SystemExit("car LOD logic gate failed, see %s" % os.path.join(out, "lod_gate.log"))
 
     if not a.skip_tod:
-        print("[2/4] tod_tracks: %d tracks x %d times of day x %d presets" % (len(tracks), len(tods), len(presets)))
+        print("[2/5] tod_tracks: %d tracks x %d times of day x %d presets" % (len(tracks), len(tods), len(presets)))
         for preset in presets:
             log = os.path.join(out, "tod_tracks_%s.log" % preset)
             code, _ = capture(exe, "tod_tracks", ["--preset=" + preset, "--tracks=" + ",".join(tracks), "--tods=" + ",".join(tods)],
@@ -115,7 +170,7 @@ def main():
                     summary["tod"].append(row)
 
     if not a.skip_launch:
-        print("[3/4] car_launch: %d tracks x %d presets x %d runs" % (len(tracks), len(presets), runs))
+        print("[3/5] car_launch: %d tracks x %d presets x %d runs" % (len(tracks), len(presets), runs))
         for preset in presets:
             for t in tracks:
                 for k in range(runs):
@@ -131,7 +186,21 @@ def main():
                         row["missing"] = True
                     summary["launch"].append(row)
 
-    print("[4/4] summary")
+    if not a.skip_garage:
+        print("[4/5] garage hero frames")
+        for preset in presets:
+            log = os.path.join(out, "garage_%s.log" % preset)
+            code, _ = capture(exe, "garage_premium", ["--preset=" + preset], log, timeout=900)
+            gdir = os.path.join(out, "garage_" + preset)
+            os.makedirs(gdir, exist_ok=True)
+            for f in glob.glob(os.path.join(REPO, "evidence", "screens", "garage_premium", "*")):
+                if os.path.getmtime(f) > os.path.getmtime(os.path.join(out, "import.log")):
+                    shutil.copy2(f, gdir)
+            summary.setdefault("garage", []).append({"preset": preset, "exit": code, "files": len(os.listdir(gdir))})
+    sheets = contact_sheets(out, tracks, tods, presets, a.compare)
+    summary["sheets"] = sheets
+
+    print("[5/5] summary")
     lines = ["# GPU verification %s" % stamp, "",
              "Machine: %s (desktop GPU; NOT an iPhone number). Godot: `%s`." % (summary["adapter"] or "adapter unknown", exe),
              "Car LOD logic gate: %s." % summary["lod_gate"], "",
@@ -161,6 +230,8 @@ def main():
             fails += 0 if ok else 1
             lines.append("| %s | %s | %d | %d | %.2f | %d | %s |" % (r["track"], r["preset"], r["run"], r["peak_total"], r["peak_at_s"], r["peak_draws"], "PASS" if ok else "FAIL"))
         lines.append("")
+    if summary.get("sheets"):
+        lines += ["## Contact sheets (real captures of this run)", ""] + ["- `%s`" % x for x in summary["sheets"]] + [""]
     lines.append("Cells over budget or missing: %d. Paste this file into GRAPHICS_BENCHMARK.md with the date and machine." % fails)
     summary["fails"] = fails
     json.dump(summary, open(os.path.join(out, "summary.json"), "w", encoding="utf-8"), indent=2)
