@@ -1,0 +1,6353 @@
+{
+ "blocked": [],
+ "cars_owned": 5,
+ "cash": 1043164,
+ "defences": 6,
+ "districts": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "errors": 0,
+ "level": 15,
+ "rep": 14878,
+ "rows": [
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 6880,
+   "districts": [],
+   "event": "wharf_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 5281,
+   "lane_rms_m": {
+    "Gallatin Ironclad": 0.72,
+    "Shinryu Tenko R": 0.77
+   },
+   "level": 1,
+   "mode": "race",
+   "n": 1,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 60,
+   "resets": 0,
+   "results": [
+    [
+     "Dex Ormond",
+     1,
+     73.18,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     73.72,
+     true
+    ],
+    [
+     "Mira Halloway",
+     3,
+     79.38,
+     false
+    ],
+    [
+     "Ilse Crane",
+     4,
+     83.48,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Ironclad",
+     262,
+     0.84,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     286,
+     0.82,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.8,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     290,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 73.72,
+   "traffic_hits": 2,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 4624,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 9696,
+   "lane_rms_m": {
+    "Gallatin Anvil": 0.73,
+    "Gallatin Ironclad": 0.85,
+    "Gallatin Mallet": 0.76,
+    "Gallatin Sledge": 1.0,
+    "Shinryu Tenko R": 0.51
+   },
+   "level": 2,
+   "mode": "race",
+   "n": 2,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 73,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     147.25,
+     false
+    ],
+    [
+     "Dex Ormond",
+     2,
+     147.98,
+     false
+    ],
+    [
+     "Ilse Crane",
+     3,
+     151.85,
+     false
+    ],
+    [
+     "Nova Rike",
+     4,
+     152.35,
+     true
+    ],
+    [
+     "Tomas Vey",
+     5,
+     155.48,
+     false
+    ],
+    [
+     "Runa Sable",
+     6,
+     157.07,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Sledge",
+     268,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.85,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.83,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.82,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     294,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 152.35,
+   "traffic_hits": 2,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 1368,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 9746,
+   "lane_rms_m": {
+    "Gallatin Anvil": 0.74,
+    "Gallatin Ironclad": 0.85,
+    "Gallatin Mallet": 0.73,
+    "Gallatin Sledge": 0.99,
+    "Shinryu Tenko R": 0.53
+   },
+   "level": 2,
+   "mode": "race",
+   "n": 3,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 86,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     147.4,
+     false
+    ],
+    [
+     "Dex Ormond",
+     2,
+     148.15,
+     false
+    ],
+    [
+     "Ilse Crane",
+     3,
+     151.87,
+     false
+    ],
+    [
+     "Nova Rike",
+     4,
+     152.12,
+     true
+    ],
+    [
+     "Tomas Vey",
+     5,
+     155.47,
+     false
+    ],
+    [
+     "Runa Sable",
+     6,
+     157.9,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Sledge",
+     268,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.85,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.83,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.82,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     298,
+     0.98,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.98,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 1,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 152.12,
+   "traffic_hits": 0,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 25228,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6073,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.81,
+    "Ashcombe Kelham": 0.78,
+    "Gallatin Mallet": 0.76,
+    "Shinryu Tenko R": 0.69,
+    "Shinryu Tsuki": 0.9
+   },
+   "level": 3,
+   "mode": "race",
+   "n": 4,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 306,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.57,
+     true
+    ],
+    [
+     "Emir",
+     2,
+     91.08,
+     false
+    ],
+    [
+     "Mert",
+     3,
+     95.68,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     96.17,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     96.68,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Mallet",
+     268,
+     0.92,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.9,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.88,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.86,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     298,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.57,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "noctra_sable",
+   "cash": 22588,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6077,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.72,
+    "Ashcombe Kelham": 0.77,
+    "Gallatin Mallet": 0.76,
+    "Shinryu Tenko R": 0.8,
+    "Shinryu Tsuki": 0.9
+   },
+   "level": 3,
+   "mode": "race",
+   "n": 5,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 526,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.38,
+     true
+    ],
+    [
+     "Emir",
+     2,
+     91.05,
+     false
+    ],
+    [
+     "Mert",
+     3,
+     95.57,
+     false
+    ],
+    [
+     "Deniz",
+     4,
+     96.08,
+     false
+    ],
+    [
+     "Kerem",
+     5,
+     96.75,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Mallet",
+     268,
+     0.92,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.9,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.88,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.86,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     306,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.38,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 1232,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 9677,
+   "lane_rms_m": {
+    "Gallatin Anvil": 0.69,
+    "Gallatin Ironclad": 0.87,
+    "Gallatin Mallet": 0.83,
+    "Gallatin Sledge": 1.02,
+    "Shinryu Tenko R": 0.57,
+    "Vossberg Elster": 0.89
+   },
+   "level": 3,
+   "mode": "race",
+   "n": 6,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 539,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     141.1,
+     false
+    ],
+    [
+     "Dex Ormond",
+     2,
+     148.1,
+     false
+    ],
+    [
+     "Ilse Crane",
+     3,
+     148.78,
+     false
+    ],
+    [
+     "Nova Rike",
+     4,
+     149.28,
+     true
+    ],
+    [
+     "Tomas Vey",
+     5,
+     154.78,
+     false
+    ],
+    [
+     "Runa Sable",
+     6,
+     156.75,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.85,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.83,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.82,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     316,
+     0.99,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.99,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 2,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 149.28,
+   "traffic_hits": 2,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 19792,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6222,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.71,
+    "Ashcombe Kelham": 0.75,
+    "Gallatin Sledge": 0.67,
+    "Shinryu Tsuki": 0.88,
+    "Vossberg Elster": 0.89
+   },
+   "level": 4,
+   "mode": "race",
+   "n": 7,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 759,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.67,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     89.38,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     92.62,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     93.48,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     99.17,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.9,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     320,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.67,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 21852,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6223,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.71,
+    "Ashcombe Kelham": 0.62,
+    "Gallatin Sledge": 0.66,
+    "Shinryu Tsuki": 0.88,
+    "Vossberg Elster": 0.98
+   },
+   "level": 4,
+   "mode": "race",
+   "n": 8,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 979,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.53,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     89.8,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     92.65,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     93.95,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     99.18,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.9,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     328,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.53,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 1396,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 9674,
+   "lane_rms_m": {
+    "Gallatin Anvil": 0.74,
+    "Gallatin Ironclad": 1.21,
+    "Gallatin Mallet": 0.82,
+    "Gallatin Sledge": 1.0,
+    "Shinryu Tenko R": 0.58,
+    "Vossberg Elster": 0.79
+   },
+   "level": 4,
+   "mode": "race",
+   "n": 9,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 992,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     142.38,
+     false
+    ],
+    [
+     "Dex Ormond",
+     2,
+     148.73,
+     false
+    ],
+    [
+     "Ilse Crane",
+     3,
+     149.4,
+     false
+    ],
+    [
+     "Nova Rike",
+     4,
+     149.6,
+     true
+    ],
+    [
+     "Tomas Vey",
+     5,
+     155.35,
+     false
+    ],
+    [
+     "Runa Sable",
+     6,
+     156.7,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.85,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.83,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.82,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     336,
+     1.0,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 1.0,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 3,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 149.6,
+   "traffic_hits": 0,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 20756,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6223,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.71,
+    "Ashcombe Kelham": 0.63,
+    "Gallatin Sledge": 0.66,
+    "Shinryu Tsuki": 0.88,
+    "Vossberg Elster": 1.02
+   },
+   "level": 4,
+   "mode": "race",
+   "n": 10,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 1212,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.53,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     89.75,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     92.72,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     93.95,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     99.18,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.9,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     336,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.53,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 40116,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6223,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.71,
+    "Ashcombe Kelham": 0.63,
+    "Gallatin Sledge": 0.66,
+    "Shinryu Tsuki": 0.88,
+    "Vossberg Elster": 1.02
+   },
+   "level": 5,
+   "mode": "race",
+   "n": 11,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 1432,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.53,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     89.75,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     92.72,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     93.95,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     99.18,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.9,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     336,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.53,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 41260,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 9743,
+   "lane_rms_m": {
+    "Gallatin Anvil": 0.67,
+    "Gallatin Ironclad": 0.84,
+    "Gallatin Mallet": 0.76,
+    "Gallatin Sledge": 1.02,
+    "Shinryu Tenko R": 0.58,
+    "Vossberg Elster": 0.93
+   },
+   "level": 5,
+   "mode": "race",
+   "n": 12,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 4,
+   "pursuit": false,
+   "rep": 1445,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     141.43,
+     false
+    ],
+    [
+     "Dex Ormond",
+     2,
+     148.28,
+     false
+    ],
+    [
+     "Ilse Crane",
+     3,
+     148.97,
+     false
+    ],
+    [
+     "Nova Rike",
+     4,
+     149.15,
+     true
+    ],
+    [
+     "Tomas Vey",
+     5,
+     154.6,
+     false
+    ],
+    [
+     "Runa Sable",
+     6,
+     157.85,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.85,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.83,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.82,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     336,
+     1.0,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 1.0,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 4,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 149.15,
+   "traffic_hits": 1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_marten",
+   "cash": 60620,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6223,
+   "lane_rms_m": {
+    "Ashcombe Calder": 0.71,
+    "Ashcombe Kelham": 0.63,
+    "Gallatin Sledge": 0.66,
+    "Shinryu Tsuki": 0.88,
+    "Vossberg Elster": 1.02
+   },
+   "level": 5,
+   "mode": "race",
+   "n": 13,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 1665,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.53,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     89.75,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     92.72,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     93.95,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     99.18,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.9,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     336,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.53,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 19480,
+   "districts": [],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6070,
+   "lane_rms_m": {
+    "Ardore Tromba": 1.03,
+    "Ashcombe Calder": 0.63,
+    "Ashcombe Kelham": 0.74,
+    "Gallatin Mallet": 0.76,
+    "Shinryu Tsuki": 0.75
+   },
+   "level": 5,
+   "mode": "race",
+   "n": 14,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 1885,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     88.87,
+     true
+    ],
+    [
+     "Emir",
+     2,
+     91.12,
+     false
+    ],
+    [
+     "Mert",
+     3,
+     95.57,
+     false
+    ],
+    [
+     "Deniz",
+     4,
+     96.07,
+     false
+    ],
+    [
+     "Kerem",
+     5,
+     96.63,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Mallet",
+     268,
+     0.92,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.9,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.88,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.86,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 88.87,
+   "traffic_hits": -1,
+   "why": "cash for neon_strip_circuit"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 8244,
+   "districts": [],
+   "event": "neon_strip_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 9684,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.83,
+    "Gallatin Anvil": 0.69,
+    "Gallatin Ironclad": 0.72,
+    "Gallatin Mallet": 0.85,
+    "Gallatin Sledge": 1.1,
+    "Shinryu Tenko R": 0.59
+   },
+   "level": 6,
+   "mode": "race",
+   "n": 15,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 1963,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     139.92,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     145.0,
+     true
+    ],
+    [
+     "Ilse Crane",
+     3,
+     151.8,
+     false
+    ],
+    [
+     "Dex Ormond",
+     4,
+     155.47,
+     false
+    ],
+    [
+     "Tomas Vey",
+     5,
+     155.68,
+     false
+    ],
+    [
+     "Runa Sable",
+     6,
+     156.87,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.85,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.83,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.82,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     350,
+     1.0,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 1.0,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 5,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 145.0,
+   "traffic_hits": 4,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 12904,
+   "districts": [],
+   "event": "midnight_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 4009,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.8
+   },
+   "level": 6,
+   "mode": "race",
+   "n": 16,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 2083,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     62.28,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Tromba",
+     354,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 62.28,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 28784,
+   "districts": [
+    1
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8182,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.88,
+    "Gallatin Anvil": 1.02
+   },
+   "level": 6,
+   "mode": "race",
+   "n": 17,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 2243,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     122.95,
+     true
+    ],
+    [
+     "Vasko Renn",
+     2,
+     131.83,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Anvil",
+     304,
+     0.96,
+     0.03
+    ],
+    [
+     "Ardore Tromba",
+     358,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 122.95,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 32584,
+   "districts": [
+    1
+   ],
+   "event": "harbour_run",
+   "field": 6,
+   "finished": true,
+   "frames": 12527,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.9,
+    "Ashcombe Calder": 0.94,
+    "Ashcombe Kelham": 0.82,
+    "Gallatin Sledge": 0.99,
+    "Shinryu Tsuki": 0.97,
+    "Vossberg Funkel GT": 0.9
+   },
+   "level": 6,
+   "mode": "race",
+   "n": 18,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 2443,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     189.25,
+     true
+    ],
+    [
+     "Pell Adair",
+     2,
+     202.4,
+     false
+    ],
+    [
+     "Runa Sable",
+     3,
+     203.12,
+     false
+    ],
+    [
+     "Kade Vorne",
+     4,
+     204.2,
+     false
+    ],
+    [
+     "Dex Ormond",
+     5,
+     207.63,
+     false
+    ],
+    [
+     "Mira Halloway",
+     6,
+     213.79,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.94,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.93,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.92,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.91,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.9,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     358,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 189.25,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 32584,
+   "districts": [
+    1
+   ],
+   "event": "syndicate_final",
+   "field": 6,
+   "finished": true,
+   "frames": 13493,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.85,
+    "Ashcombe Kelham": 0.75,
+    "Gallatin Anvil": 1.0,
+    "Gallatin Sledge": 0.87,
+    "Vossberg Elster": 0.9,
+    "Vossberg Funkel GT": 0.86
+   },
+   "level": 6,
+   "mode": "race",
+   "n": 19,
+   "passed": false,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 6,
+   "pursuit": false,
+   "rep": 2443,
+   "resets": 0,
+   "results": [
+    [
+     "Runa Sable",
+     1,
+     205.37,
+     false
+    ],
+    [
+     "Pell Adair",
+     2,
+     217.2,
+     false
+    ],
+    [
+     "Kade Vorne",
+     3,
+     217.85,
+     false
+    ],
+    [
+     "Dex Ormond",
+     4,
+     218.92,
+     false
+    ],
+    [
+     "Mira Halloway",
+     5,
+     219.78,
+     false
+    ],
+    [
+     "Nova Rike",
+     6,
+     220.35,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.97,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.96,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.95,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.94,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     316,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     358,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 1,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 220.35,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 48424,
+   "districts": [
+    1
+   ],
+   "event": "syndicate_final",
+   "field": 6,
+   "finished": true,
+   "frames": 13377,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.88,
+    "Ashcombe Kelham": 0.76,
+    "Gallatin Anvil": 0.91,
+    "Gallatin Sledge": 0.83,
+    "Vossberg Elster": 0.83,
+    "Vossberg Funkel GT": 1.06
+   },
+   "level": 7,
+   "mode": "race",
+   "n": 20,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 2623,
+   "resets": 0,
+   "results": [
+    [
+     "Runa Sable",
+     1,
+     201.57,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     205.18,
+     true
+    ],
+    [
+     "Pell Adair",
+     3,
+     216.53,
+     false
+    ],
+    [
+     "Kade Vorne",
+     4,
+     217.07,
+     false
+    ],
+    [
+     "Mira Halloway",
+     5,
+     217.67,
+     false
+    ],
+    [
+     "Dex Ormond",
+     6,
+     218.42,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.97,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.96,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.95,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.94,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     316,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     358,
+     0.98,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.98,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 1,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 205.18,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 76584,
+   "districts": [
+    1
+   ],
+   "event": "maslak_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 3797,
+   "lane_rms_m": {
+    "Ardore Tromba": 1.06,
+    "Gallatin Anvil": 1.45,
+    "Vossberg Elster": 1.05,
+    "Vossberg Funkel GT": 1.43
+   },
+   "level": 7,
+   "mode": "race",
+   "n": 21,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 2943,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     51.33,
+     true
+    ],
+    [
+     "Baran",
+     2,
+     57.48,
+     false
+    ],
+    [
+     "Aras",
+     3,
+     58.35,
+     false
+    ],
+    [
+     "Deniz",
+     4,
+     58.75,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.92,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.9,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     316,
+     0.88,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     358,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 51.33,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "kestrel_apex",
+   "cash": 95064,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_circuit",
+   "field": 6,
+   "finished": true,
+   "frames": 6867,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.89,
+    "Ashcombe Calder": 1.03,
+    "Ashcombe Kelham": 1.05,
+    "Gallatin Mallet": 1.57,
+    "Shinryu Tsuki": 1.07,
+    "Vossberg Elster": 1.12
+   },
+   "level": 7,
+   "mode": "race",
+   "n": 22,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 3153,
+   "resets": 0,
+   "results": [
+    [
+     "Aras",
+     1,
+     103.45,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     103.85,
+     true
+    ],
+    [
+     "Selim",
+     3,
+     106.28,
+     false
+    ],
+    [
+     "Mert",
+     4,
+     107.97,
+     false
+    ],
+    [
+     "Emir",
+     5,
+     108.62,
+     false
+    ],
+    [
+     "Baran",
+     6,
+     109.92,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Elster",
+     316,
+     0.94,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.93,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.91,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.9,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     358,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 103.85,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 38864,
+   "districts": [
+    1
+   ],
+   "event": "maslak_night",
+   "field": 6,
+   "finished": true,
+   "frames": 7161,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.82,
+    "Ashcombe Calder": 0.85,
+    "Ashcombe Kelham": 0.83,
+    "Gallatin Mallet": 1.12,
+    "Gallatin Sledge": 1.38,
+    "Shinryu Tsuki": 1.02
+   },
+   "level": 8,
+   "mode": "race",
+   "n": 23,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 3553,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     102.38,
+     true
+    ],
+    [
+     "Selim",
+     2,
+     107.2,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     109.02,
+     false
+    ],
+    [
+     "Mert",
+     4,
+     111.23,
+     false
+    ],
+    [
+     "Baran",
+     5,
+     111.98,
+     false
+    ],
+    [
+     "Kerem",
+     6,
+     114.82,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Mallet",
+     268,
+     0.97,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.96,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     356,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 102.38,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 47064,
+   "districts": [
+    1
+   ],
+   "event": "bogaz_final",
+   "field": 6,
+   "finished": true,
+   "frames": 9390,
+   "lane_rms_m": {
+    "Ardore Vampa": 1.05,
+    "Ashcombe Calder": 1.48,
+    "Gallatin Anvil": 1.21,
+    "Gallatin Mallet": 1.21,
+    "Shinryu Tsuki": 1.38,
+    "Vossberg Elster": 1.26
+   },
+   "level": 8,
+   "mode": "race",
+   "n": 24,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 4053,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     136.97,
+     true
+    ],
+    [
+     "Kerem",
+     2,
+     146.85,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     149.6,
+     false
+    ],
+    [
+     "Aras",
+     4,
+     152.11,
+     false
+    ],
+    [
+     "Baran",
+     5,
+     155.29,
+     false
+    ],
+    [
+     "Deniz",
+     6,
+     157.45,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Anvil",
+     300,
+     0.96,
+     0.08
+    ],
+    [
+     "Vossberg Elster",
+     316,
+     0.955,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.945,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 136.97,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 53864,
+   "districts": [
+    1
+   ],
+   "event": "maslak_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 3240,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.78
+   },
+   "level": 8,
+   "mode": "race",
+   "n": 25,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 4253,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     49.47,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 49.47,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 81864,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3226,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.99
+   },
+   "level": 8,
+   "mode": "race",
+   "n": 26,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 4503,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     44.7,
+     true
+    ],
+    [
+     "Ilde Maren",
+     2,
+     49.23,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Funkel GT",
+     320,
+     0.93,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 44.7,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 112364,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "wharf_return",
+   "field": 4,
+   "finished": true,
+   "frames": 8570,
+   "lane_rms_m": {
+    "Ardore Favilla": 1.26,
+    "Ardore Tromba": 0.83,
+    "Ardore Vampa": 0.83,
+    "Ashcombe Kelham": 0.79
+   },
+   "level": 9,
+   "mode": "race",
+   "n": 27,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 4753,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     124.68,
+     true
+    ],
+    [
+     "Mira Halloway",
+     2,
+     134.35,
+     false
+    ],
+    [
+     "Dex Ormond",
+     3,
+     136.37,
+     false
+    ],
+    [
+     "Ilse Crane",
+     4,
+     138.3,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.91,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.9,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.88,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 124.68,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 128204,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "maslak_rush",
+   "field": 4,
+   "finished": true,
+   "frames": 6896,
+   "lane_rms_m": {
+    "Ardore Favilla": 0.77,
+    "Ardore Tromba": 1.05,
+    "Ardore Vampa": 0.9,
+    "Ashcombe Kelham": 0.8
+   },
+   "level": 9,
+   "mode": "race",
+   "n": 28,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 4933,
+   "resets": 0,
+   "results": [
+    [
+     "Aras",
+     1,
+     104.57,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     105.02,
+     true
+    ],
+    [
+     "Baran",
+     3,
+     109.23,
+     false
+    ],
+    [
+     "Selim",
+     4,
+     110.4,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.92,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.91,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 105.02,
+   "traffic_hits": 2,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 154604,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 2781,
+   "lane_rms_m": {},
+   "level": 9,
+   "mode": "race",
+   "n": 29,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 5233,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     41.82,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 41.82,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 168684,
+   "defended": true,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8189,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.78,
+    "Gallatin Anvil": 1.07
+   },
+   "level": 9,
+   "mode": "race",
+   "n": 30,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 5393,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     121.58,
+     true
+    ],
+    [
+     "Vasko Renn",
+     2,
+     131.95,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Anvil",
+     304,
+     0.96,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 121.58,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 196844,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "wharf_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8012,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.85,
+    "Ashcombe Calder": 1.05
+   },
+   "level": 9,
+   "mode": "race",
+   "n": 31,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 5713,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     121.82,
+     true
+    ],
+    [
+     "Pell Adair",
+     2,
+     129.0,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.96,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 121.82,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 231644,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "maslak_endurance",
+   "field": 6,
+   "finished": true,
+   "frames": 10283,
+   "lane_rms_m": {
+    "Ardore Favilla": 1.12,
+    "Ardore Rombo": 0.83,
+    "Ardore Tromba": 0.86,
+    "Ardore Vampa": 0.69,
+    "Ashcombe Kelham": 0.89,
+    "Vossberg Funkel GT": 0.82
+   },
+   "level": 10,
+   "mode": "race",
+   "n": 32,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 6063,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     154.37,
+     true
+    ],
+    [
+     "Selim",
+     2,
+     161.25,
+     false
+    ],
+    [
+     "Mert",
+     3,
+     162.68,
+     false
+    ],
+    [
+     "Emir",
+     4,
+     163.55,
+     false
+    ],
+    [
+     "Kerem",
+     5,
+     166.27,
+     false
+    ],
+    [
+     "Deniz",
+     6,
+     166.85,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.92,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.91,
+     0.08
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.9,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 154.37,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 250124,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "bogaz_rush",
+   "field": 4,
+   "finished": true,
+   "frames": 6552,
+   "lane_rms_m": {
+    "Ardore Favilla": 0.91,
+    "Ardore Tromba": 0.94,
+    "Ardore Vampa": 0.83,
+    "Vossberg Funkel GT": 0.97
+   },
+   "level": 10,
+   "mode": "race",
+   "n": 33,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 6273,
+   "resets": 0,
+   "results": [
+    [
+     "Emir",
+     1,
+     99.52,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     99.93,
+     true
+    ],
+    [
+     "Kerem",
+     3,
+     101.95,
+     false
+    ],
+    [
+     "Deniz",
+     4,
+     104.67,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Favilla",
+     326,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.92,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.9,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 99.93,
+   "traffic_hits": 1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 280924,
+   "districts": [
+    1,
+    2
+   ],
+   "event": "wharf_time_trial",
+   "field": 1,
+   "finished": true,
+   "frames": 3958,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.71
+   },
+   "level": 10,
+   "mode": "race",
+   "n": 34,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 6623,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     61.43,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 61.43,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 325124,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6488,
+   "lane_rms_m": {
+    "Ardore Rombo": 0.82,
+    "Ardore Vampa": 1.11
+   },
+   "level": 10,
+   "mode": "race",
+   "n": 35,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 7023,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     97.03,
+     true
+    ],
+    [
+     "Corvin Dask",
+     2,
+     103.6,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Rombo",
+     342,
+     0.92,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 97.03,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 362824,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_blue_hour",
+   "field": 6,
+   "finished": true,
+   "frames": 9471,
+   "lane_rms_m": {
+    "Ardore Favilla": 1.1,
+    "Ardore Tromba": 1.12,
+    "Ardore Vampa": 0.92,
+    "Ardore Vortice": 1.0,
+    "Ashcombe Kelham": 1.2,
+    "Vossberg Funkel GT": 1.18
+   },
+   "level": 10,
+   "mode": "race",
+   "n": 36,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 7423,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     139.83,
+     true
+    ],
+    [
+     "Baran",
+     2,
+     147.6,
+     false
+    ],
+    [
+     "Selim",
+     3,
+     148.72,
+     false
+    ],
+    [
+     "Mert",
+     4,
+     149.9,
+     false
+    ],
+    [
+     "Emir",
+     5,
+     150.33,
+     false
+    ],
+    [
+     "Kerem",
+     6,
+     153.32,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.95,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Vortice",
+     362,
+     0.92,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.91,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 139.83,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 399784,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "wharf_endurance",
+   "field": 6,
+   "finished": true,
+   "frames": 12421,
+   "lane_rms_m": {
+    "Ardore Favilla": 0.98,
+    "Ardore Tromba": 0.99,
+    "Ardore Vampa": 0.79,
+    "Ardore Vortice": 0.81,
+    "Ashcombe Calder": 0.98,
+    "Ashcombe Kelham": 0.93
+   },
+   "level": 11,
+   "mode": "race",
+   "n": 37,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 7843,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     192.72,
+     true
+    ],
+    [
+     "Pell Adair",
+     2,
+     197.23,
+     false
+    ],
+    [
+     "Kade Vorne",
+     3,
+     198.45,
+     false
+    ],
+    [
+     "Mira Halloway",
+     4,
+     200.45,
+     false
+    ],
+    [
+     "Dex Ormond",
+     5,
+     201.9,
+     false
+    ],
+    [
+     "Ilse Crane",
+     6,
+     202.48,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Calder",
+     308,
+     0.96,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.95,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Vortice",
+     362,
+     0.92,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 192.72,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 422488,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 6688,
+   "lane_rms_m": {
+    "Ardore Rombo": 0.85,
+    "Ardore Vampa": 1.1,
+    "Ardore Vortice": 0.77,
+    "Ashcombe Calder": 0.94,
+    "Ashcombe Kelham": 0.98,
+    "Vossberg Funkel GT": 0.78
+   },
+   "level": 11,
+   "mode": "race",
+   "n": 38,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 8101,
+   "resets": 0,
+   "results": [
+    [
+     "Kerem",
+     1,
+     100.3,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     103.78,
+     true
+    ],
+    [
+     "Deniz",
+     3,
+     104.23,
+     false
+    ],
+    [
+     "Aras",
+     4,
+     105.13,
+     false
+    ],
+    [
+     "Baran",
+     5,
+     105.82,
+     false
+    ],
+    [
+     "Selim",
+     6,
+     106.93,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     362,
+     0.98,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.97,
+     0.08
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.96,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 103.78,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 444488,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3226,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.99
+   },
+   "level": 11,
+   "mode": "race",
+   "n": 39,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 8351,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     44.7,
+     true
+    ],
+    [
+     "Ilde Maren",
+     2,
+     49.23,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Funkel GT",
+     320,
+     0.93,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 44.7,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 484088,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_night_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6228,
+   "lane_rms_m": {
+    "Ardore Tromba": 1.24,
+    "Ardore Vampa": 0.99
+   },
+   "level": 11,
+   "mode": "race",
+   "n": 40,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 8801,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     91.88,
+     true
+    ],
+    [
+     "Kerem",
+     2,
+     99.27,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Tromba",
+     338,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 91.88,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 495968,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "wharf_elite",
+   "field": 6,
+   "finished": true,
+   "frames": 8640,
+   "lane_rms_m": {
+    "Ardore Favilla": 0.9,
+    "Ardore Tromba": 0.77,
+    "Ardore Vampa": 1.14,
+    "Ardore Vortice": 0.69,
+    "Ashcombe Kelham": 0.78,
+    "Vossberg Funkel GT": 0.73
+   },
+   "level": 12,
+   "mode": "race",
+   "n": 41,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 3,
+   "pursuit": false,
+   "rep": 8936,
+   "resets": 0,
+   "results": [
+    [
+     "Ilse Crane",
+     1,
+     130.85,
+     false
+    ],
+    [
+     "Tomas Vey",
+     2,
+     132.9,
+     false
+    ],
+    [
+     "Nova Rike",
+     3,
+     133.72,
+     true
+    ],
+    [
+     "Runa Sable",
+     4,
+     135.55,
+     false
+    ],
+    [
+     "Pell Adair",
+     5,
+     136.22,
+     false
+    ],
+    [
+     "Kade Vorne",
+     6,
+     139.47,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ashcombe Kelham",
+     314,
+     0.98,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.97,
+     0.08
+    ],
+    [
+     "Ardore Tromba",
+     338,
+     0.96,
+     0.08
+    ],
+    [
+     "Ardore Vortice",
+     362,
+     0.95,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 133.72,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 520784,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "maslak_master",
+   "field": 6,
+   "finished": true,
+   "frames": 10166,
+   "lane_rms_m": {
+    "Ardore Rombo": 0.79,
+    "Ardore Vampa": 0.76,
+    "Ardore Vortice": 0.75,
+    "Ashcombe Calder": 0.83,
+    "Ashcombe Kelham": 0.86,
+    "Vossberg Funkel GT": 0.85
+   },
+   "level": 12,
+   "mode": "race",
+   "n": 42,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 9218,
+   "resets": 0,
+   "results": [
+    [
+     "Mert",
+     1,
+     156.63,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     157.25,
+     true
+    ],
+    [
+     "Emir",
+     3,
+     163.02,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     163.72,
+     false
+    ],
+    [
+     "Deniz",
+     5,
+     164.3,
+     false
+    ],
+    [
+     "Aras",
+     6,
+     164.9,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     362,
+     0.97,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.96,
+     0.08
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.94,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 157.25,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 534864,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8189,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.78,
+    "Gallatin Anvil": 1.07
+   },
+   "level": 12,
+   "mode": "race",
+   "n": 43,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 9378,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     121.58,
+     true
+    ],
+    [
+     "Vasko Renn",
+     2,
+     131.95,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Anvil",
+     304,
+     0.96,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 121.58,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 577104,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "bogaz_master",
+   "field": 6,
+   "finished": true,
+   "frames": 9381,
+   "lane_rms_m": {
+    "Ardore Favilla": 1.18,
+    "Ardore Rombo": 1.28,
+    "Ardore Vampa": 0.87,
+    "Ashcombe Calder": 1.28,
+    "Ashcombe Kelham": 1.16,
+    "Vossberg Funkel GT": 1.11
+   },
+   "level": 12,
+   "mode": "race",
+   "n": 44,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 9858,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     142.52,
+     true
+    ],
+    [
+     "Kerem",
+     2,
+     149.13,
+     false
+    ],
+    [
+     "Deniz",
+     3,
+     149.8,
+     false
+    ],
+    [
+     "Aras",
+     4,
+     150.32,
+     false
+    ],
+    [
+     "Baran",
+     5,
+     150.92,
+     false
+    ],
+    [
+     "Selim",
+     6,
+     151.82,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.97,
+     0.08
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.96,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.93,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 142.52,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 603504,
+   "districts": [
+    1,
+    2,
+    3
+   ],
+   "event": "wharf_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 12638,
+   "lane_rms_m": {
+    "Ardore Rombo": 0.88,
+    "Ardore Vampa": 1.13,
+    "Ardore Vortice": 0.73,
+    "Ashcombe Calder": 0.81,
+    "Ashcombe Kelham": 0.82,
+    "Vossberg Funkel GT": 0.78
+   },
+   "level": 12,
+   "mode": "race",
+   "n": 45,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 10158,
+   "resets": 0,
+   "results": [
+    [
+     "Dex Ormond",
+     1,
+     195.7,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     197.45,
+     true
+    ],
+    [
+     "Ilse Crane",
+     3,
+     203.1,
+     false
+    ],
+    [
+     "Tomas Vey",
+     4,
+     204.22,
+     false
+    ],
+    [
+     "Runa Sable",
+     5,
+     205.28,
+     false
+    ],
+    [
+     "Pell Adair",
+     6,
+     206.1,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vortice",
+     362,
+     0.96,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.955,
+     0.08
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.95,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.945,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 197.45,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 666904,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "istanbul_championship",
+   "field": 6,
+   "finished": true,
+   "frames": 9457,
+   "lane_rms_m": {
+    "Ardore Favilla": 1.22,
+    "Ardore Rombo": 1.01,
+    "Ardore Vampa": 0.99,
+    "Ashcombe Calder": 1.04,
+    "Ashcombe Kelham": 1.31
+   },
+   "level": 13,
+   "mode": "race",
+   "n": 46,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 10708,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     142.43,
+     true
+    ],
+    [
+     "Ayla Vesne",
+     2,
+     147.58,
+     false
+    ],
+    [
+     "Deniz",
+     3,
+     150.28,
+     false
+    ],
+    [
+     "Aras",
+     4,
+     151.08,
+     false
+    ],
+    [
+     "Baran",
+     5,
+     151.73,
+     false
+    ],
+    [
+     "Selim",
+     6,
+     153.08,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     364,
+     0.93,
+     0.03
+    ],
+    [
+     "Ardore Rombo",
+     330,
+     0.95,
+     0.03
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.945,
+     0.03
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.94,
+     0.03
+    ],
+    [
+     "Ardore Favilla",
+     326,
+     0.935,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 142.43,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 677464,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "drift_stats": {
+    "mean_kmh": 90,
+    "mean_slip_deg": 16.7,
+    "share_drifting": 0.71
+   },
+   "drift_technique": "0.5,30.0,30.0,999.0,0.9,26.0,99.0,0.0",
+   "event": "drift_harbour",
+   "field": 1,
+   "finished": true,
+   "frames": 3873,
+   "lane_rms_m": {
+    "Ardore Vampa": 2.32
+   },
+   "level": 13,
+   "mode": "drift",
+   "n": 47,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 10828,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     60.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 758.6,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 60.02,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 712664,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "maslak_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 6488,
+   "lane_rms_m": {
+    "Ardore Rombo": 0.82,
+    "Ardore Vampa": 1.11
+   },
+   "level": 13,
+   "mode": "race",
+   "n": 48,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 11228,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     97.03,
+     true
+    ],
+    [
+     "Corvin Dask",
+     2,
+     103.6,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Rombo",
+     342,
+     0.92,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 97.03,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 734664,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "elim_wharf",
+   "field": 4,
+   "finished": true,
+   "frames": 13145,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.87,
+    "Gallatin Ironclad": 0.83,
+    "Gallatin Mallet": 1.04,
+    "Shinryu Tenko R": 0.79
+   },
+   "level": 13,
+   "mode": "elimination",
+   "n": 49,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 11478,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     214.55,
+     true
+    ],
+    [
+     "Pell Adair",
+     2,
+     214.55,
+     false
+    ],
+    [
+     "Kade Vorne",
+     3,
+     145.23,
+     false
+    ],
+    [
+     "Mira Halloway",
+     4,
+     74.2,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Ironclad",
+     262,
+     0.9,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.88,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     286,
+     0.86,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 214.55,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 755144,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "drift_stats": {
+    "mean_kmh": 105,
+    "mean_slip_deg": 20.7,
+    "share_drifting": 0.54
+   },
+   "drift_technique": "0.5,30.0,30.0,999.0,0.9,26.0,99.0,0.0",
+   "event": "drift_bogaz",
+   "field": 1,
+   "finished": true,
+   "frames": 4773,
+   "lane_rms_m": {
+    "Ardore Vampa": 1.64
+   },
+   "level": 13,
+   "mode": "drift",
+   "n": 50,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 1,
+   "position": 1,
+   "pursuit": false,
+   "rep": 11688,
+   "resets": 1,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     75.02,
+     true
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 1039.4,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 2,
+   "stuck_at": [
+    [
+     "Ardore Vampa",
+     1749,
+     0,
+     54.3,
+     -231,
+     -237,
+     -90.1,
+     0.0,
+     437,
+     "",
+     "",
+     "GuardRails"
+    ],
+    [
+     "Ardore Vampa",
+     1739,
+     0,
+     58.0,
+     -239,
+     -228,
+     0.0,
+     0.0,
+     434,
+     "",
+     "",
+     ""
+    ]
+   ],
+   "stuck_by": {
+    "player Ardore Vampa": 2
+   },
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 75.02,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 790344,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "elim_maslak",
+   "field": 5,
+   "finished": true,
+   "frames": 13014,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.84,
+    "Ashcombe Calder": 0.86,
+    "Gallatin Ironclad": 0.97,
+    "Gallatin Mallet": 1.09,
+    "Vossberg Elster": 1.02
+   },
+   "level": 13,
+   "mode": "elimination",
+   "n": 51,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 12088,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     212.37,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     212.37,
+     false
+    ],
+    [
+     "Deniz",
+     3,
+     161.25,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     113.38,
+     false
+    ],
+    [
+     "Emir",
+     5,
+     59.52,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Elster",
+     316,
+     0.95,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.94,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.93,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.92,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 212.37,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 812344,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "bogaz_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 3226,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.99
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 52,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 12338,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     44.7,
+     true
+    ],
+    [
+     "Ilde Maren",
+     2,
+     49.23,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Funkel GT",
+     320,
+     0.93,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 44.7,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 836844,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "pursuit_harbour_chase",
+   "field": 4,
+   "finished": true,
+   "frames": 12439,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.86,
+    "Gallatin Anvil": 0.95,
+    "Gallatin Ironclad": 0.98,
+    "Gallatin Sledge": 1.14
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 53,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 12588,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     187.78,
+     true
+    ],
+    [
+     "Tomas Vey",
+     2,
+     205.7,
+     false
+    ],
+    [
+     "Runa Sable",
+     3,
+     214.04,
+     false
+    ],
+    [
+     "Ilse Crane",
+     4,
+     217.64,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Sledge",
+     268,
+     0.96,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.95,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.94,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 187.78,
+   "traffic_hits": 1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 861594,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "pursuit_maslak_hunt",
+   "field": 4,
+   "finished": true,
+   "frames": 6721,
+   "lane_rms_m": {
+    "Ardore Tromba": 0.9,
+    "Ardore Vampa": 0.86,
+    "Ardore Vortice": 1.06,
+    "Shinryu Tenko R": 0.73
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 54,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 12863,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     100.38,
+     true
+    ],
+    [
+     "Baran",
+     2,
+     105.9,
+     false
+    ],
+    [
+     "Selim",
+     3,
+     106.42,
+     false
+    ],
+    [
+     "Mert",
+     4,
+     107.48,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Ardore Tromba",
+     338,
+     0.97,
+     0.08
+    ],
+    [
+     "Ardore Vortice",
+     362,
+     0.96,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     286,
+     0.95,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 100.38,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 890844,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "pursuit_bogaz_gauntlet",
+   "field": 4,
+   "finished": true,
+   "frames": 12192,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.96,
+    "Gallatin Ironclad": 1.38,
+    "Gallatin Mallet": 1.15,
+    "Vossberg Elster": 1.53
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 55,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 13188,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     183.67,
+     true
+    ],
+    [
+     "Mert",
+     2,
+     194.72,
+     false
+    ],
+    [
+     "Emir",
+     3,
+     208.7,
+     false
+    ],
+    [
+     "Kerem",
+     4,
+     209.5,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Vossberg Elster",
+     316,
+     0.98,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.97,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.96,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 183.67,
+   "traffic_hits": -1,
+   "why": "ladder"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 904924,
+   "defended": true,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "overpass_duel",
+   "field": 2,
+   "finished": true,
+   "frames": 8189,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.78,
+    "Gallatin Anvil": 1.07
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 56,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 13348,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     121.58,
+     true
+    ],
+    [
+     "Vasko Renn",
+     2,
+     131.95,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Anvil",
+     304,
+     0.96,
+     0.03
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 121.58,
+   "traffic_hits": -1,
+   "why": "defence"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 931924,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "bogaz_escape",
+   "field": 4,
+   "finished": true,
+   "frames": 6582,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.98,
+    "Gallatin Ironclad": 1.02,
+    "Gallatin Mallet": 1.27,
+    "Shinryu Tenko R": 0.79
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 57,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 13648,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     90.15,
+     true
+    ],
+    [
+     "Baran",
+     2,
+     102.07,
+     false
+    ],
+    [
+     "Deniz",
+     3,
+     106.07,
+     false
+    ],
+    [
+     "Aras",
+     4,
+     108.1,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Ironclad",
+     262,
+     0.9,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.88,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     286,
+     0.86,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 90.15,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 945424,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "pursuit_wharf_escape",
+   "field": 4,
+   "finished": true,
+   "frames": 8721,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.89,
+    "Gallatin Anvil": 0.94,
+    "Gallatin Sledge": 1.01,
+    "Shinryu Tenko R": 0.69
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 58,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 13798,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     125.82,
+     true
+    ],
+    [
+     "Dex Ormond",
+     2,
+     134.37,
+     false
+    ],
+    [
+     "Ilse Crane",
+     3,
+     144.73,
+     false
+    ],
+    [
+     "Tomas Vey",
+     4,
+     145.34,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.9,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.88,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.86,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 125.82,
+   "traffic_hits": 3,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 961174,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "pursuit_wharf_survive",
+   "field": 4,
+   "finished": true,
+   "frames": 12503,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.87,
+    "Gallatin Anvil": 0.95,
+    "Gallatin Sledge": 1.03,
+    "Shinryu Tenko R": 0.72
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 59,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 13973,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     188.85,
+     true
+    ],
+    [
+     "Ilse Crane",
+     2,
+     197.57,
+     false
+    ],
+    [
+     "Tomas Vey",
+     3,
+     213.99,
+     false
+    ],
+    [
+     "Runa Sable",
+     4,
+     214.84,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.92,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.9,
+     0.08
+    ],
+    [
+     "Gallatin Anvil",
+     300,
+     0.88,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 188.85,
+   "traffic_hits": 4,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 976924,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "pursuit_maslak_escape",
+   "field": 4,
+   "finished": true,
+   "frames": 7186,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.82,
+    "Gallatin Sledge": 1.39,
+    "Shinryu Tenko R": 0.65,
+    "Vossberg Funkel GT": 1.24
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 60,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": true,
+   "rep": 14148,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     100.4,
+     true
+    ],
+    [
+     "Aras",
+     2,
+     107.87,
+     false
+    ],
+    [
+     "Selim",
+     3,
+     114.35,
+     false
+    ],
+    [
+     "Baran",
+     4,
+     115.23,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.92,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.9,
+     0.08
+    ],
+    [
+     "Vossberg Funkel GT",
+     312,
+     0.88,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 100.4,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 992124,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "classic_cup",
+   "field": 5,
+   "finished": true,
+   "frames": 8678,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.86,
+    "Lodos Galata": 0.77,
+    "Lodos Rüzgar": 0.73,
+    "Lodos Sümbül": 1.05,
+    "Shinryu Kumo D": 0.66
+   },
+   "level": 14,
+   "mode": "race",
+   "n": 61,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 14298,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     125.1,
+     true
+    ],
+    [
+     "Mira Halloway",
+     2,
+     154.32,
+     false
+    ],
+    [
+     "Dex Ormond",
+     3,
+     156.52,
+     false
+    ],
+    [
+     "Ilse Crane",
+     4,
+     161.7,
+     false
+    ],
+    [
+     "Tomas Vey",
+     5,
+     165.76,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Kumo D",
+     170,
+     0.84,
+     0.08
+    ],
+    [
+     "Lodos Rüzgar",
+     225,
+     0.82,
+     0.08
+    ],
+    [
+     "Lodos Sümbül",
+     205,
+     0.8,
+     0.08
+    ],
+    [
+     "Lodos Galata",
+     200,
+     0.78,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 125.1,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1000044,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "hatch_cup",
+   "field": 5,
+   "finished": true,
+   "frames": 9947,
+   "lane_rms_m": {
+    "Ardore Vampa": 1.04,
+    "Marigny Lucette e": 0.63,
+    "Marigny Moineau S": 0.69,
+    "Marigny Voile R": 0.75
+   },
+   "level": 15,
+   "mode": "race",
+   "n": 62,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 14388,
+   "resets": 0,
+   "results": [
+    [
+     "Mira Halloway",
+     1,
+     149.25,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     150.52,
+     true
+    ],
+    [
+     "Dex Ormond",
+     3,
+     156.92,
+     false
+    ],
+    [
+     "Ilse Crane",
+     4,
+     158.85,
+     false
+    ],
+    [
+     "Tomas Vey",
+     5,
+     161.25,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Marigny Voile R",
+     232,
+     0.84,
+     0.08
+    ],
+    [
+     "Marigny Lucette e",
+     200,
+     0.82,
+     0.08
+    ],
+    [
+     "Marigny Moineau S",
+     215,
+     0.8,
+     0.08
+    ],
+    [
+     "Marigny Voile R",
+     232,
+     0.78,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 150.52,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1013244,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "galata_sprint",
+   "field": 4,
+   "finished": true,
+   "frames": 4063,
+   "lane_rms_m": {
+    "Shinryu Tenko R": 0.61
+   },
+   "level": 15,
+   "mode": "race",
+   "n": 63,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 14538,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     55.27,
+     true
+    ],
+    [
+     "Selim",
+     2,
+     62.38,
+     false
+    ],
+    [
+     "Baran",
+     3,
+     62.67,
+     false
+    ],
+    [
+     "Mert",
+     4,
+     63.18,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Shinryu Tenko R",
+     286,
+     0.86,
+     0.08
+    ],
+    [
+     "Gallatin Ironclad",
+     262,
+     0.84,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     286,
+     0.82,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 55.27,
+   "traffic_hits": 2,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1023804,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "galata_circuit",
+   "field": 5,
+   "finished": true,
+   "frames": 9272,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.76,
+    "Gallatin Ironclad": 1.31,
+    "Gallatin Mallet": 0.64,
+    "Gallatin Sledge": 0.63,
+    "Shinryu Tenko R": 0.64
+   },
+   "level": 15,
+   "mode": "race",
+   "n": 64,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 2,
+   "pursuit": false,
+   "rep": 14658,
+   "resets": 0,
+   "results": [
+    [
+     "Mert",
+     1,
+     140.2,
+     false
+    ],
+    [
+     "Nova Rike",
+     2,
+     140.55,
+     true
+    ],
+    [
+     "Selim",
+     3,
+     146.3,
+     false
+    ],
+    [
+     "Baran",
+     4,
+     147.05,
+     false
+    ],
+    [
+     "Emir",
+     5,
+     150.0,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Ironclad",
+     262,
+     0.9,
+     0.08
+    ],
+    [
+     "Gallatin Mallet",
+     268,
+     0.88,
+     0.08
+    ],
+    [
+     "Shinryu Tenko R",
+     286,
+     0.87,
+     0.08
+    ],
+    [
+     "Gallatin Sledge",
+     268,
+     0.85,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 2,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 140.55,
+   "traffic_hits": -1,
+   "why": "open"
+  },
+  {
+   "busted": false,
+   "car": "bosfor_yildirim",
+   "cash": 1043164,
+   "districts": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "event": "galata_night",
+   "field": 5,
+   "finished": true,
+   "frames": 6055,
+   "lane_rms_m": {
+    "Ardore Vampa": 0.9,
+    "Ashcombe Calder": 0.74,
+    "Ashcombe Kelham": 0.74,
+    "Gallatin Mallet": 0.75,
+    "Shinryu Tsuki": 0.71
+   },
+   "level": 15,
+   "mode": "race",
+   "n": 65,
+   "passed": true,
+   "player_resets": 0,
+   "player_resets_direct": 0,
+   "position": 1,
+   "pursuit": false,
+   "rep": 14878,
+   "resets": 0,
+   "results": [
+    [
+     "Nova Rike",
+     1,
+     87.98,
+     true
+    ],
+    [
+     "Emir",
+     2,
+     91.0,
+     false
+    ],
+    [
+     "Mert",
+     3,
+     95.23,
+     false
+    ],
+    [
+     "Deniz",
+     4,
+     95.75,
+     false
+    ],
+    [
+     "Kerem",
+     5,
+     96.38,
+     false
+    ]
+   ],
+   "roster": [
+    [
+     "Gallatin Mallet",
+     268,
+     0.92,
+     0.08
+    ],
+    [
+     "Ashcombe Calder",
+     308,
+     0.9,
+     0.08
+    ],
+    [
+     "Shinryu Tsuki",
+     302,
+     0.88,
+     0.08
+    ],
+    [
+     "Ashcombe Kelham",
+     314,
+     0.86,
+     0.08
+    ],
+    [
+     "Ardore Vampa",
+     372,
+     0.97,
+     0.08
+    ]
+   ],
+   "score": 0.0,
+   "script_errors": 0,
+   "skill": 0.97,
+   "stars": 3,
+   "stuck": 0,
+   "stuck_at": [],
+   "stuck_by": {},
+   "style": 0,
+   "teleport_at": [],
+   "teleports": 0,
+   "time_s": 87.98,
+   "traffic_hits": -1,
+   "why": "open"
+  }
+ ],
+ "skill": 0.97,
+ "stars": 121
+}
