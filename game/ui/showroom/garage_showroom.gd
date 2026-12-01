@@ -163,6 +163,16 @@ static func _sign_wall(parent: Node3D) -> void:
 	var inward: Vector3 = -Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))
 	var face: Vector3 = c + inward * 0.22
 	var basis := Basis.looking_at(-inward, Vector3.UP)  # Label3D faces +Z: point +Z into the room
+	if not MSTheme.phone:  # the phone HUD carries its own STREET EMPIRE logo top left: a second one on the wall sits under the stats and tabs
+		_sign_labels(parent, basis, face)
+	# Red light column at the wall's left edge, floor to ceiling.
+	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.25
+	var col := _box(parent, "RedColumn", Vector3(0.14, ROOM_H, 0.08), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _unshaded(Color(1.2, 0.25, 0.18)))
+	col.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
+	w.layers = 1
+
+
+static func _sign_labels(parent: Node3D, basis: Basis, face: Vector3) -> void:
 	var sign := Label3D.new()
 	sign.name = "BrandSign"
 	sign.text = "STREET EMPIRE"
@@ -185,11 +195,6 @@ static func _sign_wall(parent: Node3D) -> void:
 	tag.shaded = false
 	parent.add_child(tag)
 	tag.transform = Transform3D(basis, face + Vector3(0.0, -1.0, 0.0))
-	# Red light column at the wall's left edge, floor to ceiling.
-	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.25
-	var col := _box(parent, "RedColumn", Vector3(0.14, ROOM_H, 0.08), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _unshaded(Color(1.2, 0.25, 0.18)))
-	col.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
-	w.layers = 1
 
 
 ## Dark ceiling and four large soft light panels over the car.

@@ -51,7 +51,7 @@ func test_scene_instantiates() -> void:
 	await frames(3)
 	check(g.get("car") != null, "garage spawns the car")
 	check(g.get_hud() != null, "garage builds the HUD")
-	check(g.get_probe() != null and g.get_probe().box_projection, "studio has a box-projected reflection probe")
+	check(g.get_probe() != null and not g.get_probe().box_projection, "studio has a reflection probe without box projection (box projection turned the car mesh normals into a sawtooth on the sill)")
 	var lights: Node3D = g.get_node("Lights") as Node3D
 	var omni_spot: int = 0
 	var directional: int = 0
