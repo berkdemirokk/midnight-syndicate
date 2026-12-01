@@ -63,11 +63,13 @@ func test_track_is_registered_in_the_city_contract() -> void:
 	check(str(t.get("scene", "")) == SCENE_PATH, "manifest scene path")
 	check(str(t.get("state", "")) == CityCatalog.TRACK_PLAYABLE, "bcn_eixample is playable")
 	check(ResourceLoader.exists(SCENE_PATH), "scene exists")
-	var raceable: Array[String] = CityCatalog.raceable_event_ids("barcelona")
-	metric("raceable_events", raceable.size())
-	check(raceable.size() >= 4, "the four Eixample events are raceable (%d)" % raceable.size())
-	for eid: String in raceable:
-		check(str(EventCatalog.find(eid)["track"]) == SCENE_PATH, "%s runs on Eixample" % eid)
+	var eix: Array[String] = []
+	for eid: String in CityCatalog.raceable_event_ids("barcelona"):
+		if str(EventCatalog.find(eid)["track_id"]) == "bcn_eixample":
+			eix.append(eid)
+			check(str(EventCatalog.find(eid)["track"]) == SCENE_PATH, "%s runs on Eixample" % eid)
+	metric("raceable_eixample_events", eix.size())
+	check(eix.size() == 4, "the four Eixample events are raceable (%d)" % eix.size())
 
 
 func test_scene_builds_with_real_content() -> void:
