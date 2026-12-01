@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.999,
+  "luma_max": 1.0,
   "luma_min": 0.0,
   "name": "bogaz_night_low",
   "perf": {
@@ -11,10 +11,10 @@
     "draw_calls": 264,
     "draw_calls_min": 255,
     "driver": "vulkan",
-    "fps": 320.446,
-    "frame_ms_avg": 3.121,
-    "frame_ms_p95": 4.577,
-    "frame_ms_p99": 4.921,
+    "fps": 320.171,
+    "frame_ms_avg": 3.123,
+    "frame_ms_p95": 4.687,
+    "frame_ms_p99": 4.977,
     "frames": 60,
     "objects": 18560,
     "os": "Windows",

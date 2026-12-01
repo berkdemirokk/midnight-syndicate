@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 1.0,
+  "luma_max": 0.999,
   "luma_min": 0.0,
   "name": "maslak_night_low",
   "perf": {
@@ -11,10 +11,10 @@
     "draw_calls": 198,
     "draw_calls_min": 196,
     "driver": "vulkan",
-    "fps": 423.896,
-    "frame_ms_avg": 2.359,
-    "frame_ms_p95": 3.11,
-    "frame_ms_p99": 3.294,
+    "fps": 317.529,
+    "frame_ms_avg": 3.149,
+    "frame_ms_p95": 5.211,
+    "frame_ms_p99": 5.294,
     "frames": 60,
     "objects": 18352,
     "os": "Windows",
