@@ -9,25 +9,25 @@
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
     "draw_calls": 412,
-    "draw_calls_min": 402,
+    "draw_calls_min": 400,
     "driver": "vulkan",
-    "fps": 186.071,
-    "frame_ms_avg": 5.374,
-    "frame_ms_p95": 6.687,
-    "frame_ms_p99": 7.107,
+    "fps": 316.184,
+    "frame_ms_avg": 3.163,
+    "frame_ms_p95": 3.974,
+    "frame_ms_p99": 4.716,
     "frames": 60,
-    "objects": 14887,
+    "objects": 14902,
     "os": "Windows",
-    "primitives": 470213,
+    "primitives": 386366,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 813.304,
+    "video_mem_mb": 806.809,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_aadc8189-597-1/evidence/screens/tod_tracks/galata_sunset.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_aadc8189-597-5/evidence/screens/tod_tracks/galata_sunset.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

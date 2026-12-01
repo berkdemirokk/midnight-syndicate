@@ -9,7 +9,8 @@ const WATCH_S: float = 12.0
 const SLOW_AFTER_S: float = 4.0
 const SLOW_KMH: float = 20.0
 const MAX_LAT_M: float = 7.5  ## road half width plus kerb
-const MIN_PLAYER_PROGRESS: float = 0.08
+const MIN_PLAYER_PROGRESS: float = 0.08  ## of ONE lap (the HUD percent divides by the 2 laps and by the short 1.49 km lap: 12 % of a lap reads 6 % there)
+const MAX_YAW_ERR_DEG: float = 45.0  ## a car turned this far off the road direction is crashed or spun
 
 
 func test_no_crash_on_the_grid_or_first_corner() -> void:
@@ -30,6 +31,7 @@ func test_no_crash_on_the_grid_or_first_corner() -> void:
 	add(scene)
 	var go_tick: int = -1
 	var worst_lat: float = 0.0
+	var worst_yaw: float = 0.0
 	var slow_cars: Array[String] = []
 	var player_progress: float = 0.0
 	for t: int in 60 * 40:
@@ -45,6 +47,10 @@ func test_no_crash_on_the_grid_or_first_corner() -> void:
 			var lat: float = scene.track.get_lateral_offset(car.global_position, s)
 			var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
 			worst_lat = maxf(worst_lat, absf(lat))
+			var fwd: Vector3 = -car.global_transform.basis.z
+			var tan_v: Vector3 = scene.track.get_tangent_at(s)
+			if car.speed_kmh > 5.0:  # on the grid before moving off the heading is the grid's, not a crash
+				worst_yaw = maxf(worst_yaw, absf(rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(tan_v.x, tan_v.z)))))
 			log_line += " | s%6.1f p%.3f l%5.1f v%3d k%d" % [s, scene.race.get_lap_progress(car), lat, int(car.speed_kmh), d.stuck_count if d != null else -1]
 			if since > SLOW_AFTER_S and car.speed_kmh < SLOW_KMH and not slow_cars.has(car.name):
 				slow_cars.append(car.name)
@@ -64,8 +70,11 @@ func test_no_crash_on_the_grid_or_first_corner() -> void:
 	metric("worst_lateral_m", snappedf(worst_lat, 0.1))
 	metric("player_progress_10s", snappedf(player_progress, 0.001))
 	metric("stuck_total", stuck_total)
+	metric("worst_yaw_err_deg", snappedf(worst_yaw, 1.0))
+	metric("player_hud_percent_10s", roundi(player_progress / float(cfg.laps) * 100.0))
 	check(slow_cars.is_empty(), "cars under %.0f km/h after %.0f s: %s" % [SLOW_KMH, SLOW_AFTER_S, str(slow_cars)])
 	check(worst_lat < MAX_LAT_M, "a car left the road: lateral %.1f m" % worst_lat)
+	check(worst_yaw < MAX_YAW_ERR_DEG, "a car turned %.0f deg off the road direction (spun or crashed)" % worst_yaw)
 	check(stuck_total == 0, "%d stuck recoveries in the first %.0f s" % [stuck_total, WATCH_S])
 	check(player_progress > MIN_PLAYER_PROGRESS, "player at %.1f %% of the lap after 10 s, want over %.0f %%" % [player_progress * 100.0, MIN_PLAYER_PROGRESS * 100.0])
 	GameState.open_profile(prev_profile_path)

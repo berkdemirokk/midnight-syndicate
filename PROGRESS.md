@@ -687,3 +687,8 @@ Directive: "STREET EMPIRE - FINAL AAA DELIVERY SPRINT" (replaces the earlier sto
   blade sign on its back face too (turned 180 degrees, reads correctly). test_city_01 12/0 including the new
   test_blade_sign_lettering_on_both_faces. City and Galata day/sunset/night captures looked at: no blank slab left; City
   draws +6 to +8. City audit now Bogaz 4/4, Maslak 3/3, City 3/4, Galata 3/3 (High). Quality gate 83/100.
+
+### Galata start review (lane galata-start, fix stage)
+- Windowed trace (`tod_tracks --only=galata:day --trace`, one line per wall second: sim clock, every car's lap progress, lateral, heading error, speed, gear, stuck count): sim clock = wall clock (no dropped physics steps), nobody stopped (slowest car 75 km/h at 10 s), worst heading error 11 deg, stuck count 0 for all six cars, player at 12.3-12.5 % of the LAP at 10 s, same as headless (12.4 %).
+- The HUD "6 %" is race percent: (lap-1 + lap progress) / 2 laps on a 1.49 km lap, so 12 % of a lap reads 6 %. Gear 1 at 84 km/h is the Sable's gear 1 (shifts at about 125 km/h) at the left bend where the track target speed is 102 km/h; the red rival is an inside-line car moving at 77 km/h (lateral -4 m, heading 6 deg), not a stopped one. No gameplay change made.
+- Not fixed / open: the left-column rivals take the bend 3.5-5 m inside (bend bias plus grid lane), which looks like a kerb hug in the frame. finish_offset_m is still hard-coded in istanbul_galata.tscn (City 01, Maslak, Bogaz still finish 144-258 m behind their painted line). The net_race_authority finish_offset_m path is untested.

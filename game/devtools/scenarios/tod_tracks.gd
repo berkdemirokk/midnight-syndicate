@@ -77,7 +77,15 @@ func _one(track_key: String, tod_id: String) -> void:
 		return
 	var since_go: float = (Time.get_ticks_msec() - _go_ms) / 1000.0
 	var at_s: float = float(_arg("--at=")) if _arg("--at=") != "" else RACING_SHOT_S  # --at=5: shot 5 s after GO, named <track>_<tod>_t5
-	if since_go < at_s:
+	if "--trace" in OS.get_cmdline_user_args():  # --trace: one line per wall second with the sim clock and every car
+		var next_s: float = 0.0
+		while (Time.get_ticks_msec() - _go_ms) / 1000.0 < at_s:
+			await cap.wait_frames(1)
+			var w: float = (Time.get_ticks_msec() - _go_ms) / 1000.0
+			if w >= next_s:
+				next_s += 1.0
+				_print_trace(w)
+	elif since_go < at_s:
 		await cap.wait_seconds(at_s - since_go)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
 	if _arg("--at=") != "":
@@ -262,6 +270,19 @@ func _facade_shot(shot_name: String) -> void:
 	cam.queue_free()
 	_scene.camera.make_current()
 	_scene.hud.visible = true
+
+
+func _print_trace(wall_s: float) -> void:
+	var line: String = "tod_tracks: trace wall=%.1f sim=%.2f" % [wall_s, _scene.race.race_time]
+	for car: ArcadeCar in _scene.cars:
+		var s: float = _scene.track.get_progress(car.global_position)
+		var lat: float = _scene.track.get_lateral_offset(car.global_position, s)
+		var fwd: Vector3 = -car.global_transform.basis.z
+		var tan_v: Vector3 = _scene.track.get_tangent_at(s)
+		var yaw_err: float = rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(tan_v.x, tan_v.z)))
+		var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+		line += " | %s%s p%.3f l%5.1f yaw%4d v%3d g%d k%d" % [String(car.name).left(6), "*" if car == _scene.player else "", _scene.race.get_lap_progress(car), lat, int(yaw_err), int(car.speed_kmh), car.gear, d.stuck_count if d != null else -1]
+	print(line)
 
 
 func _on_go() -> void:
