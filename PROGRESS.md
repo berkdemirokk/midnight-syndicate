@@ -776,3 +776,9 @@ Environment: Linux cloud container, 4 CPU, no GPU. Godot 4.7.2 and Blender 5.3 i
 - Economy: the four side districts share about 30 reward multiplier points so `test_economy` stays in its 1.5-2.0 band (see BLOCKERS B25).
 - Tooling: `tools/gpu_verify.py`, one command on the owner's PC (LOD gate, tod_tracks every track x day/sunset/night x High/Low, car_launch peaks x 3 runs, PASS/FAIL table against Low 230k/230 and High 450k/500).
 - CI: first push 46e9711a ran 878 tests with 1 failure (Dolapdere gate test, fixed in the next push). Later heads: see the PR checks.
+
+### Session 21, quality sprint (same day, owner directive "85/100")
+- Expansion frozen (Besiktas/Levent drafts not committed). Garage: neutral graphite turntable (c62c9245), before/after from real cloud captures. Career screen: Neighbourhoods tab, the Istanbul side districts no longer fill Arden Bay (2fc8673d). Taksim/Nisantasi pools widened (1539f8f0). Two tests used district ids 9 as "unknown" and were updated (9 is Nisantasi).
+- Cloud rendering: lavapipe renders the garage and UI screens in about 5 min per frame; race scenes exceed the 16 GB container. City frames therefore NOT RUN.
+- Windows release export from 569964e0 built in the cloud (652 MB exe, SHA256 aefe32e34d81d540838aa551063aafc5862faa73c3f8f75f23b3a32546ae538d), its pack boots 600 frames headless with no script error; kept in the container, not published. The workflow_dispatch path is refused for this session's token (HTTP 403). iOS build: NOT RUN.
+- CI: 569964e0 green (898 tests). Career bot: 51 races, 0 blocked, 0 errors. Independent review: 55/100 (QUALITY_GATE_REPORT.md), target 85 not met.
