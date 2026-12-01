@@ -35,7 +35,7 @@ jobs:
   logic-tests:
     name: logic-tests (Godot 4.7.2 headless)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45  # the merged Istanbul + Barcelona suite ran past 20 min (run 46735014879 hit the limit at 20:00; free standard runner)
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_ZIP: "Godot_v4.7.2-stable_linux.x86_64.zip"
