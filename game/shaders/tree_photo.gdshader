@@ -20,6 +20,8 @@ uniform float sway_amp_m : hint_range(0.0, 0.5) = 0.1;
 uniform float sway_speed : hint_range(0.0, 4.0) = 1.1;
 uniform float sway_height_m : hint_range(1.0, 20.0) = 10.0;
 
+varying float card_face;  // 1 looking straight at the card, 0 edge-on (horizontal view)
+
 void vertex() {
 	// Sway from TIME and world position, grows with height above the ground (as foliage.gdshader).
 	vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -29,13 +31,20 @@ void vertex() {
 	float push = gust * sway_amp_m * height_k;
 	VERTEX.x += push;
 	VERTEX.z += push * 0.6;
+	// An edge-on card smears its photo into a narrow vertical streak: fade it out as the camera swings into its plane
+	// (the other two cards of the crossed set cover the crown).
+	vec3 n_h = normalize((MODEL_MATRIX * vec4(NORMAL.x, 0.0, NORMAL.z, 0.0)).xyz + vec3(1e-5));
+	vec3 to_cam = CAMERA_POSITION_WORLD - world_pos;
+	card_face = abs(dot(n_h, normalize(vec3(to_cam.x, 0.0, to_cam.z) + vec3(1e-5))));
 	// Atlas: the card covers one tree; INSTANCE_CUSTOM.r moves it to the right half when the atlas holds two.
 	UV = vec2(UV.x / atlas_halves + INSTANCE_CUSTOM.r, UV.y);
 }
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV);
-	if (t.a < alpha_cut) {
+	// hard cut (no dither: no TAA on Mobile, a stipple would shimmer): gone below 0.15 of facing. In a shadow pass the
+	// "camera" is the light, so a card edge-on to the sun drops out of the shadow map, where it casts only a sliver anyway.
+	if (t.a < alpha_cut || card_face < 0.15) {
 		discard;
 	}
 	float night = 1.0 - clamp(shade_fill * 2.0, 0.0, 1.0);

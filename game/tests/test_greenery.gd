@@ -127,6 +127,7 @@ func test_photo_cards_contract() -> void:
 	check("TIME" in src and "MODEL_MATRIX" in src, "photo sway must use TIME and world position")
 	check("night_tex" in src and "shade_fill" in src, "night glow must follow the time-of-day value")
 	check("blend_mix" not in src and "ALPHA =" not in src, "photo cards must not use alpha blending")
+	check("card_face" in src and "CAMERA_POSITION_WORLD" in src, "edge-on cards must fade out (they smeared into a vertical streak)")
 	# Heights from the brief: plane 10 to 13 m, cypress 9 to 12 m, judas 5 to 6 m (judas at 0.9 to 1.1 scale is 4.95 to 6.05).
 	var bands: Dictionary = {"plane": [10.0, 13.0], "cypress": [9.0, 12.0], "judas": [4.9, 6.1]}
 	for sp: String in Greenery.PHOTO:

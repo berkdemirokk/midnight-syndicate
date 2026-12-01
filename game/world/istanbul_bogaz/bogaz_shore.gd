@@ -15,7 +15,8 @@ const TOP_M: float = 238.0  ## above the photo band's 225 m, so no flat picture 
 const SEED: int = 20261130
 ## Albedo scale per hour: the day sun and sky lift an albedo about 2.7 times (terrain and roofs at their painted value blew out to white
 ## in the round 2 capture), dusk and night light it far less, so those keep the full value.
-const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 1.2, "night": 1.0}
+const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 0.8, "night": 1.0}
+const TREE_K_BY_TOD: Dictionary = {"day": 1.0, "sunset": 0.5, "night": 1.0}  ## the low sun lit the crowns into pale parasols above a darker hill
 const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
 const HAZE_BY_TOD: Dictionary = {  ## aerial perspective colour (linear): the far ridges turn toward this
 	"day": Color(0.5, 0.62, 0.78), "sunset": Color(0.55, 0.38, 0.34), "night": Color(0.025, 0.035, 0.07)}
@@ -31,6 +32,7 @@ const FLAT_ROOF: Color = Color(0.26, 0.26, 0.25)
 ## Ground cover: dark pine, scrub, olive, dry grass, bare earth
 const GREENS: Array = [Color(0.035, 0.085, 0.03), Color(0.07, 0.13, 0.04), Color(0.12, 0.16, 0.05), Color(0.2, 0.19, 0.08), Color(0.16, 0.11, 0.06)]
 
+var placed: Array[Dictionary] = []  ## per house {at, body_y, body_top, roof_y}, for tests (a headless MultiMesh does not hand its transforms back)
 var stats: Dictionary = {}  ## counts for tests and the report
 var _noise := FastNoiseLite.new()
 var _clump := FastNoiseLite.new()
@@ -38,14 +40,18 @@ var _tod: String = "day"
 var _low: bool = false
 var _haze: Color = HAZE_BY_TOD["day"]
 var _albedo_k: float = 0.5
-var _fog_off: bool = true  ## by day the scene fog bleached the shore pink-white: it carries its own haze then; at dusk and night the warm or dark fog helps
+var _tree_k: float = 1.0
+var _tree_haze: Color = Color.BLACK
+var _fog_off: bool = true  ## by day and at sunset the scene fog bleached the shore into the sky (sunset: the hill took the sky colour and the houses seemed to float): it carries its own haze then; at night the dark fog helps
 
 
 func _ready() -> void:
 	_tod = _find_tod()
 	_haze = HAZE_BY_TOD.get(_tod, HAZE_BY_TOD["day"])
 	_albedo_k = float(ALBEDO_BY_TOD.get(_tod, 0.5))
-	_fog_off = _tod == "day"
+	_fog_off = _tod != "night"
+	_tree_k = float(TREE_K_BY_TOD.get(_tod, 1.0))
+	_tree_haze = _haze * (0.3 if _tod == "sunset" else 0.6)
 	_low = Settings.get_preset_id() == "low"
 	_noise.seed = SEED
 	_noise.frequency = 0.01
@@ -209,14 +215,19 @@ func _add_house(walls: Array, roofs: Array, flats: Array, rng: RandomNumberGener
 	walls.append([Transform3D(basis.scaled(Vector3(d, h + sink, w)), origin), (plaster * tone).lerp(_haze * 0.8, hz), custom])  # facing the water along -X
 	var tile: Color = (TILES[rng.randi() % TILES.size()] as Color) * rng.randf_range(0.8, 1.15)
 	tile = tile.lerp(_haze * 0.7, hz)
+	var roof_y: float = 0.0
 	if not plinth and h > 8.0 and rng.randf() < 0.35:  # taller blocks get a flat grey roof
 		flats.append([Transform3D(basis.scaled(Vector3(d + 0.5, 0.7, w + 0.5)), Vector3(at.x, g + h, at.z)), FLAT_ROOF.lerp(_haze * 0.7, hz), Color(0, 0, 0, 0)])
+		roof_y = (flats[-1][0] as Transform3D).origin.y
 	else:
 		var rise: float = rng.randf_range(1.9, 3.1)
 		var rb: Basis = basis.scaled(Vector3(d + 0.5, rise, w + 0.5))
 		if not plinth and rng.randf() < 0.35:  # ridge across: the gable end faces the water
 			rb = Basis(Vector3.UP, yaw + PI * 0.5).scaled(Vector3(w + 0.5, rise, d + 0.5))
 		roofs.append([Transform3D(rb, Vector3(at.x, g + h, at.z)), tile, Color(0, 0, 0, 0)])
+		roof_y = (roofs[-1][0] as Transform3D).origin.y
+	var body: Transform3D = (walls[-1][0] as Transform3D)  # recorded from the transforms actually appended
+	placed.append({"at": at, "body_y": body.origin.y, "body_top": body.origin.y + body.basis.get_scale().y, "roof_y": roof_y})
 	if plinth:
 		walls.append([Transform3D(basis.scaled(Vector3(d + 1.0, 1.4 + sink, w + 1.0)), origin), Color(0.26, 0.24, 0.2).lerp(_haze * 0.8, hz), Color(sink, 0.0, 0.0, 0.0)])
 
@@ -271,6 +282,7 @@ func _box_mesh() -> Mesh:
 	var faces: Array = [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]]
 	for f: Array in faces:
 		for idx: int in [0, 2, 1, 0, 3, 2]:
+			st.set_smooth_group(-1)  # flat faces: smoothed corner normals shaded every house like a cylinder
 			st.set_color(c)
 			st.add_vertex(v[f[idx]])
 	st.generate_normals()
@@ -289,6 +301,7 @@ func _gable_mesh() -> Mesh:
 	var r1 := Vector3(0.0, 1.0, 0.5)
 	for tri: Array in [[a, d, r1], [a, r1, r0], [b, r0, r1], [b, r1, c], [a, r0, b], [d, c, r1]]:
 		for p: Vector3 in [tri[0], tri[2], tri[1]]:
+			st.set_smooth_group(-1)  # flat roof planes
 			st.set_color(Color.WHITE)
 			st.add_vertex(p)
 	st.generate_normals()
@@ -311,9 +324,9 @@ func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void
 		var s: float = rng.randf_range(0.8, 1.5)
 		var g: float = rng.randf_range(0.7, 1.15)
 		if rng.randf() < 0.3:  # cypress: tall dark cone
-			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 2.4, s * 15.0, s * 2.4)), at), (Color(0.04, 0.09, 0.04) * g).lerp(_haze * 0.6, _haze_k(u)), Color()])
+			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 2.4, s * 15.0, s * 2.4)), at), (Color(0.04, 0.09, 0.04) * g * _tree_k).lerp(_tree_haze, _haze_k(u)), Color()])
 		else:  # pine / plane crown: a flattened green mass
-			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 9.0, s * 8.0, s * 9.0)), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 1.05 * g).lerp(_haze * 0.6, _haze_k(u)), Color()])
+			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 9.0, s * 8.0, s * 9.0)), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 1.05 * g * _tree_k).lerp(_tree_haze, _haze_k(u)), Color()])
 	_commit_boxes("FarCypress", _cone_mesh(), cones, false)
 	_commit_boxes("FarCrowns", _blob_mesh(), blobs, false)
 	stats["trees"] = cones.size() + blobs.size()
@@ -381,6 +394,7 @@ func _prism(st: SurfaceTool, base: Vector3, hx: float, hz: float, h: float, col:
 		v.append(base + Vector3(-hx if (k & 1) == 0 else hx, 0.0 if (k & 2) == 0 else h, -hz if (k & 4) == 0 else hz))
 	for f: Array in [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [4, 5, 7, 6]]:
 		for idx: int in [0, 2, 1, 0, 3, 2]:
+			st.set_smooth_group(-1)
 			st.set_color(col)
 			st.add_vertex(v[f[idx]])
 

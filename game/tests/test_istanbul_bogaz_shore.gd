@@ -49,7 +49,7 @@ class FakeRace extends Node3D:
 	var config := FakeConfig.new()
 
 
-## By day the shore carries its own haze (scene fog off, albedo scaled down); at sunset and night the scene fog stays and the albedo is full.
+## By day and at sunset the shore carries its own haze (scene fog off: the fog painted the sunset hill the sky colour and the houses floated); at night the dark scene fog stays.
 func test_fog_and_albedo_follow_the_hour() -> void:
 	for tod: String in ["day", "sunset", "night"]:
 		var race := FakeRace.new()
@@ -60,12 +60,38 @@ func test_fog_and_albedo_follow_the_hour() -> void:
 		await frames(2)
 		var hills: MeshInstance3D = shore.get_node("FarHills") as MeshInstance3D
 		var mat: StandardMaterial3D = hills.material_override as StandardMaterial3D
-		check(mat.disable_fog == (tod == "day"), "%s: terrain fog switch" % tod)
+		check(mat.disable_fog == (tod != "night"), "%s: terrain fog switch" % tod)
 		check_range(mat.albedo_color.r, float(BogazShore.ALBEDO_BY_TOD[tod]) - 0.001, float(BogazShore.ALBEDO_BY_TOD[tod]) + 0.001, "%s: terrain albedo scale" % tod)
 		var houses: GeometryInstance3D = shore.get_node("FarHouses") as GeometryInstance3D
 		var code: String = ((houses.material_override as ShaderMaterial).shader as Shader).code
-		check(code.contains("render_mode fog_disabled;") == (tod == "day"), "%s: house shader fog mode" % tod)
+		check(code.contains("render_mode fog_disabled;") == (tod != "night"), "%s: house shader fog mode" % tod)
 		race.free()
+
+
+## The houses stand on the hill: every body reaches below the terrain surface at its centre (sunk, no gap) and rises above it
+## (a visible storey), and a roof sits on its body's top. Boxes keep flat face normals (smoothed corners shaded them like cylinders).
+func test_houses_sit_on_the_terrain_with_flat_faces() -> void:
+	var shore := BogazShore.new()
+	add(shore)
+	await frames(2)
+	var bad: int = 0
+	for h: Dictionary in shore.placed:
+		var at: Vector3 = h.at
+		var g: float = shore.height_at(at.x, at.z)
+		if float(h.body_y) > g - 1.9 or g - float(h.body_y) > 60.0 or float(h.body_top) < g + 3.0 or absf(float(h.roof_y) - float(h.body_top)) > 0.01:
+			bad += 1
+	check(shore.placed.size() > 800 and bad == 0, "%d of %d houses float above, sink far under the terrain or have a roof off the body top" % [bad, shore.placed.size()])
+	var norms: PackedVector3Array = (shore._box_mesh().surface_get_arrays(0) as Array)[Mesh.ARRAY_NORMAL]
+	var uniq: Dictionary = {}
+	for n3: Vector3 in norms:
+		uniq[Vector3i((n3 * 100.0).round())] = true
+	check(uniq.size() == 6, "box mesh has 6 flat face normals, got %d" % uniq.size())
+	var gnorms: PackedVector3Array = (shore._gable_mesh().surface_get_arrays(0) as Array)[Mesh.ARRAY_NORMAL]
+	var guniq: Dictionary = {}
+	for n3: Vector3 in gnorms:
+		guniq[Vector3i((n3 * 100.0).round())] = true
+	check(guniq.size() == 4, "gable mesh has 4 flat face normals (2 slopes, 2 ends, no base), got %d" % guniq.size())
+	shore.free()
 
 
 func test_unit_meshes_face_outward() -> void:
