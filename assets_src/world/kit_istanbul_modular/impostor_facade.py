@@ -25,7 +25,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from specs_modular import FH, SHOPS, SPECS  # noqa: E402
+from specs_modular import FH, NO_AWNING, ROLLER, SHOPS, SPECS, shop_top  # noqa: E402
 
 SIZE = 1024                    # atlas edge; a quadrant is SIZE / 2 (was 512 / 256: a 13 m facade got 20 px a metre)
 SEED = 20261201                # build_modular.SEED
@@ -197,9 +197,10 @@ def bay(f, rng, cu, w, z0, h, wall, trim, p_lit):
     f.fill(u0, u1, z0 - f.min_px_v(0.2), z0, wall * 0.5)
 
 
-def frame(f, rng, zs, ze, base_top, wall, trim, edge_pier, mats):
-    """Concrete frame and finish shared by every face: slab bands, party columns, cornice, plinth, grime."""
-    conc = rgb("#A9A59C")
+def frame(f, rng, zs, ze, base_top, wall, trim, edge_pier, mats, stone=False):
+    """Concrete frame and finish shared by every face: slab bands, party columns, cornice, plinth, grime.
+    Stone families: the bands and piers are the trim stone (string courses and quoins)."""
+    conc = trim * 1.02 if stone else rgb("#A9A59C")
     for z in zs[1:]:
         f.fill(0.0, f.W, z - 0.2, z + 0.1, conc)
         f.fill(0.0, f.W, z + 0.1 - f.min_px_v(0.03), z + 0.1, conc * 1.12)          # lit top of the slab edge
@@ -228,11 +229,11 @@ def front(sp, rng, mats, q):
         for k in range(N):
             cu = PIER + (k + 0.5) * bw
             st = row[k % len(row)]
-            if st == "g":
-                window(f, rng, cu - 0.62, cu + 0.62, z0 + 0.12, z0 + 2.45, wall, trim, 0.0)
+            if st in ("g", "w"):
+                window(f, rng, cu - 0.62, cu + 0.62, z0 + 0.12, z0 + 2.45, wall, trim, 0.0 if st == "g" else 0.35)
             elif st == ".":
                 window(f, rng, cu - 0.55, cu + 0.55, z0 + 0.5, z0 + 2.4, wall, trim, 0.35)
-    frame(f, rng, zs, ze, GH, wall, trim, PIER, mats)
+    frame(f, rng, zs, ze, GH, wall, trim, PIER, mats, sp.get("stone", False))
     # ground floor: lobby door, shops with fascia band and awning
     lw = 1.5
     lobby_u = {"L": PIER + 0.2, "R": W - PIER - 0.2 - lw, "C": 0.5 * (W - lw)}[sp["lobby"]]
@@ -253,8 +254,8 @@ def front(sp, rng, mats, q):
             continue
         kind = sp["shop"][si]
         cfg = SHOPS.get(kind, SHOPS["mixed"])
-        sh_top = 3.05 if kind != "shato" else 2.95
-        v0 = 0.15 if cfg[1] else 0.55
+        sh_top = shop_top(kind, GH)
+        v0 = 0.02 if kind in ROLLER else (0.15 if cfg[1] else (0.35 if kind in ("boutique", "otel") else 0.55))
         a0, c0 = a + 0.15, c - 0.15
         f.fill(a0, c0, v0, sh_top, rgb("#151B20"))                                  # dark shop glass
         interior = rng.random()
@@ -264,7 +265,15 @@ def front(sp, rng, mats, q):
             f.fill(uu, uu + 0.32, v0 + 0.3, v0 + 0.3 + rng.uniform(0.5, 1.6), col)
         f.emit(a0, c0, v0, sh_top, WARM * 0.75)
         f.fill(a0, c0, sh_top - f.min_px_v(0.1), sh_top, wall * 0.25)
-        if cfg[1]:                                                                  # roll-down shutter, half down
+        if kind in ROLLER:                                                          # workshop roller door
+            rb = ROLLER[kind]
+            col = tint(cfg[0][0], mats)
+            f.fill(a0, c0, rb, sh_top, col)
+            k = rb
+            while k < sh_top:
+                f.fill(a0, c0, k, k + f.min_px_v(0.03), col * 0.6)
+                k += 0.15
+        elif cfg[1]:                                                                # roll-down shutter, half down
             f.fill(a0, c0, 1.6, sh_top, rgb("#8A8C8E"))
             k = 1.6
             while k < sh_top:
@@ -273,7 +282,7 @@ def front(sp, rng, mats, q):
         f.fill(a - 0.1, c + 0.1, sh_top + 0.12, GH - 0.3, rgb("#2A2B2F"))           # fascia band (sign board sits here)
         f.fill(a - 0.12, a, 0.0, GH - 0.3, trim)                                    # pilasters
         f.fill(c, c + 0.12, 0.0, GH - 0.3, trim * 0.85)
-        if kind != "shato":                                                         # awning, striped
+        if kind not in NO_AWNING:                                                   # awning, striped
             c1, c2 = tint(cfg[0][0], mats), tint(cfg[0][1], mats)
             y = 2.45
             stripes = max(4, int((c - a) / 0.35))
@@ -293,6 +302,9 @@ def front(sp, rng, mats, q):
                 open_balcony(f, rng, cu - bw / 2 + 0.25, cu + bw / 2 - 0.25, z0, wall, trim, 0.35)
             elif st == "b":
                 bay(f, rng, cu, min(2.3, bw - 0.8), z0 + 0.12, FH - 0.3, wall, trim, 0.4)
+            elif st == "w":                                                         # French balcony rail and sill
+                f.fill(cu - 0.82, cu + 0.82, z0 + 1.08, z0 + 1.08 + f.min_px_v(0.05), rgb("#2B2C2E"))
+                f.fill(cu - 0.82, cu + 0.82, z0 + 0.0, z0 + 0.12, trim * 1.05)
     for _ in range(sp["ac"]):                                                       # AC condensers
         fl, k = rng.randrange(1, F), rng.randrange(N)
         row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
@@ -323,7 +335,7 @@ def plain(sp, rng, mats, q, Wm, side):
         for k in range(nb):
             cu = (k + 0.5) * bw
             window(f, rng, cu - 0.475, cu + 0.475, z0 + 0.6, z0 + 2.15, wall, trim, 0.3, surround=False)  # head kept clear of the slab band
-    frame(f, rng, zs, ze, 0.9, wall, trim, 0.3, mats)
+    frame(f, rng, zs, ze, 0.9, wall, trim, 0.3, mats, sp.get("stone", False))
     return f
 
 

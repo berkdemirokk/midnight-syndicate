@@ -173,6 +173,169 @@
    "uv": "metres, tiled every uv_tile_m",
    "tint_for_impostor": "#B4812E",
    "licence": "project-owned"
+  },
+  "M_Stone_Ashlar_Sand": {
+   "base_color": "#F7EBD6",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#B9A788",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/sandstone_blocks_08/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/sandstone_blocks_08/normal.jpg",
+    "roughness": "game/assets/textures/cc0/sandstone_blocks_08/roughness.jpg"
+   },
+   "uv_tile_m": 3.0,
+   "source": "Poly Haven cc0 set sandstone_blocks_08"
+  },
+  "M_Stone_Ashlar_Grey": {
+   "base_color": "#D9D6D0",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A19E97",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/sandstone_blocks_08/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/sandstone_blocks_08/normal.jpg",
+    "roughness": "game/assets/textures/cc0/sandstone_blocks_08/roughness.jpg"
+   },
+   "uv_tile_m": 3.0,
+   "source": "Poly Haven cc0 set sandstone_blocks_08"
+  },
+  "M_Stone_Old": {
+   "base_color": "#F2EADC",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A0967F",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/large_sandstone_blocks_01/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/large_sandstone_blocks_01/normal.jpg",
+    "roughness": "game/assets/textures/cc0/large_sandstone_blocks_01/roughness.jpg"
+   },
+   "uv_tile_m": 3.5,
+   "source": "Poly Haven cc0 set large_sandstone_blocks_01"
+  },
+  "M_Stone_Limestone": {
+   "base_color": "#FFF9EE",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#CBC2B0",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/marble_01/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/marble_01/normal.jpg",
+    "roughness": "game/assets/textures/cc0/marble_01/roughness.jpg"
+   },
+   "uv_tile_m": 3.0,
+   "source": "Poly Haven cc0 set marble_01"
+  },
+  "M_Stone_Trim_Pale": {
+   "base_color": "#F6F0E4",
+   "roughness": 0.75,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#C9C1AF",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/beige_wall_001/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/beige_wall_001/normal.jpg",
+    "roughness": "game/assets/textures/cc0/beige_wall_001/roughness.jpg"
+   },
+   "uv_tile_m": 2.0,
+   "source": "Poly Haven cc0 set beige_wall_001"
+  },
+  "M_Brick_Workshop": {
+   "base_color": "#E8E0D2",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#9D9383",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/painted_worn_brick/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/painted_worn_brick/normal.jpg",
+    "roughness": "game/assets/textures/cc0/painted_worn_brick/roughness.jpg"
+   },
+   "uv_tile_m": 2.5,
+   "source": "Poly Haven cc0 set painted_worn_brick"
+  },
+  "M_Brick_Old": {
+   "base_color": "#F4ECE4",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8C604E",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/castle_brick_02_white/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/castle_brick_02_white/normal.jpg",
+    "roughness": "game/assets/textures/cc0/castle_brick_02_white/roughness.jpg"
+   },
+   "uv_tile_m": 2.5,
+   "source": "Poly Haven cc0 set castle_brick_02_white"
+  },
+  "M_Apt_RollerBlue": {
+   "base_color": "#7790A8",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#5B6F82",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron_03/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron_03"
+  },
+  "M_Apt_RollerGrey": {
+   "base_color": "#C0C4C6",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8E9294",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/corrugated_iron_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/corrugated_iron_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/corrugated_iron_03/roughness.jpg"
+   },
+   "uv_tile_m": 1.5,
+   "source": "Poly Haven cc0 set corrugated_iron_03"
+  },
+  "M_Apt_AwningNavy": {
+   "base_color": "#22314E",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#22314E",
+   "licence": "project-owned"
   }
  },
  "notes": "New names only; M_Concrete_*, M_Metal_*, M_WindowAtlas, M_ShopGlass, ... come from the other materials.json files."
