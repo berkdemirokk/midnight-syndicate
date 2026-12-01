@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-12-01T20:38:02"
+    "time": "2026-12-01T22:09:53"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -2473,16 +2473,12 @@
   },
   "test_drift_harbour_autopilot.gd": {
     "test_drift_harbour_runs_without_recovery": {
-      "failures": [
-        "no stuck recovery (stuck=2)",
-        "no reset onto the line (resets=1)",
-        "no teleport (1)"
-      ],
+      "failures": [],
       "metrics": {
-        "drift_harbour_stuck": 2.0,
-        "drift_harbour_teleports": 1.0
+        "drift_harbour_stuck": 0,
+        "drift_harbour_teleports": 0
       },
-      "pass": false
+      "pass": true
     }
   },
   "test_drive_telemetry.gd": {
@@ -2824,7 +2820,7 @@
     "test_event_select_screen": {
       "failures": [],
       "metrics": {
-        "event_select_draw_calls_headless": 0.0
+        "event_select_draw_calls_headless": 0
       },
       "pass": true
     },
