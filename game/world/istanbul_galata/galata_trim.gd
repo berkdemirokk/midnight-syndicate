@@ -15,6 +15,9 @@ const BASIC_RANGE_M: float = 120.0
 const DETAIL_RANGE_M: float = 55.0
 const LOW_BASIC_RANGE_M: float = 70.0
 const SHOP_FRAC: float = 0.22
+const BAY_SHARE: float = 0.1  ## of the upper windows get a projecting timber bay (cumba) on corbels
+const BAY_PAINT: Array[Color] = [Color(0.42, 0.36, 0.27), Color(0.28, 0.36, 0.3), Color(0.5, 0.45, 0.36), Color(0.36, 0.2, 0.16)]
+const GLASS := Color(0.0, 0.0, 0.031)  ## pure blue vertex colour marks window glass for the night shader
 const STONE := Color(0.36, 0.33, 0.28)
 const IRON := Color(0.035, 0.035, 0.04)
 const SHUTTER_COLOURS: Array[Color] = [Color(0.16, 0.27, 0.2), Color(0.3, 0.2, 0.12), Color(0.13, 0.2, 0.3)]
@@ -147,6 +150,12 @@ func _window(basic: SurfaceTool, detail: SurfaceTool, xf: Transform3D, m: Vector
 		return
 	var dark: Color = stone * 0.82
 	box(detail, xf, Vector3(cx, z0 + h + 0.16, 0.14), Vector3(w + 0.5, 0.06, 0.28), dark)  # hood
+	# reveal: the photo shows a flat window, so a dark inner shadow under the lintel and down the lit side fakes the wall thickness
+	var shade: Color = stone * 0.22
+	box(detail, xf, Vector3(cx, z0 + h - 0.07, 0.012), Vector3(w - 0.04, 0.13, 0.012), shade)
+	box(detail, xf, Vector3(cx - w * 0.5 + 0.07, z0 + h * 0.5, 0.012), Vector3(0.12, h - 0.2, 0.012), shade)
+	if z0 > 3.3 and w > 0.8 and rng.randf() < BAY_SHARE:
+		_cumba(detail, xf, cx, z0, w, h, rng)
 	for s: float in [-1.0, 1.0]:
 		box(detail, xf, Vector3(cx + s * (w * 0.5 + 0.045), z0 + h * 0.5, 0.06), Vector3(0.09, h, 0.12), stone)  # jamb
 		box(detail, xf, Vector3(cx + s * (w * 0.5 - 0.06), z0 - 0.15, 0.09), Vector3(0.09, 0.2, 0.15), stone)  # corbel
@@ -164,6 +173,25 @@ func _window(basic: SurfaceTool, detail: SurfaceTool, xf: Transform3D, m: Vector
 			for k: int in range(1, 8):  # louvre slats
 				box(detail, xf, Vector3(mid.x, z0 + h * float(k) / 8.0, mid.z + 0.02), Vector3(pw, 0.03, 0.06), col * 0.7, rot)
 		_count("shutter", 2)
+
+
+## Cumba: a timber bay that leaves the wall on three slanted corbels: painted frame, three glass panes (front and both sides), hipped cap.
+func _cumba(detail: SurfaceTool, xf: Transform3D, cx: float, z0: float, w: float, h: float, rng: RandomNumberGenerator) -> void:
+	var paint: Color = BAY_PAINT[rng.randi() % BAY_PAINT.size()]
+	var bw: float = w + 0.4
+	var d: float = rng.randf_range(0.7, 0.95)
+	var bh: float = h + 0.25
+	var zc: float = z0 + h * 0.5 - 0.02
+	box(detail, xf, Vector3(cx, zc, d), Vector3(bw, bh, 0.07), paint)  # front frame
+	box(detail, xf, Vector3(cx, zc, d + 0.04), Vector3(bw - 0.16, bh - 0.18, 0.02), GLASS)  # front pane
+	for sg: float in [-1.0, 1.0]:
+		box(detail, xf, Vector3(cx + sg * (bw * 0.5 - 0.03), zc, d * 0.5), Vector3(0.07, bh, d), paint)  # side frame
+		box(detail, xf, Vector3(cx + sg * (bw * 0.5 + 0.005), zc, d * 0.5), Vector3(0.02, bh - 0.18, d - 0.14), GLASS)  # side pane
+		box(detail, xf, Vector3(cx + sg * bw * 0.36, z0 - 0.3, d * 0.45), Vector3(0.1, 0.5, d * 0.85), paint * 0.7, Basis(Vector3.RIGHT, 0.55 * -1.0))  # corbel
+	box(detail, xf, Vector3(cx, z0 - 0.1, d * 0.5), Vector3(bw, 0.08, d), paint * 0.85)  # floor
+	box(detail, xf, Vector3(cx, zc + bh * 0.5 + 0.1, d * 0.5 + 0.02), Vector3(bw + 0.2, 0.06, d + 0.2), Color(0.3, 0.12, 0.08), Basis(Vector3.RIGHT, 0.18))  # cap
+	box(detail, xf, Vector3(cx, zc + bh * 0.5 + 0.02, d * 0.5), Vector3(bw, 0.06, d), paint * 0.8)  # eaves board
+	_count("bay")
 
 
 func _balcony(detail: SurfaceTool, xf: Transform3D, m: Vector2, b: Array) -> void:

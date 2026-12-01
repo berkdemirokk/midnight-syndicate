@@ -10,14 +10,14 @@ const HIDES_ASSET: String = "skyline"  ## the flat skyline cards (bridge, far ci
 ## Bridge centre over the strait. z 800: the whole bridge stands far ahead of the coast road (its loop ends at z 330), so no
 ## deck or tower is ever over the road; from the first straight it reads as a high bridge in the distance.
 const CENTRE: Vector3 = Vector3(650.0, 0.0, 800.0)
-const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_lod2.glb"  ## the mosque kit's far LOD (about 600 triangles)
+const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_lod1.glb"  ## the mosque kit's mid LOD (about 5 000 triangles): drum windows, minaret balconies and the arcaded front read at 560 m, the 600 triangle LOD2 was a pale block
 const MOSQUE_AT: Vector3 = Vector3(345.0, 0.0, 570.0)  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
 const MOSQUE_SCALE: float = 2.4  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
 ## Mosque colours per kit surface: [day, night]. Night is floodlit gold, windows warm, no saturated hue.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.88, 0.74, 0.55), Color(0.42, 0.26, 0.12)],
-	"M_Dome": [Color(0.3, 0.45, 0.43), Color(0.30, 0.22, 0.12)],
+	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.42, 0.26, 0.12)],
+	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.30, 0.22, 0.12)],
 	"M_Glass": [Color(0.2, 0.25, 0.3), Color(0.9, 0.55, 0.2)],
 	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
@@ -26,7 +26,7 @@ const DECK_Y: float = 75.0  ## deck top above the sea, m
 const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 600 m)
 const END_X: float = 500.0  ## deck end distance from the centre, m (1 km deck)
 const TOWER_H: float = 130.0  ## tower top above the deck, m
-const TOWER_PANEL_M: float = 8.0  ## height of one tower leg panel
+const TOWER_PANEL_M: float = 12.0  ## height of one tower leg panel
 const LEG_HALF_BASE: float = 3.4  ## tower leg half width at the water, m (the old straight leg was 3.0): tapers to LEG_HALF_TOP
 const LEG_HALF_TOP: float = 2.5
 const FACE_MUL: Array[float] = [1.0, 0.45, 0.7, 0.55]  ## shade of a leg's -X, +X, -Z, +Z faces: the lit side reads against the dark ones
@@ -171,9 +171,25 @@ func _build_bridge() -> void:
 	_box(deck_st, Vector3(CENTRE.x, DECK_Y - 1.5, CENTRE.z), Vector3(END_X, 1.5, 11.0))
 	deck_st.set_color(Color(0.45, 0.45, 0.5))  # underside and cross girders: darker than the deck top
 	_box(deck_st, Vector3(CENTRE.x, DECK_Y - 3.7, CENTRE.z), Vector3(END_X, 0.7, 9.0))
-	for gx: int in range(-int(END_X), int(END_X) + 1, int(GIRDER_STEP_M)):
-		_box(deck_st, Vector3(CENTRE.x + float(gx), DECK_Y - 4.4, CENTRE.z), Vector3(0.35, 2.0, 10.5))
 	_box(steel_st, Vector3(CENTRE.x, DECK_Y - 5.5, CENTRE.z), Vector3(END_X, 2.5, 2.0))
+	# Stiffening truss under each deck edge: a bottom chord with alternating diagonals (the old underside cross girders are gone: the truss carries the look) in 12 m panels, so the deck is a 8 m deep
+	# structure with open bays (the sky shows through), not a thin slab.
+	for sz: float in [-9.5, 9.5]:
+		var z: float = CENTRE.z + sz
+		_bar(steel_st, Vector3(CENTRE.x - END_X, DECK_Y - 8.4, z), Vector3(CENTRE.x + END_X, DECK_Y - 8.4, z), 0.45)
+		for gx: int in range(-int(END_X), int(END_X), int(GIRDER_STEP_M)):
+			var x0: float = CENTRE.x + float(gx)
+			var x1: float = x0 + GIRDER_STEP_M
+			if (gx / int(GIRDER_STEP_M)) % 2 == 0:
+				_bar(steel_st, Vector3(x0, DECK_Y - 3.2, z), Vector3(x1, DECK_Y - 8.4, z), 0.17)
+			else:
+				_bar(steel_st, Vector3(x0, DECK_Y - 8.4, z), Vector3(x1, DECK_Y - 3.2, z), 0.17)
+	for sx: float in [-TOWER_X, TOWER_X]:  # X bracing in the gap between the two tower frames, between the cross beams
+		for k: int in BEAM_YS.size() - 1:
+			var y0: float = DECK_Y + BEAM_YS[k]
+			var y1: float = DECK_Y + BEAM_YS[k + 1]
+			_bar(steel_st, Vector3(CENTRE.x + sx, y0, CENTRE.z - CABLE_Z - 1.0), Vector3(CENTRE.x + sx, y1, CENTRE.z + CABLE_Z + 1.0), 0.35)
+			_bar(steel_st, Vector3(CENTRE.x + sx, y0, CENTRE.z + CABLE_Z + 1.0), Vector3(CENTRE.x + sx, y1, CENTRE.z - CABLE_Z - 1.0), 0.35)
 	for sz: float in [-11.0, 11.0]:  # 4 m box-girder fascia at each deck edge: the deck reads as a structure, not a slab
 		_box(steel_st, Vector3(CENTRE.x, DECK_Y - 2.5, CENTRE.z + sz), Vector3(END_X, 2.0, 0.3))
 	for sz: float in [-11.2, 11.2]:
@@ -301,6 +317,8 @@ func _build_mosque() -> void:
 		var local: Transform3D = xf * (mi as MeshInstance3D).transform
 		for i: int in mesh.get_surface_count():
 			var src: Material = mesh.surface_get_material(i)
+			if src != null and (src.resource_name == "M_Iron" or src.resource_name == "M_Lamp"):
+				continue  # railings and lamp heads are invisible at 560 m and cost 1 500 triangles
 			var pair: Array = MOSQUE_COLOURS.get(src.resource_name if src != null else "", MOSQUE_COLOURS["M_Stone"])
 			var col: Color = (pair[0] as Color).lerp(pair[1], _k)
 			var arrays: Array = mesh.surface_get_arrays(i)
@@ -311,10 +329,11 @@ func _build_mosque() -> void:
 			for k: int in n:
 				var j: int = (idx as PackedInt32Array)[k] if idx != null else k
 				var nw: Vector3 = (local.basis * norms[j]).normalized()
-				var shade: float = lerpf(0.55, 1.0, clampf(nw.dot(key) * 0.5 + 0.5, 0.0, 1.0))
+				var wp: Vector3 = local * verts[j]
+				var shade: float = lerpf(0.34, 1.05, clampf(nw.dot(key) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(0.8, 1.0, clampf((wp.y - MOSQUE_AT.y) / 40.0, 0.0, 1.0))  # key light plus a darker foot: a lit mass, not a flat white card
 				st.set_color(Color(col.r * shade, col.g * shade, col.b * shade))
 				st.set_normal(nw)
-				st.add_vertex(local * verts[j])
+				st.add_vertex(wp)
 	inst.free()
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
