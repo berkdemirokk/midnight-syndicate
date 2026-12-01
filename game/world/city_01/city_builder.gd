@@ -745,6 +745,8 @@ func _emit_prop_meshes(parent: Node3D, file: String, chunk: int, cat: String, xf
 	var street: bool = _is_street_cat(cat)
 	if cat == "furniture":
 		end_m = prop_furniture_end_m
+	elif cat == "tram":
+		end_m = prop_far_end_m  # a few draws per chunk; the Low 75 m cut (measured to the chunk centre) made the whole line vanish
 	elif cat == "bay" or cat == "skyline":
 		end_m = 0.0
 	elif street:

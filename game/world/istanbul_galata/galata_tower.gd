@@ -32,8 +32,9 @@ func setup(track: Track) -> void:
 
 ## The tower as the skyline of the street: only the far LOD, scaled up and set on the line of sight down the race-day
 ## street (the chase view 10 s after GO), so the tower reads over the roofs. The square, trees and lights stay with the
-## real tower on its square. Visible from 0 to SKY_RANGE_M; no lights (the shader's night floodlight is enough).
+## real tower on its square. Visible from SKY_NEAR_M to SKY_RANGE_M; no lights (the shader's night floodlight is enough).
 const SKY_RANGE_M: float = 2600.0
+const SKY_NEAR_M: float = 400.0  ## the copy is hidden nearer than this (the road passes 118 m from it near s 108)
 
 
 func setup_skyline(at: Vector3, yaw: float, tower_scale: float) -> void:
@@ -42,7 +43,7 @@ func setup_skyline(at: Vector3, yaw: float, tower_scale: float) -> void:
 	add_child(root)
 	for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
 		_style(mi as MeshInstance3D, 2)
-		(mi as MeshInstance3D).visibility_range_begin = 0.0
+		(mi as MeshInstance3D).visibility_range_begin = SKY_NEAR_M  # hidden when close: the far LOD at 2.2x is only for the distance
 		(mi as MeshInstance3D).visibility_range_end = SKY_RANGE_M
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_night(_night)

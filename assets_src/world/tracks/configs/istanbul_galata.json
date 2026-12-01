@@ -418,8 +418,9 @@
       "asset": "tram_rail_segment",
       "cps": [
         5,
-        9
+        13
       ],
+      "pole_clear_m": 1.4,
       "u": 2.3,
       "step_m": 12.0
     },

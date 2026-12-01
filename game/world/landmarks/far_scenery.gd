@@ -16,12 +16,12 @@ const MOSQUE_SCALE: float = 2.4  ## the hall is 20 m wide: a 48 m hall with mina
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
 ## Mosque colours per kit surface: [day, night]. Night is floodlit gold, windows warm, no saturated hue.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.88, 0.74, 0.55), Color(0.9, 0.62, 0.34)],
-	"M_Dome": [Color(0.3, 0.45, 0.43), Color(0.5, 0.4, 0.28)],
-	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.5, 0.95, 0.45)],
-	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.7, 1.25, 0.7)],
+	"M_Stone": [Color(0.88, 0.74, 0.55), Color(0.42, 0.26, 0.12)],
+	"M_Dome": [Color(0.3, 0.45, 0.43), Color(0.30, 0.22, 0.12)],
+	"M_Glass": [Color(0.2, 0.25, 0.3), Color(0.9, 0.55, 0.2)],
+	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
-	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.45, 0.38, 0.3)]}
+	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.25, 0.19, 0.12)]}
 const DECK_Y: float = 75.0  ## deck top above the sea, m
 const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 600 m)
 const END_X: float = 500.0  ## deck end distance from the centre, m (1 km deck)
