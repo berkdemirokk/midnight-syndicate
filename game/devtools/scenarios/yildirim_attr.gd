@@ -2,7 +2,8 @@ extends "res://devtools/capture_scenario.gd"
 ## GPU primitive attribution for the Yildirim Loop (needs a window, not headless): the tod_tracks chase frame (5 rivals,
 ## --at seconds after GO, default 10), then the tree is paused and every group of the track and every car is hidden in
 ## turn; the drop in the viewport's primitive count (all passes, shadows included) is that group's share. No shots.
-## Options: --tod=day|sunset|night, --at=<s>.
+## Options: --tod=day|sunset|night, --at=<s>, --street [--hold=<frame>] (the gate street shot, attributed at that frame),
+## --launch (chase view, max primitives per 0.25 s for --at seconds after GO, then attribution), --track=<res path>.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
@@ -25,6 +26,9 @@ func run() -> void:
 	cfg.opponent_count = 5
 	cfg.rival_mix = true
 	cfg.track_scene = TRACK
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--track="):  # --track=res://world/.../x.tscn: the same launch sweep on another track, for comparison
+			cfg.track_scene = a.trim_prefix("--track=")
 	cfg.car_scene = CAR_SCENE
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod
@@ -52,21 +56,40 @@ func run() -> void:
 		var eye: Vector3 = at + fwd * 8.0 + right * 1.0 + Vector3.UP * 0.9
 		cam.global_transform = Transform3D(Basis.looking_at(fwd * 52.0 + right * 8.0 + Vector3.UP * 4.1, Vector3.UP), eye)
 		cam.make_current()
-		for i: int in 90:
+		var hold: int = 89  # --hold=<n>: attribute at street frame n (the spike sat 20-32 frames after the camera jump)
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--hold="):
+				hold = int(a.trim_prefix("--hold="))
+		for i: int in hold + 1:
 			await cap.wait_frames(1)
 			print("FRAME %d prims=%d draws=%d" % [i, _prims(), _draws()])
-		at_s = 0.0
-	var go: Array[int] = [0]
-	race.race.race_started.connect(func() -> void: go[0] = Time.get_ticks_msec())
-	var waited: float = 0.0
-	while go[0] == 0 and waited < 30.0:
-		await cap.wait_seconds(0.1)
-		waited += 0.1
-	await cap.wait_seconds(at_s)
+	else:
+		var go: Array[int] = [0]
+		race.race.race_started.connect(func() -> void: go[0] = Time.get_ticks_msec())
+		var waited: float = 0.0
+		while go[0] == 0 and waited < 30.0:
+			await cap.wait_seconds(0.1)
+			waited += 0.1
+		if "--launch" in OS.get_cmdline_user_args():  # --launch: the chase view through the start, max primitives per 0.25 s window
+			var t0: int = Time.get_ticks_msec()
+			var peak: Array[int] = [0, 0]
+			var slot: int = 0
+			while Time.get_ticks_msec() - t0 < int(at_s * 1000.0):
+				await cap.wait_frames(1)
+				var s: int = (Time.get_ticks_msec() - t0) / 250
+				if s != slot:
+					print("LAUNCH t=%.2f max_prims=%d max_draws=%d" % [slot * 0.25, peak[0], peak[1]])
+					peak = [0, 0]
+					slot = s
+				peak = [maxi(peak[0], _prims()), maxi(peak[1], _draws())]
+		else:
+			await cap.wait_seconds(at_s)
 	tree.paused = true
 	await cap.wait_frames(10)
 	var base: int = _prims()
 	print("ATTR %s %s total=%d draws=%d" % [tod, Settings.get_preset_id(), base, _draws()])
+	for vp: Node in tree.root.find_children("*", "SubViewport", true, false):
+		print("ATTR  subviewport %s update=%d size=%s" % [vp.get_path(), (vp as SubViewport).render_target_update_mode, (vp as SubViewport).size])
 	var groups: Array = []
 	var geo: Node = race.track.find_child("Geometry", true, false)
 	for c: Node in geo.get_children():
@@ -89,7 +112,13 @@ func run() -> void:
 		if c != geo and c is Node3D:
 			groups.append(["track/" + String(c.name), [c]])
 	for car: Node in race.cars:
-		groups.append(["car/%s dist=%.0f" % [car.name, car.global_position.distance_to(tree.root.get_camera_3d().global_position)], [car]])
+		var dist: float = car.global_position.distance_to(tree.root.get_camera_3d().global_position)
+		groups.append(["car/%s dist=%.0f" % [car.name, dist], [car]])
+		if dist < 30.0:  # a car next to the camera: which of its meshes (LOD, mirror copy, shadow proxy, lamps) carry the cost
+			for n: Node in car.find_children("*", "GeometryInstance3D", true, false):
+				var gi: GeometryInstance3D = n as GeometryInstance3D
+				if gi.is_visible_in_tree():
+					groups.append(["  car/%s/%s layers=%d shadow=%d range=%.0f-%.0f" % [car.name, car.get_path_to(gi), gi.layers, gi.cast_shadow, gi.visibility_range_begin, gi.visibility_range_end], [gi]])
 	for c: Node in race.get_children():
 		if c != race.track and not (c is RigidBody3D and race.cars.has(c)) and c is Node3D:
 			groups.append(["race/" + String(c.name), [c]])
@@ -115,6 +144,16 @@ func run() -> void:
 		await cap.wait_frames(4)
 		print("ATTR  %8d  sun shadow pass" % (base - _prims()))
 		sun.shadow_enabled = true
+	# every other shadowed light (night lamps, headlights): each is extra depth passes over the scene in the Mobile renderer
+	for l: Node in tree.root.find_children("*", "Light3D", true, false):
+		var lt: Light3D = l as Light3D
+		if lt == sun or not lt.shadow_enabled or not lt.is_visible_in_tree():
+			continue
+		lt.shadow_enabled = false
+		await cap.wait_frames(4)
+		print("ATTR  %8d  shadow %s %s energy=%.1f" % [base - _prims(), lt.get_class(), lt.get_path(), lt.light_energy])
+		lt.shadow_enabled = true
+		await cap.wait_frames(2)
 	tree.paused = false
 	race.queue_free()
 	await cap.wait_frames(5)

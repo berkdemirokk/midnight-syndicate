@@ -89,5 +89,2752 @@
   "yildirim_night_street_low reached 230,451 (and 231,757 in a first run): the 60-frame max of a transient. A per-frame trace of the same shot (devtools/scenarios/yildirim_attr.gd --street, night, Low) reads about 90k for 16 frames after the free-camera cut, 230-234k for frames 20 to 35, then 158k and 128k steady. The other 18 night Low frames are 14k to 160k. Not hidden and not re-measured with a longer settle: the reported number is the harness number.",
   "Prims are dominated by the cars: in the tod_tracks Low frame the six cars are 132k to 157k of about 210k (GPU attribution, yildirim_attr.gd, hiding one group at a time); the player car alone is 89k at 5 m. Car LODs are shared and were not changed.",
   "Before this stage (same scenarios, previous build): tod_tracks Low 243,723 / 242,843 / 265,774; gate Low worst 228,254 (day street); gate High worst 438,387 (night gameplay)."
- ]
+ ],
+ "night_spike_investigation_2026_12_01": {
+  "build": "024b4157 game content unchanged (only devtools/scenarios/yildirim_attr.gd gained --hold, --launch, --track, per-car mesh and shadowed-light attribution)",
+  "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer, 1920x1080, uncapped frame rate; desktop numbers, NOT iPhone",
+  "gate_frames_3_runs": {
+   "yildirim_day_balkan_run": {
+    "prims": {
+     "min": 148162,
+     "median": 148162,
+     "max": 148162,
+     "runs": [
+      148162,
+      148162,
+      148162
+     ]
+    },
+    "draws": {
+     "min": 202,
+     "median": 202,
+     "max": 202,
+     "runs": [
+      202,
+      202,
+      202
+     ]
+    }
+   },
+   "yildirim_day_balkan_run_low": {
+    "prims": {
+     "min": 36410,
+     "median": 36410,
+     "max": 36410,
+     "runs": [
+      36410,
+      36410,
+      36410
+     ]
+    },
+    "draws": {
+     "min": 117,
+     "median": 117,
+     "max": 117,
+     "runs": [
+      117,
+      117,
+      117
+     ]
+    }
+   },
+   "yildirim_day_balkan_sweep": {
+    "prims": {
+     "min": 132091,
+     "median": 132091,
+     "max": 132091,
+     "runs": [
+      132091,
+      132091,
+      132091
+     ]
+    },
+    "draws": {
+     "min": 213,
+     "median": 213,
+     "max": 213,
+     "runs": [
+      213,
+      213,
+      213
+     ]
+    }
+   },
+   "yildirim_day_balkan_sweep_low": {
+    "prims": {
+     "min": 34010,
+     "median": 34010,
+     "max": 34010,
+     "runs": [
+      34010,
+      34010,
+      34010
+     ]
+    },
+    "draws": {
+     "min": 114,
+     "median": 114,
+     "max": 114,
+     "runs": [
+      114,
+      114,
+      114
+     ]
+    }
+   },
+   "yildirim_day_basgil_corner": {
+    "prims": {
+     "min": 140800,
+     "median": 140800,
+     "max": 140800,
+     "runs": [
+      140800,
+      140800,
+      140800
+     ]
+    },
+    "draws": {
+     "min": 124,
+     "median": 124,
+     "max": 124,
+     "runs": [
+      124,
+      124,
+      124
+     ]
+    }
+   },
+   "yildirim_day_basgil_corner_low": {
+    "prims": {
+     "min": 38644,
+     "median": 38644,
+     "max": 38644,
+     "runs": [
+      38644,
+      38644,
+      38644
+     ]
+    },
+    "draws": {
+     "min": 72,
+     "median": 72,
+     "max": 72,
+     "runs": [
+      72,
+      72,
+      72
+     ]
+    }
+   },
+   "yildirim_day_gameplay": {
+    "prims": {
+     "min": 324552,
+     "median": 325652,
+     "max": 336312,
+     "runs": [
+      336312,
+      325652,
+      324552
+     ]
+    },
+    "draws": {
+     "min": 275,
+     "median": 275,
+     "max": 287,
+     "runs": [
+      287,
+      275,
+      275
+     ]
+    }
+   },
+   "yildirim_day_gameplay_low": {
+    "prims": {
+     "min": 151425,
+     "median": 153242,
+     "max": 153270,
+     "runs": [
+      153242,
+      153270,
+      151425
+     ]
+    },
+    "draws": {
+     "min": 175,
+     "median": 178,
+     "max": 181,
+     "runs": [
+      178,
+      181,
+      175
+     ]
+    }
+   },
+   "yildirim_day_grid": {
+    "prims": {
+     "min": 326047,
+     "median": 328096,
+     "max": 340222,
+     "runs": [
+      326047,
+      328096,
+      340222
+     ]
+    },
+    "draws": {
+     "min": 292,
+     "median": 296,
+     "max": 302,
+     "runs": [
+      292,
+      296,
+      302
+     ]
+    }
+   },
+   "yildirim_day_grid_low": {
+    "prims": {
+     "min": 154974,
+     "median": 156268,
+     "max": 159396,
+     "runs": [
+      159396,
+      154974,
+      156268
+     ]
+    },
+    "draws": {
+     "min": 175,
+     "median": 185,
+     "max": 190,
+     "runs": [
+      190,
+      185,
+      175
+     ]
+    }
+   },
+   "yildirim_day_hairpin": {
+    "prims": {
+     "min": 100550,
+     "median": 100550,
+     "max": 100550,
+     "runs": [
+      100550,
+      100550,
+      100550
+     ]
+    },
+    "draws": {
+     "min": 162,
+     "median": 162,
+     "max": 162,
+     "runs": [
+      162,
+      162,
+      162
+     ]
+    }
+   },
+   "yildirim_day_hairpin_low": {
+    "prims": {
+     "min": 48751,
+     "median": 48751,
+     "max": 48751,
+     "runs": [
+      48751,
+      48751,
+      48751
+     ]
+    },
+    "draws": {
+     "min": 95,
+     "median": 95,
+     "max": 95,
+     "runs": [
+      95,
+      95,
+      95
+     ]
+    }
+   },
+   "yildirim_day_millet_climb": {
+    "prims": {
+     "min": 194150,
+     "median": 194150,
+     "max": 194150,
+     "runs": [
+      194150,
+      194150,
+      194150
+     ]
+    },
+    "draws": {
+     "min": 346,
+     "median": 346,
+     "max": 346,
+     "runs": [
+      346,
+      346,
+      346
+     ]
+    }
+   },
+   "yildirim_day_millet_climb_low": {
+    "prims": {
+     "min": 77894,
+     "median": 77894,
+     "max": 77894,
+     "runs": [
+      77894,
+      77894,
+      77894
+     ]
+    },
+    "draws": {
+     "min": 220,
+     "median": 220,
+     "max": 220,
+     "runs": [
+      220,
+      220,
+      220
+     ]
+    }
+   },
+   "yildirim_day_millet_descent": {
+    "prims": {
+     "min": 151864,
+     "median": 151864,
+     "max": 151864,
+     "runs": [
+      151864,
+      151864,
+      151864
+     ]
+    },
+    "draws": {
+     "min": 224,
+     "median": 224,
+     "max": 224,
+     "runs": [
+      224,
+      224,
+      224
+     ]
+    }
+   },
+   "yildirim_day_millet_descent_low": {
+    "prims": {
+     "min": 50764,
+     "median": 50764,
+     "max": 50764,
+     "runs": [
+      50764,
+      50764,
+      50764
+     ]
+    },
+    "draws": {
+     "min": 117,
+     "median": 117,
+     "max": 117,
+     "runs": [
+      117,
+      117,
+      117
+     ]
+    }
+   },
+   "yildirim_day_millet_peak": {
+    "prims": {
+     "min": 153054,
+     "median": 153054,
+     "max": 153394,
+     "runs": [
+      153054,
+      153054,
+      153394
+     ]
+    },
+    "draws": {
+     "min": 233,
+     "median": 233,
+     "max": 235,
+     "runs": [
+      233,
+      233,
+      235
+     ]
+    }
+   },
+   "yildirim_day_millet_peak_low": {
+    "prims": {
+     "min": 64447,
+     "median": 64479,
+     "max": 64569,
+     "runs": [
+      64569,
+      64479,
+      64447
+     ]
+    },
+    "draws": {
+     "min": 164,
+     "median": 165,
+     "max": 166,
+     "runs": [
+      166,
+      165,
+      164
+     ]
+    }
+   },
+   "yildirim_day_sadullah_approach": {
+    "prims": {
+     "min": 109860,
+     "median": 109860,
+     "max": 109860,
+     "runs": [
+      109860,
+      109860,
+      109860
+     ]
+    },
+    "draws": {
+     "min": 219,
+     "median": 219,
+     "max": 219,
+     "runs": [
+      219,
+      219,
+      219
+     ]
+    }
+   },
+   "yildirim_day_sadullah_approach_low": {
+    "prims": {
+     "min": 48813,
+     "median": 48813,
+     "max": 48813,
+     "runs": [
+      48813,
+      48813,
+      48813
+     ]
+    },
+    "draws": {
+     "min": 114,
+     "median": 114,
+     "max": 114,
+     "runs": [
+      114,
+      114,
+      114
+     ]
+    }
+   },
+   "yildirim_day_shato_close": {
+    "prims": {
+     "min": 76347,
+     "median": 76347,
+     "max": 76347,
+     "runs": [
+      76347,
+      76347,
+      76347
+     ]
+    },
+    "draws": {
+     "min": 87,
+     "median": 87,
+     "max": 87,
+     "runs": [
+      87,
+      87,
+      87
+     ]
+    }
+   },
+   "yildirim_day_shato_close_low": {
+    "prims": {
+     "min": 16553,
+     "median": 16553,
+     "max": 16553,
+     "runs": [
+      16553,
+      16553,
+      16553
+     ]
+    },
+    "draws": {
+     "min": 56,
+     "median": 56,
+     "max": 56,
+     "runs": [
+      56,
+      56,
+      56
+     ]
+    }
+   },
+   "yildirim_day_shato_racecam_12": {
+    "prims": {
+     "min": 110507,
+     "median": 110507,
+     "max": 110507,
+     "runs": [
+      110507,
+      110507,
+      110507
+     ]
+    },
+    "draws": {
+     "min": 240,
+     "median": 240,
+     "max": 240,
+     "runs": [
+      240,
+      240,
+      240
+     ]
+    }
+   },
+   "yildirim_day_shato_racecam_12_low": {
+    "prims": {
+     "min": 26648,
+     "median": 26648,
+     "max": 26648,
+     "runs": [
+      26648,
+      26648,
+      26648
+     ]
+    },
+    "draws": {
+     "min": 95,
+     "median": 95,
+     "max": 95,
+     "runs": [
+      95,
+      95,
+      95
+     ]
+    }
+   },
+   "yildirim_day_shato_racecam_25": {
+    "prims": {
+     "min": 137581,
+     "median": 137581,
+     "max": 137581,
+     "runs": [
+      137581,
+      137581,
+      137581
+     ]
+    },
+    "draws": {
+     "min": 226,
+     "median": 226,
+     "max": 226,
+     "runs": [
+      226,
+      226,
+      226
+     ]
+    }
+   },
+   "yildirim_day_shato_racecam_25_low": {
+    "prims": {
+     "min": 28115,
+     "median": 28115,
+     "max": 28115,
+     "runs": [
+      28115,
+      28115,
+      28115
+     ]
+    },
+    "draws": {
+     "min": 105,
+     "median": 105,
+     "max": 105,
+     "runs": [
+      105,
+      105,
+      105
+     ]
+    }
+   },
+   "yildirim_day_shato_racecam_45": {
+    "prims": {
+     "min": 162348,
+     "median": 162348,
+     "max": 162348,
+     "runs": [
+      162348,
+      162348,
+      162348
+     ]
+    },
+    "draws": {
+     "min": 223,
+     "median": 223,
+     "max": 223,
+     "runs": [
+      223,
+      223,
+      223
+     ]
+    }
+   },
+   "yildirim_day_shato_racecam_45_low": {
+    "prims": {
+     "min": 29281,
+     "median": 29281,
+     "max": 29281,
+     "runs": [
+      29281,
+      29281,
+      29281
+     ]
+    },
+    "draws": {
+     "min": 107,
+     "median": 107,
+     "max": 107,
+     "runs": [
+      107,
+      107,
+      107
+     ]
+    }
+   },
+   "yildirim_day_sign_blade_back": {
+    "prims": {
+     "min": 97333,
+     "median": 97333,
+     "max": 97333,
+     "runs": [
+      97333,
+      97333,
+      97333
+     ]
+    },
+    "draws": {
+     "min": 172,
+     "median": 172,
+     "max": 172,
+     "runs": [
+      172,
+      172,
+      172
+     ]
+    }
+   },
+   "yildirim_day_sign_blade_back_low": {
+    "prims": {
+     "min": 31094,
+     "median": 31094,
+     "max": 31094,
+     "runs": [
+      31094,
+      31094,
+      31094
+     ]
+    },
+    "draws": {
+     "min": 97,
+     "median": 97,
+     "max": 97,
+     "runs": [
+      97,
+      97,
+      97
+     ]
+    }
+   },
+   "yildirim_day_sign_blade_front": {
+    "prims": {
+     "min": 87068,
+     "median": 89922,
+     "max": 90233,
+     "runs": [
+      90233,
+      89922,
+      87068
+     ]
+    },
+    "draws": {
+     "min": 191,
+     "median": 196,
+     "max": 200,
+     "runs": [
+      200,
+      196,
+      191
+     ]
+    }
+   },
+   "yildirim_day_sign_blade_front_low": {
+    "prims": {
+     "min": 34468,
+     "median": 34468,
+     "max": 34468,
+     "runs": [
+      34468,
+      34468,
+      34468
+     ]
+    },
+    "draws": {
+     "min": 96,
+     "median": 96,
+     "max": 96,
+     "runs": [
+      96,
+      96,
+      96
+     ]
+    }
+   },
+   "yildirim_day_sign_box_14m": {
+    "prims": {
+     "min": 118808,
+     "median": 118808,
+     "max": 118808,
+     "runs": [
+      118808,
+      118808,
+      118808
+     ]
+    },
+    "draws": {
+     "min": 145,
+     "median": 145,
+     "max": 145,
+     "runs": [
+      145,
+      145,
+      145
+     ]
+    }
+   },
+   "yildirim_day_sign_box_14m_low": {
+    "prims": {
+     "min": 23271,
+     "median": 23271,
+     "max": 23271,
+     "runs": [
+      23271,
+      23271,
+      23271
+     ]
+    },
+    "draws": {
+     "min": 77,
+     "median": 77,
+     "max": 77,
+     "runs": [
+      77,
+      77,
+      77
+     ]
+    }
+   },
+   "yildirim_day_start_straight": {
+    "prims": {
+     "min": 184143,
+     "median": 184407,
+     "max": 184527,
+     "runs": [
+      184527,
+      184407,
+      184143
+     ]
+    },
+    "draws": {
+     "min": 283,
+     "median": 286,
+     "max": 287,
+     "runs": [
+      287,
+      286,
+      283
+     ]
+    }
+   },
+   "yildirim_day_start_straight_low": {
+    "prims": {
+     "min": 64806,
+     "median": 64806,
+     "max": 64806,
+     "runs": [
+      64806,
+      64806,
+      64806
+     ]
+    },
+    "draws": {
+     "min": 178,
+     "median": 178,
+     "max": 178,
+     "runs": [
+      178,
+      178,
+      178
+     ]
+    }
+   },
+   "yildirim_day_street": {
+    "prims": {
+     "min": 335313,
+     "median": 335322,
+     "max": 353286,
+     "runs": [
+      335313,
+      335322,
+      353286
+     ]
+    },
+    "draws": {
+     "min": 239,
+     "median": 244,
+     "max": 245,
+     "runs": [
+      244,
+      239,
+      245
+     ]
+    }
+   },
+   "yildirim_day_street_low": {
+    "prims": {
+     "min": 233327,
+     "median": 237717,
+     "max": 238108,
+     "runs": [
+      238108,
+      237717,
+      233327
+     ]
+    },
+    "draws": {
+     "min": 151,
+     "median": 163,
+     "max": 170,
+     "runs": [
+      170,
+      163,
+      151
+     ]
+    }
+   },
+   "yildirim_night_balkan_run": {
+    "prims": {
+     "min": 118350,
+     "median": 119698,
+     "max": 119698,
+     "runs": [
+      119698,
+      118350,
+      119698
+     ]
+    },
+    "draws": {
+     "min": 228,
+     "median": 228,
+     "max": 228,
+     "runs": [
+      228,
+      228,
+      228
+     ]
+    }
+   },
+   "yildirim_night_balkan_run_low": {
+    "prims": {
+     "min": 34190,
+     "median": 34190,
+     "max": 34190,
+     "runs": [
+      34190,
+      34190,
+      34190
+     ]
+    },
+    "draws": {
+     "min": 116,
+     "median": 116,
+     "max": 116,
+     "runs": [
+      116,
+      116,
+      116
+     ]
+    }
+   },
+   "yildirim_night_balkan_sweep": {
+    "prims": {
+     "min": 108112,
+     "median": 108112,
+     "max": 108112,
+     "runs": [
+      108112,
+      108112,
+      108112
+     ]
+    },
+    "draws": {
+     "min": 229,
+     "median": 229,
+     "max": 229,
+     "runs": [
+      229,
+      229,
+      229
+     ]
+    }
+   },
+   "yildirim_night_balkan_sweep_low": {
+    "prims": {
+     "min": 31790,
+     "median": 31790,
+     "max": 31790,
+     "runs": [
+      31790,
+      31790,
+      31790
+     ]
+    },
+    "draws": {
+     "min": 113,
+     "median": 113,
+     "max": 113,
+     "runs": [
+      113,
+      113,
+      113
+     ]
+    }
+   },
+   "yildirim_night_basgil_corner": {
+    "prims": {
+     "min": 112790,
+     "median": 112790,
+     "max": 112790,
+     "runs": [
+      112790,
+      112790,
+      112790
+     ]
+    },
+    "draws": {
+     "min": 142,
+     "median": 142,
+     "max": 142,
+     "runs": [
+      142,
+      142,
+      142
+     ]
+    }
+   },
+   "yildirim_night_basgil_corner_low": {
+    "prims": {
+     "min": 36424,
+     "median": 36424,
+     "max": 36424,
+     "runs": [
+      36424,
+      36424,
+      36424
+     ]
+    },
+    "draws": {
+     "min": 71,
+     "median": 71,
+     "max": 71,
+     "runs": [
+      71,
+      71,
+      71
+     ]
+    }
+   },
+   "yildirim_night_gameplay": {
+    "prims": {
+     "min": 327394,
+     "median": 329530,
+     "max": 343214,
+     "runs": [
+      343214,
+      327394,
+      329530
+     ]
+    },
+    "draws": {
+     "min": 329,
+     "median": 332,
+     "max": 338,
+     "runs": [
+      329,
+      338,
+      332
+     ]
+    }
+   },
+   "yildirim_night_gameplay_low": {
+    "prims": {
+     "min": 148864,
+     "median": 151072,
+     "max": 173627,
+     "runs": [
+      173627,
+      148864,
+      151072
+     ]
+    },
+    "draws": {
+     "min": 177,
+     "median": 178,
+     "max": 183,
+     "runs": [
+      183,
+      177,
+      178
+     ]
+    }
+   },
+   "yildirim_night_grid": {
+    "prims": {
+     "min": 345728,
+     "median": 345728,
+     "max": 345771,
+     "runs": [
+      345728,
+      345728,
+      345771
+     ]
+    },
+    "draws": {
+     "min": 352,
+     "median": 352,
+     "max": 353,
+     "runs": [
+      352,
+      352,
+      353
+     ]
+    }
+   },
+   "yildirim_night_grid_low": {
+    "prims": {
+     "min": 158188,
+     "median": 158577,
+     "max": 164133,
+     "runs": [
+      158577,
+      164133,
+      158188
+     ]
+    },
+    "draws": {
+     "min": 191,
+     "median": 192,
+     "max": 196,
+     "runs": [
+      192,
+      196,
+      191
+     ]
+    }
+   },
+   "yildirim_night_hairpin": {
+    "prims": {
+     "min": 94878,
+     "median": 94878,
+     "max": 94878,
+     "runs": [
+      94878,
+      94878,
+      94878
+     ]
+    },
+    "draws": {
+     "min": 165,
+     "median": 165,
+     "max": 165,
+     "runs": [
+      165,
+      165,
+      165
+     ]
+    }
+   },
+   "yildirim_night_hairpin_low": {
+    "prims": {
+     "min": 46531,
+     "median": 46531,
+     "max": 46531,
+     "runs": [
+      46531,
+      46531,
+      46531
+     ]
+    },
+    "draws": {
+     "min": 94,
+     "median": 94,
+     "max": 94,
+     "runs": [
+      94,
+      94,
+      94
+     ]
+    }
+   },
+   "yildirim_night_millet_climb": {
+    "prims": {
+     "min": 137077,
+     "median": 137077,
+     "max": 137077,
+     "runs": [
+      137077,
+      137077,
+      137077
+     ]
+    },
+    "draws": {
+     "min": 316,
+     "median": 316,
+     "max": 316,
+     "runs": [
+      316,
+      316,
+      316
+     ]
+    }
+   },
+   "yildirim_night_millet_climb_low": {
+    "prims": {
+     "min": 75674,
+     "median": 75674,
+     "max": 75674,
+     "runs": [
+      75674,
+      75674,
+      75674
+     ]
+    },
+    "draws": {
+     "min": 219,
+     "median": 219,
+     "max": 219,
+     "runs": [
+      219,
+      219,
+      219
+     ]
+    }
+   },
+   "yildirim_night_millet_descent": {
+    "prims": {
+     "min": 114303,
+     "median": 114303,
+     "max": 114303,
+     "runs": [
+      114303,
+      114303,
+      114303
+     ]
+    },
+    "draws": {
+     "min": 219,
+     "median": 219,
+     "max": 219,
+     "runs": [
+      219,
+      219,
+      219
+     ]
+    }
+   },
+   "yildirim_night_millet_descent_low": {
+    "prims": {
+     "min": 48544,
+     "median": 48544,
+     "max": 48544,
+     "runs": [
+      48544,
+      48544,
+      48544
+     ]
+    },
+    "draws": {
+     "min": 116,
+     "median": 116,
+     "max": 116,
+     "runs": [
+      116,
+      116,
+      116
+     ]
+    }
+   },
+   "yildirim_night_millet_peak": {
+    "prims": {
+     "min": 120013,
+     "median": 120393,
+     "max": 120395,
+     "runs": [
+      120395,
+      120013,
+      120393
+     ]
+    },
+    "draws": {
+     "min": 232,
+     "median": 237,
+     "max": 238,
+     "runs": [
+      238,
+      232,
+      237
+     ]
+    }
+   },
+   "yildirim_night_millet_peak_low": {
+    "prims": {
+     "min": 62349,
+     "median": 64114,
+     "max": 64114,
+     "runs": [
+      64114,
+      64114,
+      62349
+     ]
+    },
+    "draws": {
+     "min": 165,
+     "median": 172,
+     "max": 172,
+     "runs": [
+      172,
+      172,
+      165
+     ]
+    }
+   },
+   "yildirim_night_sadullah_approach": {
+    "prims": {
+     "min": 94267,
+     "median": 94311,
+     "max": 94311,
+     "runs": [
+      94311,
+      94267,
+      94311
+     ]
+    },
+    "draws": {
+     "min": 210,
+     "median": 212,
+     "max": 212,
+     "runs": [
+      212,
+      210,
+      212
+     ]
+    }
+   },
+   "yildirim_night_sadullah_approach_low": {
+    "prims": {
+     "min": 46593,
+     "median": 46593,
+     "max": 46593,
+     "runs": [
+      46593,
+      46593,
+      46593
+     ]
+    },
+    "draws": {
+     "min": 113,
+     "median": 113,
+     "max": 113,
+     "runs": [
+      113,
+      113,
+      113
+     ]
+    }
+   },
+   "yildirim_night_shato_close": {
+    "prims": {
+     "min": 63331,
+     "median": 63331,
+     "max": 63331,
+     "runs": [
+      63331,
+      63331,
+      63331
+     ]
+    },
+    "draws": {
+     "min": 99,
+     "median": 99,
+     "max": 99,
+     "runs": [
+      99,
+      99,
+      99
+     ]
+    }
+   },
+   "yildirim_night_shato_close_low": {
+    "prims": {
+     "min": 14333,
+     "median": 14333,
+     "max": 14333,
+     "runs": [
+      14333,
+      14333,
+      14333
+     ]
+    },
+    "draws": {
+     "min": 55,
+     "median": 55,
+     "max": 55,
+     "runs": [
+      55,
+      55,
+      55
+     ]
+    }
+   },
+   "yildirim_night_shato_racecam_12": {
+    "prims": {
+     "min": 90937,
+     "median": 90937,
+     "max": 90937,
+     "runs": [
+      90937,
+      90937,
+      90937
+     ]
+    },
+    "draws": {
+     "min": 242,
+     "median": 242,
+     "max": 242,
+     "runs": [
+      242,
+      242,
+      242
+     ]
+    }
+   },
+   "yildirim_night_shato_racecam_12_low": {
+    "prims": {
+     "min": 24428,
+     "median": 24428,
+     "max": 24428,
+     "runs": [
+      24428,
+      24428,
+      24428
+     ]
+    },
+    "draws": {
+     "min": 94,
+     "median": 94,
+     "max": 94,
+     "runs": [
+      94,
+      94,
+      94
+     ]
+    }
+   },
+   "yildirim_night_shato_racecam_25": {
+    "prims": {
+     "min": 111111,
+     "median": 113595,
+     "max": 113611,
+     "runs": [
+      113611,
+      113595,
+      111111
+     ]
+    },
+    "draws": {
+     "min": 224,
+     "median": 227,
+     "max": 228,
+     "runs": [
+      228,
+      227,
+      224
+     ]
+    }
+   },
+   "yildirim_night_shato_racecam_25_low": {
+    "prims": {
+     "min": 25895,
+     "median": 25895,
+     "max": 25895,
+     "runs": [
+      25895,
+      25895,
+      25895
+     ]
+    },
+    "draws": {
+     "min": 104,
+     "median": 104,
+     "max": 104,
+     "runs": [
+      104,
+      104,
+      104
+     ]
+    }
+   },
+   "yildirim_night_shato_racecam_45": {
+    "prims": {
+     "min": 113158,
+     "median": 113158,
+     "max": 113160,
+     "runs": [
+      113158,
+      113158,
+      113160
+     ]
+    },
+    "draws": {
+     "min": 231,
+     "median": 231,
+     "max": 232,
+     "runs": [
+      231,
+      231,
+      232
+     ]
+    }
+   },
+   "yildirim_night_shato_racecam_45_low": {
+    "prims": {
+     "min": 27061,
+     "median": 27061,
+     "max": 27061,
+     "runs": [
+      27061,
+      27061,
+      27061
+     ]
+    },
+    "draws": {
+     "min": 106,
+     "median": 106,
+     "max": 106,
+     "runs": [
+      106,
+      106,
+      106
+     ]
+    }
+   },
+   "yildirim_night_sign_blade_back": {
+    "prims": {
+     "min": 93194,
+     "median": 93194,
+     "max": 93194,
+     "runs": [
+      93194,
+      93194,
+      93194
+     ]
+    },
+    "draws": {
+     "min": 206,
+     "median": 206,
+     "max": 206,
+     "runs": [
+      206,
+      206,
+      206
+     ]
+    }
+   },
+   "yildirim_night_sign_blade_back_low": {
+    "prims": {
+     "min": 28874,
+     "median": 28874,
+     "max": 28874,
+     "runs": [
+      28874,
+      28874,
+      28874
+     ]
+    },
+    "draws": {
+     "min": 96,
+     "median": 96,
+     "max": 96,
+     "runs": [
+      96,
+      96,
+      96
+     ]
+    }
+   },
+   "yildirim_night_sign_blade_front": {
+    "prims": {
+     "min": 87652,
+     "median": 87652,
+     "max": 87652,
+     "runs": [
+      87652,
+      87652,
+      87652
+     ]
+    },
+    "draws": {
+     "min": 210,
+     "median": 210,
+     "max": 210,
+     "runs": [
+      210,
+      210,
+      210
+     ]
+    }
+   },
+   "yildirim_night_sign_blade_front_low": {
+    "prims": {
+     "min": 32248,
+     "median": 32248,
+     "max": 32248,
+     "runs": [
+      32248,
+      32248,
+      32248
+     ]
+    },
+    "draws": {
+     "min": 95,
+     "median": 95,
+     "max": 95,
+     "runs": [
+      95,
+      95,
+      95
+     ]
+    }
+   },
+   "yildirim_night_sign_box_14m": {
+    "prims": {
+     "min": 87759,
+     "median": 87759,
+     "max": 87759,
+     "runs": [
+      87759,
+      87759,
+      87759
+     ]
+    },
+    "draws": {
+     "min": 165,
+     "median": 165,
+     "max": 165,
+     "runs": [
+      165,
+      165,
+      165
+     ]
+    }
+   },
+   "yildirim_night_sign_box_14m_low": {
+    "prims": {
+     "min": 21051,
+     "median": 21051,
+     "max": 21051,
+     "runs": [
+      21051,
+      21051,
+      21051
+     ]
+    },
+    "draws": {
+     "min": 76,
+     "median": 76,
+     "max": 76,
+     "runs": [
+      76,
+      76,
+      76
+     ]
+    }
+   },
+   "yildirim_night_start_straight": {
+    "prims": {
+     "min": 145934,
+     "median": 146054,
+     "max": 146798,
+     "runs": [
+      146054,
+      146798,
+      145934
+     ]
+    },
+    "draws": {
+     "min": 294,
+     "median": 295,
+     "max": 301,
+     "runs": [
+      295,
+      301,
+      294
+     ]
+    }
+   },
+   "yildirim_night_start_straight_low": {
+    "prims": {
+     "min": 62346,
+     "median": 62346,
+     "max": 62674,
+     "runs": [
+      62346,
+      62346,
+      62674
+     ]
+    },
+    "draws": {
+     "min": 175,
+     "median": 175,
+     "max": 179,
+     "runs": [
+      175,
+      175,
+      179
+     ]
+    }
+   },
+   "yildirim_night_street": {
+    "prims": {
+     "min": 348932,
+     "median": 349367,
+     "max": 349367,
+     "runs": [
+      349367,
+      348932,
+      349367
+     ]
+    },
+    "draws": {
+     "min": 321,
+     "median": 322,
+     "max": 322,
+     "runs": [
+      322,
+      321,
+      322
+     ]
+    }
+   },
+   "yildirim_night_street_low": {
+    "prims": {
+     "min": 156643,
+     "median": 229126,
+     "max": 233542,
+     "runs": [
+      229126,
+      156643,
+      233542
+     ]
+    },
+    "draws": {
+     "min": 152,
+     "median": 155,
+     "max": 157,
+     "runs": [
+      157,
+      152,
+      155
+     ]
+    }
+   },
+   "yildirim_sunset_balkan_run": {
+    "prims": {
+     "min": 137362,
+     "median": 137362,
+     "max": 137362,
+     "runs": [
+      137362,
+      137362,
+      137362
+     ]
+    },
+    "draws": {
+     "min": 195,
+     "median": 195,
+     "max": 195,
+     "runs": [
+      195,
+      195,
+      195
+     ]
+    }
+   },
+   "yildirim_sunset_balkan_run_low": {
+    "prims": {
+     "min": 34084,
+     "median": 34084,
+     "max": 34084,
+     "runs": [
+      34084,
+      34084,
+      34084
+     ]
+    },
+    "draws": {
+     "min": 115,
+     "median": 115,
+     "max": 115,
+     "runs": [
+      115,
+      115,
+      115
+     ]
+    }
+   },
+   "yildirim_sunset_balkan_sweep": {
+    "prims": {
+     "min": 141508,
+     "median": 141508,
+     "max": 141510,
+     "runs": [
+      141510,
+      141508,
+      141508
+     ]
+    },
+    "draws": {
+     "min": 245,
+     "median": 245,
+     "max": 246,
+     "runs": [
+      246,
+      245,
+      245
+     ]
+    }
+   },
+   "yildirim_sunset_balkan_sweep_low": {
+    "prims": {
+     "min": 31684,
+     "median": 31684,
+     "max": 31684,
+     "runs": [
+      31684,
+      31684,
+      31684
+     ]
+    },
+    "draws": {
+     "min": 112,
+     "median": 112,
+     "max": 112,
+     "runs": [
+      112,
+      112,
+      112
+     ]
+    }
+   },
+   "yildirim_sunset_basgil_corner": {
+    "prims": {
+     "min": 138498,
+     "median": 138498,
+     "max": 138498,
+     "runs": [
+      138498,
+      138498,
+      138498
+     ]
+    },
+    "draws": {
+     "min": 122,
+     "median": 122,
+     "max": 122,
+     "runs": [
+      122,
+      122,
+      122
+     ]
+    }
+   },
+   "yildirim_sunset_basgil_corner_low": {
+    "prims": {
+     "min": 36318,
+     "median": 36318,
+     "max": 36318,
+     "runs": [
+      36318,
+      36318,
+      36318
+     ]
+    },
+    "draws": {
+     "min": 70,
+     "median": 70,
+     "max": 70,
+     "runs": [
+      70,
+      70,
+      70
+     ]
+    }
+   },
+   "yildirim_sunset_gameplay": {
+    "prims": {
+     "min": 313520,
+     "median": 337208,
+     "max": 337226,
+     "runs": [
+      337208,
+      313520,
+      337226
+     ]
+    },
+    "draws": {
+     "min": 292,
+     "median": 293,
+     "max": 294,
+     "runs": [
+      293,
+      292,
+      294
+     ]
+    }
+   },
+   "yildirim_sunset_gameplay_low": {
+    "prims": {
+     "min": 147403,
+     "median": 149211,
+     "max": 150976,
+     "runs": [
+      150976,
+      149211,
+      147403
+     ]
+    },
+    "draws": {
+     "min": 172,
+     "median": 176,
+     "max": 177,
+     "runs": [
+      177,
+      176,
+      172
+     ]
+    }
+   },
+   "yildirim_sunset_grid": {
+    "prims": {
+     "min": 339637,
+     "median": 341135,
+     "max": 347016,
+     "runs": [
+      339637,
+      347016,
+      341135
+     ]
+    },
+    "draws": {
+     "min": 307,
+     "median": 309,
+     "max": 311,
+     "runs": [
+      307,
+      309,
+      311
+     ]
+    }
+   },
+   "yildirim_sunset_grid_low": {
+    "prims": {
+     "min": 158082,
+     "median": 158471,
+     "max": 158535,
+     "runs": [
+      158082,
+      158471,
+      158535
+     ]
+    },
+    "draws": {
+     "min": 190,
+     "median": 191,
+     "max": 191,
+     "runs": [
+      190,
+      191,
+      191
+     ]
+    }
+   },
+   "yildirim_sunset_hairpin": {
+    "prims": {
+     "min": 98084,
+     "median": 98084,
+     "max": 98084,
+     "runs": [
+      98084,
+      98084,
+      98084
+     ]
+    },
+    "draws": {
+     "min": 160,
+     "median": 160,
+     "max": 160,
+     "runs": [
+      160,
+      160,
+      160
+     ]
+    }
+   },
+   "yildirim_sunset_hairpin_low": {
+    "prims": {
+     "min": 46425,
+     "median": 46425,
+     "max": 46425,
+     "runs": [
+      46425,
+      46425,
+      46425
+     ]
+    },
+    "draws": {
+     "min": 93,
+     "median": 93,
+     "max": 93,
+     "runs": [
+      93,
+      93,
+      93
+     ]
+    }
+   },
+   "yildirim_sunset_millet_climb": {
+    "prims": {
+     "min": 192210,
+     "median": 192210,
+     "max": 192210,
+     "runs": [
+      192210,
+      192210,
+      192210
+     ]
+    },
+    "draws": {
+     "min": 349,
+     "median": 349,
+     "max": 349,
+     "runs": [
+      349,
+      349,
+      349
+     ]
+    }
+   },
+   "yildirim_sunset_millet_climb_low": {
+    "prims": {
+     "min": 75568,
+     "median": 75568,
+     "max": 75568,
+     "runs": [
+      75568,
+      75568,
+      75568
+     ]
+    },
+    "draws": {
+     "min": 218,
+     "median": 218,
+     "max": 218,
+     "runs": [
+      218,
+      218,
+      218
+     ]
+    }
+   },
+   "yildirim_sunset_millet_descent": {
+    "prims": {
+     "min": 148272,
+     "median": 148272,
+     "max": 148272,
+     "runs": [
+      148272,
+      148272,
+      148272
+     ]
+    },
+    "draws": {
+     "min": 223,
+     "median": 223,
+     "max": 223,
+     "runs": [
+      223,
+      223,
+      223
+     ]
+    }
+   },
+   "yildirim_sunset_millet_descent_low": {
+    "prims": {
+     "min": 48438,
+     "median": 48438,
+     "max": 48438,
+     "runs": [
+      48438,
+      48438,
+      48438
+     ]
+    },
+    "draws": {
+     "min": 115,
+     "median": 115,
+     "max": 115,
+     "runs": [
+      115,
+      115,
+      115
+     ]
+    }
+   },
+   "yildirim_sunset_millet_peak": {
+    "prims": {
+     "min": 152099,
+     "median": 152179,
+     "max": 154334,
+     "runs": [
+      152179,
+      152099,
+      154334
+     ]
+    },
+    "draws": {
+     "min": 239,
+     "median": 240,
+     "max": 243,
+     "runs": [
+      240,
+      239,
+      243
+     ]
+    }
+   },
+   "yildirim_sunset_millet_peak_low": {
+    "prims": {
+     "min": 62243,
+     "median": 63984,
+     "max": 64008,
+     "runs": [
+      62243,
+      64008,
+      63984
+     ]
+    },
+    "draws": {
+     "min": 164,
+     "median": 170,
+     "max": 171,
+     "runs": [
+      164,
+      171,
+      170
+     ]
+    }
+   },
+   "yildirim_sunset_sadullah_approach": {
+    "prims": {
+     "min": 115865,
+     "median": 115865,
+     "max": 115865,
+     "runs": [
+      115865,
+      115865,
+      115865
+     ]
+    },
+    "draws": {
+     "min": 223,
+     "median": 223,
+     "max": 223,
+     "runs": [
+      223,
+      223,
+      223
+     ]
+    }
+   },
+   "yildirim_sunset_sadullah_approach_low": {
+    "prims": {
+     "min": 46487,
+     "median": 46487,
+     "max": 46487,
+     "runs": [
+      46487,
+      46487,
+      46487
+     ]
+    },
+    "draws": {
+     "min": 112,
+     "median": 112,
+     "max": 112,
+     "runs": [
+      112,
+      112,
+      112
+     ]
+    }
+   },
+   "yildirim_sunset_shato_close": {
+    "prims": {
+     "min": 86925,
+     "median": 86925,
+     "max": 86925,
+     "runs": [
+      86925,
+      86925,
+      86925
+     ]
+    },
+    "draws": {
+     "min": 86,
+     "median": 86,
+     "max": 86,
+     "runs": [
+      86,
+      86,
+      86
+     ]
+    }
+   },
+   "yildirim_sunset_shato_close_low": {
+    "prims": {
+     "min": 14227,
+     "median": 14227,
+     "max": 14227,
+     "runs": [
+      14227,
+      14227,
+      14227
+     ]
+    },
+    "draws": {
+     "min": 54,
+     "median": 54,
+     "max": 54,
+     "runs": [
+      54,
+      54,
+      54
+     ]
+    }
+   },
+   "yildirim_sunset_shato_racecam_12": {
+    "prims": {
+     "min": 112405,
+     "median": 112405,
+     "max": 112405,
+     "runs": [
+      112405,
+      112405,
+      112405
+     ]
+    },
+    "draws": {
+     "min": 257,
+     "median": 257,
+     "max": 257,
+     "runs": [
+      257,
+      257,
+      257
+     ]
+    }
+   },
+   "yildirim_sunset_shato_racecam_12_low": {
+    "prims": {
+     "min": 24322,
+     "median": 24322,
+     "max": 24322,
+     "runs": [
+      24322,
+      24322,
+      24322
+     ]
+    },
+    "draws": {
+     "min": 93,
+     "median": 93,
+     "max": 93,
+     "runs": [
+      93,
+      93,
+      93
+     ]
+    }
+   },
+   "yildirim_sunset_shato_racecam_25": {
+    "prims": {
+     "min": 139631,
+     "median": 139631,
+     "max": 142107,
+     "runs": [
+      142107,
+      139631,
+      139631
+     ]
+    },
+    "draws": {
+     "min": 229,
+     "median": 229,
+     "max": 232,
+     "runs": [
+      232,
+      229,
+      229
+     ]
+    }
+   },
+   "yildirim_sunset_shato_racecam_25_low": {
+    "prims": {
+     "min": 25789,
+     "median": 25789,
+     "max": 25789,
+     "runs": [
+      25789,
+      25789,
+      25789
+     ]
+    },
+    "draws": {
+     "min": 103,
+     "median": 103,
+     "max": 103,
+     "runs": [
+      103,
+      103,
+      103
+     ]
+    }
+   },
+   "yildirim_sunset_shato_racecam_45": {
+    "prims": {
+     "min": 155090,
+     "median": 155090,
+     "max": 155090,
+     "runs": [
+      155090,
+      155090,
+      155090
+     ]
+    },
+    "draws": {
+     "min": 233,
+     "median": 233,
+     "max": 233,
+     "runs": [
+      233,
+      233,
+      233
+     ]
+    }
+   },
+   "yildirim_sunset_shato_racecam_45_low": {
+    "prims": {
+     "min": 26955,
+     "median": 26955,
+     "max": 26955,
+     "runs": [
+      26955,
+      26955,
+      26955
+     ]
+    },
+    "draws": {
+     "min": 105,
+     "median": 105,
+     "max": 105,
+     "runs": [
+      105,
+      105,
+      105
+     ]
+    }
+   },
+   "yildirim_sunset_sign_blade_back": {
+    "prims": {
+     "min": 95007,
+     "median": 95007,
+     "max": 95007,
+     "runs": [
+      95007,
+      95007,
+      95007
+     ]
+    },
+    "draws": {
+     "min": 170,
+     "median": 170,
+     "max": 170,
+     "runs": [
+      170,
+      170,
+      170
+     ]
+    }
+   },
+   "yildirim_sunset_sign_blade_back_low": {
+    "prims": {
+     "min": 28768,
+     "median": 28768,
+     "max": 28768,
+     "runs": [
+      28768,
+      28768,
+      28768
+     ]
+    },
+    "draws": {
+     "min": 95,
+     "median": 95,
+     "max": 95,
+     "runs": [
+      95,
+      95,
+      95
+     ]
+    }
+   },
+   "yildirim_sunset_sign_blade_front": {
+    "prims": {
+     "min": 75876,
+     "median": 75876,
+     "max": 75876,
+     "runs": [
+      75876,
+      75876,
+      75876
+     ]
+    },
+    "draws": {
+     "min": 181,
+     "median": 181,
+     "max": 181,
+     "runs": [
+      181,
+      181,
+      181
+     ]
+    }
+   },
+   "yildirim_sunset_sign_blade_front_low": {
+    "prims": {
+     "min": 32142,
+     "median": 32142,
+     "max": 32142,
+     "runs": [
+      32142,
+      32142,
+      32142
+     ]
+    },
+    "draws": {
+     "min": 94,
+     "median": 94,
+     "max": 94,
+     "runs": [
+      94,
+      94,
+      94
+     ]
+    }
+   },
+   "yildirim_sunset_sign_box_14m": {
+    "prims": {
+     "min": 124456,
+     "median": 124456,
+     "max": 124456,
+     "runs": [
+      124456,
+      124456,
+      124456
+     ]
+    },
+    "draws": {
+     "min": 143,
+     "median": 143,
+     "max": 143,
+     "runs": [
+      143,
+      143,
+      143
+     ]
+    }
+   },
+   "yildirim_sunset_sign_box_14m_low": {
+    "prims": {
+     "min": 20945,
+     "median": 20945,
+     "max": 20945,
+     "runs": [
+      20945,
+      20945,
+      20945
+     ]
+    },
+    "draws": {
+     "min": 75,
+     "median": 75,
+     "max": 75,
+     "runs": [
+      75,
+      75,
+      75
+     ]
+    }
+   },
+   "yildirim_sunset_start_straight": {
+    "prims": {
+     "min": 168046,
+     "median": 168370,
+     "max": 168770,
+     "runs": [
+      168370,
+      168046,
+      168770
+     ]
+    },
+    "draws": {
+     "min": 290,
+     "median": 294,
+     "max": 296,
+     "runs": [
+      294,
+      290,
+      296
+     ]
+    }
+   },
+   "yildirim_sunset_start_straight_low": {
+    "prims": {
+     "min": 62240,
+     "median": 62240,
+     "max": 62524,
+     "runs": [
+      62524,
+      62240,
+      62240
+     ]
+    },
+    "draws": {
+     "min": 174,
+     "median": 174,
+     "max": 177,
+     "runs": [
+      177,
+      174,
+      174
+     ]
+    }
+   },
+   "yildirim_sunset_street": {
+    "prims": {
+     "min": 327533,
+     "median": 328480,
+     "max": 328482,
+     "runs": [
+      328482,
+      328480,
+      327533
+     ]
+    },
+    "draws": {
+     "min": 263,
+     "median": 264,
+     "max": 265,
+     "runs": [
+      265,
+      264,
+      263
+     ]
+    }
+   },
+   "yildirim_sunset_street_low": {
+    "prims": {
+     "min": 229020,
+     "median": 230616,
+     "max": 233436,
+     "runs": [
+      233436,
+      229020,
+      230616
+     ]
+    },
+    "draws": {
+     "min": 154,
+     "median": 156,
+     "max": 157,
+     "runs": [
+      154,
+      156,
+      157
+     ]
+    }
+   }
+  },
+  "gate_worst_per_preset_and_tod_3_runs": {
+   "high/day": {
+    "max_prims": 353286,
+    "shot": "yildirim_day_street",
+    "max_draws": 346,
+    "runs_per_shot": 3
+   },
+   "low/day": {
+    "max_prims": 238108,
+    "shot": "yildirim_day_street_low",
+    "max_draws": 220,
+    "runs_per_shot": 3
+   },
+   "high/night": {
+    "max_prims": 349367,
+    "shot": "yildirim_night_street",
+    "max_draws": 353,
+    "runs_per_shot": 3
+   },
+   "low/night": {
+    "max_prims": 233542,
+    "shot": "yildirim_night_street_low",
+    "max_draws": 219,
+    "runs_per_shot": 3
+   },
+   "high/sunset": {
+    "max_prims": 347016,
+    "shot": "yildirim_sunset_grid",
+    "max_draws": 349,
+    "runs_per_shot": 3
+   },
+   "low/sunset": {
+    "max_prims": 233436,
+    "shot": "yildirim_sunset_street_low",
+    "max_draws": 218,
+    "runs_per_shot": 3
+   }
+  },
+  "tod_tracks_5_rivals_3_runs": {
+   "yildirim_day": {
+    "prims": {
+     "min": 400044,
+     "median": 402733,
+     "max": 407012,
+     "runs": [
+      402733,
+      407012,
+      400044
+     ]
+    },
+    "draws": {
+     "min": 324,
+     "median": 324,
+     "max": 328,
+     "runs": [
+      328,
+      324,
+      324
+     ]
+    }
+   },
+   "yildirim_day_low": {
+    "prims": {
+     "min": 185653,
+     "median": 185653,
+     "max": 201791,
+     "runs": [
+      185653,
+      185653,
+      201791
+     ]
+    },
+    "draws": {
+     "min": 206,
+     "median": 207,
+     "max": 212,
+     "runs": [
+      206,
+      212,
+      207
+     ]
+    }
+   },
+   "yildirim_night": {
+    "prims": {
+     "min": 393653,
+     "median": 409987,
+     "max": 410055,
+     "runs": [
+      409987,
+      393653,
+      410055
+     ]
+    },
+    "draws": {
+     "min": 379,
+     "median": 384,
+     "max": 386,
+     "runs": [
+      384,
+      379,
+      386
+     ]
+    }
+   },
+   "yildirim_night_low": {
+    "prims": {
+     "min": 199571,
+     "median": 208078,
+     "max": 208078,
+     "runs": [
+      208078,
+      199571,
+      208078
+     ]
+    },
+    "draws": {
+     "min": 212,
+     "median": 213,
+     "max": 213,
+     "runs": [
+      213,
+      212,
+      213
+     ]
+    }
+   },
+   "yildirim_sunset": {
+    "prims": {
+     "min": 392959,
+     "median": 395443,
+     "max": 399739,
+     "runs": [
+      399739,
+      392959,
+      395443
+     ]
+    },
+    "draws": {
+     "min": 325,
+     "median": 332,
+     "max": 334,
+     "runs": [
+      334,
+      325,
+      332
+     ]
+    }
+   },
+   "yildirim_sunset_low": {
+    "prims": {
+     "min": 199465,
+     "median": 199465,
+     "max": 207588,
+     "runs": [
+      207588,
+      199465,
+      199465
+     ]
+    },
+    "draws": {
+     "min": 211,
+     "median": 211,
+     "max": 211,
+     "runs": [
+      211,
+      211,
+      211
+     ]
+    }
+   }
+  },
+  "launch_sweep_chase_view_5_rivals": {
+   "what": "yildirim_attr.gd --launch: the real chase camera, 5 rivals, autopilot, max primitives and draws per 0.25 s window for 10 s after GO (launch7: 7 s, then attribution at that frame), one run each; launch_maslak_low is the same sweep on Maslak at night",
+   "runs": {
+    "launch7": {
+     "peak_prims": 280532,
+     "peak_at_s_after_go": 6.5,
+     "peak_draws": 212,
+     "last_window_prims": 278448,
+     "windows": 28
+    },
+    "launch_day_high": {
+     "peak_prims": 537503,
+     "peak_at_s_after_go": 5.5,
+     "peak_draws": 274,
+     "last_window_prims": 387155,
+     "windows": 40
+    },
+    "launch_day_low": {
+     "peak_prims": 282752,
+     "peak_at_s_after_go": 6.5,
+     "peak_draws": 213,
+     "last_window_prims": 212261,
+     "windows": 40
+    },
+    "launch_maslak_low": {
+     "peak_prims": 254872,
+     "peak_at_s_after_go": 0.25,
+     "peak_draws": 225,
+     "last_window_prims": 205840,
+     "windows": 40
+    },
+    "launch_night_high": {
+     "peak_prims": 560567,
+     "peak_at_s_after_go": 5.75,
+     "peak_draws": 286,
+     "last_window_prims": 432912,
+     "windows": 40
+    },
+    "launch_night_low": {
+     "peak_prims": 282064,
+     "peak_at_s_after_go": 7.75,
+     "peak_draws": 211,
+     "last_window_prims": 208132,
+     "windows": 40
+    },
+    "launch_sunset_low": {
+     "peak_prims": 282066,
+     "peak_at_s_after_go": 7.75,
+     "peak_draws": 211,
+     "last_window_prims": 207471,
+     "windows": 40
+    }
+   }
+  },
+  "cause": [
+   "The night street Low spike is not night lighting: the same --street trace at day peaks at 247,052 on the same frames (night 245,249). No shadowed light other than the sun exists at night; the sun shadow is off at night.",
+   "Attribution at the spike frame (--street --hold=25): the player car 88,484 at 1-2 m and a rival (Kestrel Vanta) 97,134 at 7 m, drawn in its LOD0/LOD1 cross-fade (both LODs at once). The two cars are 185k of 233k; the whole district (road, rows, props, parked cars) is about 23-35k.",
+   "The street camera sits 8 m ahead of the player on the grid; when GO falls inside its 60-frame probe window the start drives through the lens. At night the pre-race warm-up ends later, so GO lands in the street window (day and sunset street frames read about 160k because GO came earlier). That is why the frame swings between builds (211k, 230k, 231k).",
+   "The real problem is bigger than the gate frame: in the chase view during the race, a rival running alongside the player inside 6 m (rival LOD0 range 0-6 m) gives 260-283k on Low at day, sunset and night, and 537-561k on High, for about 5 s (3.5 to 9 s after GO). The tod_tracks shot 10 s after GO misses it. Maslak Low reaches 255k in the same sweep, so it is car cost, not Yildirim."
+  ],
+  "fix": "None applied. The 25k+ that Low needs cannot come from the district/lighting/traffic of Yildirim without removing most of it (the district is about 25-35k of a 280k frame, cars 240k). The lever is car LOD cost on Low (a rival LOD0 is 74-84k triangles, the player LOD0 88k) and the LOD0/LOD1 cross-fade, which this task was not allowed to change."
+ }
 }
