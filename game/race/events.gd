@@ -19,6 +19,8 @@ const TRACK_BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const TRACK_GALATA: String = "res://world/istanbul_galata/istanbul_galata.tscn"
 const TRACK_YILDIRIM: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
 const TRACK_DOLAPDERE: String = "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn"
+const TRACK_TAKSIM: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
+const TRACK_NISANTASI: String = "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn"
 
 const EVENTS: Array[Dictionary] = [
 	# Showcase and first race: the Ortakoy coast at night, open from the first start ("open": true). One lap of about a
@@ -91,28 +93,52 @@ const EVENTS: Array[Dictionary] = [
 	# last (outside the ladder and with no chapter, so nothing before it moves and old saves keep every unlock). Three weak rivals and
 	# ambient traffic: one lane with the race direction (TrafficSystem narrow-road mode), so the 9.5 m street keeps moving.
 	{"id": "yildirim_simit", "tod": "day", "laps": 3, "skills": [0.78, 0.76, 0.74], "level": 1, "mult": 1.2, "traffic": true, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	# Side-district rewards (Yildirim, Dolapdere, Taksim, Nisantasi) are kept small on purpose: all events together must keep
+	# test_economy in its 1.5-2.0 band (cost of every car and upgrade over a three-star career); the four districts share about
+	# 30 multiplier points. A richer side career needs an owner economy decision (car prices or the reward table).
 	# Yildirim side district (DistrictCatalog 6, the starting region): four more open races, appended after the starter in
 	# the design order (warm-up time trial, Cumba sprint, minibus traffic race, school-gate drift), then the boss. Open rows
 	# neither gate the ladder nor move an unlock, so old saves keep every unlock. star_times are from the autopilot lap
 	# (test_istanbul_yildirim race times, about 60 s a lap) and want a play test.
-	{"id": "yildirim_isinma", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.1, "star_times": [66.0, 74.0, 90.0], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
-	{"id": "yildirim_cumba_sprint", "tod": "night", "laps": 1, "skills": [0.80, 0.78, 0.76], "level": 1, "mult": 1.2, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
-	{"id": "yildirim_dolmus", "tod": "day", "laps": 2, "skills": [0.82, 0.80, 0.78, 0.76], "level": 1, "mult": 1.3, "traffic": true, "cls": "street,muscle", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
-	{"id": "yildirim_okul_drift", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.3, "time_limit": 60.0, "star_scores": [900, 550, 220], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_isinma", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.0, "star_times": [66.0, 74.0, 90.0], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_cumba_sprint", "tod": "night", "laps": 1, "skills": [0.80, 0.78, 0.76], "level": 1, "mult": 1.0, "cls": "street", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_dolmus", "tod": "day", "laps": 2, "skills": [0.82, 0.80, 0.78, 0.76], "level": 1, "mult": 1.1, "traffic": true, "cls": "street,muscle", "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
+	{"id": "yildirim_okul_drift", "mode": "drift", "tod": "sunset", "laps": 1, "skills": [], "level": 1, "mult": 1.0, "time_limit": 60.0, "star_scores": [900, 550, 220], "place": "yildirim", "track": TRACK_YILDIRIM, "open": true},
 	# Boss of the Yildirim district: not open, asks for the district reputation and a podium in its four qualifiers. "chapter": 6.
-	{"id": "yildirim_duel", "boss_rival": "rival.boss.yildirim", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.90], "level": 2, "mult": 1.8, "place": "yildirim", "track": TRACK_YILDIRIM, "chapter": 6, "boss": true},
+	{"id": "yildirim_duel", "boss_rival": "rival.boss.yildirim", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.90], "level": 2, "mult": 1.5, "place": "yildirim", "track": TRACK_YILDIRIM, "chapter": 6, "boss": true},
 	# Dolapdere side district (DistrictCatalog 7): the hill loop (2.56 km, 47 m climb, R 9 m hairpin). The district opens once the
 	# Yildirim duel has been raced ("unlock_after"), so the Istanbul order Yildirim -> Dolapdere holds without touching the ladder:
 	# appended, gated by their own row, old saves keep every unlock. Five race types: sprint with traffic, hill-climb time trial,
 	# hairpin drift, the loop run in reverse (the descent becomes the climb), the day circuit, then the boss duel (chapter 7).
 	# Hill-climb stars: the best AI laps the loop in about 77 s (test_istanbul_dolapdere, 2 laps in 153.8 s); 3 stars at 1.2x
 	# that, as midnight_time_trial does against the 64 s City 01 autopilot lap. Want a play test.
-	{"id": "dolapdere_sprint", "unlock_after": "yildirim_duel", "tod": "day", "laps": 1, "skills": [0.88, 0.86, 0.84], "level": 2, "mult": 1.6, "traffic": true, "cls": "street,muscle", "place": "dolapdere", "track": TRACK_DOLAPDERE},
-	{"id": "dolapdere_hill_tt", "unlock_after": "yildirim_duel", "tod": "sunset", "laps": 1, "skills": [], "level": 2, "mult": 1.6, "star_times": [92.0, 104.0, 125.0], "place": "dolapdere", "track": TRACK_DOLAPDERE},
-	{"id": "dolapdere_drift", "unlock_after": "yildirim_duel", "mode": "drift", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.8, "time_limit": 75.0, "star_scores": [1200, 700, 300], "place": "dolapdere", "track": TRACK_DOLAPDERE},
-	{"id": "dolapdere_reverse", "unlock_after": "yildirim_duel", "tod": "sunset", "laps": 2, "skills": [0.90, 0.88, 0.86, 0.84], "level": 3, "mult": 2.0, "reverse": true, "cls": "muscle,sport", "place": "dolapdere", "track": TRACK_DOLAPDERE},
-	{"id": "dolapdere_circuit", "unlock_after": "yildirim_duel", "tod": "day", "laps": 2, "skills": [0.92, 0.90, 0.88, 0.86, 0.84], "level": 3, "mult": 2.2, "cls": "muscle,sport,gt", "place": "dolapdere", "track": TRACK_DOLAPDERE},
-	{"id": "dolapdere_duel", "unlock_after": "yildirim_duel", "boss_rival": "rival.boss.dolapdere", "cls": "sport,gt", "tod": "night", "laps": 2, "skills": [0.93], "level": 3, "mult": 3.0, "place": "dolapdere", "track": TRACK_DOLAPDERE, "chapter": 7, "boss": true},
+	{"id": "dolapdere_sprint", "unlock_after": "yildirim_duel", "tod": "day", "laps": 1, "skills": [0.88, 0.86, 0.84], "level": 2, "mult": 1.0, "traffic": true, "cls": "street,muscle", "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_hill_tt", "unlock_after": "yildirim_duel", "tod": "sunset", "laps": 1, "skills": [], "level": 2, "mult": 1.0, "star_times": [92.0, 104.0, 125.0], "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_drift", "unlock_after": "yildirim_duel", "mode": "drift", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.1, "time_limit": 75.0, "star_scores": [1200, 700, 300], "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_reverse", "unlock_after": "yildirim_duel", "tod": "sunset", "laps": 2, "skills": [0.90, 0.88, 0.86, 0.84], "level": 3, "mult": 1.1, "reverse": true, "cls": "muscle,sport", "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_circuit", "unlock_after": "yildirim_duel", "tod": "day", "laps": 2, "skills": [0.92, 0.90, 0.88, 0.86, 0.84], "level": 3, "mult": 1.2, "cls": "muscle,sport,gt", "place": "dolapdere", "track": TRACK_DOLAPDERE},
+	{"id": "dolapdere_duel", "unlock_after": "yildirim_duel", "boss_rival": "rival.boss.dolapdere", "cls": "sport,gt", "tod": "night", "laps": 2, "skills": [0.93], "level": 3, "mult": 1.6, "place": "dolapdere", "track": TRACK_DOLAPDERE, "chapter": 7, "boss": true},
+	# Taksim side district (DistrictCatalog 8): the Ridge Loop (2.05 km fictional closed route: Cumhuriyet avenue, Harbiye
+	# sweeper, hotel street chicane, two tight corners across the square apron). Opens once the Dolapdere duel has been raced
+	# (Istanbul order Yildirim -> Dolapdere -> Taksim). Six race types: avenue sprint with traffic, time attack, apron drift,
+	# night circuit, reverse run, boss duel (chapter 8). No crowds or civic context on the square (design rule).
+	{"id": "taksim_sprint", "unlock_after": "dolapdere_duel", "tod": "day", "laps": 1, "skills": [0.90, 0.88, 0.86], "level": 3, "mult": 1.1, "traffic": true, "cls": "sport,gt", "place": "taksim", "track": TRACK_TAKSIM},
+	{"id": "taksim_time_attack", "unlock_after": "dolapdere_duel", "tod": "sunset", "laps": 1, "skills": [], "level": 3, "mult": 1.1, "star_times": [70.0, 80.0, 96.0], "place": "taksim", "track": TRACK_TAKSIM},
+	{"id": "taksim_drift", "unlock_after": "dolapdere_duel", "mode": "drift", "tod": "night", "laps": 1, "skills": [], "level": 3, "mult": 1.2, "time_limit": 60.0, "star_scores": [1100, 650, 280], "place": "taksim", "track": TRACK_TAKSIM},
+	{"id": "taksim_circuit", "unlock_after": "dolapdere_duel", "tod": "night", "laps": 3, "skills": [0.93, 0.92, 0.91, 0.90, 0.89], "level": 3, "mult": 1.3, "cls": "sport,gt", "place": "taksim", "track": TRACK_TAKSIM},
+	{"id": "taksim_reverse", "unlock_after": "dolapdere_duel", "tod": "sunset", "laps": 2, "skills": [0.93, 0.91, 0.89, 0.87], "level": 3, "mult": 1.3, "reverse": true, "cls": "sport,gt", "place": "taksim", "track": TRACK_TAKSIM},
+	{"id": "taksim_duel", "unlock_after": "dolapdere_duel", "boss_rival": "rival.boss.taksim", "cls": "gt,super", "tod": "night", "laps": 2, "skills": [0.94], "level": 4, "mult": 1.8, "place": "taksim", "track": TRACK_TAKSIM, "chapter": 8, "boss": true},
+	# Nisantasi side district (DistrictCatalog 9), the prestige district: the Prestige Loop (1.22 km fictional closed route:
+	# Tesvikiye, the Valikonagi double-left hairpin, the Abdi Ipekci sweeper, Bronz Sokagi past the gallery corner). Opens once
+	# the Taksim duel has been raced; elite classes only (gt, super, hyper). Three-lap prestige time attack, gallery sprint,
+	# wet night concours hot lap (super class), reverse run, elite invitation, boss duel (chapter 9). Star times from the best AI
+	# lap (about 48 s, test_istanbul_nisantasi) at about 1.2x, as the other time trials; want a play test.
+	{"id": "nisantasi_time_attack", "unlock_after": "taksim_duel", "tod": "day", "laps": 3, "skills": [], "level": 4, "mult": 1.3, "star_times": [176.0, 198.0, 236.0], "place": "nisantasi", "track": TRACK_NISANTASI},
+	{"id": "nisantasi_sprint", "unlock_after": "taksim_duel", "tod": "sunset", "laps": 1, "skills": [0.94, 0.93, 0.92], "level": 4, "mult": 1.3, "cls": "gt,super", "place": "nisantasi", "track": TRACK_NISANTASI},
+	{"id": "nisantasi_concours", "unlock_after": "taksim_duel", "tod": "night", "weather": "wet", "laps": 1, "skills": [], "level": 4, "mult": 1.4, "star_times": [62.0, 70.0, 85.0], "cls": "super", "place": "nisantasi", "track": TRACK_NISANTASI},
+	{"id": "nisantasi_reverse", "unlock_after": "taksim_duel", "tod": "sunset", "laps": 2, "skills": [0.95, 0.94, 0.93, 0.92], "level": 4, "mult": 1.4, "reverse": true, "cls": "gt,super", "place": "nisantasi", "track": TRACK_NISANTASI},
+	{"id": "nisantasi_elite", "unlock_after": "taksim_duel", "tod": "night", "laps": 3, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 1.5, "cls": "super,hyper", "place": "nisantasi", "track": TRACK_NISANTASI},
+	{"id": "nisantasi_duel", "unlock_after": "taksim_duel", "boss_rival": "rival.boss.nisantasi", "cls": "super,hyper", "tod": "sunset", "laps": 2, "skills": [0.95], "level": 4, "mult": 1.9, "place": "nisantasi", "track": TRACK_NISANTASI, "chapter": 9, "boss": true},
 ]
 
 

@@ -63,7 +63,7 @@ func test_gate_order_and_conquest() -> void:
 	GameState.add_rep(DistrictCatalog.rep_needed(DOLAPDERE))
 	for ev: String in DistrictCatalog.qualifiers(DOLAPDERE):
 		check(not GameState.is_event_unlocked(BOSS), "boss closed before every qualifier podium")
-		GameState.record_result(ev, 110.0 if EventCatalog.is_time_event(ev) else 200.0, 2)
+		GameState.record_result(ev, 90.0 if EventCatalog.is_time_event(ev) else 200.0, 2)
 	check(GameState.is_event_unlocked(BOSS) and DistrictCatalog.status(DOLAPDERE) == DistrictCatalog.STATUS_CHALLENGE, "four podiums and the reputation open the duel")
 	var cash0: int = GameState.get_cash()
 	var won: Dictionary = GameState.record_result(BOSS, 190.0, 1)

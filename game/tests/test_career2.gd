@@ -67,7 +67,7 @@ func test_chapters_and_bosses() -> void:
 			last_of[ch] = id
 		if EventCatalog.is_boss(id):
 			boss_of[ch] = id
-	check(last_of.size() == 7, "four ladder chapters and the Galata, Yildirim and Dolapdere side districts")
+	check(last_of.size() == 9, "four ladder chapters and the Galata, Yildirim, Dolapdere, Taksim and Nisantasi side districts")
 	for ch: int in [1, 2, 3, 4, 5]:
 		check(boss_of.get(ch, "") == last_of.get(ch, "?"), "chapter %d ends with its boss" % ch)
 		check(I18n.t("chapter.%d.name" % ch) != "chapter.%d.name" % ch, "chapter %d has a name" % ch)
@@ -83,7 +83,7 @@ func test_chapter_headers_in_select() -> void:
 	for i: int in EventCatalog.count():
 		if EventSelect.is_chapter_start(i):
 			starts.append(i)
-	check(starts == [0, 5, 13, 21, 30, 48, 49, 54, 55, 60], "headers at chapters 1-4, the tail, the Galata duel, the open Yildirim races, the Yildirim duel, the gated Dolapdere races and the Dolapdere duel, got %s" % str(starts))
+	check(starts == [0, 5, 13, 21, 30, 48, 49, 54, 55, 60, 61, 66, 67, 72], "headers at chapters 1-4, the tail, the Galata duel, then races and duel of Yildirim, Dolapdere, Taksim and Nisantasi, got %s" % str(starts))
 	for i: int in starts:
 		var key: String = EventCatalog.chapter_name_key(EventCatalog.chapter_of(EventCatalog.id_at(i)))
 		check(I18n.t(key) != key, "header %d has text" % i)
