@@ -48,8 +48,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_a1_basecolor.png",
-    "textures/impostor_bld_apt_a1_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_a1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_a1_emissive.png"
    ],
    "anchors": [
     {
@@ -136,8 +136,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_a2_basecolor.png",
-    "textures/impostor_bld_apt_a2_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_a2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_a2_emissive.png"
    ],
    "anchors": [
     {
@@ -226,8 +226,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_b1_basecolor.png",
-    "textures/impostor_bld_apt_b1_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_b1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_b1_emissive.png"
    ],
    "anchors": [
     {
@@ -316,8 +316,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_b2_basecolor.png",
-    "textures/impostor_bld_apt_b2_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_b2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_b2_emissive.png"
    ],
    "anchors": [
     {
@@ -406,8 +406,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_c1_basecolor.png",
-    "textures/impostor_bld_apt_c1_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_c1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_c1_emissive.png"
    ],
    "anchors": [
     {
@@ -493,8 +493,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_c2_basecolor.png",
-    "textures/impostor_bld_apt_c2_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_c2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_c2_emissive.png"
    ],
    "anchors": [
     {
@@ -583,8 +583,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_d1_basecolor.png",
-    "textures/impostor_bld_apt_d1_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_d1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_d1_emissive.png"
    ],
    "anchors": [
     {
@@ -672,8 +672,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_d2_basecolor.png",
-    "textures/impostor_bld_apt_d2_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_d2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_d2_emissive.png"
    ],
    "anchors": [
     {
@@ -776,8 +776,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_e1_basecolor.png",
-    "textures/impostor_bld_apt_e1_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_e1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_e1_emissive.png"
    ],
    "anchors": [
     {
@@ -876,8 +876,8 @@
     "M_WindowAtlas"
    ],
    "impostor_textures": [
-    "textures/impostor_bld_apt_e2_basecolor.png",
-    "textures/impostor_bld_apt_e2_emissive.png"
+    "../../kits/buildings/textures/impostor_bld_apt_e2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_apt_e2_emissive.png"
    ],
    "anchors": [
     {

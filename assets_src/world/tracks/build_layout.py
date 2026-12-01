@@ -61,6 +61,7 @@ SIDEWALK_CAP = {int(k): v for k, v in LC.get("sidewalk_cap", {}).items()}   # di
 SECOND_ROW = [tuple(x) for x in LC["second_row"]]   # (back_m, [parent districts], prob)
 SECOND_ROW_D = set(LC["second_row_districts"])
 SIGN_D = set(LC["sign_districts"])
+SIGN_FIT = LC.get("sign_fit", {})   # per-track: box signs scaled to the shop bay (Yildirim)
 TALL_D = set(LC["tall_districts"])
 BUS_D = LC.get("bus_district", 0)
 BUS_FRACS = [tuple(x) for x in LC.get("bus_fracs", [[0.18, "right"], [0.62, "left"], [0.45, "right"]])]
@@ -939,12 +940,25 @@ def place_signs_and_roofs():
                     continue
                 asset = RNG.choice(pool)
                 wide = PCAT[asset]["size"][0]
-                if abs(ax) + wide / 2 > rec["w"] / 2 - 0.5:
+                sc = 1.0
+                fit = SIGN_FIT.get("bays", {}).get(rec["bid"])
+                if fit:   # config sign_fit: scale the box sign to its shop bay and the fascia band (uniform instance scale)
+                    free = fit["free"][min(int(an["name"].split("_")[-1]) - 1, len(fit["free"]) - 1)]
+                    fitw = free - 0.3
+                    if fitw / wide < 0.5:   # a bay too narrow for the 8 m board even scaled: a 4 m one, picked without a draw
+                        small = [a for a in pool if PCAT[a]["size"][0] < 5.0]
+                        if small:
+                            asset = small[int(rec["sf"]) % len(small)]
+                            wide = PCAT[asset]["size"][0]
+                    hmax = fit["gh"] + 0.05 - SIGN_FIT["fascia_z"]
+                    sc = min(fitw / wide, hmax / PCAT[asset]["size"][1], SIGN_FIT["max_scale"])
+                    ay = SIGN_FIT["fascia_z"]
+                if abs(ax) + wide * sc / 2 > rec["w"] / 2 - 0.5:
                     continue
                 lp = [ax, ay, az]
                 pos = local_to_world([base[0], wy, base[2]], rec["yaw"], lp)
                 rr = prop(asset, pos, rec["yaw"], d, rec["side"], rec["sf"] + (ax + rec["w"] / 2) / SP,
-                          lights_on=False, extra={"sign": True})
+                          lights_on=False, extra=dict({"sign": True}, **({"scale": round(sc, 3)} if sc != 1.0 else {})))
                 signs.append({"asset": asset, "pos": pos, "yaw": rec["yaw"], "area": PCAT[asset]["size"][0] * PCAT[asset]["size"][1],
                               "kind": "box", "color": hexcol(PCAT[asset]["lights"][0]["color"]) if PCAT[asset].get("lights") else "#FFFFFF",
                               "bid": rec["bid"], "d": d})

@@ -397,6 +397,9 @@ static func _facade(mat_name: String, r: Dictionary, tex: Dictionary) -> ShaderM
 	sm.set_shader_parameter("grime", tuning.facade_grime)
 	if ROAD_VERTEX_DATA.has(mat_name):
 		sm.set_shader_parameter("ao_strength", 0.0)  # the road mesh keeps shader data in its vertex colours, not AO
+	if mat_name.begins_with("M_Plaster_Apt_") and Settings.get_preset_id() == "low":
+		sm.set_shader_parameter("normal_strength", 0.35)  # no MSAA on Low: the stucco normal map sparkled white along the edges
+		sm.set_shader_parameter("roughness_base", maxf(float(sm.get_shader_parameter("roughness_base")), 0.9))
 	return sm
 
 

@@ -774,11 +774,73 @@
     "fixed_buildings": [
       {
         "bid": "bld_apt_e2",
-        "side": "right",
-        "s": 1560.0,
+        "side": "left",
+        "s": 300.0,
         "sign": "sign_shato",
         "anchor": "anchor_shato"
       }
-    ]
+    ],
+    "sign_fit": {
+      "fascia_z": 3.22,
+      "max_scale": 0.75,
+      "bays": {
+        "bld_apt_a1": {
+          "gh": 3.9,
+          "free": [
+            7.85
+          ]
+        },
+        "bld_apt_a2": {
+          "gh": 4.1,
+          "free": [
+            8.45
+          ]
+        },
+        "bld_apt_b1": {
+          "gh": 3.8,
+          "free": [
+            3.35
+          ]
+        },
+        "bld_apt_b2": {
+          "gh": 4.0,
+          "free": [
+            9.25
+          ]
+        },
+        "bld_apt_c1": {
+          "gh": 3.7,
+          "free": [
+            8.85
+          ]
+        },
+        "bld_apt_c2": {
+          "gh": 3.7,
+          "free": [
+            7.45
+          ]
+        },
+        "bld_apt_d1": {
+          "gh": 3.9,
+          "free": [
+            6.05
+          ]
+        },
+        "bld_apt_d2": {
+          "gh": 3.9,
+          "free": [
+            3.55,
+            3.55
+          ]
+        },
+        "bld_apt_e1": {
+          "gh": 4.2,
+          "free": [
+            4.85,
+            4.85
+          ]
+        }
+      }
+    }
   }
 }

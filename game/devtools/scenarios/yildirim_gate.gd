@@ -47,6 +47,7 @@ func _one(tod: String) -> void:
 	cfg.laps = 2
 	cfg.opponent_count = 3
 	cfg.rival_mix = true
+	cfg.traffic_enabled = true  # as the starter event runs it: one lane of ambient traffic on the 9.5 m street
 	cfg.track_scene = TRACK
 	cfg.car_scene = CAR_SCENE
 	cfg.car_spec_path = CAR_SPEC
@@ -78,10 +79,19 @@ func _one(tod: String) -> void:
 			var sp: Array = d["position"]
 			var sign_c: Vector3 = Vector3(sp[0], sp[1] + 0.8, sp[2])
 			var nrm: Vector3 = Vector3(sin(float(d["yaw"])), 0.0, cos(float(d["yaw"])))
-			var back: Vector3 = race.track.get_tangent_at(race.track.finish_offset_m + 40.0)
+			var s_sign: float = float(d["s_offset_m"]) * race.track.length / float(lay["lap_length"])  # layout arc length to racing-line length
+			var back: Vector3 = race.track.get_tangent_at(s_sign)
 			back.y = 0.0
+			var bn: Vector3 = back.normalized()
 			shots.append(["shato_close", sign_c + nrm * 11.0 - Vector3.UP * 1.6, sign_c, 50.0])
-			shots.append(["shato_approach", sign_c + nrm * 6.0 - back.normalized() * 34.0 - Vector3.UP * 1.9, sign_c, 55.0])
+			shots.append(["shato_approach", sign_c + nrm * 6.0 - bn * 34.0 - Vector3.UP * 1.9, sign_c, 55.0])
+			# what the race camera sees: behind a car on the racing line, 25 and 45 m before the sign, chase height, chase field of view
+			for back_m: float in [45.0, 25.0]:
+				var rp: Vector3 = race.track.get_point_at(s_sign - back_m)
+				var rt: Vector3 = race.track.get_tangent_at(s_sign - back_m)
+				rt.y = 0.0
+				var eye_c: Vector3 = rp - rt.normalized() * 6.5 + Vector3.UP * 2.3
+				shots.append(["shato_racecam_%d" % int(back_m), eye_c, rp + rt.normalized() * 25.0 + Vector3.UP * 1.6, 70.0])
 	for v: Dictionary in VIEWS:
 		var p: Vector3 = race.track.get_point_at(float(v["s"]))
 		var t: Vector3 = race.track.get_tangent_at(float(v["s"]))

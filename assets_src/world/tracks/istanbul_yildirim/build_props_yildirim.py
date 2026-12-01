@@ -18,6 +18,38 @@ os.makedirs(OUT, exist_ok=True)
 bp.OUT = OUT
 bp.TEXD = os.path.join(OUT, "textures")
 
+_neon_lines = bp.neon_lines
+
+
+def neon_lines_bars(lines, w, h, depth, origin, U, V, N, gap=0.2, fill=0.92):
+    """Same neon letters at LOD0; the LOD1 stand-in is one lit bar per text line (2 triangles) instead of the flat glyphs
+    (about 250 triangles a sign): a Yildirim street shows 40+ signs at once and they are read from 30 m or more as a lit panel."""
+    g = _neon_lines(lines, w, h, depth, origin, U, V, N, gap, fill)
+    n = len(lines)
+    O, U, V = bp.Vector(origin), bp.Vector(U), bp.Vector(V)
+    href = bp.glyph("H", res=bp.NEON_RES)[3]
+    line_h = h / (n + (n - 1) * gap)
+    bars = bp.Geo()
+    top = h
+    for txt, mat in lines:
+        if txt.strip():
+            w0 = bp.glyph(txt, res=bp.NEON_RES)[2]
+            s = line_h / href
+            if w0 * s > w * fill:
+                s = w * fill / w0
+            ox, oy = (w - w0 * s) / 2.0, top - line_h
+            bw, bh = w0 * s * 0.92, href * s * 0.6
+            ox += (w0 * s - bw) / 2.0
+            oy += (line_h - bh) / 2.0
+            pts = [O + U * ox + V * oy, O + U * (ox + bw) + V * oy, O + U * (ox + bw) + V * (oy + bh), O + U * ox + V * (oy + bh)]
+            bars.add(pts, [(0, 1, 2, 3)], mat, False)
+        top -= line_h * (1 + gap)
+    g.lod = bars
+    return g
+
+
+bp.neon_lines = neon_lines_bars
+
 CY, MG, AM, RD, WH = "M_Neon_Cyan", "M_Neon_Magenta", "M_Neon_Amber", "M_Neon_Red", "M_Neon_White"
 
 SIGNS = [

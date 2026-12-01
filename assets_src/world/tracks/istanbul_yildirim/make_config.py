@@ -95,8 +95,20 @@ for k in ("quay", "tram", "pier_lights"):
     L.pop(k, None)
 L["plaza"] = []
 L["skylines"] = []
-L["fixed_buildings"] = [   # the owner's restaurant: SHATO STEAK HOUSE, ground floor of the block beside the start line (see build_layout.py)
-    {"bid": "bld_apt_e2", "side": "right", "s": 1560.0, "sign": "sign_shato", "anchor": "anchor_shato"}]
+# the owner's restaurant: SHATO STEAK HOUSE on Sehit Kamil Balkan Caddesi (sector 1, about 390 m after the start line at the
+# Ali Fuat Basgil junction). Left side, s=300 on the line: the outside of the 22 degree right-hander, so the fascia is turned
+# toward a car coming up the street (cos 0.49 of incidence from 35 m back, a facade on a straight gives 0.25)
+L["fixed_buildings"] = [
+    {"bid": "bld_apt_e2", "side": "left", "s": 300.0, "sign": "sign_shato", "anchor": "anchor_shato"}]
+# Shop fascia bays of the kit (build_modular.py: PIER 0.55, lobby 1.5 m, shops fill the free wall between lobby and piers) and
+# the ground floor height GH: a box sign is scaled to fit the bay and the band between shop glass (3.17 m) and the first floor
+# window sills (GH + 0.12), so it is neither wider than its shop nor clipped by a bay window or the next facade.
+L["sign_fit"] = {"fascia_z": 3.22, "max_scale": 0.75, "bays": {
+    "bld_apt_a1": {"gh": 3.9, "free": [7.85]}, "bld_apt_a2": {"gh": 4.1, "free": [8.45]},
+    "bld_apt_b1": {"gh": 3.8, "free": [3.35]}, "bld_apt_b2": {"gh": 4.0, "free": [9.25]},
+    "bld_apt_c1": {"gh": 3.7, "free": [8.85]}, "bld_apt_c2": {"gh": 3.7, "free": [7.45]},
+    "bld_apt_d1": {"gh": 3.9, "free": [6.05]}, "bld_apt_d2": {"gh": 3.9, "free": [3.55, 3.55]},
+    "bld_apt_e1": {"gh": 4.2, "free": [4.85, 4.85]}}}
 L["street"]["lanes"].update({"districts": [0, 1, 2, 3], "step_m": [70.0, 110.0], "width_m": [5.0, 7.0], "max_len_m": 26.0})
 L["street"]["facade"].update({"districts": [0, 1, 2, 3], "ac": 0.25, "ac_max": 1, "ac_zmax": 14.0})
 L["street"]["sidewalk"]["districts"] = [0, 1, 2, 3]

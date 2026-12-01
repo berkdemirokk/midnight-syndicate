@@ -2,8 +2,9 @@ extends "res://tests/test_case.gd"
 ## Istanbul expansion lane C: "istanbul_yildirim" (Bayrampasa, Yildirim Mahallesi: apartment streets, Millet ridge, 1.6 km loop)
 ## (world/istanbul_yildirim, same CityBuilder, modular apartman kit in assets/world/yildirim/kit).
 ## Data and scene checks, a terrain/grade check (the centreline is an ESTIMATE, not a measurement), continuous collision walls on
-## both sides all the way round, three consecutive 5-AI one-lap races (no stuck loops, no teleports, nobody off the road or upside
-## down), the owner's SHATO sign on the start straight, and the registered starter event through RaceScene with ambient traffic.
+## both sides all the way round, three consecutive 5-AI races at the starter event's 3 laps (no stuck loops, no teleports, nobody off
+## the road or upside down), the owner's SHATO sign on Sehit Kamil Balkan Caddesi (sector 1), and the registered starter event through
+## RaceScene with ambient traffic (one lane with the race direction on this 9.5 m street: the field has to keep moving).
 ## Run at --fixed-fps 60 (physics ticks = frames).
 
 const FREE: GDScript = preload("res://core/free_race.gd")
@@ -17,7 +18,8 @@ const LAP_MIN_M: float = 1500.0
 const LAP_MAX_M: float = 1750.0
 const LOAD_LIMIT_MS: float = 8000.0
 const AI_COUNT: int = 5
-const RACE_LIMIT_S: float = 180.0
+const LAPS: int = 3  ## the starter event yildirim_simit runs 3 laps
+const RACE_LIMIT_S: float = 330.0
 const MAX_STUCK_TOTAL: int = 8  ## sweep limits of test_city_race: total recoveries and per car
 const MAX_STUCK_PER_CAR: int = 3
 const MIN_UPRIGHT_Y: float = 0.5
@@ -128,7 +130,7 @@ func test_track_data_matches_layout() -> void:
 	check(d.has("lap_length"), "centreline data present")
 
 
-func test_start_line_and_shato_sign() -> void:
+func test_start_line_and_shato_sign_on_balkan() -> void:
 	var track: CityBuilder = await _load_track()
 	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	var line_s: float = float(l["racing"]["start_line"]["offset_m"])
@@ -141,7 +143,9 @@ func test_start_line_and_shato_sign() -> void:
 	if not shato.is_empty():
 		var ahead: float = fposmod(float(shato["s_offset_m"]) - line_s, track.length)
 		metric("shato_m_after_start_line", snappedf(ahead, 0.1))
-		check(ahead < 150.0 or ahead > track.length - 40.0, "the SHATO sign is %.0f m after the start line: not on the start straight" % ahead)
+		# Sehit Kamil Balkan Caddesi is sector 1 of the loop: the first ~450 m after the start line (owner request)
+		check(String(shato["district"]) == "balkan", "the SHATO sign is on %s, not on Sehit Kamil Balkan Caddesi" % String(shato["district"]))
+		check(ahead > 100.0 and ahead < 450.0, "the SHATO sign is %.0f m after the start line: not in the first 450 m (sector 1)" % ahead)
 		var p: Vector3 = Vector3((shato["position"] as Array)[0], (shato["position"] as Array)[1], (shato["position"] as Array)[2])
 		var cs: Array = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))["samples"]  # layout s is centreline arc length (the racing line is 1 % shorter)
 		var cp: Array = (cs[int(float(shato["s_offset_m"]) / 2.0) % cs.size()] as Dictionary)["pos"]
@@ -200,7 +204,7 @@ func _centre_offset(p: Vector3, pos: PackedVector3Array, right: PackedVector3Arr
 	return Vector2(absf((p - pos[best]).dot(right[best])), half[best])
 
 
-## Three one-lap, five-AI races in a row on the same loaded track, different skills' noise seeds: nobody gets stuck, nothing
+## Three five-AI races of LAPS laps in a row on the same loaded track, different skills' noise seeds: nobody gets stuck, nothing
 ## teleports (a per-tick jump over 6 m would be a reset), every car stays on the road and upright, every car finishes.
 func test_three_ai_races_no_stuck_no_teleports() -> void:
 	var track: CityBuilder = await _load_track()
@@ -225,7 +229,7 @@ func test_three_ai_races_no_stuck_no_teleports() -> void:
 	var worst_over_s: float = 0.0
 	for race: int in 3:
 		var manager := RaceManager.new()
-		manager.total_laps = 1
+		manager.total_laps = LAPS
 		add(manager)
 		var cars: Array[ArcadeCar] = []
 		var names: PackedStringArray = PackedStringArray()
@@ -265,8 +269,8 @@ func test_three_ai_races_no_stuck_no_teleports() -> void:
 		metric("race%d_stuck_total" % race, stuck_total)
 		metric("race%d_teleports" % race, teleports)
 		metric("race%d_min_upright_y" % race, snappedf(min_up, 0.0001))
-		check(manager.state == RaceManager.State.FINISHED, "race %d: the 5-car race did not finish in %.0f s" % [race, RACE_LIMIT_S])
-		check(manager.race_time > 60.0, "race %d: implausible race time %.1f s" % [race, manager.race_time])
+		check(manager.state == RaceManager.State.FINISHED, "race %d: the 5-car %d-lap race did not finish in %.0f s" % [race, LAPS, RACE_LIMIT_S])
+		check(manager.race_time > 50.0 * float(LAPS), "race %d: implausible race time %.1f s" % [race, manager.race_time])
 		check(stuck_total == 0, "race %d: %d stuck recoveries (limit for this track: none, sweep limit %d)" % [race, stuck_total, MAX_STUCK_TOTAL])
 		check(stuck_worst <= MAX_STUCK_PER_CAR, "race %d: one car needed %d recoveries" % [race, stuck_worst])
 		check(teleports == 0, "race %d: %d position jumps over %.0f m in one tick (a reset or teleport)" % [race, teleports, TELEPORT_M])
@@ -285,8 +289,7 @@ func test_three_ai_races_no_stuck_no_teleports() -> void:
 ## neither gates the ladder nor needs a save migration; the free race lists the track.
 func test_starter_event_runs_and_free_race_lists_the_track() -> void:
 	var cfg: RaceConfig = EventCatalog.config_for("yildirim_simit")
-	# Ambient traffic is off on purpose: its two lanes on a 9.5 m street jam (cars at 0 km/h) and hold the field at 19 km/h (open item, see docs).
-	check(cfg != null and not cfg.traffic_enabled and cfg.track_scene == SCENE_PATH, "yildirim_simit should run on the Yildirim track without ambient traffic")
+	check(cfg != null and cfg.traffic_enabled and cfg.track_scene == SCENE_PATH, "yildirim_simit should run on the Yildirim track with ambient traffic")
 	check(GameState.is_event_unlocked("yildirim_simit"), "the Yildirim starter event is open from the start")
 	check(FREE.track_of(EventCatalog.find("yildirim_simit")) == "yildirim", "free race does not map the event to the yildirim track")
 	check(FREE.available_tracks(GameState).has("yildirim"), "free race does not list Yildirim")
@@ -303,4 +306,29 @@ func test_starter_event_runs_and_free_race_lists_the_track() -> void:
 			moving += 1
 	metric("event_cars_moving", moving)
 	check(moving >= scene.cars.size() - 1, "only %d of %d cars are moving after 10 s" % [moving, scene.cars.size()])
+	# The 9.5 m street carries one lane of traffic that keeps moving: two lanes at 2.75 m from the line stopped dead for every racer and held the field at 19 km/h.
+	var traffic: TrafficSystem = scene.find_child("Traffic", true, false) as TrafficSystem
+	check(traffic != null and traffic.is_narrow() and traffic.cars.size() >= 2, "the narrow street should run a narrow-road traffic system with at least 2 cars")
+	if traffic != null:
+		var drivers: int = 0
+		for tc: TrafficCar in traffic.cars:
+			check(tc.dir == 1 and absf(tc.lat) < 4.0, "a traffic car is oncoming or outside the lane (dir %d, lat %.2f)" % [tc.dir, tc.lat])
+		var best_kmh: float = 0.0
+		var sum_kmh: float = 0.0
+		for k: int in 20:
+			await frames(60)
+			var moving_t: int = 0
+			for tc2: TrafficCar in traffic.cars:
+				if tc2.placed and tc2.speed > 3.0:
+					moving_t += 1
+			drivers = maxi(drivers, moving_t)
+			for car2: ArcadeCar in scene.cars:
+				best_kmh = maxf(best_kmh, car2.speed_kmh)
+				sum_kmh += car2.speed_kmh
+		var mean_kmh: float = sum_kmh / float(20 * scene.cars.size())
+		metric("traffic_cars", traffic.cars.size())
+		metric("traffic_cars_moving_max", drivers)
+		metric("field_mean_kmh_over_20s", snappedf(mean_kmh, 1.0))
+		check(drivers >= 1, "no traffic car moved during 20 s")
+		check(mean_kmh > 60.0, "the field averages %.0f km/h over 20 s with traffic: it is being held up" % mean_kmh)
 	await cleanup([scene])

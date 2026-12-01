@@ -18025,28 +18025,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_a1_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_a1_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_a1_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 7135,
-      "sha256": "408e3534e7fa127720962dd2580f596be28d31d3dcb6d30487a26c00875a1009",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_a1_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_a1_basecolor.png",
@@ -18064,28 +18042,6 @@
       "material_count": 0,
       "bytes": 7135,
       "sha256": "408e3534e7fa127720962dd2580f596be28d31d3dcb6d30487a26c00875a1009",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_a1_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_a1_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_a1_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 3269,
-      "sha256": "220ecbfaa5aab4eb6c0fa915c6de694e8943867df6c839768a974a0593e80baf",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18113,28 +18069,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_a2_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_a2_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_a2_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 6773,
-      "sha256": "c212069f072d06fe31d2890cfc52e65abc8729b77a0a1d6bee30418426b0ce0a",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_a2_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_a2_basecolor.png",
@@ -18152,28 +18086,6 @@
       "material_count": 0,
       "bytes": 6773,
       "sha256": "c212069f072d06fe31d2890cfc52e65abc8729b77a0a1d6bee30418426b0ce0a",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_a2_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_a2_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_a2_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2966,
-      "sha256": "33833abb7f0fedbe05b70acbc3e21f91986d72ef1b35606cfcde15fd687fb91b",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18201,28 +18113,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_b1_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_b1_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_b1_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 6764,
-      "sha256": "a2098259c3ae10fa3ec20fd228149ed784b416a18efee2575f56ca40ee8aa26c",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_b1_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_b1_basecolor.png",
@@ -18240,28 +18130,6 @@
       "material_count": 0,
       "bytes": 6764,
       "sha256": "a2098259c3ae10fa3ec20fd228149ed784b416a18efee2575f56ca40ee8aa26c",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_b1_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_b1_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_b1_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2768,
-      "sha256": "d01b80d2f6d219a65a41e7eb2d33940072062e937b3e7074a1eccb336d4fd049",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18289,28 +18157,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_b2_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_b2_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_b2_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 6328,
-      "sha256": "8a093929e5fe2d4e7c287106e2206c3dfc5f352de84dd84ad2bd14773244dbf7",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_b2_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_b2_basecolor.png",
@@ -18328,28 +18174,6 @@
       "material_count": 0,
       "bytes": 6328,
       "sha256": "8a093929e5fe2d4e7c287106e2206c3dfc5f352de84dd84ad2bd14773244dbf7",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_b2_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_b2_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_b2_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2788,
-      "sha256": "83bac96f00c6677e0a7ae12ffdd2cc7d33427d05ad4a2e6e20da1466e654dd48",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18377,28 +18201,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_c1_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_c1_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_c1_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 7016,
-      "sha256": "a42b80d0b4c088c9807ae40bd64c79054d11dc34ff8002b52c4087043ebab05b",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_c1_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_c1_basecolor.png",
@@ -18416,28 +18218,6 @@
       "material_count": 0,
       "bytes": 7016,
       "sha256": "a42b80d0b4c088c9807ae40bd64c79054d11dc34ff8002b52c4087043ebab05b",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_c1_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_c1_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_c1_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2920,
-      "sha256": "d64a00bcffcc56296d8710c2826e40ea828dba24957f0c2807c5ef425e671e56",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18465,28 +18245,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_c2_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_c2_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_c2_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 6792,
-      "sha256": "4eb6ee7a3669ceb63284e8f266a5c63487d55e05c82f87c3bda8cfc3f215bc14",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_c2_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_c2_basecolor.png",
@@ -18504,28 +18262,6 @@
       "material_count": 0,
       "bytes": 6792,
       "sha256": "4eb6ee7a3669ceb63284e8f266a5c63487d55e05c82f87c3bda8cfc3f215bc14",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_c2_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_c2_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_c2_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 3437,
-      "sha256": "6568218b660e3f19e0f4450ebed09d2032df66e27607d7c2fb267fac322ebb45",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18553,28 +18289,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_d1_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_d1_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_d1_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 6434,
-      "sha256": "81e730d7e3c04c7ba851f4b4b743585d35edea644dbe19c9a510f21b18119370",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_d1_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_d1_basecolor.png",
@@ -18592,28 +18306,6 @@
       "material_count": 0,
       "bytes": 6434,
       "sha256": "81e730d7e3c04c7ba851f4b4b743585d35edea644dbe19c9a510f21b18119370",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_d1_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_d1_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_d1_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2498,
-      "sha256": "0a7a7b7c6697b8dff685df651a35a9e049db0dbf0546ec5194417e8264a49573",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18641,28 +18333,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_d2_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_d2_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_d2_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 6128,
-      "sha256": "0b65f50b8aac9b1b46acc6d52b58c5846fc8f30117f783fb6e46b16b7c2aa32d",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_d2_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_d2_basecolor.png",
@@ -18680,28 +18350,6 @@
       "material_count": 0,
       "bytes": 6128,
       "sha256": "0b65f50b8aac9b1b46acc6d52b58c5846fc8f30117f783fb6e46b16b7c2aa32d",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_d2_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_d2_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_d2_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2541,
-      "sha256": "776b1cd9a3a4c6b2116558b544bc9236d14b2deb63e4f08c1e32fa6801f3136b",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18729,28 +18377,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_e1_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_e1_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_e1_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 7036,
-      "sha256": "96161209529087b8a600cc4c420f99e0a5ba80394a725edaea9b2cd9b270c750",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_e1_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_e1_basecolor.png",
@@ -18768,28 +18394,6 @@
       "material_count": 0,
       "bytes": 7036,
       "sha256": "96161209529087b8a600cc4c420f99e0a5ba80394a725edaea9b2cd9b270c750",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_e1_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_e1_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_e1_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2726,
-      "sha256": "35e3b48918bd81048222cb184bd8ebe97da4660d5aa52c60400aed61223650ec",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18817,28 +18421,6 @@
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_e2_basecolor_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_e2_basecolor.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_e2_basecolor.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 5702,
-      "sha256": "064adab06493a8091e9aba4f2b3fc1b0a0cad89a671da26d6f85a0964af328e1",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
       "id": "yildirim_kit_kits_buildings_textures_impostor_bld_apt_e2_basecolor_png",
       "kind": "texture",
       "path": "game/assets/world/kits/buildings/textures/impostor_bld_apt_e2_basecolor.png",
@@ -18856,28 +18438,6 @@
       "material_count": 0,
       "bytes": 5702,
       "sha256": "064adab06493a8091e9aba4f2b3fc1b0a0cad89a671da26d6f85a0964af328e1",
-      "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
-    },
-    {
-      "id": "yildirim_kit_yildirim_kit_textures_impostor_bld_apt_e2_emissive_png",
-      "kind": "texture",
-      "path": "game/assets/world/yildirim/kit/textures/impostor_bld_apt_e2_emissive.png",
-      "source": "generated:blender",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project",
-      "tris": 0,
-      "texture_sizes": {
-        "impostor_bld_apt_e2_emissive.png": [
-          512,
-          512
-        ]
-      },
-      "material_count": 0,
-      "bytes": 2386,
-      "sha256": "b02d5b358c7fdfe61da6d980eb0e04f5dd5f3fe5f0b9a4a1eda3bdfa2e2280fa",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18917,7 +18477,7 @@
       "material_count": 0,
       "bytes": 10928792,
       "sha256": "a8371f05bf24515338e271aa364115f4818bd300177a4969a9c9a7c1c3237e43",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -18937,9 +18497,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 984982,
-      "sha256": "2d6929d4089dedbe19a8bd4e62aa89c5f16163f3c4cc439621a8769414b6a4eb",
-      "test_result": "pass",
+      "bytes": 985312,
+      "sha256": "e070bf2413d7500562ed997221d6419a871f20eee15cb736f9fa573ec1dce1cb",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -18956,7 +18516,7 @@
       "material_count": 0,
       "bytes": 573215,
       "sha256": "3f1a120cf9409f40fd20ee9be4fcc56fc6b1d572823e98cd6496d1f53395b030",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -18973,7 +18533,7 @@
       "material_count": 0,
       "bytes": 4452,
       "sha256": "c07e21689ba490581dec3aaa24f23f7e7ad6ef31ebf8e708f75f123e92e71e1e",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -18989,8 +18549,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 2309,
-      "sha256": "31eee7196046a13fd36a409ceb10aa8c8f814dad43be4fee5f9c9803223808e5",
-      "test_result": "pass",
+      "sha256": "677ea3e9570508879185249a809e8034be2d406f3c57ca2e45234e8e8190cecb",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19005,9 +18565,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 448105,
-      "sha256": "b3dcf026e9aa508d7e00d31b6a107e50d77a103f5413fc97f004a20c7903be28",
-      "test_result": "pass",
+      "bytes": 478805,
+      "sha256": "15ef02ca093a7c0bef0a99232f057fe6478a6c6bef6254388fa83b148bac2d56",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19022,9 +18582,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 10792,
-      "sha256": "98a0944da08b4521bcd42aa138c34cc952873cf924961f589cec6d0e3a4c4139",
-      "test_result": "pass",
+      "bytes": 10780,
+      "sha256": "6887d93eebe3ee64e31623be5d15860a90c7b29d748d7e115f790c302725de38",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19040,8 +18600,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 138228,
-      "sha256": "4371fa98bb49b647525393b1ffb00b826070e41f538f33e46a7ade070465a0b6",
-      "test_result": "pass",
+      "sha256": "87eedf276320469a3cd7e35740391178412deb05d4b8672f2a3f4d922593c871",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19056,9 +18616,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 26496,
-      "sha256": "6878ffae6bd5238d99af678fc2fe1a05ebb8c7487c9fa0b25f1a0c42b81c26a8",
-      "test_result": "pass",
+      "bytes": 12180,
+      "sha256": "c06b23b68b94705e1c9c32aa20635b084ce7b9cd62a2b98f25ecad610cc9ef67",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19074,8 +18634,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 87764,
-      "sha256": "5c63db71e9f8353b89ef5a050fc4f5c0e66f79ad22dba0316da49c7ecf310196",
-      "test_result": "pass",
+      "sha256": "afdfe362c5d91a890c6faf4f53410eea27a8edd16c6aadd9b95a27163f03eeb5",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19090,9 +18650,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 19588,
-      "sha256": "1d1a6829b111922a940126938440630648de54980682273c8f62423d2e54a2ef",
-      "test_result": "pass",
+      "bytes": 12136,
+      "sha256": "0053e6de079b7f1e2e6928faada4252082c737a8a208201fb74cbae84ba1f2e2",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19109,7 +18669,7 @@
       "material_count": 0,
       "bytes": 118852,
       "sha256": "dbd04d48971e1830ec1d54e35b739ced10925bacef26d67b6cf55d78bf9085a9",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19124,9 +18684,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 24260,
-      "sha256": "8868773dfedecb50773a6bf7429b1155527d86dee1a67a44dc8d345cca4db7b3",
-      "test_result": "pass",
+      "bytes": 12152,
+      "sha256": "9243147d618f7098356be8fbb2bfcadf229df0709bc9a3373dcae190de58a0ef",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19142,8 +18702,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 84988,
-      "sha256": "b233d58fe852b4d497d75bf942dca3345a8abb0117aca4714cabd197567ebfa2",
-      "test_result": "pass",
+      "sha256": "70e1a3e66cc27c72d4854a86e82dd8a5b87b2452430b9299dffd355a7bb42b3f",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19158,9 +18718,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 19152,
-      "sha256": "9e386f3ad2748d7a34aa093b8f9298d1dfab3ee6aad5e0f8f0a635b31e29df25",
-      "test_result": "pass",
+      "bytes": 12144,
+      "sha256": "b124664e48507e0c6bbaca7a4bff269c5f7cd192f9db8f6d0245e0dee5fe0c5e",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19176,8 +18736,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 107396,
-      "sha256": "bcbc789cfd4db632ccd3782d1c0a1a4edcf9ffaf050d99d7444d4846aa30e833",
-      "test_result": "pass",
+      "sha256": "a9749584f6a02c026e8cbf1ab034acc06db6b2391fc4100147a052b2fbf2d6f9",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19192,9 +18752,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 18280,
-      "sha256": "c991f6a9ed583f7f52562d667505c77b8802851bc3207e1c827c63f30ab8fa39",
-      "test_result": "pass",
+      "bytes": 7852,
+      "sha256": "a8026e5fe94531fa3ceff002d973199690865cdbf6bb63ca6b9e54d7602f50d1",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19210,8 +18770,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 122088,
-      "sha256": "987490e2188114f640a4c13c2fd6dbd24be13a002d93a04c67a1655b3d503fb8",
-      "test_result": "pass",
+      "sha256": "72c5b66507720b3761ea2c976ccccdbd06d4bd6bd92a6c2d4a81d8930f8f3071",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19226,9 +18786,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 21128,
-      "sha256": "0f4851261c03c19ece04c5b0e5bd8017cdbc023d59d2d3dee5fdc0fc47ed72ee",
-      "test_result": "pass",
+      "bytes": 7832,
+      "sha256": "f3e1f521a30098c1a59f45e7ab6e56590949652dec8e64c277581b780e3e81a8",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19244,8 +18804,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 102892,
-      "sha256": "1be42e08f553585f05fb0ac277f38a2a7576f13d6ae6f10e211ffca81e0a707f",
-      "test_result": "pass",
+      "sha256": "4b573270391a382780b4735184e20d1c3d67623fd2a9a4a61c22c92bae4b8044",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19260,9 +18820,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 17584,
-      "sha256": "16076ea59c5b9a98e023ccacf32c74fdb3e20cf4773fc89e59627899e95a24d9",
-      "test_result": "pass",
+      "bytes": 7840,
+      "sha256": "32eb2e2addabf10dcb62ce68ea61e360e6ff85f00ae68cc99203d2bd9defb78c",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19278,8 +18838,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 102976,
-      "sha256": "d541ffb720b28bab955e2deeb11ae5f7eee135794b896b1872a3dd247fc67765",
-      "test_result": "pass",
+      "sha256": "ab7f500070b16ab2f8d81183ec915e71cd679fc82b552b4a5408eb8552cd9526",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19294,9 +18854,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 17340,
-      "sha256": "133821411ae6683c763acf0863f572b1f32d17bbecf20eeab715a8fd65ecef74",
-      "test_result": "pass",
+      "bytes": 7852,
+      "sha256": "51575aa22a74a7585274431cdc67718a81fe4179c0e09789f596b34b70e082b1",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19312,8 +18872,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 103476,
-      "sha256": "23583e922c85b33132252109b264fe28f571d42a02a4ed820a0f88421dc90fc1",
-      "test_result": "pass",
+      "sha256": "1ff22d645dd2aa6c6fbcfe95f7e40dd41dcbc96136e66fe93dc2da4894a87362",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19328,9 +18888,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 17448,
-      "sha256": "cc76fc0aa975ca1659ef2dffe9f8bc442e23c88bfd409447ea67a0d9420e42ab",
-      "test_result": "pass",
+      "bytes": 7852,
+      "sha256": "9b3ccd7698ee5798d783c0a17642ed9f61fc3cee55184884555028bd2b7613bb",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19346,8 +18906,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 83204,
-      "sha256": "a97c205f20c55bc366d3d383c2eefe699ce0c06e5f7c4ddd8c92e359b33decd3",
-      "test_result": "pass",
+      "sha256": "1e0c8d977dd7ec425317ac51d7d8608a20a883a62618426465d19beaea439323",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19362,9 +18922,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 14500,
-      "sha256": "ca24a238720274851eb3cd1bb5622a4a815aaf5944bb4cba995c75e80949e192",
-      "test_result": "pass",
+      "bytes": 7856,
+      "sha256": "5f832aafbafbdbb18c92e6e9dbe241fc5b3fac0f1d4b1c6a7d59ef21186aa3ab",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19380,8 +18940,8 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 113836,
-      "sha256": "c89c12f408086301a463ad9f82a5902d90a07e8d8f574bb4d34b3cab79b18a93",
-      "test_result": "pass",
+      "sha256": "9e2d6e195087a76dff8a154516f3b8ae3e2de23c281f0a86e46fbae012fb19ac",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19396,9 +18956,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 20152,
-      "sha256": "74acb44526fae034c10cd7edc1718c6035175c117623cbbadd8133514f3b8338",
-      "test_result": "pass",
+      "bytes": 7840,
+      "sha256": "1fdd917f7d45bb2bfb1197695bd9f9563aed6908aa83225fb30d92c6a3717b52",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19415,7 +18975,7 @@
       "material_count": 0,
       "bytes": 124364,
       "sha256": "0f7a5eb2bdd1b03e3499022529d6c51f0f3fb2a63b7adcf63219977b75bd14f5",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -19430,9 +18990,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 19780,
-      "sha256": "37bbbcc8b468b11f354705c54b60fdceb6b3be6d0f512315cda1b30f98b7965e",
-      "test_result": "pass",
+      "bytes": 7856,
+      "sha256": "58cbc57342e53ea2d4544dba0a1db8e361b5e24e84ffae815620cfb3eae77945",
+      "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     }
