@@ -1,10 +1,10 @@
 {
  "car_id": "noctra_sable",
- "source": "assets_src/third_party/vinish_cars/track-day-coupe.glb",
+ "source": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
  "lod0": {
-  "tris": 89309,
+  "tris": 93806,
   "tris_by_node": {
-   "body": 25007,
+   "body": 29499,
    "brake_FL": 2277,
    "brake_FR": 2277,
    "brake_RL": 2215,
@@ -12,15 +12,15 @@
    "col_body": 90,
    "exhaust": 3864,
    "glass": 4046,
-   "interior": 7786,
+   "interior": 7789,
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17373,
-   "underbody": 1750,
-   "wheel_FL": 4717,
+   "trim": 17374,
+   "underbody": 1751,
+   "wheel_FL": 4716,
    "wheel_FR": 4717,
-   "wheel_RL": 4716,
+   "wheel_RL": 4717,
    "wheel_RR": 4717
   },
   "slots_by_node": {
@@ -116,17 +116,17 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23491,
+  "tris": 24610,
   "tris_by_node": {
-   "body": 6251,
+   "body": 7374,
    "col_body": 90,
    "glass": 808,
    "interior": 3894,
-   "lights_front": 482,
+   "lights_front": 480,
    "lights_rear": 376,
-   "trim": 7819,
-   "wheel_FL": 942,
-   "wheel_FR": 943,
+   "trim": 7817,
+   "wheel_FL": 943,
+   "wheel_FR": 942,
    "wheel_RL": 943,
    "wheel_RR": 943
   },
@@ -181,12 +181,12 @@
   "material_count": 8,
   "box": [
    [
-    -1.070002794265747,
-    -2.284205913543701,
+    -1.0693929195404053,
+    -2.283710241317749,
     -0.0015407800674438477
    ],
    [
-    1.068878173828125,
+    1.0693929195404053,
     2.319999933242798,
     1.2999999523162842
    ]
@@ -195,17 +195,17 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6619,
+  "tris": 6519,
   "tris_by_node": {
-   "body": 2458,
+   "body": 2358,
    "col_body": 90,
-   "glass": 403,
+   "glass": 404,
    "lights_rear": 90,
    "trim": 1783,
    "wheel_FL": 449,
-   "wheel_FR": 448,
-   "wheel_RL": 449,
-   "wheel_RR": 449
+   "wheel_FR": 449,
+   "wheel_RL": 448,
+   "wheel_RR": 448
   },
   "slots_by_node": {
    "body": [
@@ -245,19 +245,18 @@
   "material_count": 5,
   "box": [
    [
-    -1.087196707725525,
-    -2.26999831199646,
+    -1.0663845539093018,
+    -2.2832767963409424,
     -0.00754159688949585
    ],
    [
-    1.087196707725525,
+    1.0685049295425415,
     2.319999933242798,
     1.2999999523162842
    ]
   ],
   "stray_verts_moved": {
-   "body": 6,
-   "trim": 42
+   "trim": 8
   },
   "tail_pipes": 0
  }
