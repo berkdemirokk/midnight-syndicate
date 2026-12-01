@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_day_gameplay_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 162,
+  "draw_calls_min": 157,
+  "driver": "vulkan",
+  "fps": 431.798,
+  "frame_ms_avg": 2.316,
+  "frame_ms_p95": 2.967,
+  "frame_ms_p99": 3.083,
+  "frames": 60,
+  "objects": 15693,
+  "os": "Windows",
+  "primitives": 234611,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 318.907,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_day_gameplay_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

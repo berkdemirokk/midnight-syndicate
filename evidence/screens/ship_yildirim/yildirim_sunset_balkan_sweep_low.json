@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_sunset_balkan_sweep_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 99,
+  "draw_calls_min": 99,
+  "driver": "vulkan",
+  "fps": 713.81,
+  "frame_ms_avg": 1.401,
+  "frame_ms_p95": 1.867,
+  "frame_ms_p99": 2.126,
+  "frames": 60,
+  "objects": 99,
+  "os": "Windows",
+  "primitives": 88011,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 318.825,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_sunset_balkan_sweep_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

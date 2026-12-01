@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_night_millet_descent_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 101,
+  "draw_calls_min": 101,
+  "driver": "vulkan",
+  "fps": 723.772,
+  "frame_ms_avg": 1.382,
+  "frame_ms_p95": 2.034,
+  "frame_ms_p99": 2.602,
+  "frames": 60,
+  "objects": 101,
+  "os": "Windows",
+  "primitives": 112345,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 316.401,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_night_millet_descent_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

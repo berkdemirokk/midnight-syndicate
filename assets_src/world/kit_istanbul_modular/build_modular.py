@@ -58,7 +58,7 @@ NEW = {
     "M_Plaster_Apt_Grey": ("#BFD0D8", 0.85, "#9AA0A0", "white_stucco_02", 2.2),
     "M_Plaster_Apt_Ochre": ("#FFDDA0", 0.85, "#A8895A", "grey_plaster_03", 2.2),
     "M_Plaster_Apt_Sage": ("#B8D8B0", 0.85, "#8E9C86", "grey_plaster_02", 2.2),
-    "M_Plaster_Apt_Terra": ("#F0A890", 0.85, "#95604C", "red_plaster_weathered", 2.2),
+    "M_Plaster_Apt_Terra": ("#E4B8A6", 0.85, "#95604C", "red_plaster_weathered", 2.2),
     ACM: ("#DADEDF", 0.5, "#B8BDBF", None, 1.0),
     TANK: ("#CBD0D3", 0.55, "#A5AAAD", None, 1.0),
     TANK2: ("#2A2D31", 0.6, "#2A2D31", None, 1.0),

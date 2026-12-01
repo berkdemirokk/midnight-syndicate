@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_night_street",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 288,
+  "draw_calls_min": 192,
+  "driver": "vulkan",
+  "fps": 412.564,
+  "frame_ms_avg": 2.424,
+  "frame_ms_p95": 3.236,
+  "frame_ms_p99": 3.448,
+  "frames": 60,
+  "objects": 288,
+  "os": "Windows",
+  "primitives": 404643,
+  "renderer": "mobile",
+  "scaling_3d_scale": 1.0,
+  "video_mem_mb": 714.843,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_night_street.jpg",
+ "preset": "high",
+ "scenario": "yildirim_gate"
+}

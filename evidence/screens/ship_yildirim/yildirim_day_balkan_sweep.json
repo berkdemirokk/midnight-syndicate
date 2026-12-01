@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_day_balkan_sweep",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 171,
+  "draw_calls_min": 171,
+  "driver": "vulkan",
+  "fps": 519.332,
+  "frame_ms_avg": 1.926,
+  "frame_ms_p95": 2.523,
+  "frame_ms_p99": 2.671,
+  "frames": 60,
+  "objects": 171,
+  "os": "Windows",
+  "primitives": 235007,
+  "renderer": "mobile",
+  "scaling_3d_scale": 1.0,
+  "video_mem_mb": 726.41,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_day_balkan_sweep.jpg",
+ "preset": "high",
+ "scenario": "yildirim_gate"
+}

@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_day_millet_climb_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 191,
+  "draw_calls_min": 191,
+  "driver": "vulkan",
+  "fps": 691.308,
+  "frame_ms_avg": 1.447,
+  "frame_ms_p95": 2.096,
+  "frame_ms_p99": 2.156,
+  "frames": 60,
+  "objects": 191,
+  "os": "Windows",
+  "primitives": 129653,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 318.879,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_day_millet_climb_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

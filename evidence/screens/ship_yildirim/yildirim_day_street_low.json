@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_day_street_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 154,
+  "draw_calls_min": 147,
+  "driver": "vulkan",
+  "fps": 664.599,
+  "frame_ms_avg": 1.505,
+  "frame_ms_p95": 1.981,
+  "frame_ms_p99": 2.337,
+  "frames": 60,
+  "objects": 154,
+  "os": "Windows",
+  "primitives": 317042,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 318.879,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_day_street_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

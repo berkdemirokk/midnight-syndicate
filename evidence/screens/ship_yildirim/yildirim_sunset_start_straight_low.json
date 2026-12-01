@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 0.996,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_sunset_start_straight_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 146,
+  "draw_calls_min": 146,
+  "driver": "vulkan",
+  "fps": 699.456,
+  "frame_ms_avg": 1.43,
+  "frame_ms_p95": 2.004,
+  "frame_ms_p99": 2.212,
+  "frames": 60,
+  "objects": 146,
+  "os": "Windows",
+  "primitives": 134402,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 318.825,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_sunset_start_straight_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

@@ -17934,7 +17934,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 896488,
-      "sha256": "78ed6c8a855f9ee82cc07f3f0bfb5fabd975abc76bb83c0b41ff9d7bc0d7cc4e",
+      "sha256": "fafe410246276666b5e7ce3d013ace998483bc78828ac30ed1244e2af459036b",
       "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18002,7 +18002,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 5713,
-      "sha256": "217d1aa744ea80fcba27904c3222ed18abc2892f988d676e126fba78a056450e",
+      "sha256": "bae01cf88110bbbe90571be4ae8da791346523eb3ce032c2349f728e8d9eb617",
       "test_result": "unvalidated",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"

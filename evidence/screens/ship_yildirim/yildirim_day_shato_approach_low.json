@@ -1,0 +1,34 @@
+{
+ "image_size": [
+  1920,
+  1061
+ ],
+ "luma_max": 1.0,
+ "luma_min": 0.0,
+ "machine": "RTX 5060 Ti 8 GB desktop, Windows 11, Godot 4.7.2 Mobile renderer (desktop numbers, not iPhone)",
+ "name": "yildirim_day_shato_approach_low",
+ "perf": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "draw_calls": 152,
+  "draw_calls_min": 148,
+  "driver": "vulkan",
+  "fps": 670.503,
+  "frame_ms_avg": 1.491,
+  "frame_ms_p95": 2.183,
+  "frame_ms_p99": 2.248,
+  "frames": 60,
+  "objects": 152,
+  "os": "Windows",
+  "primitives": 218148,
+  "renderer": "mobile",
+  "scaling_3d_scale": 0.67,
+  "video_mem_mb": 318.879,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "png": "evidence/screens/ship_yildirim/yildirim_day_shato_approach_low.jpg",
+ "preset": "low",
+ "scenario": "yildirim_gate"
+}

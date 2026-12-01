@@ -88,7 +88,7 @@
    "source": "Poly Haven cc0 set grey_plaster_02"
   },
   "M_Plaster_Apt_Terra": {
-   "base_color": "#F0A890",
+   "base_color": "#E4B8A6",
    "roughness": 0.85,
    "metallic": 0.0,
    "emission_color": "#000000",
