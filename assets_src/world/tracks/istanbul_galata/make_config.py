@@ -53,7 +53,7 @@ L["bld_pool"] = {
     "3": ["bld_market_02_a", "bld_ahsap_row_b", "bld_market_01_a", "bld_market_01_b"],
     "4": ["bld_market_02_b", "bld_market_01_b", "bld_market_02_a", "bld_market_01_a"],
 }
-L["tram"] = {"asset": "tram_rail_segment", "cps": [5, 9], "u": 2.3, "step_m": 12.0}
+L["tram"] = {"asset": "tram_rail_segment", "cps": [5, 13], "pole_clear_m": 1.4, "u": 2.3, "step_m": 12.0}
 L["plaza"] = [
     {"cp": 2, "s": 50, "side": "left", "off": 11.6, "asset": "simit_cart", "y": 0.15, "face": "road"},
     {"cp": 4, "s": 20, "side": "left", "off": 11.4, "asset": "fish_cart", "y": 0.15, "face": "road"},

@@ -687,6 +687,8 @@ def place_tram():
         j = int(round((s + step) / SP)) % N      # segment origin = its far end; local +X runs back toward the start
         t = T2[j] / np.linalg.norm(T2[j])
         yaw = math.atan2(-t[1], t[0]) + math.pi  # local -Z (the pole side) = right of travel
+        if "pole_clear_m" in TRAM:  # poles (2.3 m beyond the bed centre) stand pole_clear_m outside the road edge, never in the lane
+            u = S[j]["width"] / 2.0 + float(TRAM["pole_clear_m"]) - 2.3
         pos = P2[j] + R2[j] * u
         prop(TRAM["asset"], [float(pos[0]), float(Y[j]) + 0.03, float(pos[1])], yaw, int(DIST[j]), "right", j, lights_on=False)
         n += 1
