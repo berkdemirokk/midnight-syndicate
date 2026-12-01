@@ -5,6 +5,47 @@ Capture: `tod_tracks` scenario, real race scene, autopilot player, 5 rivals, cha
 1920x1080, Forward Mobile renderer, desktop only (Windows 11, RTX 5060 Ti 8 GB). These are desktop
 frames, not iPhone frames.
 
+## Revision 4 (lighting lane R3, 2026-12-01): day contrast, wet-road mirror, night colour grade
+
+Desktop only (Windows 11, RTX 5060 Ti 8 GB), `tod_tracks` scenario, 1920x1080, 4 tracks x 3 hours x High and Low, every frame looked at
+(sheets `evidence/screens/r3_lighting/sheet_after_{high,low}.jpg`, singles in `after/`, before in `before/`, probes in `probes/`).
+Not iPhone numbers.
+
+What changed (values only, no geometry, no new light, no new draw):
+- Day (`time_of_day.gd`): sun 3.0 to 3.6, ambient 1.15 to 0.88 (sun/ambient ratio up), zenith deeper, exposure 1.2 to 1.15, grade contrast
+  1.1 to 1.2, saturation 1.12 to 1.08, fog density 0.5 to 0.6. Same values on High and Low. Shadows and sky read with more contrast, sky is no
+  longer a flat pale blue; City/Maslak/Bogaz day looked at: no blown walls seen. Still a game look, not photographic.
+- Night mirror (`wet_asphalt.gdshader`): reflection strength 2.4 to 1.35, damp reflectivity 0.55 to 0.42, vertical smear 0.012 to 0.007,
+  grain 0.012 to 0.022, new sideways blur (`reflection_blur_x`, 4 taps blended 50 %, High only, mirror pass only), night road specular x0.5
+  (`road_specular`). Maslak and City night High now read as dark wet asphalt with soft reflections, not glass with neon streaks.
+- Night grade: neon fill lights 0.5 to 0.3, lamp colour pull toward sodium 0.6 to 0.4 and the sodium colours less orange. Galata night: the
+  magenta wash on the cobbles is gone and the orange is lower, but it is still a warm street (lit windows plus lamps).
+- Sunset: sun colour (1.0, 0.70, 0.46) to (1.0, 0.76, 0.58), road tint x0.8, std specular 0.6 to 0.4, sign fill 0.35. Low sunset roads now read as dark
+  asphalt with a warm light, not an orange sheet; still warm.
+- Low night road: sheen 0.6 to 0.35 and its colour halved, asphalt tint x0.55 on Low night only. `M_Cobble` albedo a little less warm.
+- Test updated, not loosened: `test_time_of_day.test_lights_toggle` night fill scale 0.5 to 0.3 (the value changed on purpose).
+
+Budgets (COUNTS line, chase frame): High max 288 draws (Galata night, 283 after; before 288), 421k primitives, under 500 / 450k. Low max 215 draws
+(Bogaz night), under 250. Differences before/after (a few draws either way) come from rival mix and traffic, nothing was added.
+
+| Track | Day High/Low | Sunset High/Low | Night High | Night Low | Reason for each FAIL |
+|---|---|---|---|---|---|
+| City 01 | PASS / PASS | PASS / PASS | PASS | FAIL | Night Low: the road still shows a near-white grey patch left of the car and a hard dark wedge under it (see below). |
+| Maslak | PASS / PASS | PASS / PASS | PASS | FAIL (borderline) | Same grey-patch / dark-wedge pattern on the Low road, weaker than City. |
+| Bogaz | PASS / PASS | PASS / PASS | PASS | FAIL | Night Low road reads orange-brown where the lamps hit it (sodium cast), not dark wet asphalt with lamp pools. |
+| Galata | PASS / PASS | PASS / PASS (warm) | PASS (warm) | PASS (warm) | Cobbles stay warm under the lamps; magenta wash fixed. |
+
+Not fixed, with the cause I found:
+- City/Maslak night Low grey patch: setting the asphalt tint to 0, the specular to 0 or the sheen to 0 does not remove it, so it is not the
+  `wet_asphalt` shader. Hiding every `M_Asphalt` mesh shows the same flat light grey (`M_Ground` plane at about -0.3 m under the road), so the
+  grey is that ground plane showing through where the asphalt does not cover or sits below it (builder comment at `city_builder._build_road`:
+  the road drops below the ground plane at the underpass approach), or a per-mesh light limit; it needs a geometry/builder fix, not a shader
+  value. A `M_Ground` albedo x0.35 night try did not change the Low frame and was removed. Probes: `probes/`.
+- No lamp pools on the Low road: that needs a light or a decal, outside this lane.
+- Day is better but not photographic: no film-style grade, textured large planes (asphalt, ground) still read plain.
+
+## Revision 3 (history)
+
 Revision 3 (city lane, 2026-11-30): fixes applied and every frame recaptured and looked at (High and Low, day, sunset, night,
 all four tracks; High also with the `--facade` close-up). The PASS/FAIL table below is the after state.
 

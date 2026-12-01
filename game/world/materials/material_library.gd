@@ -314,7 +314,7 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day
 		m.emission = Color(0.07, 0.075, 0.09)
 	if mat_name == "M_Cobble":  # navy texture read as flat saturated colour, strong normal map aliased to moire (CITY_TOD_AUDIT.md)
-		m.albedo_color = Color(0.95, 0.88, 0.78)  # granite setts (cobblestone_floor_08): only a slight warm lift now that the texture is real stone
+		m.albedo_color = Color(0.9, 0.87, 0.83)  # granite setts (cobblestone_floor_08): only a slight warm lift now that the texture is real stone
 		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
 		m.metallic_specular = 0.3
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
