@@ -17682,6 +17682,126 @@
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "SHATO STEAK HOUSE sign LOD1 (flat lettering), 537 tris"
+    },
+    {
+      "id": "grey_plaster_03",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/grey_plaster_03",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/grey_plaster_03",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 1379087,
+      "sha256": "34e1ac390d241993808488671468aa029585912eeaf41db9db753fcb0321f66c",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "M_Apt_Ochre: faded ochre painted render, Yildirim apartment blocks. Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "grey_plaster_02",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/grey_plaster_02",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/grey_plaster_02",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 2034806,
+      "sha256": "dac11e80140e46bdb0d30bb90fc8af24d1cc3b94568c4c1c2945e66592292292",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "M_Apt_GreyGreen: grey-green painted render, Yildirim apartment blocks. Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "red_plaster_weathered",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/red_plaster_weathered",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/red_plaster_weathered",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 1889599,
+      "sha256": "09a146342d4d2b10672481f50ef05bb68a7cd32fb6a443618ac6cfe409a17efc",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "M_Apt_Pink: weathered pink render, Yildirim apartment blocks. Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "white_stucco_02",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/white_stucco_02",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/white_stucco_02",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 2381265,
+      "sha256": "7407b07210f8e23077ce38de4f7dfde3ec89e12f2f1c89c866a9935bf3642a24",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "M_Apt_Cream: cream stucco, Yildirim apartment blocks. Pinned in tools/cc0_assets.json."
     }
   ]
 }

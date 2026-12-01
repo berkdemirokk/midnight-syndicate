@@ -135,6 +135,8 @@ TAN = np.array([s["tangent"] for s in S], float)
 RGT = np.array([s["right"] for s in S], float)
 DIST = np.array([s["district"] for s in S])
 Y = POS[:, 1]
+TF = bool(CFG["road"].get("terrain_follow"))   # hill district: the street is not a deck or a trench whatever its height
+YT = np.zeros_like(Y) if TF else Y              # height used by the deck/trench tests
 P2 = POS[:, [0, 2]]                              # plan (x, z)
 T2 = TAN[:, [0, 2]]
 R2 = RGT[:, [0, 2]]
@@ -149,6 +151,20 @@ for side in ("left", "right"):
     n = np.linalg.norm(out, axis=1)[:, None]
     INW[side] = -out / n
 SIDES = ("left", "right")
+
+
+def ground_y(pt2):
+    """Terrain height under a plan point: the soft nearest road height minus 0.3 m (same rule as build_road.build_ground)."""
+    d = np.linalg.norm(P2 - np.asarray(pt2, float), axis=1)
+    w = np.exp(-(d - d.min()) / 15.0)
+    return float((w * Y).sum() / w.sum()) - 0.3
+
+
+def ground_base(F, f, w, d):
+    """Base y of a back-row building on the terrain: the lowest terrain height at its footprint corners and centre, 0.1 m sunk."""
+    pts = [F + f * a + np.array([f[1], -f[0]]) * b for a in (0.0, -d) for b in (-w / 2, w / 2)]
+    pts.append(F - f * d / 2)
+    return min(ground_y(p) for p in pts) - 0.1
 
 
 def at(arr, sf):
@@ -256,7 +272,7 @@ def skip_index(i, side):
             return True
     if side == "left" and WATER[i]:
         return True
-    if Y[i] < -0.8:
+    if YT[i] < -0.8:
         return True
     return False
 
@@ -277,6 +293,8 @@ def try_building(side, sf, bid, dist):
     f = unit(at(INW[side], sf_mid))
     road_y = at(Y, sf_mid)
     base_y = 0.0 if road_y > 0.8 else 0.15
+    if TF:   # terrain follows the road: stand on the lowest pavement point of the footprint
+        base_y = min(float(at(LINE_Y[side], sf + t)) for t in np.linspace(0.0, w / SP, 7)) - 0.02
     body = outline(F, f, w, d, [-d, 0.0])
     canopy = outline(F, f, w, d, [CANOPY])
     if cl_dist(body).min() < MIN_CL:
@@ -337,6 +355,29 @@ def pack_side(side):
     return placed_here
 
 
+def place_fixed_buildings():
+    """config layout.fixed_buildings: [{"bid", "side", "s", "sign", "anchor"}]. A named block at an arc length (the owner's
+    restaurant on the start straight); the packer then fills round it. The sign prop hangs on the block's anchor."""
+    placed = []
+    for fb in LC.get("fixed_buildings", []):
+        b = BCAT[fb["bid"]]
+        sf0 = fb["s"] / SP
+        best = None
+        for dsf in np.arange(0.0, 60.0 / SP, 0.5 / SP):          # slide forward until the block fits the street edge
+            dist = int(DIST[int(sf0 + dsf) % N])
+            rec = try_building(fb["side"], sf0 + dsf, fb["bid"], dist)
+            if rec:
+                best = rec
+                break
+        if best is None:
+            raise SystemExit("fixed building %s did not fit near s=%s" % (fb["bid"], fb["s"]))
+        best["second_row"] = False
+        best["fixed"] = fb
+        PLACED.append(best)
+        placed.append(best)
+    return placed
+
+
 def add_building_instances():
     for rec in PLACED:
         b = BCAT[rec["bid"]]
@@ -373,7 +414,7 @@ def second_row():
                     break
             if not ok:
                 continue
-            base = [float(F2[0]), 0.0, float(F2[1])]
+            base = [float(F2[0]), ground_base(F2, rec["f"], rec["w"], rec["d"]) if TF else 0.0, float(F2[1])]
             PLACED.append({"F": F2, "f": rec["f"], "w": rec["w"], "d": rec["d"], "bid": rec["bid"],
                            "base": base, "yaw": rec["yaw"], "corners": box_corners(F2, rec["f"], rec["w"], rec["d"]),
                            "sf": rec["sf"], "district": rec["district"], "side": rec["side"],
@@ -431,7 +472,7 @@ def place_lamps():
     while s < L:
         i = int(s / SP) % N
         d = int(DIST[i])
-        if d in LAMP_SKIP_D or (Y[i] > 0.8 and not LAMP_DECK) or Y[i] < -0.8:
+        if d in LAMP_SKIP_D or (YT[i] > 0.8 and not LAMP_DECK) or YT[i] < -0.8:
             s += 4.0
             s += RNG.uniform(0, 0.0)
             continue
@@ -484,7 +525,7 @@ def place_furniture_and_street():
     lamp_idx = set(int(x["s_offset_m"] / SP) for x in INST if x["asset"].startswith("lamp"))
     for side in SIDES:
         for i in range(0, N, 5):
-            if skip_index(i, side) or Y[i] > 0.8 or Y[i] < -0.8:
+            if skip_index(i, side) or YT[i] > 0.8 or YT[i] < -0.8:
                 continue
             if any(abs(i - j) <= 3 for j in lamp_idx):
                 continue
@@ -508,7 +549,7 @@ def place_corner_barriers():
     kap = np.abs(kr)
     n = 0
     for i in range(N if CORNER_BARRIERS else 0):
-        if kap[i] < 1 / 100.0 or Y[i] > 0.8 or Y[i] < -0.8 or DIST[i] == TUNNEL_D:   # corners: radius under 100 m
+        if kap[i] < 1 / 100.0 or YT[i] > 0.8 or YT[i] < -0.8 or DIST[i] == TUNNEL_D:   # corners: radius under 100 m
             continue
         outer = "left" if kr[i] > 0 else "right"   # outside of a right turn is the left side
         if outer == "left" and WATER[i]:
@@ -938,6 +979,19 @@ def place_signs_and_roofs():
     return signs
 
 
+def place_fixed_signs(fixed):
+    for rec in fixed:
+        fb = rec["fixed"]
+        cat = BCAT[rec["bid"]]
+        an = [a for a in cat["anchors"] if a["name"] == fb["anchor"]]
+        if not an:
+            raise SystemExit("anchor %s missing on %s" % (fb["anchor"], rec["bid"]))
+        pos = local_to_world(rec["base"], rec["yaw"], an[0]["position"])
+        prop(fb["sign"], pos, rec["yaw"], rec["district"], rec["side"], rec["sf"], lights_on=False,
+             extra={"sign": True, "owner_sign": True})
+        print("fixed sign", fb["sign"], "on", rec["bid"], [round(x, 2) for x in pos], "yaw", round(rec["yaw"], 3))
+
+
 def add_neon_fills(signs):
     signs = sorted(signs, key=lambda x: -x["area"])[:NEON_CAP]
     for s in signs:
@@ -1019,7 +1073,7 @@ def coverage():
             ok = best <= 6.0
             tot += 1
             cov += int(ok)
-            eligible = (DIST[i] != TUNNEL_D) and not (side == "left" and WATER[i]) and Y[i] >= -0.8
+            eligible = (DIST[i] != TUNNEL_D) and not (side == "left" and WATER[i]) and YT[i] >= -0.8
             if eligible:
                 tot_e += 1
                 cov_e += int(ok)
@@ -1116,7 +1170,7 @@ def lane_due(side, s_end, dist):
     i0, i1 = int(s_end / SP), int((s_end + gw) / SP) + 1
     for i in range(i0 - 8, i1 + 10):
         j = i % N
-        if skip_index(j, side) or abs(Y[j]) > 0.8 or int(DIST[j]) != dist:
+        if skip_index(j, side) or abs(YT[j]) > 0.8 or int(DIST[j]) != dist:
             return 0.0
     if any(abs(z["offset_m"] - (s_end + gw / 2.0)) < 16.0 for z in CL["zebra_positions"]):
         return 0.0
@@ -1169,7 +1223,8 @@ def build_lanes():
                 length -= 4.0
         if placed is None:
             continue
-        rec = {"F": placed, "f": f, "w": b["width"], "d": b["depth"], "bid": bid, "base": [float(placed[0]), base_y, float(placed[1])],
+        rec = {"F": placed, "f": f, "w": b["width"], "d": b["depth"], "bid": bid,
+               "base": [float(placed[0]), ground_base(placed, f, b["width"], b["depth"]) if TF else base_y, float(placed[1])],
                "yaw": yaw_from_front(f), "corners": box_corners(placed, f, b["width"], b["depth"]), "sf": prev["sf"],
                "district": dist, "side": side, "second_row": True, "row_back": length, "height": b["height"]}
         PLACED.append(rec)
@@ -1330,7 +1385,7 @@ def place_street_props(lanes):
         lane_s = [ln["sc"] for ln in lanes]
         for side in SIDES:
             for i in range(2, N, int(sc.get("step", 4))):
-                if skip_index(i, side) or abs(Y[i]) > 0.8:
+                if skip_index(i, side) or abs(YT[i]) > 0.8:
                     continue
                 if any(abs(i - j) <= 4 for j in lamp_idx) or any(abs(i - s_) < 9.0 for s_ in lane_s):
                     continue
@@ -1362,6 +1417,7 @@ def main():
     random.seed(SEED)
     np.random.seed(SEED)
     rows = {}
+    fixed = place_fixed_buildings()
     rows["left_first_row"] = pack_side("left")
     rows["right_first_row"] = pack_side("right")
     add_building_instances()
@@ -1386,6 +1442,7 @@ def main():
     counts_pier = place_pier_lights()
     counts_street = place_street_props(lanes) if STREET else {}
     signs = place_signs_and_roofs()
+    place_fixed_signs(fixed)
     n_neon = add_neon_fills(signs)
     n_acc = add_accents()
     probes = place_probes()

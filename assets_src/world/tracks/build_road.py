@@ -280,8 +280,11 @@ CH_COUNT = int(math.ceil(LAP / CHUNK_M))
 CH = [min(int(s // CHUNK_M), CH_COUNT - 1) for s in SARC]
 _tube = RCFG.get("tube_cp")
 TUBE = [(S_CP[_tube[0]] <= s < S_CP[_tube[1]]) if _tube else False for s in SARC]
-ELEV = [SZ[i] > 0.8 for i in range(NS)]
-CUT = [(SZ[i] < -0.75) and not TUBE[i] for i in range(NS)]
+# terrain_follow (hill districts): the ground, walls and buildings follow the road height instead of a flat street plane,
+# so a road that climbs 17 m is neither a viaduct nor a trench (config road.terrain_follow, default off)
+TF = bool(RCFG.get("terrain_follow"))
+ELEV = [(SZ[i] > 0.8) and not TF for i in range(NS)]
+CUT = [(SZ[i] < -0.75) and not TUBE[i] and not TF for i in range(NS)]
 WATER = [PB[i] > 0.02 for i in range(NS)]
 
 
@@ -560,7 +563,7 @@ def build_collider_walls():
         k = CH[i]
         for s in (1, -1):
             extrude(bld("wall", k), [i], [
-                (lambda kk, s=s: s * uo(kk, s), absz(GZ - 1.0),
+                (lambda kk, s=s: s * uo(kk, s), cz(-1.0) if TF else absz(GZ - 1.0),
                  lambda kk, s=s: s * uo(kk, s), cz(0.15 + 3.0), -float(s), 0.0, 0, True)])
 
 
@@ -922,8 +925,23 @@ def build_ground():
              zip(CX[~coarse_bad] - h, CY[~coarse_bad] - h)]
     quads += [(XLb[b, i, j], YLb[b, i, j], XLb[b, i, j] + SUB, YLb[b, i, j] + SUB)
               for b, i, j in zip(*np.nonzero(~sub_bad))]
-    for xa, ya, xb, yb in quads:
-        pts = [(xa, ya, GZ), (xb, ya, GZ), (xb, yb, GZ), (xa, yb, GZ)]
+    if TF:   # terrain: soft nearest road height (weights fall off 15 m beyond the nearest sample), 0.3 m under the street
+        Zn = np.array(SZ)
+
+        def gz(px, py):
+            out = np.empty(len(px))
+            for b0 in range(0, len(px), 500):
+                cx, cy = px[b0:b0 + 500], py[b0:b0 + 500]
+                d = np.sqrt((cx[:, None] - Pn[None, :, 0]) ** 2 + (cy[:, None] - Pn[None, :, 1]) ** 2)
+                w = np.exp(-(d - d.min(1, keepdims=True)) / 15.0)
+                out[b0:b0 + 500] = (w * Zn[None, :]).sum(1) / w.sum(1) + GZ
+            return out
+
+        qa = np.array(quads)
+        zc = [gz(qa[:, 0], qa[:, 1]), gz(qa[:, 2], qa[:, 1]), gz(qa[:, 2], qa[:, 3]), gz(qa[:, 0], qa[:, 3])]
+    for qi, (xa, ya, xb, yb) in enumerate(quads):
+        z0, z1, z2, z3 = (zc[0][qi], zc[1][qi], zc[2][qi], zc[3][qi]) if TF else (GZ, GZ, GZ, GZ)
+        pts = [(xa, ya, z0), (xb, ya, z1), (xb, yb, z2), (xa, yb, z3)]
         uvs = [(xa, ya), (xb, ya), (xb, yb), (xa, yb)]
         Bd.poly(pts, uvs, [(0, 0, 0, 1)] * 4, 0, (0, 0, 1))
     return len(quads), int(CX.shape[0])
@@ -1109,6 +1127,7 @@ def write_outputs(placed, kept, total, tri_by_kind, obj_count_by_kind, road_norm
         "chunks": CH_COUNT,
         "chunk_m": CHUNK_M,
         "district_sample_counts": {DIST_NAMES[d]: sum(1 for x in DIST if x == d) for d in range(len(DIST_NAMES))},
+        "terrain_follow": TF,
         "elevated_samples": sum(ELEV),
         "tube_samples": sum(TUBE),
         "cut_samples": sum(CUT),
