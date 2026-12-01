@@ -177,10 +177,10 @@ func _build_bridge() -> void:
 	for sz: float in [-9.5, 9.5]:
 		var z: float = CENTRE.z + sz
 		_bar(steel_st, Vector3(CENTRE.x - END_X, DECK_Y - 8.4, z), Vector3(CENTRE.x + END_X, DECK_Y - 8.4, z), 0.45)
-		for gx: int in range(-int(END_X), int(END_X), int(GIRDER_STEP_M)):
+		for gx: int in range(-int(END_X), int(END_X), int(GIRDER_STEP_M) * 2):  # 24 m truss panels: the diagonals are not resolved at 600 m, half the bars hold the frame budget
 			var x0: float = CENTRE.x + float(gx)
-			var x1: float = x0 + GIRDER_STEP_M
-			if (gx / int(GIRDER_STEP_M)) % 2 == 0:
+			var x1: float = x0 + GIRDER_STEP_M * 2.0
+			if (gx / (int(GIRDER_STEP_M) * 2)) % 2 == 0:
 				_bar(steel_st, Vector3(x0, DECK_Y - 3.2, z), Vector3(x1, DECK_Y - 8.4, z), 0.17)
 			else:
 				_bar(steel_st, Vector3(x0, DECK_Y - 8.4, z), Vector3(x1, DECK_Y - 3.2, z), 0.17)
