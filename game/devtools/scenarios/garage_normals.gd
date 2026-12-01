@@ -1,6 +1,9 @@
 extends "res://devtools/capture_scenario.gd"
 ## Garage paint-patch check: the Tenko R in blue at the garage overview and front 3/4 with the garage's own clearcoat.
 ## Shots: garage_normals_overview, garage_normals_front. Temporary save.
+## GARAGE_PHONE_VARIANTS (environment) adds phone-layout shots: 1 = one light/probe/paint toggle per shot
+## (garage_normals_p_*), 2 = panorama yaw sweep over overview/front/rear34 (garage_normals_t*), 3 = eight paints
+## (garage_normals_paint_*, livery stripes).
 
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://capture_garage_normals_save.json"
@@ -27,6 +30,8 @@ func run() -> void:
 	await cap.wait_seconds(1.3)
 	g.orbit.touch()
 	await cap.shot("garage_normals_front")
+	if OS.get_environment("GARAGE_PHONE_VARIANTS") != "":
+		await _phone_variants()
 	if OS.get_environment("GARAGE_VARIANTS") == "1":
 		g.go_view("overview")
 		await cap.wait_seconds(1.3)
@@ -42,3 +47,58 @@ func run() -> void:
 		await cap.shot("garage_normals_v_normalmap_off")
 	GameState.save_path = old_path
 	GameState.profile = old_profile
+
+
+## Store-frame framing (phone layout, overview, blue paint): one toggle per shot, each restored before the next, to
+## find what draws the dark patch on the front door. Shots: garage_normals_p_<toggle>.
+func _phone_variants() -> void:
+	MSTheme.set_phone(true)
+	cap.set_size(2556, 1179)
+	var g: Variant = await cap.load_scene(GARAGE)
+	await cap.wait_frames(40)
+	g.go_view("overview")
+	await cap.wait_seconds(1.3)
+	var key: DirectionalLight3D = g.find_child("Key", true, false)
+	var fill: DirectionalLight3D = g.find_child("Fill", true, false)
+	var toggles: Array = [
+		["base", func(_on: bool) -> void: pass],
+		["probe_off", func(on: bool) -> void: g.get_probe().intensity = 0.0 if on else 3.5],
+		["key_shadow_off", func(on: bool) -> void: key.shadow_enabled = not on],
+		["key_off", func(on: bool) -> void: key.visible = not on],
+		["fill_off", func(on: bool) -> void: fill.visible = not on],
+		["normalmap_off", func(on: bool) -> void: CarMaterials._each_material(g.car, "M_Paint", func(m: StandardMaterial3D) -> void: m.normal_enabled = not on)],
+		["clearcoat_off", func(on: bool) -> void: CarMaterials._each_material(g.car, "M_Paint", func(m: StandardMaterial3D) -> void: m.clearcoat_enabled = not on)],
+		["metal_off", func(on: bool) -> void: CarMaterials._each_material(g.car, "M_Paint", func(m: StandardMaterial3D) -> void: m.metallic = 0.0 if on else CarMaterials.PAINT_METALLIC)],
+		["rough_off", func(on: bool) -> void: CarMaterials._each_material(g.car, "M_Paint", func(m: StandardMaterial3D) -> void: m.roughness_texture = null if on else CarMaterials._tex_file("car_flake_roughness.png"))],
+	]
+	if OS.get_environment("GARAGE_PHONE_VARIANTS") == "2":  # panorama yaw sweep over the three camera views
+		toggles = []
+		for turn: float in [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]:
+			CarMaterials._each_material(g.car, "M_Paint", func(m: StandardMaterial3D) -> void:
+				if m.next_pass is ShaderMaterial:
+					(m.next_pass as ShaderMaterial).set_shader_parameter("turn", turn))
+			for view: String in ["overview", "front", "rear34"]:
+				g.go_view(view)
+				await cap.wait_seconds(1.3)
+				g.orbit.touch()
+				await cap.shot("garage_normals_t%03d_%s" % [int(turn * 1000), view])
+		g.go_view("overview")
+		await cap.wait_seconds(1.3)
+	if OS.get_environment("GARAGE_PHONE_VARIANTS") == "3":  # livery stripes on every swatch tone (bonnet)
+		toggles = []
+		for hex: String in ["8E0F1E", "0A1A5C", "E8E8EC", "111114", "F2B705", "1E6B3A", "6A6F78", "C8501A"]:
+			g.commit_paint(Color(hex))
+			await cap.wait_frames(10)
+			g.orbit.touch()
+			await cap.shot("garage_normals_paint_" + hex)
+	for t: Array in toggles:
+		t[1].call(true)
+		await cap.wait_frames(10)
+		g.orbit.touch()
+		await cap.shot("garage_normals_p_" + t[0])
+		t[1].call(false)
+	CarMaterials.set_reflection(g.car, null)  # last: the studio panorama pass is not restored
+	await cap.wait_frames(10)
+	g.orbit.touch()
+	await cap.shot("garage_normals_p_pano_off")
+	MSTheme.set_phone(false)

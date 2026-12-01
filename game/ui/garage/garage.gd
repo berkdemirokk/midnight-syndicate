@@ -27,6 +27,10 @@ const KEY_ENERGY: float = 2.4 ## the paint is metallic: with a dark room it read
 const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
 const FILL_ENERGY: float = 3.0  ## shadowless fill from the viewer's side, so the front and flanks catch light
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
+## yaw of the studio photo in the paint: at 0 its dark back wall and doorway sat in the front door's reflection as a dark
+## patch behind the front arch (pano-off capture removes it, every light, probe and paint toggle keeps it); at 0.75 the
+## flanks, the nose and the rear 3/4 mirror the white cyclorama (sweep: evidence/screens/garage_normals/*_t*.jpg)
+const PANO_TURN: float = 0.75
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
 const FRAME_OVERLAP: float = 0.04  ## the car may spread this much (fraction of the width) under the stat column on desktop
 const CAR_BIAS: float = 0.03  ## fraction of the width the aim moves left so the car sits in the middle of its band
@@ -303,7 +307,7 @@ func _spawn_car() -> void:
 	if Settings.get_preset_id() != "low":
 		if _pano == null:
 			_pano = STAGE_SCRIPT.studio_pano()  # built once per run, shared with the main menu showroom
-		CarMaterials.set_reflection(car, _pano, STAGE_SCRIPT.MIRROR_STRENGTH, STAGE_SCRIPT.MIRROR_BLUR, 0.0)
+		CarMaterials.set_reflection(car, _pano, STAGE_SCRIPT.MIRROR_STRENGTH, STAGE_SCRIPT.MIRROR_BLUR, 0.0, PANO_TURN)
 
 
 ## Directional key (the one shadow) and a shadowless fill; the studio set adds no spots in the garage.

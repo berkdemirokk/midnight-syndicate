@@ -54,7 +54,7 @@ const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
 ## Surfaces of these materials use the mesh's vertex colours when it has them: the licensed cars carry every part's
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
-const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim"]
+const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint"]
 const SHADOW_CASTERS: PackedStringArray = [
 	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "wheel_rig",
 ]
@@ -160,7 +160,8 @@ static func set_wet(car: Node, wet: bool) -> void:
 
 ## Mirrors a street panorama in the paint (second pass, res://shaders/car_reflection.gdshader); null removes it.
 ## blur is the mip level read (2.5 = soft, hides the facets of a low-poly body at speed); highlight lifts the lamps.
-static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, blur: float = 2.5, highlight: float = 0.0) -> void:
+## turn: fixed yaw of the panorama in turns (the garage aims the photo's dark wall away from the flanks).
+static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0) -> void:
 	# paint only: a glass pass was tried on 2026-11-27, it was barely visible and took the Bosphorus night over the primitive budget
 	for spec: Array in [["M_Paint", strength, blur]]:
 		_each_material(car, spec[0], func(m: StandardMaterial3D) -> void:
@@ -173,6 +174,7 @@ static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, bl
 			mirror.set_shader_parameter("strength", spec[1])
 			mirror.set_shader_parameter("blur", minf(spec[2], REFLECTION_BLUR_MAX))
 			mirror.set_shader_parameter("highlight", highlight)
+			mirror.set_shader_parameter("turn", turn)
 			m.next_pass = mirror)
 
 
@@ -280,12 +282,13 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 
 
 ## The mesh carries each part's own colour (the source model's material colours) as a vertex colour, so the albedo is
-## white and the vertex colour does the work. M_Rim is the exception: its vertex colour is a shade (1 = the main alloy,
-## darker = caps, nuts and the inner barrel) under the rim colour the player picks.
+## white and the vertex colour does the work. M_Rim and M_Paint are the exceptions: their vertex colour is a shade under
+## the colour the player picks (rim: 1 = the main alloy, darker = caps, nuts and the inner barrel; paint: 1 = the body,
+## darker = the maker's livery stripes, paint_shade in the vehicle config).
 static func _use_part_colours(m: StandardMaterial3D, nm: String) -> void:
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = false  # glTF COLOR_0 is linear
-	if nm == "M_Rim":
+	if nm == "M_Rim" or nm == "M_Paint":
 		return
 	m.albedo_color = Color.WHITE
 	if nm == "M_Interior":

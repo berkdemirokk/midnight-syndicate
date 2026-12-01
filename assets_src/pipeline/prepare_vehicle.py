@@ -194,7 +194,9 @@ def source_colours(path):
 
 def face_colour(target, col, rim_ref):
     """Vertex colour (RGBA) of a face: the source colour for VC_TARGETS, a shade against the main alloy for M_Rim,
-    white for everything else."""
+    the paint shade for M_Paint, white for everything else."""
+    if target == "M_Paint":  # a shade under the player's paint: 1 = the body, darker = a livery stripe (paint_shade)
+        return (col[0], col[1], col[2], 1.0)
     if target not in VC_TARGETS:
         return (1.0, 1.0, 1.0, 1.0)
     if target == "M_Rim":
@@ -577,6 +579,10 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
     # paint (stripes) is a shell 1 to 4 mm over the paint; the collapsed body under it moves by more than that and
     # buries a third of the stripes. Only for a material whose faces share no vertex with another material.
     lift = {k: v / 1000.0 for k, v in cfg.get("lift_mm_lod%d" % level, {}).items()}
+    # "paint_shade": {source material: shade}: a second paint of the source (maker stripes) stays M_Paint, so it follows
+    # the repaint with no extra surface, and its faces carry this shade as the vertex colour: the stripes read as a
+    # darker tone of whatever paint the player picks (M_Paint multiplies its albedo by the vertex colour).
+    paint_shade = cfg.get("paint_shade", {})
     mats_used = {}
     rim_area = {}  # source colour -> face area among the M_Rim faces
     rim_face = {}  # source colour -> area of the M_Rim faces that look away from the car: the wheel face (spokes)
@@ -610,6 +616,9 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
                 target, routed = "M_Trim", False  # caliper-coloured body part far from every wheel: it stays body
             if target in MATT_TARGETS and metallic.get(src_mat, 0.0) >= METAL_MIN:
                 col = tuple(c * METAL_AS_MATT for c in col)
+            if target == "M_Paint":
+                k = paint_shade.get(src_mat, 1.0)
+                col = (k, k, k)
             if routed:
                 w = nearest_wheel(f.center)  # brake parts from the Body (calipers) go to the nearest wheel
                 node = ("brake_" if target in ("M_BrakeDisc", "M_Caliper") else "wheel_") + w[-2:]

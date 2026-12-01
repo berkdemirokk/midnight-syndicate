@@ -109,6 +109,9 @@
     "Paint_Track_White": "M_Paint",
     "Paint_Track_Orange": "M_Paint"
   },
+  "paint_shade": {
+    "Paint_Track_Orange": 0.3
+  },
   "nodes": {
     "Under": "underbody",
     "Arch": "underbody",

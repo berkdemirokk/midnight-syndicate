@@ -3091,7 +3091,7 @@
       "texture_sizes": {},
       "material_count": 13,
       "bytes": 3497776,
-      "sha256": "0443fc582616d257753beaa16d7f5b54dfe007af007fd0871bcab6723a44d7f9",
+      "sha256": "9fe381cf94c311c0b77ec69cab0ec2d82636488b68b3a2513be61d47fc467485",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -3108,7 +3108,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1202708,
-      "sha256": "1e99304ee3d6dacb78a1139ceafddb7e527d562d66be3e69f973c309f849b739",
+      "sha256": "a48a23d17215decac86105a3a6ee6ba26c320493f48a32bd1f2f231ce21a271b",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."

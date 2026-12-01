@@ -392,7 +392,7 @@ func test_part_colours_reach_the_right_materials() -> void:
 				var coloured: bool = (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_COLOR) != 0
 				var wanted: bool = coloured and CarMaterials.VERTEX_COLOURED.has(m.resource_name)
 				check(m.vertex_color_use_as_albedo == wanted, "%s %s %s: vertex colour as albedo is %s" % [c["id"], mi.name, m.resource_name, m.vertex_color_use_as_albedo])
-				if wanted and m.resource_name != "M_Rim":
+				if wanted and m.resource_name != "M_Rim" and m.resource_name != "M_Paint":  # rim and paint: a shade under the player's colour
 					check(m.albedo_color.is_equal_approx(Color.WHITE), "%s %s: albedo %s would tint the part colours" % [c["id"], m.resource_name, m.albedo_color])
 				if wanted:
 					used[m.resource_name] = true

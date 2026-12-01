@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2556,
+    1179
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.001,
+  "name": "garage_normals_t500_front",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 207,
+    "draw_calls_min": 207,
+    "driver": "vulkan",
+    "fps": 638.311,
+    "frame_ms_avg": 1.567,
+    "frame_ms_p95": 1.58,
+    "frame_ms_p99": 1.59,
+    "frames": 60,
+    "objects": 425,
+    "os": "Windows",
+    "primitives": 184815,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 655.702,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/garage_normals/garage_normals_t500_front.png",
+  "preset": "high",
+  "scenario": "garage_normals"
+}
