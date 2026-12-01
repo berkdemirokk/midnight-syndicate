@@ -1,6 +1,9 @@
 # STREET EMPIRE - career bot. Linux runner, free for public repos.
 # Runs the career-bot logic test, then the playthrough bot (devtools/career_bot.gd) from a FRESH profile
-# in real race scenes, headless, fixed 60 fps. Triggers: manual, weekly (Monday 04:17 UTC), and pushes that touch
+# in real race scenes, headless, fixed 60 fps. Full coverage: the whole ladder with the side districts, Barcelona through
+# the debug-build city path (the editor binary is a debug build; release builds keep it locked), then a coverage pass that
+# races every one of the 85 events not raced yet. The run fails when an event was never raced ("missing" in the json),
+# an event is blocked after its tries, or a script error was logged. Triggers: manual, weekly (Monday 04:17 UTC), and pushes that touch
 # game/race, game/core or game/cities. Each run uploads its own artifact named with the commit SHA.
 #
 # Fixed seed: the bot has no --seed flag; its determinism comes from fixed 60 fps physics, the fixed
@@ -13,15 +16,16 @@ on:
   workflow_dispatch:
     inputs:
       max_races:
-        description: "Races the bot plays (the full career is long; keep small on CI)"
+        description: "Ladder races before the coverage pass (the coverage pass still races every event not raced yet)"
         required: false
-        default: "12"
+        default: "400"
   schedule:
     - cron: "17 4 * * 1"
   push:
     paths:
       - "game/race/**"
       - "game/core/**"
+      - "game/ai/**"
       - "game/cities/**"
       - "game/devtools/career_bot*.gd"
       - ".github/workflows/career-bot.yml"
@@ -37,10 +41,10 @@ concurrency:
 jobs:
   career-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 240
     env:
       GODOT_TAG: "4.7.2-stable"
-      MAX_RACES: ${{ github.event.inputs.max_races || '12' }}
+      MAX_RACES: ${{ github.event.inputs.max_races || '400' }}
     steps:
       - name: Checkout (no LFS)
         uses: actions/checkout@v4
@@ -92,6 +96,17 @@ jobs:
           echo "godot exit code: $code"
           bash tools/ci/check_godot_log.sh evidence/logs/ci/career_bot.log || exit 1
           test -s evidence/playthrough/career_bot.json || { echo "::error::bot wrote no result json"; exit 1; }
+          python3 - <<'EOF'
+          import json, sys
+          d = json.load(open("evidence/playthrough/career_bot.json"))
+          cov = d["coverage"]
+          print("events_total=%d raced=%d missing=%s blocked=%s" % (d["events_total"], sum(1 for c in cov.values() if c["plays"]), d["missing"], d["blocked"]))
+          for k, c in cov.items():
+              print("%-26s %-9s plays=%d place=%d stars=%d stuck=%d tp=%d resets=%d err=%d passed=%s" % (k, c["city"], c["plays"], c["best_position"], c["best_stars"], c["stuck"], c["teleports"], c["resets"], c["script_errors"], c["passed"]))
+          bad = d["events_total"] != 85 or d["missing"] or d["cities"]["barcelona"]["release_playable"]
+          sys.exit(1 if bad else 0)
+          EOF
+          [ $? -eq 0 ] || { echo "::error::coverage incomplete (85 events, none missing, Barcelona not release-playable)"; exit 1; }
           exit $code
 
       - name: Upload results (named with the commit SHA)

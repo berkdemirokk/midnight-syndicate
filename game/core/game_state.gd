@@ -6,7 +6,8 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 8
+const CURRENT_VERSION: int = 9
+const V8_LAST_EVENT: String = "yildirim_duel"  ## the last event of the version 8 catalog (the version 9 migration)
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
 const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
@@ -863,6 +864,29 @@ func _migrate(raw: Dictionary) -> Dictionary:
 					grants8.append("district_all")
 				data["milestone_grants"] = grants8
 		version = 8
+	# Version 9: Dolapdere, Taksim and Nisantasi (districts 7-9, 19 races) were appended after version 8 without a bump, so
+	# a version 8 save that had reached "rule the city" (all six districts) or "every star" (3 stars on each of the 55
+	# events up to yildirim_duel) lost it to the larger catalog. It keeps them (paid or still to claim). Nothing else changes.
+	if version < 9:
+		var grants9: Array = data.get("milestone_grants", []) if data.get("milestone_grants") is Array else []
+		var owned9: Variant = data.get("owned_districts")
+		if owned9 is Array:
+			var all6: bool = true
+			for d9: int in range(1, 7):
+				if not ((owned9 as Array).has(d9) or (owned9 as Array).has(float(d9))):
+					all6 = false
+			if all6 and not grants9.has("district_all"):
+				grants9.append("district_all")
+		var career9: Dictionary = data["career"] if data.get("career") is Dictionary else {}
+		var every_star: bool = true
+		for i9: int in range(0, EventCatalog.index_of(V8_LAST_EVENT) + 1):
+			if _rec_int(career9, EventCatalog.id_at(i9), "stars") < MAX_STARS:
+				every_star = false
+				break
+		if every_star and not grants9.has("stars_all"):
+			grants9.append("stars_all")
+		data["milestone_grants"] = grants9
+		version = 9
 	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
 	var career_m: Variant = data.get("career")
 	if career_m is Dictionary:

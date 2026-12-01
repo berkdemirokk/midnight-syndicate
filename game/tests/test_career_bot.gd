@@ -64,3 +64,25 @@ func test_player_styles_name_aidriver_settings() -> void:
 		for k: String in st:
 			check(ai.get(k) != null, "a style names an AIDriver setting: " + k)
 	ai.free()
+
+
+## Coverage: the bot's event list is every event of every built track (85), a side-district qualifier passes only with the
+## podium its boss asks for, and a city pack event follows its own ladder (a podium, the last one a finish, a boss a win).
+func test_coverage_list_and_side_district_and_city_rules() -> void:
+	var ids: Array[String] = BOT.all_event_ids()
+	check(ids.size() == 85 and ids.has("nisantasi_duel") and ids.has("bcn_sitges_championship"), "85 events, side districts and Barcelona included")
+	var prev: String = GameState.save_path
+	GameState.open_profile(SAVE)
+	GameState.reset_profile()
+	GameState.record_result("yildirim_simit", 150.0, 4)
+	check(not BOT.passed("yildirim_simit"), "an open qualifier finished 4th does not count for its boss")
+	GameState.record_result("yildirim_simit", 150.0, 3)
+	check(BOT.passed("yildirim_simit"), "a podium does")
+	GameState.record_result("bcn_eixample_sprint", 60.0, 4)
+	check(not BOT.passed("bcn_eixample_sprint") and not GameState.is_event_unlocked("bcn_eixample_circuit"), "a Barcelona race off the podium opens nothing")
+	GameState.record_result("bcn_eixample_sprint", 60.0, 2)
+	check(BOT.passed("bcn_eixample_sprint") == GameState.is_event_unlocked("bcn_eixample_circuit"), "the bot's Barcelona pass is the city ladder's gate")
+	GameState.open_profile(prev)
+	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))

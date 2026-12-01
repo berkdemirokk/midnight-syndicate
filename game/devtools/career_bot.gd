@@ -5,13 +5,19 @@ extends Node
 ## (the boot script adds this node to the root: a -s script cannot name the autoloads at compile time)
 ## Run it with APPDATA pointing at an empty folder: the bot resets the profile it opens (user://career_bot_save.json).
 ## Options: --out=<json path> (default <repo>/evidence/playthrough/career_bot.json), --skill=0.97 (autopilot skill),
-## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only),
+## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only, no coverage pass),
 ## --resume (keep the profile and continue the --out json: rows, blocked, tries and defences are read back; --max-races counts all rows).
 ## Rules: next event = a due district defence, else the first unlocked ladder event not yet passed (a podium, a win
 ## for a boss); the player drives the fastest owned car; before each race the bot buys a clearly faster car when it
 ## can pay for it; it upgrades (cheapest part first) only when no faster car is within its reputation. An event not passed after TRIES_BEFORE_GRIND tries is retried
 ## after GRINDS_PER_TRY replays of the race it can expect the most cash from; after TRIES_MAX tries it is logged as blocked.
 ## Drift events get a handbrake pulse on corner entry on top of the AI (the AI driver never drifts by itself).
+## Coverage: the ladder includes the side districts (their open qualifiers are raced for the podium their boss asks for) and
+## every playable city pack after Istanbul (Barcelona is "in_development": playable only in debug builds, which this headless
+## run is; the json's "cities" block records that a release build keeps it locked). After the ladder, every event of every
+## city not raced yet is raced once ("coverage", with "unlocked" false when the profile had not opened it). The json's
+## "coverage" holds one entry per event (plays, best place and stars, stuck, teleports, resets, script errors); "missing"
+## lists events never raced and fails the run.
 
 const SAVE: String = "user://career_bot_save.json"
 const RACE: String = "res://race/race_scene.tscn"
@@ -23,8 +29,6 @@ const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick
 const DRIFT_CAR_SPEED_SHARE: float = 0.9  ## a drift event takes the shortest-wheelbase owned car with at least this share of the best top speed
 const PRACTICE_SKILL_STEP: float = 0.01  ## a driver learns an event: each failed try of it adds this to the autopilot skill (capped at 1.0, the 0.97 start is the --skill flag)
 const SECONDS_PER_LAP_CAP: float = 200.0
-const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursuit_wharf_survive", "pursuit_maslak_escape",
-	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
 
 
 ## Handbrake techniques for the drift events: [pulse s, max slip deg (with the rotation still to come), max start heading deg, max pulse km/h, rest s,
@@ -191,20 +195,81 @@ func _run() -> void:
 			_rows.append(await _race(str(pick[0]), str(pick[1])))
 			_write(out_path)
 		if "--no-tail" not in OS.get_cmdline_user_args():
-			for id: String in TAIL:
-				_shop()
-				_rows.append(await _race(id, "open"))
-				_write(out_path)
+			var raced: Dictionary = {}
+			for r: Dictionary in _rows:
+				raced[str(r["event"])] = true
+			for id: String in all_event_ids():
+				if not raced.has(id):
+					_shop()
+					_rows.append(await _race(id, "coverage"))
+					_write(out_path)
 	_write(out_path)
 	print("CAREER_BOT races=%d blocked=%s districts=%s defences=%d cash=%d rep=%d level=%d errors=%d" % [_rows.size(), str(_blocked),
 		str(GameState.owned_districts()), _defences, GameState.get_cash(), GameState.get_rep(), GameState.get_level(), _err.count])
-	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 else 1)
+	var missing: Array = _coverage()[1]
+	if not only.is_empty() or "--no-tail" in OS.get_cmdline_user_args():
+		missing = []  # a listed or ladder-only run covers what it was asked for
+	if not missing.is_empty():
+		print("CAREER_BOT missing events: %s" % str(missing))
+	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 and missing.is_empty() else 1)
+
+
+## Every event of every city with a built track, career order: the Istanbul ladder (EventCatalog), then the city packs.
+static func all_event_ids() -> Array[String]:
+	var out: Array[String] = []
+	for c: String in CityCatalog.ids():
+		for id: String in CityCatalog.raceable_event_ids(c):
+			if not out.has(id):
+				out.append(id)
+	return out
+
+
+## [per event summary, ids never raced]. Summary: plays, best place and stars, sums of stuck, teleports, resets and script
+## errors over its races, whether it was ever passed and whether it was unlocked when first raced.
+func _coverage() -> Array:
+	var cov: Dictionary = {}
+	for id: String in all_event_ids():
+		cov[id] = {"city": CityCatalog.city_of_event(id), "plays": 0, "best_position": 0, "best_stars": 0, "finished": 0, "busted": 0,
+			"stuck": 0, "teleports": 0, "resets": 0, "player_resets": 0, "script_errors": 0, "passed": passed(id), "first_unlocked": null, "why": []}
+	for r: Dictionary in _rows:
+		var id: String = str(r["event"])
+		if not cov.has(id):
+			continue
+		var c: Dictionary = cov[id]
+		c["plays"] = int(c["plays"]) + 1
+		var pos: int = int(r.get("position", 0))
+		if pos > 0 and (int(c["best_position"]) == 0 or pos < int(c["best_position"])):
+			c["best_position"] = pos
+		c["best_stars"] = maxi(int(c["best_stars"]), int(r.get("stars", 0)))
+		c["finished"] = int(c["finished"]) + (1 if bool(r.get("finished", false)) else 0)
+		c["busted"] = int(c["busted"]) + (1 if bool(r.get("busted", false)) else 0)
+		for k: String in ["stuck", "teleports", "resets", "script_errors"]:
+			c[k] = int(c[k]) + int(r.get(k, 0))
+		c["player_resets"] = int(c["player_resets"]) + int(r.get("player_resets_direct", 0))
+		if c["first_unlocked"] == null:
+			c["first_unlocked"] = r.get("unlocked", null)
+		var w: String = str(r["why"]).get_slice(" ", 0)
+		if not (c["why"] as Array).has(w):
+			(c["why"] as Array).append(w)
+		if r.has("error"):
+			c["error"] = r["error"]
+	var missing: Array = []
+	for id: String in cov:
+		if int((cov[id] as Dictionary)["plays"]) == 0:
+			missing.append(id)
+	return [cov, missing]
 
 
 ## True when the event's result opens what comes after it: a win for a boss, a podium (2 stars) otherwise.
 static func passed(id: String) -> bool:
 	if EventCatalog.is_boss(id):
 		return int(GameState.career_record(id).get("best_position", 0)) == 1
+	var d: int = DistrictCatalog.of_event(id)
+	if DistrictCatalog.find(d).has("qualifiers"):  # a side district's qualifier (open): its boss asks for a podium here
+		return GameState.event_stars(id) >= (1 if bool(GameState.profile.get("legacy_unlocks", false)) else 2)
+	if CityCatalog.is_city_event(id):  # a city pack ladder: a podium opens the next event, the last one needs a finish
+		var lad: Array[String] = CityCatalog.raceable_event_ids(CityCatalog.city_of_event(id))
+		return GameState.event_stars(id) >= (1 if lad.find(id) == lad.size() - 1 else 2)
 	var next: String = EventCatalog.next_id(id)
 	if next == "" or not EventCatalog.unlock_gate(next).is_empty():
 		return GameState.event_stars(id) >= 1  # nothing waits on this result: a finish is enough
@@ -221,20 +286,46 @@ func _next_event() -> Array:
 		if EventCatalog.is_open(id) or passed(id) or _blocked.has(id):
 			continue
 		if not GameState.is_event_unlocked(id):
+			if DistrictCatalog.qualifiers_missing(id) > 0:  # a side district's boss: the podiums in its open qualifiers first
+				for q: String in DistrictCatalog.qualifiers(DistrictCatalog.of_boss(id)):
+					if not passed(q) and not _blocked.has(q) and GameState.is_event_unlocked(q):
+						var qa: Array = _attempt(q)
+						if not qa.is_empty():
+							return qa
+				continue  # every missing qualifier is blocked or locked: the boss cannot open
 			if GameState.boss_rep_missing(id) > 0:
 				return [_best_paying(), "rep for " + id]
 			continue  # behind a blocked event
-		var n: int = int(_tries.get(id, 0))
-		if n >= TRIES_MAX:
-			_blocked.append(id)
+		var a: Array = _attempt(id)
+		if not a.is_empty():
+			return a
+	# City packs after Istanbul, each on its own ladder (CityCatalog.is_city_event_unlocked). Barcelona is in development:
+	# CityCatalog.is_playable() opens it only in a debug build (this run), never in a release build.
+	for c: String in CityCatalog.ids():
+		if c == CityCatalog.default_city() or not CityCatalog.is_playable(c):
 			continue
-		var g: int = int(_tries.get("grind:" + id, 0))
-		if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
-			_tries["grind:" + id] = g + 1
-			return [_best_paying(), "cash for " + id]
-		_tries[id] = n + 1
-		return [id, "ladder"]
+		for id: String in CityCatalog.raceable_event_ids(c):
+			if passed(id) or _blocked.has(id) or not GameState.is_event_unlocked(id):
+				continue
+			var ca: Array = _attempt(id)
+			if not ca.is_empty():
+				return ca
 	return []
+
+
+## The next race for an unlocked, not yet passed event: the event itself, a cash replay before a further try, or [] when it
+## has used TRIES_MAX tries (then it is logged as blocked).
+func _attempt(id: String) -> Array:
+	var n: int = int(_tries.get(id, 0))
+	if n >= TRIES_MAX:
+		_blocked.append(id)
+		return []
+	var g: int = int(_tries.get("grind:" + id, 0))
+	if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
+		_tries["grind:" + id] = g + 1
+		return [_best_paying(), "cash for " + id]
+	_tries[id] = n + 1
+	return [id, "ladder"]
 
 
 ## The race to replay for cash or reputation: the unlocked race the bot can expect the most cash from, going by its
@@ -297,8 +388,9 @@ func _shop() -> void:
 func _race(id: String, why: String) -> Dictionary:
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
 		GameState.select_car(_drift_car())  # before config_for: the config copies the selected car
+	var unlocked: bool = GameState.is_event_unlocked(id)  # before the race: a coverage race of a locked event says so
 	var cfg: RaceConfig = EventCatalog.config_for(id)
-	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
+	var row: Dictionary = {"n": _rows.size() + 1, "event": id, "city": CityCatalog.city_of_event(id), "unlocked": unlocked, "why": why, "car": GameState.get_selected_car(), "mode": EventCatalog.mode_of(id),
 		"pursuit": EventCatalog.is_pursuit(id), "position": 0, "stars": 0, "time_s": 0.0, "score": 0.0, "finished": false, "busted": false}
 	var defence: bool = why == "defence"
 	if cfg == null:
@@ -641,7 +733,13 @@ func _write(path: String) -> void:
 	if f == null:
 		push_warning("career_bot: cannot write %s (error %d)" % [path, FileAccess.get_open_error()])
 		return
-	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "tries": _tries, "defences": _defences, "errors": _err.count,
+	var cov: Array = _coverage()
+	var cities: Dictionary = {}  # release gate evidence: an in_development city plays here only because this is a debug build
+	for c: String in CityCatalog.ids():
+		cities[c] = {"availability": CityCatalog.availability(c), "playable_here": CityCatalog.is_playable(c), "debug_build": OS.is_debug_build(),
+			"dev_override": CityCatalog.dev_override, "release_playable": CityCatalog.availability(c) == CityCatalog.AVAILABLE and CityCatalog.owns(c),
+			"events": CityCatalog.raceable_event_ids(c).size()}
+	f.store_string(JSON.stringify({"skill": _skill, "events_total": all_event_ids().size(), "missing": cov[1], "coverage": cov[0], "cities": cities, "rows": _rows, "blocked": _blocked, "tries": _tries, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
 		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
 	f.close()
