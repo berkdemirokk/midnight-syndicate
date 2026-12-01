@@ -132,7 +132,7 @@
         "curvature_hairpin_radius_m": 27.0688531996069,
         "lateral_3m_left_m": -2.99999666213989,
         "lateral_3m_right_m": 2.99999642372131,
-        "progress_max_error_m": 0.00001188000067031,
+        "progress_max_error_m": 1.188000067031e-05,
         "target_speed_hairpin_ms": 15.1685609817505,
         "target_speed_straight_ms": 57.0691261291504,
         "track_length_m": 1265.146484375,
@@ -357,7 +357,7 @@
     "test_crossfade_power_sums": {
       "failures": [],
       "metrics": {
-        "crossfade_power_error": 0.00000011230604712
+        "crossfade_power_error": 1.1230604712e-07
       },
       "pass": true
     },
@@ -461,7 +461,7 @@
     "test_tyre_range_weights_equal_power": {
       "failures": [],
       "metrics": {
-        "tyre_range_power_error": 0.00000005203582897
+        "tyre_range_power_error": 5.203582897e-08
       },
       "pass": true
     },
@@ -476,7 +476,7 @@
     "test_weights_equal_power": {
       "failures": [],
       "metrics": {
-        "max_power_error": 0.00000009460434191
+        "max_power_error": 9.460434191e-08
       },
       "pass": true
     },
@@ -1721,6 +1721,11 @@
       "metrics": {},
       "pass": true
     },
+    "test_next_event_walks_the_side_districts_in_order": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_pass_rule_follows_the_gates": {
       "failures": [],
       "metrics": {},
@@ -1732,6 +1737,11 @@
       "pass": true
     },
     "test_player_styles_name_aidriver_settings": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_side_qualifiers_and_city_events_follow_their_gates": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -2564,10 +2574,10 @@
         "camera_back_m": 4.47733068466187,
         "camera_distance_m": 4.62708330154419,
         "camera_height_above_car_m": 1.11933124065399,
-        "camera_lateral_m": 0.00000000061419913,
+        "camera_lateral_m": 6.1419913e-10,
         "camera_to_ideal_gap_m": 0.00423504272475839,
         "car_angle_from_view_deg": 11.1589505712384,
-        "car_slip_deg": 0.00000002188596126,
+        "car_slip_deg": 2.188596126e-08,
         "speed_kmh_after_5s": 146.562451171875
       },
       "pass": true
@@ -2865,7 +2875,7 @@
     "test_event_select_screen": {
       "failures": [],
       "metrics": {
-        "event_select_draw_calls_headless": 0.0
+        "event_select_draw_calls_headless": 0
       },
       "pass": true
     },
@@ -5404,7 +5414,7 @@
     "test_reset_car_puts_displaced_car_back_on_line": {
       "failures": [],
       "metrics": {
-        "reset_lateral_m": 0.00000058695906091
+        "reset_lateral_m": 5.8695906091e-07
       },
       "pass": true
     },
@@ -5422,7 +5432,7 @@
       "failures": [],
       "metrics": {
         "wheel_error_grid_m": 0.0,
-        "wheel_error_racing_m": 0.00009146332740783
+        "wheel_error_racing_m": 9.146332740783e-05
       },
       "pass": true
     }
@@ -6653,16 +6663,16 @@
     "test_drop": {
       "failures": [],
       "metrics": {
-        "drop_creep_5s_m": 0.000058114528656,
-        "drop_vertical_speed_3s_mps": 0.00000008257729433
+        "drop_creep_5s_m": 5.8114528656e-05,
+        "drop_vertical_speed_3s_mps": 8.257729433e-08
       },
       "pass": true
     },
     "test_drop_platform": {
       "failures": [],
       "metrics": {
-        "drop_platform_creep_5s_m": 0.000058114528656,
-        "drop_platform_vertical_speed_3s_mps": 0.00000011160076951
+        "drop_platform_creep_5s_m": 5.8114528656e-05,
+        "drop_platform_vertical_speed_3s_mps": 1.1160076951e-07
       },
       "pass": true
     },
@@ -6713,9 +6723,9 @@
     "test_settle": {
       "failures": [],
       "metrics": {
-        "settle_creep_5s_m": 0.00004023313522338,
+        "settle_creep_5s_m": 4.023313522338e-05,
         "settle_origin_height_m": 0.467834055423737,
-        "settle_vertical_speed_mps": 0.00000033256134202
+        "settle_vertical_speed_mps": 3.3256134202e-07
       },
       "pass": true
     },
@@ -6733,7 +6743,7 @@
       "failures": [],
       "metrics": {
         "top_speed_kmh": 286.169430541992,
-        "top_speed_lateral_wander_m": 0.00000909696245798,
+        "top_speed_lateral_wander_m": 9.09696245798e-06,
         "top_speed_reach_96pct_s": 14.4666666666667
       },
       "pass": true
@@ -7073,6 +7083,16 @@
         "prop_instances": 780.0,
         "signs_dropped_overlap": 31.0,
         "yd_multimesh_nodes": 26.0
+      },
+      "pass": true
+    }
+  },
+  "test_drift_harbour_autopilot.gd": {
+    "test_drift_harbour_runs_without_recovery": {
+      "failures": [],
+      "metrics": {
+        "drift_harbour_stuck": 0,
+        "drift_harbour_teleports": 0
       },
       "pass": true
     }
