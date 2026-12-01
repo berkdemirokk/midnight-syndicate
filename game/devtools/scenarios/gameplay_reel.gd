@@ -8,7 +8,7 @@ extends "res://devtools/capture_scenario.gd"
 ## --skip=<s> (the race runs from GO as usual but frames are only saved from this second on: the grid slot never changes, the player is always last at GO),
 ## --phone (iPhone HUD layout), --mix (rivals drive a mix of catalogue cars, as in the career), --png (lossless frames, for store stills),
 ## --notraffic (no civilian traffic: the autopilot player is slowed by hitting it), --car=<id> (the player's car, e.g. kestrel_vanta: a faster car overtakes the field honestly; default noctra_sable like the rivals),
-## --exact (one frame per rendered frame, time = n / fps; run the engine with --fixed-fps <fps> before --), --track=bogaz|city|maslak, --tod=night|day|sunset (default night), --fps=8, --seconds=20, --side (static camera 9 m beside the player's car
+## --nolens (frees the RainOnLens layer: tells a lens-drop refraction from real geometry), --exact (one frame per rendered frame, time = n / fps; run the engine with --fixed-fps <fps> before --), --track=bogaz|city|maslak, --tod=night|day|sunset (default night), --fps=8, --seconds=20, --side (static camera 9 m beside the player's car
 ## at GO, so the field passes it; default is the chase camera).
 ## Output: evidence/screens/gameplay_reel/<track>_<side|chase>_<tod>/frame_NNNN.jpg + reel_meta.json, and one real PNG shot.
 
@@ -82,6 +82,8 @@ func run() -> void:
 		await cap.wait_frames(1)
 		if scene.player == null:
 			continue
+		if OS.get_cmdline_user_args().has("--nolens") and scene.get_node_or_null("RainOnLens") != null:
+			scene.get_node("RainOnLens").queue_free()
 		if go_ms < 0.0 and scene.race.state == RaceManager.State.RACING:
 			go_ms = float(Time.get_ticks_msec())
 			if _side:
@@ -107,7 +109,7 @@ func run() -> void:
 					img.save_png("%s/frame_%04d.png" % [out_dir, meta.size()])
 				else:
 					img.save_jpg("%s/frame_%04d.jpg" % [out_dir, meta.size()], JPG_QUALITY)
-				meta.append([snappedf(now / 1000.0, 0.01), snappedf(scene.player.speed_kmh, 0.1), scene.race.get_position(scene.player)])
+				meta.append([snappedf(now / 1000.0, 0.01), snappedf(scene.player.speed_kmh, 0.1), scene.race.get_position(scene.player), snappedf(scene.track.get_progress(scene.player.global_position), 0.1)])
 				next_ms += 1000.0 / _fps
 			if now >= (_skip + _seconds) * 1000.0:  # --seconds is the recorded length, after --skip
 				break
@@ -117,7 +119,7 @@ func run() -> void:
 	await cap.shot("reel_end_%s_%s%s" % [_track_key, "side" if _side else "chase", "_2spot" if _two_spots else ""])
 	var data: Dictionary = {"machine": "Windows 11 dev PC, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2. Not a phone.",
 		"track": _track_key, "side_camera": _side, "fps": _fps, "frame_size": [_out_w, _out_h], "skill": _skill, "car": _car if _car != "" else "noctra_sable", "skip_s": _skip, "exact": _exact,
-		"time_of_day": _tod, "frames": meta.size(), "fields": ["t_s", "player_speed_kmh", "player_place"], "rows": meta}
+		"time_of_day": _tod, "frames": meta.size(), "fields": ["t_s", "player_speed_kmh", "player_place", "track_s_m"], "rows": meta}
 	var f: FileAccess = FileAccess.open(out_dir + "/reel_meta.json", FileAccess.WRITE)
 	if f == null:
 		cap.fail("gameplay_reel: cannot write %s/reel_meta.json (error %d)" % [out_dir, FileAccess.get_open_error()])
@@ -162,3 +164,4 @@ func _parse_args() -> void:
 			_tod = a.trim_prefix("--tod=")
 		elif a == "--side":
 			_side = true
+
