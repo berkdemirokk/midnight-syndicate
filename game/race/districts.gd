@@ -38,6 +38,10 @@ const DISTRICTS: Array[Dictionary] = [
 	# test_economy). Drawn from Arden Bay on the map.
 	{"id": 6, "rep": 300, "boss": "yildirim_duel", "leader_car": "arden_ramjet", "tune": 1, "cash": 3000, "from": 1,
 		"qualifiers": ["yildirim_simit", "yildirim_isinma", "yildirim_cumba_sprint", "yildirim_dolmus"]},
+	# Dolapdere (7): the hill loop, opened by racing the Yildirim duel. Its leader asks for 1 500 reputation (the chapter 2
+	# level, design README), drives a level 2 Kestrel Marten; reward 9 000. Drawn from Yildirim.
+	{"id": 7, "rep": 1500, "boss": "dolapdere_duel", "leader_car": "kestrel_marten", "tune": 2, "cash": 9000, "from": 6,
+		"qualifiers": ["dolapdere_sprint", "dolapdere_hill_tt", "dolapdere_reverse", "dolapdere_circuit"]},
 ]
 const MAIN_DISTRICTS: int = 4  ## the career chapters; the districts after them are side districts
 

@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""One-command GPU verification for the owner's machine (a real GPU; cloud runners have none).
+
+    py -3.10 tools/gpu_verify.py                 # everything: about 60-90 minutes on the RTX 5060 Ti
+    py -3.10 tools/gpu_verify.py --quick         # one run per cell, day and night only
+    py -3.10 tools/gpu_verify.py --tracks=yildirim,dolapdere --presets=low
+
+What it runs (all through the capture harness, off-screen, silent, one Godot process at a time):
+  1. headless logic gate for the car LOD rule (tests/test_car_lod_single.gd) - a fail stops the run;
+  2. tod_tracks: the real race scene, 5 rivals, chase view 10 s after GO, every track x day/sunset/night x High/Low;
+     each shot writes a PNG plus a JSON with frame time (avg, p95, p99), draw calls and primitives (PerfProbe);
+  3. car_launch: every track x High/Low x RUNS runs, night, 5 rivals: per-frame primitive peak through the start (the
+     Low spike after GO that wip/low-car-lod targets), peak draws, and each car's share and the LODs it draws;
+  4. writes evidence/gpu_verify/<stamp>/summary.json and GPU_VERIFY.md (PASS / FAIL against the budgets below, the
+     adapter name from the perf JSON, never an iPhone claim).
+
+Budgets (CLAUDE.md, ROADMAP): Low 230 000 primitives and 230 draw calls in the worst view; High 450 000 and 500.
+Nothing here is a phone number: an iPhone run is a separate owner step (BLOCKERS B2).
+"""
+import argparse
+import datetime
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+GAME = os.path.join(REPO, "game")
+DEFAULT_GODOT = r"C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+TRACKS = ["city", "maslak", "bogaz", "galata", "yildirim", "dolapdere"]
+TODS = ["day", "sunset", "night"]
+PRESETS = ["low", "high"]
+BUDGET = {"low": {"primitives": 230000, "draws": 230}, "high": {"primitives": 450000, "draws": 500}}
+LAUNCH_RE = re.compile(r"CAR_LAUNCH (\S+) (\S+) peak_total=(\d+) peak_visible=(\d+) peak_at=([\d.]+) peak_draws=(\d+)")
+PEAK_CARS_RE = re.compile(r"CAR_LAUNCH_PEAK_CARS (.*)")
+
+
+def godot_exe():
+    exe = os.environ.get("GODOT") or (DEFAULT_GODOT if os.path.exists(DEFAULT_GODOT) else shutil.which("godot"))
+    if not exe:
+        raise SystemExit("Godot 4.7.2 not found: set GODOT=<path to the console exe>")
+    return exe
+
+
+def run(cmd, log_path, timeout):
+    with open(log_path, "w", encoding="utf-8", errors="replace") as log:
+        try:
+            p = subprocess.run(cmd, cwd=REPO, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+            code = p.returncode
+        except subprocess.TimeoutExpired:
+            code = -999
+    return code, open(log_path, encoding="utf-8", errors="replace").read()
+
+
+def capture(exe, scenario, extra, log_path, timeout=900):
+    cmd = [exe, "--path", GAME, "--audio-driver", "Dummy", "--resolution", "1920x1080", "--position", "20000,0",
+           "res://devtools/capture_boot.tscn", "--", "--capture=" + scenario, "--timeout=%d" % (timeout - 30)] + extra
+    return run(cmd, log_path, timeout)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--tracks", default=",".join(TRACKS))
+    ap.add_argument("--presets", default=",".join(PRESETS))
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--skip-tod", action="store_true")
+    ap.add_argument("--skip-launch", action="store_true")
+    a = ap.parse_args()
+    tracks = [t for t in a.tracks.split(",") if t]
+    presets = [p for p in a.presets.split(",") if p]
+    tods = ["day", "night"] if a.quick else TODS
+    runs = 1 if a.quick else a.runs
+    exe = godot_exe()
+    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    out = os.path.join(REPO, "evidence", "gpu_verify", stamp)
+    os.makedirs(out, exist_ok=True)
+    summary = {"stamp": stamp, "godot": exe, "tracks": tracks, "presets": presets, "tods": tods, "runs": runs,
+               "budget": BUDGET, "adapter": None, "lod_gate": None, "tod": [], "launch": []}
+
+    print("[1/4] import and car LOD logic gate")
+    run([exe, "--headless", "--path", GAME, "--import"], os.path.join(out, "import.log"), 3600)
+    code, text = run([exe, "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", GAME, "-s",
+                      "res://tests/run_tests.gd", "--", "--only=test_car_lod_single"], os.path.join(out, "lod_gate.log"), 1800)
+    summary["lod_gate"] = "PASS" if code == 0 and "0 failed" in text else "FAIL"
+    if summary["lod_gate"] != "PASS":
+        json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=2)
+        raise SystemExit("car LOD logic gate failed, see %s" % os.path.join(out, "lod_gate.log"))
+
+    if not a.skip_tod:
+        print("[2/4] tod_tracks: %d tracks x %d times of day x %d presets" % (len(tracks), len(tods), len(presets)))
+        for preset in presets:
+            log = os.path.join(out, "tod_tracks_%s.log" % preset)
+            code, _ = capture(exe, "tod_tracks", ["--preset=" + preset, "--tracks=" + ",".join(tracks), "--tods=" + ",".join(tods)],
+                              log, timeout=300 * len(tracks) * len(tods))
+            for t in tracks:
+                for tod in tods:
+                    name = "%s_%s%s" % (t, tod, "" if preset == "high" else "_" + preset)
+                    js = os.path.join(REPO, "evidence", "screens", "tod_tracks", name + ".json")
+                    row = {"track": t, "tod": tod, "preset": preset, "exit": code}
+                    if os.path.exists(js) and os.path.getmtime(js) > os.path.getmtime(os.path.join(out, "import.log")):
+                        perf = json.load(open(js, encoding="utf-8")).get("perf", {})
+                        summary["adapter"] = summary["adapter"] or perf.get("adapter")
+                        row.update({k: perf.get(k) for k in ("primitives", "draw_calls", "frame_ms_avg", "frame_ms_p95", "frame_ms_p99", "video_mem_mb")})
+                        for ext in (".png", ".json"):
+                            src = os.path.join(REPO, "evidence", "screens", "tod_tracks", name + ext)
+                            if os.path.exists(src):
+                                shutil.copy2(src, os.path.join(out, name + ext))
+                    else:
+                        row["missing"] = True
+                    summary["tod"].append(row)
+
+    if not a.skip_launch:
+        print("[3/4] car_launch: %d tracks x %d presets x %d runs" % (len(tracks), len(presets), runs))
+        for preset in presets:
+            for t in tracks:
+                for k in range(runs):
+                    log = os.path.join(out, "car_launch_%s_%s_%d.log" % (t, preset, k + 1))
+                    code, text = capture(exe, "car_launch", ["--preset=" + preset, "--track=" + t, "--at=10"], log, timeout=600)
+                    m = LAUNCH_RE.search(text)
+                    row = {"track": t, "preset": preset, "run": k + 1, "exit": code}
+                    if m:
+                        row.update({"peak_total": int(m.group(3)), "peak_visible": int(m.group(4)), "peak_at_s": float(m.group(5)), "peak_draws": int(m.group(6))})
+                        pc = PEAK_CARS_RE.search(text)
+                        row["peak_cars"] = pc.group(1) if pc else ""
+                    else:
+                        row["missing"] = True
+                    summary["launch"].append(row)
+
+    print("[4/4] summary")
+    lines = ["# GPU verification %s" % stamp, "",
+             "Machine: %s (desktop GPU; NOT an iPhone number). Godot: `%s`." % (summary["adapter"] or "adapter unknown", exe),
+             "Car LOD logic gate: %s." % summary["lod_gate"], "",
+             "Budgets: Low %d primitives / %d draws, High %d / %d." % (BUDGET["low"]["primitives"], BUDGET["low"]["draws"], BUDGET["high"]["primitives"], BUDGET["high"]["draws"]), ""]
+    fails = 0
+    if summary["tod"]:
+        lines += ["## Chase view 10 s after GO (tod_tracks)", "", "| track | tod | preset | primitives | draws | ms avg | ms p99 | verdict |", "|---|---|---|---|---|---|---|---|"]
+        for r in summary["tod"]:
+            if r.get("missing"):
+                lines.append("| %s | %s | %s | - | - | - | - | MISSING |" % (r["track"], r["tod"], r["preset"]))
+                fails += 1
+                continue
+            b = BUDGET[r["preset"]]
+            ok = (r["primitives"] or 0) <= b["primitives"] and (r["draw_calls"] or 0) <= b["draws"]
+            fails += 0 if ok else 1
+            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (r["track"], r["tod"], r["preset"], r["primitives"], r["draw_calls"], r["frame_ms_avg"], r["frame_ms_p99"], "PASS" if ok else "FAIL"))
+        lines.append("")
+    if summary["launch"]:
+        lines += ["## Race start peak, all passes (car_launch, night, 5 rivals)", "", "| track | preset | run | peak primitives | at s | peak draws | verdict |", "|---|---|---|---|---|---|---|"]
+        for r in summary["launch"]:
+            if r.get("missing"):
+                lines.append("| %s | %s | %d | - | - | - | MISSING |" % (r["track"], r["preset"], r["run"]))
+                fails += 1
+                continue
+            b = BUDGET[r["preset"]]
+            ok = r["peak_total"] <= b["primitives"] and r["peak_draws"] <= b["draws"]
+            fails += 0 if ok else 1
+            lines.append("| %s | %s | %d | %d | %.2f | %d | %s |" % (r["track"], r["preset"], r["run"], r["peak_total"], r["peak_at_s"], r["peak_draws"], "PASS" if ok else "FAIL"))
+        lines.append("")
+    lines.append("Cells over budget or missing: %d. Paste this file into GRAPHICS_BENCHMARK.md with the date and machine." % fails)
+    summary["fails"] = fails
+    json.dump(summary, open(os.path.join(out, "summary.json"), "w", encoding="utf-8"), indent=2)
+    open(os.path.join(out, "GPU_VERIFY.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print("wrote %s (%d cells over budget or missing)" % (os.path.join(out, "GPU_VERIFY.md"), fails))
+    return 0 if fails == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

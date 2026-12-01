@@ -8,6 +8,7 @@ extends Node3D
 
 const UNSET_HINT: float = -1.0  ## get_progress without a hint searches the whole line
 const CURVATURE_FLOOR: float = 1e-4  ## 1/m, radius 10 km; keeps divisions finite
+const GRAVITY: float = 9.81  ## m/s^2, for the grade terms of the speed profile (grade_profile)
 const PROFILE_LAPS: int = 2  ## the closed-loop speed passes run this many laps around
 var line_gain: float = 150.0  ## m of apex offset per 1/m of curvature (radius 50 m gives 3 m); a var so diag_rivals can sweep it
 var line_look_m: float = 25.0  ## m, the outside entry and exit of a bend sit this far before and after its apex
@@ -20,6 +21,7 @@ const LINE_SMOOTH: int = 2  ## samples either side averaged before the line offs
 @export var max_speed: float = 70.0  ## m/s, cap of the speed profile
 @export var brake_decel: float = 11.0  ## m/s^2 that the backward pass assumes for braking
 @export var accel_limit: float = 9.0  ## m/s^2 that the forward pass assumes for acceleration
+@export var grade_profile: bool = false  ## hill tracks (Dolapdere): the braking and acceleration passes feel the grade, g * slope (a descent brakes later, a climb accelerates slower). Off: flat passes, as every track before
 @export var search_window: float = 120.0  ## m around a progress hint that get_progress searches first
 
 @export var finish_offset_m: float = 0.0  ## m along the line where laps start and end (the start/finish line). 0 = the line's own origin; Galata starts at its tower-square cobbles, 987 m in
@@ -89,13 +91,29 @@ func _profile(curv: PackedFloat32Array) -> PackedFloat32Array:
 	for k: int in _count * PROFILE_LAPS:
 		var i: int = posmod(-k - 1, _count)
 		var j: int = (i + 1) % _count
-		speed[i] = minf(speed[i], sqrt(speed[j] * speed[j] + brake_step))
+		speed[i] = minf(speed[i], sqrt(speed[j] * speed[j] + (2.0 * _grade_decel(i, j) * _ds if grade_profile else brake_step)))
 	var accel_step: float = 2.0 * accel_limit * _ds
 	for k: int in _count * PROFILE_LAPS:
 		var i: int = k % _count
 		var j: int = (i + 1) % _count
-		speed[j] = minf(speed[j], sqrt(speed[i] * speed[i] + accel_step))
+		speed[j] = minf(speed[j], sqrt(speed[i] * speed[i] + (2.0 * _grade_accel(i, j) * _ds if grade_profile else accel_step)))
 	return speed
+
+
+## Grade from sample i to the next sample j in the race direction (rise over run, positive uphill).
+func _slope(i: int, j: int) -> float:
+	return (_pos[j].y - _pos[i].y) / maxf(_ds, 0.01)
+
+
+## Braking deceleration the backward pass may assume between i and j: gravity helps on a climb and works against the
+## brakes on a descent (an 8 % descent takes 0.78 m/s^2 off 11). Never below half the flat value.
+func _grade_decel(i: int, j: int) -> float:
+	return maxf(brake_decel + GRAVITY * _slope(i, j), 0.5 * brake_decel)
+
+
+## Acceleration the forward pass may assume between i and j: a climb takes g * slope off it. Never below a quarter.
+func _grade_accel(i: int, j: int) -> float:
+	return maxf(accel_limit - GRAVITY * _slope(i, j), 0.25 * accel_limit)
 
 
 ## Racing line: the centre line pushed to the inside of each bend, with the entry and exit pushed outside

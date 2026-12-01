@@ -56,6 +56,7 @@ const MIX: Dictionary = {
 	"maslak": {"street": 0.5, "plane": 0.5},
 	"galata": {"plane": 0.7, "cypress": 0.3},  # old stone quarter: planes and cypresses, no erguvan
 	"yildirim": {"plane": 0.55, "street": 0.45},  # apartman streets: planes and potted street trees
+	"dolapdere": {"plane": 0.35, "street": 0.4, "cypress": 0.25},  # valley workshops and hillside: a few planes, potted street trees, cypresses on the slope
 	"city": {"street": 1.0},
 }
 
@@ -233,6 +234,8 @@ func _mix_key() -> String:
 		return "galata"
 	if "yildirim" in id:
 		return "yildirim"
+	if "dolapdere" in id:
+		return "dolapdere"
 	return "city"
 
 

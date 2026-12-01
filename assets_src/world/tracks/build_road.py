@@ -369,7 +369,7 @@ CHECKS = {
     "min_radius_at_s": round(RMIN_S, 1),
     "min_radius_ok": RMIN >= RCFG["rmin_m"],
     "max_gradient_pct": round(GRAD_MAX * 100, 2),
-    "max_gradient_ok": GRAD_MAX <= 0.06,
+    "max_gradient_ok": GRAD_MAX <= float(RCFG.get("grade_max", 0.06)),  # hill districts set road.grade_max (Dolapdere 0.085)
     "nonadjacent_def": "arc separation >= 150 m (shorter spans are the same bend or sweep)",
     "nonadjacent_min_plan_dist_m": round(NONADJ_MIN, 2),
     "nonadjacent_pair_s": [round(SARC[NA_I], 1), round(SARC[NA_J], 1)],

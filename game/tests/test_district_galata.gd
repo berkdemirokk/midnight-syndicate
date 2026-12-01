@@ -54,7 +54,7 @@ func _old_save(owned: Array, paid_milestones: Array) -> Dictionary:
 
 
 func test_galata_is_a_district_with_its_own_races() -> void:
-	check(DistrictCatalog.count() == 6 and DistrictCatalog.MAIN_DISTRICTS == 4, "six districts, four of them career chapters")
+	check(DistrictCatalog.count() == 7 and DistrictCatalog.MAIN_DISTRICTS == 4, "seven districts, four of them career chapters")
 	check(DistrictCatalog.boss_id(GALATA) == BOSS and EventCatalog.is_boss(BOSS) and not EventCatalog.is_open(BOSS), "the boss race is a locked boss event")
 	check(EventCatalog.index_of(BOSS) == 48 and EventCatalog.id_at(49) == "yildirim_simit", "the boss race stays at index 48, only the Yildirim rows come after it: no older event moves")
 	var q: Array[String] = DistrictCatalog.qualifiers(GALATA)
@@ -128,14 +128,14 @@ func test_rule_the_city_counts_five_districts() -> void:
 	for it: Dictionary in DistrictCatalog.MILESTONES:
 		if it["id"] == "district_all":
 			m = it
-	check(DistrictCatalog.milestone_progress(m) == ([0, 6] as Array[int]), "a new profile: 0 of 6, got %s" % str(DistrictCatalog.milestone_progress(m)))
+	check(DistrictCatalog.milestone_progress(m) == ([0, 7] as Array[int]), "a new profile: 0 of 7, got %s" % str(DistrictCatalog.milestone_progress(m)))
 	var four: Dictionary = GameState.profile.duplicate(true)
 	four["owned_districts"] = [1, 2, 3, 4]
-	check(not DistrictCatalog.milestones_due(four).has("district_all"), "four of six districts do not rule the city on a new save")
+	check(not DistrictCatalog.milestones_due(four).has("district_all"), "four of seven districts do not rule the city on a new save")
 	four["owned_districts"] = [1, 2, 3, 4, 5]
-	check(not DistrictCatalog.milestones_due(four).has("district_all"), "five of six do not either")
-	four["owned_districts"] = [1, 2, 3, 4, 5, 6]
-	check(DistrictCatalog.milestones_due(four).has("district_all"), "six do")
+	check(not DistrictCatalog.milestones_due(four).has("district_all"), "five of seven do not either")
+	four["owned_districts"] = [1, 2, 3, 4, 5, 6, 7]
+	check(DistrictCatalog.milestones_due(four).has("district_all"), "seven do")
 	_end()
 
 
