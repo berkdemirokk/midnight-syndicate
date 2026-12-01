@@ -9,7 +9,7 @@ Answer for App Store Connect: **Data Not Collected**. Tracking: **No**.
 Reasons, from the code as it stands (a code search, not a network capture):
 
 - The build includes local-network (LAN) multiplayer code in game/net/. It is off by default (game/net/net_config.gd:7 `ENABLED=false`) and only a developer command-line flag turns it on, so players cannot reach it in 1.0. Nothing contacts the internet: a search of game/ for HTTPRequest, HTTPClient, WebSocket, OS.shell_open and "analytics" found no internet calls in the game scripts or scenes.
-- No accounts, sign-in, ads or in-app purchases in the 1.0 feature list.
+- No accounts, sign-in or ads. The IAP branch adds five Apple StoreKit purchases. BLOCKED(owner): on that branch re-answer the App Privacy label in App Store Connect. The game keeps only the product id and Apple's transaction id in the local save; no server, no receipt upload, no analytics. Apple handles payment; the developer receives no personal data from the game. Expected answer stays Data Not Collected, but the owner must confirm it against the current form (purchases are listed there as a data type).
 - Save and settings data stay on the device. game/core/game_state.gd and game/core/settings.gd write local files; they do not send anything.
 - Apple's "collect" means sending data off the device in a way the developer or a third party can access. Local-only save data is not collected under that definition.
 
@@ -25,7 +25,7 @@ Owner: publish these two texts at one public URL, for example as one page with a
 
 ### English
 
-Street Empire does not collect, transmit, share or sell any personal data. The game works fully offline. It has no accounts, no advertising, no analytics and no in-app purchases.
+Street Empire does not collect, transmit, share or sell any personal data. The game works fully offline. It has no accounts, no advertising and no analytics. Optional purchases are handled entirely by Apple (App Store); the game stores only which products you own, on your device.
 
 Your progress (career results, cash, garage choices and settings) is saved only on your device, in the app's own storage. We cannot see that data, and deleting the app deletes it.
 
@@ -35,7 +35,7 @@ Last updated: `TODO(owner): date`.
 
 ### Turkish
 
-Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır. Hesap, reklam, analitik veya uygulama içi satın alma yoktur.
+Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır. Hesap, reklam veya analitik yoktur. İsteğe bağlı satın alımları tamamen Apple (App Store) yürütür; oyun yalnızca hangi ürünlere sahip olduğunu cihazında saklar.
 
 İlerlemeniz (kariyer sonuçları, nakit, garaj seçimleri ve ayarlar) yalnızca cihazınızda, uygulamanın kendi depolama alanında saklanır. Bu verilere biz erişemeyiz; uygulamayı silmek bu verileri de siler.
 

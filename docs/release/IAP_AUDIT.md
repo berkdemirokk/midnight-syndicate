@@ -27,3 +27,16 @@ products, a Restore Purchases button, StoreKit through the godot-ios-plugins `In
 entitlements in the save. Details, product ids, owner steps and the device test: `docs/release/STOREKIT_SANDBOX_TEST.md`.
 Merging it means updating `docs/store/*` ("no in-app purchases") and re-answering the App Privacy and age rating questions.
 Not verified: the plugin build against Godot 4.7.2 (CI only), any StoreKit call, any sandbox purchase.
+
+## Update 2026-12-01 (fix stage, lane E)
+
+- Pack cars keep the rep gate: `IAPService.reapply_entitlements()` grants a pack car only when the career rep is at or above the catalog
+  `rep` of that car, and runs again whenever the profile changes. Until then the car is owned but locked (`IAPService.locked_cars()`).
+  Nobody starts with a supercar; the legendary pack opens at rep 1000 / 1200 / 1600. Test: `test_pack_cars_keep_the_rep_gate`.
+- Store copy, App Privacy and age rating notes in `docs/store/*` and `docs/release/*` now describe the five products. The owner must
+  re-answer both forms in App Store Connect and create the products there: BLOCKED(owner), BLOCKERS.md B24.
+- The mock store is debug-only: `pick()` and `use_backend()` refuse it in a release build, no export preset passes `--iap-mock`
+  (`test_mock_disabled_in_release`, `test_mock_is_debug_only_in_files`).
+- Plugin build proof: workflow `build-iap-plugin.yml` (macOS, no secrets, no signing). See PROGRESS.md for the latest run.
+- Known limit: the plugin uses StoreKit 1 (deprecated by Apple) with no receipt validation; a jailbroken device could fake an entitlement.
+  Acceptable for an offline game whose products are cosmetic or reservations; a StoreKit 2 bridge is a later option.
