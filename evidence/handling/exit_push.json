@@ -10,19 +10,19 @@
 			"drift": {
 				"armed": true,
 				"drift": true,
-				"gain_kmh": 53.5693359375,
+				"gain_kmh": 57.3750274658203,
 				"seen": true,
-				"v_2s_kmh": 150.746388244629,
-				"v_exit_kmh": 97.1770523071289
+				"v_2s_kmh": 155.003727722168,
+				"v_exit_kmh": 97.6287002563477
 			},
-			"exit_speed_gap": 0.0424156769666651,
+			"exit_speed_gap": 0.0399094572222291,
 			"grip": {
 				"armed": true,
 				"drift": false,
-				"gain_kmh": 45.7609886169434,
+				"gain_kmh": 48.2815406799316,
 				"seen": true,
-				"v_2s_kmh": 157.423617553711,
-				"v_exit_kmh": 111.662628936768
+				"v_2s_kmh": 161.446989440918,
+				"v_exit_kmh": 113.165448760986
 			},
 			"parity_within_tol": false
 		},
@@ -31,19 +31,19 @@
 			"drift": {
 				"armed": true,
 				"drift": true,
-				"gain_kmh": 45.8337799072266,
+				"gain_kmh": 44.4228675842285,
 				"seen": true,
-				"v_2s_kmh": 121.810047912598,
-				"v_exit_kmh": 75.9762680053711
+				"v_2s_kmh": 132.708100891113,
+				"v_exit_kmh": 88.2852333068848
 			},
-			"exit_speed_gap": 0.0213903306720184,
+			"exit_speed_gap": 0.0449823894857339,
 			"grip": {
 				"armed": true,
 				"drift": false,
-				"gain_kmh": 41.3070762634277,
+				"gain_kmh": 37.401326751709,
 				"seen": true,
-				"v_2s_kmh": 124.472557067871,
-				"v_exit_kmh": 83.1654808044434
+				"v_2s_kmh": 138.958799743652,
+				"v_exit_kmh": 101.557472991943
 			},
 			"parity_within_tol": false
 		}
