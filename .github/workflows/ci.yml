@@ -94,6 +94,72 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  city-matrix:
+    # Targeted per-city tests, so a city failure is visible by name. Entries whose test file does not exist
+    # yet are skipped (notice), not failed: tools/ci/run_godot_tests.sh. Runs in parallel with logic-tests
+    # and shares its Godot cache key (first run on a cold cache downloads once per job).
+    name: city-matrix (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: istanbul-races
+            tests: "test_city_race,test_event_race"
+          - label: istanbul-districts
+            tests: "test_istanbul_galata,test_istanbul_bogaz,test_istanbul_maslak,test_istanbul_kit"
+          - label: career-bot-rules
+            tests: "test_career_bot"
+          - label: city-catalog
+            tests: "test_city_catalog"
+          - label: barcelona-eixample
+            tests: "test_barcelona_eixample"
+          - label: city-entitlement
+            tests: "test_city_entitlement"
+    env:
+      GODOT_TAG: "4.7.2-stable"
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Godot editor
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-stable-linux-x86_64-v1
+
+      - name: Download and verify Godot editor (cache miss only)
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: bash tools/ci/install_godot_linux.sh "$RUNNER_TEMP/godot"
+
+      - name: Put Godot on PATH
+        run: echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+      - name: Import project (headless)
+        run: |
+          mkdir -p evidence/logs/ci
+          godot --headless --path game --import 2>&1 | tee evidence/logs/ci/import-${{ matrix.label }}.log
+          bash tools/ci/check_godot_log.sh evidence/logs/ci/import-${{ matrix.label }}.log
+
+      - name: Run targeted tests
+        run: bash tools/ci/run_godot_tests.sh "${{ matrix.label }}" "${{ matrix.tests }}"
+
+      - name: Upload log and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: city-${{ matrix.label }}
+          path: |
+            evidence/logs/ci/
+            evidence/test_results.json
+            evidence/ci_summary_*.txt
+          if-no-files-found: ignore
+          retention-days: 5
+
   asset-validation:
     name: asset-validation
     runs-on: ubuntu-latest

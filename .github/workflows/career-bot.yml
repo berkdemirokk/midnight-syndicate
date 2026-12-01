@@ -1,0 +1,107 @@
+# STREET EMPIRE - career bot. Linux runner, free for public repos.
+# Runs the career-bot logic test, then the playthrough bot (devtools/career_bot.gd) from a FRESH profile
+# in real race scenes, headless, fixed 60 fps. Triggers: manual, weekly (Monday 04:17 UTC), and pushes that touch
+# game/race, game/core or game/cities. Each run uploads its own artifact named with the commit SHA.
+#
+# Fixed seed: the bot has no --seed flag; its determinism comes from fixed 60 fps physics, the fixed
+# --skill and the game's own seeded race setup. Two runs of the same commit should match; compare the
+# artifacts' career_bot.json. UNVERIFIED until a GitHub run: the headless bot finishing within the time limit.
+
+name: career-bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_races:
+        description: "Races the bot plays (the full career is long; keep small on CI)"
+        required: false
+        default: "12"
+  schedule:
+    - cron: "17 4 * * 1"
+  push:
+    paths:
+      - "game/race/**"
+      - "game/core/**"
+      - "game/cities/**"
+      - "game/devtools/career_bot*.gd"
+      - ".github/workflows/career-bot.yml"
+      - "tools/ci/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: career-bot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  career-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_TAG: "4.7.2-stable"
+      MAX_RACES: ${{ github.event.inputs.max_races || '12' }}
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Verify checkout is the triggering commit
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          echo "HEAD=$head  github.sha=$GITHUB_SHA"
+          # push/schedule/dispatch check out github.sha exactly; fail loudly if not.
+          [ "$head" = "$GITHUB_SHA" ] || { echo "::error::git rev-parse HEAD ($head) != github.sha ($GITHUB_SHA)"; exit 1; }
+          mkdir -p evidence/logs/ci evidence/playthrough
+          echo "$head" > evidence/playthrough/sha.txt
+
+      - name: Cache Godot editor
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-stable-linux-x86_64-v1
+
+      - name: Download and verify Godot editor (cache miss only)
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: bash tools/ci/install_godot_linux.sh "$RUNNER_TEMP/godot"
+
+      - name: Put Godot on PATH
+        run: echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+      - name: Import project (headless)
+        run: |
+          godot --headless --path game --import 2>&1 | tee evidence/logs/ci/import.log
+          bash tools/ci/check_godot_log.sh evidence/logs/ci/import.log
+
+      - name: Career-bot logic test
+        run: bash tools/ci/run_godot_tests.sh career-bot-test test_career_bot --min-cases 3
+
+      - name: Playthrough bot (fresh profile)
+        run: |
+          set -uo pipefail
+          # A fresh, empty user dir: the bot also resets the profile it opens, this makes it explicit.
+          export XDG_DATA_HOME="$RUNNER_TEMP/fresh-xdg"
+          rm -rf "$XDG_DATA_HOME"; mkdir -p "$XDG_DATA_HOME"
+          godot --headless --audio-driver Dummy --fixed-fps 60 --path game -s res://devtools/career_bot_boot.gd -- \
+            --skill=0.97 --max-races="$MAX_RACES" --out="$GITHUB_WORKSPACE/evidence/playthrough/career_bot.json" \
+            2>&1 | tee evidence/logs/ci/career_bot.log
+          code=${PIPESTATUS[0]}
+          echo "godot exit code: $code"
+          bash tools/ci/check_godot_log.sh evidence/logs/ci/career_bot.log || exit 1
+          test -s evidence/playthrough/career_bot.json || { echo "::error::bot wrote no result json"; exit 1; }
+          exit $code
+
+      - name: Upload results (named with the commit SHA)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: career-bot-${{ github.sha }}
+          path: |
+            evidence/playthrough/
+            evidence/logs/ci/
+            evidence/test_results.json
+          if-no-files-found: warn
+          retention-days: 5
