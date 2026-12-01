@@ -1,7 +1,7 @@
 class_name CityBackdrop
 extends RefCounted
-## Own vector art for the city map: a stylised Istanbul seen from above. Land with parks and two street grids, the
-## Bosphorus running down to the Marmara Sea, the Golden Horn inlet, two bridges and faint hills. Everything is drawn
+## Own vector art for the city map: a stylised Istanbul seen from above. Land with parks and street grids, the
+## Bosphorus running north to south down to the Marmara Sea, the Golden Horn inlet, two bridges and faint hills. Everything is drawn
 ## with CanvasItem primitives from fractions of the panel, so it scales with any screen and needs no image or map data
 ## (no OpenStreetMap data is used, so there is no attribution to carry). Call paint() first in the panel's _draw().
 
@@ -16,18 +16,22 @@ const ARTERIAL: Color = Color(0.95, 0.66, 0.28, 0.2)
 const BRIDGE: Color = Color(0.95, 0.8, 0.5, 0.75)
 const LABEL: Color = Color(0.55, 0.68, 0.82, 0.5)
 
-## Bosphorus centre line (fractions of the panel) and its half width in panel heights, north (top) to the Marmara mouth.
+## Bosphorus centre line (fractions of the panel) and its half width in panel heights: it runs north (top, the Black Sea)
+## to south (bottom, the Marmara Sea), as the real strait does, with a gentle S in it. The Golden Horn is an inlet that
+## leaves the west bank (the old city side) and narrows to a point inland.
 const STRAIT: Array[Vector3] = [
-	Vector3(0.43, -0.05, 0.030), Vector3(0.47, 0.14, 0.034), Vector3(0.52, 0.30, 0.040), Vector3(0.62, 0.43, 0.046),
-	Vector3(0.78, 0.53, 0.052), Vector3(0.92, 0.60, 0.058), Vector3(1.06, 0.66, 0.062),
+	Vector3(0.58, -0.06, 0.085), Vector3(0.55, 0.06, 0.055), Vector3(0.52, 0.22, 0.046), Vector3(0.545, 0.40, 0.050),
+	Vector3(0.53, 0.58, 0.058), Vector3(0.50, 0.72, 0.068), Vector3(0.48, 0.80, 0.075),
 ]
 const HORN: Array[Vector3] = [
-	Vector3(0.55, 0.37, 0.020), Vector3(0.46, 0.34, 0.016), Vector3(0.37, 0.31, 0.011), Vector3(0.29, 0.31, 0.006),
+	Vector3(0.53, 0.54, 0.030), Vector3(0.46, 0.545, 0.024), Vector3(0.37, 0.52, 0.018), Vector3(0.29, 0.47, 0.012),
+	Vector3(0.22, 0.42, 0.005),
 ]
 const MARMARA: Array[Vector2] = [
-	Vector2(0.50, 1.05), Vector2(0.60, 0.92), Vector2(0.74, 0.83), Vector2(0.90, 0.80), Vector2(1.06, 0.78), Vector2(1.06, 1.05),
+	Vector2(-0.06, 1.06), Vector2(-0.06, 0.90), Vector2(0.14, 0.87), Vector2(0.32, 0.84), Vector2(0.44, 0.80), Vector2(0.52, 0.80),
+	Vector2(0.62, 0.83), Vector2(0.80, 0.87), Vector2(1.06, 0.89), Vector2(1.06, 1.06),
 ]
-const BRIDGES: Array[float] = [0.18, 0.40]  ## where along the strait (0..1) the two bridges cross
+const BRIDGES: Array[float] = [0.46, 0.72]  ## where along the strait (0..1) the two bridges cross
 
 
 static func paint(c: CanvasItem, size: Vector2, font: Font) -> void:
@@ -40,15 +44,20 @@ static func paint(c: CanvasItem, size: Vector2, font: Font) -> void:
 	var sea := PackedVector2Array()
 	for p: Vector2 in MARMARA:
 		sea.append(p * size)
-	for poly: PackedVector2Array in [strait, horn, sea]:
-		c.draw_colored_polygon(poly, WATER)
+	_fill_ribbon(c, strait, WATER)
+	_fill_ribbon(c, horn, WATER)
+	c.draw_colored_polygon(sea, WATER)
 	# a deeper band down the middle of the strait: the water reads as depth, not a flat shape
 	var deep: PackedVector2Array = _ribbon(_scaled(STRAIT, 0.55), size, 36)
-	c.draw_colored_polygon(deep, WATER_DEEP)
-	for poly: PackedVector2Array in [strait, horn, sea]:
+	_fill_ribbon(c, deep, WATER_DEEP)
+	for poly: PackedVector2Array in [strait, sea]:
 		var line := PackedVector2Array(poly)
 		line.append(poly[0])
 		c.draw_polyline(line, SHORE, 1.6, true)
+	# the Golden Horn's bank lines start where it leaves the strait (its first 24 samples lie inside the strait water)
+	var hn: int = horn.size() / 2
+	c.draw_polyline(horn.slice(24, hn), SHORE, 1.6, true)
+	c.draw_polyline(horn.slice(hn, horn.size() - 24), SHORE, 1.6, true)
 	_bridges(c, size)
 	_labels(c, size, font)
 	# vignette: the edges fall off so the nodes and the labels stay the brightest thing
@@ -60,6 +69,18 @@ static func paint(c: CanvasItem, size: Vector2, font: Font) -> void:
 		c.draw_rect(Rect2(0, size.y - w, size.x, w), Color(0, 0, 0, a * 0.5))
 		c.draw_rect(Rect2(0, 0, w, size.y), Color(0, 0, 0, a * 0.5))
 		c.draw_rect(Rect2(size.x - w, 0, w, size.y), Color(0, 0, 0, a * 0.5))
+
+
+## A ribbon polygon (left side, then the right side reversed) filled quad by quad: a bend tighter than the water is wide
+## folds a single polygon over itself and the triangulation fails, a strip of quads does not.
+static func _fill_ribbon(c: CanvasItem, ribbon: PackedVector2Array, col: Color) -> void:
+	var n: int = ribbon.size() / 2
+	for i: int in n - 1:
+		var quad := PackedVector2Array([ribbon[i], ribbon[i + 1], ribbon[2 * n - 2 - i], ribbon[2 * n - 1 - i]])
+		if Geometry2D.triangulate_polygon(quad).size() > 0:
+			c.draw_colored_polygon(quad, col)
+		else:
+			c.draw_colored_polygon(PackedVector2Array([ribbon[i], ribbon[i + 1], ribbon[2 * n - 1 - i], ribbon[2 * n - 2 - i]]), col)
 
 
 static func _scaled(pts: Array[Vector3], k: float) -> Array[Vector3]:
@@ -149,7 +170,7 @@ static func _streets(c: CanvasItem, size: Vector2) -> void:
 	c.draw_set_transform(Vector2.ZERO, 0.0)
 	# arterials: long gold roads that curve between the district centres and out to the edges
 	for r: Array in [
-			[Vector2(-0.02, 0.78), Vector2(0.16, 0.70), Vector2(0.28, 0.58), Vector2(0.40, 0.44), Vector2(0.50, 0.12), Vector2(0.50, -0.02)],
+			[Vector2(-0.02, 0.78), Vector2(0.16, 0.70), Vector2(0.28, 0.58), Vector2(0.40, 0.44), Vector2(0.38, 0.20), Vector2(0.36, -0.02)],
 			[Vector2(0.16, 0.70), Vector2(0.30, 0.86), Vector2(0.42, 1.02)],
 			[Vector2(0.24, 0.22), Vector2(0.14, 0.34), Vector2(0.04, 0.38)],
 			[Vector2(0.66, 0.24), Vector2(0.78, 0.30), Vector2(0.90, 0.20), Vector2(1.02, 0.18)],
@@ -174,8 +195,8 @@ static func _bridges(c: CanvasItem, size: Vector2) -> void:
 		var s: Array = _strait_at(size, u)
 		var a: Vector2 = (s[0] as Vector2) + ((s[0] as Vector2) - (s[1] as Vector2)).normalized() * size.y * 0.02
 		var b: Vector2 = (s[1] as Vector2) + ((s[1] as Vector2) - (s[0] as Vector2)).normalized() * size.y * 0.02
-		c.draw_line(a, b, Color(0, 0, 0, 0.5), 7.0, true)
-		c.draw_line(a, b, BRIDGE, 3.0, true)
+		c.draw_line(a, b, Color(0, 0, 0, 0.5), 9.0, true)
+		c.draw_line(a, b, BRIDGE, 4.0, true)
 		for k: int in 9:  # deck lights along the span
 			var p: Vector2 = a.lerp(b, (float(k) + 0.5) / 9.0)
 			c.draw_circle(p, 1.8, Color(1.0, 0.9, 0.65, 0.9))
@@ -183,10 +204,13 @@ static func _bridges(c: CanvasItem, size: Vector2) -> void:
 
 static func _labels(c: CanvasItem, size: Vector2, font: Font) -> void:
 	var px: int = maxi(int(size.y * 0.034), 11)
-	var s: Array = _strait_at(size, 0.28)
+	var s: Array = _strait_at(size, 0.3)
 	var mid: Vector2 = ((s[0] as Vector2) + (s[1] as Vector2)) * 0.5
 	var dir: Vector2 = s[2]
-	c.draw_set_transform(mid, dir.angle() - PI * 0.5 if dir.x < 0.0 else dir.angle() + PI * 0.5 - PI)
+	var turn: float = dir.angle()
+	if absf(turn) > PI * 0.5:
+		turn += PI  # never upside down
+	c.draw_set_transform(mid, turn)
 	var text: String = "BOSPHORUS"
 	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	c.draw_string(font, Vector2(-w * 0.5, px * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)
@@ -195,4 +219,4 @@ static func _labels(c: CanvasItem, size: Vector2, font: Font) -> void:
 	var sw: float = font.get_string_size(sea, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	c.draw_string(font, Vector2(size.x * 0.80 - sw * 0.5, size.y * 0.93), sea, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)
 	var black: String = "BLACK SEA"
-	c.draw_string(font, Vector2(size.x * 0.46 - font.get_string_size(black, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, size.y * 0.06), black, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)
+	c.draw_string(font, Vector2(size.x * 0.60 - font.get_string_size(black, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, size.y * 0.06), black, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)
