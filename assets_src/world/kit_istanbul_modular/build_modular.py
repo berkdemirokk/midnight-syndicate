@@ -54,11 +54,11 @@ ACM, TANK, TANK2, DISH = "M_Apt_AC", "M_Apt_Tank", "M_Apt_TankDark", "M_Apt_Dish
 # CC0 sets (Poly Haven): white_stucco_02, grey_plaster_02, grey_plaster_03, red_plaster_weathered; the base colour tints the photo set.
 NEW = {
     "M_Plaster_Apt_Cream": ("#F1E4C2", 0.85, "#B5A98C", "white_stucco_02", 2.2),
-    "M_Plaster_Apt_Pink": ("#E8B5AB", 0.85, "#A88078", "white_stucco_02", 2.2),
-    "M_Plaster_Apt_Grey": ("#C9CFCF", 0.85, "#9AA0A0", "white_stucco_02", 2.2),
+    "M_Plaster_Apt_Pink": ("#E6A9A1", 0.85, "#A88078", "white_stucco_02", 2.2),
+    "M_Plaster_Apt_Grey": ("#BFD0D8", 0.85, "#9AA0A0", "white_stucco_02", 2.2),
     "M_Plaster_Apt_Ochre": ("#FFDDA0", 0.85, "#A8895A", "grey_plaster_03", 2.2),
-    "M_Plaster_Apt_Sage": ("#D8E2D0", 0.85, "#8E9C86", "grey_plaster_02", 2.2),
-    "M_Plaster_Apt_Terra": ("#F8D4C4", 0.85, "#95604C", "red_plaster_weathered", 2.2),
+    "M_Plaster_Apt_Sage": ("#B8D8B0", 0.85, "#8E9C86", "grey_plaster_02", 2.2),
+    "M_Plaster_Apt_Terra": ("#F0A890", 0.85, "#95604C", "red_plaster_weathered", 2.2),
     ACM: ("#DADEDF", 0.5, "#B8BDBF", None, 1.0),
     TANK: ("#CBD0D3", 0.55, "#A5AAAD", None, 1.0),
     TANK2: ("#2A2D31", 0.6, "#2A2D31", None, 1.0),
@@ -175,7 +175,7 @@ def open_balcony(b, f, u0, u1, vb, proj, rng, detail, rail="M_Metal_Painted"):
     bb.fbox(b, f, u0, u1, vb + 0.96, vb + 1.01, -proj, -proj + 0.05, rail)
     if detail:
         bb.fbox(b, f, u0, u1, vb + 0.45, vb + 0.48, -proj, -proj + 0.03, rail)
-        n = max(3, int((u1 - u0) / 0.27))
+        n = max(3, int((u1 - u0) / 0.34))
         for k in range(n + 1):
             uc = u0 + 0.03 + k * (u1 - u0 - 0.06) / n
             bb.fbox(b, f, uc - 0.012, uc + 0.012, vb, vb + 0.96, -proj + 0.01, -proj + 0.04, rail)
@@ -188,6 +188,23 @@ def open_balcony(b, f, u0, u1, vb, proj, rng, detail, rail="M_Metal_Painted"):
 def pitched_bay(b, f, uc, w, proj, vb, h, wall, trim, rng, detail, p_lit):
     """Angled cumba-style bay window (the Istanbul kit's bay) with a flat trim top instead of a tiled hood."""
     bi.cumba(b, f, uc, w, proj, vb, h, wall, trim, rng, detail, p_lit, roof=False)
+
+
+def win_frames_lite(b, f, ops, trim, surround=True):
+    """Window dressing at half the triangles of build_istanbul.win_frames (the street view is draw-budget bound): head, sill and
+    two jambs of the surround, one mullion and one transom across the pane. Sash borders are dropped: the pane sits in a 16 cm reveal."""
+    for o in ops:
+        if o["kind"] != "win":
+            continue
+        u0, u1, v0, v1, r = o["u0"], o["u1"], o["v0"], o["v1"], o["r"]
+        if surround:
+            bb.fbox(b, f, u0 - 0.1, u0, v0 - 0.08, v1 + 0.1, -0.07, 0.0, trim)
+            bb.fbox(b, f, u1, u1 + 0.1, v0 - 0.08, v1 + 0.1, -0.07, 0.0, trim)
+            bb.fbox(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.08, v1 + 0.22, -0.1, 0.0, trim)
+            bb.fbox(b, f, u0 - 0.12, u1 + 0.12, v0 - 0.12, v0 - 0.02, -0.12, 0.0, trim)
+        um = 0.5 * (u0 + u1)
+        bb.fbox(b, f, um - 0.025, um + 0.025, v0, v1, r - 0.06, r, trim)
+        bb.fbox(b, f, u0, u1, v0 + 0.62 * (v1 - v0) - 0.025, v0 + 0.62 * (v1 - v0) + 0.025, r - 0.06, r, trim)
 
 
 # ----------------------------------------------------------------------------- the generator
@@ -300,7 +317,7 @@ def build_apt(sp, lod, rng):
         bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 0.9)
         bb.emit_ops(b, f, ops, dface)
         if detail:
-            bi.win_frames(b, f, ops, trim, surround=(name == "front"))
+            win_frames_lite(b, f, ops, trim, surround=(name == "front"))
             for o in ops:
                 if o["kind"] == "door" and name == "front" and o["glass"] == "M_Paint_Door_Blue":
                     idt.door_panels(b, f, o, trim)

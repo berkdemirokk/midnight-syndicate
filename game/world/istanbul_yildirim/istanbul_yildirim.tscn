@@ -25,8 +25,8 @@ glow_threshold = 1.1
 sky_glow_colour = Color(0.28, 0.17, 0.08, 1)
 sky_mid_colour = Color(0.08, 0.1, 0.22, 1)
 moon_energy = 0.45
-lod0_end_m = 50.0
-lod1_end_m = 150.0
+lod0_end_m = 38.0
+lod1_end_m = 120.0
 prop_far_end_m = 200.0
 
 [node name="Geometry" type="Node3D" parent="."]

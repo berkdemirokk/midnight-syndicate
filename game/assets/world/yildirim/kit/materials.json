@@ -20,7 +20,7 @@
    "source": "Poly Haven cc0 set white_stucco_02"
   },
   "M_Plaster_Apt_Pink": {
-   "base_color": "#E8B5AB",
+   "base_color": "#E6A9A1",
    "roughness": 0.85,
    "metallic": 0.0,
    "emission_color": "#000000",
@@ -37,7 +37,7 @@
    "source": "Poly Haven cc0 set white_stucco_02"
   },
   "M_Plaster_Apt_Grey": {
-   "base_color": "#C9CFCF",
+   "base_color": "#BFD0D8",
    "roughness": 0.85,
    "metallic": 0.0,
    "emission_color": "#000000",
@@ -71,7 +71,7 @@
    "source": "Poly Haven cc0 set grey_plaster_03"
   },
   "M_Plaster_Apt_Sage": {
-   "base_color": "#D8E2D0",
+   "base_color": "#B8D8B0",
    "roughness": 0.85,
    "metallic": 0.0,
    "emission_color": "#000000",
@@ -88,7 +88,7 @@
    "source": "Poly Haven cc0 set grey_plaster_02"
   },
   "M_Plaster_Apt_Terra": {
-   "base_color": "#F8D4C4",
+   "base_color": "#F0A890",
    "roughness": 0.85,
    "metallic": 0.0,
    "emission_color": "#000000",
