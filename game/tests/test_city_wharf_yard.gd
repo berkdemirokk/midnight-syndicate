@@ -32,6 +32,25 @@ func test_yard_props_stand_on_the_apron() -> void:
 	check(scaled_ok, "a quay crane is not scaled down to fit the apron")
 
 
+func test_yard_has_floodlights() -> void:
+	# Round 2 fix: the yard props carry no light, so the apron was black. One spot per 25 m of stack and one per crane, built at night.
+	var ps: PackedScene = load(CITY) as PackedScene
+	var city: CityBuilder = ps.instantiate() as CityBuilder
+	add(city)
+	await frames(2)
+	var want: int = 0
+	for v: Variant in _layout()["instances"]:
+		var d: Dictionary = v
+		if bool(d.get("yard", false)):
+			want += 1 if String(d["asset"]) == "harbour_crane_sts" else maxi(1, roundi(float(CityBuilder.YARD_FLOOD[String(d["asset"])].x) / 40.0))
+	var got: int = int(city.stats.get("floodlights", 0))
+	metric("yard_floodlights_wanted", want)
+	metric("floodlights_built", got)
+	if city.time_of_day == "night":
+		check(got >= want, "%d floodlights, the yard alone needs %d" % [got, want])
+	await cleanup([city])
+
+
 func test_neon_strip_signs_are_thinner() -> void:
 	var blades: int = 0
 	for v: Variant in _layout()["instances"]:

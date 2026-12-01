@@ -75,3 +75,9 @@ Preview: `build_layout_preview.py` (Blender 5.3, EEVEE, about 10 s for all 7 ren
   `py -3.10 assets_src/world/kit_harbour_wharf/apply_wharf.py`, then copy `layout_out/city_01_layout.json` to `game/assets/world/city_01/` and re-register it
   (`tools/asset_factory.py register`, the sha256 is checked by `validate`). Rerunning the first two reproduces the committed file byte for byte.
 - Result: 1465 instances (1528 before): 140 first-row buildings and 56 second-row boxes unchanged, 9 yard props added, 64 blade signs fewer.
+
+## Round 2 fix pass (review of the wharf yard and Low lamp pools)
+- Yard props (harbour_container_stack_*, harbour_crane_sts) had no light, so the apron stayed black. city_builder `_floodlights` now adds one spot per 40 m of stack (in front of the road-facing face, 12 m up) and one per crane (9 m on the road side), 9 lights on City 01 (12 floodlights in total with the old ones). Light budget: dropped 2 (limit 4).
+- Result, honest: at 37 s the stacks are still NOT readable from the chase camera (dark mass left of the road, one stack end lit red). Cranes read as silhouettes against the sky. The "port seen from the chase view" claim stays unproven for stacks; a real fix needs emissive or lit stack materials in kit_harbour_wharf (not this lane).
+- Low lamp pools: radius 18 m, strength 0.3, shift 3.5 m (was 15, 0.22, 2). 0.5 was tried and looked like a flat orange carpet. Lane lines and the left lane now read at 43 s; the road right behind the bumper is still dark. Still a partial fix, not a clean PASS.
+- Frames: evidence/screens/r2_layout/fix/.

@@ -82,9 +82,9 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export_range(0, 8) var split_min_excess: int = 1  ## a mesh is only split when it is touched by more than 8 + this many lights of one type: every split costs draw calls, one or two lights over are cheaper to drop
 @export_range(0.0, 8.0) var string_light_energy_scale: float = 3.0  ## market string lights: warm dapple on the street under them
 @export var lamp_spot_angle_deg: float = 55.0  ## wide cone for street lamp heads
-@export var lamp_pool_radius_m: float = 15.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
-@export var lamp_pool_strength: float = 0.22  ## centre brightness of that pool, linear; 0 switches the pools off
-@export var lamp_pool_shift_m: float = 2.0  ## the pool sits this far from the lamp head toward the centreline
+@export var lamp_pool_radius_m: float = 18.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
+@export var lamp_pool_strength: float = 0.3  ## centre brightness of that pool, linear; 0 switches the pools off
+@export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
 @export var light_fade_begin_m: float = 70.0
 @export var light_fade_length_m: float = 30.0
 @export var occluder_shrink: float = 0.9  ## occluder box as a fraction of the collider box
@@ -155,6 +155,11 @@ const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD
 @export var downtown_collider_back_m: float = 1.5  ## downtown building collider boxes move this far onto the building line
 const DOWNTOWN_DISTRICT: String = "Downtown canyon"
 
+## Wharf yard props of the layout: catalog.json footprint (length x, depth z, m). A stack's origin is its front-left corner, a crane's the portal centre (size zero).
+const YARD_FLOOD: Dictionary = {"harbour_container_stack_a": Vector2(37.5, 5.04), "harbour_container_stack_b": Vector2(50.1, 5.04),
+	"harbour_container_stack_c": Vector2(24.9, 7.64), "harbour_crane_sts": Vector2.ZERO}
+@export var yard_flood_range_m: float = 34.0
+@export var yard_flood_gain: float = 1.6  ## the yard spots sit low and close, so they lift the stack faces; energy relative to floodlight_energy
 @export var floodlight_energy: float = 9.0  ## JSON-scale energy, x light_energy_scale
 @export var floodlight_color: String = "#FFF1D6"
 @export var floodlight_range_m: float = 30.0
@@ -1707,6 +1712,20 @@ func _floodlights(inst: Array) -> Array:
 		if String(d["kind"]) != "prop" or String(d["district"]) != "waterfront":
 			continue
 		var asset: String = String(d["asset"])
+		if d.get("yard", false) and YARD_FLOOD.has(asset):
+			# wharf yard of the layout: no light of its own, so the apron was black. One spot per 40 m of stack, or the crane portal.
+			var sz: Vector2 = YARD_FLOOD[asset]
+			var rot := Basis(Vector3.UP, float(d["yaw"]))
+			var base: Vector3 = _vec(d["position"])
+			if sz.x <= 0.0:  # crane: road side is local -z (the boom points to the water)
+				out.append(_yard_flood(base + rot * Vector3(0.0, 14.0, -9.0), base + rot * Vector3(0.0, 8.0, 0.0)))
+				continue
+			# stack: the front face (local z 0) looks at the road; the spot hangs 4 m in front of it and washes the face and the apron
+			var n_spots: int = maxi(1, roundi(sz.x / 40.0))
+			for k: int in n_spots:
+				var cx: float = sz.x * (k + 0.5) / n_spots
+				out.append(_yard_flood(base + rot * Vector3(cx, 12.0, 4.0), base + rot * Vector3(cx, 3.0, -1.0)))
+			continue
 		if asset != "container_stack" and asset != "gantry_crane":
 			continue
 		var s: float = float(d["s_offset_m"])
@@ -1719,6 +1738,13 @@ func _floodlights(inst: Array) -> Array:
 			out.append(_floodlight_at((rec["xf"] as Transform3D).origin))
 	stats["floodlights"] = out.size()
 	return out
+
+
+func _yard_flood(pos: Vector3, aim: Vector3) -> Dictionary:
+	var dir: Vector3 = (aim - pos).normalized()
+	return {"type": "spot", "pos": pos, "range": yard_flood_range_m,
+		"src": {"source": "floodlight", "district": "waterfront", "color": floodlight_color,
+			"energy": floodlight_energy * yard_flood_gain, "direction": [dir.x, dir.y, dir.z]}}
 
 
 func _floodlight_at(b: Vector3) -> Dictionary:
