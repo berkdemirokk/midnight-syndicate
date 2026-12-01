@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2796,
+    1290
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.011,
+  "name": "iphone_2796x1290_en",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 100,
+    "draw_calls_min": 100,
+    "driver": "vulkan",
+    "fps": 515.561,
+    "frame_ms_avg": 1.94,
+    "frame_ms_p95": 1.993,
+    "frame_ms_p99": 2.38,
+    "frames": 60,
+    "objects": 698,
+    "os": "Windows",
+    "primitives": 4130,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 126.022,
+    "viewport_size": [
+      2796,
+      1290
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_4e188953-78d-10/evidence/screens/ui_district_map/iphone_2796x1290_en.png",
+  "preset": "high",
+  "scenario": "ui_district_map"
+}

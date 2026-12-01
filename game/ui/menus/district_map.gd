@@ -332,7 +332,7 @@ func _button(parent: Container, handler: Callable, primary: bool) -> Button:
 func _row(caption_key: String, value: String, col: Color = MSTheme.TEXT) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	var tight: float = 0.7 if MSTheme.phone else 1.0  # phone: smaller rows so every detail row (boss race, reward) fits the panel on one line each
+	var tight: float = 0.7 if MSTheme.phone else 1.0  # phone: smaller rows so the detail rows fit the panel (a long boss name or car name still wraps to two lines)
 	var cap: Label = _label(I18n.t(caption_key), "tracked", CAPTION_PX * tight, MSTheme.MUTED)
 	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(cap)
@@ -340,7 +340,7 @@ func _row(caption_key: String, value: String, col: Color = MSTheme.TEXT) -> void
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long reward line wraps instead of widening the panel past the viewport
 	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	val.size_flags_stretch_ratio = 3.0 if MSTheme.phone else 2.0  # phone: the value column wins width so a 'Reverse: ...' boss name stays on one line
+	val.size_flags_stretch_ratio = 3.0 if MSTheme.phone else 2.0  # phone: the value column wins width, so the boss name wraps later
 	h.add_child(val)
 	_d_body.add_child(h)
 
