@@ -67,7 +67,7 @@ func test_purchase_success_grants_and_finishes() -> void:
 	check(results == [STARTER_PACK + ":ok"], "result ok: %s" % str(results))
 	check(svc.is_owned(STARTER_PACK) and not svc.busy_sku, "owned, no longer busy")
 	for car: String in IapCatalog.cars_of(STARTER_PACK):
-		check(GameState.has_car(car), "%s unlocked" % car)
+		check(GameState.has_car(car) == (CarCatalog.rep_needed(car) <= GameState.get_rep()), "%s: owned only when the rep gate is met" % car)
 	check(GameState.get_cash() == cash, "cash untouched")
 	check(mock.finished == [IapCatalog.product_id(STARTER_PACK)], "transaction closed after the grant")
 	check(not svc.buy(STARTER_PACK), "an owned product cannot be bought again")
@@ -149,7 +149,7 @@ func test_restore_returns_products() -> void:
 	check(svc.restoring and not svc.restore(), "no second restore while one runs")
 	svc.pump()
 	check(got == [["ok", 2]], "two products restored: %s" % str(got))
-	check(svc.is_owned(VIP) and svc.has_vip() and GameState.has_car("bosfor_pera"), "VIP and starter cars back")
+	check(svc.is_owned(VIP) and svc.has_vip() and svc.locked_cars().size() == 2, "VIP back, starter cars wait for rep")
 	check(not svc.restoring, "restore finished")
 	got.clear()
 	svc.restore()
@@ -252,3 +252,30 @@ func test_products_are_cosmetic_or_time_savers() -> void:
 	# The shop code has no cash, boost or random reward path.
 	var src: String = FileAccess.get_file_as_string("res://store/iap_service.gd")
 	check(not src.contains("add_cash") and not src.contains("randi") and not src.contains("randf"), "no cash grant, no randomness")
+
+
+func test_pack_cars_keep_the_rep_gate() -> void:
+	var old: Dictionary = _open()
+	var s: Array = _service()
+	var svc: Node = s[0]
+	svc.buy("legendary_collection")
+	svc.pump()
+	check(svc.is_owned("legendary_collection"), "pack owned")
+	for car: String in IapCatalog.cars_of("legendary_collection"):
+		check(not GameState.has_car(car), "%s is not in the garage at career start" % car)
+	check(svc.locked_cars().size() == 3, "three supercars owned but locked")
+	GameState.add_rep(1000)
+	svc.reapply_entitlements()
+	check(GameState.has_car("noctra_titan") and not GameState.has_car("kestrel_apex"), "opens exactly at its rep (1000), not before")
+	check(svc.locked_cars().size() == 2, "two still locked")
+	GameState.add_rep(700)
+	svc.reapply_entitlements()
+	check(svc.locked_cars().is_empty() and GameState.has_car("kestrel_apex"), "all open once rep allows")
+	svc.free()
+	_restore(old)
+
+
+func test_mock_is_debug_only_in_files() -> void:
+	var src: String = FileAccess.get_file_as_string("res://store/iap_service.gd")
+	check(src.contains("mock_allowed(is_debug)") and src.contains("OS.is_debug_build()"), "mock gated by the debug flag")
+	check(not FileAccess.get_file_as_string("res://export_presets.cfg").contains("iap-mock"), "no export preset passes --iap-mock")

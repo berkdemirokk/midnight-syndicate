@@ -21,6 +21,7 @@ var pending_skus: Array[String] = []  ## Ask to Buy: waiting for approval
 var _info: Dictionary = {}  ## sku -> {price, title, desc}
 var _poll_t: float = 0.0
 var _restored: int = 0
+var _applying: bool = false
 
 
 ## Which backend a build gets. The mock needs a debug build AND the opt-in flag: a release export never gets it.
@@ -45,6 +46,7 @@ func _ready() -> void:
 		_:
 			status = "unavailable"
 	set_process(backend != null)
+	GameState.profile_changed.connect(reapply_entitlements)
 
 
 ## Installs a backend and loads the products. Refuses a mock in a release build.
@@ -154,16 +156,34 @@ func extra_paints() -> Array[Color]:
 	return out
 
 
-## Owned products give their cars again. Idempotent: runs at start and after every grant.
+## Owned products give their cars, but only once the career rep that normally opens each car is reached:
+## a pack never skips the rep gate, so nobody starts with a supercar. Idempotent: runs at start, after every
+## grant and whenever the profile changes (rep earned in a race).
 func reapply_entitlements() -> void:
+	if _applying:
+		return
+	_applying = true
 	var changed: bool = false
 	for sku: String in IapCatalog.PRODUCTS:
 		if is_owned(sku):
 			for car: Variant in IapCatalog.cars_of(sku):
-				if not CarCatalog.info(str(car)).is_empty() and GameState.own_car(str(car)):
+				if not CarCatalog.info(str(car)).is_empty() and GameState.get_rep() >= CarCatalog.rep_needed(str(car)) \
+						and GameState.own_car(str(car)):
 					changed = true
+	_applying = false
 	if changed:
 		entitlements_changed.emit()
+
+
+## Cars of owned products still waiting for their rep: [{id, rep}] (owned but locked).
+func locked_cars() -> Array:
+	var out: Array = []
+	for sku: String in IapCatalog.PRODUCTS:
+		if is_owned(sku):
+			for car: Variant in IapCatalog.cars_of(sku):
+				if not GameState.has_car(str(car)) and GameState.get_rep() < CarCatalog.rep_needed(str(car)):
+					out.append({"id": str(car), "rep": CarCatalog.rep_needed(str(car))})
+	return out
 
 
 func _on_event(e: Dictionary) -> void:
