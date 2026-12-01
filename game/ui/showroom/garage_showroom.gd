@@ -14,7 +14,7 @@ extends RefCounted
 const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
 const CITY_PHOTO: String = "res://assets/world/far_photo/far_city_night.jpg"
 const CONCRETE: String = "res://assets/textures/cc0/brushed_concrete_03/basecolor.jpg"  ## CC0 Poly Haven, polished floor
-const WALL_PANELS: String = "res://assets/textures/cc0/concrete_panels/basecolor.jpg"  ## CC0 Poly Haven, sign wall
+const WALL_PANELS: String = "res://assets/textures/cc0/concrete_wall_006/basecolor.jpg"  ## CC0 Poly Haven, sign wall: smooth board-formed concrete (the corrugated panels read as a shutter)
 const GLASS_R: float = 11.0
 const CITY_R: float = 60.0
 const ROOM_H: float = 6.4
@@ -23,8 +23,9 @@ const SIGN_ANGLE: float = 0.80  ## direction (atan2 x, z) of the sign wall: stra
 const SIGN_HALF_RAD: float = 0.36
 const RED: Color = Color(0.941, 0.267, 0.196)
 const PANEL_COLOUR: Color = Color(1.0, 0.97, 0.93)
-const WALL_NORMAL: String = "res://assets/textures/cc0/concrete_panels/normal.jpg"
-const WALL_ROUGH: String = "res://assets/textures/cc0/concrete_panels/roughness.jpg"
+const WALL_NORMAL: String = "res://assets/textures/cc0/concrete_wall_006/normal.jpg"
+const WALL_ROUGH: String = "res://assets/textures/cc0/concrete_wall_006/roughness.jpg"
+const DADO: String = "res://assets/textures/cc0/concrete_tile_facade/"  ## CC0 Poly Haven, graphite wall panels under the glass
 const MEZZ_Y: float = 3.1  ## underside of the second-floor slab
 const MEZZ_R: float = 7.4  ## the slab's free edge; it runs out to the glass
 const MEZZ_GAP_RAD: float = 0.40  ## clear of the sign wall on each side
@@ -149,15 +150,15 @@ static func _glass_frame(parent: Node3D) -> void:
 ## Polished concrete wall section with the STREET EMPIRE sign (brand face, red blade) and a red light column.
 static func _sign_wall(parent: Node3D) -> void:
 	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.36, 0.36, 0.38)  # polished concrete panels, lit by the wall wash: not a flat dark slab
+	wall.albedo_color = Color(0.42, 0.42, 0.44)  # smooth architectural concrete, lit by the wall wash: not a flat dark slab
 	wall.roughness = 0.6
 	if ResourceLoader.exists(WALL_PANELS):
 		wall.albedo_texture = load(WALL_PANELS) as Texture2D
-		wall.uv1_scale = Vector3(2.4, 2.0, 1.0)
+		wall.uv1_scale = Vector3(1.6, 1.4, 1.0)
 	if ResourceLoader.exists(WALL_NORMAL):
 		wall.normal_enabled = true
 		wall.normal_texture = load(WALL_NORMAL) as Texture2D
-		wall.normal_scale = 1.2
+		wall.normal_scale = 0.6
 	if ResourceLoader.exists(WALL_ROUGH):
 		wall.roughness_texture = load(WALL_ROUGH) as Texture2D
 	var r: float = GLASS_R - 0.4
@@ -447,18 +448,14 @@ static func _anodised_red() -> StandardMaterial3D:
 ## One mesh, one draw: band face plus a thin steel cap and a dark shadow reveal every panel.
 static func _wainscot(parent: Node3D) -> void:
 	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.11, 0.115, 0.125)
-	wall.roughness = 0.55
-	wall.metallic = 0.1
-	if ResourceLoader.exists(WALL_PANELS):
-		wall.albedo_texture = load(WALL_PANELS) as Texture2D
-		wall.uv1_scale = Vector3(1.0, 1.0, 1.0)
-	if ResourceLoader.exists(WALL_NORMAL):
+	wall.albedo_color = Color(0.55, 0.56, 0.6)  # the picture is already graphite
+	wall.roughness = 0.6
+	if ResourceLoader.exists(DADO + "basecolor.jpg"):
+		wall.albedo_texture = load(DADO + "basecolor.jpg") as Texture2D
 		wall.normal_enabled = true
-		wall.normal_texture = load(WALL_NORMAL) as Texture2D
-		wall.normal_scale = 0.8
-	if ResourceLoader.exists(WALL_ROUGH):
-		wall.roughness_texture = load(WALL_ROUGH) as Texture2D
+		wall.normal_texture = load(DADO + "normal.jpg") as Texture2D
+		wall.normal_scale = 0.7
+		wall.roughness_texture = load(DADO + "roughness.jpg") as Texture2D
 	wall.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var a0: float = SIGN_ANGLE + SIGN_HALF_RAD
 	var a1: float = SIGN_ANGLE - SIGN_HALF_RAD + TAU
