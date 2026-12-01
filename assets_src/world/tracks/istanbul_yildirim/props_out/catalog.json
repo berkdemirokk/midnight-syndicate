@@ -324,7 +324,7 @@
         1.42
       ],
       "tris": 1296,
-      "lod1_tris": 44,
+      "lod1_tris": 36,
       "lod1_file": "prop_sign_blade_eczane_sefa_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -365,7 +365,7 @@
         1.42
       ],
       "tris": 2304,
-      "lod1_tris": 44,
+      "lod1_tris": 36,
       "lod1_file": "prop_sign_blade_berber_sinan_abi_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -406,7 +406,7 @@
         1.42
       ],
       "tris": 1984,
-      "lod1_tris": 44,
+      "lod1_tris": 36,
       "lod1_file": "prop_sign_blade_kuafor_nergis_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -447,7 +447,7 @@
         1.42
       ],
       "tris": 1232,
-      "lod1_tris": 44,
+      "lod1_tris": 36,
       "lod1_file": "prop_sign_blade_terzi_hatice_lod1.glb",
       "collider_tris": 0,
       "materials": [

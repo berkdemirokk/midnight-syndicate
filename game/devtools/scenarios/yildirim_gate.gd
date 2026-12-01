@@ -83,6 +83,10 @@ func _one(tod: String) -> void:
 			var back: Vector3 = race.track.get_tangent_at(s_sign)
 			back.y = 0.0
 			var bn: Vector3 = back.normalized()
+			var to_road: Vector3 = race.track.get_point_at(s_sign) - sign_c
+			to_road.y = 0.0
+			if nrm.dot(to_road) < 0.0:
+				nrm = -nrm  # the facade normal that points at the street, whichever side the block stands on
 			shots.append(["shato_close", sign_c + nrm * 11.0 - Vector3.UP * 1.6, sign_c, 50.0])
 			shots.append(["shato_approach", sign_c + nrm * 6.0 - bn * 34.0 - Vector3.UP * 1.9, sign_c, 55.0])
 			# what the race camera sees: behind a car on the racing line, 25 and 45 m before the sign, chase height, chase field of view

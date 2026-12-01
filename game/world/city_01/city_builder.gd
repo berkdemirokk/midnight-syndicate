@@ -72,7 +72,6 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var sign_overlap_height_m: float = 1.5  ## signs further apart vertically never collide
 @export var chunk_m: float = 240.0  ## road chunk length for prop MultiMeshes, merged colliders and light budget
 @export var sign_cell_m: float = 0.0  ## > 0: facade signs are grouped in cells this long along the lap instead of chunk_m ones, so a chunk of 40 signs does not draw every one at the range of its centre
-@export var second_row_lod1_m: float = 0.0  ## > 0: back-row blocks within this distance (cell centre) show their LOD1 geometry instead of the LOD2 impostor box
 @export var light_energy_scale: float = 0.6  ## layout energies are Blender-scale; tuned in the capture
 ## Street lamp spot energy multiplier per district. Waterfront and market lamps had no visible pool at 0.6 x 14.
 @export var lamp_district_scale: Dictionary = {"neon": 1.0, "downtown": 4.0, "waterfront": 10.0, "market": 4.0, "underpass": 1.0}
@@ -391,49 +390,19 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		if lod2.is_empty():
 			push_warning("CityBuilder: no LOD2 in " + asset)
 			continue
-		var lod1: Dictionary = _find_mesh(_prototype(_bld_path(asset), asset), "LOD1") if second_row_lod1_m > 0.0 else {}
-		if lod1.is_empty():
-			_emit_second_row(second, asset + "_LOD2", lod2, arr, 0.0, 0.0)
-		else:
-			# real geometry near, the impostor box beyond: one pair of MultiMeshes per square cell, switched by range to the cell centre
-			var cells: Dictionary = {}
-			for xf_v: Variant in arr:
-				var o: Vector3 = (xf_v as Transform3D).origin
-				var cell := Vector2i(floori(o.x / SECOND_ROW_CELL_M), floori(o.z / SECOND_ROW_CELL_M))
-				if not cells.has(cell):
-					cells[cell] = []
-				(cells[cell] as Array).append(xf_v)
-			for ck: Vector2i in cells.keys():
-				var part: Array = cells[ck]
-				var tag: String = "%s_%d_%d" % [asset, ck.x, ck.y]
-				_emit_second_row(second, tag + "_LOD1", lod1, part, 0.0, second_row_lod1_m)
-				_emit_second_row(second, tag + "_LOD2", lod2, part, second_row_lod1_m, 0.0)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = lod2["mesh"]
+		mm.instance_count = arr.size()
+		var rel: Transform3D = lod2["xf"]
+		for i: int in arr.size():
+			mm.set_instance_transform(i, (arr[i] as Transform3D) * rel)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = asset + "_LOD2"
+		mmi.multimesh = mm
+		second.add_child(mmi)
+		stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
 		stats["second_row_instances"] = int(stats["second_row_instances"]) + arr.size()
-
-
-const SECOND_ROW_CELL_M: float = 50.0
-
-
-## One MultiMesh of a back-row block mesh (LOD1 or LOD2) over xfs, visible from begin_m to end_m of the viewer (0 = no limit).
-func _emit_second_row(parent: Node3D, node_name: String, mesh: Dictionary, xfs: Array, begin_m: float, end_m: float) -> void:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh["mesh"]
-	mm.instance_count = xfs.size()
-	var rel: Transform3D = mesh["xf"]
-	for i: int in xfs.size():
-		mm.set_instance_transform(i, (xfs[i] as Transform3D) * rel)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = node_name
-	mmi.multimesh = mm
-	if begin_m > 0.0 or end_m > 0.0:
-		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		mmi.visibility_range_begin = begin_m
-		mmi.visibility_range_begin_margin = lod_fade_m if begin_m > 0.0 else 0.0
-		mmi.visibility_range_end = end_m
-		mmi.visibility_range_end_margin = lod_fade_m if end_m > 0.0 else 0.0
-	parent.add_child(mmi)
-	stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
 
 
 ## Pulls the LOD2 impostor out of a first-row building (one MeshInstance3D per building was ~1 draw each) and files it

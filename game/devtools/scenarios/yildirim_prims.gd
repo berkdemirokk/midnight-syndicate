@@ -7,7 +7,7 @@ const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const TRACK: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
-const S_LIST: Array[float] = [150.0, 640.0, 1500.0]
+const S_LIST: Array[float] = [150.0, 1500.0]
 
 var _tri_cache: Dictionary = {}
 
@@ -76,8 +76,11 @@ func _in_frustum(planes: Array[Plane], box: AABB) -> bool:
 func _report(race: Node, cam: Camera3D, s: float) -> void:
 	var planes: Array[Plane] = cam.get_frustum()
 	var eye: Vector3 = cam.global_position
+	var re := RegEx.create_from_string("[0-9]+")
 	var groups: Dictionary = {}
+	var draws: Dictionary = {}
 	var total: int = 0
+	var total_draws: int = 0
 	var stack: Array[Node] = [race]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
@@ -101,12 +104,15 @@ func _report(race: Node, cam: Camera3D, s: float) -> void:
 		if not _in_frustum(planes, box):
 			continue
 		var tris: int = 0
+		var surf: int = 0
 		if n is MeshInstance3D:
 			tris = _tris((n as MeshInstance3D).mesh)
+			surf = (n as MeshInstance3D).mesh.get_surface_count() if (n as MeshInstance3D).mesh != null else 0
 		elif n is MultiMeshInstance3D:
 			var mm2: MultiMesh = (n as MultiMeshInstance3D).multimesh
 			var vis: int = mm2.visible_instance_count if mm2.visible_instance_count >= 0 else mm2.instance_count
 			tris = _tris(mm2.mesh) * vis
+			surf = mm2.mesh.get_surface_count() if mm2.mesh != null else 0
 		else:
 			continue
 		total += tris
@@ -114,14 +120,23 @@ func _report(race: Node, cam: Camera3D, s: float) -> void:
 		var parts: PackedStringArray = path.split("/")
 		var deep: bool = parts.size() > 3 and parts[3] in ["Props", "FirstRow", "Road", "ParkedCars"]
 		var key: String = "/".join(parts.slice(0, mini(parts.size(), 7 if deep else 4)))
-		var re := RegEx.create_from_string("[0-9]+")
 		key = re.sub(key, "#", true)
 		groups[key] = int(groups.get(key, 0)) + tris
+		total_draws += surf
+		var dkey: String = "/".join(parts.slice(0, mini(parts.size(), 4)))
+		dkey = re.sub(dkey, "#", true)
+		if parts.size() > 4 and (parts[3] == "Props" or parts[3] == "SecondRow"):
+			dkey = parts[3] + "/" + re.sub(String(parts[parts.size() - 1]), "#", true)
+		draws[dkey] = int(draws.get(dkey, 0)) + surf
 	var keys: Array = groups.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return int(groups[a]) > int(groups[b]))
-	print("PRIMS s=%d total=%d" % [int(s), total])
-	for i: int in mini(30, keys.size()):
+	print("PRIMS s=%d total=%d draws=%d" % [int(s), total, total_draws])
+	for i: int in mini(8, keys.size()):
 		print("  %8d  %s" % [int(groups[keys[i]]), keys[i]])
+	var dk: Array = draws.keys()
+	dk.sort_custom(func(a: Variant, b: Variant) -> bool: return int(draws[a]) > int(draws[b]))
+	for i: int in mini(26, dk.size()):
+		print("  DRAWS %4d  %s" % [int(draws[dk[i]]), dk[i]])
 
 
 func _multimesh_world_box(m: MultiMeshInstance3D) -> AABB:

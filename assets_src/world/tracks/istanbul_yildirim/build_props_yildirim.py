@@ -50,6 +50,20 @@ def neon_lines_bars(lines, w, h, depth, origin, U, V, N, gap=0.2, fill=0.92):
 
 bp.neon_lines = neon_lines_bars
 
+_blade_sign, _box_sign = bp.blade_sign, bp.box_sign
+
+
+def _far_lod_lean(spec):
+    """LOD1 keeps the board and the lit bars only: every extra mesh of a sign is one more draw call per sign type per cell."""
+    for part in spec["parts"]:
+        if part["name"].endswith(("_brackets", "_plate")):
+            part["geo"].lod = bp.Geo()
+    return spec
+
+
+bp.blade_sign = lambda *a, **k: _far_lod_lean(_blade_sign(*a, **k))
+bp.box_sign = lambda *a, **k: _far_lod_lean(_box_sign(*a, **k))
+
 CY, MG, AM, RD, WH = "M_Neon_Cyan", "M_Neon_Magenta", "M_Neon_Amber", "M_Neon_Red", "M_Neon_White"
 
 SIGNS = [
