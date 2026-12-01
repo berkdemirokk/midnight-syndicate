@@ -35,10 +35,10 @@ func _wipe() -> void:
 
 
 func test_four_districts_with_showcase_in_arden_bay() -> void:
-	check(EventSelect.DISTRICT_COUNT == 4, "four district tabs")
+	check(EventSelect.DISTRICT_COUNT == 5, "five district tabs (Arden Bay, Maslak, Bosphorus, Police, Neighbourhoods)")
 	check(EventSelect.DISTRICT_KEYS.size() == EventSelect.DISTRICT_COUNT, "one label per district tab")
 	check(EventSelect.district_of("ortakoy_night") == EventSelect.D_ARDEN, "Ortakoy showcase sits in Arden Bay")
-	var counts: Array[int] = [0, 0, 0, 0]
+	var counts: Array[int] = [0, 0, 0, 0, 0]
 	for i: int in EventCatalog.count():
 		var d: int = EventSelect.district_of(EventCatalog.id_at(i))
 		check(d >= 0 and d < EventSelect.DISTRICT_COUNT, "district in range: " + EventCatalog.id_at(i))
@@ -47,8 +47,10 @@ func test_four_districts_with_showcase_in_arden_bay() -> void:
 	var total: int = 0
 	for n: int in counts:
 		total += n
-	check(total == EventCatalog.count(), "every event in one of the four tabs")
+	check(total == EventCatalog.count(), "every event in one of the five tabs")
 	check(counts[EventSelect.D_ARDEN] >= 2, "Arden Bay holds the showcase and the Neon Wharf races")
+	for id: String in ["galata_duel", "yildirim_simit", "dolapdere_duel", "taksim_sprint", "nisantasi_elite"]:
+		check(EventSelect.district_of(id) == EventSelect.D_NEIGHBOURHOODS, "%s sits in the Neighbourhoods tab, not Arden Bay" % id)
 
 
 func test_briefs_and_chapter_intros_in_both_languages() -> void:

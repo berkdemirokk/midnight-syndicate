@@ -452,6 +452,7 @@ const DICT: Dictionary = {
 	# --- street empire: career ---
 	"career.stars": {"tr": "%d / %d YILDIZ", "en": "%d / %d STARS"},
 	"career.district.police": {"tr": "POLİS", "en": "POLICE"},
+	"career.district.neighbourhoods": {"tr": "SEMTLER", "en": "NEIGHBOURHOODS"},
 	"career.free": {"tr": "SERBEST", "en": "OPEN RUN"},
 	"career.free_note": {"tr": "Kariyer ilerlemesini etkilemez", "en": "Does not affect career progress"},
 	"career.tag": {"tr": "KARİYER", "en": "CAREER"},
