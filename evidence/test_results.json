@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-12-01T06:31:21"
+    "time": "2026-12-01T06:34:31"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -404,8 +404,8 @@
         "race20_min_engine_level": 0.242,
         "race20_two_band_seconds": 11.22,
         "race20_update_us_avg_max": [
-          17.0,
-          76
+          18.3,
+          52
         ]
       },
       "pass": true
@@ -1723,7 +1723,7 @@
         "light_budget_log": 2,
         "light_worst_per_mesh_omni": 8,
         "light_worst_per_mesh_spot": 8,
-        "load_time_ms": 1053.0,
+        "load_time_ms": 1005.3,
         "probe_worst_per_mesh": 5
       },
       "pass": true
@@ -1801,7 +1801,7 @@
         "8car_orderA_nitro140_race_time_s": 76.02,
         "8car_orderA_nitro140_stuck_events": 0,
         "8car_orderA_nitro140_stuck_worst_car": 0,
-        "8car_orderA_nitro140_wall_s": 5.5
+        "8car_orderA_nitro140_wall_s": 6.3
       },
       "pass": true
     },
@@ -1813,7 +1813,7 @@
         "8car_orderA_nitro0_race_time_s": 75.45,
         "8car_orderA_nitro0_stuck_events": 0,
         "8car_orderA_nitro0_stuck_worst_car": 0,
-        "8car_orderA_nitro0_wall_s": 5.5
+        "8car_orderA_nitro0_wall_s": 5.4
       },
       "pass": true
     },
@@ -1825,7 +1825,7 @@
         "8car_orderB_nitro100_race_time_s": 74.93,
         "8car_orderB_nitro100_stuck_events": 0,
         "8car_orderB_nitro100_stuck_worst_car": 0,
-        "8car_orderB_nitro100_wall_s": 5.1
+        "8car_orderB_nitro100_wall_s": 4.7
       },
       "pass": true
     },
@@ -1837,7 +1837,7 @@
         "8car_orderB_nitro140_race_time_s": 75.58,
         "8car_orderB_nitro140_stuck_events": 0,
         "8car_orderB_nitro140_stuck_worst_car": 0,
-        "8car_orderB_nitro140_wall_s": 6.1
+        "8car_orderB_nitro140_wall_s": 4.9
       },
       "pass": true
     },
@@ -1849,7 +1849,7 @@
         "8car_orderB_nitro0_race_time_s": 74.45,
         "8car_orderB_nitro0_stuck_events": 0,
         "8car_orderB_nitro0_stuck_worst_car": 0,
-        "8car_orderB_nitro0_wall_s": 4.7
+        "8car_orderB_nitro0_wall_s": 4.6
       },
       "pass": true
     },
@@ -3312,6 +3312,13 @@
       "pass": true
     }
   },
+  "test_hud_percent_lang.gd": {
+    "test_percent_order_by_language": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    }
+  },
   "test_hud_r2.gd": {
     "test_fmt_delta_signed_two_decimals": {
       "failures": [],
@@ -3337,7 +3344,7 @@
         "race_time_s": 51.02,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 3.5
+        "wall_s": 2.1
       },
       "pass": true
     },
@@ -3357,7 +3364,7 @@
         "istanbul_sign_types": 7,
         "lights_built": 150,
         "lights_dropped": 19,
-        "load_ms": 1587.0,
+        "load_ms": 812.0,
         "prop_instances": 991,
         "second_row": 155,
         "track_length_m": 2205.4
@@ -3442,7 +3449,7 @@
         "istanbul_sign_types": 12,
         "lights_built": 118,
         "lights_dropped": 6,
-        "load_ms": 634.0,
+        "load_ms": 688.0,
         "prop_instances": 902,
         "second_row": 167,
         "track_length_m": 1482.7
@@ -3536,7 +3543,7 @@
         "race_time_s": 59.1,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 2.3
+        "wall_s": 2.4
       },
       "pass": true
     },
@@ -3561,7 +3568,7 @@
         "istanbul_sign_types": 12,
         "lights_built": 104,
         "lights_dropped": 0,
-        "load_ms": 907.0,
+        "load_ms": 795.0,
         "prop_instances": 1015,
         "second_row": 254,
         "track_length_m": 2243.6
@@ -3650,10 +3657,12 @@
       "failures": [],
       "metrics": {
         "loading_bar_values": [
+          0.0,
           1.0
         ],
         "loading_frames": 48,
         "loading_statuses": [
+          1,
           3,
           0
         ]
@@ -4663,11 +4672,6 @@
       "pass": true
     },
     "test_plan_extra_finds_classes_off_the_centre_line": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rig_has_a_second_ghost_set_ahead": {
       "failures": [],
       "metrics": {},
       "pass": true

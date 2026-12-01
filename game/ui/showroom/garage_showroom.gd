@@ -170,10 +170,10 @@ static func _sign_wall(parent: Node3D) -> void:
 	sign.font_size = 160
 	sign.pixel_size = 0.0030  # smaller: the sign is a feature of the wall, not the picture
 	sign.outline_size = 0
-	sign.modulate = Color(1.3, 1.3, 1.3)  # a touch over white so the glow lifts it like a backlit sign
+	sign.modulate = Color(1.1, 1.1, 1.1)  # a touch over white so the glow lifts it like a backlit sign
 	sign.shaded = false
 	parent.add_child(sign)
-	sign.transform = Transform3D(basis, face + Vector3(0.0, 0.25, 0.0))
+	sign.transform = Transform3D(basis, face + Vector3(0.0, -0.45, 0.0))  # lowered: the top-bar view tabs sit over the wall at phone aspect
 	var tag := Label3D.new()
 	tag.name = "BrandTagline"
 	tag.text = "R U L E   T H E   C I T Y"
@@ -184,7 +184,7 @@ static func _sign_wall(parent: Node3D) -> void:
 	tag.modulate = MSTheme.TITANIUM
 	tag.shaded = false
 	parent.add_child(tag)
-	tag.transform = Transform3D(basis, face + Vector3(0.0, -0.3, 0.0))
+	tag.transform = Transform3D(basis, face + Vector3(0.0, -1.0, 0.0))
 	# Red light column at the wall's left edge, floor to ceiling.
 	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.25
 	var col := _box(parent, "RedColumn", Vector3(0.14, ROOM_H, 0.08), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _unshaded(Color(1.2, 0.25, 0.18)))

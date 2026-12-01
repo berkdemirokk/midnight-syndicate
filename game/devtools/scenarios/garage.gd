@@ -61,13 +61,17 @@ func run() -> void:
 	g.orbit.touch()
 	await cap.shot("closeup_wheel")
 
+	MSTheme.set_phone(true)  # the phone layout is built at load: reload the scene so the HUD and framing really are the phone ones
 	cap.set_size(PHONE_W, PHONE_H)
+	g = await cap.load_scene(GARAGE)
+	await cap.wait_frames(SETTLE_FRAMES)
 	g.go_view("overview")
 	await cap.wait_seconds(TRANSITION_S)
 	g.orbit.touch()
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("overview_%dx%d" % [PHONE_W, PHONE_H])
 
+	MSTheme.set_phone(false)
 	GameState.save_path = old_path
 	GameState.profile = old_profile
 	for suffix: String in ["", ".bak", ".tmp"]:

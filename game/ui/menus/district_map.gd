@@ -30,6 +30,7 @@ const MILESTONE_COLS: int = 4
 const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.24, 0.22)]  ## Galata (5): the near shore, north of the strait mouth
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
 const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0.58, 0.34), Vector2(0.80, 0.50), Vector2(1.0, 0.58), Vector2(1.0, 0.92), Vector2(0.72, 0.74), Vector2(0.46, 0.60)]
+const LABEL_ABOVE: int = 3  ## Maslak: the route to node 4 leaves below it, so its name sits above the ring
 const LABEL_RIGHT: int = 2  ## district whose name sits right of its ring (the route from Arden Bay ran through it below)
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
 const STATUS_COL: Dictionary = {
@@ -99,6 +100,8 @@ class MapPanel:
 			var at: Vector2 = c + Vector2(-name_w * 0.5, r + 12.0 + float(name_px))
 			if d == DistrictMap.LABEL_RIGHT:  # the routes in and out of this node pass left and above it: its name goes to the right
 				at = c + Vector2(r + 24.0, float(name_px) * 0.9)
+			if d == DistrictMap.LABEL_ABOVE:
+				at = c + Vector2(-name_w * 0.5, -(r + 12.0))
 			draw_string(name_font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, MSTheme.PEARL if st != DistrictCatalog.STATUS_LOCKED else MSTheme.STEEL)
 		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.BORDER, false, 1.0)
 
@@ -288,7 +291,7 @@ func _detail_panel() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	panel.add_child(v)
-	_d_name = _label("", "display", DETAIL_TITLE_PX, MSTheme.TEXT)
+	_d_name = _label("", "display", DETAIL_TITLE_PX * (0.8 if MSTheme.phone else 1.0), MSTheme.TEXT)
 	v.add_child(_d_name)
 	_d_status = _label("", "tracked", CAPTION_PX, MSTheme.MUTED)
 	v.add_child(_d_status)
@@ -302,7 +305,7 @@ func _detail_panel() -> Control:
 	scroll.add_child(inner)
 	_d_body = VBoxContainer.new()
 	_d_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_d_body.add_theme_constant_override("separation", int(MSTheme.GRID_PX) if MSTheme.phone else int(MSTheme.GRID_PX * 3.5))  # desktop: rows share the panel height
+	_d_body.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 0.5) if MSTheme.phone else int(MSTheme.GRID_PX * 3.5))  # desktop: rows share the panel height
 	inner.add_child(_d_body)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
@@ -329,14 +332,15 @@ func _button(parent: Container, handler: Callable, primary: bool) -> Button:
 func _row(caption_key: String, value: String, col: Color = MSTheme.TEXT) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	var cap: Label = _label(I18n.t(caption_key), "tracked", CAPTION_PX, MSTheme.MUTED)
+	var tight: float = 0.7 if MSTheme.phone else 1.0  # phone: smaller rows so the detail rows fit the panel (a long boss name or car name still wraps to two lines)
+	var cap: Label = _label(I18n.t(caption_key), "tracked", CAPTION_PX * tight, MSTheme.MUTED)
 	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(cap)
-	var val: Label = _label(value, "digits", VAL_PX, col)
+	var val: Label = _label(value, "digits", VAL_PX * tight, col)
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long reward line wraps instead of widening the panel past the viewport
 	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	val.size_flags_stretch_ratio = 2.0
+	val.size_flags_stretch_ratio = 3.0 if MSTheme.phone else 2.0  # phone: the value column wins width, so the boss name wraps later
 	h.add_child(val)
 	_d_body.add_child(h)
 
