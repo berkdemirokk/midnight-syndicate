@@ -1,24 +1,24 @@
 {
  "car_id": "arden_shaker",
- "source": "assets_src/third_party/vinish_cars/incoming2/shaker-hood-coupe.glb",
+ "source": "assets_src/third_party/vinish_cars/gallatin/arden_shaker.glb",
  "lod0": {
-  "tris": 85126,
+  "tris": 83119,
   "tris_by_node": {
-   "body": 31278,
+   "body": 31326,
    "brake_FL": 1030,
    "brake_FR": 1030,
    "brake_RL": 1030,
    "brake_RR": 1030,
    "col_body": 90,
    "exhaust": 14092,
-   "glass": 3884,
-   "interior": 7155,
+   "glass": 2696,
+   "interior": 6796,
    "lights_front": 640,
    "lights_rear": 736,
    "plate_rear": 2,
-   "trim": 8283,
+   "trim": 7776,
    "underbody": 1598,
-   "wheel_FL": 3312,
+   "wheel_FL": 3311,
    "wheel_FR": 3312,
    "wheel_RL": 3312,
    "wheel_RR": 3312
@@ -105,30 +105,30 @@
    [
     1.0180277824401855,
     2.5799906253814697,
-    1.3683253526687622
+    1.3934248685836792
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 25540,
+  "tris": 24827,
   "tris_by_node": {
-   "body": 7818,
+   "body": 7831,
    "brake_FL": 75,
    "brake_FR": 75,
-   "brake_RL": 74,
-   "brake_RR": 74,
+   "brake_RL": 75,
+   "brake_RR": 75,
    "col_body": 90,
    "exhaust": 128,
-   "glass": 776,
-   "interior": 4770,
+   "glass": 538,
+   "interior": 4530,
    "lights_front": 320,
-   "lights_rear": 368,
-   "trim": 7796,
+   "lights_rear": 366,
+   "trim": 7549,
    "wheel_FL": 794,
    "wheel_FR": 794,
-   "wheel_RL": 794,
+   "wheel_RL": 793,
    "wheel_RR": 794
   },
   "slots_by_node": {
@@ -199,37 +199,37 @@
   "material_count": 10,
   "box": [
    [
-    -1.0160424709320068,
-    -2.3877692222595215,
+    -1.0171195268630981,
+    -2.3878846168518066,
     -0.0007688403129577637
    ],
    [
-    1.0160424709320068,
+    1.0171195268630981,
     2.5799906253814697,
-    1.3684600591659546
+    1.3935844898223877
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6605,
+  "tris": 6171,
   "tris_by_node": {
-   "body": 2657,
-   "brake_FL": 36,
-   "brake_FR": 36,
+   "body": 2503,
+   "brake_FL": 37,
+   "brake_FR": 37,
    "brake_RL": 36,
    "brake_RR": 36,
    "col_body": 90,
    "exhaust": 30,
-   "glass": 388,
-   "interior": 762,
+   "glass": 268,
+   "interior": 684,
    "lights_front": 76,
    "lights_rear": 88,
-   "trim": 1284,
-   "wheel_FL": 271,
-   "wheel_FR": 271,
-   "wheel_RL": 272,
+   "trim": 1199,
+   "wheel_FL": 272,
+   "wheel_FR": 272,
+   "wheel_RL": 271,
    "wheel_RR": 272
   },
   "slots_by_node": {
@@ -296,18 +296,18 @@
   "box": [
    [
     -0.933028519153595,
-    -2.3788657188415527,
+    -2.371354579925537,
     -0.003769606351852417
    ],
    [
     0.9307067394256592,
-    2.5656650066375732,
-    1.359063744544983
+    2.5575404167175293,
+    1.3945637941360474
    ]
   ],
   "stray_verts_moved": {
-   "body": 2,
-   "trim": 21
+   "exhaust": 4,
+   "trim": 12
   },
   "tail_pipes": 0
  }

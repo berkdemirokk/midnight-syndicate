@@ -11,23 +11,23 @@
     "draw_calls": 37,
     "draw_calls_min": 37,
     "driver": "vulkan",
-    "fps": 931.605,
-    "frame_ms_avg": 1.073,
-    "frame_ms_p95": 1.103,
-    "frame_ms_p99": 1.152,
+    "fps": 904.091,
+    "frame_ms_avg": 1.106,
+    "frame_ms_p95": 1.246,
+    "frame_ms_p99": 1.619,
     "frames": 60,
     "objects": 37,
     "os": "Windows",
-    "primitives": 162576,
+    "primitives": 162162,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 501.381,
+    "video_mem_mb": 501.521,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/arden_havoc_side.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_havoc_side.png",
   "preset": "high",
   "scenario": "car_audit"
 }

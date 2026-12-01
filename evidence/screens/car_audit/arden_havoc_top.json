@@ -3,31 +3,31 @@
     1920,
     1061
   ],
-  "luma_max": 0.963,
+  "luma_max": 0.961,
   "luma_min": 0.0,
   "name": "arden_havoc_top",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 44,
-    "draw_calls_min": 44,
+    "draw_calls": 43,
+    "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 799.158,
-    "frame_ms_avg": 1.251,
-    "frame_ms_p95": 1.299,
-    "frame_ms_p99": 1.336,
+    "fps": 773.146,
+    "frame_ms_avg": 1.293,
+    "frame_ms_p95": 1.329,
+    "frame_ms_p99": 1.45,
     "frames": 60,
-    "objects": 44,
+    "objects": 43,
     "os": "Windows",
-    "primitives": 162630,
+    "primitives": 162204,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 501.381,
+    "video_mem_mb": 501.521,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/arden_havoc_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_havoc_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

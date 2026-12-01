@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.958,
+  "luma_max": 0.965,
   "luma_min": 0.0,
   "name": "arden_shaker_front34",
   "perf": {
@@ -11,23 +11,23 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 988.663,
-    "frame_ms_avg": 1.011,
-    "frame_ms_p95": 1.046,
-    "frame_ms_p99": 1.08,
+    "fps": 974.152,
+    "frame_ms_avg": 1.027,
+    "frame_ms_p95": 1.07,
+    "frame_ms_p99": 1.207,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
-    "primitives": 139688,
+    "primitives": 135598,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 500.589,
+    "video_mem_mb": 500.543,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/car_audit/arden_shaker_front34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/wf_c8ecf371-d04-1/evidence/screens/car_audit/arden_shaker_front34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

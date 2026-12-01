@@ -1,8 +1,8 @@
 {
  "car_id": "arden_havoc",
- "source": "assets_src/third_party/vinish_cars/muscle-coupe.glb",
+ "source": "assets_src/third_party/vinish_cars/gallatin/arden_havoc.glb",
  "lod0": {
-  "tris": 88132,
+  "tris": 88163,
   "tris_by_node": {
    "body": 28446,
    "brake_FL": 2275,
@@ -16,11 +16,11 @@
    "lights_front": 1560,
    "lights_rear": 2064,
    "plate_rear": 2,
-   "trim": 13946,
+   "trim": 13976,
    "underbody": 1631,
    "wheel_FL": 3980,
    "wheel_FR": 3980,
-   "wheel_RL": 3973,
+   "wheel_RL": 3974,
    "wheel_RR": 3974
   },
   "slots_by_node": {
@@ -100,29 +100,29 @@
   "material_count": 12,
   "box": [
    [
-    -1.0548138618469238,
+    -1.090004801750183,
     -2.3554303646087646,
     0.00022137165069580078
    ],
    [
-    1.0548138618469238,
+    1.090004801750183,
     2.5145983695983887,
-    1.3683253526687622
+    1.3390425443649292
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 27200,
+  "tris": 27211,
   "tris_by_node": {
    "body": 7899,
    "col_body": 90,
-   "glass": 774,
+   "glass": 772,
    "interior": 4926,
    "lights_front": 1060,
    "lights_rear": 1032,
-   "trim": 8239,
+   "trim": 8252,
    "wheel_FL": 796,
    "wheel_FR": 796,
    "wheel_RL": 794,
@@ -179,31 +179,31 @@
   "material_count": 8,
   "box": [
    [
-    -1.053842544555664,
+    -1.0904804468154907,
     -2.3553731441497803,
     -0.003295987844467163
    ],
    [
-    1.053842544555664,
+    1.0904804468154907,
     2.5153815746307373,
-    1.3722790479660034
+    1.3427278995513916
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6679,
+  "tris": 6500,
   "tris_by_node": {
-   "body": 2712,
+   "body": 2528,
    "col_body": 90,
    "glass": 386,
    "lights_rear": 246,
-   "trim": 1748,
-   "wheel_FL": 374,
+   "trim": 1750,
+   "wheel_FL": 375,
    "wheel_FR": 375,
-   "wheel_RL": 374,
-   "wheel_RR": 374
+   "wheel_RL": 375,
+   "wheel_RR": 375
   },
   "slots_by_node": {
    "body": [
@@ -243,19 +243,18 @@
   "material_count": 5,
   "box": [
    [
-    -1.0660700798034668,
-    -2.3527042865753174,
+    -1.0905704498291016,
+    -2.3553731441497803,
     -0.008514255285263062
    ],
    [
-    1.0512570142745972,
-    2.5216798782348633,
-    1.3755873441696167
+    1.0905704498291016,
+    2.5025277137756348,
+    1.3434250354766846
    ]
   ],
   "stray_verts_moved": {
-   "body": 2,
-   "trim": 26
+   "trim": 2
   },
   "tail_pipes": 0
  }

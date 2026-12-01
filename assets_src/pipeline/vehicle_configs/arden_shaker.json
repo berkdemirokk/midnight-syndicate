@@ -253,5 +253,9 @@
       -2.55
     ]
   ],
-  "source_file": "assets_src/third_party/vinish_cars/incoming2/shaker-hood-coupe.glb"
+  "source_file": "assets_src/third_party/vinish_cars/gallatin/arden_shaker.glb",
+  "deform": {
+    "preset": "pickup",
+    "from": "assets_src/third_party/vinish_cars/incoming2/shaker-hood-coupe.glb"
+  }
 }

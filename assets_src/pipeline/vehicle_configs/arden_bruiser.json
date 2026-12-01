@@ -279,5 +279,10 @@
     }
   },
   "tail_cell": 4,
-  "front_plate_material": "M_Trim"
+  "front_plate_material": "M_Trim",
+  "source_file": "assets_src/third_party/vinish_cars/gallatin/arden_bruiser.glb",
+  "deform": {
+    "preset": "fastback",
+    "from": "assets_src/third_party/vinish_cars/supercharged-street-machine.glb"
+  }
 }

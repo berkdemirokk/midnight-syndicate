@@ -1,6 +1,6 @@
 {
  "car_id": "arden_ramjet",
- "source": "assets_src/third_party/vinish_cars/incoming2/ram-air-coupe.glb",
+ "source": "assets_src/third_party/vinish_cars/gallatin/arden_ramjet.glb",
  "lod0": {
   "tris": 85056,
   "tris_by_node": {
@@ -16,9 +16,9 @@
    "lights_front": 640,
    "lights_rear": 668,
    "plate_rear": 2,
-   "trim": 7491,
+   "trim": 7492,
    "underbody": 1598,
-   "wheel_FL": 3312,
+   "wheel_FL": 3311,
    "wheel_FR": 3312,
    "wheel_RL": 3312,
    "wheel_RR": 3312
@@ -105,30 +105,30 @@
    [
     1.0180277824401855,
     2.5799906253814697,
-    1.3683253526687622
+    1.4017913341522217
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 25292,
+  "tris": 25290,
   "tris_by_node": {
-   "body": 7818,
+   "body": 7819,
    "brake_FL": 75,
    "brake_FR": 75,
-   "brake_RL": 74,
-   "brake_RR": 74,
+   "brake_RL": 75,
+   "brake_RR": 75,
    "col_body": 90,
    "exhaust": 124,
    "glass": 776,
    "interior": 4770,
    "lights_front": 320,
-   "lights_rear": 334,
-   "trim": 7586,
+   "lights_rear": 332,
+   "trim": 7585,
    "wheel_FL": 794,
-   "wheel_FR": 794,
-   "wheel_RL": 794,
+   "wheel_FR": 793,
+   "wheel_RL": 793,
    "wheel_RR": 794
   },
   "slots_by_node": {
@@ -199,37 +199,37 @@
   "material_count": 10,
   "box": [
    [
-    -1.0160424709320068,
-    -2.3877692222595215,
+    -1.0171126127243042,
+    -2.3878846168518066,
     -0.0007688403129577637
    ],
    [
-    1.0160424709320068,
+    1.0171126127243042,
     2.5799906253814697,
-    1.3684600591659546
+    1.4020196199417114
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6515,
+  "tris": 6318,
   "tris_by_node": {
-   "body": 2630,
-   "brake_FL": 36,
-   "brake_FR": 36,
+   "body": 2501,
+   "brake_FL": 37,
+   "brake_FR": 37,
    "brake_RL": 36,
    "brake_RR": 36,
    "col_body": 90,
    "exhaust": 28,
-   "glass": 388,
+   "glass": 386,
    "interior": 762,
    "lights_front": 76,
    "lights_rear": 80,
-   "trim": 1231,
-   "wheel_FL": 271,
-   "wheel_FR": 271,
-   "wheel_RL": 272,
+   "trim": 1162,
+   "wheel_FL": 272,
+   "wheel_FR": 272,
+   "wheel_RL": 271,
    "wheel_RR": 272
   },
   "slots_by_node": {
@@ -296,18 +296,17 @@
   "box": [
    [
     -0.933028519153595,
-    -2.3788657188415527,
+    -2.371354818344116,
     -0.003769606351852417
    ],
    [
     0.9307067394256592,
     2.5575404167175293,
-    1.359063744544983
+    1.4041786193847656
    ]
   ],
   "stray_verts_moved": {
-   "body": 4,
-   "trim": 34
+   "trim": 18
   },
   "tail_pipes": 0
  }
