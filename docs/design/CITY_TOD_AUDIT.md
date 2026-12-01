@@ -7,22 +7,27 @@ frames, not iPhone frames.
 
 ## Revision 4 (lighting lane R3, 2026-12-01): day contrast, wet-road mirror, night colour grade
 
-Desktop only (Windows 11, RTX 5060 Ti 8 GB), `tod_tracks` scenario, 1920x1080, 4 tracks x 3 hours x High and Low, every frame looked at
+Desktop only (Windows 11, RTX 5060 Ti 8 GB), `tod_tracks` scenario, 1920x1080, 4 tracks x 3 hours x High and Low, all 24 frames captured; only the frames listed under "Viewed at full size" below were looked at one by one, the other cells are judged from the contact sheets only and are marked unverified
 (sheets `evidence/screens/r3_lighting/sheet_after_{high,low}.jpg`, singles in `after/`, before in `before/`, probes in `probes/`).
+Review fix pass (same day): final frames in `evidence/screens/r3_lighting/fix2/` (24 jpg). The `after/` frames are the first pass, superseded by `fix2/`.
 Not iPhone numbers.
 
 What changed (values only, no geometry, no new light, no new draw):
-- Day (`time_of_day.gd`): sun 3.0 to 3.6, ambient 1.15 to 0.88 (sun/ambient ratio up), zenith deeper, exposure 1.2 to 1.15, grade contrast
-  1.1 to 1.2, saturation 1.12 to 1.08, fog density 0.5 to 0.6. Same values on High and Low. Shadows and sky read with more contrast, sky is no
-  longer a flat pale blue; City/Maslak/Bogaz day looked at: no blown walls seen. Still a game look, not photographic.
-- Night mirror (`wet_asphalt.gdshader`): reflection strength 2.4 to 1.35, damp reflectivity 0.55 to 0.42, vertical smear 0.012 to 0.007,
-  grain 0.012 to 0.022, new sideways blur (`reflection_blur_x`, 4 taps blended 50 %, High only, mirror pass only), night road specular x0.5
-  (`road_specular`). Maslak and City night High now read as dark wet asphalt with soft reflections, not glass with neon streaks.
+- Day (`time_of_day.gd`): sun 3.0 to 3.3 (first pass 3.6 clipped the Bogaz barrier wall), ambient 1.15 to 0.95, zenith deeper, exposure 1.2 to 1.08, grade contrast
+  1.1 to 1.12, saturation 1.12 to 1.08, fog density 0.5 to 0.6. Same values on High and Low. Shadows and sky read with more contrast, sky is no
+  longer a flat pale blue; Clipped share (luma 250 or more) of the day frame, before / first pass / now: Bogaz 0.98 / 2.78 / 1.0-1.1 %, City 0.55 / 0.89 / 0.57 %, Maslak 0.66 / 1.21 / 0.66 %,
+  Galata 0.84 % now. The Bogaz barrier wall is a pale slab again but no longer clipped beyond the before frame; it is still plain, a wall albedo/texture job outside this lane.
+  Still a game look, not photographic.
+- Night mirror (`wet_asphalt.gdshader`): reflection strength 2.4 to 1.8 (first pass 1.35 left the road a near-black void), damp reflectivity 0.55 to 0.42, vertical smear 0.012 to 0.007,
+  grain 0.012 to 0.022, new sideways blur (`reflection_blur_x`, 4 taps blended 30 % (first pass 50 %), High only, mirror pass only), night road specular x0.75
+  (`road_specular`, first pass 0.5). Maslak night High reads as dark wet asphalt with lane lines, soft reflections and lamp streaks. City night High is still very dark with
+  only faint lamp streaks and almost no visible asphalt grain: better than the first pass and less glassy than before, not a clean PASS look; the milky blob beside the rival
+  seen in the first pass is gone.
 - Night grade: neon fill lights 0.5 to 0.3, lamp colour pull toward sodium 0.6 to 0.4 and the sodium colours less orange. Galata night: the
   magenta wash on the cobbles is gone and the orange is lower, but it is still a warm street (lit windows plus lamps).
 - Sunset: sun colour (1.0, 0.70, 0.46) to (1.0, 0.76, 0.58), road tint x0.8, std specular 0.6 to 0.4, sign fill 0.35. Low sunset roads now read as dark
   asphalt with a warm light, not an orange sheet; still warm.
-- Low night road: sheen 0.6 to 0.35 and its colour halved, asphalt tint x0.55 on Low night only. `M_Cobble` albedo a little less warm.
+- Low night road: sheen 0.6 to 0.35 and its colour halved. The first pass also had an asphalt tint x0.55 on Low night; it was reverted because the grey patch is not the asphalt and it only made the black wedge harder. `M_Cobble` albedo a little less warm.
 - Test updated, not loosened: `test_time_of_day.test_lights_toggle` night fill scale 0.5 to 0.3 (the value changed on purpose).
 
 Budgets (COUNTS line, chase frame): High max 288 draws (Galata night, 283 after; before 288), 421k primitives, under 500 / 450k. Low max 215 draws
@@ -30,7 +35,7 @@ Budgets (COUNTS line, chase frame): High max 288 draws (Galata night, 283 after;
 
 | Track | Day High/Low | Sunset High/Low | Night High | Night Low | Reason for each FAIL |
 |---|---|---|---|---|---|
-| City 01 | PASS / PASS | PASS / PASS | PASS | FAIL | Night Low: the road still shows a near-white grey patch left of the car and a hard dark wedge under it (see below). |
+| City 01 | PASS / PASS | PASS / PASS | PASS (very dark road) | FAIL | Night Low: the road still shows a near-white grey patch left of the car and a hard dark wedge under it (see below). |
 | Maslak | PASS / PASS | PASS / PASS | PASS | FAIL (borderline) | Same grey-patch / dark-wedge pattern on the Low road, weaker than City. |
 | Bogaz | PASS / PASS | PASS / PASS | PASS | FAIL | Night Low road reads orange-brown where the lamps hit it (sodium cast), not dark wet asphalt with lamp pools. |
 | Galata | PASS / PASS | PASS / PASS (warm) | PASS (warm) | PASS (warm) | Cobbles stay warm under the lamps; magenta wash fixed. |
@@ -193,3 +198,16 @@ a per-track sky change, and any change to city_builder lamp colours (other lane)
 - Cobble set downscaled from 2048 to 1024 (3 files, 7.9 MB to 1.2 MB on disk; scan tile is 2.0 m so about 512 px per metre). ASSET_MANIFEST.json re-registered.
 - Night: neon_scale 1.0 to 0.65 (class default is the night preset), City night saturation 1.1 to 0.96 and the blue ambient multiplier reduced. City day shade ambient (0.84, 1.0, 1.14) to (0.94, 1.0, 1.06) so the sidewalk stops reading blue-grey. Two test assertions updated to encode night neon 0.65.
 - Not fixed here: the purple underglow under the car (vehicle lane) and the wet planar mirror at night. No iPhone numbers exist for any of this; desktop only.
+
+
+## Revision 4 review fix pass: viewed at full size (`evidence/screens/r3_lighting/fix2/`)
+
+Viewed one by one: bogaz_day, city_day, city_night, maslak_night (High); bogaz_sunset_low, city_sunset_low, maslak_sunset_low, galata_night_low, city_night_low (Low).
+- Low sunset (City, Maslak, Bogaz): dark asphalt with a warm sheen near the car and a few lamp patches; no large bright warm-brown road sheet in these three frames. PASS (warm).
+- Galata night Low: warm lit cobbles, readable, PASS (warm).
+- City night Low: grey patch and black wedge unchanged. FAIL stays; needs the builder/geometry lane (road mesh does not cover M_Ground there).
+
+Not viewed at full size, so unverified: every other cell (galata_day/sunset/night High, maslak_day/sunset High, bogaz_sunset/night High, all Low day frames, bogaz_night_low, maslak_night_low, galata sunset Low).
+The PASS marks for those cells in the table above come from the contact sheets and the first pass, not from a full-size look.
+
+Budgets in the fix pass (COUNTS, chase frame): High max 284 draws (Galata sunset/night), 421k primitives; Low max 213 draws (Bogaz night). Under 500 / 450k and 250.

@@ -89,7 +89,7 @@ var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (nig
 var road_puddles: float = 1.0
 var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
-var road_specular: float = 0.5  ## extra multiplier on the asphalt specular: stacked lamp highlights read as a white glass sheet (night; day and sunset set 1)
+var road_specular: float = 0.75  ## extra multiplier on the asphalt specular: stacked lamp highlights read as a white glass sheet (night; day and sunset set 1)
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
@@ -153,8 +153,8 @@ func _make_day() -> void:
 	sun_elevation_deg = 34.0  # afternoon: long shadows across the road instead of flat noon (was 44)
 	sun_azimuth_deg = 130.0  # behind the start grid on the land side: the mosque and the faces the driver looks at are lit
 	sun_color = Color(1.0, 0.92, 0.80)
-	sun_energy = 3.6  # sun/ambient ratio up for contrast (was 3.0 against ambient 1.15)
-	ambient_energy = 0.88  # sky fill: with baked AO the shaded street fronts need it, or they read near black
+	sun_energy = 3.3  # sun/ambient ratio up for contrast (was 3.0 against ambient 1.15); 3.6 clipped the Bogaz barrier wall
+	ambient_energy = 0.95  # sky fill: with baked AO the shaded street fronts need it, or they read near black
 	ambient_sky_mix = 0.3
 	ambient_color = Color(0.78, 0.83, 0.95)  # sky fill: a little cool, not blue paint
 	road_brightness = 1.2  # dry sun-lit asphalt is mid grey, not black (round 2)
@@ -176,10 +176,10 @@ func _make_day() -> void:
 	fog_density = 0.6  # aerial depth: the bridge and far shore recede instead of staying as sharp as the street
 	fog_aerial = 0.6
 	fog_sun_scatter = 0.1  # low: the day fill and car rim are directional lights too and add their own lobes
-	exposure = 1.15  # with white 6 (ACES midtones about 0.8 of white 1); 0.8 at white 1 clipped the walls anyway
+	exposure = 1.08  # with white 6 (ACES midtones about 0.8 of white 1); 0.8 at white 1 clipped the walls anyway
 	tonemap_white = 6.0
 	glow_bloom = 0.0
-	grade_contrast = 1.2  # the haze and white 6 flatten the frame; arcade-bright colour like the reference frames
+	grade_contrast = 1.12  # the haze and white 6 flatten the frame; arcade-bright colour like the reference frames
 	grade_saturation = 1.08
 	glow_scale = 0.35
 	glow_threshold = 2.2
@@ -517,8 +517,7 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				sm.set_shader_parameter("normal_strength", road_normal)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen))
-				# Low night has no mirror: the damp-patch road read mid grey next to black ones
-				_scale_tint(sm, "tint", road_brightness * (0.55 if is_night() and Settings.get_preset_id() == "low" else 1.0))
+				_scale_tint(sm, "tint", road_brightness)
 				_scale_param(sm, "specular_scale", std_specular * road_specular)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)

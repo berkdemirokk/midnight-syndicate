@@ -26,7 +26,7 @@ uniform float planar_enabled : hint_range(0.0, 1.0) = 0.0;
 // World -> mirror-camera clip space (projection * view of the mirror camera). Set by PlanarReflection.
 uniform mat4 planar_vp;
 // The mirror texture is tonemapped (lights clip at 1), so the reflection is boosted to read as light.
-uniform float reflection_strength : hint_range(0.0, 6.0) = 1.35;
+uniform float reflection_strength : hint_range(0.0, 6.0) = 1.8;
 // Vertical blur step in mirror-texture UV. Larger = longer light streaks.
 uniform float reflection_smear : hint_range(0.0, 0.05) = 0.007;
 // Sideways blur step (roughness): wet asphalt scatters a reflection both ways, a mirror only vertically.
@@ -207,7 +207,7 @@ void fragment() {
 		float bx = reflection_blur_x * mix(1.0, 0.35, puddle);
 		vec3 rb = texture(planar_reflection, suv + vec2(-2.0 * bx, 0.0)).rgb + texture(planar_reflection, suv + vec2(-bx, 0.0)).rgb
 			+ texture(planar_reflection, suv + vec2(bx, 0.0)).rgb + texture(planar_reflection, suv + vec2(2.0 * bx, 0.0)).rgb;
-		refl = mix(refl, rb * 0.25, 0.5);
+		refl = mix(refl, rb * 0.25, 0.3);
 		float rl = dot(refl, vec3(0.2126, 0.7152, 0.0722));
 		refl = mix(vec3(rl), refl, reflection_saturation);
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
