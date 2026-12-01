@@ -1,0 +1,40 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+
+[node name="BarcelonaSitges" type="Node3D"]
+script = ExtResource("1_builder")
+track_name = "Sitges"
+width = 15.0
+layout_path = "res://assets/world/barcelona_sitges/barcelona_sitges_layout.json"
+road_glb = "res://assets/world/barcelona_sitges/barcelona_sitges_road.glb"
+catalog_path = "res://assets/world/kits/buildings/catalog.json"
+centre_path = "res://assets/world/barcelona_sitges/barcelona_sitges_centerline.json"
+lamp_district_scale = {
+"passeig": 4.0,
+"port": 4.0,
+"vila": 4.0,
+"indians": 4.0,
+"platja": 4.0
+}
+ambient_color = Color(0.17, 0.18, 0.23, 1)
+ambient_energy = 1.8
+glow_intensity = 0.8
+glow_bloom = 0.1
+glow_threshold = 1.1
+sky_glow_colour = Color(0.3, 0.17, 0.08, 1)
+sky_mid_colour = Color(0.08, 0.12, 0.26, 1)
+moon_energy = 0.4
+lod0_end_m = 50.0
+lod1_end_m = 150.0
+prop_far_end_m = 200.0
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="RacingLine" type="Path3D" parent="."]
+
+[node name="StartGrid" type="Node3D" parent="."]
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="Lighting" type="Node3D" parent="."]

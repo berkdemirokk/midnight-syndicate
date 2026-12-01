@@ -52,7 +52,7 @@
   {
    "id": "bcn_montjuic",
    "scene": "res://world/barcelona_montjuic/barcelona_montjuic.tscn",
-   "state": "planned",
+   "state": "playable",
    "names": {
     "en": "Montjuïc Hill",
     "tr": "Montjuïc Tepesi",
@@ -63,7 +63,7 @@
   {
    "id": "bcn_garraf",
    "scene": "res://world/barcelona_garraf/barcelona_garraf.tscn",
-   "state": "planned",
+   "state": "playable",
    "names": {
     "en": "Garraf Coast",
     "tr": "Garraf Kıyısı",
@@ -74,7 +74,7 @@
   {
    "id": "bcn_sitges",
    "scene": "res://world/barcelona_sitges/barcelona_sitges.tscn",
-   "state": "planned",
+   "state": "playable",
    "names": {
     "en": "Sitges Seafront",
     "tr": "Sitges Sahili",

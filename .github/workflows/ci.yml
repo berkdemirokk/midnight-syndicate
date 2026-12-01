@@ -114,7 +114,7 @@ jobs:
           - label: city-catalog
             tests: "test_city_catalog"
           - label: barcelona-eixample
-            tests: "test_barcelona_eixample"
+            tests: "test_barcelona_eixample,test_barcelona_tracks"
           - label: city-entitlement
             tests: "test_city_entitlement"
     env:
