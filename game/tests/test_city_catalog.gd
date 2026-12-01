@@ -56,7 +56,7 @@ func test_istanbul_is_free_default_and_unchanged() -> void:
 	check(ev[0] == EventCatalog.id_at(0), "ladder order kept")
 	for i: int in EventCatalog.count():
 		check(CityCatalog.city_of_event(EventCatalog.id_at(i)) == "istanbul", "%s belongs to Istanbul" % EventCatalog.id_at(i))
-	check(CityCatalog.playable_tracks("istanbul").size() == 4, "Istanbul lists its four built tracks")
+	check(CityCatalog.playable_tracks("istanbul").size() == 8, "Istanbul lists its eight built tracks (four first-wave plus Yildirim, Dolapdere, Taksim, Nisantasi)")
 
 
 func test_city_events_resolve_through_event_catalog() -> void:
