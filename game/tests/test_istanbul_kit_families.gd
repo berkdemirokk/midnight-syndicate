@@ -23,6 +23,8 @@ const FAMILIES: Dictionary = {
 	"bld_ns_a1": ["nsbelle", 6, ["M_Roof_Zinc", "M_Brass", "M_Iron_Black", "M_Mannequin", "M_Floor_Polished"], 10],
 	"bld_ns_a2": ["nsbelle", 5, ["M_Roof_Zinc", "M_Brass", "M_Iron_Black", "M_Mannequin"], 10],
 	"bld_ns_a3": ["nsbelle", 6, ["M_Roof_Zinc", "M_Brass", "M_Mannequin"], 10],
+	"bld_ns_a4": ["nsbelle", 5, ["M_Roof_Zinc", "M_Brass", "M_Mannequin"], 10],
+	"bld_ns_b2": ["nsdeco", 6, ["M_Stone_Travertine", "M_Metal_Dark", "M_Brass"], 10],
 	"bld_ns_b1": ["nsdeco", 7, ["M_Stone_Travertine", "M_Metal_Dark", "M_Brass"], 10],
 	"bld_ns_s1": ["nsshow", 2, ["M_Car_Silver", "M_Car_Blue", "M_Neon_Letters_Gold", "M_Floor_Polished"], 10],
 }

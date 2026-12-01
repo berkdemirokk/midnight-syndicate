@@ -215,10 +215,26 @@
    "lod1_ratio": 0.12,
    "lod1_ok": true,
    "lod0_in_budget": true
+  },
+  "bld_ns_a4": {
+   "lod0": 4732,
+   "lod1": 586,
+   "lod2": 10,
+   "lod1_ratio": 0.124,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ns_b2": {
+   "lod0": 7140,
+   "lod1": 1491,
+   "lod2": 10,
+   "lod1_ratio": 0.209,
+   "lod1_ok": true,
+   "lod0_in_budget": true
   }
  },
  "summary": {
-  "buildings": 27,
+  "buildings": 29,
   "all_lod1_ok": true,
   "all_lod0_in_budget": true
  }

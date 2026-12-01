@@ -18595,8 +18595,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 50707,
-      "sha256": "19663b7e33978894bfabc2f11e8d6c8553c6343e3f00ab741ea6a90aaf7a2406",
+      "bytes": 54763,
+      "sha256": "ff309c5054cd34edca0e83825430a6340d30c0e0f1041e6f9ff78c503b0c2b46",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18629,8 +18629,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 4127,
-      "sha256": "705a0afceb51a249d314c0d499221fc9b4e5520697b651ee486ed99c71a45386",
+      "bytes": 4424,
+      "sha256": "eed02ff83ab7e029c7206dc2b0061bf89e264c9a964247058b544e66a5b44162",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -19832,8 +19832,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 12396696,
-      "sha256": "f16ca76c2e6a3d979cf3cdf034006a932f68088690c1c665a3c0ae578c441bd3",
+      "bytes": 13341000,
+      "sha256": "44d73202a4e790681a22bdf681924aa62253dd9fd6fc7b1fead6a4555c7d2fd2",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -19854,8 +19854,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 935054,
-      "sha256": "b4e63e34eb90129306f6c8067ebad9b364e78c03bc21c5973056da855e1cf1d2",
+      "bytes": 932301,
+      "sha256": "3bdc608b91d060a62c93fa42dd6b30367b1c9c31c4465c7e806d3f6dfeb662a1",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -19922,8 +19922,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 368795,
-      "sha256": "39d72556357e0747914bee3c953abf80f4f9d1ba0f8f4b75953fc74a23dddd84",
+      "bytes": 329795,
+      "sha256": "33b74834213953e082002c79e315b981505ffa6f31cffd0c17c873f4d1d7694f",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -24516,6 +24516,128 @@
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "yildirim_kit_yildirim_kit_bld_ns_a4_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_a4.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 492944,
+      "sha256": "201b8fe8d3b6ef19232cdd4aa668168fdf00c090ff401cf77090306a36931a0a",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_yildirim_kit_bld_ns_b2_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_b2.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 722216,
+      "sha256": "dcc670a15723479fc6de19aee57f08417d5eac97d38599f20c94db9ac2a7b6aa",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_ns_a4_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a4_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a4_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 228699,
+      "sha256": "df73a4c8a0984663727c9f735d57d5dac1c7e8fbbfd650300c97681ea4759a54",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_ns_a4_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a4_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a4_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 9574,
+      "sha256": "a22ff73f067f138ce09fbf86d83d12237dd59f6a838fe45c7d063bb9093a7b09",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_ns_b2_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_b2_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_b2_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 247359,
+      "sha256": "b9b8726609bfdcd26384e9b469e7507d7a37a7bf2f0ea3da489ef89094e6df16",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_ns_b2_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_b2_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_b2_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 12316,
+      "sha256": "de53ef6f9343b2e33eee64a44899b219b55031e390d365050b72bf81cd33e0be",
+      "test_result": "pass",
+      "added": "2026-12-01",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     }
   ]
 }

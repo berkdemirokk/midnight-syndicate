@@ -426,8 +426,9 @@
         "bld_ns_a1",
         "bld_ns_a2",
         "bld_ns_a3",
+        "bld_ns_a4",
         "bld_ns_b1",
-        "bld_ns_a1",
+        "bld_ns_b2",
         "bld_ns_s1",
         "bld_apt_c1"
       ],
@@ -435,25 +436,27 @@
         "bld_ns_a1",
         "bld_ns_a2",
         "bld_ns_a3",
+        "bld_ns_a4",
         "bld_ns_b1",
-        "bld_ns_a3",
+        "bld_ns_b2",
         "bld_apt_c2"
       ],
       "2": [
         "bld_ns_a1",
         "bld_ns_b1",
+        "bld_ns_b2",
         "bld_ns_s1",
         "bld_ns_a3",
-        "bld_ns_a2",
-        "bld_ns_b1",
-        "bld_ns_a1"
+        "bld_ns_a4",
+        "bld_ns_a2"
       ],
       "3": [
         "bld_ns_a2",
         "bld_ns_a3",
         "bld_ns_a1",
+        "bld_ns_a4",
         "bld_ns_b1",
-        "bld_ns_a3"
+        "bld_ns_b2"
       ]
     },
     "sign_box": {
@@ -829,6 +832,22 @@
           "free": [
             5.05,
             5.05
+          ]
+        },
+        "bld_ns_a4": {
+          "gh": 4.4,
+          "z": 3.9,
+          "free": [
+            3.84,
+            3.84
+          ]
+        },
+        "bld_ns_b2": {
+          "gh": 4.05,
+          "z": 3.63,
+          "free": [
+            4.05,
+            4.05
           ]
         }
       }

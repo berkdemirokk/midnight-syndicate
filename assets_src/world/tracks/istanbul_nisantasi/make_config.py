@@ -70,13 +70,13 @@ items = cat.get("buildings") if isinstance(cat.get("buildings"), list) else list
 ids = sorted(str(b["id"]) for b in items)
 ns = [i for i in ids if i.startswith("bld_ns_")]
 stone = [i for i in ids if i.startswith("bld_dd_g") or i.startswith("bld_tk_")]
-if len(ns) >= 5:
+if len(ns) >= 7:
     # Nisantasi families: Belle-Epoque a1-a3, Art Deco corner block b1, the Hunkar Motor Salonu showroom s1 (once in the two main streets);
     # one existing apartman per pool only for variety.
-    Ly["bld_pool"] = {"0": ["bld_ns_a1", "bld_ns_a2", "bld_ns_a3", "bld_ns_b1", "bld_ns_a1", "bld_ns_s1", "bld_apt_c1"],
-                      "1": ["bld_ns_a1", "bld_ns_a2", "bld_ns_a3", "bld_ns_b1", "bld_ns_a3", "bld_apt_c2"],
-                      "2": ["bld_ns_a1", "bld_ns_b1", "bld_ns_s1", "bld_ns_a3", "bld_ns_a2", "bld_ns_b1", "bld_ns_a1"],
-                      "3": ["bld_ns_a2", "bld_ns_a3", "bld_ns_a1", "bld_ns_b1", "bld_ns_a3"]}
+    Ly["bld_pool"] = {"0": ["bld_ns_a1", "bld_ns_a2", "bld_ns_a3", "bld_ns_a4", "bld_ns_b1", "bld_ns_b2", "bld_ns_s1", "bld_apt_c1"],
+                      "1": ["bld_ns_a1", "bld_ns_a2", "bld_ns_a3", "bld_ns_a4", "bld_ns_b1", "bld_ns_b2", "bld_apt_c2"],
+                      "2": ["bld_ns_a1", "bld_ns_b1", "bld_ns_b2", "bld_ns_s1", "bld_ns_a3", "bld_ns_a4", "bld_ns_a2"],
+                      "3": ["bld_ns_a2", "bld_ns_a3", "bld_ns_a1", "bld_ns_a4", "bld_ns_b1", "bld_ns_b2"]}
     import city_sign_fit
     Ly["sign_fit"]["bays"].update(city_sign_fit.sign_fit_bays())
 else:
