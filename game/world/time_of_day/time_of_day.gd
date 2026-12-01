@@ -31,7 +31,7 @@ const KEEP_EMISSION: PackedStringArray = ["M_RoadPaint", "M_TunnelStripe", "M_Ce
 ## Light name prefixes (CityBuilder names lights "<source>_<index>").
 const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_wash_", "string_light_", "ferry_pier_light_", "plaza_light_", "bay_crane_light_"]
 ## Lamp colour temperature by kind: the base colour is pulled 60 % toward it (sodium street heads, warm plaza and string bulbs, cooler floods).
-const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.72, 0.42), "plaza_light_": Color(1.0, 0.82, 0.6), "string_light_": Color(1.0, 0.78, 0.5), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.85, 0.66)}
+const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_light_": Color(1.0, 0.86, 0.68), "string_light_": Color(1.0, 0.82, 0.58), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.88, 0.72)}
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -83,14 +83,15 @@ var std_specular: float = 1.0  ## multiplies the specular of non-metal standard 
 var parked_metal: float = 1.0  ## parked car paint: metallic multiplier (a metallic dark paint mirrors the sky as flat grey)
 # --- street lights ---
 var lamps_on: bool = true
-var sign_light_scale: float = 0.5  ## energy of the omni fills that sit under neon signs
+var sign_light_scale: float = 0.3  ## energy of the omni fills that sit under neon signs
 # --- road ---
 var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (night: as authored)
 var road_puddles: float = 1.0
 var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
-var road_normal: float = 1.0  ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
-var road_sheen: float = 0.6 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
+var road_specular: float = 0.75  ## extra multiplier on the asphalt specular: stacked lamp highlights read as a white glass sheet (night; day and sunset set 1)
+var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
+var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -152,8 +153,8 @@ func _make_day() -> void:
 	sun_elevation_deg = 34.0  # afternoon: long shadows across the road instead of flat noon (was 44)
 	sun_azimuth_deg = 130.0  # behind the start grid on the land side: the mosque and the faces the driver looks at are lit
 	sun_color = Color(1.0, 0.92, 0.80)
-	sun_energy = 3.0
-	ambient_energy = 1.15  # sky fill: with baked AO the shaded street fronts need it, or they read near black
+	sun_energy = 3.3  # sun/ambient ratio up for contrast (was 3.0 against ambient 1.15); 3.6 clipped the Bogaz barrier wall
+	ambient_energy = 0.95  # sky fill: with baked AO the shaded street fronts need it, or they read near black
 	ambient_sky_mix = 0.3
 	ambient_color = Color(0.78, 0.83, 0.95)  # sky fill: a little cool, not blue paint
 	road_brightness = 1.2  # dry sun-lit asphalt is mid grey, not black (round 2)
@@ -161,7 +162,7 @@ func _make_day() -> void:
 	sky_params = {
 		# hazy Bosphorus horizon, a deep but not candy zenith; the ground half is street-dark so the cars' lower
 		# body, rims and tyres stop mirroring a light blue-grey "ground" (it was 0.52, 0.60, 0.70)
-		"zenith_colour": Color(0.10, 0.30, 0.76), "horizon_colour": Color(0.64, 0.77, 0.92),
+		"zenith_colour": Color(0.07, 0.25, 0.70), "horizon_colour": Color(0.62, 0.75, 0.91),
 		"ground_colour": Color(0.27, 0.255, 0.235), "sun_colour": Color(1.0, 0.96, 0.88),
 		"sun_disk_energy": 9.0, "halo_energy": 0.5, "halo_power": 30.0,
 		"band_energy": 0.0, "cloud_cover": 0.38,
@@ -172,14 +173,14 @@ func _make_day() -> void:
 	fog_begin_m = 60.0
 	fog_end_m = 1400.0
 	fog_sky_affect = 0.08  # the haze sits on the far shore, not on the sky (0.25 washed the sky white)
-	fog_density = 0.5  # aerial depth: the bridge and far shore recede instead of staying as sharp as the street
+	fog_density = 0.6  # aerial depth: the bridge and far shore recede instead of staying as sharp as the street
 	fog_aerial = 0.6
 	fog_sun_scatter = 0.1  # low: the day fill and car rim are directional lights too and add their own lobes
-	exposure = 1.2  # with white 6 (ACES midtones about 0.8 of white 1); 0.8 at white 1 clipped the walls anyway
+	exposure = 1.08  # with white 6 (ACES midtones about 0.8 of white 1); 0.8 at white 1 clipped the walls anyway
 	tonemap_white = 6.0
 	glow_bloom = 0.0
-	grade_contrast = 1.1  # the haze and white 6 flatten the frame; arcade-bright colour like the reference frames
-	grade_saturation = 1.12
+	grade_contrast = 1.12  # the haze and white 6 flatten the frame; arcade-bright colour like the reference frames
+	grade_saturation = 1.08
 	glow_scale = 0.35
 	glow_threshold = 2.2
 	window_scale = 0.0
@@ -199,6 +200,7 @@ func _make_day() -> void:
 	lamps_on = false
 	sign_light_scale = 0.0
 	impostor_lift = 0.0
+	road_specular = 1.0
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
 	road_sheen = 0.0
@@ -222,7 +224,7 @@ func _make_sunset() -> void:
 	label = "Sunset"
 	sun_elevation_deg = 6.0
 	sun_azimuth_deg = 28.0
-	sun_color = Color(1.0, 0.70, 0.46)
+	sun_color = Color(1.0, 0.76, 0.58)
 	sun_energy = 1.5  # blue hour: the sun is almost down, the lamps carry the street (2.4 washed everything pink)
 	ambient_energy = 0.85
 	ambient_sky_mix = 0.3
@@ -261,11 +263,13 @@ func _make_sunset() -> void:
 	impostor_scale = 0.75
 	container_albedo = 0.28
 	pane_std_albedo = 2.6
-	std_specular = 0.6
+	std_specular = 0.4
 	parked_albedo = 1.15
 	parked_metal = 0.55
 	lamps_on = true
-	sign_light_scale = 0.5
+	sign_light_scale = 0.35
+	road_specular = 1.0
+	road_brightness = 0.8  # Low has no sun shadow: the orange sun tinted the whole road
 	road_wetness = 0.25  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
 	road_puddles = 0.15
 	impostor_lift = 0.14
@@ -360,7 +364,7 @@ func apply_lights(lighting: Node) -> void:
 				l.set_meta(&"tod_color", l.light_color)
 			for pre: String in LAMP_TEMPS:
 				if nm.begins_with(pre):
-					l.light_color = (l.get_meta(&"tod_color") as Color).lerp(LAMP_TEMPS[pre], 0.6)
+					l.light_color = (l.get_meta(&"tod_color") as Color).lerp(LAMP_TEMPS[pre], 0.4)
 		elif _has_prefix(nm, SIGN_FILL_PREFIXES):
 			l.light_energy = base * sign_light_scale
 			l.visible = sign_light_scale > 0.001
@@ -514,7 +518,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("normal_strength", road_normal)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen))
 				_scale_tint(sm, "tint", road_brightness)
-				_scale_param(sm, "specular_scale", std_specular)
+				_scale_param(sm, "specular_scale", std_specular * road_specular)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
 				_scale_param(sm, "wetness", road_wetness)
