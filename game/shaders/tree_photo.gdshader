@@ -42,9 +42,9 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(albedo_tex, UV);
-	// interleaved-gradient dither: the card thins out between 0.12 and 0.4 of facing, gone below
-	float dither = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-	if (t.a < alpha_cut || smoothstep(0.12, 0.4, card_face) <= dither * 0.999) {
+	// hard cut (no dither: no TAA on Mobile, a stipple would shimmer): gone below 0.15 of facing. In a shadow pass the
+	// "camera" is the light, so a card edge-on to the sun drops out of the shadow map, where it casts only a sliver anyway.
+	if (t.a < alpha_cut || card_face < 0.15) {
 		discard;
 	}
 	float night = 1.0 - clamp(shade_fill * 2.0, 0.0, 1.0);

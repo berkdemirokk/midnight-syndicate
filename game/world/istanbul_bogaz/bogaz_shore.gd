@@ -210,20 +210,24 @@ func _add_house(walls: Array, roofs: Array, flats: Array, rng: RandomNumberGener
 	var sink: float = 2.0 + gx
 	var origin := Vector3(at.x, g - sink, at.z)
 	var basis := Basis(Vector3.UP, yaw)
-	placed.append({"at": at, "body_y": origin.y, "body_top": g + h, "roof_y": g + h})
 	var hz: float = _haze_k(clampf((at.x - X0) / (X1 - X0), 0.0, 1.0))
 	var custom := Color(sink, lit, rng.randf() * 5.0, 0.0)
 	walls.append([Transform3D(basis.scaled(Vector3(d, h + sink, w)), origin), (plaster * tone).lerp(_haze * 0.8, hz), custom])  # facing the water along -X
 	var tile: Color = (TILES[rng.randi() % TILES.size()] as Color) * rng.randf_range(0.8, 1.15)
 	tile = tile.lerp(_haze * 0.7, hz)
+	var roof_y: float = 0.0
 	if not plinth and h > 8.0 and rng.randf() < 0.35:  # taller blocks get a flat grey roof
 		flats.append([Transform3D(basis.scaled(Vector3(d + 0.5, 0.7, w + 0.5)), Vector3(at.x, g + h, at.z)), FLAT_ROOF.lerp(_haze * 0.7, hz), Color(0, 0, 0, 0)])
+		roof_y = (flats[-1][0] as Transform3D).origin.y
 	else:
 		var rise: float = rng.randf_range(1.9, 3.1)
 		var rb: Basis = basis.scaled(Vector3(d + 0.5, rise, w + 0.5))
 		if not plinth and rng.randf() < 0.35:  # ridge across: the gable end faces the water
 			rb = Basis(Vector3.UP, yaw + PI * 0.5).scaled(Vector3(w + 0.5, rise, d + 0.5))
 		roofs.append([Transform3D(rb, Vector3(at.x, g + h, at.z)), tile, Color(0, 0, 0, 0)])
+		roof_y = (roofs[-1][0] as Transform3D).origin.y
+	var body: Transform3D = (walls[-1][0] as Transform3D)  # recorded from the transforms actually appended
+	placed.append({"at": at, "body_y": body.origin.y, "body_top": body.origin.y + body.basis.get_scale().y, "roof_y": roof_y})
 	if plinth:
 		walls.append([Transform3D(basis.scaled(Vector3(d + 1.0, 1.4 + sink, w + 1.0)), origin), Color(0.26, 0.24, 0.2).lerp(_haze * 0.8, hz), Color(sink, 0.0, 0.0, 0.0)])
 

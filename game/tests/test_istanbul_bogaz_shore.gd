@@ -86,6 +86,11 @@ func test_houses_sit_on_the_terrain_with_flat_faces() -> void:
 	for n3: Vector3 in norms:
 		uniq[Vector3i((n3 * 100.0).round())] = true
 	check(uniq.size() == 6, "box mesh has 6 flat face normals, got %d" % uniq.size())
+	var gnorms: PackedVector3Array = (shore._gable_mesh().surface_get_arrays(0) as Array)[Mesh.ARRAY_NORMAL]
+	var guniq: Dictionary = {}
+	for n3: Vector3 in gnorms:
+		guniq[Vector3i((n3 * 100.0).round())] = true
+	check(guniq.size() == 4, "gable mesh has 4 flat face normals (2 slopes, 2 ends, no base), got %d" % guniq.size())
 	shore.free()
 
 
