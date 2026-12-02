@@ -38,6 +38,7 @@ var _noise := FastNoiseLite.new()
 var _clump := FastNoiseLite.new()
 var _tod: String = "day"
 var _low: bool = false
+@export var preset_override: String = ""  ## tests: "low" or "high" instead of the Settings preset
 const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: PlanarReflection.excluded_layers (as BogazWaterfront)
 var _haze: Color = HAZE_BY_TOD["day"]
 var _albedo_k: float = 0.5
@@ -53,7 +54,7 @@ func _ready() -> void:
 	_fog_off = _tod != "night"
 	_tree_k = float(TREE_K_BY_TOD.get(_tod, 1.0))
 	_tree_haze = _haze * (0.3 if _tod == "sunset" else 0.6)
-	_low = Settings.get_preset_id() == "low"
+	_low = (preset_override if preset_override != "" else Settings.get_preset_id()) == "low"
 	_noise.seed = SEED
 	_noise.frequency = 0.01
 	_clump.seed = SEED + 1
@@ -340,7 +341,7 @@ func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void
 func _cone_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg: int = 6
+	var seg: int = 6 if not _low else 4  # Low: a 4-sided spire (4 instead of 6 triangles) of a 12 m wide, 15 m tall cypress 650 m+ away
 	for i: int in seg:
 		var a0: float = TAU * float(i) / float(seg)
 		var a1: float = TAU * float(i + 1) / float(seg)
@@ -355,7 +356,7 @@ func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var seg: int = 7
-	var rings: int = 3 if not _low else 2  # Low: 21 instead of 35 triangles a crown, 650 m+ away (568 crowns)
+	var rings: int = 3 if not _low else 1  # Low: a 7-triangle dome instead of 35 (21 before this change), 650 m+ away
 	for r: int in rings:
 		var p0: float = PI * 0.5 * float(r) / float(rings)
 		var p1: float = PI * 0.5 * float(r + 1) / float(rings)
