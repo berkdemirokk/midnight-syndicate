@@ -16,6 +16,8 @@ extends Node
 ## particles (bit 9) and the car fill bit (19: LOD0 and the other car meshes keep bit 0 or 3 for the mirror). See the layer table at the top of race_scene.gd.
 ## Bit 0 (default layer of every VisualInstance3D) must stay in, or the mirror shows nothing.
 @export var excluded_layers: int = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 9) | (1 << 19)
+## Mesh LOD error (pixels) of the mirror view: a blurred, part-size reflection does not need the detail of the main view.
+@export_range(0.5, 16.0, 0.1) var mesh_lod_threshold: float = 1.0
 
 var _vp: SubViewport
 var _cam: Camera3D
@@ -78,6 +80,7 @@ func _process(_delta: float) -> void:
 	var target := Vector2i(maxi(16, int(size.x)), maxi(16, int(size.y)))
 	if _vp.size != target:
 		_vp.size = target
+	_vp.mesh_lod_threshold = mesh_lod_threshold
 	_make_far_environment()
 	_cam.fov = main.fov
 	_cam.keep_aspect = main.keep_aspect

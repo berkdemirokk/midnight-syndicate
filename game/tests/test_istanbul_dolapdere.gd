@@ -83,6 +83,13 @@ func test_scene_builds_with_real_content() -> void:
 	for b: String in buildings:
 		families[b.left(b.length() - 1)] = true  # bld_<kit>_<family><n>
 	check(families.size() >= 3, "only %d building families in the first row: %s" % [families.size(), str(families.keys())])
+	var own: Dictionary = {}  # the district's own kit families, not the Yildirim apartman blocks
+	for b: String in buildings:
+		if b.begins_with("bld_dd_"):
+			own[b.left(b.length() - 1)] = true
+	metric("own_families", own.size())
+	check(own.size() >= 3, "only %d Dolapdere workshop, brick and stone families (bld_dd_*) in the first row: %s" % [own.size(), str(own.keys())])
+	check(own.has("bld_dd_f"), "no Dolapdere car workshop (bld_dd_f*) in the first row")
 	check(signs.size() >= 8, "only %d shop sign types placed" % signs.size())
 	await cleanup([track])
 

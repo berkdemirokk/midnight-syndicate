@@ -18,6 +18,8 @@ var _no_mirror: bool = false  ## experiment: the SubViewports (planar wet-road m
 var _no_lamps: bool = false  ## experiment: street lamp and floodlight Light3D hidden from countdown on
 var _no_rain: bool = false  ## experiment: rain GPUParticles3D stopped and hidden from countdown on
 var _length_s: float = 60.0
+var _track_scene: String = TRACK_SCENE  ## --track=<istanbul district key>, e.g. dolapdere (default bogaz)
+var _mix: bool = false  ## --mix: 5 catalog rivals as in tod_tracks/car_launch instead of 7 copies of the player's car
 var _events: Array = []  ## [t_ms, kind, detail]
 var _added_this_frame: int = 0
 var _removed_this_frame: int = 0
@@ -41,6 +43,13 @@ func _ready() -> void:
 			_no_rain = true
 		elif a.begins_with("--length="):
 			_length_s = a.trim_prefix("--length=").to_float()
+		elif a.begins_with("--track="):
+			var key: String = a.trim_prefix("--track=")
+			_track_scene = "res://world/istanbul_%s/istanbul_%s.tscn" % [key, key]
+		elif a.begins_with("--preset="):
+			get_node("/root/Settings").call("set_preset", a.trim_prefix("--preset="))
+		elif a == "--mix":
+			_mix = true
 	get_node("/root/GameState").call("open_profile", "user://hitch_probe_save.json")
 	_run()
 
@@ -102,12 +111,12 @@ func _poll_events() -> void:
 func _run() -> void:
 	var cfg: RaceConfig = RaceConfig.new()
 	cfg.event_id = "hitch_probe"
-	cfg.track_scene = TRACK_SCENE
+	cfg.track_scene = _track_scene
 	cfg.car_scene = CarCatalog.scene_path("noctra_sable")
 	cfg.car_spec_path = CarCatalog.spec_path("noctra_sable")
 	cfg.laps = 2
-	cfg.opponent_count = 7
-	cfg.rival_mix = false
+	cfg.opponent_count = 5 if _mix else 7
+	cfg.rival_mix = _mix
 	cfg.traffic_enabled = false
 	cfg.autopilot = true
 	cfg.autopilot_skill = 0.97

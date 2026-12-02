@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "nisantasi_night",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 382,
+    "draw_calls_min": 259,
+    "driver": "vulkan",
+    "fps": 132.788,
+    "frame_ms_avg": 7.531,
+    "frame_ms_p95": 10.409,
+    "frame_ms_p99": 11.308,
+    "frames": 60,
+    "objects": 13986,
+    "os": "Windows",
+    "primitives": 367982,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 950.118,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/gpu-quality-85/evidence/screens/tod_tracks/nisantasi_night.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

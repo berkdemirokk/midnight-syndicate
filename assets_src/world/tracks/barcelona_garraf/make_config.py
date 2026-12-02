@@ -36,4 +36,8 @@ c["layout"]["second_row"] = []
 c["layout"]["second_row_districts"] = []
 c["layout"]["quay"] = None
 c["layout"]["furniture"] = c["layout"]["furniture"] + [["palm", 0.06, 2.4]]
+bc.coast_quay(c, 0.25)
+bc.retaining_walls(c, [("right", 0.0, 1650.0)])  # landward cut of the cliff road wherever no house stands
+c["layout"]["sign_box"] = {str(i): bc.COAST_SIGNS for i in range(5)}
+c["layout"]["sign_p"] = {str(i): 0.3 for i in range(5)}
 bc.write(c)

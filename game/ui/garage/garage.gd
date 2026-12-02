@@ -33,6 +33,7 @@ const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 const PANO_TURN: float = 0.75
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
 const FRAME_OVERLAP: float = 0.04  ## the car may spread this much (fraction of the width) under the stat column on desktop
+const PHONE_OVERLAP: float = 0.07  ## phone: the nose may run under the empty lower half of the name column (it was 0.02: the car filled a third of the frame)
 const CAR_BIAS: float = 0.03  ## fraction of the width the aim moves left so the car sits in the middle of its band
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
 
@@ -389,7 +390,7 @@ func _make_turntable() -> Node3D:
 	# (garage_showroom.gd TurntableGlow) and the chrome lip, as on a car-maker reveal stage.
 	m.albedo_color = Color(0.032, 0.033, 0.037)
 	m.metallic = 0.0
-	m.roughness = 0.58  # satin, not gloss: a glossy top mirrors the ceiling panels as a white patch in the rear views
+	m.roughness = 0.82  # matte satin: at 0.58 the panel spots still lit a white patch on the plate beside the car (rear 3/4)
 	disc.material_override = m
 	disc.position.y = CAR_Y * 0.5
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -444,7 +445,7 @@ func _fit_orbit() -> void:
 	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.left_w())) / vw
 	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.panel_w() + GarageHud.PANEL_PAD_PX)) / vw
 	var span: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) * vw / vh  ## visible width per metre of distance
-	left -= (0.02 + clampf((2.05 - vw / vh) * 0.3, 0.0, 0.2)) if MSTheme.phone else FRAME_OVERLAP  # 16:9 phone: the stat block ends well before the panel, so the car may pass under the name column below its text  # the car may reach this far under the stat column (text, no plate), never under the right panel
+	left -= (PHONE_OVERLAP + clampf((2.05 - vw / vh) * 0.3, 0.0, 0.2)) if MSTheme.phone else FRAME_OVERLAP  # 16:9 phone: the stat block ends well before the panel, so the car may pass under the name column below its text  # the car may reach this far under the stat column (text, no plate), never under the right panel
 	orbit.band_per_m = minf(maxf(right - left, 0.2), 0.72) * span * (1.17 if MSTheme.phone else 1.124)  # the bound is the car's widest extent; the 3/4 view is narrower, so the band is stretched (phone: the right panel leaves slack too)
 	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
 	_look_shift_per_m = (0.5 - (left + right) * 0.5 - (0.0 if MSTheme.phone else CAR_BIAS)) * span  # the 3/4 car sits left of its own centre: aim a little further left

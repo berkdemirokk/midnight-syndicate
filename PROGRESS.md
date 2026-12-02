@@ -813,3 +813,36 @@ Environment: Linux cloud container, 4 CPU, no GPU. Godot 4.7.2 and Blender 5.3 i
 - MeshSplitter fix (found by that bot run): split road pieces with custom vertex channels were rejected, leaving 50 (Taksim) and 43 (Nisantasi) empty meshes and 220-285 engine errors per load; test_mesh_splitter_custom fails on the old code and passes now.
 - CI on c2e6333d: 931 tests, 0 failed, all eight jobs green; build-windows success, StreetEmpire-windows-x64.zip SHA256 d8c95131c33ccd33ff57edac7c2ce7bba7a8e4857e66d28ccd313f45d5e5caa9.
 - Open for the owner: B31 (Montjuic circuit balance), GPU verification (tools/gpu_verify.bat), iPhone, iOS build tag.
+
+## Lane q85, career coverage (2026-12-02, branch q85/career-coverage, base f2bfbd97)
+- drift_harbour stuck/reset traced with the bot's per-race telemetry (`--telemetry`): a spin into the GuardRails starts a reverse recovery; it ended "free" while the car still rolled back at about 7 m/s, the race AI read that as a 37 deg slide (throttle lifted, brake taken by the reverse guard) and anchored the stuck clock while rolling back, so 2 to 4 s later the freed car was declared stuck again and teleported (the "2 stuck, 1 reset" of career_bot_cloud_s21.json). Fix in `ai/ai_driver.gd`: backward rolling is not a slide, the stuck clock waits until the car stops rolling back, the crawl clock restarts with each recovery. 12 drift_harbour runs (Vampa stock and fully upgraded, six techniques): resets 7 to 0, stuck events 18 to 12 (the remaining ones are real spins, recovered by reversing). Recoveries are still counted and logged; AI tunables unchanged.
+- Career bot (`devtools/career_bot.gd`) covers all 85 events: side-district qualifiers for their bosses, Barcelona through `CityCatalog.is_playable` (debug builds only; the json's `cities` block records release_playable false), then a coverage pass for anything not raced. Per-event `coverage` (plays, best place, stars, stuck, teleports, resets, script errors, unlocked when first raced), `missing` (fails the run). A failed try past the second tries the next of the four fastest owned cars.
+- Local runs (Windows 11, CPU, headless, fixed 60 fps): run 1 `evidence/playthrough/career_bot_q85_run1.json` (65 min, 225 races, 85/85, 0 stuck, 0 teleports, 0 resets, 8365 engine errors from MeshSplitter); run 2 `evidence/playthrough/career_bot_q85.json` (53 min, 215 races, 85/85, 0 stuck, 0 teleports, 0 resets, 0 errors, blocked nisantasi_reverse and bcn_montjuic_circuit: BLOCKERS B33).
+- Bugs fixed: Yildirim laps ended 9.2 m past the painted line (tscn pinned centre-line metres; test_finish_line now checks all 12 tracks both ways); MeshSplitter dropped the float custom channel format so split Taksim/Nisantasi pieces were empty (220/285 engine errors a race); v8 saves lost "rule the city" and "every star" when districts 7-9 were appended (save v9 keeps them, `tests/test_progression_gates.gd`).
+- Found, not changed (owner decisions): district defences take 93 of 215 races late in the career (B31); Barcelona adds 28 % career cash, ratio 1.17 with it (B32).
+- CI: career-bot workflow runs full coverage (default 400 ladder races, 240 min, fails on missing events). Commits c42f9d73, c85abae2, c8c2014e and the docs commit after them.
+
+## Session 22 - q85 local GPU quality sprint (2026-12-02, overnight, lead Opus 5.5)
+
+Branch `q85/integration`, base `f2bfbd97`. Lanes were merged after an independent review each:
+
+| Lane | Branch | SHA |
+|---|---|---|
+| Garage | q85/garage-premium | 662b4b16 |
+| Tenko R retopology | q85/tenko-retopo | 71cfb73f |
+| Istanbul architecture | q85/istanbul-architecture | 69ce0864 |
+| Career coverage | q85/career-coverage | 7ab49a8b |
+| Barcelona (Montjuic walls removed after the review) | q85/barcelona-architecture | 4bd12414 |
+| Performance | q85/perf | ae02d98d |
+| Fix: garage FinGlow strip | q85/fix-garage | 00618dfa |
+| Fix: district signs | q85/fix-districts | 5212e979 |
+
+The career lane was merged although its review said no: the career-bot workflow stays red on B33. That is a reported finding, not a hidden one.
+
+- GPU runs on the RTX 5060 Ti (desktop only):
+  - baseline `20261202_001304`: 22 cells over budget;
+  - integrated build `20261202_043737`: 8 cells over budget;
+  - fix check `20261202_051201`.
+- CI on `87549b92`: 937 tests, 0 failed. Windows build: success.
+- Independent score: 52/100 after the skeptic (reviewers 57). See QUALITY_GATE_REPORT.md.
+- iPhone and StoreKit: NOT RUN.

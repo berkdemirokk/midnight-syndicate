@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.998,
+  "luma_min": 0.0,
+  "name": "bcn_sitges_day_line25",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 140,
+    "draw_calls_min": 140,
+    "driver": "vulkan",
+    "fps": 700.296,
+    "frame_ms_avg": 1.428,
+    "frame_ms_p95": 1.706,
+    "frame_ms_p99": 1.758,
+    "frames": 60,
+    "objects": 140,
+    "os": "Windows",
+    "primitives": 108339,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 691.534,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/q85-barcelona/evidence/screens/barcelona_tracks/bcn_sitges_day_line25.png",
+  "preset": "high",
+  "scenario": "barcelona_tracks"
+}

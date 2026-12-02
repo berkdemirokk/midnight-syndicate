@@ -88,6 +88,7 @@ QUAY = LC.get("quay")      # Istanbul seaside: railing + promenade lamps on the 
 TRAM = LC.get("tram")      # tram rails along a control point range
 PIER_LIGHTS = LC.get("pier_lights")
 PROBE_STEP = int(LC.get("probe_step", 30))
+EDGE_RUNS = LC.get("edge_runs", [])   # [{asset, side, s: [a, b], step_m, k, yoff}] segment props chained along a kerb (walls, railings)
 
 
 STREET = LC.get("street")                       # None switches the whole street-detail block off
@@ -278,7 +279,7 @@ def skip_index(i, side):
     return False
 
 
-def try_building(side, sf, bid, dist):
+def try_building(side, sf, bid, dist, setback=0.0, any_dist=False):
     b = BCAT[bid]
     w, d = b["width"], b["depth"]
     sf_mid = sf + (w / 2) / SP
@@ -288,10 +289,10 @@ def try_building(side, sf, bid, dist):
         if skip_index(i % N, side):
             return None
     for i in range(i_start, i_end + 1):          # whole footprint span must sit in the pool's district
-        if int(DIST[i % N]) != dist:
+        if int(DIST[i % N]) != dist and not any_dist:
             return None
-    F = at(LINE_PL[side], sf_mid)
     f = unit(at(INW[side], sf_mid))
+    F = at(LINE_PL[side], sf_mid) - f * setback
     road_y = at(Y, sf_mid)
     base_y = 0.0 if road_y > 0.8 else 0.15
     if TF:   # terrain follows the road: stand on the lowest pavement point of the footprint
@@ -364,7 +365,12 @@ def place_fixed_buildings():
         b = BCAT[fb["bid"]]
         sf0 = fb["s"] / SP
         best = None
-        for dsf in np.arange(0.0, 60.0 / SP, 0.5 / SP):          # slide forward until the block fits the street edge
+        if fb.get("apex"):   # a junction corner block (chamfer): stays centred on its s and steps back from the building line until it clears the road
+            for back in np.arange(0.0, 12.0, 0.5):
+                best = try_building(fb["side"], sf0, fb["bid"], int(DIST[int(sf0) % N]), setback=back, any_dist=True)
+                if best:
+                    break
+        for dsf in ([] if best else np.arange(0.0, 60.0 / SP, 0.5 / SP)):   # slide forward until the block fits the street edge
             dist = int(DIST[int(sf0 + dsf) % N])
             rec = try_building(fb["side"], sf0 + dsf, fb["bid"], dist)
             if rec:
@@ -696,7 +702,7 @@ def place_seaside():
         yaw = math.atan2(-t[1], t[0])          # local +X (the 6 m run) along the direction of travel
         prop(QUAY["railing"], [pt[0], Y[i] + 0.15, pt[2]], yaw, int(DIST[i]), "left", i, lights_on=False)
         n += 1
-    s = RNG.uniform(0, 8.0)
+    s = RNG.uniform(0, 8.0) if QUAY.get("lamp") else L   # no lamp: the promenade keeps the street lamps only
     lamps = 0
     while s < L:
         i = int(s / SP) % N
@@ -774,6 +780,34 @@ def place_quay():
         f = unit(INW["left"][i])
         prop("jersey_barrier", [pt[0], Y[i] + 0.15, pt[2]], yaw_from_front(f), 2, "left", i, lights_on=False)
         n += 1
+    return n
+
+
+def place_edge_runs():
+    """config layout.edge_runs: long segment props (retaining walls, sea railings; the run is local +X from the origin, front local +Z
+    toward the road) chained every step_m along one side between s[0] and s[1] metres, skipped where a first-row building stands."""
+    n = 0
+    for er in EDGE_RUNS:
+        side, step = er["side"], float(er["step_m"])
+        s = float(er["s"][0])
+        while s + step <= float(er["s"][1]):
+            i = int(round(s / SP)) % N
+            j = int(round((s + step) / SP)) % N
+            pt = point_on(side, i, float(er.get("k", 0.3)))
+            if any(not r["second_row"] and r["side"] == side and np.linalg.norm(r["F"] - pt[[0, 2]]) < r["w"] / 2.0 + 0.5 * step
+                   for r in PLACED):
+                s += step
+                continue
+            f = unit(INW[side][i])
+            yaw = yaw_from_front(f)
+            lx = np.array([math.cos(yaw), -math.sin(yaw)])
+            if float(np.dot(lx, T2[i])) < 0.0:   # run points backward: put the origin at the far end so the segment covers [s, s + step]
+                pt = point_on(side, j, float(er.get("k", 0.3)))
+            y = min(LINE_Y[side][i], LINE_Y[side][j]) + float(er.get("yoff", 0.0))
+            prop(er["asset"], [float(pt[0]), float(y), float(pt[2])], yaw, int(DIST[i]), side, i, lights_on=False,
+                 lod1=bool(er.get("lod1", True)), extra={"category": er.get("category", "furniture")})
+            n += 1
+            s += step
     return n
 
 
@@ -997,6 +1031,8 @@ def place_signs_and_roofs():
 def place_fixed_signs(fixed):
     for rec in fixed:
         fb = rec["fixed"]
+        if not fb.get("sign"):   # a fixed block without a named sign (Eixample chamfer corners)
+            continue
         cat = BCAT[rec["bid"]]
         an = [a for a in cat["anchors"] if a["name"] == fb["anchor"]]
         if not an:
@@ -1453,6 +1489,7 @@ def main():
     counts_str = place_string_lights_and_cables()
     counts_stall = place_market_stalls()
     counts_quay = place_quay()
+    counts_quay += place_edge_runs()
     counts_bay = place_bay_backdrop()
     counts_plaza = place_plaza()
     counts_yard = place_wharf_yard()

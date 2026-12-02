@@ -8,26 +8,26 @@
   "name": "desktop_rear34",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 233,
-    "draw_calls_min": 233,
+    "draw_calls": 232,
+    "draw_calls_min": 232,
     "driver": "vulkan",
-    "fps": 662.164,
-    "frame_ms_avg": 1.51,
-    "frame_ms_p95": 3.162,
-    "frame_ms_p99": 3.357,
+    "fps": 798.191,
+    "frame_ms_avg": 1.253,
+    "frame_ms_p95": 1.27,
+    "frame_ms_p99": 1.299,
     "frames": 60,
-    "objects": 651,
+    "objects": 622,
     "os": "Windows",
-    "primitives": 184520,
+    "primitives": 181144,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 534.973,
+    "video_mem_mb": 536.663,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_df9faa78-a69-4/evidence/screens/garage_premium/desktop_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/gpu-quality-85/evidence/screens/garage_premium/desktop_rear34.png",
   "preset": "high",
   "scenario": "garage_premium"
 }

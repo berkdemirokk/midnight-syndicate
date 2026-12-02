@@ -83,3 +83,18 @@ No runtime code is needed for the materials: every new name is a plain recipe th
 - Blender warns "could not calculate tangents" for the LOD0 mesh (n-gon arch glass polygons in the white houses and villa, and fan faces); the GLBs
   import and load in Godot 4.7.2 (checked with GLTFDocument, 9 buildings + 6 props + 3 LOD1 files, no errors).
 - Sign anchors are empty nodes; sign names are not baked in. The villa anchor floats between the gate piers (a hanging sign position).
+
+## Track dressing pass (q85, 2026-12-02)
+- `build_signs_bcn.py` (Blender, CPU): 16 original Catalan signs (invented names, ASCII; warm white/amber letters, few colours) in
+  `signs_out/`; shipped with `ship_signs_bcn.py` to `game/assets/world/kits/barcelona/` (`signs_catalog.json`), which also ships
+  the four rebuilt layouts. Sign rate per shop anchor 0.2 (Eixample) to 0.35, neon fill lights capped at 16 a track.
+- `tracks/build_layout.py`: `layout.edge_runs` (segment props chained along a kerb, skipped in front of first-row houses) and
+  `fixed_buildings[].apex` (a junction corner block centred on its s, stepped back from the building line until it clears the road;
+  a fixed block may now have no sign).
+- Eixample: the two chamfer buildings stand on the inside of the four right-angle junction turns (stepped back about 5-6 m,
+  so the corner reads as the octagonal xamfra plaza). Montjuic: 73 stone retaining wall segments on the open hill legs, a few palms.
+  Garraf and Sitges: the sea railing segment on a stone kerb replaces the Istanbul quay railing and jersey barriers, promenade
+  lamps, palms and benches; Sitges has three seafront hotels with invented names. All tracks: no cables over the street, no steam
+  vents, no rubbish heaps on the pavement (`barcelona_common.street_bcn`).
+- Not done: real limestone cliff geometry for Garraf (the road ground is still the terrain-follow band; only 4 walls fit between
+  the houses), marina boats/pontoons, a dedicated hotel building family (hotels reuse Eixample blocks).

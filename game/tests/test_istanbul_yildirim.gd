@@ -133,8 +133,11 @@ func test_track_data_matches_layout() -> void:
 func test_start_line_and_shato_sign_on_balkan() -> void:
 	var track: CityBuilder = await _load_track()
 	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
-	var line_s: float = float(l["racing"]["start_line"]["offset_m"])
-	check(absf(track.finish_offset_m - line_s) < 0.01, "finish_offset_m %.2f is not the layout's start line %.2f: laps would not start at the painted line" % [track.finish_offset_m, line_s])
+	# The layout's offset_m is centre-line metres; laps count racing-line metres. The tscn pinned the centre-line 1521.009 and laps
+	# ended 9.2 m past the painted line (test_finish_line): the builder now reads the line's progress from its position.
+	var lp: Array = l["racing"]["start_line"]["pos"]
+	var line_s: float = track.get_progress(Vector3(float(lp[0]), float(lp[1]), float(lp[2])))
+	check(absf(track.finish_offset_m - line_s) < 0.5, "finish_offset_m %.2f is not the painted start line at %.2f: laps would not start at the painted line" % [track.finish_offset_m, line_s])
 	var shato: Dictionary = {}
 	for d: Variant in l["instances"]:
 		if String((d as Dictionary)["asset"]) == "sign_shato":

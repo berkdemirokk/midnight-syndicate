@@ -124,6 +124,9 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 ## No distance fade: the stacks sit 100 to 300 m from the promenade, past the normal fade.
 @export var parked_car_count: int = 80  ## Arden Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
 const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
+## Low preset: the 7k-triangle LOD0 ends at 14 m and the 2.5k LOD1 at 45 m, the last car still at 150 m. Bogaz Low drew
+## 37.7k primitives of parked cars 10 s after GO and 50k at the start (draw_breakdown 2026-12-02), mostly LOD0 cars.
+const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 45.0, 150.0]
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
@@ -1464,11 +1467,12 @@ static func _arr(v: Vector3) -> Array:
 # --- parked cars ----------------------------------------------------------------------------
 
 func _parked_range(mmi: MultiMeshInstance3D, begin_m: float, end_m: float) -> void:
+	var fade: float = 0.0 if Settings.get_preset_id() == "low" else lod_fade_m  # Low: hard switches, a fade band draws both LODs
 	mmi.visibility_range_begin = begin_m
-	mmi.visibility_range_begin_margin = lod_fade_m if begin_m > 0.0 else 0.0
+	mmi.visibility_range_begin_margin = fade if begin_m > 0.0 else 0.0
 	mmi.visibility_range_end = end_m
-	mmi.visibility_range_end_margin = lod_fade_m
-	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	mmi.visibility_range_end_margin = fade
+	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if fade > 0.0 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -1566,9 +1570,10 @@ func _build_parked_cars(lap: float) -> void:
 		var bx: Array[Transform3D] = []
 		for xf3: Transform3D in (cells[key3]["body"] as Array):
 			bx.append(to_local * xf3)
+		var ends: Array[float] = PARKED_LOD_END_LOW_M if Settings.get_preset_id() == "low" else PARKED_LOD_END_M
 		for lod: int in lods.size():
-			var near_m: float = 0.0 if lod == 0 else PARKED_LOD_END_M[lod - 1]
-			var far_m: float = PARKED_LOD_END_M[lod]
+			var near_m: float = 0.0 if lod == 0 else ends[lod - 1]
+			var far_m: float = ends[lod]
 			var body := MultiMeshInstance3D.new()
 			body.name = "Parked_body_lod%d" % lod
 			body.multimesh = _multimesh_of(lods[lod]["body"], bx)

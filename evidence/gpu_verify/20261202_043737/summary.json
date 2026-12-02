@@ -1,0 +1,1109 @@
+{
+  "stamp": "20261202_043737",
+  "mode": "quick",
+  "commit": "9bf7657ea841702ec0be84f7756dca91176f7311",
+  "game_tree_dirty": false,
+  "godot": "C:\\Users\\berk\\tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+  "tracks": [
+    "city",
+    "maslak",
+    "bogaz",
+    "galata",
+    "yildirim",
+    "dolapdere",
+    "taksim",
+    "nisantasi"
+  ],
+  "presets": [
+    "low",
+    "high"
+  ],
+  "tods": [
+    "day",
+    "night"
+  ],
+  "runs": 1,
+  "budget": {
+    "low": {
+      "primitives": 230000,
+      "draws": 230
+    },
+    "high": {
+      "primitives": 450000,
+      "draws": 500
+    }
+  },
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "lod_gate": "PASS",
+  "tod": [
+    {
+      "track": "city",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 190904,
+      "draw_calls": 209,
+      "frame_ms_avg": 2.988,
+      "frame_ms_p95": 4.558,
+      "frame_ms_p99": 4.899,
+      "video_mem_mb": 406.415
+    },
+    {
+      "track": "city",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 168410,
+      "draw_calls": 208,
+      "frame_ms_avg": 3.435,
+      "frame_ms_p95": 4.448,
+      "frame_ms_p99": 4.683,
+      "video_mem_mb": 403.945
+    },
+    {
+      "track": "maslak",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 156045,
+      "draw_calls": 183,
+      "frame_ms_avg": 3.638,
+      "frame_ms_p95": 5.027,
+      "frame_ms_p99": 5.407,
+      "video_mem_mb": 438.386
+    },
+    {
+      "track": "maslak",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 154229,
+      "draw_calls": 183,
+      "frame_ms_avg": 2.253,
+      "frame_ms_p95": 2.942,
+      "frame_ms_p99": 3.102,
+      "video_mem_mb": 434.587
+    },
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 242647,
+      "draw_calls": 242,
+      "frame_ms_avg": 3.627,
+      "frame_ms_p95": 4.942,
+      "frame_ms_p99": 5.045,
+      "video_mem_mb": 457.539
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 243095,
+      "draw_calls": 246,
+      "frame_ms_avg": 3.301,
+      "frame_ms_p95": 4.832,
+      "frame_ms_p99": 5.013,
+      "video_mem_mb": 453.806
+    },
+    {
+      "track": "galata",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 198911,
+      "draw_calls": 219,
+      "frame_ms_avg": 3.673,
+      "frame_ms_p95": 4.893,
+      "frame_ms_p99": 5.024,
+      "video_mem_mb": 472.956
+    },
+    {
+      "track": "galata",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 197569,
+      "draw_calls": 219,
+      "frame_ms_avg": 2.812,
+      "frame_ms_p95": 4.658,
+      "frame_ms_p99": 4.946,
+      "video_mem_mb": 469.164
+    },
+    {
+      "track": "yildirim",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 156677,
+      "draw_calls": 194,
+      "frame_ms_avg": 2.237,
+      "frame_ms_p95": 3.082,
+      "frame_ms_p99": 3.277,
+      "video_mem_mb": 533.277
+    },
+    {
+      "track": "yildirim",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 155146,
+      "draw_calls": 201,
+      "frame_ms_avg": 3.967,
+      "frame_ms_p95": 6.087,
+      "frame_ms_p99": 6.203,
+      "video_mem_mb": 529.453
+    },
+    {
+      "track": "dolapdere",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 154454,
+      "draw_calls": 218,
+      "frame_ms_avg": 2.967,
+      "frame_ms_p95": 5.259,
+      "frame_ms_p99": 5.454,
+      "video_mem_mb": 595.803
+    },
+    {
+      "track": "dolapdere",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 151024,
+      "draw_calls": 217,
+      "frame_ms_avg": 3.787,
+      "frame_ms_p95": 5.108,
+      "frame_ms_p99": 5.314,
+      "video_mem_mb": 591.963
+    },
+    {
+      "track": "taksim",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 153873,
+      "draw_calls": 229,
+      "frame_ms_avg": 3.143,
+      "frame_ms_p95": 6.042,
+      "frame_ms_p99": 6.518,
+      "video_mem_mb": 679.702
+    },
+    {
+      "track": "taksim",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 151119,
+      "draw_calls": 228,
+      "frame_ms_avg": 3.832,
+      "frame_ms_p95": 5.622,
+      "frame_ms_p99": 5.826,
+      "video_mem_mb": 675.878
+    },
+    {
+      "track": "nisantasi",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 149115,
+      "draw_calls": 170,
+      "frame_ms_avg": 2.048,
+      "frame_ms_p95": 2.74,
+      "frame_ms_p99": 2.85,
+      "video_mem_mb": 749.6
+    },
+    {
+      "track": "nisantasi",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 147483,
+      "draw_calls": 171,
+      "frame_ms_avg": 2.082,
+      "frame_ms_p95": 2.848,
+      "frame_ms_p99": 3.125,
+      "video_mem_mb": 745.801
+    },
+    {
+      "track": "city",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 304244,
+      "draw_calls": 363,
+      "frame_ms_avg": 2.697,
+      "frame_ms_p95": 3.333,
+      "frame_ms_p99": 3.77,
+      "video_mem_mb": 812.862
+    },
+    {
+      "track": "city",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 330378,
+      "draw_calls": 401,
+      "frame_ms_avg": 2.911,
+      "frame_ms_p95": 3.689,
+      "frame_ms_p99": 4.152,
+      "video_mem_mb": 819.052
+    },
+    {
+      "track": "maslak",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 231147,
+      "draw_calls": 277,
+      "frame_ms_avg": 2.666,
+      "frame_ms_p95": 3.409,
+      "frame_ms_p99": 3.92,
+      "video_mem_mb": 849.643
+    },
+    {
+      "track": "maslak",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 247598,
+      "draw_calls": 268,
+      "frame_ms_avg": 2.825,
+      "frame_ms_p95": 3.487,
+      "frame_ms_p99": 3.948,
+      "video_mem_mb": 851.004
+    },
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 390017,
+      "draw_calls": 320,
+      "frame_ms_avg": 2.796,
+      "frame_ms_p95": 3.55,
+      "frame_ms_p99": 3.732,
+      "video_mem_mb": 877.004
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 413685,
+      "draw_calls": 366,
+      "frame_ms_avg": 2.994,
+      "frame_ms_p95": 3.744,
+      "frame_ms_p99": 4.703,
+      "video_mem_mb": 878.492
+    },
+    {
+      "track": "galata",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 338292,
+      "draw_calls": 375,
+      "frame_ms_avg": 2.736,
+      "frame_ms_p95": 3.399,
+      "frame_ms_p99": 3.845,
+      "video_mem_mb": 905.806
+    },
+    {
+      "track": "galata",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 407977,
+      "draw_calls": 435,
+      "frame_ms_avg": 2.918,
+      "frame_ms_p95": 3.722,
+      "frame_ms_p99": 4.249,
+      "video_mem_mb": 907.273
+    },
+    {
+      "track": "yildirim",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 346119,
+      "draw_calls": 313,
+      "frame_ms_avg": 2.733,
+      "frame_ms_p95": 3.469,
+      "frame_ms_p99": 3.684,
+      "video_mem_mb": 943.204
+    },
+    {
+      "track": "yildirim",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 301542,
+      "draw_calls": 363,
+      "frame_ms_avg": 2.913,
+      "frame_ms_p95": 3.696,
+      "frame_ms_p99": 3.973,
+      "video_mem_mb": 944.54
+    },
+    {
+      "track": "dolapdere",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 302681,
+      "draw_calls": 316,
+      "frame_ms_avg": 2.853,
+      "frame_ms_p95": 3.586,
+      "frame_ms_p99": 3.715,
+      "video_mem_mb": 1005.722
+    },
+    {
+      "track": "dolapdere",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 297417,
+      "draw_calls": 383,
+      "frame_ms_avg": 3.207,
+      "frame_ms_p95": 4.118,
+      "frame_ms_p99": 4.301,
+      "video_mem_mb": 1007.042
+    },
+    {
+      "track": "taksim",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 303814,
+      "draw_calls": 332,
+      "frame_ms_avg": 2.906,
+      "frame_ms_p95": 3.614,
+      "frame_ms_p99": 3.985,
+      "video_mem_mb": 1089.618
+    },
+    {
+      "track": "taksim",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 281584,
+      "draw_calls": 368,
+      "frame_ms_avg": 3.098,
+      "frame_ms_p95": 3.818,
+      "frame_ms_p99": 4.065,
+      "video_mem_mb": 1090.954
+    },
+    {
+      "track": "nisantasi",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 334292,
+      "draw_calls": 280,
+      "frame_ms_avg": 2.714,
+      "frame_ms_p95": 3.406,
+      "frame_ms_p99": 3.6,
+      "video_mem_mb": 1159.51
+    },
+    {
+      "track": "nisantasi",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 323057,
+      "draw_calls": 354,
+      "frame_ms_avg": 2.995,
+      "frame_ms_p95": 3.791,
+      "frame_ms_p99": 4.324,
+      "video_mem_mb": 1160.873
+    }
+  ],
+  "launch": [
+    {
+      "track": "city",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 190348,
+      "peak_visible": 172730,
+      "peak_at_s": 0.55,
+      "peak_draws": 220,
+      "peak_cars": "@RigidBody3D@402 44.6m L2, @RigidBody3D@425 36.5m L2, @RigidBody3D@448 28.8m L2, @RigidBody3D@471 20.5m L2, @RigidBody3D@494 12.9m L2, @RigidBody3D@517 4.4m L0"
+    },
+    {
+      "track": "maslak",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 180631,
+      "peak_visible": 162803,
+      "peak_at_s": 1.03,
+      "peak_draws": 194,
+      "peak_cars": "@RigidBody3D@325 45.3m L2, @RigidBody3D@348 37.3m L2, @RigidBody3D@371 29.7m L2, @RigidBody3D@394 21.1m L2, @RigidBody3D@417 13.5m L2, @RigidBody3D@440 4.5m L0"
+    },
+    {
+      "track": "bogaz",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 284358,
+      "peak_visible": 266670,
+      "peak_at_s": 3.0,
+      "peak_draws": 288,
+      "peak_cars": "@RigidBody3D@149 49.6m L2, @RigidBody3D@172 49.0m L2, @RigidBody3D@195 42.8m L2, @RigidBody3D@218 27.0m L2, @RigidBody3D@241 16.0m L2, @RigidBody3D@264 4.8m L0"
+    },
+    {
+      "track": "galata",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 200960,
+      "peak_visible": 185438,
+      "peak_at_s": 5.21,
+      "peak_draws": 156,
+      "peak_cars": "@RigidBody3D@119 35.8m L2, @RigidBody3D@142 46.7m L2, @RigidBody3D@165 19.2m L2, @RigidBody3D@188 28.7m L2, @RigidBody3D@211 4.4m L1, @RigidBody3D@234 5.2m L0"
+    },
+    {
+      "track": "yildirim",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 176895,
+      "peak_visible": 162023,
+      "peak_at_s": 8.0,
+      "peak_draws": 123,
+      "peak_cars": "@RigidBody3D@57 19.4m L2, @RigidBody3D@80 24.4m L2, @RigidBody3D@103 9.5m L1, @RigidBody3D@126 13.7m L2, @RigidBody3D@149 3.4m L1, @RigidBody3D@172 4.5m L0"
+    },
+    {
+      "track": "dolapdere",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 167105,
+      "peak_visible": 147863,
+      "peak_at_s": 7.89,
+      "peak_draws": 239,
+      "peak_cars": "@RigidBody3D@40 58.6m L2, @RigidBody3D@63 48.7m L2, @RigidBody3D@86 36.7m L2, @RigidBody3D@109 25.3m L2, @RigidBody3D@132 13.2m L2, @RigidBody3D@155 4.4m L0"
+    },
+    {
+      "track": "taksim",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 174377,
+      "peak_visible": 157505,
+      "peak_at_s": 3.3,
+      "peak_draws": 246,
+      "peak_cars": "@RigidBody3D@40 60.0m L2, @RigidBody3D@63 48.1m L2, @RigidBody3D@86 36.4m L2, @RigidBody3D@109 25.7m L2, @RigidBody3D@132 15.3m L2, @RigidBody3D@155 4.7m L0"
+    },
+    {
+      "track": "nisantasi",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 158009,
+      "peak_visible": 144813,
+      "peak_at_s": 1.04,
+      "peak_draws": 210,
+      "peak_cars": "@RigidBody3D@40 45.4m L2, @RigidBody3D@63 37.5m L2, @RigidBody3D@86 29.3m L2, @RigidBody3D@109 21.2m L2, @RigidBody3D@132 13.5m L2, @RigidBody3D@155 4.6m L0"
+    },
+    {
+      "track": "city",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 396526,
+      "peak_visible": 291647,
+      "peak_at_s": 2.0,
+      "peak_draws": 300,
+      "peak_cars": "@RigidBody3D@402 48.1m L2, @RigidBody3D@427 39.0m L2, @RigidBody3D@452 30.7m L2, @RigidBody3D@477 21.8m L12, @RigidBody3D@502 13.7m L1, @RigidBody3D@527 4.6m L0"
+    },
+    {
+      "track": "maslak",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 365773,
+      "peak_visible": 278705,
+      "peak_at_s": 1.05,
+      "peak_draws": 235,
+      "peak_cars": "@RigidBody3D@325 45.3m L2, @RigidBody3D@350 37.3m L2, @RigidBody3D@375 29.7m L2, @RigidBody3D@400 21.1m L12, @RigidBody3D@425 13.5m L1, @RigidBody3D@450 4.6m L0"
+    },
+    {
+      "track": "bogaz",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 526095,
+      "peak_visible": 437842,
+      "peak_at_s": 1.56,
+      "peak_draws": 345,
+      "peak_cars": "@RigidBody3D@149 44.1m L2, @RigidBody3D@174 38.9m L2, @RigidBody3D@199 31.6m L2, @RigidBody3D@224 22.0m L2, @RigidBody3D@249 13.7m L1, @RigidBody3D@274 4.6m L0"
+    },
+    {
+      "track": "galata",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 466755,
+      "peak_visible": 343006,
+      "peak_at_s": 5.6,
+      "peak_draws": 251,
+      "peak_cars": "@RigidBody3D@119 35.2m L2, @RigidBody3D@144 45.1m L2, @RigidBody3D@169 18.8m L1, @RigidBody3D@194 27.7m L2, @RigidBody3D@219 4.5m L0, @RigidBody3D@244 5.0m L0"
+    },
+    {
+      "track": "yildirim",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 469634,
+      "peak_visible": 363211,
+      "peak_at_s": 7.26,
+      "peak_draws": 156,
+      "peak_cars": "@RigidBody3D@57 21.2m L12, @RigidBody3D@82 24.4m L2, @RigidBody3D@107 13.1m L1, @RigidBody3D@132 16.2m L1, @RigidBody3D@157 5.1m L0, @RigidBody3D@182 4.1m L0"
+    },
+    {
+      "track": "dolapdere",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 370218,
+      "peak_visible": 285411,
+      "peak_at_s": 1.51,
+      "peak_draws": 308,
+      "peak_cars": "@RigidBody3D@40 44.0m L2, @RigidBody3D@65 38.5m L2, @RigidBody3D@90 28.1m L2, @RigidBody3D@115 22.1m L2, @RigidBody3D@140 12.1m L1, @RigidBody3D@165 4.6m L0"
+    },
+    {
+      "track": "taksim",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 400753,
+      "peak_visible": 313638,
+      "peak_at_s": 0.85,
+      "peak_draws": 335,
+      "peak_cars": "@RigidBody3D@40 45.2m L2, @RigidBody3D@65 37.2m L2, @RigidBody3D@90 29.1m L2, @RigidBody3D@115 21.0m L12, @RigidBody3D@140 13.3m L1, @RigidBody3D@165 4.5m L0"
+    },
+    {
+      "track": "nisantasi",
+      "preset": "high",
+      "run": 1,
+      "exit": 1,
+      "peak_total": 374025,
+      "peak_visible": 291953,
+      "peak_at_s": 1.11,
+      "peak_draws": 289,
+      "peak_cars": "@RigidBody3D@40 45.6m L2, @RigidBody3D@65 37.6m L2, @RigidBody3D@90 29.5m L2, @RigidBody3D@115 21.3m L12, @RigidBody3D@140 13.6m L1, @RigidBody3D@165 4.6m L0"
+    }
+  ],
+  "garage": [
+    {
+      "preset": "low",
+      "exit": 0,
+      "files": 13
+    },
+    {
+      "preset": "high",
+      "exit": 0,
+      "files": 13
+    }
+  ],
+  "barcelona_runs": [
+    {
+      "preset": "low",
+      "tod": "night",
+      "exit": 0
+    },
+    {
+      "preset": "high",
+      "tod": "night",
+      "exit": 0
+    }
+  ],
+  "barcelona": [
+    {
+      "name": "bcn_eixample_night_gameplay",
+      "preset": "high",
+      "primitives": 279651,
+      "draw_calls": 279,
+      "frame_ms_avg": 2.255,
+      "frame_ms_p99": 3.067
+    },
+    {
+      "name": "bcn_eixample_night_gameplay_low",
+      "preset": "low",
+      "primitives": 171399,
+      "draw_calls": 159,
+      "frame_ms_avg": 2.975,
+      "frame_ms_p99": 4.169
+    },
+    {
+      "name": "bcn_eixample_night_grid",
+      "preset": "high",
+      "primitives": 304749,
+      "draw_calls": 229,
+      "frame_ms_avg": 1.779,
+      "frame_ms_p99": 2.983
+    },
+    {
+      "name": "bcn_eixample_night_grid_low",
+      "preset": "low",
+      "primitives": 163910,
+      "draw_calls": 136,
+      "frame_ms_avg": 1.053,
+      "frame_ms_p99": 1.401
+    },
+    {
+      "name": "bcn_eixample_night_line25",
+      "preset": "high",
+      "primitives": 98719,
+      "draw_calls": 120,
+      "frame_ms_avg": 1.492,
+      "frame_ms_p99": 2.728
+    },
+    {
+      "name": "bcn_eixample_night_line25_low",
+      "preset": "low",
+      "primitives": 67491,
+      "draw_calls": 82,
+      "frame_ms_avg": 1.053,
+      "frame_ms_p99": 1.34
+    },
+    {
+      "name": "bcn_eixample_night_line50",
+      "preset": "high",
+      "primitives": 101822,
+      "draw_calls": 133,
+      "frame_ms_avg": 1.389,
+      "frame_ms_p99": 2.294
+    },
+    {
+      "name": "bcn_eixample_night_line50_low",
+      "preset": "low",
+      "primitives": 63120,
+      "draw_calls": 61,
+      "frame_ms_avg": 0.982,
+      "frame_ms_p99": 1.508
+    },
+    {
+      "name": "bcn_eixample_night_line75",
+      "preset": "high",
+      "primitives": 98082,
+      "draw_calls": 148,
+      "frame_ms_avg": 1.415,
+      "frame_ms_p99": 1.824
+    },
+    {
+      "name": "bcn_eixample_night_line75_low",
+      "preset": "low",
+      "primitives": 69566,
+      "draw_calls": 100,
+      "frame_ms_avg": 1.034,
+      "frame_ms_p99": 1.496
+    },
+    {
+      "name": "bcn_eixample_night_street",
+      "preset": "high",
+      "primitives": 187370,
+      "draw_calls": 192,
+      "frame_ms_avg": 1.559,
+      "frame_ms_p99": 2.245
+    },
+    {
+      "name": "bcn_eixample_night_street_low",
+      "preset": "low",
+      "primitives": 103718,
+      "draw_calls": 113,
+      "frame_ms_avg": 1.08,
+      "frame_ms_p99": 1.336
+    },
+    {
+      "name": "bcn_garraf_night_gameplay",
+      "preset": "high",
+      "primitives": 310269,
+      "draw_calls": 241,
+      "frame_ms_avg": 2.307,
+      "frame_ms_p99": 3.1
+    },
+    {
+      "name": "bcn_garraf_night_gameplay_low",
+      "preset": "low",
+      "primitives": 161431,
+      "draw_calls": 151,
+      "frame_ms_avg": 2.349,
+      "frame_ms_p99": 3.665
+    },
+    {
+      "name": "bcn_garraf_night_grid",
+      "preset": "high",
+      "primitives": 313475,
+      "draw_calls": 197,
+      "frame_ms_avg": 1.575,
+      "frame_ms_p99": 2.847
+    },
+    {
+      "name": "bcn_garraf_night_grid_low",
+      "preset": "low",
+      "primitives": 150512,
+      "draw_calls": 111,
+      "frame_ms_avg": 1.039,
+      "frame_ms_p99": 1.366
+    },
+    {
+      "name": "bcn_garraf_night_line25",
+      "preset": "high",
+      "primitives": 114050,
+      "draw_calls": 140,
+      "frame_ms_avg": 1.319,
+      "frame_ms_p99": 1.877
+    },
+    {
+      "name": "bcn_garraf_night_line25_low",
+      "preset": "low",
+      "primitives": 72372,
+      "draw_calls": 89,
+      "frame_ms_avg": 1.025,
+      "frame_ms_p99": 1.329
+    },
+    {
+      "name": "bcn_garraf_night_line50",
+      "preset": "high",
+      "primitives": 66139,
+      "draw_calls": 119,
+      "frame_ms_avg": 1.247,
+      "frame_ms_p99": 1.917
+    },
+    {
+      "name": "bcn_garraf_night_line50_low",
+      "preset": "low",
+      "primitives": 43631,
+      "draw_calls": 60,
+      "frame_ms_avg": 1.045,
+      "frame_ms_p99": 1.469
+    },
+    {
+      "name": "bcn_garraf_night_line75",
+      "preset": "high",
+      "primitives": 68629,
+      "draw_calls": 132,
+      "frame_ms_avg": 1.275,
+      "frame_ms_p99": 1.641
+    },
+    {
+      "name": "bcn_garraf_night_line75_low",
+      "preset": "low",
+      "primitives": 40914,
+      "draw_calls": 69,
+      "frame_ms_avg": 1.034,
+      "frame_ms_p99": 1.4
+    },
+    {
+      "name": "bcn_garraf_night_street",
+      "preset": "high",
+      "primitives": 182468,
+      "draw_calls": 163,
+      "frame_ms_avg": 1.424,
+      "frame_ms_p99": 1.766
+    },
+    {
+      "name": "bcn_garraf_night_street_low",
+      "preset": "low",
+      "primitives": 85132,
+      "draw_calls": 94,
+      "frame_ms_avg": 1.017,
+      "frame_ms_p99": 1.434
+    },
+    {
+      "name": "bcn_montjuic_night_gameplay",
+      "preset": "high",
+      "primitives": 268950,
+      "draw_calls": 248,
+      "frame_ms_avg": 2.339,
+      "frame_ms_p99": 2.915
+    },
+    {
+      "name": "bcn_montjuic_night_gameplay_low",
+      "preset": "low",
+      "primitives": 148492,
+      "draw_calls": 149,
+      "frame_ms_avg": 3.074,
+      "frame_ms_p99": 3.945
+    },
+    {
+      "name": "bcn_montjuic_night_grid",
+      "preset": "high",
+      "primitives": 260401,
+      "draw_calls": 204,
+      "frame_ms_avg": 1.657,
+      "frame_ms_p99": 3.013
+    },
+    {
+      "name": "bcn_montjuic_night_grid_low",
+      "preset": "low",
+      "primitives": 134136,
+      "draw_calls": 96,
+      "frame_ms_avg": 1.096,
+      "frame_ms_p99": 1.765
+    },
+    {
+      "name": "bcn_montjuic_night_line25",
+      "preset": "high",
+      "primitives": 73025,
+      "draw_calls": 71,
+      "frame_ms_avg": 1.224,
+      "frame_ms_p99": 1.719
+    },
+    {
+      "name": "bcn_montjuic_night_line25_low",
+      "preset": "low",
+      "primitives": 50146,
+      "draw_calls": 45,
+      "frame_ms_avg": 0.984,
+      "frame_ms_p99": 1.305
+    },
+    {
+      "name": "bcn_montjuic_night_line50",
+      "preset": "high",
+      "primitives": 64193,
+      "draw_calls": 99,
+      "frame_ms_avg": 1.173,
+      "frame_ms_p99": 1.8
+    },
+    {
+      "name": "bcn_montjuic_night_line50_low",
+      "preset": "low",
+      "primitives": 36937,
+      "draw_calls": 46,
+      "frame_ms_avg": 0.966,
+      "frame_ms_p99": 1.4
+    },
+    {
+      "name": "bcn_montjuic_night_line75",
+      "preset": "high",
+      "primitives": 97947,
+      "draw_calls": 143,
+      "frame_ms_avg": 1.301,
+      "frame_ms_p99": 1.705
+    },
+    {
+      "name": "bcn_montjuic_night_line75_low",
+      "preset": "low",
+      "primitives": 65204,
+      "draw_calls": 78,
+      "frame_ms_avg": 1.039,
+      "frame_ms_p99": 1.6
+    },
+    {
+      "name": "bcn_montjuic_night_street",
+      "preset": "high",
+      "primitives": 135733,
+      "draw_calls": 155,
+      "frame_ms_avg": 1.434,
+      "frame_ms_p99": 1.831
+    },
+    {
+      "name": "bcn_montjuic_night_street_low",
+      "preset": "low",
+      "primitives": 68253,
+      "draw_calls": 66,
+      "frame_ms_avg": 1.011,
+      "frame_ms_p99": 1.388
+    },
+    {
+      "name": "bcn_sitges_night_gameplay",
+      "preset": "high",
+      "primitives": 414388,
+      "draw_calls": 264,
+      "frame_ms_avg": 2.403,
+      "frame_ms_p99": 3.398
+    },
+    {
+      "name": "bcn_sitges_night_gameplay_low",
+      "preset": "low",
+      "primitives": 161245,
+      "draw_calls": 137,
+      "frame_ms_avg": 2.514,
+      "frame_ms_p99": 3.74
+    },
+    {
+      "name": "bcn_sitges_night_grid",
+      "preset": "high",
+      "primitives": 247483,
+      "draw_calls": 186,
+      "frame_ms_avg": 1.67,
+      "frame_ms_p99": 3.088
+    },
+    {
+      "name": "bcn_sitges_night_grid_low",
+      "preset": "low",
+      "primitives": 106560,
+      "draw_calls": 86,
+      "frame_ms_avg": 0.972,
+      "frame_ms_p99": 1.285
+    },
+    {
+      "name": "bcn_sitges_night_line25",
+      "preset": "high",
+      "primitives": 91879,
+      "draw_calls": 140,
+      "frame_ms_avg": 1.351,
+      "frame_ms_p99": 1.674
+    },
+    {
+      "name": "bcn_sitges_night_line25_low",
+      "preset": "low",
+      "primitives": 54338,
+      "draw_calls": 79,
+      "frame_ms_avg": 1.036,
+      "frame_ms_p99": 1.441
+    },
+    {
+      "name": "bcn_sitges_night_line50",
+      "preset": "high",
+      "primitives": 52215,
+      "draw_calls": 83,
+      "frame_ms_avg": 1.172,
+      "frame_ms_p99": 1.588
+    },
+    {
+      "name": "bcn_sitges_night_line50_low",
+      "preset": "low",
+      "primitives": 22801,
+      "draw_calls": 45,
+      "frame_ms_avg": 0.997,
+      "frame_ms_p99": 1.599
+    },
+    {
+      "name": "bcn_sitges_night_line75",
+      "preset": "high",
+      "primitives": 140232,
+      "draw_calls": 178,
+      "frame_ms_avg": 1.273,
+      "frame_ms_p99": 1.684
+    },
+    {
+      "name": "bcn_sitges_night_line75_low",
+      "preset": "low",
+      "primitives": 73510,
+      "draw_calls": 124,
+      "frame_ms_avg": 0.929,
+      "frame_ms_p99": 1.225
+    },
+    {
+      "name": "bcn_sitges_night_street",
+      "preset": "high",
+      "primitives": 152496,
+      "draw_calls": 145,
+      "frame_ms_avg": 1.474,
+      "frame_ms_p99": 1.855
+    },
+    {
+      "name": "bcn_sitges_night_street_low",
+      "preset": "low",
+      "primitives": 65103,
+      "draw_calls": 64,
+      "frame_ms_avg": 1.012,
+      "frame_ms_p99": 1.172
+    }
+  ],
+  "sheets": [
+    "sheet_tracks_low.jpg",
+    "sheet_garage_low.jpg",
+    "sheet_tracks_high.jpg",
+    "sheet_garage_high.jpg",
+    "before_after_bcn_eixample_night_gameplay.jpg",
+    "before_after_bcn_eixample_night_gameplay_low.jpg",
+    "before_after_bcn_eixample_night_grid.jpg",
+    "before_after_bcn_eixample_night_grid_low.jpg",
+    "before_after_bcn_eixample_night_line25.jpg",
+    "before_after_bcn_eixample_night_line25_low.jpg",
+    "before_after_bcn_eixample_night_line50.jpg",
+    "before_after_bcn_eixample_night_line50_low.jpg",
+    "before_after_bcn_eixample_night_line75.jpg",
+    "before_after_bcn_eixample_night_line75_low.jpg",
+    "before_after_bcn_eixample_night_street.jpg",
+    "before_after_bcn_eixample_night_street_low.jpg",
+    "before_after_bcn_garraf_night_gameplay.jpg",
+    "before_after_bcn_garraf_night_gameplay_low.jpg",
+    "before_after_bcn_garraf_night_grid.jpg",
+    "before_after_bcn_garraf_night_grid_low.jpg",
+    "before_after_bcn_garraf_night_line25.jpg",
+    "before_after_bcn_garraf_night_line25_low.jpg",
+    "before_after_bcn_garraf_night_line50.jpg",
+    "before_after_bcn_garraf_night_line50_low.jpg",
+    "before_after_bcn_garraf_night_line75.jpg",
+    "before_after_bcn_garraf_night_line75_low.jpg",
+    "before_after_bcn_garraf_night_street.jpg",
+    "before_after_bcn_garraf_night_street_low.jpg",
+    "before_after_bcn_montjuic_night_gameplay.jpg",
+    "before_after_bcn_montjuic_night_gameplay_low.jpg",
+    "before_after_bcn_montjuic_night_grid.jpg",
+    "before_after_bcn_montjuic_night_grid_low.jpg",
+    "before_after_bcn_montjuic_night_line25.jpg",
+    "before_after_bcn_montjuic_night_line25_low.jpg",
+    "before_after_bcn_montjuic_night_line50.jpg",
+    "before_after_bcn_montjuic_night_line50_low.jpg",
+    "before_after_bcn_montjuic_night_line75.jpg",
+    "before_after_bcn_montjuic_night_line75_low.jpg",
+    "before_after_bcn_montjuic_night_street.jpg",
+    "before_after_bcn_montjuic_night_street_low.jpg",
+    "before_after_bcn_sitges_night_gameplay.jpg",
+    "before_after_bcn_sitges_night_gameplay_low.jpg",
+    "before_after_bcn_sitges_night_grid.jpg",
+    "before_after_bcn_sitges_night_grid_low.jpg",
+    "before_after_bcn_sitges_night_line25.jpg",
+    "before_after_bcn_sitges_night_line25_low.jpg",
+    "before_after_bcn_sitges_night_line50.jpg",
+    "before_after_bcn_sitges_night_line50_low.jpg",
+    "before_after_bcn_sitges_night_line75.jpg",
+    "before_after_bcn_sitges_night_line75_low.jpg",
+    "before_after_bcn_sitges_night_street.jpg",
+    "before_after_bcn_sitges_night_street_low.jpg",
+    "before_after_bogaz_day.jpg",
+    "before_after_bogaz_day_low.jpg",
+    "before_after_bogaz_night.jpg",
+    "before_after_bogaz_night_low.jpg",
+    "before_after_city_day.jpg",
+    "before_after_city_day_low.jpg",
+    "before_after_city_night.jpg",
+    "before_after_city_night_low.jpg",
+    "before_after_dolapdere_day.jpg",
+    "before_after_dolapdere_day_low.jpg",
+    "before_after_dolapdere_night.jpg",
+    "before_after_dolapdere_night_low.jpg",
+    "before_after_galata_day.jpg",
+    "before_after_galata_day_low.jpg",
+    "before_after_galata_night.jpg",
+    "before_after_galata_night_low.jpg",
+    "before_after_maslak_day.jpg",
+    "before_after_maslak_day_low.jpg",
+    "before_after_maslak_night.jpg",
+    "before_after_maslak_night_low.jpg",
+    "before_after_nisantasi_day.jpg",
+    "before_after_nisantasi_day_low.jpg",
+    "before_after_nisantasi_night.jpg",
+    "before_after_nisantasi_night_low.jpg",
+    "before_after_taksim_day.jpg",
+    "before_after_taksim_day_low.jpg",
+    "before_after_taksim_night.jpg",
+    "before_after_taksim_night_low.jpg",
+    "before_after_yildirim_day.jpg",
+    "before_after_yildirim_day_low.jpg",
+    "before_after_yildirim_night.jpg",
+    "before_after_yildirim_night_low.jpg"
+  ],
+  "defects": [
+    "bogaz launch run 1 low: 284358 primitives / 288 draws (125 % of budget)",
+    "bogaz launch run 1 high: 526095 primitives / 345 draws (117 % of budget)",
+    "taksim launch run 1 low: 174377 primitives / 246 draws (107 % of budget)",
+    "bogaz night low: 243095 primitives / 246 draws (107 % of budget)",
+    "bogaz day low: 242647 primitives / 242 draws (105 % of budget)",
+    "yildirim launch run 1 high: 469634 primitives / 156 draws (104 % of budget)",
+    "dolapdere launch run 1 low: 167105 primitives / 239 draws (104 % of budget)",
+    "galata launch run 1 high: 466755 primitives / 251 draws (104 % of budget)"
+  ],
+  "fails": 8
+}

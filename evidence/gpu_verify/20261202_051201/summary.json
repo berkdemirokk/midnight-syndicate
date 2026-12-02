@@ -1,0 +1,268 @@
+{
+  "stamp": "20261202_051201",
+  "mode": "quick",
+  "commit": "e467d438a81008682bfe9f64df8f83ef3fa29d68",
+  "game_tree_dirty": false,
+  "godot": "C:\\Users\\berk\\tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+  "tracks": [
+    "taksim",
+    "nisantasi",
+    "bogaz",
+    "dolapdere"
+  ],
+  "presets": [
+    "low",
+    "high"
+  ],
+  "tods": [
+    "day",
+    "night"
+  ],
+  "runs": 1,
+  "budget": {
+    "low": {
+      "primitives": 230000,
+      "draws": 230
+    },
+    "high": {
+      "primitives": 450000,
+      "draws": 500
+    }
+  },
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "lod_gate": "PASS",
+  "tod": [
+    {
+      "track": "taksim",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 152366,
+      "draw_calls": 226,
+      "frame_ms_avg": 2.235,
+      "frame_ms_p95": 3.071,
+      "frame_ms_p99": 3.25,
+      "video_mem_mb": 395.988
+    },
+    {
+      "track": "taksim",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 149504,
+      "draw_calls": 223,
+      "frame_ms_avg": 2.211,
+      "frame_ms_p95": 2.909,
+      "frame_ms_p99": 3.082,
+      "video_mem_mb": 393.499
+    },
+    {
+      "track": "nisantasi",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 150477,
+      "draw_calls": 172,
+      "frame_ms_avg": 2.329,
+      "frame_ms_p95": 4.937,
+      "frame_ms_p99": 5.804,
+      "video_mem_mb": 467.588
+    },
+    {
+      "track": "nisantasi",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 147237,
+      "draw_calls": 171,
+      "frame_ms_avg": 2.73,
+      "frame_ms_p95": 5.745,
+      "frame_ms_p99": 6.089,
+      "video_mem_mb": 463.789
+    },
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 242695,
+      "draw_calls": 242,
+      "frame_ms_avg": 3.759,
+      "frame_ms_p95": 4.73,
+      "frame_ms_p99": 32.067,
+      "video_mem_mb": 558.266
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 243095,
+      "draw_calls": 246,
+      "frame_ms_avg": 3.424,
+      "frame_ms_p95": 4.696,
+      "frame_ms_p99": 4.892,
+      "video_mem_mb": 554.533
+    },
+    {
+      "track": "dolapdere",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 154454,
+      "draw_calls": 218,
+      "frame_ms_avg": 2.526,
+      "frame_ms_p95": 4.202,
+      "frame_ms_p99": 5.039,
+      "video_mem_mb": 627.347
+    },
+    {
+      "track": "dolapdere",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 151024,
+      "draw_calls": 217,
+      "frame_ms_avg": 3.625,
+      "frame_ms_p95": 5.19,
+      "frame_ms_p99": 5.487,
+      "video_mem_mb": 623.507
+    },
+    {
+      "track": "taksim",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 291169,
+      "draw_calls": 332,
+      "frame_ms_avg": 2.759,
+      "frame_ms_p95": 3.443,
+      "frame_ms_p99": 4.1,
+      "video_mem_mb": 803.743
+    },
+    {
+      "track": "taksim",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 279742,
+      "draw_calls": 373,
+      "frame_ms_avg": 3.208,
+      "frame_ms_p95": 4.102,
+      "frame_ms_p99": 5.148,
+      "video_mem_mb": 809.914
+    },
+    {
+      "track": "nisantasi",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 334194,
+      "draw_calls": 282,
+      "frame_ms_avg": 2.634,
+      "frame_ms_p95": 3.39,
+      "frame_ms_p99": 3.535,
+      "video_mem_mb": 878.837
+    },
+    {
+      "track": "nisantasi",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 322592,
+      "draw_calls": 354,
+      "frame_ms_avg": 2.91,
+      "frame_ms_p95": 3.668,
+      "frame_ms_p99": 3.865,
+      "video_mem_mb": 880.2
+    },
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 389969,
+      "draw_calls": 320,
+      "frame_ms_avg": 2.743,
+      "frame_ms_p95": 3.505,
+      "frame_ms_p99": 3.826,
+      "video_mem_mb": 977.731
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 414119,
+      "draw_calls": 365,
+      "frame_ms_avg": 2.955,
+      "frame_ms_p95": 3.707,
+      "frame_ms_p99": 4.033,
+      "video_mem_mb": 979.219
+    },
+    {
+      "track": "dolapdere",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 302681,
+      "draw_calls": 316,
+      "frame_ms_avg": 2.86,
+      "frame_ms_p95": 3.537,
+      "frame_ms_p99": 3.855,
+      "video_mem_mb": 1038.776
+    },
+    {
+      "track": "dolapdere",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 287633,
+      "draw_calls": 377,
+      "frame_ms_avg": 3.056,
+      "frame_ms_p95": 3.847,
+      "frame_ms_p99": 4.103,
+      "video_mem_mb": 1040.095
+    }
+  ],
+  "launch": [],
+  "garage": [
+    {
+      "preset": "low",
+      "exit": 0,
+      "files": 13
+    },
+    {
+      "preset": "high",
+      "exit": 0,
+      "files": 13
+    }
+  ],
+  "sheets": [
+    "sheet_tracks_low.jpg",
+    "sheet_garage_low.jpg",
+    "sheet_tracks_high.jpg",
+    "sheet_garage_high.jpg",
+    "before_after_bogaz_day.jpg",
+    "before_after_bogaz_day_low.jpg",
+    "before_after_bogaz_night.jpg",
+    "before_after_bogaz_night_low.jpg",
+    "before_after_dolapdere_day.jpg",
+    "before_after_dolapdere_day_low.jpg",
+    "before_after_dolapdere_night.jpg",
+    "before_after_dolapdere_night_low.jpg",
+    "before_after_nisantasi_day.jpg",
+    "before_after_nisantasi_day_low.jpg",
+    "before_after_nisantasi_night.jpg",
+    "before_after_nisantasi_night_low.jpg",
+    "before_after_taksim_day.jpg",
+    "before_after_taksim_day_low.jpg",
+    "before_after_taksim_night.jpg",
+    "before_after_taksim_night_low.jpg"
+  ],
+  "defects": [
+    "bogaz night low: 243095 primitives / 246 draws (107 % of budget)",
+    "bogaz day low: 242695 primitives / 242 draws (106 % of budget)"
+  ],
+  "fails": 2
+}

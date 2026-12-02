@@ -24,6 +24,7 @@ uniform sampler2D concrete_tex : source_color, filter_linear_mipmap_anisotropic,
 uniform float concrete_on = 0.0;
 uniform float concrete_tile_m = 5.0;
 uniform float concrete_gain = 0.3;
+uniform float rough_var = 0.0;  // roughness spread from the concrete picture: duller patches reflect less and blurrier
 
 varying vec3 world_pos;
 
@@ -46,7 +47,12 @@ void fragment() {
 	}
 	float fade = smoothstep(fade_start, fade_end, d);
 	ALBEDO = mix(base, fade_colour, fade);
-	ROUGHNESS = roughness_base + 0.02 * mott;
+	float dull = 0.0;
+	if (concrete_on > 0.5 && rough_var > 0.0) {
+		float lum = dot(texture(concrete_tex, world_pos.xz / (concrete_tile_m * 2.7) + 0.31).rgb, vec3(0.333));
+		dull = clamp((0.55 - lum) * 2.0 + (mott - 0.5) * 0.6, 0.0, 1.0) * rough_var;
+	}
+	ROUGHNESS = roughness_base + 0.02 * mott + dull;
 	SPECULAR = light_specular;  // the mirror below carries the reflection; this only keeps light highlights
 	METALLIC = 0.0;
 	vec3 emit = pool_colour * pool * 0.05;
@@ -69,7 +75,7 @@ void fragment() {
 		// Soft-clip so softboxes mirror as bright but never as solid white slabs.
 		refl = refl / (1.0 + refl * 0.35);
 		refl = min(refl, vec3(reflection_cap));
-		emit += refl * fres * reflection_strength * (1.0 - fade);
+		emit += refl * fres * reflection_strength * (1.0 - fade) * (1.0 - dull * 2.2);
 	}
 	EMISSION = emit;
 }
