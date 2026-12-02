@@ -537,71 +537,6 @@ def scale_lenses(cfg):
             bm.free()
 
 
-def smooth_paint_panel(verts, faces):
-    """LOD0, config "paint_normals": "panel" (a body with even topology, e.g. after retopo_body.py): one shared normal
-    per smooth panel at each welded vertex. smooth_paint() gives every corner a normal relative to its own face, so the
-    faces round one vertex disagree (corner-vs-face p99 32 degrees on the Tenko R) and the clear coat breaks into blocks.
-    Here the faces round a vertex are grouped by edge adjacency within SMOOTH_COS (a panel crease splits the group),
-    each group gets one area-weighted normal (area, not corner angle: a leftover sliver would get a 180 degree vote),
-    and the relaxation runs on those shared normals, so every corner of one group keeps the same normal.
-    Returns {face index: [normal per corner]}."""
-    def key(vi):
-        v = verts[vi]
-        return (round(v.x * 2e4), round(v.y * 2e4), round(v.z * 2e4))
-
-    face_n, fkeys, vfaces = {}, {}, {}
-    for fi, (idx, target, *_) in enumerate(faces):
-        if target != "M_Paint" or len(idx) < 3:
-            continue
-        c = (verts[idx[1]] - verts[idx[0]]).cross(verts[idx[2]] - verts[idx[0]])
-        if c.length < 1e-12:
-            continue
-        face_n[fi] = (c.normalized(), c.length * 0.5)
-        fkeys[fi] = [key(vi) for vi in idx]
-        for k in fkeys[fi]:
-            vfaces.setdefault(k, []).append(fi)
-    node_of, node_n = {}, []  # (vertex key, face) -> group id; group id -> normal
-    for k, fl in vfaces.items():
-        parent = {f: f for f in fl}
-
-        def find(f):
-            while parent[f] != f:
-                parent[f] = parent[parent[f]]
-                f = parent[f]
-            return f
-        for i, fa in enumerate(fl):
-            sa = set(fkeys[fa])
-            for fb in fl[i + 1:]:
-                if len(sa.intersection(fkeys[fb])) >= 2 and face_n[fa][0].dot(face_n[fb][0]) >= SMOOTH_COS:
-                    parent[find(fa)] = find(fb)
-        groups = {}
-        for f in fl:
-            groups.setdefault(find(f), []).append(f)
-        for members in groups.values():
-            acc = Vector((0.0, 0.0, 0.0))
-            for f in members:
-                acc += face_n[f][0] * face_n[f][1]
-            gid = len(node_n)
-            node_n.append(acc.normalized() if acc.length > 1e-12 else face_n[members[0]][0])
-            for f in members:
-                node_of[(k, f)] = gid
-    nbr = [set() for _ in node_n]
-    for fi, ks in fkeys.items():
-        ids = [node_of[(k, fi)] for k in ks]
-        for i, g in enumerate(ids):
-            nbr[g].update((ids[i - 1], ids[(i + 1) % len(ids)]))
-    for _ in range(SMOOTH_PASSES):
-        nxt = []
-        for g, n in enumerate(node_n):
-            acc = n * 1.0
-            for h in nbr[g]:
-                if h != g and n.dot(node_n[h]) >= SMOOTH_COS:
-                    acc += node_n[h] * SMOOTH_NEIGHBOUR
-            nxt.append(acc.normalized() if acc.length > 1e-12 else n)
-        node_n = nxt
-    return {fi: [node_n[node_of[(k, fi)]] for k in ks] for fi, ks in fkeys.items()}
-
-
 def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
     load_source(src, bool(cfg.get("merge_vertices")))
     if cfg.get("add_plate"):
@@ -749,8 +684,7 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             slot_of[mname] = len(slot_mats)
             slot_mats.append(materials[mname])
         loop_normals, loop_cols = [], []
-        smoother = smooth_paint_panel if cfg.get("paint_normals") == "panel" else smooth_paint
-        paint_norms = smoother(b["verts"], b["faces"]) if level == 0 else {}
+        paint_norms = smooth_paint(b["verts"], b["faces"]) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None

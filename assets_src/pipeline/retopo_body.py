@@ -27,12 +27,21 @@ from mathutils.bvhtree import BVHTree
 PRESETS = {
     # Tenko R (noctra_sable): the white paint and the orange stripes (their border stays where it is).
     "tenko": {"object": "Body", "materials": ["Paint_Track_White", "Paint_Track_Orange"], "feature_deg": 30.0, "flip_deg": 8.0,
+              # the hood brow under the stripes (a 2 cm crease with a W notch): kept as modelled, remeshed it shows jaggies
+              "keep_boxes": [[[-0.40, -1.49, 0.58], [0.40, -1.41, 0.70]]],
               "passes": 6, "length_scale": 1.2, "collapse_dev_mm": 0.4, "repair_mm": 1.5, "max_dev_mm": 3.0},
 }
 
 
 FLAT_M = 2e-5  # 0.02 mm
 SLIVER = 8.0  # longest edge over height: above this a face normal says nothing about the surface
+
+
+BOXES = []  # the preset's keep_boxes (source axes): vertices inside stay as modelled
+
+
+def kept(v):
+    return any(all(lo[i] <= v.co[i] <= hi[i] for i in range(3)) for lo, hi in BOXES)
 
 
 def is_paint(f, paint_idx):
@@ -49,6 +58,9 @@ def locked_set(bm, paint_idx, feature_cos):
     lock = set()
     for v in bm.verts:
         fs = v.link_faces
+        if kept(v):
+            lock.add(v)
+            continue
         if not fs or not all(is_paint(f, paint_idx) for f in fs):
             if any(is_paint(f, paint_idx) for f in fs):
                 lock.add(v)
@@ -74,7 +86,7 @@ def inner_edges(bm, paint_idx):
 
 
 def split_long(bm, paint_idx, hi):
-    long_e = [e for e in inner_edges(bm, paint_idx) if e.calc_length() > hi]
+    long_e = [e for e in inner_edges(bm, paint_idx) if e.calc_length() > hi and not (kept(e.verts[0]) and kept(e.verts[1]))]
     if not long_e:
         return 0
     bmesh.ops.subdivide_edges(bm, edges=long_e, cuts=1, use_grid_fill=False)
@@ -192,6 +204,7 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     preset, src, out = argv[0], argv[1], argv[2]
     p = PRESETS[preset]
+    BOXES[:] = p.get("keep_boxes", [])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=src)
     ob = bpy.data.objects[p["object"]]
@@ -209,7 +222,7 @@ def main():
     for f in bm.faces:
         for lp in f.loops:
             lp[nlay] = cn[lp.index].vector
-    pv = list({v for f in bm.faces if is_paint(f, paint_idx) for v in f.verts})
+    pv = sorted({v for f in bm.faces if is_paint(f, paint_idx) for v in f.verts}, key=lambda v: v.index)  # fixed order: reproducible
     # glTF splits the paint at its UV seams: weld those copies, else every seam is an open border (locked slivers)
     bmesh.ops.remove_doubles(bm, verts=pv, dist=1e-5)
     bm.normal_update()
@@ -235,7 +248,8 @@ def main():
         for e in inner_edges(bm, paint_idx):
             d = e.link_faces[0].normal.dot(e.link_faces[1].normal)
             if d >= flip_cos or (d >= fcos and max(aspect(e.link_faces[0]), aspect(e.link_faces[1])) >= SLIVER):
-                flip.append(e)
+                if not (kept(e.verts[0]) or kept(e.verts[1])):
+                    flip.append(e)
         bmesh.ops.beautify_fill(bm, faces=[f for f in bm.faces if is_paint(f, paint_idx)], edges=flip, method="ANGLE")
         bm.normal_update()
         lock = locked_set(bm, paint_idx, fcos)
@@ -246,6 +260,8 @@ def main():
         bad = []
         for e in inner_edges(bm, paint_idx):
             m = e.link_faces[0].material_index
+            if kept(e.verts[0]) and kept(e.verts[1]):
+                continue
             if bvh[m].find_nearest((e.verts[0].co + e.verts[1].co) * 0.5)[3] > p["repair_mm"] / 1000.0:
                 bad.append(e)
         if not bad:

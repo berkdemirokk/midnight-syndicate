@@ -297,7 +297,6 @@
       -2.23
     ]
   ],
-  "paint_normals": "panel",
   "deform": {
     "script": "retopo_body.py",
     "preset": "tenko",
