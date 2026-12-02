@@ -217,7 +217,7 @@
       "Avinguda de l'Estadi",
       "Jardins",
       "Mirador",
-      "Cam\u00ed del Castell",
+      "Camí del Castell",
       "Passeig de Miramar"
     ],
     "dist_of_pt": [
@@ -326,7 +326,7 @@
       "0": "Avinguda de l'Estadi",
       "1": "Jardins",
       "2": "Mirador",
-      "3": "Cam\u00ed del Castell",
+      "3": "Camí del Castell",
       "4": "Passeig de Miramar"
     },
     "extra_building_catalogs": [
@@ -593,30 +593,6 @@
       "3": 0.4,
       "4": 0.4
     },
-    "neon_cap": 0,
-    "edge_runs": [
-      {
-        "asset": "stone_retaining_wall_segment",
-        "side": "right",
-        "s": [
-          250.0,
-          710.0
-        ],
-        "step_m": 12.0,
-        "k": 0.0,
-        "yoff": -1.0
-      },
-      {
-        "asset": "stone_retaining_wall_segment",
-        "side": "left",
-        "s": [
-          640.0,
-          1060.0
-        ],
-        "step_m": 12.0,
-        "k": 0.0,
-        "yoff": -1.0
-      }
-    ]
+    "neon_cap": 0
   }
 }

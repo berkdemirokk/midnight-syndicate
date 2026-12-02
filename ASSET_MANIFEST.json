@@ -20354,7 +20354,7 @@
       "material_count": 0,
       "bytes": 311539,
       "sha256": "ce51accb4df9434bdf9be9c81e3917d7db688454a556035bc4df66e8e0d270fb",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20371,7 +20371,7 @@
       "material_count": 0,
       "bytes": 9209424,
       "sha256": "d439edfafd4a72d52c6145a913f0ee216548888ed0040a3ff8e8471537b97792",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20393,7 +20393,7 @@
       "material_count": 0,
       "bytes": 969519,
       "sha256": "691ddfa65705d322a6149c23642a48761b5d47006034e7b1c72dde2aca449e96",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20410,7 +20410,7 @@
       "material_count": 0,
       "bytes": 445409,
       "sha256": "cd5178a9577602d7eb2c041987053a920219c7cea5724fe97ad9b3553d7b0a63",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20427,7 +20427,7 @@
       "material_count": 0,
       "bytes": 4703,
       "sha256": "07c5b1a26851ca263f2dd9cf47781a26d22dcee0dacd6101c28fb03ef7c22371",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20444,7 +20444,7 @@
       "material_count": 0,
       "bytes": 1896,
       "sha256": "0b328c0599703b9c5c3c248d7555224dcc6647c6df0ec57c1c4203f40af48bca",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20459,9 +20459,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 250490,
-      "sha256": "1e94e5fffeb7fe75e265b8a73f67f1cbe1d61cd857d8ce65aa519cf18ea3f90e",
-      "test_result": "unvalidated",
+      "bytes": 220957,
+      "sha256": "0242b3bbbef37de3da70a71cc8dd11d4a40fa1d3d3c0845c8497487dbddec580",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20568,7 +20568,7 @@
       "material_count": 0,
       "bytes": 330188,
       "sha256": "1ce8af1f4f06d812ebdc55f1799bce633a8a97c59a894d7c535ae6691a6c2d52",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -20675,7 +20675,7 @@
       "material_count": 0,
       "bytes": 329503,
       "sha256": "e066693b1b1696a40844fd10e727ebeb358d904a9490aa6216ba6fad6dac628a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
@@ -21929,7 +21929,7 @@
       "material_count": 0,
       "bytes": 89504,
       "sha256": "045892ce8591f6bc6151231693f40d941d24f5cbf80ba8f74742ab5087928f71",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -21946,7 +21946,7 @@
       "material_count": 0,
       "bytes": 20432,
       "sha256": "31eeee1abdbee5e925edd31068c4ed9b7796aa4c4a193a8f6331d01ab83eccd0",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -21963,7 +21963,7 @@
       "material_count": 0,
       "bytes": 68920,
       "sha256": "fb6fb05d6d9a9887a14cca2624b07cc83aa02fc2a7ddc017bc715c022572fc73",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -21980,7 +21980,7 @@
       "material_count": 0,
       "bytes": 17576,
       "sha256": "235f72ef8d41261fd2a6a0e5f19b612aa951836080360dd9f85fad3e547a459d",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -21997,7 +21997,7 @@
       "material_count": 0,
       "bytes": 79104,
       "sha256": "019259807e58e78ffba96262e5279210c1414ba2ede437f2feaa20fb6430b4f2",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22014,7 +22014,7 @@
       "material_count": 0,
       "bytes": 18252,
       "sha256": "fad67a5f534c14c54cdc8d832cf41de8ba01ce4e41c8a044e826ded318c62b80",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22031,7 +22031,7 @@
       "material_count": 0,
       "bytes": 118816,
       "sha256": "0461aab89b26e04872338796441eb472adb18c9dccdb48ba84e4cbf5c802ac0b",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22048,7 +22048,7 @@
       "material_count": 0,
       "bytes": 19588,
       "sha256": "4c453bc1df2d9061aa7b0684c3b8026f7e097e290fd0478103ecddd44d1721d4",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22065,7 +22065,7 @@
       "material_count": 0,
       "bytes": 76200,
       "sha256": "02abd3f32de5d62ba5013f3281bbf22a606cc5fbd537a8797c3beee522676fb2",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22082,7 +22082,7 @@
       "material_count": 0,
       "bytes": 14220,
       "sha256": "d9a18c11dcf79474fb23e818575550e2c7fe6987f20e842392511363bdb185b2",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22099,7 +22099,7 @@
       "material_count": 0,
       "bytes": 71360,
       "sha256": "588f9a70faee7f073be73a3b50d9525a609ac2e020daadff456fb50eb1aab8e2",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22116,7 +22116,7 @@
       "material_count": 0,
       "bytes": 14020,
       "sha256": "a671b3c45288316e11bfd9577f3661d1ea8a58c437c918db6e499c9f0fa8a5fc",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22133,7 +22133,7 @@
       "material_count": 0,
       "bytes": 110704,
       "sha256": "8fb7f9d2b351ec5bf36e42a0b72bd3206e427d551fc9a861741dd5a1aa8f4f65",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22150,7 +22150,7 @@
       "material_count": 0,
       "bytes": 19544,
       "sha256": "bd26bf6463a121e8086762b4e3f6fed726273191f07258c43caa45d3e055bff8",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22167,7 +22167,7 @@
       "material_count": 0,
       "bytes": 58868,
       "sha256": "652e040cc6aa50c3c7e2aafe03d784b45149c865307df5bc94f7c279209b2a98",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22184,7 +22184,7 @@
       "material_count": 0,
       "bytes": 12916,
       "sha256": "d82a541b41586c5bae35ece0db645094d8d9a4e31c9897fef07bfca589bd3f87",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22201,7 +22201,7 @@
       "material_count": 0,
       "bytes": 99588,
       "sha256": "e2f7d0c64dbbd3fe807b39562335967d3c65e4c9a330eabbae7868625a991078",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22218,7 +22218,7 @@
       "material_count": 0,
       "bytes": 17056,
       "sha256": "b2a7e20951e99631848241cc4b022d672242bd77074a2582909fb5f8416ea9ee",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22235,7 +22235,7 @@
       "material_count": 0,
       "bytes": 129044,
       "sha256": "2d40e0ea4d36f90d2f787637ebda6f0ba6c3a2b6e995d5a9e457ee84fe91e85f",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22252,7 +22252,7 @@
       "material_count": 0,
       "bytes": 21440,
       "sha256": "458a3cd4875beba62e2a3fbb07852151cdba3b61f0636da2b8d60eda35268832",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22269,7 +22269,7 @@
       "material_count": 0,
       "bytes": 93788,
       "sha256": "68c0fdbddc8077bccc93ea59813ba94fdda33a02eee553885cab29d94409d1db",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22286,7 +22286,7 @@
       "material_count": 0,
       "bytes": 15800,
       "sha256": "8a50cdaf3f77fc97f4077eadf9a151b7018186d2a401ea5b291f7acc68f9bcf0",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22303,7 +22303,7 @@
       "material_count": 0,
       "bytes": 100552,
       "sha256": "456777211798c6f6015351ad53899ff9310e52a74163cb6f8377dc0b0c6275db",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22320,7 +22320,7 @@
       "material_count": 0,
       "bytes": 17872,
       "sha256": "8bb051eb4729947cdbaa149c621850f94a512da235cfd05fb158f433399ff00a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22337,7 +22337,7 @@
       "material_count": 0,
       "bytes": 79136,
       "sha256": "2fdb71abc3968b9518dd60b9a3969e9794c2ad5dc5d1f18bd0cf3a27803935c6",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22354,7 +22354,7 @@
       "material_count": 0,
       "bytes": 15248,
       "sha256": "69d54dd463b4312b1f669a9ff136bb7f4861bda0852df56d5aa21f764aa9b089",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22371,7 +22371,7 @@
       "material_count": 0,
       "bytes": 85548,
       "sha256": "9dcdb27d6e483e36506346c57efdb411114a63bb66198144bd48b788878c8f4f",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22388,7 +22388,7 @@
       "material_count": 0,
       "bytes": 16104,
       "sha256": "0a470574cd6e9ff957282d5666a6c60bfa726b068b302d7f2ac8e6b6f2a0a150",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22405,7 +22405,7 @@
       "material_count": 0,
       "bytes": 76868,
       "sha256": "252b5c75716a9795717da7300448713d190389a8c1b9665d4e6e5750162b1b8a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22422,7 +22422,7 @@
       "material_count": 0,
       "bytes": 15092,
       "sha256": "ae9464bd704529cfcbc2023faaeeee83a53de4f9edfcfef8cda458a290edc20c",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22439,7 +22439,7 @@
       "material_count": 0,
       "bytes": 80972,
       "sha256": "29dfea7e165253fb804c9a063c51737ce2117014a358812a9e89e2df3bc133f0",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22456,7 +22456,7 @@
       "material_count": 0,
       "bytes": 15688,
       "sha256": "5cbb5f9d1a0910597d936c88838f1bfc3e811c9f9623ae5b86fccc97282a9309",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona shop/hotel signs, invented Catalan names (assets_src/world/kit_barcelona/build_signs_bcn.py)"
     },
@@ -22473,7 +22473,7 @@
       "material_count": 0,
       "bytes": 13818,
       "sha256": "0277bbe2c5115180f818871d8136b1333d8fc0a24c6f6ee7eb49af8f61057845",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Barcelona sign catalog (build_signs_bcn.py)"
     }
