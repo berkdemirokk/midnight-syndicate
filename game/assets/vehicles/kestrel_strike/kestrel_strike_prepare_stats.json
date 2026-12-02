@@ -2,9 +2,9 @@
  "car_id": "kestrel_strike",
  "source": "assets_src/third_party/sketchfab_unityfan/cc025/cc025-normalised.glb",
  "lod0": {
-  "tris": 78714,
+  "tris": 78715,
   "tris_by_node": {
-   "body": 37996,
+   "body": 37997,
    "brake_FL": 999,
    "brake_FR": 999,
    "brake_RL": 999,
@@ -101,7 +101,7 @@
   "box": [
    [
     -1.0374295711517334,
-    -2.2128946781158447,
+    -2.212898015975952,
     -0.010660916566848755
    ],
    [

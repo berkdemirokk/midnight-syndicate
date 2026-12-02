@@ -14,6 +14,8 @@ reflections. 2026-12-02 ranking (worst): kestrel_strike 71.8, (revenant, lynx, a
 - LOD0 body decimated (`decimate.0.body` in `assets_src/pipeline/vehicle_configs/<car>.json`): the collapse resets the
   carried paint normals to smooth + 35 degree creases. Fix that worked: drop the LOD0 body ratio (Havoc, Vali, Revenant,
   Lynx, Azure). Check `test_car_licensed.test_budgets` (LOD0 40k-90k); trim interior/glass ratios if just over.
+- Dense sub-D source over budget without decimation (Kestrel Strike 117k): `"decimate_mode": {"0": {"body": "unsubdiv:1"}}`
+  un-subdivides instead of collapsing: same triangle count, continuous zebra stripes (shipped 2026-12-02).
 - Rejected, do not repeat without a new idea: DATA_TRANSFER of undecimated custom normals onto the decimated body
   (nearest, polynor and lnorproj all flipped corners, p99 133-179); a 3 mm fairing on the Tenko R; a 0.8 body ratio
   (normal reset still dominates, p99 57.7).

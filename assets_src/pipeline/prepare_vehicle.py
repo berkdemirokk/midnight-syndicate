@@ -742,11 +742,19 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             ob.data.calc_loop_triangles()
             want = len(ob.data.loop_triangles) * ratio
             bpy.context.view_layer.objects.active = ob
+            # "decimate_mode": {"<level>": {"<node>": "unsubdiv:N"}}: un-subdivide N times instead of collapsing, for dense
+            # sub-D sources. Kestrel Strike (cloud sprint 2026-12-02): same 38k body as the 0.4645 collapse, but the quad
+            # flow survives and the zebra stripes stay continuous over hood and fenders (collapse broke them up).
+            mode = cfg.get("decimate_mode", {}).get(str(level), {}).get(ob.name, "collapse")
             mod = ob.modifiers.new("dec", "DECIMATE")
-            mod.decimate_type = "COLLAPSE"
-            mod.ratio = ratio
-            mod.use_symmetry = not ob.name.startswith(("wheel_", "brake_"))  # symmetry collapse left wheel_RL invalid
-            mod.symmetry_axis = "X"
+            if mode.startswith("unsubdiv"):
+                mod.decimate_type = "UNSUBDIV"
+                mod.iterations = int(mode.split(":")[1]) if ":" in mode else 1
+            else:
+                mod.decimate_type = "COLLAPSE"
+                mod.ratio = ratio
+                mod.use_symmetry = not ob.name.startswith(("wheel_", "brake_"))  # symmetry collapse left wheel_RL invalid
+                mod.symmetry_axis = "X"
             bpy.ops.object.modifier_apply(modifier=mod.name)
             # "decimate_retry": a dense source in many panels stalls far above the ratio (7861 of 3000 triangles
             # wanted on a 327k body); collapse again toward the same target, three times at most.
