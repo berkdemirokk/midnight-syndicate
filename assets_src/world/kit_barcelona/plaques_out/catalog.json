@@ -1,0 +1,195 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/kit_barcelona/build_plaques_bcn.py",
+  "items": [
+    {
+      "id": "sign_bcn_plaque_mar_blava",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_mar_blava.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_mar_blava"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer de la Mar Blava\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_gavines",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_gavines.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_gavines"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Passeig de les Gavines\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_sant_pere_nou",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_sant_pere_nou.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_sant_pere_nou"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer de Sant Pere Nou\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_ancora_vella",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_ancora_vella.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_ancora_vella"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer de l'\u00c0ncora Vella\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_canconers",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_canconers.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_canconers"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer dels Can\u00e7oners\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_vila_rosa",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_vila_rosa.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_vila_rosa"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer de la Vil\u00b7la Rosa\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_portic_vell",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_portic_vell.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_portic_vell"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer del P\u00f2rtic Vell\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_musica_vella",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_musica_vella.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_musica_vella"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Carrer de la M\u00fasica Vella\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    },
+    {
+      "id": "sign_bcn_plaque_maritim_sirena",
+      "category": "sign",
+      "file": "prop_sign_bcn_plaque_maritim_sirena.glb",
+      "size": [
+        0.87,
+        0.47,
+        0.055
+      ],
+      "tris": 24,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_BcnPlaque_maritim_sirena"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "wall",
+      "notes": "Street-name plaque \"Passeig Mar\u00edtim de la Sirena\" (invented Catalan name), cream enamel, 0.8 x 0.4 m, mounted flat on a facade at ~3.5 m"
+    }
+  ]
+}

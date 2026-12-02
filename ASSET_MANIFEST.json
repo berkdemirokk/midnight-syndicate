@@ -20352,11 +20352,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 311539,
-      "sha256": "ce51accb4df9434bdf9be9c81e3917d7db688454a556035bc4df66e8e0d270fb",
+      "bytes": 322104,
+      "sha256": "43d83fbd7f4fa2315cbd52819f8e80f7e9c821075e893fd02b6be6c9f3e106ad",
       "test_result": "pass",
       "added": "2026-12-02",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"
     },
     {
       "id": "world_world_barcelona_montjuic_barcelona_montjuic_road",
@@ -20459,11 +20459,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 220957,
-      "sha256": "0242b3bbbef37de3da70a71cc8dd11d4a40fa1d3d3c0845c8497487dbddec580",
+      "bytes": 228054,
+      "sha256": "1c4a076f80c0850c623592d8387847a02d7e61e4aa9fdb3fdc5431517d3ad808",
       "test_result": "pass",
       "added": "2026-12-02",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"
     },
     {
       "id": "world_world_barcelona_garraf_barcelona_garraf_road",
@@ -20566,11 +20566,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 330188,
-      "sha256": "1ce8af1f4f06d812ebdc55f1799bce633a8a97c59a894d7c535ae6691a6c2d52",
+      "bytes": 339440,
+      "sha256": "e2c9bef8bd63980ddbe119bf57e8f679fab77a5fd1ee89cfd9b10c4a77eeca9a",
       "test_result": "pass",
       "added": "2026-12-02",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"
     },
     {
       "id": "world_world_barcelona_sitges_barcelona_sitges_road",
@@ -20673,11 +20673,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 329503,
-      "sha256": "e066693b1b1696a40844fd10e727ebeb358d904a9490aa6216ba6fad6dac628a",
+      "bytes": 339098,
+      "sha256": "66928b32459118d5f9b9ce660492ece5a01984e1a23fb6de0e9c927f7f401911",
       "test_result": "pass",
       "added": "2026-12-02",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"
     },
     {
       "id": "barcelona_kit_kits_barcelona_bld_bcn_eixample_a_glb",
@@ -20843,11 +20843,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 19969,
-      "sha256": "775d40cfe46f397a1e768172cce0bf64e52af3de90a40def413352dc5a4fcaea",
+      "bytes": 24629,
+      "sha256": "17ba1a7a475fd4c829e0488179408faee0d75e36386583f98c5e527568b7d0b8",
       "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+      "added": "2026-12-02",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs; street-name plaques appended by ship_plaques_bcn.py"
     },
     {
       "id": "barcelona_kit_kits_barcelona_materials_json",
@@ -20860,11 +20860,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 7347,
-      "sha256": "ab5650650d591302b1f324ab99e1ff1f3b634edf5c47d689400a12b84025fe84",
+      "bytes": 11040,
+      "sha256": "c7f777b749d437f5afdee2855dde1cc01ad982f56fbee23e9cce6bf8f84947c1",
       "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+      "added": "2026-12-02",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs; street-name plaques appended by ship_plaques_bcn.py"
     },
     {
       "id": "barcelona_kit_kits_barcelona_prop_bcn_bench_glb",
@@ -27773,6 +27773,357 @@
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Taksim meydan square, tea and simit kiosk (teal body, striped awning, lit counter window). Original design, from assets_src/world/kit_landmarks/build_taksim_square.py (plan: assets_src/world/tracks/istanbul_taksim/taksim_square_plan.py), LOD1, vertex-colour baked AO, existing MaterialLibrary slots (CC0 textured stone, setts and timber)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_ancora_vella",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_ancora_vella.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4868,
+      "sha256": "9e8b5b4d2cef036ae2208184658834b12ae39ef4572d25afbc0d3b1c59e0f6dc",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_canconers",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_canconers.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4852,
+      "sha256": "4f6da41047ced866f30f0a95c0f724fba16b5348500bc8e5f993ceebd05429f6",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_gavines",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_gavines.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4840,
+      "sha256": "290825aa2f1a9fdb09261e7e0a5679dcbf98809d065fbc8bd78e3d1736b4e295",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_mar_blava",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_mar_blava.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4852,
+      "sha256": "7d510798d7a2cc28c9bbbe5be91b97af216570a0670cea191221660664c05ff1",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_maritim_sirena",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_maritim_sirena.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4880,
+      "sha256": "908f67adb5c32adf03b8af1a583d15a641eb8e002105b4560d72319d2edb4da5",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_musica_vella",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_musica_vella.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4868,
+      "sha256": "9437bd5e80a5d3d59acd1f4c02d7bbd390dce05d9efe5c8db694d29c23475227",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_portic_vell",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_portic_vell.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4864,
+      "sha256": "d44bc3080dcf18edf8eb0efd58d991993512cb03e262347e9f790ee5622e6cdd",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_sant_pere_nou",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_sant_pere_nou.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4876,
+      "sha256": "6fec6c8f02e0bca246a4d152dbe87fae0139a96f16a0045d70afd2f5ab253ef9",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_prop_sign_bcn_plaque_vila_rosa",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sign_bcn_plaque_vila_rosa.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 4852,
+      "sha256": "4cf5097b8fba63f3820097f2e59f5e59d5474951b3918609d5ad09f1f525c1f4",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Barcelona street-name plaque, invented Catalan name (assets_src/world/kit_barcelona/build_plaques_bcn.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_ancora_vella",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_ancora_vella.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_ancora_vella.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 368745,
+      "sha256": "1d9d45064347f0e20fb8672a2639953513b372764fd0b57522f74049e1098700",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_canconers",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_canconers.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_canconers.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 368595,
+      "sha256": "7f25877666c116d0edc8d2fe3e1d46bb4a8e2dcd2757160d475bea83021e6a37",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_gavines",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_gavines.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_gavines.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 370540,
+      "sha256": "68e1600649420a664cd65fc4bf8e6da59250c37f39a948d2ca067fbc5826a68b",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_mar_blava",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_mar_blava.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_mar_blava.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 362240,
+      "sha256": "7c3526b5a6fd89d7404af68191a8ed88698f28d0d492f21dabe7c3e1e06f6b19",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_maritim_sirena",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_maritim_sirena.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_maritim_sirena.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 376491,
+      "sha256": "05384bfa1e55c291daf159869328fa1846d114be5017815b8d4ba0667a32b472",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_musica_vella",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_musica_vella.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_musica_vella.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 367162,
+      "sha256": "4ba98ef285373457694dfd95aa116b8a1c2a78992971f267270111b19ec5fd40",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_portic_vell",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_portic_vell.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_portic_vell.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 364348,
+      "sha256": "ed785f62a61603fb1637938333afacce419c02682b16a481f0da3f6a19ab39a5",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_sant_pere_nou",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_sant_pere_nou.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_sant_pere_nou.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 369025,
+      "sha256": "73aebdcb74962208355df30dbc1cb266baf164427f386fc30a71b57d2b7af4f7",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "barcelona_kit_textures_plaque_vila_rosa",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/plaque_vila_rosa.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plaque_vila_rosa.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 365282,
+      "sha256": "f3dba8ae912d11cc516021c4636ac2541827cf55f37da9a59a1fd288834d487a",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
     }
   ]
 }
