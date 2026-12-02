@@ -859,3 +859,34 @@ Before: gpu_verify `20261202_083917` on the branch base (Bogaz, Taksim, Nisantas
 - Barcelona item 5 (Garraf limestone cliff, Montjuic hillside): NOT DONE; only the AO checkerboard fix reached Barcelona.
 - Budgets (chase view, 10 s after GO): no cell got worse. Still over, as on the base: Bogaz Low 230.9k / 242 draws day, 243.1k / 244 night (base 230.9k / 246, 231.3k / 250); Taksim Low 153.6k / 234 and 150.9k / 233 draws (base 154.8k / 240, 152.1k / 236). Every High cell and every Barcelona gameplay/street cell PASS. Another lane ran a windowed draw_breakdown capture during the before run, so its ms columns are not comparable; primitives and draws are.
 - Tests (headless, local): test_time_of_day 10/10, test_grade 6/6, test_greenery 7/7, test_road_ao 3/3, test_istanbul_taksim 6/6, test_istanbul_nisantasi 6/6, test_istanbul_dolapdere 6/6, test_mesh_splitter_custom 2/2, test_yildirim_details 4/4, test_street_props 1/1. Full suite: GitHub CI on push.
+
+## Session 23 - cloud final-quality sprint (2026-12-02, owner PC off, lead Opus 5.5, branch `cloud/final-quality`, PR #14)
+No GPU, no device, no human play test in this session: every hardware-dependent item below is GPU VALIDATION PENDING.
+Cloud container: Linux, 4 cores, 15 GB; Godot 4.7.2 headless and Blender 5.3 (CPU) downloaded with official checksums.
+- Integration: `fq/integration` 1c9080d7 + `fq/garage` 33ca39c0, `fq/registry` 3b06e900, `fq/vehicles` 6cd698ae,
+  `fq/career` a1243247, `fq/city-defects` 92e8b810 (merges cb397df7, 4df22d5b, e8efb248, e62ef137, 60e8e6e1). One
+  conflict (BLOCKERS B35 row). Merge bug fixed: `career_bot.gd` declared `all_event_ids` twice (28130f71).
+- B35 road AO solved (6481d837, 0a50b4c6): the UV2 atlas islands covered 0.1-0.3 % of the texture on every road
+  (unshared vertices: one island per triangle), the building occluder boxes stood half in the street (kit origin = facade),
+  collision-only walls and 5 mm paint quads occluded the asphalt. New `assets_src/pipeline/bake_road_ao_world.py`:
+  top-down world-space AO, asphalt targets only, self-checks. Shader samples by world position. AO back on the six tracks
+  and replaced on the other six. `test_road_ao_world` (centreline coverage/openness/jumps, 12 tracks). Maps looked at
+  (contact sheets of all 12). No race capture yet.
+- B34 defence queue (28130f71, owner approval pending): one challenge at a time, 8-race shared cooldown; bound ~11 % (was
+  48 % measured). `test_defence_queue`. B32 Barcelona `cash_scale` 0.45 (cash only): combined ratio 1.17 -> 1.33,
+  Istanbul 1.50. Proposal: `docs/design/BALANCE_PROPOSAL_2026-12-02.md`.
+- Lane C perf, Low only (b1621440): parked cars LOD1 mesh near + merged surfaces far, far-shore crowns 13.3k -> 4.9k tris.
+  Estimates only.
+- Feel (77693729): steering reversal 0.65 -> 0.47 s at 150 km/h (steady state unchanged); retry skips the warm-up, 0.5 s
+  grid beat.
+- Failed approach, recorded so it is not repeated: data-transfer of undecimated normals onto the decimated 38k Kestrel
+  bodies (nearest/polynor/lnorproj all flipped corners, zebra p99 133-179 deg). Weakest bodies by zebra p99:
+  kestrel_strike 71.8, kestrel_revenant 55.5, kestrel_lynx 49.0, noctra_azure 46.8 (decimated LOD0 body); next hypothesis:
+  drop LOD0 body decimation as fq/vehicles did for Havoc/Vali, if the player-car LOD0 budget allows (+~40k tris).
+- Tests: GitHub CI on a3e11d79 `== 983 tests, 0 failed ==` (logic) + asset validation + city matrix all green; local
+  container run 983/1 (`test_drift_harbour_autopilot` fails here after `test_career2` or `test_city_01` even with every
+  script reverted to 1c9080d7: container-specific, passes on the runner). Asset manifest 1450 records, 0 failing.
+- Windows: `build-windows` PR run 46886051051 success, artifact `windows-build-d67d9f65...` (525 MB, until 2026-12-07).
+- Docs: `docs/release/GPU_VALIDATION_PACKAGE_2026-12-02.md`, `docs/release/IOS_READINESS_2026-12-02.md`.
+- Not done: Taksim/Nisantasi/Dolapdere architecture, Barcelona coastal pass, vehicle topology fixes, High launch peaks,
+  Taksim/Dolapdere Low draws, human/device verification. The quality score was not re-scored (no GPU captures of the changes).
