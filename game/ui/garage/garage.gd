@@ -39,7 +39,7 @@ const MIRROR_HIGHLIGHT: float = 0.0
 const MIRROR_FLOOR: float = 0.8  ## car_reflection floor_level: the cyclorama (about 1) drops out, the softboxes stay
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
 const FIT_FILL: float = 1.0  ## the car's silhouette (sampled mesh points) fills the free rect
-const FIT_POINTS: int = 4000  ## mesh vertices sampled for the silhouette (a box's empty 3/4 corners framed the car 18 % small)
+const FIT_VOXEL_M: float = 0.06  ## silhouette sampling cell (a box's empty 3/4 corners framed the car 18 % small)
 const FIT_STEPS: int = 8
 const SHIFT_RATE: float = 6.0  ## 1/s, how fast the aim follows a new view's fitted shift
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
@@ -51,6 +51,7 @@ var _pano: Texture2D = null
 var spec: CarSpec = null
 var _shift: Vector2 = Vector2.ZERO  ## camera aim right (x) and up (y) of the orbit target, per metre of distance
 var _view_shift: Dictionary = {}  ## view -> fitted Vector2 shift (_fit_orbit)
+var _points: Dictionary = {}  ## car id -> silhouette points (_silhouette_points)
 var _view: String = "overview"  ## last preset view: a new car or screen size is framed in it again
 var car_id: String = ""
 
@@ -522,24 +523,23 @@ func _screen_rect(points: PackedVector3Array, yaw: float, pitch: float, d: float
 ## Sampled vertices of the shown car's visible meshes (LOD0, no collision or mirror-only copies) in world space with
 ## the turntable at rest: the presets are framed square to the stand.
 func _silhouette_points() -> PackedVector3Array:
-	var meshes: Array[MeshInstance3D] = []
-	var total: int = 0
+	if _points.has(car_id):
+		return _points[car_id]
+	# one point per FIT_VOXEL_M cell: thin parts (a wing's tips) survive, which a vertex stride dropped (rear 3/4 wing
+	# ran over the stat column), and the fit loop stays at a few thousand points
+	var rest: Transform3D = Transform3D(Basis(), _pivot.position) * _pivot.global_transform.affine_inverse()
+	var cells: Dictionary = {}
 	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null or not mi.is_visible_in_tree() or String(mi.name).begins_with("col") or (mi.layers & CarLod.MIRROR_LAYER_BIT) != 0:
 			continue
-		meshes.append(mi)
-		for s: int in mi.mesh.get_surface_count():
-			total += mi.mesh.surface_get_array_len(s)
-	var stride: int = maxi(1, total / FIT_POINTS)
-	var rest: Transform3D = Transform3D(Basis(), _pivot.position) * _pivot.global_transform.affine_inverse()
-	var out := PackedVector3Array()
-	for mi: MeshInstance3D in meshes:
 		var xf: Transform3D = rest * mi.global_transform
 		for s: int in mi.mesh.get_surface_count():
-			var verts: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
-			for i: int in range(0, verts.size(), clampi(verts.size() / 64, 1, stride)):  # every small part (a wing is a few dozen vertices) keeps its extremes
-				out.append(xf * verts[i])
+			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var w: Vector3 = xf * v
+				cells[Vector3i(w / FIT_VOXEL_M)] = w
+	var out := PackedVector3Array(cells.values())
+	_points[car_id] = out
 	return out
 
 
