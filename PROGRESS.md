@@ -894,3 +894,16 @@ Cloud container: Linux, 4 cores, 15 GB; Godot 4.7.2 headless and Blender 5.3 (CP
 - Docs: `docs/release/GPU_VALIDATION_PACKAGE_2026-12-02.md`, `docs/release/IOS_READINESS_2026-12-02.md`.
 - Not done: Taksim/Nisantasi/Dolapdere architecture, Barcelona coastal pass, vehicle topology fixes, High launch peaks,
   Taksim/Dolapdere Low draws, human/device verification. The quality score was not re-scored (no GPU captures of the changes).
+
+### Session 23, second phase (cloud, owner directive "work until 90/100")
+Cloud review tool `tools/track_preview.py` (race-camera previews in Blender on the CPU; not game evidence) and four
+project skills (`.claude/skills/`: road-ao-bake, vehicle-audit, track-preview, cloud-verify). Changes, each with
+before/after previews in `evidence/cloud_preview/` and tests, all GPU VALIDATION PENDING:
+- Taksim square (a012a130), Dolapdere industrial identity + retaining walls (dbad8b8e), Nisantasi landmark (b72646d6).
+- Barcelona: Garraf limestone massif (af2cdab3), Sitges Port marina + Godot vertex-colour materials (42f24871).
+- Kestrel Strike: un-subdivided LOD0 body (51e1a637): zebra stripes continuous at the same 78.7k triangles.
+- Tried and dropped (no visible race-camera gain): Sitges hill, Montjuic terrain under the climbing road (the visible
+  edge there is the road GLB's own flat shelf, B25).
+- Process slip, fixed: af2cdab3 committed manifest records of uncommitted lane files (blender-assets validation red on
+  42f24871); dbad8b8e and a012a130 committed those files, manifest 1485 records, 0 failing.
+- Not re-scored: no GPU captures of any of it.
