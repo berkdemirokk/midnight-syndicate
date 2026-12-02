@@ -78,6 +78,7 @@ https://polyhaven.com/license.
 | white_stucco_02 | texture | cc0:polyhaven | https://polyhaven.com/a/white_stucco_02 | CC0-1.0 | Dimitrios Savva | M_Apt_Cream: cream stucco, Yildirim apartment blocks. Pinned in tools/cc0_assets.json. | 2026-12-01 | 7407b07210f8 |
 | world_barcelona_garraf_hills_basecolor | texture | cc0:polyhaven | https://polyhaven.com/a/marble_cliff_01 | CC0-1.0 | Amal Kumar | extracted by the Godot importer from barcelona_garraf_hills.glb (marble_cliff_01) | 2026-12-02 | 5bc7718856cd |
 | world_barcelona_garraf_hills_normal | texture | cc0:polyhaven | https://polyhaven.com/a/marble_cliff_01 | CC0-1.0 | Amal Kumar | extracted by the Godot importer from barcelona_garraf_hills.glb (marble_cliff_01) | 2026-12-02 | 4a4a5002c694 |
+| world_barcelona_sitges_marina_basecolor | texture | cc0:polyhaven | https://polyhaven.com/a/dark_wooden_planks | CC0-1.0 | Amal Kumar | extracted by the Godot importer from barcelona_sitges_marina.glb (dark_wooden_planks) | 2026-12-02 | e8216baa6b2d |
 
 ## CC BY 4.0 (credit required)
 

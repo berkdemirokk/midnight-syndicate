@@ -27445,6 +27445,45 @@
       "test_result": "unvalidated",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "world_barcelona_sitges_marina",
+      "kind": "model",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_marina.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 16311,
+      "texture_sizes": {},
+      "material_count": 2,
+      "bytes": 2096728,
+      "sha256": "f9317e125403d916b378e017392e48ac9e6328374194bbba684a193bc89c4d44",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Sitges Port marina (16 pontoons, 83 original procedural boats), assets_src/world/tracks/coast_marina.py; deck texture CC0 dark_wooden_planks; test_coast_hills"
+    },
+    {
+      "id": "world_barcelona_sitges_marina_basecolor",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_marina_basecolor.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/dark_wooden_planks",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_sitges_marina_basecolor.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 701221,
+      "sha256": "e8216baa6b2d701b5523fcb904d45570acf7b96d160ef815e96e2dbfa82bdd9b",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "extracted by the Godot importer from barcelona_sitges_marina.glb (dark_wooden_planks)"
     }
   ]
 }

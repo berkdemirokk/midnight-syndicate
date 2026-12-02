@@ -64,3 +64,51 @@ func test_hills_are_scenery_off_the_road() -> void:
 func test_garraf_scene_instances_the_hills() -> void:
 	var txt: String = FileAccess.get_file_as_string(SCENE)
 	check(txt.contains("barcelona_garraf_hills.glb") and txt.contains("CoastHills"), "Garraf scene instances the massif")
+
+
+const MARINA: String = "res://assets/world/barcelona_sitges/barcelona_sitges_marina.glb"
+const SITGES_CENTRE: String = "res://assets/world/barcelona_sitges/barcelona_sitges_centerline.json"
+
+
+func test_marina_is_on_the_water_and_coloured() -> void:
+	var root: Node3D = (load(MARINA) as PackedScene).instantiate() as Node3D
+	var ms: Array[MeshInstance3D] = []
+	_meshes(root, ms)
+	check(ms.size() == 2, "boats and pontoons, two meshes (two draws)")
+	check(not _has_body(root), "no collider: the marina lies beyond the sea wall")
+	var centre: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SITGES_CENTRE))
+	var road: PackedVector2Array = PackedVector2Array()
+	for s: Variant in centre["samples"]:
+		var p: Array = (s as Dictionary)["pos"]
+		road.append(Vector2(float(p[0]), float(p[2])))
+	var tris: int = 0
+	var near: int = 0
+	for mi: MeshInstance3D in ms:
+		for si: int in mi.mesh.get_surface_count():
+			var arr: Array = mi.mesh.surface_get_arrays(si)
+			tris += (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			var mat: BaseMaterial3D = mi.mesh.surface_get_material(si) as BaseMaterial3D
+			if mi.name == "marina_boats":
+				check(mat != null and mat.vertex_color_use_as_albedo, "boat gelcoat reads its vertex colours (stripes, decks, windows)")
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			for vi: int in range(0, verts.size(), 7):
+				var w: Vector3 = mi.transform * verts[vi]
+				var best: float = INF
+				for q: Vector2 in road:
+					best = minf(best, q.distance_squared_to(Vector2(w.x, w.z)))
+				if sqrt(best) < 14.0:
+					near += 1
+	metric("sitges_marina_tris", tris)
+	check(tris > 2000 and tris < 20000, "marina costs %d triangles" % tris)
+	check(near == 0, "%d marina vertices within 14 m of the road" % near)
+	check(FileAccess.get_file_as_string("res://world/barcelona_sitges/barcelona_sitges.tscn").contains("barcelona_sitges_marina.glb"), "Sitges scene instances the marina")
+	root.free()
+
+
+func test_hills_material_reads_vertex_colour() -> void:
+	var root: Node3D = (load(HILLS) as PackedScene).instantiate() as Node3D
+	var ms: Array[MeshInstance3D] = []
+	_meshes(root, ms)
+	var mat: BaseMaterial3D = ms[0].mesh.surface_get_material(0) as BaseMaterial3D
+	check(mat != null and mat.vertex_color_use_as_albedo and mat.normal_enabled, "limestone: scrub tint from vertex colour, normal map on")
+	root.free()

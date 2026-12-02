@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="PackedScene" path="res://assets/world/barcelona_sitges/barcelona_sitges_marina.glb" id="9_marina"]
 
 [node name="BarcelonaSitges" type="Node3D"]
 script = ExtResource("1_builder")
@@ -38,3 +39,5 @@ prop_far_end_m = 200.0
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="Marina" parent="." instance=ExtResource("9_marina")]

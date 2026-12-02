@@ -107,9 +107,10 @@ def main():
                 if s.material is not None:
                     s.material = ri.qa(s.material.name.split(".")[0])
 
-    hills = os.path.join(WORLD, TRACK, TRACK + "_hills.glb")  # coast backdrop (assets_src/world/tracks/coast_hills.py), own material
-    if os.path.exists(hills):
-        bpy.ops.import_scene.gltf(filepath=hills)
+    for extra in ("_hills.glb", "_marina.glb"):  # generated coast scenery (assets_src/world/tracks/coast_*.py), own materials
+        path = os.path.join(WORLD, TRACK, TRACK + extra)
+        if os.path.exists(path):
+            bpy.ops.import_scene.gltf(filepath=path)
     layout = json.load(open(os.path.join(WORLD, TRACK, TRACK + "_layout.json"), encoding="utf-8"))
     cache, placed, missing = {}, 0, set()
     for it in layout["instances"]:
