@@ -907,3 +907,8 @@ before/after previews in `evidence/cloud_preview/` and tests, all GPU VALIDATION
 - Process slip, fixed: af2cdab3 committed manifest records of uncommitted lane files (blender-assets validation red on
   42f24871); dbad8b8e and a012a130 committed those files, manifest 1485 records, 0 failing.
 - Not re-scored: no GPU captures of any of it.
+- Third phase (cloud): downshift rev-match blip (eab7158b, audio suites 42/0, listening test NOT RUN); Catalan street-name
+  plaques on the four Barcelona tracks (d5817ace, 103 plaques, test_bcn_street_plaques). Vintage Bosfor bodies checked in
+  zebra: clean, no change. Remote Control: no computer folder shared, so no GPU run from this session yet.
+- CI note: on d5817ace two city-matrix jobs stalled 20 min inside actions/checkout (never reached import or tests; same
+  jobs took ~2 min to check out on e63e7bf2). The cloud token cannot re-run jobs (HTTP 403); the next push re-runs them.
