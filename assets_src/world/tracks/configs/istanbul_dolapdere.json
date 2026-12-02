@@ -737,48 +737,39 @@
     ],
     "bld_pool": {
       "0": [
-        "bld_apt_a1",
-        "bld_apt_b1",
-        "bld_apt_c1",
-        "bld_apt_d1",
-        "bld_apt_e1",
-        "bld_apt_a2",
-        "bld_apt_b2",
-        "bld_apt_c2",
-        "bld_apt_d2"
+        "bld_dd_f1",
+        "bld_dd_f2",
+        "bld_dd_f3",
+        "bld_dd_h1",
+        "bld_dd_f1",
+        "bld_dd_f2",
+        "bld_dd_f3",
+        "bld_dd_g1"
       ],
       "1": [
-        "bld_apt_a1",
-        "bld_apt_b1",
+        "bld_dd_g1",
+        "bld_dd_g2",
+        "bld_dd_h1",
+        "bld_dd_h2",
         "bld_apt_c1",
-        "bld_apt_d1",
-        "bld_apt_e1",
-        "bld_apt_a2",
-        "bld_apt_b2",
-        "bld_apt_c2",
-        "bld_apt_d2"
+        "bld_apt_a2"
       ],
       "2": [
-        "bld_apt_a1",
-        "bld_apt_b1",
-        "bld_apt_c1",
+        "bld_dd_h1",
+        "bld_dd_h2",
+        "bld_dd_g1",
+        "bld_dd_g2",
         "bld_apt_d1",
-        "bld_apt_e1",
-        "bld_apt_a2",
-        "bld_apt_b2",
-        "bld_apt_c2",
-        "bld_apt_d2"
+        "bld_apt_e1"
       ],
       "3": [
+        "bld_dd_h1",
+        "bld_dd_h2",
         "bld_apt_a1",
         "bld_apt_b1",
         "bld_apt_c1",
         "bld_apt_d1",
-        "bld_apt_e1",
-        "bld_apt_a2",
-        "bld_apt_b2",
-        "bld_apt_c2",
-        "bld_apt_d2"
+        "bld_dd_g1"
       ]
     },
     "sign_box": {

@@ -121,7 +121,7 @@ conc = [i for i in ids if i.startswith("bld_dd_h")]
 APT = ["bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2", "bld_apt_c1", "bld_apt_c2", "bld_apt_d1", "bld_apt_d2", "bld_apt_e1",
        "bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c"]
 base = tk or (stone + conc) or APT
-Ly["bld_pool"] = {"0": base + stone[:1], "1": base, "2": base + conc[:1], "3": base}
+Ly["bld_pool"] = {"0": base + stone[:1], "1": base, "2": base, "3": base}  # hotel street: Taksim families only
 PCAT = os.path.join(HERE, "props_out", "catalog.json")
 if os.path.exists(PCAT):
     pit = json.load(open(PCAT, encoding="utf-8")).get("items", {})

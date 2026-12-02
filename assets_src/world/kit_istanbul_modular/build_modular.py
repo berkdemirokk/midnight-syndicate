@@ -66,6 +66,17 @@ NEW = {
     "M_Apt_AwningGreen": ("#2C5A3A", 0.9, "#2C5A3A", None, 1.0),
     "M_Apt_AwningBlue": ("#27456F", 0.9, "#27456F", None, 1.0),
     "M_Apt_AwningOchre": ("#B4812E", 0.9, "#B4812E", None, 1.0),
+    # district families (q85): stone, limestone, brick and roller doors on the Poly Haven CC0 sets already in the repo
+    "M_Stone_Ashlar_Sand": ("#F7EBD6", 0.8, "#B9A788", "sandstone_blocks_08", 3.0),
+    "M_Stone_Ashlar_Grey": ("#D9D6D0", 0.8, "#A19E97", "sandstone_blocks_08", 3.0),
+    "M_Stone_Old": ("#F2EADC", 0.85, "#A0967F", "large_sandstone_blocks_01", 3.5),
+    "M_Stone_Limestone": ("#FFF9EE", 0.7, "#CBC2B0", "marble_01", 3.0),
+    "M_Stone_Trim_Pale": ("#F6F0E4", 0.75, "#C9C1AF", "beige_wall_001", 2.0),
+    "M_Brick_Workshop": ("#E8E0D2", 0.9, "#9D9383", "painted_worn_brick", 2.5),
+    "M_Brick_Old": ("#F4ECE4", 0.9, "#8C604E", "castle_brick_02_white", 2.5),
+    "M_Apt_RollerBlue": ("#7790A8", 0.55, "#5B6F82", "corrugated_iron_03", 1.5),
+    "M_Apt_RollerGrey": ("#C0C4C6", 0.55, "#8E9294", "corrugated_iron_03", 1.5),
+    "M_Apt_AwningNavy": ("#22314E", 0.9, "#22314E", None, 1.0),
 }
 
 
@@ -190,7 +201,7 @@ def pitched_bay(b, f, uc, w, proj, vb, h, wall, trim, rng, detail, p_lit):
     bi.cumba(b, f, uc, w, proj, vb, h, wall, trim, rng, detail, p_lit, roof=False)
 
 
-def win_frames_lite(b, f, ops, trim, surround=True):
+def win_frames_lite(b, f, ops, trim, surround=True, pediment=False):
     """Window dressing at half the triangles of build_istanbul.win_frames (the street view is draw-budget bound): head, sill and
     two jambs of the surround, one mullion and one transom across the pane. Sash borders are dropped: the pane sits in a 16 cm reveal."""
     for o in ops:
@@ -202,13 +213,16 @@ def win_frames_lite(b, f, ops, trim, surround=True):
             bb.fbox(b, f, u1, u1 + 0.1, v0 - 0.08, v1 + 0.1, -0.07, 0.0, trim)
             bb.fbox(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.08, v1 + 0.22, -0.1, 0.0, trim)
             bb.fbox(b, f, u0 - 0.12, u1 + 0.12, v0 - 0.12, v0 - 0.02, -0.12, 0.0, trim)
+            if pediment:   # stone head moulding: a projecting cornice over the surround and a keystone
+                bb.fbox(b, f, u0 - 0.24, u1 + 0.24, v1 + 0.22, v1 + 0.36, -0.22, 0.0, trim)
+                bb.fbox(b, f, 0.5 * (u0 + u1) - 0.12, 0.5 * (u0 + u1) + 0.12, v1 - 0.05, v1 + 0.22, -0.13, 0.0, trim)
         um = 0.5 * (u0 + u1)
         bb.fbox(b, f, um - 0.025, um + 0.025, v0, v1, r - 0.06, r, trim)
         bb.fbox(b, f, u0, u1, v0 + 0.62 * (v1 - v0) - 0.025, v0 + 0.62 * (v1 - v0) + 0.025, r - 0.06, r, trim)
 
 
 # ----------------------------------------------------------------------------- the generator
-from specs_modular import SHOPS, SPECS  # noqa: E402,F401  (FH stays below: the same 3.0 m storey)
+from specs_modular import NO_AWNING, ROLLER, SHOPS, SPECS, shop_top  # noqa: E402,F401  (FH stays below: the same 3.0 m storey)
 import impostor_facade  # noqa: E402
 
 
@@ -217,6 +231,8 @@ def build_apt(sp, lod, rng):
     detail = lod == 0
     W, D, F, N, GH = sp["W"], sp["D"], sp["F"], sp["N"], sp["GH"]
     wall, trim, base = sp["wall"], sp["trim"], sp["base"]
+    stone = sp.get("stone", False)
+    FRM = trim if stone else FRAME          # stone blocks: string courses in the trim stone, not an exposed concrete frame
     zs = [0.0] + [GH + i * FH for i in range(F - 1)]
     ze = GH + (F - 1) * FH
     PIER = 0.55
@@ -249,12 +265,15 @@ def build_apt(sp, lod, rng):
                     continue                                    # a single shop beside a centre lobby: the far bay is a blank render panel
                 kind = shops[si]
                 cfg = SHOPS.get(kind, SHOPS["mixed"])
-                sh_top = 3.05 if kind != "shato" else 2.95
-                if cfg[1]:   # roll-down shutter shop (oto yedek parca): half-open shutter over a dim interior
+                sh_top = shop_top(kind, GH)
+                if kind in ROLLER:   # workshop bay: the opening reaches the pavement, the roller door hangs in it
+                    ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=0.02, v1=sh_top, r=0.45 if detail else 0.05,
+                                    glass="M_ShopGlass", wall=base, interior=True, q=bb.shop_quad(cfg[2] + si)))
+                elif cfg[1]:   # roll-down shutter shop (oto yedek parca): half-open shutter over a dim interior
                     ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=0.15, v1=sh_top, r=0.5 if detail else 0.05,
                                     glass="M_ShopGlass", wall=base, interior=True, q=bb.shop_quad(cfg[2] + si)))
                 else:
-                    ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=0.55, v1=sh_top, r=0.6 if detail else 0.05,
+                    ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=0.35 if kind in ("boutique", "otel") else 0.55, v1=sh_top, r=0.6 if detail else 0.05,
                                     glass="M_ShopGlass", wall=base, interior=True, q=bb.shop_quad(cfg[2] + si)))
                 shop_geo.append((a + 0.15, c - 0.15, kind))
             for fl in range(1, F):
@@ -263,7 +282,7 @@ def build_apt(sp, lod, rng):
                 for k in range(N):
                     cu = PIER + (k + 0.5) * bw
                     style = row[k % len(row)]
-                    if style in ("g", "o"):
+                    if style in ("g", "o", "w"):
                         bi.win_op(ops, rng, cu - 0.62, cu + 0.62, z0 + 0.12, z0 + 2.45, wall, 0.5, dface)
                     elif style == "b":
                         continue                                  # the angled bay carries the glazing
@@ -279,18 +298,32 @@ def build_apt(sp, lod, rng):
         bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 0.9)
         bb.emit_ops(b, f, ops, dface)
         if detail:
-            win_frames_lite(b, f, ops, trim, surround=(name == "front"))
+            win_frames_lite(b, f, ops, trim, surround=(name == "front"), pediment=stone and sp.get("ped", True) and name == "front")
             for o in ops:
                 if o["kind"] == "door" and name == "front" and o["glass"] == "M_Paint_Door_Blue":
                     idt.door_panels(b, f, o, trim)
             # concrete frame: slab edge bands, corner/party columns, cornice, plinth
             for fl in range(1, F):
-                bb.fbox(b, f, 0.0, f.W, zs[fl] - 0.2, zs[fl] + 0.1, -0.07, 0.0, FRAME)
+                if stone:
+                    bb.fbox(b, f, 0.0, f.W, zs[fl] - 0.1, zs[fl] + 0.08, -0.12, 0.0, FRM)      # string course
+                else:
+                    bb.fbox(b, f, 0.0, f.W, zs[fl] - 0.2, zs[fl] + 0.1, -0.07, 0.0, FRAME)
             bb.fbox(b, f, -0.05, f.W + 0.05, ze - 0.3, ze + 0.12, -0.2, 0.0, trim)
-            bb.fbox(b, f, -0.04, 0.3 if name != "front" else PIER, GH * (1 if name == "front" else 0) + (0.0 if name == "front" else 0.9), ze - 0.3, -0.08, 0.0, FRAME)
-            bb.fbox(b, f, f.W - (0.3 if name != "front" else PIER), f.W + 0.04, GH * (1 if name == "front" else 0) + (0.0 if name == "front" else 0.9), ze - 0.3, -0.08, 0.0, FRAME)
+            if stone and name == "front":   # stepped stone cornice and corner quoins (alternating long and short blocks)
+                bb.fbox(b, f, -0.1, f.W + 0.1, ze - 0.12, ze + 0.2, -0.48, 0.0, trim)
+                bb.fbox(b, f, -0.02, f.W + 0.02, ze - 0.55, ze - 0.42, -0.14, 0.0, trim)
+                zq, k = GH, 0
+                while zq < ze - 0.75:
+                    wq = 0.78 if k % 2 == 0 else 0.5
+                    bb.fbox(b, f, -0.04, wq, zq + 0.03, zq + 0.42, -0.06, 0.0, trim)
+                    bb.fbox(b, f, f.W - wq, f.W + 0.04, zq + 0.03, zq + 0.42, -0.06, 0.0, trim)
+                    zq += 0.45
+                    k += 1
+            else:
+                bb.fbox(b, f, -0.04, 0.3 if name != "front" else PIER, GH * (1 if name == "front" else 0) + (0.0 if name == "front" else 0.9), ze - 0.3, -0.08, 0.0, FRM)
+                bb.fbox(b, f, f.W - (0.3 if name != "front" else PIER), f.W + 0.04, GH * (1 if name == "front" else 0) + (0.0 if name == "front" else 0.9), ze - 0.3, -0.08, 0.0, FRM)
             if name == "front":
-                bb.fbox(b, f, 0.0, f.W, GH - 0.28, GH + 0.1, -0.13, 0.0, FRAME)              # ground-floor slab edge
+                bb.fbox(b, f, 0.0, f.W, GH - 0.28, GH + 0.1, -0.2 if stone else -0.13, 0.0, FRM)  # ground-floor slab edge
                 bb.fbox(b, f, 0.0, f.W, 0.0, 0.18, -0.08, 0.0, "M_Concrete_Smooth")           # plinth
         if name != "front":
             continue
@@ -298,7 +331,7 @@ def build_apt(sp, lod, rng):
         idx_sign = 0
         for (a, c, kind) in shop_geo:
             cfg = SHOPS.get(kind, SHOPS["mixed"])
-            sh_top = 3.05 if kind != "shato" else 2.95
+            sh_top = shop_top(kind, GH)
             fas_lo = sh_top + 0.12
             bb.fbox(b, f, a - 0.1, c + 0.1, fas_lo, GH - 0.3, -0.12, 0.0, "M_SignBand")
             if kind == "shato":
@@ -308,14 +341,27 @@ def build_apt(sp, lod, rng):
                 idx_sign += 1
                 if lod == 0:
                     b.anchor("anchor_sign_%02d" % idx_sign, f.P(0.5 * (a + c), fas_lo + 0.45, -0.14), f.N)
-            if kind != "shato":
+            if kind not in NO_AWNING:
                 awning(b, f, a, c, sh_top + 0.1 if detail else sh_top, 2.45, 1.15, cfg[0])
+            if kind in ROLLER:   # roller door in every LOD (a shut one must not show the interior card from afar)
+                rb = ROLLER[kind]
+                bb.fbox(b, f, a, c, sh_top - 0.32, sh_top + 0.08, -0.34, -0.02, cfg[0][0])        # roll housing
+                bb.fbox(b, f, a + 0.04, c - 0.04, rb, sh_top - 0.32, -0.14, -0.08, cfg[0][0])      # slats
+                if detail:
+                    bb.fbox(b, f, a - 0.02, a + 0.08, 0.0, sh_top, -0.2, 0.0, "M_Metal_Painted")    # guide rails
+                    bb.fbox(b, f, c - 0.08, c + 0.02, 0.0, sh_top, -0.2, 0.0, "M_Metal_Painted")
+                    bb.fbox(b, f, a + 0.04, c - 0.04, rb, rb + 0.08, -0.17, -0.07, "M_Metal_Painted")  # bottom bar
+            if kind == "otel":   # flat stone canopy over the hotel doors on two slim columns
+                bb.fbox(b, f, a - 0.2, c + 0.2, sh_top + 0.02, sh_top + 0.3, -2.2, 0.0, trim)
+                if detail:
+                    for uu in (a + 0.1, c - 0.22):
+                        bb.fbox(b, f, uu, uu + 0.12, 0.0, sh_top + 0.02, -2.05, -1.93, "M_Metal_Painted")
             if detail:
                 bb.fbox(b, f, a - 0.12, a, 0.0, GH - 0.3, -0.12, 0.0, trim)                   # pilasters
                 bb.fbox(b, f, c, c + 0.12, 0.0, GH - 0.3, -0.12, 0.0, trim)
-                if kind != "shato":
+                if kind not in NO_AWNING:
                     idt.awning_arms(b, f, [a + 0.2, c - 0.25], 2.45, 1.15, "M_Metal_Painted")
-                if cfg[1]:   # roll-down shutter: housing box under the fascia and corrugated slats over the upper half of the opening
+                if cfg[1] and kind not in ROLLER:   # roll-down shutter: housing box under the fascia and corrugated slats over the upper half of the opening
                     bb.fbox(b, f, a, c, sh_top - 0.25, sh_top + 0.1, -0.3, -0.04, "M_Metal_Corrugated")
                     bb.fbox(b, f, a + 0.05, c - 0.05, 1.6, sh_top - 0.25, -0.1, -0.04, "M_Metal_Corrugated")
         if detail:
@@ -341,13 +387,15 @@ def build_apt(sp, lod, rng):
                         tilted_dish(b, -W / 2 + cu + rng.choice((-0.45, 0.45)), -1.1, z0 + 1.2, 0.3, rng)
                 elif style == "b":
                     pitched_bay(b, f, cu, min(2.3, bw - 0.8), 0.8, z0 + 0.12, FH - 0.3, wall, trim, rng, detail, 0.55)
+                elif style == "w":   # French balcony: stone sill slab and a shallow wrought-iron railing across the tall window
+                    open_balcony(b, f, cu - 0.82, cu + 0.82, z0 + 0.1, 0.42, rng, detail)
         if detail:    # AC condensers hang under random upper windows, satellite dishes on the balcony fronts
             for _ in range(sp["ac"]):
                 fl = rng.randrange(1, F)
                 k = rng.randrange(N)
                 cu = PIER + (k + 0.5) * bw
                 row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
-                if row[k % len(row)] in ("g", "o", "b"):
+                if row[k % len(row)] in ("g", "o", "b", "w"):
                     continue
                 ac_wall(b, f, cu + 0.62 - 0.05, zs[fl] + 0.18)
             for uu in (0.12, W - 0.12 - 0.09):
@@ -416,11 +464,19 @@ def build_all(only):
         l2 = lod2_apt(sp, ze)
         used.update(bi.export_building(name, sp["id"], sp["variant"], "apartman", {0: l0, 1: l1, 2: l2}, None, spv, None,
                                        ["istanbul", "apartman", "residential", "shops", "balcony"], cat, rep))
+    if only:
+        old_cat = json.load(open(os.path.join(OUT, "catalog.json")))
+        old_rep = json.load(open(os.path.join(OUT, "report.json")))
+        new_ids = {x["id"] for x in cat["buildings"]}
+        for key in ("buildings", "items"):
+            cat[key] = [x for x in old_cat.get(key, []) if x.get("id") not in new_ids] + cat[key]
+        rep["buildings"] = {**{k: v for k, v in old_rep["buildings"].items() if k not in new_ids}, **rep["buildings"]}
+        used |= set(json.load(open(os.path.join(OUT, "materials.json")))["materials"].keys())
     write_materials(used)
     rep["summary"] = dict(buildings=len(cat["buildings"]),
                           all_lod1_ok=all(v["lod1_ok"] for v in rep["buildings"].values()),
                           all_lod0_in_budget=all(v["lod0_in_budget"] for v in rep["buildings"].values()))
-    suffix = "" if not only else "_partial"
+    suffix = ""
     with open(os.path.join(OUT, "catalog%s.json" % suffix), "w") as fh:
         json.dump(cat, fh, indent=1)
     with open(os.path.join(OUT, "report%s.json" % suffix), "w") as fh:
