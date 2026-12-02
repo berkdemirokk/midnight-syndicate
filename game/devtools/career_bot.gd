@@ -726,6 +726,16 @@ func _apply_player_ai(scene: RaceScene, failed_tries: int = 0) -> void:
 		scene.player_ai.set(k, float(vals[k]))
 
 
+## Every raceable event of every city (Istanbul and the city packs), once each; test_progression_gates uses it.
+static func all_event_ids() -> Array[String]:
+	var out: Array[String] = []
+	for c: String in CityCatalog.ids():
+		for id: String in CityCatalog.raceable_event_ids(c):
+			if not out.has(id):
+				out.append(id)
+	return out
+
+
 ## Every event the bot is expected to play: the EventCatalog events and, in a run with the city packs, each city's raceable events.
 func _universe() -> Array[String]:
 	var out: Array[String] = []

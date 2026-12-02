@@ -7,8 +7,9 @@ extends CanvasLayer
 ## and a segmented round nitro gauge. Popups sit in the centre column on graphite plates with a red edge.
 ## Every displayed string is cached in _shown, so a text is reshaped only when its value changes.
 ## get_readout() returns that cache for tests and captures.
-## Draw cost: the whole HUD is painted from one canvas item (_paint) in four passes (rects, lines, dots, text) so
-## Godot batches each pass into a few draw calls. Text is HudText, not Label: see hud_text.gd. Budget: <= 30 draws.
+## Draw cost: the whole HUD is painted from one canvas item (_paint). Every untextured shape (scrim, plates, gauges,
+## minimap lines) goes into one HudTris triangle array (one draw), then the disc dots (one batch), the player arrow
+## (one draw) and the text (one batch per size, font and outline: see hud_text.gd). Budget: HUD_DRAW_BUDGET.
 
 const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whose track has no length
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
@@ -90,6 +91,7 @@ const PHONE_HUD_SCALE: float = 1.4  ## 20 px labels are about 6 pt on an iPhone 
 const POPUP_PAD_X: float = 24.0
 const OUT_SHOW_S: float = 2.5  ## elimination: the "out" line stays this long after a car leaves the race
 const ELIM_SHOW_S: float = 15.0  ## elimination: the countdown to the next car out shows inside this many seconds
+const HUD_DRAW_BUDGET: int = 16  ## draw commands per HUD frame in a race (was about 33); test_hud_draws holds it
 
 
 ## The single canvas item the HUD paints into.
@@ -118,6 +120,8 @@ var _ints: Dictionary = {}  ## last integer behind each readout; strings are bui
 var _bank_tw: Tween = null
 var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
 var _me_row: int = -1  ## leaderboard row of the player this frame, -1 when not shown
+var _tris: HudTris = HudTris.new()
+var _paint_draws: int = 0  ## draw commands the last _paint emitted (triangle arrays, texture batches, text batches)
 
 var _root: Control
 var _frame: HudCanvas
@@ -125,7 +129,7 @@ var _speed_fx: Control
 var _minimap: MiniMap
 var _speedo: SpeedGauge
 var _nitro: NitroBar
-var _texts: Array[HudText] = []  ## sorted by pixel size, the order HudText.paint needs
+var _texts: Array[HudText] = []  ## in HudText.sort_for_batching order, the order HudText.paint needs
 var _pos_num: HudText
 var _pos_total: HudText
 var _lb_place: Array[HudText] = []
@@ -236,7 +240,7 @@ func _build_texts() -> void:
 	_countdown.scale = COUNTDOWN_BASE
 	for t: HudText in [_drift_cap, _drift_label, _bank_label, _wrong_label, _finish_label, _mode_label, _out_label, _elim_label, _countdown]:
 		t.visible = false
-	_texts.sort_custom(func(a: HudText, b: HudText) -> bool: return a.size_px < b.size_px)
+	HudText.sort_for_batching(_texts)
 
 
 ## Keeps the HUD clear of notches and rounded corners. Zero insets on desktop.
@@ -331,49 +335,54 @@ func _paint(c: Control) -> void:
 	_countdown.pos = (sz - Vector2(_countdown.width(), _countdown.height())) * 0.5
 	_countdown.pivot = sz * 0.5
 
-	# Pass 1: rects.
-	_paint_scrim(c)
-	_paint_chamfer(c, tl_plate, MSTheme.PLATE_BG)
-	_paint_chamfer(c, track_plate, MSTheme.PLATE_BG)
-	_paint_chamfer(c, tr_plate, MSTheme.PLATE_BG)
+	# Pass 1: plates and rects, then pass 2: lines, all in one triangle array (one draw), in the order they overlap.
+	var tr: HudTris = _tris
+	var flushes0: int = tr.flushes
+	_paint_scrim(c, tr)
+	_paint_chamfer(tr, tl_plate, MSTheme.PLATE_BG)
+	_paint_chamfer(tr, track_plate, MSTheme.PLATE_BG)
+	_paint_chamfer(tr, tr_plate, MSTheme.PLATE_BG)
 	if _me_row >= 0:
 		var y: float = lb_top + float(_me_row) * LB_ROW_H
-		c.draw_rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.GRAPHITE_3)
-		c.draw_rect(Rect2(0.0, y, EDGE_PX, LB_ROW_H - 4.0), MSTheme.RED)
+		tr.rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.GRAPHITE_3)
+		tr.rect(Rect2(0.0, y, EDGE_PX, LB_ROW_H - 4.0), MSTheme.RED)
 	for p: Dictionary in popups:
 		var r: Rect2 = p["rect"]
 		var a_mod: float = p["alpha"]
-		_paint_chamfer(c, r, MSTheme.tint(MSTheme.PLATE_BG, MSTheme.PLATE_BG.a * a_mod))
+		_paint_chamfer(tr, r, MSTheme.tint(MSTheme.PLATE_BG, MSTheme.PLATE_BG.a * a_mod))
 		var edge_col: Color = p["edge"]
 		if edge_col.a > 0.0:
-			c.draw_rect(Rect2(r.position.x, r.position.y, EDGE_PX, r.size.y), MSTheme.tint(edge_col, a_mod))
+			tr.rect(Rect2(r.position.x, r.position.y, EDGE_PX, r.size.y), MSTheme.tint(edge_col, a_mod))
 	var strip: Rect2 = Rect2(strip_l, STRIP_Y, STRIP_W, STRIP_H)
-	c.draw_rect(strip, STRIP_TRACK_COL)
-	c.draw_rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.RED)
+	tr.rect(strip, STRIP_TRACK_COL)
+	if _strip_p > 0.0:
+		tr.rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.RED)
 	for f: float in STRIP_CHECKS:
-		c.draw_rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 3.0, 2.0, STRIP_H + 6.0), STRIP_TICK_COL)
+		tr.rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 3.0, 2.0, STRIP_H + 6.0), STRIP_TICK_COL)
 	for r: ArcadeCar in _rivals:
 		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
-		c.draw_rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
+		tr.rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
 			MSTheme.tint(MSTheme.PEARL, 0.6))
-	c.draw_circle(tc, TACH_PLATE_R, MSTheme.PLATE_BG)
-	_paint_chamfer(c, gear_box, MSTheme.GRAPHITE_2)
-	c.draw_rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED)
-	_minimap.paint_rects(c, mm_c)
-	_nitro.paint_rects(c, nc)
-	# Pass 2: lines.
-	_speedo.paint_lines(c, tc)
-	_minimap.paint_lines(c, mm_c)
-	_nitro.paint_lines(c, nc)
-	# Pass 3: dots.
+	tr.circle(tc, TACH_PLATE_R, MSTheme.PLATE_BG)
+	_paint_chamfer(tr, gear_box, MSTheme.GRAPHITE_2)
+	tr.rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED)
+	_minimap.paint_rects(tr, mm_c)
+	_nitro.paint_rects(tr, nc)
+	_speedo.paint_lines(tr, tc)
+	_minimap.paint_lines(tr, mm_c)
+	_nitro.paint_lines(tr, nc)
+	tr.flush(c)
+	# Pass 3: disc dots (rivals on the minimap, the player on the strip: one texture, one batch), then the arrow.
 	_minimap.paint_dots(c, mm_c)
 	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.PEARL)
+	_minimap.paint_arrow(tr, mm_c)
+	tr.flush(c)
 	# Pass 4: text, outlines first.
-	HudText.paint(c, _texts)
+	_paint_draws = tr.flushes - flushes0 + 1 + HudText.paint(c, _texts)
 
 
 ## Dark gradient under the top clusters, as stacked rects. The top edge is the screen edge, not the safe frame.
-func _paint_scrim(c: Control) -> void:
+func _paint_scrim(c: Control, tr: HudTris) -> void:
 	var k: float = hud_scale()
 	var left: float = -c.position.x / k
 	var top: float = -c.position.y / k
@@ -382,17 +391,17 @@ func _paint_scrim(c: Control) -> void:
 		var t: float = (float(i) + 0.5) / float(steps)
 		var a: float = TOP_SCRIM_ALPHA * 0.6 * (1.0 - t) / (1.0 - SCRIM_HOLD_AT) if t >= SCRIM_HOLD_AT \
 			else lerpf(TOP_SCRIM_ALPHA, TOP_SCRIM_ALPHA * 0.6, t / SCRIM_HOLD_AT)
-		c.draw_rect(Rect2(left, top + float(i * SCRIM_STEP_PX), _root.size.x / k, float(SCRIM_STEP_PX)), Color(0.0, 0.0, 0.0, a))
+		tr.rect(Rect2(left, top + float(i * SCRIM_STEP_PX), _root.size.x / k, float(SCRIM_STEP_PX)), Color(0.0, 0.0, 0.0, a))
 
 
 ## Panel fill with the MSTheme.box() chamfer: top-right and bottom-left corners cut. One polygon per panel.
-func _paint_chamfer(c: CanvasItem, r: Rect2, col: Color = MSTheme.PANEL_BG) -> void:
+func _paint_chamfer(tr: HudTris, r: Rect2, col: Color = MSTheme.PANEL_BG) -> void:
 	var ch: float = minf(float(MSTheme.CHAMFER_PX), minf(r.size.x, r.size.y) * 0.5)
 	var x0: float = r.position.x
 	var y0: float = r.position.y
 	var x1: float = r.end.x
 	var y1: float = r.end.y
-	c.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1 - ch, y0), Vector2(x1, y0 + ch),
+	tr.convex(PackedVector2Array([Vector2(x0, y0), Vector2(x1 - ch, y0), Vector2(x1, y0 + ch),
 		Vector2(x1, y1), Vector2(x0 + ch, y1), Vector2(x0, y1 - ch)]), col)
 
 
@@ -425,6 +434,27 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 
 func get_readout() -> Dictionary:
 	return _shown.duplicate()
+
+
+## Draw commands the HUD's last frame emitted, plus one per other visible canvas item under the HUD layer
+## (speed lines, touch controls). The headless stand-in for the GPU draw count: test_hud_draws holds it under budget.
+func draw_count() -> int:
+	return _paint_draws + _visible_items(self, _frame)
+
+
+static func _visible_items(n: Node, skip: Node) -> int:
+	var out: int = 0
+	for ch: Node in n.get_children():
+		if ch == skip:
+			continue
+		if ch is CanvasItem and not (ch as CanvasItem).visible:
+			continue
+		if ch is CanvasLayer and not (ch as CanvasLayer).visible:
+			continue
+		if ch is ColorRect or ch is TextureRect or ch is Label or ch is Panel or ch is Button or (ch is CanvasItem and ch.has_method("_draw")):
+			out += 1
+		out += _visible_items(ch, skip)
+	return out
 
 
 func _connect(sig: Signal, cb: Callable) -> void:
