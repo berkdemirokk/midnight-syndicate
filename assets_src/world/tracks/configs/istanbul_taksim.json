@@ -671,51 +671,51 @@
     },
     "sign_box": {
       "0": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_otel_kadife_8m",
+        "sign_box_meyhane_cinaralti_8m",
+        "sign_box_plakci_nota_8m",
+        "sign_box_saz_evi_4m",
+        "sign_box_sahaf_kalem_4m",
+        "sign_box_meyhane_telli_4m",
+        "sign_box_kitabevi_sahaf_8m",
+        "sign_box_pastane_gulbahar_8m"
       ],
       "1": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_otel_kadife_8m",
+        "sign_box_meyhane_cinaralti_8m",
+        "sign_box_plakci_nota_8m",
+        "sign_box_saz_evi_4m",
+        "sign_box_sahaf_kalem_4m",
+        "sign_box_meyhane_telli_4m",
+        "sign_box_kitabevi_sahaf_8m",
+        "sign_box_pastane_gulbahar_8m"
       ],
       "2": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_otel_kadife_8m",
+        "sign_box_meyhane_cinaralti_8m",
+        "sign_box_plakci_nota_8m",
+        "sign_box_saz_evi_4m",
+        "sign_box_sahaf_kalem_4m",
+        "sign_box_meyhane_telli_4m",
+        "sign_box_kitabevi_sahaf_8m",
+        "sign_box_pastane_gulbahar_8m"
       ],
       "3": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_otel_kadife_8m",
+        "sign_box_meyhane_cinaralti_8m",
+        "sign_box_plakci_nota_8m",
+        "sign_box_saz_evi_4m",
+        "sign_box_sahaf_kalem_4m",
+        "sign_box_meyhane_telli_4m",
+        "sign_box_kitabevi_sahaf_8m",
+        "sign_box_pastane_gulbahar_8m"
       ]
     },
     "sign_blade": [
-      "sign_blade_eczane_sefa",
-      "sign_blade_berber_sinan_abi",
-      "sign_blade_kuafor_nergis",
-      "sign_blade_terzi_hatice"
+      "sign_blade_meyhane_fasil",
+      "sign_blade_plak_45lik",
+      "sign_blade_kitap_evi",
+      "sign_blade_pastane_hayal"
     ],
     "sign_p": {
       "0": 0.8,

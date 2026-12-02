@@ -466,51 +466,51 @@
     },
     "sign_box": {
       "0": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_kuyumcu_altinkum_8m",
+        "sign_box_butik_sedef_8m",
+        "sign_box_pastane_zerda_8m",
+        "sign_box_parfumeri_inci_4m",
+        "sign_box_cikolata_nur_4m",
+        "sign_box_atolye_sun_4m",
+        "sign_box_galeri_beyaz_konak_8m",
+        "sign_box_kafe_manolya_8m"
       ],
       "1": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_kuyumcu_altinkum_8m",
+        "sign_box_butik_sedef_8m",
+        "sign_box_pastane_zerda_8m",
+        "sign_box_parfumeri_inci_4m",
+        "sign_box_cikolata_nur_4m",
+        "sign_box_atolye_sun_4m",
+        "sign_box_galeri_beyaz_konak_8m",
+        "sign_box_kafe_manolya_8m"
       ],
       "2": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_kuyumcu_altinkum_8m",
+        "sign_box_butik_sedef_8m",
+        "sign_box_pastane_zerda_8m",
+        "sign_box_parfumeri_inci_4m",
+        "sign_box_cikolata_nur_4m",
+        "sign_box_atolye_sun_4m",
+        "sign_box_galeri_beyaz_konak_8m",
+        "sign_box_kafe_manolya_8m"
       ],
       "3": [
-        "sign_box_firin_kara_simit_8m",
-        "sign_box_cumba_cay_ocagi_8m",
-        "sign_box_kir_kahvesi_yildiz_8m",
-        "sign_box_bakkal_gulizar_4m",
-        "sign_box_manav_taze_dal_4m",
-        "sign_box_hirdavat_cekic_4m",
-        "sign_box_tamirci_yilmaz_usta_8m",
-        "sign_box_pide_salonu_ocak_8m"
+        "sign_box_kuyumcu_altinkum_8m",
+        "sign_box_butik_sedef_8m",
+        "sign_box_pastane_zerda_8m",
+        "sign_box_parfumeri_inci_4m",
+        "sign_box_cikolata_nur_4m",
+        "sign_box_atolye_sun_4m",
+        "sign_box_galeri_beyaz_konak_8m",
+        "sign_box_kafe_manolya_8m"
       ]
     },
     "sign_blade": [
-      "sign_blade_eczane_sefa",
-      "sign_blade_berber_sinan_abi",
-      "sign_blade_kuafor_nergis",
-      "sign_blade_terzi_hatice"
+      "sign_blade_butik_nil",
+      "sign_blade_kuyumcu_zerrin",
+      "sign_blade_galeri_mor",
+      "sign_blade_pastane_filiz"
     ],
     "sign_p": {
       "0": 0.9,
