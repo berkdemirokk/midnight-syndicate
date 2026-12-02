@@ -18595,9 +18595,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 56353,
-      "sha256": "fe75e8695ac92769350ee0d0d6c0e67bea5cbc8c3b0ad2081516f60f4189849b",
-      "test_result": "pass",
+      "bytes": 62368,
+      "sha256": "a7a1483c3efa21912f0d9ac455aaf7ae3925fc86b285b6cdc675522a0b4014b8",
+      "test_result": "unvalidated",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18614,7 +18614,7 @@
       "material_count": 0,
       "bytes": 23823,
       "sha256": "3cf577fa9de8fd9529fa197fe3587a0f76720ec07a3e641b5513346d7da606c9",
-      "test_result": "pass",
+      "test_result": "unvalidated",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18629,9 +18629,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 4574,
-      "sha256": "0271a7a0c2f86b36e1de085d944b893bda6cbf0290685d02c9796db3052e71a1",
-      "test_result": "pass",
+      "bytes": 5018,
+      "sha256": "d58d43cd8e38507e8bfa51c7f705d91fed4a8494ac8fe75d927776c936a19f80",
+      "test_result": "unvalidated",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -27169,6 +27169,280 @@
       "bytes": 12480,
       "sha256": "34a23a1df24c7a6ce922b703b6b9b739a6430848902a310ea67dd7996cd01636",
       "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "marble_cliff_01",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/marble_cliff_01",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/marble_cliff_01",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 2346658,
+      "sha256": "e9c251eceefd27b303f07e7537356fde570fc2360a58917e43e27e1b24a37d87",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "M_Coast_Limestone: Garraf massif backdrop (coast_hills.py). 1k jpg, md5 verified against the Poly Haven API."
+    },
+    {
+      "id": "world_barcelona_garraf_hills",
+      "kind": "model",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_hills.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 6474,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 2517812,
+      "sha256": "6826075337114453757bf9c5d29cda5e47295570d8be6114c74ee95a19a79b1b",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Garraf massif backdrop, assets_src/world/tracks/coast_hills.py (texture CC0 marble_cliff_01, Amal Kumar / Poly Haven); test_coast_hills"
+    },
+    {
+      "id": "world_barcelona_garraf_hills_basecolor",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_hills_basecolor.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/marble_cliff_01",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_garraf_hills_basecolor.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 869247,
+      "sha256": "5bc7718856cdd435feacae77afafe26d315b9e39d9f5d6731a3fe49d2c22c3aa",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "extracted by the Godot importer from barcelona_garraf_hills.glb (marble_cliff_01)"
+    },
+    {
+      "id": "world_barcelona_garraf_hills_normal",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_hills_normal.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/marble_cliff_01",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_garraf_hills_normal.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 870866,
+      "sha256": "4a4a5002c69455cabb3a66077142cf75fed1c42a2da480ea94364ebf996b1fac",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "extracted by the Godot importer from barcelona_garraf_hills.glb (marble_cliff_01)"
+    },
+    {
+      "id": "yildirim_kit_yildirim_kit_bld_dd_f4_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_dd_f4.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 422952,
+      "sha256": "4de26dd832e135c16ef2edb219670002f4ad55a71e71a6f8d13dae9b4fa7e31d",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_yildirim_kit_bld_dd_f5_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_dd_f5.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 440124,
+      "sha256": "789cac40004bfd8b0474426a7f5d956c1c897679c6158ee89afc72de48e52678",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_yildirim_kit_bld_dd_g3_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_dd_g3.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 655784,
+      "sha256": "6c5a5bcf1dfa367c21fa0fdd34c7d56628cef479840a76548a22116adae7fb09",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_dd_f4_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_dd_f4_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_dd_f4_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 150092,
+      "sha256": "25954281aaf26e1bdbf71128d279fe1e370e301d71703353e8ef127e7341226f",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_dd_f4_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_dd_f4_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_dd_f4_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6429,
+      "sha256": "86116a9ba83517cb3b08b9019606a6f3d85232cfe63e60e39880365bd3093cd4",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_dd_f5_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_dd_f5_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_dd_f5_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 165168,
+      "sha256": "a62facd56d38a96ee18b0183428230aa6e959c837d6fe30cea3ff523f6fb960c",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_dd_f5_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_dd_f5_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_dd_f5_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7117,
+      "sha256": "6e2e4d192b1befd8ab3f0da8219c8b430a212df5c6ef16a5bea335915a7d21ae",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_dd_g3_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_dd_g3_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_dd_g3_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 196659,
+      "sha256": "09f2c8beb4f1e2b2ec1dd2aa31fc6e6d1998f41a1ae3ad459b7fb523825ddd97",
+      "test_result": "unvalidated",
+      "added": "2026-12-02",
+      "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
+    },
+    {
+      "id": "yildirim_kit_kits_buildings_textures_impostor_bld_dd_g3_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_dd_g3_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_dd_g3_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6642,
+      "sha256": "c9257f7b4af57f2fe8bf04b848bbd5a7263e0053af2f882e880cbfb936f4495c",
+      "test_result": "unvalidated",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     }
