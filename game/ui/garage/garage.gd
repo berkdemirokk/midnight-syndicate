@@ -31,8 +31,14 @@ const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## patch behind the front arch (pano-off capture removes it, every light, probe and paint toggle keeps it); at 0.75 the
 ## flanks, the nose and the rear 3/4 mirror the white cyclorama (sweep: evidence/screens/garage_normals/*_t*.jpg)
 const PANO_TURN: float = 0.75
+## Studio photo in the paint, garage only (the menu keeps ShowroomStage's softer mirror): a sharper mip and a lift on
+## the softboxes draw crisp studio highlight lines along the hood and flanks instead of a grey wash.
+const MIRROR_STRENGTH: float = 0.5
+const MIRROR_BLUR: float = 0.45
+const MIRROR_HIGHLIGHT: float = 0.0
+const MIRROR_FLOOR: float = 0.8  ## car_reflection floor_level: the cyclorama (about 1) drops out, the softboxes stay
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
-const FIT_FILL: float = 1.03  ## the car's silhouette (sampled mesh points) fills the free rect
+const FIT_FILL: float = 1.0  ## the car's silhouette (sampled mesh points) fills the free rect
 const FIT_POINTS: int = 4000  ## mesh vertices sampled for the silhouette (a box's empty 3/4 corners framed the car 18 % small)
 const FIT_STEPS: int = 8
 const SHIFT_RATE: float = 6.0  ## 1/s, how fast the aim follows a new view's fitted shift
@@ -312,7 +318,13 @@ func _spawn_car() -> void:
 	if Settings.get_preset_id() != "low":
 		if _pano == null:
 			_pano = STAGE_SCRIPT.studio_pano()  # built once per run, shared with the main menu showroom
-		CarMaterials.set_reflection(car, _pano, STAGE_SCRIPT.MIRROR_STRENGTH, STAGE_SCRIPT.MIRROR_BLUR, 0.0, PANO_TURN)
+		CarMaterials.set_reflection(car, _pano, MIRROR_STRENGTH, MIRROR_BLUR, MIRROR_HIGHLIGHT, PANO_TURN)
+		for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = n as MeshInstance3D
+			for s: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+				var m: Material = mi.get_active_material(s)
+				if m != null and m.next_pass is ShaderMaterial:
+					(m.next_pass as ShaderMaterial).set_shader_parameter("floor_level", MIRROR_FLOOR)
 
 
 ## Directional key (the one shadow) and a shadowless fill; the studio set adds no spots in the garage.
@@ -394,6 +406,7 @@ func _make_turntable() -> Node3D:
 	# (garage_showroom.gd TurntableGlow) and the chrome lip, as on a car-maker reveal stage.
 	m.albedo_color = Color(0.018, 0.019, 0.021)  # graphite: at 0.032 the key and fill lit the plate mid grey (a bright patch beside the car in rear 3/4)
 	m.metallic = 0.0
+	m.metallic_specular = 0.12  # the box probe (x3.5) and ceiling panels in the default 0.5 specular lit the plate light grey
 	m.roughness = 0.82  # matte satin: at 0.58 the panel spots still lit a white patch on the plate beside the car (rear 3/4)
 	disc.material_override = m
 	disc.position.y = CAR_Y * 0.5

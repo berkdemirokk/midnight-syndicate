@@ -431,7 +431,7 @@ func _build_identity(ins: Vector4) -> void:
 
 	# one column of four rows under the name on both layouts: at 19.5:9 the old 2x2 block sat over the car's roof
 	var stats := VBoxContainer.new()
-	stats.add_theme_constant_override("separation", MSTheme.GRID_PX / 2 if MSTheme.phone else MSTheme.GRID_PX * 2)
+	stats.add_theme_constant_override("separation", MSTheme.GRID_PX / 2 if MSTheme.phone else MSTheme.GRID_PX + 4)  # desktop: BUY / SELECT ends above the strip caption
 	stats.name = "Stats"
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(stats)
