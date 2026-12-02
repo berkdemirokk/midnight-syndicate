@@ -849,7 +849,9 @@ func _write(path: String) -> void:
 		return
 	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "tries": _tries, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
-		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size(), "report": _report()}, " "))
+		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size(), "report": _report(),
+		"cities": {"barcelona": {"availability": CityCatalog.availability("barcelona"), "purchasable": CityCatalog.is_purchasable("barcelona"),
+			"release_playable": CityCatalog.availability("barcelona") == CityCatalog.AVAILABLE and CityCatalog.owns("barcelona")}}}, " "))  # CI: the dev path never unlocks a release build
 	f.close()
 
 
