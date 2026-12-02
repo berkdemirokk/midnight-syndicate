@@ -10,6 +10,7 @@ layout_path = "res://assets/world/barcelona_sitges/barcelona_sitges_layout.json"
 road_glb = "res://assets/world/barcelona_sitges/barcelona_sitges_road.glb"
 catalog_path = "res://assets/world/kits/barcelona/catalog.json"
 centre_path = "res://assets/world/barcelona_sitges/barcelona_sitges_centerline.json"
+road_ao = false
 lamp_district_scale = {
 "passeig": 4.0,
 "port": 4.0,

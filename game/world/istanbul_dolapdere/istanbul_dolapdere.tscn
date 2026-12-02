@@ -11,6 +11,7 @@ layout_path = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_layout.j
 road_glb = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_road.glb"
 catalog_path = "res://assets/world/yildirim/kit/catalog.json"
 centre_path = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_centerline.json"
+road_ao = false
 lamp_district_scale = {
 "inis": 4.0,
 "irmak": 4.0,
@@ -36,6 +37,14 @@ prop_lod1_begin_m = 20.0
 prop_far_end_m = 110.0
 sign_cell_m = 45.0
 parked_car_count = 48
+material_looks = {
+"M_Apt_AC": {
+"albedo_mul": Color(0.55, 0.55, 0.55, 1)
+},
+"M_WindowAtlas": {
+"albedo_scale_mul": 0.4
+}
+}
 
 [node name="Geometry" type="Node3D" parent="."]
 
