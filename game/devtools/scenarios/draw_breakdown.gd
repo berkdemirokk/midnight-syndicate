@@ -10,6 +10,9 @@ const SCENE: String = "res://race/race_scene.tscn"
 const TRACKS: Dictionary = {
 	"city": "res://world/city_01/city_01.tscn",
 	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
+	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
+	"dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
 }
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
@@ -32,6 +35,7 @@ var _scene: RaceScene
 var _probe: PerfProbe = PerfProbe.new()
 var _moments: PackedStringArray = ALL_MOMENTS
 var _track_key: String = "city"
+var _tod: String = "night"  ## --tod=day|sunset|night
 var _tick_three: bool = false
 var _go_ms: int = 0
 var _rows: Array[Dictionary] = []
@@ -48,6 +52,7 @@ func run() -> void:
 	cfg.laps = LAPS
 	cfg.opponent_count = OPPONENTS
 	cfg.track_scene = TRACKS[_track_key]
+	cfg.time_of_day = _tod
 	cfg.car_scene = CAR_SCENE
 	cfg.car_spec_path = CAR_SPEC
 	_scene = (load(SCENE) as PackedScene).instantiate() as RaceScene
@@ -116,6 +121,8 @@ func _parse_moments() -> void:
 			_track_key = arg.trim_prefix("--track=")
 		if arg.begins_with("--moments="):
 			_moments = arg.trim_prefix("--moments=").split(",")
+		if arg.begins_with("--tod="):
+			_tod = arg.trim_prefix("--tod=")
 
 
 func _preset() -> String:
@@ -232,6 +239,14 @@ func _categories() -> Array[Array]:
 		out.append(["dressing props (Dressing)", _hider(_nodes([geo.get_node_or_null("Dressing")]))])
 		out.append(["parked cars (ParkedCars)", _hider(_nodes([geo.get_node_or_null("ParkedCars")]))])
 		out.append(["signs/neon (name contains sign|neon|billboard; overlaps props/dressing)", _hider(_by_name_words(geo, ["sign", "neon", "billboard"]))])
+	# Every other scene group on its own (district scenery: StreetFronts, FarShore, Waterfront, Landmarks ...).
+	var seen: Array[String] = ["Road", "FallFloor", "FirstRow", "SecondRow", "Props", "Dressing", "ParkedCars", "Lighting", "Geometry"]
+	for g: Node in (geo.get_children() if geo != null else []) + track.get_children():
+		if g is Node3D and not seen.has(String(g.name)):
+			out.append(["group: %s" % g.name, _hider([g])])
+	for g: Node in _scene._world.get_children():
+		if g is Node3D and g != track and not (g is ArcadeCar) and not (g is Camera3D):
+			out.append(["group: World/%s" % g.name, _hider([g])])
 	var lighting: Node = track.get_node_or_null("Lighting")
 	out.append(["lights: city (Lighting, non-directional)", _hider(_city_lights(lighting))])
 	out.append(["lights: ALL Light3D in scene (incl. moon, cars, cam fill/rim)", _hider(_all_lights())])
@@ -245,6 +260,17 @@ func _categories() -> Array[Array]:
 	out.append(["overlay (pause + results CanvasLayer)", _hider(_nodes([_scene._overlay]))])
 	out.append(["ALL CanvasLayers + replay UI (2D off)", _hider(_all_canvas_layers())])
 	out.append(["planar reflection: disabled (mirror pass off)", _reflection_off()])
+	# Knobs (not hiding anything): what a setting would save at this frame.
+	out.append(["knob: main viewport mesh_lod_threshold 2", _vp_lod(tree.root, 2.0)])
+	out.append(["knob: main viewport mesh_lod_threshold 4", _vp_lod(tree.root, 4.0)])
+	if _scene._reflection != null:
+		out.append(["knob: mirror viewport mesh_lod_threshold 4", _vp_lod(_scene._reflection._vp, 4.0)])
+		out.append(["knob: mirror viewport mesh_lod_threshold 8", _vp_lod(_scene._reflection._vp, 8.0)])
+		out.append(["knob: mirror far 40 m", _mirror_far(40.0)])
+		out.append(["knob: mirror far 5 m", _mirror_far(5.0)])
+		for g: Node in track.get_children() + _scene._world.get_children():
+			if g is Node3D and String(g.name) in ["FarShore", "FarScenery", "Waterfront", "StreetFronts", "Landmarks"]:
+				out.append(["knob: %s off the mirror (layer bit 4)" % g.name, _layer_swap(g, 1 << 4)])
 	out.append(["env: glow off", _env_set("glow_enabled", false)])
 	out.append(["env: sky off (background -> colour)", _env_set("background_mode", Environment.BG_COLOR)])
 	out.append(["env: fog off", _env_set("fog_enabled", false)])
@@ -292,6 +318,37 @@ func _reflection_off() -> Callable:
 			return Callable()
 		rf.set_enabled(false)
 		return func() -> void: rf.set_enabled(true)
+
+
+func _vp_lod(vp: Viewport, threshold: float) -> Callable:
+	return func() -> Callable:
+		var before: float = vp.mesh_lod_threshold
+		vp.mesh_lod_threshold = threshold
+		return func() -> void: vp.mesh_lod_threshold = before
+
+
+func _layer_swap(root: Node, layers: int) -> Callable:
+	return func() -> Callable:
+		var saved: Dictionary = {}
+		for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+			saved[n] = (n as GeometryInstance3D).layers
+			(n as GeometryInstance3D).layers = layers
+		if saved.is_empty():
+			return Callable()
+		return func() -> void:
+			for n: Node in saved:
+				if is_instance_valid(n):
+					(n as GeometryInstance3D).layers = saved[n]
+
+
+func _mirror_far(m: float) -> Callable:
+	return func() -> Callable:
+		var rf: PlanarReflection = _scene._reflection
+		if rf == null or not rf.is_enabled():
+			return Callable()
+		var before: float = rf.max_distance_m
+		rf.max_distance_m = m
+		return func() -> void: rf.max_distance_m = before
 
 
 func _env_set(prop: String, value: Variant) -> Callable:

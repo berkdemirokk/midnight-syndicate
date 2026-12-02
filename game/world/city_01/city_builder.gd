@@ -124,6 +124,9 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 ## No distance fade: the stacks sit 100 to 300 m from the promenade, past the normal fade.
 @export var parked_car_count: int = 80  ## Arden Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
 const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
+## Low preset: the 7k-triangle LOD0 ends at 20 m and the 2.5k LOD1 at 60 m, the last car still at 150 m. Bogaz Low drew
+## 37.7k primitives of parked cars 10 s after GO (draw_breakdown 2026-12-02), most of it LOD0 cars of the kerb ahead.
+const PARKED_LOD_END_LOW_M: Array[float] = [20.0, 60.0, 150.0]
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
@@ -1566,9 +1569,10 @@ func _build_parked_cars(lap: float) -> void:
 		var bx: Array[Transform3D] = []
 		for xf3: Transform3D in (cells[key3]["body"] as Array):
 			bx.append(to_local * xf3)
+		var ends: Array[float] = PARKED_LOD_END_LOW_M if Settings.get_preset_id() == "low" else PARKED_LOD_END_M
 		for lod: int in lods.size():
-			var near_m: float = 0.0 if lod == 0 else PARKED_LOD_END_M[lod - 1]
-			var far_m: float = PARKED_LOD_END_M[lod]
+			var near_m: float = 0.0 if lod == 0 else ends[lod - 1]
+			var far_m: float = ends[lod]
 			var body := MultiMeshInstance3D.new()
 			body.name = "Parked_body_lod%d" % lod
 			body.multimesh = _multimesh_of(lods[lod]["body"], bx)

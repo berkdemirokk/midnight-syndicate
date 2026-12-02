@@ -125,6 +125,7 @@ var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned);
 func _ready() -> void:
 	config_used = config if config != null else _config_from_router()
 	Settings.attach_viewport(get_viewport())
+	_apply_mesh_lod()
 	Settings.changed.connect(_on_settings_changed)
 	_build_chrome()
 	_build_race()
@@ -798,6 +799,7 @@ func _apply_reflection() -> void:
 			_reflection.add_target_material(m)
 	_reflection.resolution_fraction = config_used.reflection_fraction_high
 	_reflection.max_distance_m = config_used.reflection_max_distance_m
+	_reflection.mesh_lod_threshold = config_used.reflection_mesh_lod_threshold_high
 	_reflection.every_second_frame = true
 	_reflection.set_enabled(not _results_up)
 
@@ -814,8 +816,21 @@ func _release_reflection() -> void:
 
 
 func _on_settings_changed(section: String) -> void:
+	if section == Settings.SECTION_GRAPHICS:
+		_apply_mesh_lod()
 	if section == Settings.SECTION_GRAPHICS and track != null and _world != null:
 		_apply_reflection()
+
+
+## The race camera takes the preset's mesh LOD error (GraphicsPreset.race_mesh_lod_threshold); menus and the garage
+## share the root viewport, so leaving the race puts the engine default back.
+func _apply_mesh_lod() -> void:
+	get_viewport().mesh_lod_threshold = Settings.get_preset().race_mesh_lod_threshold
+
+
+func _exit_tree() -> void:
+	if get_viewport() != null:
+		get_viewport().mesh_lod_threshold = 1.0
 
 
 ## Mirror plane eases to the road height under the car (ray down from the car, world layer only).

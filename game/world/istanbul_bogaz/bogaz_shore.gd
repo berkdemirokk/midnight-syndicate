@@ -38,6 +38,7 @@ var _noise := FastNoiseLite.new()
 var _clump := FastNoiseLite.new()
 var _tod: String = "day"
 var _low: bool = false
+const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: PlanarReflection.excluded_layers (as BogazWaterfront)
 var _haze: Color = HAZE_BY_TOD["day"]
 var _albedo_k: float = 0.5
 var _tree_k: float = 1.0
@@ -64,6 +65,10 @@ func _ready() -> void:
 	_build_houses(rng, spots)
 	_build_trees(rng, spots)
 	_build_mosques(spots)
+	# 650 m and more from the road: far past the wet-road mirror's 60 m clip, yet the mirror camera drew all of it
+	# (93k primitives on High, draw_breakdown 2026-12-02). The props layer is the one the mirror leaves out.
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).layers = ((n as GeometryInstance3D).layers & ~1) | MIRROR_SKIP_BIT
 
 
 func _find_tod() -> String:
