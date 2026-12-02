@@ -10,7 +10,6 @@ layout_path = "res://assets/world/barcelona_eixample/barcelona_eixample_layout.j
 road_glb = "res://assets/world/barcelona_eixample/barcelona_eixample_road.glb"
 catalog_path = "res://assets/world/kits/barcelona/catalog.json"
 centre_path = "res://assets/world/barcelona_eixample/barcelona_eixample_centerline.json"
-road_ao = false
 lamp_district_scale = {
 "granvia": 4.0,
 "dreta": 4.0,

@@ -10,8 +10,13 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D planar_reflection : source_color, filter_linear_mipmap, repeat_disable;
-// Baked contact AO of the road (assets_src/pipeline/bake_road_ao.py): one atlas per track on UV2. White = no AO.
+// Baked contact AO of the road. White = no AO. Two layouts:
+//  * world map (assets_src/pipeline/bake_road_ao_world.py): a top-down image over the road's XZ rect, sampled from the
+//    fragment's world position; ao_world_rect = (x0, z0, 1/size_x, 1/size_z), set when z > 0. Chunking, UV layers and
+//    mesh splitting cannot break it (BLOCKERS B35: the UV2 atlas made a per-triangle checkerboard);
+//  * legacy UV2 atlas (bake_road_ao.py), used while ao_world_rect.z is 0.
 uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_disable;
+uniform vec4 ao_world_rect = vec4(0.0);
 
 // One texture tile per this many metres.
 uniform float tile_metres : hint_range(0.5, 20.0) = 4.0;
@@ -174,7 +179,8 @@ void fragment() {
 		wn = normalize(wn + vec3(rip.x, 0.0, rip.y));
 	}
 
-	float ao = mix(1.0, texture(ao_tex, UV2).r, ao_strength);
+	vec2 ao_uv = ao_world_rect.z > 0.0 ? (world_pos.xz - ao_world_rect.xy) * ao_world_rect.zw : UV2;
+	float ao = mix(1.0, texture(ao_tex, ao_uv).r, ao_strength);
 	ALBEDO = col * ao;
 	ROUGHNESS = rough;
 	// Specular is left on: real lamp lights give long GGX streaks on the low-roughness puddles.

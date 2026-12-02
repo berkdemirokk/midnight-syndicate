@@ -26642,6 +26642,240 @@
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Two 1280x720 JPG city screen previews from real capture_boot runs on the RTX 5060 Ti desktop (2026-12-02), no HUD baked in, centre-cropped and resized with PIL: istanbul.jpg from tod_tracks bogaz sunset --nohud, barcelona.jpg from barcelona_tracks eixample day grid. Folder hash as tools/asset_factory.hash_path."
+    },
+    {
+      "id": "world_world_istanbul_taksim_istanbul_taksim_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_taksim/istanbul_taksim_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_taksim_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 190935,
+      "sha256": "44d46885196bf1668f8a6b238df18f9393ba49e8db0846a20145e0c1af40f2ff",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_taksim_istanbul_taksim_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_taksim/istanbul_taksim_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 480,
+      "sha256": "884440682537cb548e2cbf78827e92a92956dc923d879477876273e685853ab9",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_nisantasi_istanbul_nisantasi_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_nisantasi/istanbul_nisantasi_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_nisantasi_road_ao_world.png": [
+          1024,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 106813,
+      "sha256": "d1a16d1deb8f6941e375bc5a2321852029a55d8e23f8095c9ef61f6178312225",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_nisantasi_istanbul_nisantasi_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_nisantasi/istanbul_nisantasi_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 476,
+      "sha256": "8b9beea322c1cc8f3f1a2e031a17763717ab0aae4600a89385f52360934fbb7e",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_dolapdere_istanbul_dolapdere_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/istanbul_dolapdere_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_dolapdere_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 171647,
+      "sha256": "9f7c5c8b63726c15e3bc00e79c9eae9e702b5ae85176e5715bbfd8765e13a170",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_dolapdere_istanbul_dolapdere_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_dolapdere/istanbul_dolapdere_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 489,
+      "sha256": "2c56d738af5e93ce5d9a4512bef3317577564f62f723a7b00f8fd5f8a121329a",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_eixample_barcelona_eixample_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_eixample/barcelona_eixample_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_eixample_road_ao_world.png": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 101672,
+      "sha256": "a8aef7f09efdb5db3de126f8423984dfe9174fbeda32d4fa6bee9a197214b167",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_eixample_barcelona_eixample_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/barcelona_eixample/barcelona_eixample_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 476,
+      "sha256": "9557dd16df5db80de18056a37e156eb635f89d022495f6fa12775a3e9a58f207",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_garraf_barcelona_garraf_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_garraf_road_ao_world.png": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 124352,
+      "sha256": "dc3f0766a78d0dc70dfc94024c1b1a873a30cf2502aead3d2950893b83217a0f",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_garraf_barcelona_garraf_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 473,
+      "sha256": "eef4bcd40c6c0e4a484484391b16ce4d14b4077dd5bbb2973083dc3518b83405",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_sitges_barcelona_sitges_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_sitges_road_ao_world.png": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 107332,
+      "sha256": "6910d3f35f332b9cdc99b6d81bc40b6cee37fabe41578e58a58cbc5bcef7bc62",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_sitges_barcelona_sitges_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 473,
+      "sha256": "358ed89089a15adc49ad7b07d8e0a3af404a29a15688070a103095e7e92a702c",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
     }
   ]
 }

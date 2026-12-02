@@ -446,18 +446,48 @@ static func _scale_rgb(c: Color, s: float) -> Color:
 	return Color(c.r * s, c.g * s, c.b * s, c.a)
 
 
-## Binds the road's baked contact AO (UV2 atlas PNG) to every wet asphalt surface under root. Called per track, after apply().
-static func bind_road_ao(root: Node, ao_path: String) -> int:
+## Binds the road's baked contact AO to every wet asphalt surface under root. Called per track, after apply().
+## ao_path is the legacy UV2 atlas PNG (<road>_ao.png). A world-space map (<road>_ao_world.png + .json, written by
+## assets_src/pipeline/bake_road_ao_world.py) next to it wins: the shader samples it from the world position.
+static func bind_road_ao(root: Node, ao_path: String, world_base: String = "") -> int:
 	var bound: int = 0
-	# M_Asphalt is one shared material: a road without a PNG clears the previous track's atlas (white = no AO).
-	var ao: Texture2D = _tex(ao_path) if ResourceLoader.exists(ao_path) else null
+	# M_Asphalt is one shared material: a road without a map clears the previous track's (white = no AO).
+	var ao: Texture2D = null
+	var rect: Vector4 = road_ao_world_rect(world_base, root)
+	if rect.z > 0.0:
+		ao = _tex(world_base + ".png")
+	elif ResourceLoader.exists(ao_path):
+		ao = _tex(ao_path)
+	if ao == null:
+		rect = Vector4.ZERO
 	for mi: MeshInstance3D in _meshes(root):
 		for s: int in mi.get_surface_override_material_count():
 			var m: ShaderMaterial = mi.get_surface_override_material(s) as ShaderMaterial
 			if m != null and m.resource_name == "M_Asphalt":
 				m.set_shader_parameter("ao_tex", ao)
+				m.set_shader_parameter("ao_world_rect", rect)
 				bound += 1 if ao != null else 0
 	return bound
+
+
+## (x0, z0, 1/size_x, 1/size_z) of a world-space road AO map in the world, or zero when there is none. The JSON rect is
+## in the road GLB's space; root's transform (translation and yaw only for roads) moves it into the world.
+static func road_ao_world_rect(world_base: String, root: Node = null) -> Vector4:
+	if world_base.is_empty() or not ResourceLoader.exists(world_base + ".png") or not FileAccess.file_exists(world_base + ".json"):
+		return Vector4.ZERO
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(world_base + ".json"))
+	if not (meta is Dictionary) or float((meta as Dictionary).get("size_x", 0.0)) <= 0.0 or float((meta as Dictionary).get("size_z", 0.0)) <= 0.0:
+		push_warning("MaterialLibrary: bad road AO rect in %s.json" % world_base)
+		return Vector4.ZERO
+	var d: Dictionary = meta
+	var origin := Vector3(float(d["x0"]), 0.0, float(d["z0"]))
+	var r := root as Node3D
+	if r != null:
+		if not r.transform.basis.is_equal_approx(Basis.IDENTITY):
+			push_warning("MaterialLibrary: road AO map needs an unrotated road root, using the legacy atlas")
+			return Vector4.ZERO
+		origin += r.transform.origin
+	return Vector4(origin.x, origin.z, 1.0 / float(d["size_x"]), 1.0 / float(d["size_z"]))
 
 
 static func _asphalt() -> ShaderMaterial:
