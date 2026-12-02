@@ -272,7 +272,8 @@
       "assets_src/world/kit_barcelona/out/catalog.json"
     ],
     "extra_prop_catalogs": [
-      "assets_src/world/kit_barcelona/out/catalog.json"
+      "assets_src/world/kit_barcelona/out/catalog.json",
+      "assets_src/world/kit_barcelona/signs_out/catalog.json"
     ],
     "bld_pool": {
       "0": [
@@ -307,19 +308,62 @@
       ]
     },
     "sign_box": {
-      "0": [],
-      "1": [],
-      "2": [],
-      "3": [],
-      "4": []
+      "0": [
+        "sign_bcn_forn_8m",
+        "sign_bcn_llibreria_8m",
+        "sign_bcn_cafe_8m",
+        "sign_bcn_farmacia_4m",
+        "sign_bcn_celler_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_merceria_4m"
+      ],
+      "1": [
+        "sign_bcn_forn_8m",
+        "sign_bcn_llibreria_8m",
+        "sign_bcn_cafe_8m",
+        "sign_bcn_farmacia_4m",
+        "sign_bcn_celler_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_merceria_4m"
+      ],
+      "2": [
+        "sign_bcn_forn_8m",
+        "sign_bcn_llibreria_8m",
+        "sign_bcn_cafe_8m",
+        "sign_bcn_farmacia_4m",
+        "sign_bcn_celler_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_merceria_4m"
+      ],
+      "3": [
+        "sign_bcn_forn_8m",
+        "sign_bcn_llibreria_8m",
+        "sign_bcn_cafe_8m",
+        "sign_bcn_farmacia_4m",
+        "sign_bcn_celler_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_merceria_4m"
+      ],
+      "4": [
+        "sign_bcn_forn_8m",
+        "sign_bcn_llibreria_8m",
+        "sign_bcn_cafe_8m",
+        "sign_bcn_farmacia_4m",
+        "sign_bcn_celler_4m",
+        "sign_bcn_tapes_4m",
+        "sign_bcn_merceria_4m"
+      ]
     },
-    "sign_blade": [],
+    "sign_blade": [
+      "sign_bcn_blade_forn",
+      "sign_bcn_blade_bar"
+    ],
     "sign_p": {
-      "0": 0.0,
-      "1": 0.0,
-      "2": 0.0,
-      "3": 0.0,
-      "4": 0.0
+      "0": 0.2,
+      "1": 0.2,
+      "2": 0.2,
+      "3": 0.2,
+      "4": 0.2
     },
     "furniture": [
       [
@@ -382,7 +426,13 @@
       3,
       4
     ],
-    "sign_districts": [],
+    "sign_districts": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
     "tall_districts": [],
     "billboard": [],
     "billboard_count": 0,
@@ -421,9 +471,9 @@
         "max_len_m": 28.0,
         "signal_every": 0,
         "kiosk_p": 0.5,
-        "steam_p": 0.2,
-        "barrier_p": 0.2,
-        "cables_p": 0.8,
+        "steam_p": 0.0,
+        "barrier_p": 0.1,
+        "cables_p": 0.0,
         "fire_escape_p": 0.0
       },
       "facade": {
@@ -463,12 +513,6 @@
             "along"
           ],
           [
-            "street_crate_stack",
-            0.03,
-            0.8,
-            "rand"
-          ],
-          [
             "street_newsstand",
             0.015,
             0.9,
@@ -479,15 +523,36 @@
             0.02,
             2.6,
             "face"
-          ],
-          [
-            "street_trash_bags",
-            0.03,
-            0.8,
-            "rand"
           ]
         ]
       }
-    }
+    },
+    "neon_cap": 0,
+    "fixed_buildings": [
+      {
+        "bid": "bld_bcn_xamfra_a",
+        "side": "left",
+        "s": 9.9,
+        "apex": true
+      },
+      {
+        "bid": "bld_bcn_xamfra_b",
+        "side": "left",
+        "s": 449.0,
+        "apex": true
+      },
+      {
+        "bid": "bld_bcn_xamfra_a",
+        "side": "left",
+        "s": 774.9,
+        "apex": true
+      },
+      {
+        "bid": "bld_bcn_xamfra_b",
+        "side": "left",
+        "s": 1253.8,
+        "apex": true
+      }
+    ]
   }
 }

@@ -1,0 +1,636 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/kit_barcelona/build_signs_bcn.py",
+  "items": [
+    {
+      "id": "sign_bcn_forn_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_forn_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1884,
+      "lod1_tris": 246,
+      "lod1_file": "prop_sign_bcn_forn_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_llibreria_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_llibreria_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1636,
+      "lod1_tris": 211,
+      "lod1_file": "prop_sign_bcn_llibreria_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_cafe_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_cafe_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1900,
+      "lod1_tris": 238,
+      "lod1_file": "prop_sign_bcn_cafe_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_farmacia_4m",
+      "category": "sign",
+      "file": "prop_sign_bcn_farmacia_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1060,
+      "lod1_tris": 143,
+      "lod1_file": "prop_sign_bcn_farmacia_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_bcn_celler_4m",
+      "category": "sign",
+      "file": "prop_sign_bcn_celler_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1100,
+      "lod1_tris": 138,
+      "lod1_file": "prop_sign_bcn_celler_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_bcn_tapes_4m",
+      "category": "sign",
+      "file": "prop_sign_bcn_tapes_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1228,
+      "lod1_tris": 156,
+      "lod1_file": "prop_sign_bcn_tapes_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Red"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.231,
+            0.188
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_bcn_merceria_4m",
+      "category": "sign",
+      "file": "prop_sign_bcn_merceria_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1244,
+      "lod1_tris": 164,
+      "lod1_file": "prop_sign_bcn_merceria_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_bcn_peix_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_peix_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1380,
+      "lod1_tris": 177,
+      "lod1_file": "prop_sign_bcn_peix_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_xiringuito_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_xiringuito_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1316,
+      "lod1_tris": 167,
+      "lod1_file": "prop_sign_bcn_xiringuito_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_gelats_4m",
+      "category": "sign",
+      "file": "prop_sign_bcn_gelats_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 900,
+      "lod1_tris": 121,
+      "lod1_file": "prop_sign_bcn_gelats_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Cyan"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            0.098,
+            0.902,
+            1.0
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide"
+    },
+    {
+      "id": "sign_bcn_hotel_ona_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_hotel_ona_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1516,
+      "lod1_tris": 196,
+      "lod1_file": "prop_sign_bcn_hotel_ona_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_hotel_salnitre_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_hotel_salnitre_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2172,
+      "lod1_tris": 266,
+      "lod1_file": "prop_sign_bcn_hotel_salnitre_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_hotel_vela_8m",
+      "category": "sign",
+      "file": "prop_sign_bcn_hotel_vela_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1340,
+      "lod1_tris": 162,
+      "lod1_file": "prop_sign_bcn_hotel_vela_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide"
+    },
+    {
+      "id": "sign_bcn_blade_forn",
+      "category": "sign",
+      "file": "prop_sign_bcn_blade_forn.glb",
+      "size": [
+        0.265,
+        2.6,
+        1.42
+      ],
+      "tris": 992,
+      "lod1_tris": 142,
+      "lod1_file": "prop_sign_bcn_blade_forn_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber",
+        "M_Neon_White",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    },
+    {
+      "id": "sign_bcn_blade_bar",
+      "category": "sign",
+      "file": "prop_sign_bcn_blade_bar.glb",
+      "size": [
+        0.265,
+        2.6,
+        1.42
+      ],
+      "tris": 1416,
+      "lod1_tris": 195,
+      "lod1_file": "prop_sign_bcn_blade_bar_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Red",
+        "M_Neon_Amber",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.231,
+            0.188
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    },
+    {
+      "id": "sign_bcn_blade_hotel",
+      "category": "sign",
+      "file": "prop_sign_bcn_blade_hotel.glb",
+      "size": [
+        0.265,
+        2.6,
+        1.42
+      ],
+      "tris": 1096,
+      "lod1_tris": 149,
+      "lod1_file": "prop_sign_bcn_blade_hotel_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White",
+        "M_Neon_Cyan",
+        "M_Metal_Dark"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0.5,
+            0,
+            0.7
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 1.5,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Blade sign, text on +X face, reads toward +Y"
+    }
+  ]
+}

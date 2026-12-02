@@ -68,6 +68,42 @@
     "en": "Karaköy – Galata",
     "tr": "Karaköy – Galata"
    }
+  },
+  {
+   "id": "yildirim",
+   "scene": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Yildirim",
+    "tr": "Yıldırım"
+   }
+  },
+  {
+   "id": "dolapdere",
+   "scene": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Dolapdere",
+    "tr": "Dolapdere"
+   }
+  },
+  {
+   "id": "taksim",
+   "scene": "res://world/istanbul_taksim/istanbul_taksim.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Taksim",
+    "tr": "Taksim"
+   }
+  },
+  {
+   "id": "nisantasi",
+   "scene": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
+   "state": "playable",
+   "names": {
+    "en": "Nisantasi",
+    "tr": "Nişantaşı"
+   }
   }
  ],
  "career": {

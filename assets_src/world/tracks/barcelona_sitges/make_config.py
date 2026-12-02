@@ -25,4 +25,12 @@ c["layout"]["bld_pool"] = {"0": ["bld_bcn_villa_a", "bld_bcn_med_white_a", "bld_
                            "3": ["bld_bcn_villa_a", "bld_bcn_med_white_a"],
                            "4": ["bld_bcn_med_white_b", "bld_bcn_villa_a"]}
 c["layout"]["furniture"] = c["layout"]["furniture"] + [["palm", 0.4, 2.2]]  # palm-lined boulevard
+bc.coast_quay(c, 0.9)  # palm-lined seafront
+c["layout"]["sign_box"] = {str(i): bc.COAST_SIGNS for i in range(5)}
+# Seafront hotels on the land side of the boulevard (water side is the left, s ~ 980-1460 m on the shipped centreline)
+c["layout"]["fixed_buildings"] = [
+    {"bid": "bld_bcn_eixample_d", "side": "right", "s": 1010.0, "sign": "sign_bcn_hotel_ona_8m", "anchor": "anchor_sign_03"},
+    {"bid": "bld_bcn_eixample_b", "side": "right", "s": 1180.0, "sign": "sign_bcn_hotel_salnitre_8m", "anchor": "anchor_sign_03"},
+    {"bid": "bld_bcn_eixample_d", "side": "right", "s": 1350.0, "sign": "sign_bcn_hotel_vela_8m", "anchor": "anchor_sign_03"},
+]
 bc.write(c)
