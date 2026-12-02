@@ -696,3 +696,22 @@ Looked at: before/after/diff sheets `evidence/perf_q85/ab_*.jpg` (Bogaz day/nigh
 Dolapdere night, City Low, Eixample grid) and both contact sheets of 20261202_041112: far shore, parked cars, rivals and
 the hero car read the same; differences are frame timing and rain. The Taksim black road patch and white blob are in the
 baseline too (not from this lane).
+
+
+## City defect lane fq/city-defects, 2026-12-02 (dev PC: NVIDIA GeForce RTX 5060 Ti, Windows 11, Godot 4.7.2 Mobile; NOT an iPhone number)
+
+Before `evidence/gpu_verify/20261202_083917` (branch base), after `20261202_090324` and `20261202_095647` (Bogaz). Chase view 10 s after GO, primitives / draws:
+
+| cell | before | after | verdict |
+|---|---|---|---|
+| bogaz day low | 230 886 / 246 | 230 886 / 242 | FAIL (open, as base) |
+| bogaz night low | 231 304 / 250 | 243 095 / 244 | FAIL (open, as base; frame variance) |
+| taksim day low | 154 762 / 240 | 153 562 / 234 | FAIL (open, draws) |
+| taksim night low | 152 130 / 236 | 150 930 / 233 | FAIL (open, draws) |
+| nisantasi day / night low | 137 930 / 163, 136 503 / 163 | 136 426 / 163, 136 503 / 162 | PASS |
+| bogaz day / night high | 383 605 / 324, 412 718 / 367 | 378 749 / 320, 413 685 / 366 | PASS |
+| taksim day / night high | 314 796 / 374, 297 542 / 412 | 303 380 / 377, 293 528 / 414 | PASS |
+| nisantasi day / night high | 290 661 / 268, 300 622 / 345 | 291 726 / 268, 301 358 / 352 | PASS |
+
+Dolapdere, Yildirim and every Barcelona gameplay/street frame PASS before and after. Looked at: before/after sheets of Bogaz day and night,
+Taksim day/night, Nisantasi day/night, Yildirim day (facade crop), Dolapdere day/night, Garraf and Eixample gameplay.

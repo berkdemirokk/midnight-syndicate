@@ -33,7 +33,16 @@ const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_was
 ## Lamp colour temperature by kind: the base colour is pulled 60 % toward it (sodium street heads, warm plaza and string bulbs, cooler floods).
 const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_light_": Color(1.0, 0.86, 0.68), "string_light_": Color(1.0, 0.82, 0.58), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.88, 0.72)}
 ## Track scene file name part -> hour -> extra asphalt multiplier: Maslak's day road sits in canyon shade and read dark and flat (round 4).
-const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5}}
+const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5}, "istanbul_taksim": {"day": 1.3}}
+## Track scene file name part -> hour -> fields that differ from the shared preset (for_track; "sky" merges into sky_params).
+## Bogaz day: the open sea front took the shared street-canyon haze and exposure and read washed out (gpu_verify 20261202_075736).
+## Taksim day: the deep avenue left the facades and road in flat shade; a higher sun and more sky fill open it up.
+const TRACK_HOURS: Dictionary = {
+	"istanbul_bogaz": {"day": {"exposure": 0.94, "fog_density": 0.3, "fog_aerial": 0.35, "grade_contrast": 1.16, "grade_saturation": 1.0,
+		"sky": {"zenith_colour": Color(0.05, 0.21, 0.62), "horizon_colour": Color(0.52, 0.67, 0.86), "haze_amount": 0.3, "cloud_cover": 0.3}}},
+	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45}},
+	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
+}
 ## Low preset, night, Bogaz: no planar mirror, so the sodium-lit road read as a flat orange-brown sheet. Asphalt tint multiplier
 ## that makes it dark wet asphalt in which the lamp pools still show; the sheen is doubled. Other tracks, High and Medium are untouched.
 const LOW_NIGHT_ROAD: Dictionary = {"istanbul_bogaz": 0.6}
@@ -139,6 +148,20 @@ func set_weather(wet: bool) -> void:
 	wall_wet = 1.0 if wet else 0.1
 	road_mirror = wet and is_night()  # the planar mirror turned a wet sunset into a pink sky channel
 	audio_wetness = 1.0 if wet else 0.1
+
+
+## Applies this track's TRACK_HOURS entry for the hour (scene_path: the track scene file). Returns self for chaining.
+func for_track(scene_path: String) -> TimeOfDay:
+	for part: String in TRACK_HOURS:
+		if not scene_path.contains(part):
+			continue
+		var o: Dictionary = (TRACK_HOURS[part] as Dictionary).get(id, {})
+		for k: String in o:
+			if k == "sky":
+				sky_params.merge(o[k], true)
+			else:
+				set(k, o[k])
+	return self
 
 
 static func is_valid(preset_id: String) -> bool:

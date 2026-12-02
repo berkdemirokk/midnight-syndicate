@@ -56,6 +56,14 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export_group("Glass look (alpha 0 = kit default)")
 @export var pane_glow_tint: Color = Color(0.0, 0.0, 0.0, 0.0)  ## lit window colour of M_WindowAtlas and M_ImpostorAtlas: cool white for a glass district
 @export var pane_albedo_tint: Color = Color(0.0, 0.0, 0.0, 0.0)  ## multiplies the pane albedo: blue-green glass
+## Per-track look of library materials: name -> {shader parameter or property: value}. A key ending in "_mul" multiplies
+## the current value ("albedo_mul": the wall colour); "res://" strings load a texture. Applied on a track copy, so two
+## districts built from the same kit read as different stone without new assets.
+@export var material_looks: Dictionary = {}
+## Baked road contact AO (<road>_ao.png). Off on the terrain-following roads whose bake came out as a per-triangle
+## black/white pattern that drew a hard checkerboard over the asphalt (gpu_verify 20261202_083917, Taksim day with and
+## without the atlas); the asphalt keeps its world-space detail.
+@export var road_ao: bool = true
 @export_group("LED crowns")
 @export var crown_color: Color = Color(0.0, 0.0, 0.0, 0.0)  ## emissive LED band on the roof edge of tall first-row buildings, alpha 0 = none
 @export var crown_min_height_m: float = 60.0
@@ -208,6 +216,7 @@ var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprin
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
 var _crown_xfs: Array[Transform3D] = []  ## LED crown strips (scaled unit boxes) of the tall first-row buildings
+static var _UNIFORM_RX: RegEx = RegEx.create_from_string(r"uniform\s+\w+\s+(\w+)")
 var _tint_cache: Dictionary = {}  ## "material|owner" -> tinted copy of a window material
 var _dress_lights: Array = []  ## lights of the dressing props, in the layout's light format
 var _signal_lens: Array[Dictionary] = []  ## {node, colour 0 red 1 amber 2 green, phase 0 a 1 b}: the lens MultiMeshes of the junction signals
@@ -317,7 +326,7 @@ func _build_road() -> void:
 	var road: Node3D = _scene(road_glb).instantiate() as Node3D
 	road.name = "Road"
 	stats["road_surfaces"] = MaterialLibrary.apply(road)
-	stats["road_ao_surfaces"] = MaterialLibrary.bind_road_ao(road, road_glb.get_basename() + "_ao.png")
+	stats["road_ao_surfaces"] = MaterialLibrary.bind_road_ao(road, road_glb.get_basename() + "_ao.png" if road_ao else "")
 	# The "ground" plane collider sits at about -0.3 m, above the underpass approach where the road drops below it,
 	# so cars stepped off it. The road and sidewalk colliders cover the drivable surface; the ground mesh stays.
 	var ground: Node = road.get_node_or_null("ground")
@@ -1074,27 +1083,72 @@ func _library_mesh(src: Mesh, owner_id: String) -> Mesh:
 ## The shared library instance is never touched, so City 01 keeps its look when both tracks load in one process.
 func _track_material(mat_name: String, owner_id: String) -> Material:
 	var base: Material = MaterialLibrary.get_material(mat_name, owner_id)
-	if pane_glow_tint.a <= 0.0 and pane_albedo_tint.a <= 0.0:
+	var pane: bool = (mat_name == "M_WindowAtlas" or mat_name == "M_ImpostorAtlas") and (pane_glow_tint.a > 0.0 or pane_albedo_tint.a > 0.0)
+	var look: Dictionary = material_looks.get(mat_name, {})
+	if not pane and look.is_empty():
 		return base
-	if mat_name != "M_WindowAtlas" and mat_name != "M_ImpostorAtlas":
-		return base
-	var key: String = "%s|%s|%s|%s" % [mat_name, owner_id, pane_glow_tint.to_html(), pane_albedo_tint.to_html()]
+	var key: String = "%s|%s" % [mat_name, owner_id if mat_name == "M_ImpostorAtlas" else ""]  # impostors are per building
 	if not _tint_cache.has(key):
-		var m: ShaderMaterial = (base as ShaderMaterial).duplicate() as ShaderMaterial
-		if pane_glow_tint.a > 0.0:
-			var g := Vector3(pane_glow_tint.r, pane_glow_tint.g, pane_glow_tint.b)
-			m.set_shader_parameter("glow_tint", g)
-			m.set_shader_parameter("glow_tint_cool", g)
-		if pane_albedo_tint.a > 0.0:
-			var t: Color = m.get_shader_parameter("tint")
-			m.set_shader_parameter("tint", Color(t.r * pane_albedo_tint.r, t.g * pane_albedo_tint.g, t.b * pane_albedo_tint.b))
+		var m: Material = base.duplicate()
+		if base is ShaderMaterial:
+			# duplicate() copies shader parameters through the shader's uniform list, which is empty under the headless
+			# dummy renderer (tests): copy every uniform named in the shader code explicitly.
+			for r: RegExMatch in _UNIFORM_RX.search_all((base as ShaderMaterial).shader.code):
+				var pv: Variant = (base as ShaderMaterial).get_shader_parameter(r.get_string(1))
+				if pv != null:
+					(m as ShaderMaterial).set_shader_parameter(r.get_string(1), pv)
+		if pane:
+			var sm: ShaderMaterial = m as ShaderMaterial
+			if pane_glow_tint.a > 0.0:
+				var g := Vector3(pane_glow_tint.r, pane_glow_tint.g, pane_glow_tint.b)
+				sm.set_shader_parameter("glow_tint", g)
+				sm.set_shader_parameter("glow_tint_cool", g)
+			if pane_albedo_tint.a > 0.0:
+				var t: Color = sm.get_shader_parameter("tint")
+				sm.set_shader_parameter("tint", Color(t.r * pane_albedo_tint.r, t.g * pane_albedo_tint.g, t.b * pane_albedo_tint.b))
+		_apply_look(m, look)
 		_tint_cache[key] = m
 	return _tint_cache[key]
 
 
+## One material_looks entry on a track copy. TimeOfDay keeps the authored value of a parameter it scales in a
+## "tod_<param>" meta (copied by duplicate()); that meta follows the new value, so the hour scales the track's look.
+func _apply_look(m: Material, look: Dictionary) -> void:
+	var sm: ShaderMaterial = m as ShaderMaterial
+	for k: String in look:
+		var v: Variant = look[k]
+		var p: String = k
+		if v is String and (v as String).begins_with("res://"):
+			v = load(v)
+		if k.ends_with("_mul"):
+			p = k.trim_suffix("_mul")
+			if p == "albedo":
+				p = "albedo_tint" if sm != null else "albedo_color"
+			var cur: Variant = sm.get_shader_parameter(p) if sm != null else m.get(p)
+			if sm != null and sm.has_meta(StringName("tod_" + p)):
+				cur = (sm.get_meta(StringName("tod_" + p)) as Dictionary)["v"]  # authored value, not one an earlier hour scaled
+			var c: Color = v if v is Color else Color.WHITE * float(v)
+			if cur is Vector3:
+				v = (cur as Vector3) * Vector3(c.r, c.g, c.b)
+			elif cur is Color:
+				v = Color((cur as Color).r * c.r, (cur as Color).g * c.g, (cur as Color).b * c.b, (cur as Color).a)
+			elif cur is float or cur is int:
+				v = float(cur) * c.r
+			else:
+				if DisplayServer.get_name() != "headless":  # the dummy renderer of the tests keeps no shader parameters
+					push_warning("material_looks: %s has no %s to multiply" % [m.resource_name, p])
+				continue
+		if sm != null:
+			sm.set_shader_parameter(p, v)
+			if sm.has_meta(StringName("tod_" + p)):
+				sm.set_meta(StringName("tod_" + p), {"v": v})
+		else:
+			m.set(p, v)
+
+
 ## Swaps the window surfaces of a first-row building for the track's tinted copies (no-op without a tint).
 func _retint(root: Node3D, asset: String) -> void:
-	if pane_glow_tint.a <= 0.0 and pane_albedo_tint.a <= 0.0:
+	if pane_glow_tint.a <= 0.0 and pane_albedo_tint.a <= 0.0 and material_looks.is_empty():
 		return
 	for n: Node in _all_nodes(root):
 		if not n is MeshInstance3D:
@@ -1104,7 +1158,7 @@ func _retint(root: Node3D, asset: String) -> void:
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var ov: Material = mi.get_surface_override_material(s)
-			if ov != null and (ov.resource_name == "M_WindowAtlas" or ov.resource_name == "M_ImpostorAtlas"):
+			if ov != null and (ov.resource_name == "M_WindowAtlas" or ov.resource_name == "M_ImpostorAtlas" or material_looks.has(ov.resource_name)):
 				mi.set_surface_override_material(s, _track_material(ov.resource_name, asset))
 
 
@@ -1940,7 +1994,7 @@ func _build_environment() -> void:
 	moon.rotation_degrees = Vector3(-35.0, 140.0, 0.0)
 	var start_dir: Vector3 = get_tangent_at(0.0)
 	var heading_deg: float = rad_to_deg(atan2(start_dir.x, start_dir.z))
-	TimeOfDay.preset(time_of_day, weather).apply_environment(env, moon, heading_deg)  # night: no change; day and sunset turn the moon into the sun
+	TimeOfDay.preset(time_of_day, weather).for_track(scene_file_path).apply_environment(env, moon, heading_deg)  # night: no change; day and sunset turn the moon into the sun
 	_lighting.add_child(moon)
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
@@ -1950,7 +2004,7 @@ func _build_environment() -> void:
 
 ## Lamps and sign fills on or off, window, neon and road materials set for the hour (also restores night).
 func _apply_time_of_day() -> void:
-	var tod: TimeOfDay = TimeOfDay.preset(time_of_day, weather)
+	var tod: TimeOfDay = TimeOfDay.preset(time_of_day, weather).for_track(scene_file_path)
 	var start_dir: Vector3 = get_tangent_at(0.0)
 	tod.sun_world = tod.sun_vector(rad_to_deg(atan2(start_dir.x, start_dir.z)))
 	tod.apply_lights(_lighting)
