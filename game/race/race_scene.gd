@@ -8,6 +8,7 @@ extends Node3D
 
 const CONFIG_PARAM: String = "config"
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
+const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
 const GRID_INTRO_BACK_M: float = 30.0  ## grid intro starts this far behind the pack centre...
 const GRID_INTRO_UP_M: float = 14.0  ## ...and this high, then sweeps down to the chase pose at GO
 const MAX_OPPONENTS: int = 7  ## the grid has 8 slots
@@ -108,6 +109,9 @@ var _overlay: CanvasLayer = null
 var _watermark: Label = null
 var _touch: Node = null
 static var warmup_enabled: bool = true  ## measurement switch (devtools): false skips the pre-race warm-up
+var _warmed_key: String = ""  ## warm_key() of the last warm-up that ran to the end in this scene; a retry then skips it (pipelines stay cached)
+var _warm_pending_key: String = ""  ## key of the warm-up now running, promoted to _warmed_key when it finishes
+var _is_retry: bool = false
 var _grid_t: float = 0.0
 var _last_s: float = -1.0
 var _names: PackedStringArray = PackedStringArray()
@@ -154,6 +158,9 @@ func _process(delta: float) -> void:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null and Engine.get_process_frames() % 20 == 0:
 		WheelSpray.update_nearest(cars, player)
+	if _warm_pending_key != "" and not RaceWarmup.last_stats.is_empty():
+		_warmed_key = _warm_pending_key  ## the warm-up ran to its end (an aborted one leaves last_stats empty)
+		_warm_pending_key = ""
 	if race.state == RaceManager.State.GRID:
 		_grid_t += delta
 		if _grid_t >= GRID_BEAT_S and not config_used.net_hold_grid:
@@ -251,6 +258,7 @@ func retry() -> void:
 	if config_used.net_hold_grid:
 		return  ## online: the session is closed, so no new grid; NetRaceGlue leaves to the menu instead
 	_release_reflection()
+	_is_retry = true
 	if _world != null:
 		_world.queue_free()
 	_world = null
@@ -422,8 +430,31 @@ func _build_race() -> void:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
-	if warmup_enabled and DisplayServer.get_name() != "headless":
+	var key: String = warm_key(config_used)
+	var headless: bool = DisplayServer.get_name() == "headless"
+	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
+	_warm_pending_key = key if warm else ""
+	if warm:
+		RaceWarmup.last_stats = {}
 		RaceWarmup.start(self, track, self)  # route fly-through under the real lamps; holds the grid timer meanwhile
+	elif _is_retry and not config_used.net_hold_grid:
+		_grid_t = retry_grid_t()  ## a retry with no warm-up to run: short grid beat, then the countdown
+	_is_retry = false
+
+
+## Grid timer a retry starts with: only RETRY_BEAT_S of the normal beat is left.
+static func retry_grid_t() -> float:
+	return GRID_BEAT_S - RETRY_BEAT_S
+
+
+## What the warm-up compiles depends on these: the route, its direction, the hour and weather, the cars on the grid.
+static func warm_key(c: RaceConfig) -> String:
+	return "%s|%s|%s|%s|%s|%d" % [c.track_scene, c.reverse_route, c.time_of_day, c.weather, c.car_scene, c.opponent_count]
+
+
+## True when a warm-up still has to run: nothing finished yet for this key.
+static func warm_needed(key: String, warmed: String) -> bool:
+	return key != warmed
 
 
 ## The track scene when it exists and is a Track, else the development circuit.
