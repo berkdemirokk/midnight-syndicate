@@ -1,0 +1,58 @@
+# GPU validation package: cloud sprint 2026-12-02 (`cloud/final-quality`)
+
+For the next session on the owner's PC (Windows 11, RTX 5060 Ti). Nothing below was rendered on a GPU: the cloud has
+none. Run the targeted steps first (about 40 to 50 min). Keep the full `--mode full` run for the final candidate.
+
+**Commit to test:** the head of `cloud/final-quality` (PR "Cloud sprint: five fq workers integrated, ..."). The PR
+description names the exact SHA it was validated at in the cloud. Run `git log -1` to confirm before starting.
+
+**Baselines to compare against** (real GPU captures already in the repo):
+- `evidence/gpu_verify/20261202_095647`: Bogaz day/night, High/Low chase (perf lane head).
+- `evidence/gpu_verify/20261202_090324`: every track chase plus Barcelona frames (`taksim`, `nisantasi`, `dolapdere` day/night, Low and High).
+- `evidence/gpu_verify/20261202_095951`: garage High/Low (fq/garage, 0 cells over budget).
+
+## What changed that needs a GPU
+
+| # | change | files | what to look at |
+|---|---|---|---|
+| 1 | Road AO: world-space top-down map on Taksim, Nisantasi, Dolapdere, Eixample, Garraf, Sitges (B35). `road_ao` back on. | `game/shaders/wet_asphalt.gdshader`, `game/world/materials/material_library.gd`, `game/world/city_01/city_builder.gd`, `game/assets/world/*/*_road_ao_world.{png,json}` | No checkerboard, no black patches on the asphalt. Darker band at the kerbs only (about 1 m). No AO "printed" under arrows or lane lines. Compare the same frames in 090324: the asphalt there has no AO at all. |
+| 2 | Low-only parked cars: LOD1 mesh in the near slot, merged tyre/trim/rim surface in far slots | `game/world/city_01/parked_cars.gd` | Bogaz Low chase and launch: parked cars near the kerb keep their wheels and rims. Rear lights red and glowing at night. No grey or white wheels. |
+| 3 | Low-only far shore: 7-triangle crowns, 4-sided cypresses | `game/world/istanbul_bogaz/bogaz_shore.gd` | Bogaz Low, the far shore at 650 m or more: not visibly faceted. |
+| 4 | Retry skips the warm-up, 0.5 s grid beat | `game/race/race_scene.gd` | Retry a race three times. Do frame hitches appear in the first 5 s after GO (hitch probe)? If so, revert the `_is_retry` branch in `_build_race`. |
+| 5 | Steering reversal through centre at the centring rate | `game/vehicles/player_driver.gd` | Feel only: counter-steer out of a drift at 100 to 200 km/h, keyboard and touch. Not twitchy? |
+| 6 | fq workers merged (garage framing and softbox, vehicles paint, registry previews, career bot, city defects) | many | Covered by steps A and B below. |
+
+## Targeted commands (in order)
+
+```
+# 0. import once (new PNGs and test scripts)
+godot --headless --path game --import
+
+# A. Tracks with the new AO and the Bogaz Low perf change: chase and launch, day and night, High and Low, plus the
+#    Barcelona street frames (they run unless --skip-barcelona; Barcelona stays not for sale) (~40 min)
+py -3.10 tools/gpu_verify.py --tracks=taksim,nisantasi,dolapdere,bogaz --skip-garage --compare=20261202_090324
+
+# B. Hitch check after a retry (change 4): one run, Bogaz night High
+godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=hitch_probe --length=30
+```
+
+## Expected budgets (unchanged)
+
+High 450k primitives / 500 draws, Low 230k / 230 (all passes, PerfProbe peak).
+Estimates from mesh data (not measurements): Bogaz day Low chase about 222k (was 230.9k), Bogaz night Low about 235k
+(was 243.1k, may still FAIL), Bogaz Low launch about 255k / 276-282 draws (was 281.8k / 288, still FAIL). AO adds one
+texture read on the asphalt and no draws.
+Still open from the measured data, not addressed here: Bogaz, Galata and Yildirim High launch peaks; Taksim and
+Dolapdere Low draws.
+
+## Remaining visual checks (look at every sheet)
+
+- The six AO tracks, day and night, High and Low: asphalt looks grounded, not dirty. If the kerb band reads too strong,
+  lower `ao_strength` (wet_asphalt default 0.8) in `MaterialLibrary._asphalt`.
+- Garage 19.5:9 phone: the car at 55-60 % of the width, no UI overlap (fq/garage measured 0 over-budget cells; framing is
+  silhouette-fitted).
+- Havoc, Ramjet, Vali paint (fq/vehicles smoothing) in the garage under the softbox.
+
+## Not covered by this package
+
+iPhone FPS, heat, memory and touch latency (no device; BLOCKERS B2). Store screenshots. Listening test.
