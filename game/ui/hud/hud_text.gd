@@ -4,7 +4,8 @@ extends RefCounted
 ## Why: Godot only batches glyph quads that share one atlas texture and are adjacent in draw order. A Label with an
 ## outline draws outline then fill, so a column of outlined Labels costs two draw calls each. HudText.paint draws every
 ## outline first, then every fill, with items sorted by pixel size, so a whole screen costs two draws per distinct size
-## (one per size when nothing is outlined). Fonts of one size share an atlas (digits, tracked and bold batch together).
+## (one per size when nothing is outlined). Glyphs of one font file and size share an atlas, so sort_for_batching
+## groups items by size, then font file: interleaved faces of one size would split the batch at every change.
 
 var text: String = ""
 var size_px: int = 18
@@ -18,10 +19,13 @@ var pivot: Vector2 = Vector2.ZERO
 
 var _line: TextLine = TextLine.new()
 var _font: Font
+var atlas_key: int = 0  ## the font file behind the face: items with the same size and key share a glyph atlas
 
 
 func _init(kind: String = "digits", px: int = 18, col: Color = MSTheme.TEXT, outline: bool = false) -> void:
 	_font = MSTheme.font(kind)
+	var base: Font = (_font as FontVariation).base_font if _font is FontVariation else _font
+	atlas_key = base.get_instance_id() if base != null else 0
 	size_px = px
 	color = col
 	outlined = outline
@@ -45,16 +49,34 @@ func height() -> float:
 	return _font.get_height(size_px)
 
 
-## Paints all items: outlines first, then fills. Items must already be sorted by size_px.
-static func paint(ci: CanvasItem, items: Array[HudText]) -> void:
+## Sorts in place for paint(): by size, then font file, scaled items (own transform) last in their group.
+static func sort_for_batching(items: Array[HudText]) -> void:
+	items.sort_custom(func(a: HudText, b: HudText) -> bool:
+		if a.size_px != b.size_px:
+			return a.size_px < b.size_px
+		if a.atlas_key != b.atlas_key:
+			return a.atlas_key < b.atlas_key
+		return a.scale == 1.0 and b.scale != 1.0)
+
+
+## Paints all items: outlines first, then fills. Items must already be in sort_for_batching order.
+## Returns the glyph batches it drew: one per run of items sharing outline pass, size and font file, plus one per
+## scaled item (its transform splits the batch). That is the text share of the HUD draw count.
+static func paint(ci: CanvasItem, items: Array[HudText]) -> int:
 	var rid: RID = ci.get_canvas_item()
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)  # one reset; a transform change per item would split the glyph batch
-	for item: HudText in items:
-		if item.visible and item.outlined and item.text != "":
-			item._draw_pass(ci, rid, true)
-	for item: HudText in items:
-		if item.visible and item.text != "":
-			item._draw_pass(ci, rid, false)
+	var runs: int = 0
+	var prev: Vector3i = Vector3i(-1, -1, -1)
+	for outline: bool in [true, false]:
+		for item: HudText in items:
+			if not item.visible or item.text == "" or (outline and not item.outlined):
+				continue
+			var key := Vector3i(int(outline), item.size_px, item.atlas_key)
+			if key != prev or item.scale != 1.0:
+				runs += 1
+			prev = Vector3i(-1, -1, -1) if item.scale != 1.0 else key
+			item._draw_pass(ci, rid, outline)
+	return runs
 
 
 func _draw_pass(ci: CanvasItem, rid: RID, outline: bool) -> void:
