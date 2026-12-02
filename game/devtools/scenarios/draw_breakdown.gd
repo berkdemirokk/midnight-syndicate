@@ -13,6 +13,7 @@ const TRACKS: Dictionary = {
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
 	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
 	"dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
 }
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
@@ -36,6 +37,7 @@ var _probe: PerfProbe = PerfProbe.new()
 var _moments: PackedStringArray = ALL_MOMENTS
 var _track_key: String = "city"
 var _tod: String = "night"  ## --tod=day|sunset|night
+var _racing_s: float = RACING_S  ## --at=<s>: the "pack" moment this long after GO (e.g. 1.5: the race-start peak), no wait for rivals in view
 var _tick_three: bool = false
 var _go_ms: int = 0
 var _rows: Array[Dictionary] = []
@@ -85,10 +87,10 @@ func run() -> void:
 		while _go_ms == 0 and _since(t0) < WAIT_MAX_S:
 			await cap.wait_frames(1)
 		var since_go: float = (Time.get_ticks_msec() - _go_ms) / 1000.0
-		if since_go < RACING_S:
-			await cap.wait_seconds(RACING_S - since_go)
+		if since_go < _racing_s:
+			await cap.wait_seconds(_racing_s - since_go)
 		t0 = Time.get_ticks_msec()
-		while _rivals_in_view() < PACK_MIN_RIVALS and _since(t0) < 30.0:
+		while _racing_s == RACING_S and _rivals_in_view() < PACK_MIN_RIVALS and _since(t0) < 30.0:
 			await cap.wait_frames(1)
 		print("draw_breakdown: pack with %d rivals in view" % _rivals_in_view())
 		if "pack" in _moments:
@@ -123,6 +125,8 @@ func _parse_moments() -> void:
 			_moments = arg.trim_prefix("--moments=").split(",")
 		if arg.begins_with("--tod="):
 			_tod = arg.trim_prefix("--tod=")
+		if arg.begins_with("--at="):
+			_racing_s = float(arg.trim_prefix("--at="))
 
 
 func _preset() -> String:

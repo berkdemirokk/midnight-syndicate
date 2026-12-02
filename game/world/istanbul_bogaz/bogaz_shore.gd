@@ -355,7 +355,7 @@ func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var seg: int = 7
-	var rings: int = 3
+	var rings: int = 3 if not _low else 2  # Low: 21 instead of 35 triangles a crown, 650 m+ away (568 crowns)
 	for r: int in rings:
 		var p0: float = PI * 0.5 * float(r) / float(rings)
 		var p1: float = PI * 0.5 * float(r + 1) / float(rings)
@@ -365,7 +365,8 @@ func _blob_mesh() -> Mesh:
 			var q: Array[Vector3] = [
 				Vector3(cos(a0) * cos(p0), sin(p0), sin(a0) * cos(p0)) * 0.5, Vector3(cos(a1) * cos(p0), sin(p0), sin(a1) * cos(p0)) * 0.5,
 				Vector3(cos(a1) * cos(p1), sin(p1), sin(a1) * cos(p1)) * 0.5, Vector3(cos(a0) * cos(p1), sin(p1), sin(a0) * cos(p1)) * 0.5]
-			for k: int in [0, 1, 2, 0, 2, 3]:
+			# the top ring closes at the pole: its second triangle has no area, so it is left out
+			for k: int in ([0, 1, 2] if r == rings - 1 else [0, 1, 2, 0, 2, 3]):
 				st.set_color(Color.WHITE)
 				st.add_vertex(q[k])
 	st.generate_normals()
