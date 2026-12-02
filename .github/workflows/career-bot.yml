@@ -100,11 +100,15 @@ jobs:
           python3 - <<'EOF'
           import json, sys
           d = json.load(open("evidence/playthrough/career_bot.json"))
-          cov = d["coverage"]
-          print("events_total=%d raced=%d missing=%s blocked=%s" % (d["events_total"], sum(1 for c in cov.values() if c["plays"]), d["missing"], d["blocked"]))
-          for k, c in cov.items():
-              print("%-26s %-9s plays=%d place=%d stars=%d stuck=%d tp=%d resets=%d err=%d passed=%s" % (k, c["city"], c["plays"], c["best_position"], c["best_stars"], c["stuck"], c["teleports"], c["resets"], c["script_errors"], c["passed"]))
-          bad = d["events_total"] != 85 or d["missing"] or d["cities"]["barcelona"]["release_playable"]
+          rep = d["report"]; cov = rep["coverage"]; ev = rep["events"]
+          print("events_total=%d covered=%d unreached=%s blocked=%s errors=%d" % (cov["total"], cov["covered"], cov["unreached"], d["blocked"], d["errors"]))
+          for k, c in ev.items():
+              print("%-26s %-16s races=%d place=%d stars=%d stuck=%d tp=%d err=%d passed=%s" % (k, c["district"], c["races"], c["best_position"], c["best_stars"], c["stuck"], c["teleports"], c["errors"], c["passed"]))
+          for k, c in rep["districts"].items():
+              print("district %-16s covered=%d/%d races=%d errors=%d stuck=%d teleports=%d blocked=%s" % (k, c["covered"], c["events"], c["races"], c["errors"], c["stuck"], c["teleports"], c["blocked"]))
+          bcn = d["cities"]["barcelona"]
+          print("barcelona availability=%s purchasable=%s release_playable=%s" % (bcn["availability"], bcn["purchasable"], bcn["release_playable"]))
+          bad = cov["total"] != 85 or cov["unreached"] or bcn["release_playable"] or bcn["purchasable"]
           sys.exit(1 if bad else 0)
           EOF
           [ $? -eq 0 ] || { echo "::error::coverage incomplete (85 events, none missing, Barcelona not release-playable)"; exit 1; }
