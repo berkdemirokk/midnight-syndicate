@@ -85,6 +85,7 @@ jobs:
 
       - name: Playthrough bot (fresh profile)
         run: |
+          set +e  # the runner's bash -e would stop at a non-zero bot exit (a blocked event) before the coverage summary below
           set -uo pipefail
           # A fresh, empty user dir: the bot also resets the profile it opens, this makes it explicit.
           export XDG_DATA_HOME="$RUNNER_TEMP/fresh-xdg"
