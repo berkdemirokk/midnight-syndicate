@@ -18595,9 +18595,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 62368,
-      "sha256": "a7a1483c3efa21912f0d9ac455aaf7ae3925fc86b285b6cdc675522a0b4014b8",
-      "test_result": "fail: sha256 mismatch",
+      "bytes": 62367,
+      "sha256": "98c644cfe418eaa7ba9c5f2167f60fd0f6cdc871cd4b816e87f91e158c64c975",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18629,9 +18629,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 5018,
-      "sha256": "d58d43cd8e38507e8bfa51c7f705d91fed4a8494ac8fe75d927776c936a19f80",
-      "test_result": "fail: sha256 mismatch",
+      "bytes": 5017,
+      "sha256": "80bf1562ba73c73f12b1b67f77e0ae4122a2b94c091f632462864a05fa990bf0",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -19708,11 +19708,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 640520,
-      "sha256": "ad91246e1e37644166c90df3b54a30cfc162b08d861fac8eaec5c47a31d26709",
-      "test_result": "fail: sha256 mismatch",
-      "added": "2026-12-01",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+      "bytes": 647099,
+      "sha256": "f2b52409c0627c66b32314e1d0531bbb95c5ee30a0f4736a0aefffe1fd32b0aa",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (assets_src/world/tracks/istanbul_dolapdere/place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed"
     },
     {
       "id": "world_world_istanbul_taksim_istanbul_taksim_road",
@@ -19815,8 +19815,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 530830,
-      "sha256": "93e54e9ea0be8d88d16280bafff4f8608db9ebeb74d7936a80b02c3e11af821d",
+      "bytes": 530832,
+      "sha256": "9c37e8d40b71e1e977eeadc6ac3fd3391e66c4cc475e3b31c2ecbd39066d59fc",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py Meydan square patch (2026-12-02): apply_square.py removes the left frontage s 1915..2046, adds the Taksim square props, a backdrop row and two accent spots."
@@ -27291,9 +27291,9 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 440124,
-      "sha256": "789cac40004bfd8b0474426a7f5d956c1c897679c6158ee89afc72de48e52678",
-      "test_result": "fail: sha256 mismatch",
+      "bytes": 410760,
+      "sha256": "9b6572fb96cdf9aed4cc734826f9cb8b58b5e0944b0fcede8e7d135b6899f28b",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -27374,9 +27374,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 165168,
-      "sha256": "a62facd56d38a96ee18b0183428230aa6e959c837d6fe30cea3ff523f6fb960c",
-      "test_result": "fail: sha256 mismatch",
+      "bytes": 161993,
+      "sha256": "59368a00da6ac9d5620e56c972a1fd85679b45796e0193bbd8477df88a9fc731",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -27396,9 +27396,9 @@
         ]
       },
       "material_count": 0,
-      "bytes": 7117,
-      "sha256": "6e2e4d192b1befd8ab3f0da8219c8b430a212df5c6ef16a5bea335915a7d21ae",
-      "test_result": "fail: sha256 mismatch",
+      "bytes": 6238,
+      "sha256": "4a783c4094e4add86e11b314d5aa7350f89b8a9a37b52692d13862728262d9b8",
+      "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },

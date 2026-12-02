@@ -239,10 +239,34 @@
    "lod1_ratio": 0.133,
    "lod1_ok": true,
    "lod0_in_budget": true
+  },
+  "bld_dd_f4": {
+   "lod0": 4574,
+   "lod1": 386,
+   "lod2": 10,
+   "lod1_ratio": 0.084,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_f5": {
+   "lod0": 4628,
+   "lod1": 418,
+   "lod2": 10,
+   "lod1_ratio": 0.09,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_dd_g3": {
+   "lod0": 7221,
+   "lod1": 354,
+   "lod2": 10,
+   "lod1_ratio": 0.049,
+   "lod1_ok": true,
+   "lod0_in_budget": true
   }
  },
  "summary": {
-  "buildings": 30,
+  "buildings": 33,
   "all_lod1_ok": true,
   "all_lod0_in_budget": true
  }

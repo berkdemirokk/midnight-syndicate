@@ -341,6 +341,8 @@ def dd_heights(sp):
     fam, F, GH = sp["family"], sp["F"], sp["GH"]
     if fam == "shed":
         return ([0.0] if F == 1 else [0.0, GH]), (GH + 0.4 if F == 1 else GH + 3.0)
+    if fam == "metal":
+        return [0.0], GH + 1.5
     fh = sp.get("FH", FH)
     return [0.0] + [GH + i * fh for i in range(F - 1)], GH + (F - 1) * fh
 
@@ -632,6 +634,62 @@ def apt70_front(sp, rng, mats, q):
     return f
 
 
+def metal_front(sp, rng, mats, q):
+    """bld_dd_f5 metalworks front: brick over a stained render plinth, half-open sliding door with the lit interior, loading dock with its
+    roller door and canopy, office door and windows, the saw-tooth glazing band along the top (as build_modular / dd_families lays them out)."""
+    W, GH, HW = sp["W"], sp["GH"], sp["HW"]
+    zs, ze = dd_heights(sp)
+    brick, render, trim = tint(sp["wall"], mats), tint(sp["base"], mats), tint(sp["trim"], mats)
+    conc = rgb("#7A766E")
+    OH, DO0, DO1, JB = 4.4, 2.9, HW - 1.5, 0.38
+    f = Face(W, ze, q)
+    _plaster(f, rng, brick)
+    f.fill(0.0, W, 0.0, 2.7, render * 0.97)
+    for _ in range(5):                                                  # flaked render: brick showing through, soot streaks under the eaves
+        uu, vv = rng.uniform(0.3, W - 0.6), rng.uniform(0.5, 2.5)
+        f.fill(uu, uu + rng.uniform(0.4, 1.1), vv, vv + rng.uniform(0.3, 0.8), brick * 0.95)
+    for _ in range(6):
+        uu = rng.uniform(1.0, W - 1.0)
+        f.mul(uu, uu + rng.uniform(0.1, 0.25), ze - 4.0, ze - 0.4, 0.78)
+    f.fill(0.0, W, 2.62, 2.72, conc)
+    f.fill(DO0, DO1, 0.0, OH, rgb("#1A1916"))
+    f.emit(DO0 + 0.2, DO1 - 0.2, OH - 0.8, OH - 0.6, WARM * 0.9)
+    f.emit(DO0 + 0.2, DO1 - 0.2, 0.0, OH - 0.8, WARM * 0.2)
+    f.fill(DO0 + 0.1, DO0 + 0.8, 0.0, 2.6, rgb("#2F4E7A") * 0.8)       # profile rack
+    f.fill(DO0 + 2.2, DO0 + 2.7, 0.9, 1.05, rgb("#3A3A3A"))
+    f.emit(DO0 + 3.2, DO0 + 3.45, 0.95, 1.0, WARM)                       # weld glow
+    ls = DO0 + 0.42 * (DO1 - DO0)
+    sh = tint("M_Dd_ShutterGrey", mats)
+    f.fill(ls, DO1 + 1.1, 0.05, OH + 0.1, sh)                            # sliding leaf
+    v = 0.25
+    while v < OH:
+        f.fill(ls, DO1 + 1.1, v, v + f.min_px_v(0.05), sh * 0.62)
+        v += 0.3
+    f.fill(DO0 - 0.2, DO1 + 1.9, OH + 0.12, OH + 0.35, rgb("#2B2F38"))   # rail
+    for (a, c, top) in ((0.0, 0.3, ze), (HW - 0.1, HW + 0.2, ze), (DO0 - JB, DO0, OH + 0.5), (DO1, DO1 + JB, OH + 0.5)):
+        f.fill(a, c, 0.0, top, conc * 1.05)
+    f.fill(DO0 - JB, DO1 + JB, OH, OH + 0.5, conc)
+    f.fill(DO0 - JB, DO1 + JB, OH + 0.5, OH + 1.15, rgb("#1A1E2A"))     # fascia
+    window(f, rng, DO1 + 0.55, HW - 0.35, 3.0, 4.4, brick, trim, 0.5, surround=False, sill=False)
+    window(f, rng, 0.8, 2.25, 3.0, 4.4, brick, trim, 0.4, surround=False, sill=False)
+    f.fill(0.95, 2.1, 0.0, 2.3, tint("M_Paint_Door_Blue", mats))
+    f.fill(HW + 0.3, W - 0.2, 4.75, 5.8, rgb("#1A1E2A"))
+    f.fill(W - 4.3, W - 0.1, 0.0, 1.15, conc * 0.95)                     # dock
+    f.fill(W - 3.9, W - 0.5, 1.15, 3.9, tint("M_Dd_ShutterRust", mats))
+    v = 1.3
+    while v < 3.7:
+        f.fill(W - 3.9, W - 0.5, v, v + f.min_px_v(0.04), tint("M_Dd_ShutterRust", mats) * 0.62)
+        v += 0.2
+    f.fill(W - 4.4, W - 0.1, 4.35, 4.7, tint("M_Dd_RoofCorrug", mats) * 0.8)
+    f.fill(0.0, W, ze, ze + 1.5, rgb("#1B2630"))                         # saw-tooth glazing band above the eaves
+    for k in range(1, 6):
+        f.fill(k * W / 6.0 - 0.04, k * W / 6.0 + 0.04, ze, ze + 1.5, rgb("#2B2F38"))
+    f.fill(0.0, W, ze - 0.28, ze, trim)
+    f.fill(0.0, W, 0.0, 0.18, tint("M_Concrete_Smooth", mats))
+    f.mul(0.0, W, 0.0, 0.7, 0.9)
+    return f
+
+
 def plain_dd(sp, rng, mats, q, Wm, side):
     """Back and side faces of the Dolapdere families: plain windows where build_modular puts them."""
     fam, F, GH = sp["family"], sp["F"], sp["GH"]
@@ -640,6 +698,12 @@ def plain_dd(sp, rng, mats, q, Wm, side):
     f = Face(Wm, ze, q)
     _plaster(f, rng, wall)
     f.fill(0.0, Wm, 0.0, 1.0, base)
+    if fam == "metal":
+        nb = max(3, int(round(Wm / 4.2)))
+        for k in range(nb):
+            cu = (k + 0.5) * Wm / nb
+            window(f, rng, cu - 0.7, cu + 0.7, 4.5, 5.5, wall, trim, 0.4, surround=False, sill=False)
+        return f
     if fam == "shed":
         nb = max(2, int(round(Wm / 4.4)))
         bw = Wm / nb
@@ -909,7 +973,7 @@ def atlas(sp, idx, mats=None):
         faces = [city_front(sp, rng, mats, q), city_side(sp, rng, mats, q, sp["W"], "back"),
                  city_side(sp, rng, mats, q, sp["D"], "left"), city_side(sp, rng, mats, q, sp["D"], "right")]
     else:
-        frontp = {"shed": shed_front, "stone": stone_front, "apt70": apt70_front}[fam]
+        frontp = {"shed": shed_front, "stone": stone_front, "apt70": apt70_front, "metal": metal_front}[fam]
         faces = [frontp(sp, rng, mats, q), plain_dd(sp, rng, mats, q, sp["W"], False),
                  plain_dd(sp, rng, mats, q, sp["D"], True), plain_dd(sp, rng, mats, q, sp["D"], True)]
     B = np.zeros((SIZE, SIZE, 3), np.float32)

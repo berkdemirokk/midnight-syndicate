@@ -723,6 +723,8 @@ def build_shed(sp, lod, rng):
                 blotch(b, cu + 1.0, -0.4, 0.056, 0.45, 0.25, "M_Dd_Oil", rng)
             b.box((-W / 2 + 0.3, -1.3, 0.0), (-W / 2 + 0.5, -1.22, 0.055), "M_Frame")      # drain slot
             b.box((W / 2 - 0.9, -1.0, 0.05), (W / 2 - 0.1, -0.6, 0.058), "M_Frame")          # drain grate
+            if sp.get("court"):
+                dd_families.forecourt(b, f0, sp, bay_u, W, rng)
     # ---- roof
     if sp["roof"] == "gable":
         bi.gable_roof_x(b, -W / 2, W / 2, 0.0, D, ze, rise, 0.5, 0.4, 0.15, "M_Dd_RoofCorrug", wall, trim, detail)
@@ -735,7 +737,9 @@ def build_shed(sp, lod, rng):
                 b.prism(xx, yy, zz + 0.55, 0.4, 0.06, 8, "M_Metal_Rusty")
             b.prism(W * 0.33, D * 0.8, ze + s * D * 0.2, 0.09, 1.3, 6, "M_Metal_Rusty")
     else:
-        flat_roof_dd(b, sp, W, D, ze, wall, trim, detail, rng)
+        flat_roof_dd(b, sp, W, D, ze, wall, trim, detail, rng, PAR=sp.get("par", 0.95))
+    if sp.get("panel"):         # hand-painted sign board on the raised parapet (bld_dd_f4)
+        dd_families.painted_panel(b, f["front"], 0.9, W - 0.9, ze + 0.3, ze + sp["par"] - 0.3, detail, rng)
     if detail and F == 2:
         f0 = f["front"]
         for _ in range(sp["ac"]):
@@ -835,6 +839,13 @@ def build_stone(sp, lod, rng):
                         bb.fbox(b, f, o["u0"] - 0.12, o["u1"] + 0.12, o["v1"], o["v1"] + 0.22, -0.1, 0.0, trim)
             bb.fbox(b, f, 0.0, W, 0.0, 0.18, -0.08, 0.0, "M_Concrete_Smooth")
         shop_dress(b, f, sp, shop_geo, lop, trim, GH, detail, lod)
+        if detail and sp.get("tyres"):
+            dd_families.tyre_shop(b, f, sp, shop_geo, rng)
+        if detail and sp.get("peel"):          # flaked render: brick showing through at the corners and under the cornice, damp streaks
+            for (pu, pz, ru, rv) in ((0.5, zs[1] + 1.4, 0.4, 0.7), (W - 0.55, zs[2] + 1.9, 0.35, 0.8), (W * 0.5, ze - 1.0, 0.8, 0.4), (0.45, zs[3] + 0.9, 0.3, 0.5)):
+                dd_families.wall_patch(b, f, pu, pz, ru, rv, "M_Brick_Red", rng)
+            for uu in (1.6, W - 1.7, W * 0.5 + 0.4):
+                dd_families.streak(b, f, uu, ze - 0.5, rng.uniform(1.6, 3.0), 0.08, "M_Concrete_Stained")
         for fl in range(1, F):
             z0 = zs[fl]
             row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
@@ -983,6 +994,8 @@ DD_BUILD = {"shed": build_shed, "stone": build_stone, "apt70": build_apt70}
 import city_families  # noqa: E402,F401  (Taksim and Nisantasi families: needs the helpers above)
 for _f in ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow", "nslandmark"):
     DD_BUILD[_f] = city_families.build_city
+import dd_families  # noqa: E402  (Dolapdere identity: f4 dressing, f5 metalworks, g3 tyre shop)
+DD_BUILD["metal"] = dd_families.build_metal
 
 
 def lod2_apt(sp, ze):
@@ -1004,6 +1017,7 @@ FAMILY_TAGS = {"apt": ["istanbul", "apartman", "residential", "shops", "balcony"
                "shed": ["istanbul", "dolapdere", "sanayi", "workshop", "shutters", "repair_bays"],
                "stone": ["istanbul", "dolapdere", "late_ottoman", "stone", "cumba", "shops"],
                "apt70": ["istanbul", "dolapdere", "apartman", "concrete_1970s", "balcony", "laundry", "shops"],
+               "metal": ["istanbul", "dolapdere", "sanayi", "metalworks", "sawtooth", "sliding_door", "loading_dock", "exposed_brick"],
                "tkstone": ["istanbul", "taksim", "apartman", "stone", "cast_iron_balcony", "rustication", "shops"],
                "tkslab": ["istanbul", "taksim", "modernist", "travertine", "ribbon_windows", "shops"],
                "tkhotel": ["istanbul", "taksim", "hotel", "podium", "lobby_canopy"],

@@ -12,6 +12,7 @@ SHOPS = {   # awning materials (stripe pair), shutter kind, interior card
     "kirtasiye": (("M_Awning_Teal", "M_Plaster_Apt_Cream"), False, 2),
     "yedek": (("M_Apt_AwningOchre", "M_Apt_AwningOchre"), True, 3),
     "ekmek": (("M_Awning_Red", "M_Plaster_Apt_Cream"), False, 0),
+    "lastik": (("M_Apt_AwningBlue", "M_Plaster_Apt_Cream"), False, 0),     # tyre shop (bld_dd_g3)
 }
 # bal: one string per upper floor, one char per bay: g glass balcony, o open balcony, b angled bay, . plain window
 SPECS = [
@@ -189,3 +190,21 @@ NS_LANDMARK = [
          mans_h=3.0, dishes=0, chim=2, side_pitch=6.0, side_w=0.6),
 ]
 SPECS += NS_LANDMARK
+
+# ----------------------------------------------------------------------------- Dolapdere identity variants (bld_dd_f4, f5, g3)
+# f4: shed family + court (oily forecourt dressing) + panel (hand-painted sign board on a raised parapet, par = parapet height).
+# f5: family "metal" (dd_families.build_metal): metalworks hall with a sliding steel door, loading dock, sawtooth roof. HW = hall width,
+#     teeth = sawtooth bays along the depth. wall = exposed brick above, base = stained render plinth.
+# g3: stone family (narrow block) with tyres (tyre-shop dressing of the ground floor) and peel (flaked plaster over brick).
+DD_IDENTITY = [
+    dict(id="bld_dd", variant="f4", family="shed", name="F4 auto-repair workshop, two bays (open, half open) with roller shutters, oily forecourt, hand-painted sign board on a raised parapet",
+         F=1, W=10.4, D=15.0, GH=4.7, bays=["o", "h"], shutters=["M_Dd_ShutterRust", "M_Dd_ShutterGrey"], wall="M_Plaster_Apt_Wash",
+         trim="M_Concrete_Smooth", base="M_Concrete_Stained", roof="flat", par=2.3, tanks=1, dishes=1, ac=0, court=True, panel=True),
+    dict(id="bld_dd", variant="f5", family="metal", name="F5 metalworks: brick over a stained render plinth with exposed-brick flaking, half-open sliding steel door, loading dock, sawtooth roof and smoke stack",
+         F=1, W=14.8, D=17.0, GH=6.0, HW=10.4, teeth=3, wall="M_Brick_Red", trim="M_Concrete_Smooth", base="M_Plaster_Apt_Faded",
+         tanks=0, dishes=1, ac=0),
+    dict(id="bld_dd", variant="g3", family="stone", name="G3 narrow four-storey stone-and-plaster block, flaked sage-green render over brick, cumba on floors 2-3, tiled hip roof, tyre shop (lastik) on the ground floor",
+         F=4, W=8.8, D=12.0, N=2, GH=4.0, FH=3.2, wall="M_Plaster_Apt_Sage", trim="M_Stone_Ashlar", base="M_Stone_Dark",
+         lobby="L", shop=["lastik"], bal=["..", ".b", ".b"], roof="hip", tanks=0, dishes=1, ac=1, tyres=True, peel=True),
+]
+SPECS += DD_IDENTITY

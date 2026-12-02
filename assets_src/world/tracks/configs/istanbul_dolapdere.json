@@ -740,14 +740,19 @@
       "0": [
         "bld_dd_f1",
         "bld_dd_f2",
+        "bld_dd_f4",
+        "bld_dd_f5",
         "bld_dd_h1",
         "bld_dd_f1",
         "bld_dd_f2",
+        "bld_dd_f4",
+        "bld_dd_f5",
         "bld_dd_g1"
       ],
       "1": [
         "bld_dd_g1",
         "bld_dd_g2",
+        "bld_dd_g3",
         "bld_dd_h1",
         "bld_dd_h2",
         "bld_dd_f1",
@@ -758,6 +763,7 @@
         "bld_dd_h2",
         "bld_dd_g1",
         "bld_dd_g2",
+        "bld_dd_g3",
         "bld_dd_f1",
         "bld_apt_d1"
       ],

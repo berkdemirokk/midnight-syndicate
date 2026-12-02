@@ -3023,6 +3023,318 @@
      -8.455
     ]
    }
+  },
+  {
+   "id": "bld_dd_f4",
+   "type": "bld_dd",
+   "variant": "f4",
+   "file": "bld_dd_f4.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "sanayi",
+    "workshop",
+    "shutters",
+    "repair_bays"
+   ],
+   "storeys": 1,
+   "width": 10.68,
+   "depth": 16.487,
+   "height": 8.3,
+   "tris": {
+    "LOD0": 4574,
+    "LOD1": 386,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningOchre",
+    "M_Apt_Dish",
+    "M_Apt_TankDark",
+    "M_Awning_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_Cardboard",
+    "M_Dd_ClothWhite",
+    "M_Dd_DrumBlue",
+    "M_Dd_LiftYellow",
+    "M_Dd_Oil",
+    "M_Dd_ShelfBlue",
+    "M_Dd_ShelfRed",
+    "M_Dd_ShutterGrey",
+    "M_Dd_ShutterRust",
+    "M_Dd_Tyre",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Faded",
+    "M_Plaster_Apt_Wash",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_f4_basecolor.png",
+    "textures/impostor_bld_dd_f4_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -2.425,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      2.425,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_wide",
+     "position": [
+      0.0,
+      3.6,
+      0.16
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "F4 auto-repair workshop, two bays (open, half open) with roller shutters, oily forecourt, hand-painted sign board on a raised parapet",
+   "collider": {
+    "name": "bld_dd_f4-colonly",
+    "type": "box",
+    "size": [
+     10.68,
+     8.3,
+     16.487
+    ],
+    "center": [
+     0.0,
+     4.15,
+     -6.8965
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_f5",
+   "type": "bld_dd",
+   "variant": "f5",
+   "file": "bld_dd_f5.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "sanayi",
+    "metalworks",
+    "sawtooth",
+    "sliding_door",
+    "loading_dock",
+    "exposed_brick"
+   ],
+   "storeys": 1,
+   "width": 15.08,
+   "depth": 18.44,
+   "height": 13.24,
+   "tris": {
+    "LOD0": 4628,
+    "LOD1": 418,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_DrumBlue",
+    "M_Dd_LiftYellow",
+    "M_Dd_Oil",
+    "M_Dd_RoofCorrug",
+    "M_Dd_ShelfBlue",
+    "M_Dd_ShelfRed",
+    "M_Dd_ShutterGrey",
+    "M_Dd_ShutterRust",
+    "M_Dd_Tyre",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Lamp_Warm",
+    "M_Metal_Painted",
+    "M_Metal_Rusty",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Faded",
+    "M_ShopGlass",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_f5_basecolor.png",
+    "textures/impostor_bld_dd_f5_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.5,
+      4.98,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      4.85,
+      4.82,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "F5 metalworks: brick over a stained render plinth with exposed-brick flaking, half-open sliding steel door, loading dock, sawtooth roof and smoke stack",
+   "collider": {
+    "name": "bld_dd_f5-colonly",
+    "type": "box",
+    "size": [
+     15.08,
+     13.24,
+     18.44
+    ],
+    "center": [
+     0.0,
+     6.62,
+     -7.92
+    ]
+   }
+  },
+  {
+   "id": "bld_dd_g3",
+   "type": "bld_dd",
+   "variant": "g3",
+   "file": "bld_dd_g3.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "late_ottoman",
+    "stone",
+    "cumba",
+    "shops"
+   ],
+   "storeys": 4,
+   "width": 9.84,
+   "depth": 13.69,
+   "height": 17.79,
+   "tris": {
+    "LOD0": 7221,
+    "LOD1": 354,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AwningBlue",
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_Oil",
+    "M_Dd_ShelfRed",
+    "M_Dd_ShutterGrey",
+    "M_Dd_Tyre",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Sage",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Ashlar",
+    "M_Stone_Dark",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_dd_g3_basecolor.png",
+    "textures/impostor_bld_dd_g3_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.77,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -4.05,
+      4.6,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "G3 narrow four-storey stone-and-plaster block, flaked sage-green render over brick, cumba on floors 2-3, tiled hip roof, tyre shop (lastik) on the ground floor",
+   "collider": {
+    "name": "bld_dd_g3-colonly",
+    "type": "box",
+    "size": [
+     9.84,
+     17.79,
+     13.69
+    ],
+    "center": [
+     0.0,
+     8.8948,
+     -5.695
+    ]
+   }
   }
  ],
  "items": []
