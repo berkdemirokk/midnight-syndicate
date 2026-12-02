@@ -102,7 +102,7 @@ jobs:
     # and shares its Godot cache key (first run on a cold cache downloads once per job).
     name: city-matrix (${{ matrix.label }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40  # checkout (~10 GB repo) + a fresh import alone reached 20 min on busy runners (runs 46948323453, 46955739007: cancelled inside checkout/import, never in tests); free standard runner
     strategy:
       fail-fast: false
       matrix:
@@ -165,7 +165,7 @@ jobs:
   asset-validation:
     name: asset-validation
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20  # the checkout alone stalled past 10 min once (run 46955764590)
     steps:
       - name: Checkout (no LFS)
         uses: actions/checkout@v4
