@@ -189,7 +189,7 @@ static func _sign_labels(parent: Node3D, basis: Basis, face: Vector3) -> void:
 	sign.modulate = Color(1.1, 1.1, 1.1)  # a touch over white so the glow lifts it like a backlit sign
 	sign.shaded = false
 	parent.add_child(sign)
-	sign.transform = Transform3D(basis, face + Vector3(0.0, -0.45, 0.0))  # lowered: the top-bar view tabs sit over the wall at phone aspect
+	sign.transform = Transform3D(basis, face + Vector3(0.0, -1.3, 0.0))  # lowered into the gap between the top bar and the roof of the fitted car (at -0.45 it sat behind the view tabs)
 	var tag := Label3D.new()
 	tag.name = "BrandTagline"
 	tag.text = "R U L E   T H E   C I T Y"
@@ -200,7 +200,7 @@ static func _sign_labels(parent: Node3D, basis: Basis, face: Vector3) -> void:
 	tag.modulate = MSTheme.TITANIUM
 	tag.shaded = false
 	parent.add_child(tag)
-	tag.transform = Transform3D(basis, face + Vector3(0.0, -1.0, 0.0))
+	tag.transform = Transform3D(basis, face + Vector3(0.0, -1.85, 0.0))
 
 
 ## Dark ceiling and four large soft light panels over the car.
