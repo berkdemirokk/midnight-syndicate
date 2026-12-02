@@ -46,7 +46,13 @@ const DRIFT_TECHNIQUES: Array = [
 
 
 ## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
-const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
+## Racecraft of a human, not of the rivals' safe pass rule: the rivals pull out only on near-straights (shift_stop_curvature 0.008,
+## radius 125 m), freeze lane changes while braking into a bend, and a follower held to the speed of the car ahead never counts
+## that car as slower. On the twisty Montjuic park loop and the 9 m Nisantasi street the bot therefore sat behind the third car all race
+## (TRACE runs 2026-12-02: held behind it most laps, pass_ok false on nearly every bend), 4th whatever car it drove (q85: four
+## cars, 166.3-166.8 s, rivals at 0.85 instead of 0.92-0.94 made it 182.3 s, still 4th). With these three settings and the same
+## rivals: Montjuic 2nd in 159.0 s (maxed Ardore Vampa) and 3rd in 163.8 s (stock Revenant), Nisantasi reverse 3rd in 92.5 s.
+const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8, "pass_held": 1.0, "shift_stop_curvature": 0.05, "corner_hold_curvature": 1.0}
 
 
 ## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin
@@ -223,6 +229,8 @@ static func passed(id: String) -> bool:
 		var ladder: Array[String] = CityCatalog.raceable_event_ids(CityCatalog.city_of_event(id))
 		var i: int = ladder.find(id)
 		return GameState.event_stars(id) >= (2 if i >= 0 and i + 1 < ladder.size() else 1)
+	if EventCatalog.is_open(id) and not _is_side_qualifier(id):
+		return GameState.event_stars(id) >= 1  # open rows gate nothing (events.gd): next_id() names the following ladder event, which never waits on them
 	if _is_side_qualifier(id):
 		return GameState.event_stars(id) >= (1 if bool(GameState.profile.get("legacy_unlocks", false)) else 2)
 	var next: String = EventCatalog.next_id(id)
@@ -492,6 +500,10 @@ func _race(id: String, why: String) -> Dictionary:
 					var kk: float = scene.track.get_curvature(ai._last_s + 15.0)
 					var side: String = "straight" if absf(kk) < 0.002 else ("inside" if (ai._lat_me - ai._lane_cmd) * kk > 0.0 else "outside")
 					probe_side[side] = int(probe_side.get(side, 0)) + 1
+			if car == scene.player and ai != null and frames % 60 == 0 and "--trace" in OS.get_cmdline_user_args():  # diagnosis: why the player is where it is, once a second
+				print("TRACE t=%.0f s=%.0f pos=%d kmh=%.0f want=%.0f held=%s pass_ok=%s side=%d zone_curv=%.4f lat=%.1f near=%d width=%.1f" % [scene.race.race_time, ai._last_s,
+					scene.race.get_position(car), car.speed_kmh, scene.track.get_target_speed(ai._last_s) * 3.6 * ai.skill,
+					str(ai._held), str(ai._pass_ok), ai._pass_side, ai._zone_curv, ai._lat_me, ai._near_n, scene.track.width])
 			if _telemetry and ai != null:
 				_tele_push(tele, car, ai, scene.track, scene)
 				_impact_probe(impacts, prev_kmh, car, ai, scene, tele)
@@ -727,6 +739,16 @@ func _apply_player_ai(scene: RaceScene, failed_tries: int = 0) -> void:
 
 
 ## Every event the bot is expected to play: the EventCatalog events and, in a run with the city packs, each city's raceable events.
+## Every event of every city with a built track, career order: the Istanbul ladder, then the city packs (q85 bot; test_progression_gates).
+static func all_event_ids() -> Array[String]:
+	var out: Array[String] = []
+	for c: String in CityCatalog.ids():
+		for id: String in CityCatalog.raceable_event_ids(c):
+			if not out.has(id):
+				out.append(id)
+	return out
+
+
 func _universe() -> Array[String]:
 	var out: Array[String] = []
 	for i: int in EventCatalog.count():
@@ -841,10 +863,15 @@ func _drift_car() -> String:
 			top = maxf(top, _top(id))
 	var best: String = GameState.get_selected_car()
 	var best_wb: float = 1.0e9
+	var best_pw: float = 1.0e9
 	for id: String in CarCatalog.available_ids():
 		if GameState.has_car(id) and _top(id) >= top * DRIFT_CAR_SPEED_SHARE:
 			var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
-			if spec != null and spec.wheelbase < best_wb:
+			# Equal wheelbase: the gentler car (drive force per kg). Kestrel Vanta vs maxed Ardore Vampa, both 2.64 m, five drift events x six
+			# techniques (2026-12-02): Vanta stuck in 5 of 30 sessions, Vampa in 17 of 30 (spins into the guard rail, recovered without a reset).
+			var pw: float = spec.engine_force / spec.mass_kg if spec != null else 0.0
+			if spec != null and (spec.wheelbase < best_wb - 0.001 or (absf(spec.wheelbase - best_wb) <= 0.001 and pw < best_pw)):
 				best_wb = spec.wheelbase
+				best_pw = pw
 				best = id
 	return best

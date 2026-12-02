@@ -137,6 +137,7 @@ class NearCar extends RefCounted:
 @export var bend_bias_m: float = 1.5  ## m: inside lane bias in a tight bend, so a car that runs wide still has room to the kerb
 @export var use_racing_line: bool = false  ## steer on the track's racing line (apex line, line speed profile) instead of the centre line plus bend bias. Off: measured worse than base on 2026-11-28 (contacts, side-by-side), see docs/design/AI_RIVALS_2026-11-28.md
 @export var use_line_speed: bool = true  ## only with use_racing_line ON (ignored while it is OFF): target speed from the line's own curvature (true) or the centre line's profile (false)
+@export var pass_held: bool = false  ## a car held to the speed of the car ahead still counts it as slower when it is below our own target speed. Off = base behaviour (rivals); the career bot's autopilot turns it on: at equal speed the follower never saw the car ahead as slower and sat behind it all race (bcn_montjuic_circuit, nisantasi_reverse)
 @export var pass_commit_s: float = 0.0  ## s, a started pass is not aborted for a side filling up or a bend before this (the timeout still applies). 0 = base behaviour; 1.5 measured worse
 @export var defence_shift: float = 0.0  ## m, the one lateral move toward a faster car up to 8 m behind (until it is alongside: car_length) in our lane. 0 = off (default; measured no gain)
 @export var defence_hold_s: float = 3.0  ## s, a defence move is held at most this long
@@ -726,7 +727,7 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			var n: NearCar = _near[lead]
 			# Traffic is slower than the lap wants, not only slower than we are now: without this a rival that has
 			# slowed down to a traffic car's speed (or stopped behind it) would never pull out.
-			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle else v) - 1.0
+			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle or (pass_held and _held) else v) - 1.0
 			if n.along < maxf(overtake_range, pass_lead_s * maxf(v - n.speed, 0.0)) and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:

@@ -24,6 +24,11 @@ func test_pass_rule_follows_the_gates() -> void:
 	check(not EventCatalog.unlock_gate(EventCatalog.next_id("drift_harbour")).is_empty(), "the event after drift_harbour has its own gate")
 	GameState.record_result("drift_harbour", 60.0, 1, 300.0)
 	check(BOT.passed("drift_harbour"), "a finished drift session passes when nothing waits on its stars")
+	# An open row gates nothing (the game skips it in is_event_unlocked), so one star passes it although next_id names a ladder event
+	GameState.record_result("yildirim_okul_drift", 60.0, 1, 130.0)
+	check(GameState.event_stars("yildirim_okul_drift") == 1 and BOT.passed("yildirim_okul_drift"), "a finished open drift session passes")
+	GameState.record_result("yildirim_isinma", 85.0, 1)
+	check(not BOT.passed("yildirim_isinma"), "an open row that is a side qualifier still needs the podium its boss asks for")
 	GameState.open_profile(prev)
 	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
 		if FileAccess.file_exists(p):
@@ -35,6 +40,7 @@ func test_player_ai_settings_and_drift_techniques_are_well_formed() -> void:
 	for k: String in BOT.PLAYER_AI:
 		check(ai.get(k) != null, "PLAYER_AI names an AIDriver setting: " + k)
 	check(ai.lane_slack_lag_s == 0.0, "the rivals keep the lane slack as it was: the lag is the bot own setting")
+	check(not ai.pass_held and ai.shift_stop_curvature == 0.008 and ai.corner_hold_curvature == 0.006, "the rivals keep their pass rule: the racecraft settings are the bot own")
 	ai.free()
 	check(BOT.DRIFT_TECHNIQUES.size() == 6, "six drift techniques, one per try")
 	for t: Array in BOT.DRIFT_TECHNIQUES:
@@ -50,6 +56,8 @@ func test_drift_events_take_the_agile_car() -> void:
 	check(bot._drift_car() == "kestrel_revenant", "one car owned: that car")
 	GameState.own_car("bosfor_yildirim")
 	check(bot._drift_car() == "bosfor_yildirim", "the shorter wheelbase within 90 % of the top speed beats the faster car")
+	GameState.own_car("kestrel_vanta")
+	check(bot._drift_car() == "kestrel_vanta", "same wheelbase: the car with less drive force per kg")
 	bot.free()
 	GameState.open_profile(prev)
 	for p: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
