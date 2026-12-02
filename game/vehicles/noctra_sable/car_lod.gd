@@ -58,16 +58,19 @@ func _ready() -> void:
 
 
 ## LOD0 and LOD1 draw batching (docs/design/CAR_AUDIT.md): underbody into trim, wheels and brakes into one skinned mesh
-## plus tyre MultiMeshes. Runs after CarMaterials.apply (it copies the finished materials) and before the ranges and
-## the brand paint, so the new nodes get both. batch_draws = false (measurement, tests) leaves the car as authored.
+## plus tyre MultiMeshes. LOD2 batches its four wheels too (the rival LOD at a race start: 4 wheel draws -> 1-2 per car).
+## LOD3 stays as authored (90-triangle wheels, rarely in view). Runs after CarMaterials.apply (it copies the finished
+## materials) and before the ranges and the brand paint, so the new nodes get both. batch_draws = false (measurement,
+## tests) leaves the car as authored.
 func _batch_lods() -> void:
 	if not batch_draws:
 		return
-	for i: int in mini(_lods.size(), 2):
+	for i: int in mini(_lods.size(), 3):
 		if _lods[i] != null:
-			CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
-			if PLATE_INTO_TRIM.has(CarBadge.car_id_of(self)):
-				CarDrawMerge.merge_plate(_lods[i], "trim", "plate_rear")
+			if i < 2:
+				CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
+				if PLATE_INTO_TRIM.has(CarBadge.car_id_of(self)):
+					CarDrawMerge.merge_plate(_lods[i], "trim", "plate_rear")
 			CarWheelBatch.build(self, _lods[i], i, WHEEL_NAMES, BRAKE_NAMES)
 
 

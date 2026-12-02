@@ -24,6 +24,10 @@ extends Resource
 ## Requested dynamic resolution. Settings only enables it when scaling_confirmed_on_device is true.
 @export var dynamic_resolution: bool = false
 @export_range(0.25, 1.0, 0.01) var min_scaling_3d_scale: float = 0.55
+## Mesh LOD error, in screen pixels, the race camera accepts (Viewport.mesh_lod_threshold; the engine default is 1).
+## RaceScene sets it on its viewport; menus and the garage keep 1. Measured on Bogaz night, 10 s after GO
+## (draw_breakdown knob rows, RTX 5060 Ti): 2 px saved 37k primitives on High, 4 px saved 34k on Low.
+@export_range(0.5, 8.0, 0.1) var race_mesh_lod_threshold: float = 2.0
 
 
 static func build(preset_id: String) -> GraphicsPreset:
@@ -38,6 +42,7 @@ static func build(preset_id: String) -> GraphicsPreset:
 			p.shadow_filter = RenderingServer.SHADOW_QUALITY_HARD
 			p.rain_enabled = false
 			p.dynamic_resolution = true
+			p.race_mesh_lod_threshold = 4.0
 		"high":
 			p.scaling_3d_scale = 1.0
 			p.msaa_3d = Viewport.MSAA_2X
