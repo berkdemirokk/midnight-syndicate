@@ -639,6 +639,7 @@ func _build_panel(ins: Vector4) -> void:
 	wallet.add_child(ICON.new("wallet", float(MSTheme.px(26)), MSTheme.TITANIUM))
 	var wl: Label = _keyed_label("garage.wallet", "tracked", MSTheme.px(16), MSTheme.TITANIUM)
 	wl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	wl.visible = not MSTheme.phone  # phone: REP 100000 and $900 000 beside the caption pushed the panel 140 px past its width, over the cards and the view tabs
 	wallet.add_child(wl)
 	wallet.add_child(_spacer())
 	var money := HBoxContainer.new()
@@ -651,7 +652,7 @@ func _build_panel(ins: Vector4) -> void:
 	var rep_cap: Label = _keyed_label("garage.rep", "tracked", MSTheme.px(16), MSTheme.STEEL)
 	rep_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rep_box.add_child(rep_cap)
-	_rep_value = MSTheme.make_label("0", "digits", MSTheme.px(36), MSTheme.PEARL)
+	_rep_value = MSTheme.make_label("0", "digits", MSTheme.px(30.0 if MSTheme.phone else 36.0), MSTheme.PEARL)
 	_rep_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rep_box.add_child(_rep_value)
 	money.add_child(rep_box)
@@ -662,7 +663,7 @@ func _build_panel(ins: Vector4) -> void:
 	_cash_caption = _keyed_label("garage.cash", "tracked", MSTheme.px(16), MSTheme.STEEL)
 	_cash_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cash.add_child(_cash_caption)
-	_cash_value = MSTheme.make_label("0", "digits", MSTheme.px(36), MSTheme.GOLD)
+	_cash_value = MSTheme.make_label("0", "digits", MSTheme.px(30.0 if MSTheme.phone else 36.0), MSTheme.GOLD)
 	_cash_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cash.add_child(_cash_value)
 	money.add_child(cash)
@@ -809,7 +810,7 @@ func _paints() -> Array[Color]:
 
 func _build_paint_page() -> Control:
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
+	page.add_theme_constant_override("separation", MSTheme.GRID_PX * (1 if MSTheme.phone else 2))  # phone: 3 swatch rows and two strips fill PAGE_H_PHONE exactly (16 px gaps overflowed it: scroll bar, cut value strip)
 	var cap: Label = _keyed_label("garage.color_pick", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
 	cap.visible = not MSTheme.phone  # captions go on the phone: the swatches and strips are self-evident and the panel is short
 	page.add_child(cap)
@@ -847,7 +848,7 @@ func _build_rims_page() -> Control:
 	page.add_theme_constant_override("h_separation", MSTheme.GRID_PX if MSTheme.phone else MSTheme.GRID_PX * 2)
 	page.add_theme_constant_override("v_separation", MSTheme.GRID_PX * 2)
 	for i: int in RIM_KEYS.size():
-		var b: Button = _button(RIM_KEYS[i], Vector2(0.0 if MSTheme.phone else MSTheme.px(228.0), maxf(_touch_h() * 0.75, MSTheme.button_h())))
+		var b: Button = _button(RIM_KEYS[i], Vector2(0.0 if MSTheme.phone else MSTheme.px(220.0), maxf(_touch_h() * 0.75, MSTheme.button_h())))
 		b.icon = _disc(int(MSTheme.ICON_PX * (1.0 if MSTheme.phone else 1.6)), RIM_COLOURS[i])
 		if MSTheme.phone:  # two columns inside the narrow phone panel
 			b.add_theme_constant_override("h_separation", 6)
@@ -875,7 +876,7 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.custom_minimum_size = Vector2(0.0, _touch_h())
 	var name_col := VBoxContainer.new()
-	name_col.custom_minimum_size = Vector2(MSTheme.px(120.0 if MSTheme.phone else 150.0), 0.0)
+	name_col.custom_minimum_size = Vector2(MSTheme.px(120.0 if MSTheme.phone else 128.0), 0.0)
 	name_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	name_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_col.add_child(_keyed_label(PART_KEYS[part], "bold", MSTheme.px(20), MSTheme.PEARL))
@@ -889,7 +890,7 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	var pip_list: Array = []
 	for i: int in GameState.MAX_UPGRADE_LEVEL:
 		var pip := Panel.new()
-		var pip_px: int = MSTheme.px(PIP_PX * (0.67 if MSTheme.phone else 1.0))
+		var pip_px: int = MSTheme.px(PIP_PX * (0.67 if MSTheme.phone else 0.75))  # desktop rows must fit PANEL_W: 24 px pips widened the panel and pushed RACE over the cards
 		pip.custom_minimum_size = Vector2(pip_px, pip_px)
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -905,7 +906,7 @@ func _upgrade_row(part: String) -> HBoxContainer:
 		name_col.add_child(price)
 	else:
 		row.add_child(price)
-	var buy: Button = _button("garage.buy", Vector2(MSTheme.px(90.0 if MSTheme.phone else 124.0), _touch_h()))
+	var buy: Button = _button("garage.buy", Vector2(MSTheme.px(90.0 if MSTheme.phone else 104.0), _touch_h()))
 	buy.pressed.connect(_on_buy_pressed.bind(part))
 	buy.mouse_entered.connect(func() -> void: preview_requested.emit(part))
 	buy.button_down.connect(func() -> void: preview_requested.emit(part))
