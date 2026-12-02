@@ -1,0 +1,14 @@
+{
+ "version": 9,
+ "cash": 91000,
+ "rep": 7400,
+ "xp": 33000,
+ "owned_cars": ["noctra_sable", "noctra_vela", "kestrel_vanta", "noctra_titan", "kestrel_apex"],
+ "selected_car": "kestrel_vanta",
+ "career": {"wharf_sprint": {"best_time": 69.0, "best_position": 1, "stars": 3, "car": "noctra_vela"}},
+ "stats": {"races": 120, "wins": 66, "cash_earned": 410000},
+ "owned_districts": [1, 2, 3, 4],
+ "districts_paid": [1, 2, 3, 4],
+ "iap": {"v": 1, "products": ["city_barcelona"], "tx": ["tx_v9_city"]},
+ "city": {"selected": "barcelona"}
+}
