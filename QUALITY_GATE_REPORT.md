@@ -29,6 +29,8 @@
 - Lane evidence: `evidence/screens/garage_q85/`, `evidence/screens/tenko_retopo_q85/`, `evidence/playthrough/career_bot_q85.json`, `GRAPHICS_BENCHMARK.md` (q85/perf section).
 - CI: 937 tests, 0 failed, on `87549b92` (run 46791277376). Windows build succeeded on `87549b92` (run 46791284929).
 
+**Final build:** CI on `8aad2006` (code = `e467d438`): 937 tests, 0 failed (run 46794036414). Windows build run 46793243222 on `e467d438`: `StreetEmpire-windows-x64.zip` SHA256 `484e97bd83349155b7bc7675c940a69830d21e0407d10de0d730668d4647faf4` (artifact zip digest `a7007b6f414c7df28da8f78c8992b64029ba042764effc9e3348b95d42e67fbb`, 512 MB, GitHub Actions artifact, not downloaded).
+
 **Not re-scored:** the fixes after the score (`00618dfa` garage FinGlow strip, `5212e979` district signs) were checked in `20261202_051201` but not scored.
 
 **Still NOT RUN:**
