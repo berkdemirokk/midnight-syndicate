@@ -2,9 +2,9 @@
  "car_id": "arden_havoc",
  "source": "assets_src/third_party/vinish_cars/gallatin/arden_havoc.glb",
  "lod0": {
-  "tris": 88163,
+  "tris": 91325,
   "tris_by_node": {
-   "body": 28446,
+   "body": 31611,
    "brake_FL": 2275,
    "brake_FR": 2275,
    "brake_RL": 2212,
@@ -12,11 +12,11 @@
    "col_body": 90,
    "exhaust": 3426,
    "glass": 3872,
-   "interior": 8214,
+   "interior": 8212,
    "lights_front": 1560,
    "lights_rear": 2064,
    "plate_rear": 2,
-   "trim": 13976,
+   "trim": 13975,
    "underbody": 1631,
    "wheel_FL": 3980,
    "wheel_FR": 3980,
@@ -100,26 +100,26 @@
   "material_count": 12,
   "box": [
    [
-    -1.090004801750183,
+    -1.0897819995880127,
     -2.3554303646087646,
     0.00022137165069580078
    ],
    [
-    1.090004801750183,
+    1.0897819995880127,
     2.5145983695983887,
-    1.3390425443649292
+    1.3395280838012695
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 27211,
+  "tris": 27218,
   "tris_by_node": {
-   "body": 7899,
+   "body": 7902,
    "col_body": 90,
-   "glass": 772,
-   "interior": 4926,
+   "glass": 774,
+   "interior": 4928,
    "lights_front": 1060,
    "lights_rear": 1032,
    "trim": 8252,
@@ -179,14 +179,14 @@
   "material_count": 8,
   "box": [
    [
-    -1.0904804468154907,
+    -1.0902767181396484,
     -2.3553731441497803,
     -0.003295987844467163
    ],
    [
-    1.0904804468154907,
+    1.0902767181396484,
     2.5153815746307373,
-    1.3427278995513916
+    1.3421401977539062
    ]
   ],
   "stray_verts_moved": {},
@@ -195,11 +195,11 @@
  "lod2": {
   "tris": 6500,
   "tris_by_node": {
-   "body": 2528,
+   "body": 2527,
    "col_body": 90,
    "glass": 386,
    "lights_rear": 246,
-   "trim": 1750,
+   "trim": 1751,
    "wheel_FL": 375,
    "wheel_FR": 375,
    "wheel_RL": 375,
@@ -243,19 +243,17 @@
   "material_count": 5,
   "box": [
    [
-    -1.0905704498291016,
+    -1.088428258895874,
     -2.3553731441497803,
     -0.008514255285263062
    ],
    [
-    1.0905704498291016,
+    1.088428258895874,
     2.5025277137756348,
-    1.3434250354766846
+    1.3436627388000488
    ]
   ],
-  "stray_verts_moved": {
-   "trim": 2
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  }
 }
