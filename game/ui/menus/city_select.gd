@@ -88,7 +88,7 @@ func _build() -> void:
 		var b := Button.new()
 		b.name = "City_" + id
 		b.custom_minimum_size = Vector2(MSTheme.px(CARD_W), MSTheme.px(CARD_H))
-		b.clip_text = true
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "Barcelona & Costa Garraf" wraps instead of being clipped
 		b.add_theme_font_override("font", MSTheme.font("display"))
 		b.add_theme_font_size_override("font_size", MSTheme.px(26))
 		b.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.8), MSTheme.tint(MSTheme.TITANIUM, 0.25), 2))
