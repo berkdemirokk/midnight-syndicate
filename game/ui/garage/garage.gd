@@ -18,7 +18,7 @@ const KEY_ORBIT_RATE: float = 1.4  ## rad/s while steer keys are held
 const KEY_ZOOM_RATE: float = 0.6  ## fraction per second while accelerate or brake is held
 const STAGE_SCRIPT: Script = preload("res://ui/showroom/showroom_stage.gd")
 const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_showroom.gd")  ## glass, city view, sign wall, ceiling panels
-const ORBIT_MIN_DIST: float = 4.6  ## studio has no walls: the orbit may pull back further than the old room allowed
+const ORBIT_MIN_DIST: float = 3.6  ## studio has no walls: the orbit may pull back further than the old room allowed
 const ORBIT_MAX_DIST: float = 10.5
 const TURNTABLE_R: float = 2.85
 const DOUBLE_TAP_MS: int = 320
@@ -32,9 +32,10 @@ const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## flanks, the nose and the rear 3/4 mirror the white cyclorama (sweep: evidence/screens/garage_normals/*_t*.jpg)
 const PANO_TURN: float = 0.75
 const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
-const FRAME_OVERLAP: float = 0.04  ## the car may spread this much (fraction of the width) under the stat column on desktop
-const PHONE_OVERLAP: float = 0.07  ## phone: the nose may run under the empty lower half of the name column (it was 0.02: the car filled a third of the frame)
-const CAR_BIAS: float = 0.03  ## fraction of the width the aim moves left so the car sits in the middle of its band
+const FIT_FILL: float = 1.03  ## the car's silhouette (sampled mesh points) fills the free rect
+const FIT_POINTS: int = 4000  ## mesh vertices sampled for the silhouette (a box's empty 3/4 corners framed the car 18 % small)
+const FIT_STEPS: int = 8
+const SHIFT_RATE: float = 6.0  ## 1/s, how fast the aim follows a new view's fitted shift
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
 
 var layout: Dictionary = {}
@@ -42,7 +43,9 @@ var orbit: GarageOrbit = GarageOrbit.new()
 var car: CarLod = null
 var _pano: Texture2D = null
 var spec: CarSpec = null
-var _look_shift_per_m: float = 0.0  ## camera aim to the right of the car, per metre of distance (_fit_orbit)
+var _shift: Vector2 = Vector2.ZERO  ## camera aim right (x) and up (y) of the orbit target, per metre of distance
+var _view_shift: Dictionary = {}  ## view -> fitted Vector2 shift (_fit_orbit)
+var _view: String = "overview"  ## last preset view: a new car or screen size is framed in it again
 var car_id: String = ""
 
 var _turntable: Node3D = null
@@ -86,10 +89,8 @@ func _ready() -> void:
 	_build_hud()
 	Settings.attach_viewport(get_viewport())
 	Settings.changed.connect(_on_settings_changed)
-	_fit_orbit()
-	get_viewport().size_changed.connect(_fit_orbit)
-	var start: Dictionary = orbit.preset_pose("overview")
-	orbit.set_pose(float(start["yaw"]), float(start["pitch"]), float(start["dist"]))
+	get_viewport().size_changed.connect(_refit)
+	_refit(true)
 	_update_camera()
 
 
@@ -102,6 +103,7 @@ func _process(delta: float) -> void:
 	_pivot.rotation.y = _turn_angle
 	if _turntable != null:
 		_turntable.rotation.y = _turn_angle
+	_shift = _shift.lerp(_view_shift.get(_view, _shift), 1.0 - exp(-SHIFT_RATE * delta))
 	_update_camera()
 
 
@@ -145,7 +147,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Preset view: eased transition to front, side, rear34 or overview.
 func go_view(view: String) -> bool:
-	return orbit.go_preset(view)
+	if not orbit.go_preset(view):
+		return false
+	_view = view
+	return true
 
 
 func reset_view() -> void:
@@ -269,8 +274,7 @@ func show_car(id: String) -> void:
 		car.free()
 	_spawn_car()
 	_fit_orbit()
-	if orbit.dist < orbit.fit_dist(orbit.yaw):  # a longer car than the last: pull back so it stays clear of the panels
-		orbit.zoom(orbit.fit_dist(orbit.yaw) / orbit.dist)
+	go_view(_view)  # every car is framed in the current preset (a 5.4 m saloon pulls back, a 4 m hatch comes closer)
 	_refresh_hud()
 
 
@@ -388,7 +392,7 @@ func _make_turntable() -> Node3D:
 	# Neutral graphite with a satin sheen: the red-glowing top filled a third of the overview frame with maroon and pulled
 	# the eye off the car (cloud lavapipe render of the garage overview, 2026-12-01). The brand red stays on the edge ring
 	# (garage_showroom.gd TurntableGlow) and the chrome lip, as on a car-maker reveal stage.
-	m.albedo_color = Color(0.032, 0.033, 0.037)
+	m.albedo_color = Color(0.018, 0.019, 0.021)  # graphite: at 0.032 the key and fill lit the plate mid grey (a bright patch beside the car in rear 3/4)
 	m.metallic = 0.0
 	m.roughness = 0.82  # matte satin: at 0.58 the panel spots still lit a white patch on the plate beside the car (rear 3/4)
 	disc.material_override = m
@@ -436,27 +440,107 @@ func _refresh_hud() -> void:
 		_hud.refresh(state())
 
 
-## Fits the orbit to the shown car and the screen: the free band between the stat column and the right panel (HUD
-## constants, safe insets) becomes the orbit's band, and the look shift puts the car in the middle of that band.
+## Fits the views again once the HUD has laid out (its rects are only right after a frame) and jumps (first) or eases
+## to the current view.
+func _refit(first: bool = false) -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_fit_orbit()
+	if first:
+		var start: Dictionary = orbit.preset_pose(_view)
+		orbit.set_pose(float(start["yaw"]), float(start["pitch"]), float(start["dist"]))
+		_shift = _view_shift.get(_view, Vector2.ZERO)
+	else:
+		go_view(_view)
+
+
+## Fits every preset view to the shown car and the screen: the car's bounding box, projected through the real camera,
+## fills the HUD's free rect (GarageHud.car_rect: right of the stat column, left of the panel, between the top bar
+## and the collection strip). Distance scales the box, the aim shift centres it. Measured, so a 4 m hatch and a 5.4 m
+## saloon, 16:9 and 19.5:9 and the iPhone safe area all land in the same place.
 func _fit_orbit() -> void:
-	var vw: float = maxf(get_viewport().get_visible_rect().size.x, 1.0)
-	var vh: float = maxf(get_viewport().get_visible_rect().size.y, 1.0)
-	var ins: Vector4 = MSTheme.safe_insets()
-	var left: float = (ins.x + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.left_w())) / vw
-	var right: float = 1.0 - (ins.z + GarageHud.MARGIN_PX + MSTheme.px(GarageHud.panel_w() + GarageHud.PANEL_PAD_PX)) / vw
-	var span: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) * vw / vh  ## visible width per metre of distance
-	left -= (PHONE_OVERLAP + clampf((2.05 - vw / vh) * 0.3, 0.0, 0.2)) if MSTheme.phone else FRAME_OVERLAP  # 16:9 phone: the stat block ends well before the panel, so the car may pass under the name column below its text  # the car may reach this far under the stat column (text, no plate), never under the right panel
-	orbit.band_per_m = minf(maxf(right - left, 0.2), 0.72) * span * (1.17 if MSTheme.phone else 1.124)  # the bound is the car's widest extent; the 3/4 view is narrower, so the band is stretched (phone: the right panel leaves slack too)
 	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
-	_look_shift_per_m = (0.5 - (left + right) * 0.5 - (0.0 if MSTheme.phone else CAR_BIAS)) * span  # the 3/4 car sits left of its own centre: aim a little further left
+	var rect: Rect2 = _hud.car_rect() if _hud != null else Rect2()
+	if car == null or rect.size.x < 8.0 or rect.size.y < 8.0:
+		return
+	var corners: PackedVector3Array = _silhouette_points()
+	if corners.is_empty():
+		return
+	var per_px: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) / maxf(get_viewport().get_visible_rect().size.y, 1.0)  ## aim shift per metre of distance that moves the image one pixel
+	var want: Vector2 = rect.size * FIT_FILL
+	for view: String in GarageOrbit.PRESETS:
+		var p: Dictionary = GarageOrbit.PRESETS[view]
+		var d: float = float(p["dist"])
+		var sh: Vector2 = Vector2.ZERO
+		for _i: int in FIT_STEPS:
+			var r: Rect2 = _screen_rect(corners, float(p["yaw"]), float(p["pitch"]), d, sh)
+			if r.size.x <= 0.0 or r.size.y <= 0.0:
+				break
+			d *= clampf(maxf(r.size.x / want.x, r.size.y / want.y), 0.5, 2.0)
+			var off: Vector2 = r.get_center() - rect.get_center()
+			sh += Vector2(off.x, -off.y) * per_px
+		orbit.view_dist[view] = clampf(d, orbit.min_dist, orbit.max_dist)
+		_view_shift[view] = sh
+
+
+## Screen rect (canvas px) of the car in a preset view once its fit is done (tests check it against the HUD's free rect).
+func car_screen_rect(view: String) -> Rect2:
+	var p: Dictionary = GarageOrbit.PRESETS[view]
+	return _screen_rect(_silhouette_points(), float(p["yaw"]), float(p["pitch"]), float(orbit.preset_pose(view)["dist"]), _view_shift.get(view, Vector2.ZERO))
+
+
+## Bounds of points seen from an orbit pose: own pinhole projection (vertical fov, keep height); Camera3D's
+## unproject_position read a stale transform while the fit moved the camera.
+func _screen_rect(points: PackedVector3Array, yaw: float, pitch: float, d: float, sh: Vector2) -> Rect2:
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var k: float = vs.y * 0.5 / tan(deg_to_rad(CAMERA_FOV) * 0.5)
+	var inv: Transform3D = _pose_xform(yaw, pitch, d, sh).affine_inverse()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for c: Vector3 in points:
+		var q: Vector3 = inv * c
+		var s: Vector2 = vs * 0.5 + Vector2(q.x, -q.y) / maxf(-q.z, 0.05) * k
+		lo = lo.min(s)
+		hi = hi.max(s)
+	return Rect2(lo, hi - lo)
+
+
+## Sampled vertices of the shown car's visible meshes (LOD0, no collision or mirror-only copies) in world space with
+## the turntable at rest: the presets are framed square to the stand.
+func _silhouette_points() -> PackedVector3Array:
+	var meshes: Array[MeshInstance3D] = []
+	var total: int = 0
+	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree() or String(mi.name).begins_with("col") or (mi.layers & CarLod.MIRROR_LAYER_BIT) != 0:
+			continue
+		meshes.append(mi)
+		for s: int in mi.mesh.get_surface_count():
+			total += mi.mesh.surface_get_array_len(s)
+	var stride: int = maxi(1, total / FIT_POINTS)
+	var rest: Transform3D = Transform3D(Basis(), _pivot.position) * _pivot.global_transform.affine_inverse()
+	var out := PackedVector3Array()
+	for mi: MeshInstance3D in meshes:
+		var xf: Transform3D = rest * mi.global_transform
+		for s: int in mi.mesh.get_surface_count():
+			var verts: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+			for i: int in range(0, verts.size(), clampi(verts.size() / 64, 1, stride)):  # every small part (a wing is a few dozen vertices) keeps its extremes
+				out.append(xf * verts[i])
+	return out
+
+
+## Camera transform for an orbit pose plus an aim shift (per metre of distance, right and up).
+func _pose_xform(yaw: float, pitch: float, dist: float, sh: Vector2) -> Transform3D:
+	var p: float = deg_to_rad(pitch)
+	var pos: Vector3 = orbit.target + Vector3(sin(yaw) * cos(p), sin(p), cos(yaw) * cos(p)) * dist
+	var right: Vector3 = (orbit.target - pos).normalized().cross(Vector3.UP).normalized()
+	var aim: Vector3 = orbit.target + (right * (LOOK_SHIFT_M + sh.x) + Vector3.UP * sh.y) * dist
+	return Transform3D(Basis(), pos).looking_at(aim, Vector3.UP)
 
 
 func _update_camera() -> void:
-	var pos: Vector3 = orbit.camera_position()
-	var fwd: Vector3 = (orbit.target - pos).normalized()
-	var right: Vector3 = fwd.cross(Vector3.UP).normalized()
-	_camera.position = pos
-	_camera.look_at(orbit.target + right * (LOOK_SHIFT_M + _look_shift_per_m * orbit.dist), Vector3.UP)
+	_camera.global_transform = _pose_xform(orbit.yaw, orbit.pitch, orbit.dist, _shift)
 
 
 func _keyboard_orbit(delta: float) -> void:

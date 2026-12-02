@@ -38,3 +38,29 @@ func test_orbit_without_a_fit_keeps_the_preset_distances() -> void:
 	check(o.fit_dist(1.0) == 0.0, "no band set: no fit")
 	for view: String in GarageOrbit.PRESETS:
 		check(absf(float(o.preset_pose(view)["dist"]) - float(GarageOrbit.PRESETS[view]["dist"])) < 0.001, "%s keeps its written distance" % view)
+
+
+func test_measured_fit_frames_the_car_in_the_free_rect() -> void:
+	# desktop 16:9 and the iPhone 19.5:9 canvas (1080 px base): the car fills the free rect between the stat column, the
+	# panel, the top bar and the collection strip in every preset, and never runs under them
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(2341, 1080)]:
+		MSTheme.set_phone(size.x > 2000)
+		var sv := SubViewport.new()
+		sv.size = size
+		tree.root.add_child(sv)
+		var g: Node3D = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate() as Node3D
+		sv.add_child(g)
+		await frames(4)
+		var free: Rect2 = g.get_hud().car_rect()
+		check(free.size.x > size.x * 0.3, "%s: a free rect is measured (%s)" % [size, free])
+		if size.x == 1920:
+			check(free.size.x >= size.x * 0.53, "desktop: the free rect leaves the car at least 53 %% of the width (%.0f px)" % free.size.x)
+		for view: String in GarageOrbit.PRESETS:
+			var r: Rect2 = g.car_screen_rect(view)
+			var air: float = free.size.x * 0.03
+			var at_limit: bool = float(g.orbit.preset_pose(view)["dist"]) >= g.orbit.max_dist - 0.001
+			check(r.position.x >= free.position.x - air and r.end.x <= free.end.x + air and r.position.y >= free.position.y - air and r.end.y <= free.end.y + air, "%s %s: car %s stays in the free rect %s" % [size, view, r, free])
+			check(at_limit or r.size.x >= free.size.x * 0.9 or r.size.y >= free.size.y * 0.9, "%s %s: car %s fills the free rect %s" % [size, view, r, free])
+		sv.queue_free()
+		await frames(1)
+	MSTheme.set_phone(false)
