@@ -34,8 +34,8 @@
   "sku": "city_barcelona",
   "proposed_price_usd": 4.99
  },
- "preview": "",
- "preview_is_capture": false,
+ "preview": "res://assets/ui/city_previews/barcelona.jpg",
+ "preview_is_capture": true,
  "data_notes": "Track geometry is inspired by public street maps and is not a survey. See docs/design/BARCELONA.md.",
  "tracks": [
   {

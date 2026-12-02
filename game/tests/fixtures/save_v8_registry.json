@@ -1,0 +1,13 @@
+{
+ "version": 8,
+ "cash": 48250,
+ "rep": 3120,
+ "xp": 15400,
+ "owned_cars": ["noctra_sable", "atmaca_modified", "bosfor_kivilcim", "bosfor_serce", "bosfor_pera"],
+ "selected_car": "bosfor_pera",
+ "career": {"wharf_sprint": {"best_time": 71.5, "best_position": 1, "stars": 3, "car": "noctra_sable"}},
+ "stats": {"races": 41, "wins": 17, "cash_earned": 120000},
+ "owned_districts": [1, 2],
+ "districts_paid": [1, 2],
+ "iap": {"v": 1, "products": ["starter_pack", "vip_collection"], "tx": ["tx_v8_starter", "tx_v8_vip"]}
+}

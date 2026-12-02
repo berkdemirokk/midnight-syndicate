@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## City packs and the world city screen (ui/menus/city_select.gd): an unfinished city is never sold or priced, the
 ## mock store grants a city pack only once it is "available", a restored city purchase unlocks the city, and the city
-## screen shows honest states (FREE / IN DEVELOPMENT / COMING SOON), no fake gameplay preview, the right buttons, and
+## screen shows honest states (FREE / IN DEVELOPMENT / COMING SOON), no fake gameplay preview (a capture or a label), the right buttons, and
 ## starts a Barcelona race through the loading screen. Teasers have no button.
 
 const SAVE_PATH: String = "user://test_city_entitlement.json"
@@ -80,11 +80,12 @@ func test_city_screen_shows_honest_states() -> void:
 	check(CitySelect.badge_for("barcelona") == I18n.t("city.in_dev"), "Barcelona IN DEVELOPMENT")
 	for id: String in ["tokyo", "dubai", "paris", "monaco", "milano"]:
 		check(CitySelect.badge_for(id) == I18n.t("city.coming_soon"), "%s COMING SOON" % id)
-	# No capture yet: the preview is labelled, never presented as gameplay.
+	# Istanbul shows its capture-harness frame unlabelled; a city without a capture is labelled, never shown as gameplay.
 	var note: Label = s.find_child("PreviewNote", true, false) as Label
-	check(note != null and note.text == I18n.t("city.no_preview"), "no fake gameplay preview")
-	# Teaser: no action button, no track listed as ready.
+	check(note != null and note.text == ("" if CityCatalog.preview_is_capture("istanbul") else I18n.t("city.no_preview")), "Istanbul preview label honest")
+	# Teaser: no capture label, no action button, no track listed as ready.
 	s.select("tokyo")
+	check(note != null and note.text == I18n.t("city.no_preview"), "no fake gameplay preview for a teaser")
 	var action: Button = s.find_child("Action", true, false) as Button
 	check(action != null and not action.visible, "a teaser city has no button")
 	# Istanbul ENTER opens the existing career screen.
