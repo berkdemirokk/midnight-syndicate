@@ -875,6 +875,10 @@ Cloud container: Linux, 4 cores, 15 GB; Godot 4.7.2 headless and Blender 5.3 (CP
 - B34 defence queue (28130f71, owner approval pending): one challenge at a time, 8-race shared cooldown; bound ~11 % (was
   48 % measured). `test_defence_queue`. B32 Barcelona `cash_scale` 0.45 (cash only): combined ratio 1.17 -> 1.33,
   Istanbul 1.50. Proposal: `docs/design/BALANCE_PROPOSAL_2026-12-02.md`.
+- Career bot with the B34 patch (GitHub run 46885656775, 8a9c78b3): 98 races, 10 defences (10.2 %, was 79/166 = 48 %),
+  85/85 events, 0 blocked, 0 errors, stuck 7 in 5 events (drift events + galata_sprint), 1 teleport (galata_sprint).
+- Vehicles (62611140): no LOD0 body decimation on Revenant, Lynx, Azure: zebra p99 55.5->37.4, 49.0->33.2, 46.8->22.5
+  (budget kept 40-90k; Strike held back at 117k). CI on 62611140: 983 tests, 0 failed; build-windows success.
 - Lane C perf, Low only (b1621440): parked cars LOD1 mesh near + merged surfaces far, far-shore crowns 13.3k -> 4.9k tris.
   Estimates only.
 - Feel (77693729): steering reversal 0.65 -> 0.47 s at 150 km/h (steady state unchanged); retry skips the warm-up, 0.5 s

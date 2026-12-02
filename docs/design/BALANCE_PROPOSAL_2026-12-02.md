@@ -26,8 +26,10 @@ player always taking the challenge first (the bot's policy): below 20 %. City ow
 unchanged (`test_district_defence`, `test_district_galata` pass unmodified).
 
 **Knobs for the owner.** `DEFENCE_COOLDOWN_RACES` (8 -> ~11 % cap; 5 -> ~17 %; 12 -> ~8 %). `DEFENCE_AFTER_RACES` (12).
-**Not yet measured:** a full career bot run with the patch (the GitHub `career-bot` workflow runs on push; its JSON is the
-evidence to read). Human feel of the cadence: not tested.
+**Measured with the patch** (GitHub `career-bot` run 46885656775 on 8a9c78b3, Linux runner, artifact
+`career-bot-8a9c78b3...`): 98 races, **10 defences (10.2 %)** against 79 of 166 (48 %) before; 85/85 events covered,
+0 blocked, 0 script errors; stuck 7 (drift_bogaz x3, dolapdere_drift, taksim_drift, galata_sprint x2), 6 m teleports 1
+(galata_sprint). The career is 68 races shorter because the defence grind is gone. Human feel of the cadence: not tested.
 
 ## 2. Barcelona cash scale (BLOCKERS B32)
 
