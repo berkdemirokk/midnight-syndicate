@@ -981,7 +981,7 @@ def build_apt70(sp, lod, rng):
 
 DD_BUILD = {"shed": build_shed, "stone": build_stone, "apt70": build_apt70}
 import city_families  # noqa: E402,F401  (Taksim and Nisantasi families: needs the helpers above)
-for _f in ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow"):
+for _f in ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow", "nslandmark"):
     DD_BUILD[_f] = city_families.build_city
 
 
@@ -1009,7 +1009,8 @@ FAMILY_TAGS = {"apt": ["istanbul", "apartman", "residential", "shops", "balcony"
                "tkhotel": ["istanbul", "taksim", "hotel", "podium", "lobby_canopy"],
                "nsbelle": ["istanbul", "nisantasi", "belle_epoque", "mansard", "boutique", "wrought_iron"],
                "nsdeco": ["istanbul", "nisantasi", "art_deco", "corner_block", "chamfer", "shops"],
-               "nsshow": ["istanbul", "nisantasi", "showroom", "glass_front"]}
+               "nsshow": ["istanbul", "nisantasi", "showroom", "glass_front"],
+               "nslandmark": ["istanbul", "nisantasi", "landmark", "limestone", "corner_block", "dome", "arched_windows", "wrought_iron", "mansard"]}
 
 
 def build_all(only):

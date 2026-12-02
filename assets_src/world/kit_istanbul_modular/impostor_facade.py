@@ -666,7 +666,7 @@ def plain_dd(sp, rng, mats, q, Wm, side):
 # ----------------------------------------------------------------------------- Taksim and Nisantasi families (plans from city_plan.py)
 import city_plan  # noqa: E402
 
-CITY_FAMILIES = ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow")
+CITY_FAMILIES = ("tkstone", "tkslab", "tkhotel", "nsbelle", "nsdeco", "nsshow", "nslandmark")
 GOLD = rgb("#C99A3F")
 
 
@@ -849,7 +849,7 @@ def city_front(sp, rng, mats, q):
     if sp["family"] == "tkhotel":                      # tower walls above the podium only; the rest of the atlas is never sampled
         pass
     paint_items(f, plan["items"], sp, rng, mats)
-    if sp["family"] == "nsdeco":                       # chamfer squeezed into the corner, projected width c
+    if sp["family"] in ("nsdeco", "nslandmark"):        # chamfer squeezed into the corner, projected width c
         c = sp["chamfer"]
         Wf = plan["Wf"]
         paint_items(f, plan["chamfer_items"], sp, rng, mats, du=Wf, su=c / plan["cw"])
@@ -872,12 +872,14 @@ def city_side(sp, rng, mats, q, span, side):
         wins += city_plan.side_windows(sp, span, zt, sp["FHt"], None)
     elif fam == "nsshow":
         wins = city_plan.side_windows(sp, span, [GH], 3.0, None)
+    elif fam == "nslandmark":
+        wins = city_plan.lm_side_windows(sp, span)
     else:
         zs = plan["zs"]
         wins = city_plan.side_windows(sp, span, zs[1:], sp["FH"])
     for (u0, u1, v0, v1) in wins:
         window(f, rng, u0, u1, v0, v1, wall, trim, 0.3, surround=False)
-    if fam == "nsdeco" and side == "right":
+    if fam in ("nsdeco", "nslandmark") and side == "right":
         paint_items(f, plan["right_items"], sp, rng, mats, du=sp["chamfer"])
     f.fill(0.0, span, ze - 0.3, ze + 0.1, trim * 1.05)
     f.fill(0.0, span, ze - 0.3 - f.min_px_v(0.1), ze - 0.3, wall * 0.5)

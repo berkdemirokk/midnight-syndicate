@@ -176,3 +176,16 @@ NS_SPECS = [
          spand="M_Metal_Dark", sign="HÜNKAR MOTOR SALONU", dishes=0),
 ]
 SPECS += TK_SPECS + NS_SPECS
+
+# Nisantasi landmark (one instance on the track): corner limestone mansion block with a domed corner turret.
+# family "nslandmark": chamfered corner (right front), arched boutique ground floor on a rusticated base, piano nobile with a continuous
+# wrought-iron balcony, FHs = storey heights of floors 1..F-1, ground tokens per street face, mansard attic and an octagonal drum with a zinc dome.
+NS_LANDMARK = [
+    dict(id="bld_ns", variant="l1", family="nslandmark",
+         name="L1 Beyaz Konak: seven-storey corner limestone mansion block, rusticated base with tall arched boutique windows, deep reveals, wrought balconies on the piano nobile, mansard attic and a domed octagonal corner turret",
+         F=7, W=20.4, D=18.0, chamfer=4.4, GH=5.6, FHs=[4.4, 3.8, 3.7, 3.6, 3.4, 3.2], crown=4.75,
+         wall="M_Plaster_Limestone", trim="M_Plaster_Stone_White", base="M_Stone_Ashlar", spand="M_Metal_Dark",
+         ground_front=["shop:butik", "shop:parfum", "door", "shop:kuyum"], ground_right=["shop:atelier", "shop:butik", "door"], corner_shop="kuyum",
+         mans_h=3.0, dishes=0, chim=2, side_pitch=6.0, side_w=0.6),
+]
+SPECS += NS_LANDMARK

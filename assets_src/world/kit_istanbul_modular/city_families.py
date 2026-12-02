@@ -180,7 +180,13 @@ def win_dress(b, f, o, it, sp, detail):
     trim = sp["trim"]
     st = it["style"]
     um = 0.5 * (u0 + u1)
-    if st in ("sash", "french"):
+    if it.get("lite"):
+        bar(b, f, u0 - 0.1, u0, v0 - 0.08, v1 + 0.1, -0.08, 0.0, trim)
+        bar(b, f, u1, u1 + 0.1, v0 - 0.08, v1 + 0.1, -0.08, 0.0, trim)
+        rbox(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.08, v1 + 0.2, -0.11, 0.0, trim)
+        bar(b, f, 0.5 * (u0 + u1) - 0.025, 0.5 * (u0 + u1) + 0.025, v0, v1, r - 0.06, r, trim)
+        blk(b, f, u0 - 0.14, u1 + 0.14, v0 - 0.12, v0, -0.14, trim)
+    elif st in ("sash", "french"):
         rbox(b, f, u0 - 0.1, u0, v0 - (0.0 if st == "french" else 0.08), v1 + 0.1, -0.08, 0.0, trim)
         rbox(b, f, u1, u1 + 0.1, v0 - (0.0 if st == "french" else 0.08), v1 + 0.1, -0.08, 0.0, trim)
         rbox(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.08, v1 + 0.2, -0.11, 0.0, trim)
@@ -223,12 +229,16 @@ def iron_balcony(b, f, it, sp, detail):
         rbox(b, f, u0, u1, v + 0.96, v + 1.02, -pr, -pr + 0.04, IRON)
         if detail:
             rbox(b, f, u0, u1, v + 0.1, v + 0.14, -pr, -pr + 0.03, IRON)
-            n = max(3, int((u1 - u0) / 0.17))
+            n = max(3, int((u1 - u0) / (0.4 if it.get("lite") else 0.17)))
             for k in range(n + 1):
                 uc = u0 + 0.02 + k * (u1 - u0 - 0.04) / n
                 bar(b, f, uc - 0.012, uc + 0.012, v + 0.14, v + 0.96, -pr + 0.005, -pr + 0.03, IRON)
-            rbox(b, f, u0 - 0.04, u0, v + 0.05, v + 1.02, -pr, 0.0, IRON)
-            rbox(b, f, u1, u1 + 0.04, v + 0.05, v + 1.02, -pr, 0.0, IRON)
+            if not it.get("lite"):
+                rbox(b, f, u0 - 0.04, u0, v + 0.05, v + 1.02, -pr, 0.0, IRON)
+                rbox(b, f, u1, u1 + 0.04, v + 0.05, v + 1.02, -pr, 0.0, IRON)
+            else:
+                bar(b, f, u0 - 0.03, u0, v + 0.05, v + 1.02, -pr, 0.0, IRON)
+                bar(b, f, u1, u1 + 0.03, v + 0.05, v + 1.02, -pr, 0.0, IRON)
         else:
             rbox(b, f, u0, u1, v + 0.14, v + 0.96, -pr, -pr + 0.03, IRON)
         return
@@ -237,7 +247,7 @@ def iron_balcony(b, f, it, sp, detail):
     if not detail:
         rbox(b, f, u0 - 0.1, u1 + 0.1, v, v + hi, -pr - 0.06, -pr, IRON)
         return
-    n = max(2, int((u1 - u0) / 1.2))
+    n = max(2, int((u1 - u0) / (2.0 if it.get("lite") else it.get("cb", 1.2))))
     for k in range(n + 1):                                                                # corbels under the slab
         uc = u0 + 0.1 + k * (u1 - u0 - 0.2) / n
         tri = [f.P(uc, v - 0.75, 0.0), f.P(uc, v - 0.17, -pr), f.P(uc, v - 0.17, 0.0)]
@@ -249,22 +259,23 @@ def iron_balcony(b, f, it, sp, detail):
     rbox(b, f, u0 - 0.1, u1 + 0.1, v + hi - 0.04, v + hi + 0.04, rail_t[0] - 0.01, rail_t[1], BRASS if kind == "wrought" else IRON)
     rbox(b, f, u0 - 0.1, u1 + 0.1, v + 0.1, v + 0.15, rail_t[0], rail_t[1], IRON)
     rbox(b, f, u0 - 0.1, u1 + 0.1, v + 0.52, v + 0.55, rail_t[0] + 0.01, rail_t[1] - 0.01, IRON)
-    pitch = 0.2 if kind == "cast" else 0.24
+    pitch = it.get("pitch", 0.2 if kind == "cast" else 0.24)
     nb = max(3, int((u1 - u0 + 0.2) / pitch))
     for k in range(nb + 1):
         uc = u0 - 0.1 + 0.02 + k * (u1 - u0 + 0.16) / nb
         top = v + hi - 0.04
         bar(b, f, uc - 0.012, uc + 0.012, v + 0.15, top, -pr - 0.01, -pr + 0.02, IRON)
-        if kind == "wrought" and k % 2 == 0:
+        if kind == "wrought" and k % 2 == 0 and not it.get("lite"):
             rbox(b, f, uc - 0.03, uc + 0.03, v + 0.3, v + 0.34, -pr - 0.03, -pr + 0.04, BRASS)          # scroll boss
     for uu in (u0 - 0.1, u1 + 0.06):                                                        # side returns
         rbox(b, f, uu, uu + 0.04, v + 0.1, v + hi + 0.04, -pr, 0.0, IRON)
-        for k in range(1, 5):
+        for k in range(1, 1 if it.get("lite") else 5):
             tt = -pr + k * pr / 5.0
             bar(b, f, uu + 0.01, uu + 0.03, v + 0.15, v + hi - 0.04, tt - 0.012, tt + 0.012, IRON)
     for uu in (u0 - 0.1, u1 + 0.1):                                                          # corner posts with ball finials
         rbox(b, f, uu - 0.03, uu + 0.03, v, v + hi + 0.06, -pr - 0.04, -pr + 0.02, IRON)
-        vprism(b, f, uu, -pr - 0.005, v + hi + 0.06, 0.055, 0.1, 6, BRASS if kind == "wrought" else IRON)
+        if not it.get("lite"):
+            vprism(b, f, uu, -pr - 0.005, v + hi + 0.06, 0.055, 0.1, 6, BRASS if kind == "wrought" else IRON)
 
 
 # ----------------------------------------------------------------------------- shop rooms, lobby, showroom
@@ -326,10 +337,12 @@ def shop_room(b, f, it, sp, rng, detail):
         for k in range(3):
             vprism(b, f, cu + (k - 1) * 1.9, 3.2, v1 - 0.9, 0.16, 0.1, 6, "M_Lamp_Warm")                   # pendants
     elif premium:
-        rbox(b, f, u0 + 0.3, u0 + 1.3, 0.12, 0.3, 1.0, 1.9, "M_Floor_Polished", top="M_Plaster_Stone_White")
-        rbox(b, f, u1 - 1.3, u1 - 0.3, 0.12, 0.3, 1.4, 2.3, "M_Floor_Polished", top="M_Plaster_Stone_White")
+        if it.get("arch") is None:
+            rbox(b, f, u0 + 0.3, u0 + 1.3, 0.12, 0.3, 1.0, 1.9, "M_Floor_Polished", top="M_Plaster_Stone_White")
+            rbox(b, f, u1 - 1.3, u1 - 0.3, 0.12, 0.3, 1.4, 2.3, "M_Floor_Polished", top="M_Plaster_Stone_White")
         mannequin(b, f, u0 + 0.8, 1.45, 0.3, rng)
-        mannequin(b, f, u1 - 0.8, 1.85, 0.3, rng)
+        if it.get("arch") is None:
+            mannequin(b, f, u1 - 0.8, 1.85, 0.3, rng)
         rbox(b, f, cu - 0.9, cu + 0.9, 0.12, 0.8, d - 0.7, d - 0.3, "M_Wood_Planks", top=BRASS)               # counter
         for k in range(2):
             vprism(b, f, cu + (k - 0.5) * 1.8, d * 0.4, v1 - 0.65, 0.13, 0.1, 6, "M_Lamp_Warm")
@@ -475,7 +488,7 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
         if k == "win":
             bi.win_op(ops, rng, it["u0"], it["u1"], it["v0"], it["v1"], wall, it["p"], detail, shut=it.get("shut", False) and aligned)
             if detail:
-                ops[-1]["r"] = 0.2 if it["style"] in ("sash", "french") else 0.17
+                ops[-1]["r"] = it.get("r", 0.2 if it["style"] in ("sash", "french") else 0.17)
             pairs.append((it, ops[-1]))
         elif k == "ribbon":
             ops.append(dict(kind="rib", u0=it["u0"], u1=it["u1"], v0=it["v0"], v1=it["v1"], r=0.3 if detail else 0.05, wall=wall))
@@ -500,7 +513,9 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
     for (it, o) in pairs:
         k = it["k"]
         if k == "win":
-            if detail:
+            if it.get("arch"):
+                arch_window(b, f, o, it, sp, lod)
+            elif detail:
                 win_dress(b, f, o, it, sp, detail)
                 if it.get("shut") and aligned:
                     shutters(b, f, o, sp["shutter"], 0 if int(it["u0"] * 7 + it["v0"]) % 3 else 1)
@@ -509,12 +524,18 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
         elif k == "shop":
             if detail:
                 shop_room(b, f, it, sp, rng, detail)
-            shop_dress_city(b, f, it, sp, lod)
+            if it.get("arch"):
+                arch_head(b, f, it["u0"], it["u1"], it["v1"], 0.32, sp["base"], sp["trim"], lod, ring=0.36, proud=0.16, jamb=0.0, brass=True)
+            else:
+                shop_dress_city(b, f, it, sp, lod)
         elif k == "showroom":
             if detail:
                 showroom(b, f, it, sp, rng, detail)
         elif k == "door":
-            door_dress(b, f, it, o, sp, detail)
+            if it.get("arch"):
+                arch_door(b, f, it, o, sp, lod)
+            else:
+                door_dress(b, f, it, o, sp, detail)
     for it in its:
         k = it["k"]
         mat = M(sp, it.get("mat", "trim"))
@@ -523,7 +544,7 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
         elif k == "panel":
             rbox(b, f, it["u0"], it["u1"], it["v0"], it["v1"], -it["proud"], 0.0, mat)
         elif k == "rust" and detail:
-            bm.rusticate(b, f, it["u0"], it["u1"], it["v0"], it["v1"], M(sp, "base"))
+            bm.rusticate(b, f, it["u0"], it["u1"], it["v0"], it["v1"], M(sp, "base"), course=it.get("course", 0.42))
         elif k == "dentil" and detail:
             u = it["u0"]
             while u + it["w"] <= it["u1"]:
@@ -595,6 +616,99 @@ def door_dress(b, f, it, o, sp, detail):
         for k in range(2):
             rbox(b, f, u0 - 0.1, u1 + 0.1, 0.0, 0.14 * (k + 1), -0.3 + 0.14 * k, 0.0, "M_Concrete_Smooth")
         idt.lantern(b, f, u1 + 0.2, 1.8, "M_Metal_Painted")
+
+
+# ----------------------------------------------------------------------------- arched openings (landmark)
+def _ell(um, hw, spring, rise, n, k):
+    a = math.pi * (1.0 - k / float(n))
+    return um + hw * math.cos(a), spring + rise * math.sin(a)
+
+
+def arch_head(b, f, u0, u1, crown, r, wmat, ringmat, lod, ring=0.32, proud=0.14, jamb=None, brass=False, key=True, rise=None, vault=True, inner=True, nseg=5):
+    """Arched head over a rectangular opening that is cut up to `crown`: spandrels fill the corners (flush with the wall), a voussoir ring stands
+    proud of it, a barrel vault lines the reveal to depth r, a keystone sits at the crown; jamb = bottom of the pilaster strips beside the opening."""
+    hw = 0.5 * (u1 - u0)
+    um = 0.5 * (u0 + u1)
+    rise = hw if rise is None else rise
+    spring = crown - rise
+    n = nseg if lod == 0 else 4
+    P = f.P
+    pts = [_ell(um, hw, spring, rise, n, k) for k in range(n + 1)]
+    for k in range(n):                                              # spandrels: vertical strips between the arc and the crown line
+        a, c = pts[k], pts[k + 1]
+        b.poly([P(a[0], a[1], 0.0), P(c[0], c[1], 0.0), P(c[0], crown, 0.0), P(a[0], crown, 0.0)], f.N, wmat)
+    if lod != 0:
+        return
+    if r > 0.0 and vault:                                           # barrel vault of the reveal
+        for k in range(n):
+            a, c = pts[k], pts[k + 1]
+            mu, mv = 0.5 * (a[0] + c[0]), 0.5 * (a[1] + c[1])
+            nv = (um - mu, spring - mv)
+            ln = math.hypot(*nv) or 1.0
+            nw = f.A * (nv[0] / ln) + Z * (nv[1] / ln)
+            b.poly([P(a[0], a[1], 0.0), P(a[0], a[1], r), P(c[0], c[1], r), P(c[0], c[1], 0.0)], nw, wmat)
+    outer = [_ell(um, hw + ring, spring, rise + ring, n, k) for k in range(n + 1)]
+    for k in range(n):                                              # voussoir ring: front, outer edge, inner edge
+        a, c, oa, oc = pts[k], pts[k + 1], outer[k], outer[k + 1]
+        b.poly([P(a[0], a[1], -proud), P(c[0], c[1], -proud), P(oc[0], oc[1], -proud), P(oa[0], oa[1], -proud)], f.N, ringmat)
+        mu, mv = 0.5 * (oa[0] + oc[0]), 0.5 * (oa[1] + oc[1])
+        nv = (mu - um, mv - spring)
+        ln = math.hypot(*nv) or 1.0
+        nw = f.A * (nv[0] / ln) + Z * (nv[1] / ln)
+        b.poly([P(oa[0], oa[1], 0.0), P(oc[0], oc[1], 0.0), P(oc[0], oc[1], -proud), P(oa[0], oa[1], -proud)], nw, ringmat)
+        if inner:
+            b.poly([P(a[0], a[1], -proud), P(c[0], c[1], -proud), P(c[0], c[1], 0.0), P(a[0], a[1], 0.0)], -nw, ringmat)
+        if brass:                                                   # thin brass moulding on the inner edge of the ring
+            ia, ic = _ell(um, hw + 0.07, spring, rise + 0.07, n, k), _ell(um, hw + 0.07, spring, rise + 0.07, n, k + 1)
+            b.poly([P(a[0], a[1], -proud - 0.025), P(c[0], c[1], -proud - 0.025), P(ic[0], ic[1], -proud - 0.025), P(ia[0], ia[1], -proud - 0.025)],
+                   f.N, BRASS)
+    if jamb is not None:                                            # pilaster strips down the jambs
+        for (ja, jb) in ((u0 - ring, u0), (u1, u1 + ring)):
+            rbox(b, f, ja, jb, jamb, spring, -proud, 0.0, ringmat)
+        if brass:
+            bar(b, f, u0, u0 + 0.07, jamb, spring, -proud - 0.025, -proud, BRASS)
+            bar(b, f, u1 - 0.07, u1, jamb, spring, -proud - 0.025, -proud, BRASS)
+    if key:
+        rbox(b, f, um - 0.17, um + 0.17, crown - 0.04, crown + ring + 0.32, -proud - 0.08, 0.0, ringmat)
+
+
+def arch_window(b, f, o, it, sp, lod):
+    """Arched window: head, sill, sash bars with a fanlight and a transom (opening and reveal come from the wall ops)."""
+    u0, u1, v0, v1, r = o["u0"], o["u1"], o["v0"], o["v1"], o["r"]
+    trim = sp["trim"]
+    arch_head(b, f, u0, u1, v1, r, sp["wall"], trim, lod, ring=0.26, proud=0.12, jamb=(v0 - 0.02) if it.get("jamb") else None, key=True, inner=False, nseg=4)
+    if lod != 0:
+        return
+    hw = 0.5 * (u1 - u0)
+    um = 0.5 * (u0 + u1)
+    spring = v1 - hw
+    P = f.P
+    bar(b, f, um - 0.025, um + 0.025, v0, v1 - 0.02, r - 0.06, r, trim)
+    bar(b, f, u0, u1, spring - 0.03, spring + 0.03, r - 0.06, r, trim)
+    bar(b, f, u0, u1, v0 + 0.55 * (spring - v0) - 0.025, v0 + 0.55 * (spring - v0) + 0.025, r - 0.05, r, trim)
+    for a in (math.pi * 0.25, math.pi * 0.75):                      # radial fanlight bars
+        du, dv = math.cos(a), math.sin(a)
+        w = 0.022
+        b.poly([P(um - w * dv, spring + w * du, r), P(um + w * dv, spring - w * du, r), P(um + hw * du + w * dv, spring + hw * dv - w * du, r),
+                P(um + hw * du - w * dv, spring + hw * dv + w * du, r)], f.N, trim)
+    rbox(b, f, u0 - 0.16, u1 + 0.16, v0 - 0.12, v0 + 0.02, -0.18, 0.0, trim)                  # sill
+
+
+def arch_door(b, f, it, o, sp, lod):
+    u0, u1, v0, v1, r = o["u0"], o["u1"], o["v0"], o["v1"], o["r"]
+    arch_head(b, f, u0, u1, v1, r, sp["base"], sp["trim"], lod, ring=0.36, proud=0.16, jamb=0.0, brass=True)
+    if lod != 0:
+        return
+    um = 0.5 * (u0 + u1)
+    hw = 0.5 * (u1 - u0)
+    spring = v1 - hw
+    rbox(b, f, u0 + 0.06, u0 + 0.14, 0.9, 1.4, r - 0.06, r, BRASS)
+    rbox(b, f, u1 - 0.14, u1 - 0.06, 0.9, 1.4, r - 0.06, r, BRASS)
+    bar(b, f, um - 0.03, um + 0.03, v0, spring, r - 0.05, r, BRASS)
+    bar(b, f, u0, u1, spring - 0.03, spring + 0.03, r - 0.05, r, BRASS)
+    rbox(b, f, u0, u1, spring + 0.0, spring + 0.1, 0.0, r, "M_Lamp_Warm")                    # lit soffit above the doors
+    for k in range(3):                                                                        # threshold steps
+        rbox(b, f, u0 - 0.1, u1 + 0.1, 0.0, 0.1 * (k + 1), -0.6 + 0.3 * k, 0.0, "M_Stone_Dark")
 
 
 def shop_dress_city(b, f, it, sp, lod):
@@ -810,6 +924,8 @@ def build_city(sp, lod, rng):
                 rbox(b, sf, 0.9, 2.2, 2.2, 2.34, -0.2, 0.0, sp["trim"])
     elif fam == "nsdeco":
         build_deco(b, sp, plan, lod, rng, counter)
+    elif fam == "nslandmark":
+        build_landmark(b, sp, plan, lod, rng, counter)
     elif fam == "tkhotel":
         build_hotel(b, sp, plan, lod, rng, counter)
     import os
@@ -865,6 +981,175 @@ def build_deco(b, sp, plan, lod, rng, counter):
         b.box((-W * 0.1, D * 0.55, ze), (-W * 0.1 + 3.0, D * 0.55 + 2.5, ze + 2.4), sp["wall"])
     else:
         rbox(b, cham, 0.5 * cw - 1.9, 0.5 * cw + 1.9, ze + par, ze + par + 3.5, -0.05, 3.0, sp["trim"])
+
+
+# ----------------------------------------------------------------------------- Nisantasi landmark
+def inset_poly(pts, d):
+    """Convex counter-clockwise polygon moved inward by d (mitred)."""
+    n = len(pts)
+    lines = []
+    for i in range(n):
+        a, c = pts[i], pts[(i + 1) % n]
+        dx, dy = c[0] - a[0], c[1] - a[1]
+        ln = math.hypot(dx, dy)
+        nx, ny = -dy / ln, dx / ln
+        lines.append(((a[0] + nx * d, a[1] + ny * d), (dx, dy)))
+    out = []
+    for i in range(n):
+        (p1, d1), (p2, d2) = lines[i - 1], lines[i]
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den
+        out.append((p1[0] + t * d1[0], p1[1] + t * d1[1]))
+    return out
+
+
+def dormer(b, f, uc, ro, T, lod, rng, sp, dw=0.68, zs_off=0.5, zt_off=2.25):
+    """Dormer on a mansard: lit window with a frame and a curved pediment, side cheeks, zinc gable roof. f is the facade face, T the depth of the flat top."""
+    tf = 0.6
+    df = bb.Face(f.O - f.N * tf, f.A, f.N, f.W, f.H)
+    zs, zt = ro + zs_off, ro + zt_off
+    tile = bb.pick_tile(rng, 0.55)
+    P = df.P
+    b.poly([P(uc - dw, zs, 0.0), P(uc + dw, zs, 0.0), P(uc + dw, zt, 0.0), P(uc - dw, zt, 0.0)], df.N, "M_WindowAtlas", bb.tile_uv(tile))
+    if lod != 0:
+        return
+    trim = sp["trim"]
+    Tb = T - tf
+    for sg in (-1, 1):
+        us = uc + sg * dw
+        b.poly([P(us, zs, 0.0), P(us, zs, Tb), P(us, zt, Tb), P(us, zt, 0.0)], df.A * -sg, sp["wall"])
+        bar(b, df, us - 0.07 if sg < 0 else us, us if sg < 0 else us + 0.07, zs - 0.05, zt + 0.1, -0.1, 0.0, trim)
+    rbox(b, df, uc - dw - 0.1, uc + dw + 0.1, zs - 0.12, zs, -0.16, 0.0, trim)
+    rbox(b, df, uc - dw - 0.1, uc + dw + 0.1, zt, zt + 0.12, -0.12, 0.0, trim)
+    bar(b, df, uc - 0.02, uc + 0.02, zs, zt, -0.02, 0.0, "M_Frame")
+    bar(b, df, uc - dw, uc + dw, zs + 0.62 * (zt - zs) - 0.02, zs + 0.62 * (zt - zs) + 0.02, -0.02, 0.0, "M_Frame")
+    rz = zt + 0.5
+    b.poly([P(uc - dw - 0.08, zt + 0.12, -0.1), P(uc + dw + 0.08, zt + 0.12, -0.1), P(uc, rz, -0.1)], df.N, trim)
+    b.poly([P(uc - dw - 0.08, zt + 0.12, -0.1), P(uc, rz, -0.1), P(uc, rz, Tb), P(uc - dw - 0.08, zt + 0.12, Tb)], df.N * -0.0 + df.A * -0.7 + Z * 0.7, ZINC)
+    b.poly([P(uc, rz, -0.1), P(uc + dw + 0.08, zt + 0.12, -0.1), P(uc + dw + 0.08, zt + 0.12, Tb), P(uc, rz, Tb)], df.A * 0.7 + Z * 0.7, ZINC)
+
+
+def mansard_poly(b, sp, pts, faces, dorm, ze, lod, rng):
+    """Mansard attic over a convex plan: steep zinc slopes, a flat top, a brass eave line and dormers on the faces listed in dorm
+    (face index -> list of u centres)."""
+    h, ins = sp.get("mans_h", 3.0), 1.6
+    e = 0.14
+    ro = ze + 0.24
+    R0 = inset_poly(pts, e)
+    R1 = inset_poly(pts, ins)
+    n = len(pts)
+    for k in range(n):
+        a0, a1 = R0[k], R0[(k + 1) % n]
+        c0, c1 = R1[k], R1[(k + 1) % n]
+        dx, dy = pts[(k + 1) % n][0] - pts[k][0], pts[(k + 1) % n][1] - pts[k][1]
+        ln = math.hypot(dx, dy)
+        nrm = (dy / ln, -dx / ln, 0.45)
+        b.poly([(a0[0], a0[1], ro), (a1[0], a1[1], ro), (c1[0], c1[1], ro + h), (c0[0], c0[1], ro + h)], nrm, ZINC)
+        if lod == 0:
+            b.poly([(c0[0], c0[1], ro + h), (c1[0], c1[1], ro + h), (c1[0], c1[1], ro + h + 0.14), (c0[0], c0[1], ro + h + 0.14)], nrm, BRASS)
+    b.poly([(p[0], p[1], ro + h) for p in R1], (0, 0, 1), "M_Roof_Bitumen")
+    for fi, us in dorm.items():
+        for u in us:
+            dormer(b, faces[fi], u, ro, ins, lod, rng, sp)
+
+
+def build_turret(b, sp, cham, ze, lod, rng):
+    """Octagonal drum on the chamfer axis (arched windows with real reveals, corner pilasters, cornice) and a ribbed zinc dome with a lantern."""
+    cw = cham.W
+    Rd, H = 3.55, 4.9
+    ctr = cham.P(0.5 * cw, 0.0, 2.45)                           # drum centre: 3.1 m behind the chamfer plane
+    z0 = ze + 0.24
+    base = math.atan2(cham.N.y, cham.N.x)
+    verts = [(ctr.x + Rd * math.cos(base + math.pi / 8 + k * math.pi / 4), ctr.y + Rd * math.sin(base + math.pi / 8 + k * math.pi / 4)) for k in range(8)]
+    faces = []
+    for k in range(8):
+        a, c = verts[k], verts[(k + 1) % 8]
+        dx, dy = c[0] - a[0], c[1] - a[1]
+        ln = math.hypot(dx, dy)
+        A = Vector((dx / ln, dy / ln, 0.0))
+        N = Vector((dy / ln, -dx / ln, 0.0))
+        faces.append(bb.Face((a[0], a[1], z0), A, N, ln, H))
+    wsp = dict(sp, wall=sp["wall"])
+    wh = 3.9
+    for fc in faces:
+        um = fc.W / 2
+        facing = fc.N.x * cham.N.x + fc.N.y * cham.N.y
+        items = [dict(k="win", u0=um - 0.55, u1=um + 0.55, v0=0.9, v1=wh, style="sash", head="none", shut=False, p=0.6, arch=True, r=0.34)] if facing > -0.2 else []
+        items += [
+                 dict(k="band", u0=-0.02, u1=fc.W + 0.02, v0=H - 0.5, v1=H - 0.3, proud=0.18, mat="trim"),
+                 dict(k="band", u0=-0.08, u1=fc.W + 0.08, v0=H - 0.14, v1=H, proud=0.42, mat="trim"),
+                 dict(k="band", u0=-0.02, u1=fc.W + 0.02, v0=0.0, v1=0.35, proud=0.16, mat="trim")]
+        emit_face(b, fc, items, wsp, lod, rng, aligned=False, gh=0.0)
+    zt = z0 + H
+    if lod == 0:
+        for (vx, vy) in verts:
+            b.prism(vx, vy, z0, 0.2, H - 0.5, 4, sp["trim"])
+            b.prism(vx, vy, z0 + H - 0.5, 0.26, 0.2, 4, sp["trim"])
+    # dome: profile (radius, height) from the cornice ring up to the lantern base
+    prof = [(Rd + 0.3, 0.0), (Rd + 0.14, 0.16), (3.55, 0.6), (3.35, 1.3), (2.85, 2.1), (2.1, 2.9), (1.3, 3.5), (0.6, 3.85)]
+    if lod > 0:
+        prof = [prof[0], prof[3], prof[5], prof[7]]
+    rings = [[(ctr.x + r * math.cos(base + math.pi / 8 + k * math.pi / 4), ctr.y + r * math.sin(base + math.pi / 8 + k * math.pi / 4), zt + dz)
+              for k in range(8)] for (r, dz) in prof]
+    for i in range(len(rings) - 1):
+        for k in range(8):
+            k1 = (k + 1) % 8
+            a = base + math.pi / 8 + (k + 0.5) * math.pi / 4
+            rr = prof[i + 1][0] - prof[i][0]
+            dz = prof[i + 1][1] - prof[i][1]
+            nz = -rr / math.hypot(rr, dz)
+            nxy = dz / math.hypot(rr, dz)
+            b.poly([rings[i][k], rings[i][k1], rings[i + 1][k1], rings[i + 1][k]], (nxy * math.cos(a), nxy * math.sin(a), nz), ZINC)
+    if lod == 99:
+        for k in range(8):                                         # gilt ribs along the vertices of the dome
+            for i in range(len(rings) - 1):
+                p0, p1 = rings[i][k], rings[i + 1][k]
+                ox, oy = -math.sin(base + math.pi / 8 + k * math.pi / 4) * 0.045, math.cos(base + math.pi / 8 + k * math.pi / 4) * 0.045
+                b.poly([(p0[0] - ox, p0[1] - oy, p0[2] + 0.01), (p0[0] + ox, p0[1] + oy, p0[2] + 0.01), (p1[0] + ox, p1[1] + oy, p1[2] + 0.01),
+                        (p1[0] - ox, p1[1] - oy, p1[2] + 0.01)], (math.cos(base + k * math.pi / 4), math.sin(base + k * math.pi / 4), 0.3), BRASS)
+        ztop = zt + prof[-1][1]
+        b.prism(ctr.x, ctr.y, ztop, 0.46, 0.2, 8, BRASS)
+        b.prism(ctr.x, ctr.y, ztop + 0.2, 0.36, 0.75, 8, "M_Lamp_Warm")       # lantern
+        b.prism(ctr.x, ctr.y, ztop + 0.95, 0.48, 0.1, 8, BRASS)
+        b.prism(ctr.x, ctr.y, ztop + 1.05, 0.2, 0.28, 8, ZINC)
+        b.prism(ctr.x, ctr.y, ztop + 1.33, 0.025, 1.3, 6, BRASS)                # finial spire
+    else:
+        ztop = zt + prof[-1][1]
+        b.prism(ctr.x, ctr.y, ztop, 0.36, 1.0, 6, "M_Lamp_Warm")
+        b.prism(ctr.x, ctr.y, ztop + 1.0, 0.03, 1.6, 4, BRASS)
+    return ctr
+
+
+def build_landmark(b, sp, plan, lod, rng, counter):
+    W, D, c = sp["W"], sp["D"], sp["chamfer"]
+    ze, zs, GH = plan["ze"], plan["zs"], sp["GH"]
+    detail = lod == 0
+    x1 = W / 2
+    Wf = plan["Wf"]
+    front = bb.Face((-W / 2, 0, 0), (1, 0, 0), (0, -1, 0), Wf, ze)
+    s2 = math.sqrt(0.5)
+    cham = bb.Face((x1 - c, 0, 0), (s2, s2, 0), (s2, -s2, 0), plan["cw"], ze)
+    right = bb.Face((x1, c, 0), (0, 1, 0), (1, 0, 0), plan["Dr"], ze)
+    back = bb.Face((x1, D, 0), (-1, 0, 0), (0, 1, 0), W, ze)
+    left = bb.Face((-W / 2, D, 0), (0, -1, 0), (-1, 0, 0), D, ze)
+    emit_face(b, front, plan["items"], sp, lod, rng, gh=GH, counter=counter)
+    emit_face(b, cham, plan["chamfer_items"], sp, lod, rng, aligned=False, gh=GH, counter=counter)
+    emit_face(b, right, plan["right_items"], sp, lod, rng, gh=GH, counter=counter)
+    so = [(u0, u1, v0, v1) for (u0, u1, v0, v1) in cp.lm_side_windows(sp, D)]
+    sb = [(u0, u1, v0, v1) for (u0, u1, v0, v1) in cp.lm_side_windows(sp, W)]
+    plain_face(b, left, sp, lod, rng, so, 0.9, ze)
+    plain_face(b, back, sp, lod, rng, sb[::4], 0.9, ze)
+    pts = [(-W / 2, 0.0), (x1 - c, 0.0), (x1, c), (x1, D), (-W / 2, D)]
+    # dormers: window centres of the front, the chamfer and the cross-street face (u of each face)
+    def centres(items):
+        return [0.5 * (i["u0"] + i["u1"]) for i in items if i["k"] in ("shop", "door")]
+    fl_faces = [front, cham, right, back, left]
+    dorm = {0: centres(plan["items"]), 1: [0.5 * plan["cw"]], 2: centres(plan["right_items"])}
+    mansard_poly(b, sp, pts, fl_faces, dorm, ze, lod, rng)
+    build_turret(b, sp, cham, ze, lod, rng)
+    if detail:
+        for sx, sy in ((-W * 0.3, D * 0.55), (-W * 0.05, D * 0.7)):
+            bi.chimney(b, sx, sy, ze + 0.24 + sp.get("mans_h", 3.0), 1.5)
 
 
 def build_hotel(b, sp, plan, lod, rng, counter):

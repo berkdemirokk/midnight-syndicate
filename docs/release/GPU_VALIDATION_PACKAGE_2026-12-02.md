@@ -20,7 +20,8 @@ description names the exact SHA it was validated at in the cloud. Run `git log -
 | 3 | Low-only far shore: 7-triangle crowns, 4-sided cypresses | `game/world/istanbul_bogaz/bogaz_shore.gd` | Bogaz Low, the far shore at 650 m or more: not visibly faceted. |
 | 4 | Retry skips the warm-up, 0.5 s grid beat | `game/race/race_scene.gd` | Retry a race three times. Do frame hitches appear in the first 5 s after GO (hitch probe)? If so, revert the `_is_retry` branch in `_build_race`. |
 | 5 | Steering reversal through centre at the centring rate | `game/vehicles/player_driver.gd` | Feel only: counter-steer out of a drift at 100 to 200 km/h, keyboard and touch. Not twitchy? |
-| 6 | fq workers merged (garage framing and softbox, vehicles paint, registry previews, career bot, city defects) | many | Covered by steps A and B below. |
+| 6 | Nisantasi landmark `bld_ns_l1` "Beyaz Konak" (corner limestone block, domed turret, arched boutique arcade), right side s = 435 m at the Valikonagi hairpin | `game/assets/world/yildirim/kit/bld_ns_l1.glb`, Nisantasi layout | Day and night race view: limestone hue under `material_looks`, lit shops and lantern at night, dome read from the race camera, LOD0 to LOD1 at 45 m, the impostor shows square (not arched) windows far away. |
+| 7 | fq workers merged (garage framing and softbox, vehicles paint, registry previews, career bot, city defects) | many | Covered by steps A and B below. |
 
 ## Targeted commands (in order)
 

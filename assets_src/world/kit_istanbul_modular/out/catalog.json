@@ -2953,6 +2953,76 @@
      -6.83
     ]
    }
+  },
+  {
+   "id": "bld_ns_l1",
+   "type": "bld_ns",
+   "variant": "l1",
+   "file": "bld_ns_l1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "landmark",
+    "limestone",
+    "corner_block",
+    "dome",
+    "arched_windows",
+    "wrought_iron",
+    "mansard"
+   ],
+   "storeys": 7,
+   "width": 21.81,
+   "depth": 19.41,
+   "height": 39.29,
+   "tris": {
+    "LOD0": 11890,
+    "LOD1": 1585,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Brass",
+    "M_Brick_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Dd_ShelfBlue",
+    "M_Door_Dark",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Black",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Plaster_Limestone",
+    "M_Plaster_Stone_White",
+    "M_Roof_Bitumen",
+    "M_Roof_Zinc",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_Stone_Ashlar",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_ns_l1_basecolor.png",
+    "textures/impostor_bld_ns_l1_emissive.png"
+   ],
+   "anchors": [],
+   "notes": "L1 Beyaz Konak: seven-storey corner limestone mansion block, rusticated base with tall arched boutique windows, deep reveals, wrought balconies on the piano nobile, mansard attic and a domed octagonal corner turret",
+   "collider": {
+    "name": "bld_ns_l1-colonly",
+    "type": "box",
+    "size": [
+     21.81,
+     39.29,
+     19.41
+    ],
+    "center": [
+     0.545,
+     19.645,
+     -8.455
+    ]
+   }
   }
  ],
  "items": []

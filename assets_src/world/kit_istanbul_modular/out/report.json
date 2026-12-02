@@ -231,10 +231,18 @@
    "lod1_ratio": 0.209,
    "lod1_ok": true,
    "lod0_in_budget": true
+  },
+  "bld_ns_l1": {
+   "lod0": 11890,
+   "lod1": 1585,
+   "lod2": 10,
+   "lod1_ratio": 0.133,
+   "lod1_ok": true,
+   "lod0_in_budget": true
   }
  },
  "summary": {
-  "buildings": 29,
+  "buildings": 30,
   "all_lod1_ok": true,
   "all_lod0_in_budget": true
  }

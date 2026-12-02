@@ -379,4 +379,119 @@ def plan_nsshow(sp):
     return dict(items=items, ze=ze, zs=[0.0])
 
 
-PLANS = {"tkstone": plan_tkstone, "tkslab": plan_tkslab, "tkhotel": plan_tkhotel, "nsbelle": plan_nsbelle, "nsdeco": plan_nsdeco, "nsshow": plan_nsshow}
+# ----------------------------------------------------------------------------- Nisantasi landmark: corner limestone mansion block
+def lm_floors(sp):
+    zs = [0.0, sp["GH"]]
+    for fh in sp["FHs"][:-1]:
+        zs.append(zs[-1] + fh)
+    return zs, sp["GH"] + sum(sp["FHs"])
+
+
+def lm_layout(span, toks, PE=0.8, PM=1.0, DW=2.1):
+    """Ground floor of a landmark face: [(kind, name, u0, u1)]; shops share the free width, doors are DW wide."""
+    toks = [t.split(":") for t in toks]
+    nfree = sum(1 for t in toks if t[0] == "shop")
+    fixed = DW * sum(1 for t in toks if t[0] == "door")
+    sw = (span - 2 * PE - PM * (len(toks) - 1) - fixed) / max(1, nfree)
+    out, u = [], PE
+    for t in toks:
+        w = DW if t[0] == "door" else sw
+        out.append((t[0], t[1] if len(t) > 1 else "", u, u + w))
+        u += w + PM
+    return out
+
+
+def lm_cornice(W, ze):
+    """Heavy bracketed cornice: architrave band, dentils, frieze, projecting corona and a thin cap."""
+    return [dict(k="band", u0=-0.06, u1=W + 0.06, v0=ze - 0.62, v1=ze - 0.4, proud=0.2, mat="trim"),
+            dict(k="dentil", u0=0.3, u1=W - 0.3, v0=ze - 0.4, v1=ze - 0.22, pitch=0.5, w=0.25, proud=0.34, mat="trim"),
+            dict(k="band", u0=-0.1, u1=W + 0.1, v0=ze - 0.22, v1=ze - 0.04, proud=0.46, mat="trim"),
+            dict(k="band", u0=-0.16, u1=W + 0.16, v0=ze, v1=ze + 0.24, proud=0.7, mat="trim")]
+
+
+def lm_face(sp, span, toks, zs, ze, corner=False, ends="lr"):
+    """Items of one landmark face (street front, cross-street face or the chamfer): arched ground floor, piano nobile, upper floors."""
+    GH, crown, fhs = sp["GH"], sp["crown"], sp["FHs"]
+    F = sp["F"]
+    items = []
+    if corner:
+        segs = [("shop", sp["corner_shop"], 0.85, span - 0.85)]
+    else:
+        segs = lm_layout(span, toks)
+    for (kind, name, a, c) in segs:
+        if kind == "shop":
+            items.append(dict(k="shop", u0=a, u1=c, v0=0.5, v1=crown, name=name, deep=4.8, style="arcade", arch=True))
+        else:
+            items.append(dict(k="door", u0=a, u1=c, v0=0.0, v1=crown, recess=1.0, style="premium", arch=True))
+    items += [dict(i, course=0.62) for i in rust_gaps([(k_, n_, a - 0.18, c + 0.18) for (k_, n_, a, c) in segs], span, 0.0, GH - 0.62, edge=0.0)]
+    items.append(dict(k="band", u0=-0.08, u1=span + 0.08, v0=GH - 0.62, v1=GH - 0.4, proud=0.2, mat="trim"))
+    items.append(dict(k="band", u0=-0.14, u1=span + 0.14, v0=GH - 0.4, v1=GH + 0.14, proud=0.44, mat="trim"))
+    for k in range(len(segs) - 1):                          # flat pilasters in the piers between the bays, above the entablature
+        um = 0.5 * (segs[k][3] + segs[k + 1][2])
+        items.append(dict(k="panel", u0=um - 0.2, u1=um + 0.2, v0=GH + 0.14, v1=ze - 0.62, proud=0.16, mat="trim"))
+    for fl in range(1, F):
+        z0 = zs[fl]
+        fh = fhs[fl - 1]
+        for si, (kind, name, a, c) in enumerate(segs):
+            cu = 0.5 * (a + c)
+            if corner:
+                ww = 0.95
+            else:
+                ww = 0.85
+            if fl == 1:
+                items.append(dict(k="win", u0=cu - ww, u1=cu + ww, v0=z0 + 0.1, v1=z0 + fh - 0.5, style="french", head="none", shut=False, p=0.55,
+                                  arch=True, r=0.46))
+            elif fl in (2, 3):
+                items.append(dict(k="win", u0=cu - 0.72, u1=cu + 0.72, v0=z0 + 0.1, v1=z0 + fh - 0.5, style="french",
+                                  head=("pedi" if si % 2 else "seg") if fl == 2 else "none", shut=False, p=0.5, r=0.36, lite=fl == 3))
+                if fl == 2:
+                    items.append(dict(k="iron", u0=cu - 0.82, u1=cu + 0.82, v=z0 + 0.1, proj=0.22, kind="juliet", lite=True))
+            elif fl == 4:
+                items.append(dict(k="win", u0=cu - 0.72, u1=cu + 0.72, v0=z0 + 0.35, v1=z0 + fh - 0.45, style="sash", head="none", shut=False, p=0.45, r=0.32, lite=True))
+            else:
+                items.append(dict(k="win", u0=cu - 0.68, u1=cu + 0.68, v0=z0 + 0.4, v1=z0 + fh - 0.42, style="sash", head="none", shut=False, p=0.45, r=0.3, lite=True))
+        if fl >= 2:
+            items.append(dict(k="band", u0=-0.05, u1=span + 0.05, v0=zs[fl] - 0.16, v1=zs[fl] + 0.08, proud=0.14, mat="trim"))
+    items.append(dict(k="iron", u0=0.55 if not corner else 0.3, u1=span - (0.55 if not corner else 0.3), v=zs[1], proj=1.15, kind="wrought", pitch=0.3, cb=1.9))
+    items += lm_cornice(span, ze)
+    items += lm_quoins(span, zs, ze, F, 0.55, ends)
+    return items
+
+
+def lm_quoins(W, zs, ze, F, wq0, ends="lr"):
+    """Corner quoins on the cornice-high corners: long and short stones alternating, in courses of about 0.85 m."""
+    out = []
+    z, k, top = zs[1] + 0.1, 0, ze - 0.7
+    while z < top - 0.3:
+        h = 1.1 if k % 2 == 0 else 0.75
+        wq = wq0 if k % 2 == 0 else wq0 - 0.2
+        if "l" in ends:
+            out.append(dict(k="quoin", u0=0.0, u1=wq, v0=z, v1=min(z + h, top)))
+        if "r" in ends:
+            out.append(dict(k="quoin", u0=W - wq, u1=W, v0=z, v1=min(z + h, top)))
+        z += h + 0.05
+        k += 1
+    return out
+
+
+def lm_side_windows(sp, span):
+    out = []
+    zs, ze = lm_floors(sp)
+    first = True
+    for fl in range(1, sp["F"]):
+        out += side_windows(sp, span, [zs[fl]], sp["FHs"][fl - 1], (1.3, 2.7) if first else None)
+        first = False
+    return out
+
+
+def plan_nslandmark(sp):
+    W, c = sp["W"], sp["chamfer"]
+    zs, ze = lm_floors(sp)
+    Wf = W - c
+    Dr = sp["D"] - c
+    cw = c * math.sqrt(2.0)
+    return dict(items=lm_face(sp, Wf, sp["ground_front"], zs, ze, ends="l"), ze=ze, zs=zs, Wf=Wf, Dr=Dr, cw=cw,
+                chamfer_items=lm_face(sp, cw, None, zs, ze, corner=True), right_items=lm_face(sp, Dr, sp["ground_right"], zs, ze, ends="r"))
+
+
+PLANS = {"tkstone": plan_tkstone, "tkslab": plan_tkslab, "tkhotel": plan_tkhotel, "nsbelle": plan_nsbelle, "nsdeco": plan_nsdeco, "nsshow": plan_nsshow, "nslandmark": plan_nslandmark}
