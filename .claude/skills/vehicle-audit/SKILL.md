@@ -10,6 +10,9 @@ description: Rank all cars by body-surface quality on the CPU (zebra corner-vs-f
 `tools/zebra_check.py` (corner-vs-face deviation p50/p90/p99 on the `body*` meshes). Higher p99 = blockier paint
 reflections. 2026-12-02 ranking (worst): kestrel_strike 71.8, (revenant, lynx, azure fixed), police cars, sovereign, titan.
 
+Do not trust p99 alone: the vintage Bosfor cars (sahil, kartal, moda; p99 ~38) have clean, continuous zebra
+stripes; their p99 comes from real sharp edges on a coarse but clean source. Always look at the zebra render.
+
 ## Known causes and fixes
 - LOD0 body decimated (`decimate.0.body` in `assets_src/pipeline/vehicle_configs/<car>.json`): the collapse resets the
   carried paint normals to smooth + 35 degree creases. Fix that worked: drop the LOD0 body ratio (Havoc, Vali, Revenant,
