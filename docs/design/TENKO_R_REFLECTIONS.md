@@ -91,8 +91,12 @@ off, metallic 0 and the flake roughness map off. None of the lights or material 
 Tried and rejected: 12 relaxation passes of the paint normals instead of 3 (a per-car `paint_smooth_passes` key). The
 side zebra got straighter stripes, but in the garage the front lost its crease definition and the door band grew at
 the overview (`vehicles_fq/tenko_garage_*_top_shipped_bottom_rejected_p12.jpg`), so the car and the pipeline were put
-back. Next step that can fix it: fair the door and rear-flank geometry itself (Taubin smoothing of the paint vertices
-inside locked borders, sub-millimetre, in `retopo_body.py`), then the same garage toggle set before and after.
+back. Also tried: Taubin fairing of the free paint vertices at the end of `retopo_body.py` (10 passes within 1 mm, 40
+within 1.5 mm; 60 within 2 mm broke the 3 mm surface-deviation guard and the rebuild stopped as designed). The side
+zebra is unchanged (`vehicles_fq/zebra_tenko_side_top_shipped_bottom_rejected_fair40.jpg`): the door wobble is the
+source panel shape at a 5-15 cm wavelength, not millimetre ripple, so fairing inside the deviation limit cannot reach
+it and the code was not kept. What can still fix it: remodel the door and rear flank surfaces by hand (or move the car
+to a cleaner CC0/CC BY source), or a garage floor that is not near-black under the car (garage lane).
 
 ## Other licensed cars (same lane)
 
