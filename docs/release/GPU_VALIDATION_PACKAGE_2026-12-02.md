@@ -1,7 +1,7 @@
 # GPU validation package: cloud sprint 2026-12-02 (`cloud/final-quality`)
 
 For the next session on the owner's PC (Windows 11, RTX 5060 Ti). Nothing below was rendered on a GPU: the cloud has
-none. Run the targeted steps first (about 40 to 50 min). Keep the full `--mode full` run for the final candidate.
+none. Run the targeted steps first (about 60 min). Keep the full `--mode full` run for the final candidate.
 
 **Commit to test:** the head of `cloud/final-quality` (PR "Cloud sprint: five fq workers integrated, ..."). The PR
 description names the exact SHA it was validated at in the cloud. Run `git log -1` to confirm before starting.
@@ -15,7 +15,7 @@ description names the exact SHA it was validated at in the cloud. Run `git log -
 
 | # | change | files | what to look at |
 |---|---|---|---|
-| 1 | Road AO: world-space top-down map on Taksim, Nisantasi, Dolapdere, Eixample, Garraf, Sitges (B35). `road_ao` back on. | `game/shaders/wet_asphalt.gdshader`, `game/world/materials/material_library.gd`, `game/world/city_01/city_builder.gd`, `game/assets/world/*/*_road_ao_world.{png,json}` | No checkerboard, no black patches on the asphalt. Darker band at the kerbs only (about 1 m). No AO "printed" under arrows or lane lines. Compare the same frames in 090324: the asphalt there has no AO at all. |
+| 1 | Road AO: world-space top-down map on every track (B35). Turned back on for Taksim, Nisantasi, Dolapdere, Eixample, Garraf and Sitges. It replaces the old atlas on Bogaz, Galata, Maslak, Yildirim, Montjuic and City too: that atlas had the same 0.1 % coverage and boxes-in-the-street bug, so their asphalt will read brighter and cleaner than in the baselines. | `game/shaders/wet_asphalt.gdshader`, `game/world/materials/material_library.gd`, `game/world/city_01/city_builder.gd`, `game/assets/world/*/*_road_ao_world.{png,json}` | No checkerboard, no black patches on the asphalt. Darker band at the kerbs only (about 1 m). No AO "printed" under arrows or lane lines. Compare the same frames in 090324: the asphalt there has no AO at all. |
 | 2 | Low-only parked cars: LOD1 mesh in the near slot, merged tyre/trim/rim surface in far slots | `game/world/city_01/parked_cars.gd` | Bogaz Low chase and launch: parked cars near the kerb keep their wheels and rims. Rear lights red and glowing at night. No grey or white wheels. |
 | 3 | Low-only far shore: 7-triangle crowns, 4-sided cypresses | `game/world/istanbul_bogaz/bogaz_shore.gd` | Bogaz Low, the far shore at 650 m or more: not visibly faceted. |
 | 4 | Retry skips the warm-up, 0.5 s grid beat | `game/race/race_scene.gd` | Retry a race three times. Do frame hitches appear in the first 5 s after GO (hitch probe)? If so, revert the `_is_retry` branch in `_build_race`. |
@@ -30,7 +30,7 @@ godot --headless --path game --import
 
 # A. Tracks with the new AO and the Bogaz Low perf change: chase and launch, day and night, High and Low, plus the
 #    Barcelona street frames (they run unless --skip-barcelona; Barcelona stays not for sale) (~40 min)
-py -3.10 tools/gpu_verify.py --tracks=taksim,nisantasi,dolapdere,bogaz --skip-garage --compare=20261202_090324
+py -3.10 tools/gpu_verify.py --skip-garage --compare=20261202_090324   # all 8 Istanbul tracks + Barcelona (~50 min)
 
 # B. Hitch check after a retry (change 4): one run, Bogaz night High
 godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=hitch_probe --length=30
@@ -47,7 +47,7 @@ Dolapdere Low draws.
 
 ## Remaining visual checks (look at every sheet)
 
-- The six AO tracks, day and night, High and Low: asphalt looks grounded, not dirty. If the kerb band reads too strong,
+- Every track, day and night, High and Low (the AO map changed on all of them). Dark bands under the Maslak and City bridges are real occlusion: asphalt looks grounded, not dirty. If the kerb band reads too strong,
   lower `ao_strength` (wet_asphalt default 0.8) in `MaterialLibrary._asphalt`.
 - Garage 19.5:9 phone: the car at 55-60 % of the width, no UI overlap (fq/garage measured 0 over-budget cells; framing is
   silhouette-fitted).

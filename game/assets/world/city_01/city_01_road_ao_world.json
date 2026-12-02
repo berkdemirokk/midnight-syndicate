@@ -1,0 +1,23 @@
+{
+ "glb": "city_01_road.glb",
+ "png": "city_01_road_ao_world.png",
+ "x0": -53.3607,
+ "z0": -476.6474,
+ "size_x": 819.2,
+ "size_z": 819.2,
+ "width": 2048,
+ "height": 2048,
+ "texel_m": 0.4,
+ "samples": 64,
+ "ao_distance_m": 3.0,
+ "up_min": 0.35,
+ "ground_drop_m": 0.25,
+ "occluders": 196,
+ "asphalt_under_boxes": 0,
+ "road_objects": 95,
+ "up_faces": 17632,
+ "max_stack_m": 0.117,
+ "ao_min": 0.0,
+ "ao_mean": 0.058,
+ "ao_max": 1.0
+}

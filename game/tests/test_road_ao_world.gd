@@ -43,7 +43,10 @@ func test_centreline_lands_on_open_road() -> void:
 		if img == null:
 			continue
 		var centre: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + track + "/" + track + "_centerline.json"))
+		# Only M_Asphalt is baked (and samples the map): cobble and paving stretches (Galata, the Bogaz tram section) stay
+		# background (0). Covered = the sample lands on baked asphalt; a flipped or shifted mapping covers almost nothing.
 		var open: int = 0
+		var covered: int = 0
 		var n: int = 0
 		var jumps: int = 0
 		var prev: float = -1.0
@@ -51,15 +54,20 @@ func test_centreline_lands_on_open_road() -> void:
 			var p: Array = (s as Dictionary)["pos"]
 			var a: float = _sample(img, rect, float(p[0]), float(p[2]))
 			n += 1
-			open += 1 if a > 0.6 else 0
-			if prev >= 0.0 and a >= 0.0 and absf(a - prev) > 0.35:
-				jumps += 1
+			if a > 0.02:
+				covered += 1
+				open += 1 if a > 0.6 else 0
+				if prev > 0.02 and absf(a - prev) > 0.35:
+					jumps += 1
 			prev = a
-		var share: float = float(open) / float(maxi(n, 1))
+		var cover: float = float(covered) / float(maxi(n, 1))
+		var share: float = float(open) / float(maxi(covered, 1))
+		metric(track + "_centre_covered_share", snappedf(cover, 0.001))
 		metric(track + "_centre_open_share", snappedf(share, 0.001))
 		metric(track + "_centre_jumps", jumps)
-		check(share >= 0.9, "%s: %.1f %% of the centreline samples read open road (want 90 %%)" % [track, share * 100.0])
-		check(float(jumps) / float(maxi(n, 1)) < 0.03, "%s: AO jumps along the centreline %d of %d (a checkerboard jumps often)" % [track, jumps, n])
+		check(cover >= 0.6, "%s: %.1f %% of the centreline lands on baked asphalt (want 60 %%)" % [track, cover * 100.0])
+		check(share >= 0.9, "%s: %.1f %% of the covered centreline reads open road (want 90 %%)" % [track, share * 100.0])
+		check(float(jumps) / float(maxi(covered, 1)) < 0.03, "%s: AO jumps along the centreline %d of %d (a checkerboard jumps often)" % [track, jumps, covered])
 
 
 func test_rotated_road_root_falls_back() -> void:

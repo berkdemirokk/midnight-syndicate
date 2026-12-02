@@ -26876,6 +26876,240 @@
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_bogaz_istanbul_bogaz_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_bogaz/istanbul_bogaz_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_bogaz_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 211366,
+      "sha256": "e47f923eed25b478251a242583691ec0e51297e0d5bc21a6cbc7595a88bf0fd6",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_bogaz_istanbul_bogaz_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_bogaz/istanbul_bogaz_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 445,
+      "sha256": "1a910ade80eeb2217525e66a375c6c2313005e21de75b1b090393cc202fcd27b",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_galata_istanbul_galata_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_galata/istanbul_galata_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_galata_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 154972,
+      "sha256": "5398706487cdec42987282729e23d44ba4ea12dbcd6f4638efdb4e9fcac9d50b",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_galata_istanbul_galata_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_galata/istanbul_galata_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 446,
+      "sha256": "27bb272354df40ae3ba0ee9e118b10c70aa2a8067ddea3f746d10daed0226b68",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_maslak_istanbul_maslak_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_maslak/istanbul_maslak_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_maslak_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 259558,
+      "sha256": "acd101ba8570e865f910dadb561bf59ee054de882c01874ae58920ba8989d373",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_maslak_istanbul_maslak_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_maslak/istanbul_maslak_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 447,
+      "sha256": "5548700a49f188e092a4347d672624d0d2cea3b2a33ed8207c74d2bceb866293",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_yildirim_istanbul_yildirim_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_yildirim/istanbul_yildirim_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "istanbul_yildirim_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 219841,
+      "sha256": "7405beb0cdb0661b9580e7d1f83161ab757ca836cfe5d48f162a38b8ad91a71d",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_istanbul_yildirim_istanbul_yildirim_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/istanbul_yildirim/istanbul_yildirim_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 449,
+      "sha256": "f1c909805714222e008ba88e1972ac69425dec6ff786063ccb2612e5e2fe3931",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_barcelona_montjuic_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_montjuic/barcelona_montjuic_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_montjuic_road_ao_world.png": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 154296,
+      "sha256": "f21db2bb2f7239b2bbe1246f935e75530bd5406d11ce896dcdaac82bd5cda2e7",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_barcelona_montjuic_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/barcelona_montjuic/barcelona_montjuic_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 451,
+      "sha256": "2a2e37fb4166206e8298784b96e40816f246b6cb3d838868848b8310aeadf0b3",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_city_01_city_01_road_ao_world",
+      "kind": "texture",
+      "path": "game/assets/world/city_01/city_01_road_ao_world.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "city_01_road_ao_world.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 252547,
+      "sha256": "473c3f5953fa6d3a7f6f5177b5fa2b779f0aeed0c0d03e4f7b68320daaacee5b",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
+    },
+    {
+      "id": "world_world_city_01_city_01_road_ao_world_json",
+      "kind": "data",
+      "path": "game/assets/world/city_01/city_01_road_ao_world.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 430,
+      "sha256": "6cb70baf3bc520a63b6a18174c8891503779e8c3988e0e916179df0dd79beea4",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
     }
   ]
 }
