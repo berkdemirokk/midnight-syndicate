@@ -14240,11 +14240,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1023675,
-      "sha256": "2545f0c6f77903500fbff6bf270155a2fc8f7a85df57e396e870485a31e42b88",
+      "bytes": 2178680,
+      "sha256": "b3c781c655b17369c87a7623bdba5bd8a4bc6b1dc5e6e309c9cfc50cef6d37c0",
       "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "Fifteen 640x360 JPG track frames for the career cards (city, Maslak, Bogaz from tod_tracks --nohud captures; Galata from galata_gate tower_approach frames; Yildirim from yildirim_gate balkan_sweep frames), no HUD baked in, resized with PIL. Folder hash as tools/asset_factory.hash_path."
+      "added": "2026-12-02",
+      "notes": "Thirty-six 640x360 JPG track frames for the career cards (city, Maslak, Bogaz from tod_tracks --nohud captures; Galata from galata_gate tower_approach frames; Yildirim from yildirim_gate balkan_sweep frames; Dolapdere, Taksim, Nisantasi from tod_tracks --nohud and the four Barcelona tracks (bcn_<track>_<tod>.jpg) from barcelona_tracks grid frames, both captured 2026-12-02 on the RTX 5060 Ti desktop), no HUD baked in, centre-cropped and resized with PIL. Folder hash as tools/asset_factory.hash_path."
     },
     {
       "id": "audio_cc0_music_race_next_to_you",
@@ -26625,6 +26625,23 @@
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "ui_city_previews",
+      "kind": "generated",
+      "path": "game/assets/ui/city_previews",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 471316,
+      "sha256": "e9f4c03fa184e25b2b87253d0c3c083a58d32b3efff8ca699c3fb8737d3f7fe6",
+      "test_result": "pass",
+      "added": "2026-12-02",
+      "notes": "Two 1280x720 JPG city screen previews from real capture_boot runs on the RTX 5060 Ti desktop (2026-12-02), no HUD baked in, centre-cropped and resized with PIL: istanbul.jpg from tod_tracks bogaz sunset --nohud, barcelona.jpg from barcelona_tracks eixample day grid. Folder hash as tools/asset_factory.hash_path."
     }
   ]
 }

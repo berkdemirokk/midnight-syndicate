@@ -29,8 +29,8 @@
  "entitlement": {
   "free": true
  },
- "preview": "",
- "preview_is_capture": false,
+ "preview": "res://assets/ui/city_previews/istanbul.jpg",
+ "preview_is_capture": true,
  "events_source": "event_catalog",
  "tracks": [
   {
