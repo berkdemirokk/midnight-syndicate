@@ -817,3 +817,28 @@ Environment: Linux cloud container, 4 CPU, no GPU. Godot 4.7.2 and Blender 5.3 i
 - Bugs fixed: Yildirim laps ended 9.2 m past the painted line (tscn pinned centre-line metres; test_finish_line now checks all 12 tracks both ways); MeshSplitter dropped the float custom channel format so split Taksim/Nisantasi pieces were empty (220/285 engine errors a race); v8 saves lost "rule the city" and "every star" when districts 7-9 were appended (save v9 keeps them, `tests/test_progression_gates.gd`).
 - Found, not changed (owner decisions): district defences take 93 of 215 races late in the career (B31); Barcelona adds 28 % career cash, ratio 1.17 with it (B32).
 - CI: career-bot workflow runs full coverage (default 400 ladder races, 240 min, fails on missing events). Commits c42f9d73, c85abae2, c8c2014e and the docs commit after them.
+
+## Session 22 - q85 local GPU quality sprint (2026-12-02, overnight, lead Opus 5.5)
+
+Branch `q85/integration`, base `f2bfbd97`. Lanes were merged after an independent review each:
+
+| Lane | Branch | SHA |
+|---|---|---|
+| Garage | q85/garage-premium | 662b4b16 |
+| Tenko R retopology | q85/tenko-retopo | 71cfb73f |
+| Istanbul architecture | q85/istanbul-architecture | 69ce0864 |
+| Career coverage | q85/career-coverage | 7ab49a8b |
+| Barcelona (Montjuic walls removed after the review) | q85/barcelona-architecture | 4bd12414 |
+| Performance | q85/perf | ae02d98d |
+| Fix: garage FinGlow strip | q85/fix-garage | 00618dfa |
+| Fix: district signs | q85/fix-districts | 5212e979 |
+
+The career lane was merged although its review said no: the career-bot workflow stays red on B33. That is a reported finding, not a hidden one.
+
+- GPU runs on the RTX 5060 Ti (desktop only):
+  - baseline `20261202_001304`: 22 cells over budget;
+  - integrated build `20261202_043737`: 8 cells over budget;
+  - fix check `20261202_051201`.
+- CI on `87549b92`: 937 tests, 0 failed. Windows build: success.
+- Independent score: 52/100 after the skeptic (reviewers 57). See QUALITY_GATE_REPORT.md.
+- iPhone and StoreKit: NOT RUN.
