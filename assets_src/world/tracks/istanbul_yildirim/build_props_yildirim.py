@@ -71,6 +71,32 @@ SIGNS = [
     ("sign_blade_berber_sinan_abi", "blade", [("BERBER", AM), ("SINAN ABI", WH)]),
     ("sign_blade_kuafor_nergis", "blade", [("KUAFOR", WH), ("NERGIS", AM)]),
     ("sign_blade_terzi_hatice", "blade", [("TERZI", AM), ("HATICE", WH)]),
+    # Nisantasi (limestone luxury district): boutiques, jewellers, patisseries, galleries, cafes. Invented names.
+    ("sign_box_kuyumcu_altinkum_8m", "box8", [("KUYUMCU ALTINKUM", AM)]),
+    ("sign_box_butik_sedef_8m", "box8", [("BUTIK SEDEF", WH)]),
+    ("sign_box_pastane_zerda_8m", "box8", [("PASTANE ZERDA", AM)]),
+    ("sign_box_galeri_beyaz_konak_8m", "box8", [("GALERI BEYAZ KONAK", WH)]),
+    ("sign_box_kafe_manolya_8m", "box8", [("KAFE MANOLYA", AM)]),
+    ("sign_box_parfumeri_inci_4m", "box4", [("PARFUMERI INCI", WH)]),
+    ("sign_box_cikolata_nur_4m", "box4", [("CIKOLATA NUR", AM)]),
+    ("sign_box_atolye_sun_4m", "box4", [("ATOLYE SUN", WH)]),
+    ("sign_blade_butik_nil", "blade", [("BUTIK", WH), ("NIL", AM)]),
+    ("sign_blade_kuyumcu_zerrin", "blade", [("KUYUMCU", AM), ("ZERRIN", WH)]),
+    ("sign_blade_galeri_mor", "blade", [("GALERI", WH), ("MOR", MG)]),
+    ("sign_blade_pastane_filiz", "blade", [("PASTANE", AM), ("FILIZ", WH)]),
+    # Taksim: hotels, meyhanes, music shops, bookshops, pastanes. Invented names.
+    ("sign_box_otel_kadife_8m", "box8", [("OTEL KADIFE", WH)]),
+    ("sign_box_meyhane_cinaralti_8m", "box8", [("MEYHANE CINARALTI", AM)]),
+    ("sign_box_plakci_nota_8m", "box8", [("PLAKCI NOTA", MG)]),
+    ("sign_box_kitabevi_sahaf_8m", "box8", [("KITABEVI SAHAF", WH)]),
+    ("sign_box_pastane_gulbahar_8m", "box8", [("PASTANE GULBAHAR", AM)]),
+    ("sign_box_saz_evi_4m", "box4", [("SAZ EVI", AM)]),
+    ("sign_box_sahaf_kalem_4m", "box4", [("SAHAF KALEM", WH)]),
+    ("sign_box_meyhane_telli_4m", "box4", [("MEYHANE TELLI", AM)]),
+    ("sign_blade_meyhane_fasil", "blade", [("MEYHANE", AM), ("FASIL", WH)]),
+    ("sign_blade_plak_45lik", "blade", [("PLAK", MG), ("45LIK", WH)]),
+    ("sign_blade_kitap_evi", "blade", [("KITAP", WH), ("EVI", AM)]),
+    ("sign_blade_pastane_hayal", "blade", [("PASTANE", AM), ("HAYAL", WH)]),
 ]
 
 
