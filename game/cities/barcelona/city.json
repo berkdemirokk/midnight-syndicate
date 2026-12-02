@@ -29,6 +29,7 @@
   "ca"
  ],
  "availability": "in_development",
+ "cash_scale": 0.45,
  "entitlement": {
   "free": false,
   "sku": "city_barcelona",

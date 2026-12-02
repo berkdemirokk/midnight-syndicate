@@ -25,6 +25,11 @@ const STATUS_DEFEND: String = "defend"  ## owned, and the crew wants it back: th
 ## keeps the district and restarts the count, any other finish loses it until the boss is beaten again. The conquest
 ## reward is paid only the first time (GameState "districts_paid"). Until the defence race is run, nothing is lost.
 const DEFENCE_AFTER_RACES: int = 12
+## Shared defence queue (balance patch B34, 2026-12-02, owner approval pending): at most one district is challenged at a
+## time, the one held longest, and after any defence race (won or lost) the next challenge waits this many finished
+## career races, whatever the number of districts owned. At most 1 race in DEFENCE_COOLDOWN_RACES + 1 is a defence
+## (about 11 %), instead of nine defences every twelve races with all nine districts owned. Profile "defence_clock".
+const DEFENCE_COOLDOWN_RACES: int = 8
 
 const DISTRICTS: Array[Dictionary] = [
 	{"id": 1, "rep": 250, "boss": "overpass_duel", "leader_car": "arden_havoc", "tune": 1, "cash": 3000, "car": "arden_havoc"},
@@ -155,9 +160,30 @@ static func races_held(id: int, p: Dictionary = {}) -> int:
 	return maxi(races - int((p["district_clock"] as Dictionary).get(str(id), races)), 0)
 
 
-## True when the rival crew has challenged an owned district back and the defence race is due.
+## True when the rival crew has challenged an owned district back and the defence race is due. Only the district
+## attacker() names can be: one defence at a time (DEFENCE_COOLDOWN_RACES).
 static func under_attack(id: int, p: Dictionary = {}) -> bool:
-	return races_held(id, p) >= DEFENCE_AFTER_RACES
+	return id > 0 and attacker(p) == id
+
+
+## The one owned district the rival crews challenge now, or 0: the district held longest among those held for
+## DEFENCE_AFTER_RACES or more (ties: the lower id), once DEFENCE_COOLDOWN_RACES finished career races passed since
+## the last defence race.
+static func attacker(p: Dictionary = {}) -> int:
+	if p.is_empty():
+		p = GameState.profile
+	var races: int = int((p["stats"] as Dictionary)["races"])
+	if races - int(p.get("defence_clock", 0)) < DEFENCE_COOLDOWN_RACES:
+		return 0
+	var best: int = 0
+	var best_held: int = DEFENCE_AFTER_RACES - 1
+	for d: Variant in p["owned_districts"]:
+		var id: int = int(d)
+		var held: int = races_held(id, p)
+		if held > best_held or (held == best_held and best > 0 and id < best):
+			best = id
+			best_held = held
+	return best
 
 
 static func status(id: int) -> String:

@@ -162,8 +162,12 @@ func test_economy_band_with_and_without_city_packs() -> void:
 		ist += EventCatalog.reward_multiplier(id) * GameState.REWARD_CASH[0]
 	var bcn: float = 0.0
 	for id: String in CityCatalog.raceable_event_ids("barcelona"):
-		bcn += EventCatalog.reward_multiplier(id) * GameState.REWARD_CASH[0]
+		bcn += EventCatalog.reward_multiplier(id) * GameState.REWARD_CASH[0] * CityCatalog.cash_scale_of_event(id)
 	metric("ratio_istanbul", snappedf(cost / ist, 0.01))
 	metric("ratio_with_barcelona", snappedf(cost / (ist + bcn), 0.01))
 	metric("barcelona_share_of_career_cash", snappedf(bcn / ist, 0.01))
 	check(cost / ist >= 1.5 and cost / ist <= 2.0, "Istanbul career stays in the 1.5-2.0 band, got %.2f" % (cost / ist))
+	# Barcelona cash scale prototype (B32, owner approval pending): the pack may ease the shared garage economy, not
+	# collapse it. Proposed floor 1.33 with both cities (1.17 unscaled).
+	metric("barcelona_cash_scale", CityCatalog.cash_scale_of_event("bcn_eixample_sprint"))
+	check(cost / (ist + bcn) >= 1.33, "Istanbul + Barcelona stays at or above 1.33, got %.2f" % (cost / (ist + bcn)))

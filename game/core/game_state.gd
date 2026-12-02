@@ -70,6 +70,7 @@ func default_profile() -> Dictionary:
 		"boss_passes": [],  ## boss races that were open before the reputation gate existed (set by _migrate): they stay open
 		"districts_paid": [],  ## districts whose conquest reward was paid: a district lost and retaken pays nothing again
 		"milestone_grants": [],  ## milestone ids a save reached under an older catalog (_migrate): they stay reached
+		"defence_clock": 0,  ## stats.races at the last defence race, won or lost (DistrictCatalog.DEFENCE_COOLDOWN_RACES)
 		"district_clock": {},  ## district id (as text) -> stats.races when it was taken or last defended (DistrictCatalog.DEFENCE_AFTER_RACES)
 		"milestones_paid": [],  ## DistrictCatalog milestone ids whose cash was paid
 		"goals": _default_goals(),
@@ -271,7 +272,7 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	# using the existing 1st/2nd/3rd reward table, so a slow lap or a low score does not earn the top prize.
 	var by_stars: bool = EventCatalog.is_time_event(event_id) or EventCatalog.is_score_event(event_id)
 	var reward_position: int = (MAX_STARS - stars + 1) if by_stars else position
-	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult)
+	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult * CityCatalog.cash_scale_of_event(event_id))
 	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
 	var career: Dictionary = profile["career"]
 	var rec: Dictionary = career.get(event_id, {"best_time": 0.0, "best_position": 0, "stars": 0, "best_score": 0.0, "car": ""})
@@ -293,6 +294,9 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
 	profile["rep"] = mini(get_rep() + rep_reward, MAX_CASH)
 	var stats: Dictionary = profile["stats"]
+	# Read before this race is counted: a boss replay that ends the count is not the defence race (it was not due).
+	var district: int = DistrictCatalog.of_boss(event_id)
+	var defending: bool = district > 0 and owns_district(district) and DistrictCatalog.under_attack(district)
 	stats["races"] = mini(int(stats["races"]) + 1, MAX_CASH)
 	if reward_position == 1:
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
@@ -306,9 +310,9 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	# City domination: a win of a district's boss race makes the district the player's; the reward is paid the first
 	# time only. A boss race run while the crew challenges an owned district back is the defence race: a win keeps the
 	# district and restarts the count, any other finish loses it (DistrictCatalog.DEFENCE_AFTER_RACES).
-	var district: int = DistrictCatalog.of_boss(event_id)
 	if district > 0 and owns_district(district):
-		if DistrictCatalog.under_attack(district):
+		if defending:
+			profile["defence_clock"] = int(stats["races"])
 			if position == 1:
 				(profile["district_clock"] as Dictionary)[str(district)] = int(stats["races"])
 				out["defended"] = district
@@ -734,6 +738,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	for id: int in districts:
 		clock[str(id)] = _as_int(raw_clock.get(str(id)), int(stats["races"]), 0, int(stats["races"]))
 	out["district_clock"] = clock
+	# The shared defence clock (DistrictCatalog.DEFENCE_COOLDOWN_RACES): a save without one keeps its due challenge.
+	out["defence_clock"] = _as_int(data.get("defence_clock"), 0, 0, int(stats["races"]))
 	var paid_m: Array = []
 	if data.get("milestones_paid") is Array:
 		for m: Variant in data["milestones_paid"]:

@@ -748,17 +748,6 @@ static func all_event_ids() -> Array[String]:
 	return out
 
 
-## Every event the bot is expected to play: the EventCatalog events and, in a run with the city packs, each city's raceable events.
-## Every event of every city with a built track, career order: the Istanbul ladder, then the city packs (q85 bot; test_progression_gates).
-static func all_event_ids() -> Array[String]:
-	var out: Array[String] = []
-	for c: String in CityCatalog.ids():
-		for id: String in CityCatalog.raceable_event_ids(c):
-			if not out.has(id):
-				out.append(id)
-	return out
-
-
 func _universe() -> Array[String]:
 	var out: Array[String] = []
 	for i: int in EventCatalog.count():

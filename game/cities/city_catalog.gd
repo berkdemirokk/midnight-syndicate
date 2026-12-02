@@ -135,6 +135,8 @@ static func validate(m: Dictionary) -> PackedStringArray:
 			out.append("a paid city needs entitlement.sku")
 		elif not IapCatalog.CITY_PRODUCTS.has(sku):
 			out.append("entitlement sku '%s' is not in IapCatalog.CITY_PRODUCTS" % sku)
+	if m.has("cash_scale") and not (float(m["cash_scale"]) > 0.0 and float(m["cash_scale"]) <= 1.0):
+		out.append("cash_scale must be in (0, 1], got %s" % m["cash_scale"])
 	if bool(m.get("default", false)) and str(m["availability"]) != AVAILABLE:
 		out.append("the default city must be available")
 	return out
@@ -375,6 +377,15 @@ static func event_ids(id: String) -> Array[String]:
 
 
 ## Events whose track is built ("playable") and therefore raceable now.
+## Career cash scale of a city pack's events (manifest "cash_scale", default 1.0). Reputation and XP are not scaled, so
+## unlocks and the ladder pace do not move; only the cash a pack adds to the shared garage economy does (BLOCKERS B32).
+static func cash_scale_of_event(event_id: String) -> float:
+	var city: String = city_of_event(event_id)
+	if city.is_empty():
+		return 1.0
+	return clampf(float(manifest(city).get("cash_scale", 1.0)), 0.01, 1.0)
+
+
 static func raceable_event_ids(id: String) -> Array[String]:
 	var out: Array[String] = []
 	for eid: String in event_ids(id):
