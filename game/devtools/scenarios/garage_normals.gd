@@ -4,6 +4,8 @@ extends "res://devtools/capture_scenario.gd"
 ## GARAGE_PHONE_VARIANTS (environment) adds phone-layout shots: 1 = one light/probe/paint toggle per shot
 ## (garage_normals_p_*), 2 = panorama yaw sweep over overview/front/rear34 (garage_normals_t*), 3 = eight paints
 ## (garage_normals_paint_*, livery stripes).
+## GARAGE_PAINTS=1 (environment) adds red, white, near-black and blue at the front and overview views (desktop layout,
+## same cameras): garage_normals_<view>_<hex>, the before/after set of docs/design/TENKO_R_REFLECTIONS.md.
 
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://capture_garage_normals_save.json"
@@ -30,6 +32,15 @@ func run() -> void:
 	await cap.wait_seconds(1.3)
 	g.orbit.touch()
 	await cap.shot("garage_normals_front")
+	if OS.get_environment("GARAGE_PAINTS") == "1":
+		for view: String in ["front", "overview"]:
+			g.go_view(view)
+			await cap.wait_seconds(1.3)
+			for hex: String in ["8E0F1E", "E8E8EC", "111114", "0A1A5C"]:
+				g.commit_paint(Color(hex))
+				await cap.wait_frames(20)
+				g.orbit.touch()
+				await cap.shot("garage_normals_%s_%s" % [view, hex])
 	if OS.get_environment("GARAGE_PHONE_VARIANTS") != "":
 		await _phone_variants()
 	if OS.get_environment("GARAGE_VARIANTS") == "1":

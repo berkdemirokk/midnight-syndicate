@@ -1,5 +1,6 @@
 """Zebra surface check for a car GLB (Blender 5.3, Cycles CPU): glossy paint and horizontal stripes on the body mesh.
-blender -b --factory-startup --python tools/zebra_check.py -- <car_lod0.glb> <out.png> keep|recompute
+blender -b --factory-startup --python tools/zebra_check.py -- <car_lod0.glb> <out.png> keep|recompute|wire [front]
+wire: black triangle edges on white (topology view). front: close camera on the hood, bumper and left front fender.
 Prints corner-vs-face normal deviation percentiles. See docs/design/TENKO_R_REFLECTIONS.md."""
 import bpy, sys, math, mathutils, bmesh
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -14,6 +15,10 @@ mat = bpy.data.materials.new("zebra"); mat.use_nodes = True
 nt = mat.node_tree; nt.nodes.clear()
 outn = nt.nodes.new("ShaderNodeOutputMaterial"); g = nt.nodes.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = 0.02
 nt.links.new(g.outputs[0], outn.inputs[0])
+if mode == "wire":
+    wf = nt.nodes.new("ShaderNodeWireframe"); wf.use_pixel_size = True; wf.inputs[0].default_value = 1.0
+    inv = nt.nodes.new("ShaderNodeInvert"); em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(wf.outputs[0], inv.inputs[1]); nt.links.new(inv.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], outn.inputs[0])
 for o in body:
     me = o.data
     # numeric check: angle between stored corner normals and their face normal, and between corner normals that share a vertex position
@@ -40,8 +45,9 @@ wn.links.new(tc.outputs["Generated"], sep.inputs[0]); wn.links.new(sep.outputs["
 wn.links.new(sn.outputs[0], gt.inputs[0]); wn.links.new(gt.outputs[0], bg.inputs["Color"]); wn.links.new(bg.outputs[0], wo.inputs[0])
 scene = bpy.context.scene; scene.render.engine = "CYCLES"; scene.cycles.samples = 16; scene.cycles.device = "CPU"
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); scene.collection.objects.link(cam); scene.camera = cam
-cam.data.lens = 45; cam.location = (-3.0, -4.6, 1.6)
-d = mathutils.Vector((0, -0.6, 0.5)) - cam.location; cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+front = len(argv) > 3 and argv[3] == "front"
+cam.data.lens = 45; cam.location = (-2.2, -4.4, 1.5) if front else (-3.0, -4.6, 1.6)
+d = mathutils.Vector((0, -1.6, 0.45) if front else (0, -0.6, 0.5)) - cam.location; cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 scene.render.resolution_x, scene.render.resolution_y = 1000, 650
 scene.render.filepath = out
 bpy.ops.render.render(write_still=True)
