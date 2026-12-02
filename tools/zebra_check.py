@@ -1,6 +1,7 @@
 """Zebra surface check for a car GLB (Blender 5.3, Cycles CPU): glossy paint and horizontal stripes on the body mesh.
 blender -b --factory-startup --python tools/zebra_check.py -- <car_lod0.glb> <out.png> keep|recompute|wire [front]
 wire: black triangle edges on white (topology view). front: close camera on the hood, bumper and left front fender.
+side: close camera square on the left door and rear flank (the garage overview's door band).
 Prints corner-vs-face normal deviation percentiles. See docs/design/TENKO_R_REFLECTIONS.md."""
 import bpy, sys, math, mathutils, bmesh
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -45,9 +46,10 @@ wn.links.new(tc.outputs["Generated"], sep.inputs[0]); wn.links.new(sep.outputs["
 wn.links.new(sn.outputs[0], gt.inputs[0]); wn.links.new(gt.outputs[0], bg.inputs["Color"]); wn.links.new(bg.outputs[0], wo.inputs[0])
 scene = bpy.context.scene; scene.render.engine = "CYCLES"; scene.cycles.samples = 16; scene.cycles.device = "CPU"
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); scene.collection.objects.link(cam); scene.camera = cam
-front = len(argv) > 3 and argv[3] == "front"
-cam.data.lens = 45; cam.location = (-2.2, -4.4, 1.5) if front else (-3.0, -4.6, 1.6)
-d = mathutils.Vector((0, -1.6, 0.45) if front else (0, -0.6, 0.5)) - cam.location; cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+view = argv[3] if len(argv) > 3 else ""
+cam.data.lens = 45
+cam.location = {"front": (-2.2, -4.4, 1.5), "side": (-4.2, 0.2, 1.0)}.get(view, (-3.0, -4.6, 1.6))
+d = mathutils.Vector({"front": (0, -1.6, 0.45), "side": (0, 0.2, 0.55)}.get(view, (0, -0.6, 0.5))) - cam.location; cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 scene.render.resolution_x, scene.render.resolution_y = 1000, 650
 scene.render.filepath = out
 bpy.ops.render.render(write_still=True)
