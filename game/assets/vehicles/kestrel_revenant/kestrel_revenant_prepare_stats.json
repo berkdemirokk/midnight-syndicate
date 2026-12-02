@@ -2,16 +2,16 @@
  "car_id": "kestrel_revenant",
  "source": "assets_src/third_party/sketchfab_unityfan/cc050/cc050-normalised.glb",
  "lod0": {
-  "tris": 80608,
+  "tris": 92787,
   "tris_by_node": {
-   "body": 38000,
+   "body": 50180,
    "brake_FL": 16,
    "brake_FR": 16,
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
    "exhaust": 144,
-   "glass": 11999,
+   "glass": 11998,
    "interior": 2998,
    "lights_front": 704,
    "lights_rear": 1608,
@@ -101,7 +101,7 @@
   "box": [
    [
     -1.1649847030639648,
-    -2.270637035369873,
+    -2.270632743835449,
     -0.004110455513000488
    ],
    [
@@ -278,4 +278,4 @@
   },
   "tail_pipes": 0
  }
-}
+}

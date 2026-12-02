@@ -66,7 +66,6 @@
   "merge_vertices": true,
   "decimate": {
     "0": {
-      "body": 0.7573,
       "glass": 0.7677,
       "interior": 0.5774,
       "trim": 0.3146,
