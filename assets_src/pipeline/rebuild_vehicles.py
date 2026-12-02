@@ -46,7 +46,7 @@ def build(car_id):
         if os.path.exists(os.path.join(ROOT, src)):
             os.remove(os.path.join(ROOT, src))  # a failed deform must not leave a stale derived source behind
         dres = subprocess.run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-P", os.path.join(HERE, cfg["deform"].get("script", "deform_vehicle.py")), "--",
-                               cfg["deform"]["preset"], os.path.join(ROOT, cfg["deform"]["from"]), os.path.join(ROOT, src)],
+                               cfg["deform"]["preset"], os.path.join(ROOT, cfg["deform"]["from"]), os.path.join(ROOT, src)] + ([str(cfg["deform"]["smooth_m"])] if "smooth_m" in cfg["deform"] else []),
                               cwd=ROOT, capture_output=True, text=True, errors="replace")
         if dres.returncode != 0 or not os.path.exists(os.path.join(ROOT, src)):
             print("%s: the %s step failed (exit %d)" % (car_id, cfg["deform"].get("script", "deform_vehicle.py"), dres.returncode))

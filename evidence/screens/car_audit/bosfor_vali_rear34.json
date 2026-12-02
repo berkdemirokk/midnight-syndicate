@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.965,
+  "luma_max": 0.964,
   "luma_min": 0.0,
   "name": "bosfor_vali_rear34",
   "perf": {
@@ -11,23 +11,23 @@
     "draw_calls": 45,
     "draw_calls_min": 45,
     "driver": "vulkan",
-    "fps": 966.962,
-    "frame_ms_avg": 1.034,
-    "frame_ms_p95": 1.052,
-    "frame_ms_p99": 1.056,
+    "fps": 802.976,
+    "frame_ms_avg": 1.245,
+    "frame_ms_p95": 3.442,
+    "frame_ms_p99": 3.626,
     "frames": 60,
     "objects": 45,
     "os": "Windows",
-    "primitives": 138564,
+    "primitives": 113676,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 469.893,
+    "video_mem_mb": 470.845,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/bosfor_vali_rear34.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-vehicles/evidence/screens/car_audit/bosfor_vali_rear34.png",
   "preset": "high",
   "scenario": "car_audit"
 }

@@ -82,7 +82,6 @@
   "merge_vertices": true,
   "decimate": {
     "0": {
-      "body": 0.7001,
       "exhaust": 0.0308,
       "interior": 0.4272,
       "lights_rear": 0.8078,

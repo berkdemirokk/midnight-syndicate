@@ -67,3 +67,49 @@ paint reads smoother and a little darker (it now mirrors the dark wall evenly in
 Still open: the residual slivers along locked borders (p99 aspect 75) and the rear flank were not hand-checked beyond the
 zebra; the garage draws about 16k fewer primitives with the new file (164.8k vs 180.6k at the same views; not explained,
 possibly Godot's automatic LOD or shadow mesh choice); other licensed cars are not retopologised.
+
+## White paint smears in the garage (2026-12-02, lane fq/vehicles): diagnosed, shipped car unchanged
+
+Symptom: on white paint the overview shot shows a dark band with a ragged edge across the door and smudges by the front
+arch (`evidence/screens/garage_q85/after_0a03c98d/desk_paint_white.jpg`).
+
+One-toggle-per-shot capture on the shipped car, desktop RTX 5060 Ti, white E8E8EC, overview, desktop layout
+(`GARAGE_PHONE_VARIANTS=1 GARAGE_VARIANT_DESKTOP=1 GARAGE_VARIANT_PAINT=E8E8EC`, grid
+`evidence/screens/vehicles_fq/tenko_white_toggles_shipped.jpg`, full frames in `vehicles_fq/tenko_before/`): the band stays
+with the probe off, the studio panorama pass off, key shadow off, key off, fill off, flake normal map off, clearcoat
+off, metallic 0 and the flake roughness map off. None of the lights or material layers draws it.
+- Paint UVs: the Tenko R paint (like every car checked: Vela, Bruiser) has no UV layer, so the flake normal and roughness
+  maps read one texel: they cannot draw blotches.
+- Automatic mesh LOD (`generate_lods`): `lod_bias = 128` on every car mesh raises the frame from 166.8k to 196.3k
+  primitives (same 249 draws), so the garage does draw Godot's generated LODs of some car meshes: this is the missing
+  ~16k primitives noted above. The picture barely changes (difference x4 nearly black,
+  `vehicles_fq/tenko_autolod_base_full_diffx4.jpg`), so it is not the smear.
+- What is left is the panel shape: the lower door is concave and faces the dark floor, so it mirrors the floor/wall
+  horizon as a dark band (a real white car does the same); the ragged edge of the band is the residual ripple of the
+  door normals (side zebra: `tools/zebra_check.py ... keep side`, `vehicles_fq/zebra_tenko_side_*`).
+
+Tried and rejected: 12 relaxation passes of the paint normals instead of 3 (a per-car `paint_smooth_passes` key). The
+side zebra got straighter stripes, but in the garage the front lost its crease definition and the door band grew at
+the overview (`vehicles_fq/tenko_garage_*_top_shipped_bottom_rejected_p12.jpg`), so the car and the pipeline were put
+back. Also tried: Taubin fairing of the free paint vertices at the end of `retopo_body.py` (10 passes within 1 mm, 40
+within 1.5 mm; 60 within 2 mm broke the 3 mm surface-deviation guard and the rebuild stopped as designed). The side
+zebra is unchanged (`vehicles_fq/zebra_tenko_side_top_shipped_bottom_rejected_fair40.jpg`): the door wobble is the
+source panel shape at a 5-15 cm wavelength, not millimetre ripple, so fairing inside the deviation limit cannot reach
+it and the code was not kept. What can still fix it: remodel the door and rear flank surfaces by hand (or move the car
+to a cleaner CC0/CC BY source), or a garage floor that is not near-black under the car (garage lane).
+
+## Other licensed cars (same lane)
+
+- `deform_vehicle.py` takes an optional `smooth_m` (config `deform.smooth_m`): the warp displacement is averaged in space
+  before it is applied. The widebody flare grows 11 cm over 10 cm of x and magnified the source shell ripples into wavy
+  flanks. Arden Havoc and Arden Ramjet use 0.1 m.
+- Arden Havoc and Bosfor Vali no longer decimate the LOD0 body: after a collapse the pipeline replaces the paint normals
+  with plain smooth shading and 35 degree creases (blocky stripes on the hood and the Havoc sill).
+- Zebra p99 corner-vs-face (lower is calmer): Havoc 46.7 -> 34.0, Ramjet 32.2 -> 30.2, Vali 50.0 -> 34.6. LOD0 triangles:
+  Havoc 88163 -> 91325, Vali 70059 -> 86337, Ramjet 85093 -> 85090. Draws unchanged (car_audit 45 front 3/4).
+- Evidence: Cycles zebra top before / bottom after `evidence/screens/vehicles_fq/zebra_{havoc,ramjet,vali}_*.jpg`; game
+  captures (car_audit, desktop RTX 5060 Ti, same paints as the catalog sheet) `vehicles_fq/before/`, `vehicles_fq/after/`,
+  `vehicles_fq/audit_front34_before_left_after_right.jpg`. In the game view the Havoc front fender and door lose their
+  crumpled look; Ramjet and Vali change only slightly at that distance.
+- Still weak: kestrel_strike (zebra p99 71.8), kestrel_lynx, kestrel_revenant, noctra_azure, noctra_sovereign and
+  noctra_titan decimate their LOD0 bodies too (same plain-smooth normals); not changed in this lane.
