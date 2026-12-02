@@ -393,7 +393,8 @@ static func _structure(parent: Node3D) -> void:
 		var cc := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE)) * (1.0 + 3.1 * ti)
 		_append_box(steel, Vector3(cc.x, ROOM_H - 0.3, cc.z), Vector3(2.0 * GLASS_R - 2.0, 0.5, 0.22), basis)
 	_commit(parent, "WallFins", steel, _steel_material(), 1)
-	_commit(parent, "FinGlow", glow, _unshaded(Color(1.2, 1.15, 1.08)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
+	# dim warm slot, not a white tube: at 1.2 unshaded it clipped to a hard white line behind the car wing (q85 review)
+	_commit(parent, "FinGlow", glow, _unshaded(Color(0.40, 0.34, 0.26)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
 
 
 ## Two real spot lights from the ceiling panels onto the car, one wash on the sign wall. Shadowless: the Mobile
