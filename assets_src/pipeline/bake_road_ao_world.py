@@ -49,6 +49,24 @@ UNIT_CUBE_VERTS = [(x, y, z) for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in 
 UNIT_CUBE_FACES = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
 
 
+def write_png_l8(path, img):
+    """Greyscale 8-bit PNG from the red channel of a Blender image (rows flipped: Blender stores bottom-up)."""
+    import struct
+    import zlib
+    w, h = img.size
+    px = img.pixels[:]
+    rows = []
+    for y in range(h - 1, -1, -1):
+        base = y * w * 4
+        rows.append(b"\x00" + bytes(min(255, max(0, int(px[base + 4 * x] * 255.0 + 0.5))) for x in range(w)))
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+    with open(path, "wb") as fh:
+        fh.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0))
+                 + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+
+
 def pow2(n):
     v = 1
     while v < n:
@@ -240,9 +258,9 @@ def main():
     bpy.ops.object.bake(type="AO", target="IMAGE_TEXTURES", use_clear=True, margin=6, margin_type="EXTEND")
 
     png = OUT_BASE + ".png"
-    img.filepath_raw = png
-    img.file_format = "PNG"
-    img.save()
+    # Single-channel 8-bit PNG (L8): an RGB save tripled the map in memory (2048^2: ~21 MB on the GPU instead of ~5.6 MB,
+    # mobile lane 2026-12-03); the shader reads .r only. The bake buffer is written directly (save_render does not carry it).
+    write_png_l8(png, img)
     px = list(img.pixels)[0::4]
     # Godot glTF space: x_g = x_b, z_g = -y_b. Blender v grows with y_b; Godot v (image top row = 0) grows with z_g:
     # v_g = 1 - (y_b - ymin) / sy = (z_g - z0) / sy with z0 = -(ymin + sy).

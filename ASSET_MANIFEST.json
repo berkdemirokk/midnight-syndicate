@@ -26659,8 +26659,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 190935,
-      "sha256": "44d46885196bf1668f8a6b238df18f9393ba49e8db0846a20145e0c1af40f2ff",
+      "bytes": 94039,
+      "sha256": "2974f2ca3702650316a4520c1c46395fd8d92a0636cf35c5f1a12f204eb0ba07",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26698,8 +26698,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 106813,
-      "sha256": "d1a16d1deb8f6941e375bc5a2321852029a55d8e23f8095c9ef61f6178312225",
+      "bytes": 57595,
+      "sha256": "67132db605815687d407767d177adb1cc11b3b48a761eed0cf30c71863a94b52",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26737,8 +26737,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 171647,
-      "sha256": "9f7c5c8b63726c15e3bc00e79c9eae9e702b5ae85176e5715bbfd8765e13a170",
+      "bytes": 86556,
+      "sha256": "fa688f8d98228983a515f01722497ecf828780f48d8a7fe11798cdebab79693c",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26776,8 +26776,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 101672,
-      "sha256": "a8aef7f09efdb5db3de126f8423984dfe9174fbeda32d4fa6bee9a197214b167",
+      "bytes": 56578,
+      "sha256": "54dab70cc94333adc2962070dc0f5d8048b9d73b938651491f1c5976b5e8410e",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26815,8 +26815,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 124352,
-      "sha256": "dc3f0766a78d0dc70dfc94024c1b1a873a30cf2502aead3d2950893b83217a0f",
+      "bytes": 69436,
+      "sha256": "01bda310da5edea6e914532c98888b4ba8a7d2bad543260ad926a8db015e2c59",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26854,8 +26854,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 107332,
-      "sha256": "6910d3f35f332b9cdc99b6d81bc40b6cee37fabe41578e58a58cbc5bcef7bc62",
+      "bytes": 59573,
+      "sha256": "0cb79ee4d38a2196e8d1272cc9252246de6adcf7ce48dac77c9cf8434a777f06",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26893,8 +26893,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 211366,
-      "sha256": "e47f923eed25b478251a242583691ec0e51297e0d5bc21a6cbc7595a88bf0fd6",
+      "bytes": 75958,
+      "sha256": "a9187d6b1681bbab3bc76f493e55fa11f008e67451f7f723ff6ffaaec3002ca5",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26932,8 +26932,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 154972,
-      "sha256": "5398706487cdec42987282729e23d44ba4ea12dbcd6f4638efdb4e9fcac9d50b",
+      "bytes": 51573,
+      "sha256": "6192e2a456ba2272e662d8c9432482240ad29a789fa26a84ae88f6fa2845ac93",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26971,8 +26971,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 259558,
-      "sha256": "acd101ba8570e865f910dadb561bf59ee054de882c01874ae58920ba8989d373",
+      "bytes": 96311,
+      "sha256": "46a281f33507adf8660aef655854358815adaee0cc182ab38a7a723f73667006",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -27010,8 +27010,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 219841,
-      "sha256": "7405beb0cdb0661b9580e7d1f83161ab757ca836cfe5d48f162a38b8ad91a71d",
+      "bytes": 80296,
+      "sha256": "2cfa87c8358ff041ff83739b02aa8171ad1f2d3627dc24a0053872a708a56c8c",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -27049,8 +27049,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 154296,
-      "sha256": "f21db2bb2f7239b2bbe1246f935e75530bd5406d11ce896dcdaac82bd5cda2e7",
+      "bytes": 61424,
+      "sha256": "5e41f00a19b789e45f17002192c63c3375aae5d2a79bd2686ea7075fcf9c91b5",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -27088,8 +27088,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 252547,
-      "sha256": "473c3f5953fa6d3a7f6f5177b5fa2b779f0aeed0c0d03e4f7b68320daaacee5b",
+      "bytes": 94940,
+      "sha256": "15281bedecf6854832ca593723a03bc1f7c359e80dc318c68aa2a500503e7931",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
