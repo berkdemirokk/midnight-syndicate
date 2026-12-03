@@ -959,3 +959,16 @@ All GPU/iPhone-dependent items GPU VALIDATION PENDING; no score claimed.
   impostors per asset and 300 m ground cells. Tests added/updated: test_mesh_splitter_custom (merge, HLOD),
   test_car_asset (mirror_lod3), test_detail_profile (phone rivals script switch), test_perf_lane_c, test_race_scene.
 - Taksim High night segfaults with the shared user-data cache from ~21:30 (PR #14's own tree too); isolated APPDATA runs fine.
+
+### Lane fx/bogaz-low (2026-12-03, owner PC, RTX 5060 Ti, base fx/pr14-gpu 319114dc)
+- Bogaz Low launch closed: car_launch night, 5 rivals, 2 runs each, private APPDATA, same settings before and after:
+  243 128 / 243 194 -> 228 736 / 228 736 primitives (budget 230k), draws 223/224 -> 198. Chase 10 s after GO also
+  cheaper: day 201.9k -> 191.9k, night 202.3k -> 192.4k (draws 213/217 -> 209/214). Desktop GPU, phone detail profile;
+  not iPhone numbers. gpu_verify 20261203_234628 (before) and 20261203_235158 (after, with before/after sheets).
+- Code: BogazShore cuts its five heavy layers (hills, houses, roofs, flat roofs, crowns) at z -200 into two nodes with
+  their own boxes, so the half behind the start camera is culled (-9.5k at the launch, terrain normals kept across the
+  cut); minimap skips track samples closer than 3 px (Bogaz's 4 m samples were 1 px chords: -4k HUD triangles);
+  rpm gauge 72 arc chords per sweep instead of 120 (-1.2k). Nothing near the car changed: no LOD, landmark or density cut.
+- Looked at: evidence/perf_fx/cmp_bogaz_low_start_night.jpg (start at GO + 3.3 s, before over after),
+  cmp_bogaz_low_start_hud.png (minimap and gauge crops at full size) and the gpu_verify before/after sheets (day and
+  night chase): the frames match. Attribution: evidence/perf_fx/db_before/after_boglow_low_launch3.27.json.

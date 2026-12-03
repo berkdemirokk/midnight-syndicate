@@ -782,3 +782,23 @@ lanes use it). The isolated runs start with default settings (HUD in English).
 Looked at: before/after crops in `evidence/perf_fx/cmp_*.jpg` (Bogaz day/night High far shore, Bogaz/Taksim night Low,
 Taksim night High, Yildirim night High) and the gpu_verify before/after sheets: far shore, road ends, reflections and
 rivals read the same; differences are race timing (rival positions) and, in the isolated runs, slightly darker facades.
+
+## Bogaz Low launch (fx/bogaz-low, 2026-12-03)
+
+Machine as above (RTX 5060 Ti desktop, phone detail profile; not iPhone numbers). car_launch night, 5 rivals, 2 runs,
+private APPDATA (copy of golden_raw/appdata) for before and after. Before: gpu_verify `20261203_234628`; after:
+`20261203_235158`.
+
+| cell | before | after | verdict |
+|---|---|---|---|
+| bogaz low launch, run 1 | 243 128 / 223 | 228 736 / 198 | PASS |
+| bogaz low launch, run 2 | 243 194 / 224 | 228 736 / 198 | PASS |
+| bogaz low chase day | 201 912 / 213 | 191 883 / 209 | PASS |
+| bogaz low chase night | 202 328 / 217 | 192 371 / 214 | PASS |
+
+draw_breakdown at GO + 3.27 s (`--mix`): FarShore 25 682 -> 16 160 (the back half behind z -200 is out of the start
+camera's view and now culled; at the start the grid is at z -245..-285 driving +z), HUD 10 282 -> 5 382 (minimap
+outline 551 one-pixel chords -> 3 px minimum; rpm arc 72 chords per sweep). Unchanged: player 68.7k, landmarks 21.7k
+(the mosque is 50-90 m ahead of the grid, LOD0 is right there), StreetFronts 21k, parked cars 17.7k, rivals 15.4k.
+The peak moved from GO + 3.3 s to GO + 1.56 s. Frames before/after: evidence/perf_fx/cmp_bogaz_low_start_night.jpg,
+cmp_bogaz_low_start_hud.png, gpu_verify before_after_bogaz_{day,night}_low.jpg: same picture.
