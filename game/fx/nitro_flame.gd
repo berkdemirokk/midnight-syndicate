@@ -134,6 +134,8 @@ func set_mesh_layers(mask: int) -> void:
 		mi.layers = mask
 	for mi: MeshInstance3D in _halos:
 		mi.layers = mask
+	if _pool != null:
+		_pool.layers = mask
 
 
 func is_emitting() -> bool:
