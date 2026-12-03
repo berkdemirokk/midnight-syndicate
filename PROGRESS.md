@@ -912,3 +912,19 @@ before/after previews in `evidence/cloud_preview/` and tests, all GPU VALIDATION
   zebra: clean, no change. Remote Control: no computer folder shared, so no GPU run from this session yet.
 - CI note: on d5817ace two city-matrix jobs stalled 20 min inside actions/checkout (never reached import or tests; same
   jobs took ~2 min to check out on e63e7bf2). The cloud token cannot re-run jobs (HTTP 403); the next push re-runs them.
+
+### Session 24 - cloud quality recovery (2026-12-03, owner PC off, baseline e0ec4c7d)
+All GPU/iPhone-dependent items GPU VALIDATION PENDING; no score claimed.
+- Galata: 33 first-row market shophouses -> stone apartments where they fit (2a9de9ec), Blender before/after looked at.
+- Mobile memory (desktop estimates): road AO maps L8 (~21 -> 5.6 MB per 2048^2), 174 impostor atlases VRAM-compressed at
+  512 px (~4.2 -> 0.17 MB each), shared car tail/tyre textures (~32 -> 8.4 MB, PSNR 44.9-51.5 dB), three reflection
+  panoramas (PSNR >= 40 dB kept; day and City night stay lossless), Barcelona plaques 256 px; settings save atomic;
+  test_mobile_readiness; TESTFLIGHT_CANDIDATE_CHECKLIST.md; HARDWARE_VALIDATION_CHECKLIST.md.
+- Perf: Sitges marina and Garraf massif out of the planar road mirror (b52d157a).
+- Gameplay: traffic lanes clamped to the local road span (99e7d364): Galata bend s ~1392 (-5.13/+4.87 m) put the +5 m
+  lane on the kerb, stalled civilians pinned the racers (galata_sprint stuck 2 + teleport). Drift-session stucks: root
+  cause found (bot handbrake pulse and sustain throttle stay on while the nose is 30-60 deg off the line), a per-event
+  technique table passed alone but failed inside the full suite locally and on CI (chaotic sensitivity): reverted
+  (d3ee3112) with its test; open.
+- Hero car (noctra_sable) door/hood wobble: source panel shape, earlier fairing attempts rejected; needs a remodel or a
+  cleaner source (owner). Race-start peaks and shader hitches: need GPU attribution before cutting anything.
