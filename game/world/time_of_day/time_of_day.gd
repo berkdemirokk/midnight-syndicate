@@ -43,10 +43,12 @@ const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_lig
 ##    0.6 sRGB tint (no planar mirror on Low: the sodium-lit road read as a flat orange-brown sheet) and doubles the sheen.
 const ROAD_TONE: Dictionary = {
 	"day": {
-		"high_medium": {"default": 0.75, "istanbul_bogaz": 0.8, "istanbul_taksim": 0.6, "istanbul_maslak": 0.75},
+		# Restore lane 2026-12-03 (RTX 5060 Ti golden pairs vs 5beffe7b, evidence/golden/restore_road): the 0.75 rows read as
+		# pale grey concrete next to the dark 5beffe7b road; 0.5 with the day scan contrast is dark asphalt again.
+		"high_medium": {"default": 0.5, "istanbul_bogaz": 0.55, "istanbul_taksim": 0.45, "istanbul_maslak": 0.5},
 		# Low by day x1.25 after the Bogaz A/B of 2026-12-03 (evidence/cloud_lavapipe/asphalt_2026-12-03): at 0.6 the road
 		# read too dark and the white arrows glared; 0.75 is mid grey asphalt with readable, not shouting, markings.
-		"low": {"default": 0.75, "istanbul_taksim": 0.625, "istanbul_dolapdere": 0.8, "istanbul_yildirim": 0.8},
+		"low": {"default": 0.5, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
 	"night": {"high_medium": {"default": 1.0}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
@@ -128,6 +130,7 @@ var road_albedo_scale: float = 1.0  ## linear asphalt albedo multiplier: ROAD_TO
 var road_low_night: bool = false  ## Low preset, wet night, and ROAD_TONE darkens this track: the sheen is doubled
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
 var road_specular: float = 0.75  ## asphalt specular, a share of the stock 0.5. Set per hour on its own: std_specular is a wall value and left the dry road with none. Night 0.75: at 1 stacked lamp highlights read as a white glass sheet
+var road_scan_contrast: float = 1.0  ## wet_asphalt scan_contrast: linear contrast of the asphalt scan around its mean (day lifts it)
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
@@ -271,9 +274,10 @@ func _make_day() -> void:
 	lamps_on = false
 	sign_light_scale = 0.0
 	impostor_lift = 0.0
-	# Was 0.3 (the wall value): F0 0.0036 gave the grain and the roughness map nothing to show on a dark road. The 0.3 came
-	# from a road that mirrored the blue sky and facades, so check the far road for a blue cast when this is retuned.
-	road_specular = 0.75
+	# 5beffe7b value, back from 0.75 (restore lane 2026-12-03): 0.75 mirrored the blue sky over the whole dry road and read
+	# as pale concrete in the golden pairs. The grain now shows through scan_contrast instead of the specular.
+	road_specular = 0.3
+	road_scan_contrast = 1.6
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
 	road_sheen = 0.0
@@ -591,6 +595,7 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "puddle_level", road_puddles)
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				sm.set_shader_parameter("normal_strength", road_normal)
+				sm.set_shader_parameter("scan_contrast", road_scan_contrast)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
 				sm.set_shader_parameter("albedo_scale", road_albedo_scale)
