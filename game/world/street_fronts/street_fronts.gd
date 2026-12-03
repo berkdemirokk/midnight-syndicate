@@ -190,19 +190,16 @@ func _place(root_xf: Transform3D, slot: Dictionary, parent: Node3D) -> void:
 	lod0.layers = (lod0.layers & ~1) | NO_MIRROR_LAYER
 	lod0.visibility_range_begin = 0.0
 	lod0.visibility_range_end = LOD0_END_M
-	# Low: hard LOD0 -> LOD1 switch (the 4 m dither band drew both models; fx/perf, Bogaz Low launch), LOD1 starting 0.5 m
-	# early so the two AABB centres never leave a one-frame gap
-	var low: bool = Settings.get_preset_id() == "low"
-	lod0.visibility_range_end_margin = 0.0 if low else FADE_M
-	lod0.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED if low else GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	lod0.visibility_range_end_margin = FADE_M
+	lod0.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	lod0.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	node.add_child(lod0)
 	var lod1 := MeshInstance3D.new()
 	lod1.name = "LOD1"
 	lod1.mesh = _lods[id][1]
 	lod1.layers = (lod1.layers & ~1) | NO_MIRROR_LAYER  ## the mirror gets the cheap copy below instead (LOD1 there cost 2x)
-	lod1.visibility_range_begin = LOD0_END_M - (0.5 if low else 0.0)
-	lod1.visibility_range_begin_margin = 0.0 if low else FADE_M
+	lod1.visibility_range_begin = LOD0_END_M
+	lod1.visibility_range_begin_margin = FADE_M
 	lod1.visibility_range_end = LOD1_END_M
 	lod1.visibility_range_end_margin = FADE_M
 	lod1.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF

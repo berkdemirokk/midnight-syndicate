@@ -715,3 +715,70 @@ Before `evidence/gpu_verify/20261202_083917` (branch base), after `20261202_0903
 
 Dolapdere, Yildirim and every Barcelona gameplay/street frame PASS before and after. Looked at: before/after sheets of Bogaz day and night,
 Taksim day/night, Nisantasi day/night, Yildirim day (facade crop), Dolapdere day/night, Garraf and Eixample gameplay.
+
+## Perf lane fx/perf, 2026-12-03 (dev PC: NVIDIA GeForce RTX 5060 Ti, Windows 11, Godot 4.7.2 Mobile; NOT an iPhone number)
+
+Base: PR #14 head `ad6a026c`, its GPU run `evidence/gpu_verify/20261203_191912` (before). After: gpu_verify
+`20261203_213032` (High: Bogaz, Galata, Yildirim, Taksim day), `20261203_220507` (Low, all 8 tracks), `20261203_221347`
+(High: Taksim, City, Maslak, Dolapdere, Nisantasi), `20261203_222145` (Taksim and Bogaz, Low and High, 2 launch runs each,
+final code). All budget passes on the phone detail profile (`--phone-profile`). Attribution: draw_breakdown at the launch
+peak moment (`--at=<peak s> --mix`) and car_launch per-car rows, kept in `evidence/perf_fx/`.
+
+Where the cost was (draw_breakdown, before):
+- Bogaz Low launch: road pieces 125 draws (sidewalk 68, structure 25, road 22): the light splitter's pieces, most of them
+  250-700 m ahead where every city light has faded; rivals 48 draws; player 68.7k primitives (LOD0, 29 % of the budget);
+  HUD 10.2k primitives / 13 draws (counted by the gate; not this lane).
+- Taksim Low launch: road 104 draws, SecondRow 36 draws (back-row impostor cells).
+- High launches: rivals 129-259k (Yildirim: a rival 2.9 m from the camera on LOD0 and three on LOD1), player 97k, the
+  road mirror 70-110k (a rival within 6 m was mirrored from LOD1), Bogaz far shore 84k (crowns 43.7k), Bogaz parked
+  cars 41.6k at 1.56 s and 56.4k at 3.27 s, a 22 m grid rival drawing LOD1 and LOD2 together in the 2 m dither band.
+
+Changes (all measured; parts of origin/fq/perf-wip that were taken are marked wip):
+- MeshSplitter far HLOD: a split mesh keeps its whole mesh as a far LOD past the light fade end + 20 m + half its
+  diagonal; the pieces draw only nearer (visibility_parent). Far source left out of the light budget volumes.
+- MeshSplitter neighbour merge (wip): neighbours whose joint box is still under the light limit become one piece.
+- Phone profile, Medium/High rivals: script LOD switching with hard switches (as on Low), mirror copies from LOD2 (near)
+  and LOD3 (far) instead of LOD1/LOD2 (`CarLod.mirror_lod3`); road mirror far clip 50 m (desktop profile keeps 60).
+- Low rivals: LOD3 from 28 m (was 140 m); LOD3 wheels batched like LOD0-2.
+- Parked cars: phone Medium/High LOD ends 25/70/150 m (was 35/90/150, desktop unchanged); Low 14/40/120 (wip).
+- Bogaz far shore: High/Medium crowns a 5-sided 15-triangle dome (35 before); far house walls without the buried bottom face.
+- Taksim: back-row impostors per asset (no 300 m cells) and 300 m ground cells (wip). The wip's 90 m sign cells were
+  tried and reverted: the ECZANE/SEFA sign next to the start camera disappeared (cell centre range).
+- Tried and dropped (no measured gain): rival mesh_lod_bias 0.5 on phone High (0.8k in the main view), StreetFronts
+  Low hard switch and 18 m LOD0 end (Bogaz Low launch 243 131 with and without).
+
+Launch peaks (car_launch, night, 5 rivals, worst run; primitives / draws):
+| cell | before (PR #14) | after | verdict |
+|---|---|---|---|
+| bogaz low | 254 063 / 285 | 243 131 / 224 | FAIL (primitives, open) |
+| taksim low | 172 933 / 279 | 173 097 / 224 | PASS |
+| bogaz high | 518 261 / 341 | 441 978 / 258 | PASS |
+| galata high | 463 360 / 263 | 403 368 / 254 | PASS |
+| yildirim high | 468 585 / 200 | 427 243 / 205 | PASS |
+| taksim high | 373 751 / 341 | 335 328 / 286 | PASS |
+| city / maslak / dolapdere / nisantasi high | 389 / 358 / 343 / 360k | 332 / 302 / 289 / 303k | PASS |
+| city / maslak / galata / yildirim / dolapdere / nisantasi low | 183 / 173 / 192 / 169 / 146 / 149k | 176 / 166 / 187 / 167 / 142 / 141k | PASS |
+
+Chase view 10 s after GO: Galata night High 470 992 / 423 -> 390 941 / 414 (PASS, was the one failing chase cell);
+Bogaz night Low 209 210 / 228 -> 202 279 / 217; Bogaz night High 412 376 / 350 -> 368 851 / 344; every chase cell PASS.
+
+Vehicle LOD gain (car_launch CAR_ATTR, per car, all passes): High player LOD0 88.7k; High rival LOD1 29-35k, LOD2
+6.7-8.5k; Low player LOD0 68.2k; Low rival LOD2 1.2-3.7k -> LOD3 0.4-1.7k. test_car_lod_single PASS (gate in every run).
+
+Bogaz Low launch (open): 243k at GO + 0.95-3.3 s, draws fine. What is left at 3.27 s: player 68.7k, road 28.3k,
+far shore 25.7k, landmarks 21.7k, StreetFronts 21k, parked cars 17.7k, rivals 15.4k, bridge/mosque 13.1k, HUD 10.3k.
+Main viewport mesh LOD threshold 6 would save 3.5k only. Not cut: the player car and the landmarks.
+
+Frame times and hitches: Dolapdere High night hitch_probe (GO + 12 s, `evidence/perf_fx/hitch_dolapdere_high_night.json`):
+no frame over 57 ms, 2 specialisation compiles at GO + 6.26 s with no spike; the earlier 541 ms frame did not repeat
+(the probe's own per-frame scan costs about 38 ms of process time, so it hides small hitches). Eixample night grid High:
+254k / 236 draws, p99 3.4 ms (no first-frame hitch in this run).
+
+Environment finding: from about 21:30 every Taksim High night run (tod_tracks and car_launch) segfaulted at load in
+this worktree, PR #14's own game tree included. With APPDATA pointed at an empty folder (own user data: shader and
+pipeline caches) it ran; the shared `Godot/app_userdata/Midnight Syndicate` cache is the suspect (not deleted: other
+lanes use it). The isolated runs start with default settings (HUD in English).
+
+Looked at: before/after crops in `evidence/perf_fx/cmp_*.jpg` (Bogaz day/night High far shore, Bogaz/Taksim night Low,
+Taksim night High, Yildirim night High) and the gpu_verify before/after sheets: far shore, road ends, reflections and
+rivals read the same; differences are race timing (rival positions) and, in the isolated runs, slightly darker facades.
