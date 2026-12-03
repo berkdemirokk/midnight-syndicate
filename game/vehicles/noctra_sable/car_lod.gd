@@ -28,6 +28,9 @@ const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 cop
 ## metres (a rival in the band cost 97-115k primitives) and a part could vanish for a frame. No ranges are set then.
 @export var script_switch: bool = false
 @export_range(0.0, 5.0, 0.1) var hysteresis_m: float = 1.0
+## Race on the phone profile (rivals): the road mirror shows a LOD2 copy to the split and a LOD3 copy beyond, instead of
+## LOD1 and LOD2 (a blurred wet-road reflection; about 5k primitives less per rival in every High frame). Set before build_mirror_lod().
+@export var mirror_lod3: bool = false
 @export var force_lod0: bool = false  ## player car and garage: LOD0 always, no distance switching
 @export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..3 forces that LOD
 @export var paint_colour: Color = CarMaterials.DEFAULT_PAINT
@@ -59,13 +62,13 @@ func _ready() -> void:
 
 ## LOD0 and LOD1 draw batching (docs/design/CAR_AUDIT.md): underbody into trim, wheels and brakes into one skinned mesh
 ## plus tyre MultiMeshes. LOD2 batches its four wheels too (the rival LOD at a race start: 4 wheel draws -> 1-2 per car).
-## LOD3 stays as authored (90-triangle wheels, rarely in view). Runs after CarMaterials.apply (it copies the finished
+## LOD3 batches them too (fx/perf: Low rivals take LOD3 from 28 m, where four 90-triangle wheels were four draws). Runs after CarMaterials.apply (it copies the finished
 ## materials) and before the ranges and the brand paint, so the new nodes get both. batch_draws = false (measurement,
 ## tests) leaves the car as authored.
 func _batch_lods() -> void:
 	if not batch_draws:
 		return
-	for i: int in mini(_lods.size(), 3):
+	for i: int in mini(_lods.size(), 4):
 		if _lods[i] != null:
 			if i < 2:
 				CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
@@ -110,10 +113,11 @@ func _show_only(index: int) -> void:
 func build_mirror_lod() -> void:
 	if _mirror_lod != null or _lods.size() < 2 or _lods[0] == null or _lods[1] == null:
 		return
-	_mirror_lod = _make_mirror_copy(_lods[1], MIRROR_LOD_NAME)
-	if _lods.size() > 2 and _lods[2] != null:
-		_mirror_lod2 = _make_mirror_copy(_lods[2], MIRROR_LOD2_NAME)
-	for lod: Node3D in [_lods[0], _lods[1]]:
+	var shift: int = 1 if _mirror_shift() else 0
+	_mirror_lod = _make_mirror_copy(_lods[1 + shift], MIRROR_LOD_NAME)
+	if _lods.size() > 2 + shift and _lods[2 + shift] != null:
+		_mirror_lod2 = _make_mirror_copy(_lods[2 + shift], MIRROR_LOD2_NAME)
+	for lod: Node3D in _lods.slice(0, 2 + shift):
 		for n: Node in _geometry_of(lod):
 			var mi: GeometryInstance3D = n as GeometryInstance3D
 			if mi.layers & MIRROR_LAYER_BIT == 0:  # not the copies (a copy of LOD1 sits under the car, not under LOD1)
@@ -266,9 +270,15 @@ func _apply_mirror_ranges(forced: int) -> void:
 	if _mirror_lod == null:
 		return
 	var split: float = minf(MIRROR_LOD2_START_M, lod1_start_m)
-	_set_mirror_range(_mirror_lod, forced <= 1, 0.0, split if forced < 0 and _mirror_lod2 != null else (lod2_start_m if forced < 0 else 0.0))
+	var shift: int = 1 if _mirror_shift() else 0  # mirror_lod3: the copies are LOD2/LOD3 and the regular LOD2 is on the detail layer
+	var far_end: float = lod3_start_m if shift == 1 else lod2_start_m
+	_set_mirror_range(_mirror_lod, forced <= 1 + shift, 0.0, split if forced < 0 and _mirror_lod2 != null else (far_end if forced < 0 else 0.0))
 	if _mirror_lod2 != null:
-		_set_mirror_range(_mirror_lod2, forced < 0, split, lod2_start_m)
+		_set_mirror_range(_mirror_lod2, forced < 0, split, far_end)
+
+
+func _mirror_shift() -> bool:
+	return mirror_lod3 and _has_lod3() and _lods[2] != null
 
 
 func _set_mirror_range(root: Node3D, shown: bool, begin: float, end: float) -> void:

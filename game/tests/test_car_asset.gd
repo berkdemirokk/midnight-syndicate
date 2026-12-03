@@ -305,3 +305,31 @@ func test_mirror_lod_stands_in_for_lod0() -> void:
 	check(not car.get_mirror_lod().visible and not (car.find_child(CarLod.MIRROR_LOD2_NAME, true, false) as Node3D).visible, "mirror LOD still visible with LOD2 forced")
 	await cleanup(_spawned)
 	_spawned.clear()
+
+
+## mirror_lod3 (phone-profile rivals, fx/perf): the mirror copies come from LOD2 and LOD3, the regular LOD2 leaves the
+## mirror (detail layer), the far copy ends where the regular LOD3 starts, and a forced LOD2 still has a reflection.
+func test_mirror_lod3_copies_lod2_and_lod3() -> void:
+	var car: CarLod = _spawn()
+	await frames(2)
+	if car.get_node_or_null("LOD3") == null:
+		check(false, "the test car has no LOD3")
+		return
+	car.mirror_lod3 = true
+	car.build_mirror_lod()
+	var lod2_meshes: Array = _mesh_nodes(car.get_node("LOD2")).filter(func(m: MeshInstance3D) -> bool: return m.name != CarWheelBatch.RIG_NAME)
+	var lod3_meshes: Array = _mesh_nodes(car.get_node("LOD3"))
+	var near: Array[MeshInstance3D] = _mesh_nodes(car.get_mirror_lod())
+	var far: Array[MeshInstance3D] = _mesh_nodes(car.find_child(CarLod.MIRROR_LOD2_NAME, true, false) as Node3D)
+	check(near.size() > 0 and near[0].mesh == (lod2_meshes[0] as MeshInstance3D).mesh, "near mirror copy shares the LOD2 meshes")
+	check(far.size() > 0 and far[0].mesh == (lod3_meshes[0] as MeshInstance3D).mesh, "far mirror copy shares the LOD3 meshes")
+	for mi: MeshInstance3D in far:
+		check(mi.layers == CarLod.MIRROR_LAYER_BIT and is_equal_approx(mi.visibility_range_end, car.lod3_start_m), "far copy layer or range wrong")
+	for mi: MeshInstance3D in lod2_meshes:
+		check(mi.layers & 1 == 0, "regular LOD2 mesh %s is still seen by the mirror" % mi.name)
+	car.set_forced(2)
+	check(car.get_mirror_lod().visible, "a forced LOD2 keeps its (LOD2 copy) reflection")
+	car.set_forced(3)
+	check(not car.get_mirror_lod().visible, "a forced LOD3 is reflected by the regular LOD3 alone")
+	await cleanup(_spawned)
+	_spawned.clear()

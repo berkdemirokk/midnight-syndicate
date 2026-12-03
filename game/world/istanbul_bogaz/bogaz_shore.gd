@@ -204,7 +204,7 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 				_add_house(walls, roofs, flats, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.7 + 0.2 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
 			zc += step_z
 		x_cur += step_x
-	_commit_boxes("FarHouses", _box_mesh(), walls, true)
+	_commit_boxes("FarHouses", _box_mesh(true), walls, true)  # walls are sunk 2 m+ into the hill: no bottom face
 	_commit_boxes("FarRoofs", _gable_mesh(), roofs, false)
 	_commit_boxes("FarFlatRoofs", _box_mesh(), flats, false)
 	stats["houses"] = walls.size()
@@ -277,7 +277,7 @@ func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: boo
 	add_child(mmi)
 
 
-func _box_mesh() -> Mesh:
+func _box_mesh(no_bottom: bool = false) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Color.WHITE
@@ -286,6 +286,8 @@ func _box_mesh() -> Mesh:
 		v.append(Vector3(-0.5 if (k & 1) == 0 else 0.5, 0.0 if (k & 2) == 0 else 1.0, -0.5 if (k & 4) == 0 else 0.5))
 	# faces with outward winding (counter-clockwise seen from outside)
 	var faces: Array = [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]]
+	if no_bottom:
+		faces.remove_at(2)  # [0, 1, 5, 4] is the y = 0 face
 	for f: Array in faces:
 		for idx: int in [0, 2, 1, 0, 3, 2]:
 			st.set_smooth_group(-1)  # flat faces: smoothed corner normals shaded every house like a cylinder
@@ -355,8 +357,8 @@ func _cone_mesh() -> Mesh:
 func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg: int = 7
-	var rings: int = 3 if not _low else 1  # Low: a 7-triangle dome instead of 35 (21 before this change), 650 m+ away
+	var seg: int = 7 if _low else 5
+	var rings: int = 2 if not _low else 1  # Low: a 7-triangle dome; High/Medium a 5-sided 15-triangle dome (35 before fx/perf: 1249 crowns, 43.7k -> 18.7k primitives at the Bogaz High start), 650 m+ away
 	for r: int in rings:
 		var p0: float = PI * 0.5 * float(r) / float(rings)
 		var p1: float = PI * 0.5 * float(r + 1) / float(rings)

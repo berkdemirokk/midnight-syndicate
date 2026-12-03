@@ -10,9 +10,17 @@ extends RefCounted
 const MIN_CELL_M: float = 2.0  ## a cell whose triangle centroids span less than this on every axis is not cut further
 const MAX_DEPTH: int = 10
 
+static var merge_neighbours: bool = true  ## off: every halving cut stays a piece (before/after measurement)
+
+
+const FAR_META: StringName = &"split_far"  ## set on a source kept as the far mesh (see far_m): not a lit volume any more
 
 ## Returns the number of pieces created (0 = left alone: under budget, not triangles, or nothing to cut).
-static func split(mi: MeshInstance3D, lights: Array, min_excess: int = 0) -> int:
+## far_m > 0 (the distance where the city lights have faded out): the source keeps its whole mesh as a far HLOD, drawn
+## once its AABB centre is far_m plus half its diagonal away (no city light reaches it there, so the 8-light limit does
+## not matter), and the pieces draw only nearer (visibility_parent). Bogaz Low drew 68 sidewalk and 25 structure pieces at
+## the start, most of them 250-700 m ahead (fx/perf). Sources that already carry a visibility range are not touched.
+static func split(mi: MeshInstance3D, lights: Array, min_excess: int = 0, far_m: float = 0.0) -> int:
 	var mesh: Mesh = mi.mesh
 	if mesh == null or not _over(mi.global_transform * mesh.get_aabb(), lights, min_excess):
 		return 0
@@ -22,7 +30,7 @@ static func split(mi: MeshInstance3D, lights: Array, min_excess: int = 0) -> int
 	var all: PackedInt32Array = PackedInt32Array()
 	for t: int in (ctx["cent"] as PackedVector3Array).size():
 		all.append(t)
-	var cells: Array = _cells(all, ctx, mi.global_transform, lights, 0)
+	var cells: Array = _merge_cells(_cells(all, ctx, mi.global_transform, lights, 0), ctx, mi.global_transform, lights)
 	if cells.size() < 2:
 		return 0
 	var pieces: Array[MeshInstance3D] = []
@@ -30,9 +38,16 @@ static func split(mi: MeshInstance3D, lights: Array, min_excess: int = 0) -> int
 		var piece: MeshInstance3D = _make_piece(mi, mesh, ctx, cells[c] as PackedInt32Array)
 		piece.name = "%s_p%02d" % [String(mi.name), c]
 		pieces.append(piece)
-	mi.mesh = null
+	var hlod: bool = far_m > 0.0 and mi.visibility_range_begin <= 0.0 and mi.visibility_range_end <= 0.0
+	if hlod:
+		mi.visibility_range_begin = far_m + (mi.global_transform * mesh.get_aabb()).size.length() * 0.5
+		mi.set_meta(FAR_META, true)
+	else:
+		mi.mesh = null
 	for p: MeshInstance3D in pieces:
 		mi.add_child(p)
+		if hlod:
+			p.visibility_parent = NodePath("..")
 	return pieces.size()
 
 
@@ -113,6 +128,45 @@ static func _cells(ids: PackedInt32Array, ctx: Dictionary, xf: Transform3D, ligh
 	var out: Array = _cells(a, ctx, xf, lights, depth + 1)
 	out.append_array(_cells(b, ctx, xf, lights, depth + 1))
 	return out
+
+
+## The halving cuts every cell on its own, so neighbours (list order follows the cuts) often fit under the limit
+## together: each run of neighbours whose joint box is still under the limit becomes one piece (one draw per material
+## instead of one per half; Bogaz sidewalks were 69 draws at the start on Low).
+static func _merge_cells(cells: Array, ctx: Dictionary, xf: Transform3D, lights: Array) -> Array:
+	if not merge_neighbours:
+		return cells
+	var out: Array = []
+	var acc: PackedInt32Array = PackedInt32Array()
+	var acc_box: AABB
+	for c: PackedInt32Array in cells:
+		var box: AABB = _box(c, ctx)
+		if acc.is_empty():
+			acc = c
+			acc_box = box
+			continue
+		var joint: AABB = acc_box.merge(box)
+		if _over(xf * joint, lights):
+			out.append(acc)
+			acc = c
+			acc_box = box
+		else:
+			acc.append_array(c)
+			acc_box = joint
+	if not acc.is_empty():
+		out.append(acc)
+	return out
+
+
+static func _box(ids: PackedInt32Array, ctx: Dictionary) -> AABB:
+	var tmin: PackedVector3Array = ctx["tmin"]
+	var tmax: PackedVector3Array = ctx["tmax"]
+	var lo: Vector3 = Vector3(INF, INF, INF)
+	var hi: Vector3 = Vector3(-INF, -INF, -INF)
+	for t: int in ids:
+		lo = lo.min(tmin[t])
+		hi = hi.max(tmax[t])
+	return AABB(lo, hi - lo)
 
 
 static func _make_piece(src: MeshInstance3D, mesh: Mesh, ctx: Dictionary, ids: PackedInt32Array) -> MeshInstance3D:

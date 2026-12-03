@@ -99,6 +99,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var lamp_merge_m: float = 3.0  ## lamp heads closer than this are one double lamp: one spot is kept
 @export_range(0.0, 8.0) var tunnel_light_energy_scale: float = 6.0  ## underpass ceiling omnis: walls and road get a pool every 12 m
 @export_range(0, 8) var split_min_excess: int = 1  ## a mesh is only split when it is touched by more than 8 + this many lights of one type: every split costs draw calls, one or two lights over are cheaper to drop
+const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole far mesh this far past the light fade end (a light just short of it still adds a little)
 @export_range(0.0, 8.0) var string_light_energy_scale: float = 3.0  ## market string lights: warm dapple on the street under them
 @export var lamp_spot_angle_deg: float = 55.0  ## wide cone for street lamp heads
 @export var lamp_pool_radius_m: float = 10.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
@@ -136,9 +137,12 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var parked_car_count: int = 80  ## Arden Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
 @export var parked_car_count_desktop: int = 0  ## > 0: parked_car_count on the desktop detail profile; 0 = parked_car_count everywhere
 const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
+## Medium/High on the phone profile: 35/90 put 56k primitives of parked cars in the Bogaz High launch at GO + 3.3 s
+## (draw_breakdown, fx/perf; 48k in the earlier perf lane's measurement). The desktop profile keeps PARKED_LOD_END_M.
+const PARKED_LOD_END_PHONE_M: Array[float] = [25.0, 70.0, 150.0]
 ## Low preset: the 7k-triangle LOD0 ends at 14 m and the 2.5k LOD1 at 45 m, the last car still at 150 m. Bogaz Low drew
 ## 37.7k primitives of parked cars 10 s after GO and 50k at the start (draw_breakdown 2026-12-02), mostly LOD0 cars.
-const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 45.0, 150.0]
+const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bogaz Low launch over 230k primitives (fx/perf, from the earlier perf lane's fq/perf-wip)
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
@@ -1653,7 +1657,7 @@ func _build_parked_cars(lap: float) -> void:
 		var bx: Array[Transform3D] = []
 		for xf3: Transform3D in (cells[key3]["body"] as Array):
 			bx.append(to_local * xf3)
-		var ends: Array[float] = PARKED_LOD_END_LOW_M if Settings.get_preset_id() == "low" else PARKED_LOD_END_M
+		var ends: Array[float] = PARKED_LOD_END_LOW_M if Settings.get_preset_id() == "low" else (PARKED_LOD_END_PHONE_M if GraphicsPreset.is_phone_profile() else PARKED_LOD_END_M)
 		for lod: int in lods.size():
 			var near_m: float = 0.0 if lod == 0 else ends[lod - 1]
 			var far_m: float = ends[lod]
@@ -2071,7 +2075,7 @@ func _split_over_budget(lights: Array) -> void:
 	for n: Node in _all_nodes(_geo):
 		if not n is MeshInstance3D or _budget_skip(String(n.name)):
 			continue
-		var k: int = MeshSplitter.split(n as MeshInstance3D, lights, split_min_excess)
+		var k: int = MeshSplitter.split(n as MeshInstance3D, lights, split_min_excess, light_fade_begin_m + light_fade_length_m + SPLIT_FAR_MARGIN_M)
 		if k > 0:
 			cut += 1
 			pieces += k
@@ -2094,7 +2098,7 @@ func _budget_volumes() -> Dictionary:
 		var nm: String = String(n.name)
 		if _budget_skip(nm):
 			continue
-		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and nm not in ["LOD1", "LOD2"]:
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and nm not in ["LOD1", "LOD2"] and not n.has_meta(MeshSplitter.FAR_META):
 			aabbs.append((n as Node3D).global_transform * (n as MeshInstance3D).get_aabb())
 			names.append(nm)
 			soft.append(n is MultiMeshInstance3D)
