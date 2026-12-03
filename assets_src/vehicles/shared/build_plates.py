@@ -52,14 +52,15 @@ def width(s, unit, gap=1.5, space=2.2):
     return sum(unit * space if c == " " else unit * (4 + gap) for c in s) - unit * gap
 
 
-def plate(number, w=512, h=128):
+def plate(number, w=512, h=128, band_text="TR"):
     W, H = w * SS, h * SS
     im = Image.new("RGB", (W, H), (236, 238, 234))
     d = ImageDraw.Draw(im)
     band = int(W * 0.105)
     d.rectangle((0, 0, band, H), fill=(20, 62, 150))
     tu = band / 16.0
-    text(d, "TR", band / 2 - width("TR", tu) / 2, H * 0.66, tu, int(tu * 1.5), (240, 242, 245))
+    if band_text:
+        text(d, band_text, band / 2 - width(band_text, tu) / 2, H * 0.66, tu, int(tu * 1.5), (240, 242, 245))
     unit = H * 0.56 / 8.0
     x0 = band + (W - band - width(number, unit)) / 2
     text(d, number, x0, H * 0.22, unit, int(unit * 1.25), (14, 14, 16))
@@ -68,7 +69,9 @@ def plate(number, w=512, h=128):
     return im.resize((w, h), Image.LANCZOS)
 
 
-for car, number in PLATES.items():
+import sys
+CITY_ONLY = "--city" in sys.argv
+for car, number in ({} if CITY_ONLY else PLATES).items():
     for lod in range(3):
         p = os.path.join(ROOT, "game", "assets", "vehicles", car, "%s_lod%d_plate_base.png" % (car, lod))
         if not os.path.exists(p):
@@ -91,9 +94,20 @@ PIPELINE_PLATES = {"kestrel_vanta": "34 KV 517", "arden_havoc": "34 AH 208",
                    "noctra_azure": "34 NA 049", "kestrel_revenant": "34 KR 050",
                    "bosfor_vali": "34 BV 112", "kestrel_lynx": "34 KY 820", "noctra_regent": "34 NR 029"}
 PLATE_DIRS = {"atmaca_modified": "bosfor_atmaca"}  # cars whose asset folder is not named after the car id
-for car, number in PIPELINE_PLATES.items():
+for car, number in ({} if CITY_ONLY else PIPELINE_PLATES).items():
     d = os.path.join(ROOT, "game", "assets", "vehicles", PLATE_DIRS.get(car, car))
     os.makedirs(d, exist_ok=True)
     p = os.path.join(d, "%s_plate_base.png" % car)
     plate(number).save(p)
     print(p, 512, 128)
+
+# Barcelona races (CarMaterials.set_city_plates): a Spanish-style layout, four digits and three consonants, invented
+# numbers, and a blank band: no country letters, no emblem, no stars. Run with --city to write only these.
+CITY_PLATES = {"bcn": ["4271 BKR", "8915 GMS", "1603 HTV", "5538 KNY", "2746 RBS", "9182 TVH", "3057 MRG", "6624 SNK"]}
+for city, numbers in CITY_PLATES.items():
+    d = os.path.join(ROOT, "game", "assets", "vehicles", "shared", "plates")
+    os.makedirs(d, exist_ok=True)
+    for i, number in enumerate(numbers):
+        p = os.path.join(d, "plate_%s_%d.png" % (city, i))
+        plate(number, band_text="").save(p)
+        print(p, 512, 128)

@@ -959,3 +959,28 @@ All GPU/iPhone-dependent items GPU VALIDATION PENDING; no score claimed.
   impostors per asset and 300 m ground cells. Tests added/updated: test_mesh_splitter_custom (merge, HLOD),
   test_car_asset (mirror_lod3), test_detail_profile (phone rivals script switch), test_perf_lane_c, test_race_scene.
 - Taksim High night segfaults with the shared user-data cache from ~21:30 (PR #14's own tree too); isolated APPDATA runs fine.
+### Session 25, visual lane fx/visual (2026-12-03, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+Defects from the PR #14 GPU run (evidence/gpu_verify/20261203_191912), each checked in real captures; before/after in
+`evidence/screens/fx_visual/` (before = the PR #14 run frame, after = this branch, same scenario and preset):
+- Garage "clipped STREET EMPIRE header": not in the game. The full 1920x1080 frames show the header whole; the contact
+  sheet's black label bar covered the top 72 px of every tile. tools/gpu_verify.py now draws the label along the bottom.
+  The lone SELECT slab under the stat bars now has the red chamfer outline (garage_hud.gd); phone layout unchanged
+  (before_after_garage_*). 19.5:9 desktop not re-shot (style-only change).
+- Yildirim night magenta/pixelated blocks: M_ShopInterior (shared window_atlas shader) let only the brightest painted
+  goods glow, as loose coloured blocks. Shops now light the whole bay through the room interior mapping (one room per
+  bay, blurred goods via a new emissive_blur mip bias, lower threshold, energy x0.75); lit rooms everywhere get a
+  ceiling-lamp falloff; window atlas samplers anisotropic. Also changes the Dolapdere and City shop rows (looked at).
+- Plates: Barcelona races put one of eight invented Spanish-style plates (four digits, three consonants, blank band, no
+  emblem/stars; build_plates.py --city) on every car via CarMaterials.set_plate_picture (RaceScene.CITY_PLATES); Istanbul
+  keeps 34 plates. Seen on the player car at Garraf (bcn_plate_garraf_day.jpg). test_car_materials covers it.
+- Garraf massif: the planar profile UVs smeared the limestone into streaks on the slopes; M_Coast_Limestone is now
+  object triplanar at the same 14 m tile (before_after_garraf_massif_triplanar.jpg).
+- Checked, fine: Taksim Sun Column, tram and catenary sit on the plaza (taksim_square_column_tram.jpg); Sitges marina
+  pontoons and boats sit on the water (sitges_marina_day.jpg).
+- NOT fixed: Bogaz night pale-blue window rectangles (PhotoFronts Row_087, photo picture; the storefront-glass cool-LED
+  tone was softened but did not change that spot); Dolapdere night pale balcony-door panel on bld_dd_f4 (not a hole: a
+  ray probe of the GLB found none; material not pinned down); pure-black ground patches beside the Taksim square
+  (s~2000, right) and the Nisantasi hairpin (s~470, left) with a black impostor side beyond: the probe hit M_Ground and
+  SecondRow M_ImpostorAtlas, cause not found. Beyaz Konak itself was not framed cleanly (camera ended inside geometry).
+- Capture note: windowed runs segfaulted at random while other lanes shared the user:// shader cache; with a private
+  APPDATA every run passed. Use a per-lane APPDATA for parallel GPU lanes.

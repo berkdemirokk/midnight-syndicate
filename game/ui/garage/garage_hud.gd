@@ -442,6 +442,10 @@ func _build_identity(ins: Vector4) -> void:
 	_car_action.custom_minimum_size = Vector2(MSTheme.px(left_w()), _touch_h())
 	_car_action.focus_mode = Control.FOCUS_ALL
 	_car_action.pressed.connect(_on_car_action)
+	# red outline: the default dark slab read as a stray panel under the stat bars (GPU run 20261203_191912)
+	_car_action.add_theme_stylebox_override("normal", MSTheme.box(MSTheme.GRAPHITE_2, MSTheme.RED, 2))
+	_car_action.add_theme_stylebox_override("hover", MSTheme.box(MSTheme.tint(MSTheme.RED, 0.25), MSTheme.RED, 2))
+	_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
 	col.add_child(_car_action)
 
 

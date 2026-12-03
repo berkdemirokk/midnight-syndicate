@@ -28124,6 +28124,56 @@
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Street-name plaque texture, 1024x512, lettering rendered with Liberation Serif Bold (SIL OFL 1.1, only pixels ship) (build_plaques_tex.py)"
+    },
+    {
+      "id": "city_plates_bcn",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/plates",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "plate_bcn_0.png": [
+          512,
+          128
+        ],
+        "plate_bcn_1.png": [
+          512,
+          128
+        ],
+        "plate_bcn_2.png": [
+          512,
+          128
+        ],
+        "plate_bcn_3.png": [
+          512,
+          128
+        ],
+        "plate_bcn_4.png": [
+          512,
+          128
+        ],
+        "plate_bcn_5.png": [
+          512,
+          128
+        ],
+        "plate_bcn_6.png": [
+          512,
+          128
+        ],
+        "plate_bcn_7.png": [
+          512,
+          128
+        ]
+      },
+      "material_count": 0,
+      "bytes": 120350,
+      "sha256": "c6034468b917e91db08369c123c2414d470e3818719ba459b98a2d0c4f9d70dc",
+      "test_result": "pass",
+      "added": "2026-12-03",
+      "notes": "Eight invented Barcelona-style number plates (four digits, three consonants, blank band: no country letters, emblem or stars), drawn by assets_src/vehicles/shared/build_plates.py --city; worn by every car in Barcelona races (RaceScene.CITY_PLATES)."
     }
   ]
 }

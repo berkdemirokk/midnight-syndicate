@@ -13,3 +13,6 @@ roughness_texture = ExtResource("3_rgh")
 roughness_texture_channel = 0
 normal_enabled = true
 normal_texture = ExtResource("2_nrm")
+uv1_scale = Vector3(0.0714, 0.0714, 0.0714)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
