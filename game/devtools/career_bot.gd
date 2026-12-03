@@ -45,29 +45,6 @@ const DRIFT_TECHNIQUES: Array = [
 ]
 
 
-## Per-event techniques, tried first (the default list follows). The value list has four more entries than DRIFT_TECHNIQUES: edge margin m (0 = off),
-## overspeed (share of the AI's target speed above which the AI keeps its brake, 0 = off), sustain_extra_deg (how far over the start heading the sustain
-## throttle and a running pulse still hold; 0 = they let go as soon as the nose is over the start heading), max yaw rate rad/s (0 = off).
-## Why: the default techniques sent the player into the guard rail in the CI career bot run 46885656775 (drift_bogaz 3, dolapdere_drift 1, taksim_drift 1
-## recoveries): a pulse or the sustain throttle kept pushing while the nose was already 40 to 60 deg off the line, the car crossed the road sideways at
-## 90 km/h and stopped at the opposite rail. One run per row on the maxed Vampa and on the stock one (2026-12-03, 60 fps headless):
-## bogaz 1007 / 1018 points and 845 / 1121 points, no recovery; taksim 256 / 409 and 459 / 560 (gate 280), dolapdere 313 / 376 and 191 / 252, none either.
-const EVENT_DRIFT_TECHNIQUES: Dictionary = {
-	"drift_bogaz": [
-		[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0, 0.0, 0.0, 0.0, 1.6],
-		[0.7, 35.0, 45.0, 999.0, 0.9, 26.0, 99.0, 0.0, 0.0, 0.0, 10.0, 1.3],
-	],
-	"taksim_drift": [
-		[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-		[0.7, 35.0, 45.0, 140.0, 0.9, 26.0, 99.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-	],
-	"dolapdere_drift": [
-		[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-		[0.7, 35.0, 45.0, 140.0, 0.9, 26.0, 99.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-	],
-}
-
-
 ## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
 ## Racecraft of a human, not of the rivals' safe pass rule: the rivals pull out only on near-straights (shift_stop_curvature 0.008,
 ## radius 125 m), freeze lane changes while braking into a bend, and a follower held to the speed of the car ahead never counts
@@ -117,20 +94,10 @@ class DriftAssist extends Node:
 	var max_start_yaw: float = 99.0  ## rad/s: no pulse while the car already turns faster (a second pulse in a rotation spun the car through 90 deg)
 	var corner_k: float = 0.0  ## 1/m, 0 = off (a pulse on any steering input). A pulse starts only for a bend at least this tight, steered into it: on a straight the old trigger (steer > 0.1) fired the pulse on every small correction and the car wobbled +-30 deg
 	var edge_margin_m: float = 0.0  ## m, 0 = off. No pulse starts (and a running one ends) while the car is closer than this to the road edge (the guard rail): a pulse there threw the car into the rail
-	var overspeed: float = 0.0  ## 0 = off. While the car is faster than this times the AI's target speed (read where the AI reads it), the AI keeps its brake: no pulse, no sustain throttle. The sustain override held full throttle into a bend the AI wanted to take at 45 km/h (taksim_drift 126 km/h, drift_bogaz) and the car left the road into the rail
-	var max_yaw_rate: float = 0.0  ## rad/s, 0 = off. Above it (at speed) a running pulse ends and the sustain throttle lets go: the AI's brake and wheel take the slide
-	var abort_pulse: bool = false  ## a running pulse also ends beyond start_heading_deg + sustain_extra_deg (off = the original technique)
-	var sustain_extra_deg: float = 20.0  ## deg over start_heading_deg up to which the sustain throttle and a running pulse keep the AI's brake and wheel out of it; beyond it the AI catches the slide alone (the sustain at 40 to 60 deg off the line carried the car across the road into the rail)
 	var car: ArcadeCar
 	var ai: AIDriver
 	var _hold: float = 0.0
 	var _rest: float = 0.0
-
-	## The slowest AI target speed (m/s) over the stretch it reads ahead of the car.
-	func _ai_target_ms() -> float:
-		var v: float = maxf(car.forward_speed, 0.0)
-		var look: float = minf(ai.target_look_ahead_time * v, ai.target_look_ahead_max)
-		return minf(ai._target_speed(ai._last_s), ai._target_speed(ai._last_s + look))
 
 	func _physics_process(delta: float) -> void:
 		if car == null:
@@ -143,25 +110,13 @@ class DriftAssist extends Node:
 			if minf(ai._lat_me - span.x, span.y - ai._lat_me) < edge_margin_m:  # too close to the rail: no pulse, a running one ends
 				_hold = 0.0
 				heading_ok = false
-		var too_fast: bool = false
-		if max_yaw_rate > 0.0 and absf(car.angular_velocity.y) > max_yaw_rate and car.speed_kmh > 40.0:  # the nose is swinging round faster than a drift needs: let go (the sustain and the handbrake carried the car into a spin)
-			too_fast = true
-			_hold = 0.0
-		if overspeed > 0.0 and ai != null:
-			var v: float = maxf(car.forward_speed, 0.0)
-			too_fast = v > _ai_target_ms() * overspeed
-			if too_fast:
-				_hold = 0.0
-				heading_ok = false
 		# Sustain: the AI lifts the throttle and brakes in any slide (slide rule: full brake at 17 deg), which ends the drift (and its
 		# score) at once, and a brake in a 40 deg slide of the upgraded hypercar spun it to 90 deg into the wall. While the car drifts in
 		# a bend and still faces roughly along the line, a throttle controller holds the body slip at sustain_deg: no brake, throttle up
 		# when under the target, off when over it (the AI's counter-steer stays).
-		if sustain_deg > 0.0 and not too_fast and _hold <= 0.0 and car.is_drifting and (corner_k <= 0.0 or absf(k) >= corner_k * 0.5) 				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg + sustain_extra_deg):
+		if sustain_deg > 0.0 and _hold <= 0.0 and car.is_drifting and (corner_k <= 0.0 or absf(k) >= corner_k * 0.5) 				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg + 20.0):
 			car.input.brake = 0.0
 			car.input.throttle = clampf(0.5 + (sustain_deg - absf(car.drift_angle_deg)) * SUSTAIN_GAIN, 0.0, 1.0)
-		if _hold > 0.0 and abort_pulse and ai != null and absf(ai._heading_signed_deg(ai._last_s)) > start_heading_deg + sustain_extra_deg:
-			_hold = 0.0
 		if _hold > 0.0:
 			_hold -= delta
 			if absf(car.drift_angle_deg) + rad_to_deg(absf(car.angular_velocity.y)) * PULSE_LEAD_S > max_angle_deg:
@@ -388,11 +343,9 @@ func _best_paying() -> String:
 
 
 ## The technique number n (0 = the first try of an event) as the --drift= value list.
-static func technique_args(n: int, event_id: String = "") -> PackedStringArray:
+static func technique_args(n: int) -> PackedStringArray:
 	var out := PackedStringArray()
-	var own: Array = EVENT_DRIFT_TECHNIQUES.get(event_id, []) as Array
-	var pick: Array = own[n] as Array if n < own.size() else DRIFT_TECHNIQUES[(n - own.size()) % DRIFT_TECHNIQUES.size()] as Array
-	for v: Variant in pick:
+	for v: Variant in DRIFT_TECHNIQUES[n % DRIFT_TECHNIQUES.size()]:
 		out.append(str(v))
 	return out
 
@@ -411,10 +364,6 @@ static func attach_drift_assist(scene: RaceScene, dp: PackedStringArray) -> Drif
 	da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
 	da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
 	da.edge_margin_m = float(dp[8]) if dp.size() > 8 else 0.0
-	da.overspeed = float(dp[9]) if dp.size() > 9 else 0.0
-	da.sustain_extra_deg = float(dp[10]) if dp.size() > 10 else 20.0
-	da.abort_pulse = dp.size() > 10
-	da.max_yaw_rate = float(dp[11]) if dp.size() > 11 else 0.0
 	scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
 	da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
 	scene.player.add_child(da)
@@ -487,7 +436,7 @@ func _race(id: String, why: String) -> Dictionary:
 		# try of the same event uses the next technique of DRIFT_TECHNIQUES (a replay with the same one repeats the same score).
 		var dp: PackedStringArray = _arg("--drift=", "").split(",", false)
 		if dp.size() < 8:
-			dp = technique_args(maxi(int(_tries.get(id, 1)) - 1, 0), id)
+			dp = technique_args(maxi(int(_tries.get(id, 1)) - 1, 0))
 		attach_drift_assist(scene, dp)
 		row["drift_technique"] = ",".join(dp)
 	row["field"] = scene.cars.size()
