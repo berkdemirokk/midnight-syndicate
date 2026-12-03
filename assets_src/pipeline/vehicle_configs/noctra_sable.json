@@ -108,10 +108,7 @@
     "Tread_Car": "M_Tire",
     "Glass_Dark": "M_Glass",
     "Paint_Track_White": "M_Paint",
-    "Paint_Track_Orange": "M_Paint"
-  },
-  "paint_shade": {
-    "Paint_Track_Orange": 0.3
+    "Paint_Track_Orange": "M_Trim"
   },
   "nodes": {
     "Under": "underbody",
