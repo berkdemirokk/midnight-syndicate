@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ftv1ct5gfgiq"
-path.bptc="res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.bptc.ctex"
-path.astc="res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.astc.ctex"
+path="res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/vehicles/shared/car_tyre_face.jpg"
-dest_files=["res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.bptc.ctex", "res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.astc.ctex"]
+dest_files=["res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

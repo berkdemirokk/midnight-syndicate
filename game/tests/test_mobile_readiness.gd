@@ -268,13 +268,6 @@ func test_road_ao_maps_are_single_channel() -> void:
 		check(img != null and img.get_format() == Image.FORMAT_L8, "%s is L8 (RGB tripled it in memory)" % p)
 
 
-func test_shared_car_textures_vram_compressed_high_quality() -> void:
-	# resident in every race and in the garage: lossless they were ~32 MB; BPTC/ASTC 4x4 high quality measured 44.9-51.5 dB PSNR
-	for n: String in ["tail_atlas_day.jpg", "tail_atlas_lit.jpg", "car_tyre_face.jpg", "car_tyre_face_normal.png"]:
-		var txt: String = FileAccess.get_file_as_string("res://assets/vehicles/shared/%s.import" % n)
-		check(txt.contains("compress/mode=2") and txt.contains("compress/high_quality=true"), "%s: VRAM compressed, high quality" % n)
-
-
 func test_settings_save_is_atomic() -> void:
 	var path: String = "user://test_settings_atomic.cfg"
 	var saved: String = Settings.config_path
@@ -288,12 +281,3 @@ func test_settings_save_is_atomic() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	Settings.config_path = saved
 
-
-func test_reflection_panoramas_compressed_where_quality_holds() -> void:
-	# BPTC/ASTC high quality kept where the decompressed PSNR stayed >= 40 dB (night 41.5, maslak night 43.1, workshop 45.7);
-	# day (39.3) and city_01 night (39.8) stay lossless: banding risk in the paint reflection.
-	var dir: String = "res://assets/vehicles/shared/"
-	for n: String in ["street_pano_night.jpg", "street_pano_istanbul_maslak_night.jpg", "workshop_pano.jpg"]:
-		check(FileAccess.get_file_as_string(dir + n + ".import").contains("compress/mode=2"), "%s compressed" % n)
-	for n: String in ["street_pano_day.jpg", "street_pano_city_01_night.jpg"]:
-		check(FileAccess.get_file_as_string(dir + n + ".import").contains("compress/mode=0"), "%s stays lossless" % n)

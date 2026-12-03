@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqcxsjstdnvsc"
-path.bptc="res://.godot/imported/street_pano_istanbul_maslak_night.jpg-be8011fb146570e5f3d436dfcbac9fdc.bptc.ctex"
-path.astc="res://.godot/imported/street_pano_istanbul_maslak_night.jpg-be8011fb146570e5f3d436dfcbac9fdc.astc.ctex"
+path="res://.godot/imported/street_pano_istanbul_maslak_night.jpg-be8011fb146570e5f3d436dfcbac9fdc.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/vehicles/shared/street_pano_istanbul_maslak_night.jpg"
-dest_files=["res://.godot/imported/street_pano_istanbul_maslak_night.jpg-be8011fb146570e5f3d436dfcbac9fdc.bptc.ctex", "res://.godot/imported/street_pano_istanbul_maslak_night.jpg-be8011fb146570e5f3d436dfcbac9fdc.astc.ctex"]
+dest_files=["res://.godot/imported/street_pano_istanbul_maslak_night.jpg-be8011fb146570e5f3d436dfcbac9fdc.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

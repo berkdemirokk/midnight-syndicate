@@ -20,7 +20,7 @@ Budgets: High 450k primitives / 500 draws, Low 230k / 230.
 | Nisantasi landmark (s 435) | limestone hue right, dome visible from the race camera |
 | Garraf massif, Sitges marina, Barcelona plaques | massif above the roofs, boats coloured and on the water, plaques legible near |
 | Far building impostors (now VRAM-compressed, 512 px) | no visible blockiness or shimmer at distance |
-| Car paint reflections (night and Maslak panoramas compressed) | no banding in the paint |
+| Car paint reflections (panoramas, tail lights, tyres back to lossless 2026-12-03) | garage car as sharp as the Nov 29 frames |
 | Garage: Revenant, Lynx, Azure, Strike paint | reflections continuous over hood and doors |
 | Race-start peaks Bogaz / Galata / Yildirim High | record the launch attribution (`car_launch`) if still over 450k |
 | Retry a race 3 times (warm-up skipped on retry) | no hitch in the first 5 s after GO |
