@@ -141,6 +141,11 @@ func test_material_scaling_and_restore() -> void:
 	check(is_equal_approx(float(road.get_shader_parameter("wetness")), 1.0), "night restores wetness")
 	check(is_equal_approx(float(road.get_shader_parameter("puddle_level")), 0.6), "night restores puddles")
 	check(is_equal_approx(float(road.get_shader_parameter("rain_intensity")), 0.2), "night restores rain ripples")
+	# wet-road mirror: night keeps the 5beffe7b strength and streaks, sunset the softer round-3 values
+	check(is_equal_approx(float(road.get_shader_parameter("reflection_strength")), 2.4) and is_equal_approx(float(road.get_shader_parameter("damp_reflectivity")), 0.55), "night road mirror at the 5beffe7b strength")
+	sunset.tune_material(road)
+	check(float(road.get_shader_parameter("reflection_strength")) < 2.0 and float(road.get_shader_parameter("reflection_smear")) < 0.01, "sunset road mirror softer")
+	night.tune_material(road)
 	check(is_equal_approx(post.emission_energy_multiplier, 2.2 * 0.65), "night poster emission is the authored value times 0.65")
 
 

@@ -5,18 +5,21 @@ extends Node3D
 ## Shown at night and sunset only: pass the race's TimeOfDay id to apply_time_of_day().
 
 const SHADER_PATH: String = "res://shaders/glow_pool.gdshader"
-const DEFAULT_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet: the saturated 0.62/0.18/0.95 washed the night road purple (round 2 review)
+const DEFAULT_COLOR: Color = Color(0.62, 0.18, 0.95)  ## violet-magenta, the 5beffe7b (2026-11-29) night look; the muted 0.56/0.4/0.78 of round 2 lost the neon pool on the wet road
 const RADIUS_M: float = 2.7
 const ROAD_Y_LOCAL: float = -0.44  ## the car origin is 0.47 m above the road (CAR_RESET_HEIGHT_M); the pool sits 3 cm above it
 const LIGHT_RANGE_M: float = 4.5
-const LIGHT_ENERGY: float = 0.15  ## was 1.2: A/B city sunset (final pass) showed the purple road wash is this light plus the pool
+const LIGHT_ENERGY: float = 1.2  ## 5beffe7b value; the 0.15 of the final pass left no underglow on the night road (golden pairs 2026-12-03)
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
+const DEFAULT_STRENGTH: float = 1.3
+const SUNSET_STRENGTH: float = 0.35  ## final-pass sunset values
+const SUNSET_LIGHT: float = 0.15
 
 @export var color: Color = DEFAULT_COLOR:
 	set(v):
 		color = v
 		_apply_color()
-@export_range(0.0, 2.0, 0.01) var strength: float = 0.35:
+@export_range(0.0, 2.0, 0.01) var strength: float = DEFAULT_STRENGTH:
 	set(v):
 		strength = v
 		if _mat != null:
@@ -61,6 +64,11 @@ func _ready() -> void:
 ## Night and sunset only. Other ids (day) hide the pool and the light.
 func apply_time_of_day(tod_id: String) -> void:
 	_tod_on = SHOW_TODS.has(tod_id)
+	# sunset keeps the faint accent of the final pass (pool 0.35, light 0.15): the full night pool washed the city sunset purple
+	var sunset: bool = tod_id == "sunset"
+	strength = SUNSET_STRENGTH if sunset else DEFAULT_STRENGTH
+	if _light != null:
+		_light.light_energy = SUNSET_LIGHT if sunset else LIGHT_ENERGY
 	_apply_visibility()
 
 
