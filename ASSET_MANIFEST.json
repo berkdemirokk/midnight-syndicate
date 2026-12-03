@@ -15101,8 +15101,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 421601,
-      "sha256": "cc66e00d8c4d509e329f992155ee49019c1113f5b15c698f17b8ef16bfd5fac1",
+      "bytes": 416950,
+      "sha256": "bc32b8b084bfd942e01ac4c5ed9ec9f3662b5830a07b4602a6d7abc4605f7fd1",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -26932,8 +26932,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 51573,
-      "sha256": "6192e2a456ba2272e662d8c9432482240ad29a789fa26a84ae88f6fa2845ac93",
+      "bytes": 52645,
+      "sha256": "607b1b0757429e65298585a6c7fd82ae6b51126f278de45d8c7047ca1e079c8c",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
