@@ -369,7 +369,7 @@ func test_mirror_layers_results_and_retry() -> void:
 			check(((n as GeometryInstance3D).layers & scene.camera.cull_mask) != 0, "mirror-skipped %s is invisible to the chase camera" % n.name)
 	check(skipped > 0, "no prop or dressing node was tagged out of the mirror")
 	var refl: PlanarReflection = scene.find_child(RaceScene.REFLECTION_NAME, true, false) as PlanarReflection
-	check(refl != null and refl.is_enabled() and absf(refl.max_distance_m - cfg.reflection_max_distance_m) < 0.01, "mirror missing, off or wrong distance")
+	check(refl != null and refl.is_enabled() and absf(refl.max_distance_m - (cfg.reflection_max_distance_phone_m if GraphicsPreset.is_phone_profile() else cfg.reflection_max_distance_m)) < 0.01, "mirror missing, off or wrong distance")
 	check(scene.hud.visible, "HUD hidden during the race")
 	scene._set_results_up(true)
 	check(not scene.hud.visible, "HUD still visible behind the results")

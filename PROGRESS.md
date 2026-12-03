@@ -946,3 +946,16 @@ All GPU/iPhone-dependent items GPU VALIDATION PENDING; no score claimed.
     above; passes alone and with test_drift_fx locally, 3 of 3 runs).
   - Bogaz High cannot be rendered in the cloud any more: llvmpipe went past the 14 GB memory limit twice (13.5 GB RSS);
     road look checked on Low instead.
+
+### Lane fx/perf (2026-12-03, owner PC, RTX 5060 Ti, base PR #14 head ad6a026c)
+- Launch peaks after (desktop GPU, phone detail profile; not iPhone numbers): Bogaz High 518k -> 442k, Galata High
+  463k -> 403k, Yildirim High 469k -> 427k, Taksim Low 279 -> 224 draws, Bogaz Low 285 -> 224 draws; Galata night High
+  chase 471k -> 391k. Every chase and launch cell PASS except Bogaz Low launch primitives (243k / 230k, open; player car
+  68.7k and landmarks not cut). Details, attribution and before/after: GRAPHICS_BENCHMARK.md "Perf lane fx/perf",
+  evidence/perf_fx/, gpu_verify 20261203_213032, 20261203_220507, 20261203_221347, 20261203_222145.
+- Code: MeshSplitter far HLOD past the light fade + neighbour merge; phone-profile rivals hard script LOD switch and
+  LOD2/LOD3 mirror copies, mirror far 50 m on the phone profile; Low rivals LOD3 from 28 m with batched LOD3 wheels;
+  parked-car LOD ends (phone High, Low); Bogaz far crowns 15 triangles, far house walls without bottom; Taksim back-row
+  impostors per asset and 300 m ground cells. Tests added/updated: test_mesh_splitter_custom (merge, HLOD),
+  test_car_asset (mirror_lod3), test_detail_profile (phone rivals script switch), test_perf_lane_c, test_race_scene.
+- Taksim High night segfaults with the shared user-data cache from ~21:30 (PR #14's own tree too); isolated APPDATA runs fine.

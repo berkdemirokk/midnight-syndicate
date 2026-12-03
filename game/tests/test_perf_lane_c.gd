@@ -87,7 +87,7 @@ func test_far_shore_low_crowns_and_cypress_are_lighter() -> void:
 	if not (lo.has("FarCrowns") and hi.has("FarCrowns")):
 		return
 	check(int(lo["FarCrowns"]["tris"]) == 7, "Low crown is a 7-triangle dome, got %d" % int(lo["FarCrowns"]["tris"]))
-	check(int(hi["FarCrowns"]["tris"]) == 35, "High crown unchanged (35), got %d" % int(hi["FarCrowns"]["tris"]))
+	check(int(hi["FarCrowns"]["tris"]) == 15, "High crown 15 triangles (fx/perf), got %d" % int(hi["FarCrowns"]["tris"]))
 	check(int(lo["FarCypress"]["tris"]) == 4 and int(hi["FarCypress"]["tris"]) == 6, "Low cypress 4 triangles, High 6")
 	check(int(lo["FarCrowns"]["n"]) > 150, "Low still has its crown count: %d" % int(lo["FarCrowns"]["n"]))
 	var before: int = int(lo["FarCrowns"]["n"]) * 21 + int(lo["FarCypress"]["n"]) * 6

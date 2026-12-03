@@ -573,6 +573,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 			lod.lod2_start_m = config_used.rival_lod2_start(Settings.get_preset_id(), phone)
 			if Settings.get_preset_id() == "low":
 				lod.lod1_start_m = config_used.rival_lod1_start_low_m
+				lod.lod3_start_m = config_used.rival_lod3_start_low_m
 		if Settings.get_preset_id() == "low":
 			# Low: hard switches, so one car never draws two LODs. Rivals skip LOD0 (74-112k triangles; LOD1 is 20-28k).
 			# The player keeps LOD0 (its LOD1 loses the plate, the carbon and the round exhaust in the chase view).
@@ -585,6 +586,12 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 				lod.mesh_lod_bias = CAR_MESH_LOD_BIAS_LOW
 			if rival:
 				lod.min_lod = 1
+		elif rival and phone:
+			# Phone profile, Medium/High: rivals switch like on Low, one LOD root at a time from the car origin. The 2 m dither
+			# band drew a rival's LOD1 and LOD2 together (Bogaz High launch: the 22 m grid rival, fx/perf).
+			lod.fade_margin_m = 0.0
+			lod.script_switch = true
+		lod.mirror_lod3 = rival and phone  # the road mirror shows rivals from LOD2 (near) and LOD3, not LOD1 and LOD2
 		lod.set_forced(lod.force_lod)  # rewrites the visibility ranges with the new switch distances
 		lod.build_mirror_lod()
 		if not rival:
@@ -831,7 +838,7 @@ func _apply_reflection() -> void:
 		for m: ShaderMaterial in _road_mats:
 			_reflection.add_target_material(m)
 	_reflection.resolution_fraction = config_used.reflection_fraction_high
-	_reflection.max_distance_m = config_used.reflection_max_distance_m
+	_reflection.max_distance_m = config_used.reflection_max_distance_phone_m if GraphicsPreset.is_phone_profile() else config_used.reflection_max_distance_m
 	_reflection.mesh_lod_threshold = config_used.reflection_mesh_lod_threshold_high
 	_reflection.every_second_frame = true
 	_reflection.set_enabled(not _results_up)

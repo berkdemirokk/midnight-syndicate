@@ -38,6 +38,7 @@ var _moments: PackedStringArray = ALL_MOMENTS
 var _track_key: String = "city"
 var _tod: String = "night"  ## --tod=day|sunset|night
 var _racing_s: float = RACING_S  ## --at=<s>: the "pack" moment this long after GO (e.g. 1.5: the race-start peak), no wait for rivals in view
+var _mix: bool = false  ## --mix: 5 catalog rivals as in car_launch and tod_tracks instead of copies of the player's car
 var _tick_three: bool = false
 var _go_ms: int = 0
 var _rows: Array[Dictionary] = []
@@ -53,6 +54,7 @@ func run() -> void:
 	cfg.autopilot = true
 	cfg.laps = LAPS
 	cfg.opponent_count = OPPONENTS
+	cfg.rival_mix = _mix
 	cfg.track_scene = TRACKS[_track_key]
 	cfg.time_of_day = _tod
 	cfg.car_scene = CAR_SCENE
@@ -125,6 +127,8 @@ func _parse_moments() -> void:
 			_moments = arg.trim_prefix("--moments=").split(",")
 		if arg.begins_with("--tod="):
 			_tod = arg.trim_prefix("--tod=")
+		if arg == "--mix":
+			_mix = true
 		if arg.begins_with("--at="):
 			_racing_s = float(arg.trim_prefix("--at="))
 
@@ -233,6 +237,9 @@ func _categories() -> Array[Array]:
 	out.append(["car lights (headlights etc, all cars)", _hider(_lights_under(cars))])
 	if geo != null:
 		out.append(["city: road + start grid", _hider(_children_named(geo, ["Road", "FallFloor"]) + _nodes([track.get_node_or_null("StartGrid")]))])
+		var road_node: Node = geo.get_node_or_null("Road")
+		for part: String in ["road_", "sidewalk_", "structure_", "markings_", "decals_", "ground", "water_"]:
+			out.append(["road part: %s*" % part, _hider(_by_prefix(road_node, part))])
 		var first: Node = geo.get_node_or_null("FirstRow")
 		out.append(["city: ALL building geometry (FirstRow+SecondRow)", _hider(_nodes([first, geo.get_node_or_null("SecondRow")]))])
 		out.append(["city: FirstRow buildings LOD0", _hider(_named_under(_nodes([first]), "LOD0"))])
@@ -267,6 +274,9 @@ func _categories() -> Array[Array]:
 	# Knobs (not hiding anything): what a setting would save at this frame.
 	out.append(["knob: main viewport mesh_lod_threshold 2", _vp_lod(tree.root, 2.0)])
 	out.append(["knob: main viewport mesh_lod_threshold 4", _vp_lod(tree.root, 4.0)])
+	out.append(["knob: main viewport mesh_lod_threshold 3", _vp_lod(tree.root, 3.0)])
+	out.append(["knob: main viewport mesh_lod_threshold 6", _vp_lod(tree.root, 6.0)])
+	out.append(["knob: mirror far 50 m", _mirror_far(50.0)])
 	if _scene._reflection != null:
 		out.append(["knob: mirror viewport mesh_lod_threshold 4", _vp_lod(_scene._reflection._vp, 4.0)])
 		out.append(["knob: mirror viewport mesh_lod_threshold 8", _vp_lod(_scene._reflection._vp, 8.0)])
@@ -279,6 +289,16 @@ func _categories() -> Array[Array]:
 	out.append(["env: sky off (background -> colour)", _env_set("background_mode", Environment.BG_COLOR)])
 	out.append(["env: fog off", _env_set("fog_enabled", false)])
 	out.append(["env: volumetric fog off", _env_set("volumetric_fog_enabled", false)])
+	return out
+
+
+## Direct children of root whose name begins with prefix.
+func _by_prefix(root: Node, prefix: String) -> Array:
+	var out: Array = []
+	if root != null:
+		for c: Node in root.get_children():
+			if String(c.name).begins_with(prefix):
+				out.append(c)
 	return out
 
 

@@ -183,7 +183,9 @@ func _check_race(preset: String, rival_lod2_m: float, rival_bias: float, player_
 		check(not meshes.is_empty(), "%s: LOD0 has no mesh" % who)
 		for n: Node in meshes:
 			check(is_equal_approx((n as MeshInstance3D).lod_bias, want_bias), "%s: LOD0 mesh %s has lod_bias %.2f" % [who, n.name, (n as MeshInstance3D).lod_bias])
-		check(lod.script_switch == low and lod.min_lod == (1 if low and rival else 0), "%s: script_switch %s, min_lod %d" % [who, str(lod.script_switch), lod.min_lod])
+		# fx/perf: phone-profile rivals switch by script on every preset (hard switch, no dither band drawing two LODs)
+		var scripted: bool = low or (rival and GraphicsPreset.is_phone_profile())
+		check(lod.script_switch == scripted and lod.min_lod == (1 if low and rival else 0), "%s: script_switch %s, min_lod %d" % [who, str(lod.script_switch), lod.min_lod])
 		if rival:
 			check(is_equal_approx(lod.lod1_start_m, RIVAL_LOD1_M) and is_equal_approx(lod.lod2_start_m, rival_lod2_m),
 				"%s: LOD1 from %.1f m and LOD2 from %.1f m, expected %.1f and %.1f" % [who, lod.lod1_start_m, lod.lod2_start_m, RIVAL_LOD1_M, rival_lod2_m])
