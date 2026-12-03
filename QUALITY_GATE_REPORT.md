@@ -1,5 +1,42 @@
 # Quality gate report
 
+## Latest: fx/pr14-gpu 9d2040c7 (code 7fe6ef0c), 2026-12-04 01:40
+
+**Result: 51.5/100 after the skeptic (reviewers 56). Target not met.** Independent workflow `wf_71f73778-a11`, rubric unchanged.
+
+| Area | Max | Reviewer | After skeptic |
+|---|---|---|---|
+| City and lighting | 25 | 13 | **12** |
+| Vehicles, garage, UI | 40 | 24 | **22** |
+| Physics/AI, performance | 35 | 19 | **17.5** |
+
+The score is flat against 52 (2026-12-02, an older build). This round fixed the cloud-sprint regressions and brought back the looks the 2026-11-29 golden build (5beffe7b) had:
+- night underglow and wet mirror;
+- dark day asphalt;
+- the Maslak tower canyon;
+- the Tenko R stripes.
+
+**Strengths:**
+- GPU verify `evidence/gpu_verify/20261204_010608` has 0 cells over budget, the first time in this project. These are RTX 5060 Ti desktop numbers, not iPhone numbers.
+- Career bot covers 85/85 events.
+- The bot drift controller is robust (B36).
+
+**What still costs the most points:**
+- The race start leaves the player 5th-6th, and the HUD shows gear 1 at speed.
+- There is little sense of speed. The radial blur and the always-on speed lines stay off by the owner's decision of 2026-11-30.
+- The side districts are box canyons.
+- The roster has duplicate hulls and vintage cars in the street line-up.
+- The main menu shows a grey void.
+- The garage and HUD layout have small clips.
+- The Low night road is not wet. Road AO is off on 6 tracks (B35).
+- Nothing has been measured on a real iPhone.
+
+Round 3 works on these.
+
+**Builds:**
+- TestFlight 1.0 (11) was uploaded on 2026-12-03 from e6594d0c.
+- A build from 9d2040c7 is in progress.
+
 ## Latest: q85 local GPU sprint, branch `q85/integration`, 2026-12-02 morning
 
 **Result: 52/100 after the skeptic (reviewers 57). Target 85: NOT MET.** Scored on `87549b92` (all six lanes merged; code frozen at `9bf7657e`). Independent workflow `wf_996e5a58-787`: one reviewer per area, then a skeptic who opened the images.
