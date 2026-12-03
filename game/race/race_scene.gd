@@ -73,6 +73,7 @@ const ISTANBUL_NAMES: PackedStringArray = ["Mert", "Emir", "Kerem", "Deniz", "Ar
 const STREET_FRONTS_SCRIPT: String = "res://world/street_fronts/street_fronts.gd"  ## optional module: setup(track, time_of_day_id)
 const STREET_PANO_DAY: String = "res://assets/vehicles/shared/street_pano_day.jpg"
 const STREET_PANO: String = "res://assets/vehicles/shared/street_pano_night.jpg"  ## night street panorama mirrored in the car paint
+const LOW_NIGHT_PANO_STRENGTH: float = 1.6  ## Low night road: share of the street picture reflected (Fresnel and wetness on top)
 const PHOTO_FRONTS_SCRIPT: String = "res://world/street_fronts/photo_fronts.gd"  ## photo-textured row houses; used instead when present
 const BOGAZ_TRACK_KEY: String = "istanbul_bogaz"  ## track scenes with this in their path get the Bosphorus scenery
 const REFLECTION_NAME: String = "PlanarReflection"
@@ -609,11 +610,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 		lod.add_shadow_proxy()  # sun shadow from the 7k-triangle LOD2: every LOD0 cast cost about 25k primitives per car
 	if lod != null and tod.rain:
 		CarMaterials.set_wet(lod, true)  # rain beads on the clear coat
-	var pano_path: String = STREET_PANO if (tod.is_night() or config_used.time_of_day == "sunset") else STREET_PANO_DAY
-	# a district has its own night street in the paint when its picture exists (street_pano_<track>_night.jpg)
-	var district_pano: String = "res://assets/vehicles/shared/street_pano_%s_night.jpg" % config_used.track_scene.get_file().get_basename()
-	if pano_path == STREET_PANO and ResourceLoader.exists(district_pano):
-		pano_path = district_pano
+	var pano_path: String = _night_pano_path() if (tod.is_night() or config_used.time_of_day == "sunset") else STREET_PANO_DAY
 	if lod != null and Settings.get_preset_id() != "low" and ResourceLoader.exists(pano_path):
 		CarMaterials.set_reflection(lod, load(pano_path) as Texture2D, tod.car_reflection, 2.5, tod.car_reflection_highlight)  # the street in the paint (TimeOfDay per hour)
 	# Engine, tyres, nitro and impacts; rivals get the cheaper, quieter positional set.
@@ -834,7 +831,9 @@ func _apply_reflection() -> void:
 	var preset_id: String = Settings.get_preset_id()
 	if preset_id != "high" or _road_mats.is_empty() or not tod.road_mirror:
 		_release_reflection()
+		_apply_low_road_pano(preset_id == "low")
 		return
+	_apply_low_road_pano(false)
 	if _reflection == null:
 		_reflection = PlanarReflection.new()
 		_reflection.name = REFLECTION_NAME
@@ -846,6 +845,22 @@ func _apply_reflection() -> void:
 	_reflection.mesh_lod_threshold = config_used.reflection_mesh_lod_threshold_high
 	_reflection.every_second_frame = true
 	_reflection.set_enabled(not _results_up)
+
+
+## The night street picture (street_pano_<track>_night.jpg when the district has one).
+func _night_pano_path() -> String:
+	var district_pano: String = "res://assets/vehicles/shared/street_pano_%s_night.jpg" % config_used.track_scene.get_file().get_basename()
+	return district_pano if ResourceLoader.exists(district_pano) else STREET_PANO
+
+
+## Low preset, wet night: the road has no mirror, so it reflects the night street picture instead (wet_asphalt pano_strength).
+func _apply_low_road_pano(on: bool) -> void:
+	on = on and tod.is_night() and tod.road_wetness > 0.0
+	var pano: Texture2D = load(_night_pano_path()) as Texture2D if on else null
+	for m: ShaderMaterial in _road_mats:
+		if is_instance_valid(m):
+			m.set_shader_parameter("pano_reflection", pano)
+			m.set_shader_parameter("pano_strength", LOW_NIGHT_PANO_STRENGTH if pano != null else 0.0)
 
 
 func _release_reflection() -> void:
