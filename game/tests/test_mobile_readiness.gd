@@ -266,3 +266,10 @@ func test_road_ao_maps_are_single_channel() -> void:
 			continue
 		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(p))
 		check(img != null and img.get_format() == Image.FORMAT_L8, "%s is L8 (RGB tripled it in memory)" % p)
+
+
+func test_shared_car_textures_vram_compressed_high_quality() -> void:
+	# resident in every race and in the garage: lossless they were ~32 MB; BPTC/ASTC 4x4 high quality measured 44.9-51.5 dB PSNR
+	for n: String in ["tail_atlas_day.jpg", "tail_atlas_lit.jpg", "car_tyre_face.jpg", "car_tyre_face_normal.png"]:
+		var txt: String = FileAccess.get_file_as_string("res://assets/vehicles/shared/%s.import" % n)
+		check(txt.contains("compress/mode=2") and txt.contains("compress/high_quality=true"), "%s: VRAM compressed, high quality" % n)
