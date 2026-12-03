@@ -2,9 +2,9 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
  "lod0": {
-  "tris": 93846,
+  "tris": 93627,
   "tris_by_node": {
-   "body": 29539,
+   "body": 28991,
    "brake_FL": 2277,
    "brake_FR": 2277,
    "brake_RL": 2215,
@@ -16,7 +16,7 @@
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17374,
+   "trim": 17703,
    "underbody": 1751,
    "wheel_FL": 4716,
    "wheel_FR": 4717,
@@ -102,12 +102,12 @@
   "material_count": 13,
   "box": [
    [
-    -1.072460651397705,
+    -1.0725833177566528,
     -2.28664493560791,
     0.0002213120460510254
    ],
    [
-    1.072460651397705,
+    1.0725833177566528,
     2.319999933242798,
     1.2999999523162842
    ]
@@ -116,15 +116,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24620,
+  "tris": 24606,
   "tris_by_node": {
-   "body": 7384,
+   "body": 7247,
    "col_body": 90,
    "glass": 808,
    "interior": 3894,
    "lights_front": 480,
    "lights_rear": 376,
-   "trim": 7817,
+   "trim": 7940,
    "wheel_FL": 943,
    "wheel_FR": 942,
    "wheel_RL": 943,
@@ -182,7 +182,7 @@
   "box": [
    [
     -1.0693929195404053,
-    -2.283710241317749,
+    -2.2832767963409424,
     -0.0015407800674438477
    ],
    [
@@ -195,13 +195,13 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6524,
+  "tris": 6512,
   "tris_by_node": {
-   "body": 2363,
+   "body": 2319,
    "col_body": 90,
    "glass": 404,
    "lights_rear": 90,
-   "trim": 1783,
+   "trim": 1815,
    "wheel_FL": 449,
    "wheel_FR": 449,
    "wheel_RL": 448,
@@ -245,8 +245,8 @@
   "material_count": 5,
   "box": [
    [
-    -1.0663845539093018,
-    -2.2832767963409424,
+    -1.0677231550216675,
+    -2.283700466156006,
     -0.00754159688949585
    ],
    [
@@ -256,7 +256,8 @@
    ]
   ],
   "stray_verts_moved": {
-   "trim": 8
+   "body": 1,
+   "trim": 12
   },
   "tail_pipes": 0
  }
