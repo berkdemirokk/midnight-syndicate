@@ -22,6 +22,11 @@ func test_drift_harbour_runs_without_recovery() -> void:
 	for part: String in GameState.UPGRADE_PARTS:
 		while GameState.get_upgrade_level(CAR, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(CAR, part):
 			pass
+	# A fresh physics space: Jolt orders its contacts by body id, so the bodies earlier tests created and freed in the shared
+	# root world change this 60 s session's path (after test_city_01 or test_career2 it spun into the rail, stuck=1, while it
+	# passed alone). With its own space the session is the same in any test order.
+	var prev_world: World3D = tree.root.world_3d
+	tree.root.world_3d = World3D.new()
 	var cfg: RaceConfig = EventCatalog.config_for(EVENT)
 	check(cfg != null and cfg.mode == RaceConfig.MODE_DRIFT, "drift_harbour is a drift session")
 	if cfg != null:
@@ -65,6 +70,7 @@ func test_drift_harbour_runs_without_recovery() -> void:
 			metric("drift_harbour_teleports", teleports)
 		scene.queue_free()
 		await frames(5)
+	tree.root.world_3d = prev_world
 	GameState.open_profile(prev)
 	for p2: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
 		if FileAccess.file_exists(p2):
