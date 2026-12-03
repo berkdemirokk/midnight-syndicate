@@ -25,11 +25,11 @@
         ]
       },
       "material_count": 1,
-      "bytes": 10250083,
-      "sha256": "2655327efaeff21b6551707880a8c50fef3572445d89eec2c4bd19327f9a0a26",
+      "bytes": 10553250,
+      "sha256": "293821bac55af4a686634897eb1e284bb3424dd66374b9a0fcdac1eab7fb5805",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "M_Asphalt_Main: main road carriageway, fine dark asphalt. Pinned in tools/cc0_assets.json."
+      "notes": "M_Asphalt_Main: main road carriageway, fine dark asphalt. Pinned in tools/cc0_assets.json. Modified: cracks removed with tools/texture_remove_cracks.py (they printed a line every tile on the road)."
     },
     {
       "id": "asphalt_04",

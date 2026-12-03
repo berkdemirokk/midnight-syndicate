@@ -9,6 +9,7 @@
       "id": "asphalt_02",
       "kind": "texture",
       "res": "2k",
+      "post": "remove_cracks",
       "material": "M_Asphalt_Main",
       "use": "main road carriageway, fine dark asphalt",
       "maps": {

@@ -25,7 +25,12 @@ uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform float puddle_level : hint_range(0.0, 1.0) = 0.5;
 // Rain makes the ripples stronger and the damp sheen a little rougher.
 uniform float rain_intensity : hint_range(0.0, 1.0) = 0.0;
+// Colour cast only (white = none). Not for brightness: a source_color value is converted from sRGB to linear, so a
+// 1.2 multiplier written here became x1.52.
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+// Brightness of the asphalt, linear (a float is not colour-converted). 1 = the scan as it is. Set per hour, preset and
+// track by TimeOfDay.ROAD_TONE.
+uniform float albedo_scale : hint_range(0.0, 4.0) = 1.0;
 // 0 = off. Set by PlanarReflection when it is attached and turned on.
 uniform float planar_enabled : hint_range(0.0, 1.0) = 0.0;
 // World -> mirror-camera clip space (projection * view of the mirror camera). Set by PlanarReflection.
@@ -42,7 +47,7 @@ uniform float reflection_grain : hint_range(0.0, 0.1) = 0.022;
 uniform float damp_reflectivity : hint_range(0.0, 1.0) = 0.42;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
-// Share of the stock specular (0.5). TimeOfDay lowers it by day: dry asphalt mirrored the blue sky and facades.
+// Share of the stock specular (0.5), set per hour by TimeOfDay.road_specular.
 uniform float specular_scale : hint_range(0.0, 1.0) = 1.0;
 // Mirror colour: share of the reflection's saturation kept (1 = as the mirror sees it; neon sheets read less orange).
 uniform float reflection_saturation : hint_range(0.0, 1.0) = 0.85;
@@ -145,7 +150,7 @@ void fragment() {
 
 	// Damp asphalt: darker, a little glossy. Groove: darker and smoother.
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
-	vec3 col = alb.rgb * tint.rgb * mix(1.0, 0.3, damp);
+	vec3 col = alb.rgb * tint.rgb * albedo_scale * mix(1.0, 0.3, damp);
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
 	float rubber = wear * (0.27 + 0.14 * mix(0.5, vnoise(wp * 2.5), aa_rubber)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;

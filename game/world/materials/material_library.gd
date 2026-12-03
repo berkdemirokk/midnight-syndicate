@@ -79,6 +79,9 @@ static var _debug: StandardMaterial3D
 ## True when the name has a recipe in one of the materials.json files.
 const APT_LIFT: float = 1.7  ## Yildirim apartman renders (Poly Haven stucco sets, mean albedo 0.55 to 0.68) read brown in the lit street without a lift
 const WOOD_LIFT: float = 2.6  ## dark timber photo set times a dark tint rendered the wooden houses black
+## Kerb: this share of the tuned kerb lift (1.8), so the stripe along the road reads as concrete, not white paint.
+## This is the night value (the kerb catches lamp light); TimeOfDay.KERB_TONE lowers it by day and at sunset.
+const KERB_TONE: float = 0.7
 ## Materials of the road GLB: its vertex colours carry asphalt shader data (wear, lanes), so they must not be read as AO.
 const ROAD_VERTEX_DATA: PackedStringArray = ["M_Asphalt", "M_Cobble", "M_Concrete_Wall", "M_Curb", "M_Grate", "M_Ground", "M_Manhole", "M_Paving", "M_Rail", "M_RoadPaint", "M_Stone_Plinth", "M_Water"]
 
@@ -516,8 +519,7 @@ static func _paving(mat_name: String, r: Dictionary) -> ShaderMaterial:
 	if not kerb:  # recipe #5D6168 read blue-grey in day frames (round 2 review): same lightness, neutral warm stone
 		var l: float = c.get_luminance()
 		c = Color(l * 1.03, l, l * 0.95)
-	# Kerb: 0.7 of the tuned kerb lift, so the stripe along the road reads as concrete, not white paint.
-	var s: float = tuning.kerb_albedo_scale * 0.7 if kerb else tuning.sidewalk_albedo_scale
+	var s: float = tuning.kerb_albedo_scale * KERB_TONE if kerb else tuning.sidewalk_albedo_scale
 	sm.set_shader_parameter("base_colour", Color(c.r * s, c.g * s, c.b * s, 1.0))
 	sm.set_shader_parameter("stone_m", 1.0 if kerb else 0.4)
 	sm.set_shader_parameter("joints", 0.0 if kerb else 1.0)
