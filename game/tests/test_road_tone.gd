@@ -241,7 +241,8 @@ func test_paint_per_hour_and_kerb() -> void:
 	var sunset_c: Color = by_hour["sunset"]
 	check(night_c.is_equal_approx(Color(authored, authored, authored * 0.97)), "night: the paint is the authored colour")
 	check(is_equal_approx(day_c.r, float(TimeOfDay.ROAD_PAINT["day"])) and is_equal_approx(sunset_c.r, float(TimeOfDay.ROAD_PAINT["sunset"])), "day and sunset take ROAD_PAINT")
-	check(day_c.r > sunset_c.r and sunset_c.r > night_c.r, "paint albedo: day %.2f > sunset %.2f > night %.2f" % [day_c.r, sunset_c.r, night_c.r])
+	# Day and sunset may be equal (day was lowered to 0.58 after the Bogaz A/B: 0.72 glared on the darker road).
+	check(day_c.r >= sunset_c.r and sunset_c.r > night_c.r, "paint albedo: day %.2f >= sunset %.2f > night %.2f" % [day_c.r, sunset_c.r, night_c.r])
 	check(not TimeOfDay.ROAD_PAINT.has("night"), "night paint is not retuned")
 	TimeOfDay.preset("night").tune_material(paint)  # shared material: leave it as authored
 	check(paint.albedo_color.is_equal_approx(night_c), "night restores the paint after a day race")

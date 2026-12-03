@@ -44,14 +44,16 @@ const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_lig
 const ROAD_TONE: Dictionary = {
 	"day": {
 		"high_medium": {"default": 0.75, "istanbul_bogaz": 0.8, "istanbul_taksim": 0.6, "istanbul_maslak": 0.75},
-		"low": {"default": 0.6, "istanbul_taksim": 0.5, "istanbul_dolapdere": 0.65, "istanbul_yildirim": 0.65},
+		# Low by day x1.25 after the Bogaz A/B of 2026-12-03 (evidence/cloud_lavapipe/asphalt_2026-12-03): at 0.6 the road
+		# read too dark and the white arrows glared; 0.75 is mid grey asphalt with readable, not shouting, markings.
+		"low": {"default": 0.75, "istanbul_taksim": 0.625, "istanbul_dolapdere": 0.8, "istanbul_yildirim": 0.8},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
 	"night": {"high_medium": {"default": 1.0}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
 }
 ## Painted markings (M_RoadPaint): sRGB grey per hour. Night is not listed: it keeps the authored value
 ## (WorldMaterialTuning.road_paint_albedo, 0.42), which by day sat at or below the asphalt, so the lines vanished.
-const ROAD_PAINT: Dictionary = {"day": 0.72, "sunset": 0.62}
+const ROAD_PAINT: Dictionary = {"day": 0.58, "sunset": 0.58}  ## day 0.72 glared on the darker road (Bogaz A/B 2026-12-03); 0.58 is still >= 3x the asphalt
 ## Kerb (M_Curb): share of the tuned kerb lift per hour. Night is not listed: it keeps MaterialLibrary.KERB_TONE (0.7),
 ## which in sunlight made the kerb the brightest surface at street level, a white painted stripe along the road.
 const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}

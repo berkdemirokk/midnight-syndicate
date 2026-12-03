@@ -12,3 +12,9 @@ Not performance evidence.
 
 Not checked in the cloud: High and Medium (sun shadows). Rendering the Bogaz High scene on llvmpipe went past the
 container's 14 GB memory limit twice (13.5 GB RSS). The High rows of ROAD_TONE are on the owner's GPU checklist.
+
+## Round 2 (same day, after the owner's "bozmus gibisin" on the first after frame)
+On the 0.6 road the white arrows and lane lines glared and the road read too dark. `bogaz_day_low_variants_v2.jpg`:
+a 0.6/paint 0.72 (round 1), b paint 0.55, c road 0.75/paint 0.58, d the same with the old cracked scan, e road 0.9/paint
+0.6. Kept: c (`bogaz_day_low_before_after_v2.jpg`). Low day rows x1.25 (default 0.75, Taksim 0.625, Dolapdere and
+Yildirim 0.8), day paint 0.58 (sunset 0.58 too, not looked at). The old scan's straight crack (d) still reads as fake.
