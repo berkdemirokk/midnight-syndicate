@@ -1,0 +1,112 @@
+# STREET EMPIRE - software-rendered visual previews (Mesa lavapipe, no GPU).
+#
+# Purpose: let work lanes look at garage, UI and Low-preset frames without the owner's GPU.
+# These frames are LOOK PREVIEWS ONLY: never performance evidence, never final visual evidence.
+# The real GPU captures (gpu_verify on the owner's PC) stay the reference.
+# Known limits (cloud session 2026-12-03): ~1-17 min per frame, garage/UI work, Bogaz Low race frames
+# work, Barcelona came out black, High race scenes may run out of memory.
+#
+# Trigger: push a branch named preview/<anything> with a preview.json at the repo root:
+#   {"resolution": "1280x720", "jobs": [{"name": "garage", "scenario": "garage", "args": ""},
+#                                        {"name": "bogaz_low", "scenario": "tod_tracks", "args": "--tracks=bogaz --preset=low"}]}
+# Each job runs in parallel on its own free Linux runner (public repo) and uploads
+# evidence/screens/<scenario>/ as the artifact preview-<name>.
+
+name: visual-preview
+
+on:
+  push:
+    branches: ["preview/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+      resolution: ${{ steps.read.outputs.resolution }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: preview.json
+      - id: read
+        run: |
+          set -euo pipefail
+          test -f preview.json || { echo "preview.json missing at the repo root"; exit 1; }
+          echo "matrix=$(jq -c '{include: .jobs}' preview.json)" >> "$GITHUB_OUTPUT"
+          echo "resolution=$(jq -r '.resolution // "1280x720"' preview.json)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      GODOT_TAG: "4.7.2-stable"
+      GODOT_ZIP: "Godot_v4.7.2-stable_linux.x86_64.zip"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Install Mesa lavapipe and Xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mesa-vulkan-drivers xvfb libvulkan1 > /dev/null
+
+      - name: Cache Godot editor
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot
+          key: godot-4.7.2-stable-linux-x86_64-v1
+
+      - name: Download and verify Godot editor (cache miss only)
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          cd "$RUNNER_TEMP/godot"
+          BASE="https://github.com/godotengine/godot/releases/download/$GODOT_TAG"
+          curl -fsSL -o "$GODOT_ZIP" "$BASE/$GODOT_ZIP"
+          curl -fsSL -o SHA512-SUMS.txt "$BASE/SHA512-SUMS.txt"
+          grep -F "$GODOT_ZIP" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q -o "$GODOT_ZIP"
+          mv "Godot_v4.7.2-stable_linux.x86_64" godot
+          chmod +x godot
+          rm -f "$GODOT_ZIP"
+
+      - run: echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+      - name: Import project (headless)
+        run: godot --headless --path game --import
+
+      - name: Render ${{ matrix.name }} on the CPU (lavapipe)
+        env:
+          VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+        run: |
+          set -uo pipefail
+          RES="${{ needs.plan.outputs.resolution }}"
+          xvfb-run -a -s "-screen 0 ${RES}x24" \
+            godot --path game --audio-driver Dummy --resolution "$RES" \
+            res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} 2>&1 | tail -200
+          echo "README: lavapipe software render, look preview only, not GPU or performance evidence" \
+            > "evidence/screens/${{ matrix.scenario }}/LAVAPIPE_PREVIEW.txt" || true
+
+      - name: Upload frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.name }}
+          path: evidence/screens/${{ matrix.scenario }}/
+          retention-days: 7
+          if-no-files-found: warn
