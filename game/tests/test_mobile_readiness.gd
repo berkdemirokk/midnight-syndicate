@@ -273,3 +273,17 @@ func test_shared_car_textures_vram_compressed_high_quality() -> void:
 	for n: String in ["tail_atlas_day.jpg", "tail_atlas_lit.jpg", "car_tyre_face.jpg", "car_tyre_face_normal.png"]:
 		var txt: String = FileAccess.get_file_as_string("res://assets/vehicles/shared/%s.import" % n)
 		check(txt.contains("compress/mode=2") and txt.contains("compress/high_quality=true"), "%s: VRAM compressed, high quality" % n)
+
+
+func test_settings_save_is_atomic() -> void:
+	var path: String = "user://test_settings_atomic.cfg"
+	var saved: String = Settings.config_path
+	Settings.config_path = path
+	check(Settings.save_settings(), "settings saved")
+	check(FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".tmp"), "written through a temp file, no temp left behind")
+	var cfg := ConfigFile.new()
+	check(cfg.load(path) == OK, "the saved file parses")
+	for p: String in [path, path + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	Settings.config_path = saved

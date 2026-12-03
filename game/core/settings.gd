@@ -357,7 +357,12 @@ func save_settings() -> bool:
 	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
 	cfg.set_value(SECTION_GENERAL, "language", language)
 	cfg.set_value(SECTION_GENERAL, "perf_card", perf_card)
-	var ok: bool = cfg.save(config_path) == OK
+	# Atomic: write a temp file, then rename over the old one (an iOS kill mid-write left a truncated file and reset every
+	# setting; the profile save in GameState already works this way).
+	var tmp: String = config_path + ".tmp"
+	var ok: bool = cfg.save(tmp) == OK
+	if ok:
+		ok = DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(config_path)) == OK
 	if not ok:
 		push_warning("Settings: cannot write %s" % config_path)
 	return ok
