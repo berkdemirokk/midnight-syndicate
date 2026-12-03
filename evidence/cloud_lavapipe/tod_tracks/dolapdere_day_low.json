@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 0.998,
+  "luma_min": 0.0,
+  "name": "dolapdere_day_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 207,
+    "draw_calls_min": 170,
+    "driver": "vulkan",
+    "fps": 4.97,
+    "frame_ms_avg": 201.206,
+    "frame_ms_p95": 247.338,
+    "frame_ms_p99": 378.413,
+    "frames": 60,
+    "objects": 418,
+    "os": "Linux",
+    "primitives": 132317,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 332.17,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/dolapdere_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

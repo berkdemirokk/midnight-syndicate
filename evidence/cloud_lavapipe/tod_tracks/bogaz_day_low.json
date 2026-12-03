@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 0.99,
+  "luma_min": 0.0,
+  "name": "bogaz_day_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 229,
+    "draw_calls_min": 156,
+    "driver": "vulkan",
+    "fps": 1.919,
+    "frame_ms_avg": 521.18,
+    "frame_ms_p95": 606.215,
+    "frame_ms_p99": 712.718,
+    "frames": 60,
+    "objects": 446,
+    "os": "Linux",
+    "primitives": 206214,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 361.09,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/bogaz_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}
