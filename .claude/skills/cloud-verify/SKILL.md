@@ -15,6 +15,16 @@ description: Verify a change from a cloud session without a GPU (targeted tests,
 - Never run the suite while another process edits game scripts: tests pick up half-written files.
 - `python3 tools/asset_factory.py validate` after any asset change.
 
+## CPU look frames (lavapipe)
+- Real capture-harness frames on the CPU: `GALLIVM_PERF=nopt VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
+  xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --audio-driver Dummy --resolution 960x540
+  res://devtools/capture_boot.tscn -- --capture=<scenario> [--preset=..]`. Look only, never performance.
+- `GALLIVM_PERF=nopt` is not optional: without it llvmpipe drops the diffuse term of every directional light once a
+  shadowed DirectionalLight3D is on (garage on every preset, day races on Medium/High), and the frame is unlit.
+  Check a new frame against a GPU frame of the same scene before deciding anything from it
+  (evidence/cloud_lavapipe/README.md).
+- Move the frames to evidence/cloud_lavapipe/<scenario>/; never overwrite GPU frames in evidence/screens.
+
 ## GitHub (free, public repo)
 - `ci` (logic + assets + city matrix) runs on push and PR; `career-bot` on pushes touching race/core/ai/cities;
   `build-windows` on PRs touching game/ (the Windows ZIP is the run's artifact). Read results with `gh api`

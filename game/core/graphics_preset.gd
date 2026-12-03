@@ -73,3 +73,22 @@ func scale_on(desktop: bool) -> float:
 ## True for desktop builds. Phone builds wait for a device measurement before the preset scale applies.
 static func is_desktop() -> bool:
 	return not (OS.has_feature("mobile") or OS.has_feature("ios") or OS.has_feature("android"))
+
+
+const PHONE_PROFILE_ARG: String = "--phone-profile"
+static var _phone_profile: int = -1  ## -1 = not read yet, 0 = desktop detail, 1 = phone detail
+
+
+## True when the world and the cars must keep the phone detail profile (LOD distances, prop ranges, parked cars, rival
+## LODs): every phone build, and a desktop run started with `-- --phone-profile`. The iPhone budgets (High 450k
+## primitives / 500 draws, Low 230k / 230) are measured on the desktop GPU with that flag; without it a desktop build
+## may draw more than a phone does. Render scale and anti-aliasing do not use this, they follow is_desktop().
+static func is_phone_profile() -> bool:
+	if _phone_profile < 0:
+		_phone_profile = 1 if OS.get_cmdline_user_args().has(PHONE_PROFILE_ARG) else 0
+	return _phone_profile == 1 or not is_desktop()
+
+
+## Tests only: 1 forces the phone profile, 0 the desktop profile, -1 reads the command line again.
+static func set_phone_profile_for_test(value: int) -> void:
+	_phone_profile = value

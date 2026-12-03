@@ -28,6 +28,8 @@ godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0
 # (opens off-screen, never takes focus, silent; add --show-window / --with-audio after -- to watch / hear it)
 # asset manifest
 py -3.10 tools/asset_factory.py validate
+# cloud (no GPU) look frames: CPU renderer, GALLIVM_PERF=nopt is required or directional lights lose their diffuse term
+GALLIVM_PERF=nopt VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --audio-driver Dummy --resolution 960x540 res://devtools/capture_boot.tscn -- --capture=<scenario>
 ```
 
 ## Model routing
