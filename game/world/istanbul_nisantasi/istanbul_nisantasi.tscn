@@ -40,36 +40,60 @@ prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
 parked_car_count = 48
 parked_car_count_desktop = 80
+lod1_rails = true
 material_looks = {
 "M_Lamp_Interior": {
 "energy_mul": 1.3
 },
 "M_Plaster_Greige": {
-"albedo_mul": Color(0.98, 1.0, 1.1, 1),
-"tile_m": 1.5
+"albedo_mul": Color(1.0, 1.04, 1.1, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.6,
+"bay_variation": 0.25
 },
 "M_Plaster_Limestone": {
-"albedo_mul": Color(0.98, 1.04, 1.17, 1),
-"bay_variation": 0.3,
-"tile_m": 1.4
+"albedo_mul": Color(0.88, 0.91, 0.97, 1),
+"albedo_tex": "res://assets/textures/cc0/sandstone_blocks_05/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/sandstone_blocks_05/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/sandstone_blocks_05/roughness.jpg",
+"tile_m": 3.0,
+"bay_variation": 0.25
 },
 "M_Plaster_Stone_White": {
-"albedo_mul": Color(0.97, 0.99, 1.06, 1),
-"bay_variation": 0.3,
-"tile_m": 1.4
+"albedo_mul": Color(0.86, 0.9, 0.96, 1),
+"albedo_tex": "res://assets/textures/cc0/sandstone_blocks_05/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/sandstone_blocks_05/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/sandstone_blocks_05/roughness.jpg",
+"tile_m": 3.0,
+"bay_variation": 0.25
 },
 "M_Plaster_Stucco_Cream": {
-"albedo_mul": Color(0.97, 1.0, 1.1, 1),
-"bay_variation": 0.3,
-"tile_m": 1.4
+"albedo_mul": Color(1.02, 1.05, 1.1, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.6,
+"bay_variation": 0.25
 },
 "M_Plaster_Stucco_Sand": {
-"albedo_mul": Color(1.0, 1.06, 1.25, 1),
-"bay_variation": 0.3,
-"tile_m": 1.4
+"albedo_mul": Color(1.02, 1.02, 1.03, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.6,
+"bay_variation": 0.25
 },
 "M_ShopInterior": {
 "glow_energy_mul": 1.6
+},
+"M_Stone_Dark": {
+"albedo_mul": Color(0.78, 0.8, 0.86, 1),
+"albedo_texture": "res://assets/textures/cc0/sandstone_blocks_05/basecolor.jpg",
+"normal_texture": "res://assets/textures/cc0/sandstone_blocks_05/normal.jpg",
+"roughness_texture": "res://assets/textures/cc0/sandstone_blocks_05/roughness.jpg",
+"uv1_scale": Vector3(0.3333, 0.3333, 0.3333)
 },
 "M_Stone_Travertine": {
 "albedo_mul": Color(0.98, 1.07, 1.3, 1),

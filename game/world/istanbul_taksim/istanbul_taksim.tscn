@@ -39,25 +39,63 @@ prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
 parked_car_count = 48
 parked_car_count_desktop = 80
+lod1_rails = true
 material_looks = {
 "M_Lamp_Interior": {
 "energy_mul": 1.3
 },
+"M_Plaster_Apt_Cream": {
+"albedo_mul": Color(1.4, 1.32, 1.18, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8
+},
+"M_Plaster_Apt_Ochre": {
+"albedo_mul": Color(1.45, 1.25, 0.95, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8
+},
 "M_Plaster_Greige": {
-"albedo_mul": Color(1.1, 0.95, 0.78, 1)
+"albedo_mul": Color(1.42, 1.3, 1.12, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8
 },
 "M_Plaster_Limestone": {
-"albedo_mul": Color(1.0, 0.92, 0.8, 1)
+"albedo_mul": Color(1.4, 1.32, 1.18, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8
 },
 "M_Plaster_Stone_White": {
-"albedo_mul": Color(1.25, 1.18, 1.03, 1),
-"albedo_tex": "res://assets/textures/cc0/large_sandstone_blocks_01/basecolor.jpg",
-"normal_tex": "res://assets/textures/cc0/large_sandstone_blocks_01/normal.jpg",
-"roughness_tex": "res://assets/textures/cc0/large_sandstone_blocks_01/roughness.jpg",
-"tile_m": 3.0
+"albedo_mul": Color(1.18, 1.08, 0.95, 1),
+"albedo_tex": "res://assets/textures/cc0/seaworn_sandstone_brick/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/seaworn_sandstone_brick/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/seaworn_sandstone_brick/roughness.jpg",
+"tile_m": 2.2,
+"bay_variation": 0.35
 },
 "M_ShopInterior": {
 "glow_energy_mul": 1.6
+},
+"M_Stone_Ashlar": {
+"albedo_mul": Color(0.95, 0.86, 0.74, 1),
+"albedo_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/basecolor.jpg",
+"normal_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/normal.jpg",
+"roughness_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/roughness.jpg",
+"uv1_scale": Vector3(0.4545, 0.4545, 0.4545)
+},
+"M_Stone_Dark": {
+"albedo_mul": Color(0.9, 0.8, 0.68, 1),
+"albedo_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/basecolor.jpg",
+"normal_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/normal.jpg",
+"roughness_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/roughness.jpg",
+"uv1_scale": Vector3(0.3846, 0.3846, 0.3846)
 },
 "M_Stone_Travertine": {
 "albedo_mul": Color(1.02, 0.92, 0.78, 1)

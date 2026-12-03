@@ -14,7 +14,7 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
 const SETS: Dictionary = {
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
+		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 1.5, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
 	# square keep the bay-window pictures the Ortakoy track uses.

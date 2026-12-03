@@ -1025,3 +1025,35 @@ hit position, face side and visibility range) and fixed at the material:
   Yildirim day 271-274; all under 450k/500). Low not re-measured: material-only changes, no geometry or draw change.
 - Tests: 1064 tests, 0 failed (headless).
 - Not done: Bogaz cool window still reads blue (by design, dimmer); 19.5:9 and Low preset frames not re-shot.
+
+### Lane fx/r3-facades (2026-12-04, owner PC, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+Base origin/fx/pr14-gpu (9d2040c7). Side-district facades re-skinned without regenerating the kits and without touching
+roads. Before/after in `evidence/fx_r3_facades/before_after/` (before = base scenes, after = this branch; same private
+APPDATA user settings, phone detail profile, 1920x1080, High and Low, day and night; race frame 10 s after GO plus three
+fixed free cameras per district: `--spot=150:0:3:9:35:8,600:0:3:-9:35:8,900:2:2.5:9:15:6`, Bogaz `260:2:4:-30:40:8,500:0:3:-20:30:5`).
+- Balconies: the kit's LOD1 draws every railing as one solid iron box, which read as black/grey slabs along the canyon
+  (LOD1 starts at 18 m on the phone profile, 10 m on Low). New `RailPanels` (world/city_01/rail_panels.gd) copies each
+  LOD1 mesh once per asset, finds the vertical railing faces (0.75-1.15 m tall, >= 0.5 m wide, flat), writes rail UVs
+  into them and swaps that surface to `shaders/rail_panel.gdshader`: bottom, mid and top rail plus balusters every
+  13 cm are kept, the rest is cut; far away the balusters thicken back to the solid panel (no shimmer). Same surfaces,
+  same index buffers, the importer's LOD index lists copied: no new draw call or triangle. `CityBuilder.lod1_rails`,
+  on for Taksim, Nisantasi, Dolapdere and Yildirim (138 Taksim / 124 Yildirim LOD1 surfaces). Seen in
+  ba_taksim_day_spot_1/_2 (iron railings where the black slabs were).
+- Per-district palette and materials (CityBuilder.material_looks, four new CC0 Poly Haven 2k sets, md5-checked,
+  recorded in ASSET_MANIFEST.json / THIRD_PARTY_LICENSES.md): Taksim warm coursed sandstone (seaworn_sandstone_brick)
+  on the stone fronts and plinths, cream/honey lime render (white_plaster_02); Nisantasi pale limestone blocks
+  (sandstone_blocks_05) instead of a blown-out white wall, white render toned down; Dolapdere exposed brick infill
+  with plaster patches (red_brick_plaster_patch_02) on the faded apartman and workshop walls, grimier render;
+  Yildirim pastel stucco apartman (white_plaster_02 with per-colour tints and high bay variation).
+- Bogaz right-hand building's brown side wall (StreetFronts Row_086, ray pick): the row's side/back walls took the
+  default clay plaster at 30 % saturation, one flat brown slab; now brick with plaster patches at full grain
+  (photo_fronts.gd, Bogaz group). Landmark mosque: M_Stone pale coursed limestone (sandstone_blocks_05), quay square
+  stone slabs instead of flat marble (ba_bogaz_day_spot_0). A blue_metal_plate dome texture was tried and dropped
+  (navy dome). Yali and far mosque not changed.
+- Budgets (chase view 10 s after GO, phone profile, before -> after): High taksim 228.7k/243 -> 228.3k/241,
+  nisantasi 230.2k/203 -> same, dolapdere 225.3k/234 -> same, yildirim 259.4k/230 -> 260.1k/231, bogaz 290.8k/229 ->
+  286.1k/226; Low taksim 135.9k/166 -> 136.1k/166, nisantasi 110.4k/133 -> 112.2k/131, dolapdere 121.6k/182 ->
+  116.8k/172, yildirim 139.5k/161 -> 134.8k/156, bogaz 172.7k/180 -> 175.3k/183. All under 450k/500 and 230k/230.
+- Tests: 1066 tests, 0 failed (headless, local); new test_rail_panels.
+- Not done: shopfronts unchanged (they already have room interiors); the closed-glass cumba balconies of Yildirim stay
+  window-atlas boxes; LOD2 impostor atlases keep the old paint (small tone step at 140 m); far mosque not textured.

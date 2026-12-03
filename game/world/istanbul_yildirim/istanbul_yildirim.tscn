@@ -39,6 +39,57 @@ prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
 parked_car_count = 48
 parked_car_count_desktop = 80
+lod1_rails = true
+material_looks = {
+"M_Plaster_Apt_Cream": {
+"albedo_mul": Color(1.6, 1.45, 1.15, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8,
+"bay_variation": 0.85
+},
+"M_Plaster_Apt_Grey": {
+"albedo_mul": Color(1.25, 1.4, 1.55, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8,
+"bay_variation": 0.85
+},
+"M_Plaster_Apt_Ochre": {
+"albedo_mul": Color(1.75, 1.4, 0.85, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8,
+"bay_variation": 0.85
+},
+"M_Plaster_Apt_Pink": {
+"albedo_mul": Color(1.75, 1.25, 1.2, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8,
+"bay_variation": 0.85
+},
+"M_Plaster_Apt_Sage": {
+"albedo_mul": Color(1.3, 1.55, 1.2, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8,
+"bay_variation": 0.85
+},
+"M_Plaster_Apt_Terra": {
+"albedo_mul": Color(1.75, 1.2, 1.0, 1),
+"albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
+"tile_m": 1.8,
+"bay_variation": 0.85
+}
+}
 
 [node name="Geometry" type="Node3D" parent="."]
 
