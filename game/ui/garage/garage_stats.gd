@@ -61,6 +61,7 @@ static func tuned_spec(spec: CarSpec, upgrades: Dictionary) -> CarSpec:
 	out.top_speed_kmh += ENGINE_KMH * eng
 	out.engine_force *= 1.0 + ENGINE_FORCE * eng
 	out.peak_torque_nm *= 1.0 + ENGINE_FORCE * eng
+	out.drive_force_limit_n *= 1.0 + ENGINE_FORCE * eng  # the traction-control cap grows with the engine, or an engine upgrade would add nothing in the low gears
 	out.grip_front *= 1.0 + TYRE_GRIP * tyr
 	out.grip_rear *= 1.0 + TYRE_GRIP * tyr
 	out.nitro_capacity_s *= 1.0 + NITRO_CAP * nit

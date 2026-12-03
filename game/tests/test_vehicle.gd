@@ -584,6 +584,7 @@ func test_gear_rpm() -> void:
 	var ticks_since_up: int = 1000
 	var drop_checks: int = 0
 	var drop_bad: int = 0
+	var first_up_kmh: float = -1.0
 	var guard: int = 0
 	while car.speed_kmh < 150.0 and guard < 60 * 30:
 		var prev_rpm: float = car.rpm_norm
@@ -593,6 +594,8 @@ func test_gear_rpm() -> void:
 		if g > last_gear:
 			upshifts += 1
 			ticks_since_up = 0
+			if first_up_kmh < 0.0:
+				first_up_kmh = car.speed_kmh
 			rpm_before = prev_rpm
 		else:
 			ticks_since_up += 1
@@ -607,6 +610,9 @@ func test_gear_rpm() -> void:
 				drop_bad += 1
 	metric("gear_upshifts_to_150", upshifts)
 	metric("gear_max_at_150", max_gear)
+	metric("gear_first_upshift_kmh", first_up_kmh)
+	# 2026-12-04: 1st gear ran to 125 km/h, so the HUD read gear 1 at 116 km/h ten seconds into a race
+	check(first_up_kmh > 0.0 and first_up_kmh < 105.0, "gear: first upshift at %.0f km/h, want a 1st gear that ends below 105" % first_up_kmh)
 	metric("gear_rpm_drop_checks", drop_checks)
 	metric("gear_rpm_drop_bad", drop_bad)
 	check(upshifts >= 2, "gear: only %d upshifts reaching 150 km/h" % upshifts)

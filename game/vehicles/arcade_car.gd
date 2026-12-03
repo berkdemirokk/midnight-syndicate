@@ -503,7 +503,10 @@ func _gear_drive_force() -> float:
 	var cut: float = SHIFT_CUT_KEEP if _shift_t > 0.0 else 1.0  # a hard zero here kicked the yaw rate of a held corner at every shift
 	var rpm_eff: float = maxf(_rpm_raw, spec.launch_rpm)
 	var torque: float = spec.peak_torque_nm * spec.torque_curve.sample(clampf(rpm_eff / spec.redline_rpm, 0.0, 1.0))
-	return cut * torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	var force: float = torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	if spec.drive_force_limit_n > 0.0:
+		force = minf(force, spec.drive_force_limit_n)
+	return cut * force
 
 
 ## Slip-angle tyre curve, x = slip / peak slip: smooth rise to the peak, then a fall to the sliding grip.

@@ -1025,3 +1025,24 @@ hit position, face side and visibility range) and fixed at the material:
   Yildirim day 271-274; all under 450k/500). Low not re-measured: material-only changes, no geometry or draw change.
 - Tests: 1064 tests, 0 failed (headless).
 - Not done: Bogaz cool window still reads blue (by design, dimmer); 19.5:9 and Low preset frames not re-shot.
+
+### Session 25c, start/gear lane fx/r3-start (2026-12-04, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+Base origin/fx/pr14-gpu (9d2040c7). GPU frames 10 s after GO showed gear 1 at 116 km/h (Dolapdere), 84 (Galata), 50 (Yildirim).
+- Cause: the readout was right, the gearbox was wrong. The Tenko R (noctra_sable, the only car with a real gearbox) had
+  1st = 2.4 x 3.2457, so 1st ran to 125 km/h and 2nd/3rd were only 25 km/h wide (shifts at 125/150/177/215/263). The long
+  1st was what held 0-100 at 3.9 s; any realistic 1st made the car 2.8-3.1 s and traction-bound, which killed the nitro
+  kick (gain 0.33 s, gate 0.5).
+- Fix: progressive ratios 3.3/2.3/1.76/1.4/1.14/0.934 (6th and top speed unchanged; shifts at 91/130/170/214/263) plus a
+  traction-control cap on the gearbox drive force (CarSpec.drive_force_limit_n = 10200 N, applied before nitro, scaled by
+  the garage engine upgrade like the torque). Measured (headless 60 Hz): 0-100 3.92 -> 3.82 s, 90 % top 12.63 -> 12.78 s,
+  top 286 km/h, nitro gain 60-120 0.60 -> 0.78 s, 60 km/h circle radius 26.8 -> 27.6 m. spec_sheet.json t100 3.82.
+  test_gear_rpm now checks 1st ends below 105 km/h (91). Legacy cars (no gear_ratios) are untouched.
+- Start: not a launch bug. Trace (tod_tracks --trace, windowed, galata/dolapdere/yildirim day+night,
+  evidence/screens/fx_r3_start/trace_first10s_after.txt): the player always starts last (slot 6, see the iPhone screenshot
+  README) and keeps pace or gains (Galata: passes the slot-5 car, 0.85 s ahead of it at 10 s; launch 24 km/h at 1 s vs
+  20-30 for rivals). Galata "sideways" rivals are cars on the left of a left-hand bend, yaw to the tangent <= 10 deg,
+  stuck count 0 for every car in all six runs. No grid, launch or AI change made; rivals untouched.
+- Before/after: evidence/screens/fx_r3_start/before_after_{galata_day,dolapdere_night,yildirim_day}.jpg (before = run
+  20261204_010608): HUD now 2 at 85 and 112 km/h, 1 at 47 km/h.
+- Tests: 1064 tests, 0 failed (headless, before the test_gear_rpm check was added; test_vehicle re-run 18/0 after).
+- Not done: car_launch perf capture not re-run (no geometry change); Low preset frames not re-shot.

@@ -45,6 +45,7 @@ extends Resource
 @export var idle_rpm: float = 1000.0
 @export var redline_rpm: float = 7500.0
 @export var launch_rpm: float = 4200.0  ## clutch slip: torque is read at least at this rpm while the car is slow
+@export var drive_force_limit_n: float = 0.0  ## traction control: wheel drive force cap in N before nitro (0 = off), so short low gears do not just spin the tyres
 @export var shift_time_s: float = 0.16  ## torque cut during an upshift
 @export var upshift_rpm_norm: float = 0.97  ## upshift at this fraction of redline
 @export var downshift_rpm_norm: float = 0.42
