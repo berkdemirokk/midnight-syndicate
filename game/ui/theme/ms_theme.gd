@@ -67,6 +67,7 @@ const FONT_FILES: Dictionary = {
 }
 
 static var phone: bool = OS.has_feature("mobile")
+static var safe_override: Vector4 = Vector4.ZERO  ## captures preview an iPhone notch and home bar on desktop; zero asks the platform
 static var _theme: Theme = null
 static var _fonts: Dictionary = {}
 static var _files: Dictionary = {}
@@ -244,6 +245,8 @@ static func check_texture(px: int, filled: bool) -> ImageTexture:
 
 ## Safe-area insets in window pixels as (left, top, right, bottom). Zero when the platform reports none.
 static func safe_insets() -> Vector4:
+	if safe_override != Vector4.ZERO:
+		return safe_override
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
 	var screen: Vector2i = DisplayServer.screen_get_size()
 	if safe.size.x <= 0 or safe.size.y <= 0 or screen.x <= 0 or screen.y <= 0:

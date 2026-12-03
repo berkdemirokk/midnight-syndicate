@@ -1,0 +1,251 @@
+{
+ "buildings": {
+  "bld_bcn_eixample_a": {
+   "lod0": 8832,
+   "lod1": 684,
+   "lod2": 20,
+   "lod1_ratio": 0.077,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 116,
+   "min_reveal_m": 0.14,
+   "anchors": 5,
+   "size_m": [
+    21.6,
+    17.91,
+    23.25
+   ]
+  },
+  "bld_bcn_eixample_b": {
+   "lod0": 10520,
+   "lod1": 828,
+   "lod2": 20,
+   "lod1_ratio": 0.079,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 151,
+   "min_reveal_m": 0.14,
+   "anchors": 5,
+   "size_m": [
+    23.6,
+    19.91,
+    26.55
+   ]
+  },
+  "bld_bcn_eixample_c": {
+   "lod0": 7428,
+   "lod1": 546,
+   "lod2": 10,
+   "lod1_ratio": 0.074,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 86,
+   "min_reveal_m": 0.14,
+   "anchors": 4,
+   "size_m": [
+    17.6,
+    15.6,
+    20.85
+   ]
+  },
+  "bld_bcn_eixample_d": {
+   "lod0": 11432,
+   "lod1": 838,
+   "lod2": 20,
+   "lod1_ratio": 0.073,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 152,
+   "min_reveal_m": 0.14,
+   "anchors": 6,
+   "size_m": [
+    25.6,
+    18.91,
+    26.55
+   ]
+  },
+  "bld_bcn_xamfra_a": {
+   "lod0": 11042,
+   "lod1": 710,
+   "lod2": 16,
+   "lod1_ratio": 0.064,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 82,
+   "min_reveal_m": 0.14,
+   "anchors": 8,
+   "size_m": [
+    28.94,
+    15.05,
+    25.44
+   ]
+  },
+  "bld_bcn_xamfra_b": {
+   "lod0": 11300,
+   "lod1": 792,
+   "lod2": 16,
+   "lod1_ratio": 0.07,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 120,
+   "min_reveal_m": 0.14,
+   "anchors": 8,
+   "size_m": [
+    30.23,
+    15.7,
+    28.74
+   ]
+  },
+  "bld_bcn_med_white_a": {
+   "lod0": 1871,
+   "lod1": 202,
+   "lod2": 20,
+   "lod1_ratio": 0.108,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 27,
+   "min_reveal_m": 0.16,
+   "anchors": 1,
+   "size_m": [
+    12.3,
+    10.85,
+    11.82
+   ]
+  },
+  "bld_bcn_med_white_b": {
+   "lod0": 1693,
+   "lod1": 164,
+   "lod2": 10,
+   "lod1_ratio": 0.097,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 17,
+   "min_reveal_m": 0.16,
+   "anchors": 1,
+   "size_m": [
+    16.1,
+    11.85,
+    10.3
+   ]
+  },
+  "bld_bcn_villa_a": {
+   "lod0": 5763,
+   "lod1": 709,
+   "lod2": 20,
+   "lod1_ratio": 0.123,
+   "lod0_in_budget": true,
+   "lod1_in_budget": true,
+   "lod2_in_budget": true,
+   "windows": 40,
+   "min_reveal_m": 0.2,
+   "anchors": 1,
+   "size_m": [
+    22.5,
+    17.0,
+    22.0
+   ]
+  }
+ },
+ "props": {
+  "palm": {
+   "tris": 832,
+   "lod1": 248,
+   "size": [
+    9.016,
+    13.184,
+    9.237
+   ],
+   "budget": [
+    400,
+    2500
+   ],
+   "in_budget": true
+  },
+  "bcn_bench": {
+   "tris": 692,
+   "lod1": null,
+   "size": [
+    1.9,
+    1.02,
+    0.682
+   ],
+   "budget": [
+    300,
+    2500
+   ],
+   "in_budget": true
+  },
+  "bcn_bollard": {
+   "tris": 432,
+   "lod1": null,
+   "size": [
+    0.32,
+    0.885,
+    0.32
+   ],
+   "budget": [
+    150,
+    1500
+   ],
+   "in_budget": true
+  },
+  "bcn_planter": {
+   "tris": 550,
+   "lod1": null,
+   "size": [
+    1.7,
+    1.31,
+    1.7
+   ],
+   "budget": [
+    300,
+    2500
+   ],
+   "in_budget": true
+  },
+  "stone_retaining_wall_segment": {
+   "tris": 888,
+   "lod1": 266,
+   "size": [
+    12.2,
+    3.4,
+    1.22
+   ],
+   "budget": [
+    300,
+    2500
+   ],
+   "in_budget": true
+  },
+  "sea_railing_segment": {
+   "tris": 1248,
+   "lod1": 374,
+   "size": [
+    6.06,
+    1.265,
+    0.38
+   ],
+   "budget": [
+    600,
+    2500
+   ],
+   "in_budget": true
+  }
+ },
+ "summary": {
+  "buildings": 9,
+  "items": 6,
+  "all_lod0_in_budget": true,
+  "all_lod1_in_budget": true,
+  "all_lod2_in_budget": true,
+  "all_props_in_budget": true
+ }
+}

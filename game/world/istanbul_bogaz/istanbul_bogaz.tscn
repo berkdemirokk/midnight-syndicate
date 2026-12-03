@@ -30,6 +30,12 @@ moon_energy = 0.45
 lod0_end_m = 50.0
 lod1_end_m = 150.0
 prop_far_end_m = 200.0
+material_looks = {
+"M_ImpostorAtlas": {
+"glow_energy_mul": 0.3,
+"glow_saturation": 0.9
+}
+}
 
 [node name="Geometry" type="Node3D" parent="."]
 

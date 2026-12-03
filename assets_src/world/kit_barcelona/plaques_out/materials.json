@@ -1,0 +1,112 @@
+{
+  "materials": {
+    "M_BcnPlaque_mar_blava": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_mar_blava.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_gavines": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_gavines.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_sant_pere_nou": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_sant_pere_nou.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_ancora_vella": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_ancora_vella.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_canconers": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_canconers.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_vila_rosa": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_vila_rosa.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_portic_vell": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_portic_vell.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_musica_vella": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_musica_vella.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    },
+    "M_BcnPlaque_maritim_sirena": {
+      "base_color": "#FFFFFF",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "0..1 over the plate (street-name plaque)",
+      "tint_for_impostor": "#E9E2D0",
+      "licence": "project-owned",
+      "texture": "../barcelona/textures/plaque_maritim_sirena.png",
+      "source": "generated, project-owned (build_plaques_tex.py)"
+    }
+  }
+}

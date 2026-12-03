@@ -1,5 +1,65 @@
 # Quality gate report
 
+## Latest: q85 local GPU sprint, branch `q85/integration`, 2026-12-02 morning
+
+**Result: 52/100 after the skeptic (reviewers 57). Target 85: NOT MET.** Scored on `87549b92` (all six lanes merged; code frozen at `9bf7657e`). Independent workflow `wf_996e5a58-787`: one reviewer per area, then a skeptic who opened the images.
+
+| Area | Max | Reviewer | After skeptic | Main reasons |
+|---|---|---|---|---|
+| City and lighting | 25 | 13 | **12** | Galata, Bogaz and the City/Maslak nights read as real places. Taksim and Nisantasi still read as the same sandstone slab corridor. Road checkerboard tiling. Montjuic edge is empty after the wall removal. Unlit white quads in Bogaz and Dolapdere at night. |
+| Vehicles, garage, UI | 40 | 23 | **21** | Neon is gone and the HUD clipping is fixed. The car is still under 55 % of the width, and the UI covers the car at 19.5:9. Paint still looks blotchy on the Tenko R and the Voile R. No softbox highlights. |
+| Physics/AI, performance | 35 | 21 | **19** | Over-budget cells 22 to 8 (2 of the 22 were measurement errors). Dolapdere and Montjuic hitches gone. The career bot cannot finish 6 events, nisantasi_reverse among them, so the career-bot workflow is red (B33). No iPhone data. |
+
+**What changed since the baseline `f2bfbd97`:**
+- Garage: no neon, satin red metal, softer floor, graphite wall band, HUD clipping fixed.
+- Tenko R: retopologised, so the zebra is continuous. LOD0 is 93.8k triangles and draw calls are unchanged.
+- Istanbul: Taksim, Nisantasi and Dolapdere use their own buildings. Galata rails read as steel. After the score, Taksim and Nisantasi also got 24 original shop signs.
+- Barcelona: dressing added (signs, xamfra corners, sea railings). The Montjuic walls were removed after the review.
+- Career bot: covers all 85 events. drift_harbour recovery fixed, finish lines added, save v9 with migration.
+- Performance (from the GPU runs below):
+  - All High chase cells pass.
+  - Dolapdere High night p99 192.6 ms to 4.8 ms; Montjuic line50 p99 283.8 ms to 1.6 ms.
+  - Still over budget: Bogaz Low chase (243k / 246) and race-start peaks on Bogaz, Galata, Yildirim, Taksim and Dolapdere.
+
+**Evidence** (all numbers from the RTX 5060 Ti desktop, never iPhone numbers):
+- GPU runs, each with `GPU_VERIFY.md`, contact sheets and before/after pairs:
+  - `evidence/gpu_verify/20261202_001304`: baseline.
+  - `evidence/gpu_verify/20261202_043737`: integrated build.
+  - `evidence/gpu_verify/20261202_051201`: fix check after the score.
+- Lane evidence: `evidence/screens/garage_q85/`, `evidence/screens/tenko_retopo_q85/`, `evidence/playthrough/career_bot_q85.json`, `GRAPHICS_BENCHMARK.md` (q85/perf section).
+- CI: 937 tests, 0 failed, on `87549b92` (run 46791277376). Windows build succeeded on `87549b92` (run 46791284929).
+
+**Final build:** CI on `8aad2006` (code = `e467d438`): 937 tests, 0 failed (run 46794036414). Windows build run 46793243222 on `e467d438`: `StreetEmpire-windows-x64.zip` SHA256 `484e97bd83349155b7bc7675c940a69830d21e0407d10de0d730668d4647faf4` (artifact zip digest `a7007b6f414c7df28da8f78c8992b64029ba042764effc9e3348b95d42e67fbb`, 512 MB, GitHub Actions artifact, not downloaded).
+
+**Not re-scored:** the fixes after the score (`00618dfa` garage FinGlow strip, `5212e979` district signs) were checked in `20261202_051201` but not scored.
+
+**Still NOT RUN:**
+- Real iPhone performance, thermals and memory.
+- StoreKit purchases.
+- Xcode build.
+- App Store submission (needs the owner's approval).
+
+**What blocks a higher score:**
+1. District geometry for Taksim and Nisantasi needs a landmark and real relief: a square, a tram, deeper reveals, a different limestone.
+2. Garage framing: the car needs about 55-60 % of the width, and the UI must stop covering it at 19.5:9.
+3. Paint surfaces on the licensed cars other than the Tenko R.
+4. The career balance decisions in B31-B33 (nisantasi_reverse, defence grind, Barcelona economy), which are the owner's call.
+5. Bogaz Low budget.
+6. Measured iPhone data.
+
+## Latest: Istanbul cloud head (PR #13, b5313eb5 / CI-green 569964e0), 2026-12-01 evening
+
+**Result: 55/100 (one independent reviewer, same rubric). Target 85: NOT MET.** City 13/25 carried over (not re-scored), vehicles/garage/UI 22/40 (partly re-scored, no change), physics/AI/performance 20/35 (partly re-scored, no change).
+
+| Area | Max | Score | Fresh evidence | NOT RUN |
+|---|---|---|---|---|
+| City and lighting | 25 | 13 (carried from 3dfbed50) | none: software Vulkan in the cloud ran out of memory on every race scene | every track frame of this build, including Dolapdere, Taksim, Nisantasi and the Yildirim details |
+| Vehicles, garage, UI | 40 | 22 | garage overview before/after (graphite turntable), career screen before/after (Neighbourhoods tab), cloud lavapipe captures in `evidence/screens/garage_cloud_s21/` | the 30-car catalog, store frames, phone aspect captures, GPU LOD transitions |
+| Physics/AI, performance | 35 | 20 | CI 898 tests green on 569964e0; career bot `evidence/playthrough/career_bot_cloud_s21.json` (51 races, 0 blocked, 0 errors; drift_harbour 2 stuck, 1 reset) | GPU primitives/draws/frame time/hitches (B29), iPhone (B2) |
+
+Reviewer's blocking list: (1) no city render of this build; (2) no GPU or iPhone performance data, old High over-budget numbers (Bogaz 619k, Galata 549k) still the latest; (3) the garage hero car body reads low-fidelity (smeared reflections on the Tenko R hood and flank); (4) garage/UI shown on one screen and one car only, older skeptic findings unrefuted; (5) drift_harbour stuck/reset, the new districts are not in the bot's 51-event list; (6) hitches unmeasured. Correction pass: the new district test metrics were missing from `evidence/test_results.json` and are now recorded.
+Next step that can move the score: the owner's `py -3.10 tools/gpu_verify.py` run on the RTX 5060 Ti (city frames, budgets, frame times, contact sheets), then a re-score.
+
 ## Latest: build `3dfbed50` (round 4 merged), 2026-12-01 09:30
 
 **Result: 55/100 (independent, after the skeptic pass). Target 90: NOT MET.** Reviewers gave 13 + 23 + 18 = 54. Skeptics: city stays 13 (two half points off, two half points back); vehicles/UI 23 to 22 (vehicles 13 to 11, UI 10 after one point off and one back); physics/AI/perf 18 to 20 (two points restored with file evidence, none removed).

@@ -16,7 +16,7 @@ const TITLE_PX: int = 40
 const BODY_PX: int = 24
 const BODY_W: float = 720.0
 const LANG_BTN_W: float = 300.0
-const LANG_KEYS: Dictionary = {"tr": "settings.lang_tr", "en": "settings.lang_en"}
+const LANG_KEYS: Dictionary = {"tr": "settings.lang_tr", "en": "settings.lang_en", "es": "settings.lang_es", "ca": "settings.lang_ca"}
 
 var store: Node = null
 var nav: Callable = Router.goto  ## scene change; tests swap in a recorder so the runner scene stays
@@ -35,7 +35,8 @@ var _touch: Node = null
 
 ## The language the first screen starts on: Turkish when the device is set to Turkish, English otherwise.
 static func default_language() -> String:
-	return "tr" if OS.get_locale_language() == "tr" else "en"
+	var loc: String = OS.get_locale_language()
+	return loc if Settings.LANGUAGES.has(loc) else "en"  # tr, es, ca devices start in their language
 
 
 func _ready() -> void:

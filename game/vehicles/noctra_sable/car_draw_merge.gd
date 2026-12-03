@@ -8,6 +8,7 @@ static var _cache: Dictionary = {}
 ## Keys hold mesh instance ids and pin their sources; a new race reloads the models, so old entries never hit again.
 ## Unbounded, that leaked about 7 MB per race with 6 cars (devtools/scenarios/leak_probe.gd).
 const CACHE_MAX: int = 96  ## about 24 entries per race: a few races of slack, then the oldest generation goes
+const MERGED_LOD_LEVELS: int = 4  ## mesh LOD levels a merged surface keeps (merged_lods)
 
 
 ## Merges `from_name` into `into_name` under lod0. False (and nothing changed) when either is missing or not a plain triangle ArrayMesh.
@@ -35,10 +36,11 @@ static func merge_into(lod0: Node3D, into_name: String, from_name: String) -> bo
 	else:
 		merged = ArrayMesh.new()
 		for g: Dictionary in group_list:
-			var arrays: Array = _merge(g["items"], into, rel)
+			var lods: Dictionary = {}
+			var arrays: Array = _merge(g["items"], into, rel, lods)
 			if arrays.is_empty():
 				return false
-			merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], lods)
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()  # live cars keep their own references
 		_cache[key] = {"mesh": merged, "pin": [into.mesh, from.mesh]}  # pin: the source ids must not be reused
@@ -63,8 +65,8 @@ static func _plain(mi: MeshInstance3D) -> bool:
 
 
 ## Arrays of one merged surface; the `from` node's vertices are moved into the `into` node's space. Empty when the
-## items disagree on which vertex arrays they carry.
-static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D) -> Array:
+## items disagree on which vertex arrays they carry. lods_out receives the parts' mesh LODs (merged_lods).
+static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D, lods_out: Dictionary) -> Array:
 	var layout: int = -1
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -73,6 +75,7 @@ static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D) -> Arra
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
 	var index := PackedInt32Array()
+	var parts: Array = []
 	var basis: Basis = rel.basis
 	var normal_basis: Basis = basis.inverse().transposed()
 	for e: Array in items:
@@ -118,6 +121,7 @@ static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D) -> Arra
 			idx.resize(v.size())
 			for i: int in v.size():
 				idx[i] = i
+		parts.append([base, idx, surface_lods(am, e[1]) if arr[Mesh.ARRAY_INDEX] != null else []])
 		var at: int = index.size()
 		index.append_array(idx)
 		for k: int in idx.size():
@@ -136,6 +140,61 @@ static func _merge(items: Array, into: MeshInstance3D, rel: Transform3D) -> Arra
 	if not uv2.is_empty():
 		out[Mesh.ARRAY_TEX_UV2] = uv2
 	out[Mesh.ARRAY_INDEX] = index
+	lods_out.merge(merged_lods(parts))
+	return out
+
+
+## The importer's mesh LODs of one surface as [[edge_length, PackedInt32Array], ...], finest first; empty without LODs.
+## ArrayMesh has no getter for them, the RenderingServer surface data does.
+static func surface_lods(am: ArrayMesh, s: int) -> Array:
+	var d: Dictionary = RenderingServer.mesh_get_surface(am.get_rid(), s)
+	var out: Array = []
+	var count: int = int(d.get("index_count", 0))
+	if count == 0:
+		return out
+	var wide: bool = (d["index_data"] as PackedByteArray).size() / count == 4  # 16-bit indices unless the surface needs 32
+	for l: Dictionary in d.get("lods", []):
+		var b: PackedByteArray = l["index_data"]
+		var idx := PackedInt32Array()
+		if wide:
+			idx = b.to_int32_array()
+		else:
+			idx.resize(b.size() / 2)
+			for k: int in idx.size():
+				idx[k] = b.decode_u16(k * 2)
+		out.append([float(l["edge_length"]), idx])
+	return out
+
+
+## LOD dictionary (edge length -> indices) for a surface concatenated from parts, so a merged mesh keeps the mesh LODs
+## of its parts (without them every merged part drew its full mesh at any distance). parts: [[vertex base, full indices,
+## surface_lods()], ...]. One merged level per distinct part edge length E: every part takes its coarsest level whose
+## own edge length is at most E (its full mesh when none is), so no part ever shows coarser than its own LODs allow.
+static func merged_lods(parts: Array) -> Dictionary:
+	var edges: Array[float] = []
+	for p: Array in parts:
+		for lv: Array in p[2]:
+			if not edges.has(float(lv[0])):
+				edges.append(float(lv[0]))
+	edges.sort()
+	var keys: Array[float] = []  # at most MERGED_LOD_LEVELS spread over the edges: each level is a full index copy (memory)
+	for i: int in mini(edges.size(), MERGED_LOD_LEVELS):
+		var e: float = edges[i * (edges.size() - 1) / maxi(MERGED_LOD_LEVELS - 1, 1)] if edges.size() > MERGED_LOD_LEVELS else edges[i]
+		if not keys.has(e):
+			keys.append(e)
+	var out: Dictionary = {}
+	for e: float in keys:
+		var index := PackedInt32Array()
+		for p: Array in parts:
+			var idx: PackedInt32Array = p[1]
+			for lv: Array in p[2]:
+				if float(lv[0]) <= e:
+					idx = lv[1]
+			var at: int = index.size()
+			index.append_array(idx)
+			for j: int in idx.size():
+				index[at + j] += int(p[0])
+		out[e] = index
 	return out
 
 

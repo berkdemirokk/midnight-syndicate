@@ -2,9 +2,9 @@
  "car_id": "kestrel_lynx",
  "source": "assets_src/third_party/sketchfab_ccby/coupe/coupe-normalised.glb",
  "lod0": {
-  "tris": 68465,
+  "tris": 82056,
   "tris_by_node": {
-   "body": 37997,
+   "body": 51588,
    "brake_FL": 16,
    "brake_FR": 16,
    "brake_RL": 16,
@@ -287,4 +287,4 @@
   },
   "tail_pipes": 0
  }
-}
+}

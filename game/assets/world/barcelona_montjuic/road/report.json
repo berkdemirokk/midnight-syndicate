@@ -1,0 +1,116 @@
+{
+ "checks": {
+  "lap_length_m": 1374.86,
+  "lap_length_ok": true,
+  "min_radius_m": 18.69,
+  "min_radius_method": "circumradius of 3 consecutive 2 m centreline samples",
+  "min_radius_at_s": 864.5,
+  "min_radius_ok": true,
+  "max_gradient_pct": 7.11,
+  "max_gradient_ok": true,
+  "nonadjacent_def": "arc separation >= 150 m (shorter spans are the same bend or sweep)",
+  "nonadjacent_min_plan_dist_m": 123.89,
+  "nonadjacent_pair_s": [
+   520.3,
+   670.4
+  ],
+  "nonadjacent_ok_45m": true,
+  "nonadjacent_min_arc45_m": [
+   42.08,
+   568.4,
+   614.4
+  ],
+  "nonadjacent_min_arc100_m": [
+   85.35,
+   542.3,
+   642.4
+  ],
+  "sample_spacing_m": 2.0012,
+  "sample_count": 687,
+  "seam_gap_m": 2.001,
+  "cp_s_m": [
+   0.0,
+   13.3,
+   26.5,
+   98.4,
+   170.2,
+   242.0,
+   252.0,
+   262.0,
+   307.8,
+   353.7,
+   370.0,
+   386.3,
+   431.7,
+   477.2,
+   490.3,
+   503.4,
+   575.0,
+   592.0,
+   609.0,
+   678.5,
+   697.6,
+   716.7,
+   786.9,
+   857.1,
+   866.5,
+   875.9,
+   923.2,
+   970.4,
+   986.1,
+   1001.8,
+   1042.4,
+   1083.0,
+   1102.4,
+   1121.8,
+   1174.3,
+   1226.7,
+   1240.6,
+   1254.5,
+   1314.7
+  ]
+ },
+ "road_normals_up_fraction": 0.8571,
+ "triangles_by_kind": {
+  "decals": 464,
+  "ground": 11680,
+  "markings": 7792,
+  "road": 19236,
+  "sidewalk": 2748,
+  "structure": 8244,
+  "wall": 5496
+ },
+ "objects_by_kind": {
+  "decals": 12,
+  "ground": 1,
+  "markings": 12,
+  "road": 12,
+  "sidewalk": 12,
+  "structure": 12,
+  "wall": 12
+ },
+ "triangles_total": 55660,
+ "decals_placed": {
+  "manholes": 24,
+  "grates": 16
+ },
+ "ground_cells_kept": [
+  5840,
+  5840
+ ],
+ "chunks": 12,
+ "chunk_m": 120.0,
+ "district_sample_counts": {
+  "Avinguda de l'Estadi": 191,
+  "Jardins": 121,
+  "Mirador": 107,
+  "Cam\u00ed del Castell": 142,
+  "Passeig de Miramar": 126
+ },
+ "terrain_follow": true,
+ "elevated_samples": 0,
+ "tube_samples": 0,
+ "cut_samples": 0,
+ "water_samples": 0,
+ "runtime_s": 1.9
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.999,
+  "luma_min": 0.0,
+  "name": "yildirim_day_balkan_run",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 202,
+    "draw_calls_min": 201,
+    "driver": "vulkan",
+    "fps": 517.545,
+    "frame_ms_avg": 1.932,
+    "frame_ms_p95": 2.744,
+    "frame_ms_p99": 2.88,
+    "frames": 60,
+    "objects": 202,
+    "os": "Windows",
+    "primitives": 148162,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 814.009,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_day_balkan_run.jpg (converted from the harness PNG)",
+  "preset": "high",
+  "scenario": "yildirim_gate"
+}

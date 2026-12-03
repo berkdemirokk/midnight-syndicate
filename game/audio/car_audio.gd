@@ -12,6 +12,13 @@ const SHIFT_RPM_DIP := 0.16
 const SHIFT_CUT_TIME := 0.06  ## upshift cut: throttle dip and volume duck, seconds
 const SHIFT_CUT_THROTTLE := 0.4  ## throttle multiplier during the cut
 const SHIFT_CUT_GAIN := 0.3  ## volume multiplier during the cut
+## Downshift rev-match blip (cloud sprint 2026-12-02; the feel lane measured no downshift handling at all): for this
+## long after a player downshift above walking pace the engine plays on-load at least DOWNSHIFT_BLIP_THROTTLE and the
+## rpm reads DOWNSHIFT_RPM_KICK higher, so the heel-and-toe blip is heard; off throttle it may end in an overrun pop.
+const DOWNSHIFT_BLIP_TIME := 0.12
+const DOWNSHIFT_RPM_KICK := 0.08
+const DOWNSHIFT_BLIP_THROTTLE := 0.75
+const DOWNSHIFT_MIN_KMH := 25.0
 const LIMITER_RPM_NORM := 0.98  ## limiter bounce starts at this rpm_norm with throttle on
 const LIMITER_HZ := 16.0
 const LIMITER_DEPTH := 0.45  ## bounce dips the engine gain by this fraction
@@ -60,6 +67,7 @@ var _amp := PackedFloat32Array()  ## per-band audible amplitude, reused every fr
 var _rpm_abs: float = 0.0
 var _thr_eff: float = 0.0
 var _cut_t: float = 0.0
+var blip_timer: float = 0.0  ## seconds left of the downshift blip (public for tests)
 var _duck: float = 1.0
 var _limit_t: float = 0.0
 var _bounce: float = 1.0
@@ -260,7 +268,12 @@ func update_audio(delta: float) -> void:
 			Settings.buzz(10, 0.25)  ## faint tick under the thumb: the gear catching
 			if thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
 				_pops.append(_rng.randf_range(0.04, 0.12))
+	elif gear_now < _last_gear and gear_now >= 1 and is_player and car.speed_kmh > DOWNSHIFT_MIN_KMH:
+		blip_timer = DOWNSHIFT_BLIP_TIME
+		if thr < 0.2 and car.rpm_norm > 0.45 and _rng.randf() < 0.3:
+			_pops.append(_rng.randf_range(0.10, 0.18))  ## overrun pop as the blip falls away
 	_last_gear = gear_now
+	blip_timer = maxf(0.0, blip_timer - delta)
 	_hit_cool = maxf(0.0, _hit_cool - delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
 	_cut_t = maxf(0.0, _cut_t - delta)
@@ -268,6 +281,8 @@ func update_audio(delta: float) -> void:
 	var rpm_t: float = car.rpm_norm
 	if shift_timer > 0.0:
 		rpm_t = maxf(0.0, rpm_t - SHIFT_RPM_DIP)
+	elif blip_timer > 0.0:
+		rpm_t = minf(1.0, rpm_t + DOWNSHIFT_RPM_KICK)
 	if _first:
 		rpm_smooth = rpm_t
 		_last_throttle = thr
@@ -303,6 +318,8 @@ func _update_layers(thr: float, delta: float) -> void:
 			_free_slot(s)
 	_rpm_abs = idle + clampf(rpm_smooth, 0.0, 1.0) * (redline - idle)
 	_thr_eff = thr * (SHIFT_CUT_THROTTLE if _cut_t > 0.0 else 1.0)
+	if blip_timer > 0.0:
+		_thr_eff = maxf(_thr_eff, DOWNSHIFT_BLIP_THROTTLE)
 	var duck_t: float = SHIFT_CUT_GAIN if _cut_t > 0.0 else 1.0
 	_duck = lerpf(_duck, duck_t, 1.0 - exp(-120.0 * delta))
 	_limit_t += delta

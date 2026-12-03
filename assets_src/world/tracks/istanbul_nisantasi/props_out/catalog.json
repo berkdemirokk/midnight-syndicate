@@ -1,0 +1,396 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/tracks/build_signs_city.py (nisantasi)",
+  "items": [
+    {
+      "id": "sign_box_ns_maison_serce_4m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_maison_serce_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1804,
+      "lod1_tris": 208,
+      "lod1_file": "prop_sign_box_ns_maison_serce_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Maison Serçe"
+    },
+    {
+      "id": "sign_box_ns_kuzgun_lale_4m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_kuzgun_lale_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1580,
+      "lod1_tris": 180,
+      "lod1_file": "prop_sign_box_ns_kuzgun_lale_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Kuzgun & Lale"
+    },
+    {
+      "id": "sign_box_ns_atelier_ilgaz_4m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_atelier_ilgaz_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1412,
+      "lod1_tris": 155,
+      "lod1_file": "prop_sign_box_ns_atelier_ilgaz_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Atelier Ilgaz"
+    },
+    {
+      "id": "sign_box_ns_mehtap_kuyum_4m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_mehtap_kuyum_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1300,
+      "lod1_tris": 143,
+      "lod1_file": "prop_sign_box_ns_mehtap_kuyum_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Mehtap Kuyum"
+    },
+    {
+      "id": "sign_box_ns_sarkac_saatcilik_8m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_sarkac_saatcilik_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2644,
+      "lod1_tris": 305,
+      "lod1_file": "prop_sign_box_ns_sarkac_saatcilik_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Sarkaç Saatçilik"
+    },
+    {
+      "id": "sign_box_ns_patisserie_cinar_8m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_patisserie_cinar_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 2628,
+      "lod1_tris": 303,
+      "lod1_file": "prop_sign_box_ns_patisserie_cinar_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Patisserie Çınar"
+    },
+    {
+      "id": "sign_box_ns_bonbon_lalezar_8m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_bonbon_lalezar_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1780,
+      "lod1_tris": 213,
+      "lod1_file": "prop_sign_box_ns_bonbon_lalezar_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Bonbon Lalezar"
+    },
+    {
+      "id": "sign_box_ns_ebru_parfum_4m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_ebru_parfum_4m.glb",
+      "size": [
+        4.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1900,
+      "lod1_tris": 224,
+      "lod1_file": "prop_sign_box_ns_ebru_parfum_4m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 4 m wide: Ebru Parfüm"
+    },
+    {
+      "id": "sign_box_ns_galeri_pervane_8m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_galeri_pervane_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1844,
+      "lod1_tris": 211,
+      "lod1_file": "prop_sign_box_ns_galeri_pervane_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_White"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.95,
+            0.9
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Galeri Pervane"
+    },
+    {
+      "id": "sign_box_ns_otel_sedir_han_8m",
+      "category": "sign",
+      "file": "prop_sign_box_ns_otel_sedir_han_8m.glb",
+      "size": [
+        8.0,
+        1.0,
+        0.254
+      ],
+      "tris": 1708,
+      "lod1_tris": 194,
+      "lod1_file": "prop_sign_box_ns_otel_sedir_han_8m_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_SignBox",
+        "M_Neon_Amber"
+      ],
+      "lights": [
+        {
+          "pos_godot": [
+            0,
+            0.5,
+            0.52
+          ],
+          "color": [
+            1.0,
+            0.761,
+            0.239
+          ],
+          "energy": 2.0,
+          "range": 9.0,
+          "type": "omni",
+          "direction_godot": null
+        }
+      ],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Fascia box sign 8 m wide: Otel Sedir Han"
+    }
+  ]
+}

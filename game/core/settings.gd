@@ -10,7 +10,7 @@ const SECTION_CONTROLS: String = "controls"
 const SECTION_GENERAL: String = "general"
 const PRESET_IDS: PackedStringArray = ["low", "medium", "high"]
 const STEERING_MODES: PackedStringArray = ["buttons", "tilt", "assist"]
-const LANGUAGES: PackedStringArray = ["tr", "en"]
+const LANGUAGES: PackedStringArray = ["tr", "en", "es", "ca"]
 ## Rival skill factor per difficulty (race_scene applies it on top of the event's skill, capped at 1.0).
 const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
 const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]
@@ -26,6 +26,12 @@ const DEFAULT_VOLUMES: Dictionary = {"master": 1.0, "music": 0.8, "sfx": 1.0, "e
 const MUTE_DB: float = -80.0
 ## Float slack so that a step lands once per interval even after summing many frame deltas.
 const TIME_EPS: float = 0.0001
+## settings.cfg graphics revision. 1 (or missing): written while every desktop started on medium (migrate_preset).
+const GRAPHICS_REV: int = 2
+## Showroom screens (garage, main-menu stage) draw one static car, so on desktop Medium and High they render at native
+## scale with at least this MSAA. Owner report 2026-12-03: Medium drew the garage car at 0.85 scale with no anti-aliasing
+## while every reviewed capture was High. Garage High costs 1.4 ms a frame on the RTX 5060 Ti (desktop number).
+const SHOWROOM_MSAA: Viewport.MSAA = Viewport.MSAA_4X
 
 @export var config_path: String = "user://settings.cfg"
 ## Dynamic resolution: frames slower than dyn_slow_ms step the scale down, faster than
@@ -51,6 +57,8 @@ var perf_card: bool = OS.has_feature("testflight")
 
 var _presets: Dictionary = {}
 var _preset_id: String = "medium"
+var _default_preset: String = "medium"  ## what a fresh install starts on here (default_preset_id), kept for migrate_preset
+var _showroom: bool = false  ## the attached viewport shows a showroom (set_showroom)
 var _dynamic_resolution: bool = false
 var _scale: float = 0.85
 var fps_cap: int = 60
@@ -66,7 +74,8 @@ func _init() -> void:
 	for id: String in PRESET_IDS:
 		_presets[id] = GraphicsPreset.build(id)
 	_volumes = DEFAULT_VOLUMES.duplicate()
-	_select_preset("low" if OS.has_feature("mobile") else "medium")  ## phones start on low until a first-run measurement says otherwise
+	_default_preset = default_preset_id()
+	_select_preset(_default_preset)
 
 
 func _ready() -> void:
@@ -80,7 +89,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _dynamic_resolution and is_instance_valid(_viewport):
+	if _dynamic_resolution and not _sharp(_showroom) and is_instance_valid(_viewport):
 		var rid: RID = _viewport.get_viewport_rid()
 		RenderingServer.viewport_set_measure_render_time(rid, true)
 		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
@@ -118,6 +127,26 @@ func set_perf_mode(id: String) -> bool:
 
 
 # --- graphics ---------------------------------------------------------------
+
+## The preset a fresh install starts on. Phones: low until a first-run measurement says otherwise. Desktop with a
+## discrete GPU: high. Medium there drew at 0.85 scale with no anti-aliasing and bought no frame time (RTX 5060 Ti,
+## Bogaz day: 2.67 ms at scale 1.0, 2.68 ms at 0.67; evidence/gpu_verify/20261202_095647). Integrated, virtual, CPU and
+## unknown adapters (the headless test run is one) keep medium.
+static func default_preset_for(mobile: bool, adapter: RenderingDevice.DeviceType) -> String:
+	if mobile:
+		return "low"
+	return "high" if adapter == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU else "medium"
+
+
+static func default_preset_id() -> String:
+	return default_preset_for(OS.has_feature("mobile"), RenderingServer.get_video_adapter_type())
+
+
+## Preset to use for a stored one. Files of revision 1 hold "medium" for every desktop player who ever changed any
+## setting (the preset is written with each save), so those move once to this machine's fresh default.
+static func migrate_preset(stored: String, rev: int, fresh_default: String) -> String:
+	return fresh_default if (rev < GRAPHICS_REV and stored == "medium") else stored
+
 
 func get_preset() -> GraphicsPreset:
 	return _presets[_preset_id] as GraphicsPreset
@@ -169,20 +198,54 @@ func set_dynamic_resolution(on: bool) -> void:
 	if not _dynamic_resolution:
 		_scale = p.effective_scale()
 	if is_instance_valid(_viewport):
-		_viewport.scaling_3d_scale = _scale
+		_viewport.scaling_3d_scale = _viewport_scale(_showroom)
 	_changed(SECTION_GRAPHICS)
 
 
-## Makes vp the viewport that dynamic resolution steps and that set_preset() updates.
+## Makes vp the viewport that dynamic resolution steps and that set_preset() updates. Ends showroom mode: a screen that
+## wants it calls set_showroom(true) after attaching.
 func attach_viewport(vp: Viewport) -> void:
 	_viewport = vp
+	_showroom = false
 	apply_to_viewport(vp)
 
 
+## Showroom mode for the attached viewport (the garage): see SHOWROOM_MSAA. The screen turns it off when it leaves.
+func set_showroom(on: bool) -> void:
+	_showroom = on
+	if is_instance_valid(_viewport):
+		apply_to_viewport(_viewport)
+
+
+func is_showroom() -> bool:
+	return _showroom
+
+
 func apply_to_viewport(vp: Viewport) -> void:
-	vp.msaa_3d = get_preset().msaa_3d
-	vp.screen_space_aa = get_preset().screen_space_aa
-	vp.scaling_3d_scale = _scale
+	_apply_profile(vp, _showroom and vp == _viewport)
+
+
+## The showroom profile for a showroom that draws into its own viewport (the main-menu stage).
+func apply_showroom_to_viewport(vp: Viewport) -> void:
+	_apply_profile(vp, true)
+
+
+func _apply_profile(vp: Viewport, showroom: bool) -> void:
+	var p: GraphicsPreset = get_preset()
+	vp.msaa_3d = (maxi(p.msaa_3d, SHOWROOM_MSAA) as Viewport.MSAA) if _sharp(showroom) else p.msaa_3d
+	vp.screen_space_aa = p.screen_space_aa
+	vp.scaling_3d_scale = _viewport_scale(showroom)
+	vp.anisotropic_filtering_level = p.anisotropy
+
+
+## True when a showroom gets the sharp profile: desktop, Medium or High. Low is the player's "weak machine" choice and
+## phones wait for a device measurement, so both keep the preset values.
+func _sharp(showroom: bool) -> bool:
+	return showroom and _preset_id != "low" and GraphicsPreset.is_desktop()
+
+
+func _viewport_scale(showroom: bool) -> float:
+	return 1.0 if _sharp(showroom) else _scale
 
 
 func apply_to_environment(env: Environment) -> void:
@@ -212,7 +275,7 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 	_scale = next
 	_since_step = 0.0
 	if is_instance_valid(_viewport):
-		_viewport.scaling_3d_scale = _scale
+		_viewport.scaling_3d_scale = _viewport_scale(_showroom)
 	return _scale
 
 
@@ -344,6 +407,7 @@ func _changed(section: String) -> void:
 
 func save_settings() -> bool:
 	var cfg := ConfigFile.new()
+	cfg.set_value(SECTION_GRAPHICS, "rev", GRAPHICS_REV)
 	cfg.set_value(SECTION_GRAPHICS, "preset", _preset_id)
 	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution)
 	cfg.set_value(SECTION_GRAPHICS, "fps_cap", fps_cap)
@@ -357,7 +421,12 @@ func save_settings() -> bool:
 	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
 	cfg.set_value(SECTION_GENERAL, "language", language)
 	cfg.set_value(SECTION_GENERAL, "perf_card", perf_card)
-	var ok: bool = cfg.save(config_path) == OK
+	# Atomic: write a temp file, then rename over the old one (an iOS kill mid-write left a truncated file and reset every
+	# setting; the profile save in GameState already works this way).
+	var tmp: String = config_path + ".tmp"
+	var ok: bool = cfg.save(tmp) == OK
+	if ok:
+		ok = DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(config_path)) == OK
 	if not ok:
 		push_warning("Settings: cannot write %s" % config_path)
 	return ok
@@ -369,7 +438,9 @@ func load_settings() -> bool:
 	if cfg.load(config_path) != OK:
 		return false
 	_loading = true
-	set_preset(_read_string(cfg, SECTION_GRAPHICS, "preset", _preset_id, PRESET_IDS))
+	var rev: Variant = cfg.get_value(SECTION_GRAPHICS, "rev", 1)
+	var stored: String = _read_string(cfg, SECTION_GRAPHICS, "preset", _preset_id, PRESET_IDS)
+	set_preset(migrate_preset(stored, int(rev) if rev is int else 1, _default_preset))
 	set_dynamic_resolution(_read_bool(cfg, SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution))
 	set_fps_cap(_read_fps(cfg))
 	for key: String in AUDIO_BUSES:

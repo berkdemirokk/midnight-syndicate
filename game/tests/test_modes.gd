@@ -46,7 +46,7 @@ func _run_event(id: String, on_racing: Callable = Callable()) -> RaceScene:
 # --- ladder and configs -----------------------------------------------------
 
 func test_mode_events_are_on_the_ladder() -> void:
-	check(EventCatalog.count() == 49, "30 events, four mode events, the Bosphorus escape, eight pursuit events, the classic and hatch cups, three Galata events and the Galata boss race, got %d" % EventCatalog.count())
+	check(EventCatalog.count() == 73, "the six Nisantasi events, the six Taksim events, the six Dolapdere events, the six Yildirim events, 30 events, four mode events, the Bosphorus escape, eight pursuit events, the classic and hatch cups, three Galata events and the Galata boss race, got %d" % EventCatalog.count())
 	check(EventCatalog.previous_id("drift_harbour") == "istanbul_championship", "drift_harbour must follow the championship")
 	check(EventCatalog.mode_of("drift_harbour") == RaceConfig.MODE_DRIFT and EventCatalog.is_score_event("drift_harbour"), "drift_harbour mode")
 	check(EventCatalog.mode_of("drift_bogaz") == RaceConfig.MODE_DRIFT, "drift_bogaz mode")

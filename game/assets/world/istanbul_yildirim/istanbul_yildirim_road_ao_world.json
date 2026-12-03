@@ -1,0 +1,23 @@
+{
+ "glb": "istanbul_yildirim_road.glb",
+ "png": "istanbul_yildirim_road_ao_world.png",
+ "x0": -447.8111,
+ "z0": -809.9994,
+ "size_x": 819.2,
+ "size_z": 819.2,
+ "width": 2048,
+ "height": 2048,
+ "texel_m": 0.4,
+ "samples": 64,
+ "ao_distance_m": 3.0,
+ "up_min": 0.35,
+ "ground_drop_m": 0.25,
+ "occluders": 587,
+ "asphalt_under_boxes": 0,
+ "road_objects": 82,
+ "up_faces": 12928,
+ "max_stack_m": 0.12,
+ "ao_min": 0.0,
+ "ao_mean": 0.03,
+ "ao_max": 1.0
+}

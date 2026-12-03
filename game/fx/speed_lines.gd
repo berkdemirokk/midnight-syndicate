@@ -26,6 +26,7 @@ func _ready() -> void:
 func set_intensity(v: float) -> void:
 	var mat := _rect.material as ShaderMaterial
 	mat.set_shader_parameter("intensity", clampf(v, 0.0, 1.0))
+	_rect.visible = v > 0.0  # at 0 the shader draws nothing: skip its full-screen draw and fill cost
 
 
 func get_intensity() -> float:

@@ -1,0 +1,71 @@
+extends "res://tests/test_case.gd"
+## Regression: the career bot's drift_harbour session with the top-level Ardore Vampa (bosfor_yildirim, every part at level 5, the car
+## of the late career) must run without a recovery. career_bot_cloud_s21.json logged stuck=2, tp=1 there: the handbrake pulse of the
+## bot's first technique came on top of the AI's slide-rule brake (brake, handbrake and full throttle together), the car swung wide on
+## the straight, hit the guard rail at 100+ km/h and stopped sideways at x500 z112. Deterministic at --fixed-fps 60.
+
+const BOT: GDScript = preload("res://devtools/career_bot.gd")
+const SCENE_PATH: String = "res://race/race_scene.tscn"
+const SAVE: String = "user://test_drift_harbour_save.json"
+const CAR: String = "bosfor_yildirim"
+const EVENT: String = "drift_harbour"
+const TELEPORT_M: float = 6.0
+
+
+func test_drift_harbour_runs_without_recovery() -> void:
+	var prev: String = GameState.save_path
+	GameState.open_profile(SAVE)
+	GameState.reset_profile()
+	GameState.own_car(CAR)
+	GameState.select_car(CAR)
+	GameState.add_cash(100000000)
+	for part: String in GameState.UPGRADE_PARTS:
+		while GameState.get_upgrade_level(CAR, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(CAR, part):
+			pass
+	var cfg: RaceConfig = EventCatalog.config_for(EVENT)
+	check(cfg != null and cfg.mode == RaceConfig.MODE_DRIFT, "drift_harbour is a drift session")
+	if cfg != null:
+		cfg.autopilot = true
+		cfg.autopilot_skill = 0.97
+		var scene: RaceScene = (load(SCENE_PATH) as PackedScene).instantiate() as RaceScene
+		scene.config = cfg
+		add(scene)
+		for i: int in 600:
+			if scene.race != null and scene.player != null:
+				break
+			await frames(1)
+		check(scene.race != null and scene.player != null and scene.player_ai != null, "the race built")
+		if scene.race != null and scene.player_ai != null:
+			BOT.attach_drift_assist(scene, BOT.technique_args(0))
+			var vals: Dictionary = BOT.PLAYER_AI.duplicate()
+			vals.merge(BOT.PLAYER_STYLES[0], true)
+			for k: String in vals:
+				scene.player_ai.set(k, float(vals[k]))
+			var last: Vector3 = Vector3.INF
+			var teleports: int = 0
+			var frames_run: int = 0
+			while frames_run < int((cfg.time_limit_s + 60.0) * 60.0) and scene.race.state != RaceManager.State.FINISHED:
+				await frames(1)
+				frames_run += 1
+				if scene.race.state != RaceManager.State.RACING:
+					continue
+				var p: Vector3 = scene.player.global_position
+				if last != Vector3.INF and p.distance_to(last) > TELEPORT_M:
+					teleports += 1
+				last = p
+			check(scene.race.state == RaceManager.State.FINISHED, "the session finished")
+			check(scene.player_ai.stuck_count == 0, "no stuck recovery (stuck=%d)" % scene.player_ai.stuck_count)
+			check(scene.player_ai.reset_count == 0, "no reset onto the line (resets=%d)" % scene.player_ai.reset_count)
+			check(teleports == 0, "no teleport (%d)" % teleports)
+			# The fix must not stop the drifting: the session still earns at least the 1-star score of the event.
+			var score: float = scene.race.drift_score_now()
+			metric("drift_harbour_score", roundi(score))
+			check(score >= float((EventCatalog.find(EVENT)["star_scores"] as Array)[2]), "drift score %.0f under the 1-star gate" % score)
+			metric("drift_harbour_stuck", scene.player_ai.stuck_count)
+			metric("drift_harbour_teleports", teleports)
+		scene.queue_free()
+		await frames(5)
+	GameState.open_profile(prev)
+	for p2: String in [SAVE, SAVE + ".bak", SAVE + ".tmp"]:
+		if FileAccess.file_exists(p2):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p2))

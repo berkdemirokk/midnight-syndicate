@@ -637,3 +637,81 @@ Bogaz 134 mean with today's warm-up, 125 with a lane and class survey (12 extra 
 0.6 to 0.8 s to the warm-up (budget was 0.5 s), and a dense 4x route pass that costs 3.5 s extra only reaches 128 and 123, so it
 is not shipped (off by default). Frame time 30 s after GO: p95 about 30 ms, p99 31 to 33 ms, 4 to 18 frames over 33 ms per run in
 every setup (pacing noise on a shared PC). The residual is mostly not route coverage; see the open question in HITCHES.md.
+
+## Render-pass perf lane q85/perf, 2026-12-02 (dev PC: NVIDIA GeForce RTX 5060 Ti, Windows 11, Godot 4.7.2 Mobile; NOT an iPhone number)
+
+Before: gpu_verify `20261202_001304` on `f2bfbd97`. After: gpu_verify `evidence/gpu_verify/20261202_041112` (chase view, every
+track, day and night, High and Low) and 3 car_launch runs per launch cell, on `443dd9ca` (code identical to the head of this
+lane). Budgets unchanged: Low 230k primitives / 230 draws, High 450k / 500 (all passes, PerfProbe peak).
+
+Where the cost was (draw_breakdown knob and group rows, Bogaz night 10 s after GO):
+- High: the 650 m+ far shore (BogazShore, 93k primitives) was drawn whole a second time by the 60 m wet-road mirror;
+  the whole mirror pass was 157k. Galata night: mirror 130k of the 180k night extra.
+- Mesh LOD knob: race viewport `mesh_lod_threshold` 2 px saved 37k (High), 4 px saved 34k (Low); mirror viewport 8 px 25k.
+- Race start (car_launch attribution): three rivals at 13-37 m still on LOD1 on High (28-35k each); Low rivals on LOD2
+  drew their four wheels as four draws each.
+- Low Bogaz: parked cars 37.7k (50k at the start), mostly LOD0 cars; far-shore tree crowns 24k.
+- Barcelona "grid" 1.13M / 776k was a measurement artefact: the frame was the black pre-race warm-up card (route
+  fly-through). The scenario now waits for the warm-up; the real grid view is 281k (Eixample High), 153k (Low), 305k / 151k (Garraf).
+
+Changes: FarShore on the props layer (the mirror skips it); `GraphicsPreset.race_mesh_lod_threshold` (Low 4, Medium/High 2;
+menus and garage keep 1); mirror `mesh_lod_threshold` 8 on High; LOD2 wheels batched (CarWheelBatch); High rival LOD2 from
+20 m (was 35); Low parked cars hard-switch, LOD0 to 14 m, LOD1 to 45 m; far-shore crowns without zero-area pole
+triangles (Low 2 rings). Low single-active LOD rule kept (test_car_lod_single passes).
+
+Chase view 10 s after GO, over-budget cells before (primitives / draws):
+| cell | before | after | verdict |
+|---|---|---|---|
+| bogaz day low | 313 231 / 260 | 240 143 / 240 | FAIL (open) |
+| bogaz night low | 309 392 / 267 | 240 495 / 246 | FAIL (open) |
+| taksim day low | 175 580 / 256 | 148 175 / 240 | FAIL (open, draws) |
+| taksim night low | 172 858 / 255 | 145 453 / 239 | FAIL (open, draws) |
+| bogaz day high | 458 565 / 340 | 386 207 / 321 | PASS |
+| bogaz night high | 599 063 / 396 | 408 191 / 365 | PASS |
+| galata night high | 554 174 / 438 | 428 889 / 434 | PASS |
+| dolapdere night high p99 | 192.6 ms | 4.755 ms | no hitch in this run |
+Every other chase cell stays PASS (full table in the GPU_VERIFY.md above).
+
+Race start peak, all passes (car_launch night, 5 rivals; after = worst of 3 runs, the 3 runs agree within 1.3 %):
+| cell | before (1 run) | after (worst of 3) | verdict |
+|---|---|---|---|
+| city high | 509 464 / 304 | 392 113 / 305 | PASS |
+| maslak high | 476 774 / 251 | 361 204 / 235 | PASS |
+| dolapdere high | 466 536 / 359 | 400 966 / 355 | PASS |
+| galata high | 601 936 / 241 | 462 689 / 251 | FAIL (open) |
+| yildirim high | 521 943 / 200 | 494 555 / 214 | FAIL (open) |
+| bogaz high | 735 129 / 353 | 521 538 / 345 | FAIL (open) |
+| city low | 222 581 / 246 | 187 784 / 220 | PASS |
+| galata low | 238 959 / 171 | 198 408 / 189 | PASS |
+| dolapdere low | 189 927 / 285 | 169 082 / 268 | FAIL (open, draws) |
+| taksim low | 192 762 / 271 | 170 405 / 248 | FAIL (open, draws) |
+| bogaz low | 353 860 / 306 | 281 806 / 288 | FAIL (open) |
+
+Barcelona: Montjuic line50 High p99 283.8 ms did not repeat (1.58 ms). Eixample grid High p99 342 ms: the first frames
+after the warm-up card (warm-up held to its 4 s guard on the long route); open.
+Hitch probe Dolapdere High night (`evidence/perf_q85/hitch_dolapdere_high_night.json`): one 541 ms frame at GO + 6.2 s
+with 2 specialisation compiles and no node or resource load in that frame; one run only, cause not proven; open.
+
+Looked at: before/after/diff sheets `evidence/perf_q85/ab_*.jpg` (Bogaz day/night High and Low, Galata night, Taksim Low,
+Dolapdere night, City Low, Eixample grid) and both contact sheets of 20261202_041112: far shore, parked cars, rivals and
+the hero car read the same; differences are frame timing and rain. The Taksim black road patch and white blob are in the
+baseline too (not from this lane).
+
+
+## City defect lane fq/city-defects, 2026-12-02 (dev PC: NVIDIA GeForce RTX 5060 Ti, Windows 11, Godot 4.7.2 Mobile; NOT an iPhone number)
+
+Before `evidence/gpu_verify/20261202_083917` (branch base), after `20261202_090324` and `20261202_095647` (Bogaz). Chase view 10 s after GO, primitives / draws:
+
+| cell | before | after | verdict |
+|---|---|---|---|
+| bogaz day low | 230 886 / 246 | 230 886 / 242 | FAIL (open, as base) |
+| bogaz night low | 231 304 / 250 | 243 095 / 244 | FAIL (open, as base; frame variance) |
+| taksim day low | 154 762 / 240 | 153 562 / 234 | FAIL (open, draws) |
+| taksim night low | 152 130 / 236 | 150 930 / 233 | FAIL (open, draws) |
+| nisantasi day / night low | 137 930 / 163, 136 503 / 163 | 136 426 / 163, 136 503 / 162 | PASS |
+| bogaz day / night high | 383 605 / 324, 412 718 / 367 | 378 749 / 320, 413 685 / 366 | PASS |
+| taksim day / night high | 314 796 / 374, 297 542 / 412 | 303 380 / 377, 293 528 / 414 | PASS |
+| nisantasi day / night high | 290 661 / 268, 300 622 / 345 | 291 726 / 268, 301 358 / 352 | PASS |
+
+Dolapdere, Yildirim and every Barcelona gameplay/street frame PASS before and after. Looked at: before/after sheets of Bogaz day and night,
+Taksim day/night, Nisantasi day/night, Yildirim day (facade crop), Dolapdere day/night, Garraf and Eixample gameplay.

@@ -33,6 +33,14 @@ const FOLLOW_GAIN: float = 0.5
 const LANE_OVERLAP_M: float = 2.4
 const YIELD_RANGE_M: float = 55.0
 const YIELD_CLOSING_MS: float = 6.0
+## A road narrower than this carries one lane of traffic, with the race direction, tight to the right kerb: two lanes at
+## 2.75 m from the line on a 9.5 m street leave no room beside a race car, the oncoming cars stopped dead for every racer
+## and the field crawled at 19 km/h behind them.
+const NARROW_ROAD_M: float = 11.0
+const NARROW_KERB_CLEAR_M: float = 1.5  ## lane centre this far inside the road edge (car half width 0.9)
+const NARROW_LANE_MAX_M: float = 0.9  ## nudge limit inside the road edge
+const COUNT_NARROW_LOW: int = 2
+const COUNT_NARROW: int = 4
 
 @export var count_override: int = -1  ## >= 0 sets the car count regardless of the preset
 @export_range(0.0, 1.0) var oncoming_fraction: float = 0.35
@@ -68,7 +76,16 @@ static func count_for_preset(preset_id: String) -> int:
 
 
 func target_count() -> int:
-	return count_override if count_override >= 0 else count_for_preset(Settings.get_preset_id())
+	if count_override >= 0:
+		return count_override
+	var n: int = count_for_preset(Settings.get_preset_id())
+	if is_narrow():
+		return mini(n, COUNT_NARROW_LOW if Settings.get_preset_id() == "low" else COUNT_NARROW)
+	return n
+
+
+func is_narrow() -> bool:
+	return track != null and track.width < NARROW_ROAD_M
 
 
 func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -> void:
@@ -82,7 +99,7 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 	for i: int in target_count():
 		var c := TrafficCar.new()
 		c.name = "TrafficCar%d" % i
-		var oncoming: bool = _rng.randf() < oncoming_fraction
+		var oncoming: bool = _rng.randf() < oncoming_fraction and not is_narrow()
 		c.dir = -1 if oncoming else 1
 		c.lat = _lane_lat(oncoming)
 		c.cruise = _rng.randf_range(CRUISE_MIN_MS, CRUISE_MAX_MS)
@@ -108,8 +125,21 @@ func _initial_spawn() -> void:
 	respawns = 0
 
 
+## Local road edges (Track.get_road_span) cached per SPAN_BUCKET_M of the lap: CityBuilder answers by scanning the whole
+## centreline, far too slow per car per tick; each bucket is computed once, the first time a car gets there.
+const SPAN_BUCKET_M: float = 4.0
+var _span_cache: Dictionary = {}
+
+
+func _span_at(s: float) -> Vector2:
+	var k: int = int(floorf(s / SPAN_BUCKET_M))
+	if not _span_cache.has(k):
+		_span_cache[k] = track.get_road_span((float(k) + 0.5) * SPAN_BUCKET_M)
+	return _span_cache[k]
+
+
 func _lane_lat(oncoming: bool) -> float:
-	var half: float = minf(LANE_LAT_M, track.width * 0.5 - 2.0)
+	var half: float = track.width * 0.5 - NARROW_KERB_CLEAR_M if is_narrow() else minf(LANE_LAT_M, track.width * 0.5 - 2.0)
 	return -half if oncoming else half
 
 
@@ -134,7 +164,11 @@ func _physics_process(delta: float) -> void:
 		for i: int in race_cars.size():
 			want = minf(want, _follow_limit(c, _race_s[i], _race_v[i], _lat_of(race_cars[i], _race_s[i])))
 			lat_target += _yield_nudge(c, i)
-		c.drive(track, delta, want, clampf(lat_target, -LANE_MAX_M, LANE_MAX_M))
+		lat_target = clampf(lat_target, -LANE_MAX_M, LANE_MAX_M)
+		var span: Vector2 = _span_at(c.s)  # the fixed +-5 m lane sat on the rail where the road is narrower (Galata s ~1392: -4.0/+5.8)
+		if span.y - span.x > 2.0 * NARROW_KERB_CLEAR_M:
+			lat_target = clampf(lat_target, span.x + NARROW_KERB_CLEAR_M, span.y - NARROW_KERB_CLEAR_M)
+		c.drive(track, delta, want, lat_target)
 		_check_respawn(c, delta)
 
 

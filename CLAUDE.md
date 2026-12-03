@@ -28,6 +28,11 @@ godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0
 # (opens off-screen, never takes focus, silent; add --show-window / --with-audio after -- to watch / hear it)
 # asset manifest
 py -3.10 tools/asset_factory.py validate
+# cloud (no GPU) look frames: CPU renderer, GALLIVM_PERF=nopt is required or directional lights lose their diffuse term
+# (the harness then prints [CAPTURE] !!! UNLIT FRAMES and writes "lighting_valid": false in the sidecar)
+GALLIVM_PERF=nopt VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1280x720x24" godot --path game --audio-driver Dummy --resolution 960x540 res://devtools/capture_boot.tscn -- --capture=<scenario>
+# golden frame comparison: side-by-sides + tripwire metrics (exit 1 = range broken, candidate missing or unlit)
+godot --headless --path game -s res://devtools/golden_compare.gd -- --manifest=evidence/golden/manifest.json --candidate=<dir> [--out=<dir>]
 ```
 
 ## Model routing
@@ -43,6 +48,9 @@ py -3.10 tools/asset_factory.py validate
 - Graphics first. No primitive-box cars or cities as final assets, no flat-colour-only final
   materials, no screenshot that did not come from the capture harness, no "done" without a real
   render that was looked at.
+- Look reviews follow docs/quality/GOLDEN_FRAMES.md: review on the preset and detail profile the player gets, compare
+  with the golden frame (evidence/golden/manifest.json), never only with the previous frame, and let the picture
+  decide. Quote the sidecar's "render" block with every frame; a frame with "lighting_valid": false is not evidence.
 - Evidence over claims: performance numbers are measured and name the machine; desktop numbers are
   never reported as iPhone numbers; "App Store ready" is not said before a real Xcode build and a
   real iPhone test.
@@ -58,5 +66,6 @@ py -3.10 tools/asset_factory.py validate
 ## Project memory files
 ROADMAP.md, PROGRESS.md, ARCHITECTURE.md, GAME_DESIGN_DOCUMENT.md, REA_ANALYSIS.md,
 COMPETITOR_ANALYSIS.md, ASSET_MANIFEST.json, GRAPHICS_BENCHMARK.md, TEST_RESULTS.md, BLOCKERS.md,
-THIRD_PARTY_LICENSES.md, RELEASE_CHECKLIST.md, AGENTS.md. Update PROGRESS.md at the end of every
+THIRD_PARTY_LICENSES.md, RELEASE_CHECKLIST.md, AGENTS.md, docs/quality/GOLDEN_FRAMES.md,
+evidence/golden/manifest.json. Update PROGRESS.md at the end of every
 session with what really changed, the test evidence and the commit SHAs.

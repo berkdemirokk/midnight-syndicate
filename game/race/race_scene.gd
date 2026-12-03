@@ -8,6 +8,7 @@ extends Node3D
 
 const CONFIG_PARAM: String = "config"
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
+const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
 const GRID_INTRO_BACK_M: float = 30.0  ## grid intro starts this far behind the pack centre...
 const GRID_INTRO_UP_M: float = 14.0  ## ...and this high, then sweeps down to the chase pose at GO
 const MAX_OPPONENTS: int = 7  ## the grid has 8 slots
@@ -59,11 +60,12 @@ const CAR_LIGHT_MASK: int = (1 << CAR_FILL_LAYER) | CarLod.MIRROR_LAYER_BIT  ## 
 ## Prop MultiMesh nodes ("<prop file>_<chunk>_<mesh>") whose file name holds one of these stay out of the mirror.
 const MIRROR_SKIP_PROPS: PackedStringArray = ["bench", "litter_bin", "planter", "newspaper", "bollard", "cone", "street_", "_LOD2"]  ## street_ = the street detail kit (dumpsters, AC units, fire escapes...)
 const MIRROR_KEEP_PROPS: PackedStringArray = ["street_signal", "street_glow"]  ## lit pieces whose reflection on the wet road is worth the draws
-const MIRROR_SKIP_ROOTS: PackedStringArray = ["Dressing", "ParkedCars", "SecondRow", "LOD2_Batches"]  ## far building batches: too small in the road reflection to pay for
+const MIRROR_SKIP_ROOTS: PackedStringArray = ["Dressing", "ParkedCars", "SecondRow", "LOD2_Batches", "Marina", "CoastHills"]  ## far building batches: too small in the road reflection to pay for; Marina (Sitges, 16k tris beyond the sea wall) and CoastHills (Garraf massif) too
 const ASPHALT_MATERIAL_NAME: String = "M_Asphalt"
 const ASPHALT_SHADER_PATH: String = "res://shaders/wet_asphalt.gdshader"
 const SHADOW_PROXY_NAME: String = CarLod.SHADOW_PROXY_NAME
 const FILL_LIGHT_NAME: String = "CarFillLight"
+const CAR_MESH_LOD_BIAS_LOW: float = 0.3  ## Low: car meshes take their imported mesh LODs sooner (CarLod.mesh_lod_bias); not the player's off the phone profile
 const RIM_LIGHT_NAME: String = "CarRimLight"
 const UNDERGLOW_RIVAL: Array[Color] = [Color(1.0, 0.2, 0.55), Color(0.2, 0.75, 1.0), Color(1.0, 0.55, 0.15), Color(0.35, 1.0, 0.5)]  ## rival underglow colours, by grid slot
 const ISTANBUL_NAMES: PackedStringArray = ["Mert", "Emir", "Kerem", "Deniz", "Aras", "Baran", "Selim"]  ## rival names on the Istanbul tracks
@@ -107,6 +109,9 @@ var _overlay: CanvasLayer = null
 var _watermark: Label = null
 var _touch: Node = null
 static var warmup_enabled: bool = true  ## measurement switch (devtools): false skips the pre-race warm-up
+var _warmed_key: String = ""  ## warm_key() of the last warm-up that ran to the end in this scene; a retry then skips it (pipelines stay cached)
+var _warm_pending_key: String = ""  ## key of the warm-up now running, promoted to _warmed_key when it finishes
+var _is_retry: bool = false
 var _grid_t: float = 0.0
 var _last_s: float = -1.0
 var _names: PackedStringArray = PackedStringArray()
@@ -124,6 +129,7 @@ var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned);
 func _ready() -> void:
 	config_used = config if config != null else _config_from_router()
 	Settings.attach_viewport(get_viewport())
+	_apply_mesh_lod()
 	Settings.changed.connect(_on_settings_changed)
 	_build_chrome()
 	_build_race()
@@ -152,6 +158,9 @@ func _process(delta: float) -> void:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null and Engine.get_process_frames() % 20 == 0:
 		WheelSpray.update_nearest(cars, player)
+	if _warm_pending_key != "" and not RaceWarmup.last_stats.is_empty():
+		_warmed_key = _warm_pending_key  ## the warm-up ran to its end (an aborted one leaves last_stats empty)
+		_warm_pending_key = ""
 	if race.state == RaceManager.State.GRID:
 		_grid_t += delta
 		if _grid_t >= GRID_BEAT_S and not config_used.net_hold_grid:
@@ -249,6 +258,7 @@ func retry() -> void:
 	if config_used.net_hold_grid:
 		return  ## online: the session is closed, so no new grid; NetRaceGlue leaves to the menu instead
 	_release_reflection()
+	_is_retry = true
 	if _world != null:
 		_world.queue_free()
 	_world = null
@@ -420,8 +430,31 @@ func _build_race() -> void:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
-	if warmup_enabled and DisplayServer.get_name() != "headless":
+	var key: String = warm_key(config_used)
+	var headless: bool = DisplayServer.get_name() == "headless"
+	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
+	_warm_pending_key = key if warm else ""
+	if warm:
+		RaceWarmup.last_stats = {}
 		RaceWarmup.start(self, track, self)  # route fly-through under the real lamps; holds the grid timer meanwhile
+	elif _is_retry and not config_used.net_hold_grid:
+		_grid_t = retry_grid_t()  ## a retry with no warm-up to run: short grid beat, then the countdown
+	_is_retry = false
+
+
+## Grid timer a retry starts with: only RETRY_BEAT_S of the normal beat is left.
+static func retry_grid_t() -> float:
+	return GRID_BEAT_S - RETRY_BEAT_S
+
+
+## What the warm-up compiles depends on these: the route, its direction, the hour and weather, the cars on the grid.
+static func warm_key(c: RaceConfig) -> String:
+	return "%s|%s|%s|%s|%s|%d" % [c.track_scene, c.reverse_route, c.time_of_day, c.weather, c.car_scene, c.opponent_count]
+
+
+## True when a warm-up still has to run: nothing finished yet for this key.
+static func warm_needed(key: String, warmed: String) -> bool:
+	return key != warmed
 
 
 ## The track scene when it exists and is a Track, else the development circuit.
@@ -534,13 +567,25 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 	cars.append(car)
 	var lod: CarLod = _car_lod(car)
 	if lod != null:
+		var phone: bool = GraphicsPreset.is_phone_profile()
 		if rival:
 			lod.lod1_start_m = config_used.rival_lod1_start_m
-			lod.lod2_start_m = config_used.rival_lod2_start_m
+			lod.lod2_start_m = config_used.rival_lod2_start(Settings.get_preset_id(), phone)
 			if Settings.get_preset_id() == "low":
 				lod.lod1_start_m = config_used.rival_lod1_start_low_m
-				lod.lod2_start_m = config_used.rival_lod2_start_low_m
-			lod.set_forced(lod.force_lod)  # rewrites the visibility ranges with the new switch distance
+		if Settings.get_preset_id() == "low":
+			# Low: hard switches, so one car never draws two LODs. Rivals skip LOD0 (74-112k triangles; LOD1 is 20-28k).
+			# The player keeps LOD0 (its LOD1 loses the plate, the carbon and the round exhaust in the chase view).
+			# Every car takes its imported mesh LODs sooner (the player body 25k -> 12.5k at chase distance); off the phone
+			# profile the player does not: the hero car fills the chase view and a desktop GPU has room for it.
+			# Script switching: one LOD root per car, chosen from the car origin (engine ranges switch each mesh on its own centre).
+			lod.fade_margin_m = 0.0
+			lod.script_switch = true
+			if rival or phone:
+				lod.mesh_lod_bias = CAR_MESH_LOD_BIAS_LOW
+			if rival:
+				lod.min_lod = 1
+		lod.set_forced(lod.force_lod)  # rewrites the visibility ranges with the new switch distances
 		lod.build_mirror_lod()
 		if not rival:
 			_cheap_player_mirror(lod)
@@ -787,6 +832,7 @@ func _apply_reflection() -> void:
 			_reflection.add_target_material(m)
 	_reflection.resolution_fraction = config_used.reflection_fraction_high
 	_reflection.max_distance_m = config_used.reflection_max_distance_m
+	_reflection.mesh_lod_threshold = config_used.reflection_mesh_lod_threshold_high
 	_reflection.every_second_frame = true
 	_reflection.set_enabled(not _results_up)
 
@@ -803,8 +849,21 @@ func _release_reflection() -> void:
 
 
 func _on_settings_changed(section: String) -> void:
+	if section == Settings.SECTION_GRAPHICS:
+		_apply_mesh_lod()
 	if section == Settings.SECTION_GRAPHICS and track != null and _world != null:
 		_apply_reflection()
+
+
+## The race camera takes the preset's mesh LOD error (GraphicsPreset.race_mesh_lod_threshold); menus and the garage
+## share the root viewport, so leaving the race puts the engine default back.
+func _apply_mesh_lod() -> void:
+	get_viewport().mesh_lod_threshold = Settings.get_preset().race_mesh_lod_threshold
+
+
+func _exit_tree() -> void:
+	if get_viewport() != null:
+		get_viewport().mesh_lod_threshold = 1.0
 
 
 ## Mirror plane eases to the road height under the car (ray down from the car, world layer only).

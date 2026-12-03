@@ -219,6 +219,13 @@ func test_city_race_at_day() -> void:
 	check(fill != null and fill.light_energy < cfg.car_fill_energy, "car fill is tuned down at day")
 	var proxy: bool = scene.player.find_child(RaceScene.SHADOW_PROXY_NAME, true, false) != null
 	check(proxy == (Settings.get_preset_id() != "low"), "cars cast the sun shadow from a LOD2 proxy (not on Low)")
+	# The real build, not a stand-in root: the shared road materials carry this hour's ROAD_TONE and ROAD_PAINT values.
+	var low_preset: bool = Settings.get_preset_id() == "low"
+	var road := MaterialLibrary.get_material("M_Asphalt") as ShaderMaterial
+	var paint := MaterialLibrary.get_material("M_RoadPaint") as StandardMaterial3D
+	var day_tone: Variant = road.get_shader_parameter("albedo_scale")
+	check(day_tone != null and is_equal_approx(float(day_tone), TimeOfDay.road_tone("day", low_preset, CITY_PATH)), "day: the built road has its ROAD_TONE value (%s)" % str(day_tone))
+	check(is_equal_approx(paint.albedo_color.r, float(TimeOfDay.ROAD_PAINT["day"])), "day: the built markings have the day paint (%.2f)" % paint.albedo_color.r)
 	scene.queue_free()
 	await frames(2)
 	# the shared materials come back for a night race in the same process
@@ -239,6 +246,9 @@ func test_city_race_at_day() -> void:
 	check(lamps_on_night > 0, "street lamps are on at night")
 	var win: ShaderMaterial = MaterialLibrary.get_material("M_WindowAtlas") as ShaderMaterial
 	check(float(win.get_shader_parameter("glow_energy")) > 0.5, "window glow is back at night")
+	var night_tone: Variant = road.get_shader_parameter("albedo_scale")
+	check(night_tone != null and is_equal_approx(float(night_tone), TimeOfDay.road_tone("night", low_preset, CITY_PATH)), "night: the built road is back at its night tone (%s)" % str(night_tone))
+	check(is_equal_approx(paint.albedo_color.r, MaterialLibrary.tuning.road_paint_albedo), "night: the built markings are the authored grey again (%.2f)" % paint.albedo_color.r)
 	night_scene.queue_free()
 	await frames(2)
 
@@ -302,9 +312,15 @@ func test_props_crowns_and_restore() -> void:
 	check(g_night > 0.0 and g_sun < g_night * 0.2, "sunset: far impostor windows nearly dark (%f vs night %f)" % [g_sun, g_night])
 	root.scene_file_path = "res://world/istanbul_maslak/istanbul_maslak.tscn"
 	sunset.apply_materials(root)
-	check(is_equal_approx(sunset.road_track_lift, 1.5), "sunset: Maslak road lift 1.5")
+	# was road_track_lift 1.5: through the sRGB tint that was x3.87 linear, a near-white road. The lift is gone (ROAD_TONE).
+	check_range(sunset.road_albedo_scale, 0.9, 1.1, "sunset: Maslak road at the scan's own tone, no lift")
 	night.apply_materials(root)
-	check(is_equal_approx(night.road_track_lift, 1.0), "night: no Maslak road lift")
+	check(is_equal_approx(night.road_albedo_scale, 1.0), "night: Maslak road as shipped")  # was road_track_lift 1.0: same fact, new field
+	var before: String = Settings.get_preset_id()
+	Settings.set_preset("low")
+	sunset.apply_materials(root)
+	check_range(sunset.road_albedo_scale, 0.9, 1.1, "Low (no sun shadows): no road lift either")  # was road_track_lift 1.0: same fact, new field
+	Settings.set_preset(before)
 	root.free()
 
 
@@ -319,14 +335,17 @@ func test_low_night_road_tint() -> void:
 	var day: TimeOfDay = TimeOfDay.preset("day")
 	Settings.set_preset("low")
 	night.apply_materials(bogaz)
-	check_range(night.road_low_night_tint, 0.59, 0.61, "Low + night + Bogaz darkens the asphalt x0.6")
+	# was road_low_night_tint 0.59..0.61: that 0.6 was an sRGB tint, x0.3185 once converted. ROAD_TONE holds the linear value.
+	check_range(night.road_albedo_scale, 0.31, 0.33, "Low + night + Bogaz darkens the asphalt (the old 0.6 sRGB tint, x0.32 linear)")
+	check(night.road_low_night, "Low + night + Bogaz doubles the sheen")
 	night.apply_materials(other)
-	check_range(night.road_low_night_tint, 0.99, 1.01, "Low + night elsewhere keeps the road")
+	check_range(night.road_albedo_scale, 0.99, 1.01, "Low + night elsewhere keeps the road")  # was road_low_night_tint: same fact, new field
 	day.apply_materials(bogaz)
-	check_range(day.road_low_night_tint, 0.99, 1.01, "Low + day keeps the road")
+	check(not day.road_low_night, "Low + day: no night darkening")  # was tint 1.0: the day road now has its own ROAD_TONE value
 	Settings.set_preset("high")
 	night.apply_materials(bogaz)  # a preset switch is picked up by the next build, which re-runs apply_materials
-	check_range(night.road_low_night_tint, 0.99, 1.01, "High + night + Bogaz keeps the road")
+	check_range(night.road_albedo_scale, 0.99, 1.01, "High + night + Bogaz keeps the road")  # was road_low_night_tint: same fact, new field
+	check(not night.road_low_night, "High + night + Bogaz keeps the sheen")
 	Settings.set_preset(before)
 	bogaz.free()
 	other.free()

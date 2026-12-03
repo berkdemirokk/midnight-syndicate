@@ -1,0 +1,1069 @@
+{
+  "id": "istanbul_taksim",
+  "name": "Taksim Ridge Loop: Cumhuriyet avenue, Harbiye sweeper, hotel street and the square apron (fictional closed route)",
+  "road": {
+    "out_dir": "assets_src/world/tracks/istanbul_taksim/road_out",
+    "render_dir": "assets_src/world/tracks/istanbul_taksim/road_renders",
+    "cp": [
+      [
+        65.0,
+        -15.0,
+        1.5
+      ],
+      [
+        75.0,
+        10.0,
+        2.0
+      ],
+      [
+        83.8,
+        35.0,
+        2.5
+      ],
+      [
+        92.5,
+        60.0,
+        3.0
+      ],
+      [
+        101.2,
+        85.0,
+        3.5
+      ],
+      [
+        110.0,
+        110.0,
+        4.0
+      ],
+      [
+        119.2,
+        131.7,
+        4.5
+      ],
+      [
+        128.3,
+        153.3,
+        5.0
+      ],
+      [
+        137.5,
+        175.0,
+        5.5
+      ],
+      [
+        146.7,
+        196.7,
+        6.0
+      ],
+      [
+        155.8,
+        218.3,
+        6.5
+      ],
+      [
+        165.0,
+        240.0,
+        7.0
+      ],
+      [
+        176.7,
+        263.3,
+        7.3
+      ],
+      [
+        188.3,
+        286.7,
+        7.7
+      ],
+      [
+        200.0,
+        310.0,
+        8.0
+      ],
+      [
+        211.7,
+        333.3,
+        8.3
+      ],
+      [
+        223.3,
+        356.7,
+        8.7
+      ],
+      [
+        235.0,
+        380.0,
+        9.0
+      ],
+      [
+        247.5,
+        403.3,
+        9.5
+      ],
+      [
+        260.0,
+        426.7,
+        10.0
+      ],
+      [
+        272.5,
+        450.0,
+        10.5
+      ],
+      [
+        285.0,
+        473.3,
+        11.0
+      ],
+      [
+        297.5,
+        496.7,
+        11.5
+      ],
+      [
+        310.0,
+        520.0,
+        12.0
+      ],
+      [
+        321.7,
+        540.0,
+        12.3
+      ],
+      [
+        333.3,
+        560.0,
+        12.7
+      ],
+      [
+        345.0,
+        580.0,
+        13.0
+      ],
+      [
+        356.7,
+        600.0,
+        13.3
+      ],
+      [
+        368.3,
+        620.0,
+        13.7
+      ],
+      [
+        380.0,
+        640.0,
+        14.0
+      ],
+      [
+        392.5,
+        660.0,
+        14.2
+      ],
+      [
+        405.0,
+        680.0,
+        14.5
+      ],
+      [
+        417.5,
+        700.0,
+        14.8
+      ],
+      [
+        430.0,
+        720.0,
+        15.0
+      ],
+      [
+        445.5,
+        740.1,
+        15.0
+      ],
+      [
+        467.5,
+        752.7,
+        15.0
+      ],
+      [
+        492.6,
+        755.9,
+        15.0
+      ],
+      [
+        517.1,
+        749.3,
+        15.0
+      ],
+      [
+        537.2,
+        733.8,
+        15.0
+      ],
+      [
+        549.8,
+        711.8,
+        15.0
+      ],
+      [
+        553.1,
+        686.7,
+        15.0
+      ],
+      [
+        546.433516135005,
+        662.1792743003036,
+        15.0
+      ],
+      [
+        533.933516135005,
+        642.1792743003036,
+        14.8
+      ],
+      [
+        521.433516135005,
+        622.1792743003036,
+        14.5
+      ],
+      [
+        508.933516135005,
+        602.1792743003036,
+        14.2
+      ],
+      [
+        496.433516135005,
+        582.1792743003036,
+        14.0
+      ],
+      [
+        484.73351613500506,
+        562.1792743003036,
+        13.7
+      ],
+      [
+        473.13351613500504,
+        542.1792743003036,
+        13.3
+      ],
+      [
+        461.433516135005,
+        522.1792743003036,
+        13.0
+      ],
+      [
+        449.73351613500506,
+        502.17927430030363,
+        12.7
+      ],
+      [
+        438.13351613500504,
+        482.17927430030363,
+        12.3
+      ],
+      [
+        426.433516135005,
+        462.17927430030363,
+        12.0
+      ],
+      [
+        413.933516135005,
+        438.8792743003036,
+        11.5
+      ],
+      [
+        401.433516135005,
+        415.47927430030364,
+        11.0
+      ],
+      [
+        388.9,
+        392.2,
+        10.5
+      ],
+      [
+        372.9,
+        370.7,
+        10.0
+      ],
+      [
+        355.9,
+        349.5,
+        9.5
+      ],
+      [
+        341.6,
+        327.1,
+        9.0
+      ],
+      [
+        331.7,
+        302.9,
+        8.7
+      ],
+      [
+        324.6,
+        277.3,
+        8.3
+      ],
+      [
+        316.4,
+        252.2,
+        8.0
+      ],
+      [
+        304.73351613500506,
+        228.87927430030362,
+        7.7
+      ],
+      [
+        293.13351613500504,
+        205.47927430030364,
+        7.3
+      ],
+      [
+        281.433516135005,
+        182.17927430030363,
+        7.0
+      ],
+      [
+        272.23351613500506,
+        160.47927430030364,
+        6.5
+      ],
+      [
+        263.13351613500504,
+        138.87927430030362,
+        6.0
+      ],
+      [
+        253.93351613500502,
+        117.17927430030363,
+        5.5
+      ],
+      [
+        244.73351613500503,
+        95.47927430030364,
+        5.0
+      ],
+      [
+        235.63351613500504,
+        73.87927430030362,
+        4.5
+      ],
+      [
+        226.43351613500502,
+        52.17927430030363,
+        4.0
+      ],
+      [
+        217.63351613500504,
+        27.179274300303632,
+        3.5
+      ],
+      [
+        208.93351613500502,
+        2.179274300303632,
+        3.0
+      ],
+      [
+        200.233516135005,
+        -22.820725699696368,
+        2.5
+      ],
+      [
+        191.43351613500502,
+        -47.82072569969637,
+        2.0
+      ],
+      [
+        181.43351613500502,
+        -72.82072569969637,
+        1.5
+      ],
+      [
+        171.6,
+        -92.5,
+        1.5
+      ],
+      [
+        160.0,
+        -102.4,
+        1.5
+      ],
+      [
+        144.0,
+        -103.3,
+        1.5
+      ],
+      [
+        125.1,
+        -96.2,
+        1.5
+      ],
+      [
+        102.8,
+        -85.1,
+        1.5
+      ],
+      [
+        80.4,
+        -74.0,
+        1.5
+      ],
+      [
+        63.3,
+        -63.3,
+        1.5
+      ],
+      [
+        54.4,
+        -49.9,
+        1.5
+      ],
+      [
+        55.2,
+        -34.7,
+        1.5
+      ]
+    ],
+    "helper": null,
+    "road_w": 10.5,
+    "edge_barrier": 0.5,
+    "edge_barrier_material": null,
+    "narrow_w": 10.5,
+    "narrow_cp": null,
+    "cobble_cp": null,
+    "wide_cp": null,
+    "prom_cp": null,
+    "bank_cp": null,
+    "tube_cp": null,
+    "piers": [],
+    "dist_names": [
+      "Cumhuriyet Caddesi",
+      "Harbiye Viraj\u0131",
+      "Otel Soka\u011f\u0131",
+      "Meydan Apronu"
+    ],
+    "dist_of_pt": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "start_cp": 5,
+    "gate_cps": [
+      16,
+      37,
+      55,
+      78
+    ],
+    "arrow_cp": 7,
+    "arrow_lanes": [
+      -2.2,
+      2.2
+    ],
+    "zebra": [
+      [
+        3,
+        8.0
+      ],
+      [
+        20,
+        8.0
+      ],
+      [
+        51,
+        8.0
+      ],
+      [
+        66,
+        8.0
+      ]
+    ],
+    "hairpin_cp": [
+      34,
+      41
+    ],
+    "lane_lines": [
+      0.0
+    ],
+    "lap_range": [
+      1900.0,
+      2400.0
+    ],
+    "rmin_m": 9.0,
+    "qa": {
+      "district_labels": [],
+      "start_label": [
+        100.0,
+        85.0
+      ],
+      "top_center": [
+        260.0,
+        330.0
+      ],
+      "top_scale": 1000.0,
+      "views": []
+    },
+    "terrain_follow": true,
+    "grade_max": 0.06
+  },
+  "layout": {
+    "out_dir": "assets_src/world/tracks/istanbul_taksim/layout_out",
+    "seed": 20261203,
+    "lap_range": [
+      1900.0,
+      2400.0
+    ],
+    "min_cl_m": 8.8,
+    "canopy_min_m": 6.6,
+    "min_storeys": {},
+    "tunnel_district": null,
+    "districts": {
+      "0": "cumhuriyet",
+      "1": "harbiye",
+      "2": "otel",
+      "3": "meydan"
+    },
+    "district_names": {
+      "0": "Cumhuriyet Caddesi",
+      "1": "Harbiye Viraj\u0131",
+      "2": "Otel Soka\u011f\u0131",
+      "3": "Meydan Apronu"
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_istanbul/out/catalog.json",
+      "assets_src/world/kit_istanbul_modular/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_istanbul/out/catalog.json",
+      "assets_src/world/tracks/istanbul_maslak/props_out/catalog.json",
+      "assets_src/world/tracks/istanbul_bogaz/props_out/catalog.json",
+      "assets_src/world/tracks/istanbul_yildirim/props_out/catalog.json",
+      "assets_src/world/kit_signs_owner/out/catalog.json",
+      "assets_src/world/tracks/istanbul_dolapdere/props_out/catalog.json",
+      "assets_src/world/tracks/istanbul_taksim/props_out/catalog.json"
+    ],
+    "bld_pool": {
+      "0": [
+        "bld_tk_a1",
+        "bld_tk_a2",
+        "bld_tk_a3",
+        "bld_tk_b1",
+        "bld_tk_c2",
+        "bld_tk_a1",
+        "bld_apt_d1"
+      ],
+      "1": [
+        "bld_tk_a1",
+        "bld_tk_a2",
+        "bld_tk_a3",
+        "bld_tk_a3",
+        "bld_tk_b1",
+        "bld_dd_g1"
+      ],
+      "2": [
+        "bld_tk_c1",
+        "bld_tk_c2",
+        "bld_tk_b1",
+        "bld_tk_a3",
+        "bld_tk_a1",
+        "bld_tk_c1",
+        "bld_apt_d2"
+      ],
+      "3": [
+        "bld_tk_b1",
+        "bld_tk_c1",
+        "bld_tk_c2",
+        "bld_tk_a3",
+        "bld_tk_a2",
+        "bld_apt_e1"
+      ]
+    },
+    "sign_box": {
+      "0": [
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
+      ],
+      "1": [
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
+      ],
+      "2": [
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
+      ],
+      "3": [
+        "sign_box_tk_ada_sigorta_acentesi_8m",
+        "sign_box_tk_akasya_eczanesi_4m",
+        "sign_box_tk_basaran_optik_4m",
+        "sign_box_tk_bora_ayakkabi_tamiri_8m",
+        "sign_box_tk_ceylan_saat_tamir_4m",
+        "sign_box_tk_deniz_kuruyemis_4m",
+        "sign_box_tk_gunes_gazete_bayii_8m",
+        "sign_box_tk_kalender_doner_evi_8m",
+        "sign_box_tk_karanfil_cicekcilik_8m",
+        "sign_box_tk_lale_pastanesi_8m",
+        "sign_box_tk_pinar_kuafor_4m",
+        "sign_box_tk_sedef_kirtasiye_8m",
+        "sign_box_tk_yildiz_simitcisi_8m"
+      ]
+    },
+    "sign_blade": [
+      "sign_blade_eczane_sefa",
+      "sign_blade_berber_sinan_abi",
+      "sign_blade_kuafor_nergis",
+      "sign_blade_terzi_hatice"
+    ],
+    "sign_p": {
+      "0": 0.8,
+      "1": 0.6,
+      "2": 0.7,
+      "3": 0.5
+    },
+    "furniture": [
+      [
+        "bench",
+        0.012,
+        2.0
+      ],
+      [
+        "litter_bin",
+        0.05,
+        1.6
+      ],
+      [
+        "planter_shrub",
+        0.02,
+        1.8
+      ],
+      [
+        "newspaper_box",
+        0.01,
+        2.0
+      ],
+      [
+        "fire_hydrant",
+        0.012,
+        2.4
+      ]
+    ],
+    "lamp_asset": {},
+    "lamp_default": "promenade_lamp",
+    "lamp_skip_districts": [],
+    "lamp_step_m": [
+      28.0,
+      34.0
+    ],
+    "lamp_on_deck": true,
+    "second_row": [
+      [
+        28.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        0.9
+      ],
+      [
+        56.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        0.8
+      ]
+    ],
+    "second_row_districts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "sign_districts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "tall_districts": [],
+    "billboard": [
+      "sign_billboard_lale_plaza_12x5"
+    ],
+    "billboard_count": 0,
+    "accent_count": 0,
+    "bus_district": null,
+    "bus_fracs": [],
+    "string_district": null,
+    "market_district": null,
+    "cable_district": null,
+    "guardrails": false,
+    "corner_barriers": false,
+    "apex_guess": [],
+    "no_build": [],
+    "plaza": [],
+    "skylines": [],
+    "street": {
+      "lanes": {
+        "districts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "step_m": [
+          70.0,
+          110.0
+        ],
+        "width_m": [
+          5.0,
+          7.0
+        ],
+        "max_len_m": 26.0,
+        "signal_every": 0,
+        "kiosk_p": 0.5,
+        "steam_p": 0.2,
+        "barrier_p": 0.2,
+        "cables_p": 0.8,
+        "fire_escape_p": 0.0
+      },
+      "facade": {
+        "districts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ac": 0.25,
+        "ac_max": 1,
+        "cluster": 0.0,
+        "fire_escape": 0.0,
+        "ac_zmax": 14.0
+      },
+      "sidewalk": {
+        "districts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "step": 4,
+        "items": [
+          [
+            "street_scooter_a",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_scooter_b",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_crate_stack",
+            0.03,
+            0.8,
+            "rand"
+          ],
+          [
+            "street_newsstand",
+            0.015,
+            0.9,
+            "face"
+          ],
+          [
+            "street_hydrant",
+            0.02,
+            2.6,
+            "face"
+          ],
+          [
+            "street_trash_bags",
+            0.03,
+            0.8,
+            "rand"
+          ]
+        ]
+      }
+    },
+    "racing_line_max_shift_m": 2.2,
+    "fixed_buildings": [],
+    "sign_fit": {
+      "fascia_z": 3.22,
+      "max_scale": 0.75,
+      "bays": {
+        "bld_apt_a1": {
+          "gh": 3.9,
+          "free": [
+            7.85
+          ]
+        },
+        "bld_apt_a2": {
+          "gh": 4.1,
+          "free": [
+            8.45
+          ]
+        },
+        "bld_apt_b1": {
+          "gh": 3.8,
+          "free": [
+            3.35
+          ]
+        },
+        "bld_apt_b2": {
+          "gh": 4.0,
+          "free": [
+            9.25
+          ]
+        },
+        "bld_apt_c1": {
+          "gh": 3.7,
+          "free": [
+            8.85
+          ]
+        },
+        "bld_apt_c2": {
+          "gh": 3.7,
+          "free": [
+            7.45
+          ]
+        },
+        "bld_apt_d1": {
+          "gh": 3.9,
+          "free": [
+            6.05
+          ]
+        },
+        "bld_apt_d2": {
+          "gh": 3.9,
+          "free": [
+            3.55,
+            3.55
+          ]
+        },
+        "bld_apt_e1": {
+          "gh": 4.2,
+          "free": [
+            4.85,
+            4.85
+          ]
+        },
+        "bld_tk_a1": {
+          "gh": 4.25,
+          "z": 3.55,
+          "free": [
+            3.6,
+            3.6
+          ]
+        },
+        "bld_tk_a2": {
+          "gh": 4.05,
+          "z": 3.55,
+          "free": [
+            5.1
+          ]
+        },
+        "bld_tk_a3": {
+          "gh": 4.45,
+          "z": 3.55,
+          "free": [
+            4.7,
+            4.7
+          ]
+        },
+        "bld_tk_b1": {
+          "gh": 4.4,
+          "z": 3.75,
+          "free": [
+            5.667,
+            5.667,
+            5.667
+          ]
+        },
+        "bld_tk_c1": {
+          "gh": 4.55,
+          "z": 3.85,
+          "free": [
+            7.4,
+            7.4
+          ]
+        },
+        "bld_tk_c2": {
+          "gh": 4.55,
+          "z": 3.85,
+          "free": [
+            6.0,
+            6.0
+          ]
+        },
+        "bld_ns_a1": {
+          "gh": 4.5,
+          "z": 3.9,
+          "free": [
+            4.24,
+            4.24
+          ]
+        },
+        "bld_ns_a2": {
+          "gh": 4.3,
+          "z": 3.9,
+          "free": [
+            3.44,
+            3.44
+          ]
+        },
+        "bld_ns_a3": {
+          "gh": 4.6,
+          "z": 3.9,
+          "free": [
+            4.24,
+            4.24
+          ]
+        },
+        "bld_ns_b1": {
+          "gh": 4.15,
+          "z": 3.63,
+          "free": [
+            5.05,
+            5.05
+          ]
+        },
+        "bld_ns_a4": {
+          "gh": 4.4,
+          "z": 3.9,
+          "free": [
+            3.84,
+            3.84
+          ]
+        },
+        "bld_ns_b2": {
+          "gh": 4.05,
+          "z": 3.63,
+          "free": [
+            4.05,
+            4.05
+          ]
+        }
+      }
+    }
+  }
+}

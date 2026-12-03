@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.964,
+  "luma_min": 0.0,
+  "name": "overview",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 239,
+    "draw_calls_min": 239,
+    "driver": "vulkan",
+    "fps": 1.604,
+    "frame_ms_avg": 623.343,
+    "frame_ms_p95": 691.93,
+    "frame_ms_p99": 740.871,
+    "frames": 60,
+    "objects": 633,
+    "os": "Linux",
+    "primitives": 166621,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.85,
+    "video_mem_mb": 456.571,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/zz_paint_ab/overview.png",
+  "preset": "medium",
+  "scenario": "zz_paint_ab"
+}

@@ -10,8 +10,13 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D planar_reflection : source_color, filter_linear_mipmap, repeat_disable;
-// Baked contact AO of the road (assets_src/pipeline/bake_road_ao.py): one atlas per track on UV2. White = no AO.
+// Baked contact AO of the road. White = no AO. Two layouts:
+//  * world map (assets_src/pipeline/bake_road_ao_world.py): a top-down image over the road's XZ rect, sampled from the
+//    fragment's world position; ao_world_rect = (x0, z0, 1/size_x, 1/size_z), set when z > 0. Chunking, UV layers and
+//    mesh splitting cannot break it (BLOCKERS B35: the UV2 atlas made a per-triangle checkerboard);
+//  * legacy UV2 atlas (bake_road_ao.py), used while ao_world_rect.z is 0.
 uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_disable;
+uniform vec4 ao_world_rect = vec4(0.0);
 
 // One texture tile per this many metres.
 uniform float tile_metres : hint_range(0.5, 20.0) = 4.0;
@@ -20,7 +25,12 @@ uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform float puddle_level : hint_range(0.0, 1.0) = 0.5;
 // Rain makes the ripples stronger and the damp sheen a little rougher.
 uniform float rain_intensity : hint_range(0.0, 1.0) = 0.0;
+// Colour cast only (white = none). Not for brightness: a source_color value is converted from sRGB to linear, so a
+// 1.2 multiplier written here became x1.52.
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+// Brightness of the asphalt, linear (a float is not colour-converted). 1 = the scan as it is. Set per hour, preset and
+// track by TimeOfDay.ROAD_TONE.
+uniform float albedo_scale : hint_range(0.0, 4.0) = 1.0;
 // 0 = off. Set by PlanarReflection when it is attached and turned on.
 uniform float planar_enabled : hint_range(0.0, 1.0) = 0.0;
 // World -> mirror-camera clip space (projection * view of the mirror camera). Set by PlanarReflection.
@@ -37,7 +47,7 @@ uniform float reflection_grain : hint_range(0.0, 0.1) = 0.022;
 uniform float damp_reflectivity : hint_range(0.0, 1.0) = 0.42;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
-// Share of the stock specular (0.5). TimeOfDay lowers it by day: dry asphalt mirrored the blue sky and facades.
+// Share of the stock specular (0.5), set per hour by TimeOfDay.road_specular.
 uniform float specular_scale : hint_range(0.0, 1.0) = 1.0;
 // Mirror colour: share of the reflection's saturation kept (1 = as the mirror sees it; neon sheets read less orange).
 uniform float reflection_saturation : hint_range(0.0, 1.0) = 0.85;
@@ -140,7 +150,7 @@ void fragment() {
 
 	// Damp asphalt: darker, a little glossy. Groove: darker and smoother.
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
-	vec3 col = alb.rgb * tint.rgb * mix(1.0, 0.3, damp);
+	vec3 col = alb.rgb * tint.rgb * albedo_scale * mix(1.0, 0.3, damp);
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
 	float rubber = wear * (0.27 + 0.14 * mix(0.5, vnoise(wp * 2.5), aa_rubber)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;
@@ -174,7 +184,8 @@ void fragment() {
 		wn = normalize(wn + vec3(rip.x, 0.0, rip.y));
 	}
 
-	float ao = mix(1.0, texture(ao_tex, UV2).r, ao_strength);
+	vec2 ao_uv = ao_world_rect.z > 0.0 ? (world_pos.xz - ao_world_rect.xy) * ao_world_rect.zw : UV2;
+	float ao = mix(1.0, texture(ao_tex, ao_uv).r, ao_strength);
 	ALBEDO = col * ao;
 	ROUGHNESS = rough;
 	// Specular is left on: real lamp lights give long GGX streaks on the low-roughness puddles.

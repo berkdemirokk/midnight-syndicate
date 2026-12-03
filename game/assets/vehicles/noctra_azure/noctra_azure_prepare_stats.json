@@ -2,17 +2,17 @@
  "car_id": "noctra_azure",
  "source": "assets_src/third_party/sketchfab_unityfan/cc049/cc049-normalised.glb",
  "lod0": {
-  "tris": 75068,
+  "tris": 92354,
   "tris_by_node": {
-   "body": 37996,
+   "body": 57776,
    "brake_FL": 16,
    "brake_FR": 16,
    "brake_RL": 16,
    "brake_RR": 16,
    "col_body": 90,
    "exhaust": 425,
-   "glass": 3999,
-   "interior": 2998,
+   "glass": 2939,
+   "interior": 1564,
    "lights_front": 2496,
    "lights_rear": 2000,
    "plate_rear": 2,
@@ -103,7 +103,7 @@
     -0.008795171976089478
    ],
    [
-    1.0000078678131104,
+    1.000008463859558,
     2.0489892959594727,
     1.1095750331878662
    ]

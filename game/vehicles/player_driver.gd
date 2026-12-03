@@ -153,10 +153,22 @@ func _manual_steer(delta: float) -> float:
 	if touch_steer != 0.0:
 		# the pad is binary: a 14/s ramp (full lock in 70 ms) turned a tap at 120 km/h into a spin, so the ramp is speed-scaled
 		rate = lerpf(touch_turn_rate_low, touch_turn_rate_high, clampf(_car.speed_kmh / maxf(touch_speed_norm_kmh, MIN_DIV), 0.0, 1.0))
-	if target == 0.0:
-		rate *= centre_rate_mult
-	steer = move_toward(steer, target, rate * delta)
+	steer = steer_step(steer, target, rate, centre_rate_mult, delta)
 	return steer
+
+
+## One ramp step toward target. Movement toward centre runs at rate * centre_mult; a reversal (steer and target on
+## opposite sides) crosses the centre at that quicker rate, then builds the new lock at rate. Steady state is unchanged.
+static func steer_step(current: float, target: float, rate: float, centre_mult: float, delta: float) -> float:
+	var budget: float = delta  ## time left in this step
+	var cur: float = current
+	if cur != 0.0 and (target == 0.0 or signf(target) != signf(cur)):
+		var to_centre: float = absf(cur) / maxf(rate * centre_mult, MIN_DIV)
+		if to_centre >= budget:
+			return move_toward(cur, 0.0, rate * centre_mult * budget)
+		budget -= to_centre
+		cur = 0.0
+	return move_toward(cur, target, rate * budget)
 
 
 ## Pure pursuit to the racing line ASSIST_LOOK_S ahead (12..45 m), the same geometry as AIDriver, capped at assist_cap_deg of wheel angle.

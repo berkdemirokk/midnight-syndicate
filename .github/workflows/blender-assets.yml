@@ -1,0 +1,115 @@
+# STREET EMPIRE - Blender asset builds (Barcelona kit + Barcelona track road/layout), headless on Linux.
+# Triggers: manual, and pushes that touch assets_src/**. Blender 5.3.0 is pinned and checked against the
+# vendor-published blender-5.3.0.sha256 (download.blender.org/release/Blender5.3/).
+# Missing build scripts / configs are skipped with a notice (kit_barcelona, barcelona_*.json may not exist yet).
+# Outputs: a determinism report (sha256 of each rewritten file vs. the committed one) always; the generated GLBs
+# only when their total size is under 200 MB. Retention 5 days.
+# UNVERIFIED until a GitHub run: Blender's headless GPU-less run of these scripts on ubuntu-latest (libs below).
+
+name: blender-assets
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets_src/**"
+      - ".github/workflows/blender-assets.yml"
+      - "tools/ci/blender_build.sh"
+      - "tools/ci/determinism_report.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BLENDER_VERSION: "5.3.0"
+      BLENDER_TAR: "blender-5.3.0-linux-x64.tar.xz"
+      BLENDER_URL: "https://download.blender.org/release/Blender5.3"
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender
+          key: blender-5.3.0-linux-x64-v1
+
+      - name: Download and verify Blender (cache miss only)
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/blender" "$RUNNER_TEMP/blender-dl"
+          cd "$RUNNER_TEMP/blender-dl"
+          curl -fsSL --retry 3 -o "$BLENDER_TAR" "$BLENDER_URL/$BLENDER_TAR"
+          curl -fsSL --retry 3 -o "blender-$BLENDER_VERSION.sha256" "$BLENDER_URL/blender-$BLENDER_VERSION.sha256"
+          # The vendor file lists several platforms: check only the Linux line; fail if it is missing or differs.
+          grep -F " $BLENDER_TAR" "blender-$BLENDER_VERSION.sha256" | sha256sum -c -
+          tar -xf "$BLENDER_TAR" -C "$RUNNER_TEMP/blender" --strip-components=1
+          rm -f "$BLENDER_TAR"
+
+      - name: Install Blender runtime libraries and put Blender on PATH
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+
+      - name: Print Blender version
+        run: blender --background --factory-startup --version
+
+      - name: Install layout generator dependency (numpy, pinned)
+        run: python3 -m pip install --user --disable-pip-version-check "numpy==2.2.6"
+
+      - name: Build Barcelona kit and track roads/layouts
+        run: bash tools/ci/blender_build.sh
+
+      - name: Validate asset manifest
+        run: python3 tools/asset_factory.py validate
+
+      - name: Decide whether the GLBs fit the artifact budget (200 MB)
+        id: size
+        if: always()
+        run: |
+          total=0
+          if [ -s build/ci/glbs.txt ]; then total=$(xargs -a build/ci/glbs.txt -d '\n' du -cb | tail -1 | cut -f1); fi
+          echo "GLB bytes: $total"
+          echo "bytes=$total" >> "$GITHUB_OUTPUT"
+          if [ "$total" -gt 0 ] && [ "$total" -lt 200000000 ]; then
+            mkdir -p build/ci/glb
+            xargs -a build/ci/glbs.txt -d '\n' -I{} cp --parents {} build/ci/glb/
+            echo "upload_glb=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GLBs not uploaded (none produced, or >= 200 MB)"
+            echo "upload_glb=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload determinism report and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-report
+          path: |
+            build/ci/determinism.md
+            build/ci/blender_build.log
+            build/ci/written_files.txt
+          if-no-files-found: ignore
+          retention-days: 5
+
+      - name: Upload generated GLBs
+        if: always() && steps.size.outputs.upload_glb == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-glbs
+          path: build/ci/glb
+          retention-days: 3

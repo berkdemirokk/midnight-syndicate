@@ -50,8 +50,10 @@ func test_garage_dressed() -> void:
 		check(showroom.planar != null, "garage floor mirror exists")
 	var we: WorldEnvironment = g.get_node("Environment") as WorldEnvironment
 	check(we.environment.glow_hdr_threshold >= 1.2, "garage glow does not bloom lamp strips into flat sprites")
+	check(Settings.is_showroom(), "the garage draws with the showroom profile (native scale, MSAA 4x on desktop)")
 	g.queue_free()
 	await frames(2)
+	check(not Settings.is_showroom(), "leaving the garage puts the viewport back on the preset")
 	GameState.save_path = old_path
 	GameState.profile = old_profile
 	for suffix: String in ["", ".bak", ".tmp"]:

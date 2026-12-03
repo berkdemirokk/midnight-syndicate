@@ -32,11 +32,41 @@ const KEEP_EMISSION: PackedStringArray = ["M_RoadPaint", "M_TunnelStripe", "M_Ce
 const LAMP_PREFIXES: PackedStringArray = ["lamp_head_", "floodlight_", "wall_wash_", "string_light_", "ferry_pier_light_", "plaza_light_", "bay_crane_light_"]
 ## Lamp colour temperature by kind: the base colour is pulled 60 % toward it (sodium street heads, warm plaza and string bulbs, cooler floods).
 const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_light_": Color(1.0, 0.86, 0.68), "string_light_": Color(1.0, 0.82, 0.58), "floodlight_": Color(0.82, 0.9, 1.0), "wall_wash_": Color(1.0, 0.88, 0.72)}
-## Track scene file name part -> hour -> extra asphalt multiplier: Maslak's day road sits in canyon shade and read dark and flat (round 4).
-const ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5}}
-## Low preset, night, Bogaz: no planar mirror, so the sodium-lit road read as a flat orange-brown sheet. Asphalt tint multiplier
-## that makes it dark wet asphalt in which the lamp pools still show; the sheen is doubled. Other tracks, High and Medium are untouched.
-const LOW_NIGHT_ROAD: Dictionary = {"istanbul_bogaz": 0.6}
+## ROAD TONE: the one table for how bright the asphalt is. Tune it here after looking at renders.
+## hour -> preset class -> track scene file name part ("default" = every track not listed) -> LINEAR multiplier of the
+## asphalt albedo (wet_asphalt.gdshader albedo_scale). 1.0 = the scan as it is (asphalt_02, mean albedo 0.114); real
+## asphalt is 0.05 to 0.12. The old sRGB tint grew in the linear conversion (1.2 -> x1.52, Taksim x2.78, Maslak x3.87):
+## the day road read as pale concrete.
+##  * "high_medium" draws sun shadows; "low" draws none, so its whole road is sunlit and sits lower by day.
+##  * sunset: never below 0.9 (0.60 read as a dark slab, CITY_TOD_AUDIT.md).
+##  * night: the shipped look, equal to the old tint. Its "low" row is used on a wet night only; Bogaz 0.3185 is the old
+##    0.6 sRGB tint (no planar mirror on Low: the sodium-lit road read as a flat orange-brown sheet) and doubles the sheen.
+const ROAD_TONE: Dictionary = {
+	"day": {
+		"high_medium": {"default": 0.75, "istanbul_bogaz": 0.8, "istanbul_taksim": 0.6, "istanbul_maslak": 0.75},
+		# Low by day x1.25 after the Bogaz A/B of 2026-12-03 (evidence/cloud_lavapipe/asphalt_2026-12-03): at 0.6 the road
+		# read too dark and the white arrows glared; 0.75 is mid grey asphalt with readable, not shouting, markings.
+		"low": {"default": 0.75, "istanbul_taksim": 0.625, "istanbul_dolapdere": 0.8, "istanbul_yildirim": 0.8},
+	},
+	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
+	"night": {"high_medium": {"default": 1.0}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
+}
+## Painted markings (M_RoadPaint): sRGB grey per hour. Night is not listed: it keeps the authored value
+## (WorldMaterialTuning.road_paint_albedo, 0.42), which by day sat at or below the asphalt, so the lines vanished.
+const ROAD_PAINT: Dictionary = {"day": 0.58, "sunset": 0.58}  ## day 0.72 glared on the darker road (Bogaz A/B 2026-12-03); 0.58 is still >= 3x the asphalt
+## Kerb (M_Curb): share of the tuned kerb lift per hour. Night is not listed: it keeps MaterialLibrary.KERB_TONE (0.7),
+## which in sunlight made the kerb the brightest surface at street level, a white painted stripe along the road.
+const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
+## Track scene file name part -> hour -> fields that differ from the shared preset (for_track; "sky" merges into sky_params).
+## Bogaz day: the open sea front took the shared street-canyon haze and exposure and read washed out (gpu_verify 20261202_075736).
+## Taksim day: the deep avenue left the facades and road in flat shade; a higher sun and more sky fill open it up.
+const TRACK_HOURS: Dictionary = {
+	"istanbul_bogaz": {"day": {"exposure": 0.94, "fog_density": 0.3, "fog_aerial": 0.35, "grade_contrast": 1.16, "grade_saturation": 1.0,
+		"sky": {"zenith_colour": Color(0.05, 0.21, 0.62), "horizon_colour": Color(0.52, 0.67, 0.86), "haze_amount": 0.3, "cloud_cover": 0.3}}},
+	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45}},
+	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
+}
+## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
@@ -94,11 +124,10 @@ var sign_light_scale: float = 0.3  ## energy of the omni fills that sit under ne
 # --- road ---
 var road_wetness: float = 1.0  ## multiplies the asphalt material's wetness (night: as authored)
 var road_puddles: float = 1.0
-var road_brightness: float = 1.0  ## multiplies the asphalt tint (day: sun-bleached, lighter road)
-var road_low_night_tint: float = 1.0  ## LOW_NIGHT_ROAD for this track when the preset is Low and it is a wet night, else 1
-var road_track_lift: float = 1.0  ## extra asphalt multiplier for one track and hour (ROAD_LIFT), set by apply_materials
+var road_albedo_scale: float = 1.0  ## linear asphalt albedo multiplier: ROAD_TONE for this hour, preset class and track (for_track and apply_materials name the track)
+var road_low_night: bool = false  ## Low preset, wet night, and ROAD_TONE darkens this track: the sheen is doubled
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
-var road_specular: float = 0.75  ## extra multiplier on the asphalt specular: stacked lamp highlights read as a white glass sheet (night; day and sunset set 1)
+var road_specular: float = 0.75  ## asphalt specular, a share of the stock 0.5. Set per hour on its own: std_specular is a wall value and left the dry road with none. Night 0.75: at 1 stacked lamp highlights read as a white glass sheet
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
@@ -128,6 +157,7 @@ static func preset(preset_id: String, weather: String = "") -> TimeOfDay:
 			pass  # night: the field defaults above are the shipped look
 	if weather == "wet" or weather == "dry":
 		t.set_weather(weather == "wet")
+	t._resolve_road_tone("")
 	return t
 
 
@@ -139,6 +169,39 @@ func set_weather(wet: bool) -> void:
 	wall_wet = 1.0 if wet else 0.1
 	road_mirror = wet and is_night()  # the planar mirror turned a wet sunset into a pink sky channel
 	audio_wetness = 1.0 if wet else 0.1
+
+
+## Applies this track's TRACK_HOURS entry for the hour and its ROAD_TONE value (scene_path: the track scene file).
+## Returns self for chaining.
+func for_track(scene_path: String) -> TimeOfDay:
+	for part: String in TRACK_HOURS:
+		if not scene_path.contains(part):
+			continue
+		var o: Dictionary = (TRACK_HOURS[part] as Dictionary).get(id, {})
+		for k: String in o:
+			if k == "sky":
+				sky_params.merge(o[k], true)
+			else:
+				set(k, o[k])
+	_resolve_road_tone(scene_path)
+	return self
+
+
+## ROAD_TONE value for an hour, a preset class and a track scene path ("" = the default track).
+static func road_tone(hour: String, low: bool, scene_path: String = "") -> float:
+	var row: Dictionary = (ROAD_TONE.get(hour, ROAD_TONE[NIGHT]) as Dictionary)["low" if low else "high_medium"]
+	for part: String in row:
+		if part != "default" and scene_path.contains(part):
+			return float(row[part])
+	return float(row["default"])
+
+
+## Sets road_albedo_scale and road_low_night from ROAD_TONE for this hour, the current graphics preset and the track.
+func _resolve_road_tone(scene_path: String) -> void:
+	# Night: the "low" row is the wet road without a planar mirror; a dry night has no such sheet and keeps the other row.
+	var low: bool = Settings.get_preset_id() == "low" and (not is_night() or road_wetness > 0.0)
+	road_albedo_scale = road_tone(id, low, scene_path)
+	road_low_night = is_night() and low and road_albedo_scale < road_tone(id, false, scene_path)
 
 
 static func is_valid(preset_id: String) -> bool:
@@ -166,7 +229,6 @@ func _make_day() -> void:
 	ambient_energy = 0.95  # sky fill: with baked AO the shaded street fronts need it, or they read near black
 	ambient_sky_mix = 0.3
 	ambient_color = Color(0.78, 0.83, 0.95)  # sky fill: a little cool, not blue paint
-	road_brightness = 1.2  # dry sun-lit asphalt is mid grey, not black (round 2)
 	reflection_energy = 1.0
 	sky_params = {
 		# hazy Bosphorus horizon, a deep but not candy zenith; the ground half is street-dark so the cars' lower
@@ -209,7 +271,9 @@ func _make_day() -> void:
 	lamps_on = false
 	sign_light_scale = 0.0
 	impostor_lift = 0.0
-	road_specular = 1.0
+	# Was 0.3 (the wall value): F0 0.0036 gave the grain and the roughness map nothing to show on a dark road. The 0.3 came
+	# from a road that mirrored the blue sky and facades, so check the far road for a blue cast when this is retuned.
+	road_specular = 0.75
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
 	road_sheen = 0.0
@@ -279,8 +343,7 @@ func _make_sunset() -> void:
 	parked_metal = 0.55
 	lamps_on = true
 	sign_light_scale = 0.2
-	road_specular = 1.0
-	road_brightness = 1.2  # dry-looking, mid grey asphalt in warm light (was 0.8: the road read as a dark slab)
+	road_specular = 0.4  # kept (was std_specular 0.4 x 1): the low sun already turned this road into an orange water sheet once, see road_normal
 	road_wetness = 0.2  # light damp only: 0.6/0.5 read as an orange water sheet (CITY_TOD_AUDIT.md)
 	road_puddles = 0.1
 	impostor_lift = 0.2
@@ -442,15 +505,7 @@ static func _is_non_caster(gi: GeometryInstance3D, root: Node) -> bool:
 ## sets them from that, never from an earlier hour's result.
 func apply_materials(root: Node) -> void:
 	var seen: Dictionary = {}
-	road_low_night_tint = 1.0
-	if id == NIGHT and road_wetness > 0.0 and Settings.get_preset_id() == "low":
-		for part: String in LOW_NIGHT_ROAD:
-			if root.scene_file_path.contains(part):
-				road_low_night_tint = float(LOW_NIGHT_ROAD[part])
-	road_track_lift = 1.0
-	for part: String in ROAD_LIFT:
-		if root.scene_file_path.contains(part):
-			road_track_lift = float((ROAD_LIFT[part] as Dictionary).get(id, 1.0))
+	_resolve_road_tone(root.scene_file_path)  # again here: the graphics preset may have changed since preset()
 	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 		if n.name == "LedCrowns":
 			_tune_crowns(n as MultiMeshInstance3D, seen)
@@ -536,13 +591,17 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "puddle_level", road_puddles)
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				sm.set_shader_parameter("normal_strength", road_normal)
-				var low_night: bool = road_low_night_tint < 1.0
-				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if low_night else 1.0))
-				_scale_tint(sm, "tint", road_brightness * road_track_lift * road_low_night_tint)
-				_scale_param(sm, "specular_scale", std_specular * road_specular)
+				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
+				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
+				sm.set_shader_parameter("albedo_scale", road_albedo_scale)
+				_scale_param(sm, "specular_scale", road_specular)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
 				_scale_param(sm, "wetness", road_wetness)
+				var kerb: Variant = _base_param(sm, "base_colour") if sm.resource_name == "M_Curb" else null
+				if kerb is Color:  # MaterialLibrary always sets it; a bare paving material has none to scale
+					var f: float = float(KERB_TONE.get(id, MaterialLibrary.KERB_TONE)) / MaterialLibrary.KERB_TONE
+					sm.set_shader_parameter("base_colour", Color(kerb.r * f, kerb.g * f, kerb.b * f, kerb.a))
 			FACADE_SHADER:
 				for k: String in ["wall_darken", "wall_gloss", "wet_darken", "wet_gloss", "streak_darken", "streak_gloss", "grime"]:
 					_scale_param(sm, k, wall_wet)
@@ -558,6 +617,8 @@ func tune_material(m: Material) -> void:
 				st.set_meta(&"tod_albedo", st.albedo_color)
 			var cc: Color = st.get_meta(&"tod_albedo")
 			st.albedo_color = Color(clampf(cc.r * k, 0.0, 1.0), clampf(cc.g * k, 0.0, 1.0), clampf(cc.b * k, 0.0, 1.0), cc.a)
+		if st.resource_name == "M_RoadPaint":
+			_tune_road_paint(st)
 		if st.metallic < 0.1 and st.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
 			if not st.has_meta(&"tod_specular"):
 				st.set_meta(&"tod_specular", st.metallic_specular)
@@ -631,11 +692,19 @@ func _scale_param(sm: ShaderMaterial, param: String, factor: float) -> void:
 	sm.set_shader_parameter(param, float(base) * factor)
 
 
-## Multiplies a colour shader parameter's rgb by factor, from its authored value (unset = white).
-func _scale_tint(sm: ShaderMaterial, param: String, factor: float) -> void:
-	var base: Variant = _base_param(sm, param)
-	var c: Color = base if base is Color else Color.WHITE
-	sm.set_shader_parameter(param, Color(c.r * factor, c.g * factor, c.b * factor, c.a))
+## Painted markings: the authored colour scaled so its brightest channel is this hour's ROAD_PAINT grey (the slight
+## warmth stays). An hour that is not listed (night) gets the authored colour back.
+func _tune_road_paint(st: StandardMaterial3D) -> void:
+	if not st.has_meta(&"tod_albedo"):
+		st.set_meta(&"tod_albedo", st.albedo_color)
+	var c: Color = st.get_meta(&"tod_albedo")
+	var grey: float = float(ROAD_PAINT.get(id, -1.0))
+	var top: float = maxf(c.r, maxf(c.g, c.b))
+	if grey < 0.0 or top <= 0.0:
+		st.albedo_color = c
+		return
+	var f: float = grey / top
+	st.albedo_color = Color(c.r * f, c.g * f, c.b * f, c.a)
 
 
 static func _keeps_emission(mat_name: String) -> bool:

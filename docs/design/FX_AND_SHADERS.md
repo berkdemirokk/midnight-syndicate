@@ -21,7 +21,7 @@ darkening, ripple normals and an optional mirror texture.
 | Car FX | `fx/car_fx.gd` (CarFx) | Child of an ArcadeCar. Drives everything from `nitro_started/ended`, `hit`, and `speed_kmh`, `wheel_slip`, `is_drifting`, `linear_velocity`. |
 
 ## Exports and uniforms
-- wet_asphalt: `albedo_tex`, `normal_tex`, `roughness_tex`, `tile_metres` (4), `wetness`, `puddle_level`, `rain_intensity`, `tint`, `planar_reflection`, `planar_enabled` (0/1), `planar_vp` (mat4, set by PlanarReflection).
+- wet_asphalt: `albedo_tex`, `normal_tex`, `roughness_tex`, `tile_metres` (4; the game sets 3.0), `wetness`, `puddle_level`, `rain_intensity`, `tint` (authored, sRGB), `albedo_scale` (linear, set per hour/preset/track from `TimeOfDay.ROAD_TONE`), `planar_reflection`, `planar_enabled` (0/1), `planar_vp` (mat4, set by PlanarReflection).
 - neon: `base_color`, `energy` (0..16), `flicker_phase` (instance), `flicker_amount`, `flicker_speed`, `scroll_speed`, `mask_tex`, `use_mask`.
 - PlanarReflection: `plane_height`, `resolution_fraction` (0.33), `every_second_frame`, `excluded_layers` (default bits 1 and 9: road on layer 2, rain on layer 10). Bit 0 must stay in the mirror.
 - CarFx: `exhaust_points` (measured from `noctra_sable_lod0.glb`: pipe tips at x +-0.045, y 0.33, z 2.19 rear), `rear_wheel_offsets` (wheelbase 2.66 m, rear track 1.64 m; contact height and exhaust points are estimates, not checked against the model), `smoke_slip_deg` (8.0, rear slip angle where smoke starts), `smoke_launch_max_kmh` (40), `smoke_launch_throttle` (0.5), `spark_min_impulse`, `headlights_on` (true), `speed_lines_on` (false).

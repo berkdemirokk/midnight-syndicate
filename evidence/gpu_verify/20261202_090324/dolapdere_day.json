@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "dolapdere_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 317,
+    "draw_calls_min": 307,
+    "driver": "vulkan",
+    "fps": 162.126,
+    "frame_ms_avg": 6.168,
+    "frame_ms_p95": 8.291,
+    "frame_ms_p99": 9.869,
+    "frames": 60,
+    "objects": 20183,
+    "os": "Windows",
+    "primitives": 319057,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 971.845,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-city/evidence/screens/tod_tracks/dolapdere_day.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

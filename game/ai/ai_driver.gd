@@ -137,6 +137,7 @@ class NearCar extends RefCounted:
 @export var bend_bias_m: float = 1.5  ## m: inside lane bias in a tight bend, so a car that runs wide still has room to the kerb
 @export var use_racing_line: bool = false  ## steer on the track's racing line (apex line, line speed profile) instead of the centre line plus bend bias. Off: measured worse than base on 2026-11-28 (contacts, side-by-side), see docs/design/AI_RIVALS_2026-11-28.md
 @export var use_line_speed: bool = true  ## only with use_racing_line ON (ignored while it is OFF): target speed from the line's own curvature (true) or the centre line's profile (false)
+@export var pass_held: bool = false  ## a car held to the speed of the car ahead still counts it as slower when it is below our own target speed. Off = base behaviour (rivals); the career bot's autopilot turns it on: at equal speed the follower never saw the car ahead as slower and sat behind it all race (bcn_montjuic_circuit, nisantasi_reverse)
 @export var pass_commit_s: float = 0.0  ## s, a started pass is not aborted for a side filling up or a bend before this (the timeout still applies). 0 = base behaviour; 1.5 measured worse
 @export var defence_shift: float = 0.0  ## m, the one lateral move toward a faster car up to 8 m behind (until it is alongside: car_length) in our lane. 0 = off (default; measured no gain)
 @export var defence_hold_s: float = 3.0  ## s, a defence move is held at most this long
@@ -164,6 +165,7 @@ var _mode_t: float = 0.0
 var _idle_t: float = 0.0  ## s since the car last gained stuck_progress_m of forward progress
 var _crawl_t: float = 0.0  ## s since the car was last crawl_m away from _crawl_origin
 var _crawl_origin: Vector3 = Vector3.INF
+var _rolling_out: bool = false  ## a reverse recovery just ended and the car still rolls backward: the stuck clock waits for it to stop
 var _anchor_s: float = -1.0  ## track progress at the last forward gain (or at recovery start)
 var _shift: float = 0.0
 var _last_s: float = -1.0
@@ -289,7 +291,10 @@ func _physics_process(delta: float) -> void:
 		_anchor_s = s
 	# Progress-based stuck check: no forward progress along the line for stuck_time while racing.
 	# A car held behind traffic is queued, not wedged: the car ahead is what stops it, and that car is counted itself.
-	if _held or _wrap_signed(s - _anchor_s) >= stuck_progress_m:
+	# After a reverse recovery the car still rolls back a few metres before it drives off: anchored while it rolled, its
+	# forward progress back to the same spot never reached stuck_progress_m and the freed car was teleported (drift_harbour).
+	_rolling_out = _rolling_out and _car.forward_speed < 0.0
+	if _held or _rolling_out or _wrap_signed(s - _anchor_s) >= stuck_progress_m:
 		_anchor_s = s
 		_idle_t = 0.0
 	else:
@@ -308,6 +313,11 @@ func _physics_process(delta: float) -> void:
 	if _idle_t >= stuck_time:
 		stuck_count += 1
 		_idle_t = 0.0
+		# The crawl clock restarts with the recovery: carried over, the seconds the car sat at the wall tripped a second stuck
+		# event the moment the recovery ended (still within crawl_m of the old spot), and that one teleported a freed car
+		# (drift_harbour: 2 stuck, 1 reset per spin in evidence/playthrough/career_bot_cloud_s21.json).
+		_crawl_origin = Vector3.INF
+		_crawl_t = 0.0
 		# Stuck again at the same place: reversing did not help last time, go straight to a reset.
 		if absf(_wrap_signed(s - _last_stuck_s)) < repeat_stuck_m:
 			_last_stuck_s = s
@@ -388,7 +398,10 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	inp.handbrake = false
 	# Body slip, not speed across the track: a lane change or a bend crosses the track at speed while the car grips,
 	# and braking in it (measured at 200 km/h) unloaded the rear and spun the car.
-	var slip_deg: float = rad_to_deg(atan2(absf(_car.linear_velocity.dot(b.x)), maxf(absf(_car.forward_speed), SLIDE_MIN_SPEED_MS)))
+	# A car still rolling backward (a reverse recovery that ended free at -7 m/s) is not sliding: read as a 37 deg slide, its
+	# throttle was lifted and the reverse guard took the brake, so it rolled on backward, swung round and was declared stuck
+	# and teleported 2 s later (drift_harbour, career_bot_cloud_s21.json: 2 stuck, 1 reset per spin). It drives forward now.
+	var slip_deg: float = 0.0 if _car.forward_speed < 0.0 else rad_to_deg(atan2(absf(_car.linear_velocity.dot(b.x)), maxf(absf(_car.forward_speed), SLIDE_MIN_SPEED_MS)))
 	if err >= 0.0:
 		inp.throttle = clampf(err * throttle_gain, 0.0, 1.0)
 		inp.brake = 0.0
@@ -534,6 +547,9 @@ func _tick_reverse(delta: float) -> void:
 	if not free:
 		_reset_to_line()  # last resort: teleport back onto the line
 	_mode = Mode.RACE
+	_crawl_origin = Vector3.INF
+	_crawl_t = 0.0
+	_rolling_out = free
 	_lane_f = NAN
 	_idle_t = 0.0
 	_anchor_s = -1.0
@@ -711,7 +727,7 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			var n: NearCar = _near[lead]
 			# Traffic is slower than the lap wants, not only slower than we are now: without this a rival that has
 			# slowed down to a traffic car's speed (or stopped behind it) would never pull out.
-			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle else v) - 1.0
+			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle or (pass_held and _held) else v) - 1.0
 			if n.along < maxf(overtake_range, pass_lead_s * maxf(v - n.speed, 0.0)) and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:

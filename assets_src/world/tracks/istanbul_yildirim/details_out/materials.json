@@ -1,0 +1,157 @@
+{
+  "coords": "godot_y_up",
+  "generator": "build_details_props.py",
+  "notes": "New names only (M_YD_*). Textured walls, wood and metal come from the other materials.json files.",
+  "materials": {
+    "M_YD_Yellow": {
+      "base_color": "#F3D04C",
+      "roughness": 0.38,
+      "metallic": 0.1,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_Turquoise": {
+      "base_color": "#3BBABD",
+      "roughness": 0.4,
+      "metallic": 0.1,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_Cream": {
+      "base_color": "#F1EAD3",
+      "roughness": 0.45,
+      "metallic": 0.05,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_VanWhite": {
+      "base_color": "#E6E9EC",
+      "roughness": 0.42,
+      "metallic": 0.1,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_VanBlue": {
+      "base_color": "#5A80B3",
+      "roughness": 0.42,
+      "metallic": 0.1,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_Chrome": {
+      "base_color": "#CDD0D5",
+      "roughness": 0.28,
+      "metallic": 0.85,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_Glass": {
+      "base_color": "#5A727D",
+      "roughness": 0.06,
+      "metallic": 0.15,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_BoardBlue": {
+      "base_color": "#4172A4",
+      "roughness": 0.5,
+      "metallic": 0.05,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_Lead": {
+      "base_color": "#9AA2A6",
+      "roughness": 0.5,
+      "metallic": 0.55,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_Gold": {
+      "base_color": "#E4C768",
+      "roughness": 0.35,
+      "metallic": 0.8,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_FruitRed": {
+      "base_color": "#DC4C41",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_FruitOrange": {
+      "base_color": "#F9AC41",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_FruitGreen": {
+      "base_color": "#9EC75A",
+      "roughness": 0.6,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_FruitYellow": {
+      "base_color": "#F9E461",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    },
+    "M_YD_FruitPurple": {
+      "base_color": "#98559C",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "emission_color": "#000000",
+      "emission_strength": 0.0,
+      "uv": "kit UVs (metres)",
+      "licence": "project-owned",
+      "source": "flat paint; vertex-colour dirt gradient in the GLB"
+    }
+  }
+}

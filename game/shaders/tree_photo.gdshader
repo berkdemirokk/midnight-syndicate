@@ -9,7 +9,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D night_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float alpha_cut : hint_range(0.0, 1.0) = 0.35;  // low: thin far crowns keep their leaves through mip averaging
 uniform float atlas_halves = 1.0;  // 2.0 when the texture holds two trees side by side
-uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 tint : source_color = vec3(1.0);  // day and dusk only (off where `deep` reaches 1): night keeps the photo
 uniform float night_dim : hint_range(0.0, 1.0) = 0.3;  // albedo left at night (0 = black, 1 = unchanged)
 uniform float night_deep : hint_range(0.0, 1.0) = 1.0;  // extra albedo factor only at full night (shade_fill near 0): day and dusk keep their look
 uniform float night_glow : hint_range(0.0, 4.0) = 1.5;
@@ -50,7 +50,7 @@ void fragment() {
 	float night = 1.0 - clamp(shade_fill * 2.0, 0.0, 1.0);
 	vec3 glow = texture(night_tex, UV).rgb * night * night_glow;
 	float deep = 1.0 - clamp(shade_fill * 10.0, 0.0, 1.0);  // 1 at night (0), 0 from 0.1 up: dusk (0.15) and day (0.28) unchanged
-	ALBEDO = t.rgb * tint * mix(1.0, night_dim, night) * mix(1.0, night_deep, deep);
+	ALBEDO = t.rgb * mix(tint, vec3(1.0), deep) * mix(1.0, night_dim, night) * mix(1.0, night_deep, deep);  // tint: day and dusk only
 	EMISSION = ALBEDO * shade_fill + glow;
 	ROUGHNESS = 0.8;
 }

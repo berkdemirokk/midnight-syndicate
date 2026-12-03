@@ -104,8 +104,13 @@ def main():
     # 1. UV2: one atlas over every road object, unwrapped in one multi-object edit session
     for o in road:
         me = o.data
-        if "UV2" not in me.uv_layers:
-            me.uv_layers.new(name="UV2")
+        # Keep only the world-metre UV0: a re-bake of an already baked GLB imports its old UV2 as "UVMap.001", so a new
+        # "UV2" landed after it and was exported as TEXCOORD_2+, while Godot samples TEXCOORD_1 (the stale atlas): the AO
+        # was sampled through the wrong UVs. Note: the terrain-following roads still bake a per-triangle pattern after this
+        # fix (CityBuilder.road_ao is off on those tracks until the bake is reworked).
+        while len(me.uv_layers) > 1:
+            me.uv_layers.remove(me.uv_layers[-1])
+        me.uv_layers.new(name="UV2")
         me.uv_layers.active = me.uv_layers["UV2"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in road:
@@ -140,6 +145,8 @@ def main():
     scene.cycles.samples = SAMPLES
     scene.cycles.use_denoising = False
     try:
+        if os.environ.get("BAKE_CPU"):  # shared dev PC: one GPU process at a time
+            raise RuntimeError("BAKE_CPU set")
         scene.cycles.device = "GPU"
         prefs = bpy.context.preferences.addons["cycles"].preferences
         prefs.compute_device_type = "OPTIX"

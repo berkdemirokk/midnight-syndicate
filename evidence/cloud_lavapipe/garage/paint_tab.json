@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "paint_tab",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 239,
+    "draw_calls_min": 239,
+    "driver": "vulkan",
+    "fps": 1.209,
+    "frame_ms_avg": 827.0,
+    "frame_ms_p95": 891.377,
+    "frame_ms_p99": 981.468,
+    "frames": 60,
+    "objects": 635,
+    "os": "Linux",
+    "primitives": 166625,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 471.571,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/garage/paint_tab.png",
+  "preset": "high",
+  "scenario": "garage"
+}

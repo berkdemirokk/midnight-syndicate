@@ -19,6 +19,7 @@ const DISTRICT_MAP_SCENE: String = "res://ui/menus/district_map.tscn"
 const PURSUIT_SELECT_SCENE: String = "res://race/pursuit/pursuit_select.tscn"
 const ONBOARDING_SCENE: String = "res://ui/menus/onboarding.tscn"
 const RACE_SCENE: String = "res://race/race_scene.tscn"
+const CITY_SELECT_SCENE: String = "res://ui/menus/city_select.tscn"  ## world cities (CityCatalog)
 const STAGE_SCRIPT: String = "res://ui/showroom/showroom_stage.gd"
 const STAR_PIPS: Script = preload("res://ui/theme/star_pips.gd")
 const CAREER_SCREEN: Script = preload("res://ui/menus/event_select.gd")  ## one district rule for menu and career
@@ -35,6 +36,12 @@ const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
 const INTRO_STAGGER_S: float = 0.05
 const INTRO_RISE_PX: float = 24.0
+## Phone builds (MSTheme.phone, tablets too): the stage's 3D pixels may grow to at most this many times the count it
+## rendered while the engine sized it in canvas units (2340x1080 x the lite 0.8 on a 2796x1290 phone). Physical pixels
+## are 1.43x there, so that phone gets them in full; a 2732x2048 tablet would be 2.03x and is held at 1.5x through the
+## 3D scale (the SubViewport keeps the window pixels: one resample, not two). 1.0 keeps every phone at the old count.
+## Desktop is never held. Not measured on an iPhone yet: that measurement sets the final value.
+const STAGE_PHONE_MAX_PIXEL_GROWTH: float = 1.5
 
 ## Off in headless runs (no GPU, and tests load the menu many times); captures and the game have a display.
 static var showroom_enabled: bool = DisplayServer.get_name() != "headless"
@@ -44,6 +51,7 @@ var stage: Node3D = null  ## the showroom (null without one)
 
 var _backdrop: MenuBackdrop
 var _stage_box: SubViewportContainer = null
+var _stage_base_scale: float = 1.0  ## the showroom profile's 3D scale for the stage (lite: capped at 0.8), before _fit_box adapts it to the window
 var _holder: Control
 var _orbit: Control
 var _fg: Control
@@ -106,6 +114,8 @@ func _ready() -> void:
 	_build_foreground()
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(_refresh_stats)
+	resized.connect(_fit_3d)  # the canvas rect changed (another aspect)
+	get_viewport().size_changed.connect(_fit_3d)  # the window pixels changed (the canvas rect may be the same)
 	_refresh_text()
 	_race_btn.grab_focus()
 	_play_intro()
@@ -136,22 +146,78 @@ func _build_stage() -> void:
 	var lite: bool = MSTheme.phone or Settings.get_preset_id() == "low"
 	_stage_box = SubViewportContainer.new()
 	_stage_box.name = "Showroom3D"
-	_stage_box.stretch = true
-	_stage_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage_box.stretch = true  # the SubViewport takes the box size; _fit_box() makes that the physical pixels
 	_stage_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
 	vp.handle_input_locally = false
 	vp.audio_listener_enable_3d = false
-	Settings.apply_to_viewport(vp)
+	Settings.apply_showroom_to_viewport(vp)  # desktop Medium/High: native scale and MSAA 4x (Settings.SHOWROOM_MSAA)
 	if lite:
-		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: fewer pixels, no mirror, no shadow
+		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: 0.8 of the stage pixels, no mirror, no shadow
+	_stage_base_scale = vp.scaling_3d_scale
 	_stage_box.add_child(vp)
 	add_child(_stage_box)
+	_fit_box(_stage_box)
 	var script: Script = load(STAGE_SCRIPT) as Script
 	stage = script.new("lite" if lite else "full") as Node3D
 	vp.add_child(stage)
 	_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
+
+
+## Pixel size of a 3D SubViewport that covers `canvas` units drawn at `px_per_unit` viewport pixels per unit: the
+## physical pixels of that rect.
+static func stage_pixel_size(canvas: Vector2, px_per_unit: Vector2) -> Vector2i:
+	var want: Vector2 = canvas * px_per_unit
+	return Vector2i(maxi(roundi(want.x), 2), maxi(roundi(want.y), 2))
+
+
+## 3D scale of a stage of `px` pixels covering `canvas` units, from the profile's `base` scale:
+## - fewer pixels than canvas units (a window under the 1080 canvas: iPhone SE 1334x750, XR 1792x828, a desktop at
+##   1366x768): the scale rises so the 3D pixel count stays what it was while the stage was sized in canvas units, up
+##   to native (1.0). At the base scale those screens rendered the car at 0.48 to 0.59 of the old pixels, softer than
+##   before (review 2026-12-03);
+## - a phone with more pixels than STAGE_PHONE_MAX_PIXEL_GROWTH allows: the scale falls so the 3D count is held there;
+## - otherwise the base scale.
+static func stage_3d_scale(base: float, canvas: Vector2, px: Vector2i, phone: bool) -> float:
+	var growth: float = (float(px.x) * float(px.y)) / maxf(canvas.x * canvas.y, 1.0)
+	if growth < 1.0:
+		return minf(1.0, base / sqrt(maxf(growth, 0.01)))
+	if phone and growth > STAGE_PHONE_MAX_PIXEL_GROWTH:
+		return base * sqrt(STAGE_PHONE_MAX_PIXEL_GROWTH / growth)
+	return base
+
+
+## Canvas units of this menu -> pixels of the viewport it draws into (window pixels in the game: 1.0 on a 1920x1080
+## window, 1.333 at 2560x1440, 2.0 at 4K, about 1.194 on a 2796x1290 phone).
+func stage_px_per_unit() -> Vector2:
+	return (get_viewport_transform() * get_global_transform()).get_scale()
+
+
+## Renders a full-rect 3D box at the physical pixels of the rect it covers. A stretch SubViewportContainer sizes its
+## SubViewport from its own size in canvas units (Godot 4.7.2 subviewport_container.cpp: set_size_force(get_size() /
+## shrink)), which is 1920x1080 on every 16:9 window: the car was upscaled on a 1440p or 4K monitor next to sharp UI.
+## So the box takes the pixel size and is scaled back by canvas / pixels: same rect on screen, one texel per pixel.
+func _fit_box(box: SubViewportContainer) -> void:
+	if not box.is_inside_tree() or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var pxi: Vector2i = stage_pixel_size(size, stage_px_per_unit())
+	var px: Vector2 = Vector2(pxi)
+	box.position = Vector2.ZERO
+	box.size = px
+	box.scale = size / px
+	if box == _stage_box and box.get_child_count() > 0 and box.get_child(0) is SubViewport:
+		(box.get_child(0) as SubViewport).scaling_3d_scale = stage_3d_scale(_stage_base_scale, size, pxi, MSTheme.phone)
+
+
+## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
+func _fit_3d() -> void:
+	if _stage_box != null:
+		_fit_box(_stage_box)
+	if _holder != null:
+		for c: Node in _holder.get_children():
+			if c is SubViewportContainer and not c.is_queued_for_deletion():
+				_fit_box(c as SubViewportContainer)
 
 
 func _on_orbit_input(event: InputEvent) -> void:
@@ -295,10 +361,12 @@ func _build_foreground() -> void:
 	navbox.offset_top = -400.0 if not MSTheme.phone else -380.0
 	_fg.add_child(navbox)
 	_career_btn = _nav_button(navbox, "menu.career", _on_career)
+	_nav_button(navbox, "menu.cities", _on_cities)
 	_quick_btn = _nav_button(navbox, "menu.quick_race", _on_quick_race)
 	_garage_btn = _nav_button(navbox, "menu.garage", _on_garage)
 	_pursuit_btn = _nav_button(navbox, "menu.pursuit", _on_pursuit)
 	_records_btn = _nav_button(navbox, "menu.records", _on_records)
+	_records_btn.visible = not MSTheme.phone  # phone: CITIES takes the row; records stay one tap away in the profile panel
 	# Experimental LAN online: only with NetConfig.ENABLED or --experimental-online (see docs/design/ONLINE_LAN.md).
 	if NetConfig.is_enabled():
 		_online_btn = _nav_button(navbox, "net.menu_button", _on_online)
@@ -559,12 +627,12 @@ func set_backdrop(node: Node) -> void:
 		node.get_parent().remove_child(node)
 	var container := SubViewportContainer.new()
 	container.stretch = true
-	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vp := SubViewport.new()
 	vp.handle_input_locally = false
 	container.add_child(vp)
 	_holder.add_child(container)
+	_fit_box(container)  # physical pixels, as the showroom
 	vp.add_child(node)
 
 
@@ -855,6 +923,10 @@ static func quick_race_id() -> String:
 
 func _on_career() -> void:
 	_open(EVENT_SELECT_SCENE)
+
+
+func _on_cities() -> void:
+	_open(CITY_SELECT_SCENE)
 
 
 func _on_garage() -> void:

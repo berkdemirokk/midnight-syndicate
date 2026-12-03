@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 185,
+    "draw_calls_min": 151,
+    "driver": "vulkan",
+    "fps": 5.359,
+    "frame_ms_avg": 186.612,
+    "frame_ms_p95": 221.717,
+    "frame_ms_p99": 232.015,
+    "frames": 60,
+    "objects": 416,
+    "os": "Linux",
+    "primitives": 129398,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 322.473,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/yildirim_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "yildirim_sunset_basgil_corner_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 70,
+    "draw_calls_min": 70,
+    "driver": "vulkan",
+    "fps": 773.605,
+    "frame_ms_avg": 1.293,
+    "frame_ms_p95": 2.094,
+    "frame_ms_p99": 2.145,
+    "frames": 60,
+    "objects": 70,
+    "os": "Windows",
+    "primitives": 36318,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 410.484,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_sunset_basgil_corner_low.jpg (converted from the harness PNG)",
+  "preset": "low",
+  "scenario": "yildirim_gate"
+}

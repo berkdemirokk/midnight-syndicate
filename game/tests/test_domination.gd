@@ -58,10 +58,10 @@ func test_district_table_matches_the_event_catalog() -> void:
 		if d <= DistrictCatalog.MAIN_DISTRICTS:
 			check(DistrictCatalog.rep_needed(d) > last_rep, "district %d needs more reputation than the one before" % d)
 			last_rep = DistrictCatalog.rep_needed(d)
-		else:  # a side district: more than the district its route leaves, and every qualifier is a real open event
+		else:  # a side district: more than the district its route leaves, and every qualifier is a real event of its own, open or opened by its own gate
 			check(DistrictCatalog.rep_needed(d) > DistrictCatalog.rep_needed(DistrictCatalog.route_from(d)), "side district %d needs more reputation than the district it branches from" % d)
 			for q: String in DistrictCatalog.qualifiers(d):
-				check(EventCatalog.is_open(q) and DistrictCatalog.of_event(q) == d, "side district %d qualifier is an open event of its own: %s" % [d, q])
+				check((EventCatalog.is_open(q) or not EventCatalog.unlock_gate(q).is_empty()) and DistrictCatalog.of_event(q) == d, "side district %d qualifier is an open or gated event of its own: %s" % [d, q])
 		for key: String in [DistrictCatalog.name_key(d), DistrictCatalog.crew_key(d), DistrictCatalog.leader_key(d)]:
 			check(I18n.has_key(key), "text key exists: " + key)
 			for lang: String in ["tr", "en"]:
@@ -236,7 +236,7 @@ func test_bad_domination_fields_are_sanitized() -> void:
 	var path: String = "user://test_domination_bad.json"
 	_wipe(path)
 	_write(path, {"version": 5, "cash": 700, "owned_cars": [CarCatalog.STARTER], "selected_car": CarCatalog.STARTER,
-		"xp": -5, "owned_districts": [1, 1, 9, "x", 2.0, null], "boss_passes": ["overpass_duel", "wharf_sprint", 3]})
+		"xp": -5, "owned_districts": [1, 1, 99, "x", 2.0, null], "boss_passes": ["overpass_duel", "wharf_sprint", 3]})
 	var gs: Node = GS.new()
 	gs.open_profile(path)
 	check(gs.owned_districts() == [1, 2], "district ids are cleaned: %s" % str(gs.owned_districts()))

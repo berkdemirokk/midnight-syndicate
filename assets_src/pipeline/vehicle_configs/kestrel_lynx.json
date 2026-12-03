@@ -70,7 +70,6 @@
   "merge_vertices": true,
   "decimate": {
     "0": {
-      "body": 0.7366,
       "exhaust": 0.9662,
       "interior": 0.1527,
       "wheel_FL": 0.5128,

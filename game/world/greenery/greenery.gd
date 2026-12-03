@@ -55,7 +55,18 @@ const MIX: Dictionary = {
 	"bogaz": {"judas": 0.45, "cypress": 0.2, "plane": 0.35},
 	"maslak": {"street": 0.5, "plane": 0.5},
 	"galata": {"plane": 0.7, "cypress": 0.3},  # old stone quarter: planes and cypresses, no erguvan
+	"yildirim": {"plane": 0.55, "street": 0.45},  # apartman streets: planes and potted street trees
+	"dolapdere": {"plane": 0.35, "street": 0.4, "cypress": 0.25},  # valley workshops and hillside: a few planes, potted street trees, cypresses on the slope
+	"taksim": {"plane": 0.6, "street": 0.4},  # avenue planes and lindens in tree pits, potted trees on the apron
+	"nisantasi": {"plane": 0.7, "street": 0.3},  # premium streets: planes and lindens in granite tree pits
 	"city": {"street": 1.0},
+	# Barcelona (cities/barcelona). Eixample: plane-tree avenues (its signature); Montjuic: park planes and cypresses;
+	# Garraf: cypress and low street trees on the cliff road (no pine model yet); Sitges: street trees (the kit palms
+	# are placed by BarcelonaDistrict on top).
+	"eixample": {"plane": 1.0},
+	"montjuic": {"plane": 0.4, "cypress": 0.6},
+	"garraf": {"cypress": 0.6, "street": 0.4},
+	"sitges": {"street": 0.6, "cypress": 0.4},
 }
 
 static var _meshes: Dictionary = {}  ## "species_lod" -> Mesh, shared by every Greenery
@@ -71,6 +82,9 @@ var _probe := SphereShape3D.new()  ## trunk-and-crown-base clearance probe, radi
 
 
 ## Leaf tint per species (multiplies the atlas). Judas: muted blossom, the raw magenta glowed under the lamps. Cypress: its needles are painted almost black.
+## Daylight tint of the photo cards (tree_photo.gdshader, ignored at night). Judas: the blossom photo is saturated magenta
+## and, lit by the day sun plus its own sky fill, read as neon pink against the Bogaz frame (gpu_verify 20261202_075736).
+const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.66, 0.92, 0.72)}  ## pulls red and blue toward green: less saturated, not darker
 const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.6, 0.76, 0.5)}
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them
@@ -230,6 +244,17 @@ func _mix_key() -> String:
 		return "maslak"
 	if "galata" in id:
 		return "galata"
+	if "yildirim" in id:
+		return "yildirim"
+	if "dolapdere" in id:
+		return "dolapdere"
+	if "taksim" in id:
+		return "taksim"
+	if "nisantasi" in id:
+		return "nisantasi"
+	for k: String in ["eixample", "montjuic", "garraf", "sitges"]:
+		if k in id:
+			return k
 	return "city"
 
 
@@ -350,6 +375,7 @@ static func _photo_material(species: String) -> ShaderMaterial:
 	m.set_shader_parameter("atlas_halves", cfg.halves)
 	m.set_shader_parameter("night_dim", cfg.night_dim)
 	m.set_shader_parameter("night_deep", cfg.get("night_deep", 1.0))  # the blossom photo is about twice as bright as the plane and cypress ones: it glowed under the lamps
+	m.set_shader_parameter("tint", PHOTO_DAY_TINT.get(species, Color.WHITE))
 	m.set_shader_parameter("shade_fill", _shade_fill)
 	_leaf_materials.append(m)
 	_photo_materials[species] = m
