@@ -1,0 +1,40 @@
+# Hardware validation checklist (PC GPU + iPhone)
+
+Quick-start for the next owner session. Full detail per change: `docs/release/GPU_VALIDATION_PACKAGE_2026-12-02.md`;
+device steps: `docs/release/TESTFLIGHT_CANDIDATE_CHECKLIST.md`. Nothing below was measured on a GPU or a phone yet:
+the cloud had neither. Test against the head of PR #14 (`git log -1` on `cloud/final-quality`).
+
+## 1. PC, one run (~60 min)
+```
+godot --headless --path game --import
+py -3.10 tools/gpu_verify.py --compare=20261202_090324
+```
+Budgets: High 450k primitives / 500 draws, Low 230k / 230.
+
+| look at | pass if |
+|---|---|
+| Asphalt on all 12 tracks (world-space road AO) | no checkerboard, no black patches; soft darkening at kerbs only |
+| Taksim start/finish square (monument, tram) | reads as a square day and night; draws near s 1950 within budget on Low |
+| Galata bankalar / kule / kaldirim | stone apartments read well at LOD1/LOD2; signs lit and legible |
+| Dolapdere workshops, metalworks, retaining walls | signs on the new anchors, walls sit on the terrain |
+| Nisantasi landmark (s 435) | limestone hue right, dome visible from the race camera |
+| Garraf massif, Sitges marina, Barcelona plaques | massif above the roofs, boats coloured and on the water, plaques legible near |
+| Far building impostors (now VRAM-compressed, 512 px) | no visible blockiness or shimmer at distance |
+| Car paint reflections (night and Maslak panoramas compressed) | no banding in the paint |
+| Garage: Revenant, Lynx, Azure, Strike paint | reflections continuous over hood and doors |
+| Race-start peaks Bogaz / Galata / Yildirim High | record the launch attribution (`car_launch`) if still over 450k |
+| Retry a race 3 times (warm-up skipped on retry) | no hitch in the first 5 s after GO |
+
+## 2. iPhone (TestFlight build from `ios-release-2` on the PR head)
+| check | pass if |
+|---|---|
+| Memory (Xcode gauge) on a 4 GB and a 6 GB phone, heaviest tracks Dolapdere / Taksim | no memory warning, no termination |
+| 10 min race, thermal | no throttle-induced stutter |
+| Touch: steer + nitro + brake together, pause button | all register; nothing under the home indicator |
+| Background mid-race, return | race paused, audio silent, save intact |
+| Kill mid-race, relaunch | profile and settings intact |
+| Barcelona | still not for sale |
+
+## 3. Owner decisions waiting
+Defence queue (B34) and Barcelona cash scale (B32): `docs/design/BALANCE_PROPOSAL_2026-12-02.md`.
+Hero car body (noctra_sable door/hood wobble is in the source panels): hand remodel or a cleaner source.
