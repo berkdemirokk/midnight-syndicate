@@ -6,10 +6,16 @@ extends Node3D
 
 const SHADER_PATH: String = "res://shaders/glow_pool.gdshader"
 const DEFAULT_COLOR: Color = Color(0.62, 0.22, 0.95)  ## violet-magenta, the 5beffe7b car identity. The road wash came from the light (kept at 0.15), not the pool
+const SUNSET_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet of the final pass: the saturated pool washed the city sunset purple
 const RADIUS_M: float = 2.7
 const ROAD_Y_LOCAL: float = -0.44  ## the car origin is 0.47 m above the road (CAR_RESET_HEIGHT_M); the pool sits 3 cm above it
 const LIGHT_RANGE_M: float = 4.5
 const LIGHT_ENERGY: float = 0.15  ## was 1.2: A/B city sunset (final pass) showed the purple road wash is this light plus the pool
+## Night only: the 5beffe7b (2026-11-29) pool and light, the neon pool on the wet road (golden pairs 2026-12-03).
+## Sunset keeps the muted colour, pool 0.35 and light 0.15 of the final pass.
+const NIGHT_STRENGTH: float = 1.3
+const NIGHT_LIGHT: float = 1.2
+const SUNSET_STRENGTH: float = 0.35
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
 
 @export var color: Color = DEFAULT_COLOR:
@@ -61,6 +67,12 @@ func _ready() -> void:
 ## Night and sunset only. Other ids (day) hide the pool and the light.
 func apply_time_of_day(tod_id: String) -> void:
 	_tod_on = SHOW_TODS.has(tod_id)
+	var night: bool = tod_id == "night"
+	strength = NIGHT_STRENGTH if night else SUNSET_STRENGTH
+	if color == DEFAULT_COLOR or color == SUNSET_COLOR:  # the player's violet only; rivals keep their grid-slot colour
+		color = DEFAULT_COLOR if night else SUNSET_COLOR
+	if _light != null:
+		_light.light_energy = NIGHT_LIGHT if night else LIGHT_ENERGY
 	_apply_visibility()
 
 

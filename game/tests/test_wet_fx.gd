@@ -77,6 +77,10 @@ func test_underglow_only_at_night_and_sunset() -> void:
 	ug.apply_time_of_day("night")
 	check(ug.is_showing(), "underglow hidden at night")
 	check(ug._light.visible, "player light off at night")
+	check(ug.strength > 1.0 and ug._light.light_energy > 1.0, "night underglow is not the full 5beffe7b pool")
+	ug.apply_time_of_day("sunset")
+	check(ug.strength < 0.5 and ug._light.light_energy < 0.5, "sunset underglow is not the faint accent")
+	ug.apply_time_of_day("night")
 	ug.player_light = false
 	check(not ug._light.visible, "rival underglow still lights the scene")
 	await cleanup([ug])
@@ -89,6 +93,13 @@ func test_underglow_colour_is_violet_by_default() -> void:
 	check(ug.color.r > ug.color.g and ug.color.b > ug.color.g, "default underglow colour %s is not violet-magenta" % str(ug.color))
 	ug.color = Color(0.1, 0.9, 0.3)
 	check(ug._light.light_color.is_equal_approx(Color(0.1, 0.9, 0.3)), "underglow colour change does not reach the light")
+	ug.apply_time_of_day("sunset")
+	check(ug.color.is_equal_approx(Color(0.1, 0.9, 0.3)), "time of day overwrote a rival underglow colour")
+	ug.color = Underglow.DEFAULT_COLOR
+	ug.apply_time_of_day("sunset")
+	check(ug.color == Underglow.SUNSET_COLOR, "sunset player underglow is not the muted violet (purple wash)")
+	ug.apply_time_of_day("night")
+	check(ug.color == Underglow.DEFAULT_COLOR, "night player underglow is not the 5beffe7b violet")
 	await cleanup([ug])
 
 

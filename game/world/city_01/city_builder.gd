@@ -103,6 +103,7 @@ const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole fa
 @export_range(0.0, 8.0) var string_light_energy_scale: float = 3.0  ## market string lights: warm dapple on the street under them
 @export var lamp_spot_angle_deg: float = 55.0  ## wide cone for street lamp heads
 @export var lamp_pool_radius_m: float = 10.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
+const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
 @export var light_fade_begin_m: float = 70.0
@@ -120,6 +121,7 @@ const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole fa
 @export var track_name: String = ""  ## shown on the HUD lap strip; empty = the generic HUD name
 @export var sky_glow_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## horizon light-pollution colour of the night sky; alpha 0 keeps the shader default (warm sodium)
 @export var sky_mid_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## sky colour above the glow; alpha 0 keeps the shader default
+@export var night_sky: Dictionary = {}  ## extra night_sky.gdshader uniforms for this track (zenith_colour, sky_saturation, glow_height...)
 @export_range(0.0, 1.0) var moon_energy: float = 0.25  ## weak cool directional fill for far facades and roofs, no shadows
 @export var moon_color: Color = Color("#8FA8D8")
 ## Waterfront warehouse wall wash: warm low-energy spots over the road, aimed at the land-side facades.
@@ -1876,7 +1878,9 @@ func _build_lamp_pools(raw: Array) -> void:
 		plane.size = Vector2.ONE * lamp_pool_radius_m * 2.0
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
-		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else Color(0.78, 0.76, 0.74))
+		# cool set: a dim blue wet-asphalt tint; the old neutral 0.78/0.76/0.74 laid a flat grey sheet over the Low City and
+		# Maslak night lanes (fx/restore2-night 2026-12-04)
+		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else LAMP_POOL_COOL_TINT)
 		sm.set_shader_parameter("strength", lamp_pool_strength)
 		sm.set_shader_parameter("radius_m", lamp_pool_radius_m)
 		var mmi := MultiMeshInstance3D.new()
@@ -1997,6 +2001,8 @@ func _build_environment() -> void:
 		sky_mat.set_shader_parameter("glow_colour", sky_glow_colour)
 	if sky_mid_colour.a > 0.0:
 		sky_mat.set_shader_parameter("mid_colour", sky_mid_colour)
+	for k: String in night_sky:
+		sky_mat.set_shader_parameter(k, night_sky[k])
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_64
