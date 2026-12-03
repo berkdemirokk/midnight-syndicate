@@ -24,6 +24,15 @@ description: Verify a change from a cloud session without a GPU (targeted tests,
   Check a new frame against a GPU frame of the same scene before deciding anything from it
   (evidence/cloud_lavapipe/README.md).
 - Move the frames to evidence/cloud_lavapipe/<scenario>/; never overwrite GPU frames in evidence/screens.
+- Every capture log starts with `[CAPTURE] run preset=.. profile=.. adapter_type=.. lighting_valid=..` and every
+  sidecar has a `render` block. `lighting_valid=false` (or `[CAPTURE] !!! UNLIT FRAMES`) means GALLIVM_PERF=nopt was
+  missing: do not keep or review those frames, run again.
+- After moving the frames: `godot --headless --path game -s res://devtools/golden_compare.gd --
+  --candidate=evidence/cloud_lavapipe --out=evidence/tmp/golden_cloud`, then look at every side-by-side (GPU golden
+  left, cloud frame right). A 960x540 CPU frame skips the sharpness ranges and gets a CPU-frame warning.
+- `cap.shot()` runs a 70-frame perf probe after every shot (over a minute at 1920x1080 on the CPU): a look-only
+  scenario that needs many frames saves the viewport image itself. The harness `--timeout` counts game seconds, and a
+  CPU frame advances at most about 0.13 game seconds.
 
 ## GitHub (free, public repo)
 - `ci` (logic + assets + city matrix) runs on push and PR; `career-bot` on pushes touching race/core/ai/cities;
@@ -33,4 +42,5 @@ description: Verify a change from a cloud session without a GPU (targeted tests,
 ## GPU list for the owner
 Keep one file per sprint in `docs/release/` naming each GPU-dependent change, the files, what to look at, the
 baseline gpu_verify folder and a single targeted `py -3.10 tools/gpu_verify.py ...` command. Never report desktop or
-CPU-render numbers as iPhone or game evidence.
+CPU-render numbers as iPhone or game evidence. Name the `look_<preset>/` and `golden_<preset>/` folders of the
+gpu_verify run the owner should open.

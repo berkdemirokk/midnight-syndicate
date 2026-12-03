@@ -5,6 +5,8 @@ extends Node
 ## Only screenshots written here count as evidence.
 ## Usage (from the repo root):
 ##   Godot_v4.7.2-stable_win64_console.exe --path "game" --resolution 1920x1080 --position 40,40 res://devtools/capture_boot.tscn -- --capture=<scenario> [--size=WxH] [--preset=low|medium|high]
+## Every sidecar JSON has a "render" block (preset, 3D scale, AA, anisotropy, adapter, phone / showroom profile,
+## lighting_valid): docs/quality/GOLDEN_FRAMES.md. A frame with lighting_valid false is not look evidence.
 
 const OFFSCREEN_MARGIN_PX: int = 200  ## gap between the hidden capture window and the rightmost monitor
 const SCENARIO_DIR: String = "res://devtools/scenarios/"
@@ -17,6 +19,15 @@ const ARG_PRESET: String = "--preset="
 const EXIT_OK: int = 0
 const EXIT_FAIL: int = 1
 const EXIT_TIMEOUT: int = 2
+## Mesa's CPU rasteriser (lavapipe reports "llvmpipe (LLVM ...)" as the adapter). It miscompiles the Mobile scene shader
+## unless GALLIVM_PERF holds "nopt": once one DirectionalLight3D casts shadows, every directional light loses its
+## diffuse term (evidence/cloud_lavapipe/README.md).
+const SOFTWARE_ADAPTER_TAG: String = "llvmpipe"
+const GALLIVM_ENV: String = "GALLIVM_PERF"
+const GALLIVM_SAFE_FLAG: String = "nopt"
+const UNLIT_WARNING: String = "[CAPTURE] !!! UNLIT FRAMES, NOT EVIDENCE: llvmpipe without GALLIVM_PERF=nopt drops the direct diffuse light. Start Godot again with GALLIVM_PERF=nopt."
+const SSAA_NAMES: PackedStringArray = ["off", "fxaa", "smaa"]  ## Viewport.ScreenSpaceAA order
+const ADAPTER_TYPES: PackedStringArray = ["other", "integrated", "discrete", "virtual", "cpu"]  ## RenderingDevice.DeviceType order
 
 @export_range(5.0, 600.0, 1.0) var timeout_s: float = 120.0
 @export_range(0.0, 1.0, 0.01) var min_luma_range: float = 0.02
@@ -31,6 +42,7 @@ var _errors: int = 0
 var _done: bool = false
 var _scene_node: Node = null
 var _probe: PerfProbe = PerfProbe.new()
+var _lighting_valid: bool = true  ## false: this run's frames are unlit (see UNLIT_WARNING), every sidecar says so
 
 
 func _ready() -> void:
@@ -101,6 +113,13 @@ func _run() -> void:
 	if not Settings.set_preset(_preset):
 		fail("unknown preset " + _preset)
 	Settings.attach_viewport(get_tree().root)
+	var facts: Dictionary = _render_meta()
+	_lighting_valid = bool(facts["lighting_valid"])
+	# One line a tool can read back from any capture log: car_launch takes no shot, so it has no sidecar.
+	print("[CAPTURE] run preset=%s profile=%s adapter_type=%s lighting_valid=%s adapter=%s" % [
+		facts["preset"], "phone" if facts["phone_profile"] else "desktop", facts["adapter_type"], str(_lighting_valid).to_lower(), facts["adapter"]])
+	if not _lighting_valid:
+		print(UNLIT_WARNING)
 	await scenario.run()
 	_finish(EXIT_FAIL if _errors > 0 or _shots == 0 else EXIT_OK)
 
@@ -146,6 +165,7 @@ func shot(shot_name: String) -> void:
 	if img == null or img.is_empty():
 		fail("no image for shot " + shot_name)
 		return
+	var render: Dictionary = _render_meta()  # read with the frame: the probe below runs 70 more frames
 	var dir: String = _output_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var png_path: String = dir.path_join(shot_name + ".png")
@@ -156,16 +176,7 @@ func shot(shot_name: String) -> void:
 	if luma.y - luma.x < min_luma_range:
 		luma = _luma_range_full(img)  # the grid steps ~60 px and misses a small subject (a car at 100 m)
 	var perf: Dictionary = await _probe.measure(get_tree(), SHOT_PROBE_FRAMES)
-	_write_json(dir.path_join(shot_name + ".json"), {
-		"scenario": scenario_name,
-		"name": shot_name,
-		"png": png_path,
-		"preset": Settings.get_preset_id(),
-		"image_size": [img.get_width(), img.get_height()],
-		"luma_min": snappedf(luma.x, 0.001),
-		"luma_max": snappedf(luma.y, 0.001),
-		"perf": perf,
-	})
+	_write_json(dir.path_join(shot_name + ".json"), shot_sidecar(scenario_name, shot_name, png_path, img.get_size(), luma, render, perf))
 	if luma.y - luma.x < min_luma_range:
 		fail("frame looks uniform (blank or grey): " + shot_name)
 	_shots += 1
@@ -178,6 +189,7 @@ func measure(measure_name: String, frames: int) -> void:
 		"scenario": scenario_name,
 		"name": measure_name,
 		"preset": Settings.get_preset_id(),
+		"render": _render_meta(),
 		"perf": perf,
 	})
 
@@ -186,6 +198,83 @@ func fail(msg: String) -> void:
 	_errors += 1
 	push_error(msg)
 	print("[CAPTURE] FAIL: " + msg)
+
+
+## Render metadata ------------------------------------------------------------
+
+## The JSON written next to a shot. "render" says how the frame was drawn (render_meta); a reviewer reads it before the
+## picture counts as evidence. "preset" stays at the top level for the tools that read older sidecars.
+static func shot_sidecar(scenario: String, shot_name: String, png_path: String, image_size: Vector2i, luma: Vector2, render: Dictionary, perf: Dictionary) -> Dictionary:
+	return {
+		"scenario": scenario,
+		"name": shot_name,
+		"png": png_path,
+		"preset": String(render.get("preset", "")),
+		"image_size": [image_size.x, image_size.y],
+		"luma_min": snappedf(luma.x, 0.001),
+		"luma_max": snappedf(luma.y, 0.001),
+		"render": render,
+		"perf": perf,
+	}
+
+
+## The "render" block of a sidecar: how the frame was drawn and whether its lighting can be trusted. Pure (plain values
+## in, plain values out), so a headless test builds it without a window. src is what render_inputs() returns.
+static func render_meta(src: Dictionary) -> Dictionary:
+	var adapter: String = String(src.get("adapter", ""))
+	var gallivm: String = String(src.get("gallivm_perf", ""))
+	var software: bool = adapter.to_lower().contains(SOFTWARE_ADAPTER_TAG)
+	var msaa: int = int(src.get("msaa_3d", 0))
+	var aniso: int = int(src.get("anisotropic_filtering_level", 0))
+	var size: Vector2i = src.get("viewport_size", Vector2i.ZERO)
+	return {
+		"preset": String(src.get("preset", "")),
+		"scaling_3d_scale": snappedf(float(src.get("scaling_3d_scale", 1.0)), 0.001),
+		"msaa_3d": 0 if msaa <= 0 else 1 << msaa,  # samples; the enum counts 2x, 4x, 8x as 1, 2, 3
+		"screen_space_aa": _enum_name(SSAA_NAMES, int(src.get("screen_space_aa", 0))),
+		"anisotropic_filtering": 0 if aniso <= 0 else 1 << aniso,  # taps; the enum counts 2x .. 16x as 1 .. 4
+		"viewport_size": [size.x, size.y],
+		"rendering_method": String(src.get("rendering_method", "")),
+		"adapter": adapter,
+		"adapter_type": _enum_name(ADAPTER_TYPES, int(src.get("adapter_type", 0))),
+		"software_renderer": software,
+		"gallivm_perf": gallivm,
+		"phone_profile": bool(src.get("phone_profile", false)),
+		"showroom": bool(src.get("showroom", false)),
+		"lighting_valid": not software or gallivm.contains(GALLIVM_SAFE_FLAG),
+	}
+
+
+## The live values render_meta() needs: the viewport's 3D state as Settings left it, the adapter, the profile switches.
+static func render_inputs(vp: Viewport) -> Dictionary:
+	var size: Vector2i = Vector2i.ZERO
+	if vp is Window:
+		size = (vp as Window).size
+	elif vp is SubViewport:
+		size = (vp as SubViewport).size
+	return {
+		"preset": Settings.get_preset_id(),
+		"scaling_3d_scale": vp.scaling_3d_scale,
+		"msaa_3d": vp.msaa_3d,
+		"screen_space_aa": vp.screen_space_aa,
+		"anisotropic_filtering_level": vp.anisotropic_filtering_level,
+		"viewport_size": size,
+		"rendering_method": RenderingServer.get_current_rendering_method(),
+		"adapter": RenderingServer.get_video_adapter_name(),
+		"adapter_type": RenderingServer.get_video_adapter_type(),
+		"gallivm_perf": OS.get_environment(GALLIVM_ENV),
+		"phone_profile": GraphicsPreset.is_phone_profile(),
+		# has_method: the harness also runs on older checkouts (bisecting a look), where Settings has no showroom mode.
+		"showroom": Settings.has_method(&"is_showroom") and bool(Settings.call(&"is_showroom")),
+	}
+
+
+static func _enum_name(names: PackedStringArray, value: int) -> String:
+	return names[value] if value >= 0 and value < names.size() else str(value)
+
+
+func _render_meta() -> Dictionary:
+	return render_meta(render_inputs(get_viewport()))
 
 
 ## Internals ------------------------------------------------------------------
@@ -237,4 +326,6 @@ func _finish(code: int) -> void:
 		return
 	_done = true
 	print("[CAPTURE] scenario=%s shots=%d errors=%d exit=%d" % [scenario_name, _shots, _errors, code])
+	if not _lighting_valid:
+		print(UNLIT_WARNING)  # again at the end: people read the tail of a capture log
 	get_tree().quit(code)

@@ -29,16 +29,21 @@ independent reviewer that did not write the work. The lead accepts or rejects on
 
 Lead-owned, workers do not edit: game/project.godot, game/tests/run_tests.gd,
 game/tests/test_case.gd, game/core/input_setup.gd, game/vehicles/vehicle_input.gd, ARCHITECTURE.md,
-CLAUDE.md, ROADMAP.md.
+CLAUDE.md, ROADMAP.md, evidence/golden/manifest.json (a re-baseline needs the owner's yes).
 
 ## Working rules for workers
 - Read ARCHITECTURE.md and the relevant brief first. Work only in owned files.
 - Root-cause before retry. Never repeat an unchanged failing command.
 - Logs go to files; read tails. No binaries or whole repos in context.
 - Visual work is looked at (Read the PNG) every round. Honest scores.
+- Visual work is compared with the golden frame (evidence/golden/manifest.json), not with your own previous frame.
 - Never weaken a test range to pass. Report the measured number.
 - No commits, no installs, no downloads unless the task says the owner approved them.
 
 ## Loop per milestone
 RESEARCH -> PLAN -> IMPLEMENT -> BUILD -> TEST -> RENDER -> REVIEW -> FIX -> RETEST -> COMMIT
 Two review stages for visuals: independent Haiku reviewer, then the lead on real screenshots.
+Visual review compares with the golden frame, not with the previous frame: run devtools/golden_compare.gd
+(docs/quality/GOLDEN_FRAMES.md) and look at every `<id>__golden_left__candidate_right.png`. Metrics are tripwires,
+the picture decides. Each reviewed frame is named with its preset and profile from the sidecar "render" block. A frame
+with "lighting_valid": false, or on a preset or profile the player does not get, is rejected.
