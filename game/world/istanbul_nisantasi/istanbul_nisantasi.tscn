@@ -17,8 +17,8 @@ lamp_district_scale = {
 "tesvikiye": 4.0,
 "valikonagi": 4.0
 }
-ambient_color = Color(0.16, 0.18, 0.24, 1)
-ambient_energy = 2.1
+ambient_color = Color(0.17, 0.17, 0.2, 1)
+ambient_energy = 1.9
 glow_intensity = 0.8
 glow_bloom = 0.12
 glow_threshold = 1.1

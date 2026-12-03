@@ -17,7 +17,7 @@ lamp_district_scale = {
 "viraj": 4.0,
 "yokus": 4.0
 }
-ambient_color = Color(0.17, 0.17, 0.2, 1)
+ambient_color = Color(0.2, 0.17, 0.15, 1)
 ambient_energy = 1.9
 glow_intensity = 0.8
 glow_bloom = 0.12

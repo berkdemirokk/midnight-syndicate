@@ -247,7 +247,7 @@ func test_shipped_scenes_do_not_reference_excluded_folders() -> void:
 
 
 func test_impostor_atlases_are_vram_compressed_and_capped() -> void:
-	# Every impostor atlas under kits/ (buildings, Istanbul, trees) is VRAM compressed with mipmaps.
+	# Every impostor atlas under kits/ (buildings, Istanbul, trees) is VRAM compressed, with mipmaps except the emissive ones.
 	# The size limit may not exceed the source size or 1024 px: lossless 1024^2 atlases were the memory problem,
 	# but a 512 px cap blurred the painted 1024 px facades (f1a2deda), so those keep full size.
 	# kits/barcelona/textures is left out: its impostor_bld_bcn_* files are unused copies (MaterialLibrary._impostor
@@ -272,8 +272,14 @@ func test_impostor_atlases_are_vram_compressed_and_capped() -> void:
 			var limit: int = int(_import_param(txt, "process/size_limit"))
 			var limit_ok: bool = src_px > 0 and ((limit == 0 and src_px <= 1024) or (limit > 0 and limit <= mini(src_px, 1024)))
 			n += 1
-			check(_import_param(txt, "compress/mode") == "2" and _import_param(txt, "mipmaps/generate") == "true" and limit_ok,
-				"%s: VRAM compressed, mipmaps, size limit %d within source %d px (cap 1024)" % [dir + f, limit, src_px])
+			# Emissive (lit window) atlases: high-quality compression (BC7/ASTC) and no mipmaps. A mip averages each lit
+			# window with the dark wall around it, under the window shader's glow_threshold: the far towers went dark
+			# (Maslak night skyline, gpu_verify 20261203_191912; the pre-PR-14 atlases had no mipmaps either).
+			var emissive: bool = f.contains("_emissive.")
+			var mips_ok: bool = _import_param(txt, "mipmaps/generate") == ("false" if emissive else "true")
+			var hq_ok: bool = not emissive or _import_param(txt, "compress/high_quality") == "true"
+			check(_import_param(txt, "compress/mode") == "2" and mips_ok and hq_ok and limit_ok,
+				"%s: VRAM compressed, mipmaps (none on emissive, high quality), size limit %d within source %d px (cap 1024)" % [dir + f, limit, src_px])
 			# The upper bound alone would accept the 512 px cap again: a 1024 px source must import at 1024 px.
 			if src_px >= 1024:
 				n_painted += 1

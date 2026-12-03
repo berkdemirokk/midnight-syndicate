@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2loboq5gb1sp"
-path.s3tc="res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.s3tc.ctex"
-path.etc2="res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.etc2.ctex"
+path.bptc="res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.bptc.ctex"
+path.astc="res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,19 +13,19 @@ metadata={
 [deps]
 
 source_file="res://assets/world/kits/buildings/textures/impostor_bld_bcn_xamfra_a_emissive.png"
-dest_files=["res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.s3tc.ctex", "res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.etc2.ctex"]
+dest_files=["res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.bptc.ctex", "res://.godot/imported/impostor_bld_bcn_xamfra_a_emissive.png-0ccd54a5ea64b03af4436c4542537940.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

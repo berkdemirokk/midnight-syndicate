@@ -209,7 +209,7 @@ func test_day_road_specular_is_its_own_value() -> void:
 		day.tune_material(m)
 	var road_spec: float = float(road.get_shader_parameter("specular_scale"))
 	check(is_equal_approx(road_spec, day.road_specular), "day: the asphalt specular is road_specular")
-	check_range(road_spec, 0.7, 0.8, "day asphalt specular_scale (was 0.3, the wall value)")
+	check_range(road_spec, 0.25, 0.4, "day asphalt specular_scale (0.75 mirrored the blue sky: gpu_verify 20261203_191912)")
 	check(is_equal_approx(day.std_specular, 0.3), "day: std_specular keeps its value")
 	check(is_equal_approx(wall.metallic_specular, 0.5 * day.std_specular), "day: walls keep std_specular")
 	check(is_equal_approx(float(kerb.get_shader_parameter("specular_scale")), day.std_specular), "day: kerbs keep std_specular")
