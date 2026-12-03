@@ -11,7 +11,7 @@ The cloud session cannot push tags, hold signing keys or run Xcode. Build 1 (`io
 rename, the city packs, the garage and the AO work.
 
 1. Run the GPU validation package on the PC first (`GPU_VALIDATION_PACKAGE_2026-12-02.md`). Do not tag a head that has not passed it.
-2. Let the PR for `cloud/final-quality` go green on `.github/workflows/ci.yml` (logic tests, asset validation, city matrix).
+2. Let PR #14 (`claude/street-empire-cloud-sprint-sqk47w`) go green on `.github/workflows/ci.yml` (logic tests, asset validation, city matrix).
    Merge or choose the exact commit that becomes the candidate; note its SHA.
 3. Check the four repository secrets still exist (names only: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`).
    The workflow stops with "Missing repository secrets" if one is gone.

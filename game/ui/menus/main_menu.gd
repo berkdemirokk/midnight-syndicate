@@ -144,7 +144,7 @@ func _build_stage() -> void:
 	vp.own_world_3d = true
 	vp.handle_input_locally = false
 	vp.audio_listener_enable_3d = false
-	Settings.apply_to_viewport(vp)
+	Settings.apply_showroom_to_viewport(vp)  # desktop Medium/High: native scale and MSAA 4x (Settings.SHOWROOM_MSAA)
 	if lite:
 		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: fewer pixels, no mirror, no shadow
 	_stage_box.add_child(vp)

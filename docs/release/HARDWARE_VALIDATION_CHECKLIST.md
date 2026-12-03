@@ -2,7 +2,7 @@
 
 Quick-start for the next owner session. Full detail per change: `docs/release/GPU_VALIDATION_PACKAGE_2026-12-02.md`;
 device steps: `docs/release/TESTFLIGHT_CANDIDATE_CHECKLIST.md`. Nothing below was measured on a GPU or a phone yet:
-the cloud had neither. Test against the head of PR #14 (`git log -1` on `cloud/final-quality`).
+the cloud had neither. Test against the head of PR #14 (`git log -1` on `claude/street-empire-cloud-sprint-sqk47w`).
 
 ## 1. PC, one run (~60 min)
 ```
@@ -21,6 +21,8 @@ Budgets: High 450k primitives / 500 draws, Low 230k / 230.
 | Garraf massif, Sitges marina, Barcelona plaques | massif above the roofs, boats coloured and on the water, plaques legible near |
 | Far building impostors (now VRAM-compressed, 512 px) | no visible blockiness or shimmer at distance |
 | Car paint reflections (panoramas, tail lights, tyres back to lossless 2026-12-03) | garage car as sharp as the Nov 29 frames |
+| Graphics preset after the first start (Settings: desktop default is High on a discrete GPU, an old `medium` settings.cfg moves once) | Options shows High; garage and menu car edges clean (native scale, MSAA 4x); garage frame time recorded |
+| Road texture ahead of the chase camera (anisotropy 16x on Medium/High) | asphalt grain holds to about 25 m, no shimmer; frame time vs 20261202_095647 recorded |
 | Garage: Revenant, Lynx, Azure, Strike paint | reflections continuous over hood and doors |
 | Race-start peaks Bogaz / Galata / Yildirim High | record the launch attribution (`car_launch`) if still over 450k |
 | Retry a race 3 times (warm-up skipped on retry) | no hitch in the first 5 s after GO |

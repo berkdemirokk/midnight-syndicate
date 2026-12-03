@@ -1,9 +1,9 @@
-# GPU validation package: cloud sprint 2026-12-02 (`cloud/final-quality`)
+# GPU validation package: cloud sprint 2026-12-02 (`claude/street-empire-cloud-sprint-sqk47w`, PR #14)
 
 For the next session on the owner's PC (Windows 11, RTX 5060 Ti). Nothing below was rendered on a GPU: the cloud has
 none. Run the targeted steps first (about 60 min). Keep the full `--mode full` run for the final candidate.
 
-**Commit to test:** the head of `cloud/final-quality` (PR "Cloud sprint: five fq workers integrated, ..."). The PR
+**Commit to test:** the head of `claude/street-empire-cloud-sprint-sqk47w` (PR #14, "Cloud sprint: five fq workers integrated, ..."). The PR
 description names the exact SHA it was validated at in the cloud. Run `git log -1` to confirm before starting.
 
 **Baselines to compare against** (real GPU captures already in the repo):

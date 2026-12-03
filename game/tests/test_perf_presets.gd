@@ -20,6 +20,8 @@ func test_preset_shadow_filter_aa_and_probes() -> void:
 	check(not low.reflection_probes_enabled, "low: reflection probes off")
 	check(med.reflection_probes_enabled and high.reflection_probes_enabled, "medium and high keep probes")
 	check(is_equal_approx(low.scale_on(false), 1.0), "phone scale still waits for the device (1.0)")
+	check(med.anisotropy == Viewport.ANISOTROPY_16X and high.anisotropy == Viewport.ANISOTROPY_16X, "medium and high: 16x anisotropy (road grain holds ahead of the car)")
+	check(low.anisotropy == Viewport.ANISOTROPY_4X, "low: 4x anisotropy until it is measured on a phone")
 
 
 func test_settings_apply_post_aa_to_viewport() -> void:
@@ -31,7 +33,47 @@ func test_settings_apply_post_aa_to_viewport() -> void:
 		check(s.set_preset(id), "set_preset(%s)" % id)
 		s.apply_to_viewport(sv)
 		check(sv.screen_space_aa == GraphicsPreset.build(id).screen_space_aa, "%s viewport post AA" % id)
+		check(sv.anisotropic_filtering_level == GraphicsPreset.build(id).anisotropy, "%s viewport anisotropy" % id)
 	await cleanup([sv])
+	s.free()
+
+
+## Garage and main-menu stage: one static car, drawn at native scale with MSAA 4x on desktop Medium and High.
+func test_showroom_profile_is_native_with_msaa_on_desktop() -> void:
+	var s: Node = SETTINGS.new()
+	s.config_path = "user://test_perf_presets.cfg"
+	s.autosave = false
+	var sv := SubViewport.new()
+	add(sv)
+	s.attach_viewport(sv)
+	var desktop: bool = GraphicsPreset.is_desktop()
+	for id: String in ["medium", "high"]:
+		s.set_preset(id)
+		s.set_showroom(true)
+		var p: GraphicsPreset = GraphicsPreset.build(id)
+		if desktop:
+			check(is_equal_approx(sv.scaling_3d_scale, 1.0) and sv.msaa_3d == Viewport.MSAA_4X, "%s showroom: native scale and MSAA 4x (got %.2f, %d)" % [id, sv.scaling_3d_scale, sv.msaa_3d])
+		else:
+			check(sv.msaa_3d == p.msaa_3d, "%s showroom on a phone keeps the preset MSAA until it is measured" % id)
+		s.set_showroom(false)
+		check(is_equal_approx(sv.scaling_3d_scale, s.get_render_scale()) and sv.msaa_3d == p.msaa_3d, "%s: leaving the showroom restores the preset scale and MSAA" % id)
+	s.set_showroom(true)
+	s.set_preset("low")
+	check(sv.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(sv.scaling_3d_scale, s.get_render_scale()), "low showroom keeps the low values (the weak-machine choice)")
+	s.set_preset("medium")
+	if desktop:
+		check(is_equal_approx(sv.scaling_3d_scale, 1.0) and sv.msaa_3d == Viewport.MSAA_4X, "a preset change inside the showroom keeps the showroom profile")
+	var other := SubViewport.new()
+	add(other)
+	s.apply_to_viewport(other)
+	check(is_equal_approx(other.scaling_3d_scale, s.get_render_scale()), "apply_to_viewport on another viewport uses the preset scale")
+	s.apply_showroom_to_viewport(other)
+	if desktop:
+		check(is_equal_approx(other.scaling_3d_scale, 1.0) and other.msaa_3d == Viewport.MSAA_4X, "apply_showroom_to_viewport lifts a stage viewport")
+	s.attach_viewport(sv)
+	check(not s.is_showroom(), "attaching a viewport (a race starting) ends showroom mode")
+	check(is_equal_approx(sv.scaling_3d_scale, s.get_render_scale()), "and the viewport is back on the preset scale")
+	await cleanup([sv, other])
 	s.free()
 
 

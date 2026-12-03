@@ -15,6 +15,12 @@ uniform float turn = 0.0;
 // Level subtracted from the picture before it is added (0 = whole picture). The garage lifts it so the lit white
 // cyclorama of the studio photo stops washing the flanks grey and only the softboxes draw crisp highlight lines.
 uniform float floor_level = 0.0;
+// Light the mirror picks up from the floor, added below the horizon of the reflection (0 = none: race and menu). The
+// garage cuts the studio photo at floor_level and stands the car on a near-black plate, so every downward reflection
+// was zero: the concave lower doors mirrored a black band and its edge drew the panel ripple (2026-12-03). The blend
+// is wide (ground_soft, in reflection-vector y) so that edge is a gradient, not a line.
+uniform float ground_level = 0.0;
+uniform float ground_soft = 0.35;
 
 void fragment() {
 	vec3 n = normalize(NORMAL);
@@ -26,5 +32,6 @@ void fragment() {
 	vec3 c = min(textureLod(pano, uv, blur).rgb, vec3(6.0));  // an HDR studio photo holds softboxes at 50 and more
 	c = max(c - vec3(floor_level), vec3(0.0));
 	c *= 1.0 + highlight * smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b)));
+	c += vec3(ground_level) * (1.0 - smoothstep(-ground_soft, ground_soft * 0.5, r.y));
 	ALBEDO = c * strength * fresnel;
 }

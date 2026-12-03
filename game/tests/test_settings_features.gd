@@ -73,10 +73,15 @@ func test_perf_card_switch_survives_reload() -> void:
 	_wipe()
 
 
-func test_first_run_preset_is_low_on_phone_medium_elsewhere() -> void:
+func test_first_run_preset_follows_the_platform_and_gpu() -> void:
+	check(SETTINGS.default_preset_for(true, RenderingDevice.DEVICE_TYPE_DISCRETE_GPU) == "low", "phones start on low whatever the adapter is")
+	check(SETTINGS.default_preset_for(false, RenderingDevice.DEVICE_TYPE_DISCRETE_GPU) == "high", "desktop with a discrete GPU starts on high (native scale, MSAA)")
+	for t: int in [RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU, RenderingDevice.DEVICE_TYPE_CPU, RenderingDevice.DEVICE_TYPE_OTHER]:
+		check(SETTINGS.default_preset_for(false, t) == "medium", "desktop adapter type %d starts on medium" % t)
 	var s: Node = _new()
-	var want: String = "low" if OS.has_feature("mobile") else "medium"
-	check(s.get_preset_id() == want, "first-run preset is %s, want %s" % [s.get_preset_id(), want])
+	var want: String = SETTINGS.default_preset_id()
+	check(s.get_preset_id() == want, "first-run preset is %s, want this machine's default %s" % [s.get_preset_id(), want])
+	metric("default_preset_here", want)
 	s.free()
 
 

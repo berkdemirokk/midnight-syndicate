@@ -95,10 +95,15 @@ func _ready() -> void:
 	_camera.current = true
 	_build_hud()
 	Settings.attach_viewport(get_viewport())
+	Settings.set_showroom(true)  # one static car: native scale and MSAA 4x on desktop (Settings.SHOWROOM_MSAA)
 	Settings.changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_refit)
 	_refit(true)
 	_update_camera()
+
+
+func _exit_tree() -> void:
+	Settings.set_showroom(false)  # the root viewport goes back to the preset's scale and MSAA
 
 
 func _process(delta: float) -> void:

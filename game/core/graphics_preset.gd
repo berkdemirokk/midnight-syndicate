@@ -28,6 +28,10 @@ extends Resource
 ## RaceScene sets it on its viewport; menus and the garage keep 1. Measured on Bogaz night, 10 s after GO
 ## (draw_breakdown knob rows, RTX 5060 Ti): 2 px saved 37k primitives on High, 4 px saved 34k on Low.
 @export_range(0.5, 8.0, 0.1) var race_mesh_lod_threshold: float = 2.0
+## Texture anisotropy of the 3D pass (Viewport.anisotropic_filtering_level; the engine default is 4x). At 4x the road
+## mips went soft about 6 m ahead of the chase camera (1.5 m above the asphalt); 16x holds the grain to about 24 m.
+## Low keeps 4x: phones start on Low and the cost there is not measured yet.
+@export var anisotropy: Viewport.AnisotropicFiltering = Viewport.ANISOTROPY_16X
 
 
 static func build(preset_id: String) -> GraphicsPreset:
@@ -43,6 +47,7 @@ static func build(preset_id: String) -> GraphicsPreset:
 			p.rain_enabled = false
 			p.dynamic_resolution = true
 			p.race_mesh_lod_threshold = 4.0
+			p.anisotropy = Viewport.ANISOTROPY_4X
 		"high":
 			p.scaling_3d_scale = 1.0
 			p.msaa_3d = Viewport.MSAA_2X
