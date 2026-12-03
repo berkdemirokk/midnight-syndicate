@@ -2,7 +2,7 @@ extends RefCounted
 ## STREET EMPIRE garage showroom (owner reference board 2026-11-28): a high-rise car gallery at dusk.
 ## - floor-to-ceiling glass on a 11 m ring with slim dark mullions and a transom; through it the Istanbul night skyline
 ##   photo (assets/world/far_photo/far_city_night.jpg) on a far ring, so it parallaxes like a real view;
-## - one polished concrete wall section carrying the STREET EMPIRE sign and a red light column;
+## - one polished concrete wall section (no lettering: the HUD carries the logo) and a red light column;
 ## - a mezzanine (second storey) on both flanks of the sign wall: slab, glass balustrade, handrail, red cove line, steel
 ##   columns; steel fins and ceiling beams (all steel in one merged mesh), big rectangular ceiling light panels with
 ##   real spot lights and a wall wash;
@@ -147,7 +147,7 @@ static func _glass_frame(parent: Node3D) -> void:
 	root.add_child(transom)
 
 
-## Polished concrete wall section with the STREET EMPIRE sign (brand face, red blade) and a red light column.
+## Polished concrete wall section behind the car and a red light column.
 static func _sign_wall(parent: Node3D) -> void:
 	var wall := StandardMaterial3D.new()
 	wall.albedo_color = Color(0.42, 0.42, 0.44)  # smooth architectural concrete, lit by the wall wash: not a flat dark slab
@@ -166,41 +166,15 @@ static func _sign_wall(parent: Node3D) -> void:
 	var c := Vector3(sin(SIGN_ANGLE) * r, ROOM_H * 0.5, cos(SIGN_ANGLE) * r)
 	var w: MeshInstance3D = _box(parent, "SignWall", Vector3(width, ROOM_H, 0.4), c, SIGN_ANGLE, wall)
 	var inward: Vector3 = -Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))
-	var face: Vector3 = c + inward * 0.22
-	var basis := Basis.looking_at(-inward, Vector3.UP)  # Label3D faces +Z: point +Z into the room
-	if not MSTheme.phone:  # the phone HUD carries its own STREET EMPIRE logo top left: a second one on the wall sits under the stats and tabs
-		_sign_labels(parent, basis, face)
+	var basis := Basis.looking_at(-inward, Vector3.UP)  # +Z into the room
+	# No STREET EMPIRE lettering on the wall (2026-12-04): the HUD logo top left carries the brand, and a second logo on
+	# the wall sat under the camera tabs on every 16:9 frame.
 	# Racing-red reveal at the wall's left edge, floor to ceiling: anodised metal in a shadow gap, lit by the room, not a
 	# glowing tube (the unshaded column tone-mapped to orange neon).
 	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.22
 	var col := _box(parent, "RedColumn", Vector3(0.05, ROOM_H, 0.05), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _anodised_red())
 	col.layers = 1
 	w.layers = 1
-
-
-static func _sign_labels(parent: Node3D, basis: Basis, face: Vector3) -> void:
-	var sign := Label3D.new()
-	sign.name = "BrandSign"
-	sign.text = "STREET EMPIRE"
-	sign.font = MSTheme.font("slant")
-	sign.font_size = 160
-	sign.pixel_size = 0.0030  # smaller: the sign is a feature of the wall, not the picture
-	sign.outline_size = 0
-	sign.modulate = Color(1.1, 1.1, 1.1)  # a touch over white so the glow lifts it like a backlit sign
-	sign.shaded = false
-	parent.add_child(sign)
-	sign.transform = Transform3D(basis, face + Vector3(0.0, -1.3, 0.0))  # lowered into the gap between the top bar and the roof of the fitted car (at -0.45 it sat behind the view tabs)
-	var tag := Label3D.new()
-	tag.name = "BrandTagline"
-	tag.text = "R U L E   T H E   C I T Y"
-	tag.font = MSTheme.font("tracked")
-	tag.font_size = 64
-	tag.pixel_size = 0.0024
-	tag.outline_size = 0
-	tag.modulate = MSTheme.TITANIUM
-	tag.shaded = false
-	parent.add_child(tag)
-	tag.transform = Transform3D(basis, face + Vector3(0.0, -1.85, 0.0))
 
 
 ## Dark ceiling and four large soft light panels over the car.

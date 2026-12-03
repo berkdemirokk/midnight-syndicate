@@ -86,6 +86,7 @@ const WRONG_MIN_KMH: float = 20.0
 const WRONG_MAX_STEP: float = 0.5  ## larger progress jumps are a lap wrap, not a reversal
 const WRONG_BLINK_HZ: float = 3.0
 const REVERSE_MS: float = 0.5
+const HUD_PLATE: Color = Color(0.039, 0.043, 0.051, 0.84)  ## race plates: at PLATE_BG (0.74) lit facades and rain streaks showed through the lap rows
 const PLATE_PAD: float = 14.0  ## backing plates under every cluster: HUD text stays readable on bright signage
 const PHONE_HUD_SCALE: float = 1.4  ## 20 px labels are about 6 pt on an iPhone at the 1080 px base: scale the whole frame
 const POPUP_PAD_X: float = 24.0
@@ -339,9 +340,10 @@ func _paint(c: Control) -> void:
 	var tr: HudTris = _tris
 	var flushes0: int = tr.flushes
 	_paint_scrim(c, tr)
-	_paint_chamfer(tr, tl_plate, MSTheme.PLATE_BG)
-	_paint_chamfer(tr, track_plate, MSTheme.PLATE_BG)
-	_paint_chamfer(tr, tr_plate, MSTheme.PLATE_BG)
+	_paint_chamfer(tr, tl_plate, HUD_PLATE)
+	_paint_chamfer(tr, track_plate, HUD_PLATE)
+	_paint_chamfer(tr, tr_plate, HUD_PLATE)
+	tr.rect(Rect2(tr_plate.position.x, tr_plate.position.y + float(MSTheme.CHAMFER_PX), EDGE_PX, tr_plate.size.y - float(MSTheme.CHAMFER_PX) * 2.0), MSTheme.RED)  # racing-red edge, as on the player's standings row
 	if _me_row >= 0:
 		var y: float = lb_top + float(_me_row) * LB_ROW_H
 		tr.rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.GRAPHITE_3)
@@ -363,7 +365,7 @@ func _paint(c: Control) -> void:
 		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
 		tr.rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
 			MSTheme.tint(MSTheme.PEARL, 0.6))
-	tr.circle(tc, TACH_PLATE_R, MSTheme.PLATE_BG)
+	tr.circle(tc, TACH_PLATE_R, HUD_PLATE)
 	_paint_chamfer(tr, gear_box, MSTheme.GRAPHITE_2)
 	tr.rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED)
 	_minimap.paint_rects(tr, mm_c)
@@ -614,7 +616,8 @@ func _refresh_race() -> void:
 		clock_s = maxf(_race.time_limit_s - _race.race_time, 0.0)
 		pct = clampi(roundi(_race.race_time / maxf(_race.time_limit_s, 0.1) * 100.0), 0, 100)
 	if _int_changed("pct", pct):
-		_set_text("pct", _pct, I18n.t("hud.percent") % pct)
+		# Captioned: a bare "% 6" under the clock read as nothing (race share done; the drift session's time used)
+		_set_text("pct", _pct, "%s  %s" % [I18n.t("hud.time" if timed else "hud.progress"), I18n.t("hud.percent") % pct])
 	if _int_changed("time", _centis(clock_s)):
 		_set_text("time", _clock, fmt_time(clock_s))
 	var total: int = _online_rows.size() if not _online_rows.is_empty() else _race.get_car_count()
@@ -630,8 +633,8 @@ func _refresh_lap_delta(timed: bool) -> void:
 	var best: float = _race.get_best_lap_time(_car)
 	var elapsed: float = _race.get_current_lap_time(_car)
 	var best_text: String = ""
-	if not timed:
-		best_text = "%s  %s" % [I18n.t("hud.best"), fmt_time(best) if best > 0.0 else I18n.t("hud.no_time")]
+	if not timed and best > 0.0:  # no row before the first lap is done: "EN İYİ --:--.--" read as "-:-.-", a broken value
+		best_text = "%s  %s" % [I18n.t("hud.best_lap"), fmt_time(best)]
 	_set_text("best", _best_label, best_text)
 	var delta_text: String = ""
 	var delta_col: Color = MSTheme.TEXT

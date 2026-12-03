@@ -651,7 +651,7 @@ func _build_panel(ins: Vector4) -> void:
 	wallet.add_child(ICON.new("wallet", float(MSTheme.px(26)), MSTheme.TITANIUM))
 	var wl: Label = _keyed_label("garage.wallet", "tracked", MSTheme.px(16), MSTheme.TITANIUM)
 	wl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	wl.visible = not MSTheme.phone  # phone: REP 100000 and $900 000 beside the caption pushed the panel 140 px past its width, over the cards and the view tabs
+	wl.visible = false  # phone: REP 100000 and $900 000 beside the caption pushed the panel 140 px past its width; desktop: the icon, REP and CASH say it, the caption only crowded the icon
 	wallet.add_child(wl)
 	wallet.add_child(_spacer())
 	var money := HBoxContainer.new()
@@ -668,6 +668,12 @@ func _build_panel(ins: Vector4) -> void:
 	_rep_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rep_box.add_child(_rep_value)
 	money.add_child(rep_box)
+	var divider := ColorRect.new()  # REP and CASH read as one long number ("100 000 $900 000") without a break
+	divider.name = "MoneyDivider"
+	divider.color = MSTheme.tint(MSTheme.TITANIUM, 0.25)
+	divider.custom_minimum_size = Vector2(1.0, MSTheme.px(40))
+	divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	money.add_child(divider)
 
 	var cash := VBoxContainer.new()
 	cash.name = "Cash"
@@ -687,8 +693,15 @@ func _build_panel(ins: Vector4) -> void:
 		rule.custom_minimum_size = Vector2(0.0, 1.0)
 		col.add_child(rule)
 	else:  # desktop: the wallet sits in the top bar above the slimmer panel, like a configurator's account corner
-		wallet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		(find_child("TopBar", false, false) as HBoxContainer).add_child(wallet)
+		# On a dark plate: over the bare city photo the digits ran into the Galata tower and the minarets.
+		var plate: PanelContainer = _plate(wallet, "WalletPlate")
+		var sb: StyleBoxFlat = plate.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		sb.content_margin_left = MSTheme.px(16)
+		sb.content_margin_right = MSTheme.px(16)
+		sb.content_margin_top = MSTheme.px(6)
+		sb.content_margin_bottom = MSTheme.px(6)
+		plate.add_theme_stylebox_override("panel", sb)
+		(find_child("TopBar", false, false) as HBoxContainer).add_child(plate)
 	var tabs := HBoxContainer.new()
 	tabs.name = "Tabs"
 	tabs.add_theme_constant_override("separation", 4)

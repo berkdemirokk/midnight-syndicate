@@ -2,7 +2,7 @@ class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for a PlayerDriver. Bottom-left: two steer zones right of the minimap, bottom-aligned with it.
 ## Bottom-right: brake pedal left of the tachometer, nitro and drift stacked left of the pedal. Top centre: the pause
-## button and the camera button, beside the lap strip. Nothing sits over the standings plate or the lap clock.
+## button and, under it, the camera button, beside the lap strip. Nothing sits over the standings plate or the lap clock.
 ## Tilt steering draws no steer zones.
 signal pause_pressed
 
@@ -170,7 +170,7 @@ func _layout(vp: Vector2) -> void:
 	var strip_edge: float = (RaceHUD.STRIP_W * 0.5 + RaceHUD.PLATE_PAD + PAUSE_GAP_PX) * k
 	_pause_btn.position = Vector2(vp.x * 0.5 + strip_edge, usable.position.y + m * 0.5)
 	_pause_btn.size = Vector2(side, side)
-	_cam_btn.position = _pause_btn.position + Vector2(side + PAUSE_GAP_PX * k, 0.0)
+	_cam_btn.position = _pause_btn.position + Vector2(0.0, side + PAUSE_GAP_PX * k)  # under pause: beside it, it ran 30 px into the lap plate at 19.5:9
 	_cam_btn.size = Vector2(side, side)
 
 

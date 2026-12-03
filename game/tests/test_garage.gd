@@ -70,7 +70,7 @@ func test_scene_instantiates() -> void:
 	check(g.get_node_or_null("Room") == null, "the retired workshop room is not loaded")
 	check(g.find_children("CeilingPanel*", "MeshInstance3D", true, false).size() == 4, "showroom: four ceiling light panels light the paint")
 	check(g.find_child("CityView", true, false) != null, "showroom: the Istanbul skyline behind the glass")
-	check(g.find_child("BrandSign", true, false) is Label3D, "showroom: STREET EMPIRE sign on the wall")
+	check(g.find_child("BrandSign", true, false) == null, "showroom: no second STREET EMPIRE logo on the wall (the HUD logo carries the brand)")
 	check(g.find_child("Turntable", true, false) != null, "studio: the car stands on a turntable")
 	metric("omni_spot_lights", omni_spot)
 	await cleanup([g])

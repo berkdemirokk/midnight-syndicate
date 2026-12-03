@@ -5,6 +5,7 @@ extends "res://devtools/capture_scenario.gd"
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://capture_garage_premium_save.json"
 const CAR: String = "bosfor_yildirim"
+const OTHER: String = "arden_bruiser"  ## a muscle car: the first catalog car (Tenko R) shares the Vampa's mid-engine silhouette, so the "other car" frame looked like the same car
 const PHONE: Vector2i = Vector2i(2796, 1290)
 const PROBE_FRAMES: int = 90
 
@@ -61,9 +62,7 @@ func run() -> void:
 		g.orbit.touch()
 		await cap.shot("desktop_" + view)
 	g.go_view("overview")
-	var ids: Array[String] = CarCatalog.available_ids()
-	var other: String = ids[0] if ids[0] != CAR else ids[1]
-	g.show_car(other)
+	g.show_car(OTHER)
 	await cap.wait_seconds(1.6)
 	g.orbit.touch()
 	await cap.shot("desktop_other_car")
