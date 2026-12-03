@@ -123,10 +123,10 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 ## Waterfront floodlights: one cool-white spot above each container stack and gantry crane base, aimed at it.
 ## No distance fade: the stacks sit 100 to 300 m from the promenade, past the normal fade.
 @export var parked_car_count: int = 80  ## Arden Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
-const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
-## Low preset: the 7k-triangle LOD0 ends at 14 m and the 2.5k LOD1 at 45 m, the last car still at 150 m. Bogaz Low drew
+const PARKED_LOD_END_M: Array[float] = [25.0, 70.0, 150.0]  ## LOD0 to 25 m, LOD1 to 70 m, LOD2 to 150 m (from the cell centre; 35/90 put 48k primitives of parked cars in the Bogaz High race start, draw_breakdown 2026-12-02)
+## Low preset: the 7k-triangle LOD0 ends at 14 m and the 2.5k LOD1 at 40 m, the last car at 120 m. Bogaz Low drew
 ## 37.7k primitives of parked cars 10 s after GO and 50k at the start (draw_breakdown 2026-12-02), mostly LOD0 cars.
-const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 45.0, 150.0]
+const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bogaz Low chase at 231-243k primitives (budget 230k), gpu_verify 20261202_091133
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
@@ -1674,6 +1674,7 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		lights.append({"type": String(d["type"]), "pos": p, "range": rng, "src": d})
 	lights.append_array(_wall_wash_lights(inst))
 	lights.append_array(_floodlights(inst))
+	lights = _lit_at_hour(lights)
 	_split_over_budget(lights)
 	var vols: Dictionary = _budget_volumes()
 	light_volumes = vols["aabbs"]
@@ -1731,6 +1732,22 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		light.distance_fade_length = light_fade_length_m
 		_lighting.add_child(light)
 		stats["lights"] = int(stats["lights"]) + 1
+
+
+## The lights this hour switches on (TimeOfDay.apply_lights hides lamps by day and the sign fills at a 0 fill scale).
+## Unlit lights neither split meshes for the 8-lights-per-mesh budget nor take budget slots: by day the lamp splits of
+## the sidewalks and kerbs were draws for lights that never shine.
+func _lit_at_hour(lights: Array) -> Array:
+	var tod: TimeOfDay = TimeOfDay.preset(time_of_day, weather)
+	var out: Array = []
+	for l: Dictionary in lights:
+		var nm: String = String((l["src"] as Dictionary).get("source", "")) + "_"
+		if not tod.lamps_on and TimeOfDay._has_prefix(nm, TimeOfDay.LAMP_PREFIXES):
+			continue
+		if tod.sign_light_scale <= 0.001 and TimeOfDay._has_prefix(nm, TimeOfDay.SIGN_FILL_PREFIXES):
+			continue
+		out.append(l)
+	return out
 
 
 ## Baked lamp pools for the presets without the planar road mirror (Low, Medium): the night road under a lamp that lost its spot

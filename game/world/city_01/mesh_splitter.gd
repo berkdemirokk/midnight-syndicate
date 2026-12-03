@@ -10,6 +10,8 @@ extends RefCounted
 const MIN_CELL_M: float = 2.0  ## a cell whose triangle centroids span less than this on every axis is not cut further
 const MAX_DEPTH: int = 10
 
+static var merge_neighbours: bool = true  ## off: every halving cut stays a piece (before/after measurement)
+
 
 ## Returns the number of pieces created (0 = left alone: under budget, not triangles, or nothing to cut).
 static func split(mi: MeshInstance3D, lights: Array, min_excess: int = 0) -> int:
@@ -22,7 +24,7 @@ static func split(mi: MeshInstance3D, lights: Array, min_excess: int = 0) -> int
 	var all: PackedInt32Array = PackedInt32Array()
 	for t: int in (ctx["cent"] as PackedVector3Array).size():
 		all.append(t)
-	var cells: Array = _cells(all, ctx, mi.global_transform, lights, 0)
+	var cells: Array = _merge_cells(_cells(all, ctx, mi.global_transform, lights, 0), ctx, mi.global_transform, lights)
 	if cells.size() < 2:
 		return 0
 	var pieces: Array[MeshInstance3D] = []
@@ -113,6 +115,45 @@ static func _cells(ids: PackedInt32Array, ctx: Dictionary, xf: Transform3D, ligh
 	var out: Array = _cells(a, ctx, xf, lights, depth + 1)
 	out.append_array(_cells(b, ctx, xf, lights, depth + 1))
 	return out
+
+
+## The halving cuts every cell on its own, so neighbours (list order follows the cuts) often fit under the limit
+## together: each run of neighbours whose joint box is still under the limit becomes one piece (one draw per material
+## instead of one per half; Bogaz sidewalks were 69 draws at the start on Low).
+static func _merge_cells(cells: Array, ctx: Dictionary, xf: Transform3D, lights: Array) -> Array:
+	if not merge_neighbours:
+		return cells
+	var out: Array = []
+	var acc: PackedInt32Array = PackedInt32Array()
+	var acc_box: AABB
+	for c: PackedInt32Array in cells:
+		var box: AABB = _box(c, ctx)
+		if acc.is_empty():
+			acc = c
+			acc_box = box
+			continue
+		var joint: AABB = acc_box.merge(box)
+		if _over(xf * joint, lights):
+			out.append(acc)
+			acc = c
+			acc_box = box
+		else:
+			acc.append_array(c)
+			acc_box = joint
+	if not acc.is_empty():
+		out.append(acc)
+	return out
+
+
+static func _box(ids: PackedInt32Array, ctx: Dictionary) -> AABB:
+	var tmin: PackedVector3Array = ctx["tmin"]
+	var tmax: PackedVector3Array = ctx["tmax"]
+	var lo: Vector3 = Vector3(INF, INF, INF)
+	var hi: Vector3 = Vector3(-INF, -INF, -INF)
+	for t: int in ids:
+		lo = lo.min(tmin[t])
+		hi = hi.max(tmax[t])
+	return AABB(lo, hi - lo)
 
 
 static func _make_piece(src: MeshInstance3D, mesh: Mesh, ctx: Dictionary, ids: PackedInt32Array) -> MeshInstance3D:

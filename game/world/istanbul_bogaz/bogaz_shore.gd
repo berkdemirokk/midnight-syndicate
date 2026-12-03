@@ -316,7 +316,7 @@ func _gable_mesh() -> Mesh:
 func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void:
 	var cones: Array = []
 	var blobs: Array = []
-	var tries: int = 5200 if not _low else 2200
+	var tries: int = 5200 if not _low else 1300  # Low: 2200 put Bogaz Low over 230k primitives (gpu_verify 20261202_093615); about 330 crowns, 650 m+ away
 	for i: int in tries:
 		var x: float = rng.randf_range(X0 + 18.0, X0 + (X1 - X0) * 0.95)
 		var z: float = rng.randf_range(-Z_HALF, Z_HALF)
@@ -355,7 +355,7 @@ func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var seg: int = 7
-	var rings: int = 3 if not _low else 2  # Low: 21 instead of 35 triangles a crown, 650 m+ away (568 crowns)
+	var rings: int = 2  # 21 instead of 35 triangles a crown, 650 m+ away (High 1249 crowns: 43.7k -> 26.2k primitives, a crown is a few pixels there)
 	for r: int in rings:
 		var p0: float = PI * 0.5 * float(r) / float(rings)
 		var p1: float = PI * 0.5 * float(r + 1) / float(rings)

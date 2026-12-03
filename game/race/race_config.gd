@@ -25,12 +25,12 @@ extends Resource
 @export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.4  ## wet road mirror size, High preset
 @export_range(0.5, 16.0, 0.1) var reflection_mesh_lod_threshold_high: float = 8.0 ## mirror mesh LOD error in pixels, High preset (Bogaz night: 25k primitives fewer than 1 px, no visible change in the blurred reflection)
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_m: float = 60.0 ## mirror far clip, High preset (100 m put the replay orbit at 470k primitives)
-@export_range(5.0, 60.0, 0.5) var rival_lod1_start_m: float = 6.0 ## rival cars drop from LOD0 to LOD1 here (18 m put 513k primitives in the replay orbit) (the player keeps CarLod's default)
-@export_range(10.0, 120.0, 0.5) var rival_lod2_start_m: float = 20.0 ## rivals drop to LOD2 here (CarLod default 70): 28k -> 7k triangles each; 35 m kept three grid rivals on LOD1 at the race start (High launch peaks 477-735k, gpu_verify 20261202_001304)
+@export_range(5.0, 60.0, 0.5) var rival_lod1_start_m: float = 6.0 ## rival cars drop from LOD0 to LOD1 here (18 m put 513k primitives in the replay orbit; 3 m saved 60-80k at the Galata/Yildirim High launch but a rival 5 m beside the camera showed LOD1's faceted paint and flat wheels, 2026-12-02) (the player keeps CarLod's default)
+@export_range(10.0, 120.0, 0.5) var rival_lod2_start_m: float = 13.0 ## rivals drop to LOD2 here (CarLod default 70): 28k -> 7k triangles each; 35 m kept three grid rivals on LOD1 at the race start (High launch peaks 477-735k, gpu_verify 20261202_001304); 20 m kept the Bogaz grid rivals at 13.7 m and 21.9 m on LOD1 (Bogaz High launch 526k, gpu_verify 20261202_082731)
 ## Low preset only: rivals switch earlier (LOD1 is 14 draws per car, LOD2 8), the Low budget is 250 draws.
 ## Rivals never draw LOD0 on Low (CarLod.min_lod = 1), so rival_lod1_start_low_m only ends the hidden LOD0 range.
 @export_range(3.0, 60.0, 0.5) var rival_lod1_start_low_m: float = 6.0
-@export_range(5.0, 120.0, 0.5) var rival_lod2_start_low_m: float = 12.0 ## 16 m kept the grid rival 12.8 m ahead on LOD1 (24k) and city Low at 240k primitives
+@export_range(5.0, 120.0, 0.5) var rival_lod2_start_low_m: float = 9.0 ## 16 m kept the grid rival 12.8 m ahead on LOD1 (24k) and city Low at 240k primitives; 12 m: a rival crossing it ahead put Bogaz Low chase peaks at 243-244k (gpu_verify 20261202_091133 and 093615)
 @export_range(0.1, 1.0, 0.01) var reflection_fraction_medium: float = 0.2  ## unused: Medium has no mirror since 2026-11-24 (draw-call budget); kept for a future Medium+ preset
 @export_range(0.0, 4.0, 0.01) var car_fill_energy: float = 1.0 ## fill light on the car layer only, see RaceScene.CAR_FILL_LAYER
 @export var car_fill_color: Color = Color(0.82, 0.9, 1.0)
