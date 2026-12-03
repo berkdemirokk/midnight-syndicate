@@ -119,6 +119,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var track_name: String = ""  ## shown on the HUD lap strip; empty = the generic HUD name
 @export var sky_glow_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## horizon light-pollution colour of the night sky; alpha 0 keeps the shader default (warm sodium)
 @export var sky_mid_colour: Color = Color(0.0, 0.0, 0.0, 0.0)  ## sky colour above the glow; alpha 0 keeps the shader default
+@export var night_sky: Dictionary = {}  ## extra night_sky.gdshader uniforms for this track (zenith_colour, sky_saturation, glow_height...)
 @export_range(0.0, 1.0) var moon_energy: float = 0.25  ## weak cool directional fill for far facades and roofs, no shadows
 @export var moon_color: Color = Color("#8FA8D8")
 ## Waterfront warehouse wall wash: warm low-energy spots over the road, aimed at the land-side facades.
@@ -1993,6 +1994,8 @@ func _build_environment() -> void:
 		sky_mat.set_shader_parameter("glow_colour", sky_glow_colour)
 	if sky_mid_colour.a > 0.0:
 		sky_mat.set_shader_parameter("mid_colour", sky_mid_colour)
+	for k: String in night_sky:
+		sky_mat.set_shader_parameter(k, night_sky[k])
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_64

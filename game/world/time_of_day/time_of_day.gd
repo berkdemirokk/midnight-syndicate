@@ -134,6 +134,12 @@ var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their
 var road_specular: float = 0.75  ## asphalt specular, a share of the stock 0.5. Set per hour on its own: std_specular is a wall value and left the dry road with none. Night 0.75: at 1 stacked lamp highlights read as a white glass sheet
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
+## Wet-road planar mirror (wet_asphalt reflection_strength, damp_reflectivity, reflection_smear), absolute per hour.
+## Night keeps the 5beffe7b (2026-11-29) values: the 1.8 / 0.42 / 0.007 of round 3 dulled the Bosphorus night road
+## (evidence/golden/pairs/tod_tracks_bogaz_night_high.jpg). Day and sunset keep the round-3 values.
+var road_reflection: float = 2.4
+var road_damp_reflect: float = 0.55
+var road_reflection_smear: float = 0.012
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -281,6 +287,9 @@ func _make_day() -> void:
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
 	road_sheen = 0.0
+	road_reflection = 1.8
+	road_damp_reflect = 0.42
+	road_reflection_smear = 0.007
 	wall_wet = 0.1
 	road_mirror = false
 	rain = false
@@ -352,6 +361,9 @@ func _make_sunset() -> void:
 	road_puddles = 0.1
 	impostor_lift = 0.2
 	road_sheen = 0.0
+	road_reflection = 1.8
+	road_damp_reflect = 0.42
+	road_reflection_smear = 0.007
 	road_normal = 0.1  # the normal ripple is not scaled by wetness: it rippled the whole road under a low sun
 	wall_wet = 0.3
 	road_mirror = false  # the planar mirror turned the whole road into a pink sky channel and broke the primitive budget
@@ -599,6 +611,9 @@ func tune_material(m: Material) -> void:
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
 				sm.set_shader_parameter("albedo_scale", road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
+				sm.set_shader_parameter("reflection_strength", road_reflection)
+				sm.set_shader_parameter("damp_reflectivity", road_damp_reflect)
+				sm.set_shader_parameter("reflection_smear", road_reflection_smear)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
 				_scale_param(sm, "wetness", road_wetness)
