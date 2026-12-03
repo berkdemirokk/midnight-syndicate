@@ -247,16 +247,56 @@ func test_shipped_scenes_do_not_reference_excluded_folders() -> void:
 
 
 func test_impostor_atlases_are_vram_compressed_and_capped() -> void:
-	# Lossless 1024^2 impostors decoded to ~4.2 MB each in VRAM (Dolapdere 26 of them, ~110 MB); they are far LOD2 only.
-	var dir: String = "res://assets/world/kits/buildings/textures/"
+	# Every impostor atlas under kits/ (buildings, Istanbul, trees) is VRAM compressed with mipmaps.
+	# The size limit may not exceed the source size or 1024 px: lossless 1024^2 atlases were the memory problem,
+	# but a 512 px cap blurred the painted 1024 px facades (f1a2deda), so those keep full size.
+	# kits/barcelona/textures is left out: its impostor_bld_bcn_* files are unused copies (MaterialLibrary._impostor
+	# reads kits/buildings/textures only), and compressing them would only add about 3 MB to every package.
+	var stack: PackedStringArray = ["res://assets/world/kits/"]
 	var n: int = 0
-	for f: String in DirAccess.get_files_at(dir):
-		if not (f.begins_with("impostor_") and f.ends_with(".png.import")):
-			continue
-		var txt: String = FileAccess.get_file_as_string(dir + f)
-		n += 1
-		check(txt.contains("compress/mode=2") and txt.contains("process/size_limit=512") and txt.contains("mipmaps/generate=true"), "%s: VRAM compressed, 512 px cap, mipmaps" % f)
+	var n_painted: int = 0
+	while not stack.is_empty():
+		var dir: String = stack[stack.size() - 1]
+		stack.remove_at(stack.size() - 1)
+		for sub: String in DirAccess.get_directories_at(dir):
+			if not sub.begins_with(".") and not (dir + sub).ends_with("kits/barcelona/textures"):
+				stack.append(dir + sub + "/")
+		for f: String in DirAccess.get_files_at(dir):
+			if not (f.begins_with("impostor_") and f.ends_with(".png.import")):
+				continue
+			var txt: String = FileAccess.get_file_as_string(dir + f)
+			var src: PackedByteArray = FileAccess.get_file_as_bytes(dir + f.trim_suffix(".import"))
+			var src_px: int = 0  # longer edge (process/size_limit applies to it); 0 = unreadable source, which fails
+			if src.size() >= 24:  # PNG IHDR width and height, big-endian at bytes 16 and 20
+				src_px = maxi((src[16] << 24) | (src[17] << 16) | (src[18] << 8) | src[19], (src[20] << 24) | (src[21] << 16) | (src[22] << 8) | src[23])
+			var limit: int = int(_import_param(txt, "process/size_limit"))
+			var limit_ok: bool = src_px > 0 and ((limit == 0 and src_px <= 1024) or (limit > 0 and limit <= mini(src_px, 1024)))
+			n += 1
+			check(_import_param(txt, "compress/mode") == "2" and _import_param(txt, "mipmaps/generate") == "true" and limit_ok,
+				"%s: VRAM compressed, mipmaps, size limit %d within source %d px (cap 1024)" % [dir + f, limit, src_px])
+			# The upper bound alone would accept the 512 px cap again: a 1024 px source must import at 1024 px.
+			if src_px >= 1024:
+				n_painted += 1
+				check(limit == 1024 or (limit == 0 and src_px == 1024), "%s: %d px source imports at 1024 px (size limit %d)" % [dir + f, src_px, limit])
 	check(n > 100, "impostor atlases found: %d" % n)
+	check(n_painted >= 86, "painted 1024 px atlases found: %d" % n_painted)
+
+
+func test_limestone_backdrop_textures_are_vram_compressed_with_mipmaps() -> void:
+	# The Garraf massif (af2cdab3) is sampled at hundreds of metres: without mipmaps it aliases and keeps lossless copies.
+	var dir: String = "res://assets/textures/cc0/marble_cliff_01/"
+	for f: String in ["basecolor.jpg.import", "normal.jpg.import", "roughness.jpg.import"]:
+		var txt: String = FileAccess.get_file_as_string(dir + f)
+		check(_import_param(txt, "compress/mode") == "2" and _import_param(txt, "mipmaps/generate") == "true", "%s: VRAM compressed with mipmaps" % f)
+	check(_import_param(FileAccess.get_file_as_string(dir + "normal.jpg.import"), "compress/normal_map") == "1", "normal.jpg is compressed as a normal map")
+
+
+## Value of one `key=value` line in a .import file, or "" when the key is absent.
+func _import_param(txt: String, key: String) -> String:
+	for line: String in txt.split("\n"):
+		if line.begins_with(key + "="):
+			return line.substr(key.length() + 1)
+	return ""
 
 
 func test_road_ao_maps_are_single_channel() -> void:
