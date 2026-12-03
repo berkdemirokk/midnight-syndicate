@@ -1,0 +1,4 @@
+{"resolution": "1280x720", "jobs": [
+ {"name": "garage_low", "scenario": "garage_premium", "args": "--preset=low"},
+ {"name": "bogaz_low_night", "scenario": "tod_tracks", "args": "--preset=low --only=bogaz:night"}
+]}
