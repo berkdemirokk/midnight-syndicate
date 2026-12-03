@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "upgrades_tab",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 256,
+    "draw_calls_min": 256,
+    "driver": "vulkan",
+    "fps": 1.292,
+    "frame_ms_avg": 773.872,
+    "frame_ms_p95": 843.037,
+    "frame_ms_p99": 916.32,
+    "frames": 60,
+    "objects": 716,
+    "os": "Linux",
+    "primitives": 198213,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 472.079,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/garage/upgrades_tab.png",
+  "preset": "high",
+  "scenario": "garage"
+}
