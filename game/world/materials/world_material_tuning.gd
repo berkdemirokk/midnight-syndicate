@@ -7,7 +7,7 @@ extends Resource
 ## Metres per texture repeat for CC0 sets that carry no uv_tile_m of their own.
 @export_range(0.5, 20.0) var texture_tile_m: float = 4.0
 ## Asphalt tile size and the wet-road parameters passed to shaders/wet_asphalt.gdshader.
-@export_range(0.5, 20.0) var asphalt_tile_m: float = 3.0  ## asphalt_02 scan is 3.0 m wide
+@export_range(0.5, 20.0) var asphalt_tile_m: float = 4.0  ## asphalt_02 scan is 3.0 m wide, laid at 4 m as at 5beffe7b: 3 m made a finer grain that read flat and repeated sooner (golden pairs 2026-12-03); wet_asphalt breaks the tiling
 @export_range(0.0, 1.0) var asphalt_puddle_level: float = 0.6
 @export_range(0.0, 1.0) var asphalt_rain: float = 0.2
 ## Multiplies every JSON emission energy for neon, lamp and bulb materials (glow strength).

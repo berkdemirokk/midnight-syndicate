@@ -58,6 +58,9 @@ uniform float ao_strength : hint_range(0.0, 1.0) = 0.8;
 // Share of the normal map and grain tilt kept. TimeOfDay lowers it at sunset: the 6 degree sun glints on every
 // tilted texel and a dry road read as a rippled orange water sheet (CITY_TOD_AUDIT.md).
 uniform float normal_strength : hint_range(0.0, 1.0) = 1.0;
+// Linear contrast of the scan around its mean (0.10), set per hour by TimeOfDay.road_scan_contrast. 1 = the scan as it is.
+// By day the cleaned asphalt_02 read as flat grey concrete (golden pairs vs 5beffe7b); night keeps 1.
+uniform float scan_contrast : hint_range(0.0, 3.0) = 1.0;
 
 // Cheap stand-in for the planar mirror (Low preset, night): a cool dusk-sky sheen in patches, strongest at grazing angles.
 // No light, no texture read: the Low road reads as wet asphalt instead of black. 0 = off. Set by TimeOfDay.road_sheen.
@@ -116,6 +119,14 @@ void fragment() {
 
 	// Daylight detail in world metres, so it never tiles visibly.
 	vec2 wp = world_pos.xz;
+	// Anti-tiling: a second read of the scan, turned 37 degrees, scaled and shifted, blended in in 6.5 m world patches, so
+	// the tile does not print the same grain grid down the whole road. Albedo and roughness only (the normal would need
+	// its xy turned back too).
+	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.79 + vec2(0.31, 0.67);
+	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0));
+	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
+	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
+	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast), vec3(0.0));
 	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
 	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
 	float px = length(fwidth(wp));
