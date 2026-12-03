@@ -84,7 +84,8 @@ var _probe := SphereShape3D.new()  ## trunk-and-crown-base clearance probe, radi
 ## Leaf tint per species (multiplies the atlas). Judas: muted blossom, the raw magenta glowed under the lamps. Cypress: its needles are painted almost black.
 ## Daylight tint of the photo cards (tree_photo.gdshader, ignored at night). Judas: the blossom photo is saturated magenta
 ## and, lit by the day sun plus its own sky fill, read as neon pink against the Bogaz frame (gpu_verify 20261202_075736).
-const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.66, 0.92, 0.72)}  ## pulls red and blue toward green: less saturated, not darker
+## 0.66/0.92/0.72 (sRGB, so about x0.4 on red in linear) turned the spring pink into dark muddy purple (gpu_verify 20261203_191912).
+const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.9, 0.97, 0.92)}  ## a light pull toward green: a little less neon, still pink
 const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.6, 0.76, 0.5)}
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Removes the cracks from a seamless asphalt scan (basecolor.jpg, normal.jpg, roughness.jpg in one folder).
+"""Removes the through-tile crack from a seamless asphalt scan (basecolor.jpg, normal.jpg, roughness.jpg in one folder).
 
 Why: the road shader tiles the scan every 3 m in world space. A crack that runs the whole height of the tile (Poly
 Haven asphalt_02 has one, plus a thinner network) prints as a straight dark line every 3 m along the road, on every
@@ -20,6 +20,9 @@ SHIFTS = [(380, 0), (-420, 310), (700, -260), (0, 640), (-760, -520), (1000, 420
 BLUR_FINE, BLUR_BG = 2.0, 48.0
 DARK = 0.80  # a crack: this share of the surrounding tone or darker, after the fine blur
 GROW, FEATHER = 25, 7.0
+# Only a crack that runs through the tile repeats as a straight line; the thin branching network is kept, it is the
+# road's detail (removing all of it left a flat plastic sheet, gpu_verify 20261203_191912).
+THROUGH, BAND = 0.5, 60  # a column/row this share cracked or more, widened by this many px
 
 
 def blur(a, r):
@@ -48,7 +51,10 @@ def crack_mask(base):
     # a crack is a connected line, a dark stone is a dot: keep seeds that have many seeds around them
     dense = blur(seed, 6.0)
     seed = ((seed > 0) & (dense > 0.16)).astype(np.float32)
-    return grow(seed, GROW)
+    hard = grow(seed, GROW)
+    cols = grow((hard.mean(axis=0) > THROUGH).astype(np.float32)[None, :], 2 * BAND + 1)[0]
+    rows = grow((hard.mean(axis=1) > THROUGH).astype(np.float32)[:, None], 2 * BAND + 1)[:, 0]
+    return hard * np.maximum(cols[None, :], rows[:, None])
 
 
 def patch(img, hard):

@@ -43,10 +43,12 @@ const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_lig
 ##    0.6 sRGB tint (no planar mirror on Low: the sodium-lit road read as a flat orange-brown sheet) and doubles the sheen.
 const ROAD_TONE: Dictionary = {
 	"day": {
-		"high_medium": {"default": 0.75, "istanbul_bogaz": 0.8, "istanbul_taksim": 0.6, "istanbul_maslak": 0.75},
-		# Low by day x1.25 after the Bogaz A/B of 2026-12-03 (evidence/cloud_lavapipe/asphalt_2026-12-03): at 0.6 the road
-		# read too dark and the white arrows glared; 0.75 is mid grey asphalt with readable, not shouting, markings.
-		"low": {"default": 0.75, "istanbul_taksim": 0.625, "istanbul_dolapdere": 0.8, "istanbul_yildirim": 0.8},
+		# Up to the real-asphalt cap (albedo 0.12) with the day specular back at 0.3: the 0.75 row read dark (Bogaz luma 97 -> 61, gpu_verify
+		# 20261203_202149).
+		"high_medium": {"default": 1.05, "istanbul_bogaz": 1.05, "istanbul_taksim": 0.85, "istanbul_maslak": 1.05},
+		# 0.75 (x1.25, picked on a lavapipe Bogaz frame) washed every Low day road to pale concrete on the RTX frames
+		# (gpu_verify 20261203_191912, Yildirim luma 62 -> 97): back to the first table.
+		"low": {"default": 0.6, "istanbul_taksim": 0.5, "istanbul_dolapdere": 0.65, "istanbul_yildirim": 0.65},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
 	"night": {"high_medium": {"default": 1.0}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
@@ -61,8 +63,10 @@ const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
 ## Bogaz day: the open sea front took the shared street-canyon haze and exposure and read washed out (gpu_verify 20261202_075736).
 ## Taksim day: the deep avenue left the facades and road in flat shade; a higher sun and more sky fill open it up.
 const TRACK_HOURS: Dictionary = {
-	"istanbul_bogaz": {"day": {"exposure": 0.94, "fog_density": 0.3, "fog_aerial": 0.35, "grade_contrast": 1.16, "grade_saturation": 1.0,
-		"sky": {"zenith_colour": Color(0.05, 0.21, 0.62), "horizon_colour": Color(0.52, 0.67, 0.86), "haze_amount": 0.3, "cloud_cover": 0.3}}},
+	# Halfway back from 0.94 / fog 0.3 / zenith 0.05,0.21,0.62 / clouds 0.3: that grade made the frame dark and dull with a
+	# heavy blue sky and almost no clouds (gpu_verify 20261203_191912).
+	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05,
+		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
 	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45}},
 	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
 }
@@ -271,9 +275,9 @@ func _make_day() -> void:
 	lamps_on = false
 	sign_light_scale = 0.0
 	impostor_lift = 0.0
-	# Was 0.3 (the wall value): F0 0.0036 gave the grain and the roughness map nothing to show on a dark road. The 0.3 came
-	# from a road that mirrored the blue sky and facades, so check the far road for a blue cast when this is retuned.
-	road_specular = 0.75
+	# 0.75 mirrored the blue sky over the whole dry road: a blue-violet, rippled plastic sheet that hid the scan (gpu_verify
+	# 20261203_191912, Taksim road 22,23,32 -> 44,43,59). 0.3 is the value those frames were good at.
+	road_specular = 0.3
 	road_wetness = 0.0  # dry by day: 0.12 kept a damp sky sheen on the whole road
 	road_puddles = 0.0
 	road_sheen = 0.0

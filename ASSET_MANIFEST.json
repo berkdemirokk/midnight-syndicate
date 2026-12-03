@@ -25,11 +25,11 @@
         ]
       },
       "material_count": 1,
-      "bytes": 10553250,
-      "sha256": "293821bac55af4a686634897eb1e284bb3424dd66374b9a0fcdac1eab7fb5805",
+      "bytes": 10728051,
+      "sha256": "a0ae6b2a87a72937cb518ff49458fe56b539b9a4b741f8ae9d6f05e8eb942115",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "M_Asphalt_Main: main road carriageway, fine dark asphalt. Pinned in tools/cc0_assets.json. Modified: cracks removed with tools/texture_remove_cracks.py (they printed a line every tile on the road)."
+      "notes": "M_Asphalt_Main: main road carriageway, fine dark asphalt. Pinned in tools/cc0_assets.json. Modified: the through-tile crack removed with tools/texture_remove_cracks.py (it printed a line every tile on the road); the thin crack network is kept."
     },
     {
       "id": "asphalt_04",
@@ -19922,8 +19922,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 350833,
-      "sha256": "2c2b77b62412de58d7b427c4952f3b0e1be066991873098c098cc1b804d99487",
+      "bytes": 328806,
+      "sha256": "7212f7c444f48892139587cb3ec2d116210e637deb854d366e48b8bf5a850816",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py (bld_ns_l1 landmark replaces the bld_ns_b1 at s 435 on the right, with its three attached props removed)"
@@ -20459,8 +20459,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 228054,
-      "sha256": "1c4a076f80c0850c623592d8387847a02d7e61e4aa9fdb3fdc5431517d3ad808",
+      "bytes": 226737,
+      "sha256": "d542acf6f3ff92bea8091c593d3641e32150ba48c728dc4c5cb95066234c9101",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"
@@ -20566,8 +20566,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 339440,
-      "sha256": "e2c9bef8bd63980ddbe119bf57e8f679fab77a5fd1ee89cfd9b10c4a77eeca9a",
+      "bytes": 333672,
+      "sha256": "4c7e2d72a5d0f2f26526eed9ccd454a2aa97715671158e6207e3dbdd5cadaf51",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"

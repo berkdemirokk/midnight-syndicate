@@ -164,7 +164,7 @@ def cmd_register_all(cfg):
         used = a.get("material", "environment light (HDRI)")
         notes = "%s: %s. Pinned in tools/cc0_assets.json." % (used, a["use"])
         if a.get("post") == "remove_cracks":
-            notes += " Modified: cracks removed with tools/texture_remove_cracks.py (they printed a line every tile on the road)."
+            notes += " Modified: the through-tile crack removed with tools/texture_remove_cracks.py (it printed a line every tile on the road); the thin crack network is kept."
         cmd = [sys.executable, os.path.join(HERE, "asset_factory.py"), "register",
                "--id", a["id"], "--kind", "hdri" if a["kind"] == "hdri" else "texture",
                "--path", rel, "--source", "cc0:polyhaven",

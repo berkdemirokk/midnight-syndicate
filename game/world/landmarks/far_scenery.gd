@@ -16,10 +16,12 @@ const MOSQUE_SCALE: float = 2.4  ## the hall is 20 m wide: a 48 m hall with mina
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
 ## Mosque colours per kit surface: [day, night] (unshaded). Night is floodlit gold, windows warm. The night stone was
 ## 0.42, 0.26, 0.12: a dim brown shape beside the dark bridge; the owner's target frame has a bright golden mosque.
+## Stone 0.92 with dome 0.62 and glass 1.0 read as one flat cream cut-out (gpu_verify 20261203_191912): the dome stays
+## darker than the walls and the windows brighter, so the hall keeps its form.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.92, 0.64, 0.3)],
-	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.62, 0.43, 0.2)],
-	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.0, 0.72, 0.32)],
+	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.6, 0.4, 0.18)],
+	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.28, 0.19, 0.09)],
+	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.0, 0.8, 0.42)],
 	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
 	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.25, 0.19, 0.12)]}
