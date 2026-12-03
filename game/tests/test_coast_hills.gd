@@ -112,3 +112,10 @@ func test_hills_material_reads_vertex_colour() -> void:
 	var mat: BaseMaterial3D = ms[0].mesh.surface_get_material(0) as BaseMaterial3D
 	check(mat != null and mat.vertex_color_use_as_albedo and mat.normal_enabled, "limestone: scrub tint from vertex colour, normal map on")
 	root.free()
+
+
+func test_coast_scenery_stays_out_of_the_road_mirror() -> void:
+	check(RaceScene.MIRROR_SKIP_ROOTS.has("Marina") and RaceScene.MIRROR_SKIP_ROOTS.has("CoastHills"), "marina and massif skip the planar mirror pass")
+	for path: String in ["res://world/barcelona_sitges/barcelona_sitges.tscn", "res://world/barcelona_garraf/barcelona_garraf.tscn"]:
+		var txt: String = FileAccess.get_file_as_string(path)
+		check(txt.contains('name="Marina"') or txt.contains('name="CoastHills"'), "%s names its coast node as the mirror skip list expects" % path)
