@@ -102,6 +102,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export_range(0.0, 8.0) var string_light_energy_scale: float = 3.0  ## market string lights: warm dapple on the street under them
 @export var lamp_spot_angle_deg: float = 55.0  ## wide cone for street lamp heads
 @export var lamp_pool_radius_m: float = 10.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
+const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
 @export var light_fade_begin_m: float = 70.0
@@ -1873,7 +1874,9 @@ func _build_lamp_pools(raw: Array) -> void:
 		plane.size = Vector2.ONE * lamp_pool_radius_m * 2.0
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
-		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else Color(0.78, 0.76, 0.74))
+		# cool set: a dim blue wet-asphalt tint; the old neutral 0.78/0.76/0.74 laid a flat grey sheet over the Low City and
+		# Maslak night lanes (fx/restore2-night 2026-12-04)
+		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else LAMP_POOL_COOL_TINT)
 		sm.set_shader_parameter("strength", lamp_pool_strength)
 		sm.set_shader_parameter("radius_m", lamp_pool_radius_m)
 		var mmi := MultiMeshInstance3D.new()
