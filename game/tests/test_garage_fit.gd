@@ -60,7 +60,9 @@ func test_measured_fit_frames_the_car_in_the_free_rect() -> void:
 			var air: float = free.size.x * 0.03
 			var at_limit: bool = float(g.orbit.preset_pose(view)["dist"]) >= g.orbit.max_dist - 0.001
 			check(r.position.x >= free.position.x - air and r.end.x <= free.end.x + air and r.position.y >= free.position.y - air and r.end.y <= free.end.y + air, "%s %s: car %s stays in the free rect %s" % [size, view, r, free])
-			check(at_limit or r.size.x >= free.size.x * 0.9 or r.size.y >= free.size.y * 0.9, "%s %s: car %s fills the free rect %s" % [size, view, r, free])
+			var fill: float = g.fit_fill(view)  # the front view is framed smaller on purpose (garage.gd FIT_FILL)
+			check(at_limit or r.size.x >= free.size.x * fill * 0.9 or r.size.y >= free.size.y * fill * 0.9, "%s %s: car %s fills %.2f of the free rect %s" % [size, view, r, fill, free])
+			check(r.size.x <= free.size.x * fill * 1.03 and r.size.y <= free.size.y * fill * 1.03, "%s %s: car %s is larger than %.2f of the free rect %s" % [size, view, r, fill, free])
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)

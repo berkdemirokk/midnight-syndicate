@@ -223,6 +223,7 @@ static func _ceiling(parent: Node3D) -> void:
 		var z: float = -1.6 if i < 2 else 1.6
 		var p: MeshInstance3D = SHOWROOM_SET.softbox(Vector3(x, ROOM_H - 0.02, z), Vector2(2.8, 2.6), Vector3.DOWN, PANEL_COLOUR, 2.2)
 		p.name = "CeilingPanel%d" % i
+		p.layers = SHOWROOM_SET.NO_PROBE_LAYER_BIT  # in the room and the floor mirror; the paint mirrors the garage's soft ceiling strips instead
 		parent.add_child(p)
 	# large rectangular light panels in a grid down the view axis (behind the car), each in a thin steel frame
 	var u := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))  ## along the view
@@ -236,7 +237,7 @@ static func _ceiling(parent: Node3D) -> void:
 			var basis := Basis(Vector3.UP, SIGN_ANGLE)
 			_append_box(glow, Vector3(c.x, ROOM_H - 0.04, c.z), Vector3(2.1, 0.04, 2.5), basis)
 			_append_box(steel, Vector3(c.x, ROOM_H - 0.07, c.z), Vector3(2.3, 0.08, 2.7), basis)
-	_commit(parent, "LightGrid", glow, _unshaded(Color(2.2, 2.15, 2.0)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
+	_commit(parent, "LightGrid", glow, _unshaded(Color(2.2, 2.15, 2.0)), SHOWROOM_SET.NO_PROBE_LAYER_BIT)  # its hard-edged boxes drew clipped white patches on the hood through the probe
 	_commit(parent, "LightGridFrames", steel, _steel_material(), 1)
 
 
@@ -407,6 +408,7 @@ static func _spot_lights(parent: Node3D) -> void:
 		sp.name = "PanelSpot%s" % ("L" if sgn < 0.0 else "R")
 		sp.light_color = Color(1.0, 0.96, 0.9)
 		sp.light_energy = 3.5
+		sp.light_specular = 0.0  # diffuse only: its glint ran as a white streak along the hood stripe and over every panel ripple (front view)
 		sp.spot_range = 12.0
 		sp.spot_angle = 32.0
 		sp.shadow_enabled = false
@@ -427,6 +429,7 @@ static func _spot_lights(parent: Node3D) -> void:
 	rim.name = "RimBack"
 	rim.light_color = Color(0.92, 0.95, 1.0)
 	rim.light_energy = 4.0
+	rim.light_specular = 0.0  # the edge it draws is its diffuse; the glint was a second hot spot on the roof and deck
 	rim.spot_range = 9.0  # rim only: it stops before the floor in front of the car
 	rim.spot_angle = 30.0
 	rim.shadow_enabled = false

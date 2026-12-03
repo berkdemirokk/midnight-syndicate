@@ -77,29 +77,105 @@ func test_scene_instantiates() -> void:
 	_restore(old)
 
 
-## The paint mirrors the workshop panorama (a second pass on M_Paint), on every car put on the turntable, and not on
-## the Low preset.
-func test_paint_mirrors_the_workshop_except_on_low() -> void:
+## The garage paint has no studio-photo pass (2026-12-03): its small hot softbox shapes wobbled over the panels and the
+## probe now carries the gloss. Holds on every preset and after switching car.
+func test_paint_has_no_studio_photo_pass() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var prev: String = Settings.get_preset_id()
+	var ids: Array[String] = CarCatalog.available_ids()
+	for preset: String in ["high", "medium", "low"]:
+		Settings.set_preset(preset)
+		var g: Variant = _spawn_garage()
+		await frames(3)
+		var paint: StandardMaterial3D = _mat_named(g.get("car"), "M_Paint")
+		check(paint != null and paint.next_pass == null, "paint carries a second pass on %s" % preset)
+		g.show_car(ids[ids.size() - 1])  # another car through the same path as the arrows
+		await frames(2)
+		paint = _mat_named(g.get("car"), "M_Paint")
+		check(paint != null and paint.next_pass == null, "paint carries a second pass after switching car on %s" % preset)
+		await cleanup([g])
+	Settings.set_preset(prev)
+	_restore(old)
+
+
+## The garage keeps the studio's glow: the race presets (on at every preset, up to 0.8) hazed the roof line on High
+## and paid a full-screen pass on Low and the phone.
+func test_glow_is_the_studios() -> void:
 	var old: Dictionary = _open_temp_profile()
 	var prev: String = Settings.get_preset_id()
 	Settings.set_preset("high")
 	var g: Variant = _spawn_garage()
 	await frames(3)
-	var paint: StandardMaterial3D = _mat_named(g.get("car"), "M_Paint")
-	check(paint != null and paint.next_pass is ShaderMaterial, "no reflection pass on the paint on High")
-	if paint != null and paint.next_pass is ShaderMaterial:
-		check((paint.next_pass as ShaderMaterial).get_shader_parameter("pano") is Texture2D, "reflection pass has no picture")
-	var ids: Array[String] = CarCatalog.available_ids()
-	g.show_car(ids[ids.size() - 1])  # another car through the same path as the arrows
+	var env: Environment = (g.get_node("Environment") as WorldEnvironment).environment
+	check(env.glow_enabled and env.glow_intensity <= g.GLOW_INTENSITY_MAX + 0.001, "High glow %.2f over the studio's %.2f" % [env.glow_intensity, g.GLOW_INTENSITY_MAX])
+	check(is_equal_approx(env.glow_hdr_threshold, g.GLOW_THRESHOLD), "glow threshold %.2f" % env.glow_hdr_threshold)
+	Settings.set_preset("low")  # the options screen switches the preset with the garage open
 	await frames(2)
-	paint = _mat_named(g.get("car"), "M_Paint")
-	check(paint != null and paint.next_pass is ShaderMaterial, "no reflection pass after switching car")
-	Settings.set_preset("low")
-	g.show_car(ids[0])
+	check(not env.glow_enabled, "Low keeps a full-screen glow pass in the garage")
+	Settings.set_preset("medium")
 	await frames(2)
-	paint = _mat_named(g.get("car"), "M_Paint")
-	check(paint != null and paint.next_pass == null, "reflection pass on the Low preset")
+	check(env.glow_enabled and env.glow_intensity <= g.GLOW_INTENSITY_MAX + 0.001, "Medium glow %.2f after a preset switch" % env.glow_intensity)
+	check(is_equal_approx(env.glow_hdr_threshold, g.GLOW_THRESHOLD), "glow threshold after a preset switch %.2f" % env.glow_hdr_threshold)
+	await cleanup([g])
 	Settings.set_preset(prev)
+	_restore(old)
+
+
+## What the reflection probe sees is not what the camera sees: a lit floor and soft ceiling strips for the probe alone
+## (without the floor the lower doors mirror a black void), and the room's hard-edged light grid and ceiling panels
+## for the camera and the floor mirror alone.
+func test_probe_sees_its_own_floor_and_ceiling() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var g: Variant = _spawn_garage()
+	await frames(3)
+	var probe: ReflectionProbe = g.get_probe()
+	var cam: Camera3D = g.get_camera()
+	check((probe.cull_mask & ShowroomSet.PROBE_ONLY_BIT) != 0, "the probe does not draw its own layer")
+	check((cam.cull_mask & ShowroomSet.PROBE_ONLY_BIT) == 0, "the camera draws the probe-only layer")
+	check((probe.cull_mask & ShowroomSet.NO_PROBE_LAYER_BIT) == 0, "the probe draws the hard-edged room lights")
+	check((cam.cull_mask & ShowroomSet.NO_PROBE_LAYER_BIT) != 0, "the camera lost the room's light panels")
+	check((probe.cull_mask & ShowroomSet.MIRROR_LAYER_BIT) == 0 and (probe.cull_mask & CarLod.DETAIL_LAYER_BIT) == 0, "the probe draws the mirror floor or the car")
+	var own: Array[Node] = g.find_children("ProbeCeiling*", "MeshInstance3D", true, false)
+	check(own.size() == g.PROBE_STRIP_X.size(), "%d probe ceiling strips, expected %d" % [own.size(), g.PROBE_STRIP_X.size()])
+	own.append(g.find_child("ProbeFloor", true, false))
+	for n: Node in own:
+		var mi: MeshInstance3D = n as MeshInstance3D
+		var nm: String = str(n.name) if n != null else "ProbeFloor (missing)"
+		check(mi != null and mi.layers == ShowroomSet.PROBE_ONLY_BIT, "%s is missing or not on the probe-only layer alone" % nm)
+		check(mi != null and mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s casts a shadow into the room" % nm)
+	var showroom: ShowroomSet = g.get_node_or_null("Showroom") as ShowroomSet
+	if showroom != null and showroom.planar != null:
+		check((showroom.planar.excluded_layers & ShowroomSet.PROBE_ONLY_BIT) != 0, "the floor mirror draws the probe-only layer")
+		check((showroom.planar.excluded_layers & ShowroomSet.NO_PROBE_LAYER_BIT) == 0, "the floor mirror lost the room's light panels")
+	var hard: Array[Node] = g.find_children("CeilingPanel*", "MeshInstance3D", true, false)
+	hard.append(g.find_child("LightGrid", true, false))
+	for n: Node in hard:
+		check(n is GeometryInstance3D and ((n as GeometryInstance3D).layers & probe.cull_mask) == 0, "%s is in the probe" % (str(n.name) if n != null else "a room light (missing)"))
+	await cleanup([g])
+	_restore(old)
+
+
+## The fill is diffuse only and travels with the camera, so the side the player looks at is lit in every view and the
+## glint of a second light never sits on the panel nearest the lens.
+func test_fill_follows_the_camera() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var g: Variant = _spawn_garage()
+	await frames(3)
+	var fill: DirectionalLight3D = g.get_node("Lights/Fill") as DirectionalLight3D
+	var key: DirectionalLight3D = g.get_node("Lights/Key") as DirectionalLight3D
+	check(fill.light_specular == 0.0 and not fill.shadow_enabled, "the fill is not a diffuse-only shadowless light")
+	check(fill.light_energy < key.light_energy, "the fill (%.2f) is not weaker than the key (%.2f)" % [fill.light_energy, key.light_energy])
+	var cam: Camera3D = g.get_camera()
+	for view: String in ["front", "side", "rear34"]:
+		g.get_hud().get_view_button(view).pressed.emit()
+		await frames(SETTLE)
+		var travel: Vector3 = -fill.global_transform.basis.z  # the direction the light travels
+		var look: Vector3 = -cam.global_transform.basis.z
+		var flat_t: Vector2 = Vector2(travel.x, travel.z).normalized()
+		var flat_l: Vector2 = Vector2(look.x, look.z).normalized()
+		var off: float = rad_to_deg(absf(flat_t.angle_to(flat_l)))
+		check(absf(off - 25.0) < 1.5, "%s: the fill is %.1f deg off the lens on the floor plane, want 25" % [view, off])
+		check(travel.y < -0.3, "%s: the fill does not come from above (y %.2f)" % [view, travel.y])
 	await cleanup([g])
 	_restore(old)
 

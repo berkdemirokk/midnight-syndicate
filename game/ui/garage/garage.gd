@@ -1,8 +1,8 @@
 extends Node3D
 ## Interactive 3D garage, STREET EMPIRE showroom: the same graphite studio as the main menu (ShowroomStage.build_studio:
-## glossy mirror floor, overhead strips, red wash, fill and rim spots), a dark turntable with a red edge, one soft
-## shadowed directional key plus a shadowless fill, a box-projected probe, the studio panorama in the paint, and the
-## orbit camera. The old workshop room is gone (owner, 2026-11-28: "garaj çok kötü"); garage_layout.json still gives
+## glossy mirror floor, overhead strips, red wash, fill and rim spots), a graphite turntable with a red edge, one soft
+## shadowed directional key plus a shadowless fill that follows the camera, a reflection probe that sees a soft
+## luminous ceiling and a lit floor (both drawn for the probe only), and the orbit camera. The old workshop room is gone (owner, 2026-11-28: "garaj çok kötü"); garage_layout.json still gives
 ## the orbit target and pitch limits. The 2D layer is GarageHud. State changes go through GameState and CarMaterials.
 
 const LAYOUT_PATH: String = "res://assets/world/garage/garage_layout.json"
@@ -10,7 +10,7 @@ const MAIN_MENU: String = "res://ui/menus/main_menu.tscn"
 const RACE_SCENE: String = "res://ui/menus/event_select.tscn"  ## RACE opens the career ladder (rewards count there)
 const CAR_Y: float = 0.065  ## turntable plate top, from garage_layout.json
 const CAR_TURN: float = PI  ## the car model faces +Z in Godot; the garage stand faces -Z
-const CAMERA_FOV: float = 38.0  ## long lens: the configurator look (less distortion on the body)
+const CAMERA_FOV: float = 38.0  ## vertical: about a 35 mm lens, a moderate wide. The front view stands close, so it is framed smaller (FIT_FILL)
 const LOOK_SHIFT_M: float = 0.0  ## centred car: the stats column (left) and the configurator (right) frame it
 const TURN_RATE: float = 0.12  ## rad/s of the turntable once idle spin is on
 const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
@@ -23,22 +23,38 @@ const ORBIT_MAX_DIST: float = 10.5
 const TURNTABLE_R: float = 2.85
 const DOUBLE_TAP_MS: int = 320
 const DOUBLE_TAP_PX: float = 40.0
-const KEY_ENERGY: float = 2.4 ## the paint is metallic: with a dark room it reads black, so the key does real work
+## Light rig (2026-12-03, looked at on lit frames of white, red, blue, black, yellow and silver paint). Before it the
+## fill (3.0, from the front) was stronger than the key (2.4): white paint clipped to a flat sheet, red to a slab, and
+## the flank beside the lens stayed black.
+const KEY_ENERGY: float = 1.2  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
+const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
 const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
-const FILL_ENERGY: float = 3.0  ## shadowless fill from the viewer's side, so the front and flanks catch light
+const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black
+const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
+const FILL_PITCH_DEG: float = -30.0
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
-## yaw of the studio photo in the paint: at 0 its dark back wall and doorway sat in the front door's reflection as a dark
-## patch behind the front arch (pano-off capture removes it, every light, probe and paint toggle keeps it); at 0.75 the
-## flanks, the nose and the rear 3/4 mirror the white cyclorama (sweep: evidence/screens/garage_normals/*_t*.jpg)
-const PANO_TURN: float = 0.75
-## Studio photo in the paint, garage only (the menu keeps ShowroomStage's softer mirror): a sharper mip and a lift on
-## the softboxes draw crisp studio highlight lines along the hood and flanks instead of a grey wash.
-const MIRROR_STRENGTH: float = 0.5
-const MIRROR_BLUR: float = 0.45
-const MIRROR_HIGHLIGHT: float = 0.0
-const MIRROR_FLOOR: float = 0.8  ## car_reflection floor_level: the cyclorama (about 1) drops out, the softboxes stay
-const PROBE_INTENSITY: float = 3.5 ## metal reflects the probe only; the room is dark, so the probe needs gain
-const FIT_FILL: float = 1.0  ## the car's silhouette (sampled mesh points) fills the free rect
+const PROBE_INTENSITY: float = 3.0  ## the paint's gloss is the probe: soft light strips above, a lit floor below
+## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
+## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
+## drew clipped blobs on the hood, so the probe gets its own feathered ceiling strips instead (the room's stay in the
+## room and in the floor mirror, ShowroomSet.NO_PROBE_LAYER_BIT). Three strips along the car, not one wide ceiling: under
+## the single 7 x 11 m ceiling every top panel mirrored the same white and the paint read satin, with no highlight to
+## travel over the hood; a gradient dome round the probe washed every paint milky (look-dev frames 2026-12-03).
+const PROBE_FLOOR_LEVEL: float = 0.22  ## unshaded, sRGB: about 0.04 linear, a lit studio floor
+const PROBE_FLOOR_EDGE: float = 0.35  ## the floor falls to this share of the level at its rim
+const PROBE_FLOOR_M: float = 26.0
+const PROBE_STRIP_X: Array[float] = [-2.2, 0.0, 2.2]  ## m off the car's centre line
+const PROBE_STRIP_SIZE: Vector2 = Vector2(1.4, 9.0)  ## across, along the car at rest; the softbox feathers its own edges
+const PROBE_STRIP_ENERGY: float = 2.5
+const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
+const PLATE_LEVEL: float = 0.11  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car
+const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
+const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
+## Share of the free rect the car's silhouette (sampled mesh points) fills, per view. The nose is 2 m wide where the
+## 3/4 view is 4.5 m: at 1.0 the front view stood 4.7 m from the car and showed it 1.5x larger than every other view,
+## with a bulging nose and every panel ripple magnified (owner, 2026-12-03). 0.72 is the 6.1 m of the 11-29 frames.
+const FIT_FILL: Dictionary = {"front": 0.72, "rear34": 0.9}
+const FIT_FILL_DEFAULT: float = 1.0
 const FIT_VOXEL_M: float = 0.06  ## silhouette sampling cell (a box's empty 3/4 corners framed the car 18 % small)
 const FIT_STEPS: int = 8
 const SHIFT_RATE: float = 6.0  ## 1/s, how fast the aim follows a new view's fitted shift
@@ -47,7 +63,6 @@ const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is
 var layout: Dictionary = {}
 var orbit: GarageOrbit = GarageOrbit.new()
 var car: CarLod = null
-var _pano: Texture2D = null
 var spec: CarSpec = null
 var _shift: Vector2 = Vector2.ZERO  ## camera aim right (x) and up (y) of the orbit target, per metre of distance
 var _view_shift: Dictionary = {}  ## view -> fitted Vector2 shift (_fit_orbit)
@@ -61,6 +76,7 @@ var _lights: Node3D
 var _camera: Camera3D
 var _probe: ReflectionProbe
 var _key: DirectionalLight3D
+var _fill: DirectionalLight3D
 var _env: Environment
 var _set: ShowroomSet
 var _hud: GarageHud
@@ -92,6 +108,7 @@ func _ready() -> void:
 	_build_environment()
 	_camera.fov = CAMERA_FOV
 	_camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
+	_camera.cull_mask &= ~ShowroomSet.PROBE_ONLY_BIT  # the probe's own floor and ceiling
 	_camera.current = true
 	_build_hud()
 	Settings.attach_viewport(get_viewport())
@@ -117,6 +134,7 @@ func _process(delta: float) -> void:
 		_turntable.rotation.y = _turn_angle
 	_shift = _shift.lerp(_view_shift.get(_view, _shift), 1.0 - exp(-SHIFT_RATE * delta))
 	_update_camera()
+	_aim_fill()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -320,25 +338,17 @@ func _spawn_car() -> void:
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
-	# the studio strips in the paint; one more pass over the body, so not on the Low preset
-	if Settings.get_preset_id() != "low":
-		if _pano == null:
-			_pano = STAGE_SCRIPT.studio_pano()  # built once per run, shared with the main menu showroom
-		CarMaterials.set_reflection(car, _pano, MIRROR_STRENGTH, MIRROR_BLUR, MIRROR_HIGHLIGHT, PANO_TURN)
-		for n: Node in car.find_children("*", "MeshInstance3D", true, false):
-			var mi: MeshInstance3D = n as MeshInstance3D
-			for s: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
-				var m: Material = mi.get_active_material(s)
-				if m != null and m.next_pass is ShaderMaterial:
-					(m.next_pass as ShaderMaterial).set_shader_parameter("floor_level", MIRROR_FLOOR)
+	# No studio photo pass on the paint here (the main menu keeps its own): its thresholded softboxes were small hot shapes
+	# that wobbled over the panels as the stand turned, and it was one more pass over the body. The probe carries the gloss.
 
 
-## Directional key (the one shadow) and a shadowless fill; the studio set adds no spots in the garage.
+## Directional key (the one shadow) and a shadowless fill that follows the camera; the room adds its spots.
 func _build_lights() -> void:
 	_key = DirectionalLight3D.new()
 	_key.name = "Key"
 	_key.light_color = KEY_COLOUR
 	_key.light_energy = KEY_ENERGY
+	_key.light_specular = KEY_SPECULAR
 	_key.shadow_enabled = true
 	# one shadow map: the default four cascades over 100 m drew the car (the only shadow caster) up to four times
 	# a frame for a room that is 16 m across
@@ -347,13 +357,22 @@ func _build_lights() -> void:
 	_key.light_angular_distance = 1.5
 	_key.rotation_degrees = Vector3(-62.0, 28.0, 0.0)
 	_lights.add_child(_key)
-	var fill := DirectionalLight3D.new()
-	fill.name = "Fill"
-	fill.light_color = FILL_COLOUR
-	fill.light_energy = FILL_ENERGY
-	fill.shadow_enabled = false
-	fill.rotation_degrees = Vector3(-30.0, 180.0, 0.0)
-	_lights.add_child(fill)
+	_fill = DirectionalLight3D.new()
+	_fill.name = "Fill"
+	_fill.light_color = FILL_COLOUR
+	_fill.light_energy = FILL_ENERGY
+	_fill.light_specular = 0.0  # diffuse only: its glint sat on the panel nearest the lens in every view
+	_fill.shadow_enabled = false
+	_fill.rotation_degrees = Vector3(FILL_PITCH_DEG, 180.0, 0.0)
+	_lights.add_child(_fill)
+
+
+## The fill travels along the camera's view on the floor plane, FILL_YAW_DEG to one side and FILL_PITCH_DEG down.
+func _aim_fill() -> void:
+	if _fill == null:
+		return
+	var view: Vector3 = -_camera.global_transform.basis.z
+	_fill.rotation = Vector3(deg_to_rad(FILL_PITCH_DEG), atan2(view.x, view.z) + PI + deg_to_rad(FILL_YAW_DEG), 0.0)
 
 
 func _build_probe() -> void:
@@ -361,17 +380,58 @@ func _build_probe() -> void:
 	_probe.name = "StudioProbe"
 	_probe.position = Vector3(0.0, 3.0, 0.0)
 	_probe.size = Vector3(26.0, 8.0, 26.0)
-	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT & ~CarLod.MIRROR_LAYER_BIT & ~CarLod.DETAIL_LAYER_BIT  # the car itself stays out: its own box-projected copy in the paint drew the sawtooth band along the sill and blotches on the door; strips and wash in the probe, not the floor or the mirror-only car copy
+	# the car itself stays out: its own box-projected copy in the paint drew the sawtooth band along the sill and blotches
+	# on the door. So do the floor, the mirror-only car copy, and the room's light grid and ceiling panels (hard edges)
+	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT & ~ShowroomSet.NO_PROBE_LAYER_BIT & ~CarLod.MIRROR_LAYER_BIT & ~CarLod.DETAIL_LAYER_BIT
 	_probe.box_projection = false  # box projection magnified the sill/door normal jitter of the car mesh into a sawtooth band and blotches (probe-off and no-box captures both clean the sill); a plain probe is steadier
 	_probe.intensity = PROBE_INTENSITY
 	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	add_child(_probe)
+	add_child(_probe_floor())
+	for i: int in PROBE_STRIP_X.size():
+		var strip: MeshInstance3D = ShowroomSet.softbox(Vector3(PROBE_STRIP_X[i], GARAGE_ROOM.ROOM_H - 0.05, 0.0), PROBE_STRIP_SIZE, Vector3.DOWN, PROBE_CEILING_COLOUR, PROBE_STRIP_ENERGY)
+		strip.name = "ProbeCeiling%d" % i
+		strip.layers = ShowroomSet.PROBE_ONLY_BIT
+		add_child(strip)
 
 
-## The studio environment from build_studio, with the player's graphics preset applied (glow on or off).
+## A lit floor for the probe only: bright under the car, falling off to the rim. The real floor is a dark mirror and is
+## not in the probe, so without this everything the paint mirrors below the horizon is black.
+func _probe_floor() -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "ProbeFloor"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(PROBE_FLOOR_M, PROBE_FLOOR_M)
+	mi.mesh = pm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(PROBE_FLOOR_LEVEL, PROBE_FLOOR_LEVEL, PROBE_FLOOR_LEVEL * 1.03)
+	var grad := Gradient.new()
+	grad.set_color(0, Color.WHITE)
+	grad.set_color(1, Color(PROBE_FLOOR_EDGE, PROBE_FLOOR_EDGE, PROBE_FLOOR_EDGE))
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 128
+	gt.height = 128
+	m.albedo_texture = gt
+	mi.material_override = m
+	mi.layers = ShowroomSet.PROBE_ONLY_BIT
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position.y = CAR_Y + 0.004
+	return mi
+
+
+## The studio environment from build_studio, with the player's graphics preset applied. The glow stays the studio's:
+## the presets are tuned for races (glow on at every preset, up to 0.8) and put a full-screen pass on Low and a haze
+## round the car on High.
 func _build_environment() -> void:
 	Settings.apply_to_environment(_env)
-	_env.glow_hdr_threshold = 1.4  ## only genuinely hot pixels bloom
+	_env.glow_enabled = _env.glow_enabled and Settings.get_preset_id() != "low"
+	_env.glow_intensity = minf(_env.glow_intensity, GLOW_INTENSITY_MAX)
+	_env.glow_hdr_threshold = GLOW_THRESHOLD  # only genuinely hot pixels bloom
 
 
 ## Studio set (shared with the main menu), turntable, contact shadow under the car. The ShowroomSet node keeps the
@@ -410,10 +470,13 @@ func _make_turntable() -> Node3D:
 	# Neutral graphite with a satin sheen: the red-glowing top filled a third of the overview frame with maroon and pulled
 	# the eye off the car (cloud lavapipe render of the garage overview, 2026-12-01). The brand red stays on the edge ring
 	# (garage_showroom.gd TurntableGlow) and the chrome lip, as on a car-maker reveal stage.
-	m.albedo_color = Color(0.018, 0.019, 0.021)  # graphite: at 0.032 the key and fill lit the plate mid grey (a bright patch beside the car in rear 3/4)
+	# Satin graphite the car's shadow can land on. At 0.018 (sRGB, about 0.0014 linear) the plate was a black hole: no
+	# visible shadow, and the car floated; at 0.045 it was still darker than the room. The earlier 0.032 only read as a
+	# bright patch under the old 3.0 frontal fill.
+	m.albedo_color = Color(PLATE_LEVEL, PLATE_LEVEL * 1.055, PLATE_LEVEL * 1.17)
 	m.metallic = 0.0
-	m.metallic_specular = 0.12  # the box probe (x3.5) and ceiling panels in the default 0.5 specular lit the plate light grey
-	m.roughness = 0.82  # matte satin: at 0.58 the panel spots still lit a white patch on the plate beside the car (rear 3/4)
+	m.metallic_specular = 0.25
+	m.roughness = 0.6
 	disc.material_override = m
 	disc.position.y = CAR_Y * 0.5
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -487,9 +550,9 @@ func _fit_orbit() -> void:
 	if corners.is_empty():
 		return
 	var per_px: float = 2.0 * tan(deg_to_rad(CAMERA_FOV) * 0.5) / maxf(get_viewport().get_visible_rect().size.y, 1.0)  ## aim shift per metre of distance that moves the image one pixel
-	var want: Vector2 = rect.size * FIT_FILL
 	for view: String in GarageOrbit.PRESETS:
 		var p: Dictionary = GarageOrbit.PRESETS[view]
+		var want: Vector2 = rect.size * fit_fill(view)
 		var d: float = float(p["dist"])
 		var sh: Vector2 = Vector2.ZERO
 		for _i: int in FIT_STEPS:
@@ -501,6 +564,11 @@ func _fit_orbit() -> void:
 			sh += Vector2(off.x, -off.y) * per_px
 		orbit.view_dist[view] = clampf(d, orbit.min_dist, orbit.max_dist)
 		_view_shift[view] = sh
+
+
+## Share of the HUD's free rect the car fills in a preset view (width or height, whichever limits).
+static func fit_fill(view: String) -> float:
+	return float(FIT_FILL.get(view, FIT_FILL_DEFAULT))
 
 
 ## Screen rect (canvas px) of the car in a preset view once its fit is done (tests check it against the HUD's free rect).
@@ -593,7 +661,7 @@ func _on_settings_changed(section: String) -> void:
 	if section == "general" and _hud != null:
 		_hud.apply_language()
 	if section == "graphics":
-		Settings.apply_to_environment(_env)
+		_build_environment()  # the preset's glow, then the garage threshold again
 		Settings.apply_to_viewport(get_viewport())
 
 

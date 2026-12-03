@@ -17,15 +17,26 @@ each step is kept at the end.
      (grey). White at metallic 0.32 in a dark room reads grey; the hood blooms over the 1.4 glow threshold.
    - 12-01: probe box projection off and the studio photo turned (grey wash): hood highlight p99 0.94 -> 0.65.
    - 12-02 (6370fa56, 4682d3ce): fit-to-free-rect framing, front view car 630 -> 950 px. Every flaw is 1.5x larger.
-   - 12-02 (3671c69d): turntable albedo 0.032 -> 0.018 and the studio photo cut at 0.8 with a sharper mip. Everything
-     the paint mirrors below the horizon is now black: lower-door luma p10 0.184 -> 0.020, upper/lower contrast
-     1.32 -> 2.46. The source-panel ripple of the Tenko R shows as dark waves. Sharp reflected edges show a rippled
-     body; smooth gradients hide it.
+   - 12-02 (6370fa56: turntable albedo 0.032 -> 0.018; 3671c69d: the studio photo in the paint cut at 0.8, stronger
+     and with a sharper mip). Everything the paint mirrors below the horizon is now black: lower-door luma p10
+     0.184 -> 0.020, upper/lower contrast 1.32 -> 2.46. The source-panel ripple of the Tenko R shows as dark waves.
+     Sharp reflected edges show a rippled body; smooth gradients hide it. The same additive photo pass is what
+     clipped the red paint (6 % of red pixels at R >= 250 before, 41 % after; the lights did not change).
 3. **Asphalt.** The dry day road reads pale grey on 7 of 8 Istanbul tracks (about 130/255 sRGB beside the car, cloud
    frames evidence/cloud_lavapipe/tod_tracks and the GPU frames of 12-02): asphalt_02 albedo (linear luminance 0.114)
    x 1.2 day multiplier x track lift x sun. Anisotropy stayed at the engine's 4x, so the road mips blur about 6 m
    ahead of the chase camera.
-4. **Cloud session 24** spent its effort on memory, performance and robustness, judged visual changes by numbers
+   The scan itself (Poly Haven asphalt_02) has a crack through the whole tile; the shader repeats the tile every 3 m
+   in world space, so every road shows a straight dark line every 3 m (clear by day and at sunset, hidden at night).
+   The multiplier is written into a colour uniform, so the engine converts it from sRGB: 1.2 is really x1.52, the
+   Taksim and Maslak lifts x2.78 and x3.87.
+4. **The cloud frames of the garage were unlit.** The CPU renderer (lavapipe) drops the diffuse term of every
+   directional light once one of them casts shadows (evidence/cloud_lavapipe/README.md). The garage key is shadowed
+   on every preset, so every cloud garage frame before 2026-12-03 showed a flat grey car and no light change had an
+   effect. `GALLIVM_PERF=nopt` fixes it; with it the cloud frame matches the owner's GPU frames.
+5. **Desktop builds the phone's level of detail.** Taksim, Nisantasi, Dolapdere and Yildirim swap buildings to their
+   simple model at 18 m on every preset (an iPhone budget cut), and the far-building pictures were capped at 512 px.
+6. **Cloud session 24** spent its effort on memory, performance and robustness, judged visual changes by numbers
    (PSNR, zebra p99) and showed the owner 960x540 software frames. The texture compression of 12-02 did not touch
    the garage reflection source and is reverted (5110e4ec).
 
@@ -58,7 +69,7 @@ the panel shape.
 | # | State | Commit | Evidence |
 |---|---|---|---|
 | 1 | done in the cloud (CPU frames); GPU look and frame time still to confirm on the owner's PC | see git log for "Sharpness" | evidence/cloud_lavapipe/garage_sharpness_step1 |
-| 2 | in progress | | |
+| 2 | done in the cloud (CPU frames, High, six paints, four views); GPU look to confirm on the owner's PC. Not done: default livery (owner's taste call: white or red starter car), and the Tenko R body itself | "Garage light rig" | evidence/cloud_lavapipe/garage_rig_2026-12-03 (before/after, colours, golden side-by-side) |
 | 3 | pending | | |
 | 4 | pending | | |
-| 5 | pending | | |
+| 5 | done: render block and unlit-frame warning in every sidecar, golden manifest (11 RTX frames, ranges provisional), compare tool, review rules in CLAUDE.md and AGENTS.md | `12f58821` | docs/quality/GOLDEN_FRAMES.md, evidence/golden/manifest.json |
