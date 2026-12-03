@@ -36,11 +36,11 @@ const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
 const INTRO_STAGGER_S: float = 0.05
 const INTRO_RISE_PX: float = 24.0
-## Phone builds (MSTheme.phone, tablets too): the stage may hold at most this many times the pixels it held while the
-## engine sized it in canvas units (2340x1080 on a 2796x1290 phone). Physical pixels are 1.43x there, so that phone
-## gets them in full; a 2732x2048 tablet would be 2.03x and is held at 1.5x. 1.0 lets no phone exceed the old pixel
-## count (a window below the 1080 canvas, 1334x750, still drops to its own pixels: 0.48x). Desktop is never clamped.
-## Not measured on an iPhone yet: that measurement sets the final value.
+## Phone builds (MSTheme.phone, tablets too): the stage's 3D pixels may grow to at most this many times the count it
+## rendered while the engine sized it in canvas units (2340x1080 x the lite 0.8 on a 2796x1290 phone). Physical pixels
+## are 1.43x there, so that phone gets them in full; a 2732x2048 tablet would be 2.03x and is held at 1.5x through the
+## 3D scale (the SubViewport keeps the window pixels: one resample, not two). 1.0 keeps every phone at the old count.
+## Desktop is never held. Not measured on an iPhone yet: that measurement sets the final value.
 const STAGE_PHONE_MAX_PIXEL_GROWTH: float = 1.5
 
 ## Off in headless runs (no GPU, and tests load the menu many times); captures and the game have a display.
@@ -51,6 +51,7 @@ var stage: Node3D = null  ## the showroom (null without one)
 
 var _backdrop: MenuBackdrop
 var _stage_box: SubViewportContainer = null
+var _stage_base_scale: float = 1.0  ## the showroom profile's 3D scale for the stage (lite: capped at 0.8), before _fit_box adapts it to the window
 var _holder: Control
 var _orbit: Control
 var _fg: Control
@@ -154,6 +155,7 @@ func _build_stage() -> void:
 	Settings.apply_showroom_to_viewport(vp)  # desktop Medium/High: native scale and MSAA 4x (Settings.SHOWROOM_MSAA)
 	if lite:
 		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: 0.8 of the stage pixels, no mirror, no shadow
+	_stage_base_scale = vp.scaling_3d_scale
 	_stage_box.add_child(vp)
 	add_child(_stage_box)
 	_fit_box(_stage_box)
@@ -164,14 +166,26 @@ func _build_stage() -> void:
 
 
 ## Pixel size of a 3D SubViewport that covers `canvas` units drawn at `px_per_unit` viewport pixels per unit: the
-## physical pixels of that rect. On a phone the count is held to STAGE_PHONE_MAX_PIXEL_GROWTH times the canvas-unit
-## count (same aspect, rounded down).
-static func stage_pixel_size(canvas: Vector2, px_per_unit: Vector2, phone: bool) -> Vector2i:
+## physical pixels of that rect.
+static func stage_pixel_size(canvas: Vector2, px_per_unit: Vector2) -> Vector2i:
 	var want: Vector2 = canvas * px_per_unit
-	var growth: float = (want.x * want.y) / maxf(canvas.x * canvas.y, 1.0)
-	if phone and growth > STAGE_PHONE_MAX_PIXEL_GROWTH:
-		want = (want * sqrt(STAGE_PHONE_MAX_PIXEL_GROWTH / growth)).floor()
 	return Vector2i(maxi(roundi(want.x), 2), maxi(roundi(want.y), 2))
+
+
+## 3D scale of a stage of `px` pixels covering `canvas` units, from the profile's `base` scale:
+## - fewer pixels than canvas units (a window under the 1080 canvas: iPhone SE 1334x750, XR 1792x828, a desktop at
+##   1366x768): the scale rises so the 3D pixel count stays what it was while the stage was sized in canvas units, up
+##   to native (1.0). At the base scale those screens rendered the car at 0.48 to 0.59 of the old pixels, softer than
+##   before (review 2026-12-03);
+## - a phone with more pixels than STAGE_PHONE_MAX_PIXEL_GROWTH allows: the scale falls so the 3D count is held there;
+## - otherwise the base scale.
+static func stage_3d_scale(base: float, canvas: Vector2, px: Vector2i, phone: bool) -> float:
+	var growth: float = (float(px.x) * float(px.y)) / maxf(canvas.x * canvas.y, 1.0)
+	if growth < 1.0:
+		return minf(1.0, base / sqrt(maxf(growth, 0.01)))
+	if phone and growth > STAGE_PHONE_MAX_PIXEL_GROWTH:
+		return base * sqrt(STAGE_PHONE_MAX_PIXEL_GROWTH / growth)
+	return base
 
 
 ## Canvas units of this menu -> pixels of the viewport it draws into (window pixels in the game: 1.0 on a 1920x1080
@@ -187,10 +201,13 @@ func stage_px_per_unit() -> Vector2:
 func _fit_box(box: SubViewportContainer) -> void:
 	if not box.is_inside_tree() or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var px: Vector2 = Vector2(stage_pixel_size(size, stage_px_per_unit(), MSTheme.phone))
+	var pxi: Vector2i = stage_pixel_size(size, stage_px_per_unit())
+	var px: Vector2 = Vector2(pxi)
 	box.position = Vector2.ZERO
 	box.size = px
 	box.scale = size / px
+	if box == _stage_box and box.get_child_count() > 0 and box.get_child(0) is SubViewport:
+		(box.get_child(0) as SubViewport).scaling_3d_scale = stage_3d_scale(_stage_base_scale, size, pxi, MSTheme.phone)
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.

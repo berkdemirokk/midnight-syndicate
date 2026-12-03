@@ -204,9 +204,10 @@ func test_stage_follows_a_parent_resize_without_a_window_resize() -> void:
 	await _end()
 
 
-## Phone build: physical pixels, but never more than STAGE_PHONE_MAX_PIXEL_GROWTH times the pixels the stage had while
-## it was sized in canvas units, and the 0.8 cap of the lite stage stays. Sizes: iPhone 2796x1290, 2868x1320,
-## 2556x1179, 1334x750 and two tablets (2732x2048, 2360x1640).
+## Phone build: the SubViewport has the window pixels (one resample); the 3D pixels (SubViewport x scale^2) never grow past
+## STAGE_PHONE_MAX_PIXEL_GROWTH times the count the stage rendered while it was sized in canvas units (canvas x 0.8^2),
+## and never fall below that count on a screen under the 1080 canvas, up to native. Sizes: iPhone 2796x1290, 2868x1320,
+## 2556x1179, XR 1792x828, SE 1334x750 and two tablets (2732x2048, 2360x1640).
 func test_phone_stage_pixels_stay_under_the_clamp() -> void:
 	_begin(true)
 	var clamp_k: float = MainMenu.STAGE_PHONE_MAX_PIXEL_GROWTH
@@ -219,27 +220,34 @@ func test_phone_stage_pixels_stay_under_the_clamp() -> void:
 		await _end()
 		return
 	var vp: SubViewport = _stage_vp(menu)
-	check(vp.scaling_3d_scale <= 0.8 + 0.0001, "the phone stage keeps the 0.8 cap, it is %.2f" % vp.scaling_3d_scale)
-	for win: Vector2i in [Vector2i(2796, 1290), Vector2i(2868, 1320), Vector2i(2556, 1179), Vector2i(1334, 750), Vector2i(2732, 2048), Vector2i(2360, 1640)]:
+	var base: float = float(menu.get("_stage_base_scale"))
+	check(base <= 0.8 + 0.0001, "the phone stage keeps the 0.8 cap, it is %.2f" % base)
+	for win: Vector2i in [Vector2i(2796, 1290), Vector2i(2868, 1320), Vector2i(2556, 1179), Vector2i(1792, 828), Vector2i(1334, 750), Vector2i(2732, 2048), Vector2i(2360, 1640)]:
 		await _window(win)
 		var tag: String = "%dx%d" % [win.x, win.y]
 		var canvas: Vector2 = menu.size
-		var before: float = canvas.x * canvas.y
-		var now: float = float(vp.size.x) * float(vp.size.y)
+		var before_3d: float = canvas.x * canvas.y * base * base
+		var s: float = vp.scaling_3d_scale
+		var now_3d: float = float(vp.size.x) * float(vp.size.y) * s * s
 		var physical: float = float(win.x) * float(win.y)
-		check(now <= before * clamp_k, "%s: the stage has %.0f px, the clamp is %.2f x %.0f" % [tag, now, clamp_k, before])
-		check(vp.size.x <= win.x and vp.size.y <= win.y, "%s: the stage %s is larger than the window" % [tag, vp.size])
-		if physical <= before * clamp_k:
-			check(vp.size == win, "%s: under the clamp the stage has the window pixels, it is %s" % [tag, vp.size])
+		check(vp.size == win, "%s: the stage SubViewport has the window pixels, it is %s" % [tag, vp.size])
+		check(s <= 1.0001, "%s: the 3D scale %.3f is above native" % [tag, s])
+		check(now_3d <= before_3d * clamp_k * 1.001, "%s: %.0f 3D px, the clamp is %.2f x %.0f" % [tag, now_3d, clamp_k, before_3d])
+		if physical < canvas.x * canvas.y:
+			check(now_3d >= before_3d * 0.999 or s >= 0.9999, "%s: a small screen lost 3D pixels: %.0f, it had %.0f" % [tag, now_3d, before_3d])
+		elif physical * base * base <= before_3d * clamp_k:
+			check(is_equal_approx(s, base), "%s: under the clamp the stage keeps the base scale %.2f, it is %.3f" % [tag, base, s])
 		else:
-			check(now >= before * clamp_k * 0.995, "%s: a clamped stage uses the allowance, it has %.0f of %.0f px" % [tag, now, before * clamp_k])
-			check(absf(float(vp.size.x) / float(vp.size.y) - float(win.x) / float(win.y)) < 0.002, "%s: a clamped stage keeps the window aspect, it is %s" % [tag, vp.size])
+			check(now_3d >= before_3d * clamp_k * 0.99, "%s: a clamped stage uses the allowance, %.0f of %.0f 3D px" % [tag, now_3d, before_3d * clamp_k])
 		_check_covers(menu, box, tag)
-		metric("phone_%s" % tag, "canvas %dx%d -> stage %dx%d, x%.3f pixels (physical x%.3f)" % [int(canvas.x), int(canvas.y), vp.size.x, vp.size.y, now / before, physical / before])
+		metric("phone_%s" % tag, "canvas %dx%d, stage %dx%d at scale %.3f: x%.3f 3D pixels (physical x%.3f)" % [int(canvas.x), int(canvas.y), vp.size.x, vp.size.y, s, now_3d / before_3d, physical / (canvas.x * canvas.y)])
 	await cleanup([menu])
-	# The rule itself, without a window: desktop is never clamped, a phone is held to the constant.
-	check(MainMenu.stage_pixel_size(Vector2(1920.0, 1080.0), Vector2(2.0, 2.0), false) == Vector2i(3840, 2160), "desktop 4K gets 3840x2160")
-	var held: Vector2i = MainMenu.stage_pixel_size(Vector2(1920.0, 1080.0), Vector2(2.0, 2.0), true)
-	check(held.x * held.y <= int(1920.0 * 1080.0 * clamp_k) and held.x < 3840, "a phone at 2.0 px per unit is held to the clamp, got %s" % held)
-	check(MainMenu.stage_pixel_size(Vector2(1921.0, 1080.0), Vector2(1334.0 / 1921.0, 750.0 / 1080.0), true) == Vector2i(1334, 750), "a small phone gets its own pixels, not more")
+	# The rule itself, without a window.
+	check(MainMenu.stage_pixel_size(Vector2(1920.0, 1080.0), Vector2(2.0, 2.0)) == Vector2i(3840, 2160), "4K gets 3840x2160")
+	check(is_equal_approx(MainMenu.stage_3d_scale(1.0, Vector2(1920.0, 1080.0), Vector2i(3840, 2160), false), 1.0), "desktop 4K keeps its scale")
+	var held: float = MainMenu.stage_3d_scale(0.8, Vector2(1920.0, 1080.0), Vector2i(3840, 2160), true)
+	check(absf(3840.0 * 2160.0 * held * held - 1920.0 * 1080.0 * 0.64 * clamp_k) < 1000.0, "a phone at 2.0 px per unit is held to the clamp, scale %.3f" % held)
+	check(is_equal_approx(MainMenu.stage_3d_scale(0.8, Vector2(1921.0, 1080.0), Vector2i(1334, 750), true), 1.0), "the SE renders native, not 0.8 of its own pixels")
+	var low: float = MainMenu.stage_3d_scale(0.67, Vector2(1920.0, 1080.0), Vector2i(1366, 768), false)
+	check(absf(1366.0 * 768.0 * low * low - 1920.0 * 1080.0 * 0.67 * 0.67) < 1000.0, "desktop Low at 1366x768 keeps its old 3D pixel count, scale %.3f" % low)
 	await _end()
