@@ -984,3 +984,31 @@ Defects from the PR #14 GPU run (evidence/gpu_verify/20261203_191912), each chec
   SecondRow M_ImpostorAtlas, cause not found. Beyaz Konak itself was not framed cleanly (camera ended inside geometry).
 - Capture note: windowed runs segfaulted at random while other lanes shared the user:// shader cache; with a private
   APPDATA every run passed. Use a per-lane APPDATA for parallel GPU lanes.
+
+### Session 25b, visual lane fx/visual2 (2026-12-04, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+Base origin/fx/pr14-gpu (319114dc) + origin/fx/visual (ee08b9f2) merged. Fixes the four blockers of the fx/visual review.
+Before/after in `evidence/screens/fx_visual2/` (before = this branch with only fx/visual merged, after = this branch;
+same fixed free cameras, same private user settings, 1920x1080, High). Each defect was located with a ray pick
+(tod_tracks --red, now an exact ray/triangle pick over meshes and multimesh instances on the camera's layers, with
+hit position, face side and visibility range) and fixed at the material:
+- M_ShopInterior (window_atlas): emissive_blur 4.0 -> 1.5, interior_strength 1.0 -> 0.55: shelves and goods legible
+  again, room depth kept (Yildirim, Dolapdere). By day the room's dim interior_day_light painted over the shop picture
+  and every M_ShopInterior row read as dark empty glass: TimeOfDay now sets the room to 1 at night, 0.5 at sunset, 0 by
+  day (City, Yildirim, Dolapdere, Eixample day re-shot: goods show behind the glass again).
+- Pure-black ground (Taksim s~2000 right, Nisantasi s~470 left): the pick hit M_Ground (ground_0_0 / ground_-2_-3). The
+  recipe's flat #2B2F36 multiplied the CC0 concrete scan (mean sRGB 75) to an albedo near 0.0015: black in shade by day,
+  black everywhere at night. With the scan applied M_Ground now takes a neutral GROUND_TINT (0.80, 0.82, 0.86): concrete
+  by day, dark textured ground at night. Smaller ground cells (light-per-object limit) were tested first and changed
+  nothing (and cost 25 to 90 draws), so they were not kept. Applies to every track's ground.
+- Bogaz night pale-blue rectangles: not PhotoFronts glass. The layer-aware pick hit SecondRow bld_ahsap_row_a_LOD2
+  (M_ImpostorAtlas) lit windows with the cool LED tint (pixel 143,160,190 = glow_tint_cool). Cool windows now glow at
+  0.55 of the warm ones in window_atlas (impostors and panes): 101,118,160, a dim cool window instead of a pale slab.
+- Dolapdere balcony door (bld_dd_* lit room, M_WindowAtlas interior): room glow gets a soft knee
+  (g / (1 + 0.4 g)), so the ceiling-lamp gradient shows instead of one clipped cream panel. The exact surface was not
+  pinned by the pick (race frames vary run to run); the change is visible in the same frame before/after.
+- Black impostor side: in the Taksim view it was the same black M_Ground lot behind the trees (pick at 1400,560 hit
+  ground_0_0 at 45 m), fixed with the ground.
+- Draws/primitives (High, chase 10 s after GO, desktop): unchanged within noise (Taksim night 305-312 draws, 346k prims;
+  Yildirim day 271-274; all under 450k/500). Low not re-measured: material-only changes, no geometry or draw change.
+- Tests: 1064 tests, 0 failed (headless).
+- Not done: Bogaz cool window still reads blue (by design, dimmer); 19.5:9 and Low preset frames not re-shot.

@@ -110,7 +110,9 @@ void fragment() {
 		on = mix(on * pick * gap, pick * gap, interior_strength);
 		lum *= mix(0.7, 1.15, hash13(vec3(cell.yx, 7.0)));
 	}
-	vec3 glow = mix(white * lum, e, glow_saturation) * on * glow_energy;
+	// Cool (LED) windows at the warm windows' energy read as flat pale-blue rectangles, worst on second-row impostors
+	// (Bogaz bld_ahsap_row_a LOD2, night): they glow at a bit over half.
+	vec3 glow = mix(white * lum, e, glow_saturation) * on * glow_energy * mix(1.0, 0.55, cool);
 	// Every lit window gets its own brightness and a few turn cool: the atlas gives one flat warm value per cell, which
 	// read as a uniform wash on far facades (CITY_TOD_AUDIT.md). Walls are axis aligned, so x + z runs along the wall.
 	float wv = hash13(vec3(floor((world_pos.x + world_pos.z) / 1.3), floor(world_pos.y / 1.7), 3.0));
@@ -157,7 +159,10 @@ void fragment() {
 			interior = mix(interior, vec3(0.62, 0.60, 0.55) * (0.7 + 0.3 * rh), cover);
 			ALBEDO = mix(ALBEDO, interior * interior_day_light, interior_strength);
 			// A lit room glows with its own depth instead of the flat atlas cell.
-			glow = mix(glow, interior * lamp * white * on * glow_energy * 1.7, interior_strength);
+			// Soft knee: a lit room at full glow burnt to one flat pale slab (Dolapdere bld_dd_f5 LOD1 balcony door). The
+			// knee keeps the lamp and depth gradient inside the room instead of clipping it; cool rooms glow at about half.
+			vec3 room_glow = interior * lamp * white * on * glow_energy * 1.7 * mix(1.0, 0.55, cool);
+			glow = mix(glow, room_glow / (1.0 + 0.4 * room_glow), interior_strength);
 			if (cell_size_m.x > 0.0) {
 				float gapm = step(cell_mullion_m, p.x) * step(cell_mullion_m, p.y);
 				ALBEDO = mix(frame_colour, ALBEDO, gapm);
