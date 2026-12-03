@@ -52,6 +52,36 @@ const MODELS: Dictionary = {
 }
 
 
+## Factory colour of a model when it is not the maker's own paint. Several makers sell look-alike hulls (one vinish.dev
+## body family carries the Vampa, Rombo and Tenko R; Gallatin's four coupes share a shape), so every model of a maker
+## gets its own colour and the collection, the rival grid and the thumbnails read as different cars. The ids and saves
+## are untouched: this is only the default paint of a car the player has not painted (BrandPaint.for_car).
+const MODEL_PAINT: Dictionary = {
+	"bosfor_yildirim": Color(0.30, 0.32, 0.36),  # Vampa: titanio with the gold Ardore calipers
+	"kestrel_vanta": Color(0.96, 0.70, 0.06),  # Rombo: giallo
+	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Favilla: arancio
+	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Tromba: verde
+	"noctra_regent": Color(0.05, 0.07, 0.15),  # Ellerby: midnight blue
+	"noctra_sovereign": Color(0.32, 0.04, 0.08),  # Ravenscar: claret
+	"noctra_azure": Color(0.56, 0.64, 0.72),  # Kelham: glacier blue
+	"arden_havoc": Color(0.50, 0.04, 0.05),  # Anvil: brick red
+	"arden_shaker": Color(0.26, 0.44, 0.10),  # Mallet: olive
+	"arden_ramjet": Color(0.17, 0.18, 0.20),  # Ironclad: gunmetal
+	"atmaca_modified": Color(0.22, 0.08, 0.34),  # Kumo D: midnight purple
+	"kestrel_lynx": Color(0.70, 0.06, 0.09),  # Tsuki: crimson
+	"bosfor_vali": Color(0.52, 0.24, 0.09),  # Kaede: copper
+	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Moineau S: Marigny yellow
+	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Lucette e: teal
+	"noctra_titan": Color(0.11, 0.12, 0.13),  # Gipfel: graphite
+	"noctra_volta": Color(0.88, 0.88, 0.86),  # Donner: pearl white
+	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Funkel GT: Vossberg blue
+	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Sumbul: hyacinth
+	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Galata: bottle green
+	"bosfor_moda": Color(0.08, 0.12, 0.27),  # Liman: navy
+	"bosfor_pera": Color(0.38, 0.06, 0.07),  # Ufuk: maroon
+	"bosfor_sahil": Color(0.56, 0.70, 0.62),  # Kumsal: sea foam
+}
+
 static func brand_id(car_id: String) -> String:
 	return str(MODELS[car_id][0]) if MODELS.has(car_id) else ""
 
@@ -63,6 +93,13 @@ static func brand(car_id: String) -> Dictionary:
 static func brand_name(car_id: String) -> String:
 	return str(brand(car_id).get("name", ""))
 
+
+## Default (factory) paint of car_id: its model colour, else its maker's paint; fallback for a car without a maker.
+static func paint(car_id: String, fallback: Color = Color.WHITE) -> Color:
+	if MODEL_PAINT.has(car_id):
+		return MODEL_PAINT[car_id] as Color
+	var b: Dictionary = brand(car_id)
+	return b["paint"] as Color if b.has("paint") else fallback
 
 static func model_name(car_id: String) -> String:
 	return str(MODELS[car_id][1]) if MODELS.has(car_id) else car_id

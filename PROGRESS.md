@@ -1025,3 +1025,30 @@ hit position, face side and visibility range) and fixed at the material:
   Yildirim day 271-274; all under 450k/500). Low not re-measured: material-only changes, no geometry or draw change.
 - Tests: 1064 tests, 0 failed (headless).
 - Not done: Bogaz cool window still reads blue (by design, dimmer); 19.5:9 and Low preset frames not re-shot.
+
+## Lane fx/r3-roster: roster variety and main menu (2026-12-04, base origin/fx/pr14-gpu 9d2040c7, lead Opus 5.5)
+- Look-alike hulls: Vampa, Rombo and Tenko R are one vinish.dev body family (no other licensed body in the repo fits
+  Vampa without a new download, so its id and model stay). Every model of a maker now has its own factory colour
+  (`CarBrands.MODEL_PAINT` / `CarBrands.paint`, read by `BrandPaint.maker_paint`): Vampa titanium with gold calipers,
+  Rombo giallo, Tenko R white with its stripes; Gallatin coupes blue / brick red / olive / gunmetal; Ashcombe saloons
+  green / midnight / claret / glacier; Marigny hatches blue / yellow / teal; Lodos classics cream, hyacinth, bottle green,
+  navy, maroon, sea foam. Only the default paint of an unpainted car changes (saved paint wins, car ids and saves
+  untouched); rivals wear the same colours. Thumbnails re-rendered (ui_car_thumbs), manifest sha refreshed.
+  New test: no two catalog cars of one maker share a factory paint (test_brand_ui).
+- Classics: the six 1930s Lodos cars leave the street line-up: the garage strip and the < > stepping use
+  `CarCatalog.garage_ids()` (street cars first, then a CLASSICS section card, then the heritage cars); their class line
+  reads "1930s CLASSIC" in garage and menu (catalog class unchanged, so events and economy are untouched).
+- Main menu: the grey cyclorama and red horizon line are gone; the stage builds the garage room (glass ring with the
+  night skyline, sign wall, mezzanine, ceiling panels, polished concrete floor, turned so the sign wall stands behind
+  the car, fog 0.012); the contact shadow now reads on the lit floor. Featured event name wraps to two lines instead of
+  an ellipsis. Desktop district list hides when it would sit on the nav column (it overlapped SETTINGS and QUIT at
+  1920x1080; the career screen and its city map carry the same progress). Nav buttons: leaning Anton, graphite slabs
+  with a racing-red edge that thickens on hover/focus.
+- Evidence (RTX 5060 Ti desktop, High, private APPDATA): `evidence/screens/roster_menu_before` (9d2040c7) and
+  `evidence/screens/roster_menu` (this branch), scenario `devtools/scenarios/roster_menu.gd`, 1920x1080 and 2556x1179:
+  menu, garage on six cars, strip end; side by side in `evidence/screens/roster_menu_compare` (plus thumbs_before/after).
+- Tests (headless, targeted): test_brand_ui, test_ui_garage_brand, test_ui_main_menu (new featured/districts check),
+  test_ui_menu_fixes, test_ui_fit, test_car_shop, test_ui, test_ui_r12, test_onboarding, test_reduced_motion,
+  test_garage_look, test_menu_stage_pixels: all pass. Full suite left to CI.
+- Not done: no new body or kit for Vampa (needs a licensed download, owner call); menu race budgets unaffected (menu only),
+  menu GPU cost on a phone not measured.

@@ -114,6 +114,8 @@ func _ready() -> void:
 	_build_foreground()
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(_refresh_stats)
+	resized.connect(_fit_districts)
+	_fit_districts.call_deferred()
 	resized.connect(_fit_3d)  # the canvas rect changed (another aspect)
 	get_viewport().size_changed.connect(_fit_3d)  # the window pixels changed (the canvas rect may be the same)
 	_refresh_text()
@@ -208,6 +210,17 @@ func _fit_box(box: SubViewportContainer) -> void:
 	box.scale = size / px
 	if box == _stage_box and box.get_child_count() > 0 and box.get_child(0) is SubViewport:
 		(box.get_child(0) as SubViewport).scaling_3d_scale = stage_3d_scale(_stage_base_scale, size, pxi, MSTheme.phone)
+
+
+## Desktop district progress only where it clears the nav column: with eight 88 px nav rows on a 1080 canvas it ran over
+## SETTINGS and QUIT. The career screen and its city map carry the same progress.
+func _fit_districts() -> void:
+	var dist: Control = _fg.get_node_or_null("Districts") as Control if _fg != null else null
+	var nav: Control = _fg.get_node_or_null("Menu") as Control if _fg != null else null
+	if dist == null or nav == null:
+		return
+	var top: float = size.y - (MSTheme.safe_insets().w + EDGE_Y_PX) - dist.get_combined_minimum_size().y
+	dist.visible = not MSTheme.phone and top >= nav.position.y + nav.get_combined_minimum_size().y + 12.0
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
@@ -459,8 +472,9 @@ func _build_foreground() -> void:
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	col.add_child(_f_caption)
 	_f_name = MSTheme.make_label("", "display", MSTheme.px(46), MSTheme.PEARL)
-	_f_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_f_name.clip_text = true
+	_f_name.name = "FeaturedName"
+	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
+	_f_name.max_lines_visible = 2
 	col.add_child(_f_name)
 	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.TITANIUM)
 	col.add_child(_f_meta)
@@ -562,14 +576,17 @@ func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
 	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else 500.0, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", MSTheme.font("display"))
+	b.add_theme_font_override("font", MSTheme.font("slant"))  # the wordmark's leaning Anton, as on PLAY and RACE
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
-	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.5), MSTheme.tint(MSTheme.TITANIUM, 0.22), 2)  # a plate, so the column reads as buttons
-	clear.content_margin_left = MSTheme.px(18)
-	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.8), MSTheme.tint(MSTheme.TITANIUM, 0.6), 3)
-	hover.content_margin_left = MSTheme.px(18)
-	var focus: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.85), MSTheme.RED, 4)
-	focus.content_margin_left = MSTheme.px(18)
+	# Chamfered graphite slabs with a racing-red edge (the garage and results language); hover and focus thicken the edge.
+	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.78), MSTheme.tint(MSTheme.RED, 0.55), 3)
+	clear.border_width_bottom = 1
+	clear.border_color = MSTheme.tint(MSTheme.RED, 0.55)
+	clear.content_margin_left = MSTheme.px(22)
+	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.RED, 6)
+	hover.content_margin_left = MSTheme.px(22)
+	var focus: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), MSTheme.RED, 8)
+	focus.content_margin_left = MSTheme.px(22)
 	focus.draw_center = true
 	b.add_theme_stylebox_override("normal", clear)
 	b.add_theme_stylebox_override("hover", hover)
@@ -764,7 +781,7 @@ func _refresh_stats() -> void:
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
 	_car_name.set_car(car_id)
-	_car_class.text = GarageText.t("garage.class_" + CarCatalog.class_id(car_id))
+	_car_class.text = GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(car_id) else "garage.class_" + CarCatalog.class_id(car_id))
 	if stage != null and str(stage.get("car_id")) != car_id:
 		stage.call("show_car", car_id)
 	if _profile_card != null:
