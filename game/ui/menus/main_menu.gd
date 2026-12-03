@@ -36,6 +36,12 @@ const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
 const INTRO_STAGGER_S: float = 0.05
 const INTRO_RISE_PX: float = 24.0
+## Phone builds (MSTheme.phone, tablets too): the stage may hold at most this many times the pixels it held while the
+## engine sized it in canvas units (2340x1080 on a 2796x1290 phone). Physical pixels are 1.43x there, so that phone
+## gets them in full; a 2732x2048 tablet would be 2.03x and is held at 1.5x. 1.0 lets no phone exceed the old pixel
+## count (a window below the 1080 canvas, 1334x750, still drops to its own pixels: 0.48x). Desktop is never clamped.
+## Not measured on an iPhone yet: that measurement sets the final value.
+const STAGE_PHONE_MAX_PIXEL_GROWTH: float = 1.5
 
 ## Off in headless runs (no GPU, and tests load the menu many times); captures and the game have a display.
 static var showroom_enabled: bool = DisplayServer.get_name() != "headless"
@@ -107,6 +113,8 @@ func _ready() -> void:
 	_build_foreground()
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(_refresh_stats)
+	resized.connect(_fit_3d)  # the canvas rect changed (another aspect)
+	get_viewport().size_changed.connect(_fit_3d)  # the window pixels changed (the canvas rect may be the same)
 	_refresh_text()
 	_race_btn.grab_focus()
 	_play_intro()
@@ -137,8 +145,7 @@ func _build_stage() -> void:
 	var lite: bool = MSTheme.phone or Settings.get_preset_id() == "low"
 	_stage_box = SubViewportContainer.new()
 	_stage_box.name = "Showroom3D"
-	_stage_box.stretch = true
-	_stage_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage_box.stretch = true  # the SubViewport takes the box size; _fit_box() makes that the physical pixels
 	_stage_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
@@ -146,13 +153,54 @@ func _build_stage() -> void:
 	vp.audio_listener_enable_3d = false
 	Settings.apply_showroom_to_viewport(vp)  # desktop Medium/High: native scale and MSAA 4x (Settings.SHOWROOM_MSAA)
 	if lite:
-		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: fewer pixels, no mirror, no shadow
+		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: 0.8 of the stage pixels, no mirror, no shadow
 	_stage_box.add_child(vp)
 	add_child(_stage_box)
+	_fit_box(_stage_box)
 	var script: Script = load(STAGE_SCRIPT) as Script
 	stage = script.new("lite" if lite else "full") as Node3D
 	vp.add_child(stage)
 	_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
+
+
+## Pixel size of a 3D SubViewport that covers `canvas` units drawn at `px_per_unit` viewport pixels per unit: the
+## physical pixels of that rect. On a phone the count is held to STAGE_PHONE_MAX_PIXEL_GROWTH times the canvas-unit
+## count (same aspect, rounded down).
+static func stage_pixel_size(canvas: Vector2, px_per_unit: Vector2, phone: bool) -> Vector2i:
+	var want: Vector2 = canvas * px_per_unit
+	var growth: float = (want.x * want.y) / maxf(canvas.x * canvas.y, 1.0)
+	if phone and growth > STAGE_PHONE_MAX_PIXEL_GROWTH:
+		want = (want * sqrt(STAGE_PHONE_MAX_PIXEL_GROWTH / growth)).floor()
+	return Vector2i(maxi(roundi(want.x), 2), maxi(roundi(want.y), 2))
+
+
+## Canvas units of this menu -> pixels of the viewport it draws into (window pixels in the game: 1.0 on a 1920x1080
+## window, 1.333 at 2560x1440, 2.0 at 4K, about 1.194 on a 2796x1290 phone).
+func stage_px_per_unit() -> Vector2:
+	return (get_viewport_transform() * get_global_transform()).get_scale()
+
+
+## Renders a full-rect 3D box at the physical pixels of the rect it covers. A stretch SubViewportContainer sizes its
+## SubViewport from its own size in canvas units (Godot 4.7.2 subviewport_container.cpp: set_size_force(get_size() /
+## shrink)), which is 1920x1080 on every 16:9 window: the car was upscaled on a 1440p or 4K monitor next to sharp UI.
+## So the box takes the pixel size and is scaled back by canvas / pixels: same rect on screen, one texel per pixel.
+func _fit_box(box: SubViewportContainer) -> void:
+	if not box.is_inside_tree() or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var px: Vector2 = Vector2(stage_pixel_size(size, stage_px_per_unit(), MSTheme.phone))
+	box.position = Vector2.ZERO
+	box.size = px
+	box.scale = size / px
+
+
+## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
+func _fit_3d() -> void:
+	if _stage_box != null:
+		_fit_box(_stage_box)
+	if _holder != null:
+		for c: Node in _holder.get_children():
+			if c is SubViewportContainer and not c.is_queued_for_deletion():
+				_fit_box(c as SubViewportContainer)
 
 
 func _on_orbit_input(event: InputEvent) -> void:
@@ -562,12 +610,12 @@ func set_backdrop(node: Node) -> void:
 		node.get_parent().remove_child(node)
 	var container := SubViewportContainer.new()
 	container.stretch = true
-	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vp := SubViewport.new()
 	vp.handle_input_locally = false
 	container.add_child(vp)
 	_holder.add_child(container)
+	_fit_box(container)  # physical pixels, as the showroom
 	vp.add_child(node)
 
 
