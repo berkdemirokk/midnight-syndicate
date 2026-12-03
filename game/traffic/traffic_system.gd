@@ -125,6 +125,19 @@ func _initial_spawn() -> void:
 	respawns = 0
 
 
+## Local road edges (Track.get_road_span) cached per SPAN_BUCKET_M of the lap: CityBuilder answers by scanning the whole
+## centreline, far too slow per car per tick; each bucket is computed once, the first time a car gets there.
+const SPAN_BUCKET_M: float = 4.0
+var _span_cache: Dictionary = {}
+
+
+func _span_at(s: float) -> Vector2:
+	var k: int = int(floorf(s / SPAN_BUCKET_M))
+	if not _span_cache.has(k):
+		_span_cache[k] = track.get_road_span((float(k) + 0.5) * SPAN_BUCKET_M)
+	return _span_cache[k]
+
+
 func _lane_lat(oncoming: bool) -> float:
 	var half: float = track.width * 0.5 - NARROW_KERB_CLEAR_M if is_narrow() else minf(LANE_LAT_M, track.width * 0.5 - 2.0)
 	return -half if oncoming else half
@@ -151,7 +164,11 @@ func _physics_process(delta: float) -> void:
 		for i: int in race_cars.size():
 			want = minf(want, _follow_limit(c, _race_s[i], _race_v[i], _lat_of(race_cars[i], _race_s[i])))
 			lat_target += _yield_nudge(c, i)
-		c.drive(track, delta, want, clampf(lat_target, -LANE_MAX_M, LANE_MAX_M))
+		lat_target = clampf(lat_target, -LANE_MAX_M, LANE_MAX_M)
+		var span: Vector2 = _span_at(c.s)  # the fixed +-5 m lane sat on the rail where the road is narrower (Galata s ~1392: -4.0/+5.8)
+		if span.y - span.x > 2.0 * NARROW_KERB_CLEAR_M:
+			lat_target = clampf(lat_target, span.x + NARROW_KERB_CLEAR_M, span.y - NARROW_KERB_CLEAR_M)
+		c.drive(track, delta, want, lat_target)
 		_check_respawn(c, delta)
 
 
