@@ -1,7 +1,7 @@
 class_name NitroFlame
 extends Node3D
 ## Two tight additive flames at the exhaust tips: a bright core cone (white-hot base, electric blue, magenta
-## tip) with a wider halo, an ignition surge and one small OmniLight. Unshaded, so the scene does not light
+## tip) with a wider halo, an ignition surge, a blue road pool and (player only) one small OmniLight. Unshaded, so the scene does not light
 ## them. Drive with set_active(), set_strength() and pop(); is_emitting() reports the active state.
 ## The flames are meshes, not particles: a particle puff read as white smoke at speed (see FX_AND_SHADERS.md).
 
@@ -29,6 +29,14 @@ const MAGENTA: Color = Color(1.0, 0.1, 0.9)
 ## Rivals build no light (CarFx): a moving OmniLight changes the pipeline class of every mesh it passes (HITCHES.md).
 @export var with_light: bool = true
 static var diag_rival_light: bool = false  ## devtools A/B: rivals keep their nitro light
+## Blue wash on the road behind the tips while nitro burns: the lamp-pool shader (unshaded, additive, no light), so a
+## rival's nitro reads from the chase camera without the OmniLight's pipeline cost. One quad per car.
+const POOL_SHADER: String = "res://shaders/glow_pool.gdshader"
+const POOL_RADIUS_M: float = 1.6
+const POOL_ROAD_Y: float = -0.44  ## road level in car space (Underglow.ROAD_Y_LOCAL)
+const POOL_BACK_M: float = 0.9  ## centre behind the tips
+const POOL_TINT: Color = Color(0.25, 0.45, 1.0)
+@export var pool_glow: float = 0.9
 @export var core_glow: float = 0.9  ## HDR brightness of the core; above 1.0 it blooms (3.5 washed the whole flame to white, 1.7 still did)
 @export var halo_glow: float = 0.5
 
@@ -38,6 +46,8 @@ var _halos: Array[MeshInstance3D] = []
 var _core_mat: StandardMaterial3D
 var _halo_mat: StandardMaterial3D
 var _light: OmniLight3D
+var _pool: MeshInstance3D
+var _pool_mat: ShaderMaterial
 var _strength: float = 0.0
 var _pop_timer: float = 0.0
 var _active: bool = false
@@ -68,6 +78,19 @@ func _ready() -> void:
 		_light.omni_range = light_range
 		_light.shadow_enabled = false
 		add_child(_light)
+	_pool_mat = ShaderMaterial.new()
+	_pool_mat.shader = load(POOL_SHADER) as Shader
+	_pool_mat.set_shader_parameter("tint", POOL_TINT)
+	_pool_mat.set_shader_parameter("radius_m", POOL_RADIUS_M)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(POOL_RADIUS_M * 2.0, POOL_RADIUS_M * 2.0)
+	_pool = MeshInstance3D.new()
+	_pool.name = "NitroPool"
+	_pool.mesh = plane
+	_pool.material_override = _pool_mat
+	_pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pool.position = Vector3(0.0, POOL_ROAD_Y, POOL_BACK_M)
+	add_child(_pool)
 	set_active(false)
 
 
@@ -78,8 +101,10 @@ func set_exhaust_points(points: PackedVector3Array) -> void:
 		_holders[i].position = points[i]
 		mid += points[i]
 	if points.size() > 0:
+		mid /= float(points.size())
 		if _light != null:
-			_light.position = mid / float(points.size()) + Vector3(0.0, 0.0, 0.5)
+			_light.position = mid + Vector3(0.0, 0.0, 0.5)
+		_pool.position = Vector3(mid.x, POOL_ROAD_Y, mid.z + POOL_BACK_M)
 
 
 func set_active(on: bool) -> void:
@@ -88,6 +113,7 @@ func set_active(on: bool) -> void:
 		h.visible = on
 	if _light != null:
 		_light.visible = on
+	_pool.visible = on
 	if on:
 		set_process(true)
 	else:
@@ -103,6 +129,7 @@ func set_mesh_layers(mask: int) -> void:
 		mi.layers = mask
 	for mi: MeshInstance3D in _halos:
 		mi.layers = mask
+	_pool.layers = mask
 
 
 func is_emitting() -> bool:
@@ -137,6 +164,7 @@ func _process(delta: float) -> void:
 	var glow: float = (POP_GLOW_MUL if popping else 1.0) * (1.0 + jitter)
 	_core_mat.albedo_color = Color(core_glow, core_glow, core_glow) * glow
 	_halo_mat.albedo_color = Color(halo_glow, halo_glow, halo_glow) * glow
+	_pool_mat.set_shader_parameter("strength", pool_glow * maxf(_strength, 0.35) * glow)
 	if _light != null:
 		_light.light_energy = light_energy * _strength * (POP_LIGHT_MUL if popping else 1.0) if _active else 0.0
 

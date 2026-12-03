@@ -135,6 +135,9 @@ func test_nitro_flames_are_unshaded_additive_and_only_on_nitro() -> void:
 		check(m != null and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "flame material is lit")
 		check(m != null and m.blend_mode == BaseMaterial3D.BLEND_MODE_ADD, "flame material is not additive")
 		check(not mi.is_visible_in_tree(), "flame visible while nitro is off")
+	var pool := fl.get_node_or_null("NitroPool") as MeshInstance3D
+	check(pool != null and pool.material_override is ShaderMaterial, "nitro road glow pool exists (lamp-pool shader, no light)")
+	check(pool != null and not pool.is_visible_in_tree(), "nitro pool visible while nitro is off")
 	fl.set_strength(1.0)
 	fl.set_active(true)
 	fl.pop()
@@ -142,11 +145,14 @@ func test_nitro_flames_are_unshaded_additive_and_only_on_nitro() -> void:
 	check(fl.is_emitting(), "set_active(true) did not start the flames")
 	for mi: MeshInstance3D in meshes:
 		check(mi.is_visible_in_tree(), "flame hidden while nitro is on")
+	check(pool != null and pool.is_visible_in_tree(), "nitro pool hidden while nitro is on")
+	check(pool != null and float((pool.material_override as ShaderMaterial).get_shader_parameter("strength")) > 0.3, "nitro pool glows while nitro is on")
 	fl.set_active(false)
 	await frames(2)
 	check(not fl.is_emitting(), "set_active(false) did not stop the flames")
 	for mi: MeshInstance3D in meshes:
 		check(not mi.is_visible_in_tree(), "flame still visible after nitro ended")
+	check(pool != null and not pool.is_visible_in_tree(), "nitro pool still visible after nitro ended")
 	await cleanup([fl])
 
 
@@ -348,5 +354,6 @@ func _smoke_emitting(fx: CarFx) -> bool:
 func _flame_meshes(node: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	for c: Node in node.find_children("*", "MeshInstance3D", true, false):
-		out.append(c as MeshInstance3D)
+		if c.name != "NitroPool":  # the road glow pool is checked on its own
+			out.append(c as MeshInstance3D)
 	return out
