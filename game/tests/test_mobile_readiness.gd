@@ -287,3 +287,13 @@ func test_settings_save_is_atomic() -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	Settings.config_path = saved
+
+
+func test_reflection_panoramas_compressed_where_quality_holds() -> void:
+	# BPTC/ASTC high quality kept where the decompressed PSNR stayed >= 40 dB (night 41.5, maslak night 43.1, workshop 45.7);
+	# day (39.3) and city_01 night (39.8) stay lossless: banding risk in the paint reflection.
+	var dir: String = "res://assets/vehicles/shared/"
+	for n: String in ["street_pano_night.jpg", "street_pano_istanbul_maslak_night.jpg", "workshop_pano.jpg"]:
+		check(FileAccess.get_file_as_string(dir + n + ".import").contains("compress/mode=2"), "%s compressed" % n)
+	for n: String in ["street_pano_day.jpg", "street_pano_city_01_night.jpg"]:
+		check(FileAccess.get_file_as_string(dir + n + ".import").contains("compress/mode=0"), "%s stays lossless" % n)
