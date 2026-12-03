@@ -29,6 +29,13 @@ const MAGENTA: Color = Color(1.0, 0.1, 0.9)
 ## Rivals build no light (CarFx): a moving OmniLight changes the pipeline class of every mesh it passes (HITCHES.md).
 @export var with_light: bool = true
 static var diag_rival_light: bool = false  ## devtools A/B: rivals keep their nitro light
+## Without the light (rivals) the blue road wash behind the pipes comes back as an additive pool on the road: the same
+## glow_pool shader as the lane lamps and the underglow, so no new pipeline class. 5beffe7b rivals lit the wet road blue.
+const ROAD_POOL_Y: float = -0.44  ## car-space road level (Underglow.ROAD_Y_LOCAL)
+const ROAD_POOL_RADIUS_M: float = 2.2
+const ROAD_POOL_BACK_M: float = 0.9  ## pool centre behind the pipe midpoint
+const ROAD_POOL_TINT: Color = Color(0.25, 0.45, 1.0)  ## the light colour above, a little deeper
+@export var road_pool_glow: float = 0.9
 @export var core_glow: float = 0.9  ## HDR brightness of the core; above 1.0 it blooms (3.5 washed the whole flame to white, 1.7 still did)
 @export var halo_glow: float = 0.5
 
@@ -38,6 +45,8 @@ var _halos: Array[MeshInstance3D] = []
 var _core_mat: StandardMaterial3D
 var _halo_mat: StandardMaterial3D
 var _light: OmniLight3D
+var _pool: MeshInstance3D  ## rivals only: road glow in place of the light
+var _pool_mat: ShaderMaterial
 var _strength: float = 0.0
 var _pop_timer: float = 0.0
 var _active: bool = false
@@ -68,6 +77,21 @@ func _ready() -> void:
 		_light.omni_range = light_range
 		_light.shadow_enabled = false
 		add_child(_light)
+	else:
+		_pool_mat = ShaderMaterial.new()
+		_pool_mat.shader = load("res://shaders/glow_pool.gdshader") as Shader
+		_pool_mat.set_shader_parameter("tint", ROAD_POOL_TINT)
+		_pool_mat.set_shader_parameter("radius_m", ROAD_POOL_RADIUS_M)
+		_pool_mat.set_shader_parameter("strength", 0.0)
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(ROAD_POOL_RADIUS_M * 2.0, ROAD_POOL_RADIUS_M * 2.0)
+		_pool = MeshInstance3D.new()
+		_pool.name = "NitroPool"
+		_pool.mesh = plane
+		_pool.material_override = _pool_mat
+		_pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_pool.position = Vector3(0.0, ROAD_POOL_Y, ROAD_POOL_BACK_M)
+		add_child(_pool)
 	set_active(false)
 
 
@@ -78,8 +102,11 @@ func set_exhaust_points(points: PackedVector3Array) -> void:
 		_holders[i].position = points[i]
 		mid += points[i]
 	if points.size() > 0:
+		mid /= float(points.size())
 		if _light != null:
-			_light.position = mid / float(points.size()) + Vector3(0.0, 0.0, 0.5)
+			_light.position = mid + Vector3(0.0, 0.0, 0.5)
+		if _pool != null:
+			_pool.position = Vector3(mid.x, ROAD_POOL_Y, mid.z + ROAD_POOL_BACK_M)
 
 
 func set_active(on: bool) -> void:
@@ -88,12 +115,16 @@ func set_active(on: bool) -> void:
 		h.visible = on
 	if _light != null:
 		_light.visible = on
+	if _pool != null:
+		_pool.visible = on
 	if on:
 		set_process(true)
 	else:
 		_pop_timer = 0.0
 		if _light != null:
 			_light.light_energy = 0.0
+		if _pool_mat != null:
+			_pool_mat.set_shader_parameter("strength", 0.0)
 		set_process(false)
 
 
@@ -139,6 +170,8 @@ func _process(delta: float) -> void:
 	_halo_mat.albedo_color = Color(halo_glow, halo_glow, halo_glow) * glow
 	if _light != null:
 		_light.light_energy = light_energy * _strength * (POP_LIGHT_MUL if popping else 1.0) if _active else 0.0
+	if _pool_mat != null:
+		_pool_mat.set_shader_parameter("strength", road_pool_glow * _strength * (POP_LIGHT_MUL if popping else 1.0) if _active else 0.0)
 
 
 func _flame_mesh(mesh: ArrayMesh, mat: Material) -> MeshInstance3D:

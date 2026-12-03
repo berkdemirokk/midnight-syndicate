@@ -150,6 +150,28 @@ func test_nitro_flames_are_unshaded_additive_and_only_on_nitro() -> void:
 	await cleanup([fl])
 
 
+func test_rival_nitro_has_road_pool_and_no_light() -> void:
+	# Rivals build no OmniLight (pipeline hitches); a glow_pool quad on the road gives back the blue wash 5beffe7b had.
+	var fl := load("res://fx/nitro_flame.tscn").instantiate() as NitroFlame
+	fl.with_light = false
+	add(fl)
+	await frames(2)
+	check(fl.find_children("*", "OmniLight3D", true, false).is_empty(), "rival nitro built a light")
+	var pool := fl.get_node_or_null("NitroPool") as MeshInstance3D
+	check(pool != null, "rival nitro has no road pool")
+	if pool != null:
+		check(not pool.is_visible_in_tree(), "road pool visible while nitro is off")
+		fl.set_strength(1.0)
+		fl.set_active(true)
+		await frames(3)
+		check(pool.is_visible_in_tree(), "road pool hidden while nitro is on")
+		check(float((pool.material_override as ShaderMaterial).get_shader_parameter("strength")) > 0.5, "road pool too dim at full strength")
+		fl.set_active(false)
+		await frames(2)
+		check(not pool.is_visible_in_tree(), "road pool still visible after nitro ended")
+	await cleanup([fl])
+
+
 func test_nitro_start_at_rest_does_not_start_tyre_smoke() -> void:
 	# The flames are the nitro effect. Tyre smoke comes only from slip, drift or launch wheelspin.
 	var car := ArcadeCar.new()
