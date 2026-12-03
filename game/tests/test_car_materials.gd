@@ -322,3 +322,21 @@ func test_bulb_tail_lamps_stay_plain() -> void:
 	check(lamp != null and lamp.emission_texture != null and lamp.uv1_triplanar, "TAIL_LED does not give a lamp without UVs its rows")
 	forced.free()
 
+
+
+## Barcelona races swap the number picture of one car only (M_Plate is per car); Istanbul keeps the cars' own plates.
+func test_city_plate_picture_is_per_car() -> void:
+	var a: CarLod = _car()
+	var b: CarLod = _car()
+	CarMaterials.apply(a)
+	CarMaterials.apply(b)
+	var before: Texture2D = _material(b, "M_Plate").albedo_texture
+	check(before != null, "the hero car's plate carries a number picture")
+	for i: int in 8:
+		check(ResourceLoader.exists(RaceScene.CITY_PLATES["barcelona_"] % i), "Barcelona plate %d is shipped" % i)
+	var tex: Texture2D = load(RaceScene.CITY_PLATES["barcelona_"] % 3) as Texture2D
+	CarMaterials.set_plate_picture(a, tex)
+	check(_material(a, "M_Plate").albedo_texture == tex, "set_plate_picture did not reach M_Plate")
+	check(_material(b, "M_Plate").albedo_texture == before, "another car's plate changed with it")
+	a.free()
+	b.free()

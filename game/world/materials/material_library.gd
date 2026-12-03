@@ -251,7 +251,20 @@ static func _build(mat_name: String) -> Material:
 		w.set_shader_parameter("glass_reflect", tuning.pane_night_reflect)
 		return w
 	if mat_name == "M_ShopInterior":
-		return _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+		var shop: ShaderMaterial = _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+		# The whole shop is lit, not only the brightest goods: at the window threshold the back wall stayed black and
+		# the shelf items glowed alone as loose magenta / green blocks (Yildirim night, GPU run 20261203_191912).
+		# The blurred goods only shade how brightly each part of the shop is lit (a low, wide threshold: no loose blocks,
+		# and at 0 every bay burnt to one cream slab); the room behind the glass (interior mapping, one room per shop
+		# bay, ceiling lamp) gives the depth a lit shop has at night.
+		shop.set_shader_parameter("glow_threshold", 0.05)
+		shop.set_shader_parameter("glow_softness", 0.4)
+		shop.set_shader_parameter("glow_energy", float(shop.get_shader_parameter("glow_energy")) * 0.75)
+		shop.set_shader_parameter("emissive_blur", 4.0)
+		shop.set_shader_parameter("interior_strength", 1.0)
+		shop.set_shader_parameter("room_size_m", Vector2(4.0, 3.2))
+		shop.set_shader_parameter("room_depth_m", 4.5)
+		return shop
 	if mat_name == "M_ShopGlass":
 		return _glass(mat_name, r)
 	if mat_name == "M_Skyline":

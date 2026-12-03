@@ -83,7 +83,8 @@ void fragment() {
 		col = mix(col, shutter, lit_dusk);
 	} else if (sh < closed_share + cool_share) {
 		float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-		col = mix(col, vec3(l) * vec3(0.82, 0.92, 1.08) * 1.15, lit_dusk);
+		// half the picture's own colour, no extra gain: the full grey at x1.15 burnt to flat white panes (Bogaz night, GPU run 20261203_191912)
+		col = mix(col, mix(col, vec3(l) * vec3(0.82, 0.92, 1.08), 0.5) * 0.8, lit_dusk);
 	} else {
 		col *= mix(1.0, mix(0.6, 1.25, fract(sh * 9.7)), lit_dusk);
 	}

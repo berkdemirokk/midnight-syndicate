@@ -10,8 +10,8 @@ shader_type spatial;
 
 render_mode depth_draw_opaque, cull_back, specular_schlick_ggx;
 
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D emissive_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;  // anisotropic: shop and window rows are seen edge-on from the chase camera; trilinear smeared them into blocks
+uniform sampler2D emissive_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // Multiplies albedo after tint. Glass panes use about 0.2, walls on impostors about 1.
 uniform float albedo_scale : hint_range(0.0, 4.0) = 1.0;
@@ -58,6 +58,8 @@ uniform vec3 sun_colour : source_color = vec3(0.0, 0.0, 0.0);
 uniform vec3 frame_colour : source_color = vec3(0.10, 0.11, 0.12);
 
 uniform float shade_lift : hint_range(0.0, 1.0) = 0.0;
+// Mip bias on the emissive read: > 0 softens the glow picture (shop interiors: the lit room, not its painted goods).
+uniform float emissive_blur : hint_range(0.0, 8.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -88,7 +90,7 @@ void fragment() {
 	ALBEDO = texture(albedo_tex, UV).rgb * tint.rgb * albedo_scale;
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
-	vec3 e = texture(emissive_tex, UV).rgb;
+	vec3 e = texture(emissive_tex, UV, emissive_blur).rgb;
 	float peak = max(e.r, max(e.g, e.b));
 	float on = smoothstep(glow_threshold, glow_threshold + glow_softness, peak);
 	float lum = dot(e, vec3(0.3, 0.59, 0.11));
@@ -145,13 +147,17 @@ void fragment() {
 				shade *= 1.0 - 0.35 * step(hit.y, cs.y * 0.34) * step(0.35, hash13(vec3(cell, floor(hit.x * 1.3))));
 			}
 			vec3 interior = room * shade * mix(1.0, 0.4, depth01);
+			// Lit by a ceiling lamp: bright under the ceiling, dim at the floor. Without it a tall cell (a balcony door)
+			// showed one even pale slab (Dolapdere night, GPU run 20261203_191912).
+			float lamp_y = clamp((p.y + d.y * th) / cs.y, 0.0, 1.0);
+			float lamp = mix(0.35, 1.15, lamp_y * lamp_y);
 			// Blinds or a curtain close part of some windows (flat, on the glass plane).
 			float blind = hash13(vec3(cell.yx, 11.0));
 			float cover = step(0.62, blind) * step(1.0 - (blind - 0.62) * 2.2, fract(c).y);
 			interior = mix(interior, vec3(0.62, 0.60, 0.55) * (0.7 + 0.3 * rh), cover);
 			ALBEDO = mix(ALBEDO, interior * interior_day_light, interior_strength);
 			// A lit room glows with its own depth instead of the flat atlas cell.
-			glow = mix(glow, interior * white * on * glow_energy * 1.7, interior_strength);
+			glow = mix(glow, interior * lamp * white * on * glow_energy * 1.7, interior_strength);
 			if (cell_size_m.x > 0.0) {
 				float gapm = step(cell_mullion_m, p.x) * step(cell_mullion_m, p.y);
 				ALBEDO = mix(frame_colour, ALBEDO, gapm);

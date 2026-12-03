@@ -42,6 +42,7 @@ const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const FX_CAR_SCENE: String = "res://fx/car_fx.tscn"
 const FX_SPEED_SCENE: String = "res://fx/speed_lines.tscn"
 const FX_RAIN_SCENE: String = "res://fx/rain.tscn"
+const CITY_PLATES: Dictionary = {"barcelona_": "res://assets/vehicles/shared/plates/plate_bcn_%d.png"}  ## track scene key -> the city's own number pictures (8 each, assets_src/vehicles/shared/build_plates.py); Istanbul keeps the cars' own plates
 ## Render layers (see also PlanarReflection.excluded_layers, rain.gd):
 ##   bit 0 (layer 1)  default: everything, incl. cars, track props, the wet road is also on bit 1 only
 ##   bit 1 (layer 2)  wet road (M_Asphalt meshes only): the planar mirror leaves it out
@@ -565,6 +566,9 @@ func _spawn_cars() -> void:
 func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 	_world.add_child(car)
 	cars.append(car)
+	for key: String in CITY_PLATES:
+		if config_used.track_scene.contains(key):
+			CarMaterials.set_plate_picture(car, load(String(CITY_PLATES[key]) % ((cars.size() - 1) % 8)) as Texture2D)
 	var lod: CarLod = _car_lod(car)
 	if lod != null:
 		var phone: bool = GraphicsPreset.is_phone_profile()

@@ -177,6 +177,16 @@ static func set_caliper(car: Node, colour: Color) -> void:
 				mi.set_surface_override_material(s, own_of[m])
 
 
+## Swaps this car's number picture (M_Plate is per car, and the PlatePicture decal of a merged plate). Cars whose plate
+## carries no picture keep theirs. Used for the city's own plates (Barcelona races, RaceScene).
+static func set_plate_picture(car: Node, tex: Texture2D) -> void:
+	_each_material(car, "M_Plate", func(m: StandardMaterial3D) -> void:
+		if m.albedo_texture != null:
+			m.albedo_texture = tex)
+	for d: Node in car.find_children("PlatePicture", "Decal", true, false):
+		(d as Decal).texture_albedo = tex
+
+
 static func set_rim_color(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
 
