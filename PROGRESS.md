@@ -928,3 +928,21 @@ All GPU/iPhone-dependent items GPU VALIDATION PENDING; no score claimed.
   (d3ee3112) with its test; open.
 - Hero car (noctra_sable) door/hood wobble: source panel shape, earlier fairing attempts rejected; needs a remodel or a
   cleaner source (owner). Race-start peaks and shader hitches: need GPU attribution before cutting anything.
+- Quality recovery plan (docs/design/QUALITY_RECOVERY_PLAN_2026-12-03.md), cloud CPU frames only (GALLIVM_PERF=nopt,
+  lighting_valid=true):
+  - Guard rails (12f58821): render block in every sidecar, unlit-frame warning, golden manifest (11 RTX frames) and
+    golden_compare.gd, review rules in CLAUDE.md/AGENTS.md.
+  - Far-building pictures back to 1024 px (1f72a583); desktop detail profile for Taksim/Nisantasi/Dolapdere/Yildirim
+    (33748ef5; phone profile unchanged).
+  - Garage light rig (de537589): key 1.2 over fill 0.4, fill follows the camera, probe sees its own floor and three
+    feathered strips; before/after on six paints in evidence/cloud_lavapipe/garage_rig_2026-12-03 (golden compare
+    RANGE_BROKEN by design: other layout, darker hood; new GPU baseline is the owner's step).
+  - Asphalt (47eddecb): TimeOfDay.ROAD_TONE linear table, markings/kerb by hour, crack line painted out of asphalt_02.
+  - Car materials (86bc70e3): anisotropic filter on grazing textures, mipmaps on five shared maps, rival rims c0c0c0,
+    LED rows on the ten no-UV modern tail lamps.
+  - Menu stage at physical pixels (e6936c14), small screens keep their 3D pixels and phones are held through the 3D
+    scale (f6fd9616; review found SE/XR at 0.48-0.59 of the old pixels). Docs e298298b.
+  - CI on e6936c14: 1059 tests, 1 failed: test_drift_harbour_autopilot stuck=1 (the known chaotic drift-session stuck
+    above; passes alone and with test_drift_fx locally, 3 of 3 runs).
+  - Bogaz High cannot be rendered in the cloud any more: llvmpipe went past the 14 GB memory limit twice (13.5 GB RSS);
+    road look checked on Low instead.
