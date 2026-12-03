@@ -73,12 +73,15 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var lod1_end_m: float = 180.0
 @export var lod1_end_low_m: float = 0.0  ## > 0: lod1_end_m on the Low preset (Yildirim: the painted impostor takes over sooner); 0 = lod1_end_m everywhere
 @export var lod0_end_low_m: float = 0.0  ## > 0: lod0_end_m on the Low preset; 0 = lod0_end_m everywhere
+@export var lod0_end_desktop_m: float = 0.0  ## > 0: lod0_end_m on the desktop detail profile (detail_values: Medium and High off the phone profile); 0 = lod0_end_m everywhere
 @export var second_row_cell_m: float = 0.0  ## > 0: back-row impostors are batched per asset and per cell this long along the lap (frustum-culled), not one MultiMesh per asset over the whole map; 0 = per asset
 @export var ground_cell_m: float = 0.0  ## > 0: the road GLB's map-sized "ground" mesh is cut into square cells this size so the frustum culls the part behind and beside the camera (Yildirim: 15k triangles drawn in every frame); 0 = one mesh
 @export var lod_fade_m: float = 4.0  ## dithered cross-fade band on every LOD and category switch
 @export var prop_lod1_begin_m: float = 60.0  ## props with a _lod1 file switch to it here
+@export var prop_lod1_begin_desktop_m: float = 0.0  ## > 0: prop_lod1_begin_m on the desktop detail profile; 0 = prop_lod1_begin_m everywhere
 @export var prop_furniture_end_m: float = 90.0  ## small street furniture
 @export var prop_far_end_m: float = 250.0  ## circuit, lamps, signs, overhead; bay backdrop is unlimited (0)
+@export var prop_far_end_desktop_m: float = 0.0  ## > 0: prop_far_end_m on the desktop detail profile; 0 = prop_far_end_m everywhere
 @export var prop_far_end_low_m: float = 75.0  ## Low preset: lamps, signs and overhead props end here (budget 250 draws)
 @export var prop_sign_end_low_m: float = 40.0  ## Low preset: multi-surface signs are the costliest props per draw
 @export var sign_lod1_begin_low_m: float = 0.0  ## > 0: Low preset, sign props switch to their _lod1 file here instead of prop_lod1_begin_m (Yildirim: flat letters, the tube letters are 1-2k triangles a sign); 0 = off
@@ -131,6 +134,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 ## Waterfront floodlights: one cool-white spot above each container stack and gantry crane base, aimed at it.
 ## No distance fade: the stacks sit 100 to 300 m from the promenade, past the normal fade.
 @export var parked_car_count: int = 80  ## Arden Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
+@export var parked_car_count_desktop: int = 0  ## > 0: parked_car_count on the desktop detail profile; 0 = parked_car_count everywhere
 const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
 ## Low preset: the 7k-triangle LOD0 ends at 14 m and the 2.5k LOD1 at 45 m, the last car still at 150 m. Bogaz Low drew
 ## 37.7k primitives of parked cars 10 s after GO and 50k at the start (draw_breakdown 2026-12-02), mostly LOD0 cars.
@@ -238,10 +242,10 @@ func _ready() -> void:
 	var racing: Dictionary = d["racing"]
 	var lap: float = float(d["lap_length"])
 	_dress_lap = lap  # _c_index needs the lap before the dressing pass
-	if lod1_end_low_m > 0.0 and Settings.get_preset_id() == "low":
-		lod1_end_m = lod1_end_low_m
-	if lod0_end_low_m > 0.0 and Settings.get_preset_id() == "low":
-		lod0_end_m = lod0_end_low_m
+	# Before anything is built: building ranges, prop bands and the parked-car pass all read these properties.
+	var detail: Dictionary = detail_values(Settings.get_preset_id(), GraphicsPreset.is_phone_profile())
+	for key: String in detail.keys():
+		set(key, detail[key])
 	stats ={"first_row": 0, "second_row_instances": 0, "second_row_multimeshes": 0, "prop_instances": 0,
 		"prop_multimeshes": 0, "prop_colliders": 0, "missing_props": 0, "occluders": 0, "lights": 0,
 		"lights_dropped": 0, "probes": 0, "road_surfaces": 0, "road_colliders": 0, "corridor_pushes": []}
@@ -269,6 +273,29 @@ func _ready() -> void:
 	TrackGuard.build_soon(self)  # a physics frame later, once the colliders above are in the space: one smooth wall in front of every seam and building box
 	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	stats["load_time_ms"] = load_time_ms
+
+
+## LOD distances and parked-car count this track builds with, by property name (call it before _ready(), which writes
+## them back). Low takes the *_low overrides; Medium and High take the *_desktop ones unless the phone profile is on:
+## the authored values are iPhone budget cuts (Yildirim High balkan_run, RTX 5060 Ti: that stage cut 123k primitives for 0.18 ms).
+func detail_values(preset_id: String, phone_profile: bool) -> Dictionary:
+	var out: Dictionary = {"lod0_end_m": lod0_end_m, "lod1_end_m": lod1_end_m, "prop_lod1_begin_m": prop_lod1_begin_m,
+		"prop_far_end_m": prop_far_end_m, "parked_car_count": parked_car_count}
+	if preset_id == "low":
+		if lod1_end_low_m > 0.0:
+			out["lod1_end_m"] = lod1_end_low_m
+		if lod0_end_low_m > 0.0:
+			out["lod0_end_m"] = lod0_end_low_m
+	elif not phone_profile:
+		if lod0_end_desktop_m > 0.0:
+			out["lod0_end_m"] = lod0_end_desktop_m
+		if prop_lod1_begin_desktop_m > 0.0:
+			out["prop_lod1_begin_m"] = prop_lod1_begin_desktop_m
+		if prop_far_end_desktop_m > 0.0:
+			out["prop_far_end_m"] = prop_far_end_desktop_m
+		if parked_car_count_desktop > 0:
+			out["parked_car_count"] = parked_car_count_desktop
+	return out
 
 
 # --- racing line, grid, checkpoints ---------------------------------------------------------
