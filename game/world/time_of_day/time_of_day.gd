@@ -639,6 +639,10 @@ func _tune_window(sm: ShaderMaterial) -> void:
 	if sm.resource_name == "M_ImpostorAtlas" and impostor_glow >= 0.0:
 		glow = impostor_glow
 	_scale_param(sm, "glow_energy", glow)
+	if sm.resource_name == "M_ShopInterior":
+		# The lit room behind shop glass is a night look: by day its dim interior_day_light painted over the shop picture
+		# and every shop row read as dark empty glass.
+		_scale_param(sm, "interior_strength", 1.0 if id == NIGHT else (0.5 if id == "sunset" else 0.0))
 	if sm.resource_name == "M_ImpostorAtlas":
 		var it: Variant = _base_param(sm, "tint")
 		var ic: Color = it if it is Color else Color.WHITE

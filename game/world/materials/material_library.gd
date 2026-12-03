@@ -78,6 +78,10 @@ static var _debug: StandardMaterial3D
 
 ## True when the name has a recipe in one of the materials.json files.
 const APT_LIFT: float = 1.7  ## Yildirim apartman renders (Poly Haven stucco sets, mean albedo 0.55 to 0.68) read brown in the lit street without a lift
+## M_Ground with its CC0 concrete scan (mean sRGB 75): the recipe's flat #2B2F36 times the scan left an albedo near 0.0015,
+## so lots between the blocks rendered pure black in shade by day and everywhere at night (Taksim, Nisantasi). The scan
+## carries the colour; the tint only cools it a little.
+const GROUND_TINT: Color = Color(0.80, 0.82, 0.86)
 const WOOD_LIFT: float = 2.6  ## dark timber photo set times a dark tint rendered the wooden houses black
 ## Kerb: this share of the tuned kerb lift (1.8), so the stripe along the road reads as concrete, not white paint.
 ## This is the night value (the kerb catches lamp light); TimeOfDay.KERB_TONE lowers it by day and at sunset.
@@ -251,7 +255,22 @@ static func _build(mat_name: String) -> Material:
 		w.set_shader_parameter("glass_reflect", tuning.pane_night_reflect)
 		return w
 	if mat_name == "M_ShopInterior":
-		return _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+		var shop: ShaderMaterial = _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+		# The whole shop is lit, not only the brightest goods: at the window threshold the back wall stayed black and
+		# the shelf items glowed alone as loose magenta / green blocks (Yildirim night, GPU run 20261203_191912).
+		# The blurred goods only shade how brightly each part of the shop is lit (a low, wide threshold: no loose blocks,
+		# and at 0 every bay burnt to one cream slab); the room behind the glass (interior mapping, one room per shop
+		# bay, ceiling lamp) gives the depth a lit shop has at night.
+		shop.set_shader_parameter("glow_threshold", 0.05)
+		shop.set_shader_parameter("glow_softness", 0.4)
+		shop.set_shader_parameter("glow_energy", float(shop.get_shader_parameter("glow_energy")) * 0.75)
+		# blur 4 / strength 1 turned every shop window into one amber slab (fx/visual review): a light blur keeps the
+		# shelves legible, half strength keeps the room depth over them. TimeOfDay drops the room by day.
+		shop.set_shader_parameter("emissive_blur", 1.5)
+		shop.set_shader_parameter("interior_strength", 0.55)
+		shop.set_shader_parameter("room_size_m", Vector2(4.0, 3.2))
+		shop.set_shader_parameter("room_depth_m", 4.5)
+		return shop
 	if mat_name == "M_ShopGlass":
 		return _glass(mat_name, r)
 	if mat_name == "M_Skyline":
@@ -309,6 +328,8 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.wall_albedo_scale)  # facade walls: the building kit uses these
 	if mat_name.begins_with("M_Wood"):
 		m.albedo_color = _scale_rgb(m.albedo_color, WOOD_LIFT)
+	if mat_name == "M_Ground" and not tex.is_empty():
+		m.albedo_color = GROUND_TINT
 	if not tex.is_empty() and not kit_tex:
 		# Walls and ground have no UVs in metres, so project them in world space.
 		m.uv1_triplanar = true

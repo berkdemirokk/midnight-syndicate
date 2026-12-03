@@ -159,8 +159,9 @@ def contact_sheets(out, tracks, tods, presets, compare, look_presets=()):
     def tile(path, label):
         im = Image.open(path).convert("RGB").resize((tw, th)) if path and os.path.exists(path) else Image.new("RGB", (tw, th), (60, 60, 60))
         d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, tw, 18], fill=(0, 0, 0))
-        d.text((4, 3), label if path and os.path.exists(path) else label + " MISSING", fill=(255, 255, 255))
+        # label along the bottom edge: across the top it hid the garage header and read as a clipped title
+        d.rectangle([0, th - 18, tw, th], fill=(0, 0, 0))
+        d.text((4, th - 15), label if path and os.path.exists(path) else label + " MISSING", fill=(255, 255, 255))
         return im
 
     def sheets(preset, track_dir, garage_dir, prefix, label):
