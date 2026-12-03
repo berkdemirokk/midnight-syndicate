@@ -234,7 +234,7 @@ Causes found and what changed:
   saturated pools give dark asphalt with soft lamp pools (`sbs_bogaz_night_low.jpg`). Maslak night Low gets the same change: road readable, no patches.
 - **Night skies purple.** Blue mid colour plus orange glow mixes to mauve. `night_sky.gdshader`: new `sky_saturation` 0.62 applied before the moon, default glow
   colour from violet (0.20,0.09,0.25) to warm (0.24,0.15,0.09) (Maslak had no override). City and Bogaz now read slate-navy.
-- **Maslak day road dark and flat.** `TimeOfDay.ROAD_LIFT` (new, keyed by track scene file and hour): Maslak day asphalt x1.5 on top of the day 1.2. The asphalt texture and cracks now read.
+- **Maslak day road dark and flat.** `TimeOfDay.ROAD_LIFT` (new, keyed by track scene file and hour): Maslak day asphalt x1.5 on top of the day 1.2. The asphalt texture and cracks now read. (Superseded 2026-12-03: ROAD_LIFT and the sRGB road tint are gone; `TimeOfDay.ROAD_TONE` is the one linear table, the old x1.5 on top of 1.2 had become x3.87 in linear light.)
 
 Clipping check (share of pixels with luma >= 250, whole frame incl. HUD, round 3 / now): City day High 0.66 / 0.61, Low 1.13 / 1.24, Maslak day High 0.66 / 0.67, Low 0.90 / 0.90,
 sunset and night frames of City and Maslak equal or lower (e.g. City sunset High 0.25 / 0.20, Maslak sunset Low 0.10 / 0.05). City day Low +0.1 points is frame noise (rivals and HUD digits

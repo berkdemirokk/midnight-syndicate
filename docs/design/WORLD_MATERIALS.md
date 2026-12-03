@@ -41,12 +41,12 @@ Import: no `.import` overrides set. Godot's default GLB import handles the `-col
 |---|---|---|
 | wetness | 0.35 | textured surfaces: albedo x0.895, roughness x0.825 |
 | texture_tile_m | 4.0 | fallback tile for CC0 sets without uv_tile_m |
-| asphalt_tile_m / puddle / rain | 4.0 / 0.6 / 0.2 | wet_asphalt uniforms |
+| asphalt_tile_m / puddle / rain | 3.0 / 0.6 / 0.2 | wet_asphalt uniforms (the asphalt_02 scan is 3.0 m wide; its straight crack was painted out 2026-12-03, tools/texture_remove_cracks.py) |
 | neon_energy_scale | 1.0 | x JSON emission (signs 9, tunnel light 12, sodium lamp 14) |
 | window_energy_scale | 0.8 | x JSON window emission (3.0) and shop interior (2.0) |
 | window_glow_threshold | 0.6 | atlas values below this do not glow |
 | window_glow_saturation | 0.15 | 0 grey glow, 1 raw atlas colour (was 0.5: violet and blue windows) |
-| road_paint_glow | 0.05 | road marking self-glow (at 0.18 the markings read as bright blue plastic) |
+| road_paint_glow | 0.05 | road marking self-glow (at 0.18 the markings read as bright blue plastic). By day and at sunset the marking colour comes from `TimeOfDay.ROAD_PAINT`, the kerb from `TimeOfDay.KERB_TONE`; asphalt brightness from `TimeOfDay.ROAD_TONE` (linear `albedo_scale`) |
 | glass_alpha | 0.35 | shopfront glass opacity |
 | water_scroll | (0.012, 0.007) | UV units per second |
 | lod0_end_m / lod1_end_m | 110 / 260 | building LOD switch distances |
