@@ -305,6 +305,11 @@ func test_props_crowns_and_restore() -> void:
 	check(is_equal_approx(sunset.road_track_lift, 1.5), "sunset: Maslak road lift 1.5")
 	night.apply_materials(root)
 	check(is_equal_approx(night.road_track_lift, 1.0), "night: no Maslak road lift")
+	var before: String = Settings.get_preset_id()
+	Settings.set_preset("low")
+	sunset.apply_materials(root)
+	check(is_equal_approx(sunset.road_track_lift, 1.0), "Low (no sun shadows): no road lift, the road stays asphalt-dark")
+	Settings.set_preset(before)
 	root.free()
 
 

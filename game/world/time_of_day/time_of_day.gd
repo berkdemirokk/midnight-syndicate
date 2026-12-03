@@ -471,7 +471,9 @@ func apply_materials(root: Node) -> void:
 			if root.scene_file_path.contains(part):
 				road_low_night_tint = float(LOW_NIGHT_ROAD[part])
 	road_track_lift = 1.0
-	for part: String in ROAD_LIFT:
+	# The lift offsets canyon shadow; the Low preset draws no sun shadows, so a lifted road there read as white concrete
+	# (lavapipe Taksim day Low, 2026-12-03).
+	for part: String in (ROAD_LIFT if Settings.get_preset_id() != "low" else {}):
 		if root.scene_file_path.contains(part):
 			road_track_lift = float((ROAD_LIFT[part] as Dictionary).get(id, 1.0))
 	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
