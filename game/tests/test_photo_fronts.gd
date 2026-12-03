@@ -96,3 +96,25 @@ func test_city_tracks_get_rows() -> void:
 		check(pf._buildings.size() >= 20, "%s: only %d rows" % [scene_path, pf._buildings.size()])
 		metric(scene_path.get_file() + "_rows", pf._buildings.size())
 		await cleanup([track])
+
+
+## Maslak office towers keep the tall tower picture (the 5beffe7b street canyon): every first-match group of a non-mid
+## bld_mt_* layout asset is the tower group, and the mid-rise kit falls through to the street rows.
+func test_maslak_towers_take_tower_picture() -> void:
+	var groups: Array = (PhotoFronts.SETS["istanbul_maslak"] as Dictionary)["groups"]
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/istanbul_maslak/istanbul_maslak_layout.json"))
+	var towers: int = 0
+	for v: Variant in layout["instances"]:
+		var a: String = String((v as Dictionary)["asset"])
+		if String((v as Dictionary)["kind"]) != "building" or not a.begins_with("bld_mt_"):
+			continue
+		var hit: int = -1
+		for g: int in groups.size():
+			var pre: Array = (groups[g] as Dictionary)["match"]
+			if pre.is_empty() or pre.any(func(p: Variant) -> bool: return a.begins_with(String(p))):
+				hit = g
+				break
+		check(hit == (1 if a.begins_with("bld_mt_mid") else 0), "%s takes photo group %d" % [a, hit])
+		towers += 1 if hit == 0 else 0
+	check(towers >= 40, "only %d Maslak towers take the tower picture" % towers)
+	metric("maslak_tower_fronts", towers)
