@@ -113,3 +113,7 @@ to a cleaner CC0/CC BY source), or a garage floor that is not near-black under t
   crumpled look; Ramjet and Vali change only slightly at that distance.
 - Still weak: kestrel_strike (zebra p99 71.8), kestrel_lynx, kestrel_revenant, noctra_azure, noctra_sovereign and
   noctra_titan decimate their LOD0 bodies too (same plain-smooth normals); not changed in this lane.
+
+## Clear-coat roughness (2026-12-03, cloud): rejected
+PAINT_CLEAR_ROUGHNESS 0.04 vs 0.10 vs 0.16, lavapipe garage overview/front (`evidence/cloud_lavapipe/paint_clearcoat_ab/`):
+the ripples stay at every value, 0.16 dulls the paint. Material tuning cannot reach the panel shape; still a remodel or a cleaner source.
