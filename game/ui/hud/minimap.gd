@@ -7,6 +7,9 @@ extends RefCounted
 
 const DISC_PX: int = 32
 const FIT: float = 0.78  ## outline radius as a share of the ring, so the track never touches the rim
+## Track samples closer than this on the map are skipped: Bogaz's 4 m samples were ~1 px chords, 551 of them at 10 HUD
+## triangles each (5.5k of the Low launch's 230k budget); a 3 px chord sags under 0.3 px on the tightest map bend.
+const MIN_CHORD_PX: float = 3.0
 ## Opaque pre-blends (translucent chords bead where they meet): the route is titanium over graphite, the rim a
 ## hairline of titanium at 30 percent. The player arrow is racing red, rivals pearl.
 static var TRACK_COL: Color = MSTheme.GRAPHITE_2.lerp(MSTheme.TITANIUM, 0.6)
@@ -46,7 +49,9 @@ func set_track(points: PackedVector2Array) -> void:
 		far = maxf(far, p.distance_to(mid))
 	var s: float = radius_px * FIT / maxf(far, 0.0001)
 	for p: Vector2 in points:
-		_local.append((p - mid) * s)
+		var q: Vector2 = (p - mid) * s
+		if _local.is_empty() or q.distance_to(_local[-1]) >= MIN_CHORD_PX:
+			_local.append(q)
 	_local.append(_local[0])
 	var total: float = 0.0
 	_cum.append(0.0)

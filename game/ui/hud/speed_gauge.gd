@@ -4,7 +4,7 @@ extends RefCounted
 ## (RaceHUD._paint): arcs and ticks go into the HUD's HudTris, so the whole gauge shares one draw call with the other
 ## HUD shapes. The scale numbers and the speed are HudText.
 
-const ARC_POINTS_PER_TURN: int = 120  ## arc segments for a full sweep, scaled by the arc span
+const ARC_POINTS_PER_TURN: int = 72  ## arc segments for the full 270 deg sweep, scaled by the arc span (120 before fx/bogaz-low: 3.75 deg chords sag under 0.1 px on the 139 px outer edge; 1k of the Bogaz Low launch budget)
 const JOIN_PX: float = 0.6  ## segments overlap by this much so no seam shows (needs opaque colours: alpha beads)
 ## Opaque pre-blends (translucent arc pieces double-blend where they meet): the track is titanium at 18 percent over
 ## graphite, the redline band is racing red at 45 percent over graphite.

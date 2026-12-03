@@ -27,6 +27,13 @@ func test_shore_builds_layers_and_stays_in_budget() -> void:
 	metric("bogaz_shore_tris", tris)
 	check(draws <= MAX_DRAWS, "far shore draws %d <= %d" % [draws, MAX_DRAWS])
 	check(tris <= MAX_TRIS, "far shore tris %d <= %d" % [tris, MAX_TRIS])
+	# the heavy layers have a back half whose box stays behind the cut, so the Bogaz start camera culls it (fx/bogaz-low)
+	var backs: int = 0
+	for n: Node in shore.find_children("*Back", "GeometryInstance3D", true, false):
+		backs += 1
+		var box: AABB = (n as GeometryInstance3D).custom_aabb if n is MultiMeshInstance3D else (n as MeshInstance3D).get_aabb()  # headless MultiMesh has no box of its own
+		check(box.end.z <= BogazShore.SPLIT_Z + BogazShore.SPLIT_PAD_M + 0.01, "%s box ends at z %.0f, behind the cut" % [n.name, box.end.z])
+	check(backs == 5, "five back halves (hills, houses, roofs, flat roofs, crowns), got %d" % backs)
 	# three ridges: height is monotone enough that a middle ridge crest stands above the gully in front of it
 	var front: float = shore.height_at(BogazShore.X0 + 0.28 * (BogazShore.X1 - BogazShore.X0), 0.0)
 	check(front > 25.0, "first ridge rises from the water")
