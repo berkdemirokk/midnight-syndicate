@@ -80,7 +80,8 @@ func test_assets_load_and_are_textured() -> void:
 			check(tex != null, "%s: %s has no albedo texture (unbound or flat colour)" % [id, mname])
 			if tex != null:
 				var sz: Vector2i = Vector2i(tex.get_size())
-				check(sz == Vector2i(1024, 512), "%s texture size %s, want 1024x512" % [mname, str(sz)])
+				# source 1024x512, imported with process/size_limit=256 (0.8 m plate, legible within ~10 m; ~0.35 MB instead of ~2.8 MB)
+				check(sz == Vector2i(256, 128), "%s texture size %s, want 256x128 (size_limit 256)" % [mname, str(sz)])
 	metric("plaque_assets", items.size())
 
 
