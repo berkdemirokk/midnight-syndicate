@@ -14,11 +14,12 @@ const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_lo
 const MOSQUE_AT: Vector3 = Vector3(345.0, 0.0, 570.0)  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
 const MOSQUE_SCALE: float = 2.4  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
-## Mosque colours per kit surface: [day, night]. Night is floodlit gold, windows warm, no saturated hue.
+## Mosque colours per kit surface: [day, night] (unshaded). Night is floodlit gold, windows warm. The night stone was
+## 0.42, 0.26, 0.12: a dim brown shape beside the dark bridge; the owner's target frame has a bright golden mosque.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.42, 0.26, 0.12)],
-	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.30, 0.22, 0.12)],
-	"M_Glass": [Color(0.2, 0.25, 0.3), Color(0.9, 0.55, 0.2)],
+	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.92, 0.64, 0.3)],
+	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.62, 0.43, 0.2)],
+	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.0, 0.72, 0.32)],
 	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
 	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.25, 0.19, 0.12)]}
@@ -35,6 +36,13 @@ const INNER_MUL: float = 0.45  ## extra shade of the faces that look into the ga
 const BEAM_YS: Array[float] = [25.0, 62.0, 99.0, 124.0]  ## cross beam heights above the deck, m
 const GIRDER_STEP_M: float = 12.0  ## spacing of the deck's underside cross girders
 const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
+## Night look of the bridge (2026-12-03, owner's target frame: red-lit towers and a violet cable necklace over the strait;
+## the warm-white towers and the pale blue necklace read as an unlit grey bridge from the coast road).
+const NIGHT_FLOOD: Color = Color(1.0, 0.13, 0.12)  ## tower floodlight hue: the vertex level times this
+const NIGHT_TOWER_GLOW: float = 0.35  ## tower self-light (was 0.1 warm white)
+const NIGHT_HALO: float = 0.75  ## floodlight halo strength up the legs (was 0.45 warm white)
+const NECKLACE_COLOUR: Color = Color(1.15, 0.5, 2.0)  ## cable lamps (was 0.7, 0.86, 1.6 pale blue)
+const NECKLACE_SIZE: float = 2.2  ## m (was 1.5): one lamp still reads as a dot at 700 m
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
 const SHORE_RISE: float = 380.0  ## m over which the hills climb to full height (hill_height, the terrain contract)
 const PHOTO_DAY: String = "res://assets/world/far_photo/far_city_day.jpg"  ## far shore by day (ChatGPT picture, 2:1)
@@ -137,7 +145,8 @@ static func cable_height(lx: float) -> float:
 ## Tower vertex colour: the floodlight level after dark; by day a near-white level that darkens toward the water.
 func _bridge_tower_colour(y: float, panel: int) -> Color:
 	if _lit:
-		return _tower_colour(y, panel)
+		var level: float = _tower_colour(y, panel).r
+		return Color(NIGHT_FLOOD.r * level, NIGHT_FLOOD.g * level, NIGHT_FLOOD.b * level)
 	return Color.WHITE * lerpf(0.65, 1.0, clampf(y / (DECK_Y + TOWER_H), 0.0, 1.0))
 
 
@@ -218,8 +227,8 @@ func _build_bridge() -> void:
 		tower_mat.vertex_color_use_as_albedo = true
 		tower_mat.albedo_color = Color(_k, _k, _k)
 		tower_mat.emission_enabled = true
-		tower_mat.emission = Color(1.0, 0.72, 0.4)
-		tower_mat.emission_energy_multiplier = 0.1 * _k  # low, so the baked face shading shows
+		tower_mat.emission = NIGHT_FLOOD
+		tower_mat.emission_energy_multiplier = NIGHT_TOWER_GLOW * _k  # low enough that the baked face shading shows
 	else:
 		tower_mat.vertex_color_use_as_albedo = true  # by day the legs darken toward the water
 	add_child(_mesh_node("BridgeSteel", steel_st.commit(), steel_mat))
@@ -235,8 +244,8 @@ func _build_bridge() -> void:
 		for i: int in range(-166, 167):
 			var lx: float = float(i) * END_X / 166.0
 			pos.append(Vector3(CENTRE.x + lx, cable_height(lx) + 0.9, CENTRE.z + sz))
-			cols.append(Color(0.7, 0.86, 1.6) * (0.85 + 0.3 * rng.randf()) * _k)
-	add_child(_glow_node("BridgeNecklace", pos, cols, 1.5))
+			cols.append(NECKLACE_COLOUR * (0.85 + 0.3 * rng.randf()) * _k)
+	add_child(_glow_node("BridgeNecklace", pos, cols, NECKLACE_SIZE))
 	pos = PackedVector3Array()
 	cols = PackedColorArray()
 	for sz: float in [-10.3, 10.3]:
@@ -258,7 +267,7 @@ func _build_bridge() -> void:
 				for hy: float in [DECK_Y + 10.0, DECK_Y + 35.0, DECK_Y + 60.0, DECK_Y + 85.0, DECK_Y + 110.0]:
 					var fade: float = 1.0 - (hy - DECK_Y - 10.0) / 120.0
 					pos.append(leg + Vector3(0.0, hy, 0.0))
-					cols.append(Color(1.0, 0.74, 0.42) * (0.45 * fade) * _k)
+					cols.append(NIGHT_FLOOD * (NIGHT_HALO * fade) * _k)
 					sizes.append(22.0)
 	add_child(_glow_node("BridgeTowerLights", pos, cols, 1.0, sizes))
 
