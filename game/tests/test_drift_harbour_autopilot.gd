@@ -12,10 +12,11 @@ const EVENT: String = "drift_harbour"
 const TELEPORT_M: float = 6.0
 
 
-## Jolt orders its contacts by body id, so the bodies created and freed in a space before the session change its path. B36 (open):
-## technique 0 spins into the rail near s=1807 after 300, 1000, 2000 or 3000 dummy bodies (stuck=1), so the suite runs only the
-## unperturbed session. DRIFT_PROBE_N=0,300,1000,3000 runs the perturbation probe locally; it must pass before 300+ joins this list.
-const PERTURB_BODIES: Array[int] = [0]
+## Jolt orders its contacts by body id, so the bodies created and freed in a space before the session change its path. B36: the old
+## open-loop technique 0 spun into the rail near s=1807 after 300+ dummy bodies (stuck=1); the closed-loop DriftAssist holds at 0,
+## 300, 1000 and 3000 bodies x skills 0.96/0.97/0.98 (local probe). The suite runs the unperturbed session and one perturbed path
+## (1000 bodies; body counts give only two paths, 0-150 and 300-5000). DRIFT_PROBE_N=0,300,1000,3000 runs the full probe locally.
+const PERTURB_BODIES: Array[int] = [0, 1000]
 
 
 func test_drift_harbour_runs_without_recovery() -> void:

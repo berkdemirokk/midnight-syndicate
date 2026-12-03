@@ -44,7 +44,7 @@ func test_player_ai_settings_and_drift_techniques_are_well_formed() -> void:
 	ai.free()
 	check(BOT.DRIFT_TECHNIQUES.size() == 6, "six drift techniques, one per try")
 	for t: Array in BOT.DRIFT_TECHNIQUES:
-		check(t.size() == 8, "a drift technique has its 8 values")
+		check(t.size() == 5, "a drift technique has its 5 values")
 
 
 func test_drift_events_take_the_agile_car() -> void:
