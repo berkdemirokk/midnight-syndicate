@@ -20566,8 +20566,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 333966,
-      "sha256": "5f9769573dc1c43d278b30c4799df6d877e4487e8cbdb0209fbef730b1fd2cb9",
+      "bytes": 333672,
+      "sha256": "4c7e2d72a5d0f2f26526eed9ccd454a2aa97715671158e6207e3dbdd5cadaf51",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world kit and tracks, shipped by tools/ship_world.py; street-name plaques appended by place_plaques_bcn.py"
