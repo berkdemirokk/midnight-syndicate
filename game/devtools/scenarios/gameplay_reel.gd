@@ -116,7 +116,7 @@ func run() -> void:
 					img.save_png("%s/frame_%04d.png" % [out_dir, meta.size()])
 				else:
 					img.save_jpg("%s/frame_%04d.jpg" % [out_dir, meta.size()], JPG_QUALITY)
-				meta.append([snappedf(now / 1000.0, 0.01), snappedf(scene.player.speed_kmh, 0.1), scene.race.get_position(scene.player), snappedf(scene.track.get_progress(scene.player.global_position), 0.1), int(scene.player.nitro_active)])
+				meta.append([snappedf(now / 1000.0, 0.01), snappedf(scene.player.speed_kmh, 0.1), scene.race.get_position(scene.player), snappedf(scene.track.get_progress(scene.player.global_position), 0.1), int(scene.player.nitro_active), snappedf(_car_width_share(scene, cam), 0.001)])
 				next_ms += 1000.0 / _fps
 			if now >= (_skip + _seconds) * 1000.0:  # --seconds is the recorded length, after --skip
 				break
@@ -126,7 +126,7 @@ func run() -> void:
 	await cap.shot("reel_end_%s_%s%s" % [_track_key, "side" if _side else "chase", "_2spot" if _two_spots else ""])
 	var data: Dictionary = {"machine": "Windows 11 dev PC, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2. Not a phone.",
 		"track": _track_key, "side_camera": _side, "fps": _fps, "frame_size": [_out_w, _out_h], "skill": _skill, "car": _car if _car != "" else "noctra_sable", "skip_s": _skip, "exact": _exact,
-		"time_of_day": _tod, "frames": meta.size(), "fields": ["t_s", "player_speed_kmh", "player_place", "track_s_m", "player_nitro"], "rows": meta}
+		"time_of_day": _tod, "frames": meta.size(), "fields": ["t_s", "player_speed_kmh", "player_place", "track_s_m", "player_nitro", "car_width_share"], "rows": meta}
 	var f: FileAccess = FileAccess.open(out_dir + "/reel_meta.json", FileAccess.WRITE)
 	if f == null:
 		cap.fail("gameplay_reel: cannot write %s/reel_meta.json (error %d)" % [out_dir, FileAccess.get_open_error()])
@@ -134,6 +134,58 @@ func run() -> void:
 	f.store_string(JSON.stringify(data))
 	f.close()
 	print("gameplay_reel: %d frames to %s" % [meta.size(), out_dir])
+
+
+## Share of the frame width the player's car spans (the projected vertices of its LOD0 meshes, wing and wheels included),
+## from the camera that renders the frame. Projected by hand with the window aspect: Camera3D.unproject_position uses the
+## stretch base size, which is off on a window wider than 16:9.
+func _car_width_share(scene: RaceScene, side_cam: Camera3D) -> float:
+	var c: Camera3D = side_cam if side_cam != null else scene.camera
+	if c == null or not is_instance_valid(scene.player):
+		return 0.0
+	var win: Vector2i = DisplayServer.window_get_size()
+	var tan_h: float = tan(deg_to_rad(c.fov) * 0.5) * float(win.x) / float(win.y)  ## KEEP_HEIGHT: fov is vertical
+	var inv: Transform3D = c.global_transform.affine_inverse()
+	var lo: float = INF
+	var hi: float = -INF
+	var stack: Array[Node] = [scene.player]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi == null or mi.mesh == null or not _under_lod0(mi, scene.player):
+			continue
+		var to_cam: Transform3D = inv * mi.global_transform
+		for v: Vector3 in _mesh_points(mi.mesh):
+			var p: Vector3 = to_cam * v
+			if p.z > -0.05:
+				continue
+			var x: float = p.x / (-p.z) / tan_h
+			lo = minf(lo, x)
+			hi = maxf(hi, x)
+	return (hi - lo) * 0.5 if hi > lo else 0.0
+
+
+var _mesh_pts: Dictionary = {}
+
+
+func _mesh_points(m: Mesh) -> PackedVector3Array:
+	if _mesh_pts.has(m):
+		return _mesh_pts[m]
+	var pts: PackedVector3Array = PackedVector3Array()
+	for s: int in m.get_surface_count():
+		pts.append_array(m.surface_get_arrays(s)[Mesh.ARRAY_VERTEX])
+	_mesh_pts[m] = pts
+	return pts
+
+
+func _under_lod0(n: Node, root: Node) -> bool:
+	var p: Node = n
+	while p != null and p != root:
+		if String(p.name) == "LOD0":
+			return true
+		p = p.get_parent()
+	return false
 
 
 func _parse_args() -> void:
