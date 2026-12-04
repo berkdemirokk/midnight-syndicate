@@ -1,0 +1,45 @@
+{
+  "name": "garage_2796x1290_perf",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 167,
+    "draw_calls_min": 167,
+    "driver": "vulkan",
+    "fps": 912.936,
+    "frame_ms_avg": 1.095,
+    "frame_ms_p95": 1.144,
+    "frame_ms_p99": 1.281,
+    "frames": 90,
+    "objects": 374,
+    "os": "Windows",
+    "primitives": 113171,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 525.006,
+    "viewport_size": [
+      2796,
+      1290
+    ]
+  },
+  "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.67,
+    "screen_space_aa": "off",
+    "showroom": true,
+    "software_renderer": false,
+    "viewport_size": [
+      2796,
+      1290
+    ]
+  },
+  "scenario": "garage_w5"
+}

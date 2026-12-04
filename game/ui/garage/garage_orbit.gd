@@ -8,7 +8,7 @@ const PRESETS: Dictionary = {
 	"front": {"yaw": 3.14159265, "pitch": 7.0, "dist": 6.3},
 	"side": {"yaw": 1.5707963, "pitch": 8.0, "dist": 7.2},
 	"rear34": {"yaw": 0.45, "pitch": 8.0, "dist": 6.6},
-	"overview": {"yaw": -2.45, "pitch": 8.0, "dist": 5.0},  ## STREET EMPIRE studio, 38 deg lens: the fit (garage.gd) sets the distance: the car fills ~55 % of the width
+	"overview": {"yaw": -2.45, "pitch": 3.5, "dist": 5.0},  ## STREET EMPIRE studio, 38 deg lens: the fit (garage.gd) sets the distance: the car fills ~55 % of the width
 }
 const PRESET_SECONDS: float = 0.9
 const DRAG_RAD_PER_PX: float = 0.008
