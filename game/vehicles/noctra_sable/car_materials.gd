@@ -30,7 +30,12 @@ const PAINT_METALLIC: float = 0.32  ## metallic finish; solid uses 0.0, pearl PA
 const PAINT_PEARL_METALLIC: float = 0.6
 const PAINT_PEARL_RIM: float = 0.35  ## pearl sheen at grazing angles (no iridescence in StandardMaterial3D on Godot 4.7)
 const PAINT_ROUGHNESS: float = 0.3  ## base; the flake roughness map (0.67..1.0 red) gives 0.16..0.24: a tight lobe, so night lamps make crisp highlights instead of a pink wash
-const PAINT_CLEAR: float = 1.0
+## Clear coat strength. Godot maps clearcoat_roughness into a near-mirror lobe whatever its value, so a full coat mirrored
+## the probe strips and the sky through the small ripples of the licensed bodies as white crumpled-foil blotches (the
+## Vampa bonnet, wings and bumper in the garage and the menu, every preset; 2026-12-04 captures: clearcoat_roughness
+## 0.04 -> 0.30 left them, normals smoothed left them, clearcoat 0.35 removed them). 0.35 keeps a lacquer sheen; the
+## base lobe (PAINT_ROUGHNESS with the flake map) carries the soft gloss.
+const PAINT_CLEAR: float = 0.35
 const PAINT_CLEAR_ROUGHNESS: float = 0.04
 const PAINT_FLAKE_SCALE: float = 0.035  ## flake normal strength, low on purpose (0.12 read as sandpaper on the wheel close-up)
 const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no sparkle
@@ -38,6 +43,11 @@ const PAINT_FLAKE_TILING: float = 48.0  ## fine tiling of the 512 px flake norma
 const RAIN_BEAD_SCALE: float = 0.2  ## bead normal strength on wet paint (0.4 glittered like sand in the race view)
 const RAIN_BEAD_TILING: float = 1.5  ## repeats per metre: beads of 5 to 20 mm (2.4 read as sand)
 const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a dry one
+## Low (the phone default: 0.67 render scale, no MSAA): a 5-20 mm bead is one or two pixels in the chase view, so every bead
+## that caught a lamp flickered as a white speck over the rear deck (gpu_verify 20261204_032442 night frames). Shallower
+## beads and a slightly wider lobe keep the wet sheen without the speckle.
+const RAIN_BEAD_SCALE_LOW: float = 0.07
+const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
 const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
@@ -200,18 +210,18 @@ static func set_clearcoat_roughness(car: Node, rough: float, base_rough: float =
 
 
 ## Rain on the clear coat: beads replace the flake normal on the paint (object-space triplanar, so every model
-## gets them whatever its UVs are). Call once after apply() when it rains.
-static func set_wet(car: Node, wet: bool) -> void:
+## gets them whatever its UVs are). Call once after apply() when it rains. low: the Low-preset beads (RAIN_BEAD_SCALE_LOW).
+static func set_wet(car: Node, wet: bool, low: bool = false) -> void:
 	if not wet:
 		return
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
 		m.normal_enabled = true
 		m.normal_texture = _tex_file("car_rain_beads_normal.png")
-		m.normal_scale = RAIN_BEAD_SCALE
+		m.normal_scale = RAIN_BEAD_SCALE_LOW if low else RAIN_BEAD_SCALE
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3(RAIN_BEAD_TILING, RAIN_BEAD_TILING, RAIN_BEAD_TILING)
 		m.roughness_texture = null
-		m.roughness = RAIN_PAINT_ROUGHNESS)
+		m.roughness = RAIN_PAINT_ROUGHNESS_LOW if low else RAIN_PAINT_ROUGHNESS)
 
 
 ## Mirrors a street panorama in the paint (second pass, res://shaders/car_reflection.gdshader); null removes it.

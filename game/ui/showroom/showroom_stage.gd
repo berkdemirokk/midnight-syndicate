@@ -180,7 +180,11 @@ func show_car(id: String) -> void:
 	if planar != null and node is CarLod:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
-	CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, MIRROR_BLUR, 0.0)
+	# The studio photo pass mirrored its softboxes through the body ripples as white blotches on the door, wing and arch
+	# (fx/r4-paint, 2026-12-04). The lite tier (Low, the phone default) drops it as the garage does: the sky radiance
+	# carries the gloss and the phone saves a pass over the body. The full tier reads a softer mip.
+	if quality == "full":
+		CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)
 
 
 ## The studio set, shared by this stage (main menu) and the garage: environment, glossy floor with a planar mirror on
