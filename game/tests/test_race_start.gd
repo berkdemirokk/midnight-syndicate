@@ -1,13 +1,14 @@
 extends "res://tests/test_case.gd"
-## The first 15 s of a race on Bogaz: the field stays bunched (the early-race pack effect of AIDriver) so the player has
-## cars to fight, and the camera gives GO a push. The race runs on a temporary profile: nothing is written to the save.
+## The first 15 s of a race on Bogaz: the player starts mid-grid, rivals launch with their own reaction and wheelspin, only a small
+## early-race pack effect (AIDriver) trims a runaway leader, so the player has cars to fight; the camera gives GO a push. The race runs on a temporary profile: nothing is written to the save.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const TEMP_SAVE: String = "user://test_race_start_save.json"
 const WATCH_S: float = 15.0
 const MAX_LEADER_AHEAD_M: float = 70.0  ## the leader may not run further than this from the player in the first 15 s (was 99 m)
-const MAX_SPREAD_M: float = 75.0  ## nor the whole field be wider than this (was 100 m)
+const MAX_SPREAD_M: float = 90.0  ## nor the whole field be wider than this (was 100 m with the player last; without the old pack effect it is 78 m)
 const MIN_PLACE_CHANGES: int = 2  ## the player moves through the field at least this often (was 0: 6th for 15 s)
+const PACK_BOUNDS_PCT: float = 0.03  ## the pack effect never trims more than this share of target speed nor gives more than 0.02
 
 
 func test_pack_effect_holds_a_leader_back_then_fades() -> void:
@@ -28,6 +29,57 @@ func test_pack_effect_holds_a_leader_back_then_fades() -> void:
 	check(is_equal_approx(d.get_pack_factor(), 1.0) and is_equal_approx(d.get_pack_throttle(), 1.0), "the pack effect is gone after pack_end_s")
 	d.free()
 
+
+func test_pack_effect_is_small_bounded_and_ends_early() -> void:
+	var d := AIDriver.new()
+	check(d.pack_lead_slow <= PACK_BOUNDS_PCT + 0.0001 and d.pack_chase_boost <= 0.02 + 0.0001, "the pack effect stays within 3 % / 2 % of target speed")
+	check(is_zero_approx(d.pack_lead_throttle), "the launch throttle of a leader is not cut")
+	check(d.pack_end_s <= 15.0, "the pack effect is over after 15 s")
+	d.free()
+
+
+func test_launch_reaction_and_wheelspin_vary_per_driver() -> void:
+	var d := AIDriver.new()
+	d._launch_react = 0.2
+	d._launch_cap = 0.9
+	d._race_t = 0.1
+	check(is_zero_approx(d.launch_throttle()), "no throttle while the driver reacts to GO")
+	d._race_t = 0.5
+	check_range(d.launch_throttle(), 0.899, 0.901, "wheelspin cap after the reaction")
+	d._race_t = 0.2 + d.launch_grip_s + 0.1
+	check(is_equal_approx(d.launch_throttle(), 1.0), "full throttle after the launch")
+	var react: Array[float] = []
+	for seed_i: int in range(1, 7):
+		var x := AIDriver.new()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_i
+		rng.randf()
+		rng.randf()
+		react.append(rng.randf() * x.launch_react_max_s)
+		x.free()
+	var lo: float = react.min()
+	var hi: float = react.max()
+	check(hi - lo > 0.05 and hi <= 0.3001, "six grid seeds react at different times within launch_react_max_s (%.2f..%.2f)" % [lo, hi])
+	d.free()
+
+
+func test_grid_slots_put_the_player_mid_grid() -> void:
+	check(str(RaceManager.grid_slots(6, 5, -1)) == "[0, 1, 2, 3, 4, 5]", "player last: the old grid")
+	check(str(RaceManager.grid_slots(6, 5, 3)) == "[0, 1, 2, 4, 5, 3]", "player 4th: the rivals keep their order around the player")
+	check(str(RaceManager.grid_slots(6, 5, 0)) == "[1, 2, 3, 4, 5, 0]", "player on pole")
+	check(str(RaceManager.grid_slots(6, 5, 9)) == "[0, 1, 2, 3, 4, 5]", "a slot outside the grid keeps the player last")
+	check(str(RaceManager.grid_slots(4, -1, 2)) == "[0, 1, 2, 3]", "no player car: plain order")
+	var cfg := RaceConfig.new()
+	check(cfg.resolved_player_slot(5) == 3, "a five-rival race starts the player 4th")
+	check(cfg.resolved_player_slot(1) == 1 and cfg.resolved_player_slot(0) == 0, "tiny grids")
+	cfg.player_grid_slot = -1
+	check(cfg.resolved_player_slot(5) == -1, "-1 keeps the last slot")
+	cfg.player_grid_slot = -2
+	cfg.mode = RaceConfig.MODE_DRIFT
+	check(cfg.resolved_player_slot(5) == -1, "drift keeps the last slot")
+	cfg.mode = RaceConfig.MODE_RACE
+	cfg.net_hold_grid = true
+	check(cfg.resolved_player_slot(5) == -1, "online keeps the last slot")
 
 func test_launch_envelope_peaks_early_and_settles() -> void:
 	var cam := ChaseCamera.new()
@@ -74,6 +126,7 @@ func test_bogaz_field_stays_bunched_for_the_first_15_seconds() -> void:
 	check(scene.race != null and scene.race.state == RaceManager.State.RACING, "the race never started")
 	var changes: Array[int] = []
 	if scene.race != null:
+		check(scene.race.get_position(scene.player) == 4, "the player starts 4th on a six-car grid, got %d" % scene.race.get_position(scene.player))
 		scene.race.position_changed.connect(func(car: ArcadeCar, place: int) -> void:
 			if car == scene.player:
 				changes.append(place))

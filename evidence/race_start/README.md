@@ -1,5 +1,61 @@
 # Race start (first 15 s) on Bogaz
 
+## Wave 4 (wave4/racestart): honest start instead of the pack effect
+
+The early-race pack effect of wave/race-start (rivals more than 12 m ahead lose up to 10 % target speed and 50 % throttle for 15-30 s, rivals behind gain 4 %) kept 2-3 rivals inside the LOD1 range of the camera for seconds, and that put Bogaz Low over the primitive budget (257k, see `evidence/perf_budget/README.md`). The owner also asked not to make the game easier by slowing rivals. It is replaced by:
+
+| | what | where |
+|---|---|---|
+| Grid slot | the player starts mid-grid (4th of 6 with 5 rivals: 3 rivals ahead, 2 behind), not last. `RaceConfig.player_grid_slot` (-2 = mid-grid, -1 = last, n = slot); only plain races, drift / elimination / online keep the last slot | `race_manager.gd` `grid_slots`, `race_config.gd`, `race_scene.gd` |
+| Launch variance | every rival waits 0-0.30 s after GO and loses up to 12 % of its throttle to wheelspin for 2 s; both come from its grid seed, so a race is repeatable. The autopilot stand-in launches clean | `ai_driver.gd` `launch_*`, `launch_throttle()` |
+| Skill spread | unchanged (0.93 ... 0.81 by seat) | `race_config.gd` |
+| Pack effect | kept only as a bound: leader trim at most 3 % (was 10 %), no throttle cut (was 50 %), chase gain at most 2 % (was 4 %), free gap 20 m (was 12), full until 6 s, gone at 14 s (was 15 / 30 s). Speed only, nothing moves | `ai_driver.gd` `pack_*` |
+| Slipstream | not done: it needs a drag term in `arcade_car.gd`, which this wave may not touch (an AI-only speed bonus would help rivals only) | - |
+
+Camera push at GO is unchanged (below).
+
+### Measure (same headless probe, `evidence/race_start/w4/*.json`)
+
+```
+godot --headless --fixed-fps 60 --path game res://devtools/race_start_boot.tscn -- --out=evidence/race_start/w4/new.json --seconds=20 --skill=0.97
+# the build before this wave (old pack effect, player last, no launch variance):
+... --oldpack --lastslot
+```
+New probe flags: `--lastslot` (player on the last slot), `--oldpack` (pack values of 2da1e91b, no launch variance). `--oldpack --lastslot` reproduces `before` of 2da1e91b (24 swaps, 6.0 s last, same as `w4_base.json`).
+
+First 20 s, autopilot skill 0.97 / 0.85 (0.85 is nearer a person than 0.97):
+
+| | 2da1e91b 0.97 | now 0.97 | 2da1e91b 0.85 | now 0.85 |
+|---|---|---|---|---|
+| player place at 5 / 10 / 15 s | 4 / 5 / 3 | 3 / 1 / 1 | 4 / 5 / 4 | 3 / 2 / 2 |
+| seconds in last place (first 15 s) | 6.0 | 0 | 6.5 | 0 |
+| place changes of the player in 20 s (gains / losses) | 9 (6 / 3) | 3 (3 / 0) | 6 (4 / 2) | 7 (4 / 3) |
+| place swaps in the whole field | 24 | 8 | 18 | 14 |
+| leader ahead of the player at 10 s | 28 m | 0 (player leads) | 37 m | 14 m |
+| worst gap to the car ahead, 0-15 s | 1.14 s | 1.01 s | 1.14 s | 1.01 s |
+| gap to the car ahead at 5 / 10 / 15 s | 0.40 / 0.00 / 0.31 s | 0.03 / - / - | 0.40 / 0.17 / 0.13 s | 0.03 / 0.27 / 0.43 s |
+| worst field spread 0-15 s | 60 m | 79 m | 53 m | 55 m |
+
+Reading: the fight for places is still there (gaps within 1.0 s all through the first 15 s, 4th at GO, 2-3 place changes for a strong stand-in, 7 for a human-like one), but it comes from the grid and the launch, not from slowed rivals. A 0.97 autopilot (stronger than every rival, 0.81-0.93) wins the opening cleanly; that is the stand-in, not a person. Whole-field swaps fall from 24 to 8 for that strong stand-in because rivals are no longer held in a ball.
+
+Long race (100 s, `*_100s.json`), gap to the leader / lead over 2nd at 100 s:
+
+| autopilot skill | 2da1e91b | now |
+|---|---|---|
+| 0.97 | 1st, +264 m | 1st, +256 m (unchanged: it is the autopilot, as the notes below say) |
+| 0.92 | 1st, +149 m | 1st, +171 m |
+| 0.88 | 1st, +30 m | 2nd, 48 m behind the leader (not won) |
+| 0.85 | 5th, 6 m behind 4th | 3rd, 3 m behind 2nd |
+
+So a human-like stand-in (0.85-0.88) is no longer carried to the front by the pack effect, and is in the fight at the end; a 0.97 bot still wins by about the same margin as before. Rival skills were not raised (the career bot and the boss races are tuned to them).
+
+### Not measured / limits
+
+Headless only for the race numbers (no GPU); contacts in the tighter mid-grid start were not counted (stuck / reset tests pass: `test_ai_race`, `test_career_stuck`, `test_ai_churn`). The first-15-s test (`test_race_start`) now asserts leader <= 70 m, spread <= 90 m (was 75: 79 m measured), >= 2 place changes, start 4th, plus the bounded pack values, launch variance and grid slots.
+
+---
+
+# Wave 3 notes (kept: the camera push and the probe design are unchanged)
 Owner problem: racing is not exciting; a Bogaz night race recording (autopilot player) had the player 6th of 6 for the first 12+ s and the start had no punch.
 
 ## Measure (headless, deterministic)

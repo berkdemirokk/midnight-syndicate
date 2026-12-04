@@ -6,6 +6,8 @@ extends Node
 ##   --legacy  the autopilot as it was before: keeps its grid lane 150 m, does not pass cars held to a pace
 ##   --nopack  rivals without the early-race pack effect (the behaviour before this change)
 ##   --nolaunch  chase camera without the GO push (the behaviour before this change)
+##   --lastslot  the player on the last grid slot (default: mid-grid)
+##   --oldpack   the pack effect of 2da1e91b (10 % / 50 % throttle / 4 %, 15-30 s) without launch variance; with --lastslot it is that build
 ## Same seed, same numbers: no GPU, no window, no audio.
 
 const RACE: String = "res://race/race_scene.tscn"
@@ -48,6 +50,8 @@ func _run() -> void:
 	var legacy: bool = false
 	var nopack: bool = false
 	var nolaunch: bool = false
+	var last_slot: bool = false
+	var old_pack: bool = false
 	var out_path: String = "evidence/race_start/probe.json"
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--track="):
@@ -68,6 +72,11 @@ func _run() -> void:
 			nopack = true
 		elif a == "--nolaunch":
 			nolaunch = true
+		elif a == "--lastslot":
+			last_slot = true
+		elif a == "--oldpack":
+			old_pack = true
+
 		elif a.begins_with("--out="):
 			out_path = a.trim_prefix("--out=")
 	var cfg := RaceConfig.new()
@@ -81,6 +90,8 @@ func _run() -> void:
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod
 	cfg.rival_mix = true
+	if last_slot:
+		cfg.player_grid_slot = -1
 	_scene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	_scene.config = cfg
 	get_tree().root.add_child(_scene)
@@ -100,13 +111,21 @@ func _run() -> void:
 		_scene.camera.launch_fov_deg = 0.0
 		_scene.camera.launch_kick_back_m = 0.0
 		_scene.camera.launch_trauma = 0.0
-	if nopack:
+	if nopack or old_pack:
 		for car: ArcadeCar in _scene.cars:
 			var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
 			if d != null and car != _scene.player:
-				d.pack_lead_slow = 0.0
-				d.pack_chase_boost = 0.0
-				d.pack_lead_throttle = 0.0
+				d.pack_lead_slow = 0.0 if nopack else 0.10
+				d.pack_chase_boost = 0.0 if nopack else 0.04
+				d.pack_lead_throttle = 0.0 if nopack else 0.5
+				if old_pack:  # the pack effect of wave/race-start (2da1e91b)
+					d.pack_free_m = 12.0
+					d.pack_full_s = 15.0
+					d.pack_end_s = 30.0
+					d.launch_react_max_s = 0.0
+					d.launch_grip_var = 0.0
+					d._launch_react = 0.0
+					d._launch_cap = 1.0
 	var player: ArcadeCar = _scene.player
 	race.position_changed.connect(_on_position_changed)
 	var grid: Array = []

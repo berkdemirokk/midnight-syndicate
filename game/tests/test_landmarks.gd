@@ -183,6 +183,47 @@ func _night_param(lm: Landmarks) -> float:
 	return -1.0
 
 
+func test_lod0_stone_is_sliced_and_culled_by_its_own_box() -> void:
+	## LOD0 is the hall in slices along the road: not a triangle lost, and a slice outside the view stops drawing
+	## (shadows-only) while a camera facing the mosque still draws them (Bogaz Low launch: 243k -> 229k primitives).
+	var pair: Array = await _populate()
+	var track: Track = pair[0]
+	var lm: Landmarks = pair[1]
+	var tris: int = 0
+	var pieces: Array[MeshInstance3D] = []
+	for mi: MeshInstance3D in _meshes(lm):
+		if mi.layers == Landmarks.MIRROR_SKIP_BIT:
+			pieces.append(mi)
+			tris += _tris(mi.mesh)
+	metric("landmark_lod0_pieces", pieces.size())
+	check(tris == 21676, "LOD0 slices hold %d triangles, the kit has 21676" % tris)
+	check(pieces.size() >= 6, "LOD0 is cut into slices, got %d meshes" % pieces.size())
+	for mi: MeshInstance3D in pieces:
+		check(is_zero_approx(mi.visibility_range_end), "%s keeps an engine range, it must follow the script switch" % mi.name)
+		check(mi.mesh.get_surface_count() >= 1 and mi.get_surface_override_material(0) != null, "%s has no landmark material" % mi.name)
+	var cam := Camera3D.new()
+	track.add_child(cam)
+	cam.global_position = lm.global_position + lm.global_transform.basis.x * 60.0 + lm.global_transform.basis.z * 20.0
+	cam.look_at(lm.global_position + lm.global_transform.basis.z * -18.0 + Vector3.UP * 10.0)
+	cam.make_current()
+	await frames(2)
+	lm._cull_lod0(cam)
+	var drawn: int = 0
+	for mi: MeshInstance3D in pieces:
+		if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			drawn += 1
+	check(drawn >= 4, "a camera facing the hall draws its slices (%d of %d)" % [drawn, pieces.size()])
+	cam.global_position = lm.global_position + lm.global_transform.basis.x * 70.0 + lm.global_transform.basis.z * 20.0
+	cam.look_at(cam.global_position + lm.global_transform.basis.x * 50.0)  # beside the quay, looking away along the road
+	await frames(2)
+	lm._cull_lod0(cam)
+	var behind: int = 0
+	for mi: MeshInstance3D in pieces:
+		if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			behind += 1
+	check(behind >= 4, "slices behind the lens stop drawing (%d of %d)" % [behind, pieces.size()])
+	await cleanup([track])
+
 func test_mirror_layers() -> void:
 	## LOD0 is left out of the wet-road mirror; the LOD1 near range has a mirror-only copy (no shadows, 0 to LOD0 end)
 	var pair: Array = await _populate()

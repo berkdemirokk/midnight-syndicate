@@ -47,6 +47,7 @@ class Racer extends RefCounted:
 ## chains of the player (results "score"); MODE_ELIMINATION eliminates the last car at the end of each lap.
 var mode: String = RaceConfig.MODE_RACE
 var time_limit_s: float = 0.0
+var player_grid_slot: int = -1  ## set before setup(): the player's grid slot (0 = pole), -1 or beyond the grid = last. The other cars fill the rest in the order given
 
 var state: State = State.GRID
 var race_time: float = 0.0
@@ -93,6 +94,7 @@ func setup(track: Node3D, cars: Array[ArcadeCar], player: ArcadeCar, driver_name
 	if _wrong:
 		_wrong = false
 		wrong_way_changed.emit(false)
+	var slot_of: Array[int] = grid_slots(cars.size(), cars.find(player), player_grid_slot)
 	for i: int in cars.size():
 		var car: ArcadeCar = cars[i]
 		var r := Racer.new()
@@ -103,14 +105,15 @@ func setup(track: Node3D, cars: Array[ArcadeCar], player: ArcadeCar, driver_name
 			_player = r
 		_racers.append(r)
 		_order.append(r)
-		var xf: Transform3D = _track.get_grid_transform(i)
+		var xf: Transform3D = _track.get_grid_transform(slot_of[i])
 		car.reset_to(xf)
 		car.set_frozen_for_grid(true)
 		r.progress = _track.get_progress(xf.origin)
 		r.seg = _segment_of(r.progress)
 		var lap_s: float = _lap_s(r.progress)
 		r.distance = lap_s - _track.length if lap_s > _track.length * 0.5 else lap_s
-		r.place = i + 1
+		r.place = slot_of[i] + 1
+	_order.sort_custom(func(a: Racer, b: Racer) -> bool: return a.place < b.place)
 	for i: int in _racers.size():
 		var r: Racer = _racers[i]
 		if r.is_player:
@@ -122,6 +125,23 @@ func setup(track: Node3D, cars: Array[ArcadeCar], player: ArcadeCar, driver_name
 	if mode == RaceConfig.MODE_DRIFT and player != null and not player.drift_ended.is_connected(_on_drift_ended):
 		player.drift_ended.connect(_on_drift_ended)
 	set_physics_process(false)
+
+
+## Grid slot of every car (same order as the cars): the player takes player_slot, the others the remaining slots in order.
+## player_index < 0, or a player_slot outside 0..count-1, keeps the old grid: the player last.
+static func grid_slots(count: int, player_index: int, player_slot: int) -> Array[int]:
+	var out: Array[int] = []
+	var slot: int = player_slot if player_slot >= 0 and player_slot < count and player_index >= 0 else count - 1
+	var next: int = 0
+	for i: int in count:
+		if i == player_index:
+			out.append(slot)
+			continue
+		if player_index >= 0 and next == slot:
+			next += 1
+		out.append(next)
+		next += 1
+	return out
 
 
 func start_countdown() -> void:

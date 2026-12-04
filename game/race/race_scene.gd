@@ -352,6 +352,7 @@ func _build_race() -> void:
 	race.total_laps = config_used.laps
 	race.mode = config_used.mode
 	race.time_limit_s = config_used.time_limit_s
+	race.player_grid_slot = config_used.resolved_player_slot(cars.size() - 1)
 	_world.add_child(race)
 	race.setup(track, cars, player, _names)
 	if config_used.net_hold_grid:
@@ -695,6 +696,8 @@ func _setup_player_driver() -> void:
 		player_ai.skill = config_used.autopilot_skill
 		player_ai.pass_held = true  # a stand-in for a person who goes for places: cars held to a pace still get passed
 		player_ai.grid_hold_m = AUTOPILOT_GRID_HOLD_M
+		player_ai.launch_react_max_s = 0.0  # the rivals' launch variance is theirs; the stand-in launches clean
+		player_ai.launch_grip_var = 0.0
 		player.add_child(player_ai)
 		player_ai.setup(track)
 		player_ai.set_traffic(cars)

@@ -1,13 +1,13 @@
 class_name RaceConfig
 extends Resource
 ## Race setup read by race_scene.gd. Tunables for a race live here, not in code.
-## The player always takes the last grid slot (slot = opponent_count). Driver names are fictional.
+## The player starts mid-grid in a race (player_grid_slot), else on the last slot. Driver names are fictional.
 
 @export var track_scene: String = "res://world/city_01/city_01.tscn"  ## missing file = development circuit
 @export var car_scene: String = "res://vehicles/noctra_sable/noctra_sable.tscn"  ## missing file = dev mule
 @export var car_spec_path: String = "res://vehicles/specs/noctra_sable.tres"
 @export_range(1, 10) var laps: int = 3
-@export_range(0, 7) var opponent_count: int = 5  ## the grid has 8 slots, the player takes the last one
+@export_range(0, 7) var opponent_count: int = 5  ## the grid has 8 slots
 @export var opponent_skills: PackedFloat32Array = PackedFloat32Array([0.93, 0.91, 0.89, 0.87, 0.85, 0.83, 0.81])
 @export var opponent_names: PackedStringArray = PackedStringArray(["Kade Vorne", "Mira Halloway", "Dex Ormond", "Ilse Crane", "Tomas Vey", "Runa Sable", "Pell Adair"])
 ## Saturated mid-value paints that read under the night car fill light. All distinct; the player keeps candy red.
@@ -54,6 +54,7 @@ extends Resource
 const MODE_RACE: String = "race"  ## finish the laps, placed by finish order
 const MODE_DRIFT: String = "drift"  ## timed solo run, scored by the drift chains (time_limit_s, no rivals)
 const MODE_ELIMINATION: String = "elimination"  ## last car out at the end of each lap; laps = cars - 1
+@export var player_grid_slot: int = -2  ## -2 = mid-grid in a race (half the rivals start ahead, half behind), -1 = last slot, 0.. = that slot
 @export var mode: String = MODE_RACE  ## MODE_RACE, MODE_DRIFT or MODE_ELIMINATION (see RaceManager)
 @export var time_limit_s: float = 0.0  ## drift: race time limit in seconds; 0 = not timed
 @export var reverse_route: bool = false  ## the track runs the other way: Track.set_reversed (grid and racing line mirrored)
@@ -73,6 +74,15 @@ func opponent_paint(index: int) -> Color:
 	if opponent_paints.is_empty():
 		return player_paint
 	return opponent_paints[index % opponent_paints.size()]
+
+
+## The player's grid slot (0 = pole) for RaceManager. Only a plain race starts mid-grid; drift, elimination and online keep the last slot.
+func resolved_player_slot(opponents: int) -> int:
+	if mode != MODE_RACE or net_hold_grid or player_grid_slot == -1:
+		return -1
+	if player_grid_slot >= 0:
+		return player_grid_slot
+	return (opponents + 1) >> 1
 
 
 func opponent_skill(index: int) -> float:

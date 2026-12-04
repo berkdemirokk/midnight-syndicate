@@ -93,16 +93,19 @@ class NearCar extends RefCounted:
 @export var edge_margin: float = 1.0  ## m, lane offsets stay this far inside the kerb line
 @export var rubber_band_max: float = 0.08  ## largest change of target speed from the rubber band
 @export var rubber_band_gap: float = 150.0  ## m, the gap where the rubber band starts and grows to full
-@export var pack_lead_slow: float = 0.10  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m, so the field stays bunched through the launch and the first corners (a quicker launcher otherwise ran 100 m clear of a player starting last)
-@export var pack_lead_throttle: float = 0.5  ## largest cut of throttle for the same rival (a launch is power-limited: the target speed alone does not hold a quick car back)
-@export var pack_chase_boost: float = 0.04  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
-@export var pack_free_m: float = 12.0  ## m of race distance to the reference car that cost or gain nothing
+@export var pack_lead_slow: float = 0.03  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m. Small on purpose: the field stays honest (grid slot, launch variance, skills), this only trims a runaway leader
+@export var pack_lead_throttle: float = 0.0  ## largest cut of throttle for the same rival (0 = off: a launch is no longer held back)
+@export var pack_chase_boost: float = 0.02  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
+@export var pack_free_m: float = 20.0  ## m of race distance to the reference car that cost or gain nothing
 @export var pack_span_m: float = 40.0  ## m beyond pack_free_m over which the pack effect grows to full
-@export var pack_full_s: float = 15.0  ## s after GO the pack effect is at full strength
-@export var pack_end_s: float = 30.0  ## s after GO it has faded to nothing (the rubber band beyond 150 m is the only catch-up left)
+@export var pack_full_s: float = 6.0  ## s after GO the pack effect is at full strength
+@export var pack_end_s: float = 14.0  ## s after GO it has faded to nothing (the rubber band beyond 150 m is the only catch-up left)
 @export var brake_noise: float = 0.04  ## fraction of target speed: moves braking points earlier or later
 @export var steer_noise: float = 0.0  ## steering input units, smooth noise so drivers differ. Was 0.03: its second frequency (1.6 rad/s) sits on the pursuit loop's natural frequency (1.4 rad/s at 28 m/s), so it excited a +-1.5 m lane weave; drivers still differ by skill and brake_noise
 @export var noise_rate: float = 0.7  ## 1/s
+@export var launch_react_max_s: float = 0.3  ## s, the longest reaction to GO: each driver waits a share of it (from noise_seed) before the throttle opens. 0 = off
+@export var launch_grip_var: float = 0.12  ## largest throttle share a driver loses to wheelspin for launch_grip_s after the reaction (from noise_seed). 0 = off
+@export var launch_grip_s: float = 2.0  ## s after the reaction in which the launch throttle cap applies
 @export var noise_seed: int = 1  ## set per driver (RaceManager uses the grid slot) so the noise phases differ
 @export var stuck_progress_m: float = 2.0  ## m of forward progress along the line that counts as moving
 @export var stuck_time: float = 2.0  ## s without stuck_progress_m of forward progress while racing before recovery starts
@@ -155,6 +158,8 @@ class NearCar extends RefCounted:
 @export var obstacle_gap: float = 11.0  ## m, centre gap to a traffic car at which the approach is down to obstacle_creep_ms (follow_gap is for rivals, who move on)
 @export var obstacle_creep_ms: float = 5.0  ## m/s, slowest speed kept toward a traffic car in our lane (above TrafficCar.HIT_MIN_SPEED, so a touch frees it)
 
+var _launch_react: float = 0.0  ## s this driver waits after GO (launch_react_max_s, from noise_seed)
+var _launch_cap: float = 1.0  ## throttle share this driver keeps for launch_grip_s after the reaction
 var _lane_f: float = NAN  ## the lane target after the rate limit (NAN = not started)
 var stuck_count: int = 0  ## recovery starts so far
 var reset_count: int = 0  ## teleports back onto the line so far (_reset_to_line that found a free spot)
@@ -224,6 +229,8 @@ func setup(track: Track) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = noise_seed
 	_phase = PackedFloat32Array([rng.randf() * TAU, rng.randf() * TAU])
+	_launch_react = rng.randf() * launch_react_max_s
+	_launch_cap = 1.0 - rng.randf() * launch_grip_var
 	_last_s = -1.0
 	_lane_f = NAN
 	_shift = 0.0
@@ -420,6 +427,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 		inp.throttle *= ease
 		inp.throttle = minf(inp.throttle, _traction_cap(v))
 		inp.throttle *= get_pack_throttle()
+		inp.throttle *= launch_throttle()
 	else:
 		inp.throttle = 0.0
 		inp.brake = clampf(-err * brake_gain, 0.0, 1.0)
@@ -441,6 +449,15 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	# No nitro while a slower car is in follow range: it would arrive too fast to pass it cleanly.
 	var fast_enough: bool = _car.nitro_active or _car.speed_kmh >= nitro_min_start_kmh
 	inp.nitro = err > nitro_min_gap_ms and charged and fast_enough and is_inf(cap) and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
+
+
+## Launch share of the throttle (0..1): none while the driver reacts to GO, a wheelspin cap for launch_grip_s after that.
+func launch_throttle() -> float:
+	if _race_t < _launch_react:
+		return 0.0
+	if _race_t < _launch_react + launch_grip_s:
+		return _launch_cap
+	return 1.0
 
 
 ## Throttle the rear tyres can take while they also corner: friction circle on the lateral acceleration the car makes now.
