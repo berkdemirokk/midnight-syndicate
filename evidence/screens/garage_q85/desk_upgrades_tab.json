@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "desk_upgrades_tab",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 254,
+    "draw_calls_min": 254,
+    "driver": "vulkan",
+    "fps": 706.547,
+    "frame_ms_avg": 1.415,
+    "frame_ms_p95": 1.44,
+    "frame_ms_p99": 1.452,
+    "frames": 60,
+    "objects": 701,
+    "os": "Windows",
+    "primitives": 168549,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 547.247,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-garage/evidence/screens/garage_q85/desk_upgrades_tab.png",
+  "preset": "high",
+  "scenario": "garage_q85"
+}

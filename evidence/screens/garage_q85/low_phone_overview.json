@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    2796,
+    1290
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "low_phone_overview",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 160,
+    "draw_calls_min": 160,
+    "driver": "vulkan",
+    "fps": 1010.033,
+    "frame_ms_avg": 0.99,
+    "frame_ms_p95": 1.012,
+    "frame_ms_p99": 1.032,
+    "frames": 60,
+    "objects": 355,
+    "os": "Windows",
+    "primitives": 103437,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 556.12,
+    "viewport_size": [
+      2796,
+      1290
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-garage/evidence/screens/garage_q85/low_phone_overview.png",
+  "preset": "low",
+  "scenario": "garage_q85"
+}

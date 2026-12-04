@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.973,
+  "luma_min": 0.0,
+  "name": "desk_overview_noctra_sable",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 238,
+    "draw_calls_min": 238,
+    "driver": "vulkan",
+    "fps": 712.682,
+    "frame_ms_avg": 1.403,
+    "frame_ms_p95": 1.416,
+    "frame_ms_p99": 1.627,
+    "frames": 60,
+    "objects": 638,
+    "os": "Windows",
+    "primitives": 166585,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 537.657,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-garage/evidence/screens/garage_q85/desk_overview_noctra_sable.png",
+  "preset": "high",
+  "scenario": "garage_q85"
+}

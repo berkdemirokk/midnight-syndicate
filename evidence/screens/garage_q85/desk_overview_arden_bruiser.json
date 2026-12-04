@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "desk_overview_arden_bruiser",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 243,
+    "draw_calls_min": 243,
+    "driver": "vulkan",
+    "fps": 731.119,
+    "frame_ms_avg": 1.368,
+    "frame_ms_p95": 1.389,
+    "frame_ms_p99": 1.393,
+    "frames": 60,
+    "objects": 632,
+    "os": "Windows",
+    "primitives": 167587,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 541.679,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-garage/evidence/screens/garage_q85/desk_overview_arden_bruiser.png",
+  "preset": "high",
+  "scenario": "garage_q85"
+}
