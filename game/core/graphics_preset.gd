@@ -60,9 +60,11 @@ static func build(preset_id: String) -> GraphicsPreset:
 	return p
 
 
-## The 3D scale the renderer uses: the preset value on desktop or once confirmed on device, else 1.0.
+## The 3D scale the renderer uses: the preset value on desktop or once confirmed on device, else 1.0. A desktop run with
+## `-- --phone-profile` renders at the phone's scale too: the budget and look captures of the phone profile showed Low at
+## 0.67 (soft, smeared facades) while an iPhone draws it at 1.0.
 func effective_scale() -> float:
-	return scale_on(is_desktop())
+	return scale_on(not is_phone_profile())
 
 
 ## Same rule with the platform given: desktop (true) or a phone build (false).
@@ -82,7 +84,7 @@ static var _phone_profile: int = -1  ## -1 = not read yet, 0 = desktop detail, 1
 ## True when the world and the cars must keep the phone detail profile (LOD distances, prop ranges, parked cars, rival
 ## LODs): every phone build, and a desktop run started with `-- --phone-profile`. The iPhone budgets (High 450k
 ## primitives / 500 draws, Low 230k / 230) are measured on the desktop GPU with that flag; without it a desktop build
-## may draw more than a phone does. Render scale and anti-aliasing do not use this, they follow is_desktop().
+## may draw more than a phone does. Render scale follows it too (effective_scale); anti-aliasing follows is_desktop().
 static func is_phone_profile() -> bool:
 	if _phone_profile < 0:
 		_phone_profile = 1 if OS.get_cmdline_user_args().has(PHONE_PROFILE_ARG) else 0

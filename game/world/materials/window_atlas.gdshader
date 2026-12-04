@@ -61,7 +61,20 @@ uniform float shade_lift : hint_range(0.0, 1.0) = 0.0;
 // Mip bias on the emissive read: > 0 softens the glow picture (shop interiors: the lit room, not its painted goods).
 uniform float emissive_blur : hint_range(0.0, 8.0) = 0.0;
 
+// Far impostors only (wall_mix > 0): the painted wall of the atlas is replaced by the building's own LOD1 wall texture
+// (CityBuilder._impostor_wall), projected in metres like wet_facade, so the 1-draw impostor keeps the brick or stucco of
+// the LOD1 it replaces instead of a flat pastel slab. Dark texels (windows, shops, doors) keep the atlas.
+uniform sampler2D wall_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 wall_tint : source_color = vec3(1.0);
+uniform float wall_tile_m : hint_range(0.5, 20.0) = 2.0;
+uniform float wall_mix : hint_range(0.0, 1.0) = 0.0;
+
 varying vec3 world_pos;
+// World position and the instance's horizontal axes: buildings stand at any yaw along the street, so facade-space
+// coordinates (room cells, wall texture) follow the instance's axes, not the world's.
+varying vec3 local_pos;
+varying vec3 ax_x;
+varying vec3 ax_z;
 
 float hash13(vec3 p3) {
 	p3 = fract(p3 * 0.1031);
@@ -71,6 +84,9 @@ float hash13(vec3 p3) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ax_x = normalize(MODEL_MATRIX[0].xyz);
+	ax_z = normalize(MODEL_MATRIX[2].xyz);
+	local_pos = vec3(dot(world_pos, ax_x), world_pos.y, dot(world_pos, ax_z));
 }
 
 void fragment() {
@@ -88,6 +104,23 @@ void fragment() {
 		}
 	}
 	ALBEDO = texture(albedo_tex, UV).rgb * tint.rgb * albedo_scale;
+	if (wall_mix > 0.0) {
+		vec3 nwl = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		vec2 wuv = abs(dot(nwl, ax_x)) > abs(dot(nwl, ax_z)) ? local_pos.zy : local_pos.xy;
+		if (abs(nwl.y) > 0.7) {
+			wuv = local_pos.xz;
+		}
+		// the mask reads the raw atlas: TimeOfDay greys and scales the impostor tint per hour
+		vec3 raw = texture(albedo_tex, UV).rgb;
+		float l = dot(raw, vec3(0.3, 0.59, 0.11));
+		// walls are the bright, warm or neutral texels; glass (blue-grey) and shopfronts stay atlas
+		float wall = smoothstep(0.38, 0.52, l) * (1.0 - clamp((raw.b - raw.r) * 8.0, 0.0, 1.0)) * wall_mix;
+		// a little of the painted value survives (cornices, soot, plinth); about 0.8 on a plain wall, as wet_facade's
+		// wall film and grime darken the LOD1; the hour's impostor scale still applies
+		float hour = dot(tint.rgb, vec3(0.3, 0.59, 0.11)) * albedo_scale * 1.25;
+		vec3 wc = texture(wall_tex, wuv / wall_tile_m).rgb * wall_tint * (0.5 + 0.45 * l) * hour;
+		ALBEDO = mix(ALBEDO, wc, wall);
+	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
 	vec3 e = texture(emissive_tex, UV, emissive_blur).rgb;
@@ -120,9 +153,9 @@ void fragment() {
 	if (interior_strength > 0.0 || glass_reflect > 0.0) {
 		vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		vec3 view = normalize(world_pos - CAMERA_POSITION_WORLD);
-		bool along_z = abs(nw.x) > abs(nw.z);
-		vec3 tw = along_z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
-		float hh = along_z ? world_pos.z : world_pos.x;
+		bool along_z = abs(dot(nw, ax_x)) > abs(dot(nw, ax_z));
+		vec3 tw = along_z ? ax_z : ax_x;
+		float hh = along_z ? local_pos.z : local_pos.x;
 		float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-view, nw), 0.0, 1.0), 5.0);
 		if (interior_strength > 0.0 && abs(nw.y) < 0.5) {
 			vec2 cs = cell_size_m.x > 0.0 ? cell_size_m : room_size_m;

@@ -49,3 +49,15 @@ func test_districts_swap_lod1_rails() -> void:
 		check(int(t.stats.get("rail_lod1_meshes", 0)) > 0, "%s: some LOD1 mesh has railing panels" % path.get_file())
 		check(cut > 0, "%s: LOD1 railings use the cut-out material" % path.get_file())
 		await cleanup([t])
+
+
+## impostor_walls (fx/r4-lowdist): a side-district impostor takes the wall of its own LOD1, the wet_facade material with
+## the largest area there (Yildirim apt a1: the cream stucco, not the stained concrete plinth); off by default.
+func test_impostor_wall_is_the_largest_lod1_facade() -> void:
+	var t: CityBuilder = (load("res://world/istanbul_yildirim/istanbul_yildirim.tscn") as PackedScene).instantiate() as CityBuilder
+	check(t.impostor_walls, "Yildirim turns impostor walls on")
+	check(t._largest_facade("bld_apt_a1") == "M_Plaster_Apt_Cream", "apt a1 impostor wall is M_Plaster_Apt_Cream, got %s" % t._largest_facade("bld_apt_a1"))
+	t.impostor_walls = false
+	check(t._impostor_wall("bld_apt_a1").is_empty(), "off: no impostor wall")
+	t.free()
+	check(not CityBuilder.new().impostor_walls, "impostor walls are off by default")
