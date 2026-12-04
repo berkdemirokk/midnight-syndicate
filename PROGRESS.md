@@ -1072,3 +1072,26 @@ drift and launch, the exhaust flames, the night underglow and wind pitch with sp
 - Tests: 1064 tests, 0 failed (headless, local).
 - Not done: lane-dash or bollard rhythm (the Bogaz road already has centre dashes, lamp posts and kerb barriers at
   200 km/h); rival nitro pool not framed close up in a capture (covered by test_fx only).
+### Session 26, layout lane fx/r3-layout (2026-12-04, RTX 5060 Ti desktop; desktop frames are not iPhone evidence)
+Base origin/fx/pr14-gpu (9d2040c7). Garage and race HUD layout pass. Before/after in `evidence/screens/fx_r3_layout/`
+(before = base code, after = this branch; same scenarios, same private user settings; garage_q85 desktop 1920x1080 and
+phone 2796x1290 with the safe-area guide, garage, garage_premium, tod_tracks bogaz night at 1920x1080 and at 2796x1290
+with --phone):
+- Garage wallet (desktop): REP and CASH sit on a dark chamfered plate with a thin divider; the WALLET caption is gone
+  (the icon, REP and CASH say it). Before, "100 000 $900 000" read as one number over the Galata tower and minarets and
+  the caption ran into the icon over the photo. Phone layout unchanged.
+- One STREET EMPIRE logo: the wall lettering (BrandSign, BrandTagline) is no longer built; the HUD logo top left stays.
+  test_garage now checks the wall sign is absent.
+- closeup_wheel (garage scenario): yaw 1.0, pitch 6, aimed through the garage's own pose (_pose_xform) so the near rear
+  wheel sits at 0.53/0.50 of the frame: the whole rim, spokes and caliper over the golden's wheel region, no wing slab.
+  golden_match.gd keeps the 5beffe7b pose. (Camera3D.unproject_position read the last drawn transform, so the solve
+  projects itself.)
+- garage_premium "other car" is arden_bruiser (Sledge, muscle): Tenko R shares the Vampa's mid-engine silhouette.
+- Race HUD: the lap plate reads TUR 1/2, clock, "YARIŞ % 6" / "RACE 6%" (drift: "SÜRE"); "EN İYİ TUR 0:52.31" appears
+  after the first lap instead of "EN İYİ --:--.--" (rendered as "-:-.-"). Race plates 0.84 alpha (were 0.74), racing-red
+  edge on the lap plate. Touch: the camera button sits under pause (beside it, it ran 30 px into the lap plate at
+  19.5:9); tod_tracks --phone adds the touch pads (autopilot races build none), so phone race frames show them.
+- Not done: the best-lap row is not in a frame (the chase shot is 10 s after GO); Low preset race HUD and 16:9 phone race
+  not re-shot; the touch NITRO button and the HUD nitro gauge both say NITRO (unchanged).
+- Tests (headless, Windows desktop): full suite 1064 tests, 1 failed (test_ui expected the bare "33%"; updated to the
+  captioned "RACE  33%"), then test_ui 7/7 and the garage, HUD and touch tests re-run green. Captures: all exit 0.

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Touch layout at phone and tablet sizes: steer pads right of the minimap, brake, nitro and drift left of the
-## tachometer, camera button beside pause, no two zones overlapping, tilt steering draws no pads.
+## tachometer, camera button under pause, no two zones overlapping, tilt steering draws no pads.
 ## Calls TouchControls._layout with a given viewport size, so no device is needed.
 
 const SIZES: Array[Vector2] = [Vector2(2532, 1170), Vector2(2556, 1179), Vector2(1920, 1080), Vector2(2048, 1536)]
@@ -42,7 +42,7 @@ func test_zones_keep_clear_of_the_gauges_and_each_other() -> void:
 					check(not zones[i].intersects(zones[j]), tag + ": zones %d and %d do not overlap" % [i, j])
 		var pause: Rect2 = touch.get_pause_rect()
 		var cam: Rect2 = touch.get_camera_rect()
-		check(cam.position.x >= pause.end.x and cam.end.x <= vp.x, tag + ": camera button right of pause, on screen")
+		check(cam.position.y >= pause.end.y and cam.end.x <= vp.x, tag + ": camera button under pause, on screen")
 		check(not cam.intersects(pause), tag + ": camera and pause buttons do not overlap")
 		await cleanup(_nodes)
 		_nodes.clear()

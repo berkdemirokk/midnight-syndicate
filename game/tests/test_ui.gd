@@ -140,7 +140,7 @@ func test_hud_readout_follows_car_and_race() -> void:
 	check(r.get("position_total", "") == "/ 6", "position total = %s" % str(r.get("position_total")))
 	check(r.get("lap", "") == "2 / 3", "lap readout = %s, expected 2 / 3" % str(r.get("lap")))
 	check(r.get("time", "") == "01:23.45", "race timer = %s, expected 01:23.45" % str(r.get("time")))
-	check(r.get("pct", "") == "33%", "completion = %s, expected 33 percent ((2-1 + 0.0) / 3)" % str(r.get("pct")))
+	check(r.get("pct", "") == "RACE  33%", "completion = %s, expected 33 percent ((2-1 + 0.0) / 3)" % str(r.get("pct")))
 	check(str(r.get("track", "")).begins_with("Bosphorus Shore"), "track label = %s" % str(r.get("track")))
 	metric("speed_text", r.get("speed", ""))
 	metric("timer_text", r.get("time", ""))

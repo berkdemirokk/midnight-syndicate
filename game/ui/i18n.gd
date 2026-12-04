@@ -17,6 +17,8 @@ const DICT: Dictionary = {
 	"hud.time": {"tr": "SÜRE", "en": "TIME", "es": "TIEMPO", "ca": "TEMPS"},
 	"hud.lap_time": {"tr": "TUR SÜRESİ", "en": "LAP TIME", "es": "TIEMPO DE VUELTA", "ca": "TEMPS DE VOLTA"},
 	"hud.best": {"tr": "EN İYİ", "en": "BEST", "es": "MEJOR", "ca": "MILLOR"},
+	"hud.best_lap": {"tr": "EN İYİ TUR", "en": "BEST LAP", "es": "MEJOR VUELTA", "ca": "MILLOR VOLTA"},
+	"hud.progress": {"tr": "YARIŞ", "en": "RACE", "es": "CARRERA", "ca": "CURSA"},
 	"hud.kmh": {"tr": "km/sa", "en": "KM/H", "es": "KM/H", "ca": "KM/H"},
 	"hud.nitro": {"tr": "NİTRO", "en": "NITRO", "es": "NITRO", "ca": "NITRO"},
 	"hud.drift": {"tr": "DRIFT", "en": "DRIFT", "es": "DERRAPE", "ca": "DERRAPADA"},
