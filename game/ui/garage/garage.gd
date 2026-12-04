@@ -475,8 +475,8 @@ func _make_turntable() -> Node3D:
 	# bright patch under the old 3.0 frontal fill.
 	m.albedo_color = Color(PLATE_LEVEL, PLATE_LEVEL * 1.055, PLATE_LEVEL * 1.17)
 	m.metallic = 0.0
-	m.metallic_specular = 0.25
-	m.roughness = 0.6
+	m.metallic_specular = 0.45
+	m.roughness = 0.42  # round 4: satin, so the probe's ceiling strips draw a soft sheen on the stage (it read as flat grey)
 	disc.material_override = m
 	disc.position.y = CAR_Y * 0.5
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

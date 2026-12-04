@@ -11659,6 +11659,28 @@
       "notes": "Night picture of the same hillside city: thousands of warm windows, minarets and towers in silhouette, dark sky. Shown unshaded at night on the far-shore band; its own lit windows are the glow. Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text, logos or people). Source PNG: assets_src/ai_generated/chatgpt/photo_panorama_city_night_01.png; resized to 2048x1024 for the shipped file."
     },
     {
+      "id": "garage_skyline_night",
+      "kind": "texture",
+      "path": "game/assets/world/far_photo/garage_skyline_night.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "garage_skyline_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 624569,
+      "sha256": "d804c4aa802e03f0837931ca36a125272d6528360908894f8137a0dd42b871c7",
+      "test_result": "pass",
+      "added": "2026-12-04",
+      "notes": "Garage window view (game/ui/showroom/garage_showroom.gd): far_city_night.jpg with its second tower and second domed mosque cloned out (rooftops and sky from x 840-1470 pasted over x 1370-2000, feathered), so each landmark shows once per 90 degree copy of the ring. Project-owned edit of the project-owned picture; no new source."
+    },
+    {
       "id": "photo_front_facade_row_02",
       "kind": "texture",
       "path": "game/assets/world/kits/photo_fronts/facade_row_02.jpg",

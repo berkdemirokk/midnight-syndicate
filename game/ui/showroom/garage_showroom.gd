@@ -12,7 +12,7 @@ extends RefCounted
 ## Built in code from Mobile-renderer features. Everything is added under `parent`.
 
 const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
-const CITY_PHOTO: String = "res://assets/world/far_photo/far_city_night.jpg"
+const CITY_PHOTO: String = "res://assets/world/far_photo/garage_skyline_night.jpg"  ## far_city_night.jpg with its second tower and dome cloned out: each landmark once per copy
 const CONCRETE: String = "res://assets/textures/cc0/brushed_concrete_03/basecolor.jpg"  ## CC0 Poly Haven, polished floor
 const WALL_PANELS: String = "res://assets/textures/cc0/concrete_wall_006/basecolor.jpg"  ## CC0 Poly Haven, sign wall: smooth board-formed concrete (the corrugated panels read as a shutter)
 const GLASS_R: float = 11.0
@@ -98,7 +98,9 @@ static func _city(parent: Node3D) -> void:
 	var tex: Texture2D = load(CITY_PHOTO) as Texture2D if ResourceLoader.exists(CITY_PHOTO) else null
 	var mi := MeshInstance3D.new()
 	mi.name = "CityView"
-	mi.mesh = _band(CITY_R, -17.0, 14.4, 0.0, TAU, 96, 6.0)  # 60 deg per copy at the photo's 2:1: skyline just below eye level
+	# 4 copies, 90 deg each (wider than the 73 deg view at 19.5:9), so the tower shows once per frame; the band is 1.5x
+	# taller to keep the photo's 2:1, scaled about the skyline row (y 2.8) so the horizon stays just above eye level.
+	mi.mesh = _band(CITY_R, -32.7, 25.8, 0.0, TAU, 96, 4.0)
 	mi.material_override = _unshaded(Color(0.70, 0.71, 0.74), tex)  # seen through tinted glazing: soft exterior light behind the car, not a poster
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 1
@@ -150,7 +152,7 @@ static func _glass_frame(parent: Node3D) -> void:
 ## Polished concrete wall section behind the car and a red light column.
 static func _sign_wall(parent: Node3D) -> void:
 	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.42, 0.42, 0.44)  # smooth architectural concrete, lit by the wall wash: not a flat dark slab
+	wall.albedo_color = Color(0.62, 0.62, 0.64)  # smooth architectural concrete, lit by the wall wash (round 4: at 0.42 it read as dark brick)
 	wall.roughness = 0.6
 	if ResourceLoader.exists(WALL_PANELS):
 		wall.albedo_texture = load(WALL_PANELS) as Texture2D
@@ -158,7 +160,7 @@ static func _sign_wall(parent: Node3D) -> void:
 	if ResourceLoader.exists(WALL_NORMAL):
 		wall.normal_enabled = true
 		wall.normal_texture = load(WALL_NORMAL) as Texture2D
-		wall.normal_scale = 0.6
+		wall.normal_scale = 0.3  # the board joints at 0.6 drew a brick course behind the car
 	if ResourceLoader.exists(WALL_ROUGH):
 		wall.roughness_texture = load(WALL_ROUGH) as Texture2D
 	var r: float = GLASS_R - 0.4
@@ -381,7 +383,7 @@ static func _spot_lights(parent: Node3D) -> void:
 		var sp := SpotLight3D.new()
 		sp.name = "PanelSpot%s" % ("L" if sgn < 0.0 else "R")
 		sp.light_color = Color(1.0, 0.96, 0.9)
-		sp.light_energy = 3.5
+		sp.light_energy = 4.5  # round 4: a brighter showroom; still diffuse only
 		sp.light_specular = 0.0  # diffuse only: its glint ran as a white streak along the hood stripe and over every panel ripple (front view)
 		sp.spot_range = 12.0
 		sp.spot_angle = 32.0
@@ -392,7 +394,7 @@ static func _spot_lights(parent: Node3D) -> void:
 	var wash := SpotLight3D.new()
 	wash.name = "WallWash"
 	wash.light_color = Color(1.0, 0.9, 0.8)
-	wash.light_energy = 5.0
+	wash.light_energy = 7.5  # round 4: the sign wall read as dark brick behind the car
 	wash.spot_range = 12.0
 	wash.spot_angle = 48.0
 	wash.shadow_enabled = false
@@ -402,8 +404,8 @@ static func _spot_lights(parent: Node3D) -> void:
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
 	rim.light_color = Color(0.92, 0.95, 1.0)
-	rim.light_energy = 4.0
-	rim.light_specular = 0.0  # the edge it draws is its diffuse; the glint was a second hot spot on the roof and deck
+	rim.light_energy = 6.0
+	rim.light_specular = 0.25  # round 4: a thin edge line on roof and shoulders; at full specular the glint was a second hot spot on the roof and deck
 	rim.spot_range = 9.0  # rim only: it stops before the floor in front of the car
 	rim.spot_angle = 30.0
 	rim.shadow_enabled = false
