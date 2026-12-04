@@ -769,7 +769,7 @@ func _event_meta(id: String) -> String:
 
 
 func _money(v: int) -> String:
-	return I18n.t("garage.money").replace("%d", RaceHUD.group_int(v))
+	return RaceHUD.money(v)
 
 
 func _refresh_text() -> void:

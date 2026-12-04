@@ -11,11 +11,21 @@ func _rows() -> Array[Dictionary]:
 		{"name": "B", "position": 2, "total_time": 71.0, "best_lap": 21.0, "is_player": true}]
 
 
-func test_money_is_dollar_format_in_both_languages() -> void:
-	check(I18n.DICT["garage.money"]["tr"] == "$%d" and I18n.DICT["garage.money"]["en"] == "$%d", "garage.money uses the same $ mark in TR and EN")
-	check(RaceHUD.money(12345) == "$12 345", "money(12345) = $12 345 (got %s)" % RaceHUD.money(12345))
-	check(RaceHUD.money(0) == "$0", "money(0) = $0")
-	check(RaceHUD.money(2400) == "$2 400", "money(2400) = $2 400")
+## Wave 6: the Turkish UI shows the lira mark and dotted grouping, as in the garage concept. The amount behind it is the
+## same integer in every language (display only: no price, reward or save changes).
+func test_money_mark_follows_the_language_and_the_amount_does_not() -> void:
+	check(I18n.DICT["garage.money"]["en"] == "$%d", "English money keeps the $ mark")
+	check(I18n.DICT["garage.money"]["tr"] == "₺%d", "Turkish money uses the lira mark")
+	var before: String = Settings.language
+	Settings.language = "en"
+	check(RaceHUD.money(12345) == "$12 345", "en money(12345) = $12 345 (got %s)" % RaceHUD.money(12345))
+	check(RaceHUD.money(0) == "$0", "en money(0) = $0")
+	check(RaceHUD.money(2400) == "$2 400", "en money(2400) = $2 400")
+	Settings.language = "tr"
+	check(RaceHUD.money(12345) == "₺12.345", "tr money(12345) = ₺12.345 (got %s)" % RaceHUD.money(12345))
+	check(RaceHUD.money(0) == "₺0", "tr money(0) = ₺0")
+	check(RaceHUD.money(1234567) == "₺1.234.567", "tr money(1234567) = ₺1.234.567 (got %s)" % RaceHUD.money(1234567))
+	Settings.language = before
 
 
 func test_phone_font_floor_is_11_pt_and_desktop_is_unchanged() -> void:

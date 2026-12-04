@@ -218,7 +218,7 @@ const DICT: Dictionary = {
 	"garage.class_street": {"tr": "SOKAK SINIFI", "en": "STREET CLASS", "es": "CLASE CALLE", "ca": "CLASSE CARRER"},
 	"garage.hint": {"tr": "ARABAYI DÖNDÜRMEK İÇİN SÜRÜKLE", "en": "DRAG TO ROTATE THE CAR", "es": "ARRASTRA PARA GIRAR EL COCHE", "ca": "ARROSSEGA PER GIRAR EL COTXE"},
 	"garage.cash": {"tr": "NAKİT", "en": "CASH", "es": "EFECTIVO", "ca": "EFECTIU"},
-	"garage.money": {"tr": "$%d", "en": "$%d", "es": "$%d", "ca": "$%d"},
+	"garage.money": {"tr": "₺%d", "en": "$%d", "es": "$%d", "ca": "$%d"},  # display mark only: Turkish shows the lira, the amounts are the same numbers (RaceHUD.money groups them)
 	"garage.stat_speed": {"tr": "EN YÜKSEK HIZ", "en": "TOP SPEED", "es": "VEL. MÁXIMA", "ca": "VEL. MÀXIMA"},
 	"garage.stat_accel": {"tr": "HIZLANMA", "en": "ACCELERATION", "es": "ACELERACIÓN", "ca": "ACCELERACIÓ"},
 	"garage.stat_handling": {"tr": "YOL TUTUŞ", "en": "HANDLING", "es": "MANEJO", "ca": "MANEIG"},
@@ -436,6 +436,8 @@ const DICT: Dictionary = {
 	"garage.rep": {"tr": "İTİBAR", "en": "REP", "es": "REP", "ca": "REP"},
 	"garage.chip_owned": {"tr": "SAHİP", "en": "OWNED", "es": "EN PROPIEDAD", "ca": "EN PROPIETAT"},
 	"garage.chip_selected": {"tr": "SEÇİLİ", "en": "SELECTED", "es": "SELECCIONADO", "ca": "SELECCIONAT"},
+	"garage.card_owned": {"tr": "Sahip", "en": "Owned", "es": "En propiedad", "ca": "En propietat"},
+	"garage.card_selected": {"tr": "Seçili", "en": "Selected", "es": "Seleccionado", "ca": "Seleccionat"},
 	"garage.chip_locked": {"tr": "KİLİTLİ", "en": "LOCKED", "es": "BLOQUEADO", "ca": "BLOQUEJAT"},
 	"garage.chip_rep": {"tr": "KİLİTLİ · %d İTİBAR GEREKLİ", "en": "LOCKED · %d REP NEEDED", "es": "BLOQUEADO · HACEN FALTA %d REP", "ca": "BLOQUEJAT · CALEN %d REP"},
 	"garage.chip_reserved": {"tr": "AYRILDI, %d İTİBARDA AÇILIR", "en": "RESERVED, OPENS AT %d REP", "es": "RESERVADO, SE ABRE A %d REP", "ca": "RESERVAT, S'OBRE A %d REP"},
