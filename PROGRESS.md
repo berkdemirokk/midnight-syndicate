@@ -1152,3 +1152,23 @@ fixed free cameras per district: `--spot=150:0:3:9:35:8,600:0:3:-9:35:8,900:2:2.
 - Tests: 1066 tests, 0 failed (headless, local); new test_rail_panels.
 - Not done: shopfronts unchanged (they already have room interiors); the closed-glass cumba balconies of Yildirim stay
   window-atlas boxes; LOD2 impostor atlases keep the old paint (small tone step at 140 m); far mosque not textured.
+
+## Round 4 lane fx/r4-showroom: garage and menu polish (2026-12-04)
+- Window view: the skyline picture itself held two Galata towers and two domed mosques, and the ring tiled it 6 times
+  (60 deg each), so one frame showed the tower twice. New garage_skyline_night.jpg (project-owned edit of
+  far_city_night.jpg, second tower and dome cloned out, ASSET_MANIFEST record garage_skyline_night) on 4 copies of
+  90 deg, band 1.5x taller about the skyline row so the photo keeps 2:1 and the horizon stays put. Rear 3/4 at 19.5:9
+  now shows one tower and one mosque.
+- Brighter room, same palette: panel spots 3.5 -> 4.5, sign wall wash 5.0 -> 7.5, sign wall concrete 0.42 -> 0.62 with
+  normal 0.6 -> 0.3 (it read as dark brick), back rim 4.0 -> 6.0 with specular 0.25 (thin edge line on roof/shoulders).
+- Turntable plate satin (roughness 0.6 -> 0.42, metallic_specular 0.25 -> 0.45): the probe's ceiling strips draw a soft
+  sheen on the stage on every preset, the car stands on a lit stage instead of flat grey. This is the Low floor
+  "reflection"; a real car reflection on Low needs the planar pass (about +100 draws on a 147-draw phone frame), not done.
+  An analytic ceiling-panel floor mirror was tried and dropped: from the garage camera height the panels' reflections
+  land below the frame.
+- Already true, not changed: one STREET EMPIRE logo per screen (HUD only, test_garage checks no wall sign); QUIT hidden
+  on iOS/Android (main_menu.gd `_quit_btn.visible`), the desktop phone-layout capture still shows it.
+- Draws/primitives unchanged (garage overview Low phone 147 / 111.7k, High desktop 225 / 144.3k, RTX 5060 Ti desktop).
+- Evidence: evidence/showroom_r4/ (before/after Low and High, 16:9 and 19.5:9, garage overview/front/rear34 and menu;
+  new capture scenario showroom_r4). Tests: test_garage, test_garage_look, test_garage_photo, test_ui_main_menu pass
+  locally; full suite on CI.
