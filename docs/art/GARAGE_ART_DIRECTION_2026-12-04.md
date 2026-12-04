@@ -30,3 +30,5 @@ Implement it with original project assets and verified rights. Do not copy a rea
 Real Godot frames from the capture harness (GPU, lighting_valid true) for desktop 16:9 and phone 19.5:9, High and Low,
 compared side by side with the current garage. The car must be bigger and better lit than in the black studio, the room
 must read as a physical showroom, and no panel may cover the car. Low keeps the same layout with cheaper lighting.
+
+The original review sheets and reference images are in docs/art/reference_pack_2026-12-04/ (11_GARAGE_ART_DIRECTION.jpg, 04_premium_garage_concept.png, details/09_target_showroom_architecture.png, details/08_target_car_paint_and_contact.png). Race direction: 10_RACE_ART_DIRECTION.jpg, 01_old_night_race_owner_reference.png, details/06_old_night_facades_bridge.png.
