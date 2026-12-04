@@ -14,7 +14,7 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
 const SETS: Dictionary = {
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 1.5, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
+		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
 	# square keep the bay-window pictures the Ortakoy track uses.
@@ -45,6 +45,7 @@ const ROOF_ALPHA: float = 0.5  ## vertex alpha of a roof plane: the shader roof 
 const SOFFIT_COLOUR: Color = Color(0.12, 0.09, 0.07)  ## linear shadowed underside of the eave
 const WALL_COLOUR: Color = Color(0.52, 0.48, 0.43)  ## linear warm stone-grey plaster: side and back walls of textured groups (0.45/0.40/0.34 read as mustard with the ochre texture)
 const PLAIN_WALL_COLOUR: Color = Color(0.3, 0.27, 0.23)  ## the same walls in the groups without a texture
+const WALL_STOREYS: int = 4  ## storeys above the shop band in the facade pictures (wall_fx window grid)
 const WALL_UV_M: float = 2.5  ## metres per texture repeat on walls
 const ROOF_UV_M: float = 1.0  ## metres per texture repeat on roofs
 const NIGHT_GLOW: float = 1.6
@@ -140,6 +141,15 @@ func _load_groups(groups: Array) -> void:
 					facade.set_shader_parameter("roof_tex", load(ROOF_TEX if rt == "" else STONE_DIR + rt + "/basecolor.jpg"))
 					facade.set_shader_parameter("wall_saturation", float(group.get("wall_sat", 0.3)))
 					facade.set_shader_parameter("wall_gain", float(group.get("wall_gain", 2.6)))
+					facade.set_shader_parameter("wall_uv_m", float(group.get("wall_uv", WALL_UV_M)))
+					if bool(group.get("wall_fx", false)):  # dressed party walls (photo_facade.gdshader dress_wall): windows, courses, drips, repeat-free brick
+						var gh: float = float(group["h"])
+						var shop_m: float = float(group.get("shop", 0.0)) * gh
+						facade.set_shader_parameter("wall_fx", 1.0)
+						facade.set_shader_parameter("half_w", float(group["w"]) / 2.0)
+						facade.set_shader_parameter("wall_top_m", gh)
+						facade.set_shader_parameter("storey_y0", shop_m)
+						facade.set_shader_parameter("storey_h", (gh - shop_m) / float(WALL_STOREYS))
 				var night_path: String = ATLAS_DIR + String(atlas_name) + "_night.jpg"
 				if ResourceLoader.exists(night_path):
 					facade.set_shader_parameter("night_tex", load(night_path))

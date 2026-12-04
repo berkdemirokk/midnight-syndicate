@@ -64,3 +64,24 @@ func test_plain_groups_keep_plain_roofs() -> void:
 	for i: int in cols.size():
 		check(absf(cols[i].a - PhotoFronts.ROOF_ALPHA) > 0.02, "a plain group roof carries the roof alpha")
 	pf.free()
+
+## Bogaz party walls are dressed (wall_fx): the window grid is sized from the group (eave height, shop band, four storeys, half width);
+## the other tracks' rows keep the plain textured walls.
+func test_bogaz_party_walls_are_dressed_and_other_tracks_are_not() -> void:
+	var group: Dictionary = _group()
+	check(bool(group.get("wall_fx", false)), "the bogaz group does not ask for dressed walls")
+	var pf := PhotoFronts.new()
+	pf._load_groups([group])
+	var h: float = float(group["h"])
+	var shop_m: float = float(group["shop"]) * h
+	for m: ShaderMaterial in pf._facades:
+		check(is_equal_approx(float(m.get_shader_parameter("wall_fx")), 1.0), "wall_fx is off on a bogaz facade")
+		check(is_equal_approx(float(m.get_shader_parameter("wall_top_m")), h), "wall_top_m is not the eave height")
+		check(is_equal_approx(float(m.get_shader_parameter("half_w")), float(group["w"]) / 2.0), "half_w is not half the house width")
+		check(is_equal_approx(float(m.get_shader_parameter("storey_y0")), shop_m), "storey_y0 is not the top of the shop band")
+		check(is_equal_approx(float(m.get_shader_parameter("storey_h")) * float(PhotoFronts.WALL_STOREYS), h - shop_m), "four storeys do not fill the wall above the shop")
+		check(is_equal_approx(float(m.get_shader_parameter("wall_uv_m")), float(group["wall_uv"])), "wall_uv_m differs from the house mesh UV scale")
+	pf.free()
+	for track: String in ["istanbul_galata", "istanbul_maslak", "city_01"]:
+		for g: Variant in (PhotoFronts.SETS[track]["groups"] as Array):
+			check(not bool((g as Dictionary).get("wall_fx", false)), "%s rows must not get the Bogaz window grid" % track)

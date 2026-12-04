@@ -5,7 +5,7 @@ render_mode cull_disabled;
 // segment is 4 m long: each quarter of its banner carries one board, in the order that starts at INSTANCE_CUSTOM.r * 4
 // (so neighbouring segments show the boards in different orders). The banner band is v 0.25 .. 0.75 of the kit UV;
 // the base and cap of the barrier stay concrete grey.
-uniform sampler2D boards : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D boards : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 concrete = vec3(0.42, 0.42, 0.40);
 uniform vec3 tone = vec3(1.0);
 

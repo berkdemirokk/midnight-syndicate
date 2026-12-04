@@ -253,16 +253,16 @@ void fragment() {
 			vec3 r = reflect(normalize(world_pos - CAMERA_POSITION_WORLD), wn);
 			float u = atan(r.x, -r.z) * 0.15915 + 0.5;
 			float v = acos(clamp(r.y, -1.0, 1.0)) * 0.31831;
-			// rougher damp asphalt blurs more than standing water; 5 taps down the elevation make the streak
+			// rougher damp asphalt blurs more than standing water; 7 taps down the elevation make the streak
 			float lod = mix(3.0, 1.5, puddle);
 			vec3 pr = vec3(0.0);
-			for (int i = 0; i < 5; i++) {
-				pr += textureLod(pano_reflection, vec2(u, v + float(i) * 0.02), lod).rgb;
+			for (int i = 0; i < 7; i++) {
+				pr += textureLod(pano_reflection, vec2(u, v + float(i) * 0.032), lod).rgb;
 			}
-			pr *= 0.2;
+			pr *= 0.142857;
 			// only the lights reflect: the lit facade band averaged into one orange water sheet
 			float pl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
-			pr = mix(vec3(pl), pr, reflection_saturation) * smoothstep(0.15, 0.6, pl) * 2.0;
+			pr = mix(vec3(pl), pr, reflection_saturation) * smoothstep(0.1, 0.5, pl) * 2.4;
 			float fres = 0.04 + 0.96 * pow(1.0 - ndv2, 5.0);
 			float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
 			em += pr * fres * amount * pano_strength;
