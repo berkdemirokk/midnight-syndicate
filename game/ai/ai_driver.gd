@@ -27,6 +27,7 @@ const CORNER_BRAKE_MS: float = 1.0  ## m/s below the current speed that counts a
 const PLAN_STEP_M: float = 10.0  ## m, spacing of the brake-point samples
 const OVERSPEED_FULL_BRAKE_MS: float = 4.0  ## m/s over the target speed at which the cornering brake cut is gone
 const GRAVITY_MS2: float = 9.81
+const PACK_NITRO_MIN_THROTTLE: float = 0.85  ## a rival whose throttle the pack effect has cut below this share keeps its nitro for later
 const CORNER_DERATE_SPAN_MS: float = 25.0  ## m/s over which the derate grows to its full value
 const LOOK_FAST_FROM_MS: float = 15.0  ## m/s (54 km/h): the look-ahead time starts to grow from look_ahead_time_slow
 const LOOK_FAST_SPAN_MS: float = 15.0  ## m/s over which it reaches look_ahead_time
@@ -92,6 +93,13 @@ class NearCar extends RefCounted:
 @export var edge_margin: float = 1.0  ## m, lane offsets stay this far inside the kerb line
 @export var rubber_band_max: float = 0.08  ## largest change of target speed from the rubber band
 @export var rubber_band_gap: float = 150.0  ## m, the gap where the rubber band starts and grows to full
+@export var pack_lead_slow: float = 0.10  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m, so the field stays bunched through the launch and the first corners (a quicker launcher otherwise ran 100 m clear of a player starting last)
+@export var pack_lead_throttle: float = 0.5  ## largest cut of throttle for the same rival (a launch is power-limited: the target speed alone does not hold a quick car back)
+@export var pack_chase_boost: float = 0.04  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
+@export var pack_free_m: float = 12.0  ## m of race distance to the reference car that cost or gain nothing
+@export var pack_span_m: float = 40.0  ## m beyond pack_free_m over which the pack effect grows to full
+@export var pack_full_s: float = 15.0  ## s after GO the pack effect is at full strength
+@export var pack_end_s: float = 30.0  ## s after GO it has faded to nothing (the rubber band beyond 150 m is the only catch-up left)
 @export var brake_noise: float = 0.04  ## fraction of target speed: moves braking points earlier or later
 @export var steer_noise: float = 0.0  ## steering input units, smooth noise so drivers differ. Was 0.03: its second frequency (1.6 rad/s) sits on the pursuit loop's natural frequency (1.4 rad/s at 28 m/s), so it excited a +-1.5 m lane weave; drivers still differ by skill and brake_noise
 @export var noise_rate: float = 0.7  ## 1/s
@@ -190,6 +198,7 @@ var _cooldown_t: float = 0.0  ## s left before a new pass may start after an abo
 var _go_s: float = 0.0  ## track progress at GO
 var _go_lat: float = 0.0  ## lateral offset at GO (the grid lane)
 var _grid_hold: bool = false  ## started behind the line: keep the grid lane for grid_hold_m
+var _race_t: float = 0.0  ## s since GO (racing, not reversing)
 var _race_m: float = 0.0  ## m along the race since GO, unwrapped (a lap is not wrapped back to zero)
 var _race_s_prev: float = 0.0  ## track progress on the last tick, for _race_m
 var _follow_brake: float = 0.0  ## this tick: brake (0..1) the car ahead needs from us, from the closing speed and the bumper gap
@@ -265,6 +274,7 @@ func set_racing(on: bool) -> void:
 		_go_lat = _lateral_at(pos, _go_s)
 		_grid_hold = _wrap_signed(_go_s) < 0.0
 		_race_m = 0.0
+		_race_t = 0.0
 		_race_s_prev = _go_s
 
 
@@ -281,6 +291,7 @@ func _physics_process(delta: float) -> void:
 		if _car.speed_kmh > COAST_SPEED_KMH:
 			inp.brake = COAST_BRAKE
 		return
+	_race_t += delta
 	if _mode == Mode.REVERSE:
 		_tick_reverse(delta)
 		return
@@ -384,7 +395,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	steer = clampf(steer + steer_noise * _noise(NOISE_STEER), -1.0, 1.0)
 	steer = _limit_front_slip(steer, v, lock_deg)
 	# Speed: target speed read a little ahead, scaled by skill, rubber band and braking-point noise.
-	var want: float = _planned_speed(s, v) * skill * get_rubber_band()
+	var want: float = _planned_speed(s, v) * skill * get_rubber_band() * get_pack_factor()
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
 	# Off the lane by more than lane_slack_m: a car at the grip limit in a bend has nothing left to steer back with, and
 	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
@@ -408,6 +419,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 		var ease: float = clampf((slide_cut_deg - slip_deg) / maxf(slide_cut_deg - slide_lift_deg, 0.01), 0.0, 1.0)
 		inp.throttle *= ease
 		inp.throttle = minf(inp.throttle, _traction_cap(v))
+		inp.throttle *= get_pack_throttle()
 	else:
 		inp.throttle = 0.0
 		inp.brake = clampf(-err * brake_gain, 0.0, 1.0)
@@ -428,7 +440,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var charged: bool = _car.nitro_amount > 0.0 if _car.nitro_active else _car.nitro_amount > NITRO_MIN_AMOUNT
 	# No nitro while a slower car is in follow range: it would arrive too fast to pass it cleanly.
 	var fast_enough: bool = _car.nitro_active or _car.speed_kmh >= nitro_min_start_kmh
-	inp.nitro = err > nitro_min_gap_ms and charged and fast_enough and is_inf(cap) and _straight_ahead(s)
+	inp.nitro = err > nitro_min_gap_ms and charged and fast_enough and is_inf(cap) and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
 
 
 ## Throttle the rear tyres can take while they also corner: friction circle on the lateral acceleration the car makes now.
@@ -910,6 +922,33 @@ func _strongest_curv_ahead(s: float, dist: float) -> float:
 
 ## Target speed factor: up to +rubber_band_max when the reference car is far ahead of us, down to
 ## -rubber_band_max when we are far ahead. Uses race distance, so laps count. Never raises the top speed (checked in _drive).
+## Early-race pack effect on the target speed (1 = none). A rival well ahead of the reference car is held back, one well
+## behind it is helped, both fading out between pack_full_s and pack_end_s after GO. Speed only: no car is ever moved.
+func get_pack_factor() -> float:
+	var amount: float = _pack_amount()
+	if amount <= 0.0:
+		return 1.0
+	if _reference_gap < 0.0:
+		return 1.0 - pack_lead_slow * amount
+	return 1.0 + pack_chase_boost * amount
+
+
+## Throttle scale (1 = none) of a rival that is well ahead of the player in the early race. The launch and the first straights
+## are power-limited, so the target speed alone does not hold a quicker car back: its throttle is eased instead.
+func get_pack_throttle() -> float:
+	if _reference_gap >= 0.0 or pack_lead_throttle <= 0.0:
+		return 1.0
+	return 1.0 - pack_lead_throttle * _pack_amount()
+
+
+## 0..1 strength of the early-race pack effect: how far the reference car is beyond pack_free_m, faded out by time since GO.
+func _pack_amount() -> float:
+	if not _has_reference or _race_t >= pack_end_s or (pack_lead_slow <= 0.0 and pack_chase_boost <= 0.0):
+		return 0.0
+	var fade: float = 1.0 - clampf((_race_t - pack_full_s) / maxf(pack_end_s - pack_full_s, 0.01), 0.0, 1.0)
+	return clampf((absf(_reference_gap) - pack_free_m) / maxf(pack_span_m, 0.01), 0.0, 1.0) * fade
+
+
 func get_rubber_band() -> float:
 	if not _has_reference or rubber_band_gap <= 0.0:
 		return 1.0

@@ -1,0 +1,63 @@
+# Race start (first 15 s) on Bogaz
+
+Owner problem: racing is not exciting; a Bogaz night race recording (autopilot player) had the player 6th of 6 for the first 12+ s and the start had no punch.
+
+## Measure (headless, deterministic)
+
+```
+godot --headless --fixed-fps 60 --path game res://devtools/race_start_boot.tscn -- --out=evidence/race_start/after.json --label=after
+# the old behaviour:
+godot --headless --fixed-fps 60 --path game res://devtools/race_start_boot.tscn -- --out=evidence/race_start/before.json --label=before --legacy --nopack --nolaunch
+```
+
+`game/devtools/race_start_probe.gd` runs the real `RaceScene` (bogaz, night, noctra_sable autopilot 0.97, 5 mixed rivals, 2 laps) and samples every 0.5 s after GO: place, speeds, gaps ahead/behind (m and s), leader gap, field spread, all cars; plus the camera FOV / push-back every 0.1 s for 3 s and every player place change. Flags: `--seconds=20 --skill=0.97 --track= --tod= --opponents= --legacy (old autopilot) --nopack (no pack effect) --nolaunch (no GO camera push)`. Same inputs give the same numbers (no GPU, no audio, about 25 s).
+
+## Why the player stayed last
+
+1. The player is the last grid slot (45 m behind the pole, rivals 8 m apart), by design.
+2. Rivals out-accelerate and spread: field spread 40 m at GO, **100 m at 10 s**. Leader 98 m clear. The existing rubber band starts at 150 m, so it never acted.
+3. Quick-launching rivals are power-limited, so a target-speed cut alone does nothing; nitro also fired at the grid.
+4. The autopilot is a cautious follower: it keeps its grid lane for 150 m and never passes a car that is held to a pace (`pass_held` false). It sat 0.5 s behind 5th place for 14 s without ever trying. (This is a stand-in artifact; a person would not wait.)
+
+## What changed
+
+- `ai_driver.gd`: early-race pack effect (speed only, no car is moved, no teleport). A rival more than 12 m ahead of the player loses up to 10 % target speed and up to 50 % throttle and keeps its nitro; a rival more than 12 m behind gains up to 4 % target speed. Full strength until 15 s after GO, faded to nothing at 30 s. Every value is an export (`pack_*`). Player autopilot and boss rubber band untouched.
+- `race_scene.gd`: the autopilot now holds its grid lane 30 m (was 150) and passes held cars (`pass_held`, the career bot already does). `camera.launch()` at GO.
+- `chase_camera.gd`: launch push: FOV +4 deg and camera 0.9 m back, a fast rise (about 0.15 s) and 2 s settle, small shake. No blur, no lines. Scaled by the reduced-motion level like the nitro kick.
+- `tests/test_race_start.gd` (new): pack maths, launch envelope, and a Bogaz race (leader gap, spread, player place changes in 15 s).
+
+## Before / after (autopilot 0.97, first 15 s)
+
+| | before | after |
+|---|---|---|
+| player place at 5 / 10 / 15 s | 6 / 6 / 6 | 5 / 4 / 3 |
+| seconds in last place (of 15.5) | 15.5 | 6.0 |
+| place changes of the player in 20 s (both ways) | 1 (at 15.2 s) | 8 (6 gains, 2 losses) |
+| place swaps in the whole field | 3 | 24 |
+| leader ahead of player at 10 s | 98 m | 25 m |
+| worst field spread 0-15 s | 100 m | 50 m |
+| gap to car ahead at 5 / 10 / 15 s | 0.52 / 0.49 / 0.02 s | 0.02 / 0.05 / 0.29 s |
+| gap to car behind at 10 s | none (last) | 0.01 s |
+| player speed at 2 / 10 s | 36 / 211 km/h | 58 / 210 km/h |
+
+Weaker stand-in (skill 0.85): before 6th all 15 s, 0 overtakes; after 4th at 20 s, 3 gains, 1 loss (`variant_*_skill085.json`).
+
+Which part does what (`variant_*.json`): pack effect alone with the old autopilot: field stays bunched (gap to the car ahead up to 2.1 s, 13 swaps in the field) but the autopilot still stays 6th, so the autopilot change is what moves the player up; autopilot change alone: 4 overtakes but a field spread of 73 m and only 6 swaps in the field. Both together give the table above.
+
+Later race (100 s, `long_*.json`): the new autopilot wins from about 40 s (before: 2nd at 100 s). That comes from the autopilot change, not the pack effect (new autopilot with `--nopack`: 1st, 439 m spread; with the pack effect: 1st, 421 m). A 0.97 autopilot is stronger than rivals at 0.81-0.93, so a long autopilot recording is less contested after the opening; a person is not affected by the autopilot change.
+
+## Camera (JSON in `camera_curve`)
+
+FOV 62.0 (rest) -> 65.9 at 0.1 s after GO, back to 63.5 at 1 s; camera back-push 0.88 m at 0.1 s, 0.16 m at 1 s. (Before: no change at GO; the first before sample is taken one frame after the push already started because the flag is applied after GO.)
+
+## Engine audio on the grid (report, not changed)
+
+It does **not** rev during the countdown. `ArcadeCar._update_gearbox` shows `launch_rpm` only when `input.throttle > 0 and not _frozen`; the car is frozen on the grid, so `rpm_norm` stays at idle and `CarAudio` (which reads `rpm_norm`) idles. Fix (not my files): in `arcade_car.gd` line 584 allow the rev while frozen, and have the race scene feed `input.throttle` to the player car for the last countdown second. Needs the vehicle/audio owner.
+
+## Tests (headless)
+
+`--only=` 21 files, 121 tests, all pass: test_race_start, test_ai_race, test_ai_churn, test_ai_defence, test_ai_traffic, test_ai_muscle, test_career_stuck, test_career_bot, test_first_race, test_race_scene, test_event_race, test_driver_camera, test_reduced_motion, test_feel_pass, test_galata_start, test_bogaz_stay_on_road, test_drift_harbour_autopilot, test_city_race, test_replay, test_domination, test_modes.
+
+## Not verified
+
+No rendered recording (headless only, GPU belongs to another agent): the launch push look and the contacts in the tighter pack are not seen with eyes. Gaps of 0.0-0.1 s mean cars nose to tail or side by side; contact counts were not measured, only stuck/reset tests.
