@@ -65,3 +65,7 @@ Trade-off to know: the share falls with speed (FOV rise), about 0.65 near 100 km
 - Catalog, shop, career, events, garage and economy tests: 326 tests, 0 failed.
 
 Open for the owner (not low-risk, so not done): give the `street` class a third rival-flagged car (needs a 252+ km/h street model), or widen the four street-only events to `street,muscle`; thin the muscle-coupe family to two cars in rival grids; default `rival_mix` on.
+
+## Lead review, 2026-12-04: lens retuned
+
+The 31 deg lens reached 0.55-0.63 of the frame width but cut off the tail and the plate at the bottom of the frame, and the long lens flattened the road ahead and the sense of speed. Rejected. Preset B is now a medium lens (rest 4.6 m, top 5.1 m, height 1.3 m, look height 0.7 m, look-ahead 9 m, vertical FOV 42 to 52 deg at 16:9, the wide-screen rule kept). Measured on bogaz night, 16:9, gameplay_reel: cruise 150-200 km/h median **0.367** (was 0.30), 100-150 km/h **0.405**. The whole car, the road ahead and the skyline are in view: final_B42_169_201kmh.jpg.

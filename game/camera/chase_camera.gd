@@ -21,12 +21,13 @@ const LAUNCH_FALL_S: float = 0.45  ## slow time constant (it settles in about tw
 const MAX_HFOV_DEG: float = 125.0  ## horizontal FOV ceiling, whatever the aspect
 const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider screens keep its horizontal view
 ## Chase presets {rest distance m, top-speed distance m, height m, look height m, look-ahead m, vertical FOV at rest and at top speed (deg, at 16:9)}:
-## A is the old rig, B is the owner pick (a long lens and a close camera: the car fills about 55-62 % of the frame width at cruise), C sits closer still.
+## A is the old rig, B is the owner pick (a medium lens: the car fills about 40-48 % of the frame width at cruise with the road ahead and the
+## whole car in view; the 31 deg lens that reached 55-62 % cropped the tail and flattened the speed, rejected 2026-12-04), C sits closer still.
 ## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C after the harness "--".
 const CAMERA_PRESET: String = "B"
 const PRESETS: Dictionary = {
 	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
-	"B": {"rest": 4.35, "top": 4.45, "height": 1.25, "look_h": -0.1, "ahead": 6.0, "fov_rest": 31.0, "fov_top": 39.0},
+	"B": {"rest": 4.6, "top": 5.1, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 42.0, "fov_top": 52.0},
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
