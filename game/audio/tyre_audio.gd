@@ -41,8 +41,10 @@ static func range_weights(slip: float) -> Vector3:
 
 ## Pitch multiplier for the slip range.
 static func range_pitch(slip: float) -> float:
+	# Equal-power weights are appropriate for audio amplitudes, but their sum
+	# exceeds one in each overlap. Normalizing prevents a pitch spike there.
 	var w: Vector3 = range_weights(slip)
-	return w.x * PITCH_LOW + w.y * PITCH_MID + w.z * PITCH_HIGH
+	return (w.x * PITCH_LOW + w.y * PITCH_MID + w.z * PITCH_HIGH) / (w.x + w.y + w.z)
 
 
 ## Creates the 4 voices with the given stream. `make` returns a player already added under the car.
