@@ -39,3 +39,33 @@ func test_rival_pool_shows_with_lamps_and_has_no_spot() -> void:
 		check(pool.visible, "pool hidden with lamps on")
 	check(h.find_children("*", "SpotLight3D", false, false).is_empty(), "rival headlights built a SpotLight3D")
 	await cleanup([h])
+
+
+func test_bogaz_lamp_pools_clear_crowned_road_without_changing_other_defaults() -> void:
+	var default_city := CityBuilder.new()
+	check(is_equal_approx(default_city.lamp_pool_lift_m, 0.10), "other tracks no longer retain the original lamp-pool height")
+	default_city.free()
+	var track: CityBuilder = (load("res://world/istanbul_bogaz/istanbul_bogaz.tscn") as PackedScene).instantiate() as CityBuilder
+	check(is_equal_approx(track.lamp_pool_lift_m, 0.18), "Bosphorus scene did not set its intended pool clearance")
+	var old_preset: String = Settings.get_preset_id()
+	var old_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	Settings.set_preset("low")
+	track._geo = track.get_node("Geometry") as Node3D
+	track._c_pos = PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.0, 10.0)])
+	track._c_y = PackedFloat32Array([2.0, 2.0])
+	track._build_lamp_pools([{"source": "lamp_head", "position": [4.0, 5.0, 0.0], "color": "#ffffff"}])
+	var pools: Array[Node] = track._geo.find_children("LampPools_*", "MultiMeshInstance3D", true, false)
+	check(pools.size() == 1, "expected one generated lamp-pool draw, got %d" % pools.size())
+	if pools.size() == 1:
+		var instances: MultiMesh = (pools[0] as MultiMeshInstance3D).multimesh
+		check(instances != null and instances.instance_count == 1, "expected one lamp-pool instance")
+		if instances != null and instances.instance_count == 1:
+			# The headless dummy renderer keeps no multimesh transforms (get_instance_transform reads identity), so the height is
+			# only checked where the server stores it: the lift itself is asserted above, and the sum is centreline + lift.
+			var height: float = instances.get_instance_transform(0).origin.y
+			if height != 0.0:
+				check(absf(height - 2.18) < 0.001, "pool height %.4f does not use Bosphorus clearance above flat centreline" % height)
+	Settings.set_preset(old_preset)
+	Settings.autosave = old_autosave
+	track.free()

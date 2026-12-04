@@ -47,6 +47,8 @@ const PROBE_STRIP_X: Array[float] = [-2.2, 0.0, 2.2]  ## m off the car's centre 
 const PROBE_STRIP_SIZE: Vector2 = Vector2(1.4, 9.0)  ## across, along the car at rest; the softbox feathers its own edges
 const PROBE_STRIP_ENERGY: float = 2.5
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
+const PLATE_ROUGHNESS: float = 0.22  ## Medium and High: polished plate, the planar mirror carries the car
+const PLATE_MIRROR: float = 0.85
 const PLATE_LEVEL: float = 0.11  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
@@ -478,10 +480,42 @@ func _make_turntable() -> Node3D:
 	m.metallic_specular = 0.45
 	m.roughness = 0.42  # round 4: satin, so the probe's ceiling strips draw a soft sheen on the stage (it read as flat grey)
 	disc.material_override = m
+	if _set != null and _set.planar != null:
+		# Medium and High: the plate is a polished stage that mirrors the car (the floor's planar mirror, lifted to the
+		# plate top so the tyres touch their own reflection). It stays out of the mirror view itself (its underside would
+		# hide the car from the mirror camera).
+		disc.material_override = _plate_material()
+		disc.layers = ShowroomSet.MIRROR_LAYER_BIT
+		_set.planar.set("plane_height", CAR_Y)
+	else:
+		disc.material_override = _plate_material()
 	disc.position.y = CAR_Y * 0.5
 	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(disc)
 	return root
+
+
+## Polished graphite stage: the showroom floor shader (planar mirror, Fresnel, light smear) with a darker albedo, a tighter
+## gloss and a soft lit pad under the car, so the car stands on its own reflection and the key light draws a pool on it.
+func _plate_material() -> ShaderMaterial:
+	var pm: ShaderMaterial = ShowroomSet.make_floor_material(2.6, 40.0)
+	pm.set_shader_parameter("fade_start", 30.0)
+	pm.set_shader_parameter("albedo_dark", Color(0.045, 0.05, 0.062))
+	pm.set_shader_parameter("pool_colour", Color(0.22, 0.24, 0.3))
+	pm.set_shader_parameter("roughness_base", PLATE_ROUGHNESS)
+	pm.set_shader_parameter("light_specular", 0.0)
+	pm.set_shader_parameter("reflection_strength", PLATE_MIRROR)
+	pm.set_shader_parameter("reflection_floor", 0.1)
+	pm.set_shader_parameter("reflection_cap", 0.9)
+	pm.set_shader_parameter("reflection_smear", 0.008)
+	if _set.planar != null:
+		_set.planar.call("add_target_material", pm)
+	else:  # Low: no mirror, so a dark stage with a lit pad under the car and a falloff to the rim (a flat grey disc read as cardboard)
+		pm.set_shader_parameter("albedo_dark", Color(0.055, 0.06, 0.075))
+		pm.set_shader_parameter("pool_colour", Color(0.82, 0.84, 0.88))
+		pm.set_shader_parameter("pool_radius", 2.4)
+		pm.set_shader_parameter("roughness_base", 0.3)
+	return pm
 
 
 func _build_hud() -> void:

@@ -45,6 +45,7 @@ const ROOF_ALPHA: float = 0.5  ## vertex alpha of a roof plane: the shader roof 
 const SOFFIT_COLOUR: Color = Color(0.12, 0.09, 0.07)  ## linear shadowed underside of the eave
 const WALL_COLOUR: Color = Color(0.52, 0.48, 0.43)  ## linear warm stone-grey plaster: side and back walls of textured groups (0.45/0.40/0.34 read as mustard with the ochre texture)
 const PLAIN_WALL_COLOUR: Color = Color(0.3, 0.27, 0.23)  ## the same walls in the groups without a texture
+const ID_BUCKETS: int = 16  ## per-house id values (UV2.x): wall_fx groups build one body per picture house and id, so no two neighbours share a paint, window module or lit level
 const WALL_STOREYS: int = 4  ## storeys above the shop band in the facade pictures (wall_fx window grid)
 const WALL_UV_M: float = 2.5  ## metres per texture repeat on walls
 const ROOF_UV_M: float = 1.0  ## metres per texture repeat on roofs
@@ -57,6 +58,7 @@ const SHOP_NIGHT: float = 1.0
 const SHOP_SUNSET: float = 0.55
 const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a little of the street warm light
 
+var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
 var _facades: Array[ShaderMaterial] = []
 var _shop_glass: Array[ShaderMaterial] = []  ## storefront glass per picture (index as _facades): the picture's shop is the room
 var _trims: Dictionary = {}  ## stone texture name -> storefront trim material
@@ -178,6 +180,13 @@ func _load_groups(groups: Array) -> void:
 		group["meshes"] = []
 		for h: int in HOUSES_PER_ATLAS:
 			(group["meshes"] as Array).append(_house_mesh(h, group))
+		if bool(group.get("wall_fx", false)):  # Bogaz: one body per house and id, the id seeds the shader's per-house look
+			group["id_meshes"] = []
+			for h: int in HOUSES_PER_ATLAS:
+				var by_id: Array = []
+				for b: int in ID_BUCKETS:
+					by_id.append(_house_mesh(h, group, (float(b) + 0.5) / float(ID_BUCKETS)))
+				(group["id_meshes"] as Array).append(by_id)
 		_groups.append(group)
 
 
@@ -210,11 +219,12 @@ func _slots(group: Dictionary, width: float, seed_value: int) -> Array[Dictionar
 	var n: int = maxi(1, roundi(width / house_w))
 	var seg: float = width / float(n)
 	var first: int = rng.randi() % kinds
+	var first_id: int = rng.randi() % ID_BUCKETS  ## the step 7 is coprime with 16: sixteen houses in a row all get another id
 	var step: int = 1 + 2 * (rng.randi() % 2)  # 1 or 3: both walk every building, neighbours never repeat
 	for i: int in n:
 		var k: int = (first + i * step) % kinds
 		out.append({"id": "g%d" % int(group["id"]), "mat": int(group["mats"][k / HOUSES_PER_ATLAS]), "house": k % HOUSES_PER_ATLAS,
-				"x": -width / 2.0 + seg * (float(i) + 0.5), "sx": seg / house_w})
+				"x": -width / 2.0 + seg * (float(i) + 0.5), "sx": seg / house_w, "bucket": (first_id + i * 7) % ID_BUCKETS})
 	return out
 
 
@@ -251,7 +261,10 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		var sx: float = float(slot["sx"])
 		# the model street face is -Z as in StreetFronts; width and height scale together, the picture keeps its shape
 		var local := Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(sx, sx, 1.0)), Vector3(float(slot["x"]), 0.0, 0.0))
-		(tools[mat] as SurfaceTool).append_from(group["meshes"][int(slot["house"])], 0, local)
+		var body: ArrayMesh = group["meshes"][int(slot["house"])]
+		if group.has("id_meshes"):
+			body = group["id_meshes"][int(slot["house"])][int(slot["bucket"])]
+		(tools[mat] as SurfaceTool).append_from(body, 0, local)
 		if trim != null:
 			if not glass_tools.has(mat):
 				var gst := SurfaceTool.new()
@@ -305,7 +318,8 @@ func _clear_of_road(track: Track, root_xf: Transform3D, slot: Dictionary) -> boo
 ## One building, one surface: the street face with the picture of building `index` (vertex alpha 1: textured), then side
 ## walls, back wall, gables, roof planes (alpha ROOF_ALPHA), the eave fascia and soffit (alpha 0). Walls and roofs have
 ## metre UVs and the surface gets tangents, so textured rows can put plaster and tile on them.
-func _house_mesh(index: int, group: Dictionary) -> ArrayMesh:
+func _house_mesh(index: int, group: Dictionary, id: float = 0.0) -> ArrayMesh:
+	_house_id = id
 	var w: float = float(group["w"]) / 2.0
 	var h: float = float(group["h"])
 	var d: float = float(group["depth"])
@@ -352,6 +366,7 @@ func _house_mesh(index: int, group: Dictionary) -> ArrayMesh:
 				st.set_normal(Vector3(side, 0.0, 0.0))
 				st.set_color(wall)
 				st.set_uv(wall_uv.call(p))
+				st.set_uv2(Vector2(_house_id, 0.0))
 				st.add_vertex(p)
 	st.generate_tangents()
 	return st.commit()
@@ -366,4 +381,5 @@ func _quad(st: SurfaceTool, p: Array, uv: Array, normal: Vector3, colour: Color)
 		st.set_normal(normal)
 		st.set_color(colour)
 		st.set_uv(uv[i])
+		st.set_uv2(Vector2(_house_id, 0.0))
 		st.add_vertex(p[i])

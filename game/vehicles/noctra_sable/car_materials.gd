@@ -37,6 +37,8 @@ const PAINT_ROUGHNESS: float = 0.3  ## base; the flake roughness map (0.67..1.0 
 ## base lobe (PAINT_ROUGHNESS with the flake map) carries the soft gloss.
 const PAINT_CLEAR: float = 0.35
 const PAINT_CLEAR_ROUGHNESS: float = 0.04
+const PAINT_DEPTH: float = 0.14  ## layer_paint: candy depth, share of the albedo taken away face-on (car_paint.gdshader)
+const PAINT_FLAKE_STRENGTH: float = 0.0  ## layer_paint: object-space metallic flake micro normal
 const PAINT_FLAKE_SCALE: float = 0.035  ## flake normal strength, low on purpose (0.12 read as sandpaper on the wheel close-up)
 const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no sparkle
 const PAINT_FLAKE_TILING: float = 48.0  ## fine tiling of the 512 px flake normal: at race distance it averages out, no sandpaper
@@ -173,6 +175,13 @@ static func led_tail_lamps(car: Node) -> bool:
 
 static func set_paint(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
+	for mi: MeshInstance3D in _mesh_instances(car):  # a car that went through layer_paint wears ShaderMaterials
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var sm: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
+			if sm != null and sm.resource_name == "M_Paint":
+				sm.set_shader_parameter("albedo", colour)
 
 
 ## Brake caliper colour of this car only: each caliper surface gets its own plain-colour copy of the shared material
@@ -261,6 +270,75 @@ static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, bl
 			mirror.set_shader_parameter("strip", street_strip)
 			mirror.set_shader_parameter("road_damp", road_damp)
 			m.next_pass = mirror)
+
+
+## Layered automotive paint in one pass (res://shaders/car_paint.gdshader): swaps the car's StandardMaterial3D paint for a
+## ShaderMaterial that carries the same base coat, flake map, clear coat, rim sheen and rain beads, and folds the street
+## panorama mirror (set_reflection's second pass) into the same draw. The second pass doubled the body's primitives, which
+## kept the Low phone preset from having any mirror at all (2026-12-04, art_hero_car README: 229,006 of 230,000). Call once
+## after apply(), set_wet, set_edge_sheen and set_reflection: their state is read from the StandardMaterial3D and from its
+## mirror pass. pano null keeps whatever mirror set_reflection left. Returns the number of materials swapped.
+static func layer_paint(car: Node, pano: Texture2D = null, strength: float = -1.0, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0, street_strip: float = 0.0, road_damp: float = 1.0, depth: float = PAINT_DEPTH, flake: float = PAINT_FLAKE_STRENGTH) -> int:
+	var shader: Shader = load("res://shaders/car_paint.gdshader") as Shader
+	var made: Dictionary = {}
+	for mi: MeshInstance3D in _mesh_instances(car):
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var src: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			if src == null or src.resource_name != "M_Paint":
+				continue
+			if not made.has(src):
+				made[src] = _paint_shader_material(shader, src, pano, strength, blur, highlight, turn, street_strip, road_damp, depth, flake)
+			mi.set_surface_override_material(s, made[src])
+	return made.size()
+
+
+static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano: Texture2D, strength: float, blur: float, highlight: float, turn: float, street_strip: float, road_damp: float, depth: float, flake: float) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_Paint"
+	sm.shader = shader
+	sm.set_shader_parameter("albedo", src.albedo_color)
+	sm.set_shader_parameter("use_vertex_colour", src.vertex_color_use_as_albedo)
+	sm.set_shader_parameter("metallic", src.metallic)
+	sm.set_shader_parameter("roughness", src.roughness)
+	if src.roughness_texture != null:
+		sm.set_shader_parameter("rough_tex", src.roughness_texture)
+		sm.set_shader_parameter("rough_tex_on", 1.0)
+	else:
+		sm.set_shader_parameter("rough_tex_on", 0.0)
+		sm.set_shader_parameter("rough_override", src.roughness)
+	sm.set_shader_parameter("clearcoat", src.clearcoat if src.clearcoat_enabled else 0.0)
+	sm.set_shader_parameter("clearcoat_roughness", src.clearcoat_roughness)
+	sm.set_shader_parameter("rim", src.rim if src.rim_enabled else 0.0)
+	sm.set_shader_parameter("rim_tint", src.rim_tint)
+	sm.set_shader_parameter("depth", depth)
+	sm.set_shader_parameter("flake_strength", flake)
+	var normal_on: bool = src.normal_enabled and src.normal_texture != null
+	if normal_on and src.uv1_triplanar:  # rain beads
+		sm.set_shader_parameter("bead_nrm", src.normal_texture)
+		sm.set_shader_parameter("bead_scale", src.normal_scale)
+		sm.set_shader_parameter("bead_tiling", src.uv1_scale.x)
+		sm.set_shader_parameter("flake_nrm_scale", 0.0)
+	elif normal_on:
+		sm.set_shader_parameter("flake_nrm", src.normal_texture)
+		sm.set_shader_parameter("flake_nrm_scale", src.normal_scale)
+		sm.set_shader_parameter("flake_nrm_tiling", Vector2(src.uv1_scale.x, src.uv1_scale.y))
+	else:
+		sm.set_shader_parameter("flake_nrm_scale", 0.0)
+	var old: ShaderMaterial = src.next_pass as ShaderMaterial
+	if pano == null and old != null:  # carry the mirror set_reflection left on the second pass
+		for k: String in ["pano", "strength", "blur", "highlight", "turn", "strip", "road_damp", "floor_level", "ground_level", "ground_soft", "slide_period_m"]:
+			sm.set_shader_parameter(k, old.get_shader_parameter(k))
+	elif pano != null:
+		sm.set_shader_parameter("pano", pano)
+		sm.set_shader_parameter("strength", strength if strength >= 0.0 else 0.5)
+		sm.set_shader_parameter("blur", minf(blur, REFLECTION_BLUR_MAX))
+		sm.set_shader_parameter("highlight", highlight)
+		sm.set_shader_parameter("turn", turn)
+		sm.set_shader_parameter("strip", street_strip)
+		sm.set_shader_parameter("road_damp", road_damp)
+	return sm
 
 
 ## The lamp level is the emission multiplier alone (also CarVisual, every frame of a race): the tail atlas and the LED map

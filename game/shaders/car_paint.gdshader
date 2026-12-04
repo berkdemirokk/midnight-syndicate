@@ -1,0 +1,146 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+// Layered automotive paint in ONE pass (CarMaterials.layer_paint replaces the StandardMaterial3D paint and its mirror
+// next_pass with this): the Mobile renderer pays for every pass in primitives, and the Low phone budget has no room for
+// a second draw of the body.
+//   base coat   candy depth (deeper face-on, lighter at the edges), metallic flake: a per-flake random micro normal in
+//               object space that fades out with the pixel footprint, so it sparkles close up and averages out at race
+//               distance instead of shimmering
+//   clear coat  the engine's second specular lobe (CLEARCOAT) over a roughness-mapped base lobe, plus the street picture
+//               mirrored with a Fresnel weight (what car_reflection.gdshader did as a second pass), street-light strips
+//   wet         rain beads on the coat, object-space triplanar
+// Every uniform of car_reflection.gdshader keeps its name and meaning.
+uniform vec4 albedo : source_color = vec4(0.557, 0.059, 0.118, 1.0);
+uniform bool use_vertex_colour = false;  // licensed cars: vertex colour 1 = the body, darker = livery stripes
+uniform float metallic = 0.32;
+uniform float roughness = 0.3;
+uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float rough_tex_on = 1.0;
+uniform sampler2D flake_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float flake_nrm_scale = 0.035;
+uniform vec2 flake_nrm_tiling = vec2(48.0, 48.0);
+uniform float clearcoat = 0.35;
+uniform float clearcoat_roughness = 0.04;
+uniform float rim = 0.0;
+uniform float rim_tint = 0.35;
+// Candy depth: share of the albedo taken away face-on. 0 = the plain colour.
+uniform float depth = 0.0;
+// Metallic flake in object space: cells per metre, strength of the micro normal, density of flakes that catch light.
+uniform float flake_cells = 180.0;
+uniform float flake_strength = 0.0;
+// Rain beads (0 = dry): object-space triplanar normal map.
+uniform sampler2D bead_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float bead_scale = 0.0;
+uniform float bead_tiling = 1.5;
+uniform float rough_override = -1.0;  // >= 0: wet coat, replaces roughness and its map
+
+uniform sampler2D pano : source_color, filter_linear_mipmap, repeat_enable;
+uniform float strength = 0.0;  // street picture strength; 0 = no mirror
+uniform float highlight = 0.0;
+uniform float blur = 1.6;
+uniform float slide_period_m = 120.0;
+uniform float turn = 0.0;
+uniform float floor_level = 0.0;
+uniform float ground_level = 0.0;
+uniform float ground_soft = 0.35;
+uniform float strip = 0.0;
+uniform vec3 strip_colour : source_color = vec3(1.0, 0.82, 0.58);
+uniform float strip_low = 0.16;
+uniform float strip_high = 0.55;
+uniform float road_damp = 1.0;
+
+varying vec3 m_pos;
+varying vec3 m_nrm;
+
+vec3 hash33(vec3 p) {
+	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+	p += dot(p, p.yxz + 33.33);
+	return fract((p.xxy + p.yxx) * p.zyx);
+}
+
+vec3 unpack_n(vec2 rg) {
+	vec2 xy = rg * 2.0 - 1.0;
+	return vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy))));
+}
+
+void vertex() {
+	m_pos = VERTEX;
+	m_nrm = NORMAL;
+}
+
+void fragment() {
+	vec3 n = normalize(NORMAL);
+	vec3 v = normalize(VIEW);
+	float ndv = clamp(dot(n, v), 0.0, 1.0);
+
+	vec3 col = albedo.rgb;
+	if (use_vertex_colour) {
+		col *= COLOR.rgb;
+	}
+	float chroma = (max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) / max(max(col.r, max(col.g, col.b)), 0.001);
+	col *= 1.0 - depth * chroma * pow(ndv, 1.4);  // candy depth belongs to coloured paint: white and silver keep their value
+	ALBEDO = col;
+	METALLIC = metallic;
+	SPECULAR = 0.5;
+	float r = roughness;
+	if (rough_override >= 0.0) {
+		r = rough_override;
+	} else if (rough_tex_on > 0.5) {
+		r *= texture(rough_tex, UV * flake_nrm_tiling).r;
+	}
+	ROUGHNESS = r;
+	CLEARCOAT = clearcoat;
+	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
+	RIM = rim;
+	RIM_TINT = rim_tint;
+
+	// normal: fine flake/peel map from the mesh UVs, rain beads or flake cells in object space on top
+	vec3 nm = vec3(0.5, 0.5, 1.0);
+	float nm_depth = 0.0;
+	if (bead_scale > 0.0) {
+		vec3 w = pow(abs(normalize(m_nrm)), vec3(4.0));
+		w /= (w.x + w.y + w.z);
+		vec3 p = m_pos * bead_tiling;
+		vec3 nx = unpack_n(texture(bead_nrm, p.zy).rg);
+		vec3 ny = unpack_n(texture(bead_nrm, p.xz).rg);
+		vec3 nz = unpack_n(texture(bead_nrm, p.xy).rg);
+		vec3 t = vec3(0.0, 0.0, 1.0);
+		t.xy = (nx.xy * w.x + ny.xy * w.y + nz.xy * w.z);
+		nm = t * 0.5 + 0.5;
+		nm_depth = bead_scale;
+	} else if (flake_nrm_scale > 0.0) {
+		nm = vec3(unpack_n(texture(flake_nrm, UV * flake_nrm_tiling).rg) * 0.5 + 0.5);
+		nm_depth = flake_nrm_scale;
+	}
+	NORMAL_MAP = nm;
+	NORMAL_MAP_DEPTH = nm_depth;
+
+	if (flake_strength > 0.0) {
+		float cell = 1.0 / flake_cells;
+		float px = length(fwidth(m_pos));
+		float fade = 1.0 - smoothstep(cell * 0.35, cell * 1.1, px);
+		if (fade > 0.0) {
+			vec3 id = floor(m_pos * flake_cells);
+			vec3 h = hash33(id) * 2.0 - 1.0;
+			float on = step(0.55, fract(h.x * 7.13 + h.y * 3.7));  // roughly four flakes in ten catch light
+			vec3 dn = (VIEW_MATRIX * MODEL_MATRIX * vec4(h, 0.0)).xyz * flake_strength * fade * on;
+			NORMAL = normalize(NORMAL + dn);
+		}
+	}
+
+	// the street in the clear coat: Fresnel-weighted panorama, street-light strips (race night), as the old second pass
+	if (strength > 0.0) {
+		vec3 rv = (INV_VIEW_MATRIX * vec4(reflect(-v, n), 0.0)).xyz;
+		vec2 uv = vec2(atan(rv.x, rv.z) / 6.2831853 + 0.5, acos(clamp(rv.y, -1.0, 1.0)) / 3.1415927);
+		uv.x += (NODE_POSITION_WORLD.x + NODE_POSITION_WORLD.z) / slide_period_m + turn;
+		float fresnel = 0.12 + 0.88 * pow(1.0 - ndv, 3.0);
+		vec3 c = min(textureLod(pano, uv, blur).rgb, vec3(6.0));
+		c = max(c - vec3(floor_level), vec3(0.0));
+		c *= mix(road_damp, 1.0, smoothstep(-0.12, 0.12, rv.y));
+		c *= 1.0 + highlight * smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b)));
+		c += vec3(ground_level) * (1.0 - smoothstep(-ground_soft, ground_soft * 0.5, rv.y));
+		float bands = exp(-pow((rv.y - strip_low) / 0.035, 2.0)) + 0.8 * exp(-pow((rv.y - strip_high) / 0.05, 2.0));
+		c += strip_colour * strip * bands;
+		EMISSION = c * strength * fresnel;
+	}
+}
