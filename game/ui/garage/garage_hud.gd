@@ -533,10 +533,32 @@ func _build_strip(ins: Vector4) -> void:
 	_strip_row.name = "Cards"
 	_strip_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	scroll.add_child(_strip_row)
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
+		if CarCatalog.is_heritage(id) and _strip_row.find_child("ClassicsDivider", false, false) == null:
+			_strip_row.add_child(_classics_divider())
 		_strip_card(id)
 	_car_next = _arrow(">", "CarNext", 1)
 	row.add_child(_car_next)
+
+
+## Class line of a car: the heritage cars (Lodos) read as 1930s classics, not as the tuner class they race in.
+func _class_text(id: String, cls: String) -> String:
+	return GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(id) else "garage.class_" + cls)
+
+
+## Section card in front of the heritage cars: card-sized (the strip still shows whole cards), graphite with a red edge
+## and the CLASSICS label. Not a button: the arrows and cards step over it.
+func _classics_divider() -> Control:
+	var p := PanelContainer.new()
+	p.name = "ClassicsDivider"
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.custom_minimum_size = Vector2(_card_min_w(), _card_h())
+	p.add_theme_stylebox_override("panel", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.9), MSTheme.RED, 3))
+	var lab: Label = MSTheme.make_label(GarageText.t("garage.classics"), "display", MSTheme.px(22), MSTheme.PEARL)
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	p.add_child(lab)
+	return p
 
 
 ## Whole cards only: the strip shows n cards that share its width, so none is cut mid-word at the arrow button.
@@ -550,6 +572,9 @@ func _fit_cards() -> void:
 	var cw: float = (w - sep * float(n - 1)) / float(n)
 	for id: String in _strip_ids:
 		((_cards[id] as Dictionary)["button"] as Button).custom_minimum_size.x = cw
+	var divider: Control = _strip_row.get_node_or_null("ClassicsDivider") as Control
+	if divider != null:
+		divider.custom_minimum_size.x = cw
 	_show_current_card.call_deferred()
 
 
@@ -615,7 +640,7 @@ func _strip_card(id: String) -> void:
 	var badge := BrandBadge.new(MSTheme.px(24), MSTheme.px(11), MSTheme.px(16))
 	badge.set_car(id)
 	inner.add_child(badge)
-	var cls: Label = MSTheme.make_label(GarageText.t("garage.class_" + CarCatalog.class_id(id)), "tracked", MSTheme.px(12), MSTheme.STEEL)
+	var cls: Label = MSTheme.make_label(_class_text(id, CarCatalog.class_id(id)), "tracked", MSTheme.px(12), MSTheme.STEEL)
 	cls.clip_text = true
 	cls.visible = not MSTheme.phone  # the phone card has no row to spare: the class is in the header
 	inner.add_child(cls)
@@ -1106,7 +1131,7 @@ func _on_buy_pressed(part: String) -> void:
 
 ## Jumps to a card's car by repeating the existing one-step signal in the shorter direction.
 func _jump_to(id: String) -> void:
-	var ids: Array[String] = CarCatalog.available_ids()
+	var ids: Array[String] = CarCatalog.garage_ids()
 	var cur: int = ids.find(str(_state.get("car_id", "")))
 	var tgt: int = ids.find(id)
 	if cur < 0 or tgt < 0 or cur == tgt:
@@ -1242,7 +1267,7 @@ func get_message() -> String:
 
 func _refresh_car(state: Dictionary) -> void:
 	var id: String = str(state.get("car_id", ""))
-	_car_class.text = GarageText.t("garage.class_" + str(state.get("class", "street")))
+	_car_class.text = _class_text(id, str(state.get("class", "street")))
 	_spec_line.text = str(state.get("spec_line", ""))
 	_tagline.text = str(state.get("tagline", ""))
 	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)

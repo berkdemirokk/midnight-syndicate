@@ -78,6 +78,20 @@ static func available_ids() -> Array[String]:
 	return out
 
 
+
+## True for the 1930s heritage cars (Lodos): the garage shows them in their own CLASSICS section after the street cars.
+static func is_heritage(id: String) -> bool:
+	return CarBrands.brand(id).get("segment", "") == "heritage"
+
+
+## Garage collection order: available cars in catalog order, the heritage cars last (their own section).
+static func garage_ids() -> Array[String]:
+	var street: Array[String] = []
+	var classics: Array[String] = []
+	for id: String in available_ids():
+		(classics if is_heritage(id) else street).append(id)
+	return street + classics
+
 static func price(id: String) -> int:
 	return int(info(id).get("price", 0))
 

@@ -287,7 +287,7 @@ func state() -> Dictionary:
 
 ## Carousel step: dir +1 next, -1 previous, wraps. Shows that car on the turntable. Returns the new car id.
 func step_car(dir: int) -> String:
-	var ids: Array[String] = CarCatalog.available_ids()
+	var ids: Array[String] = CarCatalog.garage_ids()
 	if ids.size() > 1:
 		var i: int = ids.find(car_id)
 		show_car(ids[posmod(i + dir, ids.size())])

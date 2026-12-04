@@ -12,10 +12,9 @@ static func for_car(car_id: String) -> Color:
 	return maker_paint(car_id, saved)
 
 
-## The maker's paint for car_id, or fallback for a car without a maker.
+## The factory paint for car_id (model colour, else the maker's), or fallback for a car without a maker.
 static func maker_paint(car_id: String, fallback: Color) -> Color:
-	var b: Dictionary = CarBrands.brand(car_id)
-	return b["paint"] as Color if b.has("paint") else fallback
+	return CarBrands.paint(car_id, fallback)
 
 
 ## Maker caliper colour on the car's brake calipers (a car node with CarLod children); no-op without a maker.

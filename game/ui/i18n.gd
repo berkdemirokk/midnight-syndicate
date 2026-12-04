@@ -444,6 +444,7 @@ const DICT: Dictionary = {
 	"garage.unit_ms2": {"tr": "M/S²", "en": "M/S²", "es": "M/S²", "ca": "M/S²"},
 	"garage.unit_grip": {"tr": "TUTUŞ", "en": "GRIP", "es": "AGARRE", "ca": "ADHERÈNCIA"},
 	"garage.unit_s": {"tr": "SN", "en": "S", "es": "S", "ca": "S"},
+	"garage.classics": {"tr": "KLASİKLER", "en": "CLASSICS", "es": "CLÁSICOS", "ca": "CLÀSSICS"},
 	"garage.collection": {"tr": "ARAÇ KOLEKSİYONU", "en": "CAR COLLECTION", "es": "COLECCIÓN DE COCHES", "ca": "COL·LECCIÓ DE COTXES"},
 	"garage.confirm_title": {"tr": "SATIN ALMAYI ONAYLA", "en": "CONFIRM PURCHASE", "es": "CONFIRMAR COMPRA", "ca": "CONFIRMAR COMPRA"},
 	"garage.confirm_level": {"tr": "SEVİYE %d", "en": "LEVEL %d", "es": "NIVEL %d", "ca": "NIVELL %d"},

@@ -1,8 +1,9 @@
 extends Node3D
-## STREET EMPIRE showroom: the player's selected car on a graphite studio floor, lit like a car-maker reveal.
+## STREET EMPIRE showroom: the player's selected car in the garage gallery room, lit like a car-maker reveal.
 ## Used behind the main menu (inside a SubViewport). Original set, built in code from Mobile-renderer features:
-## - dark glossy floor (ShowroomSet floor shader) with a planar mirror on Medium/High, fading into depth fog;
-## - three long overhead soft strips, two side panels and a thin racing-red horizon line low behind the car;
+## - the garage room (garage_showroom.gd: glass ring with the night skyline, sign wall, mezzanine, ceiling panels,
+##   polished concrete floor with a planar mirror on Medium/High), turned so the sign wall stands behind the car; it
+##   replaced the grey cyclorama and red horizon line (reviewers read them as a void with a seam);
 ## - a key spot with one soft shadow (not on Low), cool side fills, a pearl rim from behind;
 ## - a generated studio panorama mirrored in the paint (CarMaterials.set_reflection), so the body shows the strips;
 ## - a slow cinematic camera path, drag to orbit with inertia, auto-resume after the player lets go.
@@ -11,6 +12,10 @@ extends Node3D
 ## Car frame: model nose toward +Z, tyre contact plane at y = 0.
 
 const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
+const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_showroom.gd")
+const ROOM_TURN: float = PI  ## the room's sign wall faces the camera's rest direction: it stands behind the car
+const ROOM_RING_R: float = 2.85  ## the garage turntable radius (its floor ring is removed on this stage)
+const ROOM_FOG: float = 0.012  ## the room is 11 m out: the studio's 0.035 fog drowned it
 const PLANAR: Script = preload("res://fx/planar_reflection.gd")
 
 const TARGET: Vector3 = Vector3(0.0, 0.62, 0.0)
@@ -75,10 +80,18 @@ func _init(q: String = "full") -> void:
 
 
 func _ready() -> void:
-	var built: Dictionary = build_studio(self, quality, true)
+	var built: Dictionary = build_studio(self, quality, true, true, false)
 	env = built["env"]
+	env.fog_density = ROOM_FOG
 	floor_material = built["floor_material"]
 	planar = built["planar"]
+	var room := Node3D.new()
+	room.name = "Room"
+	room.rotation.y = ROOM_TURN
+	add_child(room)
+	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0)
+	for n: String in ["TurntableGlow", "TurntableLip"]:  # no turntable here: the floor ring ran through the car plate text
+		room.get_node(n).queue_free()
 	_pivot = Node3D.new()
 	_pivot.name = "CarPivot"
 	add_child(_pivot)

@@ -6,6 +6,7 @@ extends RefCounted
 const DICT: Dictionary = {
 	"garage.class_hatch": {"tr": "SICAK HATCH", "en": "HOT HATCH"},
 	"garage.class_classic": {"tr": "KLASİK TUNING", "en": "CLASSIC TUNER"},
+	"garage.class_heritage": {"tr": "1930'LARIN KLASİĞİ", "en": "1930s CLASSIC"},
 	"garage.class_muscle": {"tr": "MUSCLE", "en": "MUSCLE"},
 	"garage.class_gt": {"tr": "GT", "en": "GT"},
 	"garage.class_sport": {"tr": "SPOR", "en": "SPORTS CAR"},
