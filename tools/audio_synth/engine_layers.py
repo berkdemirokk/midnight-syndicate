@@ -16,6 +16,14 @@ relation to the firings, which is why the engine read as a synth drone. v2 build
 - Off-load (overrun): weak, ragged firings, a duller muffler, the odd crackle.
 - Idle band: the firing times wander slowly (idle hunting), as an engine at idle does.
 
+v3 (2026-12-04, wave 4) adds, on top of v2:
+- Character from real exhausts: the high-frequency envelope of every loop is pulled toward 1/3-octave curves measured on
+  CC0 / CC BY 4.0 recordings of a real V8, a real four and a sports car (engine_character.py, data/engine_character.json).
+  Only the numbers are used; no recorded audio is shipped. Content below ~3x the firing frequency stays untouched.
+- Load tone: on-load is brighter and harsher (more rasp and drive), off-load is hollow (darker muffler, boom resonance)
+  with more crackle; the V8 gets a burble gate (irregular low-frequency gating of its exhaust), strongest off-load.
+- The V6 turbo whistle is no longer baked into the loops: it is a separate loop the game plays by boost.
+
 Everything is rendered on a circular 2.0 s buffer (pulse tails wrap, filters are circular FFT products, modulation is
 periodic), and every band reference rpm is a multiple of 60, so the loop holds an exact whole number of 720 degree
 cycles: seamless by construction and in tune at REF_RPM exactly.
@@ -44,6 +52,42 @@ TARGET_RMS = 0.16  # EngineLayers.LOOP_RMS
 LOADS = ("on", "off")
 FREQS = np.fft.rfftfreq(N, 1.0 / SR)
 
+CHAR_PATH = os.path.join(HERE, "data", "engine_character.json")
+CHAR_STRENGTH = {"i4": 0.6, "v6": 0.5, "v8": 0.7, "hy": 0.5}
+CHAR_LO = {"i4": -4.0, "v6": -8.0, "v8": -12.0, "hy": -3.0}  # how far an engine may be pulled down: the four keeps its rasp, the V12 its scream, the V8 goes dark and thick
+CHAR_SOURCE = {"i4": ("i4",), "v6": ("v8", "sc"), "v8": ("v8",), "hy": ("sc",)}  # the V6 is the mean of the V8 and the sports car
+_CHAR = None
+
+
+def char_curve(eng, rpm_t):
+    """Target 1/3-octave curve (dB re 125-500 Hz) for an engine family at rpm_t 0 (idle) .. 1 (top band)."""
+    global _CHAR
+    if _CHAR is None:
+        with open(CHAR_PATH) as f:
+            _CHAR = json.load(f)
+    cs = [np.array(_CHAR["curves_db"][k]["idle"]) * (1 - rpm_t) + np.array(_CHAR["curves_db"][k]["rev"]) * rpm_t
+          for k in CHAR_SOURCE[eng]]
+    return np.array(_CHAR["centres_hz"]), np.mean(cs, axis=0)
+
+
+def character(x, eng, rpm_t, fire_hz, on):
+    """Pull the spectral envelope above 3x the firing frequency toward the measured real-exhaust curve."""
+    centres, target = char_curve(eng, rpm_t)
+    X = np.fft.rfft(x)
+    p = np.abs(X) ** 2
+    ref = p[(FREQS >= 125.0) & (FREQS < 500.0)].sum() + 1e-12
+    cur = np.array([p[(FREQS >= c / 2 ** (1 / 6)) & (FREQS < c * 2 ** (1 / 6))].sum() + 1e-12 for c in centres])
+    cur = 10.0 * np.log10(cur / ref)
+    lo = max(CHAR_LO[eng], -5.0) if on else CHAR_LO[eng]  # on-load keeps more of its harsh top end
+    corr = np.clip(target - cur, lo, 6.0) * CHAR_STRENGTH[eng]
+    if not on:  # off-load is hollow: the top end falls away further, 2.5 dB per octave above 500 Hz, at most 9 dB
+        corr -= np.clip(2.5 * np.log2(centres / 500.0), 0.0, 9.0)
+    f0 = max(500.0, 3.0 * fire_hz)
+    corr *= np.clip((np.log2(centres / f0) + 0.5) / 0.5, 0.0, 1.0)  # unchanged below f0, full a third of an octave above
+    gain_db = np.interp(np.log(np.maximum(FREQS, 1.0)), np.log(centres), corr)
+    return np.fft.irfft(X * 10 ** (gain_db / 20.0), n=N)
+
+
 ENGINES = {
     # fire: crank angle of each firing (deg in 720); bank: exhaust bank of that firing; pipe: bank pipe lengths (m);
     # tau: pulse rise (ms) on-load; muffler: low-pass Hz at the top band; peaks: (Hz, Q, gain dB) body/exhaust peaks;
@@ -57,7 +101,7 @@ ENGINES = {
                intake=(1400, 900, 0.30), var=0.04, cv=0.7, crackle=0.006, drive=1.5, turbo=True),
     "v8": dict(fire=(0, 90, 180, 270, 360, 450, 540, 630), bank=(0, 1, 0, 0, 1, 1, 1, 0), pipe=(2.6, 3.15),
                tau=0.45, muffler=2400.0, peaks=((95, 1.8, 6.0), (260, 2.2, 4.0), (720, 2.5, 2.5)), rasp=0.40,
-               intake=(700, 450, 0.20), var=0.07, cv=1.0, crackle=0.018, drive=1.7),
+               intake=(700, 450, 0.20), var=0.09, cv=1.1, crackle=0.025, drive=1.7, burble=0.55),
     "hy": dict(fire=tuple(range(0, 720, 60)), bank=(0, 1) * 6, pipe=(1.62, 1.65), tau=0.18, muffler=7000.0,
                peaks=((240, 2.0, 3.0), (1500, 1.6, 5.0), (3100, 2.0, 4.5)), rasp=0.30,
                intake=(2400, 1400, 0.35), var=0.015, cv=0.5, crackle=0.010, drive=1.4),
@@ -140,22 +184,31 @@ def build(eng, band, load, rng):
             idx = (s0 + np.arange(win)) % N
             banks[e["bank"][k]][idx] += a * pulse(tt - frac / SR, tau)
             env[idx] += a * np.exp(-(tt - frac / SR).clip(0) / 0.0018)
-            if not on and rng.random() < e["crackle"] * (0.3 + rpm_t):
+            if not on and rng.random() < e["crackle"] * 2.0 * (0.3 + rpm_t):
                 pw = int(0.006 * SR)
                 pidx = (s0 + int(0.3 * T / nf * SR) + np.arange(pw)) % N
                 pops[pidx] += (1.5 + 2.0 * rng.random()) * rng.standard_normal(pw) * np.exp(-np.arange(pw) / (0.0012 * SR))
 
     # exhaust banks: pipe resonance, muffler and body peaks
-    muff = e["muffler"] * (0.55 + 0.45 * rpm_t) * (1.0 if on else 0.6)
+    muff = e["muffler"] * (0.55 + 0.45 * rpm_t) * (1.15 if on else 0.5)  # on-load brighter, off-load hollow and dull
     body = np.ones_like(FREQS)
     for fc, q, db in e["peaks"]:
         body *= peak_gain(fc, q, db if on else db * 0.7)
+    if not on:
+        body *= peak_gain(e["peaks"][0][0] * 1.15, 1.4, 5.0)  # hollow boom of an unfired pipe
     exhaust = np.zeros(N)
     for bi in range(2):
         if not np.any(banks[bi]):
             continue
-        h = pipe(e["pipe"][bi], 0.55 if on else 0.45) * lowpass(muff, 2) * body * highpass(28.0, 2)
+        h = pipe(e["pipe"][bi], 0.55 if on else 0.62) * lowpass(muff, 2) * body * highpass(28.0, 2)
         exhaust += circ_filter(banks[bi], h)
+    bd = e.get("burble", 0.0) * (0.3 if on else 1.0)
+    if bd > 0.0:
+        # burble: the exhaust is gated irregularly at a few tens of hertz, as a V8 with uneven banks and a lifted throttle does
+        g = circ_filter(rng.standard_normal(N), lowpass(14.0 + 10.0 * rpm_t, 2))
+        g /= np.std(g) + 1e-9
+        exhaust *= 1.0 + bd * np.tanh(1.3 * g)
+        exhaust *= 1.0 / np.sqrt(1.0 + 0.5 * bd * bd)
 
     # combustion rasp: noise that starts with every firing
     white = rng.standard_normal(N)
@@ -174,20 +227,16 @@ def build(eng, band, load, rng):
 
     ex_r = rms(exhaust)
     mix = exhaust / ex_r
-    mix += rasp / rms(rasp) * e["rasp"] * (0.35 + 0.65 * rpm_t) * (1.0 if on else 0.45)
+    mix += rasp / rms(rasp) * e["rasp"] * (0.35 + 0.65 * rpm_t) * (1.25 if on else 0.35)
     mix += intake / rms(intake) * il * (0.3 + 0.9 * rpm_t) * (1.0 if on else 0.35)
     if not on and np.any(pops):
         popf = circ_filter(pops, highpass(250.0, 2) * lowpass(2200.0, 2))  # a muffled pop in the pipe, not a click
         mix += popf / (np.max(np.abs(popf)) + 1e-9) * 2.2
-    if e.get("turbo") and on and band >= 2:
-        fw = round(2.0 * (900.0 + 5200.0 * rpm_t)) / 2.0  # whistle rises with boost; whole half-hertz: periodic in 2 s
-        tw = np.arange(N) / SR
-        whistle = np.sin(2 * np.pi * fw * tw + 0.4 * np.sin(2 * np.pi * 3.0 * tw))
-        mix += whistle * 0.10 * rpm_t
     if on:
         d = e["drive"]
         m = mix / (np.max(np.abs(mix)) + 1e-9)
         mix = np.tanh(d * m) / math.tanh(d)
+    mix = character(mix, eng, rpm_t, rpm / 120.0 * nf, on)
     # the saturation and the rasp put hiss up to Nyquist; a car heard from the chase camera has little above 9 kHz
     mix = circ_filter(mix, lowpass(7500.0 + 2500.0 * rpm_t, 2))
     mix -= mix.mean()
@@ -293,3 +342,4 @@ def main(argv):
 
 if __name__ == "__main__":
     main(sys.argv[1:])
+

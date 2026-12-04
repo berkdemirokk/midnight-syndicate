@@ -1,0 +1,126 @@
+{
+ "before": {
+  "i4_on": {
+   "lsd_db": 9.261,
+   "centroid_hz": 728.104,
+   "hf_share_db": -11.453,
+   "peak": 0.614,
+   "rms": 0.16
+  },
+  "i4_off": {
+   "lsd_db": 8.645,
+   "centroid_hz": 377.221,
+   "hf_share_db": -18.463,
+   "peak": 0.671,
+   "rms": 0.16
+  },
+  "v6_on": {
+   "lsd_db": 5.301,
+   "centroid_hz": 552.304,
+   "hf_share_db": -12.837,
+   "peak": 0.524,
+   "rms": 0.16
+  },
+  "v6_off": {
+   "lsd_db": 6.863,
+   "centroid_hz": 305.697,
+   "hf_share_db": -19.841,
+   "peak": 0.629,
+   "rms": 0.16
+  },
+  "v8_on": {
+   "lsd_db": 4.893,
+   "centroid_hz": 567.926,
+   "hf_share_db": -13.727,
+   "peak": 0.451,
+   "rms": 0.16
+  },
+  "v8_off": {
+   "lsd_db": 6.03,
+   "centroid_hz": 337.519,
+   "hf_share_db": -19.756,
+   "peak": 0.64,
+   "rms": 0.16
+  },
+  "hy_on": {
+   "lsd_db": 17.862,
+   "centroid_hz": 1220.964,
+   "hf_share_db": -6.936,
+   "peak": 0.56,
+   "rms": 0.16
+  },
+  "hy_off": {
+   "lsd_db": 12.041,
+   "centroid_hz": 687.397,
+   "hf_share_db": -13.327,
+   "peak": 0.613,
+   "rms": 0.16
+  },
+  "i4_on_off_hf_gap_db": 7.01,
+  "v6_on_off_hf_gap_db": 7.0,
+  "v8_on_off_hf_gap_db": 6.03,
+  "hy_on_off_hf_gap_db": 6.39
+ },
+ "after": {
+  "i4_on": {
+   "lsd_db": 7.686,
+   "centroid_hz": 769.685,
+   "hf_share_db": -9.97,
+   "peak": 0.634,
+   "rms": 0.16
+  },
+  "i4_off": {
+   "lsd_db": 10.893,
+   "centroid_hz": 269.915,
+   "hf_share_db": -24.269,
+   "peak": 0.586,
+   "rms": 0.16
+  },
+  "v6_on": {
+   "lsd_db": 4.378,
+   "centroid_hz": 508.885,
+   "hf_share_db": -13.658,
+   "peak": 0.54,
+   "rms": 0.16
+  },
+  "v6_off": {
+   "lsd_db": 10.313,
+   "centroid_hz": 239.528,
+   "hf_share_db": -25.315,
+   "peak": 0.572,
+   "rms": 0.16
+  },
+  "v8_on": {
+   "lsd_db": 3.837,
+   "centroid_hz": 515.642,
+   "hf_share_db": -14.567,
+   "peak": 0.489,
+   "rms": 0.16
+  },
+  "v8_off": {
+   "lsd_db": 7.785,
+   "centroid_hz": 253.163,
+   "hf_share_db": -25.071,
+   "peak": 0.741,
+   "rms": 0.16
+  },
+  "hy_on": {
+   "lsd_db": 17.059,
+   "centroid_hz": 1159.998,
+   "hf_share_db": -7.415,
+   "peak": 0.56,
+   "rms": 0.16
+  },
+  "hy_off": {
+   "lsd_db": 10.911,
+   "centroid_hz": 522.788,
+   "hf_share_db": -19.645,
+   "peak": 0.521,
+   "rms": 0.16
+  },
+  "i4_on_off_hf_gap_db": 14.3,
+  "v6_on_off_hf_gap_db": 11.66,
+  "v8_on_off_hf_gap_db": 10.5,
+  "hy_on_off_hf_gap_db": 12.23
+ }
+}

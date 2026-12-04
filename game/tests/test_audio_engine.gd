@@ -157,7 +157,7 @@ func test_upshift_cut_dips_throttle_and_ducks() -> void:
 
 
 func test_lift_off_fires_blowoff_and_load_tilt_and_deep_idle() -> void:
-	var rig := _rig()
+	var rig := _rig(true, true, "noctra_vela")  # turbo family
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
 	car.rpm_norm = 0.8
@@ -312,7 +312,7 @@ func _log_path() -> String:
 
 
 func test_turbo_press_during_cooldown_does_not_fire_late() -> void:
-	var rig := _rig()
+	var rig := _rig(true, true, "noctra_vela")  # turbo family
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
 	car.rpm_norm = 0.5
@@ -337,7 +337,7 @@ func test_turbo_press_during_cooldown_does_not_fire_late() -> void:
 
 
 func test_turbo_launch_waits_briefly_for_boost() -> void:
-	var rig := _rig()
+	var rig := _rig(true, true, "noctra_vela")  # turbo family
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
 	car.rpm_norm = 0.0
@@ -354,7 +354,7 @@ func test_turbo_launch_waits_briefly_for_boost() -> void:
 
 
 func test_turbo_launch_window_expires() -> void:
-	var rig := _rig()
+	var rig := _rig(true, true, "noctra_vela")  # turbo family
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
 	car.rpm_norm = 0.0
@@ -366,3 +366,120 @@ func test_turbo_launch_window_expires() -> void:
 	ca.update_audio(DT)
 	check(ca._shot_next == 0, "spool fired after launch window expired")
 	await cleanup([car])
+
+func test_wave4_non_turbo_car_has_no_boost_sounds() -> void:
+	var rig := _rig()  # the V8 hero: naturally aspirated here, so no spool, whistle or blow-off
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.8
+	car.input.throttle = 1.0
+	for i: int in 60:
+		ca.update_audio(DT)
+	car.input.throttle = 0.0
+	for i: int in 5:
+		ca.update_audio(DT)
+	check(not ca.has_turbo(), "the V8 should not have a turbo")
+	check(ca.boost == 0.0 and not ca.whistle.playing, "V8 shows boost or whistle")
+	var streams: Array[AudioStream] = []
+	for p: AudioStreamPlayer3D in ca._shots:
+		if p.playing:
+			streams.append(p.stream)
+	check(not streams.has(AudioLib.get_stream(&"blowoff")) and not streams.has(AudioLib.get_stream(&"turbo_whoosh")), "V8 played a turbo one-shot")
+	await cleanup([car])
+
+
+func test_wave4_boost_lags_the_throttle_and_whistle_follows() -> void:
+	var rig := _rig(true, true, "noctra_vela")
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	check(ca.has_turbo(), "the V6 should have a turbo")
+	car.rpm_norm = 0.8
+	car.input.throttle = 1.0
+	for i: int in 12:  # 0.2 s
+		ca.update_audio(DT)
+	var early: float = ca.boost
+	for i: int in 120:
+		ca.update_audio(DT)
+	var full: float = ca.boost
+	var pitch_full: float = ca.whistle.pitch_scale
+	var vol_full: float = ca.whistle.volume_db
+	car.input.throttle = 0.0
+	for i: int in 30:  # 0.5 s of lift
+		ca.update_audio(DT)
+	metric("boost_0p2s_2s_after_lift", [snappedf(early, 0.01), snappedf(full, 0.01), snappedf(ca.boost, 0.01)])
+	check(early < 0.5 and full > 0.9, "boost does not lag then fill: %f then %f" % [early, full])
+	check(pitch_full > 1.7 and ca.whistle.playing and vol_full > -15.0, "whistle not audible at full boost: pitch %f vol %f" % [pitch_full, vol_full])
+	check(ca.boost < full * 0.4 and ca.whistle.pitch_scale < pitch_full - 0.4, "boost and whistle pitch did not fall after a lift")
+	await cleanup([car])
+
+
+func test_wave4_upshift_plays_a_clunk_and_overrun_pops_follow_a_lift() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.9
+	car.input.throttle = 1.0
+	car.gear = 2
+	ca.update_audio(DT)
+	car.gear = 3
+	var clunk: bool = false
+	for i: int in 12:
+		ca.update_audio(DT)
+		for p: AudioStreamPlayer3D in ca._shots:
+			if p.playing and p.stream == AudioLib.get_stream(&"shift_clunk"):
+				clunk = true
+	check(clunk, "no gear clunk after an upshift")
+	var pops: int = 0
+	car.rpm_norm = 0.8
+	car.input.throttle = 0.0
+	for i: int in 240:  # 4 s: after the lift the pipe pops at random, then it stops
+		var n: int = ca._pops.size()
+		ca.update_audio(DT)
+		pops += maxi(0, ca._pops.size() - n)
+	metric("overrun_pops_in_4s_after_lift", pops)
+	check(pops >= 2, "V8 overrun did not pop after a lift (%d)" % pops)
+	var late: int = 0
+	for i: int in 120:
+		var n: int = ca._pops.size()
+		ca.update_audio(DT)
+		late += maxi(0, ca._pops.size() - n)
+	check(late == 0, "overrun pops continued after the window (%d)" % late)
+	await cleanup([car])
+
+
+func test_wave4_road_noise_by_speed_and_scrub_by_slip() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.speed_kmh = 5.0
+	for i: int in 30:
+		ca.update_audio(DT)
+	check(ca.roll.volume_db <= -60.0, "road noise at walking pace")
+	car.speed_kmh = 150.0
+	for i: int in 30:
+		ca.update_audio(DT)
+	var rolling: float = ca.roll.volume_db
+	check(ca.roll.playing and rolling > -25.0, "no road noise at 150 km/h: %f" % rolling)
+	check(not ca.scrub.playing, "scrub plays without slip")
+	for w: int in 4:
+		car.wheel_slip[w] = 0.95
+	for i: int in 60:
+		ca.update_audio(DT)
+	check(ca.scrub.playing and ca.scrub.volume_db > -30.0, "no tyre scrub at full slip: %f" % ca.scrub.volume_db)
+	check(ca.roll.volume_db < rolling - 2.0, "road noise did not duck while sliding")
+	await cleanup([car])
+
+
+func test_wave4_environment_reverb_is_on_sfx_and_engine_buses() -> void:
+	AudioLib.set_environment(&"street")
+	for bus_name: StringName in [AudioLib.BUS_SFX, &"Engine"]:
+		var bus: int = AudioServer.get_bus_index(bus_name)
+		check(bus >= 0, "%s bus missing" % bus_name)
+		var found: bool = false
+		for e: int in AudioServer.get_bus_effect_count(bus):
+			var rv := AudioServer.get_bus_effect(bus, e) as AudioEffectReverb
+			if rv != null and AudioServer.is_bus_effect_enabled(bus, e):
+				found = rv.wet > 0.05 and rv.wet < 0.3
+		check(found, "%s has no street reverb" % bus_name)
+	AudioLib.set_environment(&"street")
+	check(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(AudioLib.BUS_SFX)) == 1, "set_environment stacked a second reverb")
