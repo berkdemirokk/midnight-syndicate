@@ -8,26 +8,26 @@
   "name": "maslak_night_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 196,
-    "draw_calls_min": 194,
+    "draw_calls": 198,
+    "draw_calls_min": 195,
     "driver": "vulkan",
-    "fps": 298.272,
-    "frame_ms_avg": 3.353,
-    "frame_ms_p95": 4.482,
-    "frame_ms_p99": 4.848,
+    "fps": 450.552,
+    "frame_ms_avg": 2.22,
+    "frame_ms_p95": 2.923,
+    "frame_ms_p99": 3.517,
     "frames": 60,
-    "objects": 18354,
+    "objects": 18356,
     "os": "Windows",
-    "primitives": 147319,
+    "primitives": 191836,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 438.384,
+    "video_mem_mb": 441.671,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/maslak_night_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/maslak_night_low.png",
   "preset": "low",
   "scenario": "tod_tracks"
 }

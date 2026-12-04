@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "city_night_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 224,
+    "draw_calls_min": 217,
+    "driver": "vulkan",
+    "fps": 313.586,
+    "frame_ms_avg": 3.189,
+    "frame_ms_p95": 4.753,
+    "frame_ms_p99": 4.816,
+    "frames": 60,
+    "objects": 18090,
+    "os": "Windows",
+    "primitives": 218132,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 411.029,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/city_night_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

@@ -8,26 +8,26 @@
   "name": "city_night_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 222,
-    "draw_calls_min": 215,
+    "draw_calls": 224,
+    "draw_calls_min": 217,
     "driver": "vulkan",
-    "fps": 339.075,
-    "frame_ms_avg": 2.949,
-    "frame_ms_p95": 4.475,
-    "frame_ms_p99": 4.695,
+    "fps": 313.586,
+    "frame_ms_avg": 3.189,
+    "frame_ms_p95": 4.753,
+    "frame_ms_p99": 4.816,
     "frames": 60,
-    "objects": 18088,
+    "objects": 18090,
     "os": "Windows",
-    "primitives": 174780,
+    "primitives": 218132,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 401.135,
+    "video_mem_mb": 411.029,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/city_night_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/city_night_low.png",
   "preset": "low",
   "scenario": "tod_tracks"
 }

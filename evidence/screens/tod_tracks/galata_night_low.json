@@ -8,26 +8,26 @@
   "name": "galata_night_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 241,
-    "draw_calls_min": 235,
+    "draw_calls": 229,
+    "draw_calls_min": 221,
     "driver": "vulkan",
-    "fps": 265.226,
-    "frame_ms_avg": 3.77,
-    "frame_ms_p95": 5.294,
-    "frame_ms_p99": 5.507,
+    "fps": 240.807,
+    "frame_ms_avg": 4.153,
+    "frame_ms_p95": 5.387,
+    "frame_ms_p99": 6.097,
     "frames": 60,
-    "objects": 14701,
+    "objects": 14707,
     "os": "Windows",
-    "primitives": 337264,
+    "primitives": 219825,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 473.211,
+    "video_mem_mb": 476.248,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/galata_night_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/galata_night_low.png",
   "preset": "low",
   "scenario": "tod_tracks"
 }

@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.998,
+  "luma_max": 0.999,
   "luma_min": 0.0,
   "name": "bogaz_day",
   "perf": {
@@ -11,23 +11,23 @@
     "draw_calls": 340,
     "draw_calls_min": 326,
     "driver": "vulkan",
-    "fps": 224.234,
-    "frame_ms_avg": 4.46,
-    "frame_ms_p95": 7.992,
-    "frame_ms_p99": 10.192,
+    "fps": 318.583,
+    "frame_ms_avg": 3.139,
+    "frame_ms_p95": 3.977,
+    "frame_ms_p99": 4.219,
     "frames": 60,
-    "objects": 18634,
+    "objects": 18638,
     "os": "Windows",
-    "primitives": 456708,
+    "primitives": 458525,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 874.445,
+    "video_mem_mb": 876.316,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/bogaz_day.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/bogaz_day.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }
