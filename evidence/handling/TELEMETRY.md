@@ -61,3 +61,36 @@ the owner's call after playing.
 Regression run after the change: `test_handling`, `test_handling_feel`, `test_drift_exit`, `test_drift_fx`,
 `test_drift_harbour_autopilot`, `test_feel_pass`, `test_steer_assist`, `test_steer_hold_cars`, `test_touch_steer`,
 `test_car_validation`: 41 tests, 0 failed.
+
+
+## Turn-in pass (branch `wave/physics-turnin`), `telemetry_turnin_after.json`
+
+Cause: the front tyres run far past their grip peak at a held lock (front slip about 23 deg at 120 km/h against an 8 deg
+peak). Past the peak the tyre force no longer changes with slip, so the front gives no yaw damping, and the yaw/slip mode
+rings: yaw peaks at 0.6 rad/s, falls to 0.22 and comes back (period about 1.4 s). Rear-only stiffening, slip-rate damping and
+a stronger high-pass wobble damper were tried: they either cut the lane change and slalom by 40 % or slowed the release.
+
+Changes (`arcade_car.gd`, shared constants, so all cars and the AI get them; grounded, not drifting, no handbrake only):
+1. `YAW_CAP_*`: yaw rate above `0.93 x grip x g x (1 + downforce gain) / speed` is pulled back (70 1/s on the car's yaw
+   inertia). A steady corner sits below this, so it is mostly untouched. Floor speed 10 m/s.
+2. `YAW_CENTRED_*`: extra yaw damping of 5 1/s that fades out as the steer input rises (full at a centred wheel, gone at 0.3).
+
+| Metric | before | after |
+|---|---|---|
+| yaw_peak_over_steady 60 / 120 / 180 km/h | 1.07 / 1.49 / 1.75 | 1.07 / **1.23** / **1.24** |
+| yaw_t63_s 60 / 120 / 180 | 0.20 / 0.183 / 0.20 | 0.20 / 0.183 / 0.183 |
+| yaw_steady_rads 120 / 180 | 0.407 / 0.334 | 0.396 / 0.307 |
+| lat_g held 120 / 180 | 1.40 / 1.70 | 1.39 / 1.56 |
+| release_settle_s 60 / 120 / 180 | 0.60 / 0.77 / 0.63 | 0.45 / 0.50 / 0.48 |
+| release_overshoot | 0 | 0 |
+| lane change 240 km/h: lateral move / yaw peak / settle | 27.4 m / 0.42 / 0.63 s | 17.8 m / 0.32 / 0.40 s |
+| slalom 120: yaw amplitude | 0.79 | 0.53 |
+| 0-100, 100-0 braking | 3.83 s, 34.7 m | 3.83 s, 34.7 m |
+| drift 110: authority / spin | 33.2 deg / none | 36.2 deg / none |
+
+`test_steer_hold_cars` sable dip ratio 0.54 to 0.70, worst held-lock slip at 120 km/h 9.1 to 7.2 deg, assist lap 55.8 to
+55.6 s. Regression run (the ten suites) 41 tests, 0 failed; `test_ai_*` and `test_rival_spec` 20 tests, 0 failed.
+
+Cost, to judge in a play session: a tap of the wheel at 240 km/h now turns the car less (lane change tap 27 to 18 m) and
+a slalom swings less yaw. That is the intended calming, but if it feels lazy lower `YAW_CENTRED_DAMP` (3 gives about 0.55 s
+settle) or raise `YAW_CAP_G_SHARE` toward 1.0 (peaks about 1.3).
