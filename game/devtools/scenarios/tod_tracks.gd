@@ -3,7 +3,7 @@ extends "res://devtools/capture_scenario.gd"
 ## for each track (City 01, Maslak, Bogaz) at day, sunset and night. Shots are named <track>_<tod> (plus _<preset>
 ## when the preset is not high), e.g. city_day.png, maslak_sunset_low.png.
 ## Optional user args: --only=<track>:<tod> (one combination, e.g. --only=maslak:day), --tracks=city,maslak,
-## --tods=day,night. Fails when the dev track, dev mule or DevWatermark shows up, or the race never starts.
+## --tods=day,night, --pack_at=5 (an extra chase shot of the pack, <name>_pack). Fails when the dev track, dev mule or DevWatermark shows up, or the race never starts.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
@@ -93,8 +93,14 @@ func _one(track_key: String, tod_id: String) -> void:
 			if w >= next_s:
 				next_s += 1.0
 				_print_trace(w)
-	elif since_go < at_s:
-		await cap.wait_seconds(at_s - since_go)
+	else:
+		var pack_at: float = float(_arg("--pack_at=")) if _arg("--pack_at=") != "" else -1.0  # --pack_at=5: also a chase shot of the pack 5 s after GO, named <track>_<tod>[_<preset>]_pack
+		if pack_at > since_go and pack_at < at_s:
+			await cap.wait_seconds(pack_at - since_go)
+			await cap.shot("%s_%s%s_pack" % [track_key, tod_id, "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()])
+			since_go = (Time.get_ticks_msec() - _go_ms) / 1000.0
+		if since_go < at_s:
+			await cap.wait_seconds(at_s - since_go)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
 	if _arg("--at=") != "":
 		suffix += "_t" + _arg("--at=")

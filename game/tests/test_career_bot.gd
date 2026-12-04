@@ -40,7 +40,7 @@ func test_player_ai_settings_and_drift_techniques_are_well_formed() -> void:
 	for k: String in BOT.PLAYER_AI:
 		check(ai.get(k) != null, "PLAYER_AI names an AIDriver setting: " + k)
 	check(ai.lane_slack_lag_s == 0.0, "the rivals keep the lane slack as it was: the lag is the bot own setting")
-	check(not ai.pass_held and ai.shift_stop_curvature == 0.008 and ai.corner_hold_curvature == 0.006, "the rivals keep their pass rule: the racecraft settings are the bot own")
+	check(ai.pass_held and ai.shift_stop_curvature == 0.008 and ai.corner_hold_curvature == 0.006, "the rivals keep their pass rule (a held car pulls out, fx/r4-pack): the bend settings are the bot own")
 	ai.free()
 	check(BOT.DRIFT_TECHNIQUES.size() == 6, "six drift techniques, one per try")
 	for t: Array in BOT.DRIFT_TECHNIQUES:

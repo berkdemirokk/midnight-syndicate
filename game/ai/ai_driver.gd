@@ -137,7 +137,7 @@ class NearCar extends RefCounted:
 @export var bend_bias_m: float = 1.5  ## m: inside lane bias in a tight bend, so a car that runs wide still has room to the kerb
 @export var use_racing_line: bool = false  ## steer on the track's racing line (apex line, line speed profile) instead of the centre line plus bend bias. Off: measured worse than base on 2026-11-28 (contacts, side-by-side), see docs/design/AI_RIVALS_2026-11-28.md
 @export var use_line_speed: bool = true  ## only with use_racing_line ON (ignored while it is OFF): target speed from the line's own curvature (true) or the centre line's profile (false)
-@export var pass_held: bool = false  ## a car held to the speed of the car ahead still counts it as slower when it is below our own target speed. Off = base behaviour (rivals); the career bot's autopilot turns it on: at equal speed the follower never saw the car ahead as slower and sat behind it all race (bcn_montjuic_circuit, nisantasi_reverse)
+@export var pass_held: bool = true  ## a car held to the speed of the car ahead still counts it as slower when it is below our own target speed. On for every car since fx/r4-pack (2026-12-04): rivals queued behind a slower rival never pulled out (0 rival-on-rival passes in 30 s on City 01 and Maslak; 120 s sims with it on: City 01 contacts 4 -> 2, Maslak 8 -> 3, evidence/pack). First found for the career bot's autopilot: at equal speed the follower never saw the car ahead as slower and sat behind it all race (bcn_montjuic_circuit, nisantasi_reverse)
 @export var pass_commit_s: float = 0.0  ## s, a started pass is not aborted for a side filling up or a bend before this (the timeout still applies). 0 = base behaviour; 1.5 measured worse
 @export var defence_shift: float = 0.0  ## m, the one lateral move toward a faster car up to 8 m behind (until it is alongside: car_length) in our lane. 0 = off (default; measured no gain)
 @export var defence_hold_s: float = 3.0  ## s, a defence move is held at most this long
@@ -263,7 +263,7 @@ func set_racing(on: bool) -> void:
 		var pos: Vector3 = _car.global_position
 		_go_s = _track.get_progress(pos)
 		_go_lat = _lateral_at(pos, _go_s)
-		_grid_hold = _wrap_signed(_go_s) < 0.0
+		_grid_hold = _wrap_signed(_go_s - _track.get_finish_s()) < 0.0  # behind the start/finish line, not progress 0: on City 01, Maslak and Bogaz the line is 150-256 m in and the hold never ran (the field funnelled into single file at GO)
 		_race_m = 0.0
 		_race_s_prev = _go_s
 

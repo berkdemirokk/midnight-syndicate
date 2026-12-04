@@ -1,0 +1,1287 @@
+{
+  "machine": "Windows 11 desktop, CPU headless sim at 60 Hz (not a phone)",
+  "seconds": 3.0,
+  "tracks": {
+    "bogaz": {
+      "overtakes_between_rivals": 0,
+      "overtakes_with_player": 0,
+      "pack_moment_share": 1.0,
+      "player_in_pack_share": 0.0,
+      "player_place_at_10s": null,
+      "player_place_at_5s": null,
+      "player_place_every_0_5s": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "roster": [
+        {
+          "go_lat": -1.23258364200592,
+          "go_s": 249.835849896159,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1233",
+          "player": false,
+          "skill": 0.93,
+          "top_kmh": 268
+        },
+        {
+          "go_lat": 2.26757907867432,
+          "go_s": 241.848640152604,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1259",
+          "player": false,
+          "skill": 0.91,
+          "top_kmh": 312
+        },
+        {
+          "go_lat": -1.33086585998535,
+          "go_s": 233.90231079502,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1285",
+          "player": false,
+          "skill": 0.89,
+          "top_kmh": 330
+        },
+        {
+          "go_lat": 2.01894736289978,
+          "go_s": 225.84441359637,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1311",
+          "player": false,
+          "skill": 0.87,
+          "top_kmh": 300
+        },
+        {
+          "go_lat": -1.63896381855011,
+          "go_s": 217.917814153642,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1337",
+          "player": false,
+          "skill": 0.85,
+          "top_kmh": 316
+        },
+        {
+          "go_lat": 1.70255064964294,
+          "go_s": 209.850971817779,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1363",
+          "player": true,
+          "skill": 0.97,
+          "top_kmh": 286
+        }
+      ],
+      "samples": [
+        {
+          "cars": [
+            [
+              1,
+              -6.0,
+              -1.2,
+              1,
+              false
+            ],
+            [
+              2,
+              -14.0,
+              2.3,
+              1,
+              false
+            ],
+            [
+              3,
+              -21.9,
+              -1.3,
+              1,
+              false
+            ],
+            [
+              4,
+              -30.0,
+              2.0,
+              1,
+              false
+            ],
+            [
+              5,
+              -37.9,
+              -1.6,
+              1,
+              false
+            ],
+            [
+              6,
+              -46.0,
+              1.7,
+              1,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.0,
+          "t": 0.03
+        },
+        {
+          "cars": [
+            [
+              1,
+              -5.2,
+              -1.2,
+              11,
+              false
+            ],
+            [
+              2,
+              -12.9,
+              2.2,
+              15,
+              false
+            ],
+            [
+              3,
+              -20.8,
+              -1.3,
+              16,
+              false
+            ],
+            [
+              4,
+              -28.9,
+              2.0,
+              14,
+              false
+            ],
+            [
+              5,
+              -36.7,
+              -1.6,
+              18,
+              false
+            ],
+            [
+              6,
+              -45.0,
+              1.7,
+              14,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 39.8,
+          "t": 0.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              -3.1,
+              -1.1,
+              21,
+              false
+            ],
+            [
+              2,
+              -9.9,
+              1.9,
+              29,
+              false
+            ],
+            [
+              3,
+              -17.6,
+              -1.1,
+              31,
+              false
+            ],
+            [
+              4,
+              -26.1,
+              1.7,
+              28,
+              false
+            ],
+            [
+              5,
+              -33.6,
+              -1.4,
+              23,
+              false
+            ],
+            [
+              6,
+              -42.3,
+              1.5,
+              27,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 39.2,
+          "t": 1.0
+        },
+        {
+          "cars": [
+            [
+              1,
+              0.8,
+              -1.0,
+              34,
+              false
+            ],
+            [
+              2,
+              -4.6,
+              1.6,
+              45,
+              false
+            ],
+            [
+              3,
+              -11.9,
+              -1.0,
+              47,
+              false
+            ],
+            [
+              4,
+              -21.3,
+              1.2,
+              37,
+              false
+            ],
+            [
+              5,
+              -29.7,
+              -1.1,
+              33,
+              false
+            ],
+            [
+              6,
+              -38.1,
+              1.1,
+              30,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 38.9,
+          "t": 1.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              6.6,
+              -0.9,
+              48,
+              false
+            ],
+            [
+              2,
+              2.6,
+              1.5,
+              60,
+              false
+            ],
+            [
+              3,
+              -4.3,
+              -1.0,
+              62,
+              false
+            ],
+            [
+              4,
+              -15.7,
+              0.6,
+              47,
+              false
+            ],
+            [
+              5,
+              -24.7,
+              -0.6,
+              41,
+              false
+            ],
+            [
+              6,
+              -33.6,
+              0.6,
+              36,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.2,
+          "t": 2.02
+        },
+        {
+          "cars": [
+            [
+              1,
+              14.4,
+              -1.0,
+              63,
+              false
+            ],
+            [
+              2,
+              12.0,
+              1.8,
+              75,
+              false
+            ],
+            [
+              3,
+              5.5,
+              -1.5,
+              78,
+              false
+            ],
+            [
+              4,
+              -8.1,
+              0.1,
+              61,
+              false
+            ],
+            [
+              5,
+              -18.1,
+              -0.1,
+              54,
+              false
+            ],
+            [
+              6,
+              -27.9,
+              0.2,
+              47,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 42.3,
+          "t": 2.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              24.2,
+              -1.2,
+              77,
+              false
+            ],
+            [
+              2,
+              23.4,
+              2.2,
+              90,
+              false
+            ],
+            [
+              3,
+              17.4,
+              -2.2,
+              94,
+              false
+            ],
+            [
+              4,
+              1.5,
+              -0.1,
+              76,
+              false
+            ],
+            [
+              5,
+              -9.6,
+              0.3,
+              68,
+              false
+            ],
+            [
+              6,
+              -20.4,
+              -0.1,
+              60,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 44.6,
+          "t": 3.02
+        }
+      ],
+      "spread_m_at_10s": null,
+      "spread_m_at_30s": 42.3
+    },
+    "city": {
+      "overtakes_between_rivals": 0,
+      "overtakes_with_player": 0,
+      "pack_moment_share": 0.29,
+      "player_in_pack_share": 0.0,
+      "player_place_at_10s": null,
+      "player_place_at_5s": null,
+      "player_place_every_0_5s": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "roster": [
+        {
+          "go_lat": -1.79731023311615,
+          "go_s": 144.134388246671,
+          "grid_hold": false,
+          "name": "@RigidBody3D@403",
+          "player": false,
+          "skill": 0.93,
+          "top_kmh": 268
+        },
+        {
+          "go_lat": 1.63434600830078,
+          "go_s": 136.1115965779,
+          "grid_hold": false,
+          "name": "@RigidBody3D@429",
+          "player": false,
+          "skill": 0.91,
+          "top_kmh": 312
+        },
+        {
+          "go_lat": -1.88302290439606,
+          "go_s": 128.116961016019,
+          "grid_hold": false,
+          "name": "@RigidBody3D@455",
+          "player": false,
+          "skill": 0.89,
+          "top_kmh": 330
+        },
+        {
+          "go_lat": 1.63596296310425,
+          "go_s": 120.128648026734,
+          "grid_hold": false,
+          "name": "@RigidBody3D@481",
+          "player": false,
+          "skill": 0.87,
+          "top_kmh": 300
+        },
+        {
+          "go_lat": -1.83370506763458,
+          "go_s": 112.112106139377,
+          "grid_hold": false,
+          "name": "@RigidBody3D@507",
+          "player": false,
+          "skill": 0.85,
+          "top_kmh": 316
+        },
+        {
+          "go_lat": 1.6988171339035,
+          "go_s": 104.129939454742,
+          "grid_hold": false,
+          "name": "@RigidBody3D@533",
+          "player": true,
+          "skill": 0.97,
+          "top_kmh": 286
+        }
+      ],
+      "samples": [
+        {
+          "cars": [
+            [
+              1,
+              -6.0,
+              -1.8,
+              1,
+              false
+            ],
+            [
+              2,
+              -14.0,
+              1.6,
+              1,
+              false
+            ],
+            [
+              3,
+              -22.0,
+              -1.9,
+              1,
+              false
+            ],
+            [
+              4,
+              -30.0,
+              1.6,
+              1,
+              false
+            ],
+            [
+              5,
+              -38.0,
+              -1.8,
+              1,
+              false
+            ],
+            [
+              6,
+              -46.0,
+              1.7,
+              1,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 40.0,
+          "t": 0.03
+        },
+        {
+          "cars": [
+            [
+              1,
+              -4.9,
+              -1.8,
+              15,
+              false
+            ],
+            [
+              2,
+              -12.9,
+              1.6,
+              15,
+              false
+            ],
+            [
+              3,
+              -20.9,
+              -1.8,
+              16,
+              false
+            ],
+            [
+              4,
+              -28.9,
+              1.6,
+              14,
+              false
+            ],
+            [
+              5,
+              -37.0,
+              -1.8,
+              15,
+              false
+            ],
+            [
+              6,
+              -45.0,
+              1.7,
+              14,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 40.1,
+          "t": 0.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              -2.0,
+              -1.5,
+              28,
+              false
+            ],
+            [
+              2,
+              -9.9,
+              1.4,
+              29,
+              false
+            ],
+            [
+              3,
+              -17.7,
+              -1.6,
+              31,
+              false
+            ],
+            [
+              4,
+              -26.1,
+              1.4,
+              28,
+              false
+            ],
+            [
+              5,
+              -34.1,
+              -1.6,
+              28,
+              false
+            ],
+            [
+              6,
+              -42.3,
+              1.5,
+              27,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.3,
+          "t": 1.0
+        },
+        {
+          "cars": [
+            [
+              1,
+              3.2,
+              -1.0,
+              43,
+              false
+            ],
+            [
+              2,
+              -4.9,
+              0.9,
+              37,
+              false
+            ],
+            [
+              3,
+              -12.5,
+              -1.0,
+              36,
+              false
+            ],
+            [
+              4,
+              -21.2,
+              0.9,
+              36,
+              false
+            ],
+            [
+              5,
+              -29.3,
+              -1.1,
+              35,
+              false
+            ],
+            [
+              6,
+              -37.5,
+              1.0,
+              36,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.7,
+          "t": 1.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              10.2,
+              -0.3,
+              58,
+              false
+            ],
+            [
+              2,
+              1.1,
+              0.3,
+              49,
+              false
+            ],
+            [
+              3,
+              -7.4,
+              -0.5,
+              42,
+              false
+            ],
+            [
+              4,
+              -16.3,
+              0.5,
+              38,
+              false
+            ],
+            [
+              5,
+              -24.5,
+              -0.6,
+              35,
+              false
+            ],
+            [
+              6,
+              -32.8,
+              0.6,
+              34,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 43.0,
+          "t": 2.02
+        },
+        {
+          "cars": [
+            [
+              1,
+              19.2,
+              0.2,
+              72,
+              false
+            ],
+            [
+              2,
+              8.9,
+              -0.1,
+              63,
+              false
+            ],
+            [
+              3,
+              -0.7,
+              -0.1,
+              55,
+              false
+            ],
+            [
+              4,
+              -10.3,
+              0.1,
+              49,
+              false
+            ],
+            [
+              5,
+              -19.3,
+              -0.2,
+              42,
+              false
+            ],
+            [
+              6,
+              -28.0,
+              0.3,
+              37,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 47.2,
+          "t": 2.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              30.3,
+              0.5,
+              87,
+              false
+            ],
+            [
+              2,
+              18.7,
+              -0.3,
+              78,
+              false
+            ],
+            [
+              3,
+              7.9,
+              0.2,
+              69,
+              false
+            ],
+            [
+              4,
+              -2.6,
+              -0.2,
+              62,
+              false
+            ],
+            [
+              5,
+              -12.5,
+              0.1,
+              55,
+              false
+            ],
+            [
+              6,
+              -22.1,
+              0.0,
+              48,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 52.4,
+          "t": 3.02
+        }
+      ],
+      "spread_m_at_10s": null,
+      "spread_m_at_30s": 47.2
+    },
+    "maslak": {
+      "overtakes_between_rivals": 0,
+      "overtakes_with_player": 0,
+      "pack_moment_share": 0.43,
+      "player_in_pack_share": 0.0,
+      "player_place_at_10s": null,
+      "player_place_at_5s": null,
+      "player_place_every_0_5s": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "roster": [
+        {
+          "go_lat": -1.80157923698425,
+          "go_s": 154.069031840153,
+          "grid_hold": false,
+          "name": "@RigidBody3D@910",
+          "player": false,
+          "skill": 0.93,
+          "top_kmh": 268
+        },
+        {
+          "go_lat": 1.66952002048492,
+          "go_s": 146.056630022148,
+          "grid_hold": false,
+          "name": "@RigidBody3D@936",
+          "player": false,
+          "skill": 0.91,
+          "top_kmh": 312
+        },
+        {
+          "go_lat": -1.83477783203125,
+          "go_s": 138.059549580866,
+          "grid_hold": false,
+          "name": "@RigidBody3D@962",
+          "player": false,
+          "skill": 0.89,
+          "top_kmh": 330
+        },
+        {
+          "go_lat": 1.67762792110443,
+          "go_s": 130.06431164826,
+          "grid_hold": false,
+          "name": "@RigidBody3D@988",
+          "player": false,
+          "skill": 0.87,
+          "top_kmh": 300
+        },
+        {
+          "go_lat": -1.8032546043396,
+          "go_s": 122.056877507651,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1014",
+          "player": false,
+          "skill": 0.85,
+          "top_kmh": 316
+        },
+        {
+          "go_lat": 1.71649634838104,
+          "go_s": 114.06563231862,
+          "grid_hold": false,
+          "name": "@RigidBody3D@1040",
+          "player": true,
+          "skill": 0.97,
+          "top_kmh": 286
+        }
+      ],
+      "samples": [
+        {
+          "cars": [
+            [
+              1,
+              -6.0,
+              -1.8,
+              1,
+              false
+            ],
+            [
+              2,
+              -14.0,
+              1.7,
+              1,
+              false
+            ],
+            [
+              3,
+              -22.0,
+              -1.8,
+              1,
+              false
+            ],
+            [
+              4,
+              -30.0,
+              1.7,
+              1,
+              false
+            ],
+            [
+              5,
+              -38.0,
+              -1.8,
+              1,
+              false
+            ],
+            [
+              6,
+              -46.0,
+              1.7,
+              1,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 40.0,
+          "t": 0.03
+        },
+        {
+          "cars": [
+            [
+              1,
+              -4.9,
+              -1.8,
+              15,
+              false
+            ],
+            [
+              2,
+              -12.9,
+              1.6,
+              15,
+              false
+            ],
+            [
+              3,
+              -20.8,
+              -1.8,
+              16,
+              false
+            ],
+            [
+              4,
+              -28.9,
+              1.6,
+              14,
+              false
+            ],
+            [
+              5,
+              -37.0,
+              -1.8,
+              15,
+              false
+            ],
+            [
+              6,
+              -45.0,
+              1.7,
+              14,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.1,
+          "t": 0.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              -2.0,
+              -1.5,
+              28,
+              false
+            ],
+            [
+              2,
+              -9.9,
+              1.4,
+              29,
+              false
+            ],
+            [
+              3,
+              -17.7,
+              -1.5,
+              31,
+              false
+            ],
+            [
+              4,
+              -26.1,
+              1.4,
+              28,
+              false
+            ],
+            [
+              5,
+              -34.1,
+              -1.6,
+              28,
+              false
+            ],
+            [
+              6,
+              -42.3,
+              1.5,
+              27,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.3,
+          "t": 1.0
+        },
+        {
+          "cars": [
+            [
+              1,
+              3.2,
+              -1.0,
+              43,
+              false
+            ],
+            [
+              2,
+              -4.9,
+              0.9,
+              37,
+              false
+            ],
+            [
+              3,
+              -12.5,
+              -1.0,
+              36,
+              false
+            ],
+            [
+              4,
+              -21.3,
+              0.9,
+              36,
+              false
+            ],
+            [
+              5,
+              -29.3,
+              -1.1,
+              35,
+              false
+            ],
+            [
+              6,
+              -37.6,
+              1.0,
+              35,
+              true
+            ]
+          ],
+          "pack": true,
+          "player_place": 6,
+          "spread_m": 40.8,
+          "t": 1.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              10.2,
+              -0.3,
+              58,
+              false
+            ],
+            [
+              2,
+              1.1,
+              0.4,
+              49,
+              false
+            ],
+            [
+              3,
+              -7.4,
+              -0.5,
+              42,
+              false
+            ],
+            [
+              4,
+              -16.3,
+              0.5,
+              38,
+              false
+            ],
+            [
+              5,
+              -24.5,
+              -0.6,
+              35,
+              false
+            ],
+            [
+              6,
+              -32.8,
+              0.6,
+              34,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 43.0,
+          "t": 2.02
+        },
+        {
+          "cars": [
+            [
+              1,
+              19.2,
+              0.2,
+              72,
+              false
+            ],
+            [
+              2,
+              8.9,
+              -0.1,
+              63,
+              false
+            ],
+            [
+              3,
+              -0.7,
+              0.0,
+              55,
+              false
+            ],
+            [
+              4,
+              -10.3,
+              0.1,
+              49,
+              false
+            ],
+            [
+              5,
+              -19.3,
+              -0.2,
+              42,
+              false
+            ],
+            [
+              6,
+              -28.0,
+              0.3,
+              37,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 47.2,
+          "t": 2.52
+        },
+        {
+          "cars": [
+            [
+              1,
+              30.3,
+              0.4,
+              87,
+              false
+            ],
+            [
+              2,
+              18.7,
+              -0.3,
+              78,
+              false
+            ],
+            [
+              3,
+              7.9,
+              0.2,
+              69,
+              false
+            ],
+            [
+              4,
+              -2.6,
+              -0.2,
+              62,
+              false
+            ],
+            [
+              5,
+              -12.5,
+              0.1,
+              55,
+              false
+            ],
+            [
+              6,
+              -22.1,
+              0.0,
+              48,
+              true
+            ]
+          ],
+          "pack": false,
+          "player_place": 6,
+          "spread_m": 52.4,
+          "t": 3.02
+        }
+      ],
+      "spread_m_at_10s": null,
+      "spread_m_at_30s": 47.2
+    }
+  }
+}
