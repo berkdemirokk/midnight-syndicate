@@ -1,5 +1,26 @@
 # Progress
 
+## Session 2026-12-04 (evening): waves 3-5 on `prod/premium-slice`
+- Wave 3: `7f2a9cd2` garage/UI phone fit and quiet touch pads; `424fed3d` Bogaz facade window grid, crisper billboards,
+  wetter Low road; camera/roster `2da1e91b` (medium chase lens 42-52 deg, car 0.37-0.40 of the frame width, whole car in
+  view; the agent's 31 deg lens was rejected because it cropped the tail) and rival grids skip vintage cars.
+- QA on `21825889`: 54.0/100 (`evidence/qa/prod-premium-slice_2026-12-04.md`).
+- Wave 4: `ed3383d7` physics (lane change at 240 km/h 17.8 to 25.8 m, overshoot 1.24 kept, Codex gear/reset/resistance
+  fixes); `e44ca75d` audio v3 (loops shaped toward CC0/CC BY recordings used as spectral references only, turbo model on
+  the V6, shift clunks, overrun pops, road/tyre layers, street reverb; not listened to by a person);
+  `ef18a5dc` race start (player mid-grid, per-rival launch variance, rubber band cut to 2-3 %, mosque hall sliced for
+  culling). Bogaz launch, phone profile, measured by the director: Low 229,550 (budget 230,000), High 428,733 (450,000).
+- Wave 5: `c6673dc0` per-class telemetry (hatch, muscle, hypercar), bosfor_serce steering, hit position fix.
+- Rejected for production: `wip/lod-cap` (forced near rivals to lower LODs; met the budget but lowered visible quality).
+- Owner reference pack stored unchanged in `docs/art/reference_pack_2026-12-04/` (`f6341e58`).
+- Worktree cleanup: 56 worktrees saved to branches and release `worktree-archive-2026-12-04`, 294 GB freed
+  (`docs/ops/WORKTREE_CLEANUP_2026-12-04.md`).
+- Full suite on `c6673dc0`: 1098 tests, 3 failed. Bisected: `test_exit_push` (Vela drift exit 5.1 % slower) and
+  `test_wall_head_on_tracks` city (1 of 24 head-on hits passes the wall) from merge `31b0e903` (yaw cap and centred
+  damping); `test_barcelona_eixample` traffic sprint from `ef18a5dc` (a rival follows a slow traffic car at 13-18 km/h
+  for 6 s instead of passing). Fix in progress on `wave5/regfix`. Lesson: run the full suite before merging physics.
+- Running: `wave4/art` (car paint, facades, Codex Bogaz lighting), `wave5/garage` (premium showroom per the reference).
+
 ## Session 2026-12-04 (afternoon): premium slice, wave 1. Branch `prod/premium-slice`
 Starts from `84684586` (the five fx/r4 merges on fx/pr14-gpu; that commit was local only and is now pushed as
 `integration/r4-merged`). The owner's verdict drives this branch: driving not fun, graphics weak, audio weak.
