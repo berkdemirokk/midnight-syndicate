@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "reel_end_maslak_chase",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 314,
+    "draw_calls_min": 253,
+    "driver": "vulkan",
+    "fps": 289.61,
+    "frame_ms_avg": 3.453,
+    "frame_ms_p95": 5.385,
+    "frame_ms_p99": 5.696,
+    "frames": 60,
+    "objects": 18193,
+    "os": "Windows",
+    "primitives": 382341,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 744.665,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/gameplay_reel/reel_end_maslak_chase.png",
+  "preset": "high",
+  "scenario": "gameplay_reel"
+}
