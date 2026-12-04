@@ -370,6 +370,22 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
 		m.metallic_specular = 0.3
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if mat_name == "M_Manhole" or mat_name == "M_Grate":
+		# Cast iron, not a mirror: the untextured slate-blue discs (metallic 0.3/0.6) took the sun and sky and read as
+		# pale beige, grey and blue blobs on the lane next to the car (ray pick, Taksim day, GPU run 20261204_032442).
+		# Dark worn iron with the asphalt grain sits in the road like a real cover, day and night, High and Low.
+		m.albedo_color = Color(0.075, 0.072, 0.07) if mat_name == "M_Manhole" else Color(0.05, 0.05, 0.052)
+		m.metallic = 0.0
+		m.roughness = 0.7
+		m.metallic_specular = 0.3
+		var iron_set: Dictionary = _cc0_set(ASPHALT_SET)
+		m.normal_enabled = true
+		m.normal_texture = _tex(iron_set["normal"])
+		m.normal_scale = 0.6
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		var ki: float = 1.0 / maxf(tuning.asphalt_tile_m, 0.5)
+		m.uv1_scale = Vector3(ki, ki, ki)
 	if mat_name == "M_Curb":
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.kerb_albedo_scale)
 	if mat_name == "M_Paving":
