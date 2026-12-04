@@ -44,7 +44,7 @@ const NIGHT_FLOOD: Color = Color(1.0, 0.13, 0.12)  ## tower floodlight hue: the 
 const NIGHT_TOWER_GLOW: float = 0.35  ## tower self-light (was 0.1 warm white)
 const NIGHT_HALO: float = 0.75  ## floodlight halo strength up the legs (was 0.45 warm white)
 const NECKLACE_COLOUR: Color = Color(1.15, 0.5, 2.0)  ## cable lamps (was 0.7, 0.86, 1.6 pale blue)
-const NECKLACE_SIZE: float = 2.2  ## m (was 1.5): one lamp still reads as a dot at 700 m
+const NECKLACE_SIZE: float = 3.0  ## m (was 1.5, 2.2 until wave 6): one lamp still reads as a dot at 700 m
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
 const SHORE_RISE: float = 380.0  ## m over which the hills climb to full height (hill_height, the terrain contract)
 const PHOTO_DAY: String = "res://assets/world/far_photo/far_city_day.jpg"  ## far shore by day (ChatGPT picture, 2:1)
@@ -247,7 +247,7 @@ func _build_bridge() -> void:
 			var lx: float = float(i) * END_X / 166.0
 			pos.append(Vector3(CENTRE.x + lx, cable_height(lx) + 0.9, CENTRE.z + sz))
 			cols.append(NECKLACE_COLOUR * (0.85 + 0.3 * rng.randf()) * _k)
-	add_child(_glow_node("BridgeNecklace", pos, cols, NECKLACE_SIZE))
+	add_child(_glow_node("BridgeNecklace", pos, cols, 2.2 if "--diag-no-night-look" in OS.get_cmdline_user_args() else NECKLACE_SIZE))
 	pos = PackedVector3Array()
 	cols = PackedColorArray()
 	for sz: float in [-10.3, 10.3]:

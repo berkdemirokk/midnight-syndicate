@@ -18,6 +18,11 @@ const RISER_H: float = 0.5
 const BAR: float = 0.06  ## frame and mullion width
 const MULLION_MAX_GAP: float = 1.7
 const STONE_UV_M: float = 1.6
+const SIGN_ALPHA: float = 0.8  ## vertex alpha of an illuminated sign board: textured like the street face (>= 0.75), told apart in the shader (< 0.95)
+const SIGN_Y0: float = 0.5  ## sign board bottom above the shop band top, m (the picture's own blank board sits at 0.6 to 1.3 m)
+const SIGN_H: float = 0.95
+const SIGN_OUT: float = 0.06
+const SIGN_ROW_DIV: float = 16.0  ## the sign row is stored as row / 16 in the vertex red
 const METALS: Array[Color] = [Color(0.035, 0.032, 0.03), Color(0.06, 0.045, 0.03), Color(0.025, 0.06, 0.045), Color(0.1, 0.028, 0.026), Color(0.11, 0.11, 0.115)]
 
 
@@ -25,7 +30,7 @@ const METALS: Array[Color] = [Color(0.035, 0.032, 0.03), Color(0.06, 0.045, 0.03
 ## (the fascia front carries the picture's sign strip). u0/u1: the house columns in the picture, frac: the shop band
 ## height as a share of the picture height, h: the house height in metres (picture height after the slot scale).
 static func build(trim: SurfaceTool, glass: SurfaceTool, face: SurfaceTool, xf: Transform3D, w: float, h: float,
-		u0: float, u1: float, frac: float, rng: RandomNumberGenerator, stone: Color) -> void:
+		u0: float, u1: float, frac: float, rng: RandomNumberGenerator, stone: Color, sign_row: int = -1) -> void:
 	var sh: float = frac * h
 	var hw: float = w / 2.0
 	var fh: float = clampf(sh * 0.22, 0.45, 1.1)
@@ -50,6 +55,22 @@ static func build(trim: SurfaceTool, glass: SurfaceTool, face: SurfaceTool, xf: 
 	_quad(face, xf, [Vector3(ox, top_open + fh, -FASCIA_OUT), Vector3(-ox, top_open + fh, -FASCIA_OUT), Vector3(-ox, top_open, -FASCIA_OUT), Vector3(ox, top_open, -FASCIA_OUT)],
 			[Vector2(fu0, vf_top + frac * (CORNICE_H / sh)), Vector2(fu1, vf_top + frac * (CORNICE_H / sh)), Vector2(fu1, vf_bot), Vector2(fu0, vf_bot)],
 			Vector3(0.0, 0.0, -1.0), Color.WHITE)
+	if sign_row >= 0:
+		# an original illuminated shop sign (shop_signs.png row sign_row) on the picture's blank sign board above the awning: vertex alpha SIGN_ALPHA marks it for
+		# photo_facade.gdshader, UV2 = position on the board (the shader reads it back as the sign row and uv; the sign is a plain quad, 2 triangles)
+		var sx0: float = hw - 0.2
+		var sy0: float = sh + SIGN_Y0
+		var spts: Array = [Vector3(sx0, sy0 + SIGN_H, -SIGN_OUT), Vector3(-sx0, sy0 + SIGN_H, -SIGN_OUT), Vector3(-sx0, sy0, -SIGN_OUT), Vector3(sx0, sy0, -SIGN_OUT)]
+		var sc := Color(float(sign_row) / SIGN_ROW_DIV, 0.0, 0.0, SIGN_ALPHA)
+		var sn: Vector3 = (xf.basis * Vector3(0.0, 0.0, -1.0)).normalized()
+		var suv: Array = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			face.set_normal(sn)
+			face.set_color(sc)
+			face.set_uv(Vector2.ZERO)
+			face.set_uv2(suv[i])
+			face.add_vertex(xf * (spts[i] as Vector3))
+		face.set_uv2(Vector2.ZERO)
 	# reveals: the opening's inner faces from the wall face back to the glass, stone
 	_quad(trim, xf, [Vector3(ox, top_open, 0.0), Vector3(ox, top_open, RECESS), Vector3(ox, 0.0, RECESS), Vector3(ox, 0.0, 0.0)], _suv_z([Vector3(ox, top_open, 0.0), Vector3(ox, top_open, RECESS), Vector3(ox, 0.0, RECESS), Vector3(ox, 0.0, 0.0)]), Vector3(-1.0, 0.0, 0.0), st_c)
 	_quad(trim, xf, [Vector3(-ox, top_open, RECESS), Vector3(-ox, top_open, 0.0), Vector3(-ox, 0.0, 0.0), Vector3(-ox, 0.0, RECESS)], _suv_z([Vector3(-ox, top_open, RECESS), Vector3(-ox, top_open, 0.0), Vector3(-ox, 0.0, 0.0), Vector3(-ox, 0.0, RECESS)]), Vector3(1.0, 0.0, 0.0), st_c)
