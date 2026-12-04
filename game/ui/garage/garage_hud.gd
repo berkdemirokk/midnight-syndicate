@@ -72,6 +72,9 @@ const PAGE_ICONS: Dictionary = {"paint": "brush", "rims": "rim", "upgrades": "up
 const CLASS_LETTER: Dictionary = {"street": "S", "classic": "C", "hatch": "H", "muscle": "M", "gt": "GT", "sport": "SP", "super": "SS", "hyper": "HY"}
 const MSG_FADE_S: float = 0.4
 
+const SETTINGS_SCENE: String = "res://ui/menus/settings_menu.tscn"
+
+var _settings: Node = null  ## the settings overlay while it is open
 var _keyed: Array = []  ## [node, i18n key, prefix] for static text
 var _state: Dictionary = {}
 var _msg_key: String = ""
@@ -349,6 +352,41 @@ func _build_top_bar(ins: Vector4) -> void:
 		bar.add_child(plate)
 	else:
 		bar.add_child(views)  # quiet text row: the studio is dark, no plate needed
+	if MSTheme.phone:  # the wallet is in the phone panel, so the settings gear closes the bar here; on desktop it follows the wallet plate
+		bar.add_child(_settings_button())
+
+
+## Gear at the end of the top bar, on a plate like the camera tabs: opens the existing settings screen as an overlay and
+## BACK there returns to the garage. There is no notification system in the game, so no bell is drawn.
+func _settings_button() -> Control:
+	var side: float = maxf(_bar_h(), MSTheme.button_h())
+	var b := Button.new()
+	b.name = "SettingsButton"
+	b.theme_type_variation = &"GhostButton"
+	b.custom_minimum_size = Vector2(side, side)
+	b.focus_mode = Control.FOCUS_ALL
+	b.tooltip_text = I18n.t("menu.settings")
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centre.add_child(ICON.new("gear", side * 0.46, MSTheme.PEARL))
+	b.add_child(centre)
+	b.pressed.connect(_open_settings)
+	var plate: PanelContainer = _plate(b, "SettingsPlate")
+	var sb: StyleBoxFlat = plate.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	sb.set_content_margin_all(2.0)
+	plate.add_theme_stylebox_override("panel", sb)
+	return plate
+
+
+func _open_settings() -> void:
+	if _settings != null or not ResourceLoader.exists(SETTINGS_SCENE):
+		return
+	var s: SettingsMenu = (load(SETTINGS_SCENE) as PackedScene).instantiate() as SettingsMenu
+	s.overlay = true
+	s.closed.connect(func() -> void: _settings = null)
+	_settings = s
+	add_child(s)
 
 
 
@@ -648,13 +686,20 @@ func _strip_card(id: String) -> void:
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.add_child(fill)
+	var st_row := HBoxContainer.new()  # a tick before the state when the car is the player's (owned or selected), as in the concept
+	st_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	st_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	var tick: Control = ICON.new("check", float(MSTheme.px(15)), MSTheme.GO)
+	tick.visible = false
+	st_row.add_child(tick)
 	var st := MSTheme.make_label("", "bold", MSTheme.px(17), MSTheme.PEARL)
-	inner.add_child(st)
+	st_row.add_child(st)
+	inner.add_child(st_row)
 	b.add_child(inner)
 	b.pressed.connect(_jump_to.bind(id))
 	_strip_row.add_child(b)
 	_strip_ids.append(id)
-	_cards[id] = {"button": b, "state": st}
+	_cards[id] = {"button": b, "state": st, "tick": tick}
 
 
 func _build_panel(ins: Vector4) -> void:
@@ -726,7 +771,9 @@ func _build_panel(ins: Vector4) -> void:
 		sb.content_margin_top = MSTheme.px(6)
 		sb.content_margin_bottom = MSTheme.px(6)
 		plate.add_theme_stylebox_override("panel", sb)
-		(find_child("TopBar", false, false) as HBoxContainer).add_child(plate)
+		var top_bar: HBoxContainer = find_child("TopBar", false, false) as HBoxContainer
+		top_bar.add_child(plate)
+		top_bar.add_child(_settings_button())
 	var tabs := HBoxContainer.new()
 	tabs.name = "Tabs"
 	tabs.add_theme_constant_override("separation", 4)
@@ -1292,7 +1339,7 @@ func _refresh_car(state: Dictionary) -> void:
 		_car_action.text = GarageText.t("garage.car_rep") % int(state.get("rep_needed", 0))
 		_car_action.disabled = true
 	else:
-		_car_action.text = GarageText.t("garage.car_buy") % int(state.get("price", 0))
+		_car_action.text = GarageText.t("garage.car_buy") % RaceHUD.money(int(state.get("price", 0)))
 		_car_action.disabled = false  ## short cash: pressing it shows the message
 	# A disabled action (already selected, locked by rep) only repeats the status chip: hide it instead of a grey slab.
 	_car_action.visible = not _car_action.disabled
@@ -1356,11 +1403,25 @@ func _refresh_strip(state: Dictionary) -> void:
 		var thumb: Control = b.get_node_or_null("Thumb") as Control
 		if thumb != null:  # the thumbnail is the maker's livery: a car the player repainted shows its paint
 			thumb.modulate = _paint_tint(BrandPaint.for_car(id)) if GameState.has_chosen_paint(id) else Color.WHITE
-		var status: Array = _status(id, true)
+		var status: Array = _card_status(id)
 		var lab: Label = c["state"]
 		lab.text = str(status[0])
 		lab.add_theme_color_override("font_color", status[1] as Color)
+		var tick: Control = c["tick"]
+		tick.visible = bool(status[2])
+		tick.call("set_colour", status[1] as Color)
 	_show_current_card.call_deferred()
+
+
+## [text, colour, ticked] for a collection card: an owned car says "Sahip" in green, the selected car says "Seçili" in
+## pearl (and has the red frame); both carry a tick. Cars not owned fall through to the short _status. Real data only.
+func _card_status(id: String) -> Array:
+	if GameState.get_selected_car() == id:
+		return [I18n.t("garage.card_selected"), MSTheme.PEARL, true]
+	if GameState.has_car(id):
+		return [I18n.t("garage.card_owned"), MSTheme.GO, true]
+	var s: Array = _status(id, true)
+	return [s[0], s[1], false]
 
 
 ## [text, colour] for the chip (long: LOCKED with the rep needed) or a card (short: LOCKED). Real data only.

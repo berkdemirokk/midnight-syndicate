@@ -1,8 +1,10 @@
 class_name TouchControls
 extends CanvasLayer
-## On-screen controls for a PlayerDriver. Bottom-left: two steer zones right of the minimap, bottom-aligned with it.
-## Bottom-right: brake pedal left of the tachometer, nitro and drift stacked left of the pedal. Top centre: the pause
-## button and, under it, the camera button, beside the lap strip. Nothing sits over the standings plate or the lap clock.
+## On-screen controls for a PlayerDriver, in the two lower corners where the thumbs rest. Bottom-left: the two steer
+## zones side by side. Bottom-right: nitro (bottom corner) with drift above it, and the brake pedal left of them. The
+## middle of the frame belongs to the car: both groups stay in the free band beside the chase-framed car (car_half).
+## The minimap and the speed cluster sit on top of these groups (thumb_top). Top centre: the pause button and, under
+## it, the camera button, beside the lap strip. Nothing sits over the standings plate or the lap clock.
 ## Tilt steering draws no steer zones.
 signal pause_pressed
 
@@ -12,18 +14,25 @@ const ZONE_COUNT: int = 6
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 const PAUSE_SIDE_PX: float = 88.0  ## the pause button at 1080 px; on a phone the 44 pt target (MSTheme.button_h) is larger
 const PAUSE_GAP_PX: float = 16.0  ## between the lap strip and the pause button
-const IDLE_FILL_GAIN: float = 0.6  ## drawn alpha of a resting pad, times idle_color's
-const IDLE_HAIRLINE_ALPHA: float = 0.28
+const IDLE_FILL_GAIN: float = 0.85  ## drawn alpha of a resting pad, times idle_color's
+const IDLE_HAIRLINE_ALPHA: float = 0.42
 const IDLE_LABEL_GAIN: float = 0.75
-const CHIP_W_FRAC: float = 0.55  ## resting steer / brake chip, share of its zone
-const CHIP_H_FRAC: float = 0.34
-const CHIP_MAX_PX: Vector2 = Vector2(280.0, 120.0)
+const CHIP_W_FRAC: float = 0.7  ## resting steer / brake chip, share of its zone
+const CHIP_H_FRAC: float = 0.4
+const CHIP_MAX_PX: Vector2 = Vector2(300.0, 160.0)
+## Half the width of the chase-framed car, wing included, measured on the Bogaz chase frames (evidence/screens/hud_wave6):
+## 18.6 percent of the width at 19.5:9 (the camera frames the car larger there), 32 percent of the height at 16:9, 30 percent at 4:3.
+const CAR_HALF_W_FRAC: float = 0.19
+const CAR_HALF_H_FRAC: float = 0.31
+const DEFAULT_MARGIN_PX: float = 24.0
+const ZONE_HEIGHT_FRAC: float = 0.3
+const BUTTON_SIZE_FRAC: float = 0.14
 @export var force_visible: bool = false  ## show even when the device reports no touchscreen
-@export var margin_px: float = 24.0
-@export var steer_width_frac: float = 0.22  ## each steer zone, fraction of the usable width
-@export var pedal_width_frac: float = 0.2
-@export var zone_height_frac: float = 0.36  ## steer zones and pedal, fraction of the usable height
-@export var button_size_frac: float = 0.12  ## nitro and drift, fraction of the smaller usable side
+@export var margin_px: float = DEFAULT_MARGIN_PX
+@export var steer_width_frac: float = 0.17  ## each steer zone, fraction of the usable width (the free band beside the car caps it)
+@export var pedal_width_frac: float = 0.14
+@export var zone_height_frac: float = ZONE_HEIGHT_FRAC  ## steer zones and pedal, fraction of the usable height
+@export var button_size_frac: float = BUTTON_SIZE_FRAC  ## nitro and drift, fraction of the usable height
 @export var idle_color: Color = MSTheme.tint(MSTheme.GRAPHITE_2, 0.42)  ## translucent graphite
 @export var pressed_color: Color = MSTheme.tint(MSTheme.RED, 0.55)  ## racing red while held
 @export var label_color: Color = MSTheme.tint(MSTheme.PEARL, 0.9)
@@ -138,6 +147,28 @@ func _on_settings_changed(_section: String) -> void:
 	_on_viewport_resized()  # steering mode may have changed: tilt drops the pads
 
 
+## Top of the thumb zones in viewport pixels for a viewport vp: the minimap and the speed cluster of the HUD sit above it.
+static func thumb_top(vp: Vector2) -> float:
+	var usable: Rect2 = _usable_rect(vp)
+	var btn: float = _button_px(usable, BUTTON_SIZE_FRAC)
+	return usable.end.y - DEFAULT_MARGIN_PX - _zone_height(usable, ZONE_HEIGHT_FRAC, btn, DEFAULT_MARGIN_PX)
+
+
+## Half the width of the car at the default chase framing, in viewport pixels.
+static func car_half(usable: Rect2) -> float:
+	return maxf(usable.size.x * CAR_HALF_W_FRAC, usable.size.y * CAR_HALF_H_FRAC)
+
+
+## Nitro and drift square: 44 pt at least on a phone, bigger on a tall screen.
+static func _button_px(usable: Rect2, frac: float) -> float:
+	return maxf(usable.size.y * frac, MSTheme.button_h())
+
+
+## Height of the thumb zones: a share of the screen height, and never less than the nitro and drift stack.
+static func _zone_height(usable: Rect2, frac: float, btn: float, m: float) -> float:
+	return maxf(usable.size.y * frac, btn * 2.0 + m)
+
+
 func _layout(vp: Vector2) -> void:
 	if vp.x <= 0.0 or vp.y <= 0.0:
 		return
@@ -146,20 +177,22 @@ func _layout(vp: Vector2) -> void:
 	var uw: float = usable.size.x
 	var uh: float = usable.size.y
 	var k: float = RaceHUD.hud_scale()
-	# HUD gauge boxes in viewport pixels, from the RaceHUD offsets (they scale with the HUD frame).
-	var mm_w: float = (RaceHUD.MM_PAD * 2.0 + RaceHUD.MM_R * 2.0) * k  ## minimap, bottom left, a square
-	var tach_w: float = (RaceHUD.TACH_OFF_X + RaceHUD.TACH_PLATE_R) * k  ## tachometer plate, bottom right, from the right edge
-	var zone_h: float = uh * zone_height_frac
-	var pedal_w: float = uw * pedal_width_frac
-	var btn: float = minf(uw, uh) * button_size_frac
-	var brake := Rect2(usable.end.x - tach_w - m - pedal_w, usable.end.y - m - zone_h, pedal_w, zone_h)
-	# Nitro and drift stack left of the pedal, bottom-aligned with it.
-	var nitro := Rect2(brake.position.x - m - btn, brake.end.y - btn, btn, btn)
+	var min_px: float = MSTheme.button_h()
+	# The free band beside the car at the default chase framing: both thumb groups live inside it, never over the car.
+	var band: float = maxf(uw * 0.5 - car_half(usable) - m * 2.0, min_px * 2.0 + m)
+	var btn: float = minf(_button_px(usable, button_size_frac), maxf((band - m) * 0.5, min_px))
+	var zone_h: float = _zone_height(usable, zone_height_frac, btn, m)
+	var bottom: float = usable.end.y - m
+	var steer_y: float = bottom - zone_h
+	# Left thumb: the two steer pads side by side in the bottom-left corner.
+	var steer_band: float = minf(band, uw * steer_width_frac * 2.0 + m)
+	var steer_w: float = maxf((steer_band - m) * 0.5, 0.0)
+	var steer_x: float = usable.position.x + m
+	# Right thumb: nitro in the bottom-right corner, drift above it, the brake pedal left of the pair.
+	var nitro := Rect2(usable.end.x - m - btn, bottom - btn, btn, btn)
 	var drift := Rect2(nitro.position.x, nitro.position.y - m - btn, btn, btn)
-	# Steer pads right of the minimap, bottom-aligned with it; the width shrinks so they never reach the nitro stack.
-	var steer_x: float = usable.position.x + m + mm_w + m
-	var steer_w: float = maxf(0.0, minf(uw * steer_width_frac, (nitro.position.x - m - steer_x - m) * 0.5))
-	var steer_y: float = usable.end.y - m - zone_h
+	var pedal_w: float = maxf(minf(uw * pedal_width_frac, band - btn - m), min_px)
+	var brake := Rect2(nitro.position.x - m - pedal_w, steer_y, pedal_w, zone_h)
 	_rects[Zone.NONE] = Rect2()
 	_rects[Zone.STEER_LEFT] = Rect2(steer_x, steer_y, steer_w, zone_h)
 	_rects[Zone.STEER_RIGHT] = Rect2(steer_x + steer_w + m, steer_y, steer_w, zone_h)
@@ -181,7 +214,7 @@ func _layout(vp: Vector2) -> void:
 
 
 ## The display safe area in viewport pixels; the whole pad when the platform reports none.
-func _usable_rect(vp: Vector2) -> Rect2:
+static func _usable_rect(vp: Vector2) -> Rect2:
 	var screen: Vector2 = Vector2(DisplayServer.screen_get_size())
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
 	if screen.x <= 0.0 or screen.y <= 0.0 or safe.size.x <= 0 or safe.size.y <= 0:
@@ -240,8 +273,9 @@ func _on_pad_draw() -> void:
 		var fill: Color = pressed_color if held else Color(idle_color, idle_color.a * IDLE_FILL_GAIN)
 		_pad.draw_rect(shape, fill)
 		_pad.draw_rect(shape, MSTheme.RED if held else MSTheme.tint(MSTheme.TITANIUM, IDLE_HAIRLINE_ALPHA), false, 2.0)  # titanium hairline
-		var label_pos := Vector2(shape.position.x, shape.position.y + shape.size.y * 0.5 + label_size * 0.35)
-		_pad.draw_string(font, label_pos, _label(z), HORIZONTAL_ALIGNMENT_CENTER, shape.size.x, label_size, label_color if held else Color(label_color, label_color.a * IDLE_LABEL_GAIN))
+		var px: int = label_size * 2 if z == Zone.STEER_LEFT or z == Zone.STEER_RIGHT else label_size  # the < and > arrows are thin glyphs: they read at twice the word size
+		var label_pos := Vector2(shape.position.x, shape.position.y + shape.size.y * 0.5 + float(px) * 0.35)
+		_pad.draw_string(font, label_pos, _label(z), HORIZONTAL_ALIGNMENT_CENTER, shape.size.x, px, label_color if held else Color(label_color, label_color.a * IDLE_LABEL_GAIN))
 
 
 ## The resting look of a big zone: a chip centred on its bottom edge.

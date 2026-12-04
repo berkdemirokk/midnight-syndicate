@@ -1,6 +1,6 @@
 extends Control
 ## STREET EMPIRE line icons drawn in code (no icon font, no image files): crisp at any size, tinted by `colour`.
-## kinds: speed, accel, grip, nitro, brush, rim, upgrade, flag, wallet, check, slashes, back.
+## kinds: speed, accel, grip, nitro, brush, rim, upgrade, flag, wallet, gear, check, slashes, back.
 ## preload("res://ui/theme/ui_icon.gd").new("speed", 28.0, MSTheme.TITANIUM)
 
 var kind: String = "speed"
@@ -77,6 +77,13 @@ func _draw() -> void:
 			draw_rect(Rect2(s * 0.08, s * 0.25, s * 0.84, s * 0.6), colour, false, w)
 			draw_line(Vector2(s * 0.16, s * 0.25), Vector2(s * 0.7, s * 0.1), colour, w, true)
 			draw_rect(Rect2(s * 0.6, s * 0.45, s * 0.32, s * 0.2), colour, false, w)
+		"gear":
+			for i: int in 8:
+				var a: float = TAU * float(i) / 8.0
+				var dir := Vector2(cos(a), sin(a))
+				draw_line(c + dir * s * 0.31, c + dir * s * 0.46, colour, w * 1.5, true)
+			draw_arc(c, s * 0.31, 0.0, TAU, 32, colour, w, true)
+			draw_arc(c, s * 0.13, 0.0, TAU, 16, colour, w, true)
 		"check":
 			draw_polyline(PackedVector2Array([Vector2(s * 0.14, s * 0.52), Vector2(s * 0.4, s * 0.78), Vector2(s * 0.88, s * 0.22)]), colour, w * 1.4, true)
 		"back":
