@@ -1,4 +1,4 @@
-﻿# Progress
+# Progress
 
 ## Session 2026-12-04 (afternoon): premium slice, wave 1. Branch `prod/premium-slice`
 Starts from `84684586` (the five fx/r4 merges on fx/pr14-gpu; that commit was local only and is now pushed as
@@ -21,7 +21,7 @@ Starts from `84684586` (the five fx/r4 merges on fx/pr14-gpu; that commit was lo
   owner decision.
 - Wave 2 running: `wave/physics-turnin` (turn-in overshoot) and `wave/art-hero-car` (hero car look, GPU).
 
-## Session 1 â€” 2026-11-24
+## Session 1 — 2026-11-24
 Branch `feature/vertical-slice` (local only; no remote yet).
 
 ### Done, with evidence
@@ -71,7 +71,7 @@ c0c065d (see `git log`).
   not passed for commercial quality.
 - Commits up to 53a5fad.
 
-### Session 2 â€” 2026-11-25 (gate rounds 5-6)
+### Session 2 — 2026-11-25 (gate rounds 5-6)
 - Pack AI: track-frame car avoidance; lead fix of a recovery deadlock (one car stuck 110 times,
   race never finished). Canonical race tests strict; nitro/grid sweep checks for stuck loops
   (pack contacts are chaotic in Jolt; see docs/design/AI_AND_RACE.md).
@@ -81,7 +81,7 @@ c0c065d (see `git log`).
 - Gate round 6: lead average 6.5, independent 5.75 / 5.9. Not passed. 138 tests pass.
 - Commits up to ddce0ba.
 
-### Session 2, later â€” 2026-11-25 (gate rounds 7-9)
+### Session 2, later — 2026-11-25 (gate rounds 7-9)
 - Round 7: race replay with trackside cameras, grid intro, rooftops. Round 8: Arden Civic traffic
   sedan (7 materials, 7000/2500/800 tris) parked along the lap, 115 street dressing props.
 - Textures: mipmaps and VRAM compression on every 3D texture, anisotropic road.
@@ -96,7 +96,7 @@ c0c065d (see `git log`).
   (shelter, road-height ripples, depth falloff, speed slant). Gate: lead 6.4, art 5.75, tech 5.6.
   149 tests pass. High race views at 501 draws (budget 500), Low 276 (250): budgets next.
 
-## Session 3 â€” 2026-11-25/26 (product pass)
+## Session 3 — 2026-11-25/26 (product pass)
 Parallel agents in isolated worktrees, each reviewed independently, merged by the lead.
 - Budgets: per-category draw breakdown, HUD/results batching, mirror diet, LOD tuning. All
   race and preset views on City 01 within budget (High race 377-430 draws / <=435k primitives,
@@ -115,7 +115,7 @@ Parallel agents in isolated worktrees, each reviewed independently, merged by th
 - Captures and tests are silent and off-screen. 199+ tests pass.
 - Commits up to 6037fd2 (see git log).
 
-## Session 4 â€” 2026-11-26 (Ortakoy graphics rescue)
+## Session 4 — 2026-11-26 (Ortakoy graphics rescue)
 Short status lives in `evidence/PROGRESS.md` (rescue package format); this is the session record.
 - Scope narrowed by the owner to ONE scene: the Ortakoy coast on `istanbul_bogaz`. Benchmark scenario
   `ortakoy_benchmark` (day, dusk, night; hero, car34, street, mosque, gameplay). All shots are harness captures.
@@ -134,7 +134,7 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
   iPhone test, signed Windows exe. No push since c191d50 (rescue package rule); main untouched.
 - Commits: 305e457 .. f284ce7 on feature/vertical-slice (see git log).
 
-## Session 5 â€” night of 2026-11-26 (licensed environment, playable by morning)
+## Session 5 — night of 2026-11-26 (licensed environment, playable by morning)
 - Overnight workflow, four Haiku builders in isolated worktrees, each followed by an independent Haiku review and one fix
   pass. None of the four reviews approved its part as final; the lead merged them, looked at the day, dusk and night
   captures and fixed what was visibly broken.
@@ -159,7 +159,7 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
   (secrets missing), iPhone test, signed Windows exe. No push since c191d50; main untouched.
 - Commits: e76c935, 4a77537, 64a14bb, 2159371, 60cab60, bdf3c11, 9630600, 4e20f33, 286467f, 8041f78 and the evidence commit after it.
 
-## Session 6 â€” night of 2026-11-26 to 27 (photo-texture pipeline)
+## Session 6 — night of 2026-11-26 to 27 (photo-texture pipeline)
 - Method change that finally moved the look: straight-on pictures made with ChatGPT image generation (owner's Plus
   account, text prompts only, no reference image, no text or logos) are mapped on very simple geometry, and the night
   picture of the same thing is the glow map. Notes for sessions: `docs/art/PHOTO_TEXTURE_PIPELINE.md`. Records:
@@ -176,7 +176,7 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
   no iOS build (secrets missing), no push since c191d50, main untouched. The owner's target pictures are AI concepts with
   real-brand cars; the game is closer to them but is not that image.
 
-## Session 6b â€” 2026-11-27 morning (reflections, relief, cars, first TestFlight upload)
+## Session 6b — 2026-11-27 morning (reflections, relief, cars, first TestFlight upload)
 - Paint: second pass on the car paint mirrors a street panorama (`car_reflection.gdshader`, night 0.55 / sunset 0.3 /
   day 0.16). Facades and mosque walls: normal maps derived from the pictures (`build_relief.py`).
 - Cars (Haiku sessions, merged): area-weighted paint normals on LOD0 with panel gaps kept sharp, textured tail lights.
@@ -191,8 +191,8 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
   main untouched. Six merged session worktrees still on disk.
 - Commits: bf70f98, 110c71e, 2acf183, b72fb63, 055bd6b, 78a2f75, 6571a6d, 673526c, 8c8d888, c6562f2, 0b4a523, 0428c35.
 
-## Session 7 â€” 2026-11-27 afternoon (why the cars looked cheap, and the fix)
-- Owner: "Ã§ok dandik hala arabalar", "sadece fable 5.2 kullan", "kalite acil artsÄ±n". Work done by the lead (Fable) alone;
+## Session 7 — 2026-11-27 afternoon (why the cars looked cheap, and the fix)
+- Owner: "çok dandik hala arabalar", "sadece fable 5.2 kullan", "kalite acil artsın". Work done by the lead (Fable) alone;
   two review workflows with Fable agents. No Haiku sessions.
 - Root cause found: a licensed source model has about 60 materials; `prepare_vehicle.py` merged them into the 14 engine
   materials as flat colours (white lamp discs, grey grille boxes, one-grey cabins, flat rims). The triangle count was never
@@ -225,10 +225,10 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
   tail-light atlas, so Godot extracts it 18 times (55 MB of PNG beside the GLBs, untracked, and as many textures in
   the pack); one shared texture set by `car_materials.gd` would do. No baked GI. The TestFlight build (ios-release-1,
   commit 0428c35) has none of today's work. Never run on an iPhone by the lead: the owner said "Denedim" and has not
-  reported what they saw. The owner's target (their concept pictures, "Need for Speed'i geÃ§ebilmemiz lazÄ±m") is not reached.
+  reported what they saw. The owner's target (their concept pictures, "Need for Speed'i geçebilmemiz lazım") is not reached.
 - Commits: 83b14f3, f83a96f, b57967c, 1b260e8, 3e25639 and the commit that carries this entry.
 
-## Session 8 â€” 2026-11-27 evening (the last five project-made cars replaced)
+## Session 8 — 2026-11-27 evening (the last five project-made cars replaced)
 - Owner's yes ("tamam yap") to download five models: "Track Day Coupe", "Drift Sedan", "Rally Hatchback",
   "Supercharged Street Machine", "Electric Super GT" (vinish.dev, CC BY 4.0, 18.6 MB in all, no login). They replace
   the project-made models of Noctra Sable R, Velmar Strix S, Noctra Vela, Arden Bruiser and Kestrel GT in place: same
@@ -247,7 +247,7 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
   and Neon Wharf, day and night, High) re-taken. Not re-taken in that session: the other 39 tod_tracks shots (every
   Bosphorus one, every Low and Medium one) and race_bogaz / race_maslak / race_city / race_replay / race_kestrel,
   which still showed the replaced models. Manifest 655 records, 0 failing. (Sentence corrected after the review.)
-- Owner's new bar the same evening: "Asphalt 4.7 almÄ±ÅŸ App Store'da, hedef onu geÃ§mek" and the Asphalt Ferrari key
+- Owner's new bar the same evening: "Asphalt 4.7 almış App Store'da, hedef onu geçmek" and the Asphalt Ferrari key
   art as the quality reference. Said plainly to the owner: out-producing those studios is not possible here; the
   plan in ROADMAP.md goes for the rating instead. The ChatGPT work chat was deleted at the owner's request.
 - Not done: traffic cars (two sedans, the Arden Civic) are still project-made. The Kestrel GT model is an electric car
@@ -260,7 +260,7 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
    waterfront light. 2. M2 game loop: career, audio (needs CC0 download approval), onboarding.
 3. Owner decisions: export templates (Windows .exe), macOS/Xcode access for iOS.
 
-## Session 9 â€” night of 2026-11-27 to 28 (overnight release candidate)
+## Session 9 — night of 2026-11-27 to 28 (overnight release candidate)
 - Owner briefs: graphics first, then the overnight studio brief (docs/status/OVERNIGHT_MASTER.md) and the full-game override.
   Lead Opus 5.5; workers Haiku 5.5 in their own worktrees; every package reviewed by a Haiku reviewer and an Opus lead
   reviewer before the lead merged it. Branch `release/rc-2026-11-28`, draft PR https://github.com/berkdemirokk/midnight-syndicate/pull/9.
@@ -301,7 +301,7 @@ Short status lives in `evidence/PROGRESS.md` (rescue package format); this is th
 - CI iOS compile check: OPEN, no run id (build-ios.yml runs on `ios-check-*` tags only; the worker did not push).
 - Lead review (Opus): key `shader_baker/enabled` found 4x in Godot_v4.7.2-stable_win64.exe. Local headless `--export-release "iOS"` with a dummy team id (as CI's sed does) finished with warnings only (`.ipa` needs macOS; pre-existing boot_splash warning), no Shader Baker error, so the CI headless export is not broken by the key; the bake itself is likely skipped headless. Full suite 572 tests, 0 failed, exit 0. Preset edit approved by the lead.
 
-## Session 11 â€” 2026-11-29 (overnight gap closing)
+## Session 11 — 2026-11-29 (overnight gap closing)
 
 What really changed (branch release/rc-2026-11-28):
 - Noctra Tayfun / Cyclon left the catalog (silhouette too close to a famous rear-engine sports car). Noctra Sable R is the
@@ -324,7 +324,7 @@ re-tested; flow test and audio/screenshots checked by the lead.
 Still open (owner): 30-car target (needs Sketchfab CC BY downloads), internet multiplayer account, iPhone session,
 listening test, bundle id / team id, OGG decoder for the siren level check, known exit-time leak of the menu music.
 
-## Session 10 â€” 2026-11-28 (quality rescue, research sprint, production sprint)
+## Session 10 — 2026-11-28 (quality rescue, research sprint, production sprint)
 
 Owner rejected the RC quality. Director Opus 5.5, Haiku 5.5 workers in sparse worktrees, Haiku review + Opus gate per package.
 Branch release/rc-2026-11-28, head after this session in git log (pushed). Dev PC numbers only (RTX 5060 Ti).
@@ -358,8 +358,8 @@ measurement; nobody listened to the audio; no human playtest; Noctra Tayfun/Cycl
 rear-engine sports car (owner to judge brand risk); quality is clearly better but not proven equal to NFS/Asphalt.
 
 
-## Session 10-UI â€” 2026-11-28 (STREET EMPIRE brand and UI overhaul, parallel UI studio session)
-- Owner brief: rename the product to **STREET EMPIRE â€” RULE THE CITY** and redesign every player-facing screen.
+## Session 10-UI — 2026-11-28 (STREET EMPIRE brand and UI overhaul, parallel UI studio session)
+- Owner brief: rename the product to **STREET EMPIRE — RULE THE CITY** and redesign every player-facing screen.
   Branch `feature/street-empire-ui-overhaul` (own worktree), draft PR https://github.com/berkdemirokk/midnight-syndicate/pull/10.
   Lead Opus 5.5; Haiku workers (HUD, garage, career, remaining screens) with lead review rounds and one independent
   Haiku code review (findings fixed). UI only: no physics, AI, race, network, world or save changes.
@@ -383,7 +383,7 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
   release's new hiding-spot step (gameplay, not UI); never run on an iPhone.
 - Commits: f231cb2, 3c5d95d, 1cab86f, 206d45e, bc0c684 and the commit that carries this entry.
 
-## Session 12 â€” 2026-11-29 (STREET EMPIRE integrated into the RC)
+## Session 12 — 2026-11-29 (STREET EMPIRE integrated into the RC)
 - Merged `feature/street-empire-ui-overhaul` (draft PR #10) into `release/rc-2026-11-28` without conflicts; the branch
   already carried session 11.
 - Lead-owned rename: `config/name="Street Empire"`, graphite boot splash, Windows/iOS export file names and Windows
@@ -407,7 +407,7 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
 - Open: `game/assets/world/garage/garage_room.glb` is unused and still has a "SYNDICATE GARAGE" sign (deletion needs
   the owner); district control, player level not in the game; never run on an iPhone.
 
-## Session 13 â€” 2026-11-29 (gap audit and fixes)
+## Session 13 — 2026-11-29 (gap audit and fixes)
 - Gap audit workflow: 6 lenses (player walkthrough, promised features, content, release, bugs, visual quality), each
   finding adversarially verified, plus a completeness critic: 83 verified gaps (3 blockers, about 30 major).
 - Fix wave 1 (8 disjoint Haiku packages, each independently reviewed; first attempt lost to a brief that ended a
@@ -441,7 +441,7 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
 - Open: tyre smoke look, night bridge tower, drift-exit parity (WP-A3 not accepted), kit vertex AO, sign merge,
   camera A/B/C pick (owner), App Store name (owner), iPhone session, listening test, English screenshot set.
 
-## Session 14 â€” 2026-11-29 (final code wave, quality push, App Store Connect)
+## Session 14 — 2026-11-29 (final code wave, quality push, App Store Connect)
 - Traffic-aware AI: rivals, the autopilot and pursuit police sense ambient traffic (follow, pass, reset spots);
   wharf_sprint back to street+muscle; a car held behind a car that never moves recovers after 6 s.
 - Replay: FREE RACE (track/time/direction/rivals, 25 % payout, no stars or career record) and 15 one-time GOALS with
@@ -466,7 +466,7 @@ rear-engine sports car (owner to judge brand risk); quality is clearly better bu
 - Open: night bridge tower look, camera feel in motion, owner listening test, iPhone session, Team ID and build
   upload, privacy/support pages, App Store name trademark check, Chinese localization removal.
 
-## Session 15 â€” 2026-11-29 (parallel session, final completion order: factory front end, first premium car, studio light, city domination)
+## Session 15 — 2026-11-29 (parallel session, final completion order: factory front end, first premium car, studio light, city domination)
 Branch `claude/street-empire-final-completion-2cf624` from release/rc-2026-11-28 (c305ec7d). Fable 5.2 only (lead and two
 worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing here is an iPhone number.
 - Asset search: the owner's reference "TYPE 4 - Concept Car" is CC0 but BlendSwap needs a signed-in account (BLOCKERS
@@ -522,7 +522,7 @@ worktree workers), owner instruction. Dev PC numbers only (RTX 5060 Ti); nothing
   project, pack, PrivacyInfo; no .ipa). The 674/0 and fffadc14 package lines above are the pre-merge state.
   Gate frames re-captured on the merged tree: `evidence/screens/quality_gate/`, `ortakoy_benchmark/*_kestrel_apex.png`.
 
-## Session 16 â€” 2026-11-29 (Sketchfab concept cars, spec sheet, launch balance)
+## Session 16 — 2026-11-29 (Sketchfab concept cars, spec sheet, launch balance)
 Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, improve the current ones too (names, specs)".
 - Sketchfab (owner's Chrome session): seven Unity Fan concept cars downloaded as GLB. The author's page text says
   "public domain (CC0) ... No attribution required"; Sketchfab's label is "Free Standard". Evidence:
@@ -544,7 +544,7 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
 - Economy: reward table 7840/4704/2352/784 -> 8800/5280/2640/880 for 27 cars (ratio about 1.80, band 1.5-2.0); the
   tests that pin reward amounts were updated to the new table.
 - Later the same session ("close all the gaps"): fleet 30. Three realistic unbranded CC BY 4.0 cars from Sketchfab:
-  Bosfor Vali ("Generic Sedan Car", MMC Works), Kestrel Lynx ("Generic Sport CoupÃ© Car", MMC Works), Noctra Regent
+  Bosfor Vali ("Generic Sedan Car", MMC Works), Kestrel Lynx ("Generic Sport Coupé Car", MMC Works), Noctra Regent
   ("Gourami - Luxury Saloon", Fishboe; its showroom set, logo meshes and plates removed). Evidence:
   `assets_src/third_party/sketchfab_ccby/LICENSE_EVIDENCE.md`; credits in the game. Kestrel Revenant 100000; economy
   ratio 1.95 with 30 cars (band 1.5-2.0, near the top). Added floor pan is black and shorter; exhaust tips sit under
@@ -584,7 +584,7 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
   defence and Galata races or of the new cars' handling; nobody listened to the audio; never run on an iPhone;
   the release tag, TestFlight and App Store steps are the owner's.
 
-## Session 17 â€” 2026-11-30 (owner: "close everything"; lead Opus 5.5, Haiku workers from today)
+## Session 17 — 2026-11-30 (owner: "close everything"; lead Opus 5.5, Haiku workers from today)
 - Internet play without accounts (merged e6a11486): UPnP hosting with an 18-character invite code, manual port path
   when UPnP fails, snapshot buffering (150 ms / 40 ms jitter / 5 % loss: 29 jumps -> 0), two online-start fixes.
   The real UPnP attempt on the dev PC's network failed (`no_gateway`); no cross-network race was run. Experimental flag kept.
@@ -618,7 +618,7 @@ Same branch. Owner: Sketchfab is signed in in Chrome; "no nonsense models, impro
 
 - Follow-up (brake points + boss pace): brake points planned from the real braking distance (`_planned_speed`), cornering brake cut off when over speed; maslak_master 8/4 -> 0/0 and 2/1. Championship-tier rival skills lowered below the 0.97 bot, boss-event rubber band 8 %% -> 3 %% (the boss pace followed the rubber band, not its skill): bot with the top car wins istanbul_championship at skill 0.97. Full suite `== 744 tests, 0 failed ==`.
 
-## Session 18 â€” 2026-11-30 (vehicle brand identity + AAA quality overhaul; lead Opus 5.5, Haiku workers)
+## Session 18 — 2026-11-30 (vehicle brand identity + AAA quality overhaul; lead Opus 5.5, Haiku workers)
 Quality gate: 72/100, first gate (80) FAIL. Per-row evidence in QUALITY_GATE_REPORT.md; status per item in MASTER_CHECKLIST.md.
 
 ### Done, with evidence
@@ -722,7 +722,7 @@ Directive: "STREET EMPIRE - FINAL AAA DELIVERY SPRINT" (replaces the earlier sto
 ## Session 20 - overnight final sprint, closing summary (2026-12-01)
 Lead Opus 5.5, Sonnet lane workers, every lane built, reviewed by an independent agent, then fixed. Desktop numbers only (RTX 5060 Ti); iPhone NOT RUN.
 - Round 3 (merged 3230e15e): native 1080p reel with the player leading, EN `51%`, city map and garage layout, Galata skyline tower and tram, Bogaz bridge lights, far mosque, day grade without clipped walls, softer night mirror, perf diagnosis (user:// error only with APPDATA unset; same-commit cold compiles 225 to 100, -56 %).
-- Owner report "o kÄ±rÄ±k hep var oynanÄ±ÅŸta": the rain-on-lens drops bent kerbs and cobbles; removed from races (750ff88f). Kerb geometry sweep of 4 tracks found no folds (63237aa4, `test_kerb_geometry`).
+- Owner report "o kırık hep var oynanışta": the rain-on-lens drops bent kerbs and cobbles; removed from races (750ff88f). Kerb geometry sweep of 4 tracks found no folds (63237aa4, `test_kerb_geometry`).
 - Round 4 (merged 3dfbed50): Maslak/City sunset golden hour, City night Low patch gone, night sky less violet, garage sill sawtooth (probe box projection off), 132 px garage camera tabs, Galata start traced (no crash).
 - R5 (merged d4020e71): Ortakoy hillside houses grounded, magenta tree-card streak removed, store frame 01 re-shot.
 - Career bot, fresh profile: a7076e96 52 races 0 blocked 0 stuck 0 teleports; 3dfbed50 65 races, 4 districts, 0 blocked, 2 stuck, 0 teleports, 0 errors (`evidence/playthrough/career_bot_head.json`).
@@ -786,7 +786,7 @@ Base: RC `claude/street-empire-final-completion-2cf624` @ 631bc124. Linux cloud 
   untouched, EventCatalog.find falls back to city events), Barcelona `in_development` (debug-build play, never sold), Tokyo/Dubai/Paris/
   Monaco/Milano `coming_soon`. City selection in the save (old saves open on Istanbul, no version bump). City sku `city_barcelona` offered
   only once the city is `available`; restore always recognised; grant refused without a transaction id.
-- City screen `ui/menus/city_select` (STREET EMPIRE â€” RULE THE WORLD), CITIES on the main menu (phone: Records row moves to the profile panel).
+- City screen `ui/menus/city_select` (STREET EMPIRE — RULE THE WORLD), CITIES on the main menu (phone: Records row moves to the profile panel).
 - Barcelona: four playable tracks built in the cloud with the shared pipeline (configs from `assets_src/world/tracks/barcelona_common.py`):
   Eixample 1.41 km, Montjuic 1.35 km, Garraf 1.64 km (sea outside), Sitges 1.49 km (seafront); Barcelona architecture kit
   (`assets_src/world/kit_barcelona`, 9 buildings, 6 props, deterministic 13 s CPU build); 12 city events in en/tr/es/ca. docs/design/BARCELONA.md.
@@ -800,7 +800,7 @@ Base: RC `claude/street-empire-final-completion-2cf624` @ 631bc124. Linux cloud 
 - Commits: a522f9b4, a5d619bb, 0e95e57e, a7bcf7da, 4bf759b9, 0df27b83, 9db98d0b, 443ed388, ffaa7cac, f8c34a14, 2a7ff85d, 9a333d6c.
 
 
-## Yildirim fix stage 2 â€” 2026-12-01 (branch agent/expansion-yildirim, not merged)
+## Yildirim fix stage 2 — 2026-12-01 (branch agent/expansion-yildirim, not merged)
 - Signs: LOD1 text is the flat glyphs (no lit bar across the letters), board drawn in one band (`_keep`, no dithered hole that showed the front text mirrored), blade arms moved off the back-face text. Checked in new gate shots `sign_blade_front/back`, `sign_box_14m`.
 - Impostors: painted facade atlases from the kit parameters (`assets_src/world/kit_istanbul_modular/impostor_facade.py`), 1024 px, mipmapped.
 - Budget (Yildirim-only CityBuilder exports, other tracks unchanged): ground mesh in 150 m cells; Low LOD0 10 m, LOD1 35 m, flat sign letters, back-row impostors per 300 m.
@@ -1108,8 +1108,8 @@ with --phone):
   golden_match.gd keeps the 5beffe7b pose. (Camera3D.unproject_position read the last drawn transform, so the solve
   projects itself.)
 - garage_premium "other car" is arden_bruiser (Sledge, muscle): Tenko R shares the Vampa's mid-engine silhouette.
-- Race HUD: the lap plate reads TUR 1/2, clock, "YARIÅ % 6" / "RACE 6%" (drift: "SÃœRE"); "EN Ä°YÄ° TUR 0:52.31" appears
-  after the first lap instead of "EN Ä°YÄ° --:--.--" (rendered as "-:-.-"). Race plates 0.84 alpha (were 0.74), racing-red
+- Race HUD: the lap plate reads TUR 1/2, clock, "YARIŞ % 6" / "RACE 6%" (drift: "SÜRE"); "EN İYİ TUR 0:52.31" appears
+  after the first lap instead of "EN İYİ --:--.--" (rendered as "-:-.-"). Race plates 0.84 alpha (were 0.74), racing-red
   edge on the lap plate. Touch: the camera button sits under pause (beside it, it ran 30 px into the lap plate at
   19.5:9); tod_tracks --phone adds the touch pads (autopilot races build none), so phone race frames show them.
 - Not done: the best-lap row is not in a frame (the chase shot is 10 s after GO); Low preset race HUD and 16:9 phone race
