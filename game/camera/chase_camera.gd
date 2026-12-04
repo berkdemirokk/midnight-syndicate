@@ -19,13 +19,15 @@ const NITRO_PUNCH_S: float = 0.18  ## time constant of the nitro ignition FOV pu
 const LAUNCH_RISE_S: float = 0.07  ## launch push: fast time constant (the lunge builds in about a tenth of a second)
 const LAUNCH_FALL_S: float = 0.45  ## slow time constant (it settles in about two seconds)
 const MAX_HFOV_DEG: float = 125.0  ## horizontal FOV ceiling, whatever the aspect
-## Chase presets {rest distance m, top-speed distance m, height m, look height m}: A is the old rig, B and C sit closer.
+const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider screens keep its horizontal view
+## Chase presets {rest distance m, top-speed distance m, height m, look height m, look-ahead m, vertical FOV at rest and at top speed (deg, at 16:9)}:
+## A is the old rig, B is the owner pick (a long lens and a close camera: the car fills about 55-62 % of the frame width at cruise), C sits closer still.
 ## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C after the harness "--".
 const CAMERA_PRESET: String = "B"
 const PRESETS: Dictionary = {
-	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85},
-	"B": {"rest": 4.0, "top": 4.5, "height": 1.15, "look_h": 0.45},
-	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35},
+	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
+	"B": {"rest": 4.35, "top": 4.45, "height": 1.25, "look_h": -0.1, "ahead": 6.0, "fov_rest": 31.0, "fov_top": 39.0},
+	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
@@ -41,6 +43,7 @@ const LANDING_DIP_S: float = 0.3
 @export var height_m: float = 1.18
 @export var look_ahead_m: float = 9.0
 @export var look_height_m: float = 0.45
+@export var wide_look_drop_m: float = 1.4  ## look point lowered by this x (1 - 16:9 / aspect) on a wider screen: its shorter view would crop the tail lamps
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
 @export var offset_smooth_s: float = 0.2  ## critically damped smoothing time of the offsets
@@ -73,7 +76,7 @@ const LANDING_DIP_S: float = 0.3
 @export var nitro_fov_kick: float = 5.5
 @export var nitro_kick_rate: float = 9.0  ## 1/s
 @export var fov_rate: float = 3.0  ## 1/s
-@export var max_hfov_gain_deg: float = 14.0  ## horizontal FOV allowed above the rest lens, so wide phones keep their edges
+@export var max_hfov_gain_deg: float = 20.0  ## horizontal FOV allowed above the rest lens (nitro and speed together)
 @export var nitro_punch_deg: float = 3.0  ## FOV spike on nitro ignition, gone in about half a second
 @export_group("Launch")
 @export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
@@ -159,6 +162,9 @@ func apply_preset(id: String) -> void:
 	distance_top_m = p["top"]
 	height_m = p["height"]
 	look_height_m = p["look_h"]
+	look_ahead_m = p["ahead"]
+	fov_rest = p["fov_rest"]
+	fov_top = p["fov_top"]
 
 
 func _preset_id() -> String:
@@ -275,7 +281,7 @@ func snap() -> void:
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
 	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
-	fov = minf(_fov_now, fov_cap_deg())
+	fov = _screen_fov(_fov_now)
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
 
@@ -322,7 +328,7 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	global_position = _intro_from_pos.lerp(_chase_pos(xf, _dir, _off), w)
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()
-	fov = minf(lerpf(intro_fov_deg, _fov_now, w), fov_cap_deg())
+	fov = _screen_fov(lerpf(intro_fov_deg, _fov_now, w))
 	if _intro_t >= _intro_s:
 		_intro_t = -1.0
 
@@ -338,11 +344,35 @@ func compute_base_fov() -> float:
 
 ## Vertical FOV cap: horizontal FOV may grow at most max_hfov_gain_deg past the rest lens.
 func fov_cap_deg() -> float:
-	var sz: Vector2 = get_viewport().get_visible_rect().size
-	var asp: float = sz.x / maxf(sz.y, 1.0)
+	return _wide_fov(_fov_cap_ref_deg())
+
+
+## The cap in lens terms (vertical FOV at 16:9, or at the narrower screen's own aspect).
+func _fov_cap_ref_deg() -> float:
+	var asp: float = minf(_view_aspect(), REF_ASPECT)
 	var rest_h: float = 2.0 * atan(tan(deg_to_rad(fov_rest) * 0.5) * asp)
 	var cap_h: float = minf(rest_h + deg_to_rad(max_hfov_gain_deg), deg_to_rad(MAX_HFOV_DEG))
 	return rad_to_deg(2.0 * atan(tan(cap_h * 0.5) / asp))
+
+
+func _view_aspect() -> float:
+	var sz: Vector2 = get_viewport().get_visible_rect().size
+	return sz.x / maxf(sz.y, 1.0)
+
+
+## Vertical FOV for a lens given at 16:9: on a wider screen (a phone) it is narrowed so the horizontal view stays the same,
+## and the car keeps its share of the frame width. Narrower screens keep the vertical FOV.
+func _wide_fov(lens_deg: float) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(lens_deg) * 0.5) * _wide_k()))
+
+
+## 1 at 16:9 and narrower, 16:9 over the aspect on a wider screen: how much shorter the vertical view gets.
+func _wide_k() -> float:
+	return minf(REF_ASPECT / maxf(_view_aspect(), MIN_DIV), 1.0)
+
+
+func _screen_fov(lens_deg: float) -> float:
+	return _wide_fov(minf(lens_deg, _fov_cap_ref_deg()))
 
 
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
@@ -499,7 +529,8 @@ func _look_point(xf: Transform3D) -> Vector3:
 		Mode.ORBIT:
 			return xf.origin + Vector3.UP * orbit_look_height_m
 	var right: Vector3 = _dir.cross(Vector3.UP)
-	return xf.origin + _dir * look_ahead_m + Vector3.UP * look_height_m + right * (look_side * look_inside_m)
+	var aim_m: float = look_height_m - wide_look_drop_m * (1.0 - _wide_k())
+	return xf.origin + _dir * look_ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
 
 
 func _orbit_pos(xf: Transform3D) -> Vector3:
@@ -518,7 +549,7 @@ func _update_lens(delta: float) -> void:
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
 	impact_punch *= exp(-delta / NITRO_PUNCH_S)
-	fov = minf(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain(), fov_cap_deg())
+	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.
