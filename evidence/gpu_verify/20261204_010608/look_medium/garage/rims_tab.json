@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "rims_tab",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 233,
+    "draw_calls_min": 233,
+    "driver": "vulkan",
+    "fps": 695.144,
+    "frame_ms_avg": 1.439,
+    "frame_ms_p95": 1.455,
+    "frame_ms_p99": 1.469,
+    "frames": 60,
+    "objects": 636,
+    "os": "Windows",
+    "primitives": 136292,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 560.423,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/pr14/evidence/screens/garage/rims_tab.png",
+  "preset": "medium",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 4,
+    "phone_profile": false,
+    "preset": "medium",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": true,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "scenario": "garage"
+}

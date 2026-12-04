@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "maslak_night_medium",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 196,
+    "draw_calls_min": 193,
+    "driver": "vulkan",
+    "fps": 264.999,
+    "frame_ms_avg": 3.774,
+    "frame_ms_p95": 4.503,
+    "frame_ms_p99": 4.643,
+    "frames": 60,
+    "objects": 401,
+    "os": "Windows",
+    "primitives": 237628,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.85,
+    "video_mem_mb": 745.58,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/pr14/evidence/screens/tod_tracks/maslak_night_medium.png",
+  "preset": "medium",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "medium",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.85,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "tod_tracks"
+}
