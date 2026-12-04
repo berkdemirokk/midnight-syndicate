@@ -7,6 +7,7 @@ extends Node3D
 ## Everything under World is rebuilt by retry(); the HUD, pause and results live on for the whole scene.
 
 const CONFIG_PARAM: String = "config"
+const AUTOPILOT_GRID_HOLD_M: float = 30.0  ## m the autopilot keeps its grid lane after GO (the rivals keep 150): it starts passing in the first corner, as a person does
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
 const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
 const GRID_INTRO_BACK_M: float = 30.0  ## grid intro starts this far behind the pack centre...
@@ -690,6 +691,8 @@ func _setup_player_driver() -> void:
 		player_ai = AIDriver.new()
 		player_ai.name = AI_NAME
 		player_ai.skill = config_used.autopilot_skill
+		player_ai.pass_held = true  # a stand-in for a person who goes for places: cars held to a pace still get passed
+		player_ai.grid_hold_m = AUTOPILOT_GRID_HOLD_M
 		player.add_child(player_ai)
 		player_ai.setup(track)
 		player_ai.set_traffic(cars)
@@ -1009,6 +1012,7 @@ func _on_race_started() -> void:
 	if recorder != null:
 		recorder.start()
 	camera.set_mode(ChaseCamera.Mode.CHASE)
+	camera.launch()
 	if player_ai != null:
 		player_ai.set_racing(true)
 

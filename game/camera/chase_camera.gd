@@ -16,6 +16,8 @@ const MIN_DIR_LEN_SQ: float = 0.000001  ## numeric guard for a near-zero blended
 const MIN_CAMERA_HEIGHT_M: float = 0.2  ## lowest camera height above the car origin under a ceiling
 const KICK_CLOCK_IDLE_S: float = 1000.0  ## starts the nitro kick clock far past its end
 const NITRO_PUNCH_S: float = 0.18  ## time constant of the nitro ignition FOV punch
+const LAUNCH_RISE_S: float = 0.07  ## launch push: fast time constant (the lunge builds in about a tenth of a second)
+const LAUNCH_FALL_S: float = 0.45  ## slow time constant (it settles in about two seconds)
 const MAX_HFOV_DEG: float = 125.0  ## horizontal FOV ceiling, whatever the aspect
 ## Chase presets {rest distance m, top-speed distance m, height m, look height m}: A is the old rig, B and C sit closer.
 ## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C after the harness "--".
@@ -73,6 +75,10 @@ const LANDING_DIP_S: float = 0.3
 @export var fov_rate: float = 3.0  ## 1/s
 @export var max_hfov_gain_deg: float = 14.0  ## horizontal FOV allowed above the rest lens, so wide phones keep their edges
 @export var nitro_punch_deg: float = 3.0  ## FOV spike on nitro ignition, gone in about half a second
+@export_group("Launch")
+@export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
+@export var launch_kick_back_m: float = 0.9  ## camera pushed back at GO, eased to 0, so the car seems to leap forward
+@export var launch_trauma: float = 0.16  ## short engine-shudder shake at GO
 @export_group("Shake")
 @export var max_shake_m: float = 0.35
 @export var shake_hz: float = 16.0
@@ -124,6 +130,7 @@ var _prev_comp: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _air_s: float = 0.0
 var _shake_clock: float = 0.0
 var _kick_clock: float = KICK_CLOCK_IDLE_S
+var _launch_clock: float = KICK_CLOCK_IDLE_S
 var _orbit_angle: float = 0.0
 var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()  ## reused every physics tick
 var _exclude: Array[RID] = []  ## the car's RID, kept out of the wall ray
@@ -217,6 +224,7 @@ func _process(delta: float) -> void:
 	trauma = maxf(0.0, trauma - trauma_decay * delta)
 	_shake_clock += delta
 	_kick_clock += delta
+	_launch_clock += delta
 	_orbit_angle += orbit_rate_rad_s * delta
 	_update_lens(delta)
 	_update_feel(delta)
@@ -345,6 +353,22 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
 
 
+## GO: a short push (the camera drops back and the lens opens a few degrees, both eased out over about two seconds) so the launch has a moment.
+## Scaled by the reduced-motion level like the nitro kick.
+func launch() -> void:
+	_launch_clock = 0.0
+	add_trauma(launch_trauma * _motion_gain())
+
+
+## 0..1 envelope of the launch push: a fast rise and a slow fall (difference of two exponentials, peak scaled to 1).
+func launch_envelope() -> float:
+	if _launch_clock >= LAUNCH_FALL_S * 8.0:
+		return 0.0
+	var peak_t: float = log(LAUNCH_FALL_S / LAUNCH_RISE_S) * LAUNCH_FALL_S * LAUNCH_RISE_S / (LAUNCH_FALL_S - LAUNCH_RISE_S)
+	var peak: float = exp(-peak_t / LAUNCH_FALL_S) - exp(-peak_t / LAUNCH_RISE_S)
+	return (exp(-_launch_clock / LAUNCH_FALL_S) - exp(-_launch_clock / LAUNCH_RISE_S)) / peak
+
+
 func _on_nitro_started() -> void:
 	add_trauma(nitro_trauma)
 	_kick_clock = 0.0
@@ -371,7 +395,7 @@ func _side_limit(origin: Vector3, side: Vector3) -> float:
 ## Smoothed look shift, roll and nitro push-back, all frame-rate independent.
 func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
-	kick_back_m = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t))
+	kick_back_m = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope() * _motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
@@ -494,7 +518,7 @@ func _update_lens(delta: float) -> void:
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
 	impact_punch *= exp(-delta / NITRO_PUNCH_S)
-	fov = minf(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch, fov_cap_deg())
+	fov = minf(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain(), fov_cap_deg())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.
