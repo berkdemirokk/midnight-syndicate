@@ -70,6 +70,8 @@ func _ready() -> void:
 		_car = get_parent() as ArcadeCar
 	if _car == null:
 		push_error("PlayerDriver needs an ArcadeCar as its parent or car_path")
+	else:
+		_car.drift_servo = true  # the drift angle follows the player's steer (ArcadeCar step 8)
 	_settings = get_node_or_null("/root/Settings")
 
 

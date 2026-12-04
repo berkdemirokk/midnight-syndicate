@@ -13,8 +13,10 @@ const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
 const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs about this much (measured 0.046-0.058)
 
-@export var tilt_max_rad: float = 0.03  ## body pitch and roll clamp
-@export var tilt_per_accel: float = 0.0025  ## rad per m/s^2 of acceleration
+@export var tilt_max_rad: float = 0.055  ## body pitch and roll clamp (3.2 deg); 0.03 read as a rigid box
+@export var tilt_per_accel: float = 0.0038  ## rad per m/s^2 of acceleration: a full stop dips the nose about 2.5 deg
+@export var tilt_spring_hz: float = 2.1  ## body sway natural frequency: the body settles with one small rebound
+@export var tilt_damping: float = 0.55  ## damping ratio of the sway (1 = no rebound)
 @export var tilt_per_compression: float = 0.12  ## rad per unit of suspension compression difference
 @export var tilt_smooth_hz: float = 6.0  ## 1/s, how fast the body follows the target tilt
 @export var light_rest: float = CarMaterials.REAR_REST  ## rear light emission multiplier at rest
@@ -41,6 +43,10 @@ var _accel_local: Vector3 = Vector3.ZERO  ## m/s^2 in car space, x right, z back
 var _compression: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _pitch: float = 0.0
 var _roll: float = 0.0
+var _pitch_v: float = 0.0
+var _tgt_pitch: float = 0.0
+var _tgt_roll: float = 0.0
+var _roll_v: float = 0.0
 var _light_now: float = 0.0
 var _paint_mats: Array[StandardMaterial3D] = []
 var _light_mats: Array[StandardMaterial3D] = []
@@ -163,9 +169,18 @@ func _update_tilt(delta: float) -> void:
 	var comp_right: float = (_compression[1] + _compression[3]) * 0.5
 	ax += (comp_rear - comp_front) * tilt_per_compression
 	ay += (comp_left - comp_right) * tilt_per_compression
-	var k: float = 1.0 - exp(-tilt_smooth_hz * delta)
-	_pitch = lerpf(_pitch, clampf(ax, -tilt_max_rad, tilt_max_rad), k)
-	_roll = lerpf(_roll, clampf(ay, -tilt_max_rad, tilt_max_rad), k)
+	# Sprung body: a second-order follow (spring tilt_spring_hz, damping tilt_damping) instead of a first-order lag, so a hard
+	# brake or a quick flick of the wheel shows the weight move and settle with one small rebound. tilt_smooth_hz is kept
+	# as the input pre-filter (it takes the per-tick noise out of the finite-difference acceleration).
+	var k: float = 1.0 - exp(-tilt_smooth_hz * 2.0 * delta)
+	_tgt_pitch = lerpf(_tgt_pitch, clampf(ax, -tilt_max_rad, tilt_max_rad), k)
+	_tgt_roll = lerpf(_tgt_roll, clampf(ay, -tilt_max_rad, tilt_max_rad), k)
+	var w: float = TAU * tilt_spring_hz
+	var dt: float = minf(delta, 0.05)
+	_pitch_v += (w * w * (_tgt_pitch - _pitch) - 2.0 * tilt_damping * w * _pitch_v) * dt
+	_roll_v += (w * w * (_tgt_roll - _roll) - 2.0 * tilt_damping * w * _roll_v) * dt
+	_pitch = clampf(_pitch + _pitch_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
+	_roll = clampf(_roll + _roll_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
 	if _tilt_node != null:
 		_tilt_node.transform = Transform3D(Basis.from_euler(Vector3(_pitch, 0.0, _roll)) * _tilt_rest.basis, _tilt_rest.origin)
 

@@ -46,6 +46,13 @@ const EXIT_PUSH_TIME_S: float = 0.3
 const EXIT_PUSH_MULT: float = 1.15
 const DRIFT_EXIT_PUSH_TIME_S: float = 0.7  ## and lasts longer
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
+const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
+const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about 0.35 s to settle on a new angle)
+const DRIFT_SERVO_KD: float = 9.0  ## 1/s, servo damping on the slip rate (near critical with KP)
+const DRIFT_SERVO_MAX_SHARE: float = 0.8  ## full steer into the slide asks for this share of drift_max_angle_deg
+const DRIFT_SERVO_LIFT_SHARE: float = 0.55  ## off throttle the asked angle shrinks to this share: a lift tidies the slide
+const DRIFT_SERVO_COUNTER_BOOST: float = 0.8  ## a counter-steer straightens up to this much quicker than a centred wheel
+const DRIFT_SERVO_DAMP_SHARE: float = 0.25  ## share of the drift yaw damping (drift_yaw_damp_mult) kept while the servo holds the angle
 const GRIP_TURN_YAW_RAD_S: float = 0.45  ## yaw rate that counts as a grip turn (the push arms when it falls below)
 
 @export var spec: CarSpec
@@ -70,6 +77,9 @@ var wheel_compression: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0
 var wheel_spin_rad: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var wheel_slip: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])  ## 0..1, for smoke and skid audio
 var steer_angle_rad: float = 0.0  ## wheel angle, positive = right
+## Player car only (PlayerDriver sets it): the drift angle follows the steer through a yaw servo. AI and police keep the
+## plain model their drivers were tuned on.
+var drift_servo: bool = false
 
 var _gravity: float = 9.8
 var _frozen: bool = false
@@ -94,6 +104,8 @@ var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, 
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
 var _static_load_r: float = 1.0
+var _slip_prev: float = 0.0
+var _servo_dir: float = 0.0  ## side of the slide the drift servo holds (+1 / -1), 0 when off
 
 
 func _ready() -> void:
@@ -286,9 +298,12 @@ func _physics_process(delta: float) -> void:
 			/ maxf(spec.drift_max_angle_deg * (1.0 - spec.counter_steer_start), MIN_DIVISOR), 0.0, 1.0)
 	var t_speed: float = clampf(absf(v_long) / top_ms, 0.0, 1.0)
 	var max_steer: float = deg_to_rad(lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, pow(t_speed, spec.steer_speed_exponent)))
+	# The player's hand decides the drift: steering into the slide (same side as the slip) lets the angle grow, so the
+	# assist backs off; a centred wheel or a counter-steer brings the rear grip back (step 7), so the slide ends.
+	var into: float = clampf(steer_in * signf(slip), 0.0, 1.0) if is_drifting else 0.0
 	var steer_cmd: float = steer_in
 	if over > 0.0:
-		steer_cmd = lerpf(steer_in, -signf(slip), over * spec.counter_steer_assist)
+		steer_cmd = lerpf(steer_in, -signf(slip), over * spec.counter_steer_assist * (1.0 - DRIFT_INTO_ASSIST_CUT * into))
 	var steer_target: float = steer_cmd * max_steer
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
@@ -342,7 +357,9 @@ func _physics_process(delta: float) -> void:
 		rear_target = lerpf(lift_mult, spec.drift_rear_grip_mult, 1.0 if handbrake else throttle)
 		if spec.drift_straighten_steer > 0.0 and not handbrake:
 			# wheel straightened: the player lets the drift go, so rear grip returns (smoothly, see below)
-			rear_target = lerpf(1.0, rear_target, clampf(absf(steer_in) / spec.drift_straighten_steer, 0.0, 1.0))
+			# only steer held into the slide keeps the rear loose: a counter-steer now recovers the car as a centred
+			# wheel does (it used to count as "held", so counter-steering never ended a drift: telemetry 2026-12-04)
+			rear_target = lerpf(1.0, rear_target, clampf(clampf(steer_in * signf(drift_angle_deg), 0.0, 1.0) / spec.drift_straighten_steer, 0.0, 1.0))
 	# grip drops at once, comes back at drift_grip_recover so a drift exit is a ramp, not a snap
 	if rear_target < _rear_scale:
 		_rear_scale = rear_target
@@ -393,7 +410,26 @@ func _physics_process(delta: float) -> void:
 	var tilt: float = acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))
 	var w_tilt: Vector3 = w - up * w.dot(up)
 	apply_torque(tilt_axis * (spec.upright_stiffness * tilt) - w_tilt * spec.upright_damping)
-	apply_torque(-up * (spec.yaw_damping * mass * w.dot(up) * (1.0 + spec.drift_yaw_damp_mult * over)))
+	var servo_on: bool = drift_servo and grounded >= 2 and (is_drifting or handbrake) and speed_ms > spec.drift_min_speed_ms
+	apply_torque(-up * (spec.yaw_damping * mass * w.dot(up) * (1.0 + spec.drift_yaw_damp_mult * over * (DRIFT_SERVO_DAMP_SHARE if servo_on else 1.0))))
+	# Drift angle servo (player car): in a slide both axles sit past their grip peak, so the front wheels alone cannot
+	# turn the car (telemetry 2026-12-04: counter-steer and a centred wheel gave the same angle, 29 deg for a second).
+	# The angle the hand asks for is reached by a yaw torque instead: full steer into the slide asks for
+	# DRIFT_SERVO_MAX_SHARE of drift_max_angle_deg, a centred wheel or a counter-steer asks for a straight car.
+	var slip_rate: float = (slip - _slip_prev) / maxf(delta, DIV_EPS)
+	_slip_prev = slip
+	if servo_on:
+		if _servo_dir == 0.0:  # the slide's side is fixed when it starts: an over-correction ends it, it never flicks it
+			_servo_dir = signf(slip) if absf(slip) > 1.0 else signf(steer_in)
+		var s_rel: float = clampf(steer_in * _servo_dir, -1.0, 1.0)
+		var want: float = pow(maxf(s_rel, 0.0), 0.8) * spec.drift_max_angle_deg * DRIFT_SERVO_MAX_SHARE
+		want *= lerpf(DRIFT_SERVO_LIFT_SHARE, 1.0, throttle if not handbrake else 1.0)
+		var err: float = deg_to_rad(want * _servo_dir - slip)
+		var kp: float = DRIFT_SERVO_KP * (1.0 + DRIFT_SERVO_COUNTER_BOOST * clampf(-s_rel, 0.0, 1.0))
+		var i_yaw: float = mass / 12.0 * (spec.body_size.x * spec.body_size.x + spec.body_size.z * spec.body_size.z)
+		apply_torque(-up * (i_yaw * (kp * err - DRIFT_SERVO_KD * deg_to_rad(slip_rate))))
+	else:
+		_servo_dir = 0.0
 	var yaw_rate: float = w.dot(up)
 	_yaw_avg = lerpf(_yaw_avg, yaw_rate, clampf(delta / YAW_WOBBLE_AVG_S, 0.0, 1.0))
 	if grounded >= 2 and not is_drifting and not handbrake:
@@ -456,6 +492,8 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_brake_applied = 0.0
 	_rear_scale = 1.0
 	_yaw_avg = 0.0
+	_slip_prev = 0.0
+	_servo_dir = 0.0
 	_exit_push_t = 0.0
 	_turning = false
 	gear = 1
