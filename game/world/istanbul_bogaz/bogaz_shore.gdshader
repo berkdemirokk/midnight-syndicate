@@ -34,7 +34,11 @@ void fragment() {
 	vec2 cell = vec2(along / 3.3, ly / 3.1);
 	vec2 f = fract(cell);
 	vec2 id = floor(cell);
-	float win = side * step(0.28, f.x) * step(f.x, 0.72) * step(0.25, f.y) * step(f.y, 0.72) * step(1.0, ly) * step(id.y, 6.0);
+	// one pixel of smooth edge: the hard step() grid crawled and stair-stepped on the Low preset (no MSAA)
+	vec2 w = max(fwidth(cell), vec2(0.0001));
+	float wx = smoothstep(0.28 - w.x, 0.28 + w.x, f.x) * (1.0 - smoothstep(0.72 - w.x, 0.72 + w.x, f.x));
+	float wy = smoothstep(0.25 - w.y, 0.25 + w.y, f.y) * (1.0 - smoothstep(0.72 - w.y, 0.72 + w.y, f.y));
+	float win = side * wx * wy * step(1.0, ly) * step(id.y, 6.0);
 	float lit = step(hash21(id + vec2(cust.z * 13.0, cust.z * 7.0)), cust.y);
 	ALBEDO = mix(base, vec3(0.05, 0.06, 0.07), win * 0.7);
 	ROUGHNESS = mix(0.9, 0.2, win);
