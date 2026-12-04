@@ -77,6 +77,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var second_row_cell_m: float = 0.0  ## > 0: back-row impostors are batched per asset and per cell this long along the lap (frustum-culled), not one MultiMesh per asset over the whole map; 0 = per asset
 @export var ground_cell_m: float = 0.0  ## > 0: the road GLB's map-sized "ground" mesh is cut into square cells this size so the frustum culls the part behind and beside the camera (Yildirim: 15k triangles drawn in every frame); 0 = one mesh
 @export var lod_fade_m: float = 4.0  ## dithered cross-fade band on every LOD and category switch
+@export var lod1_rails: bool = false  ## LOD1 balcony railings get balusters (RailPanels) instead of the kit's solid panels
 @export var prop_lod1_begin_m: float = 60.0  ## props with a _lod1 file switch to it here
 @export var prop_lod1_begin_desktop_m: float = 0.0  ## > 0: prop_lod1_begin_m on the desktop detail profile; 0 = prop_lod1_begin_m everywhere
 @export var prop_furniture_end_m: float = 90.0  ## small street furniture
@@ -228,6 +229,7 @@ var _far_next_ms: int = 0
 var _crown_xfs: Array[Transform3D] = []  ## LED crown strips (scaled unit boxes) of the tall first-row buildings
 static var _UNIFORM_RX: RegEx = RegEx.create_from_string(r"uniform\s+\w+\s+(\w+)")
 var _tint_cache: Dictionary = {}  ## "material|owner" -> tinted copy of a window material
+var _rail_meshes: Dictionary = {}  ## asset -> RailPanels.mesh_for() of its LOD1 mesh
 var _dress_lights: Array = []  ## lights of the dressing props, in the layout's light format
 var _signal_lens: Array[Dictionary] = []  ## {node, colour 0 red 1 amber 2 green, phase 0 a 1 b}: the lens MultiMeshes of the junction signals
 var _signal_state: Array[int] = [-1, -1]  ## colour currently shown per phase, -1 before the first update
@@ -511,6 +513,7 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		root.transform = xf
 		MaterialLibrary.apply(root, asset)
 		_retint(root, asset)
+		_rail_lod1(root, asset)
 		_set_lod_ranges(root)
 		_collect_far_lod(root, asset, d, xf, lap)
 		if colliders.has(asset):
@@ -1195,6 +1198,33 @@ func _retint(root: Node3D, asset: String) -> void:
 			var ov: Material = mi.get_surface_override_material(s)
 			if ov != null and (ov.resource_name == "M_WindowAtlas" or ov.resource_name == "M_ImpostorAtlas" or material_looks.has(ov.resource_name)):
 				mi.set_surface_override_material(s, _track_material(ov.resource_name, asset))
+
+
+## lod1_rails: swaps the LOD1 mesh of a first-row building for its RailPanels copy and the tagged surfaces for the cut-out
+## material. The copy is made once per asset and shared by every instance (as the imported mesh was).
+func _rail_lod1(root: Node3D, asset: String) -> void:
+	if not lod1_rails:
+		return
+	for n: Node in _all_nodes(root):
+		if not (n is MeshInstance3D and String(n.name) == "LOD1"):
+			continue
+		var mi: MeshInstance3D = n
+		if not _rail_meshes.has(asset):
+			_rail_meshes[asset] = RailPanels.mesh_for(mi.mesh)
+		var info: Dictionary = _rail_meshes[asset]
+		if (info["surfaces"] as Array).is_empty():
+			return
+		var ovs: Array[Material] = []
+		for s: int in mi.mesh.get_surface_count():
+			ovs.append(mi.get_surface_override_material(s))
+		mi.mesh = info["mesh"]
+		for s: int in ovs.size():
+			mi.set_surface_override_material(s, ovs[s])
+		for s: int in info["surfaces"]:
+			var base: Material = ovs[s] if ovs[s] != null else mi.mesh.surface_get_material(s)
+			mi.set_surface_override_material(s, RailPanels.material_for(base))
+		stats["rail_lod1_meshes"] = _rail_meshes.size()
+		return
 
 
 ## LED crown: three thin strips (front and both sides, facing the street) on the roof edge of a tall first-row building.

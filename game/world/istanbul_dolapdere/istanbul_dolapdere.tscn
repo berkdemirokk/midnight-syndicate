@@ -40,9 +40,50 @@ prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
 parked_car_count = 48
 parked_car_count_desktop = 80
+lod1_rails = true
 material_looks = {
 "M_Apt_AC": {
 "albedo_mul": Color(0.55, 0.55, 0.55, 1)
+},
+"M_Brick_Painted": {
+"albedo_mul": Color(1.35, 1.3, 1.25, 1),
+"albedo_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/roughness.jpg",
+"tile_m": 1.8,
+"grime": 0.45
+},
+"M_Brick_Red": {
+"albedo_mul": Color(1.55, 1.45, 1.4, 1),
+"albedo_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/roughness.jpg",
+"tile_m": 1.8,
+"grime": 0.45
+},
+"M_Plaster_Apt_Cream": {
+"albedo_mul": Color(0.95, 0.9, 0.82, 1),
+"grime": 0.45,
+"bay_variation": 0.8
+},
+"M_Plaster_Apt_Faded": {
+"albedo_mul": Color(1.45, 1.4, 1.35, 1),
+"albedo_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/basecolor.jpg",
+"normal_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/normal.jpg",
+"roughness_tex": "res://assets/textures/cc0/red_brick_plaster_patch_02/roughness.jpg",
+"tile_m": 1.8,
+"grime": 0.45,
+"bay_variation": 0.6
+},
+"M_Plaster_Apt_Rust": {
+"albedo_mul": Color(0.98, 0.88, 0.8, 1),
+"grime": 0.5,
+"bay_variation": 0.8
+},
+"M_Plaster_Apt_Wash": {
+"albedo_mul": Color(0.92, 0.92, 0.86, 1),
+"grime": 0.5,
+"bay_variation": 0.8
 },
 "M_WindowAtlas": {
 "albedo_scale_mul": 0.4

@@ -28174,6 +28174,126 @@
       "test_result": "pass",
       "added": "2026-12-03",
       "notes": "Eight invented Barcelona-style number plates (four digits, three consonants, blank band: no country letters, emblem or stars), drawn by assets_src/vehicles/shared/build_plates.py --city; worn by every car in Barcelona races (RaceScene.CITY_PLATES)."
+    },
+    {
+      "id": "seaworn_sandstone_brick",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/seaworn_sandstone_brick",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/seaworn_sandstone_brick",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          2048,
+          2048
+        ],
+        "normal.jpg": [
+          2048,
+          2048
+        ],
+        "roughness.jpg": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 1,
+      "bytes": 7198337,
+      "sha256": "43c7c9092e3bcd2b3219ee9a77bcf99ce0f91234f2553dae3d9e7b8c59c0a851",
+      "test_result": "pass",
+      "added": "2026-12-04",
+      "notes": "Taksim warm coursed sandstone on the stone fronts (M_Plaster_Stone_White, M_Stone_Ashlar, M_Stone_Dark via CityBuilder.material_looks, 2.2-2.6 m tile). 2k jpg, md5 verified against the Poly Haven API."
+    },
+    {
+      "id": "sandstone_blocks_05",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/sandstone_blocks_05",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/sandstone_blocks_05",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          2048,
+          2048
+        ],
+        "normal.jpg": [
+          2048,
+          2048
+        ],
+        "roughness.jpg": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 1,
+      "bytes": 7293526,
+      "sha256": "a599604227558d3d78889ea94c3371393b6b5de81365a9a9fc22f1cf60d04be3",
+      "test_result": "pass",
+      "added": "2026-12-04",
+      "notes": "Nisantasi pale limestone blocks (M_Plaster_Stone_White, M_Plaster_Limestone, M_Stone_Dark via CityBuilder.material_looks, 3.0 m tile). 2k jpg, md5 verified against the Poly Haven API."
+    },
+    {
+      "id": "white_plaster_02",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/white_plaster_02",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/white_plaster_02",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          2048,
+          2048
+        ],
+        "normal.jpg": [
+          2048,
+          2048
+        ],
+        "roughness.jpg": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 1,
+      "bytes": 7552573,
+      "sha256": "d12ae8435002e50145dfbda4ce23539d795f1be3ac27c9f3ea91133a4e1fbbe9",
+      "test_result": "pass",
+      "added": "2026-12-04",
+      "notes": "Painted lime render: Yildirim apartman stucco, Taksim honey render, Nisantasi white stucco (M_Plaster_* via CityBuilder.material_looks, 1.6-1.8 m tile). 2k jpg, md5 verified against the Poly Haven API."
+    },
+    {
+      "id": "red_brick_plaster_patch_02",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/red_brick_plaster_patch_02",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/red_brick_plaster_patch_02",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          2048,
+          2048
+        ],
+        "normal.jpg": [
+          2048,
+          2048
+        ],
+        "roughness.jpg": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 1,
+      "bytes": 5843076,
+      "sha256": "0fbb60859359facd0265519a317ff1c9a7376b67899b276a227d4798b6052216",
+      "test_result": "pass",
+      "added": "2026-12-04",
+      "notes": "Dolapdere workshop brick with plaster patches (M_Brick_Red, M_Brick_Painted via CityBuilder.material_looks, 1.8 m tile). 2k jpg, md5 verified against the Poly Haven API."
     }
   ]
 }
