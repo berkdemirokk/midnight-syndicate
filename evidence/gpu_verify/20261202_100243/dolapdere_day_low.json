@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.998,
+  "luma_min": 0.0,
+  "name": "dolapdere_day_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 176,
+    "draw_calls_min": 174,
+    "driver": "vulkan",
+    "fps": 443.462,
+    "frame_ms_avg": 2.255,
+    "frame_ms_p95": 3.001,
+    "frame_ms_p99": 3.226,
+    "frames": 60,
+    "objects": 20033,
+    "os": "Windows",
+    "primitives": 153991,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 590.967,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-perf/evidence/screens/tod_tracks/dolapdere_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

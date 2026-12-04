@@ -1,0 +1,641 @@
+{
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "moment": "pack",
+  "preset": "galata_high",
+  "rows": [
+    {
+      "category": "BASELINE",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "cars: all rivals (not player)",
+      "d_draws_min": 49,
+      "d_draws_peak": 85,
+      "d_prims": 179099,
+      "draws_min": 240,
+      "draws_peak": 321,
+      "objects": 15204,
+      "prims_peak": 291875
+    },
+    {
+      "category": "cars: player",
+      "d_draws_min": 14,
+      "d_draws_peak": 24,
+      "d_prims": 97768,
+      "draws_min": 275,
+      "draws_peak": 382,
+      "objects": 15265,
+      "prims_peak": 373206
+    },
+    {
+      "category": "car LOD LOD0 (all cars incl. player)",
+      "d_draws_min": 17,
+      "d_draws_peak": 17,
+      "d_prims": 162670,
+      "draws_min": 272,
+      "draws_peak": 389,
+      "objects": 15272,
+      "prims_peak": 308304
+    },
+    {
+      "category": "car LOD LOD1 (all cars incl. player)",
+      "d_draws_min": 8,
+      "d_draws_peak": 8,
+      "d_prims": 29194,
+      "draws_min": 281,
+      "draws_peak": 398,
+      "objects": 15281,
+      "prims_peak": 441780
+    },
+    {
+      "category": "car LOD LOD2 (all cars incl. player)",
+      "d_draws_min": 15,
+      "d_draws_peak": 30,
+      "d_prims": 42904,
+      "draws_min": 274,
+      "draws_peak": 376,
+      "objects": 15259,
+      "prims_peak": 428070
+    },
+    {
+      "category": "car FX (CarFx particles/smoke/sparks/flame)",
+      "d_draws_min": 5,
+      "d_draws_peak": 5,
+      "d_prims": 10,
+      "draws_min": 284,
+      "draws_peak": 401,
+      "objects": 15284,
+      "prims_peak": 470964
+    },
+    {
+      "category": "car lights (headlights etc, all cars)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "city: road + start grid",
+      "d_draws_min": 37,
+      "d_draws_peak": 49,
+      "d_prims": 27676,
+      "draws_min": 252,
+      "draws_peak": 357,
+      "objects": 15240,
+      "prims_peak": 443298
+    },
+    {
+      "category": "road part: road_*",
+      "d_draws_min": 10,
+      "d_draws_peak": 13,
+      "d_prims": 9877,
+      "draws_min": 279,
+      "draws_peak": 393,
+      "objects": 15276,
+      "prims_peak": 461097
+    },
+    {
+      "category": "road part: sidewalk_*",
+      "d_draws_min": 10,
+      "d_draws_peak": 13,
+      "d_prims": 1442,
+      "draws_min": 279,
+      "draws_peak": 393,
+      "objects": 15276,
+      "prims_peak": 469532
+    },
+    {
+      "category": "road part: structure_*",
+      "d_draws_min": 10,
+      "d_draws_peak": 13,
+      "d_prims": 4235,
+      "draws_min": 279,
+      "draws_peak": 393,
+      "objects": 15276,
+      "prims_peak": 466739
+    },
+    {
+      "category": "road part: markings_*",
+      "d_draws_min": 4,
+      "d_draws_peak": 5,
+      "d_prims": 1518,
+      "draws_min": 285,
+      "draws_peak": 401,
+      "objects": 15284,
+      "prims_peak": 469456
+    },
+    {
+      "category": "road part: decals_*",
+      "d_draws_min": 1,
+      "d_draws_peak": 1,
+      "d_prims": 60,
+      "draws_min": 288,
+      "draws_peak": 405,
+      "objects": 15288,
+      "prims_peak": 470914
+    },
+    {
+      "category": "road part: ground*",
+      "d_draws_min": 1,
+      "d_draws_peak": 2,
+      "d_prims": 9552,
+      "draws_min": 288,
+      "draws_peak": 404,
+      "objects": 15287,
+      "prims_peak": 461422
+    },
+    {
+      "category": "road part: water_*",
+      "d_draws_min": 1,
+      "d_draws_peak": 2,
+      "d_prims": 992,
+      "draws_min": 288,
+      "draws_peak": 404,
+      "objects": 15287,
+      "prims_peak": 469982
+    },
+    {
+      "category": "city: ALL building geometry (FirstRow+SecondRow)",
+      "d_draws_min": 22,
+      "d_draws_peak": 25,
+      "d_prims": 5458,
+      "draws_min": 267,
+      "draws_peak": 381,
+      "objects": 15264,
+      "prims_peak": 465516
+    },
+    {
+      "category": "city: FirstRow buildings LOD0",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "city: FirstRow buildings LOD1",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "city: SecondRow skyline/impostor MultiMeshes",
+      "d_draws_min": 8,
+      "d_draws_peak": 8,
+      "d_prims": 2622,
+      "draws_min": 281,
+      "draws_peak": 398,
+      "objects": 15281,
+      "prims_peak": 468352
+    },
+    {
+      "category": "props: layout prop MultiMeshes (Props)",
+      "d_draws_min": 56,
+      "d_draws_peak": 77,
+      "d_prims": 22626,
+      "draws_min": 233,
+      "draws_peak": 329,
+      "objects": 15212,
+      "prims_peak": 448348
+    },
+    {
+      "category": "dressing props (Dressing)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "parked cars (ParkedCars)",
+      "d_draws_min": 13,
+      "d_draws_peak": 13,
+      "d_prims": 23181,
+      "draws_min": 276,
+      "draws_peak": 393,
+      "objects": 15276,
+      "prims_peak": 447793
+    },
+    {
+      "category": "signs/neon (name contains sign|neon|billboard; overlaps props/dressing)",
+      "d_draws_min": 24,
+      "d_draws_peak": 40,
+      "d_prims": 11348,
+      "draws_min": 265,
+      "draws_peak": 366,
+      "objects": 15249,
+      "prims_peak": 459626
+    },
+    {
+      "category": "group: Colliders_00",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: Colliders_01",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: Colliders_02",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: RacingLine",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: StartGrid",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: Checkpoints",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: GuardRails",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: World/Greenery",
+      "d_draws_min": 5,
+      "d_draws_peak": 8,
+      "d_prims": 156,
+      "draws_min": 284,
+      "draws_peak": 398,
+      "objects": 15281,
+      "prims_peak": 470818
+    },
+    {
+      "category": "group: World/FarScenery",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "group: World/Landmarks",
+      "d_draws_min": 6,
+      "d_draws_peak": 12,
+      "d_prims": 26516,
+      "draws_min": 283,
+      "draws_peak": 394,
+      "objects": 15277,
+      "prims_peak": 444458
+    },
+    {
+      "category": "group: World/SkylineTower",
+      "d_draws_min": 1,
+      "d_draws_peak": 1,
+      "d_prims": 1403,
+      "draws_min": 288,
+      "draws_peak": 405,
+      "objects": 15288,
+      "prims_peak": 469571
+    },
+    {
+      "category": "group: World/StreetFronts",
+      "d_draws_min": 24,
+      "d_draws_peak": 32,
+      "d_prims": 24787,
+      "draws_min": 265,
+      "draws_peak": 374,
+      "objects": 15257,
+      "prims_peak": 446187
+    },
+    {
+      "category": "group: World/FacadeDecor",
+      "d_draws_min": 10,
+      "d_draws_peak": 19,
+      "d_prims": 40222,
+      "draws_min": 279,
+      "draws_peak": 387,
+      "objects": 15270,
+      "prims_peak": 430752
+    },
+    {
+      "category": "group: World/EventDressing",
+      "d_draws_min": 13,
+      "d_draws_peak": 22,
+      "d_prims": 4172,
+      "draws_min": 276,
+      "draws_peak": 384,
+      "objects": 15267,
+      "prims_peak": 466802
+    },
+    {
+      "category": "group: World/Rain",
+      "d_draws_min": 3,
+      "d_draws_peak": 3,
+      "d_prims": 2440,
+      "draws_min": 286,
+      "draws_peak": 403,
+      "objects": 15286,
+      "prims_peak": 468534
+    },
+    {
+      "category": "lights: city (Lighting, non-directional)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "lights: ALL Light3D in scene (incl. moon, cars, cam fill/rim)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "lights: camera fill/rim only",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "lights: moon (directional) hidden",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "reflection probes",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "rain (RainFx)",
+      "d_draws_min": 3,
+      "d_draws_peak": 3,
+      "d_prims": 2440,
+      "draws_min": 286,
+      "draws_peak": 403,
+      "objects": 15286,
+      "prims_peak": 468534
+    },
+    {
+      "category": "speed lines (SpeedLines)",
+      "d_draws_min": 1,
+      "d_draws_peak": 1,
+      "d_prims": 2,
+      "draws_min": 288,
+      "draws_peak": 405,
+      "objects": 15288,
+      "prims_peak": 470972
+    },
+    {
+      "category": "HUD (RaceHUD CanvasLayer)",
+      "d_draws_min": 33,
+      "d_draws_peak": 33,
+      "d_prims": 15464,
+      "draws_min": 256,
+      "draws_peak": 373,
+      "objects": 373,
+      "prims_peak": 455510
+    },
+    {
+      "category": "overlay (pause + results CanvasLayer)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "ALL CanvasLayers + replay UI (2D off)",
+      "d_draws_min": 36,
+      "d_draws_peak": 36,
+      "d_prims": 15470,
+      "draws_min": 253,
+      "draws_peak": 370,
+      "objects": 370,
+      "prims_peak": 455504
+    },
+    {
+      "category": "planar reflection: disabled (mirror pass off)",
+      "d_draws_min": 0,
+      "d_draws_peak": 117,
+      "d_prims": 110139,
+      "draws_min": 289,
+      "draws_peak": 289,
+      "objects": 15172,
+      "prims_peak": 360835
+    },
+    {
+      "category": "knob: main viewport mesh_lod_threshold 2",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "knob: main viewport mesh_lod_threshold 4",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 9781,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 461193
+    },
+    {
+      "category": "knob: mirror viewport mesh_lod_threshold 4",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "knob: mirror viewport mesh_lod_threshold 8",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "knob: mirror far 40 m",
+      "d_draws_min": 0,
+      "d_draws_peak": 21,
+      "d_prims": 11042,
+      "draws_min": 289,
+      "draws_peak": 385,
+      "objects": 15268,
+      "prims_peak": 459932
+    },
+    {
+      "category": "knob: mirror far 5 m",
+      "d_draws_min": 0,
+      "d_draws_peak": 68,
+      "d_prims": 45350,
+      "draws_min": 289,
+      "draws_peak": 338,
+      "objects": 15221,
+      "prims_peak": 425624
+    },
+    {
+      "category": "knob: FarScenery off the mirror (layer bit 4)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "knob: Landmarks off the mirror (layer bit 4)",
+      "d_draws_min": -1,
+      "d_draws_peak": 5,
+      "d_prims": 3144,
+      "draws_min": 290,
+      "draws_peak": 401,
+      "objects": 15284,
+      "prims_peak": 467830
+    },
+    {
+      "category": "knob: StreetFronts off the mirror (layer bit 4)",
+      "d_draws_min": 0,
+      "d_draws_peak": 8,
+      "d_prims": 5317,
+      "draws_min": 289,
+      "draws_peak": 398,
+      "objects": 15281,
+      "prims_peak": 465657
+    },
+    {
+      "category": "env: glow off",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "env: sky off (background -> colour)",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "env: fog off",
+      "d_draws_min": 0,
+      "d_draws_peak": 0,
+      "d_prims": 0,
+      "draws_min": 289,
+      "draws_peak": 406,
+      "objects": 15289,
+      "prims_peak": 470974
+    },
+    {
+      "category": "[2D ONLY] viewport disable_3d (absolute draws remaining)",
+      "d_draws_min": 253,
+      "d_draws_peak": 253,
+      "d_prims": 345365,
+      "draws_min": 36,
+      "draws_peak": 153,
+      "objects": 15036,
+      "prims_peak": 125609
+    }
+  ],
+  "viewport": [
+    1920,
+    1061
+  ]
+}

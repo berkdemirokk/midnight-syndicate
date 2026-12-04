@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 202,
+    "draw_calls_min": 192,
+    "driver": "vulkan",
+    "fps": 234.58,
+    "frame_ms_avg": 4.263,
+    "frame_ms_p95": 6.137,
+    "frame_ms_p99": 7.597,
+    "frames": 60,
+    "objects": 14605,
+    "os": "Windows",
+    "primitives": 157366,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 533.277,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-perf/evidence/screens/tod_tracks/yildirim_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

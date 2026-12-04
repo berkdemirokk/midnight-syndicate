@@ -8,26 +8,26 @@
   "name": "bogaz_night",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 365,
-    "draw_calls_min": 288,
+    "draw_calls": 364,
+    "draw_calls_min": 283,
     "driver": "vulkan",
-    "fps": 338.461,
-    "frame_ms_avg": 2.955,
-    "frame_ms_p95": 3.707,
-    "frame_ms_p99": 4.033,
+    "fps": 296.886,
+    "frame_ms_avg": 3.368,
+    "frame_ms_p95": 4.215,
+    "frame_ms_p99": 4.772,
     "frames": 60,
-    "objects": 18663,
+    "objects": 18662,
     "os": "Windows",
-    "primitives": 414119,
+    "primitives": 381874,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 979.219,
+    "video_mem_mb": 878.491,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/gpu-quality-85/evidence/screens/tod_tracks/bogaz_night.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-perf/evidence/screens/tod_tracks/bogaz_night.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }

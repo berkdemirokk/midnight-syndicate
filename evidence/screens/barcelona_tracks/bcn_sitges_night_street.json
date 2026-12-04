@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.986,
+  "luma_min": 0.0,
+  "name": "bcn_sitges_night_street",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 141,
+    "draw_calls_min": 88,
+    "driver": "vulkan",
+    "fps": 688.215,
+    "frame_ms_avg": 1.453,
+    "frame_ms_p95": 1.704,
+    "frame_ms_p99": 1.771,
+    "frames": 60,
+    "objects": 141,
+    "os": "Windows",
+    "primitives": 129633,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 664.643,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-perf/evidence/screens/barcelona_tracks/bcn_sitges_night_street.png",
+  "preset": "high",
+  "scenario": "barcelona_tracks"
+}

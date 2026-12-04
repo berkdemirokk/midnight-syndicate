@@ -11,14 +11,14 @@
     "draw_calls": 277,
     "draw_calls_min": 270,
     "driver": "vulkan",
-    "fps": 375.091,
-    "frame_ms_avg": 2.666,
-    "frame_ms_p95": 3.409,
-    "frame_ms_p99": 3.92,
+    "fps": 308.075,
+    "frame_ms_avg": 3.246,
+    "frame_ms_p95": 4.122,
+    "frame_ms_p99": 4.185,
     "frames": 60,
     "objects": 18431,
     "os": "Windows",
-    "primitives": 231147,
+    "primitives": 231391,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
     "video_mem_mb": 849.643,
@@ -27,7 +27,7 @@
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/gpu-quality-85/evidence/screens/tod_tracks/maslak_day.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-perf/evidence/screens/tod_tracks/maslak_day.png",
   "preset": "high",
   "scenario": "tod_tracks"
 }
