@@ -14,7 +14,7 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
 const SETS: Dictionary = {
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5)}]},
+		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
 	# square keep the bay-window pictures the Ortakoy track uses.
@@ -56,8 +56,13 @@ const TRIM_SHADER: Shader = preload("res://world/street_fronts/storefront_trim.g
 const STONE_DIR: String = "res://assets/textures/cc0/"
 const SHOP_NIGHT: float = 1.0
 const SHOP_SUNSET: float = 0.55
+const SIGN_TEX: String = "res://assets/world/kits/photo_fronts/shop_signs.png"  ## 12 original Turkish shop signs, tools/gen_shop_signs.py
+const SIGN_ROWS: int = 12
+const BOGAZ_WASH: Color = Color(0.34, 0.19, 0.085)  ## linear: warm street light on the lower storeys (photo_facade street_wash)
+const BOGAZ_SHOP_LIGHT: float = 2.3  ## shop interior emission at night (storefront_glass night_light, 1.6 elsewhere)
 const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a little of the street warm light
 
+var _night_look: bool = false  ## a group has night_look: warmer street light, brighter lit windows and walls after dark (Bogaz)
 var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
 var _facades: Array[ShaderMaterial] = []
 var _shop_glass: Array[ShaderMaterial] = []  ## storefront glass per picture (index as _facades): the picture's shop is the room
@@ -127,6 +132,9 @@ func _load_groups(groups: Array) -> void:
 	var by_name: Dictionary = {}  # picture name -> index into _facades (a picture may serve two groups)
 	for g: int in groups.size():
 		var group: Dictionary = (groups[g] as Dictionary).duplicate()
+		if "--diag-no-night-look" in OS.get_cmdline_user_args():  # A/B: the wave-5 look (no signs, wash or brighter shops)
+			group.erase("signs")
+			group.erase("night_look")
 		var textured: bool = bool(group.get("textured", false))
 		var mats: Array[int] = []
 		for atlas_name: Variant in _shipped(group):
@@ -159,6 +167,8 @@ func _load_groups(groups: Array) -> void:
 				if ResourceLoader.exists(relief_path):  # relief derived from the picture: recesses and trim catch the light
 					facade.set_shader_parameter("normal_tex", load(relief_path))
 					facade.set_shader_parameter("relief", 1.0)
+				if bool(group.get("signs", false)):
+					facade.set_shader_parameter("sign_tex", load(SIGN_TEX))
 				facade.set_shader_parameter("uv_per_m", Vector2(1.0 / (float(HOUSES_PER_ATLAS) * float(group["w"])), 1.0 / float(group["h"])))
 				by_name[atlas_name] = _facades.size()
 				_facades.append(facade)
@@ -166,6 +176,14 @@ func _load_groups(groups: Array) -> void:
 				gl.shader = GLASS_SHADER_3D
 				gl.set_shader_parameter("albedo_tex", facade.get_shader_parameter("albedo_tex"))
 				gl.set_shader_parameter("night_tex", facade.get_shader_parameter("night_tex") if ResourceLoader.exists(night_path) else facade.get_shader_parameter("albedo_tex"))
+				_night_look = _night_look or bool(group.get("night_look", false))
+				if bool(group.get("night_look", false)):  # Bogaz: a continuous run of lit shops, not a third of them shuttered
+					facade.set_shader_parameter("street_wash", BOGAZ_WASH)
+					facade.set_shader_parameter("lit_share", 0.62)  # more lit rooms on the dressed party walls (0.4)
+					gl.set_shader_parameter("closed_share", 0.03)
+					gl.set_shader_parameter("cool_share", 0.1)
+					gl.set_shader_parameter("night_light", BOGAZ_SHOP_LIGHT)
+					gl.set_shader_parameter("room_gain", 2.2)
 				_shop_glass.append(gl)
 			mats.append(int(by_name[atlas_name]))
 		group["mats"] = mats
@@ -201,9 +219,12 @@ func _group_for(asset: String) -> Dictionary:
 func _apply_time() -> void:
 	super._apply_time()
 	var glow: float = NIGHT_GLOW if _tod == "night" else (SUNSET_GLOW if _tod == "sunset" else 0.0)
+	var tint_night: Vector3 = NIGHT_TINT
+	if _night_look and _tod == "night":
+		tint_night = NIGHT_TINT * 1.25
 	for facade: ShaderMaterial in _facades:
 		facade.set_shader_parameter("night", glow)
-		facade.set_shader_parameter("tint", NIGHT_TINT if _tod == "night" else Vector3.ONE)
+		facade.set_shader_parameter("tint", tint_night if _tod == "night" else Vector3.ONE)
 	for gl: ShaderMaterial in _shop_glass:
 		gl.set_shader_parameter("night", SHOP_NIGHT if _tod == "night" else (SHOP_SUNSET if _tod == "sunset" else 0.0))
 
@@ -252,6 +273,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		trim.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var shop_rng := RandomNumberGenerator.new()
 	shop_rng.seed = int(round(float(d["s_offset_m"]) * 10.0)) * 17 + 5
+	var sign_first: int = absi(int(round(float(d["s_offset_m"]) * 10.0)) * 7 + int(root.global_position.x * 3.0))  ## step 5 is coprime with 12: neighbours never share a sign
 	for slot: Dictionary in slots:
 		var mat: int = int(slot["mat"])
 		if not tools.has(mat):
@@ -273,7 +295,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			var house: int = int(slot["house"])
 			Storefront.build(trim, glass_tools[mat], tools[mat], Transform3D(Basis(Vector3.UP, PI), Vector3(float(slot["x"]), 0.0, 0.0)),
 					float(group["w"]) * sx, float(group["h"]) * sx, float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
-					frac, shop_rng, group.get("stone", Color(0.6, 0.56, 0.5)))
+					frac, shop_rng, group.get("stone", Color(0.6, 0.56, 0.5)),
+					(sign_first + slots.find(slot) * 5) % SIGN_ROWS if bool(group.get("signs", false)) else -1)
 		_shop_fronts.append(root.global_transform * local)
 		_shop_info.append({"xf": root.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3(float(slot["x"]), 0.0, 0.0)), "w": float(group["w"]) * sx})
 	var mesh := ArrayMesh.new()

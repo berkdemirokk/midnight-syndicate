@@ -37,7 +37,18 @@ uniform float storey_y0 = 3.17;  // top of the shop band
 uniform float storey_h = 2.8;
 uniform float lit_share : hint_range(0.0, 1.0) = 0.4;  // share of the windows with a light on after dark
 
+// Illuminated shop signs (Storefront fascia, vertex alpha 0.8): the board is a row of sign_tex (UV2 = position on the board), lit as an emissive sign after dark.
+uniform sampler2D sign_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float sign_rows = 12.0;
+uniform float sign_gain = 1.7;
+// Street light on the lower storeys at night: the day picture lit warm from the shop windows and lamps, strongest at shop height, gone under the roof.
+uniform vec3 street_wash : source_color = vec3(0.0);
+uniform float wash_fall_m = 9.0;
+
 varying vec3 m_pos;
+varying flat float is_sign;
+varying flat float sign_row;
+varying vec2 sign_uv;
 varying vec3 m_nrm;
 varying flat float row_id;
 varying flat float house_id;
@@ -319,6 +330,9 @@ void vertex() {
 	m_nrm = NORMAL;
 	row_id = hash12(floor(MODEL_MATRIX[3].xz * 0.5));
 	house_id = UV2.x;
+	is_sign = (COLOR.a > 0.75 && COLOR.a < 0.95) ? 1.0 : 0.0;
+	sign_row = floor(COLOR.r * 16.0 + 0.5);
+	sign_uv = UV2;
 }
 
 void fragment() {
@@ -326,17 +340,22 @@ void fragment() {
 	float roof = step(0.25, COLOR.a) - face;
 	float wall = 1.0 - step(0.25, COLOR.a);
 	vec3 photo = texture(albedo_tex, UV).rgb;
+	vec3 sign_c = vec3(0.0);
+	if (is_sign > 0.5) {
+		sign_c = texture(sign_tex, vec2(clamp(sign_uv.x, 0.003, 0.997), (sign_row + clamp(sign_uv.y, 0.012, 0.988)) / sign_rows)).rgb;
+		photo = sign_c;
+	}
 	vec3 house_tint = vec3(1.0);
 	vec3 glow_tint = vec3(1.0);
 	if (wall_fx > 0.5) {
 		// each placed house gets its own paint tone and its own lit-window level and lamp colour (house_id is per placed house)
 		house_tint = mix(vec3(1.0), mix(vec3(1.1, 1.0, 0.86), vec3(0.88, 0.97, 1.1), hk(house_id, 21.0)), 0.55) * (0.86 + 0.28 * hk(house_id, 22.0));
 		glow_tint = vec3(1.0, mix(0.86, 1.06, hk(house_id, 23.0)), mix(0.7, 1.12, hk(house_id, 24.0))) * mix(0.55, 1.25, hk(house_id, 25.0));
-		photo *= house_tint;
+		photo *= mix(house_tint, vec3(1.0), is_sign);
 	}
 	vec3 plain = COLOR.rgb;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = relief * face;
+	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign);
 	vec3 wall_emit = vec3(0.0);
 	float wall_glass = 0.0;
 	if (textured_walls && face < 0.5) {
@@ -374,8 +393,8 @@ void fragment() {
 	ROUGHNESS = mix(mix(0.85, 0.3, glass), 0.16, wall_glass);
 	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
 	// the glow only on the street face (roofs never glow); plain walls get a faint warm lift after dark, or the steps between rows read as black holes
-	vec3 glow = texture(night_tex, UV).rgb;
-	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0) {
+	vec3 glow = is_sign > 0.5 ? sign_c * sign_gain : texture(night_tex, UV).rgb;
+	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0 && is_sign < 0.5) {
 		float near = 1.0 - smoothstep(interior_end_m * 0.6, interior_end_m, -VERTEX.z);
 		if (near > 0.0) {
 			vec3 vts = vec3(dot(VIEW, TANGENT), dot(VIEW, BINORMAL), dot(VIEW, NORMAL));  // toward the camera, tangent space
@@ -387,6 +406,8 @@ void fragment() {
 			glow = mix(glow, room, window * near);
 		}
 	}
-	glow *= glow_tint;
-	EMISSION = glow * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
+	glow *= mix(glow_tint, vec3(1.0), is_sign);
+	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
+	vec3 wash = photo * street_wash * mix(0.18, 1.0, wash_k) * (1.0 - is_sign);
+	EMISSION = (glow + wash) * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
 }

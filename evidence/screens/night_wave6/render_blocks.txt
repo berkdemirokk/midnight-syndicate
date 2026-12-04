@@ -1,0 +1,65 @@
+== before_high_night_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=306 prims=327888 fps=238.9 (RTX 5060 Ti desktop)
+
+== after_high_night_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=322 prims=326953 fps=234.3 (RTX 5060 Ti desktop)
+
+== before_high_night_t24 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=146 prims=163760 fps=254.0 (RTX 5060 Ti desktop)
+
+== after_high_night_t24 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=143 prims=163670 fps=252.0 (RTX 5060 Ti desktop)
+
+== before_low_night_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 4, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 0, "phone_profile": true, "preset": "low", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=172 prims=195918 fps=278.6 (RTX 5060 Ti desktop)
+
+== after_low_night_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 4, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 0, "phone_profile": true, "preset": "low", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=178 prims=195822 fps=288.9 (RTX 5060 Ti desktop)
+
+== before_low_night_t24 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 4, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 0, "phone_profile": true, "preset": "low", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=77 prims=119941 fps=244.3 (RTX 5060 Ti desktop)
+
+== after_low_night_t24 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 4, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 0, "phone_profile": true, "preset": "low", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=76 prims=119903 fps=289.5 (RTX 5060 Ti desktop)
+
+== before_high_day_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=264 prims=305887 fps=233.9 (RTX 5060 Ti desktop)
+
+== after_high_day_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=264 prims=305729 fps=252.9 (RTX 5060 Ti desktop)
+
+== before_low_day_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 4, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 0, "phone_profile": true, "preset": "low", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=171 prims=195518 fps=257.4 (RTX 5060 Ti desktop)
+
+== after_low_day_t6 ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 4, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 0, "phone_profile": true, "preset": "low", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+perf: draws=168 prims=195422 fps=281.1 (RTX 5060 Ti desktop)
+
+== golden_timing_before_night ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+
+== golden_timing_after_night ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+
+== golden_timing_before_day ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+
+== golden_timing_after_day ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+
+== golden_timing_before_sunset ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}
+
+== golden_timing_after_sunset ==
+render: {"adapter": "NVIDIA GeForce RTX 5060 Ti", "adapter_type": "discrete", "anisotropic_filtering": 16, "gallivm_perf": "", "lighting_valid": true, "msaa_3d": 2, "phone_profile": false, "preset": "high", "rendering_method": "mobile", "scaling_3d_scale": 1.0, "screen_space_aa": "off", "showroom": false, "software_renderer": false, "viewport_size": [1920, 1061]}

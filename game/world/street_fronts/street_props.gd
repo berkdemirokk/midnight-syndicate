@@ -14,7 +14,8 @@ const LOD0_END_M: float = 45.0
 const LOD1_END_M: float = 80.0  ## measured: 120 m cost Neon Wharf night +63 draws and 468k primitives
 const FADE_M: float = 6.0
 const TREE_MIN_PAVEMENT_M: float = 1.6
-const TREE_SHARE: float = 0.7
+const TREE_SHARE: float = 0.35  ## the dark crowns hid the lit shop fronts at night
+const TREE_SHARE_WAVE5: float = 0.7  ## --diag-no-night-look (A/B against the wave-5 street)
 const TREE_TRUNK_CLEAR_M: float = 0.9  ## trunk this far behind the kerb; the small erguvan crown may lean over the gutter above car height
 const TREE_END_M: float = 260.0
 const TREE_CELL_M: float = 120.0
@@ -59,7 +60,7 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
 			var kind: String = "planter_box" if rng.randf() < 0.6 else "planter_box_b"
 			for s: float in [1.0, -1.0]:
 				_put(track, kind, xf, Vector3(s * (w / 2.0 - 0.7), 0.0, -0.45), PI / 2.0)
-		if flavour.get("trees", false) and pavement >= TREE_MIN_PAVEMENT_M and rng.randf() < TREE_SHARE:
+		if flavour.get("trees", false) and pavement >= TREE_MIN_PAVEMENT_M and rng.randf() < (TREE_SHARE_WAVE5 if "--diag-no-night-look" in OS.get_cmdline_user_args() else TREE_SHARE):
 			# on the party-wall line between two houses, so the crown frames the shops instead of hiding a door
 			var tx: float = (w / 2.0) * (1.0 if rng.randf() < 0.5 else -1.0)
 			var tat: Vector3 = xf * Vector3(tx, 0.0, -(pavement - TREE_TRUNK_CLEAR_M - 0.05))  # trunk near the kerb: the crown fills the pavement

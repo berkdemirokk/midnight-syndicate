@@ -1,0 +1,15 @@
+test_photo_fronts => == 5 tests, 0 failed ==
+test_photo_rows_look => == 6 tests, 0 failed ==
+test_street_fronts => == 5 tests, 0 failed ==
+test_street_props => == 1 tests, 0 failed ==
+test_istanbul_bogaz => == 4 tests, 0 failed ==
+test_istanbul_bogaz_shore => == 4 tests, 0 failed ==
+test_istanbul_bogaz_waterfront => == 3 tests, 0 failed ==
+test_lamp_pools => == 3 tests, 0 failed ==
+test_detail_profile => == 8 tests, 0 failed ==
+test_road_look => == 2 tests, 0 failed ==
+test_road_sheen => == 3 tests, 0 failed ==
+test_road_tone => == 6 tests, 0 failed ==
+test_world_materials => == 6 tests, 0 failed ==
+test_bogaz_stay_on_road => == 1 tests, 0 failed ==
+test_far_scenery => == 6 tests, 0 failed ==
