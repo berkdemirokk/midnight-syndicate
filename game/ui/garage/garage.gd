@@ -10,16 +10,16 @@ const MAIN_MENU: String = "res://ui/menus/main_menu.tscn"
 const RACE_SCENE: String = "res://ui/menus/event_select.tscn"  ## RACE opens the career ladder (rewards count there)
 const CAR_Y: float = 0.065  ## turntable plate top, from garage_layout.json
 const CAR_TURN: float = PI  ## the car model faces +Z in Godot; the garage stand faces -Z
-const CAMERA_FOV: float = 38.0  ## vertical: about a 35 mm lens, a moderate wide. The front view stands close, so it is framed smaller (FIT_FILL)
+const CAMERA_FOV: float = 46.0  ## vertical: about a 35 mm lens, a moderate wide. The front view stands close, so it is framed smaller (FIT_FILL)
 const LOOK_SHIFT_M: float = 0.0  ## centred car: the stats column (left) and the configurator (right) frame it
 const TURN_RATE: float = 0.12  ## rad/s of the turntable once idle spin is on
 const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
 const KEY_ORBIT_RATE: float = 1.4  ## rad/s while steer keys are held
 const KEY_ZOOM_RATE: float = 0.6  ## fraction per second while accelerate or brake is held
 const STAGE_SCRIPT: Script = preload("res://ui/showroom/showroom_stage.gd")
-const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_showroom.gd")  ## glass, city view, sign wall, ceiling panels
+const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_gallery.gd")  ## wave 5: concrete and glass gallery, mezzanine, window skyline, sign wall, softboxes
 const ORBIT_MIN_DIST: float = 3.6  ## studio has no walls: the orbit may pull back further than the old room allowed
-const ORBIT_MAX_DIST: float = 10.5
+const ORBIT_MAX_DIST: float = 8.4  ## the gallery is 21 m wide and 10.5 m behind the car: the camera stays inside
 const TURNTABLE_R: float = 2.85
 const DOUBLE_TAP_MS: int = 320
 const DOUBLE_TAP_PX: float = 40.0
@@ -49,7 +49,7 @@ const PROBE_STRIP_ENERGY: float = 2.5
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const PLATE_ROUGHNESS: float = 0.22  ## Medium and High: polished plate, the planar mirror carries the car
 const PLATE_MIRROR: float = 0.85
-const PLATE_LEVEL: float = 0.11  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car
+const PLATE_LEVEL: float = 0.07  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car; the showroom (wave5) sits the satin stage darker than the wave4 0.11
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
 ## Share of the free rect the car's silhouette (sampled mesh points) fills, per view. The nose is 2 m wide where the
@@ -476,9 +476,9 @@ func _make_turntable() -> Node3D:
 	# visible shadow, and the car floated; at 0.045 it was still darker than the room. The earlier 0.032 only read as a
 	# bright patch under the old 3.0 frontal fill.
 	m.albedo_color = Color(PLATE_LEVEL, PLATE_LEVEL * 1.055, PLATE_LEVEL * 1.17)
-	m.metallic = 0.0
-	m.metallic_specular = 0.45
-	m.roughness = 0.42  # round 4: satin, so the probe's ceiling strips draw a soft sheen on the stage (it read as flat grey)
+	m.metallic = 0.55
+	m.metallic_specular = 0.5
+	m.roughness = 0.3  # round 4: satin, so the probe's ceiling strips draw a soft sheen on the stage (it read as flat grey)
 	disc.material_override = m
 	if _set != null and _set.planar != null:
 		# Medium and High: the plate is a polished stage that mirrors the car (the floor's planar mirror, lifted to the

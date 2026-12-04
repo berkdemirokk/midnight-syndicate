@@ -53,7 +53,7 @@ const PAGE_H_PHONE: float = 524.0  ## phone page area height in px: 4 upgrade ro
 const PIP_PX: float = 24.0
 const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
-const CARD_W: float = 316.0  ## collection card, before MSTheme.px
+const CARD_W: float = 262.0  ## collection card, before MSTheme.px
 const CARD_H: float = 136.0
 const CARD_H_PHONE: float = 160.0  ## phone cards do not take the 1.5 boost: the strip must leave room for the stat block
 const CAPTION_H: float = 22.0
@@ -340,7 +340,7 @@ func _build_top_bar(ins: Vector4) -> void:
 		b.pressed.connect(func() -> void: view_pressed.emit(view))
 		views.add_child(b)
 		_views[v] = b
-	if MSTheme.phone:  # bare 10 pt text over the city photo was unreadable: a plate, 11 pt type
+	if true:  # bare text over the concrete and the city photo was unreadable (phone: 11 pt type): a plate on every layout
 		var plate: PanelContainer = _plate(views, "ViewsPlate")
 		var sb: StyleBoxFlat = plate.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 		sb.set_content_margin_all(2.0)
@@ -349,7 +349,6 @@ func _build_top_bar(ins: Vector4) -> void:
 		bar.add_child(plate)
 	else:
 		bar.add_child(views)  # quiet text row: the studio is dark, no plate needed
-	bar.add_child(_spacer())
 
 
 
@@ -574,7 +573,7 @@ func _fit_cards() -> void:
 		((_cards[id] as Dictionary)["button"] as Button).custom_minimum_size.x = cw
 	var divider: Control = _strip_row.get_node_or_null("ClassicsDivider") as Control
 	if divider != null:
-		divider.custom_minimum_size.x = cw
+		divider.custom_minimum_size.x = cw * 0.6
 	_show_current_card.call_deferred()
 
 
@@ -642,6 +641,7 @@ func _strip_card(id: String) -> void:
 	inner.add_child(badge)
 	var cls: Label = MSTheme.make_label(_class_text(id, CarCatalog.class_id(id)), "tracked", MSTheme.px(12), MSTheme.STEEL)
 	cls.clip_text = true
+	cls.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	cls.visible = not MSTheme.phone  # the phone card has no row to spare: the class is in the header
 	inner.add_child(cls)
 	var fill := Control.new()
