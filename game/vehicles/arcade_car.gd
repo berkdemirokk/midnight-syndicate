@@ -286,9 +286,7 @@ func _physics_process(delta: float) -> void:
 			/ maxf(spec.drift_max_angle_deg * (1.0 - spec.counter_steer_start), MIN_DIVISOR), 0.0, 1.0)
 	var t_speed: float = clampf(absf(v_long) / top_ms, 0.0, 1.0)
 	var max_steer: float = deg_to_rad(lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, pow(t_speed, spec.steer_speed_exponent)))
-	var steer_cmd: float = steer_in
-	if over > 0.0:
-		steer_cmd = lerpf(steer_in, -signf(slip), over * spec.counter_steer_assist)
+	var steer_cmd: float = _assisted_steer(steer_in, slip, over)
 	var steer_target: float = steer_cmd * max_steer
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
@@ -377,11 +375,14 @@ func _physics_process(delta: float) -> void:
 		if not front and is_drifting and throttle > 0.0:
 			cap_long = maxf(cap_long, load_n * spec.drift_throttle_grip)
 		var share: float = spec.brake_front_share if front else 1.0 - spec.brake_front_share
-		var f_long: float = _resist(brake_total * share * 0.5, vl, delta, mw)
-		f_long += _resist(roll_each, vl, delta, mw)
+		var resistance: float = brake_total * share * 0.5 + roll_each
+		if not front:
+			if handbrake:
+				resistance += spec.handbrake_force * 0.5
+			resistance += eb_total * 0.5
+		var f_long: float = _resist(resistance, vl, delta, mw)
 		if not front:
 			f_long += eng * 0.5
-			f_long += _resist(eb_total * 0.5, vl, delta, mw)
 		f_long = clampf(f_long, -cap_long, cap_long)
 		_apply_at(cp, side * f_lat + fwd_w * f_long, com)
 		wheel_slip[i] = clampf(absf(f_lat) / maxf(fmax, MIN_DIVISOR), 0.0, 1.0)
@@ -453,6 +454,10 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	steer_angle_rad = 0.0
 	_gear_dip_t = 0.0
 	_shift_t = 0.0
+	_since_shift = spec.min_shift_gap_s
+	_rpm_raw = 0.0
+	_rpm_disp = spec.idle_rpm
+	rpm_norm = 0.0
 	_brake_applied = 0.0
 	_rear_scale = 1.0
 	_yaw_avg = 0.0
@@ -490,6 +495,18 @@ func get_wheel_local_position(index: int) -> Vector3:
 
 func _geared() -> bool:
 	return spec.gear_ratios.size() > 0
+
+
+func _assisted_steer(steer_in: float, slip: float, over: float) -> float:
+	if over <= 0.0:
+		return steer_in
+	var input_priority: float = clampf(spec.counter_steer_input_priority, 0.0, 1.0)
+	var assist_weight: float = clampf(over * spec.counter_steer_assist, 0.0, 1.0)
+	var legacy_command: float = lerpf(steer_in, -signf(slip), assist_weight)
+	# With full input priority the assist scales with player input, so it approaches zero
+	# continuously at centre and cannot reverse the player's direction.
+	var authority_command: float = steer_in - signf(slip) * absf(steer_in) * (1.0 - absf(steer_in)) * assist_weight * 0.5
+	return lerpf(legacy_command, authority_command, input_priority)
 
 
 func _total_ratio(g: int) -> float:
@@ -543,6 +560,8 @@ func _update_gearbox(v_long: float, delta: float) -> void:
 		elif _rpm_raw < spec.downshift_rpm_norm * spec.redline_rpm and gear > 1:
 			gear -= 1
 			_since_shift = 0.0
+	# Drive force and the tachometer must use the selected gear, including on the shift tick.
+	_rpm_raw = maxf(v_long, 0.0) / r * _total_ratio(gear) * 60.0 / TAU
 	var shown: float = maxf(_rpm_raw, spec.launch_rpm if (input.throttle > 0.0 and not _frozen) else spec.idle_rpm)
 	_rpm_disp = lerpf(_rpm_disp, shown, clampf(20.0 * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)

@@ -357,6 +357,53 @@ func test_wall_between_car_and_camera_shortens_distance() -> void:
 	await _finish()
 
 
+func test_close_wall_overrides_minimum_and_spring_lag() -> void:
+	_rig(true)
+	await _settle()
+	_cam._wall_limit = 1.0
+	_cam._side_limit_right_m = 0.4
+	_cam._side_limit_left_m = 0.4
+	var goal: Vector3 = _cam._goal_offset()
+	check(goal.x <= 1.001, "close wall must override the preferred minimum distance")
+	var xf: Transform3D = Transform3D.IDENTITY
+	var pos: Vector3 = _cam._chase_pos(xf, Vector3.FORWARD, Vector3(4.0, 1.2, 0.0))
+	check(pos.z <= 1.001, "camera must pull in before its spring settles")
+	check(absf(pos.x) <= 0.401, "camera must not lag through a side wall")
+	_cam._orbit_limit = 1.0
+	var orbit: Vector3 = _cam._orbit_pos(xf)
+	check(Vector2(orbit.x, orbit.z).length() <= 1.001, "orbit must respect a nearby wall")
+	await _finish()
+
+
+func test_diagonal_wall_limits_smoothed_chase_path() -> void:
+	_rig(true)
+	await _settle()
+	_driver.enabled = false
+	_car.set_frozen_for_grid(true)
+	_cam.set_process(false)
+	_cam.set_physics_process(false)
+	_cam._dir = Vector3(-0.3, 0.0, -0.954).normalized()
+	_cam._off = Vector3(4.0, 0.5, 0.0)
+	_cam._initialised = true
+	var xf: Transform3D = _car.global_transform
+	var anchor: Vector3 = xf.origin + Vector3.UP * _cam.wall_ray_height_m
+	var destination: Vector3 = _cam._unoccluded_chase_pos(xf, _cam._dir, _cam._off)
+	var wall: StaticBody3D = _add_box(anchor.lerp(destination, 0.55), Vector3(0.4, 3.0, 0.4))
+	await frames(2)
+	_cam._physics_process(1.0 / 60.0)
+	var constrained: Vector3 = _cam._chase_pos(xf, _cam._dir, _cam._off)
+	metric("diagonal_camera_fraction", _cam._chase_fraction)
+	check(_cam._wall_limit == INF and _cam._side_limit_right_m == INF, "axis probes unexpectedly hit the diagonal-only wall")
+	check(_cam._chase_fraction < 0.55, "diagonal wall did not pull the camera in before the wall")
+	check(anchor.distance_to(constrained) < anchor.distance_to(wall.position) - 0.1, "camera remains behind the diagonal wall")
+	wall.queue_free()
+	await frames(2)
+	var held: float = _cam._chase_fraction
+	_cam._physics_process(1.0 / 60.0)
+	check(_cam._chase_fraction > held and _cam._chase_fraction < 1.0, "camera should ease out after the obstacle clears")
+	await _finish()
+
+
 func test_touch_zones_drive_the_driver() -> void:
 	_rig(false)
 	var touch := TouchControls.new()

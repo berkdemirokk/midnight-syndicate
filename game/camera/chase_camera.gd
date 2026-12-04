@@ -114,6 +114,7 @@ var _dir_vel: Vector3 = Vector3.ZERO
 var _off: Vector3 = Vector3.ZERO  ## smoothed offsets: x = distance behind, y = lateral swing
 var _off_vel: Vector3 = Vector3.ZERO
 var _wall_limit: float = INF  ## distance behind the car where a wall stops the camera
+var _chase_fraction: float = 1.0  ## fraction of the full chase ray available before an obstacle
 var _orbit_limit: float = INF  ## ORBIT radius where a wall stops the camera
 var _ceiling_height_m: float = INF  ## camera height above the car origin where a ceiling stops it
 var _side_limit_right_m: float = INF  ## lateral swing to the right before a wall
@@ -182,7 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_mode()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
 	var xf: Transform3D = target.global_transform
@@ -202,6 +203,21 @@ func _physics_process(_delta: float) -> void:
 		_ceiling_height_m = maxf(roof_y - xf.origin.y - wall_margin_m, MIN_CAMERA_HEIGHT_M)
 	_side_limit_right_m = _side_limit(xf.origin, right)
 	_side_limit_left_m = _side_limit(xf.origin, -right)
+	# Probe the actual smoothed chase vector as well as the independent axes above.
+	# A diagonal obstacle can miss all three axis probes.
+	var chase_dir: Vector3 = _dir if _initialised else dir
+	var chase_off: Vector3 = _off if _initialised else _goal_offset()
+	var anchor: Vector3 = xf.origin + Vector3.UP * wall_ray_height_m
+	var destination: Vector3 = _unoccluded_chase_pos(xf, chase_dir, chase_off)
+	var chase_hit: Dictionary = _cast(anchor, destination)
+	var fraction: float = 1.0
+	var ray_length: float = anchor.distance_to(destination)
+	if not chase_hit.is_empty() and ray_length > MIN_DIV:
+		fraction = clampf((anchor.distance_to(chase_hit["position"]) - wall_margin_m) / ray_length, 0.0, 1.0)
+	if fraction < _chase_fraction:
+		_chase_fraction = fraction
+	else:
+		_chase_fraction = lerpf(_chase_fraction, fraction, 1.0 - exp(-delta / maxf(offset_smooth_s, MIN_DIV)))
 	_orbit_limit = INF
 	if mode == Mode.ORBIT:
 		var ohit: Dictionary = _cast(xf.origin + Vector3.UP * wall_ray_height_m, _orbit_point(xf, orbit_radius_m))
@@ -449,7 +465,9 @@ func _goal_dir(xf: Transform3D) -> Vector3:
 
 func _goal_offset() -> Vector3:
 	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m + accel_lag_m * accel_n * _motion_gain()
-	dist = maxf(minf(dist, _wall_limit), min_distance_m)
+	# The preferred minimum is subordinate to a real obstacle: otherwise a wall
+	# closer than min_distance_m leaves the camera on the wrong side of it.
+	dist = minf(maxf(dist, min_distance_m), _wall_limit)
 	var slip: float = target.drift_angle_deg
 	var swing: float = -clampf(slip / maxf(drift_swing_norm_deg, MIN_DIV), -1.0, 1.0) * drift_swing_m
 	swing -= look_side * corner_swing_m * _motion_gain()  # outside of the corner
@@ -464,8 +482,17 @@ func _chase_height() -> float:
 
 
 func _chase_pos(xf: Transform3D, dir: Vector3, off: Vector3) -> Vector3:
+	var anchor: Vector3 = xf.origin + Vector3.UP * wall_ray_height_m
+	return anchor.lerp(_unoccluded_chase_pos(xf, dir, off), _chase_fraction)
+
+
+func _unoccluded_chase_pos(xf: Transform3D, dir: Vector3, off: Vector3) -> Vector3:
 	var right: Vector3 = dir.cross(Vector3.UP)
-	return xf.origin - dir * off.x + Vector3.UP * _chase_height() + right * off.y
+	# Pull in immediately when an obstacle appears; the spring still eases out
+	# after it clears. Smoothing the pull-in itself lets the lens cross walls.
+	var safe_distance: float = minf(off.x, _wall_limit)
+	var safe_swing: float = clampf(off.y, -_side_limit_left_m, _side_limit_right_m)
+	return xf.origin - dir * safe_distance + Vector3.UP * _chase_height() + right * safe_swing
 
 
 func _look_point(xf: Transform3D) -> Vector3:
@@ -479,7 +506,7 @@ func _look_point(xf: Transform3D) -> Vector3:
 
 
 func _orbit_pos(xf: Transform3D) -> Vector3:
-	return _orbit_point(xf, maxf(minf(orbit_radius_m, _orbit_limit), min_distance_m))
+	return _orbit_point(xf, minf(maxf(orbit_radius_m, min_distance_m), _orbit_limit))
 
 
 func _orbit_point(xf: Transform3D, radius: float) -> Vector3:

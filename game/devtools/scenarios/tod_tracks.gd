@@ -61,6 +61,98 @@ func _one(track_key: String, tod_id: String) -> void:
 	MSTheme.set_phone("--phone" in OS.get_cmdline_user_args())  # --phone: iPhone HUD layout for the race capture
 	tree.root.add_child(_scene)
 	await cap.wait_frames(SETTLE_FRAMES)
+	if "--diag-hide-skids" in OS.get_cmdline_user_args():
+		var hidden: int = 0
+		for node: Node in _scene.find_children("*", "MeshInstance3D", true, false):
+			if node is SkidMarks:
+				(node as SkidMarks).layers = 0  # _rebuild updates visible, but does not change render layers.
+				hidden += 1
+		print("tod_tracks: diagnostic hid %d skid meshes" % hidden)
+	if "--diag-hide-contact-shadow" in OS.get_cmdline_user_args():
+		var hidden_shadows: int = 0
+		for node: Node in _scene.find_children("*", "GeometryInstance3D", true, false):
+			if node is ContactShadow or node.name == "ContactShadowParked":
+				(node as GeometryInstance3D).layers = 0
+				hidden_shadows += 1
+		print("tod_tracks: diagnostic hid %d contact shadow meshes" % hidden_shadows)
+	if "--diag-no-road-ao" in OS.get_cmdline_user_args():
+		var surfaces: int = 0
+		for node: Node in _scene.track.find_children("*", "MeshInstance3D", true, false):
+			var mesh_node: MeshInstance3D = node as MeshInstance3D
+			if mesh_node.mesh == null:
+				continue
+			for surface: int in mesh_node.mesh.get_surface_count():
+				var mat: ShaderMaterial = mesh_node.get_active_material(surface) as ShaderMaterial
+				if mat != null and mat.shader != null and mat.shader.resource_path == "res://shaders/wet_asphalt.gdshader":
+					print("tod_tracks: AO diagnostic %s surface %d before=%s texture=%s" % [mesh_node.get_path(), surface, str(mat.get_shader_parameter("ao_strength")), str(mat.get_shader_parameter("ao_tex"))])
+					mat.set_shader_parameter("ao_strength", 0.0)
+					surfaces += 1
+		print("tod_tracks: diagnostic disabled road AO on %d asphalt surfaces" % surfaces)
+		if surfaces == 0:
+			cap.fail("road AO diagnostic found no asphalt surfaces")
+	if "--diag-remove-player-visual" in OS.get_cmdline_user_args():
+		var hidden_player: int = 0
+		for node: Node in _scene.player.find_children("*", "GeometryInstance3D", true, false):
+			(node as GeometryInstance3D).layers = 0
+			hidden_player += 1
+		print("tod_tracks: diagnostic hid %d player geometry nodes" % hidden_player)
+		if hidden_player == 0:
+			cap.fail("player visual diagnostic found no geometry")
+	if "--diag-hide-markings" in OS.get_cmdline_user_args():
+		var hidden_markings: int = 0
+		for node: Node in _scene.track.find_children("*", "MeshInstance3D", true, false):
+			if node.name.begins_with("markings_"):
+				(node as MeshInstance3D).layers = 0
+				hidden_markings += 1
+		print("tod_tracks: diagnostic hid %d marking meshes" % hidden_markings)
+		if hidden_markings == 0:
+			cap.fail("marking diagnostic found no marking meshes")
+	if "--diag-flat-asphalt" in OS.get_cmdline_user_args():
+		var flat := StandardMaterial3D.new()
+		flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		flat.albedo_color = Color(0.3, 0.3, 0.3)
+		var flat_surfaces: int = 0
+		for node: Node in _scene.track.find_children("*", "MeshInstance3D", true, false):
+			var road_mesh: MeshInstance3D = node as MeshInstance3D
+			if road_mesh.mesh == null:
+				continue
+			for surface: int in road_mesh.mesh.get_surface_count():
+				var road_mat: ShaderMaterial = road_mesh.get_active_material(surface) as ShaderMaterial
+				if road_mat != null and road_mat.shader != null and road_mat.shader.resource_path == "res://shaders/wet_asphalt.gdshader":
+					road_mesh.set_surface_override_material(surface, flat)
+					flat_surfaces += 1
+		print("tod_tracks: diagnostic replaced %d asphalt surfaces with flat material" % flat_surfaces)
+		if flat_surfaces == 0:
+			cap.fail("flat asphalt diagnostic found no asphalt surfaces")
+	if "--diag-road-unsplit" in OS.get_cmdline_user_args():
+		var unsplit_sources: int = 0
+		var hidden_pieces: int = 0
+		for node: Node in _scene.track.find_children("road_*", "MeshInstance3D", true, false):
+			var source: MeshInstance3D = node as MeshInstance3D
+			if not source.has_meta(MeshSplitter.FAR_META) or source.mesh == null:
+				continue
+			source.visibility_range_begin = 0.0
+			source.visibility_range_end = 0.0
+			unsplit_sources += 1
+			for child: Node in source.get_children():
+				if child is MeshInstance3D and child.name.begins_with(String(source.name) + "_p"):
+					(child as MeshInstance3D).layers = 0
+					hidden_pieces += 1
+		print("tod_tracks: diagnostic enabled %d full road meshes and hid %d split pieces" % [unsplit_sources, hidden_pieces])
+		if unsplit_sources == 0 or hidden_pieces == 0:
+			cap.fail("road unsplit diagnostic found no source meshes or pieces")
+	if "--diag-no-lamp-pools" in OS.get_cmdline_user_args():
+		var pool_draws: int = 0
+		var pool_instances: int = 0
+		for node: Node in _scene.track.find_children("LampPools_*", "MultiMeshInstance3D", true, false):
+			var pool: MultiMeshInstance3D = node as MultiMeshInstance3D
+			pool.layers = 0
+			pool_draws += 1
+			if pool.multimesh != null:
+				pool_instances += pool.multimesh.instance_count
+		print("tod_tracks: diagnostic hid %d lamp-pool draws containing %d instances" % [pool_draws, pool_instances])
+		if pool_draws == 0:
+			cap.fail("lamp-pool diagnostic found no meshes")
 	if MSTheme.phone:  # the autopilot race builds no touch pads and a desktop has no touchscreen: add the phone player's pads, unbound
 		var touch: TouchControls = (load(RaceScene.TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
 		touch.force_visible = true
@@ -96,6 +188,22 @@ func _one(track_key: String, tod_id: String) -> void:
 	elif since_go < at_s:
 		await cap.wait_seconds(at_s - since_go)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
+	if "--diag-hide-skids" in OS.get_cmdline_user_args():
+		suffix += "_no_skids"  # Keep the reference capture intact.
+	if "--diag-hide-contact-shadow" in OS.get_cmdline_user_args():
+		suffix += "_no_contact_shadow"
+	if "--diag-no-road-ao" in OS.get_cmdline_user_args():
+		suffix += "_no_road_ao"
+	if "--diag-remove-player-visual" in OS.get_cmdline_user_args():
+		suffix += "_no_player_visual"
+	if "--diag-hide-markings" in OS.get_cmdline_user_args():
+		suffix += "_no_markings"
+	if "--diag-flat-asphalt" in OS.get_cmdline_user_args():
+		suffix += "_flat_asphalt"
+	if "--diag-road-unsplit" in OS.get_cmdline_user_args():
+		suffix += "_road_unsplit"
+	if "--diag-no-lamp-pools" in OS.get_cmdline_user_args():
+		suffix += "_no_lamp_pools"
 	if _arg("--at=") != "":
 		suffix += "_t" + _arg("--at=")
 	var sun: Light3D = _scene.track.find_child("Sun", true, false) as Light3D
@@ -104,6 +212,8 @@ func _one(track_key: String, tod_id: String) -> void:
 		_print_casters()
 	if "--red" in OS.get_cmdline_user_args():
 		_print_reds()
+	if _arg("--diag-ray=") != "":
+		_diag_mesh_ray(_arg("--diag-ray="))
 	if "--nohud" in OS.get_cmdline_user_args():  # --nohud: clean frame (career track thumbnails), shot name gets _nohud
 		_scene.hud.visible = false
 		suffix += "_nohud"
@@ -124,6 +234,46 @@ func _one(track_key: String, tod_id: String) -> void:
 		await _spot_shots("%s_%s%s_spot" % [track_key, tod_id, suffix])
 	_scene.queue_free()
 	await cap.wait_frames(5)
+
+
+## Diagnostic: render-mesh triangle hits, not physics colliders. Results are sorted nearest first.
+func _diag_mesh_ray(pixel_arg: String) -> void:
+	var cam: Camera3D = tree.root.get_viewport().get_camera_3d()
+	for pair: String in pixel_arg.split(";"):
+		var xy: PackedStringArray = pair.split(",")
+		if xy.size() != 2:
+			continue
+		var pixel := Vector2(float(xy[0]), float(xy[1]))
+		var origin: Vector3 = cam.project_ray_origin(pixel)
+		var direction: Vector3 = cam.project_ray_normal(pixel)
+		var hits: Array = []
+		for node: Node in _scene.track.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = node as MeshInstance3D
+			if mi.mesh == null or not mi.is_visible_in_tree() or (mi.layers & cam.cull_mask) == 0:
+				continue
+			var inv: Transform3D = mi.global_transform.affine_inverse()
+			var ro: Vector3 = inv * origin
+			var rd: Vector3 = inv.basis * direction
+			for s: int in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+					continue
+				var arrays: Array = mi.mesh.surface_get_arrays(s)
+				var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+				var count: int = indices.size() if not indices.is_empty() else verts.size()
+				for i: int in range(0, count - 2, 3):
+					var a: Vector3 = verts[indices[i] if not indices.is_empty() else i]
+					var b: Vector3 = verts[indices[i + 1] if not indices.is_empty() else i + 1]
+					var c: Vector3 = verts[indices[i + 2] if not indices.is_empty() else i + 2]
+					var point: Variant = Geometry3D.ray_intersects_triangle(ro, rd, a, b, c)
+					if point == null:
+						continue
+					var world: Vector3 = mi.global_transform * (point as Vector3)
+					var normal: Vector3 = (b - a).cross(c - a).normalized()
+					var material: Material = mi.get_active_material(s)
+					hits.append([origin.distance_to(world), str(mi.get_path()), s, str(material.resource_name) if material != null else "null", str(normal), str((mi.global_transform.basis.inverse().transposed() * normal).normalized()), normal.dot(rd)])
+		hits.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		print("tod_tracks: mesh ray pixel=%s nearest=%s fields=[distance,path,surface,material,local_normal,world_normal,ray_dot_local_normal]" % [pair, str(hits.slice(0, 10))])
 
 
 ## --flow: a one-lap race, then grid intro, results screen and one replay shot, all at this hour (<track>_<tod>_grid,

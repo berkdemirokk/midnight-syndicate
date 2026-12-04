@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1280,
+    720
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "reel_end_bogaz_chase",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 119,
+    "draw_calls_min": 117,
+    "driver": "vulkan",
+    "fps": 197.266,
+    "frame_ms_avg": 5.069,
+    "frame_ms_p95": 7.508,
+    "frame_ms_p99": 8.015,
+    "frames": 60,
+    "objects": 322,
+    "os": "Windows",
+    "primitives": 149806,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 326.779,
+    "viewport_size": [
+      1280,
+      720
+    ]
+  },
+  "png": "C:/Users/berk/.codex/worktrees/street-player-experience/car race/evidence/screens/gameplay_reel/reel_end_bogaz_chase.png",
+  "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.67,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1280,
+      720
+    ]
+  },
+  "scenario": "gameplay_reel"
+}

@@ -306,3 +306,60 @@ func _log_path() -> String:
 		if a.begins_with("--audio-log="):
 			return a.trim_prefix("--audio-log=")
 	return ""
+
+
+func test_turbo_press_during_cooldown_does_not_fire_late() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.5
+	ca.update_audio(DT)
+	car.input.throttle = 0.9
+	ca.update_audio(DT)
+	var first: int = ca._shot_next
+	check(first == 1, "first throttle press did not play the spool")
+	car.input.throttle = 0.3  # release without triggering the blow-off threshold
+	ca.update_audio(DT)
+	car.input.throttle = 0.9
+	ca.update_audio(DT)  # second press occurs while the spool is cooling down
+	for i: int in 120:
+		ca.update_audio(DT)
+	check(ca._shot_next == first, "held throttle fired a delayed spool after cooldown")
+	car.input.throttle = 0.3
+	ca.update_audio(DT)
+	car.input.throttle = 0.9
+	ca.update_audio(DT)
+	check(ca._shot_next == (first + 1) % ca._shots.size(), "new press after cooldown did not play the spool")
+	await cleanup([car])
+
+
+func test_turbo_launch_waits_briefly_for_boost() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.0
+	ca.update_audio(DT)
+	car.input.throttle = 0.9
+	ca.update_audio(DT)
+	check(ca._shot_next == 0, "spool played before boost RPM")
+	for i: int in 20:
+		ca.update_audio(DT)
+	car.rpm_norm = 0.3
+	ca.update_audio(DT)
+	check(ca._shot_next == 1, "spool did not play as launch reached boost RPM")
+	await cleanup([car])
+
+
+func test_turbo_launch_window_expires() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.0
+	ca.update_audio(DT)
+	car.input.throttle = 0.9
+	for i: int in 70:
+		ca.update_audio(DT)
+	car.rpm_norm = 0.3
+	ca.update_audio(DT)
+	check(ca._shot_next == 0, "spool fired after launch window expired")
+	await cleanup([car])

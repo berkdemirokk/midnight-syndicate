@@ -80,6 +80,8 @@ var _nitro_gain: float = 0.0
 var _squeal_gain: float = 0.0
 var _shift_gain: float = 1.0
 var _first: bool = true
+var _turbo_armed: bool = true  ## armed again only after the throttle is released below the low threshold
+var _turbo_wait: float = 0.0  ## brief launch window while the engine reaches boost
 var _cool_turbo: float = 0.0
 var _cool_bov: float = 0.0
 var _thr_peak: float = 0.0
@@ -260,7 +262,9 @@ func update_audio(delta: float) -> void:
 		return
 	var thr: float = car.input.throttle if car.input != null else 0.0
 	var gear_now: int = car.gear
-	if gear_now > _last_gear:
+	if _first:
+		_last_gear = gear_now  # Binding to a moving car is not a gear change.
+	if gear_now > _last_gear and _last_gear >= 1:
 		shift_timer = SHIFT_TIME
 		_cut_t = SHIFT_CUT_TIME
 		if is_player and thr > 0.5 and car.rpm_norm > 0.4:
@@ -286,6 +290,8 @@ func update_audio(delta: float) -> void:
 	if _first:
 		rpm_smooth = rpm_t
 		_last_throttle = thr
+		_turbo_armed = thr < 0.4  # attaching mid-acceleration is not a new throttle press
+		_turbo_wait = 0.0
 		_nitro_prev = car.nitro_active
 		_first = false
 	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 24/s: about 42 ms lag, was 71 ms at 14/s
@@ -463,8 +469,20 @@ func _update_nitro(delta: float) -> void:
 func _update_turbo(thr: float, delta: float) -> void:
 	_cool_turbo = maxf(0.0, _cool_turbo - delta)
 	_cool_bov = maxf(0.0, _cool_bov - delta)
-	if thr > 0.8 and _last_throttle < 0.4 and car.rpm_norm > 0.25 and _cool_turbo <= 0.0:
+	# Hysteresis detects gradual touch/analog input, not just a jump from <0.4 to >0.8 in one frame.
+	_turbo_wait = maxf(0.0, _turbo_wait - delta)
+	if thr < 0.4:
+		_turbo_armed = true
+		_turbo_wait = 0.0
+	if _turbo_armed and thr > 0.8:
+		_turbo_armed = false
+		# Only a fresh press outside cooldown may wait briefly for launch RPM.
+		# A press during cooldown is consumed, preventing a stale delayed whoosh.
+		if _cool_turbo <= 0.0:
+			_turbo_wait = 0.8
+	if _turbo_wait > 0.0 and thr > 0.8 and car.rpm_norm > 0.25:
 		_one_shot(&"turbo_whoosh", -12.0, _rng.randf_range(0.95, 1.05))
+		_turbo_wait = 0.0
 		_cool_turbo = 1.5
 	_thr_peak = maxf(thr, _thr_peak - PEAK_DECAY * delta)
 	if thr < 0.15 and _thr_peak > 0.7 and car.rpm_norm > 0.45 and _cool_bov <= 0.0:

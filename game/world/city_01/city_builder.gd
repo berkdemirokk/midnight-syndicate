@@ -107,6 +107,7 @@ const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole fa
 const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
+@export var lamp_pool_lift_m: float = 0.10  ## height above the centreline sample; tracks may need extra clearance for road crown
 @export var light_fade_begin_m: float = 70.0
 @export var light_fade_length_m: float = 30.0
 @export var occluder_shrink: float = 0.9  ## occluder box as a fraction of the collider box
@@ -1896,7 +1897,7 @@ func _build_lamp_pools(raw: Array) -> void:
 			var fwd: Vector3 = Vector3(fwd_h.x, rise / run.length(), fwd_h.z).normalized()
 			var right: Vector3 = Vector3.UP.cross(fwd).normalized()
 			basis_p = Basis(right, fwd.cross(right).normalized(), fwd)
-		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(basis_p, Vector3(c.x, _c_y[k] + 0.10, c.y)))
+		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(basis_p, Vector3(c.x, _c_y[k] + lamp_pool_lift_m, c.y)))
 	var root := Node3D.new()
 	root.name = "LampPools"
 	_geo.add_child(root)
