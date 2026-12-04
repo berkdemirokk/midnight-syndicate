@@ -94,3 +94,75 @@ Changes (`arcade_car.gd`, shared constants, so all cars and the AI get them; gro
 Cost, to judge in a play session: a tap of the wheel at 240 km/h now turns the car less (lane change tap 27 to 18 m) and
 a slalom swings less yaw. That is the intended calming, but if it feels lazy lower `YAW_CENTRED_DAMP` (3 gives about 0.55 s
 settle) or raise `YAW_CAP_G_SHARE` toward 1.0 (peaks about 1.3).
+
+
+
+## Wave 4 balance pass (branch `wave4/physics`), `telemetry_wave4_before.json` / `telemetry_wave4.json`
+
+Why: the turn-in pass calmed the car but cost feel. A 0.35 s half-steer tap at 240 km/h moved the car 17.8 m (27.4 m before) and the
+slalom swung 0.53 rad/s (0.79 before). The owner found driving not enjoyable: slow, artificial, over-assisted. The harness now also
+measures lane changes at 120/180/240, a double lane change, wall glances, slalom at three rhythms and a launch yaw check.
+
+What the numbers showed: the two yaw controls act on any yaw, so they also eat taps and swings.
+- `YAW_CENTRED_*` (extra damping at a centred wheel) removed about 7 m of the 240 km/h tap: it kills the yaw the nose still carries the
+  moment the wheel is let go, so the heading change of the tap is lost. The held-steer release settle did not need it that early.
+- `YAW_CAP_*` limited the slalom swing and the tap. A held full lock overshoots (1.5x steady); a swing from one corner into the
+  next and a half-wheel nudge do not need the same limit. Under a plain yaw cap the slalom amplitude and the step overshoot trade 1:1.
+
+Changes (`arcade_car.gd`, shared constants, so every car and the AI get them; grounded, not drifting, no handbrake only):
+1. `YAW_CENTRED_DELAY_S` 0.3 + `FADE_S` 0.1: the centred-wheel damping starts 0.3 s after the wheel is centred, then 8 1/s (was 5 at once).
+   The nose keeps the swing of a tap; the settle after a held steer is still 0.53 s.
+2. `YAW_CAP_PARTIAL_*`: the cap is 40 % looser for half a wheel or less (full again above 0.75 of lock). A nudge is not a full-lock
+   turn-in. Full-lock holds are unchanged (yaw overshoot 1.23 / 1.24).
+3. `YAW_CAP_SWING_K` 3.0: a swing into the next corner may carry K times the yaw it is reversing (the slow 0.5 s average) on top of
+   the cap. Step overshoot is untouched (it starts from zero yaw); the slalom is not clamped to a turn-in ceiling.
+
+Tried and dropped: a lagged yaw (0.1 to 0.3 s) for the cap (the held overshoot peaks at the same time as the tap, so it either keeps
+the overshoot or loses the tap); a smaller steering lock at speed (taps got weaker, overshoot stayed); a softer cap damper alone
+(slalom and overshoot move 1:1).
+
+| Metric | before (HEAD) | after |
+|---|---|---|
+| lane change tap 120 / 180 / 240 km/h, lateral move | 16.3 / 18.0 / 17.8 m | **22.0 / 25.8 / 25.8 m** |
+| lane change settle after release 120 / 180 / 240 | 0.48 / 0.43 / 0.40 s | 0.53 / 0.50 / 0.50 s |
+| double lane change 120 / 180, end offset | 4.85 / 5.56 m | 6.36 / 8.38 m |
+| slalom 120 (0.7 s) yaw amplitude | 0.525 | **0.738** |
+| slalom 120 (0.45 s) / 180 (0.6 s) amplitude | 0.522 / 0.419 | 0.678 / 0.710 |
+| yaw_peak_over_steady 60 / 120 / 180 / 240 | 1.07 / 1.23 / 1.24 / 1.13 | 1.07 / 1.23 / 1.24 / 1.13 |
+| release_settle_s 60 / 120 / 180 / 240 | 0.45 / 0.50 / 0.48 / 0.43 | 0.48 / 0.53 / 0.53 / 0.53 |
+| steer_120 touch yaw_t63_s | 0.167 | 0.167 |
+| 0-100 / 0-200 / 100-0 | 3.83 s / 8.60 s / 34.7 m | 3.82 s / 8.60 s / 34.7 m |
+| wall glance 150 km/h at 12 deg: speed 1 s later / yaw peak / yaw settled | 157 km/h / 3.17 / 0.33 s | 157 km/h / 3.17 / 0.28 s |
+| wall glance 100 km/h at 25 deg: speed 1 s later / yaw peak / yaw settled | 103 km/h / 2.61 / 0.60 s | 104 km/h / 2.64 / 0.52 s |
+| drift 110: authority / spin | 36.2 deg / none | 34.8 deg / none |
+| drift exit speed (into / centred / counter-steer) | 152 / 197 / 182 km/h | 145 / 196 / 177 km/h |
+
+Targets: lane 240 >= 24 m (25.8), slalom >= 0.70 (0.738), overshoot <= 1.30 at 120/180 (1.23/1.24), release settle <= 0.55 (0.53),
+drift authority >= 30 deg (34.8), touch t63 <= 0.20 (0.167), no drift spin. `test_handling_telemetry` now fails if any of these slips.
+The wall glance is a body-collision case: the car keeps its speed and ends parallel to the wall at the glance angle (the yaw spike is
+the existing impact yaw clamp). The launch has no yaw and no lateral drift in the flat harness and the sim has no wheelspin state,
+so the launch is not changed.
+
+### Codex recovery (`origin/rescue/codex-street-player-experience` b0f86825 against 894969b9, physics files only)
+Taken:
+- `_update_gearbox`: the rpm is recomputed with the selected gear after a shift (the shift tick and the drive force used the old
+  ratio). Tests `test_geared_shift_rpm_uses_new_ratio`, `test_reset_clears_gearbox_transients`, `test_legacy_spec_gear_and_reset`.
+- `reset_to` clears shift cooldown, rpm and rpm_norm (plus the new `_centred_t`).
+- Tyre longitudinal resistance: brake, rolling, engine brake and handbrake are summed before `_resist`, so two resistances cannot
+  each stop the wheel and reverse it at crawl speed (`test_combined_resistance_does_not_reverse_slow_motion`).
+- `CarSpec.handbrake_force` (field only, default 0; not enabled on the car: -2 km/h exit speed, no measured gain).
+- `counter_steer_input_priority` with `_assisted_steer`: the counter-steer assist scales with the player's own input, so a centred or
+  counter-steering wheel is never overridden and the command is continuous (`test_sable_analog_steering_preserves_direction_and_is_continuous`).
+  Enabled on `noctra_sable` (1.0), combined with the newer `DRIFT_INTO_ASSIST_CUT`. Measured cost: a full lock held into a 40 deg
+  slide exits 7 km/h slower (152 -> 145); counter-steer and centred exits are unchanged. Kept because it removes the auto-steering the
+  owner called artificial; set it to 0 in `noctra_sable.tres` for the old behaviour.
+Rejected: nothing else in the physics diff. The Codex branch had no drift servo, yaw cap or centred damping, so there was nothing to
+conflict with. The steer hunk was re-applied by hand around the existing `into` cut.
+
+### What to feel in a play session
+1. Flick the wheel for a quarter second at 200+ km/h: the car moves over a lane and the nose settles straight in half a second.
+2. Slalom through cones at 120 to 180 km/h: each swing carries into the next corner, with no wall of damping at the end of a swing.
+3. Hold full lock in a corner, then let go: it settles in about half a second without the old second wobble (overshoot unchanged).
+4. Handbrake with steer into a corner, steer to hold it: the angle follows the wheel (about 40 deg at full lock); counter-steer
+   straightens quickly; letting go ends it without a spin. Full lock held in a slide costs more speed than before.
+5. Brush a wall at 150 km/h: you keep the speed and finish parallel to the wall without a spin.

@@ -65,12 +65,20 @@ func test_telemetry() -> void:
 	_out["car"] = CarCatalog.STARTER
 	await _launch()
 	await _braking()
-	for kmh: float in [60.0, 120.0, 180.0]:
+	for kmh: float in [60.0, 120.0, 180.0, 240.0]:
 		await _step_steer(kmh, false)
 	await _step_steer(120.0, true)
 	await _slalom(120.0, 0.7)
-	await _lane_change(240.0)
+	await _slalom(120.0, 0.45)
+	await _slalom(180.0, 0.6)
+	for kmh: float in [120.0, 180.0, 240.0]:
+		await _lane_change(kmh)
+	for kmh: float in [120.0, 180.0]:
+		await _double_lane_change(kmh)
+	await _wall_glance(150.0, 12.0)
+	await _wall_glance(100.0, 25.0)
 	await _drift()
+	_guard()
 	_write()
 	_drv.free()
 	await cleanup([_ground])
@@ -84,6 +92,7 @@ func _launch() -> void:
 	var shifts: Array[float] = []
 	var last_gear: int = car.gear
 	var pitch_max: float = 0.0
+	var yaw_max: float = 0.0
 	for tick: int in int(30.0 * HZ):
 		await frames(1)
 		var t: float = (tick + 1) / HZ
@@ -94,6 +103,7 @@ func _launch() -> void:
 		if car.gear > last_gear:
 			shifts.append(snappedf(t, 0.01))
 		last_gear = car.gear
+		yaw_max = maxf(yaw_max, absf(_yaw(car)))
 		if t < 2.0:
 			pitch_max = maxf(pitch_max, rad_to_deg(car.global_transform.basis.z.y))  # nose-up squat in degrees
 		if car.speed_kmh >= 250.0:
@@ -102,7 +112,7 @@ func _launch() -> void:
 	for i: int in range(1, shifts.size()):
 		gaps.append(snappedf(shifts[i] - shifts[i - 1], 0.01))
 	_out["launch"] = {"t_0_100_s": t100, "t_0_200_s": t200, "upshift_times_s": shifts, "shift_gaps_s": gaps,
-		"launch_pitch_deg": snappedf(pitch_max, 0.01)}
+		"launch_pitch_deg": snappedf(pitch_max, 0.01), "launch_yaw_max_rads": snappedf(yaw_max, 0.001), "launch_x_drift_m": snappedf(car.global_position.x, 0.01)}
 	check(t100 > 0.0 and t100 < 8.0, "0-100 %.2f s" % t100)
 	await cleanup([car])
 
@@ -180,6 +190,7 @@ func _slalom(kmh: float, half_period: float) -> void:
 	await _to_speed(car, kmh)
 	var st: Array[float] = []
 	var yw: Array[float] = []
+	var slip_peak: float = 0.0
 	var n: int = int(6.0 * HZ)
 	for tick: int in n:
 		var target: float = 1.0 if int(tick / (half_period * HZ)) % 2 == 0 else -1.0
@@ -188,6 +199,7 @@ func _slalom(kmh: float, half_period: float) -> void:
 		await frames(1)
 		st.append(target)
 		yw.append(_yaw(car))
+		slip_peak = maxf(slip_peak, absf(car.drift_angle_deg))
 	var best_lag: int = 0
 	var best: float = -INF
 	for lag: int in range(0, 66):
@@ -211,8 +223,9 @@ func _slalom(kmh: float, half_period: float) -> void:
 	var cross_mean: float = 0.0
 	for c: float in cross:
 		cross_mean += c / maxf(cross.size(), 1.0)
-	_out["slalom_%d" % int(kmh)] = {"yaw_lag_s": snappedf(best_lag / HZ, 0.001), "flip_to_yaw_reversal_s": snappedf(cross_mean, 0.001), "yaw_amp_rads": snappedf(amp, 0.001),
-		"speed_end_kmh": snappedf(car.speed_kmh, 0.1)}
+	var key: String = "slalom_%d" % int(kmh) if is_equal_approx(half_period, 0.7) else "slalom_%d_%d" % [int(kmh), int(half_period * 100.0)]
+	_out[key] = {"yaw_lag_s": snappedf(best_lag / HZ, 0.001), "flip_to_yaw_reversal_s": snappedf(cross_mean, 0.001), "yaw_amp_rads": snappedf(amp, 0.001),
+		"slip_max_deg": snappedf(slip_peak, 0.1), "speed_end_kmh": snappedf(car.speed_kmh, 0.1)}
 	await cleanup([car])
 
 
@@ -236,6 +249,89 @@ func _lane_change(kmh: float) -> void:
 		"settle_after_release_s": snappedf(settle, 0.01), "slip_end_deg": snappedf(car.drift_angle_deg, 0.1)}
 	await cleanup([car])
 
+## Two quick half-steer taps in opposite directions (0.35 s each, 0.45 s apart), then centre: a chicane at speed.
+## Reports the first lateral swing, the yaw peaks of both taps and the time until the yaw is gone.
+func _double_lane_change(kmh: float) -> void:
+	var car := _spawn()
+	await _to_speed(car, kmh)
+	var x0: float = car.global_position.x
+	var swing1: float = 0.0
+	var peak1: float = 0.0
+	var peak2: float = 0.0
+	var settle: float = -1.0
+	var t_end: float = 0.35 + 0.45 + 0.35
+	for tick: int in int(4.0 * HZ):
+		var t: float = tick / HZ
+		var target: float = 0.0
+		if t < 0.35:
+			target = 0.5
+		elif t >= 0.8 and t < t_end:
+			target = -0.5
+		_hold(car, kmh)
+		_steer_tick(car, target)
+		await frames(1)
+		var y: float = absf(_yaw(car))
+		if t < 0.8:
+			peak1 = maxf(peak1, y)
+			swing1 = maxf(swing1, absf(car.global_position.x - x0))
+		else:
+			peak2 = maxf(peak2, y)
+		if t >= t_end and settle < 0.0 and y < 0.02:
+			settle = t - t_end
+	_out["double_lane_change_%d" % int(kmh)] = {"first_move_m": snappedf(swing1, 0.01), "end_offset_m": snappedf(absf(car.global_position.x - x0), 0.01),
+		"yaw_peak_1_rads": snappedf(peak1, 0.001), "yaw_peak_2_rads": snappedf(peak2, 0.001), "settle_after_s": snappedf(settle, 0.01),
+		"slip_end_deg": snappedf(car.drift_angle_deg, 0.1), "speed_end_kmh": snappedf(car.speed_kmh, 0.1)}
+	await cleanup([car])
+
+
+## Wall glance: the car drives straight (throttle held, wheel centred) into a wall that converges on its right side at
+## angle_deg. Reports the speed kept, the yaw peak, the heading change and how long until the yaw is under 0.05 rad/s again.
+func _wall_glance(kmh: float, angle_deg: float) -> void:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 32  # the track guard layer: the car's body hits it, its tyre rays do not
+	wall.collision_mask = 0
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.0, 3.0, 400.0)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	wall.add_child(cs)
+	var th: float = deg_to_rad(angle_deg)
+	var z_hit: float = -kmh / 3.6 * 2.5  # the wall face crosses x = 1.0 here
+	var normal := Vector3(cos(th), 0.0, -sin(th))
+	wall.position = Vector3(1.0, 1.5, z_hit) + normal * 0.5
+	wall.rotation.y = th
+	var car := _spawn()
+	await _to_speed(car, kmh)
+	car.global_position = Vector3(0.0, 0.47, 0.0)
+	add(wall)  # only now: the run-up to speed would have driven into it
+	var hit_t: Array[float] = [-1.0]
+	var t: float = 0.0
+	var kmh_in: float = car.speed_kmh
+	var yaw_peak: float = 0.0
+	var head_max: float = 0.0
+	var para_t: float = -1.0
+	var kmh_1s: float = 0.0
+	for tick: int in int(5.0 * HZ):
+		t = tick / HZ
+		_hold(car, kmh)
+		_steer_tick(car, 0.0)
+		await frames(1)
+		var fwd: Vector3 = -car.global_transform.basis.z
+		var head: float = rad_to_deg(atan2(fwd.x, -fwd.z))  # positive = nose to the right, into the wall
+		if hit_t[0] < 0.0 and absf(head) > 0.8:  # the wall turned the nose (a scrape is below the hit signal's impulse)
+			hit_t[0] = t
+		if hit_t[0] >= 0.0:
+			yaw_peak = maxf(yaw_peak, absf(_yaw(car)))
+			head_max = maxf(head_max, absf(head))
+			if t - hit_t[0] >= 1.0 and kmh_1s == 0.0:
+				kmh_1s = car.speed_kmh
+			if t - hit_t[0] > 0.1 and para_t < 0.0 and absf(_yaw(car)) < 0.05:
+				para_t = t - hit_t[0]
+	var fe: Vector3 = -car.global_transform.basis.z
+	_out["wall_glance_%d_%d" % [int(kmh), int(angle_deg)]] = {"hit": hit_t[0] >= 0.0, "speed_in_kmh": snappedf(kmh_in, 0.1), "speed_1s_after_kmh": snappedf(kmh_1s, 0.1),
+		"yaw_peak_rads": snappedf(yaw_peak, 0.001), "heading_swing_deg": snappedf(head_max, 0.1), "yaw_settled_after_s": snappedf(para_t, 0.01),
+		"heading_end_deg": snappedf(rad_to_deg(atan2(fe.x, -fe.z)), 0.1)}
+	await cleanup([car, wall])
 
 ## Handbrake drift at 110 km/h: steer right + handbrake 0.45 s, then one of three steer choices for 1.5 s with throttle,
 ## then centre. Angle spread between the choices = how much the player decides the drift.
@@ -288,6 +384,21 @@ func _drift() -> void:
 	res["player_angle_authority_deg"] = snappedf(float(angles[1.0]) - float(angles[-0.6]), 0.1)
 	_out["drift_110"] = res
 
+
+## The feel targets of the 2026-12-04 balance pass: a tap still moves the car, a swing still swings, and the overshoot,
+## the release and the drift hand stay where the turn-in pass put them.
+func _guard() -> void:
+	check(float(_out["lane_change_240"]["lateral_move_m"]) >= 24.0, "lane change 240 km/h moved %.1f m" % float(_out["lane_change_240"]["lateral_move_m"]))
+	check(float(_out["slalom_120"]["yaw_amp_rads"]) >= 0.70, "slalom 120 yaw amplitude %.2f" % float(_out["slalom_120"]["yaw_amp_rads"]))
+	for key: String in ["steer_120", "steer_180"]:
+		var o: Dictionary = _out[key]
+		check(float(o["yaw_peak_over_steady"]) <= 1.30, "%s yaw overshoot %.2f" % [key, float(o["yaw_peak_over_steady"])])
+		check(float(o["release_settle_s"]) <= 0.55, "%s release settle %.2f s" % [key, float(o["release_settle_s"])])
+	check(float(_out["steer_120_touch"]["yaw_t63_s"]) <= 0.20, "touch steer yaw t63 %.2f s" % float(_out["steer_120_touch"]["yaw_t63_s"]))
+	var d: Dictionary = _out["drift_110"]
+	check(float(d["player_angle_authority_deg"]) >= 30.0, "drift angle authority %.1f deg" % float(d["player_angle_authority_deg"]))
+	for key: String in ["follow_steer_1.0", "follow_steer_0.0", "follow_steer_-0.6"]:
+		check(not bool(d[key]["spun"]), "drift %s spun" % key)
 
 func _write() -> void:
 	var tag: String = "run"
