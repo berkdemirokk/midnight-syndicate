@@ -35,6 +35,16 @@ const IMPACT_YAW_MAX_RAD_S: float = 3.5
 ## corner is untouched. Off in a drift and on the handbrake, where the slide is the point.
 const YAW_WOBBLE_DAMP: float = 3.0  ## shortcut: one value for every class, upgrade to a CarSpec field with car_spec.gd
 const YAW_WOBBLE_AVG_S: float = 0.5
+## Turn-in yaw ceiling: the front tyres reach their peak before the rear builds slip, so the yaw rate jumped to 1.5x
+## (120 km/h) and 1.75x (180 km/h) of what the grip can hold, then fell back (telemetry 2026-12-04). Yaw rate above what the
+## tyres can turn the velocity with (grip x g x downforce gain / speed) is damped quickly; a steady corner sits below it.
+const YAW_CAP_G_SHARE: float = 0.93  ## share of the tyre grip g a yaw rate may ask for before the damper acts
+const YAW_CAP_DAMP: float = 70.0  ## 1/s, how hard the excess yaw rate is pulled back
+const YAW_CAP_MIN_SPEED_MS: float = 10.0  ## below this the cap uses this speed, so a crawl hairpin is not clamped
+## Release: with the wheel (nearly) centred, extra yaw damping so the car straightens in about half a second instead of
+## wobbling on for 0.6-0.8 s. It fades out as the steer rises, so a held corner and a drift are untouched.
+const YAW_CENTRED_DAMP: float = 5.0  ## 1/s, extra yaw rate decay at a fully centred wheel
+const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
 
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
@@ -431,9 +441,19 @@ func _physics_process(delta: float) -> void:
 	else:
 		_servo_dir = 0.0
 	var yaw_rate: float = w.dot(up)
+	var i_yaw_all: float = mass / 12.0 * (spec.body_size.x * spec.body_size.x + spec.body_size.z * spec.body_size.z)
 	_yaw_avg = lerpf(_yaw_avg, yaw_rate, clampf(delta / YAW_WOBBLE_AVG_S, 0.0, 1.0))
 	if grounded >= 2 and not is_drifting and not handbrake:
 		apply_torque(-up * (YAW_WOBBLE_DAMP * mass * (yaw_rate - _yaw_avg)))
+	if grounded >= 2 and not is_drifting and not handbrake:
+		var grip_g: float = minf(spec.grip_front, spec.grip_rear) * (1.0 + spec.downforce * speed_ms * speed_ms / maxf(mass * _gravity, MIN_DIVISOR))
+		var yaw_cap: float = YAW_CAP_G_SHARE * grip_g * _gravity / maxf(speed_ms, YAW_CAP_MIN_SPEED_MS)
+		var yaw_excess: float = absf(yaw_rate) - yaw_cap
+		if yaw_excess > 0.0:
+			apply_torque(-up * (YAW_CAP_DAMP * i_yaw_all * yaw_excess * signf(yaw_rate)))
+	if grounded >= 2 and not is_drifting and not handbrake:
+		var centred: float = 1.0 - clampf(absf(steer_in) / YAW_CENTRED_BAND, 0.0, 1.0)
+		apply_torque(-up * (YAW_CENTRED_DAMP * i_yaw_all * yaw_rate * centred))
 	if grounded == 0:
 		apply_central_force(Vector3.DOWN * (mass * _gravity * (spec.airborne_gravity_mult - 1.0)))
 		apply_torque(up * (-steer_in * spec.air_control_torque))
