@@ -30,6 +30,15 @@ var _scene: RaceScene
 var _player_place_changes: Array = []
 var _field_swaps: int = 0
 var _last_places: Dictionary = {}
+var _contacts: Array = []  ## merged hit events: {t, car, other (car name or "wall"), peak_impulse, ticks}
+var _open_contact: Dictionary = {}  ## "car|other" -> index in _contacts of the event still running
+const CONTACT_MERGE_S: float = 0.25  ## hit signals of one pair closer than this are one contact
+const TOUCH_HALF_W_M: float = 2.2  ## another car's centre inside this half width and half length of a car = bodies touching
+const TOUCH_HALF_L_M: float = 4.6
+var _names: Dictionary = {}  ## car -> standings name
+var _touch_open: Dictionary = {}  ## sorted pair key -> index in _touches of the running touch
+var _touches: Array = []  ## {pair, t, last_t, ticks, min_speed_rel_kmh}
+const CONTACT_CAR_RANGE_M: float = 3.4  ## another car this close to the hit point counts as the other party
 
 
 func _ready() -> void:
@@ -128,6 +137,10 @@ func _run() -> void:
 					d._launch_cap = 1.0
 	var player: ArcadeCar = _scene.player
 	race.position_changed.connect(_on_position_changed)
+	for st0: Dictionary in race.get_standings():
+		_names[st0["car"]] = str(st0["name"])
+	for c: ArcadeCar in _scene.cars:
+		c.hit.connect(_on_car_hit.bind(c))
 	var grid: Array = []
 	for st: Dictionary in race.get_standings():
 		grid.append({"name": st["name"], "car": (st["car"] as Node).name, "grid_distance_m": snappedf(float(st["distance"]), 0.01), "place": st["place"], "is_player": st["car"] == player})
@@ -139,12 +152,16 @@ func _run() -> void:
 	while frames <= max_frames:
 		if frames % CAM_EVERY == 0 and race.race_time <= CAM_SECONDS:
 			cam_curve.append({"t": snappedf(race.race_time, 0.001), "fov_deg": snappedf(_scene.camera.fov, 0.001), "back_m": snappedf(_scene.camera.kick_back_m, 0.001), "launch_env": snappedf(_scene.camera.launch_envelope(), 0.001), "speed_kmh": snappedf(player.speed_kmh, 0.1)})
+		if race.race_time > 0.0:
+			_track_touches(race.race_time)
 		if race.race_time >= t_next - 0.0001:
 			samples.append(_sample(race, player, t_next))
 			t_next += SAMPLE_S
 		await get_tree().physics_frame
 		frames += 1
 	var summary: Dictionary = _summary(samples, seconds)
+	summary["contacts"] = _contact_summary(player)
+	summary["touches"] = _touch_summary(player)
 	var report: Dictionary = {
 		"label": label,
 		"track": track_key,
@@ -159,6 +176,8 @@ func _run() -> void:
 		"grid": grid,
 		"summary": summary,
 		"player_place_changes": _player_place_changes,
+		"contacts": _contacts,
+		"touches": _touches,
 		"samples": samples,
 	}
 	var abs_path: String = ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
@@ -171,6 +190,99 @@ func _run() -> void:
 	_scene.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)
+
+
+func _on_car_hit(impulse: float, world_pos: Vector3, car: ArcadeCar) -> void:
+	var t: float = _scene.race.race_time
+	if t < 0.0:
+		return
+	var other: String = "wall"
+	var best_d: float = CONTACT_CAR_RANGE_M
+	for o: ArcadeCar in _scene.cars:
+		if o == car:
+			continue
+		var d: float = o.global_position.distance_to(world_pos)
+		if d < best_d:
+			best_d = d
+			other = str(_names.get(o, o.name))
+	var key: String = "%s|%s" % [str(_names.get(car, car.name)), other]
+	if _open_contact.has(key):
+		var ev: Dictionary = _contacts[int(_open_contact[key])]
+		if t - float(ev["last_t"]) <= CONTACT_MERGE_S:
+			ev["last_t"] = snappedf(t, 0.001)
+			ev["peak_impulse"] = maxf(float(ev["peak_impulse"]), snappedf(impulse, 1.0))
+			ev["ticks"] = int(ev["ticks"]) + 1
+			return
+	_open_contact[key] = _contacts.size()
+	_contacts.append({"t": snappedf(t, 0.01), "last_t": snappedf(t, 0.001), "car": str(_names.get(car, car.name)), "is_player": car == _scene.player, "other": other,
+		"peak_impulse": snappedf(impulse, 1.0), "ticks": 1})
+
+
+## Bodies overlapping by their boxes, whatever the impulse (a light bump never reaches the hit signal's threshold).
+func _track_touches(t: float) -> void:
+	var cars: Array = _scene.cars
+	for i: int in cars.size():
+		for j: int in range(i + 1, cars.size()):
+			var a: ArcadeCar = cars[i]
+			var b: ArcadeCar = cars[j]
+			var rel: Vector3 = a.global_transform.affine_inverse() * b.global_position
+			var key: String = "%s + %s" % [str(_names.get(a, a.name)), str(_names.get(b, b.name))]
+			if absf(rel.x) < TOUCH_HALF_W_M and absf(rel.z) < TOUCH_HALF_L_M:
+				var rv: float = (a.linear_velocity - b.linear_velocity).length() * 3.6
+				if _touch_open.has(key) and t - float(_touches[int(_touch_open[key])]["last_t"]) <= CONTACT_MERGE_S:
+					var ev: Dictionary = _touches[int(_touch_open[key])]
+					ev["last_t"] = snappedf(t, 0.001)
+					ev["ticks"] = int(ev["ticks"]) + 1
+					ev["max_rel_speed_kmh"] = maxf(float(ev["max_rel_speed_kmh"]), snappedf(rv, 0.1))
+				else:
+					_touch_open[key] = _touches.size()
+					_touches.append({"pair": key, "t": snappedf(t, 0.01), "last_t": snappedf(t, 0.001), "ticks": 1, "max_rel_speed_kmh": snappedf(rv, 0.1)})
+
+
+func _touch_summary(player: ArcadeCar) -> Dictionary:
+	var pname: String = str(_names.get(player, player.name))
+	var with_player: int = 0
+	var worst: float = 0.0
+	for ev: Dictionary in _touches:
+		if str(ev["pair"]).contains(pname):
+			with_player += 1
+			worst = maxf(worst, float(ev["max_rel_speed_kmh"]))
+	return {"touch_events": _touches.size(), "touch_events_with_player": with_player, "worst_player_touch_rel_speed_kmh": worst}
+
+
+## Car-car contacts (each pair is reported by both cars, so a pair is counted once) and wall contacts, per party.
+func _contact_summary(player: ArcadeCar) -> Dictionary:
+	var pairs: Dictionary = {}
+	var walls: Dictionary = {}
+	var player_car_hits: int = 0
+	var player_car_peak: float = 0.0
+	var player_wall_hits: int = 0
+	var player_wall_peak: float = 0.0
+	var rival_car_hits: int = 0
+	var rival_wall_hits: int = 0
+	var worst_pair: float = 0.0
+	for ev: Dictionary in _contacts:
+		var peak: float = float(ev["peak_impulse"])
+		if ev["other"] == "wall":
+			walls[ev["car"]] = int(walls.get(ev["car"], 0)) + 1
+			if ev["is_player"]:
+				player_wall_hits += 1
+				player_wall_peak = maxf(player_wall_peak, peak)
+			else:
+				rival_wall_hits += 1
+		else:
+			var names: Array = [str(ev["car"]), str(ev["other"])]
+			names.sort()
+			var pk: String = "%s + %s @%.1fs" % [names[0], names[1], float(ev["t"])]
+			pairs[pk] = maxf(float(pairs.get(pk, 0.0)), peak)
+			worst_pair = maxf(worst_pair, peak)
+			if ev["is_player"]:
+				player_car_hits += 1
+				player_car_peak = maxf(player_car_peak, peak)
+	return {"car_car_pair_contacts": pairs.size(), "car_car_pairs": pairs, "worst_car_car_impulse": worst_pair,
+		"player_car_car_contacts": player_car_hits, "player_car_car_peak_impulse": player_car_peak,
+		"player_wall_contacts": player_wall_hits, "player_wall_peak_impulse": player_wall_peak,
+		"rival_wall_contacts": rival_wall_hits, "wall_contacts_by_car": walls}
 
 
 func _on_position_changed(car: ArcadeCar, place: int) -> void:

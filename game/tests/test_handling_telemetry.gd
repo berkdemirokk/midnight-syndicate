@@ -13,15 +13,22 @@ const DT: float = 1.0 / 60.0
 var _ground: StaticBody3D
 var _out: Dictionary = {}
 var _drv := PlayerDriver.new()  ## for its exported ramp rates only (never added to the tree)
+var _car_id: String = CarCatalog.STARTER  ## --telemetry-car=<spec id> picks another car; the hero numbers stay the default
 
 
 func _spawn() -> ArcadeCar:
 	var car := ArcadeCar.new()
-	car.spec = load("res://vehicles/specs/%s.tres" % CarCatalog.STARTER) as CarSpec
+	car.spec = load("res://vehicles/specs/%s.tres" % _car_id) as CarSpec
 	car.drift_servo = true  # as PlayerDriver sets it for the player's car
 	add(car)
 	car.reset_to(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.47, 0.0)))
 	return car
+
+
+## A held speed the car can actually reach (a hatch that tops out at 215 km/h has no 240 km/h scenario).
+func _reachable(kmh: float) -> bool:
+	var spec := load("res://vehicles/specs/%s.tres" % _car_id) as CarSpec
+	return spec.top_speed_kmh * 0.97 >= kmh
 
 
 func _hold(car: ArcadeCar, kmh: float) -> void:
@@ -62,22 +69,31 @@ func _lat_g(car: ArcadeCar) -> float:
 func test_telemetry() -> void:
 	_ground = FlatWorld.make_ground(0.0)
 	add(_ground)
-	_out["car"] = CarCatalog.STARTER
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--telemetry-car="):
+			_car_id = a.trim_prefix("--telemetry-car=")
+	_out["car"] = _car_id
 	await _launch()
 	await _braking()
 	for kmh: float in [60.0, 120.0, 180.0, 240.0]:
-		await _step_steer(kmh, false)
+		if _reachable(kmh):
+			await _step_steer(kmh, false)
 	await _step_steer(120.0, true)
 	await _slalom(120.0, 0.7)
 	await _slalom(120.0, 0.45)
-	await _slalom(180.0, 0.6)
+	if _reachable(180.0):
+		await _slalom(180.0, 0.6)
 	for kmh: float in [120.0, 180.0, 240.0]:
-		await _lane_change(kmh)
+		if _reachable(kmh):
+			await _lane_change(kmh)
 	for kmh: float in [120.0, 180.0]:
-		await _double_lane_change(kmh)
+		if _reachable(kmh):
+			await _double_lane_change(kmh)
 	await _wall_glance(150.0, 12.0)
 	await _wall_glance(100.0, 25.0)
 	await _drift()
+	if "--telemetry-power" in OS.get_cmdline_user_args():
+		await _corner_throttle_brake()
 	_guard()
 	_write()
 	_drv.free()
@@ -385,9 +401,46 @@ func _drift() -> void:
 	_out["drift_110"] = res
 
 
+## Optional (--telemetry-power): half lock held in a corner at 100 km/h for 1 s, then (a) full throttle, (b) lift-off,
+## (c) full brake, each for 1.5 s with the wheel held. Reports the slip angle and the yaw against the steady corner:
+## how loose the rear gets with the power on, how much the car tucks in on a lift, how it rotates under braking.
+func _corner_throttle_brake() -> void:
+	var res := {}
+	for phase: String in ["power", "lift", "brake"]:
+		var car := _spawn()
+		await _to_speed(car, 100.0)
+		for tick: int in int(1.0 * HZ):
+			_hold(car, 100.0)
+			_steer_tick(car, 0.5)
+			await frames(1)
+		var steady: float = absf(_yaw(car))
+		var s0: float = signf(_yaw(car))
+		var slip_max: float = 0.0
+		var yaw_max: float = 0.0
+		var yaw_end: float = 0.0
+		var spun: bool = false
+		for tick: int in int(1.5 * HZ):
+			car.input.throttle = 1.0 if phase == "power" else 0.0
+			car.input.brake = 1.0 if phase == "brake" else 0.0
+			_steer_tick(car, 0.5)
+			await frames(1)
+			slip_max = maxf(slip_max, absf(car.drift_angle_deg))
+			yaw_max = maxf(yaw_max, _yaw(car) * s0)
+			yaw_end = _yaw(car) * s0
+			spun = spun or absf(car.drift_angle_deg) > 60.0
+		res[phase] = {"steady_yaw_rads": snappedf(steady, 0.001), "yaw_peak_over_steady": snappedf(yaw_max / maxf(steady, 0.001), 0.01),
+			"yaw_end_over_steady": snappedf(yaw_end / maxf(steady, 0.001), 0.01), "slip_max_deg": snappedf(slip_max, 0.1), "spun": spun,
+			"speed_end_kmh": snappedf(car.speed_kmh, 0.1)}
+		await cleanup([car])
+	_out["corner_throttle_brake"] = res
+
+
 ## The feel targets of the 2026-12-04 balance pass: a tap still moves the car, a swing still swings, and the overshoot,
 ## the release and the drift hand stay where the turn-in pass put them.
 func _guard() -> void:
+	if _car_id != CarCatalog.STARTER:
+		_guard_class()
+		return
 	check(float(_out["lane_change_240"]["lateral_move_m"]) >= 24.0, "lane change 240 km/h moved %.1f m" % float(_out["lane_change_240"]["lateral_move_m"]))
 	check(float(_out["slalom_120"]["yaw_amp_rads"]) >= 0.70, "slalom 120 yaw amplitude %.2f" % float(_out["slalom_120"]["yaw_amp_rads"]))
 	for key: String in ["steer_120", "steer_180"]:
@@ -400,8 +453,19 @@ func _guard() -> void:
 	for key: String in ["follow_steer_1.0", "follow_steer_0.0", "follow_steer_-0.6"]:
 		check(not bool(d[key]["spun"]), "drift %s spun" % key)
 
+## Other cars: only "is it obviously broken" bounds (no spin, it turns, nothing rings), not the hero feel targets.
+func _guard_class() -> void:
+	for key: String in _out.keys():
+		if key.begins_with("steer_") and not key.ends_with("_touch") and int(key.trim_prefix("steer_")) >= 100:
+			check(float(_out[key]["yaw_peak_over_steady"]) <= 1.5, "%s %s yaw overshoot %.2f" % [_car_id, key, float(_out[key]["yaw_peak_over_steady"])])
+		if key.begins_with("lane_change_"):
+			check(float(_out[key]["lateral_move_m"]) >= 8.0, "%s %s moved %.1f m" % [_car_id, key, float(_out[key]["lateral_move_m"])])
+	for key: String in ["follow_steer_1.0", "follow_steer_0.0", "follow_steer_-0.6"]:
+		check(not bool(_out["drift_110"][key]["spun"]), "%s drift %s spun" % [_car_id, key])
+
+
 func _write() -> void:
-	var tag: String = "run"
+	var tag: String = "run" if _car_id == CarCatalog.STARTER else "run_" + _car_id
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--telemetry-tag="):
 			tag = a.trim_prefix("--telemetry-tag=")
