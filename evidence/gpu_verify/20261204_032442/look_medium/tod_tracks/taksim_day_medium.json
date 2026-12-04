@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.999,
+  "luma_min": 0.0,
+  "name": "taksim_day_medium",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 412,
+    "draw_calls_min": 349,
+    "driver": "vulkan",
+    "fps": 224.074,
+    "frame_ms_avg": 4.463,
+    "frame_ms_p95": 5.63,
+    "frame_ms_p99": 5.683,
+    "frames": 60,
+    "objects": 607,
+    "os": "Windows",
+    "primitives": 489752,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.85,
+    "video_mem_mb": 789.388,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/pr14/evidence/screens/tod_tracks/taksim_day_medium.png",
+  "preset": "medium",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "medium",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.85,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "tod_tracks"
+}

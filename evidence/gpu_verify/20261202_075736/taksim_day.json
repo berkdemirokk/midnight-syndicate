@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "taksim_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 392,
+    "draw_calls_min": 380,
+    "driver": "vulkan",
+    "fps": 267.664,
+    "frame_ms_avg": 3.736,
+    "frame_ms_p95": 4.942,
+    "frame_ms_p99": 5.365,
+    "frames": 60,
+    "objects": 17648,
+    "os": "Windows",
+    "primitives": 362983,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 1059.487,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/taksim_day.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

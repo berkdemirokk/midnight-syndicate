@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "nisantasi_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 279,
+    "draw_calls_min": 262,
+    "driver": "vulkan",
+    "fps": 318.618,
+    "frame_ms_avg": 3.139,
+    "frame_ms_p95": 4.077,
+    "frame_ms_p99": 4.456,
+    "frames": 60,
+    "objects": 13792,
+    "os": "Windows",
+    "primitives": 341905,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 1107.016,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/nisantasi_day.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

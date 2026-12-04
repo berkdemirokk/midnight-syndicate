@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 325,
+    "draw_calls_min": 321,
+    "driver": "vulkan",
+    "fps": 358.038,
+    "frame_ms_avg": 2.793,
+    "frame_ms_p95": 3.585,
+    "frame_ms_p99": 4.184,
+    "frames": 60,
+    "objects": 14712,
+    "os": "Windows",
+    "primitives": 400515,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 942.515,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-base/evidence/screens/tod_tracks/yildirim_day.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}
