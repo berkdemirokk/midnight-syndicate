@@ -67,7 +67,9 @@ const ASPHALT_MATERIAL_NAME: String = "M_Asphalt"
 const ASPHALT_SHADER_PATH: String = "res://shaders/wet_asphalt.gdshader"
 const SHADOW_PROXY_NAME: String = CarLod.SHADOW_PROXY_NAME
 const FILL_LIGHT_NAME: String = "CarFillLight"
-const CAR_MESH_LOD_BIAS_LOW: float = 0.3  ## Low: car meshes take their imported mesh LODs sooner (CarLod.mesh_lod_bias); not the player's off the phone profile
+const PHONE_LOD1_RIVALS: int = 0  ## Medium/High on the phone profile: the same cap with one LOD1 rival (Bogaz High launch 547k against 450k with the pack)
+const LOW_LOD1_RIVALS: int = 0  ## Low: rivals allowed on LOD1 at once (nearest first), see _cap_rival_lod1. 1 still peaked at 240k on Bogaz
+const CAR_MESH_LOD_BIAS_LOW: float = 0.3
 const RIM_LIGHT_NAME: String = "CarRimLight"
 const UNDERGLOW_RIVAL: Array[Color] = [Color(1.0, 0.2, 0.55), Color(0.2, 0.75, 1.0), Color(1.0, 0.55, 0.15), Color(0.35, 1.0, 0.5)]  ## rival underglow colours, by grid slot
 const ISTANBUL_NAMES: PackedStringArray = ["Mert", "Emir", "Kerem", "Deniz", "Aras", "Baran", "Selim"]  ## rival names on the Istanbul tracks
@@ -93,6 +95,7 @@ var player: ArcadeCar
 var _car_paint: Dictionary = {}  ## car node -> paint colour, for the results chips
 var cars: Array[ArcadeCar] = []
 var camera: ChaseCamera
+var _rival_lods: Array[CarLod] = []  ## Low only, filled on first use by _cap_rival_lod1
 var hud: RaceHUD
 var pause_menu: PauseMenu
 var results_screen: ResultsScreen
@@ -161,6 +164,8 @@ func _process(delta: float) -> void:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null and Engine.get_process_frames() % 20 == 0:
 		WheelSpray.update_nearest(cars, player)
+	if cam != null and (Settings.get_preset_id() == "low" or GraphicsPreset.is_phone_profile()):
+		_cap_rival_lod1(cam.global_position, LOW_LOD1_RIVALS if Settings.get_preset_id() == "low" else PHONE_LOD1_RIVALS)
 	if _warm_pending_key != "" and not RaceWarmup.last_stats.is_empty():
 		_warmed_key = _warm_pending_key  ## the warm-up ran to its end (an aborted one leaves last_stats empty)
 		_warm_pending_key = ""
@@ -650,6 +655,25 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 		# Smoke, sparks and flames are particles: they must not be drawn again in the sun's shadow pass.
 		for g: Node in fx.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Low: when the pack bunches around the player (the early-race pack, a crash) several rivals came inside the LOD1 range
+## at once, each about 23k primitives against 5k on LOD2: Bogaz Low peaked at 257k against the 230k budget (car_launch,
+## 2026-12-04). Only the LOW_LOD1_RIVALS nearest rivals may draw LOD1; the others are floored at LOD2 for that frame.
+func _cap_rival_lod1(cam_pos: Vector3, allowed: int) -> void:
+	for l: CarLod in _rival_lods:
+		if not is_instance_valid(l):
+			_rival_lods.clear()  # a car left the scene: rebuild the list
+			break
+	if _rival_lods.is_empty():
+		for c: ArcadeCar in cars:
+			if c != player:
+				var l: CarLod = _car_lod(c)
+				if l != null:
+					_rival_lods.append(l)
+	_rival_lods.sort_custom(func(a: CarLod, b: CarLod) -> bool: return a.global_position.distance_squared_to(cam_pos) < b.global_position.distance_squared_to(cam_pos))
+	for i: int in _rival_lods.size():
+		_rival_lods[i].lod_floor = 0 if i < allowed else 2
 
 
 func _car_lod(car: ArcadeCar) -> CarLod:

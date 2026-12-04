@@ -33,6 +33,8 @@ const MIRROR_LOD2_START_M: float = 10.0  ## the mirror shows the 7k-tri LOD2 cop
 @export var mirror_lod3: bool = false
 @export var force_lod0: bool = false  ## player car and garage: LOD0 always, no distance switching
 @export var force_lod: int = -1  ## capture and tests: -1 automatic, 0..3 forces that LOD
+## Runtime floor on the automatic LOD (RaceScene on Low: only the nearest rivals may draw LOD1 when the pack bunches).
+var lod_floor: int = 0
 @export var paint_colour: Color = CarMaterials.DEFAULT_PAINT
 
 static var batch_draws: bool = true  ## off: wheels, brakes and underbody keep their own draws (set before the car enters the tree)
@@ -179,13 +181,14 @@ func lod_for_distance(d: float) -> int:
 		return 0
 	if force_lod >= 0:
 		return clampi(force_lod, 0, 3 if _has_lod3() else 2)
+	var lod: int = 3
 	if d < lod1_start_m:
-		return min_lod
-	if d < lod2_start_m:
-		return 1
-	if d < lod3_start_m or not _has_lod3():
-		return 2
-	return 3
+		lod = min_lod
+	elif d < lod2_start_m:
+		lod = 1
+	elif d < lod3_start_m or not _has_lod3():
+		lod = 2
+	return maxi(lod, mini(lod_floor, 3 if _has_lod3() else 2))
 
 
 ## LODs a camera at distance d (metres) draws: visibility range widened by its margins (a fade band draws both

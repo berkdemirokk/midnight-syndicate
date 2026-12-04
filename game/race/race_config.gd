@@ -35,7 +35,7 @@ extends Resource
 ## Rivals never draw LOD0 on Low (CarLod.min_lod = 1), so rival_lod1_start_low_m only ends the hidden LOD0 range.
 @export_range(3.0, 60.0, 0.5) var rival_lod1_start_low_m: float = 6.0
 @export_range(5.0, 120.0, 0.5) var rival_lod2_start_low_m: float = 12.0 ## 16 m kept the grid rival 12.8 m ahead on LOD1 (24k) and city Low at 240k primitives
-@export_range(10.0, 200.0, 0.5) var rival_lod3_start_low_m: float = 28.0 ## Low: rivals take LOD3 (about 2k triangles, 3 materials) here instead of 140 m: LOD2 is 7k and 8+ draws (Bogaz/Taksim Low launch at 277-285 draws, fx/perf)
+@export_range(10.0, 200.0, 0.5) var rival_lod3_start_low_m: float = 20.0 ## Low (28 m until 2026-12-04, when the early-race pack put Bogaz Low at 230.2k): rivals take LOD3 (about 2k triangles, 3 materials) here instead of 140 m: LOD2 is 7k and 8+ draws (Bogaz/Taksim Low launch at 277-285 draws, fx/perf)
 @export_range(0.1, 1.0, 0.01) var reflection_fraction_medium: float = 0.2  ## unused: Medium has no mirror since 2026-11-24 (draw-call budget); kept for a future Medium+ preset
 @export_range(0.0, 4.0, 0.01) var car_fill_energy: float = 1.0 ## fill light on the car layer only, see RaceScene.CAR_FILL_LAYER
 @export var car_fill_color: Color = Color(0.82, 0.9, 1.0)
