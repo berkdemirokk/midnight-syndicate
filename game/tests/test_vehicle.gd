@@ -669,3 +669,58 @@ func test_default_curve() -> void:
 		worst = maxf(worst, absf(tres_curve.sample(x) - def_curve.sample(x)))
 	metric("default_curve_max_diff", worst)
 	check(worst < 1e-4, "default engine force curve differs from noctra_sable.tres by %.5f" % worst)
+
+
+## Shift feedback and drive force must use the ratio of the newly selected gear on the same tick.
+func test_geared_shift_rpm_uses_new_ratio() -> void:
+	var car: ArcadeCar = _spawn(_origin(0.0, 0.0))
+	car.gear = 1
+	car._since_shift = 10.0
+	var shift_speed: float = car.spec.upshift_rpm_norm * car.spec.redline_rpm * TAU * car.spec.wheel_radius_rear / (60.0 * car._total_ratio(1)) * 1.01
+	car._update_gearbox(shift_speed, 1.0 / HZ)
+	var expected_up: float = shift_speed / car.spec.wheel_radius_rear * car._total_ratio(2) * 60.0 / TAU
+	metric("upshift_rpm_raw", car._rpm_raw)
+	metric("upshift_rpm_expected", expected_up)
+	check(car.gear == 2, "gearbox did not shift from first to second")
+	check(absf(car._rpm_raw - expected_up) < 0.1, "upshift RPM %.2f does not match second gear %.2f" % [car._rpm_raw, expected_up])
+	car._shift_t = 0.0
+	car._since_shift = 10.0
+	var down_speed: float = car.spec.downshift_rpm_norm * car.spec.redline_rpm * TAU * car.spec.wheel_radius_rear / (60.0 * car._total_ratio(2)) * 0.99
+	car._update_gearbox(down_speed, 1.0 / HZ)
+	var expected_down: float = down_speed / car.spec.wheel_radius_rear * car._total_ratio(1) * 60.0 / TAU
+	metric("downshift_rpm_raw", car._rpm_raw)
+	metric("downshift_rpm_expected", expected_down)
+	check(car.gear == 1, "gearbox did not shift from second to first")
+	check(absf(car._rpm_raw - expected_down) < 0.1, "downshift RPM %.2f does not match first gear %.2f" % [car._rpm_raw, expected_down])
+	await cleanup([car])
+
+
+func test_reset_clears_gearbox_transients() -> void:
+	var car: ArcadeCar = _spawn(_origin(0.0, 0.0))
+	car.gear = 3
+	car._shift_t = 0.1
+	car._since_shift = 0.0
+	car._rpm_raw = 7200.0
+	car._rpm_disp = 7000.0
+	car.rpm_norm = 0.9
+	car.reset_to(_origin(5.0, 0.0))
+	check(car.gear == 1 and car._shift_t == 0.0, "reset retained gear or torque cut")
+	check(car._rpm_raw == 0.0 and car._rpm_disp == car.spec.idle_rpm and car.rpm_norm == 0.0, "reset retained pre-reset RPM state")
+	check(car._since_shift >= car.spec.min_shift_gap_s, "reset retained shift cooldown")
+	await cleanup([car])
+
+
+## Older specs without gear ratios keep the existing speed-band gearbox path.
+func test_legacy_spec_gear_and_reset() -> void:
+	var legacy: CarSpec = _spec().duplicate(true) as CarSpec
+	legacy.gear_ratios = PackedFloat32Array()
+	var car: ArcadeCar = _spawn_with(_origin(0.0, 0.0), legacy)
+	check(not car._geared(), "empty gear ratios should select the legacy path")
+	var kmh: float = legacy.top_speed_kmh * 0.4
+	car._update_gear_and_rpm(kmh, kmh / 3.6, 1.0 / HZ)
+	var expected_gear: int = clampi(int(kmh / (legacy.top_speed_kmh / float(legacy.gear_count))) + 1, 1, legacy.gear_count)
+	check(car.gear == expected_gear, "legacy speed-band gear %d, expected %d" % [car.gear, expected_gear])
+	check(car.rpm_norm >= 0.0 and car.rpm_norm <= 1.0, "legacy RPM is out of range")
+	car.reset_to(_origin(0.0, 0.0))
+	check(car.gear == 1 and car.rpm_norm == 0.0, "legacy reset did not restore first gear and zero normalized RPM")
+	await cleanup([car])

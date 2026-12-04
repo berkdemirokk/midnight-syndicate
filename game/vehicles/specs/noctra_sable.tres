@@ -59,6 +59,7 @@ drift_min_angle_deg = 9.0
 drift_max_angle_deg = 48.0
 drift_exit_time = 0.35
 counter_steer_assist = 1.0
+counter_steer_input_priority = 1.0
 counter_steer_start = 0.5
 drift_yaw_damp_mult = 10.0
 drift_throttle_grip = 0.65
