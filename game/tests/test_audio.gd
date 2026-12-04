@@ -261,7 +261,7 @@ func test_opponent_has_fewer_layers_and_is_quieter() -> void:
 	_settle(oa)
 	check(oa.low == null and oa.nitro == null and oa.hiss == null, "opponent has player-only layers")
 	check(pa.low != null and pa.nitro != null, "player missing layers")
-	check(oa.mid.volume_db < pa.mid.volume_db - 6.0, "opponent engine not quieter")
+	check(oa.rival_engine_db() < pa.mid.volume_db - 6.0, "opponent engine not quieter")
 	check(oa.mid.attenuation_model == AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE, "opponent not positional")
 	await cleanup([pc, oc])
 

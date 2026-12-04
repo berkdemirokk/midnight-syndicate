@@ -53,6 +53,8 @@ var engine_index: int = 2  ## EngineLayers.ENGINE_NAMES index for this car
 var low: AudioStreamPlayer3D
 var mid: AudioStreamPlayer3D
 var high: AudioStreamPlayer3D
+var mid2: AudioStreamPlayer3D  ## opponent with layered loops: odd bands (mid carries the even ones)
+var rival_layered: bool = false  ## opponent plays its own engine family's band loops instead of the generic mid loop
 var squeal: AudioStreamPlayer3D
 var hiss: AudioStreamPlayer3D
 var nitro: AudioStreamPlayer3D
@@ -141,7 +143,12 @@ func _build() -> void:
 			_lv.append(_make_player(true))
 	else:
 		low = _loop_player(&"engine_low_loop", LAYER_DB, near) if is_player else null
-		mid = _loop_player(&"engine_mid_loop", LAYER_DB, near)
+		rival_layered = not is_player and EngineLayers.loops_ready()
+		if rival_layered:
+			mid = _make_player(false)
+			mid2 = _make_player(false)
+		else:
+			mid = _loop_player(&"engine_mid_loop", LAYER_DB, near)
 		high = _loop_player(&"engine_high_loop", LAYER_DB - 2.0, near) if is_player else null
 	squeal = _loop_player(&"tyre_squeal_loop", -80.0, near)
 	if is_player:
@@ -166,7 +173,7 @@ func _build() -> void:
 
 func _engine_players() -> Array[AudioStreamPlayer3D]:
 	var out: Array[AudioStreamPlayer3D] = []
-	for p: AudioStreamPlayer3D in [low, mid, high]:
+	for p: AudioStreamPlayer3D in [low, mid, mid2, high]:
 		if p != null:
 			out.append(p)
 	out.append_array(_lv)
@@ -175,7 +182,7 @@ func _engine_players() -> Array[AudioStreamPlayer3D]:
 
 func _all_players() -> Array[AudioStreamPlayer3D]:
 	var out: Array[AudioStreamPlayer3D] = []
-	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind]:
+	for p: AudioStreamPlayer3D in [low, mid, mid2, high, squeal, hiss, nitro, scrape, wind]:
 		if p != null:
 			out.append(p)
 	out.append_array(_lv)
@@ -293,6 +300,8 @@ func update_audio(delta: float) -> void:
 
 	if layered:
 		_update_layers(thr, delta)
+	elif rival_layered:
+		_update_rival(thr, delta)
 	else:
 		_update_engine(thr)
 	_update_tyres(delta)
@@ -394,6 +403,52 @@ func _free_slot(s: int) -> void:
 		_vgain[v] = 0.0
 		if _lv[v].playing:
 			_lv[v].stop()
+
+
+## Opponent engine on its own family's band loops (on-load set), two positional voices. Adjacent bands always
+## differ in parity, so mid takes the even bands and mid2 the odd ones: a voice only changes loop when its old
+## band has faded to silence, and no slot bookkeeping is needed. Louder with rpm and throttle.
+func _update_rival(thr: float, delta: float) -> void:
+	var sp: CarSpec = car.spec
+	var idle: float = sp.idle_rpm if sp != null else 1000.0
+	var redline: float = sp.redline_rpm if sp != null else 7500.0
+	engine_index = EngineLayers.engine_for_spec(sp)
+	_rpm_abs = idle + clampf(rpm_smooth, 0.0, 1.0) * (redline - idle)
+	var w: PackedFloat32Array = EngineLayers.band_weights(_rpm_abs, 1.0)
+	var level: float = lerpf(0.55, 1.0, clampf(rpm_smooth, 0.0, 1.0)) * lerpf(0.6, 1.0, clampf(thr, 0.0, 1.0)) * _shift_gain
+	var k: float = 1.0 - exp(-VOICE_FADE * delta)
+	for parity: int in 2:
+		var p: AudioStreamPlayer3D = mid if parity == 0 else mid2
+		var band: int = -1
+		var wb: float = 0.0
+		for b: int in range(parity, EngineLayers.BANDS, 2):
+			if w[b * 2 + 1] > wb:
+				wb = w[b * 2 + 1]
+				band = b
+		var target: float = 0.0
+		if band >= 0 and wb > AUDIBLE_FLOOR:
+			var id: StringName = EngineLayers.loop_id(engine_index, band, 1)
+			var s: AudioStream = AudioLib.get_stream(id)
+			if p.stream != s and _vgain[parity] < 0.02:
+				p.stream = s
+				if p.is_inside_tree():
+					p.play(_rng.randf_range(0.0, 1.5))  # rivals on the same family do not phase-lock
+			if p.stream == s:
+				target = wb * EngineLayers.loop_norm(engine_index, band, 1) * LAYER_GAIN * level
+				p.pitch_scale = EngineLayers.band_pitch(_rpm_abs, band)
+		_vgain[parity] = lerpf(_vgain[parity], target, k)
+		p.volume_db = _db(_vgain[parity]) + OPPONENT_DB
+		if not p.playing and p.stream != null and p.is_inside_tree() and target > 0.0:
+			p.play(_rng.randf_range(0.0, 1.5))
+		elif p.playing and target <= 0.0 and _vgain[parity] < 0.001:
+			p.stop()  # a silent band voice frees its mixer slot
+
+
+## Louder of the rival engine voices in dB (tests and the evidence log).
+func rival_engine_db() -> float:
+	if not rival_layered:
+		return mid.volume_db if mid != null else -80.0
+	return maxf(mid.volume_db, mid2.volume_db)
 
 
 func _update_engine(thr: float) -> void:

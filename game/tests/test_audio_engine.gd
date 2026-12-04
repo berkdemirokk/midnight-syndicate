@@ -72,8 +72,9 @@ func test_voice_cap_player_and_rival() -> void:
 	var rca: CarAudio = rrig[1]
 	var rres: Array = _sweep(rcar, rca)
 	metric("rival_max_engine_voices", rres[0])
-	check(rres[0] <= 1, "rival plays %d engine voices, cap is 1" % rres[0])
-	check(not rca.layered and rca.high == null, "rival must use the single old loop")
+	# 2026-12-04: a rival plays its family's band loops on two voices (even/odd band), never the player's four
+	check(rres[0] <= 2, "rival plays %d engine voices, cap is 2" % rres[0])
+	check(not rca.layered and rca.high == null and rca.rival_layered, "rival must use two band voices, not the player engine")
 	await cleanup([pcar, rcar])
 
 
@@ -190,14 +191,16 @@ func test_rival_level_follows_rpm_and_keeps_a_floor() -> void:
 	car.rpm_norm = 0.3
 	for i: int in 180:
 		ca.update_audio(DT)
-	var low_db: float = ca.mid.volume_db
+	var low_db: float = ca.rival_engine_db()
 	car.rpm_norm = 0.99
 	for i: int in 180:
 		ca.update_audio(DT)
-	var red_db: float = ca.mid.volume_db
+	var red_db: float = ca.rival_engine_db()
 	metric("rival_mid_db_low_high", [snappedf(low_db, 0.1), snappedf(red_db, 0.1)])
 	check(red_db > -25.0, "rival is silent at redline: %f dB" % red_db)
-	check(low_db > red_db, "rival level does not follow rpm: low %f red %f" % [low_db, red_db])
+	# 2026-12-04: rivals play their own family's band loops (CarAudio._update_rival); a rival at redline is louder than at 30%
+	check(ca.rival_layered, "rival is not on the layered band loops")
+	check(red_db > low_db, "rival level does not rise with rpm: low %f red %f" % [low_db, red_db])
 	await cleanup([car])
 
 
