@@ -1,5 +1,38 @@
 # Quality gate report
 
+## Latest: fx/pr14-gpu 7879e90e (code 27441073, round 3), 2026-12-04 04:10
+
+**Result: 52.5/100 after the skeptic (reviewers 55.5). The earlier score was 51.5. Target not met.** Workflow `wf_69ea669c-84f`.
+
+| Area | Max | Reviewer | After skeptic |
+|---|---|---|---|
+| City and lighting | 25 | 13 | **12** |
+| Vehicles, garage, UI | 40 | 23.5 | **22** |
+| Physics/AI, performance | 35 | 19 | **18.5** |
+
+**Round 3 brought:**
+- the Tenko R gearbox fix (the gear readout was right, the ratios were wrong);
+- Low night with baked wet reflections and road AO;
+- a wider and lower chase camera at speed, plus a rival nitro glow;
+- the garage wallet plate and clearer HUD labels;
+- more roster variety and a showroom menu;
+- railings and CC0 walls on the side-district facades.
+
+GPU verify `20261204_032442` has 0 cells over budget. These are desktop numbers, not iPhone numbers.
+
+**Skeptic's key point:** the iPhone build starts on the Low preset. On Low:
+- the side-district facades are flat or pixelated;
+- the default Vampa paint shows white blotches;
+- road blobs remain.
+
+Round 4 works on Low and the phone profile first.
+
+**Builds:**
+- TestFlight 1.0 (12) from 9d2040c7.
+- TestFlight 1.0 (13) from 7879e90e is in progress.
+
+**Biggest single gain left (+4):** a real iPhone measurement. It needs the owner's device.
+
 ## Latest: fx/pr14-gpu 9d2040c7 (code 7fe6ef0c), 2026-12-04 01:40
 
 **Result: 51.5/100 after the skeptic (reviewers 56). Target not met.** Independent workflow `wf_71f73778-a11`, rubric unchanged.
