@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.992,
+  "luma_min": 0.0,
+  "name": "bcn_eixample_sunset_street",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 191,
+    "draw_calls_min": 191,
+    "driver": "vulkan",
+    "fps": 514.368,
+    "frame_ms_avg": 1.944,
+    "frame_ms_p95": 2.341,
+    "frame_ms_p99": 2.751,
+    "frames": 60,
+    "objects": 191,
+    "os": "Windows",
+    "primitives": 229870,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 668.864,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/barcelona_tracks/bcn_eixample_sunset_street.png",
+  "preset": "high",
+  "scenario": "barcelona_tracks"
+}

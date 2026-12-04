@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.012,
+  "name": "career_nisantasi_sprint",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 95,
+    "draw_calls_min": 95,
+    "driver": "vulkan",
+    "fps": 937.603,
+    "frame_ms_avg": 1.067,
+    "frame_ms_p95": 1.105,
+    "frame_ms_p99": 1.141,
+    "frames": 60,
+    "objects": 785,
+    "os": "Windows",
+    "primitives": 3424,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 49.673,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/ui_city_select/career_nisantasi_sprint.png",
+  "preset": "high",
+  "scenario": "ui_city_select"
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "dolapdere_sunset_nohud",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 286,
+    "draw_calls_min": 269,
+    "driver": "vulkan",
+    "fps": 254.993,
+    "frame_ms_avg": 3.922,
+    "frame_ms_p95": 6.77,
+    "frame_ms_p99": 7.177,
+    "frames": 60,
+    "objects": 286,
+    "os": "Windows",
+    "primitives": 274843,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 842.892,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/tod_tracks/dolapdere_sunset_nohud.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

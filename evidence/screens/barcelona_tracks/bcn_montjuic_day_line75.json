@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "bcn_montjuic_day_line75",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 146,
+    "draw_calls_min": 146,
+    "driver": "vulkan",
+    "fps": 701.0,
+    "frame_ms_avg": 1.427,
+    "frame_ms_p95": 1.741,
+    "frame_ms_p99": 1.752,
+    "frames": 60,
+    "objects": 146,
+    "os": "Windows",
+    "primitives": 122969,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 647.386,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/barcelona_tracks/bcn_montjuic_day_line75.png",
+  "preset": "high",
+  "scenario": "barcelona_tracks"
+}

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "taksim_day_nohud",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 340,
+    "draw_calls_min": 332,
+    "driver": "vulkan",
+    "fps": 407.022,
+    "frame_ms_avg": 2.457,
+    "frame_ms_p95": 3.421,
+    "frame_ms_p99": 3.764,
+    "frames": 60,
+    "objects": 340,
+    "os": "Windows",
+    "primitives": 291110,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 928.99,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/tod_tracks/taksim_day_nohud.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

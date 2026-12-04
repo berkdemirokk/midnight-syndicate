@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.974,
+  "luma_min": 0.0,
+  "name": "city_barcelona",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 62,
+    "draw_calls_min": 62,
+    "driver": "vulkan",
+    "fps": 977.262,
+    "frame_ms_avg": 1.023,
+    "frame_ms_p95": 1.052,
+    "frame_ms_p99": 2.031,
+    "frames": 60,
+    "objects": 627,
+    "os": "Windows",
+    "primitives": 2434,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 42.923,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/ui_city_select/city_barcelona.png",
+  "preset": "high",
+  "scenario": "ui_city_select"
+}

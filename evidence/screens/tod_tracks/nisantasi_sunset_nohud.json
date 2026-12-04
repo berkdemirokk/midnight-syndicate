@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.997,
+  "luma_min": 0.0,
+  "name": "nisantasi_sunset_nohud",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 250,
+    "draw_calls_min": 232,
+    "driver": "vulkan",
+    "fps": 353.401,
+    "frame_ms_avg": 2.83,
+    "frame_ms_p95": 3.785,
+    "frame_ms_p99": 4.052,
+    "frames": 60,
+    "objects": 250,
+    "os": "Windows",
+    "primitives": 276888,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 987.151,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-registry/evidence/screens/tod_tracks/nisantasi_sunset_nohud.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}
