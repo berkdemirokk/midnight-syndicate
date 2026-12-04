@@ -601,7 +601,8 @@ func _update_gearbox(v_long: float, delta: float) -> void:
 		elif _rpm_raw < spec.downshift_rpm_norm * spec.redline_rpm and gear > 1:
 			gear -= 1
 			_since_shift = 0.0
-	var shown: float = maxf(_rpm_raw, spec.launch_rpm if (input.throttle > 0.0 and not _frozen) else spec.idle_rpm)
+	# on the grid (frozen) a held throttle revs the engine against the limiter of the launch rpm: the countdown is heard
+	var shown: float = maxf(_rpm_raw, spec.launch_rpm if input.throttle > 0.0 else spec.idle_rpm)
 	_rpm_disp = lerpf(_rpm_disp, shown, clampf(20.0 * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 
