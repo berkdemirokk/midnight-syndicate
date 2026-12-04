@@ -1152,3 +1152,19 @@ fixed free cameras per district: `--spot=150:0:3:9:35:8,600:0:3:-9:35:8,900:2:2.
 - Tests: 1066 tests, 0 failed (headless, local); new test_rail_panels.
 - Not done: shopfronts unchanged (they already have room interiors); the closed-glass cumba balconies of Yildirim stay
   window-atlas boxes; LOD2 impostor atlases keep the old paint (small tone step at 140 m); far mosque not textured.
+### Lane fx/r4-blobs: road blobs (2026-12-04, base origin/fx/pr14-gpu 7879e90e, RTX 5060 Ti desktop, phone profile)
+- Cause (tod_tracks --red ray pick, Taksim day, High and Low): the grey / beige / dark-blue ellipses next to and under
+  the player car were `Geometry/Road/decals_*` surfaces with M_Manhole: build_road.py lays 24 manhole discs (0.35 m,
+  14-gon, UV 0) and 16 drain grates per road build on every Istanbul track. The library built them as untextured
+  slate-blue StandardMaterials (#3A3F47 metallic 0.3, grate metallic 0.6) that mirrored the sun (beige) and the sky in
+  the car's shadow (blue), lighter than the asphalt. Not a decal node, shadow proxy, puddle, lamp pool or underglow.
+- Fix (MaterialLibrary._standard, one place for every track and the kit street_manhole props): M_Manhole / M_Grate
+  are dark worn cast iron (albedo 0.075 / 0.05, metallic 0, roughness 0.7, specular 0.3) with the asphalt_02 normal
+  map in world metres, so the covers sit in the road grain instead of floating on it. No new texture, mesh or draw.
+- Evidence: `evidence/fx_r4_blobs/` (before = GPU run 20261204_032442, after = this branch, same private APPDATA and
+  settings): taksim_day[_low]_before_after.jpg, sheet_before_after_high.jpg / _low.jpg (8 tracks x day/night). No
+  other track shows a similar blob before or after; night frames unchanged.
+- Budgets (Low, chase view, before -> after prims/draws): taksim day 134.9k/163 -> 133.0k/164, city day 139.1k/167 ->
+  145.8k/176 (frame 0.26 s later, different view), all 16 Low cells <= 178.4k/189; High all <= 288.4k/284.
+- Tests (headless): test_road_look, test_city_01, test_istanbul_taksim, test_mobile_readiness, test_time_of_day,
+  test_road_ao: 48 tests, 0 failed. Full suite left to CI.
