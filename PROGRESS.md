@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-12-04 night: art, garage and regression fixes merged
+- `1b81ae3d` wave4/art: one-pass race paint (mirror on Low too), per-house Bogaz facade variants, Codex lamp pools,
+  glossy garage plate. Bogaz car_launch after the merge (director, phone profile): Low 229,550 / 230,000, High
+  386,525 / 450,000 (was 428,733).
+- `864d69d8` wave5/garage: concrete-and-glass showroom per the owner's reference (wall sign, red light column,
+  mezzanine, skyline window, softboxes, satin stage with red ring), larger car; merged frame
+  `evidence/screens/garage_wave5/merged_overview_high_1920x1080.jpg`. Garage Low 114k / 203 draws, High 145k / 247.
+- `9ff24cee` wave5/regfix: the yaw cap and centred damper stay off 0.4 s after a body contact (a 286 km/h head-on hit
+  tunnelled the city wall), drift exit push 0.7 to 1.1 s (Vela exit gap 5.1 to 3.5 %), AI passes slow traffic in
+  hairpins (worst crawl 5.5 to 2.2 s).
+- Full suite on `9ff24cee`: **1101 tests, 0 failed**.
+- Windows test build from `9ff24cee`: `build/windows_9ff24cee/` (local, not committed, not uploaded): start with
+  `Oyna.bat` (pack + Godot binary); the unsigned exe is blocked by Smart App Control. Headless smoke test exit 0.
+- Running: wave6/night (historical night shopfronts and signs, refs 01/06/10), wave6/hud (compact phone HUD, touch
+  buttons off the car, ₺ wallet, Sahip, settings icon).
+
 ## Session 2026-12-04 (evening): waves 3-5 on `prod/premium-slice`
 - Wave 3: `7f2a9cd2` garage/UI phone fit and quiet touch pads; `424fed3d` Bogaz facade window grid, crisper billboards,
   wetter Low road; camera/roster `2da1e91b` (medium chase lens 42-52 deg, car 0.37-0.40 of the frame width, whole car in
