@@ -159,6 +159,30 @@ func test_rival_pool_prefers_flagged_cars() -> void:
 		check(bool(CarCatalog.info(str(r["id"])).get("rival", false)), "real rival grid uses flagged cars only: %s" % str(r["id"]))
 
 
+## Vintage (heritage) cars race only in their own cup: a street or unfiltered grid never holds one, even through the
+## fallback that takes every car when fewer than two are flagged. The player's hull leaves the grid when two other models remain.
+func test_street_grids_hold_no_vintage_cars_and_not_the_players_hull() -> void:
+	for cls: String in ["", "street", "street,muscle", "muscle,sport,gt", "gt,super,hyper"]:
+		for r: Dictionary in CarCatalog.rival_models(12, 11, cls):
+			check(not CarCatalog.is_heritage(str(r["id"])), "class '%s' grid holds the vintage car %s" % [cls, r["id"]])
+	var old: Dictionary = _open_temp_profile()
+	CarCatalog.cars = [
+		{"id": STARTER, "class": "street", "price": 0, "rep": 0},
+		{"id": "bosfor_galata", "class": "classic", "price": 16000, "rep": 150},
+		{"id": "arden_bruiser", "class": "muscle", "price": 15000, "rep": 300},
+	]
+	for r: Dictionary in CarCatalog.rival_models(6, 3):
+		check(not CarCatalog.is_heritage(str(r["id"])), "no flagged cars: the fallback grid skips the vintage car %s" % r["id"])
+	CarCatalog.cars = [
+		{"id": STARTER, "class": "street", "price": 0, "rep": 0, "rival": true},
+		{"id": "arden_bruiser", "class": "street", "price": 15000, "rep": 0, "rival": true},
+		{"id": "arden_havoc", "class": "street", "price": 16000, "rep": 0, "rival": true},
+	]
+	for r: Dictionary in CarCatalog.rival_models(4, 5, "street", STARTER):
+		check(str(r["id"]) != STARTER, "the player's hull leaves a grid that has two other models")
+	_restore(old)
+
+
 ## A rival drives its own spec and the AI never aims above the spec's top speed, so a rival slower than the cap of the
 ## track speed profile cannot keep up on any straight (the 170 km/h Strix S sat in the grid of the final for a day).
 func test_rivals_reach_the_speed_profile_cap() -> void:
