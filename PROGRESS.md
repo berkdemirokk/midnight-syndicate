@@ -1046,3 +1046,29 @@ Base origin/fx/pr14-gpu (9d2040c7). GPU frames 10 s after GO showed gear 1 at 11
   20261204_010608): HUD now 2 at 85 and 112 km/h, 1 at 47 km/h.
 - Tests: 1064 tests, 0 failed (headless, before the test_gear_rpm check was added; test_vehicle re-run 18/0 after).
 - Not done: car_launch perf capture not re-run (no geometry change); Low preset frames not re-shot.
+### Lane fx/r3-speed: sense of speed (2026-12-04, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+Base origin/fx/pr14-gpu 9d2040c7. Radial blur and always-on speed lines stay off (owner, 2026-11-30). Checked against the
+5beffe7b golden speed reel first: chase_camera.gd is unchanged since 5beffe7b, so the golden build had no lower or closer
+camera to bring back. Its extra speed cues were the edge blur (banned), nitro particle puffs that read as white smoke
+(removed on purpose before) and the rivals' nitro OmniLight (removed for pipeline hitches, HITCHES.md). Tyre smoke on
+drift and launch, the exhaust flames, the night underglow and wind pitch with speed were already in the build.
+- Camera (chase_camera.gd): fov_top 68 -> 74 (12 deg wider at top speed instead of 6; at 200 km/h in the Tenko R
+  about 70.4 instead of 66.2; nitro, punch and fov_cap_deg() unchanged, so wide phones still keep their edges);
+  speed_drop_m 0.06 -> 0.14 (lower at speed, so more road moves under the lens); speed_shake_m 0.012 -> 0.018.
+- Nitro (nitro_flame.gd): every car now gets a blue road glow pool behind the tips while nitro burns. It uses the
+  lamp-pool shader (unshaded, additive, no light, one quad), so rival nitro shows from the chase camera without the
+  OmniLight. The player keeps its light. test_fx checks the pool (shader material, hidden off, glowing on, hidden after).
+- Capture: gameplay_reel --nitro=<s> (player burns nitro from <s> through RaceScene.force_player_nitro) and a
+  player_nitro column in reel_meta.
+- Evidence (evidence/screens/fx_r3_speed/): strip_sable_golden_before_after.jpg (rows: golden 5beffe7b, before,
+  after, at 150/200/210 km/h, Bogaz night High, same reel setup as the golden pairs), strip_vanta_before_after.jpg,
+  strip_player_nitro_before_after.jpg, plus reel_meta. 240 km/h was not reached: the autopilot tops out at 208-211 km/h
+  on Bogaz in both builds and in the golden reel, so the third column is the top speed reached.
+  Looked at: wider view and lower camera show more road, kerb barriers and facades at the edges at 200 km/h; the
+  nitro frames show the blue pool on the wet road under the flames. Still mild in stills; the speed cue is mostly in motion.
+- Budgets (gpu_verify 20261204_015555 quick, bogaz/galata/yildirim/city, low+high, compare 20261204_010608): 0 cells
+  over budget. Launch Bogaz Low 228 606 -> 228 740 (230k), Yildirim High 398 027 -> 423 398 (peak at 8.6 s, wider
+  view), Galata High 421 226 -> 416 314; chase Bogaz High night 332 674 -> 344 707 primitives.
+- Tests: 1064 tests, 0 failed (headless, local).
+- Not done: lane-dash or bollard rhythm (the Bogaz road already has centre dashes, lamp posts and kerb barriers at
+  200 km/h); rival nitro pool not framed close up in a capture (covered by test_fx only).
