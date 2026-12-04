@@ -3,6 +3,7 @@
   "display_name": "Kestrel Vanta",
   "source_title": "Mid-Engine Supercar",
   "copyright": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
+  "source_file": "assets_src/third_party/vinish_cars/ardore/kestrel_vanta.glb",
   "plate_text": "34 KV 517",
   "plate_image": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_plate_base.png",
   "lods": [
@@ -216,5 +217,10 @@
       0.495,
       -2.23
     ]
-  ]
+  ],
+  "deform": {
+    "script": "kit_vehicle.py",
+    "preset": "rombo",
+    "from": "assets_src/third_party/vinish_cars/mid-engine-supercar.glb"
+  }
 }

@@ -1,8 +1,8 @@
 {
  "car_id": "kestrel_vanta",
- "source": "assets_src/third_party/vinish_cars/mid-engine-supercar.glb",
+ "source": "assets_src/third_party/vinish_cars/ardore/kestrel_vanta.glb",
  "lod0": {
-  "tris": 87595,
+  "tris": 88195,
   "tris_by_node": {
    "body": 24703,
    "brake_FL": 2277,
@@ -12,12 +12,12 @@
    "col_body": 90,
    "exhaust": 3864,
    "glass": 4046,
-   "interior": 7786,
+   "interior": 7787,
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17373,
-   "underbody": 1750,
+   "trim": 17971,
+   "underbody": 1751,
    "wheel_FL": 4383,
    "wheel_FR": 4383,
    "wheel_RL": 4346,
@@ -102,12 +102,12 @@
   "material_count": 13,
   "box": [
    [
-    -1.072460651397705,
-    -2.2410261631011963,
-    0.0002213120460510254
+    -1.0787469148635864,
+    -2.2760848999023438,
+    0.0002276599407196045
    ],
    [
-    1.072460651397705,
+    1.0787469148635864,
     2.2144999504089355,
     1.159999966621399
    ]
@@ -116,19 +116,19 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23132,
+  "tris": 23348,
   "tris_by_node": {
-   "body": 6173,
+   "body": 6172,
    "col_body": 90,
-   "glass": 808,
+   "glass": 806,
    "interior": 3894,
    "lights_front": 482,
    "lights_rear": 376,
-   "trim": 7820,
-   "wheel_FL": 875,
+   "trim": 8039,
+   "wheel_FL": 876,
    "wheel_FR": 876,
    "wheel_RL": 869,
-   "wheel_RR": 869
+   "wheel_RR": 868
   },
   "slots_by_node": {
    "body": [
@@ -181,30 +181,30 @@
   "material_count": 8,
   "box": [
    [
-    -1.0702162981033325,
-    -2.242947816848755,
+    -1.0753287076950073,
+    -2.2760848999023438,
     -0.00754159688949585
    ],
    [
-    1.0693813562393188,
+    1.0753287076950073,
     2.215501546859741,
-    1.159999966621399
+    1.160000205039978
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6453,
+  "tris": 6010,
   "tris_by_node": {
-   "body": 2434,
+   "body": 1975,
    "col_body": 90,
-   "glass": 403,
+   "glass": 404,
    "lights_rear": 90,
-   "trim": 1783,
+   "trim": 1798,
    "wheel_FL": 415,
-   "wheel_FR": 414,
-   "wheel_RL": 412,
+   "wheel_FR": 415,
+   "wheel_RL": 411,
    "wheel_RR": 412
   },
   "slots_by_node": {
@@ -245,19 +245,18 @@
   "material_count": 5,
   "box": [
    [
-    -1.0702162981033325,
-    -2.2627179622650146,
+    -1.0733788013458252,
+    -2.288721799850464,
     -0.010085761547088623
    ],
    [
-    1.0685049295425415,
-    2.218446969985962,
-    1.159999966621399
+    1.0733788013458252,
+    2.2162322998046875,
+    1.160000205039978
    ]
   ],
   "stray_verts_moved": {
-   "body": 6,
-   "trim": 35
+   "trim": 13
   },
   "tail_pipes": 0
  }

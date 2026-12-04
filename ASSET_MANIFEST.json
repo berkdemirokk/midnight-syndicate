@@ -9746,14 +9746,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 87595,
+      "tris": 88195,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3464432,
-      "sha256": "54a858b66ce206a28058f6039d55913c6d0daa994b4c2d1ada8e95f0799f71fe",
+      "bytes": 3624264,
+      "sha256": "89923f03b4b5db1733ef0ce1433fc7f02c35f71022abec8c3f503c3b3f38e6d8",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
     },
     {
       "id": "kestrel_vanta_lod1",
@@ -9763,14 +9763,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 23132,
+      "tris": 23348,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1188616,
-      "sha256": "f2f0206e3e7ae28560c74d75f62c69c77cf219db247cf7a8d625dc245a584cc6",
+      "bytes": 1224964,
+      "sha256": "2a95ac7f1e43e6a6ac42413da5a61de6c58f44405e7ba47f2f639caf469dd215",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
     },
     {
       "id": "kestrel_vanta_lod2",
@@ -9780,14 +9780,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 6453,
+      "tris": 6010,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 399376,
-      "sha256": "12d8f3abb2285c42274b7b7330d64db1cb1a0d18d0c84d6c56e55330dd8ee671",
+      "bytes": 357396,
+      "sha256": "bfce9aa750ae154ad693c083ae26706c30ec3dc1757999048587ef38d0b67f46",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
     },
     {
       "id": "kestrel_vanta_lod3",
@@ -9797,14 +9797,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 2287,
+      "tris": 2286,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 156960,
-      "sha256": "fc053b3d4c384d4eaf6b68ff3361d7288e0242bd3def69588e9c0ddf9e0c5a36",
+      "bytes": 136264,
+      "sha256": "15a72575e748a7c4ed5d1aa0f9ab1b18d118d3bedeb3d39a97430e0676ac7652",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "arden_havoc_lod0",
@@ -10086,14 +10086,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 89123,
+      "tris": 89483,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3519116,
-      "sha256": "6d42e1125261f66c1cebe7f63b750149234ba5c70866c16b3ce163636ee18b14",
+      "bytes": 3630720,
+      "sha256": "7140bcdbbd753d9248212c595013c501e2ac38ba46035121413e08fc8126b1b4",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
     },
     {
       "id": "bosfor_yildirim_lod1",
@@ -10103,14 +10103,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 23436,
+      "tris": 23539,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1210892,
-      "sha256": "c2e21fd112c8d889dc553c3ca58d79afd59fab864ab8ac7035077fc673c0be71",
+      "bytes": 1212720,
+      "sha256": "b306ff80e15bc22b5321704b37064d51b14ace92bd42f40e3e4c1ec41979becc",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
     },
     {
       "id": "bosfor_yildirim_lod2",
@@ -10120,14 +10120,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 6614,
+      "tris": 6174,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 405196,
-      "sha256": "61af0daf2f3a04df6845fe1999dec1b6069344df4d5d4fd4c94ae22c88dbe115",
+      "bytes": 370196,
+      "sha256": "ae2f451c373b0647b821b203fb56ec4d5553a4d9231be6f4256f24c54137ff7d",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
     },
     {
       "id": "bosfor_yildirim_lod3",
@@ -10137,14 +10137,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 2288,
+      "tris": 2286,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 154044,
-      "sha256": "3e5158466469ef7ab0381e9e50240af2c88836bd3e7148def9a58ed2326e3016",
+      "bytes": 141324,
+      "sha256": "3bc2431a473a429983e97821f3072bbddeb4042d30aba9360951c41cfad117eb",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "sandstone_blocks_08",

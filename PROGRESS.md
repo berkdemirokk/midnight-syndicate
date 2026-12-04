@@ -1152,3 +1152,24 @@ fixed free cameras per district: `--spot=150:0:3:9:35:8,600:0:3:-9:35:8,900:2:2.
 - Tests: 1066 tests, 0 failed (headless, local); new test_rail_panels.
 - Not done: shopfronts unchanged (they already have room interiors); the closed-glass cumba balconies of Yildirim stay
   window-atlas boxes; LOD2 impostor atlases keep the old paint (small tone step at 140 m); far mosque not textured.
+## Lane fx/r4-body: Vampa and Rombo body kits (2026-12-04, base origin/fx/pr14-gpu 7879e90e, lead Opus 5.5)
+- Problem: Vampa (bosfor_yildirim, "Hypercar"), Rombo (kestrel_vanta, "Mid-Engine Supercar") and Tenko R (noctra_sable,
+  "Track Day Coupe") are one vinish.dev shell, so the garage hero read as a recoloured Tenko R. Every vinish/sketchfab
+  body in the repo is already used by a car, so no unused licensed body was available; no download made.
+- New `assets_src/pipeline/kit_vehicle.py` (same contract as deform_vehicle.py, run by rebuild_vehicles.py through the
+  config "deform" block with "script": "kit_vehicle.py"; derived sources in the git-ignored vinish_cars/ardore/):
+  - vampa: lower sharper nose, longer tail with ducktail, wider rear haunches, roof 5 % lower, the raised carbon engine
+    deck (which carries the Tenko R wing) sloped into a fastback, a roof snorkel with black mouth and carbon lip, a
+    paint dorsal fin from the snorkel to the tail, a black bonnet S-duct, carbon splitter with end plates, canards.
+  - rombo: widebody (front +7 cm, rear +8 cm per side at the arches), carbon side skirts, black engine-cover louvres,
+    bonnet vent slats, a deeper splitter; keeps its wing.
+  Parts use the body's own materials (paint, Carbon, Mesh_Hex), so no material slot, material map, LOD rule, car id,
+  spec, collision (spec body_size) or handling changes. LOD0 boxes: Vampa 2.145 x 4.573 x 1.160 m (source 2.145 x
+  4.456 x 1.112, test tolerance 5 %), Rombo 2.157 x 4.491 x 1.160; LOD1/LOD2 within 0.1 m of LOD0; LOD3 remade.
+  Tris LOD0 89.1k -> 89.5k (Vampa), 87.6k -> 88.2k (Rombo). Manifest notes and THIRD_PARTY_LICENSES rows say
+  "body kit (kit_vehicle.py ...)"; credits line unchanged (CC BY, "Modified"). validate: 1508 records, 0 failing.
+- Evidence: `evidence/fx_r4_body/renders/` (Blender Workbench renders of the shipped LOD0 GLBs, side / front 3/4 /
+  rear 3/4, before and after, next to Tenko R; sheet_body_kits.jpg). Shape renders, not in-game look.
+- Not done (owner PC disk C: had 0.2-1 GB free all lane, game/.godot is 1.7 GB, so no Godot import was possible):
+  no garage captures next to Tenko R, no local test run (left to CI), no GPU budget check (car-only change, +0.4k/+0.6k
+  LOD0 tris, LOD1-3 unchanged in size class).
