@@ -20,6 +20,21 @@
   damping); `test_barcelona_eixample` traffic sprint from `ef18a5dc` (a rival follows a slow traffic car at 13-18 km/h
   for 6 s instead of passing). Fix in progress on `wave5/regfix`. Lesson: run the full suite before merging physics.
 - Running: `wave4/art` (car paint, facades, Codex Bogaz lighting), `wave5/garage` (premium showroom per the reference).
+## Session 2026-12-04 (evening): wave 4 art. Branch wave4/art (from `ed3383d7`)
+Evidence: `evidence/screens/art_wave4/README.md` (before/after High and Low, race and garage, render blocks, budgets).
+- Car paint is one ShaderMaterial in the race (`shaders/car_paint.gdshader`, `CarMaterials.layer_paint`): candy depth, clear
+  coat, rim sheen, rain beads and the street mirror in the paint's own pass. Low has the mirror now; High launch peak
+  546,725 -> 480,149 primitives (second body pass gone). Metallic flake is built and off (sandpaper at garage distance).
+- Bogaz facades: per-house id in UV2 (`photo_fronts.gd` ID_BUCKETS), `photo_facade.gdshader` dress_wall rewritten:
+  render / brick / timber walls, window module, round arches, shutters, cumba, cornice, shops, per-house lit level.
+- Codex lamp-pool lift (`lamp_pool_lift_m` 0.18 Bogaz) and the `--diag-*` tod_tracks switches recovered from
+  `origin/rescue/codex-street-player-experience` (that diff was only these four files). Pools exist on Low/Medium only.
+- Garage: the turntable plate is a polished graphite stage with the planar floor mirror on Medium/High (plate lifted
+  plane, tyres meet their reflection), a dark lit-pad stage on Low.
+- Tests: car materials/asset/licensed/lod/vela/bruiser, detail profile, garage*, lamp pools, photo fronts/rows, street fronts,
+  world materials, city_01, race scene, mobile readiness: 0 failed. Not run: a full suite, any phone.
+- Open: golden garage ranges are RANGE_BROKEN (before and after; the plate is darker than the 11-29 grey disc, owner to
+  decide re-baseline); night red is browner than the 11-28 golden; paint shader ALU on a phone is unmeasured.
 
 ## Session 2026-12-04 (afternoon): premium slice, wave 1. Branch `prod/premium-slice`
 Starts from `84684586` (the five fx/r4 merges on fx/pr14-gpu; that commit was local only and is now pushed as

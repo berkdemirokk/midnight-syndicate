@@ -380,3 +380,28 @@ func test_race_night_paint_extras_reach_the_materials() -> void:
 	check(not paint.normal_enabled or paint.normal_scale > 0.0, "Low wet paint keeps a zero-strength normal map")
 	car.free()
 	plain.free()
+
+func test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint() -> void:
+	# 2026-12-04 wave4/art: the paint is one ShaderMaterial (car_paint.gdshader): Low gets the street mirror without a second draw
+	var tex := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8))
+	var car: CarLod = _car()
+	CarMaterials.apply(car, Color(0.2, 0.1, 0.5))
+	var std: StandardMaterial3D = _material(car, "M_Paint")
+	var made: int = CarMaterials.layer_paint(car, tex, 0.5, 2.5, 0.0, 0.0, CarMaterials.STREET_STRIP, CarMaterials.STREET_ROAD_DAMP)
+	check(made >= 1, "no paint swapped")
+	var sm: ShaderMaterial = null
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		for s: int in mi.mesh.get_surface_count():
+			var m: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
+			if m != null and m.resource_name == "M_Paint":
+				sm = m
+				check(m.next_pass == null, "layered paint must be one pass")
+	check(sm != null, "no layered paint on the car")
+	if sm != null:
+		check(float(sm.get_shader_parameter("strength")) > 0.0 and sm.get_shader_parameter("pano") == tex, "mirror not folded in")
+		check(is_equal_approx(float(sm.get_shader_parameter("strip")), CarMaterials.STREET_STRIP), "street strip lost")
+		check(is_equal_approx(float(sm.get_shader_parameter("clearcoat")), std.clearcoat), "clear coat differs from the standard paint")
+		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(std.albedo_color), "paint colour differs")
+		CarMaterials.set_paint(car, Color(0.9, 0.1, 0.1))
+		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(Color(0.9, 0.1, 0.1)), "set_paint does not reach the layered paint")
+	car.free()

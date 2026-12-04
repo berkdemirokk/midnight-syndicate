@@ -85,3 +85,23 @@ func test_bogaz_party_walls_are_dressed_and_other_tracks_are_not() -> void:
 	for track: String in ["istanbul_galata", "istanbul_maslak", "city_01"]:
 		for g: Variant in (PhotoFronts.SETS[track]["groups"] as Array):
 			check(not bool((g as Dictionary).get("wall_fx", false)), "%s rows must not get the Bogaz window grid" % track)
+
+## Each placed Bogaz house carries its own id in UV2.x (the shader seeds paint, window module, shutters, bay windows and the
+## lit level from it), and neighbours along a frontage never share one.
+func test_bogaz_houses_carry_distinct_ids_in_uv2() -> void:
+	var group: Dictionary = _group().duplicate()
+	var pf := PhotoFronts.new()
+	pf._load_groups([group])
+	var loaded: Dictionary = pf._groups[0]
+	check(loaded.has("id_meshes"), "the bogaz group builds no per-id bodies")
+	var ids: Dictionary = {}
+	for b: int in PhotoFronts.ID_BUCKETS:
+		var arrays: Array = (loaded["id_meshes"][0][b] as ArrayMesh).surface_get_arrays(0)
+		var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		check(uv2.size() > 0 and uv2[0].x > 0.0 and uv2[0].x < 1.0, "body %d has no id in UV2" % b)
+		ids[snappedf(uv2[0].x, 0.0001)] = true
+	check(ids.size() == PhotoFronts.ID_BUCKETS, "ids are not distinct")
+	var slots: Array[Dictionary] = pf._slots(loaded, 5.4 * 8.0, 1234)
+	for i: int in range(1, slots.size()):
+		check(int(slots[i]["bucket"]) != int(slots[i - 1]["bucket"]), "neighbouring houses %d and %d share an id" % [i - 1, i])
+	pf.free()
