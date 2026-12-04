@@ -56,6 +56,13 @@ const MIX: Dictionary = {
 	"maslak": {"street": 0.5, "plane": 0.5},
 	"galata": {"plane": 0.7, "cypress": 0.3},  # old stone quarter: planes and cypresses, no erguvan
 	"city": {"street": 1.0},
+	# Barcelona (cities/barcelona). Eixample: plane-tree avenues (its signature); Montjuic: park planes and cypresses;
+	# Garraf: cypress and low street trees on the cliff road (no pine model yet); Sitges: street trees (the kit palms
+	# are placed by BarcelonaDistrict on top).
+	"eixample": {"plane": 1.0},
+	"montjuic": {"plane": 0.4, "cypress": 0.6},
+	"garraf": {"cypress": 0.6, "street": 0.4},
+	"sitges": {"street": 0.6, "cypress": 0.4},
 }
 
 static var _meshes: Dictionary = {}  ## "species_lod" -> Mesh, shared by every Greenery
@@ -230,6 +237,9 @@ func _mix_key() -> String:
 		return "maslak"
 	if "galata" in id:
 		return "galata"
+	for k: String in ["eixample", "montjuic", "garraf", "sitges"]:
+		if k in id:
+			return k
 	return "city"
 
 

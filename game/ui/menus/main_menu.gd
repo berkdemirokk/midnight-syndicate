@@ -19,6 +19,7 @@ const DISTRICT_MAP_SCENE: String = "res://ui/menus/district_map.tscn"
 const PURSUIT_SELECT_SCENE: String = "res://race/pursuit/pursuit_select.tscn"
 const ONBOARDING_SCENE: String = "res://ui/menus/onboarding.tscn"
 const RACE_SCENE: String = "res://race/race_scene.tscn"
+const CITY_SELECT_SCENE: String = "res://ui/menus/city_select.tscn"  ## world cities (CityCatalog)
 const STAGE_SCRIPT: String = "res://ui/showroom/showroom_stage.gd"
 const STAR_PIPS: Script = preload("res://ui/theme/star_pips.gd")
 const CAREER_SCREEN: Script = preload("res://ui/menus/event_select.gd")  ## one district rule for menu and career
@@ -295,10 +296,12 @@ func _build_foreground() -> void:
 	navbox.offset_top = -400.0 if not MSTheme.phone else -380.0
 	_fg.add_child(navbox)
 	_career_btn = _nav_button(navbox, "menu.career", _on_career)
+	_nav_button(navbox, "menu.cities", _on_cities)
 	_quick_btn = _nav_button(navbox, "menu.quick_race", _on_quick_race)
 	_garage_btn = _nav_button(navbox, "menu.garage", _on_garage)
 	_pursuit_btn = _nav_button(navbox, "menu.pursuit", _on_pursuit)
 	_records_btn = _nav_button(navbox, "menu.records", _on_records)
+	_records_btn.visible = not MSTheme.phone  # phone: CITIES takes the row; records stay one tap away in the profile panel
 	# Experimental LAN online: only with NetConfig.ENABLED or --experimental-online (see docs/design/ONLINE_LAN.md).
 	if NetConfig.is_enabled():
 		_online_btn = _nav_button(navbox, "net.menu_button", _on_online)
@@ -855,6 +858,10 @@ static func quick_race_id() -> String:
 
 func _on_career() -> void:
 	_open(EVENT_SELECT_SCENE)
+
+
+func _on_cities() -> void:
+	_open(CITY_SELECT_SCENE)
 
 
 func _on_garage() -> void:

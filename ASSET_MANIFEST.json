@@ -18293,6 +18293,1671 @@
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Maslak office tower kit (assets_src/world/kit_towers_maslak)"
+    },
+    {
+      "id": "world_world_barcelona_eixample_barcelona_eixample_road",
+      "kind": "model",
+      "path": "game/assets/world/barcelona_eixample/barcelona_eixample_road.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 9472216,
+      "sha256": "be490b1c38799ff42f4b4dca12b8d3036982f3d75f8c2e013be41ca79d1b82bd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_eixample_barcelona_eixample_road_ao",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_eixample/barcelona_eixample_road_ao.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_eixample_road_ao.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 798096,
+      "sha256": "f47a6819453d65a3832ecbd1ff8010cda85b22ce03ea385c08ee89c8ad7e71f2",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_eixample_barcelona_eixample_centerline",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_eixample/barcelona_eixample_centerline.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 441505,
+      "sha256": "8613deb45a27de1b4eecb053dcac3de602fb673a6733da9805a944099d3c9318",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_eixample_road_materials",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_eixample/road/materials.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 4703,
+      "sha256": "07c5b1a26851ca263f2dd9cf47781a26d22dcee0dacd6101c28fb03ef7c22371",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_eixample_road_report",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_eixample/road/report.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1730,
+      "sha256": "b0df564f219217188d27334da5a6e42f48e7918601677684ba6d81660cea38f4",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_eixample_barcelona_eixample_layout",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_eixample/barcelona_eixample_layout.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 318452,
+      "sha256": "52ebe31da9fb72672c5e36c947678ac0891a9b74f4375c909d910f35140ff7cd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_barcelona_montjuic_road",
+      "kind": "model",
+      "path": "game/assets/world/barcelona_montjuic/barcelona_montjuic_road.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 9535008,
+      "sha256": "4986a813c4b8e52651094869e313abe4dff69678e1eef78a17e08bb7c1e0c3f8",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_barcelona_montjuic_road_ao",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_montjuic/barcelona_montjuic_road_ao.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_montjuic_road_ao.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 851007,
+      "sha256": "8ea380fba84ebe8ea925904d79d495f676603a5bcfb4672625da7778b5db3b5b",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_barcelona_montjuic_centerline",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_montjuic/barcelona_montjuic_centerline.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 434624,
+      "sha256": "216f6e14e00927439d3d4bdda3dc0c738993e7aa3717fc65b98e903cc8611da8",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_road_materials",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_montjuic/road/materials.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 4703,
+      "sha256": "07c5b1a26851ca263f2dd9cf47781a26d22dcee0dacd6101c28fb03ef7c22371",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_road_report",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_montjuic/road/report.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1870,
+      "sha256": "56123a790462b323535c3fb5cb3001580e7551c6b09d547685791d4940ee68fd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_montjuic_barcelona_montjuic_layout",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_montjuic/barcelona_montjuic_layout.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 217394,
+      "sha256": "3185594aec6610a818643568913aa343b3a149f8be0fdad1caf78ac7c1d58a6f",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_garraf_barcelona_garraf_road",
+      "kind": "model",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_road.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 11418096,
+      "sha256": "807dba21c7db71ec23ee2d983ab39a52c0e412171389fd696fea54e4baeac4b4",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_garraf_barcelona_garraf_road_ao",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_road_ao.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_garraf_road_ao.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 886460,
+      "sha256": "b061d91c9d5789fab9318aecf9e0caeaf5e2c80e2ee552b32095f3aa89bf8cc9",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_garraf_barcelona_garraf_centerline",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_centerline.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 515351,
+      "sha256": "ab3a08cca33936cfdf6743f85d70a076f7463f9cbfff701a83aa24484a49f8c0",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_garraf_road_materials",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_garraf/road/materials.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 4703,
+      "sha256": "07c5b1a26851ca263f2dd9cf47781a26d22dcee0dacd6101c28fb03ef7c22371",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_garraf_road_report",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_garraf/road/report.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1865,
+      "sha256": "2b442a5515a83ed56c761cf617afabc7e4f87a193b61da028692fc868eea02cd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_garraf_barcelona_garraf_layout",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_garraf/barcelona_garraf_layout.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 339033,
+      "sha256": "6358cbd324a283dd0b29874ff1ba397c2020ff3d8b8870603305c9508aa3d3c0",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_sitges_barcelona_sitges_road",
+      "kind": "model",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_road.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 10274236,
+      "sha256": "fe51d97661165f75ab6c087b2052fd688078d48f2cb2f7e0423e21954973ef97",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_sitges_barcelona_sitges_road_ao",
+      "kind": "texture",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_road_ao.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barcelona_sitges_road_ao.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 846755,
+      "sha256": "efb919833c52aaba0889db5da12d3548550f6cb4f35b77251a8b2c433b941003",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_sitges_barcelona_sitges_centerline",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_centerline.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 469102,
+      "sha256": "895eab71d8eb4b7a3490645bf8ea44c1ef6e4d580623e4e97f708c373038a689",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_sitges_road_materials",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_sitges/road/materials.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 4703,
+      "sha256": "07c5b1a26851ca263f2dd9cf47781a26d22dcee0dacd6101c28fb03ef7c22371",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_sitges_road_report",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_sitges/road/report.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1859,
+      "sha256": "2d914ac73f0925313a2dd25b37d6b7e80e2b839a22ae6f8f6ca8a1136709bd14",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "world_world_barcelona_sitges_barcelona_sitges_layout",
+      "kind": "generated",
+      "path": "game/assets/world/barcelona_sitges/barcelona_sitges_layout.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 335504,
+      "sha256": "930469304a2afa903df5131a95c661087591a9622f6b7397e9bd21ab34a54827",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_eixample_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_eixample_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 803068,
+      "sha256": "53e1ecf6b0bc8408c96ff7beda86e63e44cdcc0ce6a56203425e74790b6e6700",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_eixample_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_eixample_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 952088,
+      "sha256": "3ac99ac9efad7e1e7be64cf00a3c4c6853a2264704a1bd8490e177c4003e7bce",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_eixample_c_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_eixample_c.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 689256,
+      "sha256": "159d2721bf56106b1ec1cbccdb79887759e20c063ae903958c67ed63c3938d47",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_eixample_d_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_eixample_d.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1037172,
+      "sha256": "bcb4be5c832eeb2a6ab56539064e4d9fb01e6526cd6c7979719af6354845825d",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_med_white_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_med_white_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 195828,
+      "sha256": "e4956b7f590d7f1eb018b47a68f9a577fe286563ece20d0aa48553fc88381196",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_med_white_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_med_white_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 169124,
+      "sha256": "37f76f63f4fed0cce95c7aa58ec0b2be557662142b24b3aa5acd008678c8cea0",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_villa_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_villa_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 552680,
+      "sha256": "50b343c70169ad42999c865fb79be29a4cc4f6b972e515bff6c2a97ff2a62fe0",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_xamfra_a_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_xamfra_a.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 979744,
+      "sha256": "90bf7f671956324d34adc6aab29979a2f22122d707309f7494a77358a7a741fd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_bld_bcn_xamfra_b_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/bld_bcn_xamfra_b.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1000856,
+      "sha256": "7fcc048bfa63905f139fd04288c5561f06b2f1b42c473271451384a286405254",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_catalog_json",
+      "kind": "generated",
+      "path": "game/assets/world/kits/barcelona/catalog.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 19969,
+      "sha256": "775d40cfe46f397a1e768172cce0bf64e52af3de90a40def413352dc5a4fcaea",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_materials_json",
+      "kind": "generated",
+      "path": "game/assets/world/kits/barcelona/materials.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 7347,
+      "sha256": "ab5650650d591302b1f324ab99e1ff1f3b634edf5c47d689400a12b84025fe84",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_bcn_bench_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_bcn_bench.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 56864,
+      "sha256": "01edb199d33e40ccdc5fa7ab6681249eb06af1f7a4ec2030261b789c025fee89",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_bcn_bollard_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_bcn_bollard.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 29852,
+      "sha256": "a176dd20035aa45847c2f0aa7650768e3906538023cacbceb01b442b46001c0c",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_bcn_planter_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_bcn_planter.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 43796,
+      "sha256": "7e50638752cf6f309ed7a2c03287572e0012c4a0f07942e596bc72bea93a5219",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_palm_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_palm.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 92896,
+      "sha256": "2f54c3b66c543e2d1c3fbbe03d9af20d6308874cce8f89fb798d002d53591efc",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_palm_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_palm_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 32544,
+      "sha256": "73c5cdec87326b8569b5489403f215a41385beb83750a1d1cf2bccd38f3cf195",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_sea_railing_segment_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sea_railing_segment.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 104764,
+      "sha256": "551b823782e99945cf6a7929bbfc9ce395abca82bdb189603f9e0d8cbe039a25",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_sea_railing_segment_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_sea_railing_segment_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 37660,
+      "sha256": "18ce967257125713cae7a395ab149dae339f4160c670f41aac0ba439830d6481",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_stone_retaining_wall_segment_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_stone_retaining_wall_segment.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 94152,
+      "sha256": "3e14a357f2361f91a31cf1cfbb0bc4f8528f42aa88d295593fb738f07f1d8aba",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_prop_stone_retaining_wall_segment_lod1_glb",
+      "kind": "model",
+      "path": "game/assets/world/kits/barcelona/prop_stone_retaining_wall_segment_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 40672,
+      "sha256": "40954bfa3d4bc14535ffd8e46de7cb648635e2f1b2bcc0e6a68d0ffb4149a456",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_report_json",
+      "kind": "generated",
+      "path": "game/assets/world/kits/barcelona/report.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 3866,
+      "sha256": "fb1b2bb3109f30797807a23195be027ab3b8d8960044998edc9cb4431483dc54",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6597,
+      "sha256": "be82d0bb1fe98182ef6af68e921cd9f37f2049e02cf4902b05d9c15c2fe6e092",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6597,
+      "sha256": "be82d0bb1fe98182ef6af68e921cd9f37f2049e02cf4902b05d9c15c2fe6e092",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3483,
+      "sha256": "1f7b56563bc2bfb63de61c80af94d52c7397de76e39b7eb8083928aaee1532dc",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3483,
+      "sha256": "1f7b56563bc2bfb63de61c80af94d52c7397de76e39b7eb8083928aaee1532dc",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7422,
+      "sha256": "8319072f181b7b2bd9ef143d9f3d1ba083acec59dee70171cff50230fd0c8077",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7422,
+      "sha256": "8319072f181b7b2bd9ef143d9f3d1ba083acec59dee70171cff50230fd0c8077",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3381,
+      "sha256": "dbaa3ea9dcbf2f2c8b49a317329731c9954fee139f94d900c0035cb60eda210a",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3381,
+      "sha256": "dbaa3ea9dcbf2f2c8b49a317329731c9954fee139f94d900c0035cb60eda210a",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 5550,
+      "sha256": "e8820d34ef6ca4c0e516e2270ec87f60eab07bc07d6568f4d23be3e05cf0fe47",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_c_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_c_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_c_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 5550,
+      "sha256": "e8820d34ef6ca4c0e516e2270ec87f60eab07bc07d6568f4d23be3e05cf0fe47",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2404,
+      "sha256": "6ffdc9debd9c7f44da5cfffb63623efb90be8a944136e8307f59d44aba689433",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_c_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_c_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_c_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2404,
+      "sha256": "6ffdc9debd9c7f44da5cfffb63623efb90be8a944136e8307f59d44aba689433",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_d_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_d_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_d_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7147,
+      "sha256": "c486db0cfcac51b9c2232d7b47ac79b46abf41b9a2b532b98458b18fe811dd18",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_d_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_d_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_d_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7147,
+      "sha256": "c486db0cfcac51b9c2232d7b47ac79b46abf41b9a2b532b98458b18fe811dd18",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_eixample_d_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_d_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_d_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3087,
+      "sha256": "6d69074a5b303d9fbdd75bd24f66d64834cfb0f5b9ca452b023d11c11d58ac6e",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_eixample_d_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_eixample_d_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_eixample_d_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3087,
+      "sha256": "6d69074a5b303d9fbdd75bd24f66d64834cfb0f5b9ca452b023d11c11d58ac6e",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_med_white_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_med_white_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7446,
+      "sha256": "5f8cd42dc950fd408d478f477062ad8d60f68a5f39f5302bf183fd695ad62a92",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_med_white_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_med_white_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7446,
+      "sha256": "5f8cd42dc950fd408d478f477062ad8d60f68a5f39f5302bf183fd695ad62a92",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_med_white_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_med_white_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3036,
+      "sha256": "89339365c666143ba720f4731aae21e3d032e7fecb4ef667288ac06628999edd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_med_white_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_med_white_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3036,
+      "sha256": "89339365c666143ba720f4731aae21e3d032e7fecb4ef667288ac06628999edd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_med_white_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_med_white_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7034,
+      "sha256": "d069d6c9542bb340a7f43aea40c5c078d3c653511c54e4b23ea267304219ff43",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_med_white_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_med_white_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7034,
+      "sha256": "d069d6c9542bb340a7f43aea40c5c078d3c653511c54e4b23ea267304219ff43",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_med_white_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_med_white_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2170,
+      "sha256": "1845bbeb40ec38359c45e24b3674d49d4f7f7584a3d25717e90ec64d78a8c8cd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_med_white_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_med_white_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_med_white_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2170,
+      "sha256": "1845bbeb40ec38359c45e24b3674d49d4f7f7584a3d25717e90ec64d78a8c8cd",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_villa_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_villa_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_villa_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8043,
+      "sha256": "d4a52cd587cb28a6b5910eec3250502d3767c8db91e6cea5a5ce779ce1a0395d",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_villa_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_villa_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_villa_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8043,
+      "sha256": "d4a52cd587cb28a6b5910eec3250502d3767c8db91e6cea5a5ce779ce1a0395d",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_villa_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_villa_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_villa_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3116,
+      "sha256": "6239cad2370748ee399af9df6ed163573cbd75e80a082212d4f3ee55782570ed",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_villa_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_villa_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_villa_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3116,
+      "sha256": "6239cad2370748ee399af9df6ed163573cbd75e80a082212d4f3ee55782570ed",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_xamfra_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_xamfra_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6498,
+      "sha256": "f7f2930bff950aa2611535092dcbe4358a9d7f7198b1bf9996dd86d00fe7a13f",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_xamfra_a_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_xamfra_a_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_a_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6498,
+      "sha256": "f7f2930bff950aa2611535092dcbe4358a9d7f7198b1bf9996dd86d00fe7a13f",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_xamfra_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_xamfra_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2643,
+      "sha256": "f2a1684403032d2620508ccfaf65659dc69df08772b59e670dd83a3939008b8c",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_xamfra_a_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_xamfra_a_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_a_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2643,
+      "sha256": "f2a1684403032d2620508ccfaf65659dc69df08772b59e670dd83a3939008b8c",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_xamfra_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_xamfra_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6525,
+      "sha256": "231216a8a32df86e8683c1a79f050cade6f6b6b925e857da45f7e472364febb2",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_xamfra_b_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_xamfra_b_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_b_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6525,
+      "sha256": "231216a8a32df86e8683c1a79f050cade6f6b6b925e857da45f7e472364febb2",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_impostor_bld_bcn_xamfra_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/impostor_bld_bcn_xamfra_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3256,
+      "sha256": "b014c3b6c00bb9bb152d8223da20675e23f6ab66cfe6d2ae54f768de6f8aed5c",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_buildings_textures_impostor_bld_bcn_xamfra_b_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_bcn_xamfra_b_emissive.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_bcn_xamfra_b_emissive.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3256,
+      "sha256": "b014c3b6c00bb9bb152d8223da20675e23f6ab66cfe6d2ae54f768de6f8aed5c",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_panot_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/panot_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "panot_basecolor.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 273734,
+      "sha256": "d690dfc148e64c8553c5243b2a9eb67e81cbe445936ef0569d25c3edd8f97712",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_panot_normal_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/panot_normal.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "panot_normal.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 65465,
+      "sha256": "a3c65df8c5d2f3a09e6900d0fc5635e607e5d84edde4b24b35efe4bd8c9ffebb",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_panot_roughness_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/panot_roughness.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "panot_roughness.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 218296,
+      "sha256": "860db704bae1ef32f773431d2446f75a99984849dcc6c53cf01c398c69cc023a",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
+    },
+    {
+      "id": "barcelona_kit_kits_barcelona_textures_trencadis_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/barcelona/textures/trencadis_basecolor.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "trencadis_basecolor.png": [
+          256,
+          256
+        ]
+      },
+      "material_count": 0,
+      "bytes": 14904,
+      "sha256": "3defb7162fe103c11cd0cbadf06f1f8c0ac9ac04f9dfc4197cfa7fd212891663",
+      "test_result": "unvalidated",
+      "added": "2026-12-01",
+      "notes": "Barcelona kit (assets_src/world/kit_barcelona), original designs"
     }
   ]
 }

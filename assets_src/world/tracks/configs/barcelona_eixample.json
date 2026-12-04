@@ -1,0 +1,493 @@
+{
+  "id": "barcelona_eixample",
+  "name": "Barcelona - Eixample: boulevard, chamfered grid and diagonal avenue loop",
+  "road": {
+    "out_dir": "assets_src/world/tracks/barcelona_eixample/road_out",
+    "render_dir": "assets_src/world/tracks/barcelona_eixample/road_renders",
+    "cp": [
+      [
+        0.0,
+        32.0,
+        0
+      ],
+      [
+        9.37,
+        9.37,
+        0
+      ],
+      [
+        32.0,
+        0.0,
+        0
+      ],
+      [
+        109.84,
+        0.0,
+        0
+      ],
+      [
+        187.68,
+        0.0,
+        0
+      ],
+      [
+        265.52,
+        0.0,
+        0
+      ],
+      [
+        343.36,
+        0.0,
+        0
+      ],
+      [
+        421.2,
+        0.0,
+        0
+      ],
+      [
+        443.83,
+        9.37,
+        0
+      ],
+      [
+        453.2,
+        32.0,
+        0
+      ],
+      [
+        453.2,
+        123.97,
+        0
+      ],
+      [
+        453.2,
+        215.93,
+        0
+      ],
+      [
+        453.2,
+        307.9,
+        0
+      ],
+      [
+        443.83,
+        330.53,
+        0
+      ],
+      [
+        421.2,
+        339.9,
+        0
+      ],
+      [
+        349.08,
+        339.9,
+        0
+      ],
+      [
+        340.26,
+        338.66,
+        0
+      ],
+      [
+        332.12,
+        335.04,
+        0
+      ],
+      [
+        261.77,
+        291.07,
+        0
+      ],
+      [
+        191.43,
+        247.1,
+        0
+      ],
+      [
+        121.08,
+        203.14,
+        0
+      ],
+      [
+        112.94,
+        199.52,
+        0
+      ],
+      [
+        104.12,
+        198.28,
+        0
+      ],
+      [
+        32.0,
+        198.28,
+        0
+      ],
+      [
+        9.37,
+        188.9,
+        0
+      ],
+      [
+        0.0,
+        166.28,
+        0
+      ],
+      [
+        0.0,
+        99.14,
+        0
+      ]
+    ],
+    "helper": null,
+    "road_w": 16.0,
+    "edge_barrier": 0.55,
+    "edge_barrier_material": "M_Stone_Plinth",
+    "narrow_w": 12.0,
+    "narrow_cp": null,
+    "cobble_cp": null,
+    "wide_cp": null,
+    "prom_cp": null,
+    "bank_cp": null,
+    "tube_cp": null,
+    "piers": [],
+    "dist_names": [
+      "Gran Via",
+      "Eixample Dreta",
+      "Carrer Alt",
+      "Diagonal",
+      "Eixample Esquerra"
+    ],
+    "dist_of_pt": [
+      4,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      3,
+      3,
+      3,
+      3,
+      3,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "start_cp": 4,
+    "gate_cps": [
+      8,
+      13,
+      18,
+      24
+    ],
+    "arrow_cp": 2,
+    "arrow_lanes": [
+      -6.0,
+      -2.0,
+      2.0,
+      6.0
+    ],
+    "zebra": [
+      [
+        6,
+        30.0
+      ],
+      [
+        11,
+        20.0
+      ],
+      [
+        16,
+        25.0
+      ]
+    ],
+    "hairpin_cp": null,
+    "lane_lines": [
+      -4.0,
+      0.0,
+      4.0
+    ],
+    "lap_range": [
+      1300.0,
+      1700.0
+    ],
+    "rmin_m": 22.0,
+    "qa": {
+      "district_labels": [],
+      "start_label": [
+        200.0,
+        -40.0
+      ],
+      "top_center": [
+        226.0,
+        170.0
+      ],
+      "top_scale": 1000.0,
+      "views": []
+    },
+    "wide_w": 20.0
+  },
+  "layout": {
+    "out_dir": "assets_src/world/tracks/barcelona_eixample/layout_out",
+    "seed": 20261201,
+    "lap_range": [
+      1300.0,
+      1700.0
+    ],
+    "min_cl_m": 10.0,
+    "canopy_min_m": 8.0,
+    "min_storeys": {},
+    "tunnel_district": null,
+    "districts": {
+      "0": "granvia",
+      "1": "dreta",
+      "2": "alt",
+      "3": "diagonal",
+      "4": "esquerra"
+    },
+    "district_names": {
+      "0": "Gran Via",
+      "1": "Eixample Dreta",
+      "2": "Carrer Alt",
+      "3": "Diagonal",
+      "4": "Eixample Esquerra"
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "bld_pool": {
+      "0": [
+        "bld_bcn_eixample_a",
+        "bld_bcn_eixample_c",
+        "bld_bcn_eixample_b",
+        "bld_bcn_eixample_d"
+      ],
+      "1": [
+        "bld_bcn_eixample_b",
+        "bld_bcn_eixample_d",
+        "bld_bcn_eixample_a",
+        "bld_bcn_eixample_c"
+      ],
+      "2": [
+        "bld_bcn_eixample_c",
+        "bld_bcn_eixample_a",
+        "bld_bcn_eixample_d",
+        "bld_bcn_eixample_b"
+      ],
+      "3": [
+        "bld_bcn_eixample_d",
+        "bld_bcn_eixample_b",
+        "bld_bcn_eixample_c",
+        "bld_bcn_eixample_a"
+      ],
+      "4": [
+        "bld_bcn_eixample_a",
+        "bld_bcn_eixample_d",
+        "bld_bcn_eixample_b",
+        "bld_bcn_eixample_c"
+      ]
+    },
+    "sign_box": {
+      "0": [],
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    },
+    "sign_blade": [],
+    "sign_p": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "furniture": [
+      [
+        "bcn_bench",
+        0.04,
+        2.0
+      ],
+      [
+        "bcn_bollard",
+        0.05,
+        1.2
+      ],
+      [
+        "bcn_planter",
+        0.03,
+        2.0
+      ],
+      [
+        "litter_bin",
+        0.04,
+        1.8
+      ]
+    ],
+    "lamp_asset": {},
+    "lamp_default": "lamp_led_double",
+    "lamp_skip_districts": [],
+    "lamp_step_m": [
+      30.0,
+      34.0
+    ],
+    "lamp_on_deck": false,
+    "second_row": [
+      [
+        30.0,
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        0.9
+      ],
+      [
+        60.0,
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        0.7
+      ]
+    ],
+    "second_row_districts": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sign_districts": [],
+    "tall_districts": [],
+    "billboard": [],
+    "billboard_count": 0,
+    "accent_count": 0,
+    "bus_district": null,
+    "bus_fracs": [],
+    "string_district": null,
+    "market_district": null,
+    "cable_district": null,
+    "guardrails": false,
+    "corner_barriers": false,
+    "apex_guess": [],
+    "no_build": [],
+    "quay": null,
+    "tram": null,
+    "pier_lights": null,
+    "plaza": [],
+    "skylines": [],
+    "street": {
+      "lanes": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step_m": [
+          90.0,
+          130.0
+        ],
+        "width_m": [
+          7.5,
+          10.0
+        ],
+        "max_len_m": 28.0,
+        "signal_every": 0,
+        "kiosk_p": 0.5,
+        "steam_p": 0.2,
+        "barrier_p": 0.2,
+        "cables_p": 0.8,
+        "fire_escape_p": 0.0
+      },
+      "facade": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "ac": 0.4,
+        "ac_max": 2,
+        "cluster": 0.0,
+        "fire_escape": 0.0,
+        "ac_zmax": 9.0
+      },
+      "sidewalk": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step": 4,
+        "items": [
+          [
+            "street_scooter_a",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_scooter_b",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_crate_stack",
+            0.03,
+            0.8,
+            "rand"
+          ],
+          [
+            "street_newsstand",
+            0.015,
+            0.9,
+            "face"
+          ],
+          [
+            "street_hydrant",
+            0.02,
+            2.6,
+            "face"
+          ],
+          [
+            "street_trash_bags",
+            0.03,
+            0.8,
+            "rand"
+          ]
+        ]
+      }
+    }
+  }
+}

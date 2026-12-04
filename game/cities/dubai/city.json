@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "id": "dubai",
+ "order": 11,
+ "asset_version": "0.0.0",
+ "country": "AE",
+ "names": {
+  "en": "Dubai",
+  "tr": "Dubai",
+  "es": "Dubái",
+  "ca": "Dubai"
+ },
+ "country_names": {
+  "en": "United Arab Emirates",
+  "tr": "Birleşik Arap Emirlikleri"
+ },
+ "languages": [
+  "en",
+  "tr"
+ ],
+ "availability": "coming_soon",
+ "entitlement": {
+  "free": true
+ },
+ "preview": "",
+ "preview_is_capture": false,
+ "tracks": [],
+ "events": []
+}

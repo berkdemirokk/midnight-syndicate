@@ -1,0 +1,529 @@
+{
+  "id": "barcelona_sitges",
+  "name": "Sitges: palm boulevard, white town, marina",
+  "road": {
+    "out_dir": "assets_src/world/tracks/barcelona_sitges/road_out",
+    "render_dir": "assets_src/world/tracks/barcelona_sitges/road_renders",
+    "cp": [
+      [
+        -59.83,
+        44.87,
+        0
+      ],
+      [
+        -72.02,
+        62.38,
+        0
+      ],
+      [
+        -71.38,
+        83.69,
+        0
+      ],
+      [
+        -44.36,
+        158.02,
+        0
+      ],
+      [
+        -38.17,
+        168.37,
+        0
+      ],
+      [
+        -28.6,
+        175.7,
+        0
+      ],
+      [
+        39.98,
+        209.99,
+        0
+      ],
+      [
+        108.55,
+        244.27,
+        0
+      ],
+      [
+        120.16,
+        247.39,
+        0
+      ],
+      [
+        132.06,
+        245.69,
+        0
+      ],
+      [
+        191.86,
+        224.34,
+        0
+      ],
+      [
+        251.66,
+        202.98,
+        0
+      ],
+      [
+        260.07,
+        201.28,
+        0
+      ],
+      [
+        268.62,
+        202.03,
+        0
+      ],
+      [
+        344.28,
+        219.83,
+        0
+      ],
+      [
+        419.94,
+        237.63,
+        0
+      ],
+      [
+        429.83,
+        238.28,
+        0
+      ],
+      [
+        439.38,
+        235.67,
+        0
+      ],
+      [
+        487.5,
+        213.46,
+        0
+      ],
+      [
+        535.62,
+        191.25,
+        0
+      ],
+      [
+        550.58,
+        175.93,
+        0
+      ],
+      [
+        551.51,
+        154.53,
+        0
+      ],
+      [
+        537.63,
+        112.88,
+        0
+      ],
+      [
+        523.74,
+        71.23,
+        0
+      ],
+      [
+        518.35,
+        61.33,
+        0
+      ],
+      [
+        509.85,
+        53.91,
+        0
+      ],
+      [
+        468.96,
+        29.38,
+        0
+      ],
+      [
+        428.08,
+        4.85,
+        0
+      ],
+      [
+        419.66,
+        1.23,
+        0
+      ],
+      [
+        410.58,
+        0.0,
+        0
+      ],
+      [
+        330.73,
+        0.0,
+        0
+      ],
+      [
+        250.88,
+        0.0,
+        0
+      ],
+      [
+        171.03,
+        0.0,
+        0
+      ],
+      [
+        91.18,
+        0.0,
+        0
+      ],
+      [
+        11.33,
+        0.0,
+        0
+      ],
+      [
+        0.58,
+        1.74,
+        0
+      ],
+      [
+        -9.07,
+        6.8,
+        0
+      ]
+    ],
+    "helper": null,
+    "road_w": 15.0,
+    "edge_barrier": 0.55,
+    "edge_barrier_material": "M_Stone_Plinth",
+    "narrow_w": 11.0,
+    "narrow_cp": null,
+    "cobble_cp": null,
+    "wide_cp": null,
+    "prom_cp": [
+      27,
+      36
+    ],
+    "bank_cp": null,
+    "tube_cp": null,
+    "piers": [],
+    "dist_names": [
+      "Passeig Mar\u00edtim",
+      "Port",
+      "Vila Blanca",
+      "Cases d'Indians",
+      "Platja"
+    ],
+    "dist_of_pt": [
+      0,
+      0,
+      4,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "start_cp": 1,
+    "gate_cps": [
+      7,
+      14,
+      22,
+      29
+    ],
+    "arrow_cp": 2,
+    "arrow_lanes": [
+      -5.25,
+      -1.75,
+      1.75,
+      5.25
+    ],
+    "zebra": [],
+    "hairpin_cp": null,
+    "lane_lines": [
+      -3.5,
+      0.0,
+      3.5
+    ],
+    "lap_range": [
+      1400.0,
+      1900.0
+    ],
+    "rmin_m": 20.0,
+    "qa": {
+      "district_labels": [],
+      "start_label": [
+        -160.0,
+        -60.0
+      ],
+      "top_center": [
+        20.0,
+        30.0
+      ],
+      "top_scale": 1000.0,
+      "views": []
+    },
+    "wide_w": 16.0
+  },
+  "layout": {
+    "out_dir": "assets_src/world/tracks/barcelona_sitges/layout_out",
+    "seed": 20261204,
+    "lap_range": [
+      1400.0,
+      1900.0
+    ],
+    "min_cl_m": 10.0,
+    "canopy_min_m": 8.0,
+    "min_storeys": {},
+    "tunnel_district": null,
+    "districts": {
+      "0": "passeig",
+      "1": "port",
+      "2": "vila",
+      "3": "indians",
+      "4": "platja"
+    },
+    "district_names": {
+      "0": "Passeig Mar\u00edtim",
+      "1": "Port",
+      "2": "Vila Blanca",
+      "3": "Cases d'Indians",
+      "4": "Platja"
+    },
+    "extra_building_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "extra_prop_catalogs": [
+      "assets_src/world/kit_barcelona/out/catalog.json"
+    ],
+    "bld_pool": {
+      "0": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b"
+      ],
+      "1": [
+        "bld_bcn_med_white_b",
+        "bld_bcn_med_white_a"
+      ],
+      "2": [
+        "bld_bcn_med_white_a",
+        "bld_bcn_med_white_b",
+        "bld_bcn_eixample_d"
+      ],
+      "3": [
+        "bld_bcn_villa_a",
+        "bld_bcn_med_white_a"
+      ],
+      "4": [
+        "bld_bcn_med_white_b",
+        "bld_bcn_villa_a"
+      ]
+    },
+    "sign_box": {
+      "0": [],
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    },
+    "sign_blade": [],
+    "sign_p": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "furniture": [
+      [
+        "bcn_bench",
+        0.04,
+        2.0
+      ],
+      [
+        "bcn_bollard",
+        0.05,
+        1.2
+      ],
+      [
+        "bcn_planter",
+        0.03,
+        2.0
+      ],
+      [
+        "litter_bin",
+        0.04,
+        1.8
+      ],
+      [
+        "palm",
+        0.4,
+        2.2
+      ]
+    ],
+    "lamp_asset": {},
+    "lamp_default": "lamp_led_double",
+    "lamp_skip_districts": [],
+    "lamp_step_m": [
+      30.0,
+      34.0
+    ],
+    "lamp_on_deck": false,
+    "second_row": [
+      [
+        30.0,
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        0.8
+      ]
+    ],
+    "second_row_districts": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sign_districts": [],
+    "tall_districts": [],
+    "billboard": [],
+    "billboard_count": 0,
+    "accent_count": 0,
+    "bus_district": null,
+    "bus_fracs": [],
+    "string_district": null,
+    "market_district": null,
+    "cable_district": null,
+    "guardrails": false,
+    "corner_barriers": false,
+    "apex_guess": [],
+    "no_build": [],
+    "quay": null,
+    "tram": null,
+    "pier_lights": null,
+    "plaza": [],
+    "skylines": [],
+    "street": {
+      "lanes": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step_m": [
+          90.0,
+          130.0
+        ],
+        "width_m": [
+          7.5,
+          10.0
+        ],
+        "max_len_m": 28.0,
+        "signal_every": 0,
+        "kiosk_p": 0.5,
+        "steam_p": 0.2,
+        "barrier_p": 0.2,
+        "cables_p": 0.8,
+        "fire_escape_p": 0.0
+      },
+      "facade": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "ac": 0.4,
+        "ac_max": 2,
+        "cluster": 0.0,
+        "fire_escape": 0.0,
+        "ac_zmax": 9.0
+      },
+      "sidewalk": {
+        "districts": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "step": 4,
+        "items": [
+          [
+            "street_scooter_a",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_scooter_b",
+            0.04,
+            1.2,
+            "along"
+          ],
+          [
+            "street_crate_stack",
+            0.03,
+            0.8,
+            "rand"
+          ],
+          [
+            "street_newsstand",
+            0.015,
+            0.9,
+            "face"
+          ],
+          [
+            "street_hydrant",
+            0.02,
+            2.6,
+            "face"
+          ],
+          [
+            "street_trash_bags",
+            0.03,
+            0.8,
+            "rand"
+          ]
+        ]
+      }
+    }
+  }
+}
