@@ -228,7 +228,7 @@ func _build_texts() -> void:
 	for i: int in 9:
 		_tach_nums.append(_text("digits", SMALL_PX, MSTheme.STEEL, str(i)))
 	_north = _text("digits", SMALL_PX, MSTheme.STEEL, "N")
-	_nitro_label = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.nitro"))
+	_nitro_label = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.nitro"))  # has no plate: STEEL vanished over bright signage
 	_drift_cap = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.drift"))
 	_drift_label = _text("slant", DRIFT_PX, MSTheme.PEARL, "")
 	_bank_label = _text("digits", BANK_PX, MSTheme.PEARL, "")

@@ -31,6 +31,13 @@ const NAV_PX: int = 32
 const NAV_H_PX: float = 88.0  ## nav row height on desktop too: the release made 88 px the menu touch target
 const CARD_W: float = 520.0
 const PLAY_H: float = 92.0
+## Phone column widths (nav, featured card) in canvas units: 500 and 700 on a 19.5:9 canvas (2340 wide). A 16:9 phone
+## (iPhone SE) or a 4:3 iPad has a 1920 canvas, where those widths left 29 % of the width and the columns covered the car.
+const PHONE_COLS_WIDE: Vector2 = Vector2(500.0, 700.0)
+const PHONE_COLS_NARROW: Vector2 = Vector2(430.0, 640.0)
+const PHONE_CANVAS_NARROW_W: float = 1920.0
+const PHONE_CANVAS_WIDE_W: float = 2340.0
+const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the gap between the columns the car's width may take
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
@@ -121,6 +128,7 @@ func _ready() -> void:
 	_refresh_text()
 	_race_btn.grab_focus()
 	_play_intro()
+	_fit_car_gap.call_deferred()
 	# A lost online connection leaves its reason here once.
 	var net: NetSession = get_tree().root.get_node_or_null(NetSession.NODE_NAME) as NetSession
 	if net != null and net.last_message != "":
@@ -223,8 +231,39 @@ func _fit_districts() -> void:
 	dist.visible = not MSTheme.phone and top >= nav.position.y + nav.get_combined_minimum_size().y + 12.0
 
 
+## Nav and featured card widths of the phone layout for a canvas `w` canvas units wide (see PHONE_COLS_*).
+static func phone_cols(w: float) -> Vector2:
+	var t: float = clampf((w - PHONE_CANVAS_NARROW_W) / (PHONE_CANVAS_WIDE_W - PHONE_CANVAS_NARROW_W), 0.0, 1.0)
+	return PHONE_COLS_NARROW.lerp(PHONE_COLS_WIDE, t)
+
+
+func _canvas_w() -> float:
+	return get_viewport().get_visible_rect().size.x
+
+
+## Phone: the car stands between the nav column and the featured card, whatever the screen shape. The stage sizes its dolly
+## and sideways shift from the free span; the car plate follows its centre.
+func _fit_car_gap() -> void:
+	if not MSTheme.phone or stage == null or not is_instance_valid(stage) or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var navbox: Control = _fg.get_node_or_null("Menu") as Control
+	var card: Control = _fg.get_node_or_null("Featured") as Control
+	if navbox == null or card == null:
+		return
+	var left: float = (navbox.position.x + navbox.size.x) / size.x
+	var right: float = card.position.x / size.x
+	if right - left < 0.15:
+		return
+	stage.call("fit_gap", left, right, size.x / size.y, PHONE_CAR_GAP_FILL)
+	var plate: Control = _fg.get_node_or_null("CarPlate") as Control
+	if plate != null:
+		plate.offset_left = ((left + right) * 0.5 - 0.5) * size.x
+		plate.offset_right = plate.offset_left
+
+
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
 func _fit_3d() -> void:
+	_fit_car_gap.call_deferred()
 	if _stage_box != null:
 		_fit_box(_stage_box)
 	if _holder != null:
@@ -463,7 +502,7 @@ func _build_foreground() -> void:
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.offset_right = -exr
 	card.offset_bottom = -eyb
-	card.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else 700.0, 0.0)
+	card.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else phone_cols(_canvas_w()).y, 0.0)
 	_fg.add_child(card)
 	_intro_items.append(card)
 	var col := VBoxContainer.new()
@@ -574,7 +613,7 @@ func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
 func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
-	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else 500.0, maxf(NAV_H_PX, MSTheme.button_h()))
+	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else phone_cols(_canvas_w()).x, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override("font", MSTheme.font("slant"))  # the wordmark's leaning Anton, as on PLAY and RACE
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))

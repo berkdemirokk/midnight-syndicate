@@ -12,6 +12,12 @@ const ZONE_COUNT: int = 6
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 const PAUSE_SIDE_PX: float = 88.0  ## the pause button at 1080 px; on a phone the 44 pt target (MSTheme.button_h) is larger
 const PAUSE_GAP_PX: float = 16.0  ## between the lap strip and the pause button
+const IDLE_FILL_GAIN: float = 0.6  ## drawn alpha of a resting pad, times idle_color's
+const IDLE_HAIRLINE_ALPHA: float = 0.28
+const IDLE_LABEL_GAIN: float = 0.75
+const CHIP_W_FRAC: float = 0.55  ## resting steer / brake chip, share of its zone
+const CHIP_H_FRAC: float = 0.34
+const CHIP_MAX_PX: Vector2 = Vector2(280.0, 120.0)
 @export var force_visible: bool = false  ## show even when the device reports no touchscreen
 @export var margin_px: float = 24.0
 @export var steer_width_frac: float = 0.22  ## each steer zone, fraction of the usable width
@@ -228,10 +234,21 @@ func _on_pad_draw() -> void:
 		if r.size == Vector2.ZERO:
 			continue
 		var held: bool = ((_held_mask >> z) & 1) == 1
-		_pad.draw_rect(r, pressed_color if held else idle_color)
-		_pad.draw_rect(r, MSTheme.RED if held else MSTheme.tint(MSTheme.TITANIUM, 0.4), false, 2.0)  # titanium hairline
-		var label_pos := Vector2(r.position.x, r.position.y + r.size.y * 0.5 + label_size * 0.35)
-		_pad.draw_string(font, label_pos, _label(z), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, label_size, label_color)
+		# At rest the big steer and brake zones draw a small chip at their bottom edge instead of the whole zone: the zones
+		# are 36 % of the screen height and their outlines ran across the player's car (the hit areas are unchanged).
+		var shape: Rect2 = r if held or z == Zone.NITRO or z == Zone.DRIFT else _chip_rect(r)
+		var fill: Color = pressed_color if held else Color(idle_color, idle_color.a * IDLE_FILL_GAIN)
+		_pad.draw_rect(shape, fill)
+		_pad.draw_rect(shape, MSTheme.RED if held else MSTheme.tint(MSTheme.TITANIUM, IDLE_HAIRLINE_ALPHA), false, 2.0)  # titanium hairline
+		var label_pos := Vector2(shape.position.x, shape.position.y + shape.size.y * 0.5 + label_size * 0.35)
+		_pad.draw_string(font, label_pos, _label(z), HORIZONTAL_ALIGNMENT_CENTER, shape.size.x, label_size, label_color if held else Color(label_color, label_color.a * IDLE_LABEL_GAIN))
+
+
+## The resting look of a big zone: a chip centred on its bottom edge.
+func _chip_rect(r: Rect2) -> Rect2:
+	var w: float = minf(r.size.x * CHIP_W_FRAC, CHIP_MAX_PX.x)
+	var h: float = minf(r.size.y * CHIP_H_FRAC, CHIP_MAX_PX.y)
+	return Rect2(r.position.x + (r.size.x - w) * 0.5, r.end.y - h, w, h)
 
 
 ## Steer arrows stay as glyphs; the pedal labels go through I18n.
