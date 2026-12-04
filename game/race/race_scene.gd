@@ -611,9 +611,11 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 		lod.add_shadow_proxy()  # sun shadow from the 7k-triangle LOD2: every LOD0 cast cost about 25k primitives per car
 	if lod != null and tod.rain:
 		CarMaterials.set_wet(lod, true, Settings.get_preset_id() == "low")  # rain beads on the clear coat
+	if lod != null and Settings.get_preset_id() == "low" and tod.is_night():
+		CarMaterials.set_edge_sheen(lod, CarMaterials.EDGE_SHEEN_LOW)  # no mirror pass on Low: a one-pass grazing sheen instead
 	var pano_path: String = _night_pano_path() if (tod.is_night() or config_used.time_of_day == "sunset") else STREET_PANO_DAY
 	if lod != null and Settings.get_preset_id() != "low" and ResourceLoader.exists(pano_path):
-		CarMaterials.set_reflection(lod, load(pano_path) as Texture2D, tod.car_reflection, 2.5, tod.car_reflection_highlight)  # the street in the paint (TimeOfDay per hour)
+		CarMaterials.set_reflection(lod, load(pano_path) as Texture2D, tod.car_reflection, 2.5, tod.car_reflection_highlight, 0.0, CarMaterials.STREET_STRIP if tod.is_night() else 0.0, CarMaterials.STREET_ROAD_DAMP if tod.is_night() else 1.0)  # the street in the paint (TimeOfDay per hour)
 	# Engine, tyres, nitro and impacts; rivals get the cheaper, quieter positional set.
 	var audio := CarAudio.new()
 	audio.name = "CarAudio"

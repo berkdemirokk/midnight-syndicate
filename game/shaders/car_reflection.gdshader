@@ -21,6 +21,15 @@ uniform float floor_level = 0.0;
 // is wide (ground_soft, in reflection-vector y) so that edge is a gradient, not a line.
 uniform float ground_level = 0.0;
 uniform float ground_soft = 0.35;
+// Race night: street-light strip bands in the reflection (0 = off: garage, menu, day). Two soft horizontal bands of warm lamp
+// light at fixed reflection elevations, all the way round: on a rounded shoulder or haunch they are one continuous highlight
+// line (the panorama alone gives lamp dots and blotches). road_damp scales the part of the picture that mirrors the wet road
+// below the horizon: its orange lamp smears land on the bumper as blotches (1 = whole picture).
+uniform float strip = 0.0;
+uniform vec3 strip_colour : source_color = vec3(1.0, 0.82, 0.58);
+uniform float strip_low = 0.16;  // reflection-vector y of the lower band (horizon lamps)
+uniform float strip_high = 0.55;  // and of the upper band (an overhead light bar)
+uniform float road_damp = 1.0;
 
 void fragment() {
 	vec3 n = normalize(NORMAL);
@@ -31,7 +40,10 @@ void fragment() {
 	float fresnel = 0.12 + 0.88 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
 	vec3 c = min(textureLod(pano, uv, blur).rgb, vec3(6.0));  // an HDR studio photo holds softboxes at 50 and more
 	c = max(c - vec3(floor_level), vec3(0.0));
+	c *= mix(road_damp, 1.0, smoothstep(-0.12, 0.12, r.y));
 	c *= 1.0 + highlight * smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b)));
 	c += vec3(ground_level) * (1.0 - smoothstep(-ground_soft, ground_soft * 0.5, r.y));
+	float bands = exp(-pow((r.y - strip_low) / 0.035, 2.0)) + 0.8 * exp(-pow((r.y - strip_high) / 0.05, 2.0));
+	c += strip_colour * strip * bands;
 	ALBEDO = c * strength * fresnel;
 }

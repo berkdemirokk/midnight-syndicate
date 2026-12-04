@@ -20,7 +20,8 @@ void fragment() {
 	float body = 1.0 - smoothstep(-0.15, 0.45, d);
 	float core = 1.0 - smoothstep(-0.7, 0.1, d);
 	float wheel = 1.0 - smoothstep(wheel_r * 0.6, wheel_r * 1.5, length(abs(p) - wheel_xz));
-	float a = clamp(max(body * 0.4 + core * 0.25, wheel), 0.0, 1.0);
+	float edge = 1.0 - smoothstep(-0.05, 0.3, d);  // tight and dark right at the sill: the underglow and the wet road end at the car
+	float a = clamp(max(max(body * 0.4 + core * 0.25, edge * 0.6), wheel), 0.0, 1.0);
 	ALBEDO = vec3(0.0);
 	ALPHA = a * strength * lift_fade;
 }
