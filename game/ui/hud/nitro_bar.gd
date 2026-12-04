@@ -6,6 +6,7 @@ extends RefCounted
 
 const FULL_EPS: float = 0.999
 const PULSE_HZ: float = 4.0
+const DISC_BG: Color = Color(0.039, 0.043, 0.051, 0.9)  ## the tachometer plate is 0.84: this smaller disc sat on bright signage and a lit facade at 0.74
 const SEGMENTS: int = 10  ## blocks around the ring
 const SEG_GAP_RAD: float = 0.12  ## gap between two blocks, radians
 const STEPS_PER_SEG: int = 6  ## chords per block
@@ -38,7 +39,7 @@ static func segment_fills(v: float, count: int) -> PackedFloat32Array:
 
 
 func paint_rects(t: HudTris, centre: Vector2) -> void:
-	t.circle(centre, radius_px + ring_px, MSTheme.PLATE_BG)
+	t.circle(centre, radius_px + ring_px, DISC_BG)
 
 
 ## Each layer is one multiline: empty blocks, the fill, the glow, the bolt (see SpeedGauge.ring_segments).

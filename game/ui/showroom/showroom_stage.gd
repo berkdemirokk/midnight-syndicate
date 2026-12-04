@@ -39,6 +39,7 @@ const RESUME_RATE: float = 0.6  ## 1/s blend back onto the cinematic path
 const PHONE_DIST_K: float = 1.16  ## phone: the car must fit between the nav column and the feature card
 const PHONE_H_OFFSET: float = 0.55  ## phone: the feature card is wider, so the car sits between the nav column and the card
 const PHONE_V_OFFSET: float = -0.3  ## phone: lifts the car clear of the name plate
+const CAR_FIT_W_M: float = 4.5  ## width a car takes on screen from the front three-quarter path (the Vampa measures 4.3 m, a 5 m saloon about 4.8 m)
 const H_OFFSET: float = -0.55  ## frames the car right of centre (menu column on the left)
 
 const BG: Color = Color(0.018, 0.020, 0.025)
@@ -71,6 +72,7 @@ var _idle_s: float = 100.0
 var _t: float = 0.0
 var _intro: float = 0.0
 var _pivot: Node3D
+var _fit_dist: float = 0.0  ## rest dolly distance set by fit_gap(); 0 keeps the BASE_DIST / PHONE_DIST_K default
 
 
 
@@ -146,13 +148,26 @@ func _path_yaw() -> float:
 	return deg_to_rad(BASE_YAW_DEG + YAW_SWING_DEG * sin(TAU * _t / PATH_PERIOD_S))
 
 
+## Frames the car inside the free span [left, right] (fractions of the screen width) of a screen `aspect` wide: the dolly
+## makes the car's width (CAR_FIT_W_M, the three-quarter view) `fill` of the span and the camera shift centres it.
+func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
+	var half_h: float = tan(deg_to_rad(CAMERA_FOV) * 0.5)
+	var span: float = maxf(right - left, 0.1) * fill
+	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), PHONE_DIST_K * BASE_DIST, BASE_DIST * 2.6)
+	var vis_w: float = 2.0 * half_h * aspect * _fit_dist
+	if camera != null:
+		camera.h_offset = -((left + right) * 0.5 - 0.5) * vis_w
+	_update_camera(0.0)
+
+
 func _update_camera(_delta: float) -> void:
 	var yaw: float = _path_yaw() + _yaw_off
 	var base_pitch: float = BASE_PITCH_DEG + PITCH_SWING_DEG * sin(TAU * _t / (PATH_PERIOD_S * 0.73) + 1.3)
 	var pitch: float = clampf(deg_to_rad(base_pitch) + _pitch_off, deg_to_rad(PITCH_MIN_DEG), deg_to_rad(PITCH_MAX_DEG))
 	_pitch_off = pitch - deg_to_rad(base_pitch)
 	var ease_in: float = 1.0 - pow(1.0 - _intro, 3.0)
-	var dist: float = (PHONE_DIST_K if MSTheme.phone else 1.0) * BASE_DIST + DIST_SWING * sin(TAU * _t / (PATH_PERIOD_S * 1.31)) + INTRO_DIST_ADD * (1.0 - ease_in)
+	var rest_dist: float = _fit_dist if _fit_dist > 0.0 else (PHONE_DIST_K if MSTheme.phone else 1.0) * BASE_DIST
+	var dist: float = rest_dist + DIST_SWING * sin(TAU * _t / (PATH_PERIOD_S * 1.31)) + INTRO_DIST_ADD * (1.0 - ease_in)
 	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	camera.position = TARGET + dir * dist
 	camera.look_at(TARGET, Vector3.UP)
