@@ -1152,3 +1152,24 @@ fixed free cameras per district: `--spot=150:0:3:9:35:8,600:0:3:-9:35:8,900:2:2.
 - Tests: 1066 tests, 0 failed (headless, local); new test_rail_panels.
 - Not done: shopfronts unchanged (they already have room interiors); the closed-glass cumba balconies of Yildirim stay
   window-atlas boxes; LOD2 impostor atlases keep the old paint (small tone step at 140 m); far mosque not textured.
+### Lane fx/r4-paint: Vampa paint on Low/phone (2026-12-04, base origin/fx/pr14-gpu 7879e90e, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+- Cause of the white crumpled-foil blotches on the default Vampa (garage on every preset, menu hero): the clear coat.
+  Godot keeps the clear-coat lobe near-mirror whatever clearcoat_roughness is, so a full coat (1.0) mirrored the garage
+  probe strips and the studio sky through the small ripples of the licensed body. Ruled out by capture (garage_premium,
+  Low, private APPDATA): flake normal map off, clearcoat_roughness 0.04 -> 0.15 / 0.30, base roughness 0.38 / 0.55,
+  and area-weighted vertex normals recomputed for the paint (LOD0 and LOD1) all left the blotches; clearcoat 0.35 or 0
+  removed them (`evidence/fx_r4_paint/compare/probe_*.jpg`). Not mesh_lod_bias or LOD1: the garage forces LOD0.
+- Fix: `CarMaterials.PAINT_CLEAR` 1.0 -> 0.35 (paint and pillars, every car). Menu stage: the studio-photo paint pass
+  (its softboxes made the same blotches on door, wing and arch) is dropped on the lite tier (Low and phone, one pass
+  fewer) and reads a softer mip (REFLECTION_BLUR_MAX) on the full tier. Wet paint on Low: beads 0.2 -> 0.07, wet
+  roughness 0.16 -> 0.22 (`set_wet(..., low)`), the white speckle on the rear deck in night races is much reduced; High
+  unchanged.
+- Evidence (before = 7879e90e behaviour, after = this branch, same build and settings): `evidence/fx_r4_paint/compare/`
+  garage_low/high (overview, front, side, rear 3/4, other car, phone overview), menu_low/high (menu at 16:9 and
+  2556x1179, garage on six cars), race_low_dolapdere_night, race_low_city_day, race_high_dolapdere_night (tod_tracks
+  --phone, --phone-profile). Looked at: garage and rear 3/4 clean on Low and High; other cars no regression; menu hero
+  clean but a little flatter than before.
+- Tests (headless, local): test_car_materials (new test_low_wet_beads_are_shallower_and_coat_is_partial), test_garage,
+  test_garage_fit, test_garage_look, test_garage_photo, test_menu_stage_pixels, test_ui_main_menu, test_wet_fx: all pass.
+- Not done: a garbled light-grey strip in the Vampa bonnet geometry (front view, every preset) is mesh-level (not a
+  material); the bonnet emblem stays off on Low (CarBadge Low rule); thumbnails not re-rendered.

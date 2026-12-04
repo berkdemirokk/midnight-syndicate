@@ -340,3 +340,21 @@ func test_city_plate_picture_is_per_car() -> void:
 	check(_material(b, "M_Plate").albedo_texture == before, "another car's plate changed with it")
 	a.free()
 	b.free()
+
+
+func test_low_wet_beads_are_shallower_and_coat_is_partial() -> void:
+	# fx/r4-paint: a full clear coat mirrored the body ripples as white blotches; Low beads speckled at 0.67 scale, no MSAA.
+	check(CarMaterials.PAINT_CLEAR > 0.0 and CarMaterials.PAINT_CLEAR <= 0.5, "clear coat back at full strength")
+	var hi: CarLod = _car()
+	var lo: CarLod = _car()
+	CarMaterials.apply(hi)
+	CarMaterials.apply(lo)
+	check(is_equal_approx(_material(hi, "M_Paint").clearcoat, CarMaterials.PAINT_CLEAR), "paint clear coat not set")
+	CarMaterials.set_wet(hi, true)
+	CarMaterials.set_wet(lo, true, true)
+	var mh: StandardMaterial3D = _material(hi, "M_Paint")
+	var ml: StandardMaterial3D = _material(lo, "M_Paint")
+	check(is_equal_approx(mh.normal_scale, CarMaterials.RAIN_BEAD_SCALE), "High beads changed")
+	check(ml.normal_scale < mh.normal_scale and ml.roughness > mh.roughness, "Low beads not softened")
+	hi.free()
+	lo.free()
