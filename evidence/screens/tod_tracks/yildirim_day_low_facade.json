@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.995,
+  "luma_min": 0.001,
+  "name": "yildirim_day_low_facade",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 84,
+    "draw_calls_min": 84,
+    "driver": "vulkan",
+    "fps": 916.352,
+    "frame_ms_avg": 1.091,
+    "frame_ms_p95": 1.224,
+    "frame_ms_p99": 1.933,
+    "frames": 60,
+    "objects": 84,
+    "os": "Windows",
+    "primitives": 20396,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 361.966,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fx-r4-lowdist/evidence/screens/tod_tracks/yildirim_day_low_facade.png",
+  "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "tod_tracks"
+}
