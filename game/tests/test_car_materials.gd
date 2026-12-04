@@ -358,3 +358,25 @@ func test_low_wet_beads_are_shallower_and_coat_is_partial() -> void:
 	check(ml.normal_scale < mh.normal_scale and ml.roughness > mh.roughness, "Low beads not softened")
 	hi.free()
 	lo.free()
+
+func test_race_night_paint_extras_reach_the_materials() -> void:
+	# 2026-12-04 art pass: street strip and road damp in the mirror, grazing sheen on Low, no beads on Low
+	var car: CarLod = _car()
+	CarMaterials.apply(car)
+	var tex := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8))
+	CarMaterials.set_reflection(car, tex, 0.3, 2.5, 0.0, 0.0, CarMaterials.STREET_STRIP, CarMaterials.STREET_ROAD_DAMP)
+	var mirror: ShaderMaterial = _material(car, "M_Paint").next_pass as ShaderMaterial
+	check(mirror != null and is_equal_approx(float(mirror.get_shader_parameter("strip")), CarMaterials.STREET_STRIP), "street strip not in the mirror")
+	check(mirror != null and is_equal_approx(float(mirror.get_shader_parameter("road_damp")), CarMaterials.STREET_ROAD_DAMP), "road damp not in the mirror")
+	var plain: CarLod = _car()
+	CarMaterials.apply(plain)
+	CarMaterials.set_reflection(plain, tex)
+	var off: ShaderMaterial = _material(plain, "M_Paint").next_pass as ShaderMaterial
+	check(off != null and float(off.get_shader_parameter("strip")) == 0.0 and float(off.get_shader_parameter("road_damp")) == 1.0, "garage and menu mirrors must keep strip 0, damp 1")
+	CarMaterials.set_edge_sheen(car, CarMaterials.EDGE_SHEEN_LOW)
+	var paint: StandardMaterial3D = _material(car, "M_Paint")
+	check(paint.rim_enabled and is_equal_approx(paint.rim, CarMaterials.EDGE_SHEEN_LOW), "edge sheen not on the paint")
+	CarMaterials.set_wet(car, true, true)
+	check(not paint.normal_enabled or paint.normal_scale > 0.0, "Low wet paint keeps a zero-strength normal map")
+	car.free()
+	plain.free()

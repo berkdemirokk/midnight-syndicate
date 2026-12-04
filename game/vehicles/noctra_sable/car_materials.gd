@@ -40,13 +40,19 @@ const PAINT_CLEAR_ROUGHNESS: float = 0.04
 const PAINT_FLAKE_SCALE: float = 0.035  ## flake normal strength, low on purpose (0.12 read as sandpaper on the wheel close-up)
 const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no sparkle
 const PAINT_FLAKE_TILING: float = 48.0  ## fine tiling of the 512 px flake normal: at race distance it averages out, no sandpaper
-const RAIN_BEAD_SCALE: float = 0.2  ## bead normal strength on wet paint (0.4 glittered like sand in the race view)
+const EDGE_SHEEN_LOW: float = 0.4  ## Low race: paint rim strength (set_edge_sheen)
+const EDGE_SHEEN_TINT: float = 0.35  ## 0 = the light's colour, 1 = the paint's: warm white tipped with red
+const STREET_STRIP: float = 1.6  ## race night: street-light strip bands in the paint mirror (shaders/car_reflection.gdshader): a continuous highlight line on shoulders and haunches
+const STREET_ROAD_DAMP: float = 0.35  ## share of the panorama's wet-road half left in the paint: its orange smears made blotches on the bumper
+const RAIN_BEAD_SCALE: float = 0.08  ## bead normal strength on wet paint (0.4 glittered like sand in the race view; 0.2 until 2026-12-04 crumpled the deck highlight into foil blotches)
 const RAIN_BEAD_TILING: float = 1.5  ## repeats per metre: beads of 5 to 20 mm (2.4 read as sand)
 const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a dry one
 ## Low (the phone default: 0.67 render scale, no MSAA): a 5-20 mm bead is one or two pixels in the chase view, so every bead
 ## that caught a lamp flickered as a white speck over the rear deck (gpu_verify 20261204_032442 night frames). Shallower
-## beads and a slightly wider lobe keep the wet sheen without the speckle.
-const RAIN_BEAD_SCALE_LOW: float = 0.07
+## beads and a slightly wider lobe keep the wet sheen without the speckle. 2026-12-04 night frames: even 0.04 crumpled the
+## deck highlight into foil (a High 0.2 was worse), so Low carries no beads at all: the wide wet lobe is the sheen, and the
+## normal map and its triplanar samples drop out of the phone's paint shader.
+const RAIN_BEAD_SCALE_LOW: float = 0.0
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
 const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
@@ -63,7 +69,7 @@ const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
 const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear coat
-const REAR_REST: float = 1.9  ## rear lamp emission multiplier at rest: just above the glow threshold (1.3), so running lights bloom at night
+const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest: well above the glow threshold (1.3), so running lights bloom at night (1.9 until 2026-12-04: a thin red bar with no halo in the chase view)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
 const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
@@ -215,19 +221,30 @@ static func set_wet(car: Node, wet: bool, low: bool = false) -> void:
 	if not wet:
 		return
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
-		m.normal_enabled = true
-		m.normal_texture = _tex_file("car_rain_beads_normal.png")
 		m.normal_scale = RAIN_BEAD_SCALE_LOW if low else RAIN_BEAD_SCALE
+		m.normal_enabled = m.normal_scale > 0.0
+		m.normal_texture = _tex_file("car_rain_beads_normal.png")
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3(RAIN_BEAD_TILING, RAIN_BEAD_TILING, RAIN_BEAD_TILING)
 		m.roughness_texture = null
 		m.roughness = RAIN_PAINT_ROUGHNESS_LOW if low else RAIN_PAINT_ROUGHNESS)
 
 
+## Grazing-angle sheen on the paint, one pass, no extra geometry (the Low preset has no mirror pass): the edges of shoulders and
+## haunches catch the car's own lights as one continuous line. strength 0 switches it off; a pearl finish keeps its own.
+static func set_edge_sheen(car: Node, strength: float, tint: float = EDGE_SHEEN_TINT) -> void:
+	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
+		if m.rim_enabled and m.rim == PAINT_PEARL_RIM:
+			return
+		m.rim_enabled = strength > 0.0
+		m.rim = strength
+		m.rim_tint = tint)
+
+
 ## Mirrors a street panorama in the paint (second pass, res://shaders/car_reflection.gdshader); null removes it.
 ## blur is the mip level read (2.5 = soft, hides the facets of a low-poly body at speed); highlight lifts the lamps.
 ## turn: fixed yaw of the panorama in turns (the garage aims the photo's dark wall away from the flanks).
-static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0) -> void:
+static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0, street_strip: float = 0.0, road_damp: float = 1.0) -> void:
 	# paint only: a glass pass was tried on 2026-11-27, it was barely visible and took the Bosphorus night over the primitive budget
 	for spec: Array in [["M_Paint", strength, blur]]:
 		_each_material(car, spec[0], func(m: StandardMaterial3D) -> void:
@@ -241,6 +258,8 @@ static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, bl
 			mirror.set_shader_parameter("blur", minf(spec[2], REFLECTION_BLUR_MAX))
 			mirror.set_shader_parameter("highlight", highlight)
 			mirror.set_shader_parameter("turn", turn)
+			mirror.set_shader_parameter("strip", street_strip)
+			mirror.set_shader_parameter("road_damp", road_damp)
 			m.next_pass = mirror)
 
 
