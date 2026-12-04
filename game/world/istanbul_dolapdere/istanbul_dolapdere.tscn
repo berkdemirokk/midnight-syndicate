@@ -40,6 +40,7 @@ prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
 parked_car_count = 48
 parked_car_count_desktop = 80
+impostor_walls = true
 lod1_rails = true
 material_looks = {
 "M_Apt_AC": {

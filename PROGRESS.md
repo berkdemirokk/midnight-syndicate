@@ -1233,3 +1233,32 @@ fixed free cameras per district: `--spot=150:0:3:9:35:8,600:0:3:-9:35:8,900:2:2.
   test_garage_fit, test_garage_look, test_garage_photo, test_menu_stage_pixels, test_ui_main_menu, test_wet_fx: all pass.
 - Not done: a garbled light-grey strip in the Vampa bonnet geometry (front view, every preset) is mesh-level (not a
   material); the bonnet emblem stays off on Low (CarBadge Low rule); thumbnails not re-rendered.
+
+### Lane fx/r4-lowdist: side districts on Low (2026-12-04, base origin/fx/pr14-gpu 7879e90e, RTX 5060 Ti desktop; desktop numbers are not iPhone numbers)
+Why Low lost the round 3 facades, found in code and in the GPU frames:
+- The phone-profile captures drew Low at render scale 0.67 (GraphicsPreset.effective_scale followed is_desktop()), so
+  every Low "phone" frame was upscaled: stretched, pixelated brick (Dolapdere) and lost stucco grain. An iPhone draws Low
+  at 1.0 (scaling is not confirmed on device). effective_scale now follows the phone profile, so `--phone-profile` runs
+  render at the phone's scale; a desktop Low player without the flag keeps 0.67.
+- Low switches to LOD2 impostors at 35 m (lod1_end_low_m); the impostor atlases keep the old flat paint. New
+  `CityBuilder.impostor_walls` (on for Yildirim, Dolapdere, Taksim, Nisantasi): each impostor takes the texture, tint and
+  tile of the largest wet_facade wall of its own LOD1 (`_largest_facade`, area weighted) and window_atlas.gdshader swaps the
+  bright, warm/neutral atlas texels for it (windows, shops and glass keep the atlas; the hour's impostor tint still
+  scales it). Same draws and triangles, one more texture read on impostors only. Also helps High beyond 140 m.
+- Stretched/smeared facade UVs: the kit buildings stand at 10-45 degrees to the world axes (layout yaw, all four
+  districts), but wet_facade projected on world axes, which stretched walls up to 1.4x and made the bay-tone hash change
+  every metre along a rotated wall (the banded green smear on Yildirim High, the Dolapdere left block). wet_facade and the
+  window rooms now project in the instance's own axes (MODEL_MATRIX yaw); heights stay world heights.
+- Low LOD0 ended at 10 m: Yildirim only (the district with draw headroom) now keeps LOD0 to 18 m like the phone High
+  profile. Taksim (226/230 draws at race start), Dolapdere and Nisantasi keep 10 m / 35 m.
+- Not changed: the Low stucco normal strength (0.35, picked for no-MSAA sparkle), no sun shadows on Low.
+Evidence: `evidence/gpu_verify/20261204_043831` (GPU_VERIFY.md, before/after sheets against 20261204_032442 for the four
+districts, Low and High, day and night; 0 cells over budget), crops `evidence/fx_r4_lowdist/cmp_*.jpg` (left before,
+right after, Low day) and after close-ups `after_*_spot_*.jpg` / `after_*_facade.jpg` (Yildirim, Dolapdere, Low and High).
+Low before is 0.67 scale, after 1.0 plus the art changes; High before/after (1.0 both) shows the art changes alone.
+Budgets, phone profile, chase view (before -> after): Low yildirim day 143.0k/182 -> 164.7k/184, dolapdere 124.3k/198 ->
+127.5k/199, taksim 142.3k/186 -> 143.4k/190, nisantasi 114.8k/142 -> 114.9k/144; race start peak Low yildirim 164.0k/131 ->
+173.6k/134, dolapdere 146.7k/204, taksim 168.6k/226, nisantasi 138.7k/206 (unchanged); High all under 450k/500
+(yildirim launch 422.7k/149). Frame time on the desktop rose about 0.3-1 ms avg on Low (1.0 instead of 0.67 scale).
+Tests (headless, targeted): test_rail_panels (new test_impostor_wall_is_the_largest_lod1_facade), test_settings,
+test_perf_presets, test_world_materials, test_istanbul_yildirim, test_istanbul_dolapdere: all pass. Full suite on CI.

@@ -53,6 +53,12 @@ uniform float ao_strength : hint_range(0.0, 1.0) = 0.6;
 
 varying vec3 w_pos;
 varying vec3 w_nrm;
+// World position and normal turned into the instance's own axes (its yaw): the kit buildings stand at any angle along
+// the street, and a world-axis projection stretched a wall at 30-45 degrees and banded its bay tone every metre.
+varying vec3 l_pos;
+varying vec3 l_nrm;
+varying vec3 ax_x;
+varying vec3 ax_z;
 
 // Cheap 2D hash, no sin(): stable on Mobile GPUs.
 float hash12(vec2 p) {
@@ -71,27 +77,35 @@ float vnoise(vec2 p) {
 void vertex() {
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w_nrm = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	ax_x = normalize(MODEL_MATRIX[0].xyz);
+	ax_z = normalize(MODEL_MATRIX[2].xyz);
+	vec3 ax_y = normalize(MODEL_MATRIX[1].xyz);
+	mat3 to_local = transpose(mat3(ax_x, ax_y, ax_z));
+	l_pos = to_local * w_pos;
+	l_pos.y = w_pos.y;  // heights stay world heights (wet band, storeys, contact)
+	l_nrm = to_local * w_nrm;
 }
 
 void fragment() {
-	vec3 n = normalize(w_nrm);
+	vec3 n = normalize(l_nrm);
 	vec2 uv;
 	vec3 t;
 	vec3 b;
 	if (abs(n.y) > max(abs(n.x), abs(n.z))) {
 		// Ledges and tops: project on the ground plane.
-		uv = vec2(w_pos.x, w_pos.z) / tile_m;
-		t = vec3(1.0, 0.0, 0.0);
-		b = vec3(0.0, 0.0, 1.0);
+		uv = vec2(l_pos.x, l_pos.z) / tile_m;
+		t = ax_x;
+		b = ax_z;
 	} else if (abs(n.x) > abs(n.z)) {
-		uv = vec2(w_pos.z, w_pos.y) / tile_m;
-		t = vec3(0.0, 0.0, 1.0);
+		uv = vec2(l_pos.z, l_pos.y) / tile_m;
+		t = ax_z;
 		b = vec3(0.0, 1.0, 0.0);
 	} else {
-		uv = vec2(w_pos.x, w_pos.y) / tile_m;
-		t = vec3(1.0, 0.0, 0.0);
+		uv = vec2(l_pos.x, l_pos.y) / tile_m;
+		t = ax_x;
 		b = vec3(0.0, 1.0, 0.0);
 	}
+	n = normalize(w_nrm);
 
 	vec4 alb = texture(albedo_tex, uv);
 	vec3 nt = texture(normal_tex, uv).xyz * 2.0 - 1.0;
@@ -127,7 +141,7 @@ void fragment() {
 	col = mix(col, col * vec3(1.06, 1.0, 0.92), macro_variation * (vnoise(mp / 21.0 + 5.0) - 0.5));
 	// bay variation: every ~11 m stretch of wall (about one building) gets its own tone and warmth, so a street of one
 	// material does not read as one painted slab. Walls are axis aligned, so the hash also keeps the two axes apart.
-	float bay = hash12(vec2(floor(along / 11.0), floor(w_pos.x + w_pos.z - along) * 0.37));
+	float bay = hash12(vec2(floor(along / 11.0), floor(l_pos.x + l_pos.z - along) * 0.37));
 	col *= mix(1.0, 0.8 + 0.4 * bay, bay_variation);
 	col = mix(col, col * vec3(1.1, 1.0, 0.86), bay_variation * clamp((bay - 0.5) * 2.0, -1.0, 1.0));
 	// contact band at the pavement and grime creeping up from it

@@ -77,6 +77,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var second_row_cell_m: float = 0.0  ## > 0: back-row impostors are batched per asset and per cell this long along the lap (frustum-culled), not one MultiMesh per asset over the whole map; 0 = per asset
 @export var ground_cell_m: float = 0.0  ## > 0: the road GLB's map-sized "ground" mesh is cut into square cells this size so the frustum culls the part behind and beside the camera (Yildirim: 15k triangles drawn in every frame); 0 = one mesh
 @export var lod_fade_m: float = 4.0  ## dithered cross-fade band on every LOD and category switch
+@export var impostor_walls: bool = false  ## LOD2 impostors take the wall texture of their own LOD1 (window_atlas wall_mix) instead of the flat painted wall
 @export var lod1_rails: bool = false  ## LOD1 balcony railings get balusters (RailPanels) instead of the kit's solid panels
 @export var prop_lod1_begin_m: float = 60.0  ## props with a _lod1 file switch to it here
 @export var prop_lod1_begin_desktop_m: float = 0.0  ## > 0: prop_lod1_begin_m on the desktop detail profile; 0 = prop_lod1_begin_m everywhere
@@ -230,6 +231,7 @@ var _crown_xfs: Array[Transform3D] = []  ## LED crown strips (scaled unit boxes)
 static var _UNIFORM_RX: RegEx = RegEx.create_from_string(r"uniform\s+\w+\s+(\w+)")
 var _tint_cache: Dictionary = {}  ## "material|owner" -> tinted copy of a window material
 var _rail_meshes: Dictionary = {}  ## asset -> RailPanels.mesh_for() of its LOD1 mesh
+var _impostor_walls: Dictionary = {}  ## asset -> {tex, tint, tile} of the largest wet_facade wall of its LOD1, or {} (impostor_walls)
 var _dress_lights: Array = []  ## lights of the dressing props, in the layout's light format
 var _signal_lens: Array[Dictionary] = []  ## {node, colour 0 red 1 amber 2 green, phase 0 a 1 b}: the lens MultiMeshes of the junction signals
 var _signal_state: Array[int] = [-1, -1]  ## colour currently shown per phase, -1 before the first update
@@ -1123,7 +1125,8 @@ func _track_material(mat_name: String, owner_id: String) -> Material:
 	var base: Material = MaterialLibrary.get_material(mat_name, owner_id)
 	var pane: bool = (mat_name == "M_WindowAtlas" or mat_name == "M_ImpostorAtlas") and (pane_glow_tint.a > 0.0 or pane_albedo_tint.a > 0.0)
 	var look: Dictionary = material_looks.get(mat_name, {})
-	if not pane and look.is_empty():
+	var wall: Dictionary = _impostor_wall(owner_id) if mat_name == "M_ImpostorAtlas" else {}
+	if not pane and look.is_empty() and wall.is_empty():
 		return base
 	var key: String = "%s|%s" % [mat_name, owner_id if mat_name == "M_ImpostorAtlas" else ""]  # impostors are per building
 	if not _tint_cache.has(key):
@@ -1145,8 +1148,65 @@ func _track_material(mat_name: String, owner_id: String) -> Material:
 				var t: Color = sm.get_shader_parameter("tint")
 				sm.set_shader_parameter("tint", Color(t.r * pane_albedo_tint.r, t.g * pane_albedo_tint.g, t.b * pane_albedo_tint.b))
 		_apply_look(m, look)
+		if not wall.is_empty():
+			var wm: ShaderMaterial = m as ShaderMaterial
+			wm.set_shader_parameter("wall_tex", wall["tex"])
+			wm.set_shader_parameter("wall_tint", wall["tint"])
+			wm.set_shader_parameter("wall_tile_m", wall["tile"])
+			wm.set_shader_parameter("wall_mix", 1.0)
 		_tint_cache[key] = m
 	return _tint_cache[key]
+
+
+## impostor_walls: the wall the LOD2 impostor of a building should show: the texture, tint and tile of its largest LOD1
+## wall (_largest_facade) as this track draws it (material_looks applied). {} when the option is off or there is none.
+func _impostor_wall(asset: String) -> Dictionary:
+	if not impostor_walls or asset == "":
+		return {}
+	if not _impostor_walls.has(asset):
+		_impostor_walls[asset] = {}
+		var mat_name: String = _largest_facade(asset)
+		if mat_name != "":
+			var tm: ShaderMaterial = _track_material(mat_name, "") as ShaderMaterial
+			var tex: Variant = tm.get_shader_parameter("albedo_tex")
+			var tint: Variant = tm.get_shader_parameter("albedo_tint")
+			var tile: Variant = tm.get_shader_parameter("tile_m")
+			if tex != null and tint != null and tile != null:  # the dummy renderer of the tests keeps no shader parameters
+				_impostor_walls[asset] = {"tex": tex, "tint": tint, "tile": tile}
+				stats["impostor_walls"] = int(stats.get("impostor_walls", 0)) + 1
+			elif DisplayServer.get_name() != "headless":
+				push_warning("impostor_walls: %s %s lacks albedo_tex/albedo_tint/tile_m" % [asset, mat_name])
+	return _impostor_walls[asset]
+
+
+## The wet_facade material covering the most area of a building's LOD1 on this track, or "".
+func _largest_facade(asset: String) -> String:
+	var root: Node = _scene(_bld_path(asset)).instantiate()
+	var area: Dictionary = {}  # material name -> m2 of the LOD1
+	for n: Node in _all_nodes(root):
+		if not (n is MeshInstance3D and String(n.name) == "LOD1"):
+			continue
+		var mesh: Mesh = (n as MeshInstance3D).mesh
+		for si: int in mesh.get_surface_count():
+			var mat: Material = mesh.surface_get_material(si)
+			if mat == null:
+				continue
+			var a: Array = mesh.surface_get_arrays(si)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var sum: float = 0.0
+			for t: int in range(0, idx.size() - 2, 3):
+				sum += (v[idx[t + 1]] - v[idx[t]]).cross(v[idx[t + 2]] - v[idx[t]]).length() * 0.5
+			area[mat.resource_name] = float(area.get(mat.resource_name, 0.0)) + sum
+	root.free()
+	var best: String = ""
+	for mat_name: String in area:
+		var tm: ShaderMaterial = _track_material(mat_name, "") as ShaderMaterial
+		if tm == null or tm.shader == null or tm.shader.resource_path != MaterialLibrary.FACADE_SHADER:
+			continue
+		if best == "" or float(area[mat_name]) > float(area[best]):
+			best = mat_name
+	return best
 
 
 ## One material_looks entry on a track copy. TimeOfDay keeps the authored value of a parameter it scales in a

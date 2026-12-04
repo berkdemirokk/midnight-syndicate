@@ -18,6 +18,12 @@ const MISSING_PATH: String = "res://does_not_exist/none.tscn"  ## RaceScene fall
 ## The values the iPhone budgets were measured on (High 450k primitives / 500 draws, Low 230k / 230).
 const PHONE: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 140.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 const PHONE_LOW: Dictionary = {"lod0_end_m": 10.0, "lod1_end_m": 35.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+## Yildirim keeps LOD0 to 18 m on Low (fx/r4-lowdist: the district with Low draw headroom; window frames instead of flat panes)
+const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 35.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+
+
+func _low(path: String) -> Dictionary:
+	return PHONE_LOW_YILDIRIM if path.contains("yildirim") else PHONE_LOW
 const DESKTOP: Dictionary = {"lod0_end_m": 45.0, "lod1_end_m": 140.0, "prop_lod1_begin_m": 60.0, "prop_far_end_m": 200.0, "parked_car_count": 80}
 const SIGN_END_LOW_M: float = 40.0  ## Low: min(prop_far_end_m, prop_far_end_low_m 75, prop_sign_end_low_m 40)
 const SIGN_LOD1_LOW_M: float = 1.0  ## sign_lod1_begin_low_m of the four districts
@@ -51,7 +57,7 @@ func test_districts_resolve_phone_values_on_the_phone_profile() -> void:
 		var phone: bool = GraphicsPreset.is_phone_profile()
 		for preset: String in ["high", "medium"]:
 			check(_same(city.detail_values(preset, phone), PHONE), "%s %s on the phone profile: %s" % [path.get_file(), preset, str(city.detail_values(preset, phone))])
-		check(_same(city.detail_values("low", phone), PHONE_LOW), "%s low on the phone profile: %s" % [path.get_file(), str(city.detail_values("low", phone))])
+		check(_same(city.detail_values("low", phone), _low(path)), "%s low on the phone profile: %s" % [path.get_file(), str(city.detail_values("low", phone))])
 		city.free()
 	GraphicsPreset.set_phone_profile_for_test(-1)
 
@@ -64,7 +70,7 @@ func test_districts_resolve_desktop_values_on_medium_and_high_only() -> void:
 		var phone: bool = GraphicsPreset.is_phone_profile()
 		for preset: String in ["high", "medium"]:
 			check(_same(city.detail_values(preset, phone), DESKTOP), "%s %s on the desktop profile: %s" % [path.get_file(), preset, str(city.detail_values(preset, phone))])
-		check(_same(city.detail_values("low", phone), PHONE_LOW), "%s low on the desktop profile must keep the phone values: %s" % [path.get_file(), str(city.detail_values("low", phone))])
+		check(_same(city.detail_values("low", phone), _low(path)), "%s low on the desktop profile must keep the phone values: %s" % [path.get_file(), str(city.detail_values("low", phone))])
 		city.free()
 	GraphicsPreset.set_phone_profile_for_test(-1)
 
@@ -121,7 +127,7 @@ func test_built_districts_keep_the_phone_ranges_on_the_phone_profile() -> void:
 	for path: String in DISTRICTS:
 		await _check_built(path, PHONE, float(PHONE["prop_lod1_begin_m"]), float(PHONE["prop_far_end_m"]), "phone high")
 	Settings.set_preset("low")
-	await _check_built(DISTRICTS[3], PHONE_LOW, SIGN_LOD1_LOW_M, SIGN_END_LOW_M, "phone low")
+	await _check_built(DISTRICTS[3], _low(DISTRICTS[3]), SIGN_LOD1_LOW_M, SIGN_END_LOW_M, "phone low")
 	Settings.set_preset(prev_preset)
 	Settings.autosave = prev_autosave
 	GraphicsPreset.set_phone_profile_for_test(-1)
@@ -139,7 +145,7 @@ func test_built_districts_take_the_desktop_ranges_off_the_phone_profile() -> voi
 	await _check_built(DISTRICTS[3], DESKTOP, float(DESKTOP["prop_lod1_begin_m"]), float(DESKTOP["prop_far_end_m"]), "desktop medium")
 	# Low is the weak-machine choice on desktop too: it keeps the phone city, sign cuts included.
 	Settings.set_preset("low")
-	await _check_built(DISTRICTS[3], PHONE_LOW, SIGN_LOD1_LOW_M, SIGN_END_LOW_M, "desktop low")
+	await _check_built(DISTRICTS[3], _low(DISTRICTS[3]), SIGN_LOD1_LOW_M, SIGN_END_LOW_M, "desktop low")
 	Settings.set_preset(prev_preset)
 	Settings.autosave = prev_autosave
 	GraphicsPreset.set_phone_profile_for_test(-1)
