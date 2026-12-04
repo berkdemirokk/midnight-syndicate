@@ -131,6 +131,88 @@ def render(d, eng, prof):
     return out * 0.9
 
 
+SFX_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "game", "assets", "audio", "sfx"))
+OVERRUN_RATE = {"i4": 2.0, "v6": 1.2, "v8": 5.0, "hy": 2.5}
+
+
+def load_sfx(name):
+    with wave.open(os.path.join(SFX_DIR, name + ".wav"), "rb") as w:
+        return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+
+
+def smoothstep(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def add_shot(out, x, at_s, gain):
+    i = int(at_s * SR)
+    if 0 <= i < len(out):
+        n = min(len(x), len(out) - i)
+        out[i:i + n] += x[:n] * gain
+
+
+def game_layers(out, eng, prof):
+    """What CarAudio adds on top of the engine loops in wave 4: gear clunk and bark at each upshift, the turbo whistle and
+    blow-off on the V6, and random overrun pops for a while after the lift (same rules and levels as game/audio/car_audio.gd)."""
+    rng = np.random.default_rng(7)
+    spt = int(round(SR * CTRL_DT))
+    clunk = load_sfx("shift_clunk")
+    whistle = load_sfx("turbo_whistle_loop")
+    bov = load_sfx("blowoff")
+    pops = [load_sfx(f"backfire_{i}") for i in (1, 2, 3)]
+
+    def db(d):
+        return 10 ** (d / 20.0)
+
+    boost = 0.0
+    wpos = 0.0
+    thr_peak = 0.0
+    cool_bov = 0.0
+    on_power = False
+    lift_age = -1.0
+    last_rpm = prof[0][0]
+    peak_rpm = last_rpm
+    shift_cool = 0.0
+    for i, (rpm, thr) in enumerate(prof):
+        t = i * CTRL_DT
+        rn = min(max((rpm - 900.0) / 6400.0, 0.0), 1.0)
+        peak_rpm = max(rpm, peak_rpm - 3000.0 * CTRL_DT)  # decaying peak: the upshift is a fast fall from it
+        shift_cool = max(0.0, shift_cool - CTRL_DT)
+        if peak_rpm - rpm > 1100.0 and rpm > 3000.0 and thr > 0.1 and shift_cool <= 0.0:  # the upshift dip
+            add_shot(out, clunk, t + 0.06, db(-9.0 - 3.0))
+            if rng.random() < 0.8:
+                add_shot(out, pops[int(rng.integers(0, 3))], t + 0.06, db(-11.0) * 0.8)
+            shift_cool = 0.6
+        last_rpm = rpm
+        if eng == "v6":
+            tgt = thr * smoothstep(0.18, 0.62, rn)
+            boost += (tgt - boost) * (1.0 - math.exp(-(2.2 if tgt > boost else 2.8) * CTRL_DT))
+            lvl = boost ** 1.6 * 0.5
+            if lvl > 0.005:
+                p = 0.5 + 1.4 * boost
+                idx = wpos + p * np.arange(spt)
+                wpos = (wpos + p * spt) % len(whistle)
+                out[i * spt:(i + 1) * spt] += whistle[idx.astype(np.int64) % len(whistle)] * lvl
+            thr_peak = max(thr, thr_peak - 2.5 * CTRL_DT)
+            cool_bov = max(0.0, cool_bov - CTRL_DT)
+            if thr < 0.15 and thr_peak > 0.7 and rn > 0.45 and cool_bov <= 0.0 and boost >= 0.3:
+                add_shot(out, bov, t, db(-9.0 + 6.0 * (boost - 0.3) / 0.7))
+                cool_bov = 1.0
+                thr_peak = 0.0
+        if thr > 0.6:
+            on_power, lift_age = True, -1.0
+        elif on_power and thr < 0.12:
+            on_power, lift_age = False, 0.0
+        elif lift_age >= 0.0:
+            lift_age = -1.0 if thr > 0.25 or lift_age > 3.5 else lift_age + CTRL_DT
+        if lift_age >= 0.0 and rn > 0.45:
+            rate = OVERRUN_RATE[eng] * math.exp(-lift_age / 1.4) * (0.5 + 0.5 * rn)
+            if rng.random() < rate * CTRL_DT:
+                add_shot(out, pops[int(rng.integers(0, 3))], t + float(rng.uniform(0, 0.05)), db(float(rng.uniform(-13, -8))))
+    return out
+
+
 def write_wav(path, x):
     pcm = np.clip(x * 32767.0, -32768, 32767).astype("<i2")
     with wave.open(path, "wb") as w:
@@ -149,6 +231,8 @@ def main(argv):
     rep = {}
     for eng in ENGINES:
         x = render(d, eng, prof)
+        if "--game-layers" in argv:
+            x = game_layers(x, eng, prof)
         write_wav(os.path.join(out_dir, f"{tag}_{eng}_sweep.wav"), x)
         rep[eng] = {
             "duration_s": round(len(x) / SR, 2),
