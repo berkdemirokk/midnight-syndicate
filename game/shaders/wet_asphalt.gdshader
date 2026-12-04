@@ -66,6 +66,10 @@ uniform float scan_contrast : hint_range(0.0, 3.0) = 1.0;
 // No light, no texture read: the Low road reads as wet asphalt instead of black. 0 = off. Set by TimeOfDay.road_sheen.
 uniform float sheen_strength : hint_range(0.0, 2.0) = 0.0;
 uniform vec3 sheen_color : source_color = vec3(0.09, 0.11, 0.16);
+// Baked reflection for the Low preset at night (no planar mirror, no SSR): the night street panorama looked up by the
+// reflected view ray, blurred by mip level and smeared along the elevation, so lit windows streak on the wet road.
+uniform sampler2D pano_reflection : source_color, filter_linear_mipmap, repeat_enable;
+uniform float pano_strength : hint_range(0.0, 4.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -238,12 +242,31 @@ void fragment() {
 		// The whole wet road reflects, puddles most. Dry road: nothing.
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
 		EMISSION = refl * fres * amount * reflection_strength * ao;
-	} else if (sheen_strength > 0.0) {
+	} else if (sheen_strength > 0.0 || pano_strength > 0.0) {
 		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float f2 = 0.25 + 0.75 * pow(1.0 - ndv2, 3.0);
 		// soft broad variation (the hard wet_noise threshold drew visible square patches here)
 		float patchy = 0.7 + 0.3 * vnoise(wp / 5.0) + 0.15 * (vnoise(wp * 0.9) - 0.5);
 		// a dry night road keeps half of it: it still reflects the lit sky a little
-		EMISSION = sheen_color * sheen_strength * f2 * patchy * (0.5 + 0.5 * wetness) * ao;
+		vec3 em = sheen_color * sheen_strength * f2 * patchy * (0.5 + 0.5 * wetness);
+		if (pano_strength > 0.0) {
+			vec3 r = reflect(normalize(world_pos - CAMERA_POSITION_WORLD), wn);
+			float u = atan(r.x, -r.z) * 0.15915 + 0.5;
+			float v = acos(clamp(r.y, -1.0, 1.0)) * 0.31831;
+			// rougher damp asphalt blurs more than standing water; 5 taps down the elevation make the streak
+			float lod = mix(3.0, 1.5, puddle);
+			vec3 pr = vec3(0.0);
+			for (int i = 0; i < 5; i++) {
+				pr += textureLod(pano_reflection, vec2(u, v + float(i) * 0.02), lod).rgb;
+			}
+			pr *= 0.2;
+			// only the lights reflect: the lit facade band averaged into one orange water sheet
+			float pl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
+			pr = mix(vec3(pl), pr, reflection_saturation) * smoothstep(0.15, 0.6, pl) * 2.0;
+			float fres = 0.04 + 0.96 * pow(1.0 - ndv2, 5.0);
+			float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
+			em += pr * fres * amount * pano_strength;
+		}
+		EMISSION = em * ao;
 	}
 }
