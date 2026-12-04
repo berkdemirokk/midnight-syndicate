@@ -50,6 +50,7 @@ const YAW_CAP_MIN_SPEED_MS: float = 10.0  ## below this the cap uses this speed,
 const YAW_CENTRED_DAMP: float = 8.0  ## 1/s, extra yaw rate decay at a fully centred wheel
 const YAW_CENTRED_DELAY_S: float = 0.3  ## s the wheel must stay centred before the damping starts: the nose keeps its swing for a moment
 const YAW_CENTRED_FADE_S: float = 0.1  ## s the damping takes to build up after that delay
+const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) during which the cap and the centred damper stay off: they fought the impact spin and held a 286 km/h car square to a thin wall until it tunnelled
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
 
@@ -60,7 +61,7 @@ const STEER_TURN_IN_HIGH_MULT: float = 0.8
 ## Exit push: a drift or a grip turn that ends above drift_entry_speed_kmh gets a short engine-force boost.
 const EXIT_PUSH_TIME_S: float = 0.3
 const EXIT_PUSH_MULT: float = 1.15
-const DRIFT_EXIT_PUSH_TIME_S: float = 0.7  ## and lasts longer
+const DRIFT_EXIT_PUSH_TIME_S: float = 1.1  ## and lasts longer: the yaw cap keeps a grip turn's speed, so the drift exit has to catch up for longer (exit push test, Vela)
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
 const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
 const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about 0.35 s to settle on a new angle)
@@ -118,6 +119,7 @@ var _rpm_disp: float = 0.0
 var _brake_applied: float = 0.0
 var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, throttle control and exit
 var _centred_t: float = 0.0  ## s the wheel has been (nearly) centred
+var _contact_t: float = 0.0  ## s left of the post-contact hold that keeps the yaw cap and centred damper off
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
 var _static_load_r: float = 1.0
@@ -453,7 +455,9 @@ func _physics_process(delta: float) -> void:
 	_yaw_avg = lerpf(_yaw_avg, yaw_rate, clampf(delta / YAW_WOBBLE_AVG_S, 0.0, 1.0))
 	if grounded >= 2 and not is_drifting and not handbrake:
 		apply_torque(-up * (YAW_WOBBLE_DAMP * mass * (yaw_rate - _yaw_avg)))
-	if grounded >= 2 and not is_drifting and not handbrake:
+	_contact_t = maxf(_contact_t - delta, 0.0)
+	var in_contact: bool = _contact_t > 0.0
+	if grounded >= 2 and not is_drifting and not handbrake and not in_contact:
 		var grip_g: float = minf(spec.grip_front, spec.grip_rear) * (1.0 + spec.downforce * speed_ms * speed_ms / maxf(mass * _gravity, MIN_DIVISOR))
 		var partial: float = clampf((YAW_CAP_PARTIAL_END - absf(steer_in)) / (YAW_CAP_PARTIAL_END - YAW_CAP_PARTIAL_FROM), 0.0, 1.0)
 		var yaw_cap: float = YAW_CAP_G_SHARE * (1.0 + YAW_CAP_PARTIAL_GAIN * partial) * grip_g * _gravity / maxf(speed_ms, YAW_CAP_MIN_SPEED_MS)
@@ -461,7 +465,7 @@ func _physics_process(delta: float) -> void:
 		var yaw_excess: float = absf(yaw_rate) - yaw_cap
 		if yaw_excess > 0.0:
 			apply_torque(-up * (YAW_CAP_DAMP * i_yaw_all * yaw_excess * signf(yaw_rate)))
-	if grounded >= 2 and not is_drifting and not handbrake:
+	if grounded >= 2 and not is_drifting and not handbrake and not in_contact:
 		var centred: float = 1.0 - clampf(absf(steer_in) / YAW_CENTRED_BAND, 0.0, 1.0)
 		_centred_t = _centred_t + delta if centred > 0.5 else 0.0
 		centred *= clampf((_centred_t - YAW_CENTRED_DELAY_S) / YAW_CENTRED_FADE_S, 0.0, 1.0)
@@ -487,6 +491,7 @@ func _physics_process(delta: float) -> void:
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if state.get_contact_count() > 0:
+		_contact_t = YAW_CONTACT_HOLD_S
 		var up_axis: Vector3 = state.transform.basis.y
 		var yaw_rate: float = state.angular_velocity.dot(up_axis)
 		if absf(yaw_rate) > IMPACT_YAW_MAX_RAD_S:
@@ -529,6 +534,7 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_rear_scale = 1.0
 	_yaw_avg = 0.0
 	_centred_t = 0.0
+	_contact_t = 0.0
 	_slip_prev = 0.0
 	_servo_dir = 0.0
 	_exit_push_t = 0.0

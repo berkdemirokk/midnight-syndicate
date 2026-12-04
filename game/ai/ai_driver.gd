@@ -21,6 +21,8 @@ const COAST_SPEED_KMH: float = 20.0
 const NOISE_BRAKE: int = 0  ## index into the noise phases
 const NOISE_STEER: int = 1
 const AI_PHYSICS_PRIORITY: int = -1  ## runs before ArcadeCar (priority 0) so the car reads this tick's input
+const CRAWL_COOLDOWN_RATE: float = 3.0  ## the pass cooldown runs this much faster while the car crawls (below crawl_pass_ms)
+const CRAWL_LEAVING_MS: float = 3.0  ## m/s: a rival ahead this much faster than a crawling car does not block a pass side
 const SIDE_NONE: int = 0  ## pass side when no pass is under way (-1 = left, +1 = right)
 const SIDE_BEHIND_M: float = 8.0  ## m, a car this far behind us on the target side can still come alongside
 const CORNER_BRAKE_MS: float = 1.0  ## m/s below the current speed that counts as braking into a corner
@@ -71,6 +73,7 @@ class NearCar extends RefCounted:
 @export var nitro_min_start_kmh: float = 0.0  ## 0 = off. Pack-race stuck counts react chaotically to this value (tested 100/140 on 2026-11-24), so rivals keep 0; nitro starts only above this speed: it also raises the speed cap, so it pays most near the top end
 @export var nitro_look_m: float = 90.0  ## m, nitro needs the road to stay straight this far ahead (keeps the charge for straights)
 @export var shift_stop_curvature: float = 0.008  ## 1/m (radius 125 m): a lane pass starts and continues only while the road in the overtake zone ahead (overtake_range + side_long_range) is gentler than this
+@export var crawl_pass_ms: float = 8.0  ## m/s: below this speed a pass may start in a bend (a car crawling behind slow traffic in a hairpin waited there until the traffic left); a pass that is under way holds to 1.5x this
 @export var kerb_margin: float = 1.5  ## m: a pass whose target offset is this close to a kerb is refused
 @export var overtake_range: float = 20.0  ## m, a slower car this close ahead in our lane is passed
 @export var pass_lead_s: float = 2.5  ## s of closing time: a pass starts this early on a car we are catching, when that is further than overtake_range (needs sense_range to match)
@@ -194,6 +197,7 @@ var _lane_speed: float = 0.0  ## m/s, smoothed speed of the lane target (lane_sl
 var _lane_cmd: float = 0.0  ## this tick: the lane offset the steering aims for (after _clamp_lane)
 var _lat_me: float = 0.0  ## this tick: our lateral offset from the line
 var _zone_curv: float = 0.0  ## this tick: signed curvature of largest magnitude in the passing zone ahead
+var _bend_stop: float = 0.008  ## this tick: the curvature at which a pass is refused or aborted (INF while crawling)
 var _pass_ok: bool = false  ## this tick: a pass may start (zone not a bend, not held at the grid, not braking into a bend, no cooldown)
 var _pass_side: int = SIDE_NONE
 var _pass_car: Node3D = null  ## the slower car being passed
@@ -740,11 +744,12 @@ func _traffic_cap(v: float) -> float:
 
 ## Lane shift state: starts a pass of a slower car ahead, holds the pass, aborts it, or returns to the lane.
 func _update_shift(s: float, v: float, delta: float) -> void:
-	_cooldown_t = maxf(_cooldown_t - delta, 0.0)
+	_cooldown_t = maxf(_cooldown_t - delta * (CRAWL_COOLDOWN_RATE if v < crawl_pass_ms else 1.0), 0.0)
 	_zone_curv = _strongest_curv_ahead(s, overtake_range + side_long_range)
 	var frozen: bool = (_grid_hold and _race_m < grid_hold_m) or _corner_braking(s, v)
-	# Passes start and continue only where the road ahead is not a tight bend (radius above 125 m).
-	_pass_ok = not frozen and absf(_zone_curv) < shift_stop_curvature and _cooldown_t <= 0.0
+	# Passes start and continue only where the road ahead is not a tight bend (radius above 125 m), unless the car crawls.
+	_bend_stop = INF if v < crawl_pass_ms * (1.5 if _pass_side != SIDE_NONE else 1.0) else shift_stop_curvature
+	_pass_ok = not frozen and absf(_zone_curv) < _bend_stop and _cooldown_t <= 0.0
 	if frozen:
 		return  # no lane change at the grid or while braking into a tight bend: the shift holds
 	var want: float = 0.0
@@ -783,7 +788,7 @@ func _continue_pass(s: float, delta: float) -> float:
 	if along_b < -side_long_range:
 		_clear_pass()  # passed: back to the lane
 		return 0.0
-	var bend: bool = absf(_zone_curv) >= shift_stop_curvature
+	var bend: bool = absf(_zone_curv) >= _bend_stop
 	if _pass_t >= pass_timeout_s or (_pass_t >= pass_commit_s and (bend or not _side_free(_pass_side, _pass_anchor, _pass_car))):
 		_clear_pass()
 		_cooldown_t = pass_cooldown_s  # abort: fall back behind
@@ -862,12 +867,15 @@ func _side_passable(side: int, anchor: float, blocker: Node3D) -> bool:
 func _side_free(side: int, anchor: float, exclude: Node3D) -> bool:
 	var target: float = anchor + float(side) * overtake_shift
 	var need: float = car_width + _clearance()
+	var crawling: bool = _car.forward_speed < crawl_pass_ms
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
 		if n.car == exclude:
 			continue
 		if n.along < -(side_long_range + SIDE_BEHIND_M) or n.along > overtake_range + side_long_range:
 			continue
+		if crawling and n.along > 0.0 and not n.obstacle and n.speed > _car.forward_speed + CRAWL_LEAVING_MS:
+			continue  # a rival pulling away from a crawling car is gone before the pass reaches its place
 		if absf(n.lat - target) < need:
 			return false
 	return true
