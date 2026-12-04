@@ -1,5 +1,26 @@
 # Race start (first 15 s) on Bogaz
 
+## Wave 5: car-car contacts in the first 20 s (mid-grid start, per-rival launch variance)
+
+The probe now counts every `ArcadeCar.hit` (impulse >= the spec's `hit_min_impulse` 1500) of every car, attributes it to
+the car whose centre is within 3.4 m of the contact point (else the wall), merges signals of one pair closer than 0.25 s, and
+writes `contacts` / `summary.contacts` (plus a looser box-overlap proxy, `summary.touches`). Files:
+`evidence/race_start/w5/contacts_<skill>.json`. Bogaz, night, 5 rivals, default grid seed, autopilot player (noctra_sable), 20 s after GO:
+
+| autopilot skill | player car-car hits (peak impulse) | rival-rival hits (peak) | player wall hits | rival wall hits | player place at 20 s |
+|---|---|---|---|---|---|
+| 0.97 | 1 (2010, Aras at 5.8 s) | 1 (3131, Baran + Deniz at 3.0 s) | 0 | 0 | 1st |
+| 0.92 | 1 (2010, Aras at 5.8 s) | 1 (3131, same pair) | 0 | 1 (1517 at 18.6 s) | 1st |
+| 0.85 | 0 | 1 (3131, same pair) | 0 | 1 (2847 at 18.9 s) | 2nd |
+
+Result: the player is never hit hard. The one player contact is 2010 impulse (limit for action: about 6000, the worst hit in
+the field is 3131), a light side touch that costs no places. The 0.85 stand-in is not touched at all. Grid spacing and launch
+stagger are left as they are; no change to `ai_driver.gd`, so the competitive numbers of wave 4 stand.
+
+Found on the way: the `hit` signal's world position was wrong (`to_global` on an already global point), see
+`evidence/handling/classes_wave5.md`; fixed in `arcade_car.gd`. The probe's attribution works with the corrected position.
+
+---
 ## Wave 4 (wave4/racestart): honest start instead of the pack effect
 
 The early-race pack effect of wave/race-start (rivals more than 12 m ahead lose up to 10 % target speed and 50 % throttle for 15-30 s, rivals behind gain 4 %) kept 2-3 rivals inside the LOD1 range of the camera for seconds, and that put Bogaz Low over the primitive budget (257k, see `evidence/perf_budget/README.md`). The owner also asked not to make the game easier by slowing rivals. It is replaced by:

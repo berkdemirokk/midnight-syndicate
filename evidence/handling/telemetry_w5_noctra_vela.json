@@ -1,0 +1,254 @@
+{
+ "car": "noctra_vela",
+ "launch": {
+  "t_0_100_s": 4.06666666666667,
+  "t_0_200_s": 10.55,
+  "upshift_times_s": [
+   1.65,
+   3.15,
+   4.78,
+   7.1,
+   9.98
+  ],
+  "shift_gaps_s": [
+   1.5,
+   1.63,
+   2.32,
+   2.88
+  ],
+  "launch_pitch_deg": 0.12,
+  "launch_yaw_max_rads": 0.0,
+  "launch_x_drift_m": 0.0
+ },
+ "braking": {
+  "from_100": {
+   "distance_m": 30.4,
+   "time_s": 2.08,
+   "nose_dive_deg": 0.0,
+   "yaw_max_rads": 0.0
+  },
+  "from_200": {
+   "distance_m": 107.6,
+   "time_s": 3.9,
+   "nose_dive_deg": 0.0,
+   "yaw_max_rads": 0.0
+  }
+ },
+ "steer_60": {
+  "yaw_t63_s": 0.217,
+  "yaw_steady_rads": 0.783,
+  "yaw_peak_over_steady": 1.04,
+  "lat_g": 1.27,
+  "roll_deg": 1.38,
+  "slip_max_deg": 1.6,
+  "release_settle_s": 0.567,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 67.2
+ },
+ "steer_120": {
+  "yaw_t63_s": 0.183,
+  "yaw_steady_rads": 0.469,
+  "yaw_peak_over_steady": 1.04,
+  "lat_g": 1.53,
+  "roll_deg": 1.57,
+  "slip_max_deg": 5.4,
+  "release_settle_s": 0.633,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 123.9
+ },
+ "steer_180": {
+  "yaw_t63_s": 0.217,
+  "yaw_steady_rads": 0.34,
+  "yaw_peak_over_steady": 1.1,
+  "lat_g": 1.69,
+  "roll_deg": 1.65,
+  "slip_max_deg": 5.4,
+  "release_settle_s": 0.667,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 180.3
+ },
+ "steer_120_touch": {
+  "yaw_t63_s": 0.183,
+  "yaw_steady_rads": 0.469,
+  "yaw_peak_over_steady": 1.04,
+  "lat_g": 1.53,
+  "roll_deg": 1.57,
+  "slip_max_deg": 5.4,
+  "release_settle_s": 0.633,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 123.9
+ },
+ "slalom_120": {
+  "yaw_lag_s": 1.017,
+  "flip_to_yaw_reversal_s": 0.317,
+  "yaw_amp_rads": 0.851,
+  "slip_max_deg": 5.5,
+  "speed_end_kmh": 121.7
+ },
+ "slalom_120_45": {
+  "yaw_lag_s": 0.767,
+  "flip_to_yaw_reversal_s": 0.317,
+  "yaw_amp_rads": 0.704,
+  "slip_max_deg": 5.2,
+  "speed_end_kmh": 123.9
+ },
+ "slalom_180_60": {
+  "yaw_lag_s": 0.967,
+  "flip_to_yaw_reversal_s": 0.367,
+  "yaw_amp_rads": 0.704,
+  "slip_max_deg": 5.7,
+  "speed_end_kmh": 182.6
+ },
+ "lane_change_120": {
+  "lateral_move_m": 26.39,
+  "yaw_peak_rads": 0.634,
+  "settle_after_release_s": 0.7,
+  "slip_end_deg": 0.0
+ },
+ "lane_change_180": {
+  "lateral_move_m": 27.41,
+  "yaw_peak_rads": 0.48,
+  "settle_after_release_s": 0.63,
+  "slip_end_deg": 0.0
+ },
+ "double_lane_change_120": {
+  "first_move_m": 2.61,
+  "end_offset_m": 9.47,
+  "yaw_peak_1_rads": 0.634,
+  "yaw_peak_2_rads": 0.675,
+  "settle_after_s": 0.65,
+  "slip_end_deg": 0.0,
+  "speed_end_kmh": 128.4
+ },
+ "double_lane_change_180": {
+  "first_move_m": 2.16,
+  "end_offset_m": 11.0,
+  "yaw_peak_1_rads": 0.48,
+  "yaw_peak_2_rads": 0.506,
+  "settle_after_s": 0.62,
+  "slip_end_deg": 0.0,
+  "speed_end_kmh": 186.8
+ },
+ "wall_glance_150_12": {
+  "hit": true,
+  "speed_in_kmh": 152.3,
+  "speed_1s_after_kmh": 155.2,
+  "yaw_peak_rads": 1.821,
+  "heading_swing_deg": 12.9,
+  "yaw_settled_after_s": 0.35,
+  "heading_end_deg": -12.9
+ },
+ "wall_glance_100_25": {
+  "hit": true,
+  "speed_in_kmh": 103.9,
+  "speed_1s_after_kmh": 102.5,
+  "yaw_peak_rads": 2.116,
+  "heading_swing_deg": 26.1,
+  "yaw_settled_after_s": 0.57,
+  "heading_end_deg": -26.1
+ },
+ "drift_110": {
+  "follow_steer_1.0": {
+   "drift_started": true,
+   "peak_angle_deg": 40.2,
+   "held_angle_deg": 40.1,
+   "exit_to_5deg_s": 0.65,
+   "spun": false,
+   "speed_end_kmh": 128.9,
+   "angle_trace_0_1s5_deg": [
+    24.8,
+    30.6,
+    34.6,
+    37.0,
+    38.5,
+    39.3,
+    39.7,
+    40.0,
+    40.1,
+    40.1,
+    40.2,
+    40.1,
+    40.1,
+    40.1,
+    40.0
+   ]
+  },
+  "follow_steer_0.0": {
+   "drift_started": true,
+   "peak_angle_deg": 28.3,
+   "held_angle_deg": 1.2,
+   "exit_to_5deg_s": 0.02,
+   "spun": false,
+   "speed_end_kmh": 174.2,
+   "angle_trace_0_1s5_deg": [
+    24.8,
+    28.3,
+    25.1,
+    19.5,
+    13.8,
+    9.1,
+    5.9,
+    4.1,
+    2.9,
+    2.0,
+    1.4,
+    1.0,
+    0.6,
+    0.4,
+    0.3
+   ]
+  },
+  "follow_steer_-0.6": {
+   "drift_started": true,
+   "peak_angle_deg": 28.3,
+   "held_angle_deg": 5.7,
+   "exit_to_5deg_s": 0.45,
+   "spun": false,
+   "speed_end_kmh": 151.8,
+   "angle_trace_0_1s5_deg": [
+    24.8,
+    28.3,
+    24.3,
+    16.7,
+    9.6,
+    4.3,
+    0.6,
+    2.0,
+    3.5,
+    4.6,
+    5.4,
+    6.1,
+    6.6,
+    6.9,
+    6.9
+   ]
+  },
+  "player_angle_authority_deg": 34.4
+ },
+ "corner_throttle_brake": {
+  "power": {
+   "steady_yaw_rads": 0.509,
+   "yaw_peak_over_steady": 1.07,
+   "yaw_end_over_steady": 1.07,
+   "slip_max_deg": 5.5,
+   "spun": false,
+   "speed_end_kmh": 100.7
+  },
+  "lift": {
+   "steady_yaw_rads": 0.509,
+   "yaw_peak_over_steady": 1.26,
+   "yaw_end_over_steady": 1.26,
+   "slip_max_deg": 5.4,
+   "spun": false,
+   "speed_end_kmh": 78.3
+  },
+  "brake": {
+   "steady_yaw_rads": 0.509,
+   "yaw_peak_over_steady": 1.34,
+   "yaw_end_over_steady": 1.34,
+   "slip_max_deg": 5.4,
+   "spun": false,
+   "speed_end_kmh": 67.9
+  }
+ }
+}

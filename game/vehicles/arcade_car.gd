@@ -499,7 +499,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			best = imp
 			best_local = state.get_contact_local_position(i)
 	if best >= spec.hit_min_impulse:
-		hit.emit(best, to_global(best_local))
+		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
 
 
 ## Teleport, zero velocities, reset drift and (optionally) nitro.

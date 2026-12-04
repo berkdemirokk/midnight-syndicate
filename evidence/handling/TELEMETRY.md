@@ -166,3 +166,6 @@ conflict with. The steer hunk was re-applied by hand around the existing `into` 
 4. Handbrake with steer into a corner, steer to hold it: the angle follows the wheel (about 40 deg at full lock); counter-steer
    straightens quickly; letting go ends it without a spin. Full lock held in a slide costs more speed than before.
 5. Brush a wall at 150 km/h: you keep the speed and finish parallel to the wall without a spin.
+
+## Wave 5
+Per-class telemetry (hero, hatches, muscle, hypercar) and the harness flags `--telemetry-car` / `--telemetry-power`: see `classes_wave5.md`.

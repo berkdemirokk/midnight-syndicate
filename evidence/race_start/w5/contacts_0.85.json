@@ -1,0 +1,2451 @@
+{
+	"autopilot_skill": 0.85,
+	"camera_curve": [
+		{
+			"back_m": 0.264,
+			"fov_deg": 43.171,
+			"launch_env": 0.293,
+			"speed_kmh": 0.0,
+			"t": 0.0
+		},
+		{
+			"back_m": 1.711,
+			"fov_deg": 48.228,
+			"launch_env": 0.972,
+			"speed_kmh": 3.2,
+			"t": 0.1
+		},
+		{
+			"back_m": 1.647,
+			"fov_deg": 48.314,
+			"launch_env": 0.955,
+			"speed_kmh": 7.4,
+			"t": 0.2
+		},
+		{
+			"back_m": 1.436,
+			"fov_deg": 47.936,
+			"launch_env": 0.807,
+			"speed_kmh": 10.9,
+			"t": 0.3
+		},
+		{
+			"back_m": 1.203,
+			"fov_deg": 47.043,
+			"launch_env": 0.657,
+			"speed_kmh": 13.6,
+			"t": 0.4
+		},
+		{
+			"back_m": 0.977,
+			"fov_deg": 46.145,
+			"launch_env": 0.528,
+			"speed_kmh": 16.3,
+			"t": 0.5
+		},
+		{
+			"back_m": 0.768,
+			"fov_deg": 45.395,
+			"launch_env": 0.424,
+			"speed_kmh": 19.1,
+			"t": 0.6
+		},
+		{
+			"back_m": 0.579,
+			"fov_deg": 44.812,
+			"launch_env": 0.339,
+			"speed_kmh": 21.8,
+			"t": 0.7
+		},
+		{
+			"back_m": 0.415,
+			"fov_deg": 44.377,
+			"launch_env": 0.272,
+			"speed_kmh": 24.5,
+			"t": 0.8
+		},
+		{
+			"back_m": 0.282,
+			"fov_deg": 44.062,
+			"launch_env": 0.218,
+			"speed_kmh": 27.3,
+			"t": 0.9
+		},
+		{
+			"back_m": 0.183,
+			"fov_deg": 43.84,
+			"launch_env": 0.174,
+			"speed_kmh": 30.0,
+			"t": 1.0
+		},
+		{
+			"back_m": 0.126,
+			"fov_deg": 43.69,
+			"launch_env": 0.14,
+			"speed_kmh": 32.7,
+			"t": 1.1
+		},
+		{
+			"back_m": 0.101,
+			"fov_deg": 43.596,
+			"launch_env": 0.112,
+			"speed_kmh": 35.4,
+			"t": 1.2
+		},
+		{
+			"back_m": 0.081,
+			"fov_deg": 43.545,
+			"launch_env": 0.089,
+			"speed_kmh": 38.2,
+			"t": 1.3
+		},
+		{
+			"back_m": 0.914,
+			"fov_deg": 46.297,
+			"launch_env": 0.072,
+			"speed_kmh": 40.9,
+			"t": 1.4
+		},
+		{
+			"back_m": 0.875,
+			"fov_deg": 45.827,
+			"launch_env": 0.057,
+			"speed_kmh": 44.9,
+			"t": 1.5
+		},
+		{
+			"back_m": 0.805,
+			"fov_deg": 45.945,
+			"launch_env": 0.046,
+			"speed_kmh": 48.5,
+			"t": 1.6
+		},
+		{
+			"back_m": 0.712,
+			"fov_deg": 45.66,
+			"launch_env": 0.037,
+			"speed_kmh": 51.2,
+			"t": 1.7
+		},
+		{
+			"back_m": 0.603,
+			"fov_deg": 45.285,
+			"launch_env": 0.029,
+			"speed_kmh": 53.9,
+			"t": 1.8
+		},
+		{
+			"back_m": 0.485,
+			"fov_deg": 44.965,
+			"launch_env": 0.024,
+			"speed_kmh": 56.7,
+			"t": 1.9
+		},
+		{
+			"back_m": 0.365,
+			"fov_deg": 44.73,
+			"launch_env": 0.019,
+			"speed_kmh": 59.4,
+			"t": 2.0
+		},
+		{
+			"back_m": 0.863,
+			"fov_deg": 47.292,
+			"launch_env": 0.015,
+			"speed_kmh": 62.1,
+			"t": 2.1
+		},
+		{
+			"back_m": 0.834,
+			"fov_deg": 46.711,
+			"launch_env": 0.012,
+			"speed_kmh": 66.1,
+			"t": 2.2
+		},
+		{
+			"back_m": 0.773,
+			"fov_deg": 46.282,
+			"launch_env": 0.01,
+			"speed_kmh": 68.8,
+			"t": 2.3
+		},
+		{
+			"back_m": 0.686,
+			"fov_deg": 45.841,
+			"launch_env": 0.008,
+			"speed_kmh": 71.5,
+			"t": 2.4
+		},
+		{
+			"back_m": 0.582,
+			"fov_deg": 45.496,
+			"launch_env": 0.006,
+			"speed_kmh": 74.3,
+			"t": 2.5
+		},
+		{
+			"back_m": 0.468,
+			"fov_deg": 45.259,
+			"launch_env": 0.005,
+			"speed_kmh": 77.0,
+			"t": 2.6
+		},
+		{
+			"back_m": 0.834,
+			"fov_deg": 47.313,
+			"launch_env": 0.004,
+			"speed_kmh": 80.7,
+			"t": 2.7
+		},
+		{
+			"back_m": 0.779,
+			"fov_deg": 47.488,
+			"launch_env": 0.003,
+			"speed_kmh": 84.9,
+			"t": 2.8
+		},
+		{
+			"back_m": 0.697,
+			"fov_deg": 47.98,
+			"launch_env": 0.003,
+			"speed_kmh": 89.1,
+			"t": 2.9
+		},
+		{
+			"back_m": 0.596,
+			"fov_deg": 48.533,
+			"launch_env": 0.002,
+			"speed_kmh": 92.3,
+			"t": 3.0
+		}
+	],
+	"contacts": [
+		{
+			"car": "Baran",
+			"is_player": false,
+			"last_t": 3.033,
+			"other": "Deniz",
+			"peak_impulse": 3131.0,
+			"t": 3.03,
+			"ticks": 1
+		},
+		{
+			"car": "Deniz",
+			"is_player": false,
+			"last_t": 3.033,
+			"other": "Baran",
+			"peak_impulse": 3131.0,
+			"t": 3.03,
+			"ticks": 1
+		},
+		{
+			"car": "Deniz",
+			"is_player": false,
+			"last_t": 18.95,
+			"other": "wall",
+			"peak_impulse": 2847.0,
+			"t": 18.95,
+			"ticks": 1
+		}
+	],
+	"grid": [
+		{
+			"car": "@RigidBody3D@158",
+			"grid_distance_m": -6.0,
+			"is_player": false,
+			"name": "Deniz",
+			"place": 1
+		},
+		{
+			"car": "@RigidBody3D@185",
+			"grid_distance_m": -13.99,
+			"is_player": false,
+			"name": "Aras",
+			"place": 2
+		},
+		{
+			"car": "@RigidBody3D@212",
+			"grid_distance_m": -21.93,
+			"is_player": false,
+			"name": "Baran",
+			"place": 3
+		},
+		{
+			"car": "@RigidBody3D@293",
+			"grid_distance_m": -29.99,
+			"is_player": true,
+			"name": "Nova Rike",
+			"place": 4
+		},
+		{
+			"car": "@RigidBody3D@239",
+			"grid_distance_m": -37.92,
+			"is_player": false,
+			"name": "Selim",
+			"place": 5
+		},
+		{
+			"car": "@RigidBody3D@266",
+			"grid_distance_m": -45.98,
+			"is_player": false,
+			"name": "Mert",
+			"place": 6
+		}
+	],
+	"label": "w5_0.85",
+	"legacy_autopilot": false,
+	"nolaunch": false,
+	"nopack": false,
+	"opponents": 5,
+	"player_place_changes": [
+		{
+			"place": 3,
+			"t": 4.53
+		},
+		{
+			"place": 2,
+			"t": 5.17
+		},
+		{
+			"place": 3,
+			"t": 8.65
+		},
+		{
+			"place": 2,
+			"t": 10.65
+		},
+		{
+			"place": 3,
+			"t": 12.17
+		},
+		{
+			"place": 4,
+			"t": 13.45
+		},
+		{
+			"place": 3,
+			"t": 14.83
+		},
+		{
+			"place": 2,
+			"t": 16.5
+		}
+	],
+	"samples": [
+		{
+			"field": [
+				{
+					"name": "Deniz",
+					"place": 1,
+					"rel_m": 24.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Aras",
+					"place": 2,
+					"rel_m": 16.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 8.1,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -7.9,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -16.0,
+					"speed_kmh": 0.0
+				}
+			],
+			"field_spread_m": 40.0,
+			"gap_ahead_m": 8.1,
+			"gap_ahead_s": 1.01,
+			"gap_behind_m": 7.9,
+			"gap_behind_s": 0.99,
+			"last_behind_m": 16.0,
+			"leader_ahead_m": 24.0,
+			"place": 4,
+			"player_kmh": 0.0,
+			"t": 0.0
+		},
+		{
+			"field": [
+				{
+					"name": "Deniz",
+					"place": 1,
+					"rel_m": 23.1,
+					"speed_kmh": 6.4
+				},
+				{
+					"name": "Aras",
+					"place": 2,
+					"rel_m": 15.6,
+					"speed_kmh": 12.6
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 7.5,
+					"speed_kmh": 11.9
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 16.3
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -8.9,
+					"speed_kmh": 7.3
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -16.5,
+					"speed_kmh": 12.3
+				}
+			],
+			"field_spread_m": 39.6,
+			"gap_ahead_m": 7.5,
+			"gap_ahead_s": 0.93,
+			"gap_behind_m": 8.9,
+			"gap_behind_s": 1.11,
+			"last_behind_m": 16.5,
+			"leader_ahead_m": 23.1,
+			"place": 4,
+			"player_kmh": 16.3,
+			"t": 0.5
+		},
+		{
+			"field": [
+				{
+					"name": "Deniz",
+					"place": 1,
+					"rel_m": 21.4,
+					"speed_kmh": 16.0
+				},
+				{
+					"name": "Aras",
+					"place": 2,
+					"rel_m": 15.1,
+					"speed_kmh": 27.2
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 7.0,
+					"speed_kmh": 27.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 30.0
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -10.1,
+					"speed_kmh": 21.3
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -17.0,
+					"speed_kmh": 26.6
+				}
+			],
+			"field_spread_m": 38.4,
+			"gap_ahead_m": 7.0,
+			"gap_ahead_s": 0.84,
+			"gap_behind_m": 10.1,
+			"gap_behind_s": 1.21,
+			"last_behind_m": 17.0,
+			"leader_ahead_m": 21.4,
+			"place": 4,
+			"player_kmh": 30.0,
+			"t": 1.0
+		},
+		{
+			"field": [
+				{
+					"name": "Deniz",
+					"place": 1,
+					"rel_m": 19.2,
+					"speed_kmh": 26.4
+				},
+				{
+					"name": "Aras",
+					"place": 2,
+					"rel_m": 14.7,
+					"speed_kmh": 41.5
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 6.8,
+					"speed_kmh": 43.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 44.9
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -11.4,
+					"speed_kmh": 30.3
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -17.4,
+					"speed_kmh": 41.5
+				}
+			],
+			"field_spread_m": 36.6,
+			"gap_ahead_m": 6.8,
+			"gap_ahead_s": 0.55,
+			"gap_behind_m": 11.4,
+			"gap_behind_s": 0.92,
+			"last_behind_m": 17.4,
+			"leader_ahead_m": 19.2,
+			"place": 4,
+			"player_kmh": 44.9,
+			"t": 1.5
+		},
+		{
+			"field": [
+				{
+					"name": "Deniz",
+					"place": 1,
+					"rel_m": 16.6,
+					"speed_kmh": 40.8
+				},
+				{
+					"name": "Aras",
+					"place": 2,
+					"rel_m": 14.2,
+					"speed_kmh": 55.8
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 6.6,
+					"speed_kmh": 58.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 59.4
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -14.0,
+					"speed_kmh": 40.0
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -19.1,
+					"speed_kmh": 40.4
+				}
+			],
+			"field_spread_m": 35.7,
+			"gap_ahead_m": 6.6,
+			"gap_ahead_s": 0.4,
+			"gap_behind_m": 14.0,
+			"gap_behind_s": 0.85,
+			"last_behind_m": 19.1,
+			"leader_ahead_m": 16.6,
+			"place": 4,
+			"player_kmh": 59.4,
+			"t": 2.0
+		},
+		{
+			"field": [
+				{
+					"name": "Deniz",
+					"place": 1,
+					"rel_m": 14.1,
+					"speed_kmh": 55.2
+				},
+				{
+					"name": "Aras",
+					"place": 2,
+					"rel_m": 13.7,
+					"speed_kmh": 70.9
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 6.5,
+					"speed_kmh": 73.3
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 74.3
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -16.7,
+					"speed_kmh": 54.1
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -21.7,
+					"speed_kmh": 54.8
+				}
+			],
+			"field_spread_m": 35.8,
+			"gap_ahead_m": 6.5,
+			"gap_ahead_s": 0.32,
+			"gap_behind_m": 16.7,
+			"gap_behind_s": 0.81,
+			"last_behind_m": 21.7,
+			"leader_ahead_m": 14.1,
+			"place": 4,
+			"player_kmh": 74.3,
+			"t": 2.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 13.1,
+					"speed_kmh": 86.3
+				},
+				{
+					"name": "Deniz",
+					"place": 2,
+					"rel_m": 11.3,
+					"speed_kmh": 69.8
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 6.4,
+					"speed_kmh": 89.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 92.3
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -19.6,
+					"speed_kmh": 68.4
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -24.6,
+					"speed_kmh": 69.2
+				}
+			],
+			"field_spread_m": 37.7,
+			"gap_ahead_m": 6.4,
+			"gap_ahead_s": 0.25,
+			"gap_behind_m": 19.6,
+			"gap_behind_s": 0.77,
+			"last_behind_m": 24.6,
+			"leader_ahead_m": 13.1,
+			"place": 4,
+			"player_kmh": 92.3,
+			"t": 3.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 12.4,
+					"speed_kmh": 101.8
+				},
+				{
+					"name": "Deniz",
+					"place": 2,
+					"rel_m": 9.6,
+					"speed_kmh": 93.9
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 4.8,
+					"speed_kmh": 94.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 109.1
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -22.8,
+					"speed_kmh": 82.8
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -27.6,
+					"speed_kmh": 85.5
+				}
+			],
+			"field_spread_m": 40.0,
+			"gap_ahead_m": 4.8,
+			"gap_ahead_s": 0.16,
+			"gap_behind_m": 22.8,
+			"gap_behind_s": 0.75,
+			"last_behind_m": 27.6,
+			"leader_ahead_m": 12.4,
+			"place": 4,
+			"player_kmh": 109.1,
+			"t": 3.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 11.1,
+					"speed_kmh": 117.7
+				},
+				{
+					"name": "Deniz",
+					"place": 2,
+					"rel_m": 7.1,
+					"speed_kmh": 108.6
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 2.4,
+					"speed_kmh": 110.7
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 129.9
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -26.8,
+					"speed_kmh": 97.4
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -31.3,
+					"speed_kmh": 102.9
+				}
+			],
+			"field_spread_m": 42.4,
+			"gap_ahead_m": 2.4,
+			"gap_ahead_s": 0.07,
+			"gap_behind_m": 26.8,
+			"gap_behind_s": 0.74,
+			"last_behind_m": 31.3,
+			"leader_ahead_m": 11.1,
+			"place": 4,
+			"player_kmh": 129.9,
+			"t": 4.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 9.7,
+					"speed_kmh": 133.8
+				},
+				{
+					"name": "Deniz",
+					"place": 2,
+					"rel_m": 4.3,
+					"speed_kmh": 123.4
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 0.1,
+					"speed_kmh": 127.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 143.6
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -31.1,
+					"speed_kmh": 112.2
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -34.6,
+					"speed_kmh": 122.4
+				}
+			],
+			"field_spread_m": 44.3,
+			"gap_ahead_m": 0.1,
+			"gap_ahead_s": 0.0,
+			"gap_behind_m": 31.1,
+			"gap_behind_s": 0.78,
+			"last_behind_m": 34.6,
+			"leader_ahead_m": 9.7,
+			"place": 4,
+			"player_kmh": 143.6,
+			"t": 4.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 8.1,
+					"speed_kmh": 148.5
+				},
+				{
+					"name": "Deniz",
+					"place": 2,
+					"rel_m": 1.1,
+					"speed_kmh": 137.2
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 162.4
+				},
+				{
+					"name": "Baran",
+					"place": 4,
+					"rel_m": -2.3,
+					"speed_kmh": 144.6
+				},
+				{
+					"name": "Selim",
+					"place": 5,
+					"rel_m": -35.8,
+					"speed_kmh": 127.2
+				},
+				{
+					"name": "Mert",
+					"place": 6,
+					"rel_m": -37.5,
+					"speed_kmh": 142.0
+				}
+			],
+			"field_spread_m": 45.7,
+			"gap_ahead_m": 1.1,
+			"gap_ahead_s": 0.03,
+			"gap_behind_m": 2.3,
+			"gap_behind_s": 0.05,
+			"last_behind_m": 37.5,
+			"leader_ahead_m": 8.1,
+			"place": 3,
+			"player_kmh": 162.4,
+			"t": 5.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 6.0,
+					"speed_kmh": 158.9
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 172.5
+				},
+				{
+					"name": "Deniz",
+					"place": 3,
+					"rel_m": -2.5,
+					"speed_kmh": 148.9
+				},
+				{
+					"name": "Baran",
+					"place": 4,
+					"rel_m": -5.1,
+					"speed_kmh": 156.2
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -40.4,
+					"speed_kmh": 154.8
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -40.7,
+					"speed_kmh": 142.5
+				}
+			],
+			"field_spread_m": 46.7,
+			"gap_ahead_m": 6.0,
+			"gap_ahead_s": 0.13,
+			"gap_behind_m": 2.5,
+			"gap_behind_s": 0.05,
+			"last_behind_m": 40.7,
+			"leader_ahead_m": 6.0,
+			"place": 2,
+			"player_kmh": 172.5,
+			"t": 5.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 4.7,
+					"speed_kmh": 171.8
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 169.2
+				},
+				{
+					"name": "Deniz",
+					"place": 3,
+					"rel_m": -5.4,
+					"speed_kmh": 159.4
+				},
+				{
+					"name": "Baran",
+					"place": 4,
+					"rel_m": -7.1,
+					"speed_kmh": 166.6
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -42.4,
+					"speed_kmh": 165.2
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -44.0,
+					"speed_kmh": 158.2
+				}
+			],
+			"field_spread_m": 48.7,
+			"gap_ahead_m": 4.7,
+			"gap_ahead_s": 0.1,
+			"gap_behind_m": 5.4,
+			"gap_behind_s": 0.12,
+			"last_behind_m": 44.0,
+			"leader_ahead_m": 4.7,
+			"place": 2,
+			"player_kmh": 169.2,
+			"t": 6.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 5.8,
+					"speed_kmh": 180.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 169.5
+				},
+				{
+					"name": "Deniz",
+					"place": 3,
+					"rel_m": -6.0,
+					"speed_kmh": 169.4
+				},
+				{
+					"name": "Baran",
+					"place": 4,
+					"rel_m": -6.8,
+					"speed_kmh": 176.1
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -42.4,
+					"speed_kmh": 169.6
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -44.4,
+					"speed_kmh": 173.3
+				}
+			],
+			"field_spread_m": 50.2,
+			"gap_ahead_m": 5.8,
+			"gap_ahead_s": 0.12,
+			"gap_behind_m": 6.0,
+			"gap_behind_s": 0.13,
+			"last_behind_m": 44.4,
+			"leader_ahead_m": 5.8,
+			"place": 2,
+			"player_kmh": 169.5,
+			"t": 6.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 7.1,
+					"speed_kmh": 188.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 178.3
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -6.1,
+					"speed_kmh": 184.8
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -6.1,
+					"speed_kmh": 179.1
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -42.5,
+					"speed_kmh": 177.5
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -43.9,
+					"speed_kmh": 182.7
+				}
+			],
+			"field_spread_m": 51.0,
+			"gap_ahead_m": 7.1,
+			"gap_ahead_s": 0.14,
+			"gap_behind_m": 6.1,
+			"gap_behind_s": 0.12,
+			"last_behind_m": 43.9,
+			"leader_ahead_m": 7.1,
+			"place": 2,
+			"player_kmh": 178.3,
+			"t": 7.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 8.3,
+					"speed_kmh": 195.8
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 187.1
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -5.4,
+					"speed_kmh": 192.9
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -6.2,
+					"speed_kmh": 183.8
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -42.3,
+					"speed_kmh": 190.9
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -43.4,
+					"speed_kmh": 191.3
+				}
+			],
+			"field_spread_m": 51.7,
+			"gap_ahead_m": 8.3,
+			"gap_ahead_s": 0.16,
+			"gap_behind_m": 5.4,
+			"gap_behind_s": 0.1,
+			"last_behind_m": 43.4,
+			"leader_ahead_m": 8.3,
+			"place": 2,
+			"player_kmh": 187.1,
+			"t": 7.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 10.1,
+					"speed_kmh": 203.2
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 181.3
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -4.2,
+					"speed_kmh": 200.7
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -6.8,
+					"speed_kmh": 182.7
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -40.8,
+					"speed_kmh": 202.0
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -42.3,
+					"speed_kmh": 199.6
+				}
+			],
+			"field_spread_m": 52.3,
+			"gap_ahead_m": 10.1,
+			"gap_ahead_s": 0.2,
+			"gap_behind_m": 4.2,
+			"gap_behind_s": 0.08,
+			"last_behind_m": 42.3,
+			"leader_ahead_m": 10.1,
+			"place": 2,
+			"player_kmh": 181.3,
+			"t": 8.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 13.5,
+					"speed_kmh": 205.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 180.5
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -1.0,
+					"speed_kmh": 208.5
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -6.3,
+					"speed_kmh": 186.7
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -37.3,
+					"speed_kmh": 208.9
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -39.4,
+					"speed_kmh": 201.0
+				}
+			],
+			"field_spread_m": 52.9,
+			"gap_ahead_m": 13.5,
+			"gap_ahead_s": 0.27,
+			"gap_behind_m": 1.0,
+			"gap_behind_s": 0.02,
+			"last_behind_m": 39.4,
+			"leader_ahead_m": 13.5,
+			"place": 2,
+			"player_kmh": 180.5,
+			"t": 8.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 15.9,
+					"speed_kmh": 200.0
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 2.6,
+					"speed_kmh": 216.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 188.9
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -5.5,
+					"speed_kmh": 194.9
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -34.3,
+					"speed_kmh": 205.6
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -37.4,
+					"speed_kmh": 199.3
+				}
+			],
+			"field_spread_m": 53.3,
+			"gap_ahead_m": 2.6,
+			"gap_ahead_s": 0.05,
+			"gap_behind_m": 5.5,
+			"gap_behind_s": 0.1,
+			"last_behind_m": 37.4,
+			"leader_ahead_m": 15.9,
+			"place": 3,
+			"player_kmh": 188.9,
+			"t": 9.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 16.5,
+					"speed_kmh": 197.7
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 5.0,
+					"speed_kmh": 200.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 197.9
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -5.2,
+					"speed_kmh": 195.8
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -32.7,
+					"speed_kmh": 205.4
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -36.4,
+					"speed_kmh": 205.3
+				}
+			],
+			"field_spread_m": 52.9,
+			"gap_ahead_m": 5.0,
+			"gap_ahead_s": 0.09,
+			"gap_behind_m": 5.2,
+			"gap_behind_s": 0.1,
+			"last_behind_m": 36.4,
+			"leader_ahead_m": 16.5,
+			"place": 3,
+			"player_kmh": 197.9,
+			"t": 9.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 16.9,
+					"speed_kmh": 192.0
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 3.9,
+					"speed_kmh": 173.7
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 189.1
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -5.9,
+					"speed_kmh": 178.0
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -31.4,
+					"speed_kmh": 196.6
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -35.0,
+					"speed_kmh": 202.3
+				}
+			],
+			"field_spread_m": 51.9,
+			"gap_ahead_m": 3.9,
+			"gap_ahead_s": 0.07,
+			"gap_behind_m": 5.9,
+			"gap_behind_s": 0.11,
+			"last_behind_m": 35.0,
+			"leader_ahead_m": 16.9,
+			"place": 3,
+			"player_kmh": 189.1,
+			"t": 10.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 16.4,
+					"speed_kmh": 166.5
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 0.8,
+					"speed_kmh": 152.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 172.8
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -7.3,
+					"speed_kmh": 172.9
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -30.8,
+					"speed_kmh": 180.8
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -33.0,
+					"speed_kmh": 191.2
+				}
+			],
+			"field_spread_m": 49.4,
+			"gap_ahead_m": 0.8,
+			"gap_ahead_s": 0.02,
+			"gap_behind_m": 7.3,
+			"gap_behind_s": 0.15,
+			"last_behind_m": 33.0,
+			"leader_ahead_m": 16.4,
+			"place": 3,
+			"player_kmh": 172.8,
+			"t": 10.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 15.8,
+					"speed_kmh": 152.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 152.3
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -0.9,
+					"speed_kmh": 150.4
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -6.5,
+					"speed_kmh": 162.5
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -28.7,
+					"speed_kmh": 172.5
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -30.5,
+					"speed_kmh": 170.3
+				}
+			],
+			"field_spread_m": 46.3,
+			"gap_ahead_m": 15.8,
+			"gap_ahead_s": 0.37,
+			"gap_behind_m": 0.9,
+			"gap_behind_s": 0.02,
+			"last_behind_m": 30.5,
+			"leader_ahead_m": 15.8,
+			"place": 2,
+			"player_kmh": 152.3,
+			"t": 11.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 16.0,
+					"speed_kmh": 144.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 140.7
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -1.0,
+					"speed_kmh": 146.2
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -5.6,
+					"speed_kmh": 146.0
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -26.5,
+					"speed_kmh": 152.5
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -29.1,
+					"speed_kmh": 146.2
+				}
+			],
+			"field_spread_m": 45.1,
+			"gap_ahead_m": 16.0,
+			"gap_ahead_s": 0.41,
+			"gap_behind_m": 1.0,
+			"gap_behind_s": 0.02,
+			"last_behind_m": 29.1,
+			"leader_ahead_m": 16.0,
+			"place": 2,
+			"player_kmh": 140.7,
+			"t": 11.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 17.5,
+					"speed_kmh": 149.2
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 136.2
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -0.3,
+					"speed_kmh": 143.8
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -5.0,
+					"speed_kmh": 141.0
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -25.3,
+					"speed_kmh": 141.6
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -29.7,
+					"speed_kmh": 126.9
+				}
+			],
+			"field_spread_m": 47.2,
+			"gap_ahead_m": 17.5,
+			"gap_ahead_s": 0.46,
+			"gap_behind_m": 0.3,
+			"gap_behind_s": 0.01,
+			"last_behind_m": 29.7,
+			"leader_ahead_m": 17.5,
+			"place": 2,
+			"player_kmh": 136.2,
+			"t": 12.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 18.3,
+					"speed_kmh": 141.5
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 0.7,
+					"speed_kmh": 150.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 140.6
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -4.4,
+					"speed_kmh": 150.1
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -25.6,
+					"speed_kmh": 134.2
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -31.9,
+					"speed_kmh": 126.0
+				}
+			],
+			"field_spread_m": 50.3,
+			"gap_ahead_m": 0.7,
+			"gap_ahead_s": 0.02,
+			"gap_behind_m": 4.4,
+			"gap_behind_s": 0.11,
+			"last_behind_m": 31.9,
+			"leader_ahead_m": 18.3,
+			"place": 3,
+			"player_kmh": 140.6,
+			"t": 12.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 18.3,
+					"speed_kmh": 129.6
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 2.3,
+					"speed_kmh": 146.3
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 128.0
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -2.6,
+					"speed_kmh": 150.0
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -25.4,
+					"speed_kmh": 137.0
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -33.2,
+					"speed_kmh": 132.7
+				}
+			],
+			"field_spread_m": 51.5,
+			"gap_ahead_m": 2.3,
+			"gap_ahead_s": 0.07,
+			"gap_behind_m": 2.6,
+			"gap_behind_s": 0.07,
+			"last_behind_m": 33.2,
+			"leader_ahead_m": 18.3,
+			"place": 3,
+			"player_kmh": 128.0,
+			"t": 13.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 18.9,
+					"speed_kmh": 120.3
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 5.0,
+					"speed_kmh": 138.1
+				},
+				{
+					"name": "Deniz",
+					"place": 3,
+					"rel_m": 0.3,
+					"speed_kmh": 138.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 114.3
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -23.3,
+					"speed_kmh": 132.8
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -31.8,
+					"speed_kmh": 126.1
+				}
+			],
+			"field_spread_m": 50.7,
+			"gap_ahead_m": 0.3,
+			"gap_ahead_s": 0.01,
+			"gap_behind_m": 23.3,
+			"gap_behind_s": 0.73,
+			"last_behind_m": 31.8,
+			"leader_ahead_m": 18.9,
+			"place": 4,
+			"player_kmh": 114.3,
+			"t": 13.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 19.6,
+					"speed_kmh": 112.6
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 7.1,
+					"speed_kmh": 123.1
+				},
+				{
+					"name": "Deniz",
+					"place": 3,
+					"rel_m": 2.5,
+					"speed_kmh": 121.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 108.6
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -20.9,
+					"speed_kmh": 123.2
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -31.0,
+					"speed_kmh": 110.7
+				}
+			],
+			"field_spread_m": 50.6,
+			"gap_ahead_m": 2.5,
+			"gap_ahead_s": 0.08,
+			"gap_behind_m": 20.9,
+			"gap_behind_s": 0.69,
+			"last_behind_m": 31.0,
+			"leader_ahead_m": 19.6,
+			"place": 4,
+			"player_kmh": 108.6,
+			"t": 14.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 19.4,
+					"speed_kmh": 104.8
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 7.4,
+					"speed_kmh": 112.3
+				},
+				{
+					"name": "Deniz",
+					"place": 3,
+					"rel_m": 2.0,
+					"speed_kmh": 99.2
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 109.8
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -19.7,
+					"speed_kmh": 114.8
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -32.1,
+					"speed_kmh": 98.0
+				}
+			],
+			"field_spread_m": 51.5,
+			"gap_ahead_m": 2.0,
+			"gap_ahead_s": 0.06,
+			"gap_behind_m": 19.7,
+			"gap_behind_s": 0.65,
+			"last_behind_m": 32.1,
+			"leader_ahead_m": 19.4,
+			"place": 4,
+			"player_kmh": 109.8,
+			"t": 14.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 18.5,
+					"speed_kmh": 106.9
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 6.7,
+					"speed_kmh": 105.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 106.9
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -1.5,
+					"speed_kmh": 80.1
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -20.0,
+					"speed_kmh": 102.9
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -33.9,
+					"speed_kmh": 100.9
+				}
+			],
+			"field_spread_m": 52.4,
+			"gap_ahead_m": 6.7,
+			"gap_ahead_s": 0.22,
+			"gap_behind_m": 1.5,
+			"gap_behind_s": 0.05,
+			"last_behind_m": 33.9,
+			"leader_ahead_m": 18.5,
+			"place": 3,
+			"player_kmh": 106.9,
+			"t": 15.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 19.2,
+					"speed_kmh": 115.4
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 5.2,
+					"speed_kmh": 96.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 103.1
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -6.5,
+					"speed_kmh": 72.0
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -21.0,
+					"speed_kmh": 98.2
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -34.9,
+					"speed_kmh": 98.5
+				}
+			],
+			"field_spread_m": 54.1,
+			"gap_ahead_m": 5.2,
+			"gap_ahead_s": 0.18,
+			"gap_behind_m": 6.5,
+			"gap_behind_s": 0.23,
+			"last_behind_m": 34.9,
+			"leader_ahead_m": 19.2,
+			"place": 3,
+			"player_kmh": 103.1,
+			"t": 15.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 21.1,
+					"speed_kmh": 123.4
+				},
+				{
+					"name": "Baran",
+					"place": 2,
+					"rel_m": 3.0,
+					"speed_kmh": 90.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 104.8
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -10.7,
+					"speed_kmh": 84.3
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -21.8,
+					"speed_kmh": 100.4
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -35.9,
+					"speed_kmh": 99.2
+				}
+			],
+			"field_spread_m": 57.0,
+			"gap_ahead_m": 3.0,
+			"gap_ahead_s": 0.1,
+			"gap_behind_m": 10.7,
+			"gap_behind_s": 0.37,
+			"last_behind_m": 35.9,
+			"leader_ahead_m": 21.1,
+			"place": 3,
+			"player_kmh": 104.8,
+			"t": 16.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 23.7,
+					"speed_kmh": 131.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 109.5
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 89.3
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -13.3,
+					"speed_kmh": 98.7
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -22.7,
+					"speed_kmh": 102.0
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -37.2,
+					"speed_kmh": 98.9
+				}
+			],
+			"field_spread_m": 60.9,
+			"gap_ahead_m": 23.7,
+			"gap_ahead_s": 0.78,
+			"gap_behind_m": 0.0,
+			"gap_behind_s": 0.0,
+			"last_behind_m": 37.2,
+			"leader_ahead_m": 23.7,
+			"place": 2,
+			"player_kmh": 109.5,
+			"t": 16.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 26.3,
+					"speed_kmh": 135.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 116.4
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -3.5,
+					"speed_kmh": 94.6
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -14.5,
+					"speed_kmh": 113.3
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -25.0,
+					"speed_kmh": 99.2
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -39.3,
+					"speed_kmh": 97.8
+				}
+			],
+			"field_spread_m": 65.7,
+			"gap_ahead_m": 26.3,
+			"gap_ahead_s": 0.81,
+			"gap_behind_m": 3.5,
+			"gap_behind_s": 0.11,
+			"last_behind_m": 39.3,
+			"leader_ahead_m": 26.3,
+			"place": 2,
+			"player_kmh": 116.4,
+			"t": 17.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 28.4,
+					"speed_kmh": 137.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 123.6
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -6.4,
+					"speed_kmh": 108.2
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -14.8,
+					"speed_kmh": 126.9
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -27.2,
+					"speed_kmh": 108.6
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -42.1,
+					"speed_kmh": 105.7
+				}
+			],
+			"field_spread_m": 70.4,
+			"gap_ahead_m": 28.4,
+			"gap_ahead_s": 0.83,
+			"gap_behind_m": 6.4,
+			"gap_behind_s": 0.19,
+			"last_behind_m": 42.1,
+			"leader_ahead_m": 28.4,
+			"place": 2,
+			"player_kmh": 123.6,
+			"t": 17.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 29.6,
+					"speed_kmh": 138.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 129.6
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -8.3,
+					"speed_kmh": 121.1
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -14.4,
+					"speed_kmh": 135.6
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -29.1,
+					"speed_kmh": 119.8
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -44.6,
+					"speed_kmh": 114.2
+				}
+			],
+			"field_spread_m": 74.2,
+			"gap_ahead_m": 29.6,
+			"gap_ahead_s": 0.82,
+			"gap_behind_m": 8.3,
+			"gap_behind_s": 0.23,
+			"last_behind_m": 44.6,
+			"leader_ahead_m": 29.6,
+			"place": 2,
+			"player_kmh": 129.6,
+			"t": 18.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 30.3,
+					"speed_kmh": 135.7
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 131.5
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -9.0,
+					"speed_kmh": 132.6
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -13.9,
+					"speed_kmh": 139.9
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -30.2,
+					"speed_kmh": 127.2
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -46.4,
+					"speed_kmh": 123.1
+				}
+			],
+			"field_spread_m": 76.7,
+			"gap_ahead_m": 30.3,
+			"gap_ahead_s": 0.83,
+			"gap_behind_m": 9.0,
+			"gap_behind_s": 0.25,
+			"last_behind_m": 46.4,
+			"leader_ahead_m": 30.3,
+			"place": 2,
+			"player_kmh": 131.5,
+			"t": 18.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 31.0,
+					"speed_kmh": 138.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 129.3
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -8.6,
+					"speed_kmh": 136.3
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -13.0,
+					"speed_kmh": 138.5
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -30.8,
+					"speed_kmh": 129.0
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -47.3,
+					"speed_kmh": 127.4
+				}
+			],
+			"field_spread_m": 78.3,
+			"gap_ahead_m": 31.0,
+			"gap_ahead_s": 0.86,
+			"gap_behind_m": 8.6,
+			"gap_behind_s": 0.24,
+			"last_behind_m": 47.3,
+			"leader_ahead_m": 31.0,
+			"place": 2,
+			"player_kmh": 129.3,
+			"t": 19.0
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 32.7,
+					"speed_kmh": 142.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 124.9
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -7.6,
+					"speed_kmh": 133.1
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -12.0,
+					"speed_kmh": 134.1
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -30.6,
+					"speed_kmh": 128.9
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -47.3,
+					"speed_kmh": 127.8
+				}
+			],
+			"field_spread_m": 80.0,
+			"gap_ahead_m": 32.7,
+			"gap_ahead_s": 0.94,
+			"gap_behind_m": 7.6,
+			"gap_behind_s": 0.22,
+			"last_behind_m": 47.3,
+			"leader_ahead_m": 32.7,
+			"place": 2,
+			"player_kmh": 124.9,
+			"t": 19.5
+		},
+		{
+			"field": [
+				{
+					"name": "Aras",
+					"place": 1,
+					"rel_m": 35.2,
+					"speed_kmh": 146.5
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 126.0
+				},
+				{
+					"name": "Baran",
+					"place": 3,
+					"rel_m": -6.6,
+					"speed_kmh": 135.7
+				},
+				{
+					"name": "Deniz",
+					"place": 4,
+					"rel_m": -11.5,
+					"speed_kmh": 132.9
+				},
+				{
+					"name": "Mert",
+					"place": 5,
+					"rel_m": -30.3,
+					"speed_kmh": 127.1
+				},
+				{
+					"name": "Selim",
+					"place": 6,
+					"rel_m": -47.3,
+					"speed_kmh": 126.2
+				}
+			],
+			"field_spread_m": 82.5,
+			"gap_ahead_m": 35.2,
+			"gap_ahead_s": 1.01,
+			"gap_behind_m": 6.6,
+			"gap_behind_s": 0.19,
+			"last_behind_m": 47.3,
+			"leader_ahead_m": 35.2,
+			"place": 2,
+			"player_kmh": 126.0,
+			"t": 20.0
+		}
+	],
+	"seconds_after_go": 20.0,
+	"summary": {
+		"at": {
+			"t10": {
+				"gap_ahead_s": 0.07,
+				"gap_behind_s": 0.11,
+				"place": 3,
+				"player_kmh": 189.1,
+				"spread_m": 51.9
+			},
+			"t15": {
+				"gap_ahead_s": 0.22,
+				"gap_behind_s": 0.05,
+				"place": 3,
+				"player_kmh": 106.9,
+				"spread_m": 52.4
+			},
+			"t2": {
+				"gap_ahead_s": 0.4,
+				"gap_behind_s": 0.85,
+				"place": 4,
+				"player_kmh": 59.4,
+				"spread_m": 35.7
+			},
+			"t5": {
+				"gap_ahead_s": 0.03,
+				"gap_behind_s": 0.05,
+				"place": 3,
+				"player_kmh": 162.4,
+				"spread_m": 45.7
+			}
+		},
+		"best_place_first_15s": 2,
+		"contacts": {
+			"car_car_pair_contacts": 1,
+			"car_car_pairs": {
+				"Baran + Deniz @3.0s": 3131.0
+			},
+			"player_car_car_contacts": 0,
+			"player_car_car_peak_impulse": 0.0,
+			"player_wall_contacts": 0,
+			"player_wall_peak_impulse": 0.0,
+			"rival_wall_contacts": 1,
+			"wall_contacts_by_car": {
+				"Deniz": 1
+			},
+			"worst_car_car_impulse": 3131.0
+		},
+		"field_place_swaps": 16,
+		"final_place": 2,
+		"max_gap_ahead_s_first_15s": 1.01,
+		"overtakes_lost": 3,
+		"overtakes_made": 5,
+		"seconds_in_last_place_first_15s": 0.0,
+		"touches": {
+			"touch_events": 0,
+			"touch_events_with_player": 0,
+			"worst_player_touch_rel_speed_kmh": 0.0
+		},
+		"window_s": 20.0,
+		"worst_place_first_15s": 4
+	},
+	"tod": "night",
+	"touches": [],
+	"track": "bogaz"
+}
