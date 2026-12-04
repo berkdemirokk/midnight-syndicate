@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bogaz_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 312,
+    "draw_calls_min": 302,
+    "driver": "vulkan",
+    "fps": 371.019,
+    "frame_ms_avg": 2.695,
+    "frame_ms_p95": 3.463,
+    "frame_ms_p99": 3.682,
+    "frames": 60,
+    "objects": 18610,
+    "os": "Windows",
+    "primitives": 374145,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 780.59,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-city/evidence/screens/tod_tracks/bogaz_day.png",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

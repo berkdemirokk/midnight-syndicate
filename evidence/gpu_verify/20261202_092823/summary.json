@@ -1,0 +1,95 @@
+{
+  "stamp": "20261202_092823",
+  "mode": "quick",
+  "commit": "a0362056c9cb1978e35e7a65f03cc17d07817a5d",
+  "game_tree_dirty": true,
+  "godot": "C:\\Users\\berk\\tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+  "tracks": [
+    "bogaz"
+  ],
+  "presets": [
+    "low",
+    "high"
+  ],
+  "tods": [
+    "day",
+    "night"
+  ],
+  "runs": 1,
+  "budget": {
+    "low": {
+      "primitives": 230000,
+      "draws": 230
+    },
+    "high": {
+      "primitives": 450000,
+      "draws": 500
+    }
+  },
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "lod_gate": "PASS",
+  "tod": [
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 230814,
+      "draw_calls": 246,
+      "frame_ms_avg": 4.297,
+      "frame_ms_p95": 6.091,
+      "frame_ms_p99": 7.862,
+      "video_mem_mb": 381.237
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "primitives": 243047,
+      "draw_calls": 250,
+      "frame_ms_avg": 4.554,
+      "frame_ms_p95": 7.176,
+      "frame_ms_p99": 8.066,
+      "video_mem_mb": 378.839
+    },
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 390017,
+      "draw_calls": 326,
+      "frame_ms_avg": 5.617,
+      "frame_ms_p95": 7.448,
+      "frame_ms_p99": 8.076,
+      "video_mem_mb": 780.59
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "high",
+      "exit": 0,
+      "primitives": 412718,
+      "draw_calls": 370,
+      "frame_ms_avg": 3.22,
+      "frame_ms_p95": 4.6,
+      "frame_ms_p99": 4.829,
+      "video_mem_mb": 786.912
+    }
+  ],
+  "launch": [],
+  "sheets": [
+    "sheet_tracks_low.jpg",
+    "sheet_tracks_high.jpg",
+    "before_after_bogaz_day.jpg",
+    "before_after_bogaz_day_low.jpg",
+    "before_after_bogaz_night.jpg",
+    "before_after_bogaz_night_low.jpg"
+  ],
+  "defects": [
+    "bogaz night low: 243047 primitives / 250 draws (109 % of budget)",
+    "bogaz day low: 230814 primitives / 246 draws (107 % of budget)"
+  ],
+  "fails": 2
+}
