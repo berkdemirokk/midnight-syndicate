@@ -40,7 +40,7 @@ class Racer extends RefCounted:
 
 @export var total_laps: int = 3
 @export var countdown_seconds: int = 3
-@export var finish_wait_s: float = 15.0  ## after the player finishes, the rest may run this long
+@export var finish_wait_s: float = 5.0  ## grace period for rivals after the player finishes, before estimating remaining times
 @export var wrong_way_speed_ms: float = 3.0  ## m/s backwards along the line
 @export var wrong_way_time_s: float = 0.5
 ## Race mode, set before setup(). MODE_RACE finishes on laps; MODE_DRIFT ends at time_limit_s and banks the drift
