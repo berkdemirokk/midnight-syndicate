@@ -32,6 +32,7 @@ const PRESETS: Dictionary = {
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
+const BRAKE_ATTACK_S: float = 0.14
 const BUMP_FULL: float = 6.0  ## wheel compression change per second (sum, 0..1 units) that gives full rumble
 const LANDING_MIN_AIR_S: float = 0.15
 const LANDING_DIP_S: float = 0.3
@@ -200,6 +201,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
+	_sample_vehicle_motion(delta)
 	var xf: Transform3D = target.global_transform
 	var dir: Vector3 = _goal_dir(xf)
 	var right: Vector3 = dir.cross(Vector3.UP)
@@ -293,6 +295,9 @@ func snap() -> void:
 	_dir_vel = Vector3.ZERO
 	_prev_fwd_speed = target.forward_speed  # no fake acceleration or landing after a teleport or respawn
 	_prev_comp = target.wheel_compression.duplicate()
+	accel_n = 0.0
+	bump_n = 0.0
+	landing_dip = 0.0
 	_air_s = 0.0
 	_off_vel = Vector3.ZERO
 	_initialised = true
@@ -442,7 +447,7 @@ func _side_limit(origin: Vector3, side: Vector3) -> float:
 ## Smoothed look shift, roll and nitro push-back, all frame-rate independent.
 func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
-	kick_back_m = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope() * _motion_gain()
+	kick_back_m = (nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope()) * _motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
@@ -450,10 +455,17 @@ func _update_feel(delta: float) -> void:
 	if mode == Mode.CHASE:
 		roll_goal = -yaw_norm * deg_to_rad(max_roll_deg)
 	roll_rad = lerpf(roll_rad, roll_goal, 1.0 - exp(-delta / maxf(roll_smooth_s, MIN_DIV)))
+
+
+## Velocity and suspension samples change on physics ticks. Sampling them on
+## render frames alternates repeated values and spikes, especially above 60 Hz.
+func _sample_vehicle_motion(delta: float) -> void:
 	var dt: float = maxf(delta, MIN_DIV)
 	var accel: float = (target.forward_speed - _prev_fwd_speed) / dt
 	_prev_fwd_speed = target.forward_speed
-	accel_n = lerpf(accel_n, clampf(accel / ACCEL_FULL_MS2, -1.0, 1.0), 1.0 - exp(-delta / ACCEL_SMOOTH_S))
+	var accel_goal: float = clampf(accel / ACCEL_FULL_MS2, -1.0, 1.0)
+	var response_s: float = BRAKE_ATTACK_S if accel_goal < 0.0 and accel_goal < accel_n else ACCEL_SMOOTH_S
+	accel_n = lerpf(accel_n, accel_goal, 1.0 - exp(-delta / response_s))
 	var rough: float = 0.0
 	for i: int in 4:
 		rough += absf(target.wheel_compression[i] - _prev_comp[i])
