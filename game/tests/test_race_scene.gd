@@ -97,6 +97,39 @@ func test_autopilot_completes_one_lap_with_results() -> void:
 	await cleanup([scene])
 
 
+func test_results_bound_the_wait_for_unfinished_rivals() -> void:
+	var race := RaceManager.new()
+	var track := Track.new()
+	track.length = 1000.0
+	race._track = track
+	race.total_laps = 1
+	race.state = RaceManager.State.RACING
+	var player_racer := RaceManager.Racer.new()
+	player_racer.is_player = true
+	var close_rival := RaceManager.Racer.new()
+	var unfinished_rival := RaceManager.Racer.new()
+	unfinished_rival.distance = 700.0
+	race._racers.assign([player_racer, close_rival, unfinished_rival])
+	var results: Array[Dictionary] = []
+	race.race_finished.connect(func(rows: Array[Dictionary]) -> void: results.assign(rows))
+	race.race_time = 60.0
+	race._finish(player_racer)
+	race.race_time = 62.0
+	race._finish(close_rival)
+	race._check_finish()
+	check(results.is_empty(), "nearby rivals must still have time to finish")
+	race.race_time = 65.0
+	race._check_finish()
+	check(results.size() == 3, "results must include all racers within five seconds of the player finishing")
+	if results.size() == 3:
+		check(results[0]["is_player"] and results[0]["total_time"] == 60.0, "player's recorded finish changed")
+		check(results[1]["total_time"] == 62.0, "rival's recorded finish changed")
+		check(is_equal_approx(float(results[2]["total_time"]), 65.0 * 1000.0 / 700.0),
+			"unfinished rival must keep the progress-based estimate")
+	race.free()
+	track.free()
+
+
 func test_pause_toggles_tree_paused() -> void:
 	var scene: RaceScene = _make_scene(_cfg(true, 1, 2))
 	await frames(2)
