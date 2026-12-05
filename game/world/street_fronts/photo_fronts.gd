@@ -14,7 +14,7 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
 const SETS: Dictionary = {
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true}]},
+		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
 	# square keep the bay-window pictures the Ortakoy track uses.
@@ -51,6 +51,12 @@ const WALL_UV_M: float = 2.5  ## metres per texture repeat on walls
 const ROOF_UV_M: float = 1.0  ## metres per texture repeat on roofs
 const NIGHT_GLOW: float = 1.6
 const SUNSET_GLOW: float = 0.7
+const SHOP_LOD_END_M: float = 55.0  ## the 3D storefront (most of a house's triangles) is near-field: beyond it the picture's shop band shows
+const SHOP_FADE_M: float = 7.0
+const SETBACK_MAX_M: float = 0.42  ## per-house step back from the front line: a row reads as separate houses, not one flat plane
+const HEIGHT_VARY: float = 0.08  ## per-house height scale either way: the roofline breaks without a new mesh
+const DEPTH_LEDGE_M: float = 0.16  ## how far the stone string courses stand proud of the wall
+const DEPTH_CORNICE_M: float = 0.28
 const GLASS_SHADER_3D: Shader = preload("res://world/street_fronts/storefront_glass.gdshader")
 const TRIM_SHADER: Shader = preload("res://world/street_fronts/storefront_trim.gdshader")
 const STONE_DIR: String = "res://assets/textures/cc0/"
@@ -264,13 +270,21 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		for mi: Node in root.find_children(lod_name, "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).visible = false
 	_replaced.append(root)
-	var tools: Dictionary = {}  # facade index -> SurfaceTool
-	var glass_tools: Dictionary = {}  # facade index -> SurfaceTool of the storefront glass
+	var tools: Dictionary = {}  # facade index -> SurfaceTool (body and signs)
+	var glass_tools: Dictionary = {}  # facade index -> SurfaceTool of the storefront glass (near only)
+	var trim: SurfaceTool = null  # the 3D storefront stone and metal (near only)
+	var depth: SurfaceTool = null  # string courses, balconies, bay windows (always)
 	var frac: float = float(group.get("shop", 0.0))
-	var trim: SurfaceTool = null
-	if frac > 0.0:
+	var stone_name: String = String(group.get("stone_tex", "sandstone_blocks_08"))
+	var stone: Color = group.get("stone", Color(0.6, 0.56, 0.5))
+	var no_shop_3d: bool = "--diag-no-shop-3d" in OS.get_cmdline_user_args()  ## A/B cost runs
+	var no_depth: bool = "--diag-no-depth" in OS.get_cmdline_user_args()
+	if frac > 0.0 and not no_shop_3d:
 		trim = SurfaceTool.new()
 		trim.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if bool(group.get("facade_depth", false)) and not no_depth:
+		depth = SurfaceTool.new()
+		depth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var shop_rng := RandomNumberGenerator.new()
 	shop_rng.seed = int(round(float(d["s_offset_m"]) * 10.0)) * 17 + 5
 	var sign_first: int = absi(int(round(float(d["s_offset_m"]) * 10.0)) * 7 + int(root.global_position.x * 3.0))  ## step 5 is coprime with 12: neighbours never share a sign
@@ -281,38 +295,45 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tools[mat] = st
 		var sx: float = float(slot["sx"])
+		var sy: float = 1.0 + (float(slot["bucket"]) / float(ID_BUCKETS) - 0.5) * 2.0 * HEIGHT_VARY  ## the roofline breaks house by house
+		var setback: float = float(slot["bucket"]) / float(ID_BUCKETS) * SETBACK_MAX_M  ## and the row stops being one flat plane
 		# the model street face is -Z as in StreetFronts; width and height scale together, the picture keeps its shape
-		var local := Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(sx, sx, 1.0)), Vector3(float(slot["x"]), 0.0, 0.0))
+		var basis := Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(sx, sy, 1.0))
+		var local := Transform3D(basis, Vector3(float(slot["x"]), 0.0, -setback))
+		var shop_xf := Transform3D(Basis(Vector3.UP, PI), Vector3(float(slot["x"]), 0.0, -setback))
 		var body: ArrayMesh = group["meshes"][int(slot["house"])]
 		if group.has("id_meshes"):
 			body = group["id_meshes"][int(slot["house"])][int(slot["bucket"])]
 		(tools[mat] as SurfaceTool).append_from(body, 0, local)
+		var house: int = int(slot["house"])
+		var house_w: float = float(group["w"]) * sx
+		var house_h: float = float(group["h"]) * sx * sy
 		if trim != null:
 			if not glass_tools.has(mat):
 				var gst := SurfaceTool.new()
 				gst.begin(Mesh.PRIMITIVE_TRIANGLES)
 				glass_tools[mat] = gst
-			var house: int = int(slot["house"])
-			Storefront.build(trim, glass_tools[mat], tools[mat], Transform3D(Basis(Vector3.UP, PI), Vector3(float(slot["x"]), 0.0, 0.0)),
-					float(group["w"]) * sx, float(group["h"]) * sx, float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
-					frac, shop_rng, group.get("stone", Color(0.6, 0.56, 0.5)),
+			Storefront.build(trim, glass_tools[mat], tools[mat], shop_xf, house_w, house_h,
+					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
+					frac, shop_rng, stone,
 					(sign_first + slots.find(slot) * 5) % SIGN_ROWS if bool(group.get("signs", false)) else -1)
+		if depth != null:
+			var drng := RandomNumberGenerator.new()
+			drng.seed = int(slot["bucket"]) * 977 + house * 31 + int(round(float(d["s_offset_m"]) * 10.0))
+			Storefront.build_depth(depth, shop_xf, house_w, house_h, frac * house_h, WALL_STOREYS, drng, stone,
+					DEPTH_LEDGE_M, DEPTH_CORNICE_M)
 		_shop_fronts.append(root.global_transform * local)
-		_shop_info.append({"xf": root.global_transform * Transform3D(Basis(Vector3.UP, PI), Vector3(float(slot["x"]), 0.0, 0.0)), "w": float(group["w"]) * sx})
+		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w})
 	var mesh := ArrayMesh.new()
 	for mat: int in tools:
 		var st: SurfaceTool = tools[mat]
 		st.generate_tangents()  # the wall and roof normal maps need tangents
 		st.set_material(_facades[mat])
 		st.commit(mesh)
-	for mat: int in glass_tools:
-		var gst: SurfaceTool = glass_tools[mat]
-		gst.set_material(_shop_glass[mat])
-		gst.commit(mesh)
-	if trim != null:
-		trim.generate_tangents()
-		trim.set_material(_trims[String(group.get("stone_tex", "sandstone_blocks_08"))])
-		trim.commit(mesh)
+	if depth != null:
+		depth.generate_tangents()
+		depth.set_material(_trims[stone_name])
+		depth.commit(mesh)
 	var row := MeshInstance3D.new()
 	row.name = "Row_%03d" % _buildings.size()
 	row.mesh = mesh
@@ -323,6 +344,33 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 	parent.add_child(row)
 	row.global_transform = root.global_transform
 	_buildings.append(row)
+	# The 3D storefront (about four fifths of a house's triangles) is a near-field prop: past SHOP_LOD_END_M the facade
+	# picture's own shop band, now drawn down to the pavement, reads at that distance. One extra node per row, fewer
+	# draws and triangles at range.
+	if trim != null:
+		var shop_mesh := ArrayMesh.new()
+		for mat: int in glass_tools:
+			(glass_tools[mat] as SurfaceTool).set_material(_shop_glass[mat])
+			(glass_tools[mat] as SurfaceTool).commit(shop_mesh)
+		trim.generate_tangents()
+		trim.set_material(_trims[stone_name])
+		trim.commit(shop_mesh)
+		var shops := MeshInstance3D.new()
+		shops.name = "Shops_%03d" % _buildings.size()
+		shops.mesh = shop_mesh
+		shops.visibility_range_end = _shop_end_m()
+		shops.visibility_range_end_margin = SHOP_FADE_M
+		shops.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		shops.layers = row.layers
+		row.add_child(shops)
+
+
+## The shop LOD distance; a run may override it (--diag-shop-end=<m>) to tune the split without a rebuild.
+static func _shop_end_m() -> float:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--diag-shop-end="):
+			return float(a.trim_prefix("--diag-shop-end="))
+	return SHOP_LOD_END_M
 
 
 ## The eave overhangs the street face by EAVE_M, so its ends must clear the corridor as well as the wall corners.
@@ -355,11 +403,10 @@ func _house_mesh(index: int, group: Dictionary, id: float = 0.0) -> ArrayMesh:
 	var u1: float = float(index + 1) / float(HOUSES_PER_ATLAS)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# seen from the street (looking along +Z) the model +X is on the left: u0 goes there
-	var frac: float = float(group.get("shop", 0.0))  # the shop band is a 3D Storefront, the picture starts above it
-	var y0: float = frac * h
-	_quad(st, [Vector3(w, h, 0.0), Vector3(-w, h, 0.0), Vector3(-w, y0, 0.0), Vector3(w, y0, 0.0)],
-			[Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0 - frac), Vector2(u0, 1.0 - frac)], Vector3(0.0, 0.0, -1.0), Color.WHITE)
+	# seen from the street (looking along +Z) the model +X is on the left: u0 goes there. The face runs down to the
+	# pavement: the 3D storefront covers it up close, and past its LOD range the picture's own shop band shows.
+	_quad(st, [Vector3(w, h, 0.0), Vector3(-w, h, 0.0), Vector3(-w, 0.0, 0.0), Vector3(w, 0.0, 0.0)],
+			[Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, 1.0), Vector2(u0, 1.0)], Vector3(0.0, 0.0, -1.0), Color.WHITE)
 	# the plaster and tile band (roof alpha, lifted wall colour) is for the textured groups only; other tracks keep the plain look
 	var textured: bool = bool(group.get("textured", false))
 	var wall := Color(group.get("wall", WALL_COLOUR) if textured else PLAIN_WALL_COLOUR, 0.0)

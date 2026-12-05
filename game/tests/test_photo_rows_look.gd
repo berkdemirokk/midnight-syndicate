@@ -14,12 +14,17 @@ func test_house_mesh_has_tangents_and_metre_uvs() -> void:
 	var arrays: Array = mesh.surface_get_arrays(0)
 	var cols: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var walls: int = 0
+	var face_bottom: bool = false
 	for i: int in cols.size():
 		if cols[i].a < 0.25:
 			walls += 1
 			check(uvs[i].length() > 0.0, "wall vertex %d has no metre UV" % i)
+		if cols[i].a > 0.9 and verts[i].y <= 0.001:
+			face_bottom = true
 	check(walls > 0, "no wall vertices in the house mesh")
+	check(face_bottom, "the street face does not reach the pavement (the shop LOD would leave a hole)")
 	pf.free()
 
 

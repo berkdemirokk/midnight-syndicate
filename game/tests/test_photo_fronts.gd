@@ -4,8 +4,8 @@ extends "res://tests/test_case.gd"
 
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const ROAD_HALF_WIDTH_M: float = 7.0
-const HOUSE_MAX_TRIS: int = 130  ## 24 for the photo body plus about 100 for the 3D Storefront (frames, mullions, door, reveals)
-const ROW_MAX_SURFACES: int = 5  ## up to 2 pictures, the storefront glass of each, and one stone/metal trim
+const HOUSE_MAX_TRIS: int = 165  ## the photo body (24) + stone depth (about 16) + the 3D Storefront (about 110: frames, mullions, door, reveals, step)
+const ROW_MAX_SURFACES: int = 5  ## up to 2 pictures + one stone depth surface on the row; the shop child keeps up to 3 (glass of each picture + trim)
 
 
 func _populate(tod: String) -> Array:
@@ -28,13 +28,14 @@ func test_houses_fill_the_frontages_outside_the_corridor() -> void:
 	check(pf._replaced.size() == pf._buildings.size(), "rows %d and replaced kit buildings %d differ" % [pf._buildings.size(), pf._replaced.size()])
 	var houses: int = 0
 	for row: Node3D in pf._buildings:
-		var mi := row as MeshInstance3D
 		var tris: int = 0
-		for s: int in mi.mesh.get_surface_count():
-			tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+		for node: Node in row.find_children("*", "MeshInstance3D", true, false):
+			var mi := node as MeshInstance3D
+			for s: int in mi.mesh.get_surface_count():
+				tris += (mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+			check(mi.mesh.get_surface_count() <= ROW_MAX_SURFACES, "%s has %d surfaces" % [mi.name, mi.mesh.get_surface_count()])
 		houses += int(row.get_meta("houses"))
 		check(tris <= HOUSE_MAX_TRIS * int(row.get_meta("houses")), "%s has %d triangles" % [row.name, tris])
-		check(mi.mesh.get_surface_count() <= ROW_MAX_SURFACES, "%s has %d surfaces" % [row.name, mi.mesh.get_surface_count()])
 		check(absf(track.get_lateral_offset(row.global_position)) >= ROAD_HALF_WIDTH_M,
 				"%s stands in the race corridor" % row.name)
 	metric("rows", pf._buildings.size())
@@ -42,8 +43,8 @@ func test_houses_fill_the_frontages_outside_the_corridor() -> void:
 	await cleanup([track])
 
 
-## Every row has a 3D ground floor: storefront glass (room behind it) and stone/metal trim, and the photo face starts
-## above the shop band.
+## Every row has a 3D ground floor on its shop child: storefront glass (room behind it) and stone/metal trim, and the
+## photo face starts at the pavement behind it.
 func test_rows_have_3d_storefronts() -> void:
 	var made: Array = await _populate("day")
 	var track: Track = made[0]
@@ -51,18 +52,47 @@ func test_rows_have_3d_storefronts() -> void:
 	var glass_rows: int = 0
 	var trim_rows: int = 0
 	for row: Node3D in pf._buildings:
-		var mesh: Mesh = (row as MeshInstance3D).mesh
-		for s: int in mesh.get_surface_count():
-			var m: ShaderMaterial = mesh.surface_get_material(s) as ShaderMaterial
-			if m != null and m.shader == PhotoFronts.GLASS_SHADER_3D:
-				glass_rows += 1
-				check((mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() > 0, "%s glass has no window size (UV2)" % row.name)
-			elif m != null and m.shader == PhotoFronts.TRIM_SHADER:
-				trim_rows += 1
+		var meshes: Array[Node] = row.find_children("*", "MeshInstance3D", true, false)
+		for node: Node in meshes:
+			var mesh: Mesh = (node as MeshInstance3D).mesh
+			for s: int in mesh.get_surface_count():
+				var m: ShaderMaterial = mesh.surface_get_material(s) as ShaderMaterial
+				if m != null and m.shader == PhotoFronts.GLASS_SHADER_3D:
+					glass_rows += 1
+					check((mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() > 0, "%s glass has no window size (UV2)" % row.name)
+				elif m != null and m.shader == PhotoFronts.TRIM_SHADER:
+					trim_rows += 1
 	check(glass_rows >= pf._buildings.size(), "only %d glass surfaces for %d rows" % [glass_rows, pf._buildings.size()])
-	check(trim_rows == pf._buildings.size(), "trim on %d of %d rows" % [trim_rows, pf._buildings.size()])
+	check(trim_rows >= pf._buildings.size(), "trim on %d of %d rows" % [trim_rows, pf._buildings.size()])
+	var shop_nodes: int = 0
+	for row: Node3D in pf._buildings:
+		for node: Node in row.find_children("Shops_*", "MeshInstance3D", true, false):
+			shop_nodes += 1
+			check(is_equal_approx((node as MeshInstance3D).visibility_range_end, PhotoFronts.SHOP_LOD_END_M),
+					"%s shop LOD ends at %.1f m, not the near-field distance" % [row.name, (node as MeshInstance3D).visibility_range_end])
+	check(shop_nodes == pf._buildings.size(), "%d shop LOD nodes for %d rows" % [shop_nodes, pf._buildings.size()])
 	for gl: ShaderMaterial in pf._shop_glass:
 		check(is_equal_approx(float(gl.get_shader_parameter("night")), 0.0), "shop interiors use the night picture by day")
+	await cleanup([track])
+
+
+## The Bogaz rows carry real stone depth above the shop front (string courses and a seeded balcony or bay window),
+## merged into the row mesh with the stone material and drawn at every distance (unlike the near-field shop LOD).
+func test_bogaz_rows_have_facade_depth() -> void:
+	var made: Array = await _populate("night")
+	var track: Track = made[0]
+	var pf: PhotoFronts = made[1]
+	var rows_with_depth: int = 0
+	for row: Node3D in pf._buildings:
+		var depth_tris: int = 0
+		for s: int in (row as MeshInstance3D).mesh.get_surface_count():
+			var m: ShaderMaterial = (row as MeshInstance3D).mesh.surface_get_material(s) as ShaderMaterial
+			if m != null and m.shader == PhotoFronts.TRIM_SHADER:
+				depth_tris += ((row as MeshInstance3D).mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+		if depth_tris > 0:
+			rows_with_depth += 1
+	check(rows_with_depth == pf._buildings.size(), "depth on %d of %d rows" % [rows_with_depth, pf._buildings.size()])
+	metric("rows_with_depth", rows_with_depth)
 	await cleanup([track])
 
 
