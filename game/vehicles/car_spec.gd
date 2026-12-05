@@ -58,6 +58,7 @@ extends Resource
 @export var rolling_resistance: float = 180.0
 
 @export_group("Grip")
+@export var guard_scrub_coefficient: float = 0.0  ## tangential drag after sustained contact with the frictionless TrackGuard, as a share of the normal impulse; 0 = legacy (no scrub)
 @export var grip_front: float = 1.5  ## peak lateral friction coefficient, arcade
 @export var grip_rear: float = 1.6
 @export var lateral_stiffness: float = 1.0  ## lateral grip saturates at this slip speed (m/s) when standing still
