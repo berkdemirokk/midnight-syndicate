@@ -1,0 +1,376 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64_console.exe : Unicode parsing error, some characters were replaced with ´┐¢ (U+FFFD): Invalid
+ UTF-8 leading byte (ff)
+At line:1 char:1
++ & "C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe" - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Unicode parsing...ading byte (ff):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Unicode parsing error, some characters were replaced with ´┐¢ (U+FFFD): Invalid UTF-8 leading byte (fe)
+ERROR: Script 'res://world/istanbul_bogaz/bogaz_shore.gd' contains invalid unicode (UTF-8), so it was not loaded. Pleas
+e ensure that scripts are saved in valid UTF-8 unicode.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1151)
+   GDScript backtrace (most recent call first):
+       [0] _run_track (res://tests/test_wall_glance_tracks.gd:34)
+       [1] test_glance_bogaz (res://tests/test_wall_glance_tracks.gd:104)
+       [2] _run (res://tests/run_tests.gd:73)
+ERROR: Failed loading resource: res://world/istanbul_bogaz/bogaz_shore.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _run_track (res://tests/test_wall_glance_tracks.gd:34)
+       [1] test_glance_bogaz (res://tests/test_wall_glance_tracks.gd:104)
+       [2] _run (res://tests/run_tests.gd:73)
+ERROR: res://world/istanbul_bogaz/istanbul_bogaz.tscn:57 - Parse Error: [ext_resource] referenced non-existent resource
+ at: res://world/istanbul_bogaz/bogaz_shore.gd.
+   at: _printerr (scene/resources/resource_format_text.cpp:41)
+   GDScript backtrace (most recent call first):
+       [0] _run_track (res://tests/test_wall_glance_tracks.gd:34)
+       [1] test_glance_bogaz (res://tests/test_wall_glance_tracks.gd:104)
+       [2] _run (res://tests/run_tests.gd:73)
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WALLTRACK bogaz s=138 side=0 v=120 contact=true minV=134 endV=200 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=138 side=0 v=200 contact=true minV=182 endV=237 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=138 side=1 v=120 contact=true minV=103 endV=187 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=138 side=1 v=200 contact=true minV=154 endV=222 pin=0.0s yawPk=3.6 hit=
+WALLTRACK bogaz s=414 side=0 v=120 contact=true minV=129 endV=208 pin=0.0s yawPk=3.1 hit=
+WALLTRACK bogaz s=414 side=0 v=200 contact=true minV=193 endV=237 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=414 side=1 v=120 contact=true minV=127 endV=202 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=414 side=1 v=200 contact=true minV=190 endV=235 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=0 v=120 contact=true minV=130 endV=181 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=0 v=200 contact=true minV=192 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=1 v=120 contact=true minV=125 endV=173 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=1 v=200 contact=true minV=184 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=965 side=0 v=120 contact=true minV=126 endV=192 pin=0.0s yawPk=3.1 hit=
+WALLTRACK bogaz s=965 side=0 v=200 contact=true minV=194 endV=221 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=965 side=1 v=120 contact=true minV=123 endV=184 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=965 side=1 v=200 contact=true minV=187 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=0 v=120 contact=true minV=127 endV=188 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=0 v=200 contact=true minV=194 endV=227 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=1 v=120 contact=true minV=123 endV=179 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=1 v=200 contact=true minV=186 endV=225 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1516 side=0 v=120 contact=true minV=129 endV=204 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1516 side=0 v=200 contact=true minV=195 endV=230 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1516 side=1 v=120 contact=true minV=129 endV=192 pin=0.0s yawPk=2.6 hit=
+WALLTRACK bogaz s=1516 side=1 v=200 contact=true minV=192 endV=229 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=0 v=120 contact=true minV=133 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=0 v=200 contact=true minV=197 endV=222 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=1 v=120 contact=true minV=123 endV=175 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=1 v=200 contact=true minV=179 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=0 v=120 contact=true minV=128 endV=206 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=0 v=200 contact=true minV=192 endV=235 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=1 v=120 contact=true minV=128 endV=202 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=1 v=200 contact=true minV=191 endV=233 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY bogaz slow=0 pinned=0 worstYaw=3.6
+[PASS] test_wall_glance_tracks.gd::test_glance_bogaz {"bogaz_pinned_runs":0,"bogaz_slow_runs":0,"bogaz_worst_yaw_rad_s":3.6}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WALLTRACK galata s=93 side=0 v=120 contact=true minV=131 endV=181 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=93 side=0 v=200 contact=true minV=173 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=93 side=1 v=120 contact=true minV=114 endV=173 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=93 side=1 v=200 contact=true minV=171 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=0 v=120 contact=true minV=129 endV=203 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=0 v=200 contact=true minV=193 endV=225 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=1 v=120 contact=true minV=126 endV=201 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=1 v=200 contact=true minV=190 endV=232 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=0 v=120 contact=true minV=130 endV=191 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=0 v=200 contact=true minV=181 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=1 v=120 contact=true minV=126 endV=188 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=1 v=200 contact=true minV=188 endV=228 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=0 v=120 contact=true minV=129 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=0 v=200 contact=true minV=194 endV=209 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=1 v=120 contact=true minV=126 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=1 v=200 contact=true minV=188 endV=209 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=0 v=120 contact=true minV=131 endV=179 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=0 v=200 contact=true minV=191 endV=219 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=1 v=120 contact=true minV=125 endV=174 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=1 v=200 contact=true minV=183 endV=213 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=0 v=120 contact=true minV=132 endV=185 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=0 v=200 contact=true minV=196 endV=220 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=1 v=120 contact=true minV=124 endV=178 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=1 v=200 contact=true minV=185 endV=227 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1205 side=0 v=120 contact=true minV=131 endV=199 pin=0.0s yawPk=2.6 hit=
+WALLTRACK galata s=1205 side=0 v=200 contact=true minV=189 endV=197 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1205 side=1 v=120 contact=true minV=123 endV=193 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1205 side=1 v=200 contact=true minV=185 endV=196 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1390 side=0 v=120 contact=true minV=122 endV=169 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1390 side=0 v=200 contact=true minV=162 endV=214 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1390 side=1 v=120 contact=true minV=126 endV=181 pin=0.0s yawPk=3.2 hit=
+WALLTRACK galata s=1390 side=1 v=200 contact=true minV=189 endV=219 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY galata slow=0 pinned=0 worstYaw=3.5
+[PASS] test_wall_glance_tracks.gd::test_glance_galata {"galata_pinned_runs":0,"galata_slow_runs":0,"galata_worst_yaw_rad_s":3.5}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+WALLTRACK yildirim s=100 side=0 v=120 contact=true minV=123 endV=193 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=100 side=0 v=200 contact=true minV=190 endV=232 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=100 side=1 v=120 contact=true minV=125 endV=185 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=100 side=1 v=200 contact=true minV=173 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=0 v=120 contact=true minV=144 endV=187 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=0 v=200 contact=true minV=185 endV=185 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=301 side=1 v=120 contact=true minV=111 endV=174 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=1 v=200 contact=true minV=173 endV=207 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=502 side=0 v=120 contact=true minV=121 endV=129 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=502 side=0 v=200 contact=true minV=130 endV=148 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=502 side=1 v=120 contact=true minV=119 endV=119 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=502 side=1 v=200 contact=true minV=124 endV=127 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=702 side=0 v=120 contact=true minV=95 endV=125 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=702 side=0 v=200 contact=true minV=122 endV=154 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=702 side=1 v=120 contact=true minV=108 endV=147 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=702 side=1 v=200 contact=true minV=136 endV=185 pin=0.0s yawPk=3.8 hit=
+WALLTRACK yildirim s=903 side=0 v=120 contact=true minV=124 endV=210 pin=0.0s yawPk=3.1 hit=
+WALLTRACK yildirim s=903 side=0 v=200 contact=true minV=187 endV=249 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=903 side=1 v=120 contact=true minV=123 endV=209 pin=0.0s yawPk=3.3 hit=
+WALLTRACK yildirim s=903 side=1 v=200 contact=true minV=190 endV=249 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1104 side=0 v=120 contact=true minV=124 endV=212 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1104 side=0 v=200 contact=true minV=190 endV=190 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1104 side=1 v=120 contact=true minV=123 endV=215 pin=0.0s yawPk=3.3 hit=
+WALLTRACK yildirim s=1104 side=1 v=200 contact=true minV=191 endV=191 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=0 v=120 contact=true minV=113 endV=173 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=0 v=200 contact=true minV=118 endV=187 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=1 v=120 contact=true minV=119 endV=173 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=1 v=200 contact=true minV=169 endV=221 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1505 side=0 v=120 contact=true minV=124 endV=172 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1505 side=0 v=200 contact=true minV=126 endV=186 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1505 side=1 v=120 contact=true minV=115 endV=140 pin=0.0s yawPk=3.9 hit=
+WALLTRACK yildirim s=1505 side=1 v=200 contact=true minV=139 endV=176 pin=0.0s yawPk=3.9 hit=
+WALLTRACK SUMMARY yildirim slow=0 pinned=0 worstYaw=3.9
+[PASS] test_wall_glance_tracks.gd::test_glance_yildirim {"yildirim_pinned_runs":0,"yildirim_slow_runs":0,"yildirim_worst_yaw_rad_s":3.9}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+WALLTRACK city_01 s=137 side=0 v=120 contact=true minV=128 endV=208 pin=0.0s yawPk=3.0 hit=
+WALLTRACK city_01 s=137 side=0 v=200 contact=true minV=192 endV=235 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=137 side=1 v=120 contact=true minV=127 endV=211 pin=0.0s yawPk=3.4 hit=
+WALLTRACK city_01 s=137 side=1 v=200 contact=true minV=191 endV=238 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=0 v=120 contact=true minV=138 endV=178 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=410 side=0 v=200 contact=true minV=186 endV=220 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=1 v=120 contact=true minV=122 endV=173 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=1 v=200 contact=true minV=183 endV=219 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=0 v=120 contact=true minV=113 endV=153 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=0 v=200 contact=true minV=164 endV=176 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=1 v=120 contact=true minV=111 endV=136 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=1 v=200 contact=true minV=141 endV=153 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=956 side=0 v=120 contact=true minV=134 endV=191 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=956 side=0 v=200 contact=true minV=189 endV=227 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=956 side=1 v=120 contact=true minV=123 endV=188 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=956 side=1 v=200 contact=true minV=183 endV=224 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=1229 side=0 v=120 contact=true minV=144 endV=187 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1229 side=0 v=200 contact=true minV=206 endV=216 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=1229 side=1 v=120 contact=true minV=121 endV=201 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1229 side=1 v=200 contact=true minV=179 endV=206 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=0 v=120 contact=true minV=138 endV=201 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=0 v=200 contact=true minV=198 endV=237 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=1 v=120 contact=true minV=122 endV=187 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=1 v=200 contact=true minV=179 endV=218 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=0 v=120 contact=true minV=113 endV=162 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=0 v=200 contact=true minV=161 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=1 v=120 contact=true minV=101 endV=160 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=1 v=200 contact=true minV=138 endV=157 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=2048 side=0 v=120 contact=true minV=133 endV=172 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=2048 side=0 v=200 contact=true minV=177 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=2048 side=1 v=120 contact=true minV=100 endV=157 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=2048 side=1 v=200 contact=true minV=153 endV=199 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY city_01 slow=0 pinned=0 worstYaw=3.6
+[PASS] test_wall_glance_tracks.gd::test_glance_city {"city_01_pinned_runs":0,"city_01_slow_runs":0,"city_01_worst_yaw_rad_s":3.6}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WALLTRACK maslak s=140 side=0 v=120 contact=true minV=132 endV=207 pin=0.0s yawPk=3.3 hit=
+WALLTRACK maslak s=140 side=0 v=200 contact=true minV=166 endV=214 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=140 side=1 v=120 contact=true minV=131 endV=210 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=140 side=1 v=200 contact=true minV=191 endV=249 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=0 v=120 contact=true minV=132 endV=170 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=0 v=200 contact=true minV=190 endV=193 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=1 v=120 contact=true minV=131 endV=177 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=1 v=200 contact=true minV=190 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=0 v=120 contact=true minV=142 endV=196 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=0 v=200 contact=true minV=197 endV=229 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=1 v=120 contact=true minV=125 endV=183 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=1 v=200 contact=true minV=185 endV=213 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=0 v=120 contact=true minV=156 endV=182 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=0 v=200 contact=true minV=194 endV=223 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=1 v=120 contact=true minV=123 endV=181 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=1 v=200 contact=true minV=181 endV=219 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1262 side=0 v=120 contact=true minV=132 endV=212 pin=0.0s yawPk=3.1 hit=
+WALLTRACK maslak s=1262 side=0 v=200 contact=true minV=192 endV=246 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1262 side=1 v=120 contact=true minV=132 endV=211 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1262 side=1 v=200 contact=true minV=191 endV=246 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1542 side=0 v=120 contact=true minV=136 endV=169 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1542 side=0 v=200 contact=true minV=188 endV=218 pin=0.0s yawPk=3.6 hit=
+WALLTRACK maslak s=1542 side=1 v=120 contact=true minV=129 endV=173 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1542 side=1 v=200 contact=true minV=188 endV=220 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1823 side=0 v=120 contact=true minV=130 endV=197 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1823 side=0 v=200 contact=true minV=190 endV=217 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1823 side=1 v=120 contact=true minV=133 endV=198 pin=0.0s yawPk=3.2 hit=
+WALLTRACK maslak s=1823 side=1 v=200 contact=true minV=175 endV=197 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=2103 side=0 v=120 contact=true minV=120 endV=167 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=2103 side=0 v=200 contact=true minV=157 endV=202 pin=0.0s yawPk=3.6 hit=
+WALLTRACK maslak s=2103 side=1 v=120 contact=true minV=110 endV=171 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=2103 side=1 v=200 contact=true minV=165 endV=210 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY maslak slow=0 pinned=0 worstYaw=3.6
+[PASS] test_wall_glance_tracks.gd::test_glance_maslak {"maslak_pinned_runs":0,"maslak_slow_runs":0,"maslak_worst_yaw_rad_s":3.6}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WALLTRACK GUARD bogaz behind=0 of 736 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_bogaz {"bogaz_guard_behind_samples":0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WALLTRACK GUARD galata behind=0 of 494 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_galata {"galata_guard_behind_samples":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+WALLTRACK GUARD yildirim behind=0 of 536 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_yildirim {"yildirim_guard_behind_samples":0}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+WALLTRACK GUARD city_01 behind=0 of 728 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_city {"city_01_guard_behind_samples":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WALLTRACK GUARD maslak behind=0 of 748 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_maslak {"maslak_guard_behind_samples":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+HEADON bogaz s=184 side=0 v=200 wall=6.46 maxD=4.15 minV=1 
+HEADON bogaz s=184 side=0 v=286 wall=6.46 maxD=4.15 minV=10 
+HEADON bogaz s=184 side=1 v=200 wall=7.84 maxD=5.52 minV=5 
+HEADON bogaz s=184 side=1 v=286 wall=7.84 maxD=5.52 minV=7 
+HEADON bogaz s=551 side=0 v=200 wall=7.10 maxD=4.81 minV=3 
+HEADON bogaz s=551 side=0 v=286 wall=7.10 maxD=4.81 minV=3 
+HEADON bogaz s=551 side=1 v=200 wall=7.20 maxD=4.92 minV=3 
+HEADON bogaz s=551 side=1 v=286 wall=7.20 maxD=4.92 minV=5 
+HEADON bogaz s=919 side=0 v=200 wall=4.58 maxD=2.29 minV=1 
+HEADON bogaz s=919 side=0 v=286 wall=4.58 maxD=2.29 minV=11 
+HEADON bogaz s=919 side=1 v=200 wall=5.72 maxD=3.43 minV=1 
+HEADON bogaz s=919 side=1 v=286 wall=5.72 maxD=3.43 minV=10 
+HEADON bogaz s=1286 side=0 v=200 wall=4.73 maxD=2.45 minV=1 
+HEADON bogaz s=1286 side=0 v=286 wall=4.73 maxD=2.45 minV=10 
+HEADON bogaz s=1286 side=1 v=200 wall=5.57 maxD=3.28 minV=1 
+HEADON bogaz s=1286 side=1 v=286 wall=5.57 maxD=3.28 minV=11 
+HEADON bogaz s=1654 side=0 v=200 wall=6.81 maxD=4.52 minV=3 
+HEADON bogaz s=1654 side=0 v=286 wall=6.81 maxD=4.52 minV=10 
+HEADON bogaz s=1654 side=1 v=200 wall=7.49 maxD=5.20 minV=2 
+HEADON bogaz s=1654 side=1 v=286 wall=7.49 maxD=5.20 minV=6 
+HEADON bogaz s=2022 side=0 v=200 wall=6.92 maxD=4.63 minV=6 
+HEADON bogaz s=2022 side=0 v=286 wall=6.92 maxD=4.63 minV=8 
+HEADON bogaz s=2022 side=1 v=200 wall=7.38 maxD=5.09 minV=1 
+HEADON bogaz s=2022 side=1 v=286 wall=7.38 maxD=5.09 minV=11 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_bogaz {"bogaz_headon_through":0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+HEADON galata s=124 side=0 v=200 wall=5.14 maxD=2.86 minV=7 
+HEADON galata s=124 side=0 v=286 wall=5.14 maxD=2.86 minV=6 
+HEADON galata s=124 side=1 v=200 wall=9.15 maxD=6.83 minV=3 
+HEADON galata s=124 side=1 v=286 wall=9.15 maxD=6.83 minV=10 
+HEADON galata s=371 side=0 v=200 wall=7.08 maxD=4.79 minV=3 
+HEADON galata s=371 side=0 v=286 wall=7.08 maxD=4.79 minV=4 
+HEADON galata s=371 side=1 v=200 wall=7.22 maxD=4.93 minV=4 
+HEADON galata s=371 side=1 v=286 wall=7.22 maxD=4.93 minV=7 
+HEADON galata s=618 side=0 v=200 wall=6.60 maxD=4.31 minV=1 
+HEADON galata s=618 side=0 v=286 wall=6.60 maxD=4.31 minV=10 
+HEADON galata s=618 side=1 v=200 wall=7.70 maxD=5.41 minV=2 
+HEADON galata s=618 side=1 v=286 wall=7.70 maxD=5.41 minV=3 
+HEADON galata s=865 side=0 v=200 wall=6.43 maxD=4.14 minV=1 
+HEADON galata s=865 side=0 v=286 wall=6.43 maxD=4.14 minV=10 
+HEADON galata s=865 side=1 v=200 wall=7.87 maxD=5.57 minV=0 
+HEADON galata s=865 side=1 v=286 wall=7.87 maxD=5.58 minV=6 
+HEADON galata s=1112 side=0 v=200 wall=6.33 maxD=4.04 minV=5 
+HEADON galata s=1112 side=0 v=286 wall=6.33 maxD=4.04 minV=7 
+HEADON galata s=1112 side=1 v=200 wall=7.97 maxD=5.67 minV=3 
+HEADON galata s=1112 side=1 v=286 wall=7.97 maxD=5.67 minV=7 
+HEADON galata s=1359 side=0 v=200 wall=6.10 maxD=3.80 minV=2 
+HEADON galata s=1359 side=0 v=286 wall=6.10 maxD=3.80 minV=10 
+HEADON galata s=1359 side=1 v=200 wall=4.19 maxD=1.90 minV=1 
+HEADON galata s=1359 side=1 v=286 wall=4.19 maxD=1.90 minV=10 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_galata {"galata_headon_through":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+HEADON yildirim s=134 side=0 v=200 wall=4.92 maxD=2.62 minV=7 
+HEADON yildirim s=134 side=0 v=286 wall=4.92 maxD=2.62 minV=11 
+HEADON yildirim s=134 side=1 v=200 wall=4.84 maxD=2.54 minV=1 
+HEADON yildirim s=134 side=1 v=286 wall=4.84 maxD=2.54 minV=11 
+HEADON yildirim s=401 side=0 v=200 wall=5.00 maxD=2.71 minV=4 
+HEADON yildirim s=401 side=0 v=286 wall=5.00 maxD=2.71 minV=11 
+HEADON yildirim s=401 side=1 v=200 wall=4.75 maxD=2.46 minV=5 
+HEADON yildirim s=401 side=1 v=286 wall=4.75 maxD=2.46 minV=1 
+HEADON yildirim s=669 side=0 v=200 wall=4.42 maxD=2.09 minV=8 
+HEADON yildirim s=669 side=0 v=286 wall=4.42 maxD=2.12 minV=1 
+HEADON yildirim s=669 side=1 v=200 wall=5.27 maxD=2.99 minV=3 
+HEADON yildirim s=669 side=1 v=286 wall=5.27 maxD=2.99 minV=7 
+HEADON yildirim s=936 side=0 v=200 wall=5.13 maxD=2.82 minV=4 
+HEADON yildirim s=936 side=0 v=286 wall=5.13 maxD=2.82 minV=6 
+HEADON yildirim s=936 side=1 v=200 wall=4.61 maxD=2.31 minV=1 
+HEADON yildirim s=936 side=1 v=286 wall=4.61 maxD=2.31 minV=12 
+HEADON yildirim s=1204 side=0 v=200 wall=4.87 maxD=2.58 minV=5 
+HEADON yildirim s=1204 side=0 v=286 wall=4.87 maxD=2.59 minV=3 
+HEADON yildirim s=1204 side=1 v=200 wall=4.87 maxD=2.58 minV=2 
+HEADON yildirim s=1204 side=1 v=286 wall=4.87 maxD=2.85 minV=3 
+HEADON yildirim s=1472 side=0 v=200 wall=4.99 maxD=2.70 minV=3 
+HEADON yildirim s=1472 side=0 v=286 wall=4.99 maxD=2.70 minV=3 
+HEADON yildirim s=1472 side=1 v=200 wall=4.74 maxD=2.44 minV=1 
+HEADON yildirim s=1472 side=1 v=286 wall=4.74 maxD=2.45 minV=10 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_yildirim {"yildirim_headon_through":0}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+HEADON city_01 s=182 side=0 v=200 wall=7.28 maxD=5.00 minV=2 
+HEADON city_01 s=182 side=0 v=286 wall=7.28 maxD=5.00 minV=9 
+HEADON city_01 s=182 side=1 v=200 wall=7.02 maxD=4.73 minV=1 
+HEADON city_01 s=182 side=1 v=286 wall=7.02 maxD=4.73 minV=10 
+HEADON city_01 s=546 side=0 v=200 wall=6.32 maxD=4.04 minV=1 
+HEADON city_01 s=546 side=0 v=286 wall=6.32 maxD=4.04 minV=11 
+HEADON city_01 s=546 side=1 v=200 wall=7.97 maxD=5.69 minV=3 
+HEADON city_01 s=546 side=1 v=286 wall=7.97 maxD=5.69 minV=9 
+HEADON city_01 s=910 side=0 v=200 wall=6.08 maxD=3.79 minV=0 
+HEADON city_01 s=910 side=0 v=286 wall=6.08 maxD=5.76 minV=53 
+HEADON city_01 s=910 side=1 v=200 wall=8.22 maxD=5.93 minV=1 
+HEADON city_01 s=910 side=1 v=286 wall=8.22 maxD=5.93 minV=4 
+HEADON city_01 s=1274 side=0 v=200 wall=6.74 maxD=4.45 minV=4 
+HEADON city_01 s=1274 side=0 v=286 wall=6.74 maxD=4.45 minV=6 
+HEADON city_01 s=1274 side=1 v=200 wall=7.56 maxD=5.27 minV=1 
+HEADON city_01 s=1274 side=1 v=286 wall=7.56 maxD=5.27 minV=8 
+HEADON city_01 s=1638 side=0 v=200 wall=6.86 maxD=4.58 minV=2 
+HEADON city_01 s=1638 side=0 v=286 wall=6.86 maxD=4.58 minV=3 
+HEADON city_01 s=1638 side=1 v=200 wall=7.44 maxD=5.15 minV=3 
+HEADON city_01 s=1638 side=1 v=286 wall=7.44 maxD=5.15 minV=9 
+HEADON city_01 s=2002 side=0 v=200 wall=6.83 maxD=4.54 minV=1 
+HEADON city_01 s=2002 side=0 v=286 wall=6.83 maxD=4.54 minV=4 
+HEADON city_01 s=2002 side=1 v=200 wall=9.45 maxD=7.16 minV=1 
+HEADON city_01 s=2002 side=1 v=286 wall=9.45 maxD=7.16 minV=11 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_city {"city_01_headon_through":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+HEADON maslak s=187 side=0 v=200 wall=9.20 maxD=6.92 minV=5 
+HEADON maslak s=187 side=0 v=286 wall=9.20 maxD=6.92 minV=5 
+HEADON maslak s=187 side=1 v=200 wall=9.10 maxD=6.81 minV=4 
+HEADON maslak s=187 side=1 v=286 wall=9.10 maxD=6.81 minV=5 
+HEADON maslak s=561 side=0 v=200 wall=8.48 maxD=6.18 minV=5 
+HEADON maslak s=561 side=0 v=286 wall=8.48 maxD=6.18 minV=8 
+HEADON maslak s=561 side=1 v=200 wall=9.82 maxD=7.52 minV=3 
+HEADON maslak s=561 side=1 v=286 wall=9.82 maxD=7.52 minV=3 
+HEADON maslak s=935 side=0 v=200 wall=8.62 maxD=6.34 minV=3 
+HEADON maslak s=935 side=0 v=286 wall=8.62 maxD=6.34 minV=5 
+HEADON maslak s=935 side=1 v=200 wall=9.68 maxD=7.39 minV=3 
+HEADON maslak s=935 side=1 v=286 wall=9.68 maxD=7.39 minV=4 
+HEADON maslak s=1309 side=0 v=200 wall=9.14 maxD=6.85 minV=6 
+HEADON maslak s=1309 side=0 v=286 wall=9.14 maxD=6.86 minV=6 
+HEADON maslak s=1309 side=1 v=200 wall=9.16 maxD=6.87 minV=3 
+HEADON maslak s=1309 side=1 v=286 wall=9.16 maxD=6.87 minV=6 
+HEADON maslak s=1683 side=0 v=200 wall=8.61 maxD=6.33 minV=3 
+HEADON maslak s=1683 side=0 v=286 wall=8.61 maxD=6.33 minV=8 
+HEADON maslak s=1683 side=1 v=200 wall=9.68 maxD=7.40 minV=4 
+HEADON maslak s=1683 side=1 v=286 wall=9.68 maxD=7.40 minV=5 
+HEADON maslak s=2057 side=0 v=200 wall=8.49 maxD=6.21 minV=2 
+HEADON maslak s=2057 side=0 v=286 wall=8.49 maxD=6.21 minV=6 
+HEADON maslak s=2057 side=1 v=200 wall=9.80 maxD=7.52 minV=4 
+HEADON maslak s=2057 side=1 v=286 wall=9.80 maxD=7.52 minV=5 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_maslak {"maslak_headon_through":0}
+== 15 tests, 0 failed ==
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced27FontAdvancedLinkedVariationE' were leaked at exit.
+WARNING: 40 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 15 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
