@@ -43,6 +43,7 @@ gear_dip_s = 0.15
 gear_dip_mult = 0.6
 drag = 0.2000
 rolling_resistance = 180.0
+guard_scrub_coefficient = 0.2
 grip_front = 1.6
 grip_rear = 1.7
 lateral_stiffness = 1.0

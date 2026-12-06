@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[PASS] test_istanbul_bogaz_shore.gd::test_shore_builds_layers_and_stays_in_budget {"bogaz_shore_draws":12,"bogaz_shore_tris":56301}
+[PASS] test_istanbul_bogaz_shore.gd::test_fog_and_albedo_follow_the_hour {}
+[PASS] test_istanbul_bogaz_shore.gd::test_houses_sit_on_the_terrain_with_flat_faces {}
+[PASS] test_istanbul_bogaz_shore.gd::test_unit_meshes_face_outward {}
+== 4 tests, 0 failed ==
