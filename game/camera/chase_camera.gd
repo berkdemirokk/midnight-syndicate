@@ -57,6 +57,8 @@ const LANDING_DIP_S: float = 0.3
 @export var look_inside_m: float = 3.0  ## look point shift toward the inside of a corner, at full yaw
 @export var look_smooth_s: float = 0.35  ## time constant of the look shift
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
+@export var look_ahead_speed_gain: float = 0.65  ## the look point reaches this much further ahead at top speed (the horizon opens, the road rushes)
+@export var fov_curve: float = 1.35  ## response exponent of the speed FOV: above 1 the lens opens slowly then surges at the top end
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.14  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
@@ -359,9 +361,10 @@ func add_trauma(amount: float) -> void:
 	trauma = clampf(trauma + amount, 0.0, 1.0)
 
 
-## FOV for the current speed, before the nitro kick.
+## FOV for the current speed, before the nitro kick. The response curve stays 0 at rest and
+## exactly fov_top at top speed; above 1 the exponent makes the lens open slowly and surge at the end.
 func compute_base_fov() -> float:
-	return lerpf(fov_rest, fov_top, _speed_t())
+	return lerpf(fov_rest, fov_top, pow(_speed_t(), fov_curve))
 
 
 ## Vertical FOV cap: horizontal FOV may grow at most max_hfov_gain_deg past the rest lens.
@@ -570,7 +573,8 @@ func _look_point(xf: Transform3D) -> Vector3:
 			return xf.origin + Vector3.UP * orbit_look_height_m
 	var right: Vector3 = _dir.cross(Vector3.UP)
 	var aim_m: float = look_height_m - wide_look_drop_m * (1.0 - _wide_k())
-	return xf.origin + _dir * look_ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
+	var ahead_m: float = look_ahead_m * (1.0 + look_ahead_speed_gain * _speed_t())
+	return xf.origin + _dir * ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
 
 
 func _orbit_pos(xf: Transform3D) -> Vector3:
