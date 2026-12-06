@@ -131,6 +131,11 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	props.name = "StreetProps"
 	add_child(props)
 	props.setup(track, _shop_info, Settings.get_preset_id() == "low")
+	# Roofscape and street-level architecture of the rows: near-field only, merged per cell (one draw each).
+	var detail := StreetDetail.new()
+	detail.name = "StreetDetail"
+	add_child(detail)
+	detail.setup(_shop_info, _tod, Settings.get_preset_id() == "low")
 
 
 func _load_groups(groups: Array) -> void:
@@ -329,7 +334,10 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			Storefront.build_depth(depth, shop_xf, house_w, house_h, frac * house_h, WALL_STOREYS, drng, stone,
 					DEPTH_LEDGE_M, DEPTH_CORNICE_M)
 		_shop_fronts.append(root.global_transform * local)
-		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w})
+		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w,
+				"top_m": float(group["h"]) * sy, "rise_m": float(group["roof"]) * sy,
+				"depth_m": float(group["depth"]), "flat": float(group["roof"]) <= 0.0,
+				"shop_m": frac * house_h})
 	var mesh := ArrayMesh.new()
 	for mat: int in tools:
 		var st: SurfaceTool = tools[mat]
