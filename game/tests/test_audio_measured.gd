@@ -9,6 +9,7 @@ const PEAK_MAX: float = 0.9  ## -0.9 dBFS: the synth normalises to -1.0
 const DC_MAX: float = 0.01
 const CYLINDERS: Array[int] = [4, 6, 8, 12]  ## EngineLayers.ENGINE_NAMES order: i4, v6, v8, hy
 const GOERTZEL_N: int = 22050  ## half a second: 2 Hz bins
+const ENGINE_REAL_DIR := "res://assets/audio/engine_real/"
 
 
 func _pcm(id: StringName) -> PackedByteArray:
@@ -113,3 +114,67 @@ func test_mix_level_choices_from_the_measurement() -> void:
 	mp._process(0.016)
 	check(mp.current_player().volume_db <= menu_db + MusicPlayer.RACE_TRIM_DB + 0.01, "a race track plays at the menu loop's level")
 	mp.stop(0.0)
+
+
+## The real-recording engine loops (assets/audio/engine_real, made by tools/audio_synth/engine_real.py and preferred
+## by AudioLib.REAL_OVERRIDES): exactly one 2 s game loop each, at the RMS the gain table expects, with headroom, no
+## DC and a clean seam. The old tool resampled the window in time, so a 2.6x band came out 0.64 s long; a band loop
+## must be the same length as every other loop or the crossfade and the pitch (rpm / REF) no longer line up.
+func test_real_engine_loops_are_game_length_and_clean() -> void:
+	var names := PackedStringArray()
+	var da := DirAccess.open(ENGINE_REAL_DIR)
+	if da == null:
+		return  # the real loops are optional: AudioLib falls back to the synthesised ones
+	for f: String in da.get_files():
+		if f.ends_with(".wav"):
+			names.append(f)
+	check(names.size() >= 12, "only %d real engine loops present" % names.size())
+	var worst_peak: float = 0.0
+	var worst_rms_err: float = 0.0
+	var worst_seam: float = 0.0
+	for f: String in names:
+		var raw := FileAccess.get_file_as_bytes(ENGINE_REAL_DIR + f)
+		check(raw.size() > 100, "missing file " + f)
+		if raw.size() <= 100:
+			continue
+		check(raw.decode_u16(22) == 1 and raw.decode_u16(34) == 16, f + " is not 16-bit mono")
+		check(raw.decode_u32(24) == 44100, f + " is not 44.1 kHz")
+		var frames: int = raw.decode_u32(40) / 2
+		check(frames == 88200, "%s is %.3f s, not the 2.0 s game loop" % [f, frames / 44100.0])
+		var peak: int = 0
+		var total: int = 0
+		var squares: float = 0.0
+		for i: int in frames:
+			var v: int = raw.decode_s16(44 + i * 2)
+			total += v
+			squares += float(v) * float(v)
+			peak = maxi(peak, absi(v))
+		var rms: float = sqrt(squares / float(frames)) / 32768.0
+		var is_on: bool = f.contains("_on")
+		var want: float = EngineLayers.LOOP_RMS_ALL if is_on else EngineLayers.LOOP_RMS_ALL * 0.92
+		worst_rms_err = maxf(worst_rms_err, absf(rms - want))
+		check(absf(rms - want) < 0.008, "%s RMS %.3f is not %.3f" % [f, rms, want])
+		worst_peak = maxf(worst_peak, float(peak) / 32768.0)
+		check(float(peak) / 32768.0 <= PEAK_MAX, "%s peaks at %.3f of full scale" % [f, float(peak) / 32768.0])
+		check(absf(float(total) / float(frames) / 32768.0) <= DC_MAX, f + " carries DC")
+		var jump: float = absf(float(raw.decode_s16(44) - raw.decode_s16(44 + (frames - 1) * 2)))
+		var mean_d: float = 0.0
+		for i: int in 3000:
+			mean_d += absf(float(raw.decode_s16(44 + (i + 1) * 2) - raw.decode_s16(44 + i * 2)))
+		mean_d /= 3000.0
+		worst_seam = maxf(worst_seam, jump / maxf(mean_d, 1.0))
+		check(jump <= maxf(mean_d * 5.0, 1800.0), "audible loop seam in %s: jump %.0f vs mean step %.0f" % [f, jump, mean_d])
+	metric("real_loops", names.size())
+	metric("real_worst_peak", snappedf(worst_peak, 0.001))
+	metric("real_worst_rms_error", snappedf(worst_rms_err, 0.001))
+	metric("real_worst_seam", snappedf(worst_seam, 0.1))
+
+
+func test_real_engine_overrides_are_wired() -> void:
+	# A present real loop is what the game plays; the synthesised loop in FILES stays the fallback.
+	for id: StringName in [&"eng_v8_b1_on", &"eng_v8_b6_off", &"eng_i4_b3_on"]:
+		var rel: String = (AudioLib.REAL_OVERRIDES[id] as Array)[0]
+		if not ResourceLoader.exists(AudioLib.DIR + rel):
+			continue
+		check(AudioLib.get_stream(id) == load(AudioLib.DIR + rel), "%s does not play its real loop" % id)
+		check(AudioLib.FILES.has(id), "%s lost its synthesised fallback" % id)

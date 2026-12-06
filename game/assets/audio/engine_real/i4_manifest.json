@@ -1,42 +1,76 @@
 {
  "family": "i4",
  "source": "i4_871323.mp3",
+ "window_s": 17.5,
+ "window_rms": 0.129,
+ "source_f0_hz": 132.4,
+ "formant_shift": 1.0,
  "bands": {
   "b1": {
-   "source_t": 5.76,
-   "source_fire_hz": 86.1,
+   "window_s": 17.5,
+   "window_rms": 0.129,
+   "source_f0_hz": 132.4,
+   "source_octave": -2,
    "target_fire_hz": 50.0,
-   "pitch": 0.58
+   "pitch": 1.51,
+   "formant_pitch": 1.0,
+   "added_harmonics": 5,
+   "centroid_hz": 1242
   },
   "b2": {
-   "source_t": 5.76,
-   "source_fire_hz": 86.1,
+   "window_s": 17.5,
+   "window_rms": 0.129,
+   "source_f0_hz": 132.4,
+   "source_octave": -1,
    "target_fire_hz": 70.0,
-   "pitch": 0.813
+   "pitch": 1.057,
+   "formant_pitch": 1.0,
+   "added_harmonics": 6,
+   "centroid_hz": 587
   },
   "b3": {
-   "source_t": 0.19,
-   "source_fire_hz": 96.9,
+   "window_s": 17.5,
+   "window_rms": 0.129,
+   "source_f0_hz": 132.4,
+   "source_octave": -1,
    "target_fire_hz": 96.0,
-   "pitch": 0.991
+   "pitch": 1.45,
+   "formant_pitch": 1.0,
+   "added_harmonics": 2,
+   "centroid_hz": 1085
   },
   "b4": {
-   "source_t": 1.16,
-   "source_fire_hz": 129.2,
+   "window_s": 17.5,
+   "window_rms": 0.129,
+   "source_f0_hz": 132.4,
+   "source_octave": 0,
    "target_fire_hz": 134.0,
-   "pitch": 1.037
+   "pitch": 1.012,
+   "formant_pitch": 1.0,
+   "added_harmonics": 3,
+   "centroid_hz": 581
   },
   "b5": {
-   "source_t": 1.67,
-   "source_fire_hz": 150.7,
+   "window_s": 17.5,
+   "window_rms": 0.129,
+   "source_f0_hz": 132.4,
+   "source_octave": 0,
    "target_fire_hz": 184.0,
-   "pitch": 1.221
+   "pitch": 1.389,
+   "formant_pitch": 1.0,
+   "added_harmonics": 1,
+   "centroid_hz": 1384
   },
   "b6": {
-   "source_t": 0.37,
-   "source_fire_hz": 236.9,
+   "window_s": 17.5,
+   "window_rms": 0.129,
+   "source_f0_hz": 132.4,
+   "source_octave": 0,
    "target_fire_hz": 240.0,
-   "pitch": 1.013
+   "pitch": 1.812,
+   "formant_pitch": 1.0,
+   "added_harmonics": 0,
+   "centroid_hz": 1006
   }
  }
 }
