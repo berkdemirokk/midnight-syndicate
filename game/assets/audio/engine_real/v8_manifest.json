@@ -1,0 +1,42 @@
+{
+ "family": "v8",
+ "source": "v8_651534_hq.mp3",
+ "bands": {
+  "b1": {
+   "source_t": 0.14,
+   "source_fire_hz": 96.9,
+   "target_fire_hz": 100.0,
+   "pitch": 1.032
+  },
+  "b2": {
+   "source_t": 7.34,
+   "source_fire_hz": 150.7,
+   "target_fire_hz": 140.0,
+   "pitch": 0.929
+  },
+  "b3": {
+   "source_t": 5.71,
+   "source_fire_hz": 183.0,
+   "target_fire_hz": 192.0,
+   "pitch": 1.049
+  },
+  "b4": {
+   "source_t": 5.71,
+   "source_fire_hz": 183.0,
+   "target_fire_hz": 268.0,
+   "pitch": 1.464
+  },
+  "b5": {
+   "source_t": 5.71,
+   "source_fire_hz": 183.0,
+   "target_fire_hz": 368.0,
+   "pitch": 2.011
+  },
+  "b6": {
+   "source_t": 5.71,
+   "source_fire_hz": 183.0,
+   "target_fire_hz": 480.0,
+   "pitch": 2.622
+  }
+ }
+}

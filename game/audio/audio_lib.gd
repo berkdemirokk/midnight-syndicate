@@ -97,6 +97,24 @@ const FILES: Dictionary = {
 	&"music_pursuit_battle": ["music/pursuit_battle_theme_a.ogg", false],
 }
 
+## Real-recording engine loops (wave7 prototype; sources and licences in
+## assets_src/third_party/audio_cc0/freesound-engine-references/source.json): preferred when the
+## file exists; the synthesised loop in FILES stays as the fallback. Same id -> [path, is_loop] shape.
+const REAL_OVERRIDES: Dictionary = {
+	&"eng_v8_b1_on": ["engine_real/v8_b1_on.wav", true],
+	&"eng_v8_b1_off": ["engine_real/v8_b1_off.wav", true],
+	&"eng_v8_b2_on": ["engine_real/v8_b2_on.wav", true],
+	&"eng_v8_b2_off": ["engine_real/v8_b2_off.wav", true],
+	&"eng_v8_b3_on": ["engine_real/v8_b3_on.wav", true],
+	&"eng_v8_b3_off": ["engine_real/v8_b3_off.wav", true],
+	&"eng_v8_b4_on": ["engine_real/v8_b4_on.wav", true],
+	&"eng_v8_b4_off": ["engine_real/v8_b4_off.wav", true],
+	&"eng_v8_b5_on": ["engine_real/v8_b5_on.wav", true],
+	&"eng_v8_b5_off": ["engine_real/v8_b5_off.wav", true],
+	&"eng_v8_b6_on": ["engine_real/v8_b6_on.wav", true],
+	&"eng_v8_b6_off": ["engine_real/v8_b6_off.wav", true],
+}
+
 static var _cache: Dictionary = {}
 
 
@@ -116,7 +134,10 @@ static func get_stream(id: StringName) -> AudioStream:
 		push_warning("AudioLib: unknown sound id '%s'" % id)
 		return null
 	var entry: Array = FILES[id]
-	var s := load(DIR + (entry[0] as String)) as AudioStream
+	var path: String = entry[0] as String
+	if REAL_OVERRIDES.has(id) and ResourceLoader.exists(DIR + (REAL_OVERRIDES[id] as String)):
+		path = REAL_OVERRIDES[id]  # real-recording prototype; a missing file keeps the synthesised loop
+	var s := load(DIR + path) as AudioStream
 	if s == null:
 		push_warning("AudioLib: cannot load %s" % entry[0])
 		return null
