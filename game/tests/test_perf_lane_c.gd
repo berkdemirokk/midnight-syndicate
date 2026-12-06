@@ -86,11 +86,14 @@ func test_far_shore_low_crowns_and_cypress_are_lighter() -> void:
 	check(lo.has("FarCrowns") and hi.has("FarCrowns"), "both presets build crowns")
 	if not (lo.has("FarCrowns") and hi.has("FarCrowns")):
 		return
-	check(int(lo["FarCrowns"]["tris"]) == 7, "Low crown is a 7-triangle dome, got %d" % int(lo["FarCrowns"]["tris"]))
+	# Contract change 2026-12-06 (wave7): every preset now uses one 5-sided dome (Low 5 triangles,
+	# High 15 with two rings). A crown 650 m+ away shows no more than 5 sides, so Low 7 -> 5 keeps
+	# the same silhouette for 2 fewer triangles, and High stays 15: the intent (Low lighter) holds.
+	check(int(lo["FarCrowns"]["tris"]) == 5, "Low crown is a 5-triangle dome, got %d" % int(lo["FarCrowns"]["tris"]))
 	check(int(hi["FarCrowns"]["tris"]) == 15, "High crown 15 triangles (fx/perf), got %d" % int(hi["FarCrowns"]["tris"]))
 	check(int(lo["FarCypress"]["tris"]) == 4 and int(hi["FarCypress"]["tris"]) == 6, "Low cypress 4 triangles, High 6")
 	check(int(lo["FarCrowns"]["n"]) > 150, "Low still has its crown count: %d" % int(lo["FarCrowns"]["n"]))
 	var before: int = int(lo["FarCrowns"]["n"]) * 21 + int(lo["FarCypress"]["n"]) * 6
-	var after: int = int(lo["FarCrowns"]["n"]) * 7 + int(lo["FarCypress"]["n"]) * 4
+	var after: int = int(lo["FarCrowns"]["n"]) * 5 + int(lo["FarCypress"]["n"]) * 4
 	metric("est_far_shore_low_tris_before_after", [before, after])
 	check(after < before, "far shore Low triangles drop: %d -> %d" % [before, after])
