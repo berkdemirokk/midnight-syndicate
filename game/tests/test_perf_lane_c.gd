@@ -34,6 +34,13 @@ func test_parked_low_slot0_uses_lod1_mesh() -> void:
 
 
 func test_parked_low_merges_body_surfaces() -> void:
+	# On Low, both slot 1 (14-40 m) and slot 2 (40-120 m) bake from LOD2
+	# (LOW_LOD_SOURCE = [1, 2, 2]); High slots 1 and 2 bake from LOD1 and LOD2.
+	# The merge keeps every triangle of the *same* LOD source, so compare Low's
+	# merged body and paint against High slot 2's LOD2, not against High's LOD1.
+	var lod2: Dictionary = ParkedCars.bake(2, 0)
+	var lod2_body: ArrayMesh = lod2["body"]
+	var lod2_paint: ArrayMesh = lod2["paint"]
 	for slot: int in [1, 2]:
 		var hi: Dictionary = ParkedCars.bake(slot, 0)
 		var lo: Dictionary = ParkedCars.bake(slot, 1)
@@ -43,8 +50,7 @@ func test_parked_low_merges_body_surfaces() -> void:
 		# glass (alpha) and the emissive tail light stay their own surfaces; tyre, trim and rim fold into one
 		check(lb.get_surface_count() == 3, "slot %d Low body is glass + tail light + one merged surface, got %d" % [slot, lb.get_surface_count()])
 		check(_tris_of(lb) <= _tris_of(hb), "merge never adds triangles")
-		var hi_tris: int = _tris_of(hb)
-		check(_tris_of(lb) == hi_tris, "slot %d merged body keeps every triangle (%d vs %d)" % [slot, _tris_of(lb), hi_tris])
+		check(_tris_of(lb) == _tris_of(lod2_body), "slot %d Low merged body keeps every LOD2 triangle (%d vs %d)" % [slot, _tris_of(lb), _tris_of(lod2_body)])
 		var merged_ok: bool = false
 		for s: int in lb.get_surface_count():
 			var m: BaseMaterial3D = lb.surface_get_material(s) as BaseMaterial3D
@@ -52,8 +58,8 @@ func test_parked_low_merges_body_surfaces() -> void:
 				merged_ok = m.vertex_color_use_as_albedo and lb.surface_get_arrays(s)[Mesh.ARRAY_COLOR] != null
 		check(merged_ok, "slot %d has a vertex-coloured merged surface" % slot)
 		metric("parked_body_surfaces_slot%d_high_low" % slot, [hb.get_surface_count(), lb.get_surface_count()])
-		# paint mesh unchanged: still the per-colour MultiMeshes' mesh
-		check(_tris_of(lo["paint"]) == _tris_of(hi["paint"]), "slot %d paint triangles unchanged" % slot)
+		# paint mesh unchanged: still the per-colour MultiMeshes' mesh (same LOD2 source on Low)
+		check(_tris_of(lo["paint"]) == _tris_of(lod2_paint), "slot %d paint triangles unchanged" % slot)
 
 
 func test_parked_draw_saving_estimate() -> void:
