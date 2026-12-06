@@ -13909,11 +13909,11 @@
       "tris": 55799,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 1950792,
-      "sha256": "546c532340f3918a600b643e4f410cafbf253bc5f148ac16cbd8498a6f7c9b22",
+      "bytes": 2028904,
+      "sha256": "2baeb55c13ca9f31fb6aa2f2d645434c60e7101595de7742ebf7eac65112b796",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Vintage Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Galata). Downloaded 2026-11-28."
+      "notes": "\"Vintage Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Galata). Downloaded 2026-11-28. 2026-12-06: exhaust-mesh normal-seam defect repaired (weld + custom normal clear)."
     },
     {
       "id": "bosfor_galata_lod1",
@@ -13977,11 +13977,11 @@
       "tris": 53573,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 1650240,
-      "sha256": "ad33e8a81a3da64c9399035ce189906a6ed743b9a851baa3cadd5e8a5c1436a4",
+      "bytes": 1722340,
+      "sha256": "e89e013bc203b1ecddf6b12904bddadbb70cc7cd107ddcfea50bd77ba07f16c4",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Vintage Convertible\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Moda). Downloaded 2026-11-28."
+      "notes": "\"Vintage Convertible\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Moda). Downloaded 2026-11-28. 2026-12-06: exhaust-mesh normal-seam defect repaired (weld + custom normal clear)."
     },
     {
       "id": "bosfor_moda_lod1",
@@ -14045,11 +14045,11 @@
       "tris": 53426,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 1707936,
-      "sha256": "7454a01ee0c8c16331dc13f960ec9e9fa52c79b0b9c6150a3e69fce186027b9a",
+      "bytes": 1805208,
+      "sha256": "ae497cf9a54b7a1f5c5abe522533447d0af33a7172a5f57cbeea63e07c7491b3",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Touring Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Pera). Downloaded 2026-11-28."
+      "notes": "\"Touring Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Pera). Downloaded 2026-11-28. 2026-12-06: exhaust-mesh normal-seam defect repaired (weld + custom normal clear)."
     },
     {
       "id": "bosfor_pera_lod1",
@@ -14113,11 +14113,11 @@
       "tris": 52459,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 1642404,
-      "sha256": "90fe6c2ffc9b3869a76acc2ffbf6787aea0967c920896df7327dda8a9ab853be",
+      "bytes": 1753552,
+      "sha256": "390d68de697b142223cce508c00f028294a2a52972ca646bfed35bab5886c694",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28."
+      "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28. 2026-12-06: exhaust-mesh normal-seam defect repaired (weld + custom normal clear)."
     },
     {
       "id": "bosfor_sahil_lod1",
