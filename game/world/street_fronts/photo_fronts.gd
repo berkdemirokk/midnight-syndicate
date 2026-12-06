@@ -12,22 +12,26 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## asset name starts with one of "match" (empty = every building no earlier group took): pictures (<name>.jpg and
 ## <name>_night.jpg), the size of one building of a picture, its depth and its roof rise (0 = flat roof). "textured" puts
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
+## Optional per-group keys: "setback" (step back from the front line, SETBACK_MAX_M) and "height_vary" (roofline break,
+## HEIGHT_VARY) let a dense old quarter and a modern office row read differently; "shop" is the 3D storefront share.
 const SETS: Dictionary = {
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true}]},
+		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.1}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
-	# square keep the bay-window pictures the Ortakoy track uses.
+	# square keep the bay-window pictures the Ortakoy track uses. The market row is the most irregular of the city (a
+	# deep setback spread, a broken roofline, smaller shop fronts); the bank street is a clean stone row.
 	"istanbul_galata": {"layout": "res://assets/world/istanbul_galata/istanbul_galata_layout.json", "groups": [
-		{"match": ["bld_market"], "atlases": ["market_row_01", "neon_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.75, "wall_gain": 1.5, "wall_uv": 1.6, "shop": 0.22, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true},
-		{"match": ["bld_yali"], "atlases": ["modern_row_01", "market_row_01"], "w": 7.4, "h": 19.7, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.22, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true},
-		{"match": [], "atlases": ["facade_row_02", "facade_row_01"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "facade_depth": true}]},
+		{"match": ["bld_market"], "atlases": ["market_row_01", "neon_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.75, "wall_gain": 1.5, "wall_uv": 1.6, "shop": 0.2, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true, "setback": 0.3, "height_vary": 0.12},
+		{"match": ["bld_yali"], "atlases": ["modern_row_01", "market_row_01"], "w": 7.4, "h": 19.7, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.16, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.2, "height_vary": 0.05},
+		{"match": [], "atlases": ["facade_row_02", "facade_row_01"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "facade_depth": true, "setback": 0.42, "height_vary": 0.1}]},
 	# Maslak: the office towers (the bld_mt_* kit since 6d5d451b, bld_downtown_* before) take the 66.7 m tower picture;
 	# only the mid-rise bld_mt_mid_* fall through to the 21 m street rows. Without the bld_mt_ prefixes every tower became
 	# a 21 m row and the Maslak street canyon was lost (golden pairs 5beffe7b against 815b4b2f, tod_tracks_maslak_*).
+	# Corporate plaza, not an old quarter: towers are flush and even, the street rows barely step back and carry few shops.
 	"istanbul_maslak": {"layout": "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json", "groups": [
-		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01"},
-		{"match": [], "atlases": ["modern_row_01", "neon_row_01"], "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.22, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true}]},
+		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
+		{"match": [], "atlases": ["modern_row_01", "neon_row_01"], "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.18, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.25, "height_vary": 0.06}]},
 	"city_01": {"layout": "res://assets/world/city_01/city_01_layout.json", "groups": [
 		{"match": ["bld_downtown"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01"},
 		{"match": ["bld_waterfront", "bld_parking"], "atlases": [], "w": 1.0, "h": 1.0, "depth": 1.0, "roof": 0.0},
@@ -288,6 +292,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 	var shop_rng := RandomNumberGenerator.new()
 	shop_rng.seed = int(round(float(d["s_offset_m"]) * 10.0)) * 17 + 5
 	var sign_first: int = absi(int(round(float(d["s_offset_m"]) * 10.0)) * 7 + int(root.global_position.x * 3.0))  ## step 5 is coprime with 12: neighbours never share a sign
+	var height_vary: float = float(group.get("height_vary", HEIGHT_VARY))  ## per-group: an old market row breaks more than a tower plaza
+	var setback_max: float = float(group.get("setback", SETBACK_MAX_M))
 	for slot: Dictionary in slots:
 		var mat: int = int(slot["mat"])
 		if not tools.has(mat):
@@ -295,8 +301,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tools[mat] = st
 		var sx: float = float(slot["sx"])
-		var sy: float = 1.0 + (float(slot["bucket"]) / float(ID_BUCKETS) - 0.5) * 2.0 * HEIGHT_VARY  ## the roofline breaks house by house
-		var setback: float = float(slot["bucket"]) / float(ID_BUCKETS) * SETBACK_MAX_M  ## and the row stops being one flat plane
+		var sy: float = 1.0 + (float(slot["bucket"]) / float(ID_BUCKETS) - 0.5) * 2.0 * height_vary  ## the roofline breaks house by house
+		var setback: float = float(slot["bucket"]) / float(ID_BUCKETS) * setback_max  ## and the row stops being one flat plane
 		# the model street face is -Z as in StreetFronts; width and height scale together, the picture keeps its shape
 		var basis := Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(sx, sy, 1.0))
 		var local := Transform3D(basis, Vector3(float(slot["x"]), 0.0, -setback))
