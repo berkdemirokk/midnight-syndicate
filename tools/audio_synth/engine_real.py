@@ -35,13 +35,16 @@ Per band:
 7. Level: RMS 0.16 (EngineLayers.LOOP_RMS_ALL), the loop starts at its flattest sample.
 Off-load variants are the same loop through a muffled, hollow filter, as before.
 
-The V6 family can be derived from the same V8 material (--family v6: 3 firings per rev instead
-of 4). It was measured and NOT shipped: the V8's crossplane unevenness lands on the V6's half
-orders (half-order +13..+20 dB at bands 3-6 against -12 dB for the synthesised V6), which is the
-wrong character for a V6 that fires evenly every 120 degrees. game/assets/audio/engine/v6_*
-stays the V6.
+The V6 family comes from the I4 recording (--family v6: 3 firings per rev, so 6 per 720 degrees,
+like an even-fire V6), not from the V8: the V8's crossplane unevenness lands on the V6's half
+orders (+13..+20 dB at bands 3-6), the wrong character for a V6 that fires evenly every 120
+degrees. The I4 is even-fire like a V6, but its own imbalance orders would still read as V6 half
+orders, so --half-order-db shapes the 720-degree orders that are not firing harmonics (a smooth
+raised-cosine mask, firing harmonics untouched). At -12 dB the V6 goes from half-order -7..+10
+to -13..+2 dB, its firing line stays 10..24 dB over its neighbourhood and firing cv is 0.26..0.52
+(the synthesised V6 is 0.04..0.30). game/assets/audio/engine/v6_* stays as the fallback.
 
-Run: py -3.10 tools/audio_synth/engine_real.py [--family v8] [--out <dir>] [--no-lock] [--no-extend] [--no-formant]
+Run: py -3.10 tools/audio_synth/engine_real.py [--family v8] [--out <dir>] [--no-lock] [--no-extend] [--no-formant] [--half-order-db -12]
 Writes <out>/<family>_b<1..6>_<on|off>.wav (44.1 kHz mono, 2.0 s) and <out>/<family>_manifest.json.
 """
 import argparse
@@ -60,7 +63,7 @@ RAW = os.path.join(ROOT, "assets_src/third_party/audio_cc0/freesound-engine-refe
 CHAR_PATH = os.path.join(HERE, "data", "engine_character.json")
 # family: (file, firings per revolution, character source family)
 SRC = {"v8": ("v8_651534_hq.mp3", 4, "v8"), "i4": ("i4_871323.mp3", 2, "i4"), "sc": ("sc_755999.mp3", 6, "sc"),
-       "v6": ("v8_651534_hq.mp3", 3, "v6")}  # the V6 is derived from the CC0 V8 material (see the module docstring)
+       "v6": ("i4_871323.mp3", 3, "v6")}  # the V6 is derived from the CC0 I4 material: even-fire, like a V6 (see the module docstring)
 OUT_DEFAULT = os.path.join(ROOT, "game/assets/audio/engine_real")
 REF_RPM = (1500.0, 2100.0, 2880.0, 4020.0, 5520.0, 7200.0)
 SR = 44100
@@ -230,6 +233,19 @@ def extend_harmonics(Y, f0_t, fam, rpm_t):
     return Y, n_add
 
 
+def half_order_gain(x, f_fire, db):
+    """Scale the 720-degree cycle orders that are not firing harmonics by db (0 = no change).
+
+    A crossplane V8's uneven banks or a recording's own imbalance lands on these orders; an even-fire V6 wants
+    them present but well under its firing harmonics. A four-stroke fires once per 2 rev / cylinders, so its
+    firing harmonics are at multiples of f_fire; the mask is smooth in order space (raised cosine per firing
+    period) so neighbouring lines are not notched against each other."""
+    g = 10.0 ** (db / 20.0)
+    m = np.mod(FREQS / max(f_fire, 1e-9), 1.0)  # 0 at every firing harmonic, 0.5 halfway between two of them
+    w = 0.5 - 0.5 * np.cos(2.0 * np.pi * m)  # 0 at firing harmonics, 1 in between
+    return np.fft.irfft(np.fft.rfft(x) * (1.0 - (1.0 - g) * w), n=N)
+
+
 def hollow(x):
     """Off-load: muffled and hollow, a boom where the pipe is not being blown through."""
     X = np.fft.rfft(x)
@@ -260,6 +276,8 @@ def main(argv):
     ap.add_argument("--no-lock", action="store_true")
     ap.add_argument("--no-extend", action="store_true")
     ap.add_argument("--no-formant", action="store_true")
+    ap.add_argument("--half-order-db", type=float, default=0.0,
+                    help="gain (dB) on the 720-degree orders that are not firing harmonics, e.g. -8")
     a = ap.parse_args(argv)
     fn, firings, char_fam = SRC[a.family]
     x = decode(os.path.join(RAW, fn))
@@ -293,7 +311,8 @@ def main(argv):
     t0, rms, seg, f0_src, _, _ = max(cand, key=lambda c: sum(band_score(c[3], t) for t in targets)
                                  + 0.08 * np.log2(c[1] / loud) - 0.6 * min(c[4], 3.0) - 0.3 * min(c[5], 1.5))
     man = {"family": a.family, "source": fn, "window_s": round(t0, 2), "window_rms": round(rms, 3),
-           "source_f0_hz": round(f0_src, 1), "formant_shift": 0.0 if a.no_formant else 1.0, "bands": {}}
+           "source_f0_hz": round(f0_src, 1), "formant_shift": 0.0 if a.no_formant else 1.0,
+           "half_order_db": a.half_order_db, "bands": {}}
     for b in range(6):
         rpm_t = b / 5.0
         f0_t = targets[b]
@@ -321,6 +340,8 @@ def main(argv):
             y, n_add = extend_harmonics(np.fft.rfft(y), f0_t, char_fam, rpm_t)
             y = np.fft.irfft(y, n=N)
         y = character(y, char_fam, rpm_t)
+        if a.half_order_db != 0.0:
+            y = half_order_gain(y, REF_RPM[b] / 60.0 * firings, a.half_order_db)
         on = finish(y)
         off = finish(hollow(on), TARGET_RMS * 0.92)
         write_wav(os.path.join(a.out, f"{a.family}_b{b + 1}_on.wav"), on)

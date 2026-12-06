@@ -125,6 +125,18 @@ const REAL_OVERRIDES: Dictionary = {
 	&"eng_i4_b5_off": ["engine_real/i4_b5_off.wav", true],
 	&"eng_i4_b6_on": ["engine_real/i4_b6_on.wav", true],
 	&"eng_i4_b6_off": ["engine_real/i4_b6_off.wav", true],
+	&"eng_v6_b1_on": ["engine_real/v6_b1_on.wav", true],
+	&"eng_v6_b1_off": ["engine_real/v6_b1_off.wav", true],
+	&"eng_v6_b2_on": ["engine_real/v6_b2_on.wav", true],
+	&"eng_v6_b2_off": ["engine_real/v6_b2_off.wav", true],
+	&"eng_v6_b3_on": ["engine_real/v6_b3_on.wav", true],
+	&"eng_v6_b3_off": ["engine_real/v6_b3_off.wav", true],
+	&"eng_v6_b4_on": ["engine_real/v6_b4_on.wav", true],
+	&"eng_v6_b4_off": ["engine_real/v6_b4_off.wav", true],
+	&"eng_v6_b5_on": ["engine_real/v6_b5_on.wav", true],
+	&"eng_v6_b5_off": ["engine_real/v6_b5_off.wav", true],
+	&"eng_v6_b6_on": ["engine_real/v6_b6_on.wav", true],
+	&"eng_v6_b6_off": ["engine_real/v6_b6_off.wav", true],
 }
 
 static var _cache: Dictionary = {}

@@ -172,7 +172,7 @@ func test_real_engine_loops_are_game_length_and_clean() -> void:
 
 func test_real_engine_overrides_are_wired() -> void:
 	# A present real loop is what the game plays; the synthesised loop in FILES stays the fallback.
-	for id: StringName in [&"eng_v8_b1_on", &"eng_v8_b6_off", &"eng_i4_b3_on"]:
+	for id: StringName in [&"eng_v8_b1_on", &"eng_v8_b6_off", &"eng_i4_b3_on", &"eng_v6_b2_on", &"eng_v6_b6_off"]:
 		var rel: String = (AudioLib.REAL_OVERRIDES[id] as Array)[0]
 		if not ResourceLoader.exists(AudioLib.DIR + rel):
 			continue
