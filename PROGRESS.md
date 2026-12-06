@@ -1,5 +1,12 @@
 # Progress
 
+## Session 2026-12-06: integration \subq/premium-final-production\
+- Integrated wave7/qa (asset manifest hashes), wave7/gameplay (guard-rail scrub, far-shore crown dome), wave7/env (Bogaz storefront LOD, facade depth, per-house variety), wave7/vehicle-fix (LOD0 body normal seams repaired in Blender: >60 deg 471 -> 298, 30-60 deg 1325 -> 510; 86,714 tris, 9 draws, 12 materials, bbox unchanged) and wave7/audio (V8 loops from the real CC0 recording: half-order +14.9 dB vs -8.25, centroid 109 vs 458 Hz, firing cv 0.56 vs 0.16, sweep click 0.17 -> 0.043; AudioLib.REAL_OVERRIDES falls back to the synth loops).
+- Perf test contract: Low far-shore crown 7 -> 5 triangles (one 5-sided dome on every preset, High stays 15).
+- Full suite on the integrated tree: **1110 tests, 0 failed** (before the audio loader change); audio suites after it: 56 tests, 0 failed.
+- Bogaz car_launch budget, phone profile, 12 s: Low **228,306** / 230,000, High **381,491** / 450,000.
+- Not human-approved: driving feel and engine realism still need the owner's play-test; iPhone numbers are unmeasured.
+
 ## 2026-12-04 night: art, garage and regression fixes merged
 - `1b81ae3d` wave4/art: one-pass race paint (mirror on Low too), per-house Bogaz facade variants, Codex lamp pools,
   glossy garage plate. Bogaz car_launch after the merge (director, phone profile): Low 229,550 / 230,000, High

@@ -135,8 +135,8 @@ static func get_stream(id: StringName) -> AudioStream:
 		return null
 	var entry: Array = FILES[id]
 	var path: String = entry[0] as String
-	if REAL_OVERRIDES.has(id) and ResourceLoader.exists(DIR + (REAL_OVERRIDES[id] as String)):
-		path = REAL_OVERRIDES[id]  # real-recording prototype; a missing file keeps the synthesised loop
+	if REAL_OVERRIDES.has(id) and ResourceLoader.exists(DIR + (REAL_OVERRIDES[id][0] as String)):
+		path = REAL_OVERRIDES[id][0]  # real-recording prototype; a missing file keeps the synthesised loop
 	var s := load(DIR + path) as AudioStream
 	if s == null:
 		push_warning("AudioLib: cannot load %s" % entry[0])
