@@ -195,8 +195,10 @@ func _mosque_spots() -> Array[Transform3D]:
 	for m: Array in MOSQUES:
 		var x: float = lerpf(X0, X1, float(m[1]))
 		var z: float = float(m[0])
-		var yaw: float = PI * 0.5 + 0.2 * sin(z)  # hall axis faces the water (toward -X)
-		out.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.35), Vector3(x, height_at(x, z) - 1.0, z)))
+		var yaw: float = PI * 0.5 + 0.2 * sin(z) + 0.25 * sin(z * 0.37)  # hall axis faces the water (toward -X)
+		# a different size and turn per crest: six identical silhouettes read as a repeated landmark
+		var sc: float = 1.12 + 0.5 * (0.5 + 0.5 * sin(z * 0.11 + 1.7))
+		out.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), Vector3(x, height_at(x, z) - 1.0, z)))
 	return out
 
 
