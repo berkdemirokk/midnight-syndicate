@@ -25,6 +25,7 @@ const DICT: Dictionary = {
 	"hud.banked": {"tr": "KAYDEDİLDİ", "en": "BANKED", "es": "GUARDADO", "ca": "DESAT"},
 	"hud.wrong_way": {"tr": "TERS YÖN", "en": "WRONG WAY", "es": "SENTIDO CONTRARIO", "ca": "SENTIT CONTRARI"},
 	"hud.go": {"tr": "BAŞLA", "en": "GO", "es": "¡YA!", "ca": "VA!"},
+	"hud.get_ready": {"tr": "HAZIR OL", "en": "GET READY", "es": "PREPÁRATE", "ca": "PREPARA'T"},
 	"hud.finished": {"tr": "BİTTİ", "en": "FINISHED", "es": "META", "ca": "META"},
 	"hud.gear_reverse": {"tr": "R", "en": "R", "es": "R", "ca": "R"},
 	"hud.gear_neutral": {"tr": "N", "en": "N", "es": "N", "ca": "N"},

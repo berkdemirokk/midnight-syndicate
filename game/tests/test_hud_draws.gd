@@ -85,3 +85,16 @@ func test_tris_order_and_counts() -> void:
 	t.multiline(PackedVector2Array([Vector2(0, 0), Vector2(10, 0)]), Color.WHITE, 2.0, true)
 	check(t.indices.size() == 6 + 6 + 24, "an antialiased segment is a core quad and a feather ring")
 	check(t.colors[4].a == 1.0 and t.colors[8].a == 0.0, "feather fades to clear")
+
+
+## The ellipse used for the countdown's light pool: one fan, both radii honoured.
+func test_tris_ellipse_keeps_both_radii() -> void:
+	var t := HudTris.new()
+	t.ellipse(Vector2(10.0, 10.0), Vector2(20.0, 8.0), Color.WHITE, 12)
+	check(t.points.size() == 12 and t.indices.size() == 30, "a 12-segment ellipse is 12 points, 10 triangles")
+	var widest: float = 0.0
+	var tallest: float = 0.0
+	for p: Vector2 in t.points:
+		widest = maxf(widest, absf(p.x - 10.0))
+		tallest = maxf(tallest, absf(p.y - 10.0))
+	check(is_equal_approx(widest, 20.0) and is_equal_approx(tallest, 8.0), "ellipse keeps its two radii (%.1f, %.1f)" % [widest, tallest])

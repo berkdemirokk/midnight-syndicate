@@ -34,11 +34,34 @@ const BANK_PX: int = MID_PX
 const WRONG_PX: int = MID_PX
 const FINISH_PX: int = MID_PX
 const COUNTDOWN_PX: int = BIG_PX
-const COUNTDOWN_BASE: float = 2.4  ## the countdown is drawn at 2.4x its pixel size
+const COUNTDOWN_BASE: float = 2.6  ## the countdown is drawn at 2.6x its pixel size
 const COUNTDOWN_PUNCH: float = 1.5
-const COUNTDOWN_PUNCH_S: float = 0.25
-const COUNTDOWN_HOLD_S: float = 0.8
-const COUNTDOWN_FADE_S: float = 0.25
+const COUNTDOWN_PUNCH_GO: float = 1.9
+const COUNTDOWN_PUNCH_S: float = 0.22
+const COUNTDOWN_HOLD_S: float = 0.7
+const COUNTDOWN_FADE_S: float = 0.3
+
+## The start-light gantry over the countdown numeral: COUNT_LIGHTS lamps on a beam, one more lit each second,
+## all green at GO, over a soft dark pool (no hard panel) so the car stays visible behind it.
+const COUNT_LIGHTS: int = 3
+const LIGHT_R: float = 12.0
+const LIGHT_GAP: float = 56.0
+const LIGHT_Y: float = -168.0  ## above the numeral centre
+const LIGHT_HOUSING: float = 7.0
+const BEAM_PAD: float = 40.0
+const LIGHT_BREATH_HZ: float = 2.0
+const RULE_W: float = 440.0
+const RULE_H: float = 3.0
+const RULE_Y: float = 126.0  ## below the numeral centre
+const RULE_FILL_S: float = 0.3
+const CAPTION_DY: float = 18.0
+const CD_POOL_RX: float = 430.0
+const CD_POOL_RY: float = 190.0
+const CD_POOL_ALPHA: float = 0.11
+const CD_POOL_STEPS: int = 9
+const GO_BURST_S: float = 0.6
+const GO_RING_MIN: float = 80.0
+const GO_RING_MAX: float = 380.0
 
 const LB_ROWS: int = 4
 const LB_ROW_H: float = 32.0
@@ -75,6 +98,12 @@ const NITRO_R: float = 24.0
 const NITRO_RING_PX: float = 6.0
 const NITRO_GAP: float = 14.0  ## between the speed plate and the nitro disc
 const GAUGE_GAP: float = 12.0  ## between a gauge and the thumb zones under it
+## Shift lamps around the top of the tach ring, lit as the revs climb: the car's own redline tell.
+const SHIFT_LIGHTS: int = 5
+const SHIFT_R: float = 3.5
+const SHIFT_SPREAD_DEG: float = 44.0
+const SHIFT_INSET: float = 7.0
+const GEAR_FLASH_DECAY: float = 4.5  ## per second: a gear change lights the box for about a fifth of a second
 
 const TOP_SCRIM_PX: float = 300.0  ## height of the dark gradient behind the top HUD clusters
 const TOP_SCRIM_ALPHA: float = 0.6
@@ -119,6 +148,15 @@ var _sample_t: float = 0.0
 var _last_progress: float = 0.0
 var _wrong_t: float = 0.0
 var _countdown_tw: Tween = null
+var _cd_active: bool = false  ## a countdown is on screen (from its first tick to the end of the GO fade)
+var _cd_total: int = 3  ## seconds of the countdown, from its first tick
+var _cd_step: int = 0  ## lamps lit: one per elapsed second
+var _cd_t: float = 0.0  ## time since the last tick: lamp breathing and the rule fill
+var _go_t: float = -1.0  ## time since GO, -1 before it: drives the burst and the fade
+var _intro: bool = false  ## countdown running: the race HUD keeps out of its way
+var _gear_flash: float = 0.0  ## 1 at a gear change, decays: the gear box flashes red
+var _pos_flash: float = 0.0  ## 1 when the place changed, decays: a blade beside the position in GO (gained) or DANGER (lost)
+var _pos_flash_col: Color = MSTheme.GO
 var _ints: Dictionary = {}  ## last integer behind each readout; strings are built only when it changes
 var _bank_tw: Tween = null
 var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
@@ -149,6 +187,8 @@ var _gear_label: HudText
 var _north: HudText
 var _nitro_label: HudText
 var _countdown: HudText
+var _cd_caption: HudText  ## tracked caption under the countdown rule: GET READY
+var _cd_texts: Array[HudText] = []  ## the countdown's own texts, in paint order: the only texts drawn during the intro
 var _drift_cap: HudText  ## "DRIFT" caption on the left of the drift score
 var _drift_label: HudText  ## drift score, Anton slant
 var _bank_label: HudText
@@ -243,9 +283,14 @@ func _build_texts() -> void:
 	_finish_label = _text("display", FINISH_PX, MSTheme.PEARL, I18n.t("hud.finished"))
 	_countdown = _text("display", COUNTDOWN_PX, MSTheme.PEARL, "")
 	_countdown.scale = COUNTDOWN_BASE
-	for t: HudText in [_nitro_label, _drift_cap, _drift_label, _bank_label, _wrong_label, _finish_label, _mode_label, _out_label, _elim_label, _countdown]:
+	_cd_caption = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.get_ready"))
+	for t: HudText in [_nitro_label, _drift_cap, _drift_label, _bank_label, _wrong_label, _finish_label, _mode_label, _out_label, _elim_label, _countdown, _cd_caption]:
 		t.visible = false  # the nitro caption stays hidden: the bolt in the gauge says it
 	HudText.sort_for_batching(_texts)
+	_cd_texts.clear()
+	_cd_texts.append(_cd_caption)
+	_cd_texts.append(_countdown)
+	HudText.sort_for_batching(_cd_texts)
 
 
 ## Keeps the HUD clear of notches and rounded corners. Zero insets on desktop.
@@ -318,6 +363,14 @@ static func _thumb_top_local(vp: Vector2, touch: bool) -> float:
 func _paint(c: Control) -> void:
 	var sz: Vector2 = c.size
 	var pad: float = float(MSTheme.GRID_PX)
+	_layout_countdown(sz)
+	if _intro:  # the countdown owns the screen: no gauges, no plates, no popups under it
+		var tr0: HudTris = _tris
+		var f0: int = tr0.flushes
+		_paint_countdown(sz, tr0)
+		tr0.flush(c)
+		_paint_draws = tr0.flushes - f0 + HudText.paint(c, _cd_texts)
+		return
 
 	# Top left: big position, then the standings card around the player.
 	_pos_total.pos = Vector2(_pos_num.width() + pad * 0.5, _pos_num.height() - _pos_total.height() - pad)
@@ -386,14 +439,15 @@ func _paint(c: Control) -> void:
 			t.pos = Vector2((sz.x - t.width()) * 0.5, cy)
 			popups.append({"rect": Rect2(t.pos.x - POPUP_PAD_X, t.pos.y, t.width() + POPUP_PAD_X * 2.0, t.height()), "edge": edge, "alpha": t.modulate.a})
 		cy += t.height() + pad * 2.0
-	_countdown.pos = (sz - Vector2(_countdown.width(), _countdown.height())) * 0.5
-	_countdown.pivot = sz * 0.5
 
 	# Pass 1: plates and rects, then pass 2: lines, all in one triangle array (one draw), in the order they overlap.
 	var tr: HudTris = _tris
 	var flushes0: int = tr.flushes
 	_paint_scrim(c, tr)
 	_paint_chamfer(tr, tl_plate, HUD_PLATE)
+	tr.rect(Rect2(tl_plate.position.x, tl_plate.position.y, tl_plate.size.x * 0.55, 3.0), MSTheme.RED)  # racing header over the position cluster
+	if _pos_flash > 0.0:  # the place changed: a blade beside it, green when gained, red when lost
+		tr.rect(Rect2(-PLATE_PAD + 5.0, 2.0, 3.0, _pos_num.height() - 4.0), MSTheme.tint(_pos_flash_col, _pos_flash))
 	_paint_chamfer(tr, track_plate, HUD_PLATE)
 	_paint_chamfer(tr, tr_plate, HUD_PLATE)
 	tr.rect(Rect2(tr_plate.position.x, tr_plate.position.y + float(MSTheme.CHAMFER_PX), EDGE_PX, tr_plate.size.y - float(MSTheme.CHAMFER_PX) * 2.0), MSTheme.RED)  # racing-red edge, as on the player's standings row
@@ -414,13 +468,19 @@ func _paint(c: Control) -> void:
 		tr.rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.RED)
 	for f: float in STRIP_CHECKS:
 		tr.rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 3.0, 2.0, STRIP_H + 6.0), STRIP_TICK_COL)
+	# Checkered cap on the strip's finish end: the line the lap runs to.
+	for i: int in 3:
+		for j: int in 2:
+			if (i + j) % 2 == 0:
+				tr.rect(Rect2(strip.end.x - 4.5 + float(i) * 3.0, STRIP_Y - 1.0 + float(j) * 3.0, 3.0, 3.0), MSTheme.tint(MSTheme.PEARL, 0.7))
 	for r: ArcadeCar in _rivals:
 		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
 		tr.rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
 			MSTheme.tint(MSTheme.PEARL, 0.6))
 	tr.circle(tc, TACH_PLATE_R, HUD_PLATE)
-	_paint_chamfer(tr, gear_box, MSTheme.GRAPHITE_2)
-	tr.rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED)
+	_paint_shift_lights(tr, tc)
+	_paint_chamfer(tr, gear_box, MSTheme.GRAPHITE_2.lerp(MSTheme.RED, 0.35 * _gear_flash))
+	tr.rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED.lerp(MSTheme.PEARL, _gear_flash))
 	_minimap.paint_rects(tr, mm_c)
 	_nitro.paint_rects(tr, nc)
 	_speedo.paint_lines(tr, tc)
@@ -431,9 +491,117 @@ func _paint(c: Control) -> void:
 	_minimap.paint_dots(c, mm_c)
 	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.PEARL)
 	_minimap.paint_arrow(tr, mm_c)
+	_paint_countdown(sz, tr)  # the GO burst over the HUD while it fades
 	tr.flush(c)
 	# Pass 4: text, outlines first.
 	_paint_draws = tr.flushes - flushes0 + 1 + HudText.paint(c, _texts)
+
+
+## Places the countdown's pieces in frame space for a numeral of num_size: the numeral box centred, the lamp row,
+## the rule and the caption's top. Painting and the layout test read the same numbers.
+static func countdown_layout(sz: Vector2, num_size: Vector2) -> Dictionary:
+	var centre: Vector2 = sz * 0.5
+	var span: float = float(COUNT_LIGHTS - 1) * LIGHT_GAP * 0.5 + LIGHT_R + BEAM_PAD
+	var beam_y: float = centre.y + LIGHT_Y
+	var rule := Rect2(centre.x - RULE_W * 0.5, centre.y + RULE_Y, RULE_W, RULE_H)
+	return {
+		"centre": centre,
+		"num_pos": (sz - num_size) * 0.5,
+		"beam": Rect2(centre.x - span, beam_y - 1.0, span * 2.0, 2.0),
+		"rule": rule,
+		"caption_y": rule.end.y + CAPTION_DY,
+	}
+
+
+## Places the countdown numeral and its caption. The numeral is centred on the frame and scaled about that centre.
+func _layout_countdown(sz: Vector2) -> void:
+	var lay: Dictionary = countdown_layout(sz, Vector2(_countdown.width(), _countdown.height()))
+	_countdown.pos = lay["num_pos"]
+	_countdown.pivot = sz * 0.5
+	_cd_caption.pos = Vector2((sz.x - _cd_caption.width()) * 0.5, lay["caption_y"])
+
+
+## Fill of the countdown rule, 0..1: a third per second, growing over RULE_FILL_S after each tick, full at GO.
+func _rule_fill() -> float:
+	if _go_t >= 0.0:
+		return 1.0
+	if _cd_total <= 0:
+		return 0.0
+	var grow: float = clampf(_cd_t / RULE_FILL_S, 0.0, 1.0)
+	return clampf((float(maxi(_cd_step - 1, 0)) + grow) / float(_cd_total), 0.0, 1.0)
+
+
+## The countdown as a start gantry: a soft dark pool (no panel edge), COUNT_LIGHTS lamps that fill one per second,
+## a rule that fills with them, and at GO a green burst (ring plus two speed sweeps) while the whole thing fades.
+## Every shape joins the HUD's one triangle array, so the moment costs no extra draw call.
+func _paint_countdown(sz: Vector2, tr: HudTris) -> void:
+	if not _cd_active:
+		return
+	var a: float = _countdown.modulate.a
+	if a <= 0.001:
+		return
+	var centre: Vector2 = sz * 0.5
+	var go: bool = _go_t >= 0.0
+	var go_u: float = clampf(_go_t / GO_BURST_S, 0.0, 1.0) if go else 0.0
+	var burst: float = 1.0 - pow(1.0 - go_u, 3.0)
+	var accent: Color = MSTheme.GO if go else MSTheme.RED
+	var lay: Dictionary = countdown_layout(sz, Vector2(_countdown.width(), _countdown.height()))
+	for i: int in CD_POOL_STEPS:
+		var t: float = float(i) / float(CD_POOL_STEPS - 1)
+		tr.ellipse(centre, Vector2(lerpf(CD_POOL_RX, CD_POOL_RX * 0.32, t), lerpf(CD_POOL_RY, CD_POOL_RY * 0.32, t)),
+			Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a), 48)
+	var beam: Rect2 = lay["beam"]
+	var beam_y: float = beam.position.y + beam.size.y * 0.5
+	tr.rect(beam, MSTheme.tint(MSTheme.TITANIUM, 0.22 * a))
+	for i: int in COUNT_LIGHTS:
+		var p := Vector2(centre.x + (float(i) - float(COUNT_LIGHTS - 1) * 0.5) * LIGHT_GAP, beam_y)
+		tr.circle(p, LIGHT_R + LIGHT_HOUSING, Color(0.016, 0.02, 0.025, 0.94 * a))
+		tr.multiline(SpeedGauge.ring_segments(p, LIGHT_R + LIGHT_HOUSING, 0.0, TAU, 40), MSTheme.tint(MSTheme.TITANIUM, 0.38 * a), 1.5, true)
+		if go or i < _cd_step:
+			var breathe: float = 0.72 + 0.28 * sin(_cd_t * TAU * LIGHT_BREATH_HZ + float(i) * 0.6)
+			tr.circle(p, LIGHT_R + 12.0, Color(accent.r, accent.g, accent.b, 0.10 * a * breathe))
+			tr.circle(p, LIGHT_R, Color(accent.r, accent.g, accent.b, 0.95 * a * breathe))
+			tr.circle(p, LIGHT_R * 0.5, Color(1.0, 0.95, 0.9, 0.55 * a * breathe))
+	var fill: float = _rule_fill()
+	var rule: Rect2 = lay["rule"]
+	var rule_x: float = rule.position.x
+	var rule_y: float = rule.position.y
+	tr.rect(Rect2(rule_x, rule_y, RULE_W, 1.5), MSTheme.tint(MSTheme.TITANIUM, 0.28 * a))
+	tr.rect(Rect2(rule_x, rule_y, RULE_W * fill, RULE_H), Color(accent.r, accent.g, accent.b, 0.92 * a))
+	tr.rect(Rect2(rule_x + RULE_W * fill - 2.5, rule_y - 3.5, 5.0, RULE_H + 7.0), Color(accent.r, accent.g, accent.b, a))
+	if go and go_u < 1.0:
+		var rad: float = lerpf(GO_RING_MIN, GO_RING_MAX, burst)
+		var fade: float = 1.0 - go_u
+		tr.multiline(SpeedGauge.ring_segments(centre, rad, 0.0, TAU, 72), Color(MSTheme.GO.r, MSTheme.GO.g, MSTheme.GO.b, 0.75 * fade), 2.5, true)
+		tr.multiline(SpeedGauge.ring_segments(centre, rad * 0.7, 0.0, TAU, 64), Color(MSTheme.PEARL.r, MSTheme.PEARL.g, MSTheme.PEARL.b, 0.35 * fade), 1.5, true)
+		var reach: float = lerpf(140.0, sz.x * 0.5, burst)
+		var sweep := Color(MSTheme.GO.r, MSTheme.GO.g, MSTheme.GO.b, 0.55 * fade)
+		tr.rect(Rect2(centre.x - reach, centre.y - 6.0, reach - 60.0, 2.0), sweep)
+		tr.rect(Rect2(centre.x + 60.0, centre.y - 6.0, reach - 60.0, 2.0), sweep)
+
+
+## Shift lamps on the top of the tach ring: lit as the revs climb, all blinking past the redline.
+func _paint_shift_lights(tr: HudTris, tc: Vector2) -> void:
+	if _car == null:
+		return
+	var lit: int = shift_lit(_car.rpm_norm)
+	var blink: float = 1.0
+	if _car.rpm_norm >= _speedo.redline_norm:
+		blink = 0.55 + 0.45 * absf(sin(_pulse_t * TAU * 4.0))
+	for i: int in SHIFT_LIGHTS:
+		var deg: float = -90.0 + (float(i) - float(SHIFT_LIGHTS - 1) * 0.5) * (SHIFT_SPREAD_DEG / float(SHIFT_LIGHTS - 1))
+		var p: Vector2 = tc + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * (TACH_PLATE_R - SHIFT_INSET)
+		tr.circle(p, SHIFT_R + 2.5, Color(0.03, 0.035, 0.043, 0.85))
+		if i < lit:
+			tr.circle(p, SHIFT_R + 3.5, Color(MSTheme.RED.r, MSTheme.RED.g, MSTheme.RED.b, 0.16 * blink))
+			tr.circle(p, SHIFT_R, Color(MSTheme.RED.r, MSTheme.RED.g, MSTheme.RED.b, 0.95 * blink))
+		else:
+			tr.circle(p, SHIFT_R, Color(0.12, 0.13, 0.15, 0.9))
+
+
+## Lamps lit for a given rev share: every lamp past a fifth lights one more, the first lit by a third.
+static func shift_lit(rpm: float) -> int:
+	return clampi(floori(clampf(rpm, 0.0, 1.0) * float(SHIFT_LIGHTS) + 0.35), 0, SHIFT_LIGHTS)
 
 
 ## Dark gradient under the top clusters, as stacked rects. The top edge is the screen edge, not the safe frame.
@@ -470,6 +638,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	_sample_t = 0.0
 	_wrong_t = 0.0
 	_last_progress = 0.0
+	_reset_countdown()
 	if car != null:
 		_connect(car.drift_started, _on_drift_started)
 		_connect(car.drift_ended, _on_drift_ended)
@@ -607,6 +776,9 @@ func _points_from(v: Variant) -> PackedVector2Array:
 func _process(delta: float) -> void:
 	if _frame != null:
 		_frame.queue_redraw()  # timers and the rpm arc change every frame, so one redraw per frame is the floor
+	_tick_countdown_fx(delta)
+	_gear_flash = maxf(_gear_flash - delta * GEAR_FLASH_DECAY, 0.0)
+	_pos_flash = maxf(_pos_flash - delta * 2.0, 0.0)
 	if _car == null:
 		return
 	_pulse_t += delta
@@ -637,9 +809,12 @@ func _refresh_speed() -> void:
 	var kmh: int = maxi(roundi(_car.speed_kmh), 0)
 	if _int_changed("speed", kmh):
 		_set_text("speed", _speed_label, str(kmh))
+	# At the redline the speed reads red, like the shift lamps above it.
+	_speed_label.color = MSTheme.RED if _car.rpm_norm >= _speedo.redline_norm else MSTheme.PEARL
 	var gkey: int = _car.gear if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
 	if _int_changed("gear", gkey):
 		_set_text("gear", _gear_label, _gear_text())
+		_gear_flash = 1.0  # the box flashes red on a shift
 	_speedo.set_rpm(_car.rpm_norm)
 
 
@@ -711,8 +886,14 @@ static func fmt_delta(d: float) -> String:
 
 func _refresh_position() -> void:
 	var pos: int = _online_place() if not _online_rows.is_empty() else _race.get_position(_car)
+	var had: bool = _ints.has("position")
+	var old: int = int(_ints.get("position", pos))
 	if _int_changed("position", pos):
 		_set_text("position", _pos_num, str(pos))
+		_pos_num.color = MSTheme.GOLD if pos == 1 else MSTheme.PEARL  # leading reads gold, the rest pearl
+		if had and pos != old:
+			_pos_flash = 1.0
+			_pos_flash_col = MSTheme.GO if pos < old else MSTheme.DANGER
 
 
 ## Place of the player in the online order (the race only knows the local car online).
@@ -884,6 +1065,12 @@ func _on_drift_ended(score: float) -> void:
 
 func _on_countdown_tick(seconds_left: int) -> void:
 	var go: bool = seconds_left <= 0
+	if not _cd_active:
+		_cd_active = true
+		_cd_total = maxi(seconds_left, 1)
+	_cd_t = 0.0
+	_cd_step = 0 if go else clampi(_cd_total - seconds_left + 1, 1, _cd_total)
+	_intro = not go  # the race HUD stays out of the countdown's way, and is back the moment it goes
 	var text: String = I18n.t("hud.go") if go else str(seconds_left)
 	# GO in green, the last second in racing red, the lights before it in pearl.
 	var col: Color = MSTheme.GO if go else (MSTheme.RED if seconds_left == 1 else MSTheme.PEARL)
@@ -893,25 +1080,61 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	_countdown.visible = true
 	_shown["countdown_visible"] = true
 	_countdown.modulate.a = 1.0
-	_countdown.scale = COUNTDOWN_BASE * COUNTDOWN_PUNCH
+	_cd_caption.set_text(I18n.t("hud.get_ready"))
+	_cd_caption.visible = not go
+	if go:
+		_go_t = 0.0
+	_countdown.scale = COUNTDOWN_BASE * (COUNTDOWN_PUNCH_GO if go else COUNTDOWN_PUNCH)
 	if _countdown_tw != null and _countdown_tw.is_valid():
 		_countdown_tw.kill()
 	_countdown_tw = create_tween()
 	_countdown_tw.tween_property(_countdown, "scale", COUNTDOWN_BASE, COUNTDOWN_PUNCH_S) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if go:
-		_countdown_tw.tween_interval(COUNTDOWN_HOLD_S)
-		_countdown_tw.tween_property(_countdown, "modulate:a", 0.0, COUNTDOWN_FADE_S)
-		_countdown_tw.tween_callback(_hide_countdown)
+
+
+## Advances the countdown's clocks: lamp breathing, the GO burst, and the fade that follows it. The fade is driven
+## here rather than by a tween so lights, rule and numeral share one alpha.
+func _tick_countdown_fx(delta: float) -> void:
+	if not _cd_active:
+		return
+	_cd_t += delta
+	if _go_t < 0.0:
+		return
+	_go_t += delta
+	_countdown.modulate.a = clampf(1.0 - (_go_t - COUNTDOWN_HOLD_S) / COUNTDOWN_FADE_S, 0.0, 1.0)
+	if _go_t >= COUNTDOWN_HOLD_S + COUNTDOWN_FADE_S:
+		_cd_active = false
+		_hide_countdown()
 
 
 func _hide_countdown() -> void:
-	_countdown.visible = false
+	if _countdown != null:
+		_countdown.visible = false
+	if _cd_caption != null:
+		_cd_caption.visible = false
 	_shown["countdown_visible"] = false
+
+
+## A fresh binding (the first race, a retry) starts the countdown from nothing: no lamps, no GO burst.
+func _reset_countdown() -> void:
+	if _countdown_tw != null and _countdown_tw.is_valid():
+		_countdown_tw.kill()
+	_cd_active = false
+	_cd_total = 3
+	_cd_step = 0
+	_cd_t = 0.0
+	_go_t = -1.0
+	_intro = false
+	_gear_flash = 0.0
+	if _countdown != null:
+		_countdown.scale = COUNTDOWN_BASE
+		_countdown.modulate.a = 1.0
+	_hide_countdown()
 
 
 func _on_race_started() -> void:
 	_shown["race_started"] = true
+	_intro = false  # safety: the HUD comes back even if GO's tick never arrived
 
 
 func _on_position_changed(_car_changed: ArcadeCar, _pos: int) -> void:

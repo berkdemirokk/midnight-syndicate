@@ -71,6 +71,11 @@ const STAT_ICONS: Dictionary = {"speed": "speed", "accel": "accel", "handling": 
 const PAGE_ICONS: Dictionary = {"paint": "brush", "rims": "rim", "upgrades": "upgrade"}
 const CLASS_LETTER: Dictionary = {"street": "S", "classic": "C", "hatch": "H", "muscle": "M", "gt": "GT", "sport": "SP", "super": "SS", "hyper": "HY"}
 const MSG_FADE_S: float = 0.4
+## Selection entrance (play_select_entrance): the maker block fades in, the class letter pops, the stat bars sweep up.
+const SELECT_FADE_S: float = 0.3
+const SELECT_BAR_S: float = 0.4
+const SELECT_BAR_STAGGER: float = 0.05
+const SELECT_POP_S: float = 0.34
 
 const SETTINGS_SCENE: String = "res://ui/menus/settings_menu.tscn"
 
@@ -106,11 +111,13 @@ var _rows: Dictionary = {}
 var _views: Dictionary = {}
 var _cards: Dictionary = {}  ## car id -> {button, state}
 var _strip_ids: Array[String] = []
+var _collection_count: Label = null  ## "owned / total" beside the collection caption (desktop)
 var _strip_row: HBoxContainer
 var _strip_scroll: ScrollContainer
 var _msg: Label
 var _msg_tw: Tween = null
 var _shake_tw: Tween = null
+var _select_tw: Tween = null  ## the selection entrance; a new pick restarts it
 var _hue_strip: GradientStrip
 var _value_strip: GradientStrip
 var _back_btn: Button
@@ -523,6 +530,16 @@ func _build_stats(box: Container) -> void:
 		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ghost.add_theme_stylebox_override("background", _track_box())
 		holder.add_child(ghost)
+		for f: float in [0.25, 0.5, 0.75]:  # quarter ticks: the bar reads as a scale, not a plain strip
+			var tick := ColorRect.new()
+			tick.color = MSTheme.tint(MSTheme.GRAPHITE, 0.9)
+			tick.anchor_left = f
+			tick.anchor_right = f
+			tick.anchor_top = 0.0
+			tick.anchor_bottom = 1.0
+			tick.offset_right = 1.0
+			tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			holder.add_child(tick)
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
 		bar.max_value = 1.0
@@ -551,7 +568,11 @@ func _build_strip(ins: Vector4) -> void:
 	var strip_h: float = _card_h() + (0.0 if MSTheme.phone else MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2)
 	_place(wrap, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - strip_h, -(ins.z + MARGIN_PX + MSTheme.px(panel_w() + PANEL_PAD_PX + PANEL_GAP_PX)), bottom)
 	if not MSTheme.phone:  # the phone strip gives the caption's row to the car
-		wrap.add_child(_section("garage.collection", MSTheme.px(17)))
+		var sec: HBoxContainer = _section("garage.collection", MSTheme.px(17))
+		_collection_count = MSTheme.make_label("", "digits", MSTheme.px(15), MSTheme.STEEL)
+		_collection_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sec.add_child(_collection_count)
+		wrap.add_child(sec)
 
 	var row := HBoxContainer.new()
 	row.name = "Carousel"
@@ -1060,6 +1081,10 @@ func _build_confirm() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
 	card.add_child(col)
+	var accent := ColorRect.new()  # racing-red rule: the modal reads as a purchase moment, not a plain panel
+	accent.color = MSTheme.RED
+	accent.custom_minimum_size = Vector2(0.0, 2.0)
+	col.add_child(accent)
 	col.add_child(_keyed_label("garage.confirm_title", "tracked", MSTheme.px(18), MSTheme.STEEL))
 	_confirm_item = MSTheme.make_label("", "display", MSTheme.px(44), MSTheme.PEARL)
 	col.add_child(_confirm_item)
@@ -1245,6 +1270,34 @@ func shake_buy(part: String) -> void:
 	_shake_tw.tween_property(buy, "rotation", 0.0, SHAKE_S * 0.25)
 
 
+## Selection entrance (garage.show_car): the maker block fades in, the class letter pops and the four stat bars
+## sweep up to their values one after the other. OFF reduced motion shows the final state at once.
+func play_select_entrance() -> void:
+	if _brand == null or not is_inside_tree():
+		return
+	if _select_tw != null and _select_tw.is_valid():
+		_select_tw.kill()
+	if Settings.reduced_motion == "off":
+		_brand.modulate.a = 1.0
+		_class_badge.scale = Vector2.ONE
+		return
+	_brand.modulate.a = 0.0
+	_class_badge.pivot_offset = _class_badge.size * 0.5
+	_class_badge.scale = Vector2(1.35, 1.35)
+	var targets: Dictionary = {}
+	for s: String in STATS:
+		targets[s] = (_bars[s] as ProgressBar).value
+		(_bars[s] as ProgressBar).value = 0.0
+	_select_tw = create_tween().set_parallel(true)
+	_select_tw.tween_property(_brand, "modulate:a", 1.0, SELECT_FADE_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_select_tw.tween_property(_class_badge, "scale", Vector2.ONE, SELECT_POP_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var i: int = 0
+	for s: String in STATS:
+		_select_tw.tween_property(_bars[s] as ProgressBar, "value", float(targets[s]), SELECT_BAR_S) \
+			.set_delay(SELECT_BAR_STAGGER * float(i)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		i += 1
+
+
 func set_active_page(page: String) -> void:
 	_show_page(page)
 
@@ -1410,6 +1463,12 @@ func _refresh_strip(state: Dictionary) -> void:
 		var tick: Control = c["tick"]
 		tick.visible = bool(status[2])
 		tick.call("set_colour", status[1] as Color)
+	if _collection_count != null:  # how much of the garage is the player's, at a glance
+		var owned: int = 0
+		for id: String in _strip_ids:
+			if GameState.has_car(id):
+				owned += 1
+		_collection_count.text = "%d / %d" % [owned, _strip_ids.size()]
 	_show_current_card.call_deferred()
 
 

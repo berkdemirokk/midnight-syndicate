@@ -247,7 +247,11 @@ func _contents_text(sku: String) -> String:
 ".join(parts)
 
 
+## One name for a car in every screen: the maker's brand and model ("Ardore Vampa"), else the spec's own
+## display name, else the id. Same rule as RecordsScreen.car_name.
 func _car_name(id: String) -> String:
+	if CarBrands.brand_id(id) != "":
+		return CarBrands.display_name(id)
 	var path: String = CarCatalog.spec_path(id)
 	if ResourceLoader.exists(path):
 		var spec: Resource = load(path)

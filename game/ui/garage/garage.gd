@@ -88,6 +88,7 @@ const SELECT_SCALE: float = 0.965  ## a new car starts this small and settles to
 const SELECT_SWEEP_YAW: float = 0.30  ## radians the camera sweeps in from when a car is picked
 const SELECT_SWEEP_PITCH: float = 2.5
 const SELECT_SWEEP_DIST: float = 1.08
+const SELECT_SPIN: float = 2.2  ## rad/s the turntable gets on a pick: it eases back to the idle spin, so the car arrives turning
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
 var _touches: Dictionary = {}
@@ -314,6 +315,8 @@ func show_car(id: String) -> void:
 	_fit_orbit()
 	_play_select_transition()
 	_refresh_hud()
+	if _hud != null:
+		_hud.play_select_entrance()
 
 
 ## Premium selection entrance: the new car settles in from a hair small while the camera sweeps
@@ -324,6 +327,7 @@ func _play_select_transition() -> void:
 	if _select_tw != null and _select_tw.is_valid():
 		_select_tw.kill()
 	car.scale = Vector3(SELECT_SCALE, SELECT_SCALE, SELECT_SCALE)
+	_turn_speed = SELECT_SPIN  # the stand kicks into a turn that eases back to idle: the pick reads as an arrival
 	_select_tw = create_tween()
 	_select_tw.tween_property(car, "scale", Vector3.ONE, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var p: Dictionary = orbit.preset_pose(_view)
