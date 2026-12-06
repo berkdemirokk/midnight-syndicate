@@ -1,0 +1,42 @@
+{
+ "family": "i4",
+ "source": "i4_871323.mp3",
+ "bands": {
+  "b1": {
+   "source_t": 5.76,
+   "source_fire_hz": 86.1,
+   "target_fire_hz": 50.0,
+   "pitch": 0.58
+  },
+  "b2": {
+   "source_t": 5.76,
+   "source_fire_hz": 86.1,
+   "target_fire_hz": 70.0,
+   "pitch": 0.813
+  },
+  "b3": {
+   "source_t": 0.19,
+   "source_fire_hz": 96.9,
+   "target_fire_hz": 96.0,
+   "pitch": 0.991
+  },
+  "b4": {
+   "source_t": 1.16,
+   "source_fire_hz": 129.2,
+   "target_fire_hz": 134.0,
+   "pitch": 1.037
+  },
+  "b5": {
+   "source_t": 1.67,
+   "source_fire_hz": 150.7,
+   "target_fire_hz": 184.0,
+   "pitch": 1.221
+  },
+  "b6": {
+   "source_t": 0.37,
+   "source_fire_hz": 236.9,
+   "target_fire_hz": 240.0,
+   "pitch": 1.013
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "family": "sc",
+ "source": "sc_755999.mp3",
+ "bands": {
+  "b1": {
+   "source_t": 1.67,
+   "source_fire_hz": 150.7,
+   "target_fire_hz": 150.0,
+   "pitch": 0.995
+  },
+  "b2": {
+   "source_t": 0.23,
+   "source_fire_hz": 226.1,
+   "target_fire_hz": 210.0,
+   "pitch": 0.929
+  },
+  "b3": {
+   "source_t": 1.76,
+   "source_fire_hz": 247.6,
+   "target_fire_hz": 288.0,
+   "pitch": 1.163
+  },
+  "b4": {
+   "source_t": 1.76,
+   "source_fire_hz": 247.6,
+   "target_fire_hz": 402.0,
+   "pitch": 1.623
+  },
+  "b5": {
+   "source_t": 1.76,
+   "source_fire_hz": 247.6,
+   "target_fire_hz": 552.0,
+   "pitch": 2.229
+  },
+  "b6": {
+   "source_t": 1.76,
+   "source_fire_hz": 247.6,
+   "target_fire_hz": 720.0,
+   "pitch": 2.908
+  }
+ }
+}
