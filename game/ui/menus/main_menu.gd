@@ -336,12 +336,17 @@ func _build_foreground() -> void:
 	_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fg)
 
-	# Top left: wordmark.
+	# Top left: wordmark, with the game's one-line identity under it.
 	var logo := Logotype.new(0.62 if not MSTheme.phone else 0.75, true)
 	logo.name = "Logo"
 	logo.position = Vector2(ex, ey - 8.0)
 	_fg.add_child(logo)
 	_intro_items.append(logo)
+	var rule := MSTheme.make_label(I18n.t("menu.rule_world"), "tracked", MSTheme.px(18), MSTheme.RED)
+	rule.name = "RuleWorld"
+	rule.position = Vector2(ex + 2.0, ey - 8.0 + logo.get_combined_minimum_size().y + MSTheme.px(4))
+	_fg.add_child(rule)
+	_intro_items.append(rule)
 
 	# Top right: profile strip (REP + next unlock, cash, stars). The panel sizes itself to the stats; a button fills it
 	# and opens the profile card.

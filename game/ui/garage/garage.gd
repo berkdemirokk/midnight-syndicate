@@ -82,6 +82,12 @@ var _fill: DirectionalLight3D
 var _env: Environment
 var _set: ShowroomSet
 var _hud: GarageHud
+var _select_tw: Tween = null  ## the selection entrance (scale settle); a new pick restarts it
+const SELECT_S: float = 0.42  ## seconds of the selection entrance
+const SELECT_SCALE: float = 0.965  ## a new car starts this small and settles to 1
+const SELECT_SWEEP_YAW: float = 0.30  ## radians the camera sweeps in from when a car is picked
+const SELECT_SWEEP_PITCH: float = 2.5
+const SELECT_SWEEP_DIST: float = 1.08
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
 var _touches: Dictionary = {}
@@ -306,8 +312,26 @@ func show_car(id: String) -> void:
 		car.free()
 	_spawn_car()
 	_fit_orbit()
-	go_view(_view)  # every car is framed in the current preset (a 5.4 m saloon pulls back, a 4 m hatch comes closer)
+	_play_select_transition()
 	_refresh_hud()
+
+
+## Premium selection entrance: the new car settles in from a hair small while the camera sweeps
+## in from just off the preset to it. The final pose is exactly the preset pose (tests read it).
+func _play_select_transition() -> void:
+	if car == null or not is_inside_tree():
+		return
+	if _select_tw != null and _select_tw.is_valid():
+		_select_tw.kill()
+	car.scale = Vector3(SELECT_SCALE, SELECT_SCALE, SELECT_SCALE)
+	_select_tw = create_tween()
+	_select_tw.tween_property(car, "scale", Vector3.ONE, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var p: Dictionary = orbit.preset_pose(_view)
+	if p.is_empty():
+		go_view(_view)
+		return
+	orbit.set_pose(float(p["yaw"]) - SELECT_SWEEP_YAW, float(p["pitch"]) + SELECT_SWEEP_PITCH, float(p["dist"]) * SELECT_SWEEP_DIST)
+	orbit.go_preset(_view)
 
 
 ## Buy the shown car when it is not owned, else select it. Returns true when something changed.

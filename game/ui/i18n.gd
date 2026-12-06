@@ -417,6 +417,7 @@ const DICT: Dictionary = {
 	"menu.next_unlock": {"tr": "SIRADAKİ KİLİT %s", "en": "NEXT UNLOCK %s", "es": "PRÓXIMO DESBLOQUEO %s", "ca": "PROPER DESBLOQUEIG %s"},
 	"menu.all_unlocked": {"tr": "TÜM ARAÇLAR AÇIK", "en": "ALL CARS UNLOCKED", "es": "TODOS LOS COCHES DESBLOQUEADOS", "ca": "TOTS ELS COTXES DESBLOQUEJATS"},
 	"menu.drag_hint": {"tr": "DÖNDÜRMEK İÇİN SÜRÜKLE", "en": "DRAG TO ROTATE", "es": "ARRASTRA PARA GIRAR", "ca": "ARROSSEGA PER GIRAR"},
+	"menu.rule_world": {"tr": "DÜNYAYA HÜKMET", "en": "RULE THE WORLD", "es": "DOMINA EL MUNDO", "ca": "DOMINA EL MÓN"},
 	"menu.profile": {"tr": "PROFİL", "en": "PROFILE", "es": "PERFIL", "ca": "PERFIL"},
 	"menu.close": {"tr": "KAPAT", "en": "CLOSE", "es": "CERRAR", "ca": "TANCAR"},
 	"menu.cars_owned": {"tr": "ARAÇLAR", "en": "CARS OWNED", "es": "COCHES EN PROPIEDAD", "ca": "COTXES EN PROPIETAT"},
