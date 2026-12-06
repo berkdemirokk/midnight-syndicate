@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3fowuy6ghd40"
-path="res://.godot/imported/ardore_emblem.svg-f3123d64df06bb53db9ba503b58d879c.ctex"
+uid="uid://c2hwnkidfe64y"
+path="res://.godot/imported/nightforge_wordmark.svg-cd302c9bec069e202f7ea0da2100776f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/ardore_emblem.svg"
-dest_files=["res://.godot/imported/ardore_emblem.svg-f3123d64df06bb53db9ba503b58d879c.ctex"]
+source_file="res://assets/branding/brands/nightforge_wordmark.svg"
+dest_files=["res://.godot/imported/nightforge_wordmark.svg-cd302c9bec069e202f7ea0da2100776f.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc2n1b5bf6t56"
-path="res://.godot/imported/vossberg_wordmark.svg-4eecd2b5201b50e849bcadae8b3a2ad0.ctex"
+uid="uid://cxxp7ysx67dek"
+path="res://.godot/imported/blackridge_wordmark.svg-34ce705cd34932bee7d3c4db2ab25e71.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/vossberg_wordmark.svg"
-dest_files=["res://.godot/imported/vossberg_wordmark.svg-4eecd2b5201b50e849bcadae8b3a2ad0.ctex"]
+source_file="res://assets/branding/brands/blackridge_wordmark.svg"
+dest_files=["res://.godot/imported/blackridge_wordmark.svg-34ce705cd34932bee7d3c4db2ab25e71.ctex"]
 
 [params]
 

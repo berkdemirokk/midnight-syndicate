@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcefpnig6e5kq"
-path="res://.godot/imported/marigny_emblem.svg-f1306e3834ba985e5b8c07c4bc835525.ctex"
+uid="uid://c3msabhvakxyv"
+path="res://.godot/imported/aerovane_wordmark.svg-4b113d51b032c72539544ab8b4e6cf53.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/marigny_emblem.svg"
-dest_files=["res://.godot/imported/marigny_emblem.svg-f1306e3834ba985e5b8c07c4bc835525.ctex"]
+source_file="res://assets/branding/brands/aerovane_wordmark.svg"
+dest_files=["res://.godot/imported/aerovane_wordmark.svg-4b113d51b032c72539544ab8b4e6cf53.ctex"]
 
 [params]
 

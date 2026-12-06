@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bithgxhlymxh7"
-path="res://.godot/imported/ashcombe_wordmark.svg-9d56625fa76594b6157cba3a297177ca.ctex"
+uid="uid://be4k44a8002ca"
+path="res://.godot/imported/blackridge_emblem.svg-f56d7254b09504debda0c3d2b94bce6f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/ashcombe_wordmark.svg"
-dest_files=["res://.godot/imported/ashcombe_wordmark.svg-9d56625fa76594b6157cba3a297177ca.ctex"]
+source_file="res://assets/branding/brands/blackridge_emblem.svg"
+dest_files=["res://.godot/imported/blackridge_emblem.svg-f56d7254b09504debda0c3d2b94bce6f.ctex"]
 
 [params]
 

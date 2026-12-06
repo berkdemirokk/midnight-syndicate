@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6rwat6pa5a77"
-path="res://.godot/imported/lodos_wordmark.svg-c305d99d4073aa8665fcff00f28ff33a.ctex"
+uid="uid://clqx7yu10tq1m"
+path="res://.godot/imported/kairova_emblem.svg-34b8e4b137554c8d7ced8b097ecb4d64.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/lodos_wordmark.svg"
-dest_files=["res://.godot/imported/lodos_wordmark.svg-c305d99d4073aa8665fcff00f28ff33a.ctex"]
+source_file="res://assets/branding/brands/kairova_emblem.svg"
+dest_files=["res://.godot/imported/kairova_emblem.svg-34b8e4b137554c8d7ced8b097ecb4d64.ctex"]
 
 [params]
 

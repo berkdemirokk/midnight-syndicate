@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du3pmjn5au1kf"
-path="res://.godot/imported/shinryu_emblem.svg-6f04e0d40a3fd2addf936f53da8052fa.ctex"
+uid="uid://doitm0k5t4luj"
+path="res://.godot/imported/ravenholt_wordmark.svg-6849193245adc4f543f173128fb31572.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/shinryu_emblem.svg"
-dest_files=["res://.godot/imported/shinryu_emblem.svg-6f04e0d40a3fd2addf936f53da8052fa.ctex"]
+source_file="res://assets/branding/brands/ravenholt_wordmark.svg"
+dest_files=["res://.godot/imported/ravenholt_wordmark.svg-6849193245adc4f543f173128fb31572.ctex"]
 
 [params]
 

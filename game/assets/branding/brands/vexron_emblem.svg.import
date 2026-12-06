@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpk1y4144ubpm"
-path="res://.godot/imported/gallatin_wordmark.svg-266f30e923773daeb56bd6cff769cb5f.ctex"
+uid="uid://bst0r26dy3wxe"
+path="res://.godot/imported/vexron_emblem.svg-b8761d0aeffba121b66a91eaa8a005fa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/gallatin_wordmark.svg"
-dest_files=["res://.godot/imported/gallatin_wordmark.svg-266f30e923773daeb56bd6cff769cb5f.ctex"]
+source_file="res://assets/branding/brands/vexron_emblem.svg"
+dest_files=["res://.godot/imported/vexron_emblem.svg-b8761d0aeffba121b66a91eaa8a005fa.ctex"]
 
 [params]
 

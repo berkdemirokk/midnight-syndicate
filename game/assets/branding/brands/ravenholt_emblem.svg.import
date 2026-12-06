@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqoxmm24m2k54"
-path="res://.godot/imported/ardore_wordmark.svg-f4be5539db5ecb7ebae97b3e6fc4b761.ctex"
+uid="uid://bio6m42y5y8oq"
+path="res://.godot/imported/ravenholt_emblem.svg-3d3694a96d71ec7b84eadfe43abb1d84.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/ardore_wordmark.svg"
-dest_files=["res://.godot/imported/ardore_wordmark.svg-f4be5539db5ecb7ebae97b3e6fc4b761.ctex"]
+source_file="res://assets/branding/brands/ravenholt_emblem.svg"
+dest_files=["res://.godot/imported/ravenholt_emblem.svg-3d3694a96d71ec7b84eadfe43abb1d84.ctex"]
 
 [params]
 

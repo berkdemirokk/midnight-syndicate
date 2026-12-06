@@ -221,9 +221,146 @@ def emblem_lodos(b):
     return svg(d, body)
 
 
-EMBLEMS = {"ardore": emblem_ardore, "ashcombe": emblem_ashcombe, "gallatin": emblem_gallatin,
-           "shinryu": emblem_shinryu, "marigny": emblem_marigny, "vossberg": emblem_vossberg,
-           "lodos": emblem_lodos}
+# --- wave 10: the premium identity set (VEXRON ... NIGHTFORGE)
+def emblem_vexron(b):
+    # Angular shield with a chrome V chevron: aggressive hypercar geometry.
+    shield = "M256 30 L444 96 V250 C444 372 366 448 256 490 C146 448 68 372 68 250 V96 Z"
+    vee = "M140 150 L256 330 L372 150 L330 150 L256 270 L182 150 Z"
+    d = (CHROME + field("f", b["paint"], 1.35, .40) + GLOSS
+         + '<clipPath id="c"><path d="%s" %s/></clipPath>' % (shield, scaled(0, .9, 256, 260)))
+    body = ('<path d="%s" transform="translate(0 7)" fill="#000" opacity=".35"/>' % shield
+            + '<path d="%s" fill="url(#ch)"/>' % shield
+            + '<path d="%s" fill="url(#f)" %s/>' % (shield, scaled(0, .93, 256, 260))
+            + '<path d="%s" fill="none" stroke="url(#chd)" stroke-width="3" %s/>' % (shield, scaled(0, .86, 256, 260))
+            + '<g clip-path="url(#c)"><path d="M0 0H512V230C400 200 112 200 0 230Z" fill="url(#gl)"/></g>'
+            + '<path d="%s" transform="translate(0 6)" fill="#000" opacity=".3"/>' % vee
+            + '<path d="%s" fill="url(#ch)"/>' % vee
+            + '<path d="M150 398 H362" stroke="%s" stroke-width="6" stroke-linecap="round" opacity=".85"/>' % hexc(b["accent"]))
+    return svg(d, body)
+
+
+def emblem_blackridge(b):
+    # Round muscle badge: a dark ridge line over a red sun.
+    ring = "M256 26 A230 230 0 1 1 255.9 26 Z"
+    ridge = "M70 338 L166 206 L226 280 L306 168 L392 300 L442 338 Z"
+    d = (CHROME + field("f", b["paint"], 1.35, .45) + GLOSS
+         + '<clipPath id="c"><circle cx="256" cy="256" r="204"/></clipPath>')
+    body = ('<circle cx="256" cy="263" r="230" fill="#000" opacity=".35"/>'
+            + '<circle cx="256" cy="256" r="230" fill="url(#ch)"/>'
+            + '<circle cx="256" cy="256" r="206" fill="url(#f)"/>'
+            + '<g clip-path="url(#c)">'
+            + '<circle cx="330" cy="196" r="86" fill="%s"/>' % hexc(b["accent"])
+            + '<path d="%s" fill="#10141C"/>' % ridge
+            + '<path d="%s" fill="none" stroke="url(#chd)" stroke-width="4"/>' % ridge
+            + '<path d="M0 0H512V240C400 215 112 215 0 240Z" fill="url(#gl)"/></g>'
+            + '<circle cx="256" cy="256" r="206" fill="none" stroke="url(#chd)" stroke-width="3"/>'
+            + '<path d="M156 420 H356" stroke="url(#ch)" stroke-width="6" stroke-linecap="round"/>')
+    return svg(d, body)
+
+
+def emblem_aerovane(b):
+    # Winged vane in a roundel: the European exotic.
+    wing = ("M104 252 Q176 226 256 262 Q336 226 408 252 Q336 288 256 280 Q176 288 104 252 Z")
+    vane = "M256 118 L292 268 L256 244 L220 268 Z"
+    d = (CHROME + GOLD + field("f", b["paint"], 1.4, .45) + GLOSS
+         + '<clipPath id="c"><circle cx="256" cy="256" r="200"/></clipPath>')
+    body = ('<circle cx="256" cy="263" r="226" fill="#000" opacity=".35"/>'
+            + '<circle cx="256" cy="256" r="226" fill="url(#ch)"/>'
+            + '<circle cx="256" cy="256" r="202" fill="url(#f)"/>'
+            + '<g clip-path="url(#c)">'
+            + '<path d="%s" transform="translate(0 6)" fill="#000" opacity=".28"/>' % wing
+            + '<path d="%s" fill="url(#go)"/>' % wing
+            + '<path d="%s" transform="translate(0 5)" fill="#000" opacity=".28"/>' % vane
+            + '<path d="%s" fill="url(#ch)"/>' % vane
+            + '<path d="M0 0H512V240C400 215 112 215 0 240Z" fill="url(#gl)"/></g>'
+            + '<circle cx="256" cy="256" r="202" fill="none" stroke="url(#go)" stroke-width="3"/>')
+    return svg(d, body)
+
+
+def emblem_kairova(b):
+    # Hexagon with a katana blade and a red disc: Japanese-inspired performance.
+    hexa = "M256 34 L442 142 V370 L256 478 L70 370 V142 Z"
+    blade = "M120 396 L348 110 L380 136 L152 422 Z"
+    d = (CHROME + field("f", [0.92, 0.92, 0.90], 1.1, .55) + field("r", b["accent"], 1.35, .45) + GLOSS)
+    body = ('<path d="%s" transform="translate(0 7)" fill="#000" opacity=".35"/>' % hexa
+            + '<path d="%s" fill="url(#ch)"/>' % hexa
+            + '<path d="%s" fill="url(#f)" %s/>' % (hexa, scaled(0, .93, 256, 256))
+            + '<circle cx="256" cy="256" r="118" fill="url(#r)" opacity=".9"/>'
+            + '<path d="%s" transform="translate(0 6)" fill="#000" opacity=".3"/>' % blade
+            + '<path d="%s" fill="url(#ch)"/>' % blade
+            + '<path d="M96 420 L180 448 L196 414 L112 386 Z" fill="#15151A"/>'
+            + '<path d="M0 0H512V230C400 200 112 200 0 230Z" fill="url(#gl)"/>')
+    return svg(d, body)
+
+
+def emblem_ravenholt(b):
+    # Classic shield with a raven head: precision and luxury.
+    shield = "M256 28 L448 88 V252 C448 382 360 460 256 492 C152 460 64 382 64 252 V88 Z"
+    raven = ("M164 352 Q176 268 236 236 Q268 220 300 230 L344 206 L330 248 "
+             "Q352 292 314 330 Q284 356 240 356 Z")
+    beak = "M300 230 L344 206 L330 248 Z"
+    eye = '<circle cx="262" cy="262" r="10" fill="%s"/>' % hexc(b["accent"])
+    d = (CHROME + field("f", b["paint"], 1.35, .40) + GLOSS
+         + '<clipPath id="c"><path d="%s" %s/></clipPath>' % (shield, scaled(0, .9, 256, 260)))
+    body = ('<path d="%s" transform="translate(0 7)" fill="#000" opacity=".35"/>' % shield
+            + '<path d="%s" fill="url(#ch)"/>' % shield
+            + '<path d="%s" fill="url(#f)" %s/>' % (shield, scaled(0, .93, 256, 260))
+            + '<g clip-path="url(#c)">'
+            + '<path d="%s" transform="translate(0 5)" fill="#000" opacity=".3"/>' % raven
+            + '<path d="%s" fill="url(#chd)"/>' % raven
+            + '<path d="%s" fill="url(#ch)"/>' % beak
+            + eye
+            + '<path d="M0 0H512V230C400 200 112 200 0 230Z" fill="url(#gl)"/></g>'
+            + '<path d="M152 420 H360" stroke="url(#ch)" stroke-width="6" stroke-linecap="round"/>')
+    return svg(d, body)
+
+
+def emblem_voltrone(b):
+    # Electric roundel: a lightning bolt inside a ring.
+    bolt = "M286 84 L172 282 H248 L222 428 L344 216 H266 Z"
+    d = (CHROME + GOLD + field("f", b["paint"], 1.5, .35) + GLOSS
+         + '<clipPath id="c"><circle cx="256" cy="256" r="198"/></clipPath>')
+    body = ('<circle cx="256" cy="263" r="224" fill="#000" opacity=".35"/>'
+            + '<circle cx="256" cy="256" r="224" fill="url(#ch)"/>'
+            + '<circle cx="256" cy="256" r="200" fill="url(#f)"/>'
+            + '<g clip-path="url(#c)">'
+            + '<path d="%s" transform="translate(0 6)" fill="#000" opacity=".3"/>' % bolt
+            + '<path d="%s" fill="url(#go)"/>' % bolt
+            + '<path d="M0 0H512V240C400 215 112 215 0 240Z" fill="url(#gl)"/></g>'
+            + '<circle cx="256" cy="256" r="200" fill="none" stroke="url(#go)" stroke-width="3"/>')
+    return svg(d, body)
+
+
+def emblem_nightforge(b):
+    # Art-deco arch with an anvil and a forge flame: the heritage line.
+    arch = "M66 484 V236 A190 190 0 0 1 446 236 V484 Z"
+    inner = "M86 466 V236 A170 170 0 0 1 426 236 V466 Z"
+    flame = ("M256 190 C276 222 300 240 297 272 C295 296 279 312 256 316 C233 312 217 296 "
+             "215 272 C212 250 226 236 240 222 C240 236 248 244 256 246 C248 224 248 208 256 190 Z")
+    anvil = "M158 340 H354 L332 372 H180 Z"
+    stand = "M196 372 H316 L300 404 H212 Z"
+    d = (CHROME + GOLD + field("f", b["accent"], 1.35, .55) + GLOSS
+         + '<clipPath id="c"><path d="%s"/></clipPath>' % inner)
+    body = ('<path d="%s" transform="translate(0 7)" fill="#000" opacity=".35"/>' % arch
+            + '<path d="%s" fill="url(#go)"/>' % arch
+            + '<path d="M76 476 V236 A180 180 0 0 1 436 236 V476 Z" fill="#241B15"/>'
+            + '<path d="%s" fill="url(#f)"/>' % inner
+            + '<g clip-path="url(#c)">'
+            + '<path d="%s" transform="translate(0 4)" fill="#000" opacity=".3"/>' % flame
+            + '<path d="%s" fill="url(#go)"/>' % flame
+            + '<path d="%s" transform="translate(0 4)" fill="#000" opacity=".3"/>' % anvil
+            + '<path d="%s" fill="url(#ch)"/>' % anvil
+            + '<path d="%s" fill="url(#chd)"/>' % stand
+            + '<path d="M0 0H512V240C400 215 112 215 0 240Z" fill="url(#gl)"/>'
+            + '<rect x="60" y="438" width="392" height="46" fill="url(#go)"/>'
+            + '<rect x="60" y="452" width="392" height="5" fill="#241B15"/>'
+            + '<rect x="60" y="464" width="392" height="3" fill="#241B15"/></g>')
+    return svg(d, body)
+
+
+EMBLEMS = {"vexron": emblem_vexron, "blackridge": emblem_blackridge, "aerovane": emblem_aerovane,
+           "kairova": emblem_kairova, "ravenholt": emblem_ravenholt, "voltrone": emblem_voltrone,
+           "nightforge": emblem_nightforge}
 
 
 # ================================================================ WORDMARKS
@@ -400,8 +537,65 @@ def word_lodos(b):
     return pack(body, (-6, 0, total + 6, 130), pad=10, extra_defs=GOLDL)
 
 
-WORDS = {"ardore": word_ardore, "ashcombe": word_ashcombe, "gallatin": word_gallatin,
-         "shinryu": word_shinryu, "marigny": word_marigny, "vossberg": word_vossberg, "lodos": word_lodos}
+# --- wave 10 wordmarks: one typographic voice per maker
+def word_std(text, font_file, xs=1.0, track=80, skew=0.0, extra=""):
+    """Typeset text and wrap it with an optional decorative layer (extra may use {W} = text width)."""
+    f = Face(font_file)
+    ds, ex, w = typeset(f, text, xs=xs, skew=skew, track=track)
+    cap = f.cap * 1000 / f.upm
+    body = '<g fill="%s">%s%s</g>' % (LIGHT, "".join('<path d="%s"/>' % d for d in ds), "".join(ex))
+    body += extra.replace("{W}", fmt(w))
+    return pack(body, (0, -cap, w, 64), pad=18, extra_defs=GOLDL)
+
+
+def word_vexron(b):
+    # Wide, slanted, aggressive; a chrome chevron under the name.
+    return word_std("VEXRON", "Manrope-ExtraBold.ttf", xs=1.32, track=60, skew=0.12,
+                    extra='<path d="M-8 64 L{W} 64 L{W} 82 L-8 82 Z" fill="%s"/>'
+                          '<path d="M-8 64 L72 64 L52 82 L-28 82 Z" fill="url(#go)"/>' % hexc(b["accent"]))
+
+
+def word_blackridge(b):
+    # Heavy condensed American slab with a red rule.
+    return word_std("BLACKRIDGE", "Anton-Regular.ttf", xs=1.16, track=40,
+                    extra='<rect x="0" y="40" width="{W}" height="20" fill="%s"/>' % hexc(b["accent"]))
+
+
+def word_aerovane(b):
+    # Italian wide caps, gold slash beneath.
+    return word_std("AEROVANE", "Manrope-ExtraBold.ttf", xs=1.30, track=90,
+                    extra='<path d="M-8 68 L{W} 68 L{W} 88 L-30 88 Z" fill="url(#go)"/>')
+
+
+def word_kairova(b):
+    # Sharp modern caps with a red blade stroke.
+    return word_std("KAIROVA", "Manrope-ExtraBold.ttf", xs=1.22, track=120,
+                    extra='<path d="M-6 66 L{W} 66 L{W} 78 L-6 78 Z" fill="%s"/>' % hexc(b["accent"]))
+
+
+def word_ravenholt(b):
+    # British engraved capitals: light, very widely spaced, hairline.
+    return word_std("RAVENHOLT", "Manrope-Medium.ttf", xs=1.0, track=180,
+                    extra='<path d="M0 58 H{W}" stroke="%s" stroke-width="3"/>' % LIGHT)
+
+
+def word_voltrone(b):
+    # Electric modern caps with a bolt notch under the name.
+    return word_std("VOLTRONE", "Manrope-ExtraBold.ttf", xs=1.08, track=90,
+                    extra='<path d="M-6 66 H{W} V80 H-6 Z" fill="%s"/>'
+                          '<path d="M{W} 66 L{W} 80 L180 80 L150 66 Z" fill="url(#go)"/>' % hexc(b["accent"]))
+
+
+def word_nightforge(b):
+    # Art-deco heritage: condensed caps between two rules.
+    return word_std("NIGHTFORGE", "Anton-Regular.ttf", xs=1.04, track=70,
+                    extra='<rect x="0" y="44" width="{W}" height="4" fill="url(#go)"/>'
+                          '<rect x="0" y="58" width="{W}" height="8" fill="url(#go)"/>')
+
+
+WORDS = {"vexron": word_vexron, "blackridge": word_blackridge, "aerovane": word_aerovane,
+         "kairova": word_kairova, "ravenholt": word_ravenholt, "voltrone": word_voltrone,
+         "nightforge": word_nightforge}
 
 
 def main():

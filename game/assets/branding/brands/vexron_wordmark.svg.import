@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bi6uqkwjipuee"
-path="res://.godot/imported/ashcombe_emblem.svg-b72612c530990d2ca04b93902fcac887.ctex"
+uid="uid://dmc64lxj5nor6"
+path="res://.godot/imported/vexron_wordmark.svg-9661c193de56dce7bf819f26efa5d67e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/ashcombe_emblem.svg"
-dest_files=["res://.godot/imported/ashcombe_emblem.svg-b72612c530990d2ca04b93902fcac887.ctex"]
+source_file="res://assets/branding/brands/vexron_wordmark.svg"
+dest_files=["res://.godot/imported/vexron_wordmark.svg-9661c193de56dce7bf819f26efa5d67e.ctex"]
 
 [params]
 

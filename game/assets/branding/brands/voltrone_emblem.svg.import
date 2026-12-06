@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbr6bdn487eq8"
-path="res://.godot/imported/gallatin_emblem.svg-a6a5735d6ead76b525465a57c2ce739c.ctex"
+uid="uid://c78ibmyn5otqb"
+path="res://.godot/imported/voltrone_emblem.svg-64d0d0b337f8dc485d5ea407bc0a6981.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/gallatin_emblem.svg"
-dest_files=["res://.godot/imported/gallatin_emblem.svg-a6a5735d6ead76b525465a57c2ce739c.ctex"]
+source_file="res://assets/branding/brands/voltrone_emblem.svg"
+dest_files=["res://.godot/imported/voltrone_emblem.svg-64d0d0b337f8dc485d5ea407bc0a6981.ctex"]
 
 [params]
 

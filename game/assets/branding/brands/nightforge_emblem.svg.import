@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rg8bg62blfd5"
-path="res://.godot/imported/lodos_emblem.svg-6be8182d16cb67e5ca3a6a7d5270b357.ctex"
+uid="uid://c51vkufop8v2y"
+path="res://.godot/imported/nightforge_emblem.svg-c0029ef6b9d44fc975bdcb119fc1c8ce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/branding/brands/lodos_emblem.svg"
-dest_files=["res://.godot/imported/lodos_emblem.svg-6be8182d16cb67e5ca3a6a7d5270b357.ctex"]
+source_file="res://assets/branding/brands/nightforge_emblem.svg"
+dest_files=["res://.godot/imported/nightforge_emblem.svg-c0029ef6b9d44fc975bdcb119fc1c8ce.ctex"]
 
 [params]
 
