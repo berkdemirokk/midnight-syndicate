@@ -408,12 +408,10 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
 	if k >= HAPTIC_HIT_MIN:
 		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
-	# Differentiate wall vs rival impact by impulse strength
+	# Differentiate wall vs rival impact by impulse strength (only impact_punch, not extra trauma)
 	if k > 0.5:  ## heavy wall hit
-		trauma = minf(1.0, trauma + 0.3 * _motion_gain())
 		impact_punch = maxf(impact_punch, 4.0 * _motion_gain())
 	elif k > 0.15:  ## rival contact
-		trauma = minf(1.0, trauma + 0.12 * _motion_gain())
 		impact_punch = maxf(impact_punch, 1.8 * _motion_gain())
 
 
@@ -475,7 +473,12 @@ func _update_feel(delta: float) -> void:
 	
 	var roll_goal: float = 0.0
 	if mode == Mode.CHASE:
-		roll_goal = -yaw_norm * deg_to_rad(max_roll_deg) + lat_accel * deg_to_rad(1.5)  ## extra 1.5 deg from sustained G
+		var yaw_roll: float = -yaw_norm * deg_to_rad(max_roll_deg)
+		var g_roll: float = lat_accel * deg_to_rad(1.5)  ## extra 1.5 deg from sustained G
+		# Clamp combined roll to max_roll_deg
+		var combined: float = yaw_roll + g_roll
+		var max_rad: float = deg_to_rad(max_roll_deg)
+		roll_goal = clampf(combined, -max_rad, max_rad)
 	roll_rad = lerpf(roll_rad, roll_goal, 1.0 - exp(-delta / maxf(roll_smooth_s, MIN_DIV)))
 	
 	# Weight transfer: camera pitch follows longitudinal accel (nose dive on brake, squat on accel)
