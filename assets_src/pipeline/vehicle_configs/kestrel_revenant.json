@@ -47,7 +47,8 @@
     "Exhaust_Added": "drop",
     "Floor_Added": "trim",
     "chrome": "trim",
-    "Brake_Added": "drop"
+    "Brake_Added": "drop",
+    "Caliper_Added": "drop"
   },
   "nodes_lod2": {
     "blocker": "drop",
@@ -56,6 +57,7 @@
     "Exhaust_Added": "drop",
     "Floor_Added": "trim",
     "Brake_Added": "drop",
+    "Caliper_Added": "drop",
     "grill": "drop",
     "grill.001": "drop",
     "red_deco": "drop",
@@ -66,13 +68,13 @@
   "merge_vertices": true,
   "decimate": {
     "0": {
-      "glass": 0.7677,
+      "glass": 0.45,
       "interior": 0.5774,
       "trim": 0.3146,
-      "wheel_FL": 0.1423,
-      "wheel_FR": 0.1423,
-      "wheel_RL": 0.1423,
-      "wheel_RR": 0.1423
+      "wheel_FL": 0.45,
+      "wheel_FR": 0.45,
+      "wheel_RL": 0.45,
+      "wheel_RR": 0.45
     },
     "1": {
       "body": 0.2192,
@@ -98,6 +100,7 @@
     }
   },
   "add_brakes": {
-    "mid": true
+    "mid": true,
+    "detail": true
   }
 }
