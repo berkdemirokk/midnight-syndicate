@@ -15,7 +15,7 @@ const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alon
 const MIN_DIR_LEN_SQ: float = 0.000001  ## numeric guard for a near-zero blended direction
 const MIN_CAMERA_HEIGHT_M: float = 0.2  ## lowest camera height above the car origin under a ceiling
 const KICK_CLOCK_IDLE_S: float = 1000.0  ## starts the nitro kick clock far past its end
-const NITRO_PUNCH_S: float = 0.18  ## time constant of the nitro ignition FOV punch
+const NITRO_PUNCH_S: float = 0.25  ## time constant of the nitro ignition FOV punch (was 0.18)
 const LAUNCH_RISE_S: float = 0.07  ## launch push: fast time constant (the lunge builds in about a tenth of a second)
 const LAUNCH_FALL_S: float = 0.45  ## slow time constant (it settles in about two seconds)
 const MAX_HFOV_DEG: float = 125.0  ## horizontal FOV ceiling, whatever the aspect
@@ -77,11 +77,12 @@ const LANDING_DIP_S: float = 0.3
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 5.5
-@export var nitro_kick_rate: float = 9.0  ## 1/s
+@export var nitro_fov_kick: float = 7.0  ## increased from 5.5 for stronger nitro presence
+@export var nitro_kick_rate: float = 12.0  ## faster attack (was 9.0)
 @export var fov_rate: float = 3.0  ## 1/s
-@export var max_hfov_gain_deg: float = 20.0  ## horizontal FOV allowed above the rest lens (nitro and speed together)
-@export var nitro_punch_deg: float = 3.0  ## FOV spike on nitro ignition, gone in about half a second
+@export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
+@export var nitro_punch_deg: float = 5.0  ## increased from 3.0 for stronger ignition punch
+@export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Launch")
 @export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
 @export var launch_kick_back_m: float = 0.9  ## camera pushed back at GO, eased to 0, so the car seems to leap forward
@@ -115,6 +116,7 @@ var nitro_kick: float = 0.0  ## 0..1, eased nitro state that drives the FOV kick
 var kick_back_m: float = 0.0  ## current nitro push-back distance, eased to 0
 var look_side: float = 0.0  ## smoothed corner look: +1 shifts right, -1 shifts left
 var roll_rad: float = 0.0  ## smoothed roll; negative leans the camera left
+var pitch_rad: float = 0.0  ## smoothed pitch; negative = nose down (brake dive)
 var accel_n: float = 0.0  ## smoothed longitudinal acceleration, -1 braking .. +1 accelerating
 var bump_n: float = 0.0  ## smoothed 0..1 roughness of the ground under the wheels
 var landing_dip: float = 0.0  ## 0..1, decays after a landing
@@ -406,6 +408,13 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
 	if k >= HAPTIC_HIT_MIN:
 		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
+	# Differentiate wall vs rival impact by impulse strength
+	if k > 0.5:  ## heavy wall hit
+		trauma = minf(1.0, trauma + 0.3 * _motion_gain())
+		impact_punch = maxf(impact_punch, 4.0 * _motion_gain())
+	elif k > 0.15:  ## rival contact
+		trauma = minf(1.0, trauma + 0.12 * _motion_gain())
+		impact_punch = maxf(impact_punch, 1.8 * _motion_gain())
 
 
 ## GO: a short push (the camera drops back and the lens opens a few degrees, both eased out over about two seconds) so the launch has a moment.
@@ -454,10 +463,24 @@ func _update_feel(delta: float) -> void:
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
+	
+	# G-force lean: lateral acceleration adds sustained roll (beyond yaw-based roll)
+	var lat_accel: float = 0.0
+	if is_instance_valid(target):
+		var lat: Vector3 = target.linear_velocity - target.global_transform.basis.z * target.forward_speed
+		lat_accel = lat.length() / 12.0  ## ~1.0 at ~12 m/s^2 lateral
+		lat_accel = clampf(lat_accel, -1.0, 1.0)
+		# Sign: positive yaw turns left, lateral accel pushes right (negative roll)
+		lat_accel = -lat_accel * sign(yaw_norm) if abs(yaw_norm) > 0.01 else 0.0
+	
 	var roll_goal: float = 0.0
 	if mode == Mode.CHASE:
-		roll_goal = -yaw_norm * deg_to_rad(max_roll_deg)
+		roll_goal = -yaw_norm * deg_to_rad(max_roll_deg) + lat_accel * deg_to_rad(1.5)  ## extra 1.5 deg from sustained G
 	roll_rad = lerpf(roll_rad, roll_goal, 1.0 - exp(-delta / maxf(roll_smooth_s, MIN_DIV)))
+	
+	# Weight transfer: camera pitch follows longitudinal accel (nose dive on brake, squat on accel)
+	var pitch_goal: float = -accel_n * deg_to_rad(1.8)  ## 1.8 deg max pitch
+	pitch_rad = lerpf(pitch_rad, pitch_goal, 1.0 - exp(-delta / 0.15))  ## fast pitch response
 
 
 ## Velocity and suspension samples change on physics ticks. Sampling them on
@@ -488,10 +511,14 @@ func _sample_vehicle_motion(delta: float) -> void:
 
 
 func _apply_roll() -> void:
-	if absf(roll_rad) < MIN_DIV * MIN_DIV:
+	if absf(roll_rad) < MIN_DIV * MIN_DIV and absf(pitch_rad) < MIN_DIV * MIN_DIV:
 		return
 	var t: Transform3D = global_transform
-	t.basis = Basis(-t.basis.z, roll_rad) * t.basis
+	# Apply pitch first (around X axis), then roll (around Z axis)
+	if absf(pitch_rad) >= MIN_DIV * MIN_DIV:
+		t.basis = Basis(t.basis.x, pitch_rad) * t.basis
+	if absf(roll_rad) >= MIN_DIV * MIN_DIV:
+		t.basis = Basis(-t.basis.z, roll_rad) * t.basis
 	global_transform = t
 
 
@@ -592,8 +619,8 @@ func _update_lens(delta: float) -> void:
 	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
-	impact_punch *= exp(-delta / NITRO_PUNCH_S)
-	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
+	impact_punch *= exp(-delta / nitro_punch_time)
+	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.
