@@ -578,7 +578,7 @@ func _build_strip(ins: Vector4) -> void:
 	row.add_child(_car_next)
 
 
-## Class line of a car: the heritage cars (Lodos) read as 1930s classics, not as the tuner class they race in.
+## Class line of a car: the heritage cars (Nightforge) read as 1930s classics, not as the tuner class they race in.
 func _class_text(id: String, cls: String) -> String:
 	return GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(id) else "garage.class_" + cls)
 

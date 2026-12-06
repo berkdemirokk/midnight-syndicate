@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Regression: the career bot's drift_harbour session with the top-level Ardore Vampa (bosfor_yildirim, every part at level 5, the car
+## Regression: the career bot's drift_harbour session with the top-level Aerovane Valkyr (bosfor_yildirim, every part at level 5, the car
 ## of the late career) must run without a recovery. career_bot_cloud_s21.json logged stuck=2, tp=1 there: the handbrake pulse of the
 ## bot's first technique came on top of the AI's slide-rule brake (brake, handbrake and full throttle together), the car swung wide on
 ## the straight, hit the guard rail at 100+ km/h and stopped sideways at x500 z112. Deterministic at --fixed-fps 60.

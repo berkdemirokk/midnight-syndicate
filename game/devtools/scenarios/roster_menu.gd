@@ -1,6 +1,6 @@
 extends "res://devtools/capture_scenario.gd"
-## Roster variety and main menu proof: the garage on three look-alike hulls (Ardore Vampa, Shinryu Tenko R, Ardore
-## Rombo), a muscle car, a hatch and a saloon, the collection strip scrolled to its end (the classic section), and the
+## Roster variety and main menu proof: the garage on three look-alike hulls (Aerovane Valkyr, Kairova Katana, Aerovane
+## Velocity), a muscle car, a hatch and a saloon, the collection strip scrolled to its end (the classic section), and the
 ## main menu, each at 16:9 desktop (1920x1080) and phone (2556x1179). Temporary save with every car owned.
 
 const GARAGE: String = "res://ui/garage/garage.tscn"
