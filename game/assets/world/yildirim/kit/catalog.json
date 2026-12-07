@@ -3685,6 +3685,741 @@
      -6.505
     ]
    }
+  },
+  {
+   "id": "bld_ns_a1r",
+   "type": "bld_ns",
+   "variant": "a1r",
+   "file": "bld_ns_a1r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "belle_epoque",
+    "mansard",
+    "boutique",
+    "wrought_iron"
+   ],
+   "storeys": 6,
+   "width": 12.32,
+   "depth": 15.26,
+   "height": 26.84,
+   "tris": {
+    "LOD0": 6002,
+    "LOD1": 1196,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awn_Burgundy",
+    "M_Awn_Navy",
+    "M_Brass",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Door_Dark",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Black",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Mannequin",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Plaster_Limestone",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Cream",
+    "M_Roof_Bitumen",
+    "M_Roof_Zinc",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_a1r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_a1r_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.45,
+      4.21,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.45,
+      4.21,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      1.5,
+      5.4,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A1 six-storey Belle-Epoque cream stucco apartment, 4 m boutique windows, recessed entrance, wrought-iron balconies, dentil cornice, mansard attic",
+   "collider": {
+    "name": "bld_ns_a1r-colonly",
+    "type": "box",
+    "size": [
+     12.32,
+     26.84,
+     15.26
+    ],
+    "center": [
+     0.0,
+     13.42,
+     -6.53
+    ]
+   }
+  },
+  {
+   "id": "bld_ns_a2r",
+   "type": "bld_ns",
+   "variant": "a2r",
+   "file": "bld_ns_a2r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "belle_epoque",
+    "mansard",
+    "boutique",
+    "wrought_iron"
+   ],
+   "storeys": 5,
+   "width": 10.72,
+   "depth": 14.61,
+   "height": 22.54,
+   "tris": {
+    "LOD0": 5184,
+    "LOD1": 1070,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awn_Burgundy",
+    "M_Awn_Navy",
+    "M_Brass",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Door_Dark",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Black",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Mannequin",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Plaster_Limestone",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Sand",
+    "M_Roof_Bitumen",
+    "M_Roof_Zinc",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_a2r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_a2r_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.05,
+      4.11,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.05,
+      4.11,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      1.5,
+      5.2,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A2 five-storey sand stucco apartment, individual wrought-iron balconies, parfum and butik, mansard attic",
+   "collider": {
+    "name": "bld_ns_a2r-colonly",
+    "type": "box",
+    "size": [
+     10.72,
+     22.54,
+     14.61
+    ],
+    "center": [
+     0.0,
+     11.27,
+     -6.355
+    ]
+   }
+  },
+  {
+   "id": "bld_ns_a3r",
+   "type": "bld_ns",
+   "variant": "a3r",
+   "file": "bld_ns_a3r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "belle_epoque",
+    "mansard",
+    "boutique",
+    "wrought_iron"
+   ],
+   "storeys": 6,
+   "width": 13.92,
+   "depth": 14.99,
+   "height": 27.04,
+   "tris": {
+    "LOD0": 5696,
+    "LOD1": 1300,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awn_Burgundy",
+    "M_Brass",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Door_Dark",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Mannequin",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Plaster_Limestone",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Cream",
+    "M_Roof_Bitumen",
+    "M_Roof_Zinc",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_a3r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_a3r_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -4.25,
+      4.26,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      2.65,
+      4.26,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      0.7,
+      5.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A3 six-storey limestone apartment, four bays with angled bays on floors 1-3, atelier and butik, mansard attic",
+   "collider": {
+    "name": "bld_ns_a3r-colonly",
+    "type": "box",
+    "size": [
+     13.92,
+     27.04,
+     14.99
+    ],
+    "center": [
+     0.0,
+     13.52,
+     -6.665
+    ]
+   }
+  },
+  {
+   "id": "bld_ns_b1r",
+   "type": "bld_ns",
+   "variant": "b1r",
+   "file": "bld_ns_b1r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "art_deco",
+    "corner_block",
+    "chamfer",
+    "shops"
+   ],
+   "storeys": 7,
+   "width": 17.66,
+   "depth": 15.66,
+   "height": 31.5,
+   "tris": {
+    "LOD0": 8958,
+    "LOD1": 2607,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awn_Burgundy",
+    "M_Awn_Navy",
+    "M_Brass",
+    "M_Door_Dark",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Mannequin",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_Stone_Travertine",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_b1r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_b1r_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -5.475,
+      3.9,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      2.275,
+      3.9,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -2.9,
+      5.3,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B1 seven-storey Art Deco corner block with a chamfered corner, piers, window triples, stepped crown, shops on both streets",
+   "collider": {
+    "name": "bld_ns_b1r-colonly",
+    "type": "box",
+    "size": [
+     17.66,
+     31.5,
+     15.66
+    ],
+    "center": [
+     0.17,
+     15.75,
+     -7.33
+    ]
+   }
+  },
+  {
+   "id": "bld_ns_a4r",
+   "type": "bld_ns",
+   "variant": "a4r",
+   "file": "bld_ns_a4r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "belle_epoque",
+    "mansard",
+    "boutique",
+    "wrought_iron"
+   ],
+   "storeys": 5,
+   "width": 11.52,
+   "depth": 14.76,
+   "height": 23.14,
+   "tris": {
+    "LOD0": 5152,
+    "LOD1": 1030,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awn_Burgundy",
+    "M_Brass",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Door_Dark",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Black",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Mannequin",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Plaster_Greige",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Cream",
+    "M_Roof_Bitumen",
+    "M_Roof_Zinc",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_a4r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_a4r_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.25,
+      4.16,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.25,
+      4.16,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      1.5,
+      5.3,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A4 five-storey greige Belle-Epoque apartment, continuous wrought-iron balcony on the first floor, kuyum and parfum boutiques, mansard attic",
+   "collider": {
+    "name": "bld_ns_a4r-colonly",
+    "type": "box",
+    "size": [
+     11.52,
+     23.14,
+     14.76
+    ],
+    "center": [
+     0.0,
+     11.57,
+     -6.28
+    ]
+   }
+  },
+  {
+   "id": "bld_ns_b2r",
+   "type": "bld_ns",
+   "variant": "b2r",
+   "file": "bld_ns_b2r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "art_deco",
+    "corner_block",
+    "chamfer",
+    "shops"
+   ],
+   "storeys": 6,
+   "width": 15.26,
+   "depth": 14.66,
+   "height": 28.0,
+   "tris": {
+    "LOD0": 7140,
+    "LOD1": 2071,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Awn_Navy",
+    "M_Brass",
+    "M_Door_Dark",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Lamp_Interior",
+    "M_Lamp_Warm",
+    "M_Mannequin",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Sand",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_Stone_Travertine",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_b2r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_b2r_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -4.775,
+      3.85,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      1.975,
+      3.85,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -2.7,
+      5.2,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B2 six-storey Art Deco corner block, sand stucco with travertine piers, small chamfer, atelier and butik",
+   "collider": {
+    "name": "bld_ns_b2r-colonly",
+    "type": "box",
+    "size": [
+     15.26,
+     28.0,
+     14.66
+    ],
+    "center": [
+     0.17,
+     14.0,
+     -6.83
+    ]
+   }
+  },
+  {
+   "id": "bld_ns_s1r",
+   "type": "bld_ns",
+   "variant": "s1r",
+   "file": "bld_ns_s1r.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "showroom",
+    "glass_front"
+   ],
+   "storeys": 2,
+   "width": 12.36,
+   "depth": 15.72,
+   "height": 12.9,
+   "tris": {
+    "LOD0": 3314,
+    "LOD1": 262,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Awn_Black",
+    "M_Brass",
+    "M_Car_Blue",
+    "M_Car_Glass",
+    "M_Car_Silver",
+    "M_Concrete_Smooth",
+    "M_Dd_Tyre",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Lamp_Warm",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Neon_Letters_Gold",
+    "M_Neon_Letters_Warm",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_Stone_Dark",
+    "M_Stone_Travertine",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ns_s1r_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ns_s1r_emissive.png"
+   ],
+   "anchors": [],
+   "notes": "S1 Hunkar Motor Salonu luxury car showroom, 12 m glass front, two cars on a polished floor, office floor above, gold name letters",
+   "collider": {
+    "name": "bld_ns_s1r-colonly",
+    "type": "box",
+    "size": [
+     12.36,
+     12.9,
+     15.72
+    ],
+    "center": [
+     0.02,
+     6.45,
+     -6.3
+    ]
+   }
   }
  ],
  "items": []

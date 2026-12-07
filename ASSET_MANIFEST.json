@@ -18400,8 +18400,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 69059,
-      "sha256": "f2c973d91b9d8630e315cbdafa285ff5bc558b6d43be1b66967ae7cc6b5c9ace",
+      "bytes": 78496,
+      "sha256": "cfc76707e6a2bf12b97814d7bd41542ca9ef283a6af53566df416df19773847c",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -19727,10 +19727,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 328806,
-      "sha256": "7212f7c444f48892139587cb3ec2d116210e637deb854d366e48b8bf5a850816",
+      "bytes": 331018,
+      "sha256": "1d662ba30d1c2f5fd3e7c9b0475ac123f7be1147170e44b965fb662f2eb29ccc",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-07",
       "notes": "world kit and tracks, shipped by tools/ship_world.py (bld_ns_l1 landmark replaces the bld_ns_b1 at s 435 on the right, with its three attached props removed)"
     },
     {
@@ -28843,6 +28843,433 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Taksim street dressing (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_a1r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_a1r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 657032,
+      "sha256": "4f11f0f66cffba1d887c6da378acb10a96fdea9014f20d5709e393e505b84f6a",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a1r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a1r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a1r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 260938,
+      "sha256": "e4be18f51c31d7ff123ada048223d343b03a5511d2d38b38e859c790d91e1e5b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a1r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a1r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a1r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 9351,
+      "sha256": "9239adef9eef8d1ea8aeac80b0c95d6063d051a41a711c40f1817ae586ca65ad",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_a2r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_a2r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 586740,
+      "sha256": "46aa3ec5a1037c9ada430b211ec428d41d547ec2f800182613802fe1a12447db",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a2r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a2r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a2r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 236809,
+      "sha256": "3de4fe0d3dd53d5d81bace8fe8265698cfc2c602e7e1e91a5211ecffa39ec87f",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a2r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a2r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a2r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8603,
+      "sha256": "b8ab11732a2082492326eba2dab5e5406c880c124008ae07010e33a65dd43f1e",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_a3r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_a3r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 643572,
+      "sha256": "e746de4b58dd35b1e30c3e212add9405692b4ef51d0d8d5e89b6945a6aa45d45",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a3r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a3r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a3r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 246627,
+      "sha256": "23088eec077ed490dfd138812d59564888b63dc64789ec10134f8af3c30dcbc5",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a3r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a3r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a3r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 9571,
+      "sha256": "4073d16b5ec6c22badd6c66d2ad193b40a7f02145c160a3c52d8c7fdaaaeabee",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_b1r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_b1r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 961468,
+      "sha256": "033e874857b9e0f1c4f3ea76e27aa2d25399acb627d591d35569242ccb0b803d",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_b1r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_b1r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_b1r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 271210,
+      "sha256": "e7d02656f7ed2d5359e0c373e9f5d92d7fa322fb85e9764917364c3c9ae6f23f",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_b1r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_b1r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_b1r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 14906,
+      "sha256": "41d64dc2e5decc6fc886bc64e0962a5071ba642cafaf62f8273caa6ae56a87ea",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_a4r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_a4r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 574180,
+      "sha256": "5d16add108a7b1ad7f1c111f19fb447e67e02733d4122b554ecb9eeaa8546501",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a4r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a4r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a4r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 228699,
+      "sha256": "df73a4c8a0984663727c9f735d57d5dac1c7e8fbbfd650300c97681ea4759a54",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_a4r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_a4r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_a4r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 9574,
+      "sha256": "a22ff73f067f138ce09fbf86d83d12237dd59f6a838fe45c7d063bb9093a7b09",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_b2r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_b2r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 776124,
+      "sha256": "fed88b2ec5feda4ba3ac5297bac7f3920cbeb3f284178a7228f5aaa5217c2a34",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_b2r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_b2r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_b2r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 247359,
+      "sha256": "b9b8726609bfdcd26384e9b469e7507d7a37a7bf2f0ea3da489ef89094e6df16",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_b2r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_b2r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_b2r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 12316,
+      "sha256": "de53ef6f9343b2e33eee64a44899b219b55031e390d365050b72bf81cd33e0be",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_bld_ns_s1r_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_ns_s1r.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 309476,
+      "sha256": "cf2aaed7e7d8822a77360f895637e8178d2972b7dd27e0d9b58c893376a0d027",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_s1r_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_s1r_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_s1r_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 209922,
+      "sha256": "11358258fae158b5621cc5b3f90e452a1a5226c0b1c250af4a34ce6678022c8b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
+    },
+    {
+      "id": "nisantasi_relief_impostor_bld_ns_s1r_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_ns_s1r_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_ns_s1r_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 9405,
+      "sha256": "5b92ef3a73d74d91a611bb30c2524de8144e1cf1abe19ef6da891a3418311e5a",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Nisantasi LOD1 relief variant of the modular Istanbul kit (assets_src/world/istanbul_nisantasi/build_ns_relief.py)"
     }
   ]
 }

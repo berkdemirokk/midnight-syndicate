@@ -21,6 +21,7 @@ fog_begin_m = 200.0
 fog_end_m = 1100.0
 ambient_color = Color(0.2, 0.2, 0.25, 1)
 ambient_energy = 2.0
+pane_glow_tint = Color(1, 0.8, 0.58, 1)
 glow_intensity = 0.65
 glow_bloom = 0.07
 glow_threshold = 1.25
@@ -64,7 +65,7 @@ material_looks = {
 "glow_energy_mul": 0.9
 },
 "M_Lamp_Interior": {
-"energy_mul": 1.5
+"energy_mul": 0.8
 },
 "M_Mannequin": {
 "albedo_mul": Color(1.25, 1.22, 1.2, 1)
@@ -113,7 +114,7 @@ material_looks = {
 "albedo_mul": Color(1.15, 1.15, 1.18, 1)
 },
 "M_ShopInterior": {
-"glow_energy_mul": 1.4
+"glow_energy_mul": 0.8
 },
 "M_Stone_Dark": {
 "albedo_mul": Color(0.78, 0.8, 0.86, 1),
@@ -130,7 +131,7 @@ material_looks = {
 "uv1_scale": Vector3(0.7, 0.7, 0.7)
 },
 "M_WindowAtlas": {
-"glow_energy_mul": 1.15,
+"glow_energy_mul": 0.8,
 "lit_fraction": 0.5
 }
 }
