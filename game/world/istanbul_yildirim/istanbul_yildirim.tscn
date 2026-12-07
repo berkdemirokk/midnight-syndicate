@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_street_life.gd" id="2_life"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_dressing.gd" id="3_dress"]
+[ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_vista.gd" id="4_vista"]
 
 [node name="IstanbulYildirim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -199,3 +200,6 @@ script = ExtResource("2_life")
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("3_dress")
+
+[node name="Vista" type="Node3D" parent="."]
+script = ExtResource("4_vista")

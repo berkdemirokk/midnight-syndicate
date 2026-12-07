@@ -29,10 +29,17 @@ const DOUBLE_TAP_PX: float = 40.0
 const KEY_ENERGY: float = 1.2  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
 const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
-const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black
+const FILL_ENERGY: float = 0.5  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
 const FILL_PITCH_DEG: float = -30.0
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
+## Rim (2026-12-07, showroom polish): a shadowless light from behind the car toward the lens, following the camera like
+## the fill. It draws a cool edge along the roof line, the shoulders and the wing, so the silhouette lifts off the dark
+## room instead of melting into it. Low diffuse (it lights what the lens cannot see) and a soft glint.
+const RIM_ENERGY: float = 0.6
+const RIM_SPECULAR: float = 0.5
+const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
+const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
 const PROBE_INTENSITY: float = 3.0  ## the paint's gloss is the probe: soft light strips above, a lit floor below
 ## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
 ## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
@@ -57,6 +64,9 @@ const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stag
 ## with a bulging nose and every panel ripple magnified (owner, 2026-12-03). 0.72 is the 6.1 m of the 11-29 frames.
 const FIT_FILL: Dictionary = {"front": 0.72, "rear34": 0.9}
 const FIT_FILL_DEFAULT: float = 1.0
+## Framing per car class (2026-12-07): a hatch fills less of the frame than a supercar, so the showroom keeps their sizes
+## apart instead of blowing every car up to the same silhouette. Missing class: 1.0.
+const CLASS_FILL: Dictionary = {"hatch": 0.86, "street": 0.94, "classic": 0.94, "muscle": 0.97}
 const FIT_VOXEL_M: float = 0.06  ## silhouette sampling cell (a box's empty 3/4 corners framed the car 18 % small)
 const FIT_STEPS: int = 8
 const SHIFT_RATE: float = 6.0  ## 1/s, how fast the aim follows a new view's fitted shift
@@ -79,6 +89,7 @@ var _camera: Camera3D
 var _probe: ReflectionProbe
 var _key: DirectionalLight3D
 var _fill: DirectionalLight3D
+var _rim: DirectionalLight3D
 var _env: Environment
 var _set: ShowroomSet
 var _hud: GarageHud
@@ -400,6 +411,14 @@ func _build_lights() -> void:
 	_fill.shadow_enabled = false
 	_fill.rotation_degrees = Vector3(FILL_PITCH_DEG, 180.0, 0.0)
 	_lights.add_child(_fill)
+	_rim = DirectionalLight3D.new()
+	_rim.name = "Rim"
+	_rim.light_color = RIM_COLOUR
+	_rim.light_energy = RIM_ENERGY
+	_rim.light_specular = RIM_SPECULAR
+	_rim.shadow_enabled = false
+	_rim.rotation_degrees = Vector3(RIM_PITCH_DEG, 0.0, 0.0)
+	_lights.add_child(_rim)
 
 
 ## The fill travels along the camera's view on the floor plane, FILL_YAW_DEG to one side and FILL_PITCH_DEG down.
@@ -408,6 +427,8 @@ func _aim_fill() -> void:
 		return
 	var view: Vector3 = -_camera.global_transform.basis.z
 	_fill.rotation = Vector3(deg_to_rad(FILL_PITCH_DEG), atan2(view.x, view.z) + PI + deg_to_rad(FILL_YAW_DEG), 0.0)
+	if _rim != null:  # shines back toward the lens: its -Z runs against the view
+		_rim.rotation = Vector3(deg_to_rad(RIM_PITCH_DEG), atan2(view.x, view.z), 0.0)
 
 
 func _build_probe() -> void:
@@ -636,9 +657,9 @@ func _fit_orbit() -> void:
 		_view_shift[view] = sh
 
 
-## Share of the HUD's free rect the car fills in a preset view (width or height, whichever limits).
-static func fit_fill(view: String) -> float:
-	return float(FIT_FILL.get(view, FIT_FILL_DEFAULT))
+## Share of the HUD's free rect the car fills in a preset view (width or height, whichever limits), scaled by its class.
+func fit_fill(view: String) -> float:
+	return float(FIT_FILL.get(view, FIT_FILL_DEFAULT)) * float(CLASS_FILL.get(CarCatalog.class_id(car_id), 1.0))
 
 
 ## Screen rect (canvas px) of the car in a preset view once its fit is done (tests check it against the HUD's free rect).

@@ -28,11 +28,12 @@ const CHUNK_M: float = 80.0  ## one card MultiMesh per 80 m of track
 const FIGURE_CHUNK_M: float = 60.0
 const FIGURE_STEP_M: float = 2.0  ## a candidate figure or group every 2.4 m per side
 const WALK_SHARE: float = 0.62
-const CLUSTER_SHARE: float = 0.07  ## chance per card step of a standing cluster of 2 to 4 cards
+const CARDS_PER_STEP: int = 4  ## candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
+const CLUSTER_SHARE: float = 0.03  ## chance per card step of a standing cluster of 2 to 4 cards
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
-const DENSITY: Dictionary = {"high": 0.95, "medium": 0.8, "low": 0.55}
+const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
-const FIGURE_DENSITY: Dictionary = {"high": 0.9, "medium": 0.7, "low": 0.35}
+const FIGURE_DENSITY: Dictionary = {"high": 0.9, "medium": 0.7, "low": 0.2}
 const FIGURE_RANGE_M: Dictionary = {"high": 58.0, "medium": 48.0, "low": 32.0}
 const TOD: Dictionary = {
 	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
@@ -201,14 +202,14 @@ func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, prese
 ## clusters of 2 to 4. Person, scale and heading are random per card and never repeat the previous card on a side.
 func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density: float, by_chunk: Dictionary) -> void:
 	var s: float = 1.0
-	var last: Array = [-1, -1]
+	var last: Array = [-1, -1, -1, -1, -1, -1, -1, -1]
 	while s < track.length:
 		var c: Vector3 = track.get_point_at(s)
 		var t: Vector3 = track.get_tangent_at(s)
 		t = Vector3(t.x, 0.0, t.z).normalized()
 		var right: Vector3 = t.cross(Vector3.UP).normalized()
-		for si: int in 2:
-			var side: float = -1.0 if si == 0 else 1.0
+		for si: int in 2 * CARDS_PER_STEP:
+			var side: float = -1.0 if si % 2 == 0 else 1.0
 			var roll: float = rng.randf()
 			var lat: float = half + rng.randf_range(BAND_IN_M, BAND_OUT_M)
 			var jitter: float = rng.randf_range(-0.5, 0.5)

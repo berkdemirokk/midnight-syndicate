@@ -8758,8 +8758,8 @@
       "tris": 85455,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3365612,
-      "sha256": "ffcbb4f2225d848d1807f03666174f91f8c868e5b517e68352c45c8af59f7dab",
+      "bytes": 2561104,
+      "sha256": "032dab6dae8407da9268f033538345ffbdbf3062c509425ef6b148815e9ed1e1",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8772,11 +8772,11 @@
       "source_url": "https://vinish.dev/free-3d-models/supercars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 24454,
+      "tris": 24455,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1259100,
-      "sha256": "8d6ee5a90dc1874307e9c00f017c367a89ee5f2b22438a96b2c52deaf4961d41",
+      "bytes": 1019620,
+      "sha256": "cc90efbecf246592a2e56595857891abe9a4d6224803501209bf547a8eadc10c",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8789,11 +8789,11 @@
       "source_url": "https://vinish.dev/free-3d-models/supercars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 6716,
+      "tris": 7886,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 401480,
-      "sha256": "6253f44d6535c33255b1e771de97c6f4894d08440c585a73b2f6da0327127bcc",
+      "bytes": 438564,
+      "sha256": "586eff924ce968b36d0a5b8a779d63a0678506d6e1a870b8658e59e92cb47b6d",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -13007,11 +13007,11 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 78137,
+      "tris": 78129,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 3085900,
-      "sha256": "4aafdfe5abe33a519c640e70ffa24b12656ea436a27ba8e8ac6b65d32ff026fa",
+      "bytes": 2380376,
+      "sha256": "617547d14e37b93d56649fc05e868c48fcee68b634840806ecc4841cbf20525c",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28."
@@ -13024,11 +13024,11 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 21782,
+      "tris": 21774,
       "texture_sizes": {},
       "material_count": 9,
-      "bytes": 1143836,
-      "sha256": "53d48f8df9bb7e8568ecf8611a9aaa29a84c6bab5a7fc278802b1f0fb85eae74",
+      "bytes": 939864,
+      "sha256": "a111bb9b61c2fc6ffc3bd7e4ce1e2e0cc53313b90cc03a16796e7c3b7b448f0e",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28."
@@ -13041,11 +13041,11 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 6177,
+      "tris": 6850,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 398884,
-      "sha256": "2e273a6760b0eac1a72885f71e30eb15e75ec7255d9c94fc1a935e0899eafd9e",
+      "bytes": 393824,
+      "sha256": "c7c2b467f1a8e431090f33b37684b6bcd94abe2e84a67b1fbf6023a368edde30",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28."
@@ -14511,11 +14511,11 @@
       "source_url": "https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c",
       "license": "CC-BY-4.0",
       "author": "jojoclaim",
-      "tris": 68730,
+      "tris": 69050,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2007928,
-      "sha256": "080804762f8d01fc8d8b518094de6443f02c1c7467296c5d7a7243d7d1e4da1b",
+      "bytes": 2013180,
+      "sha256": "d752a3ceec6337ae397ef831f5b43a40c633c3d0e9fb2bfb404d0637130d4511",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
@@ -14528,11 +14528,11 @@
       "source_url": "https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c",
       "license": "CC-BY-4.0",
       "author": "jojoclaim",
-      "tris": 23572,
+      "tris": 23642,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 828884,
-      "sha256": "43fd1521dbaeb6502ffed307fc60c9803f883fbf35751d9eb906b644fa009a9b",
+      "bytes": 829468,
+      "sha256": "ac445bbc22acf17ce2b5700563a275f445fd1f467643112866f6816b89fb9913",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
@@ -14545,11 +14545,11 @@
       "source_url": "https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c",
       "license": "CC-BY-4.0",
       "author": "jojoclaim",
-      "tris": 3359,
+      "tris": 3350,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 155956,
-      "sha256": "0985644f933ec306358bc4342c86b7c52095eca4974619873b70328a56d3edbe",
+      "bytes": 156192,
+      "sha256": "f919bcb23ce3edc5b69a1a20887b5ad989e92546918b1b83143d89ec37719289",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
@@ -14565,8 +14565,8 @@
       "tris": 2287,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 119056,
-      "sha256": "2220330cce5fe38e6558906f5b3e127118a027b27494030e3b0fdda5d3e268d7",
+      "bytes": 118900,
+      "sha256": "8bd59a01b43218dc018c916eb87c2332a0ad1cd8228b3171c47e40a070e63842",
       "test_result": "pass",
       "added": "2026-11-30",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car. LOD3 made from the LOD2 file (make_lod3.py)."
@@ -14961,11 +14961,11 @@
       "source_url": "https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875",
       "license": "CC-BY-4.0",
       "author": "Fishboe (@ministephen)",
-      "tris": 58415,
+      "tris": 58414,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 1860928,
-      "sha256": "a1028b331eb179aca348aa991db40af9a4518cfe9f57888c0739830ea875a65f",
+      "bytes": 1682412,
+      "sha256": "66b0dfe247f63d9e22c51108bd791985345064227828cd48d9b8982c919e34bc",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29."
@@ -14978,11 +14978,11 @@
       "source_url": "https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875",
       "license": "CC-BY-4.0",
       "author": "Fishboe (@ministephen)",
-      "tris": 19242,
+      "tris": 19235,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 737440,
-      "sha256": "92781d650cd390b0e83b77ba4c542cd54f87b434d1e17af45a648ff7f5aabd1d",
+      "bytes": 617068,
+      "sha256": "d4105503a2de48eb0f9ffad337ace4e76e321fa4dc151397b6d46ee5f832a045",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29."
@@ -14995,11 +14995,11 @@
       "source_url": "https://sketchfab.com/3d-models/gourami-luxury-saloon-bf29aca039c447ab913608e3f6818875",
       "license": "CC-BY-4.0",
       "author": "Fishboe (@ministephen)",
-      "tris": 4718,
+      "tris": 4719,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 215784,
-      "sha256": "d5a24066f0640418ea895f51428a6a429313ff35df2e166ef4c638fae62adb77",
+      "bytes": 178728,
+      "sha256": "e595b8bf9e08a3ae985991b0b21bca11ac77f6be1fffe1d9b58be8b6f5716646",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29."
@@ -31379,14 +31379,22 @@
         "ns_window_atlas_emission.png": [
           1024,
           1024
+        ],
+        "photo/ns_photo_detail.png": [
+          1024,
+          1024
+        ],
+        "photo/ns_photo_streaks.png": [
+          1024,
+          512
         ]
       },
       "material_count": 0,
-      "bytes": 29267799,
-      "sha256": "86e9d63758fdcd27096b5cdf439b99e393c8b2364835c681d5498db6b8eea7b1",
+      "bytes": 31817535,
+      "sha256": "1e0086759975c79d57a2adecb82e13b425adf2464e6772ae5d176e08ca34caeb",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque: trim sheet and cards baked in Blender, impostor maps baked from LOD0; wall grain derived from Poly Haven beige_wall_001 (CC0, already recorded under game/assets/textures/cc0)"
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque: trim sheet and cards baked in Blender, impostor maps baked from LOD0; wall grain derived from Poly Haven beige_wall_001 (CC0, already recorded under game/assets/textures/cc0). The photo/ subfolder is CC0 (records ns_photo_detail, ns_photo_streaks)."
     },
     {
       "id": "world_istanbul_taksim_dressing_garland",
@@ -31533,6 +31541,138 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Original gateway arch spanning the Taksim straight (build_landmarks.py), generic triumphal-arch type, no real monument copied"
+    },
+    {
+      "id": "facade_src_concrete_wall_003",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/concrete_wall_003_diff_1k.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_003",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "tris": 0,
+      "texture_sizes": {
+        "concrete_wall_003_diff_1k.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 264756,
+      "sha256": "7d1d4b9f5ed1aa3e6385ef3232e26e123a3dac5f364e44f9f34784e39bf8d6bb",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source scan (1k diff, nor_gl, rough jpg in assets_src/third_party/facade_photo_cc0, md5 checked against api.polyhaven.com, fetched 2026-12-07). Painted weathered plaster grain: packed into ns_photo_detail.png (R, BA) by assets_src/third_party/facade_photo_cc0/pack.py for the Belle Epoque facade shader."
+    },
+    {
+      "id": "facade_src_red_plaster_weathered",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/red_plaster_weathered_diff_1k.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/red_plaster_weathered",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "red_plaster_weathered_diff_1k.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 710340,
+      "sha256": "b49519d865609f137b1796114234183f512d936a51989b74a17a67b47d3bf668",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source scan (1k diff, nor_gl, rough jpg in assets_src/third_party/facade_photo_cc0, md5 checked, fetched 2026-12-07). Plaster mottling: luminance only, packed into ns_photo_detail.png (R) by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "facade_src_worn_rock_natural_01",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/worn_rock_natural_01_diff_1k.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/worn_rock_natural_01",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "worn_rock_natural_01_diff_1k.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 854615,
+      "sha256": "ef6c74732c61974c5df7f0f7185e7d6a97308198bf10aec7a0e95e953a617d9e",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source scan (1k diff, nor_gl, rough jpg in assets_src/third_party/facade_photo_cc0, md5 checked, fetched 2026-12-07). Sandstone/limestone grain for the stone trim: packed into ns_photo_detail.png (G, BA) by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "facade_src_leaking004",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/Leaking004_1K-JPG_Opacity.jpg",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Leaking004",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "Leaking004_1K-JPG_Opacity.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 274988,
+      "sha256": "c3ecaf5ab1f129af64476f392b2054db4d6396993b614f66344402544497d612",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source decal (1K-JPG zip; Color, Opacity, Roughness kept in assets_src/third_party/facade_photo_cc0, fetched 2026-12-07). Opacity = rain/soot streak mask, made to tile horizontally into ns_photo_streaks.png by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "ns_photo_detail",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_nisantasi/kit/textures/photo/ns_photo_detail.png",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_003",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Rico Cilliers, Amal Kumar, Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "ns_photo_detail.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2308628,
+      "sha256": "7a76039b605cfbf2d3df002cb06cc8866801c6322bd853d2c63ebded4059ce08",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Shipped packed detail map of ns_facade.gdshader (Taksim/Nisantasi Belle Epoque kit): R plaster luminance (Poly Haven concrete_wall_003 x red_plaster_weathered), G stone luminance (worn_rock_natural_01), BA averaged detail normal. Made by assets_src/third_party/facade_photo_cc0/pack.py. VRAM compressed, mipmaps."
+    },
+    {
+      "id": "ns_photo_streaks",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_nisantasi/kit/textures/photo/ns_photo_streaks.png",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Leaking004",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "ns_photo_streaks.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 241108,
+      "sha256": "deec6055e290ca30e61e6538fca560c2eb45e4dee51039f3510c4ed2deb299ea",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Shipped streak mask of ns_facade.gdshader: ambientCG Leaking004 opacity, cross-faded to tile along a wall by assets_src/third_party/facade_photo_cc0/pack.py."
     }
   ]
 }

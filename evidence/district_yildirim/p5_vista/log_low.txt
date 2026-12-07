@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=low profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 48 of 183 candidates, worst corridor margin -0.44 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: yildirim/night sun=false shadow=false
+tod_tracks: player s=51.1 lat=0.9
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=6.42 up=1.26 fov=45.6 car_pitch=0.1 cam_pitch=-2.0 speed=95 bumper_y=0.906
+tod_tracks: COUNTS yildirim/night_low draws=142 prims=206902
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 48 of 183 candidates, worst corridor margin -0.44 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: yildirim/sunset sun=true shadow=false
+tod_tracks: player s=52.0 lat=0.8
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=6.37 up=1.26 fov=45.1 car_pitch=0.1 cam_pitch=-2.0 speed=96 bumper_y=0.915
+tod_tracks: COUNTS yildirim/sunset_low draws=139 prims=199047
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
