@@ -89,7 +89,9 @@ const TRACK_HOURS: Dictionary = {
 		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
 			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
 			"haze_colour": Color(0.74, 0.75, 0.77), "haze_amount": 0.7}}},
-	"istanbul_yildirim": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}},
+	# Yildirim night only (final pass, 2026-12-08): the narrow street's lit shop fronts still mirrored as vertical columns on the left half (p10 sbs_night_high):
+	# mirror 1.3 -> 0.55, vertical streak kernel 1.0 -> 0.0 (the round 12-tap disk: a soft glow, no columns), bold streak 0.6/1.4 -> 0.4/1.0
+	"istanbul_yildirim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
