@@ -29,7 +29,7 @@ const TERRACE_SIGNS: PackedStringArray = ["sign_box_cumba_cay_ocagi", "sign_box_
 const TERRACE_MAX: int = 12
 const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider box reaches the awning line, 1.2 m out
 const CAFE_CLEAR_M: float = 0.45
-const CAFE_RANGE_M: Array[float] = [70.0, 40.0]  ## High/Medium, Low
+const CAFE_RANGE_M: Array[float] = [50.0, 40.0]  ## High/Medium, Low; High was 70: a cafe set is 3k triangles (High day budget)
 const BOLLARD_STEP_M: float = 1.8
 const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
@@ -312,6 +312,7 @@ func _props(track: Track) -> void:
 	mi.name = "street_props"
 	mi.mesh = mesh
 	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # small clutter: no shadow pass (High day budget)
 	mi.visibility_range_end = 260.0
 	mi.layers = (mi.layers & ~1) | (1 << 4)
 	mi.transform = global_transform.affine_inverse()

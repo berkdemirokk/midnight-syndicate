@@ -119,7 +119,8 @@ func _hill(st: SurfaceTool) -> void:
 
 func _houses(st: SurfaceTool, lit: float) -> void:
 	var front: Vector3 = -_f
-	for i: int in (HOUSES_LOW if Settings.get_preset_id() == "low" else HOUSES):
+	# day (no lit windows) uses the Low set too: High day with an AI car beside the camera drew 514k (budget 450k)
+	for i: int in (HOUSES_LOW if Settings.get_preset_id() == "low" or lit <= 0.0 else HOUSES):
 		var x: float = _rng.randf_range(-1.0, 1.0)
 		var u: float = signf(x) * pow(absf(x), 1.6) * U_HALF
 		var d: float = _rng.randf_range(D0, D1 - 15.0)
