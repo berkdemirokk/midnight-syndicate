@@ -15,6 +15,7 @@ const REFRESH_FRAMES: int = 60
 const PCT_EVERY: int = 600  ## the percentiles sort the whole ring, so they run every 10 s, not on every refresh
 const LAYER: int = 90
 const TEXT_PX: int = 18
+const TOP_FRACTION: float = 0.1  ## card top edge, share of the screen height below the safe inset
 const MS_PER_MIN: float = 60000.0
 const BYTES_PER_MB: float = 1048576.0
 const P95: float = 0.95
@@ -69,7 +70,14 @@ func _init() -> void:
 func _ready() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
 	_label = MSTheme.make_label("", "digits", MSTheme.px(TEXT_PX), MSTheme.CYAN, true)
-	_label.position = Vector2(ins.x + 16.0, ins.y + 8.0)
+	# Top centre under the track progress bar: the standings sit top left, lap and time top right, gauges at the bottom.
+	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_label.offset_top = ins.y + TOP_FRACTION * get_viewport().get_visible_rect().size.y
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.0, 0.0, 0.0, 0.62)  # night sky and lit facades behind the text: a dark plate keeps it readable in a photo
+	back.set_content_margin_all(8.0)
+	_label.add_theme_stylebox_override("normal", back)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.visible = false
 	add_child(_label)
