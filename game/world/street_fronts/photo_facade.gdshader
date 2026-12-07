@@ -49,6 +49,7 @@ uniform float sign_gain = 1.7;
 // Street light on the lower storeys at night: the day picture lit warm from the shop windows and lamps, strongest at shop height, gone under the roof.
 uniform vec3 street_wash : source_color = vec3(0.0);
 uniform float wash_fall_m = 9.0;
+uniform float upper_wall_glow : hint_range(0.0, 1.0) = 0.4;  // night glow of the unlit upper wall, share of the photo's
 
 varying vec3 m_pos;
 varying flat float is_sign;
@@ -430,6 +431,11 @@ void fragment() {
 		}
 	}
 	glow *= mix(glow_tint, vec3(1.0), is_sign);
+	// Above the shop band only the lit windows keep their glow: the night photos light the whole wall amber to the eaves
+	// (Galata, lead review 2026-12-07). Dim pixels (wall, frames) drop to upper_wall_glow, bright ones (windows) stay.
+	float glow_l = dot(glow, vec3(0.2126, 0.7152, 0.0722));
+	float upper = smoothstep(storey_y0 + 0.5, storey_y0 + 3.0, m_pos.y) * (1.0 - is_sign);
+	glow *= mix(1.0, mix(upper_wall_glow, 1.0, smoothstep(0.18, 0.45, glow_l)), upper);
 	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
 	// upper storeys keep only a trace of the street wash: at 0.18 whole facades glowed amber to the eaves at night (lead review 2026-12-07)
 	vec3 wash = photo * street_wash * mix(0.03, 1.0, wash_k) * (1.0 - is_sign);

@@ -70,24 +70,25 @@ const TRACK_HOURS: Dictionary = {
 		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
-	"istanbul_taksim": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.8, "road_streak_threshold": 0.5, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45, "road_vertical_streak": 1.0}},
-	"istanbul_nisantasi": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.8, "road_streak_threshold": 0.5, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}, "day": {"ambient_color": Color(0.80, 0.86, 0.98), "road_vertical_streak": 1.0}},
+	# with a wider smear, shorter bold streaks (0.6) and road_streak_break 0.85 keep soft, broken streaks like the concepts.
+	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 2.8, "road_streak_threshold": 0.5, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45, "road_vertical_streak": 1.0}},
+	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 2.8, "road_streak_threshold": 0.5, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}, "day": {"ambient_color": Color(0.80, 0.86, 0.98), "road_vertical_streak": 1.0}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
 	# 0.42 (day/sunset value) keeps the mirror on the puddles and the streaks.
-	"istanbul_maslak": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.9, "road_streak_saturation": 1.5, "road_streak_gain": 2.2, "road_streak_threshold": 0.55, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}},
+	"istanbul_maslak": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 2.2, "road_streak_threshold": 0.55, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}},
 	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
-	"istanbul_galata": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.9, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.4, "road_wet_ripple": 0.3}},
+	"istanbul_galata": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.4, "road_wet_ripple": 0.3}},
 	# Dolapdere day: overcast workshop quarter, soft sun, grey sky (owner bar 2026-12-07; tuned on evidence/district_dolapdere/after3).
-	"istanbul_dolapdere": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.8, "road_wet_ripple": 0.5}, "day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
+	"istanbul_dolapdere": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.8, "road_wet_ripple": 0.5}, "day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
 		"ambient_color": Color(0.80, 0.81, 0.84), "grade_saturation": 0.88,
 		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
 			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
 			"haze_colour": Color(0.74, 0.75, 0.77), "haze_amount": 0.7}}},
-	"istanbul_yildirim": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}},
+	"istanbul_yildirim": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
@@ -166,6 +167,7 @@ var road_streak_saturation: float = 1.0
 var road_puddle_variety: float = 0.0  ## wet_asphalt puddle_variety: stretched, size-varied mirror pools
 var road_streak_gain: float = 0.0  ## wet_asphalt streak_gain: bold long streak on its own emission term (0 = pass-1 streak)
 var road_streak_threshold: float = 0.8
+var road_streak_break: float = 0.0  ## wet_asphalt streak_break: noise break-up and near-camera fade of the mirror and the bold streak (Istanbul nights)
 var road_wet_ripple: float = 0.0  ## wet_asphalt wet_ripple: mild slow ripple of the wet surface without rain
 var road_vertical_streak: float = 1.0  ## wet_asphalt vertical_streak: length of the mirror's vertical streak kernel; 0 = the old 12-tap disk. Per track in TRACK_HOURS
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
@@ -656,6 +658,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("wet_ripple", road_wet_ripple)
 				sm.set_shader_parameter("streak_gain", road_streak_gain)
 				sm.set_shader_parameter("streak_threshold", road_streak_threshold)
+				sm.set_shader_parameter("streak_break", road_streak_break)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
 				_scale_param(sm, "wetness", road_wetness)
