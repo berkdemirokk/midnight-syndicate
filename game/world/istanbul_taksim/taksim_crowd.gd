@@ -6,6 +6,10 @@ extends Node3D
 
 const ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
 const SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
+const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd")
+const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
+const TRAM_CLEAR_M: float = 12.0  ## no one on the tram's side within this far (along the track) of its centre
+const SPAN_CLEAR_M: float = 8.0  ## no one within this far (along the track) of a landmark spanning the road (arch piers; walkers move 5 m)
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
 const STEP_M: float = 1.1  ## a candidate spot every 1.1 m per side (the concept street is busy)
 const BAND_IN_M: float = 0.8  ## nearest a person stands to the road edge
@@ -32,6 +36,7 @@ var people: int = 0  ## placed, for tests and the capture log
 var chunks: int = 0
 var placed: Array = []  ## [Transform3D, Color custom] per person (the headless renderer keeps no MultiMesh instance data)
 var _props: Array = []  ## [Vector2 xz, radius]
+var _span_s: Array = []  ## track offsets of the landmarks that span the road
 
 
 func _ready() -> void:
@@ -43,6 +48,7 @@ func _build() -> void:
 	if track == null or track.length <= 0.0:
 		return
 	_load_props()
+	_span_s = DRESSING.span_offsets()
 	var preset: String = Settings.get_preset_id()
 	var density: float = float(DENSITY.get(preset, 0.5))
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
@@ -159,6 +165,11 @@ func _group(track: Track, rng: RandomNumberGenerator, half: float, s: float, c: 
 ## Outside the road: the nearest point of the whole track (not only this offset) leaves the road edge plus a gap.
 func _clear(track: Track, pos: Vector3, hint: float, half: float) -> bool:
 	var near_s: float = track.get_progress(pos)
+	for a: float in _span_s:
+		if absf(a - near_s) < SPAN_CLEAR_M:
+			return false
+	if absf(near_s - TRAM.TRAM_S) < TRAM_CLEAR_M and signf(track.get_lateral_offset(pos, near_s)) == signf(TRAM.TRAM_LAT):
+		return false
 	if absf(track.get_lateral_offset(pos, near_s)) < half + ROAD_CLEAR_M:
 		return false
 	return absf(track.get_lateral_offset(pos, hint)) >= half + ROAD_CLEAR_M
