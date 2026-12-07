@@ -7,7 +7,7 @@ window a flat interior card 0.9 m behind the glass. From the race camera on Low 
     (the Art Deco blocks: jambs only, to stay inside the kit's LOD1 <= 30 % of LOD0 rule);
   - shop windows get a real room at LOD1: floor, ceiling, warm-lit side walls, the interior card at the back, one lit strip,
     the glass 32 cm in behind a brass (boutique) frame;
-LOD0 and the LOD2 impostor are the kit's own. Output goes to out/ beside this file (KIT_OUT), never to the shared kit's out/.
+LOD0 and the LOD2 impostor are the kit's own (the shop rooms' night balance is set per track in the tscn material_looks). Output goes to out/ beside this file (KIT_OUT), never to the shared kit's out/.
 Run (Blender 5.3, deterministic, CPU only):
   blender.exe --background --factory-startup --python assets_src/world/istanbul_nisantasi/build_ns_relief.py
 Then: py -3.10 assets_src/world/istanbul_nisantasi/ship_ns_relief.py
@@ -75,7 +75,8 @@ def shop_room_lod1(b, f, it, sp):
     u0, u1, v0, v1 = it["u0"], it["u1"], it["v0"], it["v1"]
     d = min(2.4, it.get("deep", 2.4))
     premium = it.get("style", "shop") in ("boutique", "lobby")
-    cf.room_shell(b, f, u0, u1, 0.12, v1, d, "M_Floor_Polished" if premium else "M_Wood_Planks", "M_Plaster_Stone_White",
+    # LOD1 seen from 35-110 m: a self-lit ceiling keeps the "lit shop" read at that size, the stone walls keep the depth
+    cf.room_shell(b, f, u0, u1, 0.12, v1, d, "M_Floor_Polished" if premium else "M_Wood_Planks", "M_Lamp_Interior",
                   "M_Lamp_Interior", cf.card_uv(cf.sp_shop(it.get("name", "mixed"))[2]))
     cf.light_strips(b, f, u0, u1, v1, d, "M_Lamp_Warm" if premium else "M_CeilingStrip", n=1)
     gt = 0.32
