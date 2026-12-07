@@ -525,7 +525,11 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var fast_enough: bool = _car.nitro_active or _car.speed_kmh >= nitro_min_start_kmh
 	# An eager driver asks for nitro on a smaller speed error (and a conservative one waits for a bigger gap).
 	var nitro_gap: float = _nitro_gap()
-	inp.nitro = err > nitro_gap and charged and fast_enough and is_inf(cap) and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
+	# A car ahead that is pulling away is no reason to hold nitro back: the cap behind it still leaves room (err > nitro_gap).
+	# Behind the start's pace setter the stand-in sat on a full charge for 10 s (Nisantasi: 11.8 m behind 3rd at 10 s, now 1.5 m).
+	var lead: int = _lead_index()
+	var clear_ahead: bool = is_inf(cap) or (lead >= 0 and not _near[lead].obstacle and _near[lead].speed >= v)
+	inp.nitro = err > nitro_gap and charged and fast_enough and clear_ahead and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
 
 
 ## Launch share of the throttle (0..1): none while the driver reacts to GO, a wheelspin cap for launch_grip_s after that.
