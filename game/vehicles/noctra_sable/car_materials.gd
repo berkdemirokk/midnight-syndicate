@@ -26,7 +26,7 @@ const FINISH_SOLID: int = 0
 const FINISH_METALLIC: int = 1
 const FINISH_PEARL: int = 2
 const DEFAULT_FINISH: int = FINISH_METALLIC
-const PAINT_METALLIC: float = 0.32  ## metallic finish; solid uses 0.0, pearl PAINT_PEARL_METALLIC
+const PAINT_METALLIC: float = 0.55  ## metallic finish; solid uses 0.0, pearl PAINT_PEARL_METALLIC. 0.32 until 2026-12-07: silver read as milky white plastic at night (concept parity phase 6)
 const PAINT_PEARL_METALLIC: float = 0.6
 const PAINT_PEARL_RIM: float = 0.35  ## pearl sheen at grazing angles (no iridescence in StandardMaterial3D on Godot 4.7)
 const PAINT_ROUGHNESS: float = 0.3  ## base; the flake roughness map (0.67..1.0 red) gives 0.16..0.24: a tight lobe, so night lamps make crisp highlights instead of a pink wash
@@ -55,6 +55,10 @@ const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a
 ## deck highlight into foil (a High 0.2 was worse), so Low carries no beads at all: the wide wet lobe is the sheen, and the
 ## normal map and its triplanar samples drop out of the phone's paint shader.
 const RAIN_BEAD_SCALE_LOW: float = 0.0
+## High/Medium since 2026-12-07 (concept parity phase 6, the Istiklal concept's beaded silver coupe): discrete domed drops
+## in the layered paint shader (car_paint.gdshader "drops") replace the bead normal map. Each drop is its own sharp point
+## of lamp light and the coat between them stays one smooth mirror; drops under 2 px fade into the wet sheen. Low keeps none.
+const RAIN_DROPS: float = 0.55
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
 const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
@@ -71,7 +75,7 @@ const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
 const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear coat
-const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest: well above the glow threshold (1.3), so running lights bloom at night (1.9 until 2026-12-04: a thin red bar with no halo in the chase view)
+const REAR_REST: float = 4.0  ## rear lamp emission multiplier at rest: well above the glow threshold (1.3), so running lights bloom at night (1.9 until 2026-12-04: a thin red bar with no halo in the chase view; 2.8 until 2026-12-07: a thin bar with a faint halo, the concept glows)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
 const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
@@ -230,7 +234,8 @@ static func set_wet(car: Node, wet: bool, low: bool = false) -> void:
 	if not wet:
 		return
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
-		m.normal_scale = RAIN_BEAD_SCALE_LOW if low else RAIN_BEAD_SCALE
+		m.set_meta("rain_drops", 0.0 if low else RAIN_DROPS)  # read by layer_paint
+		m.normal_scale = RAIN_BEAD_SCALE_LOW if low or RAIN_DROPS > 0.0 else RAIN_BEAD_SCALE
 		m.normal_enabled = m.normal_scale > 0.0
 		m.normal_texture = _tex_file("car_rain_beads_normal.png")
 		m.uv1_triplanar = true
@@ -314,6 +319,7 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("rim_tint", src.rim_tint)
 	sm.set_shader_parameter("depth", depth)
 	sm.set_shader_parameter("flake_strength", flake)
+	sm.set_shader_parameter("drops", float(src.get_meta("rain_drops", 0.0)))
 	var normal_on: bool = src.normal_enabled and src.normal_texture != null
 	if normal_on and src.uv1_triplanar:  # rain beads
 		sm.set_shader_parameter("bead_nrm", src.normal_texture)

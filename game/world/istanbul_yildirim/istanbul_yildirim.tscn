@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_street_life.gd" id="2_life"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_dressing.gd" id="3_dress"]
+[ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_vista.gd" id="4_vista"]
 
 [node name="IstanbulYildirim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -13,10 +14,10 @@ road_glb = "res://assets/world/istanbul_yildirim/istanbul_yildirim_road.glb"
 catalog_path = "res://assets/world/yildirim/blocks/catalog.json"
 centre_path = "res://assets/world/istanbul_yildirim/istanbul_yildirim_centerline.json"
 lamp_district_scale = {
-"balkan": 5.8,
-"basgil": 4.0,
-"millet": 5.2,
-"sadullah": 4.0
+"balkan": 3.5,
+"basgil": 2.4,
+"millet": 3.1,
+"sadullah": 2.4
 }
 lamp_pool_radius_m = 12.0
 lamp_pool_strength = 0.3
@@ -34,7 +35,7 @@ lod0_end_m = 18.0
 lod1_end_m = 140.0
 lod0_end_low_m = 50.0
 lod1_end_low_m = 110.0
-lod0_end_desktop_m = 45.0
+lod0_end_desktop_m = 27.0
 second_row_cell_m = 300.0
 ground_cell_m = 150.0
 sign_lod1_begin_low_m = 1.0
@@ -136,15 +137,126 @@ material_looks = {
 },
 "M_Plaster_Apt_YdOxblood": {
 "bay_variation": 0.85,
-"normal_strength": 1.6,
-"grime": 0.35
+"normal_strength": 2.0,
+"grime": 0.55,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.42,
+"contact_dark": 0.65,
+"contact_height_m": 1.4,
+"wall_darken": 0.28,
+"macro_variation": 0.5
 },
 "M_Plaster_Apt_YdStone": {
 "bay_variation": 0.85,
-"normal_strength": 1.6,
-"grime": 0.35
+"normal_strength": 2.0,
+"grime": 0.45,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.36,
+"contact_dark": 0.6,
+"contact_height_m": 1.4,
+"wall_darken": 0.24,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdOchre": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.45,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.38,
+"contact_dark": 0.6,
+"contact_height_m": 1.4,
+"wall_darken": 0.24,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdSage": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.4,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.34,
+"contact_dark": 0.55,
+"contact_height_m": 1.4,
+"wall_darken": 0.22,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdUmber": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.6,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.45,
+"contact_dark": 0.7,
+"contact_height_m": 1.4,
+"wall_darken": 0.3,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdRose": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.55,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.42,
+"contact_dark": 0.65,
+"contact_height_m": 1.4,
+"wall_darken": 0.28,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdGrey": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.3,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.25,
+"contact_dark": 0.5,
+"contact_height_m": 1.4,
+"wall_darken": 0.2,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdTerra": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.5,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.4,
+"contact_dark": 0.62,
+"contact_height_m": 1.4,
+"wall_darken": 0.26,
+"macro_variation": 0.5
+},
+"M_Plaster_Apt_YdMint": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.3,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.26,
+"contact_dark": 0.5,
+"contact_height_m": 1.4,
+"wall_darken": 0.2,
+"macro_variation": 0.5
+},
+"M_Brick_YdWorn": {
+"bay_variation": 0.85,
+"normal_strength": 2.0,
+"grime": 0.55,
+"streak_density": 9.0,
+"streak_threshold": 0.5,
+"streak_darken": 0.45,
+"contact_dark": 0.7,
+"contact_height_m": 1.4,
+"wall_darken": 0.3,
+"macro_variation": 0.5
 },
 "M_YdTrim_Cream": {
+"albedo_mul": Color(0.64, 0.61, 0.56, 1),
 "uv1_triplanar": false,
 "uv1_world_triplanar": false,
 "uv1_scale": Vector3(1, 1, 1),
@@ -199,3 +311,6 @@ script = ExtResource("2_life")
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("3_dress")
+
+[node name="Vista" type="Node3D" parent="."]
+script = ExtResource("4_vista")

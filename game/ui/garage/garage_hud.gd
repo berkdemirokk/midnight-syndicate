@@ -57,7 +57,7 @@ const CARD_W: float = 262.0  ## collection card, before MSTheme.px
 const CARD_H: float = 136.0
 const CARD_H_PHONE: float = 160.0  ## phone cards do not take the 1.5 boost: the strip must leave room for the stat block
 const CAPTION_H: float = 22.0
-const BAR_PX: float = 6.0  ## stat bar height
+const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
 const TRACK_H: float = 8.0
 const STEP_SATURATION: float = 0.85
@@ -521,7 +521,8 @@ func _build_stats(box: Container) -> void:
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		# the live bar sits on top of a ghost bar that carries the track and, in preview, the gain
 		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(0.0, BAR_PX)
+		holder.custom_minimum_size = Vector2(0.0, MSTheme.px(BAR_PX))
+		holder.name = "StatBar_" + s
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var ghost := ProgressBar.new()
 		ghost.show_percentage = false
@@ -1594,7 +1595,7 @@ func _card_style(current: bool, hover: bool) -> StyleBoxFlat:
 
 ## Bar styles are plain boxes: MSTheme.box() adds 12 px vertical content margins, which would make a 6 px bar 30 px tall.
 func _track_box() -> StyleBoxFlat:
-	return _plain(MSTheme.tint(MSTheme.TITANIUM, 0.14))
+	return _plain(MSTheme.tint(MSTheme.TITANIUM, 0.22))  # the empty part of a bar reads as a track on the phone
 
 
 func _fill_box(c: Color) -> StyleBoxFlat:

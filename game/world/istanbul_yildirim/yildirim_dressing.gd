@@ -14,14 +14,9 @@ const KIT: String = "res://assets/world/kits/istanbul/"
 ## [model, metres along the view axis from the straight's first sample, metres sideways (+ = right), height above the
 ## line, yaw offset, scale]. The start straight (s 0) looks down Bayrampasa to the west; the main straight (s 820) climbs
 ## north-east 507 m. Cards stand beyond the fog's start and inside its end (fog 120-1000 m on this track).
-const VISTAS: Array = [
-	[0.0, "prop_skyline_asia_hills.glb", 470.0, 0.0, -6.0, 1.25],
-	[0.0, "prop_skyline_domes.glb", 500.0, 40.0, -2.0, 1.1],
-	[0.0, "prop_skyline_bridge.glb", 540.0, -170.0, -4.0, 1.0],
+const VISTAS: Array = [  # the start straight (s 0) has the 3D vista of yildirim_vista.gd instead
 	[820.0, "prop_skyline_asia_hills.glb", 620.0, -30.0, -8.0, 1.3],
 	[820.0, "prop_skyline_domes.glb", 640.0, 60.0, -4.0, 1.15],
-	# the lit hillside behind: a larger, higher hills card past the first ones
-	[0.0, "prop_skyline_asia_hills.glb", 610.0, 20.0, 10.0, 1.8],
 	[820.0, "prop_skyline_asia_hills.glb", 760.0, 30.0, 8.0, 1.7],
 ]
 ## Window glow of the skyline cards by time of day: the card windows were lost in the fog at night.
@@ -34,7 +29,7 @@ const TERRACE_SIGNS: PackedStringArray = ["sign_box_cumba_cay_ocagi", "sign_box_
 const TERRACE_MAX: int = 12
 const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider box reaches the awning line, 1.2 m out
 const CAFE_CLEAR_M: float = 0.45
-const CAFE_RANGE_M: Array[float] = [70.0, 40.0]  ## High/Medium, Low
+const CAFE_RANGE_M: Array[float] = [50.0, 40.0]  ## High/Medium, Low; High was 70: a cafe set is 3k triangles (High day budget)
 const BOLLARD_STEP_M: float = 1.8
 const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
@@ -59,6 +54,16 @@ const BUNTING_S: Array[float] = [70.0, 150.0, 215.0, 285.0, 350.0]
 const BUNTING_H_M: float = 6.8
 const BUNTING_SAG_M: float = 0.9
 const PENNANT_STEP_M: float = 0.55
+## Street props built in code (one mesh, yd_props.gdshader): laundry lines high across the street, a corner bufe with a
+## lit drinks fridge, a stone cesme fountain beside the right hero terrace, warm bakery windows on the facades.
+const PROPS_SHADER: String = "res://world/istanbul_yildirim/yd_props.gdshader"
+const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 1.1, "day": 0.35}
+const LAUNDRY_S: Array[float] = [104.0, 182.0, 246.0]
+const LAUNDRY_H_M: float = 9.8
+const CLOTH: Array[Color] = [Color(0.9, 0.9, 0.86), Color(0.45, 0.62, 0.8), Color(0.75, 0.16, 0.14), Color(0.92, 0.78, 0.3), Color(0.86, 0.55, 0.62), Color(0.2, 0.25, 0.45)]
+const BUFE_S: float = 86.0  ## search start: ahead of the car at 10 s (near s 70)
+const BUFE_NAME: String = "SEFA BÜFE"
+const BAKERIES: Array = [[88.0, -1.0, "ODUN FIRINI"], [158.0, 1.0, "FIRIN · PASTANE"]]  ## s, side (+1 right), sign
 const PENNANT_COLOURS: Array[Color] = [Color(0.78, 0.1, 0.1), Color(0.92, 0.9, 0.84), Color(0.95, 0.68, 0.12), Color(0.1, 0.42, 0.62), Color(0.2, 0.55, 0.3)]
 
 var cafes: Array[Transform3D] = []
@@ -69,6 +74,10 @@ var _lit_trees: Array[int] = []
 var _spills: Array[Vector3] = []
 var people: Array = []  ## [Transform3D, Color custom] per person
 var bunting_spans: int = 0
+const LOW_LAMP_SCALE: float = 0.55
+var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
+var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
+var lamps_dimmed: int = 0
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -86,6 +95,7 @@ func _physics_process(_delta: float) -> void:
 	_terraces(track)
 	_people(track)
 	_bunting(track)
+	_props(track)
 	_build()
 
 
@@ -168,6 +178,7 @@ func _street(track: Track) -> void:
 				row.append(Transform3D(Basis(Vector3.UP, atan2(-right.x, -right.z) + _rng.randf_range(-0.3, 0.3)), Vector3(c.x, gy, c.z)))
 			if row.size() == 3:
 				cafes.append_array(row)
+				_hero.append([row[1].origin, right, along])
 				_spills.append(row[1].origin + Vector3.UP * 2.6 + right * 0.8)
 				var m: float = -3.6
 				while m <= 3.6:
@@ -284,6 +295,193 @@ func _bunting(track: Track) -> void:
 	add_child(mi)
 
 
+func _props(track: Track) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_laundry(st, track)
+	_bufe(st, track)
+	_cesme(st, track)
+	_bakeries(st, track)
+	var mesh: ArrayMesh = st.commit()
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	var m := ShaderMaterial.new()
+	m.shader = load(PROPS_SHADER) as Shader
+	m.set_shader_parameter("glow", float(PROPS_GLOW.get(String(track.get("time_of_day")), 2.0)))
+	var mi := MeshInstance3D.new()
+	mi.name = "street_props"
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # small clutter: no shadow pass (High day budget)
+	mi.visibility_range_end = 260.0
+	mi.layers = (mi.layers & ~1) | (1 << 4)
+	mi.transform = global_transform.affine_inverse()
+	add_child(mi)
+
+
+## The facade point at height y above the line, looking from the road centre outward; NAN-free: null when none.
+func _facade(track: Track, s: float, side: float, y: float) -> Variant:
+	var p: Vector3 = track.get_point_at(s) + Vector3.UP * y
+	var right: Vector3 = _flat_right(track, s) * side
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + right * (track.width * 0.5 + 12.0), WORLD_MASK))
+	if hit.is_empty():
+		return null
+	var at: Vector3 = hit["position"]
+	if Vector2(at.x - p.x, at.z - p.z).length() < track.width * 0.5 + 2.2:  # a parked car or a kerb prop, not a facade
+		return null
+	return at
+
+
+func _laundry(st: SurfaceTool, track: Track) -> void:
+	for ls: float in LAUNDRY_S:
+		var s: float = fposmod(ls, track.length)
+		var a: Variant = _facade(track, s, -1.0, LAUNDRY_H_M)
+		var e: Variant = _facade(track, s + 3.0, 1.0, LAUNDRY_H_M - 0.6)  # strung a little askew, as from window to window
+		if a == null or e == null:
+			continue
+		var span: float = (a as Vector3).distance_to(e)
+		var along: Vector3 = ((e as Vector3) - (a as Vector3)).normalized()
+		var fwd: Vector3 = along.cross(Vector3.UP).normalized()
+		var prev: Vector3 = a
+		var x: float = 0.0
+		while x < span:
+			var step: float = minf(0.5, span - x)
+			var q: Vector3 = (a as Vector3).lerp(e, (x + step) / span) + Vector3.DOWN * 0.7 * 4.0 * ((x + step) / span) * (1.0 - (x + step) / span)
+			YdMesh.quad(st, prev, q, q + Vector3.DOWN * 0.025, prev + Vector3.DOWN * 0.025, fwd, Color(0.85, 0.85, 0.82))
+			prev = q
+			x += step
+		x = _rng.randf_range(0.8, 1.6)
+		while x < span - 1.0:
+			var w: float = _rng.randf_range(0.45, 0.9)
+			var h: float = _rng.randf_range(0.5, 1.1)
+			var u: float = x / span
+			var top: Vector3 = (a as Vector3).lerp(e, u) + Vector3.DOWN * 0.7 * 4.0 * u * (1.0 - u)
+			var col: Color = CLOTH[_rng.randi() % CLOTH.size()]
+			YdMesh.quad(st, top, top + along * w, top + along * w + Vector3.DOWN * h, top + Vector3.DOWN * h, fwd, col)
+			x += w + _rng.randf_range(0.15, 0.9)
+		props_built["laundry"] += 1
+
+
+func _bufe(st: SurfaceTool, track: Track) -> void:
+	var ds: float = 0.0
+	while ds <= 42.0:  # from BUFE_S onward, both sides: the first stretch of pavement wide and free enough
+		for side: float in [1.0, -1.0]:
+			var s: float = fposmod(BUFE_S + ds, track.length)
+			var p: Vector3 = track.get_point_at(s)
+			var right: Vector3 = _flat_right(track, s) * side
+			var along: Vector3 = Vector3.UP.cross(right)
+			var off: float = track.width * 0.5 + 4.2
+			while off >= track.width * 0.5 + 1.9:
+				var c: Vector3 = p + right * off
+				var gy: float = _ground(c, p.y)
+				if not is_nan(gy) and _off_road(track, c, 1.1) and _clear(Vector3(c.x, gy, c.z), 0.45) 						and _clear(Vector3(c.x, gy, c.z) + along * 0.8, 0.4) and _clear(Vector3(c.x, gy, c.z) - along * 0.8, 0.4):
+					c.y = gy
+					_kiosk(st, c, along, right)
+					props_built["bufe"] = 1
+					return
+				off -= 0.3
+		ds += 3.0
+
+
+func _kiosk(st: SurfaceTool, c: Vector3, ax: Vector3, az: Vector3) -> void:
+	var front: Vector3 = c - az * 0.98  # face toward the road
+	YdMesh.box(st, c, ax, az, 2.4, 1.9, 2.5, Color(0.36, 0.5, 0.42))
+	YdMesh.box(st, c + Vector3.UP * 2.5, ax, az, 3.0, 2.5, 0.18, Color(0.62, 0.12, 0.1))
+	var up := Vector3.UP
+	YdMesh.quad(st, front - ax * 1.2 + up * 2.05, front + ax * 1.2 + up * 2.05, front + ax * 1.2 + up * 2.45, front - ax * 1.2 + up * 2.45, -az, Color(0.72, 0.1, 0.08), 0.35)
+	var g: Vector3 = front - ax * 0.65 - az * 0.01  # the drinks fridge
+	YdMesh.quad(st, g - ax * 0.45 + up * 0.15, g + ax * 0.45 + up * 0.15, g + ax * 0.45 + up * 1.85, g - ax * 0.45 + up * 1.85, -az, Color(0.82, 0.9, 1.0), 1.0)
+	var bottle: Array[Color] = [Color(0.8, 0.12, 0.1), Color(0.95, 0.55, 0.1), Color(0.2, 0.6, 0.25), Color(0.4, 0.22, 0.1), Color(0.9, 0.85, 0.75)]
+	for k: int in 4:
+		for j: int in 5:
+			var b: Vector3 = g - az * 0.01 + ax * (-0.36 + 0.18 * float(j)) + up * (0.35 + 0.4 * float(k))
+			YdMesh.quad(st, b - ax * 0.05, b + ax * 0.05, b + ax * 0.05 + up * 0.26, b - ax * 0.05 + up * 0.26, -az, bottle[(j + k) % bottle.size()], 0.7)
+	var w: Vector3 = front + ax * 0.55 - az * 0.01  # the counter hatch, lit inside
+	YdMesh.quad(st, w - ax * 0.5 + up * 0.95, w + ax * 0.5 + up * 0.95, w + ax * 0.5 + up * 1.85, w - ax * 0.5 + up * 1.85, -az, Color(0.95, 0.72, 0.45), 0.6)
+	YdMesh.box(st, w - az * 0.2 + up * 0.9, ax, az, 1.2, 0.4, 0.06, Color(0.5, 0.48, 0.45))
+	_sign(BUFE_NAME, front - az * 0.03 + up * 2.25, -az, Color(1.0, 0.95, 0.85), 0.0042)
+
+
+func _cesme(st: SurfaceTool, track: Track) -> void:
+	if _hero.is_empty():
+		return
+	var h: Array = _hero[0]
+	var right: Vector3 = h[1]
+	var along: Vector3 = h[2]
+	for k: float in [4.0, -4.0, 4.8, -4.8, 5.6, -5.6, 6.4, -6.4, 7.2, -7.2, 8.0, -8.0]:
+		var c: Vector3 = (h[0] as Vector3) + along * k
+		var gy: float = _ground(c, c.y)
+		if is_nan(gy) or not _off_road(track, c, 1.0) or not _clear(Vector3(c.x, gy, c.z), 0.45):
+			continue
+		c.y = gy
+		var stone := Color(0.74, 0.7, 0.62)
+		var up := Vector3.UP
+		var back: Vector3 = c + right * 0.55
+		YdMesh.box(st, back, along, right, 2.4, 0.6, 2.8, stone)
+		var face: Vector3 = back - right * 0.31
+		YdMesh.quad(st, face - along * 0.55 + up * 0.7, face + along * 0.55 + up * 0.7, face + along * 0.55 + up * 2.0, face - along * 0.55 + up * 2.0, -right, Color(0.3, 0.28, 0.25))
+		for i: int in 6:  # the pointed arch over the niche
+			var a0: float = PI * float(i) / 6.0
+			var a1: float = PI * float(i + 1) / 6.0
+			var o: Vector3 = face + up * 2.0
+			YdMesh.tri(st, o, o + along * cos(a0) * 0.55 + up * sin(a0) * 0.45, o + along * cos(a1) * 0.55 + up * sin(a1) * 0.45, -right, Color(0.3, 0.28, 0.25))
+		YdMesh.quad(st, face - along * 0.5 + up * 2.5, face + along * 0.5 + up * 2.5, face + along * 0.5 + up * 2.72, face - along * 0.5 + up * 2.72, -right, Color(0.86, 0.82, 0.72))
+		YdMesh.box(st, back + up * 2.8, along, right, 2.8, 0.85, 0.22, stone.darkened(0.1))
+		YdMesh.hip_roof(st, back + up * 3.02, along, right, 2.8, 0.85, 0.35, Color(0.45, 0.47, 0.5))
+		YdMesh.box(st, c - right * 0.15, along, right, 1.7, 0.65, 0.5, stone.darkened(0.15))
+		YdMesh.box(st, face - right * 0.12 + up * 1.05, along, right, 0.08, 0.25, 0.08, Color(0.7, 0.55, 0.25))
+		for m: float in [-1.8, -0.6, 0.6, 1.8]:
+			var b: Vector3 = c - right * 1.5 + along * m
+			var by: float = _ground(b, c.y)
+			if not is_nan(by) and _off_road(track, b, 0.4):
+				bollards.append(Transform3D(Basis(), Vector3(b.x, by, b.z)))
+		props_built["cesme"] = 1
+		return
+
+
+func _bakeries(st: SurfaceTool, track: Track) -> void:
+	for bk: Array in BAKERIES:
+		var s: float = fposmod(float(bk[0]), track.length)
+		var side: float = float(bk[1])
+		var at: Variant = _facade(track, s, side, 1.6)
+		if at == null:
+			continue
+		var right: Vector3 = _flat_right(track, s) * side
+		var along: Vector3 = Vector3.UP.cross(right)
+		var gy: float = _ground((at as Vector3) - right * 0.6, track.get_point_at(s).y)
+		if is_nan(gy):
+			continue
+		var f: Vector3 = Vector3((at as Vector3).x, gy, (at as Vector3).z)
+		var up := Vector3.UP
+		var q: Array = [[0.05, 1.65, 0.45, 2.55, Color(0.25, 0.14, 0.08), 0.0], [0.07, 1.5, 0.55, 2.42, Color(1.0, 0.76, 0.48), 1.0]]
+		for r: Array in q:
+			var o: Vector3 = f - right * float(r[0])
+			YdMesh.quad(st, o - along * float(r[1]) + up * float(r[2]), o + along * float(r[1]) + up * float(r[2]), o + along * float(r[1]) + up * float(r[3]), o - along * float(r[1]) + up * float(r[3]), -right, r[4], r[5])
+		for row: float in [1.05, 1.6]:  # loaves and simit on the window shelves
+			for j: int in 7:
+				var l: Vector3 = f - right * 0.09 + along * (-1.2 + 0.4 * float(j)) + up * row
+				YdMesh.quad(st, l - along * 0.15, l + along * 0.15, l + along * 0.15 + up * 0.16, l - along * 0.15 + up * 0.16, -right, Color(0.85, 0.55, 0.25), 0.55)
+		var sb: Vector3 = f - right * 0.06
+		YdMesh.quad(st, sb - along * 1.8 + up * 2.7, sb + along * 1.8 + up * 2.7, sb + along * 1.8 + up * 3.3, sb - along * 1.8 + up * 3.3, -right, Color(0.45, 0.08, 0.06), 0.15)
+		_sign(String(bk[2]), sb - right * 0.03 + up * 3.0, -right, Color(1.0, 0.84, 0.5), 0.005)
+		props_built["bakery"] += 1
+
+
+func _sign(text: String, at: Vector3, facing: Vector3, col: Color, px: float) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 64
+	l.pixel_size = px
+	l.modulate = col
+	l.outline_size = 0
+	l.shaded = false
+	l.double_sided = false
+	l.visibility_range_end = 120.0
+	var z: Vector3 = facing.normalized()
+	l.transform = global_transform.affine_inverse() * Transform3D(Basis(Vector3.UP.cross(z).normalized(), Vector3.UP, z), at)
+	add_child(l)
+
+
 func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	var n: Vector3 = (b - a).cross(c - a).normalized()
 	for v: Vector3 in [a, b, c]:
@@ -370,6 +568,8 @@ func _build() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var low: bool = Settings.get_preset_id() == "low"
 	var end_m: float = CAFE_RANGE_M[1] if low else CAFE_RANGE_M[0]
+	if low:
+		_dim_lamps()
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
 	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
@@ -385,6 +585,18 @@ func _build() -> void:
 			continue
 		_light("tree_uplight_%d" % lights, trees[i].origin + Vector3.UP * 0.6, 2.2, 7.5, inv)
 		lights += 1
+
+
+## Low night: the street lamp spots 3-5 m from the shop fronts burnt the cream fronts, awnings and piers to flat
+## white at the left kerb (p6 kerb_night_low); the baked lamp pools keep the road lit.
+func _dim_lamps() -> void:
+	var lighting: Node = get_parent().get_node_or_null("Lighting")
+	if lighting == null:
+		return
+	for l: Node in lighting.get_children():
+		if l is Light3D and String(l.name).begins_with("lamp_head"):
+			(l as Light3D).light_energy *= LOW_LAMP_SCALE
+			lamps_dimmed += 1
 
 
 func _light(n: String, at: Vector3, energy: float, rng: float, inv: Transform3D) -> void:

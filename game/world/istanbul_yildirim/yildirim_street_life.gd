@@ -17,7 +17,7 @@ const BODY_M: float = 0.32
 const CHUNK_M: float = 120.0
 const IDS_PER_CHUNK: int = 3  ## draw budget: three figure models per chunk
 ## [lod0 end, lod1 end] in metres: High/Medium, Low.
-const RANGE_M: Array[float] = [40.0, 140.0]
+const RANGE_M: Array[float] = [25.0, 140.0]  # lod0 was 40: High day budget with cars beside the camera
 const RANGE_LOW_M: Array[float] = [22.0, 70.0]
 const PLANTER: String = "res://assets/world/kits/props/prop_planter_shrub.glb"  ## kit prop, one beside the door of every second group
 const PLANTER_RANGE_M: float = 60.0

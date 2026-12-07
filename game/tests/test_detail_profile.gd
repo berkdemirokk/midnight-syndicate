@@ -27,11 +27,21 @@ const PHONE_LOW: Dictionary = {"lod0_end_m": 35.0, "lod1_end_m": 110.0, "prop_lo
 ## Yildirim: Low LOD0 50 m (district look pass 2026-12-07: balconies and reveals of the first career district to 50 m).
 ## Measured phone profile, Low, 22 harness frames (tod_tracks day/sunset/night + yildirim_gate night, RTX 5060 Ti desktop,
 ## not an iPhone): worst 197,471 prims / 205 draws, under the 230k / 230 Low cap (evidence/district_yildirim/phone_low).
+## Dolapdere shares the 50 m Low LOD0 (2026-12-07 night: Low measured 176k / 171 draws at 35 m; lane must re-measure under 230k / 250).
 const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 50.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 
 
 func _low(path: String) -> Dictionary:
-	return PHONE_LOW_YILDIRIM if path.contains("yildirim") else PHONE_LOW
+	return PHONE_LOW_YILDIRIM if (path.contains("yildirim") or path.contains("dolapdere")) else PHONE_LOW
+
+
+## Nisantasi: denser kerb parking for the boulevard concept (district pass 701b276e, 2026-12-07): 64 on the phone values, 110 on desktop.
+func _w(path: String, want: Dictionary) -> Dictionary:
+	if not path.contains("nisantasi"):
+		return want
+	var d: Dictionary = want.duplicate()
+	d["parked_car_count"] = 110 if want == DESKTOP else 64
+	return d
 const DESKTOP: Dictionary = {"lod0_end_m": 45.0, "lod1_end_m": 140.0, "prop_lod1_begin_m": 60.0, "prop_far_end_m": 200.0, "parked_car_count": 80}
 const SIGN_END_LOW_M: float = 40.0  ## Low: min(prop_far_end_m, prop_far_end_low_m 75, prop_sign_end_low_m 40)
 const SIGN_LOD1_LOW_M: float = 1.0  ## sign_lod1_begin_low_m of the four districts
@@ -64,8 +74,8 @@ func test_districts_resolve_phone_values_on_the_phone_profile() -> void:
 		var city: CityBuilder = _authored(path)
 		var phone: bool = GraphicsPreset.is_phone_profile()
 		for preset: String in ["high", "medium"]:
-			check(_same(city.detail_values(preset, phone), PHONE), "%s %s on the phone profile: %s" % [path.get_file(), preset, str(city.detail_values(preset, phone))])
-		check(_same(city.detail_values("low", phone), _low(path)), "%s low on the phone profile: %s" % [path.get_file(), str(city.detail_values("low", phone))])
+			check(_same(city.detail_values(preset, phone), _w(path, PHONE)), "%s %s on the phone profile: %s" % [path.get_file(), preset, str(city.detail_values(preset, phone))])
+		check(_same(city.detail_values("low", phone), _w(path, _low(path))), "%s low on the phone profile: %s" % [path.get_file(), str(city.detail_values("low", phone))])
 		city.free()
 	GraphicsPreset.set_phone_profile_for_test(-1)
 
@@ -77,8 +87,8 @@ func test_districts_resolve_desktop_values_on_medium_and_high_only() -> void:
 		var city: CityBuilder = _authored(path)
 		var phone: bool = GraphicsPreset.is_phone_profile()
 		for preset: String in ["high", "medium"]:
-			check(_same(city.detail_values(preset, phone), DESKTOP), "%s %s on the desktop profile: %s" % [path.get_file(), preset, str(city.detail_values(preset, phone))])
-		check(_same(city.detail_values("low", phone), _low(path)), "%s low on the desktop profile must keep the phone values: %s" % [path.get_file(), str(city.detail_values("low", phone))])
+			check(_same(city.detail_values(preset, phone), _w(path, DESKTOP)), "%s %s on the desktop profile: %s" % [path.get_file(), preset, str(city.detail_values(preset, phone))])
+		check(_same(city.detail_values("low", phone), _w(path, _low(path))), "%s low on the desktop profile must keep the phone values: %s" % [path.get_file(), str(city.detail_values("low", phone))])
 		city.free()
 	GraphicsPreset.set_phone_profile_for_test(-1)
 
@@ -95,6 +105,7 @@ func test_track_without_overrides_is_the_same_on_both_profiles() -> void:
 
 ## Builds the track and reads what the builder wrote: building LOD ranges, the far band of the sign props and the parked cars.
 func _check_built(path: String, want: Dictionary, sign_lod1_m: float, sign_end_m: float, label: String) -> void:
+	want = _w(path, want)
 	var city: CityBuilder = _authored(path)
 	add(city)
 	await frames(1)

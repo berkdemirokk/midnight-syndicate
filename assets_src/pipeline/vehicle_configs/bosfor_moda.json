@@ -200,5 +200,8 @@
     "preset": "vintage",
     "script": "detail_vehicle.py",
     "from": "assets_src/third_party/vinish_cars/incoming3/vintage-convertible.glb"
-  }
+  },
+  "paint_smooth_passes": 24,
+  "paint_unify_deg": 30,
+  "merge_vertices": true
 }

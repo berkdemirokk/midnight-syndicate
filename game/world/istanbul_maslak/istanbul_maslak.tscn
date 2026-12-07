@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="Script" path="res://world/istanbul_maslak/maslak_dress.gd" id="2_dress"]
 
 [node name="IstanbulMaslak" type="Node3D"]
 script = ExtResource("1_builder")
@@ -42,6 +43,9 @@ material_looks = {
 "M_Concrete_Smooth": {
 "albedo_mul": Color(1.05, 1.05, 1.08, 1)
 },
+"M_ImpostorAtlas": {
+"curtain_strength": 0.9
+},
 "M_Metal_Corrugated": {
 "albedo_mul": Color(1.1, 1.1, 1.12, 1)
 },
@@ -49,16 +53,25 @@ material_looks = {
 "albedo_mul": Color(0.9, 0.9, 0.92, 1)
 },
 "M_ShopInterior": {
-"glow_energy_mul": 1.1
+"ceiling_strips": 2.2,
+"glow_energy_mul": 1.35
 },
 "M_SignBand": {
 "albedo_mul": Color(0.9, 0.9, 0.95, 1)
 },
 "M_WindowAtlas": {
-"glow_energy_mul": 1.2,
-"lit_fraction": 0.4
+"ceiling_strips": 1.6,
+"curtain_strength": 1.0,
+"curtain_tex": "res://assets/world/istanbul_maslak/curtain_wall_nr.png",
+"glass_reflect": 0.55,
+"glow_energy_mul": 0.85,
+"lit_fraction": 0.4,
+"reflect_towers": 0.8
 }
 }
+
+[node name="MaslakDress" type="Node3D" parent="."]
+script = ExtResource("2_dress")
 
 [node name="Geometry" type="Node3D" parent="."]
 

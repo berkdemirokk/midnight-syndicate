@@ -57,6 +57,10 @@ uniform float damp_light_lo : hint_range(0.0, 1.0) = 0.4;
 uniform float damp_light_hi : hint_range(0.0, 1.0) = 1.0;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
+// Road surface detail in the road mesh's own UV (U across from the left edge, V along the lap, metres; build_road.py):
+// long repair trenches, skid-mark pairs bending across the lane, crack networks in tired patches, worn lane arrows and
+// grime in the gutter band of the puddle mask. Procedural: no texture, no extra draw, the same on Low. 0 = off (setts).
+uniform float surface_detail : hint_range(0.0, 1.0) = 0.0;
 // Share of the stock specular (0.5), set per hour by TimeOfDay.road_specular.
 uniform float specular_scale : hint_range(0.0, 1.0) = 1.0;
 // Mirror colour: share of the reflection's saturation kept (1 = as the mirror sees it; neon sheets read less orange).
@@ -94,6 +98,10 @@ uniform float streak_saturation : hint_range(0.0, 2.0) = 1.0;
 uniform float streak_gain : hint_range(0.0, 8.0) = 0.0;
 uniform float streak_threshold : hint_range(0.0, 1.0) = 0.8;
 uniform float streak_cap : hint_range(0.5, 4.0) = 1.3;
+// Break-up of the mirror and the bold streak (0 = off, per track at night): 1 m noise cells cut the long mirror columns
+// into short soft dashes, and the road nearest the camera (under 3-16 m) keeps less of the mirror. The hard gold bars of
+// the lit shop fronts on Yildirim, Dolapdere and Nisantasi read as glass, not wet asphalt (lead review 2026-12-07).
+uniform float streak_break : hint_range(0.0, 1.0) = 0.0;
 // Puddle mask variety of the mirror pools (0 = the round 3 m pools): pools stretched along the street diagonal, sizes varied
 // by a 11 m noise, plus a sparse set of larger 7 m pools.
 uniform float puddle_variety : hint_range(0.0, 1.0) = 0.0;
@@ -195,6 +203,58 @@ void fragment() {
 	float bars = mix(0.5, max(smoothstep(0.35, 0.5, abs(fract(gq.x * 9.0) - 0.5)), smoothstep(0.35, 0.5, abs(fract(gq.y * 9.0) - 0.5))), aa_bars);
 	float grate = step(hash12(gcell + 29.0), 0.15) * dd;
 	tone *= 1.0 - grate * (disc * (0.55 - 0.3 * bars) + 0.3 * rim);
+	float sd = surface_detail * dd;
+	float rough_add = 0.0;
+	float paint = 0.0;
+	if (sd > 0.0) {
+		vec2 ruv = UV;
+		// repair trench: half of the 70 m cells, 0.7-1.3 m wide, 15-45 m long, darker and smoother fresh asphalt
+		float tc = floor(ruv.y / 70.0);
+		float tv = ruv.y - tc * 70.0 - hash12(vec2(tc, 3.1)) * 40.0;
+		float tw = 0.35 + hash12(vec2(tc, 9.9)) * 0.3;
+		float trench = step(hash12(vec2(tc, 1.7)), 0.5) * step(0.0, tv) * step(tv, 15.0 + hash12(vec2(tc, 5.3)) * 30.0)
+			* (1.0 - smoothstep(tw, tw + 0.03, abs(ruv.x - (1.0 + hash12(vec2(tc, 7.7)) * 9.0))));
+		tone *= 1.0 - 0.28 * trench * sd;
+		rough_add -= 0.12 * trench;
+		// skid marks: a tyre pair 1.6 m apart in 60 % of the 45 m cells, bending across the lane, fading in and out
+		float kc = floor(ruv.y / 45.0);
+		float kf = (ruv.y - kc * 45.0 - hash12(vec2(kc, 11.0)) * 15.0) / (12.0 + hash12(vec2(kc, 13.0)) * 18.0);
+		float ku = 2.0 + hash12(vec2(kc, 17.0)) * 8.0 + (hash12(vec2(kc, 19.0)) - 0.5) * 3.0 * kf * kf;
+		float kd = min(abs(ruv.x - ku - 0.8), abs(ruv.x - ku + 0.8));
+		float skid = step(hash12(vec2(kc, 23.0)), 0.6) * step(0.0, kf) * step(kf, 1.0) * (1.0 - smoothstep(0.08, 0.13, kd))
+			* sin(clamp(kf, 0.0, 1.0) * 3.1416) * (0.55 + 0.45 * vnoise(ruv * vec2(3.0, 0.4)));
+		tone *= 1.0 - 0.45 * skid * sd;
+		rough_add -= 0.1 * skid;
+		// cracks: edges of a 1.6 m Worley cell pattern inside 9 m patches of tired asphalt, faded out before they alias
+		float aa_crack = 1.0 - smoothstep(0.015, 0.05, px);
+		float tired = smoothstep(0.55, 0.7, vnoise(wp / 9.0 + 3.0));
+		if (aa_crack * tired > 0.0) {
+			vec2 cp = wp / 1.6;
+			vec2 ci = floor(cp);
+			vec2 cf = fract(cp);
+			float d1 = 8.0;
+			float d2 = 8.0;
+			for (int y = -1; y <= 1; y++) {
+				for (int x = -1; x <= 1; x++) {
+					vec2 g = vec2(float(x), float(y));
+					float d = length(g + vec2(hash12(ci + g), hash12(ci + g + 19.1)) - cf);
+					d2 = d < d1 ? d1 : min(d2, d);
+					d1 = min(d1, d);
+				}
+			}
+			float crack = (1.0 - smoothstep(0.015, 0.04, d2 - d1)) * tired * aa_crack;
+			tone *= 1.0 - 0.5 * crack * sd;
+			rough_add += 0.1 * crack;
+		}
+		// worn lane arrow every 160 m, 3 m in from the left edge, pointing along the lap
+		vec2 al = vec2(ruv.x - 3.0, ruv.y - floor(ruv.y / 160.0) * 160.0 - 20.0);
+		float shaft = (1.0 - smoothstep(0.12, 0.14, abs(al.x))) * step(0.0, al.y) * step(al.y, 2.6);
+		float head = step(2.6, al.y) * step(al.y, 3.8) * (1.0 - smoothstep(0.0, 0.03, abs(al.x) - 0.45 * (3.8 - al.y)));
+		paint = max(shaft, head) * smoothstep(0.25, 0.55, vnoise(wp * 2.2 + 5.0)) * 0.85;
+		// gutter grime: the edge band of the puddle mask (and the puddle sites) collect dark dirt
+		float grime = smoothstep(0.45, 0.7, COLOR.r) * (0.7 + 0.3 * vnoise(wp * 1.3));
+		tone *= 1.0 - 0.3 * grime * sd;
+	}
 
 	// Damp asphalt: darker, a little glossy. Groove: darker and smoother.
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
@@ -205,6 +265,7 @@ void fragment() {
 	col *= tone * (1.0 - rubber) * (1.0 - 0.13 * oil);
 	col *= mix(vec3(1.0), vec3(0.96, 0.97, 1.02), patch);
 	col *= mix(1.0, 0.72, wear * wetness);
+	col = mix(col, vec3(0.42) * tint.rgb * albedo_scale, paint * sd);
 	col = mix(col, col * 0.15, puddle);
 
 	float rough = mix(base_r, 0.2, damp);
@@ -217,6 +278,7 @@ void fragment() {
 	rough = mix(rough, clamp(rough + (breakup - 0.5) * 0.4, 0.05, 1.0), damp * (1.0 - puddle));
 	// Dry road: roughness follows the macro tone and the polished racing groove, so the low sun shows patches, not a flat sheet.
 	rough = clamp(rough + macro * 0.18 * dd - wear * 0.08 * dd, 0.05, 1.0);
+	rough = clamp(rough + rough_add * sd + paint * sd * 0.2, 0.05, 1.0);
 
 	// World-space normal for a flat road: texture x -> world X, texture y -> world Z, up = Y.
 	// Puddles flatten it to up and carry ripples.
@@ -356,10 +418,25 @@ void fragment() {
 		float big = smoothstep(0.66, 0.72, vnoise(wp / 7.5 + 31.0)) * puddle_variety;
 		float pool = max(max(puddle, smoothstep(pthr, pthr + 0.08, pn)), big);
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
-		EMISSION = refl * fres * amount * reflection_strength * ao;
+		float brk = 1.0;
+		float near = smoothstep(3.0, 16.0, length(world_pos - CAMERA_POSITION_WORLD));
+		if (streak_break > 0.0) {
+			float cell = smoothstep(0.32, 0.68, vnoise(wp / 0.9 + 17.0)) * 0.7 + vnoise(wp / 0.35 + 5.0) * 0.3;
+			brk = mix(1.0, mix(0.2, 1.0, cell) * mix(0.25, 1.0, near), streak_break);
+			// the pools too: spared, they carried the long mirror columns on their own (pass 2 sheet, 2026-12-08)
+			amount *= mix(1.0, mix(0.45, 1.0, smoothstep(0.4, 0.75, vnoise(wp / 0.6 + 41.0))), streak_break * pool);
+		}
+		EMISSION = refl * fres * amount * reflection_strength * ao * brk;
+		if (streak_break > 0.0) {
+			// near the camera a bright shop front still mirrored as one blown pool at the kerb (Yildirim pass 4): cap its
+			// brightest channel there, keep the hue; far streaks keep their full range
+			float near_cap = mix(0.25, 3.0, smoothstep(3.0, 25.0, length(world_pos - CAMERA_POSITION_WORLD)));  // batch 6: 0.45 over 3-16 m still left kerb bars
+			float em = max(EMISSION.r, max(EMISSION.g, EMISSION.b));
+			EMISSION *= near_cap / max(em, near_cap);
+		}
 		if (bold) {
 			float fs = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
-			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao;
+			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao * brk;
 			float bm = max(bs.r, max(bs.g, bs.b));
 			EMISSION += bs * (streak_cap / max(bm, streak_cap));  // cap the brightest channel, keep the hue
 		}
