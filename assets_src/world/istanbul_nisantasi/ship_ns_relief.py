@@ -39,6 +39,23 @@ def reg(path, kind, source="generated:blender", ident=None):
         raise SystemExit("register failed: " + rel)
 
 
+def vram_import(png):
+    """Write <png>.import with the kit impostors' VRAM settings (compress/mode=2, mipmaps, size_limit 1024; test_memory_diet,
+    test_mobile_readiness), from impostor_bld_tk_a1_<channel>.png.import; Godot fills in the imported paths on --import.
+    Keeps the file's own uid when it already has one."""
+    ch = "emissive" if png.endswith("_emissive.png") else "basecolor"
+    tpl = open(os.path.join(BTEX, "impostor_bld_tk_a1_%s.png.import" % ch), encoding="utf-8", newline="").read()
+    tpl = tpl.replace("impostor_bld_tk_a1_%s" % ch, os.path.basename(png)[:-4])
+    old = png + ".import"
+    if os.path.isfile(old):
+        m = re.search(r'uid="(uid://[a-z0-9]+)"', open(old, encoding="utf-8").read())
+        if m:
+            tpl = re.sub(r'uid="uid://[a-z0-9]+"', 'uid="%s"' % m.group(1), tpl, count=1)
+    else:
+        tpl = "".join(ln for ln in tpl.splitlines(keepends=True) if not ln.startswith("uid="))   # Godot assigns a new uid
+    open(old, "w", encoding="utf-8", newline="").write(tpl)
+
+
 def main():
     cat_new = json.load(open(os.path.join(OUT, "catalog.json"), encoding="utf-8"))
     ids = [b["id"] for b in cat_new["buildings"]]
@@ -48,6 +65,7 @@ def main():
         for ch in ("basecolor", "emissive"):
             name = "impostor_%s_%s.png" % (i, ch)
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(BTEX, name))
+            vram_import(os.path.join(BTEX, name))
             reg(os.path.join(BTEX, name), "texture", "generated:python")
     cpath = os.path.join(DST, "catalog.json")
     cat = json.load(open(cpath, encoding="utf-8"))
