@@ -73,6 +73,12 @@ const TRACK_HOURS: Dictionary = {
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	"istanbul_maslak": {"night": {"road_reflection": 1.3}},
+	# Dolapdere day: overcast workshop quarter, soft sun, grey sky (owner bar 2026-12-07; tuned on evidence/district_dolapdere/after3).
+	"istanbul_dolapdere": {"day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
+		"ambient_color": Color(0.80, 0.81, 0.84), "grade_saturation": 0.88,
+		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
+			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
+			"haze_colour": Color(0.74, 0.75, 0.77), "haze_amount": 0.7}}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0

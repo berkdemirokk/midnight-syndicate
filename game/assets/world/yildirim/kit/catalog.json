@@ -25,7 +25,7 @@
    "height": 19.1,
    "tris": {
     "LOD0": 5984,
-    "LOD1": 984,
+    "LOD1": 1420,
     "LOD2": 10
    },
    "materials": [
@@ -114,7 +114,7 @@
    "height": 22.3,
    "tris": {
     "LOD0": 7266,
-    "LOD1": 1450,
+    "LOD1": 1802,
     "LOD2": 10
    },
    "materials": [
@@ -202,7 +202,7 @@
    "height": 22.0,
    "tris": {
     "LOD0": 7646,
-    "LOD1": 1028,
+    "LOD1": 1380,
     "LOD2": 10
    },
    "materials": [
@@ -292,7 +292,7 @@
    "height": 19.2,
    "tris": {
     "LOD0": 7574,
-    "LOD1": 970,
+    "LOD1": 1534,
     "LOD2": 10
    },
    "materials": [
@@ -382,7 +382,7 @@
    "height": 17.112,
    "tris": {
     "LOD0": 3614,
-    "LOD1": 402,
+    "LOD1": 646,
     "LOD2": 10
    },
    "materials": [
@@ -472,7 +472,7 @@
    "height": 17.001,
    "tris": {
     "LOD0": 3682,
-    "LOD1": 450,
+    "LOD1": 694,
     "LOD2": 10
    },
    "materials": [
@@ -559,7 +559,7 @@
    "height": 25.1,
    "tris": {
     "LOD0": 9360,
-    "LOD1": 1196,
+    "LOD1": 1488,
     "LOD2": 10
    },
    "materials": [
@@ -649,7 +649,7 @@
    "height": 25.1,
    "tris": {
     "LOD0": 8972,
-    "LOD1": 1894,
+    "LOD1": 2338,
     "LOD2": 10
    },
    "materials": [
@@ -751,7 +751,7 @@
    "height": 22.4,
    "tris": {
     "LOD0": 9118,
-    "LOD1": 1640,
+    "LOD1": 2124,
     "LOD2": 10
    },
    "materials": [
@@ -855,7 +855,7 @@
    "height": 23.1,
    "tris": {
     "LOD0": 8654,
-    "LOD1": 1642,
+    "LOD1": 2094,
     "LOD2": 10
    },
    "materials": [

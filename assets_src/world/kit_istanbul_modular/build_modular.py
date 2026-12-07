@@ -314,7 +314,12 @@ def build_apt(sp, lod, rng):
                 nb = max(2, int(round(span / 3.9)))
             ops = bi.plain_ops(rng, f, False, floors_z, nb, wall, 0.4, 0.95, 1.8)
         bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 0.9)
-        bb.emit_ops(b, f, ops, dface)
+        lod1_front = not detail and name == "front"          # Low preset 35-110 m: real reveals, heads, sills (dd_families.lod1_*)
+        if lod1_front:
+            dd_families.lod1_deepen(ops)
+        bb.emit_ops(b, f, ops, dface or lod1_front)
+        if lod1_front:
+            dd_families.lod1_frames(b, f, ops, trim, sill=F < 6)
         if detail:
             win_frames_lite(b, f, ops, trim, surround=(name == "front"))
             for o in ops:
