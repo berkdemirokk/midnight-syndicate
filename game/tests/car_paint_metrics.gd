@@ -22,6 +22,7 @@ const CARS_FIXED: PackedStringArray = [
 	"noctra_sable",  # 2026-12-07: starter/menu hero, same recipe (noise 18.5 -> 7.4, disagreement 0)
 	"bosfor_moda", "arden_shaker", "arden_bruiser", "arden_havoc", "arden_ramjet", "noctra_meridian",  # 2026-12-07 batch 3, same recipe (noise 12-14 -> 5.2-8.1, disagreement 0)
 	"bosfor_sahil", "kestrel_vanta", "bosfor_yildirim", "bosfor_vali", "kestrel_lynx", "kestrel_marten",  # 2026-12-08 batch 4, same recipe (noise 14-19 -> 4.0-8.3, disagreement 0)
+	"bosfor_kivilcim", "atmaca_modified",  # 2026-12-08 batch 5 (noise 20 -> 5.9 / 6.8, disagreement 0)
 ]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [

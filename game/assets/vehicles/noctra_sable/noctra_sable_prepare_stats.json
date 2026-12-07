@@ -2,13 +2,13 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
  "lod0": {
-  "tris": 93613,
+  "tris": 94545,
   "tris_by_node": {
    "body": 28991,
-   "brake_FL": 2277,
-   "brake_FR": 2276,
-   "brake_RL": 2214,
-   "brake_RR": 2214,
+   "brake_FL": 2353,
+   "brake_FR": 2352,
+   "brake_RL": 2288,
+   "brake_RR": 2288,
    "col_body": 90,
    "exhaust": 3864,
    "glass": 4046,
@@ -18,10 +18,10 @@
    "plate_rear": 2,
    "trim": 17698,
    "underbody": 1748,
-   "wheel_FL": 4716,
-   "wheel_FR": 4716,
-   "wheel_RL": 4717,
-   "wheel_RR": 4717
+   "wheel_FL": 4874,
+   "wheel_FR": 4874,
+   "wheel_RL": 4875,
+   "wheel_RR": 4875
   },
   "slots_by_node": {
    "body": [
