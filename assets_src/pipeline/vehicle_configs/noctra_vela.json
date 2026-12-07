@@ -298,5 +298,8 @@
   },
   "lift_mm_lod1": {
     "Paint_Rally_Blue": 8
-  }
+  },
+  "paint_smooth_passes": 10,
+  "paint_unify_deg": 30,
+  "merge_vertices": true
 }

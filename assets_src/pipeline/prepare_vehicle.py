@@ -859,7 +859,8 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
         loop_normals, loop_cols = [], []
         # paint_minor_share (config): face-weighted normals at crease slivers, see weight_minor_corners
         paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0),
-                                   cfg.get("paint_unify_deg", 0.0), cfg.get("paint_passes", SMOOTH_PASSES)) if level == 0 else {}
+                                   cfg.get("paint_unify_deg", 0.0),
+                                   cfg.get("paint_passes", cfg.get("paint_smooth_passes", SMOOTH_PASSES))) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None
