@@ -68,3 +68,6 @@ evidence/screens/**/*.webp
 evidence/screens/**/*.exr
 evidence/screens/**/*.mp4
 evidence/screens/**/*.gif
+
+# Yildirim look pass: full-size PNGs stay local
+evidence/district_yildirim/**/*.png
