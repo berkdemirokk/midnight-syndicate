@@ -17,9 +17,12 @@ const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const MISSING_PATH: String = "res://does_not_exist/none.tscn"  ## RaceScene falls back to the development circuit
 ## The values the iPhone budgets were measured on (High 450k primitives / 500 draws, Low 230k / 230).
 const PHONE: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 140.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
-const PHONE_LOW: Dictionary = {"lod0_end_m": 10.0, "lod1_end_m": 35.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+## Low LOD1 to 110 m (was 35, copied from Yildirim): past 35 m the facades became grey impostor boxes on Low (Taksim Low
+## day 2026-12-07). Measured at 110 m, Low, 10 s after GO: Taksim 165,422 tris / 202 draws worst, Nisantasi 129,449 / 140,
+## Dolapdere 156,637 / 180, Yildirim 158,367 / 148 (desktop counts; the 230k / 230 Low cap keeps >= 10 % headroom).
+const PHONE_LOW: Dictionary = {"lod0_end_m": 10.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 ## Yildirim keeps LOD0 to 18 m on Low (fx/r4-lowdist: the district with Low draw headroom; window frames instead of flat panes)
-const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 35.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 
 
 func _low(path: String) -> Dictionary:
