@@ -61,7 +61,7 @@ material_looks = {
 "glow_energy_mul": 1.2
 },
 "M_Lamp_Interior": {
-"energy_mul": 1.5
+"energy_mul": 1.0
 },
 "M_Lamp_Warm": {
 "energy_mul": 1.3

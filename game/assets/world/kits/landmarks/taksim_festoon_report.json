@@ -1,0 +1,23 @@
+{
+  "generator": "assets_src/world/tracks/istanbul_taksim/build_festoon.py",
+  "assets": {
+    "a": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_festoon_a.glb",
+      "tris": 696,
+      "dims_m": [
+        18.01,
+        0.24,
+        1.46
+      ]
+    },
+    "b": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_festoon_b.glb",
+      "tris": 968,
+      "dims_m": [
+        18.01,
+        2.1,
+        1.73
+      ]
+    }
+  }
+}
