@@ -257,7 +257,7 @@ void fragment() {
 		// Streak: three taps down the mirror image, one step apart. The step is at least one mirror texel, so the taps
 		// read as a continuous line, not stepped ghost copies (the Taksim blocks). Added only where the tap is a light above
 		// the threshold, so lamps and neon stretch toward the viewer and the dim street does not.
-		float texel_v = 1.0 / float(textureSize(planar_reflection, 0).y);
+		float texel_v = 1.0 / float(max(textureSize(planar_reflection, 0).y, 1));
 		float smear = max(reflection_smear * mix(1.0, 0.45, puddle), texel_v);
 		vec3 streak = vec3(0.0);
 		for (int j = 1; j <= 3; j++) {
@@ -271,7 +271,6 @@ void fragment() {
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-		// The whole wet road reflects, puddles most. Dry road: nothing.
 		// Puddle mask: the mirror shows in pools (vertex puddle or a sharp 3 m noise pattern); damp asphalt between them stays dark.
 		float pool = max(puddle, smoothstep(0.56, 0.64, vnoise(wp / 3.2) * 0.6 + vnoise(wp / 1.1) * 0.4));
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
