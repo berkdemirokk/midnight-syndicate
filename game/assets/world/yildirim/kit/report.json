@@ -82,49 +82,49 @@
   },
   "bld_dd_f1": {
    "lod0": 4482,
-   "lod1": 262,
+   "lod1": 468,
    "lod2": 10,
-   "lod1_ratio": 0.058,
+   "lod1_ratio": 0.104,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_f2": {
    "lod0": 4556,
-   "lod1": 418,
+   "lod1": 660,
    "lod2": 10,
-   "lod1_ratio": 0.092,
+   "lod1_ratio": 0.145,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_g1": {
    "lod0": 8905,
-   "lod1": 492,
+   "lod1": 856,
    "lod2": 10,
-   "lod1_ratio": 0.055,
+   "lod1_ratio": 0.096,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_g2": {
    "lod0": 7476,
-   "lod1": 494,
+   "lod1": 762,
    "lod2": 10,
-   "lod1_ratio": 0.066,
+   "lod1_ratio": 0.102,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_h1": {
    "lod0": 7468,
-   "lod1": 1552,
+   "lod1": 1988,
    "lod2": 10,
-   "lod1_ratio": 0.208,
+   "lod1_ratio": 0.266,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_h2": {
    "lod0": 7426,
-   "lod1": 1558,
+   "lod1": 2066,
    "lod2": 10,
-   "lod1_ratio": 0.21,
+   "lod1_ratio": 0.278,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
@@ -242,25 +242,25 @@
   },
   "bld_dd_f4": {
    "lod0": 4574,
-   "lod1": 386,
+   "lod1": 500,
    "lod2": 10,
-   "lod1_ratio": 0.084,
+   "lod1_ratio": 0.109,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_f5": {
    "lod0": 4628,
-   "lod1": 418,
+   "lod1": 614,
    "lod2": 10,
-   "lod1_ratio": 0.09,
+   "lod1_ratio": 0.133,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_dd_g3": {
    "lod0": 7221,
-   "lod1": 354,
+   "lod1": 558,
    "lod2": 10,
-   "lod1_ratio": 0.049,
+   "lod1_ratio": 0.077,
    "lod1_ok": true,
    "lod0_in_budget": true
   }

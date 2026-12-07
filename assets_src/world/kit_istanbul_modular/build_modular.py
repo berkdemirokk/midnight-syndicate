@@ -523,7 +523,7 @@ def shed_interior(b, f, u0, u1, OH, kind, rng, depth=5.0):
 
 
 def roll_shutter(b, f, u0, u1, OH, v_bottom, mat, detail):
-    tc = 0.2 if detail else 0.02
+    tc = 0.2 if detail else 0.14                              # LOD1 curtain sits 14 cm in (was 2 cm: a painted shutter on Low)
     """Roll-down shutter in the bay opening: housing box under the lintel, corrugated curtain with ribs, bottom bar, guide rails."""
     bb.fbox(b, f, u0, u1, OH - 0.42, OH, 0.04, 0.36, mat)
     bb.fbox(b, f, u0, u1, OH - 0.46, OH - 0.42, 0.0, 0.36, "M_Frame")
@@ -538,6 +538,14 @@ def roll_shutter(b, f, u0, u1, OH, v_bottom, mat, detail):
             bb.fbox(b, f, uu, uu + 0.08, 0.0, OH, 0.04, 0.22, "M_Frame")
         bb.fbox(b, f, u0 + 0.08, u1 - 0.08, v_bottom - 0.02, v_bottom + 0.1, 0.1, 0.24, "M_Frame")
         bb.fbox(b, f, 0.5 * (u0 + u1) - 0.05, 0.5 * (u0 + u1) + 0.05, v_bottom + 0.0, v_bottom + 0.22, 0.04, 0.1, "M_Frame")   # pull handle / padlock
+    else:                                                     # LOD1: guide rails, bottom bar and a coarse rib every 45 cm
+        for uu in (u0, u1 - 0.08):
+            bb.fbox(b, f, uu, uu + 0.08, 0.0, OH - 0.42, 0.0, tc, "M_Frame")
+        bb.fbox(b, f, u0 + 0.08, u1 - 0.08, v_bottom - 0.02, v_bottom + 0.1, tc - 0.08, tc, "M_Frame")
+        v = v_bottom + 0.3
+        while v < vt - 0.15:
+            rib(b, f, u0 + 0.08, u1 - 0.08, v, 0.06, tc - 0.05, tc, mat)
+            v += 0.45
 
 
 def flat_roof_dd(b, sp, W, D, ze, wall, trim, detail, rng, PAR=0.95):
@@ -667,7 +675,13 @@ def build_shed(sp, lod, rng):
                 if F == 2:
                     bi.win_op(ops, rng, cu - 0.55, cu + 0.55, GH + 0.9, GH + 2.3, wall, 0.4, False)
         bb.wall_decomp(b, fc, ops, wall, base, 1.0 if name == "front" else 0.9)
-        bb.emit_ops(b, fc, ops, dface)
+        lod1_front = not detail and name == "front"
+        if lod1_front:
+            dd_families.lod1_deepen(ops)
+        bb.emit_ops(b, fc, ops, dface or lod1_front)
+        if lod1_front:
+            dd_families.lod1_frames(b, fc, ops, trim)
+            bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.22, ze, -0.14, 0.0, trim)                 # eave band (LOD0 has it on every face)
         if detail:
             win_frames_lite(b, fc, ops, trim, surround=(name == "front"))
             bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.22, ze, -0.14, 0.0, trim)                 # cornice / eave band
@@ -792,7 +806,14 @@ def build_stone(sp, lod, rng):
             floors_z = [1.0] + [zz + 0.45 for zz in zs[1:]]
             ops = bi.plain_ops(rng, f, False, floors_z, nb, wall, 0.4, 0.95, FHs - 1.0)
         bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 1.0)
-        bb.emit_ops(b, f, ops, dface)
+        lod1_front = not detail and name == "front"
+        if lod1_front:
+            dd_families.lod1_deepen(ops)
+        bb.emit_ops(b, f, ops, dface or lod1_front)
+        if lod1_front:
+            dd_families.lod1_frames(b, f, ops, trim)
+            bb.fbox(b, f, -0.05, f.W + 0.05, GH - 0.3, GH + 0.1, -0.16, 0.0, trim)            # belt course over the ground floor
+            bb.fbox(b, f, -0.1, f.W + 0.1, ze - 0.3, ze + 0.12, -0.3, 0.0, trim)             # cornice
         if detail:
             if name == "front":
                 bi.win_frames(b, f, ops, trim, "M_Paint_Shutter_Green", True)
@@ -944,7 +965,14 @@ def build_apt70(sp, lod, rng):
             floors_z = [1.0] + [zz + 0.55 for zz in zs[1:]]
             ops = bi.plain_ops(rng, f, False, floors_z, nb, wall, 0.4, 1.1, 1.5)
         bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 1.0)
-        bb.emit_ops(b, f, ops, dface)
+        lod1_front = not detail and name == "front"
+        if lod1_front:
+            dd_families.lod1_deepen(ops)
+        bb.emit_ops(b, f, ops, dface or lod1_front)
+        if lod1_front:
+            dd_families.lod1_frames(b, f, ops, trim, sill=False)
+            bb.fbox(b, f, -0.05, f.W + 0.05, GH - 0.3, GH + 0.1, -0.16, 0.0, trim)            # belt course over the ground floor
+            bb.fbox(b, f, -0.1, f.W + 0.1, ze - 0.3, ze + 0.12, -0.3, 0.0, trim)             # cornice
         if detail:
             if name == "front":                  # side and back windows keep their reveals only (draw budget: 7 storeys)
                 win_frames_lite(b, f, ops, trim, surround=True)
