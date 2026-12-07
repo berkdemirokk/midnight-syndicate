@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="Script" path="res://world/istanbul_dolapdere/dolapdere_dressing.gd" id="2_dress"]
 
 [node name="IstanbulDolapdere" type="Node3D"]
 script = ExtResource("1_builder")
@@ -45,6 +46,9 @@ parked_car_count_desktop = 80
 impostor_walls = true
 lod1_rails = true
 material_looks = {
+"M_CeilingStrip": {
+"energy_mul": 1.8
+},
 "M_Dd_ClothWhite": {
 "albedo_mul": Color(0.42, 0.42, 0.42, 1)
 },
@@ -162,3 +166,6 @@ material_looks = {
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("2_dress")

@@ -1,5 +1,14 @@
 # Progress
 
+## Session 2026-12-07 (late): Dolapdere bays, lift cars, street cables, night laundry (branch claude/district-dolapdere-75ea05)
+
+- Merged day/premium-push 25b69277 (incl. 730f7374, capture harness swallows real input).
+- place_bay_lights.py (layout pass): workshop_fluor fills 5 -> 8, one back-wall wash per bay (6 new omni). M_CeilingStrip energy x1.8 in the Dolapdere material_looks.
+- game/world/istanbul_dolapdere/dolapdere_dressing.gd (new, Dressing node in the track scene): a LOD2 rival car (kestrel_marten, bosfor_sahil, bosfor_lale; already credited, no download) on the lift of each hero workshop's open bay, col_body hull hidden, paint and lamps overridden; 4 sagging cables across the street (s 270, 1662, 1735, 330; facade-to-facade raycast) with 28 hanging bulbs, warm-lit and one pool light each when lamps are on; cloth materials desaturated to 25 % colour at night.
+- Capture (desktop RTX 5060 Ti, phone profile NOT RUN), all lighting_valid true: High peak 318,355 prims / 344 draws, Low peak 152,314 / 219. Sheet evidence/district_dolapdere/bays/bays_vs_concept.jpg; sidecars in bays/frames.
+- Tests: 6 Dolapdere files, 29 tests, 0 failed. validate 1627 records, 0 failing.
+- Open: the lift car is small and reads silver-grey from the race line (metallic paint reflects); bay interiors brighter but still not concept-bright.
+
 ## Session 2026-12-07 (evening): Dolapdere houses in the track (branch claude/district-dolapdere-75ea05)
 - 4d1eb601: new Dolapdere-only kit assets_src/world/kit_dd_houses: 5 Balat-style row houses bld_ddh_a1..c1. They have a 0.8-1.0 m cumba on corbels, shutters, a 0.7 m shop recess with roll shutters, laundry, cables, AC and a dish. LOD0 2468-3727 tris, LOD1/LOD0 <= 0.30. Existing material names only.
 - 68392e0b, 34e1cff3: shipped into yildirim/kit. place_houses.py swaps all 75 first-row bld_apt_* for 105 houses, drops 113 old box signs and 19 ACs, and adds 52 signs on the house shops. ASSET_MANIFEST validate passes: 1541 records, 0 failing.
