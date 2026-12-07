@@ -18,6 +18,8 @@ const CARS_FIXED: PackedStringArray = [
 	"bosfor_galata", "bosfor_kartal", "bosfor_lale", "bosfor_pera", "kestrel_apex", "noctra_azure",
 	"kestrel_revenant",  # 2026-12-07: rebuilt from the V12 Goblin shell (noise 18.2 -> 8.1, disagreement 12.4 -> 0.6)
 	"kestrel_strike",  # 2026-12-07: Firestorm redesign, crisp panel folds, welded paint (noise 26.0 -> 5.0)
+	# 2026-12-07: welded sources + paint_unify_deg 30 + paint_smooth_passes 10 (24 on the Moda), no geometry change
+	"noctra_vela", "atmaca_modified", "bosfor_kivilcim", "kestrel_marten", "bosfor_moda",
 ]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [
