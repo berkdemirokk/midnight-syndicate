@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1y326cavdr27"
-path="res://.godot/imported/barber-shop_lod0_oak_normal.jpg-f608812fc89734d083573bfe08959e9f.ctex"
+path.s3tc="res://.godot/imported/barber-shop_lod0_oak_normal.jpg-f608812fc89734d083573bfe08959e9f.s3tc.ctex"
+path.etc2="res://.godot/imported/barber-shop_lod0_oak_normal.jpg-f608812fc89734d083573bfe08959e9f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c0aed91a855014e6e234596ef1e8194d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/barber-shop_lod0_oak_normal.jpg"
-dest_files=["res://.godot/imported/barber-shop_lod0_oak_normal.jpg-f608812fc89734d083573bfe08959e9f.ctex"]
+dest_files=["res://.godot/imported/barber-shop_lod0_oak_normal.jpg-f608812fc89734d083573bfe08959e9f.s3tc.ctex", "res://.godot/imported/barber-shop_lod0_oak_normal.jpg-f608812fc89734d083573bfe08959e9f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

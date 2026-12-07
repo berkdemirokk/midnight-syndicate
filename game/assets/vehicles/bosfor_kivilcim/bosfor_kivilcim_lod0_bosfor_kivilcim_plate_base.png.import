@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clnwnt43ymjac"
-path="res://.godot/imported/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png-16d016fa2c5ecc358e85dd4cd795124f.ctex"
+path.bptc="res://.godot/imported/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png-16d016fa2c5ecc358e85dd4cd795124f.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png-16d016fa2c5ecc358e85dd4cd795124f.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "575ca3b53c54b1f6b86a35c75a050dd6"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/bosfor_kivilcim/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png-16d016fa2c5ecc358e85dd4cd795124f.ctex"]
+dest_files=["res://.godot/imported/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png-16d016fa2c5ecc358e85dd4cd795124f.bptc.ctex", "res://.godot/imported/bosfor_kivilcim_lod0_bosfor_kivilcim_plate_base.png-16d016fa2c5ecc358e85dd4cd795124f.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

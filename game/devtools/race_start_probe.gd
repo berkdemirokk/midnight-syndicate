@@ -2,7 +2,7 @@ extends Node
 ## Deterministic headless measurement of the first seconds of a race: the real RaceScene on a track, an autopilot
 ## player and rivals, sampled every 0.5 s after GO. Writes the field (place, speed, gaps, overtakes) as JSON.
 ##   godot --headless --fixed-fps 60 --path game res://devtools/race_start_boot.tscn -- --out=evidence/race_start/before.json
-## Options: --track=bogaz|galata|maslak|city  --seconds=20  --opponents=5  --tod=night  --skill=0.97  --label=text
+## Options: --track=bogaz|galata|maslak|city|yildirim|dolapdere|taksim|nisantasi  --seconds=20  --opponents=5  --tod=night  --skill=0.97  --label=text
 ##   --legacy  the autopilot as it was before: keeps its grid lane 150 m, does not pass cars held to a pace
 ##   --nopack  rivals without the early-race pack effect (the behaviour before this change)
 ##   --nolaunch  chase camera without the GO push (the behaviour before this change)
@@ -18,6 +18,10 @@ const TRACKS: Dictionary = {
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 	"city": "res://world/city_01/city_01.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
+	"dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
+	"nisantasi": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
 }
 const SAMPLE_S: float = 0.5
 const GUARD_FRAMES: int = 3600
@@ -39,6 +43,9 @@ var _names: Dictionary = {}  ## car -> standings name
 var _touch_open: Dictionary = {}  ## sorted pair key -> index in _touches of the running touch
 var _touches: Array = []  ## {pair, t, last_t, ticks, min_speed_rel_kmh}
 const CONTACT_CAR_RANGE_M: float = 3.4  ## another car this close to the hit point counts as the other party
+const EDGE_RIDE_M: float = 1.2  ## car centre this close to the road edge (about 0.2 m of body to the wall) counts as wall riding
+const EDGE_RIDE_MIN_KMH: float = 30.0
+var _edge_s: Dictionary = {}  ## car -> seconds ridden along the road edge
 
 
 func _ready() -> void:
@@ -143,7 +150,7 @@ func _run() -> void:
 		c.hit.connect(_on_car_hit.bind(c))
 	var grid: Array = []
 	for st: Dictionary in race.get_standings():
-		grid.append({"name": st["name"], "car": (st["car"] as Node).name, "grid_distance_m": snappedf(float(st["distance"]), 0.01), "place": st["place"], "is_player": st["car"] == player})
+		grid.append({"name": st["name"], "car": (st["car"] as Node).name, "grid_distance_m": snappedf(float(st["distance"]), 0.01), "place": st["place"], "is_player": st["car"] == player, "lat_m": snappedf(_lat_of(st["car"] as Node3D), 0.01)})
 	var samples: Array = []
 	var cam_curve: Array = []
 	var t_next: float = 0.0
@@ -154,6 +161,7 @@ func _run() -> void:
 			cam_curve.append({"t": snappedf(race.race_time, 0.001), "fov_deg": snappedf(_scene.camera.fov, 0.001), "back_m": snappedf(_scene.camera.kick_back_m, 0.001), "launch_env": snappedf(_scene.camera.launch_envelope(), 0.001), "speed_kmh": snappedf(player.speed_kmh, 0.1)})
 		if race.race_time > 0.0:
 			_track_touches(race.race_time)
+			_track_edges()
 		if race.race_time >= t_next - 0.0001:
 			samples.append(_sample(race, player, t_next))
 			t_next += SAMPLE_S
@@ -162,6 +170,7 @@ func _run() -> void:
 	var summary: Dictionary = _summary(samples, seconds)
 	summary["contacts"] = _contact_summary(player)
 	summary["touches"] = _touch_summary(player)
+	summary["ai_quality"] = _ai_quality()
 	var report: Dictionary = {
 		"label": label,
 		"track": track_key,
@@ -297,6 +306,39 @@ func _on_position_changed(car: ArcadeCar, place: int) -> void:
 	_last_places[car] = place
 
 
+## Wall riding: seconds each car spends at speed with its centre within EDGE_RIDE_M of the road edge.
+func _track_edges() -> void:
+	for car: ArcadeCar in _scene.cars:
+		if car.speed_kmh < EDGE_RIDE_MIN_KMH:
+			continue
+		var s: float = _scene.track.get_progress(car.global_position)
+		var lat: float = _scene.track.get_lateral_offset(car.global_position, s)
+		var span: Vector2 = _scene.track.get_road_span(s)
+		if minf(lat - span.x, span.y - lat) < EDGE_RIDE_M:
+			_edge_s[car] = float(_edge_s.get(car, 0.0)) + TICK_S
+
+
+## Per car: stuck recoveries, teleports, wall hits and seconds of wall riding (AIDriver.stuck_count / reset_count).
+func _ai_quality() -> Dictionary:
+	var out: Dictionary = {}
+	for car: ArcadeCar in _scene.cars:
+		var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+		if d == null:
+			d = _scene.player_ai if car == _scene.player else null
+		var walls: int = 0
+		for ev: Dictionary in _contacts:
+			if ev["other"] == "wall" and ev["car"] == str(_names.get(car, car.name)):
+				walls += 1
+		out[str(_names.get(car, car.name))] = {"stuck": d.stuck_count if d != null else -1, "resets": d.reset_count if d != null else -1,
+			"wall_hits": walls, "edge_ride_s": snappedf(float(_edge_s.get(car, 0.0)), 0.1), "is_player": car == _scene.player}
+	return out
+
+
+func _lat_of(car: Node3D) -> float:
+	var s: float = _scene.track.get_progress(car.global_position)
+	return _scene.track.get_lateral_offset(car.global_position, s)
+
+
 func _sample(race: RaceManager, player: ArcadeCar, t: float) -> Dictionary:
 	var st: Array = race.get_standings()
 	var me: Dictionary = {}
@@ -329,6 +371,7 @@ func _sample(race: RaceManager, player: ArcadeCar, t: float) -> Dictionary:
 		"t": snappedf(t, 0.01),
 		"place": race.get_position(player),
 		"player_kmh": snappedf(player.speed_kmh, 0.1),
+		"player_gear": player.gear,
 		"gap_ahead_m": snappedf(ahead_m, 0.1) if ahead_m < INF else null,
 		"gap_ahead_s": snappedf(ahead_m / my_v, 0.01) if ahead_m < INF else null,
 		"gap_behind_m": snappedf(behind_m, 0.1) if behind_m < INF else null,

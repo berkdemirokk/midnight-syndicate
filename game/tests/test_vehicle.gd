@@ -612,7 +612,9 @@ func test_gear_rpm() -> void:
 	metric("gear_max_at_150", max_gear)
 	metric("gear_first_upshift_kmh", first_up_kmh)
 	# 2026-12-04: 1st gear ran to 125 km/h, so the HUD read gear 1 at 116 km/h ten seconds into a race
-	check(first_up_kmh > 0.0 and first_up_kmh < 105.0, "gear: first upshift at %.0f km/h, want a 1st gear that ends below 105" % first_up_kmh)
+	# 2026-12-07: 1st still ran to 91 km/h (ratio 3.3): the adversarial review read gear 1 at 89 km/h in yildirim_night_low
+	# after a slow corner. 1st now ends near 75 km/h, so 89 km/h is always 2nd or higher.
+	check(first_up_kmh > 0.0 and first_up_kmh < 80.0, "gear: first upshift at %.0f km/h, want a 1st gear that ends below 80" % first_up_kmh)
 	metric("gear_rpm_drop_checks", drop_checks)
 	metric("gear_rpm_drop_bad", drop_bad)
 	check(upshifts >= 2, "gear: only %d upshifts reaching 150 km/h" % upshifts)

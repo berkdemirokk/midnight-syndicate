@@ -1,0 +1,47 @@
+extends "res://tests/test_case.gd"
+## Yildirim street life (world/istanbul_yildirim/yildirim_street_life.gd): the track places people on the pavement in
+## front of its shops, never on the road, within the draw budget (three figure models per 120 m chunk, two LODs), and
+## laundry lines across the street high enough to clear the cars and the chase camera.
+
+const SCENE_PATH: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
+const MIN_PEOPLE: int = 30
+const MAX_PEOPLE: int = 200
+const MIN_LINES: int = 8
+const LINE_CLEAR_M: float = 5.5
+
+
+func test_people_and_laundry() -> void:
+	var track: CityBuilder = (load(SCENE_PATH) as PackedScene).instantiate() as CityBuilder
+	add(track)
+	await frames(4)
+	var life: YildirimStreetLife = track.get_node_or_null("StreetLife") as YildirimStreetLife
+	check(life != null, "the Yildirim track has no StreetLife node")
+	if life == null:
+		await cleanup([track])
+		return
+	var n: int = life.placements.size()
+	metric("yildirim_people", n)
+	check(n >= MIN_PEOPLE and n <= MAX_PEOPLE, "%d people placed, want %d-%d" % [n, MIN_PEOPLE, MAX_PEOPLE])
+	var half_road: float = float(track.get("width")) * 0.5
+	var on_road: int = 0
+	var per_chunk: Dictionary = {}
+	for p: Dictionary in life.placements:
+		var pos: Vector3 = p["pos"]
+		var c: Vector3 = track.get_point_at(track.get_progress(pos))
+		if Vector2(pos.x - c.x, pos.z - c.z).length() < half_road + 0.3:
+			on_road += 1
+		per_chunk[p["chunk"]] = true
+	check(on_road == 0, "%d people stand on the road" % on_road)
+	var people_mm: int = life.get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with("people_")).size()
+	metric("yildirim_people_multimeshes", people_mm)
+	check(people_mm <= per_chunk.size() * 3 * 2, "%d people multimeshes for %d chunks: over 3 figures x 2 LODs a chunk" % [people_mm, per_chunk.size()])
+	metric("yildirim_laundry_lines", life.lines.size())
+	metric("yildirim_planters", life.planters.size())
+	check(life.lines.size() >= MIN_LINES, "only %d laundry lines across the street" % life.lines.size())
+	var low: int = 0
+	for l: Dictionary in life.lines:
+		var mid: Vector3 = ((l["a"] as Vector3) + (l["b"] as Vector3)) * 0.5
+		if mid.y - track.get_point_at(track.get_progress(mid)).y < LINE_CLEAR_M:
+			low += 1
+	check(low == 0, "%d laundry lines hang under %.1f m over the road" % [low, LINE_CLEAR_M])
+	await cleanup([track])

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dq20uegdg7t87"
-path="res://.godot/imported/corner-shop_lod0_concrete_normal.jpg-f9b799bc28a48499282ea188f0044065.ctex"
+path.s3tc="res://.godot/imported/corner-shop_lod0_concrete_normal.jpg-f9b799bc28a48499282ea188f0044065.s3tc.ctex"
+path.etc2="res://.godot/imported/corner-shop_lod0_concrete_normal.jpg-f9b799bc28a48499282ea188f0044065.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "15cac47214d4af883fde67110e346ce4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/corner-shop_lod0_concrete_normal.jpg"
-dest_files=["res://.godot/imported/corner-shop_lod0_concrete_normal.jpg-f9b799bc28a48499282ea188f0044065.ctex"]
+dest_files=["res://.godot/imported/corner-shop_lod0_concrete_normal.jpg-f9b799bc28a48499282ea188f0044065.s3tc.ctex", "res://.godot/imported/corner-shop_lod0_concrete_normal.jpg-f9b799bc28a48499282ea188f0044065.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

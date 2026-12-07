@@ -50,6 +50,7 @@
   "wheel_fill_lod2": "M_Tire",
   "decimate_retry": true,
   "merge_vertices": true,
+  "paint_unify_deg": 30,
   "decimate": {
     "1": {
       "body": 0.32,

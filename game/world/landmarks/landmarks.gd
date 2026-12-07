@@ -35,8 +35,8 @@ const CREASE_COS: float = 0.5  ## faces more than 60 degrees apart keep a hard e
 
 ## Surface name (glTF material name from the kit) -> look. glow is emission at night in units of the shader.
 const MATERIALS: Dictionary = {
-	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 0.85, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "glow_color": Color(1.0, 0.74, 0.46)},
-	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.3, "glow_color": WARM},
+	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 1.25, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "glow_color": Color(1.0, 0.6, 0.24)},
+	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.75, "glow_color": WARM},
 	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 1.8, "flood": 0.0, "glow_color": Color(1.0, 0.7, 0.35)},
 	"M_Lamp": {"base": Color(1.0, 0.88, 0.6), "rough": 0.3, "metal": 0.0, "glow": 6.0, "flood": 0.0, "glow_color": Color(1.0, 0.85, 0.55)},
 	"M_Iron": {"base": Color(0.1, 0.1, 0.11), "rough": 0.4, "metal": 0.8, "glow": 0.0, "flood": 0.1, "glow_color": WARM},
@@ -127,7 +127,7 @@ func set_night(amount: float) -> void:
 		(m as ShaderMaterial).set_shader_parameter("night", _night)
 	if _photo != null:
 		_photo.set_shader_parameter("night", _night * PHOTO_GLOW)
-		_photo.set_shader_parameter("tint", Vector3(0.9, 0.78, 0.6).lerp(Vector3(0.6, 0.55, 0.5), _night))  # by day: the sandstone of the towers
+		_photo.set_shader_parameter("tint", Vector3(0.9, 0.78, 0.6).lerp(Vector3(0.72, 0.5, 0.26), _night))  # by day: the sandstone of the towers
 	for l: OmniLight3D in _lights:
 		l.visible = _night > 0.0
 		l.light_energy = _light_energy(l.name)

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bsgqioq003y37"
-path="res://.godot/imported/bosfor_kartal_lod0_bosfor_kartal_plate_base.png-8b2d0230d8f81d370b0b0d8e102e5605.ctex"
+path.bptc="res://.godot/imported/bosfor_kartal_lod0_bosfor_kartal_plate_base.png-8b2d0230d8f81d370b0b0d8e102e5605.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_kartal_lod0_bosfor_kartal_plate_base.png-8b2d0230d8f81d370b0b0d8e102e5605.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f8a4c2eb334d424003281b963b17f164"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/bosfor_kartal/bosfor_kartal_lod0_bosfor_kartal_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_kartal_lod0_bosfor_kartal_plate_base.png-8b2d0230d8f81d370b0b0d8e102e5605.ctex"]
+dest_files=["res://.godot/imported/bosfor_kartal_lod0_bosfor_kartal_plate_base.png-8b2d0230d8f81d370b0b0d8e102e5605.bptc.ctex", "res://.godot/imported/bosfor_kartal_lod0_bosfor_kartal_plate_base.png-8b2d0230d8f81d370b0b0d8e102e5605.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

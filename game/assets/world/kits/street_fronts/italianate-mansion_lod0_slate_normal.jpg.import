@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e4ts7kqa3cti"
-path="res://.godot/imported/italianate-mansion_lod0_slate_normal.jpg-aa0806a880a21603607769201c2ce735.ctex"
+path.s3tc="res://.godot/imported/italianate-mansion_lod0_slate_normal.jpg-aa0806a880a21603607769201c2ce735.s3tc.ctex"
+path.etc2="res://.godot/imported/italianate-mansion_lod0_slate_normal.jpg-aa0806a880a21603607769201c2ce735.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "15eb431854c655571a85c44e0f2ad5c0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/italianate-mansion_lod0_slate_normal.jpg"
-dest_files=["res://.godot/imported/italianate-mansion_lod0_slate_normal.jpg-aa0806a880a21603607769201c2ce735.ctex"]
+dest_files=["res://.godot/imported/italianate-mansion_lod0_slate_normal.jpg-aa0806a880a21603607769201c2ce735.s3tc.ctex", "res://.godot/imported/italianate-mansion_lod0_slate_normal.jpg-aa0806a880a21603607769201c2ce735.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

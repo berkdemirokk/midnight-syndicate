@@ -111,7 +111,8 @@ Ly["sign_p"] = {"0": 0.8, "1": 0.6, "2": 0.7, "3": 0.5}
 Ly["fixed_buildings"] = []
 Ly["extra_building_catalogs"] = ["assets_src/world/kit_istanbul/out/catalog.json", "assets_src/world/kit_istanbul_modular/out/catalog.json"]
 # Pools: the Taksim families (bld_tk_*: pre-1950 stone apartments a1-a3, travertine slab b1, hotels c1-c2) carry every district;
-# a few existing blocks (Yildirim apartman, Dolapdere stone) are mixed in only for variety. Falls back to the Dolapdere families, then
+# Taksim variants a4-a6 (cumba sand stucco, cream stucco, red brick) replaced the Yildirim apartman blocks d1/d2/e1 one for one
+# (same widths; the shipped layout was swapped in place); one Dolapdere stone block stays for variety. Falls back to the Dolapdere families, then
 # to the apartman kit, when the Taksim families are not built.
 KIT = os.path.join(HERE, "..", "..", "kit_istanbul_modular", "out", "catalog.json")
 cat = json.load(open(KIT, encoding="utf-8"))
@@ -124,10 +125,10 @@ APT = ["bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2", "bld_apt_c1", "bl
        "bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c"]
 if len(tk) >= 6:
     # (weights by repetition) avenue: stone apartments and slabs; Harbiye bend: mostly stone; hotel street: hotels and slabs; square apron: slabs and hotels
-    Ly["bld_pool"] = {"0": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_tk_a1", "bld_apt_d1"],
+    Ly["bld_pool"] = {"0": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_tk_a1", "bld_tk_a4"],
                       "1": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_a3", "bld_tk_b1", "bld_dd_g1"],
-                      "2": ["bld_tk_c1", "bld_tk_c2", "bld_tk_b1", "bld_tk_a3", "bld_tk_a1", "bld_tk_c1", "bld_apt_d2"],
-                      "3": ["bld_tk_b1", "bld_tk_c1", "bld_tk_c2", "bld_tk_a3", "bld_tk_a2", "bld_apt_e1"]}
+                      "2": ["bld_tk_c1", "bld_tk_c2", "bld_tk_b1", "bld_tk_a3", "bld_tk_a1", "bld_tk_c1", "bld_tk_a5"],
+                      "3": ["bld_tk_b1", "bld_tk_c1", "bld_tk_c2", "bld_tk_a3", "bld_tk_a2", "bld_tk_a6"]}
     import city_sign_fit
     Ly["sign_fit"]["bays"].update(city_sign_fit.sign_fit_bays())
 else:

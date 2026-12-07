@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgvu7bwiv6x2o"
-path="res://.godot/imported/barber-shop_lod0_stuccoWhite_normal.jpg-d57a1f6697790d8bf1c128a50f42b1cd.ctex"
+path.s3tc="res://.godot/imported/barber-shop_lod0_stuccoWhite_normal.jpg-d57a1f6697790d8bf1c128a50f42b1cd.s3tc.ctex"
+path.etc2="res://.godot/imported/barber-shop_lod0_stuccoWhite_normal.jpg-d57a1f6697790d8bf1c128a50f42b1cd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b072b99530b49d275f9cd8c57e277799"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/barber-shop_lod0_stuccoWhite_normal.jpg"
-dest_files=["res://.godot/imported/barber-shop_lod0_stuccoWhite_normal.jpg-d57a1f6697790d8bf1c128a50f42b1cd.ctex"]
+dest_files=["res://.godot/imported/barber-shop_lod0_stuccoWhite_normal.jpg-d57a1f6697790d8bf1c128a50f42b1cd.s3tc.ctex", "res://.godot/imported/barber-shop_lod0_stuccoWhite_normal.jpg-d57a1f6697790d8bf1c128a50f42b1cd.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

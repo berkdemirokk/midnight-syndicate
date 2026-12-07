@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dev2sosj5j1i6"
-path="res://.godot/imported/cafe-front_lod0_brickBrown_normal.jpg-1dee037b3ef29b69b089c8cfabfbec45.ctex"
+path.s3tc="res://.godot/imported/cafe-front_lod0_brickBrown_normal.jpg-1dee037b3ef29b69b089c8cfabfbec45.s3tc.ctex"
+path.etc2="res://.godot/imported/cafe-front_lod0_brickBrown_normal.jpg-1dee037b3ef29b69b089c8cfabfbec45.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f00d4127c75f7cfcfa05d5a28f2dd271"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/cafe-front_lod0_brickBrown_normal.jpg"
-dest_files=["res://.godot/imported/cafe-front_lod0_brickBrown_normal.jpg-1dee037b3ef29b69b089c8cfabfbec45.ctex"]
+dest_files=["res://.godot/imported/cafe-front_lod0_brickBrown_normal.jpg-1dee037b3ef29b69b089c8cfabfbec45.s3tc.ctex", "res://.godot/imported/cafe-front_lod0_brickBrown_normal.jpg-1dee037b3ef29b69b089c8cfabfbec45.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

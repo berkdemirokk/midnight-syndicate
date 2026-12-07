@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2wxrgpd81pq3"
-path="res://.godot/imported/istanbul_bogaz_road_ao_world.png-7cb04b542d96a626469a306b2f0ca3da.ctex"
+path.s3tc="res://.godot/imported/istanbul_bogaz_road_ao_world.png-7cb04b542d96a626469a306b2f0ca3da.s3tc.ctex"
+path.etc2="res://.godot/imported/istanbul_bogaz_road_ao_world.png-7cb04b542d96a626469a306b2f0ca3da.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_bogaz/istanbul_bogaz_road_ao_world.png"
-dest_files=["res://.godot/imported/istanbul_bogaz_road_ao_world.png-7cb04b542d96a626469a306b2f0ca3da.ctex"]
+dest_files=["res://.godot/imported/istanbul_bogaz_road_ao_world.png-7cb04b542d96a626469a306b2f0ca3da.s3tc.ctex", "res://.godot/imported/istanbul_bogaz_road_ao_world.png-7cb04b542d96a626469a306b2f0ca3da.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

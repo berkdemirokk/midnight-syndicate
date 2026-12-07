@@ -10,7 +10,9 @@ func _show() -> Control:
 	root.theme = MSTheme.build()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	tree.root.add_child(root)
-	root.add_child((load(CARD) as Script).new() as Control)
+	var card: Control = (load(CARD) as Script).new() as Control
+	card.set("tip_index", 0)  # same tip in every shot
+	root.add_child(card)
 	return root
 
 

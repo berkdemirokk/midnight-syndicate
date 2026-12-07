@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0m14pawt4uve"
-path="res://.godot/imported/barber-shop_lod0_concrete_normal.jpg-bc576d110a71e1c4577c5933e4684c7d.ctex"
+path.s3tc="res://.godot/imported/barber-shop_lod0_concrete_normal.jpg-bc576d110a71e1c4577c5933e4684c7d.s3tc.ctex"
+path.etc2="res://.godot/imported/barber-shop_lod0_concrete_normal.jpg-bc576d110a71e1c4577c5933e4684c7d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "15cac47214d4af883fde67110e346ce4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/barber-shop_lod0_concrete_normal.jpg"
-dest_files=["res://.godot/imported/barber-shop_lod0_concrete_normal.jpg-bc576d110a71e1c4577c5933e4684c7d.ctex"]
+dest_files=["res://.godot/imported/barber-shop_lod0_concrete_normal.jpg-bc576d110a71e1c4577c5933e4684c7d.s3tc.ctex", "res://.godot/imported/barber-shop_lod0_concrete_normal.jpg-bc576d110a71e1c4577c5933e4684c7d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

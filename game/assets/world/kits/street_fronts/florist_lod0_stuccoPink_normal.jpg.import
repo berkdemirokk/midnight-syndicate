@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2hwol6ucvber"
-path="res://.godot/imported/florist_lod0_stuccoPink_normal.jpg-55e59725c56f0a022b8c187c4b0f9de2.ctex"
+path.s3tc="res://.godot/imported/florist_lod0_stuccoPink_normal.jpg-55e59725c56f0a022b8c187c4b0f9de2.s3tc.ctex"
+path.etc2="res://.godot/imported/florist_lod0_stuccoPink_normal.jpg-55e59725c56f0a022b8c187c4b0f9de2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "737dfc3cd6597824ea48889c7688cb39"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/florist_lod0_stuccoPink_normal.jpg"
-dest_files=["res://.godot/imported/florist_lod0_stuccoPink_normal.jpg-55e59725c56f0a022b8c187c4b0f9de2.ctex"]
+dest_files=["res://.godot/imported/florist_lod0_stuccoPink_normal.jpg-55e59725c56f0a022b8c187c4b0f9de2.s3tc.ctex", "res://.godot/imported/florist_lod0_stuccoPink_normal.jpg-55e59725c56f0a022b8c187c4b0f9de2.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

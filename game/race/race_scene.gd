@@ -853,7 +853,7 @@ func _collect_road() -> void:
 
 func _is_asphalt(mat: Material) -> bool:
 	var sm: ShaderMaterial = mat as ShaderMaterial
-	return sm != null and sm.resource_name == ASPHALT_MATERIAL_NAME and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
+	return sm != null and (sm.resource_name == ASPHALT_MATERIAL_NAME or sm.resource_name == "M_Cobble") and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
 
 
 ## High only. Medium has no mirror: it relies on the GGX lamp streaks and reflection probes of wet_asphalt.
@@ -1027,6 +1027,8 @@ func end_replay() -> void:
 
 func _on_countdown_tick(seconds_left: int) -> void:
 	UiSounds.countdown(seconds_left)
+	if seconds_left == 1 and player_ai != null:
+		player_ai.grid_throttle = true  # the stand-in plays the start as a good player does: throttle down on the red lamp
 
 
 ## Haptic tick (Settings.buzz, gated by the haptics setting): GO, the finish and a bust.

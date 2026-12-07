@@ -1,0 +1,90 @@
+extends "res://tests/test_case.gd"
+## Galata street dressing (world/istanbul_galata/galata_props.gd, assets/world/props_real/galata/): the four Blender props
+## load and fit their slots, the placement on a real house row puts lanterns, awnings and climbing cards, and the
+## MultiMesh count stays inside the draw budget on High and Low (Low: lanterns only).
+
+const KINDS: PackedStringArray = ["galata_lantern_wall", "galata_awning", "galata_vine_card", "galata_barrier_chevron"]
+
+
+func test_props_load_and_fit() -> void:
+	for kind: String in KINDS:
+		var mesh: Mesh = GalataDecor._mesh_of(GalataProps.DIR + kind + ".glb")
+		check(mesh != null, kind + " loads")
+		if mesh == null:
+			continue
+		var size: Vector3 = mesh.get_aabb().size
+		check(size.y < 3.0 and size.x < 4.0, "%s fits a street slot %s" % [kind, str(size)])
+		check(mesh.get_surface_count() >= 1, kind + " has geometry")
+
+
+func _row() -> Node:
+	var rows := Node.new()
+	var shops: Array = []
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GalataDecor.LAYOUT))
+	for v: Variant in layout["instances"]:
+		var d: Dictionary = v
+		if String(d["kind"]) == "building" and float(d["height_m"]) >= 14.0:
+			var p: Array = d["position"]
+			var yaw: float = float(d["yaw"])
+			shops.append({"xf": Transform3D(Basis(Vector3.UP, yaw + PI), Vector3(float(p[0]), 0.0, float(p[2]))), "w": 6.5})
+	rows.set_script(load("res://tests/helpers/shop_info_holder.gd"))
+	rows.set("_shop_info", shops)
+	return rows
+
+
+func _count_multimeshes(node: Node) -> int:
+	return node.find_children("*", "MultiMeshInstance3D", true, false).size()
+
+
+func test_high_places_all_kinds_within_budget() -> void:
+	var props := GalataProps.new()
+	add(props)
+	var rows := _row()
+	props.setup(rows, "night", false)
+	for kind: String in ["galata_lantern_wall", "galata_awning", "galata_vine_card", "galata_barrier_chevron"]:
+		check(int(props.placed.get(kind, 0)) > 0, "%s placed on High" % kind)
+	var mm: int = _count_multimeshes(props)
+	metric("galata_props_multimeshes_high", mm)
+	check(mm <= 90, "High galata props use %d multimeshes over the lap (cell x kind x surface)" % mm)
+	props.free()
+	rows.free()
+
+
+func test_low_keeps_lanterns_and_barriers_only() -> void:
+	var props := GalataProps.new()
+	add(props)
+	var rows := _row()
+	props.setup(rows, "night", true)
+	check(int(props.placed.get("galata_lantern_wall", 0)) > 0, "lanterns placed on Low")
+	check(int(props.placed.get("galata_barrier_chevron", 0)) > 0, "barriers placed on Low")
+	var mm: int = _count_multimeshes(props)
+	metric("galata_props_multimeshes_low", mm)
+	check(mm <= 40, "Low galata props use %d multimeshes (lanterns and barriers; Low draw cap is 250 in total)" % mm)
+	props.free()
+	rows.free()
+
+
+func test_barriers_clear_the_kerb_and_collide() -> void:
+	var props := GalataProps.new()
+	add(props)
+	var rows := _row()
+	props.setup(rows, "night", false)
+	var bounds: AABB = GalataDecor._mesh_of(GalataProps.DIR + "galata_barrier_chevron.glb").get_aabb()
+	var face_m: float = props.barrier_offset_m - bounds.end.z
+	check(face_m >= 7.5, "road-facing barrier face %.2f m from centre line, at least 0.5 m outside the 7.0 m kerb" % face_m)
+	var bodies: int = props.find_children("BarrierColliders_*", "StaticBody3D", false, false).size()
+	check(bodies > 0, "barrier colliders built (%d cell bodies)" % bodies)
+	props.free()
+	rows.free()
+
+
+func test_lantern_glow_only_at_sunset_and_night() -> void:
+	var day: Mesh = GalataProps._lantern_mesh(0.0)
+	var night: Mesh = GalataProps._lantern_mesh(1.0)
+	check(day != null and night != null, "lantern mesh copies load")
+	if day == null or night == null:
+		return
+	var gd: StandardMaterial3D = day.surface_get_material(1) as StandardMaterial3D
+	var gn: StandardMaterial3D = night.surface_get_material(1) as StandardMaterial3D
+	check(not gd.emission_enabled, "day lanterns do not glow")
+	check(gn.emission_enabled, "night lanterns glow")
