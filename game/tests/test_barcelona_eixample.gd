@@ -242,6 +242,9 @@ func test_sprint_with_traffic() -> void:
 	scene.config = cfg
 	add(scene)
 	await frames(720)  # 12 s: the window is 12-15 s; a car moving in a corner at one instant is not a stuck car
+	var start: Dictionary = {}  ## car -> position at 12 s
+	for car: ArcadeCar in scene.cars:
+		start[car] = car.global_position
 	var peak: Dictionary = {}  ## car -> max speed over the window, km/h
 	for i: int in 180:
 		await frames(1)
@@ -253,9 +256,10 @@ func test_sprint_with_traffic() -> void:
 	var moving: int = 0
 	for car: ArcadeCar in scene.cars:
 		check(car.global_transform.basis.y.dot(Vector3.UP) > 0.5, "a car is on its side or roof")
-		if float(peak.get(car, 0.0)) > 20.0:
+		var moved: float = car.global_position.distance_to(start[car])
+		if float(peak.get(car, 0.0)) > 20.0 and moved >= 5.0:  # fast at some point AND really went somewhere: not wedged
 			moving += 1
 	metric("sprint_cars_moving", moving)
 	metric("sprint_traffic_cars", traffic.cars.size() if traffic != null else 0)
-	check(moving >= scene.cars.size() - 1, "only %d of %d cars went above 20 km/h in 12-15 s" % [moving, scene.cars.size()])
+	check(moving >= scene.cars.size() - 1, "only %d of %d cars went above 20 km/h and 5 m in 12-15 s" % [moving, scene.cars.size()])
 	await cleanup([scene])

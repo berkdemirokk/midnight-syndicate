@@ -29,7 +29,7 @@ func _run_start() -> Dictionary:
 	cfg.track_scene = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 	cfg.car_scene = "res://vehicles/noctra_sable/noctra_sable.tscn"
 	cfg.car_spec_path = SPEC_PATH
-	cfg.time_of_day = "night"
+	cfg.time_of_day = "night"  ## the RaceConfig default, the first race the player sees (not a daytime race)
 	cfg.rival_mix = true
 	var scene: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -53,7 +53,7 @@ func _run_start() -> Dictionary:
 			"kmh": snappedf(car.speed_kmh, 0.1),
 			"fwd_kmh": snappedf(car.forward_speed * 3.6, 0.1),
 			"gear": car.gear,
-			"shown": RaceHUD.shown_gear(car.gear, car.speed_kmh, car.spec),
+			"shown": RaceHUD.shown_gear(car.gear, car.forward_speed * 3.6, car.spec),
 			"throttle": snappedf(car.input.throttle, 0.01),
 			"field": _field(scene),
 		})
@@ -90,17 +90,21 @@ func test_race_start_timeline_and_targets() -> void:
 	if rows.is_empty():
 		return
 	var spec: CarSpec = load(SPEC_PATH) as CarSpec
-	var gear1_top_kmh: float = spec.redline_rpm * TAU / 60.0 * spec.wheel_radius_rear / (spec.gear_ratios[0] * spec.final_drive) * 3.6
+	# Gear 1's top is its upshift speed (the gearbox shifts there), not the redline speed.
+	var gear1_top_kmh: float = spec.upshift_rpm_norm * spec.redline_rpm * TAU / 60.0 * spec.wheel_radius_rear / (spec.gear_ratios[0] * spec.final_drive) * 3.6
 	var r10: Dictionary = _row_at(rows, 10.0)
 	var gear2_kmh: float = -1.0
-	var gear1_over_top: float = 0.0  ## most km/h the readout shows gear 1 above gear 1's real top
+	var gear1_over_top: float = 0.0  ## most forward km/h a gear-1 drive row has above gear 1's upshift speed
+	var readout_below_drive: int = 0  ## rows where the readout shows a lower gear than the drive gear (must stay 0)
 	var best_place: int = 99
 	for r: Dictionary in rows:
 		best_place = mini(best_place, int(r["place"]))
 		if gear2_kmh < 0.0 and int(r["shown"]) >= 2:
 			gear2_kmh = float(r["kmh"])
-		if int(r["shown"]) == 1:
-			gear1_over_top = maxf(gear1_over_top, float(r["kmh"]) - gear1_top_kmh)
+		if int(r["shown"]) < int(r["gear"]):
+			readout_below_drive += 1
+		if int(r["gear"]) == 1:
+			gear1_over_top = maxf(gear1_over_top, float(r["fwd_kmh"]) - gear1_top_kmh)
 	metric("day_rank_at_10s", r10.get("place", 0))
 	metric("day_kmh_at_10s", r10.get("kmh", 0.0))
 	metric("day_gear_at_10s", r10.get("shown", 0))
@@ -117,14 +121,15 @@ func test_race_start_timeline_and_targets() -> void:
 		f.close()
 	check(int(r10.get("place", 99)) <= RANK_AT_10S_MAX, "player place at 10 s is %s, want top %d" % [str(r10.get("place", 0)), RANK_AT_10S_MAX])
 	check(gear2_kmh >= 0.0 and gear2_kmh < GEAR2_BEFORE_KMH, "first gear 2 at %.1f km/h, want below %.0f" % [gear2_kmh, GEAR2_BEFORE_KMH])
-	check(gear1_over_top <= GEAR_TOP_TOL_KMH, "gear 1 read at %.1f km/h above its real top %.1f" % [gear1_over_top + gear1_top_kmh, gear1_top_kmh])
+	check(readout_below_drive == 0, "the readout showed a lower gear than the drive gear in %d rows" % readout_below_drive)
+	check(gear1_over_top <= GEAR_TOP_TOL_KMH, "gear 1 driven at %.1f km/h forward, above its upshift speed %.1f" % [gear1_over_top + gear1_top_kmh, gear1_top_kmh])
 
 
 func test_gear_readout_never_shows_gear_one_above_its_top() -> void:
 	var spec: CarSpec = load(SPEC_PATH) as CarSpec
 	var top1: float = spec.upshift_rpm_norm * spec.redline_rpm * TAU / 60.0 * spec.wheel_radius_rear / (spec.gear_ratios[0] * spec.final_drive) * 3.6
 	check(RaceHUD.shown_gear(1, top1 - 1.0, spec) == 1, "gear 1 just under its upshift speed reads 1")
-	check(RaceHUD.shown_gear(1, top1 + 1.0, spec) == 2, "gear 1 above its upshift speed reads 2 (a slide: full speed above the forward speed)")
+	check(RaceHUD.shown_gear(1, top1 + 1.0, spec) == 2, "gear 1 above its upshift speed reads 2")
 	check(RaceHUD.shown_gear(1, 200.0, spec) >= 3, "a fast slide in gear 1 climbs the readout, it does not stop at 2")
 	check(RaceHUD.shown_gear(spec.gear_ratios.size(), 400.0, spec) == spec.gear_ratios.size(), "the readout stops at the top gear")
 	check(RaceHUD.shown_gear(0, 50.0, spec) == 0, "reverse or neutral is not raised")

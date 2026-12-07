@@ -155,6 +155,7 @@ var _cd_t: float = 0.0  ## time since the last tick: lamp breathing and the rule
 var _go_t: float = -1.0  ## time since GO, -1 before it: drives the burst and the fade
 var _intro: bool = false  ## countdown running: the race HUD keeps out of its way
 var _gear_flash: float = 0.0  ## 1 at a gear change, decays: the gear box flashes red
+var _drive_gear_seen: int = -2  ## the drive gear the flash last saw: a readout-only step does not flash
 var _pos_flash: float = 0.0  ## 1 when the place changed, decays: a blade beside the position in GO (gained) or DANGER (lost)
 var _pos_flash_col: Color = MSTheme.GO
 var _ints: Dictionary = {}  ## last integer behind each readout; strings are built only when it changes
@@ -814,14 +815,16 @@ func _refresh_speed() -> void:
 	var gkey: int = _shown_gear() if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
 	if _int_changed("gear", gkey):
 		_set_text("gear", _gear_label, _gear_text())
-		_gear_flash = 1.0  # the box flashes red on a shift
+	if _car.gear != _drive_gear_seen:
+		_gear_flash = 1.0  # the box flashes red on a real shift of the drive gear, not on a readout-only step
+		_drive_gear_seen = _car.gear
 	_speedo.set_rpm(_car.rpm_norm)
 
 
-## The gear the readout shows: the drive gear, raised while the speed shown is above that gear's upshift speed.
-## The gearbox counts the forward speed and the readout the full speed, so a slide could read gear 1 above its top.
+## The gear the readout shows: the drive gear, raised while the forward speed is above that gear's upshift speed.
+## Forward speed is the quantity the gearbox shifts on (ArcadeCar.forward_speed), so the readout and the shift agree.
 func _shown_gear() -> int:
-	return shown_gear(_car.gear, _car.speed_kmh, _car.spec)
+	return shown_gear(_car.gear, _car.forward_speed * 3.6, _car.spec)
 
 
 static func shown_gear(drive_gear: int, kmh: float, spec: CarSpec) -> int:
