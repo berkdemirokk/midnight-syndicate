@@ -68,10 +68,10 @@
     "0": {
       "trim": 0.4,
       "interior": 0.3,
-      "wheel_FL": 0.7,
-      "wheel_FR": 0.7,
-      "wheel_RL": 0.7,
-      "wheel_RR": 0.7
+      "wheel_FL": 0.85,
+      "wheel_FR": 0.85,
+      "wheel_RL": 0.85,
+      "wheel_RR": 0.85
     },
     "1": {
       "body": 0.035,

@@ -18,6 +18,8 @@ Config (paths relative to the repo root):
   axle_materials optional: material names whose vertices find the axle (default: all wheel vertices)
   decimate_objects optional: {object name part: collapse ratio} for over-dense small parts
   unsubdivide_above optional: triangle count; a denser object loses subdivision levels (sub-D bodies exported dense)
+  wheel_clone   optional: {"Wheel_FL": "Wheel_RL", ...}: that wheel is replaced by a copy of the other one, scaled to
+                its radius and width (one rim design all round when the source mixes them)
 Prints INGEST_REPORT {json}: size, wheel centres and radii, triangles and area per material.
 """
 import bpy
@@ -228,11 +230,22 @@ def main():
                 bm.to_mesh(o.data); bm.free()
     report = {"wheels": {}, "unsubdivided": unsub}
     radius_min_z = 1e9
+    fit = {}
     for w, obs in wheels.items():
         ob = join(obs, w)
         c, r, width, off = straighten(ob, set(cfg.get("axle_materials", [])))
+        fit[w] = (ob, c, r, width)
         report["wheels"][w] = {"centre": [round(v, 3) for v in c], "radius": round(r, 3), "width": round(width, 3), "straightened_deg": round(off, 1)}
         radius_min_z = min(radius_min_z, c.z - r)
+    for dst, src in cfg.get("wheel_clone", {}).items():  # one rim design all round: the source wheel, fitted to this wheel's size
+        so, sc, sr, sw = fit[src]
+        do, dc, dr, dw = fit[dst]
+        me = so.data.copy()
+        me.transform(Matrix.Translation(dc) @ Matrix.Diagonal((dw / sw, dr / sr, dr / sr, 1.0)) @ Matrix.Translation(-sc))
+        old = do.data
+        do.data = me
+        bpy.data.meshes.remove(old)
+        report["wheels"][dst]["cloned_from"] = src
     ys = [v.co.y for o in bpy.data.objects for v in o.data.vertices]  # not bound_box: it is stale after mesh.transform
     scale = cfg["length_m"] / (max(ys) - min(ys)) if cfg.get("length_m") else 1.0
     fix = Matrix.Scale(scale, 4) @ Matrix.Translation((0.0, 0.0, -radius_min_z))

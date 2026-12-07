@@ -22,5 +22,9 @@
  ],
  "axle_materials": [
   "TireTread"
- ]
+ ],
+ "wheel_clone": {
+  "Wheel_FL": "Wheel_RL",
+  "Wheel_FR": "Wheel_RR"
+ }
 }

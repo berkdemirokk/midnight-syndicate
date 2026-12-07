@@ -2,7 +2,7 @@
  "car_id": "bosfor_yildirim",
  "source": "assets_src/third_party/sketchfab_ccby/tokii/tokii-normalised-subd.glb",
  "lod0": {
-  "tris": 137612,
+  "tris": 138624,
   "tris_by_node": {
    "body": 53080,
    "brake_FL": 2138,
@@ -12,16 +12,16 @@
    "col_body": 90,
    "exhaust": 1316,
    "glass": 2304,
-   "interior": 4261,
+   "interior": 4264,
    "lights_front": 480,
    "lights_rear": 1148,
    "plate_rear": 2,
-   "trim": 24884,
+   "trim": 24883,
    "underbody": 11468,
-   "wheel_FL": 8623,
-   "wheel_FR": 8624,
-   "wheel_RL": 6387,
-   "wheel_RR": 6393
+   "wheel_FL": 7757,
+   "wheel_FR": 7762,
+   "wheel_RL": 7756,
+   "wheel_RR": 7762
   },
   "slots_by_node": {
    "body": [
@@ -102,7 +102,7 @@
    [
     -1.061375379562378,
     -2.473463296890259,
-    7.751584053039551e-05
+    0.0
    ],
    [
     1.061375379562378,
@@ -114,19 +114,19 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23159,
+  "tris": 22395,
   "tris_by_node": {
-   "body": 1856,
+   "body": 1857,
    "col_body": 90,
    "glass": 1152,
    "interior": 2842,
    "lights_front": 480,
    "lights_rear": 1148,
    "plate_rear": 2,
-   "trim": 9529,
-   "underbody": 915,
-   "wheel_FL": 1477,
-   "wheel_FR": 1478,
+   "trim": 9528,
+   "underbody": 916,
+   "wheel_FL": 1094,
+   "wheel_FR": 1096,
    "wheel_RL": 1095,
    "wheel_RR": 1095
   },
@@ -194,7 +194,7 @@
    [
     -1.0555931329727173,
     -2.473463296890259,
-    -0.005611896514892578
+    -0.003183335065841675
    ],
    [
     1.055592656135559,
@@ -208,20 +208,20 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6570,
+  "tris": 6381,
   "tris_by_node": {
-   "body": 742,
+   "body": 741,
    "col_body": 90,
-   "glass": 458,
+   "glass": 460,
    "lights_front": 480,
    "lights_rear": 1148,
    "plate_rear": 2,
    "trim": 2026,
-   "underbody": 342,
-   "wheel_FL": 368,
-   "wheel_FR": 368,
-   "wheel_RL": 273,
-   "wheel_RR": 273
+   "underbody": 341,
+   "wheel_FL": 273,
+   "wheel_FR": 274,
+   "wheel_RL": 272,
+   "wheel_RR": 274
   },
   "slots_by_node": {
    "body": [
@@ -274,19 +274,19 @@
   "material_count": 8,
   "box": [
    [
-    -0.9879814982414246,
+    -0.9877851605415344,
     -2.4650380611419678,
-    -0.021686404943466187
+    -0.0216863751411438
    ],
    [
-    0.9933230876922607,
+    0.9877851605415344,
     2.4184889793395996,
-    1.1859545707702637
+    1.1759600639343262
    ]
   ],
   "stray_verts_moved": {
-   "trim": 108,
-   "underbody": 29,
+   "trim": 84,
+   "underbody": 28,
    "wheel_RL": 1
   },
   "tail_pipes": 0

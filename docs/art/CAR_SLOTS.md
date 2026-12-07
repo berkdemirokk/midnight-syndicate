@@ -21,7 +21,7 @@ car and gets new lamps, grille or badge in the same pass.
 | Order | Slot | Class | Noise | Disagr. | Source | Decision |
 |---|---|---|---|---|---|---|
 | 1 | noctra_sable | street (starter) | 18.5 | 3.2 | vinish.dev Track Day Coupe | repair (parked: the retopo cage gives 10.4 with paint_subd at 172k; needs a cleaner paint cage) |
-| 2 | bosfor_yildirim | hyper | 14.8 | 10.6 | Tokii Abyss GT.7 (new) | replaced 2026-12-07: noise 6.3, disagr. 0.7, LOD0 137.6k, LOD1 23.2k, LOD2 6.6k |
+| 2 | bosfor_yildirim | hyper | 14.8 | 10.6 | Tokii Abyss GT.7 (new) | replaced 2026-12-07: noise 6.3, disagr. 0.7, LOD0 138.6k, LOD1 22.4k, LOD2 6.4k, 5-spoke wheels all round |
 | 3 | kestrel_strike | super | 26.0 | 14.3 | Unity Fan Concept 025 (CC0) | repair |
 | 4 | kestrel_vanta | super | 14.4 | 9.8 | vinish.dev Mid-Engine Supercar | repair |
 | 5 | kestrel_gtr | gt | 21.3 | 12.1 | vinish.dev Electric Super GT | repair |
