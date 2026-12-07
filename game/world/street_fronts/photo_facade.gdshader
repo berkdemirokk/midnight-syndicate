@@ -30,6 +30,9 @@ uniform float interior_end_m = 45.0;
 // roller shutters on the ground floor. Pure arithmetic: no extra texture, no geometry, no light. Features fade out into the
 // wall tone once a window is under about three pixels, so nothing crawls at distance.
 uniform float wall_fx : hint_range(0.0, 1.0) = 0.0;
+// 0: Istanbul rows (render, timber, round arches, shutters, cumba). 1: modern brick rows (Arden Bay): the brick scan stays,
+// flat window heads, no timber, no shutters, no bay windows.
+uniform float wall_style : hint_range(0.0, 1.0) = 0.0;
 uniform float wall_uv_m = 1.5;   // metres per wall texture repeat (the house mesh UV scale)
 uniform float half_w = 2.7;      // half the house width: the side wall's distance to the street face is uv.x * wall_uv_m -/+ half_w
 uniform float wall_top_m = 14.4; // eave height
@@ -146,6 +149,14 @@ vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out v
 	vec3 sign_col = sign_palette(hk(hid, 12.0));
 	float awning = step(0.6, hk(hid, 13.0));
 	float room_cool = step(0.88, hk(hid, 14.0));
+	if (wall_style > 0.5) {
+		timber = false;
+		rend = false;
+		arch = 0.0;
+		shutters = 0.0;
+		cumba_h = 0.0;
+		room_cool = step(0.7, hk(hid, 14.0));  // office and flat lighting: more cool rooms than in the old quarter
+	}
 
 	vec3 col0 = base;
 	vec3 trim_col = base * vec3(1.9, 1.8, 1.6);
