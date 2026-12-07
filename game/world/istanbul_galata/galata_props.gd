@@ -1,0 +1,103 @@
+class_name GalataProps
+extends Node3D
+## Street dressing of the Karakoy - Galata climb (assets/world/props_real/galata/, built by
+## assets_src/world/props_real/galata/build_galata_props.py): period wall lanterns with warm glass beside the doors,
+## fabric awnings over the shopfronts, bougainvillea and ivy cards climbing the taller party walls. Placed on the same
+## photo-row shop list and house heights as GalataDecor, seeded per house, one MultiMesh per kind and 140 m cell with
+## a visibility range. Low keeps the lanterns only (draw budget); High adds awnings and climbing cards.
+
+const DIR: String = "res://assets/world/props_real/galata/"
+const CELL_M: float = 140.0
+const RANGE_HIGH_M: float = 95.0
+const RANGE_LOW_M: float = 60.0
+const GROUND_FLOOR_M: float = 4.2
+const FLOOR_M: float = 3.2
+const AWNING_W_M: float = 2.0  ## the asset is 2.0 m wide
+const VINE_STEP_M: float = 1.6
+const VINE_SCALE: float = 1.6
+
+var placed: Dictionary = {}  ## kind -> instance count (tests, metrics)
+var _cells: Dictionary = {}  ## Vector2i -> {kind -> Array[Transform3D]} (world)
+
+
+## rows: the PhotoFronts of the track (its _shop_info lists every house at z 0 facing -Z).
+func setup(rows: Node, low_preset: bool) -> void:
+	var shops: Array = rows.get("_shop_info") if rows != null else []
+	if shops == null or shops.is_empty():
+		return
+	var heights: Array = GalataDecor._building_heights()
+	for shop: Dictionary in shops:
+		_dress_house(shop, heights, low_preset)
+	_build(low_preset)
+
+
+func _dress_house(shop: Dictionary, heights: Array, low_preset: bool) -> void:
+	var xf: Transform3D = shop["xf"]
+	var w: float = float(shop["w"])
+	if w < 3.6:
+		return
+	var h: float = GalataDecor._height_at(xf.origin, heights)
+	if h < GROUND_FLOOR_M + FLOOR_M:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector3i(roundi(xf.origin.x * 4.0), roundi(xf.origin.y * 4.0), roundi(xf.origin.z * 4.0))) + 311
+	var face := xf.basis * Basis(Vector3.UP, PI)  # asset +Z (out of the wall) -> house -Z (the street)
+	if rng.randf() < 0.5:  # lantern by the door, 2.9 m up
+		_put("galata_lantern_wall", xf, face, Vector3(rng.randf_range(-1.0, 1.0) * (w * 0.5 - 0.6), 2.9, 0.0), Vector3.ONE)
+	if low_preset:
+		return
+	if rng.randf() < 0.35:  # awning over the shopfront, scaled to the house front
+		var s: float = clampf(w, 3.0, 4.6) / AWNING_W_M
+		_put("galata_awning", xf, face, Vector3(0.0, 0.4, 0.0), Vector3(s, 1.0, 1.0))
+	if h >= 9.0 and rng.randf() < 0.3:  # climbing cards on the party wall above the shopfront
+		var x: float = rng.randf_range(-1.0, 1.0) * (w * 0.5 - 0.8)
+		var y: float = GROUND_FLOOR_M
+		while y < minf(h - 1.0, GROUND_FLOOR_M + 3.0 * FLOOR_M):
+			_put("galata_vine_card", xf, face, Vector3(x + rng.randf_range(-0.3, 0.3), y, 0.0), Vector3.ONE * VINE_SCALE)
+			y += VINE_STEP_M
+
+
+func _put(kind: String, xf: Transform3D, face: Basis, local: Vector3, scale: Vector3) -> void:
+	var at: Vector3 = xf * local
+	var cell := Vector2i(floori(at.x / CELL_M), floori(at.z / CELL_M))
+	if not _cells.has(cell):
+		_cells[cell] = {}
+	var by: Dictionary = _cells[cell]
+	if not by.has(kind):
+		by[kind] = []
+	(by[kind] as Array).append(Transform3D(face * Basis.from_scale(scale), at))
+	placed[kind] = int(placed.get(kind, 0)) + 1
+
+
+func _build(low_preset: bool) -> void:
+	var meshes: Dictionary = {}
+	for cell: Vector2i in _cells:
+		var by: Dictionary = _cells[cell]
+		var centre := Vector3((float(cell.x) + 0.5) * CELL_M, 0.0, (float(cell.y) + 0.5) * CELL_M)
+		for kind: String in by:
+			if low_preset and kind != "galata_lantern_wall":
+				continue
+			if not meshes.has(kind):
+				meshes[kind] = GalataDecor._mesh_of(DIR + kind + ".glb")
+			var mesh: Mesh = meshes[kind]
+			if mesh == null:
+				continue
+			var items: Array = by[kind]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = mesh
+			mm.instance_count = items.size()
+			for j: int in items.size():
+				var xf: Transform3D = items[j]
+				xf.origin -= centre
+				mm.set_instance_transform(j, xf)
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "Props_%s_%d_%d" % [kind, cell.x, cell.y]
+			mmi.multimesh = mm
+			mmi.position = centre
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.custom_aabb = AABB(Vector3(-CELL_M, -2.0, -CELL_M), Vector3(2.0 * CELL_M, 50.0, 2.0 * CELL_M))
+			mmi.visibility_range_end = RANGE_LOW_M if low_preset else RANGE_HIGH_M
+			mmi.visibility_range_end_margin = 12.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			add_child(mmi)
