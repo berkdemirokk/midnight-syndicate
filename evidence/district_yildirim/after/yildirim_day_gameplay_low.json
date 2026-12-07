@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day_gameplay_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 160,
+    "draw_calls_min": 153,
+    "driver": "vulkan",
+    "fps": 144.722,
+    "frame_ms_avg": 6.91,
+    "frame_ms_p95": 8.454,
+    "frame_ms_p99": 8.78,
+    "frames": 60,
+    "objects": 351,
+    "os": "Windows",
+    "primitives": 185624,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 308.217,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/district-yildirim-87f3d5/evidence/screens/yildirim_gate/yildirim_day_gameplay_low.png",
+  "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.67,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "yildirim_gate"
+}
