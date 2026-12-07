@@ -67,14 +67,14 @@ Not: `docs/store/AGE_RATING.md` içindeki "polis kovalamacası yok" cümlesi yan
 | Unrestricted Web Access | No |
 | User-Generated Content / Messaging | No |
 | Advertising | No |
-| In-App Purchases | Yes (BLOCKED: sahip yeniden yanıtlar, 5 ürün) |
+| In-App Purchases | No (1.0 ücretsiz, satın alma yok) |
 | Loot Boxes | No |
 
 Çıkan yaş sınırını not al (`docs/store/AGE_RATING.md` sonundaki TODO satırı).
 
 ## 5. Pricing and Availability
 
-- Fiyat: senin kararın. Ücretli olursa **Agreements, Tax, and Banking** bölümünde "Paid Apps" sözleşmesi, vergi ve banka bilgisi gerekir (bunları sen doldurursun).
+- Fiyat: **Free** (sahip kararı 2026-12-07: "Ücretsiz, buton kalksın"). Uygulama içi satın alma yok, In-App Purchases sayfasında ürün açılmaz; "Paid Apps" sözleşmesi, vergi ve banka bilgisi bu sürüm için gerekmez. IAP ileride bir sürümde dönebilir.
 - Availability: tüm ülkeler veya seçtiklerin.
 
 ## 6. App Privacy (Privacy Nutrition Label)
@@ -82,7 +82,7 @@ Not: `docs/store/AGE_RATING.md` içindeki "polis kovalamacası yok" cümlesi yan
 - "Do you or your third-party partners collect data from this app?" → **No, we do not collect data from this app**
 - Sonuç: **Data Not Collected**. Tracking: **No**.
 - Gerekçe: oyun çevrimdışı, hesap, reklam, analitik yok (`docs/store/PRIVACY.md` bölüm 1).
-- BLOCKED (sahip): IAP dalı birleşirse bu etiketi App Store Connect'te yeniden yanıtla; satın alma verisi Apple'da kalır, oyun sunucuya hiçbir şey göndermez. Güncel formu oku, tahmin etme.
+- 1.0'da satın alma yok, "Purchases" toplanmıyor. IAP ileride eklenirse bu etiketi yeniden yanıtla; güncel formu oku, tahmin etme.
 
 ## 7. Sürüm sayfası (iOS App → 1.0 Prepare for Submission)
 
