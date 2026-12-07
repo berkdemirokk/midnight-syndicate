@@ -7,7 +7,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.2, 0.92), 0.0, 0.0, 0, 0, Vect
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Ashcombe Kelham"
+display_name = "Ravenholt Spectre"
 mass_kg = 1540.0
 wheelbase = 2.82
 track_front = 1.75
@@ -42,13 +42,13 @@ rolling_resistance = 200.0
 grip_front = 1.5
 grip_rear = 1.55
 lateral_stiffness = 1.0
-peak_slip_deg = 8.0
-downforce = 1.0
+peak_slip_deg = 9.0
+downforce = 1.1
 steer_angle_low_deg = 26.0
 steer_angle_high_deg = 4.8
-steer_speed = 4.4
-yaw_damping = 2.2
-drift_rear_grip_mult = 0.5
+steer_speed = 4.15
+yaw_damping = 2.25
+drift_rear_grip_mult = 0.54
 drift_entry_speed_kmh = 60.0
 drift_entry_slip_deg = 28.0
 drift_min_angle_deg = 9.0

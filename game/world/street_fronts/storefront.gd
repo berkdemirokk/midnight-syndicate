@@ -13,7 +13,7 @@ const PILASTER_OUT: float = 0.08
 const CORNICE_H: float = 0.16
 const CORNICE_OUT: float = 0.2
 const FASCIA_OUT: float = 0.07
-const RECESS: float = 0.3  ## glass this far behind the wall face
+const RECESS: float = 0.45  ## glass this far behind the wall face (the reveal reads at the chase angle)
 const RISER_H: float = 0.5
 const BAR: float = 0.06  ## frame and mullion width
 const MULLION_MAX_GAP: float = 1.7
@@ -76,6 +76,8 @@ static func build(trim: SurfaceTool, glass: SurfaceTool, face: SurfaceTool, xf: 
 	_quad(trim, xf, [Vector3(-ox, top_open, RECESS), Vector3(-ox, top_open, 0.0), Vector3(-ox, 0.0, 0.0), Vector3(-ox, 0.0, RECESS)], _suv_z([Vector3(-ox, top_open, RECESS), Vector3(-ox, top_open, 0.0), Vector3(-ox, 0.0, 0.0), Vector3(-ox, 0.0, RECESS)]), Vector3(1.0, 0.0, 0.0), st_c)
 	var soffit: Array = [Vector3(ox, top_open, 0.0), Vector3(-ox, top_open, 0.0), Vector3(-ox, top_open, RECESS), Vector3(ox, top_open, RECESS)]
 	_quad(trim, xf, soffit, _suv_y(soffit), Vector3(0.0, -1.0, 0.0), Color(stone * 0.7, 1.0))
+	# a stone step at the foot of the opening: the shop front sits on something
+	_box(trim, xf, Vector3(-ox, 0.0, RECESS - 0.5), Vector3(ox, 0.12, RECESS - 0.1), Color(stone * 0.8, 1.0), [true, true, true, true, false, false])
 	# door on one side, the rest is the display window over a stall riser
 	var open_w: float = 2.0 * ox
 	var dw: float = clampf(open_w * 0.3, 0.9, 1.2)
@@ -118,6 +120,54 @@ static func build(trim: SurfaceTool, glass: SurfaceTool, face: SurfaceTool, xf: 
 	for i: int in range(1, n):
 		var mx: float = wx0 + span * float(i) / float(n)
 		_bar_v(trim, xf, mx - BAR * 0.5, mx + BAR * 0.5, RISER_H, top_open, zf, mt_c)
+
+
+## Real depth on the upper floors of a photo row house (Bogaz): stone string courses over the shop band, under the
+## eave and on some floors, and a seeded balcony or bay window. Merged into the row's trim surface (same stone material,
+## no new draw call). House space as build(): street face at z = 0 facing -Z, +X on the viewer's left.
+static func build_depth(trim: SurfaceTool, xf: Transform3D, w: float, h: float, shop_h: float, storeys: int,
+		rng: RandomNumberGenerator, stone: Color, ledge_out: float, cornice_out: float) -> void:
+	var hw: float = w / 2.0
+	var tone: float = 0.86 + 0.28 * rng.randf()  ## a slightly different stone per house, no extra triangle
+	var st_c := Color(stone * tone, 1.0)
+	var shade := Color(stone * tone * 0.62, 1.0)
+	var storey_h: float = maxf((h - shop_h) / float(storeys), 0.5)
+	# the eave cornice on every house (the shop band already has the storefront's own stone cornice)
+	_ledge(trim, xf, hw + 0.04, h - 0.34, cornice_out, st_c * 1.06)
+	# one string course on most houses, on a storey line (never across a window)
+	var mid: int = 1 + int(rng.randf() * float(maxi(storeys - 1, 1)))
+	if rng.randf() < 0.65 and shop_h + storey_h * float(mid) < h - 1.0:
+		_ledge(trim, xf, hw, shop_h + storey_h * float(mid), ledge_out * 0.8, st_c)
+	# balcony or bay window on the first floor, seeded so a row varies house by house
+	var kind: float = rng.randf()
+	var floor_y: float = minf(shop_h + storey_h, h - 2.2)
+	if kind < 0.2:
+		_balcony(trim, xf, minf(hw * 0.62, 1.25), floor_y, st_c, shade)
+	elif kind < 0.38:
+		_bay(trim, xf, minf(hw * 0.4, 0.8), floor_y + storey_h * 0.4, st_c, shade)
+
+
+static func _ledge(trim: SurfaceTool, xf: Transform3D, hw: float, y: float, out: float, c: Color) -> void:
+	_box(trim, xf, Vector3(-hw, y - 0.12, -out), Vector3(hw, y, 0.0), c, [true, false, false, false, true, false])
+
+
+## A stone balcony: slab (front and underside) and a parapet with its two returns.
+static func _balcony(trim: SurfaceTool, xf: Transform3D, half: float, y: float, c: Color, shade: Color) -> void:
+	_box(trim, xf, Vector3(-half, y - 0.14, -0.58), Vector3(half, y, 0.0), shade, [true, false, false, false, true, false])
+	_box(trim, xf, Vector3(-half, y, -0.58), Vector3(half, y + 0.52, -0.5), c, [true, false, false, true, false, false])
+	for s: float in [1.0, -1.0]:
+		_quad(trim, xf, [Vector3(s * half, y + 0.52, -0.5), Vector3(s * half, y + 0.52, -0.58), Vector3(s * half, y, -0.58), Vector3(s * half, y, -0.5)],
+				_suv_z([Vector3(s * half, y + 0.52, -0.5), Vector3(s * half, y + 0.52, -0.58), Vector3(s * half, y, -0.58), Vector3(s * half, y, -0.5)]), Vector3(-s, 0.0, 0.0), c * 0.9)
+
+
+## A bay window (cumba): a five-sided box on the wall with a dark glazed front.
+static func _bay(trim: SurfaceTool, xf: Transform3D, half: float, y: float, c: Color, shade: Color) -> void:
+	var y1: float = y + 1.4
+	_box(trim, xf, Vector3(-half, y, -0.6), Vector3(half, y1, 0.0), c, [true, true, true, true, true, false])
+	var glass := Color(0.025, 0.028, 0.035, 0.0)
+	_quad(trim, xf, [Vector3(half * 0.78, y1 - 0.16, -0.61), Vector3(-half * 0.78, y1 - 0.16, -0.61), Vector3(-half * 0.78, y + 0.14, -0.61), Vector3(half * 0.78, y + 0.14, -0.61)],
+			_suv_xy([Vector3(half * 0.78, y1 - 0.16, -0.61), Vector3(-half * 0.78, y1 - 0.16, -0.61), Vector3(-half * 0.78, y + 0.14, -0.61), Vector3(half * 0.78, y + 0.14, -0.61)]), Vector3(0.0, 0.0, -1.0), glass)
+	_box(trim, xf, Vector3(-half - 0.04, y - 0.1, -0.64), Vector3(half + 0.04, y + 0.02, -0.58), shade, [true, false, false, true, false, false])
 
 
 static func _glass_quad(glass: SurfaceTool, xf: Transform3D, x0: float, x1: float, y0: float, y1: float, ox: float, size: Vector2, col: Color) -> void:

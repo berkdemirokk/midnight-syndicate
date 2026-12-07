@@ -1,5 +1,69 @@
 # Progress
 
+## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
+- RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
+  registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
+  Two gotchas: the Python API has no `GetDefaultCaptureOptions` (use `rd.CaptureOptions()`), and
+  `Godot_..._console.exe` is only a launcher, so inject into `Godot_v4.7.2-stable_win64.exe` itself.
+- Frame: `car_studio_paint5 --car=kestrel_revenant`, captured right after the `red_rear` shot (rear view), Vulkan,
+  Mobile renderer, preset high, 1920x1061, MSAA 2. Desktop RTX 5060 Ti numbers, not iPhone numbers.
+  Summary: `evidence/renderdoc/hero_studio_kestrel_revenant_summary.json`; backbuffer PNG (untracked) in
+  `evidence/screens/renderdoc/`, looked at: correct studio frame. The .rdc (245 MB) stays in `C:\Users\berk\tools\renderdoc_captures`.
+- Numbers: 111 draws, 7 dispatches, 30 copies/resolves, 57 pipelines, 199k triangles submitted over all passes,
+  GPU time (sum of per-event durations) 1.34 ms. Texture memory 697 MB, buffers 45 MB.
+- Findings:
+  - Biggest GPU item: one 2-triangle full-screen draw into the main HDR target, 0.31 ms (23% of the frame), likely the
+    sky/background pass. The car body (30k-tri draw) costs 0.12 ms.
+  - Each car mesh is drawn about 4 times: two depth-only passes (shadow + depth), the planar floor mirror
+    (1172x648 RGBA16F target) and the main pass. The mirror is the biggest repeat cost to watch on the phone.
+  - Memory: a 768x768 x 64-layer x 8-mip RGBA16F array is 392 MB, over half of all texture memory. Likely the
+    reflection-probe atlas (not set in project.godot, so engine defaults). Next step: confirm its source and size it
+    down for mobile. Also a 4096x4096 D16 directional shadow map (32 MB) and a 640x640 x 8-layer radiance array (36 MB).
+  - Godot emits no debug markers in this build, so pass groups are inferred from render targets, not labels.
+
+## Session 2026-12-07 (later): hero car, Kestrel Revenant
+- `6d2be2d9` Kestrel Revenant rebuilt from "Fictional supercar - V12 Goblin" (ollitei, CC BY 4.0; owner-approved download).
+  Official paint gates on the shipped LOD0: noise p99 18.2 -> 8.1 deg (gate 9), disagreement 12.4 -> 0.6 (gate 12);
+  LOD0 86,873 tris (gate 90k). Moved to CARS_FIXED. Root cause found by per-vertex probing: one-triangle chamfer strips
+  along the source's creases (normal tuning stalled at 13.6; a bevel pass made it worse, 17.5). Fix is geometry:
+  `assets_src/pipeline/split_atlas.py` joins the shell into quads, one Catmull-Clark level (creases over 40 deg kept),
+  collapse to 60k tris; plus face-weighted normals at crease slivers (`paint_minor_share`, off for other cars).
+- Spec: rear wheel kept at 0.382 m (scale 4.85 m), wheelbase 2.88 -> 2.776, front radius 0.365, body box 4.8 m.
+  Tail-pipe flames at the Goblin's high hex pipes (per-car 0.72 m in the test table; the global 0.6 m limit stays).
+- Evidence (frames untracked, sidecars tracked): `evidence/screens/hero_car/kestrel_revenant/` studio before/after,
+  same camera, 1920x1080, high preset, RTX 5060 Ti desktop, lighting_valid true; Cycles zebra old vs new
+  (tools/zebra_check.py). Local: 108 car tests 0 failed. Full suite: CI.
+- Not done yet: RenderDoc GPU capture (not installed, needs owner approval), Ortakoy night before/after, the other
+  cars, the author's fictional badge relief on the nose and tail is still on the model.
+
+## Session 2026-12-07: PR #16 finishing pass (review of waves 10-12)
+- Waves 8-12 (2026-12-06, heads `005c3c75` .. `d193eb98`) were not recorded here; the PR #16 description holds
+  their numbers and HANDOVER.md section 1 now lists them per wave.
+- `05696e2b` CI import errors fixed at the cause: eight roughness/ARM JPEGs inside six GLBs (Garraf hills and five
+  Poly Haven props) carried an lcms ICC profile that Godot 4.7.2's libjpeg-turbo loader rejects, so those maps were
+  never loaded. `tools/glb_strip_icc.py` renames the APP2 segment to COM in place (pixels identical); the props
+  pipeline calls it after export. All 808 game GLBs scanned: only these six had it. Local import: 0 image errors.
+- `58e0f22b` independent review (three reviewers: AI/driving, camera/audio, UI/world/vehicles), fixed after checking:
+  camera G lean read velocity with the forward part doubled (now yaw rate x forward speed); brake pitch tilted the
+  view up (now dives; no throttle squat, it broke the 12 deg framing test); AI defence cover flickered between
+  curvature 0.006 and 0.008; `_p_mistake` clamped; HUD retry kept the last race's readout cache and place flash.
+  New tests: G lean, brake dive; the wave 11 feel test now checks 120 km/h was reached.
+- Local (Windows desktop, CPU headless): camera 27/0, AI + HUD suites 57/0, wave 11 feel 4/0. Full suite: CI.
+- Review findings not fixed (need a GPU capture or a design call): Galata window glass quad may face into the wall
+  (`galata_trim.gd:192`, depends on cull mode); roof-kit cells fade by the 120 m cell centre, not the nearest piece
+  (`street_detail.gd:171`); the V6 "lost its turbo" claim in `849c4c6d` is wrong (only the overrun rate used
+  `engine_index`); audio blip and V6 wiring tests are weak; UI countdown layout test uses a fixed numeral size.
+- Evidence frames moved out of git (owner decision): 3,821 PNG/JPG, 3.2 GB, into release `evidence-frames-2026-12-07`
+  (4 zips, SHA256SUMS.txt); `evidence/screens/FRAMES_INDEX.json` maps path to zip; `.gitignore` keeps new frames out.
+  History still holds them (repo ~11 GB on GitHub until a history rewrite). Open: no iPhone numbers (B2).
+
+## Session 2026-12-06: integration \subq/premium-final-production\
+- Integrated wave7/qa (asset manifest hashes), wave7/gameplay (guard-rail scrub, far-shore crown dome), wave7/env (Bogaz storefront LOD, facade depth, per-house variety), wave7/vehicle-fix (LOD0 body normal seams repaired in Blender: >60 deg 471 -> 298, 30-60 deg 1325 -> 510; 86,714 tris, 9 draws, 12 materials, bbox unchanged) and wave7/audio (V8 loops from the real CC0 recording: half-order +14.9 dB vs -8.25, centroid 109 vs 458 Hz, firing cv 0.56 vs 0.16, sweep click 0.17 -> 0.043; AudioLib.REAL_OVERRIDES falls back to the synth loops).
+- Perf test contract: Low far-shore crown 7 -> 5 triangles (one 5-sided dome on every preset, High stays 15).
+- Full suite on the integrated tree: **1110 tests, 0 failed** (before the audio loader change); audio suites after it: 56 tests, 0 failed.
+- Bogaz car_launch budget, phone profile, 12 s: Low **228,306** / 230,000, High **381,491** / 450,000.
+- Not human-approved: driving feel and engine realism still need the owner's play-test; iPhone numbers are unmeasured.
+
 ## 2026-12-04 night: art, garage and regression fixes merged
 - `1b81ae3d` wave4/art: one-pass race paint (mirror on Low too), per-house Bogaz facade variants, Codex lamp pools,
   glossy garage plate. Bogaz car_launch after the merge (director, phone profile): Low 229,550 / 230,000, High

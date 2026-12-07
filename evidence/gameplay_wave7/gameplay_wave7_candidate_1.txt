@@ -1,0 +1,124 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+HANDLING accel_0_100_s = 3.833
+HANDLING top_speed_kmh = 286.170
+[PASS] test_handling.gd::test_launch_and_top_speed {"accel_0_100_s":3.83333333333333,"top_speed_kmh":286.170227050781}
+HANDLING brake_100_0_m = 32.355
+HANDLING brake_front_comp = 0.400
+HANDLING brake_rear_comp = 0.279
+HANDLING accel_front_comp = 0.230
+HANDLING accel_rear_comp = 0.425
+[PASS] test_handling.gd::test_braking_and_pitch {"accel_front_comp":0.229546293616295,"accel_rear_comp":0.424834012985229,"brake_100_0_m":32.3554344177246,"brake_front_comp":0.399945348501205,"brake_rear_comp":0.278845489025116}
+HANDLING skidpad_70_kmh_lat_g = 1.231
+HANDLING skidpad_110_kmh_lat_g = 1.353
+HANDLING skidpad_160_kmh_lat_g = 1.522
+HANDLING skidpad_best_lat_g = 1.522
+HANDLING skidpad_max_slip_deg = 3.605
+[PASS] test_handling.gd::test_skidpad {"skidpad_110_kmh_lat_g":1.3532845290571,"skidpad_160_kmh_lat_g":1.52169244635979,"skidpad_70_kmh_lat_g":1.23108257858602,"skidpad_best_lat_g":1.52169244635979,"skidpad_max_slip_deg":3.60508912692161}
+HANDLING steer_lock_slow_deg = 31.938
+HANDLING steer_lock_200_deg = 12.612
+HANDLING steer_return_to_10pct_s = 0.200
+[PASS] test_handling.gd::test_steering_feel {"steer_lock_200_deg":12.6117496600075,"steer_lock_slow_deg":31.9382158085017,"steer_return_to_10pct_s":0.2}
+HANDLING drift_held_s_of_4 = 4.000
+HANDLING drift_max_angle_deg = 34.095
+HANDLING drift_max_yaw = 1.350
+HANDLING drift_min_speed_kmh = 72.311
+HANDLING drift_exit_straight_s = 1.200
+HANDLING drift_exit_max_deg_per_tick = 0.756
+[PASS] test_handling.gd::test_drift_control {"drift_exit_max_deg_per_tick":0.75612808206514,"drift_exit_straight_s":1.2,"drift_held_s_of_4":4.0,"drift_max_angle_deg":34.0953237575851,"drift_max_yaw":1.35019981861115,"drift_min_speed_kmh":72.310871887207}
+HANDLING landing_upright_dot = 1.000
+[PASS] test_handling.gd::test_landing {"landing_upright_dot":0.999992907047272}
+FEEL noctra_sable_0_100_s = 3.817
+FEEL noctra_sable_90pct_top_s = 12.783
+FEEL noctra_sable_top_kmh = 286.171
+FEEL noctra_vela_0_100_s = 4.050
+FEEL noctra_vela_90pct_top_s = 11.333
+FEEL noctra_vela_top_kmh = 232.141
+FEEL kestrel_gtr_0_100_s = 3.400
+FEEL kestrel_gtr_90pct_top_s = 14.633
+FEEL kestrel_gtr_top_kmh = 312.128
+FEEL arden_bruiser_0_100_s = 4.300
+FEEL arden_bruiser_90pct_top_s = 11.317
+FEEL arden_bruiser_top_kmh = 268.179
+FEEL atmaca_stock_0_100_s = 8.533
+FEEL atmaca_stock_90pct_top_s = 12.817
+FEEL atmaca_stock_top_kmh = 140.063
+[PASS] test_handling_feel.gd::test_feel_launch_per_class {"arden_bruiser_0_100_s":4.3,"arden_bruiser_90pct_top_s":11.3166666666667,"arden_bruiser_top_kmh":268.178961181641,"atmaca_stock_0_100_s":8.53333333333333,"atmaca_stock_90pct_top_s":12.8166666666667,"atmaca_stock_top_kmh":140.062898254395,"kestrel_gtr_0_100_s":3.4,"kestrel_gtr_90pct_top_s":14.6333333333333,"kestrel_gtr_top_kmh":312.128256225586,"noctra_sable_0_100_s":3.81666666666667,"noctra_sable_90pct_top_s":12.7833333333333,"noctra_sable_top_kmh":286.170529174805,"noctra_vela_0_100_s":4.05,"noctra_vela_90pct_top_s":11.3333333333333,"noctra_vela_top_kmh":232.14111328125}
+FEEL noctra_sable_yaw_rise_60_s = 0.217
+FEEL noctra_sable_yaw_steady_60_rads = 0.651
+FEEL noctra_sable_yaw_rise_120_s = 0.117
+FEEL noctra_sable_yaw_steady_120_rads = 0.383
+FEEL noctra_sable_yaw_rise_180_s = 0.117
+FEEL noctra_sable_yaw_steady_180_rads = 0.340
+FEEL kestrel_gtr_yaw_rise_60_s = 0.250
+FEEL kestrel_gtr_yaw_steady_60_rads = 0.681
+FEEL kestrel_gtr_yaw_rise_120_s = 0.150
+FEEL kestrel_gtr_yaw_steady_120_rads = 0.424
+FEEL kestrel_gtr_yaw_rise_180_s = 0.133
+FEEL kestrel_gtr_yaw_steady_180_rads = 0.328
+FEEL atmaca_stock_yaw_rise_60_s = 0.233
+FEEL atmaca_stock_yaw_steady_60_rads = 0.619
+FEEL atmaca_stock_yaw_rise_120_s = 0.217
+FEEL atmaca_stock_yaw_steady_120_rads = 0.356
+FEEL atmaca_stock_yaw_rise_180_s = 0.250
+FEEL atmaca_stock_yaw_steady_180_rads = 0.309
+[PASS] test_handling_feel.gd::test_feel_yaw_response {"atmaca_stock_yaw_rise_120_s":0.216666666666667,"atmaca_stock_yaw_rise_180_s":0.25,"atmaca_stock_yaw_rise_60_s":0.233333333333333,"atmaca_stock_yaw_steady_120_rads":0.356091245015462,"atmaca_stock_yaw_steady_180_rads":0.308594093720118,"atmaca_stock_yaw_steady_60_rads":0.618732210000356,"kestrel_gtr_yaw_rise_120_s":0.15,"kestrel_gtr_yaw_rise_180_s":0.133333333333333,"kestrel_gtr_yaw_rise_60_s":0.25,"kestrel_gtr_yaw_steady_120_rads":0.424127078056335,"kestrel_gtr_yaw_steady_180_rads":0.328337655464808,"kestrel_gtr_yaw_steady_60_rads":0.681425809860229,"noctra_sable_yaw_rise_120_s":0.116666666666667,"noctra_sable_yaw_rise_180_s":0.116666666666667,"noctra_sable_yaw_rise_60_s":0.216666666666667,"noctra_sable_yaw_steady_120_rads":0.38293909629186,"noctra_sable_yaw_steady_180_rads":0.339824386437734,"noctra_sable_yaw_steady_60_rads":0.65099550485611}
+FEEL wall end x 1.60 z -75.35
+FEEL wall end x -0.00 z -23.98
+FEEL wall end x 1.58 z -75.55
+FEEL sable_glancing_wall_speed_kept_120 = 0.873
+FEEL sable_head_on_wall_speed_kept_120 = 0.055
+FEEL vela_glancing_wall_speed_kept_120 = 0.874
+[PASS] test_handling_feel.gd::test_feel_wall_hits {"sable_glancing_wall_speed_kept_120":0.872940106201172,"sable_head_on_wall_speed_kept_120":0.0551816097736359,"vela_glancing_wall_speed_kept_120":0.87373960647583}
+FEEL wall end x -0.42 z -76.01
+FEEL wall end x -1.01 z -67.72
+FEEL wall end x -3.39 z -127.60
+FEEL wall end x -0.62 z -113.35
+[PASS] test_handling_feel.gd::test_guard_glancing_speed_retention {"guard_120_kmh_15_deg_retained":0.885168800354004,"guard_120_kmh_30_deg_retained":0.787972985458374,"guard_200_kmh_15_deg_retained":0.905930105438232,"guard_200_kmh_30_deg_retained":0.800800258941651}
+FEEL sable_60_120_s_no_nitro = 2.350
+FEEL sable_60_120_s_nitro = 1.567
+FEEL sable_nitro_gain_60_120_s = 0.783
+[PASS] test_handling_feel.gd::test_feel_nitro_kick {"sable_60_120_s_nitro":1.56666666666667,"sable_60_120_s_no_nitro":2.35,"sable_nitro_gain_60_120_s":0.783333333333333}
+[PASS] test_handling_feel.gd::test_sable_analog_steering_preserves_direction_and_is_continuous {}
+[PASS] test_handling_feel.gd::test_combined_resistance_does_not_reverse_slow_motion {}
+[PASS] test_istanbul_bogaz_shore.gd::test_shore_builds_layers_and_stays_in_budget {"bogaz_shore_draws":12,"bogaz_shore_tris":56301}
+[PASS] test_istanbul_bogaz_shore.gd::test_fog_and_albedo_follow_the_hour {}
+[PASS] test_istanbul_bogaz_shore.gd::test_houses_sit_on_the_terrain_with_flat_faces {}
+[PASS] test_istanbul_bogaz_shore.gd::test_unit_meshes_face_outward {}
+[PASS] test_vehicle.gd::test_settle {"settle_creep_5s_m":0.0000402331352233887,"settle_origin_height_m":0.467834025621414,"settle_vertical_speed_mps":0.0000000224765841494445}
+[PASS] test_vehicle.gd::test_acceleration {"accel_0_100_s":3.81666666666667,"accel_0_200_s":8.6}
+[PASS] test_vehicle.gd::test_top_speed {"top_speed_kmh":286.170227050781,"top_speed_lateral_wander_m":0.000010286052201991,"top_speed_reach_96pct_s":14.6166666666667}
+[PASS] test_vehicle.gd::test_nitro {"nitro_drain_s":3.21666666666667,"nitro_passive_refill_5s":0.175000000000014,"nitro_top_speed_kmh":331.491329956055,"nitro_top_speed_ratio":1.15906059425194}
+[PASS] test_vehicle.gd::test_braking {"brake_100_0_heading_deg":0.942849771755727,"brake_100_0_m":32.3554344177246,"brake_200_0_heading_deg":0.898674669525023,"brake_200_0_m":123.467315673828}
+[PASS] test_vehicle.gd::test_cornering {"corner_200_lateral_g":1.66006389001716,"corner_200_max_slip_deg":3.94591027538507,"corner_200_max_yaw_rad_s":0.300926148891449,"corner_60_radius_m":27.555117536328}
+[PASS] test_vehicle.gd::test_drift {"drift_band_sustained_s":5.0,"drift_ended_after_release_s":0.866666666666667,"drift_entered_during_handbrake_s":0.0166666666666667,"drift_last_score":140.072508713901,"drift_score_gain":131.1289454694,"drift_slip_max_deg":38.5030090237537,"drift_slip_under_8_after_release_s":0.55,"drift_still_drifting_1s_after_throttle":1.0}
+[PASS] test_vehicle.gd::test_reverse {"reverse_max_kmh":45.2956832885742}
+[PASS] test_vehicle.gd::test_chaos {"chaos_min_origin_y_m":0.463900476694107,"chaos_nan_ticks":0,"chaos_upright_dot":0.999928116798401}
+[PASS] test_vehicle.gd::test_drop {"drop_creep_5s_m":0.0000536441802978516,"drop_vertical_speed_3s_mps":0.000000820654634026141}
+[PASS] test_vehicle.gd::test_drop_platform {"drop_platform_creep_5s_m":0.0000536441802978516,"drop_platform_vertical_speed_3s_mps":0.000000833380966014374}
+Godot_v4.7.2-stable_win64_console.exe : WARNING: Jolt Physics job system exceeded the maximum number of jobs. This shou
+ld not happen. Please report this. Waiting for jobs to become available...
+At line:1 char:1
++ & "C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe" - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Jolt P...me available...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+[PASS] test_vehicle.gd::test_slope {"slope_10pct_climb_dz_m":21.5250110626221,"slope_10pct_max_kmh":286.1068359375,"slope_10pct_rise_over_run":0.0999693683511434,"slope_10pct_time_to_60_s":2.55}
+[PASS] test_vehicle.gd::test_anti_roll {"anti_roll_off_turn_roll_deg":1.63002863081568,"anti_roll_on_turn_roll_deg":1.29709169580077}
+[PASS] test_vehicle.gd::test_hit {"hit_count":2,"hit_impulse_Ns":3329.22631835938,"hit_pos_y_m":-0.0738277435302734}
+[PASS] test_vehicle.gd::test_frozen_and_reset {"frozen_moved_m":0.0,"unfrozen_speed_2s_kmh":54.1314376831055}
+[PASS] test_vehicle.gd::test_gear_rpm {"gear_first_upshift_kmh":91.1885833740234,"gear_max_at_150":3,"gear_rpm_drop_bad":0,"gear_rpm_drop_checks":2,"gear_upshifts_to_150":2}
+[PASS] test_vehicle.gd::test_wheel_visuals {"wheel_centre_fl_y_m":0.329996466636658,"wheel_compression_fl":0.287828654050827,"wheel_spin_expected_step_rad":1.06574403288219,"wheel_spin_step_rad":1.06574404239655}
+[PASS] test_vehicle.gd::test_default_curve {"default_curve_max_diff":0.0}
+[PASS] test_vehicle.gd::test_geared_shift_rpm_uses_new_ratio {"downshift_rpm_expected":4474.36959332735,"downshift_rpm_raw":4474.36959332735,"upshift_rpm_expected":5121.15905873572,"upshift_rpm_raw":5121.15905873572}
+[PASS] test_vehicle.gd::test_reset_clears_gearbox_transients {}
+[PASS] test_vehicle.gd::test_legacy_spec_gear_and_reset {}
+WALLRULE body1_wall1 kept 0.7071 along 0.7321 into 0.0000
+WALLRULE body1_wall005 kept 0.9530 along 0.9866 into 0.0000
+WALLRULE body005_wall1 kept 0.9530 along 0.9866 into 0.0000
+WALLRULE body005_wall005 kept 0.9530 along 0.9866 into 0.0000
+WALLRULE body005_wall1_rough_wall kept 0.7071 along 0.7321 into 0.0000
+[PASS] test_wall_friction_rule.gd::test_wall_friction_rule_lowest_wins_rough_wall_wins {"body005_wall005_along_wall_ratio":0.986602552942029,"body005_wall005_kept_speed":0.952984886169434,"body005_wall1_along_wall_ratio":0.986602552942029,"body005_wall1_kept_speed":0.952984886169434,"body005_wall1_rough_wall_along_wall_ratio":0.732050886367119,"body005_wall1_rough_wall_kept_speed":0.707106857299805,"body1_wall005_along_wall_ratio":0.986602552942029,"body1_wall005_kept_speed":0.952984886169434,"body1_wall1_along_wall_ratio":0.732050886367119,"body1_wall1_kept_speed":0.707106857299805}
+== 39 tests, 0 failed ==

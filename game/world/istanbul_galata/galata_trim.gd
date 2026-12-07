@@ -148,6 +148,7 @@ func _window(basic: SurfaceTool, detail: SurfaceTool, xf: Transform3D, m: Vector
 	_count("window")
 	if _low:
 		return
+	_recess(detail, xf, cx, z0, w, h, stone)
 	var dark: Color = stone * 0.82
 	box(detail, xf, Vector3(cx, z0 + h + 0.16, 0.14), Vector3(w + 0.5, 0.06, 0.28), dark)  # hood
 	if z0 > 3.3 and w > 0.8:  # its own hash, not the house's rng: the shutter draws below stay what they were
@@ -171,6 +172,37 @@ func _window(basic: SurfaceTool, detail: SurfaceTool, xf: Transform3D, m: Vector
 			for k: int in range(1, 8):  # louvre slats
 				box(detail, xf, Vector3(mid.x, z0 + h * float(k) / 8.0, mid.z + 0.02), Vector3(pw, 0.03, 0.06), col * 0.7, rot)
 		_count("shutter", 2)
+
+
+## The window opening as real depth: stone reveal on all four sides, a recessed glass pane and a cross
+## frame (the upper-floor windows were painted on the picture before).
+func _recess(detail: SurfaceTool, xf: Transform3D, cx: float, z0: float, w: float, h: float, stone: Color) -> void:
+	if w < 0.45 or h < 0.6:
+		return
+	var depth: float = minf(0.16, w * 0.35)
+	var rev: Color = stone * 0.72
+	var t: float = 0.045
+	box(detail, xf, Vector3(cx - w * 0.5 + t * 0.5, z0 + h * 0.5, depth * 0.5), Vector3(t, h, depth), rev)  # jambs
+	box(detail, xf, Vector3(cx + w * 0.5 - t * 0.5, z0 + h * 0.5, depth * 0.5), Vector3(t, h, depth), rev)
+	box(detail, xf, Vector3(cx, z0 + h - t * 0.5, depth * 0.5), Vector3(w, t, depth), rev)  # head
+	box(detail, xf, Vector3(cx, z0 + t * 0.5, depth * 0.5), Vector3(w, t, depth), rev)  # stool
+	var gw: float = w - 2.0 * t
+	var gh: float = h - 2.0 * t
+	quad(detail, xf, [Vector3(cx + gw * 0.5, z0 + t + gh, depth), Vector3(cx - gw * 0.5, z0 + t + gh, depth),
+			Vector3(cx - gw * 0.5, z0 + t, depth), Vector3(cx + gw * 0.5, z0 + t, depth)], Vector3(0.0, 0.0, -1.0), GLASS)
+	var fc: Color = stone * 0.55
+	box(detail, xf, Vector3(cx, z0 + h * 0.5, depth - 0.02), Vector3(0.05, gh, 0.05), fc)  # mullion
+	box(detail, xf, Vector3(cx, z0 + h * 0.66, depth - 0.02), Vector3(gw, 0.04, 0.05), fc)  # transom
+	_count("recess")
+
+
+## One quad, front face only: cheaper than a box for glass.
+static func quad(st: SurfaceTool, xf: Transform3D, p: Array, normal: Vector3, col: Color) -> void:
+	var n: Vector3 = (xf.basis * normal).normalized()
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_color(col)
+		st.set_normal(n)
+		st.add_vertex(xf * (p[i] as Vector3))
 
 
 ## Cumba: a timber bay that leaves the wall on three slanted corbels: painted frame, three glass panes (front and both sides), hipped cap.

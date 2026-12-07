@@ -2,26 +2,26 @@
  "car_id": "kestrel_apex",
  "source": "assets_src/third_party/khronos_carconcept/car-concept-normalised.glb",
  "lod0": {
-  "tris": 86436,
+  "tris": 91756,
   "tris_by_node": {
    "body": 38303,
-   "brake_FL": 1068,
-   "brake_FR": 1068,
-   "brake_RL": 1068,
-   "brake_RR": 1068,
+   "brake_FL": 1424,
+   "brake_FR": 1425,
+   "brake_RL": 1424,
+   "brake_RR": 1425,
    "col_body": 90,
    "exhaust": 1811,
-   "glass": 4942,
+   "glass": 3458,
    "interior": 4789,
    "lights_front": 440,
    "lights_rear": 320,
    "plate_rear": 34,
    "trim": 14045,
    "underbody": 1275,
-   "wheel_FL": 4028,
-   "wheel_FR": 4029,
-   "wheel_RL": 4029,
-   "wheel_RR": 4029
+   "wheel_FL": 5373,
+   "wheel_FR": 5373,
+   "wheel_RL": 5374,
+   "wheel_RR": 5373
   },
   "slots_by_node": {
    "body": [

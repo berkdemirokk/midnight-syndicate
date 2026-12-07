@@ -42,7 +42,10 @@ static func _low_preset() -> bool:
 
 
 ## Low only: the mesh LOD a parked-car slot really bakes.
-const LOW_LOD_SOURCE: Array[int] = [1, 1, 2]  ## slot 0 (to 14 m on Low) uses the LOD1 mesh: 2.5k instead of 7.0k triangles a car
+## slot 0 (to 14 m on Low) uses the LOD1 mesh: 2.5k instead of 7.0k triangles a car.
+## slot 1 (14-40 m) uses LOD2: 759 triangles, saving ~1.7k per car vs LOD1; at 14-40 m the
+## lower detail is within the Low preset's accepted profile.
+const LOW_LOD_SOURCE: Array[int] = [1, 2, 2]
 
 
 ## Returns {body: ArrayMesh, paint: ArrayMesh, aabb: AABB} with the model's own origin and orientation.

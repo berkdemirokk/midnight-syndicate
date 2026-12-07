@@ -24,6 +24,9 @@ const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player(
 const PINNED_SPEED_KMH: float = 12.0  ## a car creeping below this with the throttle held and its body against something is pinned (the 5 km/h rule never saw it)
 const SKILL_CAP: float = 0.99
 const BOSS_RUBBER_BAND_MAX: float = 0.03  ## boss rivals: the catch-up (and the slow-down when ahead) is 3 %, not 8 %: at 8 % a boss at skill 0.93 and one at 0.96 both finished within 0.5 s of the player
+const RIVAL_DEFENCE_SHIFT: float = 1.2  ## m, the cover move a rival may make on a faster car behind (AIDriver.defence_shift; 0 = no defence)
+const RIVAL_START_GAP_M: float = 1.5  ## m, extra follow gap in the first seconds after GO: launch variance gets room instead of a pile-up
+const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass (wider than the AIDriver default: less rubbing at the door)
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
@@ -36,6 +39,7 @@ const ENV_AMBIENT_ENERGY: float = 0.5
 const HUD_SCENE: String = "res://ui/hud/race_hud.tscn"
 const PAUSE_SCENE: String = "res://ui/menus/pause_menu.tscn"
 const RESULTS_SCENE: String = "res://ui/menus/results_screen.tscn"
+const EVENT_BARRIER_RANGE_LOW_M: float = 120.0  ## Low preset: event barriers end here
 const PURSUIT_BUST_SHOW_S: float = 3.0  ## the BUSTED banner shows this long before the results screen
 const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
@@ -398,11 +402,13 @@ func _build_race() -> void:
 			fronts.name = "StreetFronts"
 			_world.add_child(fronts)
 			fronts.call("setup", track, config_used.time_of_day)
-		if Settings.get_preset_id() != "low":
-			var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
-			dressing.name = "EventDressing"
-			_world.add_child(dressing)
-			dressing.setup(track, config_used.time_of_day)
+		var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
+		if Settings.get_preset_id() == "low":
+			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
+			dressing.barrier_range_m = EVENT_BARRIER_RANGE_LOW_M
+		dressing.name = "EventDressing"
+		_world.add_child(dressing)
+		dressing.setup(track, config_used.time_of_day)
 	elif not dev_track_used and config_used.track_scene.contains(GalataDistrict.TRACK_KEY):
 		GalataDistrict.dress(_world, track, config_used.time_of_day, tod.is_night())
 	elif not dev_track_used and PhotoFronts.has_set(config_used.track_scene):
@@ -678,14 +684,30 @@ func _opponent_name(index: int) -> String:
 
 
 ## Settings.difficulty_mult() scales the opponents' skill (one table, in Settings), capped at SKILL_CAP.
+## Personalities are derived per driver from its noise seed: same skill, different line, risk, nitro and defence.
 func _apply_opponent_skills() -> void:
 	var mult: float = Settings.difficulty_mult()
 	for i: int in cars.size() - 1:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
-			d.skill = minf(config_used.opponent_skill(i) * mult, SKILL_CAP)
-			if EventCatalog.is_boss(config_used.event_id):
-				d.rubber_band_max = BOSS_RUBBER_BAND_MAX
+			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id))
+
+
+## The production setup of one rival driver: the scaled skill, a personality from its noise seed, the cover move,
+## launch room, a wider pass and the held-car pass rule. The boss keeps its own rubber band. Static so a test can
+## drive the same setup without building a whole RaceScene.
+static func configure_rival(d: AIDriver, skill: float, boss: bool = false) -> void:
+	d.skill = minf(skill, SKILL_CAP)
+	d.personality = true
+	d.defence_shift = RIVAL_DEFENCE_SHIFT
+	d.start_gap_m = RIVAL_START_GAP_M
+	d.overtake_shift = RIVAL_OVERTAKE_SHIFT
+	# A rival held to the speed of the car ahead still sees it as slower when it is below the lap's target speed:
+	# without this the follower matches the queue's speed and never pulls out.
+	d.pass_held = true
+	d.derive_personality()
+	if boss:
+		d.rubber_band_max = BOSS_RUBBER_BAND_MAX
 
 
 ## Autopilot: an AIDriver on the player. Otherwise keyboard, controller and touch through PlayerDriver.

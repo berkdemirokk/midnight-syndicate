@@ -52,6 +52,16 @@ func circle(centre: Vector2, radius: float, col: Color) -> void:
 	convex(pts, col)
 
 
+## An axis-aligned ellipse: a circle with independent x and y radii. Stacked with falling alpha it makes a soft
+## radial pool (a vignette behind the countdown) out of the same one-draw triangle pass.
+func ellipse(centre: Vector2, radii: Vector2, col: Color, segments: int = CIRCLE_SEGMENTS) -> void:
+	var pts := PackedVector2Array()
+	for i: int in segments:
+		var a: float = TAU * float(i) / float(segments)
+		pts.append(centre + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	convex(pts, col)
+
+
 ## Same input as CanvasItem.draw_multiline(pts, col, width, antialiased): point pairs, one segment each.
 func multiline(pts: PackedVector2Array, col: Color, width: float, antialiased: bool = true) -> void:
 	var clear: Color = Color(col.r, col.g, col.b, 0.0)

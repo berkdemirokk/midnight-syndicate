@@ -121,3 +121,17 @@ func test_rain_on_lens_follows_rain_and_preset() -> void:
 	check(rol.is_allowed() == (Settings.get_preset().rain_enabled and preset_id != "low"), "lens allowed flag ignores the preset")
 	check(rol.layer == RainOnLens.LAYER and RainOnLens.LAYER < 10, "lens layer %d must sit under the HUD (10)" % rol.layer)
 	await cleanup([rol])
+
+
+func test_underglow_footprint_stays_near_the_car() -> void:
+	# The night pool and light painted a purple sheet across the whole lane (Bogaz night 2026-12-07). The pool and the
+	# light reach stay close to the sills: light range <= 3.0 m, pool radius <= 2.4 m.
+	var ug := Underglow.new()
+	ug.player_light = true
+	add(ug)
+	await frames(1)
+	ug.apply_time_of_day("night")
+	check(ug._light.omni_range <= 3.0, "night underglow light range %.2f m above 3.0" % ug._light.omni_range)
+	var plane := ug._pool.mesh as PlaneMesh
+	check(plane.size.x * 0.5 <= 2.4001 and float(ug._mat.get_shader_parameter("radius_m")) <= 2.4001, "underglow pool radius above 2.4 m")
+	await cleanup([ug])

@@ -7,7 +7,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.2, 0.92), 0.0, 0.0, 0, 0, Vect
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Ashcombe Ravenscar"
+display_name = "Ravenholt Sovereign"
 mass_kg = 1560.0
 wheelbase = 2.85
 track_front = 1.62
@@ -46,9 +46,9 @@ peak_slip_deg = 8.0
 downforce = 1.0
 steer_angle_low_deg = 30.0
 steer_angle_high_deg = 5.8
-steer_speed = 5.0
-yaw_damping = 1.6
-drift_rear_grip_mult = 0.46
+steer_speed = 5.3
+yaw_damping = 1.85
+drift_rear_grip_mult = 0.50
 drift_entry_speed_kmh = 50.0
 drift_entry_slip_deg = 24.0
 drift_min_angle_deg = 9.0

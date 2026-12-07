@@ -285,7 +285,7 @@ SMOOTH_PASSES = 3  # relaxation passes over the paint normals
 SMOOTH_NEIGHBOUR = 0.5  # weight of each neighbouring corner normal against the corner's own (1.0)
 
 
-def smooth_paint(verts, faces):
+def smooth_paint(verts, faces, minor_share=0.0):
     """LOD0 only: area-weighted vertex normals for the M_Paint faces of one bucket. Neighbours across an edge
     sharper than 40 degrees (panel gaps) do not blend. Vertices are welded by position: a source that splits vertices
     at UV or material seams would otherwise give each copy its own normal, and the clearcoat mirrors that jitter as dark
@@ -340,6 +340,45 @@ def smooth_paint(verts, faces):
                 res.append(acc.normalized() if acc.length > 1e-12 else n)
             nxt[fi] = res
         out = nxt
+    if minor_share > 0:
+        out = weight_minor_corners(out, face_n, faces, key, minor_share)
+    return out
+
+
+MINOR_GROUP_COS = math.cos(math.radians(10.0))  # corner normals this close at one position are one group
+MINOR_ADOPT_COS = math.cos(math.radians(60.0))  # a minor group adopts a major neighbour no further than this
+
+
+def weight_minor_corners(out, face_n, faces, key, minor_share):
+    """Face-weighted normals (the hard-surface game-art rule): at each welded position, a corner group whose faces hold
+    less than minor_share of the area there (a one-triangle chamfer strip along a crease) takes the normal of the
+    closest major group instead of its own sliver's. A sliver normal differs from every neighbour by 25-30 deg and
+    draws a bright or dark nick along the crease."""
+    at = {}
+    for fi, corners in out.items():
+        for ci, (vi, n) in enumerate(zip(faces[fi][0], corners)):
+            at.setdefault(key(vi), []).append((fi, ci, n, face_n[fi][1]))
+    for lst in at.values():
+        groups = []  # [normal, area, members]
+        for fi, ci, n, a in lst:
+            for g in groups:
+                if g[0].dot(n) >= MINOR_GROUP_COS:
+                    g[1] += a
+                    g[2].append((fi, ci))
+                    break
+            else:
+                groups.append([n, a, [(fi, ci)]])
+        if len(groups) < 2:
+            continue
+        total = sum(g[1] for g in groups)
+        major = [g for g in groups if g[1] >= minor_share * total]
+        for g in groups:
+            if g in major or not major:
+                continue
+            best = max(major, key=lambda h: h[0].dot(g[0]))
+            if best[0].dot(g[0]) >= MINOR_ADOPT_COS:
+                for fi, ci in g[2]:
+                    out[fi][ci] = best[0]
     return out
 
 
@@ -474,13 +513,16 @@ def add_exhaust(cfg):
 
 
 TAU = math.pi * 2.0
-ADDED_MATERIALS = {"Floor_Added": ("M_Trim", "underbody"), "Exhaust_Added": ("M_Chrome", "exhaust"), "TailBar_Added": ("M_LightRear", None), "Plate_Added": ("M_Plate", None), "Brake_Added": ("M_BrakeDisc", None)}
+ADDED_MATERIALS = {"Floor_Added": ("M_Trim", "underbody"), "Exhaust_Added": ("M_Chrome", "exhaust"), "TailBar_Added": ("M_LightRear", None), "Plate_Added": ("M_Plate", None), "Brake_Added": ("M_BrakeDisc", None), "Caliper_Added": ("M_BrakeDisc", None)}
+BRAKE_SEGS = 24  # around the disc; the old fan had 16 and no thickness
+CALIPER_ARC = 44.0  # degrees of the disc a caliper straddles
+CALIPER_AT = 135.0  # degrees from +Y (rear), so it sits top-rear like a real caliper
 
 
-def add_brakes(cfg):
-    """config add_brakes: a flat disc on the outboard face of each source wheel (material Brake_Added -> M_BrakeDisc),
-    for a source with no brake parts (vintage drum cars). The engine needs brake_FL..brake_RR nodes; a disc inside the
-    spokes reads as a brake."""
+def add_brake_fan(cfg):
+    """config add_brakes (plain): a flat disc on the outboard face of each source wheel (material Brake_Added ->
+    M_BrakeDisc). The engine needs brake_FL..brake_RR nodes; a disc inside the spokes reads as a brake. Kept exactly
+    as it built the shipped vintage cars, so a rebuild of those reproduces them."""
     verts, faces = [], []
     for src in WHEEL_SRC:
         o = bpy.data.objects[src]
@@ -503,6 +545,100 @@ def add_brakes(cfg):
     me = bpy.data.meshes.new("Brake_Added")
     me.from_pydata(verts, [], faces)
     me.materials.append(bpy.data.materials.new("Brake_Added"))
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("Brake_Added", me))
+
+
+def add_brakes(cfg):
+    """config add_brakes: a brake assembly on the outboard face of each source wheel, for a source with no brake parts
+    (concept and vintage cars). Plain true builds the flat fan the vintage cars ship. {"detail": true} builds the
+    assembly instead - one mesh with two materials that the routing below splits to the nearest wheel:
+      - Brake_Added -> M_BrakeDisc: a vented disc with thickness (friction ring, two faces and a hat), not a flat fan,
+      - Caliper_Added -> M_BrakeDisc: a caliper block straddling the ring, its own source colour so its faces carry a
+        caliper red as the vertex colour (the engine has one brake material; the source calipers of the licensed cars
+        reach it the same way)."""
+    if not (isinstance(cfg["add_brakes"], dict) and cfg["add_brakes"].get("detail")):
+        add_brake_fan(cfg)
+        return
+    verts, faces, slots = [], [], []
+    disc = bpy.data.materials.new("Brake_Added")
+    cal = bpy.data.materials.new("Caliper_Added")
+
+    def ring(x, radius, n):
+        base = len(verts)
+        for k in range(n):
+            t = TAU * k / n
+            verts.append((x, cy + radius * math.cos(t), cz + radius * math.sin(t)))
+        return base
+
+    def band(a, b, n, slot, flip=False):
+        for k in range(n):
+            j = (k + 1) % n
+            q = (a + k, a + j, b + j, b + k)
+            faces.append(q[::-1] if flip else q)
+            slots.append(slot)
+
+    for src in WHEEL_SRC:
+        o = bpy.data.objects[src]
+        vs = [v.co for v in o.data.vertices]
+        mn = [min(p[i] for p in vs) for i in range(3)]
+        mx = [max(p[i] for p in vs) for i in range(3)]
+        cx, cy, cz = [(mn[i] + mx[i]) / 2 for i in range(3)]
+        r = (mx[2] - mn[2]) / 2 * 0.62
+        sx = 1.0 if cx > 0 else -1.0
+        x = (mx[0] if sx > 0 else mn[0]) - sx * 0.02
+        if isinstance(cfg["add_brakes"], dict) and cfg["add_brakes"].get("mid"):  # modern open-spoke wheel: behind the spokes
+            x, r = cx - sx * 0.02, r * 0.85
+        r_in = r * 0.56  # hat radius: the friction ring is the outer half
+        t = 0.026  # disc thickness, inboard from the face
+        x1 = x - sx * t
+        x_hub = x - sx * t * 2.2
+        # friction ring: outer edge band + both faces
+        o0, o1 = ring(x, r, BRAKE_SEGS), ring(x1, r, BRAKE_SEGS)
+        i0, i1 = ring(x, r_in, BRAKE_SEGS), ring(x1, r_in, BRAKE_SEGS)
+        h0 = ring(x_hub, r_in * 0.55, BRAKE_SEGS)
+        band(o0, o1, BRAKE_SEGS, 0)
+        band(o0, i0, BRAKE_SEGS, 0)
+        band(i1, o1, BRAKE_SEGS, 0)  # back face; recalc_face_normals below fixes the winding
+        band(i1, h0, BRAKE_SEGS, 0)  # hat cone
+        cap = len(verts)
+        verts.append((x_hub, cy, cz))
+        for k in range(BRAKE_SEGS):
+            j = (k + 1) % BRAKE_SEGS
+            faces.append((cap, h0 + j, h0 + k))
+            slots.append(0)
+        # caliper: an arc block over the ring, from just outside the hat to the ring edge
+        a0 = math.radians(CALIPER_AT - CALIPER_ARC / 2)
+        a1 = math.radians(CALIPER_AT + CALIPER_ARC / 2)
+        n = 5
+        xo, xb = x + sx * 0.008, x1 - sx * 0.02
+        rows = []
+        for xa in (xo, xb):
+            for rad in (r * 1.03, r_in * 0.98):
+                base = len(verts)
+                for k in range(n):
+                    ang = a0 + (a1 - a0) * k / (n - 1)
+                    verts.append((xa, cy + rad * math.cos(ang), cz + rad * math.sin(ang)))
+                rows.append(base)
+        # rows: [xo outer, xo inner, xb outer, xb inner]; stitch the block faces
+        for k in range(n - 1):
+            for a, b in ((rows[0], rows[2]), (rows[1], rows[3]), (rows[0], rows[1]), (rows[2], rows[3])):
+                q = (a + k, a + k + 1, b + k + 1, b + k)
+                faces.append(q)
+                slots.append(1)
+        for k in (0, n - 1):  # end caps
+            faces.append((rows[0] + k, rows[1] + k, rows[3] + k, rows[2] + k))
+            slots.append(1)
+    me = bpy.data.meshes.new("Brake_Added")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(disc)
+    me.materials.append(cal)
+    for f, s in zip(me.polygons, slots):
+        f.material_index = s
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
     bpy.context.scene.collection.objects.link(bpy.data.objects.new("Brake_Added", me))
 
 
@@ -684,7 +820,8 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             slot_of[mname] = len(slot_mats)
             slot_mats.append(materials[mname])
         loop_normals, loop_cols = [], []
-        paint_norms = smooth_paint(b["verts"], b["faces"]) if level == 0 else {}
+        # paint_minor_share (config): face-weighted normals at crease slivers, see weight_minor_corners
+        paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0)) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None
@@ -919,6 +1056,8 @@ def main():
     colours.update(COLOUR_FIXES)
     print("COLOURS " + ", ".join("%s %.2f/%.2f/%.2f" % (k, v[0], v[1], v[2]) for k, v in sorted(colours.items())))
     colours.setdefault("Floor_Added", (0.012, 0.012, 0.014))  # the added floor pan is black, not the white default
+    colours.setdefault("Brake_Added", (0.30, 0.30, 0.33))  # steel friction ring and hat
+    colours.setdefault("Caliper_Added", (0.55, 0.03, 0.03))  # caliper red, as the source calipers carry theirs
     colours.update({k: tuple(v) for k, v in cfg.get("source_colours", {}).items()})  # hand-set part colours (linear RGB)
     for level in cfg.get("lods", [0, 1, 2]):
         build_lod(src, cfg, level, out_dir, stats, colours, metallic)

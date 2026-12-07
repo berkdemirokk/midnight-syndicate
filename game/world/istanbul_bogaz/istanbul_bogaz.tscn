@@ -37,9 +37,46 @@ lod0_end_m = 50.0
 lod1_end_m = 150.0
 prop_far_end_m = 200.0
 material_looks = {
+"M_Brick_Red": {
+"albedo_mul": Color(1.05, 1.02, 1.0, 1)
+},
 "M_ImpostorAtlas": {
 "glow_energy_mul": 0.3,
 "glow_saturation": 0.9
+},
+"M_Lamp_Interior": {
+"energy_mul": 1.2
+},
+"M_Plaster_Butter": {
+"albedo_mul": Color(1.1, 1.06, 1.0, 1)
+},
+"M_Plaster_Cream": {
+"albedo_mul": Color(1.15, 1.1, 1.02, 1)
+},
+"M_Plaster_Ochre": {
+"albedo_mul": Color(1.1, 1.05, 0.98, 1)
+},
+"M_Plaster_Rose": {
+"albedo_mul": Color(1.15, 1.05, 1.05, 1)
+},
+"M_Plaster_Sage": {
+"albedo_mul": Color(1.05, 1.1, 1.02, 1)
+},
+"M_Plaster_Sky": {
+"albedo_mul": Color(1.05, 1.08, 1.12, 1)
+},
+"M_Roof_Tile": {
+"albedo_mul": Color(1.15, 1.08, 1.0, 1)
+},
+"M_ShopInterior": {
+"glow_energy_mul": 1.25
+},
+"M_WindowAtlas": {
+"glow_energy_mul": 1.1,
+"lit_fraction": 0.55
+},
+"M_Wood_Yali_Dark": {
+"albedo_mul": Color(1.15, 1.1, 1.05, 1)
 }
 }
 

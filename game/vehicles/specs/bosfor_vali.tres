@@ -7,7 +7,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.2, 0.92), 0.0, 0.0, 0, 0, Vect
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Shinryu Kaede"
+display_name = "Kairova Warden"
 mass_kg = 1650.0
 wheelbase = 2.92
 track_front = 1.63
@@ -46,8 +46,8 @@ peak_slip_deg = 8.0
 downforce = 0.90
 steer_angle_low_deg = 28.0
 steer_angle_high_deg = 5.2
-steer_speed = 4.8
-yaw_damping = 1.7
+steer_speed = 4.9
+yaw_damping = 1.9
 drift_rear_grip_mult = 0.46
 drift_entry_speed_kmh = 50.0
 drift_entry_slip_deg = 25.0

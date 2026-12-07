@@ -22,6 +22,7 @@ const RACE_SCENE: String = "res://race/race_scene.tscn"
 const CITY_SELECT_SCENE: String = "res://ui/menus/city_select.tscn"  ## world cities (CityCatalog)
 const STAGE_SCRIPT: String = "res://ui/showroom/showroom_stage.gd"
 const STAR_PIPS: Script = preload("res://ui/theme/star_pips.gd")
+const ICON: Script = preload("res://ui/theme/ui_icon.gd")
 const CAREER_SCREEN: Script = preload("res://ui/menus/event_select.gd")  ## one district rule for menu and career
 
 const EDGE_PX: float = 88.0
@@ -336,12 +337,17 @@ func _build_foreground() -> void:
 	_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fg)
 
-	# Top left: wordmark.
+	# Top left: wordmark, with the game's one-line identity under it.
 	var logo := Logotype.new(0.62 if not MSTheme.phone else 0.75, true)
 	logo.name = "Logo"
 	logo.position = Vector2(ex, ey - 8.0)
 	_fg.add_child(logo)
 	_intro_items.append(logo)
+	var rule := MSTheme.make_label(I18n.t("menu.rule_world"), "tracked", MSTheme.px(18), MSTheme.RED)
+	rule.name = "RuleWorld"
+	rule.position = Vector2(ex + 2.0, ey - 8.0 + logo.get_combined_minimum_size().y + MSTheme.px(4))
+	_fg.add_child(rule)
+	_intro_items.append(rule)
 
 	# Top right: profile strip (REP + next unlock, cash, stars). The panel sizes itself to the stats; a button fills it
 	# and opens the profile card.
@@ -398,10 +404,14 @@ func _build_foreground() -> void:
 	_rep_bar.max_value = 1.0
 	_rep_bar.step = 0.0
 	rep_side.add_child(_rep_bar)
+	_stat_divider(strip)
+	var cash_box: VBoxContainer = _stat_box(strip, "results.reward_cash")
 	_cash_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.GOLD)
-	_stat_box(strip, "results.reward_cash").add_child(_cash_val)
+	cash_box.add_child(_cash_val)
+	_stat_divider(strip)
+	var stars_box: VBoxContainer = _stat_box(strip, "results.reward_stars")
 	_stars_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL)
-	_stat_box(strip, "results.reward_stars").add_child(_stars_val)
+	stars_box.add_child(_stars_val)
 
 	# Left: navigation.
 	var navbox := VBoxContainer.new()
@@ -415,6 +425,7 @@ func _build_foreground() -> void:
 	_career_btn = _nav_button(navbox, "menu.career", _on_career)
 	_nav_button(navbox, "menu.cities", _on_cities)
 	_quick_btn = _nav_button(navbox, "menu.quick_race", _on_quick_race)
+	_nav_divider(navbox)  # drive entries above, garage and system below
 	_garage_btn = _nav_button(navbox, "menu.garage", _on_garage)
 	_pursuit_btn = _nav_button(navbox, "menu.pursuit", _on_pursuit)
 	_records_btn = _nav_button(navbox, "menu.records", _on_records)
@@ -508,8 +519,19 @@ func _build_foreground() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", MSTheme.px(8))
 	card.add_child(col)
+	var accent := ColorRect.new()  # racing-red rule over the featured event: the card reads as the primary block
+	accent.name = "Accent"
+	accent.color = MSTheme.RED
+	accent.custom_minimum_size = Vector2(0.0, 2.0)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(accent)
+	var cap_row := HBoxContainer.new()
+	cap_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	cap_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cap_row.add_child(ICON.new("slashes", float(MSTheme.px(14)), MSTheme.RED))
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
-	col.add_child(_f_caption)
+	cap_row.add_child(_f_caption)
+	col.add_child(cap_row)
 	_f_name = MSTheme.make_label("", "display", MSTheme.px(46), MSTheme.PEARL)
 	_f_name.name = "FeaturedName"
 	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
@@ -562,6 +584,12 @@ func _build_foreground() -> void:
 	plate.add_child(_car_class)
 	_car_name = BrandBadge.new(MSTheme.px(40), MSTheme.px(14), MSTheme.px(22), true)
 	plate.add_child(_car_name)
+	var plate_rule := ColorRect.new()  # closes the car identity: class, name, rule, then the orbit hint
+	plate_rule.color = MSTheme.RED
+	plate_rule.custom_minimum_size = Vector2(MSTheme.px(56), 2.0)
+	plate_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(plate_rule)
 	_hint = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.visible = stage != null
@@ -607,6 +635,35 @@ func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
 	_text_nodes.append([cap, cap_key])
 	parent.add_child(box)
 	return box
+
+
+## Hairline between two stats of the profile strip: REP, CASH and STARS read as three columns, not one number.
+func _stat_divider(parent: Container) -> void:
+	var d := ColorRect.new()
+	d.color = MSTheme.tint(MSTheme.TITANIUM, 0.22)
+	d.custom_minimum_size = Vector2(1.0, MSTheme.px(34))
+	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(d)
+
+
+## Group break in the navigation: a short racing-red rule fading into a hairline. Adds hierarchy without a caption.
+func _nav_divider(parent: Container) -> void:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 0)
+	var red := ColorRect.new()
+	red.color = MSTheme.RED
+	red.custom_minimum_size = Vector2(MSTheme.px(28), 1.0)
+	red.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(red)
+	var line := ColorRect.new()
+	line.color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
+	line.custom_minimum_size = Vector2(0.0, 1.0)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(line)
+	parent.add_child(row)
 
 
 ## Navigation entry: big Anton capitals on no plate; hover lifts a graphite plate, focus adds the red edge.

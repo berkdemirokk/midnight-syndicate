@@ -15,7 +15,7 @@ const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alon
 const MIN_DIR_LEN_SQ: float = 0.000001  ## numeric guard for a near-zero blended direction
 const MIN_CAMERA_HEIGHT_M: float = 0.2  ## lowest camera height above the car origin under a ceiling
 const KICK_CLOCK_IDLE_S: float = 1000.0  ## starts the nitro kick clock far past its end
-const NITRO_PUNCH_S: float = 0.18  ## time constant of the nitro ignition FOV punch
+const NITRO_PUNCH_S: float = 0.25  ## time constant of the nitro ignition FOV punch (was 0.18)
 const LAUNCH_RISE_S: float = 0.07  ## launch push: fast time constant (the lunge builds in about a tenth of a second)
 const LAUNCH_FALL_S: float = 0.45  ## slow time constant (it settles in about two seconds)
 const MAX_HFOV_DEG: float = 125.0  ## horizontal FOV ceiling, whatever the aspect
@@ -32,6 +32,7 @@ const PRESETS: Dictionary = {
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
+const BRAKE_ATTACK_S: float = 0.14
 const BUMP_FULL: float = 6.0  ## wheel compression change per second (sum, 0..1 units) that gives full rumble
 const LANDING_MIN_AIR_S: float = 0.15
 const LANDING_DIP_S: float = 0.3
@@ -56,6 +57,8 @@ const LANDING_DIP_S: float = 0.3
 @export var look_inside_m: float = 3.0  ## look point shift toward the inside of a corner, at full yaw
 @export var look_smooth_s: float = 0.35  ## time constant of the look shift
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
+@export var look_ahead_speed_gain: float = 0.65  ## the look point reaches this much further ahead at top speed (the horizon opens, the road rushes)
+@export var fov_curve: float = 1.35  ## response exponent of the speed FOV: above 1 the lens opens slowly then surges at the top end
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.14  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
@@ -74,11 +77,12 @@ const LANDING_DIP_S: float = 0.3
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 5.5
-@export var nitro_kick_rate: float = 9.0  ## 1/s
+@export var nitro_fov_kick: float = 7.0  ## increased from 5.5 for stronger nitro presence
+@export var nitro_kick_rate: float = 12.0  ## faster attack (was 9.0)
 @export var fov_rate: float = 3.0  ## 1/s
-@export var max_hfov_gain_deg: float = 20.0  ## horizontal FOV allowed above the rest lens (nitro and speed together)
-@export var nitro_punch_deg: float = 3.0  ## FOV spike on nitro ignition, gone in about half a second
+@export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
+@export var nitro_punch_deg: float = 5.0  ## increased from 3.0 for stronger ignition punch
+@export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Launch")
 @export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
 @export var launch_kick_back_m: float = 0.9  ## camera pushed back at GO, eased to 0, so the car seems to leap forward
@@ -112,6 +116,7 @@ var nitro_kick: float = 0.0  ## 0..1, eased nitro state that drives the FOV kick
 var kick_back_m: float = 0.0  ## current nitro push-back distance, eased to 0
 var look_side: float = 0.0  ## smoothed corner look: +1 shifts right, -1 shifts left
 var roll_rad: float = 0.0  ## smoothed roll; negative leans the camera left
+var pitch_rad: float = 0.0  ## smoothed pitch; negative = nose down (brake dive)
 var accel_n: float = 0.0  ## smoothed longitudinal acceleration, -1 braking .. +1 accelerating
 var bump_n: float = 0.0  ## smoothed 0..1 roughness of the ground under the wheels
 var landing_dip: float = 0.0  ## 0..1, decays after a landing
@@ -200,6 +205,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
+	_sample_vehicle_motion(delta)
 	var xf: Transform3D = target.global_transform
 	var dir: Vector3 = _goal_dir(xf)
 	var right: Vector3 = dir.cross(Vector3.UP)
@@ -293,6 +299,9 @@ func snap() -> void:
 	_dir_vel = Vector3.ZERO
 	_prev_fwd_speed = target.forward_speed  # no fake acceleration or landing after a teleport or respawn
 	_prev_comp = target.wheel_compression.duplicate()
+	accel_n = 0.0
+	bump_n = 0.0
+	landing_dip = 0.0
 	_air_s = 0.0
 	_off_vel = Vector3.ZERO
 	_initialised = true
@@ -354,9 +363,10 @@ func add_trauma(amount: float) -> void:
 	trauma = clampf(trauma + amount, 0.0, 1.0)
 
 
-## FOV for the current speed, before the nitro kick.
+## FOV for the current speed, before the nitro kick. The response curve stays 0 at rest and
+## exactly fov_top at top speed; above 1 the exponent makes the lens open slowly and surge at the end.
 func compute_base_fov() -> float:
-	return lerpf(fov_rest, fov_top, _speed_t())
+	return lerpf(fov_rest, fov_top, pow(_speed_t(), fov_curve))
 
 
 ## Vertical FOV cap: horizontal FOV may grow at most max_hfov_gain_deg past the rest lens.
@@ -398,6 +408,11 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
 	if k >= HAPTIC_HIT_MIN:
 		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
+	# Differentiate wall vs rival impact by impulse strength (only impact_punch, not extra trauma)
+	if k > 0.5:  ## heavy wall hit
+		impact_punch = maxf(impact_punch, 4.0 * _motion_gain())
+	elif k > 0.15:  ## rival contact
+		impact_punch = maxf(impact_punch, 1.8 * _motion_gain())
 
 
 ## GO: a short push (the camera drops back and the lens opens a few degrees, both eased out over about two seconds) so the launch has a moment.
@@ -442,18 +457,42 @@ func _side_limit(origin: Vector3, side: Vector3) -> float:
 ## Smoothed look shift, roll and nitro push-back, all frame-rate independent.
 func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
-	kick_back_m = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope() * _motion_gain()
+	kick_back_m = (nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope()) * _motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
+	
+	# G-force lean: centripetal acceleration (yaw rate x forward speed) adds sustained roll beyond yaw roll.
+	var lat_accel: float = 0.0
+	if is_instance_valid(target):
+		## ~1.0 at 12 m/s^2; positive yaw turns left and leans the camera left (negative roll), like yaw_roll
+		lat_accel = -clampf(target.angular_velocity.y * target.forward_speed / 12.0, -1.0, 1.0)
+	
 	var roll_goal: float = 0.0
 	if mode == Mode.CHASE:
-		roll_goal = -yaw_norm * deg_to_rad(max_roll_deg)
+		var yaw_roll: float = -yaw_norm * deg_to_rad(max_roll_deg)
+		var g_roll: float = lat_accel * deg_to_rad(1.5)  ## extra 1.5 deg from sustained G
+		# Clamp combined roll to max_roll_deg
+		var combined: float = yaw_roll + g_roll
+		var max_rad: float = deg_to_rad(max_roll_deg)
+		roll_goal = clampf(combined, -max_rad, max_rad)
 	roll_rad = lerpf(roll_rad, roll_goal, 1.0 - exp(-delta / maxf(roll_smooth_s, MIN_DIV)))
+	
+	# Weight transfer: braking dives the view (Basis(x, +a) looks up, so dive is negative). No squat tilt on
+	# throttle: looking up pushes the car past the 12 deg framing limit (test_chase_camera_behind_car_after_five_seconds).
+	var pitch_goal: float = minf(accel_n, 0.0) * deg_to_rad(1.8)
+	pitch_rad = lerpf(pitch_rad, pitch_goal, 1.0 - exp(-delta / 0.15))  ## fast pitch response
+
+
+## Velocity and suspension samples change on physics ticks. Sampling them on
+## render frames alternates repeated values and spikes, especially above 60 Hz.
+func _sample_vehicle_motion(delta: float) -> void:
 	var dt: float = maxf(delta, MIN_DIV)
 	var accel: float = (target.forward_speed - _prev_fwd_speed) / dt
 	_prev_fwd_speed = target.forward_speed
-	accel_n = lerpf(accel_n, clampf(accel / ACCEL_FULL_MS2, -1.0, 1.0), 1.0 - exp(-delta / ACCEL_SMOOTH_S))
+	var accel_goal: float = clampf(accel / ACCEL_FULL_MS2, -1.0, 1.0)
+	var response_s: float = BRAKE_ATTACK_S if accel_goal < 0.0 and accel_goal < accel_n else ACCEL_SMOOTH_S
+	accel_n = lerpf(accel_n, accel_goal, 1.0 - exp(-delta / response_s))
 	var rough: float = 0.0
 	for i: int in 4:
 		rough += absf(target.wheel_compression[i] - _prev_comp[i])
@@ -473,10 +512,14 @@ func _update_feel(delta: float) -> void:
 
 
 func _apply_roll() -> void:
-	if absf(roll_rad) < MIN_DIV * MIN_DIV:
+	if absf(roll_rad) < MIN_DIV * MIN_DIV and absf(pitch_rad) < MIN_DIV * MIN_DIV:
 		return
 	var t: Transform3D = global_transform
-	t.basis = Basis(-t.basis.z, roll_rad) * t.basis
+	# Apply pitch first (around X axis), then roll (around Z axis)
+	if absf(pitch_rad) >= MIN_DIV * MIN_DIV:
+		t.basis = Basis(t.basis.x, pitch_rad) * t.basis
+	if absf(roll_rad) >= MIN_DIV * MIN_DIV:
+		t.basis = Basis(-t.basis.z, roll_rad) * t.basis
 	global_transform = t
 
 
@@ -558,7 +601,8 @@ func _look_point(xf: Transform3D) -> Vector3:
 			return xf.origin + Vector3.UP * orbit_look_height_m
 	var right: Vector3 = _dir.cross(Vector3.UP)
 	var aim_m: float = look_height_m - wide_look_drop_m * (1.0 - _wide_k())
-	return xf.origin + _dir * look_ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
+	var ahead_m: float = look_ahead_m * (1.0 + look_ahead_speed_gain * _speed_t())
+	return xf.origin + _dir * ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
 
 
 func _orbit_pos(xf: Transform3D) -> Vector3:
@@ -576,8 +620,8 @@ func _update_lens(delta: float) -> void:
 	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
-	impact_punch *= exp(-delta / NITRO_PUNCH_S)
-	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / NITRO_PUNCH_S) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
+	impact_punch *= exp(-delta / nitro_punch_time)
+	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.

@@ -6,7 +6,7 @@ extends "res://devtools/capture_scenario.gd"
 ## The driver is the autopilot (regression evidence, not human approval) on the player's own car, camera and HUD; the
 ## drift and the nitro are scripted by input only (handbrake + steer, RaceScene.force_player_nitro).
 ## The player crosses the line at "finish_line"; the race ends (results screen) when every car is in or RaceManager.finish_wait_s
-## (15 s) after that, and the autopilot keeps driving in between. Every step prints "BENCH_MARK <name> frame=<n> t=<s>" (n = the engine movie frame, t = n / fps) so the recording can
+## after that, and the autopilot keeps driving in between. Every step prints "BENCH_MARK <name> frame=<n> t=<s>" (n = the engine movie frame, t = n / fps) so the recording can
 ## be indexed: tools/bench_index.py. evidence/benchmark/README.md has the commands.
 ## Args (after --): --preset=high|low (harness), --phone (iPhone profile + phone HUD + touch pads; give the window a
 ## 19.5:9 size such as --resolution 2556x1179), --with-audio (real audio, else the capture is muted), --fps=30 (the

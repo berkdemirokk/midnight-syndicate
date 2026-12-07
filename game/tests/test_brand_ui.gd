@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://test_brand_ui_save.json"
-const CAR: String = "bosfor_yildirim"  ## Ardore Vampa
+const CAR: String = "bosfor_yildirim"  ## Aerovane Valkyr
 
 
 func _open_temp_profile() -> Dictionary:

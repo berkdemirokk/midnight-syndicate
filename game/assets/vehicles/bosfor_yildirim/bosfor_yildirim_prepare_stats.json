@@ -2,26 +2,26 @@
  "car_id": "bosfor_yildirim",
  "source": "assets_src/third_party/vinish_cars/ardore/bosfor_yildirim.glb",
  "lod0": {
-  "tris": 89483,
+  "tris": 100878,
   "tris_by_node": {
    "body": 24901,
-   "brake_FL": 2277,
-   "brake_FR": 2277,
-   "brake_RL": 2215,
-   "brake_RR": 2215,
+   "brake_FL": 3416,
+   "brake_FR": 3416,
+   "brake_RL": 3322,
+   "brake_RR": 3322,
    "col_body": 90,
    "exhaust": 3864,
    "glass": 4046,
-   "interior": 7787,
+   "interior": 5192,
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
    "trim": 17523,
    "underbody": 1751,
-   "wheel_FL": 4748,
-   "wheel_FR": 4749,
-   "wheel_RL": 4749,
-   "wheel_RR": 4749
+   "wheel_FL": 7123,
+   "wheel_FR": 7123,
+   "wheel_RL": 7123,
+   "wheel_RR": 7124
   },
   "slots_by_node": {
    "body": [
@@ -104,7 +104,7 @@
    [
     -1.0724622011184692,
     -2.3082849979400635,
-    0.0002213120460510254
+    0.0
    ],
    [
     1.0724622011184692,

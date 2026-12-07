@@ -113,6 +113,8 @@ var _lift_age: float = -1.0  ## seconds since a lift from power, -1 while on pow
 var _on_power: bool = false
 var _slip_max: float = 0.0
 var _scrub_gain: float = 0.0
+var _road_roll_gain: float = 0.0
+var _wet_hiss_gain: float = 0.0
 var _hit_cool: float = 0.0
 var _last_hit_impulse: float = 0.0
 var _pops: Array[float] = []  ## pending backfire times (seconds from now)
@@ -353,7 +355,7 @@ func update_audio(delta: float) -> void:
 		_update_turbo(thr, delta)
 		_update_overrun(thr, delta)
 		_update_road(delta)
-		_update_hiss()
+		_update_hiss(delta)
 		_update_wind()
 		var sc: float = clampf(scrape_level, 0.0, 1.0)
 		_set_loop(scrape, _db(sc * 0.8) if sc > 0.01 else -80.0)
@@ -497,6 +499,9 @@ func rival_engine_db() -> float:
 
 
 func _update_engine(thr: float) -> void:
+	# The fallback path plays the old single loops, but the engine family still decides the turbo and the
+	# overrun pop rate; without this a V6 on the fallback lost its whistle and popped at the V8's rate.
+	engine_index = EngineLayers.engine_for_spec(car.spec)
 	var g: Vector3 = layer_gains(rpm_smooth)
 	var pit: Vector3 = layer_pitches(rpm_smooth)
 	var drive: float = lerpf(0.5, 1.0, thr) * _shift_gain
@@ -536,10 +541,12 @@ func _update_tyres(delta: float) -> void:
 	_set_loop(squeal, db if _squeal_gain > 0.005 else -80.0)
 
 
-func _update_hiss() -> void:
-	var lvl: float = wetness * smoothstep(20.0, 180.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.0)
+func _update_hiss(delta: float) -> void:
+	var target: float = wetness * smoothstep(20.0, 180.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.0)
+	# A short ramp avoids an abrupt discontinuity when wheel contact flickers over bumps.
+	_wet_hiss_gain = move_toward(_wet_hiss_gain, target, 6.0 * delta)
 	hiss.pitch_scale = 0.9 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	_set_loop(hiss, _db(lvl * 0.6) if lvl > 0.01 else -80.0)
+	_set_loop(hiss, _db(_wet_hiss_gain * 0.6) if _wet_hiss_gain > 0.01 else -80.0)
 
 
 ## Air rush: silent below ~90 km/h, full at the top speeds; a little higher in pitch with speed.
@@ -618,7 +625,10 @@ func has_turbo() -> bool:
 func _update_boost(thr: float, delta: float) -> void:
 	var tgt: float = 0.0
 	if has_turbo():
-		tgt = clampf(thr, 0.0, 1.0) * smoothstep(0.18, 0.62, car.rpm_norm)
+		# The downshift rev-match blip spins the engine up, so the turbo spins with it: without this the
+		# whistle fell away during a blip even though the engine was pulled to DOWNSHIFT_RPM_KICK.
+		var drive: float = maxf(thr, DOWNSHIFT_BLIP_THROTTLE if blip_timer > 0.0 else 0.0)
+		tgt = clampf(drive, 0.0, 1.0) * smoothstep(0.18, 0.62, car.rpm_norm)
 	boost = lerpf(boost, tgt, 1.0 - exp(-(TURBO_UP if tgt > boost else TURBO_DOWN) * delta))
 	if whistle == null:
 		return
@@ -654,8 +664,9 @@ func _update_road(delta: float) -> void:
 	var g: float = 1.0 if car.is_grounded else 0.0
 	var spd: float = car.speed_kmh
 	var roll_l: float = smoothstep(6.0, 140.0, spd) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
+	_road_roll_gain = move_toward(_road_roll_gain, roll_l, 6.0 * delta)
 	roll.pitch_scale = 0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)
-	_set_loop(roll, _db(roll_l * ROAD_GAIN) if roll_l > 0.01 else -80.0)
+	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN) if _road_roll_gain > 0.01 else -80.0)
 	var sc: float = smoothstep(0.55, 1.0, _slip_max) * smoothstep(10.0, 50.0, spd) * g
 	_scrub_gain = move_toward(_scrub_gain, sc, (5.0 if sc > _scrub_gain else 3.0) * delta)
 	scrub.pitch_scale = 0.85 + 0.25 * _slip_max

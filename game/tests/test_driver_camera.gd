@@ -530,6 +530,38 @@ func test_roll_leans_into_turn_within_limit_and_zero_in_grid() -> void:
 	await _finish()
 
 
+func test_g_lean_follows_centripetal_accel_not_speed() -> void:
+	_rig(true)
+	await _settle()
+	# 70 m/s with a gentle 0.06 rad/s yaw: 4.2 m/s^2 centripetal, about a third of the full G lean.
+	for _i: int in 90:
+		_car.linear_velocity = -_car.global_transform.basis.z * 70.0
+		_car.angular_velocity = Vector3(0.0, 0.06, 0.0)
+		await frames(1)
+	var yaw_only: float = 0.06 / _cam.yaw_full_rad_s * _cam.max_roll_deg
+	var roll_deg: float = rad_to_deg(_cam.roll_rad)
+	metric("roll_deg_gentle_fast_turn", roll_deg)
+	check(roll_deg < -yaw_only, "G lean adds to the yaw roll in a fast turn (%.3f deg)" % roll_deg)
+	check(roll_deg > -(yaw_only + 0.9), "a gentle turn gives a partial G lean, not the full 1.5 deg (%.3f deg)" % roll_deg)
+	await _finish()
+
+
+func test_brake_dives_view_and_throttle_keeps_framing() -> void:
+	_rig(true)
+	await _settle()
+	for i: int in 40:  # 18 m/s^2 deceleration from 70 m/s
+		_car.linear_velocity = -_car.global_transform.basis.z * (70.0 - 0.3 * i)
+		await frames(1)
+	metric("pitch_deg_braking", rad_to_deg(_cam.pitch_rad))
+	check(_cam.accel_n < -0.5 and _cam.pitch_rad < -deg_to_rad(0.5), "braking pitches the view down (negative)")
+	for i: int in 40:  # 18 m/s^2 acceleration from 20 m/s
+		_car.linear_velocity = -_car.global_transform.basis.z * (20.0 + 0.3 * i)
+		await frames(1)
+	metric("pitch_deg_accelerating", rad_to_deg(_cam.pitch_rad))
+	check(_cam.accel_n > 0.5 and absf(_cam.pitch_rad) < deg_to_rad(0.05), "accelerating adds no pitch (car stays framed)")
+	await _finish()
+
+
 func test_nitro_ignition_kicks_camera_back_and_eases_out() -> void:
 	_rig(true)
 	await _settle()

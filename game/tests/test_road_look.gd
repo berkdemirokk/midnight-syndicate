@@ -28,3 +28,21 @@ func test_road_material_binds_daylight_detail() -> void:
 	var dd: Variant = m.get_shader_parameter("dry_detail")
 	# Unset means the shader default (1.0); when set it must stay in range.
 	check(dd == null or (float(dd) >= 0.0 and float(dd) <= 1.0), "dry_detail within 0..1")
+
+
+func test_wet_reflection_blur_follows_roughness() -> void:
+	# The planar mirror is blurred by the road's own roughness (puddle sharp, damp asphalt soft), not by a fixed comb of
+	# 7 vertical + 4 sideways taps, and only lights brighter than reflection_streak_threshold stretch into streaks.
+	var sh := load(SHADER) as Shader
+	if sh == null:
+		check(false, "wet_asphalt shader loads")
+		return
+	# The headless rendering server reports no uniform defaults, so the default is read from the source.
+	var re := RegEx.create_from_string("uniform float reflection_streak_threshold[^=]*= *([0-9.]+)")
+	var m := re.search(sh.code)
+	check(m != null and is_equal_approx(m.get_string(1).to_float(), 0.8), "reflection_streak_threshold exists, default 0.8 luminance")
+	var code: String = sh.code
+	var planar: String = code.substr(code.find("if (planar_enabled > 0.5)"), code.find("} else if (sheen_strength") - code.find("if (planar_enabled > 0.5)"))
+	check(not planar.contains("for (int i = -3; i <= 3; i++)"), "planar block drops the fixed 7-tap vertical comb")
+	check(planar.contains("blur_r") and planar.contains("rough"), "planar blur radius comes from roughness")
+	check(planar.contains("reflection_streak_threshold"), "streak gated by the luminance threshold")

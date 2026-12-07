@@ -1,0 +1,655 @@
+{
+ "capture_file": "C:\\Users\\berk\\tools\\renderdoc_captures\\hero_studio_kestrel_revenant_frame1228.rdc",
+ "api": "GraphicsAPI.Vulkan",
+ "gpu": "NVIDIA GeForce RTX 5060 Ti (desktop, not iPhone)",
+ "driver": "vulkan",
+ "scenario": "--capture=car_studio_paint5 --car=kestrel_revenant --timeout=400",
+ "actions_total": 189,
+ "draws": 111,
+ "dispatches": 7,
+ "clears": 8,
+ "copies_resolves": 30,
+ "triangles_submitted": 198910,
+ "unique_pipelines": 57,
+ "unique_vertex_shaders": 57,
+ "unique_pixel_shaders": 57,
+ "gpu_time_ms_sum": 1.342,
+ "gpu_counter": true,
+ "textures": 48,
+ "texture_mb": 696.9,
+ "buffers": 155,
+ "buffer_mb": 44.5,
+ "groups": [
+  {
+   "group": "(no marker)",
+   "draws": 111,
+   "dispatches": 7,
+   "gpu_ms": 1.342,
+   "tris": 198910
+  }
+ ],
+ "draws_by_target": {
+  "(depth only)": 57,
+  "2D Color Attachment 5526": 22,
+  "2D Color Attachment 5168": 1,
+  "2D Color Attachment 6008": 28,
+  "2D Color Attachment 2042": 2,
+  "Swapchain Image 15579": 1
+ },
+ "top_draws_by_gpu": [
+  {
+   "eid": 477,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.3096,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 553,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 30000,
+   "instances": 1,
+   "gpu_ms": 0.1204,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 676,
+   "name": "vkCmdDraw()",
+   "marker": "",
+   "tris": 1,
+   "instances": 1,
+   "gpu_ms": 0.0936,
+   "target": "2D Color Attachment 2042"
+  },
+  {
+   "eid": 577,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8270,
+   "instances": 1,
+   "gpu_ms": 0.0422,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 307,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8270,
+   "instances": 1,
+   "gpu_ms": 0.0285,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 329,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0265,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 498,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0251,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 707,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0236,
+   "target": "Swapchain Image 15579"
+  },
+  {
+   "eid": 625,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 820,
+   "instances": 1,
+   "gpu_ms": 0.0182,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 283,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 15000,
+   "instances": 1,
+   "gpu_ms": 0.0181,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 452,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 820,
+   "instances": 1,
+   "gpu_ms": 0.017,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 690,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0164,
+   "target": "2D Color Attachment 2042"
+  },
+  {
+   "eid": 234,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 12,
+   "instances": 1,
+   "gpu_ms": 0.0157,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 504,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 12,
+   "instances": 1,
+   "gpu_ms": 0.0145,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 547,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1724,
+   "instances": 1,
+   "gpu_ms": 0.0132,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 529,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 768,
+   "instances": 1,
+   "gpu_ms": 0.0127,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 213,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0124,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 393,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 30000,
+   "instances": 1,
+   "gpu_ms": 0.0114,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 461,
+   "name": "vkCmdDraw()",
+   "marker": "",
+   "tris": 1,
+   "instances": 1,
+   "gpu_ms": 0.0099,
+   "target": "2D Color Attachment 5168"
+  },
+  {
+   "eid": 345,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0094,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 609,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0094,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 438,
+   "name": "vkCmdDraw()",
+   "marker": "",
+   "tris": 1,
+   "instances": 1,
+   "gpu_ms": 0.008,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 259,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 768,
+   "instances": 1,
+   "gpu_ms": 0.0074,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 35,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0059,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 228,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 2,
+   "instances": 1,
+   "gpu_ms": 0.0055,
+   "target": "2D Color Attachment 5526"
+  }
+ ],
+ "top_draws_by_tris": [
+  {
+   "eid": 393,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 30000,
+   "instances": 1,
+   "gpu_ms": 0.0114,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 553,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 30000,
+   "instances": 1,
+   "gpu_ms": 0.1204,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 95,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 15000,
+   "instances": 1,
+   "gpu_ms": 0.0039,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 283,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 15000,
+   "instances": 1,
+   "gpu_ms": 0.0181,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 119,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8270,
+   "instances": 1,
+   "gpu_ms": 0.0028,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 307,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8270,
+   "instances": 1,
+   "gpu_ms": 0.0285,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 417,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8270,
+   "instances": 1,
+   "gpu_ms": 0.0055,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 577,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8270,
+   "instances": 1,
+   "gpu_ms": 0.0422,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 125,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8087,
+   "instances": 1,
+   "gpu_ms": 0.0009,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 313,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8087,
+   "instances": 1,
+   "gpu_ms": 0.0018,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 423,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8087,
+   "instances": 1,
+   "gpu_ms": 0.0013,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 583,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 8087,
+   "instances": 1,
+   "gpu_ms": 0.0,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 101,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 3192,
+   "instances": 1,
+   "gpu_ms": 0.0011,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 289,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 3192,
+   "instances": 1,
+   "gpu_ms": 0.0021,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 399,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 3192,
+   "instances": 1,
+   "gpu_ms": 0.0018,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 559,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 3192,
+   "instances": 1,
+   "gpu_ms": 0.0013,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 83,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1826,
+   "instances": 1,
+   "gpu_ms": 0.0002,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 271,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1826,
+   "instances": 1,
+   "gpu_ms": 0.0,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 381,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1826,
+   "instances": 1,
+   "gpu_ms": 0.0005,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 541,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1826,
+   "instances": 1,
+   "gpu_ms": 0.0,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 131,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1816,
+   "instances": 4,
+   "gpu_ms": 0.0007,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 319,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1816,
+   "instances": 4,
+   "gpu_ms": 0.0011,
+   "target": "2D Color Attachment 5526"
+  },
+  {
+   "eid": 429,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1816,
+   "instances": 4,
+   "gpu_ms": 0.0009,
+   "target": "(depth only)"
+  },
+  {
+   "eid": 589,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1816,
+   "instances": 4,
+   "gpu_ms": 0.0007,
+   "target": "2D Color Attachment 6008"
+  },
+  {
+   "eid": 89,
+   "name": "vkCmdDrawIndexed()",
+   "marker": "",
+   "tris": 1724,
+   "instances": 1,
+   "gpu_ms": 0.0003,
+   "target": "(depth only)"
+  }
+ ],
+ "largest_textures": [
+  {
+   "name": "2D Color Attachment 6215",
+   "w": 768,
+   "h": 768,
+   "mips": 8,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 392.5
+  },
+  {
+   "name": "2D Color Attachment 6008",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 67.5
+  },
+  {
+   "name": "2D Depth/Stencil Attachment 6010",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "D32S8",
+   "mb": 42.19
+  },
+  {
+   "name": "2D Color Attachment 5174",
+   "w": 640,
+   "h": 640,
+   "mips": 7,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 35.88
+  },
+  {
+   "name": "2D Depth Attachment 6027",
+   "w": 4096,
+   "h": 4096,
+   "mips": 1,
+   "format": "D16",
+   "mb": 32.0
+  },
+  {
+   "name": "2D Image 6083",
+   "w": 1920,
+   "h": 1061,
+   "mips": 10,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 23.59
+  },
+  {
+   "name": "2D Color Attachment 6004",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 16.88
+  },
+  {
+   "name": "2D Color Attachment 2042",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "R8G8B8A8_UNORM",
+   "mb": 8.44
+  },
+  {
+   "name": "2D Image 6006",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "R32_FLOAT",
+   "mb": 8.44
+  },
+  {
+   "name": "Swapchain Image 15579",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "B8G8R8A8_UNORM",
+   "mb": 8.44
+  },
+  {
+   "name": "Swapchain Image 15580",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "B8G8R8A8_UNORM",
+   "mb": 8.44
+  },
+  {
+   "name": "Swapchain Image 15581",
+   "w": 1920,
+   "h": 1061,
+   "mips": 1,
+   "format": "B8G8R8A8_UNORM",
+   "mb": 8.44
+  },
+  {
+   "name": "2D Color Attachment 5526",
+   "w": 1172,
+   "h": 648,
+   "mips": 1,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 6.89
+  },
+  {
+   "name": "2D Image 6085",
+   "w": 960,
+   "h": 530,
+   "mips": 9,
+   "format": "R16G16B16A16_FLOAT",
+   "mb": 6.72
+  },
+  {
+   "name": "2D Image 4237",
+   "w": 1024,
+   "h": 1024,
+   "mips": 11,
+   "format": "R8G8B8A8_UNORM",
+   "mb": 5.33
+  },
+  {
+   "name": "2D Image 4241",
+   "w": 1024,
+   "h": 1024,
+   "mips": 11,
+   "format": "R8G8B8A8_UNORM",
+   "mb": 5.33
+  },
+  {
+   "name": "2D Color Attachment 14853",
+   "w": 1024,
+   "h": 1024,
+   "mips": 5,
+   "format": "R8G8B8A8_UNORM",
+   "mb": 5.33
+  },
+  {
+   "name": "2D Depth/Stencil Attachment 5530",
+   "w": 1172,
+   "h": 648,
+   "mips": 1,
+   "format": "D32S8",
+   "mb": 4.36
+  },
+  {
+   "name": "2D Color Attachment 5168",
+   "w": 1172,
+   "h": 648,
+   "mips": 1,
+   "format": "R8G8B8A8_UNORM",
+   "mb": 3.47
+  },
+  {
+   "name": "2D Image 3819",
+   "w": 512,
+   "h": 512,
+   "mips": 10,
+   "format": "R8G8B8A8_UNORM",
+   "mb": 1.33
+  }
+ ]
+}

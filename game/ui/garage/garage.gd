@@ -82,8 +82,17 @@ var _fill: DirectionalLight3D
 var _env: Environment
 var _set: ShowroomSet
 var _hud: GarageHud
+var _select_tw: Tween = null  ## the selection entrance (scale settle); a new pick restarts it
+const SELECT_S: float = 0.42  ## seconds of the selection entrance
+const SELECT_SCALE: float = 0.965  ## a new car starts this small and settles to 1
+const SELECT_SWEEP_YAW: float = 0.30  ## radians the camera sweeps in from when a car is picked
+const SELECT_SWEEP_PITCH: float = 2.5
+const SELECT_SWEEP_DIST: float = 1.08
+const SELECT_TURN: float = -2.2  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
+const SELECT_TURN_S: float = 1.1
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
+var _select_turn: float = 0.0  ## extra turntable angle of the pick entrance (tweened to 0)
 var _touches: Dictionary = {}
 var _pinch_px: float = 0.0
 var _last_tap_ms: int = -100000
@@ -131,9 +140,9 @@ func _process(delta: float) -> void:
 	var want: float = TURN_RATE if orbit.is_idle_spinning() else 0.0
 	_turn_speed = lerpf(_turn_speed, want, 1.0 - exp(-TURN_EASE * delta))
 	_turn_angle = wrapf(_turn_angle + _turn_speed * delta, 0.0, TAU)
-	_pivot.rotation.y = _turn_angle
+	_pivot.rotation.y = _turn_angle + _select_turn
 	if _turntable != null:
-		_turntable.rotation.y = _turn_angle
+		_turntable.rotation.y = _turn_angle + _select_turn
 	_shift = _shift.lerp(_view_shift.get(_view, _shift), 1.0 - exp(-SHIFT_RATE * delta))
 	_update_camera()
 	_aim_fill()
@@ -306,8 +315,32 @@ func show_car(id: String) -> void:
 		car.free()
 	_spawn_car()
 	_fit_orbit()
-	go_view(_view)  # every car is framed in the current preset (a 5.4 m saloon pulls back, a 4 m hatch comes closer)
+	_play_select_transition()
 	_refresh_hud()
+	if _hud != null:
+		_hud.play_select_entrance()
+	_refit()  # the refresh can widen the stat column (BUY row on an unowned car): fit again once the HUD has laid out
+
+
+## Premium selection entrance: the new car settles in from a hair small while the camera sweeps
+## in from just off the preset to it. The final pose is exactly the preset pose (tests read it).
+func _play_select_transition() -> void:
+	if car == null or not is_inside_tree():
+		return
+	if _select_tw != null and _select_tw.is_valid():
+		_select_tw.kill()
+	car.scale = Vector3(SELECT_SCALE, SELECT_SCALE, SELECT_SCALE)
+	_turn_angle = 0.0
+	_select_turn = SELECT_TURN
+	_select_tw = create_tween().set_parallel(true)
+	_select_tw.tween_property(self, "_select_turn", 0.0, SELECT_TURN_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_select_tw.tween_property(car, "scale", Vector3.ONE, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var p: Dictionary = orbit.preset_pose(_view)
+	if p.is_empty():
+		go_view(_view)
+		return
+	orbit.set_pose(float(p["yaw"]) - SELECT_SWEEP_YAW, float(p["pitch"]) + SELECT_SWEEP_PITCH, float(p["dist"]) * SELECT_SWEEP_DIST)
+	orbit.go_preset(_view)
 
 
 ## Buy the shown car when it is not owned, else select it. Returns true when something changed.

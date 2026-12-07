@@ -483,3 +483,43 @@ func test_wave4_environment_reverb_is_on_sfx_and_engine_buses() -> void:
 		check(found, "%s has no street reverb" % bus_name)
 	AudioLib.set_environment(&"street")
 	check(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(AudioLib.BUS_SFX)) == 1, "set_environment stacked a second reverb")
+
+
+## The fallback path (layered_engine=false or a missing loop) still knows the car's engine family: a V6 there
+## keeps its turbo and pops at the V6 rate. It used to keep the default V8 index, so the turbo layers vanished.
+func test_fallback_path_keeps_the_engine_family() -> void:
+	var rig := _rig(true, false, "noctra_vela")  # turbo family
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	check(not ca.layered, "the fallback rig went layered")
+	car.rpm_norm = 0.5
+	ca.update_audio(DT)
+	check(ca.engine_index == 1, "V6 on the fallback path reads engine %d, expected 1 (v6)" % ca.engine_index)
+	check(ca.has_turbo(), "a V6 on the fallback path lost its turbo")
+	await cleanup([car])
+
+
+## A downshift rev-match blip spins the engine up, so the turbo should not fall away during it: the boost target
+## follows the blipped throttle, not only the pedal.
+func test_downshift_blip_keeps_the_turbo_spinning() -> void:
+	var rig := _rig(true, true, "noctra_vela")
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.8
+	car.input.throttle = 1.0
+	for i: int in 180:
+		ca.update_audio(DT)
+	var built: float = ca.boost
+	check(built > 0.9, "boost did not build: %f" % built)
+	car.input.throttle = 0.0
+	car.gear = 4
+	ca.update_audio(DT)
+	var at_shift: float = ca.boost
+	car.gear = 3  # downshift above walking pace: blip
+	ca.update_audio(DT)
+	check(ca.blip_timer > 0.0, "no blip on the downshift")
+	for i: int in 6:
+		ca.update_audio(DT)
+	metric("boost_blip_fall", snappedf(ca.boost / maxf(at_shift, 1e-6), 0.01))
+	check(ca.boost > at_shift * 0.85, "boost fell to %f of %f during the rev-match blip" % [ca.boost, at_shift])
+	await cleanup([car])

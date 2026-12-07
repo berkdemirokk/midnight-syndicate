@@ -64,7 +64,7 @@ func paint_lines(t: HudTris, centre: Vector2) -> void:
 		if active:
 			t.multiline(fill, GLOW_RING_COL, ring_px + 8.0, true)
 		t.multiline(fill, col, ring_px, true)
-	var bolt_col: Color = MSTheme.TEXT if amount > 0.0 else MSTheme.tint(MSTheme.TEXT, 0.35)
+	var bolt_col: Color = MSTheme.RED if amount >= FULL_EPS and not active else (MSTheme.TEXT if amount > 0.0 else MSTheme.tint(MSTheme.TEXT, 0.35))  # red bolt: tank full, ready to fire
 	var bolt := PackedVector2Array()
 	for i: int in range(1, BOLT_UNITS.size()):
 		bolt.append(centre + BOLT_UNITS[i - 1] * radius_px * 0.8)

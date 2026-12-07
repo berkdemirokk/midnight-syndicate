@@ -853,7 +853,7 @@ def side_ops(sp, f, span, zlist, fh, du=0.0, dv=0.0, ground=(1.3, 2.7)):
     return out
 
 
-def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None):
+def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None, frame=None):
     """Side/back face: wall with plain windows and a trim band under the roof."""
     ops = emit_face(b, f, [], sp, lod, rng, aligned=True, gh=gh, extra_ops=ops_boxes)
     if lod == 0:
@@ -862,6 +862,24 @@ def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None):
                 win_lite(b, f, o, sp["trim"])
         if cornice is not None:
             rbox(b, f, -0.05, f.W + 0.05, cornice - 0.3, cornice + 0.1, -0.16, 0.0, sp["trim"])
+    if frame is not None:
+        side_frame(b, f, sp, frame, lod)
+
+
+def side_frame(b, f, sp, plan, lod):
+    """Floor bands and corner columns of a side face, the front's frame. LOD1 uses flat quads: shortcut: no reveal depth at LOD1, budget +15%."""
+    trim, zs, ze, W = sp["trim"], plan["zs"], plan["ze"], f.W
+    for fl in range(2, sp["F"]):
+        v0, v1 = zs[fl] - 0.14, zs[fl] + 0.08
+        if lod == 0:
+            rbox(b, f, -0.03, W + 0.03, v0, v1, -0.12, 0.0, trim)
+        else:
+            b.poly([f.P(-0.03, v0, -0.12), f.P(W + 0.03, v0, -0.12), f.P(W + 0.03, v1, -0.12), f.P(-0.03, v1, -0.12)], f.N, trim)
+    for uu in (0.0, W - 0.3):
+        if lod == 0:
+            rbox(b, f, uu, uu + 0.3, zs[1], ze - 0.3, -0.1, 0.0, trim)
+        else:
+            b.poly([f.P(uu, zs[1], -0.1), f.P(uu + 0.3, zs[1], -0.1), f.P(uu + 0.3, ze - 0.3, -0.1), f.P(uu, ze - 0.3, -0.1)], f.N, trim)
 
 
 def build_city(sp, lod, rng):
@@ -883,9 +901,10 @@ def build_city(sp, lod, rng):
         else:
             so = side_ops(sp, None, D, zs[1:], sp["FH"])
             sb = side_ops(sp, None, W, zs[1:], sp["FH"])
-        plain_face(b, faces["right"], sp, lod, rng, so, 0.9, ze)
-        plain_face(b, faces["left"], sp, lod, rng, so, 0.9, ze)
-        plain_face(b, faces["back"], sp, lod, rng, sb, 0.9, ze)
+        fr = plan if fam == "nsbelle" else None
+        plain_face(b, faces["right"], sp, lod, rng, so, 0.9, ze, frame=fr)
+        plain_face(b, faces["left"], sp, lod, rng, so, 0.9, ze, frame=fr)
+        plain_face(b, faces["back"], sp, lod, rng, sb, 0.9, ze, frame=fr)
         if fam == "tkstone" or fam == "tkslab":
             for u in (0.12, W - 0.21):
                 if detail:

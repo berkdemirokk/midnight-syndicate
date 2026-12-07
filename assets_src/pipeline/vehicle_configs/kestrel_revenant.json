@@ -1,9 +1,9 @@
 {
   "car_id": "kestrel_revenant",
   "display_name": "Kestrel Revenant",
-  "source_title": "FREE Ai based ConceptCar 050 public domain (CC0)",
-  "source_file": "assets_src/third_party/sketchfab_unityfan/cc050/cc050-normalised.glb",
-  "copyright": "\"FREE Ai based ConceptCar 050 public domain (CC0)\" by Unity Fan (https://sketchfab.com/unityfan777), public domain (CC0) by the author's statement, modified",
+  "source_title": "Fictional supercar - V12 Goblin",
+  "source_file": "assets_src/third_party/sketchfab_ccby/goblin/goblin-normalised.glb",
+  "copyright": "\"Fictional supercar - V12 Goblin\" (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786) by ollitei, licensed under CC BY 4.0, modified (paint shell kept, atlas split into solid materials, rescaled)",
   "plate_text": "34 KR 050",
   "plate_image": "game/assets/vehicles/kestrel_revenant/kestrel_revenant_plate_base.png",
   "lods": [
@@ -12,92 +12,79 @@
     2
   ],
   "materials": {
-    "blocker": "M_Interior",
-    "plastic_smooth": "M_Paint",
-    "glass": "M_Glass",
-    "rubber_tires": "M_Tire",
-    "body": "M_Carbon",
-    "rims": "M_Rim",
-    "tire_protector": "M_Tire",
-    "grill": "M_Trim",
-    "red_deco": "M_Trim",
-    "chrome": "M_Chrome",
-    "grill.001": "M_Trim",
-    "taillights": "M_LightRear",
-    "lights": "M_LightFront"
-  },
-  "add_plate": {
-    "z": [
-      0.4,
-      0.52
-    ]
+    "clearcoat": "M_Paint",
+    "car_glass": "M_Glass",
+    "car_tire": "M_Tire",
+    "gb_rim": "M_Rim",
+    "gb_caliper": "M_Caliper",
+    "gb_disc": "M_BrakeDisc",
+    "gb_plate": "M_Plate",
+    "gb_tail": "M_LightRear",
+    "gb_head": "M_LightFront",
+    "gb_chrome": "M_Chrome",
+    "gb_trim_grey": "M_Trim",
+    "gb_trim_black": "M_Trim",
+    "car_body": "M_Trim",
+    "gb_accent": "M_Trim",
+    "gb_interior": "M_Interior"
   },
   "add_floor": {
     "z": 0.14
   },
-  "add_exhaust": {
-    "x": 0.32,
-    "z": 0.24
-  },
-  "materials_lod1": {
-    "chrome": "M_Trim"
-  },
   "nodes_lod1": {
-    "Plate_Added": "drop",
-    "Exhaust_Added": "drop",
     "Floor_Added": "trim",
-    "chrome": "trim",
-    "Brake_Added": "drop"
+    "gb_chrome": "trim"
   },
   "nodes_lod2": {
-    "blocker": "drop",
-    "chrome": "drop",
-    "Plate_Added": "drop",
-    "Exhaust_Added": "drop",
     "Floor_Added": "trim",
-    "Brake_Added": "drop",
-    "grill": "drop",
-    "grill.001": "drop",
-    "red_deco": "drop",
-    "body": "drop"
+    "gb_chrome": "drop",
+    "gb_caliper": "drop",
+    "gb_disc": "drop",
+    "gb_plate": "drop",
+    "gb_interior": "drop"
   },
   "wheel_fill_lod2": "M_Tire",
   "decimate_retry": true,
   "merge_vertices": true,
   "decimate": {
-    "0": {
-      "glass": 0.7677,
-      "interior": 0.5774,
-      "trim": 0.3146,
-      "wheel_FL": 0.1423,
-      "wheel_FR": 0.1423,
-      "wheel_RL": 0.1423,
-      "wheel_RR": 0.1423
-    },
     "1": {
-      "body": 0.2192,
-      "glass": 0.096,
-      "interior": 0.2309,
-      "lights_front": 0.7102,
-      "lights_rear": 0.3109,
-      "trim": 0.1048,
-      "wheel_FL": 0.0231,
-      "wheel_FR": 0.0231,
-      "wheel_RL": 0.0231,
-      "wheel_RR": 0.0231
+      "body": 0.25,
+      "trim": 0.25,
+      "interior": 0.3,
+      "glass": 0.5,
+      "wheel_FL": 0.12,
+      "wheel_FR": 0.12,
+      "wheel_RL": 0.12,
+      "wheel_RR": 0.12
     },
     "2": {
-      "body": 0.0518,
-      "glass": 0.0256,
-      "lights_front": 0.142,
-      "lights_rear": 0.0622,
-      "wheel_FL": 0.0084,
-      "wheel_FR": 0.0084,
-      "wheel_RL": 0.0084,
-      "wheel_RR": 0.0084
+      "body": 0.06,
+      "trim": 0.05,
+      "glass": 0.2,
+      "wheel_FL": 0.03,
+      "wheel_FR": 0.03,
+      "wheel_RL": 0.03,
+      "wheel_RR": 0.03
+    },
+    "0": {
+      "trim": 0.6,
+      "wheel_FL": 0.5,
+      "wheel_FR": 0.5,
+      "wheel_RL": 0.5,
+      "wheel_RR": 0.5
     }
   },
-  "add_brakes": {
-    "mid": true
-  }
+  "paint_minor_share": 0.35,
+  "tail_pipes": [
+    [
+      0.266,
+      0.665,
+      -2.347
+    ],
+    [
+      -0.263,
+      0.665,
+      -2.351
+    ]
+  ]
 }

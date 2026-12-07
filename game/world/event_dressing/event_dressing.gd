@@ -76,6 +76,10 @@ var placements: Array[Dictionary] = []  ## {kind, pos, s, lateral, chunk, face, 
 var rejected: Dictionary = {}  ## reason ("ground", "roof", "inside") -> spots refused, for the demo and tuning
 var _track: Track = null
 var _tod: String = "night"
+## Low preset: barriers with sponsor boards only (no spectators, flags, cafes), drawn to barrier_range_m.
+## Without them the Low race read as an empty public road next to the dressed High frame.
+var barriers_only: bool = false
+var barrier_range_m: float = RANGE_BARRIER_M
 var _pending: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -111,6 +115,8 @@ func _place() -> void:
 		return
 	_rng.seed = int(_track.length * 1000.0) + 7
 	_place_barriers()
+	if barriers_only:
+		return
 	_place_crowds()
 	_place_flags()
 	_place_cafes()
@@ -261,7 +267,7 @@ func _build_group(kind: String, chunk: int, items: Array, inv: Transform3D) -> v
 		for p: Dictionary in items:
 			xf.append(Transform3D(_facing(p.face), p.pos))
 			boards.append(Color(float(p.board) / float(BOARD_COUNT), 0.0, 0.0, 1.0))
-		_add(tag, _kit_mesh("event_%s.glb" % kind, [_board_material()]), xf, RANGE_BARRIER_M, boards)
+		_add(tag, _kit_mesh("event_%s.glb" % kind, [_board_material()]), xf, barrier_range_m, boards)
 	elif kind == "crowd":
 		_build_cards(chunk, items)
 	elif kind == "flag":

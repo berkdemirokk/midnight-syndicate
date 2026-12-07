@@ -19,11 +19,13 @@ const TREE_SHARE_WAVE5: float = 0.7  ## --diag-no-night-look (A/B against the wa
 const TREE_TRUNK_CLEAR_M: float = 0.9  ## trunk this far behind the kerb; the small erguvan crown may lean over the gutter above car height
 const TREE_END_M: float = 260.0
 const TREE_CELL_M: float = 120.0
-## Per track flavour (each kind costs a draw per surface per cell: kept to the props that read at speed): share of shops with tables outside, planters, and the kerb-side props that fit the district.
+## Per track flavour (each kind costs a draw per surface per cell: kept to the props that read at speed): share of shops
+## with tables outside, planters, and the kerb-side props that fit the district (a waterfront promenade gets benches and
+## potted plants, the Galata market crates, a corporate plaza utility boxes and a bench, never more than one per shop).
 const FLAVOUR: Dictionary = {
-	"istanbul_bogaz": {"trees": true, "cafe": 0.35, "planter": 0.45, "kerb": ["trash_can", "fire_hydrant", "potted_plant", "utility_box"]},
-	"istanbul_galata": {"cafe": 0.3, "planter": 0.3, "kerb": ["trash_can", "utility_box", "wooden_crate", "fire_hydrant", "wooden_bench"]},
-	"istanbul_maslak": {"cafe": 0.12, "planter": 0.55, "kerb": ["trash_can", "utility_box_b", "fire_hydrant", "wooden_bench"]},
+	"istanbul_bogaz": {"trees": true, "cafe": 0.35, "planter": 0.45, "kerb": ["trash_can", "fire_hydrant", "potted_plant", "wooden_bench"]},
+	"istanbul_galata": {"cafe": 0.3, "planter": 0.3, "kerb": ["trash_can", "wooden_crate", "wooden_bench", "fire_hydrant", "potted_plant"]},
+	"istanbul_maslak": {"cafe": 0.12, "planter": 0.55, "kerb": ["trash_can", "utility_box_b", "plastic_crate", "wooden_bench"]},
 	"city_01": {"cafe": 0.25, "planter": 0.25, "kerb": ["trash_can", "wooden_crate", "utility_box", "fire_hydrant"]},
 }
 

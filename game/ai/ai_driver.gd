@@ -41,6 +41,11 @@ const SIDE_LEAD_MAX_M: float = 15.0  ## m, most that closing speed adds to the a
 const REVERSE_STEER_DEG: float = 40.0  ## deg of heading error at which the reverse steering is full
 const SLIDE_MIN_SPEED_MS: float = 8.0  ## m/s, body slip is measured against at least this speed (a crawl against a wall has no slip angle)
 const SLIP_LIMIT_MIN_MS: float = 3.0  ## m/s, no front slip limit below this
+const TRAIT_SEED_SALT: int = 7919  ## personality: a driver's own rng stream, apart from the noise phases and the launch draws
+const COVER_MIN_DL_M: float = 0.4  ## m, a car closer than this to our lane centre has no side to cover: take the inside of the bend
+const DEFENCE_RELEASE_SHARE: float = 0.5  ## share of car_length: the defence is released once the attacker is this close alongside
+const PASS_INSIDE_LOOK_M: float = 60.0  ## m ahead the inside-of-the-bend pass side is read
+const TRADE_MIN_CURV: float = 0.002  ## 1/m (radius 500 m): below this the road is straight and the corner-type trade does not touch the top speed
 
 const YAW_GAIN_TAU: float = 1.5  ## s, smoothing of the learned yaw gain
 const YAW_GAIN_MIN_MS: float = 12.0  ## m/s, no learning below this speed
@@ -161,6 +166,38 @@ class NearCar extends RefCounted:
 @export var obstacle_gap: float = 11.0  ## m, centre gap to a traffic car at which the approach is down to obstacle_creep_ms (follow_gap is for rivals, who move on)
 @export var obstacle_creep_ms: float = 5.0  ## m/s, slowest speed kept toward a traffic car in our lane (above TrafficCar.HIT_MIN_SPEED, so a touch frees it)
 
+@export_group("Personality")
+## Off = the base driver: every trait below is zero. derive_personality() reads noise_seed into the traits (a lane
+## taste, corner risk, pass aggression, defence appetite, nitro patience and mistake rate), so two drivers of the
+## same skill do not drive the same race. The traits average out over a grid: the field is not made slower.
+@export var personality: bool = false
+@export_range(0.0, 2.0) var personality_strength: float = 1.0
+@export var p_lane_max: float = 1.6  ## m, largest personal lane taste (a car with +1 sits this far right of the shared line)
+@export var p_bend_share: float = 0.4  ## share of the bend bias a full lane taste adds (hugs the apex) or takes away (runs wide)
+@export var p_risk_max: float = 0.10  ## share of the brake-plan decel added (a cautious driver brakes earlier) or taken away (a brave one brakes later)
+@export var p_aggr_range: float = 0.35  ## share of overtake_range and pass_lead_s added (aggressive) or removed (patient)
+@export var p_nitro_share: float = 0.30  ## share of nitro_min_gap_ms taken away (an eager driver fires earlier) or added (a conservative one waits)
+@export var p_lapse_gap_s: float = 30.0  ## s between lapses at most for a mistake-prone driver (a flawless one never lapses)
+@export var p_lapse_s: float = 1.2  ## s a lapse lasts
+@export var p_lapse_risk: float = 0.45  ## extra brake-plan risk during a lapse: the brake point moves late
+@export var p_lapse_steer: float = 0.015  ## steering wobble during a lapse (the noise shape, brief)
+@export var p_trade_share: float = 0.04  ## share of corner speed a driver trades from fast bends to slow ones (or back): two cars gain on different parts of the lap
+@export var p_trade_slow_ms: float = 18.0  ## m/s: at or below this corner speed the trade is all a gain (for a positive kind)
+@export var p_trade_fast_ms: float = 42.0  ## m/s: at or above it, all a loss
+@export var defence_range_m: float = 8.0  ## m behind us a faster car is defended against (the window's own lead is added)
+@export var start_gap_m: float = 0.0  ## extra follow gap for the first start_gap_s seconds after GO (0 = off): room for launch variance
+@export var start_gap_s: float = 3.0
+
+var _p_lane: float = 0.0  ## -1..1 lane taste (positive = right)
+var _p_risk: float = 0.0  ## -1 cautious .. +1 brave
+var _p_aggr: float = 0.0  ## -1 patient .. +1 aggressive
+var _p_def: float = 0.0  ## 0..1 defence appetite
+var _p_nitro: float = 0.0  ## -1 conservative .. +1 eager
+var _p_mistake: float = 0.0  ## 0..1 how mistake-prone
+var _p_kind: float = 0.0  ## -1 quick in fast bends .. +1 quick in slow ones
+var _lapse_t: float = 0.0  ## s left in the current lapse of concentration
+var _lapse_wait: float = 0.0  ## s until the next lapse
+
 var _launch_react: float = 0.0  ## s this driver waits after GO (launch_react_max_s, from noise_seed)
 var _launch_cap: float = 1.0  ## throttle share this driver keeps for launch_grip_s after the reaction
 var _lane_f: float = NAN  ## the lane target after the rate limit (NAN = not started)
@@ -245,6 +282,33 @@ func setup(track: Track) -> void:
 	_clear_defence()
 	_cooldown_t = 0.0
 	_grid_hold = false
+	derive_personality()
+
+
+## Reads noise_seed into the personality traits (see the Personality exports). Called from setup; call it again
+## after changing personality or noise_seed. With personality off every trait is zero and the driver is the base one.
+func derive_personality() -> void:
+	_p_lane = 0.0
+	_p_risk = 0.0
+	_p_aggr = 0.0
+	_p_def = 0.0
+	_p_nitro = 0.0
+	_p_mistake = 0.0
+	_p_kind = 0.0
+	_lapse_t = 0.0
+	_lapse_wait = 0.0
+	if not personality:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = noise_seed * TRAIT_SEED_SALT + 17
+	_p_lane = rng.randf_range(-1.0, 1.0) * personality_strength
+	_p_risk = rng.randf_range(-1.0, 1.0) * personality_strength
+	_p_aggr = rng.randf_range(-1.0, 1.0) * personality_strength
+	_p_def = rng.randf_range(0.0, 1.0) * personality_strength
+	_p_nitro = rng.randf_range(-1.0, 1.0) * personality_strength
+	_p_mistake = clampf(rng.randf_range(0.0, 1.0) * personality_strength, 0.0, 1.0)  # >1 makes the lapse gap 0
+	_p_kind = rng.randf_range(-1.0, 1.0) * personality_strength
+	_lapse_wait = p_lapse_gap_s * (1.0 - 0.5 * _p_mistake) * rng.randf_range(0.6, 1.0)
 
 
 ## Cars around this one, for overtaking and side clearance.
@@ -354,6 +418,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var v: float = maxf(_car.forward_speed, 0.0)
 	_learn_yaw_gain(v, delta)
+	_tick_lapse(delta)
 	_lat_me = _lateral_at(pos, s)
 	_race_m += _wrap_signed(s - _race_s_prev)
 	_race_s_prev = s
@@ -363,7 +428,7 @@ func _physics_process(delta: float) -> void:
 	if _grid_hold and _race_m < grid_hold_m:
 		lane = _go_lat
 	else:
-		lane = lane_offset + _shift + _line_base(s, v)
+		lane = lane_offset + _shift + _line_base(s, v) + _p_lane * p_lane_max
 	lane = _clamp_lane(lane)
 	# The clamps and the lane release jump by metres in one tick; a step in the target at 200 km/h saturated the steer
 	# and the car overshot. The steering follows the lane at lane_rate_ms at most.
@@ -403,7 +468,8 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 		var made_rate: float = -_car.angular_velocity.y
 		steer_rad += yaw_fb * (want_rate - made_rate) * spec.wheelbase / (v * _yaw_gain)
 	var steer: float = clampf(steer_rad / deg_to_rad(lock_deg), -1.0, 1.0)
-	steer = clampf(steer + steer_noise * _noise(NOISE_STEER), -1.0, 1.0)
+	var steer_wobble: float = steer_noise + (p_lapse_steer * _p_mistake if _lapse_t > 0.0 else 0.0)
+	steer = clampf(steer + steer_wobble * _noise(NOISE_STEER), -1.0, 1.0)
 	steer = _limit_front_slip(steer, v, lock_deg)
 	# Speed: target speed read a little ahead, scaled by skill, rubber band and braking-point noise.
 	var want: float = _planned_speed(s, v) * skill * get_rubber_band() * get_pack_factor()
@@ -452,7 +518,9 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var charged: bool = _car.nitro_amount > 0.0 if _car.nitro_active else _car.nitro_amount > NITRO_MIN_AMOUNT
 	# No nitro while a slower car is in follow range: it would arrive too fast to pass it cleanly.
 	var fast_enough: bool = _car.nitro_active or _car.speed_kmh >= nitro_min_start_kmh
-	inp.nitro = err > nitro_min_gap_ms and charged and fast_enough and is_inf(cap) and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
+	# An eager driver asks for nitro on a smaller speed error (and a conservative one waits for a bigger gap).
+	var nitro_gap: float = _nitro_gap()
+	inp.nitro = err > nitro_gap and charged and fast_enough and is_inf(cap) and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
 
 
 ## Launch share of the throttle (0..1): none while the driver reacts to GO, a wheelspin cap for launch_grip_s after that.
@@ -491,6 +559,21 @@ func _learn_yaw_gain(v: float, delta: float) -> void:
 	_yaw_gain = lerpf(_yaw_gain, clampf(made / model, yaw_gain_min, 1.0), clampf(delta / YAW_GAIN_TAU, 0.0, 1.0))
 
 
+## Counts down a lapse of concentration and schedules the next one. A lapse is bounded: it moves the brake
+## point late and adds the noise shape to the wheel briefly. A flawless driver (_p_mistake 0) never lapses.
+func _tick_lapse(delta: float) -> void:
+	if _lapse_t > 0.0:
+		_lapse_t = maxf(_lapse_t - delta, 0.0)
+		return
+	if _p_mistake <= 0.0:
+		return
+	_lapse_wait -= delta
+	if _lapse_wait > 0.0:
+		return
+	_lapse_t = p_lapse_s * (0.5 + 0.5 * _p_mistake)
+	_lapse_wait = p_lapse_gap_s * (1.0 - 0.5 * _p_mistake)
+
+
 ## Steering that the front tyres can use: the wheel stays within front_slip_limit * peak slip of where the front axle is
 ## heading. Beyond the peak the tyre pushes instead of turning, the pursuit asks for more, the car then snaps back:
 ## measured as a +-30 deg heading swing every 40 m at 100 km/h. Past the limit this also counter-steers a slide.
@@ -511,26 +594,45 @@ func _limit_front_slip(steer: float, v: float, lock_deg: float) -> float:
 ## 48 m/s) saw a 121 km/h corner only when 76 m of braking was needed: cars arrived 15-27 km/h over it and left the road.
 func _planned_speed(s: float, v: float) -> float:
 	var best: float = _car_corner_speed(s)
-	var reach: float = minf(maxf(v * v - best * best, 0.0) / (2.0 * brake_plan_decel) + PLAN_STEP_M, brake_plan_max_m)
+	var decel: float = _brake_decel()
+	var reach: float = minf(maxf(v * v - best * best, 0.0) / (2.0 * decel) + PLAN_STEP_M, brake_plan_max_m)
 	var d: float = PLAN_STEP_M
 	while d <= reach:
 		var t: float = _car_corner_speed(s + d)
-		best = minf(best, sqrt(t * t + 2.0 * brake_plan_decel * d))
+		best = minf(best, sqrt(t * t + 2.0 * decel * d))
 		d += PLAN_STEP_M
 	return best
 
 
-## The track's target speed, lowered to this car's corner speed when its tyres are weaker than the profile's car.
+## Brake decel the plan assumes: a brave driver brakes later (higher), a cautious one earlier, a lapse later still.
+func _brake_decel() -> float:
+	var risk: float = _p_risk + (p_lapse_risk if _lapse_t > 0.0 else 0.0)
+	return brake_plan_decel * clampf(1.0 + p_risk_max * risk, 0.75, 1.25)
+
+
+## Speed error needed before the driver asks for nitro: an eager driver needs less than a conservative one.
+func _nitro_gap() -> float:
+	return nitro_min_gap_ms * (1.0 - p_nitro_share * _p_nitro)
+
+
+## The track's target speed, lowered to this car's corner speed when its tyres are weaker than the profile's car,
+## and moved between slow and fast bends by the driver's corner-type trade.
 func _car_corner_speed(offset: float) -> float:
 	var t: float = _target_speed(offset)
-	if _corner_scale >= 1.0 and corner_derate <= 0.0:
-		return t
-	var c: float = sqrt(_track.lateral_accel_limit * _corner_scale / maxf(absf(_track.get_curvature(offset)), Track.CURVATURE_FLOOR))
-	# Above corner_derate_from_ms the cars make less lateral acceleration than their grip gives (steering lock shrinks, the
-	# front slip limit and the loop lag bite): traces at 48 m/s made 4.8 m/s^2 of the 8.5 the profile asks.
-	if corner_derate > 0.0:
-		c *= sqrt(1.0 - corner_derate * clampf((c - corner_derate_from_ms) / CORNER_DERATE_SPAN_MS, 0.0, 1.0))
-	return minf(t, c)
+	var out: float = t
+	if _corner_scale < 1.0 or corner_derate > 0.0:
+		var c: float = sqrt(_track.lateral_accel_limit * _corner_scale / maxf(absf(_track.get_curvature(offset)), Track.CURVATURE_FLOOR))
+		# Above corner_derate_from_ms the cars make less lateral acceleration than their grip gives (steering lock shrinks, the
+		# front slip limit and the loop lag bite): traces at 48 m/s made 4.8 m/s^2 of the 8.5 the profile asks.
+		if corner_derate > 0.0:
+			c *= sqrt(1.0 - corner_derate * clampf((c - corner_derate_from_ms) / CORNER_DERATE_SPAN_MS, 0.0, 1.0))
+		out = minf(t, c)
+	# Corner-type trade: a driver is quick in slow bends or in fast ones, not both. Zero sum between them, and
+	# only in a bend (on a straight the profile is the top speed and must not move).
+	if _p_kind != 0.0 and absf(_track.get_curvature(offset)) > TRADE_MIN_CURV:
+		var fast: float = clampf((out - p_trade_slow_ms) / maxf(p_trade_fast_ms - p_trade_slow_ms, 1.0), 0.0, 1.0)
+		out *= 1.0 + p_trade_share * _p_kind * (1.0 - 2.0 * fast)
+	return out
 
 
 func _look_ahead(v: float, s: float = -1.0) -> float:
@@ -546,10 +648,12 @@ func _look_ahead(v: float, s: float = -1.0) -> float:
 
 
 ## Lane base from the track: the racing line at the look-ahead point, or the bend bias when the line is off.
+## A driver's lane taste also tints how hard it takes the apex: a right-tasting driver hugs the inside more,
+## a left-tasting one runs wider.
 func _line_base(s: float, v: float) -> float:
 	if use_racing_line:
 		return _track.get_line_offset(s + _look_ahead(v))
-	return _bend_bias(s)
+	return _bend_bias(s) * (1.0 + p_bend_share * _p_lane)
 
 
 ## Target speed along the racing line, or along the centre profile when the line is off.
@@ -725,8 +829,11 @@ func _traffic_cap(v: float) -> float:
 			passable = false
 		var cap: float = INF
 		var headway: float = 0.0 if n.obstacle else follow_time_s * v  # a gap that is 0.03 s at 200 km/h touches on any speed wobble
-		if n.along <= follow_range + headway:
-			cap = maxf(n.speed, 0.0) + follow_gain * (n.along - (obstacle_gap if n.obstacle else follow_gap + headway))
+		# Launch room: for a few seconds after GO keep a longer gap to a rival ahead, so the launch variance
+		# (reaction time, wheelspin) does not put a faster starter into the bumper of the car in front.
+		var launch_room: float = start_gap_m if (not n.obstacle and _race_t < start_gap_s) else 0.0
+		if n.along <= follow_range + headway + launch_room:
+			cap = maxf(n.speed, 0.0) + follow_gain * (n.along - (obstacle_gap if n.obstacle else follow_gap + headway + launch_room))
 		if n.ttc < ttc_brake and not passable:
 			cap = minf(cap, maxf(n.speed, 0.0))
 		# Never a full stop for traffic: it stops for us too (TrafficSystem), and two stopped cars nose to nose
@@ -762,7 +869,10 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			# Traffic is slower than the lap wants, not only slower than we are now: without this a rival that has
 			# slowed down to a traffic car's speed (or stopped behind it) would never pull out.
 			var slower: bool = n.speed < (_target_speed(s) * skill if n.obstacle or (pass_held and _held) else v) - 1.0
-			if n.along < maxf(overtake_range, pass_lead_s * maxf(v - n.speed, 0.0)) and slower:
+			# An aggressive driver pulls out for a car further ahead or at a smaller closing speed; a patient one waits.
+			var pass_range: float = overtake_range * (1.0 + p_aggr_range * _p_aggr)
+			var pass_lead: float = pass_lead_s * (1.0 + p_aggr_range * _p_aggr)
+			if n.along < maxf(pass_range, pass_lead * maxf(v - n.speed, 0.0)) and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:
 					_pass_side = side
@@ -796,27 +906,39 @@ func _continue_pass(s: float, delta: float) -> float:
 	return float(_pass_side) * overtake_shift
 
 
-## Defence: a faster car up to 8 m behind in our lane, not yet alongside (closer than car_length is alongside), gets one lateral move toward its side,
-## held until it passes, leaves sensing range, or defence_hold_s is up. Lane clamping stops the move into a car alongside.
+## Defence: a faster car behind in our lane, not yet alongside, gets one lateral move toward the side it will
+## use: its own side when it is offset, else the inside of the bend ahead. It starts while the attacker is still
+## outside the alongside window, so the lane clamp does not cancel the move before it is made, and is held until
+## the attacker is nearly alongside (then released, no blocking into contact) or the hold time is up. A driver's
+## defence appetite lengthens the window and the hold.
 func _defence_shift(v: float, delta: float) -> float:
 	if _defend_side != SIDE_NONE:
 		_defend_t += delta
 		var held: NearCar = _near_car(_defend_car)
-		if held == null or held.along > 0.0 or _defend_t >= defence_hold_s or absf(_zone_curv) >= shift_stop_curvature:
+		if held == null or held.along > -car_length * DEFENCE_RELEASE_SHARE or _defend_t >= defence_hold_s * (1.0 + 0.3 * _p_def) or absf(_zone_curv) >= corner_hold_curvature:
 			_clear_defence()
 			return 0.0
 		return float(_defend_side) * defence_shift
-	if absf(_zone_curv) >= shift_stop_curvature:
+	# Same bend gate as the release above: a start the next tick would release flickers the cover.
+	if absf(_zone_curv) >= minf(shift_stop_curvature, corner_hold_curvature):
 		return 0.0
 	var band: float = car_width + lane_margin
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
-		if n.along < -SIDE_BEHIND_M or n.along > -car_length or n.speed <= v or absf(n.dl) >= band:
+		var reach: float = defence_range_m + 4.0 * _p_def + minf(side_lead_s * maxf(n.speed - v, 0.0), SIDE_LEAD_MAX_M)
+		if n.along > -car_length or n.along <= -reach or n.speed <= v + 0.5 or absf(n.dl) >= band:
+			continue
+		var side: int = 1 if n.dl > 0.0 else -1
+		if absf(n.dl) < COVER_MIN_DL_M:
+			side = _inside_side()
+			if side == SIDE_NONE or not _side_passable(side, _lat_me, n.car):
+				continue  # centred attacker on a straight: no line to cover, and a blind sidestep is a shunt
+		if not _side_passable(side, _lat_me, n.car):
 			continue
 		_defend_car = n.car
-		_defend_side = 1 if n.dl > 0.0 else -1
+		_defend_side = side
 		_defend_t = 0.0
-		return float(_defend_side) * defence_shift
+		return float(side) * defence_shift
 	return 0.0
 
 
@@ -845,13 +967,29 @@ func _clear_pass() -> void:
 
 
 ## Side for passing the car at lateral offset dl (relative to us): the side away from it first. SIDE_NONE if neither is passable.
+## An aggressive personality goes for the inside of the bend ahead when both sides are free (a real dive, not
+## only the polite side away from the blocker); everyone else keeps the base choice.
 func _pick_side(blocker: Node3D, dl: float) -> int:
 	var prefer: int = -1 if dl >= 0.0 else 1
+	if personality and _p_aggr > 0.15:
+		var inside: int = _inside_side()
+		if inside != SIDE_NONE and _side_passable(inside, _lat_me, blocker):
+			return inside
 	if _side_passable(prefer, _lat_me, blocker):
 		return prefer
 	if _side_passable(-prefer, _lat_me, blocker):
 		return -prefer
 	return SIDE_NONE
+
+
+## Side of the inside of the bend ahead (positive curvature turns right, so the inside is +lateral), or SIDE_NONE
+## when the road ahead is straight.
+func _inside_side() -> int:
+	var s: float = _last_s if _last_s >= 0.0 else 0.0
+	var k: float = _strongest_curv_ahead(s, PASS_INSIDE_LOOK_M)
+	if absf(k) < bend_bias_start * 0.5:
+		return SIDE_NONE
+	return 1 if k > 0.0 else -1
 
 
 ## A pass to this side may start: the target offset keeps kerb_margin from the kerb, and the side is free for

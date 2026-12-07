@@ -39,8 +39,9 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_revenant", "scene": "res://vehicles/kestrel_revenant/kestrel_revenant.tscn",
 		"spec": "res://vehicles/specs/kestrel_revenant.tres", "name": "Kestrel Revenant",
-		"len": 4.367, "width": 2.331, "height": 1.133,  # built LOD0 box (metres), Unity Fan concept car 050 (public domain)
-		"axle": 1.44, "front_r": 0.382, "rear_r": 0.382, "wheelbase": 2.88,
+		"len": 4.850, "width": 2.306, "height": 1.230,  # built LOD0 box (metres), Fictional supercar - V12 Goblin (ollitei, CC BY 4.0)
+		"axle": 1.388, "front_r": 0.365, "rear_r": 0.382, "wheelbase": 2.776,
+		"flame_max": 0.72,  # the Goblin's twin hex pipes sit high in the tail, above the plate (0.67 m)
 	},
 	{
 		"id": "kestrel_apex", "scene": "res://vehicles/kestrel_apex/kestrel_apex.tscn",
@@ -624,7 +625,7 @@ func test_nitro_flames_start_at_the_tail_pipes() -> void:
 				var tip: Vector3 = to_car * (tips[i] as Node3D).global_position
 				check(p.distance_to(tip) < 0.01, "%s flame %d at %s, its pipe marker at %s" % [c["id"], i, p, tip])
 			check(p.z > box.end.z - 0.6, "%s flame %d is not at the tail (z %.2f, the car ends at %.2f)" % [c["id"], i, p.z, box.end.z])
-			check_range(p.y - road_y, 0.1, FLAME_MAX_HEIGHT_M, "%s flame %d height above the road" % [c["id"], i])
+			check_range(p.y - road_y, 0.1, c.get("flame_max", FLAME_MAX_HEIGHT_M), "%s flame %d height above the road" % [c["id"], i])
 			check(box.grow(0.15).has_point(p), "%s flame %d at %s is off the car %s" % [c["id"], i, p, box])
 			var holder: Node3D = fx.flames.get_child(i) as Node3D
 			check(holder != null and holder.position.is_equal_approx(p), "%s flame %d is not at its point" % [c["id"], i])

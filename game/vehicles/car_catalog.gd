@@ -79,7 +79,7 @@ static func available_ids() -> Array[String]:
 
 
 
-## True for the 1930s heritage cars (Lodos): the garage shows them in their own CLASSICS section after the street cars.
+## True for the 1930s heritage cars (Nightforge): the garage shows them in their own CLASSICS section after the street cars.
 static func is_heritage(id: String) -> bool:
 	return CarBrands.brand(id).get("segment", "") == "heritage"
 
