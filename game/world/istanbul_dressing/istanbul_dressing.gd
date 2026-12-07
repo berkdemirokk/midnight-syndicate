@@ -9,6 +9,8 @@ extends Node3D
 
 const CELL_M: float = 300.0
 const VIS_END_M: float = 420.0
+const RAIL_VIS_END_M: float = 120.0  ## rails are thin strips read up close; past this they cost primitives for nothing
+const MIRROR_SKIP_BIT: int = 1 << 4  ## = RaceScene.MIRROR_SKIP_BIT: the wet road mirror leaves people out
 const KERB_POST_M: float = 7.9  ## kerb-side props, clear of the 7 m kerb line
 const CLEAR_LINE_M: float = 2.0  ## kerb props also stay this far from the racing line
 const SPAN_HALF_M: float = 8.4  ## overhead lines end over the pavements, in front of the facades
@@ -46,7 +48,7 @@ const ROAD_STEP_M: float = 30.0
 const PEOPLE_DIR: String = "res://assets/world/props_people/"  ## Quaternius CC0 idle people (poly.pizza, assets_src/world/people)
 const PEOPLE_MODELS: Array[String] = ["business_man", "casual_character", "animated_woman", "beach_character"]
 const PEOPLE_LOW_MODELS: int = 2  ## Low: two of the four models
-const PEOPLE_SPACING_M: float = 36.0  ## one slot per side every 36 m on High (24 m used 1.3k tris people and broke the primitive budget)
+const PEOPLE_SPACING_M: float = 48.0  ## one slot per side every 48 m on High (36 m put the Taksim primitives over the 440k target)
 const PEOPLE_SPACING_LOW_M: float = 60.0
 const PEOPLE_CELL_M: float = 100.0
 const PEOPLE_VIS_END_M: float = 150.0  ## people are read close up; beyond this they are not drawn
@@ -240,7 +242,7 @@ func _people(rng: RandomNumberGenerator, low_preset: bool) -> void:
 		var path: String = PEOPLE_DIR + PEOPLE_MODELS[m] + ".glb"
 		if not ResourceLoader.exists(path):
 			continue
-		_multimesh("person_" + PEOPLE_MODELS[m], StreetProps._mesh_of(path), xfs, [], mat, PEOPLE_CELL_M, PEOPLE_VIS_END_M)
+		_multimesh("person_" + PEOPLE_MODELS[m], StreetProps._mesh_of(path), xfs, [], mat, PEOPLE_CELL_M, PEOPLE_VIS_END_M, true)
 
 
 ## Taksim: every STRING_SPACING_M a catenary of bulbs and cable across the street, from kerb to kerb.
@@ -304,7 +306,7 @@ func _tram_rails() -> void:
 		rails.mesh = mesh
 		rails.material_override = _mat(TRAM_RAIL_COLOUR, 0.35, 0.9, true)
 		rails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rails.visibility_range_end = VIS_END_M
+		rails.visibility_range_end = RAIL_VIS_END_M
 		rails.visibility_range_end_margin = 20.0
 		rails.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		rails.position = centre
@@ -396,7 +398,7 @@ func _bins(rng: RandomNumberGenerator) -> void:
 
 
 ## One MultiMeshInstance3D per cell of CELL_M, placed at the cell centre (visibility ranges measured from there).
-func _multimesh(kind: String, mesh: Mesh, xfs: Array[Transform3D], cols: Array, mat: Material, cell_m: float = CELL_M, vis_end_m: float = VIS_END_M) -> void:
+func _multimesh(kind: String, mesh: Mesh, xfs: Array[Transform3D], cols: Array, mat: Material, cell_m: float = CELL_M, vis_end_m: float = VIS_END_M, mirror_skip: bool = false) -> void:
 	if xfs.is_empty() or mesh == null:
 		return
 	placed[kind] = xfs.size()
@@ -427,6 +429,8 @@ func _multimesh(kind: String, mesh: Mesh, xfs: Array[Transform3D], cols: Array, 
 		mmi.visibility_range_end_margin = 20.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mirror_skip:  # same layer move as RaceScene._tag_mirror_skipped (that scan does not reach this node)
+			mmi.layers = (mmi.layers & ~1) | MIRROR_SKIP_BIT
 		add_child(mmi)
 		mmi.position = centre
 
