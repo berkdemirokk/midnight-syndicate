@@ -164,6 +164,7 @@ var road_streak_saturation: float = 1.0
 var road_puddle_variety: float = 0.0  ## wet_asphalt puddle_variety: stretched, size-varied mirror pools
 var road_streak_gain: float = 0.0  ## wet_asphalt streak_gain: bold long streak on its own emission term (0 = pass-1 streak)
 var road_streak_threshold: float = 0.8
+var road_surface_detail: float = 1.0  ## wet_asphalt surface_detail: trenches, skid marks, cracks, arrows, gutter grime (setts: 0)
 var road_wet_ripple: float = 0.0  ## wet_asphalt wet_ripple: mild slow ripple of the wet surface without rain
 var road_vertical_streak: float = 1.0  ## wet_asphalt vertical_streak: length of the mirror's vertical streak kernel; 0 = the old 12-tap disk. Per track in TRACK_HOURS
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
@@ -652,6 +653,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("streak_saturation", road_streak_saturation)
 				sm.set_shader_parameter("puddle_variety", road_puddle_variety)
 				sm.set_shader_parameter("wet_ripple", road_wet_ripple)
+				sm.set_shader_parameter("surface_detail", 0.0 if setts else road_surface_detail)
 				sm.set_shader_parameter("streak_gain", road_streak_gain)
 				sm.set_shader_parameter("streak_threshold", road_streak_threshold)
 			PAVING_SHADER:
