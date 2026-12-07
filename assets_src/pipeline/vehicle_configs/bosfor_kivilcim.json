@@ -1,5 +1,9 @@
 {
   "car_id": "bosfor_kivilcim",
+  "merge_vertices": true,
+  "paint_unify_deg": 30,
+  "paint_passes": 10,
+  "paint_minor_share": 0.35,
   "display_name": "Bosfor K\u0131v\u0131lc\u0131m",
   "source_title": "EV Hatchback",
   "copyright": "\"EV Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
@@ -240,8 +244,5 @@
       "default": 0.05
     }
   },
-  "source_file": "assets_src/third_party/vinish_cars/incoming2/ev-hatchback.glb",
-  "paint_smooth_passes": 10,
-  "paint_unify_deg": 30,
-  "merge_vertices": true
+  "source_file": "assets_src/third_party/vinish_cars/incoming2/ev-hatchback.glb"
 }

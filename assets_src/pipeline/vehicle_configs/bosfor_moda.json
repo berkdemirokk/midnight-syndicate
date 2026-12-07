@@ -6,6 +6,10 @@
   "plate_text": "34 MA 211",
   "front_plate_material": "M_Trim",
   "plate_image": "game/assets/vehicles/bosfor_moda/bosfor_moda_plate_base.png",
+  "merge_vertices": true,
+  "paint_unify_deg": 30,
+  "paint_passes": 10,
+  "paint_minor_share": 0.35,
   "lods": [
     0,
     1,
@@ -200,8 +204,5 @@
     "preset": "vintage",
     "script": "detail_vehicle.py",
     "from": "assets_src/third_party/vinish_cars/incoming3/vintage-convertible.glb"
-  },
-  "paint_smooth_passes": 24,
-  "paint_unify_deg": 30,
-  "merge_vertices": true
+  }
 }

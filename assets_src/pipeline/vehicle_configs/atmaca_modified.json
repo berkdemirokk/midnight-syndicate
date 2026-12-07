@@ -1,5 +1,9 @@
 {
   "car_id": "atmaca_modified",
+  "merge_vertices": true,
+  "paint_unify_deg": 30,
+  "paint_passes": 10,
+  "paint_minor_share": 0.35,
   "display_name": "Velmar Strix S",
   "source_title": "Drift Sedan",
   "copyright": "\"Drift Sedan\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
@@ -292,8 +296,5 @@
       0.355,
       -2.53
     ]
-  ],
-  "paint_smooth_passes": 10,
-  "paint_unify_deg": 30,
-  "merge_vertices": true
+  ]
 }

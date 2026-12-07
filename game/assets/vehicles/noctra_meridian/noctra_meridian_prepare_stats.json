@@ -2,7 +2,7 @@
  "car_id": "noctra_meridian",
  "source": "assets_src/third_party/vinish_cars/grand-tourer.glb",
  "lod0": {
-  "tris": 98576,
+  "tris": 98577,
   "tris_by_node": {
    "body": 24860,
    "brake_FL": 2757,
@@ -10,14 +10,14 @@
    "brake_RL": 2757,
    "brake_RR": 2757,
    "col_body": 90,
-   "exhaust": 8322,
+   "exhaust": 8320,
    "glass": 4144,
-   "interior": 5853,
+   "interior": 5855,
    "lights_front": 748,
    "lights_rear": 2150,
    "plate_rear": 2,
    "trim": 11305,
-   "underbody": 1774,
+   "underbody": 1775,
    "wheel_FL": 7072,
    "wheel_FR": 7072,
    "wheel_RL": 7078,
@@ -118,17 +118,17 @@
  "lod1": {
   "tris": 23943,
   "tris_by_node": {
-   "body": 6213,
+   "body": 6214,
    "col_body": 90,
    "glass": 828,
-   "interior": 4391,
+   "interior": 4392,
    "lights_front": 764,
    "lights_rear": 1072,
-   "trim": 6815,
-   "wheel_FL": 943,
+   "trim": 6813,
+   "wheel_FL": 942,
    "wheel_FR": 943,
    "wheel_RL": 942,
-   "wheel_RR": 942
+   "wheel_RR": 943
   },
   "slots_by_node": {
    "body": [
@@ -181,13 +181,13 @@
   "material_count": 8,
   "box": [
    [
-    -1.035424828529358,
-    -2.294079065322876,
-    -0.001545727252960205
+    -1.0365450382232666,
+    -2.290585994720459,
+    -0.0013266801834106445
    ],
    [
-    1.035424828529358,
-    2.4842090606689453,
+    1.0365450382232666,
+    2.4800267219543457,
     1.3267990350723267
    ]
   ],
@@ -195,14 +195,14 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6696,
+  "tris": 7412,
   "tris_by_node": {
-   "body": 2768,
+   "body": 2697,
    "col_body": 90,
-   "glass": 413,
-   "lights_rear": 258,
-   "trim": 1372,
-   "wheel_FL": 449,
+   "glass": 414,
+   "lights_rear": 256,
+   "trim": 2161,
+   "wheel_FL": 448,
    "wheel_FR": 448,
    "wheel_RL": 449,
    "wheel_RR": 449
@@ -245,19 +245,19 @@
   "material_count": 5,
   "box": [
    [
-    -1.0509542226791382,
-    -2.294079065322876,
-    -0.007623881101608276
+    -1.0605356693267822,
+    -2.280264139175415,
+    -0.00027877092361450195
    ],
    [
-    1.0509542226791382,
-    2.4842090606689453,
+    1.0605356693267822,
+    2.478761911392212,
     1.3267990350723267
    ]
   ],
   "stray_verts_moved": {
-   "body": 3,
-   "trim": 49
+   "body": 8,
+   "trim": 30
   },
   "tail_pipes": 0
  }

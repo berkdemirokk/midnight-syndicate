@@ -5,6 +5,10 @@
   "copyright": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
   "plate_text": "34 KM 428",
   "plate_image": "game/assets/vehicles/kestrel_marten/kestrel_marten_plate_base.png",
+  "merge_vertices": true,
+  "paint_unify_deg": 30,
+  "paint_passes": 10,
+  "paint_minor_share": 0.35,
   "lods": [
     0,
     1,
@@ -242,8 +246,5 @@
       0.325,
       -2.18
     ]
-  ],
-  "paint_smooth_passes": 10,
-  "paint_unify_deg": 30,
-  "merge_vertices": true
+  ]
 }
