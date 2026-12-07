@@ -642,6 +642,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	if car != null:
 		_connect(car.drift_started, _on_drift_started)
 		_connect(car.drift_ended, _on_drift_ended)
+		_connect(car.launch_rated, _on_launch_rated)
 	if race != null:
 		_connect(race.countdown_tick, _on_countdown_tick)
 		_connect(race.race_started, _on_race_started)
@@ -1053,7 +1054,18 @@ func _on_drift_started() -> void:
 
 
 func _on_drift_ended(score: float) -> void:
-	_set_text("bank", _bank_label, "%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))])
+	_flash_bank("%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))])
+
+
+## A perfect start flashes on the same plate as a banked drift (nothing else uses it in the first seconds).
+func _on_launch_rated(perfect: bool) -> void:
+	_shown["perfect_start"] = perfect
+	if perfect:
+		_flash_bank(I18n.t("hud.perfect_start"))
+
+
+func _flash_bank(text: String) -> void:
+	_set_text("bank", _bank_label, text)
 	_bank_label.visible = true
 	_shown["bank_visible"] = true
 	_bank_label.modulate = Color(BANK_FLASH_BOOST, BANK_FLASH_BOOST, BANK_FLASH_BOOST, 1.0)
@@ -1080,7 +1092,8 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	_countdown.visible = true
 	_shown["countdown_visible"] = true
 	_countdown.modulate.a = 1.0
-	_cd_caption.set_text(I18n.t("hud.get_ready"))
+	# On the red lamp the caption says when to press: throttle down now is a perfect start (ArcadeCar.LAUNCH_WINDOW_S).
+	_cd_caption.set_text(I18n.t("hud.launch_hint") if seconds_left == 1 else I18n.t("hud.get_ready"))
 	_cd_caption.visible = not go
 	if go:
 		_go_t = 0.0

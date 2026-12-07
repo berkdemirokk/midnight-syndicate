@@ -1027,6 +1027,8 @@ func end_replay() -> void:
 
 func _on_countdown_tick(seconds_left: int) -> void:
 	UiSounds.countdown(seconds_left)
+	if seconds_left == 1 and player_ai != null:
+		player_ai.grid_throttle = true  # the stand-in plays the start as a good player does: throttle down on the red lamp
 
 
 ## Haptic tick (Settings.buzz, gated by the haptics setting): GO, the finish and a bust.
