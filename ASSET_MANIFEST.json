@@ -11639,10 +11639,10 @@
       "id": "far_photo_city_day",
       "kind": "texture",
       "path": "game/assets/world/far_photo/far_city_day.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/docklands_02",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "far_city_day.jpg": [
@@ -11651,20 +11651,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 745414,
-      "sha256": "f92421c81459860017474443f31b51d061799fe42b079a4ecca33f9b285cc144",
+      "bytes": 360022,
+      "sha256": "b7ddc82b72e875becaf2ae1fae519f33a840870f0e2b01595b30f8ff663de124",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Straight-on picture of a hillside city across water by day, the far shore of the Bosphorus track (game/world/landmarks/far_scenery.gd). Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text, logos or real landmarks requested). Source PNG: assets_src/ai_generated/chatgpt/photo_panorama_city_day_01.png, edited from the night picture by a text request, not pixel-aligned (the framing changed a little); resized to 2048x1024 for the shipped file."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: docklands_02. Dublin docklands quay across the water, day: horizon band 180 degrees of the 2k HDRI, cropped and stretched to the 2:1 picture. Exposure target 0.30. Replaces the generated far-shore picture. Raw download: assets_src/third_party/polyhaven/docklands_02/docklands_02_2k.hdr."
     },
     {
       "id": "far_photo_city_night",
       "kind": "texture",
       "path": "game/assets/world/far_photo/far_city_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/shanghai_bund",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "far_city_night.jpg": [
@@ -11673,20 +11673,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 617591,
-      "sha256": "8eb7e0ac4905c5d6da40ed5f8f658e15187d7ca7326655e3f52264c02e3a21da",
+      "bytes": 373100,
+      "sha256": "a57590f2288c529aba569e110759576d344b7061cac760a994dcc87ff2f5cffd",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Night picture of the same hillside city: thousands of warm windows, minarets and towers in silhouette, dark sky. Shown unshaded at night on the far-shore band; its own lit windows are the glow. Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text, logos or people). Source PNG: assets_src/ai_generated/chatgpt/photo_panorama_city_night_01.png; resized to 2048x1024 for the shipped file."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: shanghai_bund. Shanghai Bund skyline across the river at night: horizon band of the 2k HDRI, rolled so the towers sit centre. Lit windows are real. Replaces the generated night far shore. Raw download: assets_src/third_party/polyhaven/shanghai_bund/shanghai_bund_2k.hdr."
     },
     {
       "id": "garage_skyline_night",
       "kind": "texture",
       "path": "game/assets/world/far_photo/garage_skyline_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/shanghai_bund",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_skyline_night.jpg": [
@@ -11695,11 +11695,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 624569,
-      "sha256": "d804c4aa802e03f0837931ca36a125272d6528360908894f8137a0dd42b871c7",
+      "bytes": 359894,
+      "sha256": "39aa2021f81af824a519838383f6e434f50ad49db40b87ae1bc4e024bdff91a8",
       "test_result": "pass",
-      "added": "2026-12-04",
-      "notes": "Garage window view (game/ui/showroom/garage_showroom.gd): far_city_night.jpg with its second tower and second domed mosque cloned out (rooftops and sky from x 840-1470 pasted over x 1370-2000, feathered), so each landmark shows once per 90 degree copy of the ring. Project-owned edit of the project-owned picture; no new source."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: shanghai_bund. Same HDRI as far_city_night, higher crop, for the garage window view. Replaces the generated garage skyline. Raw download: assets_src/third_party/polyhaven/shanghai_bund/shanghai_bund_2k.hdr."
     },
     {
       "id": "photo_front_facade_row_02",
@@ -11925,10 +11925,10 @@
       "id": "photo_garage_back_wall_day",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_back_wall_day.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_008",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_back_wall_day.jpg": [
@@ -11937,20 +11937,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 655189,
-      "sha256": "5113c3cd974e9d4ef376fc90781116369ee840165c4e469bcb7f0f2837ac93e7",
+      "bytes": 534436,
+      "sha256": "cbd04faacb8ea4c19bd51a62f9370e12d1f58a7ae0c22db9508d5b7b5477122c",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_back_wall_day.png. photo-textured garage lining, back wall (day). Stored 2048x1024 with the 1536x1024 picture on the left 3/4 (the right quarter repeats the picture's last column and is never sampled, see garage_photo.gdshader pic_scale). Brief: Back wall of the garage hall, straight-on: brick lower wall, corrugated metal, two factory windows, closed roller shutter, abstract mural. Albedo of the photo lining on the back wall."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: concrete_wall_008. Poly Haven concrete wall (formwork panels, plain). Bare surface: the windows, shutter and graffiti of the old picture are not in it. Raw download: assets_src/third_party/polyhaven/concrete_wall_008/concrete_wall_008_diff_2k.jpg."
     },
     {
       "id": "photo_garage_back_wall_night",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_back_wall_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_008",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_back_wall_night.jpg": [
@@ -11959,20 +11959,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 389564,
-      "sha256": "e4ba5b4698f2d0378df4aa3f2436bb5daf43c303331a098910fbd445501a9acf",
+      "bytes": 306141,
+      "sha256": "b72054bbaa98ff9cfb0461a4ec661a1f15b87fc09679d846f908b4ec50022a4e",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_back_wall_night.png. lamps-on glow map of the back wall. Same 2048x1024 layout as garage_back_wall_day. Brief: Lamps-on version of garage_back_wall_day: everything near black, windows and mural glow. Emission map of the back-wall lining."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: concrete_wall_008. Poly Haven concrete wall (formwork panels, plain). Bare surface: the windows, shutter and graffiti of the old picture are not in it. Night picture derived from the day photo of the same material (exposure 0.42/0.44/0.50 per channel, BGR), no painted content. Raw download: assets_src/third_party/polyhaven/concrete_wall_008/concrete_wall_008_diff_2k.jpg."
     },
     {
       "id": "photo_garage_side_wall_day",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_side_wall_day.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_003",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_side_wall_day.jpg": [
@@ -11981,20 +11981,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 646258,
-      "sha256": "a22bcccc0119b70770a986798ae93eb428933733322752ee7613edd280a1f2bf",
+      "bytes": 791453,
+      "sha256": "28b9a11ca25e9cffbcb9e03c14cf29cf3239b2134bad32e3dce5deceed864ad3",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_side_wall_day.png. photo-textured garage lining, side walls (day). Same picture on both side walls, each laid facing into the room. Same 2048x1024 layout. Brief: Side wall of the garage hall, straight-on: tool wall with pegboard, steel shelving with tyres and drums, tyre racks, steel workbench under a work lamp."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: concrete_wall_003. Poly Haven weathered plaster wall. Bare surface: the tools, shelves and tyres of the old picture are not in it. Raw download: assets_src/third_party/polyhaven/concrete_wall_003/concrete_wall_003_diff_2k.jpg."
     },
     {
       "id": "photo_garage_side_wall_night",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_side_wall_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_003",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_side_wall_night.jpg": [
@@ -12003,20 +12003,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 206470,
-      "sha256": "f1463f9cac8c9666e4c5ad678060a25aef31f51d001058e9c4a4ffcfa41bc57f",
+      "bytes": 562134,
+      "sha256": "9989b45e30f0b3ea56495d7a34f6ad49d118f6f84904d84a42323ca793641329",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_side_wall_night.png. lamps-on glow map of the side walls. Same 2048x1024 layout. Brief: Lamps-on version of garage_side_wall_day: work lamp and small window glow, the rest near black."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: concrete_wall_003. Poly Haven weathered plaster wall. Bare surface: the tools, shelves and tyres of the old picture are not in it. Night picture derived from the day photo of the same material (exposure 0.42/0.44/0.50 per channel, BGR), no painted content. Raw download: assets_src/third_party/polyhaven/concrete_wall_003/concrete_wall_003_diff_2k.jpg."
     },
     {
       "id": "photo_garage_roof_day",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_roof_day.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/dirty_concrete",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_roof_day.jpg": [
@@ -12025,20 +12025,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 532396,
-      "sha256": "023218cf2278758cc101e63d6c2e84edfa0807092f5785b0edc17299e10942ee",
+      "bytes": 1052793,
+      "sha256": "28fb44ca90a2b84824a7eb8d8bf825e97f0fcc8eebdf447ed52a9de20d21961b",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_roof_day.png. photo-textured garage ceiling (day). Same 2048x1024 layout. Brief: Roof seen straight from below: steel trusses, purlins, corrugated deck, three frosted skylights, ceiling fixtures."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: dirty_concrete. Poly Haven dirty concrete. Bare surface: the steel trusses, windows and lamps of the old picture are not in it. Raw download: assets_src/third_party/polyhaven/dirty_concrete/dirty_concrete_diff_2k.jpg."
     },
     {
       "id": "photo_garage_roof_night",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_roof_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/dirty_concrete",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_roof_night.jpg": [
@@ -12047,20 +12047,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 224511,
-      "sha256": "2fa9a448bb8d53b2b5da778e1437a401dbc53c3ddc675b6ee4af61844d3281ae",
+      "bytes": 677540,
+      "sha256": "f953d2303f23ed33a8af78afc36854ff771ca34d1a53d81827aba92f358fec83",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_roof_night.png. lamps-on glow map of the ceiling. Same 2048x1024 layout. Brief: Lamps-on version of garage_roof_day: ceiling fixtures and skylight edges glow, the rest near black."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: dirty_concrete. Poly Haven dirty concrete. Bare surface: the steel trusses, windows and lamps of the old picture are not in it. Night picture derived from the day photo of the same material (exposure 0.42/0.44/0.50 per channel, BGR), no painted content. Raw download: assets_src/third_party/polyhaven/dirty_concrete/dirty_concrete_diff_2k.jpg."
     },
     {
       "id": "photo_garage_floor_concrete",
       "kind": "texture",
       "path": "game/assets/world/garage_photo/garage_floor_concrete.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/garage_floor",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "garage_floor_concrete.jpg": [
@@ -12069,11 +12069,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 373438,
-      "sha256": "e4468876bb27092cc19b30a8876859756273f59bf85ab680cba725d3d8289066",
+      "bytes": 257828,
+      "sha256": "7bc1ad3ebba20ce5034a22f579d372cef0072e52fa9f489dc5f9151668c83f65",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos in the image). Source PNG: assets_src/ai_generated/chatgpt/garage_floor_day.png. seamless concrete floor picture for the garage floor (1254 px square source resized to 1024). Repeated across the floor, never mirrored. Brief: Seamless tileable painted concrete floor seen straight from above, worn yellow lane lines, oil stains, tyre marks. Repeated every 5 m on the garage floor."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: garage_floor. Poly Haven garage floor. The old yellow bay lines are not in it. Raw download: assets_src/third_party/polyhaven/garage_floor/garage_floor_diff_2k.jpg."
     },
     {
       "id": "photo_front_mosque_wall_01",
@@ -12211,10 +12211,10 @@
       "id": "car_street_pano_night",
       "kind": "texture",
       "path": "game/assets/vehicles/shared/street_pano_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/cobblestone_street_night",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "street_pano_night.jpg": [
@@ -12223,20 +12223,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 573416,
-      "sha256": "f822852290f3b58ca695aeb3a0ce6cd0645a3c708e5b93eb9bdcd6b43c64c3d8",
+      "bytes": 535753,
+      "sha256": "4def548248b5394eec7795782b7c2bcde714905c6df87fd6cfb8aca74d701e91",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Night street panorama mirrored in the car paint (second pass). Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos). Source PNG: assets_src/ai_generated/chatgpt/street_pano_night.png."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: cobblestone_street_night. Night cobbled street, full equirect panorama, mirrored in the car paint. Replaces the generated night street panorama. Raw download: assets_src/third_party/polyhaven/cobblestone_street_night/cobblestone_street_night_2k.hdr."
     },
     {
       "id": "car_street_pano_day",
       "kind": "texture",
       "path": "game/assets/vehicles/shared/street_pano_day.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/cobblestone_parish_road",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "street_pano_day.jpg": [
@@ -12245,11 +12245,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 760550,
-      "sha256": "f7d5b45c3365c816fcd211babbc47fa692004b5104d049fc056e6cab838285be",
+      "bytes": 541666,
+      "sha256": "e15406b8e785aa29a6cb505c9ef18de212132fa7df338e52f48d1d2175f01960",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Day street panorama mirrored in the car paint (second pass). Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos). Source PNG: assets_src/ai_generated/chatgpt/street_pano_day.png."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: cobblestone_parish_road. Overcast European old-town square as a full equirect panorama, mirrored in the car paint. Replaces the generated day street panorama. Raw download: assets_src/third_party/polyhaven/cobblestone_parish_road/cobblestone_parish_road_2k.hdr."
     },
     {
       "id": "photo_front_facade_row_01_normal",
@@ -12453,10 +12453,10 @@
       "id": "car_street_pano_istanbul_maslak_night",
       "kind": "texture",
       "path": "game/assets/vehicles/shared/street_pano_istanbul_maslak_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/modern_buildings_night",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "street_pano_istanbul_maslak_night.jpg": [
@@ -12465,20 +12465,20 @@
         ]
       },
       "material_count": 0,
-      "bytes": 568132,
-      "sha256": "156f334546f2002256e8ea0d0201824f1913a37ce05f4cb6c77bc3cfc1d9f542",
+      "bytes": 391700,
+      "sha256": "03b7d99d817a59b06ebe414b2f585c517f77c62fe7d7c3fe69724555d9d33a95",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Night street panorama (business district of glass towers) mirrored in the car paint on that track. Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos). Source PNG: assets_src/ai_generated/chatgpt/street_pano_istanbul_maslak_night.png."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: modern_buildings_night. Night business-district glass and lit offices, full equirect panorama, mirrored in the car paint on the Maslak track. Replaces the generated Maslak panorama. Raw download: assets_src/third_party/polyhaven/modern_buildings_night/modern_buildings_night_2k.hdr."
     },
     {
       "id": "car_street_pano_city_01_night",
       "kind": "texture",
       "path": "game/assets/vehicles/shared/street_pano_city_01_night.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/golden_bay",
+      "license": "CC0-1.0",
+      "author": "Poly Haven (author credited at source_url)",
       "tris": 0,
       "texture_sizes": {
         "street_pano_city_01_night.jpg": [
@@ -12487,11 +12487,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 670365,
-      "sha256": "002be44c3d67045b0dbf6758a28b9906704fe8537372b5929d758c790a3058d9",
+      "bytes": 402439,
+      "sha256": "508eceba1e48c224a560fb4b8ddd91653915965d1fae0f8c4600d5a1f436e774",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Night street panorama (neon harbour district) mirrored in the car paint on that track. Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text or logos). Source PNG: assets_src/ai_generated/chatgpt/street_pano_city_01_night.png."
+      "added": "2026-12-07",
+      "notes": "Replaces the generated:ai picture (owner decision 2026-12-07, realism). Source: golden_bay. Night waterfront with street lights and restaurants, full equirect panorama, mirrored in the car paint on the city_01 track. Real photo of a waterfront, not a neon harbour: the neon signs of the old picture are not in it. Raw download: assets_src/third_party/polyhaven/golden_bay/golden_bay_2k.hdr."
     },
     {
       "id": "car_interior_quilt",
@@ -18402,7 +18402,7 @@
       "material_count": 0,
       "bytes": 62367,
       "sha256": "e20f6329f290ff0a43e23bc2147e17f9afbcbaee331db30304d600b049364354",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18419,7 +18419,7 @@
       "material_count": 0,
       "bytes": 23823,
       "sha256": "3cf577fa9de8fd9529fa197fe3587a0f76720ec07a3e641b5513346d7da606c9",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18436,7 +18436,7 @@
       "material_count": 0,
       "bytes": 5016,
       "sha256": "5e7a69ae665dd76c3c20da85033b79051d1072f0995c847dde99f182e3ce9b8a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -22848,7 +22848,7 @@
       "material_count": 0,
       "bytes": 595456,
       "sha256": "30cc4c0c3dd3af8605727144348ce9429b64e495184634bcfa3c12d64c35b3e1",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -22865,7 +22865,7 @@
       "material_count": 0,
       "bytes": 534400,
       "sha256": "b39b8e8909a981647ef23581dfd27cc27db2f80a0076cf1324f80e35006e0e1a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -22882,7 +22882,7 @@
       "material_count": 0,
       "bytes": 585112,
       "sha256": "e4fd8fb66afa2cb8578288582355370946e033bdb27c158d9466eaa2a53804ac",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23040,7 +23040,7 @@
       "material_count": 0,
       "bytes": 260938,
       "sha256": "e4be18f51c31d7ff123ada048223d343b03a5511d2d38b38e859c790d91e1e5b",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23062,7 +23062,7 @@
       "material_count": 0,
       "bytes": 9351,
       "sha256": "9239adef9eef8d1ea8aeac80b0c95d6063d051a41a711c40f1817ae586ca65ad",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23084,7 +23084,7 @@
       "material_count": 0,
       "bytes": 236809,
       "sha256": "3de4fe0d3dd53d5d81bace8fe8265698cfc2c602e7e1e91a5211ecffa39ec87f",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23106,7 +23106,7 @@
       "material_count": 0,
       "bytes": 8603,
       "sha256": "b8ab11732a2082492326eba2dab5e5406c880c124008ae07010e33a65dd43f1e",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23128,7 +23128,7 @@
       "material_count": 0,
       "bytes": 246627,
       "sha256": "23088eec077ed490dfd138812d59564888b63dc64789ec10134f8af3c30dcbc5",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23150,7 +23150,7 @@
       "material_count": 0,
       "bytes": 9571,
       "sha256": "4073d16b5ec6c22badd6c66d2ad193b40a7f02145c160a3c52d8c7fdaaaeabee",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -24335,7 +24335,7 @@
       "material_count": 0,
       "bytes": 521824,
       "sha256": "4eac048e7350f1112fd7f04c1b4032c5290d95d05047a4547e565ba5db9b935f",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -24374,7 +24374,7 @@
       "material_count": 0,
       "bytes": 228699,
       "sha256": "df73a4c8a0984663727c9f735d57d5dac1c7e8fbbfd650300c97681ea4759a54",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -24396,7 +24396,7 @@
       "material_count": 0,
       "bytes": 9574,
       "sha256": "a22ff73f067f138ce09fbf86d83d12237dd59f6a838fe45c7d063bb9093a7b09",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
