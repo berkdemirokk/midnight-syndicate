@@ -50,6 +50,7 @@ assets_src/third_party/audio_cc0/**/*.ogg
 assets_src/third_party/vinish_cars/incoming2/
 assets_src/third_party/vinish_cars/incoming3/
 assets_src/third_party/**/*-normalised.glb
+assets_src/third_party/**/*-split.glb
 evidence/audio/mix/
 assets_src/third_party/vinish_cars/gallatin/
 assets_src/third_party/vinish_cars/ardore/

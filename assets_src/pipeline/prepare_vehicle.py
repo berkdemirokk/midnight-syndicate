@@ -285,7 +285,7 @@ SMOOTH_PASSES = 3  # relaxation passes over the paint normals
 SMOOTH_NEIGHBOUR = 0.5  # weight of each neighbouring corner normal against the corner's own (1.0)
 
 
-def smooth_paint(verts, faces):
+def smooth_paint(verts, faces, minor_share=0.0):
     """LOD0 only: area-weighted vertex normals for the M_Paint faces of one bucket. Neighbours across an edge
     sharper than 40 degrees (panel gaps) do not blend. Vertices are welded by position: a source that splits vertices
     at UV or material seams would otherwise give each copy its own normal, and the clearcoat mirrors that jitter as dark
@@ -340,6 +340,45 @@ def smooth_paint(verts, faces):
                 res.append(acc.normalized() if acc.length > 1e-12 else n)
             nxt[fi] = res
         out = nxt
+    if minor_share > 0:
+        out = weight_minor_corners(out, face_n, faces, key, minor_share)
+    return out
+
+
+MINOR_GROUP_COS = math.cos(math.radians(10.0))  # corner normals this close at one position are one group
+MINOR_ADOPT_COS = math.cos(math.radians(60.0))  # a minor group adopts a major neighbour no further than this
+
+
+def weight_minor_corners(out, face_n, faces, key, minor_share):
+    """Face-weighted normals (the hard-surface game-art rule): at each welded position, a corner group whose faces hold
+    less than minor_share of the area there (a one-triangle chamfer strip along a crease) takes the normal of the
+    closest major group instead of its own sliver's. A sliver normal differs from every neighbour by 25-30 deg and
+    draws a bright or dark nick along the crease."""
+    at = {}
+    for fi, corners in out.items():
+        for ci, (vi, n) in enumerate(zip(faces[fi][0], corners)):
+            at.setdefault(key(vi), []).append((fi, ci, n, face_n[fi][1]))
+    for lst in at.values():
+        groups = []  # [normal, area, members]
+        for fi, ci, n, a in lst:
+            for g in groups:
+                if g[0].dot(n) >= MINOR_GROUP_COS:
+                    g[1] += a
+                    g[2].append((fi, ci))
+                    break
+            else:
+                groups.append([n, a, [(fi, ci)]])
+        if len(groups) < 2:
+            continue
+        total = sum(g[1] for g in groups)
+        major = [g for g in groups if g[1] >= minor_share * total]
+        for g in groups:
+            if g in major or not major:
+                continue
+            best = max(major, key=lambda h: h[0].dot(g[0]))
+            if best[0].dot(g[0]) >= MINOR_ADOPT_COS:
+                for fi, ci in g[2]:
+                    out[fi][ci] = best[0]
     return out
 
 
@@ -781,7 +820,8 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             slot_of[mname] = len(slot_mats)
             slot_mats.append(materials[mname])
         loop_normals, loop_cols = [], []
-        paint_norms = smooth_paint(b["verts"], b["faces"]) if level == 0 else {}
+        # paint_minor_share (config): face-weighted normals at crease slivers, see weight_minor_corners
+        paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0)) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None

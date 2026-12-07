@@ -1,27 +1,27 @@
 {
-  "source": "assets_src/third_party/sketchfab_unityfan/cc050/source.glb",
-  "out": "assets_src/third_party/sketchfab_unityfan/cc050/cc050-normalised.glb",
-  "nose": "-Y",
-  "wheel_materials": [
-    "rims",
-    "rubber",
-    "tireProtector",
-    "tire_protector",
-    "brakeCalipers",
-    "metal_1"
-  ],
-  "wheel_objects": [
-    "rim_",
-    "tire_",
-    "brakes_"
-  ],
-  "unsubdivide_above": 14000,
+  "source": "assets_src/third_party/sketchfab_ccby/goblin/goblin-split.glb",
+  "out": "assets_src/third_party/sketchfab_ccby/goblin/goblin-normalised.glb",
+  "nose": "+Y",
+  "length_m": 4.85,
+  "wheels": {
+    "Wheel_FL": [
+      "car_wheel_FL",
+      "car_brake_FL"
+    ],
+    "Wheel_FR": [
+      "car_wheel_FR",
+      "car_brake_FR"
+    ],
+    "Wheel_RL": [
+      "car_wheel_BL",
+      "car_brake_BL"
+    ],
+    "Wheel_RR": [
+      "car_wheel_BR",
+      "car_brake_BR"
+    ]
+  },
   "axle_materials": [
-    "rubber___tires.001",
-    "rubber_tires",
-    "rubber___tires"
-  ],
-  "drop": [
-    "shadow"
+    "car_tire"
   ]
 }

@@ -16,10 +16,11 @@ const GATE_NOISE_P99_DEG: float = 9.0
 ## (baseline.json) are held here as a regression guard; none of them was rebuilt for it.
 const CARS_FIXED: PackedStringArray = [
 	"bosfor_galata", "bosfor_kartal", "bosfor_lale", "bosfor_pera", "kestrel_apex", "noctra_azure",
+	"kestrel_revenant",  # 2026-12-07: rebuilt from the V12 Goblin shell (noise 18.2 -> 8.1, disagreement 12.4 -> 0.6)
 ]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [
-	"kestrel_revenant", "bosfor_yildirim", "arden_bruiser", "noctra_meridian", "noctra_sable",
+	"bosfor_yildirim", "arden_bruiser", "noctra_meridian", "noctra_sable",
 ]
 
 
