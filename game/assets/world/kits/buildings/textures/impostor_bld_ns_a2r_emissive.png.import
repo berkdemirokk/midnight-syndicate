@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c084hjgsylf1c"
-path.bptc="res://.godot/imported/impostor_bld_ns_a2r_emissive.png-d5f5314dcbc028f9346a3bab50e0112e.bptc.ctex"
-path.astc="res://.godot/imported/impostor_bld_ns_a2r_emissive.png-d5f5314dcbc028f9346a3bab50e0112e.astc.ctex"
+path.bptc="res://.godot/imported/impostor_bld_ns_a2r_emissive.png-c2918988650eaf3a7d0978eb8b421bbe.bptc.ctex"
+path.astc="res://.godot/imported/impostor_bld_ns_a2r_emissive.png-c2918988650eaf3a7d0978eb8b421bbe.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,7 +13,7 @@ metadata={
 [deps]
 
 source_file="res://assets/world/kits/buildings/textures/impostor_bld_ns_a2r_emissive.png"
-dest_files=["res://.godot/imported/impostor_bld_ns_a2r_emissive.png-d5f5314dcbc028f9346a3bab50e0112e.bptc.ctex", "res://.godot/imported/impostor_bld_ns_a2r_emissive.png-d5f5314dcbc028f9346a3bab50e0112e.astc.ctex"]
+dest_files=["res://.godot/imported/impostor_bld_ns_a2r_emissive.png-c2918988650eaf3a7d0978eb8b421bbe.bptc.ctex", "res://.godot/imported/impostor_bld_ns_a2r_emissive.png-c2918988650eaf3a7d0978eb8b421bbe.astc.ctex"]
 
 [params]
 

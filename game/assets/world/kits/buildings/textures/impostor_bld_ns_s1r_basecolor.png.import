@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://335thyeks4q6"
-path.s3tc="res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-4fbc44939063ac8d7004ed8a43041924.s3tc.ctex"
-path.etc2="res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-4fbc44939063ac8d7004ed8a43041924.etc2.ctex"
+path.s3tc="res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-14769e4e54e3f3ed95b59ae74b32ebf9.s3tc.ctex"
+path.etc2="res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-14769e4e54e3f3ed95b59ae74b32ebf9.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,7 +13,7 @@ metadata={
 [deps]
 
 source_file="res://assets/world/kits/buildings/textures/impostor_bld_ns_s1r_basecolor.png"
-dest_files=["res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-4fbc44939063ac8d7004ed8a43041924.s3tc.ctex", "res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-4fbc44939063ac8d7004ed8a43041924.etc2.ctex"]
+dest_files=["res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-14769e4e54e3f3ed95b59ae74b32ebf9.s3tc.ctex", "res://.godot/imported/impostor_bld_ns_s1r_basecolor.png-14769e4e54e3f3ed95b59ae74b32ebf9.etc2.ctex"]
 
 [params]
 
