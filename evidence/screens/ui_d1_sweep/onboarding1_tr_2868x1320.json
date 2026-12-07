@@ -4,16 +4,16 @@
     1320
   ],
   "luma_max": 0.957,
-  "luma_min": 0.008,
+  "luma_min": 0.007,
   "name": "onboarding1_tr_2868x1320",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
     "draw_calls": 24,
     "draw_calls_min": 24,
     "driver": "vulkan",
-    "fps": 1985.309,
-    "frame_ms_avg": 0.504,
-    "frame_ms_p95": 0.52,
+    "fps": 1997.802,
+    "frame_ms_avg": 0.501,
+    "frame_ms_p95": 0.529,
     "frame_ms_p99": 0.538,
     "frames": 60,
     "objects": 122,
@@ -21,7 +21,7 @@
     "primitives": 582,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 614.158,
+    "video_mem_mb": 605.079,
     "viewport_size": [
       2868,
       1320
