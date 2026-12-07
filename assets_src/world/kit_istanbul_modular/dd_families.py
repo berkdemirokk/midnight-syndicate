@@ -292,6 +292,10 @@ def build_metal(sp, lod, rng):
             ops.append(dict(kind="door", u0=fc.W * 0.5 - 1.2, u1=fc.W * 0.5 + 1.2, v0=0.0, v1=3.2, r=0.2 if detail else 0.05, glass="M_Dd_ShutterGrey", wall=base))
         bb.wall_decomp(b, fc, ops, wall, base, 2.7 if name == "front" else 1.6)
         bb.emit_ops(b, fc, ops, dface)
+        if not detail and name != "front":          # LOD1 side and back: sills and eave band (city_families helpers)
+            import city_families as cf
+            cf.side_sills(b, fc, ops, trim)
+            cf.flat_band(b, fc, -0.05, fc.W + 0.05, ze - 0.28, ze, -0.14, trim)
         if detail:
             bm.win_frames_lite(b, fc, ops, trim, surround=(name == "front"))
             bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.28, ze, -0.14, 0.0, trim)                          # eaves course

@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_shore.gd" id="2_shore"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_waterfront.gd" id="3_waterfront"]
+[ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_dressing.gd" id="4_dressing"]
 
 [node name="IstanbulBogaz" type="Node3D"]
 script = ExtResource("1_builder")
@@ -14,14 +15,14 @@ catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
 lamp_pool_lift_m = 0.18
 lamp_district_scale = {
-"arnavutkoy": 4.0,
-"bebek": 4.0,
-"cengelkoy": 4.0,
-"kalyoncu": 4.0,
-"yokus": 4.0
+"arnavutkoy": 2.0,
+"bebek": 2.0,
+"cengelkoy": 2.0,
+"kalyoncu": 2.0,
+"yokus": 2.0
 }
 ambient_color = Color(0.15, 0.17, 0.22, 1)
-ambient_energy = 1.9
+ambient_energy = 1.4
 glow_intensity = 0.9
 glow_bloom = 0.14
 glow_threshold = 1.05
@@ -95,3 +96,6 @@ script = ExtResource("2_shore")
 
 [node name="Waterfront" type="Node3D" parent="."]
 script = ExtResource("3_waterfront")
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("4_dressing")

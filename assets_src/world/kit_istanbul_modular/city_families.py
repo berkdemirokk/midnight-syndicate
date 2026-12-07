@@ -853,6 +853,18 @@ def side_ops(sp, f, span, zlist, fh, du=0.0, dv=0.0, ground=(1.3, 2.7)):
     return out
 
 
+def flat_band(b, f, u0, u1, v0, v1, z, mat):
+    """LOD1 relief: one proud flat quad (two triangles) standing for a sill, band or cornice."""
+    b.poly([f.P(u0, v0, z), f.P(u1, v0, z), f.P(u1, v1, z), f.P(u0, v1, z)], f.N, mat)
+
+
+def side_sills(b, f, ops, trim):
+    """LOD1 window sills on a side face: one flat quad per window, the cheapest reveal that still reads at distance."""
+    for o in ops:
+        if o["kind"] == "win":
+            flat_band(b, f, o["u0"] - 0.06, o["u1"] + 0.06, o["v0"] - 0.12, o["v0"] - 0.01, -0.08, trim)
+
+
 def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None, frame=None):
     """Side/back face: wall with plain windows and a trim band under the roof."""
     ops = emit_face(b, f, [], sp, lod, rng, aligned=True, gh=gh, extra_ops=ops_boxes)
@@ -862,11 +874,15 @@ def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None, frame=None):
                 win_lite(b, f, o, sp["trim"])
         if cornice is not None:
             rbox(b, f, -0.05, f.W + 0.05, cornice - 0.3, cornice + 0.1, -0.16, 0.0, sp["trim"])
+    else:
+        side_sills(b, f, ops, sp["trim"])
+        if cornice is not None:
+            flat_band(b, f, -0.05, f.W + 0.05, cornice - 0.3, cornice + 0.1, -0.16, sp["trim"])
     if frame is not None:
         side_frame(b, f, sp, frame, lod)
 
 
-def side_frame(b, f, sp, plan, lod):
+def side_frame(b, f, sp, plan, lod, corners=True):
     """Floor bands and corner columns of a side face, the front's frame. LOD1 uses flat quads: shortcut: no reveal depth at LOD1, budget +15%."""
     trim, zs, ze, W = sp["trim"], plan["zs"], plan["ze"], f.W
     for fl in range(2, sp["F"]):
@@ -875,7 +891,7 @@ def side_frame(b, f, sp, plan, lod):
             rbox(b, f, -0.03, W + 0.03, v0, v1, -0.12, 0.0, trim)
         else:
             b.poly([f.P(-0.03, v0, -0.12), f.P(W + 0.03, v0, -0.12), f.P(W + 0.03, v1, -0.12), f.P(-0.03, v1, -0.12)], f.N, trim)
-    for uu in (0.0, W - 0.3):
+    for uu in ((0.0, W - 0.3) if corners else ()):
         if lod == 0:
             rbox(b, f, uu, uu + 0.3, zs[1], ze - 0.3, -0.1, 0.0, trim)
         else:
@@ -901,7 +917,8 @@ def build_city(sp, lod, rng):
         else:
             so = side_ops(sp, None, D, zs[1:], sp["FH"])
             sb = side_ops(sp, None, W, zs[1:], sp["FH"])
-        fr = plan if fam == "nsbelle" else None
+        # showroom: one storey, no floor bands; slab (tkslab) and LOD0 budget: its floor bands are LOD1 only
+        fr = None if (fam == "nsshow" or (fam == "tkslab" and lod == 0)) else plan
         plain_face(b, faces["right"], sp, lod, rng, so, 0.9, ze, frame=fr)
         plain_face(b, faces["left"], sp, lod, rng, so, 0.9, ze, frame=fr)
         plain_face(b, faces["back"], sp, lod, rng, sb, 0.9, ze, frame=fr)
@@ -970,8 +987,9 @@ def build_deco(b, sp, plan, lod, rng, counter):
     emit_face(b, right, plan["right_items"], sp, lod, rng, gh=GH, counter=counter)
     so = side_ops(sp, None, D, zs[1:], sp["FH"])
     sb = side_ops(sp, None, W, zs[1:], sp["FH"])
-    plain_face(b, left, sp, lod, rng, so, 0.9, ze)
-    plain_face(b, back, sp, lod, rng, sb, 0.9, ze)
+    fr = plan if lod == 1 else None                       # LOD0 budget (LOD0 tris limit 9500): bands on the Low block only
+    plain_face(b, left, sp, lod, rng, so, 0.9, ze, frame=fr)
+    plain_face(b, back, sp, lod, rng, sb, 0.9, ze, frame=fr)
     door = [i for i in plan["items"] if i["k"] == "door"][0]
     if lod == 0:
         b.anchor("anchor_blade_01", front.P(door["u0"] - 0.35, GH + 0.7, -0.3), front.N)
