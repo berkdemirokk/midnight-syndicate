@@ -811,16 +811,37 @@ func _refresh_speed() -> void:
 		_set_text("speed", _speed_label, str(kmh))
 	# At the redline the speed reads red, like the shift lamps above it.
 	_speed_label.color = MSTheme.RED if _car.rpm_norm >= _speedo.redline_norm else MSTheme.PEARL
-	var gkey: int = _car.gear if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
+	var gkey: int = _shown_gear() if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
 	if _int_changed("gear", gkey):
 		_set_text("gear", _gear_label, _gear_text())
 		_gear_flash = 1.0  # the box flashes red on a shift
 	_speedo.set_rpm(_car.rpm_norm)
 
 
+## The gear the readout shows: the drive gear, raised while the speed shown is above that gear's upshift speed.
+## The gearbox counts the forward speed and the readout the full speed, so a slide could read gear 1 above its top.
+func _shown_gear() -> int:
+	return shown_gear(_car.gear, _car.speed_kmh, _car.spec)
+
+
+static func shown_gear(drive_gear: int, kmh: float, spec: CarSpec) -> int:
+	var g: int = drive_gear
+	if g < 1 or spec == null or spec.gear_ratios.is_empty():
+		return g
+	while g < spec.gear_ratios.size() and kmh > _upshift_kmh(spec, g):
+		g += 1
+	return g
+
+
+## Speed at which the gearbox upshifts out of gear g (1-based): the forward speed at upshift_rpm_norm of the redline.
+static func _upshift_kmh(spec: CarSpec, g: int) -> float:
+	var rad_s: float = spec.upshift_rpm_norm * spec.redline_rpm * TAU / 60.0
+	return rad_s * spec.wheel_radius_rear / (spec.gear_ratios[g - 1] * spec.final_drive) * 3.6
+
+
 func _gear_text() -> String:
 	if _car.gear > 0:
-		return str(_car.gear)
+		return str(_shown_gear())
 	if _car.forward_speed < -REVERSE_MS:
 		return I18n.t("hud.gear_reverse")
 	return I18n.t("hud.gear_neutral")
