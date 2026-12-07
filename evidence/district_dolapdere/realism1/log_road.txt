@@ -1,0 +1,71 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 342 candidates, worst corridor margin -0.80 m
+[NisantasiKit] kit_beyoglu.json: hidden sign batches 686
+[NisantasiKit] first row 238, far batches 22, second row 337, preset high, LOD0 to 22 m, LOD1 to 100 m
+[TAKSIM_CROWD] people=17768 figures=3362 chunks=60 preset=high
+[TAKSIM_DRESSING] garlands=31 flags=38 vistas=3 preset=high
+[TAKSIM_TRAM] lods=2 rails_m=1600 s=290 lat=-7.0 preset=high tod=day
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: taksim/day sun=true shadow=true
+tod_tracks: player s=462.7 lat=2.7
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=6.58 up=1.06 fov=53.1 car_pitch=1.6 cam_pitch=-1.3 speed=225 bumper_y=0.807
+tod_tracks: COUNTS taksim/day draws=248 prims=272853
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 342 candidates, worst corridor margin -0.80 m
+[NisantasiKit] kit_beyoglu.json: hidden sign batches 686
+[NisantasiKit] first row 238, far batches 22, second row 337, preset high, LOD0 to 22 m, LOD1 to 100 m
+[TAKSIM_CROWD] people=17768 figures=3362 chunks=60 preset=high
+[TAKSIM_DRESSING] garlands=31 flags=38 vistas=3 preset=high
+[TAKSIM_TRAM] lods=2 rails_m=1600 s=290 lat=-7.0 preset=high tod=night
+WARNING: [Physics interpolation] Interpolated Camera3D triggered from outside physics process: "/root/RaceScene/RaceWarmup/@Camera3D@2035" (possibly benign).
+   at: _notification (scene/3d/camera_3d.cpp:218)
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: taksim/night sun=false shadow=false
+tod_tracks: player s=461.6 lat=2.9
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=6.94 up=1.06 fov=53.0 car_pitch=1.6 cam_pitch=-1.3 speed=224 bumper_y=0.782
+tod_tracks: COUNTS taksim/night draws=254 prims=271813
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: maslak/day sun=true shadow=true
+tod_tracks: player s=486.8 lat=2.2
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=5.58 up=1.16 fov=49.9 car_pitch=-0.3 cam_pitch=-5.2 speed=152 bumper_y=0.864
+tod_tracks: COUNTS maslak/day draws=106 prims=140790
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: maslak/night sun=false shadow=false
+tod_tracks: player s=488.4 lat=2.2
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=5.25 up=1.16 fov=50.0 car_pitch=-0.3 cam_pitch=-8.6 speed=152 bumper_y=0.841
+tod_tracks: COUNTS maslak/night draws=111 prims=141378
+[CAPTURE] scenario=tod_tracks shots=4 errors=0 exit=0
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

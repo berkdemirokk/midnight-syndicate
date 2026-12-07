@@ -19513,8 +19513,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 693359,
-      "sha256": "63468c29f8302f25b9773c1f0c54600ab11e51ed025a0a406da476bbc2606e76",
+      "bytes": 754645,
+      "sha256": "d065badcb0328ed46031ea9bc02e462318c613e0840ffd20918a4445960f3a69",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed; houses pass (place_houses.py): first-row bld_apt_* replaced by bld_ddh_* row houses; hero pass (place_workshops.py): three lit open workshops at s 1630-1880, start-stretch houses; bay-light pass (place_bay_lights.py): brighter fluorescent fills, back-wall washes"
@@ -31763,6 +31763,45 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "M_Maslak_Granite: Maslak lobby apron and plinth stone. Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "world_dolapdere_dd_clutter",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_dolapdere/dd_clutter.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 714,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 43992,
+      "sha256": "2ef95d3b1ab6d5f12c7dd1e76323a9aca39144475106c2b9274e11d6883359ca",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Dolapdere wall clutter kit (AC unit, downpipe, shoe, junction box, conduit), assets_src/world/tracks/istanbul_dolapdere/build_dd_clutter.py"
+    },
+    {
+      "id": "world_dolapdere_dd_decals",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/dd_decals.png",
+      "source": "generated:procedural",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "dd_decals.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 172710,
+      "sha256": "fc5b194220a63cd5939514a85fcaa2ddc767da9f677f1cf02769f9a0fc196977",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Dolapdere torn posters and spray tags atlas, original and text-free, assets_src/world/tracks/istanbul_dolapdere/make_dd_decals.py"
     }
   ]
 }
