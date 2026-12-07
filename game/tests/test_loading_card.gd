@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## the player's language, picks a tip again each time it shows, and the tip fits the phone screen.
 
 const CARD: String = "res://ui/menus/loading_card.gd"
+const LoadingCardScript = preload("res://ui/menus/loading_card.gd")
 const Fit = preload("res://tests/helpers/ui_fit.gd")
 
 
@@ -50,3 +51,29 @@ func test_tip_is_picked_again_each_time_the_card_shows() -> void:
 	c.visible = true
 	check(LoadingScreen.tip_keys().map(func(k: String) -> String: return I18n.t(k)).has(tip.text), "random tip '%s' is not a known tip" % tip.text)
 	await cleanup([c])
+
+
+## The card names the event a goto leads to (a race behind the loading screen, or a career "event" id) and shows the
+## real load progress the router feeds it; a plain menu goto shows neither.
+func test_card_names_the_event_and_shows_progress() -> void:
+	var lang: String = Settings.language
+	Settings.set_language("en")
+	var c: Control = _card(0)
+	add(c)
+	await frames(1)
+	var ev_label: Label = c.find_child("Event", true, false) as Label
+	var bar: Control = c.find_child("Progress", true, false) as Control
+	var want: String = I18n.t(EventCatalog.name_key("ortakoy_night"))
+	c.call("show_for", {"event": "ortakoy_night"})
+	check(ev_label.visible and ev_label.text == want, "career goto: event '%s', want '%s'" % [ev_label.text, want])
+	var race: Dictionary = LoadingScreen.params_for("res://x.tscn", {RaceScene.CONFIG_PARAM: EventCatalog.config_for("ortakoy_night")})
+	check(LoadingCardScript.event_name(race) == want, "race goto names the event: '%s'" % LoadingCardScript.event_name(race))
+	check(not bar.visible, "no bar before the first progress")
+	c.call("set_progress", 0.5)
+	var fill: Control = bar.get_child(0) as Control
+	check(bar.visible and is_equal_approx(fill.size.x, bar.custom_minimum_size.x * 0.5), "bar fill %.0f of %.0f at 50%%" % [fill.size.x, bar.custom_minimum_size.x])
+	c.call("show_for", {})
+	check(not ev_label.visible and not bar.visible, "menu goto: no event line, no bar")
+	check(LoadingCardScript.event_name({"event": "no_such_event"}) == "", "unknown event id gives no name")
+	await cleanup([c])
+	Settings.set_language(lang)

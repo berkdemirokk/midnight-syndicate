@@ -2,14 +2,23 @@ extends Control
 ## STREET EMPIRE loading card: graphite studio, the wordmark, LOADING and a red rule. Router shows it inside its fade
 ## (scene loads are synchronous, so the card is what the player sees while the next scene loads). Static by design:
 ## nothing animates while the main thread is blocked. Each time it shows it carries one of the race loading screen's
-## driving tips, so the wait teaches something (D1 2026-12-07 #16). Captured by devtools/scenarios/ui_loading_card.gd.
+## driving tips, the event it leads to (when the router hands one over) and the real load progress of the next scene,
+## which Router loads on a worker thread while the card is up (D1 2026-12-07 #16). Captured by
+## devtools/scenarios/ui_loading_card.gd.
 
 const RULE_W: float = 220.0
 const TIP_PX: float = 22.0
 const TIP_W: float = 900.0
 
+const EVENT_PX: float = 34.0
+const BAR_W: float = 420.0
+const BAR_H: float = 4.0
+
 var tip_index: int = -1  ## -1 = a new random tip each time the card shows; set for captures and tests
 var _tip: Label
+var _event: Label
+var _track: ColorRect
+var _fill: ColorRect
 
 
 func _init() -> void:
@@ -39,6 +48,23 @@ func _ready() -> void:
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(bar)
+	_event = MSTheme.make_label("", "slant", MSTheme.px(EVENT_PX), MSTheme.TEXT, false)
+	_event.name = "Event"
+	_event.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_event.visible = false
+	col.add_child(_event)
+	_track = ColorRect.new()
+	_track.name = "Progress"
+	_track.color = MSTheme.tint(MSTheme.TITANIUM, 0.18)
+	_track.custom_minimum_size = Vector2(MSTheme.px(BAR_W), MSTheme.px(BAR_H))
+	_track.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_track.visible = false
+	col.add_child(_track)
+	_fill = ColorRect.new()
+	_fill.color = MSTheme.RED
+	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_track.add_child(_fill)
 	var cap: Label = MSTheme.make_label(I18n.t("common.loading"), "tracked", MSTheme.px(14), MSTheme.STEEL)
 	cap.name = "Caption"
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -51,6 +77,39 @@ func _ready() -> void:
 	_tip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(_tip)
 	show_tip()
+
+
+## Called by Router before the card fades in: the event this goto leads to (empty hides the line) and an empty bar.
+func show_for(params: Dictionary) -> void:
+	if _event == null:
+		return
+	var name_text: String = event_name(params)
+	_event.text = name_text
+	_event.visible = name_text != ""
+	_track.visible = false
+	_fill.size = Vector2.ZERO
+
+
+## Real load progress 0..1 of the next scene; the bar shows from the first call.
+func set_progress(p: float) -> void:
+	if _track == null:
+		return
+	_track.visible = true
+	_fill.size = Vector2(_track.custom_minimum_size.x * clampf(p, 0.0, 1.0), _track.custom_minimum_size.y)
+
+
+## The event a goto's params lead to: a race config behind the loading screen, or a career "event" id.
+static func event_name(params: Dictionary) -> String:
+	var id: String = ""
+	var cfg: RaceConfig = (params.get(LoadingScreen.NEXT_KEY, {}) as Dictionary).get(RaceScene.CONFIG_PARAM, null) as RaceConfig
+	if cfg != null:
+		id = cfg.event_id
+	elif params.has("event"):
+		id = str(params["event"])
+	if id.is_empty() or EventCatalog.find(id).is_empty():
+		return ""
+	var key: String = EventCatalog.name_key(id)
+	return I18n.t(key) if I18n.has_key(key) else ""
 
 
 ## Puts a tip on the card: tip_index when set, else a random one. The router calls nothing: showing the card does it.

@@ -24,6 +24,7 @@ var replaced_second: int = 0
 var replaced_far: int = 0     ## far LOD batches of the builder that now draw the impostor box
 var _mats: Dictionary = {}    ## surface name (+ variant for impostors) -> ShaderMaterial / StandardMaterial3D
 var _night: float = 1.0
+var _imp_near: float = 0.0   ## impostor near discard (m): the LOD1 end less a margin
 
 
 func _ready() -> void:
@@ -47,6 +48,7 @@ func _ready() -> void:
 	if lod1_end_cap_m > 0.0 and e1 > lod1_end_cap_m:
 		e1 = lod1_end_cap_m
 		track.set("lod1_end_m", e1)   # read live by CityBuilder.update_far_lod
+	_imp_near = maxf(e1 - 15.0, 0.0)
 	var meshes: Dictionary = {}  # asset -> {lod0, lod1, imp}
 	for asset: String in variants.keys():
 		var v: Dictionary = variants[asset]
@@ -81,7 +83,7 @@ func _ready() -> void:
 			var mmi: MultiMeshInstance3D = mm
 			var lod2: Dictionary = track.call("_find_mesh", track.call("_prototype", track.call("_bld_path", asset), asset), "LOD2")
 			var rel: Transform3D = lod2.get("xf", Transform3D.IDENTITY)
-			mmi.multimesh.mesh = _moved((meshes[asset] as Dictionary)["imp"], rel.affine_inverse())
+			mmi.multimesh.mesh = _far(_moved((meshes[asset] as Dictionary)["imp"], rel.affine_inverse()))
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			replaced_far += 1
 	if second != null:
@@ -144,6 +146,22 @@ func _moved(mesh: Mesh, xf: Transform3D) -> Mesh:
 			mdt.set_vertex_normal(v, (xf.basis * mdt.get_vertex_normal(v)).normalized())
 		mdt.commit_to_surface(out)
 		out.surface_set_material(i, mesh.surface_get_material(i))
+	return out
+
+
+## Far batch copy of an impostor mesh whose materials draw nothing nearer than _imp_near: the builder picks far
+## instances on a throttle, so after a camera cut a near block can stay on its impostor for a beat (a flat lit box at
+## arm's length on Low). The second row keeps the plain materials: it is meant to be seen up close.
+func _far(mesh: Mesh) -> Mesh:
+	var out: ArrayMesh = (mesh as ArrayMesh).duplicate(false)
+	for i: int in out.get_surface_count():
+		var mat: Material = out.surface_get_material(i)
+		if mat is ShaderMaterial and _imp_near > 0.0:
+			if not _mats.has(mat):
+				var c: ShaderMaterial = mat.duplicate()
+				c.set_shader_parameter("near_discard_m", _imp_near)
+				_mats[mat] = c
+			out.surface_set_material(i, _mats[mat])
 	return out
 
 
@@ -210,7 +228,7 @@ func _shader_mat(albedo: String) -> ShaderMaterial:
 	m.shader = SHADER
 	m.set_shader_parameter("albedo_tex", _tex(albedo))
 	m.set_shader_parameter("night", _night)
-	m.set_shader_parameter("wash_strength", 1.5)
+	m.set_shader_parameter("wash_strength", 0.5)
 	return m
 
 
@@ -248,8 +266,8 @@ func _material(nm: String, kit_id: String) -> Material:
 		"M_ShopInterior":
 			var sm := _shader_mat("ns_boutique_cards.png")
 			sm.set_shader_parameter("emission_tex", _tex("ns_boutique_cards.png"))
-			sm.set_shader_parameter("emission_energy", 1.9)
-			sm.set_shader_parameter("emission_day", 0.35)
+			sm.set_shader_parameter("emission_energy", 2.6)
+			sm.set_shader_parameter("emission_day", 0.55)
 			sm.set_shader_parameter("roughness", 0.1)
 			m = sm
 		"M_NS_Impostor":
@@ -270,8 +288,12 @@ func _material(nm: String, kit_id: String) -> Material:
 			m = st
 		"M_NS_Roof":
 			m = _std(Color(0.16, 0.17, 0.19), 0.45, 0.7)
-		"M_NS_Awning":
-			m = _std(Color(0.16, 0.025, 0.04), 0.85, 0.0)
+		"M_NS_Awning":   # canvas lit through from the shop below at night: a deep red glow, not a sign
+			var st := _std(Color(0.16, 0.025, 0.04), 0.85, 0.0)
+			st.emission_enabled = _night > 0.0
+			st.emission = Color(0.55, 0.12, 0.16)   # concept: deep burgundy, the shop light only warms its underside
+			st.emission_energy_multiplier = 0.12 * _night
+			m = st
 		"M_SignText":
 			var st := _std(Color(0.75, 0.6, 0.38), 0.35, 1.0)
 			st.emission_enabled = _night > 0.0
