@@ -114,7 +114,8 @@ func _add_lod(path: String, nm: String, begin: float, end: float, ti: int) -> vo
 	mi.visibility_range_begin_margin = 6.0 if begin > 0.0 else 0.0
 	mi.visibility_range_end_margin = 6.0
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if begin == 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# sun shadow only: at night every shadowed street omni re-drew LOD0 (+128k prims on the High spot frame)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if begin == 0.0 and ti == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	root.free()
 	lods += 1

@@ -104,7 +104,7 @@ func test_street_setts_and_bollards() -> void:
 	for n: Node in road.find_children("*", "", true, false):
 		if n is StaticBody3D and String(n.get_parent().name).begins_with("structure"):
 			colliders += 1
-		if n is MeshInstance3D and (n as MeshInstance3D).visible and (n as MeshInstance3D).mesh != null:
+		if n is MeshInstance3D and (n as MeshInstance3D).layers != 0 and (n as MeshInstance3D).mesh != null:
 			for s: int in (n as MeshInstance3D).mesh.get_surface_count():
 				var m: Material = (n as MeshInstance3D).get_surface_override_material(s)
 				if m != null and m.resource_name == "M_Asphalt":

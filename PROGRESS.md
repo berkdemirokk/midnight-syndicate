@@ -1,5 +1,15 @@
 # Progress
 
+## Session 2026-12-08 (night): Taksim wet setts, centre-rail tram, cast-iron bollards (branch claude/district-taksim-7963cb)
+- Base: day/premium-push c76722f8. Lead task (owner-approved 5-part fix, Taksim part): cobble street, tram on centre rails, bollards instead of the kerb wall.
+- game/world/istanbul_taksim/taksim_street.gd (new, Street node): road M_Asphalt swapped for one M_Cobble ShaderMaterial on wet_asphalt (cobblestone_floor_08, Poly Haven CC0, already in the manifest; no download), lane markings sunk 0.3 m under the setts, kerb wall meshes layers = 0 (colliders kept). 2038 cast-iron bollards (2 m apart, |lat| 5.8 m) with a sagging chain, MultiMesh chunks of 20 m, no shadows, out of the wet-road mirror, High range 40 m.
+- Tram on centre rails at s 470 (between the 20 m surface-ray samples); five AIDriver static obstacle points (group ai_static_obstacle); sun shadow only by day. Road beside the body is 4.05 m each side, not the 4.5 m the lead asked for (10.5 m road).
+- game/ai/ai_driver.gd (lead-approved): senses ai_static_obstacle nodes under the track like ambient traffic; empty on every other track. +18/-11.
+- Bug found and fixed: the bollard lathe was wound counter-clockwise, so with culling off Godot flipped its normals and the posts read cream on High by day.
+- CI run 47915862728 on 81b8ffaa: 1219 tests, 4 failed, all test_detail_profile on Nisantasi values (not this lane). Every Taksim, AI, race and traffic test passed; test_istanbul_taksim three AI races stuck 0, teleports 0, sprint 4 cars moving.
+- Capture, RTX 5060 Ti, desktop profile, all lighting_valid true (chase + 3 spots, night and day): Low peak 202,846 prims / 165 draws (pass). High day peak 386,507 / 301 (pass). High night chase 471,289 / 370: OVER the 450k budget. The peak (max of 60 frames) swung 369k-483k over seven High night runs of nearly the same content; a street-off A/B read 349k, but the A/B split did not reproduce, so the overage is not cleanly attributed. Sheets: evidence/district_quality_20261207/before_after/taksim_street/sheet_{night,day}.jpg, frames and sidecars in frames/.
+- Open: High night budget; the tram reads small from the current camera spots (concept 03 shows it large and close).
+
 ## Session 2026-12-07 (night): Taksim tram, Galata-type tower, gateway arch (branch claude/district-taksim-7963cb)
 - Base: day/premium-push f2c4912b (fast-forward). Lead task: heritage tram + rails on the Istiklal straight, Galata-style tower and a monument arch at its end, lit at night, within budget.
 - Tram: assets_src/world/taksim_tram/build_tram.py (original red/cream one-car tram, no livery/number/logo): LOD0 8150 tris (lit interior, benches, passengers, bogies), LOD1 2714 tris; game/world/istanbul_taksim/taksim_tram.gd places it parked at s 290, 7.0 m left (behind the kerb guard, body 5.8-8.2 m out), with two inset steel strips (one mesh) along s 40-840 under it. Headlamp, markers, destination board and interior glow by time of day; see-through glass; props-layer collider.

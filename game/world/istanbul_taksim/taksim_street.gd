@@ -15,7 +15,8 @@ const BOLLARD_STEP_M: float = 2.0
 const BOLLARD_LAT_M: float = 5.8  ## on the wall line (its vertices sit 5.5-6.1 m out), in front of nothing the car can reach
 const BOLLARD_FOOT_M: float = 0.15  ## the wall's foot above the centre line
 const CHUNK_M: float = 20.0
-const RANGE_M: Dictionary = {"high": 55.0, "medium": 50.0, "low": 40.0}
+const MARKINGS_SINK_M: float = 0.3
+const RANGE_M: Dictionary = {"high": 40.0, "medium": 40.0, "low": 35.0}
 const SEGS: Dictionary = {"high": 6, "medium": 6, "low": 6}
 ## (radius, height) up the post, cast-iron Belle Epoque type: foot ring, shaft, collar, dome cap, ball finial
 const PROFILE: Array = [[0.13, 0.0], [0.13, 0.07], [0.095, 0.11], [0.085, 0.55], [0.1, 0.6], [0.1, 0.66], [0.08, 0.7],
@@ -56,11 +57,13 @@ func _resurface(road: Node) -> void:
 		var mi: MeshInstance3D = n
 		var nm: String = String(mi.name)
 		if nm.begins_with("markings"):
-			mi.visible = false
+			# sunk under the setts (depth-hidden) instead of hidden: hiding the markings, by visible = false or layers = 0,
+			# raised the High night peak from ~360k to 452-483k prims over five A/B captures (cause not isolated)
+			mi.position.y -= MARKINGS_SINK_M
 			hidden_markings += 1
 			continue
 		if nm.begins_with("structure"):
-			mi.visible = false  # the StaticBody3D children keep colliding
+			mi.layers = 0  # not drawn, the StaticBody3D children keep colliding
 			hidden_walls += 1
 			continue
 		if mi.mesh == null:
@@ -113,9 +116,9 @@ func _place_bollards(track: Track, preset: String) -> void:
 	var mesh: ArrayMesh = _bollard_mesh(int(SEGS.get(preset, 8)))
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "M_Bollard_Iron"
-	mat.albedo_color = Color(0.03, 0.03, 0.032)
-	mat.metallic = 0.65
-	mat.roughness = 0.28  # wet cast iron: the street lights glint on the domes
+	mat.albedo_color = Color(0.02, 0.02, 0.022)
+	mat.metallic = 0.2  # 0.65 mirrored the sunlit facades: the posts read cream on High by day
+	mat.roughness = 0.4  # painted wet cast iron: a soft glint on the domes, black by day
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var range_m: float = float(RANGE_M.get(preset, 70.0))
 	var by_chunk: Dictionary = {}
@@ -194,7 +197,7 @@ func _bollard_mesh(segs: int) -> ArrayMesh:
 			var p11 := Vector3(cos(a1) * r1, y1, sin(a1) * r1)
 			var nrm := Vector3(cos((a0 + a1) * 0.5), (r0 - r1) / maxf(y1 - y0, 0.01) * 0.5, sin((a0 + a1) * 0.5)).normalized()
 			st.set_normal(nrm)
-			_quad(st, p00, p10, p11, p01)
+			_quad(st, p00, p01, p11, p10)  # clockwise seen from outside: Godot front face
 	var n: int = 4
 	var prev: Array = []
 	for i: int in n + 1:
@@ -205,7 +208,7 @@ func _bollard_mesh(segs: int) -> ArrayMesh:
 			for k: int in 4:
 				var k2: int = (k + 1) % 4
 				st.set_normal(((ring[k] + ring[k2]) * 0.5 - c).normalized())
-				_quad(st, prev[k], ring[k], ring[k2], prev[k2])
+				_quad(st, prev[k], prev[k2], ring[k2], ring[k])
 		prev = ring
 	return st.commit()
 
