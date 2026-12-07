@@ -33,8 +33,9 @@ const CLUSTER_SHARE: float = 0.03  ## chance per card step of a standing cluster
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
 const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
-const FIGURE_DENSITY: Dictionary = {"high": 0.9, "medium": 0.7, "low": 0.2}
-const FIGURE_RANGE_M: Dictionary = {"high": 58.0, "medium": 48.0, "low": 32.0}
+const FIGURE_DENSITY: Dictionary = {"high": 0.55, "medium": 0.7, "low": 0.2}  ## High was 0.9: ~240 figures x 1100 tris in range broke the 450k night budget
+const FIGURE_RANGE_M: Dictionary = {"high": 45.0, "medium": 48.0, "low": 32.0}
+const NIGHT_CARD_SHARE_HIGH: float = 0.7  ## High at night keeps 70 % of the cards (budget); the shader already drops them within 12-30 m
 const TOD: Dictionary = {
 	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
 	"sunset": {"tone": Vector3(0.9, 0.86, 0.82), "fill": 0.2},
@@ -63,6 +64,8 @@ func _build() -> void:
 	var density: float = float(DENSITY.get(preset, 0.5))
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var look: Dictionary = TOD.get(tod, TOD["night"])
+	if preset == "high" and tod == "night":
+		density *= NIGHT_CARD_SHARE_HIGH
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("atlas", ATLAS)
@@ -190,6 +193,7 @@ func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, prese
 		mmi.name = "Figures%d_%s" % [key / 16, FIGURES[model]]
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.layers = TrafficCar.MIRROR_SKIP_BIT  # out of the wet-road mirror (budget); the card crowd still reflects
 		mmi.visibility_range_end = range_m
 		mmi.visibility_range_end_margin = 6.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED

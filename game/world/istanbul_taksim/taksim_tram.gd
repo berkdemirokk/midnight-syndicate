@@ -21,7 +21,7 @@ const RAIL_GAUGE_HALF: float = 0.7175
 const RAIL_W: float = 0.075
 const RAIL_STEP_M: float = 4.0
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
-const LOD0_END_M: Dictionary = {"high": 80.0, "medium": 65.0, "low": 45.0}
+const LOD0_END_M: Dictionary = {"high": 60.0, "medium": 60.0, "low": 45.0}
 const LOD1_END_M: float = 700.0
 const PROPS_LAYER: int = 8
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
