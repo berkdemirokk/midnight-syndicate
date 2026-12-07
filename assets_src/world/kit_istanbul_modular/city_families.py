@@ -20,6 +20,7 @@ import city_plan as cp
 bb, bi, idt = bm.bb, bm.bi, bm.idt
 Z = Vector((0.0, 0.0, 1.0))
 IRON, BRASS, ZINC = "M_Iron_Black", "M_Brass", "M_Roof_Zinc"
+SHOP_RECESS_M = 0.65                      # glass line of every shop bay, metres behind the facade (LOD0 room glass and the LOD1 card)
 
 
 # ----------------------------------------------------------------------------- primitives
@@ -49,8 +50,8 @@ def shutters(b, f, o, mat, mode):
 
     def leaf(a, c):
         rbox(b, f, a, c, v0, v1, -0.04, 0.0, mat)
-        for k in range(1, 4):
-            v = v0 + (v1 - v0) * k / 4.0
+        for k in range(1, 3):
+            v = v0 + (v1 - v0) * k / 3.0
             b.poly([f.P(a + 0.04, v, -0.05), f.P(c - 0.04, v, -0.05), f.P(c - 0.04, v + 0.06, -0.05), f.P(a + 0.04, v + 0.06, -0.05)], f.N, "M_Frame")
     if mode == 0:
         leaf(u0 - 0.1 - w, u0 - 0.1)
@@ -157,21 +158,21 @@ def letters(b, f, it, t, mat):
 def pediment(b, f, u0, u1, v, mat, seg=False):
     um = 0.5 * (u0 + u1)
     hw = 0.5 * (u1 - u0) + 0.2
-    h = 0.4
+    h = 0.5
     P = f.P
     if not seg:
-        A, B, C = (um - hw, v, -0.15), (um + hw, v, -0.15), (um, v + h, -0.15)
+        A, B, C = (um - hw, v, -0.2), (um + hw, v, -0.2), (um, v + h, -0.2)
         b.poly([P(*A), P(*B), P(*C)], f.N, mat)
-        b.poly([P(um - hw, v, 0.0), P(um - hw, v, -0.15), P(um, v + h, -0.15), P(um, v + h, 0.0)], -f.A + Z, mat)
-        b.poly([P(um + hw, v, -0.15), P(um + hw, v, 0.0), P(um, v + h, 0.0), P(um, v + h, -0.15)], f.A + Z, mat)
-        b.poly([P(um - hw, v, 0.0), P(um + hw, v, 0.0), P(um + hw, v, -0.15), P(um - hw, v, -0.15)], -Z, mat)
+        b.poly([P(um - hw, v, 0.0), P(um - hw, v, -0.2), P(um, v + h, -0.2), P(um, v + h, 0.0)], -f.A + Z, mat)
+        b.poly([P(um + hw, v, -0.2), P(um + hw, v, 0.0), P(um, v + h, 0.0), P(um, v + h, -0.2)], f.A + Z, mat)
+        b.poly([P(um - hw, v, 0.0), P(um + hw, v, 0.0), P(um + hw, v, -0.2), P(um - hw, v, -0.2)], -Z, mat)
     else:
         pts = [(um + hw * math.cos(math.pi * (1 - k / 4)), v + h * math.sin(math.pi * (1 - k / 4))) for k in range(5)]
-        b.poly([P(x, y, -0.14) for (x, y) in pts], f.N, mat)
+        b.poly([P(x, y, -0.2) for (x, y) in pts], f.N, mat)
         for k in range(4):
             a, c = pts[k], pts[k + 1]
-            b.poly([P(a[0], a[1], -0.14), P(c[0], c[1], -0.14), P(c[0], c[1], 0.0), P(a[0], a[1], 0.0)], f.N * 0.4 + Z * 0.7, mat)
-        b.poly([P(um - hw, v, 0.0), P(um + hw, v, 0.0), P(um + hw, v, -0.14), P(um - hw, v, -0.14)], -Z, mat)
+            b.poly([P(a[0], a[1], -0.2), P(c[0], c[1], -0.2), P(c[0], c[1], 0.0), P(a[0], a[1], 0.0)], f.N * 0.4 + Z * 0.7, mat)
+        b.poly([P(um - hw, v, 0.0), P(um + hw, v, 0.0), P(um + hw, v, -0.2), P(um - hw, v, -0.2)], -Z, mat)
 
 
 def win_dress(b, f, o, it, sp, detail):
@@ -187,17 +188,17 @@ def win_dress(b, f, o, it, sp, detail):
         bar(b, f, 0.5 * (u0 + u1) - 0.025, 0.5 * (u0 + u1) + 0.025, v0, v1, r - 0.06, r, trim)
         blk(b, f, u0 - 0.14, u1 + 0.14, v0 - 0.12, v0, -0.14, trim)
     elif st in ("sash", "french"):
-        rbox(b, f, u0 - 0.1, u0, v0 - (0.0 if st == "french" else 0.08), v1 + 0.1, -0.08, 0.0, trim)
-        rbox(b, f, u1, u1 + 0.1, v0 - (0.0 if st == "french" else 0.08), v1 + 0.1, -0.08, 0.0, trim)
-        rbox(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.08, v1 + 0.2, -0.11, 0.0, trim)
+        rbox(b, f, u0 - 0.14, u0, v0 - (0.0 if st == "french" else 0.08), v1 + 0.1, -0.16, 0.0, trim)
+        rbox(b, f, u1, u1 + 0.14, v0 - (0.0 if st == "french" else 0.08), v1 + 0.1, -0.16, 0.0, trim)
+        rbox(b, f, u0 - 0.18, u1 + 0.18, v1 + 0.08, v1 + 0.2, -0.2, 0.0, trim)
         if st == "sash":
-            rbox(b, f, u0 - 0.14, u1 + 0.14, v0 - 0.12, v0 - 0.0, -0.14, 0.0, trim)
+            rbox(b, f, u0 - 0.18, u1 + 0.18, v0 - 0.12, v0 - 0.0, -0.22, 0.0, trim)
         bar(b, f, um - 0.025, um + 0.025, v0, v1, r - 0.06, r, trim)
         bar(b, f, u0, u1, v0 + 0.64 * (v1 - v0) - 0.025, v0 + 0.64 * (v1 - v0) + 0.025, r - 0.06, r, trim)
         if it.get("head") == "pedi":
-            pediment(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.2, trim)
+            pediment(b, f, u0 - 0.18, u1 + 0.18, v1 + 0.2, trim)
         elif it.get("head") == "seg":
-            pediment(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.2, trim, seg=True)
+            pediment(b, f, u0 - 0.18, u1 + 0.18, v1 + 0.2, trim, seg=True)
     elif st == "deco":
         blk(b, f, u0 - 0.06, u1 + 0.06, v0 - 0.08, v0, -0.12, trim)
         if (u1 - u0) > 1.0:
@@ -222,9 +223,45 @@ def win_lite(b, f, o, trim):
 
 
 # ----------------------------------------------------------------------------- balconies
+FLOWERS = ("M_Flower_Red", "M_Flower_Pink", "M_Flower_White")
+
+
+def flower_box(b, f, u0, u1, v, pr, detail):
+    """Terracotta box hung on the outside of a rail (rail top at v + hi), foliage heaped on it with a few blossoms."""
+    rbox(b, f, u0 - 0.02, u1 + 0.02, v + 0.3, v + 0.64, -pr - 0.24, -pr - 0.02, "M_Planter_Box", top="M_Foliage")
+    if not detail:
+        rbox(b, f, u0, u1, v + 0.64, v + 0.86, -pr - 0.22, -pr - 0.04, "M_Foliage")
+        return
+    half = (u1 - u0) / 2.0
+    for k, h in enumerate((0.3, 0.24)):                                                 # two heaped clumps of foliage
+        rbox(b, f, u0 + k * half, u0 + (k + 1) * half, v + 0.64, v + 0.64 + h, -pr - 0.2, -pr - 0.06, "M_Foliage")
+    n = max(3, int((u1 - u0) / 0.34))
+    for k in range(n):                                                                  # blossoms: 4-triangle quads on the clumps
+        uc = u0 + (k + 0.5) * (u1 - u0) / n
+        hh = (0.3, 0.24)[min(1, int(2 * (k + 0.5) / n))]
+        bar(b, f, uc - 0.05, uc + 0.05, v + 0.64 + hh - 0.1, v + 0.64 + hh + 0.04, -pr - 0.215, -pr - 0.205, FLOWERS[(k + int(u0 * 10)) % 3])
+
+
+def winbox(b, f, it, sp, detail):
+    """Window guard: stone sill slab, low iron rail, flower box. proj 0.4."""
+    u0, u1, v, pr = it["u0"], it["u1"], it["v"], it["proj"]
+    rbox(b, f, u0 - 0.1, u1 + 0.1, v - 0.06, v + 0.02, -pr - 0.04, 0.0, sp["trim"])
+    rbox(b, f, u0 - 0.08, u1 + 0.08, v + 0.5, v + 0.54, -pr - 0.02, -pr + 0.02, IRON)
+    rbox(b, f, u0 - 0.08, u1 + 0.08, v + 0.06, v + 0.1, -pr - 0.02, -pr + 0.02, IRON)
+    if detail:
+        n = max(4, int((u1 - u0) / 0.26))
+        for k in range(n + 1):
+            uc = u0 - 0.06 + k * (u1 - u0 + 0.12) / n
+            bar(b, f, uc - 0.012, uc + 0.012, v + 0.1, v + 0.5, -pr - 0.01, -pr + 0.02, IRON)
+    flower_box(b, f, u0, u1, v - 0.3, pr, detail)
+
+
 def iron_balcony(b, f, it, sp, detail):
     u0, u1, v, pr, kind = it["u0"], it["u1"], it["v"], it["proj"], it["kind"]
     trim = sp["trim"]
+    if kind == "winbox":
+        winbox(b, f, it, sp, detail)
+        return
     if kind == "juliet":
         rbox(b, f, u0, u1, v + 0.96, v + 1.02, -pr, -pr + 0.04, IRON)
         if detail:
@@ -246,6 +283,8 @@ def iron_balcony(b, f, it, sp, detail):
     rbox(b, f, u0 - 0.12, u1 + 0.12, v - 0.17, v, -pr - 0.1, 0.0, trim)                     # stone slab
     if not detail:
         rbox(b, f, u0 - 0.1, u1 + 0.1, v, v + hi, -pr - 0.06, -pr, IRON)
+        if it.get("flowers"):
+            flower_box(b, f, u0, u1, v + 0.2, pr, False)
         return
     n = max(2, int((u1 - u0) / (2.0 if it.get("lite") else it.get("cb", 1.2))))
     for k in range(n + 1):                                                                # corbels under the slab
@@ -259,7 +298,7 @@ def iron_balcony(b, f, it, sp, detail):
     rbox(b, f, u0 - 0.1, u1 + 0.1, v + hi - 0.04, v + hi + 0.04, rail_t[0] - 0.01, rail_t[1], BRASS if kind == "wrought" else IRON)
     rbox(b, f, u0 - 0.1, u1 + 0.1, v + 0.1, v + 0.15, rail_t[0], rail_t[1], IRON)
     rbox(b, f, u0 - 0.1, u1 + 0.1, v + 0.52, v + 0.55, rail_t[0] + 0.01, rail_t[1] - 0.01, IRON)
-    pitch = it.get("pitch", 0.2 if kind == "cast" else 0.24)
+    pitch = it.get("pitch", 0.27 if kind == "cast" else 0.3)
     nb = max(3, int((u1 - u0 + 0.2) / pitch))
     for k in range(nb + 1):
         uc = u0 - 0.1 + 0.02 + k * (u1 - u0 + 0.16) / nb
@@ -276,6 +315,8 @@ def iron_balcony(b, f, it, sp, detail):
         rbox(b, f, uu - 0.03, uu + 0.03, v, v + hi + 0.06, -pr - 0.04, -pr + 0.02, IRON)
         if not it.get("lite"):
             vprism(b, f, uu, -pr - 0.005, v + hi + 0.06, 0.055, 0.1, 6, BRASS if kind == "wrought" else IRON)
+    if it.get("flowers"):
+        flower_box(b, f, u0, u1, v + 0.2, pr, True)
 
 
 # ----------------------------------------------------------------------------- shop rooms, lobby, showroom
@@ -351,7 +392,7 @@ def shop_room(b, f, it, sp, rng, detail):
         rbox(b, f, u0 + 0.05, u0 + 0.4, 0.12, 2.2, 0.8, d - 1.2, "M_Dd_ShelfBlue" if cfg[2] in (0, 2) else "M_Wood_Planks")
         vprism(b, f, cu, d * 0.45, 0.12, 0.35, 0.72, 8, "M_Wood_Planks")                                       # table
     # glass, mullions, sill
-    gt = 0.32
+    gt = SHOP_RECESS_M
     P = f.P
     b.poly([P(u0, v0, gt), P(u1, v0, gt), P(u1, v1, gt), P(u0, v1, gt)], f.N, "M_ShopGlass")
     mt = BRASS if premium else "M_Frame"
@@ -498,7 +539,7 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
                 ops.append(dict(kind="open", u0=it["u0"], u1=it["u1"], v0=it["v0"], v1=it["v1"], r=0.0, wall=base))
             else:
                 cfg = sp_shop(it.get("name", "lobby"))
-                ops.append(dict(kind="shop", u0=it["u0"], u1=it["u1"], v0=it["v0"], v1=it["v1"], r=0.05, glass="M_ShopGlass", wall=base,
+                ops.append(dict(kind="shop", u0=it["u0"], u1=it["u1"], v0=it["v0"], v1=it["v1"], r=SHOP_RECESS_M, glass="M_ShopGlass", wall=base,
                                 interior=True, q=bb.shop_quad(cfg[2] if k == "shop" else 3)))
             pairs.append((it, ops[-1]))
         elif k == "door":
@@ -510,11 +551,21 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
         bi.win_op(ops, rng, u0, u1, v0, v1, wall, 0.3, detail)
     bb.wall_decomp(b, f, ops, wall, base, gh)
     bb.emit_ops(b, f, ops, detail and aligned)
+    if not detail:                     # LOD1: the shop recess keeps its reveal walls (emit_ops draws them for LOD0 only)
+        for o in ops:
+            if o["kind"] == "shop":
+                u0, u1, v0, v1, r, wm = o["u0"], o["u1"], o["v0"], o["v1"], o["r"], o["wall"]
+                b.poly([f.P(u0, v0, 0), f.P(u0, v0, r), f.P(u0, v1, r), f.P(u0, v1, 0)], f.A, wm)
+                b.poly([f.P(u1, v0, 0), f.P(u1, v1, 0), f.P(u1, v1, r), f.P(u1, v0, r)], -f.A, wm)
+                b.poly([f.P(u0, v1, 0), f.P(u1, v1, 0), f.P(u1, v1, r), f.P(u0, v1, r)], -Z, wm)
     for (it, o) in pairs:
         k = it["k"]
         if k == "win":
             if it.get("arch"):
                 arch_window(b, f, o, it, sp, lod)
+            elif not detail and it.get("style") in ("sash", "french"):
+                rbox(b, f, o["u0"] - 0.16, o["u1"] + 0.16, o["v0"] - 0.14, o["v0"], -0.2, 0.0, sp["trim"])        # LOD1: sill and lintel keep the relief
+                rbox(b, f, o["u0"] - 0.16, o["u1"] + 0.16, o["v1"], o["v1"] + 0.2, -0.2, 0.0, sp["trim"])
             elif detail:
                 win_dress(b, f, o, it, sp, detail)
                 if it.get("shut") and aligned:

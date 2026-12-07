@@ -93,7 +93,7 @@ def plan_tkstone(sp):
         else:
             items.append(dict(k="door", u0=a, u1=c, v0=0.0, v1=2.9, recess=0.3))
     items += rust_gaps(segs, W, 0.18, GH - 0.34)
-    items.append(dict(k="band", u0=-0.05, u1=W + 0.05, v0=GH - 0.34, v1=GH + 0.1, proud=0.2, mat="trim"))
+    items.append(dict(k="band", u0=-0.05, u1=W + 0.05, v0=GH - 0.34, v1=GH + 0.1, proud=0.3, mat="trim"))
     for fl in range(1, F):
         z0 = zs[fl]
         row = sp["rows"][min(fl - 1, len(sp["rows"]) - 1)]
@@ -102,10 +102,10 @@ def plan_tkstone(sp):
             cu = PIER + (k + 0.5) * bw
             ch = row[k % len(row)]
             if ch in ("f", "F"):
-                items.append(dict(k="win", u0=cu - 0.62, u1=cu + 0.62, v0=z0 + 0.08, v1=z0 + FH - 0.38, style="french", head="seg" if fl % 2 else "none",
+                items.append(dict(k="win", u0=cu - 0.62, u1=cu + 0.62, v0=z0 + 0.08, v1=z0 + FH - 0.38, style="french", head="seg" if fl % 2 else "pedi",
                                   shut=True, p=0.45))
                 if ch == "f":
-                    items.append(dict(k="iron", u0=cu - 0.9, u1=cu + 0.9, v=z0, proj=0.95, kind="cast"))
+                    items.append(dict(k="iron", u0=cu - 0.9, u1=cu + 0.9, v=z0, proj=0.95, kind="cast", flowers=(1 <= fl <= 4 and (k + fl) % 2 == 0)))
             elif ch == "b":
                 items.append(dict(k="bay", uc=cu, w=min(2.3, bw - 0.7), proj=0.85, v=z0 + 0.1, h=FH - 0.3))
             else:
@@ -113,12 +113,18 @@ def plan_tkstone(sp):
                                   head="pedi" if ch == "p" else "none", shut=True, p=0.4))
                 if ch == "j":
                     items.append(dict(k="iron", u0=cu - 0.7, u1=cu + 0.7, v=z0 + 0.5 - 0.02, proj=0.22, kind="juliet"))
+                elif 2 <= fl <= 4 and (k + fl) % 2 == 1:      # window guard with a flower box on about half the sash bays of floors 2-4
+                    items.append(dict(k="iron", u0=cu - 0.7, u1=cu + 0.7, v=z0 + 0.5 - 0.06, proj=0.4, kind="winbox", flowers=True))
         if cont:
             a = PIER + cont[0] * bw + 0.2
             c = PIER + (cont[-1] + 1) * bw - 0.2
-            items.append(dict(k="iron", u0=a, u1=c, v=z0, proj=1.05, kind="cast"))
-    for fl in range(2, F):
-        items.append(dict(k="band", u0=-0.03, u1=W + 0.03, v0=zs[fl] - 0.12, v1=zs[fl] + 0.08, proud=0.1, mat="trim"))
+            items.append(dict(k="iron", u0=a, u1=c, v=z0, proj=1.05, kind="cast", flowers=(1 <= fl <= 4)))
+    for fl in range(2, F):                                   # floor cornice: 0.27 m slab, 0.32 m drip bead under it, small cap
+        items.append(dict(k="band", u0=-0.03, u1=W + 0.03, v0=zs[fl] - 0.16, v1=zs[fl] + 0.06, proud=0.27, mat="trim"))
+        items.append(dict(k="band", u0=-0.02, u1=W + 0.02, v0=zs[fl] - 0.23, v1=zs[fl] - 0.16, proud=0.32, mat="trim"))
+    for k in range(1, N):                                    # pilasters between the bays, with a capital under the cornice
+        u = PIER + k * bw
+        items.append(dict(k="panel", u0=u - 0.17, u1=u + 0.17, v0=GH + 0.1, v1=ze - 0.5, proud=0.17, mat="trim"))
     items += cornice(W, ze, 0.9)
     items += quoins(W, zs, ze, F, 0.6)
     return dict(items=items, ze=ze, zs=zs)

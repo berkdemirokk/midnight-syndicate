@@ -75,6 +75,7 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var lod0_end_low_m: float = 0.0  ## > 0: lod0_end_m on the Low preset; 0 = lod0_end_m everywhere
 @export var lod0_end_desktop_m: float = 0.0  ## > 0: lod0_end_m on the desktop detail profile (detail_values: Medium and High off the phone profile); 0 = lod0_end_m everywhere
 @export var second_row_cell_m: float = 0.0  ## > 0: back-row impostors are batched per asset and per cell this long along the lap (frustum-culled), not one MultiMesh per asset over the whole map; 0 = per asset
+@export var second_row_lod1_m: float = 0.0  ## > 0 (High and Medium only): back-row buildings nearer than this to the camera draw their modelled LOD1 (cornices, sills, shop recess), the 10-triangle impostor beyond; 0 = impostor only
 @export var ground_cell_m: float = 0.0  ## > 0: the road GLB's map-sized "ground" mesh is cut into square cells this size so the frustum culls the part behind and beside the camera (Yildirim: 15k triangles drawn in every frame); 0 = one mesh
 @export var lod_fade_m: float = 4.0  ## dithered cross-fade band on every LOD and category switch
 @export var impostor_walls: bool = false  ## LOD2 impostors take the wall texture of their own LOD1 (window_atlas wall_mix) instead of the flat painted wall
@@ -226,6 +227,7 @@ var _solid: Array[Dictionary] = []  ## {inv, half}: world-to-box transform and h
 var _dress_lap: float = 0.0
 var _dress_obs: Array[Dictionary] = []  ## {pos: Vector2, r: float}: street furniture the dressing keeps clear of
 var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprint, transform and log fields
+var _second_groups: Array[Dictionary] = []  ## back-row LOD1 batches {xfs1, xfs2, centres, mm1, mm2, near}, switched by camera distance in update_far_lod
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
 var _crown_xfs: Array[Transform3D] = []  ## LED crown strips (scaled unit boxes) of the tall first-row buildings
@@ -550,8 +552,45 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		mmi.name = bucket.replace("|", "_LOD2_") if bucket.contains("|") else asset + "_LOD2"
 		mmi.multimesh = mm
 		second.add_child(mmi)
+		if second_row_lod1_m > 0.0 and Settings.get_preset_id() != "low":
+			_second_row_lod1(second, bucket, asset, arr, lod2, mm, mmi)
 		stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
 		stats["second_row_instances"] = int(stats["second_row_instances"]) + arr.size()
+
+
+## Back-row LOD1 twin of one LOD2 batch: the same instances, drawn with the modelled LOD1 while the camera is within
+## second_row_lod1_m. Both MultiMeshes start with the LOD2 set; update_far_lod moves instances between them.
+func _second_row_lod1(parent: Node3D, bucket: String, asset: String, arr: Array, lod2: Dictionary, mm2: MultiMesh, mmi2: MultiMeshInstance3D) -> void:
+	var lod1: Dictionary = _find_mesh(_prototype(_bld_path(asset), asset), "LOD1")
+	if lod1.is_empty():
+		return
+	var mm1 := MultiMesh.new()
+	mm1.transform_format = MultiMesh.TRANSFORM_3D
+	mm1.mesh = lod1["mesh"]
+	mm1.instance_count = arr.size()
+	mm1.visible_instance_count = 0
+	var xfs1: Array = []
+	var xfs2: Array = []
+	var centres := PackedVector3Array()
+	var box1: AABB = (lod1["mesh"] as Mesh).get_aabb()
+	var all_box := AABB()
+	for i: int in arr.size():
+		var t: Transform3D = arr[i]
+		xfs1.append(t * (lod1["xf"] as Transform3D))
+		xfs2.append(t * (lod2["xf"] as Transform3D))
+		mm1.set_instance_transform(i, xfs1[i] as Transform3D)
+		centres.append(t * (lod1["xf"] as Transform3D) * box1.get_center())
+		var bb: AABB = (xfs1[i] as Transform3D) * box1
+		all_box = bb if i == 0 else all_box.merge(bb)
+	var mmi1 := MultiMeshInstance3D.new()
+	mmi1.name = mmi2.name.replace("LOD2", "LOD1")
+	mmi1.multimesh = mm1
+	mmi1.custom_aabb = all_box
+	mmi1.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi1)
+	mmi2.custom_aabb = all_box.grow(2.0)
+	_second_groups.append({"xfs1": xfs1, "xfs2": xfs2, "centres": centres, "mm1": mm1, "mm2": mm2, "near": PackedInt32Array([-1])})
+	stats["second_row_lod1_instances"] = int(stats.get("second_row_lod1_instances", 0)) + arr.size()
 
 
 ## Pulls the LOD2 impostor out of a first-row building (one MeshInstance3D per building was ~1 draw each) and files it
@@ -629,6 +668,7 @@ func _process(_delta: float) -> void:
 
 ## Shows, per batch, the buildings whose LOD2 centre is at least lod1_end_m from eye. Rewrites a batch only when its set changed.
 func update_far_lod(eye: Vector3) -> void:
+	_update_second_row(eye)
 	var lim2: float = lod1_end_m * lod1_end_m
 	for key: String in _far_groups.keys():
 		var g: Dictionary = _far_groups[key]
@@ -647,6 +687,30 @@ func update_far_lod(eye: Vector3) -> void:
 		for k: int in act.size():
 			mm.set_instance_transform(k, xfs[act[k]] as Transform3D)
 		mm.visible_instance_count = act.size()
+
+
+func _update_second_row(eye: Vector3) -> void:
+	var lim2: float = second_row_lod1_m * second_row_lod1_m
+	for g: Dictionary in _second_groups:
+		var centres: PackedVector3Array = g["centres"]
+		var near := PackedInt32Array()
+		var far := PackedInt32Array()
+		for i: int in centres.size():
+			if eye.distance_squared_to(centres[i]) < lim2:
+				near.append(i)
+			else:
+				far.append(i)
+		if near == (g["near"] as PackedInt32Array):
+			continue
+		g["near"] = near
+		var mm1: MultiMesh = g["mm1"]
+		var mm2: MultiMesh = g["mm2"]
+		for k: int in near.size():
+			mm1.set_instance_transform(k, (g["xfs1"] as Array)[near[k]] as Transform3D)
+		for k: int in far.size():
+			mm2.set_instance_transform(k, (g["xfs2"] as Array)[far[k]] as Transform3D)
+		mm1.visible_instance_count = near.size()
+		mm2.visible_instance_count = far.size()
 
 
 ## Centre of a first-row building's collider box in building space. Downtown boxes sit downtown_collider_back_m in front

@@ -1567,11 +1567,11 @@
    ],
    "storeys": 7,
    "width": 11.12,
-   "depth": 15.31,
+   "depth": 15.45,
    "height": 28.38,
    "tris": {
-    "LOD0": 7858,
-    "LOD1": 1010,
+    "LOD0": 8508,
+    "LOD1": 1672,
     "LOD2": 10
    },
    "materials": [
@@ -1585,6 +1585,10 @@
     "M_CeilingStrip",
     "M_Concrete_Smooth",
     "M_Dd_ShelfBlue",
+    "M_Flower_Pink",
+    "M_Flower_Red",
+    "M_Flower_White",
+    "M_Foliage",
     "M_Frame",
     "M_ImpostorAtlas",
     "M_Iron_Black",
@@ -1592,6 +1596,7 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Paint_Shutter_Green",
+    "M_Planter_Box",
     "M_Plaster_Apt_Cream",
     "M_Plaster_Limestone",
     "M_Plaster_Stone_White",
@@ -1655,12 +1660,12 @@
     "size": [
      11.12,
      28.38,
-     15.31
+     15.45
     ],
     "center": [
      0.0,
      14.19,
-     -6.505
+     -6.435
     ]
    }
   },
@@ -1681,11 +1686,11 @@
    ],
    "storeys": 6,
    "width": 8.972,
-   "depth": 14.31,
+   "depth": 14.35,
    "height": 24.78,
    "tris": {
-    "LOD0": 5978,
-    "LOD1": 810,
+    "LOD0": 6370,
+    "LOD1": 1206,
     "LOD2": 10
    },
    "materials": [
@@ -1697,12 +1702,17 @@
     "M_CeilingStrip",
     "M_Concrete_Smooth",
     "M_Dd_ShelfBlue",
+    "M_Flower_Pink",
+    "M_Flower_Red",
+    "M_Flower_White",
+    "M_Foliage",
     "M_Frame",
     "M_ImpostorAtlas",
     "M_Iron_Black",
     "M_Lamp_Interior",
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
+    "M_Planter_Box",
     "M_Plaster_Apt_Cream",
     "M_Plaster_Apt_Ochre",
     "M_Plaster_Stone_White",
@@ -1753,12 +1763,12 @@
     "size": [
      8.972,
      24.78,
-     14.31
+     14.35
     ],
     "center": [
      0.126,
      12.39,
-     -6.005
+     -5.985
     ]
    }
   },
@@ -1779,11 +1789,11 @@
    ],
    "storeys": 7,
    "width": 13.32,
-   "depth": 15.31,
+   "depth": 15.45,
    "height": 28.58,
    "tris": {
-    "LOD0": 8704,
-    "LOD1": 1156,
+    "LOD0": 9480,
+    "LOD1": 1968,
     "LOD2": 10
    },
    "materials": [
@@ -1797,6 +1807,10 @@
     "M_Brick_Red",
     "M_CeilingStrip",
     "M_Concrete_Smooth",
+    "M_Flower_Pink",
+    "M_Flower_Red",
+    "M_Flower_White",
+    "M_Foliage",
     "M_Frame",
     "M_ImpostorAtlas",
     "M_Iron_Black",
@@ -1804,6 +1818,7 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Paint_Shutter_Green",
+    "M_Planter_Box",
     "M_Plaster_Apt_Cream",
     "M_Plaster_Greige",
     "M_Plaster_Stone_White",
@@ -1867,12 +1882,12 @@
     "size": [
      13.32,
      28.58,
-     15.31
+     15.45
     ],
     "center": [
      0.0,
      14.29,
-     -6.505
+     -6.435
     ]
    }
   },
@@ -1896,7 +1911,7 @@
    "height": 34.6,
    "tris": {
     "LOD0": 8940,
-    "LOD1": 1762,
+    "LOD1": 1780,
     "LOD2": 10
    },
    "materials": [
@@ -2008,7 +2023,7 @@
    "height": 39.42,
    "tris": {
     "LOD0": 9437,
-    "LOD1": 1664,
+    "LOD1": 1682,
     "LOD2": 20
    },
    "materials": [
@@ -2122,7 +2137,7 @@
    "height": 37.02,
    "tris": {
     "LOD0": 8534,
-    "LOD1": 1580,
+    "LOD1": 1598,
     "LOD2": 20
    },
    "materials": [

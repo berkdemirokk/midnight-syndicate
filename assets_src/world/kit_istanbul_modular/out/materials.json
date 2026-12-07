@@ -749,6 +749,56 @@
    "uv": "metres, tiled every uv_tile_m",
    "tint_for_impostor": "#FFBE55",
    "licence": "project-owned"
+  },
+  "M_Planter_Box": {
+   "base_color": "#8A4B2E",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8A4B2E",
+   "licence": "project-owned"
+  },
+  "M_Foliage": {
+   "base_color": "#3F7133",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#3F7133",
+   "licence": "project-owned"
+  },
+  "M_Flower_Red": {
+   "base_color": "#C4283A",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#C4283A",
+   "licence": "project-owned"
+  },
+  "M_Flower_Pink": {
+   "base_color": "#E27AA3",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#E27AA3",
+   "licence": "project-owned"
+  },
+  "M_Flower_White": {
+   "base_color": "#F1ECE4",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#F1ECE4",
+   "licence": "project-owned"
   }
  },
  "notes": "New names only; M_Concrete_*, M_Metal_*, M_WindowAtlas, M_ShopGlass, ... come from the other materials.json files."
