@@ -137,6 +137,20 @@ def mat(name, color=(0.8, 0.8, 0.8), rough=0.6, metal=0.0, img=None, nrm=None, r
     return m
 
 
+def card(name, file, rough, metal):
+    """Alpha-tested card (Beyoglu scroll railing, flower boxes); a dark plain material until the texture exists."""
+    m = mat(name, (0.03, 0.03, 0.03), rough, metal)
+    path = os.path.join(TEX, file)
+    if os.path.exists(path):
+        nt = m.node_tree
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(path, check_existing=True)
+        b = nt.nodes["Principled BSDF"]
+        nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+        nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    return m
+
+
 def build_materials(night):
     L = lambda f: bpy.data.images.load(os.path.join(TEX, f), check_existing=True)
     wcol, wnrm = wall_texture()
@@ -155,6 +169,8 @@ def build_materials(night):
         "M_SignBand": mat("M_SignBand", (0.015, 0.015, 0.018), 0.4),
         "M_Metal_Painted": mat("M_Metal_Painted", (0.02, 0.02, 0.022), 0.45, 0.5),
         "M_NS_Roof": mat("M_NS_Roof", (0.16, 0.17, 0.19), 0.45, 0.7),
+        "M_NS_IronCard": card("M_NS_IronCard", "ns_iron_scroll.png", 0.5, 0.6),
+        "M_NS_Flowers": card("M_NS_Flowers", "ns_flowers.png", 0.8, 0.0),
     }
     return [ms[n] for n in nf.MATS] + [ms["M_SignText"]]
 
@@ -175,7 +191,8 @@ def to_object(name, m, mats, loc=(0, 0, 0)):
     return ob
 
 
-TINTS = {"cream": (1.0, 1.0, 1.0), "ochre": (1.08, 0.86, 0.62), "grey": (0.84, 0.88, 0.94), "dark": (0.58, 0.53, 0.47)}
+TINTS = {"cream": (1.0, 1.0, 1.0), "ochre": (1.08, 0.86, 0.62), "grey": (0.84, 0.88, 0.94), "dark": (0.58, 0.53, 0.47),
+         "rose": (1.05, 0.84, 0.8)}
 
 
 def add_signs(ob, m, mats):
@@ -431,5 +448,5 @@ def main():
         render(tod, length)
 
 
-if __name__ == "__main__" and "impostor_lod" not in " ".join(sys.argv):
+if __name__ == "__main__" and "impostor_lod" not in " ".join(sys.argv) and "ship_kit" not in " ".join(sys.argv):
     main()

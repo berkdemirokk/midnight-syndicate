@@ -184,4 +184,5 @@ def main():
     assert not bad, bad
 
 
-main()
+if __name__ == "__main__" and "ship_kit" not in " ".join(sys.argv):
+    main()

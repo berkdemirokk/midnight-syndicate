@@ -18,7 +18,15 @@ SHEET = _LAYOUT["sheet_m"]
 WALL_TILE = 2.4   # metres per tile of the wall texture
 
 MATS = ["M_NS_Trim", "M_NS_Wall", "M_WindowAtlas", "M_ShopInterior", "M_Frame", "M_SignBand",
-        "M_Metal_Painted", "M_NS_Roof", "M_NS_Awning"]
+        "M_Metal_Painted", "M_NS_Roof", "M_NS_Awning", "M_NS_IronCard", "M_NS_Flowers"]
+
+# "nisantasi" or "beyoglu" (Taksim/Istiklal: arched window heads, three-step corbels, scroll railing cards, flower boxes)
+STYLE = "nisantasi"
+
+
+def set_style(style):
+    global STYLE
+    STYLE = style
 
 # invented shop names for the fascia (no real brands)
 SHOP_NAMES = ["MAISON LERA", "ATELIER SEVAL", "KALEM & IPEK", "ROSE TERZI", "NOVA SOIE", "LIVA",
@@ -170,7 +178,62 @@ def hood(m, ox0, ox1, oz1, w=0.16):
     tbox(m, xc - 0.11, xc + 0.11, 0, DEPTH["surround"] + 0.04, oz1 - 0.06, z + 0.04, front="rustic", vertical=True)
 
 
+def arch_hood(m, ox0, ox1, oz1, w=0.16):
+    """Beyoglu: segmental arch over the opening (archivolt ring 0.18 m proud), carved tympanum, keystone."""
+    cx = (ox0 + ox1) / 2
+    half = (ox1 - ox0) / 2 + w
+    rise = 0.42
+    r = (half * half + rise * rise) / (2 * rise)
+    cz = oz1 + w + rise - r
+    a0 = math.asin(half / r)
+    n = 7 if LOD == 0 else 4
+    ring = 0.2
+    u = 0.0
+    for i in range(n):
+        t0 = -a0 + 2 * a0 * i / n
+        t1 = -a0 + 2 * a0 * (i + 1) / n
+        p0 = (cx + r * math.sin(t0), cz + r * math.cos(t0))
+        p1 = (cx + r * math.sin(t1), cz + r * math.cos(t1))
+        q0 = (cx + (r + ring) * math.sin(t0), cz + (r + ring) * math.cos(t0))
+        q1 = (cx + (r + ring) * math.sin(t1), cz + (r + ring) * math.cos(t1))
+        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        dd = 0.18
+        m.quad([P(p0[0], dd, p0[1]), P(p1[0], dd, p1[1]), P(q1[0], dd, q1[1]), P(q0[0], dd, q0[1])], "M_NS_Trim", band_uv("frame", u, L))
+        m.quad([P(p1[0], 0, p1[1]), P(p0[0], 0, p0[1]), P(p0[0], dd, p0[1]), P(p1[0], dd, p1[1])], "M_NS_Trim", band_uv("plain", u, L))
+        if LOD == 0:
+            m.quad([P(q0[0], dd, q0[1]), P(q1[0], dd, q1[1]), P(q1[0], 0, q1[1]), P(q0[0], 0, q0[1])], "M_NS_Trim", band_uv("plain", u, L))
+        u += L / SHEET
+    # carved tympanum between the opening head and the arch, slightly proud
+    tbox(m, ox0, ox1, 0, 0.05, oz1 + w, oz1 + w + rise * 0.75, front="egg")
+    if LOD == 0:
+        tbox(m, cx - 0.12, cx + 0.12, 0, 0.24, oz1 + w + rise - 0.2, oz1 + w + rise + ring + 0.06, front="rustic", vertical=True)
+
+
+def flower_box(m, x0, x1, d0, z):
+    """Planter on the sill or balcony with crossed flower cards (alpha), 0.45 m tall."""
+    tbox(m, x0, x1, d0, d0 + 0.22, z, z + 0.2, mat="M_Frame", top=False)
+    for k in range(2):
+        dd = d0 + 0.07 + 0.08 * k
+        pts = [P(x0 + 0.02, dd, z + 0.12), P(x1 - 0.02, dd, z + 0.12), P(x1 - 0.02, dd, z + 0.55), P(x0 + 0.02, dd, z + 0.55)]
+        L = (x1 - x0) / 1.2
+        uvs = [(0, 0), (L, 0), (L, 1), (0, 1)]
+        m.quad(pts, "M_NS_Flowers", uvs)
+        m.quad(pts[::-1], "M_NS_Flowers", uvs[::-1])
+
+
+def iron_card(m, x0, x1, d, z0, height=1.0):
+    """Beyoglu scroll railing as an alpha card (front and back) with a solid top rail."""
+    tbox(m, x0, x1, d - 0.035, d, z0 + height - 0.035, z0 + height, mat="M_Metal_Painted")
+    L = (x1 - x0) / 1.0
+    pts = [P(x0, d - 0.02, z0), P(x1, d - 0.02, z0), P(x1, d - 0.02, z0 + height - 0.035), P(x0, d - 0.02, z0 + height - 0.035)]
+    uvs = [(0, 0), (L, 0), (L, 1), (0, 1)]
+    m.quad(pts, "M_NS_IronCard", uvs)
+    m.quad(pts[::-1], "M_NS_IronCard", uvs[::-1])
+
+
 def iron_rail(m, x0, x1, d, z0, height=1.0, n=None):
+    if STYLE == "beyoglu":
+        return iron_card(m, x0, x1, d, z0, height)
     """Wrought-iron rail: rails, balusters and a scroll panel per metre (prisms, M_Metal_Painted)."""
     t = 0.035
     tbox(m, x0, x1, d - t, d, z0 + height - t, z0 + height, mat="M_Metal_Painted")
@@ -216,7 +279,11 @@ def piece_window(m, x, z, rng, w=BAY_W, h=FLOOR_H, ornate=True):
     if LOD == 0:
         tbox(m, (ox0 + ox1) / 2 - 0.03, (ox0 + ox1) / 2 + 0.03, -DEPTH["window_reveal"], -DEPTH["window_reveal"] + 0.05, oz0, oz1, mat="M_Frame")
     surround(m, ox0, ox1, oz0, oz1)
-    if ornate:
+    if STYLE == "beyoglu":
+        arch_hood(m, ox0, ox1, oz1)
+        if rng.random() < 0.35:
+            flower_box(m, ox0 - 0.05, ox1 + 0.05, DEPTH["surround"], oz0)
+    elif ornate:
         hood(m, ox0, ox1, oz1)
     if LOD == 0:   # carved apron under the sill
         tbox(m, ox0 + 0.05, ox1 - 0.05, 0, 0.05, oz0 - 0.55, oz0 - 0.12, front="ashlar")
@@ -231,7 +298,10 @@ def piece_balcony(m, x, z, rng, w=BAY_W, h=FLOOR_H, full_width=False):
     if LOD == 0:
         tbox(m, (ox0 + ox1) / 2 - 0.03, (ox0 + ox1) / 2 + 0.03, -DEPTH["window_reveal"], -DEPTH["window_reveal"] + 0.05, oz0, oz1, mat="M_Frame")
     surround(m, ox0, ox1, oz0, oz1, sill_extra=False)
-    hood(m, ox0, ox1, oz1)
+    if STYLE == "beyoglu":
+        arch_hood(m, ox0, ox1, oz1)
+    else:
+        hood(m, ox0, ox1, oz1)
     bx0, bx1 = (x + 0.05, x + w - 0.05) if full_width else (ox0 - 0.45, ox1 + 0.45)
     bd = DEPTH["balcony"]
     tbox(m, bx0, bx1, 0, bd, z - 0.06, z + 0.12, front="frame")
@@ -239,7 +309,11 @@ def piece_balcony(m, x, z, rng, w=BAY_W, h=FLOOR_H, full_width=False):
         # stone console under the slab, stepped taper
         tbox(m, cx - 0.1, cx + 0.1, 0, bd - 0.1, z - 0.3, z - 0.06, front="flute", vertical=True)
         tbox(m, cx - 0.08, cx + 0.08, 0, bd * 0.55, z - 0.6, z - 0.3, front="flute", vertical=True)
+        if STYLE == "beyoglu":   # third step and a scroll drop: carved bracket
+            tbox(m, cx - 0.06, cx + 0.06, 0, bd * 0.3, z - 0.85, z - 0.6, front="egg", vertical=True)
     iron_rail(m, bx0 + 0.04, bx1 - 0.04, bd - 0.02, z + 0.12)
+    if STYLE == "beyoglu" and rng.random() < 0.6:
+        flower_box(m, bx0 + 0.08, bx0 + 0.9, bd - 0.3, z + 0.12)
     for xs in ((bx0 + 0.04, bx1 - 0.04 - 0.035) if LOD == 0 else ()):
         tbox(m, xs, xs + 0.035, 0.05, bd - 0.02, z + 1.12 - 0.035, z + 1.12, mat="M_Metal_Painted", bottom=False)
 
@@ -361,7 +435,7 @@ def pilaster(m, x, z0, z1, w=0.42):
     tbox(m, x - w / 2 - 0.08, x + w / 2 + 0.08, 0, DEPTH["pilaster"] + 0.08, z1 - 0.15, z1, front="frame")
 
 
-def mansard(m, x0, x1, z, rng, bays):
+def mansard(m, x0, x1, z, rng, bays, depth=None):
     """Zinc mansard with one dormer per bay; slope steps back 1.1 m over 2.4 m."""
     back, hgt = 1.1, 2.4
     pts = [P(x0, 0, z), P(x1, 0, z), P(x1, -back, z + hgt), P(x0, -back, z + hgt)]
@@ -371,7 +445,8 @@ def mansard(m, x0, x1, z, rng, bays):
         if sgn < 0:
             tri = tri[::-1]
         m.quad(tri, "M_NS_Roof", [(0, 0), (1, 1), (1, 0)])
-    m.quad([P(x0, -back, z + hgt), P(x1, -back, z + hgt), P(x1, -back - 3, z + hgt), P(x0, -back - 3, z + hgt)],
+    rear = -(depth if depth else back + 3)
+    m.quad([P(x0, -back, z + hgt), P(x1, -back, z + hgt), P(x1, rear, z + hgt), P(x0, rear, z + hgt)],
            "M_NS_Roof", [(0, 0), (1, 0), (1, 1), (0, 1)])
     for b in range(bays):
         cx = x0 + (b + 0.5) * (x1 - x0) / bays
@@ -387,8 +462,9 @@ def mansard(m, x0, x1, z, rng, bays):
 
 # ---------------------------------------------------------------- block assembler
 
-def block(m, x0, bays, floors, seed=0, oriel_bay=None, balcony_floors=(1,), full_balcony_floor=None):
-    """One Nisantasi apartment block facade: boutique ground floor, `floors` upper floors, cornice, mansard."""
+def block(m, x0, bays, floors, seed=0, oriel_bay=None, balcony_floors=(1,), full_balcony_floor=None, depth=None):
+    """One Nisantasi apartment block: boutique ground floor, `floors` upper floors, cornice, mansard.
+    depth=None: facade with 8 m return walls (kit review). depth=metres: closed mass (sides, back, flat roof) for the game."""
     rng = random.Random(seed)
     w = bays * BAY_W
     z = 0.0
@@ -413,7 +489,17 @@ def block(m, x0, bays, floors, seed=0, oriel_bay=None, balcony_floors=(1,), full
     for px in (x0 + 0.21, x0 + w - 0.21):
         pilaster(m, px, GROUND_H, z)
     cornice(m, x0, x0 + w, z)
-    mansard(m, x0, x0 + w, z + 0.64, rng, bays)
+    mansard(m, x0, x0 + w, z + 0.64, rng, bays, depth)
+    if depth:
+        zc, H, back = z + 0.64, z + 0.64 + 2.4, 1.1
+        for xe, flip in ((x0, False), (x0 + w, True)):
+            pts = [P(xe, -depth, 0), P(xe, 0, 0), P(xe, 0, zc), P(xe, -back, H), P(xe, -depth, H)]
+            if flip:
+                pts = pts[::-1]
+            m.quad(pts, "M_NS_Wall", [(-p[1] / WALL_TILE, p[2] / WALL_TILE) for p in pts])
+        pts = [P(x0 + w, -depth, 0), P(x0, -depth, 0), P(x0, -depth, H), P(x0 + w, -depth, H)]
+        m.quad(pts, "M_NS_Wall", [(-p[0] / WALL_TILE, p[2] / WALL_TILE) for p in pts])
+        return H
     # parapet return walls so the block reads as a solid from an angle
     for xe, flip in ((x0, False), (x0 + w, True)):
         pts = [P(xe, -8, 0), P(xe, 0, 0), P(xe, 0, z), P(xe, -8, z)]

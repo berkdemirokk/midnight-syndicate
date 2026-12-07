@@ -1,0 +1,81 @@
+{
+ "variants": {
+  "ns_by_a": {
+   "width": 15.0,
+   "depth": 15.0,
+   "height": 24.64,
+   "tint": "cream",
+   "upper_floors": 5,
+   "lod0_tris": 7988,
+   "lod1_tris": 2210,
+   "lod1_ratio": 0.277,
+   "impostor": {
+    "emission_peak": 1.28,
+    "tris": 10
+   },
+   "surfaces_lod0": 10
+  },
+  "ns_by_b": {
+   "width": 12.0,
+   "depth": 14.0,
+   "height": 28.04,
+   "tint": "rose",
+   "upper_floors": 6,
+   "lod0_tris": 6938,
+   "lod1_tris": 2018,
+   "lod1_ratio": 0.291,
+   "impostor": {
+    "emission_peak": 1.07,
+    "tris": 10
+   },
+   "surfaces_lod0": 10
+  },
+  "ns_by_c": {
+   "width": 15.0,
+   "depth": 15.0,
+   "height": 24.64,
+   "tint": "ochre",
+   "upper_floors": 5,
+   "lod0_tris": 8632,
+   "lod1_tris": 2246,
+   "lod1_ratio": 0.26,
+   "impostor": {
+    "emission_peak": 1.22,
+    "tris": 10
+   },
+   "surfaces_lod0": 10
+  },
+  "ns_by_d": {
+   "width": 12.0,
+   "depth": 14.0,
+   "height": 24.64,
+   "tint": "grey",
+   "upper_floors": 5,
+   "lod0_tris": 5862,
+   "lod1_tris": 1726,
+   "lod1_ratio": 0.294,
+   "impostor": {
+    "emission_peak": 1.11,
+    "tris": 10
+   },
+   "surfaces_lod0": 10
+  },
+  "ns_by_e": {
+   "width": 12.0,
+   "depth": 14.0,
+   "height": 28.04,
+   "tint": "dark",
+   "upper_floors": 6,
+   "lod0_tris": 7814,
+   "lod1_tris": 2038,
+   "lod1_ratio": 0.261,
+   "impostor": {
+    "emission_peak": 1.14,
+    "tris": 10
+   },
+   "surfaces_lod0": 10
+  }
+ },
+ "lod0_max_tris": 9500,
+ "style": "beyoglu"
+}
