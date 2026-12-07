@@ -285,7 +285,7 @@ SMOOTH_PASSES = 3  # relaxation passes over the paint normals
 SMOOTH_NEIGHBOUR = 0.5  # weight of each neighbouring corner normal against the corner's own (1.0)
 
 
-def smooth_paint(verts, faces, minor_share=0.0, unify_deg=0.0):
+def smooth_paint(verts, faces, minor_share=0.0, unify_deg=0.0, passes=SMOOTH_PASSES):
     """LOD0 only: area-weighted vertex normals for the M_Paint faces of one bucket. Neighbours across an edge
     sharper than 40 degrees (panel gaps) do not blend. Vertices are welded by position: a source that splits vertices
     at UV or material seams would otherwise give each copy its own normal, and the clearcoat mirrors that jitter as dark
@@ -323,7 +323,7 @@ def smooth_paint(verts, faces, minor_share=0.0, unify_deg=0.0):
         ks = [key(vi) for vi in faces[fi][0]]
         for i, k in enumerate(ks):
             nbr.setdefault(k, set()).update((ks[i - 1], ks[(i + 1) % len(ks)]))
-    for _ in range(SMOOTH_PASSES):
+    for _ in range(passes):
         at = {}
         for fi, corners in out.items():
             for vi, n in zip(faces[fi][0], corners):
@@ -859,7 +859,7 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
         loop_normals, loop_cols = [], []
         # paint_minor_share (config): face-weighted normals at crease slivers, see weight_minor_corners
         paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0),
-                                   cfg.get("paint_unify_deg", 0.0)) if level == 0 else {}
+                                   cfg.get("paint_unify_deg", 0.0), cfg.get("paint_passes", SMOOTH_PASSES)) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None
