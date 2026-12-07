@@ -101,6 +101,14 @@ Branch claude/city-quality-09fa64. Round 1 is commit a13fad45: damp road reflect
   partly (darker brick and streaks, flaking patches only on g3/peel blocks).
 - NOT RUN: phone-profile Low, lap-wide benchmark, sunset, iPhone. The 14 package GLBs (1.5k tris) were not shipped:
   weaker than the bld_* LOD0; only the method (window/shutter depth) was reused.
+## Session 2026-12-07 (later): Taksim pilot P3 crowd + P4 vista (concept parity plan)
+- Merged day/premium-push (747c1962); Taksim kit conflicts resolved to the premium-push builds of bld_tk_a1..c2, Taksim bld_tk_a4..a6 kept.
+- P3 crowd: game/world/istanbul_taksim/taksim_crowd.gd + taksim_crowd.gdshader. The eight rigged vinish.dev people already in the project (CC BY 4.0, credited) rendered in Blender 5.3 to a 2048 x 2048 atlas, 8 angles x (6 walk + 2 idle) frames (build_crowd_cards.py, pack_crowd_atlas.py). Cylindrical billboard cards, walkers slide along the sidewalk with stride-synced frames and dither out at the loop ends. 2775 people High / 1820 Low in 26 MultiMesh chunks (range 150 m High, 75 m Low), no shadows. Every person and both walk ends stay >= 0.6 m outside the road (test_taksim_crowd: min gap 0.62 m).
+- P4 vista: build_vista.py (original round stone tower 66 m, square clock tower 53 m, about 1.9k tris each), apply_vista.py places them as skyline props where a footprint ray-march shows they clear the roofs: clock tower closes the outbound run (s 240-780), the round tower closes the return run (s 1440-1800).
+- Evidence: evidence/district_quality_20261207/before_after/taksim_p3p4/ (concept | before 747c1962 | after, day/night x High desktop + Low --phone-profile, chase + 4 cameras), sidecars all lighting_valid true, RTX 5060 Ti. Chase single frame: Low night 182/185373 -> 186/186289 draws/prims, High night 290/292836 -> 286/303042. Lap peak, GPU ms and iPhone: NOT RUN.
+- Tests: taksim_crowd 2/0, taksim_square 4/0, district_taksim 2/0, istanbul_kit_families 5/0, city_catalog 6/0, mobile_readiness 15/0.
+- Open: at night the landmarks read only as dim silhouettes (needs floodlighting, P2 lane); crowd uses one clothing set per model (8 looks).
+
 ## Session 2026-12-07: Taksim district pilot (branch claude/district-taksim-7963cb)
 - 160f6ef4: Taksim LOD1 window depth (heads/sills), stocked shop rooms, three own blocks bld_tk_a4/a5/a6 replace the Yildirim apartman (73 instances). LOD0 4718..9437 tris, LOD1/LOD0 <= 0.30.
 - 4433cbd0 + 61b5f187: 24 festoon light strings across Cumhuriyet Caddesi (Low-visible), Taksim-only facade palette (sage, rose, ochre, white stone, graphite), red heritage tram on the square.

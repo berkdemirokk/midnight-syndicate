@@ -1,0 +1,995 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_yd_blocks.py",
+ "seed": 20261207,
+ "kit": "yildirim_blocks",
+ "source": "assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py",
+ "materials_file": "materials.json",
+ "buildings": [
+  {
+   "id": "bld_yd_a1",
+   "type": "bld_yd",
+   "variant": "a1",
+   "file": "../kit/bld_yd_a1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 5,
+   "width": 11.64,
+   "depth": 15.35,
+   "height": 18.74,
+   "tris": {
+    "LOD0": 5856,
+    "LOD1": 1298,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_YdStone",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_a1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_a1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.225,
+      4.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A1 five storeys cream stone render, open balconies with pots and a rug, bakkal",
+   "collider": {
+    "name": "bld_yd_a1-colonly",
+    "type": "box",
+    "size": [
+     11.64,
+     18.74,
+     15.35
+    ],
+    "center": [
+     0.0,
+     9.37,
+     -6.445
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_a2",
+   "type": "bld_yd",
+   "variant": "a2",
+   "file": "../kit/bld_yd_a2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 6,
+   "width": 12.24,
+   "depth": 14.35,
+   "height": 21.94,
+   "tris": {
+    "LOD0": 8404,
+    "LOD1": 1438,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Awning_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Ochre",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_a2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_a2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      5.525,
+      4.7,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A2 six storeys ochre, stacked cumba in the centre bay, open balconies, firin",
+   "collider": {
+    "name": "bld_yd_a2-colonly",
+    "type": "box",
+    "size": [
+     12.24,
+     21.94,
+     14.35
+    ],
+    "center": [
+     0.0,
+     10.97,
+     -5.945
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_b1",
+   "type": "bld_yd",
+   "variant": "b1",
+   "file": "../kit/bld_yd_b1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 6,
+   "width": 10.64,
+   "depth": 15.35,
+   "height": 21.4,
+   "tris": {
+    "LOD0": 5776,
+    "LOD1": 1300,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningBlue",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_YdOxblood",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_b1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_b1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -2.775,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -4.725,
+      4.4,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B1 six storeys oxblood render, cumba bays and open balconies, kahvehane",
+   "collider": {
+    "name": "bld_yd_b1-colonly",
+    "type": "box",
+    "size": [
+     10.64,
+     21.4,
+     15.35
+    ],
+    "center": [
+     0.0,
+     10.7,
+     -6.445
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_b2",
+   "type": "bld_yd",
+   "variant": "b2",
+   "file": "../kit/bld_yd_b2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 5,
+   "width": 13.04,
+   "depth": 16.35,
+   "height": 18.84,
+   "tris": {
+    "LOD0": 6908,
+    "LOD1": 1556,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningOchre",
+    "M_Apt_Dish",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Sage",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Grey"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_b2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_b2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.925,
+      4.6,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B2 five storeys sage, four bays, oto yedek parca",
+   "collider": {
+    "name": "bld_yd_b2-colonly",
+    "type": "box",
+    "size": [
+     13.04,
+     18.84,
+     16.35
+    ],
+    "center": [
+     0.0,
+     9.42,
+     -6.945
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_c1",
+   "type": "bld_yd",
+   "variant": "c1",
+   "file": "../kit/bld_yd_c1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 4,
+   "width": 12.8,
+   "depth": 14.77,
+   "height": 18.392,
+   "tris": {
+    "LOD0": 3572,
+    "LOD1": 744,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AwningGreen",
+    "M_Brick_Painted",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_YdStone",
+    "M_Roof_Bitumen",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_c1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_c1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      5.725,
+      4.3,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "C1 four storeys old block, cumba bays, tiled hip roof over a cornice, bakkal",
+   "collider": {
+    "name": "bld_yd_c1-colonly",
+    "type": "box",
+    "size": [
+     12.8,
+     18.392,
+     14.77
+    ],
+    "center": [
+     -0.0,
+     9.1961,
+     -6.155
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_c2",
+   "type": "bld_yd",
+   "variant": "c2",
+   "file": "../kit/bld_yd_c2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 4,
+   "width": 11.4,
+   "depth": 14.27,
+   "height": 18.281,
+   "tris": {
+    "LOD0": 3496,
+    "LOD1": 752,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Awning_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Pink",
+    "M_Roof_Bitumen",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_c2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_c2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -5.025,
+      4.3,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "C2 four storeys pink, cumba on the left bay, tiled hip roof, firin",
+   "collider": {
+    "name": "bld_yd_c2-colonly",
+    "type": "box",
+    "size": [
+     11.4,
+     18.281,
+     14.27
+    ],
+    "center": [
+     -0.0,
+     9.1405,
+     -5.905
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_d1",
+   "type": "bld_yd",
+   "variant": "d1",
+   "file": "../kit/bld_yd_d1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 7,
+   "width": 9.84,
+   "depth": 16.35,
+   "height": 24.74,
+   "tris": {
+    "LOD0": 10678,
+    "LOD1": 1498,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AwningOchre",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Corrugated",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Grey",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Grey"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_d1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_d1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -1.025,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      4.325,
+      4.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "D1 seven storeys grey renewal block, open balconies all the way up, oto yedek parca",
+   "collider": {
+    "name": "bld_yd_d1-colonly",
+    "type": "box",
+    "size": [
+     9.84,
+     24.74,
+     16.35
+    ],
+    "center": [
+     0.0,
+     12.37,
+     -6.945
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_d2",
+   "type": "bld_yd",
+   "variant": "d2",
+   "file": "../kit/bld_yd_d2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 7,
+   "width": 11.04,
+   "depth": 15.35,
+   "height": 24.74,
+   "tris": {
+    "LOD0": 7460,
+    "LOD1": 2014,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningBlue",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_TankDark",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_YdOxblood",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_d2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_d2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -2.875,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      2.875,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -4.925,
+      4.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "D2 seven storeys oxblood, central cumba stack and glass balconies, two shops",
+   "collider": {
+    "name": "bld_yd_d2-colonly",
+    "type": "box",
+    "size": [
+     11.04,
+     24.74,
+     15.35
+    ],
+    "center": [
+     0.0,
+     12.37,
+     -6.445
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_e1",
+   "type": "bld_yd",
+   "variant": "e1",
+   "file": "../kit/bld_yd_e1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 6,
+   "width": 13.64,
+   "depth": 15.35,
+   "height": 22.04,
+   "tris": {
+    "LOD0": 9422,
+    "LOD1": 2102,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Awning_Teal",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Terra",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_e1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_e1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.525,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.525,
+      3.62,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -6.225,
+      4.8,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "E1 six storeys terracotta corner-type block, mixed balconies, wide bakkal",
+   "collider": {
+    "name": "bld_yd_e1-colonly",
+    "type": "box",
+    "size": [
+     13.64,
+     22.04,
+     15.35
+    ],
+    "center": [
+     0.0,
+     11.02,
+     -6.445
+    ]
+   }
+  },
+  {
+   "id": "bld_yd_e2",
+   "type": "bld_yd",
+   "variant": "e2",
+   "file": "../kit/bld_yd_e2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "yildirim",
+    "apartman",
+    "residential",
+    "shops",
+    "balcony",
+    "cumba",
+    "trim_sheet"
+   ],
+   "storeys": 6,
+   "width": 15.04,
+   "depth": 15.35,
+   "height": 22.74,
+   "tris": {
+    "LOD0": 7934,
+    "LOD1": 2284,
+    "LOD2": 34
+   },
+   "materials": [
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Sage",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_YdLeaf",
+    "M_YdPot",
+    "M_YdRug",
+    "M_YdTrim_Cream"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_yd_e2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_yd_e2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_shato",
+     "position": [
+      1.025,
+      3.09,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -6.925,
+      5.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "E2 six storeys sage, double-height shop for the SHATO sign",
+   "collider": {
+    "name": "bld_yd_e2-colonly",
+    "type": "box",
+    "size": [
+     15.04,
+     22.74,
+     15.35
+    ],
+    "center": [
+     0.0,
+     11.37,
+     -6.445
+    ]
+   }
+  }
+ ],
+ "items": []
+}

@@ -171,7 +171,8 @@ func _build() -> void:
 	_auto_accel.toggled.connect(_on_auto_accel)
 	_haptics.toggled.connect(_on_haptics)
 	_diff_opt.item_selected.connect(_on_difficulty)
-	_perf_card.toggled.connect(_on_perf_card)
+	if _perf_card != null:
+		_perf_card.toggled.connect(_on_perf_card)
 	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
 	_lang_opt.item_selected.connect(_on_language)
@@ -189,7 +190,8 @@ func _build_graphics(p: VBoxContainer) -> void:
 	for fps: int in Settings.FPS_CAPS:
 		_fps_opt.add_item("%d FPS" % fps)
 	_row(p, "settings.fps_cap", _fps_opt)
-	_perf_card = _toggle(p, "settings.show_perf")
+	if Settings.perf_card_allowed():  # device-test and debug builds only; the store build has no row
+		_perf_card = _toggle(p, "settings.show_perf")
 
 
 func _build_controls(p: VBoxContainer) -> void:
@@ -388,7 +390,8 @@ func _sync_from_settings() -> void:
 	_auto_accel.set_pressed_no_signal(Settings.auto_accelerate)
 	_haptics.set_pressed_no_signal(Settings.haptics)
 	_diff_opt.select(maxi(Settings.DIFFICULTY_IDS.find(Settings.difficulty), 0))
-	_perf_card.set_pressed_no_signal(Settings.perf_card)
+	if _perf_card != null:
+		_perf_card.set_pressed_no_signal(Settings.perf_card)
 	_shake.set_value_no_signal(Settings.camera_shake)
 	_shake_val.text = _percent(Settings.camera_shake)
 	_motion_opt.select(maxi(Settings.REDUCED_MOTION_LEVELS.find(Settings.reduced_motion), 0))

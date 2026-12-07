@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3dedr8bfcj53"
-path="res://.godot/imported/kiosk.png-28e32c1a5f8b4dd6f00efc2209a85699.ctex"
+path.s3tc="res://.godot/imported/kiosk.png-28e32c1a5f8b4dd6f00efc2209a85699.s3tc.ctex"
+path.etc2="res://.godot/imported/kiosk.png-28e32c1a5f8b4dd6f00efc2209a85699.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/interiors/kiosk.png"
-dest_files=["res://.godot/imported/kiosk.png-28e32c1a5f8b4dd6f00efc2209a85699.ctex"]
+dest_files=["res://.godot/imported/kiosk.png-28e32c1a5f8b4dd6f00efc2209a85699.s3tc.ctex", "res://.godot/imported/kiosk.png-28e32c1a5f8b4dd6f00efc2209a85699.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
