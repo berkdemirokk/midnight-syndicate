@@ -236,6 +236,8 @@ func _apply_profile(vp: Viewport, showroom: bool) -> void:
 	vp.screen_space_aa = p.screen_space_aa
 	vp.scaling_3d_scale = _viewport_scale(showroom)
 	vp.anisotropic_filtering_level = p.anisotropy
+	if vp is Window:  # the root window only: sub-viewports keep their own atlas (the mirror turns its off)
+		vp.positional_shadow_atlas_size = p.positional_shadow_atlas_size()
 
 
 ## True when a showroom gets the sharp profile: desktop, Medium or High. Low is the player's "weak machine" choice and

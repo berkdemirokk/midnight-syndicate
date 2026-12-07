@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqddxthmy0vgk"
-path="res://.godot/imported/second-empire-mansion_lod0_concrete_normal.jpg-2e59281f9567dd4267b29305e8fa93ea.ctex"
+path.s3tc="res://.godot/imported/second-empire-mansion_lod0_concrete_normal.jpg-2e59281f9567dd4267b29305e8fa93ea.s3tc.ctex"
+path.etc2="res://.godot/imported/second-empire-mansion_lod0_concrete_normal.jpg-2e59281f9567dd4267b29305e8fa93ea.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b9cc5b95a731fb7f6d9fb0ee0eb48955"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/second-empire-mansion_lod0_concrete_normal.jpg"
-dest_files=["res://.godot/imported/second-empire-mansion_lod0_concrete_normal.jpg-2e59281f9567dd4267b29305e8fa93ea.ctex"]
+dest_files=["res://.godot/imported/second-empire-mansion_lod0_concrete_normal.jpg-2e59281f9567dd4267b29305e8fa93ea.s3tc.ctex", "res://.godot/imported/second-empire-mansion_lod0_concrete_normal.jpg-2e59281f9567dd4267b29305e8fa93ea.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

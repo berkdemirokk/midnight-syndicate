@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ooy7js306o1r"
-path="res://.godot/imported/noctra_azure_lod0_noctra_azure_plate_base.png-60c3d23d11606c42902040abb7483938.ctex"
+path.bptc="res://.godot/imported/noctra_azure_lod0_noctra_azure_plate_base.png-60c3d23d11606c42902040abb7483938.bptc.ctex"
+path.astc="res://.godot/imported/noctra_azure_lod0_noctra_azure_plate_base.png-60c3d23d11606c42902040abb7483938.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "63ebc49d40ebf15ef4f2f24533fe7b33"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/noctra_azure/noctra_azure_lod0_noctra_azure_plate_base.png"
-dest_files=["res://.godot/imported/noctra_azure_lod0_noctra_azure_plate_base.png-60c3d23d11606c42902040abb7483938.ctex"]
+dest_files=["res://.godot/imported/noctra_azure_lod0_noctra_azure_plate_base.png-60c3d23d11606c42902040abb7483938.bptc.ctex", "res://.godot/imported/noctra_azure_lod0_noctra_azure_plate_base.png-60c3d23d11606c42902040abb7483938.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -578,11 +578,41 @@ def front_intakes():
             openings.append(lambda u, v, sy=sy: Vector((
                 -3.0, sy * (0.26 + 0.30 * u),
                 (0.392 - 0.020 * u) + ((0.487 + 0.012 * u) - (0.392 - 0.020 * u)) * v)))
+        # an opening, not a flat black box: near-black throat under a raised trim bezel (the lip throws a shadow line),
+        # crossed by four louvre blades that stand 9 mm proud and catch the light on their top faces
         for fn in openings:
-            conform_patch(bm, surf, inv, fn, ray, 10, 3, 0.0015, 0, rim=0.005, rim_proud=0.0004, rim_mat=1)
-            conform_patch(bm, surf, inv, lambda u, v, fn=fn: fn(0.03 + 0.94 * u, 0.47 + 0.06 * v),
-                          ray, 10, 1, 0.005, 2, rim=0.0, rim_proud=0.0015)
+            conform_patch(bm, surf, inv, fn, ray, 24, 6, 0.0015, 1, rim=0.007, rim_proud=0.0045, rim_mat=0)
+            for k in range(4):
+                v0 = 0.14 + 0.21 * k
+                conform_patch(bm, surf, inv, lambda u, v, fn=fn, v0=v0: fn(0.02 + 0.96 * u, v0 + 0.05 * v),
+                              ray, 24, 1, 0.009, 2, rim=0.0, rim_proud=0.0012)
     part_object("fs_front_intakes", ob("Plane"), ["fs_trim_black", "fs_gasket", "fs_carbon"], build, mirror=False)
+
+
+def mirrors():
+    """The source mirror pod sat on an 8-vertex stalk that Subsurf shrank to a pea, so the pod floated over the door
+    (reviewer, white_front34 2026-12-07). The stalk cage grows into a real arm that roots in the door top, and the pod
+    gets its glass."""
+    stalk = ob("Plane.039")
+    cx = sum((v.co.x for v in stalk.data.vertices), 0.0) / len(stalk.data.vertices)
+    cy = sum((v.co.y for v in stalk.data.vertices), 0.0) / len(stalk.data.vertices)
+    mw = stalk.matrix_world
+    inv = mw.inverted()
+    for v in stalk.data.vertices:
+        w = mw @ v.co
+        c = mw @ Vector((cx, cy, v.co.z))
+        w.x = c.x + (w.x - c.x) * 1.5
+        w.y = c.y + (w.y - c.y) * 1.8 - 0.012
+        if w.z < 0.875:
+            w.z = 0.830   # root sinks into the door top
+        v.co = inv @ w
+    stalk.data.update()
+
+    def glass(bm, surf, inv):
+        if conform_patch(bm, surf, inv, lambda u, v: Vector((1.0, -0.905 + 0.065 * u, 0.885 + 0.045 * v)),
+                         Vector((-1, 0, 0)), 6, 3, 0.0012, 0) is None:
+            raise RuntimeError("mirror glass missed the pod")
+    part_object("fs_mirror_glass", ob("Plane.040"), ["fs_chrome"], glass)
 
 
 def chevron(bm, surf, inv, centre_fn, ray, w=0.08, h=0.030, stroke=0.010):
@@ -661,6 +691,152 @@ def interior():
     add_mirror(o)
 
 
+PAINT_MATS = ("CarBody", "fs_paint")
+GAP_WIDE = 0.008  # a fold farther than this from the next panel's paint skin is a visible edge (hem), not a gap
+
+
+def skin_bvh(objs):
+    """BVH of the painted outer skin of the given objects' evaluated meshes (flange and trim faces left out)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    verts, polys = [], []
+    for o in objs:
+        e = o.evaluated_get(dg)
+        me = e.to_mesh()
+        paint = {i for i, m in enumerate(me.materials) if m and m.name in PAINT_MATS}
+        base = len(verts)
+        verts += [o.matrix_world @ v.co for v in me.vertices]
+        polys += [[base + i for i in p.vertices] for p in me.polygons if p.material_index in paint]
+        e.to_mesh_clear()
+    return BVHTree.FromPolygons(verts, polys) if polys else None
+
+
+def panel_edges():
+    """Paint ends at a crisp fold. The source rolls every panel edge through 90 degrees into an inward flange (a 3 cm
+    weighted bevel under Subsurf), so the clearcoat met a ring of one-sided, fast-turning normals at every gap: all of
+    the worst 1% paint noise sat on those rings (p99 15.3, interior only 2.8). The flange strip (the cage faces on a
+    panel's open border, the mirror seam excepted) takes the gasket material, the dark gap seen between panels, and
+    the fold edge trades its bevel for a full crease.
+
+    A flange is only a gap where the next panel's paint comes within GAP_WIDE of the fold. The source hid wide and
+    stepped joins (the door standing proud of the front fender, the fender's lower rear edge) behind its white rolled
+    flanges; there a black flange read as a torn wedge (reviewer, white_front34 2026-12-07), so it stays paint: the
+    panel's visible edge thickness, a hem."""
+    shells = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "SUBSURF" for m in o.modifiers)]
+    plan = {}
+    for o in shells:  # pass 1: every flange to gasket, every fold creased, so the skins below end where they will
+        slots = {i for i, m in enumerate(o.data.materials) if m and m.name in PAINT_MATS}
+        if not slots:
+            continue
+        mirror_axes = [a for m in o.modifiers if m.type == "MIRROR" for a in range(3) if m.use_axis[a]]
+        if o.data.materials.find("fs_gasket") < 0:
+            o.data.materials.append(mat("fs_gasket"))
+        g = o.data.materials.find("fs_gasket")
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bw = bm.edges.layers.float.get("bevel_weight_edge")
+        cr = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
+        on_mirror = lambda e: any(all(abs(v.co[a]) < 1e-4 for v in e.verts) for a in mirror_axes)
+        border = [e for e in bm.edges if e.is_boundary and not on_mirror(e)]
+        border_verts = {v for e in border for v in e.verts}
+        edge_faces = {f for e in border for f in e.link_faces if f.material_index in slots}
+        # fold: an edge off the border between an edge face and a face further in. A strip panel with no face further
+        # in (a sill, a trim band) has no fold and stays paint.
+        fold_edges = [e for e in bm.edges
+                      if len(e.link_faces) == 2 and sum(f in edge_faces for f in e.link_faces) == 1
+                      and all(f.material_index in slots for f in e.link_faces)
+                      and not any(v in border_verts for v in e.verts)]
+        flange = {f for e in fold_edges for f in e.link_faces if f in edge_faces}
+        plan[o.name] = ([(e.verts[0].index, e.verts[1].index) for e in fold_edges],
+                        {f.index: f.material_index for f in flange}, g)
+        for f in flange:
+            f.material_index = g
+        for e in fold_edges:
+            if bw:
+                e[bw] = 0.0
+            e[cr] = 1.0
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+    for o in shells:  # pass 2: wide joins get their paint back, then the support loops go in
+        if o.name not in plan:
+            continue
+        folds, paint_of, g = plan[o.name]
+        skin = skin_bvh([x for x in shells if x is not o])
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+        fold_edges = [bm.edges.get((bm.verts[a], bm.verts[b])) for a, b in folds]
+        flange = {bm.faces[i] for i in paint_of}
+        mw = o.matrix_world
+        # The panels' folds touch at the cage vertices, but each crease is a B-spline of its own cage polyline, so
+        # between vertices (and round cut corners) the two skins part. Measure where the skin really ends: along this
+        # panel's evaluated paint/gasket boundary, each point charged to its nearest cage fold.
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = o.evaluated_get(dg)
+        me = ev.to_mesh()
+        pm = {i for i, m in enumerate(me.materials) if m and m.name in PAINT_MATS}
+        face_paint = [p.material_index in pm for p in me.polygons]
+        edge_faces = {}
+        for p in me.polygons:
+            for k in p.edge_keys:
+                edge_faces.setdefault(k, []).append(face_paint[p.index])
+        rim = {i for k, fl in edge_faces.items() if len(fl) == 2 and fl[0] != fl[1] for i in k}
+        pts = [mw @ me.vertices[i].co for i in rim]
+        ev.to_mesh_clear()
+        segs = [(e, mw @ e.verts[0].co, mw @ e.verts[1].co) for e in fold_edges]
+        worst = {e: 0.0 for e in fold_edges}
+        for p in pts:
+            best, bd = None, 0.03
+            for e, a0, a1 in segs:
+                d = a1 - a0
+                t = min(max((p - a0).dot(d) / max(d.length_squared, 1e-12), 0.0), 1.0)
+                dd = (a0 + d * t - p).length
+                if dd < bd:
+                    best, bd = e, dd
+            if best is None or skin is None:
+                continue
+            dist = skin.find_nearest(p)[3]
+            worst[best] = max(worst[best], dist if dist is not None else 1.0)
+        wide = {e for e in fold_edges if skin is None or worst[e] > GAP_WIDE}
+        # a flange face is a hem only when every fold it hangs from is wide: a gap line runs on to its end
+        hem = {f for f in flange if all(e in wide for e in f.edges if e in fold_edges)}
+        for f in hem:
+            f.material_index = paint_of[f.index]
+        split, ngons = support_folds(bm, fold_edges, flange)
+        bm.to_mesh(o.data)
+        bm.free()
+        print("[panel_edges] %s: %d flange faces (%d hem), %d folds, %d radial edges split, %d n-gons"
+              % (o.name, len(flange), len(hem), len(fold_edges), split, ngons))
+
+
+SUPPORT_T = 0.3  # the support loop sits this far along each radial edge from the fold
+
+
+def support_folds(bm, fold_edges, flange):
+    """One edge loop parallel to every fold, on the panel side. The cage has a single coarse face between the fold and
+    the panel, so after one Subsurf level the last ring before the crease turned about 25 degrees and its one-sided
+    normals stayed the worst paint noise (p99 12.9). With the loop on the straight cage edge the surface runs flat into
+    the crease and the bend moves inside the panel, where it is smooth both ways. Returns (edges split, n-gons left)."""
+    fold_verts = {v for e in fold_edges for v in e.verts}
+    radial = [e for e in bm.edges
+              if sum(v in fold_verts for v in e.verts) == 1 and e.link_faces
+              and not any(x in flange for x in e.link_faces)]
+    new_verts = set()
+    for e in radial:
+        f = e.verts[0] if e.verts[0] in fold_verts else e.verts[1]
+        _e, v = bmesh.utils.edge_split(e, f, SUPPORT_T)
+        new_verts.add(v)
+    ngons = 0
+    for face in list({x for v in new_verts for x in v.link_faces}):
+        vs = [v for v in face.verts if v in new_verts]
+        if len(vs) == 2:
+            bmesh.ops.connect_verts(bm, verts=vs)
+        else:
+            ngons += 1
+    return len(radial), ngons
+
+
 def wheels():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     try:
@@ -676,7 +852,7 @@ def underbody():
 
 
 STEPS = [front_blade, ducktail, rear_lights, exhaust_and_diffuser, underbody,
-         side_intake, panels, engine_cover, hood_vents, front_intakes, badges, interior, wheels]
+         side_intake, panels, engine_cover, hood_vents, front_intakes, mirrors, badges, panel_edges, interior, wheels]
 
 for step in STEPS:
     step()

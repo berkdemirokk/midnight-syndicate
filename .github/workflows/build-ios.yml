@@ -161,6 +161,16 @@ jobs:
           grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
           grep -n 'plugins/InAppStore' game/export_presets.cfg
 
+      - name: Mark the build as a TestFlight build (perf card on by default)
+        # Settings.perf_card defaults on only with the "testflight" feature (game/ui/hud/perf_card.gd, plan Track F1).
+        # TestFlight builds are promoted to the App Store as they are: the store submission build must be made without
+        # this step (a separate tag pattern, owner decision before 1.0).
+        run: |
+          set -euo pipefail
+          perl -0pi -e 's/(\[preset\.1\]\n(?:(?!\[)[^\n]*\n)*?)custom_features=""/$1custom_features="testflight"/' game/export_presets.cfg
+          grep -q '^custom_features="testflight"' game/export_presets.cfg || { echo "::error::testflight feature not set on the iOS preset"; exit 1; }
+          grep -n 'custom_features' game/export_presets.cfg
+
       - name: Export the Xcode project from Godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}

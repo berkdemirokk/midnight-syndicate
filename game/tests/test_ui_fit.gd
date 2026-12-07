@@ -93,6 +93,8 @@ func test_phone_garage_pages_fit() -> void:
 				var views: Control = g.get_hud().find_child("Views", true, false)
 				var panel: Control = g.get_hud().find_child("Panel", true, false)
 				check(views.get_global_rect().end.x <= panel.get_global_rect().position.x, "garage %s phone %s %s: view labels run under the panel (%.0f > %.0f)" % [page, lang, size, views.get_global_rect().end.x, panel.get_global_rect().position.x])
+				var gear: Control = g.get_hud().find_child("SettingsPlate", true, false)
+				check(gear != null and gear.get_global_rect().end.x <= panel.get_global_rect().position.x, "garage %s phone %s %s: the settings gear runs under the panel" % [page, lang, size])
 			for view: String in ["front", "side", "rear34", "overview"]:  # the camera tabs are 88 px touch targets, not bare text
 				var vb: Button = g.get_hud().get_view_button(view)
 				check(vb.size.x >= float(MSTheme.px(88)) - 1.0 and vb.size.y >= float(MSTheme.px(88)) - 1.0, "garage phone %s %s: camera tab %s is %s, under the 88 px target" % [lang, size, view, vb.size])

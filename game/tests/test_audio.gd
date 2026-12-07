@@ -323,6 +323,25 @@ func test_music_release_drops_streams_before_quit() -> void:
 	m.stop(0.0)
 
 
+func test_interruption_mutes_master_until_resume() -> void:
+	var m := MusicPlayer.get_instance()
+	var was: bool = m.mute_on_interrupt
+	m.mute_on_interrupt = true  # the mobile path; desktop builds leave it off
+	m._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(AudioServer.is_bus_mute(0), "Master not muted when the app is paused (phone call)")
+	m._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not AudioServer.is_bus_mute(0), "Master still muted after resume")
+	m._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(AudioServer.is_bus_mute(0), "Master not muted on focus out (Control Centre, call banner)")
+	m._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not AudioServer.is_bus_mute(0), "Master still muted after focus in")
+	m.mute_on_interrupt = false
+	m._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(not AudioServer.is_bus_mute(0), "desktop focus loss must not mute")
+	m.mute_on_interrupt = was
+	AudioServer.set_bus_mute(0, false)
+
+
 func test_ui_sounds_do_not_error() -> void:
 	var u := UiSounds.get_instance()
 	check(u != null, "no ui sounds node")

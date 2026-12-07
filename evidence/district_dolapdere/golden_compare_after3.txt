@@ -1,0 +1,55 @@
+[GOLDEN] dolapdere_day: RANGE_BROKEN
+[GOLDEN]   road_near: luma_p90 0.8510 is above 0.6169
+[GOLDEN]   sky: luma_mean 0.4884 is above 0.4773
+[GOLDEN]   sky: luma_p90 0.5451 is above 0.5306
+[GOLDEN] dolapdere_day_spot_0: RANGE_BROKEN
+[GOLDEN]   road_near: luma_mean 0.2191 is above 0.1767
+[GOLDEN]   road_near: luma_p10 0.0627 is above 0.0539
+[GOLDEN]   sky: luma_mean 0.7740 is above 0.5614
+[GOLDEN]   sky: luma_p90 0.9412 is above 0.6561
+[GOLDEN]   city: luma_mean 0.7146 is above 0.6315
+[GOLDEN]   city: luma_p10 0.1529 is above 0.1520
+[GOLDEN]   city: luma_p90 0.8784 is above 0.7737
+[GOLDEN] dolapdere_day_spot_1: RANGE_BROKEN
+[GOLDEN]   sky: luma_mean 0.9097 is above 0.6825
+[GOLDEN]   sky: luma_p10 0.8941 is above 0.6618
+[GOLDEN]   sky: luma_p90 0.9255 is above 0.7110
+[GOLDEN]   city: luma_p90 0.6863 is below 0.6969
+[GOLDEN] dolapdere_day_spot_2: RANGE_BROKEN
+[GOLDEN]   road_near: luma_mean 0.1135 is above 0.0981
+[GOLDEN]   road_near: luma_p90 0.2549 is above 0.2365
+[GOLDEN]   sky: luma_p90 0.5294 is below 0.6498
+[GOLDEN] dolapdere_night: RANGE_BROKEN
+[GOLDEN]   road_near: luma_p90 0.4549 is above 0.4404
+[GOLDEN] dolapdere_night_spot_0: RANGE_BROKEN
+[GOLDEN]   road_near: luma_mean 0.2002 is above 0.1672
+[GOLDEN]   road_near: luma_p90 0.4000 is above 0.2914
+[GOLDEN] dolapdere_night_spot_1: OK
+[GOLDEN] dolapdere_night_spot_2: OK
+[GOLDEN] dolapdere_day_low: RANGE_BROKEN
+[GOLDEN]   road_near: luma_mean 0.3719 is below 0.3954
+[GOLDEN]   road_near: luma_p90 0.7255 is below 0.8145
+[GOLDEN]   sky: luma_mean 0.4547 is above 0.4435
+[GOLDEN]   sky: luma_p90 0.5098 is above 0.4953
+[GOLDEN]   city: luma_mean 0.1458 is below 0.1612
+[GOLDEN]   city: luma_p90 0.3255 is below 0.3831
+[GOLDEN] dolapdere_day_low_spot_0: RANGE_BROKEN
+[GOLDEN]   sky: luma_mean 0.7386 is above 0.5376
+[GOLDEN]   sky: luma_p10 0.1020 is below 0.1775
+[GOLDEN]   sky: luma_p90 0.8902 is above 0.6051
+[GOLDEN]   city: luma_mean 0.6793 is above 0.6170
+[GOLDEN]   city: luma_p10 0.2667 is below 0.3735
+[GOLDEN]   city: luma_p90 0.8196 is above 0.7227
+[GOLDEN] dolapdere_day_low_spot_1: RANGE_BROKEN
+[GOLDEN]   sky: luma_mean 0.8566 is above 0.6251
+[GOLDEN]   sky: luma_p10 0.8392 is above 0.6069
+[GOLDEN]   sky: luma_p90 0.8745 is above 0.6522
+[GOLDEN] dolapdere_day_low_spot_2: RANGE_BROKEN
+[GOLDEN]   road_near: luma_p90 0.7020 is below 0.7478
+[GOLDEN]   sky: luma_p90 0.6196 is below 0.7282
+[GOLDEN] dolapdere_night_low: OK
+[GOLDEN] dolapdere_night_low_spot_0: OK
+[GOLDEN] dolapdere_night_low_spot_1: OK
+[GOLDEN] dolapdere_night_low_spot_2: OK
+[GOLDEN] 16 frames: 6 ok, 10 range broken, 0 candidate missing, 0 candidate unlit, 0 golden unavailable
+[GOLDEN] side-by-sides and golden_report.json are in C:/Users/berk/car race/.claude/worktrees/district-dolapdere-75ea05/evidence/tmp/gc_dd3. Metrics are tripwires: the picture decides. exit=1

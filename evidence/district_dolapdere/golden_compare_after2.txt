@@ -1,0 +1,30 @@
+[GOLDEN] dolapdere_day: RANGE_BROKEN
+[GOLDEN]   city: luma_p90 0.2118 is below 0.2263
+[GOLDEN] dolapdere_day_spot_0: RANGE_BROKEN
+[GOLDEN]   sky: luma_p10 0.0706 is below 0.0873
+[GOLDEN] dolapdere_day_spot_1: OK
+[GOLDEN] dolapdere_day_spot_2: OK
+[GOLDEN] dolapdere_night: OK
+[GOLDEN] dolapdere_night_spot_0: RANGE_BROKEN
+[GOLDEN]   road_near: luma_mean 0.1744 is above 0.1672
+[GOLDEN]   road_near: luma_p90 0.3725 is above 0.2914
+[GOLDEN] dolapdere_night_spot_1: OK
+[GOLDEN] dolapdere_night_spot_2: OK
+[GOLDEN] dolapdere_day_low: RANGE_BROKEN
+[GOLDEN]   road_near: luma_p90 0.6353 is below 0.8145
+[GOLDEN]   city: luma_mean 0.1504 is below 0.1612
+[GOLDEN]   city: luma_p90 0.3725 is below 0.3831
+[GOLDEN] dolapdere_day_low_spot_0: RANGE_BROKEN
+[GOLDEN]   sky: luma_p10 0.0745 is below 0.1775
+[GOLDEN]   city: luma_p10 0.3098 is below 0.3735
+[GOLDEN] dolapdere_day_low_spot_1: OK
+[GOLDEN] dolapdere_day_low_spot_2: OK
+[GOLDEN] dolapdere_night_low: RANGE_BROKEN
+[GOLDEN]   road_near: luma_mean 0.1963 is above 0.1552
+[GOLDEN]   road_near: luma_p90 0.5843 is above 0.3463
+[GOLDEN]   road_near: clipped 0.0664 is above 0.0441
+[GOLDEN] dolapdere_night_low_spot_0: OK
+[GOLDEN] dolapdere_night_low_spot_1: OK
+[GOLDEN] dolapdere_night_low_spot_2: OK
+[GOLDEN] 16 frames: 10 ok, 6 range broken, 0 candidate missing, 0 candidate unlit, 0 golden unavailable
+[GOLDEN] side-by-sides and golden_report.json are in C:/Users/berk/car race/.claude/worktrees/district-dolapdere-75ea05/evidence/tmp/gc_dd. Metrics are tripwires: the picture decides. exit=1

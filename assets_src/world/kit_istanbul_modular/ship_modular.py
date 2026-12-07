@@ -37,10 +37,27 @@ def ship_impostors():
     for name in sorted(os.listdir(os.path.join(OUT, "textures"))):
         if name.startswith("impostor_"):
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(BTEX, name))
+            ensure_vram_import(os.path.join(BTEX, name))
             reg(os.path.join(BTEX, name), "texture", "generated:python")
 
 
 SHARED = ("catalog.json", "materials.json", "report.json")
+
+
+def ensure_vram_import(png):
+    """A new impostor PNG gets the VRAM-compressed import of the shipped tk_a1 atlas of the same kind (mode 2, mipmaps,
+    size_limit 1024) before Godot first sees it: Godot's default is lossless, which fails test_memory_diet and
+    test_mobile_readiness. An existing .import is left alone (texture_diet.py owns those)."""
+    imp = png + ".import"
+    if os.path.exists(imp):
+        return
+    kind = "emissive" if png.endswith("_emissive.png") else "basecolor"
+    tpl = open(os.path.join(BTEX, "impostor_bld_tk_a1_%s.png.import" % kind), encoding="utf-8").read()
+    params = tpl[tpl.index("[params]"):]
+    res = "res://" + os.path.relpath(png, os.path.join(REPO, "game")).replace("\\", "/")
+    head = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="%s"\n\n' % res
+    with open(imp, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(head + params)
 
 
 def main():
@@ -62,6 +79,7 @@ def main():
             continue
         if name.startswith("impostor_"):   # one copy, where MaterialLibrary._impostor reads it (catalog impostor_textures points there)
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(BTEX, name))
+            ensure_vram_import(os.path.join(BTEX, name))
             reg(os.path.join(BTEX, name), "texture", "generated:python")   # painted by impostor_facade.py
         else:
             shutil.copy2(os.path.join(OUT, "textures", name), os.path.join(DST, "textures", name))

@@ -4,7 +4,7 @@ Status: DRAFT for owner approval. Replace the contact placeholder before publish
 
 ## English
 
-Street Empire is an arcade street racing game. It runs fully offline. It has no accounts and no ads, and it collects no data. Optional one-time purchases (paint colours and car reservations) are handled by Apple; the Restore purchases button on the Store screen brings them back on a new device.
+Street Empire is an arcade street racing game. It runs fully offline. It is free, with no accounts, no ads and no in-app purchases, and it collects no data.
 
 **Contact:** `TODO(owner): contact e-mail address`
 
@@ -31,7 +31,7 @@ The full privacy policy is at `TODO(owner): public privacy policy URL`.
 
 ## Türkçe
 
-Street Empire bir arcade sokak yarışı oyunudur. Çevrimdışı çalışır. Hesap ve reklam yoktur; hiçbir veri toplanmaz. İsteğe bağlı tek seferlik satın alımlar (boya renkleri ve araba ayırma) Apple tarafından yürütülür; mağazadaki Satın alımları geri yükle düğmesi yeni cihazda geri getirir.
+Street Empire bir arcade sokak yarışı oyunudur. Çevrimdışı çalışır. Ücretsizdir; hesap, reklam ve uygulama içi satın alma yoktur; hiçbir veri toplanmaz.
 
 **İletişim:** `TODO(owner): iletişim e-posta adresi`
 

@@ -14,6 +14,8 @@ func test_slope_maps_centred_and_varied() -> void:
 		check(img != null, "%s did not load" % p)
 		if img == null:
 			continue
+		if img.is_compressed():  # VRAM compressed since the F2 memory diet; get_pixel needs raw data
+			img.decompress()
 		check(img.get_width() == 512 and img.get_height() == 512, "%s is %dx%d, expected 512x512" % [p, img.get_width(), img.get_height()])
 		var sum: float = 0.0
 		var sum2: float = 0.0

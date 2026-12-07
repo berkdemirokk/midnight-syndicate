@@ -2,21 +2,21 @@
  "car_id": "kestrel_strike",
  "source": "assets_src/third_party/sketchfab_ccby/firestorm/firestorm-normalised.glb",
  "lod0": {
-  "tris": 72810,
+  "tris": 68730,
   "tris_by_node": {
-   "body": 32800,
+   "body": 24276,
    "brake_FL": 980,
    "brake_FR": 980,
    "brake_RL": 980,
    "brake_RR": 980,
    "col_body": 90,
-   "exhaust": 1444,
+   "exhaust": 1512,
    "glass": 2064,
-   "interior": 456,
+   "interior": 448,
    "lights_front": 236,
    "lights_rear": 384,
    "plate_rear": 2,
-   "trim": 11844,
+   "trim": 16228,
    "underbody": 2,
    "wheel_FL": 4892,
    "wheel_FR": 4892,
@@ -100,38 +100,38 @@
   "material_count": 12,
   "box": [
    [
-    -0.9758718013763428,
+    -0.975437581539154,
     -2.1120383739471436,
     0.0
    ],
    [
-    0.975871741771698,
-    2.0762903690338135,
-    1.2640466690063477
+    0.9754374623298645,
+    2.07779598236084,
+    1.2643728256225586
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24975,
+  "tris": 23572,
   "tris_by_node": {
-   "body": 10495,
+   "body": 7768,
    "brake_FL": 980,
    "brake_FR": 980,
    "brake_RL": 980,
    "brake_RR": 980,
    "col_body": 90,
-   "glass": 825,
-   "interior": 456,
+   "glass": 824,
+   "interior": 448,
    "lights_front": 118,
    "lights_rear": 192,
    "plate_rear": 2,
-   "trim": 3985,
-   "wheel_FL": 1223,
-   "wheel_FR": 1223,
-   "wheel_RL": 1223,
-   "wheel_RR": 1223
+   "trim": 5322,
+   "wheel_FL": 1222,
+   "wheel_FR": 1222,
+   "wheel_RL": 1222,
+   "wheel_RR": 1222
   },
   "slots_by_node": {
    "body": [
@@ -205,32 +205,32 @@
   "material_count": 12,
   "box": [
    [
-    -0.9760941863059998,
-    -2.112149953842163,
-    -0.002168983221054077
+    -0.9754796624183655,
+    -2.1120383739471436,
+    -4.9173831939697266e-05
    ],
    [
-    0.9760941863059998,
-    2.0762903690338135,
-    1.2640466690063477
+    0.9754796624183655,
+    2.0778350830078125,
+    1.2643728256225586
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3695,
+  "tris": 3359,
   "tris_by_node": {
-   "body": 1967,
+   "body": 1455,
    "col_body": 90,
    "glass": 206,
    "lights_front": 34,
    "lights_rear": 56,
-   "trim": 472,
+   "trim": 646,
    "wheel_FL": 218,
    "wheel_FR": 218,
-   "wheel_RL": 217,
-   "wheel_RR": 217
+   "wheel_RL": 218,
+   "wheel_RR": 218
   },
   "slots_by_node": {
    "body": [
@@ -276,14 +276,14 @@
   "material_count": 7,
   "box": [
    [
-    -0.9751453995704651,
+    -0.9760916233062744,
     -2.112416982650757,
-    -0.028647273778915405
+    -0.0019649863243103027
    ],
    [
-    0.9760651588439941,
-    2.0776286125183105,
-    1.2670782804489136
+    0.9708655476570129,
+    2.0799930095672607,
+    1.2603135108947754
    ]
   ],
   "stray_verts_moved": {},

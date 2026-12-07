@@ -17,11 +17,11 @@ const GATE_NOISE_P99_DEG: float = 9.0
 const CARS_FIXED: PackedStringArray = [
 	"bosfor_galata", "bosfor_kartal", "bosfor_lale", "bosfor_pera", "kestrel_apex", "noctra_azure",
 	"kestrel_revenant",  # 2026-12-07: rebuilt from the V12 Goblin shell (noise 18.2 -> 8.1, disagreement 12.4 -> 0.6)
+	"kestrel_strike",  # 2026-12-07: Firestorm redesign, crisp panel folds, welded paint (noise 26.0 -> 5.0)
 ]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [
 	"bosfor_yildirim", "arden_bruiser", "noctra_meridian", "noctra_sable",
-	"kestrel_strike",  # 2026-12-07: Firestorm redesign, noise 26.0 -> 15.3, disagreement 14.3 -> 6.7; noise still over 9
 ]
 
 

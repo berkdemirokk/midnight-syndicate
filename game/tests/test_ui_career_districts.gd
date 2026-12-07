@@ -162,3 +162,34 @@ func test_names_and_district_labels_localized() -> void:
 			var key: String = EventCatalog.name_key(EventCatalog.id_at(i))
 			check(I18n.t(key) != key, "event name %s %s" % [lang, key])
 	_end()
+
+
+## D1 #15: a row's info line shows the whole " · " parts that fit its width instead of ending in "…" on a phone.
+func test_row_info_shows_whole_parts_that_fit() -> void:
+	var font: Font = MSTheme.font("tracked")
+	var line: String = "RACE · NIGHT · 1 LAP · 3 RIVALS · FREE"
+	var two: float = font.get_string_size("RACE · NIGHT", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	check(EventSelect.fit_parts(line, font, 20, two + 2.0) == "RACE · NIGHT", "fit_parts keeps whole parts: '%s'" % EventSelect.fit_parts(line, font, 20, two + 2.0))
+	check(EventSelect.fit_parts(line, font, 20, 0.0) == line, "no width yet: the whole line")
+	check(EventSelect.fit_parts(line, font, 20, 1.0) == "RACE", "one part always stays")
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	_begin()
+	MSTheme.set_phone(true)
+	for lang: String in ["tr", "en"]:
+		Settings.set_language(lang)
+		var screen: EventSelect = (load(SELECT) as PackedScene).instantiate() as EventSelect
+		var sv: SubViewport = Fit.host(tree, screen, Fit.SIZES[1])
+		await frames(3)
+		var infos: Array[Label] = screen.get("_row_info")
+		var shown: int = 0
+		for l: Label in infos:
+			if not l.is_visible_in_tree() or l.text.is_empty() or l.text.contains(" · ") == false and l.text.length() > 40:
+				continue
+			shown += 1
+			var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			check(w <= l.size.x + 1.0, "%s: '%s' %.0f px in a %.0f px row" % [lang, l.text, w, l.size.x])
+		check(shown > 0, "%s: no visible career row info" % lang)
+		sv.queue_free()
+		await frames(1)
+	MSTheme.set_phone(false)
+	_end()

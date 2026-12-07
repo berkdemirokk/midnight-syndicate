@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce2og8x38pmtm"
-path="res://.godot/imported/bosfor_serce_lod0_bosfor_serce_plate_base.png-b9c7d2e0746006be9d5d3b685f08b4ee.ctex"
+path.bptc="res://.godot/imported/bosfor_serce_lod0_bosfor_serce_plate_base.png-b9c7d2e0746006be9d5d3b685f08b4ee.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_serce_lod0_bosfor_serce_plate_base.png-b9c7d2e0746006be9d5d3b685f08b4ee.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a5c4db6d531f73806723fa32eb8edcd6"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/bosfor_serce/bosfor_serce_lod0_bosfor_serce_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_serce_lod0_bosfor_serce_plate_base.png-b9c7d2e0746006be9d5d3b685f08b4ee.ctex"]
+dest_files=["res://.godot/imported/bosfor_serce_lod0_bosfor_serce_plate_base.png-b9c7d2e0746006be9d5d3b685f08b4ee.bptc.ctex", "res://.godot/imported/bosfor_serce_lod0_bosfor_serce_plate_base.png-b9c7d2e0746006be9d5d3b685f08b4ee.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

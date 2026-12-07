@@ -98,9 +98,9 @@ func _exit_tree() -> void:
 func set_step(s: int) -> void:
 	step = s
 	_lang_row.visible = step == STEP_LANGUAGE
-	# Step 2 draws the real touch pads over the upper and middle screen: the text moves to the free bottom band.
+	# Step 2 draws the real touch pads in the bottom third and the pause/camera buttons top centre: the text stays top
+	# left, as on step 1 (bottom-aligned text ran START into the steering pads' touch zones, D1 2026-12-07).
 	_logo.visible = step == STEP_LANGUAGE
-	_col.size_flags_vertical = Control.SIZE_SHRINK_END if step == STEP_CONTROLS else Control.SIZE_FILL
 	_col.add_theme_constant_override("separation", int(MSTheme.GRID_PX * (1.5 if step == STEP_CONTROLS else 3.0)))
 	if step == STEP_CONTROLS:
 		_show_touch_layout()

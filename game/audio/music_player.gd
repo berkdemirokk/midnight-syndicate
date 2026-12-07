@@ -58,10 +58,21 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false  # the window X quits through _notification below, after release()
 
 
+## Phone call, Control Centre, app switch (mobile): Master goes silent until the app is back in front, so no
+## sound plays over the call and nothing blasts on return. Desktop focus loss is left alone (the capture harness
+## runs off-screen without focus). Silent switch: the iOS session category stays at Godot's default Ambient,
+## which obeys the switch and lets the player's own music play alongside.
+var mute_on_interrupt: bool = OS.has_feature("mobile")
+
+
 ## Window close (X, Alt+F4) quits like the Quit button: music is released first, so no stream leaks at exit.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit_after_release()
+	elif mute_on_interrupt and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+		AudioServer.set_bus_mute(0, true)
+	elif mute_on_interrupt and (what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN):
+		AudioServer.set_bus_mute(0, false)
 
 
 ## quit_on_close = false lets a test run the release without ending the process.

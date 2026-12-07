@@ -37,6 +37,10 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	decor.name = "FacadeDecor"
 	world.add_child(decor)
 	decor.setup(track, rows, time_of_day_id, Settings.get_preset_id() == "low")
+	var props := GalataProps.new()  # lanterns, awnings and climbing vines on the same house list (galata_props.gd)
+	props.name = "StreetDressing"
+	world.add_child(props)
+	props.setup(rows, time_of_day_id, Settings.get_preset_id() == "low")
 	if Settings.get_preset_id() != "low":
 		var dressing := EventDressing.new()
 		dressing.name = "EventDressing"

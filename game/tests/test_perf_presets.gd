@@ -109,3 +109,19 @@ func test_mirror_environment_no_glow_linear_tonemap() -> void:
 		check(is_equal_approx(cam.environment.tonemap_exposure, 1.0), "mirror exposure 1.0")
 	check(world.environment.tonemap_mode == Environment.TONE_MAPPER_ACES, "main environment untouched")
 	await cleanup([host])
+
+
+## Track F3: Low has no floor mirror anywhere. The race mirror is High only (test_race_scene); the garage and the
+## main-menu stage build the "lite" studio on Low (and the menu on every phone), which has no planar mirror.
+func test_lite_studio_has_no_floor_mirror() -> void:
+	var stage: GDScript = load("res://ui/showroom/showroom_stage.gd") as GDScript
+	var lite := Node3D.new()
+	var full := Node3D.new()
+	add(lite)
+	add(full)
+	var built_lite: Dictionary = stage.build_studio(lite, "lite", false, false, false)
+	var built_full: Dictionary = stage.build_studio(full, "full", false, false, false)
+	check(built_lite["planar"] == null, "lite studio (Low) builds no planar mirror")
+	check(lite.find_child("FloorMirror", true, false) == null, "no FloorMirror node under the lite studio")
+	check(built_full["planar"] != null, "full studio keeps the floor mirror")
+	await cleanup([lite, full])

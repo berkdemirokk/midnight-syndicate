@@ -208,3 +208,22 @@ DD_IDENTITY = [
          lobby="L", shop=["lastik"], bal=["..", ".b", ".b"], roof="hip", tanks=0, dishes=1, ac=1, tyres=True, peel=True),
 ]
 SPECS += DD_IDENTITY
+
+# ----------------------------------------------------------------------------- Taksim variety (bld_tk_a4..a6)
+# Appended last so every earlier spec keeps its seed index. Same widths as the Yildirim blocks they replace on the Taksim track
+# (bld_apt_d1 9.6 m, d2 10.8 m, e1 13.4 m built), so the layout swaps them one for one: no shared-kit apartman left in the first row.
+TK_EXTRA = [
+    dict(id="bld_tk", variant="a4", family="tkstone", name="A4 six-storey narrow sand-stucco apartment, two stacked cumba bays on floors 2-4, dark stone base, kuafor",
+         F=6, W=9.3, D=14.0, N=2, GH=4.4, FH=3.3, wall="M_Plaster_Stucco_Sand", trim="M_Plaster_Stone_White", base="M_Stone_Dark",
+         shutter="M_Paint_Door_Blue", ground=["door", "shop:kuafor"], rows=["pp", "bb", "bb", "bb", "jj"],
+         tanks=1, dishes=1, ac=1, chim=1),
+    dict(id="bld_tk", variant="a5", family="tkstone", name="A5 seven-storey cream stucco apartment, travertine trim, continuous cast-iron balconies on floors 1 and 4, cicekci and simitci",
+         F=7, W=10.5, D=14.0, N=3, GH=4.6, FH=3.4, wall="M_Plaster_Stucco_Cream", trim="M_Stone_Travertine", base="M_Stone_Ashlar",
+         shutter="M_Paint_Shutter_Green", ground=["shop:cicek", "door", "shop:simit"], rows=["FFF", "pjp", "www", "FFF", "pwp", "jjj"],
+         tanks=1, dishes=2, ac=1, chim=2),
+    dict(id="bld_tk", variant="a6", family="tkstone", name="A6 six-storey red-brick apartment with limestone trim, centre cumba bays, pedimented windows, saatci and gazete bayii",
+         F=6, W=13.1, D=14.0, N=4, GH=4.6, FH=3.4, wall="M_Brick_Red", trim="M_Plaster_Stone_White", base="M_Stone_Ashlar",
+         shutter="M_Paint_Shutter_Green", ground=["shop:saat", "door", "shop:gazete"], rows=["pffp", "wbbw", "pbbp", "wwww", "pjjp"],
+         tanks=2, dishes=2, ac=2, chim=2),
+]
+SPECS += TK_EXTRA

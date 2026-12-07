@@ -13,6 +13,9 @@ extends Resource
 @export var glow_enabled: bool = true
 @export_range(0.0, 2.0, 0.01) var glow_intensity: float = 0.6
 @export var directional_shadow_size: int = 1024
+## Low halves the root viewport's positional (omni/spot) shadow atlas: 4096 to 2048 on desktop, 2048 to 1024 on a phone
+## (RenderDoc, hero studio: the 4096 D16 atlas was 32 MB). No race light casts an omni/spot shadow today.
+@export var positional_shadow_halved: bool = false
 @export_range(0.0, 1.0, 0.01) var particle_amount_scale: float = 0.7
 ## Soft directional shadow filter (RenderingServer.directional_soft_shadow_filter_set_quality).
 @export var shadow_filter: RenderingServer.ShadowQuality = RenderingServer.SHADOW_QUALITY_SOFT_LOW
@@ -48,6 +51,7 @@ static func build(preset_id: String) -> GraphicsPreset:
 			p.dynamic_resolution = true
 			p.race_mesh_lod_threshold = 4.0
 			p.anisotropy = Viewport.ANISOTROPY_4X
+			p.positional_shadow_halved = true
 		"high":
 			p.scaling_3d_scale = 1.0
 			p.msaa_3d = Viewport.MSAA_2X
@@ -65,6 +69,12 @@ static func build(preset_id: String) -> GraphicsPreset:
 ## 0.67 (soft, smeared facades) while an iPhone draws it at 1.0.
 func effective_scale() -> float:
 	return scale_on(not is_phone_profile())
+
+
+## Root viewport positional shadow atlas size: the platform default (atlas_size, or atlas_size.mobile on a phone), halved on Low.
+func positional_shadow_atlas_size() -> int:
+	var base: int = int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/positional_shadow/atlas_size"))
+	return base / 2 if positional_shadow_halved else base
 
 
 ## Same rule with the platform given: desktop (true) or a phone build (false).
