@@ -54,8 +54,8 @@ the gate metric). Noise p99: welded start 16.5 (shipped stored normals 12.9); th
 paint tris) -> 21.2 (72,307); threshold 9 deg: 16.5 -> 18.6 (68,391). More triangles on a lumpy surface sample the
 lumps more finely: the spread is in the positions, not in the triangle size. Route B for these bodies would need a new
 surface (manual retopology over a clean reference), which we do not have; route A (cleaner sources) is the way.
-Side finding: arden_bruiser LOD0 is 97,513 triangles in all (body 31,108, trim 15,465, interior 7,949, exhaust 7,327,
-wheels 4 x ~5,630), above the 90,000 hero budget of the final mission.
+Side note: the LOD0 GLB holds 97,513 triangles over all meshes in Blender (body 31,108, trim 15,465, interior 7,949,
+exhaust 7,327, wheels 4 x ~5,630); test_car_bruiser counts only the meshes visible in game and passes its 90,000 cap.
 
 ## Gate status 2026-12-07
 
