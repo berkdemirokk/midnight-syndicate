@@ -64,6 +64,20 @@ func test_low_keeps_lanterns_and_barriers_only() -> void:
 	rows.free()
 
 
+func test_barriers_clear_the_kerb_and_collide() -> void:
+	var props := GalataProps.new()
+	add(props)
+	var rows := _row()
+	props.setup(rows, "night", false)
+	var bounds: AABB = GalataDecor._mesh_of(GalataProps.DIR + "galata_barrier_chevron.glb").get_aabb()
+	var face_m: float = props.barrier_offset_m - bounds.end.z
+	check(face_m >= 7.5, "road-facing barrier face %.2f m from centre line, at least 0.5 m outside the 7.0 m kerb" % face_m)
+	var bodies: int = props.find_children("BarrierColliders_*", "StaticBody3D", false, false).size()
+	check(bodies > 0, "barrier colliders built (%d cell bodies)" % bodies)
+	props.free()
+	rows.free()
+
+
 func test_lantern_glow_only_at_sunset_and_night() -> void:
 	var day: Mesh = GalataProps._lantern_mesh(0.0)
 	var night: Mesh = GalataProps._lantern_mesh(1.0)

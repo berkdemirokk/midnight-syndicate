@@ -18,11 +18,15 @@ const AWNING_W_M: float = 2.0  ## the asset is 2.0 m wide
 const VINE_STEP_M: float = 1.6
 const VINE_SCALE: float = 1.6
 const BARRIER_EVERY_SAMPLES: int = 12  ## centreline samples are 2 m apart: a barrier every 24 m
-const BARRIER_OFFSET_M: float = 7.3  ## kerbs are 7 m from the centre line; the barriers stand just outside them
+const BARRIER_KERB_M: float = 7.0  ## kerbs are 7 m from the centre line
+const BARRIER_CLEAR_M: float = 0.5  ## the road-facing face of a barrier stands at least this far outside the kerb
 const LANTERN_GLOW: Dictionary = {"day": 0.0, "sunset": 0.35, "night": 1.0}  ## share of the asset's glass emission
 
 var placed: Dictionary = {}  ## kind -> instance count (tests, metrics)
+var barrier_offset_m: float = 0.0  ## centre line to barrier origin, measured from the barrier GLB bounds (set by _place_barriers)
 var _cells: Dictionary = {}  ## Vector2i -> {kind -> Array[Transform3D]} (world)
+var _boxes: Dictionary = {}  ## Vector2i -> Array[Transform3D] (world): barrier collision box centres
+var _box_size: Vector3 = Vector3.ZERO
 
 
 ## rows: the PhotoFronts of the track (its _shop_info lists every house at z 0 facing -Z).
@@ -70,6 +74,13 @@ func _dress_house(shop: Dictionary, heights: Array, low_preset: bool) -> void:
 
 ## Chevron barriers on both kerbs: the board faces the road, the long side follows the centre line tangent.
 func _place_barriers() -> void:
+	var mesh: Mesh = GalataDecor._mesh_of(DIR + "galata_barrier_chevron.glb")
+	if mesh == null:
+		return
+	var bounds: AABB = mesh.get_aabb()
+	# local +Z is the board face (toward the road): the origin sits the face's own depth further out than kerb + clearance
+	barrier_offset_m = BARRIER_KERB_M + BARRIER_CLEAR_M + bounds.end.z
+	_box_size = bounds.size
 	var centre: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))
 	var samples: Array = centre["samples"]
 	for i: int in range(0, samples.size(), BARRIER_EVERY_SAMPLES):
@@ -80,10 +91,16 @@ func _place_barriers() -> void:
 		var tangent := Vector3(float(t[0]), 0.0, float(t[2])).normalized()
 		var right := Vector3(float(r[0]), 0.0, float(r[2])).normalized()
 		for side: float in [-1.0, 1.0]:
-			var at := Vector3(float(p[0]), float(p[1]), float(p[2])) + right * side * BARRIER_OFFSET_M
+			var at := Vector3(float(p[0]), float(p[1]), float(p[2])) + right * side * barrier_offset_m
 			var z: Vector3 = -right * side  # local +Z is the board face: toward the road centre
 			var y: Vector3 = z.cross(tangent)
-			_put_world("galata_barrier_chevron", Transform3D(Basis(tangent, y, z), at))
+			var basis := Basis(tangent, y, z)
+			_put_world("galata_barrier_chevron", Transform3D(basis, at))
+			var box_at: Vector3 = at + basis * bounds.get_center()
+			var cell := Vector2i(floori(box_at.x / CELL_M), floori(box_at.z / CELL_M))
+			if not _boxes.has(cell):
+				_boxes[cell] = []
+			(_boxes[cell] as Array).append(Transform3D(basis, box_at))
 
 
 func _put(kind: String, xf: Transform3D, face: Basis, local: Vector3, scale: Vector3) -> void:
@@ -108,8 +125,11 @@ static func _lantern_mesh(glow: float) -> Mesh:
 	var base: Mesh = GalataDecor._mesh_of(DIR + "galata_lantern_wall.glb")
 	if base == null or base.get_surface_count() < 2:
 		return base
+	var src := base.surface_get_material(1) as StandardMaterial3D
+	if src == null:
+		return base
 	var m: ArrayMesh = (base as ArrayMesh).duplicate()
-	var glass: StandardMaterial3D = (base.surface_get_material(1) as StandardMaterial3D).duplicate()
+	var glass: StandardMaterial3D = src.duplicate()
 	glass.emission_enabled = glow > 0.0
 	glass.emission_energy_multiplier = glass.emission_energy_multiplier * glow
 	m.surface_set_material(1, glass)
@@ -150,3 +170,23 @@ func _build(low_preset: bool, time_of_day_id: String) -> void:
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			add_child(mmi)
+	_build_colliders()
+
+
+## One StaticBody3D per cell with a box per barrier (default world layer, which the car body mask includes): no draws.
+func _build_colliders() -> void:
+	for cell: Vector2i in _boxes:
+		var centre := Vector3((float(cell.x) + 0.5) * CELL_M, 0.0, (float(cell.y) + 0.5) * CELL_M)
+		var body := StaticBody3D.new()
+		body.name = "BarrierColliders_%d_%d" % [cell.x, cell.y]
+		body.position = centre
+		for xf: Transform3D in _boxes[cell]:
+			var shape := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = _box_size
+			shape.shape = box
+			var local := xf
+			local.origin -= centre
+			shape.transform = local
+			body.add_child(shape)
+		add_child(body)
