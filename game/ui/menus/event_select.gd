@@ -98,6 +98,7 @@ class Chevron:
 var _row_btns: Array[Button] = []
 var _row_name: Array[Label] = []
 var _row_info: Array[Label] = []
+var _row_full: PackedStringArray = []  ## each row's whole info line; _fit_info shows the parts that fit
 var _row_lock: Array[Label] = []
 var _row_pips: Array[Pips] = []
 var _tabs: Array[Button] = []
@@ -512,6 +513,8 @@ func _row(parent: Container, index: int) -> Button:
 	parent.add_child(b)
 	_row_name.append(name_l)
 	_row_info.append(info_l)
+	_row_full.append("")
+	info_l.resized.connect(_fit_info.bind(_row_info.size() - 1))
 	_row_lock.append(lock_l)
 	_row_pips.append(pips)
 	return b
@@ -556,6 +559,7 @@ func _detail_panel() -> Control:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
+	ScrollFade.attach(scroll, MSTheme.PLATE_BG)  # a row cut by the bottom edge reads as "more below"
 	var inner := MarginContainer.new()
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_theme_constant_override("margin_right", int(MSTheme.GRID_PX * 4))  # keeps values clear of the scroll bar
@@ -695,9 +699,10 @@ func _refresh_row(i: int) -> void:
 	var open: bool = GameState.is_event_unlocked(id)
 	_row_name[i].text = I18n.t(EventCatalog.name_key(id))
 	_row_name[i].add_theme_color_override("font_color", MSTheme.TEXT if open else MSTheme.MUTED)
-	_row_info[i].text = _info_line(id, open)
+	_row_full[i] = _info_line(id, open)
 	# A locked card's reason is a sentence (event name in Title Case), so it sets in the body face, not tracked capitals.
 	_row_info[i].add_theme_font_override("font", MSTheme.font("body" if not open else "tracked"))
+	_fit_info(i)
 	_row_lock[i].text = I18n.t("event.locked")
 	_row_lock[i].visible = not open
 	_row_pips[i].earned = GameState.event_stars(id)
@@ -712,6 +717,20 @@ func _refresh_row(i: int) -> void:
 		sb = MSTheme.card(MSTheme.DISABLED_BG, MSTheme.tint(MSTheme.STEEL, 0.18))
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		_row_btns[i].add_theme_stylebox_override(state, sb)
+
+
+## Shows as many whole " · " parts of row i's info line as fit its width (D1 #15: lines ended in "…" on both phone
+## sizes). The detail card carries every part; a single part that is still too long keeps the ellipsis.
+func _fit_info(i: int) -> void:
+	var l: Label = _row_info[i]
+	l.text = fit_parts(_row_full[i], l.get_theme_font("font"), l.get_theme_font_size("font_size"), l.size.x)
+
+
+static func fit_parts(line: String, font: Font, px: int, width: float) -> String:
+	var parts: PackedStringArray = line.split(" · ")
+	while parts.size() > 1 and width > 0.0 and font.get_string_size(" · ".join(parts), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		parts.remove_at(parts.size() - 1)
+	return " · ".join(parts)
 
 
 func _info_line(id: String, open: bool) -> String:

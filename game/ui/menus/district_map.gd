@@ -27,7 +27,7 @@ const LEVEL_W: float = 340.0
 const NODE_R: float = 34.0
 const MILESTONE_COLS: int = 4
 ## Node centres as fractions of the map panel: the bay in the south-west, up the strait to the towers, then the crown.
-const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.70), Vector2(0.40, 0.44), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.24, 0.22), Vector2(0.06, 0.42), Vector2(0.30, 0.36), Vector2(0.34, 0.28), Vector2(0.40, 0.18)]  ## Galata (5): the near shore, north of the strait mouth; Yildirim (6): inland west, Bayrampasa; Dolapdere (7): the valley below Taksim; Taksim (8): the ridge above it; Nisantasi (9): north-east of Taksim
+const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.78), Vector2(0.42, 0.46), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.22, 0.15), Vector2(0.09, 0.15), Vector2(0.14, 0.46), Vector2(0.30, 0.46), Vector2(0.36, 0.15)]  ## a schematic in three rows on the west shore (D1 2026-12-07: the true-to-place layout stacked 7, 8, 2 and 9 under each other on a phone): north row Yildirim (6), Galata (5), Nisantasi (9); middle row Dolapdere (7), Taksim (8), the Bosphorus shore (2); Arden Bay (1) south; Maslak (3) and the crown (4) across the water
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
 const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0.58, 0.34), Vector2(0.80, 0.50), Vector2(1.0, 0.58), Vector2(1.0, 0.92), Vector2(0.72, 0.74), Vector2(0.46, 0.60)]
 const LABEL_ABOVE: int = 3  ## Maslak: the route to node 4 leaves below it, so its name sits above the ring
@@ -75,15 +75,9 @@ class MapPanel:
 			var num_px: int = MSTheme.px(30)
 			var num_w: float = num_font.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px).x
 			draw_string(num_font, c + Vector2(-num_w * 0.5, float(num_px) * 0.36), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, MSTheme.GRAPHITE if mine else col)
-			var name_px: int = MSTheme.font_px(MSTheme.px(19))
-			var nm: String = I18n.t(DistrictCatalog.name_key(d))
-			var name_w: float = name_font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px).x
-			var at: Vector2 = c + Vector2(-name_w * 0.5, r + 12.0 + float(name_px))
-			if d == DistrictMap.LABEL_RIGHT:  # the routes in and out of this node pass left and above it: its name goes to the right
-				at = c + Vector2(r + 24.0, float(name_px) * 0.9)
-			if d == DistrictMap.LABEL_ABOVE:
-				at = c + Vector2(-name_w * 0.5, -(r + 12.0))
-			draw_string(name_font, at, nm, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, MSTheme.PEARL if st != DistrictCatalog.STATUS_LOCKED else MSTheme.STEEL)
+			var box: Rect2 = DistrictMap.label_rect(d, size)
+			var at: Vector2 = Vector2(box.position.x, box.end.y - box.size.y * 0.22)  # baseline near the box bottom
+			draw_string(name_font, at, I18n.t(DistrictCatalog.name_key(d)), HORIZONTAL_ALIGNMENT_LEFT, -1, DistrictMap.name_px(), MSTheme.PEARL if st != DistrictCatalog.STATUS_LOCKED else MSTheme.STEEL)
 		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.BORDER, false, 1.0)
 
 
@@ -256,12 +250,38 @@ func _map_column() -> Control:
 	return v
 
 
+static func name_px() -> int:
+	return MSTheme.font_px(MSTheme.px(19))
+
+
+## Ring of district d (1-based) on a map of the given size: centre and radius as a square rect.
+static func ring_rect(d: int, map_size: Vector2) -> Rect2:
+	var r: float = MSTheme.px(NODE_R)
+	return Rect2(NODE_AT[d - 1] * map_size - Vector2(r, r), Vector2(r, r) * 2.0)
+
+
+## Box of district d's name: under its ring, right of it (LABEL_RIGHT) or above it (LABEL_ABOVE). The map draws the name
+## here and the layout test checks no box or ring overlaps another (D1 2026-12-07: GALATA, TAKSIM, NISANTASI were hidden).
+static func label_rect(d: int, map_size: Vector2) -> Rect2:
+	var px: int = name_px()
+	var font: Font = MSTheme.font("bold")
+	var w: float = font.get_string_size(I18n.t(DistrictCatalog.name_key(d)), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var h: float = float(px) * 1.2
+	var c: Vector2 = NODE_AT[d - 1] * map_size
+	var r: float = MSTheme.px(NODE_R)
+	if d == LABEL_RIGHT:
+		return Rect2(c + Vector2(r + 16.0, -h * 0.5), Vector2(w, h))
+	if d == LABEL_ABOVE:
+		return Rect2(c + Vector2(-w * 0.5, -(r + 8.0 + h)), Vector2(w, h))
+	return Rect2(c + Vector2(-w * 0.5, r + 8.0), Vector2(w, h))
+
+
 ## Node buttons cover their ring: at least a 44 pt touch target on a phone.
 func _place_nodes() -> void:
-	var side: float = maxf(MSTheme.px(NODE_R) * 2.0 + 16.0, MSTheme.button_h())
+	var side: float = ceilf(maxf(MSTheme.px(NODE_R) * 2.0 + 16.0, MSTheme.button_h()))  # whole px: a fractional 123.99 failed the 44 pt floor
 	for i: int in _nodes.size():
 		_nodes[i].size = Vector2(side, side)
-		_nodes[i].position = NODE_AT[i] * _map.size - Vector2(side, side) * 0.5
+		_nodes[i].position = (NODE_AT[i] * _map.size - Vector2(side, side) * 0.5).round()  # whole px: pixel snapping shaved a fractional edge under 44 pt
 
 
 func _detail_panel() -> Control:
@@ -280,6 +300,7 @@ func _detail_panel() -> Control:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
+	ScrollFade.attach(scroll, MSTheme.PLATE_BG)  # a row cut by the bottom edge reads as "more below"
 	var inner := MarginContainer.new()
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_theme_constant_override("margin_right", int(MSTheme.GRID_PX * 4))  # keeps values clear of the scroll bar

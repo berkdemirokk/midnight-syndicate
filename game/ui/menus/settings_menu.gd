@@ -142,10 +142,11 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	col.add_child(_scroll)
+	ScrollFade.attach(_scroll, MSTheme.GRAPHITE_2)  # a row cut by the bottom edge reads as "more below"
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", SECTION_GAP_PX)
-	var card := PanelContainer.new()  # one graphite card under every tab: short pages no longer float on an empty screen
+	var card := PanelContainer.new()  # one graphite card under every tab, as tall as its page (D1 #12: a one-row page left a screen-high empty plate)
 	var csb: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.82), MSTheme.BORDER)
 	csb.border_width_top = 3
 	csb.border_color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
@@ -155,7 +156,6 @@ func _build() -> void:
 	csb.content_margin_bottom = MSTheme.px(28)
 	card.add_theme_stylebox_override("panel", csb)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.add_child(stack)
 	_scroll.add_child(card)
 
@@ -223,6 +223,10 @@ func _build_language(p: VBoxContainer) -> void:
 	_section(p, "settings.language")
 	_lang_opt = _option(LANG_KEYS)
 	_row(p, "settings.language", _lang_opt)
+	var desc: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.add_child(desc)
+	_texts[desc] = "settings.language_desc"
 
 
 func _build_about(p: VBoxContainer) -> void:
