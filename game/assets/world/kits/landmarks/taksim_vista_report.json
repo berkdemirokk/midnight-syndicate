@@ -1,0 +1,23 @@
+{
+  "generator": "assets_src/world/tracks/istanbul_taksim/build_vista.py",
+  "assets": {
+    "tower": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_vista_tower.glb",
+      "tris": 1840,
+      "dims_m": [
+        12.8,
+        12.8,
+        66.6
+      ]
+    },
+    "clock": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_vista_clock.glb",
+      "tris": 1950,
+      "dims_m": [
+        8.4,
+        8.4,
+        53.4
+      ]
+    }
+  }
+}

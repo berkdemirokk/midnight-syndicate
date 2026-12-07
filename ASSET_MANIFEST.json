@@ -19620,8 +19620,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 538962,
-      "sha256": "b128f353f3245696e54a3b588172addc968fa33f5e87ecc17d30bab1ae4b4ad3",
+      "bytes": 539550,
+      "sha256": "29c3b9fbb3d5775dd3aa55b0f17f8203199538a6476ed35dc6e2cfed08120e8f",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py Meydan square patch (2026-12-02): apply_square.py removes the left frontage s 1915..2046, adds the Taksim square props, a backdrop row and two accent spots."
@@ -29155,6 +29155,62 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Taksim street dressing (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
+    },
+    {
+      "id": "world_kits_istanbul_prop_taksim_vista_tower",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_taksim_vista_tower.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 1840,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 129844,
+      "sha256": "6fe75407d871bc13bb56379bb2969244abe237fdc1bb3b25a472f05a635ac3fd",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim vista landmark, original round stone tower (assets_src/world/tracks/istanbul_taksim/build_vista.py, placed by apply_vista.py)"
+    },
+    {
+      "id": "world_kits_istanbul_prop_taksim_vista_clock",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_taksim_vista_clock.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 1950,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 94760,
+      "sha256": "9e7fc594d58c5abfce697b85ee0562f7fe43dc78c9aa6c49000506a0a9e4216b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim vista landmark, original square clock tower (assets_src/world/tracks/istanbul_taksim/build_vista.py, placed by apply_vista.py)"
+    },
+    {
+      "id": "world_istanbul_taksim_crowd_atlas",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png",
+      "source": "cc-by:vinish.dev",
+      "source_url": "https://vinish.dev/free-3d-models/",
+      "license": "CC-BY-4.0",
+      "author": "vinish.dev",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_crowd_atlas.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3629299,
+      "sha256": "51c5eda8472753b4beedc5f956fece23706e6a0d76125f751c6a96d9da8ba0f6",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim crowd impostor atlas: the eight vinish.dev people (assets_src/third_party/vinish_env, CC BY 4.0) rendered to 8 angles x 8 frames (walk + idle) by assets_src/world/tracks/istanbul_taksim/build_crowd_cards.py, packed by pack_crowd_atlas.py"
     }
   ]
 }

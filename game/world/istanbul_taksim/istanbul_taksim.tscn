@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_crowd.gd" id="2_crowd"]
 
 [node name="IstanbulTaksim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -148,3 +149,6 @@ material_looks = {
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="Crowd" type="Node3D" parent="."]
+script = ExtResource("2_crowd")

@@ -319,6 +319,7 @@ author and has the exact credit line; the game shows them in its credits.
 | vinish_town_mansion_source | model | cc-by:vinish.dev | https://vinish.dev/free-3d-models/ | CC-BY-4.0 | vinish.dev | "Town Mansion" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped. Turned into the street-front LODs by assets_src/pipeline/prepare_static.py. | 2026-11-26 | bb1063fcb7ab |
 | vinish_widebody_drift_coupe | model | cc-by:vinish.dev | https://vinish.dev/free-3d-models/realistic-cars | CC-BY-4.0 | vinish.dev | "Widebody Drift Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; Shipped as Noctra Cyclon until 2026-11-29; that car was retired, nothing ships from it now. | 2026-11-26 | 835cf7e7fa31 |
 | vinish_young_staked_tree | model | cc-by:vinish.dev | https://vinish.dev/free-3d-models/ | CC-BY-4.0 | vinish.dev | "Young Staked Tree" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped. Shipped as the street tree (tree_street_*); stakes and planting disc dropped. | 2026-11-26 | b804cb6e469a |
+| world_istanbul_taksim_crowd_atlas | texture | cc-by:vinish.dev | https://vinish.dev/free-3d-models/ | CC-BY-4.0 | vinish.dev | Taksim crowd impostor atlas: the eight vinish.dev people (assets_src/third_party/vinish_env, CC BY 4.0) rendered to 8 angles x 8 frames (walk + idle) by assets_src/world/tracks/istanbul_taksim/build_crowd_cards.py, packed by pack_crowd_atlas.py | 2026-12-07 | 51c5eda84727 |
 
 ## SIL Open Font License 1.1 (fonts)
 
