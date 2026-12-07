@@ -1,0 +1,89 @@
+{
+ "pieces": {
+  "ns_window": 114,
+  "ns_balcony": 304,
+  "ns_oriel": 80,
+  "ns_boutique": 102,
+  "ns_string_3m": 10,
+  "ns_cornice_3m": 90,
+  "ns_pilaster_3p4": 40,
+  "ns_mansard_3m": 26
+ },
+ "blocks": {
+  "ns_block_a": {
+   "tris": 3580,
+   "width_m": 15.0,
+   "height_m": 21.24
+  },
+  "ns_block_b": {
+   "tris": 5376,
+   "width_m": 12.0,
+   "height_m": 24.64
+  },
+  "ns_block_c": {
+   "tris": 4316,
+   "width_m": 18.0,
+   "height_m": 21.24
+  }
+ },
+ "depth_m": {
+  "cornice": 0.42,
+  "surround": 0.16,
+  "hood": 0.24,
+  "balcony": 0.9,
+  "shop_recess": 0.7,
+  "pilaster": 0.1,
+  "string": 0.14,
+  "oriel": 0.65,
+  "window_reveal": 0.24
+ },
+ "trim": {
+  "sheet_m": 2.0,
+  "res": 2048,
+  "u_per_m": 0.5,
+  "bands": {
+   "plain": {
+    "v0": 0.0,
+    "v1": 0.08,
+    "height_m": 0.16
+   },
+   "ashlar": {
+    "v0": 0.08,
+    "v1": 0.28,
+    "height_m": 0.4
+   },
+   "rustic": {
+    "v0": 0.28,
+    "v1": 0.48,
+    "height_m": 0.4
+   },
+   "flute": {
+    "v0": 0.48,
+    "v1": 0.6,
+    "height_m": 0.24
+   },
+   "frame": {
+    "v0": 0.6,
+    "v1": 0.69,
+    "height_m": 0.18
+   },
+   "egg": {
+    "v0": 0.69,
+    "v1": 0.75,
+    "height_m": 0.12
+   },
+   "dentil": {
+    "v0": 0.75,
+    "v1": 0.81,
+    "height_m": 0.12
+   },
+   "cornice": {
+    "v0": 0.81,
+    "v1": 1.0,
+    "height_m": 0.38
+   }
+  },
+  "source_albedo": "polyhaven beige_wall_001 (CC0-1.0)",
+  "tris_high": 5502
+ }
+}
