@@ -1,9 +1,9 @@
 {
   "car_id": "kestrel_strike",
   "display_name": "Kestrel Strike",
-  "source_title": "FREE Concept Car 025 - public domain (CC0)",
-  "source_file": "assets_src/third_party/sketchfab_unityfan/cc025/cc025-normalised.glb",
-  "copyright": "\"FREE Concept Car 025 - public domain (CC0)\" by Unity Fan (https://sketchfab.com/unityfan777), public domain (CC0) by the author's statement, modified",
+  "source_title": "Modern Sport Car 3D Concept - Firestorm Inferno",
+  "source_file": "assets_src/third_party/sketchfab_ccby/firestorm/firestorm-normalised.glb",
+  "copyright": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c) by jojoclaim, licensed under CC BY 4.0, modified (redesigned into an original car: front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes, bonnet vents, engine cover, wheels and badges are new; the source wing, lamps, exhausts and logo were removed)",
   "plate_text": "34 KS 025",
   "plate_image": "game/assets/vehicles/kestrel_strike/kestrel_strike_plate_base.png",
   "lods": [
@@ -12,102 +12,82 @@
     2
   ],
   "materials": {
-    "blockers": "M_Interior",
-    "body_color_supra.002": "M_Paint",
-    "plasticShiny.001": "M_Glass",
-    "rims": "M_Rim",
-    "tireProtector": "M_Tire",
-    "rubber___tires.001": "M_Tire",
-    "metal_1.001": "M_BrakeDisc",
-    "plasticBlur": "M_Trim",
-    "brakeCalipers": "M_Caliper",
-    "taillight_cover": "M_LightRear",
-    "headlightCovers.001": "M_Lens",
-    "chrome.001": "M_Chrome",
-    "light": "M_LightFront",
-    "taillights": "M_LightRear"
+    "CarBody": "M_Paint",
+    "fs_paint": "M_Paint",
+    "WindowGlass": "M_Glass",
+    "MatteBlack": "M_Trim",
+    "fs_trim_black": "M_Trim",
+    "fs_gasket": "M_Trim",
+    "fs_carbon": "M_Carbon",
+    "fs_light_front": "M_LightFront",
+    "fs_light_rear": "M_LightRear",
+    "fs_chrome": "M_Chrome",
+    "fs_tyre": "M_Tire",
+    "fs_rim": "M_Rim",
+    "fs_rim_face": "M_Rim",
+    "fs_brake_disc": "M_BrakeDisc",
+    "fs_caliper": "M_Caliper",
+    "fs_interior": "M_Interior"
   },
   "add_plate": {
     "z": [
-      0.4,
-      0.52
+      0.56,
+      0.67
     ]
   },
-  "add_floor": {
-    "z": 0.14
-  },
-  "add_exhaust": {
-    "x": 0.32,
-    "z": 0.24
-  },
-  "materials_lod1": {
-    "headlightCovers.001": "M_LightFront",
-    "chrome.001": "M_Trim"
-  },
   "nodes_lod1": {
-    "brakeCalipers": "drop",
-    "metal_1.001": "drop",
-    "Plate_Added": "drop",
-    "Exhaust_Added": "drop",
-    "Floor_Added": "trim",
-    "chrome.001": "trim"
+    "fs_chrome": "trim",
+    "Floor_Added": "trim"
   },
   "nodes_lod2": {
-    "brakeCalipers": "drop",
-    "metal_1.001": "drop",
-    "blockers": "drop",
-    "chrome.001": "drop",
+    "fs_chrome": "drop",
     "Plate_Added": "drop",
-    "Exhaust_Added": "drop",
-    "Floor_Added": "trim"
+    "Floor_Added": "trim",
+    "fs_interior": "drop",
+    "fs_brake_disc": "drop",
+    "fs_caliper": "drop"
   },
   "wheel_fill_lod2": "M_Tire",
   "decimate_retry": true,
   "merge_vertices": true,
   "decimate": {
-    "0": {
-      "body": 0.4645,
-      "brake_FL": 0.2433,
-      "brake_FR": 0.2433,
-      "brake_RL": 0.2433,
-      "brake_RR": 0.2433,
-      "glass": 0.434,
-      "interior": 0.3444,
-      "lights_front": 0.608,
-      "lights_rear": 0.3094,
-      "trim": 0.5546,
-      "wheel_FL": 0.2601,
-      "wheel_FR": 0.2601,
-      "wheel_RL": 0.2601,
-      "wheel_RR": 0.2601
-    },
     "1": {
-      "body": 0.1345,
-      "glass": 0.1628,
-      "interior": 0.1378,
-      "lights_front": 0.1216,
-      "lights_rear": 0.0774,
-      "trim": 0.1848,
-      "wheel_FL": 0.0423,
-      "wheel_FR": 0.0423,
-      "wheel_RL": 0.0423,
-      "wheel_RR": 0.0423
+      "body": 0.32,
+      "glass": 0.4,
+      "trim": 0.3,
+      "lights_front": 0.5,
+      "lights_rear": 0.5,
+      "exhaust": 0.3,
+      "wheel_FL": 0.25,
+      "wheel_FR": 0.25,
+      "wheel_RL": 0.25,
+      "wheel_RR": 0.25
     },
     "2": {
-      "body": 0.0318,
-      "glass": 0.0434,
-      "lights_front": 0.0243,
-      "lights_rear": 0.0155,
-      "trim": 0.037,
-      "wheel_FL": 0.0165,
-      "wheel_FR": 0.0165,
-      "wheel_RL": 0.0165,
-      "wheel_RR": 0.0165
+      "body": 0.06,
+      "glass": 0.1,
+      "trim": 0.04,
+      "lights_front": 0.15,
+      "lights_rear": 0.15,
+      "wheel_FL": 0.045,
+      "wheel_FR": 0.045,
+      "wheel_RL": 0.045,
+      "wheel_RR": 0.045
     }
   },
-  "decimate_mode": {
-    "0": {
-      "body": "unsubdiv:1"
-    }
-  }
+  "add_floor": {
+    "z": 0.14
+  },
+  "tail_pipes": [
+    [
+      0.088,
+      0.29,
+      -2.024
+    ],
+    [
+      -0.088,
+      0.29,
+      -2.024
+    ]
+  ]
 }

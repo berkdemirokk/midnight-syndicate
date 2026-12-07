@@ -61,6 +61,7 @@ Manrope, Copyright 2019 The Manrope Project Authors (https://github.com/googlefo
 "Generic Sport Coupé Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kestrel Lynx.
 "Gourami - Luxury Saloon" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: Noctra Regent.
 "Fictional supercar - V12 Goblin" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: Kestrel Revenant.
-Concept cars 025 and 049 by Unity Fan (https://sketchfab.com/unityfan777), public domain. Modified: Kestrel Strike, Noctra Azure.
+"Modern Sport Car 3D Concept - Firestorm Inferno" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: Kestrel Strike (redesigned).
+Concept car 049 by Unity Fan (https://sketchfab.com/unityfan777), public domain. Modified: Noctra Azure.
 
 In-app purchases on iOS: "InAppStore" plugin from godot-ios-plugins (https://github.com/godotengine/godot-ios-plugins), Copyright (c) 2021 Godot Engine, MIT licence.

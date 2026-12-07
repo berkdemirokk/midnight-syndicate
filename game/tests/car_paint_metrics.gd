@@ -21,6 +21,7 @@ const CARS_FIXED: PackedStringArray = [
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [
 	"bosfor_yildirim", "arden_bruiser", "noctra_meridian", "noctra_sable",
+	"kestrel_strike",  # 2026-12-07: Firestorm redesign, noise 26.0 -> 15.3, disagreement 14.3 -> 6.7; noise still over 9
 ]
 
 
