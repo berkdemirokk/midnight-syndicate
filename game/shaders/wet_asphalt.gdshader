@@ -251,14 +251,19 @@ void fragment() {
 			}
 		}
 		refl /= wsum;
-		// Streak: three taps further down the mirror image, added only where the tap is a light brighter than the
-		// threshold, so lamps and neon smear toward the viewer and the dim street does not.
-		float smear = reflection_smear * mix(1.0, 0.45, puddle);
+		// Dim facades: the blurred mirror below a luminance knee is pulled down, so the street reads as dark asphalt with
+		// lights on it, not a milky sheet.
+		refl *= mix(0.3, 1.0, smoothstep(0.12, 0.5, dot(refl, vec3(0.2126, 0.7152, 0.0722))));
+		// Streak: three taps down the mirror image, one step apart. The step is at least one mirror texel, so the taps
+		// read as a continuous line, not stepped ghost copies (the Taksim blocks). Added only where the tap is a light above
+		// the threshold, so lamps and neon stretch toward the viewer and the dim street does not.
+		float texel_v = 1.0 / float(max(textureSize(planar_reflection, 0).y, 1));
+		float smear = max(reflection_smear * mix(1.0, 0.45, puddle), texel_v);
 		vec3 streak = vec3(0.0);
 		for (int j = 1; j <= 3; j++) {
-			vec3 t = texture(planar_reflection, suv + vec2(0.0, float(j) * 2.2 * smear)).rgb;
+			vec3 t = texture(planar_reflection, suv + vec2(0.0, float(j) * smear)).rgb;
 			float tl = dot(t, vec3(0.2126, 0.7152, 0.0722));
-			streak += t * smoothstep(reflection_streak_threshold - 0.25, reflection_streak_threshold + 0.25, tl) * (0.3 - float(j) * 0.07);
+			streak += t * smoothstep(reflection_streak_threshold, reflection_streak_threshold + 0.2, tl) * (0.5 - float(j) * 0.1);
 		}
 		refl += streak;
 		float rl = dot(refl, vec3(0.2126, 0.7152, 0.0722));
@@ -266,8 +271,9 @@ void fragment() {
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-		// The whole wet road reflects, puddles most. Dry road: nothing.
-		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
+		// Puddle mask: the mirror shows in pools (vertex puddle or a sharp 3 m noise pattern); damp asphalt between them stays dark.
+		float pool = max(puddle, smoothstep(0.56, 0.64, vnoise(wp / 3.2) * 0.6 + vnoise(wp / 1.1) * 0.4));
+		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
 		EMISSION = refl * fres * amount * reflection_strength * ao;
 	} else if (sheen_strength > 0.0 || pano_strength > 0.0) {
 		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
