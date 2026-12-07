@@ -42,6 +42,8 @@ uniform float reflection_smear : hint_range(0.0, 0.05) = 0.007;
 // Blur radius (mirror-texture UV) at roughness 0.33; scales with the road's own roughness, so a puddle stays sharp and
 // damp asphalt scatters the reflection into a soft glow.
 uniform float reflection_blur_x : hint_range(0.0, 0.05) = 0.011;
+// Length of the vertical streak kernel of the mirror, 0 = none (per track). Puddles stay short whatever this is.
+uniform float vertical_streak : hint_range(0.0, 2.0) = 1.0;
 // Reflected luminance above which a light stretches into a vertical streak. Dim facades blur but do not streak.
 uniform float reflection_streak_threshold : hint_range(0.0, 2.0) = 0.8;
 // How far the asphalt grain pushes the reflection around on damp (not flooded) road.
@@ -181,6 +183,10 @@ void fragment() {
 	rough = mix(rough, 0.08, puddle);
 	rough *= mix(1.0, 0.6, wear * wetness);
 	rough *= (1.0 - 0.18 * rubber * 4.0) * (1.0 - 0.3 * oil);  // polished rubber and oil are smoother than the stone
+	// Damp road breaks up in world metres: a 2.6 m and a 0.9 m noise make it rough in patches, so the mirror breaks
+	// into streaks instead of one even sheet. Puddles (puddle) and dry road are not touched.
+	float breakup = vnoise(wp / 2.6) * 0.65 + vnoise(wp / 0.9) * 0.35;
+	rough = mix(rough, clamp(rough + (breakup - 0.5) * 0.4, 0.05, 1.0), damp * (1.0 - puddle));
 	// Dry road: roughness follows the macro tone and the polished racing groove, so the low sun shows patches, not a flat sheet.
 	rough = clamp(rough + macro * 0.18 * dd - wear * 0.08 * dd, 0.05, 1.0);
 
@@ -219,21 +225,30 @@ void fragment() {
 		suv.y = 1.0 - suv.y;
 		// Grain breaks the mirror on damp asphalt; puddles stay almost clean.
 		suv += wn.xz * mix(reflection_grain, reflection_grain * 0.12, puddle);
-		// Roughness-driven blur: a 12-tap golden-angle disk whose radius follows the road's roughness, taller than wide
-		// (glossy reflections stretch toward the viewer). The mirror texture is low resolution, so the radius must cover
-		// several of its texels or its pixels show as hard blocks. The pattern is fixed, not jittered by FRAGCOORD:
-		// screen-anchored jitter made the grain stand still while the road scrolled (the road read as sliding).
+		// Vertical streak kernel: 5 taps down the mirror image, length from the road's roughness. Damp asphalt stretches
+		// lights toward the viewer (long vertical streaks); a puddle is nearly a clean mirror (short kernel). Fixed taps,
+		// no screen-space jitter (screen-anchored grain made the road look like it slides).
 		float blur_r = reflection_blur_x * clamp(rough * 7.0, 0.35, 2.5);
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
-		for (int i = 0; i < 12; i++) {
-			float fi = float(i) + 0.5;
-			float a = fi * 2.39996;
-			float rr = sqrt(fi / 12.0);
-			vec2 o = vec2(cos(a), sin(a) * 1.8) * rr * blur_r;
-			float w = 1.0 - 0.5 * rr;  // soft edge: outer taps count less, no ring
-			refl += texture(planar_reflection, suv + o).rgb * w;
-			wsum += w;
+		if (vertical_streak > 0.0) {
+			float vert = blur_r * vertical_streak * mix(2.4, 0.45, puddle);
+			for (int i = -2; i <= 2; i++) {
+				float w = 1.0 - 0.18 * float(abs(i));
+				refl += texture(planar_reflection, suv + vec2(0.0, float(i) * vert * 0.5)).rgb * w;
+				wsum += w;
+			}
+		} else {
+			// vertical_streak 0 (a track that asks for it): the previous 12-tap golden-angle disk, not an unblurred mirror.
+			for (int i = 0; i < 12; i++) {
+				float fi = float(i) + 0.5;
+				float a = fi * 2.39996;
+				float rr = sqrt(fi / 12.0);
+				vec2 o = vec2(cos(a), sin(a) * 1.8) * rr * blur_r;
+				float w = 1.0 - 0.5 * rr;  // soft edge: outer taps count less, no ring
+				refl += texture(planar_reflection, suv + o).rgb * w;
+				wsum += w;
+			}
 		}
 		refl /= wsum;
 		// Streak: three taps further down the mirror image, added only where the tap is a light brighter than the

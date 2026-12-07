@@ -1,0 +1,708 @@
+{
+  "manifest": "C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/golden/manifest.json",
+  "candidate_dir": "C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames",
+  "generated": "2026-12-07T13:55:28Z",
+  "ranges_status": "provisional",
+  "note": "Metrics are tripwires. Open every side-by-side: the picture decides.",
+  "summary": {
+    "ok": 0,
+    "range_broken": 2,
+    "candidate_missing": 9,
+    "candidate_unlit": 0,
+    "golden_unavailable": 0
+  },
+  "exit": 1,
+  "frames": [
+    {
+      "id": "garage_overview_1129",
+      "golden": "evidence/screens/garage/overview.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:5beffe7b",
+      "golden_size": [
+        1920,
+        1080
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"garage/overview.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "garage_front_1129",
+      "golden": "evidence/screens/garage/front.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:5beffe7b",
+      "golden_size": [
+        1920,
+        1080
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"garage/front.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "garage_rear34_1129",
+      "golden": "evidence/screens/garage/rear34.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:5beffe7b",
+      "golden_size": [
+        1920,
+        1080
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"garage/rear34.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "garage_paint_tab_1129",
+      "golden": "evidence/screens/garage/paint_tab.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:5beffe7b",
+      "golden_size": [
+        1920,
+        1080
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"garage/paint_tab.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "garage_closeup_wheel_1129",
+      "golden": "evidence/screens/garage/closeup_wheel.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:5beffe7b",
+      "golden_size": [
+        1920,
+        1080
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"garage/closeup_wheel.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "bogaz_day",
+      "golden": "evidence/screens/tod_tracks/bogaz_day.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:4e15b6dc",
+      "golden_size": [
+        1920,
+        1061
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"tod_tracks/bogaz_day.png\", \"tod_tracks/bogaz_day_medium.png\", \"bogaz_day.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "bogaz_sunset",
+      "golden": "evidence/screens/tod_tracks/bogaz_sunset.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:bf6708d7",
+      "golden_size": [
+        1920,
+        1061
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"tod_tracks/bogaz_sunset.png\", \"tod_tracks/bogaz_sunset_medium.png\", \"bogaz_sunset.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "bogaz_night",
+      "golden": "evidence/screens/tod_tracks/bogaz_night.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [
+        {
+          "name": "car",
+          "rect": [
+            0.323,
+            0.537,
+            0.661,
+            0.905
+          ],
+          "golden_px": [
+            620,
+            569,
+            650,
+            392
+          ],
+          "candidate_px": [
+            620,
+            569,
+            650,
+            392
+          ],
+          "golden": {
+            "luma_mean": 0.2024,
+            "luma_p10": 0.0078,
+            "luma_p90": 0.5176,
+            "clipped": 0.0701,
+            "sharpness": 0.052
+          },
+          "candidate": {
+            "luma_mean": 0.3308,
+            "luma_p10": 0.0196,
+            "luma_p90": 0.8078,
+            "clipped": 0.1632,
+            "sharpness": 0.08
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1524,
+              0.2524
+            ],
+            "luma_p10": [
+              0.0,
+              0.0578
+            ],
+            "luma_p90": [
+              0.4576,
+              0.5776
+            ],
+            "clipped": [
+              null,
+              0.1001
+            ],
+            "sharpness": [
+              0.0364,
+              null
+            ]
+          },
+          "broken": [
+            "luma_mean 0.3308 is above 0.2524",
+            "luma_p90 0.8078 is above 0.5776",
+            "clipped 0.1632 is above 0.1001"
+          ]
+        },
+        {
+          "name": "road_near",
+          "rect": [
+            0.156,
+            0.754,
+            0.323,
+            0.98
+          ],
+          "golden_px": [
+            299,
+            799,
+            322,
+            241
+          ],
+          "candidate_px": [
+            299,
+            799,
+            322,
+            241
+          ],
+          "golden": {
+            "luma_mean": 0.0585,
+            "luma_p10": 0.0196,
+            "luma_p90": 0.098,
+            "clipped": 0.0,
+            "sharpness": 0.04
+          },
+          "candidate": {
+            "luma_mean": 0.1445,
+            "luma_p10": 0.0471,
+            "luma_p90": 0.2588,
+            "clipped": 0.002,
+            "sharpness": 0.043
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0085,
+              0.1085
+            ],
+            "luma_p10": [
+              0.0,
+              0.0696
+            ],
+            "luma_p90": [
+              0.038,
+              0.158
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.028,
+              null
+            ]
+          },
+          "broken": [
+            "luma_mean 0.1445 is above 0.1085",
+            "luma_p90 0.2588 is above 0.1580"
+          ]
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.2,
+            0.09,
+            0.42,
+            0.28
+          ],
+          "golden_px": [
+            384,
+            95,
+            423,
+            203
+          ],
+          "candidate_px": [
+            384,
+            95,
+            423,
+            203
+          ],
+          "golden": {
+            "luma_mean": 0.0477,
+            "luma_p10": 0.0275,
+            "luma_p90": 0.0863,
+            "clipped": 0.0,
+            "sharpness": 0.0006
+          },
+          "candidate": {
+            "luma_mean": 0.1239,
+            "luma_p10": 0.0,
+            "luma_p90": 0.5059,
+            "clipped": 0.0075,
+            "sharpness": 0.0145
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0977
+            ],
+            "luma_p10": [
+              0.0,
+              0.0775
+            ],
+            "luma_p90": [
+              0.0263,
+              0.1463
+            ],
+            "clipped": [
+              null,
+              0.03
+            ]
+          },
+          "broken": [
+            "luma_mean 0.1239 is above 0.0977",
+            "luma_p90 0.5059 is above 0.1463"
+          ]
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.615,
+            0.14,
+            0.78,
+            0.45
+          ],
+          "golden_px": [
+            1180,
+            148,
+            318,
+            330
+          ],
+          "candidate_px": [
+            1180,
+            148,
+            318,
+            330
+          ],
+          "golden": {
+            "luma_mean": 0.298,
+            "luma_p10": 0.0157,
+            "luma_p90": 0.5882,
+            "clipped": 0.0668,
+            "sharpness": 0.0505
+          },
+          "candidate": {
+            "luma_mean": 0.4368,
+            "luma_p10": 0.0471,
+            "luma_p90": 0.8588,
+            "clipped": 0.2367,
+            "sharpness": 0.0983
+          },
+          "ranges": {
+            "luma_mean": [
+              0.248,
+              0.348
+            ],
+            "luma_p10": [
+              0.0,
+              0.0657
+            ],
+            "luma_p90": [
+              0.5282,
+              0.6482
+            ],
+            "clipped": [
+              null,
+              0.0968
+            ],
+            "sharpness": [
+              0.0354,
+              null
+            ]
+          },
+          "broken": [
+            "luma_mean 0.4368 is above 0.3480",
+            "luma_p90 0.8588 is above 0.6482",
+            "clipped 0.2367 is above 0.0968"
+          ]
+        }
+      ],
+      "golden_source": "git:4e15b6dc",
+      "golden_size": [
+        1920,
+        1061
+      ],
+      "candidate": "C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames/tod_tracks/bogaz_night.png",
+      "candidate_size": [
+        1920,
+        1061
+      ],
+      "identical_to_golden": false,
+      "size_mismatch": false,
+      "candidate_preset": "high",
+      "candidate_render": {
+        "adapter": "NVIDIA GeForce RTX 5060 Ti",
+        "adapter_type": "discrete",
+        "anisotropic_filtering": 16.0,
+        "gallivm_perf": "",
+        "lighting_valid": true,
+        "msaa_3d": 2.0,
+        "phone_profile": false,
+        "preset": "high",
+        "rendering_method": "mobile",
+        "scaling_3d_scale": 1.0,
+        "screen_space_aa": "off",
+        "showroom": false,
+        "software_renderer": false,
+        "viewport_size": [
+          1920.0,
+          1061.0
+        ]
+      },
+      "side_by_side": "bogaz_night__golden_left__candidate_right.png",
+      "status": "range_broken"
+    },
+    {
+      "id": "galata_day",
+      "golden": "evidence/screens/tod_tracks/galata_day.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:4e15b6dc",
+      "golden_size": [
+        1920,
+        1061
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"tod_tracks/galata_day.png\", \"tod_tracks/galata_day_medium.png\", \"galata_day.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "galata_sunset",
+      "golden": "evidence/screens/tod_tracks/galata_sunset.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [],
+      "golden_source": "git:bf6708d7",
+      "golden_size": [
+        1920,
+        1061
+      ],
+      "status": "candidate_missing",
+      "error": "none of [\"tod_tracks/galata_sunset.png\", \"tod_tracks/galata_sunset_medium.png\", \"galata_sunset.png\"] under C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames"
+    },
+    {
+      "id": "galata_night",
+      "golden": "evidence/screens/tod_tracks/galata_night.png",
+      "preset": "high",
+      "warnings": [],
+      "regions": [
+        {
+          "name": "car",
+          "rect": [
+            0.285,
+            0.56,
+            0.69,
+            0.99
+          ],
+          "golden_px": [
+            547,
+            594,
+            778,
+            457
+          ],
+          "candidate_px": [
+            547,
+            594,
+            778,
+            457
+          ],
+          "golden": {
+            "luma_mean": 0.2429,
+            "luma_p10": 0.0,
+            "luma_p90": 0.6784,
+            "clipped": 0.0607,
+            "sharpness": 0.0535
+          },
+          "candidate": {
+            "luma_mean": 0.4814,
+            "luma_p10": 0.0118,
+            "luma_p90": 0.9176,
+            "clipped": 0.256,
+            "sharpness": 0.08
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1929,
+              0.2929
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.6184,
+              0.7384
+            ],
+            "clipped": [
+              null,
+              0.0907
+            ],
+            "sharpness": [
+              0.0375,
+              null
+            ]
+          },
+          "broken": [
+            "luma_mean 0.4814 is above 0.2929",
+            "luma_p90 0.9176 is above 0.7384",
+            "clipped 0.2560 is above 0.0907"
+          ]
+        },
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden_px": [
+            307,
+            838,
+            231,
+            208
+          ],
+          "candidate_px": [
+            307,
+            838,
+            231,
+            208
+          ],
+          "golden": {
+            "luma_mean": 0.4617,
+            "luma_p10": 0.2784,
+            "luma_p90": 0.5961,
+            "clipped": 0.0001,
+            "sharpness": 0.0625
+          },
+          "candidate": {
+            "luma_mean": 0.404,
+            "luma_p10": 0.1412,
+            "luma_p90": 0.5804,
+            "clipped": 0.0045,
+            "sharpness": 0.0743
+          },
+          "ranges": {
+            "luma_mean": [
+              0.4117,
+              0.5117
+            ],
+            "luma_p10": [
+              0.2284,
+              0.3284
+            ],
+            "luma_p90": [
+              0.5361,
+              0.6561
+            ],
+            "clipped": [
+              null,
+              0.0301
+            ],
+            "sharpness": [
+              0.0437,
+              null
+            ]
+          },
+          "broken": [
+            "luma_mean 0.4040 is below 0.4117",
+            "luma_p10 0.1412 is below 0.2284"
+          ]
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden_px": [
+            806,
+            111,
+            193,
+            102
+          ],
+          "candidate_px": [
+            806,
+            111,
+            193,
+            102
+          ],
+          "golden": {
+            "luma_mean": 0.1145,
+            "luma_p10": 0.0549,
+            "luma_p90": 0.1961,
+            "clipped": 0.0,
+            "sharpness": 0.0029
+          },
+          "candidate": {
+            "luma_mean": 0.1102,
+            "luma_p10": 0.0118,
+            "luma_p90": 0.1843,
+            "clipped": 0.0,
+            "sharpness": 0.0113
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0645,
+              0.1645
+            ],
+            "luma_p10": [
+              0.0049,
+              0.1049
+            ],
+            "luma_p90": [
+              0.1361,
+              0.2561
+            ],
+            "clipped": [
+              null,
+              0.03
+            ]
+          },
+          "broken": []
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden_px": [
+            345,
+            106,
+            356,
+            319
+          ],
+          "candidate_px": [
+            345,
+            106,
+            356,
+            319
+          ],
+          "golden": {
+            "luma_mean": 0.1359,
+            "luma_p10": 0.0039,
+            "luma_p90": 0.4,
+            "clipped": 0.0155,
+            "sharpness": 0.0561
+          },
+          "candidate": {
+            "luma_mean": 0.2766,
+            "luma_p10": 0.0392,
+            "luma_p90": 0.6235,
+            "clipped": 0.0613,
+            "sharpness": 0.052
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0859,
+              0.1859
+            ],
+            "luma_p10": [
+              0.0,
+              0.0539
+            ],
+            "luma_p90": [
+              0.34,
+              0.46
+            ],
+            "clipped": [
+              null,
+              0.0455
+            ],
+            "sharpness": [
+              0.0393,
+              null
+            ]
+          },
+          "broken": [
+            "luma_mean 0.2766 is above 0.1859",
+            "luma_p90 0.6235 is above 0.4600",
+            "clipped 0.0613 is above 0.0455"
+          ]
+        }
+      ],
+      "golden_source": "git:4e15b6dc",
+      "golden_size": [
+        1920,
+        1061
+      ],
+      "candidate": "C:/Users/berk/car race/.claude/worktrees/agent-aa99f653265a7e107/evidence/day/maslak_wet/after_frames/tod_tracks/galata_night.png",
+      "candidate_size": [
+        1920,
+        1061
+      ],
+      "identical_to_golden": false,
+      "size_mismatch": false,
+      "candidate_preset": "high",
+      "candidate_render": {
+        "adapter": "NVIDIA GeForce RTX 5060 Ti",
+        "adapter_type": "discrete",
+        "anisotropic_filtering": 16.0,
+        "gallivm_perf": "",
+        "lighting_valid": true,
+        "msaa_3d": 2.0,
+        "phone_profile": false,
+        "preset": "high",
+        "rendering_method": "mobile",
+        "scaling_3d_scale": 1.0,
+        "screen_space_aa": "off",
+        "showroom": false,
+        "software_renderer": false,
+        "viewport_size": [
+          1920.0,
+          1061.0
+        ]
+      },
+      "side_by_side": "galata_night__golden_left__candidate_right.png",
+      "status": "range_broken"
+    }
+  ]
+}
