@@ -28,6 +28,15 @@ uniform float emission_day = 0.0;      // floor of the emission when night is 0 
 uniform float near_discard_m = 0.0;    // impostor only: nothing drawn nearer than this (far LOD picks are throttled; a
                                        // teleported camera would otherwise see a flat lit box at arm's length)
 
+// Shop window depth (M_ShopInterior): each window maps one quadrant of the 2x2 room-card atlas. The card is a perspective
+// render of a box room whose back wall fills shop_back_frac of the frame, so a ray into a box shop_depth_m deep is
+// projected back through that render camera: the room, its mannequins and shelves shift with the view instead of
+// lying flat on the glass. Window size and frame come from screen derivatives, so every kit block and scale works.
+uniform bool shop_room = false;
+uniform float shop_depth_m = 3.0;
+uniform float shop_back_frac = 0.6;
+uniform vec3 shop_warm = vec3(1.0);    // interior light tint
+
 // R plaster luminance, G stone luminance (both mean 0.5), BA detail normal XY. Linear data, not colour.
 uniform sampler2D detail_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D streak_tex : hint_default_black, filter_linear_mipmap, repeat_enable;
@@ -79,7 +88,32 @@ void fragment() {
 	if (near_discard_m > 0.0 && length(VERTEX) < near_discard_m) {
 		discard;
 	}
-	vec3 tex = texture(albedo_tex, UV).rgb;
+	vec2 suv = UV;
+	float room_shade = 1.0;
+	if (shop_room) {
+		vec2 du1 = dFdx(UV);
+		vec2 du2 = dFdy(UV);
+		vec3 dp1 = dFdx(VERTEX);
+		vec3 dp2 = dFdy(VERTEX);
+		float det = du1.x * du2.y - du2.x * du1.y;
+		if (abs(det) > 1e-12) {
+			mat2 inv = inverse(mat2(du1, du2));
+			vec3 pu = dp1 * inv[0][0] + dp2 * inv[0][1];   // metres per UV unit along u and v (v down the card)
+			vec3 pv = dp1 * inv[1][0] + dp2 * inv[1][1];
+			vec2 half_m = vec2(length(pu), length(pv)) * 0.25;   // one window = 0.5 UV
+			vec3 d = -VIEW;
+			vec3 dn = vec3(dot(d, normalize(pu)) / half_m.x, dot(d, normalize(pv)) / half_m.y, max(dot(d, -normalize(NORMAL)), 1e-3) / shop_depth_m);
+			vec2 q = floor(UV * 2.0);
+			vec2 l = fract(UV * 2.0) * 2.0 - 1.0;
+			vec3 tw = (sign(dn) - vec3(l, 0.0)) / dn;
+			float t = min(min(tw.x, tw.y), tw.z);
+			vec3 hit = vec3(l, 0.0) + dn * t;
+			vec2 img = clamp(0.5 + hit.xy * 0.5 / (1.0 + hit.z * (1.0 / shop_back_frac - 1.0)), 0.004, 0.996);
+			suv = (q + img) * 0.5;
+			room_shade = mix(1.0, 0.8, hit.z);   // the far room a touch dimmer than the shop floor behind the glass
+		}
+	}
+	vec3 tex = textureGrad(albedo_tex, suv, dFdx(UV), dFdy(UV)).rgb;
 	vec3 base = tex * albedo_mul;
 	if (use_vertex_colour) {
 		base *= COLOR.rgb;
@@ -142,7 +176,10 @@ void fragment() {
 		NORMAL_MAP = nmap;
 		NORMAL_MAP_DEPTH = normal_depth;
 	}
-	vec3 em = texture(emission_tex, UV).rgb * emission_energy * max(night, emission_day);
+	vec3 em = textureGrad(emission_tex, suv, dFdx(UV), dFdy(UV)).rgb * emission_energy * max(night, emission_day);
+	if (shop_room) {
+		em *= shop_warm * room_shade;
+	}
 	if (use_vertex_colour) {
 		em += base * wash_colour * COLOR.a * wash_strength * night;
 	}

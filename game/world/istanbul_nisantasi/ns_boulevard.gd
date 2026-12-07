@@ -58,6 +58,11 @@ const BANNER_RANGE_M: float = 160.0
 ## Pavement: the concept's pale stone slabs in place of the grey setts (the shared paving shader, this track's copy)
 const PAVING_COLOUR: Color = Color(0.66, 0.63, 0.58)
 const PAVING_SLAB_M: float = 0.8
+## The road's wetness (0.8 authored) took the slabs to 0.55: the concept's light stone keeps only a damp sheen.
+const PAVING_WET: float = 0.35
+## The track's 0.5 m barrier along the pavement edge (M_Concrete_Wall) read as a dark band: a pale stone kerb block.
+const EDGE_COLOUR: Color = Color(0.72, 0.69, 0.64)
+const EDGE_BLOCK_M: float = 1.2
 const KIT: String = "res://assets/world/kits/istanbul/"
 const VISTA_S: Array[float] = [100.0, 560.0]  ## start of the Tesvikiye and Abdi Ipekci straights
 ## [model, metres past the straight's end, sideways, height, scale]; the cards face back up the straight. The streets end
@@ -318,22 +323,47 @@ func _banners(track: Track) -> void:
 ## stone, larger slabs. The copy keeps the time-of-day metadata, so the hour still scales it.
 func _pave(track: Track) -> void:
 	var copy: ShaderMaterial = null
+	var edges: Array = []   # [mesh instance, surface] of the barrier, styled once the paving copy exists
 	for n: Node in track.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n
 		if mi.mesh == null:
 			continue
 		for i: int in mi.mesh.get_surface_count():
 			var m: Material = mi.get_active_material(i)
-			if m == null or m.resource_name != "M_Paving" or not m is ShaderMaterial:
+			if m == null:
+				continue
+			if m.resource_name == "M_Concrete_Wall":
+				edges.append([mi, i])
+				continue
+			if m.resource_name != "M_Paving" or not m is ShaderMaterial:
 				continue
 			if copy == null:
-				copy = (m as ShaderMaterial).duplicate() as ShaderMaterial
-				copy.set_shader_parameter("base_colour", PAVING_COLOUR)
-				copy.set_shader_parameter("stone_m", PAVING_SLAB_M)
-				if copy.has_meta(&"tod_base_colour"):
-					copy.set_meta(&"tod_base_colour", {"v": PAVING_COLOUR})
+				copy = _stone(m as ShaderMaterial, PAVING_COLOUR, PAVING_SLAB_M)
 			mi.set_surface_override_material(i, copy)
 			paved += 1
+	if copy == null:
+		return
+	var edge: ShaderMaterial = _stone(copy, EDGE_COLOUR, EDGE_BLOCK_M)
+	for e: Array in edges:
+		(e[0] as MeshInstance3D).set_surface_override_material(e[1], edge)
+		paved += 1
+
+
+## Copy of the road's paving material as light stone. TimeOfDay keeps its authored values in tod_* metas and scales
+## wetness by the hour; the copy keeps that ratio, so a later TimeOfDay pass sets the same values again.
+func _stone(src: ShaderMaterial, colour: Color, slab_m: float) -> ShaderMaterial:
+	var c: ShaderMaterial = src.duplicate() as ShaderMaterial
+	c.set_shader_parameter("base_colour", colour)
+	c.set_shader_parameter("stone_m", slab_m)
+	if c.has_meta(&"tod_base_colour"):
+		c.set_meta(&"tod_base_colour", {"v": colour})
+	var wet: float = float(c.get_shader_parameter("wetness"))
+	var base: float = float((c.get_meta(&"tod_wetness") as Dictionary)["v"]) if c.has_meta(&"tod_wetness") else wet
+	var ratio: float = wet / base if base > 0.0 else 1.0
+	c.set_shader_parameter("wetness", minf(wet, PAVING_WET * ratio))
+	if c.has_meta(&"tod_wetness"):
+		c.set_meta(&"tod_wetness", {"v": minf(base, PAVING_WET)})
+	return c
 
 
 func _boost_glow(mi: MeshInstance3D, k: float) -> void:
