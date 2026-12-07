@@ -1,0 +1,243 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/tracks/istanbul_maslak/build_props_maslak.py",
+  "items": [
+    {
+      "id": "maslak_gantry",
+      "category": "sign",
+      "file": "prop_maslak_gantry.glb",
+      "size": [
+        21.0,
+        7.35,
+        0.9
+      ],
+      "tris": 3292,
+      "lod1_tris": 466,
+      "lod1_file": "prop_maslak_gantry_lod1.glb",
+      "collider_tris": 0,
+      "materials": [
+        "M_Metal_Grey",
+        "M_Gantry_Green",
+        "M_Neon_White"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "overhead",
+      "notes": "Green overhead direction gantry, 21 m span, own Turkish place names, white neon text"
+    },
+    {
+      "id": "maslak_edge_red",
+      "category": "sign",
+      "file": "prop_maslak_edge_red.glb",
+      "size": [
+        0.12,
+        1.0,
+        0.12
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Edge_Red"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Tower edge light strip, 1 m unit height"
+    },
+    {
+      "id": "maslak_edge_white",
+      "category": "sign",
+      "file": "prop_maslak_edge_white.glb",
+      "size": [
+        0.12,
+        1.0,
+        0.12
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Edge_White"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Tower edge light strip, 1 m unit height"
+    },
+    {
+      "id": "maslak_floor_band",
+      "category": "sign",
+      "file": "prop_maslak_floor_band.glb",
+      "size": [
+        1.0,
+        0.16,
+        0.1
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Floor_Band"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Lit floor band on a glass tower, 1 m unit length"
+    },
+    {
+      "id": "maslak_cove",
+      "category": "sign",
+      "file": "prop_maslak_cove.glb",
+      "size": [
+        1.0,
+        0.1,
+        0.16
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Cove_Warm"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Warm cove strip under a lobby canopy, 1 m unit length"
+    },
+    {
+      "id": "maslak_underside",
+      "category": "sign",
+      "file": "prop_maslak_underside.glb",
+      "size": [
+        1.0,
+        0.1,
+        0.12
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Underside_Light"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Viaduct underside line, 1 m unit length"
+    },
+    {
+      "id": "maslak_rail_light",
+      "category": "sign",
+      "file": "prop_maslak_rail_light.glb",
+      "size": [
+        0.08,
+        0.12,
+        0.08
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Rail_Light"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "wall",
+      "notes": "Viaduct railing light, small cap"
+    },
+    {
+      "id": "maslak_jersey_reflector",
+      "category": "furniture",
+      "file": "prop_maslak_jersey_reflector.glb",
+      "size": [
+        1.6,
+        0.05,
+        0.06
+      ],
+      "tris": 12,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Reflector_Amber"
+      ],
+      "lights": [],
+      "emissive": true,
+      "mount": "ground",
+      "notes": "Reflector light on the top of a jersey barrier, 1.6 m bar"
+    },
+    {
+      "id": "maslak_banner",
+      "category": "sign",
+      "file": "prop_maslak_banner.glb",
+      "size": [
+        1.05,
+        7.0,
+        0.137
+      ],
+      "tris": 68,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Metal_Grey",
+        "M_Banner_Navy",
+        "M_Banner_White"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Banner pole, 7 m, navy cloth with white emblem bar"
+    },
+    {
+      "id": "maslak_planter",
+      "category": "furniture",
+      "file": "prop_maslak_planter.glb",
+      "size": [
+        1.8,
+        0.605,
+        1.8
+      ],
+      "tris": 120,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Concrete",
+        "M_Wood_Dark"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Square concrete tree planter, 1.8 m"
+    },
+    {
+      "id": "maslak_young_tree",
+      "category": "furniture",
+      "file": "prop_maslak_young_tree.glb",
+      "size": [
+        2.3,
+        4.55,
+        2.187
+      ],
+      "tris": 268,
+      "lod1_tris": null,
+      "lod1_file": null,
+      "collider_tris": 0,
+      "materials": [
+        "M_Wood_Dark",
+        "M_Foliage"
+      ],
+      "lights": [],
+      "emissive": false,
+      "mount": "ground",
+      "notes": "Young street tree, 4.5 m, for the planters"
+    }
+  ]
+}
