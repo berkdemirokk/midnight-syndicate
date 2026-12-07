@@ -566,6 +566,9 @@ func _build_hud() -> void:
 	_hud.car_step_pressed.connect(step_car)
 	_hud.car_action_pressed.connect(car_action)
 	_refresh_hud()
+	if GarageHud.guided_part() != "":  # first-ten-minutes guided upgrade (ROADMAP step 7): open on the parts, name the step
+		_hud.set_active_page("upgrades")
+		_hud.show_message("garage.guided", false, GarageHud.GUIDE_HOLD_S)
 
 
 ## Stats after one more level of the previewed part; empty when nothing is previewed or the part is maxed.

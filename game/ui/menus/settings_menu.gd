@@ -59,6 +59,7 @@ var _diff_opt: OptionButton
 var _perf_card: CheckButton
 var _version_lbl: Label
 var _support_btn: Button
+var _rate_btn: Button
 var _privacy_btn: Button
 var _shake: HSlider
 var _shake_val: Label
@@ -245,6 +246,14 @@ func _build_about(p: VBoxContainer) -> void:
 	_privacy_btn.pressed.connect(OS.shell_open.bind(PRIVACY_URL))
 	links.add_child(_privacy_btn)
 	_texts[_privacy_btn] = "settings.privacy"
+	# RATE: the App Store write-review page (ROADMAP step 8). Hidden until the store record's id is in ReviewPrompt.
+	_rate_btn = Button.new()
+	_rate_btn.name = "Rate"
+	_rate_btn.custom_minimum_size = Vector2(MSTheme.px(CONTROL_W), MSTheme.px(TOUCH_PX))
+	_rate_btn.visible = ReviewPrompt.write_review_url() != ""
+	_rate_btn.pressed.connect(func() -> void: OS.shell_open(ReviewPrompt.write_review_url()))
+	links.add_child(_rate_btn)
+	_texts[_rate_btn] = "settings.rate"
 	if PRIVACY_TEXT_APPROVED:
 		_section(p, "settings.privacy")  # the policy URL is not published yet (owner blocker), so the page shows the policy itself
 		var policy: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)

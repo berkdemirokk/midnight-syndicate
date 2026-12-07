@@ -54,6 +54,10 @@ const DICT: Dictionary = {
 	"results.reward_stars": {"tr": "YILDIZ", "en": "STARS", "es": "ESTRELLAS", "ca": "ESTRELLES"},
 	"results.retry": {"tr": "TEKRAR", "en": "RETRY", "es": "REPETIR", "ca": "REPETIR"},
 	"results.garage": {"tr": "GARAJ", "en": "GARAGE", "es": "GARAJE", "ca": "GARATGE"},
+	"map.marmara": {"tr": "MARMARA DENİZİ", "en": "MARMARA SEA", "es": "MAR DE MÁRMARA", "ca": "MAR DE MÀRMARA"},
+	"map.black_sea": {"tr": "KARADENİZ", "en": "BLACK SEA", "es": "MAR NEGRO", "ca": "MAR NEGRA"},
+	"results.upgrade": {"tr": "YÜKSELT", "en": "UPGRADE", "es": "MEJORAR", "ca": "MILLORA"},
+	"garage.guided": {"tr": "İLK YÜKSELTMEN: PARLAYAN BUTONA DOKUN", "en": "YOUR FIRST UPGRADE: TAP THE LIT BUY", "es": "TU PRIMERA MEJORA: TOCA EL COMPRAR ILUMINADO", "ca": "LA TEVA PRIMERA MILLORA: TOCA EL COMPRA IL·LUMINAT"},
 	"results.menu": {"tr": "MENÜ", "en": "MENU", "es": "MENÚ", "ca": "MENÚ"},
 	"results.replay": {"tr": "TEKRAR İZLE", "en": "REPLAY", "es": "REPETICIÓN", "ca": "REPETICIÓ"},
 	"replay.tag": {"tr": "TEKRAR", "en": "REPLAY", "es": "REPETICIÓN", "ca": "REPETICIÓ"},
@@ -96,6 +100,7 @@ const DICT: Dictionary = {
 	"settings.diff_hard": {"tr": "ZOR", "en": "HARD", "es": "DIFÍCIL", "ca": "DIFÍCIL"},
 	"settings.show_perf": {"tr": "PERFORMANS KARTINI GÖSTER", "en": "SHOW PERFORMANCE CARD", "es": "MOSTRAR TARJETA DE RENDIMIENTO", "ca": "MOSTRAR TARGETA DE RENDIMENT"},
 	"settings.support": {"tr": "DESTEK", "en": "SUPPORT", "es": "SOPORTE", "ca": "SUPORT"},
+	"settings.rate": {"tr": "PUAN VER", "en": "RATE", "es": "VALORAR", "ca": "VALORA"},
 	"settings.privacy": {"tr": "GİZLİLİK", "en": "PRIVACY", "es": "PRIVACIDAD", "ca": "PRIVACITAT"},
 	# Same text as the published privacy page (owner approved publishing on 2026-12-01).
 	"settings.privacy_text": {

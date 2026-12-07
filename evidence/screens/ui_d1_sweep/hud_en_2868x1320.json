@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    2868,
+    1320
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.028,
+  "name": "hud_en_2868x1320",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 20,
+    "draw_calls_min": 20,
+    "driver": "vulkan",
+    "fps": 424.229,
+    "frame_ms_avg": 2.357,
+    "frame_ms_p95": 2.41,
+    "frame_ms_p99": 2.518,
+    "frames": 60,
+    "objects": 266,
+    "os": "Windows",
+    "primitives": 6032,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 647.134,
+    "viewport_size": [
+      2868,
+      1320
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/ui-polish-77be74/evidence/screens/ui_d1_sweep/hud_en_2868x1320.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      2868,
+      1320
+    ]
+  },
+  "scenario": "ui_d1_sweep"
+}

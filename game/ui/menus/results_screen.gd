@@ -47,6 +47,7 @@ const ROW_PAD_Y: float = MSTheme.BUTTON_PAD_Y * 0.5
 const FOCUS_COL_PX: float = 2.0
 const CHIP_W: float = 12.0  ## car paint chip beside each driver name
 const BUTTON_MIN_H_PX: float = 88.0  ## footer buttons, desktop and phone (the phone height is larger)
+const REVIEW_DELAY_S: float = 1.5  ## the rating sheet waits for the board's entrance
 const CHECKER_CELL: float = 6.0  ## finish-line checker beside the title
 const CHECKER_W: float = 120.0
 const CHECKER_H: float = 12.0
@@ -390,6 +391,13 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_next_id = next if not next.is_empty() and GameState.is_event_unlocked(next) else ""
 	_next_btn.visible = not _next_id.is_empty()
 	_primary = _next_btn if _next_btn.visible else _retry_btn
+	var guided: bool = GarageHud.guided_part() != ""  # the first upgrade waits: GARAGE leads, as UPGRADE (ROADMAP step 7)
+	for pair: Array in _text_nodes:
+		if pair[0] == _garage_btn:
+			pair[1] = "results.upgrade" if guided else "results.garage"
+	_refresh_text()
+	if guided:
+		_primary = _garage_btn
 	for b: Button in _buttons:
 		b.theme_type_variation = &"PrimaryButton" if b == _primary else &""
 	_primary.grab_focus()
@@ -409,6 +417,9 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_subtitle.color = MSTheme.GOLD if _victory else MSTheme.TITANIUM
 	_pop_stars()
 	_show_goal_toast(rewards)
+	if player_won and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
+		var wins: int = int((GameState.profile.get("stats", {}) as Dictionary).get("wins", 0))
+		get_tree().create_timer(REVIEW_DELAY_S).timeout.connect(func() -> void: ReviewPrompt.after_race(true, wins))
 	_board.queue_redraw()
 
 

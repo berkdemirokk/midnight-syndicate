@@ -10,10 +10,15 @@ signal restore_finished(result: String, count: int)  ## "ok", "error"
 signal entitlements_changed
 
 const MOCK_ARG: String = "--iap-mock"
+## Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 ships free. With this false no build installs a store
+## backend, the shop button is never shown and buy() refuses, on iOS too. Entitlements already saved still apply.
+## Flip to true (and re-answer the App Privacy and store texts, docs/release/IAP_AUDIT.md) to bring purchases back.
+const PURCHASES_ENABLED: bool = false
 const POLL_S: float = 0.25
 ## A purchase sheet with no answer after this long frees the shop (an "error" result); a late answer still grants.
 const PURCHASE_TIMEOUT_MS: int = 180000
 
+var enabled: bool = PURCHASES_ENABLED  ## tests of the purchase flow switch it on for their own service instance
 var backend: IapBackend = null
 var status: String = "idle"  ## "idle", "loading", "ready", "error", "unavailable"
 var busy_sku: String = ""  ## the purchase sheet is open for this product
@@ -41,6 +46,11 @@ static func mock_allowed(is_debug: bool = OS.is_debug_build()) -> bool:
 
 
 func _ready() -> void:
+	if not enabled:
+		status = "unavailable"
+		set_process(false)
+		GameState.profile_changed.connect(reapply_entitlements)
+		return
 	match pick(IapBackendApple.available(), OS.is_debug_build(), OS.get_cmdline_user_args().has(MOCK_ARG)):
 		"apple":
 			use_backend(IapBackendApple.new())
@@ -91,7 +101,7 @@ func pump() -> void:
 
 ## The shop button is shown only when a store exists on this build.
 func store_visible() -> bool:
-	return backend != null
+	return enabled and backend != null
 
 
 func backend_name() -> String:
@@ -115,7 +125,7 @@ func price_text(sku: String) -> String:
 
 
 func can_buy(sku: String) -> bool:
-	return backend != null and status == "ready" and busy_sku.is_empty() and not restoring \
+	return enabled and backend != null and status == "ready" and busy_sku.is_empty() and not restoring \
 		and _info.has(sku) and not is_owned(sku) and not pending_skus.has(sku)
 
 

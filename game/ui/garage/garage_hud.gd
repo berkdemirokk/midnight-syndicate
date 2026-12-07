@@ -65,6 +65,7 @@ const VALUE_FLOOR: float = 0.1
 const SHAKE_S: float = 0.36
 const SHAKE_RAD: float = 0.035
 const MSG_HOLD_S: float = 1.6
+const GUIDE_HOLD_S: float = 8.0  ## the guided-upgrade line stays while the player finds the lit BUY
 const ICON: Script = preload("res://ui/theme/ui_icon.gd")
 const THUMB_DIR: String = "res://assets/ui/car_thumbs/"  ## collection thumbnails (devtools/scenarios/ui_car_thumbs.gd)
 const STAT_ICONS: Dictionary = {"speed": "speed", "accel": "accel", "handling": "grip", "nitro": "nitro"}
@@ -332,8 +333,7 @@ func _build_top_bar(ins: Vector4) -> void:
 	var logo := Logotype.new((0.32 if MSTheme.phone else 0.42) * MSTheme.k(), true)  # phone: BACK shares the bar, the camera tabs must end before the panel
 	logo.name = "Logo"
 	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var vp: Vector2 = get_viewport_rect().size
-	logo.visible = not (MSTheme.phone and vp.x < vp.y * 2.0)  # a 16:9 phone has no room for BACK, the logo and four 132 px camera tabs; the wall sign carries the brand
+	logo.visible = not MSTheme.phone  # no phone bar has room for BACK, the logo, four 132 px camera tabs and the gear (D1 2026-12-07: the gear ran under the panel); the wall sign carries the brand
 	bar.add_child(logo)
 	bar.add_child(_spacer())
 
@@ -1012,7 +1012,7 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.custom_minimum_size = Vector2(0.0, _touch_h())
 	var name_col := VBoxContainer.new()
-	name_col.custom_minimum_size = Vector2(MSTheme.px(120.0), 0.0)
+	name_col.custom_minimum_size = Vector2(MSTheme.px(112.0), 0.0)  # 120 made the desktop upgrades page 1-2 px wider than PANEL_W (the guided upgrade opens on it)
 	name_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	name_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_col.add_child(_keyed_label(PART_KEYS[part], "bold", MSTheme.px(20), MSTheme.PEARL))
@@ -1242,7 +1242,7 @@ func refresh(state: Dictionary) -> void:
 
 
 ## Message line under the tabs. error true draws it in danger red.
-func show_message(key: String, error: bool = false) -> void:
+func show_message(key: String, error: bool = false, hold_s: float = MSG_HOLD_S) -> void:
 	_msg_key = key
 	_msg_error = error
 	_msg.text = GarageText.t(key) if not key.is_empty() else ""
@@ -1251,7 +1251,7 @@ func show_message(key: String, error: bool = false) -> void:
 	if _msg_tw != null:
 		_msg_tw.kill()
 	_msg_tw = create_tween()
-	_msg_tw.tween_interval(MSG_HOLD_S)
+	_msg_tw.tween_interval(hold_s)
 	_msg_tw.tween_property(_msg, "modulate:a", 0.0, MSG_FADE_S)
 
 
@@ -1420,8 +1420,10 @@ func _refresh_parts(state: Dictionary) -> void:
 	var levels: Dictionary = state.get("levels", {})
 	var costs: Dictionary = state.get("costs", {})
 	var afford: Dictionary = state.get("can_afford", {})
+	var guided: String = guided_part()
 	for part: String in PARTS:
 		var row: Dictionary = _rows[part]
+		(row["buy"] as Button).theme_type_variation = &"PrimaryButton" if part == guided else &""
 		var lvl: int = int(levels.get(part, 0))
 		var pips: Array = row["pips"]
 		for i: int in pips.size():
@@ -1441,6 +1443,23 @@ func _refresh_parts(state: Dictionary) -> void:
 			buy.text = I18n.t("garage.buy")
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
 			delta.text = _part_delta(part, state)
+
+
+## First-ten-minutes guided upgrade (ROADMAP step 7): until any car owns an upgrade, the cheapest part the player can
+## afford; its BUY is lit as the primary button. "" once the first upgrade is bought or none is affordable. No saved flag:
+## the profile itself says whether the step is done.
+static func guided_part() -> String:
+	for setup: Variant in (GameState.profile.get("car_setups", {}) as Dictionary).values():
+		if setup is Dictionary:
+			for lvl: Variant in ((setup as Dictionary).get("upgrades", {}) as Dictionary).values():
+				if int(lvl) > 0:
+					return ""
+	var best: String = ""
+	for part: String in GameState.UPGRADE_PARTS:
+		var cost: int = GameState.upgrade_cost(part, 0)
+		if cost <= GameState.get_cash() and (best == "" or cost < GameState.upgrade_cost(best, 0)):
+			best = part
+	return best
 
 
 ## Collection cards: the current car has the red top edge; state is SELECTED, OWNED, LOCKED or the price.
