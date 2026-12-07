@@ -7,7 +7,7 @@ _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(0.2, 0.53), 0.0, 0.0, 0, 0, Ve
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Blackridge Outlaw"
+display_name = "Blackridge Ironclad"
 mass_kg = 1750.0
 wheelbase = 2.79
 track_front = 1.59

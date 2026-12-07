@@ -1,8 +1,8 @@
-# Car names: proposal (2026-12-07)
+# Car names (2026-12-07, applied)
 
-Owner order: "don't forget the car names". This is a proposal only. Nothing is applied until the owner approves.
-When approved, only `game/vehicles/car_brands.gd` `MODELS` changes, plus each spec's `display_name`
-(tests/test_car_brands.gd keeps them equal). Car ids, saves, upgrades and career stay the same.
+Owner order: "don't forget the car names". Owner decision the same day: "TÜRK İSMİ KULLANMA" (no Turkish names), so
+the Nightforge winds and Kiri were replaced and the list was applied. Applying it changed only `game/vehicles/car_brands.gd` `MODELS` and each spec's
+`display_name` (tests/test_car_brands.gd keeps them equal). Car ids, saves, upgrades and career stay the same.
 
 ## Why change them
 Several current model names are real cars that are on sale now or were sold before. The game must not ship them
@@ -26,9 +26,9 @@ products already use, so they feel cheap. The proposal gives each maker a voice 
 - **Ravenholt** (British GT): English place and bird names.
 - **Kairova** (Japanese performance): Japanese nature words.
 - **Voltrone** (French electric): light and energy words.
-- **Nightforge** (Turkish heritage): the Turkish winds and sea, with Mk numerals.
+- **Nightforge** (heritage classics): star, bird and coast names, with Mk numerals. No Turkish words.
 
-Each name is short and has no ş, ğ or ı, so it reads the same in Turkish and English. Each name below was checked
+Each name is short, is not a Turkish word and has no ş, ğ or ı, so it reads the same in Turkish and English. Each name below was checked
 from memory against car names I know. That is not a legal clearance: the owner's trademark check is still needed
 before release (docs/design/VEHICLE_BRANDS.md).
 
@@ -38,7 +38,7 @@ before release (docs/design/VEHICLE_BRANDS.md).
 |---|---|---|---|---|---|---|
 | 1 | noctra_sable | street | Kairova | Katana | **Kagero** | Japanese "heat haze": the starter car shimmers on the night road; drops the Suzuki clash |
 | 2 | kestrel_lynx | sport | Kairova | Shogun R | **Tenryu R** | "Heaven dragon": a rank above the starter, keeps the R trim; drops the Mitsubishi clash |
-| 3 | bosfor_vali | street | Kairova | Warden | **Kiri** | "Mist": a quiet, cheap street car, two syllables in both languages |
+| 3 | bosfor_vali | street | Kairova | Warden | **Kumo** | "Cloud": a quiet, cheap street car, two syllables in both languages (Kiri dropped: "kiri" is a Turkish word) |
 | 4 | atmaca_modified | classic | Kairova | Cinder D | **Hotaru D** | "Firefly": the small tuner sedan with its glow kit; the D (drift) trim stays |
 | 5 | noctra_vela | hatch | Voltrone | Volt S | **Lumen S** | Unit of light: keeps the electric-unit voice without the Chevrolet name |
 | 6 | bosfor_serce | hatch | Voltrone | Amp R | **Flux R** | Magnetic flux: short and punchy for the quick hatch |
@@ -60,18 +60,16 @@ before release (docs/design/VEHICLE_BRANDS.md).
 | 22 | kestrel_apex | super | Aerovane | Eclipse | **Cassira** | Soft, exotic coined name for the 60 000 car; drops the Mitsubishi clash |
 | 23 | kestrel_vanta | super | Aerovane | Velocity | **Altessa** | "Highness" in feel: the first supercar the player can earn |
 | 24 | kestrel_strike | super | Aerovane | Raze | **Furore** | Italian "uproar": the loud, angular one |
-| 25 | bosfor_kartal | classic | Nightforge | Raze Mk II | **Boran Mk II** | Turkish "storm wind": the strongest heritage car |
-| 26 | bosfor_lale | classic | Nightforge | Eclipse Mk I | **Lodos Mk I** | The warm south-west Istanbul wind |
-| 27 | bosfor_galata | classic | Nightforge | Phantom Mk I | **Poyraz Mk I** | The north wind over the Bosphorus: the first of a pair |
-| 28 | bosfor_moda | classic | Nightforge | Phantom Mk II | **Poyraz Mk II** | Second of the pair: the Mk numeral keeps the family |
-| 29 | bosfor_pera | classic | Nightforge | Valkyr Mk I | **Meltem Mk I** | The summer sea breeze: the cheap, friendly classic |
-| 30 | bosfor_sahil | classic | Nightforge | Velocity Mk I | **Yakamoz Mk I** | Turkish for the sparkle on the night sea: the coastal classic |
+| 25 | bosfor_kartal | classic | Nightforge | Raze Mk II | **Arcturus Mk II** | The brightest star of the northern sky: the strongest heritage car |
+| 26 | bosfor_lale | classic | Nightforge | Eclipse Mk I | **Vesper Mk I** | The evening star: an elegant 1950s grand tourer name |
+| 27 | bosfor_galata | classic | Nightforge | Phantom Mk I | **Belvane Mk I** | Coined, old-coachbuilder sound: the first of a pair |
+| 28 | bosfor_moda | classic | Nightforge | Phantom Mk II | **Belvane Mk II** | Second of the pair: the Mk numeral keeps the family |
+| 29 | bosfor_pera | classic | Nightforge | Valkyr Mk I | **Linnet Mk I** | A small songbird: the cheap, friendly classic |
+| 30 | bosfor_sahil | classic | Nightforge | Velocity Mk I | **Tidewater Mk I** | The coastal classic, named for the shore it cruises |
 
 The traffic-only `atmaca_stock` (Kairova Cinder) would become **Hotaru**, to match row 4.
 
-## Owner decisions
-1. Approve, strike out, or replace names row by row.
-2. The makers stay as they are (Vexron, Blackridge, Aerovane, Kairova, Ravenholt, Voltrone, Nightforge) unless you
-   say otherwise.
-3. After approval: apply the names, update docs/design/VEHICLE_BRANDS.md, run tests/test_car_brands.gd on CI, and
-   recapture the garage and menu frames.
+## Status
+Applied in `game/vehicles/car_brands.gd` `MODELS`, every spec's `display_name` and docs/design/VEHICLE_BRANDS.md.
+The makers are unchanged. The trademark check before release is still the owner's
+(docs/design/VEHICLE_BRANDS.md). The garage and menu are recaptured with the font comparison.

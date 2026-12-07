@@ -20,83 +20,83 @@ const BRANDS: Dictionary = {
 
 ## car id -> brand id, model name (a variant letter or suffix such as R stays part of the model).
 ## Naming conventions per maker:
-##   AEROVANE   elemental single words (Phantom, Valkyr, Eclipse, Velocity, Raze)
-##   VEXRON     base name + motorsport trim (Obsidian R9, Pulse GT-X, Apex GT-R, Raptor RS)
-##   BLACKRIDGE blunt nouns (Outlaw, Havoc, Nemesis, Surge)
-##   RAVENHOLT  refined single words (Sovereign, Spectre, Ronin, Valiance)
-##   KRYVEX     blade/nature words, optional variant letter (Katana, Cinder D, Shogun R, Warden)
-##   VOLTRONE   electrical units + trim letter (Volt S, Amp R, Watt E)
-##   NIGHTFORGE heritage line that echoes the modern names with Mk numerals (Phantom Mk I, Valkyr Mk I, ...)
+##   AEROVANE   coined Italian-sounding words (Vantaro, Aurelion, Cassira, Altessa, Furore)
+##   VEXRON     German word + motorsport trim (Stahl R9, Funke GT-X, Kante GT-R, Falke RS)
+##   BLACKRIDGE blunt American nouns (Ironclad, Stampede, Wildfire, Hardline)
+##   RAVENHOLT  English place, bird and family names (Ashcombe, Halcyon, Windmere, Marlowe)
+##   KAIROVA    Japanese nature words, optional variant letter (Kagero, Hotaru D, Tenryu R, Kumo)
+##   VOLTRONE   light and energy words + trim letter (Lumen S, Flux R, Arc E)
+##   NIGHTFORGE heritage classics: star, bird and coast names with Mk numerals (Vesper Mk I, Belvane Mk II, ...)
 const MODELS: Dictionary = {
 	# AEROVANE - exotic European supercars and hypercars
-	"kestrel_revenant": ["aerovane", "Phantom"],
-	"bosfor_yildirim": ["aerovane", "Valkyr"],
-	"kestrel_apex": ["aerovane", "Eclipse"],
-	"kestrel_vanta": ["aerovane", "Velocity"],
-	"kestrel_strike": ["aerovane", "Raze"],
+	"kestrel_revenant": ["aerovane", "Vantaro"],
+	"bosfor_yildirim": ["aerovane", "Aurelion"],
+	"kestrel_apex": ["aerovane", "Cassira"],
+	"kestrel_vanta": ["aerovane", "Altessa"],
+	"kestrel_strike": ["aerovane", "Furore"],
 	# VEXRON - aggressive high-performance sports machines
-	"noctra_titan": ["vexron", "Obsidian R9"],
-	"noctra_volta": ["vexron", "Pulse GT-X"],
-	"kestrel_gtr": ["vexron", "Apex GT-R"],
-	"kestrel_marten": ["vexron", "Raptor RS"],
+	"noctra_titan": ["vexron", "Stahl R9"],
+	"noctra_volta": ["vexron", "Funke GT-X"],
+	"kestrel_gtr": ["vexron", "Kante GT-R"],
+	"kestrel_marten": ["vexron", "Falke RS"],
 	# BLACKRIDGE - American muscle
-	"arden_bruiser": ["blackridge", "Outlaw"],
-	"arden_shaker": ["blackridge", "Havoc"],
-	"arden_havoc": ["blackridge", "Nemesis"],
-	"arden_ramjet": ["blackridge", "Surge"],
+	"arden_bruiser": ["blackridge", "Ironclad"],
+	"arden_shaker": ["blackridge", "Stampede"],
+	"arden_havoc": ["blackridge", "Wildfire"],
+	"arden_ramjet": ["blackridge", "Hardline"],
 	# RAVENHOLT - precision sports and luxury performance
-	"noctra_sovereign": ["ravenholt", "Sovereign"],
-	"noctra_meridian": ["ravenholt", "Ronin"],
-	"noctra_azure": ["ravenholt", "Spectre"],
-	"noctra_regent": ["ravenholt", "Valiance"],
-	# KRYVEX - Japanese-inspired performance
-	"noctra_sable": ["kairova", "Katana"],
-	"kestrel_lynx": ["kairova", "Shogun R"],
-	"bosfor_vali": ["kairova", "Warden"],
-	"atmaca_modified": ["kairova", "Cinder D"],
-	"atmaca_stock": ["kairova", "Cinder"],
+	"noctra_sovereign": ["ravenholt", "Ashcombe"],
+	"noctra_meridian": ["ravenholt", "Halcyon"],
+	"noctra_azure": ["ravenholt", "Windmere"],
+	"noctra_regent": ["ravenholt", "Marlowe"],
+	# KAIROVA - Japanese-inspired performance
+	"noctra_sable": ["kairova", "Kagero"],
+	"kestrel_lynx": ["kairova", "Tenryu R"],
+	"bosfor_vali": ["kairova", "Kumo"],
+	"atmaca_modified": ["kairova", "Hotaru D"],
+	"atmaca_stock": ["kairova", "Hotaru"],
 	# VOLTRONE - electric performance
-	"noctra_vela": ["voltrone", "Volt S"],
-	"bosfor_serce": ["voltrone", "Amp R"],
-	"bosfor_kivilcim": ["voltrone", "Watt E"],
+	"noctra_vela": ["voltrone", "Lumen S"],
+	"bosfor_serce": ["voltrone", "Flux R"],
+	"bosfor_kivilcim": ["voltrone", "Arc E"],
 	# NIGHTFORGE - heritage classics that echo the modern line
-	"bosfor_kartal": ["nightforge", "Raze Mk II"],
-	"bosfor_lale": ["nightforge", "Eclipse Mk I"],
-	"bosfor_galata": ["nightforge", "Phantom Mk I"],
-	"bosfor_moda": ["nightforge", "Phantom Mk II"],
-	"bosfor_pera": ["nightforge", "Valkyr Mk I"],
-	"bosfor_sahil": ["nightforge", "Velocity Mk I"],
+	"bosfor_kartal": ["nightforge", "Arcturus Mk II"],
+	"bosfor_lale": ["nightforge", "Vesper Mk I"],
+	"bosfor_galata": ["nightforge", "Belvane Mk I"],
+	"bosfor_moda": ["nightforge", "Belvane Mk II"],
+	"bosfor_pera": ["nightforge", "Linnet Mk I"],
+	"bosfor_sahil": ["nightforge", "Tidewater Mk I"],
 }
 
 
 ## Factory colour of a model when it is not the maker's own paint. Several makers sell look-alike hulls (one vinish.dev
-## body family carries the Valkyr, Phantom and Katana; Blackridge's four coupes share a shape), so every model of a
+## body family carries the Aurelion, Vantaro and Kagero; Blackridge's four coupes share a shape), so every model of a
 ## maker gets its own colour and the collection, the rival grid and the thumbnails read as different cars. The ids and
 ## saves are untouched: this is only the default paint of a car the player has not painted (BrandPaint.for_car).
 const MODEL_PAINT: Dictionary = {
-	"bosfor_yildirim": Color(0.30, 0.32, 0.36),  # Valkyr: titanium with the gold Aerovane calipers
-	"kestrel_vanta": Color(0.96, 0.70, 0.06),  # Velocity: giallo
-	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Raze: arancio
-	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Eclipse: verde
-	"noctra_regent": Color(0.05, 0.07, 0.15),  # Valiance: midnight blue
-	"noctra_sovereign": Color(0.32, 0.04, 0.08),  # Sovereign: claret
-	"noctra_azure": Color(0.56, 0.64, 0.72),  # Spectre: glacier blue
-	"arden_havoc": Color(0.50, 0.04, 0.05),  # Nemesis: brick red
-	"arden_shaker": Color(0.26, 0.44, 0.10),  # Havoc: olive
-	"arden_ramjet": Color(0.17, 0.18, 0.20),  # Surge: gunmetal
-	"atmaca_modified": Color(0.22, 0.08, 0.34),  # Cinder D: midnight purple
-	"kestrel_lynx": Color(0.70, 0.06, 0.09),  # Shogun R: crimson
-	"bosfor_vali": Color(0.52, 0.24, 0.09),  # Warden: copper
-	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Amp R: Voltrone yellow
-	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Watt E: teal
-	"noctra_titan": Color(0.11, 0.12, 0.13),  # Obsidian R9: graphite
-	"noctra_volta": Color(0.88, 0.88, 0.86),  # Pulse GT-X: pearl white
-	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Apex GT-R: Vexron blue
-	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Eclipse Mk I: hyacinth
-	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Phantom Mk I: bottle green
-	"bosfor_moda": Color(0.08, 0.12, 0.27),  # Phantom Mk II: navy
-	"bosfor_pera": Color(0.38, 0.06, 0.07),  # Valkyr Mk I: maroon
-	"bosfor_sahil": Color(0.56, 0.70, 0.62),  # Velocity Mk I: sea foam
+	"bosfor_yildirim": Color(0.30, 0.32, 0.36),  # Aurelion: titanium with the gold Aerovane calipers
+	"kestrel_vanta": Color(0.96, 0.70, 0.06),  # Altessa: giallo
+	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
+	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Cassira: verde
+	"noctra_regent": Color(0.05, 0.07, 0.15),  # Marlowe: midnight blue
+	"noctra_sovereign": Color(0.32, 0.04, 0.08),  # Ashcombe: claret
+	"noctra_azure": Color(0.56, 0.64, 0.72),  # Windmere: glacier blue
+	"arden_havoc": Color(0.50, 0.04, 0.05),  # Wildfire: brick red
+	"arden_shaker": Color(0.26, 0.44, 0.10),  # Stampede: olive
+	"arden_ramjet": Color(0.17, 0.18, 0.20),  # Hardline: gunmetal
+	"atmaca_modified": Color(0.22, 0.08, 0.34),  # Hotaru D: midnight purple
+	"kestrel_lynx": Color(0.70, 0.06, 0.09),  # Tenryu R: crimson
+	"bosfor_vali": Color(0.52, 0.24, 0.09),  # Kumo: copper
+	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Flux R: Voltrone yellow
+	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
+	"noctra_titan": Color(0.11, 0.12, 0.13),  # Stahl R9: graphite
+	"noctra_volta": Color(0.88, 0.88, 0.86),  # Funke GT-X: pearl white
+	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT-R: Vexron blue
+	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Vesper Mk I: hyacinth
+	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Belvane Mk I: bottle green
+	"bosfor_moda": Color(0.08, 0.12, 0.27),  # Belvane Mk II: navy
+	"bosfor_pera": Color(0.38, 0.06, 0.07),  # Linnet Mk I: maroon
+	"bosfor_sahil": Color(0.56, 0.70, 0.62),  # Tidewater Mk I: sea foam
 }
 
 static func brand_id(car_id: String) -> String:
