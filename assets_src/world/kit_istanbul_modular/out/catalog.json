@@ -943,7 +943,7 @@
    "height": 7.0,
    "tris": {
     "LOD0": 4482,
-    "LOD1": 262,
+    "LOD1": 290,
     "LOD2": 10
    },
    "materials": [
@@ -1066,7 +1066,7 @@
    "height": 10.9,
    "tris": {
     "LOD0": 4556,
-    "LOD1": 418,
+    "LOD1": 456,
     "LOD2": 10
    },
    "materials": [
@@ -1179,7 +1179,7 @@
    "height": 21.412,
    "tris": {
     "LOD0": 8905,
-    "LOD1": 492,
+    "LOD1": 588,
     "LOD2": 10
    },
    "materials": [
@@ -1270,7 +1270,7 @@
    "height": 17.28,
    "tris": {
     "LOD0": 7476,
-    "LOD1": 494,
+    "LOD1": 572,
     "LOD2": 10
    },
    "materials": [
@@ -1363,7 +1363,7 @@
    "height": 25.2,
    "tris": {
     "LOD0": 7468,
-    "LOD1": 1552,
+    "LOD1": 1754,
     "LOD2": 10
    },
    "materials": [
@@ -1460,7 +1460,7 @@
    "height": 22.2,
    "tris": {
     "LOD0": 7426,
-    "LOD1": 1558,
+    "LOD1": 1744,
     "LOD2": 10
    },
    "materials": [
@@ -1570,17 +1570,14 @@
    "depth": 15.31,
    "height": 28.38,
    "tris": {
-    "LOD0": 7358,
-    "LOD1": 1868,
+    "LOD0": 7858,
+    "LOD1": 1010,
     "LOD2": 10
    },
    "materials": [
     "M_Apt_AC",
-    "M_Apt_AwningGreen",
-    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
-    "M_Awn_Burgundy",
     "M_Awn_Cream",
     "M_Awn_Navy",
     "M_Awning_Teal",
@@ -1668,6 +1665,218 @@
    }
   },
   {
+   "id": "bld_tk_a2",
+   "type": "bld_tk",
+   "variant": "a2",
+   "file": "bld_tk_a2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "taksim",
+    "apartman",
+    "stone",
+    "cast_iron_balcony",
+    "rustication",
+    "shops"
+   ],
+   "storeys": 6,
+   "width": 8.972,
+   "depth": 14.31,
+   "height": 24.78,
+   "tris": {
+    "LOD0": 5978,
+    "LOD1": 810,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Awning_Red",
+    "M_Brick_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Dd_ShelfBlue",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Black",
+    "M_Lamp_Interior",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Apt_Ochre",
+    "M_Plaster_Stone_White",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_tk_a2_basecolor.png",
+    "textures/impostor_bld_tk_a2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      1.2,
+      3.81,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -3.95,
+      5.1,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A2 six-storey narrow sand-ochre render apartment, dark stone base, individual iron balconies, gazete bayii",
+   "collider": {
+    "name": "bld_tk_a2-colonly",
+    "type": "box",
+    "size": [
+     8.972,
+     24.78,
+     14.31
+    ],
+    "center": [
+     0.126,
+     12.39,
+     -6.005
+    ]
+   }
+  },
+  {
+   "id": "bld_tk_a3",
+   "type": "bld_tk",
+   "variant": "a3",
+   "file": "bld_tk_a3.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "taksim",
+    "apartman",
+    "stone",
+    "cast_iron_balcony",
+    "rustication",
+    "shops"
+   ],
+   "storeys": 7,
+   "width": 13.32,
+   "depth": 15.31,
+   "height": 28.58,
+   "tris": {
+    "LOD0": 8704,
+    "LOD1": 1156,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Apt_Tank",
+    "M_Apt_TankDark",
+    "M_Awn_Burgundy",
+    "M_Awn_Cream",
+    "M_Awning_Red",
+    "M_Brick_Red",
+    "M_CeilingStrip",
+    "M_Concrete_Smooth",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Iron_Black",
+    "M_Lamp_Interior",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Apt_Cream",
+    "M_Plaster_Greige",
+    "M_Plaster_Stone_White",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Ashlar",
+    "M_WindowAtlas",
+    "M_Wood_Planks"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_tk_a3_basecolor.png",
+    "textures/impostor_bld_tk_a3_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -3.7,
+      4.01,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_sign_02",
+     "position": [
+      3.7,
+      4.01,
+      0.14
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_blade_01",
+     "position": [
+      -1.25,
+      5.5,
+      0.3
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A3 seven-storey greige apartment, four bays, balconies on the two middle bays, pastane and doner evi",
+   "collider": {
+    "name": "bld_tk_a3-colonly",
+    "type": "box",
+    "size": [
+     13.32,
+     28.58,
+     15.31
+    ],
+    "center": [
+     0.0,
+     14.29,
+     -6.505
+    ]
+   }
+  },
+  {
    "id": "bld_tk_b1",
    "type": "bld_tk",
    "variant": "b1",
@@ -1686,19 +1895,17 @@
    "depth": 16.31,
    "height": 34.6,
    "tris": {
-    "LOD0": 9304,
-    "LOD1": 2536,
+    "LOD0": 8940,
+    "LOD1": 1762,
     "LOD2": 10
    },
    "materials": [
     "M_Apt_AC",
-    "M_Apt_AwningGreen",
     "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
     "M_Apt_TankDark",
     "M_Awn_Black",
-    "M_Awn_Burgundy",
     "M_Awn_Cream",
     "M_Awn_Navy",
     "M_CeilingStrip",
@@ -1801,7 +2008,7 @@
    "height": 39.42,
    "tris": {
     "LOD0": 9437,
-    "LOD1": 2122,
+    "LOD1": 1664,
     "LOD2": 20
    },
    "materials": [
@@ -1915,7 +2122,7 @@
    "height": 37.02,
    "tris": {
     "LOD0": 8534,
-    "LOD1": 1864,
+    "LOD1": 1580,
     "LOD2": 20
    },
    "materials": [
@@ -2031,7 +2238,7 @@
    "height": 26.84,
    "tris": {
     "LOD0": 6002,
-    "LOD1": 704,
+    "LOD1": 842,
     "LOD2": 10
    },
    "materials": [
@@ -2144,7 +2351,7 @@
    "height": 22.54,
    "tris": {
     "LOD0": 5184,
-    "LOD1": 656,
+    "LOD1": 772,
     "LOD2": 10
    },
    "materials": [
@@ -2257,7 +2464,7 @@
    "height": 27.04,
    "tris": {
     "LOD0": 5696,
-    "LOD1": 834,
+    "LOD1": 984,
     "LOD2": 10
    },
    "materials": [
@@ -2368,7 +2575,7 @@
    "height": 31.5,
    "tris": {
     "LOD0": 8958,
-    "LOD1": 1879,
+    "LOD1": 2037,
     "LOD2": 10
    },
    "materials": [
@@ -2458,296 +2665,6 @@
    }
   },
   {
-   "id": "bld_ns_s1",
-   "type": "bld_ns",
-   "variant": "s1",
-   "file": "bld_ns_s1.glb",
-   "district": "istanbul",
-   "tags": [
-    "istanbul",
-    "nisantasi",
-    "showroom",
-    "glass_front"
-   ],
-   "storeys": 2,
-   "width": 12.36,
-   "depth": 15.72,
-   "height": 12.9,
-   "tris": {
-    "LOD0": 3314,
-    "LOD1": 266,
-    "LOD2": 10
-   },
-   "materials": [
-    "M_Apt_AC",
-    "M_Apt_AwningGreen",
-    "M_Awn_Black",
-    "M_Brass",
-    "M_Car_Blue",
-    "M_Car_Glass",
-    "M_Car_Silver",
-    "M_Concrete_Smooth",
-    "M_Dd_Tyre",
-    "M_Floor_Polished",
-    "M_Frame",
-    "M_ImpostorAtlas",
-    "M_Lamp_Warm",
-    "M_Metal_Dark",
-    "M_Metal_Painted",
-    "M_Neon_Letters_Gold",
-    "M_Neon_Letters_Warm",
-    "M_Paint_Door_Blue",
-    "M_Plaster_Stone_White",
-    "M_Plaster_Stucco_Cream",
-    "M_Roof_Bitumen",
-    "M_ShopGlass",
-    "M_ShopInterior",
-    "M_Stone_Dark",
-    "M_Stone_Travertine",
-    "M_WindowAtlas"
-   ],
-   "impostor_textures": [
-    "textures/impostor_bld_ns_s1_basecolor.png",
-    "textures/impostor_bld_ns_s1_emissive.png"
-   ],
-   "anchors": [],
-   "notes": "S1 Hunkar Motor Salonu luxury car showroom, 12 m glass front, two cars on a polished floor, office floor above, gold name letters",
-   "collider": {
-    "name": "bld_ns_s1-colonly",
-    "type": "box",
-    "size": [
-     12.36,
-     12.9,
-     15.72
-    ],
-    "center": [
-     0.02,
-     6.45,
-     -6.3
-    ]
-   }
-  },
-  {
-   "id": "bld_tk_a2",
-   "type": "bld_tk",
-   "variant": "a2",
-   "file": "bld_tk_a2.glb",
-   "district": "istanbul",
-   "tags": [
-    "istanbul",
-    "taksim",
-    "apartman",
-    "stone",
-    "cast_iron_balcony",
-    "rustication",
-    "shops"
-   ],
-   "storeys": 6,
-   "width": 8.972,
-   "depth": 14.31,
-   "height": 24.78,
-   "tris": {
-    "LOD0": 5446,
-    "LOD1": 1304,
-    "LOD2": 10
-   },
-   "materials": [
-    "M_Apt_AC",
-    "M_Apt_AwningGreen",
-    "M_Apt_AwningOchre",
-    "M_Apt_Dish",
-    "M_Apt_Tank",
-    "M_Awn_Burgundy",
-    "M_Awn_Cream",
-    "M_Awn_Navy",
-    "M_Awning_Red",
-    "M_Brick_Red",
-    "M_CeilingStrip",
-    "M_Concrete_Smooth",
-    "M_Dd_ShelfBlue",
-    "M_Frame",
-    "M_ImpostorAtlas",
-    "M_Iron_Black",
-    "M_Lamp_Interior",
-    "M_Metal_Painted",
-    "M_Paint_Door_Blue",
-    "M_Plaster_Apt_Cream",
-    "M_Plaster_Apt_Ochre",
-    "M_Plaster_Stone_White",
-    "M_Roof_Bitumen",
-    "M_ShopGlass",
-    "M_ShopInterior",
-    "M_SignBand",
-    "M_Stone_Dark",
-    "M_WindowAtlas",
-    "M_Wood_Planks"
-   ],
-   "impostor_textures": [
-    "textures/impostor_bld_tk_a2_basecolor.png",
-    "textures/impostor_bld_tk_a2_emissive.png"
-   ],
-   "anchors": [
-    {
-     "name": "anchor_sign_01",
-     "position": [
-      1.2,
-      3.81,
-      0.14
-     ],
-     "normal": [
-      0.0,
-      0.0,
-      1.0
-     ]
-    },
-    {
-     "name": "anchor_blade_01",
-     "position": [
-      -3.95,
-      5.1,
-      0.3
-     ],
-     "normal": [
-      0.0,
-      0.0,
-      1.0
-     ]
-    }
-   ],
-   "notes": "A2 six-storey narrow sand-ochre render apartment, dark stone base, individual iron balconies, gazete bayii",
-   "collider": {
-    "name": "bld_tk_a2-colonly",
-    "type": "box",
-    "size": [
-     8.972,
-     24.78,
-     14.31
-    ],
-    "center": [
-     0.126,
-     12.39,
-     -6.005
-    ]
-   }
-  },
-  {
-   "id": "bld_tk_a3",
-   "type": "bld_tk",
-   "variant": "a3",
-   "file": "bld_tk_a3.glb",
-   "district": "istanbul",
-   "tags": [
-    "istanbul",
-    "taksim",
-    "apartman",
-    "stone",
-    "cast_iron_balcony",
-    "rustication",
-    "shops"
-   ],
-   "storeys": 7,
-   "width": 13.32,
-   "depth": 15.31,
-   "height": 28.58,
-   "tris": {
-    "LOD0": 8200,
-    "LOD1": 2146,
-    "LOD2": 10
-   },
-   "materials": [
-    "M_Apt_AC",
-    "M_Apt_AwningGreen",
-    "M_Apt_AwningOchre",
-    "M_Apt_Dish",
-    "M_Apt_Tank",
-    "M_Apt_TankDark",
-    "M_Awn_Burgundy",
-    "M_Awn_Cream",
-    "M_Awn_Navy",
-    "M_Awning_Red",
-    "M_Brick_Red",
-    "M_CeilingStrip",
-    "M_Concrete_Smooth",
-    "M_Frame",
-    "M_ImpostorAtlas",
-    "M_Iron_Black",
-    "M_Lamp_Interior",
-    "M_Metal_Painted",
-    "M_Paint_Door_Blue",
-    "M_Paint_Shutter_Green",
-    "M_Plaster_Apt_Cream",
-    "M_Plaster_Greige",
-    "M_Plaster_Stone_White",
-    "M_Roof_Bitumen",
-    "M_ShopGlass",
-    "M_ShopInterior",
-    "M_SignBand",
-    "M_Stone_Ashlar",
-    "M_WindowAtlas",
-    "M_Wood_Planks"
-   ],
-   "impostor_textures": [
-    "textures/impostor_bld_tk_a3_basecolor.png",
-    "textures/impostor_bld_tk_a3_emissive.png"
-   ],
-   "anchors": [
-    {
-     "name": "anchor_sign_01",
-     "position": [
-      -3.7,
-      4.01,
-      0.14
-     ],
-     "normal": [
-      0.0,
-      0.0,
-      1.0
-     ]
-    },
-    {
-     "name": "anchor_sign_02",
-     "position": [
-      3.7,
-      4.01,
-      0.14
-     ],
-     "normal": [
-      0.0,
-      0.0,
-      1.0
-     ]
-    },
-    {
-     "name": "anchor_blade_01",
-     "position": [
-      -1.25,
-      5.5,
-      0.3
-     ],
-     "normal": [
-      0.0,
-      0.0,
-      1.0
-     ]
-    }
-   ],
-   "notes": "A3 seven-storey greige apartment, four bays, balconies on the two middle bays, pastane and doner evi",
-   "collider": {
-    "name": "bld_tk_a3-colonly",
-    "type": "box",
-    "size": [
-     13.32,
-     28.58,
-     15.31
-    ],
-    "center": [
-     0.0,
-     14.29,
-     -6.505
-    ]
-   }
-  },
-  {
    "id": "bld_ns_a4",
    "type": "bld_ns",
    "variant": "a4",
@@ -2767,7 +2684,7 @@
    "height": 23.14,
    "tris": {
     "LOD0": 5152,
-    "LOD1": 616,
+    "LOD1": 732,
     "LOD2": 10
    },
    "materials": [
@@ -2879,7 +2796,7 @@
    "height": 28.0,
    "tris": {
     "LOD0": 7140,
-    "LOD1": 1491,
+    "LOD1": 1615,
     "LOD2": 10
    },
    "materials": [
@@ -2968,6 +2885,76 @@
    }
   },
   {
+   "id": "bld_ns_s1",
+   "type": "bld_ns",
+   "variant": "s1",
+   "file": "bld_ns_s1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "nisantasi",
+    "showroom",
+    "glass_front"
+   ],
+   "storeys": 2,
+   "width": 12.36,
+   "depth": 15.72,
+   "height": 12.9,
+   "tris": {
+    "LOD0": 3314,
+    "LOD1": 294,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Awn_Black",
+    "M_Brass",
+    "M_Car_Blue",
+    "M_Car_Glass",
+    "M_Car_Silver",
+    "M_Concrete_Smooth",
+    "M_Dd_Tyre",
+    "M_Floor_Polished",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Lamp_Warm",
+    "M_Metal_Dark",
+    "M_Metal_Painted",
+    "M_Neon_Letters_Gold",
+    "M_Neon_Letters_Warm",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Stone_White",
+    "M_Plaster_Stucco_Cream",
+    "M_Roof_Bitumen",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_Stone_Dark",
+    "M_Stone_Travertine",
+    "M_WindowAtlas"
+   ],
+   "impostor_textures": [
+    "textures/impostor_bld_ns_s1_basecolor.png",
+    "textures/impostor_bld_ns_s1_emissive.png"
+   ],
+   "anchors": [],
+   "notes": "S1 Hunkar Motor Salonu luxury car showroom, 12 m glass front, two cars on a polished floor, office floor above, gold name letters",
+   "collider": {
+    "name": "bld_ns_s1-colonly",
+    "type": "box",
+    "size": [
+     12.36,
+     12.9,
+     15.72
+    ],
+    "center": [
+     0.02,
+     6.45,
+     -6.3
+    ]
+   }
+  },
+  {
    "id": "bld_ns_l1",
    "type": "bld_ns",
    "variant": "l1",
@@ -2990,7 +2977,7 @@
    "height": 39.29,
    "tris": {
     "LOD0": 11890,
-    "LOD1": 1585,
+    "LOD1": 1643,
     "LOD2": 10
    },
    "materials": [
@@ -3057,7 +3044,7 @@
    "height": 8.3,
    "tris": {
     "LOD0": 4574,
-    "LOD1": 386,
+    "LOD1": 408,
     "LOD2": 10
    },
    "materials": [
@@ -3175,7 +3162,7 @@
    "height": 13.24,
    "tris": {
     "LOD0": 4628,
-    "LOD1": 418,
+    "LOD1": 440,
     "LOD2": 10
    },
    "materials": [
@@ -3273,7 +3260,7 @@
    "height": 17.79,
    "tris": {
     "LOD0": 7221,
-    "LOD1": 354,
+    "LOD1": 424,
     "LOD2": 10
    },
    "materials": [

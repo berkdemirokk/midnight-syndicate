@@ -22,7 +22,7 @@ extends Resource
 @export var time_of_day: String = "night"  ## "day", "sunset" or "night" (TimeOfDay presets); unknown values race at night
 @export var weather: String = ""  ## "wet" or "dry" overrides the hour's own rain; "" keeps the preset (night rains, day and sunset do not)
 @export var event_id: String = "dev_circuit"  ## key for GameState.record_result
-@export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.4  ## wet road mirror size, High preset
+@export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.5  ## wet road mirror size, High preset (0.4 showed stepped texel blocks on Taksim; 0.5 is ~1.56x mirror pixels, not measured on iPhone)
 @export_range(0.5, 16.0, 0.1) var reflection_mesh_lod_threshold_high: float = 8.0 ## mirror mesh LOD error in pixels, High preset (Bogaz night: 25k primitives fewer than 1 px, no visible change in the blurred reflection)
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_m: float = 60.0 ## mirror far clip, High preset (100 m put the replay orbit at 470k primitives)
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_phone_m: float = 50.0 ## mirror far clip on the phone profile (Bogaz High launch at 450k with 60 m, fx/perf; the desktop profile keeps reflection_max_distance_m)

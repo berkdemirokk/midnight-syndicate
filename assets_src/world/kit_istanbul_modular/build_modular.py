@@ -668,6 +668,9 @@ def build_shed(sp, lod, rng):
                     bi.win_op(ops, rng, cu - 0.55, cu + 0.55, GH + 0.9, GH + 2.3, wall, 0.4, False)
         bb.wall_decomp(b, fc, ops, wall, base, 1.0 if name == "front" else 0.9)
         bb.emit_ops(b, fc, ops, dface)
+        if not detail and name != "front":          # LOD1 side and back: sills and eave band
+            city_families.side_sills(b, fc, ops, trim)
+            city_families.flat_band(b, fc, -0.05, fc.W + 0.05, ze - 0.22, ze, -0.14, trim)
         if detail:
             win_frames_lite(b, fc, ops, trim, surround=(name == "front"))
             bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.22, ze, -0.14, 0.0, trim)                 # cornice / eave band
@@ -793,6 +796,9 @@ def build_stone(sp, lod, rng):
             ops = bi.plain_ops(rng, f, False, floors_z, nb, wall, 0.4, 0.95, FHs - 1.0)
         bb.wall_decomp(b, f, ops, wall, base, GH if name == "front" else 1.0)
         bb.emit_ops(b, f, ops, dface)
+        if not detail and name != "front":          # LOD1 side and back: sills and eave band
+            city_families.side_sills(b, f, ops, trim)
+            city_families.flat_band(b, f, -0.05, f.W + 0.05, ze - 0.22, ze, -0.14, trim)
         if detail:
             if name == "front":
                 bi.win_frames(b, f, ops, trim, "M_Paint_Shutter_Green", True)
@@ -957,6 +963,10 @@ def build_apt70(sp, lod, rng):
             if name != "front":
                 for uu in (0.0, f.W - 0.3):
                     bb.fbox(b, f, uu, uu + 0.3, 1.0, ze - 0.3, -0.07, 0.0, FRAME)
+        if not detail and name != "front":              # LOD1 side and back: the same bands, corners, sills and cornice as LOD0
+            city_families.side_frame(b, f, sp, {"zs": zs, "ze": ze}, 1)
+            city_families.side_sills(b, f, ops, trim)
+            city_families.flat_band(b, f, -0.05, f.W + 0.05, ze - 0.3, ze + 0.12, -0.22, trim)
         if name != "front":
             continue
         if detail:

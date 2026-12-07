@@ -172,6 +172,9 @@ func test_night_matches_the_old_tint() -> void:
 				var night: TimeOfDay = TimeOfDay.preset("night", weather).for_track(path)
 				night.apply_materials(root)
 				var old: float = _old_effective("night", preset_id, path, weather != "dry")
+				# Galata night: darker wet cobble on purpose (concept 02_Galata, ROAD_TONE night row 0.8), not a regression
+				if path.contains("istanbul_galata"):
+					old *= 0.8
 				var now: float = _effective(road)
 				worst = maxf(worst, absf(now - old) / old)
 				check(absf(now - old) <= old * 0.01, "night %s '%s' %s: x%.4f, was x%.4f" % [preset_id, weather, path.get_file(), now, old])

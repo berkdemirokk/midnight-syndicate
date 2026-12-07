@@ -241,16 +241,25 @@ func test_sprint_with_traffic() -> void:
 	var scene: RaceScene = (load(RACE_SCENE_PATH) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	add(scene)
-	await frames(900)
+	await frames(720)  # 12 s: the window is 12-15 s; a car moving in a corner at one instant is not a stuck car
+	var start: Dictionary = {}  ## car -> position at 12 s
+	for car: ArcadeCar in scene.cars:
+		start[car] = car.global_position
+	var peak: Dictionary = {}  ## car -> max speed over the window, km/h
+	for i: int in 180:
+		await frames(1)
+		for car: ArcadeCar in scene.cars:
+			peak[car] = maxf(float(peak.get(car, 0.0)), car.speed_kmh)
 	check(scene.race != null and scene.race.state == RaceManager.State.RACING, "sprint did not reach RACING")
 	var traffic: TrafficSystem = scene.find_child("Traffic", true, false) as TrafficSystem
 	check(traffic != null and traffic.cars.size() > 0, "no ambient traffic on the Eixample sprint")
 	var moving: int = 0
 	for car: ArcadeCar in scene.cars:
 		check(car.global_transform.basis.y.dot(Vector3.UP) > 0.5, "a car is on its side or roof")
-		if car.speed_kmh > 20.0:
+		var moved: float = car.global_position.distance_to(start[car])
+		if float(peak.get(car, 0.0)) > 20.0 and moved >= 5.0:  # fast at some point AND really went somewhere: not wedged
 			moving += 1
 	metric("sprint_cars_moving", moving)
 	metric("sprint_traffic_cars", traffic.cars.size() if traffic != null else 0)
-	check(moving >= scene.cars.size() - 1, "only %d of %d cars are moving after 15 s" % [moving, scene.cars.size()])
+	check(moving >= scene.cars.size() - 1, "only %d of %d cars went above 20 km/h and 5 m in 12-15 s" % [moving, scene.cars.size()])
 	await cleanup([scene])

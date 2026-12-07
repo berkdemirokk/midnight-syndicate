@@ -1,0 +1,10610 @@
+{
+	"hits": [
+		{
+			"impulse": 3455.0,
+			"t": 2.8
+		}
+	],
+	"rows": [
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 1.0,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 0.2,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 3.2,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 0.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 0.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 3.2,
+			"gear": 1,
+			"kmh": 3.2,
+			"place": 4,
+			"shown": 1,
+			"t": 0.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 0.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 3.9,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 2.4,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 7.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 3.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 7.4,
+			"gear": 1,
+			"kmh": 7.4,
+			"place": 4,
+			"shown": 1,
+			"t": 0.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 2.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 6.8,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 5.5,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 10.9,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 1.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 6.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 10.9,
+			"gear": 1,
+			"kmh": 10.9,
+			"place": 4,
+			"shown": 1,
+			"t": 0.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 4.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 9.7,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 8.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 13.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 4.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 9.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 13.6,
+			"gear": 1,
+			"kmh": 13.6,
+			"place": 4,
+			"shown": 1,
+			"t": 0.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 6.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 12.5,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 11.8,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 16.3,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 7.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 12.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 16.3,
+			"gear": 1,
+			"kmh": 16.3,
+			"place": 4,
+			"shown": 1,
+			"t": 0.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 8.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 15.4,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 14.9,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 19.1,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 10.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 15.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 19.1,
+			"gear": 1,
+			"kmh": 19.1,
+			"place": 4,
+			"shown": 1,
+			"t": 0.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 10.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 18.2,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 18.1,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 21.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 12.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 17.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 21.8,
+			"gear": 1,
+			"kmh": 21.8,
+			"place": 4,
+			"shown": 1,
+			"t": 0.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 12.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 21.1,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 21.2,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 24.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 15.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 20.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 24.5,
+			"gear": 1,
+			"kmh": 24.5,
+			"place": 4,
+			"shown": 1,
+			"t": 0.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 14.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 24.1,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 24.3,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 27.3,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 18.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 23.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 27.3,
+			"gear": 1,
+			"kmh": 27.3,
+			"place": 4,
+			"shown": 1,
+			"t": 0.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 16.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 27.0,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 27.5,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 30.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 21.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 26.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 30.0,
+			"gear": 1,
+			"kmh": 30.0,
+			"place": 4,
+			"shown": 1,
+			"t": 1.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 18.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 30.0,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 30.6,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 32.7,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 24.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 29.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 32.7,
+			"gear": 1,
+			"kmh": 32.7,
+			"place": 4,
+			"shown": 1,
+			"t": 1.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 19.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 32.9,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 33.6,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 35.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 26.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 32.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 35.4,
+			"gear": 1,
+			"kmh": 35.4,
+			"place": 4,
+			"shown": 1,
+			"t": 1.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 21.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 35.7,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 36.6,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 38.2,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 29.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 33.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 38.2,
+			"gear": 1,
+			"kmh": 38.2,
+			"place": 4,
+			"shown": 1,
+			"t": 1.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 23.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 38.5,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 39.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 40.9,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 32.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 33.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 40.9,
+			"gear": 1,
+			"kmh": 40.9,
+			"place": 4,
+			"shown": 1,
+			"t": 1.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 26.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 41.3,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.88
+				},
+				{
+					"gear": 1,
+					"kmh": 42.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 44.9,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 35.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 32.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 44.8,
+			"gear": 1,
+			"kmh": 44.9,
+			"place": 4,
+			"shown": 1,
+			"t": 1.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 29.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 43.4,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 45.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 48.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 38.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 32.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 48.5,
+			"gear": 1,
+			"kmh": 48.5,
+			"place": 4,
+			"shown": 1,
+			"t": 1.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 32.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 40.5,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 48.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 51.2,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 41.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 32.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 51.2,
+			"gear": 1,
+			"kmh": 51.2,
+			"place": 4,
+			"shown": 1,
+			"t": 1.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 35.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 35.7,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 51.8,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 54.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 43.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 34.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 53.9,
+			"gear": 1,
+			"kmh": 54.0,
+			"place": 4,
+			"shown": 1,
+			"t": 1.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 37.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 31.9,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 1,
+					"kmh": 54.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 56.7,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 46.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 35.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 56.7,
+			"gear": 1,
+			"kmh": 56.7,
+			"place": 4,
+			"shown": 1,
+			"t": 1.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 40.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 30.1,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 57.6,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 59.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 49.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 35.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 59.4,
+			"gear": 1,
+			"kmh": 59.4,
+			"place": 4,
+			"shown": 1,
+			"t": 2.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 1,
+					"kmh": 43.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.91
+				},
+				{
+					"gear": 1,
+					"kmh": 29.8,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.22
+				},
+				{
+					"gear": 2,
+					"kmh": 60.5,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 62.1,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 52.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 35.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 62.1,
+			"gear": 1,
+			"kmh": 62.1,
+			"place": 4,
+			"shown": 1,
+			"t": 2.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 46.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 31.0,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.58
+				},
+				{
+					"gear": 2,
+					"kmh": 63.4,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 66.1,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 55.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 1,
+					"kmh": 35.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 66.1,
+			"gear": 1,
+			"kmh": 66.1,
+			"place": 4,
+			"shown": 1,
+			"t": 2.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 49.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 33.2,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.78
+				},
+				{
+					"gear": 2,
+					"kmh": 66.4,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 68.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 57.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 35.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 68.8,
+			"gear": 2,
+			"kmh": 68.8,
+			"place": 4,
+			"shown": 2,
+			"t": 2.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 52.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 35.9,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.9
+				},
+				{
+					"gear": 2,
+					"kmh": 69.5,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 69.7,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 60.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 35.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 69.7,
+			"gear": 2,
+			"kmh": 69.7,
+			"place": 4,
+			"shown": 2,
+			"t": 2.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 55.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 38.8,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 0.96
+				},
+				{
+					"gear": 2,
+					"kmh": 72.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 71.2,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 63.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 38.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 71.2,
+			"gear": 2,
+			"kmh": 71.2,
+			"place": 4,
+			"shown": 2,
+			"t": 2.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 58.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 41.8,
+					"n": "Aras",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 76.0,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 74.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 66.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 41.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 73.9,
+			"gear": 2,
+			"kmh": 74.0,
+			"place": 4,
+			"shown": 2,
+			"t": 2.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 61.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 79.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 44.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 77.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 69.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 44.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 77.8,
+			"gear": 2,
+			"kmh": 77.8,
+			"place": 4,
+			"shown": 2,
+			"t": 2.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 63.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 82.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 47.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 82.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 72.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 47.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 82.0,
+			"gear": 2,
+			"kmh": 82.0,
+			"place": 4,
+			"shown": 2,
+			"t": 2.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 66.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 85.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 67.9,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 64.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 0.79
+				},
+				{
+					"gear": 2,
+					"kmh": 75.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 1,
+					"kmh": 50.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 64.5,
+			"gear": 2,
+			"kmh": 64.6,
+			"place": 4,
+			"shown": 2,
+			"t": 2.9,
+			"throttle": 0.79
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 69.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 88.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 68.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 67.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 78.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 53.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 67.4,
+			"gear": 2,
+			"kmh": 67.5,
+			"place": 4,
+			"shown": 2,
+			"t": 3.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 72.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 92.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 70.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 71.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 80.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 57.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 71.0,
+			"gear": 2,
+			"kmh": 71.0,
+			"place": 4,
+			"shown": 2,
+			"t": 3.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 86.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 83.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 73.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 74.9,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 83.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 60.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 74.9,
+			"gear": 2,
+			"kmh": 74.9,
+			"place": 4,
+			"shown": 2,
+			"t": 3.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 89.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 86.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 77.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 77.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 86.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 63.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 77.8,
+			"gear": 2,
+			"kmh": 77.8,
+			"place": 4,
+			"shown": 2,
+			"t": 3.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 92.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 90.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 81.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 81.3,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 89.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 67.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 81.3,
+			"gear": 2,
+			"kmh": 81.3,
+			"place": 4,
+			"shown": 2,
+			"t": 3.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 95.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 93.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 84.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 84.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 92.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 70.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 84.5,
+			"gear": 2,
+			"kmh": 84.5,
+			"place": 4,
+			"shown": 2,
+			"t": 3.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 97.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 96.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 84.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 85.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 95.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 73.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 85.5,
+			"gear": 2,
+			"kmh": 85.5,
+			"place": 4,
+			"shown": 2,
+			"t": 3.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 100.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 99.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 85.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 86.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 98.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 77.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 86.5,
+			"gear": 2,
+			"kmh": 86.5,
+			"place": 4,
+			"shown": 2,
+			"t": 3.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 103.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 103.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 86.9,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 87.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 101.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 80.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 87.7,
+			"gear": 2,
+			"kmh": 87.8,
+			"place": 4,
+			"shown": 2,
+			"t": 3.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 106.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 106.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 88.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.23
+				},
+				{
+					"gear": 2,
+					"kmh": 89.3,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 104.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 83.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 89.3,
+			"gear": 2,
+			"kmh": 89.3,
+			"place": 4,
+			"shown": 2,
+			"t": 3.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 109.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 109.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 91.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.48
+				},
+				{
+					"gear": 2,
+					"kmh": 91.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 107.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 86.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 91.4,
+			"gear": 2,
+			"kmh": 91.4,
+			"place": 4,
+			"shown": 2,
+			"t": 4.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 112.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 113.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 93.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.66
+				},
+				{
+					"gear": 2,
+					"kmh": 93.9,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 109.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 89.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 93.9,
+			"gear": 2,
+			"kmh": 93.9,
+			"place": 4,
+			"shown": 2,
+			"t": 4.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 115.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 96.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.81
+				},
+				{
+					"gear": 2,
+					"kmh": 96.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 112.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 92.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 96.8,
+			"gear": 2,
+			"kmh": 96.8,
+			"place": 4,
+			"shown": 2,
+			"t": 4.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 118.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 99.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 2,
+					"kmh": 100.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 95.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 100.4,
+			"gear": 2,
+			"kmh": 100.4,
+			"place": 4,
+			"shown": 2,
+			"t": 4.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 121.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 102.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 104.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 98.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 104.6,
+			"gear": 2,
+			"kmh": 104.6,
+			"place": 4,
+			"shown": 2,
+			"t": 4.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 124.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.6,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 104.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 108.7,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 101.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 108.7,
+			"gear": 2,
+			"kmh": 108.7,
+			"place": 4,
+			"shown": 2,
+			"t": 4.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 127.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 107.4,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 112.9,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 104.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 112.8,
+			"gear": 2,
+			"kmh": 112.9,
+			"place": 4,
+			"shown": 2,
+			"t": 4.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 130.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 133.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 110.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.5,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 106.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 116.5,
+			"gear": 3,
+			"kmh": 116.5,
+			"place": 4,
+			"shown": 3,
+			"t": 4.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 132.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 112.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 117.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 109.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 117.6,
+			"gear": 3,
+			"kmh": 117.6,
+			"place": 4,
+			"shown": 3,
+			"t": 4.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 135.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.7,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 112.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 119.7,
+			"gear": 3,
+			"kmh": 119.7,
+			"place": 4,
+			"shown": 3,
+			"t": 4.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 138.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 117.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.1,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 124.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 123.1,
+			"gear": 3,
+			"kmh": 123.1,
+			"place": 4,
+			"shown": 3,
+			"t": 5.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 140.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 146.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 117.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 126.4,
+			"gear": 3,
+			"kmh": 126.4,
+			"place": 4,
+			"shown": 3,
+			"t": 5.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 142.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 148.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 122.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 117.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 129.8,
+			"gear": 3,
+			"kmh": 129.8,
+			"place": 4,
+			"shown": 3,
+			"t": 5.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 145.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 151.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 125.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 133.2,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 122.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 133.2,
+			"gear": 3,
+			"kmh": 133.2,
+			"place": 4,
+			"shown": 3,
+			"t": 5.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 147.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 153.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.31
+				},
+				{
+					"gear": 3,
+					"kmh": 125.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 136.6,
+			"gear": 3,
+			"kmh": 136.6,
+			"place": 4,
+			"shown": 3,
+			"t": 5.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 149.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 155.6,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 117.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.58
+				},
+				{
+					"gear": 3,
+					"kmh": 128.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 140.0,
+			"gear": 3,
+			"kmh": 140.0,
+			"place": 4,
+			"shown": 3,
+			"t": 5.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 151.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 157.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.4,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.3,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.76
+				},
+				{
+					"gear": 3,
+					"kmh": 130.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 143.3,
+			"gear": 3,
+			"kmh": 143.3,
+			"place": 4,
+			"shown": 3,
+			"t": 5.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 152.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 159.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 145.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 121.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.86
+				},
+				{
+					"gear": 3,
+					"kmh": 132.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.72
+				}
+			],
+			"fwd_kmh": 145.6,
+			"gear": 3,
+			"kmh": 145.6,
+			"place": 4,
+			"shown": 3,
+			"t": 5.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 154.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 162.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 148.0,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.92
+				},
+				{
+					"gear": 3,
+					"kmh": 134.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.66
+				}
+			],
+			"fwd_kmh": 148.0,
+			"gear": 3,
+			"kmh": 148.0,
+			"place": 4,
+			"shown": 3,
+			"t": 5.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 157.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 164.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 139.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 150.4,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.95
+				},
+				{
+					"gear": 3,
+					"kmh": 136.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.65
+				}
+			],
+			"fwd_kmh": 150.3,
+			"gear": 3,
+			"kmh": 150.4,
+			"place": 4,
+			"shown": 3,
+			"t": 5.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 159.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 166.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 141.9,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 152.8,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.96
+				},
+				{
+					"gear": 3,
+					"kmh": 137.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.66
+				}
+			],
+			"fwd_kmh": 152.7,
+			"gear": 3,
+			"kmh": 152.8,
+			"place": 4,
+			"shown": 3,
+			"t": 6.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 161.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 168.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 144.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 155.2,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 3,
+					"kmh": 139.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.67
+				}
+			],
+			"fwd_kmh": 155.2,
+			"gear": 3,
+			"kmh": 155.2,
+			"place": 4,
+			"shown": 3,
+			"t": 6.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 163.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 170.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 146.4,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 157.6,
+					"n": "Nova Rike",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 3,
+					"kmh": 141.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.69
+				}
+			],
+			"fwd_kmh": 157.6,
+			"gear": 3,
+			"kmh": 157.6,
+			"place": 4,
+			"shown": 3,
+			"t": 6.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 165.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 171.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 160.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 148.6,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 3,
+					"kmh": 142.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.71
+				}
+			],
+			"fwd_kmh": 160.0,
+			"gear": 3,
+			"kmh": 160.0,
+			"place": 3,
+			"shown": 3,
+			"t": 6.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 167.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 173.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 162.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 150.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.97
+				},
+				{
+					"gear": 3,
+					"kmh": 144.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.72
+				}
+			],
+			"fwd_kmh": 162.3,
+			"gear": 3,
+			"kmh": 162.3,
+			"place": 3,
+			"shown": 3,
+			"t": 6.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 169.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 175.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 164.6,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 152.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 141.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.96
+				},
+				{
+					"gear": 3,
+					"kmh": 146.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.73
+				}
+			],
+			"fwd_kmh": 164.6,
+			"gear": 3,
+			"kmh": 164.6,
+			"place": 3,
+			"shown": 3,
+			"t": 6.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 171.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 177.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 166.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 154.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.96
+				},
+				{
+					"gear": 3,
+					"kmh": 147.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.74
+				}
+			],
+			"fwd_kmh": 166.9,
+			"gear": 3,
+			"kmh": 166.9,
+			"place": 3,
+			"shown": 3,
+			"t": 6.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 173.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 179.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 169.1,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 156.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 146.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 149.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.81
+				}
+			],
+			"fwd_kmh": 169.0,
+			"gear": 3,
+			"kmh": 169.1,
+			"place": 3,
+			"shown": 3,
+			"t": 6.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 175.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 170.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 158.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 149.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 151.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.92
+				}
+			],
+			"fwd_kmh": 170.9,
+			"gear": 4,
+			"kmh": 170.9,
+			"place": 3,
+			"shown": 4,
+			"t": 6.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 177.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 182.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 171.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 160.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 152.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 153.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 171.4,
+			"gear": 4,
+			"kmh": 171.4,
+			"place": 3,
+			"shown": 4,
+			"t": 6.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 179.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 184.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 172.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 162.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 156.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 155.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 172.4,
+			"gear": 4,
+			"kmh": 172.4,
+			"place": 3,
+			"shown": 4,
+			"t": 7.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 181.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 185.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 174.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 164.6,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 159.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 158.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 174.0,
+			"gear": 4,
+			"kmh": 174.0,
+			"place": 3,
+			"shown": 4,
+			"t": 7.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 183.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 187.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.67
+				},
+				{
+					"gear": 4,
+					"kmh": 175.7,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 166.4,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 162.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 160.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 175.7,
+			"gear": 4,
+			"kmh": 175.7,
+			"place": 3,
+			"shown": 4,
+			"t": 7.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 187.9,
+					"n": "Baran",
+					"place": 1,
+					"throttle": 0.44
+				},
+				{
+					"gear": 5,
+					"kmh": 185.1,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 177.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 168.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 165.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 162.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 177.3,
+			"gear": 4,
+			"kmh": 177.4,
+			"place": 3,
+			"shown": 4,
+			"t": 7.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 188.4,
+					"n": "Baran",
+					"place": 1,
+					"throttle": 0.33
+				},
+				{
+					"gear": 5,
+					"kmh": 187.0,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 179.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 170.0,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 168.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 164.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 179.0,
+			"gear": 4,
+			"kmh": 179.0,
+			"place": 3,
+			"shown": 4,
+			"t": 7.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 188.8,
+					"n": "Baran",
+					"place": 1,
+					"throttle": 0.31
+				},
+				{
+					"gear": 5,
+					"kmh": 188.9,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.7,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 171.7,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 171.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 166.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 180.7,
+			"gear": 4,
+			"kmh": 180.7,
+			"place": 3,
+			"shown": 4,
+			"t": 7.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 189.2,
+					"n": "Baran",
+					"place": 1,
+					"throttle": 0.35
+				},
+				{
+					"gear": 5,
+					"kmh": 190.7,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 182.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 173.4,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 174.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 168.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 182.4,
+			"gear": 4,
+			"kmh": 182.5,
+			"place": 3,
+			"shown": 4,
+			"t": 7.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 189.7,
+					"n": "Baran",
+					"place": 1,
+					"throttle": 0.45
+				},
+				{
+					"gear": 5,
+					"kmh": 192.5,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 184.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 175.1,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 177.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 169.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 184.2,
+			"gear": 4,
+			"kmh": 184.2,
+			"place": 3,
+			"shown": 4,
+			"t": 7.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 194.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 190.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.57
+				},
+				{
+					"gear": 4,
+					"kmh": 186.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 176.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 179.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 171.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 186.0,
+			"gear": 4,
+			"kmh": 186.0,
+			"place": 3,
+			"shown": 4,
+			"t": 7.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 196.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.71
+				},
+				{
+					"gear": 4,
+					"kmh": 187.8,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 178.4,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 182.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 173.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 187.7,
+			"gear": 4,
+			"kmh": 187.8,
+			"place": 3,
+			"shown": 4,
+			"t": 7.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 197.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 192.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.85
+				},
+				{
+					"gear": 4,
+					"kmh": 189.6,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.0,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 185.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 175.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 189.5,
+			"gear": 4,
+			"kmh": 189.6,
+			"place": 3,
+			"shown": 4,
+			"t": 8.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 199.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 193.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.63
+				},
+				{
+					"gear": 4,
+					"kmh": 191.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 181.6,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 188.1,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 177.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 191.4,
+			"gear": 4,
+			"kmh": 191.4,
+			"place": 3,
+			"shown": 4,
+			"t": 8.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 201.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 194.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.3
+				},
+				{
+					"gear": 4,
+					"kmh": 193.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 183.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 190.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 178.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 193.2,
+			"gear": 4,
+			"kmh": 193.2,
+			"place": 3,
+			"shown": 4,
+			"t": 8.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 203.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 194.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.06
+				},
+				{
+					"gear": 4,
+					"kmh": 195.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 184.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 193.6,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 195.0,
+			"gear": 4,
+			"kmh": 195.0,
+			"place": 3,
+			"shown": 4,
+			"t": 8.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 204.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 194.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 196.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 186.3,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 196.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 182.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 196.8,
+			"gear": 4,
+			"kmh": 196.9,
+			"place": 3,
+			"shown": 4,
+			"t": 8.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 206.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 193.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 198.7,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 187.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 198.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 183.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 198.7,
+			"gear": 4,
+			"kmh": 198.7,
+			"place": 3,
+			"shown": 4,
+			"t": 8.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 208.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 193.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 200.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 189.4,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 5,
+					"kmh": 200.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 185.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 200.5,
+			"gear": 4,
+			"kmh": 200.5,
+			"place": 3,
+			"shown": 4,
+			"t": 8.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 209.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 192.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 202.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.0,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 5,
+					"kmh": 202.0,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 187.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 202.3,
+			"gear": 4,
+			"kmh": 202.3,
+			"place": 3,
+			"shown": 4,
+			"t": 8.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 211.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 204.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 192.0,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 203.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 188.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 204.0,
+			"gear": 4,
+			"kmh": 204.0,
+			"place": 3,
+			"shown": 4,
+			"t": 8.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 213.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 189.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 205.8,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 205.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 190.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 205.8,
+			"gear": 4,
+			"kmh": 205.8,
+			"place": 3,
+			"shown": 4,
+			"t": 8.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 214.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 188.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 207.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.6,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 206.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 207.5,
+			"gear": 4,
+			"kmh": 207.5,
+			"place": 3,
+			"shown": 4,
+			"t": 9.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 216.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 187.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 209.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 191.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 208.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 193.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 209.2,
+			"gear": 4,
+			"kmh": 209.2,
+			"place": 3,
+			"shown": 4,
+			"t": 9.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 217.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 186.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 210.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 190.3,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 209.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 195.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 210.8,
+			"gear": 4,
+			"kmh": 210.9,
+			"place": 3,
+			"shown": 4,
+			"t": 9.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 219.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.89
+				},
+				{
+					"gear": 4,
+					"kmh": 185.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 212.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 189.7,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 211.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 196.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 212.5,
+			"gear": 4,
+			"kmh": 212.5,
+			"place": 3,
+			"shown": 4,
+			"t": 9.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 220.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.23
+				},
+				{
+					"gear": 4,
+					"kmh": 183.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 214.1,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 189.4,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 212.7,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.61
+				},
+				{
+					"gear": 4,
+					"kmh": 198.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 214.1,
+			"gear": 4,
+			"kmh": 214.1,
+			"place": 3,
+			"shown": 4,
+			"t": 9.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 220.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 181.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 214.8,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 189.1,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 213.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.61
+				},
+				{
+					"gear": 4,
+					"kmh": 200.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.97
+				}
+			],
+			"fwd_kmh": 214.8,
+			"gear": 5,
+			"kmh": 214.8,
+			"place": 3,
+			"shown": 5,
+			"t": 9.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 219.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 215.1,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 188.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 214.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.65
+				},
+				{
+					"gear": 4,
+					"kmh": 201.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.88
+				}
+			],
+			"fwd_kmh": 215.1,
+			"gear": 5,
+			"kmh": 215.1,
+			"place": 3,
+			"shown": 5,
+			"t": 9.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 217.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 178.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 216.1,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 188.5,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 215.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.73
+				},
+				{
+					"gear": 4,
+					"kmh": 202.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.81
+				}
+			],
+			"fwd_kmh": 216.1,
+			"gear": 5,
+			"kmh": 216.1,
+			"place": 3,
+			"shown": 5,
+			"t": 9.7,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 212.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 177.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 213.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 188.1,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 216.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.85
+				},
+				{
+					"gear": 4,
+					"kmh": 204.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.74
+				}
+			],
+			"fwd_kmh": 213.5,
+			"gear": 5,
+			"kmh": 213.5,
+			"place": 3,
+			"shown": 5,
+			"t": 9.8,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 207.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 175.6,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 208.8,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 187.7,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 217.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.75
+				},
+				{
+					"gear": 4,
+					"kmh": 205.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.68
+				}
+			],
+			"fwd_kmh": 208.8,
+			"gear": 5,
+			"kmh": 208.8,
+			"place": 3,
+			"shown": 5,
+			"t": 9.9,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 202.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 174.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 204.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 187.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 218.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.29
+				},
+				{
+					"gear": 4,
+					"kmh": 206.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.62
+				}
+			],
+			"fwd_kmh": 204.0,
+			"gear": 5,
+			"kmh": 204.0,
+			"place": 3,
+			"shown": 5,
+			"t": 10.0,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 177.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 173.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 199.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 186.7,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 218.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 206.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.56
+				}
+			],
+			"fwd_kmh": 199.3,
+			"gear": 5,
+			"kmh": 199.3,
+			"place": 3,
+			"shown": 5,
+			"t": 10.1,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 176.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 172.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 194.6,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 186.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 217.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 207.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.51
+				}
+			],
+			"fwd_kmh": 194.5,
+			"gear": 5,
+			"kmh": 194.6,
+			"place": 3,
+			"shown": 5,
+			"t": 10.2,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 174.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 169.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 189.8,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 184.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 215.9,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 208.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.47
+				}
+			],
+			"fwd_kmh": 189.8,
+			"gear": 5,
+			"kmh": 189.8,
+			"place": 3,
+			"shown": 5,
+			"t": 10.3,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 173.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 166.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 185.1,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 182.5,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 213.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 209.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.43
+				}
+			],
+			"fwd_kmh": 185.1,
+			"gear": 5,
+			"kmh": 185.1,
+			"place": 3,
+			"shown": 5,
+			"t": 10.4,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 172.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 163.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 180.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 179.8,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 211.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 209.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.37
+				}
+			],
+			"fwd_kmh": 180.3,
+			"gear": 5,
+			"kmh": 180.4,
+			"place": 3,
+			"shown": 5,
+			"t": 10.5,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 172.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 158.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 175.6,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 176.6,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 208.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 208.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 175.6,
+			"gear": 5,
+			"kmh": 175.6,
+			"place": 3,
+			"shown": 5,
+			"t": 10.6,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 171.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 153.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 170.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 173.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 205.3,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 206.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 170.9,
+			"gear": 5,
+			"kmh": 170.9,
+			"place": 3,
+			"shown": 5,
+			"t": 10.7,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 171.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 148.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 166.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 169.5,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 200.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 202.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 166.2,
+			"gear": 5,
+			"kmh": 166.2,
+			"place": 3,
+			"shown": 5,
+			"t": 10.8,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 171.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 161.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 195.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 165.7,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 198.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 161.4,
+			"gear": 5,
+			"kmh": 161.5,
+			"place": 3,
+			"shown": 5,
+			"t": 10.9,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 171.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 156.8,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 190.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 161.8,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 194.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 156.7,
+			"gear": 5,
+			"kmh": 156.8,
+			"place": 3,
+			"shown": 5,
+			"t": 11.0,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 171.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 154.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 185.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 157.7,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 189.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 154.0,
+			"gear": 5,
+			"kmh": 154.0,
+			"place": 3,
+			"shown": 5,
+			"t": 11.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 172.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 155.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 154.6,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 184.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 155.2,
+			"gear": 5,
+			"kmh": 155.2,
+			"place": 3,
+			"shown": 5,
+			"t": 11.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 172.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 156.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.97
+				},
+				{
+					"gear": 4,
+					"kmh": 175.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 151.7,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 180.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 156.3,
+			"gear": 5,
+			"kmh": 156.3,
+			"place": 3,
+			"shown": 5,
+			"t": 11.3,
+			"throttle": 0.97
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 173.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.02
+				},
+				{
+					"gear": 5,
+					"kmh": 157.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.35
+				},
+				{
+					"gear": 4,
+					"kmh": 170.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 149.1,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 176.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 157.3,
+			"gear": 5,
+			"kmh": 157.3,
+			"place": 3,
+			"shown": 5,
+			"t": 11.4,
+			"throttle": 0.35
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 174.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.41
+				},
+				{
+					"gear": 5,
+					"kmh": 157.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 165.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 148.6,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.6
+				},
+				{
+					"gear": 4,
+					"kmh": 172.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 157.4,
+			"gear": 5,
+			"kmh": 157.4,
+			"place": 3,
+			"shown": 5,
+			"t": 11.5,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 175.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 133.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.76
+				},
+				{
+					"gear": 5,
+					"kmh": 156.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 160.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 149.4,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.19
+				},
+				{
+					"gear": 4,
+					"kmh": 169.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 156.4,
+			"gear": 5,
+			"kmh": 156.4,
+			"place": 3,
+			"shown": 5,
+			"t": 11.6,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 170.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 135.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.64
+				},
+				{
+					"gear": 5,
+					"kmh": 155.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.06
+				},
+				{
+					"gear": 4,
+					"kmh": 155.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 149.2,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 167.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 155.9,
+			"gear": 5,
+			"kmh": 155.9,
+			"place": 3,
+			"shown": 5,
+			"t": 11.7,
+			"throttle": 0.06
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 170.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.35
+				},
+				{
+					"gear": 5,
+					"kmh": 155.9,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 150.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 148.3,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 165.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 155.9,
+			"gear": 5,
+			"kmh": 155.9,
+			"place": 3,
+			"shown": 5,
+			"t": 11.8,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 170.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.15
+				},
+				{
+					"gear": 5,
+					"kmh": 155.7,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 146.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 147.0,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 163.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 155.6,
+			"gear": 5,
+			"kmh": 155.7,
+			"place": 3,
+			"shown": 5,
+			"t": 11.9,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 170.2,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 155.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 141.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 145.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 4,
+					"kmh": 160.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 155.2,
+			"gear": 5,
+			"kmh": 155.2,
+			"place": 3,
+			"shown": 5,
+			"t": 12.0,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 169.8,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 135.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 154.2,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 144.1,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 156.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 154.2,
+			"gear": 5,
+			"kmh": 154.2,
+			"place": 3,
+			"shown": 5,
+			"t": 12.1,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 165.3,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.72
+				},
+				{
+					"gear": 5,
+					"kmh": 153.0,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 133.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 142.8,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 153.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 153.0,
+			"gear": 5,
+			"kmh": 153.0,
+			"place": 3,
+			"shown": 5,
+			"t": 12.2,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 160.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 5,
+					"kmh": 153.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.61
+				},
+				{
+					"gear": 3,
+					"kmh": 130.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 141.6,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 150.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 153.3,
+			"gear": 5,
+			"kmh": 153.3,
+			"place": 3,
+			"shown": 5,
+			"t": 12.3,
+			"throttle": 0.61
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 155.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 5,
+					"kmh": 154.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.1,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 147.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 154.3,
+			"gear": 5,
+			"kmh": 154.3,
+			"place": 3,
+			"shown": 5,
+			"t": 12.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 112.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 5,
+					"kmh": 155.4,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 144.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 155.4,
+			"gear": 5,
+			"kmh": 155.4,
+			"place": 3,
+			"shown": 5,
+			"t": 12.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 111.9,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 145.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.38
+				},
+				{
+					"gear": 5,
+					"kmh": 156.5,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.14
+				},
+				{
+					"gear": 3,
+					"kmh": 136.3,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 142.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 156.5,
+			"gear": 5,
+			"kmh": 156.5,
+			"place": 3,
+			"shown": 5,
+			"t": 12.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 106.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 145.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.02
+				},
+				{
+					"gear": 5,
+					"kmh": 157.6,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.5,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.7,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.2
+				},
+				{
+					"gear": 3,
+					"kmh": 140.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 157.6,
+			"gear": 5,
+			"kmh": 157.6,
+			"place": 3,
+			"shown": 5,
+			"t": 12.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 105.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 145.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 158.6,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.76
+				},
+				{
+					"gear": 3,
+					"kmh": 132.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.9,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 158.6,
+			"gear": 5,
+			"kmh": 158.6,
+			"place": 3,
+			"shown": 5,
+			"t": 12.8,
+			"throttle": 0.76
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 105.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 145.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 159.3,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.58
+				},
+				{
+					"gear": 3,
+					"kmh": 134.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.2,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 159.3,
+			"gear": 5,
+			"kmh": 159.3,
+			"place": 3,
+			"shown": 5,
+			"t": 12.9,
+			"throttle": 0.58
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 105.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 144.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 159.7,
+					"n": "Nova Rike",
+					"place": 3,
+					"throttle": 0.44
+				},
+				{
+					"gear": 3,
+					"kmh": 137.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 139.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.85
+				},
+				{
+					"gear": 3,
+					"kmh": 135.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 159.7,
+			"gear": 5,
+			"kmh": 159.7,
+			"place": 3,
+			"shown": 5,
+			"t": 13.0,
+			"throttle": 0.44
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 105.4,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 159.9,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 139.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.84
+				},
+				{
+					"gear": 3,
+					"kmh": 141.0,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.51
+				},
+				{
+					"gear": 3,
+					"kmh": 133.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 159.8,
+			"gear": 5,
+			"kmh": 159.9,
+			"place": 2,
+			"shown": 5,
+			"t": 13.1,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 104.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 159.6,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 142.3,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 141.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.47
+				},
+				{
+					"gear": 3,
+					"kmh": 141.0,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 159.6,
+			"gear": 5,
+			"kmh": 159.6,
+			"place": 2,
+			"shown": 5,
+			"t": 13.2,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 100.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 158.9,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.5,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 142.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.32
+				},
+				{
+					"gear": 3,
+					"kmh": 140.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 158.8,
+			"gear": 5,
+			"kmh": 158.9,
+			"place": 2,
+			"shown": 5,
+			"t": 13.3,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 97.1,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 157.7,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.4,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 142.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.22
+				},
+				{
+					"gear": 3,
+					"kmh": 139.9,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 157.7,
+			"gear": 5,
+			"kmh": 157.7,
+			"place": 2,
+			"shown": 5,
+			"t": 13.4,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 94.6,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 156.2,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.3,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.11
+				},
+				{
+					"gear": 3,
+					"kmh": 139.2,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.86
+				}
+			],
+			"fwd_kmh": 156.1,
+			"gear": 5,
+			"kmh": 156.2,
+			"place": 2,
+			"shown": 5,
+			"t": 13.5,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 3,
+					"kmh": 92.5,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 154.3,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.0,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 143.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.29
+				}
+			],
+			"fwd_kmh": 154.3,
+			"gear": 5,
+			"kmh": 154.3,
+			"place": 2,
+			"shown": 5,
+			"t": 13.6,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 89.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 152.2,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.6,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 142.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.6,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.04
+				}
+			],
+			"fwd_kmh": 152.1,
+			"gear": 5,
+			"kmh": 152.2,
+			"place": 2,
+			"shown": 5,
+			"t": 13.7,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 85.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 150.0,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.3,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 141.5,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.4,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 149.9,
+			"gear": 5,
+			"kmh": 150.0,
+			"place": 2,
+			"shown": 5,
+			"t": 13.8,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 83.0,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 147.6,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.1,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 140.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 135.1,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 147.5,
+			"gear": 5,
+			"kmh": 147.6,
+			"place": 2,
+			"shown": 5,
+			"t": 13.9,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 2,
+					"kmh": 80.7,
+					"n": "Deniz",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 5,
+					"kmh": 145.0,
+					"n": "Nova Rike",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 124.7,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 138.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 133.8,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 145.0,
+			"gear": 5,
+			"kmh": 145.0,
+			"place": 2,
+			"shown": 5,
+			"t": 14.0,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 142.5,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 78.8,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 122.3,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.3,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 142.4,
+			"gear": 5,
+			"kmh": 142.5,
+			"place": 1,
+			"shown": 5,
+			"t": 14.1,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 139.9,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 77.2,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.1,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 134.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.9,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 139.8,
+			"gear": 5,
+			"kmh": 139.9,
+			"place": 1,
+			"shown": 5,
+			"t": 14.2,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 137.3,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 75.8,
+					"n": "Deniz",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.0,
+					"n": "Baran",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.4,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 137.3,
+			"gear": 5,
+			"kmh": 137.3,
+			"place": 1,
+			"shown": 5,
+			"t": 14.3,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 134.9,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 74.4,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.9,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 125.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 134.8,
+			"gear": 5,
+			"kmh": 134.9,
+			"place": 1,
+			"shown": 5,
+			"t": 14.4,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 132.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 114.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 73.2,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.5,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 124.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 132.6,
+			"gear": 5,
+			"kmh": 132.6,
+			"place": 1,
+			"shown": 5,
+			"t": 14.5,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 130.5,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 112.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 72.2,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 124.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 124.9,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 122.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 130.5,
+			"gear": 5,
+			"kmh": 130.5,
+			"place": 1,
+			"shown": 5,
+			"t": 14.6,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 128.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 110.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 71.2,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 121.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.3,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 121.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 128.5,
+			"gear": 5,
+			"kmh": 128.6,
+			"place": 1,
+			"shown": 5,
+			"t": 14.7,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 126.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 109.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 70.3,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 121.8,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 126.7,
+			"gear": 5,
+			"kmh": 126.7,
+			"place": 1,
+			"shown": 5,
+			"t": 14.8,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 124.9,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 106.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 69.4,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.0,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 124.8,
+			"gear": 5,
+			"kmh": 124.9,
+			"place": 1,
+			"shown": 5,
+			"t": 14.9,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 122.3,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 104.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 68.7,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 112.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.1,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.9,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 122.3,
+			"gear": 5,
+			"kmh": 122.3,
+			"place": 1,
+			"shown": 5,
+			"t": 15.0,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 119.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 102.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 67.9,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 109.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.9,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 119.2,
+			"gear": 5,
+			"kmh": 119.2,
+			"place": 1,
+			"shown": 5,
+			"t": 15.1,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 5,
+					"kmh": 116.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 100.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 67.2,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 107.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 113.7,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 117.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 116.1,
+			"gear": 5,
+			"kmh": 116.2,
+			"place": 1,
+			"shown": 5,
+			"t": 15.2,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 113.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 98.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 66.9,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.28
+				},
+				{
+					"gear": 3,
+					"kmh": 104.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 111.3,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 113.1,
+			"gear": 4,
+			"kmh": 113.2,
+			"place": 1,
+			"shown": 4,
+			"t": 15.3,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 110.4,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 96.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 67.6,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.6
+				},
+				{
+					"gear": 3,
+					"kmh": 103.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 109.4,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.21
+				},
+				{
+					"gear": 3,
+					"kmh": 115.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 110.3,
+			"gear": 4,
+			"kmh": 110.4,
+			"place": 1,
+			"shown": 4,
+			"t": 15.4,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 107.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 95.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.26
+				},
+				{
+					"gear": 2,
+					"kmh": 68.8,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.56
+				},
+				{
+					"gear": 3,
+					"kmh": 101.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 109.5,
+					"n": "Aras",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 114.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 107.7,
+			"gear": 4,
+			"kmh": 107.7,
+			"place": 1,
+			"shown": 4,
+			"t": 15.5,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 105.4,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 96.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.8
+				},
+				{
+					"gear": 2,
+					"kmh": 69.7,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.39
+				},
+				{
+					"gear": 3,
+					"kmh": 109.2,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 100.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 113.0,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 105.4,
+			"gear": 4,
+			"kmh": 105.4,
+			"place": 1,
+			"shown": 4,
+			"t": 15.6,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 103.3,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 99.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 70.1,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.18
+				},
+				{
+					"gear": 3,
+					"kmh": 108.6,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 99.4,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 111.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 103.3,
+			"gear": 4,
+			"kmh": 103.3,
+			"place": 1,
+			"shown": 4,
+			"t": 15.7,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 101.5,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 102.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.94
+				},
+				{
+					"gear": 2,
+					"kmh": 70.2,
+					"n": "Deniz",
+					"place": 3,
+					"throttle": 0.16
+				},
+				{
+					"gear": 3,
+					"kmh": 107.9,
+					"n": "Aras",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 98.5,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 110.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 101.5,
+			"gear": 4,
+			"kmh": 101.5,
+			"place": 1,
+			"shown": 4,
+			"t": 15.8,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 101.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.19
+				},
+				{
+					"gear": 2,
+					"kmh": 104.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.84
+				},
+				{
+					"gear": 3,
+					"kmh": 107.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 70.2,
+					"n": "Deniz",
+					"place": 4,
+					"throttle": 0.11
+				},
+				{
+					"gear": 2,
+					"kmh": 97.8,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 109.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 101.0,
+			"gear": 4,
+			"kmh": 101.0,
+			"place": 1,
+			"shown": 4,
+			"t": 15.9,
+			"throttle": 0.19
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 101.8,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 106.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.59
+				},
+				{
+					"gear": 3,
+					"kmh": 106.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 70.2,
+					"n": "Deniz",
+					"place": 4,
+					"throttle": 0.14
+				},
+				{
+					"gear": 2,
+					"kmh": 97.2,
+					"n": "Selim",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 108.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 101.8,
+			"gear": 4,
+			"kmh": 101.8,
+			"place": 1,
+			"shown": 4,
+			"t": 16.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 103.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 108.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.57
+				},
+				{
+					"gear": 3,
+					"kmh": 105.9,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 96.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.1
+				},
+				{
+					"gear": 2,
+					"kmh": 70.2,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.13
+				},
+				{
+					"gear": 3,
+					"kmh": 107.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 103.2,
+			"gear": 4,
+			"kmh": 103.2,
+			"place": 1,
+			"shown": 4,
+			"t": 16.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 104.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 109.6,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.59
+				},
+				{
+					"gear": 3,
+					"kmh": 105.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 97.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.12
+				},
+				{
+					"gear": 2,
+					"kmh": 70.4,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.26
+				},
+				{
+					"gear": 3,
+					"kmh": 106.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 104.5,
+			"gear": 4,
+			"kmh": 104.6,
+			"place": 1,
+			"shown": 4,
+			"t": 16.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 106.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 110.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.64
+				},
+				{
+					"gear": 3,
+					"kmh": 105.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.93
+				},
+				{
+					"gear": 2,
+					"kmh": 97.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.37
+				},
+				{
+					"gear": 2,
+					"kmh": 70.7,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.23
+				},
+				{
+					"gear": 3,
+					"kmh": 105.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 106.0,
+			"gear": 4,
+			"kmh": 106.0,
+			"place": 1,
+			"shown": 4,
+			"t": 16.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 107.4,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 112.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.69
+				},
+				{
+					"gear": 3,
+					"kmh": 107.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.73
+				},
+				{
+					"gear": 2,
+					"kmh": 98.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.53
+				},
+				{
+					"gear": 2,
+					"kmh": 71.2,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.39
+				},
+				{
+					"gear": 2,
+					"kmh": 104.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 107.4,
+			"gear": 4,
+			"kmh": 107.4,
+			"place": 1,
+			"shown": 4,
+			"t": 16.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 108.8,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 113.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.5
+				},
+				{
+					"gear": 3,
+					"kmh": 108.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 100.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.43
+				},
+				{
+					"gear": 2,
+					"kmh": 71.8,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.33
+				},
+				{
+					"gear": 2,
+					"kmh": 103.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 108.8,
+			"gear": 4,
+			"kmh": 108.8,
+			"place": 1,
+			"shown": 4,
+			"t": 16.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 110.3,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.59
+				},
+				{
+					"gear": 3,
+					"kmh": 110.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.68
+				},
+				{
+					"gear": 3,
+					"kmh": 101.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.6
+				},
+				{
+					"gear": 2,
+					"kmh": 72.5,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.46
+				},
+				{
+					"gear": 2,
+					"kmh": 102.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 110.3,
+			"gear": 4,
+			"kmh": 110.3,
+			"place": 1,
+			"shown": 4,
+			"t": 16.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 111.8,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.65
+				},
+				{
+					"gear": 3,
+					"kmh": 111.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.67
+				},
+				{
+					"gear": 3,
+					"kmh": 103.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.75
+				},
+				{
+					"gear": 2,
+					"kmh": 73.3,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.4
+				},
+				{
+					"gear": 2,
+					"kmh": 100.7,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 111.8,
+			"gear": 4,
+			"kmh": 111.8,
+			"place": 1,
+			"shown": 4,
+			"t": 16.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 113.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.67
+				},
+				{
+					"gear": 3,
+					"kmh": 112.9,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.48
+				},
+				{
+					"gear": 3,
+					"kmh": 104.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.66
+				},
+				{
+					"gear": 2,
+					"kmh": 74.1,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.49
+				},
+				{
+					"gear": 2,
+					"kmh": 99.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 113.2,
+			"gear": 4,
+			"kmh": 113.2,
+			"place": 1,
+			"shown": 4,
+			"t": 16.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 114.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.62
+				},
+				{
+					"gear": 3,
+					"kmh": 114.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.52
+				},
+				{
+					"gear": 3,
+					"kmh": 107.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.83
+				},
+				{
+					"gear": 2,
+					"kmh": 75.0,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.27
+				},
+				{
+					"gear": 2,
+					"kmh": 98.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.01
+				}
+			],
+			"fwd_kmh": 114.7,
+			"gear": 4,
+			"kmh": 114.7,
+			"place": 1,
+			"shown": 4,
+			"t": 16.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 116.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 115.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.61
+				},
+				{
+					"gear": 3,
+					"kmh": 109.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 75.0,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 99.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.25
+				}
+			],
+			"fwd_kmh": 116.2,
+			"gear": 4,
+			"kmh": 116.2,
+			"place": 1,
+			"shown": 4,
+			"t": 17.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 117.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.73
+				},
+				{
+					"gear": 3,
+					"kmh": 111.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 74.3,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 100.1,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.5
+				}
+			],
+			"fwd_kmh": 117.7,
+			"gear": 4,
+			"kmh": 117.7,
+			"place": 1,
+			"shown": 4,
+			"t": 17.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 119.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.3,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.81
+				},
+				{
+					"gear": 3,
+					"kmh": 114.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.92
+				},
+				{
+					"gear": 2,
+					"kmh": 73.1,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 101.3,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.54
+				}
+			],
+			"fwd_kmh": 119.2,
+			"gear": 4,
+			"kmh": 119.2,
+			"place": 1,
+			"shown": 4,
+			"t": 17.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 120.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 118.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.51
+				},
+				{
+					"gear": 3,
+					"kmh": 116.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.95
+				},
+				{
+					"gear": 2,
+					"kmh": 72.1,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.0
+				},
+				{
+					"gear": 2,
+					"kmh": 102.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.35
+				}
+			],
+			"fwd_kmh": 120.7,
+			"gear": 4,
+			"kmh": 120.7,
+			"place": 1,
+			"shown": 4,
+			"t": 17.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 122.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.13
+				},
+				{
+					"gear": 3,
+					"kmh": 119.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.99
+				},
+				{
+					"gear": 2,
+					"kmh": 71.4,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.01
+				},
+				{
+					"gear": 2,
+					"kmh": 103.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.38
+				}
+			],
+			"fwd_kmh": 122.2,
+			"gear": 4,
+			"kmh": 122.2,
+			"place": 1,
+			"shown": 4,
+			"t": 17.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 123.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 114.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 121.5,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.95
+				},
+				{
+					"gear": 2,
+					"kmh": 71.1,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.06
+				},
+				{
+					"gear": 2,
+					"kmh": 104.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.43
+				}
+			],
+			"fwd_kmh": 123.7,
+			"gear": 4,
+			"kmh": 123.7,
+			"place": 1,
+			"shown": 4,
+			"t": 17.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 125.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 113.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 120.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.94
+				},
+				{
+					"gear": 2,
+					"kmh": 71.0,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.26
+				},
+				{
+					"gear": 3,
+					"kmh": 105.4,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.5
+				}
+			],
+			"fwd_kmh": 125.2,
+			"gear": 4,
+			"kmh": 125.2,
+			"place": 1,
+			"shown": 4,
+			"t": 17.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 126.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 111.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 119.3,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 125.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.64
+				},
+				{
+					"gear": 2,
+					"kmh": 71.3,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.23
+				},
+				{
+					"gear": 3,
+					"kmh": 106.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.35
+				}
+			],
+			"fwd_kmh": 126.7,
+			"gear": 4,
+			"kmh": 126.7,
+			"place": 1,
+			"shown": 4,
+			"t": 17.7,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 128.1,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 110.5,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 121.0,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.67
+				},
+				{
+					"gear": 2,
+					"kmh": 71.5,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.4
+				},
+				{
+					"gear": 3,
+					"kmh": 107.5,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.44
+				}
+			],
+			"fwd_kmh": 128.1,
+			"gear": 4,
+			"kmh": 128.1,
+			"place": 1,
+			"shown": 4,
+			"t": 17.8,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 129.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 109.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 123.3,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.61
+				},
+				{
+					"gear": 2,
+					"kmh": 72.1,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.32
+				},
+				{
+					"gear": 3,
+					"kmh": 108.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.55
+				}
+			],
+			"fwd_kmh": 129.6,
+			"gear": 4,
+			"kmh": 129.6,
+			"place": 1,
+			"shown": 4,
+			"t": 17.9,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 131.1,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 108.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 125.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.57
+				},
+				{
+					"gear": 2,
+					"kmh": 72.5,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.45
+				},
+				{
+					"gear": 3,
+					"kmh": 109.8,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.39
+				}
+			],
+			"fwd_kmh": 131.1,
+			"gear": 4,
+			"kmh": 131.1,
+			"place": 1,
+			"shown": 4,
+			"t": 18.0,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 132.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 107.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.5,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.63
+				},
+				{
+					"gear": 2,
+					"kmh": 73.2,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.35
+				},
+				{
+					"gear": 3,
+					"kmh": 111.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.5
+				}
+			],
+			"fwd_kmh": 132.6,
+			"gear": 4,
+			"kmh": 132.6,
+			"place": 1,
+			"shown": 4,
+			"t": 18.1,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 134.1,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 107.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.4,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.87
+				},
+				{
+					"gear": 3,
+					"kmh": 133.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.64
+				},
+				{
+					"gear": 2,
+					"kmh": 73.7,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.28
+				},
+				{
+					"gear": 3,
+					"kmh": 112.6,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.62
+				}
+			],
+			"fwd_kmh": 134.1,
+			"gear": 4,
+			"kmh": 134.1,
+			"place": 1,
+			"shown": 4,
+			"t": 18.2,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 135.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 106.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 132.2,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.69
+				},
+				{
+					"gear": 3,
+					"kmh": 135.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.53
+				},
+				{
+					"gear": 2,
+					"kmh": 74.3,
+					"n": "Deniz",
+					"place": 5,
+					"throttle": 0.34
+				},
+				{
+					"gear": 3,
+					"kmh": 114.2,
+					"n": "Mert",
+					"place": 6,
+					"throttle": 0.66
+				}
+			],
+			"fwd_kmh": 135.5,
+			"gear": 4,
+			"kmh": 135.6,
+			"place": 1,
+			"shown": 4,
+			"t": 18.3,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 137.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 106.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.09
+				},
+				{
+					"gear": 3,
+					"kmh": 133.5,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.62
+				},
+				{
+					"gear": 3,
+					"kmh": 136.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.46
+				},
+				{
+					"gear": 3,
+					"kmh": 115.6,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.72
+				},
+				{
+					"gear": 2,
+					"kmh": 74.7,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 0.26
+				}
+			],
+			"fwd_kmh": 137.0,
+			"gear": 4,
+			"kmh": 137.0,
+			"place": 1,
+			"shown": 4,
+			"t": 18.4,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 138.5,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 107.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.25
+				},
+				{
+					"gear": 3,
+					"kmh": 134.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.51
+				},
+				{
+					"gear": 3,
+					"kmh": 136.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.44
+				},
+				{
+					"gear": 3,
+					"kmh": 117.2,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.55
+				},
+				{
+					"gear": 1,
+					"kmh": 11.7,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 138.5,
+			"gear": 4,
+			"kmh": 138.5,
+			"place": 1,
+			"shown": 4,
+			"t": 18.5,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 140.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 2,
+					"kmh": 108.0,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.55
+				},
+				{
+					"gear": 3,
+					"kmh": 135.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.44
+				},
+				{
+					"gear": 3,
+					"kmh": 137.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.26
+				},
+				{
+					"gear": 3,
+					"kmh": 119.0,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.63
+				},
+				{
+					"gear": 1,
+					"kmh": 9.6,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 0.0
+				}
+			],
+			"fwd_kmh": 140.0,
+			"gear": 4,
+			"kmh": 140.0,
+			"place": 1,
+			"shown": 4,
+			"t": 18.6,
+			"throttle": 1.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 141.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.67
+				},
+				{
+					"gear": 2,
+					"kmh": 109.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.73
+				},
+				{
+					"gear": 3,
+					"kmh": 136.9,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.5
+				},
+				{
+					"gear": 3,
+					"kmh": 138.1,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.21
+				},
+				{
+					"gear": 3,
+					"kmh": 120.5,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.63
+				},
+				{
+					"gear": 0,
+					"kmh": 2.9,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 141.1,
+			"gear": 4,
+			"kmh": 141.2,
+			"place": 1,
+			"shown": 4,
+			"t": 18.7,
+			"throttle": 0.67
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 142.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.27
+				},
+				{
+					"gear": 3,
+					"kmh": 111.8,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.96
+				},
+				{
+					"gear": 3,
+					"kmh": 137.3,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.09
+				},
+				{
+					"gear": 3,
+					"kmh": 138.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.09
+				},
+				{
+					"gear": 3,
+					"kmh": 122.0,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.64
+				},
+				{
+					"gear": 1,
+					"kmh": 2.2,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 141.9,
+			"gear": 4,
+			"kmh": 142.0,
+			"place": 1,
+			"shown": 4,
+			"t": 18.8,
+			"throttle": 0.27
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 142.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 114.3,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.3,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.07
+				},
+				{
+					"gear": 3,
+					"kmh": 137.9,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.08
+				},
+				{
+					"gear": 3,
+					"kmh": 123.5,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.73
+				},
+				{
+					"gear": 1,
+					"kmh": 3.6,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 142.0,
+			"gear": 4,
+			"kmh": 142.0,
+			"place": 1,
+			"shown": 4,
+			"t": 18.9,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 141.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 116.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.03
+				},
+				{
+					"gear": 3,
+					"kmh": 125.1,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.75
+				},
+				{
+					"gear": 1,
+					"kmh": 2.9,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 141.2,
+			"gear": 4,
+			"kmh": 141.2,
+			"place": 1,
+			"shown": 4,
+			"t": 19.0,
+			"throttle": 0.0
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 140.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.09
+				},
+				{
+					"gear": 3,
+					"kmh": 119.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.5,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 126.6,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.46
+				},
+				{
+					"gear": 1,
+					"kmh": 0.2,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 140.7,
+			"gear": 4,
+			"kmh": 140.7,
+			"place": 1,
+			"shown": 4,
+			"t": 19.1,
+			"throttle": 0.09
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 140.7,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.25
+				},
+				{
+					"gear": 3,
+					"kmh": 121.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 136.4,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 137.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 127.7,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.36
+				},
+				{
+					"gear": 1,
+					"kmh": 0.3,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 140.6,
+			"gear": 4,
+			"kmh": 140.7,
+			"place": 1,
+			"shown": 4,
+			"t": 19.2,
+			"throttle": 0.25
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 140.9,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.35
+				},
+				{
+					"gear": 3,
+					"kmh": 124.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.9
+				},
+				{
+					"gear": 3,
+					"kmh": 136.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.03
+				},
+				{
+					"gear": 3,
+					"kmh": 136.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.5,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.32
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 140.8,
+			"gear": 4,
+			"kmh": 140.9,
+			"place": 1,
+			"shown": 4,
+			"t": 19.3,
+			"throttle": 0.35
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 141.2,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.39
+				},
+				{
+					"gear": 3,
+					"kmh": 126.1,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.58
+				},
+				{
+					"gear": 3,
+					"kmh": 136.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 135.7,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.3,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.34
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 141.2,
+			"gear": 4,
+			"kmh": 141.2,
+			"place": 1,
+			"shown": 4,
+			"t": 19.4,
+			"throttle": 0.39
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 141.6,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.37
+				},
+				{
+					"gear": 3,
+					"kmh": 126.4,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.15
+				},
+				{
+					"gear": 3,
+					"kmh": 135.4,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 135.0,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 129.9,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.31
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 141.6,
+			"gear": 4,
+			"kmh": 141.6,
+			"place": 1,
+			"shown": 4,
+			"t": 19.5,
+			"throttle": 0.37
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 142.0,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.46
+				},
+				{
+					"gear": 3,
+					"kmh": 126.7,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.22
+				},
+				{
+					"gear": 3,
+					"kmh": 134.7,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 133.3,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.4,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.21
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 142.0,
+			"gear": 4,
+			"kmh": 142.0,
+			"place": 1,
+			"shown": 4,
+			"t": 19.6,
+			"throttle": 0.46
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 142.5,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.63
+				},
+				{
+					"gear": 3,
+					"kmh": 127.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.27
+				},
+				{
+					"gear": 3,
+					"kmh": 133.6,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.8,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.7,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.19
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 142.5,
+			"gear": 4,
+			"kmh": 142.5,
+			"place": 1,
+			"shown": 4,
+			"t": 19.7,
+			"throttle": 0.63
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 143.3,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.75
+				},
+				{
+					"gear": 3,
+					"kmh": 127.6,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.24
+				},
+				{
+					"gear": 3,
+					"kmh": 132.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 130.4,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.0,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.16
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 143.3,
+			"gear": 4,
+			"kmh": 143.3,
+			"place": 1,
+			"shown": 4,
+			"t": 19.8,
+			"throttle": 0.75
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 144.3,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 0.88
+				},
+				{
+					"gear": 3,
+					"kmh": 127.9,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.24
+				},
+				{
+					"gear": 3,
+					"kmh": 131.1,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.2,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.2,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.04
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 144.3,
+			"gear": 4,
+			"kmh": 144.3,
+			"place": 1,
+			"shown": 4,
+			"t": 19.9,
+			"throttle": 0.88
+		},
+		{
+			"field": [
+				{
+					"gear": 4,
+					"kmh": 145.5,
+					"n": "Nova Rike",
+					"place": 1,
+					"throttle": 1.0
+				},
+				{
+					"gear": 3,
+					"kmh": 128.2,
+					"n": "Baran",
+					"place": 2,
+					"throttle": 0.23
+				},
+				{
+					"gear": 3,
+					"kmh": 130.8,
+					"n": "Aras",
+					"place": 3,
+					"throttle": 0.06
+				},
+				{
+					"gear": 3,
+					"kmh": 126.6,
+					"n": "Selim",
+					"place": 4,
+					"throttle": 0.0
+				},
+				{
+					"gear": 3,
+					"kmh": 131.2,
+					"n": "Mert",
+					"place": 5,
+					"throttle": 0.07
+				},
+				{
+					"gear": 1,
+					"kmh": 0.1,
+					"n": "Deniz",
+					"place": 6,
+					"throttle": 1.0
+				}
+			],
+			"fwd_kmh": 145.5,
+			"gear": 4,
+			"kmh": 145.5,
+			"place": 1,
+			"shown": 4,
+			"t": 20.0,
+			"throttle": 1.0
+		}
+	]
+}
