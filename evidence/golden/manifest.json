@@ -3,7 +3,7 @@
   "about": "Golden reference frames of STREET EMPIRE. A change to the look is reviewed against these frames, not against the frame before it. Rules and commands: docs/quality/GOLDEN_FRAMES.md. Images are referenced by path, commit and sha256 and are never copied here.",
   "machine": "NVIDIA GeForce RTX 5060 Ti, Windows 11, Vulkan, Mobile renderer (the owner's PC). Desktop GPU frames: never iPhone evidence.",
   "ranges_status": "provisional",
-  "ranges_note": "Measured on the goldens themselves with the tolerance below (golden_compare.gd --suggest), then opened by hand where the recovery plan wants a change (day road tone). To be re-baselined after the owner's GPU run of the recovery build. Metrics are tripwires: the picture decides.",
+  "ranges_note": "Measured on the goldens themselves with the tolerance below (golden_compare.gd --suggest), then opened by hand where the recovery plan wants a change (day road tone). To be re-baselined after the owner's GPU run of the recovery build. Metrics are tripwires: the picture decides. 2026-12-07: Bogaz and Galata re-baselined on today's chase camera (owner approved); ranges recomputed with the same tolerance, the day road floor kept open as before.",
   "rect_note": "rect is [x0, y0, x1, y1] as fractions of the frame. A range is [low, high]; null leaves that side open. luma_* and clipped are 0..1 on the stored sRGB bytes; sharpness is the mean luma step to the next pixel.",
   "tolerance": {"luma_mean": 0.05, "luma_p10": 0.05, "luma_p90": 0.06, "clipped": 0.03, "sharpness_rel": 0.3},
   "frames": [
@@ -183,253 +183,253 @@
     },
     {
       "id": "bogaz_day",
-      "golden": "evidence/screens/tod_tracks/bogaz_day.png",
-      "sha256": "a211400759dd8457aa48f26dcf70f53f6fa6a604f0e0c8c41668d70d5090ed1d",
-      "commit": "4e15b6dc9e1ca31393b24c0f66bb226cad889834",
-      "captured": "2026-12-02",
-      "captured_from": "e467d438a81008682bfe9f64df8f83ef3fa29d68",
-      "captured_from_source": "evidence/gpu_verify/20261202_051201/summary.json (same perf JSON as the committed sidecar)",
+      "golden": "evidence/gpu_verify/20261207_golden_rebase/look_high/bogaz_day.png",
+      "sha256": "27135a2d2c7b7da91aa5c7dbbfe33e05339cd7bdb13decce06698eef4ca112f9",
+      "commit": "c9e7ccece1d98644f93355ff44c02119bc4810c3",
+      "captured": "2026-12-07",
+      "captured_from": "900a66fd3f386d43d96e7acb5a8a36d2397cb318",
+      "captured_from_source": "evidence/gpu_verify/20261207_golden_rebase/look_high/bogaz_day.json (render: high, phone_profile false, lighting_valid true, RTX 5060 Ti)",
       "scenario": "tod_tracks",
       "shot": "bogaz_day",
       "preset": "high",
       "size": [1920, 1061],
       "reference_for": "Bogaz (Ortakoy Sahil) by day, chase view 10 s after GO: sky and haze, the bridge and far shore, facade and tree colour, car paint and tail in sunlight, sharpness of the car and the near road.",
-      "known_weak": "Not the reference for the road tone: the dry day asphalt reads pale grey here (recovery plan step 3 darkens it), so the road_near luma ranges only stop it getting paler. Rendered before the desktop detail profile existed (dd3d99ea): building and prop LOD distances are today's phone values.",
+      "known_weak": "Today's chase camera (2da1e91b/f2e30700): the car is lower and wider than in the 2026-12-02 goldens. Bogaz water light streaks are not visible yet and the quay has no boats.",
       "candidate": ["tod_tracks/bogaz_day.png", "tod_tracks/bogaz_day_medium.png", "bogaz_day.png"],
       "regions": [
         {
           "name": "car",
-          "rect": [0.323, 0.537, 0.661, 0.905],
-          "golden": {"luma_mean": 0.2979, "luma_p10": 0.0, "luma_p90": 0.7373, "clipped": 0.0513, "sharpness": 0.0625},
-          "ranges": {"luma_mean": [0.2479, 0.3479], "luma_p10": [0.0, 0.05], "luma_p90": [0.6773, 0.7973], "clipped": [null, 0.0813], "sharpness": [0.0437, null]}
+          "rect": [0.27, 0.6, 0.75, 0.98],
+          "golden": {"luma_mean": 0.2833, "luma_p10": 0.0, "luma_p90": 0.7686, "clipped": 0.0591, "sharpness": 0.0765},
+          "ranges": {"luma_mean": [0.2333, 0.3333], "luma_p10": [0.0, 0.05], "luma_p90": [0.7086, 0.8286], "clipped": [null, 0.0891], "sharpness": [0.0535, null]}
         },
         {
           "name": "road_near",
-          "rect": [0.156, 0.754, 0.323, 0.98],
-          "golden": {"luma_mean": 0.3645, "luma_p10": 0.2039, "luma_p90": 0.6667, "clipped": 0.0002, "sharpness": 0.125},
-          "ranges": {"luma_mean": [null, 0.3845], "luma_p10": [null, 0.2539], "luma_p90": [null, 0.7267], "clipped": [null, 0.0302], "sharpness": [0.0875, null]}
+          "rect": [0.1, 0.754, 0.24, 0.98],
+          "golden": {"luma_mean": 0.2001, "luma_p10": 0.051, "luma_p90": 0.3804, "clipped": 0.0, "sharpness": 0.1094},
+          "ranges": {"luma_mean": [null, 0.2501], "luma_p10": [null, 0.101], "luma_p90": [null, 0.4404], "clipped": [null, 0.03], "sharpness": [0.0766, null]}
         },
         {
           "name": "sky",
           "rect": [0.2, 0.09, 0.42, 0.28],
-          "golden": {"luma_mean": 0.4921, "luma_p10": 0.3608, "luma_p90": 0.6863, "clipped": 0.0, "sharpness": 0.0029},
-          "ranges": {"luma_mean": [0.4421, 0.5421], "luma_p10": [0.3108, 0.4108], "luma_p90": [0.6263, 0.7463], "clipped": [null, 0.03]}
+          "golden": {"luma_mean": 0.4228, "luma_p10": 0.2863, "luma_p90": 0.6431, "clipped": 0.002, "sharpness": 0.0235},
+          "ranges": {"luma_mean": [0.3728, 0.4728], "luma_p10": [0.2363, 0.3363], "luma_p90": [0.5831, 0.7031], "clipped": [null, 0.032], "sharpness": [0.0164, null]}
         },
         {
           "name": "city",
           "rect": [0.615, 0.14, 0.78, 0.45],
-          "golden": {"luma_mean": 0.268, "luma_p10": 0.1216, "luma_p90": 0.4314, "clipped": 0.0488, "sharpness": 0.065},
-          "ranges": {"luma_mean": [0.218, 0.318], "luma_p10": [0.0716, 0.1716], "luma_p90": [0.3714, 0.4914], "clipped": [null, 0.0788], "sharpness": [0.0455, null]}
+          "golden": {"luma_mean": 0.2701, "luma_p10": 0.0588, "luma_p90": 0.502, "clipped": 0.0109, "sharpness": 0.0996},
+          "ranges": {"luma_mean": [0.2201, 0.3201], "luma_p10": [0.0088, 0.1088], "luma_p90": [0.442, 0.562], "clipped": [null, 0.0409], "sharpness": [0.0697, null]}
         }
       ]
     },
     {
       "id": "bogaz_sunset",
-      "golden": "evidence/screens/tod_tracks/bogaz_sunset.png",
-      "sha256": "e9b62ecb736c56a9d2136150ae4b8d284ce45c75646df8ccffeeafc071a5a525",
-      "commit": "bf6708d7618d34d141af9d61cc718f3dcd441e23",
-      "captured": "2026-12-01",
-      "captured_from": "424442c9de565b63bc02450b39b2fde749336c77",
-      "captured_from_source": "commit message of bf6708d7 (RC evidence on merged head 424442c9)",
+      "golden": "evidence/gpu_verify/20261207_golden_rebase/look_high/bogaz_sunset.png",
+      "sha256": "f5a1c6bca856c34700213bb533914a79455bb6115e89b77392173ffe8cad2707",
+      "commit": "c9e7ccece1d98644f93355ff44c02119bc4810c3",
+      "captured": "2026-12-07",
+      "captured_from": "900a66fd3f386d43d96e7acb5a8a36d2397cb318",
+      "captured_from_source": "evidence/gpu_verify/20261207_golden_rebase/look_high/bogaz_sunset.json (render: high, phone_profile false, lighting_valid true, RTX 5060 Ti)",
       "scenario": "tod_tracks",
       "shot": "bogaz_sunset",
       "preset": "high",
       "size": [1920, 1061],
       "reference_for": "Bogaz at sunset: warm grade, low sun on the facades and the wing, long shadows on the road, sky gradient.",
-      "known_weak": "Rendered before the desktop detail profile existed (dd3d99ea): building and prop LOD distances are today's phone values. The HUD of the sunset frames is English (the day and night frames are Turkish).",
+      "known_weak": "Today's chase camera (2da1e91b/f2e30700): the car is lower and wider than in the 2026-12-02 goldens. Bogaz water light streaks are not visible yet and the quay has no boats.",
       "candidate": ["tod_tracks/bogaz_sunset.png", "tod_tracks/bogaz_sunset_medium.png", "bogaz_sunset.png"],
       "regions": [
         {
           "name": "car",
-          "rect": [0.323, 0.537, 0.661, 0.905],
-          "golden": {"luma_mean": 0.3702, "luma_p10": 0.1255, "luma_p90": 0.6353, "clipped": 0.3947, "sharpness": 0.0607},
-          "ranges": {"luma_mean": [0.3202, 0.4202], "luma_p10": [0.0755, 0.1755], "luma_p90": [0.5753, 0.6953], "clipped": [null, 0.4247], "sharpness": [0.0425, null]}
+          "rect": [0.27, 0.6, 0.75, 0.98],
+          "golden": {"luma_mean": 0.4111, "luma_p10": 0.1529, "luma_p90": 0.698, "clipped": 0.4037, "sharpness": 0.0687},
+          "ranges": {"luma_mean": [0.3611, 0.4611], "luma_p10": [0.1029, 0.2029], "luma_p90": [0.638, 0.758], "clipped": [null, 0.4337], "sharpness": [0.0481, null]}
         },
         {
           "name": "road_near",
-          "rect": [0.156, 0.754, 0.323, 0.98],
-          "golden": {"luma_mean": 0.4637, "luma_p10": 0.2902, "luma_p90": 0.6078, "clipped": 0.0063, "sharpness": 0.1409},
-          "ranges": {"luma_mean": [0.4137, 0.5137], "luma_p10": [0.2402, 0.3402], "luma_p90": [0.5478, 0.6678], "clipped": [null, 0.0363], "sharpness": [0.0986, null]}
+          "rect": [0.1, 0.754, 0.24, 0.98],
+          "golden": {"luma_mean": 0.3556, "luma_p10": 0.2471, "luma_p90": 0.4863, "clipped": 0.0001, "sharpness": 0.116},
+          "ranges": {"luma_mean": [0.3056, 0.4056], "luma_p10": [0.1971, 0.2971], "luma_p90": [0.4263, 0.5463], "clipped": [null, 0.0301], "sharpness": [0.0812, null]}
         },
         {
           "name": "sky",
           "rect": [0.2, 0.09, 0.42, 0.28],
-          "golden": {"luma_mean": 0.5171, "luma_p10": 0.4, "luma_p90": 0.7137, "clipped": 0.0443, "sharpness": 0.0025},
-          "ranges": {"luma_mean": [0.4671, 0.5671], "luma_p10": [0.35, 0.45], "luma_p90": [0.6537, 0.7737], "clipped": [null, 0.0743]}
+          "golden": {"luma_mean": 0.4763, "luma_p10": 0.3608, "luma_p90": 0.6902, "clipped": 0.0219, "sharpness": 0.0199},
+          "ranges": {"luma_mean": [0.4263, 0.5263], "luma_p10": [0.3108, 0.4108], "luma_p90": [0.6302, 0.7502], "clipped": [null, 0.0519], "sharpness": [0.0139, null]}
         },
         {
           "name": "city",
           "rect": [0.615, 0.14, 0.78, 0.45],
-          "golden": {"luma_mean": 0.4249, "luma_p10": 0.1059, "luma_p90": 0.7255, "clipped": 0.2326, "sharpness": 0.065},
-          "ranges": {"luma_mean": [0.3749, 0.4749], "luma_p10": [0.0559, 0.1559], "luma_p90": [0.6655, 0.7855], "clipped": [null, 0.2626], "sharpness": [0.0455, null]}
+          "golden": {"luma_mean": 0.4781, "luma_p10": 0.149, "luma_p90": 0.8471, "clipped": 0.2641, "sharpness": 0.1078},
+          "ranges": {"luma_mean": [0.4281, 0.5281], "luma_p10": [0.099, 0.199], "luma_p90": [0.7871, 0.9071], "clipped": [null, 0.2941], "sharpness": [0.0755, null]}
         }
       ]
     },
     {
       "id": "bogaz_night",
-      "golden": "evidence/screens/tod_tracks/bogaz_night.png",
-      "sha256": "67d711a80db2631442cd03c165b75bb6e6a3b140d653310d517dd3c27bf29b97",
-      "commit": "4e15b6dc9e1ca31393b24c0f66bb226cad889834",
-      "captured": "2026-12-02",
-      "captured_from": "e467d438a81008682bfe9f64df8f83ef3fa29d68",
-      "captured_from_source": "evidence/gpu_verify/20261202_051201/summary.json (same perf JSON as the committed sidecar)",
+      "golden": "evidence/gpu_verify/20261207_golden_rebase/look_high/bogaz_night.png",
+      "sha256": "7d943ab7c158e021a04cd1ccc923ec785c000ce70a8920ae789a2b8f1a36d46f",
+      "commit": "c9e7ccece1d98644f93355ff44c02119bc4810c3",
+      "captured": "2026-12-07",
+      "captured_from": "900a66fd3f386d43d96e7acb5a8a36d2397cb318",
+      "captured_from_source": "evidence/gpu_verify/20261207_golden_rebase/look_high/bogaz_night.json (render: high, phone_profile false, lighting_valid true, RTX 5060 Ti)",
       "scenario": "tod_tracks",
       "shot": "bogaz_night",
       "preset": "high",
       "size": [1920, 1061],
       "reference_for": "Bogaz at night: wet road reflections, lit windows and far-shore lights, car under street light, dark sky that is not black.",
-      "known_weak": "Rendered before the desktop detail profile existed (dd3d99ea): building and prop LOD distances are today's phone values. The HUD of the sunset frames is English (the day and night frames are Turkish).",
+      "known_weak": "Today's chase camera (2da1e91b/f2e30700): the car is lower and wider than in the 2026-12-02 goldens. Bogaz water light streaks are not visible yet and the quay has no boats.",
       "candidate": ["tod_tracks/bogaz_night.png", "tod_tracks/bogaz_night_medium.png", "bogaz_night.png"],
       "regions": [
         {
           "name": "car",
-          "rect": [0.323, 0.537, 0.661, 0.905],
-          "golden": {"luma_mean": 0.2024, "luma_p10": 0.0078, "luma_p90": 0.5176, "clipped": 0.0701, "sharpness": 0.052},
-          "ranges": {"luma_mean": [0.1524, 0.2524], "luma_p10": [0.0, 0.0578], "luma_p90": [0.4576, 0.5776], "clipped": [null, 0.1001], "sharpness": [0.0364, null]}
+          "rect": [0.27, 0.6, 0.75, 0.98],
+          "golden": {"luma_mean": 0.2906, "luma_p10": 0.0078, "luma_p90": 0.7373, "clipped": 0.1189, "sharpness": 0.0683},
+          "ranges": {"luma_mean": [0.2406, 0.3406], "luma_p10": [0.0, 0.0578], "luma_p90": [0.6773, 0.7973], "clipped": [null, 0.1489], "sharpness": [0.0478, null]}
         },
         {
           "name": "road_near",
-          "rect": [0.156, 0.754, 0.323, 0.98],
-          "golden": {"luma_mean": 0.0585, "luma_p10": 0.0196, "luma_p90": 0.098, "clipped": 0.0, "sharpness": 0.04},
-          "ranges": {"luma_mean": [0.0085, 0.1085], "luma_p10": [0.0, 0.0696], "luma_p90": [0.038, 0.158], "clipped": [null, 0.03], "sharpness": [0.028, null]}
+          "rect": [0.1, 0.754, 0.24, 0.98],
+          "golden": {"luma_mean": 0.1239, "luma_p10": 0.0275, "luma_p90": 0.2706, "clipped": 0.0, "sharpness": 0.0362},
+          "ranges": {"luma_mean": [0.0739, 0.1739], "luma_p10": [0.0, 0.0775], "luma_p90": [0.2106, 0.3306], "clipped": [null, 0.03], "sharpness": [0.0253, null]}
         },
         {
           "name": "sky",
           "rect": [0.2, 0.09, 0.42, 0.28],
-          "golden": {"luma_mean": 0.0477, "luma_p10": 0.0275, "luma_p90": 0.0863, "clipped": 0.0, "sharpness": 0.0006},
-          "ranges": {"luma_mean": [0.0, 0.0977], "luma_p10": [0.0, 0.0775], "luma_p90": [0.0263, 0.1463], "clipped": [null, 0.03]}
+          "golden": {"luma_mean": 0.1433, "luma_p10": 0.0196, "luma_p90": 0.5098, "clipped": 0.0087, "sharpness": 0.014},
+          "ranges": {"luma_mean": [0.0933, 0.1933], "luma_p10": [0.0, 0.0696], "luma_p90": [0.4498, 0.5698], "clipped": [null, 0.0387], "sharpness": [0.0098, null]}
         },
         {
           "name": "city",
           "rect": [0.615, 0.14, 0.78, 0.45],
-          "golden": {"luma_mean": 0.298, "luma_p10": 0.0157, "luma_p90": 0.5882, "clipped": 0.0668, "sharpness": 0.0505},
-          "ranges": {"luma_mean": [0.248, 0.348], "luma_p10": [0.0, 0.0657], "luma_p90": [0.5282, 0.6482], "clipped": [null, 0.0968], "sharpness": [0.0354, null]}
+          "golden": {"luma_mean": 0.4369, "luma_p10": 0.0471, "luma_p90": 0.8549, "clipped": 0.2351, "sharpness": 0.0994},
+          "ranges": {"luma_mean": [0.3869, 0.4869], "luma_p10": [0.0, 0.0971], "luma_p90": [0.7949, 0.9149], "clipped": [null, 0.2651], "sharpness": [0.0696, null]}
         }
       ]
     },
     {
       "id": "galata_day",
-      "golden": "evidence/screens/tod_tracks/galata_day.png",
-      "sha256": "068c561b22ce2753f144fad772f0fb73aa0c641d2c024bfbe15e8da16a1e712d",
-      "commit": "4e15b6dc9e1ca31393b24c0f66bb226cad889834",
-      "captured": "2026-12-02",
-      "captured_from": "9bf7657ea841702ec0be84f7756dca91176f7311",
-      "captured_from_source": "evidence/gpu_verify/20261202_043737/summary.json (same perf JSON as the committed sidecar)",
+      "golden": "evidence/gpu_verify/20261207_golden_rebase/look_high/galata_day.png",
+      "sha256": "547da67a78300aae8db701f25d4e9fa466d0fdc8095e2da2a1d921ebf1d82314",
+      "commit": "c9e7ccece1d98644f93355ff44c02119bc4810c3",
+      "captured": "2026-12-07",
+      "captured_from": "900a66fd3f386d43d96e7acb5a8a36d2397cb318",
+      "captured_from_source": "evidence/gpu_verify/20261207_golden_rebase/look_high/galata_day.json (render: high, phone_profile false, lighting_valid true, RTX 5060 Ti)",
       "scenario": "tod_tracks",
       "shot": "galata_day",
       "preset": "high",
       "size": [1920, 1061],
       "reference_for": "Galata (Karakoy) by day: dense street with the tower, cobble sharpness close to the camera, shop fronts and awnings, rival cars in view.",
-      "known_weak": "Not the reference for the road tone: the dry day asphalt reads pale grey here (recovery plan step 3 darkens it), so the road_near luma ranges only stop it getting paler. Rendered before the desktop detail profile existed (dd3d99ea): building and prop LOD distances are today's phone values.",
+      "known_weak": "Today's chase camera (2da1e91b/f2e30700): the car is lower and wider than in the 2026-12-02 goldens. Bogaz water light streaks are not visible yet and the quay has no boats.",
       "candidate": ["tod_tracks/galata_day.png", "tod_tracks/galata_day_medium.png", "galata_day.png"],
       "regions": [
         {
           "name": "car",
-          "rect": [0.285, 0.56, 0.69, 0.99],
-          "golden": {"luma_mean": 0.3281, "luma_p10": 0.0157, "luma_p90": 0.7765, "clipped": 0.0526, "sharpness": 0.0594},
-          "ranges": {"luma_mean": [0.2781, 0.3781], "luma_p10": [0.0, 0.0657], "luma_p90": [0.7165, 0.8365], "clipped": [null, 0.0826], "sharpness": [0.0416, null]}
+          "rect": [0.27, 0.6, 0.75, 0.98],
+          "golden": {"luma_mean": 0.4183, "luma_p10": 0.0706, "luma_p90": 0.8314, "clipped": 0.0729, "sharpness": 0.0837},
+          "ranges": {"luma_mean": [0.3683, 0.4683], "luma_p10": [0.0206, 0.1206], "luma_p90": [0.7714, 0.8914], "clipped": [null, 0.1029], "sharpness": [0.0586, null]}
         },
         {
           "name": "road_near",
-          "rect": [0.16, 0.79, 0.28, 0.985],
-          "golden": {"luma_mean": 0.4108, "luma_p10": 0.2039, "luma_p90": 0.5608, "clipped": 0.0, "sharpness": 0.0702},
-          "ranges": {"luma_mean": [null, 0.4308], "luma_p10": [null, 0.2539], "luma_p90": [null, 0.6208], "clipped": [null, 0.03], "sharpness": [0.0491, null]}
+          "rect": [0.1, 0.754, 0.24, 0.98],
+          "golden": {"luma_mean": 0.4134, "luma_p10": 0.2157, "luma_p90": 0.5647, "clipped": 0.0, "sharpness": 0.0846},
+          "ranges": {"luma_mean": [null, 0.4634], "luma_p10": [null, 0.2657], "luma_p90": [null, 0.6247], "clipped": [null, 0.03], "sharpness": [0.0592, null]}
         },
         {
           "name": "sky",
           "rect": [0.42, 0.105, 0.52, 0.2],
-          "golden": {"luma_mean": 0.3898, "luma_p10": 0.349, "luma_p90": 0.4314, "clipped": 0.0, "sharpness": 0.001},
-          "ranges": {"luma_mean": [0.3398, 0.4398], "luma_p10": [0.299, 0.399], "luma_p90": [0.3714, 0.4914], "clipped": [null, 0.03]}
+          "golden": {"luma_mean": 0.3814, "luma_p10": 0.2392, "luma_p90": 0.4941, "clipped": 0.0, "sharpness": 0.0186},
+          "ranges": {"luma_mean": [0.3314, 0.4314], "luma_p10": [0.1892, 0.2892], "luma_p90": [0.4341, 0.5541], "clipped": [null, 0.03], "sharpness": [0.013, null]}
         },
         {
           "name": "city",
           "rect": [0.18, 0.1, 0.365, 0.4],
-          "golden": {"luma_mean": 0.3175, "luma_p10": 0.0706, "luma_p90": 0.6235, "clipped": 0.0015, "sharpness": 0.0913},
-          "ranges": {"luma_mean": [0.2675, 0.3675], "luma_p10": [0.0206, 0.1206], "luma_p90": [0.5635, 0.6835], "clipped": [null, 0.0315], "sharpness": [0.0639, null]}
+          "golden": {"luma_mean": 0.2809, "luma_p10": 0.098, "luma_p90": 0.5843, "clipped": 0.0076, "sharpness": 0.0607},
+          "ranges": {"luma_mean": [0.2309, 0.3309], "luma_p10": [0.048, 0.148], "luma_p90": [0.5243, 0.6443], "clipped": [null, 0.0376], "sharpness": [0.0425, null]}
         }
       ]
     },
     {
       "id": "galata_sunset",
-      "golden": "evidence/screens/tod_tracks/galata_sunset.png",
-      "sha256": "a9fcc598ef3d54931e0fb3ca42ecb370713f25fb4ed1342814d1bf4c36c3a4a1",
-      "commit": "bf6708d7618d34d141af9d61cc718f3dcd441e23",
-      "captured": "2026-12-01",
-      "captured_from": "424442c9de565b63bc02450b39b2fde749336c77",
-      "captured_from_source": "commit message of bf6708d7 (RC evidence on merged head 424442c9)",
+      "golden": "evidence/gpu_verify/20261207_golden_rebase/look_high/galata_sunset.png",
+      "sha256": "d4338ddfde91ed1b81499e4a32820238000153e3a1e1c98e8a39652a54c8ceb8",
+      "commit": "c9e7ccece1d98644f93355ff44c02119bc4810c3",
+      "captured": "2026-12-07",
+      "captured_from": "900a66fd3f386d43d96e7acb5a8a36d2397cb318",
+      "captured_from_source": "evidence/gpu_verify/20261207_golden_rebase/look_high/galata_sunset.json (render: high, phone_profile false, lighting_valid true, RTX 5060 Ti)",
       "scenario": "tod_tracks",
       "shot": "galata_sunset",
       "preset": "high",
       "size": [1920, 1061],
       "reference_for": "Galata at sunset: warm street light on cobbles and facades, lit shop windows, tower against the sky.",
-      "known_weak": "Rendered before the desktop detail profile existed (dd3d99ea): building and prop LOD distances are today's phone values. The HUD of the sunset frames is English (the day and night frames are Turkish).",
+      "known_weak": "Today's chase camera (2da1e91b/f2e30700): the car is lower and wider than in the 2026-12-02 goldens. Bogaz water light streaks are not visible yet and the quay has no boats.",
       "candidate": ["tod_tracks/galata_sunset.png", "tod_tracks/galata_sunset_medium.png", "galata_sunset.png"],
       "regions": [
         {
           "name": "car",
-          "rect": [0.285, 0.56, 0.69, 0.99],
-          "golden": {"luma_mean": 0.2696, "luma_p10": 0.0118, "luma_p90": 0.6157, "clipped": 0.0897, "sharpness": 0.0466},
-          "ranges": {"luma_mean": [0.2196, 0.3196], "luma_p10": [0.0, 0.0618], "luma_p90": [0.5557, 0.6757], "clipped": [null, 0.1197], "sharpness": [0.0326, null]}
+          "rect": [0.27, 0.6, 0.75, 0.98],
+          "golden": {"luma_mean": 0.4048, "luma_p10": 0.051, "luma_p90": 0.8, "clipped": 0.2273, "sharpness": 0.0687},
+          "ranges": {"luma_mean": [0.3548, 0.4548], "luma_p10": [0.001, 0.101], "luma_p90": [0.74, 0.86], "clipped": [null, 0.2573], "sharpness": [0.0481, null]}
         },
         {
           "name": "road_near",
-          "rect": [0.16, 0.79, 0.28, 0.985],
-          "golden": {"luma_mean": 0.4609, "luma_p10": 0.2431, "luma_p90": 0.6157, "clipped": 0.002, "sharpness": 0.0737},
-          "ranges": {"luma_mean": [0.4109, 0.5109], "luma_p10": [0.1931, 0.2931], "luma_p90": [0.5557, 0.6757], "clipped": [null, 0.032], "sharpness": [0.0516, null]}
+          "rect": [0.1, 0.754, 0.24, 0.98],
+          "golden": {"luma_mean": 0.3303, "luma_p10": 0.1765, "luma_p90": 0.4588, "clipped": 0.0, "sharpness": 0.0679},
+          "ranges": {"luma_mean": [0.2803, 0.3803], "luma_p10": [0.1265, 0.2265], "luma_p90": [0.3988, 0.5188], "clipped": [null, 0.03], "sharpness": [0.0475, null]}
         },
         {
           "name": "sky",
           "rect": [0.42, 0.105, 0.52, 0.2],
-          "golden": {"luma_mean": 0.4507, "luma_p10": 0.4118, "luma_p90": 0.4941, "clipped": 0.0, "sharpness": 0.0011},
-          "ranges": {"luma_mean": [0.4007, 0.5007], "luma_p10": [0.3618, 0.4618], "luma_p90": [0.4341, 0.5541], "clipped": [null, 0.03]}
+          "golden": {"luma_mean": 0.3511, "luma_p10": 0.1608, "luma_p90": 0.4784, "clipped": 0.0, "sharpness": 0.0184},
+          "ranges": {"luma_mean": [0.3011, 0.4011], "luma_p10": [0.1108, 0.2108], "luma_p90": [0.4184, 0.5384], "clipped": [null, 0.03], "sharpness": [0.0129, null]}
         },
         {
           "name": "city",
           "rect": [0.18, 0.1, 0.365, 0.4],
-          "golden": {"luma_mean": 0.1988, "luma_p10": 0.0157, "luma_p90": 0.4314, "clipped": 0.0019, "sharpness": 0.0632},
-          "ranges": {"luma_mean": [0.1488, 0.2488], "luma_p10": [0.0, 0.0657], "luma_p90": [0.3714, 0.4914], "clipped": [null, 0.0319], "sharpness": [0.0442, null]}
+          "golden": {"luma_mean": 0.3392, "luma_p10": 0.0902, "luma_p90": 0.702, "clipped": 0.1205, "sharpness": 0.0575},
+          "ranges": {"luma_mean": [0.2892, 0.3892], "luma_p10": [0.0402, 0.1402], "luma_p90": [0.642, 0.762], "clipped": [null, 0.1505], "sharpness": [0.0403, null]}
         }
       ]
     },
     {
       "id": "galata_night",
-      "golden": "evidence/screens/tod_tracks/galata_night.png",
-      "sha256": "df957dc67baf280b74419a7ff3d82140d90e311afe0571682fb1e78aca8ebf24",
-      "commit": "4e15b6dc9e1ca31393b24c0f66bb226cad889834",
-      "captured": "2026-12-02",
-      "captured_from": "9bf7657ea841702ec0be84f7756dca91176f7311",
-      "captured_from_source": "evidence/gpu_verify/20261202_043737/summary.json (same perf JSON as the committed sidecar)",
+      "golden": "evidence/gpu_verify/20261207_golden_rebase/look_high/galata_night.png",
+      "sha256": "afcd3ac316e3608af5a19231fff566d65708b4f3aef7c3d2a325a5653f22d400",
+      "commit": "c9e7ccece1d98644f93355ff44c02119bc4810c3",
+      "captured": "2026-12-07",
+      "captured_from": "900a66fd3f386d43d96e7acb5a8a36d2397cb318",
+      "captured_from_source": "evidence/gpu_verify/20261207_golden_rebase/look_high/galata_night.json (render: high, phone_profile false, lighting_valid true, RTX 5060 Ti)",
       "scenario": "tod_tracks",
       "shot": "galata_night",
       "preset": "high",
       "size": [1920, 1061],
       "reference_for": "Galata at night: lit windows and neon signs, wet cobbles, tower lighting, car paint under mixed light.",
-      "known_weak": "Rendered before the desktop detail profile existed (dd3d99ea): building and prop LOD distances are today's phone values. The HUD of the sunset frames is English (the day and night frames are Turkish).",
+      "known_weak": "Today's chase camera (2da1e91b/f2e30700): the car is lower and wider than in the 2026-12-02 goldens. Bogaz water light streaks are not visible yet and the quay has no boats.",
       "candidate": ["tod_tracks/galata_night.png", "tod_tracks/galata_night_medium.png", "galata_night.png"],
       "regions": [
         {
           "name": "car",
-          "rect": [0.285, 0.56, 0.69, 0.99],
-          "golden": {"luma_mean": 0.2429, "luma_p10": 0.0, "luma_p90": 0.6784, "clipped": 0.0607, "sharpness": 0.0535},
-          "ranges": {"luma_mean": [0.1929, 0.2929], "luma_p10": [0.0, 0.05], "luma_p90": [0.6184, 0.7384], "clipped": [null, 0.0907], "sharpness": [0.0375, null]}
+          "rect": [0.27, 0.6, 0.75, 0.98],
+          "golden": {"luma_mean": 0.4221, "luma_p10": 0.0235, "luma_p90": 0.8471, "clipped": 0.1333, "sharpness": 0.0801},
+          "ranges": {"luma_mean": [0.3721, 0.4721], "luma_p10": [0.0, 0.0735], "luma_p90": [0.7871, 0.9071], "clipped": [null, 0.1633], "sharpness": [0.0561, null]}
         },
         {
           "name": "road_near",
-          "rect": [0.16, 0.79, 0.28, 0.985],
-          "golden": {"luma_mean": 0.4617, "luma_p10": 0.2784, "luma_p90": 0.5961, "clipped": 0.0001, "sharpness": 0.0625},
-          "ranges": {"luma_mean": [0.4117, 0.5117], "luma_p10": [0.2284, 0.3284], "luma_p90": [0.5361, 0.6561], "clipped": [null, 0.0301], "sharpness": [0.0437, null]}
+          "rect": [0.1, 0.754, 0.24, 0.98],
+          "golden": {"luma_mean": 0.2462, "luma_p10": 0.1216, "luma_p90": 0.4431, "clipped": 0.0, "sharpness": 0.0286},
+          "ranges": {"luma_mean": [0.1962, 0.2962], "luma_p10": [0.0716, 0.1716], "luma_p90": [0.3831, 0.5031], "clipped": [null, 0.03], "sharpness": [0.02, null]}
         },
         {
           "name": "sky",
           "rect": [0.42, 0.105, 0.52, 0.2],
-          "golden": {"luma_mean": 0.1145, "luma_p10": 0.0549, "luma_p90": 0.1961, "clipped": 0.0, "sharpness": 0.0029},
-          "ranges": {"luma_mean": [0.0645, 0.1645], "luma_p10": [0.0049, 0.1049], "luma_p90": [0.1361, 0.2561], "clipped": [null, 0.03]}
+          "golden": {"luma_mean": 0.1334, "luma_p10": 0.0627, "luma_p90": 0.1882, "clipped": 0.0, "sharpness": 0.0119},
+          "ranges": {"luma_mean": [0.0834, 0.1834], "luma_p10": [0.0127, 0.1127], "luma_p90": [0.1282, 0.2482], "clipped": [null, 0.03], "sharpness": [0.0083, null]}
         },
         {
           "name": "city",
           "rect": [0.18, 0.1, 0.365, 0.4],
-          "golden": {"luma_mean": 0.1359, "luma_p10": 0.0039, "luma_p90": 0.4, "clipped": 0.0155, "sharpness": 0.0561},
-          "ranges": {"luma_mean": [0.0859, 0.1859], "luma_p10": [0.0, 0.0539], "luma_p90": [0.34, 0.46], "clipped": [null, 0.0455], "sharpness": [0.0393, null]}
+          "golden": {"luma_mean": 0.2799, "luma_p10": 0.0314, "luma_p90": 0.6941, "clipped": 0.0903, "sharpness": 0.0531},
+          "ranges": {"luma_mean": [0.2299, 0.3299], "luma_p10": [0.0, 0.0814], "luma_p90": [0.6341, 0.7541], "clipped": [null, 0.1203], "sharpness": [0.0372, null]}
         }
       ]
     }
