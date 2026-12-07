@@ -57,20 +57,22 @@ func test_all_cars_reported() -> void:  # measurement only for the 24 not yet fi
 - [ ] **Step 3: Zebra baseline**: run `tools/zebra_check.py` keep/front and keep/side for all 30 LOD0 GLBs into `evidence/car_surface/zebra_before/<id>_{front,side}.png`; one contact sheet per 6 cars. Classify each car in `evidence/car_surface/diagnosis.md`: normals, topology (slivers), or real undulation.
 - [ ] **Step 4: Commit** (the test stays failing for heroes; mark it in PROGRESS as the open gate).
 
-### Task 2: Paint normals from a smoothed body (pipeline)
+### Task 2: Better body surfaces (owner pick 2026-12-07: routes 2 and 3 together)
 
-Diagnosis (`evidence/car_surface/diagnosis.md`): the bodies are faceted (face dihedral p99 17-26 deg); neither the
-shipped `smooth_paint()` nor plain smoothing reaches the 9 deg gate, and LOD0 triangles cannot grow (cap 90,000).
+The normal-transfer attempt was rejected (`evidence/car_surface/diagnosis.md`): the paint reaches the bar only from
+better surfaces.
 
-**Files:**
-- Create: `assets_src/pipeline/paint_normals.py` (`transfer_smooth_normals(obj, levels: int = 2, crease_deg: float = 30.0) -> dict` returns `{"corners": int, "noise_p99_before": float, "noise_p99_after": float}`)
-- Modify: `assets_src/pipeline/prepare_vehicle.py` (call it on the LOD0 body when the car config has `paint_normals: "smoothed"`; other cars unchanged)
-- Test: `assets_src/pipeline/test_paint_normals.py` (runs under `blender -b --python`)
+**2a. Replace the weakest bodies (route 3).** Candidates: original-design (no real make, no logo) car models under CC0
+or CC BY 4.0 with clean, dense, quad-based bodies, listed in `docs/art/CAR_SOURCE_CANDIDATES_2026-12-07.md` with URL,
+author, licence, triangle count and why each replaces which car. Downloads need the owner's Sketchfab login (B17).
+Each accepted model goes through `ingest_vehicle.py` -> `rebuild_vehicles.py` keeping the old car id, handling, class
+and price; recorded in ASSET_MANIFEST.json, THIRD_PARTY_LICENSES.md and the in-game credits.
+Order: kestrel_revenant (AI concept, flat facets), then the worst noise in the garage-visible set.
 
-- [ ] **Step 1: Failing test**: a coarse 8-segment cylinder panel (faceted, dihedral 45 deg) with one 90 deg crease and a material border: after `transfer_smooth_normals` the noise p99 (same formula as `tools/car_paint_noise.py`) on the curved faces falls below 3 deg, corners on the two sides of the crease differ by more than 60 deg, and normals at the material border are not blended across it.
-- [ ] **Step 2: Run, expect FAIL** (module missing).
-- [ ] **Step 3: Implement**: copy the M_Paint faces, weld (0.1 mm), mark creases > 30 deg and material/stripe borders sharp, Catmull-Clark `levels`, then a Data Transfer of custom normals (nearest face, interpolated) onto the original corners.
-- [ ] **Step 4: Run, expect PASS.** **Step 5: Commit.**
+**2b. Retopology plus density where it counts (route 2)** for cars whose source surface is good but badly triangulated:
+`retopo_body.py` preset per car (even triangles on the paint), welded smooth paint normals at 30 deg, triangles moved
+from interior/underbody into the body within the LOD0 cap (90,000 visible on heroes). Pass = gate (Task 1 metrics) and a
+zebra a reviewer accepts.
 
 ### Task 3: Fairing for real undulation
 

@@ -36,3 +36,12 @@ car into one surface before smoothing (needs per-car gap handling), (2) retopolo
 cap where triangles are spent badly (the Tenko R retopo route), (3) replacing the weakest bodies (Revenant first) with
 cleaner CC0/CC BY sources. Cars that already pass or nearly pass: kestrel_apex 7.9, bosfor_lale 3.0, bosfor_pera 3.5,
 bosfor_galata 5.7, bosfor_kartal 6.5, noctra_azure 8.0.
+
+## Tried 2026-12-07: geometric fairing on noctra_sable LOD0 (route 2 probe) - marginal
+
+Laplacian move along the vertex normal, panel borders and edges above 30 deg locked, moves clamped, then plain smooth
+normals (Blender, scratch script, not kept). Noise p99 (paint, Blender diagnosis): shipped 15.0, fair 1.5 mm 14.6,
+fair 3.0 mm 14.4; face dihedral p99 17.6 in every case. Zebra (side view, shipped vs 3.0 mm): the door bands are a
+little calmer, the front wing and sill waves stay. Reading: the waves live in the triangle layout of the derived retopo
+source, not in a few millimetres of position noise, so fairing within a safe move budget cannot reach the 9 deg bar.
+Route 2 for sable means a new retopology from a cleaner source, not polishing this mesh.
