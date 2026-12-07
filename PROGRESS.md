@@ -1,5 +1,20 @@
 # Progress
 
+## Session 2026-12-07 (later): hero car, Kestrel Revenant
+- `6d2be2d9` Kestrel Revenant rebuilt from "Fictional supercar - V12 Goblin" (ollitei, CC BY 4.0; owner-approved download).
+  Official paint gates on the shipped LOD0: noise p99 18.2 -> 8.1 deg (gate 9), disagreement 12.4 -> 0.6 (gate 12);
+  LOD0 86,873 tris (gate 90k). Moved to CARS_FIXED. Root cause found by per-vertex probing: one-triangle chamfer strips
+  along the source's creases (normal tuning stalled at 13.6; a bevel pass made it worse, 17.5). Fix is geometry:
+  `assets_src/pipeline/split_atlas.py` joins the shell into quads, one Catmull-Clark level (creases over 40 deg kept),
+  collapse to 60k tris; plus face-weighted normals at crease slivers (`paint_minor_share`, off for other cars).
+- Spec: rear wheel kept at 0.382 m (scale 4.85 m), wheelbase 2.88 -> 2.776, front radius 0.365, body box 4.8 m.
+  Tail-pipe flames at the Goblin's high hex pipes (per-car 0.72 m in the test table; the global 0.6 m limit stays).
+- Evidence (frames untracked, sidecars tracked): `evidence/screens/hero_car/kestrel_revenant/` studio before/after,
+  same camera, 1920x1080, high preset, RTX 5060 Ti desktop, lighting_valid true; Cycles zebra old vs new
+  (tools/zebra_check.py). Local: 108 car tests 0 failed. Full suite: CI.
+- Not done yet: RenderDoc GPU capture (not installed, needs owner approval), Ortakoy night before/after, the other
+  cars, the author's fictional badge relief on the nose and tail is still on the model.
+
 ## Session 2026-12-07: PR #16 finishing pass (review of waves 10-12)
 - Waves 8-12 (2026-12-06, heads `005c3c75` .. `d193eb98`) were not recorded here; the PR #16 description holds
   their numbers and HANDOVER.md section 1 now lists them per wave.
