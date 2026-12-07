@@ -42,3 +42,28 @@
 
 Rules: a blocker is recorded here the moment it is found, work continues on everything that does
 not depend on it, and it is removed only with evidence.
+
+## Audio ear check (release plan Track E1, opened 2026-12-07)
+
+Owner: play `evidence/audio/ear_check/ear_check.m3u` (about 8 minutes, headphones; what each item is:
+`evidence/audio/ear_check/README.md`) and write **keep** or **fix: <what is wrong>** in the last column.
+Track E2 fixes only what is marked fix; the audio tests stay green.
+
+| # | Item | Owner verdict |
+|---|---|---|
+| 1 | Engine v8 sweep (idle, rev, redline, shifts, lift-off) | |
+| 2 | Engine i4 sweep | |
+| 3 | Engine v6 turbo sweep | |
+| 4 | Engine hy (fastest cars) sweep | |
+| 5 | Shift clunk | |
+| 6-9 | Blow-off, backfires 1-3 | |
+| 10-13 | Turbo whistle, turbo whoosh, nitro ignite, nitro loop | |
+| 14-17 | Tyre squeal, scrub, wet hiss, road noise | |
+| 18-19 | Wind and rain (city ambience; there is no separate street bed) | |
+| 20-22 | Wall hit light, heavy, scrape | |
+| 23 | Police siren | |
+| 24-30 | UI click, confirm, back, cash tick, countdown, GO, finish sting | |
+| 31 | Menu music | |
+| 32-35 | Race music (four tracks) | |
+| 36 | Pursuit music | |
+| - | In-game mix (play one race): engine vs music, music ducking, overall loudness | |
