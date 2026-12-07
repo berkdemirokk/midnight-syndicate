@@ -49,6 +49,8 @@ uniform float reflection_grain : hint_range(0.0, 0.1) = 0.022;
 // Share of the mirror that damp asphalt shows compared with standing water.
 uniform float damp_reflectivity : hint_range(0.0, 1.0) = 0.42;
 // Luminance band of the mirror image that a damp (non-puddle) patch still reflects: below lo nothing, above hi all.
+// Anti-tiling second read (turned 37 deg). Off for patterned stone (setts would cross at two angles).
+uniform float anti_tile : hint_range(0.0, 1.0) = 1.0;
 uniform float damp_light_lo : hint_range(0.0, 1.0) = 0.4;
 uniform float damp_light_hi : hint_range(0.0, 1.0) = 1.0;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
@@ -133,7 +135,7 @@ void fragment() {
 	// the tile does not print the same grain grid down the whole road. Albedo and roughness only (the normal would need
 	// its xy turned back too).
 	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.79 + vec2(0.31, 0.67);
-	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0));
+	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0)) * anti_tile;
 	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
 	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
 	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast), vec3(0.0));

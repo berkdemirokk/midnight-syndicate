@@ -76,6 +76,7 @@ const TRACK_HOURS: Dictionary = {
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
+const SETT_REFLECTION: float = 0.45  ## granite setts (M_Cobble on the asphalt shader): share of the road mirror and puddles
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -610,15 +611,17 @@ func tune_material(m: Material) -> void:
 					sm.set_shader_parameter(k, w[k])
 			ASPHALT_SHADER:
 				_scale_param(sm, "wetness", road_wetness)
-				_scale_param(sm, "puddle_level", road_puddles)
+				_scale_param(sm, "puddle_level", road_puddles * (SETT_REFLECTION if sm.resource_name == "M_Cobble" else 1.0))
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
-				sm.set_shader_parameter("normal_strength", road_normal)
-				sm.set_shader_parameter("scan_contrast", road_scan_contrast)
+				var setts: bool = sm.resource_name == "M_Cobble"  # granite setts: own tone, half the asphalt grain (the old StandardMaterial normal_scale 0.5)
+				sm.set_shader_parameter("normal_strength", road_normal * (0.5 if setts else 1.0))
+				sm.set_shader_parameter("scan_contrast", 1.0 if setts else road_scan_contrast)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
-				sm.set_shader_parameter("albedo_scale", road_albedo_scale)
+				sm.set_shader_parameter("albedo_scale", 1.0 if setts else road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
-				sm.set_shader_parameter("reflection_strength", road_reflection)
+				# setts drain into their joints: a full asphalt mirror turned the Galata lane into a white sheet (city_quality r3)
+				sm.set_shader_parameter("reflection_strength", road_reflection * (SETT_REFLECTION if setts else 1.0))
 				sm.set_shader_parameter("damp_reflectivity", road_damp_reflect)
 				sm.set_shader_parameter("reflection_smear", road_reflection_smear)
 			PAVING_SHADER:
