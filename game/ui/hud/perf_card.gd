@@ -60,6 +60,11 @@ var _vram_mb: float = 0.0
 var _vram_peak_mb: float = 0.0
 var _mem_warnings: int = 0
 var _race_hooked: RaceManager = null
+var _race_scene: RaceScene = null
+var _gpu_ms: float = 0.0  ## measured GPU time of the main viewport
+var _mirror_line: String = "mirror off"
+var _lightmap_mb: float = 0.0  ## LightmapGI textures of the race scene, counted once at the hook
+var _lightmaps: int = 0
 
 
 func _init() -> void:
@@ -128,6 +133,10 @@ func reset() -> void:
 	_vram_peak_mb = 0.0
 	_mem_warnings = 0
 	_race_hooked = null
+	_race_scene = null
+	_mirror_line = "mirror off"
+	_lightmap_mb = 0.0
+	_lightmaps = 0
 	_label.visible = true
 
 
@@ -151,6 +160,24 @@ func record(frame_ms: float) -> void:
 		_minute_fps.append(1000.0 * float(_minute_frames) / _minute_ms)
 		_minute_ms = 0.0
 		_minute_frames = 0
+
+
+## Binds the card to a race scene: countdown hook for the hitch clock, mirror and lightmap readings. The game's race
+## scene is the current scene and binds itself; a capture scenario that adds a race scene as a child calls this.
+func attach_race(rs: RaceScene) -> void:
+	_seen_race = true
+	if rs.race != null and rs.race != _race_hooked and not rs.race.countdown_tick.is_connected(on_countdown):
+		rs.race.countdown_tick.connect(on_countdown)
+		_race_hooked = rs.race
+	if rs != _race_scene:
+		_race_scene = rs
+		var lm: Vector2 = lightmap_usage(rs)
+		_lightmaps = int(lm.x)
+		_lightmap_mb = lm.y
+
+
+static func instance() -> PerfCard:
+	return _inst if _inst != null and is_instance_valid(_inst) else null
 
 
 ## Countdown hook: 3, 2, 1 stop the hitch clock, 0 (GO) starts it. A retry counts down again.
@@ -196,6 +223,10 @@ func _summary(p95: float, p99: float) -> Dictionary:
 		"vram_peak_mb": _vram_peak_mb,
 		"mem_warnings": _mem_warnings,
 		"preset": Settings.get_preset_id(),
+		"gpu_ms": _gpu_ms,
+		"mirror": _mirror_line,
+		"lightmaps": _lightmaps,
+		"lightmap_mb": _lightmap_mb,
 		"draws": _draws,
 		"draw_min": 0 if _frames == 0 else _draw_min,
 		"draw_peak": _draw_peak,
@@ -228,11 +259,8 @@ func _process(delta: float) -> void:
 	var tree: SceneTree = get_tree()
 	var rs: RaceScene = tree.current_scene as RaceScene
 	if rs != null:
-		_seen_race = true
-		if rs.race != null and rs.race != _race_hooked and not rs.race.countdown_tick.is_connected(on_countdown):
-			rs.race.countdown_tick.connect(on_countdown)
-			_race_hooked = rs.race
-	elif _seen_race and tree.current_scene != null:
+		attach_race(rs)
+	elif _seen_race and not (is_instance_valid(_race_scene) and _race_scene.is_inside_tree()):
 		finish()  # the race scene has gone: the session is over
 		return
 	record(delta * 1000.0)
@@ -248,6 +276,45 @@ func _process(delta: float) -> void:
 		_refresh(_frames == 120 or _frames % PCT_EVERY == 0)
 
 
+## LightmapGI count and texture memory under root (MB, layer data as stored, mips included). Reads every layer back
+## from the GPU once, so it runs once per race scene, not per frame.
+static func lightmap_usage(root: Node) -> Vector2:
+	var n: int = 0
+	var bytes: float = 0.0
+	for node: Node in root.find_children("*", "LightmapGI", true, false):
+		n += 1
+		var data: LightmapGIData = (node as LightmapGI).light_data
+		if data == null:
+			continue
+		for tex: Variant in data.get("lightmap_textures") as Array:
+			var layered: TextureLayered = tex as TextureLayered
+			if layered == null or layered.get_layers() == 0:
+				continue
+			var layer: Image = layered.get_layer_data(0)
+			# No GPU read-back (headless): the size as RGBAH, the format Godot bakes uncompressed lightmaps in.
+			var per_layer: float = float(layer.get_data_size()) if layer != null else float(layered.get_width() * layered.get_height() * 8)
+			bytes += per_layer * float(layered.get_layers())
+	return Vector2(n, bytes / BYTES_PER_MB)
+
+
+## The High wet-road mirror: resolution fraction, render-target size, its share of the screen pixels; and the frame's GPU ms.
+func _sample_mirror() -> void:
+	var root_rid: RID = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(root_rid, true)
+	_gpu_ms = RenderingServer.viewport_get_measured_render_time_gpu(root_rid)
+	var pr: PlanarReflection = _race_scene._reflection if is_instance_valid(_race_scene) else null
+	if pr == null or not pr.is_enabled() or pr.viewport() == null:
+		_mirror_line = "mirror off"
+		return
+	# Godot 4.7.2 returns 0 GPU ms for this SubViewport (checked on the RTX 5060 Ti), so the card shows the mirror's
+	# pixel share of the screen; its cost is the main gpu ms with the mirror on against High without it.
+	var vp: SubViewport = pr.viewport()
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var share: float = float(vp.size.x * vp.size.y) / maxf(1.0, screen.x * screen.y)
+	_mirror_line = "mirror %.2f %dx%d (%.0f%% of screen px)%s" % [pr.resolution_fraction, vp.size.x, vp.size.y, 100.0 * share,
+		" every 2nd frame" if pr.every_second_frame else ""]
+
+
 func _sample_memory() -> void:
 	_mem_mb = float(OS.get_static_memory_usage()) / BYTES_PER_MB
 	_vram_mb = float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / BYTES_PER_MB
@@ -258,6 +325,7 @@ func _sample_memory() -> void:
 ## Updates the label. The percentile sort runs only when full is true; otherwise the last values stay on the label.
 func _refresh(full: bool) -> void:
 	_sample_memory()
+	_sample_mirror()
 	if full:
 		var pct: Vector2 = _percentiles()
 		_p95 = pct.x
@@ -265,7 +333,7 @@ func _refresh(full: bool) -> void:
 	_label.text = card_text(_summary(_p95, _p99))
 
 
-## The card, five short lines. Public so the tests can read what the photo will show.
+## The card, six short lines. Public so the tests can read what the photo will show.
 static func card_text(s: Dictionary) -> String:
 	var drift: String = "drift n/a"
 	if (s.minute_fps as PackedFloat32Array).size() >= 2:
@@ -280,6 +348,7 @@ static func card_text(s: Dictionary) -> String:
 		"mem %.0f MB (peak %.0f)  vram %.0f MB (peak %.0f)  mem warnings %d" % [
 			s.mem_mb, s.mem_peak_mb, s.vram_mb, s.vram_peak_mb, s.mem_warnings],
 		"%d draws (min %d, peak %d)  %dk prims  %s" % [s.draws, s.draw_min, s.draw_peak, int(s.prims) / 1000, verdict(s)],
+		"gpu %.2f ms  %s  lightmaps %d (%.1f MB)" % [s.gpu_ms, s.mirror, s.lightmaps, s.lightmap_mb],
 	])
 
 

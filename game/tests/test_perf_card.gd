@@ -152,7 +152,37 @@ func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
 		c.record(float(i))
 	var t: String = PerfCard.card_text(c.stats())
 	for part: String in ["PERF " + Settings.get_preset_id(), "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
-			"mem warnings 0", "thermal n/a", "min20", OS.get_name()]:
+			"mem warnings 0", "thermal n/a", "min20", OS.get_name(), "gpu ", "mirror off", "lightmaps 0"]:
 		check(t.contains(part), "card text shows '%s'" % part)
-	check(t.split("\n").size() == 5, "five lines")
+	check(t.split("\n").size() == 6, "six lines")
 	c.free()
+
+
+func test_lightmap_usage_counts_layers() -> void:
+	var root := Node3D.new()
+	var lm := LightmapGI.new()
+	root.add_child(lm)
+	var img := Image.create_empty(64, 32, false, Image.FORMAT_RGBAH)  # 64 x 32 x 8 bytes = 16 KiB per layer
+	var arr := Texture2DArray.new()
+	arr.create_from_images([img, img, img])
+	var data := LightmapGIData.new()
+	data.set("lightmap_textures", [arr])
+	lm.light_data = data
+	var u: Vector2 = PerfCard.lightmap_usage(root)
+	check(int(u.x) == 1, "one LightmapGI, got %d" % int(u.x))
+	check_range(u.y, 0.0468, 0.0470, "3 layers x 16 KiB = 0.0469 MB")
+	var empty := Node3D.new()
+	check(PerfCard.lightmap_usage(empty) == Vector2.ZERO, "no lightmap, no memory")
+	empty.free()
+	root.free()
+
+
+func test_mirror_line_reads_off_without_a_race() -> void:
+	var c: PerfCard = PerfCard.new()
+	add(c)
+	c.reset()
+	await frames(2)
+	c._sample_mirror()
+	check(c._mirror_line == "mirror off", "no race scene: mirror off, got %s" % c._mirror_line)
+	check(float(c.stats().gpu_ms) >= 0.0, "gpu ms is a number")
+	await cleanup([c])
