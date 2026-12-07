@@ -17,7 +17,9 @@
   (`galata_trim.gd:192`, depends on cull mode); roof-kit cells fade by the 120 m cell centre, not the nearest piece
   (`street_detail.gd:171`); the V6 "lost its turbo" claim in `849c4c6d` is wrong (only the overrun rate used
   `engine_index`); audio blip and V6 wiring tests are weak; UI countdown layout test uses a fixed numeral size.
-- Open: evidence frames make the repo ~11 GB with no LFS (owner decision); no iPhone numbers (B2).
+- Evidence frames moved out of git (owner decision): 3,821 PNG/JPG, 3.2 GB, into release `evidence-frames-2026-12-07`
+  (4 zips, SHA256SUMS.txt); `evidence/screens/FRAMES_INDEX.json` maps path to zip; `.gitignore` keeps new frames out.
+  History still holds them (repo ~11 GB on GitHub until a history rewrite). Open: no iPhone numbers (B2).
 
 ## Session 2026-12-06: integration \subq/premium-final-production\
 - Integrated wave7/qa (asset manifest hashes), wave7/gameplay (guard-rail scrub, far-shore crown dome), wave7/env (Bogaz storefront LOD, facade depth, per-house variety), wave7/vehicle-fix (LOD0 body normal seams repaired in Blender: >60 deg 471 -> 298, 30-60 deg 1325 -> 510; 86,714 tris, 9 draws, 12 materials, bbox unchanged) and wave7/audio (V8 loops from the real CC0 recording: half-order +14.9 dB vs -8.25, centroid 109 vs 458 Hz, firing cv 0.56 vs 0.16, sweep click 0.17 -> 0.043; AudioLib.REAL_OVERRIDES falls back to the synth loops).

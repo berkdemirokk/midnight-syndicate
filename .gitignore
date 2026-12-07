@@ -58,3 +58,12 @@ assets_src/third_party/vinish_cars/retopo/
 
 # StoreKit plugin: built in CI only (.github/workflows/build-ios.yml)
 game/ios/plugins/
+
+# Capture frames live in GitHub release assets (evidence/screens/FRAMES_INDEX.json), not in git. JSON/MD stay tracked.
+evidence/screens/**/*.png
+evidence/screens/**/*.jpg
+evidence/screens/**/*.jpeg
+evidence/screens/**/*.webp
+evidence/screens/**/*.exr
+evidence/screens/**/*.mp4
+evidence/screens/**/*.gif

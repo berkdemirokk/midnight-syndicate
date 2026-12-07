@@ -38,9 +38,11 @@ an iPhone number; iOS candidate run 47684745695 (no upload, no signing).
 
 ## 3. Open problems
 
-- **PR #16 is too big to review as one diff.** About 35 % of the files are `evidence/screens` frames; the
-  repository is about 11 GB on GitHub and has no Git LFS. Owner decision pending on moving evidence frames out
-  of git (release asset or keep only the final frames).
+- **Evidence frames are release assets now** (owner decision 2026-12-07): the 3,821 PNG/JPG capture frames
+  (3.2 GB) under `evidence/screens/` moved to release `evidence-frames-2026-12-07`; `evidence/screens/FRAMES_INDEX.json`
+  maps each path to its zip, JSON/MD reports stay in git, and `.gitignore` keeps new frames out. Git history still
+  holds the old frames, so the repository size on GitHub (about 11 GB) only shrinks with a history rewrite, which
+  needs a force push and the owner's go-ahead.
 - **No iPhone number exists** (B2). The two missing parity items are both on-device: 60 fps on iPhone 13+ and the
   High budget re-check. "App Store ready" cannot be said.
 - **Budget counter** (B23) still undecided; the wave 12 roofscape added High-only geometry.
@@ -97,7 +99,7 @@ iOS dry export, local: put a temporary Team ID in `game/export_presets.cfg`, exp
 
 ## 6. Suggested order
 
-1. Owner: decide where the evidence frames go; then trim PR #16 and merge it into `main` (owner merges).
+1. Owner: merge PR #16 into `main`.
 2. Close PRs #12-#15 as superseded by #16.
 3. Owner: one TestFlight build on a real iPhone with the in-game performance card (ROADMAP steps 1 and 4).
 4. Decide B23 from the phone numbers; cut High geometry if TOTAL is the counter.
