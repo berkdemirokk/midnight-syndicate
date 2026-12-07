@@ -2,9 +2,9 @@
  "car_id": "arden_ramjet",
  "source": "assets_src/third_party/vinish_cars/gallatin/arden_ramjet.glb",
  "lod0": {
-  "tris": 85075,
+  "tris": 85355,
   "tris_by_node": {
-   "body": 31276,
+   "body": 31790,
    "brake_FL": 1029,
    "brake_FR": 1029,
    "brake_RL": 1029,
@@ -16,7 +16,7 @@
    "lights_front": 640,
    "lights_rear": 668,
    "plate_rear": 2,
-   "trim": 7525,
+   "trim": 7291,
    "underbody": 1599,
    "wheel_FL": 3312,
    "wheel_FR": 3312,
@@ -112,9 +112,9 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 25302,
+  "tris": 25312,
   "tris_by_node": {
-   "body": 7818,
+   "body": 7944,
    "brake_FL": 74,
    "brake_FR": 74,
    "brake_RL": 74,
@@ -125,7 +125,7 @@
    "interior": 4770,
    "lights_front": 320,
    "lights_rear": 334,
-   "trim": 7600,
+   "trim": 7484,
    "wheel_FL": 793,
    "wheel_FR": 793,
    "wheel_RL": 794,
@@ -213,9 +213,9 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 7585,
+  "tris": 7599,
   "tris_by_node": {
-   "body": 2624,
+   "body": 2632,
    "brake_FL": 36,
    "brake_FR": 36,
    "brake_RL": 36,
@@ -226,7 +226,7 @@
    "interior": 760,
    "lights_front": 76,
    "lights_rear": 78,
-   "trim": 2312,
+   "trim": 2318,
    "wheel_FL": 271,
    "wheel_FR": 272,
    "wheel_RL": 272,

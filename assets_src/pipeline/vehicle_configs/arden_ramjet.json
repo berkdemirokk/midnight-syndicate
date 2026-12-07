@@ -94,7 +94,7 @@
     "Tread_Car": "M_Tire",
     "Bulb": "M_Trim",
     "Seat_Insert_Red": "M_Interior",
-    "Paint_White": "M_Trim",
+    "Paint_White": "M_Paint",
     "Paint_Black": "M_Trim",
     "Paint_Grabber": "M_Paint"
   },
