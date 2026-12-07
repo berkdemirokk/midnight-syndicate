@@ -9,7 +9,8 @@ uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 glow_color : source_color = vec4(1.0, 0.72, 0.42, 1.0);
 uniform float glow : hint_range(0.0, 20.0) = 0.0;
 uniform float flood : hint_range(0.0, 4.0) = 0.0;
-uniform float flood_height_m : hint_range(1.0, 40.0) = 16.0;
+// 30 m (was 16): the owner reference (2026-12-07) has the minarets floodlit to the top, not dark above the roof
+uniform float flood_height_m : hint_range(1.0, 40.0) = 30.0;
 uniform float night : hint_range(0.0, 1.0) = 1.0;
 // Photo-based stone, projected from three sides in model space (the kit has no UVs). tex_mix 0 = flat colour.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -51,6 +52,8 @@ void fragment() {
 	}
 	vec3 ao = mix(vec3(1.0), COLOR.rgb, ao_strength);
 	ALBEDO = base_color.rgb * tex * ao * joint;
+	// night: the pale sandstone takes the gold of the sodium floods (owner reference 2026-12-07), not a cream wash
+	ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.74, 0.42), night);
 	AO = ao.r;
 	ROUGHNESS = clamp(roughness * mix(1.0, rough_t * 1.3, tex_mix), 0.05, 1.0);
 	METALLIC = metallic;

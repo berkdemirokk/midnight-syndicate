@@ -853,7 +853,7 @@ func _collect_road() -> void:
 
 func _is_asphalt(mat: Material) -> bool:
 	var sm: ShaderMaterial = mat as ShaderMaterial
-	return sm != null and sm.resource_name == ASPHALT_MATERIAL_NAME and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
+	return sm != null and (sm.resource_name == ASPHALT_MATERIAL_NAME or sm.resource_name == "M_Cobble") and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
 
 
 ## High only. Medium has no mirror: it relies on the GGX lamp streaks and reflection probes of wet_asphalt.

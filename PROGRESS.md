@@ -1,5 +1,17 @@
 # Progress
 
+## Session 2026-12-07 (later): city quality, city lead (city_01, Galata, Bogaz/Ortakoy, Maslak)
+Branch claude/city-quality-09fa64. Round 1 is commit a13fad45: damp road reflects only lights, dressed party walls, olive street trees. Rounds 3-5 are commit SHA_HERE.
+- Ortakoy night (owner reference, mood only): the far mosque is now floodlit gold (it was pale cream). The bridge has a white lamp row on the deck fascia (the parapet hid the old row) and red cable lights (they were violet). The Bogaz night sky is deep blue (it was near black). The near landmark mosque gets a gold night albedo, a flood up to 30 m and a lit dome.
+- Galata: the cobbles (M_Cobble) now use the wet road shader at 0.45 of the asphalt mirror and puddles (SETT_REFLECTION). A full mirror blew the lane white.
+- Maslak and city_01 towers: the curtain wall reflects the sky above 7-10 m (glass_reflect 0.85), with no photo relief there. On the shop floor it read as warped chrome.
+- Evidence: evidence/district_quality_20261207 (scorecard with the 6 reference points, capture_matrix.csv, before/after JPGs, golden reports, blockers). Frames: evidence/screens/city_quality/{before,final,low_before,final_low} (PNG local only, sidecars committed).
+- Render block: High = RTX 5060 Ti discrete, mobile, msaa 2, scale 1.0, 1920x1061, lighting_valid true. Low = phone_profile true, msaa 0, aniso 4, lighting_valid true.
+- Budget, one frame, desktop: Bogaz night High 260 draws / 358k prims, Low 206 / 202k (limit 230 / 230k). Galata Low 157 / 147k. Maslak Low 117 / 136k. City Low 148 / 128k.
+- Golden compare: Bogaz and Galata tod frames are RANGE_BROKEN before and after (the car region since the 12-04 framing; the Bogaz sky was lifted on purpose). The goldens are unchanged.
+- Tests: 125/0 (world, landmark, far scenery, district and race scene tests; evidence/district_quality_20261207/tests_final.log).
+- Still weak: the water streaks do not run toward the camera; no people or boats on the quay; Maslak blue hour and light trails; no full-lap or iPhone numbers.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.

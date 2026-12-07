@@ -30,10 +30,10 @@ const SETS: Dictionary = {
 	# a 21 m row and the Maslak street canyon was lost (golden pairs 5beffe7b against 815b4b2f, tod_tracks_maslak_*).
 	# Corporate plaza, not an old quarter: towers are flush and even, the street rows barely step back and carry few shops.
 	"istanbul_maslak": {"layout": "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json", "groups": [
-		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
+		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "glass_reflect": 0.85, "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
 		{"match": [], "atlases": ["modern_row_01", "neon_row_01"], "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.18, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.25, "height_vary": 0.06}]},
 	"city_01": {"layout": "res://assets/world/city_01/city_01_layout.json", "groups": [
-		{"match": ["bld_downtown"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01"},
+		{"match": ["bld_downtown"], "atlases": ["tower_row_01"], "glass_reflect": 0.85, "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01"},
 		{"match": ["bld_waterfront", "bld_parking"], "atlases": [], "w": 1.0, "h": 1.0, "depth": 1.0, "roof": 0.0},
 		{"match": [], "atlases": ["neon_row_01", "market_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.55, "wall_gain": 1.5, "wall_uv": 1.6, "wall_fx": true, "wall_style": 1.0, "shop": 0.22, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true}]},
 }
@@ -158,6 +158,7 @@ func _load_groups(groups: Array) -> void:
 				facade.shader = FACADE_SHADER
 				facade.set_shader_parameter("albedo_tex", load(ATLAS_DIR + String(atlas_name) + ".jpg"))
 				facade.set_shader_parameter("textured_walls", textured)
+				facade.set_shader_parameter("glass_reflect", float(group.get("glass_reflect", 0.0)))
 				if textured:
 					var wt: String = String(group.get("wall_tex", ""))
 					facade.set_shader_parameter("wall_tex", load(WALL_TEX if wt == "" else STONE_DIR + wt + "/basecolor.jpg"))
