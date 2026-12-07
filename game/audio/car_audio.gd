@@ -3,7 +3,9 @@ extends Node3D
 ## Engine, tyre, nitro and impact audio for one ArcadeCar. Add as a child of the car (or call bind()).
 ## Reads car state only (rpm_norm, gear, input.throttle, wheel_slip, speed_kmh, nitro_active, hit).
 ## Player: layered engine (EngineLayers: 2 adjacent bands x on/off load = 4 voices, pitch per band) + squeal +
-## wet hiss + nitro + scrape + turbo/blow-off/backfire/impacts. Fallback when layered_engine is false or a loop is
+## wet hiss + nitro + scrape + turbo (V6 only: boost model, whistle, whoosh, blow-off) + overrun pops + gear clunk +
+## road roll and tyre scrub loops + impacts; a street reverb sits on the SFX and Engine buses (AudioLib.set_environment).
+## Fallback when layered_engine is false or a loop is
 ## missing: the old 3 single engine loops.
 ## Opponent (is_player = false): 1 engine loop (voice budget) + squeal, positional with Doppler, quieter.
 
@@ -12,9 +14,29 @@ const SHIFT_RPM_DIP := 0.16
 const SHIFT_CUT_TIME := 0.06  ## upshift cut: throttle dip and volume duck, seconds
 const SHIFT_CUT_THROTTLE := 0.4  ## throttle multiplier during the cut
 const SHIFT_CUT_GAIN := 0.3  ## volume multiplier during the cut
+## Downshift rev-match blip (cloud sprint 2026-12-02; the feel lane measured no downshift handling at all): for this
+## long after a player downshift above walking pace the engine plays on-load at least DOWNSHIFT_BLIP_THROTTLE and the
+## rpm reads DOWNSHIFT_RPM_KICK higher, so the heel-and-toe blip is heard; off throttle it may end in an overrun pop.
+const DOWNSHIFT_BLIP_TIME := 0.12
+const DOWNSHIFT_RPM_KICK := 0.08
+const DOWNSHIFT_BLIP_THROTTLE := 0.75
+const DOWNSHIFT_MIN_KMH := 25.0
 const LIMITER_RPM_NORM := 0.98  ## limiter bounce starts at this rpm_norm with throttle on
 const LIMITER_HZ := 16.0
 const LIMITER_DEPTH := 0.45  ## bounce dips the engine gain by this fraction
+## Wave 4 (2026-12-04). Turbo (V6 family, or a spec with meta "turbo"): boost follows throttle x rpm with lag; the whistle loop
+## plays at a pitch and level that follow boost, so spool and release are heard as a sweep; the blow-off needs boost to vent.
+const TURBO_UP := 2.2  ## 1/s boost build rate (about 0.45 s to 63 %)
+const TURBO_DOWN := 2.8  ## 1/s boost release rate: the whistle falls away over a third of a second after a lift
+const WHISTLE_GAIN := 0.5
+const BOV_MIN_BOOST := 0.3
+## Overrun pops after a lift from power, per second at the lift, fading with a 1.4 s time constant (i4, v6, v8, hy). The V8 burbles most.
+const OVERRUN_RATE: Array[float] = [2.0, 1.2, 5.0, 2.5]
+const OVERRUN_FADE := 1.4
+const OVERRUN_MAX_AGE := 3.5
+const CLUNK_DB := -9.0  ## gearbox engagement thud on every upshift, scaled by throttle; downshifts are softer
+const ROAD_GAIN := 0.5  ## tyre/asphalt roll noise at speed; wind carries the top speeds
+const SCRUB_GAIN := 0.45  ## the grit of a sliding tyre (drift range), under the squeal
 const LAYER_DB := -2.0
 const LAYER_GAIN := 0.8  ## linear, same level as LAYER_DB for the layered voices
 const OPPONENT_DB := -10.0
@@ -46,11 +68,16 @@ var engine_index: int = 2  ## EngineLayers.ENGINE_NAMES index for this car
 var low: AudioStreamPlayer3D
 var mid: AudioStreamPlayer3D
 var high: AudioStreamPlayer3D
+var mid2: AudioStreamPlayer3D  ## opponent with layered loops: odd bands (mid carries the even ones)
+var rival_layered: bool = false  ## opponent plays its own engine family's band loops instead of the generic mid loop
 var squeal: AudioStreamPlayer3D
 var hiss: AudioStreamPlayer3D
 var nitro: AudioStreamPlayer3D
 var scrape: AudioStreamPlayer3D
 var wind: AudioStreamPlayer3D  ## air rush at speed, player only
+var whistle: AudioStreamPlayer3D  ## turbo whistle, played by boost on turbo cars, player only
+var roll: AudioStreamPlayer3D  ## tyre and asphalt roll noise by speed, player only
+var scrub: AudioStreamPlayer3D  ## sliding-tyre grit by slip, player only
 
 var _lv: Array[AudioStreamPlayer3D] = []  ## layered voices, index slot * 2 + load (load 0 off, 1 on)
 var _slot_band := PackedInt32Array([-1, -1])  ## band held by each slot, -1 free
@@ -60,6 +87,7 @@ var _amp := PackedFloat32Array()  ## per-band audible amplitude, reused every fr
 var _rpm_abs: float = 0.0
 var _thr_eff: float = 0.0
 var _cut_t: float = 0.0
+var blip_timer: float = 0.0  ## seconds left of the downshift blip (public for tests)
 var _duck: float = 1.0
 var _limit_t: float = 0.0
 var _bounce: float = 1.0
@@ -72,10 +100,21 @@ var _nitro_gain: float = 0.0
 var _squeal_gain: float = 0.0
 var _shift_gain: float = 1.0
 var _first: bool = true
+var _turbo_armed: bool = true  ## armed again only after the throttle is released below the low threshold
+var _turbo_wait: float = 0.0  ## brief launch window while the engine reaches boost
 var _cool_turbo: float = 0.0
 var _cool_bov: float = 0.0
 var _thr_peak: float = 0.0
 var _shift_pop_t: float = -1.0  ## time until the upshift pop, -1 none
+var _clunk_t: float = -1.0  ## time until the gear clunk, -1 none
+var _clunk_db: float = CLUNK_DB
+var boost: float = 0.0  ## 0..1, modelled turbo boost (public for tests and the evidence log)
+var _lift_age: float = -1.0  ## seconds since a lift from power, -1 while on power or long ago
+var _on_power: bool = false
+var _slip_max: float = 0.0
+var _scrub_gain: float = 0.0
+var _road_roll_gain: float = 0.0
+var _wet_hiss_gain: float = 0.0
 var _hit_cool: float = 0.0
 var _last_hit_impulse: float = 0.0
 var _pops: Array[float] = []  ## pending backfire times (seconds from now)
@@ -86,6 +125,8 @@ var tyre: TyreAudio  ## player only: 4 per-wheel sliding voices; they replace th
 func _ready() -> void:
 	_rng.seed = 7
 	AudioLib.ensure_buses()
+	if is_player and AudioLib.environment_name == &"":
+		AudioLib.set_environment(&"street")  # once; whoever knows the track may switch it later
 	_build()
 	if car == null:
 		car = get_parent() as ArcadeCar
@@ -133,7 +174,12 @@ func _build() -> void:
 			_lv.append(_make_player(true))
 	else:
 		low = _loop_player(&"engine_low_loop", LAYER_DB, near) if is_player else null
-		mid = _loop_player(&"engine_mid_loop", LAYER_DB, near)
+		rival_layered = not is_player and EngineLayers.loops_ready()
+		if rival_layered:
+			mid = _make_player(false)
+			mid2 = _make_player(false)
+		else:
+			mid = _loop_player(&"engine_mid_loop", LAYER_DB, near)
 		high = _loop_player(&"engine_high_loop", LAYER_DB - 2.0, near) if is_player else null
 	squeal = _loop_player(&"tyre_squeal_loop", -80.0, near)
 	if is_player:
@@ -143,6 +189,9 @@ func _build() -> void:
 		nitro = _loop_player(&"nitro_loop", -80.0, true)
 		scrape = _loop_player(&"scrape_loop", -80.0, true)
 		wind = _loop_player(&"wind_loop", -80.0, true)
+		whistle = _loop_player(&"turbo_whistle_loop", -80.0, true)
+		roll = _loop_player(&"road_noise_loop", -80.0, true)
+		scrub = _loop_player(&"tyre_scrub_loop", -80.0, true)
 		for i: int in 4:
 			var p := _make_player(true)
 			p.max_polyphony = 2
@@ -151,14 +200,16 @@ func _build() -> void:
 	if AudioServer.get_bus_index(&"Engine") >= 0:
 		for p: AudioStreamPlayer3D in _engine_players():
 			p.bus = &"Engine"
-	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind]:
+	if whistle != null and AudioServer.get_bus_index(&"Engine") >= 0:
+		whistle.bus = &"Engine"
+	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind, whistle, roll, scrub]:
 		if p != null and p.stream != null and p.is_inside_tree():
 			p.play()
 
 
 func _engine_players() -> Array[AudioStreamPlayer3D]:
 	var out: Array[AudioStreamPlayer3D] = []
-	for p: AudioStreamPlayer3D in [low, mid, high]:
+	for p: AudioStreamPlayer3D in [low, mid, mid2, high]:
 		if p != null:
 			out.append(p)
 	out.append_array(_lv)
@@ -167,7 +218,7 @@ func _engine_players() -> Array[AudioStreamPlayer3D]:
 
 func _all_players() -> Array[AudioStreamPlayer3D]:
 	var out: Array[AudioStreamPlayer3D] = []
-	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind]:
+	for p: AudioStreamPlayer3D in [low, mid, mid2, high, squeal, hiss, nitro, scrape, wind, whistle, roll, scrub]:
 		if p != null:
 			out.append(p)
 	out.append_array(_lv)
@@ -252,15 +303,27 @@ func update_audio(delta: float) -> void:
 		return
 	var thr: float = car.input.throttle if car.input != null else 0.0
 	var gear_now: int = car.gear
-	if gear_now > _last_gear:
+	if _first:
+		_last_gear = gear_now  # Binding to a moving car is not a gear change.
+	if gear_now > _last_gear and _last_gear >= 1:
 		shift_timer = SHIFT_TIME
 		_cut_t = SHIFT_CUT_TIME
+		if is_player:
+			_clunk_t = SHIFT_CUT_TIME  # the gear engages as the cut ends: a thud, harder on power
+			_clunk_db = CLUNK_DB + lerpf(-6.0, 0.0, clampf(thr, 0.0, 1.0))
 		if is_player and thr > 0.5 and car.rpm_norm > 0.4:
 			_shift_pop_t = SHIFT_CUT_TIME  ## pop as the cut ends, as the next gear catches
 			Settings.buzz(10, 0.25)  ## faint tick under the thumb: the gear catching
 			if thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
 				_pops.append(_rng.randf_range(0.04, 0.12))
+	elif gear_now < _last_gear and gear_now >= 1 and is_player and car.speed_kmh > DOWNSHIFT_MIN_KMH:
+		blip_timer = DOWNSHIFT_BLIP_TIME
+		_clunk_t = DOWNSHIFT_BLIP_TIME
+		_clunk_db = CLUNK_DB - 6.0
+		if thr < 0.2 and car.rpm_norm > 0.45 and _rng.randf() < 0.3:
+			_pops.append(_rng.randf_range(0.10, 0.18))  ## overrun pop as the blip falls away
 	_last_gear = gear_now
+	blip_timer = maxf(0.0, blip_timer - delta)
 	_hit_cool = maxf(0.0, _hit_cool - delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
 	_cut_t = maxf(0.0, _cut_t - delta)
@@ -268,9 +331,13 @@ func update_audio(delta: float) -> void:
 	var rpm_t: float = car.rpm_norm
 	if shift_timer > 0.0:
 		rpm_t = maxf(0.0, rpm_t - SHIFT_RPM_DIP)
+	elif blip_timer > 0.0:
+		rpm_t = minf(1.0, rpm_t + DOWNSHIFT_RPM_KICK)
 	if _first:
 		rpm_smooth = rpm_t
 		_last_throttle = thr
+		_turbo_armed = thr < 0.4  # attaching mid-acceleration is not a new throttle press
+		_turbo_wait = 0.0
 		_nitro_prev = car.nitro_active
 		_first = false
 	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 24/s: about 42 ms lag, was 71 ms at 14/s
@@ -278,13 +345,17 @@ func update_audio(delta: float) -> void:
 
 	if layered:
 		_update_layers(thr, delta)
+	elif rival_layered:
+		_update_rival(thr, delta)
 	else:
 		_update_engine(thr)
 	_update_tyres(delta)
 	if is_player:
 		_update_nitro(delta)
 		_update_turbo(thr, delta)
-		_update_hiss()
+		_update_overrun(thr, delta)
+		_update_road(delta)
+		_update_hiss(delta)
 		_update_wind()
 		var sc: float = clampf(scrape_level, 0.0, 1.0)
 		_set_loop(scrape, _db(sc * 0.8) if sc > 0.01 else -80.0)
@@ -303,6 +374,8 @@ func _update_layers(thr: float, delta: float) -> void:
 			_free_slot(s)
 	_rpm_abs = idle + clampf(rpm_smooth, 0.0, 1.0) * (redline - idle)
 	_thr_eff = thr * (SHIFT_CUT_THROTTLE if _cut_t > 0.0 else 1.0)
+	if blip_timer > 0.0:
+		_thr_eff = maxf(_thr_eff, DOWNSHIFT_BLIP_THROTTLE)
 	var duck_t: float = SHIFT_CUT_GAIN if _cut_t > 0.0 else 1.0
 	_duck = lerpf(_duck, duck_t, 1.0 - exp(-120.0 * delta))
 	_limit_t += delta
@@ -379,7 +452,56 @@ func _free_slot(s: int) -> void:
 			_lv[v].stop()
 
 
+## Opponent engine on its own family's band loops (on-load set), two positional voices. Adjacent bands always
+## differ in parity, so mid takes the even bands and mid2 the odd ones: a voice only changes loop when its old
+## band has faded to silence, and no slot bookkeeping is needed. Louder with rpm and throttle.
+func _update_rival(thr: float, delta: float) -> void:
+	var sp: CarSpec = car.spec
+	var idle: float = sp.idle_rpm if sp != null else 1000.0
+	var redline: float = sp.redline_rpm if sp != null else 7500.0
+	engine_index = EngineLayers.engine_for_spec(sp)
+	_rpm_abs = idle + clampf(rpm_smooth, 0.0, 1.0) * (redline - idle)
+	var w: PackedFloat32Array = EngineLayers.band_weights(_rpm_abs, 1.0)
+	var level: float = lerpf(0.55, 1.0, clampf(rpm_smooth, 0.0, 1.0)) * lerpf(0.6, 1.0, clampf(thr, 0.0, 1.0)) * _shift_gain
+	var k: float = 1.0 - exp(-VOICE_FADE * delta)
+	for parity: int in 2:
+		var p: AudioStreamPlayer3D = mid if parity == 0 else mid2
+		var band: int = -1
+		var wb: float = 0.0
+		for b: int in range(parity, EngineLayers.BANDS, 2):
+			if w[b * 2 + 1] > wb:
+				wb = w[b * 2 + 1]
+				band = b
+		var target: float = 0.0
+		if band >= 0 and wb > AUDIBLE_FLOOR:
+			var id: StringName = EngineLayers.loop_id(engine_index, band, 1)
+			var s: AudioStream = AudioLib.get_stream(id)
+			if p.stream != s and _vgain[parity] < 0.02:
+				p.stream = s
+				if p.is_inside_tree():
+					p.play(_rng.randf_range(0.0, 1.5))  # rivals on the same family do not phase-lock
+			if p.stream == s:
+				target = wb * EngineLayers.loop_norm(engine_index, band, 1) * LAYER_GAIN * level
+				p.pitch_scale = EngineLayers.band_pitch(_rpm_abs, band)
+		_vgain[parity] = lerpf(_vgain[parity], target, k)
+		p.volume_db = _db(_vgain[parity]) + OPPONENT_DB
+		if not p.playing and p.stream != null and p.is_inside_tree() and target > 0.0:
+			p.play(_rng.randf_range(0.0, 1.5))
+		elif p.playing and target <= 0.0 and _vgain[parity] < 0.001:
+			p.stop()  # a silent band voice frees its mixer slot
+
+
+## Louder of the rival engine voices in dB (tests and the evidence log).
+func rival_engine_db() -> float:
+	if not rival_layered:
+		return mid.volume_db if mid != null else -80.0
+	return maxf(mid.volume_db, mid2.volume_db)
+
+
 func _update_engine(thr: float) -> void:
+	# The fallback path plays the old single loops, but the engine family still decides the turbo and the
+	# overrun pop rate; without this a V6 on the fallback lost its whistle and popped at the V8's rate.
+	engine_index = EngineLayers.engine_for_spec(car.spec)
 	var g: Vector3 = layer_gains(rpm_smooth)
 	var pit: Vector3 = layer_pitches(rpm_smooth)
 	var drive: float = lerpf(0.5, 1.0, thr) * _shift_gain
@@ -402,6 +524,7 @@ func _update_tyres(delta: float) -> void:
 	for i: int in car.wheel_slip.size():
 		var s: float = car.wheel_slip[i] * (1.0 if i >= 2 else 0.8)
 		slip = maxf(slip, s)
+	_slip_max = slip
 	var target: float = smoothstep(0.3, 0.9, slip) * smoothstep(8.0, 40.0, car.speed_kmh)
 	if not car.is_grounded:
 		target = 0.0
@@ -418,10 +541,12 @@ func _update_tyres(delta: float) -> void:
 	_set_loop(squeal, db if _squeal_gain > 0.005 else -80.0)
 
 
-func _update_hiss() -> void:
-	var lvl: float = wetness * smoothstep(20.0, 180.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.0)
+func _update_hiss(delta: float) -> void:
+	var target: float = wetness * smoothstep(20.0, 180.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.0)
+	# A short ramp avoids an abrupt discontinuity when wheel contact flickers over bumps.
+	_wet_hiss_gain = move_toward(_wet_hiss_gain, target, 6.0 * delta)
 	hiss.pitch_scale = 0.9 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	_set_loop(hiss, _db(lvl * 0.6) if lvl > 0.01 else -80.0)
+	_set_loop(hiss, _db(_wet_hiss_gain * 0.6) if _wet_hiss_gain > 0.01 else -80.0)
 
 
 ## Air rush: silent below ~90 km/h, full at the top speeds; a little higher in pitch with speed.
@@ -446,13 +571,26 @@ func _update_nitro(delta: float) -> void:
 func _update_turbo(thr: float, delta: float) -> void:
 	_cool_turbo = maxf(0.0, _cool_turbo - delta)
 	_cool_bov = maxf(0.0, _cool_bov - delta)
-	if thr > 0.8 and _last_throttle < 0.4 and car.rpm_norm > 0.25 and _cool_turbo <= 0.0:
+	_update_boost(thr, delta)
+	# Hysteresis detects gradual touch/analog input, not just a jump from <0.4 to >0.8 in one frame.
+	_turbo_wait = maxf(0.0, _turbo_wait - delta)
+	if thr < 0.4:
+		_turbo_armed = true
+		_turbo_wait = 0.0
+	if _turbo_armed and thr > 0.8:
+		_turbo_armed = false
+		# Only a fresh press outside cooldown may wait briefly for launch RPM.
+		# A press during cooldown is consumed, preventing a stale delayed whoosh.
+		if _cool_turbo <= 0.0:
+			_turbo_wait = 0.8
+	if _turbo_wait > 0.0 and thr > 0.8 and car.rpm_norm > 0.25 and has_turbo():
 		_one_shot(&"turbo_whoosh", -12.0, _rng.randf_range(0.95, 1.05))
+		_turbo_wait = 0.0
 		_cool_turbo = 1.5
 	_thr_peak = maxf(thr, _thr_peak - PEAK_DECAY * delta)
-	if thr < 0.15 and _thr_peak > 0.7 and car.rpm_norm > 0.45 and _cool_bov <= 0.0:
-		# louder with rpm (more boost to vent); the sample is quiet, so it sits near 0 dB at redline
-		_one_shot(&"blowoff", lerpf(-9.0, -3.0, clampf((car.rpm_norm - 0.45) / 0.55, 0.0, 1.0)), _rng.randf_range(0.95, 1.05))  # +3 dB put its peak over full scale
+	if thr < 0.15 and _thr_peak > 0.7 and car.rpm_norm > 0.45 and _cool_bov <= 0.0 and boost >= BOV_MIN_BOOST:
+		# the more boost there is to vent, the louder; the sample is quiet, so it sits near 0 dB at full boost
+		_one_shot(&"blowoff", lerpf(-9.0, -3.0, clampf((boost - BOV_MIN_BOOST) / (1.0 - BOV_MIN_BOOST), 0.0, 1.0)), _rng.randf_range(0.95, 1.05))  # +3 dB put its peak over full scale
 		_cool_bov = 1.0
 		_thr_peak = 0.0
 		if car.rpm_norm > 0.65 and _rng.randf() < 0.6:
@@ -464,13 +602,75 @@ func _update_turbo(thr: float, delta: float) -> void:
 		if _shift_pop_t < 0.0:
 			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), SHIFT_POP_DB, _rng.randf_range(1.15, 1.35))
 			_shift_pop_t = -1.0
+	if _clunk_t >= 0.0:
+		_clunk_t -= delta
+		if _clunk_t < 0.0:
+			_one_shot(&"shift_clunk", _clunk_db, _rng.randf_range(0.92, 1.08))
+			_clunk_t = -1.0
 	var i: int = _pops.size() - 1
 	while i >= 0:
 		_pops[i] -= delta
 		if _pops[i] <= 0.0:
-			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), -9.0, _rng.randf_range(0.9, 1.1))
+			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), _rng.randf_range(-13.0, -8.0), _rng.randf_range(0.9, 1.1))
 			_pops.remove_at(i)
 		i -= 1
+
+
+## True for the engine family with a turbo (the V6) or a spec flagged with meta "turbo".
+func has_turbo() -> bool:
+	return car != null and (EngineLayers.engine_for_spec(car.spec) == 1 or (car.spec != null and car.spec.has_meta(&"turbo")))
+
+
+## Boost follows throttle and rpm with lag (builds slower than it releases); the whistle sweeps with it.
+func _update_boost(thr: float, delta: float) -> void:
+	var tgt: float = 0.0
+	if has_turbo():
+		# The downshift rev-match blip spins the engine up, so the turbo spins with it: without this the
+		# whistle fell away during a blip even though the engine was pulled to DOWNSHIFT_RPM_KICK.
+		var drive: float = maxf(thr, DOWNSHIFT_BLIP_THROTTLE if blip_timer > 0.0 else 0.0)
+		tgt = clampf(drive, 0.0, 1.0) * smoothstep(0.18, 0.62, car.rpm_norm)
+	boost = lerpf(boost, tgt, 1.0 - exp(-(TURBO_UP if tgt > boost else TURBO_DOWN) * delta))
+	if whistle == null:
+		return
+	var lvl: float = pow(boost, 1.6) * WHISTLE_GAIN * _shift_gain
+	whistle.pitch_scale = lerpf(0.5, 1.9, boost)
+	_set_loop(whistle, _db(lvl) if lvl > 0.005 else -80.0)
+
+
+## Overrun crackle: for a couple of seconds after a lift from power at rpm the pipe pops at random, the V8 most.
+func _update_overrun(thr: float, delta: float) -> void:
+	if thr > 0.6:
+		_on_power = true
+		_lift_age = -1.0
+	elif _on_power and thr < 0.12:
+		_on_power = false
+		_lift_age = 0.0  # just lifted
+	elif _lift_age >= 0.0:
+		if thr > 0.25:
+			_lift_age = -1.0
+		else:
+			_lift_age += delta
+			if _lift_age > OVERRUN_MAX_AGE:
+				_lift_age = -1.0
+	if _lift_age < 0.0 or car.rpm_norm < 0.45 or car.speed_kmh < 30.0:
+		return
+	var rate: float = OVERRUN_RATE[clampi(engine_index, 0, 3)] * exp(-_lift_age / OVERRUN_FADE) * lerpf(0.5, 1.0, clampf(car.rpm_norm, 0.0, 1.0))
+	if _pops.size() < 4 and _rng.randf() < rate * delta:
+		_pops.append(_rng.randf_range(0.0, 0.05))
+
+
+## Tyre and asphalt roll noise by speed (fades as the tyres let go), and the grit of a slide on top of the squeal.
+func _update_road(delta: float) -> void:
+	var g: float = 1.0 if car.is_grounded else 0.0
+	var spd: float = car.speed_kmh
+	var roll_l: float = smoothstep(6.0, 140.0, spd) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
+	_road_roll_gain = move_toward(_road_roll_gain, roll_l, 6.0 * delta)
+	roll.pitch_scale = 0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)
+	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN) if _road_roll_gain > 0.01 else -80.0)
+	var sc: float = smoothstep(0.55, 1.0, _slip_max) * smoothstep(10.0, 50.0, spd) * g
+	_scrub_gain = move_toward(_scrub_gain, sc, (5.0 if sc > _scrub_gain else 3.0) * delta)
+	scrub.pitch_scale = 0.85 + 0.25 * _slip_max
+	_set_loop(scrub, _db(_scrub_gain * SCRUB_GAIN) if _scrub_gain > 0.01 else -80.0)
 
 
 func _set_loop(p: AudioStreamPlayer3D, db: float) -> void:

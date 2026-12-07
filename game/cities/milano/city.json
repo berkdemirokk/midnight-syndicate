@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "id": "milano",
+ "order": 14,
+ "asset_version": "0.0.0",
+ "country": "IT",
+ "names": {
+  "en": "Milano",
+  "tr": "Milano",
+  "es": "Milán",
+  "ca": "Milà"
+ },
+ "country_names": {
+  "en": "Italy",
+  "tr": "İtalya"
+ },
+ "languages": [
+  "en",
+  "tr"
+ ],
+ "availability": "coming_soon",
+ "entitlement": {
+  "free": true
+ },
+ "preview": "",
+ "preview_is_capture": false,
+ "tracks": [],
+ "events": []
+}

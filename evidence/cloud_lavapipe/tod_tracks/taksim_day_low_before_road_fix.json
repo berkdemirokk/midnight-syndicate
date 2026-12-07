@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 0.999,
+  "luma_min": 0.0,
+  "name": "taksim_day_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 264,
+    "draw_calls_min": 213,
+    "driver": "vulkan",
+    "fps": 4.313,
+    "frame_ms_avg": 231.869,
+    "frame_ms_p95": 286.073,
+    "frame_ms_p99": 1174.845,
+    "frames": 60,
+    "objects": 469,
+    "os": "Linux",
+    "primitives": 154815,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 257.892,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/taksim_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

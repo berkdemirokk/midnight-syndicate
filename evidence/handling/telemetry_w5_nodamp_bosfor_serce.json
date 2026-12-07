@@ -1,0 +1,228 @@
+{
+ "car": "bosfor_serce",
+ "launch": {
+  "t_0_100_s": 3.78333333333333,
+  "t_0_200_s": 8.5,
+  "upshift_times_s": [
+   1.38,
+   2.73,
+   4.05,
+   5.5,
+   7.27
+  ],
+  "shift_gaps_s": [
+   1.35,
+   1.32,
+   1.45,
+   1.77
+  ],
+  "launch_pitch_deg": 0.0,
+  "launch_yaw_max_rads": 0.0,
+  "launch_x_drift_m": 0.0
+ },
+ "braking": {
+  "from_100": {
+   "distance_m": 30.1,
+   "time_s": 2.05,
+   "nose_dive_deg": 0.0,
+   "yaw_max_rads": 0.0
+  },
+  "from_200": {
+   "distance_m": 103.2,
+   "time_s": 3.77,
+   "nose_dive_deg": 0.0,
+   "yaw_max_rads": 0.0
+  }
+ },
+ "steer_60": {
+  "yaw_t63_s": 0.233,
+  "yaw_steady_rads": 0.713,
+  "yaw_peak_over_steady": 1.09,
+  "lat_g": 1.27,
+  "roll_deg": 1.28,
+  "slip_max_deg": 2.7,
+  "release_settle_s": 1.15,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 69.0
+ },
+ "steer_120": {
+  "yaw_t63_s": 0.217,
+  "yaw_steady_rads": 0.411,
+  "yaw_peak_over_steady": 1.65,
+  "lat_g": 1.44,
+  "roll_deg": 1.5,
+  "slip_max_deg": 6.6,
+  "release_settle_s": 1.05,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 125.5
+ },
+ "steer_180": {
+  "yaw_t63_s": 0.25,
+  "yaw_steady_rads": 0.277,
+  "yaw_peak_over_steady": 2.23,
+  "lat_g": 1.56,
+  "roll_deg": 1.65,
+  "slip_max_deg": 7.8,
+  "release_settle_s": 1.05,
+  "release_overshoot": 0.03,
+  "speed_end_kmh": 181.9
+ },
+ "steer_120_touch": {
+  "yaw_t63_s": 0.217,
+  "yaw_steady_rads": 0.411,
+  "yaw_peak_over_steady": 1.65,
+  "lat_g": 1.44,
+  "roll_deg": 1.5,
+  "slip_max_deg": 6.6,
+  "release_settle_s": 1.033,
+  "release_overshoot": 0.0,
+  "speed_end_kmh": 125.5
+ },
+ "slalom_120": {
+  "yaw_lag_s": 1.067,
+  "flip_to_yaw_reversal_s": 0.367,
+  "yaw_amp_rads": 0.935,
+  "slip_max_deg": 7.3,
+  "speed_end_kmh": 121.2
+ },
+ "slalom_120_45": {
+  "yaw_lag_s": 0.8,
+  "flip_to_yaw_reversal_s": 0.35,
+  "yaw_amp_rads": 0.72,
+  "slip_max_deg": 6.6,
+  "speed_end_kmh": 127.6
+ },
+ "slalom_180_60": {
+  "yaw_lag_s": 1.033,
+  "flip_to_yaw_reversal_s": 0.433,
+  "yaw_amp_rads": 0.635,
+  "slip_max_deg": 7.8,
+  "speed_end_kmh": 186.4
+ },
+ "lane_change_120": {
+  "lateral_move_m": 23.0,
+  "yaw_peak_rads": 0.508,
+  "settle_after_release_s": 1.55,
+  "slip_end_deg": 0.2
+ },
+ "lane_change_180": {
+  "lateral_move_m": 20.01,
+  "yaw_peak_rads": 0.306,
+  "settle_after_release_s": 1.12,
+  "slip_end_deg": 0.1
+ },
+ "double_lane_change_120": {
+  "first_move_m": 1.74,
+  "end_offset_m": 7.9,
+  "yaw_peak_1_rads": 0.508,
+  "yaw_peak_2_rads": 0.455,
+  "settle_after_s": 1.37,
+  "slip_end_deg": -0.1,
+  "speed_end_kmh": 128.9
+ },
+ "double_lane_change_180": {
+  "first_move_m": 1.17,
+  "end_offset_m": 7.46,
+  "yaw_peak_1_rads": 0.306,
+  "yaw_peak_2_rads": 0.271,
+  "settle_after_s": 1.12,
+  "slip_end_deg": -0.1,
+  "speed_end_kmh": 187.9
+ },
+ "wall_glance_150_12": {
+  "hit": true,
+  "speed_in_kmh": 153.4,
+  "speed_1s_after_kmh": 156.7,
+  "yaw_peak_rads": 3.5,
+  "heading_swing_deg": 16.8,
+  "yaw_settled_after_s": 0.73,
+  "heading_end_deg": -16.8
+ },
+ "wall_glance_100_25": {
+  "hit": true,
+  "speed_in_kmh": 105.1,
+  "speed_1s_after_kmh": 106.3,
+  "yaw_peak_rads": 3.5,
+  "heading_swing_deg": 31.1,
+  "yaw_settled_after_s": 1.07,
+  "heading_end_deg": -31.1
+ },
+ "drift_110": {
+  "follow_steer_1.0": {
+   "drift_started": true,
+   "peak_angle_deg": 41.8,
+   "held_angle_deg": 41.7,
+   "exit_to_5deg_s": 0.7,
+   "spun": false,
+   "speed_end_kmh": 133.8,
+   "angle_trace_0_1s5_deg": [
+    25.4,
+    31.4,
+    35.4,
+    37.9,
+    39.4,
+    40.4,
+    41.0,
+    41.3,
+    41.5,
+    41.7,
+    41.7,
+    41.8,
+    41.8,
+    41.8,
+    41.7
+   ]
+  },
+  "follow_steer_0.0": {
+   "drift_started": true,
+   "peak_angle_deg": 29.2,
+   "held_angle_deg": 1.7,
+   "exit_to_5deg_s": 0.02,
+   "spun": false,
+   "speed_end_kmh": 189.6,
+   "angle_trace_0_1s5_deg": [
+    25.4,
+    29.2,
+    26.2,
+    20.7,
+    15.2,
+    10.6,
+    7.0,
+    4.9,
+    3.6,
+    2.6,
+    2.0,
+    1.5,
+    1.1,
+    0.9,
+    0.7
+   ]
+  },
+  "follow_steer_-0.6": {
+   "drift_started": true,
+   "peak_angle_deg": 29.2,
+   "held_angle_deg": 9.8,
+   "exit_to_5deg_s": 1.03,
+   "spun": false,
+   "speed_end_kmh": 142.1,
+   "angle_trace_0_1s5_deg": [
+    25.4,
+    29.2,
+    25.4,
+    17.9,
+    10.7,
+    5.5,
+    1.9,
+    0.6,
+    2.8,
+    5.6,
+    8.2,
+    10.4,
+    12.2,
+    13.6,
+    14.5
+   ]
+  },
+  "player_angle_authority_deg": 31.9
+ }
+}

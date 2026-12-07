@@ -1,0 +1,19 @@
+CAR_LAUNCH budget, Bogaz, phone profile, 12 s, peak TOTAL primitives (all passes)
+machine: RTX 5060 Ti, Godot 4.7.2 Mobile. Budgets: Low 230,000 / 230 draws, High 450,000 / 500 draws.
+command: py -3.10 tools/ui_capture.py car_launch --track=bogaz --preset=<low|high> --phone-profile --at=12
+
+Low
+  before this change (333ed491)                        228,904  peak_at=1.44  draws=188
+  after this change                                   229,014  peak_at=1.45  draws=193
+  A/B 3D shop at every distance (--diag-shop-end=9999) 238,560  peak_at=1.44  draws=217
+  A/B shop LOD at 40 m (--diag-shop-end=40)            228,866  peak_at=1.45  draws=193
+  A/B no facade depth (--diag-no-depth)                228,574  peak_at=1.44  draws=193
+  A/B no 3D shop (--diag-no-shop-3d)                   228,096  peak_at=1.44  draws=191
+
+High
+  after this change                                   381,610  peak_at=5.90  draws=236
+  A/B 3D shop at every distance (--diag-shop-end=9999) 386,628  peak_at=5.59  draws=250
+  PROGRESS.md recorded before (Wave 4 merge)           386,525
+
+Reading: the 55 m shop LOD pays back 9,546 (Low) and 5,018 (High); the facade depth costs 440 (Low). Both presets
+are inside budget.

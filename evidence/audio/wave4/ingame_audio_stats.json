@@ -1,0 +1,11 @@
+{
+ "clip_start_s": 8.53,
+ "clip_s": 30.0,
+ "track": "bogaz",
+ "tod": "night",
+ "godot_exit": 1,
+ "overall_peak_db": -1.999918,
+ "overall_rms_db": -17.606972,
+ "true_peak_dbfs": -2.0,
+ "integrated_lufs": -14.7
+}

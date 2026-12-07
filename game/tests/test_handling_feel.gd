@@ -117,7 +117,7 @@ func test_feel_yaw_response() -> void:
 
 
 ## Hits a wall at angle_deg from its surface (glancing) with speed_kmh, coasting. Returns speed kept (0..1).
-func _wall_hit(spec_name: String, speed_kmh: float, glancing_deg: float) -> float:
+func _wall_hit(spec_name: String, speed_kmh: float, glancing_deg: float, guard_material: bool = false) -> float:
 	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
 	add(ground)
 	var wall: StaticBody3D = null
@@ -125,6 +125,13 @@ func _wall_hit(spec_name: String, speed_kmh: float, glancing_deg: float) -> floa
 	if glancing_deg > 0.0:
 		# wall plane x = 3, car heads +X at glancing_deg from the -Z heading (about 15 deg off the wall)
 		wall = _wall_box(Vector3(0.5, 6.0, 300.0), Vector3(3.25, 3.0, 0.0))
+		if guard_material:
+			# TrackGuard uses layer 32, no friction and no bounce; world walls use layer 1.
+			wall.collision_layer = 32
+			var material := PhysicsMaterial.new()
+			material.friction = 0.0
+			material.bounce = 0.0
+			wall.physics_material_override = material
 		add(wall)
 		var yaw_rad: float = -deg_to_rad(glancing_deg)
 		car = _spawn(spec_name, -2.0)
@@ -140,12 +147,16 @@ func _wall_hit(spec_name: String, speed_kmh: float, glancing_deg: float) -> floa
 	var pre: float = speed_kmh
 	var post_sum: float = 0.0
 	var post_n: int = 0
+	var body_contact_seen: bool = false
 	for tick: int in 150:
 		await frames(1)
+		body_contact_seen = body_contact_seen or car._contact_t > 0.0
 		if tick >= 100:
 			post_sum += car.speed_kmh
 			post_n += 1
 	var kept: float = (post_sum / maxf(float(post_n), 1.0)) / maxf(pre, 0.001)
+	if guard_material:
+		check(body_contact_seen, "guard %.0f km/h at %.0f deg: no body contact detected" % [speed_kmh, glancing_deg])
 	print("FEEL wall end x %.2f z %.2f" % [car.global_position.x, car.global_position.z])
 	await cleanup([car, wall, ground])
 	return kept
@@ -161,6 +172,16 @@ func test_feel_wall_hits() -> void:
 	check(glance >= 0.80, "glancing wall hit kept %.2f of speed, want >= 0.80" % glance)
 	check(glance_vela >= 0.80, "vela glancing wall hit kept %.2f of speed, want >= 0.80" % glance_vela)
 	check(head >= 0.0 and head < 0.5, "head-on wall hit kept %.2f: a head-on hit must still cost most of the speed" % head)
+
+
+## Guard-like contacts at racing speeds: report coast-down and keep the head-on check above separate.
+func test_guard_glancing_speed_retention() -> void:
+	for speed: float in [120.0, 200.0]:
+		for angle: float in [15.0, 30.0]:
+			var retained: float = await _wall_hit("noctra_sable", speed, angle, true)
+			metric("guard_%d_kmh_%d_deg_retained" % [int(speed), int(angle)], retained)
+			var minimum: float = 0.84 if angle == 15.0 else 0.74
+			check(retained >= minimum, "guard %.0f km/h at %.0f deg retained %.3f of speed; expected at least %.2f" % [speed, angle, retained, minimum])
 
 
 func test_feel_nitro_kick() -> void:
@@ -193,3 +214,36 @@ func _run_to_kmh(car: ArcadeCar, kmh: float) -> void:
 	while car.speed_kmh < kmh and guard < 60 * 40:
 		await frames(1)
 		guard += 1
+
+
+func test_sable_analog_steering_preserves_direction_and_is_continuous() -> void:
+	var car := ArcadeCar.new()
+	car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
+	for slip: float in [-45.0, 45.0]:
+		for over: float in [0.0, 0.5, 1.0]:
+			var previous: float = car._assisted_steer(-1.0, slip, over)
+			for step: int in range(1, 201):
+				var input: float = -1.0 + float(step) * 0.01
+				var command: float = car._assisted_steer(input, slip, over)
+				check(command * input >= -0.000001, "Sable assist reversed steer %.3f with slip %.1f: %.3f" % [input, slip, command])
+				check(absf(command - previous) < 0.025, "Sable steering jumped near %.3f with slip %.1f" % [input, slip])
+				previous = command
+	car.free()
+
+
+func test_combined_resistance_does_not_reverse_slow_motion() -> void:
+	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
+	add(ground)
+	for direction: float in [-1.0, 1.0]:
+		var car: ArcadeCar = _spawn("noctra_sable", 0.0)
+		await frames(90)
+		check(car.grounded_wheels >= 2, "slow braking test has insufficient wheel contact")
+		car.input.throttle = 0.0
+		car.input.brake = 0.0  # At low speed the service brake commands reverse.
+		car.input.handbrake = true
+		car.linear_velocity = -car.global_transform.basis.z * direction * 0.01
+		await frames(2)
+		var forward_velocity: float = car.linear_velocity.dot(-car.global_transform.basis.z)
+		check(forward_velocity * direction >= -0.005, "combined handbrake and rolling resistance reversed slow motion: %.5f" % forward_velocity)
+		await cleanup([car])
+	await cleanup([ground])

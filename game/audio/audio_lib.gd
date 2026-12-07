@@ -63,6 +63,10 @@ const FILES: Dictionary = {
 	&"eng_hy_b5_off": ["engine/hy_b5_off.wav", true],
 	&"eng_hy_b6_on": ["engine/hy_b6_on.wav", true],
 	&"eng_hy_b6_off": ["engine/hy_b6_off.wav", true],
+	&"turbo_whistle_loop": ["sfx/turbo_whistle_loop.wav", true],
+	&"shift_clunk": ["sfx/shift_clunk.wav", false],
+	&"tyre_scrub_loop": ["sfx/tyre_scrub_loop.wav", true],
+	&"road_noise_loop": ["sfx/road_noise_loop.wav", true],
 	&"turbo_whoosh": ["sfx/turbo_whoosh.wav", false],
 	&"blowoff": ["sfx/blowoff.wav", false],
 	&"backfire_1": ["sfx/backfire_1.wav", false],
@@ -93,6 +97,48 @@ const FILES: Dictionary = {
 	&"music_pursuit_battle": ["music/pursuit_battle_theme_a.ogg", false],
 }
 
+## Real-recording engine loops (wave7 prototype; sources and licences in
+## assets_src/third_party/audio_cc0/freesound-engine-references/source.json): preferred when the
+## file exists; the synthesised loop in FILES stays as the fallback. Same id -> [path, is_loop] shape.
+const REAL_OVERRIDES: Dictionary = {
+	&"eng_v8_b1_on": ["engine_real/v8_b1_on.wav", true],
+	&"eng_v8_b1_off": ["engine_real/v8_b1_off.wav", true],
+	&"eng_v8_b2_on": ["engine_real/v8_b2_on.wav", true],
+	&"eng_v8_b2_off": ["engine_real/v8_b2_off.wav", true],
+	&"eng_v8_b3_on": ["engine_real/v8_b3_on.wav", true],
+	&"eng_v8_b3_off": ["engine_real/v8_b3_off.wav", true],
+	&"eng_v8_b4_on": ["engine_real/v8_b4_on.wav", true],
+	&"eng_v8_b4_off": ["engine_real/v8_b4_off.wav", true],
+	&"eng_v8_b5_on": ["engine_real/v8_b5_on.wav", true],
+	&"eng_v8_b5_off": ["engine_real/v8_b5_off.wav", true],
+	&"eng_v8_b6_on": ["engine_real/v8_b6_on.wav", true],
+	&"eng_v8_b6_off": ["engine_real/v8_b6_off.wav", true],
+	&"eng_i4_b1_on": ["engine_real/i4_b1_on.wav", true],
+	&"eng_i4_b1_off": ["engine_real/i4_b1_off.wav", true],
+	&"eng_i4_b2_on": ["engine_real/i4_b2_on.wav", true],
+	&"eng_i4_b2_off": ["engine_real/i4_b2_off.wav", true],
+	&"eng_i4_b3_on": ["engine_real/i4_b3_on.wav", true],
+	&"eng_i4_b3_off": ["engine_real/i4_b3_off.wav", true],
+	&"eng_i4_b4_on": ["engine_real/i4_b4_on.wav", true],
+	&"eng_i4_b4_off": ["engine_real/i4_b4_off.wav", true],
+	&"eng_i4_b5_on": ["engine_real/i4_b5_on.wav", true],
+	&"eng_i4_b5_off": ["engine_real/i4_b5_off.wav", true],
+	&"eng_i4_b6_on": ["engine_real/i4_b6_on.wav", true],
+	&"eng_i4_b6_off": ["engine_real/i4_b6_off.wav", true],
+	&"eng_v6_b1_on": ["engine_real/v6_b1_on.wav", true],
+	&"eng_v6_b1_off": ["engine_real/v6_b1_off.wav", true],
+	&"eng_v6_b2_on": ["engine_real/v6_b2_on.wav", true],
+	&"eng_v6_b2_off": ["engine_real/v6_b2_off.wav", true],
+	&"eng_v6_b3_on": ["engine_real/v6_b3_on.wav", true],
+	&"eng_v6_b3_off": ["engine_real/v6_b3_off.wav", true],
+	&"eng_v6_b4_on": ["engine_real/v6_b4_on.wav", true],
+	&"eng_v6_b4_off": ["engine_real/v6_b4_off.wav", true],
+	&"eng_v6_b5_on": ["engine_real/v6_b5_on.wav", true],
+	&"eng_v6_b5_off": ["engine_real/v6_b5_off.wav", true],
+	&"eng_v6_b6_on": ["engine_real/v6_b6_on.wav", true],
+	&"eng_v6_b6_off": ["engine_real/v6_b6_off.wav", true],
+}
+
 static var _cache: Dictionary = {}
 
 
@@ -112,7 +158,10 @@ static func get_stream(id: StringName) -> AudioStream:
 		push_warning("AudioLib: unknown sound id '%s'" % id)
 		return null
 	var entry: Array = FILES[id]
-	var s := load(DIR + (entry[0] as String)) as AudioStream
+	var path: String = entry[0] as String
+	if REAL_OVERRIDES.has(id) and ResourceLoader.exists(DIR + (REAL_OVERRIDES[id][0] as String)):
+		path = REAL_OVERRIDES[id][0]  # real-recording prototype; a missing file keeps the synthesised loop
+	var s := load(DIR + path) as AudioStream
 	if s == null:
 		push_warning("AudioLib: cannot load %s" % entry[0])
 		return null
@@ -142,6 +191,56 @@ static func ensure_buses() -> void:
 			var i: int = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, b)
 			AudioServer.set_bus_send(i, BUS_MASTER)
+
+
+## Environment presets for the reverb on the SFX and Engine buses: [room_size, damping, wet SFX, wet Engine, predelay ms].
+## "street" is the Bosphorus waterfront street between buildings: a short, dull room with one early slap.
+const ENVIRONMENTS: Dictionary = {
+	&"street": [0.42, 0.62, 0.15, 0.10, 38.0],
+	&"tunnel": [0.80, 0.35, 0.32, 0.24, 20.0],
+	&"open": [0.20, 0.80, 0.04, 0.03, 60.0],
+	&"off": [0.0, 0.0, 0.0, 0.0, 0.0],
+}
+const ENV_EFFECT_NAME := "Environment"
+
+static var environment_name: StringName = &""
+
+
+## Puts one AudioEffectReverb on the SFX and Engine buses (created when missing) and sets it for `preset`. Idempotent;
+## "off" disables the effects. Each reverb costs one Freeverb per bus: measured in evidence/audio/wave4/.
+static func set_environment(preset: StringName = &"street") -> void:
+	if not ENVIRONMENTS.has(preset):
+		push_warning("AudioLib: unknown environment '%s'" % preset)
+		return
+	ensure_buses()
+	if AudioServer.get_bus_index(&"Engine") == -1:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, &"Engine")
+	var cfg: Array = ENVIRONMENTS[preset]
+	var wets: Array[float] = [cfg[2], cfg[3]]
+	var names: Array[StringName] = [BUS_SFX, &"Engine"]
+	for k: int in 2:
+		var bus: int = AudioServer.get_bus_index(names[k])
+		var fx: int = -1
+		for e: int in AudioServer.get_bus_effect_count(bus):
+			if AudioServer.get_bus_effect(bus, e).resource_name == ENV_EFFECT_NAME:
+				fx = e
+		if fx == -1:
+			var r := AudioEffectReverb.new()
+			r.resource_name = ENV_EFFECT_NAME
+			r.dry = 1.0
+			r.spread = 1.0
+			r.hipass = 0.12
+			AudioServer.add_bus_effect(bus, r)
+			fx = AudioServer.get_bus_effect_count(bus) - 1
+		var rv := AudioServer.get_bus_effect(bus, fx) as AudioEffectReverb
+		rv.room_size = cfg[0]
+		rv.damping = cfg[1]
+		rv.wet = wets[k]
+		rv.predelay_msec = cfg[4]
+		rv.predelay_feedback = 0.25
+		AudioServer.set_bus_effect_enabled(bus, fx, preset != &"off")
+	environment_name = preset
 
 
 static func set_bus_linear(bus: StringName, linear: float) -> void:

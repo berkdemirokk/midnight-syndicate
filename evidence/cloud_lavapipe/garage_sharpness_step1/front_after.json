@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.969,
+  "luma_min": 0.0,
+  "name": "front",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 228,
+    "draw_calls_min": 228,
+    "driver": "vulkan",
+    "fps": 0.496,
+    "frame_ms_avg": 2014.44,
+    "frame_ms_p95": 2252.583,
+    "frame_ms_p99": 2630.674,
+    "frames": 60,
+    "objects": 622,
+    "os": "Linux",
+    "primitives": 195491,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 530.535,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/zz_paint_ab/front.png",
+  "preset": "medium",
+  "scenario": "zz_paint_ab"
+}

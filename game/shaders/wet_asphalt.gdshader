@@ -10,8 +10,13 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roughness_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D planar_reflection : source_color, filter_linear_mipmap, repeat_disable;
-// Baked contact AO of the road (assets_src/pipeline/bake_road_ao.py): one atlas per track on UV2. White = no AO.
+// Baked contact AO of the road. White = no AO. Two layouts:
+//  * world map (assets_src/pipeline/bake_road_ao_world.py): a top-down image over the road's XZ rect, sampled from the
+//    fragment's world position; ao_world_rect = (x0, z0, 1/size_x, 1/size_z), set when z > 0. Chunking, UV layers and
+//    mesh splitting cannot break it (BLOCKERS B35: the UV2 atlas made a per-triangle checkerboard);
+//  * legacy UV2 atlas (bake_road_ao.py), used while ao_world_rect.z is 0.
 uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_disable;
+uniform vec4 ao_world_rect = vec4(0.0);
 
 // One texture tile per this many metres.
 uniform float tile_metres : hint_range(0.5, 20.0) = 4.0;
@@ -20,24 +25,32 @@ uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform float puddle_level : hint_range(0.0, 1.0) = 0.5;
 // Rain makes the ripples stronger and the damp sheen a little rougher.
 uniform float rain_intensity : hint_range(0.0, 1.0) = 0.0;
+// Colour cast only (white = none). Not for brightness: a source_color value is converted from sRGB to linear, so a
+// 1.2 multiplier written here became x1.52.
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+// Brightness of the asphalt, linear (a float is not colour-converted). 1 = the scan as it is. Set per hour, preset and
+// track by TimeOfDay.ROAD_TONE.
+uniform float albedo_scale : hint_range(0.0, 4.0) = 1.0;
 // 0 = off. Set by PlanarReflection when it is attached and turned on.
 uniform float planar_enabled : hint_range(0.0, 1.0) = 0.0;
 // World -> mirror-camera clip space (projection * view of the mirror camera). Set by PlanarReflection.
 uniform mat4 planar_vp;
 // The mirror texture is tonemapped (lights clip at 1), so the reflection is boosted to read as light.
 uniform float reflection_strength : hint_range(0.0, 6.0) = 1.8;
-// Vertical blur step in mirror-texture UV. Larger = longer light streaks.
+// Streak step in mirror-texture UV: how far bright lights stretch toward the viewer. Larger = longer light streaks.
 uniform float reflection_smear : hint_range(0.0, 0.05) = 0.007;
-// Sideways blur step (roughness): wet asphalt scatters a reflection both ways, a mirror only vertically.
+// Blur radius (mirror-texture UV) at roughness 0.33; scales with the road's own roughness, so a puddle stays sharp and
+// damp asphalt scatters the reflection into a soft glow.
 uniform float reflection_blur_x : hint_range(0.0, 0.05) = 0.011;
+// Reflected luminance above which a light stretches into a vertical streak. Dim facades blur but do not streak.
+uniform float reflection_streak_threshold : hint_range(0.0, 2.0) = 0.8;
 // How far the asphalt grain pushes the reflection around on damp (not flooded) road.
 uniform float reflection_grain : hint_range(0.0, 0.1) = 0.022;
 // Share of the mirror that damp asphalt shows compared with standing water.
 uniform float damp_reflectivity : hint_range(0.0, 1.0) = 0.42;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
-// Share of the stock specular (0.5). TimeOfDay lowers it by day: dry asphalt mirrored the blue sky and facades.
+// Share of the stock specular (0.5), set per hour by TimeOfDay.road_specular.
 uniform float specular_scale : hint_range(0.0, 1.0) = 1.0;
 // Mirror colour: share of the reflection's saturation kept (1 = as the mirror sees it; neon sheets read less orange).
 uniform float reflection_saturation : hint_range(0.0, 1.0) = 0.85;
@@ -48,11 +61,18 @@ uniform float ao_strength : hint_range(0.0, 1.0) = 0.8;
 // Share of the normal map and grain tilt kept. TimeOfDay lowers it at sunset: the 6 degree sun glints on every
 // tilted texel and a dry road read as a rippled orange water sheet (CITY_TOD_AUDIT.md).
 uniform float normal_strength : hint_range(0.0, 1.0) = 1.0;
+// Linear contrast of the scan around its mean (0.10), set per hour by TimeOfDay.road_scan_contrast. 1 = the scan as it is.
+// By day the cleaned asphalt_02 read as flat grey concrete (golden pairs vs 5beffe7b); night keeps 1.
+uniform float scan_contrast : hint_range(0.0, 3.0) = 1.0;
 
 // Cheap stand-in for the planar mirror (Low preset, night): a cool dusk-sky sheen in patches, strongest at grazing angles.
 // No light, no texture read: the Low road reads as wet asphalt instead of black. 0 = off. Set by TimeOfDay.road_sheen.
 uniform float sheen_strength : hint_range(0.0, 2.0) = 0.0;
 uniform vec3 sheen_color : source_color = vec3(0.09, 0.11, 0.16);
+// Baked reflection for the Low preset at night (no planar mirror, no SSR): the night street panorama looked up by the
+// reflected view ray, blurred by mip level and smeared along the elevation, so lit windows streak on the wet road.
+uniform sampler2D pano_reflection : source_color, filter_linear_mipmap, repeat_enable;
+uniform float pano_strength : hint_range(0.0, 4.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -106,6 +126,14 @@ void fragment() {
 
 	// Daylight detail in world metres, so it never tiles visibly.
 	vec2 wp = world_pos.xz;
+	// Anti-tiling: a second read of the scan, turned 37 degrees, scaled and shifted, blended in in 6.5 m world patches, so
+	// the tile does not print the same grain grid down the whole road. Albedo and roughness only (the normal would need
+	// its xy turned back too).
+	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.79 + vec2(0.31, 0.67);
+	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0));
+	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
+	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
+	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast), vec3(0.0));
 	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
 	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
 	float px = length(fwidth(wp));
@@ -140,7 +168,7 @@ void fragment() {
 
 	// Damp asphalt: darker, a little glossy. Groove: darker and smoother.
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
-	vec3 col = alb.rgb * tint.rgb * mix(1.0, 0.3, damp);
+	vec3 col = alb.rgb * tint.rgb * albedo_scale * mix(1.0, 0.3, damp);
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
 	float rubber = wear * (0.27 + 0.14 * mix(0.5, vnoise(wp * 2.5), aa_rubber)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;
@@ -174,7 +202,8 @@ void fragment() {
 		wn = normalize(wn + vec3(rip.x, 0.0, rip.y));
 	}
 
-	float ao = mix(1.0, texture(ao_tex, UV2).r, ao_strength);
+	vec2 ao_uv = ao_world_rect.z > 0.0 ? (world_pos.xz - ao_world_rect.xy) * ao_world_rect.zw : UV2;
+	float ao = mix(1.0, texture(ao_tex, ao_uv).r, ao_strength);
 	ALBEDO = col * ao;
 	ROUGHNESS = rough;
 	// Specular is left on: real lamp lights give long GGX streaks on the low-roughness puddles.
@@ -190,24 +219,33 @@ void fragment() {
 		suv.y = 1.0 - suv.y;
 		// Grain breaks the mirror on damp asphalt; puddles stay almost clean.
 		suv += wn.xz * mix(reflection_grain, reflection_grain * 0.12, puddle);
-		// Wet roads smear lights toward the viewer: blur along the mirror image's vertical axis.
-		float smear = reflection_smear * mix(1.0, 0.3, puddle);
+		// Roughness-driven blur: a 12-tap golden-angle disk whose radius follows the road's roughness, taller than wide
+		// (glossy reflections stretch toward the viewer). The mirror texture is low resolution, so the radius must cover
+		// several of its texels or its pixels show as hard blocks. The pattern is fixed, not jittered by FRAGCOORD:
+		// screen-anchored jitter made the grain stand still while the road scrolled (the road read as sliding).
+		float blur_r = reflection_blur_x * clamp(rough * 7.0, 0.35, 2.5);
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
-		// 7 even taps over the same +-4.5 step kernel. The earlier per-pixel jitter was anchored to the screen
-		// (FRAGCOORD): while the road scrolled under the car the grain stood still, so the road read as sliding.
-		for (int i = -3; i <= 3; i++) {
-			float fi = float(i) * 1.5;
-			float w = exp(-fi * fi * 0.18);
-			refl += texture(planar_reflection, suv + vec2(0.0, fi * smear)).rgb * w;
+		for (int i = 0; i < 12; i++) {
+			float fi = float(i) + 0.5;
+			float a = fi * 2.39996;
+			float rr = sqrt(fi / 12.0);
+			vec2 o = vec2(cos(a), sin(a) * 1.8) * rr * blur_r;
+			float w = 1.0 - 0.5 * rr;  // soft edge: outer taps count less, no ring
+			refl += texture(planar_reflection, suv + o).rgb * w;
 			wsum += w;
 		}
 		refl /= wsum;
-		// roughness blend: four sideways taps average into the streak, wider on damp road than on a puddle
-		float bx = reflection_blur_x * mix(1.0, 0.35, puddle);
-		vec3 rb = texture(planar_reflection, suv + vec2(-2.0 * bx, 0.0)).rgb + texture(planar_reflection, suv + vec2(-bx, 0.0)).rgb
-			+ texture(planar_reflection, suv + vec2(bx, 0.0)).rgb + texture(planar_reflection, suv + vec2(2.0 * bx, 0.0)).rgb;
-		refl = mix(refl, rb * 0.25, 0.3);
+		// Streak: three taps further down the mirror image, added only where the tap is a light brighter than the
+		// threshold, so lamps and neon smear toward the viewer and the dim street does not.
+		float smear = reflection_smear * mix(1.0, 0.45, puddle);
+		vec3 streak = vec3(0.0);
+		for (int j = 1; j <= 3; j++) {
+			vec3 t = texture(planar_reflection, suv + vec2(0.0, float(j) * 2.2 * smear)).rgb;
+			float tl = dot(t, vec3(0.2126, 0.7152, 0.0722));
+			streak += t * smoothstep(reflection_streak_threshold - 0.25, reflection_streak_threshold + 0.25, tl) * (0.3 - float(j) * 0.07);
+		}
+		refl += streak;
 		float rl = dot(refl, vec3(0.2126, 0.7152, 0.0722));
 		refl = mix(vec3(rl), refl, reflection_saturation);
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
@@ -216,12 +254,31 @@ void fragment() {
 		// The whole wet road reflects, puddles most. Dry road: nothing.
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
 		EMISSION = refl * fres * amount * reflection_strength * ao;
-	} else if (sheen_strength > 0.0) {
+	} else if (sheen_strength > 0.0 || pano_strength > 0.0) {
 		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float f2 = 0.25 + 0.75 * pow(1.0 - ndv2, 3.0);
 		// soft broad variation (the hard wet_noise threshold drew visible square patches here)
 		float patchy = 0.7 + 0.3 * vnoise(wp / 5.0) + 0.15 * (vnoise(wp * 0.9) - 0.5);
 		// a dry night road keeps half of it: it still reflects the lit sky a little
-		EMISSION = sheen_color * sheen_strength * f2 * patchy * (0.5 + 0.5 * wetness) * ao;
+		vec3 em = sheen_color * sheen_strength * f2 * patchy * (0.5 + 0.5 * wetness);
+		if (pano_strength > 0.0) {
+			vec3 r = reflect(normalize(world_pos - CAMERA_POSITION_WORLD), wn);
+			float u = atan(r.x, -r.z) * 0.15915 + 0.5;
+			float v = acos(clamp(r.y, -1.0, 1.0)) * 0.31831;
+			// rougher damp asphalt blurs more than standing water; 7 taps down the elevation make the streak
+			float lod = mix(3.0, 1.5, puddle);
+			vec3 pr = vec3(0.0);
+			for (int i = 0; i < 7; i++) {
+				pr += textureLod(pano_reflection, vec2(u, v + float(i) * 0.032), lod).rgb;
+			}
+			pr *= 0.142857;
+			// only the lights reflect: the lit facade band averaged into one orange water sheet
+			float pl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
+			pr = mix(vec3(pl), pr, reflection_saturation) * smoothstep(0.1, 0.5, pl) * 2.4;
+			float fres = 0.04 + 0.96 * pow(1.0 - ndv2, 5.0);
+			float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
+			em += pr * fres * amount * pano_strength;
+		}
+		EMISSION = em * ao;
 	}
 }

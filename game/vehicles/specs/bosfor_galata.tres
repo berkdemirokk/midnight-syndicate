@@ -7,7 +7,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.2, 0.92), 0.0, 0.0, 0, 0, Vect
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Lodos Galata"
+display_name = "Nightforge Phantom Mk I"
 mass_kg = 1250.0
 wheelbase = 2.84
 track_front = 1.47
@@ -43,12 +43,12 @@ grip_front = 1.15
 grip_rear = 1.18
 lateral_stiffness = 1.0
 peak_slip_deg = 8.0
-downforce = 0.50
+downforce = 0.55
 steer_angle_low_deg = 28.0
 steer_angle_high_deg = 5.2
-steer_speed = 4.8
+steer_speed = 4.7
 yaw_damping = 1.7
-drift_rear_grip_mult = 0.42
+drift_rear_grip_mult = 0.45
 drift_entry_speed_kmh = 50.0
 drift_entry_slip_deg = 25.0
 drift_min_angle_deg = 9.0

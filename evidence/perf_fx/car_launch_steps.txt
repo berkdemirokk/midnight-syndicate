@@ -1,0 +1,170 @@
+## before cl_bogaz_high.log
+CAR_LAUNCH bogaz high peak_total=518645 peak_visible=437851 peak_at=1.56 peak_draws=345
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 44.1m L2, @RigidBody3D@174 38.9m L2, @RigidBody3D@199 31.6m L2, @RigidBody3D@224 22.0m L2, @RigidBody3D@249 13.8m L1, @RigidBody3D@274 4.6m L0
+CAR_ATTR total=352715 cars: @RigidBody3D@149 80.3m L2, @RigidBody3D@174 99.5m L2, @RigidBody3D@199 85.9m L2, @RigidBody3D@224 54.0m L2, @RigidBody3D@249 30.1m L2, @RigidBody3D@274 6.1m L0
+CAR_ATTR      6739  @RigidBody3D@149
+CAR_ATTR      8509  @RigidBody3D@174
+CAR_ATTR      7565  @RigidBody3D@199
+CAR_ATTR      8034  @RigidBody3D@224
+CAR_ATTR      7710  @RigidBody3D@249
+CAR_ATTR     88659  @RigidBody3D@274
+## before cl_bogaz_low.log
+CAR_LAUNCH bogaz low peak_total=253933 peak_visible=243719 peak_at=0.95 peak_draws=281
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 44.1m L2, @RigidBody3D@172 37.2m L2, @RigidBody3D@195 29.6m L2, @RigidBody3D@218 21.0m L2, @RigidBody3D@241 13.9m L2, @RigidBody3D@264 4.5m L0
+CAR_ATTR total=209995 cars: @RigidBody3D@149 79.6m L2, @RigidBody3D@172 98.8m L2, @RigidBody3D@195 85.6m L2, @RigidBody3D@218 53.5m L2, @RigidBody3D@241 29.7m L2, @RigidBody3D@264 5.8m L0
+CAR_ATTR      3227  @RigidBody3D@149
+CAR_ATTR      1590  @RigidBody3D@172
+CAR_ATTR      1207  @RigidBody3D@195
+CAR_ATTR      2931  @RigidBody3D@218
+CAR_ATTR      3699  @RigidBody3D@241
+CAR_ATTR     68239  @RigidBody3D@264
+## before cl_galata_high.log
+CAR_LAUNCH galata high peak_total=463360 peak_visible=345136 peak_at=5.65 peak_draws=263
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@119 35.3m L2, @RigidBody3D@144 45.0m L2, @RigidBody3D@169 18.8m L1, @RigidBody3D@194 27.9m L2, @RigidBody3D@219 4.6m L0, @RigidBody3D@244 5.0m L0
+CAR_ATTR total=305486 cars: @RigidBody3D@119 19.1m L1, @RigidBody3D@144 41.1m L2, @RigidBody3D@169 7.6m L1, @RigidBody3D@194 16.4m L1, @RigidBody3D@219 16.7m L1, @RigidBody3D@244 4.6m L0
+CAR_ATTR     30934  @RigidBody3D@119
+CAR_ATTR      8509  @RigidBody3D@144
+CAR_ATTR     29224  @RigidBody3D@169
+CAR_ATTR     35449  @RigidBody3D@194
+CAR_ATTR         0  @RigidBody3D@219
+CAR_ATTR     88659  @RigidBody3D@244
+## before cl_taksim_low.log
+CAR_LAUNCH taksim low peak_total=172933 peak_visible=163167 peak_at=0.26 peak_draws=279
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@121 44.3m L2, @RigidBody3D@144 36.2m L2, @RigidBody3D@167 28.3m L2, @RigidBody3D@190 20.2m L2, @RigidBody3D@213 12.6m L2, @RigidBody3D@236 4.2m L0
+CAR_ATTR total=143249 cars: @RigidBody3D@121 134.3m L2, @RigidBody3D@144 103.3m L2, @RigidBody3D@167 76.5m L2, @RigidBody3D@190 50.3m L2, @RigidBody3D@213 27.0m L2, @RigidBody3D@236 5.7m L0
+CAR_ATTR      3227  @RigidBody3D@121
+CAR_ATTR      1590  @RigidBody3D@144
+CAR_ATTR      1207  @RigidBody3D@167
+CAR_ATTR      3453  @RigidBody3D@190
+CAR_ATTR      3699  @RigidBody3D@213
+CAR_ATTR     68615  @RigidBody3D@236
+## before cl_yildirim_high.log
+CAR_LAUNCH yildirim high peak_total=469177 peak_visible=368239 peak_at=8.30 peak_draws=210
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@57 16.9m L1, @RigidBody3D@82 22.5m L2, @RigidBody3D@107 9.1m L1, @RigidBody3D@132 13.9m L1, @RigidBody3D@157 2.9m L0, @RigidBody3D@182 4.4m L0
+CAR_ATTR total=241956 cars: @RigidBody3D@57 24.4m L2, @RigidBody3D@82 37.5m L2, @RigidBody3D@107 13.6m L1, @RigidBody3D@132 24.4m L2, @RigidBody3D@157 5.1m L0, @RigidBody3D@182 4.7m L0
+CAR_ATTR      7251  @RigidBody3D@57
+CAR_ATTR      8509  @RigidBody3D@82
+CAR_ATTR     29600  @RigidBody3D@107
+CAR_ATTR      8850  @RigidBody3D@132
+CAR_ATTR       400  @RigidBody3D@157
+CAR_ATTR     88659  @RigidBody3D@182
+## b4 cl_bogaz_high.log
+CAR_LAUNCH bogaz high peak_total=474520 peak_visible=419381 peak_at=1.54 peak_draws=256
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 44.0m L2, @RigidBody3D@175 38.7m L2, @RigidBody3D@201 31.4m L2, @RigidBody3D@227 22.0m L12, @RigidBody3D@253 13.7m L1, @RigidBody3D@279 4.5m L0
+CAR_ATTR total=334690 cars: @RigidBody3D@149 80.1m L2, @RigidBody3D@175 99.3m L2, @RigidBody3D@201 85.8m L2, @RigidBody3D@227 53.8m L2, @RigidBody3D@253 29.9m L2, @RigidBody3D@279 5.9m L0
+CAR_ATTR      6597  @RigidBody3D@149
+CAR_ATTR      8288  @RigidBody3D@175
+CAR_ATTR      6432  @RigidBody3D@201
+CAR_ATTR      7987  @RigidBody3D@227
+CAR_ATTR      7710  @RigidBody3D@253
+CAR_ATTR     88659  @RigidBody3D@279
+## b4 cl_bogaz_low.log
+CAR_LAUNCH bogaz low peak_total=246925 peak_visible=236631 peak_at=3.29 peak_draws=226
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 51.4m L3, @RigidBody3D@173 51.9m L3, @RigidBody3D@197 46.0m L3, @RigidBody3D@221 28.7m L2, @RigidBody3D@245 17.1m L2, @RigidBody3D@269 5.1m L0
+CAR_ATTR total=201923 cars: @RigidBody3D@149 79.4m L3, @RigidBody3D@173 98.7m L3, @RigidBody3D@197 85.5m L3, @RigidBody3D@221 53.3m L3, @RigidBody3D@245 29.5m L3, @RigidBody3D@269 5.6m L0
+CAR_ATTR       889  @RigidBody3D@149
+CAR_ATTR       623  @RigidBody3D@173
+CAR_ATTR       362  @RigidBody3D@197
+CAR_ATTR      1458  @RigidBody3D@221
+CAR_ATTR      1734  @RigidBody3D@245
+CAR_ATTR     68239  @RigidBody3D@269
+## b4 cl_galata_high.log
+CAR_LAUNCH galata high peak_total=424043 peak_visible=343910 peak_at=5.65 peak_draws=257
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@119 35.6m L2, @RigidBody3D@145 45.3m L2, @RigidBody3D@171 19.1m L1, @RigidBody3D@197 28.3m L2, @RigidBody3D@223 4.7m L0, @RigidBody3D@249 5.3m L0
+CAR_ATTR total=305184 cars: @RigidBody3D@119 19.3m L1, @RigidBody3D@145 41.4m L2, @RigidBody3D@171 7.7m L1, @RigidBody3D@197 16.6m L1, @RigidBody3D@223 16.5m L1, @RigidBody3D@249 4.9m L0
+CAR_ATTR     30934  @RigidBody3D@119
+CAR_ATTR      8509  @RigidBody3D@145
+CAR_ATTR     29224  @RigidBody3D@171
+CAR_ATTR     35153  @RigidBody3D@197
+CAR_ATTR         0  @RigidBody3D@223
+CAR_ATTR     88659  @RigidBody3D@249
+## b4 cl_taksim_low.log
+CAR_LAUNCH taksim low peak_total=171840 peak_visible=162074 peak_at=0.23 peak_draws=220
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@121 44.3m L3, @RigidBody3D@145 36.2m L3, @RigidBody3D@169 28.3m L3, @RigidBody3D@193 20.2m L2, @RigidBody3D@217 12.6m L2, @RigidBody3D@241 4.2m L0
+CAR_ATTR total=145485 cars: @RigidBody3D@121 133.1m L3, @RigidBody3D@145 103.6m L3, @RigidBody3D@169 77.3m L3, @RigidBody3D@193 50.4m L3, @RigidBody3D@217 27.1m L2, @RigidBody3D@241 5.8m L0
+CAR_ATTR       889  @RigidBody3D@121
+CAR_ATTR       623  @RigidBody3D@145
+CAR_ATTR      1252  @RigidBody3D@169
+CAR_ATTR      1458  @RigidBody3D@193
+CAR_ATTR      3699  @RigidBody3D@217
+CAR_ATTR     68239  @RigidBody3D@241
+## b4 cl_yildirim_high.log
+CAR_LAUNCH yildirim high peak_total=426342 peak_visible=364909 peak_at=8.43 peak_draws=217
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@57 17.3m L1, @RigidBody3D@83 23.6m L2, @RigidBody3D@109 9.2m L1, @RigidBody3D@135 14.6m L1, @RigidBody3D@161 2.6m L0, @RigidBody3D@187 4.5m L0
+CAR_ATTR total=239508 cars: @RigidBody3D@57 25.2m L2, @RigidBody3D@83 38.5m L2, @RigidBody3D@109 14.2m L1, @RigidBody3D@135 25.3m L2, @RigidBody3D@161 5.2m L0, @RigidBody3D@187 5.0m L0
+CAR_ATTR      7123  @RigidBody3D@57
+CAR_ATTR      8509  @RigidBody3D@83
+CAR_ATTR     29600  @RigidBody3D@109
+CAR_ATTR      7634  @RigidBody3D@135
+CAR_ATTR       400  @RigidBody3D@161
+CAR_ATTR     88659  @RigidBody3D@187
+## b5 cl_bogaz_high.log
+CAR_LAUNCH bogaz high peak_total=451568 peak_visible=395589 peak_at=3.27 peak_draws=268
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 49.4m L2, @RigidBody3D@175 48.7m L2, @RigidBody3D@201 42.4m L2, @RigidBody3D@227 26.8m L2, @RigidBody3D@253 15.9m L1, @RigidBody3D@279 4.8m L0
+CAR_ATTR total=322975 cars: @RigidBody3D@149 80.6m L2, @RigidBody3D@175 100.2m L2, @RigidBody3D@201 86.6m L2, @RigidBody3D@227 53.6m L2, @RigidBody3D@253 29.6m L2, @RigidBody3D@279 5.7m L0
+CAR_ATTR      6012  @RigidBody3D@149
+CAR_ATTR      8288  @RigidBody3D@175
+CAR_ATTR      6432  @RigidBody3D@201
+CAR_ATTR      7987  @RigidBody3D@227
+CAR_ATTR      7710  @RigidBody3D@253
+CAR_ATTR     88659  @RigidBody3D@279
+## b5 cl_bogaz_low.log
+CAR_LAUNCH bogaz low peak_total=243073 peak_visible=232779 peak_at=3.27 peak_draws=223
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 51.3m L3, @RigidBody3D@173 51.7m L3, @RigidBody3D@197 45.9m L3, @RigidBody3D@221 28.5m L2, @RigidBody3D@245 16.9m L2, @RigidBody3D@269 5.0m L0
+CAR_ATTR total=195667 cars: @RigidBody3D@149 79.8m L3, @RigidBody3D@173 99.1m L3, @RigidBody3D@197 85.9m L3, @RigidBody3D@221 53.8m L3, @RigidBody3D@245 30.0m L3, @RigidBody3D@269 6.0m L0
+CAR_ATTR       889  @RigidBody3D@149
+CAR_ATTR       623  @RigidBody3D@173
+CAR_ATTR       362  @RigidBody3D@197
+CAR_ATTR      1458  @RigidBody3D@221
+CAR_ATTR      1734  @RigidBody3D@245
+CAR_ATTR     68239  @RigidBody3D@269
+## b5 cl_yildirim_high.log
+CAR_LAUNCH yildirim high peak_total=398991 peak_visible=342346 peak_at=8.76 peak_draws=218
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@57 22.0m L2, @RigidBody3D@83 29.9m L2, @RigidBody3D@109 9.1m L1, @RigidBody3D@135 13.8m L1, @RigidBody3D@161 2.5m L0, @RigidBody3D@187 4.4m L0
+CAR_ATTR total=266221 cars: @RigidBody3D@57 33.1m L2, @RigidBody3D@83 47.1m L2, @RigidBody3D@109 10.4m L1, @RigidBody3D@135 18.6m L1, @RigidBody3D@161 3.9m L0, @RigidBody3D@187 4.7m L0
+CAR_ATTR      6739  @RigidBody3D@57
+CAR_ATTR      8509  @RigidBody3D@83
+CAR_ATTR     29600  @RigidBody3D@109
+CAR_ATTR     34753  @RigidBody3D@135
+CAR_ATTR       402  @RigidBody3D@161
+CAR_ATTR     88659  @RigidBody3D@187
+## b7 cl_bogaz_high.log
+CAR_LAUNCH bogaz high peak_total=450346 peak_visible=391634 peak_at=1.52 peak_draws=254
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 44.0m L2, @RigidBody3D@175 38.7m L2, @RigidBody3D@201 31.4m L2, @RigidBody3D@227 22.0m L2, @RigidBody3D@253 13.7m L1, @RigidBody3D@279 4.5m L0
+CAR_ATTR total=326703 cars: @RigidBody3D@149 79.7m L2, @RigidBody3D@175 99.0m L2, @RigidBody3D@201 85.9m L2, @RigidBody3D@227 53.6m L2, @RigidBody3D@253 29.7m L2, @RigidBody3D@279 5.8m L0
+CAR_ATTR      6739  @RigidBody3D@149
+CAR_ATTR      8509  @RigidBody3D@175
+CAR_ATTR      7565  @RigidBody3D@201
+CAR_ATTR      8034  @RigidBody3D@227
+CAR_ATTR      7710  @RigidBody3D@253
+CAR_ATTR     88659  @RigidBody3D@279
+## b7 cl_bogaz_low.log
+CAR_LAUNCH bogaz low peak_total=243139 peak_visible=232845 peak_at=3.29 peak_draws=224
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@149 51.3m L3, @RigidBody3D@173 51.7m L3, @RigidBody3D@197 45.8m L3, @RigidBody3D@221 28.5m L2, @RigidBody3D@245 16.9m L2, @RigidBody3D@269 4.9m L0
+CAR_ATTR total=194071 cars: @RigidBody3D@149 79.8m L3, @RigidBody3D@173 99.1m L3, @RigidBody3D@197 85.9m L3, @RigidBody3D@221 53.7m L3, @RigidBody3D@245 29.9m L3, @RigidBody3D@269 6.0m L0
+CAR_ATTR       889  @RigidBody3D@149
+CAR_ATTR       623  @RigidBody3D@173
+CAR_ATTR       362  @RigidBody3D@197
+CAR_ATTR      1458  @RigidBody3D@221
+CAR_ATTR      1734  @RigidBody3D@245
+CAR_ATTR     68239  @RigidBody3D@269
+## b7 cl_galata_high.log
+CAR_LAUNCH galata high peak_total=408035 peak_visible=330716 peak_at=5.75 peak_draws=253
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@119 35.2m L2, @RigidBody3D@145 45.0m L2, @RigidBody3D@171 18.8m L1, @RigidBody3D@197 27.9m L2, @RigidBody3D@223 4.6m L0, @RigidBody3D@249 5.1m L0
+CAR_ATTR total=283781 cars: @RigidBody3D@119 19.2m L2, @RigidBody3D@145 41.3m L2, @RigidBody3D@171 7.6m L1, @RigidBody3D@197 16.5m L1, @RigidBody3D@223 16.6m L1, @RigidBody3D@249 4.8m L0
+CAR_ATTR      6753  @RigidBody3D@119
+CAR_ATTR      8509  @RigidBody3D@145
+CAR_ATTR     29224  @RigidBody3D@171
+CAR_ATTR     35449  @RigidBody3D@197
+CAR_ATTR         0  @RigidBody3D@223
+CAR_ATTR     88659  @RigidBody3D@249
+## b13 cl_taksim_high.log
+CAR_LAUNCH taksim high peak_total=330801 peak_visible=276786 peak_at=3.57 peak_draws=273
+CAR_LAUNCH_PEAK_CARS @RigidBody3D@121 57.4m L2, @RigidBody3D@147 46.1m L2, @RigidBody3D@173 34.9m L2, @RigidBody3D@199 24.7m L2, @RigidBody3D@225 14.7m L1, @RigidBody3D@251 4.6m L0
+CAR_ATTR total=254264 cars: @RigidBody3D@121 124.7m L2, @RigidBody3D@147 98.0m L2, @RigidBody3D@173 74.3m L2, @RigidBody3D@199 48.3m L2, @RigidBody3D@225 25.9m L2, @RigidBody3D@251 5.5m L0
+CAR_ATTR      6597  @RigidBody3D@121
+CAR_ATTR      8509  @RigidBody3D@147
+CAR_ATTR      7565  @RigidBody3D@173
+CAR_ATTR      8034  @RigidBody3D@199
+CAR_ATTR      7710  @RigidBody3D@225
+CAR_ATTR     88659  @RigidBody3D@251

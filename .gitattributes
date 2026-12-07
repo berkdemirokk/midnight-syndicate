@@ -3,3 +3,4 @@
 game/assets/** -text
 assets_src/**/out/** -text
 ASSET_MANIFEST.json -text
+assets_src/third_party/audio_cc0/** -text

@@ -104,5 +104,10 @@
       "wheel_RL": 0.0165,
       "wheel_RR": 0.0165
     }
+  },
+  "decimate_mode": {
+    "0": {
+      "body": "unsubdiv:1"
+    }
   }
 }

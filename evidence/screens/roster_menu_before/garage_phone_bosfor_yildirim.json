@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    2556,
+    1179
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "garage_phone_bosfor_yildirim",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 199,
+    "draw_calls_min": 199,
+    "driver": "vulkan",
+    "fps": 372.386,
+    "frame_ms_avg": 2.685,
+    "frame_ms_p95": 4.342,
+    "frame_ms_p99": 5.09,
+    "frames": 60,
+    "objects": 401,
+    "os": "Windows",
+    "primitives": 143345,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 701.485,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fx-r3-roster/evidence/screens/roster_menu/garage_phone_bosfor_yildirim.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 4,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": true,
+    "software_renderer": false,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "scenario": "roster_menu"
+}

@@ -9,6 +9,7 @@
       "id": "asphalt_02",
       "kind": "texture",
       "res": "2k",
+      "post": "remove_cracks",
       "material": "M_Asphalt_Main",
       "use": "main road carriageway, fine dark asphalt",
       "maps": {
@@ -1265,6 +1266,190 @@
           }
         },
         "pinned_utc": "2026-11-30T22:42:42Z"
+      }
+    },
+    {
+      "id": "grey_plaster_03",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Apt_Ochre",
+      "use": "faded ochre painted render, Yildirim apartment blocks",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Grey Plaster 03",
+        "category": "Concrete/Plaster & Stucco/Bare Plaster",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/grey_plaster_03",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_03/grey_plaster_03_diff_1k.jpg",
+            "md5": "9c46bc51a016ff7e58769a7fdea0c0c9",
+            "size": 486612,
+            "filename": "grey_plaster_03_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_03/grey_plaster_03_nor_gl_1k.jpg",
+            "md5": "bd794bbe247196728af6928e68ddc314",
+            "size": 467515,
+            "filename": "grey_plaster_03_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_03/grey_plaster_03_rough_1k.jpg",
+            "md5": "b1695b63dd8dfc0d95215af310742030",
+            "size": 424960,
+            "filename": "grey_plaster_03_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-01T07:19:59Z"
+      }
+    },
+    {
+      "id": "grey_plaster_02",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Apt_GreyGreen",
+      "use": "grey-green painted render, Yildirim apartment blocks",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Grey Plaster 02",
+        "category": "Concrete/Plaster & Stucco/Bare Plaster",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/grey_plaster_02",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_diff_1k.jpg",
+            "md5": "fe17ee482114c15690c2bc853c572bbc",
+            "size": 772312,
+            "filename": "grey_plaster_02_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_nor_gl_1k.jpg",
+            "md5": "48636f9e7c651f6370b2549e0d3eaa4b",
+            "size": 636432,
+            "filename": "grey_plaster_02_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_rough_1k.jpg",
+            "md5": "960bdf615f72635752f0d45f48429a33",
+            "size": 626062,
+            "filename": "grey_plaster_02_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-01T07:19:59Z"
+      }
+    },
+    {
+      "id": "red_plaster_weathered",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Apt_Pink",
+      "use": "weathered pink render, Yildirim apartment blocks",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Red Plaster Weathered",
+        "category": "Concrete/Plaster & Stucco/Bare Plaster",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/red_plaster_weathered",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_plaster_weathered/red_plaster_weathered_diff_1k.jpg",
+            "md5": "67a54f08b3cba2bc58616a377f65884f",
+            "size": 710340,
+            "filename": "red_plaster_weathered_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_plaster_weathered/red_plaster_weathered_nor_gl_1k.jpg",
+            "md5": "8bc4d81b4a8d5c10fa05c275795879b6",
+            "size": 581562,
+            "filename": "red_plaster_weathered_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_plaster_weathered/red_plaster_weathered_rough_1k.jpg",
+            "md5": "740d141bbca9560dd9d92c5d17448f09",
+            "size": 597697,
+            "filename": "red_plaster_weathered_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-01T07:20:00Z"
+      }
+    },
+    {
+      "id": "white_stucco_02",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Apt_Cream",
+      "use": "cream stucco, Yildirim apartment blocks",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "White Stucco 02",
+        "category": "Concrete/Plaster & Stucco/Bare Plaster",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/white_stucco_02",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_diff_1k.jpg",
+            "md5": "388388828a5999a17da48921494a4039",
+            "size": 704132,
+            "filename": "white_stucco_02_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_nor_gl_1k.jpg",
+            "md5": "07670dfc9f6198642f621ad1aa5e3e08",
+            "size": 1223733,
+            "filename": "white_stucco_02_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_rough_1k.jpg",
+            "md5": "e1959e8627e36625a61e4c618e36c1e5",
+            "size": 453400,
+            "filename": "white_stucco_02_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-01T07:20:00Z"
       }
     }
   ]

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "yildirim_day_shato_racecam_25",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 226,
+    "draw_calls_min": 226,
+    "driver": "vulkan",
+    "fps": 543.833,
+    "frame_ms_avg": 1.839,
+    "frame_ms_p95": 2.625,
+    "frame_ms_p99": 2.816,
+    "frames": 60,
+    "objects": 226,
+    "os": "Windows",
+    "primitives": 137581,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 814.009,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/yildirim_day_shato_racecam_25.jpg (converted from the harness PNG)",
+  "preset": "high",
+  "scenario": "yildirim_gate"
+}

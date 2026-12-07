@@ -8,26 +8,45 @@
   "name": "overview_2556x1179",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 240,
-    "draw_calls_min": 240,
+    "draw_calls": 204,
+    "draw_calls_min": 204,
     "driver": "vulkan",
-    "fps": 913.145,
-    "frame_ms_avg": 1.095,
-    "frame_ms_p95": 1.113,
-    "frame_ms_p99": 1.156,
+    "fps": 499.53,
+    "frame_ms_avg": 2.002,
+    "frame_ms_p95": 2.142,
+    "frame_ms_p99": 2.294,
     "frames": 60,
-    "objects": 725,
+    "objects": 403,
     "os": "Windows",
-    "primitives": 267604,
+    "primitives": 150632,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 612.363,
+    "video_mem_mb": 702.158,
     "viewport_size": [
       2556,
       1179
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-ac0cab4b4f843fdd6/evidence/screens/garage/overview_2556x1179.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/pr14/evidence/screens/garage/overview_2556x1179.png",
   "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 4,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": true,
+    "software_renderer": false,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
   "scenario": "garage"
 }

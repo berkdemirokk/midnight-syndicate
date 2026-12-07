@@ -1,13 +1,21 @@
 extends "res://tests/test_case.gd"
 ## The race results must follow the painted start/finish line (layout racing.start_line) on every track, in both
 ## directions: the finish trigger sits within 3 m of the line, a whole one-lap race ends when the car crosses it,
-## and every grid slot is behind it.
+## and every grid slot is behind it. All 12 playable tracks: the 8 Istanbul tracks and the 4 Barcelona ones (debug-build city).
 
 const TRACKS: Dictionary = {
 	"city_01": ["res://world/city_01/city_01.tscn", "res://assets/world/city_01/city_01_layout.json"],
 	"maslak": ["res://world/istanbul_maslak/istanbul_maslak.tscn", "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json"],
 	"bogaz": ["res://world/istanbul_bogaz/istanbul_bogaz.tscn", "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json"],
 	"galata": ["res://world/istanbul_galata/istanbul_galata.tscn", "res://assets/world/istanbul_galata/istanbul_galata_layout.json"],
+	"yildirim": ["res://world/istanbul_yildirim/istanbul_yildirim.tscn", "res://assets/world/istanbul_yildirim/istanbul_yildirim_layout.json"],
+	"dolapdere": ["res://world/istanbul_dolapdere/istanbul_dolapdere.tscn", "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_layout.json"],
+	"taksim": ["res://world/istanbul_taksim/istanbul_taksim.tscn", "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"],
+	"nisantasi": ["res://world/istanbul_nisantasi/istanbul_nisantasi.tscn", "res://assets/world/istanbul_nisantasi/istanbul_nisantasi_layout.json"],
+	"bcn_eixample": ["res://world/barcelona_eixample/barcelona_eixample.tscn", "res://assets/world/barcelona_eixample/barcelona_eixample_layout.json"],
+	"bcn_montjuic": ["res://world/barcelona_montjuic/barcelona_montjuic.tscn", "res://assets/world/barcelona_montjuic/barcelona_montjuic_layout.json"],
+	"bcn_garraf": ["res://world/barcelona_garraf/barcelona_garraf.tscn", "res://assets/world/barcelona_garraf/barcelona_garraf_layout.json"],
+	"bcn_sitges": ["res://world/barcelona_sitges/barcelona_sitges.tscn", "res://assets/world/barcelona_sitges/barcelona_sitges_layout.json"],
 }
 const LINE_TOL_M: float = 3.0
 const STEP_M: float = 2.5  ## teleport step per physics frame; the finish is seen within one step of the line
@@ -88,3 +96,53 @@ func test_bogaz() -> void:
 
 func test_galata() -> void:
 	await _check_track("galata", TRACKS["galata"][0], TRACKS["galata"][1])
+
+
+func test_yildirim() -> void:
+	await _check_track("yildirim", TRACKS["yildirim"][0], TRACKS["yildirim"][1])
+
+
+func test_dolapdere() -> void:
+	await _check_track("dolapdere", TRACKS["dolapdere"][0], TRACKS["dolapdere"][1])
+
+
+func test_taksim() -> void:
+	await _check_track("taksim", TRACKS["taksim"][0], TRACKS["taksim"][1])
+
+
+func test_nisantasi() -> void:
+	await _check_track("nisantasi", TRACKS["nisantasi"][0], TRACKS["nisantasi"][1])
+
+
+func test_bcn_eixample() -> void:
+	await _check_track("bcn_eixample", TRACKS["bcn_eixample"][0], TRACKS["bcn_eixample"][1])
+
+
+func test_bcn_montjuic() -> void:
+	await _check_track("bcn_montjuic", TRACKS["bcn_montjuic"][0], TRACKS["bcn_montjuic"][1])
+
+
+func test_bcn_garraf() -> void:
+	await _check_track("bcn_garraf", TRACKS["bcn_garraf"][0], TRACKS["bcn_garraf"][1])
+
+
+func test_bcn_sitges() -> void:
+	await _check_track("bcn_sitges", TRACKS["bcn_sitges"][0], TRACKS["bcn_sitges"][1])
+
+
+## Every track an event races on is in TRACKS (Istanbul ladder and the city packs): a new track cannot skip this check.
+func test_every_event_track_is_covered() -> void:
+	var covered: Array = []
+	for k: String in TRACKS:
+		covered.append(TRACKS[k][0])
+	var default_track: String = RaceConfig.new().track_scene
+	var seen: Dictionary = {}
+	var ids: Array[String] = []
+	for c: String in CityCatalog.ids():
+		ids.append_array(CityCatalog.raceable_event_ids(c))
+	for id: String in ids:
+		var tr: String = str(EventCatalog.find(id).get("track", default_track))
+		seen[tr] = true
+		check(covered.has(tr), "event %s races on %s, which test_finish_line does not check" % [id, tr])
+	metric("event_tracks", seen.size())
+	check(seen.size() == 12, "12 tracks carry events, found %d" % seen.size())

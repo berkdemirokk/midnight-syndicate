@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "city_day_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 199,
+    "draw_calls_min": 174,
+    "driver": "vulkan",
+    "fps": 1.847,
+    "frame_ms_avg": 541.328,
+    "frame_ms_p95": 612.355,
+    "frame_ms_p99": 1195.278,
+    "frames": 60,
+    "objects": 432,
+    "os": "Linux",
+    "primitives": 156318,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 346.98,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/city_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

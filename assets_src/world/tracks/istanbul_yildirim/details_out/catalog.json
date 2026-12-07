@@ -1,0 +1,274 @@
+{
+  "coords": "godot_y_up",
+  "source": "assets_src/world/tracks/istanbul_yildirim/build_details_props.py",
+  "items": [
+    {
+      "tris": 1562,
+      "collider_tris": 12,
+      "size": [
+        2.3,
+        2.72,
+        6.21
+      ],
+      "materials": [
+        "M_Chevron_White",
+        "M_Metal_Dark",
+        "M_Metal_Red",
+        "M_Rubber",
+        "M_YD_BoardBlue",
+        "M_YD_Chrome",
+        "M_YD_Cream",
+        "M_YD_Glass",
+        "M_YD_Turquoise",
+        "M_YD_Yellow"
+      ],
+      "lod1_tris": 228,
+      "id": "yd_dolmus",
+      "file": "prop_yd_dolmus.glb",
+      "lod1_file": "prop_yd_dolmus_lod1.glb",
+      "category": "circuit",
+      "footprint_half": [
+        1.15,
+        3.1
+      ],
+      "note": "minibus 6.0 x 2.0 x 2.4 m, route board BAYRAMPASA - TOPKAPI"
+    },
+    {
+      "tris": 898,
+      "collider_tris": 24,
+      "size": [
+        4.76,
+        3.12,
+        2.09
+      ],
+      "materials": [
+        "M_Chevron_White",
+        "M_Concrete_Smooth",
+        "M_Metal_Dark",
+        "M_Metal_Green",
+        "M_Metal_Grey",
+        "M_Wood_Planks",
+        "M_YD_BoardBlue",
+        "M_YD_Glass"
+      ],
+      "lod1_tris": 176,
+      "id": "yd_bus_shelter",
+      "file": "prop_yd_bus_shelter.glb",
+      "lod1_file": "prop_yd_bus_shelter_lod1.glb",
+      "category": "furniture",
+      "footprint_half": [
+        2.4,
+        0.95
+      ],
+      "note": "glass bus shelter with bench and route sign pole"
+    },
+    {
+      "tris": 1839,
+      "collider_tris": 12,
+      "size": [
+        15.1,
+        3.63,
+        1.31
+      ],
+      "materials": [
+        "M_Chevron_White",
+        "M_Concrete_Smooth",
+        "M_Metal_Green",
+        "M_Plaster_Ochre",
+        "M_YD_BoardBlue"
+      ],
+      "lod1_tris": 380,
+      "id": "yd_school_gate",
+      "file": "prop_yd_school_gate.glb",
+      "lod1_file": "prop_yd_school_gate_lod1.glb",
+      "category": "circuit",
+      "footprint_half": [
+        7.8,
+        0.65
+      ],
+      "note": "school entrance wall, railing, posts, gate, sign CINARLI ILKOKULU"
+    },
+    {
+      "tris": 2382,
+      "collider_tris": 24,
+      "size": [
+        11.6,
+        20.2,
+        12.25
+      ],
+      "materials": [
+        "M_Concrete_Smooth",
+        "M_Metal_Dark",
+        "M_Plaster_Cream",
+        "M_YD_Glass",
+        "M_YD_Gold",
+        "M_YD_Lead"
+      ],
+      "lod1_tris": 544,
+      "id": "yd_mosque",
+      "file": "prop_yd_mosque.glb",
+      "lod1_file": "prop_yd_mosque_lod1.glb",
+      "category": "circuit",
+      "footprint_half": [
+        6.4,
+        7.2
+      ],
+      "note": "neighbourhood mosque 10 x 10 m hall, dome on drum, 18 m minaret"
+    },
+    {
+      "tris": 1721,
+      "collider_tris": 12,
+      "size": [
+        2.7,
+        2.32,
+        1.87
+      ],
+      "materials": [
+        "M_Awning_A",
+        "M_Awning_B",
+        "M_Chevron_White",
+        "M_Metal_Grey",
+        "M_Wood_Planks",
+        "M_YD_BoardBlue",
+        "M_YD_FruitGreen",
+        "M_YD_FruitOrange",
+        "M_YD_FruitPurple",
+        "M_YD_FruitRed",
+        "M_YD_FruitYellow"
+      ],
+      "lod1_tris": 236,
+      "id": "yd_market_stall_a",
+      "file": "prop_yd_market_stall_a.glb",
+      "lod1_file": "prop_yd_market_stall_a_lod1.glb",
+      "category": "furniture",
+      "footprint_half": [
+        1.4,
+        1.2
+      ],
+      "note": "pazar stall, red and cream awning"
+    },
+    {
+      "tris": 1721,
+      "collider_tris": 12,
+      "size": [
+        2.7,
+        2.32,
+        1.87
+      ],
+      "materials": [
+        "M_Apt_AwningGreen",
+        "M_Awning_B",
+        "M_Chevron_White",
+        "M_Metal_Grey",
+        "M_Wood_Planks",
+        "M_YD_BoardBlue",
+        "M_YD_FruitGreen",
+        "M_YD_FruitOrange",
+        "M_YD_FruitPurple",
+        "M_YD_FruitRed",
+        "M_YD_FruitYellow"
+      ],
+      "lod1_tris": 236,
+      "id": "yd_market_stall_b",
+      "file": "prop_yd_market_stall_b.glb",
+      "lod1_file": "prop_yd_market_stall_b_lod1.glb",
+      "category": "furniture",
+      "footprint_half": [
+        1.4,
+        1.2
+      ],
+      "note": "pazar stall, green and cream awning"
+    },
+    {
+      "tris": 1721,
+      "collider_tris": 12,
+      "size": [
+        2.7,
+        2.32,
+        1.87
+      ],
+      "materials": [
+        "M_Apt_AwningBlue",
+        "M_Awning_B",
+        "M_Chevron_White",
+        "M_Metal_Grey",
+        "M_Wood_Planks",
+        "M_YD_BoardBlue",
+        "M_YD_FruitGreen",
+        "M_YD_FruitOrange",
+        "M_YD_FruitPurple",
+        "M_YD_FruitRed",
+        "M_YD_FruitYellow"
+      ],
+      "lod1_tris": 236,
+      "id": "yd_market_stall_c",
+      "file": "prop_yd_market_stall_c.glb",
+      "lod1_file": "prop_yd_market_stall_c_lod1.glb",
+      "category": "furniture",
+      "footprint_half": [
+        1.4,
+        1.2
+      ],
+      "note": "pazar stall, blue and cream awning"
+    },
+    {
+      "tris": 1284,
+      "collider_tris": 12,
+      "size": [
+        2.3,
+        2.4,
+        5.41
+      ],
+      "materials": [
+        "M_Chevron_White",
+        "M_Metal_Dark",
+        "M_Metal_Red",
+        "M_Rubber",
+        "M_YD_Chrome",
+        "M_YD_Cream",
+        "M_YD_Glass",
+        "M_YD_Turquoise",
+        "M_YD_VanWhite"
+      ],
+      "lod1_tris": 192,
+      "id": "yd_delivery_van",
+      "file": "prop_yd_delivery_van.glb",
+      "lod1_file": "prop_yd_delivery_van_lod1.glb",
+      "category": "circuit",
+      "footprint_half": [
+        1.1,
+        2.7
+      ],
+      "note": "panel delivery van, white"
+    },
+    {
+      "tris": 1284,
+      "collider_tris": 12,
+      "size": [
+        2.3,
+        2.4,
+        5.41
+      ],
+      "materials": [
+        "M_Chevron_White",
+        "M_Metal_Dark",
+        "M_Metal_Red",
+        "M_Rubber",
+        "M_YD_Chrome",
+        "M_YD_Cream",
+        "M_YD_Glass",
+        "M_YD_VanBlue"
+      ],
+      "lod1_tris": 192,
+      "id": "yd_delivery_van_blue",
+      "file": "prop_yd_delivery_van_blue.glb",
+      "lod1_file": "prop_yd_delivery_van_blue_lod1.glb",
+      "category": "circuit",
+      "footprint_half": [
+        1.1,
+        2.7
+      ],
+      "note": "panel delivery van, blue"
+    }
+  ]
+}

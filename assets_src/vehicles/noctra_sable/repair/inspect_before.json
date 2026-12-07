@@ -1,0 +1,675 @@
+{
+ "file": "assets_src\\vehicles\\noctra_sable\\repair\\original_noctra_sable_lod0.glb",
+ "blender": "5.3.0",
+ "objects": [
+  {
+   "object": "body",
+   "verts": 19981,
+   "edges": 48713,
+   "polys": 28991,
+   "loops": 86973,
+   "materials": [
+    "M_Paint"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 10453,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 1870,
+   "boundary_seam_pairs": 1870,
+   "dup_positions": 2578,
+   "split_gt60": 486,
+   "split_30_60": 1311,
+   "split_max": 179.93,
+   "islands": 719,
+   "island_sizes_gt1": 376,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 166,
+   "islands_positive_volume": 553,
+   "island_volume_abs_total": 3.288427
+  },
+  {
+   "object": "brake_FL",
+   "verts": 2973,
+   "edges": 4910,
+   "polys": 2277,
+   "loops": 6831,
+   "materials": [
+    "M_BrakeDisc"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.83,
+    -1.32,
+    0.33
+   ],
+   "boundary_edges": 2989,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 752,
+   "boundary_seam_pairs": 752,
+   "dup_positions": 818,
+   "split_gt60": 817,
+   "split_30_60": 1,
+   "split_max": 149.96,
+   "islands": 507,
+   "island_sizes_gt1": 425,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 186,
+   "islands_positive_volume": 318,
+   "island_volume_abs_total": 0.007805
+  },
+  {
+   "object": "brake_FR",
+   "verts": 2975,
+   "edges": 4911,
+   "polys": 2277,
+   "loops": 6831,
+   "materials": [
+    "M_BrakeDisc"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    -0.83,
+    -1.32,
+    0.33
+   ],
+   "boundary_edges": 2991,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 762,
+   "boundary_seam_pairs": 762,
+   "dup_positions": 822,
+   "split_gt60": 821,
+   "split_30_60": 1,
+   "split_max": 135.7,
+   "islands": 508,
+   "island_sizes_gt1": 424,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 187,
+   "islands_positive_volume": 318,
+   "island_volume_abs_total": 0.007852
+  },
+  {
+   "object": "brake_RL",
+   "verts": 2855,
+   "edges": 4750,
+   "polys": 2215,
+   "loops": 6645,
+   "materials": [
+    "M_BrakeDisc"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.825,
+    1.32,
+    0.355
+   ],
+   "boundary_edges": 2855,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 676,
+   "boundary_seam_pairs": 676,
+   "dup_positions": 793,
+   "split_gt60": 792,
+   "split_30_60": 1,
+   "split_max": 135.71,
+   "islands": 483,
+   "island_sizes_gt1": 422,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 183,
+   "islands_positive_volume": 300,
+   "island_volume_abs_total": 0.007281
+  },
+  {
+   "object": "brake_RR",
+   "verts": 2867,
+   "edges": 4756,
+   "polys": 2215,
+   "loops": 6645,
+   "materials": [
+    "M_BrakeDisc"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    -0.825,
+    1.32,
+    0.355
+   ],
+   "boundary_edges": 2867,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 672,
+   "boundary_seam_pairs": 672,
+   "dup_positions": 798,
+   "split_gt60": 797,
+   "split_30_60": 1,
+   "split_max": 135.71,
+   "islands": 489,
+   "island_sizes_gt1": 421,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 184,
+   "islands_positive_volume": 305,
+   "island_volume_abs_total": 0.007278
+  },
+  {
+   "object": "col_body",
+   "verts": 270,
+   "edges": 270,
+   "polys": 90,
+   "loops": 270,
+   "materials": [],
+   "uv_layers": [],
+   "color_attrs": [],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 270,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 135,
+   "boundary_seam_pairs": 135,
+   "dup_positions": 47,
+   "split_gt60": 17,
+   "split_30_60": 16,
+   "split_max": 103.38,
+   "islands": 90,
+   "island_sizes_gt1": 0,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 3,
+   "islands_positive_volume": 87,
+   "island_volume_abs_total": 7.888944
+  },
+  {
+   "object": "exhaust",
+   "verts": 4649,
+   "edges": 7816,
+   "polys": 3864,
+   "loops": 11592,
+   "materials": [
+    "M_Chrome"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 4040,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 1878,
+   "boundary_seam_pairs": 1878,
+   "dup_positions": 1311,
+   "split_gt60": 512,
+   "split_30_60": 732,
+   "split_max": 90.04,
+   "islands": 762,
+   "island_sizes_gt1": 578,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 324,
+   "islands_positive_volume": 438,
+   "island_volume_abs_total": 0.129458
+  },
+  {
+   "object": "exhaust_tip_0",
+   "type": "EMPTY"
+  },
+  {
+   "object": "exhaust_tip_1",
+   "type": "EMPTY"
+  },
+  {
+   "object": "glass",
+   "verts": 3026,
+   "edges": 7064,
+   "polys": 4046,
+   "loops": 12138,
+   "materials": [
+    "M_Glass"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 1990,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 84,
+   "boundary_seam_pairs": 84,
+   "dup_positions": 198,
+   "split_gt60": 6,
+   "split_30_60": 2,
+   "split_max": 114.86,
+   "islands": 24,
+   "island_sizes_gt1": 18,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 2,
+   "islands_positive_volume": 22,
+   "island_volume_abs_total": 1.005004
+  },
+  {
+   "object": "interior",
+   "verts": 9012,
+   "edges": 15642,
+   "polys": 7789,
+   "loops": 23367,
+   "materials": [
+    "M_Interior"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 7917,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 3128,
+   "boundary_seam_pairs": 3128,
+   "dup_positions": 2332,
+   "split_gt60": 642,
+   "split_30_60": 692,
+   "split_max": 179.96,
+   "islands": 1334,
+   "island_sizes_gt1": 895,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 623,
+   "islands_positive_volume": 711,
+   "island_volume_abs_total": 3.264777
+  },
+  {
+   "object": "lights_front",
+   "verts": 528,
+   "edges": 1318,
+   "polys": 788,
+   "loops": 2364,
+   "materials": [
+    "M_Lens",
+    "M_LightFront"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 272,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 24,
+   "boundary_seam_pairs": 24,
+   "dup_positions": 36,
+   "split_gt60": 32,
+   "split_30_60": 0,
+   "split_max": 90.09,
+   "islands": 14,
+   "island_sizes_gt1": 14,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 4,
+   "islands_positive_volume": 10,
+   "island_volume_abs_total": 0.037048
+  },
+  {
+   "object": "lights_rear",
+   "verts": 616,
+   "edges": 1370,
+   "polys": 752,
+   "loops": 2256,
+   "materials": [
+    "M_LightRear"
+   ],
+   "uv_layers": [
+    "UVMap"
+   ],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 484,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 96,
+   "boundary_seam_pairs": 96,
+   "dup_positions": 100,
+   "split_gt60": 16,
+   "split_30_60": 0,
+   "split_max": 89.93,
+   "islands": 12,
+   "island_sizes_gt1": 12,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 6,
+   "islands_positive_volume": 6,
+   "island_volume_abs_total": 0.073738
+  },
+  {
+   "object": "plate_rear",
+   "verts": 4,
+   "edges": 5,
+   "polys": 2,
+   "loops": 6,
+   "materials": [
+    "M_Plate"
+   ],
+   "uv_layers": [
+    "UVMap"
+   ],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 4,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 0,
+   "boundary_seam_pairs": 0,
+   "dup_positions": 0,
+   "split_gt60": 0,
+   "split_30_60": 0,
+   "split_max": 0.0,
+   "islands": 1,
+   "island_sizes_gt1": 1,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 0,
+   "islands_positive_volume": 1,
+   "island_volume_abs_total": 0.02853
+  },
+  {
+   "object": "trim",
+   "verts": 21694,
+   "edges": 36791,
+   "polys": 17703,
+   "loops": 53109,
+   "materials": [
+    "M_Carbon",
+    "M_Trim"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 20473,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 4562,
+   "boundary_seam_pairs": 4562,
+   "dup_positions": 4361,
+   "split_gt60": 1574,
+   "split_30_60": 1546,
+   "split_max": 179.38,
+   "islands": 2828,
+   "island_sizes_gt1": 1845,
+   "winding_inconsistent_edges": 2,
+   "islands_negative_volume": 780,
+   "islands_positive_volume": 2048,
+   "island_volume_abs_total": 3.761569
+  },
+  {
+   "object": "underbody",
+   "verts": 1845,
+   "edges": 3462,
+   "polys": 1751,
+   "loops": 5253,
+   "materials": [
+    "M_Trim"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "boundary_edges": 1671,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 327,
+   "boundary_seam_pairs": 327,
+   "dup_positions": 310,
+   "split_gt60": 193,
+   "split_30_60": 41,
+   "split_max": 180.0,
+   "islands": 212,
+   "island_sizes_gt1": 119,
+   "winding_inconsistent_edges": 6,
+   "islands_negative_volume": 68,
+   "islands_positive_volume": 144,
+   "island_volume_abs_total": 1.531195
+  },
+  {
+   "object": "wheel_FL",
+   "verts": 5544,
+   "edges": 9611,
+   "polys": 4716,
+   "loops": 14148,
+   "materials": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.83,
+    -1.32,
+    0.33
+   ],
+   "boundary_edges": 5074,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 1155,
+   "boundary_seam_pairs": 1155,
+   "dup_positions": 1409,
+   "split_gt60": 106,
+   "split_30_60": 625,
+   "split_max": 90.0,
+   "islands": 690,
+   "island_sizes_gt1": 433,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 327,
+   "islands_positive_volume": 363,
+   "island_volume_abs_total": 0.12418
+  },
+  {
+   "object": "wheel_FR",
+   "verts": 5546,
+   "edges": 9614,
+   "polys": 4717,
+   "loops": 14151,
+   "materials": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    -0.83,
+    -1.32,
+    0.33
+   ],
+   "boundary_edges": 5077,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 1156,
+   "boundary_seam_pairs": 1156,
+   "dup_positions": 1414,
+   "split_gt60": 106,
+   "split_30_60": 632,
+   "split_max": 90.0,
+   "islands": 690,
+   "island_sizes_gt1": 433,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 327,
+   "islands_positive_volume": 363,
+   "island_volume_abs_total": 0.124181
+  },
+  {
+   "object": "wheel_RL",
+   "verts": 5241,
+   "edges": 9464,
+   "polys": 4717,
+   "loops": 14151,
+   "materials": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    0.825,
+    1.32,
+    0.355
+   ],
+   "boundary_edges": 4777,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 1188,
+   "boundary_seam_pairs": 1188,
+   "dup_positions": 1372,
+   "split_gt60": 126,
+   "split_30_60": 561,
+   "split_max": 90.0,
+   "islands": 583,
+   "island_sizes_gt1": 376,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 230,
+   "islands_positive_volume": 353,
+   "island_volume_abs_total": 0.189089
+  },
+  {
+   "object": "wheel_RR",
+   "verts": 5241,
+   "edges": 9466,
+   "polys": 4717,
+   "loops": 14151,
+   "materials": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "uv_layers": [],
+   "color_attrs": [
+    "Color"
+   ],
+   "has_custom_normals": true,
+   "parent": null,
+   "matrix_world_translation": [
+    -0.825,
+    1.32,
+    0.355
+   ],
+   "boundary_edges": 4781,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "boundary_coincident_groups": 1191,
+   "boundary_seam_pairs": 1191,
+   "dup_positions": 1372,
+   "split_gt60": 126,
+   "split_30_60": 559,
+   "split_max": 90.0,
+   "islands": 583,
+   "island_sizes_gt1": 376,
+   "winding_inconsistent_edges": 0,
+   "islands_negative_volume": 230,
+   "islands_positive_volume": 353,
+   "island_volume_abs_total": 0.189076
+  }
+ ],
+ "total": {
+  "verts": 94867,
+  "polys": 93627,
+  "split_gt60": 7169,
+  "split_30_60": 6721,
+  "boundary_edges": 78985
+ }
+}

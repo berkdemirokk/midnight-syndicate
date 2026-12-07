@@ -44,3 +44,22 @@ func test_quick_race_picks_an_unlocked_ladder_race() -> void:
 	check(id != "", "QUICK RACE finds a race")
 	check(GameState.is_event_unlocked(id) and not EventCatalog.is_open(id), "%s is an unlocked ladder race" % id)
 	check(not bool(EventCatalog.find(id).get("pursuit", false)), "QUICK RACE never starts a pursuit run")
+
+
+## The featured event shows its whole name (it wraps to a second line, no ellipsis) and the desktop district list never
+## sits on the nav column.
+func test_featured_name_whole_and_districts_clear_of_nav() -> void:
+	var menu: Node = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(3)
+	var fname: Label = menu.find_child("FeaturedName", true, false) as Label
+	check(fname != null, "featured name label missing")
+	if fname != null:
+		fname.text = "Istanbul Championship Grand Final"
+		await frames(2)
+		check(fname.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and not fname.clip_text, "the featured name is trimmed")
+		check(fname.get_line_count() <= fname.max_lines_visible, "the featured name needs %d lines" % fname.get_line_count())
+	var dist: Control = menu.find_child("Districts", true, false) as Control
+	var nav: Control = menu.find_child("Menu", true, false) as Control
+	if dist != null and nav != null and dist.visible:
+		check(dist.get_global_rect().position.y >= nav.get_global_rect().end.y, "the district list overlaps the nav column")
+	await cleanup([menu as Node])

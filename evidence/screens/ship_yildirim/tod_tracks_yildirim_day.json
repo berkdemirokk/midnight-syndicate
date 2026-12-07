@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_day",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 318,
+    "draw_calls_min": 293,
+    "driver": "vulkan",
+    "fps": 315.859,
+    "frame_ms_avg": 3.166,
+    "frame_ms_p95": 4.058,
+    "frame_ms_p99": 4.753,
+    "frames": 60,
+    "objects": 14753,
+    "os": "Windows",
+    "primitives": 407251,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 829.377,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "evidence/screens/ship_yildirim/tod_tracks_yildirim_day.jpg (converted from the harness PNG)",
+  "preset": "high",
+  "scenario": "tod_tracks"
+}

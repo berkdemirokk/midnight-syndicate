@@ -7,7 +7,7 @@ _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.2, 0.92), 0.0, 0.0, 0, 0, Vect
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Marigny Moineau S"
+display_name = "Voltrone Amp R"
 mass_kg = 1010.0
 wheelbase = 2.29
 track_front = 1.44
@@ -44,9 +44,9 @@ grip_rear = 1.49
 lateral_stiffness = 1.0
 peak_slip_deg = 8.0
 downforce = 0.50
-steer_angle_low_deg = 28.0
-steer_angle_high_deg = 5.2
-steer_speed = 4.8
+steer_angle_low_deg = 32
+steer_angle_high_deg = 7.3
+steer_speed = 6.2
 yaw_damping = 1.7
 drift_rear_grip_mult = 0.46
 drift_entry_speed_kmh = 50.0

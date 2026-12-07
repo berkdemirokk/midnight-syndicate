@@ -35,15 +35,23 @@ const CREASE_COS: float = 0.5  ## faces more than 60 degrees apart keep a hard e
 
 ## Surface name (glTF material name from the kit) -> look. glow is emission at night in units of the shader.
 const MATERIALS: Dictionary = {
-	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 0.85, "course": 0.0, "tex": "sandstone_blocks_08", "tile": 2.6, "glow_color": Color(1.0, 0.74, 0.46)},
+	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 0.85, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "glow_color": Color(1.0, 0.74, 0.46)},
 	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.3, "glow_color": WARM},
 	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 1.8, "flood": 0.0, "glow_color": Color(1.0, 0.7, 0.35)},
 	"M_Lamp": {"base": Color(1.0, 0.88, 0.6), "rough": 0.3, "metal": 0.0, "glow": 6.0, "flood": 0.0, "glow_color": Color(1.0, 0.85, 0.55)},
 	"M_Iron": {"base": Color(0.1, 0.1, 0.11), "rough": 0.4, "metal": 0.8, "glow": 0.0, "flood": 0.1, "glow_color": WARM},
-	"M_Paving": {"tex": "marble_01", "tile": 3.0, "base": Color(0.78, 0.76, 0.72), "rough": 0.25, "metal": 0.0, "glow": 0.0, "flood": 0.25, "glow_color": WARM},
+	"M_Paving": {"tex": "large_sandstone_blocks_01", "tile": 3.0, "base": Color(0.8, 0.77, 0.72), "rough": 0.6, "metal": 0.0, "glow": 0.0, "flood": 0.25, "glow_color": WARM},
 }
 
+const STONE_MATERIAL: String = "M_Stone"
+const STONE_SLICE_MAX_SPAN_M: float = 6.0  ## a triangle longer than this along the road goes to the whole-quay piece, not into a slice
+const LOD0_CULL_AXIS_M: float = 10.0  ## m ahead of the camera: a point inside the view, to tell which side of each frustum plane is out
+const STONE_SLICE_X: Array = [-20.0, -10.0, 0.0, 10.0, 20.0]  ## model-space x (along the road) where the LOD0 stone is cut: six slices, the hall in four of them
+
 var placed_s: float = PLACE_S_M
+var _lod0: Array[MeshInstance3D] = []  ## the LOD0 meshes: the stone slices and the rest, shown together while the camera is inside LOD_RANGES[0]
+var _lod0_on: bool = true
+var _lod1_ref: MeshInstance3D = null  ## the LOD1 mesh whose box centre decides its range: LOD0 uses the same distance, so the two never show together or leave a hole
 var _night: float = 1.0
 var _materials: Dictionary = {}  ## surface name -> ShaderMaterial, one set per Landmarks
 var _lights: Array[OmniLight3D] = []
@@ -73,6 +81,43 @@ func _process(_delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null:
 		cam.cull_mask &= ~MIRROR_ONLY_BIT
+		if _lod1_ref != null and not _lod0.is_empty():
+			var centre: Vector3 = _lod1_ref.global_transform * _lod1_ref.get_aabb().get_center()
+			var near: bool = cam.global_position.distance_to(centre) < float(LOD_RANGES[0][1])
+			if near != _lod0_on:
+				_lod0_on = near
+				for m: MeshInstance3D in _lod0:
+					m.visible = near
+			if near:
+				_cull_lod0(cam)
+
+
+## Draws each LOD0 piece only when its own oriented box is in the camera's view. The renderer culls with the box turned
+## into a world-axis box: a slice of this hall, rotated against the Bogaz road, grew to 40 x 50 x 75 m and stayed "visible"
+## while the camera passed beside it with every triangle behind the lens. A piece outside the view keeps casting its sun
+## shadow (shadows-only), so the shadows on the quay do not change.
+func _cull_lod0(cam: Camera3D) -> void:
+	var planes: Array[Plane] = cam.get_frustum()
+	var inside_pt: Vector3 = cam.global_position - cam.global_transform.basis.z * LOD0_CULL_AXIS_M
+	var corners: PackedVector3Array = PackedVector3Array()
+	corners.resize(8)
+	for m: MeshInstance3D in _lod0:
+		var box: AABB = m.get_aabb()
+		var xf: Transform3D = m.global_transform
+		for k: int in 8:
+			corners[k] = xf * Vector3(box.position.x + (box.size.x if k & 1 else 0.0), box.position.y + (box.size.y if k & 2 else 0.0), box.position.z + (box.size.z if k & 4 else 0.0))
+		var seen: bool = true
+		for p: Plane in planes:
+			var out_sign: float = 1.0 if p.distance_to(inside_pt) < 0.0 else -1.0  # the side of the plane the view is not on
+			var all_out: bool = true
+			for k: int in 8:
+				if p.distance_to(corners[k]) * out_sign <= 0.0:
+					all_out = false
+					break
+			if all_out:
+				seen = false
+				break
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if seen else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 ## 0 day, 1 night. Emission and the two OmniLights follow it.
@@ -123,13 +168,8 @@ func _style(mi: MeshInstance3D, lod: int) -> void:
 	mi.visibility_range_end = float(LOD_RANGES[lod][1])
 	if lod == 0:
 		mi.layers = (mi.layers & ~1) | MIRROR_SKIP_BIT  ## the wet-road mirror leaves the near LOD0 out
-	for i: int in mi.mesh.get_surface_count():
-		var src: Material = mi.mesh.surface_get_material(i)
-		var surface: String = src.resource_name if src != null else ""
-		if not MATERIALS.has(surface):
-			push_error("Landmarks: unknown surface material '%s' in %s" % [surface, mi.get_path()])
-			continue
-		mi.set_surface_override_material(i, _material(surface))
+		_split_stone(mi)
+	_apply_materials(mi)
 	if lod == 1:
 		## mirror-only copy of LOD1 for the near range: the mirror draws it where it left LOD0 out, the cameras never do
 		var mirror: MeshInstance3D = mi.duplicate() as MeshInstance3D
@@ -138,6 +178,111 @@ func _style(mi: MeshInstance3D, lod: int) -> void:
 		mirror.visibility_range_end = float(LOD_RANGES[0][1])
 		mirror.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.get_parent().add_child(mirror)
+		if _lod1_ref == null:
+			_lod1_ref = mi
+
+
+func _apply_materials(mi: MeshInstance3D) -> void:
+	for i: int in mi.mesh.get_surface_count():
+		var src: Material = mi.mesh.surface_get_material(i)
+		var surface: String = src.resource_name if src != null else ""
+		if not MATERIALS.has(surface):
+			push_error("Landmarks: unknown surface material '%s' in %s" % [surface, mi.get_path()])
+			continue
+		mi.set_surface_override_material(i, _material(surface))
+
+
+## LOD0 stone (17 432 of the hall's 21 676 triangles) in slices along the road: one mesh was drawn whole while only its
+## far end (the quay) reached into the view, 21 700 triangles that showed nothing (Bogaz Low, 4.5 s after GO, camera
+## beside the hall). Same vertices, same shader, same transform: the picture does not change, the renderer just culls
+## the slices behind the camera. Every LOD0 mesh then switches by script from one distance (_process), as the LOD1 box does.
+func _split_stone(mi: MeshInstance3D) -> void:
+	var src: ArrayMesh = mi.mesh as ArrayMesh
+	var stone: int = -1
+	for i: int in src.get_surface_count():
+		var mat: Material = src.surface_get_material(i)
+		if mat != null and mat.resource_name == STONE_MATERIAL and src.surface_get_primitive_type(i) == Mesh.PRIMITIVE_TRIANGLES:
+			stone = i
+	if stone < 0:
+		return
+	var arrays: Array = src.surface_get_arrays(stone)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		return
+	var slices: Array[PackedInt32Array] = []
+	for k: int in STONE_SLICE_X.size() + 2:
+		slices.append(PackedInt32Array())  # the last one takes the long triangles (the quay deck): they would stretch every slice's box
+	for t: int in range(0, idx.size(), 3):
+		var x0: float = verts[idx[t]].x
+		var x1: float = verts[idx[t + 1]].x
+		var x2: float = verts[idx[t + 2]].x
+		var k: int = STONE_SLICE_X.size() + 1
+		if maxf(x0, maxf(x1, x2)) - minf(x0, minf(x1, x2)) <= STONE_SLICE_MAX_SPAN_M:
+			k = 0
+			while k < STONE_SLICE_X.size() and (x0 + x1 + x2) / 3.0 >= float(STONE_SLICE_X[k]):
+				k += 1
+		slices[k].append(idx[t])
+		slices[k].append(idx[t + 1])
+		slices[k].append(idx[t + 2])
+	var rest := ArrayMesh.new()
+	for i: int in src.get_surface_count():
+		if i == stone:
+			continue
+		rest.add_surface_from_arrays(src.surface_get_primitive_type(i), src.surface_get_arrays(i))
+		rest.surface_set_material(rest.get_surface_count() - 1, src.surface_get_material(i))
+	var parent: Node = mi.get_parent()
+	var n: int = 0
+	for part: PackedInt32Array in slices:
+		if part.is_empty():
+			continue
+		var piece := MeshInstance3D.new()
+		piece.name = "%s_stone%d" % [mi.name, n]
+		piece.mesh = _sub_mesh(arrays, part, src.surface_get_material(stone))
+		piece.transform = mi.transform
+		piece.layers = mi.layers
+		piece.cast_shadow = mi.cast_shadow
+		parent.add_child(piece)
+		_apply_materials(piece)
+		_lod0.append(piece)
+		n += 1
+	mi.mesh = rest
+	_lod0.append(mi)
+	# the whole LOD0 follows the script switch: no engine range, so the slices cannot drop out at different distances
+	for m: MeshInstance3D in _lod0:
+		m.visibility_range_begin = 0.0
+		m.visibility_range_end = 0.0
+
+
+## One mesh with the triangles of `tris` (indices into the surface arrays), vertices renumbered; every attribute kept.
+static func _sub_mesh(arrays: Array, tris: PackedInt32Array, material: Material) -> ArrayMesh:
+	var remap: Dictionary = {}
+	var order := PackedInt32Array()
+	var index := PackedInt32Array()
+	for v: int in tris:
+		if not remap.has(v):
+			remap[v] = order.size()
+			order.append(v)
+		index.append(int(remap[v]))
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	var vertex_count: int = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+		var a: Variant = arrays[slot]
+		var width: int = 4 if slot == Mesh.ARRAY_TANGENT else 1
+		if a == null or a.size() != vertex_count * width:
+			continue
+		var dst: Variant = a.duplicate()
+		dst.resize(order.size() * width)
+		for j: int in order.size():
+			for w: int in width:
+				dst[j * width + w] = a[order[j] * width + w]
+		out[slot] = dst
+	out[Mesh.ARRAY_INDEX] = index
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+	m.surface_set_material(0, material)
+	return m
 
 
 ## The kit builds every triangle with its own vertices, so the dome's normals were the flat face normals (the facets

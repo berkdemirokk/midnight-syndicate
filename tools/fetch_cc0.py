@@ -7,6 +7,7 @@ Subcommands (run with: py -3.10 tools/fetch_cc0.py <cmd>):
   fetch         download pinned files to assets_src/textures/cc0/<id>/ (md5 and size checked).
   process       copy into game/assets/textures/cc0/<id>/ as basecolor.jpg, normal.jpg,
                 roughness.jpg (textures) or environment.hdr (HDRIs); checks sizes are the pinned ones.
+                An asset with "post": "remove_cracks" is then cleaned by tools/texture_remove_cracks.py.
   register-all  register every processed asset in ASSET_MANIFEST.json via tools/asset_factory.py.
   all           fetch, process, register-all in that order.
 
@@ -148,6 +149,10 @@ def cmd_process(cfg):
             exp = (want, want // 2) if a["kind"] == "hdri" else (want, want)
             if (w, h) != exp or (w & (w - 1)) or (h & (h - 1)):
                 raise SystemExit("%s/%s: %dx%d, expected %dx%d" % (a["id"], name, w, h, exp[0], exp[1]))
+        if a.get("post") == "remove_cracks":
+            # in place, on the pristine copy just made (numpy and Pillow needed; a failure stops the run on purpose:
+            # the cracked scan must not ship, see tools/texture_remove_cracks.py)
+            subprocess.run([sys.executable, os.path.join(HERE, "texture_remove_cracks.py"), out, out], check=True, cwd=ROOT)
         print("processed %-26s -> %s" % (a["id"], os.path.relpath(out, ROOT)))
 
 
@@ -158,6 +163,8 @@ def cmd_register_all(cfg):
         authors = ", ".join(a["pin"]["authors"]) or "Poly Haven"
         used = a.get("material", "environment light (HDRI)")
         notes = "%s: %s. Pinned in tools/cc0_assets.json." % (used, a["use"])
+        if a.get("post") == "remove_cracks":
+            notes += " Modified: the through-tile crack removed with tools/texture_remove_cracks.py (it printed a line every tile on the road); the thin crack network is kept."
         cmd = [sys.executable, os.path.join(HERE, "asset_factory.py"), "register",
                "--id", a["id"], "--kind", "hdri" if a["kind"] == "hdri" else "texture",
                "--path", rel, "--source", "cc0:polyhaven",

@@ -13,6 +13,8 @@ const RAY_HEIGHT_M: float = 0.45  ## above the line: hits the 0.55 m edge barrie
 const RAY_REACH_M: float = 6.0
 const WORLD_MASK: int = 1
 const FRONT_GAP_M: float = 0.12  ## the wall stands this far in front of a world collider
+const FRONT_GAP_NARROW_M: float = 0.2  ## same, on a road narrower than NARROW_ROAD_M (Yildirim, 9.5 m: its oblique edge barrier came within 0.1 m of the wall at 0.12)
+const NARROW_ROAD_M: float = 11.0
 const MIN_OFFSET_M: float = 1.5
 const THICKNESS_M: float = 0.5
 const BELOW_M: float = 0.6  ## wall bottom below the line height (covers a sloping sidewalk)
@@ -44,14 +46,15 @@ static func build(track: Track) -> StaticBody3D:
 	left_off.resize(n)
 	right_off.resize(n)
 	var space: PhysicsDirectSpaceState3D = track.get_world_3d().direct_space_state
+	var gap: float = FRONT_GAP_NARROW_M if track.width < NARROW_ROAD_M else FRONT_GAP_M
 	for i: int in n:
 		var s: float = float(i) * ds
 		var t: Vector3 = track.get_tangent_at(s)
 		centre[i] = track.get_point_at(s)
 		right[i] = Vector3(-t.z, 0.0, t.x)
 		var span: Vector2 = track.get_kerb_span(s)
-		left_off[i] = _inset(space, centre[i], -right[i], -span.x + KERB_SLACK_M)
-		right_off[i] = _inset(space, centre[i], right[i], span.y + KERB_SLACK_M)
+		left_off[i] = _inset(space, centre[i], -right[i], -span.x + KERB_SLACK_M, gap)
+		right_off[i] = _inset(space, centre[i], right[i], span.y + KERB_SLACK_M, gap)
 	_smooth(left_off)
 	_smooth(right_off)
 	var verts := PackedVector3Array()
@@ -76,14 +79,14 @@ static func build(track: Track) -> StaticBody3D:
 
 ## Wall distance from the line on one side: just outside the kerb line, but always in front of the first world collider a
 ## body-height ray meets (the edge barrier of some roads stands inside the kerb data).
-static func _inset(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, kerb_m: float) -> float:
+static func _inset(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, kerb_m: float, gap_m: float) -> float:
 	var o: float = kerb_m
 	var down: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP, from - Vector3.UP * 3.0, WORLD_MASK))
 	var base: Vector3 = (down["position"] as Vector3) if not down.is_empty() else from  # the line may float above the road
 	var q := PhysicsRayQueryParameters3D.create(base + Vector3.UP * RAY_HEIGHT_M, base + Vector3.UP * RAY_HEIGHT_M + dir * (kerb_m + RAY_REACH_M), WORLD_MASK)
 	var hit: Dictionary = space.intersect_ray(q)
 	if not hit.is_empty():
-		o = minf(o, (hit["position"] as Vector3).distance_to(q.from) - FRONT_GAP_M)
+		o = minf(o, (hit["position"] as Vector3).distance_to(q.from) - gap_m)
 	return maxf(o, MIN_OFFSET_M)
 
 

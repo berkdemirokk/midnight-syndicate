@@ -21,8 +21,10 @@ const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the 
 const D_MASLAK: int = 1
 const D_BOGAZ: int = 2
 const D_POLICE: int = 3  ## every event with "pursuit": true, career and open runs alike (the open ones show OPEN RUN)
-const DISTRICT_COUNT: int = 4
-const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police"]
+const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildirim, Dolapdere, Taksim, Nisantasi): they fell through to Arden Bay (45 rows there)
+const NEIGHBOURHOOD_PLACES: PackedStringArray = ["galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
+const DISTRICT_COUNT: int = 5
+const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
 const THUMB_H: float = 150.0
 const TITLE_PX: int = 56
@@ -300,6 +302,8 @@ static func district_of(id: String) -> int:
 			return D_MASLAK
 		"bogaz":
 			return D_BOGAZ
+	if NEIGHBOURHOOD_PLACES.has(str(ev.get("place", ""))):
+		return D_NEIGHBOURHOODS
 	return D_ARDEN
 
 
@@ -316,7 +320,8 @@ static func chapter_owned(ch: int) -> bool:
 static func thumb_path(id: String) -> String:
 	var ev: Dictionary = EventCatalog.find(id)
 	var scene: String = str(ev.get("track", ""))
-	var track: String = "maslak" if scene.contains("maslak") else ("bogaz" if scene.contains("bogaz") else ("galata" if scene.contains("galata") else "city"))
+	# City-pack events (Barcelona) carry their manifest track id: bcn_eixample_day.jpg and so on.
+	var track: String = str(ev["track_id"]) if ev.has("track_id") else "maslak" if scene.contains("maslak") else ("bogaz" if scene.contains("bogaz") else ("galata" if scene.contains("galata") else ("yildirim" if scene.contains("yildirim") else ("dolapdere" if scene.contains("dolapdere") else ("taksim" if scene.contains("taksim") else ("nisantasi" if scene.contains("nisantasi") else "city"))))))
 	for p: String in ["%s%s_%s.jpg" % [THUMB_DIR, track, str(ev.get("tod", "night"))], "%s%s_night.jpg" % [THUMB_DIR, track], THUMB_DIR + "city_night.jpg"]:
 		if ResourceLoader.exists(p):
 			return p

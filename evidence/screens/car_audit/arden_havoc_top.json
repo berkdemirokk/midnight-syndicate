@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.961,
+  "luma_max": 0.958,
   "luma_min": 0.0,
   "name": "arden_havoc_top",
   "perf": {
@@ -11,23 +11,23 @@
     "draw_calls": 43,
     "draw_calls_min": 43,
     "driver": "vulkan",
-    "fps": 778.543,
-    "frame_ms_avg": 1.284,
-    "frame_ms_p95": 1.306,
-    "frame_ms_p99": 1.36,
+    "fps": 672.782,
+    "frame_ms_avg": 1.486,
+    "frame_ms_p95": 1.516,
+    "frame_ms_p99": 1.636,
     "frames": 60,
     "objects": 43,
     "os": "Windows",
-    "primitives": 162204,
+    "primitives": 141528,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 501.521,
+    "video_mem_mb": 502.135,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/wf_0c8ddaad-b5f-2/evidence/screens/car_audit/arden_havoc_top.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-vehicles/evidence/screens/car_audit/arden_havoc_top.png",
   "preset": "high",
   "scenario": "car_audit"
 }

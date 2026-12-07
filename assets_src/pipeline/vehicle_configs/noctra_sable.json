@@ -3,6 +3,7 @@
   "display_name": "Noctra Sable R",
   "source_title": "Track Day Coupe",
   "copyright": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
+  "source_file": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
   "plate_text": "34 MS 2026",
   "plate_image": "game/assets/vehicles/noctra_sable/noctra_sable_plate_base.png",
   "lods": [
@@ -107,10 +108,7 @@
     "Tread_Car": "M_Tire",
     "Glass_Dark": "M_Glass",
     "Paint_Track_White": "M_Paint",
-    "Paint_Track_Orange": "M_Paint"
-  },
-  "paint_shade": {
-    "Paint_Track_Orange": 0.3
+    "Paint_Track_Orange": "M_Trim"
   },
   "nodes": {
     "Under": "underbody",
@@ -295,5 +293,10 @@
       0.495,
       -2.23
     ]
-  ]
+  ],
+  "deform": {
+    "script": "retopo_body.py",
+    "preset": "tenko",
+    "from": "assets_src/third_party/vinish_cars/track-day-coupe.glb"
+  }
 }

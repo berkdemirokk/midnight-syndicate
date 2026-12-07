@@ -1,0 +1,103 @@
+class_name HudTris
+extends RefCounted
+## Untextured HUD geometry gathered into one triangle array, flushed as ONE canvas command (one draw call).
+## Why: Godot batches rects, but every draw_colored_polygon, draw_circle and wide draw_multiline is a polygon command
+## of its own, one draw each (the HUD spent about 20 draws on them). Triangles keep their order inside the array, so
+## overlapping shapes blend exactly as the separate commands did. Antialiased lines get a 1 px feather like Godot's.
+
+const FEATHER_PX: float = 1.0
+const CIRCLE_SEGMENTS: int = 64  ## a 150 px plate deviates under 0.2 px from a true circle
+
+var points := PackedVector2Array()
+var colors := PackedColorArray()
+var indices := PackedInt32Array()
+var flushes: int = 0  ## draw commands emitted so far: the HUD draw-count test reads it
+
+
+func _vert(p: Vector2, c: Color) -> int:
+	points.append(p)
+	colors.append(c)
+	return points.size() - 1
+
+
+func _tri(a: int, b: int, c: int) -> void:
+	indices.append(a)
+	indices.append(b)
+	indices.append(c)
+
+
+func _quad(a: int, b: int, c: int, d: int) -> void:
+	_tri(a, b, c)
+	_tri(a, c, d)
+
+
+func rect(r: Rect2, col: Color) -> void:
+	convex(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), col)
+
+
+## A convex polygon, as a fan (draw_colored_polygon on a convex shape covers the same pixels).
+func convex(pts: PackedVector2Array, col: Color) -> void:
+	var base: int = points.size()
+	for p: Vector2 in pts:
+		_vert(p, col)
+	for i: int in range(1, pts.size() - 1):
+		_tri(base, base + i, base + i + 1)
+
+
+func circle(centre: Vector2, radius: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i: int in CIRCLE_SEGMENTS:
+		var a: float = TAU * float(i) / float(CIRCLE_SEGMENTS)
+		pts.append(centre + Vector2(cos(a), sin(a)) * radius)
+	convex(pts, col)
+
+
+## An axis-aligned ellipse: a circle with independent x and y radii. Stacked with falling alpha it makes a soft
+## radial pool (a vignette behind the countdown) out of the same one-draw triangle pass.
+func ellipse(centre: Vector2, radii: Vector2, col: Color, segments: int = CIRCLE_SEGMENTS) -> void:
+	var pts := PackedVector2Array()
+	for i: int in segments:
+		var a: float = TAU * float(i) / float(segments)
+		pts.append(centre + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	convex(pts, col)
+
+
+## Same input as CanvasItem.draw_multiline(pts, col, width, antialiased): point pairs, one segment each.
+func multiline(pts: PackedVector2Array, col: Color, width: float, antialiased: bool = true) -> void:
+	var clear: Color = Color(col.r, col.g, col.b, 0.0)
+	var h: float = width * 0.5
+	var f: float = FEATHER_PX
+	for i: int in range(0, pts.size() - 1, 2):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var d: Vector2 = (b - a).normalized()
+		if d == Vector2.ZERO:
+			continue
+		var n: Vector2 = Vector2(-d.y, d.x)
+		var i0: int = _vert(a + n * h, col)
+		var i1: int = _vert(b + n * h, col)
+		var i2: int = _vert(b - n * h, col)
+		var i3: int = _vert(a - n * h, col)
+		_quad(i0, i1, i2, i3)
+		if not antialiased:
+			continue
+		# Feather ring: the core rectangle grown by FEATHER_PX on every side, fading to clear.
+		var o0: int = _vert(a + n * (h + f) - d * f, clear)
+		var o1: int = _vert(b + n * (h + f) + d * f, clear)
+		var o2: int = _vert(b - n * (h + f) + d * f, clear)
+		var o3: int = _vert(a - n * (h + f) - d * f, clear)
+		_quad(o0, o1, i1, i0)
+		_quad(o1, o2, i2, i1)
+		_quad(o2, o3, i3, i2)
+		_quad(o3, o0, i0, i3)
+
+
+## Emits everything gathered so far as one command on ci (call inside ci's _draw), then empties the buffers.
+func flush(ci: CanvasItem) -> void:
+	if indices.is_empty():
+		return
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), indices, points, colors)
+	flushes += 1
+	points = PackedVector2Array()
+	colors = PackedColorArray()
+	indices = PackedInt32Array()

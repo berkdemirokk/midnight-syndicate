@@ -175,7 +175,6 @@
   "wheel_fill_lod2": "M_Tire",
   "decimate": {
     "0": {
-      "body": 0.9,
       "wheel": 0.6,
       "trim": 0.5,
       "interior": 0.5,
@@ -214,6 +213,7 @@
   "source_file": "assets_src/third_party/vinish_cars/gallatin/arden_havoc.glb",
   "deform": {
     "preset": "widebody",
-    "from": "assets_src/third_party/vinish_cars/muscle-coupe.glb"
+    "from": "assets_src/third_party/vinish_cars/muscle-coupe.glb",
+    "smooth_m": 0.1
   }
 }

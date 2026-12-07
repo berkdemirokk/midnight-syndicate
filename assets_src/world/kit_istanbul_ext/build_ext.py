@@ -258,6 +258,142 @@ def awning(name, width, proj, mat_a, mat_b):
     return p.export(name)
 
 
+# -------------------------------------------------------------------------------------- roofscape
+# Real roof geometry for the photo rows: the silhouette against the sky that a painted roof band
+# cannot give. Each piece is a self-contained module placed on the roofline by
+# game/world/street_fronts/street_detail.gd; origin at the base, wall plane y = 0, out toward -Y.
+
+
+def gable(p, mat, x0, x1, y0, y1, z0, rise):
+    """Triangular prism cap (a dormer's or a parapet pier's little roof): two slopes, two gable ends."""
+    ym = (y0 + y1) / 2
+    v = [Vector((x0, y0, z0)), Vector((x1, y0, z0)), Vector((x1, y1, z0)), Vector((x0, y1, z0)),
+         Vector((x0, ym, z0 + rise)), Vector((x1, ym, z0 + rise))]
+    p.add(mat, v, [(0, 1, 5, 4), (3, 4, 5, 2), (0, 4, 3), (1, 2, 5)])
+
+
+def chimney(name, w, d, h, pots):
+    """Brick stack on a stone plinth, corbelled bands, a stone crown and terracotta pots."""
+    p = Part()
+    p.box("M_ext_stone", (w + 0.18, d + 0.18, 0.12), (0, 0, 0.06))
+    p.box("M_ext_roof", (w, d, h * 0.55), (0, 0, 0.12 + h * 0.275))
+    p.box("M_ext_roof", (w * 0.9, d * 0.9, h * 0.45), (0, 0, 0.12 + h * 0.775))
+    for k in (0.42, 0.78):
+        p.box("M_ext_stone", (w + 0.07, d + 0.07, 0.05), (0, 0, 0.12 + h * k))
+    p.box("M_ext_stone", (w + 0.16, d + 0.16, 0.09), (0, 0, h + 0.165))
+    for i in range(pots):
+        x = (i - (pots - 1) / 2) * (w * 0.5)
+        p.cyl("M_ext_trim", 0.085, 0.045, (x, 0, h + 0.21), seg=6)
+        p.cyl("M_ext_roof", 0.07, 0.26, (x, 0, h + 0.21), seg=6)
+    return p.export(name)
+
+
+def dormer(name, w, h, depth, rise):
+    """Gabled dormer on the front slope: cheeks going back into the roof, a recessed window, a tiled cap."""
+    p = Part()
+    for s in (-1, 1):  # cheeks
+        p.box("M_ext_trim", (0.1, depth, h), (s * (w / 2 - 0.05), depth / 2, h / 2))
+    p.box("M_ext_trim", (w, depth, 0.1), (0, depth / 2, 0.05))  # floor
+    p.box("M_ext_glass", (w - 0.26, 0.02, h - 0.38), (0, 0.1, h / 2 + 0.06))  # glass, set back
+    p.box("M_ext_trim", (w, 0.09, 0.09), (0, 0.03, h - 0.045))  # head
+    p.box("M_ext_trim", (w, 0.09, 0.09), (0, 0.03, 0.16))  # sill rail
+    p.box("M_ext_trim", (0.07, 0.07, h - 0.3), (0, 0.03, h / 2 + 0.02))  # mullion
+    p.box("M_ext_trim", (w - 0.2, 0.06, 0.05), (0, 0.03, h * 0.62))  # transom
+    p.box("M_ext_stone", (w + 0.16, 0.2, 0.07), (0, -0.06, 0.1))  # projecting sill
+    gable(p, "M_ext_roof", -w / 2 - 0.12, w / 2 + 0.12, -0.14, depth + 0.1, h, rise)
+    p.box("M_ext_trim", (w + 0.26, 0.05, 0.09), (0, -0.14, h - 0.045))  # eave board
+    return p.export(name)
+
+
+def parapet(name, length):
+    """Flat-roof parapet module: wall, coping, and a pier at one end (the next module continues it)."""
+    p = Part()
+    p.box("M_ext_trim", (length, 0.22, 0.72), (0, 0.11, 0.36))
+    p.box("M_ext_stone", (length, 0.34, 0.09), (0, 0.11, 0.765))
+    p.box("M_ext_stone", (0.16, 0.3, 0.9), (length / 2 - 0.08, 0.11, 0.45))
+    return p.export(name)
+
+
+def eave_bracket(name):
+    """Carved timber corbel under the eave: a wall plate, a rafter tail reaching the eave edge and a brace."""
+    p = Part()
+    p.box("M_ext_timber", (0.2, 0.12, 0.46), (0, 0.06, -0.23))
+    p.box("M_ext_timber", (0.13, 0.8, 0.13), (0, -0.4, -0.065))
+    p.box("M_ext_timber", (0.1, 0.5, 0.1), (0, -0.25, -0.32), (math.radians(40), 0, 0))
+    return p.export(name)
+
+
+def ridge_finial(name):
+    """Terracotta ridge ornament: a tapered drum on a little tile cap."""
+    p = Part()
+    p.box("M_ext_roof", (0.26, 0.26, 0.07), (0, 0, 0.035))
+    p.cyl("M_ext_roof", 0.1, 0.3, (0, 0, 0.07), seg=6)
+    p.cyl("M_ext_trim", 0.055, 0.16, (0, 0, 0.37), seg=6)
+    return p.export(name)
+
+
+def roof_vent(name):
+    """Galvanised roof vent: base flange, stack, rain cap."""
+    p = Part()
+    p.box("M_ext_iron", (0.28, 0.28, 0.05), (0, 0, 0.025))
+    p.cyl("M_ext_pipe", 0.06, 0.42, (0, 0, 0.05), seg=6)
+    p.frustum("M_ext_iron", -0.11, 0.11, -0.11, 0.11, 0.47, -0.07, 0.07, -0.07, 0.07, 0.55)
+    return p.export(name)
+
+
+def roof_tank(name):
+    """Galvanised water tank on four legs with a short ladder."""
+    p = Part()
+    p.frustum("M_ext_pipe", -0.45, 0.45, -0.45, 0.45, 0.5, -0.32, 0.32, -0.32, 0.32, 1.18)
+    p.box("M_ext_pipe", (0.66, 0.66, 0.05), (0, 0, 1.2))
+    p.box("M_ext_pipe", (0.16, 0.16, 0.06), (0, 0, 1.26))
+    for x in (-0.28, 0.28):
+        for y in (-0.28, 0.28):
+            p.box("M_ext_iron", (0.055, 0.055, 0.5), (x, y, 0.25))
+    p.box("M_ext_iron", (0.035, 0.035, 0.75), (0.52, -0.42, 0.85))
+    for k in range(2):
+        p.box("M_ext_iron", (0.28, 0.035, 0.03), (0.38, -0.42, 0.62 + k * 0.24))
+    return p.export(name)
+
+
+def antenna(name):
+    """TV aerial on a flat roof: mast, three cross arms, base plate."""
+    p = Part()
+    p.box("M_ext_iron", (0.5, 0.5, 0.04), (0, 0, 0.02))
+    p.box("M_ext_iron", (0.05, 0.05, 2.2), (0, 0, 1.14))
+    for k in range(3):
+        p.box("M_ext_iron", (0.9 - k * 0.2, 0.03, 0.03), (0, 0, 1.5 + k * 0.28))
+    return p.export(name)
+
+
+def roof_ac(name):
+    """Rooftop air-conditioning condenser on a stand."""
+    p = Part()
+    p.box("M_ext_pipe", (0.82, 0.5, 0.55), (0, 0, 0.36))
+    p.box("M_ext_iron", (0.5, 0.02, 0.38), (0, -0.26, 0.36))
+    for x in (-0.3, 0.3):
+        p.box("M_ext_iron", (0.08, 0.42, 0.08), (x, 0, 0.04))
+    return p.export(name)
+
+
+def podium_bay(name, bay_w):
+    """One bay of a tower podium over the shopfront: two stone pilasters, a dark mezzanine band, an
+    entablature with a projecting cornice. Sits from PODIUM_Y0 up, wall plane y = 0."""
+    p = Part()
+    y0 = 0.0
+    h = 2.3
+    for s in (-1, 1):
+        p.box("M_ext_stone", (0.32, 0.42, h + 0.5), (s * (bay_w / 2 - 0.16), -0.21, y0 + (h + 0.5) / 2))
+        p.box("M_ext_stone", (0.42, 0.52, 0.16), (s * (bay_w / 2 - 0.16), -0.24, y0 + h + 0.58))
+        p.box("M_ext_stone", (0.4, 0.5, 0.14), (s * (bay_w / 2 - 0.16), -0.23, y0 + 0.07))
+    p.box("M_ext_glass", (bay_w - 0.5, 0.02, h - 0.2), (0, 0.06, y0 + h / 2 + 0.1))
+    p.box("M_ext_trim", (bay_w - 0.4, 0.06, 0.05), (0, 0.03, y0 + h * 0.48))
+    p.box("M_ext_stone", (bay_w, 0.58, 0.3), (0, -0.27, y0 + h + 0.78))  # entablature
+    p.box("M_ext_stone", (bay_w, 0.72, 0.11), (0, -0.33, y0 + h + 0.99))  # cornice
+    p.box("M_ext_trim", (bay_w, 0.5, 0.05), (0, -0.22, y0 + h + 0.68))
+    return p.export(name)
+
+
 def main():
     t = 0
     t += cumba("ist_cumba_a", 2.6, 0.95, 2.45, 2)
@@ -267,6 +403,19 @@ def main():
     t += balcony("ist_balcony_b", 3.0, 0.95, True)
     t += cornice("ist_cornice_1m")
     t += downpipe("ist_downpipe_1m")
+    # roofscape (wave 12): the silhouette pieces
+    t += chimney("ist_chimney_a", 0.7, 0.55, 1.35, 2)
+    t += chimney("ist_chimney_b", 0.95, 0.7, 1.6, 3)
+    t += dormer("ist_dormer_a", 1.5, 1.35, 1.1, 0.55)
+    t += dormer("ist_dormer_b", 1.05, 1.2, 0.9, 0.45)
+    t += parapet("ist_parapet_2m", 2.0)
+    t += eave_bracket("ist_eave_bracket")
+    t += ridge_finial("ist_ridge_finial")
+    t += roof_vent("ist_roof_vent")
+    t += roof_tank("ist_roof_tank")
+    t += antenna("ist_antenna")
+    t += roof_ac("ist_roof_ac")
+    t += podium_bay("ist_podium_bay", 3.0)
     print("EXT total tris", t)
 
 

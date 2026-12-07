@@ -4,30 +4,49 @@
     1061
   ],
   "luma_max": 1.0,
-  "luma_min": 0.005,
+  "luma_min": 0.0,
   "name": "city_day_medium",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 311,
-    "draw_calls_min": 303,
+    "draw_calls": 337,
+    "draw_calls_min": 308,
     "driver": "vulkan",
-    "fps": 157.164,
-    "frame_ms_avg": 6.363,
-    "frame_ms_p95": 9.225,
-    "frame_ms_p99": 16.591,
+    "fps": 107.101,
+    "frame_ms_avg": 9.337,
+    "frame_ms_p95": 12.963,
+    "frame_ms_p99": 13.382,
     "frames": 60,
-    "objects": 13696,
+    "objects": 572,
     "os": "Windows",
-    "primitives": 375745,
+    "primitives": 361410,
     "renderer": "mobile",
     "scaling_3d_scale": 0.85,
-    "video_mem_mb": 510.427,
+    "video_mem_mb": 735.234,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "evidence/screens/tod_tracks/city_day_medium.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/pr14/evidence/screens/tod_tracks/city_day_medium.png",
   "preset": "medium",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "medium",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.85,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
   "scenario": "tod_tracks"
 }

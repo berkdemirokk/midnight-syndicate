@@ -6,12 +6,15 @@ extends Node
 ## Run it with APPDATA pointing at an empty folder: the bot resets the profile it opens (user://career_bot_save.json).
 ## Options: --out=<json path> (default <repo>/evidence/playthrough/career_bot.json), --skill=0.97 (autopilot skill),
 ## --events=a,b (only these, in this order, after the shop rule), --max-races=N, --no-tail (ladder only),
-## --resume (keep the profile and continue the --out json: rows, blocked, tries and defences are read back; --max-races counts all rows).
+## --no-cities (skip the city packs, Barcelona), --resume (keep the profile and continue the --out json: rows, blocked, tries and defences are read back; --max-races counts all rows).
 ## Rules: next event = a due district defence, else the first unlocked ladder event not yet passed (a podium, a win
 ## for a boss); the player drives the fastest owned car; before each race the bot buys a clearly faster car when it
 ## can pay for it; it upgrades (cheapest part first) only when no faster car is within its reputation. An event not passed after TRIES_BEFORE_GRIND tries is retried
 ## after GRINDS_PER_TRY replays of the race it can expect the most cash from; after TRIES_MAX tries it is logged as blocked.
-## Drift events get a handbrake pulse on corner entry on top of the AI (the AI driver never drifts by itself).
+## After the ladder the bot plays every open event once (TAIL first), then each in-development city pack through the city contract's own dev path
+## (CityCatalog.dev_override: debug builds only, never a purchase; the city stays unpurchasable and nothing is written to the iap block),
+## and writes a per-event and per-district report ("report" in the json: stuck, teleports, errors, blocked, unreached).
+## Drift events get a closed-loop drift controller on top of the AI (DriftAssist; the AI driver never drifts by itself).
 
 const SAVE: String = "user://career_bot_save.json"
 const RACE: String = "res://race/race_scene.tscn"
@@ -27,23 +30,30 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 	"classic_cup", "hatch_cup", "galata_sprint", "galata_circuit", "galata_night"]
 
 
-## Handbrake techniques for the drift events: [pulse s, max slip deg (with the rotation still to come), max start heading deg, max pulse km/h, rest s,
-## sustain deg (the body slip the throttle holds in a drift), max start yaw rate, min bend curvature (0 = any steering)].
-## Measured with the top-level Ardore Vampa (bosfor_yildirim, every part at level 5, --maxup) on drift_bogaz, one run each: 874, 837, 916, 970, 780, 765
-## points (800 = the 2 star gate); on drift_harbour (gate for 1 star: 250) 598, 626, 410, 454, 333, 363 with 1 to 5 wall resets. The order puts the
-## technique with the fewest resets on both events first. Each try of the same event uses the next one (a replay with the same one repeats the score).
+## Drift controller settings for the drift events (DriftAssist): [slip target deg, lateral acceleration of the corner ahead that starts a drift m/s^2, outside rail
+## distance that ends it m, corner look-ahead s, exit look-ahead s]. Each try of the same event uses the next one (a replay with the same
+## one repeats the score). B36: the old open-loop handbrake pulse (one on any steer > 0.1) spun into the rail under physics-order changes.
+## Technique 0, 2026-12-03 (fx/drift-ctl, Windows desktop CPU headless, skill 0.97, one run each): stock Kestrel Revenant / maxed Ardore Vampa
+## drift_harbour 870 / 922, drift_bogaz 1526 / 1429, taksim_drift 331 / 332, yildirim_okul_drift 311 / 240, stuck 0 in all eight; the
+## drift_harbour probe (0/300/1000/3000 bodies x skills 0.96/0.97/0.98) 909-998, stuck 0. The other rows are variants, not probed as fully.
 const DRIFT_TECHNIQUES: Array = [
-	[0.5, 30.0, 30.0, 999.0, 0.9, 26.0, 99.0, 0.0],
-	[0.7, 35.0, 45.0, 999.0, 0.9, 28.0, 99.0, 0.0],
-	[0.7, 40.0, 30.0, 999.0, 0.9, 28.0, 99.0, 0.0],
-	[1.2, 50.0, 60.0, 999.0, 1.2, 28.0, 99.0, 0.0],
-	[1.0, 45.0, 45.0, 999.0, 0.9, 30.0, 99.0, 0.0],
-	[0.7, 40.0, 30.0, 999.0, 0.9, 24.0, 99.0, 0.0],
+	[26.0, 5.0, 2.5, 0.5, 0.6],
+	[26.0, 5.0, 2.5, 0.7, 0.8],
+	[24.0, 5.0, 2.5, 0.5, 0.8],
+	[28.0, 5.0, 2.5, 0.5, 0.6],
+	[22.0, 4.0, 3.0, 0.5, 0.6],
+	[30.0, 5.0, 2.5, 0.5, 0.8],
 ]
 
 
 ## AIDriver settings of the bot's own car (a human does not drive the lane-error slowdown the rivals have).
-const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8}
+## Racecraft of a human, not of the rivals' safe pass rule: the rivals pull out only on near-straights (shift_stop_curvature 0.008,
+## radius 125 m), freeze lane changes while braking into a bend, and a follower held to the speed of the car ahead never counts
+## that car as slower. On the twisty Montjuic park loop and the 9 m Nisantasi street the bot therefore sat behind the third car all race
+## (TRACE runs 2026-12-02: held behind it most laps, pass_ok false on nearly every bend), 4th whatever car it drove (q85: four
+## cars, 166.3-166.8 s, rivals at 0.85 instead of 0.92-0.94 made it 182.3 s, still 4th). With these three settings and the same
+## rivals: Montjuic 2nd in 159.0 s (maxed Ardore Vampa) and 3rd in 163.8 s (stock Revenant), Nisantasi reverse 3rd in 92.5 s.
+const PLAYER_AI: Dictionary = {"lane_slack_lag_s": 0.8, "pass_held": 1.0, "shift_stop_curvature": 0.05, "corner_hold_curvature": 1.0}
 
 
 ## A driver brakes at the same point every lap (no brake noise) and takes a fast bend nearer the car's limit than the rivals' safety margin
@@ -71,49 +81,140 @@ class ErrLogger extends Logger:
 			last = "%s:%d in %s: %s %s" % [file, line, function, code, rationale]
 
 
-## Handbrake pulse into corners for drift events; a child of the player after the AIDriver, so it runs after it.
+## Closed-loop drift controller for drift events (B36); a child of the player after the AIDriver, so it runs after it and drives
+## the car's input only while a drift runs (the AI drives the rest). The yaw rate the path needs is the track curvature read ahead
+## times the speed. A drift starts only on a real corner: the mean curvature over a window ahead asks for at least a_on of lateral
+## acceleration and two thirds of the window bends that way (not a single steer spike, not an S), the nose is not already turned
+## into it, and both rails are far enough. A short handbrake entry builds the slip; then a cascade holds it: the yaw rate wanted is
+## the path's rate plus a rate that builds or sheds the slip toward the corner's target, the wheel follows the velocity (counter-steer by the slip, led by its rate) plus the path's
+## steer plus a PD on the yaw-rate error, and the throttle holds the slip with a slip-rate damping term. The drift ends when the
+## curvature exit_lead_s ahead falls (before the corner exit), or at once when the slip or heading runs away or a rail comes close;
+## the exit runs the same loop with a zero slip target, so the car returns to grip at the path's rate instead of swinging back.
+## The open-loop handbrake pulse it replaces (a pulse on any steer > 0.1) spun into the rail under physics-order changes (B36).
 class DriftAssist extends Node:
-	const PULSE_LEAD_S: float = 0.25  ## s of yaw rate added to the slip angle when the pulse ends
-	const SUSTAIN_GAIN: float = 0.05  ## throttle per deg of body slip under the target
-	const CORNER_LOOK_M: float = 15.0  ## m ahead of the car where the bend is read
-	var hold_s: float = 0.7  ## length of a pulse
-	var max_angle_deg: float = 35.0  ## slip angle (plus the rotation still to come, PULSE_LEAD_S) beyond which the pulse ends (held 0.7 s with no limit a hypercar spun to 50 deg into the wall)
-	var start_heading_deg: float = 25.0  ## no pulse while the nose is further than this off the line (the second pulse of a spin made it worse)
-	var max_pulse_kmh: float = 999.0  ## no pulse faster than this
-	var rest_s: float = 1.6  ## time from the start of a pulse to the next possible one
-	var sustain_deg: float = 0.0  ## 0 = off; body slip the throttle controller holds while drifting
-	var max_start_yaw: float = 99.0  ## rad/s: no pulse while the car already turns faster (a second pulse in a rotation spun the car through 90 deg)
-	var corner_k: float = 0.0  ## 1/m, 0 = off (a pulse on any steering input). A pulse starts only for a bend at least this tight, steered into it: on a straight the old trigger (steer > 0.1) fired the pulse on every small correction and the car wobbled +-30 deg
+	enum { IDLE, ENTRY, HOLD, EXIT }
+	const WINDOW_M: float = 24.0  ## m of track ahead of the look-ahead point a corner must fill
+	const STEP_M: float = 3.0
+	const KP: float = 0.8  ## wheel rad per rad/s of yaw-rate error
+	const KD: float = 0.03  ## wheel rad per rad/s^2
+	const KB: float = 0.06  ## rad/s of extra yaw rate per deg of slip under the target
+	const KS: float = 0.03  ## throttle per deg of slip under the target
+	const KSD: float = 0.01  ## throttle per deg/s of slip growth
+	const STEER_LEAD_S: float = 0.15  ## s of slip rate added to the counter-steer: the wheel lags the input by about this much
+	const ENTRY_SHARE: float = 0.5  ## the handbrake entry ends at this share of the slip target (or of its extra yaw rate)
+	const HEADING_LEAD_S: float = 0.2  ## s of yaw rate added to the heading the danger check reads
+	const ENTRY_MAX_S: float = 0.6
+	const EXIT_MAX_S: float = 2.0
+	const REST_S: float = 0.8  ## s after an exit before the next entry
+	const MIN_KMH: float = 65.0
+	const IN_CLEAR_M: float = 3.5  ## m from the centre to the inside rail a drift needs to start (the rear swings toward it)
+	const RAY_M: float = 15.0
+	const RAY_MASK: int = 41  ## world 1 + props 8 + track guard wall 32: no vehicles
+	var slip_target_deg: float = 26.0  ## body slip held in a corner (lower near the outside rail)
+	var a_on: float = 5.0  ## m/s^2: lateral acceleration (curvature x speed^2) over the window ahead that starts a drift
+	var rail_m: float = 2.5  ## m to the outside rail at which the drift ends (and a time-to-rail of rail_m / 2.5 s)
+	var look_s: float = 0.5  ## s of travel to the point where the corner is read
+	var exit_lead_s: float = 0.6  ## s of travel ahead where a falling curvature ends the drift
 	var car: ArcadeCar
 	var ai: AIDriver
-	var _hold: float = 0.0
-	var _rest: float = 0.0
+	var state: int = IDLE
+	var _t: float = 0.0
+	var _dir: float = 0.0  ## +1 right-hand corner, -1 left
+	var _e_prev: float = 0.0
+	var _slip_prev: float = 0.0
 
 	func _physics_process(delta: float) -> void:
-		if car == null:
+		if car == null or ai == null or ai._track == null:
 			return
-		_rest -= delta
-		var k: float = ai._track.get_curvature(ai._last_s + CORNER_LOOK_M) if ai != null and corner_k > 0.0 else 0.0
-		var heading_ok: bool = ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg
-		# Sustain: the AI lifts the throttle and brakes in any slide (slide rule: full brake at 17 deg), which ends the drift (and its
-		# score) at once, and a brake in a 40 deg slide of the upgraded hypercar spun it to 90 deg into the wall. While the car drifts in
-		# a bend and still faces roughly along the line, a throttle controller holds the body slip at sustain_deg: no brake, throttle up
-		# when under the target, off when over it (the AI's counter-steer stays).
-		if sustain_deg > 0.0 and _hold <= 0.0 and car.is_drifting and (corner_k <= 0.0 or absf(k) >= corner_k * 0.5) 				and (ai == null or absf(ai._heading_signed_deg(ai._last_s)) < start_heading_deg + 20.0):
-			car.input.brake = 0.0
-			car.input.throttle = clampf(0.5 + (sustain_deg - absf(car.drift_angle_deg)) * SUSTAIN_GAIN, 0.0, 1.0)
-		if _hold > 0.0:
-			_hold -= delta
-			if absf(car.drift_angle_deg) + rad_to_deg(absf(car.angular_velocity.y)) * PULSE_LEAD_S > max_angle_deg:
-				_hold = 0.0
-				return
-			car.input.handbrake = true
-			car.input.throttle = 1.0
-			var dir: float = signf(k) if corner_k > 0.0 else signf(car.input.steer)
-			car.input.steer = dir * maxf(absf(car.input.steer), 0.6)
-		elif _rest <= 0.0 and car.speed_kmh > 65.0 and car.speed_kmh < max_pulse_kmh and absf(car.angular_velocity.y) < max_start_yaw and heading_ok 				and ((corner_k > 0.0 and absf(k) >= corner_k) or (corner_k <= 0.0 and absf(car.input.steer) > 0.1)):
-			_hold = hold_s
-			_rest = rest_s
+		var tr: Track = ai._track
+		var s: float = ai._last_s
+		var v: float = maxf(car.forward_speed, 0.0)
+		var k_on: float = a_on / maxf(v * v, 100.0)  # 1/m: the corner curvature that asks for a_on at this speed
+		var la: float = clampf(v * look_s, 8.0, 40.0)
+		var ks: PackedFloat32Array = []
+		var k_mean: float = 0.0
+		for i: int in int(WINDOW_M / STEP_M) + 1:
+			ks.append(tr.get_curvature(s + la + i * STEP_M))
+			k_mean += ks[i]
+		k_mean /= ks.size()
+		var bent: int = 0  # window samples bent the corner's way by at least 0.4 k_on
+		for ki: float in ks:
+			if signf(ki) == signf(k_mean) and absf(ki) >= k_on * 0.4:
+				bent += 1
+		var slip: float = car.drift_angle_deg
+		var r: float = -car.angular_velocity.y  # right-positive, as the curvature
+		var heading: float = ai._heading_signed_deg(s)  # + = nose left of the line
+		_t += delta
+		match state:
+			IDLE:
+				_dir = signf(k_mean)
+				if _t >= REST_S and car.speed_kmh > MIN_KMH and bent * 3 >= ks.size() * 2 and absf(k_mean) >= k_on and absf(heading) < 20.0 and -_dir * heading < 8.0 \
+						and absf(slip) < 12.0 and absf(r) < absf(k_mean) * v * 1.5 + 0.1 and _wall_gap(-_dir) > rail_m * 1.6 and _wall_gap(_dir) > IN_CLEAR_M:
+					_go(ENTRY)
+			ENTRY:
+				var need: float = absf(k_mean) * v
+				car.input.handbrake = true
+				car.input.throttle = 1.0
+				car.input.brake = 0.0
+				car.input.steer = _dir * maxf(_dir * car.input.steer, 0.6)
+				if _dir * slip >= slip_target_deg * ENTRY_SHARE or _dir * r >= need + KB * slip_target_deg * ENTRY_SHARE or _t >= ENTRY_MAX_S:
+					_e_prev = 0.0
+					_go(HOLD)
+				if _danger(slip, heading, r):
+					_go(EXIT)
+			HOLD:
+				var gap: float = _wall_gap(-_dir)
+				_regulate(slip_target_deg * clampf((gap - rail_m) / (rail_m * 2.0), 0.3, 1.0), k_mean, slip, r, v, 0.8, delta)
+				var k_exit: float = tr.get_curvature(s + maxf(v * exit_lead_s, 8.0))
+				if _dir * k_exit < k_on * 0.5 or _danger(slip, heading, r) or (_t > 0.5 and not car.is_drifting):
+					_go(EXIT)
+			EXIT:
+				# The same loop with a zero slip target brings the car back to grip at the path's yaw rate: released at once, the slide
+				# swung back the other way and the AI's slide brake (full at 17 deg) then spun it into the rail (B36).
+				_regulate(0.0, k_mean if signf(k_mean) == _dir else 0.0, slip, r, v, 0.5, delta)
+				if (absf(slip) < 6.0 and absf(r - k_mean * v) < 0.3) or _t >= EXIT_MAX_S:
+					_go(IDLE)
+		_slip_prev = slip
+
+	## One step of the slip-angle and yaw-rate loop (see the class comment). No brake, no handbrake.
+	func _regulate(target: float, k: float, slip: float, r: float, v: float, base_thr: float, delta: float) -> void:
+		var want: float = k * v + _dir * KB * (target - _dir * slip)
+		var e: float = _dir * (want - r)  # > 0: the car turns too slowly toward the corner
+		var de: float = (e - _e_prev) / maxf(delta, 0.001)
+		_e_prev = e
+		var slip_rate: float = (slip - _slip_prev) / maxf(delta, 0.001)
+		var spec: CarSpec = car.spec
+		var lock: float = deg_to_rad(lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, pow(clampf(v / (spec.top_speed_kmh / 3.6), 0.0, 1.0), spec.steer_speed_exponent)))
+		var wheel: float = atan(spec.wheelbase * k) - deg_to_rad(slip + slip_rate * STEER_LEAD_S) + _dir * (KP * e + KD * de)
+		car.input.steer = clampf(wheel / maxf(lock, 0.01), -1.0, 1.0)
+		car.input.throttle = clampf(base_thr + KS * (target - _dir * slip) - KSD * _dir * slip_rate, 0.3, 1.0)
+		car.input.brake = 0.0
+		car.input.handbrake = false
+
+	func _go(st: int) -> void:
+		state = st
+		_t = 0.0
+
+	## m from the car's centre to the guard rail or wall on one side of the line (+1 = right of the race direction), by a ray at
+	## body height: the rails stand on the kerb data or wherever a barrier sits inside it (taksim_drift: a drift started 1.9 m from
+	## the inside rail by the road span hit it), so the road span alone is not the rail.
+	func _wall_gap(side: float) -> float:
+		var tg: Vector3 = ai._track.get_tangent_at(ai._last_s)
+		var from: Vector3 = car.global_position + Vector3.UP * 0.3
+		var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(-tg.z, 0.0, tg.x).normalized() * (side * RAY_M), RAY_MASK)
+		q.exclude = [car.get_rid()]
+		var hit: Dictionary = car.get_world_3d().direct_space_state.intersect_ray(q)
+		return from.distance_to(hit["position"]) if hit.has("position") else RAY_M
+
+	## The drift must end now: past the slip or heading (read HEADING_LEAD_S ahead) the loop can hold, slipping the wrong way, the outside rail close (by distance,
+	## or by time at the speed the car moves toward it), or the inside rail within reach of the body swung out at this slip.
+	func _danger(slip: float, heading: float, r: float) -> bool:
+		var tg: Vector3 = ai._track.get_tangent_at(ai._last_s)
+		var v_out: float = -_dir * car.linear_velocity.dot(Vector3(-tg.z, 0.0, tg.x))  # m/s toward the outside rail
+		var gap: float = _wall_gap(-_dir)
+		var swing: float = 1.2 + 2.3 * sin(deg_to_rad(absf(slip)))  # m of body beside the centre: half the width plus the rear swung out
+		return _dir * slip > 42.0 or _dir * slip < -6.0 or absf(heading - rad_to_deg(r) * HEADING_LEAD_S) > 45.0 or gap < rail_m or _wall_gap(_dir) < swing + 0.5 + maxf(-v_out, 0.0) * 0.3 \
+			or (v_out > 0.5 and gap / v_out < rail_m / 2.5)
 
 
 var _err := ErrLogger.new()
@@ -123,6 +224,8 @@ var _blocked: Array[String] = []
 var _skill: float = 0.97
 var _defences: int = 0
 var _telemetry: bool = false  ## --telemetry: per-frame state for the 5 s before each stuck reset, in row["telemetry"]
+var _cities_on: bool = false  ## the city packs are part of this run (default on for a full run)
+var _max_races: int = 0
 var _fixed_car: String = ""  ## --car=<id>: that car drives every race (comparable counts), shop off
 
 
@@ -145,6 +248,7 @@ func _run() -> void:
 	_skill = float(_arg("--skill=", "0.97"))
 	var out_path: String = _arg("--out=", ProjectSettings.globalize_path("res://").path_join("../evidence/playthrough/career_bot.json"))
 	var max_races: int = int(_arg("--max-races=", "400"))
+	_max_races = max_races
 	var only: PackedStringArray = _arg("--events=", "").split(",", false)
 	GameState.open_profile(SAVE)
 	if "--resume" in OS.get_cmdline_user_args():  # continue the run of the same out json and APPDATA save (one tool call cannot hold a whole career)
@@ -183,6 +287,9 @@ func _run() -> void:
 			_tries[id] = int(_tries.get(id, 0)) + 1  # a repeated listed event cycles the drift techniques like the ladder tries do
 			_rows.append(await _race(id, "listed"))
 	else:
+		_cities_on = "--no-cities" not in OS.get_cmdline_user_args() and "--no-tail" not in OS.get_cmdline_user_args()
+		if _cities_on and not CityCatalog.dev_unlocked():
+			CityCatalog.dev_override = true  # the contract's test switch for in_development cities; no purchase is granted
 		while _rows.size() < max_races:
 			var pick: Array = _next_event()
 			if pick.is_empty():
@@ -190,28 +297,64 @@ func _run() -> void:
 			_shop()
 			_rows.append(await _race(str(pick[0]), str(pick[1])))
 			_write(out_path)
-		if "--no-tail" not in OS.get_cmdline_user_args():
-			for id: String in TAIL:
-				_shop()
-				_rows.append(await _race(id, "open"))
-				_write(out_path)
 	_write(out_path)
+	var cov: Dictionary = coverage()
 	print("CAREER_BOT races=%d blocked=%s districts=%s defences=%d cash=%d rep=%d level=%d errors=%d" % [_rows.size(), str(_blocked),
 		str(GameState.owned_districts()), _defences, GameState.get_cash(), GameState.get_rep(), GameState.get_level(), _err.count])
+	print("CAREER_BOT_COVERAGE events %d/%d played, unreached=%s" % [int(cov["covered"]), int(cov["total"]), str(cov["unreached"])])
 	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 else 1)
 
 
 ## True when the event's result opens what comes after it: a win for a boss, a podium (2 stars) otherwise.
+## A city pack event follows its own ladder (the next raceable event of the city); a side district's qualifier needs the podium its boss asks for.
 static func passed(id: String) -> bool:
 	if EventCatalog.is_boss(id):
 		return int(GameState.career_record(id).get("best_position", 0)) == 1
+	if CityCatalog.is_city_event(id):
+		var ladder: Array[String] = CityCatalog.raceable_event_ids(CityCatalog.city_of_event(id))
+		var i: int = ladder.find(id)
+		return GameState.event_stars(id) >= (2 if i >= 0 and i + 1 < ladder.size() else 1)
+	if EventCatalog.is_open(id) and not _is_side_qualifier(id):
+		return GameState.event_stars(id) >= 1  # open rows gate nothing (events.gd): next_id() names the following ladder event, which never waits on them
+	if _is_side_qualifier(id):
+		return GameState.event_stars(id) >= (1 if bool(GameState.profile.get("legacy_unlocks", false)) else 2)
 	var next: String = EventCatalog.next_id(id)
 	if next == "" or not EventCatalog.unlock_gate(next).is_empty():
 		return GameState.event_stars(id) >= 1  # nothing waits on this result: a finish is enough
 	return GameState.event_stars(id) >= 2
 
 
-## [event id, reason] or [] when the ladder is done (or everything left is blocked).
+## True for a race the boss of a side district asks a podium in (DistrictCatalog "qualifiers").
+static func _is_side_qualifier(id: String) -> bool:
+	for d: int in range(DistrictCatalog.MAIN_DISTRICTS + 1, DistrictCatalog.count() + 1):
+		if DistrictCatalog.find(d).has("qualifiers") and (DistrictCatalog.find(d)["qualifiers"] as Array).has(id):
+			return true
+	return false
+
+
+## The tries, grind and block rule of one event: [id, why] to race it now, a grind race for cash first, or [] when it is blocked.
+func _attempt(id: String, why: String) -> Array:
+	var n: int = int(_tries.get(id, 0))
+	if n >= TRIES_MAX:
+		if not _blocked.has(id):
+			_blocked.append(id)
+		return []
+	var g: int = int(_tries.get("grind:" + id, 0))
+	if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
+		_tries["grind:" + id] = g + 1
+		return [_best_paying(), "cash for " + id]
+	_tries[id] = n + 1
+	return [id, why]
+
+
+func _played(id: String) -> bool:
+	for r: Dictionary in _rows:
+		if str(r.get("event", "")) == id:
+			return true
+	return false
+
+
+## [event id, reason] or [] when everything is done (or what is left is blocked or behind a blocked event, or the open and city events are off).
 func _next_event() -> Array:
 	for d: int in range(1, DistrictCatalog.count() + 1):
 		if GameState.owns_district(d) and DistrictCatalog.under_attack(d):
@@ -223,18 +366,45 @@ func _next_event() -> Array:
 		if not GameState.is_event_unlocked(id):
 			if GameState.boss_rep_missing(id) > 0:
 				return [_best_paying(), "rep for " + id]
+			if DistrictCatalog.qualifiers_missing(id) > 0:  # a side district's boss: the podium in its qualifiers first (open races off the ladder)
+				for q: String in DistrictCatalog.qualifiers(DistrictCatalog.of_boss(id)):
+					if not passed(q) and not _blocked.has(q) and GameState.is_event_unlocked(q):
+						var qp: Array = _attempt(q, "ladder")
+						if not qp.is_empty():
+							return qp
 			continue  # behind a blocked event
-		var n: int = int(_tries.get(id, 0))
-		if n >= TRIES_MAX:
-			_blocked.append(id)
-			continue
-		var g: int = int(_tries.get("grind:" + id, 0))
-		if n >= TRIES_BEFORE_GRIND and g < (n - TRIES_BEFORE_GRIND + 1) * GRINDS_PER_TRY:
-			_tries["grind:" + id] = g + 1
-			return [_best_paying(), "cash for " + id]
-		_tries[id] = n + 1
-		return [id, "ladder"]
+		var pick: Array = _attempt(id, "ladder")
+		if not pick.is_empty():
+			return pick
+	if "--no-tail" in OS.get_cmdline_user_args():
+		return []
+	for id: String in _open_events():  # every open event once: the showcase, the cups, the Galata and the district starters
+		if not _played(id):
+			return [id, "open"]
+	if _cities_on:
+		for cid: String in CityCatalog.ids():
+			if cid == CityCatalog.default_city() or not CityCatalog.is_playable(cid):
+				continue
+			for id: String in CityCatalog.raceable_event_ids(cid):
+				if passed(id) or _blocked.has(id) or not GameState.is_event_unlocked(id):
+					continue
+				var cp: Array = _attempt(id, "city")
+				if not cp.is_empty():
+					return cp
 	return []
+
+
+## The open events, the TAIL order first (as the earlier bot runs played them), then the rest in catalog order.
+func _open_events() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in TAIL:
+		if EventCatalog.is_open(id):
+			out.append(id)
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if EventCatalog.is_open(id) and not out.has(id):
+			out.append(id)
+	return out
 
 
 ## The race to replay for cash or reputation: the unlocked race the bot can expect the most cash from, going by its
@@ -255,6 +425,30 @@ func _best_paying() -> String:
 			best_cash = cash
 			best = id
 	return best
+
+
+## The technique number n (0 = the first try of an event) as the --drift= value list.
+static func technique_args(n: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for v: Variant in DRIFT_TECHNIQUES[n % DRIFT_TECHNIQUES.size()]:
+		out.append(str(v))
+	return out
+
+
+## Adds the handbrake assist to the scene's autopilot player; dp is the value list of DRIFT_TECHNIQUES (see there).
+static func attach_drift_assist(scene: RaceScene, dp: PackedStringArray) -> DriftAssist:
+	var da := DriftAssist.new()
+	da.car = scene.player
+	da.ai = scene.player_ai
+	da.slip_target_deg = float(dp[0])
+	da.a_on = float(dp[1])
+	da.rail_m = float(dp[2])
+	da.look_s = float(dp[3])
+	da.exit_lead_s = float(dp[4])
+	scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
+	da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
+	scene.player.add_child(da)
+	return da
 
 
 static func _top(id: String) -> float:
@@ -305,7 +499,7 @@ func _race(id: String, why: String) -> Dictionary:
 		row["error"] = "no config"
 		return row
 	cfg.autopilot = true
-	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" else 0.0), 1.0)  # each failed try of an event is practice
+	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" or why == "city" else 0.0), 1.0)  # each failed try of an event is practice
 	var err0: int = _err.count
 	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -319,27 +513,13 @@ func _race(id: String, why: String) -> Dictionary:
 		scene.queue_free()
 		return row
 	if cfg.mode == RaceConfig.MODE_DRIFT:
-		var da := DriftAssist.new()
-		da.car = scene.player
-		da.ai = scene.player_ai
-		# --drift=hold s,max slip deg,max start heading deg,max pulse km/h,rest s,sustain deg overrides the technique; by default each
+		# --drift=slip target deg,corner m/s^2,rail m,look s,exit look s overrides the technique; by default each
 		# try of the same event uses the next technique of DRIFT_TECHNIQUES (a replay with the same one repeats the same score).
 		var dp: PackedStringArray = _arg("--drift=", "").split(",", false)
-		if dp.size() < 8:
-			var tech: Array = DRIFT_TECHNIQUES[maxi(int(_tries.get(id, 1)) - 1, 0) % DRIFT_TECHNIQUES.size()]
-			dp = PackedStringArray([str(tech[0]), str(tech[1]), str(tech[2]), str(tech[3]), str(tech[4]), str(tech[5]), str(tech[6]), str(tech[7])])
-		da.hold_s = float(dp[0])
-		da.max_angle_deg = float(dp[1])
-		da.start_heading_deg = float(dp[2])
-		da.max_pulse_kmh = float(dp[3])
-		da.rest_s = float(dp[4])
-		da.sustain_deg = float(dp[5])
-		da.max_start_yaw = float(dp[6]) if dp.size() > 6 else 99.0
-		da.corner_k = float(dp[7]) if dp.size() > 7 else 0.0
+		if dp.size() < 5:
+			dp = technique_args(maxi(int(_tries.get(id, 1)) - 1, 0))
+		attach_drift_assist(scene, dp)
 		row["drift_technique"] = ",".join(dp)
-		scene.player_ai.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY - 1
-		da.process_physics_priority = AIDriver.AI_PHYSICS_PRIORITY  # after the AI wrote the input, before the car reads it
-		scene.player.add_child(da)
 	row["field"] = scene.cars.size()
 	var roster: Array = []  ## [spec name, top km/h, AI skill, rubber band max] per car, the player last: who is in the field
 	for car: ArcadeCar in scene.cars:
@@ -347,7 +527,7 @@ func _race(id: String, why: String) -> Dictionary:
 		roster.append([car.spec.display_name, roundi(car.spec.top_speed_kmh), snappedf(rd0.skill, 0.001) if rd0 != null else 0.0, snappedf(rd0.rubber_band_max, 0.001) if rd0 != null else 0.0])
 	row["roster"] = roster
 	_apply_ai_overrides(scene)
-	var style_i: int = int(_tries.get(id, 1)) - 1 if why == "ladder" else 0
+	var style_i: int = int(_tries.get(id, 1)) - 1 if why == "ladder" or why == "city" else 0
 	row["skill"] = cfg.autopilot_skill  # evidence: what this try actually used
 	row["style"] = style_i % PLAYER_STYLES.size()
 	_apply_player_ai(scene, style_i)
@@ -401,6 +581,10 @@ func _race(id: String, why: String) -> Dictionary:
 					var kk: float = scene.track.get_curvature(ai._last_s + 15.0)
 					var side: String = "straight" if absf(kk) < 0.002 else ("inside" if (ai._lat_me - ai._lane_cmd) * kk > 0.0 else "outside")
 					probe_side[side] = int(probe_side.get(side, 0)) + 1
+			if car == scene.player and ai != null and frames % 60 == 0 and "--trace" in OS.get_cmdline_user_args():  # diagnosis: why the player is where it is, once a second
+				print("TRACE t=%.0f s=%.0f pos=%d kmh=%.0f want=%.0f held=%s pass_ok=%s side=%d zone_curv=%.4f lat=%.1f near=%d width=%.1f" % [scene.race.race_time, ai._last_s,
+					scene.race.get_position(car), car.speed_kmh, scene.track.get_target_speed(ai._last_s) * 3.6 * ai.skill,
+					str(ai._held), str(ai._pass_ok), ai._pass_side, ai._zone_curv, ai._lat_me, ai._near_n, scene.track.width])
 			if _telemetry and ai != null:
 				_tele_push(tele, car, ai, scene.track, scene)
 				_impact_probe(impacts, prev_kmh, car, ai, scene, tele)
@@ -635,6 +819,108 @@ func _apply_player_ai(scene: RaceScene, failed_tries: int = 0) -> void:
 		scene.player_ai.set(k, float(vals[k]))
 
 
+## Every raceable event of every city (Istanbul and the city packs), once each; test_progression_gates uses it.
+static func all_event_ids() -> Array[String]:
+	var out: Array[String] = []
+	for c: String in CityCatalog.ids():
+		for id: String in CityCatalog.raceable_event_ids(c):
+			if not out.has(id):
+				out.append(id)
+	return out
+
+
+func _universe() -> Array[String]:
+	var out: Array[String] = []
+	for i: int in EventCatalog.count():
+		if not out.has(EventCatalog.id_at(i)):  # (the catalog lists wharf_championship twice)
+			out.append(EventCatalog.id_at(i))
+	if _cities_on:
+		for cid: String in CityCatalog.ids():
+			if cid != CityCatalog.default_city() and CityCatalog.is_playable(cid):
+				out.append_array(CityCatalog.raceable_event_ids(cid))
+	return out
+
+
+## The report group of an event: its Istanbul district (1-9, "d6" = Yildirim), a city pack ("city:barcelona"), else "other" (modes, pursuit, cups).
+static func district_label(id: String) -> String:
+	if CityCatalog.is_city_event(id):
+		return "city:" + CityCatalog.city_of_event(id)
+	var d: int = DistrictCatalog.of_event(id)
+	return ("d%d" % d) if d > 0 else "other"
+
+
+## {"total", "covered", "unreached": [ids never raced], "played_once": share}: an event is covered once it has one race row.
+func coverage() -> Dictionary:
+	var uni: Array[String] = _universe()
+	var unreached: Array[String] = []
+	for id: String in uni:
+		if not _played(id):
+			unreached.append(id)
+	return {"total": uni.size(), "covered": uni.size() - unreached.size(), "unreached": unreached}
+
+
+## Per event and per group: races, best finish, stuck recoveries, teleports (the 6 m metric), script errors, blocked and unreached.
+func _report() -> Dictionary:
+	var events: Dictionary = {}
+	for id: String in _universe():
+		events[id] = {"district": district_label(id), "races": 0, "finished": 0, "best_position": 0, "best_stars": 0, "stuck": 0, "teleports": 0,
+			"errors": 0, "busted": 0, "not_finished": 0, "passed": false, "blocked": _blocked.has(id), "status": "unreached"}
+	for r: Dictionary in _rows:
+		var id: String = str(r.get("event", ""))
+		if not events.has(id):
+			events[id] = {"district": district_label(id), "races": 0, "finished": 0, "best_position": 0, "best_stars": 0, "stuck": 0, "teleports": 0,
+				"errors": 0, "busted": 0, "not_finished": 0, "passed": false, "blocked": _blocked.has(id), "status": "unreached"}
+		var e: Dictionary = events[id]
+		e["races"] = int(e["races"]) + 1
+		e["finished"] = int(e["finished"]) + (1 if bool(r.get("finished", false)) else 0)
+		e["busted"] = int(e["busted"]) + (1 if bool(r.get("busted", false)) else 0)
+		e["not_finished"] = int(e["not_finished"]) + (0 if bool(r.get("finished", false)) or bool(r.get("busted", false)) else 1)
+		e["stuck"] = int(e["stuck"]) + int(r.get("stuck", 0))
+		e["teleports"] = int(e["teleports"]) + int(r.get("teleports", 0))
+		e["errors"] = int(e["errors"]) + int(r.get("script_errors", 0)) + (1 if r.has("error") else 0)
+		var pos: int = int(r.get("position", 0))
+		if pos > 0 and (int(e["best_position"]) == 0 or pos < int(e["best_position"])):
+			e["best_position"] = pos
+		e["best_stars"] = maxi(int(e["best_stars"]), int(r.get("stars", 0)))
+	var groups: Dictionary = {}
+	for id: String in events:
+		var e: Dictionary = events[id]
+		e["passed"] = passed(id)
+		e["status"] = "blocked" if bool(e["blocked"]) else ("played" if int(e["races"]) > 0 else "unreached")
+		var lab: String = str(e["district"])
+		if not groups.has(lab):
+			groups[lab] = {"events": 0, "covered": 0, "races": 0, "stuck": 0, "teleports": 0, "errors": 0, "blocked": [], "unreached": [], "stuck_events": [], "teleport_events": [], "error_events": []}
+		var g: Dictionary = groups[lab]
+		g["events"] = int(g["events"]) + 1
+		g["covered"] = int(g["covered"]) + (1 if int(e["races"]) > 0 else 0)
+		g["races"] = int(g["races"]) + int(e["races"])
+		g["stuck"] = int(g["stuck"]) + int(e["stuck"])
+		g["teleports"] = int(g["teleports"]) + int(e["teleports"])
+		g["errors"] = int(g["errors"]) + int(e["errors"])
+		if bool(e["blocked"]):
+			(g["blocked"] as Array).append(id)
+		if int(e["races"]) == 0:
+			(g["unreached"] as Array).append(id)
+		if int(e["stuck"]) > 0:
+			(g["stuck_events"] as Array).append(id)
+		if int(e["teleports"]) > 0:
+			(g["teleport_events"] as Array).append(id)
+		if int(e["errors"]) > 0:
+			(g["error_events"] as Array).append(id)
+	for lab: String in groups:
+		if lab.begins_with("d"):
+			var did: int = int(lab.trim_prefix("d"))
+			(groups[lab] as Dictionary)["owned"] = GameState.owns_district(did)
+	var cov: Dictionary = coverage()
+	cov["cities"] = {}
+	for cid: String in CityCatalog.ids():
+		if cid != CityCatalog.default_city():
+			cov["cities"][cid] = {"availability": CityCatalog.availability(cid), "played_via": ("dev_override" if CityCatalog.dev_override else ("debug_build" if CityCatalog.is_playable(cid) else "not playable")), "purchasable": CityCatalog.is_purchasable(cid),
+				"owned_by_purchase": CityCatalog.owns(cid) and not CityCatalog.is_free(cid)}
+	cov["max_races_reached"] = _max_races > 0 and _rows.size() >= _max_races
+	return {"coverage": cov, "events": events, "districts": groups}
+
+
 func _write(path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var f := FileAccess.open(path, FileAccess.WRITE)
@@ -643,7 +929,9 @@ func _write(path: String) -> void:
 		return
 	f.store_string(JSON.stringify({"skill": _skill, "rows": _rows, "blocked": _blocked, "tries": _tries, "defences": _defences, "errors": _err.count,
 		"cash": GameState.get_cash(), "rep": GameState.get_rep(), "level": GameState.get_level(), "districts": GameState.owned_districts(),
-		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size()}, " "))
+		"stars": GameState.total_stars(), "cars_owned": (GameState.profile.get("owned_cars", []) as Array).size(), "report": _report(),
+		"cities": {"barcelona": {"availability": CityCatalog.availability("barcelona"), "purchasable": CityCatalog.is_purchasable("barcelona"),
+			"release_playable": CityCatalog.availability("barcelona") == CityCatalog.AVAILABLE and CityCatalog.owns("barcelona")}}}, " "))  # CI: the dev path never unlocks a release build
 	f.close()
 
 
@@ -657,10 +945,15 @@ func _drift_car() -> String:
 			top = maxf(top, _top(id))
 	var best: String = GameState.get_selected_car()
 	var best_wb: float = 1.0e9
+	var best_pw: float = 1.0e9
 	for id: String in CarCatalog.available_ids():
 		if GameState.has_car(id) and _top(id) >= top * DRIFT_CAR_SPEED_SHARE:
 			var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
-			if spec != null and spec.wheelbase < best_wb:
+			# Equal wheelbase: the gentler car (drive force per kg). Kestrel Vanta vs maxed Ardore Vampa, both 2.64 m, five drift events x six
+			# techniques (2026-12-02): Vanta stuck in 5 of 30 sessions, Vampa in 17 of 30 (spins into the guard rail, recovered without a reset).
+			var pw: float = spec.engine_force / spec.mass_kg if spec != null else 0.0
+			if spec != null and (spec.wheelbase < best_wb - 0.001 or (absf(spec.wheelbase - best_wb) <= 0.001 and pw < best_pw)):
 				best_wb = spec.wheelbase
+				best_pw = pw
 				best = id
 	return best

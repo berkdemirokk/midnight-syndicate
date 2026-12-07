@@ -19,6 +19,7 @@ const TOAST_PX: int = 22
 const STAR_R: float = 26.0
 const STAR_STEP: float = 66.0
 const COUNT_UP_S: float = 1.2
+const CASH_POP: float = 1.16  ## the cash figure lands this much larger and settles
 const HERO_PX: int = 88
 const HERO_SUFFIX_PX: int = 32
 const STAR_POP_S: float = 0.55
@@ -46,6 +47,13 @@ const ROW_PAD_Y: float = MSTheme.BUTTON_PAD_Y * 0.5
 const FOCUS_COL_PX: float = 2.0
 const CHIP_W: float = 12.0  ## car paint chip beside each driver name
 const BUTTON_MIN_H_PX: float = 88.0  ## footer buttons, desktop and phone (the phone height is larger)
+const CHECKER_CELL: float = 6.0  ## finish-line checker beside the title
+const CHECKER_W: float = 120.0
+const CHECKER_H: float = 12.0
+const HEAD_RULE_PX: float = 2.0  ## red rule under the column headers
+const ROW_EDGE_PX: float = 4.0  ## red edge on the player's row
+const HERO_BLADE_W: float = 4.0
+const HERO_GHOST_K: float = 2.2  ## the ghost place numeral behind the reward panel, x the hero size
 
 
 ## The single canvas item the screen paints into.
@@ -71,6 +79,8 @@ var _cash_caption: HudText
 var _rep_caption: HudText
 var _hero_pos: HudText
 var _hero_suffix: HudText
+var _hero_ghost: HudText  ## the place again, huge and faint, behind the reward panel: a broadcast watermark
+var _hero_place: int = 0
 var _primary: Button = null
 var _star_pop: Array[float] = [0.0, 0.0, 0.0]  ## 0..1 pop progress per star
 var _star_tw: Tween = null
@@ -99,9 +109,11 @@ var _replay_btn: Button
 var _buttons: Array[Button] = []
 var _count_tw: Tween = null
 var _fade_tw: Tween = null  ## entrance fade of the board, killed before a new one starts
+var _row_tw: Tween = null  ## entrance cascade of the result rows
 var _text_nodes: Array = []  ## [node, i18n key]
 var _over_race: bool = false  ## shown over the race world: no backdrop, the finish orbit shows through
 var _dim_alpha: float = 0.84  ## the board's full-screen dim: lighter over the race so the car reads
+var _victory: bool = false  ## the player finished first: a gold rule under the title marks the win
 
 
 func _ready() -> void:
@@ -145,6 +157,9 @@ func _ready() -> void:
 
 	_hero_pos = _ptext("display", HERO_PX, MSTheme.TEXT)
 	_hero_suffix = _ptext("display", HERO_SUFFIX_PX, MSTheme.TITANIUM)
+	# The ghost numeral is painted alone before the rest of the text, so it stays behind the panel content.
+	_hero_ghost = HudText.new("display", MSTheme.font_px(roundi(float(HERO_PX) * HERO_GHOST_K)), MSTheme.tint(MSTheme.PEARL, 0.06), false)
+	_hero_ghost.visible = false
 	_cash_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
 	_cash_val = _ptext("digits", REWARD_PX, MSTheme.GOLD)
 	_rep_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
@@ -331,10 +346,13 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 			leader_time = float(r.get("total_time", 0.0))
 			player_won = bool(r.get("is_player", false))
 	_mode = str(rewards.get("mode", RaceConfig.MODE_RACE))
+	_victory = player_won
 	_title.set_text(I18n.t("results.title") if _mode == RaceConfig.MODE_RACE else "%s · %s" % [I18n.t("results.title"), I18n.t("mode.%s" % _mode)])
 	_subtitle.set_text(I18n.t("results.won") if player_won else I18n.t("results.done"))
 	if int(rewards.get("evade_bonus", 0)) > 0:
 		_subtitle.set_text("%s  ·  %s" % [_subtitle.text, I18n.t("pursuit.evade") % int(rewards["evade_bonus"])])
+	if _row_tw != null and _row_tw.is_valid():
+		_row_tw.kill()
 	for row: Array in _row_texts:
 		for t: HudText in row:
 			_all_texts.erase(t)
@@ -346,6 +364,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		_row_player.append(bool(r.get("is_player", false)))
 		_row_paint.append(_paint_of(r))
 	_sort_texts()
+	_cascade_rows()
 	_count_rewards(int(rewards.get("cash", 0)), int(rewards.get("rep", 0)))
 	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
 	_xp_full = xp_text(rewards)
@@ -383,6 +402,11 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_hero_pos.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TEXT
 	_hero_suffix.set_text(I18n.ordinal(player_pos) if player_pos > 0 and not tr_dot else "")
 	_hero_suffix.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TITANIUM
+	_hero_place = player_pos
+	_hero_ghost.visible = player_pos > 0
+	_hero_ghost.set_text(str(player_pos) if player_pos > 0 else "")
+	_hero_ghost.color = MSTheme.tint(MSTheme.GOLD if player_pos == 1 else MSTheme.PEARL, 0.06)
+	_subtitle.color = MSTheme.GOLD if _victory else MSTheme.TITANIUM
 	_pop_stars()
 	_show_goal_toast(rewards)
 	_board.queue_redraw()
@@ -464,7 +488,7 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 		gap_text = I18n.t("results.pts") % RaceHUD.group_int(int(r.get("score", 0.0)))
 	var cells: Array[HudText] = []
 	var specs: Array = [
-		["digits", str(pos), ink],
+		["digits", str(pos), MSTheme.GOLD if pos == 1 and not is_player else ink],
 		["bold", str(r.get("name", "")), ink],
 		["digits", time_text, ink],
 		["digits", gap_text, MSTheme.MUTED],
@@ -476,17 +500,36 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	return cells
 
 
-## Counts the rewards up from zero over COUNT_UP_S seconds.
+## Counts the rewards up from zero over COUNT_UP_S seconds, then pops the cash figure on landing.
 func _count_rewards(cash: int, rep: int) -> void:
 	if _count_tw != null and _count_tw.is_valid():
 		_count_tw.kill()
+	_cash_val.scale = 1.0
 	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	_count_tw = create_tween().set_parallel(true)
 	_count_tw.tween_method(_set_cash, 0.0, float(cash), COUNT_UP_S)
 	_count_tw.tween_method(_set_rep, 0.0, float(rep), COUNT_UP_S)
+	_count_tw.chain().tween_property(_cash_val, "scale", 1.0, 0.22).from(CASH_POP)
 	if cash > 0:
 		UiSounds.cash()  # one tick when the payout starts counting up
+
+
+## Entrance: the rows fill in one after another under the board's fade, like a timing board.
+func _cascade_rows() -> void:
+	_row_tw = create_tween().set_parallel(true)
+	for ri: int in _row_texts.size():
+		for t: HudText in _row_texts[ri]:
+			t.modulate.a = 0.0
+		_row_tw.tween_method(_set_row_alpha.bind(ri), 0.0, 1.0, 0.25).set_delay(0.12 + 0.04 * float(ri))
+
+
+func _set_row_alpha(v: float, ri: int) -> void:
+	if ri < 0 or ri >= _row_texts.size():
+		return
+	for t: HudText in _row_texts[ri]:
+		t.modulate.a = v
+	_board.queue_redraw()
 
 
 ## Earned stars pop in one after another (overshoot scale plus an expanding ring); unearned ones stay dim.
@@ -514,6 +557,21 @@ static func pop_scale(t: float) -> float:
 		return 1.0
 	var u: float = t - 1.0
 	return 1.0 + 2.70158 * u * u * u + 1.70158 * u * u
+
+
+## Squares of a finish-line checker inside r, cell px each, like a flag: the cells where row and column
+## have the same parity. The painter draws each one pearl; the tests read the layout from here.
+static func checker_rects(r: Rect2, cell: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if cell <= 0.0:
+		return out
+	var cols: int = int(r.size.x / cell)
+	var rows: int = int(r.size.y / cell)
+	for row: int in rows:
+		for col: int in cols:
+			if (row + col) % 2 == 0:
+				out.append(Rect2(r.position + Vector2(float(col), float(row)) * cell, Vector2(cell, cell)))
+	return out
 
 
 func get_star_pop() -> Array[float]:
@@ -588,9 +646,11 @@ func _paint_board(c: Control) -> void:
 		var t: HudText = _head_texts[i]
 		t.pos = Vector2(_aligned_x(col_x[i], col_w[i], t.width(), i >= 2), y + (head_h - t.height()) * 0.5)
 	y += head_h
+	var head_rule_y: float = y - 1.0
 	var highlight: Rect2 = Rect2()
 	var has_highlight: bool = false
 	var chips: Array[Rect2] = []
+	var bands: Array[Rect2] = []  ## zebra stripes of the odd rows: the timing-board read
 	var row_slot: float = (table.end.y - MSTheme.BUTTON_PAD_Y - y) / maxf(float(_row_texts.size()), 1.0)
 	for ri: int in _row_texts.size():
 		var cells: Array = _row_texts[ri]
@@ -603,6 +663,8 @@ func _paint_board(c: Control) -> void:
 		if _row_player[ri]:
 			highlight = Rect2(inner_x, y, inner_w, row_h)
 			has_highlight = true
+		elif ri % 2 == 1:
+			bands.append(Rect2(inner_x, y, inner_w, row_h))
 		y += row_h
 
 	# Rewards panel.
@@ -620,6 +682,7 @@ func _paint_board(c: Control) -> void:
 	_cash_caption.pos = Vector2(rx, ry)
 	ry += _cash_caption.height() + sep
 	_cash_val.pos = Vector2(rx, ry)
+	_cash_val.pivot = _cash_val.pos + Vector2(_cash_val.width(), _cash_val.height()) * 0.5
 	ry += _cash_val.height() + sep + gap
 	_rep_caption.pos = Vector2(rx, ry)
 	ry += _rep_caption.height() + sep
@@ -648,9 +711,25 @@ func _paint_board(c: Control) -> void:
 	# Pass 1: rects.
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, _dim_alpha))
 	_fill_chamfer(c, table, MSTheme.PLATE_BG)
+	for band: Rect2 in bands:
+		c.draw_rect(band, MSTheme.tint(MSTheme.PEARL, 0.03))
+	c.draw_rect(Rect2(inner_x, head_rule_y, inner_w, HEAD_RULE_PX), MSTheme.tint(MSTheme.RED, 0.8))
 	_fill_chamfer(c, rewards, MSTheme.PLATE_BG)
+	c.draw_rect(Rect2(rewards.position, Vector2(ROW_EDGE_PX, rewards.size.y)), MSTheme.GOLD if _victory else MSTheme.RED)
+	c.draw_rect(Rect2(_hero_pos.pos.x, _hero_pos.pos.y + _hero_pos.height() + 2.0, (rewards.size.x - MSTheme.BUTTON_PAD_X * 3.0) * 0.6, 3.0),
+		MSTheme.GOLD if _hero_place == 1 else MSTheme.RED)  # the place's base rule, like a podium step
+	c.draw_rect(Rect2(_hero_pos.pos + Vector2(-12.0, 4.0), Vector2(HERO_BLADE_W, _hero_pos.height() - 8.0)),
+		MSTheme.GOLD if _hero_place == 1 else MSTheme.RED)
+	if _victory:  # the win reads before the subtitle: a gold rule under the title
+		c.draw_rect(Rect2(title_at + Vector2(0.0, _title.height() + 2.0), Vector2(_title.width(), 3.0)), MSTheme.GOLD)
+	# Finish-line checker at the far end of the title row: the flag this race ran to (skipped if the title is long).
+	if title_at.x + _title.width() + 28.0 + CHECKER_W < table.end.x:
+		var checker := Rect2(Vector2(table.end.x - CHECKER_W, title_at.y + (_title.height() - CHECKER_H) * 0.5), Vector2(CHECKER_W, CHECKER_H))
+		for sq: Rect2 in checker_rects(checker, CHECKER_CELL):
+			c.draw_rect(sq, MSTheme.tint(MSTheme.PEARL, 0.66))
 	if has_highlight:
 		_fill_chamfer(c, highlight, MSTheme.tint(MSTheme.RED, 0.14))
+		c.draw_rect(Rect2(highlight.position, Vector2(ROW_EDGE_PX, highlight.size.y)), MSTheme.RED)
 	for ci: int in chips.size():
 		c.draw_rect(chips[ci], _row_paint[ci])  # paint chip: a plain swatch
 	if _show_stars:
@@ -681,7 +760,11 @@ func _paint_board(c: Control) -> void:
 			_outline_chamfer(c, _local_rect(b), _button_edge(b), 1.0)
 			if b.has_focus():
 				_outline_chamfer(c, _local_rect(b), MSTheme.PEARL, FOCUS_COL_PX)
-	# Pass 3: text, one draw per pixel size.
+	# Pass 3: text, one draw per pixel size. The ghost place numeral goes first, alone, so it stays behind.
+	if _hero_ghost.visible and _hero_ghost.text != "":
+		_hero_ghost.pos = Vector2(rewards.end.x - _hero_ghost.width() - MSTheme.BUTTON_PAD_X, rewards.position.y + MSTheme.BUTTON_PAD_Y * 0.5)
+		var ghost: Array[HudText] = [_hero_ghost]
+		HudText.paint(c, ghost)
 	HudText.paint(c, _all_texts)
 
 

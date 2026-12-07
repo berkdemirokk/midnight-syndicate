@@ -1,0 +1,10 @@
+﻿{
+  "slug": "freesound-engine-references",
+  "licence_checked": "2026-12-04",
+  "note": "Raw files not committed (previews fetched from cdn.freesound.org, hq mp3). Only the 1/3-octave spectral envelopes derived from them are shipped (tools/audio_synth/data/engine_character.json), made by tools/audio_synth/engine_character.py. No audio from these recordings is played in the game.",
+  "files": [
+    {"id": "v8_651534_hq.mp3", "page": "https://freesound.org/people/overmedium/sounds/651534/", "author": "overmedium", "title": "v8 engine rev.wav", "licence": "Creative Commons 0", "preview": "https://cdn.freesound.org/previews/651/651534_2396512-hq.mp3", "sha256": "65d7f1d60ecc276a48ea974a265bbee0715d6b2e0bd0081a45c57362a61a470c", "used_for": "V8 and V6 character"},
+    {"id": "i4_871323.mp3", "page": "https://freesound.org/people/Mihacappy/sounds/871323/", "author": "Mihacappy", "title": "412_revup_exh.wav", "licence": "Creative Commons 0", "preview": "https://cdn.freesound.org/previews/871/871323_10594370-hq.mp3", "sha256": "fff697492f46a9efda9589ae696778934fdcab73330ceefa44817fa3134522cc", "used_for": "I4 character (tailpipe, phone recording). Author asks that the sounds are not used to train AI models; they are used here for spectral measurement only."},
+    {"id": "sc_755999.mp3", "page": "https://freesound.org/people/EvanBoyerman/sounds/755999/", "author": "EvanBoyerman", "title": "Car Revving (Engine and Exhaust Mix)", "licence": "Attribution 4.0 (CC BY 4.0)", "preview": "https://cdn.freesound.org/previews/755/755999_6823432-hq.mp3", "sha256": "5a331a5c29e1f3759ad872ca64c87842c9acbaf0abb19ca6f6e401c81a7d14da", "used_for": "V12 and V6 high-rev character (credited in game/ui/credits_third_party.txt)"}
+  ]
+}

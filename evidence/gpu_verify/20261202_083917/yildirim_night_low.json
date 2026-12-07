@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "yildirim_night_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 201,
+    "draw_calls_min": 191,
+    "driver": "vulkan",
+    "fps": 281.565,
+    "frame_ms_avg": 3.552,
+    "frame_ms_p95": 6.116,
+    "frame_ms_p99": 7.864,
+    "frames": 60,
+    "objects": 14588,
+    "os": "Windows",
+    "primitives": 155146,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 632.36,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-city-before/evidence/screens/tod_tracks/yildirim_night_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

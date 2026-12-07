@@ -1,6 +1,8 @@
 extends "res://tests/test_case.gd"
-## Shared car materials: procedural maps load, paint finishes differ as set, glass/rim/tyre/trim properties
-## are set, and every surface still gets exactly one material (no extra draw calls).
+## Shared car materials: procedural maps load (five of them with mipmaps, by their .import text), paint finishes differ
+## as set, glass/rim/tyre/trim properties are set, every surface still gets exactly one material (no extra draw calls),
+## the default rim is the player's default silver, the textured materials seen at grazing angles ask for anisotropic
+## filtering, and a rear lamp without UVs is LED rows on a modern car and a plain glow on a vintage one.
 
 const SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const MAPS: PackedStringArray = [
@@ -9,13 +11,25 @@ const MAPS: PackedStringArray = [
 ]
 const PROPS: PackedStringArray = [
 	"anisotropy_enabled", "anisotropy", "rim_enabled", "rim", "rim_tint", "normal_texture", "roughness_texture",
-	"clearcoat_enabled",
+	"clearcoat_enabled", "texture_filter", "emission_texture", "emission_operator", "uv1_triplanar", "uv1_world_triplanar",
+	"uv1_triplanar_sharpness",
 ]
+const SHARED_DIR: String = "res://assets/vehicles/shared/"
+## Tiled maps that shimmered without mipmaps (interior grain at 6 repeats per metre, paint flake at 48 on a car with UVs).
+const MIPMAPPED: PackedStringArray = [
+	"car_flake_normal.png", "car_flake_roughness.png", "car_grain_normal.png", "car_brushed_roughness.png", "car_rubber_roughness.png",
+]
+const ANISO: int = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+const GRAZING_KINDS: PackedStringArray = ["tyre picture", "carbon weave", "tail atlas", "number plate", "interior"]
+const LED_CAR: String = "res://vehicles/bosfor_vali/bosfor_vali.tscn"  ## a modern car whose rear lamps carry no UVs
+const BULB_CAR: String = "res://vehicles/bosfor_galata/bosfor_galata.tscn"  ## a vintage car: no UVs either, bulb lamps
+const OFF_CATALOG_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## the pursuit police sedan: no UVs, not in the catalog
+const LED_MEAN_TOL: float = 0.01  ## the LED map's mean is 1: a lamp emits what the uniform lamp did
 
 
-func _car() -> CarLod:
+func _car(scene: String = SCENE) -> CarLod:
 	# Not added to the tree: apply() only needs the nodes, so the test stays fast and does not run _ready.
-	var packed: PackedScene = load(SCENE) as PackedScene
+	var packed: PackedScene = load(scene) as PackedScene
 	return packed.instantiate() as CarLod
 
 
@@ -97,6 +111,7 @@ func test_surface_materials_set_properties() -> void:
 	check(glass != null and glass.rim_enabled and is_equal_approx(glass.rim, CarMaterials.GLASS_RIM), "glass has no rim edge")
 	var rim: StandardMaterial3D = _material(car, "M_Rim")
 	check(rim != null and rim.anisotropy_enabled, "rim is not anisotropic")
+	check(rim != null and rim.albedo_color.is_equal_approx(CarMaterials.DEFAULT_RIM), "a car nobody picked a rim for does not wear DEFAULT_RIM")
 	var tire: StandardMaterial3D = _material(car, "M_Tire")
 	check(tire != null and tire.roughness_texture != null, "tyre has no sidewall roughness map")
 	var trim: StandardMaterial3D = _material(car, "M_Trim")
@@ -132,4 +147,261 @@ func test_glass_tint_and_specular_reach_glass_material() -> void:
 	var glass: StandardMaterial3D = _material(car, "M_Glass")
 	check(glass != null and is_equal_approx(glass.albedo_color.a, CarMaterials.GLASS_TINT.a), "glass alpha is not GLASS_TINT.a")
 	check(glass != null and is_equal_approx(glass.metallic_specular, CarMaterials.GLASS_SPECULAR), "glass specular is not GLASS_SPECULAR")
+	car.free()
+
+
+## Rivals, police and studio cars get CarMaterials.DEFAULT_RIM; the player's car gets the saved rim, GameState.DEFAULT_RIM
+## for a new profile. The two were 0.40 gunmetal and 0.753 silver: rivals ran dull dark wheels next to the player's.
+func test_default_rim_is_the_players_default() -> void:
+	var player: Color = Color.from_string(GameState.DEFAULT_RIM, Color.BLACK)
+	check(CarMaterials.DEFAULT_RIM.is_equal_approx(player), "CarMaterials.DEFAULT_RIM %s is not GameState.DEFAULT_RIM %s" % [CarMaterials.DEFAULT_RIM, player])
+	check(player.r > 0.7 and is_equal_approx(player.r, player.g) and is_equal_approx(player.g, player.b), "the player's default rim is not a neutral silver: %s" % player)
+	metric("default_rim", [snappedf(CarMaterials.DEFAULT_RIM.r, 0.001), snappedf(CarMaterials.DEFAULT_RIM.g, 0.001), snappedf(CarMaterials.DEFAULT_RIM.b, 0.001)])
+
+
+## The import files, not the loaded textures: the test must fail on the setting even before a reimport.
+func test_tiled_shared_maps_import_with_mipmaps() -> void:
+	for f: String in MIPMAPPED:
+		var text: String = FileAccess.get_file_as_string(SHARED_DIR + f + ".import")
+		check(text != "", "%s.import not readable" % f)
+		check(text.replace("\r", "").split("\n").has("mipmaps/generate=true"), "%s.import does not say mipmaps/generate=true" % f)
+
+
+func _grazing_kind(m: StandardMaterial3D) -> String:
+	match m.resource_name:
+		"M_Tire":
+			return "tyre picture" if m.albedo_texture != null else ""
+		"M_Carbon":
+			return "carbon weave" if m.albedo_texture != null else ""
+		"M_LightRear":
+			return "tail atlas" if m.emission_texture != null else ""
+		"M_Plate":
+			return "number plate"
+		"M_Interior":
+			return "interior" if m.albedo_texture != null or m.normal_texture != null else ""
+	return ""
+
+
+## The presets set 16x anisotropy on the viewport, and a material only gets it by asking: the BaseMaterial3D default is
+## linear with mipmaps. Tyre picture, carbon weave, tail atlas, number plate and interior are read at flat angles.
+func test_grazing_textures_ask_for_anisotropic_filtering() -> void:
+	var car: CarLod = _car()
+	CarMaterials.apply(car)
+	var seen: Dictionary = {}
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			var kind: String = _grazing_kind(m) if m != null else ""
+			if kind == "":
+				continue
+			seen[kind] = true
+			check(m.texture_filter == ANISO, "%s (%s on %s): texture filter %d is not anisotropic with mipmaps" % [kind, m.resource_name, mi.name, m.texture_filter])
+	for kind: String in GRAZING_KINDS:
+		check(seen.has(kind), "the test car has no %s surface" % kind)
+	car.free()
+
+
+func _lamp_mesh(root: Node) -> MeshInstance3D:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for s: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			if m != null and m.resource_name == "M_LightRear":
+				return mi
+	return null
+
+
+## A modern car's rear lamp without UVs: LED rows by object-space projection instead of one flat glow. The map's mean is
+## 1 at full size and at its smallest mip, so the lamp emits what the uniform lamp did, near and far, and REAR_REST and
+## REAR_BRAKE keep their meaning. The three projections agree: rows run along U, an upward face reads one row at the
+## map's mean, a side face one column inside the segment.
+func test_led_tail_lamp_rows_keep_the_mean_light() -> void:
+	var car: CarLod = _car(LED_CAR)
+	check(CarMaterials.led_tail_lamps(car), "the brand table does not give %s LED lamps" % LED_CAR)
+	CarMaterials.apply(car)
+	var lamp: StandardMaterial3D = _material(car, "M_LightRear")
+	var map: ImageTexture = lamp.emission_texture as ImageTexture if lamp != null else null
+	check(map != null, "the lamp has no LED map as its emission texture")
+	if map == null:
+		car.free()
+		return
+	var img: Image = map.get_image()
+	check(img != null and img.has_mipmaps(), "the LED map has no mipmaps")
+	check(lamp.albedo_texture == map, "the lens albedo is not shaped by the LED map")
+	check(lamp.albedo_color.is_equal_approx(CarMaterials.LED_LENS), "the lens is not LED_LENS")
+	check(lamp.albedo_color.r > 0.2 and lamp.albedo_color.g < lamp.albedo_color.r * 0.2 and lamp.albedo_color.b < lamp.albedo_color.r * 0.2, "the lens is not a dark red: %s" % lamp.albedo_color)
+	check(lamp.emission_enabled and lamp.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY, "the LED map does not multiply the lamp red")
+	check(lamp.emission.r > 0.9 and lamp.emission.g < 0.2, "the lamp red changed: %s" % lamp.emission)
+	check(is_equal_approx(lamp.emission_energy_multiplier, CarMaterials.REAR_REST), "the lamp does not rest at REAR_REST")
+	check(lamp.uv1_triplanar and not lamp.uv1_world_triplanar, "the rows are not projected in object space")
+	check(lamp.uv1_triplanar_sharpness >= 4.0, "projection blend %.1f is soft" % lamp.uv1_triplanar_sharpness)
+	check(lamp.texture_filter == ANISO, "the LED map is not filtered anisotropic with mipmaps")
+	check(is_equal_approx(lamp.uv1_scale.y, 1.0 / CarMaterials.LED_ROW_PITCH_M) and is_equal_approx(lamp.uv1_scale.x, 1.0 / CarMaterials.LED_SEGMENT_M), "row pitch or segment length not in the scale: %s" % lamp.uv1_scale)
+	check(is_zero_approx(lamp.uv1_scale.z), "a depth scale lets the top projection print rows over the rear face's")
+	if img != null and img.has_mipmaps():
+		var w: int = img.get_width()
+		var h: int = img.get_height()
+		var total: float = 0.0
+		var peak: float = 0.0
+		var gap: float = INF
+		var rows := PackedFloat32Array()
+		rows.resize(h)
+		var along_u: bool = true
+		for y: int in h:
+			for x: int in w:
+				var v: float = img.get_pixel(x, y).r
+				rows[y] += v / w
+				peak = maxf(peak, v)
+				gap = minf(gap, v)
+			total += rows[y]
+			along_u = along_u and is_equal_approx(img.get_pixel(w / 2, y).r, img.get_pixel(w / 4, y).r)
+		var mean: float = total / h
+		var data: PackedByteArray = img.get_data()
+		var far: float = data.decode_half(data.size() - 8)  # the 1 x 1 mip: the last RGBA half-float pixel
+		metric("led_map", {"size": [w, h], "mips": img.get_mipmap_count(), "mean": snappedf(mean, 0.0001), "peak": snappedf(peak, 0.001), "gap": snappedf(gap, 0.001), "smallest_mip": snappedf(far, 0.0001)})
+		metric("led_lamp_light", {"rest_mean": snappedf(CarMaterials.REAR_REST * mean, 0.01), "rest_bar": snappedf(CarMaterials.REAR_REST * peak, 0.01), "rest_gap": snappedf(CarMaterials.REAR_REST * gap, 0.01),
+			"brake_mean": snappedf(CarMaterials.REAR_BRAKE * mean, 0.01), "brake_bar": snappedf(CarMaterials.REAR_BRAKE * peak, 0.01), "brake_gap": snappedf(CarMaterials.REAR_BRAKE * gap, 0.01)})
+		check_range(mean, 1.0 - LED_MEAN_TOL, 1.0 + LED_MEAN_TOL, "LED map mean")
+		check_range(far, 1.0 - LED_MEAN_TOL, 1.0 + LED_MEAN_TOL, "LED map smallest mip")
+		check(peak > 1.5, "bars at %.2f of the mean do not stand out" % peak)
+		check(gap > 0.05 and gap < 0.5, "gaps at %.2f of the mean: black or not dark" % gap)
+		check(along_u, "a row changes along U inside the segment: side and rear faces would disagree")
+		check(img.get_pixel(0, h / 2).r < img.get_pixel(w / 2, h / 2).r * 0.5, "no dark joint at the end of a segment")
+		# the row an upward face reads (offset.z, between two texel rows as the bilinear filter does)
+		var fy: float = lamp.uv1_offset.z * h - 0.5
+		var top: float = lerpf(rows[posmod(floori(fy), h)], rows[posmod(floori(fy) + 1, h)], fy - floorf(fy))
+		check_range(top, 1.0 - 2.0 * LED_MEAN_TOL, 1.0 + 2.0 * LED_MEAN_TOL, "the row an upward lamp face reads")
+		# the column a side face reads (-offset.z): inside the segment, where the bar is at its peak
+		var side_x: int = posmod(floori(fposmod(-lamp.uv1_offset.z, 1.0) * w), w)
+		check(is_equal_approx(img.get_pixel(side_x, h / 2).r, peak), "a side face reads the segment joint")
+	# a bar is centred on the lamp: the rear face reads v = -(y * scale.y + offset.y), the bar sits at v = 0.5
+	var mesh: MeshInstance3D = _lamp_mesh(car)
+	var centre_v: float = fposmod(-(mesh.mesh.get_aabb().get_center().y * lamp.uv1_scale.y + lamp.uv1_offset.y), 1.0)
+	check(absf(centre_v - 0.5) < 0.001, "no bar on the lamp's centre height (v %.3f)" % centre_v)
+	check(is_equal_approx(lamp.uv1_offset.x, 0.5), "no segment centred on the car's centre line")
+	# brake and rest only write the multiplier: the map stays
+	CarMaterials.set_brake_lights(car, true)
+	check(is_equal_approx(lamp.emission_energy_multiplier, CarMaterials.REAR_BRAKE) and lamp.emission_texture == map, "braking does not light the LED lamp")
+	CarMaterials.set_brake_lights(car, false)
+	check(is_equal_approx(lamp.emission_energy_multiplier, CarMaterials.REAR_REST), "the LED lamp does not go back to rest")
+	# every car shares the one map
+	var other: CarLod = _car(LED_CAR)
+	CarMaterials.apply(other)
+	var lamp_b: StandardMaterial3D = _material(other, "M_LightRear")
+	check(lamp_b != null and lamp_b != lamp and lamp_b.emission_texture == map, "the LED map is not shared, or the lamp material is not per car")
+	other.free()
+	car.free()
+
+
+func _is_plain_lamp(m: StandardMaterial3D) -> bool:
+	return m != null and m.emission_enabled and m.emission_texture == null and m.albedo_texture == null and not m.uv1_triplanar \
+		and is_equal_approx(m.emission_energy_multiplier, CarMaterials.REAR_REST)
+
+
+## Bulb lamps stay one plain red glow: the vintage cars (the heritage maker in the brand table), every car outside the
+## catalog, and any car whose caller says TAIL_PLAIN.
+func test_bulb_tail_lamps_stay_plain() -> void:
+	var vintage: CarLod = _car(BULB_CAR)
+	check(not CarMaterials.led_tail_lamps(vintage), "the brand table gives a vintage car LED lamps")
+	CarMaterials.apply(vintage)
+	check(_is_plain_lamp(_material(vintage, "M_LightRear")), "the vintage lamp is not the plain glow")
+	vintage.free()
+	var police: CarLod = _car(OFF_CATALOG_CAR)
+	check(not CarMaterials.led_tail_lamps(police), "a car outside the catalog gets LED lamps")
+	CarMaterials.apply(police)
+	check(_is_plain_lamp(_material(police, "M_LightRear")), "the lamp of a car outside the catalog is not the plain glow")
+	police.free()
+	var modern: CarLod = _car(LED_CAR)
+	CarMaterials.apply(modern, CarMaterials.DEFAULT_PAINT, CarMaterials.DEFAULT_FINISH, CarMaterials.TAIL_PLAIN)
+	check(_is_plain_lamp(_material(modern, "M_LightRear")), "TAIL_PLAIN does not keep a modern lamp plain")
+	modern.free()
+	var forced: CarLod = _car(BULB_CAR)
+	CarMaterials.apply(forced, CarMaterials.DEFAULT_PAINT, CarMaterials.DEFAULT_FINISH, CarMaterials.TAIL_LED)
+	var lamp: StandardMaterial3D = _material(forced, "M_LightRear")
+	check(lamp != null and lamp.emission_texture != null and lamp.uv1_triplanar, "TAIL_LED does not give a lamp without UVs its rows")
+	forced.free()
+
+
+
+## Barcelona races swap the number picture of one car only (M_Plate is per car); Istanbul keeps the cars' own plates.
+func test_city_plate_picture_is_per_car() -> void:
+	var a: CarLod = _car()
+	var b: CarLod = _car()
+	CarMaterials.apply(a)
+	CarMaterials.apply(b)
+	var before: Texture2D = _material(b, "M_Plate").albedo_texture
+	check(before != null, "the hero car's plate carries a number picture")
+	for i: int in 8:
+		check(ResourceLoader.exists(RaceScene.CITY_PLATES["barcelona_"] % i), "Barcelona plate %d is shipped" % i)
+	var tex: Texture2D = load(RaceScene.CITY_PLATES["barcelona_"] % 3) as Texture2D
+	CarMaterials.set_plate_picture(a, tex)
+	check(_material(a, "M_Plate").albedo_texture == tex, "set_plate_picture did not reach M_Plate")
+	check(_material(b, "M_Plate").albedo_texture == before, "another car's plate changed with it")
+	a.free()
+	b.free()
+
+
+func test_low_wet_beads_are_shallower_and_coat_is_partial() -> void:
+	# fx/r4-paint: a full clear coat mirrored the body ripples as white blotches; Low beads speckled at 0.67 scale, no MSAA.
+	check(CarMaterials.PAINT_CLEAR > 0.0 and CarMaterials.PAINT_CLEAR <= 0.5, "clear coat back at full strength")
+	var hi: CarLod = _car()
+	var lo: CarLod = _car()
+	CarMaterials.apply(hi)
+	CarMaterials.apply(lo)
+	check(is_equal_approx(_material(hi, "M_Paint").clearcoat, CarMaterials.PAINT_CLEAR), "paint clear coat not set")
+	CarMaterials.set_wet(hi, true)
+	CarMaterials.set_wet(lo, true, true)
+	var mh: StandardMaterial3D = _material(hi, "M_Paint")
+	var ml: StandardMaterial3D = _material(lo, "M_Paint")
+	check(is_equal_approx(mh.normal_scale, CarMaterials.RAIN_BEAD_SCALE), "High beads changed")
+	check(ml.normal_scale < mh.normal_scale and ml.roughness > mh.roughness, "Low beads not softened")
+	hi.free()
+	lo.free()
+
+func test_race_night_paint_extras_reach_the_materials() -> void:
+	# 2026-12-04 art pass: street strip and road damp in the mirror, grazing sheen on Low, no beads on Low
+	var car: CarLod = _car()
+	CarMaterials.apply(car)
+	var tex := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8))
+	CarMaterials.set_reflection(car, tex, 0.3, 2.5, 0.0, 0.0, CarMaterials.STREET_STRIP, CarMaterials.STREET_ROAD_DAMP)
+	var mirror: ShaderMaterial = _material(car, "M_Paint").next_pass as ShaderMaterial
+	check(mirror != null and is_equal_approx(float(mirror.get_shader_parameter("strip")), CarMaterials.STREET_STRIP), "street strip not in the mirror")
+	check(mirror != null and is_equal_approx(float(mirror.get_shader_parameter("road_damp")), CarMaterials.STREET_ROAD_DAMP), "road damp not in the mirror")
+	var plain: CarLod = _car()
+	CarMaterials.apply(plain)
+	CarMaterials.set_reflection(plain, tex)
+	var off: ShaderMaterial = _material(plain, "M_Paint").next_pass as ShaderMaterial
+	check(off != null and float(off.get_shader_parameter("strip")) == 0.0 and float(off.get_shader_parameter("road_damp")) == 1.0, "garage and menu mirrors must keep strip 0, damp 1")
+	CarMaterials.set_edge_sheen(car, CarMaterials.EDGE_SHEEN_LOW)
+	var paint: StandardMaterial3D = _material(car, "M_Paint")
+	check(paint.rim_enabled and is_equal_approx(paint.rim, CarMaterials.EDGE_SHEEN_LOW), "edge sheen not on the paint")
+	CarMaterials.set_wet(car, true, true)
+	check(not paint.normal_enabled or paint.normal_scale > 0.0, "Low wet paint keeps a zero-strength normal map")
+	car.free()
+	plain.free()
+
+func test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint() -> void:
+	# 2026-12-04 wave4/art: the paint is one ShaderMaterial (car_paint.gdshader): Low gets the street mirror without a second draw
+	var tex := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGB8))
+	var car: CarLod = _car()
+	CarMaterials.apply(car, Color(0.2, 0.1, 0.5))
+	var std: StandardMaterial3D = _material(car, "M_Paint")
+	var made: int = CarMaterials.layer_paint(car, tex, 0.5, 2.5, 0.0, 0.0, CarMaterials.STREET_STRIP, CarMaterials.STREET_ROAD_DAMP)
+	check(made >= 1, "no paint swapped")
+	var sm: ShaderMaterial = null
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		for s: int in mi.mesh.get_surface_count():
+			var m: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
+			if m != null and m.resource_name == "M_Paint":
+				sm = m
+				check(m.next_pass == null, "layered paint must be one pass")
+	check(sm != null, "no layered paint on the car")
+	if sm != null:
+		check(float(sm.get_shader_parameter("strength")) > 0.0 and sm.get_shader_parameter("pano") == tex, "mirror not folded in")
+		check(is_equal_approx(float(sm.get_shader_parameter("strip")), CarMaterials.STREET_STRIP), "street strip lost")
+		check(is_equal_approx(float(sm.get_shader_parameter("clearcoat")), std.clearcoat), "clear coat differs from the standard paint")
+		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(std.albedo_color), "paint colour differs")
+		CarMaterials.set_paint(car, Color(0.9, 0.1, 0.1))
+		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(Color(0.9, 0.1, 0.1)), "set_paint does not reach the layered paint")
 	car.free()

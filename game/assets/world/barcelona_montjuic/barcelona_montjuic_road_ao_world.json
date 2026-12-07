@@ -1,0 +1,23 @@
+{
+ "glb": "barcelona_montjuic_road.glb",
+ "png": "barcelona_montjuic_road_ao_world.png",
+ "x0": -95.8647,
+ "z0": -389.9258,
+ "size_x": 819.2,
+ "size_z": 409.6,
+ "width": 2048,
+ "height": 1024,
+ "texel_m": 0.4,
+ "samples": 64,
+ "ao_distance_m": 3.0,
+ "up_min": 0.35,
+ "ground_drop_m": 0.25,
+ "occluders": 113,
+ "asphalt_under_boxes": 0,
+ "road_objects": 72,
+ "up_faces": 10992,
+ "max_stack_m": 0.16,
+ "ao_min": 0.0,
+ "ao_mean": 0.062,
+ "ao_max": 1.0
+}

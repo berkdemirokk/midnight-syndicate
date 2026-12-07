@@ -168,10 +168,39 @@ func test_bad_file_values_fall_back() -> void:
 	cfg.save(path)
 	var s: Node = _new(path)
 	s.load_settings()
-	check(s.get_preset_id() == "medium", "unknown preset in file keeps the default")
+	check(s.get_preset_id() == SETTINGS.default_preset_id(), "unknown preset in file keeps the default")
 	check(s.steering_mode == "buttons", "non-string steering mode keeps the default")
 	check(is_equal_approx(s.get_volume("music"), 1.0), "out-of-range volume clamps to 1")
 	_close(s)
+	_restore_buses(buses)
+	_wipe(path)
+
+
+func test_old_medium_file_moves_to_the_fresh_default_once() -> void:
+	check(SETTINGS.migrate_preset("medium", 1, "high") == "high", "revision 1 medium moves to a discrete-GPU default")
+	check(SETTINGS.migrate_preset("medium", 1, "medium") == "medium", "revision 1 medium stays where medium is the default")
+	check(SETTINGS.migrate_preset("low", 1, "high") == "low" and SETTINGS.migrate_preset("high", 1, "medium") == "high", "a stored low or high is never moved")
+	check(SETTINGS.migrate_preset("medium", SETTINGS.GRAPHICS_REV, "high") == "medium", "medium chosen after the change is kept")
+	var path := _path("rev")
+	_wipe(path)
+	var buses: Dictionary = _snapshot_buses()
+	var cfg := ConfigFile.new()
+	cfg.set_value("graphics", "preset", "medium")  # no rev key: written before the desktop default changed
+	cfg.save(path)
+	var s: Node = _new(path)
+	s._default_preset = "high"  # as on a desktop with a discrete GPU
+	s.load_settings()
+	check(s.get_preset_id() == "high", "old file with medium loads as high on a discrete-GPU desktop, got %s" % s.get_preset_id())
+	s.set_preset("medium")  # the player picks medium again: saved with the new revision
+	var saved := ConfigFile.new()
+	saved.load(path)
+	check(int(saved.get_value("graphics", "rev", 0)) == SETTINGS.GRAPHICS_REV, "saves carry the graphics revision")
+	var again: Node = _new(path)
+	again._default_preset = "high"
+	again.load_settings()
+	check(again.get_preset_id() == "medium", "medium chosen after the migration sticks, got %s" % again.get_preset_id())
+	_close(s)
+	_close(again)
 	_restore_buses(buses)
 	_wipe(path)
 

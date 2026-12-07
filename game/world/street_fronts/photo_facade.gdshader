@@ -7,8 +7,8 @@ render_mode cull_disabled;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D night_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform sampler2D wall_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D wall_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D wall_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wall_nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roof_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool textured_walls = false;
 uniform float relief = 0.0;  // 0 when no relief map is set
@@ -23,10 +23,316 @@ uniform vec2 uv_per_m = vec2(0.0);
 uniform float room_depth_m = 2.6;
 uniform float interior_end_m = 45.0;
 
+// Dressed side and back walls (wall_fx, Bogaz rows): the blank party walls of a row get a repeat-free brick (a second read
+// of the scan at another scale, blended in patches), a tone per house, rain drips, storey string courses with a shadow under
+// each, an eave shadow, and a window grid computed in metres: stone surrounds and sills, reveal shadow, lit rooms with
+// curtains and a mullion cross, dark glass that catches the street lamps, closed timber shutters, a few balconies, doors and
+// roller shutters on the ground floor. Pure arithmetic: no extra texture, no geometry, no light. Features fade out into the
+// wall tone once a window is under about three pixels, so nothing crawls at distance.
+uniform float wall_fx : hint_range(0.0, 1.0) = 0.0;
+uniform float wall_uv_m = 1.5;   // metres per wall texture repeat (the house mesh UV scale)
+uniform float half_w = 2.7;      // half the house width: the side wall's distance to the street face is uv.x * wall_uv_m -/+ half_w
+uniform float wall_top_m = 14.4; // eave height
+uniform float storey_y0 = 3.17;  // top of the shop band
+uniform float storey_h = 2.8;
+uniform float lit_share : hint_range(0.0, 1.0) = 0.4;  // share of the windows with a light on after dark
+
+// Illuminated shop signs (Storefront fascia, vertex alpha 0.8): the board is a row of sign_tex (UV2 = position on the board), lit as an emissive sign after dark.
+uniform sampler2D sign_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float sign_rows = 12.0;
+uniform float sign_gain = 1.7;
+// Street light on the lower storeys at night: the day picture lit warm from the shop windows and lamps, strongest at shop height, gone under the roof.
+uniform vec3 street_wash : source_color = vec3(0.0);
+uniform float wash_fall_m = 9.0;
+
+varying vec3 m_pos;
+varying flat float is_sign;
+varying flat float sign_row;
+varying vec2 sign_uv;
+varying vec3 m_nrm;
+varying flat float row_id;
+varying flat float house_id;
+
 varying float wall_height;
+
+float hash12(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// 1 inside the box (centre c, half size hs), one pixel of smooth edge.
+float box(vec2 p, vec2 c, vec2 hs, float aa) {
+	vec2 d = abs(p - c) - hs;
+	return 1.0 - smoothstep(-aa, aa, max(d.x, d.y));
+}
+
+// One number per house (UV2.x, set by PhotoFronts per placed house) seeds every choice below, so no two neighbours repeat:
+// the wall (brick, painted rend in an Istanbul palette, or timber boards), the window module (pitch, width, height, round
+// arch or flat head), shutters, bay windows (cumba), balconies, how many rooms are lit and in which colour, the cornice and
+// the ground floor (a lit shop with a fascia sign and awning, or a door and a roller shutter).
+float hk(float id, float k) {
+	return hash12(vec2(id * 91.7 + k * 13.1, k * 3.7 + 1.3));
+}
+
+vec3 render_palette(float t) {
+	if (t < 0.2) return vec3(0.42, 0.27, 0.12);   // ochre
+	if (t < 0.38) return vec3(0.40, 0.16, 0.09);  // terracotta
+	if (t < 0.56) return vec3(0.55, 0.46, 0.32);  // cream
+	if (t < 0.7) return vec3(0.23, 0.28, 0.24);   // sage
+	if (t < 0.86) return vec3(0.19, 0.24, 0.31);  // blue grey
+	return vec3(0.24, 0.07, 0.06);                // ox blood
+}
+
+vec3 wood_palette(float t) {
+	if (t < 0.4) return vec3(0.2, 0.1, 0.05);     // yali ochre brown
+	if (t < 0.7) return vec3(0.17, 0.045, 0.035); // deep red
+	return vec3(0.1, 0.14, 0.15);                 // painted blue grey
+}
+
+vec3 sign_palette(float t) {
+	if (t < 0.25) return vec3(0.55, 0.04, 0.03);
+	if (t < 0.5) return vec3(0.03, 0.3, 0.1);
+	if (t < 0.75) return vec3(0.03, 0.07, 0.34);
+	return vec3(0.62, 0.42, 0.05);
+}
+
+// signed distance of a window opening: a flat head, or a round arch
+float wsdf(vec2 p, vec2 c, float hw, float hh, float arch) {
+	vec2 q = p - c;
+	float dx = abs(q.x);
+	float d_rect = max(dx - hw, abs(q.y) - hh);
+	float cyc = hh - hw;
+	float d_arch = q.y > cyc ? length(vec2(dx, q.y - cyc)) - hw : max(dx - hw, -q.y - hh);
+	return mix(d_rect, d_arch, arch);
+}
+
+float cov(float d, float aa) {
+	return 1.0 - smoothstep(-aa, aa, d);
+}
+
+vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out vec3 emit, out float glass) {
+	emit = vec3(0.0);
+	glass = 0.0;
+	bool side = abs(nl.x) > 0.7;
+	float sgn = nl.x > 0.0 ? 1.0 : -1.0;
+	float along = side ? uv.x * wall_uv_m - sgn * half_w : mp.x;
+	float y = mp.y;
+	float aa = max(px, 0.004);
+	float fade = 1.0 - smoothstep(0.18, 0.5, px);
+
+	// the house: wall material and the window module
+	float sty = hk(hid, 1.0);
+	bool timber = sty > 0.8;
+	bool rend = sty > 0.42 && !timber;
+	float pal_t = hk(hid, 2.0);
+	vec3 pal = rend ? render_palette(pal_t) : wood_palette(pal_t);
+	float pitch = 2.0 + 0.4 * floor(hk(hid, 3.0) * 4.0);
+	float hw = 0.34 + 0.18 * hk(hid, 4.0);
+	float hh = 0.6 + 0.2 * hk(hid, 5.0);
+	float arch = step(0.55, hk(hid, 6.0));
+	float shutters = step(0.4, hk(hid, 7.0));
+	vec3 shut_col = hk(hid, 8.0) < 0.4 ? vec3(0.03, 0.06, 0.04) : (hk(hid, 8.0) < 0.75 ? vec3(0.06, 0.035, 0.02) : vec3(0.05, 0.07, 0.11));
+	float cumba_h = step(0.45, hk(hid, 9.0));
+	float lit_mul = mix(0.6, 2.1, hk(hid, 10.0));
+	float shop_h = step(0.35, hk(hid, 11.0));
+	vec3 sign_col = sign_palette(hk(hid, 12.0));
+	float awning = step(0.6, hk(hid, 13.0));
+	float room_cool = step(0.88, hk(hid, 14.0));
+
+	vec3 col0 = base;
+	vec3 trim_col = base * vec3(1.9, 1.8, 1.6);
+	float lum = clamp(dot(base, vec3(0.333)) * 3.0, 0.55, 1.4);
+	if (rend) {
+		col0 = pal * lum * (0.9 + 0.2 * vnoise(vec2(along, y) * 1.4 + hid * 30.0));
+		trim_col = pal * 1.7 + 0.05;
+	} else if (timber) {
+		float bd = fract(along / 0.2);
+		float line = smoothstep(0.0, 0.07, bd) * smoothstep(1.0, 0.93, bd);
+		col0 = pal * (0.5 + 0.5 * line) * (0.8 + 0.4 * hash12(vec2(floor(along / 0.2), hid * 40.0))) * lum;
+		trim_col = pal * 2.4 + 0.06;
+	}
+	float hv = fract(hid * 997.0);
+	vec3 col = col0 * (0.95 + 0.25 * smoothstep(0.5, 1.6, night)) * (0.8 + 0.4 * fract(hv * 7.31));
+	float drip = smoothstep(0.6, 0.92, vnoise(vec2(along * 2.7 + hv * 40.0, y * 0.25)));
+	col *= 1.0 - 0.3 * drip * smoothstep(1.0, 6.0, y);
+	col *= 0.82 + 0.36 * vnoise(vec2(along, y) / 2.3 + hv * 20.0);
+	vec3 dressed = col;
+	if (fade <= 0.001) {
+		return col;  // under three pixels a window is gone anyway: skip the whole dressing
+	}
+
+	// storey string courses: a light band on each slab line, a shadow under it
+	float sy = y - storey_y0;
+	float fy = sy - floor(sy / storey_h) * storey_h;
+	float k = floor(sy / storey_h);
+	float to_slab = min(fy, storey_h - fy);
+	if (sy > -0.2 && y < wall_top_m - 0.5) {
+		dressed *= 1.0 + 0.32 * (1.0 - smoothstep(0.07, 0.07 + aa, to_slab));
+		dressed *= 1.0 - 0.3 * smoothstep(storey_h - 0.36, storey_h - 0.08, fy) * (1.0 - smoothstep(storey_h - 0.08, storey_h, fy));
+	}
+	// cornice: a stone band with dentils under the eave, and the shadow it throws
+	float ct = wall_top_m - y;
+	if (ct > 0.0 && ct < 0.5) {
+		float dent = ct > 0.2 && ct < 0.36 ? 0.55 + 0.45 * step(0.5, fract(along * 6.0)) : 1.0;
+		dressed = mix(dressed, trim_col * 0.9 * dent, 0.9);
+		dressed *= 1.0 + 0.35 * (1.0 - smoothstep(0.0, 0.05 + aa, abs(ct - 0.5)));
+	}
+	dressed *= 1.0 - 0.5 * smoothstep(wall_top_m - 1.3, wall_top_m - 0.5, y) * (1.0 - step(wall_top_m - 0.5, y));
+
+	float cx = floor(along / pitch);
+	float lx = along - (cx + 0.5) * pitch;
+	float ch = hash12(vec2(cx + hid * 131.0, k * 3.0 + 5.0));
+	float ch2 = hash12(vec2(ch * 91.7 + 3.1, cx + k * 7.0 + hid * 17.0));
+	float ch3 = hash12(vec2(ch2 * 53.3 + 1.7, cx * 3.0 + k));
+	if (sy >= 0.0 && y < wall_top_m - 0.5 && ch > 0.2) {
+		vec2 p = vec2(lx, fy);
+		float hh_k = k >= 3.0 ? hh * 0.86 : hh;  // the top floor sits lower under the eave
+		vec2 wc = vec2(0.0, 0.69 + hh_k);
+		bool shut = ch3 < 0.14;
+		bool open_sh = !shut && shutters > 0.5 && ch3 < 0.5;
+		float lit_p = clamp(lit_share * lit_mul, 0.0, 0.95);
+		bool lit = !shut && ch2 < lit_p;
+		bool cum = !shut && cumba_h > 0.5 && ch3 > 0.72 && ch3 < 0.84 && k >= 1.0;
+		bool balc = !cum && ch3 > 0.9 && k >= 1.0;
+		vec3 room_c = room_cool > 0.5 ? vec3(0.5, 0.7, 1.0) : mix(vec3(1.0, 0.5, 0.18), vec3(1.0, 0.78, 0.45), fract(ch2 * 11.3));
+		vec3 w = dressed;
+		if (cum) {
+			// bay window (cumba): a timber box on corbels, three lit panes, side facets in shade, a small roof
+			float bx = box(p, vec2(0.0, 1.35), vec2(1.0, 0.95), aa);
+			float facet = abs(lx) > 0.6 ? 0.55 : 1.0;
+			float boards = 0.65 + 0.35 * smoothstep(0.1, 0.4, abs(fract(along / 0.16) - 0.5) * 2.0);
+			vec3 wood = (rend || timber ? pal * 0.9 : vec3(0.18, 0.1, 0.055)) * facet * boards * (1.0 + 0.4 * lum);
+			float pane = box(p, vec2(0.0, 1.45), vec2(0.82, 0.64), aa);
+			float mull = max(1.0 - smoothstep(0.014, 0.014 + aa, min(abs(lx - 0.27), abs(lx + 0.27))), 1.0 - smoothstep(0.014, 0.014 + aa, abs(fy - 1.62)));
+			float pane_in = pane * (1.0 - mull);
+			float shade_in = 1.0 - 0.4 * smoothstep(0.6, 0.0, abs(lx));
+			w = mix(w, wood, bx);
+			w = mix(w, lit ? vec3(0.03) : vec3(0.02, 0.026, 0.04), pane_in);
+			w = mix(w, trim_col * 0.5, box(p, vec2(0.0, 0.42), vec2(0.95, 0.07), aa) * (1.0 - bx * 0.0));
+			w = mix(w, trim_col, box(p, vec2(0.0, 2.34), vec2(1.06, 0.05), aa));
+			float cor = box(vec2(abs(lx) - 0.7, fy), vec2(0.0, 0.22), vec2(0.08, 0.2), aa);
+			w = mix(w, wood * 0.5, cor);
+			w *= 1.0 - 0.35 * box(p, vec2(0.0, 0.15), vec2(1.0, 0.14), aa) * (1.0 - bx);
+			emit = room_c * 0.62 * shade_in * (lit ? 1.0 : 0.0) * pane_in * fade * (0.65 + 0.7 * ch2);
+			glass = pane_in * (lit ? 0.0 : 1.0);
+			dressed = w;
+		} else {
+			float sur_d = wsdf(p, wc + vec2(0.0, 0.05), hw + 0.16, hh_k + 0.12, arch);
+			float sur = cov(sur_d, aa);
+			float hole_d = wsdf(p, wc, hw, hh_k, arch);
+			float hole = cov(hole_d, aa);
+			float inner = clamp((fy - (wc.y - hh_k)) / (2.0 * hh_k), 0.0, 1.0);
+			w = mix(w, trim_col, sur * (timber ? 0.6 : 1.0));
+			float sill = box(p, vec2(0.0, wc.y - hh_k - 0.09), vec2(hw + 0.24, 0.05), aa);
+			w = mix(w, trim_col * 1.2, sill);
+			w *= 1.0 - 0.45 * box(p, vec2(0.0, wc.y - hh_k - 0.25), vec2(hw + 0.16, 0.13), aa) * (1.0 - sill);
+			vec3 pane = vec3(0.02, 0.026, 0.04);
+			float cur = 0.7 + 0.3 * smoothstep(0.2, 0.8, abs(fract(lx * 4.0 + ch * 6.0) - 0.5) * 2.0);
+			vec3 room = room_c * 0.62 * (0.55 + 0.7 * (1.0 - inner)) * cur * (0.65 + 0.7 * ch2);
+			float frame = max(1.0 - smoothstep(0.012, 0.012 + aa, abs(lx)), 1.0 - smoothstep(0.012, 0.012 + aa, abs(inner - 0.7) * 2.0 * hh_k));
+			float edge = 1.0 - smoothstep(0.0, 0.05, -hole_d);
+			float fr = max(frame, edge);
+			vec3 fcol = base * vec3(1.5, 1.45, 1.35) + (rend ? pal * 0.4 : vec3(0.0));
+			vec3 glass_col = lit ? vec3(0.02) : pane;
+			vec3 pane_col = mix(glass_col, fcol, fr);
+			if (shut) {
+				float slat = 0.55 + 0.45 * smoothstep(0.3, 0.7, abs(fract(fy * 14.0) - 0.5) * 2.0);
+				float gap = 1.0 - smoothstep(0.01, 0.01 + aa, abs(lx));
+				pane_col = shut_col * 1.4 * slat * (1.0 - 0.7 * gap) * (1.0 + 0.5 * ch2);
+			}
+			w = mix(w, pane_col, hole);
+			w *= 1.0 - hole * (0.55 * smoothstep(0.78, 1.0, inner) + 0.25 * (1.0 - smoothstep(0.0, 0.1, hw + lx)));
+			if (open_sh) {
+				// folded-back shutters either side of the opening: louvred timber in the house's colour
+				vec2 sc = vec2(abs(lx) - (hw + 0.2), fy);
+				float sh = box(sc, vec2(0.0, wc.y), vec2(0.15, hh_k), aa);
+				float slat = 0.5 + 0.5 * smoothstep(0.3, 0.7, abs(fract(fy * 12.0) - 0.5) * 2.0);
+				w = mix(w, shut_col * 1.6 * slat, sh * (1.0 - hole));
+			}
+			if (balc) {
+				float bw = hw + 0.5;
+				float slab = box(p, vec2(0.0, 0.55), vec2(bw, 0.075), aa);
+				float bars = (1.0 - smoothstep(0.012, 0.012 + aa * 0.8, abs(fract(lx / 0.13 + 0.5) - 0.5) * 0.13));
+				float rail = box(p, vec2(0.0, 1.08), vec2(bw - 0.02, 0.5), aa) * max(bars, 1.0 - smoothstep(0.015, 0.015 + aa, abs(fy - 1.56)));
+				w = mix(w, base * 0.9, slab);
+				w = mix(w, vec3(0.025, 0.027, 0.03), rail * 0.9);
+				w *= 1.0 - 0.4 * box(p, vec2(0.0, 0.38), vec2(bw, 0.15), aa) * (1.0 - slab);
+			}
+			float lit_m = (lit ? 1.0 : 0.0) * hole * (1.0 - fr);
+			glass = hole * (1.0 - fr) * (shut ? 0.0 : 1.0);
+			dressed = w;
+			emit = room * lit_m * fade + vec3(0.016, 0.024, 0.042) * hole * (1.0 - fr) * (lit ? 0.0 : 1.0) * (shut ? 0.0 : 1.0) * (0.4 + 0.6 * inner) * fade;
+			// a little light spills on the wall around a lit room
+			emit += (lit ? 1.0 : 0.0) * room_c * 0.1 * sur * (1.0 - hole) * fade;
+		}
+	}
+	if (sy < 0.0) {
+		// ground floor
+		float spitch = pitch + 1.0;
+		float scx = floor(along / spitch);
+		float slx = along - (scx + 0.5) * spitch;
+		float sc1 = hash12(vec2(scx + hid * 71.0, 9.0));
+		float sc2 = hash12(vec2(sc1 * 77.7 + 1.1, scx + hid * 5.0));
+		vec2 p = vec2(slx, y);
+		vec3 w = dressed;
+		w *= 0.75 + 0.25 * smoothstep(0.0, 0.7, y);  // damp plinth
+		if (shop_h > 0.5 && along > 0.8) {
+			float pil = 1.0 - smoothstep(0.0, aa + 0.01, spitch * 0.5 - 0.22 - abs(slx));  // stone pilaster between two shops
+			w = mix(w, trim_col * 0.85, pil);
+			float is_door = step(sc1, 0.28);
+			float win = box(p, vec2(0.0, 1.55), vec2(spitch * 0.5 - 0.3, 0.85), aa) * (1.0 - is_door);
+			float lit_s = step(sc2, 0.7);
+			vec3 shopc = mix(vec3(1.0, 0.82, 0.55), vec3(0.8, 0.9, 1.0), step(0.85, fract(sc2 * 7.7)));
+			float shelf = 0.65 + 0.35 * step(0.5, fract(y * 4.0 + sc1 * 3.0));
+			float mullion = 1.0 - smoothstep(0.012, 0.012 + aa, abs(abs(slx) - (spitch * 0.5 - 0.3) * 0.5));
+			vec3 glass_s = lit_s > 0.5 ? vec3(0.03) : vec3(0.02, 0.026, 0.04);
+			w = mix(w, mix(glass_s, base * 0.5, mullion * 0.6), win);
+			float door = box(p, vec2(0.0, 1.1), vec2(0.5, 1.1), aa) * is_door;
+			w = mix(w, vec3(0.05, 0.03, 0.02) * (0.7 + 0.6 * sc2), door);
+			float fascia = box(p, vec2(0.0, 2.78), vec2(spitch * 0.5 - 0.22, 0.26), aa);
+			float text = box(p, vec2(0.0, 2.78), vec2(spitch * 0.5 - 0.5, 0.11), aa) * step(0.4, fract(slx * 5.0 + sc1 * 9.0));
+			vec3 sgn_c = awning > 0.5 ? mix(vec3(0.5, 0.04, 0.03), vec3(0.5), step(0.5, fract(slx * 2.5))) : sign_col;
+			w = mix(w, sgn_c * (awning > 0.5 ? 1.0 : 0.6), fascia);
+			emit += shopc * 0.7 * shelf * win * lit_s * fade;
+			emit += sgn_c * (awning > 0.5 ? 0.12 : 0.55) * fascia * fade + vec3(1.0, 0.95, 0.8) * 0.9 * text * (awning > 0.5 ? 0.0 : 1.0) * fade;
+			emit += vec3(1.0, 0.8, 0.5) * 0.35 * door * (step(0.5, sc2)) * fade;
+			glass = max(glass, win * (1.0 - lit_s) * 0.8);
+		} else if (ch > 0.3) {
+			float lx2 = lx;
+			if (ch3 < 0.55) {
+				// a timber door in a stone surround (a round arch in an arched house)
+				float sur_d = wsdf(vec2(lx2, y), vec2(0.0, 1.15), 0.66, 1.15, arch);
+				float door_d = wsdf(vec2(lx2, y), vec2(0.0, 1.0), 0.5, 1.0, arch);
+				w = mix(w, trim_col * 0.75, cov(sur_d, aa));
+				w = mix(w, vec3(0.045, 0.03, 0.022) * (0.7 + 0.6 * ch2), cov(door_d, aa));
+			} else {
+				float sur = box(vec2(lx2, y), vec2(0.0, 1.35), vec2(1.0, 0.85), aa);
+				float rib = 0.6 + 0.4 * smoothstep(0.3, 0.7, abs(fract(y * 9.0) - 0.5) * 2.0);
+				w = mix(w, vec3(0.1, 0.1, 0.105) * rib, sur);
+			}
+		}
+		dressed = w;
+	}
+	return mix(col, dressed, fade);
+}
 
 void vertex() {
 	wall_height = VERTEX.y;
+	m_pos = VERTEX;
+	m_nrm = NORMAL;
+	row_id = hash12(floor(MODEL_MATRIX[3].xz * 0.5));
+	house_id = UV2.x;
+	is_sign = (COLOR.a > 0.75 && COLOR.a < 0.95) ? 1.0 : 0.0;
+	sign_row = floor(COLOR.r * 16.0 + 0.5);
+	sign_uv = UV2;
 }
 
 void fragment() {
@@ -34,9 +340,24 @@ void fragment() {
 	float roof = step(0.25, COLOR.a) - face;
 	float wall = 1.0 - step(0.25, COLOR.a);
 	vec3 photo = texture(albedo_tex, UV).rgb;
+	vec3 sign_c = vec3(0.0);
+	if (is_sign > 0.5) {
+		sign_c = texture(sign_tex, vec2(clamp(sign_uv.x, 0.003, 0.997), (sign_row + clamp(sign_uv.y, 0.012, 0.988)) / sign_rows)).rgb;
+		photo = sign_c;
+	}
+	vec3 house_tint = vec3(1.0);
+	vec3 glow_tint = vec3(1.0);
+	if (wall_fx > 0.5) {
+		// each placed house gets its own paint tone and its own lit-window level and lamp colour (house_id is per placed house)
+		house_tint = mix(vec3(1.0), mix(vec3(1.1, 1.0, 0.86), vec3(0.88, 0.97, 1.1), hk(house_id, 21.0)), 0.55) * (0.86 + 0.28 * hk(house_id, 22.0));
+		glow_tint = vec3(1.0, mix(0.86, 1.06, hk(house_id, 23.0)), mix(0.7, 1.12, hk(house_id, 24.0))) * mix(0.55, 1.25, hk(house_id, 25.0));
+		photo *= mix(house_tint, vec3(1.0), is_sign);
+	}
 	vec3 plain = COLOR.rgb;
 	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = relief * face;
+	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign);
+	vec3 wall_emit = vec3(0.0);
+	float wall_glass = 0.0;
 	if (textured_walls && face < 0.5) {
 		if (roof > 0.5) {
 			plain = COLOR.rgb * texture(roof_tex, UV).rgb * 2.2;
@@ -45,21 +366,35 @@ void fragment() {
 			float grime = mix(0.6, 1.0, smoothstep(0.0, 2.5, wall_height));  // grime and shade at the foot of a wall
 			// the CC0 clay plaster is ochre: keep its grain, take most of its hue out so the vertex colour sets the paint
 			vec3 wt = texture(wall_tex, UV).rgb;
+			vec3 wnm = texture(wall_nrm, UV).rgb;
+			if (wall_fx > 0.5) {
+				// repeat-free brick: a second read at another scale where a slow noise says so (narrow blend, no ghosting)
+				float kb = smoothstep(0.46, 0.54, vnoise(UV * wall_uv_m / 3.7 + 11.0));
+				vec2 uvb = UV * 0.618 + vec2(0.37, 0.21);
+				wt = mix(wt, texture(wall_tex, uvb).rgb, kb);
+				wnm = mix(wnm, texture(wall_nrm, uvb).rgb, kb);
+			}
 			wt = mix(vec3(dot(wt, vec3(0.2126, 0.7152, 0.0722))), wt, wall_saturation);
 			plain = COLOR.rgb * wt * wall_gain * grime;
-			NORMAL_MAP = texture(wall_nrm, UV).rgb;
+			NORMAL_MAP = wnm;
 			NORMAL_MAP_DEPTH = 0.8;
+			vec3 nl = normalize(m_nrm);
+			if (wall_fx > 0.5 && (abs(nl.x) > 0.7 || nl.z > 0.7)) {
+				float px = length(fwidth(vec2(UV.x * wall_uv_m, m_pos.y)));
+				plain = dress_wall(plain, nl, m_pos, UV, px, house_id, wall_emit, wall_glass);
+				NORMAL_MAP_DEPTH = 0.8 * (1.0 - wall_glass);  // glass is smooth: the brick relief made it glitter with probe stars
+			}
 		}
 	}
 	ALBEDO = (face * photo + (1.0 - face) * plain) * tint;
 	// dark glass and shop windows catch the sky at grazing angles; the lum band is linear, about sRGB 0.12 to 0.25
 	float lum = dot(photo, vec3(0.2126, 0.7152, 0.0722));
 	float glass = face * (1.0 - smoothstep(0.012, 0.05, lum)) * clamp(1.0 - night * 0.5, 0.0, 1.0);
-	ROUGHNESS = mix(0.85, 0.3, glass);
-	SPECULAR = mix(0.2, 0.5, glass);
+	ROUGHNESS = mix(mix(0.85, 0.3, glass), 0.16, wall_glass);
+	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
 	// the glow only on the street face (roofs never glow); plain walls get a faint warm lift after dark, or the steps between rows read as black holes
-	vec3 glow = texture(night_tex, UV).rgb;
-	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0) {
+	vec3 glow = is_sign > 0.5 ? sign_c * sign_gain : texture(night_tex, UV).rgb;
+	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0 && is_sign < 0.5) {
 		float near = 1.0 - smoothstep(interior_end_m * 0.6, interior_end_m, -VERTEX.z);
 		if (near > 0.0) {
 			vec3 vts = vec3(dot(VIEW, TANGENT), dot(VIEW, BINORMAL), dot(VIEW, NORMAL));  // toward the camera, tangent space
@@ -71,5 +406,8 @@ void fragment() {
 			glow = mix(glow, room, window * near);
 		}
 	}
-	EMISSION = glow * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08;  // plain keeps the brick and concrete grain after dark
+	glow *= mix(glow_tint, vec3(1.0), is_sign);
+	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
+	vec3 wash = photo * street_wash * mix(0.18, 1.0, wash_k) * (1.0 - is_sign);
+	EMISSION = (glow + wash) * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
 }

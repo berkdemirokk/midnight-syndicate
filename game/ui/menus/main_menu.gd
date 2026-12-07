@@ -19,8 +19,10 @@ const DISTRICT_MAP_SCENE: String = "res://ui/menus/district_map.tscn"
 const PURSUIT_SELECT_SCENE: String = "res://race/pursuit/pursuit_select.tscn"
 const ONBOARDING_SCENE: String = "res://ui/menus/onboarding.tscn"
 const RACE_SCENE: String = "res://race/race_scene.tscn"
+const CITY_SELECT_SCENE: String = "res://ui/menus/city_select.tscn"  ## world cities (CityCatalog)
 const STAGE_SCRIPT: String = "res://ui/showroom/showroom_stage.gd"
 const STAR_PIPS: Script = preload("res://ui/theme/star_pips.gd")
+const ICON: Script = preload("res://ui/theme/ui_icon.gd")
 const CAREER_SCREEN: Script = preload("res://ui/menus/event_select.gd")  ## one district rule for menu and career
 
 const EDGE_PX: float = 88.0
@@ -30,11 +32,24 @@ const NAV_PX: int = 32
 const NAV_H_PX: float = 88.0  ## nav row height on desktop too: the release made 88 px the menu touch target
 const CARD_W: float = 520.0
 const PLAY_H: float = 92.0
+## Phone column widths (nav, featured card) in canvas units: 500 and 700 on a 19.5:9 canvas (2340 wide). A 16:9 phone
+## (iPhone SE) or a 4:3 iPad has a 1920 canvas, where those widths left 29 % of the width and the columns covered the car.
+const PHONE_COLS_WIDE: Vector2 = Vector2(500.0, 700.0)
+const PHONE_COLS_NARROW: Vector2 = Vector2(430.0, 640.0)
+const PHONE_CANVAS_NARROW_W: float = 1920.0
+const PHONE_CANVAS_WIDE_W: float = 2340.0
+const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the gap between the columns the car's width may take
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
 const INTRO_STAGGER_S: float = 0.05
 const INTRO_RISE_PX: float = 24.0
+## Phone builds (MSTheme.phone, tablets too): the stage's 3D pixels may grow to at most this many times the count it
+## rendered while the engine sized it in canvas units (2340x1080 x the lite 0.8 on a 2796x1290 phone). Physical pixels
+## are 1.43x there, so that phone gets them in full; a 2732x2048 tablet would be 2.03x and is held at 1.5x through the
+## 3D scale (the SubViewport keeps the window pixels: one resample, not two). 1.0 keeps every phone at the old count.
+## Desktop is never held. Not measured on an iPhone yet: that measurement sets the final value.
+const STAGE_PHONE_MAX_PIXEL_GROWTH: float = 1.5
 
 ## Off in headless runs (no GPU, and tests load the menu many times); captures and the game have a display.
 static var showroom_enabled: bool = DisplayServer.get_name() != "headless"
@@ -44,6 +59,7 @@ var stage: Node3D = null  ## the showroom (null without one)
 
 var _backdrop: MenuBackdrop
 var _stage_box: SubViewportContainer = null
+var _stage_base_scale: float = 1.0  ## the showroom profile's 3D scale for the stage (lite: capped at 0.8), before _fit_box adapts it to the window
 var _holder: Control
 var _orbit: Control
 var _fg: Control
@@ -106,9 +122,14 @@ func _ready() -> void:
 	_build_foreground()
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(_refresh_stats)
+	resized.connect(_fit_districts)
+	_fit_districts.call_deferred()
+	resized.connect(_fit_3d)  # the canvas rect changed (another aspect)
+	get_viewport().size_changed.connect(_fit_3d)  # the window pixels changed (the canvas rect may be the same)
 	_refresh_text()
 	_race_btn.grab_focus()
 	_play_intro()
+	_fit_car_gap.call_deferred()
 	# A lost online connection leaves its reason here once.
 	var net: NetSession = get_tree().root.get_node_or_null(NetSession.NODE_NAME) as NetSession
 	if net != null and net.last_message != "":
@@ -136,22 +157,120 @@ func _build_stage() -> void:
 	var lite: bool = MSTheme.phone or Settings.get_preset_id() == "low"
 	_stage_box = SubViewportContainer.new()
 	_stage_box.name = "Showroom3D"
-	_stage_box.stretch = true
-	_stage_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage_box.stretch = true  # the SubViewport takes the box size; _fit_box() makes that the physical pixels
 	_stage_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
 	vp.handle_input_locally = false
 	vp.audio_listener_enable_3d = false
-	Settings.apply_to_viewport(vp)
+	Settings.apply_showroom_to_viewport(vp)  # desktop Medium/High: native scale and MSAA 4x (Settings.SHOWROOM_MSAA)
 	if lite:
-		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: fewer pixels, no mirror, no shadow
+		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: 0.8 of the stage pixels, no mirror, no shadow
+	_stage_base_scale = vp.scaling_3d_scale
 	_stage_box.add_child(vp)
 	add_child(_stage_box)
+	_fit_box(_stage_box)
 	var script: Script = load(STAGE_SCRIPT) as Script
 	stage = script.new("lite" if lite else "full") as Node3D
 	vp.add_child(stage)
 	_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
+
+
+## Pixel size of a 3D SubViewport that covers `canvas` units drawn at `px_per_unit` viewport pixels per unit: the
+## physical pixels of that rect.
+static func stage_pixel_size(canvas: Vector2, px_per_unit: Vector2) -> Vector2i:
+	var want: Vector2 = canvas * px_per_unit
+	return Vector2i(maxi(roundi(want.x), 2), maxi(roundi(want.y), 2))
+
+
+## 3D scale of a stage of `px` pixels covering `canvas` units, from the profile's `base` scale:
+## - fewer pixels than canvas units (a window under the 1080 canvas: iPhone SE 1334x750, XR 1792x828, a desktop at
+##   1366x768): the scale rises so the 3D pixel count stays what it was while the stage was sized in canvas units, up
+##   to native (1.0). At the base scale those screens rendered the car at 0.48 to 0.59 of the old pixels, softer than
+##   before (review 2026-12-03);
+## - a phone with more pixels than STAGE_PHONE_MAX_PIXEL_GROWTH allows: the scale falls so the 3D count is held there;
+## - otherwise the base scale.
+static func stage_3d_scale(base: float, canvas: Vector2, px: Vector2i, phone: bool) -> float:
+	var growth: float = (float(px.x) * float(px.y)) / maxf(canvas.x * canvas.y, 1.0)
+	if growth < 1.0:
+		return minf(1.0, base / sqrt(maxf(growth, 0.01)))
+	if phone and growth > STAGE_PHONE_MAX_PIXEL_GROWTH:
+		return base * sqrt(STAGE_PHONE_MAX_PIXEL_GROWTH / growth)
+	return base
+
+
+## Canvas units of this menu -> pixels of the viewport it draws into (window pixels in the game: 1.0 on a 1920x1080
+## window, 1.333 at 2560x1440, 2.0 at 4K, about 1.194 on a 2796x1290 phone).
+func stage_px_per_unit() -> Vector2:
+	return (get_viewport_transform() * get_global_transform()).get_scale()
+
+
+## Renders a full-rect 3D box at the physical pixels of the rect it covers. A stretch SubViewportContainer sizes its
+## SubViewport from its own size in canvas units (Godot 4.7.2 subviewport_container.cpp: set_size_force(get_size() /
+## shrink)), which is 1920x1080 on every 16:9 window: the car was upscaled on a 1440p or 4K monitor next to sharp UI.
+## So the box takes the pixel size and is scaled back by canvas / pixels: same rect on screen, one texel per pixel.
+func _fit_box(box: SubViewportContainer) -> void:
+	if not box.is_inside_tree() or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var pxi: Vector2i = stage_pixel_size(size, stage_px_per_unit())
+	var px: Vector2 = Vector2(pxi)
+	box.position = Vector2.ZERO
+	box.size = px
+	box.scale = size / px
+	if box == _stage_box and box.get_child_count() > 0 and box.get_child(0) is SubViewport:
+		(box.get_child(0) as SubViewport).scaling_3d_scale = stage_3d_scale(_stage_base_scale, size, pxi, MSTheme.phone)
+
+
+## Desktop district progress only where it clears the nav column: with eight 88 px nav rows on a 1080 canvas it ran over
+## SETTINGS and QUIT. The career screen and its city map carry the same progress.
+func _fit_districts() -> void:
+	var dist: Control = _fg.get_node_or_null("Districts") as Control if _fg != null else null
+	var nav: Control = _fg.get_node_or_null("Menu") as Control if _fg != null else null
+	if dist == null or nav == null:
+		return
+	var top: float = size.y - (MSTheme.safe_insets().w + EDGE_Y_PX) - dist.get_combined_minimum_size().y
+	dist.visible = not MSTheme.phone and top >= nav.position.y + nav.get_combined_minimum_size().y + 12.0
+
+
+## Nav and featured card widths of the phone layout for a canvas `w` canvas units wide (see PHONE_COLS_*).
+static func phone_cols(w: float) -> Vector2:
+	var t: float = clampf((w - PHONE_CANVAS_NARROW_W) / (PHONE_CANVAS_WIDE_W - PHONE_CANVAS_NARROW_W), 0.0, 1.0)
+	return PHONE_COLS_NARROW.lerp(PHONE_COLS_WIDE, t)
+
+
+func _canvas_w() -> float:
+	return get_viewport().get_visible_rect().size.x
+
+
+## Phone: the car stands between the nav column and the featured card, whatever the screen shape. The stage sizes its dolly
+## and sideways shift from the free span; the car plate follows its centre.
+func _fit_car_gap() -> void:
+	if not MSTheme.phone or stage == null or not is_instance_valid(stage) or size.x <= 0.0 or size.y <= 0.0:
+		return
+	var navbox: Control = _fg.get_node_or_null("Menu") as Control
+	var card: Control = _fg.get_node_or_null("Featured") as Control
+	if navbox == null or card == null:
+		return
+	var left: float = (navbox.position.x + navbox.size.x) / size.x
+	var right: float = card.position.x / size.x
+	if right - left < 0.15:
+		return
+	stage.call("fit_gap", left, right, size.x / size.y, PHONE_CAR_GAP_FILL)
+	var plate: Control = _fg.get_node_or_null("CarPlate") as Control
+	if plate != null:
+		plate.offset_left = ((left + right) * 0.5 - 0.5) * size.x
+		plate.offset_right = plate.offset_left
+
+
+## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
+func _fit_3d() -> void:
+	_fit_car_gap.call_deferred()
+	if _stage_box != null:
+		_fit_box(_stage_box)
+	if _holder != null:
+		for c: Node in _holder.get_children():
+			if c is SubViewportContainer and not c.is_queued_for_deletion():
+				_fit_box(c as SubViewportContainer)
 
 
 func _on_orbit_input(event: InputEvent) -> void:
@@ -218,12 +337,17 @@ func _build_foreground() -> void:
 	_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fg)
 
-	# Top left: wordmark.
+	# Top left: wordmark, with the game's one-line identity under it.
 	var logo := Logotype.new(0.62 if not MSTheme.phone else 0.75, true)
 	logo.name = "Logo"
 	logo.position = Vector2(ex, ey - 8.0)
 	_fg.add_child(logo)
 	_intro_items.append(logo)
+	var rule := MSTheme.make_label(I18n.t("menu.rule_world"), "tracked", MSTheme.px(18), MSTheme.RED)
+	rule.name = "RuleWorld"
+	rule.position = Vector2(ex + 2.0, ey - 8.0 + logo.get_combined_minimum_size().y + MSTheme.px(4))
+	_fg.add_child(rule)
+	_intro_items.append(rule)
 
 	# Top right: profile strip (REP + next unlock, cash, stars). The panel sizes itself to the stats; a button fills it
 	# and opens the profile card.
@@ -280,10 +404,14 @@ func _build_foreground() -> void:
 	_rep_bar.max_value = 1.0
 	_rep_bar.step = 0.0
 	rep_side.add_child(_rep_bar)
+	_stat_divider(strip)
+	var cash_box: VBoxContainer = _stat_box(strip, "results.reward_cash")
 	_cash_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.GOLD)
-	_stat_box(strip, "results.reward_cash").add_child(_cash_val)
+	cash_box.add_child(_cash_val)
+	_stat_divider(strip)
+	var stars_box: VBoxContainer = _stat_box(strip, "results.reward_stars")
 	_stars_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL)
-	_stat_box(strip, "results.reward_stars").add_child(_stars_val)
+	stars_box.add_child(_stars_val)
 
 	# Left: navigation.
 	var navbox := VBoxContainer.new()
@@ -295,10 +423,13 @@ func _build_foreground() -> void:
 	navbox.offset_top = -400.0 if not MSTheme.phone else -380.0
 	_fg.add_child(navbox)
 	_career_btn = _nav_button(navbox, "menu.career", _on_career)
+	_nav_button(navbox, "menu.cities", _on_cities)
 	_quick_btn = _nav_button(navbox, "menu.quick_race", _on_quick_race)
+	_nav_divider(navbox)  # drive entries above, garage and system below
 	_garage_btn = _nav_button(navbox, "menu.garage", _on_garage)
 	_pursuit_btn = _nav_button(navbox, "menu.pursuit", _on_pursuit)
 	_records_btn = _nav_button(navbox, "menu.records", _on_records)
+	_records_btn.visible = not MSTheme.phone  # phone: CITIES takes the row; records stay one tap away in the profile panel
 	# Experimental LAN online: only with NetConfig.ENABLED or --experimental-online (see docs/design/ONLINE_LAN.md).
 	if NetConfig.is_enabled():
 		_online_btn = _nav_button(navbox, "net.menu_button", _on_online)
@@ -382,17 +513,29 @@ func _build_foreground() -> void:
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.offset_right = -exr
 	card.offset_bottom = -eyb
-	card.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else 700.0, 0.0)
+	card.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else phone_cols(_canvas_w()).y, 0.0)
 	_fg.add_child(card)
 	_intro_items.append(card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", MSTheme.px(8))
 	card.add_child(col)
+	var accent := ColorRect.new()  # racing-red rule over the featured event: the card reads as the primary block
+	accent.name = "Accent"
+	accent.color = MSTheme.RED
+	accent.custom_minimum_size = Vector2(0.0, 2.0)
+	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(accent)
+	var cap_row := HBoxContainer.new()
+	cap_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	cap_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cap_row.add_child(ICON.new("slashes", float(MSTheme.px(14)), MSTheme.RED))
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
-	col.add_child(_f_caption)
+	cap_row.add_child(_f_caption)
+	col.add_child(cap_row)
 	_f_name = MSTheme.make_label("", "display", MSTheme.px(46), MSTheme.PEARL)
-	_f_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_f_name.clip_text = true
+	_f_name.name = "FeaturedName"
+	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
+	_f_name.max_lines_visible = 2
 	col.add_child(_f_name)
 	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.TITANIUM)
 	col.add_child(_f_meta)
@@ -441,6 +584,12 @@ func _build_foreground() -> void:
 	plate.add_child(_car_class)
 	_car_name = BrandBadge.new(MSTheme.px(40), MSTheme.px(14), MSTheme.px(22), true)
 	plate.add_child(_car_name)
+	var plate_rule := ColorRect.new()  # closes the car identity: class, name, rule, then the orbit hint
+	plate_rule.color = MSTheme.RED
+	plate_rule.custom_minimum_size = Vector2(MSTheme.px(56), 2.0)
+	plate_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	plate_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(plate_rule)
 	_hint = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.visible = stage != null
@@ -488,20 +637,52 @@ func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
 	return box
 
 
+## Hairline between two stats of the profile strip: REP, CASH and STARS read as three columns, not one number.
+func _stat_divider(parent: Container) -> void:
+	var d := ColorRect.new()
+	d.color = MSTheme.tint(MSTheme.TITANIUM, 0.22)
+	d.custom_minimum_size = Vector2(1.0, MSTheme.px(34))
+	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(d)
+
+
+## Group break in the navigation: a short racing-red rule fading into a hairline. Adds hierarchy without a caption.
+func _nav_divider(parent: Container) -> void:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 0)
+	var red := ColorRect.new()
+	red.color = MSTheme.RED
+	red.custom_minimum_size = Vector2(MSTheme.px(28), 1.0)
+	red.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(red)
+	var line := ColorRect.new()
+	line.color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
+	line.custom_minimum_size = Vector2(0.0, 1.0)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(line)
+	parent.add_child(row)
+
+
 ## Navigation entry: big Anton capitals on no plate; hover lifts a graphite plate, focus adds the red edge.
 func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
-	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else 500.0, maxf(NAV_H_PX, MSTheme.button_h()))
+	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else phone_cols(_canvas_w()).x, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", MSTheme.font("display"))
+	b.add_theme_font_override("font", MSTheme.font("slant"))  # the wordmark's leaning Anton, as on PLAY and RACE
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
-	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.5), MSTheme.tint(MSTheme.TITANIUM, 0.22), 2)  # a plate, so the column reads as buttons
-	clear.content_margin_left = MSTheme.px(18)
-	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.8), MSTheme.tint(MSTheme.TITANIUM, 0.6), 3)
-	hover.content_margin_left = MSTheme.px(18)
-	var focus: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.85), MSTheme.RED, 4)
-	focus.content_margin_left = MSTheme.px(18)
+	# Chamfered graphite slabs with a racing-red edge (the garage and results language); hover and focus thicken the edge.
+	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.78), MSTheme.tint(MSTheme.RED, 0.55), 3)
+	clear.border_width_bottom = 1
+	clear.border_color = MSTheme.tint(MSTheme.RED, 0.55)
+	clear.content_margin_left = MSTheme.px(22)
+	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.RED, 6)
+	hover.content_margin_left = MSTheme.px(22)
+	var focus: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), MSTheme.RED, 8)
+	focus.content_margin_left = MSTheme.px(22)
 	focus.draw_center = true
 	b.add_theme_stylebox_override("normal", clear)
 	b.add_theme_stylebox_override("hover", hover)
@@ -559,12 +740,12 @@ func set_backdrop(node: Node) -> void:
 		node.get_parent().remove_child(node)
 	var container := SubViewportContainer.new()
 	container.stretch = true
-	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vp := SubViewport.new()
 	vp.handle_input_locally = false
 	container.add_child(vp)
 	_holder.add_child(container)
+	_fit_box(container)  # physical pixels, as the showroom
 	vp.add_child(node)
 
 
@@ -645,7 +826,7 @@ func _event_meta(id: String) -> String:
 
 
 func _money(v: int) -> String:
-	return I18n.t("garage.money").replace("%d", RaceHUD.group_int(v))
+	return RaceHUD.money(v)
 
 
 func _refresh_text() -> void:
@@ -696,7 +877,7 @@ func _refresh_stats() -> void:
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
 	_car_name.set_car(car_id)
-	_car_class.text = GarageText.t("garage.class_" + CarCatalog.class_id(car_id))
+	_car_class.text = GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(car_id) else "garage.class_" + CarCatalog.class_id(car_id))
 	if stage != null and str(stage.get("car_id")) != car_id:
 		stage.call("show_car", car_id)
 	if _profile_card != null:
@@ -855,6 +1036,10 @@ static func quick_race_id() -> String:
 
 func _on_career() -> void:
 	_open(EVENT_SELECT_SCENE)
+
+
+func _on_cities() -> void:
+	_open(CITY_SELECT_SCENE)
 
 
 func _on_garage() -> void:

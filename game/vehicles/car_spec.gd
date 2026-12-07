@@ -34,6 +34,7 @@ extends Resource
 @export var reverse_force_share: float = 0.5  ## reverse drive as a fraction of engine_force
 @export var reverse_engage_ms: float = 0.5  ## below this forward speed (m/s), brake input means reverse
 @export var brake_force: float = 21000.0
+@export var handbrake_force: float = 0.0  ## total rear axle braking force in N; 0 keeps legacy behaviour
 @export var brake_front_share: float = 0.62  ## fraction of brake force on the front axle
 @export var engine_brake: float = 1400.0
 @export var gear_count: int = 6
@@ -45,6 +46,7 @@ extends Resource
 @export var idle_rpm: float = 1000.0
 @export var redline_rpm: float = 7500.0
 @export var launch_rpm: float = 4200.0  ## clutch slip: torque is read at least at this rpm while the car is slow
+@export var drive_force_limit_n: float = 0.0  ## traction control: wheel drive force cap in N before nitro (0 = off), so short low gears do not just spin the tyres
 @export var shift_time_s: float = 0.16  ## torque cut during an upshift
 @export var upshift_rpm_norm: float = 0.97  ## upshift at this fraction of redline
 @export var downshift_rpm_norm: float = 0.42
@@ -56,6 +58,7 @@ extends Resource
 @export var rolling_resistance: float = 180.0
 
 @export_group("Grip")
+@export var guard_scrub_coefficient: float = 0.0  ## tangential drag after sustained contact with the frictionless TrackGuard, as a share of the normal impulse; 0 = legacy (no scrub)
 @export var grip_front: float = 1.5  ## peak lateral friction coefficient, arcade
 @export var grip_rear: float = 1.6
 @export var lateral_stiffness: float = 1.0  ## lateral grip saturates at this slip speed (m/s) when standing still
@@ -81,6 +84,7 @@ extends Resource
 @export var drift_max_angle_deg: float = 48.0  ## counter-steer assist pushes back past this
 @export var drift_exit_time: float = 0.35
 @export var counter_steer_assist: float = 1.0  ## 0 none .. 1 full
+@export var counter_steer_input_priority: float = 0.0  ## reduces automatic steering with deliberate player input; 0 keeps legacy behaviour
 @export var counter_steer_start: float = 0.5  ## fraction of drift_max_angle_deg where the assist starts
 @export var drift_yaw_damp_mult: float = 6.0  ## extra yaw damping at full assist, so a spin past drift_max_angle_deg is caught
 @export var drift_throttle_grip: float = 0.5  ## while drifting, drive may use this fraction of the tyre load (throttle holds the slide)

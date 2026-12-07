@@ -3,31 +3,50 @@
     1920,
     1061
   ],
-  "luma_max": 0.999,
+  "luma_max": 0.998,
   "luma_min": 0.0,
   "name": "galata_day",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 385,
-    "draw_calls_min": 373,
+    "draw_calls": 311,
+    "draw_calls_min": 298,
     "driver": "vulkan",
-    "fps": 284.269,
-    "frame_ms_avg": 3.518,
-    "frame_ms_p95": 4.818,
-    "frame_ms_p99": 5.346,
+    "fps": 155.862,
+    "frame_ms_avg": 6.416,
+    "frame_ms_p95": 8.335,
+    "frame_ms_p99": 9.351,
     "frames": 60,
-    "objects": 14839,
+    "objects": 494,
     "os": "Windows",
-    "primitives": 461399,
+    "primitives": 257066,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 909.853,
+    "video_mem_mb": 892.47,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/galata_day.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/review-latest-changes-f4a761/evidence/screens/tod_tracks/galata_day.png",
   "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
   "scenario": "tod_tracks"
 }

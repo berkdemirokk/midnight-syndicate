@@ -1,0 +1,787 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[PASS] test_ai_churn.gd::test_queued_car_is_not_stuck {"queue_gap_m":13.26,"queue_stuck_events":0}
+[PASS] test_ai_churn.gd::test_closing_car_brakes_before_contact {"closing_contacts":0}
+[PASS] test_ai_defence.gd::test_defender_commands_one_move_toward_attacker {"defence_car_lateral_m":0.0,"defence_commanded_shift_m":1.5}
+[PASS] test_ai_defence.gd::test_defence_is_off_by_default {}
+[PASS] test_ai_muscle.gd::test_sledge_two_laps_without_recovery {"sledge_max_abs_lateral_m":5.37,"sledge_stuck_events":0}
+[PASS] test_ai_muscle.gd::test_no_brake_input_at_walking_pace_behind_a_stopped_car {"stopped_car_brake_ticks":0,"stopped_car_min_forward_ms":0.0}
+[PASS] test_ai_race.gd::test_track_maths {"curvature_hairpin_radius_m":27.0688531996069,"lateral_3m_left_m":-2.99999666213989,"lateral_3m_right_m":2.99999642372131,"progress_max_error_m":0.0000118800006703168,"target_speed_hairpin_ms":15.1685609817505,"target_speed_straight_ms":57.0691261291504,"track_length_m":1265.146484375,"track_samples":316}
+[PASS] test_ai_race.gd::test_single_ai_two_laps {"solo_lap1_s":52.3833333333316,"solo_lap2_s":48.6833333333306,"solo_max_abs_lateral_m":6.24897146224976,"solo_stuck_events":0}
+[PASS] test_ai_race.gd::test_four_ai_race {"car0_min_up_y":0.999738335609436,"car1_min_up_y":0.999743938446045,"car2_min_up_y":0.999795198440552,"car3_min_up_y":0.99981027841568,"race_pos1_best_lap_s":49.2499999999972,"race_pos1_total_s":102.833333333329,"race_pos2_best_lap_s":50.3333333333305,"race_pos2_total_s":103.833333333329,"race_pos3_best_lap_s":51.7499999999971,"race_pos3_total_s":108.349999999995,"race_pos4_best_lap_s":55.4499999999969,"race_pos4_total_s":115.066666666661}
+[PASS] test_ai_race.gd::test_countdown {"countdown_moved_before_go_m":0.0}
+[PASS] test_ai_race.gd::test_reverse_across_start_adds_no_lap {}
+[PASS] test_ai_race.gd::test_rubber_band_uses_race_gap {"rubber_band_at_-225m":0.96,"rubber_band_at_-700m":0.92,"rubber_band_at_225m":1.04,"rubber_band_at_700m":1.08,"rubber_band_at_75m":1.0}
+[PASS] test_ai_race.gd::test_overtake_shifts_lane {"overtake_max_shift_m":3.27835559844971}
+[PASS] test_ai_race.gd::test_stuck_recovery {"stuck_events_held":1,"stuck_forward_after_release_m":196.695438050913}
+[PASS] test_ai_race.gd::test_wrong_way_signal {}
+[PASS] test_ai_race.gd::test_reset_never_teleports_into_occupied_candidate {}
+[PASS] test_ai_traffic.gd::test_rival_does_not_hit_slow_traffic_car {"traffic_pass_min_centre_gap_m":2.87,"traffic_pass_rival_s":208.1}
+[PASS] test_ai_traffic.gd::test_spot_free_counts_ambient_cars {}
+[PASS] test_car_validation.gd::test_every_car_has_scene_lods_and_nodes {}
+[PASS] test_car_validation.gd::test_every_car_spec_is_physical {}
+[PASS] test_car_validation.gd::test_every_car_wheels_sit_on_the_ground {}
+[PASS] test_car_validation.gd::test_every_car_lod0_nodes_and_surfaces_within_limits {"arden_bruiser_lod0_objects":9,"arden_bruiser_lod0_surfaces":10,"arden_havoc_lod0_objects":9,"arden_havoc_lod0_surfaces":11,"arden_ramjet_lod0_objects":9,"arden_ramjet_lod0_surfaces":10,"arden_shaker_lod0_objects":9,"arden_shaker_lod0_surfaces":10,"atmaca_modified_lod0_objects":9,"atmaca_modified_lod0_surfaces":12,"bosfor_galata_lod0_objects":9,"bosfor_galata_lod0_surfaces":12,"bosfor_kartal_lod0_objects":9,"bosfor_kartal_lod0_surfaces":12,"bosfor_kivilcim_lod0_objects":9,"bosfor_kivilcim_lod0_surfaces":11,"bosfor_lale_lod0_objects":9,"bosfor_lale_lod0_surfaces":12,"bosfor_moda_lod0_objects":9,"bosfor_moda_lod0_surfaces":12,"bosfor_pera_lod0_objects":9,"bosfor_pera_lod0_surfaces":12,"bosfor_sahil_lod0_objects":9,"bosfor_sahil_lod0_surfaces":11,"bosfor_serce_lod0_objects":9,"bosfor_serce_lod0_surfaces":11,"bosfor_vali_lod0_objects":9,"bosfor_vali_lod0_surfaces":11,"bosfor_yildirim_lod0_objects":9,"bosfor_yildirim_lod0_surfaces":12,"kestrel_apex_lod0_objects":9,"kestrel_apex_lod0_surfaces":11,"kestrel_gtr_lod0_objects":9,"kestrel_gtr_lod0_surfaces":12,"kestrel_lynx_lod0_objects":9,"kestrel_lynx_lod0_surfaces":12,"kestrel_marten_lod0_objects":9,"kestrel_marten_lod0_surfaces":11,"kestrel_revenant_lod0_objects":9,"kestrel_revenant_lod0_surfaces":11,"kestrel_strike_lod0_objects":9,"kestrel_strike_lod0_surfaces":11,"kestrel_vanta_lod0_objects":9,"kestrel_vanta_lod0_surfaces":12,"noctra_azure_lod0_objects":9,"noctra_azure_lod0_surfaces":10,"noctra_meridian_lod0_objects":9,"noctra_meridian_lod0_surfaces":12,"noctra_regent_lod0_objects":8,"noctra_regent_lod0_surfaces":10,"noctra_sable_lod0_objects":9,"noctra_sable_lod0_surfaces":12,"noctra_sovereign_lod0_objects":9,"noctra_sovereign_lod0_surfaces":12,"noctra_titan_lod0_objects":8,"noctra_titan_lod0_surfaces":10,"noctra_vela_lod0_objects":9,"noctra_vela_lod0_surfaces":11,"noctra_volta_lod0_objects":9,"noctra_volta_lod0_surfaces":12,"police_interceptor_lod0_objects":9,"police_interceptor_lod0_surfaces":12,"police_patrol_lod0_objects":9,"police_patrol_lod0_surfaces":12,"police_suv_lod0_objects":9,"police_suv_lod0_surfaces":12}
+Godot_v4.7.2-stable_win64_console.exe : WARNING: Jolt Physics job system exceeded the maximum number of jobs. This shou
+ld not happen. Please report this. Waiting for jobs to become available...
+At line:1 char:1
++ & "C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe" - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Jolt P...me available...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: CreateJob (modules/jolt_physics/spaces/jolt_job_system.cpp:123)
+[PASS] test_drift_exit.gd::test_every_car_ends_a_drift_and_pulls_away {"slowest_slide_over_car":"atmaca_modified","slowest_slide_over_s":2.05}
+[PASS] test_drive_telemetry.gd::test_runner_uses_scratch_save_only {}
+[PASS] test_drive_telemetry.gd::test_runner_cleanup_removes_only_scratch {}
+[PASS] test_drive_telemetry.gd::test_runner_best_lap {}
+[PASS] test_exit_push.gd::test_held_steer_does_not_arm_push {}
+EXITPUSH sable drift gain 57.47 (exit 96.1) grip gain 46.87 (exit 110.3)
+EXITPUSH sable parity within 5 %: false
+EXITPUSH vela drift gain 46.68 (exit 88.3) grip gain 37.13 (exit 102.8)
+EXITPUSH vela parity within 5 %: false
+[PASS] test_exit_push.gd::test_exit_push_drift_matches_grip {"sable_drift_gain_kmh":57.4656097412109,"sable_exit_speed_gap_pct":2.3,"sable_grip_gain_kmh":46.8720977783203,"sable_parity_5pct":false,"vela_drift_gain_kmh":46.6759300231934,"vela_exit_speed_gap_pct":3.5,"vela_grip_gain_kmh":37.126936340332,"vela_parity_5pct":false}
+[PASS] test_feel_pass.gd::test_reversal_is_faster_than_before {"reversal_ticks_new_150kmh":28,"reversal_ticks_old_150kmh":39}
+[PASS] test_feel_pass.gd::test_steady_state_and_other_transitions_unchanged {}
+[PASS] test_feel_pass.gd::test_retry_skips_warmup_and_shortens_grid_beat {"normal_grid_beat_s":1.5,"retry_grid_beat_s":0.5}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+[PASS] test_feel_pass.gd::test_retry_scene_starts_countdown_sooner {"first_race_grid_frames":90,"retry_grid_frames":30}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+[PASS] test_finish_line.gd::test_city_01 {"city_01_finish_past_line_m":1.98,"city_01_line_err_m":0.0,"city_01_rev_finish_past_line_m":1.97,"city_01_rev_line_err_m":0.0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+[PASS] test_finish_line.gd::test_maslak {"maslak_finish_past_line_m":0.46,"maslak_line_err_m":0.0,"maslak_rev_finish_past_line_m":0.46,"maslak_rev_line_err_m":0.0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_finish_line.gd::test_bogaz {"bogaz_finish_past_line_m":1.08,"bogaz_line_err_m":0.0,"bogaz_rev_finish_past_line_m":1.08,"bogaz_rev_line_err_m":0.0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+[PASS] test_finish_line.gd::test_galata {"galata_finish_past_line_m":1.27,"galata_line_err_m":0.0,"galata_rev_finish_past_line_m":1.28,"galata_rev_line_err_m":0.0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+[PASS] test_finish_line.gd::test_yildirim {"yildirim_finish_past_line_m":1.03,"yildirim_line_err_m":0.0,"yildirim_rev_finish_past_line_m":1.03,"yildirim_rev_line_err_m":0.0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 376 candidates, worst corridor margin -0.57 m
+[PASS] test_finish_line.gd::test_dolapdere {"dolapdere_finish_past_line_m":1.42,"dolapdere_line_err_m":0.0,"dolapdere_rev_finish_past_line_m":1.42,"dolapdere_rev_line_err_m":0.0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 342 candidates, worst corridor margin -0.80 m
+[PASS] test_finish_line.gd::test_taksim {"taksim_finish_past_line_m":2.45,"taksim_line_err_m":0.0,"taksim_rev_finish_past_line_m":2.44,"taksim_rev_line_err_m":0.0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 1 }
+CityBuilder: parked cars 80 of 185 candidates, worst corridor margin -0.68 m
+[PASS] test_finish_line.gd::test_nisantasi {"nisantasi_finish_past_line_m":2.15,"nisantasi_line_err_m":0.0,"nisantasi_rev_finish_past_line_m":2.15,"nisantasi_rev_line_err_m":0.0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 34 of 34 candidates, worst corridor margin -0.79 m
+[PASS] test_finish_line.gd::test_bcn_eixample {"bcn_eixample_finish_past_line_m":0.09,"bcn_eixample_line_err_m":0.0,"bcn_eixample_rev_finish_past_line_m":0.09,"bcn_eixample_rev_line_err_m":0.0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 2 }
+CityBuilder: parked cars 80 of 200 candidates, worst corridor margin -0.76 m
+[PASS] test_finish_line.gd::test_bcn_montjuic {"bcn_montjuic_finish_past_line_m":1.71,"bcn_montjuic_line_err_m":0.0,"bcn_montjuic_rev_finish_past_line_m":1.77,"bcn_montjuic_rev_line_err_m":0.0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 81 candidates, worst corridor margin -0.82 m
+[PASS] test_finish_line.gd::test_bcn_garraf {"bcn_garraf_finish_past_line_m":0.45,"bcn_garraf_line_err_m":0.0,"bcn_garraf_rev_finish_past_line_m":0.49,"bcn_garraf_rev_line_err_m":0.0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 63 of 63 candidates, worst corridor margin -0.83 m
+[PASS] test_finish_line.gd::test_bcn_sitges {"bcn_sitges_finish_past_line_m":1.17,"bcn_sitges_line_err_m":0.0,"bcn_sitges_rev_finish_past_line_m":1.46,"bcn_sitges_rev_line_err_m":0.0}
+[PASS] test_finish_line.gd::test_every_event_track_is_covered {"event_tracks":12}
+[PASS] test_first_race.gd::test_first_event_is_one_short_lap_against_starter_class_cars {}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_first_race.gd::test_a_newcomer_pace_finishes_first_or_second {"first_race_position":1,"first_race_time_s":68.4}
+HANDLING accel_0_100_s = 3.817
+HANDLING top_speed_kmh = 286.170
+[PASS] test_handling.gd::test_launch_and_top_speed {"accel_0_100_s":3.81666666666667,"top_speed_kmh":286.170227050781}
+HANDLING brake_100_0_m = 32.355
+HANDLING brake_front_comp = 0.400
+HANDLING brake_rear_comp = 0.279
+HANDLING accel_front_comp = 0.230
+HANDLING accel_rear_comp = 0.425
+[PASS] test_handling.gd::test_braking_and_pitch {"accel_front_comp":0.229546293616295,"accel_rear_comp":0.424834012985229,"brake_100_0_m":32.3554344177246,"brake_front_comp":0.399945348501205,"brake_rear_comp":0.278845489025116}
+HANDLING skidpad_70_kmh_lat_g = 1.231
+HANDLING skidpad_110_kmh_lat_g = 1.353
+HANDLING skidpad_160_kmh_lat_g = 1.522
+HANDLING skidpad_best_lat_g = 1.522
+HANDLING skidpad_max_slip_deg = 3.605
+[PASS] test_handling.gd::test_skidpad {"skidpad_110_kmh_lat_g":1.3532845290571,"skidpad_160_kmh_lat_g":1.52169244635979,"skidpad_70_kmh_lat_g":1.23108257858602,"skidpad_best_lat_g":1.52169244635979,"skidpad_max_slip_deg":3.60508912692161}
+HANDLING steer_lock_slow_deg = 31.938
+HANDLING steer_lock_200_deg = 12.612
+HANDLING steer_return_to_10pct_s = 0.200
+[PASS] test_handling.gd::test_steering_feel {"steer_lock_200_deg":12.6117496600075,"steer_lock_slow_deg":31.9382158085017,"steer_return_to_10pct_s":0.2}
+HANDLING drift_held_s_of_4 = 4.000
+HANDLING drift_max_angle_deg = 34.095
+HANDLING drift_max_yaw = 1.350
+HANDLING drift_min_speed_kmh = 72.311
+HANDLING drift_exit_straight_s = 1.200
+HANDLING drift_exit_max_deg_per_tick = 0.756
+[PASS] test_handling.gd::test_drift_control {"drift_exit_max_deg_per_tick":0.75612808206514,"drift_exit_straight_s":1.2,"drift_held_s_of_4":4.0,"drift_max_angle_deg":34.0953237575851,"drift_max_yaw":1.35019981861115,"drift_min_speed_kmh":72.310871887207}
+HANDLING landing_upright_dot = 1.000
+[PASS] test_handling.gd::test_landing {"landing_upright_dot":0.999992907047272}
+FEEL noctra_sable_0_100_s = 3.817
+FEEL noctra_sable_90pct_top_s = 12.783
+FEEL noctra_sable_top_kmh = 286.171
+FEEL noctra_vela_0_100_s = 4.050
+FEEL noctra_vela_90pct_top_s = 11.333
+FEEL noctra_vela_top_kmh = 232.141
+FEEL kestrel_gtr_0_100_s = 3.400
+FEEL kestrel_gtr_90pct_top_s = 14.633
+FEEL kestrel_gtr_top_kmh = 312.128
+FEEL arden_bruiser_0_100_s = 4.300
+FEEL arden_bruiser_90pct_top_s = 11.317
+FEEL arden_bruiser_top_kmh = 268.179
+FEEL atmaca_stock_0_100_s = 8.533
+FEEL atmaca_stock_90pct_top_s = 12.817
+FEEL atmaca_stock_top_kmh = 140.063
+[PASS] test_handling_feel.gd::test_feel_launch_per_class {"arden_bruiser_0_100_s":4.3,"arden_bruiser_90pct_top_s":11.3166666666667,"arden_bruiser_top_kmh":268.178961181641,"atmaca_stock_0_100_s":8.53333333333333,"atmaca_stock_90pct_top_s":12.8166666666667,"atmaca_stock_top_kmh":140.062898254395,"kestrel_gtr_0_100_s":3.4,"kestrel_gtr_90pct_top_s":14.6333333333333,"kestrel_gtr_top_kmh":312.128256225586,"noctra_sable_0_100_s":3.81666666666667,"noctra_sable_90pct_top_s":12.7833333333333,"noctra_sable_top_kmh":286.170529174805,"noctra_vela_0_100_s":4.05,"noctra_vela_90pct_top_s":11.3333333333333,"noctra_vela_top_kmh":232.14111328125}
+FEEL noctra_sable_yaw_rise_60_s = 0.217
+FEEL noctra_sable_yaw_steady_60_rads = 0.651
+FEEL noctra_sable_yaw_rise_120_s = 0.117
+FEEL noctra_sable_yaw_steady_120_rads = 0.383
+FEEL noctra_sable_yaw_rise_180_s = 0.117
+FEEL noctra_sable_yaw_steady_180_rads = 0.340
+FEEL kestrel_gtr_yaw_rise_60_s = 0.250
+FEEL kestrel_gtr_yaw_steady_60_rads = 0.681
+FEEL kestrel_gtr_yaw_rise_120_s = 0.150
+FEEL kestrel_gtr_yaw_steady_120_rads = 0.424
+FEEL kestrel_gtr_yaw_rise_180_s = 0.133
+FEEL kestrel_gtr_yaw_steady_180_rads = 0.328
+FEEL atmaca_stock_yaw_rise_60_s = 0.233
+FEEL atmaca_stock_yaw_steady_60_rads = 0.619
+FEEL atmaca_stock_yaw_rise_120_s = 0.217
+FEEL atmaca_stock_yaw_steady_120_rads = 0.356
+FEEL atmaca_stock_yaw_rise_180_s = 0.250
+FEEL atmaca_stock_yaw_steady_180_rads = 0.309
+[PASS] test_handling_feel.gd::test_feel_yaw_response {"atmaca_stock_yaw_rise_120_s":0.216666666666667,"atmaca_stock_yaw_rise_180_s":0.25,"atmaca_stock_yaw_rise_60_s":0.233333333333333,"atmaca_stock_yaw_steady_120_rads":0.356091245015462,"atmaca_stock_yaw_steady_180_rads":0.308594093720118,"atmaca_stock_yaw_steady_60_rads":0.618732210000356,"kestrel_gtr_yaw_rise_120_s":0.15,"kestrel_gtr_yaw_rise_180_s":0.133333333333333,"kestrel_gtr_yaw_rise_60_s":0.25,"kestrel_gtr_yaw_steady_120_rads":0.424127078056335,"kestrel_gtr_yaw_steady_180_rads":0.328337655464808,"kestrel_gtr_yaw_steady_60_rads":0.681425809860229,"noctra_sable_yaw_rise_120_s":0.116666666666667,"noctra_sable_yaw_rise_180_s":0.116666666666667,"noctra_sable_yaw_rise_60_s":0.216666666666667,"noctra_sable_yaw_steady_120_rads":0.38293909629186,"noctra_sable_yaw_steady_180_rads":0.339824386437734,"noctra_sable_yaw_steady_60_rads":0.65099550485611}
+FEEL wall end x 1.60 z -75.35
+FEEL wall end x -0.00 z -23.98
+FEEL wall end x 1.58 z -75.55
+FEEL sable_glancing_wall_speed_kept_120 = 0.873
+FEEL sable_head_on_wall_speed_kept_120 = 0.055
+FEEL vela_glancing_wall_speed_kept_120 = 0.874
+[PASS] test_handling_feel.gd::test_feel_wall_hits {"sable_glancing_wall_speed_kept_120":0.872940106201172,"sable_head_on_wall_speed_kept_120":0.0551816097736359,"vela_glancing_wall_speed_kept_120":0.87373960647583}
+FEEL wall end x -0.42 z -76.01
+FEEL wall end x -1.01 z -67.72
+FEEL wall end x -3.39 z -127.60
+FEEL wall end x -0.62 z -113.34
+[PASS] test_handling_feel.gd::test_guard_glancing_speed_retention {"guard_120_kmh_15_deg_retained":0.885168800354004,"guard_120_kmh_30_deg_retained":0.787972985458374,"guard_200_kmh_15_deg_retained":0.905930105438232,"guard_200_kmh_30_deg_retained":0.800701614074707}
+FEEL sable_60_120_s_no_nitro = 2.350
+FEEL sable_60_120_s_nitro = 1.567
+FEEL sable_nitro_gain_60_120_s = 0.783
+[PASS] test_handling_feel.gd::test_feel_nitro_kick {"sable_60_120_s_nitro":1.56666666666667,"sable_60_120_s_no_nitro":2.35,"sable_nitro_gain_60_120_s":0.783333333333333}
+[PASS] test_handling_feel.gd::test_sable_analog_steering_preserves_direction_and_is_continuous {}
+[PASS] test_handling_feel.gd::test_combined_resistance_does_not_reverse_slow_motion {}
+TELEMETRY {"braking":{"from_100":{"distance_m":34.7,"nose_dive_deg":-0.39,"time_s":2.37,"yaw_max_rads":0.0},"from_200":{"distance_m":126.0,"nose_dive_deg":-0.43,"time_s":4.47,"yaw_max_rads":0.0}},"car":"noctra_sable","double_lane_change_120":{"end_offset_m":6.36,"first_move_m":2.56,"settle_after_s":0.5,"slip_end_deg":0.0,"speed_end_kmh":129.1,"yaw_peak_1_rads":0.591,"yaw_peak_2_rads":0.615},"double_lane_change_180":{"end_offset_m":8.38,"first_move_m":2.55,"settle_after_s":0.48,"slip_end_deg":0.0,"speed_end_kmh":187.8,"yaw_peak_1_rads":0.492,"yaw_peak_2_rads":0.501},"drift_110":{"follow_steer_-0.6":{"angle_trace_0_1s5_deg":[24.9,28.3,24.2,16.5,9.3,4.2,0.6,1.5,3.0,4.3,5.2,5.9,6.3,6.4,6.2],"drift_started":true,"exit_to_5deg_s":0.13,"held_angle_deg":5.3,"peak_angle_deg":28.3,"speed_end_kmh":177.0,"spun":false},"follow_steer_0.0":{"angle_trace_0_1s5_deg":[24.9,28.3,24.9,19.2,13.6,8.9,5.6,3.5,2.2,1.3,0.6,0.3,0.1,0.1,0.0],"drift_started":true,"exit_to_5deg_s":0.02,"held_angle_deg":0.7,"peak_angle_deg":28.3,"speed_end_kmh":199.5,"spun":false},"follow_steer_1.0":{"angle_trace_0_1s5_deg":[24.9,30.6,34.5,36.9,38.3,39.1,39.6,39.9,40.0,40.1,40.2,40.2,40.2,40.1,40.1],"drift_started":true,"exit_to_5deg_s":0.63,"held_angle_deg":40.1,"peak_angle_deg":40.2,"speed_end_kmh":148.9,"spun":false},"player_angle_authority_deg":34.8},"lane_change_120":{"lateral_move_m":21.96,"settle_after_release_s":0.53,"slip_end_deg":0.0,"yaw_peak_rads":0.591},"lane_change_180":{"lateral_move_m":25.77,"settle_after_release_s":0.5,"slip_end_deg":0.0,"yaw_peak_rads":0.492},"lane_change_240":{"lateral_move_m":25.84,"settle_after_release_s":0.5,"slip_end_deg":0.0,"yaw_peak_rads":0.419},"launch":{"launch_pitch_deg":0.0,"launch_x_drift_m":0.0,"launch_yaw_max_rads":0.0,"shift_gaps_s":[1.58,1.87,2.61],"t_0_100_s":3.81666666666667,"t_0_200_s":8.6,"upshift_times_s":[3.37,4.95,6.82,9.43]},"slalom_120":{"flip_to_yaw_reversal_s":0.283,"slip_max_deg":3.6,"speed_end_kmh":125.6,"yaw_amp_rads":0.738,"yaw_lag_s":0.983},"slalom_120_45":{"flip_to_yaw_reversal_s":0.3,"slip_max_deg":3.6,"speed_end_kmh":126.7,"yaw_amp_rads":0.678,"yaw_lag_s":0.75},"slalom_180_60":{"flip_to_yaw_reversal_s":0.333,"slip_max_deg":4.3,"speed_end_kmh":184.5,"yaw_amp_rads":0.71,"yaw_lag_s":0.933},"steer_120":{"lat_g":1.39,"release_overshoot":0.0,"release_settle_s":0.533,"roll_deg":1.46,"slip_max_deg":3.4,"speed_end_kmh":128.1,"yaw_peak_over_steady":1.23,"yaw_steady_rads":0.396,"yaw_t63_s":0.183},"steer_120_touch":{"lat_g":1.39,"release_overshoot":0.0,"release_settle_s":0.533,"roll_deg":1.46,"slip_max_deg":3.4,"speed_end_kmh":128.1,"yaw_peak_over_steady":1.24,"yaw_steady_rads":0.396,"yaw_t63_s":0.167},"steer_180":{"lat_g":1.56,"release_overshoot":0.0,"release_settle_s":0.533,"roll_deg":1.63,"slip_max_deg":4.1,"speed_end_kmh":185.4,"yaw_peak_over_steady":1.24,"yaw_steady_rads":0.307,"yaw_t63_s":0.183},"steer_240":{"lat_g":1.9,"release_overshoot":0.01,"release_settle_s":0.533,"roll_deg":1.83,"slip_max_deg":4.6,"speed_end_kmh":243.0,"yaw_peak_over_steady":1.13,"yaw_steady_rads":0.291,"yaw_t63_s":0.233},"steer_60":{"lat_g":1.19,"release_overshoot":0.0,"release_settle_s":0.483,"roll_deg":1.25,"slip_max_deg":0.9,"speed_end_kmh":68.6,"yaw_peak_over_steady":1.07,"yaw_steady_rads":0.667,"yaw_t63_s":0.2},"wall_glance_100_25":{"heading_end_deg":-27.5,"heading_swing_deg":27.5,"hit":true,"speed_1s_after_kmh":106.0,"speed_in_kmh":104.4,"yaw_peak_rads":3.5,"yaw_settled_after_s":0.23},"wall_glance_150_12":{"heading_end_deg":-11.8,"heading_swing_deg":12.7,"hit":true,"speed_1s_after_kmh":157.3,"speed_in_kmh":153.8,"yaw_peak_rads":3.17,"yaw_settled_after_s":0.12}}
+[PASS] test_handling_telemetry.gd::test_telemetry {}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_istanbul_bogaz.gd::test_scene_builds_with_real_content {"crown_strips":0,"first_row":158,"istanbul_sign_types":7,"lights_built":150,"lights_dropped":19,"load_ms":1056.0,"prop_instances":991,"second_row":155,"track_length_m":2205.4}
+[PASS] test_istanbul_bogaz.gd::test_track_data_matches_layout {"cobble_samples":306,"hill_samples_over_2m":157,"water_samples":347}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_istanbul_bogaz.gd::test_five_ai_cars_finish_one_lap {"min_upright_y":0.9995,"race_time_s":59.5,"stuck_total":0,"stuck_worst_car":0,"wall_s":2.7}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_istanbul_bogaz.gd::test_race_scene_runs_with_track_scene_config {"scene_min_upright_y":0.9995,"scene_stuck_total":0}
+[PASS] test_istanbul_bogaz_shore.gd::test_shore_builds_layers_and_stays_in_budget {"bogaz_shore_draws":12,"bogaz_shore_tris":56301}
+[PASS] test_istanbul_bogaz_shore.gd::test_fog_and_albedo_follow_the_hour {}
+[PASS] test_istanbul_bogaz_shore.gd::test_houses_sit_on_the_terrain_with_flat_faces {}
+[PASS] test_istanbul_bogaz_shore.gd::test_unit_meshes_face_outward {}
+[PASS] test_kerb_geometry.gd::test_detectors_catch_a_kinked_kerb {}
+[PASS] test_kerb_geometry.gd::test_all_tracks_kerb_geometry_clean {"bogaz_cross_locations":0,"bogaz_fold_locations":0,"bogaz_triangles_checked":35364,"bogaz_uvstretch_locations":0,"city01_cross_locations":0,"city01_fold_locations":0,"city01_triangles_checked":35264,"city01_uvstretch_locations":0,"galata_cross_locations":0,"galata_fold_locations":0,"galata_triangles_checked":23842,"galata_uvstretch_locations":0,"maslak_cross_locations":0,"maslak_fold_locations":0,"maslak_triangles_checked":36000,"maslak_uvstretch_locations":0}
+[PASS] test_kerb_geometry.gd::test_rain_lens_drop_is_smooth {"lens_map_max_step":0.00233227945864201,"lens_map_min_jacobian":0.25}
+[PASS] test_mobile_readiness.gd::test_each_background_signal_pauses_the_race {}
+[PASS] test_mobile_readiness.gd::test_finished_race_is_not_paused_by_background {}
+[PASS] test_mobile_readiness.gd::test_pause_in_the_countdown_keeps_the_grid {}
+[PASS] test_mobile_readiness.gd::test_stale_half_written_tmp_does_not_hurt_the_save {}
+[PASS] test_mobile_readiness.gd::test_every_phone_touch_target_is_at_least_44pt {}
+[PASS] test_mobile_readiness.gd::test_pads_stay_inside_the_safe_area_and_off_the_bottom_edge {}
+[PASS] test_mobile_readiness.gd::test_multi_touch_steer_with_nitro_and_brake {}
+[PASS] test_mobile_readiness.gd::test_phone_has_no_throttle_zone_so_auto_accelerate_must_be_on {}
+[PASS] test_mobile_readiness.gd::test_ios_preset_non_signing_fields {}
+[PASS] test_mobile_readiness.gd::test_project_is_landscape_metal_mobile {}
+[PASS] test_mobile_readiness.gd::test_shipped_scenes_do_not_reference_excluded_folders {}
+[PASS] test_mobile_readiness.gd::test_impostor_atlases_are_vram_compressed_and_capped {}
+[PASS] test_mobile_readiness.gd::test_limestone_backdrop_textures_are_vram_compressed_with_mipmaps {}
+[PASS] test_mobile_readiness.gd::test_road_ao_maps_are_single_channel {}
+[PASS] test_mobile_readiness.gd::test_settings_save_is_atomic {}
+[PASS] test_perf_modes.gd::test_modes_map_to_frame_caps {}
+[PASS] test_perf_modes.gd::test_pressure_reads_headroom_under_a_cap {}
+[PASS] test_perf_modes.gd::test_scale_climbs_back_under_a_cap_and_30fps_thresholds {}
+[PASS] test_perf_modes.gd::test_player_has_one_spot_and_rivals_no_nitro_light {}
+[PASS] test_perf_modes.gd::test_merged_headlight_keeps_total_energy {}
+[PASS] test_perf_presets.gd::test_preset_shadow_filter_aa_and_probes {}
+[PASS] test_perf_presets.gd::test_settings_apply_post_aa_to_viewport {}
+[PASS] test_perf_presets.gd::test_showroom_profile_is_native_with_msaa_on_desktop {}
+[PASS] test_perf_presets.gd::test_mirror_viewport_is_slim {}
+[PASS] test_perf_presets.gd::test_mirror_environment_no_glow_linear_tonemap {}
+[PASS] test_race_scene.gd::test_scene_instantiates_without_errors {}
+[PASS] test_race_scene.gd::test_countdown_runs_and_race_starts {}
+[PASS] test_race_scene.gd::test_autopilot_completes_one_lap_with_results {"results_rows":4,"winner_time_s":47.2333333333319}
+[PASS] test_race_scene.gd::test_results_bound_the_wait_for_unfinished_rivals {}
+[PASS] test_race_scene.gd::test_pause_toggles_tree_paused {}
+[PASS] test_race_scene.gd::test_reset_car_puts_displaced_car_back_on_line {"reset_lateral_m":0.00000255175882557523}
+[PASS] test_race_scene.gd::test_retry_gives_fresh_race_at_grid {}
+[PASS] test_race_scene.gd::test_missing_scenes_use_fallbacks {}
+[PASS] test_race_scene.gd::test_wheels_follow_wheel_positions {"wheel_error_grid_m":0.0,"wheel_error_racing_m":0.0000710488602635451}
+[PASS] test_race_scene.gd::test_paint_sets_body_albedo {}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+[PASS] test_race_scene.gd::test_planar_reflection_bound_on_real_track_by_preset {}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+[PASS] test_race_scene.gd::test_car_fill_light_reaches_only_the_car_layer {}
+[PASS] test_race_scene.gd::test_finished_race_pays_table_rewards {}
+[PASS] test_race_scene.gd::test_nitro_capture_hook_is_off_by_default {}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+[PASS] test_race_scene.gd::test_mirror_layers_results_and_retry {}
+[PASS] test_race_scene.gd::test_owned_player_upgrades_do_not_tune_rivals {}
+[PASS] test_race_scene.gd::test_busted_race_cannot_be_paused {}
+[PASS] test_race_start.gd::test_pack_effect_holds_a_leader_back_then_fades {}
+[PASS] test_race_start.gd::test_pack_effect_is_small_bounded_and_ends_early {}
+[PASS] test_race_start.gd::test_launch_reaction_and_wheelspin_vary_per_driver {}
+[PASS] test_race_start.gd::test_grid_slots_put_the_player_mid_grid {}
+[PASS] test_race_start.gd::test_launch_envelope_peaks_early_and_settles {}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_race_start.gd::test_bogaz_field_stays_bunched_for_the_first_15_seconds {"race_start_player_place_changes":3,"race_start_worst_leader_ahead_m":24.0,"race_start_worst_spread_m":62.4}
+[PASS] test_race_warmup.gd::test_plan_covers_route_and_respects_cap {}
+[PASS] test_race_warmup.gd::test_plan_extra_finds_classes_off_the_centre_line {}
+[PASS] test_race_warmup.gd::test_states_follow_the_lamps {}
+[PASS] test_race_warmup.gd::test_runs_every_job_holds_and_frees {}
+[PASS] test_race_warmup.gd::test_guard_stops_a_slow_warm_up {}
+[PASS] test_race_warmup.gd::test_early_free_and_restart_restore_vsync_and_cap {}
+[PASS] test_race_warmup.gd::test_rig_has_a_second_ghost_set_ahead {}
+[PASS] test_race_warmup.gd::test_rig_duplicates_lamps_with_kind_and_scaled_reach {}
+[PASS] test_rival_spec.gd::test_loose_car_is_floored_on_a_copy {}
+[PASS] test_rival_spec.gd::test_ordinary_car_keeps_its_values {}
+[PASS] test_spec_sheet.gd::test_sheet_matches_measured_launch {"arden_bruiser_0_100_s":4.3,"arden_bruiser_hp":715,"arden_havoc_0_100_s":3.53,"arden_havoc_hp":650,"arden_ramjet_0_100_s":3.77,"arden_ramjet_hp":635,"arden_shaker_0_100_s":3.65,"arden_shaker_hp":665,"atmaca_modified_0_100_s":5.92,"atmaca_modified_hp":140,"bosfor_galata_0_100_s":4.88,"bosfor_galata_hp":330,"bosfor_kartal_0_100_s":4.78,"bosfor_kartal_hp":375,"bosfor_kivilcim_0_100_s":4.05,"bosfor_kivilcim_hp":345,"bosfor_lale_0_100_s":4.9,"bosfor_lale_hp":340,"bosfor_moda_0_100_s":4.93,"bosfor_moda_hp":325,"bosfor_pera_0_100_s":4.83,"bosfor_pera_hp":360,"bosfor_sahil_0_100_s":4.9,"bosfor_sahil_hp":325,"bosfor_serce_0_100_s":3.8,"bosfor_serce_hp":385,"bosfor_vali_0_100_s":4.22,"bosfor_vali_hp":400,"bosfor_yildirim_0_100_s":2.92,"bosfor_yildirim_hp":920,"kestrel_apex_0_100_s":3.23,"kestrel_apex_hp":700,"kestrel_gtr_0_100_s":3.4,"kestrel_gtr_hp":590,"kestrel_lynx_0_100_s":3.28,"kestrel_lynx_hp":555,"kestrel_marten_0_100_s":3.08,"kestrel_marten_hp":515,"kestrel_revenant_0_100_s":2.97,"kestrel_revenant_hp":990,"kestrel_strike_0_100_s":3.15,"kestrel_strike_hp":605,"kestrel_vanta_0_100_s":3.28,"kestrel_vanta_hp":620,"noctra_azure_0_100_s":3.32,"noctra_azure_hp":615,"noctra_meridian_0_100_s":3.3,"noctra_meridian_hp":590,"noctra_regent_0_100_s":3.68,"noctra_regent_hp":595,"noctra_sable_0_100_s":3.82,"noctra_sable_hp":460,"noctra_sovereign_0_100_s":3.28,"noctra_sovereign_hp":575,"noctra_titan_0_100_s":3.63,"noctra_titan_hp":700,"noctra_vela_0_100_s":4.07,"noctra_vela_hp":330,"noctra_volta_0_100_s":3.4,"noctra_volta_hp":610}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_steer_assist.gd::test_steer_assist_laps_near_the_autopilot {"assist_body_contacts":0,"assist_lap_s":55.78,"assist_max_steer_units":0.184,"assist_over_autopilot":1.063,"autopilot_lap_s":52.48}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+[PASS] test_steer_assist.gd::test_fallback_finds_the_tree_track {}
+STEERHOLD noctra_sable 120(120) slip=3.2 drift=false up=1.00 end=124
+STEERHOLD noctra_sable 200(200) slip=4.2 drift=false up=1.00 end=197
+STEERHOLD atmaca_modified 120(120) slip=6.4 drift=false up=1.00 end=108
+STEERHOLD atmaca_modified 200(153) slip=6.7 drift=false up=1.00 end=142
+STEERHOLD noctra_vela 120(120) slip=5.5 drift=false up=1.00 end=104
+STEERHOLD noctra_vela 200(200) slip=6.1 drift=false up=1.00 end=186
+STEERHOLD bosfor_kivilcim 120(120) slip=5.7 drift=false up=1.00 end=113
+STEERHOLD bosfor_kivilcim 200(180) slip=6.0 drift=false up=1.00 end=176
+STEERHOLD bosfor_serce 120(120) slip=5.8 drift=false up=1.00 end=112
+STEERHOLD bosfor_serce 200(194) slip=6.2 drift=false up=1.00 end=187
+STEERHOLD bosfor_kartal 120(120) slip=5.8 drift=false up=1.00 end=121
+STEERHOLD bosfor_kartal 200(200) slip=6.0 drift=false up=1.00 end=201
+STEERHOLD bosfor_lale 120(120) slip=5.8 drift=false up=1.00 end=120
+STEERHOLD bosfor_lale 200(185) slip=6.0 drift=false up=1.00 end=185
+STEERHOLD bosfor_galata 120(120) slip=5.7 drift=false up=1.00 end=118
+STEERHOLD bosfor_galata 200(180) slip=5.9 drift=false up=1.00 end=179
+STEERHOLD bosfor_moda 120(120) slip=5.7 drift=false up=1.00 end=119
+STEERHOLD bosfor_moda 200(176) slip=5.9 drift=false up=1.00 end=175
+STEERHOLD bosfor_pera 120(120) slip=5.8 drift=false up=1.00 end=116
+STEERHOLD bosfor_pera 200(189) slip=6.1 drift=false up=1.00 end=187
+STEERHOLD bosfor_sahil 120(120) slip=5.7 drift=false up=1.00 end=117
+STEERHOLD bosfor_sahil 200(171) slip=5.9 drift=false up=1.00 end=169
+STEERHOLD arden_bruiser 120(120) slip=7.2 drift=false up=1.00 end=118
+STEERHOLD arden_bruiser 200(200) slip=7.2 drift=false up=1.00 end=197
+STEERHOLD kestrel_gtr 120(120) slip=5.4 drift=false up=1.00 end=116
+STEERHOLD kestrel_gtr 200(200) slip=6.1 drift=false up=1.00 end=191
+STEERHOLD kestrel_vanta 120(120) slip=5.3 drift=false up=1.00 end=116
+STEERHOLD kestrel_vanta 200(200) slip=6.1 drift=false up=1.00 end=190
+STEERHOLD arden_havoc 120(120) slip=5.6 drift=false up=1.00 end=118
+STEERHOLD arden_havoc 200(200) slip=6.2 drift=false up=1.00 end=194
+STEERHOLD kestrel_marten 120(120) slip=5.3 drift=false up=1.00 end=123
+STEERHOLD kestrel_marten 200(200) slip=6.2 drift=false up=1.00 end=195
+STEERHOLD arden_ramjet 120(120) slip=5.4 drift=false up=1.00 end=123
+STEERHOLD arden_ramjet 200(200) slip=5.8 drift=false up=1.00 end=200
+STEERHOLD arden_shaker 120(120) slip=5.3 drift=false up=1.00 end=124
+STEERHOLD arden_shaker 200(200) slip=5.8 drift=false up=1.00 end=200
+STEERHOLD noctra_meridian 120(120) slip=5.5 drift=false up=1.00 end=115
+STEERHOLD noctra_meridian 200(200) slip=6.2 drift=false up=1.00 end=192
+STEERHOLD noctra_sovereign 120(120) slip=5.3 drift=false up=1.00 end=113
+STEERHOLD noctra_sovereign 200(200) slip=6.2 drift=false up=1.00 end=189
+STEERHOLD noctra_volta 120(120) slip=5.5 drift=false up=1.00 end=115
+STEERHOLD noctra_volta 200(200) slip=6.2 drift=false up=1.00 end=192
+STEERHOLD noctra_titan 120(120) slip=5.8 drift=false up=1.00 end=114
+STEERHOLD noctra_titan 200(200) slip=6.1 drift=false up=1.00 end=194
+STEERHOLD bosfor_vali 120(120) slip=5.2 drift=false up=1.00 end=118
+STEERHOLD bosfor_vali 200(200) slip=5.9 drift=false up=1.00 end=195
+STEERHOLD noctra_regent 120(120) slip=5.3 drift=false up=1.00 end=112
+STEERHOLD noctra_regent 200(200) slip=6.1 drift=false up=1.00 end=190
+STEERHOLD kestrel_lynx 120(120) slip=5.4 drift=false up=1.00 end=123
+STEERHOLD kestrel_lynx 200(200) slip=6.3 drift=false up=1.00 end=195
+STEERHOLD noctra_azure 120(120) slip=5.4 drift=false up=1.00 end=116
+STEERHOLD noctra_azure 200(200) slip=6.2 drift=false up=1.00 end=192
+STEERHOLD kestrel_strike 120(120) slip=5.2 drift=false up=1.00 end=118
+STEERHOLD kestrel_strike 200(200) slip=5.9 drift=false up=1.00 end=192
+STEERHOLD kestrel_apex 120(120) slip=5.2 drift=false up=1.00 end=118
+STEERHOLD kestrel_apex 200(200) slip=6.0 drift=false up=1.00 end=192
+STEERHOLD bosfor_yildirim 120(120) slip=4.5 drift=false up=1.00 end=125
+STEERHOLD bosfor_yildirim 200(200) slip=5.2 drift=false up=1.00 end=199
+STEERHOLD kestrel_revenant 120(120) slip=4.4 drift=false up=1.00 end=128
+STEERHOLD kestrel_revenant 200(200) slip=5.1 drift=false up=1.00 end=201
+[PASS] test_steer_hold_cars.gd::test_full_lock_hold_all_cars {"worst_slip_120_deg":7.2,"worst_slip_200_deg":7.2}
+BRAKETURN noctra_sable slip=4.1 end=103
+BRAKETURN atmaca_modified slip=6.0 end=114
+BRAKETURN noctra_vela slip=5.3 end=109
+BRAKETURN bosfor_kivilcim slip=5.3 end=114
+BRAKETURN bosfor_serce slip=5.2 end=109
+BRAKETURN bosfor_kartal slip=5.3 end=115
+BRAKETURN bosfor_lale slip=5.1 end=116
+BRAKETURN bosfor_galata slip=5.0 end=116
+BRAKETURN bosfor_moda slip=5.0 end=116
+BRAKETURN bosfor_pera slip=5.2 end=117
+BRAKETURN bosfor_sahil slip=5.0 end=117
+BRAKETURN arden_bruiser slip=6.7 end=112
+BRAKETURN kestrel_gtr slip=5.5 end=111
+BRAKETURN kestrel_vanta slip=5.5 end=110
+BRAKETURN arden_havoc slip=5.7 end=113
+BRAKETURN kestrel_marten slip=6.2 end=108
+BRAKETURN arden_ramjet slip=5.4 end=115
+BRAKETURN arden_shaker slip=5.5 end=115
+BRAKETURN noctra_meridian slip=5.4 end=112
+BRAKETURN noctra_sovereign slip=5.6 end=109
+BRAKETURN noctra_volta slip=5.7 end=113
+BRAKETURN noctra_titan slip=5.4 end=117
+BRAKETURN bosfor_vali slip=5.4 end=115
+BRAKETURN noctra_regent slip=5.7 end=114
+BRAKETURN kestrel_lynx slip=6.2 end=110
+BRAKETURN noctra_azure slip=5.4 end=112
+BRAKETURN kestrel_strike slip=5.5 end=108
+BRAKETURN kestrel_apex slip=5.5 end=109
+BRAKETURN bosfor_yildirim slip=4.9 end=110
+BRAKETURN kestrel_revenant slip=4.8 end=109
+[PASS] test_steer_hold_cars.gd::test_brake_while_turning_all_cars {"worst_brake_turn_slip_deg":6.7}
+[PASS] test_steer_hold_cars.gd::test_handbrake_drift_all_cars {}
+TAP noctra_sable 120 slip=2.3 turned=9 drift=false
+TAP noctra_sable 200 slip=1.9 turned=5 drift=false
+TAP atmaca_modified 120 slip=3.6 turned=9 drift=false
+TAP atmaca_modified 153 slip=2.6 turned=6 drift=false
+TAP noctra_vela 120 slip=4.7 turned=15 drift=false
+TAP noctra_vela 200 slip=2.7 turned=6 drift=false
+TAP bosfor_kivilcim 120 slip=2.8 turned=8 drift=false
+TAP bosfor_kivilcim 180 slip=1.6 turned=4 drift=false
+TAP bosfor_serce 120 slip=4.6 turned=13 drift=false
+TAP bosfor_serce 194 slip=2.1 turned=4 drift=false
+TAP bosfor_kartal 120 slip=4.0 turned=10 drift=false
+TAP bosfor_kartal 200 slip=1.5 turned=3 drift=false
+TAP bosfor_lale 120 slip=3.6 turned=9 drift=false
+TAP bosfor_lale 185 slip=1.5 turned=3 drift=false
+TAP bosfor_galata 120 slip=3.0 turned=8 drift=false
+TAP bosfor_galata 180 slip=1.5 turned=3 drift=false
+TAP bosfor_moda 120 slip=3.0 turned=8 drift=false
+TAP bosfor_moda 176 slip=1.5 turned=3 drift=false
+TAP bosfor_pera 120 slip=3.5 turned=9 drift=false
+TAP bosfor_pera 189 slip=1.6 turned=3 drift=false
+TAP bosfor_sahil 120 slip=2.7 turned=7 drift=false
+TAP bosfor_sahil 171 slip=1.6 turned=3 drift=false
+TAP arden_bruiser 120 slip=4.5 turned=10 drift=false
+TAP arden_bruiser 200 slip=2.3 turned=4 drift=false
+TAP kestrel_gtr 120 slip=4.1 turned=12 drift=false
+TAP kestrel_gtr 200 slip=2.9 turned=6 drift=false
+TAP kestrel_vanta 120 slip=4.1 turned=12 drift=false
+TAP kestrel_vanta 200 slip=3.0 turned=6 drift=false
+TAP arden_havoc 120 slip=4.1 turned=11 drift=false
+TAP arden_havoc 200 slip=2.6 turned=5 drift=false
+TAP kestrel_marten 120 slip=3.7 turned=10 drift=false
+TAP kestrel_marten 200 slip=3.0 turned=6 drift=false
+TAP arden_ramjet 120 slip=3.8 turned=10 drift=false
+TAP arden_ramjet 200 slip=2.0 turned=4 drift=false
+TAP arden_shaker 120 slip=3.8 turned=10 drift=false
+TAP arden_shaker 200 slip=2.0 turned=4 drift=false
+TAP noctra_meridian 120 slip=3.6 turned=11 drift=false
+TAP noctra_meridian 200 slip=2.4 turned=5 drift=false
+TAP noctra_sovereign 120 slip=4.4 turned=13 drift=false
+TAP noctra_sovereign 200 slip=3.2 turned=7 drift=false
+TAP noctra_volta 120 slip=4.7 turned=13 drift=false
+TAP noctra_volta 200 slip=3.0 turned=6 drift=false
+TAP noctra_titan 120 slip=3.9 turned=11 drift=false
+TAP noctra_titan 200 slip=2.1 turned=4 drift=false
+TAP bosfor_vali 120 slip=3.4 turned=9 drift=false
+TAP bosfor_vali 200 slip=2.0 turned=4 drift=false
+TAP noctra_regent 120 slip=3.9 turned=12 drift=false
+TAP noctra_regent 200 slip=2.8 turned=6 drift=false
+TAP kestrel_lynx 120 slip=3.8 turned=10 drift=false
+TAP kestrel_lynx 200 slip=3.0 turned=6 drift=false
+TAP noctra_azure 120 slip=3.8 turned=11 drift=false
+TAP noctra_azure 200 slip=2.6 turned=5 drift=false
+TAP kestrel_strike 120 slip=4.2 turned=12 drift=false
+TAP kestrel_strike 200 slip=3.0 turned=6 drift=false
+TAP kestrel_apex 120 slip=4.4 turned=13 drift=false
+TAP kestrel_apex 200 slip=3.1 turned=6 drift=false
+TAP bosfor_yildirim 120 slip=3.7 turned=12 drift=false
+TAP bosfor_yildirim 200 slip=2.5 turned=6 drift=false
+TAP kestrel_revenant 120 slip=4.2 turned=13 drift=false
+TAP kestrel_revenant 200 slip=2.6 turned=6 drift=false
+[PASS] test_steer_hold_cars.gd::test_touch_tap_all_cars {"worst_tap_slip_deg":4.7}
+SABLE 120 peak=0.47 dip=0.33 late=0.32..0.35
+SABLE 200 peak=0.37 dip=0.27 late=0.26..0.29
+[PASS] test_steer_hold_cars.gd::test_sable_turn_in_is_damped {"sable_dip_ratio_120":0.7,"sable_dip_ratio_200":0.74}
+[PASS] test_vehicle.gd::test_settle {"settle_creep_5s_m":0.0000402331352233887,"settle_origin_height_m":0.467834025621414,"settle_vertical_speed_mps":0.0000000224765841494445}
+[PASS] test_vehicle.gd::test_acceleration {"accel_0_100_s":3.81666666666667,"accel_0_200_s":8.6}
+[PASS] test_vehicle.gd::test_top_speed {"top_speed_kmh":286.170227050781,"top_speed_lateral_wander_m":0.000010286052201991,"top_speed_reach_96pct_s":14.6166666666667}
+[PASS] test_vehicle.gd::test_nitro {"nitro_drain_s":3.21666666666667,"nitro_passive_refill_5s":0.175000000000014,"nitro_top_speed_kmh":331.491329956055,"nitro_top_speed_ratio":1.15906059425194}
+[PASS] test_vehicle.gd::test_braking {"brake_100_0_heading_deg":0.942849771755727,"brake_100_0_m":32.3554344177246,"brake_200_0_heading_deg":0.898674669525023,"brake_200_0_m":123.467315673828}
+[PASS] test_vehicle.gd::test_cornering {"corner_200_lateral_g":1.66006389001716,"corner_200_max_slip_deg":3.94591027538507,"corner_200_max_yaw_rad_s":0.300926148891449,"corner_60_radius_m":27.555117536328}
+[PASS] test_vehicle.gd::test_drift {"drift_band_sustained_s":5.0,"drift_ended_after_release_s":0.866666666666667,"drift_entered_during_handbrake_s":0.0166666666666667,"drift_last_score":140.072508713901,"drift_score_gain":131.1289454694,"drift_slip_max_deg":38.5030090237537,"drift_slip_under_8_after_release_s":0.55,"drift_still_drifting_1s_after_throttle":1.0}
+[PASS] test_vehicle.gd::test_reverse {"reverse_max_kmh":45.2956832885742}
+[PASS] test_vehicle.gd::test_chaos {"chaos_min_origin_y_m":0.463900476694107,"chaos_nan_ticks":0,"chaos_upright_dot":0.999928116798401}
+[PASS] test_vehicle.gd::test_drop {"drop_creep_5s_m":0.0000536441802978516,"drop_vertical_speed_3s_mps":0.000000820654634026141}
+[PASS] test_vehicle.gd::test_drop_platform {"drop_platform_creep_5s_m":0.0000536441802978516,"drop_platform_vertical_speed_3s_mps":0.000000833380966014374}
+[PASS] test_vehicle.gd::test_slope {"slope_10pct_climb_dz_m":21.5250110626221,"slope_10pct_max_kmh":286.1068359375,"slope_10pct_rise_over_run":0.0999693683511434,"slope_10pct_time_to_60_s":2.55}
+[PASS] test_vehicle.gd::test_anti_roll {"anti_roll_off_turn_roll_deg":1.63002863081568,"anti_roll_on_turn_roll_deg":1.29709169580077}
+[PASS] test_vehicle.gd::test_hit {"hit_count":2,"hit_impulse_Ns":3329.22631835938,"hit_pos_y_m":-0.0738277435302734}
+[PASS] test_vehicle.gd::test_frozen_and_reset {"frozen_moved_m":0.0,"unfrozen_speed_2s_kmh":54.1314376831055}
+[PASS] test_vehicle.gd::test_gear_rpm {"gear_first_upshift_kmh":91.1885833740234,"gear_max_at_150":3,"gear_rpm_drop_bad":0,"gear_rpm_drop_checks":2,"gear_upshifts_to_150":2}
+[PASS] test_vehicle.gd::test_wheel_visuals {"wheel_centre_fl_y_m":0.329996466636658,"wheel_compression_fl":0.287828654050827,"wheel_spin_expected_step_rad":1.06574403288219,"wheel_spin_step_rad":1.06574404239655}
+[PASS] test_vehicle.gd::test_default_curve {"default_curve_max_diff":0.0}
+[PASS] test_vehicle.gd::test_geared_shift_rpm_uses_new_ratio {"downshift_rpm_expected":4474.36959332735,"downshift_rpm_raw":4474.36959332735,"upshift_rpm_expected":5121.15905873572,"upshift_rpm_raw":5121.15905873572}
+[PASS] test_vehicle.gd::test_reset_clears_gearbox_transients {}
+[PASS] test_vehicle.gd::test_legacy_spec_gear_and_reset {}
+WALLRULE body1_wall1 kept 0.7071 along 0.7321 into 0.0000
+WALLRULE body1_wall005 kept 0.9530 along 0.9866 into 0.0000
+WALLRULE body005_wall1 kept 0.9530 along 0.9866 into 0.0000
+WALLRULE body005_wall005 kept 0.9530 along 0.9866 into 0.0000
+WALLRULE body005_wall1_rough_wall kept 0.7071 along 0.7321 into 0.0000
+[PASS] test_wall_friction_rule.gd::test_wall_friction_rule_lowest_wins_rough_wall_wins {"body005_wall005_along_wall_ratio":0.986602552942029,"body005_wall005_kept_speed":0.952984886169434,"body005_wall1_along_wall_ratio":0.986602552942029,"body005_wall1_kept_speed":0.952984886169434,"body005_wall1_rough_wall_along_wall_ratio":0.732050886367119,"body005_wall1_rough_wall_kept_speed":0.707106857299805,"body1_wall005_along_wall_ratio":0.986602552942029,"body1_wall005_kept_speed":0.952984886169434,"body1_wall1_along_wall_ratio":0.732050886367119,"body1_wall1_kept_speed":0.707106857299805}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WALLTRACK bogaz s=138 side=0 v=120 contact=true minV=134 endV=200 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=138 side=0 v=200 contact=true minV=182 endV=238 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=138 side=1 v=120 contact=true minV=103 endV=188 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=138 side=1 v=200 contact=true minV=154 endV=223 pin=0.0s yawPk=3.6 hit=
+WALLTRACK bogaz s=414 side=0 v=120 contact=true minV=129 endV=208 pin=0.0s yawPk=3.1 hit=
+WALLTRACK bogaz s=414 side=0 v=200 contact=true minV=193 endV=239 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=414 side=1 v=120 contact=true minV=127 endV=200 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=414 side=1 v=200 contact=true minV=190 endV=233 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=0 v=120 contact=true minV=130 endV=177 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=0 v=200 contact=true minV=192 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=1 v=120 contact=true minV=125 endV=170 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=689 side=1 v=200 contact=true minV=184 endV=213 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=965 side=0 v=120 contact=true minV=126 endV=193 pin=0.0s yawPk=3.1 hit=
+WALLTRACK bogaz s=965 side=0 v=200 contact=true minV=194 endV=223 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=965 side=1 v=120 contact=true minV=123 endV=189 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=965 side=1 v=200 contact=true minV=187 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=0 v=120 contact=true minV=127 endV=189 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=0 v=200 contact=true minV=194 endV=228 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=1 v=120 contact=true minV=123 endV=178 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1241 side=1 v=200 contact=true minV=185 endV=223 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1516 side=0 v=120 contact=true minV=129 endV=203 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1516 side=0 v=200 contact=true minV=195 endV=233 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1516 side=1 v=120 contact=true minV=129 endV=197 pin=0.0s yawPk=2.6 hit=
+WALLTRACK bogaz s=1516 side=1 v=200 contact=true minV=192 endV=219 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=0 v=120 contact=true minV=133 endV=191 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=0 v=200 contact=true minV=197 endV=219 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=1 v=120 contact=true minV=123 endV=175 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=1792 side=1 v=200 contact=true minV=181 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=0 v=120 contact=true minV=128 endV=207 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=0 v=200 contact=true minV=192 endV=234 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=1 v=120 contact=true minV=128 endV=202 pin=0.0s yawPk=3.5 hit=
+WALLTRACK bogaz s=2068 side=1 v=200 contact=true minV=191 endV=236 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY bogaz slow=0 pinned=0 worstYaw=3.6
+[PASS] test_wall_glance_tracks.gd::test_glance_bogaz {"bogaz_pinned_runs":0,"bogaz_slow_runs":0,"bogaz_worst_yaw_rad_s":3.6}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WALLTRACK galata s=93 side=0 v=120 contact=true minV=131 endV=178 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=93 side=0 v=200 contact=true minV=173 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=93 side=1 v=120 contact=true minV=114 endV=174 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=93 side=1 v=200 contact=true minV=171 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=0 v=120 contact=true minV=129 endV=202 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=0 v=200 contact=true minV=193 endV=220 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=1 v=120 contact=true minV=126 endV=197 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=278 side=1 v=200 contact=true minV=190 endV=230 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=0 v=120 contact=true minV=130 endV=193 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=0 v=200 contact=true minV=181 endV=216 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=1 v=120 contact=true minV=126 endV=186 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=463 side=1 v=200 contact=true minV=188 endV=223 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=0 v=120 contact=true minV=129 endV=193 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=0 v=200 contact=true minV=194 endV=209 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=1 v=120 contact=true minV=126 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=649 side=1 v=200 contact=true minV=188 endV=217 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=0 v=120 contact=true minV=131 endV=175 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=0 v=200 contact=true minV=191 endV=210 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=1 v=120 contact=true minV=125 endV=179 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=834 side=1 v=200 contact=true minV=183 endV=206 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=0 v=120 contact=true minV=132 endV=186 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=0 v=200 contact=true minV=196 endV=217 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=1 v=120 contact=true minV=124 endV=183 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1019 side=1 v=200 contact=true minV=185 endV=223 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1205 side=0 v=120 contact=true minV=131 endV=199 pin=0.0s yawPk=2.6 hit=
+WALLTRACK galata s=1205 side=0 v=200 contact=true minV=185 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1205 side=1 v=120 contact=true minV=123 endV=191 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1205 side=1 v=200 contact=true minV=185 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1390 side=0 v=120 contact=true minV=122 endV=173 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1390 side=0 v=200 contact=true minV=162 endV=196 pin=0.0s yawPk=3.5 hit=
+WALLTRACK galata s=1390 side=1 v=120 contact=true minV=126 endV=178 pin=0.0s yawPk=3.2 hit=
+WALLTRACK galata s=1390 side=1 v=200 contact=true minV=189 endV=217 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY galata slow=0 pinned=0 worstYaw=3.5
+[PASS] test_wall_glance_tracks.gd::test_glance_galata {"galata_pinned_runs":0,"galata_slow_runs":0,"galata_worst_yaw_rad_s":3.5}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+WALLTRACK yildirim s=100 side=0 v=120 contact=true minV=123 endV=188 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=100 side=0 v=200 contact=true minV=190 endV=228 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=100 side=1 v=120 contact=true minV=125 endV=185 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=100 side=1 v=200 contact=true minV=173 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=0 v=120 contact=true minV=144 endV=187 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=0 v=200 contact=true minV=192 endV=194 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=1 v=120 contact=true minV=111 endV=173 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=301 side=1 v=200 contact=true minV=173 endV=197 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=502 side=0 v=120 contact=true minV=121 endV=129 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=502 side=0 v=200 contact=true minV=134 endV=142 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=502 side=1 v=120 contact=true minV=124 endV=131 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=502 side=1 v=200 contact=true minV=156 endV=162 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=702 side=0 v=120 contact=true minV=95 endV=124 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=702 side=0 v=200 contact=true minV=122 endV=154 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=702 side=1 v=120 contact=true minV=108 endV=147 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=702 side=1 v=200 contact=true minV=136 endV=185 pin=0.0s yawPk=3.8 hit=
+WALLTRACK yildirim s=903 side=0 v=120 contact=true minV=124 endV=209 pin=0.0s yawPk=3.1 hit=
+WALLTRACK yildirim s=903 side=0 v=200 contact=true minV=187 endV=248 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=903 side=1 v=120 contact=true minV=123 endV=210 pin=0.0s yawPk=3.3 hit=
+WALLTRACK yildirim s=903 side=1 v=200 contact=true minV=190 endV=250 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1104 side=0 v=120 contact=true minV=124 endV=212 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1104 side=0 v=200 contact=true minV=193 endV=198 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1104 side=1 v=120 contact=true minV=123 endV=215 pin=0.0s yawPk=3.3 hit=
+WALLTRACK yildirim s=1104 side=1 v=200 contact=true minV=192 endV=197 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=0 v=120 contact=true minV=113 endV=173 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=0 v=200 contact=true minV=118 endV=187 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=1 v=120 contact=true minV=119 endV=173 pin=0.0s yawPk=3.6 hit=
+WALLTRACK yildirim s=1304 side=1 v=200 contact=true minV=163 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1505 side=0 v=120 contact=true minV=124 endV=172 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1505 side=0 v=200 contact=true minV=126 endV=184 pin=0.0s yawPk=3.5 hit=
+WALLTRACK yildirim s=1505 side=1 v=120 contact=true minV=117 endV=142 pin=0.0s yawPk=3.9 hit=
+WALLTRACK yildirim s=1505 side=1 v=200 contact=true minV=139 endV=176 pin=0.0s yawPk=3.9 hit=
+WALLTRACK SUMMARY yildirim slow=0 pinned=0 worstYaw=3.9
+[PASS] test_wall_glance_tracks.gd::test_glance_yildirim {"yildirim_pinned_runs":0,"yildirim_slow_runs":0,"yildirim_worst_yaw_rad_s":3.9}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+WALLTRACK city_01 s=137 side=0 v=120 contact=true minV=128 endV=208 pin=0.0s yawPk=3.0 hit=
+WALLTRACK city_01 s=137 side=0 v=200 contact=true minV=192 endV=229 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=137 side=1 v=120 contact=true minV=127 endV=211 pin=0.0s yawPk=3.4 hit=
+WALLTRACK city_01 s=137 side=1 v=200 contact=true minV=191 endV=231 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=0 v=120 contact=true minV=138 endV=181 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=0 v=200 contact=true minV=186 endV=217 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=1 v=120 contact=true minV=122 endV=172 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=410 side=1 v=200 contact=true minV=183 endV=229 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=0 v=120 contact=true minV=113 endV=154 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=0 v=200 contact=true minV=163 endV=184 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=1 v=120 contact=true minV=111 endV=140 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=683 side=1 v=200 contact=true minV=140 endV=152 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=956 side=0 v=120 contact=true minV=134 endV=191 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=956 side=0 v=200 contact=true minV=189 endV=227 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=956 side=1 v=120 contact=true minV=123 endV=188 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=956 side=1 v=200 contact=true minV=183 endV=227 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=1229 side=0 v=120 contact=true minV=144 endV=187 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1229 side=0 v=200 contact=true minV=206 endV=217 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=1229 side=1 v=120 contact=true minV=121 endV=201 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1229 side=1 v=200 contact=true minV=179 endV=207 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=0 v=120 contact=true minV=138 endV=201 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=0 v=200 contact=true minV=198 endV=236 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=1 v=120 contact=true minV=122 endV=186 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1502 side=1 v=200 contact=true minV=179 endV=220 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=0 v=120 contact=true minV=113 endV=161 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=0 v=200 contact=true minV=161 endV=189 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=1 v=120 contact=true minV=101 endV=160 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=1775 side=1 v=200 contact=true minV=138 endV=178 pin=0.0s yawPk=3.6 hit=
+WALLTRACK city_01 s=2048 side=0 v=120 contact=true minV=133 endV=174 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=2048 side=0 v=200 contact=true minV=177 endV=215 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=2048 side=1 v=120 contact=true minV=100 endV=158 pin=0.0s yawPk=3.5 hit=
+WALLTRACK city_01 s=2048 side=1 v=200 contact=true minV=153 endV=199 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY city_01 slow=0 pinned=0 worstYaw=3.6
+[PASS] test_wall_glance_tracks.gd::test_glance_city {"city_01_pinned_runs":0,"city_01_slow_runs":0,"city_01_worst_yaw_rad_s":3.6}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WALLTRACK maslak s=140 side=0 v=120 contact=true minV=132 endV=207 pin=0.0s yawPk=3.3 hit=
+WALLTRACK maslak s=140 side=0 v=200 contact=true minV=166 endV=214 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=140 side=1 v=120 contact=true minV=131 endV=210 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=140 side=1 v=200 contact=true minV=191 endV=249 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=0 v=120 contact=true minV=132 endV=170 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=0 v=200 contact=true minV=191 endV=192 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=1 v=120 contact=true minV=131 endV=176 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=421 side=1 v=200 contact=true minV=190 endV=214 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=0 v=120 contact=true minV=142 endV=195 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=0 v=200 contact=true minV=197 endV=227 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=1 v=120 contact=true minV=125 endV=184 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=701 side=1 v=200 contact=true minV=185 endV=214 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=0 v=120 contact=true minV=156 endV=183 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=0 v=200 contact=true minV=194 endV=222 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=1 v=120 contact=true minV=123 endV=181 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=982 side=1 v=200 contact=true minV=181 endV=220 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1262 side=0 v=120 contact=true minV=132 endV=212 pin=0.0s yawPk=3.1 hit=
+WALLTRACK maslak s=1262 side=0 v=200 contact=true minV=192 endV=246 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1262 side=1 v=120 contact=true minV=132 endV=211 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1262 side=1 v=200 contact=true minV=191 endV=245 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1542 side=0 v=120 contact=true minV=136 endV=174 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1542 side=0 v=200 contact=true minV=188 endV=220 pin=0.0s yawPk=3.6 hit=
+WALLTRACK maslak s=1542 side=1 v=120 contact=true minV=129 endV=183 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1542 side=1 v=200 contact=true minV=188 endV=218 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1823 side=0 v=120 contact=true minV=130 endV=195 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1823 side=0 v=200 contact=true minV=190 endV=225 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=1823 side=1 v=120 contact=true minV=133 endV=192 pin=0.0s yawPk=3.2 hit=
+WALLTRACK maslak s=1823 side=1 v=200 contact=true minV=175 endV=203 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=2103 side=0 v=120 contact=true minV=120 endV=168 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=2103 side=0 v=200 contact=true minV=157 endV=200 pin=0.0s yawPk=3.6 hit=
+WALLTRACK maslak s=2103 side=1 v=120 contact=true minV=110 endV=171 pin=0.0s yawPk=3.5 hit=
+WALLTRACK maslak s=2103 side=1 v=200 contact=true minV=165 endV=209 pin=0.0s yawPk=3.5 hit=
+WALLTRACK SUMMARY maslak slow=0 pinned=0 worstYaw=3.6
+[PASS] test_wall_glance_tracks.gd::test_glance_maslak {"maslak_pinned_runs":0,"maslak_slow_runs":0,"maslak_worst_yaw_rad_s":3.6}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+WALLTRACK GUARD bogaz behind=0 of 736 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_bogaz {"bogaz_guard_behind_samples":0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+WALLTRACK GUARD galata behind=0 of 494 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_galata {"galata_guard_behind_samples":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+WALLTRACK GUARD yildirim behind=0 of 536 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_yildirim {"yildirim_guard_behind_samples":0}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+WALLTRACK GUARD city_01 behind=0 of 728 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_city {"city_01_guard_behind_samples":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+WALLTRACK GUARD maslak behind=0 of 748 worst=0.00
+[PASS] test_wall_glance_tracks.gd::test_guard_in_front_maslak {"maslak_guard_behind_samples":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 70 of 70 candidates, worst corridor margin -0.94 m
+HEADON bogaz s=184 side=0 v=200 wall=6.46 maxD=4.15 minV=1 
+HEADON bogaz s=184 side=0 v=286 wall=6.46 maxD=4.15 minV=10 
+HEADON bogaz s=184 side=1 v=200 wall=7.84 maxD=5.52 minV=5 
+HEADON bogaz s=184 side=1 v=286 wall=7.84 maxD=5.52 minV=7 
+HEADON bogaz s=551 side=0 v=200 wall=7.10 maxD=4.81 minV=3 
+HEADON bogaz s=551 side=0 v=286 wall=7.10 maxD=4.81 minV=3 
+HEADON bogaz s=551 side=1 v=200 wall=7.20 maxD=4.92 minV=3 
+HEADON bogaz s=551 side=1 v=286 wall=7.20 maxD=4.92 minV=5 
+HEADON bogaz s=919 side=0 v=200 wall=4.58 maxD=2.29 minV=1 
+HEADON bogaz s=919 side=0 v=286 wall=4.58 maxD=2.29 minV=11 
+HEADON bogaz s=919 side=1 v=200 wall=5.72 maxD=3.43 minV=1 
+HEADON bogaz s=919 side=1 v=286 wall=5.72 maxD=3.43 minV=10 
+HEADON bogaz s=1286 side=0 v=200 wall=4.73 maxD=2.45 minV=1 
+HEADON bogaz s=1286 side=0 v=286 wall=4.73 maxD=2.45 minV=10 
+HEADON bogaz s=1286 side=1 v=200 wall=5.57 maxD=3.28 minV=1 
+HEADON bogaz s=1286 side=1 v=286 wall=5.57 maxD=3.28 minV=11 
+HEADON bogaz s=1654 side=0 v=200 wall=6.81 maxD=4.52 minV=3 
+HEADON bogaz s=1654 side=0 v=286 wall=6.81 maxD=4.52 minV=10 
+HEADON bogaz s=1654 side=1 v=200 wall=7.49 maxD=5.20 minV=2 
+HEADON bogaz s=1654 side=1 v=286 wall=7.49 maxD=5.20 minV=6 
+HEADON bogaz s=2022 side=0 v=200 wall=6.92 maxD=4.63 minV=6 
+HEADON bogaz s=2022 side=0 v=286 wall=6.92 maxD=4.63 minV=8 
+HEADON bogaz s=2022 side=1 v=200 wall=7.38 maxD=5.09 minV=1 
+HEADON bogaz s=2022 side=1 v=286 wall=7.38 maxD=5.09 minV=10 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_bogaz {"bogaz_headon_through":0}
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+HEADON galata s=124 side=0 v=200 wall=5.14 maxD=2.86 minV=7 
+HEADON galata s=124 side=0 v=286 wall=5.14 maxD=2.86 minV=6 
+HEADON galata s=124 side=1 v=200 wall=9.15 maxD=6.83 minV=3 
+HEADON galata s=124 side=1 v=286 wall=9.15 maxD=6.83 minV=10 
+HEADON galata s=371 side=0 v=200 wall=7.08 maxD=4.79 minV=3 
+HEADON galata s=371 side=0 v=286 wall=7.08 maxD=4.79 minV=4 
+HEADON galata s=371 side=1 v=200 wall=7.22 maxD=4.93 minV=4 
+HEADON galata s=371 side=1 v=286 wall=7.22 maxD=4.93 minV=7 
+HEADON galata s=618 side=0 v=200 wall=6.60 maxD=4.31 minV=1 
+HEADON galata s=618 side=0 v=286 wall=6.60 maxD=4.31 minV=11 
+HEADON galata s=618 side=1 v=200 wall=7.70 maxD=5.41 minV=2 
+HEADON galata s=618 side=1 v=286 wall=7.70 maxD=5.41 minV=3 
+HEADON galata s=865 side=0 v=200 wall=6.43 maxD=4.14 minV=1 
+HEADON galata s=865 side=0 v=286 wall=6.43 maxD=4.14 minV=10 
+HEADON galata s=865 side=1 v=200 wall=7.87 maxD=5.57 minV=0 
+HEADON galata s=865 side=1 v=286 wall=7.87 maxD=5.58 minV=6 
+HEADON galata s=1112 side=0 v=200 wall=6.33 maxD=4.04 minV=5 
+HEADON galata s=1112 side=0 v=286 wall=6.33 maxD=4.04 minV=7 
+HEADON galata s=1112 side=1 v=200 wall=7.97 maxD=5.67 minV=3 
+HEADON galata s=1112 side=1 v=286 wall=7.97 maxD=5.67 minV=7 
+HEADON galata s=1359 side=0 v=200 wall=6.10 maxD=3.80 minV=2 
+HEADON galata s=1359 side=0 v=286 wall=6.10 maxD=3.80 minV=10 
+HEADON galata s=1359 side=1 v=200 wall=4.19 maxD=1.90 minV=1 
+HEADON galata s=1359 side=1 v=286 wall=4.19 maxD=1.90 minV=10 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_galata {"galata_headon_through":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 183 candidates, worst corridor margin -0.44 m
+HEADON yildirim s=134 side=0 v=200 wall=4.92 maxD=2.62 minV=7 
+HEADON yildirim s=134 side=0 v=286 wall=4.92 maxD=2.62 minV=11 
+HEADON yildirim s=134 side=1 v=200 wall=4.84 maxD=2.54 minV=1 
+HEADON yildirim s=134 side=1 v=286 wall=4.84 maxD=2.54 minV=11 
+HEADON yildirim s=401 side=0 v=200 wall=5.00 maxD=2.71 minV=4 
+HEADON yildirim s=401 side=0 v=286 wall=5.00 maxD=2.71 minV=11 
+HEADON yildirim s=401 side=1 v=200 wall=4.75 maxD=2.46 minV=5 
+HEADON yildirim s=401 side=1 v=286 wall=4.75 maxD=2.46 minV=1 
+HEADON yildirim s=669 side=0 v=200 wall=4.42 maxD=2.09 minV=7 
+HEADON yildirim s=669 side=0 v=286 wall=4.42 maxD=2.12 minV=1 
+HEADON yildirim s=669 side=1 v=200 wall=5.27 maxD=2.99 minV=3 
+HEADON yildirim s=669 side=1 v=286 wall=5.27 maxD=2.99 minV=7 
+HEADON yildirim s=936 side=0 v=200 wall=5.13 maxD=2.82 minV=4 
+HEADON yildirim s=936 side=0 v=286 wall=5.13 maxD=2.82 minV=6 
+HEADON yildirim s=936 side=1 v=200 wall=4.61 maxD=2.31 minV=1 
+HEADON yildirim s=936 side=1 v=286 wall=4.61 maxD=2.31 minV=12 
+HEADON yildirim s=1204 side=0 v=200 wall=4.87 maxD=2.58 minV=4 
+HEADON yildirim s=1204 side=0 v=286 wall=4.87 maxD=2.59 minV=3 
+HEADON yildirim s=1204 side=1 v=200 wall=4.87 maxD=2.58 minV=2 
+HEADON yildirim s=1204 side=1 v=286 wall=4.87 maxD=2.85 minV=3 
+HEADON yildirim s=1472 side=0 v=200 wall=4.99 maxD=2.70 minV=3 
+HEADON yildirim s=1472 side=0 v=286 wall=4.99 maxD=2.70 minV=3 
+HEADON yildirim s=1472 side=1 v=200 wall=4.74 maxD=2.44 minV=1 
+HEADON yildirim s=1472 side=1 v=286 wall=4.74 maxD=2.45 minV=10 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_yildirim {"yildirim_headon_through":0}
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+HEADON city_01 s=182 side=0 v=200 wall=7.28 maxD=5.00 minV=2 
+HEADON city_01 s=182 side=0 v=286 wall=7.28 maxD=5.00 minV=9 
+HEADON city_01 s=182 side=1 v=200 wall=7.02 maxD=4.73 minV=1 
+HEADON city_01 s=182 side=1 v=286 wall=7.02 maxD=4.73 minV=10 
+HEADON city_01 s=546 side=0 v=200 wall=6.32 maxD=4.04 minV=1 
+HEADON city_01 s=546 side=0 v=286 wall=6.32 maxD=4.04 minV=10 
+HEADON city_01 s=546 side=1 v=200 wall=7.97 maxD=5.69 minV=3 
+HEADON city_01 s=546 side=1 v=286 wall=7.97 maxD=5.69 minV=9 
+HEADON city_01 s=910 side=0 v=200 wall=6.08 maxD=3.79 minV=0 
+HEADON city_01 s=910 side=0 v=286 wall=6.08 maxD=5.76 minV=53 
+HEADON city_01 s=910 side=1 v=200 wall=8.22 maxD=5.93 minV=1 
+HEADON city_01 s=910 side=1 v=286 wall=8.22 maxD=5.93 minV=4 
+HEADON city_01 s=1274 side=0 v=200 wall=6.74 maxD=4.45 minV=4 
+HEADON city_01 s=1274 side=0 v=286 wall=6.74 maxD=4.45 minV=6 
+HEADON city_01 s=1274 side=1 v=200 wall=7.56 maxD=5.27 minV=1 
+HEADON city_01 s=1274 side=1 v=286 wall=7.56 maxD=5.27 minV=8 
+HEADON city_01 s=1638 side=0 v=200 wall=6.86 maxD=4.58 minV=2 
+HEADON city_01 s=1638 side=0 v=286 wall=6.86 maxD=4.58 minV=3 
+HEADON city_01 s=1638 side=1 v=200 wall=7.44 maxD=5.15 minV=3 
+HEADON city_01 s=1638 side=1 v=286 wall=7.44 maxD=5.15 minV=9 
+HEADON city_01 s=2002 side=0 v=200 wall=6.83 maxD=4.54 minV=1 
+HEADON city_01 s=2002 side=0 v=286 wall=6.83 maxD=4.54 minV=4 
+HEADON city_01 s=2002 side=1 v=200 wall=9.45 maxD=7.16 minV=1 
+HEADON city_01 s=2002 side=1 v=286 wall=9.45 maxD=7.16 minV=11 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_city {"city_01_headon_through":0}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+HEADON maslak s=187 side=0 v=200 wall=9.20 maxD=6.92 minV=5 
+HEADON maslak s=187 side=0 v=286 wall=9.20 maxD=6.92 minV=5 
+HEADON maslak s=187 side=1 v=200 wall=9.10 maxD=6.81 minV=4 
+HEADON maslak s=187 side=1 v=286 wall=9.10 maxD=6.81 minV=5 
+HEADON maslak s=561 side=0 v=200 wall=8.48 maxD=6.18 minV=5 
+HEADON maslak s=561 side=0 v=286 wall=8.48 maxD=6.18 minV=8 
+HEADON maslak s=561 side=1 v=200 wall=9.82 maxD=7.52 minV=3 
+HEADON maslak s=561 side=1 v=286 wall=9.82 maxD=7.52 minV=3 
+HEADON maslak s=935 side=0 v=200 wall=8.62 maxD=6.34 minV=3 
+HEADON maslak s=935 side=0 v=286 wall=8.62 maxD=6.34 minV=5 
+HEADON maslak s=935 side=1 v=200 wall=9.68 maxD=7.39 minV=3 
+HEADON maslak s=935 side=1 v=286 wall=9.68 maxD=7.39 minV=4 
+HEADON maslak s=1309 side=0 v=200 wall=9.14 maxD=6.85 minV=6 
+HEADON maslak s=1309 side=0 v=286 wall=9.14 maxD=6.86 minV=6 
+HEADON maslak s=1309 side=1 v=200 wall=9.16 maxD=6.87 minV=3 
+HEADON maslak s=1309 side=1 v=286 wall=9.16 maxD=6.87 minV=6 
+HEADON maslak s=1683 side=0 v=200 wall=8.61 maxD=6.33 minV=3 
+HEADON maslak s=1683 side=0 v=286 wall=8.61 maxD=6.33 minV=8 
+HEADON maslak s=1683 side=1 v=200 wall=9.68 maxD=7.40 minV=4 
+HEADON maslak s=1683 side=1 v=286 wall=9.68 maxD=7.40 minV=5 
+HEADON maslak s=2057 side=0 v=200 wall=8.49 maxD=6.21 minV=2 
+HEADON maslak s=2057 side=0 v=286 wall=8.49 maxD=6.21 minV=6 
+HEADON maslak s=2057 side=1 v=200 wall=9.80 maxD=7.52 minV=4 
+HEADON maslak s=2057 side=1 v=286 wall=9.80 maxD=7.52 minV=5 
+[PASS] test_wall_head_on_tracks.gd::test_head_on_maslak {"maslak_headon_through":0}
+== 175 tests, 0 failed ==

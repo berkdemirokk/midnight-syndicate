@@ -146,6 +146,30 @@ func test_gear_shift_dip() -> void:
 	await cleanup([car])
 
 
+func test_downshift_blip() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.speed_kmh = 90.0
+	car.rpm_norm = 0.5
+	car.gear = 4
+	_settle(ca)
+	var before: float = ca.rpm_smooth
+	car.gear = 3
+	ca.update_audio(0.03)
+	check(ca.blip_timer > 0.0, "blip not started on a downshift at speed")
+	check(ca.shift_timer == 0.0, "a downshift must not run the upshift dip")
+	check(ca.rpm_smooth > before + 0.02, "no rpm kick on the downshift blip: %.3f -> %.3f" % [before, ca.rpm_smooth])
+	for i: int in 10:
+		ca.update_audio(0.03)
+	check(ca.blip_timer == 0.0, "the blip ends after %.2f s" % CarAudio.DOWNSHIFT_BLIP_TIME)
+	car.speed_kmh = 10.0
+	car.gear = 2
+	ca.update_audio(0.03)
+	check(ca.blip_timer == 0.0, "no blip at walking pace (parking, reverse shuffles)")
+	await cleanup([car])
+
+
 func test_squeal_rises_with_slip() -> void:
 	var rig := _rig()
 	var car: ArcadeCar = rig[0]
@@ -237,7 +261,7 @@ func test_opponent_has_fewer_layers_and_is_quieter() -> void:
 	_settle(oa)
 	check(oa.low == null and oa.nitro == null and oa.hiss == null, "opponent has player-only layers")
 	check(pa.low != null and pa.nitro != null, "player missing layers")
-	check(oa.mid.volume_db < pa.mid.volume_db - 6.0, "opponent engine not quieter")
+	check(oa.rival_engine_db() < pa.mid.volume_db - 6.0, "opponent engine not quieter")
 	check(oa.mid.attenuation_model == AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE, "opponent not positional")
 	await cleanup([pc, oc])
 

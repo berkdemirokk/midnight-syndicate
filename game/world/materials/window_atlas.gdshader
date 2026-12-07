@@ -10,8 +10,8 @@ shader_type spatial;
 
 render_mode depth_draw_opaque, cull_back, specular_schlick_ggx;
 
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D emissive_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;  // anisotropic: shop and window rows are seen edge-on from the chase camera; trilinear smeared them into blocks
+uniform sampler2D emissive_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // Multiplies albedo after tint. Glass panes use about 0.2, walls on impostors about 1.
 uniform float albedo_scale : hint_range(0.0, 4.0) = 1.0;
@@ -58,8 +58,23 @@ uniform vec3 sun_colour : source_color = vec3(0.0, 0.0, 0.0);
 uniform vec3 frame_colour : source_color = vec3(0.10, 0.11, 0.12);
 
 uniform float shade_lift : hint_range(0.0, 1.0) = 0.0;
+// Mip bias on the emissive read: > 0 softens the glow picture (shop interiors: the lit room, not its painted goods).
+uniform float emissive_blur : hint_range(0.0, 8.0) = 0.0;
+
+// Far impostors only (wall_mix > 0): the painted wall of the atlas is replaced by the building's own LOD1 wall texture
+// (CityBuilder._impostor_wall), projected in metres like wet_facade, so the 1-draw impostor keeps the brick or stucco of
+// the LOD1 it replaces instead of a flat pastel slab. Dark texels (windows, shops, doors) keep the atlas.
+uniform sampler2D wall_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 wall_tint : source_color = vec3(1.0);
+uniform float wall_tile_m : hint_range(0.5, 20.0) = 2.0;
+uniform float wall_mix : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_pos;
+// World position and the instance's horizontal axes: buildings stand at any yaw along the street, so facade-space
+// coordinates (room cells, wall texture) follow the instance's axes, not the world's.
+varying vec3 local_pos;
+varying vec3 ax_x;
+varying vec3 ax_z;
 
 float hash13(vec3 p3) {
 	p3 = fract(p3 * 0.1031);
@@ -69,6 +84,9 @@ float hash13(vec3 p3) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ax_x = normalize(MODEL_MATRIX[0].xyz);
+	ax_z = normalize(MODEL_MATRIX[2].xyz);
+	local_pos = vec3(dot(world_pos, ax_x), world_pos.y, dot(world_pos, ax_z));
 }
 
 void fragment() {
@@ -86,9 +104,26 @@ void fragment() {
 		}
 	}
 	ALBEDO = texture(albedo_tex, UV).rgb * tint.rgb * albedo_scale;
+	if (wall_mix > 0.0) {
+		vec3 nwl = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		vec2 wuv = abs(dot(nwl, ax_x)) > abs(dot(nwl, ax_z)) ? local_pos.zy : local_pos.xy;
+		if (abs(nwl.y) > 0.7) {
+			wuv = local_pos.xz;
+		}
+		// the mask reads the raw atlas: TimeOfDay greys and scales the impostor tint per hour
+		vec3 raw = texture(albedo_tex, UV).rgb;
+		float l = dot(raw, vec3(0.3, 0.59, 0.11));
+		// walls are the bright, warm or neutral texels; glass (blue-grey) and shopfronts stay atlas
+		float wall = smoothstep(0.38, 0.52, l) * (1.0 - clamp((raw.b - raw.r) * 8.0, 0.0, 1.0)) * wall_mix;
+		// a little of the painted value survives (cornices, soot, plinth); about 0.8 on a plain wall, as wet_facade's
+		// wall film and grime darken the LOD1; the hour's impostor scale still applies
+		float hour = dot(tint.rgb, vec3(0.3, 0.59, 0.11)) * albedo_scale * 1.25;
+		vec3 wc = texture(wall_tex, wuv / wall_tile_m).rgb * wall_tint * (0.5 + 0.45 * l) * hour;
+		ALBEDO = mix(ALBEDO, wc, wall);
+	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
-	vec3 e = texture(emissive_tex, UV).rgb;
+	vec3 e = texture(emissive_tex, UV, emissive_blur).rgb;
 	float peak = max(e.r, max(e.g, e.b));
 	float on = smoothstep(glow_threshold, glow_threshold + glow_softness, peak);
 	float lum = dot(e, vec3(0.3, 0.59, 0.11));
@@ -108,7 +143,9 @@ void fragment() {
 		on = mix(on * pick * gap, pick * gap, interior_strength);
 		lum *= mix(0.7, 1.15, hash13(vec3(cell.yx, 7.0)));
 	}
-	vec3 glow = mix(white * lum, e, glow_saturation) * on * glow_energy;
+	// Cool (LED) windows at the warm windows' energy read as flat pale-blue rectangles, worst on second-row impostors
+	// (Bogaz bld_ahsap_row_a LOD2, night): they glow at a bit over half.
+	vec3 glow = mix(white * lum, e, glow_saturation) * on * glow_energy * mix(1.0, 0.55, cool);
 	// Every lit window gets its own brightness and a few turn cool: the atlas gives one flat warm value per cell, which
 	// read as a uniform wash on far facades (CITY_TOD_AUDIT.md). Walls are axis aligned, so x + z runs along the wall.
 	float wv = hash13(vec3(floor((world_pos.x + world_pos.z) / 1.3), floor(world_pos.y / 1.7), 3.0));
@@ -116,9 +153,9 @@ void fragment() {
 	if (interior_strength > 0.0 || glass_reflect > 0.0) {
 		vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		vec3 view = normalize(world_pos - CAMERA_POSITION_WORLD);
-		bool along_z = abs(nw.x) > abs(nw.z);
-		vec3 tw = along_z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
-		float hh = along_z ? world_pos.z : world_pos.x;
+		bool along_z = abs(dot(nw, ax_x)) > abs(dot(nw, ax_z));
+		vec3 tw = along_z ? ax_z : ax_x;
+		float hh = along_z ? local_pos.z : local_pos.x;
 		float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-view, nw), 0.0, 1.0), 5.0);
 		if (interior_strength > 0.0 && abs(nw.y) < 0.5) {
 			vec2 cs = cell_size_m.x > 0.0 ? cell_size_m : room_size_m;
@@ -145,13 +182,20 @@ void fragment() {
 				shade *= 1.0 - 0.35 * step(hit.y, cs.y * 0.34) * step(0.35, hash13(vec3(cell, floor(hit.x * 1.3))));
 			}
 			vec3 interior = room * shade * mix(1.0, 0.4, depth01);
+			// Lit by a ceiling lamp: bright under the ceiling, dim at the floor. Without it a tall cell (a balcony door)
+			// showed one even pale slab (Dolapdere night, GPU run 20261203_191912).
+			float lamp_y = clamp((p.y + d.y * th) / cs.y, 0.0, 1.0);
+			float lamp = mix(0.35, 1.15, lamp_y * lamp_y);
 			// Blinds or a curtain close part of some windows (flat, on the glass plane).
 			float blind = hash13(vec3(cell.yx, 11.0));
 			float cover = step(0.62, blind) * step(1.0 - (blind - 0.62) * 2.2, fract(c).y);
 			interior = mix(interior, vec3(0.62, 0.60, 0.55) * (0.7 + 0.3 * rh), cover);
 			ALBEDO = mix(ALBEDO, interior * interior_day_light, interior_strength);
 			// A lit room glows with its own depth instead of the flat atlas cell.
-			glow = mix(glow, interior * white * on * glow_energy * 1.7, interior_strength);
+			// Soft knee: a lit room at full glow burnt to one flat pale slab (Dolapdere bld_dd_f5 LOD1 balcony door). The
+			// knee keeps the lamp and depth gradient inside the room instead of clipping it; cool rooms glow at about half.
+			vec3 room_glow = interior * lamp * white * on * glow_energy * 1.7 * mix(1.0, 0.55, cool);
+			glow = mix(glow, room_glow / (1.0 + 0.4 * room_glow), interior_strength);
 			if (cell_size_m.x > 0.0) {
 				float gapm = step(cell_mullion_m, p.x) * step(cell_mullion_m, p.y);
 				ALBEDO = mix(frame_colour, ALBEDO, gapm);

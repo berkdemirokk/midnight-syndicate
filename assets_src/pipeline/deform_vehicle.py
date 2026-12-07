@@ -6,7 +6,12 @@ axles and nose/tail lengths stay within a few cm) and adds a few parts, then wri
 source_file for prepare_vehicle.py. Source and result are CC BY 4.0 (vinish.dev), "modified".
 
 Run (Blender, headless):
-  blender.exe -b --factory-startup --disable-autoexec -P assets_src/pipeline/deform_vehicle.py -- <preset> <source.glb> <out.glb>
+  blender.exe -b --factory-startup --disable-autoexec -P assets_src/pipeline/deform_vehicle.py -- <preset> <source.glb> <out.glb> [smooth_m]
+smooth_m (config deform.smooth_m): radius in metres over which the warp displacement is averaged in space before it is
+applied. The warps are steep functions of x (the widebody flare grows 11 cm over 10 cm of x), so they magnify the
+millimetre ripples of the source shell into the wavy flank and bonnet reflections of the zebra check; the averaged
+displacement keeps the source surface detail and moves it smoothly. Spatial (not per mesh island), so both sides of
+a panel gap move alike.
 Presets: fastback (arden_bruiser), widebody (arden_havoc), saloon (arden_ramjet), pickup (arden_shaker).
 Space: Blender, Z up, nose -Y (the tail is +Y). Roof peak y 0.2, windscreen base y -0.6, tail y 2.5, belt line z 0.95.
 """
@@ -125,6 +130,24 @@ def smooth_corner(me, centre, radius, passes=10):
     print("smoothed %d paint vertices around %s" % (len(near), centre))
 
 
+def smooth_displacement(orig, a, radius):
+    """Each vertex moves by the weighted mean warp displacement of every vertex within radius (smooth falloff)."""
+    from mathutils.kdtree import KDTree
+    n = len(orig)
+    kd = KDTree(n)
+    for i in range(n):
+        kd.insert(orig[i], i)
+    kd.balance()
+    d = a - orig
+    out = np.empty_like(d)
+    for i in range(n):
+        hits = kd.find_range(orig[i], radius)
+        idx = np.fromiter((h[1] for h in hits), dtype=np.int64, count=len(hits))
+        w = (1.0 - (np.fromiter((h[2] for h in hits), dtype=np.float64, count=len(hits)) / radius) ** 2) ** 2 + 1e-9
+        out[i] = (d[idx] * w[:, None]).sum(axis=0) / w.sum()
+    return orig + out
+
+
 def add_box(bm, centre, size, mat_index):
     geom = bmesh.ops.create_cube(bm, size=1.0)["verts"]
     bmesh.ops.scale(bm, vec=size, verts=geom)
@@ -203,6 +226,9 @@ def main():
     a = a.reshape(n, 3).astype(np.float64)
     orig = a.copy()
     a = PRESETS[preset](a)
+    if len(argv) > 3 and float(argv[3]) > 0.0:
+        a = smooth_displacement(orig, a, float(argv[3]))
+        print("displacement averaged over %.3f m" % float(argv[3]))
     me.vertices.foreach_set("co", a.astype(np.float32).reshape(-1))
     if preset == "pickup":  # glass and cabin furniture flattened onto the bed floor would z-fight: delete those faces
         mats = [m.name if m else "" for m in me.materials]

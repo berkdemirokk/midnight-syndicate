@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.0,
+  "name": "garage_rear34_16x9",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 174,
+    "draw_calls_min": 174,
+    "driver": "vulkan",
+    "fps": 1418.574,
+    "frame_ms_avg": 0.705,
+    "frame_ms_p95": 0.718,
+    "frame_ms_p99": 0.761,
+    "frames": 60,
+    "objects": 538,
+    "os": "Windows",
+    "primitives": 112485,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 428.854,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fx-r4-showroom/evidence/screens/showroom_r4/garage_rear34_16x9.png",
+  "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.67,
+    "screen_space_aa": "off",
+    "showroom": true,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "scenario": "showroom_r4"
+}

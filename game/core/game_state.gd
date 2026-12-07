@@ -6,7 +6,8 @@ extends Node
 signal cash_changed(new_cash: int)
 signal profile_changed
 
-const CURRENT_VERSION: int = 7
+const CURRENT_VERSION: int = 9
+const V8_LAST_EVENT: String = "yildirim_duel"  ## the last event of the version 8 catalog (the version 9 migration)
 const STARTER_CAR: String = CarCatalog.STARTER
 const OLD_STARTER_CAR: String = "noctra_sable"  ## starter of save versions 0 and 1
 const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results and standings until the profile sets one
@@ -69,10 +70,12 @@ func default_profile() -> Dictionary:
 		"boss_passes": [],  ## boss races that were open before the reputation gate existed (set by _migrate): they stay open
 		"districts_paid": [],  ## districts whose conquest reward was paid: a district lost and retaken pays nothing again
 		"milestone_grants": [],  ## milestone ids a save reached under an older catalog (_migrate): they stay reached
+		"defence_clock": 0,  ## stats.races at the last defence race, won or lost (DistrictCatalog.DEFENCE_COOLDOWN_RACES)
 		"district_clock": {},  ## district id (as text) -> stats.races when it was taken or last defended (DistrictCatalog.DEFENCE_AFTER_RACES)
 		"milestones_paid": [],  ## DistrictCatalog milestone ids whose cash was paid
 		"goals": _default_goals(),
-		"iap": IapCatalog.default_save(),  ## real-money entitlements (IAPService); an older save has none = empty, no version bump needed
+		"iap": IapCatalog.default_save(),
+		"city": {"selected": CityCatalog.DEFAULT_CITY},  ## city screen choice (CityCatalog); an older save has none = Istanbul, no version bump  ## real-money entitlements (IAPService); an older save has none = empty, no version bump needed
 	}
 
 
@@ -125,7 +128,7 @@ func iap_owns(sku: String) -> bool:
 ## Saves the product and the transaction id in one write. False (nothing written) when the transaction id was
 ## already seen: a store that repeats an event cannot grant twice. An empty id is never a duplicate.
 func iap_record(sku: String, transaction_id: String) -> bool:
-	if not IapCatalog.PRODUCTS.has(sku):
+	if not IapCatalog.is_known(sku):
 		return false
 	var iap: Dictionary = profile["iap"]
 	var tx: Array = iap["tx"]
@@ -137,6 +140,23 @@ func iap_record(sku: String, transaction_id: String) -> bool:
 			iap["tx"] = tx.slice(tx.size() - IapCatalog.TX_KEEP)
 	if not (iap["products"] as Array).has(sku):
 		(iap["products"] as Array).append(sku)
+	_commit()
+	return true
+
+
+# --- cities -----------------------------------------------------------------
+
+## The city the city screen and the career open on. Falls back to the default city when the saved one is gone.
+func get_selected_city() -> String:
+	var c: String = str((profile.get("city", {}) as Dictionary).get("selected", ""))
+	return c if CityCatalog.has_city(c) else CityCatalog.default_city()
+
+
+## Saves the choice. False (nothing written) for a city that is not playable now.
+func select_city(city_id: String) -> bool:
+	if not CityCatalog.is_playable(city_id):
+		return false
+	profile["city"] = {"selected": city_id}
 	_commit()
 	return true
 
@@ -252,7 +272,7 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	# using the existing 1st/2nd/3rd reward table, so a slow lap or a low score does not earn the top prize.
 	var by_stars: bool = EventCatalog.is_time_event(event_id) or EventCatalog.is_score_event(event_id)
 	var reward_position: int = (MAX_STARS - stars + 1) if by_stars else position
-	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult)
+	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult * CityCatalog.cash_scale_of_event(event_id))
 	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
 	var career: Dictionary = profile["career"]
 	var rec: Dictionary = career.get(event_id, {"best_time": 0.0, "best_position": 0, "stars": 0, "best_score": 0.0, "car": ""})
@@ -274,6 +294,9 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
 	profile["rep"] = mini(get_rep() + rep_reward, MAX_CASH)
 	var stats: Dictionary = profile["stats"]
+	# Read before this race is counted: a boss replay that ends the count is not the defence race (it was not due).
+	var district: int = DistrictCatalog.of_boss(event_id)
+	var defending: bool = district > 0 and owns_district(district) and DistrictCatalog.under_attack(district)
 	stats["races"] = mini(int(stats["races"]) + 1, MAX_CASH)
 	if reward_position == 1:
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
@@ -287,9 +310,9 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	# City domination: a win of a district's boss race makes the district the player's; the reward is paid the first
 	# time only. A boss race run while the crew challenges an owned district back is the defence race: a win keeps the
 	# district and restarts the count, any other finish loses it (DistrictCatalog.DEFENCE_AFTER_RACES).
-	var district: int = DistrictCatalog.of_boss(event_id)
 	if district > 0 and owns_district(district):
-		if DistrictCatalog.under_attack(district):
+		if defending:
+			profile["defence_clock"] = int(stats["races"])
 			if position == 1:
 				(profile["district_clock"] as Dictionary)[str(district)] = int(stats["races"])
 				out["defended"] = district
@@ -433,6 +456,8 @@ func best_time(event_id: String) -> float:
 ## "unlock_after" events (drift and elimination modes) open on the gate's star instead. Ids outside the ladder (the dev
 ## circuit) and showcase events are always open.
 func is_event_unlocked(event_id: String) -> bool:
+	if CityCatalog.is_city_event(event_id):  # a city pack event: its own ladder, and the city must be playable
+		return CityCatalog.is_city_event_unlocked(event_id)
 	if EventCatalog.is_open(event_id) or event_stars(event_id) >= 1:
 		return true
 	# A district boss takes the challenge only from a driver with the district's reputation (DistrictCatalog "rep").
@@ -675,6 +700,9 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	out["career"] = career
 	out["goals"] = _sanitize_goals(data.get("goals"))
 	out["iap"] = IapCatalog.sanitize(data.get("iap"))
+	var raw_city: Dictionary = data["city"] if data.get("city") is Dictionary else {}
+	var sel_city: Variant = raw_city.get("selected")
+	out["city"] = {"selected": sel_city if sel_city is String and CityCatalog.has_city(sel_city) else CityCatalog.default_city()}
 
 	var stats: Dictionary = (out["stats"] as Dictionary)
 	var raw_stats: Variant = data.get("stats")
@@ -710,6 +738,8 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	for id: int in districts:
 		clock[str(id)] = _as_int(raw_clock.get(str(id)), int(stats["races"]), 0, int(stats["races"]))
 	out["district_clock"] = clock
+	# The shared defence clock (DistrictCatalog.DEFENCE_COOLDOWN_RACES): a save without one keeps its due challenge.
+	out["defence_clock"] = _as_int(data.get("defence_clock"), 0, 0, int(stats["races"]))
 	var paid_m: Array = []
 	if data.get("milestones_paid") is Array:
 		for m: Variant in data["milestones_paid"]:
@@ -825,6 +855,44 @@ func _migrate(raw: Dictionary) -> Dictionary:
 		if owned7 is Array and (owned7 as Array).size() >= DistrictCatalog.MAIN_DISTRICTS:
 			data["milestone_grants"] = ["district_all"]
 		version = 7
+	# Version 8: Yildirim is the sixth district. A save that held every district of the five-district catalog keeps
+	# "rule the city" (paid or still to claim). Nothing else changes: the Yildirim races are appended and open.
+	if version < 8:
+		var owned8: Variant = data.get("owned_districts")
+		if owned8 is Array:
+			var all5: bool = true
+			for d8: int in range(1, 6):
+				if not ((owned8 as Array).has(d8) or (owned8 as Array).has(float(d8))):
+					all5 = false
+			if all5:
+				var grants8: Array = data.get("milestone_grants", []) if data.get("milestone_grants") is Array else []
+				if not grants8.has("district_all"):
+					grants8.append("district_all")
+				data["milestone_grants"] = grants8
+		version = 8
+	# Version 9: Dolapdere, Taksim and Nisantasi (districts 7-9, 19 races) were appended after version 8 without a bump, so
+	# a version 8 save that had reached "rule the city" (all six districts) or "every star" (3 stars on each of the 55
+	# events up to yildirim_duel) lost it to the larger catalog. It keeps them (paid or still to claim). Nothing else changes.
+	if version < 9:
+		var grants9: Array = data.get("milestone_grants", []) if data.get("milestone_grants") is Array else []
+		var owned9: Variant = data.get("owned_districts")
+		if owned9 is Array:
+			var all6: bool = true
+			for d9: int in range(1, 7):
+				if not ((owned9 as Array).has(d9) or (owned9 as Array).has(float(d9))):
+					all6 = false
+			if all6 and not grants9.has("district_all"):
+				grants9.append("district_all")
+		var career9: Dictionary = data["career"] if data.get("career") is Dictionary else {}
+		var every_star: bool = true
+		for i9: int in range(0, EventCatalog.index_of(V8_LAST_EVENT) + 1):
+			if _rec_int(career9, EventCatalog.id_at(i9), "stars") < MAX_STARS:
+				every_star = false
+				break
+		if every_star and not grants9.has("stars_all"):
+			grants9.append("stars_all")
+		data["milestone_grants"] = grants9
+		version = 9
 	# Records of the retired car show the starter in every save version (a v3 save can still carry them).
 	var career_m: Variant = data.get("career")
 	if career_m is Dictionary:

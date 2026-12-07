@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "galata_day_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 251,
+    "draw_calls_min": 190,
+    "driver": "vulkan",
+    "fps": 1.589,
+    "frame_ms_avg": 629.497,
+    "frame_ms_p95": 765.201,
+    "frame_ms_p99": 1742.825,
+    "frames": 60,
+    "objects": 472,
+    "os": "Linux",
+    "primitives": 187390,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 395.041,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/galata_day_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

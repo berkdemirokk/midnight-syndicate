@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1900,
+    876
+  ],
+  "luma_max": 0.957,
+  "luma_min": 0.031,
+  "name": "results",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 140,
+    "draw_calls_min": 126,
+    "driver": "vulkan",
+    "fps": 12.141,
+    "frame_ms_avg": 82.364,
+    "frame_ms_p95": 88.009,
+    "frame_ms_p99": 95.354,
+    "frames": 60,
+    "objects": 412,
+    "os": "Windows",
+    "primitives": 131353,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 684.168,
+    "viewport_size": [
+      1900,
+      876
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/w6-bench/evidence/screens/full_race_benchmark/results.png",
+  "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1900,
+      876
+    ]
+  },
+  "scenario": "full_race_benchmark"
+}

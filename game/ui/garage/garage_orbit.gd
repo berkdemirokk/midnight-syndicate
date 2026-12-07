@@ -8,7 +8,7 @@ const PRESETS: Dictionary = {
 	"front": {"yaw": 3.14159265, "pitch": 7.0, "dist": 6.3},
 	"side": {"yaw": 1.5707963, "pitch": 8.0, "dist": 7.2},
 	"rear34": {"yaw": 0.45, "pitch": 8.0, "dist": 6.6},
-	"overview": {"yaw": -2.45, "pitch": 8.0, "dist": 5.0},  ## STREET EMPIRE studio, 38 deg lens: the fit (garage.gd) sets the distance: the car fills ~55 % of the width
+	"overview": {"yaw": -2.45, "pitch": 3.5, "dist": 5.0},  ## STREET EMPIRE studio, 38 deg lens: the fit (garage.gd) sets the distance: the car fills ~55 % of the width
 }
 const PRESET_SECONDS: float = 0.9
 const DRAG_RAD_PER_PX: float = 0.008
@@ -24,6 +24,9 @@ const FIT_MARGIN: float = 1.0  ## air left and right of the car inside the free 
 var car_size: Vector2 = Vector2.ZERO
 var band_per_m: float = 0.0
 const PHONE_PRESET_K: float = 0.94  ## phone: the free band is wide enough for a closer car (55-60 % of the frame)
+## Fitted preset distances by view name (garage.gd measures the car's screen box against the HUD's free rect); they
+## replace the band model above when set.
+var view_dist: Dictionary = {}
 
 var target: Vector3 = Vector3(0.0, 0.7, 0.0)
 var min_dist: float = 3.2
@@ -107,7 +110,7 @@ func preset_pose(name: String) -> Dictionary:
 	return {
 		"yaw": float(p["yaw"]),
 		"pitch": clamp_pitch(float(p["pitch"]), min_pitch, max_pitch),
-		"dist": clamp_dist(maxf(float(p["dist"]) * (PHONE_PRESET_K if MSTheme.phone else 1.0), fit_dist(float(p["yaw"]))), min_dist, max_dist),
+		"dist": clamp_dist(float(view_dist[name]) if view_dist.has(name) else maxf(float(p["dist"]) * (PHONE_PRESET_K if MSTheme.phone else 1.0), fit_dist(float(p["yaw"]))), min_dist, max_dist),
 	}
 
 

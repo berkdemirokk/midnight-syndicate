@@ -4,6 +4,8 @@ extends RefCounted
 ## Textures come from the imported GLB. The Godot glTF importer keeps emissive strength and normal maps but
 ## drops KHR_materials_clearcoat, so clearcoat is set here (see docs/design/CAR_INTEGRATION.md).
 ## Shared materials are cached by name. M_Paint, M_Rim and M_LightRear are per car, so one car never changes another.
+## Textured materials seen at grazing angles ask for the viewport's anisotropy through _grazing_filter (2026-12-03):
+## the BaseMaterial3D default filter (linear with mipmaps) never used the 16x the presets set.
 
 const PER_CAR: PackedStringArray = ["M_Paint", "M_Rim", "M_LightRear", "M_Plate"]  ## the plate is per car: shared, every car wore the first loaded car's number
 const KNOWN: PackedStringArray = [
@@ -11,7 +13,11 @@ const KNOWN: PackedStringArray = [
 	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate",
 ]
 const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red from the brief
-const DEFAULT_RIM: Color = Color(0.40, 0.40, 0.41)  ## neutral gunmetal-silver (0.314, 0.333, 0.369 had a blue bias baked in; 0.08 read as black)
+## The player's default silver (GameState.DEFAULT_RIM "c0c0c0" = 0.753; tests/test_car_materials.gd keeps the two equal).
+## This is the rim of every car nobody picked a rim for: AI rivals, police, the studio scenarios. Until 2026-12-03 it was
+## a 0.40 gunmetal (0.40, 0.40, 0.41), so rivals ran dull dark wheels next to the player's silver ones. Before that:
+## 0.314, 0.333, 0.369 had a blue bias baked in; 0.08 read as black.
+const DEFAULT_RIM: Color = Color("c0c0c0")
 const GLASS_TINT: Color = Color(0.015, 0.024, 0.03, 0.7)  ## dark tint, opacity at the test cap (0.7): the interior is only a shape behind the glass (car_look 2026-11-29)
 const REFLECTION_BLUR_MAX: float = 1.6  ## mip cap on the street mirror: 2.5 smeared the paint reflections into flat bands (2026-11-28 carpaint)
 const GLASS_SPECULAR: float = 0.3  ## was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
@@ -24,14 +30,32 @@ const PAINT_METALLIC: float = 0.32  ## metallic finish; solid uses 0.0, pearl PA
 const PAINT_PEARL_METALLIC: float = 0.6
 const PAINT_PEARL_RIM: float = 0.35  ## pearl sheen at grazing angles (no iridescence in StandardMaterial3D on Godot 4.7)
 const PAINT_ROUGHNESS: float = 0.3  ## base; the flake roughness map (0.67..1.0 red) gives 0.16..0.24: a tight lobe, so night lamps make crisp highlights instead of a pink wash
-const PAINT_CLEAR: float = 1.0
+## Clear coat strength. Godot maps clearcoat_roughness into a near-mirror lobe whatever its value, so a full coat mirrored
+## the probe strips and the sky through the small ripples of the licensed bodies as white crumpled-foil blotches (the
+## Vampa bonnet, wings and bumper in the garage and the menu, every preset; 2026-12-04 captures: clearcoat_roughness
+## 0.04 -> 0.30 left them, normals smoothed left them, clearcoat 0.35 removed them). 0.35 keeps a lacquer sheen; the
+## base lobe (PAINT_ROUGHNESS with the flake map) carries the soft gloss.
+const PAINT_CLEAR: float = 0.35
 const PAINT_CLEAR_ROUGHNESS: float = 0.04
+const PAINT_DEPTH: float = 0.14  ## layer_paint: candy depth, share of the albedo taken away face-on (car_paint.gdshader)
+const PAINT_FLAKE_STRENGTH: float = 0.0  ## layer_paint: object-space metallic flake micro normal
 const PAINT_FLAKE_SCALE: float = 0.035  ## flake normal strength, low on purpose (0.12 read as sandpaper on the wheel close-up)
 const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no sparkle
 const PAINT_FLAKE_TILING: float = 48.0  ## fine tiling of the 512 px flake normal: at race distance it averages out, no sandpaper
-const RAIN_BEAD_SCALE: float = 0.2  ## bead normal strength on wet paint (0.4 glittered like sand in the race view)
+const EDGE_SHEEN_LOW: float = 0.4  ## Low race: paint rim strength (set_edge_sheen)
+const EDGE_SHEEN_TINT: float = 0.35  ## 0 = the light's colour, 1 = the paint's: warm white tipped with red
+const STREET_STRIP: float = 1.6  ## race night: street-light strip bands in the paint mirror (shaders/car_reflection.gdshader): a continuous highlight line on shoulders and haunches
+const STREET_ROAD_DAMP: float = 0.35  ## share of the panorama's wet-road half left in the paint: its orange smears made blotches on the bumper
+const RAIN_BEAD_SCALE: float = 0.08  ## bead normal strength on wet paint (0.4 glittered like sand in the race view; 0.2 until 2026-12-04 crumpled the deck highlight into foil blotches)
 const RAIN_BEAD_TILING: float = 1.5  ## repeats per metre: beads of 5 to 20 mm (2.4 read as sand)
 const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a dry one
+## Low (the phone default: 0.67 render scale, no MSAA): a 5-20 mm bead is one or two pixels in the chase view, so every bead
+## that caught a lamp flickered as a white speck over the rear deck (gpu_verify 20261204_032442 night frames). Shallower
+## beads and a slightly wider lobe keep the wet sheen without the speckle. 2026-12-04 night frames: even 0.04 crumpled the
+## deck highlight into foil (a High 0.2 was worse), so Low carries no beads at all: the wide wet lobe is the sheen, and the
+## normal map and its triplanar samples drop out of the phone's paint shader.
+const RAIN_BEAD_SCALE_LOW: float = 0.0
+const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
 const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
@@ -47,10 +71,28 @@ const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
 const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear coat
-const REAR_REST: float = 1.9  ## rear lamp emission multiplier at rest: just above the glow threshold (1.3), so running lights bloom at night
+const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest: well above the glow threshold (1.3), so running lights bloom at night (1.9 until 2026-12-04: a thin red bar with no halo in the chase view)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
 const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
+## Rear lamps whose faces carry no UVs (apply(), tail_lamps). Ten modern licensed cars and the six vintage ones have such
+## lamps; one flat red emission turned a modern lamp into a glowing slab next to the atlas cars' LED strips.
+const TAIL_AUTO: int = -1  ## apply() asks led_tail_lamps(car)
+const TAIL_PLAIN: int = 0  ## one uniform red glow (the only look until 2026-12-03): bulb lamps
+const TAIL_LED: int = 1  ## LED rows by projection (_led_lamp)
+const TAIL_BULB_SEGMENT: String = "heritage"  ## CarBrands segment whose cars keep bulb lamps: the vintage maker
+## LED rows: one segment of one row is one tile of _led_map(). Measured on the ten cars' LOD0 lamps (2026-12-03): the lamp
+## clusters are 12 to 14 cm tall (five rows), the light bars 3 to 7 cm (one or two), the tallest lamp 27 cm (ten).
+const LED_ROW_PITCH_M: float = 0.025  ## bar to bar, vertically
+const LED_SEGMENT_M: float = 0.10  ## one bar segment along the car's width, its dark joint included
+const LED_BAR_CORE: float = 0.28  ## share of the pitch at full brightness (7 mm)
+const LED_BAR_EDGE: float = 0.16  ## soft edge on each side of the bar, share of the pitch: it mips down to an even glow
+const LED_SEGMENT_GAP: float = 0.06  ## dark joint between two segments, share of the segment (6 mm)
+const LED_SEGMENT_EDGE: float = 0.03  ## soft edge on each side of the joint, share of the segment
+const LED_GAP_LEVEL: float = 0.1  ## lens glow between the bars as a share of the bar: a lit lamp is never black between its rows
+const LED_LENS: Color = Color(0.35, 0.02, 0.02)  ## dark red lens, times the map: red bars over a near-black red by day, never grey
+const LED_SHARPNESS: float = 8.0  ## projection blend: rows hold their contrast on a face raked up to about 40 degrees
+const LED_MAP_SIZE: Vector2i = Vector2i(128, 32)  ## texels per segment, per row
 ## Surfaces of these materials use the mesh's vertex colours when it has them: the licensed cars carry every part's
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
@@ -61,12 +103,16 @@ const SHADOW_CASTERS: PackedStringArray = [
 
 static var _shared: Dictionary = {}
 static var _glass_streaks: ImageTexture
+static var _led_tex: ImageTexture
+static var _led_top_v: float = 0.0  ## map row whose mean is the map's mean: what an upward lamp face samples
 static var _tex: Dictionary = {}
 
 
 ## Gives every known surface its engine material and sets shadow casting by node name. Call once per car.
 ## finish is FINISH_SOLID, FINISH_METALLIC (flake, default) or FINISH_PEARL (flake plus iridescence).
-static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT_FINISH) -> void:
+## tail_lamps is TAIL_AUTO, TAIL_PLAIN or TAIL_LED: the look of rear lamps without UVs. Each call builds on the materials
+## the car wears, so a car that got TAIL_LED once does not go back to TAIL_PLAIN: instantiate it again.
+static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT_FINISH, tail_lamps: int = TAIL_AUTO) -> void:
 	var per_car: Dictionary = {}
 	for mi: MeshInstance3D in _mesh_instances(car):
 		if mi.mesh == null:
@@ -84,8 +130,16 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			# Licensed cars: the rear lamp faces carry UVs into one cell of the shared tail-light atlas (tail_cell in the
 			# vehicle config); the pictures are set here, the GLBs do not embed them.
 			var tail_atlas: bool = nm == "M_LightRear" and am != null 				and (am.surface_get_format(s) & (Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV)) == (Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV)
+			# No UVs at all on the lamp of a car with LED lamps: rows by projection instead of one flat glow.
+			var tail_led: bool = false
+			if nm == "M_LightRear" and am != null and (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
+				if tail_lamps == TAIL_AUTO:  # asked once per car, and only for a car that has such a lamp
+					tail_lamps = TAIL_LED if led_tail_lamps(car) else TAIL_PLAIN
+				tail_led = tail_lamps == TAIL_LED
 			if tail_atlas:
 				slot += "#atlas"
+			elif tail_led:
+				slot += "#led"
 			var mat: StandardMaterial3D
 			if nm == "M_Tire" and String(mi.name).begins_with("wheel"):
 				# per wheel size: the tyre picture is projected along the axle and must span one tyre diameter
@@ -101,6 +155,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			elif PER_CAR.has(nm):
 				if not per_car.has(slot):
 					per_car[slot] = _build(nm, src, paint, finish, vc, tail_atlas)
+					if tail_led:  # the first lamp mesh found (LOD0) sets the row phase for every LOD of this car
+						_led_lamp(per_car[slot], am.get_aabb())
 				mat = per_car[slot]
 			else:
 				if not _shared.has(slot):
@@ -109,8 +165,23 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			mi.set_surface_override_material(s, mat)
 
 
+## Whether this car's rear lamps without UVs are LED lamps: a catalog car of any maker but the heritage one (the brand
+## table decides, there is no car list here). The vintage cars keep their bulb glow, and so does every car outside the
+## catalog (police, traffic, the project-made sedans). A caller that knows better passes TAIL_PLAIN or TAIL_LED to apply().
+static func led_tail_lamps(car: Node) -> bool:
+	var id: String = CarBadge.car_id_of(car)
+	return id != "" and str(CarBrands.brand(id).get("segment", TAIL_BULB_SEGMENT)) != TAIL_BULB_SEGMENT
+
+
 static func set_paint(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
+	for mi: MeshInstance3D in _mesh_instances(car):  # a car that went through layer_paint wears ShaderMaterials
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var sm: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
+			if sm != null and sm.resource_name == "M_Paint":
+				sm.set_shader_parameter("albedo", colour)
 
 
 ## Brake caliper colour of this car only: each caliper surface gets its own plain-colour copy of the shared material
@@ -131,6 +202,16 @@ static func set_caliper(car: Node, colour: Color) -> void:
 				mi.set_surface_override_material(s, own_of[m])
 
 
+## Swaps this car's number picture (M_Plate is per car, and the PlatePicture decal of a merged plate). Cars whose plate
+## carries no picture keep theirs. Used for the city's own plates (Barcelona races, RaceScene).
+static func set_plate_picture(car: Node, tex: Texture2D) -> void:
+	_each_material(car, "M_Plate", func(m: StandardMaterial3D) -> void:
+		if m.albedo_texture != null:
+			m.albedo_texture = tex)
+	for d: Node in car.find_children("PlatePicture", "Decal", true, false):
+		(d as Decal).texture_albedo = tex
+
+
 static func set_rim_color(car: Node, colour: Color) -> void:
 	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
 
@@ -144,24 +225,35 @@ static func set_clearcoat_roughness(car: Node, rough: float, base_rough: float =
 
 
 ## Rain on the clear coat: beads replace the flake normal on the paint (object-space triplanar, so every model
-## gets them whatever its UVs are). Call once after apply() when it rains.
-static func set_wet(car: Node, wet: bool) -> void:
+## gets them whatever its UVs are). Call once after apply() when it rains. low: the Low-preset beads (RAIN_BEAD_SCALE_LOW).
+static func set_wet(car: Node, wet: bool, low: bool = false) -> void:
 	if not wet:
 		return
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
-		m.normal_enabled = true
+		m.normal_scale = RAIN_BEAD_SCALE_LOW if low else RAIN_BEAD_SCALE
+		m.normal_enabled = m.normal_scale > 0.0
 		m.normal_texture = _tex_file("car_rain_beads_normal.png")
-		m.normal_scale = RAIN_BEAD_SCALE
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3(RAIN_BEAD_TILING, RAIN_BEAD_TILING, RAIN_BEAD_TILING)
 		m.roughness_texture = null
-		m.roughness = RAIN_PAINT_ROUGHNESS)
+		m.roughness = RAIN_PAINT_ROUGHNESS_LOW if low else RAIN_PAINT_ROUGHNESS)
+
+
+## Grazing-angle sheen on the paint, one pass, no extra geometry (the Low preset has no mirror pass): the edges of shoulders and
+## haunches catch the car's own lights as one continuous line. strength 0 switches it off; a pearl finish keeps its own.
+static func set_edge_sheen(car: Node, strength: float, tint: float = EDGE_SHEEN_TINT) -> void:
+	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
+		if m.rim_enabled and m.rim == PAINT_PEARL_RIM:
+			return
+		m.rim_enabled = strength > 0.0
+		m.rim = strength
+		m.rim_tint = tint)
 
 
 ## Mirrors a street panorama in the paint (second pass, res://shaders/car_reflection.gdshader); null removes it.
 ## blur is the mip level read (2.5 = soft, hides the facets of a low-poly body at speed); highlight lifts the lamps.
 ## turn: fixed yaw of the panorama in turns (the garage aims the photo's dark wall away from the flanks).
-static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0) -> void:
+static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0, street_strip: float = 0.0, road_damp: float = 1.0) -> void:
 	# paint only: a glass pass was tried on 2026-11-27, it was barely visible and took the Bosphorus night over the primitive budget
 	for spec: Array in [["M_Paint", strength, blur]]:
 		_each_material(car, spec[0], func(m: StandardMaterial3D) -> void:
@@ -175,9 +267,82 @@ static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, bl
 			mirror.set_shader_parameter("blur", minf(spec[2], REFLECTION_BLUR_MAX))
 			mirror.set_shader_parameter("highlight", highlight)
 			mirror.set_shader_parameter("turn", turn)
+			mirror.set_shader_parameter("strip", street_strip)
+			mirror.set_shader_parameter("road_damp", road_damp)
 			m.next_pass = mirror)
 
 
+## Layered automotive paint in one pass (res://shaders/car_paint.gdshader): swaps the car's StandardMaterial3D paint for a
+## ShaderMaterial that carries the same base coat, flake map, clear coat, rim sheen and rain beads, and folds the street
+## panorama mirror (set_reflection's second pass) into the same draw. The second pass doubled the body's primitives, which
+## kept the Low phone preset from having any mirror at all (2026-12-04, art_hero_car README: 229,006 of 230,000). Call once
+## after apply(), set_wet, set_edge_sheen and set_reflection: their state is read from the StandardMaterial3D and from its
+## mirror pass. pano null keeps whatever mirror set_reflection left. Returns the number of materials swapped.
+static func layer_paint(car: Node, pano: Texture2D = null, strength: float = -1.0, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0, street_strip: float = 0.0, road_damp: float = 1.0, depth: float = PAINT_DEPTH, flake: float = PAINT_FLAKE_STRENGTH) -> int:
+	var shader: Shader = load("res://shaders/car_paint.gdshader") as Shader
+	var made: Dictionary = {}
+	for mi: MeshInstance3D in _mesh_instances(car):
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var src: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			if src == null or src.resource_name != "M_Paint":
+				continue
+			if not made.has(src):
+				made[src] = _paint_shader_material(shader, src, pano, strength, blur, highlight, turn, street_strip, road_damp, depth, flake)
+			mi.set_surface_override_material(s, made[src])
+	return made.size()
+
+
+static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano: Texture2D, strength: float, blur: float, highlight: float, turn: float, street_strip: float, road_damp: float, depth: float, flake: float) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_Paint"
+	sm.shader = shader
+	sm.set_shader_parameter("albedo", src.albedo_color)
+	sm.set_shader_parameter("use_vertex_colour", src.vertex_color_use_as_albedo)
+	sm.set_shader_parameter("metallic", src.metallic)
+	sm.set_shader_parameter("roughness", src.roughness)
+	if src.roughness_texture != null:
+		sm.set_shader_parameter("rough_tex", src.roughness_texture)
+		sm.set_shader_parameter("rough_tex_on", 1.0)
+	else:
+		sm.set_shader_parameter("rough_tex_on", 0.0)
+		sm.set_shader_parameter("rough_override", src.roughness)
+	sm.set_shader_parameter("clearcoat", src.clearcoat if src.clearcoat_enabled else 0.0)
+	sm.set_shader_parameter("clearcoat_roughness", src.clearcoat_roughness)
+	sm.set_shader_parameter("rim", src.rim if src.rim_enabled else 0.0)
+	sm.set_shader_parameter("rim_tint", src.rim_tint)
+	sm.set_shader_parameter("depth", depth)
+	sm.set_shader_parameter("flake_strength", flake)
+	var normal_on: bool = src.normal_enabled and src.normal_texture != null
+	if normal_on and src.uv1_triplanar:  # rain beads
+		sm.set_shader_parameter("bead_nrm", src.normal_texture)
+		sm.set_shader_parameter("bead_scale", src.normal_scale)
+		sm.set_shader_parameter("bead_tiling", src.uv1_scale.x)
+		sm.set_shader_parameter("flake_nrm_scale", 0.0)
+	elif normal_on:
+		sm.set_shader_parameter("flake_nrm", src.normal_texture)
+		sm.set_shader_parameter("flake_nrm_scale", src.normal_scale)
+		sm.set_shader_parameter("flake_nrm_tiling", Vector2(src.uv1_scale.x, src.uv1_scale.y))
+	else:
+		sm.set_shader_parameter("flake_nrm_scale", 0.0)
+	var old: ShaderMaterial = src.next_pass as ShaderMaterial
+	if pano == null and old != null:  # carry the mirror set_reflection left on the second pass
+		for k: String in ["pano", "strength", "blur", "highlight", "turn", "strip", "road_damp", "floor_level", "ground_level", "ground_soft", "slide_period_m"]:
+			sm.set_shader_parameter(k, old.get_shader_parameter(k))
+	elif pano != null:
+		sm.set_shader_parameter("pano", pano)
+		sm.set_shader_parameter("strength", strength if strength >= 0.0 else 0.5)
+		sm.set_shader_parameter("blur", minf(blur, REFLECTION_BLUR_MAX))
+		sm.set_shader_parameter("highlight", highlight)
+		sm.set_shader_parameter("turn", turn)
+		sm.set_shader_parameter("strip", street_strip)
+		sm.set_shader_parameter("road_damp", road_damp)
+	return sm
+
+
+## The lamp level is the emission multiplier alone (also CarVisual, every frame of a race): the tail atlas and the LED map
+## only shape it, and the LED map's mean is 1, so REAR_REST and REAR_BRAKE mean the same light on every kind of lamp.
 static func set_brake_lights(car: Node, on: bool) -> void:
 	var level: float = REAR_BRAKE if on else REAR_REST
 	_each_material(car, "M_LightRear", func(m: StandardMaterial3D) -> void: m.emission_energy_multiplier = level)
@@ -262,6 +427,7 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 				m.emission_texture = _tex_file("tail_atlas_lit.jpg")
 				m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 				m.texture_repeat = false
+				_grazing_filter(m)  # thin LED strips on a lamp that wraps round the corner
 		"M_LightFront":
 			m.emission_enabled = true
 			m.emission_energy_multiplier = maxf(m.emission_energy_multiplier, FRONT_LAMP)  ## hot core of the projector
@@ -272,6 +438,9 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 			m.roughness = 0.7
 			m.uv1_triplanar = true
 			m.uv1_scale = Vector3(3.0, 3.0, 3.0)  # one tile = 33 cm, a diamond about 4 cm
+			_grazing_filter(m)  # seats and dash through the glass, mostly edge-on (also the grain of a part-coloured interior)
+		"M_Plate":
+			_grazing_filter(m)  # the number picture from the GLB, read from the chase camera at a flat angle
 		"M_Carbon":
 			m.clearcoat_enabled = true
 			m.clearcoat = CARBON_CLEAR
@@ -314,7 +483,7 @@ static func _tyre_photo(m: StandardMaterial3D, diameter: float) -> StandardMater
 	var k: float = 1.0 / maxf(diameter, 0.1)
 	m.uv1_scale = Vector3(k, k, k)
 	m.uv1_offset = Vector3(0.5, 0.5, 0.5)
-	return m
+	return _grazing_filter(m)  # the tread runs away from the camera on every wheel
 
 
 ## 2x2 twill weave in object space (three-way projection): for carbon surfaces that carry no UVs.
@@ -327,7 +496,88 @@ static func _carbon_weave(m: StandardMaterial3D) -> StandardMaterial3D:
 	m.uv1_triplanar = true
 	m.uv1_triplanar_sharpness = 4.0  # a narrow blend: two weaves on top of each other read as noise
 	m.uv1_scale = Vector3(CARBON_TILING, CARBON_TILING, CARBON_TILING)
+	return _grazing_filter(m)  # splitters, sills and diffusers lie flat to the view
+
+
+## Mipmaps plus anisotropic filtering at the viewport's level (GraphicsPreset.anisotropy: 16x on Medium and High, 4x on
+## Low). For the textured materials that are seen at grazing angles; the BaseMaterial3D default is linear with mipmaps only.
+static func _grazing_filter(m: StandardMaterial3D) -> StandardMaterial3D:
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
+
+
+## LED rows on a rear lamp without UVs: the LED map times the lens red as albedo and times the lamp red as glow, by
+## object-space projection (the lamp is rigid on the body). The three projections cannot print two patterns over each
+## other, whatever the blend: rear and side faces read the same row at the same height (the map's rows run along U, and
+## the side reads one fixed column inside a segment), and with a depth scale of zero an upward face reads one fixed row,
+## _led_top_v, so it shows the segment joints of the rear face and no rows. lamp is the box of the car's lights_rear
+## mesh, which holds every rear lamp piece of the car: a bar is centred on that box's height. A car whose lamp is one
+## light bar so shows one whole bar and not two halves round a dark middle; a piece at another height gets the phase its
+## height gives it (review probe 2026-12-03: noctra_regent's 1 cm high stop lamp sits at v 0.83, mostly in a gap).
+static func _led_lamp(m: StandardMaterial3D, lamp: AABB) -> void:
+	var map: ImageTexture = _led_map()
+	var rows: float = 1.0 / LED_ROW_PITCH_M
+	m.albedo_color = LED_LENS
+	m.albedo_texture = map
+	m.emission_texture = map
+	m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	m.texture_repeat = true
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = false
+	m.uv1_triplanar_sharpness = LED_SHARPNESS
+	m.uv1_scale = Vector3(1.0 / LED_SEGMENT_M, rows, 0.0)
+	# x: a segment centred on the car's centre line, so left and right lamps mirror; y: a bar centred on the lamp
+	# (the engine reads the rear face at v = -(y * rows + offset.y), the bar sits at v = 0.5); z: the upward faces' row
+	m.uv1_offset = Vector3(0.5, fposmod(0.5 - lamp.get_center().y * rows, 1.0), _led_top_v)
+	_grazing_filter(m)
+
+
+## One LED segment per tile: a soft-edged bright bar across U (the row), dark above and below it, with a soft dark joint
+## at the tile's left and right edge (the end of the segment). Half-float and divided by its own mean, for two reasons:
+## - the mean is 1 at every mip level down to the 1 x 1 one (0.9998 at full size and 0.9985 at 1 x 1 after half-float
+##   rounding, tests/test_car_materials.gd): a lamp emits the same light as the uniform lamp it replaces (REAR_REST and
+##   REAR_BRAKE were tuned on that) and settles to that lamp with distance, while up close the bars stand above it
+##   (2.17) and the gaps below (0.22);
+## - a float texture is read as stored. An 8-bit RGB one is decoded from sRGB when it is the emission or albedo texture,
+##   and generate_mipmaps() averages the stored values, so its small mips would glow about a quarter darker than its
+##   bars and gaps do together (0.76 of the mean for this profile): the lamp would dim as the car drives away.
+static func _led_map() -> ImageTexture:
+	if _led_tex != null:
+		return _led_tex
+	var w: int = LED_MAP_SIZE.x
+	var h: int = LED_MAP_SIZE.y
+	var level := PackedFloat32Array()
+	level.resize(w * h)
+	var row_sum := PackedFloat32Array()
+	row_sum.resize(h)
+	var total: float = 0.0
+	for y: int in h:
+		var bar: float = 1.0 - smoothstep(LED_BAR_CORE * 0.5, LED_BAR_CORE * 0.5 + LED_BAR_EDGE, absf((y + 0.5) / h - 0.5))
+		for x: int in w:
+			var u: float = (x + 0.5) / w
+			var joint: float = smoothstep(LED_SEGMENT_GAP * 0.5, LED_SEGMENT_GAP * 0.5 + LED_SEGMENT_EDGE, minf(u, 1.0 - u))
+			var v: float = lerpf(LED_GAP_LEVEL, 1.0, bar * joint)
+			level[y * w + x] = v
+			row_sum[y] += v
+		total += row_sum[y]
+	var gain: float = float(w * h) / total
+	var img: Image = Image.create(w, h, false, Image.FORMAT_RGBAH)
+	for y: int in h:
+		for x: int in w:
+			var v: float = level[y * w + x] * gain
+			img.set_pixel(x, y, Color(v, v, v, 1.0))
+	img.generate_mipmaps()  # a plain box filter on the stored floats: every level keeps the mean
+	# The row an upward face reads: on the bar's upper soft edge, where the row mean crosses the map mean (1 after the
+	# gain), found between two texel rows as the bilinear filter will read it.
+	_led_top_v = 0.5
+	for y: int in h >> 1:
+		var a: float = row_sum[y] * gain / w
+		var b: float = row_sum[y + 1] * gain / w
+		if a <= 1.0 and b > 1.0:
+			_led_top_v = (y + 0.5 + (1.0 - a) / (b - a)) / h
+			break
+	_led_tex = ImageTexture.create_from_image(img)
+	return _led_tex
 
 
 ## Procedural maps from tools/gen_car_textures.py (original, project-owned). Loaded once, shared by every car.

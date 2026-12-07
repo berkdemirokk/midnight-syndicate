@@ -35,6 +35,28 @@ const IMPACT_YAW_MAX_RAD_S: float = 3.5
 ## corner is untouched. Off in a drift and on the handbrake, where the slide is the point.
 const YAW_WOBBLE_DAMP: float = 3.0  ## shortcut: one value for every class, upgrade to a CarSpec field with car_spec.gd
 const YAW_WOBBLE_AVG_S: float = 0.5
+## Turn-in yaw ceiling: the front tyres reach their peak before the rear builds slip, so the yaw rate jumped to 1.5x
+## (120 km/h) and 1.75x (180 km/h) of what the grip can hold, then fell back (telemetry 2026-12-04). Yaw rate above what the
+## tyres can turn the velocity with (grip x g x downforce gain / speed) is damped quickly; a steady corner sits below it.
+const YAW_CAP_G_SHARE: float = 0.93  ## share of the tyre grip g a yaw rate may ask for before the damper acts
+const YAW_CAP_DAMP: float = 70.0  ## 1/s, how hard the excess yaw rate is pulled back
+const YAW_CAP_SWING_K: float = 3.0  ## a swing from one corner into the next carries this much of the yaw it is reversing on top of the cap
+const YAW_CAP_PARTIAL_GAIN: float = 0.4  ## the cap is this much looser for half a wheel or less: a nudge is not a full-lock turn-in
+const YAW_CAP_PARTIAL_FROM: float = 0.45  ## steer input (0..1) below which the loosening is complete
+const YAW_CAP_PARTIAL_END: float = 0.75  ## and above which it is gone
+const YAW_CAP_MIN_SPEED_MS: float = 10.0  ## below this the cap uses this speed, so a crawl hairpin is not clamped
+## Release: with the wheel (nearly) centred, extra yaw damping so the car straightens in about half a second instead of
+## wobbling on for 0.6-0.8 s. It fades out as the steer rises, so a held corner and a drift are untouched.
+const YAW_CENTRED_DAMP: float = 8.0  ## 1/s, extra yaw rate decay at a fully centred wheel
+const YAW_CENTRED_DELAY_S: float = 0.3  ## s the wheel must stay centred before the damping starts: the nose keeps its swing for a moment
+const YAW_CENTRED_FADE_S: float = 0.1  ## s the damping takes to build up after that delay
+const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) during which the cap and the centred damper stay off: they fought the impact spin and held a 286 km/h car square to a thin wall until it tunnelled
+## Sustained guard-rail contact: TrackGuard is frictionless on purpose (a scrape must not lose everything to seams), but a
+## car held against it should still feel the rub. After GUARD_SCRUB_DELAY_S the tangential speed is bled by
+## spec.guard_scrub_coefficient x the normal impulse the wall carries, so a clean glance keeps its response and only a long
+## contact loses speed, like a real barrier. The delay also keeps the first impact (and its spin) untouched.
+const GUARD_SCRUB_DELAY_S: float = 0.25  ## s of continuous guard contact before the scrub starts
+const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
 
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
@@ -44,8 +66,15 @@ const STEER_TURN_IN_HIGH_MULT: float = 0.8
 ## Exit push: a drift or a grip turn that ends above drift_entry_speed_kmh gets a short engine-force boost.
 const EXIT_PUSH_TIME_S: float = 0.3
 const EXIT_PUSH_MULT: float = 1.15
-const DRIFT_EXIT_PUSH_TIME_S: float = 0.7  ## and lasts longer
+const DRIFT_EXIT_PUSH_TIME_S: float = 1.1  ## and lasts longer: the yaw cap keeps a grip turn's speed, so the drift exit has to catch up for longer (exit push test, Vela)
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
+const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
+const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about 0.35 s to settle on a new angle)
+const DRIFT_SERVO_KD: float = 9.0  ## 1/s, servo damping on the slip rate (near critical with KP)
+const DRIFT_SERVO_MAX_SHARE: float = 0.8  ## full steer into the slide asks for this share of drift_max_angle_deg
+const DRIFT_SERVO_LIFT_SHARE: float = 0.55  ## off throttle the asked angle shrinks to this share: a lift tidies the slide
+const DRIFT_SERVO_COUNTER_BOOST: float = 0.8  ## a counter-steer straightens up to this much quicker than a centred wheel
+const DRIFT_SERVO_DAMP_SHARE: float = 0.25  ## share of the drift yaw damping (drift_yaw_damp_mult) kept while the servo holds the angle
 const GRIP_TURN_YAW_RAD_S: float = 0.45  ## yaw rate that counts as a grip turn (the push arms when it falls below)
 
 @export var spec: CarSpec
@@ -70,6 +99,9 @@ var wheel_compression: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0
 var wheel_spin_rad: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var wheel_slip: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])  ## 0..1, for smoke and skid audio
 var steer_angle_rad: float = 0.0  ## wheel angle, positive = right
+## Player car only (PlayerDriver sets it): the drift angle follows the steer through a yaw servo. AI and police keep the
+## plain model their drivers were tuned on.
+var drift_servo: bool = false
 
 var _gravity: float = 9.8
 var _frozen: bool = false
@@ -91,9 +123,14 @@ var _rpm_raw: float = 0.0
 var _rpm_disp: float = 0.0
 var _brake_applied: float = 0.0
 var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, throttle control and exit
+var _centred_t: float = 0.0  ## s the wheel has been (nearly) centred
+var _contact_t: float = 0.0  ## s left of the post-contact hold that keeps the yaw cap and centred damper off
+var _guard_contact_s: float = 0.0
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
 var _static_load_r: float = 1.0
+var _slip_prev: float = 0.0
+var _servo_dir: float = 0.0  ## side of the slide the drift servo holds (+1 / -1), 0 when off
 
 
 func _ready() -> void:
@@ -286,9 +323,10 @@ func _physics_process(delta: float) -> void:
 			/ maxf(spec.drift_max_angle_deg * (1.0 - spec.counter_steer_start), MIN_DIVISOR), 0.0, 1.0)
 	var t_speed: float = clampf(absf(v_long) / top_ms, 0.0, 1.0)
 	var max_steer: float = deg_to_rad(lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, pow(t_speed, spec.steer_speed_exponent)))
-	var steer_cmd: float = steer_in
-	if over > 0.0:
-		steer_cmd = lerpf(steer_in, -signf(slip), over * spec.counter_steer_assist)
+	# The player's hand decides the drift: steering into the slide (same side as the slip) lets the angle grow, so the
+	# assist backs off; a centred wheel or a counter-steer brings the rear grip back (step 7), so the slide ends.
+	var into: float = clampf(steer_in * signf(slip), 0.0, 1.0) if is_drifting else 0.0
+	var steer_cmd: float = _assisted_steer(steer_in, slip, over * (1.0 - DRIFT_INTO_ASSIST_CUT * into))
 	var steer_target: float = steer_cmd * max_steer
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
@@ -342,7 +380,9 @@ func _physics_process(delta: float) -> void:
 		rear_target = lerpf(lift_mult, spec.drift_rear_grip_mult, 1.0 if handbrake else throttle)
 		if spec.drift_straighten_steer > 0.0 and not handbrake:
 			# wheel straightened: the player lets the drift go, so rear grip returns (smoothly, see below)
-			rear_target = lerpf(1.0, rear_target, clampf(absf(steer_in) / spec.drift_straighten_steer, 0.0, 1.0))
+			# only steer held into the slide keeps the rear loose: a counter-steer now recovers the car as a centred
+			# wheel does (it used to count as "held", so counter-steering never ended a drift: telemetry 2026-12-04)
+			rear_target = lerpf(1.0, rear_target, clampf(clampf(steer_in * signf(drift_angle_deg), 0.0, 1.0) / spec.drift_straighten_steer, 0.0, 1.0))
 	# grip drops at once, comes back at drift_grip_recover so a drift exit is a ramp, not a snap
 	if rear_target < _rear_scale:
 		_rear_scale = rear_target
@@ -377,11 +417,14 @@ func _physics_process(delta: float) -> void:
 		if not front and is_drifting and throttle > 0.0:
 			cap_long = maxf(cap_long, load_n * spec.drift_throttle_grip)
 		var share: float = spec.brake_front_share if front else 1.0 - spec.brake_front_share
-		var f_long: float = _resist(brake_total * share * 0.5, vl, delta, mw)
-		f_long += _resist(roll_each, vl, delta, mw)
+		var resistance: float = brake_total * share * 0.5 + roll_each
+		if not front:
+			if handbrake:
+				resistance += spec.handbrake_force * 0.5
+			resistance += eb_total * 0.5
+		var f_long: float = _resist(resistance, vl, delta, mw)
 		if not front:
 			f_long += eng * 0.5
-			f_long += _resist(eb_total * 0.5, vl, delta, mw)
 		f_long = clampf(f_long, -cap_long, cap_long)
 		_apply_at(cp, side * f_lat + fwd_w * f_long, com)
 		wheel_slip[i] = clampf(absf(f_lat) / maxf(fmax, MIN_DIVISOR), 0.0, 1.0)
@@ -393,11 +436,46 @@ func _physics_process(delta: float) -> void:
 	var tilt: float = acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))
 	var w_tilt: Vector3 = w - up * w.dot(up)
 	apply_torque(tilt_axis * (spec.upright_stiffness * tilt) - w_tilt * spec.upright_damping)
-	apply_torque(-up * (spec.yaw_damping * mass * w.dot(up) * (1.0 + spec.drift_yaw_damp_mult * over)))
+	var servo_on: bool = drift_servo and grounded >= 2 and (is_drifting or handbrake) and speed_ms > spec.drift_min_speed_ms
+	apply_torque(-up * (spec.yaw_damping * mass * w.dot(up) * (1.0 + spec.drift_yaw_damp_mult * over * (DRIFT_SERVO_DAMP_SHARE if servo_on else 1.0))))
+	# Drift angle servo (player car): in a slide both axles sit past their grip peak, so the front wheels alone cannot
+	# turn the car (telemetry 2026-12-04: counter-steer and a centred wheel gave the same angle, 29 deg for a second).
+	# The angle the hand asks for is reached by a yaw torque instead: full steer into the slide asks for
+	# DRIFT_SERVO_MAX_SHARE of drift_max_angle_deg, a centred wheel or a counter-steer asks for a straight car.
+	var slip_rate: float = (slip - _slip_prev) / maxf(delta, DIV_EPS)
+	_slip_prev = slip
+	if servo_on:
+		if _servo_dir == 0.0:  # the slide's side is fixed when it starts: an over-correction ends it, it never flicks it
+			_servo_dir = signf(slip) if absf(slip) > 1.0 else signf(steer_in)
+		var s_rel: float = clampf(steer_in * _servo_dir, -1.0, 1.0)
+		var want: float = pow(maxf(s_rel, 0.0), 0.8) * spec.drift_max_angle_deg * DRIFT_SERVO_MAX_SHARE
+		want *= lerpf(DRIFT_SERVO_LIFT_SHARE, 1.0, throttle if not handbrake else 1.0)
+		var err: float = deg_to_rad(want * _servo_dir - slip)
+		var kp: float = DRIFT_SERVO_KP * (1.0 + DRIFT_SERVO_COUNTER_BOOST * clampf(-s_rel, 0.0, 1.0))
+		var i_yaw: float = mass / 12.0 * (spec.body_size.x * spec.body_size.x + spec.body_size.z * spec.body_size.z)
+		apply_torque(-up * (i_yaw * (kp * err - DRIFT_SERVO_KD * deg_to_rad(slip_rate))))
+	else:
+		_servo_dir = 0.0
 	var yaw_rate: float = w.dot(up)
+	var i_yaw_all: float = mass / 12.0 * (spec.body_size.x * spec.body_size.x + spec.body_size.z * spec.body_size.z)
 	_yaw_avg = lerpf(_yaw_avg, yaw_rate, clampf(delta / YAW_WOBBLE_AVG_S, 0.0, 1.0))
 	if grounded >= 2 and not is_drifting and not handbrake:
 		apply_torque(-up * (YAW_WOBBLE_DAMP * mass * (yaw_rate - _yaw_avg)))
+	_contact_t = maxf(_contact_t - delta, 0.0)
+	var in_contact: bool = _contact_t > 0.0
+	if grounded >= 2 and not is_drifting and not handbrake and not in_contact:
+		var grip_g: float = minf(spec.grip_front, spec.grip_rear) * (1.0 + spec.downforce * speed_ms * speed_ms / maxf(mass * _gravity, MIN_DIVISOR))
+		var partial: float = clampf((YAW_CAP_PARTIAL_END - absf(steer_in)) / (YAW_CAP_PARTIAL_END - YAW_CAP_PARTIAL_FROM), 0.0, 1.0)
+		var yaw_cap: float = YAW_CAP_G_SHARE * (1.0 + YAW_CAP_PARTIAL_GAIN * partial) * grip_g * _gravity / maxf(speed_ms, YAW_CAP_MIN_SPEED_MS)
+		yaw_cap += YAW_CAP_SWING_K * maxf(-signf(yaw_rate) * _yaw_avg, 0.0)
+		var yaw_excess: float = absf(yaw_rate) - yaw_cap
+		if yaw_excess > 0.0:
+			apply_torque(-up * (YAW_CAP_DAMP * i_yaw_all * yaw_excess * signf(yaw_rate)))
+	if grounded >= 2 and not is_drifting and not handbrake and not in_contact:
+		var centred: float = 1.0 - clampf(absf(steer_in) / YAW_CENTRED_BAND, 0.0, 1.0)
+		_centred_t = _centred_t + delta if centred > 0.5 else 0.0
+		centred *= clampf((_centred_t - YAW_CENTRED_DELAY_S) / YAW_CENTRED_FADE_S, 0.0, 1.0)
+		apply_torque(-up * (YAW_CENTRED_DAMP * i_yaw_all * yaw_rate * centred))
 	if grounded == 0:
 		apply_central_force(Vector3.DOWN * (mass * _gravity * (spec.airborne_gravity_mult - 1.0)))
 		apply_torque(up * (-steer_in * spec.air_control_torque))
@@ -419,19 +497,44 @@ func _physics_process(delta: float) -> void:
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if state.get_contact_count() > 0:
+		_contact_t = YAW_CONTACT_HOLD_S
 		var up_axis: Vector3 = state.transform.basis.y
 		var yaw_rate: float = state.angular_velocity.dot(up_axis)
 		if absf(yaw_rate) > IMPACT_YAW_MAX_RAD_S:
 			state.angular_velocity -= up_axis * (yaw_rate - signf(yaw_rate) * IMPACT_YAW_MAX_RAD_S)
 	var best: float = 0.0
 	var best_local: Vector3 = Vector3.ZERO
+	var guard_impulse: float = 0.0  ## N*s this tick against a frictionless guard wall
+	var guard_normal: Vector3 = Vector3.ZERO
 	for i: int in state.get_contact_count():
-		var imp: float = state.get_contact_impulse(i).length()
+		var impulse: Vector3 = state.get_contact_impulse(i)
+		var imp: float = impulse.length()
 		if imp > best:
 			best = imp
 			best_local = state.get_contact_local_position(i)
+		var other: Object = state.get_contact_collider_object(i)
+		var body: StaticBody3D = other as StaticBody3D
+		if body != null and body.collision_layer == 32:  # TrackGuard's layer: the wall in front of the kerb
+			var material: PhysicsMaterial = body.physics_material_override
+			var normal: Vector3 = state.get_contact_local_normal(i)
+			if material != null and material.friction == 0.0 and not material.rough and absf(normal.y) < 0.3:
+				var load_impulse: float = absf(impulse.dot(normal))
+				guard_impulse += load_impulse
+				guard_normal += Vector3(normal.x, 0.0, normal.z) * load_impulse
+	if guard_normal.length_squared() > DIV_EPS:
+		_guard_contact_s += state.step
+		if _guard_contact_s > GUARD_SCRUB_DELAY_S and spec.guard_scrub_coefficient > 0.0:
+			var n: Vector3 = guard_normal.normalized()
+			var horizontal: Vector3 = Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
+			var tangent: Vector3 = horizontal - n * horizontal.dot(n)
+			var tangent_speed: float = tangent.length()
+			if tangent_speed > DIV_EPS:
+				var reduction: float = minf(spec.guard_scrub_coefficient * guard_impulse * state.inverse_mass, tangent_speed)
+				state.linear_velocity -= tangent / tangent_speed * reduction
+	else:
+		_guard_contact_s = 0.0
 	if best >= spec.hit_min_impulse:
-		hit.emit(best, to_global(best_local))
+		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
 
 
 ## Teleport, zero velocities, reset drift and (optionally) nitro.
@@ -453,9 +556,18 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	steer_angle_rad = 0.0
 	_gear_dip_t = 0.0
 	_shift_t = 0.0
+	_since_shift = spec.min_shift_gap_s
+	_rpm_raw = 0.0
+	_rpm_disp = spec.idle_rpm
+	rpm_norm = 0.0
 	_brake_applied = 0.0
 	_rear_scale = 1.0
 	_yaw_avg = 0.0
+	_centred_t = 0.0
+	_contact_t = 0.0
+	_guard_contact_s = 0.0
+	_slip_prev = 0.0
+	_servo_dir = 0.0
 	_exit_push_t = 0.0
 	_turning = false
 	gear = 1
@@ -492,6 +604,19 @@ func _geared() -> bool:
 	return spec.gear_ratios.size() > 0
 
 
+## Counter-steer assist on the steer command; `over` already carries the share given back to a driver steering into the slide.
+func _assisted_steer(steer_in: float, slip: float, over: float) -> float:
+	if over <= 0.0:
+		return steer_in
+	var input_priority: float = clampf(spec.counter_steer_input_priority, 0.0, 1.0)
+	var assist_weight: float = clampf(over * spec.counter_steer_assist, 0.0, 1.0)
+	var legacy_command: float = lerpf(steer_in, -signf(slip), assist_weight)
+	# With full input priority the assist scales with player input, so it approaches zero
+	# continuously at centre and cannot reverse the player's direction.
+	var authority_command: float = steer_in - signf(slip) * absf(steer_in) * (1.0 - absf(steer_in)) * assist_weight * 0.5
+	return lerpf(legacy_command, authority_command, input_priority)
+
+
 func _total_ratio(g: int) -> float:
 	return spec.gear_ratios[clampi(g, 1, spec.gear_ratios.size()) - 1] * spec.final_drive
 
@@ -503,7 +628,10 @@ func _gear_drive_force() -> float:
 	var cut: float = SHIFT_CUT_KEEP if _shift_t > 0.0 else 1.0  # a hard zero here kicked the yaw rate of a held corner at every shift
 	var rpm_eff: float = maxf(_rpm_raw, spec.launch_rpm)
 	var torque: float = spec.peak_torque_nm * spec.torque_curve.sample(clampf(rpm_eff / spec.redline_rpm, 0.0, 1.0))
-	return cut * torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	var force: float = torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	if spec.drive_force_limit_n > 0.0:
+		force = minf(force, spec.drive_force_limit_n)
+	return cut * force
 
 
 ## Slip-angle tyre curve, x = slip / peak slip: smooth rise to the peak, then a fall to the sliding grip.
@@ -540,7 +668,10 @@ func _update_gearbox(v_long: float, delta: float) -> void:
 		elif _rpm_raw < spec.downshift_rpm_norm * spec.redline_rpm and gear > 1:
 			gear -= 1
 			_since_shift = 0.0
-	var shown: float = maxf(_rpm_raw, spec.launch_rpm if (input.throttle > 0.0 and not _frozen) else spec.idle_rpm)
+	# Drive force and the tachometer must use the selected gear, including on the shift tick.
+	_rpm_raw = maxf(v_long, 0.0) / r * _total_ratio(gear) * 60.0 / TAU
+	# on the grid (frozen) a held throttle revs the engine against the limiter of the launch rpm: the countdown is heard
+	var shown: float = maxf(_rpm_raw, spec.launch_rpm if input.throttle > 0.0 else spec.idle_rpm)
 	_rpm_disp = lerpf(_rpm_disp, shown, clampf(20.0 * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 

@@ -1,0 +1,395 @@
+extends Node
+## Deterministic headless measurement of the first seconds of a race: the real RaceScene on a track, an autopilot
+## player and rivals, sampled every 0.5 s after GO. Writes the field (place, speed, gaps, overtakes) as JSON.
+##   godot --headless --fixed-fps 60 --path game res://devtools/race_start_boot.tscn -- --out=evidence/race_start/before.json
+## Options: --track=bogaz|galata|maslak|city  --seconds=20  --opponents=5  --tod=night  --skill=0.97  --label=text
+##   --legacy  the autopilot as it was before: keeps its grid lane 150 m, does not pass cars held to a pace
+##   --nopack  rivals without the early-race pack effect (the behaviour before this change)
+##   --nolaunch  chase camera without the GO push (the behaviour before this change)
+##   --lastslot  the player on the last grid slot (default: mid-grid)
+##   --oldpack   the pack effect of 2da1e91b (10 % / 50 % throttle / 4 %, 15-30 s) without launch variance; with --lastslot it is that build
+## Same seed, same numbers: no GPU, no window, no audio.
+
+const RACE: String = "res://race/race_scene.tscn"
+const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
+const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
+const TRACKS: Dictionary = {
+	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
+	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
+	"city": "res://world/city_01/city_01.tscn",
+}
+const SAMPLE_S: float = 0.5
+const GUARD_FRAMES: int = 3600
+const TICK_S: float = 1.0 / 60.0
+const CAM_EVERY: int = 6  ## physics ticks between camera samples (0.1 s)
+const CAM_SECONDS: float = 3.0
+const MIN_GAP_SPEED_MS: float = 8.0  ## gaps in seconds are read against at least this speed
+
+var _scene: RaceScene
+var _player_place_changes: Array = []
+var _field_swaps: int = 0
+var _last_places: Dictionary = {}
+var _contacts: Array = []  ## merged hit events: {t, car, other (car name or "wall"), peak_impulse, ticks}
+var _open_contact: Dictionary = {}  ## "car|other" -> index in _contacts of the event still running
+const CONTACT_MERGE_S: float = 0.25  ## hit signals of one pair closer than this are one contact
+const TOUCH_HALF_W_M: float = 2.2  ## another car's centre inside this half width and half length of a car = bodies touching
+const TOUCH_HALF_L_M: float = 4.6
+var _names: Dictionary = {}  ## car -> standings name
+var _touch_open: Dictionary = {}  ## sorted pair key -> index in _touches of the running touch
+var _touches: Array = []  ## {pair, t, last_t, ticks, min_speed_rel_kmh}
+const CONTACT_CAR_RANGE_M: float = 3.4  ## another car this close to the hit point counts as the other party
+
+
+func _ready() -> void:
+	MusicPlayer.get_instance()
+	UiSounds.get_instance()
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var track_key: String = "bogaz"
+	var seconds: float = 20.0
+	var opponents: int = 5
+	var tod: String = "night"
+	var skill: float = 0.97
+	var label: String = ""
+	var legacy: bool = false
+	var nopack: bool = false
+	var nolaunch: bool = false
+	var last_slot: bool = false
+	var old_pack: bool = false
+	var out_path: String = "evidence/race_start/probe.json"
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--track="):
+			track_key = a.trim_prefix("--track=")
+		elif a.begins_with("--seconds="):
+			seconds = a.trim_prefix("--seconds=").to_float()
+		elif a.begins_with("--opponents="):
+			opponents = a.trim_prefix("--opponents=").to_int()
+		elif a.begins_with("--tod="):
+			tod = a.trim_prefix("--tod=")
+		elif a.begins_with("--skill="):
+			skill = a.trim_prefix("--skill=").to_float()
+		elif a.begins_with("--label="):
+			label = a.trim_prefix("--label=")
+		elif a == "--legacy":
+			legacy = true
+		elif a == "--nopack":
+			nopack = true
+		elif a == "--nolaunch":
+			nolaunch = true
+		elif a == "--lastslot":
+			last_slot = true
+		elif a == "--oldpack":
+			old_pack = true
+
+		elif a.begins_with("--out="):
+			out_path = a.trim_prefix("--out=")
+	var cfg := RaceConfig.new()
+	cfg.use_garage_paint = false
+	cfg.autopilot = true
+	cfg.autopilot_skill = skill
+	cfg.laps = 2
+	cfg.opponent_count = opponents
+	cfg.track_scene = TRACKS[track_key]
+	cfg.car_scene = CAR_SCENE
+	cfg.car_spec_path = CAR_SPEC
+	cfg.time_of_day = tod
+	cfg.rival_mix = true
+	if last_slot:
+		cfg.player_grid_slot = -1
+	_scene = (load(RACE) as PackedScene).instantiate() as RaceScene
+	_scene.config = cfg
+	get_tree().root.add_child(_scene)
+	var waited: int = 0
+	while waited < GUARD_FRAMES and (_scene.race == null or _scene.race.state != RaceManager.State.RACING):
+		await get_tree().physics_frame
+		waited += 1
+	if _scene.race == null or _scene.race.state != RaceManager.State.RACING:
+		push_error("race_start_probe: the race never started")
+		get_tree().quit(1)
+		return
+	var race: RaceManager = _scene.race
+	if legacy and _scene.player_ai != null:
+		_scene.player_ai.grid_hold_m = 150.0
+		_scene.player_ai.pass_held = false
+	if nolaunch:
+		_scene.camera.launch_fov_deg = 0.0
+		_scene.camera.launch_kick_back_m = 0.0
+		_scene.camera.launch_trauma = 0.0
+	if nopack or old_pack:
+		for car: ArcadeCar in _scene.cars:
+			var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+			if d != null and car != _scene.player:
+				d.pack_lead_slow = 0.0 if nopack else 0.10
+				d.pack_chase_boost = 0.0 if nopack else 0.04
+				d.pack_lead_throttle = 0.0 if nopack else 0.5
+				if old_pack:  # the pack effect of wave/race-start (2da1e91b)
+					d.pack_free_m = 12.0
+					d.pack_full_s = 15.0
+					d.pack_end_s = 30.0
+					d.launch_react_max_s = 0.0
+					d.launch_grip_var = 0.0
+					d._launch_react = 0.0
+					d._launch_cap = 1.0
+	var player: ArcadeCar = _scene.player
+	race.position_changed.connect(_on_position_changed)
+	for st0: Dictionary in race.get_standings():
+		_names[st0["car"]] = str(st0["name"])
+	for c: ArcadeCar in _scene.cars:
+		c.hit.connect(_on_car_hit.bind(c))
+	var grid: Array = []
+	for st: Dictionary in race.get_standings():
+		grid.append({"name": st["name"], "car": (st["car"] as Node).name, "grid_distance_m": snappedf(float(st["distance"]), 0.01), "place": st["place"], "is_player": st["car"] == player})
+	var samples: Array = []
+	var cam_curve: Array = []
+	var t_next: float = 0.0
+	var frames: int = 0
+	var max_frames: int = int(seconds / TICK_S) + 1
+	while frames <= max_frames:
+		if frames % CAM_EVERY == 0 and race.race_time <= CAM_SECONDS:
+			cam_curve.append({"t": snappedf(race.race_time, 0.001), "fov_deg": snappedf(_scene.camera.fov, 0.001), "back_m": snappedf(_scene.camera.kick_back_m, 0.001), "launch_env": snappedf(_scene.camera.launch_envelope(), 0.001), "speed_kmh": snappedf(player.speed_kmh, 0.1)})
+		if race.race_time > 0.0:
+			_track_touches(race.race_time)
+		if race.race_time >= t_next - 0.0001:
+			samples.append(_sample(race, player, t_next))
+			t_next += SAMPLE_S
+		await get_tree().physics_frame
+		frames += 1
+	var summary: Dictionary = _summary(samples, seconds)
+	summary["contacts"] = _contact_summary(player)
+	summary["touches"] = _touch_summary(player)
+	var report: Dictionary = {
+		"label": label,
+		"track": track_key,
+		"tod": tod,
+		"seconds_after_go": seconds,
+		"opponents": opponents,
+		"autopilot_skill": skill,
+		"legacy_autopilot": legacy,
+		"nopack": nopack,
+		"nolaunch": nolaunch,
+		"camera_curve": cam_curve,
+		"grid": grid,
+		"summary": summary,
+		"player_place_changes": _player_place_changes,
+		"contacts": _contacts,
+		"touches": _touches,
+		"samples": samples,
+	}
+	var abs_path: String = ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
+	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
+	var f: FileAccess = FileAccess.open(abs_path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(report, "\t"))
+	f.close()
+	print("RACE_START_PROBE ", JSON.stringify(summary))
+	print("RACE_START_PROBE wrote ", abs_path)
+	_scene.queue_free()
+	await get_tree().process_frame
+	get_tree().quit(0)
+
+
+func _on_car_hit(impulse: float, world_pos: Vector3, car: ArcadeCar) -> void:
+	var t: float = _scene.race.race_time
+	if t < 0.0:
+		return
+	var other: String = "wall"
+	var best_d: float = CONTACT_CAR_RANGE_M
+	for o: ArcadeCar in _scene.cars:
+		if o == car:
+			continue
+		var d: float = o.global_position.distance_to(world_pos)
+		if d < best_d:
+			best_d = d
+			other = str(_names.get(o, o.name))
+	var key: String = "%s|%s" % [str(_names.get(car, car.name)), other]
+	if _open_contact.has(key):
+		var ev: Dictionary = _contacts[int(_open_contact[key])]
+		if t - float(ev["last_t"]) <= CONTACT_MERGE_S:
+			ev["last_t"] = snappedf(t, 0.001)
+			ev["peak_impulse"] = maxf(float(ev["peak_impulse"]), snappedf(impulse, 1.0))
+			ev["ticks"] = int(ev["ticks"]) + 1
+			return
+	_open_contact[key] = _contacts.size()
+	_contacts.append({"t": snappedf(t, 0.01), "last_t": snappedf(t, 0.001), "car": str(_names.get(car, car.name)), "is_player": car == _scene.player, "other": other,
+		"peak_impulse": snappedf(impulse, 1.0), "ticks": 1})
+
+
+## Bodies overlapping by their boxes, whatever the impulse (a light bump never reaches the hit signal's threshold).
+func _track_touches(t: float) -> void:
+	var cars: Array = _scene.cars
+	for i: int in cars.size():
+		for j: int in range(i + 1, cars.size()):
+			var a: ArcadeCar = cars[i]
+			var b: ArcadeCar = cars[j]
+			var rel: Vector3 = a.global_transform.affine_inverse() * b.global_position
+			var key: String = "%s + %s" % [str(_names.get(a, a.name)), str(_names.get(b, b.name))]
+			if absf(rel.x) < TOUCH_HALF_W_M and absf(rel.z) < TOUCH_HALF_L_M:
+				var rv: float = (a.linear_velocity - b.linear_velocity).length() * 3.6
+				if _touch_open.has(key) and t - float(_touches[int(_touch_open[key])]["last_t"]) <= CONTACT_MERGE_S:
+					var ev: Dictionary = _touches[int(_touch_open[key])]
+					ev["last_t"] = snappedf(t, 0.001)
+					ev["ticks"] = int(ev["ticks"]) + 1
+					ev["max_rel_speed_kmh"] = maxf(float(ev["max_rel_speed_kmh"]), snappedf(rv, 0.1))
+				else:
+					_touch_open[key] = _touches.size()
+					_touches.append({"pair": key, "t": snappedf(t, 0.01), "last_t": snappedf(t, 0.001), "ticks": 1, "max_rel_speed_kmh": snappedf(rv, 0.1)})
+
+
+func _touch_summary(player: ArcadeCar) -> Dictionary:
+	var pname: String = str(_names.get(player, player.name))
+	var with_player: int = 0
+	var worst: float = 0.0
+	for ev: Dictionary in _touches:
+		if str(ev["pair"]).contains(pname):
+			with_player += 1
+			worst = maxf(worst, float(ev["max_rel_speed_kmh"]))
+	return {"touch_events": _touches.size(), "touch_events_with_player": with_player, "worst_player_touch_rel_speed_kmh": worst}
+
+
+## Car-car contacts (each pair is reported by both cars, so a pair is counted once) and wall contacts, per party.
+func _contact_summary(player: ArcadeCar) -> Dictionary:
+	var pairs: Dictionary = {}
+	var walls: Dictionary = {}
+	var player_car_hits: int = 0
+	var player_car_peak: float = 0.0
+	var player_wall_hits: int = 0
+	var player_wall_peak: float = 0.0
+	var rival_car_hits: int = 0
+	var rival_wall_hits: int = 0
+	var worst_pair: float = 0.0
+	for ev: Dictionary in _contacts:
+		var peak: float = float(ev["peak_impulse"])
+		if ev["other"] == "wall":
+			walls[ev["car"]] = int(walls.get(ev["car"], 0)) + 1
+			if ev["is_player"]:
+				player_wall_hits += 1
+				player_wall_peak = maxf(player_wall_peak, peak)
+			else:
+				rival_wall_hits += 1
+		else:
+			var names: Array = [str(ev["car"]), str(ev["other"])]
+			names.sort()
+			var pk: String = "%s + %s @%.1fs" % [names[0], names[1], float(ev["t"])]
+			pairs[pk] = maxf(float(pairs.get(pk, 0.0)), peak)
+			worst_pair = maxf(worst_pair, peak)
+			if ev["is_player"]:
+				player_car_hits += 1
+				player_car_peak = maxf(player_car_peak, peak)
+	return {"car_car_pair_contacts": pairs.size(), "car_car_pairs": pairs, "worst_car_car_impulse": worst_pair,
+		"player_car_car_contacts": player_car_hits, "player_car_car_peak_impulse": player_car_peak,
+		"player_wall_contacts": player_wall_hits, "player_wall_peak_impulse": player_wall_peak,
+		"rival_wall_contacts": rival_wall_hits, "wall_contacts_by_car": walls}
+
+
+func _on_position_changed(car: ArcadeCar, place: int) -> void:
+	var t: float = _scene.race.race_time
+	if t <= 0.0:
+		return
+	if car == _scene.player:
+		_player_place_changes.append({"t": snappedf(t, 0.01), "place": place})
+	var prev: int = int(_last_places.get(car, 0))
+	if prev != 0 and prev != place:
+		_field_swaps += 1
+	_last_places[car] = place
+
+
+func _sample(race: RaceManager, player: ArcadeCar, t: float) -> Dictionary:
+	var st: Array = race.get_standings()
+	var me: Dictionary = {}
+	for e: Dictionary in st:
+		if e["car"] == player:
+			me = e
+	var my_d: float = float(me["distance"])
+	var my_v: float = maxf(player.speed_kmh / 3.6, MIN_GAP_SPEED_MS)
+	var ahead_m: float = INF
+	var behind_m: float = INF
+	var ahead_name: String = ""
+	var cars: Array = []
+	for e: Dictionary in st:
+		var car: ArcadeCar = e["car"]
+		var rel: float = float(e["distance"]) - my_d
+		cars.append({"name": e["name"], "place": e["place"], "speed_kmh": snappedf(car.speed_kmh, 0.1), "rel_m": snappedf(rel, 0.1)})
+		if car == player:
+			continue
+		if rel > 0.0 and rel < ahead_m:
+			ahead_m = rel
+			ahead_name = str(e["name"])
+		elif rel <= 0.0 and -rel < behind_m:
+			behind_m = -rel
+	var leader_m: float = 0.0
+	var last_m: float = 0.0
+	for e: Dictionary in st:
+		leader_m = maxf(leader_m, float(e["distance"]) - my_d)
+		last_m = maxf(last_m, my_d - float(e["distance"]))
+	return {
+		"t": snappedf(t, 0.01),
+		"place": race.get_position(player),
+		"player_kmh": snappedf(player.speed_kmh, 0.1),
+		"gap_ahead_m": snappedf(ahead_m, 0.1) if ahead_m < INF else null,
+		"gap_ahead_s": snappedf(ahead_m / my_v, 0.01) if ahead_m < INF else null,
+		"gap_behind_m": snappedf(behind_m, 0.1) if behind_m < INF else null,
+		"gap_behind_s": snappedf(behind_m / my_v, 0.01) if behind_m < INF else null,
+		"leader_ahead_m": snappedf(leader_m, 0.1),
+		"last_behind_m": snappedf(last_m, 0.1),
+		"field_spread_m": snappedf(_spread(st), 0.1),
+		"field": cars,
+	}
+
+
+func _spread(st: Array) -> float:
+	var hi: float = -INF
+	var lo: float = INF
+	for e: Dictionary in st:
+		hi = maxf(hi, float(e["distance"]))
+		lo = minf(lo, float(e["distance"]))
+	return hi - lo
+
+
+func _summary(samples: Array, seconds: float) -> Dictionary:
+	var made: int = 0
+	var lost: int = 0
+	var prev: int = int(samples[0]["place"])
+	for c: Dictionary in _player_place_changes:
+		var p: int = int(c["place"])
+		if p < prev:
+			made += 1
+		elif p > prev:
+			lost += 1
+		prev = p
+	var at: Dictionary = {}
+	for key: float in [2.0, 5.0, 10.0, 15.0]:
+		for s: Dictionary in samples:
+			if absf(float(s["t"]) - key) < 0.01:
+				at["t%d" % int(key)] = {"place": s["place"], "gap_ahead_s": s["gap_ahead_s"], "gap_behind_s": s["gap_behind_s"], "spread_m": s["field_spread_m"], "player_kmh": s["player_kmh"]}
+	var worst_ahead_s: float = 0.0
+	var best_place: int = 99
+	var worst_place: int = 0
+	var places_15: Array = []
+	for s: Dictionary in samples:
+		if float(s["t"]) > 15.0:
+			continue
+		best_place = mini(best_place, int(s["place"]))
+		worst_place = maxi(worst_place, int(s["place"]))
+		places_15.append(int(s["place"]))
+		if s["gap_ahead_s"] != null:
+			worst_ahead_s = maxf(worst_ahead_s, float(s["gap_ahead_s"]))
+	var last_place_s: float = 0.0
+	for p: int in places_15:
+		if p >= int(samples[0]["field"].size()):
+			last_place_s += SAMPLE_S
+	return {
+		"overtakes_made": made,
+		"overtakes_lost": lost,
+		"field_place_swaps": _field_swaps,
+		"final_place": samples[samples.size() - 1]["place"],
+		"best_place_first_15s": best_place,
+		"worst_place_first_15s": worst_place,
+		"seconds_in_last_place_first_15s": last_place_s,
+		"max_gap_ahead_s_first_15s": snappedf(worst_ahead_s, 0.01),
+		"at": at,
+		"window_s": seconds,
+	}

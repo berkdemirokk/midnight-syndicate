@@ -3,10 +3,13 @@ extends RefCounted
 ## Round minimap, heading up. The track outline is fitted inside the ring once (set_track), then rotated every frame
 ## by the player's heading, so the arrow in the centre always points up the screen and the map turns around it.
 ## Rivals sit on the outline at their lap progress. Painted into the HUD's own canvas in three passes so each batches:
-## paint_rects (disc), paint_lines (ring and outline), paint_dots (rival discs and the player arrow).
+## paint_rects (disc), paint_lines (ring and outline) into the HUD's HudTris; paint_dots (rival discs), paint_arrow.
 
 const DISC_PX: int = 32
 const FIT: float = 0.78  ## outline radius as a share of the ring, so the track never touches the rim
+## Track samples closer than this on the map are skipped: Bogaz's 4 m samples were ~1 px chords, 551 of them at 10 HUD
+## triangles each (5.5k of the Low launch's 230k budget); a 3 px chord sags under 0.3 px on the tightest map bend.
+const MIN_CHORD_PX: float = 3.0
 ## Opaque pre-blends (translucent chords bead where they meet): the route is titanium over graphite, the rim a
 ## hairline of titanium at 30 percent. The player arrow is racing red, rivals pearl.
 static var TRACK_COL: Color = MSTheme.GRAPHITE_2.lerp(MSTheme.TITANIUM, 0.6)
@@ -46,7 +49,9 @@ func set_track(points: PackedVector2Array) -> void:
 		far = maxf(far, p.distance_to(mid))
 	var s: float = radius_px * FIT / maxf(far, 0.0001)
 	for p: Vector2 in points:
-		_local.append((p - mid) * s)
+		var q: Vector2 = (p - mid) * s
+		if _local.is_empty() or q.distance_to(_local[-1]) >= MIN_CHORD_PX:
+			_local.append(q)
 	_local.append(_local[0])
 	var total: float = 0.0
 	_cum.append(0.0)
@@ -107,12 +112,12 @@ func _point_at(t: float) -> Vector2:
 
 
 ## Round panel fill. Drawn in the rect pass.
-func paint_rects(c: CanvasItem, centre: Vector2) -> void:
-	c.draw_circle(centre, radius_px, MSTheme.PLATE_BG)
+func paint_rects(t: HudTris, centre: Vector2) -> void:
+	t.circle(centre, radius_px, MSTheme.PLATE_BG)
 
 
-func paint_lines(c: CanvasItem, centre: Vector2) -> void:
-	c.draw_multiline(SpeedGauge.ring_segments(centre, radius_px, 0.0, TAU, 64), RING_COL, 3.0, true)
+func paint_lines(t: HudTris, centre: Vector2) -> void:
+	t.multiline(SpeedGauge.ring_segments(centre, radius_px, 0.0, TAU, 64), RING_COL, 3.0, true)
 	if _rot.size() < 2:
 		return
 	var pts := PackedVector2Array()
@@ -120,7 +125,7 @@ func paint_lines(c: CanvasItem, centre: Vector2) -> void:
 		var chord: Vector2 = (_rot[i] - _rot[i - 1]).normalized() * 0.75
 		pts.append(centre + _rot[i - 1] - chord)
 		pts.append(centre + _rot[i] + chord)
-	c.draw_multiline(pts, TRACK_COL, line_px, true)  # opaque: translucent segments bead where they meet
+	t.multiline(pts, TRACK_COL, line_px, true)  # opaque: translucent segments bead where they meet
 
 
 func paint_dots(c: CanvasItem, centre: Vector2) -> void:
@@ -130,11 +135,15 @@ func paint_dots(c: CanvasItem, centre: Vector2) -> void:
 			if _dot_player[i] == 0 and _dot_shown[i] == 1:
 				var p: Vector2 = centre + _turn(_point_at(_dot_t[i]))
 				c.draw_texture_rect(tex, Rect2(p - Vector2.ONE * rival_radius_px, Vector2.ONE * rival_radius_px * 2.0), false, RIVAL_COL)
+
+
+## Player arrow, gathered into a HudTris the caller flushes after the dots (so it stays on top of them).
+func paint_arrow(t: HudTris, centre: Vector2) -> void:
 	# Player arrow, pointing up the screen (the map turns, so forward is always up).
 	# Dark outline under the arrow first, so it reads on bright signage and on the track line.
 	var a: float = arrow_px
-	c.draw_colored_polygon(_arrow(centre, a * 1.3), ARROW_OUTLINE_COL)
-	c.draw_colored_polygon(_arrow(centre, a), ARROW_COL)
+	t.convex(_arrow(centre, a * 1.3), ARROW_OUTLINE_COL)
+	t.convex(_arrow(centre, a), ARROW_COL)
 
 
 static func _arrow(centre: Vector2, a: float) -> PackedVector2Array:

@@ -174,6 +174,16 @@
    "seconds": 4.0,
    "sha256": "f592150bad810703f8ec855e0263a45ccfc5669e3da8ceea476beb714b460174"
   },
+  "road_noise_loop": {
+   "bytes": 176512,
+   "channels": 1,
+   "frames": 88200,
+   "loop": true,
+   "path": "res://assets/audio/sfx/road_noise_loop.wav",
+   "sample_rate": 44100,
+   "seconds": 2.0,
+   "sha256": "6ffc73b2258033b43b36816bf8bf932f5ef3ff6bc6c8456369531cb52159c389"
+  },
   "scrape_loop": {
    "bytes": 132412,
    "channels": 1,
@@ -183,6 +193,26 @@
    "sample_rate": 44100,
    "seconds": 1.5,
    "sha256": "47cfda71f174b742ee81887a9efad4596b1cc131f651c18e188d80cf5f3891b2"
+  },
+  "shift_clunk": {
+   "bytes": 19448,
+   "channels": 1,
+   "frames": 9702,
+   "loop": false,
+   "path": "res://assets/audio/sfx/shift_clunk.wav",
+   "sample_rate": 44100,
+   "seconds": 0.22,
+   "sha256": "254333af021be5a909b5ada63e1ecb1e74c346f81ff9316a469e3a84d426c2c9"
+  },
+  "turbo_whistle_loop": {
+   "bytes": 176512,
+   "channels": 1,
+   "frames": 88200,
+   "loop": true,
+   "path": "res://assets/audio/sfx/turbo_whistle_loop.wav",
+   "sample_rate": 44100,
+   "seconds": 2.0,
+   "sha256": "0fcb7db12a2a4ce637a5ba85416816c5df28e9a4b7cb6688fb86081223b33581"
   },
   "turbo_whoosh": {
    "bytes": 123522,
@@ -203,6 +233,16 @@
    "sample_rate": 44100,
    "seconds": 2.5,
    "sha256": "b4a551c0f204e0fed69364d44c4e1373798059661359df8c43d57d55408159f7"
+  },
+  "tyre_scrub_loop": {
+   "bytes": 176512,
+   "channels": 1,
+   "frames": 88200,
+   "loop": true,
+   "path": "res://assets/audio/sfx/tyre_scrub_loop.wav",
+   "sample_rate": 44100,
+   "seconds": 2.0,
+   "sha256": "9db5644e4ce545ecb6303c82137edb7368d44c380e7021612a7ae1e456e7567f"
   },
   "tyre_squeal_loop": {
    "bytes": 132412,

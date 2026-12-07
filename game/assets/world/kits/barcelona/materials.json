@@ -1,0 +1,352 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_barcelona.py",
+ "materials": {
+  "M_Plaster_Sand": {
+   "base_color": "#CDB48A",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#9C8460",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/beige_wall_001/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/beige_wall_001/normal.jpg",
+    "roughness": "game/assets/textures/cc0/beige_wall_001/roughness.jpg"
+   },
+   "uv_tile_m": 2.0,
+   "source": "cc0 set beige_wall_001"
+  },
+  "M_Plaster_White": {
+   "base_color": "#EEEAE0",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#C4C0B4",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/beige_wall_001/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/beige_wall_001/normal.jpg",
+    "roughness": "game/assets/textures/cc0/beige_wall_001/roughness.jpg"
+   },
+   "uv_tile_m": 2.0,
+   "source": "cc0 set beige_wall_001"
+  },
+  "M_Plaster_Blush": {
+   "base_color": "#D8B2A4",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A88478",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/beige_wall_001/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/beige_wall_001/normal.jpg",
+    "roughness": "game/assets/textures/cc0/beige_wall_001/roughness.jpg"
+   },
+   "uv_tile_m": 2.0,
+   "source": "cc0 set beige_wall_001"
+  },
+  "M_Stone_Eixample": {
+   "base_color": "#D4BE94",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#A89470",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/sandstone_blocks_08/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/sandstone_blocks_08/normal.jpg",
+    "roughness": "game/assets/textures/cc0/sandstone_blocks_08/roughness.jpg"
+   },
+   "uv_tile_m": 2.5,
+   "source": "cc0 set sandstone_blocks_08"
+  },
+  "M_Stone_Grey": {
+   "base_color": "#A5A5A0",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#7E7E7A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/sandstone_blocks_08/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/sandstone_blocks_08/normal.jpg",
+    "roughness": "game/assets/textures/cc0/sandstone_blocks_08/roughness.jpg"
+   },
+   "uv_tile_m": 2.5,
+   "source": "cc0 set sandstone_blocks_08"
+  },
+  "M_Iron_Forged": {
+   "base_color": "#1B2220",
+   "roughness": 0.5,
+   "metallic": 0.6,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#1B2220",
+   "licence": "project-owned"
+  },
+  "M_Iron_Cast": {
+   "base_color": "#222B27",
+   "roughness": 0.55,
+   "metallic": 0.55,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#222B27",
+   "licence": "project-owned"
+  },
+  "M_Iron_BlueGrey": {
+   "base_color": "#5E7385",
+   "roughness": 0.5,
+   "metallic": 0.5,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#5E7385",
+   "licence": "project-owned"
+  },
+  "M_Paint_Shutter_Blue": {
+   "base_color": "#2C5C8E",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#2C5C8E",
+   "licence": "project-owned"
+  },
+  "M_Ceramic_Green": {
+   "base_color": "#3F8573",
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#3F8573",
+   "licence": "project-owned"
+  },
+  "M_Zinc_Roof": {
+   "base_color": "#70777D",
+   "roughness": 0.5,
+   "metallic": 0.4,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#70777D",
+   "licence": "project-owned"
+  },
+  "M_Terracotta": {
+   "base_color": "#B35E38",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#B35E38",
+   "licence": "project-owned"
+  },
+  "M_Wood_Slat": {
+   "base_color": "#7A5233",
+   "roughness": 0.65,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#7A5233",
+   "licence": "project-owned"
+  },
+  "M_Palm_Trunk": {
+   "base_color": "#6B5A44",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#6B5A44",
+   "licence": "project-owned"
+  },
+  "M_Palm_Frond": {
+   "base_color": "#2D5A2B",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#2D5A2B",
+   "licence": "project-owned"
+  },
+  "M_Palm_Dead": {
+   "base_color": "#8A6E3A",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8A6E3A",
+   "licence": "project-owned"
+  },
+  "M_Soil": {
+   "base_color": "#3A2D22",
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#3A2D22",
+   "licence": "project-owned"
+  },
+  "M_Trencadis": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#3B8F8A",
+   "licence": "project-owned",
+   "textures": {
+    "basecolor": "game/assets/world/kits/barcelona/textures/trencadis_basecolor.png"
+   },
+   "uv_tile_m": 1.0,
+   "source": "generated, project-owned (barcelona_tex.py)"
+  },
+  "M_Panot": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "metres, tiled every uv_tile_m",
+   "tint_for_impostor": "#8A8780",
+   "licence": "project-owned",
+   "textures": {
+    "basecolor": "game/assets/world/kits/barcelona/textures/panot_basecolor.png",
+    "normal": "game/assets/world/kits/barcelona/textures/panot_normal.png",
+    "roughness": "game/assets/world/kits/barcelona/textures/panot_roughness.png"
+   },
+   "uv_tile_m": 0.4,
+   "source": "generated, project-owned (barcelona_tex.py)"
+  },
+  "M_BcnPlaque_mar_blava": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_mar_blava.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_gavines": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_gavines.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_sant_pere_nou": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_sant_pere_nou.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_ancora_vella": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_ancora_vella.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_canconers": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_canconers.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_vila_rosa": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_vila_rosa.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_portic_vell": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_portic_vell.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_musica_vella": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_musica_vella.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  },
+  "M_BcnPlaque_maritim_sirena": {
+   "base_color": "#FFFFFF",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "uv": "0..1 over the plate (street-name plaque)",
+   "tint_for_impostor": "#E9E2D0",
+   "licence": "project-owned",
+   "texture": "../barcelona/textures/plaque_maritim_sirena.png",
+   "source": "generated, project-owned (build_plaques_tex.py)"
+  }
+ },
+ "notes": "New names only. Existing M_ names (M_WindowAtlas, M_ShopInterior, M_ShopGlass, M_Plaster_Ochre/Cream, M_Roof_Tile, M_Paint_Shutter_Green, M_Wood_Dark, M_Foliage, M_Metal_Grey, ...) come from the other materials.json files."
+}

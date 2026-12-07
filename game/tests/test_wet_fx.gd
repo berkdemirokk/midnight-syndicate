@@ -77,6 +77,10 @@ func test_underglow_only_at_night_and_sunset() -> void:
 	ug.apply_time_of_day("night")
 	check(ug.is_showing(), "underglow hidden at night")
 	check(ug._light.visible, "player light off at night")
+	check(ug.strength > 1.0 and ug._light.light_energy > 1.0, "night underglow is not the full 5beffe7b pool")
+	ug.apply_time_of_day("sunset")
+	check(ug.strength < 0.5 and ug._light.light_energy < 0.5, "sunset underglow is not the faint accent")
+	ug.apply_time_of_day("night")
 	ug.player_light = false
 	check(not ug._light.visible, "rival underglow still lights the scene")
 	await cleanup([ug])
@@ -89,6 +93,13 @@ func test_underglow_colour_is_violet_by_default() -> void:
 	check(ug.color.r > ug.color.g and ug.color.b > ug.color.g, "default underglow colour %s is not violet-magenta" % str(ug.color))
 	ug.color = Color(0.1, 0.9, 0.3)
 	check(ug._light.light_color.is_equal_approx(Color(0.1, 0.9, 0.3)), "underglow colour change does not reach the light")
+	ug.apply_time_of_day("sunset")
+	check(ug.color.is_equal_approx(Color(0.1, 0.9, 0.3)), "time of day overwrote a rival underglow colour")
+	ug.color = Underglow.DEFAULT_COLOR
+	ug.apply_time_of_day("sunset")
+	check(ug.color == Underglow.SUNSET_COLOR, "sunset player underglow is not the muted violet (purple wash)")
+	ug.apply_time_of_day("night")
+	check(ug.color == Underglow.DEFAULT_COLOR, "night player underglow is not the 5beffe7b violet")
 	await cleanup([ug])
 
 
@@ -110,3 +121,17 @@ func test_rain_on_lens_follows_rain_and_preset() -> void:
 	check(rol.is_allowed() == (Settings.get_preset().rain_enabled and preset_id != "low"), "lens allowed flag ignores the preset")
 	check(rol.layer == RainOnLens.LAYER and RainOnLens.LAYER < 10, "lens layer %d must sit under the HUD (10)" % rol.layer)
 	await cleanup([rol])
+
+
+func test_underglow_footprint_stays_near_the_car() -> void:
+	# The night pool and light painted a purple sheet across the whole lane (Bogaz night 2026-12-07). The pool and the
+	# light reach stay close to the sills: light range <= 3.0 m, pool radius <= 2.4 m.
+	var ug := Underglow.new()
+	ug.player_light = true
+	add(ug)
+	await frames(1)
+	ug.apply_time_of_day("night")
+	check(ug._light.omni_range <= 3.0, "night underglow light range %.2f m above 3.0" % ug._light.omni_range)
+	var plane := ug._pool.mesh as PlaneMesh
+	check(plane.size.x * 0.5 <= 2.4001 and float(ug._mat.get_shader_parameter("radius_m")) <= 2.4001, "underglow pool radius above 2.4 m")
+	await cleanup([ug])

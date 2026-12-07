@@ -2,7 +2,7 @@ extends RefCounted
 ## STREET EMPIRE garage showroom (owner reference board 2026-11-28): a high-rise car gallery at dusk.
 ## - floor-to-ceiling glass on a 11 m ring with slim dark mullions and a transom; through it the Istanbul night skyline
 ##   photo (assets/world/far_photo/far_city_night.jpg) on a far ring, so it parallaxes like a real view;
-## - one polished concrete wall section carrying the STREET EMPIRE sign and a red light column;
+## - one polished concrete wall section (no lettering: the HUD carries the logo) and a red light column;
 ## - a mezzanine (second storey) on both flanks of the sign wall: slab, glass balustrade, handrail, red cove line, steel
 ##   columns; steel fins and ceiling beams (all steel in one merged mesh), big rectangular ceiling light panels with
 ##   real spot lights and a wall wash;
@@ -12,9 +12,9 @@ extends RefCounted
 ## Built in code from Mobile-renderer features. Everything is added under `parent`.
 
 const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
-const CITY_PHOTO: String = "res://assets/world/far_photo/far_city_night.jpg"
+const CITY_PHOTO: String = "res://assets/world/far_photo/garage_skyline_night.jpg"  ## far_city_night.jpg with its second tower and dome cloned out: each landmark once per copy
 const CONCRETE: String = "res://assets/textures/cc0/brushed_concrete_03/basecolor.jpg"  ## CC0 Poly Haven, polished floor
-const WALL_PANELS: String = "res://assets/textures/cc0/concrete_panels/basecolor.jpg"  ## CC0 Poly Haven, sign wall
+const WALL_PANELS: String = "res://assets/textures/cc0/concrete_wall_006/basecolor.jpg"  ## CC0 Poly Haven, sign wall: smooth board-formed concrete (the corrugated panels read as a shutter)
 const GLASS_R: float = 11.0
 const CITY_R: float = 60.0
 const ROOM_H: float = 6.4
@@ -23,18 +23,21 @@ const SIGN_ANGLE: float = 0.80  ## direction (atan2 x, z) of the sign wall: stra
 const SIGN_HALF_RAD: float = 0.36
 const RED: Color = Color(0.941, 0.267, 0.196)
 const PANEL_COLOUR: Color = Color(1.0, 0.97, 0.93)
-const WALL_NORMAL: String = "res://assets/textures/cc0/concrete_panels/normal.jpg"
-const WALL_ROUGH: String = "res://assets/textures/cc0/concrete_panels/roughness.jpg"
+const WALL_NORMAL: String = "res://assets/textures/cc0/concrete_wall_006/normal.jpg"
+const WALL_ROUGH: String = "res://assets/textures/cc0/concrete_wall_006/roughness.jpg"
+const DADO: String = "res://assets/textures/cc0/concrete_tile_facade/"  ## CC0 Poly Haven, graphite wall panels under the glass
 const MEZZ_Y: float = 3.1  ## underside of the second-floor slab
 const MEZZ_R: float = 7.4  ## the slab's free edge; it runs out to the glass
 const MEZZ_GAP_RAD: float = 0.40  ## clear of the sign wall on each side
 const MEZZ_SPAN_RAD: float = 1.55
+const WAINSCOT_H: float = 1.05  ## graphite panel wall under the window band
 
 
 static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: float, plate_y: float) -> void:
 	_floor(floor_material)
 	_city(parent)
 	_glass_frame(parent)
+	_wainscot(parent)
 	_sign_wall(parent)
 	_ceiling(parent)
 	_mezzanine(parent)
@@ -49,9 +52,11 @@ static func _floor(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("concrete_tex", load(CONCRETE))
 		m.set_shader_parameter("concrete_on", 1.0)
 		m.set_shader_parameter("concrete_tile_m", 3.0)
-		m.set_shader_parameter("concrete_gain", 0.09)  # dark polished concrete: a hint of texture, not a sandy car park
-	m.set_shader_parameter("roughness_base", 0.16)
-	m.set_shader_parameter("reflection_strength", 0.85)
+		m.set_shader_parameter("concrete_gain", 0.13)  # dark polished concrete: a hint of texture, not a sandy car park
+	m.set_shader_parameter("roughness_base", 0.34)  # polished concrete, not a mirror: the softboxes smear, the car reads soft in it
+	m.set_shader_parameter("rough_var", 0.22)  # trowel and slab variation from the concrete picture: some patches duller than others
+	m.set_shader_parameter("reflection_strength", 0.5)
+	m.set_shader_parameter("reflection_smear", 0.016)
 	m.set_shader_parameter("pool_radius", 5.0)
 	m.set_shader_parameter("fade_start", 9.0)
 	m.set_shader_parameter("fade_end", GLASS_R + 1.0)
@@ -93,8 +98,10 @@ static func _city(parent: Node3D) -> void:
 	var tex: Texture2D = load(CITY_PHOTO) as Texture2D if ResourceLoader.exists(CITY_PHOTO) else null
 	var mi := MeshInstance3D.new()
 	mi.name = "CityView"
-	mi.mesh = _band(CITY_R, -17.0, 14.4, 0.0, TAU, 96, 6.0)  # 60 deg per copy at the photo's 2:1: skyline just below eye level
-	mi.material_override = _unshaded(Color(0.95, 0.92, 0.9), tex)
+	# 4 copies, 90 deg each (wider than the 73 deg view at 19.5:9), so the tower shows once per frame; the band is 1.5x
+	# taller to keep the photo's 2:1, scaled about the skyline row (y 2.8) so the horizon stays just above eye level.
+	mi.mesh = _band(CITY_R, -32.7, 25.8, 0.0, TAU, 96, 4.0)
+	mi.material_override = _unshaded(Color(0.70, 0.71, 0.74), tex)  # seen through tinted glazing: soft exterior light behind the car, not a poster
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 1
 	parent.add_child(mi)
@@ -142,18 +149,18 @@ static func _glass_frame(parent: Node3D) -> void:
 	root.add_child(transom)
 
 
-## Polished concrete wall section with the STREET EMPIRE sign (brand face, red blade) and a red light column.
+## Polished concrete wall section behind the car and a red light column.
 static func _sign_wall(parent: Node3D) -> void:
 	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.36, 0.36, 0.38)  # polished concrete panels, lit by the wall wash: not a flat dark slab
+	wall.albedo_color = Color(0.62, 0.62, 0.64)  # smooth architectural concrete, lit by the wall wash (round 4: at 0.42 it read as dark brick)
 	wall.roughness = 0.6
 	if ResourceLoader.exists(WALL_PANELS):
 		wall.albedo_texture = load(WALL_PANELS) as Texture2D
-		wall.uv1_scale = Vector3(2.4, 2.0, 1.0)
+		wall.uv1_scale = Vector3(1.6, 1.4, 1.0)
 	if ResourceLoader.exists(WALL_NORMAL):
 		wall.normal_enabled = true
 		wall.normal_texture = load(WALL_NORMAL) as Texture2D
-		wall.normal_scale = 1.2
+		wall.normal_scale = 0.3  # the board joints at 0.6 drew a brick course behind the car
 	if ResourceLoader.exists(WALL_ROUGH):
 		wall.roughness_texture = load(WALL_ROUGH) as Texture2D
 	var r: float = GLASS_R - 0.4
@@ -161,40 +168,15 @@ static func _sign_wall(parent: Node3D) -> void:
 	var c := Vector3(sin(SIGN_ANGLE) * r, ROOM_H * 0.5, cos(SIGN_ANGLE) * r)
 	var w: MeshInstance3D = _box(parent, "SignWall", Vector3(width, ROOM_H, 0.4), c, SIGN_ANGLE, wall)
 	var inward: Vector3 = -Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))
-	var face: Vector3 = c + inward * 0.22
-	var basis := Basis.looking_at(-inward, Vector3.UP)  # Label3D faces +Z: point +Z into the room
-	if not MSTheme.phone:  # the phone HUD carries its own STREET EMPIRE logo top left: a second one on the wall sits under the stats and tabs
-		_sign_labels(parent, basis, face)
-	# Red light column at the wall's left edge, floor to ceiling.
-	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.25
-	var col := _box(parent, "RedColumn", Vector3(0.14, ROOM_H, 0.08), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _unshaded(Color(1.2, 0.25, 0.18)))
-	col.layers = SHOWROOM_SET.MIRROR_LAYER_BIT | 1
+	var basis := Basis.looking_at(-inward, Vector3.UP)  # +Z into the room
+	# No STREET EMPIRE lettering on the wall (2026-12-04): the HUD logo top left carries the brand, and a second logo on
+	# the wall sat under the camera tabs on every 16:9 frame.
+	# Racing-red reveal at the wall's left edge, floor to ceiling: anodised metal in a shadow gap, lit by the room, not a
+	# glowing tube (the unshaded column tone-mapped to orange neon).
+	var edge: Vector3 = c + basis.x * (width * 0.5 - 0.15) + inward * 0.22
+	var col := _box(parent, "RedColumn", Vector3(0.05, ROOM_H, 0.05), Vector3(edge.x, ROOM_H * 0.5, edge.z), SIGN_ANGLE, _anodised_red())
+	col.layers = 1
 	w.layers = 1
-
-
-static func _sign_labels(parent: Node3D, basis: Basis, face: Vector3) -> void:
-	var sign := Label3D.new()
-	sign.name = "BrandSign"
-	sign.text = "STREET EMPIRE"
-	sign.font = MSTheme.font("slant")
-	sign.font_size = 160
-	sign.pixel_size = 0.0030  # smaller: the sign is a feature of the wall, not the picture
-	sign.outline_size = 0
-	sign.modulate = Color(1.1, 1.1, 1.1)  # a touch over white so the glow lifts it like a backlit sign
-	sign.shaded = false
-	parent.add_child(sign)
-	sign.transform = Transform3D(basis, face + Vector3(0.0, -0.45, 0.0))  # lowered: the top-bar view tabs sit over the wall at phone aspect
-	var tag := Label3D.new()
-	tag.name = "BrandTagline"
-	tag.text = "R U L E   T H E   C I T Y"
-	tag.font = MSTheme.font("tracked")
-	tag.font_size = 64
-	tag.pixel_size = 0.0024
-	tag.outline_size = 0
-	tag.modulate = MSTheme.TITANIUM
-	tag.shaded = false
-	parent.add_child(tag)
-	tag.transform = Transform3D(basis, face + Vector3(0.0, -1.0, 0.0))
 
 
 ## Dark ceiling and four large soft light panels over the car.
@@ -217,6 +199,7 @@ static func _ceiling(parent: Node3D) -> void:
 		var z: float = -1.6 if i < 2 else 1.6
 		var p: MeshInstance3D = SHOWROOM_SET.softbox(Vector3(x, ROOM_H - 0.02, z), Vector2(2.8, 2.6), Vector3.DOWN, PANEL_COLOUR, 2.2)
 		p.name = "CeilingPanel%d" % i
+		p.layers = SHOWROOM_SET.NO_PROBE_LAYER_BIT  # in the room and the floor mirror; the paint mirrors the garage's soft ceiling strips instead
 		parent.add_child(p)
 	# large rectangular light panels in a grid down the view axis (behind the car), each in a thin steel frame
 	var u := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE))  ## along the view
@@ -230,7 +213,7 @@ static func _ceiling(parent: Node3D) -> void:
 			var basis := Basis(Vector3.UP, SIGN_ANGLE)
 			_append_box(glow, Vector3(c.x, ROOM_H - 0.04, c.z), Vector3(2.1, 0.04, 2.5), basis)
 			_append_box(steel, Vector3(c.x, ROOM_H - 0.07, c.z), Vector3(2.3, 0.08, 2.7), basis)
-	_commit(parent, "LightGrid", glow, _unshaded(Color(2.2, 2.15, 2.0)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
+	_commit(parent, "LightGrid", glow, _unshaded(Color(2.2, 2.15, 2.0)), SHOWROOM_SET.NO_PROBE_LAYER_BIT)  # its hard-edged boxes drew clipped white patches on the hood through the probe
 	_commit(parent, "LightGridFrames", steel, _steel_material(), 1)
 
 
@@ -244,7 +227,7 @@ static func _turntable_glow(parent: Node3D, r: float, plate_y: float) -> void:
 	tor.rings = 128
 	tor.ring_segments = 8
 	ring.mesh = tor
-	ring.material_override = _unshaded(Color(0.95, 0.10, 0.06))  # deep red: brighter values tone-map to orange
+	ring.material_override = _anodised_red()  # lit metal inlay, not a glowing ring: the brand red without bloom
 	ring.scale = Vector3(1.0, 0.35, 1.0)
 	ring.position.y = 0.012
 	ring.layers = 1
@@ -358,7 +341,7 @@ static func _mezzanine(parent: Node3D) -> void:
 		_mesh(root, "Slab" + tag, _annulus(MEZZ_R, GLASS_R - 0.05, MEZZ_Y + 0.3, lo, hi, 24, false), slab_mat)
 		_mesh(root, "Under" + tag, _annulus(MEZZ_R, GLASS_R - 0.05, MEZZ_Y, lo, hi, 24, true), slab_mat)
 		_mesh(root, "Edge" + tag, _band(MEZZ_R, MEZZ_Y, MEZZ_Y + 0.3, lo, hi, 24, 1.0), slab_mat)
-		_mesh(root, "Cove" + tag, _band(MEZZ_R - 0.02, MEZZ_Y - 0.05, MEZZ_Y + 0.02, lo, hi, 24, 1.0), _unshaded(Color(1.4, 0.22, 0.14)))
+		_mesh(root, "Cove" + tag, _band(MEZZ_R - 0.02, MEZZ_Y - 0.03, MEZZ_Y + 0.0, lo, hi, 24, 1.0), _unshaded(Color(1.05, 1.0, 0.94)))  # soft white LED line under the slab edge, no red neon
 		_mesh(root, "Glass" + tag, _band(MEZZ_R + 0.1, MEZZ_Y + 0.3, MEZZ_Y + 1.4, lo, hi, 24, 1.0), glass)
 		_mesh(root, "Rail" + tag, _band(MEZZ_R + 0.1, MEZZ_Y + 1.4, MEZZ_Y + 1.48, lo, hi, 24, 1.0), steel)
 		_mesh(root, "Beam" + tag, _band(MEZZ_R - 0.06, MEZZ_Y - 0.28, MEZZ_Y, lo, hi, 24, 1.0), steel)
@@ -387,7 +370,8 @@ static func _structure(parent: Node3D) -> void:
 		var cc := Vector3(sin(SIGN_ANGLE), 0.0, cos(SIGN_ANGLE)) * (1.0 + 3.1 * ti)
 		_append_box(steel, Vector3(cc.x, ROOM_H - 0.3, cc.z), Vector3(2.0 * GLASS_R - 2.0, 0.5, 0.22), basis)
 	_commit(parent, "WallFins", steel, _steel_material(), 1)
-	_commit(parent, "FinGlow", glow, _unshaded(Color(1.6, 1.2, 0.8)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
+	# dim warm slot, not a white tube: at 1.2 unshaded it clipped to a hard white line behind the car wing (q85 review)
+	_commit(parent, "FinGlow", glow, _unshaded(Color(0.40, 0.34, 0.26)), 1 | SHOWROOM_SET.MIRROR_LAYER_BIT)
 
 
 ## Two real spot lights from the ceiling panels onto the car, one wash on the sign wall. Shadowless: the Mobile
@@ -399,7 +383,8 @@ static func _spot_lights(parent: Node3D) -> void:
 		var sp := SpotLight3D.new()
 		sp.name = "PanelSpot%s" % ("L" if sgn < 0.0 else "R")
 		sp.light_color = Color(1.0, 0.96, 0.9)
-		sp.light_energy = 3.5
+		sp.light_energy = 4.5  # round 4: a brighter showroom; still diffuse only
+		sp.light_specular = 0.0  # diffuse only: its glint ran as a white streak along the hood stripe and over every panel ripple (front view)
 		sp.spot_range = 12.0
 		sp.spot_angle = 32.0
 		sp.shadow_enabled = false
@@ -409,10 +394,67 @@ static func _spot_lights(parent: Node3D) -> void:
 	var wash := SpotLight3D.new()
 	wash.name = "WallWash"
 	wash.light_color = Color(1.0, 0.9, 0.8)
-	wash.light_energy = 5.0
+	wash.light_energy = 7.5  # round 4: the sign wall read as dark brick behind the car
 	wash.spot_range = 12.0
 	wash.spot_angle = 48.0
 	wash.shadow_enabled = false
 	parent.add_child(wash)
 	wash.position = u * 4.0 + Vector3(0.0, ROOM_H - 0.3, 0.0)
 	wash.look_at(u * (GLASS_R - 0.5) + Vector3(0.0, 2.2, 0.0), Vector3.UP)
+	var rim := SpotLight3D.new()
+	rim.name = "RimBack"
+	rim.light_color = Color(0.92, 0.95, 1.0)
+	rim.light_energy = 6.0
+	rim.light_specular = 0.25  # round 4: a thin edge line on roof and shoulders; at full specular the glint was a second hot spot on the roof and deck
+	rim.spot_range = 9.0  # rim only: it stops before the floor in front of the car
+	rim.spot_angle = 30.0
+	rim.shadow_enabled = false
+	parent.add_child(rim)
+	rim.position = u * 5.2 + Vector3(0.0, 3.0, 0.0)
+	rim.look_at(Vector3(0.0, 0.7, 0.0), Vector3.UP)
+
+
+## Racing red as a material, not a light: satin anodised metal. The one brand accent in the room.
+static func _anodised_red() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.62, 0.06, 0.05)
+	m.metallic = 0.55
+	m.roughness = 0.32
+	return m
+
+
+## Graphite wall panels below the glass, all round the ring (not behind the sign wall): the glass becomes a window band
+## over a solid wall with panel reveals, as in a car-maker gallery, and the floor meets a wall instead of a photo.
+## One mesh, one draw: band face plus a thin steel cap and a dark shadow reveal every panel.
+static func _wainscot(parent: Node3D) -> void:
+	var wall := StandardMaterial3D.new()
+	wall.albedo_color = Color(0.55, 0.56, 0.6)  # the picture is already graphite
+	wall.roughness = 0.6
+	if ResourceLoader.exists(DADO + "basecolor.jpg"):
+		wall.albedo_texture = load(DADO + "basecolor.jpg") as Texture2D
+		wall.normal_enabled = true
+		wall.normal_texture = load(DADO + "normal.jpg") as Texture2D
+		wall.normal_scale = 0.7
+		wall.roughness_texture = load(DADO + "roughness.jpg") as Texture2D
+	wall.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var a0: float = SIGN_ANGLE + SIGN_HALF_RAD
+	var a1: float = SIGN_ANGLE - SIGN_HALF_RAD + TAU
+	var st := SurfaceTool.new()
+	st.create_from(_band(GLASS_R - 0.12, 0.0, WAINSCOT_H, a0, a1, 80, 26.0), 0)
+	st.generate_normals()  # _band has none; the double-sided material flips them for the face the room sees
+	st.generate_tangents()
+	_mesh(parent, "Wainscot", st.commit(), wall)
+	var trim: SurfaceTool = _steel_tool()
+	var a: float = a0
+	while a < a1:
+		var p := Vector3(sin(a) * (GLASS_R - 0.16), WAINSCOT_H * 0.5, cos(a) * (GLASS_R - 0.16))
+		_append_box(trim, p, Vector3(0.025, WAINSCOT_H, 0.03), Basis(Vector3.UP, a))
+		a += 0.105
+	var steel: StandardMaterial3D = _steel_material()
+	_commit(parent, "WainscotReveals", trim, steel, 1)
+	var cap := MeshInstance3D.new()
+	cap.name = "WainscotCap"
+	cap.mesh = _annulus(GLASS_R - 0.2, GLASS_R - 0.05, WAINSCOT_H, a0, a1, 80, false)
+	cap.material_override = steel
+	cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(cap)

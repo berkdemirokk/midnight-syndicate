@@ -14,12 +14,17 @@ func test_house_mesh_has_tangents_and_metre_uvs() -> void:
 	var arrays: Array = mesh.surface_get_arrays(0)
 	var cols: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var walls: int = 0
+	var face_bottom: bool = false
 	for i: int in cols.size():
 		if cols[i].a < 0.25:
 			walls += 1
 			check(uvs[i].length() > 0.0, "wall vertex %d has no metre UV" % i)
+		if cols[i].a > 0.9 and verts[i].y <= 0.001:
+			face_bottom = true
 	check(walls > 0, "no wall vertices in the house mesh")
+	check(face_bottom, "the street face does not reach the pavement (the shop LOD would leave a hole)")
 	pf.free()
 
 
@@ -63,4 +68,45 @@ func test_plain_groups_keep_plain_roofs() -> void:
 	var cols: PackedColorArray = (pf._house_mesh(1, group).surface_get_arrays(0)[Mesh.ARRAY_COLOR])
 	for i: int in cols.size():
 		check(absf(cols[i].a - PhotoFronts.ROOF_ALPHA) > 0.02, "a plain group roof carries the roof alpha")
+	pf.free()
+
+## Bogaz party walls are dressed (wall_fx): the window grid is sized from the group (eave height, shop band, four storeys, half width);
+## the other tracks' rows keep the plain textured walls.
+func test_bogaz_party_walls_are_dressed_and_other_tracks_are_not() -> void:
+	var group: Dictionary = _group()
+	check(bool(group.get("wall_fx", false)), "the bogaz group does not ask for dressed walls")
+	var pf := PhotoFronts.new()
+	pf._load_groups([group])
+	var h: float = float(group["h"])
+	var shop_m: float = float(group["shop"]) * h
+	for m: ShaderMaterial in pf._facades:
+		check(is_equal_approx(float(m.get_shader_parameter("wall_fx")), 1.0), "wall_fx is off on a bogaz facade")
+		check(is_equal_approx(float(m.get_shader_parameter("wall_top_m")), h), "wall_top_m is not the eave height")
+		check(is_equal_approx(float(m.get_shader_parameter("half_w")), float(group["w"]) / 2.0), "half_w is not half the house width")
+		check(is_equal_approx(float(m.get_shader_parameter("storey_y0")), shop_m), "storey_y0 is not the top of the shop band")
+		check(is_equal_approx(float(m.get_shader_parameter("storey_h")) * float(PhotoFronts.WALL_STOREYS), h - shop_m), "four storeys do not fill the wall above the shop")
+		check(is_equal_approx(float(m.get_shader_parameter("wall_uv_m")), float(group["wall_uv"])), "wall_uv_m differs from the house mesh UV scale")
+	pf.free()
+	for track: String in ["istanbul_galata", "istanbul_maslak", "city_01"]:
+		for g: Variant in (PhotoFronts.SETS[track]["groups"] as Array):
+			check(not bool((g as Dictionary).get("wall_fx", false)), "%s rows must not get the Bogaz window grid" % track)
+
+## Each placed Bogaz house carries its own id in UV2.x (the shader seeds paint, window module, shutters, bay windows and the
+## lit level from it), and neighbours along a frontage never share one.
+func test_bogaz_houses_carry_distinct_ids_in_uv2() -> void:
+	var group: Dictionary = _group().duplicate()
+	var pf := PhotoFronts.new()
+	pf._load_groups([group])
+	var loaded: Dictionary = pf._groups[0]
+	check(loaded.has("id_meshes"), "the bogaz group builds no per-id bodies")
+	var ids: Dictionary = {}
+	for b: int in PhotoFronts.ID_BUCKETS:
+		var arrays: Array = (loaded["id_meshes"][0][b] as ArrayMesh).surface_get_arrays(0)
+		var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		check(uv2.size() > 0 and uv2[0].x > 0.0 and uv2[0].x < 1.0, "body %d has no id in UV2" % b)
+		ids[snappedf(uv2[0].x, 0.0001)] = true
+	check(ids.size() == PhotoFronts.ID_BUCKETS, "ids are not distinct")
+	var slots: Array[Dictionary] = pf._slots(loaded, 5.4 * 8.0, 1234)
+	for i: int in range(1, slots.size()):
+		check(int(slots[i]["bucket"]) != int(slots[i - 1]["bucket"]), "neighbouring houses %d and %d share an id" % [i - 1, i])
 	pf.free()

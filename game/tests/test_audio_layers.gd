@@ -129,3 +129,14 @@ func test_player_has_four_tyre_voices_and_quiet_squeal() -> void:
 			check(ca.tyre.gain(w) > 0.5, "wheel %d too quiet at slip 0.9: %f" % [w, ca.tyre.gain(w)])
 	check(not ca.squeal.playing, "single squeal loop still plays beside the wheel voices")
 	await cleanup([car])
+
+
+func test_tyre_pitch_rises_smoothly_without_overlap_spikes() -> void:
+	var previous: float = TyreAudio.range_pitch(0.0)
+	for step: int in range(1, 151):
+		var slip: float = float(step) * 0.01
+		var pitch: float = TyreAudio.range_pitch(slip)
+		check(pitch >= previous - 0.00001, "tyre pitch dropped at slip %.2f: %.4f after %.4f" % [slip, pitch, previous])
+		check(pitch >= TyreAudio.PITCH_LOW - 0.00001 and pitch <= TyreAudio.PITCH_HIGH + 0.00001,
+			"tyre pitch %.4f outside authored range at slip %.2f" % [pitch, slip])
+		previous = pitch

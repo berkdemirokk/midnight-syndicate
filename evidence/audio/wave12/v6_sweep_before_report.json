@@ -1,0 +1,30 @@
+{
+ "i4": {
+  "duration_s": 24.97,
+  "peak": 0.7884,
+  "rms": 0.1448,
+  "clipped": 0,
+  "max_step": 0.2889
+ },
+ "v6": {
+  "duration_s": 24.97,
+  "peak": 0.8507,
+  "rms": 0.15,
+  "clipped": 0,
+  "max_step": 0.8654
+ },
+ "v8": {
+  "duration_s": 24.97,
+  "peak": 0.6791,
+  "rms": 0.1498,
+  "clipped": 0,
+  "max_step": 0.1729
+ },
+ "hy": {
+  "duration_s": 24.97,
+  "peak": 0.6903,
+  "rms": 0.1453,
+  "clipped": 0,
+  "max_step": 0.2418
+ }
+}

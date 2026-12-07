@@ -7,7 +7,7 @@ extends Resource
 ## Metres per texture repeat for CC0 sets that carry no uv_tile_m of their own.
 @export_range(0.5, 20.0) var texture_tile_m: float = 4.0
 ## Asphalt tile size and the wet-road parameters passed to shaders/wet_asphalt.gdshader.
-@export_range(0.5, 20.0) var asphalt_tile_m: float = 3.0  ## asphalt_02 scan is 3.0 m wide
+@export_range(0.5, 20.0) var asphalt_tile_m: float = 4.0  ## asphalt_02 scan is 3.0 m wide, laid at 4 m as at 5beffe7b: 3 m made a finer grain that read flat and repeated sooner (golden pairs 2026-12-03); wet_asphalt breaks the tiling
 @export_range(0.0, 1.0) var asphalt_puddle_level: float = 0.6
 @export_range(0.0, 1.0) var asphalt_rain: float = 0.2
 ## Multiplies every JSON emission energy for neon, lamp and bulb materials (glow strength).
@@ -21,7 +21,7 @@ extends Resource
 ## Faint self-glow on road paint. Keep near zero: at 0.18 under the blue ambient the markings read
 ## as bright blue plastic, brighter than anything lit around them.
 @export_range(0.0, 1.0) var road_paint_glow: float = 0.05
-## Worn wet paint is grey-white, not white.
+## Worn wet paint is grey-white, not white. This is the night value: TimeOfDay.ROAD_PAINT sets day and sunset.
 @export_range(0.0, 1.0) var road_paint_albedo: float = 0.42
 @export_range(0.0, 1.0) var road_paint_roughness: float = 0.55  ## at 0.35 the grid boxes mirrored the blue sky at grazing angles
 ## Window panes are glass: dark, glossy, slightly metallic so probes and lamps reflect in them.
@@ -61,7 +61,9 @@ extends Resource
 ## Underpass wall stripe: painted, lit by the tunnel lights, not emissive.
 @export var tunnel_stripe_colour: Color = Color("#B8901E")
 @export_range(0.0, 1.0) var tunnel_stripe_roughness: float = 0.5
-## Kerb: lighter wet concrete so the road edge catches lamp light. Sidewalk: a little lighter than asphalt.
+## Kerb: lighter wet concrete so the road edge catches lamp light (MaterialLibrary.KERB_TONE takes 0.7 of it at night,
+## TimeOfDay.KERB_TONE less by day).
+## Sidewalk: a little lighter than asphalt.
 @export_range(0.5, 3.0) var kerb_albedo_scale: float = 1.8
 @export_range(0.5, 3.0) var sidewalk_albedo_scale: float = 1.2
 ## Far skyline card (M_Skyline): its emissive texture is a whole night skyline at 1.6, which blew out to white across the bay.

@@ -22,19 +22,12 @@ func _touch_at(vp: Vector2, phone: bool) -> TouchControls:
 	return t
 
 
-## HUD gauge boxes in viewport pixels, from the RaceHUD offsets scaled by the HUD frame scale.
+## HUD gauge boxes in viewport pixels, as RaceHUD places them above the thumb zones when the touch layer is on screen.
 func _hud_boxes(vp: Vector2) -> Array[Rect2]:
-	var k: float = RaceHUD.hud_scale()
-	var mm: float = (RaceHUD.MM_PAD * 2.0 + RaceHUD.MM_R * 2.0) * k
-	var tach_top: float = vp.y - (RaceHUD.TACH_OFF_Y + RaceHUD.TACH_PLATE_R) * k
-	var tach_left: float = vp.x - (RaceHUD.TACH_OFF_X + RaceHUD.TACH_PLATE_R) * k
-	var tach_w: float = 2.0 * RaceHUD.TACH_PLATE_R * k
-	var nitro_c := Vector2(vp.x - RaceHUD.NITRO_OFF_X * k, vp.y - RaceHUD.NITRO_OFF_Y * k)
-	var nitro_r: float = RaceHUD.NITRO_R * k
 	var boxes: Array[Rect2] = []
-	boxes.append(Rect2(Vector2(0.0, vp.y - mm), Vector2(mm, mm)))
-	boxes.append(Rect2(Vector2(tach_left, tach_top), Vector2(tach_w, vp.y - tach_top)))
-	boxes.append(Rect2(nitro_c - Vector2(nitro_r, nitro_r), Vector2(nitro_r * 2.0, nitro_r * 2.0)))
+	var placed: Dictionary = RaceHUD.gauge_boxes(vp, true)
+	for key: String in placed:
+		boxes.append(placed[key] as Rect2)
 	return boxes
 
 

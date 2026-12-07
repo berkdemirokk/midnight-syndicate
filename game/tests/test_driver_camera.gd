@@ -208,7 +208,8 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	_rig(true)
 	await _settle()
 	var fov_rest: float = _cam.fov
-	check_range(fov_rest, 61.5, 62.5, "FOV at rest (deg)")
+	check_range(fov_rest, _cam.fov_rest - 0.5, _cam.fov_rest + 0.5, "FOV at rest (deg, the preset's rest lens)")
+	check_range(_cam.fov_rest, 40.0, 52.0, "rest lens is the medium chase lens (car fills about 40-48 % of the frame width, whole car and road ahead in view)")
 	Input.action_press("accelerate")
 	await frames(STRAIGHT_FRAMES)
 	var fov_speed: float = _cam.fov
@@ -357,6 +358,53 @@ func test_wall_between_car_and_camera_shortens_distance() -> void:
 	await _finish()
 
 
+func test_close_wall_overrides_minimum_and_spring_lag() -> void:
+	_rig(true)
+	await _settle()
+	_cam._wall_limit = 1.0
+	_cam._side_limit_right_m = 0.4
+	_cam._side_limit_left_m = 0.4
+	var goal: Vector3 = _cam._goal_offset()
+	check(goal.x <= 1.001, "close wall must override the preferred minimum distance")
+	var xf: Transform3D = Transform3D.IDENTITY
+	var pos: Vector3 = _cam._chase_pos(xf, Vector3.FORWARD, Vector3(4.0, 1.2, 0.0))
+	check(pos.z <= 1.001, "camera must pull in before its spring settles")
+	check(absf(pos.x) <= 0.401, "camera must not lag through a side wall")
+	_cam._orbit_limit = 1.0
+	var orbit: Vector3 = _cam._orbit_pos(xf)
+	check(Vector2(orbit.x, orbit.z).length() <= 1.001, "orbit must respect a nearby wall")
+	await _finish()
+
+
+func test_diagonal_wall_limits_smoothed_chase_path() -> void:
+	_rig(true)
+	await _settle()
+	_driver.enabled = false
+	_car.set_frozen_for_grid(true)
+	_cam.set_process(false)
+	_cam.set_physics_process(false)
+	_cam._dir = Vector3(-0.3, 0.0, -0.954).normalized()
+	_cam._off = Vector3(4.0, 0.5, 0.0)
+	_cam._initialised = true
+	var xf: Transform3D = _car.global_transform
+	var anchor: Vector3 = xf.origin + Vector3.UP * _cam.wall_ray_height_m
+	var destination: Vector3 = _cam._unoccluded_chase_pos(xf, _cam._dir, _cam._off)
+	var wall: StaticBody3D = _add_box(anchor.lerp(destination, 0.55), Vector3(0.4, 3.0, 0.4))
+	await frames(2)
+	_cam._physics_process(1.0 / 60.0)
+	var constrained: Vector3 = _cam._chase_pos(xf, _cam._dir, _cam._off)
+	metric("diagonal_camera_fraction", _cam._chase_fraction)
+	check(_cam._wall_limit == INF and _cam._side_limit_right_m == INF, "axis probes unexpectedly hit the diagonal-only wall")
+	check(_cam._chase_fraction < 0.55, "diagonal wall did not pull the camera in before the wall")
+	check(anchor.distance_to(constrained) < anchor.distance_to(wall.position) - 0.1, "camera remains behind the diagonal wall")
+	wall.queue_free()
+	await frames(2)
+	var held: float = _cam._chase_fraction
+	_cam._physics_process(1.0 / 60.0)
+	check(_cam._chase_fraction > held and _cam._chase_fraction < 1.0, "camera should ease out after the obstacle clears")
+	await _finish()
+
+
 func test_touch_zones_drive_the_driver() -> void:
 	_rig(false)
 	var touch := TouchControls.new()
@@ -479,6 +527,38 @@ func test_roll_leans_into_turn_within_limit_and_zero_in_grid() -> void:
 	await _hold_yaw(1.0, 240)
 	metric("roll_deg_in_grid", rad_to_deg(_cam.roll_rad))
 	check(absf(_cam.roll_rad) < 0.0005, "no roll in ORBIT (grid and finish)")
+	await _finish()
+
+
+func test_g_lean_follows_centripetal_accel_not_speed() -> void:
+	_rig(true)
+	await _settle()
+	# 70 m/s with a gentle 0.06 rad/s yaw: 4.2 m/s^2 centripetal, about a third of the full G lean.
+	for _i: int in 90:
+		_car.linear_velocity = -_car.global_transform.basis.z * 70.0
+		_car.angular_velocity = Vector3(0.0, 0.06, 0.0)
+		await frames(1)
+	var yaw_only: float = 0.06 / _cam.yaw_full_rad_s * _cam.max_roll_deg
+	var roll_deg: float = rad_to_deg(_cam.roll_rad)
+	metric("roll_deg_gentle_fast_turn", roll_deg)
+	check(roll_deg < -yaw_only, "G lean adds to the yaw roll in a fast turn (%.3f deg)" % roll_deg)
+	check(roll_deg > -(yaw_only + 0.9), "a gentle turn gives a partial G lean, not the full 1.5 deg (%.3f deg)" % roll_deg)
+	await _finish()
+
+
+func test_brake_dives_view_and_throttle_keeps_framing() -> void:
+	_rig(true)
+	await _settle()
+	for i: int in 40:  # 18 m/s^2 deceleration from 70 m/s
+		_car.linear_velocity = -_car.global_transform.basis.z * (70.0 - 0.3 * i)
+		await frames(1)
+	metric("pitch_deg_braking", rad_to_deg(_cam.pitch_rad))
+	check(_cam.accel_n < -0.5 and _cam.pitch_rad < -deg_to_rad(0.5), "braking pitches the view down (negative)")
+	for i: int in 40:  # 18 m/s^2 acceleration from 20 m/s
+		_car.linear_velocity = -_car.global_transform.basis.z * (20.0 + 0.3 * i)
+		await frames(1)
+	metric("pitch_deg_accelerating", rad_to_deg(_cam.pitch_rad))
+	check(_cam.accel_n > 0.5 and absf(_cam.pitch_rad) < deg_to_rad(0.05), "accelerating adds no pitch (car stays framed)")
 	await _finish()
 
 

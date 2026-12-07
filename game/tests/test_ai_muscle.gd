@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Racing AI with a low-grip rear-drive car (Gallatin Sledge): the car that spun solo at 70-100 km/h in the career bot's resets
+## Racing AI with a low-grip rear-drive car (Blackridge Outlaw): the car that spun solo at 70-100 km/h in the career bot's resets
 ## (docs/design/CAREER_PLAYTHROUGH.md, defect 1, second pass). One car, two laps of the test circuit: no recovery, it stays
 ## on the road, and the AI never sends a brake input at walking pace (the car would reverse).
 

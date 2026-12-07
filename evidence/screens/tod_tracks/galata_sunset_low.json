@@ -3,31 +3,50 @@
     1920,
     1061
   ],
-  "luma_max": 0.966,
+  "luma_max": 0.996,
   "luma_min": 0.0,
   "name": "galata_sunset_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 239,
-    "draw_calls_min": 233,
+    "draw_calls": 183,
+    "draw_calls_min": 172,
     "driver": "vulkan",
-    "fps": 270.247,
-    "frame_ms_avg": 3.7,
-    "frame_ms_p95": 5.645,
-    "frame_ms_p99": 5.814,
+    "fps": 210.665,
+    "frame_ms_avg": 4.747,
+    "frame_ms_p95": 5.801,
+    "frame_ms_p99": 6.499,
     "frames": 60,
-    "objects": 14699,
+    "objects": 366,
     "os": "Windows",
-    "primitives": 336769,
+    "primitives": 155587,
     "renderer": "mobile",
-    "scaling_3d_scale": 0.67,
-    "video_mem_mb": 470.352,
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 495.696,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-final-completion-2cf624/evidence/screens/tod_tracks/galata_sunset_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/review-latest-changes-f4a761/evidence/screens/tod_tracks/galata_sunset_low.png",
   "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
   "scenario": "tod_tracks"
 }

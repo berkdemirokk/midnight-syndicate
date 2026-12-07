@@ -1,8 +1,9 @@
 extends "res://tests/test_case.gd"
 ## CC BY 4.0 cars from vinish.dev: scene contract, source size within 5 %, wheel origins, budgets, LOD switching,
-## paint and brake lights (also through CarVisual in a built car), part colours, head lamps, the tail-light atlas,
-## far LODs inside the LOD0 box, nitro flames at the tail pipes, spec character, and that the model rests on the
-## suspension. All eleven player cars: the first six, and the five that replaced the project-made models on 2026-11-27.
+## paint and brake lights (also through CarVisual in a built car), part colours, head lamps, the three kinds of tail
+## lamp (shared atlas, LED rows by projection, plain bulb glow), far LODs inside the LOD0 box, nitro flames at the tail
+## pipes, spec character, and that the model rests on the suspension. All eleven player cars: the first six, and the
+## five that replaced the project-made models on 2026-11-27.
 
 const CARS: Array[Dictionary] = [
 	{
@@ -38,8 +39,9 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_revenant", "scene": "res://vehicles/kestrel_revenant/kestrel_revenant.tscn",
 		"spec": "res://vehicles/specs/kestrel_revenant.tres", "name": "Kestrel Revenant",
-		"len": 4.367, "width": 2.331, "height": 1.133,  # built LOD0 box (metres), Unity Fan concept car 050 (public domain)
-		"axle": 1.44, "front_r": 0.382, "rear_r": 0.382, "wheelbase": 2.88,
+		"len": 4.850, "width": 2.306, "height": 1.230,  # built LOD0 box (metres), Fictional supercar - V12 Goblin (ollitei, CC BY 4.0)
+		"axle": 1.388, "front_r": 0.365, "rear_r": 0.382, "wheelbase": 2.776,
+		"flame_max": 0.72,  # the Goblin's twin hex pipes sit high in the tail, above the plate (0.67 m)
 	},
 	{
 		"id": "kestrel_apex", "scene": "res://vehicles/kestrel_apex/kestrel_apex.tscn",
@@ -202,7 +204,12 @@ const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
 const HERO_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a project-made model: no vertex colours
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
-const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent"]  ## no tail_cell in their config: plain red glow
+const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent"]  ## no tail_cell in their config: the rear lamp faces carry no UVs
+## Of those, the vintage cars ("tail_cell": null in their config): round bulb lamps, one plain red glow. The other ten are
+## modern cars and get LED rows by projection (CarMaterials.TAIL_LED). The list is the expected result; the engine reads
+## the maker's segment in the brand table, not a list.
+const BULB_TAIL: PackedStringArray = ["bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]
+const ANISO: int = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
 const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_kivilcim", "kestrel_apex"]
 const FLAME_MAX_HEIGHT_M: float = 0.6  ## above the road; the plate and the lamps sit higher
@@ -505,14 +512,22 @@ func test_head_lamps_glow_at_lod0_and_lod1() -> void:
 		await _done()
 
 
-## Rear lamps: a car whose lamp faces carry atlas UVs gets the two shared pictures (the day picture as albedo, the lit
-## picture times the red as the glow); a car without them keeps the plain red glow. A picture that does not load
-## would leave white lamps by day and no glow at night.
+## Rear lamps, three kinds. A car whose lamp faces carry atlas UVs gets the two shared pictures (the day picture as
+## albedo, the lit picture times the red as the glow); a picture that does not load would leave white lamps by day and no
+## glow at night. A modern car without UVs gets LED rows: one shared mipmapped map, projected in object space, as lens
+## albedo and times the red as the glow (before 2026-12-03 its whole lamp was one flat red glow: a glowing slab next to
+## the atlas cars). A vintage car without UVs keeps that plain glow: no picture, no projection. Every textured lamp is
+## filtered anisotropic with mipmaps, and one car has one lamp material over its LODs.
 func test_tail_lamps_use_the_shared_atlas_only_with_uvs() -> void:
+	var led_map: Texture2D = null
+	var kinds: Dictionary = {"atlas": 0, "led": 0, "bulb": 0}
 	for c: Dictionary in CARS:
 		var car: CarLod = _spawn(c["scene"])
 		await frames(1)
+		var bulb: bool = BULB_TAIL.has(c["id"])
+		check(CarMaterials.led_tail_lamps(car) != bulb, "%s: the brand table says LED lamps are %s" % [c["id"], not bulb])
 		var lamps: int = 0
+		var mats: Dictionary = {}
 		for mi: MeshInstance3D in _meshes(car):
 			var am: ArrayMesh = mi.mesh as ArrayMesh
 			for s: int in (am.get_surface_count() if am != null else 0):
@@ -520,17 +535,38 @@ func test_tail_lamps_use_the_shared_atlas_only_with_uvs() -> void:
 				if m == null or m.resource_name != "M_LightRear":
 					continue
 				lamps += 1
+				mats[m] = true
 				var has_uv: bool = (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) != 0
 				check(has_uv != NO_TAIL_ATLAS.has(c["id"]), "%s %s: rear lamp UVs are %s" % [c["id"], mi.get_parent().name, has_uv])
 				check(m.emission_enabled, "%s rear lamp does not glow" % c["id"])
+				check(is_equal_approx(m.emission_energy_multiplier, CarMaterials.REAR_REST), "%s rear lamp rests at %.2f" % [c["id"], m.emission_energy_multiplier])
 				if has_uv:
 					check(m.albedo_texture != null and m.albedo_texture.resource_path.ends_with("tail_atlas_day.jpg"), "%s rear lamp has no day picture" % c["id"])
 					check(m.emission_texture != null and m.emission_texture.resource_path.ends_with("tail_atlas_lit.jpg"), "%s rear lamp has no lit picture" % c["id"])
 					check(m.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY, "%s lit picture is not multiplied by the lamp colour" % c["id"])
+					check(not m.uv1_triplanar, "%s: the atlas lamp is projected" % c["id"])
+					check(m.texture_filter == ANISO, "%s: the atlas lamp is not filtered anisotropic with mipmaps" % c["id"])
+				elif bulb:
+					check(m.albedo_texture == null and m.emission_texture == null, "%s: a vintage bulb lamp carries a picture" % c["id"])
+					check(not m.uv1_triplanar, "%s: a vintage bulb lamp is projected" % c["id"])
 				else:
-					check(m.albedo_texture == null and m.emission_texture == null, "%s rear lamp without UVs carries a picture" % c["id"])
+					var map: ImageTexture = m.emission_texture as ImageTexture
+					check(map != null and map.get_image() != null and map.get_image().has_mipmaps(), "%s: the LED lamp has no mipmapped row map as its glow" % c["id"])
+					check(m.albedo_texture != null and m.albedo_texture == m.emission_texture, "%s: the LED lens is not shaped by the row map" % c["id"])
+					check(m.albedo_color.is_equal_approx(CarMaterials.LED_LENS), "%s: the LED lens is %s" % [c["id"], m.albedo_color])
+					check(m.emission_operator == BaseMaterial3D.EMISSION_OP_MULTIPLY, "%s: the row map is not multiplied by the lamp colour" % c["id"])
+					check(m.uv1_triplanar and not m.uv1_world_triplanar, "%s: the LED rows are not projected in object space" % c["id"])
+					check(is_equal_approx(m.uv1_scale.y, 1.0 / CarMaterials.LED_ROW_PITCH_M) and is_zero_approx(m.uv1_scale.z), "%s: LED row scale %s" % [c["id"], m.uv1_scale])
+					check(m.texture_filter == ANISO, "%s: the LED lamp is not filtered anisotropic with mipmaps" % c["id"])
+					if map != null:
+						check(led_map == null or led_map == map, "%s: its own LED map, not the shared one" % c["id"])
+						led_map = map
 		check(lamps >= 3, "%s: rear lamps in %d of 3 LODs" % [c["id"], lamps])
+		check(mats.size() == 1, "%s: %d rear lamp materials, one per car expected" % [c["id"], mats.size()])
+		kinds["bulb" if bulb else ("led" if NO_TAIL_ATLAS.has(c["id"]) else "atlas")] += 1
 		await _done()
+	metric("tail_lamp_kinds", kinds)
+	check(kinds["led"] == NO_TAIL_ATLAS.size() - BULB_TAIL.size() and kinds["bulb"] == BULB_TAIL.size(), "tail lamp kinds %s" % str(kinds))
 
 
 ## In a built car (CarFactory, as the race makes it) CarVisual drives the materials the meshes really use. CarLod
@@ -553,6 +589,8 @@ func test_brake_lights_reach_the_meshes_of_a_built_car() -> void:
 			await tree.process_frame
 		check(lamp != null and absf(lamp.emission_energy_multiplier - CarMaterials.REAR_REST) < 0.3,
 			"%s: rear lamps rest at %.2f, the running-light level is %.2f" % [c["id"], lamp.emission_energy_multiplier if lamp else -1.0, CarMaterials.REAR_REST])
+		# CarVisual writes the level only: an LED lamp (a modern car without lamp UVs) still wears its row map
+		check(lamp != null and (lamp.emission_texture != null) == (not BULB_TAIL.has(c["id"])), "%s: braking changed the lamp's picture" % c["id"])
 		(car.get_node(CarFactory.CAR_VISUAL_NAME) as CarVisual).set_paint(PAINT_TEST)
 		var paint: StandardMaterial3D = _material(car, "M_Paint")
 		check(paint != null and paint.albedo_color.is_equal_approx(PAINT_TEST), "%s: CarVisual.set_paint does not reach the body" % c["id"])
@@ -587,7 +625,7 @@ func test_nitro_flames_start_at_the_tail_pipes() -> void:
 				var tip: Vector3 = to_car * (tips[i] as Node3D).global_position
 				check(p.distance_to(tip) < 0.01, "%s flame %d at %s, its pipe marker at %s" % [c["id"], i, p, tip])
 			check(p.z > box.end.z - 0.6, "%s flame %d is not at the tail (z %.2f, the car ends at %.2f)" % [c["id"], i, p.z, box.end.z])
-			check_range(p.y - road_y, 0.1, FLAME_MAX_HEIGHT_M, "%s flame %d height above the road" % [c["id"], i])
+			check_range(p.y - road_y, 0.1, c.get("flame_max", FLAME_MAX_HEIGHT_M), "%s flame %d height above the road" % [c["id"], i])
 			check(box.grow(0.15).has_point(p), "%s flame %d at %s is off the car %s" % [c["id"], i, p, box])
 			var holder: Node3D = fx.flames.get_child(i) as Node3D
 			check(holder != null and holder.position.is_equal_approx(p), "%s flame %d is not at its point" % [c["id"], i])

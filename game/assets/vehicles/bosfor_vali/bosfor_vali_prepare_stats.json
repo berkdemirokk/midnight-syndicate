@@ -2,9 +2,9 @@
  "car_id": "bosfor_vali",
  "source": "assets_src/third_party/sketchfab_ccby/sedan/sedan-normalised.glb",
  "lod0": {
-  "tris": 70059,
+  "tris": 86337,
   "tris_by_node": {
-   "body": 37997,
+   "body": 54275,
    "brake_FL": 807,
    "brake_FR": 813,
    "brake_RL": 654,

@@ -6,6 +6,7 @@ extends RefCounted
 
 const FULL_EPS: float = 0.999
 const PULSE_HZ: float = 4.0
+const DISC_BG: Color = Color(0.039, 0.043, 0.051, 0.9)  ## the tachometer plate is 0.84: this smaller disc sat on bright signage and a lit facade at 0.74
 const SEGMENTS: int = 10  ## blocks around the ring
 const SEG_GAP_RAD: float = 0.12  ## gap between two blocks, radians
 const STEPS_PER_SEG: int = 6  ## chords per block
@@ -37,12 +38,12 @@ static func segment_fills(v: float, count: int) -> PackedFloat32Array:
 	return out
 
 
-func paint_rects(c: CanvasItem, centre: Vector2) -> void:
-	c.draw_circle(centre, radius_px + ring_px, MSTheme.PLATE_BG)
+func paint_rects(t: HudTris, centre: Vector2) -> void:
+	t.circle(centre, radius_px + ring_px, DISC_BG)
 
 
-## Each layer is one draw_multiline: empty blocks, the fill, the glow, the bolt (see SpeedGauge.ring_segments).
-func paint_lines(c: CanvasItem, centre: Vector2) -> void:
+## Each layer is one multiline: empty blocks, the fill, the glow, the bolt (see SpeedGauge.ring_segments).
+func paint_lines(t: HudTris, centre: Vector2) -> void:
 	var a0: float = -PI * 0.5
 	var span: float = TAU / float(SEGMENTS)
 	var fills: PackedFloat32Array = segment_fills(amount, SEGMENTS)
@@ -55,17 +56,17 @@ func paint_lines(c: CanvasItem, centre: Vector2) -> void:
 		if fills[s] > 0.0:
 			fill.append_array(SpeedGauge.ring_segments(centre, radius_px, a_from, lerpf(a_from, a_to, fills[s]),
 				STEPS_PER_SEG))
-	c.draw_multiline(track, TRACK_RING_COL, ring_px, true)
+	t.multiline(track, TRACK_RING_COL, ring_px, true)
 	var col: Color = MSTheme.CYAN.lightened(0.35) if active else MSTheme.CYAN
 	if amount >= FULL_EPS:
 		col = MSTheme.tint(col, 0.6 + 0.4 * sin(_pulse_t * TAU * PULSE_HZ))
 	if not fill.is_empty():
 		if active:
-			c.draw_multiline(fill, GLOW_RING_COL, ring_px + 8.0, true)
-		c.draw_multiline(fill, col, ring_px, true)
-	var bolt_col: Color = MSTheme.TEXT if amount > 0.0 else MSTheme.tint(MSTheme.TEXT, 0.35)
+			t.multiline(fill, GLOW_RING_COL, ring_px + 8.0, true)
+		t.multiline(fill, col, ring_px, true)
+	var bolt_col: Color = MSTheme.RED if amount >= FULL_EPS and not active else (MSTheme.TEXT if amount > 0.0 else MSTheme.tint(MSTheme.TEXT, 0.35))  # red bolt: tank full, ready to fire
 	var bolt := PackedVector2Array()
 	for i: int in range(1, BOLT_UNITS.size()):
 		bolt.append(centre + BOLT_UNITS[i - 1] * radius_px * 0.8)
 		bolt.append(centre + BOLT_UNITS[i] * radius_px * 0.8)
-	c.draw_multiline(bolt, bolt_col, 4.0, true)
+	t.multiline(bolt, bolt_col, 4.0, true)

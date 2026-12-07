@@ -2,26 +2,26 @@
  "car_id": "noctra_meridian",
  "source": "assets_src/third_party/vinish_cars/grand-tourer.glb",
  "lod0": {
-  "tris": 89532,
+  "tris": 98576,
   "tris_by_node": {
    "body": 24860,
-   "brake_FL": 1838,
-   "brake_FR": 1838,
-   "brake_RL": 1838,
-   "brake_RR": 1838,
+   "brake_FL": 2757,
+   "brake_FR": 2757,
+   "brake_RL": 2757,
+   "brake_RR": 2757,
    "col_body": 90,
    "exhaust": 8322,
    "glass": 4144,
-   "interior": 8784,
+   "interior": 5853,
    "lights_front": 748,
    "lights_rear": 2150,
    "plate_rear": 2,
-   "trim": 12438,
+   "trim": 11305,
    "underbody": 1774,
-   "wheel_FL": 4715,
-   "wheel_FR": 4715,
-   "wheel_RL": 4719,
-   "wheel_RR": 4719
+   "wheel_FL": 7072,
+   "wheel_FR": 7072,
+   "wheel_RL": 7078,
+   "wheel_RR": 7078
   },
   "slots_by_node": {
    "body": [
@@ -104,7 +104,7 @@
    [
     -1.037583351135254,
     -2.2956247329711914,
-    0.00022137165069580078
+    0.0
    ],
    [
     1.037583351135254,

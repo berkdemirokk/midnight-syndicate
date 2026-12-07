@@ -1,0 +1,120 @@
+{
+  "stamp": "20261203_234628",
+  "mode": "quick",
+  "commit": "319114dc40d2b067f9d3c2f0b77a8ebebb4174ad",
+  "game_tree_dirty": true,
+  "godot": "C:\\Users\\berk\\tools\\godot\\Godot_v4.7.2-stable_win64_console.exe",
+  "tracks": [
+    "bogaz"
+  ],
+  "presets": [
+    "low"
+  ],
+  "tods": [
+    "day",
+    "night"
+  ],
+  "runs": 2,
+  "budget": {
+    "low": {
+      "primitives": 230000,
+      "draws": 230
+    },
+    "high": {
+      "primitives": 450000,
+      "draws": 500
+    }
+  },
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "lod_gate": "PASS",
+  "tod": [
+    {
+      "track": "bogaz",
+      "tod": "day",
+      "preset": "low",
+      "exit": 0,
+      "profile": "phone",
+      "profile_confirmed": true,
+      "scaling_3d_scale": 0.67,
+      "msaa_3d": 0,
+      "screen_space_aa": "off",
+      "anisotropic_filtering": 4,
+      "showroom": false,
+      "software_renderer": false,
+      "lighting_valid": true,
+      "primitives": 201912,
+      "draw_calls": 213,
+      "frame_ms_avg": 6.24,
+      "frame_ms_p95": 8.407,
+      "frame_ms_p99": 10.187,
+      "video_mem_mb": 370.084
+    },
+    {
+      "track": "bogaz",
+      "tod": "night",
+      "preset": "low",
+      "exit": 0,
+      "profile": "phone",
+      "profile_confirmed": true,
+      "scaling_3d_scale": 0.67,
+      "msaa_3d": 0,
+      "screen_space_aa": "off",
+      "anisotropic_filtering": 4,
+      "showroom": false,
+      "software_renderer": false,
+      "lighting_valid": true,
+      "primitives": 202328,
+      "draw_calls": 217,
+      "frame_ms_avg": 5.346,
+      "frame_ms_p95": 6.022,
+      "frame_ms_p99": 7.543,
+      "video_mem_mb": 367.871
+    }
+  ],
+  "launch": [
+    {
+      "track": "bogaz",
+      "preset": "low",
+      "run": 1,
+      "exit": 1,
+      "profile": "phone",
+      "profile_confirmed": true,
+      "peak_total": 243128,
+      "peak_visible": 232834,
+      "peak_at_s": 3.3,
+      "peak_draws": 223,
+      "peak_cars": "@RigidBody3D@149 51.4m L3, @RigidBody3D@173 51.8m L3, @RigidBody3D@197 46.0m L3, @RigidBody3D@221 28.6m L2, @RigidBody3D@245 17.0m L2, @RigidBody3D@269 5.1m L0"
+    },
+    {
+      "track": "bogaz",
+      "preset": "low",
+      "run": 2,
+      "exit": 1,
+      "profile": "phone",
+      "profile_confirmed": true,
+      "peak_total": 243194,
+      "peak_visible": 232900,
+      "peak_at_s": 3.3,
+      "peak_draws": 224,
+      "peak_cars": "@RigidBody3D@149 51.2m L3, @RigidBody3D@173 51.6m L3, @RigidBody3D@197 45.8m L3, @RigidBody3D@221 28.4m L2, @RigidBody3D@245 16.8m L2, @RigidBody3D@269 4.9m L0"
+    }
+  ],
+  "profiles": {
+    "budget": "phone",
+    "look": "desktop",
+    "phone_arg": "--phone-profile"
+  },
+  "look_presets": [],
+  "look": [],
+  "golden": [],
+  "sheets": [
+    "sheet_tracks_low.jpg"
+  ],
+  "defects": [
+    "bogaz launch run 2 low: 243194 primitives / 224 draws (106 % of budget)",
+    "bogaz launch run 1 low: 243128 primitives / 223 draws (106 % of budget)"
+  ],
+  "fails": 2,
+  "look_fails": 0,
+  "golden_fails": 0
+}

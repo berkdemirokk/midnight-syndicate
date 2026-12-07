@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.0,
+  "luma_min": 0.0,
+  "name": "bcn_eixample_night_grid",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 612,
+    "draw_calls_min": 173,
+    "driver": "vulkan",
+    "fps": 191.007,
+    "frame_ms_avg": 5.235,
+    "frame_ms_p95": 6.837,
+    "frame_ms_p99": 8.747,
+    "frames": 60,
+    "objects": 612,
+    "os": "Windows",
+    "primitives": 1157079,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 643.673,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/q85-barcelona/evidence/screens/barcelona_tracks/bcn_eixample_night_grid.png",
+  "preset": "high",
+  "scenario": "barcelona_tracks"
+}

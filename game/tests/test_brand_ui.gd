@@ -5,7 +5,7 @@ extends "res://tests/test_case.gd"
 
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://test_brand_ui_save.json"
-const CAR: String = "bosfor_yildirim"  ## Ardore Vampa
+const CAR: String = "bosfor_yildirim"  ## Aerovane Valkyr
 
 
 func _open_temp_profile() -> Dictionary:
@@ -69,7 +69,7 @@ func test_badge_decals_stay_on_the_car() -> void:
 
 func test_saved_paint_beats_maker_paint() -> void:
 	var old: Dictionary = _open_temp_profile()
-	var maker: Color = CarBrands.brand(CAR)["paint"]
+	var maker: Color = CarBrands.paint(CAR)
 	GameState.buy_car(CAR, 0)
 	check(not GameState.has_chosen_paint(CAR), "fresh car counts as painted")
 	check(BrandPaint.for_car(CAR).is_equal_approx(maker), "unpainted car does not wear the maker paint")
@@ -92,4 +92,15 @@ func test_brand_strings_in_both_languages() -> void:
 			if I18n.has_key(key):
 				var e: Dictionary = I18n.DICT[key]
 				check(str(e.get("tr", "")) != "" and str(e.get("en", "")) != "", "%s lacks a language" % key)
+	await frames(1)
+
+
+## Roster variety: no two catalog cars of one maker leave the factory in the same colour (look-alike hulls must read
+## as different cars in the collection and on the grid).
+func test_models_of_a_maker_have_their_own_paint() -> void:
+	var seen: Dictionary = {}
+	for id: String in CarCatalog.available_ids():
+		var key: String = "%s/%s" % [CarBrands.brand_id(id), CarBrands.paint(id).to_html(false)]
+		check(not seen.has(key), "%s has the same factory paint as %s" % [id, seen.get(key, "")])
+		seen[key] = id
 	await frames(1)

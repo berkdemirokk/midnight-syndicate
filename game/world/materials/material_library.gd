@@ -11,7 +11,10 @@ const MATERIAL_JSON: Array[String] = [
 	"res://assets/world/kits/buildings/materials.json",
 	"res://assets/world/kits/props/materials.json",
 	"res://assets/world/kits/istanbul/materials.json",
+	"res://assets/world/yildirim/kit/materials.json",
+	"res://assets/world/yildirim/details/materials.json",
 	"res://assets/world/istanbul_bogaz/road/materials.json",
+	"res://assets/world/kits/barcelona/materials.json",  ## city pack kit (cities/barcelona)
 ]
 const CC0_ROOT: String = "res://assets/textures/cc0/"
 const BUILDING_TEX: String = "res://assets/world/kits/buildings/textures/"
@@ -46,6 +49,11 @@ const CC0_OVERRIDES: Dictionary = {
 	"M_Plaster_Sky": ["plastered_wall_02", 2.2],
 	"M_Plaster_Sage": ["plastered_wall_02", 2.2],
 	"M_Plaster_Cream": ["plastered_wall_02", 2.2],
+	# Barcelona kit: lime plaster like the Istanbul plasters (the kit JSON points at the beige wall set, which made
+	# the whitewashed coast houses read tan).
+	"M_Plaster_White": ["plastered_wall_02", 2.2],
+	"M_Plaster_Sand": ["plastered_wall_02", 2.2],
+	"M_Plaster_Blush": ["plastered_wall_02", 2.2],
 }
 ## Container terminal (wharf_port.gd): painted and corrugated steel instead of flat colour, projected in world metres.
 const PORT_OVERRIDES: Dictionary = {
@@ -69,7 +77,15 @@ static var _debug: StandardMaterial3D
 
 
 ## True when the name has a recipe in one of the materials.json files.
+const APT_LIFT: float = 1.7  ## Yildirim apartman renders (Poly Haven stucco sets, mean albedo 0.55 to 0.68) read brown in the lit street without a lift
+## M_Ground with its CC0 concrete scan (mean sRGB 75): the recipe's flat #2B2F36 times the scan left an albedo near 0.0015,
+## so lots between the blocks rendered pure black in shade by day and everywhere at night (Taksim, Nisantasi). The scan
+## carries the colour; the tint only cools it a little.
+const GROUND_TINT: Color = Color(0.80, 0.82, 0.86)
 const WOOD_LIFT: float = 2.6  ## dark timber photo set times a dark tint rendered the wooden houses black
+## Kerb: this share of the tuned kerb lift (1.8), so the stripe along the road reads as concrete, not white paint.
+## This is the night value (the kerb catches lamp light); TimeOfDay.KERB_TONE lowers it by day and at sunset.
+const KERB_TONE: float = 0.7
 ## Materials of the road GLB: its vertex colours carry asphalt shader data (wear, lanes), so they must not be read as AO.
 const ROAD_VERTEX_DATA: PackedStringArray = ["M_Asphalt", "M_Cobble", "M_Concrete_Wall", "M_Curb", "M_Grate", "M_Ground", "M_Manhole", "M_Paving", "M_Rail", "M_RoadPaint", "M_Stone_Plinth", "M_Water"]
 
@@ -239,7 +255,22 @@ static func _build(mat_name: String) -> Material:
 		w.set_shader_parameter("glass_reflect", tuning.pane_night_reflect)
 		return w
 	if mat_name == "M_ShopInterior":
-		return _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+		var shop: ShaderMaterial = _emissive_atlas(mat_name, BUILDING_TEX + "shop_interior_basecolor.png", BUILDING_TEX + "shop_interior_emissive.png", tuning.shop_energy_scale)
+		# The whole shop is lit, not only the brightest goods: at the window threshold the back wall stayed black and
+		# the shelf items glowed alone as loose magenta / green blocks (Yildirim night, GPU run 20261203_191912).
+		# The blurred goods only shade how brightly each part of the shop is lit (a low, wide threshold: no loose blocks,
+		# and at 0 every bay burnt to one cream slab); the room behind the glass (interior mapping, one room per shop
+		# bay, ceiling lamp) gives the depth a lit shop has at night.
+		shop.set_shader_parameter("glow_threshold", 0.05)
+		shop.set_shader_parameter("glow_softness", 0.4)
+		shop.set_shader_parameter("glow_energy", float(shop.get_shader_parameter("glow_energy")) * 0.75)
+		# blur 4 / strength 1 turned every shop window into one amber slab (fx/visual review): a light blur keeps the
+		# shelves legible, half strength keeps the room depth over them. TimeOfDay drops the room by day.
+		shop.set_shader_parameter("emissive_blur", 1.5)
+		shop.set_shader_parameter("interior_strength", 0.55)
+		shop.set_shader_parameter("room_size_m", Vector2(4.0, 3.2))
+		shop.set_shader_parameter("room_depth_m", 4.5)
+		return shop
 	if mat_name == "M_ShopGlass":
 		return _glass(mat_name, r)
 	if mat_name == "M_Skyline":
@@ -297,6 +328,8 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.wall_albedo_scale)  # facade walls: the building kit uses these
 	if mat_name.begins_with("M_Wood"):
 		m.albedo_color = _scale_rgb(m.albedo_color, WOOD_LIFT)
+	if mat_name == "M_Ground" and not tex.is_empty():
+		m.albedo_color = GROUND_TINT
 	if not tex.is_empty() and not kit_tex:
 		# Walls and ground have no UVs in metres, so project them in world space.
 		m.uv1_triplanar = true
@@ -323,10 +356,11 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.metallic = tuning.rooftop_metal_metallic
 	if mat_name == "M_Rail":
 		# Tram and parapet rails: worn steel. The kit value (0.49, 0.51, 0.56 at metallic 0.8) mirrored the blue sky and drew saturated blue strips.
-		m.albedo_color = Color(0.30, 0.29, 0.28)
-		m.metallic = 0.3
-		m.roughness = 0.52
-		m.metallic_specular = 0.4
+		# Brighter worn steel (q85): at 0.30 the tram heads read as flat dark-blue strips in the Galata chase view.
+		m.albedo_color = Color(0.50, 0.49, 0.47)
+		m.metallic = 0.45
+		m.roughness = 0.42
+		m.metallic_specular = 0.45
 	if mat_name == "M_SignBox":
 		m.albedo_color = Color(0.38, 0.40, 0.46)  # 0.3 grey lit by dusk ambient only rendered pure black: blade signs read as holes in the street (CITY_TOD_AUDIT.md)
 		m.emission_enabled = true  # faint self light (TimeOfDay scales it with the neon): the unprinted side of a blade stays dark metal at dusk, not black, and not a pale slab by day
@@ -336,6 +370,22 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
 		m.metallic_specular = 0.3
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if mat_name == "M_Manhole" or mat_name == "M_Grate":
+		# Cast iron, not a mirror: the untextured slate-blue discs (metallic 0.3/0.6) took the sun and sky and read as
+		# pale beige, grey and blue blobs on the lane next to the car (ray pick, Taksim day, GPU run 20261204_032442).
+		# Dark worn iron with the asphalt grain sits in the road like a real cover, day and night, High and Low.
+		m.albedo_color = Color(0.075, 0.072, 0.07) if mat_name == "M_Manhole" else Color(0.05, 0.05, 0.052)
+		m.metallic = 0.0
+		m.roughness = 0.7
+		m.metallic_specular = 0.3
+		var iron_set: Dictionary = _cc0_set(ASPHALT_SET)
+		m.normal_enabled = true
+		m.normal_texture = _tex(iron_set["normal"])
+		m.normal_scale = 0.6
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = true
+		var ki: float = 1.0 / maxf(tuning.asphalt_tile_m, 0.5)
+		m.uv1_scale = Vector3(ki, ki, ki)
 	if mat_name == "M_Curb":
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.kerb_albedo_scale)
 	if mat_name == "M_Paving":
@@ -389,7 +439,8 @@ static func _facade(mat_name: String, r: Dictionary, tex: Dictionary) -> ShaderM
 	var wet: float = tuning.wetness
 	var c: Color = r["colour"]
 	var scaled: bool = mat_name.begins_with("M_Brick") or mat_name.begins_with("M_Concrete") or mat_name == "M_Facade_Tile"
-	var tint: Vector3 = Vector3(c.r, c.g, c.b) * (1.0 - 0.3 * wet) * (tuning.wall_albedo_scale if scaled else (WOOD_LIFT if mat_name.begins_with("M_Wood") else 1.0))
+	var lift: float = tuning.wall_albedo_scale if scaled else (WOOD_LIFT if mat_name.begins_with("M_Wood") else (APT_LIFT if mat_name.begins_with("M_Plaster_Apt_") else 1.0))
+	var tint: Vector3 = Vector3(c.r, c.g, c.b) * (1.0 - 0.3 * wet) * lift
 	sm.set_shader_parameter("albedo_tex", _tex(tex["basecolor"]))
 	sm.set_shader_parameter("normal_tex", _tex(tex["normal"]))
 	sm.set_shader_parameter("roughness_tex", _tex(tex["roughness"]))
@@ -412,6 +463,9 @@ static func _facade(mat_name: String, r: Dictionary, tex: Dictionary) -> ShaderM
 	sm.set_shader_parameter("grime", tuning.facade_grime)
 	if ROAD_VERTEX_DATA.has(mat_name):
 		sm.set_shader_parameter("ao_strength", 0.0)  # the road mesh keeps shader data in its vertex colours, not AO
+	if mat_name.begins_with("M_Plaster_Apt_") and Settings.get_preset_id() == "low":
+		sm.set_shader_parameter("normal_strength", 0.35)  # no MSAA on Low: the stucco normal map sparkled white along the edges
+		sm.set_shader_parameter("roughness_base", maxf(float(sm.get_shader_parameter("roughness_base")), 0.9))
 	return sm
 
 
@@ -432,18 +486,48 @@ static func _scale_rgb(c: Color, s: float) -> Color:
 	return Color(c.r * s, c.g * s, c.b * s, c.a)
 
 
-## Binds the road's baked contact AO (UV2 atlas PNG) to every wet asphalt surface under root. Called per track, after apply().
-static func bind_road_ao(root: Node, ao_path: String) -> int:
+## Binds the road's baked contact AO to every wet asphalt surface under root. Called per track, after apply().
+## ao_path is the legacy UV2 atlas PNG (<road>_ao.png). A world-space map (<road>_ao_world.png + .json, written by
+## assets_src/pipeline/bake_road_ao_world.py) next to it wins: the shader samples it from the world position.
+static func bind_road_ao(root: Node, ao_path: String, world_base: String = "") -> int:
 	var bound: int = 0
-	# M_Asphalt is one shared material: a road without a PNG clears the previous track's atlas (white = no AO).
-	var ao: Texture2D = _tex(ao_path) if ResourceLoader.exists(ao_path) else null
+	# M_Asphalt is one shared material: a road without a map clears the previous track's (white = no AO).
+	var ao: Texture2D = null
+	var rect: Vector4 = road_ao_world_rect(world_base, root)
+	if rect.z > 0.0:
+		ao = _tex(world_base + ".png")
+	elif ResourceLoader.exists(ao_path):
+		ao = _tex(ao_path)
+	if ao == null:
+		rect = Vector4.ZERO
 	for mi: MeshInstance3D in _meshes(root):
 		for s: int in mi.get_surface_override_material_count():
 			var m: ShaderMaterial = mi.get_surface_override_material(s) as ShaderMaterial
 			if m != null and m.resource_name == "M_Asphalt":
 				m.set_shader_parameter("ao_tex", ao)
+				m.set_shader_parameter("ao_world_rect", rect)
 				bound += 1 if ao != null else 0
 	return bound
+
+
+## (x0, z0, 1/size_x, 1/size_z) of a world-space road AO map in the world, or zero when there is none. The JSON rect is
+## in the road GLB's space; root's transform (translation and yaw only for roads) moves it into the world.
+static func road_ao_world_rect(world_base: String, root: Node = null) -> Vector4:
+	if world_base.is_empty() or not ResourceLoader.exists(world_base + ".png") or not FileAccess.file_exists(world_base + ".json"):
+		return Vector4.ZERO
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(world_base + ".json"))
+	if not (meta is Dictionary) or float((meta as Dictionary).get("size_x", 0.0)) <= 0.0 or float((meta as Dictionary).get("size_z", 0.0)) <= 0.0:
+		push_warning("MaterialLibrary: bad road AO rect in %s.json" % world_base)
+		return Vector4.ZERO
+	var d: Dictionary = meta
+	var origin := Vector3(float(d["x0"]), 0.0, float(d["z0"]))
+	var r := root as Node3D
+	if r != null:
+		if not r.transform.basis.is_equal_approx(Basis.IDENTITY):
+			push_warning("MaterialLibrary: road AO map needs an unrotated road root, using the legacy atlas")
+			return Vector4.ZERO
+		origin += r.transform.origin
+	return Vector4(origin.x, origin.z, 1.0 / float(d["size_x"]), 1.0 / float(d["size_z"]))
 
 
 static func _asphalt() -> ShaderMaterial:
@@ -472,8 +556,7 @@ static func _paving(mat_name: String, r: Dictionary) -> ShaderMaterial:
 	if not kerb:  # recipe #5D6168 read blue-grey in day frames (round 2 review): same lightness, neutral warm stone
 		var l: float = c.get_luminance()
 		c = Color(l * 1.03, l, l * 0.95)
-	# Kerb: 0.7 of the tuned kerb lift, so the stripe along the road reads as concrete, not white paint.
-	var s: float = tuning.kerb_albedo_scale * 0.7 if kerb else tuning.sidewalk_albedo_scale
+	var s: float = tuning.kerb_albedo_scale * KERB_TONE if kerb else tuning.sidewalk_albedo_scale
 	sm.set_shader_parameter("base_colour", Color(c.r * s, c.g * s, c.b * s, 1.0))
 	sm.set_shader_parameter("stone_m", 1.0 if kerb else 0.4)
 	sm.set_shader_parameter("joints", 0.0 if kerb else 1.0)

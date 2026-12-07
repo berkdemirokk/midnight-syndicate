@@ -16,6 +16,7 @@ uniform float night_light = 1.6;
 uniform vec3 ceiling_lamp : source_color = vec3(1.0, 0.82, 0.6);
 uniform float glass_roughness = 0.08;
 uniform float engine_specular = 0.06;
+uniform float room_gain = 1.0;  // night: walls, floor and ceiling of the room glow this much brighter (Bogaz shops read as lit rooms from a grazing angle)
 uniform float closed_share = 0.2;  // shops with the shutter down after dark
 uniform float cool_share = 0.25;  // shops with cool white LED light
 uniform vec3 shutter_colour : source_color = vec3(0.16, 0.16, 0.17);
@@ -71,6 +72,9 @@ void fragment() {
 	} else {
 		col = avg * 0.8 * mix(1.0, 0.65, depth01);  // side walls get darker toward the back
 	}
+	if (th != tz) {
+		col *= mix(1.0, room_gain, night);
+	}
 	col *= mix(1.0, 0.7, depth01 * (1.0 - night));
 	// Every shop is its own business after dark: a hash of the window's left edge (constant over one window) picks
 	// closed (roller shutter down, a dim security light), cool white LED, or warm light at its own brightness.
@@ -83,7 +87,8 @@ void fragment() {
 		col = mix(col, shutter, lit_dusk);
 	} else if (sh < closed_share + cool_share) {
 		float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-		col = mix(col, vec3(l) * vec3(0.82, 0.92, 1.08) * 1.15, lit_dusk);
+		// half the picture's own colour, no extra gain: the full grey at x1.15 burnt to flat white panes (Bogaz night, GPU run 20261203_191912)
+		col = mix(col, mix(col, vec3(l) * vec3(0.82, 0.92, 1.08), 0.5) * 0.8, lit_dusk);
 	} else {
 		col *= mix(1.0, mix(0.6, 1.25, fract(sh * 9.7)), lit_dusk);
 	}

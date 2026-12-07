@@ -103,8 +103,13 @@ func test_collection_strip_and_tabs() -> void:
 	var g: Variant = _spawn_garage()
 	await frames(2)
 	var hud: GarageHud = g.get_hud()
-	var ids: Array[String] = CarCatalog.available_ids()
-	check(hud.get_strip_ids() == ids, "the strip lists CarCatalog.available_ids() in order")
+	var ids: Array[String] = CarCatalog.garage_ids()
+	check(hud.get_strip_ids() == ids, "the strip lists CarCatalog.garage_ids() in order")
+	check(ids.size() == CarCatalog.available_ids().size(), "the strip leaves a car out")
+	var first_classic: int = ids.find(ids.filter(func(i: String) -> bool: return CarCatalog.is_heritage(i)).front()) if ids.any(func(i: String) -> bool: return CarCatalog.is_heritage(i)) else ids.size()
+	for i: int in ids.size():  # the heritage cars sit together after every street car, behind the CLASSICS card
+		check(CarCatalog.is_heritage(ids[i]) == (i >= first_classic), "%s is out of its section" % ids[i])
+	check((first_classic == ids.size()) == (hud.find_child("ClassicsDivider", true, false) == null), "CLASSICS card missing or stray")
 	var target: String = ids[ids.size() - 1]
 	hud.get_strip_button(target).pressed.emit()
 	check(g.car_id == target, "a card jumps to its car, got %s" % g.car_id)

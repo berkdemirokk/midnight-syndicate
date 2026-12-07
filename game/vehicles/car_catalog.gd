@@ -78,6 +78,20 @@ static func available_ids() -> Array[String]:
 	return out
 
 
+
+## True for the 1930s heritage cars (Nightforge): the garage shows them in their own CLASSICS section after the street cars.
+static func is_heritage(id: String) -> bool:
+	return CarBrands.brand(id).get("segment", "") == "heritage"
+
+
+## Garage collection order: available cars in catalog order, the heritage cars last (their own section).
+static func garage_ids() -> Array[String]:
+	var street: Array[String] = []
+	var classics: Array[String] = []
+	for id: String in available_ids():
+		(classics if is_heritage(id) else street).append(id)
+	return street + classics
+
 static func price(id: String) -> int:
 	return int(info(id).get("price", 0))
 
@@ -120,7 +134,8 @@ static func race_car_id() -> String:
 
 
 ## n rival models, deterministic for a seed: [{id, scene, spec}]. cls is a comma list of classes ("" = all available).
-## exclude_id (the player's car) leaves the pool while three or more models remain, so a grid never repeats the player.
+## exclude_id (the player's car) leaves the pool while two or more other models remain, so a grid does not repeat the player's hull.
+## Heritage (vintage) cars only race when cls names their class: a street grid never falls back onto them.
 ## The caller (race_scene._spawn_cars) builds rival i from entry i instead of config.car_scene / car_spec_path.
 static func rival_models(count: int, seed_value: int, cls: String = "", exclude_id: String = "") -> Array[Dictionary]:
 	var pool: Array[String] = _rival_pool(cls)
@@ -128,7 +143,7 @@ static func rival_models(count: int, seed_value: int, cls: String = "", exclude_
 	for id: String in pool:
 		if id != exclude_id:
 			others.append(id)
-	if others.size() >= 3:
+	if others.size() >= 2:
 		pool = others
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -149,7 +164,7 @@ static func _rival_pool(cls: String) -> Array[String]:
 			pool.append(id)
 	if pool.is_empty():
 		for id: String in available_ids():
-			if _in_class(id, cls):
+			if _in_class(id, cls) and (not cls.is_empty() or not is_heritage(id)):
 				pool.append(id)
 	if pool.is_empty():
 		pool.append(STARTER)
@@ -160,10 +175,13 @@ static func _in_class(id: String, cls: String) -> bool:
 	return cls.is_empty() or class_id(id) in cls.split(",")
 
 
-## Available ids flagged "rival", or every available id while fewer than two are flagged and available.
+## Available ids flagged "rival", or every available non-heritage id while fewer than two are flagged and available.
 static func _rival_ids() -> Array[String]:
 	var flagged: Array[String] = []
+	var modern: Array[String] = []
 	for id: String in available_ids():
 		if bool(info(id).get("rival", false)):
 			flagged.append(id)
-	return flagged if flagged.size() >= 2 else available_ids()
+		if not is_heritage(id):
+			modern.append(id)
+	return flagged if flagged.size() >= 2 else modern

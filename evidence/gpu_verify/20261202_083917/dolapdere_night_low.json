@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "dolapdere_night_low",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 209,
+    "draw_calls_min": 203,
+    "driver": "vulkan",
+    "fps": 210.538,
+    "frame_ms_avg": 4.75,
+    "frame_ms_p95": 6.854,
+    "frame_ms_p99": 14.811,
+    "frames": 60,
+    "objects": 20045,
+    "os": "Windows",
+    "primitives": 146684,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 605.463,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/fq-city-before/evidence/screens/tod_tracks/dolapdere_night_low.png",
+  "preset": "low",
+  "scenario": "tod_tracks"
+}

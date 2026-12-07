@@ -6,12 +6,13 @@ extends RefCounted
 const DICT: Dictionary = {
 	"garage.class_hatch": {"tr": "SICAK HATCH", "en": "HOT HATCH"},
 	"garage.class_classic": {"tr": "KLASİK TUNING", "en": "CLASSIC TUNER"},
+	"garage.class_heritage": {"tr": "1930'LARIN KLASİĞİ", "en": "1930s CLASSIC"},
 	"garage.class_muscle": {"tr": "MUSCLE", "en": "MUSCLE"},
 	"garage.class_gt": {"tr": "GT", "en": "GT"},
 	"garage.class_sport": {"tr": "SPOR", "en": "SPORTS CAR"},
 	"garage.class_super": {"tr": "SÜPER SPOR", "en": "SUPERCAR"},
 	"garage.class_hyper": {"tr": "HİPER SPOR", "en": "HYPERCAR"},
-	"garage.car_buy": {"tr": "SATIN AL  $%d", "en": "BUY  $%d"},
+	"garage.car_buy": {"tr": "SATIN AL  %s", "en": "BUY  %s"},  ## %s is RaceHUD.money(price): the currency mark and grouping follow the language
 	"garage.car_select": {"tr": "SEÇ", "en": "SELECT"},
 	"garage.car_selected": {"tr": "SEÇİLİ", "en": "SELECTED"},
 	"garage.car_rep": {"tr": "KİLİTLİ · %d İTİBAR", "en": "LOCKED · %d REP"},

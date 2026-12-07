@@ -3,7 +3,8 @@ extends Node3D
 ## The Asian shore of the Bogaz track as real layered geometry instead of one picture: a terraced hillside (three ridges
 ## stepping back, haze-tinted by distance), a waterfront row of pastel wooden yali on stone plinths at the water line,
 ## a few thousand tile-roofed houses terraced up the slopes in clumps (villages between wooded gaps), cypress and pine
-## masses, and mosques with domes and minarets on the crests. Everything is a MultiMesh or one mesh: about 8 draw calls.
+## masses, and mosques with domes and minarets on the crests. Everything is a MultiMesh or one mesh: about 8 draw calls in view (12 nodes:
+## the five heavy layers are cut in two at SPLIT_Z so the half behind the camera is culled).
 ## The FarScenery photo band stays behind it as the far skyline. Seeded, so the view is always the same. Scenery only.
 ## Time of day is read from the RaceScene above (config.time_of_day); without one it is day.
 
@@ -13,6 +14,10 @@ const X1: float = 1188.0  ## back edge, in front of the FarScenery photo band at
 const Z_HALF: float = 1000.0
 const TOP_M: float = 238.0  ## above the photo band's 225 m, so no flat picture shows over the crest
 const SEED: int = 20261130
+## The heavy layers are cut in two at this z, each half with its own box, so the camera culls the half behind it: at the
+## Bogaz start (grid z -245..-285, driving +z) the back half is out of view (Low launch 243k over the 230k budget, fx/bogaz-low).
+const SPLIT_Z: float = -200.0
+const SPLIT_PAD_M: float = 60.0  ## a house, roof or crown reaches at most ~25 m from its origin
 ## Albedo scale per hour: the day sun and sky lift an albedo about 2.7 times (terrain and roofs at their painted value blew out to white
 ## in the round 2 capture), dusk and night light it far less, so those keep the full value.
 const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 0.8, "night": 1.0}
@@ -38,6 +43,8 @@ var _noise := FastNoiseLite.new()
 var _clump := FastNoiseLite.new()
 var _tod: String = "day"
 var _low: bool = false
+@export var preset_override: String = ""  ## tests: "low" or "high" instead of the Settings preset
+const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: PlanarReflection.excluded_layers (as BogazWaterfront)
 var _haze: Color = HAZE_BY_TOD["day"]
 var _albedo_k: float = 0.5
 var _tree_k: float = 1.0
@@ -52,7 +59,7 @@ func _ready() -> void:
 	_fog_off = _tod != "night"
 	_tree_k = float(TREE_K_BY_TOD.get(_tod, 1.0))
 	_tree_haze = _haze * (0.3 if _tod == "sunset" else 0.6)
-	_low = Settings.get_preset_id() == "low"
+	_low = (preset_override if preset_override != "" else Settings.get_preset_id()) == "low"
 	_noise.seed = SEED
 	_noise.frequency = 0.01
 	_clump.seed = SEED + 1
@@ -64,6 +71,10 @@ func _ready() -> void:
 	_build_houses(rng, spots)
 	_build_trees(rng, spots)
 	_build_mosques(spots)
+	# 650 m and more from the road: far past the wet-road mirror's 60 m clip, yet the mirror camera drew all of it
+	# (93k primitives on High, draw_breakdown 2026-12-02). The props layer is the one the mirror leaves out.
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).layers = ((n as GeometryInstance3D).layers & ~1) | MIRROR_SKIP_BIT
 
 
 func _find_tod() -> String:
@@ -136,12 +147,47 @@ func _build_terrain() -> void:
 	mat.roughness = 1.0
 	mat.disable_fog = _fog_off  # own aerial perspective in the vertex colours
 	mat.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
-	var mi := MeshInstance3D.new()
-	mi.name = "FarHills"
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	var halves: Array[ArrayMesh] = _split_by_z(st.commit_to_arrays())
+	for k: int in 2:
+		var mi := MeshInstance3D.new()
+		mi.name = "FarHills" if k == 1 else "FarHillsBack"
+		mi.mesh = halves[k]
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+## Terrain arrays (normals already smooth across the cut) as two meshes: [0] triangles behind SPLIT_Z, [1] the rest.
+func _split_by_z(arrs: Array) -> Array[ArrayMesh]:
+	var verts: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arrs[Mesh.ARRAY_NORMAL]
+	var cols: PackedColorArray = arrs[Mesh.ARRAY_COLOR]
+	var idx: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		for i: int in verts.size():
+			idx.append(i)
+	var out: Array[ArrayMesh] = []
+	for k: int in 2:
+		var v := PackedVector3Array()
+		var n := PackedVector3Array()
+		var c := PackedColorArray()
+		for t: int in range(0, idx.size(), 3):
+			var back: bool = (verts[idx[t]].z + verts[idx[t + 1]].z + verts[idx[t + 2]].z) / 3.0 < SPLIT_Z
+			if back != (k == 0):
+				continue
+			for j: int in 3:
+				v.append(verts[idx[t + j]])
+				n.append(norms[idx[t + j]])
+				c.append(cols[idx[t + j]])
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = n
+		a[Mesh.ARRAY_COLOR] = c
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.append(m)
+	return out
 
 
 func _mosque_spots() -> Array[Transform3D]:
@@ -149,8 +195,10 @@ func _mosque_spots() -> Array[Transform3D]:
 	for m: Array in MOSQUES:
 		var x: float = lerpf(X0, X1, float(m[1]))
 		var z: float = float(m[0])
-		var yaw: float = PI * 0.5 + 0.2 * sin(z)  # hall axis faces the water (toward -X)
-		out.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * 1.35), Vector3(x, height_at(x, z) - 1.0, z)))
+		var yaw: float = PI * 0.5 + 0.2 * sin(z) + 0.25 * sin(z * 0.37)  # hall axis faces the water (toward -X)
+		# a different size and turn per crest: six identical silhouettes read as a repeated landmark
+		var sc: float = 1.12 + 0.5 * (0.5 + 0.5 * sin(z * 0.11 + 1.7))
+		out.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), Vector3(x, height_at(x, z) - 1.0, z)))
 	return out
 
 
@@ -198,9 +246,9 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 				_add_house(walls, roofs, flats, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.7 + 0.2 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
 			zc += step_z
 		x_cur += step_x
-	_commit_boxes("FarHouses", _box_mesh(), walls, true)
-	_commit_boxes("FarRoofs", _gable_mesh(), roofs, false)
-	_commit_boxes("FarFlatRoofs", _box_mesh(), flats, false)
+	_commit_boxes("FarHouses", _box_mesh(true), walls, true, true)  # walls are sunk 2 m+ into the hill: no bottom face
+	_commit_boxes("FarRoofs", _gable_mesh(), roofs, false, true)
+	_commit_boxes("FarFlatRoofs", _box_mesh(), flats, false, true)
 	stats["houses"] = walls.size()
 
 
@@ -232,7 +280,18 @@ func _add_house(walls: Array, roofs: Array, flats: Array, rng: RandomNumberGener
 		walls.append([Transform3D(basis.scaled(Vector3(d + 1.0, 1.4 + sink, w + 1.0)), origin), Color(0.26, 0.24, 0.2).lerp(_haze * 0.8, hz), Color(sink, 0.0, 0.0, 0.0)])
 
 
-func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: bool) -> void:
+## split: two MultiMeshes, the back one (origins behind SPLIT_Z) named node_name + "Back", each with its own box.
+func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: bool, split: bool = false) -> void:
+	if not split:
+		_commit_part(node_name, mesh, items, wall_shader, -Z_HALF - 50.0, Z_HALF + 50.0)
+		return
+	var back: Array = items.filter(func(it: Array) -> bool: return (it[0] as Transform3D).origin.z < SPLIT_Z)
+	var front: Array = items.filter(func(it: Array) -> bool: return (it[0] as Transform3D).origin.z >= SPLIT_Z)
+	_commit_part(node_name, mesh, front, wall_shader, SPLIT_Z - SPLIT_PAD_M, Z_HALF + 50.0)
+	_commit_part(node_name + "Back", mesh, back, wall_shader, -Z_HALF - 50.0, SPLIT_Z + SPLIT_PAD_M)
+
+
+func _commit_part(node_name: String, mesh: Mesh, items: Array, wall_shader: bool, z0: float, z1: float) -> void:
 	if items.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -250,7 +309,7 @@ func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: boo
 	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.custom_aabb = AABB(Vector3(X0 - 50.0, -10.0, -Z_HALF - 50.0), Vector3(X1 - X0 + 100.0, 260.0, 2.0 * Z_HALF + 100.0))
+	mmi.custom_aabb = AABB(Vector3(X0 - 50.0, -10.0, z0), Vector3(X1 - X0 + 100.0, 260.0, z1 - z0))
 	if wall_shader:
 		var sm := ShaderMaterial.new()
 		sm.shader = SHADER
@@ -271,7 +330,7 @@ func _commit_boxes(node_name: String, mesh: Mesh, items: Array, wall_shader: boo
 	add_child(mmi)
 
 
-func _box_mesh() -> Mesh:
+func _box_mesh(no_bottom: bool = false) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Color.WHITE
@@ -280,6 +339,8 @@ func _box_mesh() -> Mesh:
 		v.append(Vector3(-0.5 if (k & 1) == 0 else 0.5, 0.0 if (k & 2) == 0 else 1.0, -0.5 if (k & 4) == 0 else 0.5))
 	# faces with outward winding (counter-clockwise seen from outside)
 	var faces: Array = [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]]
+	if no_bottom:
+		faces.remove_at(2)  # [0, 1, 5, 4] is the y = 0 face
 	for f: Array in faces:
 		for idx: int in [0, 2, 1, 0, 3, 2]:
 			st.set_smooth_group(-1)  # flat faces: smoothed corner normals shaded every house like a cylinder
@@ -328,14 +389,14 @@ func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void
 		else:  # pine / plane crown: a flattened green mass
 			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 9.0, s * 8.0, s * 9.0)), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 1.05 * g * _tree_k).lerp(_tree_haze, _haze_k(u)), Color()])
 	_commit_boxes("FarCypress", _cone_mesh(), cones, false)
-	_commit_boxes("FarCrowns", _blob_mesh(), blobs, false)
+	_commit_boxes("FarCrowns", _blob_mesh(), blobs, false, true)
 	stats["trees"] = cones.size() + blobs.size()
 
 
 func _cone_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg: int = 6
+	var seg: int = 6 if not _low else 4  # Low: a 4-sided spire (4 instead of 6 triangles) of a 12 m wide, 15 m tall cypress 650 m+ away
 	for i: int in seg:
 		var a0: float = TAU * float(i) / float(seg)
 		var a1: float = TAU * float(i + 1) / float(seg)
@@ -349,8 +410,8 @@ func _cone_mesh() -> Mesh:
 func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg: int = 7
-	var rings: int = 3
+	var seg: int = 5  # one dome for every preset: 5 sides is all a crown 650 m+ away shows
+	var rings: int = 2 if not _low else 1  # Low: a 5-triangle dome; High/Medium a 5-sided 15-triangle dome (35 before fx/perf: 1249 crowns, 43.7k -> 18.7k primitives at the Bogaz High start)
 	for r: int in rings:
 		var p0: float = PI * 0.5 * float(r) / float(rings)
 		var p1: float = PI * 0.5 * float(r + 1) / float(rings)
@@ -360,7 +421,8 @@ func _blob_mesh() -> Mesh:
 			var q: Array[Vector3] = [
 				Vector3(cos(a0) * cos(p0), sin(p0), sin(a0) * cos(p0)) * 0.5, Vector3(cos(a1) * cos(p0), sin(p0), sin(a1) * cos(p0)) * 0.5,
 				Vector3(cos(a1) * cos(p1), sin(p1), sin(a1) * cos(p1)) * 0.5, Vector3(cos(a0) * cos(p1), sin(p1), sin(a0) * cos(p1)) * 0.5]
-			for k: int in [0, 1, 2, 0, 2, 3]:
+			# the top ring closes at the pole: its second triangle has no area, so it is left out
+			for k: int in ([0, 1, 2] if r == rings - 1 else [0, 1, 2, 0, 2, 3]):
 				st.set_color(Color.WHITE)
 				st.add_vertex(q[k])
 	st.generate_normals()

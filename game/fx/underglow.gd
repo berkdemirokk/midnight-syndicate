@@ -5,18 +5,24 @@ extends Node3D
 ## Shown at night and sunset only: pass the race's TimeOfDay id to apply_time_of_day().
 
 const SHADER_PATH: String = "res://shaders/glow_pool.gdshader"
-const DEFAULT_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet: the saturated 0.62/0.18/0.95 washed the night road purple (round 2 review)
-const RADIUS_M: float = 2.7
+const DEFAULT_COLOR: Color = Color(0.62, 0.22, 0.95)  ## violet-magenta, the 5beffe7b car identity. The road wash came from the light (kept at 0.15), not the pool
+const SUNSET_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet of the final pass: the saturated pool washed the city sunset purple
+const RADIUS_M: float = 2.4  ## was 2.7: the night pool spread a purple sheet across the lane (Bogaz night 2026-12-07)
 const ROAD_Y_LOCAL: float = -0.44  ## the car origin is 0.47 m above the road (CAR_RESET_HEIGHT_M); the pool sits 3 cm above it
-const LIGHT_RANGE_M: float = 4.5
+const LIGHT_RANGE_M: float = 3.0  ## was 4.5: same purple lane wash; 3 m still lights the sills and the tarmac beside them
 const LIGHT_ENERGY: float = 0.15  ## was 1.2: A/B city sunset (final pass) showed the purple road wash is this light plus the pool
+## Night only: the 5beffe7b (2026-11-29) pool and light, the neon pool on the wet road (golden pairs 2026-12-03).
+## Sunset keeps the muted colour, pool 0.35 and light 0.15 of the final pass.
+const NIGHT_STRENGTH: float = 1.3
+const NIGHT_LIGHT: float = 1.2
+const SUNSET_STRENGTH: float = 0.35
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
 
 @export var color: Color = DEFAULT_COLOR:
 	set(v):
 		color = v
 		_apply_color()
-@export_range(0.0, 2.0, 0.01) var strength: float = 0.35:
+@export_range(0.0, 2.0, 0.01) var strength: float = 1.0:  ## 0.35 (0e4b854e) hid the pool; 1.0 is a tight pool under the sills, 5beffe7b had 1.3 plus a 1.2 light
 	set(v):
 		strength = v
 		if _mat != null:
@@ -61,6 +67,12 @@ func _ready() -> void:
 ## Night and sunset only. Other ids (day) hide the pool and the light.
 func apply_time_of_day(tod_id: String) -> void:
 	_tod_on = SHOW_TODS.has(tod_id)
+	var night: bool = tod_id == "night"
+	strength = NIGHT_STRENGTH if night else SUNSET_STRENGTH
+	if color == DEFAULT_COLOR or color == SUNSET_COLOR:  # the player's violet only; rivals keep their grid-slot colour
+		color = DEFAULT_COLOR if night else SUNSET_COLOR
+	if _light != null:
+		_light.light_energy = NIGHT_LIGHT if night else LIGHT_ENERGY
 	_apply_visibility()
 
 

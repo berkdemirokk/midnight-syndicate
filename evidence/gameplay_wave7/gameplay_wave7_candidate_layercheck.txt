@@ -1,0 +1,56 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FEEL noctra_sable_0_100_s = 3.833
+FEEL noctra_sable_90pct_top_s = 12.800
+FEEL noctra_sable_top_kmh = 286.171
+FEEL noctra_vela_0_100_s = 4.050
+FEEL noctra_vela_90pct_top_s = 11.333
+FEEL noctra_vela_top_kmh = 232.141
+FEEL kestrel_gtr_0_100_s = 3.400
+FEEL kestrel_gtr_90pct_top_s = 14.633
+FEEL kestrel_gtr_top_kmh = 312.128
+FEEL arden_bruiser_0_100_s = 4.300
+FEEL arden_bruiser_90pct_top_s = 11.317
+FEEL arden_bruiser_top_kmh = 268.179
+FEEL atmaca_stock_0_100_s = 8.533
+FEEL atmaca_stock_90pct_top_s = 12.817
+FEEL atmaca_stock_top_kmh = 140.063
+[PASS] test_handling_feel.gd::test_feel_launch_per_class {"arden_bruiser_0_100_s":4.3,"arden_bruiser_90pct_top_s":11.3166666666667,"arden_bruiser_top_kmh":268.178961181641,"atmaca_stock_0_100_s":8.53333333333333,"atmaca_stock_90pct_top_s":12.8166666666667,"atmaca_stock_top_kmh":140.062898254395,"kestrel_gtr_0_100_s":3.4,"kestrel_gtr_90pct_top_s":14.6333333333333,"kestrel_gtr_top_kmh":312.128256225586,"noctra_sable_0_100_s":3.83333333333333,"noctra_sable_90pct_top_s":12.8,"noctra_sable_top_kmh":286.170529174805,"noctra_vela_0_100_s":4.05,"noctra_vela_90pct_top_s":11.3333333333333,"noctra_vela_top_kmh":232.14111328125}
+FEEL noctra_sable_yaw_rise_60_s = 0.217
+FEEL noctra_sable_yaw_steady_60_rads = 0.651
+FEEL noctra_sable_yaw_rise_120_s = 0.117
+FEEL noctra_sable_yaw_steady_120_rads = 0.383
+FEEL noctra_sable_yaw_rise_180_s = 0.117
+FEEL noctra_sable_yaw_steady_180_rads = 0.340
+FEEL kestrel_gtr_yaw_rise_60_s = 0.250
+FEEL kestrel_gtr_yaw_steady_60_rads = 0.681
+FEEL kestrel_gtr_yaw_rise_120_s = 0.150
+FEEL kestrel_gtr_yaw_steady_120_rads = 0.424
+FEEL kestrel_gtr_yaw_rise_180_s = 0.133
+FEEL kestrel_gtr_yaw_steady_180_rads = 0.328
+FEEL atmaca_stock_yaw_rise_60_s = 0.233
+FEEL atmaca_stock_yaw_steady_60_rads = 0.619
+FEEL atmaca_stock_yaw_rise_120_s = 0.217
+FEEL atmaca_stock_yaw_steady_120_rads = 0.356
+FEEL atmaca_stock_yaw_rise_180_s = 0.250
+FEEL atmaca_stock_yaw_steady_180_rads = 0.309
+[PASS] test_handling_feel.gd::test_feel_yaw_response {"atmaca_stock_yaw_rise_120_s":0.216666666666667,"atmaca_stock_yaw_rise_180_s":0.25,"atmaca_stock_yaw_rise_60_s":0.233333333333333,"atmaca_stock_yaw_steady_120_rads":0.356091245015462,"atmaca_stock_yaw_steady_180_rads":0.308594093720118,"atmaca_stock_yaw_steady_60_rads":0.618732210000356,"kestrel_gtr_yaw_rise_120_s":0.15,"kestrel_gtr_yaw_rise_180_s":0.133333333333333,"kestrel_gtr_yaw_rise_60_s":0.25,"kestrel_gtr_yaw_steady_120_rads":0.424127078056335,"kestrel_gtr_yaw_steady_180_rads":0.328337655464808,"kestrel_gtr_yaw_steady_60_rads":0.681425809860229,"noctra_sable_yaw_rise_120_s":0.116666666666667,"noctra_sable_yaw_rise_180_s":0.116666666666667,"noctra_sable_yaw_rise_60_s":0.216666666666667,"noctra_sable_yaw_steady_120_rads":0.38293909629186,"noctra_sable_yaw_steady_180_rads":0.339824386437734,"noctra_sable_yaw_steady_60_rads":0.65099550485611}
+FEEL wall end x 1.60 z -75.35
+FEEL wall end x -0.00 z -23.98
+FEEL wall end x 1.58 z -75.55
+FEEL sable_glancing_wall_speed_kept_120 = 0.873
+FEEL sable_head_on_wall_speed_kept_120 = 0.055
+FEEL vela_glancing_wall_speed_kept_120 = 0.874
+[PASS] test_handling_feel.gd::test_feel_wall_hits {"sable_glancing_wall_speed_kept_120":0.872940106201172,"sable_head_on_wall_speed_kept_120":0.0551816097736359,"vela_glancing_wall_speed_kept_120":0.87373960647583}
+FEEL wall end x -0.42 z -76.01
+FEEL wall end x -1.01 z -67.72
+FEEL wall end x -3.39 z -127.60
+FEEL wall end x -0.62 z -113.34
+[PASS] test_handling_feel.gd::test_guard_glancing_speed_retention {"guard_120_kmh_15_deg_retained":0.885168800354004,"guard_120_kmh_30_deg_retained":0.787972985458374,"guard_200_kmh_15_deg_retained":0.905930105438232,"guard_200_kmh_30_deg_retained":0.800701614074707}
+FEEL sable_60_120_s_no_nitro = 2.350
+FEEL sable_60_120_s_nitro = 1.567
+FEEL sable_nitro_gain_60_120_s = 0.783
+[PASS] test_handling_feel.gd::test_feel_nitro_kick {"sable_60_120_s_nitro":1.56666666666667,"sable_60_120_s_no_nitro":2.35,"sable_nitro_gain_60_120_s":0.783333333333333}
+[PASS] test_handling_feel.gd::test_sable_analog_steering_preserves_direction_and_is_continuous {}
+[PASS] test_handling_feel.gd::test_combined_resistance_does_not_reverse_slow_motion {}
+== 7 tests, 0 failed ==

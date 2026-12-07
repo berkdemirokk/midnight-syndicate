@@ -25,6 +25,11 @@ const STATUS_DEFEND: String = "defend"  ## owned, and the crew wants it back: th
 ## keeps the district and restarts the count, any other finish loses it until the boss is beaten again. The conquest
 ## reward is paid only the first time (GameState "districts_paid"). Until the defence race is run, nothing is lost.
 const DEFENCE_AFTER_RACES: int = 12
+## Shared defence queue (balance patch B34, 2026-12-02, owner approval pending): at most one district is challenged at a
+## time, the one held longest, and after any defence race (won or lost) the next challenge waits this many finished
+## career races, whatever the number of districts owned. At most 1 race in DEFENCE_COOLDOWN_RACES + 1 is a defence
+## (about 11 %), instead of nine defences every twelve races with all nine districts owned. Profile "defence_clock".
+const DEFENCE_COOLDOWN_RACES: int = 8
 
 const DISTRICTS: Array[Dictionary] = [
 	{"id": 1, "rep": 250, "boss": "overpass_duel", "leader_car": "arden_havoc", "tune": 1, "cash": 3000, "car": "arden_havoc"},
@@ -33,6 +38,23 @@ const DISTRICTS: Array[Dictionary] = [
 	{"id": 4, "rep": 5500, "boss": "istanbul_championship", "leader_car": "bosfor_yildirim", "tune": 3, "cash": 15000},
 	{"id": 5, "rep": 4000, "boss": "galata_duel", "leader_car": "kestrel_strike", "tune": 2, "cash": 12000, "from": 3,
 		"qualifiers": ["galata_sprint", "galata_circuit", "galata_night"]},
+	# Yildirim (6): the starting region, street-class races open from the first launch. Its leader asks for 300 reputation
+	# (early, below Arden Bay's chapter 2), drives the street-class Ramjet at part level 1; reward 3 000 (economy band holds:
+	# test_economy). Drawn from Arden Bay on the map.
+	{"id": 6, "rep": 300, "boss": "yildirim_duel", "leader_car": "arden_ramjet", "tune": 1, "cash": 3000, "from": 1,
+		"qualifiers": ["yildirim_simit", "yildirim_isinma", "yildirim_cumba_sprint", "yildirim_dolmus"]},
+	# Dolapdere (7): the hill loop, opened by racing the Yildirim duel. Its leader asks for 1 500 reputation (the chapter 2
+	# level, design README), drives a level 2 Kestrel Marten; reward 9 000. Drawn from Yildirim.
+	{"id": 7, "rep": 1500, "boss": "dolapdere_duel", "leader_car": "kestrel_marten", "tune": 2, "cash": 9000, "from": 6,
+		"qualifiers": ["dolapdere_sprint", "dolapdere_hill_tt", "dolapdere_reverse", "dolapdere_circuit"]},
+	# Taksim (8): the ridge hub, opened by racing the Dolapdere duel. Leader asks for 2 500 reputation, drives a level 2
+	# Noctra Azure (gt); reward 10 000. Drawn from Dolapdere.
+	{"id": 8, "rep": 2500, "boss": "taksim_duel", "leader_car": "noctra_azure", "tune": 2, "cash": 10000, "from": 7,
+		"qualifiers": ["taksim_sprint", "taksim_time_attack", "taksim_circuit", "taksim_reverse"]},
+	# Nisantasi (9): the prestige district, opened by racing the Taksim duel. Leader asks for 4 500 reputation (design README),
+	# drives a level 2 Kestrel Apex; reward 14 000. Drawn from Taksim.
+	{"id": 9, "rep": 4500, "boss": "nisantasi_duel", "leader_car": "kestrel_apex", "tune": 2, "cash": 14000, "from": 8,
+		"qualifiers": ["nisantasi_time_attack", "nisantasi_sprint", "nisantasi_reverse", "nisantasi_elite"]},
 ]
 const MAIN_DISTRICTS: int = 4  ## the career chapters; the districts after them are side districts
 
@@ -138,9 +160,30 @@ static func races_held(id: int, p: Dictionary = {}) -> int:
 	return maxi(races - int((p["district_clock"] as Dictionary).get(str(id), races)), 0)
 
 
-## True when the rival crew has challenged an owned district back and the defence race is due.
+## True when the rival crew has challenged an owned district back and the defence race is due. Only the district
+## attacker() names can be: one defence at a time (DEFENCE_COOLDOWN_RACES).
 static func under_attack(id: int, p: Dictionary = {}) -> bool:
-	return races_held(id, p) >= DEFENCE_AFTER_RACES
+	return id > 0 and attacker(p) == id
+
+
+## The one owned district the rival crews challenge now, or 0: the district held longest among those held for
+## DEFENCE_AFTER_RACES or more (ties: the lower id), once DEFENCE_COOLDOWN_RACES finished career races passed since
+## the last defence race.
+static func attacker(p: Dictionary = {}) -> int:
+	if p.is_empty():
+		p = GameState.profile
+	var races: int = int((p["stats"] as Dictionary)["races"])
+	if races - int(p.get("defence_clock", 0)) < DEFENCE_COOLDOWN_RACES:
+		return 0
+	var best: int = 0
+	var best_held: int = DEFENCE_AFTER_RACES - 1
+	for d: Variant in p["owned_districts"]:
+		var id: int = int(d)
+		var held: int = races_held(id, p)
+		if held > best_held or (held == best_held and best > 0 and id < best):
+			best = id
+			best_held = held
+	return best
 
 
 static func status(id: int) -> String:

@@ -1,0 +1,33 @@
+{
+  "image_size": [
+    1920,
+    1080
+  ],
+  "luma_max": 0.969,
+  "luma_min": 0.0,
+  "name": "rims_tab",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 234,
+    "draw_calls_min": 234,
+    "driver": "vulkan",
+    "fps": 1.249,
+    "frame_ms_avg": 800.371,
+    "frame_ms_p95": 859.033,
+    "frame_ms_p99": 899.936,
+    "frames": 60,
+    "objects": 637,
+    "os": "Linux",
+    "primitives": 165849,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 472.097,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/garage/rims_tab.png",
+  "preset": "high",
+  "scenario": "garage"
+}

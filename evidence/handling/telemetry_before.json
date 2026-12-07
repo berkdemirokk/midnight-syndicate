@@ -1,0 +1,115 @@
+{
+ "car": "noctra_sable",
+ "launch": {
+  "t_0_100_s": 3.83333333333333,
+  "t_0_200_s": 8.6,
+  "upshift_times_s": [
+   3.38,
+   4.97,
+   6.83,
+   9.45
+  ],
+  "shift_gaps_s": [
+   1.59,
+   1.86,
+   2.62
+  ],
+  "launch_pitch_deg": 0.0
+ },
+ "braking": {
+  "from_100": {
+   "distance_m": 34.7,
+   "time_s": 2.37,
+   "nose_dive_deg": -0.39,
+   "yaw_max_rads": 0.0
+  },
+  "from_200": {
+   "distance_m": 126.0,
+   "time_s": 4.47,
+   "nose_dive_deg": -0.43,
+   "yaw_max_rads": 0.0
+  }
+ },
+ "steer_60": {
+  "yaw_t63_s": 0.2,
+  "yaw_steady_rads": 0.667,
+  "yaw_peak_over_steady": 1.07,
+  "lat_g": 1.19,
+  "roll_deg": 1.25,
+  "slip_max_deg": 0.9,
+  "release_settle_s": 0.6,
+  "release_overshoot": 1.06,
+  "speed_end_kmh": 68.6
+ },
+ "steer_120": {
+  "yaw_t63_s": 0.183,
+  "yaw_steady_rads": 0.407,
+  "yaw_peak_over_steady": 1.49,
+  "lat_g": 1.4,
+  "roll_deg": 1.54,
+  "slip_max_deg": 4.1,
+  "release_settle_s": 0.767,
+  "release_overshoot": 1.08,
+  "speed_end_kmh": 128.1
+ },
+ "steer_180": {
+  "yaw_t63_s": 0.2,
+  "yaw_steady_rads": 0.334,
+  "yaw_peak_over_steady": 1.75,
+  "lat_g": 1.7,
+  "roll_deg": 1.78,
+  "slip_max_deg": 5.4,
+  "release_settle_s": 0.633,
+  "release_overshoot": 1.03,
+  "speed_end_kmh": 185.4
+ },
+ "steer_120_touch": {
+  "yaw_t63_s": 0.183,
+  "yaw_steady_rads": 0.407,
+  "yaw_peak_over_steady": 1.49,
+  "lat_g": 1.4,
+  "roll_deg": 1.54,
+  "slip_max_deg": 4.1,
+  "release_settle_s": 0.767,
+  "release_overshoot": 1.08,
+  "speed_end_kmh": 128.1
+ },
+ "slalom_120": {
+  "yaw_lag_s": 0.65,
+  "yaw_amp_rads": 0.792,
+  "speed_end_kmh": 124.8
+ },
+ "lane_change_240": {
+  "lateral_move_m": 27.42,
+  "yaw_peak_rads": 0.421,
+  "settle_after_release_s": 0.63,
+  "slip_end_deg": 0.0
+ },
+ "drift_110": {
+  "follow_steer_1.0": {
+   "drift_started": true,
+   "peak_angle_deg": 38.3,
+   "held_angle_deg": 37.7,
+   "exit_to_5deg_s": 1.32,
+   "spun": false,
+   "speed_end_kmh": 140.4
+  },
+  "follow_steer_0.0": {
+   "drift_started": true,
+   "peak_angle_deg": 29.2,
+   "held_angle_deg": 23.6,
+   "exit_to_5deg_s": 0.27,
+   "spun": false,
+   "speed_end_kmh": 173.3
+  },
+  "follow_steer_-0.6": {
+   "drift_started": true,
+   "peak_angle_deg": 38.7,
+   "held_angle_deg": 38.0,
+   "exit_to_5deg_s": 1.35,
+   "spun": false,
+   "speed_end_kmh": 147.1
+  },
+  "player_angle_authority_deg": -0.3
+ }
+}

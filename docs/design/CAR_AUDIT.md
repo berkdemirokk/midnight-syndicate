@@ -212,3 +212,25 @@ sources with thin fenders, flat seats and few parts; the Gallatins were one body
 
 - Tenko R door patch (front door just behind the front arch): not the mesh normals. Toggle captures in the store framing (evidence/screens/garage_normals/garage_normals_p_*.jpg) kept the patch with the probe, key shadow, key, fill, flake normal map, clearcoat, metallic and roughness map each off; only the studio panorama pass off removed it. It was the dark back wall and doorway of the studio photo mirrored on the door. The garage now turns that panorama by 0.75 (`garage.gd` PANO_TURN, `turn` uniform in car_reflection.gdshader, default 0 so race and menu showroom are unchanged); yaw sweep over overview, front and rear 3/4: garage_normals_t*_*.jpg.
 - Tenko R livery stripes are back on every paint without a new surface: the stripe faces stay M_Paint and carry a 0.3 vertex shade (`paint_shade` in the vehicle config, read by prepare_vehicle.py); M_Paint multiplies its albedo by the vertex colour (car_materials.gd, M_Paint in VERTEX_COLOURED). Every other car's M_Paint vertex colour is white (checked on all 144 LOD files), so they look the same. Eight paints: garage_normals_paint_*.jpg (clear on red, blue, grey, green, orange, yellow; faint on white; not visible on near-black). Voile R still has plain M_Paint stripes (not rebuilt).
+
+## Livery stripes restored to the 2026-11-29 look (2026-12-03, fx/restore-cars)
+
+- Golden pairs (evidence/golden on fx/golden, 5beffe7b against 815b4b2f, RTX 5060 Ti desktop) showed the Tenko R hood
+  stripes as the strongest paint regression: at 5beffe7b they were the source's orange (cream-orange on candy red, orange
+  on blue and grey, catching the studio and street light); since 9b089b9c and 5af57c8a they are a 0.3 shade of the body
+  colour, a dark maroon band that barely reads on red and not at all on dark paints. Voile R lost its blue rally stripes
+  completely in 9b089b9c (plain M_Paint, shade 1).
+- Restored: `Paint_Track_Orange` (noctra_sable) and `Paint_Rally_Blue` (noctra_vela) map to M_Trim again, as at 5beffe7b:
+  their faces carry the source colour as the vertex colour on the shared M_Trim surface, so no new surface and no new
+  draw. `paint_shade` stays supported in prepare_vehicle.py; no config uses it now. The stripes keep their own colour on
+  every paint again (the reason 9b089b9c changed them: orange over a blue repaint); on an orange paint they fade into
+  the body, as at 5beffe7b.
+- Rebuilt with rebuild_vehicles.py (Tenko R LOD0-2, Voile R LOD0-1; Voile R LOD2 drops the stripes as before) and
+  make_lod3_all.py (Tenko R LOD3); manifest and licence sha refreshed. Triptychs (5beffe7b | 815b4b2f | this branch):
+  evidence/golden/restore_cars/.
+- Budget (RTX 5060 Ti desktop, same scenarios before = 815b4b2f golden runs, after = this branch): draw calls identical
+  in every shot (car_studio 20-100, garage High 218-238 / Low 177-188, tod_tracks High 261-402 within one draw);
+  primitives within 0.3 % (stripes moved between nodes, LOD0 93,846 -> 93,627 tris). Bogaz night High is 467k
+  primitives before and after (over the 450k budget before this change; fx/perf lane).
+- Kept as is after the comparison: the retopo body and garage light rig (the current flanks and doors are cleaner than
+  5beffe7b, whose door showed zigzag reflection seams and grey probe patches), the silver default rim (86bc70e3).

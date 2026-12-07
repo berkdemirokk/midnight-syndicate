@@ -76,10 +76,10 @@
   "wheel_fill_lod2": "M_Tire",
   "decimate": {
     "0": {
-      "wheel": 0.75,
+      "wheel": 1.0,
       "trim": 0.27,
       "interior": 0.25,
-      "glass": 0.5,
+      "glass": 0.35,
       "underbody": 0.5,
       "exhaust": 0.5
     },

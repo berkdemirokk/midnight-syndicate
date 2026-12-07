@@ -9,6 +9,9 @@ import sys
 
 import bpy
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+import glb_strip_icc  # noqa: E402  Godot 4.7.2 drops JPEGs that carry an ICC profile
+
 PROPS = {  # out name: (source id, LOD0 triangles, LOD1 triangles)
     "cafe_set": ("outdoor_table_chair_set_01", 3000, 700),
     "planter_box": ("planter_box_01", 1800, 400),
@@ -83,6 +86,7 @@ def build(root: str, name: str, src: str, lod0: int, lod1: int) -> None:
         path = os.path.join(out_dir, name + suffix + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
                                   export_apply=True, export_image_format="JPEG")
+        glb_strip_icc.process(path, check=False)
         w = max(xs) - min(xs)
         d = max(ys) - min(ys)
         print("PROP %s%s tris %d -> %d size %.2f x %.2f x %.2f m" % (name, suffix, base, tri_count(dup), w, d, max(zs) - z0))

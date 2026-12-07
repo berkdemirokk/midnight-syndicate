@@ -33,13 +33,40 @@ static func paint_names() -> PackedStringArray:
 	return PackedStringArray(["dark_grey", "navy", "maroon", "white", "silver", "black"])
 
 
+## True when the Low preset is active (Settings autoload; false when it is absent, e.g. a bare test run).
+static func _low_preset() -> bool:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null or not tree.root.has_node("Settings"):
+		return false
+	return str(tree.root.get_node("Settings").call("get_preset_id")) == "low"
+
+
+## Low only: the mesh LOD a parked-car slot really bakes.
+## slot 0 (to 14 m on Low) uses the LOD1 mesh: 2.5k instead of 7.0k triangles a car.
+## slot 1 (14-40 m) uses LOD2: 759 triangles, saving ~1.7k per car vs LOD1; at 14-40 m the
+## lower detail is within the Low preset's accepted profile.
+const LOW_LOD_SOURCE: Array[int] = [1, 2, 2]
+
+
 ## Returns {body: ArrayMesh, paint: ArrayMesh, aabb: AABB} with the model's own origin and orientation.
-static func bake(lod: int = 2) -> Dictionary:
-	var root: Node3D = (load(LOD_PATHS[clampi(lod, 0, LOD_PATHS.size() - 1)]) as PackedScene).instantiate() as Node3D
+## low: -1 reads the active preset, 0 forces High/Medium, 1 forces Low. On Low, slot 0 bakes the LOD1 mesh (parked cars
+## are drawn at LOD0 only within 14 m, and the 4 px race mesh LOD threshold already keeps LOD1 detail there) and the
+## opaque body surfaces of slots 1 and 2 are merged into one draw (tyre, trim, rim, rear light: vertex colour).
+static func bake(lod: int = 2, low: int = -1) -> Dictionary:
+	var is_low: bool = _low_preset() if low < 0 else low == 1
+	var slot: int = clampi(lod, 0, LOD_PATHS.size() - 1)
+	var src: int = LOW_LOD_SOURCE[slot] if is_low else slot
+	var merge: bool = is_low and slot >= 1
+	var root: Node3D = (load(LOD_PATHS[src]) as PackedScene).instantiate() as Node3D
 	var body := ArrayMesh.new()
 	var paint := ArrayMesh.new()
 	var box := AABB()
 	var first: bool = true
+	var m_verts := PackedVector3Array()
+	var m_norms := PackedVector3Array()
+	var m_cols := PackedColorArray()
+	var m_idx := PackedInt32Array()
+	var m_mat: BaseMaterial3D = null
 	for mi: MeshInstance3D in _mesh_instances(root):
 		var rel: Transform3D = _rel_xf(mi, root)
 		var mesh: Mesh = mi.mesh
@@ -55,12 +82,58 @@ static func bake(lod: int = 2) -> Dictionary:
 				box = AABB(v, Vector3.ZERO) if first else box.expand(v)
 				first = false
 			var is_paint: bool = nm == PAINT_NAME
+			if merge and not is_paint and arrs[Mesh.ARRAY_NORMAL] != null and _mergeable(mat, mesh.surface_get_primitive_type(s)):
+				var base: int = m_verts.size()
+				m_verts.append_array(verts)
+				m_norms.append_array(arrs[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+				var col: Color = (mat as BaseMaterial3D).albedo_color
+				var cols := PackedColorArray()
+				cols.resize(verts.size())
+				cols.fill(col)
+				m_cols.append_array(cols)
+				var idx: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] != null else _seq(verts.size())
+				for i: int in idx:
+					m_idx.append(base + i)
+				if m_mat == null or nm == "M_Tire":
+					m_mat = mat as BaseMaterial3D
+				continue
 			var target: ArrayMesh = paint if is_paint else body
 			target.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrs)
 			if not is_paint:
 				target.surface_set_material(target.get_surface_count() - 1, mat)
+	if not m_idx.is_empty():
+		var marr: Array = []
+		marr.resize(Mesh.ARRAY_MAX)
+		marr[Mesh.ARRAY_VERTEX] = m_verts
+		marr[Mesh.ARRAY_NORMAL] = m_norms
+		marr[Mesh.ARRAY_COLOR] = m_cols
+		marr[Mesh.ARRAY_INDEX] = m_idx
+		body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, marr)
+		var vm: BaseMaterial3D = m_mat.duplicate() as BaseMaterial3D
+		vm.resource_name = "M_ParkedMerged"
+		vm.albedo_color = Color.WHITE
+		vm.vertex_color_use_as_albedo = true
+		vm.vertex_color_is_srgb = true
+		body.surface_set_material(body.get_surface_count() - 1, vm)
 	root.free()
 	return {"body": body, "paint": paint, "aabb": box}
+
+
+## An opaque, untextured, un-emissive BaseMaterial3D can be folded into the vertex-coloured merged surface.
+static func _mergeable(mat: Material, prim: int) -> bool:
+	if not (mat is BaseMaterial3D) or prim != Mesh.PRIMITIVE_TRIANGLES:
+		return false
+	var b: BaseMaterial3D = mat as BaseMaterial3D
+	return b.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and b.albedo_texture == null \
+		and b.normal_texture == null and not b.emission_enabled and b.albedo_color.a >= 0.999
+
+
+static func _seq(n: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(n)
+	for i: int in n:
+		out[i] = i
+	return out
 
 
 static func _mesh_instances(n: Node) -> Array[MeshInstance3D]:
