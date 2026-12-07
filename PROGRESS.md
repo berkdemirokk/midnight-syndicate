@@ -8,6 +8,22 @@
 - Tests: test_taksim_crowd (new test_tram_beside_the_line), taksim_square, district_taksim, istanbul_taksim, wall_glance/head_on tracks: 30 tests, 0 failed (local headless).
 - Frames (RTX 5060 Ti, all lighting_valid true), chase + 3 spots, max per run: High night 368 draws / 360k prims, High sunset 320 / 363k, Low night 179 / 217k, Low sunset 178 / 217k. Sheets with concept 03: evidence/district_quality_20261207/before_after/taksim_tram_vista/sheet_*.jpg. Lap peak, GPU ms and iPhone: NOT RUN.
 
+## Session 2026-12-08 (night): Dolapdere realism, Low LOD0 50 m, road surface frames (branch claude/district-dolapdere-75ea05)
+
+- dd_facade.gdshader (Dolapdere-own; wet_facade/ns_facade untouched), swapped in by DolapdereDressing._age_walls: per-building
+  paint and age, plaster loss over CC0 brick, rust runs, soot stains, original posters/tags (dd_decals.png, make_dd_decals.py),
+  parallax relief (High 0.035 m, Low 0.018 m) to 50 m. Draw count unchanged (one copy per source material).
+- dd_clutter.glb (build_dd_clutter.py, Blender): AC, downpipe + shoe, junction box, conduit, raycast-placed, merged per 30 m
+  cell (3 draws a cell), track material copies (material_looks apply). Downpipes walk down to the real eave.
+- Low LOD0 35 -> 50 m (lead test change c4130739).
+- Captures (RTX 5060 Ti desktop, lighting_valid true, High + Low): evidence/district_dolapdere/realism2 (sheet
+  dolapdere_realism_concept_before_after.jpg), road surface sheet evidence/road_surface/road_surface_before_after.jpg
+  (frames realism1). Budgets, worst frames: High 247 draws / 252,941 prims; Low 165 draws / 160,294 prims (caps 500/450k,
+  250/230k). Not measured on an iPhone.
+- Honest gaps: day High reads clearly older (tags, dirty brick, AC); Low and night change little; ashlar/stone walls are
+  not facade materials so the ochre blocks stay clean; road surface detail is subtle in race view; the before frames are
+  older evidence from before the day/premium-push merge, so not a clean A/B. Logic tests on CI.
+
 ## Session 2026-12-07 (late): Dolapdere bays, lift cars, street cables, night laundry (branch claude/district-dolapdere-75ea05)
 
 - Merged day/premium-push 25b69277 (incl. 730f7374, capture harness swallows real input).
