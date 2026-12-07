@@ -1,5 +1,23 @@
 # Progress
 
+## Session 2026-12-07 (later): Yildirim district look pass (branch claude/district-yildirim-87f3d5)
+- Scope: Yildirim only. `istanbul_yildirim.tscn` material_looks, fog and Low LOD0, plus a new
+  `world/istanbul_yildirim/yildirim_street_life.gd`. Shared kits, materials, the TOD code, cars and gameplay are not touched.
+- Walls: each apartment plaster gets its own CC0 set from the repo instead of one white plaster under six tints, with
+  normal 1.6 and grime. Windows: lit rooms warmer and dimmer, glass darker, 42% lit (was 58%). Shop windows draw full
+  rooms. Far impostors darker. Night fog 90-440 m. Low LOD0 35 -> 50 m.
+- Street life: 45 people from the licensed crowd kit (CC BY, already credited) by shop signs, 27 laundry lines 7-12 m
+  over the street, 7 planters. Test `test_yildirim_street_life`.
+- Budget, phone profile, Low, 22 harness frames, desktop RTX 5060 Ti (not an iPhone): worst 197,471 prims / 205 draws,
+  cap 230k / 230. `test_detail_profile` PHONE_LOW_YILDIRIM lod0 50 m.
+- Frames (sidecars lighting_valid true): `evidence/district_yildirim/before` (4eb46091, night and day, High and Low) and
+  `after/` at the same cameras. The manifest has no Yildirim golden frame, so golden_compare was not run.
+- Solo `tod_tracks --tracks=yildirim`: exit 0. The exit-139 crash after galata did not reproduce on its own.
+- Tests: test_detail_profile 8/0, test_yildirim_street_life 1/0, test_district_yildirim 5/0, test_istanbul_yildirim 6/0.
+- Still open (against the owner's reference): shop windows still read as rows of squares on Low at 20-40 m, roofs
+  unchanged (kit: district-dolapdere owns the bld_apt rebuild), no plants on balconies, LOD1 windows flat past 50 m.
+- Commits: 834791bd, 8c860638.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
