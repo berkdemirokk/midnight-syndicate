@@ -68,6 +68,15 @@ Branch claude/city-quality-09fa64. Round 1 is commit a13fad45: damp road reflect
 - Golden compare: Bogaz and Galata tod frames are RANGE_BROKEN before and after (the car region since the 12-04 framing; the Bogaz sky was lifted on purpose). The goldens are unchanged.
 - Tests: 125/0 (world, landmark, far scenery, district and race scene tests; evidence/district_quality_20261207/tests_final.log).
 - Still weak: the water streaks do not run toward the camera; no people or boats on the quay; Maslak blue hour and light trails; no full-lap or iPhone numbers.
+## Session 2026-12-07 (evening): Dolapdere houses in the track (branch claude/district-dolapdere-75ea05)
+- 4d1eb601: new Dolapdere-only kit assets_src/world/kit_dd_houses: 5 Balat-style row houses bld_ddh_a1..c1. They have a 0.8-1.0 m cumba on corbels, shutters, a 0.7 m shop recess with roll shutters, laundry, cables, AC and a dish. LOD0 2468-3727 tris, LOD1/LOD0 <= 0.30. Existing material names only.
+- 68392e0b, 34e1cff3: shipped into yildirim/kit. place_houses.py swaps all 75 first-row bld_apt_* for 105 houses, drops 113 old box signs and 19 ACs, and adds 52 signs on the house shops. ASSET_MANIFEST validate passes: 1541 records, 0 failing.
+- Tests pass: test_dolapdere_identity, test_dolapdere_kit, test_district_dolapdere, test_istanbul_dolapdere, test_istanbul_district_identity, test_world_materials.
+- Capture (desktop RTX 5060 Ti, lighting_valid true, phone profile NOT RUN): night and sunset, High and Low, main frame + 3 spots.
+  - Peaks: High 315,678 prims / 331 draws; Low 169,363 / 206. Both inside the plan budgets (High <= 450k / 500, Low <= 230k / 250).
+  - Sheet: evidence/district_dolapdere/houses/houses_vs_concept.jpg. Matrix rows: capture_matrix/dolapdere.csv.
+- Review: the houses clearly change the street. Still far from the concept: no lit open workshops, and the laundry reads flat and bright at night. The UV trim sheet still needs a MaterialLibrary hookup.
+
 ## Session 2026-12-07 (later): Dolapdere district pass (branch claude/district-dolapdere-75ea05)
 - `f16cddfe` Low preset (LOD1, 35-110 m) of the nine bld_dd_* blocks: real reveals (windows 15 cm, doors 22, shops 32)
   with jambs, heads, sills, lintels; shutters 14 cm in with rails, bottom bar and ribs (were 2 cm). LOD0 identical,

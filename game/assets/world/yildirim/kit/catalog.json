@@ -4420,6 +4420,565 @@
      -6.3
     ]
    }
+  },
+  {
+   "id": "bld_ddh_a1",
+   "type": "bld_ddh",
+   "variant": "a1",
+   "file": "bld_ddh_a1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "balat",
+    "row_house",
+    "cumba",
+    "timber",
+    "shops",
+    "laundry",
+    "cables"
+   ],
+   "storeys": 3,
+   "width": 6.18,
+   "depth": 10.83,
+   "height": 12.962,
+   "tris": {
+    "LOD0": 2724,
+    "LOD1": 700,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Dd_ShutterGreen",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Cream",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Oxblood",
+    "M_Wood_Yali_Dark"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ddh_a1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ddh_a1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -0.7,
+      3.15,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_01",
+     "position": [
+      -2.75,
+      9.1,
+      0.9
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_02",
+     "position": [
+      2.75,
+      9.1,
+      0.9
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A1 three-storey timber house, oxblood boards, full-width cumba on corbels, bakkal under a half shutter",
+   "collider": {
+    "name": "bld_ddh_a1-colonly",
+    "type": "box",
+    "size": [
+     6.18,
+     12.962,
+     10.83
+    ],
+    "center": [
+     0.0,
+     6.4808,
+     -3.975
+    ]
+   }
+  },
+  {
+   "id": "bld_ddh_a2",
+   "type": "bld_ddh",
+   "variant": "a2",
+   "file": "bld_ddh_a2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "balat",
+    "row_house",
+    "cumba",
+    "timber",
+    "shops",
+    "laundry",
+    "cables"
+   ],
+   "storeys": 4,
+   "width": 6.98,
+   "depth": 11.93,
+   "height": 16.08,
+   "tris": {
+    "LOD0": 3727,
+    "LOD1": 938,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Dd_ShutterRust",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Apt_Faded",
+    "M_Plaster_Cream",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Yali_Dark"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ddh_a2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ddh_a2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      0.7,
+      3.25,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_01",
+     "position": [
+      -3.15,
+      11.95,
+      1.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_02",
+     "position": [
+      3.15,
+      11.95,
+      1.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "A2 four-storey timber house, dark boards, three-floor cumba, closed workshop shutter",
+   "collider": {
+    "name": "bld_ddh_a2-colonly",
+    "type": "box",
+    "size": [
+     6.98,
+     16.08,
+     11.93
+    ],
+    "center": [
+     0.0,
+     8.0399,
+     -4.425
+    ]
+   }
+  },
+  {
+   "id": "bld_ddh_b1",
+   "type": "bld_ddh",
+   "variant": "b1",
+   "file": "bld_ddh_b1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "balat",
+    "row_house",
+    "cumba",
+    "timber",
+    "shops",
+    "laundry",
+    "cables"
+   ],
+   "storeys": 3,
+   "width": 6.58,
+   "depth": 11.24,
+   "height": 12.864,
+   "tris": {
+    "LOD0": 3018,
+    "LOD1": 726,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Dd_ShutterGrey",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Plaster_Apt_Rust",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_Stone_Dark",
+    "M_WindowAtlas",
+    "M_Wood_Yali_Dark"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ddh_b1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ddh_b1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -0.7,
+      3.05,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_01",
+     "position": [
+      -2.95,
+      9.1,
+      0.85
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_02",
+     "position": [
+      2.95,
+      9.1,
+      0.85
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B1 three-storey rendered house, rust render with brick showing, off-centre cumba, open shop",
+   "collider": {
+    "name": "bld_ddh_b1-colonly",
+    "type": "box",
+    "size": [
+     6.58,
+     12.864,
+     11.24
+    ],
+    "center": [
+     0.0,
+     6.432,
+     -4.27
+    ]
+   }
+  },
+  {
+   "id": "bld_ddh_b2",
+   "type": "bld_ddh",
+   "variant": "b2",
+   "file": "bld_ddh_b2.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "balat",
+    "row_house",
+    "cumba",
+    "timber",
+    "shops",
+    "laundry",
+    "cables"
+   ],
+   "storeys": 4,
+   "width": 7.58,
+   "depth": 12.34,
+   "height": 16.008,
+   "tris": {
+    "LOD0": 3691,
+    "LOD1": 1002,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Dd_ShutterBlue",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Apt_Faded",
+    "M_Plaster_Apt_Wash",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Yali_Dark"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ddh_b2_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ddh_b2_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      0.7,
+      3.15,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_01",
+     "position": [
+      -3.45,
+      12.0,
+      0.95
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_02",
+     "position": [
+      3.45,
+      12.0,
+      0.95
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "B2 four-storey rendered house, washed-green render, two-floor cumba on the left, shuttered shop",
+   "collider": {
+    "name": "bld_ddh_b2-colonly",
+    "type": "box",
+    "size": [
+     7.58,
+     16.008,
+     12.34
+    ],
+    "center": [
+     0.0,
+     8.0039,
+     -4.72
+    ]
+   }
+  },
+  {
+   "id": "bld_ddh_c1",
+   "type": "bld_ddh",
+   "variant": "c1",
+   "file": "bld_ddh_c1.glb",
+   "district": "istanbul",
+   "tags": [
+    "istanbul",
+    "dolapdere",
+    "balat",
+    "row_house",
+    "cumba",
+    "timber",
+    "shops",
+    "laundry",
+    "cables"
+   ],
+   "storeys": 3,
+   "width": 5.58,
+   "depth": 10.23,
+   "height": 12.715,
+   "tris": {
+    "LOD0": 2468,
+    "LOD1": 740,
+    "LOD2": 10
+   },
+   "materials": [
+    "M_Apt_AC",
+    "M_Apt_Dish",
+    "M_Brick_Red",
+    "M_Concrete_Smooth",
+    "M_Concrete_Stained",
+    "M_Dd_ClothBlue",
+    "M_Dd_ClothRose",
+    "M_Dd_ClothWhite",
+    "M_Dd_ClothYellow",
+    "M_Dd_ShutterGrey",
+    "M_Frame",
+    "M_ImpostorAtlas",
+    "M_Metal_Painted",
+    "M_Paint_Door_Blue",
+    "M_Paint_Shutter_Green",
+    "M_Plaster_Cream",
+    "M_Roof_Tile",
+    "M_ShopGlass",
+    "M_ShopInterior",
+    "M_SignBand",
+    "M_WindowAtlas",
+    "M_Wood_Oxblood",
+    "M_Wood_Yali_Dark"
+   ],
+   "impostor_textures": [
+    "../../kits/buildings/textures/impostor_bld_ddh_c1_basecolor.png",
+    "../../kits/buildings/textures/impostor_bld_ddh_c1_emissive.png"
+   ],
+   "anchors": [
+    {
+     "name": "anchor_sign_01",
+     "position": [
+      -0.7,
+      3.05,
+      0.12
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_01",
+     "position": [
+      -2.45,
+      9.0,
+      0.8
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "name": "anchor_cable_02",
+     "position": [
+      2.45,
+      9.0,
+      0.8
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "notes": "C1 narrow three-storey house, brick lower floors, timber cumba on the top floor only",
+   "collider": {
+    "name": "bld_ddh_c1-colonly",
+    "type": "box",
+    "size": [
+     5.58,
+     12.715,
+     10.23
+    ],
+    "center": [
+     0.0,
+     6.3576,
+     -3.775
+    ]
+   }
   }
  ],
  "items": []
