@@ -22,9 +22,9 @@ const SETS: Dictionary = {
 	# square keep the bay-window pictures the Ortakoy track uses. The market row is the most irregular of the city (a
 	# deep setback spread, a broken roofline, smaller shop fronts); the bank street is a clean stone row.
 	"istanbul_galata": {"layout": "res://assets/world/istanbul_galata/istanbul_galata_layout.json", "groups": [
-		{"match": ["bld_market"], "atlases": ["market_row_01", "neon_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.75, "wall_gain": 1.5, "wall_uv": 1.6, "shop": 0.2, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true, "setback": 0.3, "height_vary": 0.12},
-		{"match": ["bld_yali"], "atlases": ["modern_row_01", "market_row_01"], "w": 7.4, "h": 19.7, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.16, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.2, "height_vary": 0.05},
-		{"match": [], "atlases": ["facade_row_02", "facade_row_01"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "facade_depth": true, "setback": 0.42, "height_vary": 0.1}]},
+		{"match": ["bld_market"], "atlases": ["market_row_01", "neon_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.75, "wall_gain": 1.5, "wall_uv": 1.6, "wall_fx": true, "shop": 0.2, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true, "setback": 0.3, "height_vary": 0.12},
+		{"match": ["bld_yali"], "atlases": ["modern_row_01", "market_row_01"], "w": 7.4, "h": 19.7, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "wall_fx": true, "wall_style": 1.0, "shop": 0.16, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.2, "height_vary": 0.05},
+		{"match": [], "atlases": ["facade_row_02", "facade_row_01"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "facade_depth": true, "setback": 0.42, "height_vary": 0.1}]},
 	# Maslak: the office towers (the bld_mt_* kit since 6d5d451b, bld_downtown_* before) take the 66.7 m tower picture;
 	# only the mid-rise bld_mt_mid_* fall through to the 21 m street rows. Without the bld_mt_ prefixes every tower became
 	# a 21 m row and the Maslak street canyon was lost (golden pairs 5beffe7b against 815b4b2f, tod_tracks_maslak_*).
@@ -35,7 +35,7 @@ const SETS: Dictionary = {
 	"city_01": {"layout": "res://assets/world/city_01/city_01_layout.json", "groups": [
 		{"match": ["bld_downtown"], "atlases": ["tower_row_01"], "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.6, 0.6, 0.6), "wall_sat": 0.5, "wall_gain": 1.9, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01"},
 		{"match": ["bld_waterfront", "bld_parking"], "atlases": [], "w": 1.0, "h": 1.0, "depth": 1.0, "roof": 0.0},
-		{"match": [], "atlases": ["neon_row_01", "market_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.75, "wall_gain": 1.5, "wall_uv": 1.6, "shop": 0.22, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true}]},
+		{"match": [], "atlases": ["neon_row_01", "market_row_01"], "w": 6.6, "h": 17.6, "depth": 8.0, "roof": 0.0, "textured": true, "wall_tex": "brick_wall_006", "roof_tex": "bitumen", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.55, "wall_gain": 1.5, "wall_uv": 1.6, "wall_fx": true, "wall_style": 1.0, "shop": 0.22, "stone": Color(0.5, 0.46, 0.42), "facade_depth": true}]},
 }
 const EAVE_M: float = 0.8  ## a pitched roof comes this far out over the street face
 const FASCIA_M: float = 0.22  ## the board under the roof front edge; the soffit runs back from it under the eave
@@ -171,6 +171,7 @@ func _load_groups(groups: Array) -> void:
 						var gh: float = float(group["h"])
 						var shop_m: float = float(group.get("shop", 0.0)) * gh
 						facade.set_shader_parameter("wall_fx", 1.0)
+						facade.set_shader_parameter("wall_style", float(group.get("wall_style", 0.0)))  # 1: modern brick rows (no timber, shutters or cumba)
 						facade.set_shader_parameter("half_w", float(group["w"]) / 2.0)
 						facade.set_shader_parameter("wall_top_m", gh)
 						facade.set_shader_parameter("storey_y0", shop_m)

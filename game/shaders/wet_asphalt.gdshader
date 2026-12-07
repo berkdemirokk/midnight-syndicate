@@ -48,6 +48,9 @@ uniform float reflection_streak_threshold : hint_range(0.0, 2.0) = 0.8;
 uniform float reflection_grain : hint_range(0.0, 0.1) = 0.022;
 // Share of the mirror that damp asphalt shows compared with standing water.
 uniform float damp_reflectivity : hint_range(0.0, 1.0) = 0.42;
+// Luminance band of the mirror image that a damp (non-puddle) patch still reflects: below lo nothing, above hi all.
+uniform float damp_light_lo : hint_range(0.0, 1.0) = 0.4;
+uniform float damp_light_hi : hint_range(0.0, 1.0) = 1.0;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
 // Share of the stock specular (0.5), set per hour by TimeOfDay.road_specular.
@@ -247,8 +250,13 @@ void fragment() {
 		}
 		refl += streak;
 		float rl = dot(refl, vec3(0.2126, 0.7152, 0.0722));
+		// Damp asphalt is rough: only lights survive in its reflection, the lit facades between them do not. Without this
+		// gate the whole shop band mirrored as an orange-violet sheet under the car (tod_tracks city/maslak/bogaz night,
+		// 2026-12-07). Puddles stay a full mirror.
+		float light_gate = mix(smoothstep(damp_light_lo, damp_light_hi, rl), 1.0, puddle);
 		refl = mix(vec3(rl), refl, reflection_saturation);
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
+		refl *= light_gate;
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
 		// The whole wet road reflects, puddles most. Dry road: nothing.
