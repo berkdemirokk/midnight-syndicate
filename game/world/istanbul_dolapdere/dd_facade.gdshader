@@ -44,9 +44,9 @@ uniform float ao_strength : hint_range(0.0, 1.0) = 0.6;
 uniform float plaster_wall : hint_range(0.0, 1.0) = 0.0;     // 1 on plaster: per-building paint colour and plaster loss
 uniform float colour_variety : hint_range(0.0, 1.0) = 0.8;   // how far a building's paint leaves the material's own tint
 uniform float age_min : hint_range(0.0, 1.0) = 0.35;         // the cleanest building of the street
-uniform float plaster_loss : hint_range(0.0, 1.0) = 0.5;
-uniform float rust_runs : hint_range(0.0, 1.0) = 0.6;
-uniform float soot : hint_range(0.0, 1.0) = 0.6;
+uniform float plaster_loss : hint_range(0.0, 1.0) = 0.85;
+uniform float rust_runs : hint_range(0.0, 1.0) = 0.8;
+uniform float soot : hint_range(0.0, 1.0) = 0.9;
 uniform float decals : hint_range(0.0, 1.0) = 0.5;
 uniform float decal_night : hint_range(0.0, 1.0) = 1.0;      // poster albedo scale (paper must not glow white under lamps)
 uniform float relief_depth_m : hint_range(0.0, 0.1) = 0.03;  // 0 = off (Low)
@@ -160,7 +160,7 @@ void fragment() {
 
 	vec3 base = alb.rgb;
 	// this building's paint over the material tint (plaster), or a darker / redder brick batch
-	vec3 own = plaster_wall > 0.5 ? paint(seed) : mix(vec3(0.82, 0.80, 0.80), vec3(1.12, 1.0, 0.92), seed);
+	vec3 own = plaster_wall > 0.5 ? paint(seed) : mix(vec3(0.70, 0.68, 0.70), vec3(1.18, 1.0, 0.88), seed);
 	vec3 tint = albedo_tint * mix(vec3(1.0), own, colour_variety);
 	vec3 col = tint * base;
 
@@ -196,22 +196,22 @@ void fragment() {
 		float len = 0.6 + 2.2 * hash12(vec2(cell + 3.0, storey));
 		float xo = 0.2 + 0.6 * hash12(vec2(cell, storey + 7.0));
 		float dx = abs(fract(along / cw) - xo) * cw;
-		float wdt = 0.03 + 0.05 * (dn / len);
-		float run = step(hr, rust_runs * age * 0.6) * step(0.0, dn) * (1.0 - smoothstep(0.0, len, dn))
+		float wdt = 0.07 + 0.12 * (dn / len);  // reads at 20-40 m: a 3 cm run vanished in the mip
+		float run = step(hr, rust_runs * age * 0.5) * step(0.0, dn) * (1.0 - smoothstep(0.0, len, dn))
 			* (1.0 - smoothstep(wdt * 0.5, wdt, dx));
 		run *= 0.6 + 0.4 * vnoise(vec2(along * 9.0, ry * 3.0));
-		col = mix(col, col * vec3(0.62, 0.36, 0.20) + vec3(0.05, 0.02, 0.0), clamp(run, 0.0, 1.0) * 0.85);
+		col = mix(col, col * vec3(0.55, 0.30, 0.16) + vec3(0.06, 0.025, 0.0), clamp(run, 0.0, 1.0) * 0.9);
 
 		// soot and black water stains hanging from every slab line, longer on old houses
-		float sx = along * 2.3;
+		float sx = along * 1.1;
 		float sc = floor(sx);
 		float sh = hash12(vec2(sc, storey + 31.0));
-		float slen = (0.4 + 1.6 * sh) * age;
+		float slen = (0.8 + 2.2 * sh) * age;
 		float from_top = (storey + 1.0) * storey_m - ry;
-		float drip = smoothstep(0.35, 0.75, sh) * (1.0 - smoothstep(0.0, slen + 0.01, from_top))
+		float drip = smoothstep(0.25, 0.6, sh) * (1.0 - smoothstep(0.0, slen + 0.01, from_top))
 			* smoothstep(0.0, 0.35, 1.0 - abs(fract(sx) - 0.5) * 2.0);
-		float smog = soot * age * (0.25 + 0.35 * smoothstep(3.0, 14.0, ry)) * (0.6 + 0.4 * vnoise(mp / 3.0 + 41.0));
-		col *= 1.0 - clamp(soot * 0.7 * drip + smog, 0.0, 0.75);
+		float smog = soot * age * (0.2 + 0.3 * smoothstep(3.0, 14.0, ry)) * (0.5 + 0.5 * vnoise(mp / 3.0 + 41.0));
+		col *= 1.0 - clamp(soot * 0.75 * drip + smog, 0.0, 0.8);
 		rough = mix(rough, rough * 0.7, drip * soot);
 
 		// posters and tags on the ground floor piers

@@ -349,14 +349,19 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 		# downpipe at one corner, eave to pavement, with its shoe
 		var px: float = (w * 0.5 - 0.3) * (1.0 if rng.randf() < 0.5 else -1.0)
 		var lo: Dictionary = _wall_at(space, o, right, fwd, px, 1.6)
-		var hi: Dictionary = _wall_at(space, o, right, fwd, px, hgt - 0.8)
-		if not lo.is_empty() and not hi.is_empty():
-			var dz: float = ((hi["position"] as Vector3) - (lo["position"] as Vector3)).dot(fwd)
-			if absf(dz) < 0.25:
+		if not lo.is_empty():
+			# the layout height_m includes the roof: walk down from it to the highest wall in line with the foot of the pipe
+			var top: float = -1.0
+			var h: float = hgt
+			while h > 3.0 and top < 0.0:
+				var hi: Dictionary = _wall_at(space, o, right, fwd, px, h)
+				if not hi.is_empty() and absf(((hi["position"] as Vector3) - (lo["position"] as Vector3)).dot(fwd)) < 0.25:
+					top = h - 0.25
+				h -= 0.5
+			if top > 3.0:
 				var base: Vector3 = lo["position"]
 				base.y = o.y + 0.1
-				var top: float = hgt - 0.5
-				out.append(["downpipe", Transform3D(Basis(right, Vector3.UP * top, fwd), base + Vector3.UP * 0.3)])
+				out.append(["downpipe", Transform3D(Basis(right, Vector3.UP * (top - 0.4), fwd), base + Vector3.UP * 0.3)])
 				out.append(["shoe", Transform3D(Basis(right, Vector3.UP, fwd), base)])
 		# AC units on the upper floors, one or two a building, a few on the ground floor of the shops
 		var n_ac: int = rng.randi_range(1, 2) if floors > 1 else (1 if rng.randf() < 0.4 else 0)
@@ -406,7 +411,8 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 		for mn: String in by_mat:
 			(by_mat[mn] as SurfaceTool).commit(am)
 			if MaterialLibrary.is_bound(mn):  # an unknown name would count as unbound (magenta) in the library report
-				am.surface_set_material(am.get_surface_count() - 1, MaterialLibrary.get_material(mn))
+				# the track's copy, so its material_looks apply (M_Apt_AC is dimmed in Dolapdere)
+				am.surface_set_material(am.get_surface_count() - 1, track.call("_track_material", mn, "") as Material)
 		var cmi := MeshInstance3D.new()
 		cmi.name = "dd_clutter_%d_%d" % [key.x, key.y]
 		cmi.mesh = am
