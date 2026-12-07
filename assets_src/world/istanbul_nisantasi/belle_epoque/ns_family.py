@@ -18,7 +18,12 @@ SHEET = _LAYOUT["sheet_m"]
 WALL_TILE = 2.4   # metres per tile of the wall texture
 
 MATS = ["M_NS_Trim", "M_NS_Wall", "M_WindowAtlas", "M_ShopInterior", "M_Frame", "M_SignBand",
-        "M_Metal_Painted", "M_NS_Roof"]
+        "M_Metal_Painted", "M_NS_Roof", "M_NS_Awning"]
+
+# invented shop names for the fascia (no real brands)
+SHOP_NAMES = ["MAISON LERA", "ATELIER SEVAL", "KALEM & IPEK", "ROSE TERZI", "NOVA SOIE", "LIVA",
+              "ARDEN COUTURE", "MIRA & DEFNE", "ESTEL", "SAFIR"]
+STRIP_M = 0.7     # walls are cut into horizontal strips this tall so vertex AO and the wash mask have samples
 
 # measured depths, written into the report so the targets are checked, not assumed
 DEPTH = {"cornice": 0.42, "surround": 0.16, "hood": 0.24, "balcony": 0.9, "shop_recess": 0.7,
@@ -33,6 +38,8 @@ class Mesh:
     def __init__(self):
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
+        self.signs = []     # (x centre, d front, z centre, width, name) for fascia lettering
+        self.uplights = []  # (x, d) in-ground uplight positions at the foot of the piers
 
     def quad(self, pts, mat, uvs):
         vs = [self.bm.verts.new(p) for p in pts]
@@ -96,10 +103,7 @@ def wall_with_opening(m, x0, x1, z0, z1, ox0, ox1, oz0, oz1, reveal):
     """Wall rectangle with one opening; reveal faces go back `reveal` metres (into the wall = negative d)."""
     rects = [(x0, ox0, z0, z1), (ox1, x1, z0, z1), (ox0, ox1, z0, oz0), (ox0, ox1, oz1, z1)]
     for a, b, c, e in rects:
-        if b - a < 1e-4 or e - c < 1e-4:
-            continue
-        pts = [P(a, 0, c), P(b, 0, c), P(b, 0, e), P(a, 0, e)]
-        m.quad(pts, "M_NS_Wall", wall_uv(pts))
+        wall_rect(m, a, b, c, e)
     r = -reveal
     pu = lambda L: band_uv("plain", 0, L)
     m.quad([P(ox0, 0, oz0), P(ox0, r, oz0), P(ox0, r, oz1), P(ox0, 0, oz1)], "M_NS_Trim", band_uv_vertical("plain", 0, oz1 - oz0))
@@ -108,9 +112,18 @@ def wall_with_opening(m, x0, x1, z0, z1, ox0, ox1, oz0, oz1, reveal):
     m.quad([P(ox0, r, oz0), P(ox1, r, oz0), P(ox1, 0, oz0), P(ox0, 0, oz0)], "M_NS_Trim", pu(ox1 - ox0))
 
 
+def wall_rect(m, x0, x1, z0, z1):
+    if x1 - x0 < 1e-4 or z1 - z0 < 1e-4:
+        return
+    n = max(1, int(math.ceil((z1 - z0) / STRIP_M)))
+    for i in range(n):
+        a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
+        pts = [P(x0, 0, a), P(x1, 0, a), P(x1, 0, b), P(x0, 0, b)]
+        m.quad(pts, "M_NS_Wall", wall_uv(pts))
+
+
 def plain_wall(m, x0, x1, z0, z1):
-    pts = [P(x0, 0, z0), P(x1, 0, z0), P(x1, 0, z1), P(x0, 0, z1)]
-    m.quad(pts, "M_NS_Wall", wall_uv(pts))
+    wall_rect(m, x0, x1, z0, z1)
 
 
 def pane(m, x0, x1, z0, z1, d, mat, rng):
@@ -255,7 +268,7 @@ def piece_oriel(m, x, z, rng, w=BAY_W, h=FLOOR_H):
     tbox(m, xc0 + 0.3, xc1 - 0.3, 0, od * 0.6, zb - 0.75, zb - 0.35, front="flute")
 
 
-def piece_boutique(m, x, z, rng, w=BAY_W, h=GROUND_H):
+def piece_boutique(m, x, z, rng, w=BAY_W, h=GROUND_H, name=None, awning=False):
     """Ground-floor boutique: rusticated piers, a 0.7 m deep recess, black frame, fascia sign band."""
     pw = 0.36
     rd = DEPTH["shop_recess"]
@@ -267,7 +280,10 @@ def piece_boutique(m, x, z, rng, w=BAY_W, h=GROUND_H):
     # fascia sign band in the head of the opening and a black storefront frame at the glass line
     tbox(m, ox0, ox1, -0.25, 0.04, oz1 - 0.62, oz1, mat="M_SignBand", sides=False)
     g = -rd
-    pane(m, ox0, ox1, oz0 + 0.35, oz1 - 0.62, g, "M_ShopInterior", rng)
+    c = rng.randrange(4)
+    cu, cv = (c % 2) / 2.0, (c // 2) / 2.0
+    m.quad([P(ox0, g, oz0 + 0.35), P(ox1, g, oz0 + 0.35), P(ox1, g, oz1 - 0.62), P(ox0, g, oz1 - 0.62)], "M_ShopInterior",
+           [(cu, cv), (cu + 0.5, cv), (cu + 0.5, cv + 0.5), (cu, cv + 0.5)])
     fr = 0.06
     tbox(m, ox0, ox1, g, g + 0.08, oz0, oz0 + 0.35, mat="M_Frame")                 # stall riser
     tbox(m, ox0, ox0 + fr, g, g + 0.1, oz0, oz1 - 0.62, mat="M_Frame")
@@ -277,6 +293,21 @@ def piece_boutique(m, x, z, rng, w=BAY_W, h=GROUND_H):
     tbox(m, ox0, ox1, g, g + 0.1, oz1 - 0.62 - fr, oz1 - 0.62, mat="M_Frame", bottom=False)
     # step / threshold stone
     tbox(m, ox0, ox1, 0, 0.12, z, z + 0.12, front="plain")
+    if name:
+        m.signs.append(((ox0 + ox1) / 2, 0.04, oz1 - 0.31, ox1 - ox0 - 0.3, name))
+    for px in (x + pw / 2, x + w - pw / 2):
+        m.uplights.append((px, 0.25))
+    if awning:
+        # fixed fabric awning under the fascia: 1.1 m out, 0.55 m drop, valance
+        az, ad, adrop = oz1 - 0.64, 1.1, 0.55
+        u = lambda a, b: [(0, 0), (1, 0), (1, 1), (0, 1)]
+        m.quad([P(ox0, 0.05, az), P(ox1, 0.05, az), P(ox1, ad, az - adrop), P(ox0, ad, az - adrop)][::-1], "M_NS_Awning", u(0, 0))
+        m.quad([P(ox0, 0.05, az), P(ox1, 0.05, az), P(ox1, ad, az - adrop), P(ox0, ad, az - adrop)], "M_NS_Awning", u(0, 0))
+        tbox(m, ox0, ox1, ad - 0.02, ad, az - adrop - 0.22, az - adrop, mat="M_NS_Awning")
+        for xe in (ox0, ox1):
+            tri = [P(xe, 0.05, az), P(xe, ad, az - adrop), P(xe, 0.05, az - adrop)]
+            m.quad(tri, "M_NS_Awning", [(0, 1), (1, 0), (0, 0)])
+            m.quad(tri[::-1], "M_NS_Awning", [(0, 0), (1, 0), (0, 1)])
 
 
 def string_course(m, x0, x1, z, h=0.24):
@@ -333,8 +364,10 @@ def block(m, x0, bays, floors, seed=0, oriel_bay=None, balcony_floors=(1,), full
     rng = random.Random(seed)
     w = bays * BAY_W
     z = 0.0
+    names = rng.sample(SHOP_NAMES, min(len(SHOP_NAMES), bays))
     for b in range(bays):
-        piece_boutique(m, x0 + b * BAY_W, z, rng)
+        piece_boutique(m, x0 + b * BAY_W, z, rng, name=names[b] if b % 2 == 0 or rng.random() < 0.5 else None,
+                       awning=rng.random() < 0.4)
     z = GROUND_H
     string_course(m, x0, x0 + w, z - 0.24)
     for f in range(1, floors + 1):

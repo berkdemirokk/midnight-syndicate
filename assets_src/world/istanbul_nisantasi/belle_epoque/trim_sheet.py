@@ -288,7 +288,7 @@ def main():
     col = col.copy()
     col[..., :3] = lin
     base = col.copy()
-    base[..., :3] = col[..., :3] * (0.45 + 0.55 * aoc)     # keep cavity darkening in the albedo, gently
+    base[..., :3] = col[..., :3] * (0.3 + 0.7 * aoc ** 1.4)   # cavity darkening in the albedo so mouldings read at 10-30 m
     # glTF ORM packing: R occlusion, G roughness, B metallic (0: stone is never metal)
     rough = np.ones_like(col)
     rough[..., 0:1] = aoc
