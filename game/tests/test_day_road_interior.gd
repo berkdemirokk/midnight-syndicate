@@ -34,7 +34,8 @@ func test_interior_low_path_one_atlas_read() -> void:
 
 
 func test_road_planar_is_five_vertical_taps() -> void:
-	# High planar mirror: a 5-tap vertical kernel plus the 3-tap light streak (2 texture reads in the source), not 12 + 3.
+	# High planar mirror: a 5-tap vertical kernel (vertical_streak > 0), the old 12-tap disk as the fallback (vertical_streak
+	# <= 0), and the 3-tap light streak. Three texture() reads in the source.
 	var code: String = _source(ROAD)
 	var start: int = code.find("if (planar_enabled > 0.5)")
 	var stop: int = code.find("} else if (sheen_strength")
@@ -43,25 +44,40 @@ func test_road_planar_is_five_vertical_taps() -> void:
 		return
 	var planar: String = code.substr(start, stop - start)
 	check(planar.contains("for (int i = -2; i <= 2; i++)"), "planar mirror samples 5 vertical taps")
-	check(planar.contains("vertical_streak > 0.0") and planar.contains("i < 12"), "vertical_streak 0 falls back to the 12-tap disk")
+	# The 12-tap disk must sit in the else branch of the vertical_streak test, not anywhere in the block.
+	var gate: int = planar.find("if (vertical_streak > 0.0)")
+	var fallback: int = planar.find("} else {")
+	var disk: int = planar.find("i < 12")
+	check(gate >= 0 and fallback > gate and disk > fallback, "12-tap disk is the else branch of vertical_streak > 0.0 (fallback)")
 	check(planar.count("texture(planar_reflection") == 3, "planar block: 5-tap, 12-tap fallback and 3 streak reads in the source")
 	check(planar.contains("mix(2.4, 0.45, puddle)"), "puddles get a short vertical kernel")
 
 
 func test_road_low_path_has_no_new_fetch() -> void:
-	# The roughness break-up is procedural (vnoise): no new texture read anywhere in the road shader beyond the old ones.
+	# Low path = the road fragment outside the High planar mirror block. The roughness break-up is procedural (vnoise), so
+	# the Low path reads exactly the old textures: albedo x2, normal, roughness x2, ao (6 texture()) and the pano textureLod.
 	var code: String = _source(ROAD)
 	var frag: String = code.substr(code.find("void fragment()"))
 	check(frag.contains("breakup"), "damp road has a world-space roughness break-up")
-	# Source-level read count before this change: 8 texture() calls (albedo x2, normal, roughness x2, ao, planar blur and
-	# streak) and 1 textureLod() (pano). The mask adds none.
-	check(frag.count("texture(") == 9, "road fragment texture() reads: 8 before plus the 12-tap fallback read (9)")
-	check(frag.count("textureLod(") == 1, "road fragment textureLod() reads unchanged (1)")
+	var start: int = frag.find("if (planar_enabled > 0.5)")
+	var stop: int = frag.find("} else if (sheen_strength")
+	var low: String = frag
+	if start >= 0 and stop > start:
+		low = frag.substr(0, start) + frag.substr(stop)
+	check(low.count("texture(") == 6, "Low path (outside the planar mirror) reads 6 texture() as before the mask")
+	check(low.count("textureLod(") == 1, "Low path reads 1 textureLod() (pano) as before")
 
 
 func test_room_atlases_ship() -> void:
 	for room: String in ROOMS:
 		check(FileAccess.file_exists("res://assets/world/interiors/%s.png" % room), "room atlas %s.png ships" % room)
+
+
+func test_room_atlases_have_mipmaps() -> void:
+	# The gutter (8 px) only protects mip levels up to 8 px when the imported texture actually has mipmaps.
+	for room: String in ROOMS:
+		var imp: String = FileAccess.get_file_as_string("res://assets/world/interiors/%s.png.import" % room)
+		check(imp.contains("mipmaps/generate=true"), "room atlas %s.png.import generates mipmaps" % room)
 
 
 func test_maslak_window_group_uses_room() -> void:
