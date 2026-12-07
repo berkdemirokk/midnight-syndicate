@@ -136,3 +136,19 @@ func test_chase_camera_responds_to_speed_and_drift() -> void:
 	check(swing_right * swing_left < 0.0, "drift swing does not change side with the slip (%.2f, %.2f)" % [swing_right, swing_left])
 	check(absf(swing_right - swing_left) >= 0.8, "drift swing is only %.2f m from one side to the other" % absf(swing_right - swing_left))
 	await cleanup([cam, car, ground])
+
+
+## Speed FOV curve: monotone from the rest lens to the top lens (a wide ~14 deg opening on preset B), never past the cap.
+func test_speed_fov_curve_monotone() -> void:
+	var cam := ChaseCamera.new()
+	add(cam)
+	cam.apply_preset("B")
+	var prev: float = -1.0
+	for i in 11:
+		var f: float = lerpf(cam.fov_rest, cam.fov_top, pow(float(i) / 10.0, cam.fov_curve))
+		check(f >= prev, "FOV curve not monotone at step %d" % i)
+		prev = f
+	check(cam.fov_top - cam.fov_rest >= 12.0, "preset B opens the lens only %.1f deg" % (cam.fov_top - cam.fov_rest))
+	check(cam.fov_top <= cam.fov_cap_deg(), "top lens %.1f above the cap %.1f" % [cam.fov_top, cam.fov_cap_deg()])
+	cam.queue_free()
+	await frames(1)
