@@ -31533,6 +31533,45 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Original gateway arch spanning the Taksim straight (build_landmarks.py), generic triumphal-arch type, no real monument copied"
+    },
+    {
+      "id": "world_dolapdere_dd_clutter",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_dolapdere/dd_clutter.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 714,
+      "texture_sizes": {},
+      "material_count": 3,
+      "bytes": 43304,
+      "sha256": "426816c43a7a757f61137a23854d680cfc3f480516b199d4fd552fe5b89d4379",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Dolapdere wall clutter kit (AC unit, downpipe, shoe, junction box, conduit), assets_src/world/tracks/istanbul_dolapdere/build_dd_clutter.py"
+    },
+    {
+      "id": "world_dolapdere_dd_decals",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/dd_decals.png",
+      "source": "generated:procedural",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "dd_decals.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 172710,
+      "sha256": "fc5b194220a63cd5939514a85fcaa2ddc767da9f677f1cf02769f9a0fc196977",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Dolapdere torn posters and spray tags atlas, original and text-free, assets_src/world/tracks/istanbul_dolapdere/make_dd_decals.py"
     }
   ]
 }
