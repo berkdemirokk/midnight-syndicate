@@ -219,10 +219,9 @@ void fragment() {
 		suv.y = 1.0 - suv.y;
 		// Grain breaks the mirror on damp asphalt; puddles stay almost clean.
 		suv += wn.xz * mix(reflection_grain, reflection_grain * 0.12, puddle);
-		// Roughness-driven blur: a 12-tap golden-angle disk whose radius follows the road's roughness, taller than wide
-		// (glossy reflections stretch toward the viewer). The mirror texture is low resolution, so the radius must cover
-		// several of its texels or its pixels show as hard blocks. The pattern is fixed, not jittered by FRAGCOORD:
-		// screen-anchored jitter made the grain stand still while the road scrolled (the road read as sliding).
+		// Roughness-driven blur: a 12-tap golden-angle disk whose radius follows the road's roughness. Isotropic: the old
+		// 1.8x vertical stretch made every light a blurred vertical bar. The mirror texture is low resolution, so the
+		// radius must cover several of its texels. Fixed pattern, not FRAGCOORD-jittered (that made the road slide).
 		float blur_r = reflection_blur_x * clamp(rough * 7.0, 0.35, 2.5);
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
@@ -230,20 +229,23 @@ void fragment() {
 			float fi = float(i) + 0.5;
 			float a = fi * 2.39996;
 			float rr = sqrt(fi / 12.0);
-			vec2 o = vec2(cos(a), sin(a) * 1.8) * rr * blur_r;
+			vec2 o = vec2(cos(a), sin(a)) * rr * blur_r;
 			float w = 1.0 - 0.5 * rr;  // soft edge: outer taps count less, no ring
 			refl += texture(planar_reflection, suv + o).rgb * w;
 			wsum += w;
 		}
 		refl /= wsum;
-		// Streak: three taps further down the mirror image, added only where the tap is a light brighter than the
-		// threshold, so lamps and neon smear toward the viewer and the dim street does not.
-		float smear = reflection_smear * mix(1.0, 0.45, puddle);
+		// Dim facades: the blurred mirror below the streak knee is pulled down, so the street reads as dark asphalt with
+		// lights on it, not a milky sheet.
+		float rl0 = dot(refl, vec3(0.2126, 0.7152, 0.0722));
+		refl *= mix(0.3, 1.0, smoothstep(0.12, 0.5, rl0));
+		// Streak: four taps down the mirror, one texel-step apart, no sideways spread, so a light is a thin vertical line.
+		// Only taps above reflection_streak_threshold count (highlight-only), so the dim street never stretches.
 		vec3 streak = vec3(0.0);
-		for (int j = 1; j <= 3; j++) {
-			vec3 t = texture(planar_reflection, suv + vec2(0.0, float(j) * 2.2 * smear)).rgb;
+		for (int j = 1; j <= 4; j++) {
+			vec3 t = texture(planar_reflection, suv + vec2(0.0, float(j) * reflection_smear)).rgb;
 			float tl = dot(t, vec3(0.2126, 0.7152, 0.0722));
-			streak += t * smoothstep(reflection_streak_threshold - 0.25, reflection_streak_threshold + 0.25, tl) * (0.3 - float(j) * 0.07);
+			streak += t * smoothstep(reflection_streak_threshold, reflection_streak_threshold + 0.2, tl) * (0.5 - 0.1 * float(j));
 		}
 		refl += streak;
 		float rl = dot(refl, vec3(0.2126, 0.7152, 0.0722));
@@ -252,7 +254,9 @@ void fragment() {
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
 		// The whole wet road reflects, puddles most. Dry road: nothing.
-		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
+		// Puddle mask: the mirror shows in pools (vertex puddle or a sharp 3 m noise pattern); damp asphalt between them stays dark.
+		float pool = max(puddle, smoothstep(0.56, 0.64, vnoise(wp / 3.2) * 0.6 + vnoise(wp / 1.1) * 0.4));
+		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
 		EMISSION = refl * fres * amount * reflection_strength * ao;
 	} else if (sheen_strength > 0.0 || pano_strength > 0.0) {
 		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
