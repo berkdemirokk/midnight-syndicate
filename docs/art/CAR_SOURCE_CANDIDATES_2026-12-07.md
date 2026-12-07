@@ -54,3 +54,15 @@ Three further entries under review are in the rejected list. Only 11 survive, an
 ## Not checked
 
 Poly Haven and ambientCG have no cars. BlendSwap pages could not be reached by search. OpenGameArt blocked page fetches (403). Wireframes and renders were not viewed for any model.
+
+## Viewer check, 2026-12-07 (lead, Sketchfab viewer in the app browser, no login, nothing downloaded)
+
+All five pages link CC BY 4.0 (creativecommons.org/licenses/by/4.0/).
+
+| # | Verdict | What the viewer showed |
+|---|---|---|
+| 1 V12 Goblin | **Take first** | Continuous highlights on bonnet, wings and doors, clean panel breaks, textured wheels and lamps, no badge seen. Original wedge supercar. |
+| 5 Supercar (sid1304) | **Take second** | Untextured white body, smooth CAD surfaces, big rear wing. 218k tris: needs decimation/retopo to the 90k hero cap; we paint it ourselves. Check the silhouette again at download size. |
+| 2 Tear Design 9 | Maybe | Reflections wobble on bonnet and front wing; small mark on the bonnet nose to check (badge-like). |
+| 3 Tear 2021 | Reject | Lumpy, toy-like surfaces, soft shapes. |
+| 4 Future Car | Reject for the street fleet | Open-wheel dune buggy, not a street car. |
