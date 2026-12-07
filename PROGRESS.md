@@ -1,5 +1,24 @@
 # Progress
 
+## Session 2026-12-07: PR #16 finishing pass (review of waves 10-12)
+- Waves 8-12 (2026-12-06, heads `005c3c75` .. `d193eb98`) were not recorded here; the PR #16 description holds
+  their numbers and HANDOVER.md section 1 now lists them per wave.
+- `05696e2b` CI import errors fixed at the cause: eight roughness/ARM JPEGs inside six GLBs (Garraf hills and five
+  Poly Haven props) carried an lcms ICC profile that Godot 4.7.2's libjpeg-turbo loader rejects, so those maps were
+  never loaded. `tools/glb_strip_icc.py` renames the APP2 segment to COM in place (pixels identical); the props
+  pipeline calls it after export. All 808 game GLBs scanned: only these six had it. Local import: 0 image errors.
+- `58e0f22b` independent review (three reviewers: AI/driving, camera/audio, UI/world/vehicles), fixed after checking:
+  camera G lean read velocity with the forward part doubled (now yaw rate x forward speed); brake pitch tilted the
+  view up (now dives; no throttle squat, it broke the 12 deg framing test); AI defence cover flickered between
+  curvature 0.006 and 0.008; `_p_mistake` clamped; HUD retry kept the last race's readout cache and place flash.
+  New tests: G lean, brake dive; the wave 11 feel test now checks 120 km/h was reached.
+- Local (Windows desktop, CPU headless): camera 27/0, AI + HUD suites 57/0, wave 11 feel 4/0. Full suite: CI.
+- Review findings not fixed (need a GPU capture or a design call): Galata window glass quad may face into the wall
+  (`galata_trim.gd:192`, depends on cull mode); roof-kit cells fade by the 120 m cell centre, not the nearest piece
+  (`street_detail.gd:171`); the V6 "lost its turbo" claim in `849c4c6d` is wrong (only the overrun rate used
+  `engine_index`); audio blip and V6 wiring tests are weak; UI countdown layout test uses a fixed numeral size.
+- Open: evidence frames make the repo ~11 GB with no LFS (owner decision); no iPhone numbers (B2).
+
 ## Session 2026-12-06: integration \subq/premium-final-production\
 - Integrated wave7/qa (asset manifest hashes), wave7/gameplay (guard-rail scrub, far-shore crown dome), wave7/env (Bogaz storefront LOD, facade depth, per-house variety), wave7/vehicle-fix (LOD0 body normal seams repaired in Blender: >60 deg 471 -> 298, 30-60 deg 1325 -> 510; 86,714 tris, 9 draws, 12 materials, bbox unchanged) and wave7/audio (V8 loops from the real CC0 recording: half-order +14.9 dB vs -8.25, centroid 109 vs 458 Hz, firing cv 0.56 vs 0.16, sweep click 0.17 -> 0.043; AudioLib.REAL_OVERRIDES falls back to the synth loops).
 - Perf test contract: Low far-shore crown 7 -> 5 triangles (one 5-sided dome on every preset, High stays 15).

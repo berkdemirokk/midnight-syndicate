@@ -1,53 +1,54 @@
-# STREET EMPIRE: handover to the cloud team
+# STREET EMPIRE: handover
 
-**Date:** 2026-12-01, 20:00 local. **Stopped by:** the owner, who asked for a safe stop and a move to Claude Cloud.
-**From:** the local Windows session (Opus 5.5 lead, RTX 5060 Ti dev PC).
-**Read first:** CLAUDE.md, PROGRESS.md (Session 20 and the lane sections), BLOCKERS.md, FINAL_RELEASE_REPORT.md, QUALITY_GATE_REPORT.md.
+**Updated:** 2026-12-07 (the first version was written 2026-12-01 for the move to Claude Cloud).
+**Read first:** CLAUDE.md, PROGRESS.md (top sections), BLOCKERS.md, GAME.md (behaviour spec with the test behind each rule).
 
-Nothing was deleted and nothing was force-pushed. Every local-only branch is on origin under `archive/local/*`.
+Nothing was deleted and nothing was force-pushed. Every old local-only branch is on origin under `archive/local/*`.
 
 ## 1. Where the code is
 
-**Baseline: `main`.** PR #11 was merged into `main` on 2026-12-01 at the owner's request (merge commit `4688a977`, merge commit only, no squash, nothing deleted). `main` and the RC branch `claude/street-empire-final-completion-2cf624` point to the same commit. Start new work from `main`. The RC content commit `c0d12247` added this file. Its parent `631bc124` passed CI (push and pull_request, full suite on ubuntu, 835+ tests, 0 failed). `c0d12247` changes only docs and evidence; its CI was still queued at merge time.
+**Working head: `subq/premium-final-production`, open as PR #16 against `main`.** `main` is still the 2026-12-01
+baseline (`ae5319fd`, PR #11 merge `4688a977`). PR #16 carries everything since then: 1,224 commits, about
+15,500 files. It contains every commit of PRs #12 (Barcelona, city platform, cloud CI), #13 (Istanbul: Yildirim,
+Dolapdere, Taksim, Nisantasi, car LOD on Low), #14 (cloud sprint, road AO fix, balance proposals) and #15
+(ChatGPT premium-production slice), plus `wip/low-car-lod`, `agent/expansion-yildirim` and waves 3-12. Those PRs
+can be closed as superseded once #16 is merged; do not merge them on their own.
 
-What the RC contains on top of the previous build `fff61e69` / `d4020e71`:
+| Wave | What (head commit) |
+|---|---|
+| 3-6 | Phone garage/UI fit, Bogaz facades, physics lane change, audio v3, race start, premium showroom, night shopfronts, compact phone HUD |
+| 7 | Asset hashes, guard-rail scrub, Bogaz storefront LOD, LOD0 normal-seam repair, V8 loops from a real CC0 recording |
+| 8-9 | Facade depth (Galata, Maslak, city_01 districts), Bosfor exhaust normal seams, Low parked cars on LOD2, real I4 loops |
+| 10 | Seven makers renamed (Vexron, Blackridge, Aerovane, Kairova, Ravenholt, Voltrone, Nightforge), 30 model names, 14 emblems; car ids unchanged (`8f5a3abb`) |
+| 11 | 30/30 distinct handling identities (`dca73bd9`), per-district identity for 7 Istanbul districts (`df9be610`), V8/I4 loops rebuilt (`b00f4803`), AI personalities and real overtaking (`6970d5ce`) |
+| 12 | Speed-surge lens and look-ahead, nitro FOV punch, impact shake, G-force lean (`d193eb98`); roofscape kit, 12 pieces (`79c6f18e`); V6 loops (`849c4c6d`); six hero cars with real brake discs (`3d8a89de`); start gantry, HUD at speed, results (`e6e12146`); GAME.md (`94482bcf`) |
 
-| Commit | What | Lane branch (head) |
-|---|---|---|
-| `4e1013e9` | Merge lane A, cars and garage: Gallatin bodies, Lodos car detail, garage paint normals, district map, 30-car catalog | `agent/ship-cars-garage` (`2fb5e3d8`) |
-| `3af84ad7` | Merge lane B, city architecture: Neon Wharf port (textured, lit at night), tram rails, Maslak towers and signs, mosque LOD1, bridge truss, Galata cumba bays | `agent/ship-city-architecture` (`61508d58`) |
-| `79819fd8` | Merge lane D, finish/perf: finish line on the painted line (was 144-258 m off), time-trial retune, Low night road tint on Bogaz, career bot fixes | `agent/ship-finish-perf` (`792c693e`) |
-| `424442c9` | Manifest: 19 port-kit records validated | |
-| `bf6708d7`, `b1d13301` | RC evidence on the merged head: COUNTS (High/Low), store frames 01-06 (4 sets), Neon Wharf night hitch check, career bot 51 races 0 blocked/stuck/teleports/errors, PROGRESS lane A/B sections | |
-| `c80f4566` | Merge lane E, StoreKit: 5 products, prices from StoreKit only, restore/pending/cancel/duplicate handling, persistent entitlements, pack cars reserved until their normal rep gate (no pay-to-win), mock only in debug builds, plugin build workflow | `agent/monetization` (`5b704add`) |
-| `5af57c8a` | Garage: door reflection patch fixed at the cause (studio panorama yaw, garage only), Tenko R bonnet stripes back on every paint (M_Paint vertex shade); store frames 05, 07, 09 re-shot | |
-| `631bc124` | StoreKit MIT notice restored in THIRD_PARTY_LICENSES.md; `tools/asset_factory.py licenses` now always writes it | |
-| handover commit | StoreKit UI evidence (`evidence/screens/ui_store/*.jpg`, reserved-car states TR/EN, phone and desktop) copied from the lane E worktree, this file, PROGRESS note | |
+Last recorded numbers (PR #16, head `d193eb98`): full suite 1,148 tests, 0 failed on CI run 47698139076; asset
+manifest 1,526 records, 0 failing; Bogaz Low launch 227,108 tris / 191 draws (budget 230k / 230), desktop GPU, not
+an iPhone number; iOS candidate run 47684745695 (no upload, no signing).
 
-## 2. Branches that are not in the RC
+## 2. Branches that are not in PR #16
 
-| Branch (head) | State | What is left |
-|---|---|---|
-| `wip/low-car-lod` (`941daf2d`, on top of `631bc124`) | **Stopped mid-work, not measured, not reviewed.** Changes `car_lod.gd`, `car_draw_merge.gd`, `car_wheel_batch.gd`, `race_scene.gd`, `race_config.gd`; adds `devtools/scenarios/car_launch.gd`. Goal: on Low, draw one LOD per car (no cross-fade double draw), switch rivals to LOD1 earlier, lighter player mesh. Its `evidence/screens/tod_tracks/*_low.*` files are mid-run captures, not final numbers | Finish, then measure launch and side-by-side on city_01/maslak/bogaz/galata, High and Low, 3 runs, 5 rivals (targets: Low under 230k with margin, High under 450k). Check chase-camera frames for popping. Add a test that Low never draws two LODs of one car. Independent review, then merge. Optional: restore Voile R stripes (`paint_shade` in its config, like `5af57c8a`) |
-| `agent/expansion-yildirim` (`75adbf0a`) | Yildirim district built. CI green. Signs fixed (not struck through, readable from behind), painted impostor facades. **SHATO STEAK HOUSE sign on Sehit Kamil Balkan Caddesi**, 392 m after the start, visible from the race camera. **Gate fails on Low only:** the street frame is 229-238k prims, chase play 260-283k for about 5 s after GO. Attribution (`devtools/scenarios/yildirim_attr.gd`, `evidence/screens/ship_yildirim/perf_summary.json`, key `night_spike_investigation_2026_12_01`): about 185k of 233k is cars (player 88k at 1-2 m, a rival in LOD cross-fade 97k), and the district is only 23-35k. Maslak shows the same spike (255k), so this is game-wide | Wait for `wip/low-car-lod`, merge it, re-measure Yildirim (3 runs per gate frame, plus the 5-rival night street shot), then merge into the RC. Owner note: "the start straight stays where it is". The lane removed the start-straight sign block but kept the straight; confirm with the owner |
-| `agent/expansion-design` (`4c5ba2c4`) | **Design only, nothing built** for Dolapdere, Taksim and Nisantasi: `docs/design/expansion/{README,dolapdere,taksim,nisantasi,yildirim,BRANDS,ENGINE_ELEVATION}.md`, centrelines `docs/design/expansion/tracks/*_centerline.json`, `docs/design/CAREER_EXPANSION.md` | Build in the order Dolapdere, Taksim, Nisantasi, each on its own `agent/expansion-<district>` branch, same gates as Yildirim (budget, traffic, signs, no box buildings, CI, captures) |
-| `claude/barcelona-cloud-expansion-xg5bi3` (PR #12, `0df27b83`) | Cloud session's work: city contract (`game/cities/`), Barcelona `in_development`, other cities `coming_soon`, cloud workflows (career-bot, blender-assets, build-windows runs seen). Based on `631bc124`. **Not reviewed here** | Review before any merge into the RC |
-| `wip/probe-tests-ef1` (`a2b8776b`), `wip/probe-layout-ef1` (`73deabcc`) | Throwaway handling probe tests and a probe scenario from an earlier physics round, kept so nothing is lost. Not for merge | None |
-| `archive/local/*` (63 branches) | Every local branch that was not on origin (old workflow worktrees, `fixwork`, `licensed-cars`, `mosque-detail`, ...). 457 MB of new objects, no file over 20 MB, scanned for secrets and personal data: none found | Reference only. Most of the work was merged under other names |
-| PRs #1-#9 | Old 2026-11-27/28 candidates | Not merged on purpose. Do not merge without a review |
+| Branch | State |
+|---|---|
+| `agent/expansion-design` | One design-doc commit not merged; the districts it describes are built. Reference only |
+| `wip/probe-tests-ef1`, `wip/probe-layout-ef1` | Throwaway probes. Not for merge |
+| `archive/local/*` | Reference only |
+| PRs #1-#9 | Old candidates. Not merged on purpose |
 
-## 3. Open defects and owner decisions (RC)
+## 3. Open problems
 
-- **Not at the 90/100 target.** The last independent score is 55/100 on `3dfbed50`. It has not been re-scored since lanes A, B, D and E merged.
-- **Release builds are stale.** The Windows ZIP, iOS dry export and 60 s video were made from `d4020e71` (hashes in FINAL_RELEASE_REPORT.md). Rebuild from the final RC.
-- **Budgets.** `evidence/screens/final_r3/COUNTS.md` (re-measured on `424442c9`) has small over-reference cells (up to +0.7 % prims, city/sunset High 247 draws against 241). B23, the per-frame vs TOTAL counter, is still open.
-- **Car launch spike** on all tracks: see `wip/low-car-lod`.
-- **Hitches.** Post-GO compiles fell 56 %, short of the 95 % target. Neon Wharf adds 2-4 (`docs/design/HITCHES.md`).
-- **Cars.** Voile R stripes were lost in `9b089b9c`. Tenko R LOD2/LOD3 have no stripe shade. The main-menu showroom and thumbnails still use panorama yaw 0 (unchecked). Stripes are faint on white and invisible on near-black. Maker stripes as a livery layer were not restored (draw budget). The other 24 cars were not rebuilt with welded paint normals.
-- **City.** The port is hidden beyond 430 m from the race camera (by design). Sunset container faces are near black. There is a low-detail back building on Bogaz night, Galata tram rails are flat dark blue, and the Ortakoy upper hill is plain. The city does not look photoreal.
-- **Gameplay.** One unexplained TR results capture finished in 01:00.29 with rivals 15 s behind (possible autopilot shortcut or recovery jump). The Neon Strip early grind rests on 11 replays.
-- **StoreKit.** No StoreKit call or sandbox purchase has run on a device. The owner must create the 5 products in App Store Connect and re-answer App Privacy and the age rating (B24). The plugin export job takes about 30 minutes on macOS.
-- **Owner-only steps** (FINAL_RELEASE_REPORT.md): TestFlight on an iPhone (B2), Team ID and the `ios-release-N` tag (B7, B1), trademark search (B18), App Store Connect, store screenshot approval, boss balance (B20), the budget counter decision (B23), garage references (B19), Windows signing (B9).
+- **PR #16 is too big to review as one diff.** About 35 % of the files are `evidence/screens` frames; the
+  repository is about 11 GB on GitHub and has no Git LFS. Owner decision pending on moving evidence frames out
+  of git (release asset or keep only the final frames).
+- **No iPhone number exists** (B2). The two missing parity items are both on-device: 60 fps on iPhone 13+ and the
+  High budget re-check. "App Store ready" cannot be said.
+- **Budget counter** (B23) still undecided; the wave 12 roofscape added High-only geometry.
+- **Owner decisions:** economy and defences (B13, B20, B28, B32, B34, `docs/design/BALANCE_PROPOSAL_2026-12-02.md`),
+  trademark search for the new maker names (B18), App Store Connect products (B24), store name.
+- **Not judged by a person:** driving feel, engine sound, whether a human can win the field (B33).
+- The independent quality score was last taken on q85 (52/100, 2026-12-02); the "parity 90.2" in PR #16 is the
+  `replica/features.csv` must-have checklist measured against our own spec (GAME.md), not a quality score.
 
 ## 4. Local-only files (not pushed on purpose)
 
@@ -86,7 +87,7 @@ godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0
 ... capture_boot.tscn -- --capture=yildirim_attr --hold --launch --track=<id>   (agent/expansion-yildirim)
 
 # CI
-gh run list --branch claude/street-empire-final-completion-2cf624
+gh run list --branch subq/premium-final-production
 gh run view <id> --log-failed
 ```
 
@@ -94,15 +95,14 @@ CI workflows: `ci.yml` (full suite plus asset validation on every push and PR, a
 
 iOS dry export, local: put a temporary Team ID in `game/export_presets.cfg`, export, then `git checkout -- game/export_presets.cfg`. Never commit a Team ID.
 
-## 6. Suggested order for the cloud team
+## 6. Suggested order
 
-1. Finish `wip/low-car-lod`, review, merge into the RC.
-2. Re-measure and merge `agent/expansion-yildirim` (SHATO sign included).
-3. Review PR #12 (city platform, Barcelona, cloud CI) against the RC.
-4. Rebuild the release: Windows ZIP, iOS dry export, 60 s video, city images, and store frames if visuals changed. Captures need a GPU machine.
-5. Run one independent score with the same method as 55/100 (three reviewers plus one skeptic per area, `QUALITY_GATE_REPORT.md`).
-6. Build Dolapdere, Taksim and Nisantasi from `agent/expansion-design`.
-7. Update FINAL_RELEASE_REPORT, QUALITY_GATE_REPORT, MASTER_CHECKLIST, BLOCKERS and PROGRESS with SHAs and hashes.
+1. Owner: decide where the evidence frames go; then trim PR #16 and merge it into `main` (owner merges).
+2. Close PRs #12-#15 as superseded by #16.
+3. Owner: one TestFlight build on a real iPhone with the in-game performance card (ROADMAP steps 1 and 4).
+4. Decide B23 from the phone numbers; cut High geometry if TOTAL is the counter.
+5. Owner decisions listed in section 3, then a human play test.
+6. Re-run the independent score with the `QUALITY_GATE_REPORT.md` method.
 
 ## 7. Rules carried over
 
