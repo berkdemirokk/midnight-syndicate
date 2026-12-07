@@ -173,3 +173,34 @@ func test_main_menu_first_launch_redirect_and_records_button() -> void:
 	GameState.save_path = str(old["path"])
 	GameState.profile = old["profile"]
 	_wipe(path)
+
+
+## The controls step draws the real touch pads: its title, text and START must not lie under any pad or the pause and
+## camera buttons on any phone size (D1 2026-12-07: START ran under the steering pads).
+func test_controls_step_text_clears_the_touch_pads() -> void:
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	var saved_auto: bool = Settings.autosave
+	var saved_lang: String = Settings.language
+	Settings.autosave = false
+	MSTheme.set_phone(true)
+	for size: Vector2i in Fit.SIZES:
+		for lang: String in ["tr", "en"]:
+			var screen := OnboardingScreen.new()
+			var sv: SubViewport = Fit.host(tree, screen, size)
+			await frames(2)
+			Settings.set_language(lang)
+			screen.set_step(OnboardingScreen.STEP_CONTROLS)
+			await frames(3)
+			var t: TouchControls = screen._touch as TouchControls
+			var pads: Array[Rect2] = t._rects.duplicate()
+			pads.append(t.get_pause_rect())
+			pads.append(t.get_camera_rect())
+			for c: Control in [screen._title, screen._body, screen._next_btn]:
+				var r: Rect2 = c.get_global_rect()
+				for p: Rect2 in pads:
+					check(not r.grow(-1.0).intersects(p), "onboarding %s %s: %s %s overlaps touch pad %s" % [lang, size, c.name, r, p])
+			sv.queue_free()
+			await frames(1)
+	MSTheme.set_phone(false)
+	Settings.set_language(saved_lang)
+	Settings.autosave = saved_auto

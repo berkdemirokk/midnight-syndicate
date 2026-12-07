@@ -345,6 +345,7 @@ func _build_foreground() -> void:
 	_intro_items.append(logo)
 	var rule := MSTheme.make_label(I18n.t("menu.rule_world"), "tracked", MSTheme.px(18), MSTheme.RED)
 	rule.name = "RuleWorld"
+	rule.visible = not MSTheme.phone  # phone: seven 44 pt rows start right under the logo and its tagline; it overlapped CAREER
 	rule.position = Vector2(ex + 2.0, ey - 8.0 + logo.get_combined_minimum_size().y + MSTheme.px(4))
 	_fg.add_child(rule)
 	_intro_items.append(rule)
