@@ -12,6 +12,12 @@
   - Peaks: High 336,071 prims / 332 draws; Low 162,804 / 206.
   - The race-start main frame barely changes, because the first houses stand at s=709. The houses show in the spot frames (s=1630/1880/2230).
 - Review: the houses clearly change the street. Still far from the concept: no lit open workshops, and the laundry reads flat and bright at night. The UV trim sheet still needs a MaterialLibrary hookup.
+## Session 2026-12-07 (evening): Taksim dressing round (crowd near band, garlands, flags, floodlit vistas)
+- Base: day/premium-push b5fb1c93 (fast-forward).
+- Crowd: High/Medium add a near-band layer (drawn to 60 m) with 40 % shop-front groups of 2-3; High 7860 people in 52 chunks, Low unchanged 1820 / 26.
+- taksim_dressing.gd (+ taksim_card.gdshader, taksim_vista.gdshader): 31 lit ornament garland cards High / 19 Low (rosettes, scrolls, tulip; drawn by make_dressing_cards.py) facade to facade, half way between the bulb festoons on the avenue, every 25 m elsewhere (Low every second); 38 flags of Turkey on wall poles every 40 m above the blade signs; both vista landmarks moved out of the layout (vista_sites.json) into the node with a warm night floodlight wash and lit lamps.
+- Evidence: evidence/district_quality_20261207/before_after/taksim_dressing/ (concept | before b5fb1c93 | after; day/sunset/night x High desktop + Low --phone-profile, chase + 4 cameras), all sidecars lighting_valid true, RTX 5060 Ti. Chase single frame worst case: High night 291 draws / 285k prims, Low day 160 / 200k (budget 450k/500, 230k/250).
+- Tests: taksim_crowd 2/0 (min road gap 0.62 m, flags never over the road).
 
 ## Session 2026-12-07 (device-perf, plan Track F1-F3), branch claude/device-perf-92f7ad, not pushed
 - `094fab1b` F1 perf card (TestFlight builds): mean/p95/p99, share of frames over 20 ms, fps of each full minute (min20),

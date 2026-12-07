@@ -17,6 +17,11 @@ const WALK_SHARE: float = 0.65
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
 const DENSITY: Dictionary = {"high": 0.85, "medium": 0.7, "low": 0.55}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
+## Near band (High and Medium): a second, denser layer drawn only to NEAR_RANGE_M, so the street right around the car
+## is as busy as the concept without paying for it at distance. Part of it stands in small groups at the shop fronts.
+const NEAR_DENSITY: Dictionary = {"high": 0.95, "medium": 0.7, "low": 0.0}
+const NEAR_RANGE_M: float = 60.0
+const GROUP_SHARE: float = 0.4
 const TOD: Dictionary = {
 	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
 	"sunset": {"tone": Vector3(0.9, 0.86, 0.82), "fill": 0.2},
@@ -53,6 +58,43 @@ func _build() -> void:
 	rng.seed = int(track.length * 1000.0) + 31
 	var half: float = track.width * 0.5
 	var by_chunk: Dictionary = {}
+	_place_layer(track, rng, half, density, false, by_chunk)
+	var near_density: float = float(NEAR_DENSITY.get(preset, 0.0))
+	if near_density > 0.0:
+		_place_layer(track, rng, half, near_density, true, by_chunk)
+	var far_m: float = float(RANGE_M.get(preset, 120.0))
+	for k: int in by_chunk:
+		var list: Array = by_chunk[k]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = quad
+		mm.instance_count = list.size()
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for i: int in list.size():
+			mm.set_instance_transform(i, list[i][0])
+			mm.set_instance_custom_data(i, list[i][1])
+			lo = lo.min(list[i][0].origin)
+			hi = hi.max(list[i][0].origin)
+		mm.custom_aabb = AABB(lo - Vector3(6.0, 0.5, 6.0), hi - lo + Vector3(12.0, 3.0, 12.0))
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Crowd%d" % k
+		mi.multimesh = mm
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = NEAR_RANGE_M if k >= 1000 else far_m
+		mi.visibility_range_end_margin = 10.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		add_child(mi)
+		people += list.size()
+		placed.append_array(list)
+	chunks = by_chunk.size()
+	print("[TAKSIM_CROWD] people=%d chunks=%d preset=%s" % [people, chunks, preset])
+
+
+## One layer of people along both sidewalks into by_chunk (key = chunk, +1000 for the near band).
+func _place_layer(track: Track, rng: RandomNumberGenerator, half: float, density: float, near: bool, by_chunk: Dictionary) -> void:
 	var s: float = 1.0
 	while s < track.length:
 		var c: Vector3 = track.get_point_at(s)
@@ -70,6 +112,9 @@ func _build() -> void:
 			var dir_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
 			var yaw_turn: float = rng.randf_range(-0.6, 0.6)
 			if roll > density:
+				continue
+			if near and rng.randf() < GROUP_SHARE:
+				_group(track, rng, half, s, c, t, right, side, by_chunk)
 				continue
 			var pos: Vector3 = c + right * side * lat + t * jitter
 			var walk_len: float = 0.0
@@ -92,35 +137,23 @@ func _build() -> void:
 				by_chunk[k] = []
 			by_chunk[k].append([Transform3D(basis, pos), Color(float(person) / 8.0, scale, phase, walk_len)])
 		s += STEP_M
-	var range_m: float = float(RANGE_M.get(preset, 120.0))
-	for k: int in by_chunk:
-		var list: Array = by_chunk[k]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = true
-		mm.mesh = quad
-		mm.instance_count = list.size()
-		var lo := Vector3.INF
-		var hi := -Vector3.INF
-		for i: int in list.size():
-			mm.set_instance_transform(i, list[i][0])
-			mm.set_instance_custom_data(i, list[i][1])
-			lo = lo.min(list[i][0].origin)
-			hi = hi.max(list[i][0].origin)
-		mm.custom_aabb = AABB(lo - Vector3(6.0, 0.5, 6.0), hi - lo + Vector3(12.0, 3.0, 12.0))
-		var mi := MultiMeshInstance3D.new()
-		mi.name = "Crowd%d" % k
-		mi.multimesh = mm
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = range_m
-		mi.visibility_range_end_margin = 10.0
-		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-		add_child(mi)
-		people += list.size()
-		placed.append_array(list)
-	chunks = by_chunk.size()
-	print("[TAKSIM_CROWD] people=%d chunks=%d preset=%s" % [people, chunks, preset])
+
+
+## Two or three people standing together at a shop front, turned to the window or to each other.
+func _group(track: Track, rng: RandomNumberGenerator, half: float, s: float, c: Vector3, t: Vector3, right: Vector3, side: float, by_chunk: Dictionary) -> void:
+	var n: int = rng.randi_range(2, 3)
+	var lat: float = half + BAND_OUT_M - rng.randf_range(0.1, 0.5)
+	var to_shop: Vector3 = right * side
+	var k: int = int(s / CHUNK_M) + 1000
+	for i: int in n:
+		var pos: Vector3 = c + right * side * (lat - (0.55 if i == 2 else 0.0)) + t * (float(i) * 0.6 - 0.3)
+		if not _clear(track, pos, s, half) or _near_prop(pos):
+			continue
+		var front: Vector3 = to_shop.rotated(Vector3.UP, rng.randf_range(-0.9, 0.9)) if i < 2 else -to_shop
+		var basis := Basis(front.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, front)
+		if not by_chunk.has(k):
+			by_chunk[k] = []
+		by_chunk[k].append([Transform3D(basis, pos), Color(float(rng.randi_range(0, 7)) / 8.0, rng.randf_range(0.93, 1.06), rng.randf(), 0.0)])
 
 
 ## Outside the road: the nearest point of the whole track (not only this offset) leaves the road edge plus a gap.
