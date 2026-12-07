@@ -36,6 +36,12 @@ const CABLE_SEGS: int = 18
 const BULB_STEP_M: float = 1.7
 const BULB_DROP_M: float = 0.22
 const BULB_COLOR := Color(1.0, 0.72, 0.38)
+## Extra wires per cable: (offset along the street m, anchor height offset m, sag m).
+const BUNDLE: Array[Vector3] = [Vector3(0.18, 0.25, 1.5), Vector3(-0.22, -0.15, 0.8), Vector3(0.35, 0.45, 2.0)]
+const BUNTING_LINES: int = 2  ## the first cables also carry a chequered flag line beside them
+const BUNTING_OFFSET_M: float = 1.6
+const FLAG_STEP_M: float = 0.42
+const FLAG_M: float = 0.34
 const CLOTH_PREFIX: String = "M_Dd_Cloth"
 const CLOTH_NIGHT_SAT: float = 0.25  ## share of the colour kept at night
 const CLOTH_NIGHT_VAL: float = 0.8
@@ -47,6 +53,7 @@ const UNDER_BRICK: String = "res://assets/textures/cc0/red_brick_plaster_patch_0
 const RELIEF_M: Array[float] = [0.035, 0.018]  ## parallax depth High/Medium, Low (shallow on Low: no MSAA, a deep offset shimmers)
 const RELIEF_END_M: float = 50.0
 const DECAL_NIGHT: float = 0.75
+const SHUTTER_PREFIX: String = "M_Dd_Shutter"
 const CLUTTER_GLB: String = "res://assets/world/istanbul_dolapdere/dd_clutter.glb"
 const CLUTTER_CELL_M: float = 30.0
 const CLUTTER_RANGE_M: Array[float] = [60.0, 38.0]  ## High/Medium, Low (from the cell centre)
@@ -59,6 +66,8 @@ var bulbs: int = 0
 var cloth_dimmed: int = 0
 var aged_walls: int = 0  ## wall surfaces now drawn with dd_facade
 var aged_materials: int = 0  ## distinct dd_facade copies
+var bunting_flags: int = 0
+var shutters: int = 0  ## roller-shutter surfaces now drawn with dd_facade (tags)
 var clutter: Dictionary = {}  ## piece -> count placed
 var clutter_cells: int = 0
 var _done: bool = false
@@ -193,6 +202,19 @@ func _cables(track: Track, lay: Dictionary, lit: bool) -> void:
 			var cur: Vector3 = a.lerp(b, u) + Vector3.DOWN * CABLE_SAG_M * 4.0 * u * (1.0 - u)
 			_rod(st, prev, cur, CABLE_R_M)
 			prev = cur
+		# the bundle: more wires strung from nearly the same anchors, each with its own sag (power, phone, a dead one)
+		var tl: Vector3 = (inv.basis * t).normalized()
+		for w: Vector3 in BUNDLE:
+			var wa: Vector3 = a + tl * w.x + Vector3.UP * w.y
+			var wb: Vector3 = b + tl * w.x + Vector3.UP * w.y * 0.6
+			var wp: Vector3 = wa
+			for i: int in range(1, CABLE_SEGS + 1):
+				var u: float = float(i) / float(CABLE_SEGS)
+				var wc: Vector3 = wa.lerp(wb, u) + Vector3.DOWN * w.z * 4.0 * u * (1.0 - u)
+				_rod(st, wp, wc, CABLE_R_M * 0.8)
+				wp = wc
+		if cables < BUNTING_LINES:
+			_bunting(st, a + tl * BUNTING_OFFSET_M + Vector3.DOWN * 0.4, b + tl * BUNTING_OFFSET_M + Vector3.DOWN * 0.4)
 		var n_b: int = int(a.distance_to(b) / BULB_STEP_M)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -227,6 +249,48 @@ func _cables(track: Track, lay: Dictionary, lit: bool) -> void:
 			add_child(l)
 		cables += 1
 		cable_s.append(s0)
+
+
+## Chequered flag line from a to b: a rope with square flags hanging under it, black and white in turn, both sides
+## drawn (no backface cull in the merge: each flag is two triangles each way). Goes into the cable mesh (its dark material
+## would make the white flags grey), so the flags get their own vertex-coloured node.
+func _bunting(rope: SurfaceTool, a: Vector3, b: Vector3) -> void:
+	var sag: float = 0.7
+	var prev: Vector3 = a
+	for i: int in range(1, CABLE_SEGS + 1):
+		var u: float = float(i) / float(CABLE_SEGS)
+		var cur: Vector3 = a.lerp(b, u) + Vector3.DOWN * sag * 4.0 * u * (1.0 - u)
+		_rod(rope, prev, cur, CABLE_R_M * 0.6)
+		prev = cur
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = int(a.distance_to(b) / FLAG_STEP_M)
+	var across: Vector3 = (b - a).normalized()
+	for j: int in range(1, n):
+		var u: float = float(j) / float(n)
+		var top: Vector3 = a.lerp(b, u) + Vector3.DOWN * sag * 4.0 * u * (1.0 - u)
+		var c: Color = Color(0.92, 0.92, 0.9) if j % 2 == 0 else Color(0.03, 0.03, 0.035)
+		var h: Vector3 = across * FLAG_M * 0.5
+		var p0: Vector3 = top - h
+		var p1: Vector3 = top + h
+		var p2: Vector3 = top + h + Vector3.DOWN * FLAG_M
+		var p3: Vector3 = top - h + Vector3.DOWN * FLAG_M
+		for tri: Array in [[p0, p1, p2], [p0, p2, p3], [p0, p2, p1], [p0, p3, p2]]:
+			for v: Vector3 in tri:
+				st.set_color(c)
+				st.add_vertex(v)
+	st.generate_normals()
+	var flags := MeshInstance3D.new()
+	flags.name = "bunting_dd_%d" % cables
+	flags.mesh = st.commit()
+	var fm := StandardMaterial3D.new()
+	fm.vertex_color_use_as_albedo = true
+	fm.roughness = 0.9
+	flags.material_override = fm
+	flags.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flags.visibility_range_end = 160.0
+	add_child(flags)
+	bunting_flags += n - 1
 
 
 ## Square rod from a to b (4 sides): a cable or a bulb drop.
@@ -283,7 +347,14 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 		if mi.mesh == null or n == self or is_ancestor_of(n):
 			continue
 		for s: int in mi.mesh.get_surface_count():
-			var src: ShaderMaterial = mi.get_surface_override_material(s) as ShaderMaterial
+			var ov: Material = mi.get_surface_override_material(s)
+			if ov is StandardMaterial3D and ov.resource_name.begins_with(SHUTTER_PREFIX):
+				if not copies.has(ov):
+					copies[ov] = _shutter_copy(ov as StandardMaterial3D, shader, night)
+				mi.set_surface_override_material(s, copies[ov])
+				shutters += 1
+				continue
+			var src: ShaderMaterial = ov as ShaderMaterial
 			if src == null or src.shader == null or src.shader.resource_path != WET_FACADE:
 				continue
 			if MaterialLibrary.ROAD_VERTEX_DATA.has(src.resource_name):
@@ -307,6 +378,34 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 			mi.set_surface_override_material(s, copies[src])
 			aged_walls += 1
 	aged_materials = copies.size()
+
+
+## A closed roller shutter: the same corrugated scan and colour as its StandardMaterial3D, turned so the slats run across,
+## with spray tags on most of it and rust and grime of a shop that opens late.
+func _shutter_copy(st: StandardMaterial3D, shader: Shader, night: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.resource_name = st.resource_name
+	m.shader = shader
+	m.set_shader_parameter("albedo_tex", st.albedo_texture)
+	m.set_shader_parameter("normal_tex", st.normal_texture)
+	m.set_shader_parameter("roughness_tex", st.roughness_texture)
+	m.set_shader_parameter("tile_m", 1.5)
+	var c: Color = st.albedo_color
+	m.set_shader_parameter("albedo_tint", Vector3(c.r, c.g, c.b))
+	m.set_shader_parameter("roughness_base", st.roughness)
+	m.set_shader_parameter("tex_swap", 1.0)
+	m.set_shader_parameter("tags_only", 1.0)
+	m.set_shader_parameter("decals", 0.85)
+	m.set_shader_parameter("age_min", 0.85)
+	m.set_shader_parameter("colour_variety", 0.25)
+	m.set_shader_parameter("plaster_wall", 0.0)
+	m.set_shader_parameter("soot", 0.4)
+	m.set_shader_parameter("rust_runs", 0.5)
+	m.set_shader_parameter("relief_depth_m", 0.0)
+	m.set_shader_parameter("decal_tex", load(DECALS))
+	m.set_shader_parameter("under_tex", load(UNDER_BRICK))
+	m.set_shader_parameter("decal_night", DECAL_NIGHT if night else 1.0)
+	return m
 
 
 ## Facade hit at local (x, h) of a building whose front is `fwd`: {} when the ray finds no wall facing the street there.

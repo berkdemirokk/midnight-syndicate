@@ -51,6 +51,8 @@ uniform float decals : hint_range(0.0, 1.0) = 0.5;
 uniform float decal_night : hint_range(0.0, 1.0) = 1.0;      // poster albedo scale (paper must not glow white under lamps)
 uniform float relief_depth_m : hint_range(0.0, 0.1) = 0.03;  // 0 = off (Low)
 uniform float relief_end_m : hint_range(5.0, 120.0) = 50.0;
+uniform float tex_swap : hint_range(0.0, 1.0) = 0.0;   // 1: the scan turned 90 degrees (roller-shutter slats run across)
+uniform float tags_only : hint_range(0.0, 1.0) = 0.0;  // 1: decals are spray tags only (shutters), every cell a chance
 
 varying vec3 w_pos;
 varying vec3 w_nrm;
@@ -140,10 +142,12 @@ void fragment() {
 		uv += dir * (h1 - h0) * 0.5;
 	}
 
-	vec4 alb = texture(albedo_tex, uv);
-	vec3 nt = texture(normal_tex, uv).xyz * 2.0 - 1.0;
+	vec2 tuv = tex_swap > 0.5 ? uv.yx : uv;
+	vec4 alb = texture(albedo_tex, tuv);
+	vec3 nt = texture(normal_tex, tuv).xyz * 2.0 - 1.0;
+	if (tex_swap > 0.5) nt.xy = nt.yx;
 	nt.xy *= normal_strength;
-	float rough = roughness_base * texture(roughness_tex, uv).r;
+	float rough = roughness_base * texture(roughness_tex, tuv).r;
 
 	float wet = 1.0 - smoothstep(wet_band_m - wet_soft_m, wet_band_m + wet_soft_m, w_pos.y);
 	float ca = along * streak_density;
@@ -219,7 +223,7 @@ void fragment() {
 		float dc = floor(along / dw);
 		float dh = hash12(vec2(dc, seed * 53.0));
 		if (dh < decals * age && ry < 3.2) {
-			float pick = floor(hash12(vec2(dc, 5.0)) * 8.0);
+			float pick = tags_only > 0.5 ? 4.0 + floor(hash12(vec2(dc, 5.0)) * 4.0) : floor(hash12(vec2(dc, 5.0)) * 8.0);
 			float sz = 0.9 + 0.5 * hash12(vec2(dc, 9.0));
 			float x0 = (dw - sz) * hash12(vec2(dc, 13.0));
 			float y0 = 0.45 + 0.9 * hash12(vec2(dc, 17.0));
