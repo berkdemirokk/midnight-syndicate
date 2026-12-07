@@ -39,6 +39,7 @@ const ENV_AMBIENT_ENERGY: float = 0.5
 const HUD_SCENE: String = "res://ui/hud/race_hud.tscn"
 const PAUSE_SCENE: String = "res://ui/menus/pause_menu.tscn"
 const RESULTS_SCENE: String = "res://ui/menus/results_screen.tscn"
+const EVENT_BARRIER_RANGE_LOW_M: float = 120.0  ## Low preset: event barriers end here
 const PURSUIT_BUST_SHOW_S: float = 3.0  ## the BUSTED banner shows this long before the results screen
 const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
@@ -401,11 +402,13 @@ func _build_race() -> void:
 			fronts.name = "StreetFronts"
 			_world.add_child(fronts)
 			fronts.call("setup", track, config_used.time_of_day)
-		if Settings.get_preset_id() != "low":
-			var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
-			dressing.name = "EventDressing"
-			_world.add_child(dressing)
-			dressing.setup(track, config_used.time_of_day)
+		var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
+		if Settings.get_preset_id() == "low":
+			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
+			dressing.barrier_range_m = EVENT_BARRIER_RANGE_LOW_M
+		dressing.name = "EventDressing"
+		_world.add_child(dressing)
+		dressing.setup(track, config_used.time_of_day)
 	elif not dev_track_used and config_used.track_scene.contains(GalataDistrict.TRACK_KEY):
 		GalataDistrict.dress(_world, track, config_used.time_of_day, tod.is_night())
 	elif not dev_track_used and PhotoFronts.has_set(config_used.track_scene):

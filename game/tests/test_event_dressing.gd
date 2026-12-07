@@ -141,3 +141,27 @@ func test_crowd_nodes_per_chunk_are_bounded() -> void:
 	metric("crowd_nodes_per_chunk_max", worst)
 	check(worst <= 2 * EventDressing.PALETTE_SIZE, "crowd nodes in one chunk %d > %d" % [worst, 2 * EventDressing.PALETTE_SIZE])
 	await cleanup([track])
+
+
+## Low preset: barriers and sponsor boards only, each node ends at the Low range (race_scene.gd sets both).
+func test_low_barriers_only() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(2)
+	var d := EventDressing.new()
+	d.barriers_only = true
+	d.barrier_range_m = 120.0
+	track.add_child(d)
+	d.setup(track, "sunset")
+	await frames(3)
+	var kinds: Dictionary = d.kind_counts()
+	check(not kinds.is_empty(), "no barriers placed on Low")
+	for k: String in kinds:
+		check(k.begins_with("barrier_"), "Low placed a %s" % k)
+	var nodes: int = 0
+	for n: Node in d.get_children():
+		if n is GeometryInstance3D:
+			nodes += 1
+			check((n as GeometryInstance3D).visibility_range_end <= 120.0, "%s draws past the Low range" % n.name)
+	metric("event_nodes_low", nodes)
+	await cleanup([track])
