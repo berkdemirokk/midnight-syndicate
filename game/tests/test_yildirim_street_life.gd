@@ -64,6 +64,15 @@ func test_dressing() -> void:
 	metric("yildirim_terrace_trees", dr.trees.size())
 	check(dr.vistas.size() >= 4, "only %d vista cards" % dr.vistas.size())
 	check(dr.cafes.size() >= 6, "only %d cafe sets" % dr.cafes.size())
+	# the start straight, in front of the race camera: street trees on both pavements and the hero terraces
+	var straight_trees: int = 0
+	for xf: Transform3D in dr.trees:
+		var ps: float = track.get_progress(xf.origin)
+		if ps >= YildirimDressing.STREET_S[0] - 10.0 and ps <= YildirimDressing.STREET_S[1] + 10.0:
+			straight_trees += 1
+	metric("yildirim_straight_trees", straight_trees)
+	check(straight_trees >= 8, "only %d trees on the start straight" % straight_trees)
+	check(dr.cafes.size() >= 26, "the hero terraces on the start straight are missing (%d cafe sets)" % dr.cafes.size())
 	var half_road: float = float(track.get("width")) * 0.5
 	var on_road: int = 0
 	for xf: Transform3D in dr.cafes + dr.bollards + dr.trees:

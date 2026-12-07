@@ -20,7 +20,12 @@ const VISTAS: Array = [
 	[0.0, "prop_skyline_bridge.glb", 540.0, -170.0, -4.0, 1.0],
 	[820.0, "prop_skyline_asia_hills.glb", 620.0, -30.0, -8.0, 1.3],
 	[820.0, "prop_skyline_domes.glb", 640.0, 60.0, -4.0, 1.15],
+	# the lit hillside behind: a larger, higher hills card past the first ones
+	[0.0, "prop_skyline_asia_hills.glb", 610.0, 20.0, 10.0, 1.8],
+	[820.0, "prop_skyline_asia_hills.glb", 760.0, 30.0, 8.0, 1.7],
 ]
+## Window glow of the skyline cards by time of day: the card windows were lost in the fog at night.
+const VISTA_GLOW: Dictionary = {"night": 3.0, "sunset": 1.6}
 const VISTA_NEAR_M: float = 260.0  ## hidden nearer than this: a flat card reads as a card up close
 const VISTA_FAR_M: float = 1400.0
 const CAFE: String = "res://assets/world/props_cc0/cafe_set.glb"
@@ -34,12 +39,21 @@ const BOLLARD_STEP_M: float = 1.8
 const WORLD_MASK: int = 1
 const TREE_SCALE: float = 0.6  ## photo plane tree, 6.9 m tall: one by every second terrace where its crown clears the road
 const TREE_CROWN_M: float = 2.6  ## crown reach at that scale (0.4 of the height); it may overhang the pavement, not the road
-const UPLIGHTS: int = 3
+const UPLIGHTS: int = 9  ## all warm OmniLights of this node: tree uplights and the hero terrace's interior spill
+## Start straight, in front of the race camera: plane trees on the kerb side of both pavements and one hero terrace.
+const STREET_S: Array[float] = [30.0, 380.0]
+const STREET_TREE_STEP_M: float = 30.0  ## 17 m made a closed tunnel of crowns over the start straight
+const STREET_TREE_SCALE: float = 0.45  ## smaller than the terrace tree: the race camera sits low and the 0.6 crowns hid the facades
+const TREE_ROAD_M: float = 0.6  ## trunk at least this far outside the drivable edge; the crown may overhang the road
+const TREE_UPLIGHT_EVERY: int = 2
+const HERO_S: Array[float] = [110.0, 190.0]  ## terrace centres along the start straight: right side, then left side
 
 var cafes: Array[Transform3D] = []
 var bollards: Array[Transform3D] = []
 var trees: Array[Transform3D] = []
 var vistas: Array[Node3D] = []
+var _lit_trees: Array[int] = []
+var _spills: Array[Vector3] = []
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -53,6 +67,7 @@ func _physics_process(_delta: float) -> void:
 	if track == null or track.length <= 0.0:
 		return
 	_vistas(track)
+	_street(track)
 	_terraces(track)
 	_build()
 
@@ -75,12 +90,83 @@ func _vistas(track: Track) -> void:
 		root.transform = Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)).scaled(Vector3.ONE * float(v[5])), global_transform.affine_inverse() * at)
 		add_child(root)
 		MaterialLibrary.apply(root)
+		var glow: float = float(VISTA_GLOW.get(String(track.get("time_of_day")), 1.0))
 		for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
+			if glow != 1.0:
+				_boost_glow(mi as MeshInstance3D, glow)
 			(mi as MeshInstance3D).visibility_range_begin = VISTA_NEAR_M
 			(mi as MeshInstance3D).visibility_range_end = VISTA_FAR_M
 			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			(mi as MeshInstance3D).layers = ((mi as MeshInstance3D).layers & ~1) | (1 << 4)
 		vistas.append(root)
+
+
+func _boost_glow(mi: MeshInstance3D, k: float) -> void:
+	for i: int in mi.mesh.get_surface_count():
+		var m: ShaderMaterial = mi.get_active_material(i) as ShaderMaterial
+		if m == null or m.get_shader_parameter("glow_energy") == null:
+			continue
+		var c: ShaderMaterial = m.duplicate() as ShaderMaterial
+		c.set_shader_parameter("glow_energy", float(m.get_shader_parameter("glow_energy")) * k)
+		mi.set_surface_override_material(i, c)
+
+
+## Start straight: a plane tree every STREET_TREE_STEP_M on both pavements (staggered), at the first clear spot from the
+## kerb outward, and one hero terrace per side in the camera's view, with bollards on the kerb and a warm interior spill.
+func _street(track: Track) -> void:
+	var half: float = track.width * 0.5
+	var n: int = 0
+	var s: float = STREET_S[0]
+	while s <= STREET_S[1]:
+		for side: float in [1.0, -1.0]:
+			var ss: float = fposmod(s + (0.0 if side > 0.0 else STREET_TREE_STEP_M * 0.5), track.length)
+			var p: Vector3 = track.get_point_at(ss)
+			var right: Vector3 = _flat_right(track, ss)
+			var off: float = half + TREE_ROAD_M + 0.1
+			while off <= half + 3.2:
+				var tp: Vector3 = p + right * side * off
+				var ty: float = _ground(tp, p.y)
+				if not is_nan(ty) and _off_road(track, tp, TREE_ROAD_M) and _clear(Vector3(tp.x, ty, tp.z), 0.35):
+					trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * STREET_TREE_SCALE), Vector3(tp.x, ty, tp.z)))
+					if n % TREE_UPLIGHT_EVERY == 0:
+						_lit_trees.append(trees.size() - 1)
+					n += 1
+					break
+				off += 0.3
+		s += STREET_TREE_STEP_M
+	for h: int in HERO_S.size():
+		var side: float = 1.0 if h == 0 else -1.0
+		var ss: float = fposmod(HERO_S[h], track.length)
+		var p: Vector3 = track.get_point_at(ss)
+		var right: Vector3 = _flat_right(track, ss) * side
+		var along: Vector3 = Vector3.UP.cross(right)
+		var off: float = half + 6.0
+		while off >= half + 1.8:  # nearest the facade first: the terrace sits against the cafe front
+			var row: Array[Transform3D] = []
+			for k: int in 3:
+				var c: Vector3 = p + right * off + along * (float(k) - 1.0) * 2.0
+				var gy: float = _ground(c, p.y)
+				if is_nan(gy) or not _off_road(track, c, 1.2) or not _clear(Vector3(c.x, gy, c.z), CAFE_CLEAR_M):
+					break
+				row.append(Transform3D(Basis(Vector3.UP, atan2(-right.x, -right.z) + _rng.randf_range(-0.3, 0.3)), Vector3(c.x, gy, c.z)))
+			if row.size() == 3:
+				cafes.append_array(row)
+				_spills.append(row[1].origin + Vector3.UP * 2.6 + right * 0.8)
+				var m: float = -3.6
+				while m <= 3.6:
+					var b: Vector3 = p + right * (half + 0.5) + along * m
+					var by: float = _ground(b, p.y)
+					if not is_nan(by) and _off_road(track, b, 0.4) and _clear(Vector3(b.x, by, b.z), 0.2):
+						bollards.append(Transform3D(Basis(), Vector3(b.x, by, b.z)))
+					m += BOLLARD_STEP_M
+				break
+			off -= 0.4
+
+
+func _flat_right(track: Track, s: float) -> Vector3:
+	var t: Vector3 = track.get_tangent_at(s)
+	t.y = 0.0
+	return t.normalized().cross(Vector3.UP)
 
 
 func _terraces(track: Track) -> void:
@@ -152,6 +238,8 @@ func _build() -> void:
 	var end_m: float = CAFE_RANGE_M[1] if low else CAFE_RANGE_M[0]
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
 	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
+	for i: int in _spills.size():  # the lit kahvehane interior spilling onto its terrace
+		_light("terrace_spill_%d" % i, _spills[i], 3.0, 9.0, inv)
 	if trees.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -168,15 +256,23 @@ func _build() -> void:
 	mmi.visibility_range_end = 220.0
 	mmi.layers = (mmi.layers & ~1) | (1 << 4)
 	add_child(mmi)
-	for i: int in mini(trees.size(), UPLIGHTS):  # warm light washing up into the crown, as the concept's square tree
-		var l := OmniLight3D.new()
-		l.name = "tree_uplight_%d" % i
-		l.light_color = Color(1.0, 0.72, 0.42)
-		l.light_energy = 2.2
-		l.omni_range = 7.5
-		l.shadow_enabled = false
-		l.position = inv * (trees[i].origin + Vector3.UP * 0.6)
-		add_child(l)
+	var lights: int = 0
+	for i: int in _lit_trees:  # warm light washing up into the crown, as the concept's square tree
+		if i >= trees.size() or lights >= UPLIGHTS - _spills.size():
+			continue
+		_light("tree_uplight_%d" % lights, trees[i].origin + Vector3.UP * 0.6, 2.2, 7.5, inv)
+		lights += 1
+
+
+func _light(n: String, at: Vector3, energy: float, rng: float, inv: Transform3D) -> void:
+	var l := OmniLight3D.new()
+	l.name = n
+	l.light_color = Color(1.0, 0.72, 0.42)
+	l.light_energy = energy
+	l.omni_range = rng
+	l.shadow_enabled = false
+	l.position = inv * at
+	add_child(l)
 
 
 func _emit(tag: String, mesh: Mesh, xfs: Array[Transform3D], inv: Transform3D, end_m: float) -> void:
