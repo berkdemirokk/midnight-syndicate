@@ -243,6 +243,7 @@ var _pass_t: float = 0.0  ## s since the pass started
 var _cooldown_t: float = 0.0  ## s left before a new pass may start after an abort
 var _go_s: float = 0.0  ## track progress at GO
 var _go_lat: float = 0.0  ## lateral offset at GO (the grid lane)
+var grid_throttle: bool = false  ## frozen on the grid: hold the throttle (the autopilot presses it on the last lamp for a perfect start); cleared at GO
 var _grid_hold: bool = false  ## started behind the line: keep the grid lane for grid_hold_m
 var _race_t: float = 0.0  ## s since GO (racing, not reversing)
 var _race_m: float = 0.0  ## m along the race since GO, unwrapped (a lap is not wrapped back to zero)
@@ -337,6 +338,7 @@ func set_reference_gap(gap: float) -> void:
 ## On GO (true) the grid lane is recorded: a car that starts behind the line keeps it for grid_hold_m.
 func set_racing(on: bool) -> void:
 	_racing = on
+	grid_throttle = false
 	_mode = Mode.RACE
 	_idle_t = 0.0
 	_anchor_s = -1.0
@@ -347,7 +349,9 @@ func set_racing(on: bool) -> void:
 		var pos: Vector3 = _car.global_position
 		_go_s = _track.get_progress(pos)
 		_go_lat = _lateral_at(pos, _go_s)
-		_grid_hold = _wrap_signed(_go_s) < 0.0
+		# Behind the painted start/finish line, not behind progress 0: on Dolapdere, Taksim and Nisantasi the line sits
+		# 70+ m along, the grid read as ahead of it, nobody held a lane and six cars steered for the racing line at once.
+		_grid_hold = _wrap_signed(_go_s - _track.get_finish_s()) < 0.0
 		_race_m = 0.0
 		_race_t = 0.0
 		_race_s_prev = _go_s
@@ -363,6 +367,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _racing:
 		inp.clear()
+		inp.throttle = 1.0 if grid_throttle else 0.0
 		if _car.speed_kmh > COAST_SPEED_KMH:
 			inp.brake = COAST_BRAKE
 		return
