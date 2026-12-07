@@ -1,5 +1,14 @@
 # Progress
 
+## Session 2026-12-07: Taksim district pilot (branch claude/district-taksim-7963cb)
+- 160f6ef4: Taksim LOD1 window depth (heads/sills), stocked shop rooms, three own blocks bld_tk_a4/a5/a6 replace the Yildirim apartman (73 instances). LOD0 4718..9437 tris, LOD1/LOD0 <= 0.30.
+- 4433cbd0 + 61b5f187: 24 festoon light strings across Cumhuriyet Caddesi (Low-visible), Taksim-only facade palette (sage, rose, ochre, white stone, graphite), red heritage tram on the square.
+- caddcd83: impostor atlases a4-a6 VRAM-compressed; ship_modular.py writes .import for new atlases.
+- Evidence: evidence/district_quality_20261207/before_after/taksim/ (4eb46091 vs caddcd83, same cameras, day/sunset/night x High desktop + Low --phone-profile, 5 cameras each), capture_matrix/taksim.csv. All sidecars lighting_valid true, RTX 5060 Ti.
+- Chase frame counts (single frame, not lap peak): Low phone day 169/186919 -> 172/188647, night 168/184299 -> 170/185907; High day 279/302235 -> 283/314271. Lap-wide peak, GPU/CPU ms and iPhone: NOT RUN. No Taksim golden in manifest.
+- Tests: taksim, taksim_square, kit_families, district_taksim, district_identity, city_catalog 28/0; memory_diet, mobile_readiness 20/0.
+- Open: tram sits on the square, not in the race lane; no avenue rails; a red box prop at the kerb is not Taksim-owned (city-quality).
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.

@@ -1,0 +1,192 @@
+{
+ "before": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "after": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "before_spot_0": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "after_spot_0": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "before_spot_1": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "after_spot_1": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "before_spot_2": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "after_spot_2": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "before_spot_3": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ },
+ "after_spot_3": {
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "adapter_type": "discrete",
+  "anisotropic_filtering": 16,
+  "gallivm_perf": "",
+  "lighting_valid": true,
+  "msaa_3d": 2,
+  "phone_profile": false,
+  "preset": "high",
+  "rendering_method": "mobile",
+  "scaling_3d_scale": 1.0,
+  "screen_space_aa": "off",
+  "showroom": false,
+  "software_renderer": false,
+  "viewport_size": [
+   1920,
+   1061
+  ]
+ }
+}
