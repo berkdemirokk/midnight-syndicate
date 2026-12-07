@@ -29,7 +29,7 @@ const TERRACE_SIGNS: PackedStringArray = ["sign_box_cumba_cay_ocagi", "sign_box_
 const TERRACE_MAX: int = 12
 const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider box reaches the awning line, 1.2 m out
 const CAFE_CLEAR_M: float = 0.45
-const CAFE_RANGE_M: Array[float] = [70.0, 40.0]  ## High/Medium, Low
+const CAFE_RANGE_M: Array[float] = [50.0, 40.0]  ## High/Medium, Low; High was 70: a cafe set is 3k triangles (High day budget)
 const BOLLARD_STEP_M: float = 1.8
 const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
@@ -74,8 +74,10 @@ var _lit_trees: Array[int] = []
 var _spills: Array[Vector3] = []
 var people: Array = []  ## [Transform3D, Color custom] per person
 var bunting_spans: int = 0
+const LOW_LAMP_SCALE: float = 0.55
 var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
 var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
+var lamps_dimmed: int = 0
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -310,6 +312,7 @@ func _props(track: Track) -> void:
 	mi.name = "street_props"
 	mi.mesh = mesh
 	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # small clutter: no shadow pass (High day budget)
 	mi.visibility_range_end = 260.0
 	mi.layers = (mi.layers & ~1) | (1 << 4)
 	mi.transform = global_transform.affine_inverse()
@@ -565,6 +568,8 @@ func _build() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var low: bool = Settings.get_preset_id() == "low"
 	var end_m: float = CAFE_RANGE_M[1] if low else CAFE_RANGE_M[0]
+	if low:
+		_dim_lamps()
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
 	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
@@ -580,6 +585,18 @@ func _build() -> void:
 			continue
 		_light("tree_uplight_%d" % lights, trees[i].origin + Vector3.UP * 0.6, 2.2, 7.5, inv)
 		lights += 1
+
+
+## Low night: the street lamp spots 3-5 m from the shop fronts burnt the cream fronts, awnings and piers to flat
+## white at the left kerb (p6 kerb_night_low); the baked lamp pools keep the road lit.
+func _dim_lamps() -> void:
+	var lighting: Node = get_parent().get_node_or_null("Lighting")
+	if lighting == null:
+		return
+	for l: Node in lighting.get_children():
+		if l is Light3D and String(l.name).begins_with("lamp_head"):
+			(l as Light3D).light_energy *= LOW_LAMP_SCALE
+			lamps_dimmed += 1
 
 
 func _light(n: String, at: Vector3, energy: float, rng: float, inv: Transform3D) -> void:
