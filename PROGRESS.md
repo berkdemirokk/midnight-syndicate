@@ -19,6 +19,14 @@
   from this branch; re-baseline is a lead/owner step.
 - Local headless (Windows): perf_card 14, memory_diet 6, perf_presets 6, settings_features 6, ui_settings 5, race_scene 17,
   detail_profile 8, mobile_readiness 15, car_materials 16: 93 tests, 0 failed. Full suite: CI after push.
+## Session 2026-12-07: audio ear check (Track E)
+- **Owner ear approval (2026-12-07): all 36 ear-check items and the in-game mix marked keep.** No E2 fixes needed.
+- `37b2d652` `tools/audio_synth/ear_kit.py` builds `evidence/audio/ear_check/` (36 MP3s, ~7.5 min, `ear_check.m3u`,
+  README); keep/fix table in BLOCKERS.md "Audio ear check". MusicPlayer mutes Master on mobile interruption
+  (APPLICATION_PAUSED / FOCUS_OUT, unmutes on RESUMED / FOCUS_IN); iOS session category stays Godot's default Ambient
+  (obeys the silent switch). Music/SFX/engine/UI sliders and the -2 dB master limiter already existed.
+- Tests (headless, desktop, --only audio, mobile_readiness, settings sets): 84 tests, 0 failed.
+- Open: no dedicated street ambience bed (wind, rain, road noise only); owner kept it as is.
 
 ## Session 2026-12-07 (later): hero car 2, Kestrel Strike = Aerovane Raze (Firestorm redesign)
 - `4eb46091` Kestrel Strike rebuilt from "Modern Sport Car 3D Concept - Firestorm Inferno" (jojoclaim, CC BY 4.0,
