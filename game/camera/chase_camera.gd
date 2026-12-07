@@ -462,14 +462,11 @@ func _update_feel(delta: float) -> void:
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
 	
-	# G-force lean: lateral acceleration adds sustained roll (beyond yaw-based roll)
+	# G-force lean: centripetal acceleration (yaw rate x forward speed) adds sustained roll beyond yaw roll.
 	var lat_accel: float = 0.0
 	if is_instance_valid(target):
-		var lat: Vector3 = target.linear_velocity - target.global_transform.basis.z * target.forward_speed
-		lat_accel = lat.length() / 12.0  ## ~1.0 at ~12 m/s^2 lateral
-		lat_accel = clampf(lat_accel, -1.0, 1.0)
-		# Sign: positive yaw turns left, lateral accel pushes right (negative roll)
-		lat_accel = -lat_accel * sign(yaw_norm) if abs(yaw_norm) > 0.01 else 0.0
+		## ~1.0 at 12 m/s^2; positive yaw turns left and leans the camera left (negative roll), like yaw_roll
+		lat_accel = -clampf(target.angular_velocity.y * target.forward_speed / 12.0, -1.0, 1.0)
 	
 	var roll_goal: float = 0.0
 	if mode == Mode.CHASE:
@@ -481,8 +478,9 @@ func _update_feel(delta: float) -> void:
 		roll_goal = clampf(combined, -max_rad, max_rad)
 	roll_rad = lerpf(roll_rad, roll_goal, 1.0 - exp(-delta / maxf(roll_smooth_s, MIN_DIV)))
 	
-	# Weight transfer: camera pitch follows longitudinal accel (nose dive on brake, squat on accel)
-	var pitch_goal: float = -accel_n * deg_to_rad(1.8)  ## 1.8 deg max pitch
+	# Weight transfer: braking dives the view (Basis(x, +a) looks up, so dive is negative). No squat tilt on
+	# throttle: looking up pushes the car past the 12 deg framing limit (test_chase_camera_behind_car_after_five_seconds).
+	var pitch_goal: float = minf(accel_n, 0.0) * deg_to_rad(1.8)
 	pitch_rad = lerpf(pitch_rad, pitch_goal, 1.0 - exp(-delta / 0.15))  ## fast pitch response
 
 

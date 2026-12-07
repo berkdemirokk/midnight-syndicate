@@ -78,6 +78,7 @@ func test_archetypes_answer_the_wheel_differently() -> void:
 			_hold(car, 120.0)
 			await frames(1)
 			guard += 1
+		check(car.speed_kmh >= 115.0, "%s reached 120 km/h before the corner (%.0f)" % [id, car.speed_kmh])
 		car.input.steer = 1.0
 		var sum: float = 0.0
 		var n: int = 0

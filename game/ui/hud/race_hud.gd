@@ -1126,6 +1126,8 @@ func _reset_countdown() -> void:
 	_go_t = -1.0
 	_intro = false
 	_gear_flash = 0.0
+	_pos_flash = 0.0
+	_ints.clear()  # a retry must not compare against the last race's place or lap
 	if _countdown != null:
 		_countdown.scale = COUNTDOWN_BASE
 		_countdown.modulate.a = 1.0

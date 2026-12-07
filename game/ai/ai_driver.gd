@@ -306,7 +306,7 @@ func derive_personality() -> void:
 	_p_aggr = rng.randf_range(-1.0, 1.0) * personality_strength
 	_p_def = rng.randf_range(0.0, 1.0) * personality_strength
 	_p_nitro = rng.randf_range(-1.0, 1.0) * personality_strength
-	_p_mistake = rng.randf_range(0.0, 1.0) * personality_strength
+	_p_mistake = clampf(rng.randf_range(0.0, 1.0) * personality_strength, 0.0, 1.0)  # >1 makes the lapse gap 0
 	_p_kind = rng.randf_range(-1.0, 1.0) * personality_strength
 	_lapse_wait = p_lapse_gap_s * (1.0 - 0.5 * _p_mistake) * rng.randf_range(0.6, 1.0)
 
@@ -919,7 +919,8 @@ func _defence_shift(v: float, delta: float) -> float:
 			_clear_defence()
 			return 0.0
 		return float(_defend_side) * defence_shift
-	if absf(_zone_curv) >= shift_stop_curvature:
+	# Same bend gate as the release above: a start the next tick would release flickers the cover.
+	if absf(_zone_curv) >= minf(shift_stop_curvature, corner_hold_curvature):
 		return 0.0
 	var band: float = car_width + lane_margin
 	for i: int in _near_n:
