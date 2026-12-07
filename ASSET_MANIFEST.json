@@ -20053,8 +20053,8 @@
       "bytes": 8481,
       "sha256": "c11fae350df7c7954682693e4417a03ea55dea0dc1e3033456cc9248d3e8a1dd",
       "test_result": "pass",
-      "added": "2026-12-01",
-      "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
+      "added": "2026-12-07",
+      "notes": "Yildirim details materials plus the bld_yd block materials"
     },
     {
       "id": "world_world_barcelona_eixample_barcelona_eixample_road",
@@ -29899,8 +29899,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 616680,
-      "sha256": "00441954fc870d8242707e4d982ce0189856d7eb42b4bbe1f6afeae05e6673ff",
+      "bytes": 630344,
+      "sha256": "d461d984a32623daca2deb5011d32d54279ddf623b618d9156402b5a85fa7c3e",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -29960,8 +29960,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 845384,
-      "sha256": "c880a36f67f5ed36e4526133906d25d8dbf2e97a6357af1684a4ceae010e976a",
+      "bytes": 867268,
+      "sha256": "3dc918871e26db19052b7e6209e1d2db7cfbab18efacdff2f4574dde6ad2319f",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30021,8 +30021,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 609704,
-      "sha256": "f69437c079b93ed49d2d7bbc06b1be2af505190ff47b701ad2bcf55ad09958ae",
+      "bytes": 625828,
+      "sha256": "e58f50b742475127a560719345ab653ccc0d60254f528127c763b1b72ecbb86c",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30082,8 +30082,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 704316,
-      "sha256": "ab3d9f82a33bca78e410213af143c9d6d3ba739e285140e53714df09c08c207e",
+      "bytes": 720428,
+      "sha256": "802089bdb0e3af5ca749c32e93e7c3483ef68ae645f696c7c7c1eb7dc9bcd2a5",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30143,8 +30143,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 402868,
-      "sha256": "8c7186ae142d6c380089d20a2d299c46990a33aefdf69497d09b32dec12a575b",
+      "bytes": 414084,
+      "sha256": "34edf0a3aaca62ab1b9ca0547ada9f49546a0094bd323854e4f5bf1df40f6fa1",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30204,8 +30204,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 398532,
-      "sha256": "dd5e13db6a84a608f0d5328d81d9f0ecc89c23d39e4fbc635d71384808f8512f",
+      "bytes": 409748,
+      "sha256": "988608b01ef7318de42406693ab51e4aa0ecd2ff4c3fe2d77a727f419fd6c2a9",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30265,8 +30265,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1015204,
-      "sha256": "931d88af78fccf2db3626e291cd0dcb8b12e7c6cadc748a14bcd357e69a928a5",
+      "bytes": 1038660,
+      "sha256": "af7a41fc9a676607e837c59f06574e2f587649ed6edd6fdfe7aa0c27821aec32",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30326,8 +30326,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 810992,
-      "sha256": "3f712bfc6a2184f628631f2c725976aa875fa0545549e20910c2605fbbcbca0b",
+      "bytes": 839344,
+      "sha256": "7c0275fbcf5b2885731202e7876df6b8357400593ba2915747f68e9ec66d7ab6",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30387,8 +30387,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 992868,
-      "sha256": "c671a4ef36310b62b01aef3b9dc9f08b70d066388979232abbfbd7f620fa7ae5",
+      "bytes": 1021220,
+      "sha256": "11733e90c5b19ba696b9ffc0aa16baed252afe2cf6a5e4e463dacc058579bd87",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30448,8 +30448,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 868824,
-      "sha256": "f3d62385804c5cc19598370ea97903d7c162e7104c7421690e725e2c7a6ce8f8",
+      "bytes": 895952,
+      "sha256": "902604d963c921560b4700f4227a44b8047e463579e58cb4451e6284aea93ab3",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
@@ -30509,8 +30509,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 18297,
-      "sha256": "6595a46a14d1ae8f5b272a97ac556902d07d6fe405e361c5e3b7cf689a47f321",
+      "bytes": 18307,
+      "sha256": "534c10b3146d21b8ab80d87f982eff9a12ad415e8e4bffb07029d06417809914",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"

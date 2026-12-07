@@ -29,7 +29,7 @@
    "tris": {
     "LOD0": 5856,
     "LOD1": 1298,
-    "LOD2": 34
+    "LOD2": 166
    },
    "materials": [
     "M_Apt_AC",
@@ -126,7 +126,7 @@
    "tris": {
     "LOD0": 8404,
     "LOD1": 1438,
-    "LOD2": 34
+    "LOD2": 262
    },
    "materials": [
     "M_Apt_Dish",
@@ -221,7 +221,7 @@
    "tris": {
     "LOD0": 5776,
     "LOD1": 1300,
-    "LOD2": 34
+    "LOD2": 190
    },
    "materials": [
     "M_Apt_AC",
@@ -318,7 +318,7 @@
    "tris": {
     "LOD0": 6908,
     "LOD1": 1556,
-    "LOD2": 34
+    "LOD2": 190
    },
    "materials": [
     "M_Apt_AC",
@@ -414,7 +414,7 @@
    "tris": {
     "LOD0": 3572,
     "LOD1": 744,
-    "LOD2": 34
+    "LOD2": 142
    },
    "materials": [
     "M_Apt_AwningGreen",
@@ -509,7 +509,7 @@
    "tris": {
     "LOD0": 3496,
     "LOD1": 752,
-    "LOD2": 34
+    "LOD2": 142
    },
    "materials": [
     "M_Awning_Red",
@@ -603,7 +603,7 @@
    "tris": {
     "LOD0": 10678,
     "LOD1": 1498,
-    "LOD2": 34
+    "LOD2": 262
    },
    "materials": [
     "M_Apt_AwningOchre",
@@ -699,7 +699,7 @@
    "tris": {
     "LOD0": 7460,
     "LOD1": 2014,
-    "LOD2": 34
+    "LOD2": 310
    },
    "materials": [
     "M_Apt_AC",
@@ -809,7 +809,7 @@
    "tris": {
     "LOD0": 9422,
     "LOD1": 2102,
-    "LOD2": 34
+    "LOD2": 310
    },
    "materials": [
     "M_Apt_AC",
@@ -920,7 +920,7 @@
    "tris": {
     "LOD0": 7934,
     "LOD1": 2284,
-    "LOD2": 34
+    "LOD2": 298
    },
    "materials": [
     "M_Apt_Dish",

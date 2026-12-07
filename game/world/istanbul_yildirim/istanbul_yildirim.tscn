@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_street_life.gd" id="2_life"]
+[ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_dressing.gd" id="3_dress"]
 
 [node name="IstanbulYildirim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -17,8 +18,8 @@ lamp_district_scale = {
 "millet": 4.0,
 "sadullah": 3.0
 }
-fog_begin_m = 90.0
-fog_end_m = 440.0
+fog_begin_m = 120.0
+fog_end_m = 1000.0
 ambient_color = Color(0.25, 0.19, 0.13, 1)
 ambient_energy = 2.0
 glow_intensity = 0.75
@@ -192,3 +193,6 @@ material_looks = {
 
 [node name="StreetLife" type="Node3D" parent="."]
 script = ExtResource("2_life")
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("3_dress")

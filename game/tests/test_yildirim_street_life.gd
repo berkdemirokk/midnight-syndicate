@@ -45,3 +45,32 @@ func test_people_and_laundry() -> void:
 			low += 1
 	check(low == 0, "%d laundry lines hang under %.1f m over the road" % [low, LINE_CLEAR_M])
 	await cleanup([track])
+
+
+## Dressing (world/istanbul_yildirim/yildirim_dressing.gd): the skyline cards stand at the ends of both straights, the
+## kahvehane terraces and bollards stay on the pavement, and the uplights stay few.
+func test_dressing() -> void:
+	var track: CityBuilder = (load(SCENE_PATH) as PackedScene).instantiate() as CityBuilder
+	add(track)
+	await frames(4)
+	var dr: YildirimDressing = track.get_node_or_null("Dressing") as YildirimDressing
+	check(dr != null, "the Yildirim track has no Dressing node")
+	if dr == null:
+		await cleanup([track])
+		return
+	metric("yildirim_vista_cards", dr.vistas.size())
+	metric("yildirim_cafe_sets", dr.cafes.size())
+	metric("yildirim_bollards", dr.bollards.size())
+	metric("yildirim_terrace_trees", dr.trees.size())
+	check(dr.vistas.size() >= 4, "only %d vista cards" % dr.vistas.size())
+	check(dr.cafes.size() >= 6, "only %d cafe sets" % dr.cafes.size())
+	var half_road: float = float(track.get("width")) * 0.5
+	var on_road: int = 0
+	for xf: Transform3D in dr.cafes + dr.bollards + dr.trees:
+		var c: Vector3 = track.get_point_at(track.get_progress(xf.origin))
+		if Vector2(xf.origin.x - c.x, xf.origin.z - c.z).length() < half_road + 0.3:
+			on_road += 1
+	check(on_road == 0, "%d terrace pieces stand on the road" % on_road)
+	var lights: int = dr.find_children("*", "OmniLight3D", false, false).size()
+	check(lights <= YildirimDressing.UPLIGHTS, "%d uplights" % lights)
+	await cleanup([track])
