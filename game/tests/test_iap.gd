@@ -29,6 +29,7 @@ func _restore(old: Dictionary) -> void:
 ## A service on a mock store with the products already loaded.
 func _service() -> Array:
 	var svc: Node = SERVICE.new()
+	svc.enabled = true  # the purchase flow itself, kept for a later version (1.0 ships with PURCHASES_ENABLED false)
 	var mock := IapBackendMock.new()
 	svc.use_backend(mock, true)
 	svc.pump()
