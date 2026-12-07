@@ -50,3 +50,38 @@ func test_fade_restarts_and_footer_buttons_are_tall() -> void:
 	check(tall, "every results button is at least 88 px tall")
 	cleanup([screen])
 	await frames(2)
+
+
+## D1 #13: the GAP column uses the race clock's precision and a unit, so "+3.200" no longer reads as a number.
+func test_gap_column_reads_as_seconds_and_fits() -> void:
+	check(ResultsScreen.fmt_gap(3.2) == "+3.20 s", "3.2 s gap reads '%s'" % ResultsScreen.fmt_gap(3.2))
+	check(ResultsScreen.fmt_gap(0.004) == "+0.00 s", "tiny gap reads '%s'" % ResultsScreen.fmt_gap(0.004))
+	check(ResultsScreen.fmt_gap(59.994) == "+59.99 s", "just under a minute reads '%s'" % ResultsScreen.fmt_gap(59.994))
+	check(ResultsScreen.fmt_gap(62.4) == "+1:02.40", "62.4 s gap reads '%s'" % ResultsScreen.fmt_gap(62.4))
+	var rows: Array[Dictionary] = [
+		{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 20.0},
+		{"name": "B", "position": 2, "total_time": 73.2, "best_lap": 21.0, "is_player": true},
+		{"name": "C", "position": 3, "total_time": 135.48, "best_lap": 22.0}]
+	for phone: bool in [true, false]:
+		MSTheme.set_phone(phone)
+		var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen
+		add(screen)
+		await frames(2)
+		screen.show_results(rows, {"cash": 10, "rep": 1})
+		await frames(2)
+		var row_texts: Array = screen.get("_row_texts")
+		check((row_texts[1][3] as HudText).text == "+3.20 s", "row 2 gap '%s'" % (row_texts[1][3] as HudText).text)
+		check((row_texts[2][3] as HudText).text == "+1:05.48", "row 3 gap '%s'" % (row_texts[2][3] as HudText).text)
+		for ri: int in row_texts.size():
+			var w: float = (row_texts[ri][3] as HudText).width()
+			check(w <= ResultsScreen.COL_GAP_W + 0.5, "phone=%s row %d gap %.0f px wider than its %.0f px column" % [str(phone), ri, w, ResultsScreen.COL_GAP_W])
+		cleanup([screen])
+		await frames(2)
+	MSTheme.set_phone(false)
+
+
+## D1 #14: the finish-line checker follows the title instead of sitting alone at the far end of the row.
+func test_checker_follows_the_title() -> void:
+	var r: Rect2 = ResultsScreen.checker_rect(Vector2(100.0, 40.0), 300.0, 48.0)
+	check(is_equal_approx(r.position.x, 400.0 + ResultsScreen.CHECKER_GAP_PX), "checker starts %.0f px after the title" % (r.position.x - 400.0))
+	check(is_equal_approx(r.get_center().y, 64.0), "checker centred on the title line")

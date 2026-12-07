@@ -816,6 +816,7 @@ func _build_panel(ins: Vector4) -> void:
 		sc.custom_minimum_size = Vector2(0.0, PAGE_H_PHONE)
 		sc.add_child(pages)
 		col.add_child(sc)
+		ScrollFade.attach(sc, MSTheme.GRAPHITE_2)
 	else:
 		col.add_child(pages)
 	_pages["paint"] = _build_paint_page()

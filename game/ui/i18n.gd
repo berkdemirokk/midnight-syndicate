@@ -115,6 +115,7 @@ const DICT: Dictionary = {
 	"settings.motion_low": {"tr": "AZALTILMIŞ", "en": "REDUCED", "es": "REDUCIDOS", "ca": "REDUÏTS"},
 	"settings.motion_full": {"tr": "TAM", "en": "FULL", "es": "COMPLETOS", "ca": "COMPLETS"},
 	"settings.language": {"tr": "DİL", "en": "LANGUAGE", "es": "IDIOMA", "ca": "IDIOMA"},
+	"settings.language_desc": {"tr": "Menüler, yarış ekranı ve para işareti hemen bu dile geçer.", "en": "Menus, the race screen and the money mark switch to this language at once.", "es": "Los menús, la pantalla de carrera y el símbolo del dinero cambian a este idioma al instante.", "ca": "Els menús, la pantalla de cursa i el símbol dels diners canvien a aquest idioma a l'instant."},
 	"settings.credits": {"tr": "EMEĞİ GEÇENLER", "en": "CREDITS", "es": "CRÉDITOS", "ca": "CRÈDITS"},
 	"settings.lang_tr": {"tr": "TÜRKÇE", "en": "TÜRKÇE", "es": "TÜRKÇE", "ca": "TÜRKÇE"},
 	"settings.lang_en": {"tr": "ENGLISH", "en": "ENGLISH", "es": "ENGLISH", "ca": "ENGLISH"},

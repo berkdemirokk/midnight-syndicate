@@ -59,6 +59,7 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_col.add_child(scroll)
+	ScrollFade.attach(scroll)  # a row cut by the bottom edge reads as "more below"
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", ROW_GAP_PX)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
