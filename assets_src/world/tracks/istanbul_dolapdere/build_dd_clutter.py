@@ -175,7 +175,7 @@ def main():
         print("piece", o.name, n, "tris", [m.name for m in o.data.materials])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", export_apply=True, export_yup=True,
-                              export_materials="PLACEHOLDER")
+                              export_materials="EXPORT")
     print("wrote", OUT, tris, "tris")
 
 

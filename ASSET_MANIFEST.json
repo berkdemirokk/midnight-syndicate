@@ -31545,8 +31545,8 @@
       "tris": 714,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 43304,
-      "sha256": "426816c43a7a757f61137a23854d680cfc3f480516b199d4fd552fe5b89d4379",
+      "bytes": 43992,
+      "sha256": "2ef95d3b1ab6d5f12c7dd1e76323a9aca39144475106c2b9274e11d6883359ca",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Dolapdere wall clutter kit (AC unit, downpipe, shoe, junction box, conduit), assets_src/world/tracks/istanbul_dolapdere/build_dd_clutter.py"

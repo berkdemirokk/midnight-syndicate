@@ -405,7 +405,8 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 		var am := ArrayMesh.new()
 		for mn: String in by_mat:
 			(by_mat[mn] as SurfaceTool).commit(am)
-			am.surface_set_material(am.get_surface_count() - 1, MaterialLibrary.get_material(mn))
+			if MaterialLibrary.is_bound(mn):  # an unknown name would count as unbound (magenta) in the library report
+				am.surface_set_material(am.get_surface_count() - 1, MaterialLibrary.get_material(mn))
 		var cmi := MeshInstance3D.new()
 		cmi.name = "dd_clutter_%d_%d" % [key.x, key.y]
 		cmi.mesh = am
