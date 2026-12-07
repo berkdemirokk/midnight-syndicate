@@ -416,6 +416,14 @@ func _build_race() -> void:
 		rows.name = "StreetFronts"
 		_world.add_child(rows)
 		rows.setup(track, config_used.time_of_day)
+	if not dev_track_used and IstanbulDressing.handles(config_used.track_scene):  # Taksim, Nisantasi, Dolapdere street dressing
+		var district := IstanbulDressing.new()
+		district.name = "IstanbulDressing"
+		_world.add_child(district)
+		district.setup(track, config_used.time_of_day, Settings.get_preset_id() == "low")
+		for m: ShaderMaterial in district.road_materials:  # cobble copies get the planar mirror and wetness like the asphalt
+			if not _road_mats.has(m):
+				_road_mats.append(m)
 	ContactShadow.set_time_of_day(config_used.time_of_day)
 	if _post_fx == null:
 		_post_fx = PostFx.new()

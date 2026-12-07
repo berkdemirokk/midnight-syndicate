@@ -18402,7 +18402,7 @@
       "material_count": 0,
       "bytes": 62367,
       "sha256": "e20f6329f290ff0a43e23bc2147e17f9afbcbaee331db30304d600b049364354",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18419,7 +18419,7 @@
       "material_count": 0,
       "bytes": 23823,
       "sha256": "3cf577fa9de8fd9529fa197fe3587a0f76720ec07a3e641b5513346d7da606c9",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -18436,7 +18436,7 @@
       "material_count": 0,
       "bytes": 5016,
       "sha256": "5e7a69ae665dd76c3c20da85033b79051d1072f0995c847dde99f182e3ce9b8a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -22848,7 +22848,7 @@
       "material_count": 0,
       "bytes": 595456,
       "sha256": "30cc4c0c3dd3af8605727144348ce9429b64e495184634bcfa3c12d64c35b3e1",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -22865,7 +22865,7 @@
       "material_count": 0,
       "bytes": 534400,
       "sha256": "b39b8e8909a981647ef23581dfd27cc27db2f80a0076cf1324f80e35006e0e1a",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -22882,7 +22882,7 @@
       "material_count": 0,
       "bytes": 585112,
       "sha256": "e4fd8fb66afa2cb8578288582355370946e033bdb27c158d9466eaa2a53804ac",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23040,7 +23040,7 @@
       "material_count": 0,
       "bytes": 260938,
       "sha256": "e4be18f51c31d7ff123ada048223d343b03a5511d2d38b38e859c790d91e1e5b",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23062,7 +23062,7 @@
       "material_count": 0,
       "bytes": 9351,
       "sha256": "9239adef9eef8d1ea8aeac80b0c95d6063d051a41a711c40f1817ae586ca65ad",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23084,7 +23084,7 @@
       "material_count": 0,
       "bytes": 236809,
       "sha256": "3de4fe0d3dd53d5d81bace8fe8265698cfc2c602e7e1e91a5211ecffa39ec87f",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23106,7 +23106,7 @@
       "material_count": 0,
       "bytes": 8603,
       "sha256": "b8ab11732a2082492326eba2dab5e5406c880c124008ae07010e33a65dd43f1e",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23128,7 +23128,7 @@
       "material_count": 0,
       "bytes": 246627,
       "sha256": "23088eec077ed490dfd138812d59564888b63dc64789ec10134f8af3c30dcbc5",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -23150,7 +23150,7 @@
       "material_count": 0,
       "bytes": 9571,
       "sha256": "4073d16b5ec6c22badd6c66d2ad193b40a7f02145c160a3c52d8c7fdaaaeabee",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -24335,7 +24335,7 @@
       "material_count": 0,
       "bytes": 521824,
       "sha256": "4eac048e7350f1112fd7f04c1b4032c5290d95d05047a4547e565ba5db9b935f",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -24374,7 +24374,7 @@
       "material_count": 0,
       "bytes": 228699,
       "sha256": "df73a4c8a0984663727c9f735d57d5dac1c7e8fbbfd650300c97681ea4759a54",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -24396,7 +24396,7 @@
       "material_count": 0,
       "bytes": 9574,
       "sha256": "a22ff73f067f138ce09fbf86d83d12237dd59f6a838fe45c7d063bb9093a7b09",
-      "test_result": "unvalidated",
+      "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
@@ -28609,6 +28609,151 @@
       "test_result": "pass",
       "added": "2026-12-06",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
+    },
+    {
+      "id": "istanbul_props_real_red_heritage_tram",
+      "kind": "model",
+      "path": "game/assets/world/props_real/tram/red_heritage_tram.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 4,
+      "bytes": 15808,
+      "sha256": "3c0d124e8bdd408b26bf23005b4ad67e6f71b07c0d657c41015ac38d41be466c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim side spur tram, original livery, no operator logo (assets_src/world/tram/build_red_tram.py)"
+    },
+    {
+      "id": "tex_cc0_paving_stones_070",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/paving_stones_070",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/PavingStones070",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "tris": 0,
+      "texture_sizes": {
+        "PavingStones070_1K-JPG_Color.jpg": [
+          1024,
+          1024
+        ],
+        "PavingStones070_1K-JPG_NormalGL.jpg": [
+          1024,
+          1024
+        ],
+        "PavingStones070_1K-JPG_Roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 4421960,
+      "sha256": "cd75c6de4c46374dea779ed852fc3e5fc498a188f7156daae43b46c07877c007",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim road cobble: wet_asphalt albedo, normal and roughness maps (Color, NormalGL, Roughness; raw zip in assets_src/third_party/ambientcg/PavingStones070)"
+    },
+    {
+      "id": "tex_cc0_asphalt_010",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/asphalt_010",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Asphalt010",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "tris": 0,
+      "texture_sizes": {
+        "Asphalt010_1K-JPG_Color.jpg": [
+          1024,
+          1024
+        ],
+        "Asphalt010_1K-JPG_NormalGL.jpg": [
+          1024,
+          1024
+        ],
+        "Asphalt010_1K-JPG_Roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3945989,
+      "sha256": "bcb330eaadac45fe230537c89e1568cb76b67ba75ad10e0c23731b83467e5273",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Dolapdere road patches (Color, NormalGL, Roughness)"
+    },
+    {
+      "id": "people_quaternius_business_man",
+      "kind": "model",
+      "path": "game/assets/world/props_people/business_man.glb",
+      "source": "cc0:polypizza",
+      "source_url": "https://poly.pizza/m/JFrLIKqvCH",
+      "license": "CC0-1.0",
+      "author": "Quaternius",
+      "tris": 1297,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 162324,
+      "sha256": "230b380e95d8b8cfbce7a848b0c5ae92c5567ebe7fe835146692b7fc4d45e3b3",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated, vertex colours; raw assets_src/third_party/quaternius/poly_pizza/business_man"
+    },
+    {
+      "id": "people_quaternius_casual_character",
+      "kind": "model",
+      "path": "game/assets/world/props_people/casual_character.glb",
+      "source": "cc0:polypizza",
+      "source_url": "https://poly.pizza/m/kZ3DmIoGip",
+      "license": "CC0-1.0",
+      "author": "Quaternius",
+      "tris": 1295,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 161372,
+      "sha256": "db165b800db717ace29f66e7bc69b8e407984aa2576bc0b15c56796253964f5b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0); raw assets_src/third_party/quaternius/poly_pizza/casual_character"
+    },
+    {
+      "id": "people_quaternius_animated_woman",
+      "kind": "model",
+      "path": "game/assets/world/props_people/animated_woman.glb",
+      "source": "cc0:polypizza",
+      "source_url": "https://poly.pizza/m/nIItLV9nxS",
+      "license": "CC0-1.0",
+      "author": "Quaternius",
+      "tris": 1297,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 139892,
+      "sha256": "75989d45fc3abe1e1d31c3bbf6d3bf5be0d67da176b8a5d21161b501b957a21a",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0); raw assets_src/third_party/quaternius/poly_pizza/animated_woman"
+    },
+    {
+      "id": "people_quaternius_beach_character",
+      "kind": "model",
+      "path": "game/assets/world/props_people/beach_character.glb",
+      "source": "cc0:polypizza",
+      "source_url": "https://poly.pizza/m/DojKLcO34E",
+      "license": "CC0-1.0",
+      "author": "Quaternius",
+      "tris": 1297,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 137440,
+      "sha256": "71874d65100d1c263399ddf03511b88687ae25add274addf66f6510315862a40",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0); raw assets_src/third_party/quaternius/poly_pizza/beach_character"
     }
   ]
 }

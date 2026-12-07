@@ -68,8 +68,13 @@ const TRACK_HOURS: Dictionary = {
 	# heavy blue sky and almost no clouds (gpu_verify 20261203_191912).
 	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05,
 		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
-	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45}},
-	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
+	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45},
+		# Night haze (owner photo, Istiklal at night): the far facades fade into warm street glow instead of staying sharp to 240 m.
+		"night": {"night_fog_begin_m": 110.0, "night_fog_end_m": 720.0, "fog_density": 0.55, "fog_aerial": 0.5, "night_fog_colour": Color(0.30, 0.20, 0.13)}},
+	# Blue hour haze: cool and lighter than the Taksim glow, the belle-epoque blocks recede into it.
+	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)},
+		"night": {"night_fog_begin_m": 120.0, "night_fog_end_m": 760.0, "fog_density": 0.45, "fog_aerial": 0.4, "night_fog_colour": Color(0.10, 0.13, 0.22)}},
+	"istanbul_dolapdere": {"night": {"night_fog_begin_m": 100.0, "night_fog_end_m": 640.0, "fog_density": 0.45, "fog_aerial": 0.4, "night_fog_colour": Color(0.22, 0.17, 0.13)}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	"istanbul_maslak": {"night": {"road_reflection": 1.3}},
@@ -104,6 +109,9 @@ var glow_bloom: float = -1.0  ## below 0 keeps the track value (Bogaz 0.14 veils
 var fog_density: float = -1.0  ## depth fog maximum; below 0 keeps the track value (0.01: no aerial depth at all)
 var fog_aerial: float = 0.0  ## fog takes the sky colour toward the view direction
 var fog_sun_scatter: float = 0.0
+var night_fog_begin_m: float = -1.0  ## night only: distance haze start from a TRACK_HOURS row; below 0 keeps the track's exported fog
+var night_fog_end_m: float = -1.0
+var night_fog_colour: Color = Color(0, 0, 0, 0)  ## alpha 0 = the builder's night fog colour
 var grade_contrast: float = 1.0  ## Environment adjustments; 1 and 1 = off (night: untouched)
 var grade_saturation: float = 1.0
 var glow_scale: float = 1.0  ## multiplies the graphics preset's glow intensity
@@ -389,6 +397,17 @@ func _make_sunset() -> void:
 ## light (the moon at night): it becomes the sun with the one directional shadow.
 func apply_environment(env: Environment, sun: DirectionalLight3D, heading_deg: float = 0.0) -> void:
 	if is_night():
+		# night keeps the builder's fog; a TRACK_HOURS night row adds the distance haze (fog_density 0 and aerial 0 are the old look)
+		if "--no-night-haze" in OS.get_cmdline_user_args():  # A/B cost and look runs
+			return
+		if night_fog_begin_m >= 0.0:
+			env.fog_depth_begin = night_fog_begin_m
+			env.fog_depth_end = night_fog_end_m
+		if night_fog_colour.a > 0.0:
+			env.fog_light_color = night_fog_colour
+		if fog_density >= 0.0:
+			env.fog_density = fog_density
+		env.fog_aerial_perspective = fog_aerial
 		return
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = DAY_SKY
