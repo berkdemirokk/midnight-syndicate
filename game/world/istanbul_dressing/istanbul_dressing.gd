@@ -9,13 +9,17 @@ extends Node3D
 
 const CELL_M: float = 300.0
 const VIS_END_M: float = 420.0
+const RAIL_VIS_END_M: float = 120.0  ## rails are thin strips read up close; past this they cost primitives for nothing
+const MIRROR_SKIP_BIT: int = 1 << 4  ## = RaceScene.MIRROR_SKIP_BIT: the wet road mirror leaves the dressing out
 const KERB_POST_M: float = 7.9  ## kerb-side props, clear of the 7 m kerb line
 const CLEAR_LINE_M: float = 2.0  ## kerb props also stay this far from the racing line
 const SPAN_HALF_M: float = 8.4  ## overhead lines end over the pavements, in front of the facades
 const RAIL_OFFSET_M: float = 0.72  ## half the tram gauge, metres either side of the centre line
 const RAIL_HALF_W_M: float = 0.035
 const RAIL_STEP_M: float = 2.0
-const BULBS_PER_SPAN: int = 9
+const RAIL_LIFT_M: float = 0.03  ## clear of the road surface: 1.5 cm z-fought on mobile depth
+const FLAT_LIFT_M: float = 0.035  ## patches and manhole covers above the road
+const BULBS_PER_SPAN: int = 5  ## was 9: the Taksim High primitive budget
 const STRING_SPACING_M: float = 30.0
 const STRING_SPACING_LOW_M: float = 60.0
 const STRING_HEIGHT_M: float = 7.2
@@ -44,7 +48,7 @@ const ROAD_STEP_M: float = 30.0
 const PEOPLE_DIR: String = "res://assets/world/props_people/"  ## Quaternius CC0 idle people (poly.pizza, assets_src/world/people)
 const PEOPLE_MODELS: Array[String] = ["business_man", "casual_character", "animated_woman", "beach_character"]
 const PEOPLE_LOW_MODELS: int = 2  ## Low: two of the four models
-const PEOPLE_SPACING_M: float = 24.0  ## one slot per side every 24 m (High and Medium)
+const PEOPLE_SPACING_M: float = 48.0  ## one slot per side every 48 m on High (36 m put the Taksim primitives over the 440k target)
 const PEOPLE_SPACING_LOW_M: float = 60.0
 const PEOPLE_CELL_M: float = 100.0
 const PEOPLE_VIS_END_M: float = 150.0  ## people are read close up; beyond this they are not drawn
@@ -79,7 +83,15 @@ func setup(track: Track, time_of_day_id: String, low_preset: bool) -> void:
 		_bollards(rng)
 		_bins(rng)
 	_people(rng, low_preset)
+	_mirror_skip()
 
+
+## Every piece of the dressing leaves the wet road mirror: same layer move as RaceScene._tag_mirror_skipped, which
+## scans the track and so never reaches these nodes (they sit under the IstanbulDressing node).
+func _mirror_skip() -> void:
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = n as GeometryInstance3D
+		gi.layers = (gi.layers & ~1) | MIRROR_SKIP_BIT
 
 static func handles(track_scene_path: String) -> bool:
 	if "--no-district-dressing" in OS.get_cmdline_user_args():  # A/B runs
@@ -97,6 +109,12 @@ func _at(s: float, lateral: float, h: float) -> Vector3:
 func _right(s: float) -> Vector3:
 	var t: Vector3 = _track.get_tangent_at(s)
 	return Vector3(-t.z, 0.0, t.x)
+
+
+## Ground frame of a flat piece: local +Z along the road, local +X against the right-hand direction, so det = +1
+## (Basis(right, UP, tangent) is mirrored, det -1, and back-face culling hid the patches and cards).
+func _frame(s: float) -> Basis:
+	return Basis(-_right(s), Vector3.UP, _track.get_tangent_at(s))
 
 
 ## A kerb prop may stand here: clear of the kerb line and of the racing line.
@@ -125,9 +143,11 @@ static func _seg(a: Vector3, b: Vector3) -> Transform3D:
 ## tracks) and the copy keeps the hour's wetness and mirror tuning, so only the albedo, normal and roughness maps change.
 func _cobble_road() -> void:
 	var copies: Dictionary = {}
-	var albedo: Texture2D = load(COBBLE_DIR + "PavingStones070_1K-JPG_Color.jpg")
-	var normal: Texture2D = load(COBBLE_DIR + "PavingStones070_1K-JPG_NormalGL.jpg")
-	var rough: Texture2D = load(COBBLE_DIR + "PavingStones070_1K-JPG_Roughness.jpg")
+	var albedo: Texture2D = load(COBBLE_DIR + "PavingStones070_1K-JPG_Color.jpg") as Texture2D
+	var normal: Texture2D = load(COBBLE_DIR + "PavingStones070_1K-JPG_NormalGL.jpg") as Texture2D
+	var rough: Texture2D = load(COBBLE_DIR + "PavingStones070_1K-JPG_Roughness.jpg") as Texture2D
+	if albedo == null or normal == null or rough == null:
+		return  # textures not imported: the asphalt road stays
 	for n: Node in _track.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null:
@@ -171,10 +191,10 @@ func _road_patches(rng: RandomNumberGenerator) -> void:
 	var s: float = 0.0
 	while s < _track.length:
 		if rng.randf() < 0.5:
-			var basis: Basis = Basis(_right(s), Vector3.UP, _track.get_tangent_at(s)).rotated(Vector3.UP, rng.randf_range(-0.3, 0.3))
-			patch_xfs.append(Transform3D(basis, _at(s + rng.randf_range(-6.0, 6.0), rng.randf_range(-3.0, 3.0), 0.012)))
+			var basis: Basis = _frame(s).rotated(Vector3.UP, rng.randf_range(-0.3, 0.3))
+			patch_xfs.append(Transform3D(basis, _at(s + rng.randf_range(-6.0, 6.0), rng.randf_range(-3.0, 3.0), FLAT_LIFT_M)))
 		if rng.randf() < 0.3:
-			hole_xfs.append(Transform3D(Basis(), _at(s, rng.randf_range(-2.5, 2.5), 0.02)))
+			hole_xfs.append(Transform3D(Basis(), _at(s, rng.randf_range(-2.5, 2.5), FLAT_LIFT_M)))
 		s += ROAD_STEP_M
 	var patch_mesh := PlaneMesh.new()
 	patch_mesh.size = Vector2(2.4, 1.8)
@@ -185,11 +205,17 @@ func _road_patches(rng: RandomNumberGenerator) -> void:
 func _asphalt_patch_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.7, 0.7, 0.7)  ## a patch of fresh asphalt is a shade paler than the worn road
-	m.albedo_texture = load(ASPHALT_DIR + "Asphalt010_1K-JPG_Color.jpg")
-	m.normal_enabled = true
-	m.normal_texture = load(ASPHALT_DIR + "Asphalt010_1K-JPG_NormalGL.jpg")
-	m.roughness_texture = load(ASPHALT_DIR + "Asphalt010_1K-JPG_Roughness.jpg")
 	m.roughness = 1.0
+	var albedo: Texture2D = load(ASPHALT_DIR + "Asphalt010_1K-JPG_Color.jpg") as Texture2D
+	var normal: Texture2D = load(ASPHALT_DIR + "Asphalt010_1K-JPG_NormalGL.jpg") as Texture2D
+	var rough: Texture2D = load(ASPHALT_DIR + "Asphalt010_1K-JPG_Roughness.jpg") as Texture2D
+	if albedo != null:
+		m.albedo_texture = albedo
+	if normal != null:
+		m.normal_enabled = true
+		m.normal_texture = normal
+	if rough != null:
+		m.roughness_texture = rough
 	return m
 
 
@@ -247,35 +273,54 @@ func _string_lights(low_preset: bool) -> void:
 	_multimesh("string_bulb", _bulb_mesh(), bulbs, [], _bulb_mat())
 
 
-## Tram rails along the centre line, two strips on a single surface (no physics; cars drive over them).
+## Tram rails along the centre line: two strips per RAIL_STEP_M, split into one mesh per CELL_M cell (node at the cell
+## centre, so visibility ranges work), no shadow casting. Cars drive over them (no physics).
 func _tram_rails() -> void:
-	var verts := PackedVector3Array()
-	var norms := PackedVector3Array()
+	var by_cell: Dictionary = {}  # Vector2i -> PackedVector3Array of triangle corners (world space)
 	var s: float = 0.0
 	while s + RAIL_STEP_M <= _track.length:
+		var c: Vector2i = Vector2i(floori(_at(s, 0.0, 0.0).x / CELL_M), floori(_at(s, 0.0, 0.0).z / CELL_M))
+		if not by_cell.has(c):
+			by_cell[c] = PackedVector3Array()
+		var verts: PackedVector3Array = by_cell[c]
 		for side: float in [-RAIL_OFFSET_M, RAIL_OFFSET_M]:
-			var a0: Vector3 = _at(s, side - RAIL_HALF_W_M, 0.015)
-			var a1: Vector3 = _at(s, side + RAIL_HALF_W_M, 0.015)
-			var b0: Vector3 = _at(s + RAIL_STEP_M, side - RAIL_HALF_W_M, 0.015)
-			var b1: Vector3 = _at(s + RAIL_STEP_M, side + RAIL_HALF_W_M, 0.015)
+			var a0: Vector3 = _at(s, side - RAIL_HALF_W_M, RAIL_LIFT_M)
+			var a1: Vector3 = _at(s, side + RAIL_HALF_W_M, RAIL_LIFT_M)
+			var b0: Vector3 = _at(s + RAIL_STEP_M, side - RAIL_HALF_W_M, RAIL_LIFT_M)
+			var b1: Vector3 = _at(s + RAIL_STEP_M, side + RAIL_HALF_W_M, RAIL_LIFT_M)
 			for v: Vector3 in [a0, a1, b1, a0, b1, b0]:
 				verts.append(v)
-				norms.append(Vector3.UP)
+		by_cell[c] = verts
 		s += RAIL_STEP_M
-	if verts.is_empty():
-		return
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = norms
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var rails := MeshInstance3D.new()
-	rails.name = "TramRails"
-	rails.mesh = mesh
-	rails.material_override = _mat(TRAM_RAIL_COLOUR, 0.35, 0.9, true)
-	placed["tram_rail_points"] = verts.size()
-	add_child(rails)
+	var count: int = 0
+	for c: Vector2i in by_cell:
+		var verts: PackedVector3Array = by_cell[c]
+		if verts.is_empty():
+			continue
+		var centre := Vector3((float(c.x) + 0.5) * CELL_M, 0.0, (float(c.y) + 0.5) * CELL_M)
+		var local := PackedVector3Array()
+		var norms := PackedVector3Array()
+		for v: Vector3 in verts:
+			local.append(v - centre)
+			norms.append(Vector3.UP)
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = local
+		arrays[Mesh.ARRAY_NORMAL] = norms
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var rails := MeshInstance3D.new()
+		rails.name = "TramRails_%d_%d" % [c.x, c.y]
+		rails.mesh = mesh
+		rails.material_override = _mat(TRAM_RAIL_COLOUR, 0.35, 0.9, true)
+		rails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rails.visibility_range_end = RAIL_VIS_END_M
+		rails.visibility_range_end_margin = 20.0
+		rails.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		rails.position = centre
+		add_child(rails)
+		count += verts.size()
+	placed["tram_rail_points"] = count
 
 
 ## Dolapdere: laundry lines across the street every LAUNDRY_SPACING_M, cloth cards hanging from them, and two tangled cables per CABLE_SPACING_M.
@@ -297,7 +342,7 @@ func _laundry(rng: RandomNumberGenerator, low_preset: bool) -> void:
 		var n_cards: int = 1 if low_preset else 3
 		for k: int in n_cards:
 			var at: Vector3 = line_pts[1 + k * 2]  # a point on the sagging line
-			var basis: Basis = Basis(_right(s), Vector3.UP, _track.get_tangent_at(s))
+			var basis: Basis = _frame(s)
 			cards.append(Transform3D(basis, at + Vector3.DOWN * (CARD_SIZE.y * 0.5 + 0.04)))
 			cols.append(CLOTH[rng.randi() % CLOTH.size()])
 		s += LAUNDRY_SPACING_M
