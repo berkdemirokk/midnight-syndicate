@@ -6,7 +6,7 @@ var _sheet_car: String = ""
 
 
 func _car_scene() -> String:
-	return "res://vehicles/%s/%s.tscn" % [_sheet_car, _sheet_car]
+	return CarCatalog.scene_path(_sheet_car)  # atmaca_modified lives in bosfor_atmaca/
 
 
 func run() -> void:
