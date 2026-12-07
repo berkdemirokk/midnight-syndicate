@@ -15,14 +15,14 @@ catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
 lamp_pool_lift_m = 0.18
 lamp_district_scale = {
-"arnavutkoy": 4.0,
-"bebek": 4.0,
-"cengelkoy": 4.0,
-"kalyoncu": 4.0,
-"yokus": 4.0
+"arnavutkoy": 2.0,
+"bebek": 2.0,
+"cengelkoy": 2.0,
+"kalyoncu": 2.0,
+"yokus": 2.0
 }
 ambient_color = Color(0.15, 0.17, 0.22, 1)
-ambient_energy = 1.9
+ambient_energy = 1.4
 glow_intensity = 0.9
 glow_bloom = 0.14
 glow_threshold = 1.05
