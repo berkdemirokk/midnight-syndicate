@@ -11,9 +11,9 @@
     "draw_calls": 228,
     "draw_calls_min": 228,
     "driver": "vulkan",
-    "fps": 452.858,
-    "frame_ms_avg": 2.208,
-    "frame_ms_p95": 2.388,
+    "fps": 451.661,
+    "frame_ms_avg": 2.214,
+    "frame_ms_p95": 2.279,
     "frame_ms_p99": 2.473,
     "frames": 60,
     "objects": 608,
@@ -21,7 +21,7 @@
     "primitives": 151550,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 753.369,
+    "video_mem_mb": 748.369,
     "viewport_size": [
       2556,
       1179

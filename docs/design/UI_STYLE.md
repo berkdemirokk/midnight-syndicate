@@ -9,7 +9,8 @@ Graphite #101216 base, racing red #F04432 accent, titanium #C4C8CE, pearl #F4F4F
 `MAGENTA` = pearl, `AMBER` = gold. No neon.
 
 ## Type
-Anton (`display`, `slant`) for headlines and big numbers; Manrope (`body`, `bold`, `digits`, `tracked`) for the UI.
+Chakra Petch (`display`, `slant`) for headlines and big numbers; Inter (`body`, `bold`, `digits`, `tracked`) for the UI;
+Anton (`brand`) only for the STREET EMPIRE wordmark.
 SIL OFL 1.1 files in `game/assets/branding/fonts/`. Scale: see the brand guidelines.
 
 ## Components

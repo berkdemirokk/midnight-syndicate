@@ -3,7 +3,7 @@
     2868,
     1320
   ],
-  "luma_max": 0.965,
+  "luma_max": 0.957,
   "luma_min": 0.0,
   "name": "garage_paint_tr_2868x1320",
   "perf": {
@@ -11,17 +11,17 @@
     "draw_calls": 215,
     "draw_calls_min": 215,
     "driver": "vulkan",
-    "fps": 423.603,
-    "frame_ms_avg": 2.361,
-    "frame_ms_p95": 2.412,
-    "frame_ms_p99": 2.621,
+    "fps": 421.615,
+    "frame_ms_avg": 2.372,
+    "frame_ms_p95": 2.5,
+    "frame_ms_p99": 2.622,
     "frames": 60,
     "objects": 565,
     "os": "Windows",
     "primitives": 149628,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 788.147,
+    "video_mem_mb": 783.897,
     "viewport_size": [
       2868,
       1320

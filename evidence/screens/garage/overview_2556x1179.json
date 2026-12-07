@@ -3,7 +3,7 @@
     2556,
     1179
   ],
-  "luma_max": 0.96,
+  "luma_max": 0.957,
   "luma_min": 0.0,
   "name": "overview_2556x1179",
   "perf": {
@@ -11,17 +11,17 @@
     "draw_calls": 218,
     "draw_calls_min": 218,
     "driver": "vulkan",
-    "fps": 388.76,
-    "frame_ms_avg": 2.572,
-    "frame_ms_p95": 2.678,
-    "frame_ms_p99": 2.738,
+    "fps": 390.964,
+    "frame_ms_avg": 2.558,
+    "frame_ms_p95": 2.799,
+    "frame_ms_p99": 2.939,
     "frames": 60,
-    "objects": 553,
+    "objects": 554,
     "os": "Windows",
-    "primitives": 149672,
+    "primitives": 149674,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 697.994,
+    "video_mem_mb": 698.384,
     "viewport_size": [
       2556,
       1179

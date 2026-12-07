@@ -677,13 +677,13 @@ func _nav_divider(parent: Container) -> void:
 	parent.add_child(row)
 
 
-## Navigation entry: big Anton capitals on no plate; hover lifts a graphite plate, focus adds the red edge.
+## Navigation entry: big display-face capitals on no plate; hover lifts a graphite plate, focus adds the red edge.
 func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
 	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else phone_cols(_canvas_w()).x, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", MSTheme.font("slant"))  # the wordmark's leaning Anton, as on PLAY and RACE
+	b.add_theme_font_override("font", MSTheme.font("slant"))  # the leaning display face, as on PLAY and RACE
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
 	# Chamfered graphite slabs with a racing-red edge (the garage and results language); hover and focus thicken the edge.
 	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.78), MSTheme.tint(MSTheme.RED, 0.55), 3)

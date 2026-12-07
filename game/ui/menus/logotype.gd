@@ -35,7 +35,7 @@ func _tag_px() -> int:
 
 
 func measure() -> Vector2:
-	var f: Font = MSTheme.font("display")
+	var f: Font = MSTheme.font("brand")
 	var wp: int = _word_px()
 	var w: float = f.get_string_size(word_a, HORIZONTAL_ALIGNMENT_LEFT, -1, wp).x \
 		+ f.get_string_size(word_b, HORIZONTAL_ALIGNMENT_LEFT, -1, wp).x \
@@ -51,7 +51,7 @@ func _shear(baseline: float) -> Transform2D:
 
 
 func _draw() -> void:
-	var f: Font = MSTheme.font("display")
+	var f: Font = MSTheme.font("brand")
 	var wp: int = _word_px()
 	var cap: float = f.get_ascent(wp) * CAP_RATIO
 	var base: float = PAD_PX + cap

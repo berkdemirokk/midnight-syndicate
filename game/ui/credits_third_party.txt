@@ -56,6 +56,8 @@
 Fonts (SIL Open Font License 1.1, files and licence in game/assets/branding/fonts/):
 Anton, Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont).
 Manrope, Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope).
+Chakra Petch, Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch).
+Inter, Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
 "Car Concept" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick (https://github.com/KhronosGroup/glTF-Sample-Assets), CC BY 4.0. Modified: Kestrel Apex.
 "Generic Sedan Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Bosfor Vali.
 "Generic Sport Coupé Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kestrel Lynx.

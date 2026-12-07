@@ -1,7 +1,7 @@
 class_name MSTheme
 extends RefCounted
 ## STREET EMPIRE look for every menu and the race HUD. Tokens and rules: docs/design/UI_STYLE.md and
-## docs/brand/BRAND_GUIDELINES.md. Fonts are OFL files in assets/branding/fonts (Anton display, Manrope UI) wrapped in
+## docs/brand/BRAND_GUIDELINES.md. Fonts are OFL files in assets/branding/fonts (Chakra Petch display, Inter UI, Anton wordmark) wrapped in
 ## FontVariation; shapes are StyleBoxFlat with chamfered corners and drawn textures.
 ## The class keeps its old name and constant names so every screen restyles through this one file. The old colour
 ## names are aliases of the brand tokens: CYAN is the accent (racing red), MAGENTA the focus ring (pearl).
@@ -59,11 +59,14 @@ const PRIMARY_FILL: Color = RED
 const PLATE_BG: Color = Color(0.039, 0.043, 0.051, 0.74)  ## backing plate under HUD clusters, readable on bright signage
 
 const FONT_DIR: String = "res://assets/branding/fonts/"
+## A role is a file, or [variable file, weight]. Chakra Petch + Inter won the 2026-12-07 comparison (evidence/screens/
+## ui_font_compare); the wordmark keeps Anton so it matches the printed brand on signs, boards and the icon.
 const FONT_FILES: Dictionary = {
-	"display": "Anton-Regular.ttf",
-	"ui_medium": "Manrope-Medium.ttf",
-	"ui_bold": "Manrope-Bold.ttf",
-	"ui_heavy": "Manrope-ExtraBold.ttf",
+	"brand": "Anton-Regular.ttf",
+	"display": "ChakraPetch-Bold.ttf",
+	"ui_medium": ["Inter-Variable.ttf", 500],
+	"ui_bold": ["Inter-Variable.ttf", 700],
+	"ui_heavy": ["Inter-Variable.ttf", 800],
 }
 
 static var phone: bool = OS.has_feature("mobile")
@@ -72,6 +75,15 @@ static var _theme: Theme = null
 static var _fonts: Dictionary = {}
 static var _files: Dictionary = {}
 static var _textures: Dictionary = {}
+static var _font_override: Dictionary = {}  ## id -> Font; captures compare candidate faces without shipping them
+
+
+## Swaps the font files (keys as in FONT_FILES) and drops every cached font and the theme; empty restores the shipped set.
+static func use_fonts(files: Dictionary) -> void:
+	_font_override = files
+	_files.clear()
+	_fonts.clear()
+	_theme = null
 
 
 ## Switches phone layout on or off (tests and captures use it to preview the iPhone build on desktop).
@@ -109,21 +121,31 @@ static func tint(c: Color, a: float) -> Color:
 static func _file(id: String) -> Font:
 	if _files.has(id):
 		return _files[id] as Font
-	var path: String = FONT_DIR + str(FONT_FILES[id])
+	if _font_override.has(id):
+		_files[id] = _font_override[id]
+		return _files[id] as Font
+	var entry: Variant = FONT_FILES[id]
+	var path: String = FONT_DIR + str(entry[0] if entry is Array else entry)
 	var f: Font = load(path) as Font if ResourceLoader.exists(path) else null
 	if f == null:
 		f = ThemeDB.fallback_font
+	elif entry is Array:
+		var v := FontVariation.new()
+		v.base_font = f
+		v.variation_opentype = {"wght": int(entry[1])}
+		f = v
 	_files[id] = f
 	return f
 
 
 ## kind:
-##   "body"    Manrope Medium, running text
-##   "bold"    Manrope ExtraBold, buttons and titles in the UI face
-##   "digits"  Manrope ExtraBold with tabular figures (times, money, counters)
-##   "tracked" Manrope Bold, spaced: captions and labels in capitals
-##   "display" Anton, upright: headlines, big numbers (speed, position)
-##   "slant"   Anton leaning 8 degrees: wordmark, hero titles
+##   "body"    Inter Medium, running text
+##   "bold"    Inter ExtraBold, buttons and titles in the UI face
+##   "digits"  Inter ExtraBold with tabular figures (times, money, counters)
+##   "tracked" Inter Bold, spaced: captions and labels in capitals
+##   "display" Chakra Petch Bold, upright: headlines, big numbers (speed, position)
+##   "slant"   Chakra Petch Bold leaning 8 degrees: hero titles, menu entries
+##   "brand"   Anton, upright: the STREET EMPIRE wordmark only (Logotype leans it)
 static func font(kind: String) -> Font:
 	if _fonts.has(kind):
 		return _fonts[kind] as Font
@@ -139,6 +161,9 @@ static func font(kind: String) -> Font:
 			f.spacing_glyph = TRACKING_PX
 		"display":
 			f.base_font = _file("display")
+			f.spacing_glyph = 1
+		"brand":
+			f.base_font = _file("brand")
 			f.spacing_glyph = 1
 		"slant":
 			f.base_font = _file("display")

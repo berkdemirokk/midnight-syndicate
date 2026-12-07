@@ -14202,7 +14202,7 @@
       "sha256": "97aae409210d255fb3b92f18c8af2ed14941e10a1ee134a35bb91f52086de1d0",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "STREET EMPIRE UI (display face: wordmark, headlines, big numbers). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download."
+      "notes": "STREET EMPIRE wordmark (Logotype) and printed brand renders. SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download."
     },
     {
       "id": "font_manrope_medium",
@@ -14219,7 +14219,7 @@
       "sha256": "107539ab6cbcd87601737a1a37ca3693fc7b32cb3939550a88ac583e1cedbd6d",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "STREET EMPIRE UI (UI body text). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download."
+      "notes": "STREET EMPIRE UI (UI body text). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. Since 2026-12-07 only the brand renders in assets_src use it; the game UI uses Inter."
     },
     {
       "id": "font_manrope_bold",
@@ -14236,7 +14236,7 @@
       "sha256": "42f1d9457585365aff770da0605923d5adceb8a390761c031a60ae076e93b0db",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "STREET EMPIRE UI (UI captions and labels). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download."
+      "notes": "STREET EMPIRE UI (UI captions and labels). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. Since 2026-12-07 only the brand renders in assets_src use it; the game UI uses Inter."
     },
     {
       "id": "font_manrope_extrabold",
@@ -14253,7 +14253,41 @@
       "sha256": "3182b364667e58b58a7ff05a91abfebdd927f1fedbb702df3fb91d20cee23e4f",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "STREET EMPIRE UI (UI buttons, titles and figures). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download."
+      "notes": "STREET EMPIRE UI (UI buttons, titles and figures). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. Since 2026-12-07 only the brand renders in assets_src use it; the game UI uses Inter."
+    },
+    {
+      "id": "font_chakrapetch_bold",
+      "kind": "font",
+      "path": "game/assets/branding/fonts/ChakraPetch-Bold.ttf",
+      "source": "ofl:google-fonts",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/chakrapetch",
+      "license": "OFL-1.1",
+      "author": "The Chakra Petch Project Authors",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 78384,
+      "sha256": "65fbf76d95651697275e19db4d717c0e95a789ddd3476478b05292104db278a0",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "STREET EMPIRE UI display face (headlines, menu entries, big numbers). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL-ChakraPetch.txt. Downloaded from the Google Fonts repository (owner order 2026-12-07); picked over Saira ExtraCondensed and Barlow Condensed in evidence/screens/ui_font_compare."
+    },
+    {
+      "id": "font_inter_variable",
+      "kind": "font",
+      "path": "game/assets/branding/fonts/Inter-Variable.ttf",
+      "source": "ofl:google-fonts",
+      "source_url": "https://github.com/google/fonts/tree/main/ofl/inter",
+      "license": "OFL-1.1",
+      "author": "The Inter Project Authors",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "STREET EMPIRE UI face (body 500, labels 700, buttons and tabular figures 800 from one variable file). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL-Inter.txt. Downloaded from the Google Fonts repository (owner order 2026-12-07)."
     },
     {
       "id": "ui_car_thumbs",
