@@ -19620,11 +19620,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 538958,
-      "sha256": "124abf2305d2e0606c71850595570f0f8f6b5db26d0eccba3c5d13d843ad127a",
+      "bytes": 538962,
+      "sha256": "b128f353f3245696e54a3b588172addc968fa33f5e87ecc17d30bab1ae4b4ad3",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py Meydan square patch (2026-12-02): apply_square.py removes the left frontage s 1915..2046, adds the Taksim square props, a backdrop row and two accent spots. 2026-12-07: Yildirim apartman bld_apt_d1/d2/e1 swapped one for one for the same-width Taksim variants bld_tk_a4/a5/a6; apply_festoons.py hangs 24 light strings across Cumhuriyet Caddesi."
+      "notes": "world kit and tracks, shipped by tools/ship_world.py Meydan square patch (2026-12-02): apply_square.py removes the left frontage s 1915..2046, adds the Taksim square props, a backdrop row and two accent spots. 2026-12-07: Yildirim apartman bld_apt_d1/d2/e1 swapped one for one for the same-width Taksim variants bld_tk_a4/a5/a6; apply_festoons.py hangs 24 light strings across Cumhuriyet Caddesi and gives the square tram its red livery."
     },
     {
       "id": "world_world_istanbul_nisantasi_istanbul_nisantasi_road",
@@ -28804,11 +28804,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 55500,
-      "sha256": "6507965aff9851b9c859585b0f0d7eb4a65546f85d86ec3ab88941c6f32285a1",
+      "bytes": 55496,
+      "sha256": "912fa1489a151c9d2920016cb8ed360de37326cced89099f497f3c6c3cf8e8ef",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Taksim festoon light string across Cumhuriyet Caddesi (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
+      "notes": "Taksim street dressing (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
     },
     {
       "id": "world_kits_istanbul_prop_taksim_festoon_b",
@@ -28821,11 +28821,28 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 77976,
-      "sha256": "d3ea0facc7d567f4eb0028c0c2bcfe1a7b9e30886e55e2a63eda49cd2a7f8c29",
+      "bytes": 77972,
+      "sha256": "c3402da361b693dd528f083aaa6e78dda4bd6e327634f8c60f69af4f48822743",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Taksim festoon light string across Cumhuriyet Caddesi (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
+      "notes": "Taksim street dressing (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
+    },
+    {
+      "id": "world_kits_istanbul_prop_taksim_square_tram_red",
+      "kind": "model",
+      "path": "game/assets/world/kits/istanbul/prop_taksim_square_tram_red.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 224392,
+      "sha256": "b4c5a8a560050d42344a47e17906d8a45ecbce2d4959b3c46298790e7eea0478",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim street dressing (assets_src/world/tracks/istanbul_taksim/build_festoon.py, placed by apply_festoons.py)"
     }
   ]
 }
