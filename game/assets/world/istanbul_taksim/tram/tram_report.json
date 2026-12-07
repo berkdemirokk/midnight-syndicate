@@ -1,0 +1,50 @@
+{
+ "generator": "assets_src/world/taksim_tram/build_tram.py",
+ "lods": {
+  "lod0": {
+   "file": "game/assets/world/istanbul_taksim/tram/taksim_tram_lod0.glb",
+   "tris": 8150,
+   "dims_m": [
+    13.24,
+    3.12,
+    4.67
+   ],
+   "tris_per_material": {
+    "M_Tram_Dark": 920,
+    "M_Tram_Red": 220,
+    "M_Tram_Cream": 1940,
+    "M_Brass": 1372,
+    "M_Tram_Glass": 356,
+    "M_Tram_Lamp": 204,
+    "M_Tram_Head": 68,
+    "M_Tram_Tail": 48,
+    "M_Iron_Black": 1340,
+    "M_Tram_Wood": 546,
+    "M_Tram_Interior": 388,
+    "M_Tram_Seat": 176,
+    "M_Tram_People": 572
+   }
+  },
+  "lod1": {
+   "file": "game/assets/world/istanbul_taksim/tram/taksim_tram_lod1.glb",
+   "tris": 2714,
+   "dims_m": [
+    13.08,
+    3.12,
+    4.68
+   ],
+   "tris_per_material": {
+    "M_Tram_Dark": 568,
+    "M_Tram_Red": 220,
+    "M_Tram_Cream": 904,
+    "M_Tram_Glass": 356,
+    "M_Tram_Lamp": 24,
+    "M_Brass": 144,
+    "M_Tram_Head": 44,
+    "M_Tram_Tail": 48,
+    "M_Tram_Wood": 322,
+    "M_Iron_Black": 84
+   }
+  }
+ }
+}

@@ -1,5 +1,13 @@
 # Progress
 
+## Session 2026-12-07 (night): Taksim tram, Galata-type tower, gateway arch (branch claude/district-taksim-7963cb)
+- Base: day/premium-push f2c4912b (fast-forward). Lead task: heritage tram + rails on the Istiklal straight, Galata-style tower and a monument arch at its end, lit at night, within budget.
+- Tram: assets_src/world/taksim_tram/build_tram.py (original red/cream one-car tram, no livery/number/logo): LOD0 8150 tris (lit interior, benches, passengers, bogies), LOD1 2714 tris; game/world/istanbul_taksim/taksim_tram.gd places it parked at s 290, 7.0 m left (behind the kerb guard, body 5.8-8.2 m out), with two inset steel strips (one mesh) along s 40-840 under it. Headlamp, markers, destination board and interior glow by time of day; see-through glass; props-layer collider.
+- Placement note: a tram in the road edge (lat -3.8) failed test_istanbul_taksim (AI stuck recoveries; sprint "only 2 of 4 cars moving": the ambient traffic lane runs at the road edge), so the tram and rails sit on the kerb-side strip of the sidewalk, not in the road.
+- Vistas: assets_src/world/taksim_vista/build_landmarks.py: Galata-type tower (4532 tris, conical cap, lit gallery) placed by apply_sites.py 720 m out on the straight's axis at y 40, x1.25, glow 1.8 (it replaces the clock tower on this axis); gateway arch (5674 tris) spanning the road at s 764 (piers on the sidewalks, lit frieze, lanterns, attic relief, lamp urns). Dressing keeps garlands and flags off the arch; the crowd keeps clear of the arch and the tram.
+- Tests: test_taksim_crowd (new test_tram_beside_the_line), taksim_square, district_taksim, istanbul_taksim, wall_glance/head_on tracks: 30 tests, 0 failed (local headless).
+- Frames (RTX 5060 Ti, all lighting_valid true), chase + 3 spots, max per run: High night 368 draws / 360k prims, High sunset 320 / 363k, Low night 179 / 217k, Low sunset 178 / 217k. Sheets with concept 03: evidence/district_quality_20261207/before_after/taksim_tram_vista/sheet_*.jpg. Lap peak, GPU ms and iPhone: NOT RUN.
+
 ## Session 2026-12-07 (late): Dolapdere bays, lift cars, street cables, night laundry (branch claude/district-dolapdere-75ea05)
 
 - Merged day/premium-push 25b69277 (incl. 730f7374, capture harness swallows real input).

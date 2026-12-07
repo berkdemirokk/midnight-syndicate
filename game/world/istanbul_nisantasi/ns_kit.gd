@@ -24,6 +24,7 @@ var replaced_second: int = 0
 var replaced_far: int = 0     ## far LOD batches of the builder that now draw the impostor box
 var _mats: Dictionary = {}    ## surface name (+ variant for impostors) -> ShaderMaterial / StandardMaterial3D
 var _night: float = 1.0
+var _low: bool = false        ## Low preset: the photo layer reads one detail sample, no streaks
 var _imp_near: float = 0.0   ## impostor near discard (m): the LOD1 end less a margin
 
 
@@ -39,6 +40,7 @@ func _ready() -> void:
 	var tod: String = String(track.get("time_of_day"))
 	_night = 1.0 if tod == "night" else (0.4 if tod == "sunset" else 0.0)
 	var low: bool = Settings.get_preset_id() == "low"
+	_low = low
 	var night: bool = _night >= 1.0
 	var e0: float = float(track.get("lod0_end_m"))
 	# Primitive budget (High <= 450k, Low <= 230k with the Taksim crowd): the start grid sees a dozen kit blocks, and
@@ -184,7 +186,8 @@ func _composed(parts: Array, suffix: String) -> Mesh:
 		return _mesh(String(p0["kit"]) + suffix, String(p0["kit"]).get_file())
 	var groups: Dictionary = {}   # material -> SurfaceTool
 	var order: Array = []
-	for p: Dictionary in parts:
+	for pi: int in parts.size():
+		var p: Dictionary = parts[pi]
 		var k: String = String(p["kit"])
 		var src: Mesh = _mesh(k + suffix, k.get_file())
 		var xf := Transform3D(Basis.from_scale(Vector3(float(p.get("sx", 1.0)), 1.0, float(p.get("sz", 1.0)))), Vector3(float(p.get("x", 0.0)), 0.0, 0.0))
@@ -195,7 +198,15 @@ func _composed(parts: Array, suffix: String) -> Mesh:
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				groups[mat] = st
 				order.append(mat)
-			(groups[mat] as SurfaceTool).append_from(src, i, xf)
+			# UV2.x = part index: ns_facade gives each part of a merged block its own plaster colour and dirt
+			var arr: Array = src.surface_get_arrays(i)
+			var uv2 := PackedVector2Array()
+			uv2.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+			uv2.fill(Vector2(float(pi), 0.0))
+			arr[Mesh.ARRAY_TEX_UV2] = uv2
+			var one := ArrayMesh.new()
+			one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			(groups[mat] as SurfaceTool).append_from(one, 0, xf)
 	var out := ArrayMesh.new()
 	for mat: Material in order:
 		(groups[mat] as SurfaceTool).commit(out)
@@ -228,8 +239,17 @@ func _shader_mat(albedo: String) -> ShaderMaterial:
 	m.shader = SHADER
 	m.set_shader_parameter("albedo_tex", _tex(albedo))
 	m.set_shader_parameter("night", _night)
-	m.set_shader_parameter("wash_strength", 1.5)
+	m.set_shader_parameter("wash_strength", 0.5)
 	return m
+
+
+## Photo layer of ns_facade (1 stone trim, 2 plaster wall, 3 impostor): CC0 scans in kit/textures/photo.
+func _photo(sm: ShaderMaterial, mode: int) -> void:
+	sm.set_shader_parameter("photo_mode", mode)
+	sm.set_shader_parameter("photo_low", _low)
+	if mode < 3:
+		sm.set_shader_parameter("detail_tex", _tex("photo/ns_photo_detail.png"))
+		sm.set_shader_parameter("streak_tex", _tex("photo/ns_photo_streaks.png"))
 
 
 func _material(nm: String, kit_id: String) -> Material:
@@ -247,6 +267,7 @@ func _material(nm: String, kit_id: String) -> Material:
 			sm.set_shader_parameter("use_vertex_colour", true)
 			sm.set_shader_parameter("normal_depth", 1.6)
 			sm.set_shader_parameter("albedo_mul", _stone_mul())
+			_photo(sm, 1)
 			m = sm
 		"M_NS_Wall":
 			var sm := _shader_mat("ns_wall_basecolor.png")
@@ -255,6 +276,7 @@ func _material(nm: String, kit_id: String) -> Material:
 			sm.set_shader_parameter("use_vertex_colour", true)
 			sm.set_shader_parameter("normal_depth", 1.4)
 			sm.set_shader_parameter("albedo_mul", _stone_mul())
+			_photo(sm, 2)
 			m = sm
 		"M_WindowAtlas":
 			var sm := _shader_mat("ns_window_atlas_basecolor.png")
@@ -276,6 +298,7 @@ func _material(nm: String, kit_id: String) -> Material:
 			sm.set_shader_parameter("emission_tex", _tex("%s_imp_emission.png" % kit_id))
 			sm.set_shader_parameter("use_normal", true)
 			sm.set_shader_parameter("emission_energy", 2.2)
+			_photo(sm, 3)
 			m = sm
 		"M_NS_IronCard", "M_NS_Flowers":   # Beyoglu set: alpha-tested cards (scroll railing, planting)
 			var st := StandardMaterial3D.new()
