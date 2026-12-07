@@ -364,9 +364,11 @@ void fragment() {
 		if (streak_break > 0.0) {
 			float cell = smoothstep(0.32, 0.68, vnoise(wp / 0.9 + 17.0)) * 0.7 + vnoise(wp / 0.35 + 5.0) * 0.3;
 			float near = smoothstep(3.0, 16.0, length(world_pos - CAMERA_POSITION_WORLD));
-			brk = mix(1.0, mix(0.2, 1.0, cell) * mix(0.35, 1.0, near), streak_break);
+			brk = mix(1.0, mix(0.2, 1.0, cell) * mix(0.25, 1.0, near), streak_break);
+			// the pools too: spared, they carried the long mirror columns on their own (pass 2 sheet, 2026-12-08)
+			amount *= mix(1.0, mix(0.45, 1.0, smoothstep(0.4, 0.75, vnoise(wp / 0.6 + 41.0))), streak_break * pool);
 		}
-		EMISSION = refl * fres * amount * reflection_strength * ao * mix(brk, 1.0, puddle * 0.5);
+		EMISSION = refl * fres * amount * reflection_strength * ao * brk;
 		if (bold) {
 			float fs = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
 			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao * brk;
