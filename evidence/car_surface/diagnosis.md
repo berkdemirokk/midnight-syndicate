@@ -45,3 +45,20 @@ fair 3.0 mm 14.4; face dihedral p99 17.6 in every case. Zebra (side view, shippe
 little calmer, the front wing and sill waves stay. Reading: the waves live in the triangle layout of the derived retopo
 source, not in a few millimetres of position noise, so fairing within a safe move budget cannot reach the 9 deg bar.
 Route 2 for sable means a new retopology from a cleaner source, not polishing this mesh.
+
+## Tried 2026-12-07: curvature-driven density on arden_bruiser LOD0 (route B probe) - rejected
+
+Paint welded (0.1 mm), plain smooth normals with 30 deg creases, then every paint face whose corner-normal spread was
+above a threshold was split once on the smooth surface (bmesh subdivide, smooth 1.0) and re-measured (Blender copy of
+the gate metric). Noise p99: welded start 16.5 (shipped stored normals 12.9); threshold 12 deg: 16.5 -> 18.2 (54,749
+paint tris) -> 21.2 (72,307); threshold 9 deg: 16.5 -> 18.6 (68,391). More triangles on a lumpy surface sample the
+lumps more finely: the spread is in the positions, not in the triangle size. Route B for these bodies would need a new
+surface (manual retopology over a clean reference), which we do not have; route A (cleaner sources) is the way.
+Side finding: arden_bruiser LOD0 is 97,513 triangles in all (body 31,108, trim 15,465, interior 7,949, exhaust 7,327,
+wheels 4 x ~5,630), above the 90,000 hero budget of the final mission.
+
+## Gate status 2026-12-07
+
+CARS_FIXED (regression guard, passing as shipped, not rebuilt): bosfor_galata, bosfor_kartal, bosfor_lale,
+bosfor_pera, kestrel_apex, noctra_azure. The other 24 do not pass; no hero was fixed today by normals, fairing or
+density. Replacement sources: docs/art/CAR_SOURCE_CANDIDATES_2026-12-07.md (owner download pending).

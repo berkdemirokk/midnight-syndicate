@@ -12,11 +12,14 @@ const GATE_P99_DEG: float = 12.0
 ## (18.5) broken, jagged ones (evidence/car_surface/zebra_before/).
 const GATE_NOISE_P99_DEG: float = 9.0
 ## Cars that must pass the gate. A batch moves here from CARS_NEXT once it is rebuilt (plan Task 4), so the suite
-## stays green while the round is under way.
-const CARS_FIXED: PackedStringArray = []
+## stays green while the round is under way. 2026-12-07: the six cars whose shipped LOD0 already passes both gates
+## (baseline.json) are held here as a regression guard; none of them was rebuilt for it.
+const CARS_FIXED: PackedStringArray = [
+	"bosfor_galata", "bosfor_kartal", "bosfor_lale", "bosfor_pera", "kestrel_apex", "noctra_azure",
+]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [
-	"kestrel_revenant", "bosfor_yildirim", "kestrel_apex", "arden_bruiser", "noctra_meridian", "noctra_sable",
+	"kestrel_revenant", "bosfor_yildirim", "arden_bruiser", "noctra_meridian", "noctra_sable",
 ]
 
 
