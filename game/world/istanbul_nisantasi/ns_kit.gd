@@ -2,17 +2,17 @@ extends Node3D
 ## Nisantasi Belle Epoque blocks (assets_src/world/istanbul_nisantasi/belle_epoque, kit.json): after the CityBuilder has
 ## built the track, every old bld_ns_<v> block it placed (first row and the second-row impostor batches) is swapped for
 ## the kit block of the same footprint. The builder's colliders, occluders and corridor clearance stay as they are;
-## only the meshes change. First row: LOD0 / LOD1 / impostor box by visibility range (the builder's own LOD distances).
-## Second row: one MultiMesh of impostor boxes per variant. Materials are this district's ns_facade shader, by surface
-## name, so the shared material library is untouched. s1r (showroom) and l1 (Beyaz Konak) are kept.
+## only the meshes change. First row: LOD0 / LOD1 by visibility range (the builder's own LOD distances), beyond LOD1 the
+## builder's far batches draw the impostor box. Second row: one MultiMesh of impostor boxes per variant. Materials are
+## this district's ns_facade shader, by surface name, so the shared material library is untouched. s1r (showroom) and l1 (Beyaz Konak) are kept.
 
 const KIT_DIR: String = "res://assets/world/istanbul_nisantasi/kit/"
 const TEX: String = KIT_DIR + "textures/"
 const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshader")
-const IMP_END_M: float = 900.0
 
 var replaced_first: int = 0   ## for the capture log and tests
 var replaced_second: int = 0
+var replaced_far: int = 0     ## far LOD batches of the builder that now draw the impostor box
 var _mats: Dictionary = {}    ## surface name (+ variant for impostors) -> ShaderMaterial / StandardMaterial3D
 var _night: float = 1.0
 
@@ -49,12 +49,20 @@ func _ready() -> void:
 			var m: Dictionary = meshes[asset]
 			_inst("%s_LOD0" % b.name, m["lod0"], xf, 0.0, e0, true)
 			_inst("%s_LOD1" % b.name, m["lod1"], xf, e0, e1, not low)
-			_inst("%s_IMP" % b.name, m["imp"], xf, e1, IMP_END_M, false)
 			replaced_first += 1
+	# Beyond LOD1 the builder's own far batches take over (one MultiMesh per asset and chunk, instances picked per
+	# building by distance): their mesh becomes the impostor box, so the far row stays a handful of draws.
 	if far != null:
 		for mm: Node in far.get_children():
-			if mm is MultiMeshInstance3D and _asset_of(String(mm.name), variants) != "":
-				(mm as MultiMeshInstance3D).visible = false
+			var asset: String = _asset_of(String(mm.name), variants)
+			if asset == "" or not mm is MultiMeshInstance3D:
+				continue
+			var mmi: MultiMeshInstance3D = mm
+			var lod2: Dictionary = track.call("_find_mesh", track.call("_prototype", track.call("_bld_path", asset), asset), "LOD2")
+			var rel: Transform3D = lod2.get("xf", Transform3D.IDENTITY)
+			mmi.multimesh.mesh = _moved((meshes[asset] as Dictionary)["imp"], rel.affine_inverse())
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			replaced_far += 1
 	if second != null:
 		var xfs: Dictionary = {}  # asset -> Array[Transform3D]
 		for mm: Node in second.get_children():
@@ -81,7 +89,7 @@ func _ready() -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(node)
 			replaced_second += arr.size()
-	print("[NisantasiKit] first row %d, second row %d, preset %s, LOD0 to %.0f m, LOD1 to %.0f m" % [replaced_first, replaced_second, Settings.get_preset_id(), e0, e1])
+	print("[NisantasiKit] first row %d, far batches %d, second row %d, preset %s, LOD0 to %.0f m, LOD1 to %.0f m" % [replaced_first, replaced_far, replaced_second, Settings.get_preset_id(), e0, e1])
 
 
 ## "bld_ns_a1r_007" / "bld_ns_a1r_LOD2_03" / "bld_ns_a1r_LOD2" -> "bld_ns_a1r" when it is a kit variant.
@@ -90,6 +98,23 @@ func _asset_of(node_name: String, variants: Dictionary) -> String:
 		if node_name == asset or node_name.begins_with(asset + "_"):
 			return asset
 	return ""
+
+
+## The far batch instances carry the old LOD2 node's offset (building xf * rel); the impostor box is authored at the
+## building origin, so it is moved by rel's inverse once (identity for the current GLBs: then the mesh is shared).
+func _moved(mesh: Mesh, xf: Transform3D) -> Mesh:
+	if xf.is_equal_approx(Transform3D.IDENTITY):
+		return mesh
+	var out := ArrayMesh.new()
+	for i: int in mesh.get_surface_count():
+		var mdt := MeshDataTool.new()
+		mdt.create_from_surface(mesh as ArrayMesh, i)
+		for v: int in mdt.get_vertex_count():
+			mdt.set_vertex(v, xf * mdt.get_vertex(v))
+			mdt.set_vertex_normal(v, (xf.basis * mdt.get_vertex_normal(v)).normalized())
+		mdt.commit_to_surface(out)
+		out.surface_set_material(i, mesh.surface_get_material(i))
+	return out
 
 
 func _inst(nm: String, mesh: Mesh, xf: Transform3D, begin: float, end: float, shadow: bool) -> void:

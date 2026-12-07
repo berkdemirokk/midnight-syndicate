@@ -30580,6 +30580,757 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Yildirim trim sheet (assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py); grain from a CC0 Poly Haven set"
+    },
+    {
+      "id": "world_ns_kit_ns_a1r_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a1r_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1880,
+      "sha256": "803313b92e29ee43adfce51f4829349bfc521236394d344a42652afb444f6d37",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a1r_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a1r_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 397444,
+      "sha256": "7bb5fac49a9a1bf18ac22d51756dfc32242c5ffbb08fe3f17e12227c13e67ffa",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a1r_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a1r_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 116868,
+      "sha256": "df4e5e399d9c2a2610ce5c0f5748c57e3dd5d9859953f12dac61ba86873bef0c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a2r_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a2r_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1880,
+      "sha256": "7b32d50a119a004e6084a579e3af42c41f6fca1904fcd38ddd27e8d97c97855a",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a2r_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a2r_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 526376,
+      "sha256": "26d650b968f3478a5d139c9ed7535d0bec6c951c93e530c83c16b9cdb3f40430",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a2r_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a2r_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 115524,
+      "sha256": "6a75a79dbe22f091120ebf0e3449a70035a9108454b7e3f66e49a7d9bb9ad8de",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a3r_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a3r_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1880,
+      "sha256": "88c03d35aa805c95d6c8bab9edb460ea59597a32c89951c6d61086fc55f4626e",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a3r_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a3r_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 473008,
+      "sha256": "cf0aa24c9a46c6e952d37a39ecb31fd5cdb0bac2f9b64d277fd409b927c32c03",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a3r_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a3r_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 142036,
+      "sha256": "188729301997767cf794fbf6a29fa70aaa76e3c7ea34382e7b00154933015cc7",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a4r_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a4r_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1880,
+      "sha256": "24c8c37597f59b681bf6586b4d2c47e9c33506133370c418aefafc1da9a18b18",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a4r_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a4r_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 442972,
+      "sha256": "f8dc3682c285e8c1c17b0d9b6c66d6b691a9a339a841279f061a5a6857383415",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_a4r_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_a4r_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 109444,
+      "sha256": "751288eefcf81e885705a726f360b9007bb79f90d3e56fc4b5e355a9077fc56c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_b1r_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_b1r_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1880,
+      "sha256": "d19a519394a792b084005a0009b2a8ace57cd8253c8da9db1f6cc89a2a374f8b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_b1r_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_b1r_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 699752,
+      "sha256": "fc0d3143ad09257b051a95f7a83591c5cbd2413375b7bfb7bafd2ae6d38d1e20",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_b1r_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_b1r_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 197312,
+      "sha256": "63e580976156edb728f6b1a063c926b0e1113e77dc932b7d9804f4576500ccea",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_b2r_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_b2r_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1880,
+      "sha256": "d25da928eb34b3e71b580cb3a4fbb42e6a762d138787c278721fcac317409848",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_b2r_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_b2r_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 657124,
+      "sha256": "cd5af6de9a25a16347a08b2c9d3d71e4e3fd2d7ff693f06980540e0b746a2b4d",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_b2r_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/ns_b2r_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 148512,
+      "sha256": "337021d445d075f86ba5e87e38fecf0dfc7b0194c3a0f6433589599117f890f3",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_a_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_a_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1836,
+      "sha256": "b5d59a4f1a6c7b0c22160be70e529fd67ddc22c11fb0bd2232792313b72bb55a",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_a_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_a_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 636944,
+      "sha256": "52b8afab5253e07a2d9c3aa72f93acf58c3b8a4039820f7b73cc7d28182de981",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_a_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_a_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 178040,
+      "sha256": "45e954c8446c7d8df355c1cce7bf895dd9f4acffc162e5a2a67c2cafa8f8d1df",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_b_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_b_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1832,
+      "sha256": "07e91dbe640afb4a411a7e2a617f1a1a06bd48141d5deef07891d5d8635e97bd",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_b_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_b_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 551824,
+      "sha256": "050ca51b80acb75bda018704329be3f3377473458ddd3102c4b569dd934eeac6",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_b_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_b_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 165608,
+      "sha256": "444405739cc1b9d48c72d998dee3b97a9cf346673b9ed7968daa1685c23347b7",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_c_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_c_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1836,
+      "sha256": "75540a432bb5a88528f1ba29c6b8dbf372056dc0cccf817ee8730904ebbf4362",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_c_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_c_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 687768,
+      "sha256": "c3962d440ea57ea86cee3806a66b4a8bb5dfb5d07b77227a88d130652f813258",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_c_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_c_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 181468,
+      "sha256": "5464990eb192d26fc584995121546c82d197dd39813847be575551e7a664bd89",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_d_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_d_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1832,
+      "sha256": "a32c7e5e77f0a8158e8e9e0f11e2eb84fca8acf4c5253f1e1cf5d2d0d058614b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_d_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_d_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 466888,
+      "sha256": "011c1874f2be9f21bcef9310935c241dd145400e3b308568e92bb4a46be69063",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_d_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_d_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 142520,
+      "sha256": "6d5e399918dd47541533292835459f122885fdd41bb532333525fadc2e2f2731",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_e_imp",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_e_imp.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1832,
+      "sha256": "2538fbccf5652c958a5983a96b5282c69e829f66d12082b369815612e07e0ff0",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_e_lod0",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_e_lod0.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 618760,
+      "sha256": "baf7d38db3e19a6b7f2e944e949cb106ade6ae3a9526c35759cd553309589043",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_ns_by_e_lod1",
+      "kind": "model",
+      "path": "game/assets/world/istanbul_nisantasi/kit/beyoglu/ns_by_e_lod1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 165008,
+      "sha256": "fa5329249e4f118d33b135d463d43ee54f04c718af6c4e5576a48fdeebb1b140",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque (ship_kit.py / ship_beyoglu.py)"
+    },
+    {
+      "id": "world_ns_kit_textures",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_nisantasi/kit/textures",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ns_a1r_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_a1r_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_a1r_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_a2r_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_a2r_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_a2r_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_a3r_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_a3r_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_a3r_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_a4r_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_a4r_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_a4r_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_b1r_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_b1r_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_b1r_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_b2r_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_b2r_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_b2r_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_boutique_cards.png": [
+          1024,
+          1024
+        ],
+        "ns_by_a_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_by_a_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_by_a_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_by_b_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_by_b_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_by_b_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_by_c_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_by_c_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_by_c_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_by_d_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_by_d_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_by_d_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_by_e_imp_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_by_e_imp_emission.png": [
+          1024,
+          1024
+        ],
+        "ns_by_e_imp_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_flowers.png": [
+          512,
+          256
+        ],
+        "ns_iron_scroll.png": [
+          512,
+          512
+        ],
+        "ns_trim_basecolor.png": [
+          2048,
+          2048
+        ],
+        "ns_trim_normal.png": [
+          2048,
+          2048
+        ],
+        "ns_trim_orm.png": [
+          2048,
+          2048
+        ],
+        "ns_wall_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_wall_normal.png": [
+          1024,
+          1024
+        ],
+        "ns_window_atlas_basecolor.png": [
+          1024,
+          1024
+        ],
+        "ns_window_atlas_emission.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 29281850,
+      "sha256": "471367627f56e76c919658b8054d19bb168243c3af296e6e94b8fb30c93bbe5d",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque: trim sheet and cards baked in Blender, impostor maps baked from LOD0; wall grain derived from Poly Haven beige_wall_001 (CC0, already recorded under game/assets/textures/cc0)"
     }
   ]
 }

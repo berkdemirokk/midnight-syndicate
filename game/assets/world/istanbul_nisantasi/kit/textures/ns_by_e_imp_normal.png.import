@@ -2,6 +2,18 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://dicyj5fe1m72h"
+path.s3tc="res://.godot/imported/ns_by_e_imp_normal.png-4f2b1913321fa4d00e1c1776894c4882.s3tc.ctex"
+path.etc2="res://.godot/imported/ns_by_e_imp_normal.png-4f2b1913321fa4d00e1c1776894c4882.etc2.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://assets/world/istanbul_nisantasi/kit/textures/ns_by_e_imp_normal.png"
+dest_files=["res://.godot/imported/ns_by_e_imp_normal.png-4f2b1913321fa4d00e1c1776894c4882.s3tc.ctex", "res://.godot/imported/ns_by_e_imp_normal.png-4f2b1913321fa4d00e1c1776894c4882.etc2.ctex"]
 
 [params]
 
