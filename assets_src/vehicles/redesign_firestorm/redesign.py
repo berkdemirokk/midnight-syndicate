@@ -537,7 +537,9 @@ def side_intake():
 
 def panels():
     set_mat(ob("Plane.038"), "fs_paint")       # quarter window becomes body: the glass ends at the door window
-    set_mat(ob("Plane.001"), "fs_paint")       # the source's black gill behind the front wheel goes
+    # the recess behind the front wheel: painted, it read as a dented step with a dark slot before the door
+    # (scorecard 2026-12-07c gap 9); dark, with louvres (fender_vent), it reads as a designed wheel-arch outlet
+    set_mat(ob("Plane.001"), "fs_trim_black")
     set_mat(ob("Plane.014"), "fs_carbon")      # lowest front strip reads as a splitter
     set_mat(ob("Plane.026"), "fs_paint")       # rear glass becomes a slatted engine cover
 
@@ -613,6 +615,33 @@ def mirrors():
                          Vector((-1, 0, 0)), 6, 3, 0.0012, 0) is None:
             raise RuntimeError("mirror glass missed the pod")
     part_object("fs_mirror_glass", ob("Plane.040"), ["fs_chrome"], glass)
+
+    # pod: Subsurf 1 over weighted bevels left a flat slab with cut ends (scorecard gap 9 "boxy mirror"); no bevel
+    # weights, two Subsurf levels and 20 % more height round it into a teardrop
+    pod = ob("Plane.040")
+    bw = pod.data.attributes.get("bevel_weight_edge")
+    if bw:
+        for d in bw.data:
+            d.value = 0.0
+    zc = sum((v.co.z for v in pod.data.vertices), 0.0) / len(pod.data.vertices)
+    for v in pod.data.vertices:
+        v.co.z = zc + (v.co.z - zc) * 1.2
+    pod.data.update()
+    for m in pod.modifiers:
+        if m.type == "SUBSURF":
+            m.levels = m.render_levels = 2
+
+
+def fender_vent():
+    """Three louvre blades across the dark wheel-arch outlet (Plane.001), proud of its floor like the front intakes."""
+    def build(bm, surf, inv):
+        ray = Vector((0, 1, 0))
+        for k in range(3):
+            z0 = 0.625 + 0.040 * k   # the outlet is hit by side rays over x -1.04..-0.78, z 0.61..0.73 (probe 2026-12-07)
+            if conform_patch(bm, surf, inv, lambda u, v, z0=z0: Vector((-1.03 + 0.235 * u, -3.0, z0 + 0.014 * v)),
+                             ray, 16, 1, 0.006, 0, rim=0.0, rim_proud=0.001) is None:
+                raise RuntimeError("fender vent blade %d missed the outlet" % k)
+    part_object("fs_fender_vent", ob("Plane.001"), ["fs_carbon"], build)
 
 
 def chevron(bm, surf, inv, centre_fn, ray, w=0.08, h=0.030, stroke=0.010):
@@ -852,7 +881,7 @@ def underbody():
 
 
 STEPS = [front_blade, ducktail, rear_lights, exhaust_and_diffuser, underbody,
-         side_intake, panels, engine_cover, hood_vents, front_intakes, mirrors, badges, panel_edges, interior, wheels]
+         side_intake, panels, engine_cover, hood_vents, front_intakes, fender_vent, mirrors, badges, panel_edges, interior, wheels]
 
 for step in STEPS:
     step()
