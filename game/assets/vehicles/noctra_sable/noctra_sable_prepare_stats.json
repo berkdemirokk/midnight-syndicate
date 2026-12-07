@@ -2,24 +2,24 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
  "lod0": {
-  "tris": 93627,
+  "tris": 93613,
   "tris_by_node": {
    "body": 28991,
    "brake_FL": 2277,
-   "brake_FR": 2277,
-   "brake_RL": 2215,
-   "brake_RR": 2215,
+   "brake_FR": 2276,
+   "brake_RL": 2214,
+   "brake_RR": 2214,
    "col_body": 90,
    "exhaust": 3864,
    "glass": 4046,
-   "interior": 7789,
+   "interior": 7787,
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17703,
-   "underbody": 1751,
+   "trim": 17698,
+   "underbody": 1748,
    "wheel_FL": 4716,
-   "wheel_FR": 4717,
+   "wheel_FR": 4716,
    "wheel_RL": 4717,
    "wheel_RR": 4717
   },
@@ -104,30 +104,30 @@
    [
     -1.0725833177566528,
     -2.28664493560791,
-    0.0002213120460510254
+    0.0
    ],
    [
     1.0725833177566528,
     2.319999933242798,
-    1.2999999523162842
+    1.2994999885559082
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24606,
+  "tris": 24604,
   "tris_by_node": {
    "body": 7247,
    "col_body": 90,
    "glass": 808,
-   "interior": 3894,
-   "lights_front": 480,
+   "interior": 3893,
+   "lights_front": 482,
    "lights_rear": 376,
-   "trim": 7940,
-   "wheel_FL": 943,
-   "wheel_FR": 942,
-   "wheel_RL": 943,
+   "trim": 7938,
+   "wheel_FL": 942,
+   "wheel_FR": 943,
+   "wheel_RL": 942,
    "wheel_RR": 943
   },
   "slots_by_node": {
@@ -181,28 +181,28 @@
   "material_count": 8,
   "box": [
    [
-    -1.0693929195404053,
-    -2.2832767963409424,
-    -0.0015407800674438477
+    -1.069738745689392,
+    -2.28664493560791,
+    -0.0013274848461151123
    ],
    [
-    1.0693929195404053,
-    2.319999933242798,
-    1.2999999523162842
+    1.069738745689392,
+    2.321607828140259,
+    1.3015400171279907
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6512,
+  "tris": 7978,
   "tris_by_node": {
-   "body": 2319,
+   "body": 2736,
    "col_body": 90,
    "glass": 404,
    "lights_rear": 90,
-   "trim": 1815,
-   "wheel_FL": 449,
+   "trim": 2865,
+   "wheel_FL": 448,
    "wheel_FR": 449,
    "wheel_RL": 448,
    "wheel_RR": 448
@@ -245,19 +245,19 @@
   "material_count": 5,
   "box": [
    [
-    -1.0677231550216675,
-    -2.283700466156006,
-    -0.00754159688949585
+    -1.0905818939208984,
+    -2.28664493560791,
+    -0.0026562511920928955
    ],
    [
-    1.0685049295425415,
-    2.319999933242798,
-    1.2999999523162842
+    1.0905818939208984,
+    2.318281888961792,
+    1.2726707458496094
    ]
   ],
   "stray_verts_moved": {
-   "body": 1,
-   "trim": 12
+   "body": 12,
+   "trim": 30
   },
   "tail_pipes": 0
  }
