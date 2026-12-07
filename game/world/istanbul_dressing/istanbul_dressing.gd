@@ -10,7 +10,7 @@ extends Node3D
 const CELL_M: float = 300.0
 const VIS_END_M: float = 420.0
 const RAIL_VIS_END_M: float = 120.0  ## rails are thin strips read up close; past this they cost primitives for nothing
-const MIRROR_SKIP_BIT: int = 1 << 4  ## = RaceScene.MIRROR_SKIP_BIT: the wet road mirror leaves people out
+const MIRROR_SKIP_BIT: int = 1 << 4  ## = RaceScene.MIRROR_SKIP_BIT: the wet road mirror leaves the dressing out
 const KERB_POST_M: float = 7.9  ## kerb-side props, clear of the 7 m kerb line
 const CLEAR_LINE_M: float = 2.0  ## kerb props also stay this far from the racing line
 const SPAN_HALF_M: float = 8.4  ## overhead lines end over the pavements, in front of the facades
@@ -83,7 +83,15 @@ func setup(track: Track, time_of_day_id: String, low_preset: bool) -> void:
 		_bollards(rng)
 		_bins(rng)
 	_people(rng, low_preset)
+	_mirror_skip()
 
+
+## Every piece of the dressing leaves the wet road mirror: same layer move as RaceScene._tag_mirror_skipped, which
+## scans the track and so never reaches these nodes (they sit under the IstanbulDressing node).
+func _mirror_skip() -> void:
+	for n: Node in find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = n as GeometryInstance3D
+		gi.layers = (gi.layers & ~1) | MIRROR_SKIP_BIT
 
 static func handles(track_scene_path: String) -> bool:
 	if "--no-district-dressing" in OS.get_cmdline_user_args():  # A/B runs
@@ -242,7 +250,7 @@ func _people(rng: RandomNumberGenerator, low_preset: bool) -> void:
 		var path: String = PEOPLE_DIR + PEOPLE_MODELS[m] + ".glb"
 		if not ResourceLoader.exists(path):
 			continue
-		_multimesh("person_" + PEOPLE_MODELS[m], StreetProps._mesh_of(path), xfs, [], mat, PEOPLE_CELL_M, PEOPLE_VIS_END_M, true)
+		_multimesh("person_" + PEOPLE_MODELS[m], StreetProps._mesh_of(path), xfs, [], mat, PEOPLE_CELL_M, PEOPLE_VIS_END_M)
 
 
 ## Taksim: every STRING_SPACING_M a catenary of bulbs and cable across the street, from kerb to kerb.
@@ -398,7 +406,7 @@ func _bins(rng: RandomNumberGenerator) -> void:
 
 
 ## One MultiMeshInstance3D per cell of CELL_M, placed at the cell centre (visibility ranges measured from there).
-func _multimesh(kind: String, mesh: Mesh, xfs: Array[Transform3D], cols: Array, mat: Material, cell_m: float = CELL_M, vis_end_m: float = VIS_END_M, mirror_skip: bool = false) -> void:
+func _multimesh(kind: String, mesh: Mesh, xfs: Array[Transform3D], cols: Array, mat: Material, cell_m: float = CELL_M, vis_end_m: float = VIS_END_M) -> void:
 	if xfs.is_empty() or mesh == null:
 		return
 	placed[kind] = xfs.size()
@@ -429,8 +437,6 @@ func _multimesh(kind: String, mesh: Mesh, xfs: Array[Transform3D], cols: Array, 
 		mmi.visibility_range_end_margin = 20.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mirror_skip:  # same layer move as RaceScene._tag_mirror_skipped (that scan does not reach this node)
-			mmi.layers = (mmi.layers & ~1) | MIRROR_SKIP_BIT
 		add_child(mmi)
 		mmi.position = centre
 
