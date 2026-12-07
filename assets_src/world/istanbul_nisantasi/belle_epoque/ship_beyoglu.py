@@ -32,6 +32,25 @@ VARIANTS = {
     "e": (4, 6, 205, None, (1, 3, 5), None, "dark", 12.0, 14.0),
 }
 
+# old Taksim block -> (width_m, depth_m, Beyoglu variants side by side); ns_kit.gd squeezes them to the old footprint
+TAKSIM = {"bld_tk_a1": (11.12, 15.31, "b"), "bld_tk_a2": (8.97, 14.31, "d"), "bld_tk_a3": (13.32, 15.31, "a"),
+          "bld_tk_a4": (9.6, 15.31, "e"), "bld_tk_a5": (10.8, 15.31, "d"), "bld_tk_a6": (13.4, 15.31, "c"),
+          "bld_tk_b1": (21.32, 16.31, "bd"), "bld_tk_c1": (26.2, 20.82, "ae"), "bld_tk_c2": (22.2, 19.82, "eb")}
+
+
+def taksim_map():
+    out = {}
+    for old, (w, d, vs) in TAKSIM.items():
+        tot = sum(VARIANTS[v][7] for v in vs)
+        s, x, parts = w / tot, -tot / 2, []
+        for v in vs:
+            vw = VARIANTS[v][7]
+            parts.append({"kit": "beyoglu/ns_by_" + v, "x": round((x + vw / 2) * s, 3), "sx": round(s, 4),
+                          "sz": round(d / VARIANTS[v][8], 4)})
+            x += vw
+        out[old] = {"parts": parts}
+    return out
+
 
 def disc_mask(h, w, cx, cy, r):
     yy, xx = np.ogrid[0:h, 0:w]
@@ -121,6 +140,7 @@ def main():
                                         "surfaces_lod0": len(ob0.data.materials)}
         print("[beyoglu]", kid, rep["variants"]["ns_" + kid])
         assert t0 <= sk.LOD0_MAX and t1 <= 0.4 * t0, (vid, t0, t1)
+    rep["taksim"] = taksim_map()
     with open(os.path.join(OUT_DIR, "kit_beyoglu.json"), "w", newline="\n") as f:
         json.dump(rep, f, indent=1)
     if RENDER:

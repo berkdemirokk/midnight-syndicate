@@ -10,6 +10,11 @@ const KIT_DIR: String = "res://assets/world/istanbul_nisantasi/kit/"
 const TEX: String = KIT_DIR + "textures/"
 const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshader")
 
+@export var kit_json: String = KIT_DIR + "kit.json"   ## Taksim: kit/beyoglu/kit_beyoglu.json
+@export var map_key: String = "variants"   ## old asset -> {"kit"} or {"parts": [{"kit", "x", "sx", "sz"}]}; Taksim: "taksim"
+## Projecting blade signs of the old street fronts sit 4.3-6.1 m up, where the kit has balconies and oriels.
+@export var hide_prop_prefixes: PackedStringArray = ["prop_sign_blade_"]
+
 var replaced_first: int = 0   ## for the capture log and tests
 var replaced_second: int = 0
 var replaced_far: int = 0     ## far LOD batches of the builder that now draw the impostor box
@@ -21,11 +26,11 @@ func _ready() -> void:
 	var track: Node = get_parent()
 	if not track.is_node_ready():
 		await track.ready
-	var kit: Variant = JSON.parse_string(FileAccess.get_file_as_string(KIT_DIR + "kit.json"))
-	if not kit is Dictionary:
-		push_warning("NisantasiKit: no kit.json")
+	var kit: Variant = JSON.parse_string(FileAccess.get_file_as_string(kit_json))
+	if not kit is Dictionary or not (kit as Dictionary).has(map_key):
+		push_warning("NisantasiKit: no %s in %s" % [map_key, kit_json])
 		return
-	var variants: Dictionary = (kit as Dictionary)["variants"]
+	var variants: Dictionary = (kit as Dictionary)[map_key]
 	var tod: String = String(track.get("time_of_day"))
 	_night = 1.0 if tod == "night" else (0.4 if tod == "sunset" else 0.0)
 	var low: bool = Settings.get_preset_id() == "low"
@@ -33,8 +38,9 @@ func _ready() -> void:
 	var e1: float = float(track.get("lod1_end_m"))
 	var meshes: Dictionary = {}  # asset -> {lod0, lod1, imp}
 	for asset: String in variants.keys():
-		var k: String = String((variants[asset] as Dictionary)["kit"])
-		meshes[asset] = {"lod0": _mesh(k + "_lod0", k), "lod1": _mesh(k + "_lod1", k), "imp": _mesh(k + "_imp", k)}
+		var v: Dictionary = variants[asset]
+		var parts: Array = v["parts"] if v.has("parts") else [{"kit": v["kit"]}]
+		meshes[asset] = {"lod0": _composed(parts, "_lod0"), "lod1": _composed(parts, "_lod1"), "imp": _composed(parts, "_imp")}
 	var first: Node = track.find_child("FirstRow", true, false)
 	var second: Node = track.find_child("SecondRow", true, false)
 	var far: Node = track.find_child("LOD2_Batches", true, false)
@@ -89,6 +95,15 @@ func _ready() -> void:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(node)
 			replaced_second += arr.size()
+	var hidden_signs: int = 0
+	var props: Node = track.find_child("Props", true, false)
+	if props != null:
+		for n: Node in props.get_children():
+			for pre: String in hide_prop_prefixes:
+				if String(n.name).begins_with(pre) and n is GeometryInstance3D:
+					(n as GeometryInstance3D).visible = false
+					hidden_signs += 1
+	print("[NisantasiKit] %s: hidden sign batches %d" % [kit_json.get_file(), hidden_signs])
 	print("[NisantasiKit] first row %d, far batches %d, second row %d, preset %s, LOD0 to %.0f m, LOD1 to %.0f m" % [replaced_first, replaced_far, replaced_second, Settings.get_preset_id(), e0, e1])
 
 
@@ -126,6 +141,33 @@ func _inst(nm: String, mesh: Mesh, xf: Transform3D, begin: float, end: float, sh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	mi.global_transform = xf
+
+
+## One mesh per LOD for an old block: a single kit block as is, or several side by side (x, scaled sx along the front
+## and sz in depth to the old footprint), merged per material so a two-part block costs the draws of one.
+func _composed(parts: Array, suffix: String) -> Mesh:
+	var p0: Dictionary = parts[0]
+	if parts.size() == 1 and not p0.has("sx"):
+		return _mesh(String(p0["kit"]) + suffix, String(p0["kit"]).get_file())
+	var groups: Dictionary = {}   # material -> SurfaceTool
+	var order: Array = []
+	for p: Dictionary in parts:
+		var k: String = String(p["kit"])
+		var src: Mesh = _mesh(k + suffix, k.get_file())
+		var xf := Transform3D(Basis.from_scale(Vector3(float(p.get("sx", 1.0)), 1.0, float(p.get("sz", 1.0)))), Vector3(float(p.get("x", 0.0)), 0.0, 0.0))
+		for i: int in src.get_surface_count():
+			var mat: Material = src.surface_get_material(i)
+			if not groups.has(mat):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				groups[mat] = st
+				order.append(mat)
+			(groups[mat] as SurfaceTool).append_from(src, i, xf)
+	var out := ArrayMesh.new()
+	for mat: Material in order:
+		(groups[mat] as SurfaceTool).commit(out)
+		out.surface_set_material(out.get_surface_count() - 1, mat)
+	return out
 
 
 ## First mesh of a kit GLB, its surfaces bound to this district's materials by name.

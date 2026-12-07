@@ -77,5 +77,115 @@
   }
  },
  "lod0_max_tris": 9500,
- "style": "beyoglu"
+ "style": "beyoglu",
+ "taksim": {
+  "bld_tk_a1": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_b",
+     "x": 0.0,
+     "sx": 0.9267,
+     "sz": 1.0936
+    }
+   ]
+  },
+  "bld_tk_a2": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_d",
+     "x": 0.0,
+     "sx": 0.7475,
+     "sz": 1.0221
+    }
+   ]
+  },
+  "bld_tk_a3": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_a",
+     "x": 0.0,
+     "sx": 0.888,
+     "sz": 1.0207
+    }
+   ]
+  },
+  "bld_tk_a4": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_e",
+     "x": 0.0,
+     "sx": 0.8,
+     "sz": 1.0936
+    }
+   ]
+  },
+  "bld_tk_a5": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_d",
+     "x": 0.0,
+     "sx": 0.9,
+     "sz": 1.0936
+    }
+   ]
+  },
+  "bld_tk_a6": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_c",
+     "x": 0.0,
+     "sx": 0.8933,
+     "sz": 1.0207
+    }
+   ]
+  },
+  "bld_tk_b1": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_b",
+     "x": -5.33,
+     "sx": 0.8883,
+     "sz": 1.165
+    },
+    {
+     "kit": "beyoglu/ns_by_d",
+     "x": 5.33,
+     "sx": 0.8883,
+     "sz": 1.165
+    }
+   ]
+  },
+  "bld_tk_c1": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_a",
+     "x": -5.822,
+     "sx": 0.9704,
+     "sz": 1.388
+    },
+    {
+     "kit": "beyoglu/ns_by_e",
+     "x": 7.278,
+     "sx": 0.9704,
+     "sz": 1.4871
+    }
+   ]
+  },
+  "bld_tk_c2": {
+   "parts": [
+    {
+     "kit": "beyoglu/ns_by_e",
+     "x": -5.55,
+     "sx": 0.925,
+     "sz": 1.4157
+    },
+    {
+     "kit": "beyoglu/ns_by_b",
+     "x": 5.55,
+     "sx": 0.925,
+     "sz": 1.4157
+    }
+   ]
+  }
+ }
 }

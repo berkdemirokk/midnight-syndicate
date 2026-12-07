@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_taksim/taksim_crowd.gd" id="2_crowd"]
+[ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_kit.gd" id="3_ns_kit"]
 
 [node name="IstanbulTaksim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -152,3 +153,8 @@ material_looks = {
 
 [node name="Crowd" type="Node3D" parent="."]
 script = ExtResource("2_crowd")
+
+[node name="BeyogluKit" type="Node3D" parent="."]
+script = ExtResource("3_ns_kit")
+kit_json = "res://assets/world/istanbul_nisantasi/kit/beyoglu/kit_beyoglu.json"
+map_key = "taksim"
