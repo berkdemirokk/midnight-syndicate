@@ -88,9 +88,11 @@ const SELECT_SCALE: float = 0.965  ## a new car starts this small and settles to
 const SELECT_SWEEP_YAW: float = 0.30  ## radians the camera sweeps in from when a car is picked
 const SELECT_SWEEP_PITCH: float = 2.5
 const SELECT_SWEEP_DIST: float = 1.08
-const SELECT_SPIN: float = 2.2  ## rad/s the turntable gets on a pick: it eases back to the idle spin, so the car arrives turning
+const SELECT_TURN: float = -2.2  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
+const SELECT_TURN_S: float = 1.1
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
+var _select_turn: float = 0.0  ## extra turntable angle of the pick entrance (tweened to 0)
 var _touches: Dictionary = {}
 var _pinch_px: float = 0.0
 var _last_tap_ms: int = -100000
@@ -138,9 +140,9 @@ func _process(delta: float) -> void:
 	var want: float = TURN_RATE if orbit.is_idle_spinning() else 0.0
 	_turn_speed = lerpf(_turn_speed, want, 1.0 - exp(-TURN_EASE * delta))
 	_turn_angle = wrapf(_turn_angle + _turn_speed * delta, 0.0, TAU)
-	_pivot.rotation.y = _turn_angle
+	_pivot.rotation.y = _turn_angle + _select_turn
 	if _turntable != null:
-		_turntable.rotation.y = _turn_angle
+		_turntable.rotation.y = _turn_angle + _select_turn
 	_shift = _shift.lerp(_view_shift.get(_view, _shift), 1.0 - exp(-SHIFT_RATE * delta))
 	_update_camera()
 	_aim_fill()
@@ -327,8 +329,10 @@ func _play_select_transition() -> void:
 	if _select_tw != null and _select_tw.is_valid():
 		_select_tw.kill()
 	car.scale = Vector3(SELECT_SCALE, SELECT_SCALE, SELECT_SCALE)
-	_turn_speed = SELECT_SPIN  # the stand kicks into a turn that eases back to idle: the pick reads as an arrival
-	_select_tw = create_tween()
+	_turn_angle = 0.0
+	_select_turn = SELECT_TURN
+	_select_tw = create_tween().set_parallel(true)
+	_select_tw.tween_property(self, "_select_turn", 0.0, SELECT_TURN_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_select_tw.tween_property(car, "scale", Vector3.ONE, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var p: Dictionary = orbit.preset_pose(_view)
 	if p.is_empty():
