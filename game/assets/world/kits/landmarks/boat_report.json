@@ -1,0 +1,31 @@
+{
+  "generator": "assets_src/world/kit_landmarks/build_boats.py",
+  "files": {
+    "boat_kayik": {
+      "tris": 610,
+      "tris_per_material": {
+        "M_Dark": 134,
+        "M_Hull": 156,
+        "M_Band": 156,
+        "M_Deck": 48,
+        "M_Cabin": 72,
+        "M_Glass": 12,
+        "M_Lamp": 32
+      },
+      "file": "game/assets/world/kits/landmarks/boat_kayik.glb"
+    },
+    "boat_launch": {
+      "tris": 716,
+      "tris_per_material": {
+        "M_Dark": 218,
+        "M_Hull": 219,
+        "M_Band": 104,
+        "M_Deck": 37,
+        "M_Cabin": 60,
+        "M_Glass": 14,
+        "M_Lamp": 64
+      },
+      "file": "game/assets/world/kits/landmarks/boat_launch.glb"
+    }
+  }
+}

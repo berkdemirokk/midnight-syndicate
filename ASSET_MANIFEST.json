@@ -31431,6 +31431,40 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Flag of Turkey on a wall pole, drawn from the flag law proportions (make_dressing_cards.py); national flag, no brand"
+    },
+    {
+      "id": "boat_kayik",
+      "kind": "model",
+      "path": "game/assets/world/kits/landmarks/boat_kayik.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 610,
+      "texture_sizes": {},
+      "material_count": 7,
+      "bytes": 27228,
+      "sha256": "a604103a16dfb5963e182fd0f3c623094e95be60f6587ef57fbf53dfa1247542",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Bosphorus small boat (original design), assets_src/world/kit_landmarks/build_boats.py, surfaces M_Band,M_Cabin,M_Dark,M_Deck,M_Glass,M_Hull,M_Lamp"
+    },
+    {
+      "id": "boat_launch",
+      "kind": "model",
+      "path": "game/assets/world/kits/landmarks/boat_launch.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 716,
+      "texture_sizes": {},
+      "material_count": 7,
+      "bytes": 31104,
+      "sha256": "409dcc27f278f0bedec89fe52f5f0d73edd8c72184d753badd9e247208c175e4",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Bosphorus small boat (original design), assets_src/world/kit_landmarks/build_boats.py, surfaces M_Band,M_Cabin,M_Dark,M_Deck,M_Glass,M_Hull,M_Lamp"
     }
   ]
 }
