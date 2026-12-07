@@ -20,10 +20,11 @@ const CARS_FIXED: PackedStringArray = [
 	"kestrel_strike",  # 2026-12-07: Firestorm redesign, crisp panel folds, welded paint (noise 26.0 -> 5.0)
 	"kestrel_gtr", "bosfor_serce", "noctra_regent",  # 2026-12-07: paint_unify_deg + paint_passes + welded merge (noise 21 -> 5-7)
 	"noctra_sable",  # 2026-12-07: starter/menu hero, same recipe (noise 18.5 -> 7.4, disagreement 0)
+	"bosfor_moda", "arden_shaker", "arden_bruiser", "arden_havoc", "arden_ramjet", "noctra_meridian",  # 2026-12-07 batch 3, same recipe (noise 12-14 -> 5.2-8.1, disagreement 0)
 ]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [
-	"bosfor_yildirim", "arden_bruiser", "noctra_meridian",
+	"bosfor_yildirim",
 ]
 
 
