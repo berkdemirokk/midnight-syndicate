@@ -57,20 +57,20 @@ func test_all_cars_reported() -> void:  # measurement only for the 24 not yet fi
 - [ ] **Step 3: Zebra baseline**: run `tools/zebra_check.py` keep/front and keep/side for all 30 LOD0 GLBs into `evidence/car_surface/zebra_before/<id>_{front,side}.png`; one contact sheet per 6 cars. Classify each car in `evidence/car_surface/diagnosis.md`: normals, topology (slivers), or real undulation.
 - [ ] **Step 4: Commit** (the test stays failing for heroes; mark it in PROGRESS as the open gate).
 
-### Task 2: Welded panel normals in the pipeline
+### Task 2: Paint normals from a smoothed body (pipeline)
+
+Diagnosis (`evidence/car_surface/diagnosis.md`): the bodies are faceted (face dihedral p99 17-26 deg); neither the
+shipped `smooth_paint()` nor plain smoothing reaches the 9 deg gate, and LOD0 triangles cannot grow (cap 90,000).
 
 **Files:**
-- Modify: `assets_src/pipeline/prepare_vehicle.py` (`smooth_paint`, lines 283-345)
-- Test: `assets_src/pipeline/test_prepare_vehicle_normals.py` (plain Python, runs under `blender -b --python`)
+- Create: `assets_src/pipeline/paint_normals.py` (`transfer_smooth_normals(obj, levels: int = 2, crease_deg: float = 30.0) -> dict` returns `{"corners": int, "noise_p99_before": float, "noise_p99_after": float}`)
+- Modify: `assets_src/pipeline/prepare_vehicle.py` (call it on the LOD0 body when the car config has `paint_normals: "smoothed"`; other cars unchanged)
+- Test: `assets_src/pipeline/test_paint_normals.py` (runs under `blender -b --python`)
 
-**Interfaces:**
-- Produces: `smooth_paint(verts, faces, crease_deg: float = 30.0) -> dict[int, list[Vector]]`: one shared normal per smooth panel at each welded position (panels split at edges sharper than `crease_deg`, at material borders and at stripe borders), area- and corner-angle-weighted, then relaxed on the shared normals.
-
-- [ ] **Step 1: Failing test** on a synthetic mesh (a curved panel with a 45 degree crease and a UV seam): corners at one welded position on the same side of the crease have identical normals (angle < 0.01 deg); corners across the crease differ by more than 30 deg.
-- [ ] **Step 2: Run, expect FAIL** with the current per-corner relaxation.
-- [ ] **Step 3: Implement** the shared-normal version (method in `docs/design/TENKO_R_REFLECTIONS.md`, "one shared normal per smooth panel"); keep it behind config key `paint_normals: "panel"` so cars not yet rebuilt are unchanged.
-- [ ] **Step 4: Run, expect PASS.**
-- [ ] **Step 5: Commit.**
+- [ ] **Step 1: Failing test**: a coarse 8-segment cylinder panel (faceted, dihedral 45 deg) with one 90 deg crease and a material border: after `transfer_smooth_normals` the noise p99 (same formula as `tools/car_paint_noise.py`) on the curved faces falls below 3 deg, corners on the two sides of the crease differ by more than 60 deg, and normals at the material border are not blended across it.
+- [ ] **Step 2: Run, expect FAIL** (module missing).
+- [ ] **Step 3: Implement**: copy the M_Paint faces, weld (0.1 mm), mark creases > 30 deg and material/stripe borders sharp, Catmull-Clark `levels`, then a Data Transfer of custom normals (nearest face, interpolated) onto the original corners.
+- [ ] **Step 4: Run, expect PASS.** **Step 5: Commit.**
 
 ### Task 3: Fairing for real undulation
 
