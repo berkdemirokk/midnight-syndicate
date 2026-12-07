@@ -430,7 +430,7 @@ void fragment() {
 		if (streak_break > 0.0) {
 			// near the camera a bright shop front still mirrored as one blown pool at the kerb (Yildirim pass 4): cap its
 			// brightest channel there, keep the hue; far streaks keep their full range
-			float near_cap = mix(0.45, 3.0, near);
+			float near_cap = mix(0.25, 3.0, smoothstep(3.0, 25.0, length(world_pos - CAMERA_POSITION_WORLD)));  // batch 6: 0.45 over 3-16 m still left kerb bars
 			float em = max(EMISSION.r, max(EMISSION.g, EMISSION.b));
 			EMISSION *= near_cap / max(em, near_cap);
 		}
