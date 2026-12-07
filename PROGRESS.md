@@ -1,5 +1,14 @@
 # Progress
 
+## Session 2026-12-07 (late): Dolapdere bays, lift cars, street cables, night laundry (branch claude/district-dolapdere-75ea05)
+
+- Merged day/premium-push 25b69277 (incl. 730f7374, capture harness swallows real input).
+- place_bay_lights.py (layout pass): workshop_fluor fills 5 -> 8, one back-wall wash per bay (6 new omni). M_CeilingStrip energy x1.8 in the Dolapdere material_looks.
+- game/world/istanbul_dolapdere/dolapdere_dressing.gd (new, Dressing node in the track scene): a LOD2 rival car (kestrel_marten, bosfor_sahil, bosfor_lale; already credited, no download) on the lift of each hero workshop's open bay, col_body hull hidden, paint and lamps overridden; 4 sagging cables across the street (s 270, 1662, 1735, 330; facade-to-facade raycast) with 28 hanging bulbs, warm-lit and one pool light each when lamps are on; cloth materials desaturated to 25 % colour at night.
+- Capture (desktop RTX 5060 Ti, phone profile NOT RUN), all lighting_valid true: High peak 318,355 prims / 344 draws, Low peak 152,314 / 219. Sheet evidence/district_dolapdere/bays/bays_vs_concept.jpg; sidecars in bays/frames.
+- Tests: 6 Dolapdere files, 29 tests, 0 failed. validate 1627 records, 0 failing.
+- Open: the lift car is small and reads silver-grey from the race line (metallic paint reflects); bay interiors brighter but still not concept-bright.
+
 ## Session 2026-12-07 (evening): Dolapdere houses in the track (branch claude/district-dolapdere-75ea05)
 - 4d1eb601: new Dolapdere-only kit assets_src/world/kit_dd_houses: 5 Balat-style row houses bld_ddh_a1..c1. They have a 0.8-1.0 m cumba on corbels, shutters, a 0.7 m shop recess with roll shutters, laundry, cables, AC and a dish. LOD0 2468-3727 tris, LOD1/LOD0 <= 0.30. Existing material names only.
 - 68392e0b, 34e1cff3: shipped into yildirim/kit. place_houses.py swaps all 75 first-row bld_apt_* for 105 houses, drops 113 old box signs and 19 ACs, and adds 52 signs on the house shops. ASSET_MANIFEST validate passes: 1541 records, 0 failing.
@@ -12,6 +21,12 @@
   - Peaks: High 336,071 prims / 332 draws; Low 162,804 / 206.
   - The race-start main frame barely changes, because the first houses stand at s=709. The houses show in the spot frames (s=1630/1880/2230).
 - Review: the houses clearly change the street. Still far from the concept: no lit open workshops, and the laundry reads flat and bright at night. The UV trim sheet still needs a MaterialLibrary hookup.
+## Session 2026-12-07 (evening): Taksim dressing round (crowd near band, garlands, flags, floodlit vistas)
+- Base: day/premium-push b5fb1c93 (fast-forward).
+- Crowd: High/Medium add a near-band layer (drawn to 60 m) with 40 % shop-front groups of 2-3; High 7860 people in 52 chunks, Low unchanged 1820 / 26.
+- taksim_dressing.gd (+ taksim_card.gdshader, taksim_vista.gdshader): 31 lit ornament garland cards High / 19 Low (rosettes, scrolls, tulip; drawn by make_dressing_cards.py) facade to facade, half way between the bulb festoons on the avenue, every 25 m elsewhere (Low every second); 38 flags of Turkey on wall poles every 40 m above the blade signs; both vista landmarks moved out of the layout (vista_sites.json) into the node with a warm night floodlight wash and lit lamps.
+- Evidence: evidence/district_quality_20261207/before_after/taksim_dressing/ (concept | before b5fb1c93 | after; day/sunset/night x High desktop + Low --phone-profile, chase + 4 cameras), all sidecars lighting_valid true, RTX 5060 Ti. Chase single frame worst case: High night 291 draws / 285k prims, Low day 160 / 200k (budget 450k/500, 230k/250).
+- Tests: taksim_crowd 2/0 (min road gap 0.62 m, flags never over the road).
 
 ## Session 2026-12-07 (device-perf, plan Track F1-F3), branch claude/device-perf-92f7ad, not pushed
 - `094fab1b` F1 perf card (TestFlight builds): mean/p95/p99, share of frames over 20 ms, fps of each full minute (min20),

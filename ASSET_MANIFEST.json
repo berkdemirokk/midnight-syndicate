@@ -19513,11 +19513,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 692022,
-      "sha256": "d6bd912c1ff7726c77a1fc4422fb239b40c74e84cca8433099a161a5a52a8d9c",
+      "bytes": 693359,
+      "sha256": "63468c29f8302f25b9773c1f0c54600ab11e51ed025a0a406da476bbc2606e76",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed; houses pass (place_houses.py): first-row bld_apt_* replaced by bld_ddh_* row houses; hero pass (place_workshops.py): three lit open workshops at s 1630-1880, start-stretch houses"
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed; houses pass (place_houses.py): first-row bld_apt_* replaced by bld_ddh_* row houses; hero pass (place_workshops.py): three lit open workshops at s 1630-1880, start-stretch houses; bay-light pass (place_bay_lights.py): brighter fluorescent fills, back-wall washes"
     },
     {
       "id": "world_world_istanbul_taksim_istanbul_taksim_road",
@@ -19620,8 +19620,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 539550,
-      "sha256": "29c3b9fbb3d5775dd3aa55b0f17f8203199538a6476ed35dc6e2cfed08120e8f",
+      "bytes": 538962,
+      "sha256": "b128f353f3245696e54a3b588172addc968fa33f5e87ecc17d30bab1ae4b4ad3",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py Meydan square patch (2026-12-02): apply_square.py removes the left frontage s 1915..2046, adds the Taksim square props, a backdrop row and two accent spots."
@@ -31387,6 +31387,50 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque: trim sheet and cards baked in Blender, impostor maps baked from LOD0; wall grain derived from Poly Haven beige_wall_001 (CC0, already recorded under game/assets/textures/cc0)"
+    },
+    {
+      "id": "world_istanbul_taksim_dressing_garland",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_taksim/dressing/taksim_garland.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_garland.png": [
+          2048,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 219362,
+      "sha256": "c0dc0fcd7e65dae0e5fdc08b37a1a242e2f08bbf549b3db3859fe499500fe4ae",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim lit ornament garland card, original line drawing (assets_src/world/tracks/istanbul_taksim/make_dressing_cards.py), placed by taksim_dressing.gd"
+    },
+    {
+      "id": "world_istanbul_taksim_dressing_flag",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_taksim/dressing/taksim_flag.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_flag.png": [
+          512,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 26521,
+      "sha256": "cace8904c014659b72c878cff98f6349ee02ea0ca949551081ca4a55ad977553",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Flag of Turkey on a wall pole, drawn from the flag law proportions (make_dressing_cards.py); national flag, no brand"
     }
   ]
 }

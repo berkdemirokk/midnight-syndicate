@@ -8,7 +8,9 @@ layout's building footprints from the chase camera (1.6 m) along the run, keepin
 clears the roofs:
   clock  (480, -820), 66 m off the lap: 25-35 m of it (clock stage, belfry, roof) shows from s 240 to 780
   tower  (140, 160), 59 m off the lap: 10-24 m (gallery and cone) shows from s 1440 to 1800
-Category "skyline": drawn at every distance, one or two draws. Prints the nearest track and building distance as a check.
+The sites go to game/assets/world/istanbul_taksim/vista_sites.json (not the layout): taksim_dressing.gd draws them with
+their own floodlight shader. Earlier taksim_vista_* layout props are removed. Prints the nearest track and building
+distance as a check.
 py -3.10 assets_src/world/tracks/istanbul_taksim/apply_vista.py
 """
 import json
@@ -31,6 +33,7 @@ def main():
     pts = [(p[0], p[-1]) for p in line]
     inst = [i for i in data["instances"] if not i["asset"].startswith("taksim_vista_")]
     builds = [i for i in inst if i["kind"].startswith("building")]
+    sites = []
     for name, site in SITES.items():
         x, z = site["xz"]
         k = min(range(len(pts)), key=lambda j: math.dist(pts[j], (x, z)))
@@ -43,11 +46,10 @@ def main():
         yaw = math.atan2(pts[k][0] - x, pts[k][1] - z)
         assert near_track > 40.0, "%s too close to the road (%.0f m)" % (name, near_track)
         print("[vista] %s at (%.0f, %.1f, %.0f) track %.0f m, building %.0f m" % (name, x, y, z, near_track, near_bld))
-        inst.append({"kind": "prop", "asset": "taksim_vista_%s" % name,
-                     "file": "game/assets/world/kits/istanbul/prop_taksim_vista_%s.glb" % name,
-                     "position": [round(x, 3), round(y, 3), round(z, 3)], "yaw": round(yaw, 5), "district": "vista",
-                     "side": "centre", "s_offset_m": 0.0, "category": "skyline", "tris_lod0": site["tris"],
-                     "tris_lod1": None, "materials": 6, "vista": True})
+        sites.append({"name": name, "file": "res://assets/world/kits/istanbul/prop_taksim_vista_%s.glb" % name,
+                      "position": [round(x, 3), round(y, 3), round(z, 3)], "yaw": round(yaw, 5), "tris": site["tris"]})
+    with open(os.path.join(REPO, "game", "assets", "world", "istanbul_taksim", "vista_sites.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(sites, fh, indent=1)
     data["instances"] = inst
     text = json.dumps(data, separators=(",", ":"))
     for p in LAYOUTS:
