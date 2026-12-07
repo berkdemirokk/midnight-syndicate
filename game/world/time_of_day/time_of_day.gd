@@ -66,15 +66,15 @@ const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
 const TRACK_HOURS: Dictionary = {
 	# Halfway back from 0.94 / fog 0.3 / zenith 0.05,0.21,0.62 / clouds 0.3: that grade made the frame dark and dull with a
 	# heavy blue sky and almost no clouds (gpu_verify 20261203_191912).
-	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05,
+	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05, "road_vertical_streak": 1.0,
 		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
-	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45}},
-	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
+	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45, "road_vertical_streak": 1.0}},
+	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98), "road_vertical_streak": 1.0}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
 	# 0.42 (day/sunset value) keeps the mirror on the puddles and the streaks.
-	"istanbul_maslak": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42}},
+	"istanbul_maslak": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0}},
 	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
@@ -151,6 +151,7 @@ var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where the
 var road_reflection: float = 2.4
 var road_damp_reflect: float = 0.55
 var road_reflection_smear: float = 0.012
+var road_vertical_streak: float = 1.0  ## wet_asphalt vertical_streak: length of the mirror's vertical streak kernel; 0 = the old 12-tap disk. Per track in TRACK_HOURS
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -630,6 +631,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("reflection_strength", road_reflection)
 				sm.set_shader_parameter("damp_reflectivity", road_damp_reflect)
 				sm.set_shader_parameter("reflection_smear", road_reflection_smear)
+				sm.set_shader_parameter("vertical_streak", road_vertical_streak)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
 				_scale_param(sm, "wetness", road_wetness)

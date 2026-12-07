@@ -28745,6 +28745,182 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Bogaz period lantern post, emissive glass; procedural, build_bogaz_real.py"
+    },
+    {
+      "id": "interior_room_cafe",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/cafe.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "cafe.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 214203,
+      "sha256": "dd4be349ce0d9eb478989dd4a5b611c80c0280f9361f8ea803d67f14a11273a1",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_boutique",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/boutique.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "boutique.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 214653,
+      "sha256": "2d515740ec253ac8bfa56e9597af4c4949673cb383e891f8ebae3290976825da",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_bakery",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/bakery.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "bakery.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 215767,
+      "sha256": "e24d0203637c2b65f10f7e0cfd328a8e557e0e575e92a5d996c4d76f951c1395",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_workshop",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/workshop.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "workshop.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 214071,
+      "sha256": "283b8963c5f25a70695060fbfaa84a3cbf8bce2fda0b6f6f1d3a874d04888164",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_office_lobby",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/office_lobby.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "office_lobby.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 215347,
+      "sha256": "10e2736adc7607d8a1c25f455e19f40bcbc7ebdac145cf0098f98712a134af70",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_kiosk",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/kiosk.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "kiosk.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 210796,
+      "sha256": "d7e1b335b2ba43628a456a77a1e7bc6e15d58023f89bcec1b54cd53a52f9aa27",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_barber",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/barber.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "barber.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 212233,
+      "sha256": "67b858950755c44307a52bed422b0172382b2754d104e25d854e9d7a913a9395",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
+    },
+    {
+      "id": "interior_room_florist",
+      "kind": "texture",
+      "path": "game/assets/world/interiors/florist.png",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "florist.png": [
+          512,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 210885,
+      "sha256": "044a9bd95032e82cc8dcae452b39fdc5372d231545cc0352882dd7c5d2bb0834",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."
     }
   ]
 }
