@@ -1,5 +1,42 @@
 # Progress
 
+## Session 2026-12-07 (later): gameplay, race start / gear readout / AI (branch claude/gameplay-race-19e548)
+Scorecard items: player 4th-5th at 10 s; gear 1 at 89 km/h in yildirim_night_low; CI behind head.
+- `64756621` Gear readout: the HUD and the shift logic were right. noctra_sable's 1st gear (3.3 x 3.2457) really ran to
+  91 km/h, and the autopilot came out of a slow corner in it. 1st 3.3 -> 4.0, 2nd 2.3 -> 2.65 (shift at 75 / 113 km/h,
+  was 91 / 130); 3rd-6th unchanged (spec change: `game/vehicles/specs/noctra_sable.tres` gear_ratios only).
+  0-100 3.83 s (band 3.6-4.4), top speed 286 km/h. test_vehicle: first upshift < 80 km/h; test_race_start_districts:
+  no tick above 80 km/h reads gear 1 on six tracks.
+- `5cd055ff` Root cause of the bad start: AIDriver held the grid lane only if `_go_s < 0`, but on Bogaz, Dolapdere,
+  Taksim and Nisantasi the painted line is off progress 0. Nobody held a lane at GO, both grid columns steered for the
+  racing line and merged. Rivals touched at 2-3 s; the autopilot braked 44 -> 25 km/h for the car in the other column.
+  Now `_go_s - Track.get_finish_s()`. test_grid_hold (Dolapdere): it fails on the old line, and the worst lane drift is now 0.04 m.
+- `c3cca541` Perfect start, same rule for every car: throttle pressed no earlier than 1.25 s before GO (the red lamp) gives
+  1.3x drive for 1.6 s; held from earlier is a plain launch. HUD: "THROTTLE NOW" on the red lamp, "PERFECT START" flash.
+  Rivals keep their reaction/wheelspin variance and press nothing on the grid; the autopilot presses on the red lamp.
+  Gain: +13.3 km/h at 2 s (67.4 vs 54.1, test_launch_start).
+- `13a466c6` AI nitro: it was held back behind any car in follow range, also one pulling away (the stand-in sat on a full
+  charge for 10 s on Nisantasi). test_race_start_districts: real RaceScene, autopilot 0.97 from 4th, top 3 at 10 s.
+- `2112cb01` race_start_probe: all 8 tracks, player gear, grid lateral, AI quality (stuck, resets, wall hits, edge riding).
+
+Measured (headless race_start_probe, night, 5 mixed rivals, start 4th; `evidence/race_start/gameplay_before|after*`):
+
+| place at 10 s | bogaz | city | dolapdere | galata | maslak | nisantasi | taksim | yildirim |
+|---|---|---|---|---|---|---|---|---|
+| before (4eb46091), autopilot 0.97 | 5 | 3 | 4 | 2 | 3 | 4 | 4 | 2 (gear 1 at 91 km/h) |
+| after (13a466c6), autopilot 0.97 | 1 | 1 | 3 | 2 | 2 | 4 (0.05 s behind 3rd) | 2 | 2 (gear 2 at 94 km/h) |
+| after, autopilot 0.85 | 2 | 3 | 3 | 2 | 3 | 4 | 3 | 2 |
+
+AI quality, 90 s per track, all 48 cars (`evidence/race_start/gameplay_ai90`): 0 stuck recoveries and 0 resets on all
+8 tracks. Wall hits: bogaz 3, dolapdere 3, nisantasi 6, others 0-1. Seconds with the car centre within 1.2 m of the road
+edge above 30 km/h (all cars together): nisantasi 39, dolapdere 27, taksim 24, bogaz 23. Not fixed: the metric also counts
+apex lines that use the full width, and it needs a replay look before anything is tuned.
+
+Tests: full suite 1164 / 0 failed locally on 13a466c6 (Windows, headless). Not pushed (owner decision), so there is no
+GitHub CI run for this branch; main 08bc2379 was green (run 47805599686).
+Open: Nisantasi is 4th at 10 s (wheel to wheel with 3rd); edge-riding look; no GPU capture of the new start (headless only).
+Incident: at about 15:25 a `taskkill /IM Godot...` from this session also stopped two Godot processes of other sessions.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
