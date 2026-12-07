@@ -16,6 +16,7 @@ const D1: float = 620.0  ## hill crest, about 10 degrees up from the car at 10 s
 const U_HALF: float = 180.0
 const GRID_M: float = 18.0
 const HOUSES: int = 700
+const HOUSES_LOW: int = 420  ## Low preset: day Low drew 234k with 700 (budget 230k)
 const MOSQUE_AT: Vector2 = Vector2(-40.0, 600.0)  ## u, d: on the axis, the street canyon frames it
 const MOSQUE_SCALE: float = 1.25
 const KNOLL_M: float = 28.0
@@ -118,7 +119,7 @@ func _hill(st: SurfaceTool) -> void:
 
 func _houses(st: SurfaceTool, lit: float) -> void:
 	var front: Vector3 = -_f
-	for i: int in HOUSES:
+	for i: int in (HOUSES_LOW if Settings.get_preset_id() == "low" else HOUSES):
 		var x: float = _rng.randf_range(-1.0, 1.0)
 		var u: float = signf(x) * pow(absf(x), 1.6) * U_HALF
 		var d: float = _rng.randf_range(D0, D1 - 15.0)

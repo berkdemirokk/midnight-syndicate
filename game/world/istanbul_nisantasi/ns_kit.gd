@@ -18,6 +18,8 @@ const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshade
 ## > 0: kit blocks go to the impostor from here, and the track's far-LOD switch with them (Taksim: every first-row
 ## building is a kit block, so the builder's lod1_end_m can follow; 100 m keeps its High start grid under 450k).
 @export var lod1_end_cap_m: float = 0.0
+## Shop windows as a parallax room (ns_facade shop_room): the Nisantasi kit lays one 2x2 card quadrant per window.
+@export var shop_room: bool = false
 
 var replaced_first: int = 0   ## for the capture log and tests
 var replaced_second: int = 0
@@ -291,6 +293,8 @@ func _material(nm: String, kit_id: String) -> Material:
 			sm.set_shader_parameter("emission_energy", 2.6)
 			sm.set_shader_parameter("emission_day", 0.55)
 			sm.set_shader_parameter("roughness", 0.1)
+			sm.set_shader_parameter("shop_room", shop_room)   # parallax room behind the glass (ns_facade)
+			sm.set_shader_parameter("shop_warm", Vector3(1.08, 0.97, 0.84))   # ~3200 K boutique light
 			m = sm
 		"M_NS_Impostor":
 			var sm := _shader_mat("%s_imp_basecolor.png" % kit_id)

@@ -2,7 +2,7 @@
  "car_id": "bosfor_kivilcim",
  "source": "assets_src/third_party/vinish_cars/incoming2/ev-hatchback.glb",
  "lod0": {
-  "tris": 83186,
+  "tris": 83179,
   "tris_by_node": {
    "body": 28859,
    "brake_FL": 1030,
@@ -14,12 +14,12 @@
    "glass": 4656,
    "interior": 9990,
    "lights_front": 1712,
-   "lights_rear": 1344,
+   "lights_rear": 1342,
    "plate_rear": 2,
-   "trim": 10170,
+   "trim": 10164,
    "underbody": 1520,
    "wheel_FL": 4078,
-   "wheel_FR": 4077,
+   "wheel_FR": 4078,
    "wheel_RL": 4078,
    "wheel_RR": 4078
   },
@@ -102,7 +102,7 @@
    [
     -1.04993736743927,
     -2.1065354347229004,
-    0.00022113323211669922
+    0.0
    ],
    [
     1.04993736743927,
@@ -114,21 +114,21 @@
   "tail_pipes": 0
  },
  "lod1": {
-  "tris": 27458,
+  "tris": 27446,
   "tris_by_node": {
-   "body": 7211,
+   "body": 7213,
    "brake_FL": 74,
    "brake_FR": 74,
-   "brake_RL": 75,
-   "brake_RR": 75,
+   "brake_RL": 74,
+   "brake_RR": 74,
    "col_body": 90,
    "glass": 928,
-   "interior": 6660,
+   "interior": 6657,
    "lights_front": 1248,
-   "lights_rear": 672,
-   "trim": 6439,
-   "wheel_FL": 978,
-   "wheel_FR": 978,
+   "lights_rear": 670,
+   "trim": 6434,
+   "wheel_FL": 977,
+   "wheel_FR": 977,
    "wheel_RL": 978,
    "wheel_RR": 978
   },
@@ -198,13 +198,13 @@
   "material_count": 10,
   "box": [
    [
-    -1.0488554239273071,
+    -1.0499342679977417,
     -2.1035990715026855,
-    -3.230571746826172e-05
+    -0.0013251304626464844
    ],
    [
-    1.0488554239273071,
-    2.1166880130767822,
+    1.0499342679977417,
+    2.1144485473632812,
     1.5473735332489014
    ]
   ],
@@ -212,18 +212,18 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6951,
+  "tris": 8007,
   "tris_by_node": {
-   "body": 2763,
+   "body": 2676,
    "brake_FL": 36,
    "brake_FR": 36,
    "brake_RL": 36,
    "brake_RR": 36,
    "col_body": 90,
-   "glass": 278,
+   "glass": 295,
    "lights_front": 40,
-   "lights_rear": 66,
-   "trim": 1867,
+   "lights_rear": 64,
+   "trim": 2995,
    "wheel_FL": 426,
    "wheel_FR": 426,
    "wheel_RL": 426,
@@ -284,19 +284,20 @@
   "material_count": 7,
   "box": [
    [
-    -1.0486644506454468,
-    -2.1035990715026855,
-    -0.00957036018371582
+    -1.0480846166610718,
+    -2.102875232696533,
+    -0.0016418993473052979
    ],
    [
-    1.0486644506454468,
-    2.116346836090088,
-    1.5473735332489014
+    1.0480846166610718,
+    2.098130464553833,
+    1.5560123920440674
    ]
   ],
   "stray_verts_moved": {
    "body": 3,
-   "trim": 34
+   "glass": 10,
+   "trim": 25
   },
   "tail_pipes": 0
  }

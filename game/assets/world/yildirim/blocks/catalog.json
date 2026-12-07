@@ -27,13 +27,14 @@
    "depth": 15.35,
    "height": 18.74,
    "tris": {
-    "LOD0": 5856,
-    "LOD1": 1298,
+    "LOD0": 6324,
+    "LOD1": 1346,
     "LOD2": 166
    },
    "materials": [
     "M_Apt_AC",
     "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
     "M_Apt_TankDark",
@@ -124,11 +125,14 @@
    "depth": 14.35,
    "height": 21.94,
    "tris": {
-    "LOD0": 8404,
-    "LOD1": 1438,
+    "LOD0": 9196,
+    "LOD1": 1462,
     "LOD2": 262
    },
    "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
     "M_Awning_Red",
@@ -139,7 +143,7 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Plaster_Apt_Cream",
-    "M_Plaster_Apt_Ochre",
+    "M_Plaster_Apt_YdOchre",
     "M_Roof_Bitumen",
     "M_ShopGlass",
     "M_ShopInterior",
@@ -219,13 +223,15 @@
    "depth": 15.35,
    "height": 21.4,
    "tris": {
-    "LOD0": 5776,
-    "LOD1": 1300,
+    "LOD0": 6436,
+    "LOD1": 1396,
     "LOD2": 190
    },
    "materials": [
     "M_Apt_AC",
     "M_Apt_AwningBlue",
+    "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
     "M_Apt_TankDark",
@@ -316,12 +322,13 @@
    "depth": 16.35,
    "height": 18.84,
    "tris": {
-    "LOD0": 6908,
-    "LOD1": 1556,
+    "LOD0": 7820,
+    "LOD1": 1628,
     "LOD2": 190
    },
    "materials": [
     "M_Apt_AC",
+    "M_Apt_AwningGreen",
     "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_TankDark",
@@ -332,7 +339,7 @@
     "M_Metal_Corrugated",
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
-    "M_Plaster_Apt_Sage",
+    "M_Plaster_Apt_YdSage",
     "M_Roof_Bitumen",
     "M_ShopGlass",
     "M_ShopInterior",
@@ -412,12 +419,14 @@
    "depth": 14.77,
    "height": 18.392,
    "tris": {
-    "LOD0": 3572,
-    "LOD1": 744,
+    "LOD0": 3980,
+    "LOD1": 768,
     "LOD2": 142
    },
    "materials": [
+    "M_Apt_AC",
     "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Brick_Painted",
     "M_Concrete_Smooth",
     "M_Concrete_Stained",
@@ -426,7 +435,7 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Plaster_Apt_Cream",
-    "M_Plaster_Apt_YdStone",
+    "M_Plaster_Apt_YdUmber",
     "M_Roof_Bitumen",
     "M_Roof_Tile",
     "M_ShopGlass",
@@ -507,11 +516,12 @@
    "depth": 14.27,
    "height": 18.281,
    "tris": {
-    "LOD0": 3496,
-    "LOD1": 752,
+    "LOD0": 3880,
+    "LOD1": 776,
     "LOD2": 142
    },
    "materials": [
+    "M_Apt_AwningGreen",
     "M_Awning_Red",
     "M_Concrete_Smooth",
     "M_Concrete_Stained",
@@ -520,7 +530,7 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Plaster_Apt_Cream",
-    "M_Plaster_Apt_Pink",
+    "M_Plaster_Apt_YdRose",
     "M_Roof_Bitumen",
     "M_Roof_Tile",
     "M_ShopGlass",
@@ -601,11 +611,12 @@
    "depth": 16.35,
    "height": 24.74,
    "tris": {
-    "LOD0": 10678,
-    "LOD1": 1498,
+    "LOD0": 11374,
+    "LOD1": 1522,
     "LOD2": 262
    },
    "materials": [
+    "M_Apt_AwningGreen",
     "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
@@ -617,7 +628,7 @@
     "M_Metal_Corrugated",
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
-    "M_Plaster_Apt_Grey",
+    "M_Plaster_Apt_YdGrey",
     "M_Roof_Bitumen",
     "M_ShopGlass",
     "M_ShopInterior",
@@ -626,6 +637,7 @@
     "M_YdLeaf",
     "M_YdPot",
     "M_YdRug",
+    "M_YdTrim_Cream",
     "M_YdTrim_Grey"
    ],
    "impostor_textures": [
@@ -697,16 +709,18 @@
    "depth": 15.35,
    "height": 24.74,
    "tris": {
-    "LOD0": 7460,
-    "LOD1": 2014,
+    "LOD0": 7904,
+    "LOD1": 2038,
     "LOD2": 310
    },
    "materials": [
     "M_Apt_AC",
     "M_Apt_AwningBlue",
     "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_TankDark",
+    "M_Brick_YdWorn",
     "M_Concrete_Smooth",
     "M_Concrete_Stained",
     "M_Frame",
@@ -714,7 +728,6 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Plaster_Apt_Cream",
-    "M_Plaster_Apt_YdOxblood",
     "M_Roof_Bitumen",
     "M_ShopGlass",
     "M_ShopInterior",
@@ -807,13 +820,14 @@
    "depth": 15.35,
    "height": 22.04,
    "tris": {
-    "LOD0": 9422,
-    "LOD1": 2102,
+    "LOD0": 10394,
+    "LOD1": 2174,
     "LOD2": 310
    },
    "materials": [
     "M_Apt_AC",
     "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
     "M_Apt_TankDark",
@@ -825,7 +839,7 @@
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
     "M_Plaster_Apt_Cream",
-    "M_Plaster_Apt_Terra",
+    "M_Plaster_Apt_YdTerra",
     "M_Roof_Bitumen",
     "M_ShopGlass",
     "M_ShopInterior",
@@ -918,11 +932,14 @@
    "depth": 15.35,
    "height": 22.74,
    "tris": {
-    "LOD0": 7934,
-    "LOD1": 2284,
+    "LOD0": 8570,
+    "LOD1": 2308,
     "LOD2": 298
    },
    "materials": [
+    "M_Apt_AC",
+    "M_Apt_AwningGreen",
+    "M_Apt_AwningOchre",
     "M_Apt_Dish",
     "M_Apt_Tank",
     "M_Concrete_Smooth",
@@ -931,7 +948,7 @@
     "M_ImpostorAtlas",
     "M_Metal_Painted",
     "M_Paint_Door_Blue",
-    "M_Plaster_Apt_Sage",
+    "M_Plaster_Apt_YdMint",
     "M_Roof_Bitumen",
     "M_ShopGlass",
     "M_ShopInterior",
