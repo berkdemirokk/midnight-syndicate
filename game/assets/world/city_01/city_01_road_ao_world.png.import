@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkxy346g0wueb"
-path="res://.godot/imported/city_01_road_ao_world.png-cc76f0cb6f850afbba8c8d93ed2506da.ctex"
+path.s3tc="res://.godot/imported/city_01_road_ao_world.png-cc76f0cb6f850afbba8c8d93ed2506da.s3tc.ctex"
+path.etc2="res://.godot/imported/city_01_road_ao_world.png-cc76f0cb6f850afbba8c8d93ed2506da.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/city_01/city_01_road_ao_world.png"
-dest_files=["res://.godot/imported/city_01_road_ao_world.png-cc76f0cb6f850afbba8c8d93ed2506da.ctex"]
+dest_files=["res://.godot/imported/city_01_road_ao_world.png-cc76f0cb6f850afbba8c8d93ed2506da.s3tc.ctex", "res://.godot/imported/city_01_road_ao_world.png-cc76f0cb6f850afbba8c8d93ed2506da.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djea00w311bkw"
-path="res://.godot/imported/bosfor_vali_plate_base.png-7e6bb2faa56900c01b05d1257357e720.ctex"
+path.bptc="res://.godot/imported/bosfor_vali_plate_base.png-7e6bb2faa56900c01b05d1257357e720.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_vali_plate_base.png-7e6bb2faa56900c01b05d1257357e720.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/bosfor_vali/bosfor_vali_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_vali_plate_base.png-7e6bb2faa56900c01b05d1257357e720.ctex"]
+dest_files=["res://.godot/imported/bosfor_vali_plate_base.png-7e6bb2faa56900c01b05d1257357e720.bptc.ctex", "res://.godot/imported/bosfor_vali_plate_base.png-7e6bb2faa56900c01b05d1257357e720.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

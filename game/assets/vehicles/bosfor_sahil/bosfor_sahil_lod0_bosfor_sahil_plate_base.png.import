@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1kytyhg0fiou"
-path="res://.godot/imported/bosfor_sahil_lod0_bosfor_sahil_plate_base.png-71f58468a45abba09457716332d80cfe.ctex"
+path.bptc="res://.godot/imported/bosfor_sahil_lod0_bosfor_sahil_plate_base.png-71f58468a45abba09457716332d80cfe.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_sahil_lod0_bosfor_sahil_plate_base.png-71f58468a45abba09457716332d80cfe.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c7c003e23d7ae21849315430b15a6621"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/bosfor_sahil/bosfor_sahil_lod0_bosfor_sahil_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_sahil_lod0_bosfor_sahil_plate_base.png-71f58468a45abba09457716332d80cfe.ctex"]
+dest_files=["res://.godot/imported/bosfor_sahil_lod0_bosfor_sahil_plate_base.png-71f58468a45abba09457716332d80cfe.bptc.ctex", "res://.godot/imported/bosfor_sahil_lod0_bosfor_sahil_plate_base.png-71f58468a45abba09457716332d80cfe.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

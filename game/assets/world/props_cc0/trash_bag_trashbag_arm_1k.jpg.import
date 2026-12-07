@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfsme1n5yupfj"
-path="res://.godot/imported/trash_bag_trashbag_arm_1k.jpg-2cf9cb8c6514a353b728a130aed76204.ctex"
+path.s3tc="res://.godot/imported/trash_bag_trashbag_arm_1k.jpg-2cf9cb8c6514a353b728a130aed76204.s3tc.ctex"
+path.etc2="res://.godot/imported/trash_bag_trashbag_arm_1k.jpg-2cf9cb8c6514a353b728a130aed76204.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "798f9c64266e9588a9ab92d6487842d8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/props_cc0/trash_bag_trashbag_arm_1k.jpg"
-dest_files=["res://.godot/imported/trash_bag_trashbag_arm_1k.jpg-2cf9cb8c6514a353b728a130aed76204.ctex"]
+dest_files=["res://.godot/imported/trash_bag_trashbag_arm_1k.jpg-2cf9cb8c6514a353b728a130aed76204.s3tc.ctex", "res://.godot/imported/trash_bag_trashbag_arm_1k.jpg-2cf9cb8c6514a353b728a130aed76204.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
