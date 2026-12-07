@@ -3,7 +3,8 @@
 Run headless:
   "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" -b --python assets_src/world/tram/build_red_tram.py
 Writes game/assets/world/props_real/tram/red_heritage_tram.glb. Units are metres; the front is -Z, the wheels touch y = 0.
-Parts: red lower body, cream upper body with a dark glass band, roof, windscreen, two bogies, pantograph.
+Parts: crimson body with a brass pinstripe, dark glass band, dark green roof, windscreen, two bogies, pantograph.
+The scheme is original (not a copy of any operator livery).
 """
 import os
 import bpy
@@ -32,17 +33,17 @@ def box(name, centre, size, mat):
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-red = material("Tram_Red", (0.62, 0.07, 0.06), 0.45)
-cream = material("Tram_Cream", (0.86, 0.80, 0.66), 0.55)
+red = material("Tram_Crimson", (0.42, 0.04, 0.09), 0.45)
+brass = material("Tram_Brass", (0.75, 0.58, 0.22), 0.35, 0.6)
 glass = material("Tram_Glass", (0.05, 0.07, 0.09), 0.08, 0.2)
 black = material("Tram_Black", (0.02, 0.02, 0.02), 0.6)
-grey = material("Tram_Roof", (0.22, 0.22, 0.23), 0.7)
+grey = material("Tram_DarkGreenRoof", (0.06, 0.22, 0.16), 0.7)
 
 L, W = 11.0, 2.4
 parts = [
     ("lower_red", (0, 1.05, 0), (W, 1.1, L), red),
-    ("stripe_cream", (0, 1.65, 0), (W + 0.02, 0.1, L + 0.02), cream),
-    ("upper_cream", (0, 2.325, 0), (W, 1.25, L), cream),
+    ("stripe_brass", (0, 1.65, 0), (W + 0.02, 0.1, L + 0.02), brass),
+    ("upper_crimson", (0, 2.325, 0), (W, 1.25, L), red),
     ("glass_band", (0, 2.3, 0), (W + 0.03, 0.6, L - 0.6), glass),
     ("roof", (0, 3.075, 0), (W - 0.2, 0.25, L - 0.6), grey),
     ("windscreen", (0, 2.3, -L / 2 - 0.01), (2.0, 1.0, 0.05), glass),

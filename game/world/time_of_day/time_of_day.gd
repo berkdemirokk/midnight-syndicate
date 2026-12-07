@@ -397,12 +397,11 @@ func _make_sunset() -> void:
 ## light (the moon at night): it becomes the sun with the one directional shadow.
 func apply_environment(env: Environment, sun: DirectionalLight3D, heading_deg: float = 0.0) -> void:
 	if is_night():
-		# night keeps the builder's fog; a TRACK_HOURS night row adds the distance haze (fog_density 0 and aerial 0 are the old look)
-		if "--no-night-haze" in OS.get_cmdline_user_args():  # A/B cost and look runs
+		# night keeps the builder's fog; only a track with a TRACK_HOURS night row changes it (distance haze)
+		if night_fog_begin_m < 0.0 or "--no-night-haze" in OS.get_cmdline_user_args():  # A/B: the old look
 			return
-		if night_fog_begin_m >= 0.0:
-			env.fog_depth_begin = night_fog_begin_m
-			env.fog_depth_end = night_fog_end_m
+		env.fog_depth_begin = night_fog_begin_m
+		env.fog_depth_end = night_fog_end_m
 		if night_fog_colour.a > 0.0:
 			env.fog_light_color = night_fog_colour
 		if fog_density >= 0.0:

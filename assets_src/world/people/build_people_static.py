@@ -14,7 +14,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SRC = os.path.join(ROOT, "assets_src", "third_party", "quaternius", "poly_pizza")
 OUT = os.path.join(ROOT, "game", "assets", "world", "props_people")
 MODELS = ["business_man", "casual_character", "animated_woman", "beach_character"]
-TARGET_TRIS = 1300
+TARGET_TRIS = 800  ## was 1300: the High primitive budget (Taksim sunset)
 IDLE_ACTIONS = ["CharacterArmature|Idle_Neutral", "CharacterArmature|Idle", "CharacterArmature|Idle_Gun"]
 
 

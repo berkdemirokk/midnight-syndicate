@@ -28621,11 +28621,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 15808,
-      "sha256": "3c0d124e8bdd408b26bf23005b4ad67e6f71b07c0d657c41015ac38d41be466c",
+      "bytes": 15832,
+      "sha256": "334dd04601fff1135401b609b51fab9d5fee914127fc030de2034174b4062608",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Taksim side spur tram, original livery, no operator logo (assets_src/world/tram/build_red_tram.py)"
+      "notes": "Taksim side spur tram, original crimson and brass livery with dark green roof, no operator markings (assets_src/world/tram/build_red_tram.py)"
     },
     {
       "id": "tex_cc0_paving_stones_070",
@@ -28695,14 +28695,14 @@
       "source_url": "https://poly.pizza/m/JFrLIKqvCH",
       "license": "CC0-1.0",
       "author": "Quaternius",
-      "tris": 1297,
+      "tris": 800,
       "texture_sizes": {},
       "material_count": 1,
-      "bytes": 162324,
-      "sha256": "230b380e95d8b8cfbce7a848b0c5ae92c5567ebe7fe835146692b7fc4d45e3b3",
+      "bytes": 101884,
+      "sha256": "829220c014326437ec7d3ff25c7a65015815f5dca81aadcdde00b766595d5fc3",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated, vertex colours; raw assets_src/third_party/quaternius/poly_pizza/business_man"
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated to ~800 tris, one vertex-colour surface; raw assets_src/third_party/quaternius/poly_pizza/business_man"
     },
     {
       "id": "people_quaternius_casual_character",
@@ -28712,14 +28712,14 @@
       "source_url": "https://poly.pizza/m/kZ3DmIoGip",
       "license": "CC0-1.0",
       "author": "Quaternius",
-      "tris": 1295,
+      "tris": 800,
       "texture_sizes": {},
       "material_count": 1,
-      "bytes": 161372,
-      "sha256": "db165b800db717ace29f66e7bc69b8e407984aa2576bc0b15c56796253964f5b",
+      "bytes": 101688,
+      "sha256": "90158fa42da3ac398ec8f895758c4c2f46fe92db0578f0237fde1874f6a145dd",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0); raw assets_src/third_party/quaternius/poly_pizza/casual_character"
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated to ~800 tris, one vertex-colour surface; raw assets_src/third_party/quaternius/poly_pizza/casual_character"
     },
     {
       "id": "people_quaternius_animated_woman",
@@ -28729,14 +28729,14 @@
       "source_url": "https://poly.pizza/m/nIItLV9nxS",
       "license": "CC0-1.0",
       "author": "Quaternius",
-      "tris": 1297,
+      "tris": 800,
       "texture_sizes": {},
       "material_count": 1,
-      "bytes": 139892,
-      "sha256": "75989d45fc3abe1e1d31c3bbf6d3bf5be0d67da176b8a5d21161b501b957a21a",
+      "bytes": 85140,
+      "sha256": "9a6fca04067141ae88290613aeb5a8f343db023028d53daffdb6aaa08f90f278",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0); raw assets_src/third_party/quaternius/poly_pizza/animated_woman"
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated to ~800 tris, one vertex-colour surface; raw assets_src/third_party/quaternius/poly_pizza/animated_woman"
     },
     {
       "id": "people_quaternius_beach_character",
@@ -28746,14 +28746,14 @@
       "source_url": "https://poly.pizza/m/DojKLcO34E",
       "license": "CC0-1.0",
       "author": "Quaternius",
-      "tris": 1297,
+      "tris": 800,
       "texture_sizes": {},
       "material_count": 1,
-      "bytes": 137440,
-      "sha256": "71874d65100d1c263399ddf03511b88687ae25add274addf66f6510315862a40",
+      "bytes": 87956,
+      "sha256": "f261c439a3a9d1cbe63e5585cd14d221374dcf1a1c881b43412d7f78365b3087",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0); raw assets_src/third_party/quaternius/poly_pizza/beach_character"
+      "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated to ~800 tris, one vertex-colour surface; raw assets_src/third_party/quaternius/poly_pizza/beach_character"
     }
   ]
 }
