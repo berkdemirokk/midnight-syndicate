@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 342 candidates, worst corridor margin -0.80 m
+[NisantasiKit] kit_beyoglu.json: hidden sign batches 686
+[NisantasiKit] first row 238, far batches 22, second row 337, preset high, LOD0 to 22 m, LOD1 to 100 m
+[TAKSIM_CROWD] people=7680 chunks=52 preset=high
+[TAKSIM_DRESSING] garlands=31 flags=38 vistas=3 preset=high
+[TAKSIM_TRAM] lods=2 rails_m=1600 s=290 lat=-7.0 preset=high tod=sunset
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:120)
+       [1] _process (res://vehicles/noctra_sable/car_wheel_batch.gd:92)
+tod_tracks: taksim/sunset sun=true shadow=true
+tod_tracks: player s=460.2 lat=2.9
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=0 hit=<null> 
+tod_tracks: framing back=7.04 up=1.15 fov=48.2 car_pitch=1.6 cam_pitch=-1.6 speed=223 bumper_y=0.824
+tod_tracks: COUNTS taksim/sunset draws=242 prims=255601
+[CAPTURE] scenario=tod_tracks shots=4 errors=0 exit=0
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)

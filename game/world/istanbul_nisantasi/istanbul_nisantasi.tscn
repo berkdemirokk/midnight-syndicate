@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_nisantasi/shop_light.gd" id="2_shop_light"]
 [ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_kit.gd" id="3_ns_kit"]
+[ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_boulevard.gd" id="4_boulevard"]
 
 [node name="IstanbulNisantasi" type="Node3D"]
 script = ExtResource("1_builder")
@@ -43,8 +44,9 @@ prop_lod1_begin_desktop_m = 60.0
 prop_far_end_m = 110.0
 prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
-parked_car_count = 48
-parked_car_count_desktop = 80
+parked_car_count = 64
+parked_car_count_desktop = 110
+parked_spacing_m = 9.5
 impostor_walls = true
 lod1_rails = true
 material_looks = {
@@ -153,3 +155,6 @@ script = ExtResource("2_shop_light")
 
 [node name="NisantasiKit" type="Node3D" parent="."]
 script = ExtResource("3_ns_kit")
+
+[node name="Boulevard" type="Node3D" parent="."]
+script = ExtResource("4_boulevard")

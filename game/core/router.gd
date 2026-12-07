@@ -43,8 +43,10 @@ func goto(scene_path: String, params: Dictionary = {}) -> void:
 	_busy = true
 	_params = params.duplicate()
 	if _fade_enabled:
+		if _card != null and _card.has_method("show_for"):
+			_card.call("show_for", params)
 		await _fade(1.0)
-	if _change(scene_path):
+	if await _change(scene_path):
 		await get_tree().scene_changed
 		if _fade_enabled:
 			await _fade(0.0)
@@ -68,13 +70,36 @@ func reload() -> void:
 	goto(path, {})
 
 
-## Returns false if the scene cannot be loaded. The switch itself happens at the end of the frame.
+## Returns false if the scene cannot be loaded. The switch itself happens at the end of the frame. Behind the loading
+## card (fade on) the scene loads on a worker thread and the card shows its real progress; otherwise it loads in place.
 func _change(path: String) -> bool:
+	if _fade_enabled and _card != null and _card.has_method("set_progress"):
+		var packed: PackedScene = await _load_threaded(path)
+		if packed != null:
+			return get_tree().change_scene_to_packed(packed) == OK
 	var err: Error = get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("Router: cannot change scene to %s (error %d)" % [path, err])
 		return false
 	return true
+
+
+## Loads path on a worker thread, feeding the card's bar each frame. null when the threaded load fails (the caller
+## falls back to a plain load, which reports the error).
+func _load_threaded(path: String) -> PackedScene:
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return null
+	var progress: Array = []
+	while true:
+		var st: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path, progress)
+		if st == ResourceLoader.THREAD_LOAD_LOADED:
+			_card.call("set_progress", 1.0)
+			return ResourceLoader.load_threaded_get(path) as PackedScene
+		if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return null
+		_card.call("set_progress", float(progress[0]) if not progress.is_empty() else 0.0)
+		await get_tree().process_frame
+	return null
 
 
 func _on_tree_scene_changed() -> void:

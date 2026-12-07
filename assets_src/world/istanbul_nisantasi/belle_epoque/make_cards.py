@@ -1,6 +1,6 @@
 """Interior cards for the Nisantasi kit, rendered in Cycles from simple original geometry (no photos, no AI, no brands).
 
-Run:  blender -b -P make_cards.py -- [--samples=48]
+Run:  blender -b -P make_cards.py -- [--samples=48] [--only=boutique]
 Out:  out/textures/ns_window_atlas_basecolor.png / _emission.png  (4x4 cells, 256 px each, 7 of 16 lit)
       out/textures/ns_boutique_cards.png                        (2x2 cells, 512 px each, used as colour and emission)
 
@@ -172,11 +172,47 @@ def room_cell(seed, lit):
     return render_np(s)
 
 
+# (radius, height) profile of a dress form, hem to neck top; the garment ends at the shoulders, the neck is skin
+FORM = [(0.0, 0.62), (0.2, 0.62), (0.235, 0.8), (0.2, 1.0), (0.15, 1.12), (0.19, 1.3), (0.2, 1.42), (0.17, 1.5),
+        (0.07, 1.54)]
+NECK = [(0.07, 1.54), (0.055, 1.62), (0.06, 1.66), (0.0, 1.67)]
+
+
+def lathe(name, prof, x, y, m, seg=28, depth=0.72):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    rings = []
+    for r, z in prof:
+        rings.append([bm.verts.new((x + r * math.cos(a), y + r * depth * math.sin(a), z))
+                      for a in (2 * math.pi * k / seg for k in range(seg))])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(seg):
+            bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    o = bpy.data.objects.new(name, me)
+    o.data.materials.append(m)
+    bpy.context.scene.collection.objects.link(o)
+
+
+def dress_form(x, y, gm, skin):
+    lathe("form", FORM, x, y, gm)
+    lathe("neck", NECK, x, y, skin)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1, location=(x, y, 1.78))
+    t = bpy.context.active_object
+    t.scale = (0.85, 0.95, 1.15)
+    t.data.materials.append(skin)
+    bpy.ops.object.shade_smooth()
+
+
 def boutique_cell(seed):
     rng = random.Random(seed)
     s = scene(512)
     W, D, H = 5.0, 3.5, 3.4
-    wall = rng.choice([(0.82, 0.78, 0.7), (0.2, 0.18, 0.17), (0.6, 0.5, 0.42)])
+    wall = rng.choice([(0.86, 0.84, 0.8), (0.2, 0.18, 0.17), (0.7, 0.66, 0.6)])
     box("back", (0, D, H / 2), (W, 0.05, H), mat("wall", wall, 0.6))
     box("l", (-W / 2, D / 2, H / 2), (0.05, D, H), mat("wl", wall))
     box("r", (W / 2, D / 2, H / 2), (0.05, D, H), mat("wr", wall))
@@ -201,27 +237,19 @@ def boutique_cell(seed):
     for i in range(8):
         col = rng.choice([(0.9, 0.88, 0.82), (0.08, 0.07, 0.07), (0.5, 0.08, 0.1), (0.75, 0.65, 0.5)])
         box("g%d" % i, (rx - 0.5 + i * 0.14, D - 1.2, 1.05), (0.05, 0.45, 1.05), mat("gm%d" % i, col, 0.85), 0.02)
-    # dress forms: torso on a stand, garment as a tapered stack
+    # mannequins: a turned dress-form body (hem, hip, waist, bust, shoulders, neck) on a gold stand, each under its own
+    # display spot so the figure is the brightest thing in the window
     for j, fx in enumerate(rng.sample([-0.9, -0.2, 0.5, 1.0], 2)):
         col = rng.choice([(0.92, 0.9, 0.86), (0.5, 0.05, 0.08), (0.06, 0.06, 0.06), (0.75, 0.62, 0.45)])
-        gm = mat("dress%d" % j, col, 0.7)
         y = 0.9 + j * 0.4
-        box("pole", (fx, y, 0.5), (0.03, 0.03, 1.0), gold)
+        box("pole", (fx, y, 0.3), (0.03, 0.03, 0.6), gold)
         box("base", (fx, y, 0.02), (0.35, 0.35, 0.03), gold)
-        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.34, radius2=0.15, depth=0.85, location=(fx, y, 0.78))
-        bpy.context.active_object.data.materials.append(gm)
-        bpy.ops.object.shade_smooth()
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=(fx, y, 1.42))
-        t = bpy.context.active_object
-        t.scale = (0.19, 0.12, 0.3)
-        t.data.materials.append(gm)
-        bpy.ops.object.shade_smooth()
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1, location=(fx, y, 1.86))
-        bpy.context.active_object.data.materials.append(mat("head%d" % j, (0.85, 0.82, 0.78), 0.4))
+        dress_form(fx, y, mat("dress%d" % j, col, 0.7), mat("skin%d" % j, (0.88, 0.86, 0.83), 0.35))
+        light("SPOT", (fx, y - 1.0, H - 0.1), 160, 3600, 0.05, rot=(math.radians(-28), 0, 0))
     box("table", (rng.uniform(-0.4, 0.4), 1.6, 0.4), (1.0, 0.6, 0.8), mat("tb", (0.12, 0.1, 0.09), 0.3), 0.02)
     for i in range(4):
         light("SPOT", (-1.5 + i, D / 2 - 0.4, H - 0.05), 120, 2900, 0.05, rot=(0, 0, 0))
-    light("AREA", (0, 0.4, H - 0.1), 80, 3000, 2.0)
+    light("AREA", (0, 0.4, H - 0.1), 120, 3500, 2.0)
     c = bpy.data.cameras.new("c")
     c.lens = 20
     o = bpy.data.objects.new("c", c)
@@ -261,15 +289,16 @@ def main():
     lit_cells = {0, 3, 5, 6, 9, 12, 14}          # 7 of 16 (44 %)
     atlas = np.zeros((1024, 1024, 3), np.float32)
     emis = np.zeros_like(atlas)
-    for c in range(16):
+    for c in range(16 if ARG.get("only") != "boutique" else 0):
         lit = c in lit_cells
         a = room_cell(100 + c, lit)
         cy, cx = divmod(c, 4)
         sl = (slice(cy * 256, (cy + 1) * 256), slice(cx * 256, (cx + 1) * 256))
         atlas[sl] = a
         emis[sl] = a if lit else a * 0.15
-    save(atlas, os.path.join(TEX, "ns_window_atlas_basecolor.png"))
-    save(emis, os.path.join(TEX, "ns_window_atlas_emission.png"))
+    if ARG.get("only") != "boutique":
+        save(atlas, os.path.join(TEX, "ns_window_atlas_basecolor.png"))
+        save(emis, os.path.join(TEX, "ns_window_atlas_emission.png"))
     shop = np.zeros((1024, 1024, 3), np.float32)
     for c in range(4):
         cy, cx = divmod(c, 2)
