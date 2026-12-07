@@ -54,6 +54,16 @@ YD_MATS = {
     "M_YdTrim_Grey": ("#C4C2BC", 0.8, "#9E9C96", None, SHEET_M),
     "M_Plaster_Apt_YdOxblood": ("#B86A5E", 0.88, "#7E3F38", "red_plaster_weathered", 2.5),
     "M_Plaster_Apt_YdStone": ("#E2D6BC", 0.86, "#A89C84", "plastered_wall_02", 2.2),
+    # one photo-scanned CC0 render per block (Poly Haven, already in game/assets/textures/cc0), low-saturation Istanbul palette;
+    # the weathering (rain streaks under sills, soot, ground dirt) is the track's material_looks on the facade shader
+    "M_Plaster_Apt_YdOchre": ("#C8AE84", 0.88, "#94805F", "clay_plaster", 2.4),
+    "M_Plaster_Apt_YdSage": ("#AEB3A0", 0.88, "#7E8473", "grey_plaster_02", 2.2),
+    "M_Plaster_Apt_YdUmber": ("#BCA48A", 0.88, "#86735E", "beige_wall_001", 2.4),
+    "M_Plaster_Apt_YdRose": ("#C9A398", 0.88, "#93736A", "white_stucco_02", 2.2),
+    "M_Plaster_Apt_YdGrey": ("#ABA79F", 0.9, "#7B7871", "grey_plaster_03", 2.4),
+    "M_Plaster_Apt_YdTerra": ("#B98068", 0.9, "#86594A", "red_brick_plaster_patch_02", 2.6),
+    "M_Plaster_Apt_YdMint": ("#B5BFAF", 0.88, "#84897F", "white_plaster_02", 2.2),
+    "M_Brick_YdWorn": ("#A0675A", 0.9, "#704840", "painted_worn_brick", 2.0),
     "M_YdPot": ("#9C4A30", 0.85, "#9C4A30", None, 1.0),
     "M_YdLeaf": ("#3E6B2E", 0.9, "#3E6B2E", None, 1.0),
     "M_YdRug": ("#8E2B2B", 0.95, "#8E2B2B", None, 1.0),
@@ -218,6 +228,35 @@ def cumba_stack(b, f, uc, w, proj, z0, h, wall, trim, rng, detail, p_lit):
         tbox(b, f, uc - w / 2 - 0.1, uc + w / 2 + 0.1, z0 - 0.3, z0, -proj * 0.92, 0.0, trim, R_FRIEZE)
 
 
+SHUTTER_MATS = ("M_Paint_Door_Blue", "M_Apt_AwningGreen", "M_Metal_Painted")
+CLOTH_MATS = ("M_YdRug", "M_Paint_Door_Blue", "M_Apt_AwningOchre", "M_Apt_AwningGreen", "M_YdTrim_Cream")
+
+
+def shutters(b, f, ops, rng):
+    """Folding panjur shutters standing open beside about a third of the plain windows: three slat boards each side."""
+    for o in ops:
+        if o["kind"] != "win" or rng.random() > 0.35:
+            continue
+        mat = SHUTTER_MATS[rng.randrange(len(SHUTTER_MATS))]
+        w = 0.5 * (o["u1"] - o["u0"])
+        for (ua, ub) in ((o["u0"] - 0.17 - w, o["u0"] - 0.17), (o["u1"] + 0.17, o["u1"] + 0.17 + w)):
+            bb.fbox(b, f, ua, ub, o["v0"], o["v1"], -0.05, 0.0, mat)
+            for k in range(3):
+                vv = o["v0"] + (k + 0.5) * (o["v1"] - o["v0"]) / 3.0
+                bb.fbox(b, f, ua + 0.03, ub - 0.03, vv - 0.04, vv + 0.04, -0.075, -0.05, mat)
+
+
+def laundry(b, f, u0, u1, vb, rng):
+    """A washing line strung across an open balcony, 1.9 m up, with four to six pieces hanging from it."""
+    bb.fbox(b, f, u0, u1, vb + 1.88, vb + 1.9, -0.72, -0.7, BAL)
+    u = u0 + rng.uniform(0.05, 0.25)
+    while u < u1 - 0.3:
+        w = rng.uniform(0.28, 0.55)
+        h = rng.uniform(0.35, 0.75)
+        bb.fbox(b, f, u, min(u1, u + w), vb + 1.88 - h, vb + 1.88, -0.72, -0.705, CLOTH_MATS[rng.randrange(len(CLOTH_MATS))])
+        u += w + rng.uniform(0.05, 0.3)
+
+
 def chimney(b, x, y, z, h, wall, trim):
     b.box((x - 0.3, y - 0.22, z), (x + 0.3, y + 0.22, z + h), wall)
     b.box((x - 0.36, y - 0.28, z + h), (x + 0.36, y + 0.28, z + h + 0.1), trim)
@@ -268,7 +307,7 @@ def build_yd(sp, lod, rng):
             shops = sp["shop"]
             for si, (a, c) in enumerate(free):
                 if si >= len(shops):     # the bay beside a centre lobby has no shop sign: a display window into a lit room
-                    ops.append(dict(kind="shop", u0=a + 0.35, u1=c - 0.35, v0=0.9, v1=2.9, r=0.85 if detail else 0.3,
+                    ops.append(dict(kind="shop", u0=a + 0.35, u1=c - 0.35, v0=0.9, v1=2.9, r=0.85 if detail else 0.6,
                                     glass="M_ShopGlass", wall=base, interior=True, q=bb.shop_quad(si + 1)))
                     display.append((a + 0.35, c - 0.35))
                     continue
@@ -276,7 +315,7 @@ def build_yd(sp, lod, rng):
                 cfg = SHOPS.get(kind, SHOPS["mixed"])
                 sh_top = 3.05 if kind != "shato" else 2.95
                 low = 0.15 if cfg[1] else 0.45
-                ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=low, v1=sh_top, r=0.85 if detail else 0.3,
+                ops.append(dict(kind="shop", u0=a + 0.15, u1=c - 0.15, v0=low, v1=sh_top, r=0.85 if detail else 0.6,
                                 glass="M_ShopGlass", wall=base, interior=True, q=bb.shop_quad(cfg[2] + si)))
                 shop_geo.append((a + 0.15, c - 0.15, kind))
             for fl in range(1, F):
@@ -293,7 +332,7 @@ def build_yd(sp, lod, rng):
                         bi.win_op(ops, rng, cu - 0.56, cu + 0.56, z0 + 0.62, z0 + 2.32, wall, 0.5, dface)
             for o in ops:
                 if o["kind"] == "win":
-                    o["r"] = 0.24 if detail else 0.12        # deep reveals (LOD1 keeps half: the Low preset reads it from 50 m)
+                    o["r"] = 0.24 if detail else 0.2         # deep reveals (LOD1 keeps most: the Low preset reads LOD1 from 18 m on the phone)
             front_ops = ops
         else:
             nb = max(2, int(round(f.W / (3.9 if name in ("right", "left") else 3.7))))
@@ -328,7 +367,7 @@ def build_yd(sp, lod, rng):
     cur = 0.0
     for (a, c) in cuts + [(W, W)]:
         if a - cur > 0.05:
-            tbox(b, f, cur, a, 0.0, GH - 0.32, -0.1, 0.0, trim if detail else base, R_RUSTIC)  # rusticated pier between openings
+            tbox(b, f, cur, a, 0.0, GH - 0.32, -0.1, 0.0, trim, R_RUSTIC)  # rusticated pier between openings (LOD1 too: flat concrete piers read as white quads under the Low night lamps)
         cur = max(cur, c)
     for (a, c, kind) in shop_geo:
         cfg = SHOPS.get(kind, SHOPS["mixed"])
@@ -377,16 +416,23 @@ def build_yd(sp, lod, rng):
                 cumba_stack(b, f, cu, min(2.3, bw - 0.8), 0.85, z0 + 0.12, FH - 0.3, wall, trim, rng, detail, 0.55)
             elif detail and rng.random() < sp.get("sill_pots", 0.3):
                 pot_row(b, f, cu - 0.5, cu + 0.5, z0 + 0.62 - 0.02, -0.2, rng, 2)
+    for _ in range(sp["ac"] + 2):                      # AC boxes and downpipes on LOD1 as well: the Low preset sees them
+        fl = rng.randrange(1, F)
+        k = rng.randrange(N)
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        if row[k % len(row)] in ("g", "o", "b"):
+            continue
+        bm.ac_wall(b, f, PIER + (k + 0.5) * bw + 0.62 + 0.12, zs[fl] + 0.25)
+    for uu in (0.45, W - 0.45 - 0.09):
+        idt.downpipe(b, f, uu, 0.18, ze - 0.62, "M_Metal_Painted")
     if detail:
-        for _ in range(sp["ac"]):
-            fl = rng.randrange(1, F)
-            k = rng.randrange(N)
+        shutters(b, f, front_ops, rng)
+        for fl in range(1, F):
             row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
-            if row[k % len(row)] in ("g", "o", "b"):
-                continue
-            bm.ac_wall(b, f, PIER + (k + 0.5) * bw + 0.62 + 0.12, zs[fl] + 0.25)
-        for uu in (0.45, W - 0.45 - 0.09):
-            idt.downpipe(b, f, uu, 0.18, ze - 0.62, "M_Metal_Painted")
+            for k in range(N):
+                if row[k % len(row)] == "o" and rng.random() < 0.4:
+                    cu = PIER + (k + 0.5) * bw
+                    laundry(b, f, cu - bw / 2 + 0.3, cu + bw / 2 - 0.3, zs[fl], rng)
     # ---- roof
     if sp["roof"] == "hip":
         tbox(b, f, -0.3, W + 0.3, ze - 0.62, ze - 0.32, -0.24, 0.0, trim, R_DENTIL)
@@ -463,26 +509,26 @@ def specs():
     plan = {   # variant: wall, trim, base, bal rows, roof, extras (one per open balcony, in build order), sill pot chance, name
         "a1": ("M_Plaster_Apt_YdStone", "M_YdTrim_Cream", "M_Concrete_Stained", ["o.o", ".g.", "o.o", ".g."], "flat",
                ["pots", "rug", "dish", "pots"], 0.4, "A1 five storeys cream stone render, open balconies with pots and a rug, bakkal"),
-        "a2": ("M_Plaster_Apt_Ochre", "M_YdTrim_Cream", "M_Concrete_Smooth", ["obo", "o.o", "obo", "o.o", "obo"], "flat",
+        "a2": ("M_Plaster_Apt_YdOchre", "M_YdTrim_Cream", "M_Concrete_Smooth", ["obo", "o.o", "obo", "o.o", "obo"], "flat",
                ["pots", "dish", "rug", "pots", "pots", "dish", "pots", "rug", "pots", "pots"], 0.3,
                "A2 six storeys ochre, stacked cumba in the centre bay, open balconies, firin"),
         "b1": ("M_Plaster_Apt_YdOxblood", "M_YdTrim_Cream", "M_Concrete_Stained", [".b.", "o.o", ".b.", "o.o", ".b."], "flat",
                ["rug", "pots", "pots", "dish", "pots", "pots"], 0.35, "B1 six storeys oxblood render, cumba bays and open balconies, kahvehane"),
-        "b2": ("M_Plaster_Apt_Sage", "M_YdTrim_Grey", "M_Concrete_Stained", ["o..o", ".gg.", "o..o", ".gg."], "flat",
+        "b2": ("M_Plaster_Apt_YdSage", "M_YdTrim_Grey", "M_Concrete_Stained", ["o..o", ".gg.", "o..o", ".gg."], "flat",
                ["pots", "dish", "rug", "pots"], 0.3, "B2 five storeys sage, four bays, oto yedek parca"),
-        "c1": ("M_Plaster_Apt_YdStone", "M_YdTrim_Cream", "M_Brick_Painted", [".b.", "obo", ".b."], "hip",
+        "c1": ("M_Plaster_Apt_YdUmber", "M_YdTrim_Cream", "M_Brick_Painted", [".b.", "obo", ".b."], "hip",
                ["pots", "rug"], 0.55, "C1 four storeys old block, cumba bays, tiled hip roof over a cornice, bakkal"),
-        "c2": ("M_Plaster_Apt_Pink", "M_YdTrim_Cream", "M_Concrete_Smooth", ["b.o", "b.o", "b.."], "hip",
+        "c2": ("M_Plaster_Apt_YdRose", "M_YdTrim_Cream", "M_Concrete_Smooth", ["b.o", "b.o", "b.."], "hip",
                ["pots", "rug"], 0.5, "C2 four storeys pink, cumba on the left bay, tiled hip roof, firin"),
-        "d1": ("M_Plaster_Apt_Grey", "M_YdTrim_Grey", "M_Concrete_Stained", ["oo", "oo", "oo", "oo", "oo", "oo"], "flat",
+        "d1": ("M_Plaster_Apt_YdGrey", "M_YdTrim_Grey", "M_Concrete_Stained", ["oo", "oo", "oo", "oo", "oo", "oo"], "flat",
                ["pots", "dish", "rug", "pots", "pots", "pots", "dish", "pots", "rug", "pots", "pots", "pots"], 0.2,
                "D1 seven storeys grey renewal block, open balconies all the way up, oto yedek parca"),
-        "d2": ("M_Plaster_Apt_YdOxblood", "M_YdTrim_Cream", "M_Concrete_Stained", ["gbg", "gbg", "o.o", "gbg", "o.o", "gbg"], "flat",
+        "d2": ("M_Brick_YdWorn", "M_YdTrim_Cream", "M_Concrete_Stained", ["gbg", "gbg", "o.o", "gbg", "o.o", "gbg"], "flat",
                ["pots", "rug", "dish", "pots"], 0.3, "D2 seven storeys oxblood, central cumba stack and glass balconies, two shops"),
-        "e1": ("M_Plaster_Apt_Terra", "M_YdTrim_Cream", "M_Concrete_Smooth", ["o.go", "obgo", "o.go", "obgo", "o.go"], "flat",
+        "e1": ("M_Plaster_Apt_YdTerra", "M_YdTrim_Cream", "M_Concrete_Smooth", ["o.go", "obgo", "o.go", "obgo", "o.go"], "flat",
                ["pots", "rug", "dish", "pots", "pots", "pots", "rug", "pots", "dish", "pots"], 0.3,
                "E1 six storeys terracotta corner-type block, mixed balconies, wide bakkal"),
-        "e2": ("M_Plaster_Apt_Sage", "M_YdTrim_Cream", "M_Concrete_Smooth", ["gogg", "g.g.", "gogg", "g.g.", "gogg"], "flat",
+        "e2": ("M_Plaster_Apt_YdMint", "M_YdTrim_Cream", "M_Concrete_Smooth", ["gogg", "g.g.", "gogg", "g.g.", "gogg"], "flat",
                ["pots", "rug", "pots"], 0.3, "E2 six storeys sage, double-height shop for the SHATO sign"),
     }
     out = []
