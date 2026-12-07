@@ -23,18 +23,20 @@ bp.TEXD = os.path.join(OUT, "textures")
 
 
 def define_maslak_materials():
-    bp.mdef("M_Gantry_Green", (0.03, 0.20, 0.12), 0.45, 0.1)
+    # Second capture (lead review 2026-12-07): no white emission. Steel and panels are dark painted, emission <= 0.6,
+    # warm tints only, strips and bands thin (<= 0.12 m). Overrides here affect only this prop build.
+    bp.mdef("M_Metal_Grey", (0.15, 0.15, 0.16), 0.45, 0.4)
+    bp.mdef("M_Neon_White", (0.15, 0.15, 0.15), 0.4, 0.0)  # gantry lettering: painted, not lit
+    bp.mdef("M_Gantry_Green", (0.03, 0.14, 0.09), 0.5, 0.1)
     bp.mdef("M_Banner_Navy", (0.05, 0.07, 0.16), 0.7)
     bp.mdef("M_Banner_White", (0.9, 0.9, 0.88), 0.6)
-    # Emission kept low: thin emissive bars bloom into wide halos at distance (first capture, 2026-12-07).
-    bp.mdef("M_Neon_White", (0.30, 0.29, 0.28), 0.35, 0.0, (1.0, 0.95, 0.9), 2.5)  # gantry text only in this build
-    bp.mdef("M_Edge_Red", (0.35, 0.02, 0.02), 0.3, 0.0, (1.0, 0.06, 0.05), 4.0)
-    bp.mdef("M_Edge_White", (0.8, 0.8, 0.8), 0.3, 0.0, (1.0, 0.97, 0.92), 3.0)
-    bp.mdef("M_Floor_Band", (0.6, 0.55, 0.45), 0.3, 0.0, (1.0, 0.90, 0.70), 2.0)
-    bp.mdef("M_Cove_Warm", (0.5, 0.35, 0.15), 0.4, 0.0, (1.0, 0.70, 0.36), 4.0)
-    bp.mdef("M_Reflector_Amber", (0.4, 0.2, 0.03), 0.3, 0.0, (1.0, 0.55, 0.12), 6.0)
-    bp.mdef("M_Underside_Light", (0.6, 0.5, 0.35), 0.3, 0.0, (1.0, 0.86, 0.62), 3.0)
-    bp.mdef("M_Rail_Light", (0.6, 0.6, 0.55), 0.3, 0.0, (1.0, 0.95, 0.85), 3.0)
+    bp.mdef("M_Edge_Red", (0.30, 0.03, 0.02), 0.3, 0.0, (1.0, 0.22, 0.10), 0.6)
+    bp.mdef("M_Edge_White", (0.45, 0.34, 0.22), 0.3, 0.0, (1.0, 0.62, 0.30), 0.6)
+    bp.mdef("M_Floor_Band", (0.35, 0.28, 0.20), 0.3, 0.0, (1.0, 0.72, 0.42), 0.5)
+    bp.mdef("M_Cove_Warm", (0.35, 0.22, 0.10), 0.4, 0.0, (1.0, 0.66, 0.32), 0.6)
+    bp.mdef("M_Reflector_Amber", (0.35, 0.16, 0.03), 0.3, 0.0, (1.0, 0.50, 0.12), 0.6)
+    bp.mdef("M_Underside_Light", (0.35, 0.28, 0.18), 0.3, 0.0, (1.0, 0.70, 0.40), 0.6)
+    bp.mdef("M_Rail_Light", (0.35, 0.30, 0.22), 0.3, 0.0, (1.0, 0.72, 0.45), 0.6)
 
 
 def p_gantry():
@@ -117,9 +119,9 @@ def main():
         "maslak_gantry": p_gantry(),
         "maslak_edge_red": p_edge("maslak_edge_red", "M_Edge_Red"),
         "maslak_edge_white": p_edge("maslak_edge_white", "M_Edge_White"),
-        "maslak_floor_band": p_unit_bar("maslak_floor_band", "M_Floor_Band", (1.0, 0.10, 0.16),
+        "maslak_floor_band": p_unit_bar("maslak_floor_band", "M_Floor_Band", (1.0, 0.10, 0.12),
                                         "Lit floor band on a glass tower, 1 m unit length"),
-        "maslak_cove": p_unit_bar("maslak_cove", "M_Cove_Warm", (1.0, 0.16, 0.10),
+        "maslak_cove": p_unit_bar("maslak_cove", "M_Cove_Warm", (1.0, 0.12, 0.10),
                                   "Warm cove strip under a lobby canopy, 1 m unit length"),
         "maslak_underside": p_unit_bar("maslak_underside", "M_Underside_Light", (1.0, 0.12, 0.10),
                                        "Viaduct underside line, 1 m unit length"),

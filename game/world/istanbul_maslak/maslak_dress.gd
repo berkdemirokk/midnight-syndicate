@@ -125,7 +125,7 @@ func _place_towers(towers: Array) -> void:
 			var corners: Array[Vector2] = [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]
 			for k in corners.size():
 				var c: Vector2 = corners[k]
-				var local: Vector3 = Vector3(c.x * (w / 2.0 + 0.06), 0.15, c.y * (dep / 2.0 + 0.06))
+				var local: Vector3 = Vector3(c.x * (w / 2.0 - 0.02), 0.15, c.y * (dep / 2.0 - 0.02))  ## on the corner, half in the wall: never in open air
 				var sxf: Transform3D = Transform3D(xf.basis.scaled(Vector3(1.0, h - 0.6, 1.0)), xf.origin + xf.basis * local)
 				_add("edge_red" if (k + sign_for) % 2 == 0 else "edge_white", s, sxf)
 			sign_for += 1
@@ -133,10 +133,10 @@ func _place_towers(towers: Array) -> void:
 			var n: int = mini(BAND_MAX, int((h - 6.0) / BAND_STEP_M))
 			for k in range(1, n + 1):
 				var y: float = BAND_STEP_M * float(k) + 2.0
-				var local_b: Vector3 = Vector3(0.0, y, face * (dep / 2.0 + 0.03))
+				var local_b: Vector3 = Vector3(0.0, y, face * (dep / 2.0 - 0.04))  ## flush on the facade
 				_add("band", s, Transform3D(xf.basis.scaled(Vector3(w * 0.92, 1.0, 1.0)), xf.origin + xf.basis * local_b))
 		if w >= 14.0:
-			var local_c: Vector3 = Vector3(0.0, 4.6, face * (dep / 2.0 + 0.08))
+			var local_c: Vector3 = Vector3(0.0, 4.6, face * (dep / 2.0 - 0.02))  ## flush under the canopy
 			var cxf: Transform3D = Transform3D(xf.basis.scaled(Vector3(w * 0.8, 1.0, 1.0)), xf.origin + xf.basis * local_c)
 			_add("cove", s, cxf)
 			_light_slots.append({"xf": cxf, "kind": "cove"})

@@ -21,7 +21,7 @@
         "M_Neon_White"
       ],
       "lights": [],
-      "emissive": true,
+      "emissive": false,
       "mount": "overhead",
       "notes": "Green overhead direction gantry, 21 m span, own Turkish place names, white neon text"
     },
@@ -73,7 +73,7 @@
       "file": "prop_maslak_floor_band.glb",
       "size": [
         1.0,
-        0.16,
+        0.12,
         0.1
       ],
       "tris": 12,
@@ -95,7 +95,7 @@
       "size": [
         1.0,
         0.1,
-        0.16
+        0.12
       ],
       "tris": 12,
       "lod1_tris": null,
