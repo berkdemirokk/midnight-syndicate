@@ -1,5 +1,26 @@
 # Progress
 
+## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
+- RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
+  registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
+  Two gotchas: the Python API has no `GetDefaultCaptureOptions` (use `rd.CaptureOptions()`), and
+  `Godot_..._console.exe` is only a launcher, so inject into `Godot_v4.7.2-stable_win64.exe` itself.
+- Frame: `car_studio_paint5 --car=kestrel_revenant`, captured right after the `red_rear` shot (rear view), Vulkan,
+  Mobile renderer, preset high, 1920x1061, MSAA 2. Desktop RTX 5060 Ti numbers, not iPhone numbers.
+  Summary: `evidence/renderdoc/hero_studio_kestrel_revenant_summary.json`; backbuffer PNG (untracked) in
+  `evidence/screens/renderdoc/`, looked at: correct studio frame. The .rdc (245 MB) stays in `C:\Users\berk\tools\renderdoc_captures`.
+- Numbers: 111 draws, 7 dispatches, 30 copies/resolves, 57 pipelines, 199k triangles submitted over all passes,
+  GPU time (sum of per-event durations) 1.34 ms. Texture memory 697 MB, buffers 45 MB.
+- Findings:
+  - Biggest GPU item: one 2-triangle full-screen draw into the main HDR target, 0.31 ms (23% of the frame), likely the
+    sky/background pass. The car body (30k-tri draw) costs 0.12 ms.
+  - Each car mesh is drawn about 4 times: two depth-only passes (shadow + depth), the planar floor mirror
+    (1172x648 RGBA16F target) and the main pass. The mirror is the biggest repeat cost to watch on the phone.
+  - Memory: a 768x768 x 64-layer x 8-mip RGBA16F array is 392 MB, over half of all texture memory. Likely the
+    reflection-probe atlas (not set in project.godot, so engine defaults). Next step: confirm its source and size it
+    down for mobile. Also a 4096x4096 D16 directional shadow map (32 MB) and a 640x640 x 8-layer radiance array (36 MB).
+  - Godot emits no debug markers in this build, so pass groups are inferred from render targets, not labels.
+
 ## Session 2026-12-07 (later): hero car, Kestrel Revenant
 - `6d2be2d9` Kestrel Revenant rebuilt from "Fictional supercar - V12 Goblin" (ollitei, CC BY 4.0; owner-approved download).
   Official paint gates on the shipped LOD0: noise p99 18.2 -> 8.1 deg (gate 9), disagreement 12.4 -> 0.6 (gate 12);
