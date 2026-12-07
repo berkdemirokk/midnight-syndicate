@@ -419,14 +419,21 @@ void fragment() {
 		float pool = max(max(puddle, smoothstep(pthr, pthr + 0.08, pn)), big);
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
 		float brk = 1.0;
+		float near = smoothstep(3.0, 16.0, length(world_pos - CAMERA_POSITION_WORLD));
 		if (streak_break > 0.0) {
 			float cell = smoothstep(0.32, 0.68, vnoise(wp / 0.9 + 17.0)) * 0.7 + vnoise(wp / 0.35 + 5.0) * 0.3;
-			float near = smoothstep(3.0, 16.0, length(world_pos - CAMERA_POSITION_WORLD));
 			brk = mix(1.0, mix(0.2, 1.0, cell) * mix(0.25, 1.0, near), streak_break);
 			// the pools too: spared, they carried the long mirror columns on their own (pass 2 sheet, 2026-12-08)
 			amount *= mix(1.0, mix(0.45, 1.0, smoothstep(0.4, 0.75, vnoise(wp / 0.6 + 41.0))), streak_break * pool);
 		}
 		EMISSION = refl * fres * amount * reflection_strength * ao * brk;
+		if (streak_break > 0.0) {
+			// near the camera a bright shop front still mirrored as one blown pool at the kerb (Yildirim pass 4): cap its
+			// brightest channel there, keep the hue; far streaks keep their full range
+			float near_cap = mix(0.45, 3.0, near);
+			float em = max(EMISSION.r, max(EMISSION.g, EMISSION.b));
+			EMISSION *= near_cap / max(em, near_cap);
+		}
 		if (bold) {
 			float fs = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
 			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao * brk;

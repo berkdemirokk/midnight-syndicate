@@ -12,7 +12,7 @@ const HIDES_ASSET: String = "skyline"  ## the flat skyline cards (bridge, far ci
 const CENTRE: Vector3 = Vector3(650.0, 0.0, 800.0)
 const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_v2_lod1.glb"  ## v2 (2026-12-07, 8.6k tris)  ## the mosque kit's mid LOD (about 5 000 triangles): drum windows, minaret balconies and the arcaded front read at 560 m, the 600 triangle LOD2 was a pale block
 const MOSQUE_AT: Vector3 = Vector3(345.0, 0.0, 570.0)  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
-const MOSQUE_SCALE: float = 2.0  ## v2 is taller than v1 (minarets 50 m): 2.0 keeps the ~100 m silhouette; v1 was 2.4  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
+const MOSQUE_SCALE: float = 2.8  ## v2 kit: at 2.0 the hall and dome hid behind the waterfront yali in the chase view (pass 3 Bogaz day); 2.8 lifts the dome over its roof  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
 ## Mosque colours per kit surface: [day, night] (unshaded). Night is floodlit gold, windows warm. The night stone was
 ## 0.42, 0.26, 0.12: a dim brown shape beside the dark bridge; the owner's target frame has a bright golden mosque.
