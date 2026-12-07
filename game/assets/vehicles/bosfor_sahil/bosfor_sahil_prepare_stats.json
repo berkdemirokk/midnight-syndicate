@@ -2,7 +2,7 @@
  "car_id": "bosfor_sahil",
  "source": "assets_src/third_party/vinish_cars/lodos/bosfor_sahil.glb",
  "lod0": {
-  "tris": 52459,
+  "tris": 52462,
   "tris_by_node": {
    "body": 20712,
    "brake_FL": 16,
@@ -12,7 +12,7 @@
    "col_body": 90,
    "exhaust": 5834,
    "glass": 359,
-   "interior": 6536,
+   "interior": 6539,
    "lights_front": 168,
    "lights_rear": 108,
    "plate_rear": 2,
@@ -113,25 +113,25 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 13362,
+  "tris": 13355,
   "tris_by_node": {
-   "body": 5178,
+   "body": 5175,
    "brake_FL": 1,
    "brake_FR": 1,
    "brake_RL": 1,
    "brake_RR": 1,
    "col_body": 90,
-   "glass": 71,
-   "interior": 3269,
+   "glass": 69,
+   "interior": 3267,
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 2446,
+   "trim": 2448,
    "underbody": 380,
    "wheel_FL": 446,
-   "wheel_FR": 447,
+   "wheel_FR": 446,
    "wheel_RL": 446,
-   "wheel_RR": 447
+   "wheel_RR": 446
   },
   "slots_by_node": {
    "body": [
@@ -205,14 +205,14 @@
   "material_count": 10,
   "box": [
    [
-    -0.8900976181030273,
-    -2.2253613471984863,
-    0.008285939693450928
+    -0.8901728391647339,
+    -2.2287545204162598,
+    0.010621786117553711
    ],
    [
-    0.8900976181030273,
+    0.8901728391647339,
     2.4599311351776123,
-    1.720563292503357
+    1.7197996377944946
    ]
   ],
   "stray_verts_moved": {
@@ -224,7 +224,7 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3778,
+  "tris": 3771,
   "tris_by_node": {
    "body": 1653,
    "brake_FL": 0,
@@ -232,17 +232,17 @@
    "brake_RL": 0,
    "brake_RR": 0,
    "col_body": 90,
-   "glass": 35,
-   "interior": 1034,
+   "glass": 33,
+   "interior": 1037,
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 318,
-   "underbody": 90,
-   "wheel_FL": 131,
-   "wheel_FR": 131,
-   "wheel_RL": 131,
-   "wheel_RR": 131
+   "trim": 316,
+   "underbody": 88,
+   "wheel_FL": 130,
+   "wheel_FR": 130,
+   "wheel_RL": 130,
+   "wheel_RR": 130
   },
   "slots_by_node": {
    "body": [
@@ -312,12 +312,12 @@
   "material_count": 10,
   "box": [
    [
-    -0.906019926071167,
-    -2.1485788822174072,
-    -0.005854487419128418
+    -0.8904088139533997,
+    -2.145772695541382,
+    0.010621786117553711
    ],
    [
-    0.906019926071167,
+    0.8904088139533997,
     2.4599311351776123,
     1.720563292503357
    ]
@@ -326,12 +326,7 @@
    "brake_FL": 2,
    "brake_FR": 2,
    "brake_RL": 2,
-   "brake_RR": 2,
-   "glass": 2,
-   "wheel_FL": 1,
-   "wheel_FR": 1,
-   "wheel_RL": 1,
-   "wheel_RR": 1
+   "brake_RR": 2
   },
   "tail_pipes": 0
  }

@@ -12,11 +12,11 @@
    "col_body": 90,
    "exhaust": 398,
    "glass": 796,
-   "interior": 2998,
+   "interior": 2999,
    "lights_front": 2240,
    "lights_rear": 2000,
    "plate_rear": 2,
-   "trim": 9000,
+   "trim": 8999,
    "underbody": 1498,
    "wheel_FL": 2528,
    "wheel_FR": 2528,
@@ -114,14 +114,14 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 21178,
+  "tris": 21176,
   "tris_by_node": {
    "body": 11001,
    "col_body": 90,
    "glass": 796,
    "interior": 1200,
-   "lights_front": 499,
-   "lights_rear": 499,
+   "lights_front": 498,
+   "lights_rear": 498,
    "trim": 3001,
    "underbody": 1496,
    "wheel_FL": 649,
@@ -183,32 +183,30 @@
   "material_count": 8,
   "box": [
    [
-    -1.051888108253479,
+    -1.0528960227966309,
     -2.368537664413452,
-    -0.0043250322341918945
+    -0.0012015998363494873
    ],
    [
-    1.0516600608825684,
-    2.607947826385498,
-    1.4992117881774902
+    1.0526679754257202,
+    2.608086347579956,
+    1.4983010292053223
    ]
   ],
-  "stray_verts_moved": {
-   "interior": 2
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6261,
+  "tris": 6263,
   "tris_by_node": {
    "body": 2599,
    "col_body": 90,
    "glass": 399,
    "lights_front": 99,
-   "lights_rear": 99,
+   "lights_rear": 100,
    "trim": 600,
    "underbody": 1496,
-   "wheel_FL": 219,
+   "wheel_FL": 220,
    "wheel_FR": 220,
    "wheel_RL": 220,
    "wheel_RR": 220
@@ -260,14 +258,14 @@
   "material_count": 7,
   "box": [
    [
-    -1.0466806888580322,
-    -2.3775157928466797,
-    -0.0043250322341918945
+    -1.0459742546081543,
+    -2.3718175888061523,
+    -0.0012015998363494873
    ],
    [
-    1.047318696975708,
-    2.6036181449890137,
-    1.4971458911895752
+    1.0457463264465332,
+    2.6067960262298584,
+    1.4992283582687378
    ]
   ],
   "stray_verts_moved": {},

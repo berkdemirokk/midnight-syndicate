@@ -2,7 +2,7 @@
  "car_id": "kestrel_lynx",
  "source": "assets_src/third_party/sketchfab_ccby/coupe/coupe-normalised.glb",
  "lod0": {
-  "tris": 82056,
+  "tris": 82055,
   "tris_by_node": {
    "body": 51588,
    "brake_FL": 16,
@@ -12,7 +12,7 @@
    "col_body": 90,
    "exhaust": 398,
    "glass": 1376,
-   "interior": 3000,
+   "interior": 2999,
    "lights_front": 2164,
    "lights_rear": 1024,
    "plate_rear": 2,
@@ -111,26 +111,24 @@
     1.355652093887329
    ]
   ],
-  "stray_verts_moved": {
-   "interior": 2
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22603,
+  "tris": 22500,
   "tris_by_node": {
-   "body": 10998,
+   "body": 10996,
    "col_body": 90,
    "glass": 1376,
-   "interior": 1301,
-   "lights_front": 499,
+   "interior": 1199,
+   "lights_front": 498,
    "lights_rear": 498,
-   "trim": 2997,
+   "trim": 2999,
    "underbody": 2250,
-   "wheel_FL": 649,
-   "wheel_FR": 648,
-   "wheel_RL": 648,
-   "wheel_RR": 649
+   "wheel_FL": 648,
+   "wheel_FR": 649,
+   "wheel_RL": 649,
+   "wheel_RR": 648
   },
   "slots_by_node": {
    "body": [
@@ -187,35 +185,33 @@
   "material_count": 8,
   "box": [
    [
-    -1.1375141143798828,
+    -1.1371617317199707,
     -2.399095296859741,
-    -0.009965389966964722
+    0.003541707992553711
    ],
    [
-    1.1375141143798828,
-    2.3272931575775146,
+    1.1371617317199707,
+    2.32598876953125,
     1.3556064367294312
    ]
   ],
-  "stray_verts_moved": {
-   "interior": 48
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6529,
+  "tris": 6522,
   "tris_by_node": {
-   "body": 2206,
+   "body": 2204,
    "col_body": 90,
    "glass": 400,
-   "lights_front": 99,
+   "lights_front": 96,
    "lights_rear": 100,
-   "trim": 510,
+   "trim": 507,
    "underbody": 2250,
    "wheel_FL": 218,
    "wheel_FR": 219,
    "wheel_RL": 219,
-   "wheel_RR": 218
+   "wheel_RR": 219
   },
   "slots_by_node": {
    "body": [
@@ -266,25 +262,17 @@
   "material_count": 8,
   "box": [
    [
-    -1.1355899572372437,
-    -2.3880233764648438,
-    0.00929868221282959
+    -1.1371428966522217,
+    -2.396390438079834,
+    -0.008700460195541382
    ],
    [
-    1.1355899572372437,
-    2.326413631439209,
-    1.2923823595046997
+    1.1371428966522217,
+    2.326120376586914,
+    1.3551795482635498
    ]
   ],
-  "stray_verts_moved": {
-   "body": 37,
-   "lights_front": 2,
-   "trim": 16,
-   "wheel_FL": 3,
-   "wheel_FR": 2,
-   "wheel_RL": 4,
-   "wheel_RR": 3
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  }
-}
+}
