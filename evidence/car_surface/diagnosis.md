@@ -17,3 +17,22 @@ paint normals from a smoothed version of the body: a welded copy subdivided (Cat
 material and stripe borders kept sharp), then the normals transferred back to the shipped triangles. Reflections
 follow the normals, so the paint reads as a smooth surface at the same triangle count; only the silhouette keeps its
 facets. Plan Task 2 is changed to this method.
+
+## Tried 2026-12-07: smoothed-body normal transfer (plan Task 2) - rejected
+
+Method: paint faces copied, welded (0.1 mm), creases above 30 deg and open borders at full crease, Catmull-Clark level 2,
+then each paint corner took the interpolated normal of the nearest subdivided triangle (BVH, the side facing like the
+corner's own face at a crease). On a synthetic faceted cylinder it is exact inside the panel (11.25 -> 0.12 deg from
+the true normal), keeps a 90 deg crease, and leaves other materials alone.
+
+On real cars it made the gate metric worse (Godot `test_car_paint_surface`, LOD0, same triangles):
+kestrel_revenant noise 18.2 -> 21.3, arden_bruiser 12.9 -> 17.5, bosfor_yildirim 14.8 -> 17.4; the Revenant zebra
+stayed broken. Reading: the bodies are many separate panels with open borders and many edges above 30 deg, so most
+paint corners sit on a border or crease where the smoothed copy only gives a one-sided estimate, and the Revenant
+(an AI-generated CC0 concept) is large flat facets by design. Nothing shipped; the code was not kept.
+
+What is left: the paint can only reach the bar from better surfaces, not from normals: (1) welding the panels of each
+car into one surface before smoothing (needs per-car gap handling), (2) retopology plus subdivision within the LOD0
+cap where triangles are spent badly (the Tenko R retopo route), (3) replacing the weakest bodies (Revenant first) with
+cleaner CC0/CC BY sources. Cars that already pass or nearly pass: kestrel_apex 7.9, bosfor_lale 3.0, bosfor_pera 3.5,
+bosfor_galata 5.7, bosfor_kartal 6.5, noctra_azure 8.0.
