@@ -74,8 +74,10 @@ var _lit_trees: Array[int] = []
 var _spills: Array[Vector3] = []
 var people: Array = []  ## [Transform3D, Color custom] per person
 var bunting_spans: int = 0
+const LOW_LAMP_SCALE: float = 0.55
 var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
 var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
+var lamps_dimmed: int = 0
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -565,6 +567,8 @@ func _build() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var low: bool = Settings.get_preset_id() == "low"
 	var end_m: float = CAFE_RANGE_M[1] if low else CAFE_RANGE_M[0]
+	if low:
+		_dim_lamps()
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
 	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
@@ -580,6 +584,18 @@ func _build() -> void:
 			continue
 		_light("tree_uplight_%d" % lights, trees[i].origin + Vector3.UP * 0.6, 2.2, 7.5, inv)
 		lights += 1
+
+
+## Low night: the street lamp spots 3-5 m from the shop fronts burnt the cream fronts, awnings and piers to flat
+## white at the left kerb (p6 kerb_night_low); the baked lamp pools keep the road lit.
+func _dim_lamps() -> void:
+	var lighting: Node = get_parent().get_node_or_null("Lighting")
+	if lighting == null:
+		return
+	for l: Node in lighting.get_children():
+		if l is Light3D and String(l.name).begins_with("lamp_head"):
+			(l as Light3D).light_energy *= LOW_LAMP_SCALE
+			lamps_dimmed += 1
 
 
 func _light(n: String, at: Vector3, energy: float, rng: float, inv: Transform3D) -> void:
