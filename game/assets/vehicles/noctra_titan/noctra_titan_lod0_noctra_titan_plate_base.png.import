@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dm1261j43ve0p"
-path="res://.godot/imported/noctra_titan_lod0_noctra_titan_plate_base.png-a769180ec43a671f852453c703f7ab4d.ctex"
+path.bptc="res://.godot/imported/noctra_titan_lod0_noctra_titan_plate_base.png-a769180ec43a671f852453c703f7ab4d.bptc.ctex"
+path.astc="res://.godot/imported/noctra_titan_lod0_noctra_titan_plate_base.png-a769180ec43a671f852453c703f7ab4d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1822a065c2406c0d110d39c162c6d2a0"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/noctra_titan/noctra_titan_lod0_noctra_titan_plate_base.png"
-dest_files=["res://.godot/imported/noctra_titan_lod0_noctra_titan_plate_base.png-a769180ec43a671f852453c703f7ab4d.ctex"]
+dest_files=["res://.godot/imported/noctra_titan_lod0_noctra_titan_plate_base.png-a769180ec43a671f852453c703f7ab4d.bptc.ctex", "res://.godot/imported/noctra_titan_lod0_noctra_titan_plate_base.png-a769180ec43a671f852453c703f7ab4d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

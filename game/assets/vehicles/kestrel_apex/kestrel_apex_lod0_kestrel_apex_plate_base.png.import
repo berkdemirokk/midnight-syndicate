@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ukwb7uqqpxvb"
-path="res://.godot/imported/kestrel_apex_lod0_kestrel_apex_plate_base.png-9b9b922c690e98fa40dcaf92ca3a7e7a.ctex"
+path.bptc="res://.godot/imported/kestrel_apex_lod0_kestrel_apex_plate_base.png-9b9b922c690e98fa40dcaf92ca3a7e7a.bptc.ctex"
+path.astc="res://.godot/imported/kestrel_apex_lod0_kestrel_apex_plate_base.png-9b9b922c690e98fa40dcaf92ca3a7e7a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e49ca22db4cf41dc43d3d1d634e18989"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/kestrel_apex/kestrel_apex_lod0_kestrel_apex_plate_base.png"
-dest_files=["res://.godot/imported/kestrel_apex_lod0_kestrel_apex_plate_base.png-9b9b922c690e98fa40dcaf92ca3a7e7a.ctex"]
+dest_files=["res://.godot/imported/kestrel_apex_lod0_kestrel_apex_plate_base.png-9b9b922c690e98fa40dcaf92ca3a7e7a.bptc.ctex", "res://.godot/imported/kestrel_apex_lod0_kestrel_apex_plate_base.png-9b9b922c690e98fa40dcaf92ca3a7e7a.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

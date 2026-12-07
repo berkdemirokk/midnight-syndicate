@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3cn1ytryepp2"
-path="res://.godot/imported/cafe-front_lod0_concrete_normal.jpg-fe9a6c913eb40c755bea38bc87204c19.ctex"
+path.s3tc="res://.godot/imported/cafe-front_lod0_concrete_normal.jpg-fe9a6c913eb40c755bea38bc87204c19.s3tc.ctex"
+path.etc2="res://.godot/imported/cafe-front_lod0_concrete_normal.jpg-fe9a6c913eb40c755bea38bc87204c19.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "15cac47214d4af883fde67110e346ce4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/cafe-front_lod0_concrete_normal.jpg"
-dest_files=["res://.godot/imported/cafe-front_lod0_concrete_normal.jpg-fe9a6c913eb40c755bea38bc87204c19.ctex"]
+dest_files=["res://.godot/imported/cafe-front_lod0_concrete_normal.jpg-fe9a6c913eb40c755bea38bc87204c19.s3tc.ctex", "res://.godot/imported/cafe-front_lod0_concrete_normal.jpg-fe9a6c913eb40c755bea38bc87204c19.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

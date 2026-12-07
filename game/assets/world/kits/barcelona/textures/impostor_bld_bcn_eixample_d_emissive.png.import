@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xl3suhjypxcn"
-path="res://.godot/imported/impostor_bld_bcn_eixample_d_emissive.png-17ed0c239cc3055fe0a37dce860bf8f9.ctex"
+path.s3tc="res://.godot/imported/impostor_bld_bcn_eixample_d_emissive.png-17ed0c239cc3055fe0a37dce860bf8f9.s3tc.ctex"
+path.etc2="res://.godot/imported/impostor_bld_bcn_eixample_d_emissive.png-17ed0c239cc3055fe0a37dce860bf8f9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/kits/barcelona/textures/impostor_bld_bcn_eixample_d_emissive.png"
-dest_files=["res://.godot/imported/impostor_bld_bcn_eixample_d_emissive.png-17ed0c239cc3055fe0a37dce860bf8f9.ctex"]
+dest_files=["res://.godot/imported/impostor_bld_bcn_eixample_d_emissive.png-17ed0c239cc3055fe0a37dce860bf8f9.s3tc.ctex", "res://.godot/imported/impostor_bld_bcn_eixample_d_emissive.png-17ed0c239cc3055fe0a37dce860bf8f9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

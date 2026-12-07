@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck5ynrilv785p"
-path="res://.godot/imported/istanbul_taksim_road_ao.png-1fdf2d9ee7127c0d7f29d7eac2db7f37.ctex"
+path.s3tc="res://.godot/imported/istanbul_taksim_road_ao.png-1fdf2d9ee7127c0d7f29d7eac2db7f37.s3tc.ctex"
+path.etc2="res://.godot/imported/istanbul_taksim_road_ao.png-1fdf2d9ee7127c0d7f29d7eac2db7f37.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_taksim/istanbul_taksim_road_ao.png"
-dest_files=["res://.godot/imported/istanbul_taksim_road_ao.png-1fdf2d9ee7127c0d7f29d7eac2db7f37.ctex"]
+dest_files=["res://.godot/imported/istanbul_taksim_road_ao.png-1fdf2d9ee7127c0d7f29d7eac2db7f37.s3tc.ctex", "res://.godot/imported/istanbul_taksim_road_ao.png-1fdf2d9ee7127c0d7f29d7eac2db7f37.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

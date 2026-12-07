@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlcftr0hgp30n"
-path="res://.godot/imported/bosfor_sahil_plate_base.png-e4ae1c62f598f489611092b8c2cb27fe.ctex"
+path.bptc="res://.godot/imported/bosfor_sahil_plate_base.png-e4ae1c62f598f489611092b8c2cb27fe.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_sahil_plate_base.png-e4ae1c62f598f489611092b8c2cb27fe.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/bosfor_sahil/bosfor_sahil_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_sahil_plate_base.png-e4ae1c62f598f489611092b8c2cb27fe.ctex"]
+dest_files=["res://.godot/imported/bosfor_sahil_plate_base.png-e4ae1c62f598f489611092b8c2cb27fe.bptc.ctex", "res://.godot/imported/bosfor_sahil_plate_base.png-e4ae1c62f598f489611092b8c2cb27fe.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

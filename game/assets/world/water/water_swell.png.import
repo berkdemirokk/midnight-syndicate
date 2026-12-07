@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3j1qrjpg8cn8"
-path="res://.godot/imported/water_swell.png-6ece6be9b670df4f4fa18bfde37870f9.ctex"
+path.s3tc="res://.godot/imported/water_swell.png-6ece6be9b670df4f4fa18bfde37870f9.s3tc.ctex"
+path.etc2="res://.godot/imported/water_swell.png-6ece6be9b670df4f4fa18bfde37870f9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/water/water_swell.png"
-dest_files=["res://.godot/imported/water_swell.png-6ece6be9b670df4f4fa18bfde37870f9.ctex"]
+dest_files=["res://.godot/imported/water_swell.png-6ece6be9b670df4f4fa18bfde37870f9.s3tc.ctex", "res://.godot/imported/water_swell.png-6ece6be9b670df4f4fa18bfde37870f9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
