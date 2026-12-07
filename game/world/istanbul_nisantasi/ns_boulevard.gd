@@ -28,7 +28,9 @@ const BULB_M: float = 0.2
 ## crown of the plane photo card in card space (fractions of the height): centre height, half width, half height
 const CROWN: Vector3 = Vector3(0.64, 0.27, 0.22)
 const POOL_RADIUS_M: float = 2.4
-const TINT: Color = Color(1.0, 0.7, 0.4)
+const TINT: Color = Color(1.0, 0.84, 0.67)  ## about 3500 K: a neutral warm white, not the shop orange
+const TREE_SLIM: float = 0.6  ## card width factor: a plane's trunk is slim (0.4-0.5 m) under a high crown
+const TREE_NIGHT_GLOW: float = 0.45  ## of the photo's uplit night picture (Greenery uses 1.5): dark green crowns, lit edges
 
 const CAFE: String = "res://assets/world/props_cc0/cafe_set.glb"
 const CAFE_EVERY: int = 3        ## a terrace in front of every third shop front
@@ -47,9 +49,11 @@ const BOLLARD_STEP_M: float = 2.4
 const BOLLARD_KERB_M: float = 0.35
 const BOLLARD_RANGE_M: Array[float] = [110.0, 60.0]
 
-const BRIDGE: String = "res://assets/world/kits/istanbul/prop_skyline_bridge.glb"
-## [s of the straight's start, metres past its end, sideways, height, scale]: the card faces back up the straight
-const VISTAS: Array = [[100.0, 420.0, 0.0, 55.0, 1.3], [560.0, 420.0, 0.0, 55.0, 1.3]]  ## lifted 55 m: the deck clears the blocks at the straight's end
+const KIT: String = "res://assets/world/kits/istanbul/"
+const VISTA_S: Array[float] = [100.0, 560.0]  ## start of the Tesvikiye and Abdi Ipekci straights
+## [model, metres past the straight's end, sideways, height, scale]; the cards face back up the straight. The streets end
+## on blocks, so the set stands above their roofline: the lit Asian-shore hills under the bridge ground its towers.
+const VISTA_PARTS: Array = [["prop_skyline_asia_hills.glb", 260.0, 0.0, 6.0, 1.6], ["prop_skyline_bridge.glb", 300.0, 0.0, 34.0, 1.6]]
 const VISTA_GLOW: Dictionary = {"night": 6.0}
 const VISTA_NEAR_M: float = 300.0
 const VISTA_FAR_M: float = 1600.0
@@ -123,7 +127,7 @@ func _trees(track: Track) -> void:
 				if not _off_road(track, tp, TREE_KERB_M - 0.2) or _near_car(tp, CAR_CLEAR_M) or not _clear(tp, 0.35):
 					continue
 				var sc: float = _rng.randf_range(TREE_SCALE.x, TREE_SCALE.y)
-				trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), tp))
+				trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3(sc * TREE_SLIM, sc * 1.08, sc * TREE_SLIM)), tp))
 				_taken.append(tp)
 				break
 		s += TREE_STEP_M
@@ -234,12 +238,12 @@ func _person(track: Track, at: Vector3, face: Vector3, walk_len: float) -> void:
 
 ## The bridge in the gap where each long straight ends: the straight runs from s0 until the line turns by 12 degrees.
 func _vistas(track: Track, tod: String) -> void:
-	# night only: the streets end on blocks, so the card stands above their roofline; by day it would float
-	if tod != "night" or not ResourceLoader.exists(BRIDGE):
+	# night only: by day the raised set would read as floating
+	if tod != "night":
 		return
 	var glow: float = float(VISTA_GLOW.get(tod, 1.0))
-	for v: Array in VISTAS:
-		var s0: float = fposmod(float(v[0]), track.length)
+	for s_start: float in VISTA_S:
+		var s0: float = fposmod(s_start, track.length)
 		var p0: Vector3 = track.get_point_at(s0)
 		var t0: Vector3 = track.get_tangent_at(s0)
 		t0.y = 0.0
@@ -252,21 +256,25 @@ func _vistas(track: Track, tod: String) -> void:
 				break
 			run += 10.0
 		var right: Vector3 = t0.cross(Vector3.UP)
-		var at: Vector3 = p0 + t0 * (run + float(v[1])) + right * float(v[2]) + Vector3.UP * float(v[3])
-		for flip: float in [0.0, PI]:  # the card is one-sided: both turns, the one facing away is culled
-			var root: Node3D = (load(BRIDGE) as PackedScene).instantiate() as Node3D
-			root.name = "Vista_bridge_%d_%d" % [int(v[0]), int(flip)]
-			root.transform = global_transform.affine_inverse() * Transform3D(Basis(Vector3.UP, atan2(-t0.x, -t0.z) + flip).scaled(Vector3.ONE * float(v[4])), at)
-			add_child(root)
-			MaterialLibrary.apply(root)
-			for n: Node in root.find_children("*", "MeshInstance3D", true, false):
-				var mi: MeshInstance3D = n
-				if glow != 1.0:
-					_boost_glow(mi, glow)
-				mi.visibility_range_begin = VISTA_NEAR_M
-				mi.visibility_range_end = VISTA_FAR_M
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			vistas.append(root)
+		for v: Array in VISTA_PARTS:
+			var path: String = KIT + String(v[0])
+			if not ResourceLoader.exists(path):
+				continue
+			var at: Vector3 = p0 + t0 * (run + float(v[1])) + right * float(v[2]) + Vector3.UP * float(v[3])
+			for flip: float in [0.0, PI]:  # the cards are one-sided: both turns, the one facing away is culled
+				var root: Node3D = (load(path) as PackedScene).instantiate() as Node3D
+				root.name = "Vista_%s_%d_%d" % [String(v[0]).get_basename(), int(s_start), int(flip)]
+				root.transform = global_transform.affine_inverse() * Transform3D(Basis(Vector3.UP, atan2(-t0.x, -t0.z) + flip).scaled(Vector3.ONE * float(v[4])), at)
+				add_child(root)
+				MaterialLibrary.apply(root)
+				for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+					var mi: MeshInstance3D = n
+					if glow != 1.0:
+						_boost_glow(mi, glow)
+					mi.visibility_range_begin = VISTA_NEAR_M
+					mi.visibility_range_end = VISTA_FAR_M
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				vistas.append(root)
 
 
 func _boost_glow(mi: MeshInstance3D, k: float) -> void:
@@ -285,7 +293,9 @@ func _build() -> void:
 	var tree_data: Array[Color] = []
 	for i: int in trees.size():
 		tree_data.append(Color(0.5 * float(i % 2), 0.0, 0.0, 0.0))
-	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, TREE_RANGE_M, tree_data, null, not _low)
+	var tree_mat: ShaderMaterial = Greenery._photo_material("plane").duplicate() as ShaderMaterial
+	tree_mat.set_shader_parameter("night_glow", TREE_NIGHT_GLOW)
+	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, TREE_RANGE_M, tree_data, tree_mat, not _low)
 	_emit("cafe", StreetDetail._mesh_of(CAFE), cafes, inv, CAFE_RANGE_M[li])
 	_emit("umbrella", _umbrella_mesh(), umbrellas, inv, CAFE_RANGE_M[li])
 	_emit("bollard", _bollard_mesh(), bollards, inv, BOLLARD_RANGE_M[li])
@@ -298,11 +308,11 @@ func _build() -> void:
 	var bulb_data: Array[Color] = []
 	var h: float = 11.5  # Greenery.PHOTO plane h_m
 	for t: Transform3D in trees:
-		var sc: float = t.basis.get_scale().x
+		var sc: float = t.basis.get_scale().y / 1.08
 		pool.append(Transform3D(Basis.IDENTITY, t.origin + Vector3.UP * 0.05))
-		# the trunk and the crown underside: two crossed tall glows from the pit up to the first boughs
+		# the in-ground uplight on the trunk only: two crossed slim glows from the pit to the first boughs
 		for a: float in [0.0, PI * 0.5]:
-			haze.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3(0.9, 2.4, 1.0)), t.origin + Vector3.UP * 3.2 * sc))
+			haze.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3(0.45, 1.6, 1.0)), t.origin + Vector3.UP * 2.0 * sc))
 		# bulbs on the crown of the card itself: one of its three planes, inside the crown ellipse
 		for i: int in BULBS_PER_TREE:
 			var a: float = _rng.randf() * TAU
@@ -312,8 +322,8 @@ func _build() -> void:
 			bulb_xf.append(Transform3D(Basis.IDENTITY, t * local))
 			bulb_data.append(Color(_rng.randf(), 0.0, 0.0, 0.0))
 	bulbs = bulb_xf.size()
-	_emit("tree_pool", _plane(POOL_RADIUS_M, false), pool, inv, 160.0, [], _glow_mat(POOL_RADIUS_M, 0.55 * _k, false))
-	_emit("tree_haze", _plane(1.6, true), haze, inv, 200.0, [], _glow_mat(1.6, 0.14 * _k, true))
+	_emit("tree_pool", _plane(POOL_RADIUS_M, false), pool, inv, 160.0, [], _glow_mat(POOL_RADIUS_M, 0.28 * _k, false))
+	_emit("tree_haze", _plane(1.6, true), haze, inv, 200.0, [], _glow_mat(1.6, 0.1 * _k, true))
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE * BULB_M
 	var bm := ShaderMaterial.new()
