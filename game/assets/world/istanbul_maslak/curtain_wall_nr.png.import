@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07a
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

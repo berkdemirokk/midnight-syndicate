@@ -15,8 +15,8 @@ dest_files=["res://.godot/imported/sign_a.png-bbca95adcbc85ba8c0a3bba88211b338.c
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
