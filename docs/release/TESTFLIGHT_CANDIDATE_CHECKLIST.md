@@ -30,8 +30,14 @@ rename, the city packs, the garage and the AO work.
 ## B. Device checks (owner, on the installed TestFlight build)
 
 Use `TESTFLIGHT_TEST.md` for the step-by-step. Write results with device model, iOS version and build number into
-`GRAPHICS_BENCHMARK.md`. The TestFlight build shows the in-game frame-time card (mean and p95 frame time, draw calls, primitives).
-It does not show memory: read memory from Xcode (Debug navigator memory gauge, or Instruments Allocations) with the phone attached.
+`GRAPHICS_BENCHMARK.md`. The TestFlight build shows the in-game performance card (plan Track F1, top left; Settings >
+show performance turns it off): preset and scale, device model and iOS version, mean/p95/p99 frame time, share of frames over
+20 ms, the longest frame after GO, the average fps of the last, first and 20th full minute, app and video memory with peaks,
+iOS memory warnings and the pass-line verdict (PASS, MISS with the rule, or "wait" before minute 20). After the race the
+final card stays on screen as "LAST RACE" until the next race: photograph it there. The card cannot read the thermal state
+(Godot 4.7.2 has no API): it shows "thermal n/a" and the fps drift between the first and the last full minute. The memory
+line is Godot's own count (static memory and video memory), not the Xcode gauge; Xcode stays the reference when a Mac is at hand.
+The card is on by default only in CI builds that got the "testflight" feature (build-ios.yml, from build 2 on).
 
 | check | how | pass |
 |---|---|---|

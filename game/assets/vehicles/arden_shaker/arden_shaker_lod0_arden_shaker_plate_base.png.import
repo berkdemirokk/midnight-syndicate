@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xaube27th7bd"
-path="res://.godot/imported/arden_shaker_lod0_arden_shaker_plate_base.png-6f1f21ffb52e6baad8d52f5a933a2a4c.ctex"
+path.bptc="res://.godot/imported/arden_shaker_lod0_arden_shaker_plate_base.png-6f1f21ffb52e6baad8d52f5a933a2a4c.bptc.ctex"
+path.astc="res://.godot/imported/arden_shaker_lod0_arden_shaker_plate_base.png-6f1f21ffb52e6baad8d52f5a933a2a4c.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "bc27044db68072a70f207e61dff19e3b"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/arden_shaker/arden_shaker_lod0_arden_shaker_plate_base.png"
-dest_files=["res://.godot/imported/arden_shaker_lod0_arden_shaker_plate_base.png-6f1f21ffb52e6baad8d52f5a933a2a4c.ctex"]
+dest_files=["res://.godot/imported/arden_shaker_lod0_arden_shaker_plate_base.png-6f1f21ffb52e6baad8d52f5a933a2a4c.bptc.ctex", "res://.godot/imported/arden_shaker_lod0_arden_shaker_plate_base.png-6f1f21ffb52e6baad8d52f5a933a2a4c.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

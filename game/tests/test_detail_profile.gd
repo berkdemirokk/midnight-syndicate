@@ -24,8 +24,10 @@ const PHONE: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 140.0, "prop_lod1_b
 ## QUALITY_SCORECARD 2026-12-07). Measured at 35 m, Low, 10 s after GO: Taksim 193,774 / 187 worst, Nisantasi 150,945 / 139,
 ## Dolapdere 176,361 / 180, Yildirim 187,631 / 153 (desktop counts, under the 230k / 230 Low cap).
 const PHONE_LOW: Dictionary = {"lod0_end_m": 35.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
-## Yildirim: same as the other districts since the 35 m Low LOD0 (was 18 m, fx/r4-lowdist)
-const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 35.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+## Yildirim: Low LOD0 50 m (district look pass 2026-12-07: balconies and reveals of the first career district to 50 m).
+## Measured phone profile, Low, 22 harness frames (tod_tracks day/sunset/night + yildirim_gate night, RTX 5060 Ti desktop,
+## not an iPhone): worst 197,471 prims / 205 draws, under the 230k / 230 Low cap (evidence/district_yildirim/phone_low).
+const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 50.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 
 
 func _low(path: String) -> Dictionary:

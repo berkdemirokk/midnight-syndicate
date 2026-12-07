@@ -74,3 +74,85 @@ func test_warmup_adds_nodes_then_frees_them() -> void:
 	await frames(WARM.FRAMES + 2)
 	check(host.get_child_count() == 0, "warm-up left %d node(s)" % host.get_child_count())
 	await cleanup([host])
+
+
+func test_p99_picks_the_99th_sample() -> void:
+	var c: PerfCard = PerfCard.new()
+	for i: int in range(1, 101):
+		c.record(float(i))
+	check(is_equal_approx(float(c.stats().p99_ms), 99.0), "p99 of 1..100 is 99, got %s" % str(c.stats().p99_ms))
+	c.free()
+
+
+func test_slow_share_counts_frames_over_20_ms() -> void:
+	var c: PerfCard = PerfCard.new()
+	for i: int in 97:
+		c.record(16.0)
+	for i: int in 3:
+		c.record(25.0)
+	c.record(20.0)  # exactly 20 ms is not over the line
+	check_range(c.stats().slow_share, 3.0 / 101.0 - 0.0001, 3.0 / 101.0 + 0.0001, "3 of 101 frames over 20 ms")
+	c.free()
+
+
+func test_longest_frame_counts_only_after_go() -> void:
+	var c: PerfCard = PerfCard.new()
+	c.record(400.0)  # loading
+	c.on_countdown(3)
+	c.record(150.0)  # countdown
+	c.on_countdown(0)
+	c.record(16.0)
+	c.record(48.0)
+	check(is_equal_approx(float(c.stats().max_after_go_ms), 48.0), "max after GO 48 ms, got %s" % str(c.stats().max_after_go_ms))
+	c.on_countdown(3)  # retry: the countdown frames are out again
+	c.record(300.0)
+	check(is_equal_approx(float(c.stats().max_after_go_ms), 48.0), "retry countdown frame not counted")
+	c.free()
+
+
+func test_minute_averages_from_frame_time() -> void:
+	var c: PerfCard = PerfCard.new()
+	for i: int in 3600:
+		c.record(1000.0 / 60.0)  # one minute at 60 fps
+	for i: int in 1500:
+		c.record(40.0)  # one minute at 25 fps
+	var s: Dictionary = c.stats()
+	var mins: PackedFloat32Array = s.minute_fps
+	check(mins.size() == 2, "two full minutes, got %d" % mins.size())
+	check_range(s.first_minute_fps, 59.9, 60.1, "first minute 60 fps")
+	check_range(s.last_minute_fps, 24.9, 25.1, "last minute 25 fps")
+	check(PerfCard.card_text(s).contains("drift -35.0 fps"), "card shows the fps drift as the heat proxy")
+	c.free()
+
+
+func test_verdict_follows_the_pass_line() -> void:
+	var base: Dictionary = {"slow_share": 0.01, "max_after_go_ms": 60.0, "mem_warnings": 0, "minute20_fps": 58.0}
+	var mins := PackedFloat32Array()
+	mins.resize(20)
+	mins.fill(58.0)
+	var s: Dictionary = base.merged({"minute_fps": mins})
+	check(PerfCard.verdict(s) == "PASS", "20 good minutes pass, got %s" % PerfCard.verdict(s))
+	check(PerfCard.verdict(base.merged({"minute_fps": PackedFloat32Array([58.0])})).begins_with("wait"), "one minute waits")
+	check(PerfCard.verdict(s.merged({"slow_share": 0.031}, true)) == "MISS >20ms", "3.1 % slow frames miss")
+	check(PerfCard.verdict(s.merged({"max_after_go_ms": 101.0}, true)) == "MISS hitch", "101 ms after GO misses")
+	check(PerfCard.verdict(s.merged({"mem_warnings": 1}, true)) == "MISS memwarn", "a memory warning misses")
+	check(PerfCard.verdict(s.merged({"minute20_fps": 54.9}, true)) == "MISS min20", "54.9 fps at minute 20 misses")
+
+
+func test_memory_warning_is_counted() -> void:
+	var c: PerfCard = PerfCard.new()
+	c.notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
+	check(int(c.stats().mem_warnings) == 1, "one memory warning counted")
+	c.free()
+
+
+func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
+	var c: PerfCard = PerfCard.new()
+	for i: int in range(1, 101):
+		c.record(float(i))
+	var t: String = PerfCard.card_text(c.stats())
+	for part: String in ["PERF " + Settings.get_preset_id(), "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
+			"mem warnings 0", "thermal n/a", "min20", OS.get_name()]:
+		check(t.contains(part), "card text shows '%s'" % part)
+	check(t.split("\n").size() == 5, "five lines")
+	c.free()

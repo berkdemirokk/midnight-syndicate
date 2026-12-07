@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mndqjchaospo"
-path="res://.godot/imported/container_ribs_basecolor.png-ec30472841fb1b31fada86220b25d01f.ctex"
+path.s3tc="res://.godot/imported/container_ribs_basecolor.png-ec30472841fb1b31fada86220b25d01f.s3tc.ctex"
+path.etc2="res://.godot/imported/container_ribs_basecolor.png-ec30472841fb1b31fada86220b25d01f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/kits/props/container_ribs_basecolor.png"
-dest_files=["res://.godot/imported/container_ribs_basecolor.png-ec30472841fb1b31fada86220b25d01f.ctex"]
+dest_files=["res://.godot/imported/container_ribs_basecolor.png-ec30472841fb1b31fada86220b25d01f.s3tc.ctex", "res://.godot/imported/container_ribs_basecolor.png-ec30472841fb1b31fada86220b25d01f.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

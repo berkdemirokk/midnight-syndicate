@@ -35,7 +35,7 @@ const REWARD_PX: int = 48
 const REWARD_LABEL_PX: int = 18
 const COL_POS_W: float = 96.0
 const COL_TIME_W: float = 200.0
-const COL_GAP_W: float = 160.0
+const COL_GAP_W: float = 184.0  ## fits "+1:05.48" at the phone font size
 const COL_BEST_W: float = 200.0
 const ROW_MIN_H: float = 56.0
 const TABLE_W: float = 960.0
@@ -47,9 +47,11 @@ const ROW_PAD_Y: float = MSTheme.BUTTON_PAD_Y * 0.5
 const FOCUS_COL_PX: float = 2.0
 const CHIP_W: float = 12.0  ## car paint chip beside each driver name
 const BUTTON_MIN_H_PX: float = 88.0  ## footer buttons, desktop and phone (the phone height is larger)
+const REVIEW_DELAY_S: float = 1.5  ## the rating sheet waits for the board's entrance
 const CHECKER_CELL: float = 6.0  ## finish-line checker beside the title
 const CHECKER_W: float = 120.0
 const CHECKER_H: float = 12.0
+const CHECKER_GAP_PX: float = 28.0  ## air between the title and its checker
 const HEAD_RULE_PX: float = 2.0  ## red rule under the column headers
 const ROW_EDGE_PX: float = 4.0  ## red edge on the player's row
 const HERO_BLADE_W: float = 4.0
@@ -390,6 +392,13 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_next_id = next if not next.is_empty() and GameState.is_event_unlocked(next) else ""
 	_next_btn.visible = not _next_id.is_empty()
 	_primary = _next_btn if _next_btn.visible else _retry_btn
+	var guided: bool = GarageHud.guided_part() != ""  # the first upgrade waits: GARAGE leads, as UPGRADE (ROADMAP step 7)
+	for pair: Array in _text_nodes:
+		if pair[0] == _garage_btn:
+			pair[1] = "results.upgrade" if guided else "results.garage"
+	_refresh_text()
+	if guided:
+		_primary = _garage_btn
 	for b: Button in _buttons:
 		b.theme_type_variation = &"PrimaryButton" if b == _primary else &""
 	_primary.grab_focus()
@@ -409,6 +418,9 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_subtitle.color = MSTheme.GOLD if _victory else MSTheme.TITANIUM
 	_pop_stars()
 	_show_goal_toast(rewards)
+	if player_won and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
+		var wins: int = int((GameState.profile.get("stats", {}) as Dictionary).get("wins", 0))
+		get_tree().create_timer(REVIEW_DELAY_S).timeout.connect(func() -> void: ReviewPrompt.after_race(true, wins))
 	_board.queue_redraw()
 
 
@@ -470,6 +482,15 @@ static func _paint_of(r: Dictionary) -> Color:
 	return p if p is Color else Color.from_string(str(p), MSTheme.MUTED)
 
 
+## Gap to the winner in the race clock's precision (D1 2026-12-07 #13: "+3.200" read as three thousand two hundred
+## in English): under a minute "+3.20 s", a minute or more "+1:02.40" like the time column.
+static func fmt_gap(seconds: float) -> String:
+	var cs: int = int(roundf(maxf(seconds, 0.0) * 100.0))  # rounded: 65.48 is stored as 65.4799...
+	if cs < 6000:
+		return "+%d.%02d s" % [cs / 100, cs % 100]
+	return "+%d:%02d.%02d" % [cs / 6000, (cs / 100) % 60, cs % 100]
+
+
 func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var is_player: bool = bool(r.get("is_player", false))
 	var pos: int = int(r.get("position", 0))
@@ -477,7 +498,7 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var best: float = float(r.get("best_lap", 0.0))
 	var ink: Color = MSTheme.RED if is_player else MSTheme.TEXT
 	var out_lap: int = int(r.get("out_lap", 0))
-	var gap_text: String = I18n.t("results.leader") if pos == 1 else "+%.3f" % (total - leader_time)
+	var gap_text: String = I18n.t("results.leader") if pos == 1 else fmt_gap(total - leader_time)
 	var time_text: String = RaceHUD.fmt_time(total) if total > 0.0 else I18n.t("hud.no_time")
 	if _mode == RaceConfig.MODE_ELIMINATION and pos != 1:
 		gap_text = ""  # cars still in when the race ended share the session time: a gap would read +0.000
@@ -557,6 +578,11 @@ static func pop_scale(t: float) -> float:
 		return 1.0
 	var u: float = t - 1.0
 	return 1.0 + 2.70158 * u * u * u + 1.70158 * u * u
+
+
+## Where the finish-line checker goes: CHECKER_GAP_PX after the title, centred on the title's height.
+static func checker_rect(title_at: Vector2, title_w: float, title_h: float) -> Rect2:
+	return Rect2(Vector2(title_at.x + title_w + CHECKER_GAP_PX, title_at.y + (title_h - CHECKER_H) * 0.5), Vector2(CHECKER_W, CHECKER_H))
 
 
 ## Squares of a finish-line checker inside r, cell px each, like a flag: the cells where row and column
@@ -722,9 +748,10 @@ func _paint_board(c: Control) -> void:
 		MSTheme.GOLD if _hero_place == 1 else MSTheme.RED)
 	if _victory:  # the win reads before the subtitle: a gold rule under the title
 		c.draw_rect(Rect2(title_at + Vector2(0.0, _title.height() + 2.0), Vector2(_title.width(), 3.0)), MSTheme.GOLD)
-	# Finish-line checker at the far end of the title row: the flag this race ran to (skipped if the title is long).
-	if title_at.x + _title.width() + 28.0 + CHECKER_W < table.end.x:
-		var checker := Rect2(Vector2(table.end.x - CHECKER_W, title_at.y + (_title.height() - CHECKER_H) * 0.5), Vector2(CHECKER_W, CHECKER_H))
+	# Finish-line checker right after the title: the flag this race ran to, read with the title (D1 #14: at the far
+	# end of the row it sat alone and read as a stray mark). Skipped if the title is long.
+	var checker: Rect2 = checker_rect(title_at, _title.width(), _title.height())
+	if checker.end.x < table.end.x:
 		for sq: Rect2 in checker_rects(checker, CHECKER_CELL):
 			c.draw_rect(sq, MSTheme.tint(MSTheme.PEARL, 0.66))
 	if has_highlight:

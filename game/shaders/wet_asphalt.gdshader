@@ -50,6 +50,11 @@ uniform float reflection_streak_threshold : hint_range(0.0, 2.0) = 0.8;
 uniform float reflection_grain : hint_range(0.0, 0.1) = 0.022;
 // Share of the mirror that damp asphalt shows compared with standing water.
 uniform float damp_reflectivity : hint_range(0.0, 1.0) = 0.42;
+// Luminance band of the mirror image that a damp (non-puddle) patch still reflects: below lo nothing, above hi all.
+// Anti-tiling second read (turned 37 deg). Off for patterned stone (setts would cross at two angles).
+uniform float anti_tile : hint_range(0.0, 1.0) = 1.0;
+uniform float damp_light_lo : hint_range(0.0, 1.0) = 0.4;
+uniform float damp_light_hi : hint_range(0.0, 1.0) = 1.0;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
 // Share of the stock specular (0.5), set per hour by TimeOfDay.road_specular.
@@ -132,7 +137,7 @@ void fragment() {
 	// the tile does not print the same grain grid down the whole road. Albedo and roughness only (the normal would need
 	// its xy turned back too).
 	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.79 + vec2(0.31, 0.67);
-	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0));
+	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0)) * anti_tile;
 	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
 	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
 	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast), vec3(0.0));
@@ -267,8 +272,13 @@ void fragment() {
 		}
 		refl += streak;
 		float rl = dot(refl, vec3(0.2126, 0.7152, 0.0722));
+		// Damp asphalt is rough: only lights survive in its reflection, the lit facades between them do not. Without this
+		// gate the whole shop band mirrored as an orange-violet sheet under the car (tod_tracks city/maslak/bogaz night,
+		// 2026-12-07). Puddles stay a full mirror.
+		float light_gate = mix(smoothstep(damp_light_lo, damp_light_hi, rl), 1.0, puddle);
 		refl = mix(vec3(rl), refl, reflection_saturation);
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
+		refl *= light_gate;
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
 		// Puddle mask: the mirror shows in pools (vertex puddle or a sharp 3 m noise pattern); damp asphalt between them stays dark.

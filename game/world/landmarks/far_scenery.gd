@@ -19,8 +19,8 @@ const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, 
 ## Stone 0.92 with dome 0.62 and glass 1.0 read as one flat cream cut-out (gpu_verify 20261203_191912): the dome stays
 ## darker than the walls and the windows brighter, so the hall keeps its form.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.6, 0.4, 0.18)],
-	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.28, 0.19, 0.09)],
+	"M_Stone": [Color(0.76, 0.63, 0.47), Color(1.0, 0.5, 0.13)],
+	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.75, 0.38, 0.08)],
 	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.0, 0.8, 0.42)],
 	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
@@ -43,7 +43,8 @@ const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
 const NIGHT_FLOOD: Color = Color(1.0, 0.13, 0.12)  ## tower floodlight hue: the vertex level times this
 const NIGHT_TOWER_GLOW: float = 0.35  ## tower self-light (was 0.1 warm white)
 const NIGHT_HALO: float = 0.75  ## floodlight halo strength up the legs (was 0.45 warm white)
-const NECKLACE_COLOUR: Color = Color(2.0, 0.2, 0.15)  ## cable lamps: red strings as in the owner's frame (was violet 1.15, 0.5, 2.0; 0.7, 0.86, 1.6 pale blue)
+## Red since 2026-12-07 (owner reference: small red lights along the cables, white lamps on the deck); was violet 1.15, 0.5, 2.0
+const NECKLACE_COLOUR: Color = Color(1.9, 0.22, 0.16)
 const NECKLACE_SIZE: float = 3.0  ## m (was 1.5, 2.2 until wave 6): one lamp still reads as a dot at 700 m
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
 const SHORE_RISE: float = 380.0  ## m over which the hills climb to full height (hill_height, the terrain contract)
@@ -250,11 +251,11 @@ func _build_bridge() -> void:
 	add_child(_glow_node("BridgeNecklace", pos, cols, 2.2 if "--diag-no-night-look" in OS.get_cmdline_user_args() else NECKLACE_SIZE))
 	pos = PackedVector3Array()
 	cols = PackedColorArray()
-	for sz: float in [-10.3, 10.3]:
+	for sz: float in [-11.6, 11.6]:  # on the deck fascia: on top (10.3 m, +1.2 m) the parapet hid them from the coast road
 		for i: int in range(-35, 36):
-			pos.append(Vector3(CENTRE.x + float(i) * 14.0, DECK_Y + 1.2, CENTRE.z + sz))
-			cols.append(Color(1.6, 1.3, 0.85) * _k)
-	add_child(_glow_node("BridgeDeckLamps", pos, cols, 1.1))
+			pos.append(Vector3(CENTRE.x + float(i) * 14.0, DECK_Y - 1.5, CENTRE.z + sz))
+			cols.append(Color(2.6, 2.4, 2.0) * _k)  # bright white deck lamps: the row of points that draws the thin deck
+	add_child(_glow_node("BridgeDeckLamps", pos, cols, 3.2))  # 2.0 did not read at 700 m; the 3.0 necklace does
 	# Tower lights: a small aviation-red beacon on every leg top and soft floodlight halos up the legs, strongest at the deck.
 	pos = PackedVector3Array()
 	cols = PackedColorArray()

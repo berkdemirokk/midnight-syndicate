@@ -18,11 +18,15 @@ func run() -> void:
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(TEMP_SAVE)
 	GameState.reset_profile()
+	IAPService.enabled = true  # 1.0 ships free (IAPService.PURCHASES_ENABLED false): the shop is captured for a later version
+	if IAPService.backend == null:
+		IAPService.use_backend(IapBackendMock.new())
 	await _states("desktop", DESKTOP)
 	MSTheme.set_phone(true)
 	await _states("iphone", PHONE)
 	await _garage()
 	MSTheme.set_phone(false)
+	IAPService.enabled = IAPService.PURCHASES_ENABLED
 	_set_lang("en")
 	GameState.save_path = old_path
 	GameState.profile = old_profile

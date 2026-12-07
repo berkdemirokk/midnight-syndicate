@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://p1fa7mwsg4xw"
-path="res://.godot/imported/corner-shop_lod0_roofFlat_normal.jpg-0a46e290f0b57f8fe1455b979f5c5956.ctex"
+path.s3tc="res://.godot/imported/corner-shop_lod0_roofFlat_normal.jpg-0a46e290f0b57f8fe1455b979f5c5956.s3tc.ctex"
+path.etc2="res://.godot/imported/corner-shop_lod0_roofFlat_normal.jpg-0a46e290f0b57f8fe1455b979f5c5956.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6348115bf5375c6d8496daa65c57abc5"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/corner-shop_lod0_roofFlat_normal.jpg"
-dest_files=["res://.godot/imported/corner-shop_lod0_roofFlat_normal.jpg-0a46e290f0b57f8fe1455b979f5c5956.ctex"]
+dest_files=["res://.godot/imported/corner-shop_lod0_roofFlat_normal.jpg-0a46e290f0b57f8fe1455b979f5c5956.s3tc.ctex", "res://.godot/imported/corner-shop_lod0_roofFlat_normal.jpg-0a46e290f0b57f8fe1455b979f5c5956.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

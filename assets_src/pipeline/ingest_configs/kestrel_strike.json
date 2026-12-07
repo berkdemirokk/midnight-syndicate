@@ -1,24 +1,26 @@
 {
-  "source": "assets_src/third_party/sketchfab_unityfan/cc025/source.glb",
-  "out": "assets_src/third_party/sketchfab_unityfan/cc025/cc025-normalised.glb",
-  "nose": "-Y",
-  "wheel_materials": [
-    "rims",
-    "rubber",
-    "tireProtector",
-    "tire_protector",
-    "brakeCalipers",
-    "metal_1"
-  ],
-  "wheel_objects": [
-    "rim_",
-    "tire_",
-    "brakes_"
-  ],
-  "unsubdivide_above": 14000,
+  "source": "assets_src/third_party/sketchfab_ccby/firestorm/firestorm-redesign.blend",
+  "out": "assets_src/third_party/sketchfab_ccby/firestorm/firestorm-normalised.glb",
+  "nose": "-X",
+  "wheels": {
+    "Wheel_FL": [
+      "Wheel_FL",
+      "Brake_FL"
+    ],
+    "Wheel_FR": [
+      "Wheel_FR",
+      "Brake_FR"
+    ],
+    "Wheel_RL": [
+      "Wheel_RL",
+      "Brake_RL"
+    ],
+    "Wheel_RR": [
+      "Wheel_RR",
+      "Brake_RR"
+    ]
+  },
   "axle_materials": [
-    "rubber___tires.001",
-    "rubber_tires",
-    "rubber___tires"
+    "fs_tyre"
   ]
 }

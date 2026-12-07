@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bubxm4o1v1mdw"
-path="res://.godot/imported/kestrel_lynx_lod0_kestrel_lynx_plate_base.png-f02ef23cdc8e931e0c7622a8870ee139.ctex"
+path.bptc="res://.godot/imported/kestrel_lynx_lod0_kestrel_lynx_plate_base.png-f02ef23cdc8e931e0c7622a8870ee139.bptc.ctex"
+path.astc="res://.godot/imported/kestrel_lynx_lod0_kestrel_lynx_plate_base.png-f02ef23cdc8e931e0c7622a8870ee139.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fd321076618789c5b0b3fe4eac819064"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/kestrel_lynx/kestrel_lynx_lod0_kestrel_lynx_plate_base.png"
-dest_files=["res://.godot/imported/kestrel_lynx_lod0_kestrel_lynx_plate_base.png-f02ef23cdc8e931e0c7622a8870ee139.ctex"]
+dest_files=["res://.godot/imported/kestrel_lynx_lod0_kestrel_lynx_plate_base.png-f02ef23cdc8e931e0c7622a8870ee139.bptc.ctex", "res://.godot/imported/kestrel_lynx_lod0_kestrel_lynx_plate_base.png-f02ef23cdc8e931e0c7622a8870ee139.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

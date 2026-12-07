@@ -1,0 +1,1967 @@
+{
+	"autopilot_skill": 0.97,
+	"camera_curve": [
+		{
+			"back_m": 0.264,
+			"fov_deg": 43.171,
+			"launch_env": 0.293,
+			"speed_kmh": 0.0,
+			"t": 0.0
+		},
+		{
+			"back_m": 1.711,
+			"fov_deg": 50.156,
+			"launch_env": 0.972,
+			"speed_kmh": 3.2,
+			"t": 0.1
+		},
+		{
+			"back_m": 1.647,
+			"fov_deg": 50.216,
+			"launch_env": 0.955,
+			"speed_kmh": 7.5,
+			"t": 0.2
+		},
+		{
+			"back_m": 1.436,
+			"fov_deg": 50.056,
+			"launch_env": 0.807,
+			"speed_kmh": 11.7,
+			"t": 0.3
+		},
+		{
+			"back_m": 1.203,
+			"fov_deg": 49.917,
+			"launch_env": 0.657,
+			"speed_kmh": 15.7,
+			"t": 0.4
+		},
+		{
+			"back_m": 0.977,
+			"fov_deg": 49.824,
+			"launch_env": 0.528,
+			"speed_kmh": 19.8,
+			"t": 0.5
+		},
+		{
+			"back_m": 0.768,
+			"fov_deg": 49.768,
+			"launch_env": 0.424,
+			"speed_kmh": 23.8,
+			"t": 0.6
+		},
+		{
+			"back_m": 0.579,
+			"fov_deg": 49.739,
+			"launch_env": 0.339,
+			"speed_kmh": 27.9,
+			"t": 0.7
+		},
+		{
+			"back_m": 0.415,
+			"fov_deg": 49.731,
+			"launch_env": 0.272,
+			"speed_kmh": 32.0,
+			"t": 0.8
+		},
+		{
+			"back_m": 0.282,
+			"fov_deg": 49.74,
+			"launch_env": 0.218,
+			"speed_kmh": 36.1,
+			"t": 0.9
+		},
+		{
+			"back_m": 0.183,
+			"fov_deg": 49.764,
+			"launch_env": 0.174,
+			"speed_kmh": 40.1,
+			"t": 1.0
+		},
+		{
+			"back_m": 0.126,
+			"fov_deg": 49.799,
+			"launch_env": 0.14,
+			"speed_kmh": 44.2,
+			"t": 1.1
+		},
+		{
+			"back_m": 0.101,
+			"fov_deg": 49.845,
+			"launch_env": 0.112,
+			"speed_kmh": 48.3,
+			"t": 1.2
+		},
+		{
+			"back_m": 0.081,
+			"fov_deg": 49.901,
+			"launch_env": 0.089,
+			"speed_kmh": 52.4,
+			"t": 1.3
+		},
+		{
+			"back_m": 0.064,
+			"fov_deg": 49.967,
+			"launch_env": 0.072,
+			"speed_kmh": 56.5,
+			"t": 1.4
+		},
+		{
+			"back_m": 0.052,
+			"fov_deg": 50.04,
+			"launch_env": 0.057,
+			"speed_kmh": 60.6,
+			"t": 1.5
+		},
+		{
+			"back_m": 0.041,
+			"fov_deg": 50.12,
+			"launch_env": 0.046,
+			"speed_kmh": 64.7,
+			"t": 1.6
+		},
+		{
+			"back_m": 0.033,
+			"fov_deg": 50.207,
+			"launch_env": 0.037,
+			"speed_kmh": 68.8,
+			"t": 1.7
+		},
+		{
+			"back_m": 0.027,
+			"fov_deg": 50.299,
+			"launch_env": 0.029,
+			"speed_kmh": 72.9,
+			"t": 1.8
+		},
+		{
+			"back_m": 0.021,
+			"fov_deg": 50.397,
+			"launch_env": 0.024,
+			"speed_kmh": 77.0,
+			"t": 1.9
+		},
+		{
+			"back_m": 0.017,
+			"fov_deg": 50.501,
+			"launch_env": 0.019,
+			"speed_kmh": 81.1,
+			"t": 2.0
+		},
+		{
+			"back_m": 0.014,
+			"fov_deg": 50.609,
+			"launch_env": 0.015,
+			"speed_kmh": 85.2,
+			"t": 2.1
+		},
+		{
+			"back_m": 0.011,
+			"fov_deg": 50.721,
+			"launch_env": 0.012,
+			"speed_kmh": 89.4,
+			"t": 2.2
+		},
+		{
+			"back_m": 0.009,
+			"fov_deg": 51.938,
+			"launch_env": 0.01,
+			"speed_kmh": 64.5,
+			"t": 2.3
+		},
+		{
+			"back_m": 0.007,
+			"fov_deg": 51.452,
+			"launch_env": 0.008,
+			"speed_kmh": 68.4,
+			"t": 2.4
+		},
+		{
+			"back_m": 0.006,
+			"fov_deg": 51.133,
+			"launch_env": 0.006,
+			"speed_kmh": 67.9,
+			"t": 2.5
+		},
+		{
+			"back_m": 0.004,
+			"fov_deg": 50.912,
+			"launch_env": 0.005,
+			"speed_kmh": 67.5,
+			"t": 2.6
+		},
+		{
+			"back_m": 0.004,
+			"fov_deg": 50.757,
+			"launch_env": 0.004,
+			"speed_kmh": 67.5,
+			"t": 2.7
+		},
+		{
+			"back_m": 0.003,
+			"fov_deg": 50.657,
+			"launch_env": 0.003,
+			"speed_kmh": 68.4,
+			"t": 2.8
+		},
+		{
+			"back_m": 0.002,
+			"fov_deg": 50.598,
+			"launch_env": 0.003,
+			"speed_kmh": 69.8,
+			"t": 2.9
+		},
+		{
+			"back_m": 0.002,
+			"fov_deg": 50.569,
+			"launch_env": 0.002,
+			"speed_kmh": 71.4,
+			"t": 3.0
+		}
+	],
+	"contacts": [
+		{
+			"car": "Nova Rike",
+			"is_player": true,
+			"last_t": 2.45,
+			"other": "Tomas Vey",
+			"peak_impulse": 4742.0,
+			"t": 2.22,
+			"ticks": 2
+		},
+		{
+			"car": "Tomas Vey",
+			"is_player": false,
+			"last_t": 2.45,
+			"other": "Nova Rike",
+			"peak_impulse": 4742.0,
+			"t": 2.22,
+			"ticks": 2
+		}
+	],
+	"grid": [
+		{
+			"car": "@RigidBody3D@411",
+			"grid_distance_m": -5.98,
+			"is_player": false,
+			"name": "Ilse Crane",
+			"place": 1
+		},
+		{
+			"car": "@RigidBody3D@438",
+			"grid_distance_m": -14.01,
+			"is_player": false,
+			"name": "Tomas Vey",
+			"place": 2
+		},
+		{
+			"car": "@RigidBody3D@465",
+			"grid_distance_m": -22.0,
+			"is_player": false,
+			"name": "Runa Sable",
+			"place": 3
+		},
+		{
+			"car": "@RigidBody3D@546",
+			"grid_distance_m": -29.99,
+			"is_player": true,
+			"name": "Nova Rike",
+			"place": 4
+		},
+		{
+			"car": "@RigidBody3D@492",
+			"grid_distance_m": -38.01,
+			"is_player": false,
+			"name": "Pell Adair",
+			"place": 5
+		},
+		{
+			"car": "@RigidBody3D@519",
+			"grid_distance_m": -45.99,
+			"is_player": false,
+			"name": "Kade Vorne",
+			"place": 6
+		}
+	],
+	"label": "",
+	"legacy_autopilot": false,
+	"nolaunch": false,
+	"nopack": false,
+	"opponents": 5,
+	"player_place_changes": [
+		{
+			"place": 3,
+			"t": 2.13
+		},
+		{
+			"place": 4,
+			"t": 2.6
+		},
+		{
+			"place": 3,
+			"t": 8.8
+		},
+		{
+			"place": 2,
+			"t": 10.28
+		},
+		{
+			"place": 1,
+			"t": 11.88
+		}
+	],
+	"samples": [
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 24.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 16.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": 8.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -8.0,
+					"speed_kmh": 0.0
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -16.0,
+					"speed_kmh": 0.0
+				}
+			],
+			"field_spread_m": 40.0,
+			"gap_ahead_m": 8.0,
+			"gap_ahead_s": 1.0,
+			"gap_behind_m": 8.0,
+			"gap_behind_s": 1.0,
+			"last_behind_m": 16.0,
+			"leader_ahead_m": 24.0,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 0.0,
+			"t": 0.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 23.1,
+					"speed_kmh": 9.3
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 15.4,
+					"speed_kmh": 12.8
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": 7.3,
+					"speed_kmh": 11.8
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 19.8
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -9.1,
+					"speed_kmh": 7.3
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -16.7,
+					"speed_kmh": 12.3
+				}
+			],
+			"field_spread_m": 39.7,
+			"gap_ahead_m": 7.3,
+			"gap_ahead_s": 0.91,
+			"gap_behind_m": 9.1,
+			"gap_behind_s": 1.14,
+			"last_behind_m": 16.7,
+			"leader_ahead_m": 23.1,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 19.8,
+			"t": 0.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 21.2,
+					"speed_kmh": 23.7
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 14.0,
+					"speed_kmh": 27.6
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": 5.8,
+					"speed_kmh": 27.3
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 40.1
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -11.3,
+					"speed_kmh": 21.3
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -18.1,
+					"speed_kmh": 27.6
+				}
+			],
+			"field_spread_m": 39.3,
+			"gap_ahead_m": 5.8,
+			"gap_ahead_s": 0.52,
+			"gap_behind_m": 11.3,
+			"gap_behind_s": 1.01,
+			"last_behind_m": 18.1,
+			"leader_ahead_m": 21.2,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 40.1,
+			"t": 1.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 18.5,
+					"speed_kmh": 38.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 11.8,
+					"speed_kmh": 39.3
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": 3.6,
+					"speed_kmh": 43.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 60.6
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -14.4,
+					"speed_kmh": 35.3
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -20.2,
+					"speed_kmh": 40.9
+				}
+			],
+			"field_spread_m": 38.7,
+			"gap_ahead_m": 3.6,
+			"gap_ahead_s": 0.22,
+			"gap_behind_m": 14.4,
+			"gap_behind_s": 0.85,
+			"last_behind_m": 20.2,
+			"leader_ahead_m": 18.5,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 60.6,
+			"t": 1.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 14.9,
+					"speed_kmh": 52.5
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 7.1,
+					"speed_kmh": 39.7
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": 0.9,
+					"speed_kmh": 58.8
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 81.1
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -18.4,
+					"speed_kmh": 49.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -24.5,
+					"speed_kmh": 40.4
+				}
+			],
+			"field_spread_m": 39.4,
+			"gap_ahead_m": 0.9,
+			"gap_ahead_s": 0.04,
+			"gap_behind_m": 18.4,
+			"gap_behind_s": 0.82,
+			"last_behind_m": 24.5,
+			"leader_ahead_m": 14.9,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 81.1,
+			"t": 2.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 12.9,
+					"speed_kmh": 67.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 4.6,
+					"speed_kmh": 66.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 67.9
+				},
+				{
+					"name": "Runa Sable",
+					"place": 4,
+					"rel_m": -0.2,
+					"speed_kmh": 74.7
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -20.9,
+					"speed_kmh": 63.6
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -28.3,
+					"speed_kmh": 55.4
+				}
+			],
+			"field_spread_m": 41.2,
+			"gap_ahead_m": 4.6,
+			"gap_ahead_s": 0.25,
+			"gap_behind_m": 0.2,
+			"gap_behind_s": 0.01,
+			"last_behind_m": 28.3,
+			"leader_ahead_m": 12.9,
+			"place": 3,
+			"player_gear": 1,
+			"player_kmh": 67.9,
+			"t": 2.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 13.7,
+					"speed_kmh": 81.6
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 2,
+					"rel_m": 4.6,
+					"speed_kmh": 71.6
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": 1.8,
+					"speed_kmh": 91.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 71.4
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -20.6,
+					"speed_kmh": 78.0
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -28.8,
+					"speed_kmh": 74.1
+				}
+			],
+			"field_spread_m": 42.5,
+			"gap_ahead_m": 1.8,
+			"gap_ahead_s": 0.09,
+			"gap_behind_m": 20.6,
+			"gap_behind_s": 1.04,
+			"last_behind_m": 28.8,
+			"leader_ahead_m": 13.7,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 71.4,
+			"t": 3.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 15.3,
+					"speed_kmh": 96.2
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 4.8,
+					"speed_kmh": 106.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 4.7,
+					"speed_kmh": 84.7
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 84.7
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -19.5,
+					"speed_kmh": 92.5
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -28.0,
+					"speed_kmh": 93.1
+				}
+			],
+			"field_spread_m": 43.2,
+			"gap_ahead_m": 4.7,
+			"gap_ahead_s": 0.2,
+			"gap_behind_m": 19.5,
+			"gap_behind_s": 0.83,
+			"last_behind_m": 28.0,
+			"leader_ahead_m": 15.3,
+			"place": 4,
+			"player_gear": 1,
+			"player_kmh": 84.7,
+			"t": 3.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 17.1,
+					"speed_kmh": 110.9
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 7.9,
+					"speed_kmh": 119.1
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 4.9,
+					"speed_kmh": 98.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 95.2
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -18.2,
+					"speed_kmh": 106.9
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -26.4,
+					"speed_kmh": 105.4
+				}
+			],
+			"field_spread_m": 43.5,
+			"gap_ahead_m": 4.9,
+			"gap_ahead_s": 0.18,
+			"gap_behind_m": 18.2,
+			"gap_behind_s": 0.69,
+			"last_behind_m": 26.4,
+			"leader_ahead_m": 17.1,
+			"place": 4,
+			"player_gear": 2,
+			"player_kmh": 95.2,
+			"t": 4.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 19.5,
+					"speed_kmh": 125.4
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 11.3,
+					"speed_kmh": 131.6
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 5.4,
+					"speed_kmh": 111.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 108.6
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -16.4,
+					"speed_kmh": 120.7
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -25.7,
+					"speed_kmh": 111.7
+				}
+			],
+			"field_spread_m": 45.1,
+			"gap_ahead_m": 5.4,
+			"gap_ahead_s": 0.18,
+			"gap_behind_m": 16.4,
+			"gap_behind_s": 0.54,
+			"last_behind_m": 25.7,
+			"leader_ahead_m": 19.5,
+			"place": 4,
+			"player_gear": 2,
+			"player_kmh": 108.6,
+			"t": 4.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 21.8,
+					"speed_kmh": 138.7
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 14.4,
+					"speed_kmh": 143.8
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 5.8,
+					"speed_kmh": 124.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 122.0
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -14.6,
+					"speed_kmh": 134.0
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -25.3,
+					"speed_kmh": 123.6
+				}
+			],
+			"field_spread_m": 47.1,
+			"gap_ahead_m": 5.8,
+			"gap_ahead_s": 0.17,
+			"gap_behind_m": 14.6,
+			"gap_behind_s": 0.43,
+			"last_behind_m": 25.3,
+			"leader_ahead_m": 21.8,
+			"place": 4,
+			"player_gear": 2,
+			"player_kmh": 122.0,
+			"t": 5.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 24.1,
+					"speed_kmh": 150.2
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 17.4,
+					"speed_kmh": 155.4
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 6.1,
+					"speed_kmh": 136.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 132.3
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -12.9,
+					"speed_kmh": 146.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -25.0,
+					"speed_kmh": 136.5
+				}
+			],
+			"field_spread_m": 49.1,
+			"gap_ahead_m": 6.1,
+			"gap_ahead_s": 0.16,
+			"gap_behind_m": 12.9,
+			"gap_behind_s": 0.35,
+			"last_behind_m": 25.0,
+			"leader_ahead_m": 24.1,
+			"place": 4,
+			"player_gear": 3,
+			"player_kmh": 132.3,
+			"t": 5.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 26.6,
+					"speed_kmh": 160.7
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 20.6,
+					"speed_kmh": 166.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 6.7,
+					"speed_kmh": 147.9
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 143.0
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -10.9,
+					"speed_kmh": 157.3
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -24.3,
+					"speed_kmh": 148.8
+				}
+			],
+			"field_spread_m": 50.9,
+			"gap_ahead_m": 6.7,
+			"gap_ahead_s": 0.17,
+			"gap_behind_m": 10.9,
+			"gap_behind_s": 0.27,
+			"last_behind_m": 24.3,
+			"leader_ahead_m": 26.6,
+			"place": 4,
+			"player_gear": 3,
+			"player_kmh": 143.0,
+			"t": 6.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 28.9,
+					"speed_kmh": 170.8
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 23.5,
+					"speed_kmh": 174.7
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 7.3,
+					"speed_kmh": 158.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 154.8
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -9.1,
+					"speed_kmh": 167.2
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -23.6,
+					"speed_kmh": 159.8
+				}
+			],
+			"field_spread_m": 52.5,
+			"gap_ahead_m": 7.3,
+			"gap_ahead_s": 0.17,
+			"gap_behind_m": 9.1,
+			"gap_behind_s": 0.21,
+			"last_behind_m": 23.6,
+			"leader_ahead_m": 28.9,
+			"place": 4,
+			"player_gear": 3,
+			"player_kmh": 154.8,
+			"t": 6.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 30.7,
+					"speed_kmh": 173.9
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 24.9,
+					"speed_kmh": 168.6
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 7.5,
+					"speed_kmh": 167.8
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 166.5
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -7.9,
+					"speed_kmh": 167.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -23.4,
+					"speed_kmh": 163.4
+				}
+			],
+			"field_spread_m": 54.1,
+			"gap_ahead_m": 7.5,
+			"gap_ahead_s": 0.16,
+			"gap_behind_m": 7.9,
+			"gap_behind_s": 0.17,
+			"last_behind_m": 23.4,
+			"leader_ahead_m": 30.7,
+			"place": 4,
+			"player_gear": 3,
+			"player_kmh": 166.5,
+			"t": 7.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 29.7,
+					"speed_kmh": 154.0
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 23.1,
+					"speed_kmh": 150.2
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 7.2,
+					"speed_kmh": 167.6
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 173.8
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -9.0,
+					"speed_kmh": 162.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -24.2,
+					"speed_kmh": 169.6
+				}
+			],
+			"field_spread_m": 53.9,
+			"gap_ahead_m": 7.2,
+			"gap_ahead_s": 0.15,
+			"gap_behind_m": 9.0,
+			"gap_behind_s": 0.19,
+			"last_behind_m": 24.2,
+			"leader_ahead_m": 29.7,
+			"place": 4,
+			"player_gear": 4,
+			"player_kmh": 173.8,
+			"t": 7.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 25.3,
+					"speed_kmh": 131.9
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 18.3,
+					"speed_kmh": 134.4
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 5.0,
+					"speed_kmh": 149.4
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 167.4
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -11.4,
+					"speed_kmh": 148.6
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -24.8,
+					"speed_kmh": 168.2
+				}
+			],
+			"field_spread_m": 50.1,
+			"gap_ahead_m": 5.0,
+			"gap_ahead_s": 0.11,
+			"gap_behind_m": 11.4,
+			"gap_behind_s": 0.25,
+			"last_behind_m": 24.8,
+			"leader_ahead_m": 25.3,
+			"place": 4,
+			"player_gear": 4,
+			"player_kmh": 167.4,
+			"t": 8.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 19.9,
+					"speed_kmh": 110.9
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 13.8,
+					"speed_kmh": 124.3
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 3,
+					"rel_m": 2.0,
+					"speed_kmh": 128.1
+				},
+				{
+					"name": "Nova Rike",
+					"place": 4,
+					"rel_m": 0.0,
+					"speed_kmh": 149.2
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -14.6,
+					"speed_kmh": 126.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -24.7,
+					"speed_kmh": 153.5
+				}
+			],
+			"field_spread_m": 44.5,
+			"gap_ahead_m": 2.0,
+			"gap_ahead_s": 0.05,
+			"gap_behind_m": 14.6,
+			"gap_behind_s": 0.35,
+			"last_behind_m": 24.7,
+			"leader_ahead_m": 19.9,
+			"place": 4,
+			"player_gear": 4,
+			"player_kmh": 149.2,
+			"t": 8.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 14.0,
+					"speed_kmh": 94.5
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 10.0,
+					"speed_kmh": 114.3
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 134.5
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -1.7,
+					"speed_kmh": 107.1
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -18.3,
+					"speed_kmh": 110.6
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -25.0,
+					"speed_kmh": 134.8
+				}
+			],
+			"field_spread_m": 39.0,
+			"gap_ahead_m": 10.0,
+			"gap_ahead_s": 0.27,
+			"gap_behind_m": 1.7,
+			"gap_behind_s": 0.05,
+			"last_behind_m": 25.0,
+			"leader_ahead_m": 14.0,
+			"place": 3,
+			"player_gear": 4,
+			"player_kmh": 134.5,
+			"t": 9.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 9.5,
+					"speed_kmh": 105.4
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 6.5,
+					"speed_kmh": 106.3
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 124.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -5.7,
+					"speed_kmh": 102.3
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -21.5,
+					"speed_kmh": 105.5
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -25.7,
+					"speed_kmh": 122.0
+				}
+			],
+			"field_spread_m": 35.2,
+			"gap_ahead_m": 6.5,
+			"gap_ahead_s": 0.19,
+			"gap_behind_m": 5.7,
+			"gap_behind_s": 0.17,
+			"last_behind_m": 25.7,
+			"leader_ahead_m": 9.5,
+			"place": 3,
+			"player_gear": 4,
+			"player_kmh": 124.0,
+			"t": 9.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 7.2,
+					"speed_kmh": 113.5
+				},
+				{
+					"name": "Runa Sable",
+					"place": 2,
+					"rel_m": 2.5,
+					"speed_kmh": 97.9
+				},
+				{
+					"name": "Nova Rike",
+					"place": 3,
+					"rel_m": 0.0,
+					"speed_kmh": 125.4
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -8.6,
+					"speed_kmh": 111.2
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -24.7,
+					"speed_kmh": 104.3
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -28.2,
+					"speed_kmh": 103.2
+				}
+			],
+			"field_spread_m": 35.4,
+			"gap_ahead_m": 2.5,
+			"gap_ahead_s": 0.07,
+			"gap_behind_m": 8.6,
+			"gap_behind_s": 0.25,
+			"last_behind_m": 28.2,
+			"leader_ahead_m": 7.2,
+			"place": 3,
+			"player_gear": 4,
+			"player_kmh": 125.4,
+			"t": 10.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 5.4,
+					"speed_kmh": 113.0
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 123.8
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -1.7,
+					"speed_kmh": 104.6
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -10.9,
+					"speed_kmh": 110.4
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -27.7,
+					"speed_kmh": 109.0
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -32.9,
+					"speed_kmh": 94.1
+				}
+			],
+			"field_spread_m": 38.2,
+			"gap_ahead_m": 5.4,
+			"gap_ahead_s": 0.16,
+			"gap_behind_m": 1.7,
+			"gap_behind_s": 0.05,
+			"last_behind_m": 32.9,
+			"leader_ahead_m": 5.4,
+			"place": 2,
+			"player_gear": 4,
+			"player_kmh": 123.8,
+			"t": 10.5
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 3.4,
+					"speed_kmh": 109.2
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 119.5
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -4.8,
+					"speed_kmh": 102.6
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -12.9,
+					"speed_kmh": 109.1
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -29.8,
+					"speed_kmh": 106.6
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -37.1,
+					"speed_kmh": 96.2
+				}
+			],
+			"field_spread_m": 40.6,
+			"gap_ahead_m": 3.4,
+			"gap_ahead_s": 0.1,
+			"gap_behind_m": 4.8,
+			"gap_behind_s": 0.15,
+			"last_behind_m": 37.1,
+			"leader_ahead_m": 3.4,
+			"place": 2,
+			"player_gear": 4,
+			"player_kmh": 119.5,
+			"t": 11.0
+		},
+		{
+			"field": [
+				{
+					"name": "Ilse Crane",
+					"place": 1,
+					"rel_m": 1.7,
+					"speed_kmh": 101.8
+				},
+				{
+					"name": "Nova Rike",
+					"place": 2,
+					"rel_m": 0.0,
+					"speed_kmh": 110.8
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -7.3,
+					"speed_kmh": 97.7
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -14.5,
+					"speed_kmh": 102.7
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -31.8,
+					"speed_kmh": 95.9
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -40.6,
+					"speed_kmh": 91.1
+				}
+			],
+			"field_spread_m": 42.3,
+			"gap_ahead_m": 1.7,
+			"gap_ahead_s": 0.06,
+			"gap_behind_m": 7.3,
+			"gap_behind_s": 0.24,
+			"last_behind_m": 40.6,
+			"leader_ahead_m": 1.7,
+			"place": 2,
+			"player_gear": 4,
+			"player_kmh": 110.8,
+			"t": 11.5
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 107.4
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -0.8,
+					"speed_kmh": 89.0
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -10.4,
+					"speed_kmh": 87.3
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -16.2,
+					"speed_kmh": 96.8
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -34.8,
+					"speed_kmh": 85.3
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -44.1,
+					"speed_kmh": 84.6
+				}
+			],
+			"field_spread_m": 44.1,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 0.8,
+			"gap_behind_s": 0.03,
+			"last_behind_m": 44.1,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 107.4,
+			"t": 12.0
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 104.8
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -4.3,
+					"speed_kmh": 85.1
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -14.5,
+					"speed_kmh": 80.7
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -18.5,
+					"speed_kmh": 89.5
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -37.8,
+					"speed_kmh": 90.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -48.1,
+					"speed_kmh": 81.3
+				}
+			],
+			"field_spread_m": 48.1,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 4.3,
+			"gap_behind_s": 0.15,
+			"last_behind_m": 48.1,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 104.8,
+			"t": 12.5
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 102.2
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -7.2,
+					"speed_kmh": 87.5
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -18.2,
+					"speed_kmh": 81.3
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -20.9,
+					"speed_kmh": 87.1
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -39.6,
+					"speed_kmh": 89.8
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -51.3,
+					"speed_kmh": 87.1
+				}
+			],
+			"field_spread_m": 51.3,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 7.2,
+			"gap_behind_s": 0.25,
+			"last_behind_m": 51.3,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 102.2,
+			"t": 13.0
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 108.2
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -9.8,
+					"speed_kmh": 89.0
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -21.9,
+					"speed_kmh": 85.8
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -23.6,
+					"speed_kmh": 86.5
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -41.8,
+					"speed_kmh": 88.8
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -54.0,
+					"speed_kmh": 87.5
+				}
+			],
+			"field_spread_m": 54.0,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 9.8,
+			"gap_behind_s": 0.33,
+			"last_behind_m": 54.0,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 108.2,
+			"t": 13.5
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 115.1
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -13.6,
+					"speed_kmh": 83.8
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -26.1,
+					"speed_kmh": 84.5
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -27.1,
+					"speed_kmh": 86.3
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -44.9,
+					"speed_kmh": 87.2
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -57.5,
+					"speed_kmh": 86.2
+				}
+			],
+			"field_spread_m": 57.5,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 13.6,
+			"gap_behind_s": 0.43,
+			"last_behind_m": 57.5,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 115.1,
+			"t": 14.0
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 122.5
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -18.7,
+					"speed_kmh": 87.1
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -31.3,
+					"speed_kmh": 89.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -31.9,
+					"speed_kmh": 84.3
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -49.5,
+					"speed_kmh": 84.4
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -62.2,
+					"speed_kmh": 83.9
+				}
+			],
+			"field_spread_m": 62.2,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 18.7,
+			"gap_behind_s": 0.55,
+			"last_behind_m": 62.2,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 122.5,
+			"t": 14.5
+		},
+		{
+			"field": [
+				{
+					"name": "Nova Rike",
+					"place": 1,
+					"rel_m": 0.0,
+					"speed_kmh": 127.4
+				},
+				{
+					"name": "Ilse Crane",
+					"place": 2,
+					"rel_m": -23.1,
+					"speed_kmh": 101.4
+				},
+				{
+					"name": "Runa Sable",
+					"place": 3,
+					"rel_m": -35.7,
+					"speed_kmh": 101.0
+				},
+				{
+					"name": "Tomas Vey",
+					"place": 4,
+					"rel_m": -36.8,
+					"speed_kmh": 96.3
+				},
+				{
+					"name": "Pell Adair",
+					"place": 5,
+					"rel_m": -54.7,
+					"speed_kmh": 91.6
+				},
+				{
+					"name": "Kade Vorne",
+					"place": 6,
+					"rel_m": -68.3,
+					"speed_kmh": 81.5
+				}
+			],
+			"field_spread_m": 68.3,
+			"gap_ahead_m": null,
+			"gap_ahead_s": null,
+			"gap_behind_m": 23.1,
+			"gap_behind_s": 0.65,
+			"last_behind_m": 68.3,
+			"leader_ahead_m": 0.0,
+			"place": 1,
+			"player_gear": 4,
+			"player_kmh": 127.4,
+			"t": 15.0
+		}
+	],
+	"seconds_after_go": 15.0,
+	"summary": {
+		"at": {
+			"t10": {
+				"gap_ahead_s": 0.07,
+				"gap_behind_s": 0.25,
+				"place": 3,
+				"player_kmh": 125.4,
+				"spread_m": 35.4
+			},
+			"t15": {
+				"gap_ahead_s": null,
+				"gap_behind_s": 0.65,
+				"place": 1,
+				"player_kmh": 127.4,
+				"spread_m": 68.3
+			},
+			"t2": {
+				"gap_ahead_s": 0.04,
+				"gap_behind_s": 0.82,
+				"place": 4,
+				"player_kmh": 81.1,
+				"spread_m": 39.4
+			},
+			"t5": {
+				"gap_ahead_s": 0.17,
+				"gap_behind_s": 0.43,
+				"place": 4,
+				"player_kmh": 122.0,
+				"spread_m": 47.1
+			}
+		},
+		"best_place_first_15s": 1,
+		"contacts": {
+			"car_car_pair_contacts": 1,
+			"car_car_pairs": {
+				"Nova Rike + Tomas Vey @2.2s": 4742.0
+			},
+			"player_car_car_contacts": 1,
+			"player_car_car_peak_impulse": 4742.0,
+			"player_wall_contacts": 0,
+			"player_wall_peak_impulse": 0.0,
+			"rival_wall_contacts": 0,
+			"wall_contacts_by_car": {},
+			"worst_car_car_impulse": 4742.0
+		},
+		"field_place_swaps": 8,
+		"final_place": 1,
+		"max_gap_ahead_s_first_15s": 1.0,
+		"overtakes_lost": 1,
+		"overtakes_made": 4,
+		"seconds_in_last_place_first_15s": 0.0,
+		"touches": {
+			"touch_events": 1,
+			"touch_events_with_player": 1,
+			"worst_player_touch_rel_speed_kmh": 44.2
+		},
+		"window_s": 15.0,
+		"worst_place_first_15s": 4
+	},
+	"tod": "night",
+	"touches": [
+		{
+			"last_t": 2.2,
+			"max_rel_speed_kmh": 44.2,
+			"pair": "Tomas Vey + Nova Rike",
+			"t": 2.2,
+			"ticks": 1
+		}
+	],
+	"track": "city"
+}

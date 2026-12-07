@@ -285,7 +285,7 @@ SMOOTH_PASSES = 3  # relaxation passes over the paint normals
 SMOOTH_NEIGHBOUR = 0.5  # weight of each neighbouring corner normal against the corner's own (1.0)
 
 
-def smooth_paint(verts, faces, minor_share=0.0):
+def smooth_paint(verts, faces, minor_share=0.0, unify_deg=0.0):
     """LOD0 only: area-weighted vertex normals for the M_Paint faces of one bucket. Neighbours across an edge
     sharper than 40 degrees (panel gaps) do not blend. Vertices are welded by position: a source that splits vertices
     at UV or material seams would otherwise give each copy its own normal, and the clearcoat mirrors that jitter as dark
@@ -342,6 +342,36 @@ def smooth_paint(verts, faces, minor_share=0.0):
         out = nxt
     if minor_share > 0:
         out = weight_minor_corners(out, face_n, faces, key, minor_share)
+    if unify_deg > 0:
+        out = unify_corners(out, faces, key, math.cos(math.radians(unify_deg)))
+    return out
+
+
+def unify_corners(out, faces, key, cos_group):
+    """paint_unify_deg (config): at each welded position, corner normals within the angle of a group's first corner
+    take the group's mean. The 40 degree test above is per face, so three faces round one point can end with three
+    normals 5-30 degrees apart on one smooth panel: the GLB splits the point into copies, each copy sees half its
+    neighbours, and the clearcoat shows a seam (Kestrel Strike: 59 of the worst 120 noise vertices)."""
+    at = {}
+    for fi, corners in out.items():
+        for ci, vi in enumerate(faces[fi][0]):
+            at.setdefault(key(vi), []).append((fi, ci))
+    for refs in at.values():
+        seeds, groups = [], []
+        for fi, ci in refs:
+            n = out[fi][ci]
+            for seed, g in zip(seeds, groups):
+                if n.dot(seed) >= cos_group:
+                    g.append((fi, ci))
+                    break
+            else:
+                seeds.append(n)
+                groups.append([(fi, ci)])
+        for g in groups:
+            if len(g) > 1:
+                mean = sum((out[fi][ci] for fi, ci in g), Vector((0.0, 0.0, 0.0))).normalized()
+                for fi, ci in g:
+                    out[fi][ci] = mean
     return out
 
 
@@ -673,8 +703,13 @@ def scale_lenses(cfg):
             bm.free()
 
 
+def weld_key(co):
+    return (round(co.x * 1e5), round(co.y * 1e5), round(co.z * 1e5))  # 0.01 mm
+
+
 def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
-    load_source(src, bool(cfg.get("merge_vertices")))
+    weld = bool(cfg.get("merge_vertices"))
+    load_source(src, weld)
     if cfg.get("add_plate"):
         add_plate(cfg)
     if cfg.get("add_brakes"):
@@ -775,7 +810,9 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             b = buckets.setdefault(node, {"verts": [], "faces": [], "map": {}})
             idx = []
             for vi in f.vertices:
-                key = (o.name, vi)
+                # weld: the importer leaves some UV-seam copies apart (same place, same normal), and every copy on the
+                # paint met the noise test with one side of its neighbours missing (Kestrel Strike: 93 of the worst 134)
+                key = (o.name, weld_key(me.vertices[vi].co) if weld else vi)
                 if key not in b["map"]:
                     b["map"][key] = len(b["verts"])
                     b["verts"].append(me.vertices[vi].co + me.vertices[vi].normal * lift.get(src_mat, 0.0))
@@ -821,7 +858,8 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             slot_mats.append(materials[mname])
         loop_normals, loop_cols = [], []
         # paint_minor_share (config): face-weighted normals at crease slivers, see weight_minor_corners
-        paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0)) if level == 0 else {}
+        paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0),
+                                   cfg.get("paint_unify_deg", 0.0)) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None

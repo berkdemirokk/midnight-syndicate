@@ -27,8 +27,8 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_strike", "scene": "res://vehicles/kestrel_strike/kestrel_strike.tscn",
 		"spec": "res://vehicles/specs/kestrel_strike.tres", "name": "Kestrel Strike",
-		"len": 4.018, "width": 2.07, "height": 1.039,  # built LOD0 box (metres), Unity Fan concept car 025 (public domain)
-		"axle": 1.255, "front_r": 0.365, "rear_r": 0.365, "wheelbase": 2.51,
+		"len": 4.19, "width": 1.952, "height": 1.264,  # built LOD0 box (metres), jojoclaim "Firestorm Inferno" redesign (CC BY 4.0)
+		"axle": 1.312, "front_r": 0.334, "rear_r": 0.354, "wheelbase": 2.623,
 	},
 	{
 		"id": "noctra_azure", "scene": "res://vehicles/noctra_azure/noctra_azure.tscn",

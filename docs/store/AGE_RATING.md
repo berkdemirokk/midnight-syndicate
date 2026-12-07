@@ -5,10 +5,10 @@ Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connec
 ## Basis for the answers
 
 - Arcade street racing with original 3D cars. Violence is limited to car collisions: cars hit each other and walls and take visible damage. No people are shown being hurt, no blood, no weapons.
-- No police pursuit is in the 1.0 feature list. Do not answer for a feature that is not in the build.
+- Police pursuits ARE in 1.0 (main menu POLICE PURSUIT and career pursuit events): fictional police cars chase the player; a bust ends the race. No weapons, no injury (docs/release/G2_APP_STORE_CONNECT_SHEET.md section 3).
 - Fictional content only: fictional city (Arden Bay), fictional Istanbul-inspired circuits, invented car makes. No real brands, licensed music or real people.
-- Single player, offline, no accounts, no chat, no user-generated content, no web access, no ads, no random rewards. Five optional in-app purchases exist on the IAP branch (agent/monetization): paint packs and car packs, all one-time purchases, no consumables, no loot boxes.
-- Races pay cash and reputation for finishing. Cash is spent on cars in the garage. Real money buys only cosmetics (paint colours) and early reservation of cars that still open only at their normal career reputation; no stat boost, no cash, no currency and nothing random.
+- Single player, offline, no accounts, no chat, no user-generated content, no web access, no ads, no random rewards. No in-app purchases. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.
+- Races pay cash and reputation for finishing. Cash is spent on cars in the garage. Nothing is sold for real money.
 
 ## Suggested answers
 
@@ -30,7 +30,7 @@ Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connec
 | User-generated content | No | No sharing, uploads or community content. |
 | Messaging or chat | No | None. |
 | Advertising | No | No ads in the app. |
-| In-app purchases | Yes | BLOCKED(owner): five one-time products (docs/release/IAP_AUDIT.md). Re-answer the questionnaire in App Store Connect; the tier may change. |
+| In-app purchases | No | Free 1.0, owner decision 2026-12-07. |
 | Loot boxes or random paid rewards | No | Nothing paid is random. |
 | Health or wellness topics | None | None. |
 | Parental controls or age assurance questions | Answer as the form requires | Not a content question for this build. Owner decides. |
@@ -44,5 +44,5 @@ Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connec
 ## Before answering
 
 - Owner confirms there is no voice line, spoken word or user text that would change the profanity answer.
-- Owner confirms there is no ad SDK and no network code except the StoreKit purchase flow in the exported build.
+- Owner confirms there is no ad SDK, no network code and no store button in the exported build.
 - Owner confirms the final list of features in the build, because the answers assume the 1.0 feature list only.

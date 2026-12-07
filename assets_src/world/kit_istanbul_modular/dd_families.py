@@ -71,6 +71,37 @@ def ibeam(b, f, u0, u1, v, t0, t1, mat="M_Frame"):
     bb.fbox(b, f, u0, u1, v + 0.2, v + 0.23, t0, t1, mat)
 
 
+# ----------------------------------------------------------------------------- LOD1 relief (Low preset 35-110 m)
+# On the Low preset every Dolapdere block past 35 m is its LOD1. It used to set the panes 4-5 cm into the wall with no jamb faces and
+# the shutters 2 cm in, so the street read as painted boxes. These keep LOD1 cheap (no new materials, about +25 triangles an opening)
+# but give every front opening real reveals, a head and a sill, so the sun and the street lights draw a shadow line around it.
+LOD1_DEPTH = {"win": 0.15, "door": 0.22, "shop": 0.32}
+
+
+def lod1_deepen(ops):
+    """Front ops of a LOD1 face: deepen the openings (call before emit_ops, then emit with detail=True so the jambs are drawn)."""
+    for o in ops:
+        d = LOD1_DEPTH.get(o["kind"])
+        if d is not None:
+            o["r"] = max(o.get("r", 0.0), d)
+
+
+def lod1_frames(b, f, ops, trim, sill=True):
+    """Head and sill of every LOD1 front window (two boxes), the mullion of the wide ones, and a lintel over each door and shop.
+    sill=False for the seven-storey 1970s block, whose LOD1 has to stay under 30 % of its LOD0 (the kit report's lod1_ok)."""
+    for o in ops:
+        u0, u1, v0, v1 = o["u0"], o["u1"], o["v0"], o["v1"]
+        if o["kind"] == "win":
+            bb.fbox(b, f, u0 - 0.12, u1 + 0.12, v1, v1 + 0.16, -0.1, 0.0, trim)
+            if sill:
+                bb.fbox(b, f, u0 - 0.1, u1 + 0.1, v0 - 0.1, v0, -0.12, 0.0, trim)
+            if u1 - u0 > 1.4:
+                um = 0.5 * (u0 + u1)
+                bb.fbox(b, f, um - 0.03, um + 0.03, v0, v1, o["r"] - 0.06, o["r"], trim)
+        elif o["kind"] in ("door", "shop") and v1 < 4.0:
+            bb.fbox(b, f, u0 - 0.1, u1 + 0.1, v1, v1 + 0.14, -0.08, 0.0, trim)
+
+
 # ----------------------------------------------------------------------------- f4: auto-repair workshop (hand-painted sign panel, oily forecourt)
 def painted_panel(b, f, u0, u1, v0, v1, detail, rng):
     """Hand-painted board on the raised parapet: ochre field in a blue border, a red band, a painted wheel and a crossed spanner pair (no
@@ -291,11 +322,13 @@ def build_metal(sp, lod, rng):
         else:
             ops.append(dict(kind="door", u0=fc.W * 0.5 - 1.2, u1=fc.W * 0.5 + 1.2, v0=0.0, v1=3.2, r=0.2 if detail else 0.05, glass="M_Dd_ShutterGrey", wall=base))
         bb.wall_decomp(b, fc, ops, wall, base, 2.7 if name == "front" else 1.6)
-        bb.emit_ops(b, fc, ops, dface)
-        if not detail and name != "front":          # LOD1 side and back: sills and eave band (city_families helpers)
-            import city_families as cf
-            cf.side_sills(b, fc, ops, trim)
-            cf.flat_band(b, fc, -0.05, fc.W + 0.05, ze - 0.28, ze, -0.14, trim)
+        lod1_front = not detail and name == "front"
+        if lod1_front:
+            lod1_deepen(ops)
+        bb.emit_ops(b, fc, ops, dface or lod1_front)
+        if lod1_front:
+            lod1_frames(b, fc, ops, trim)
+            bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.28, ze, -0.14, 0.0, trim)                          # eaves course
         if detail:
             bm.win_frames_lite(b, fc, ops, trim, surround=(name == "front"))
             bb.fbox(b, fc, -0.05, fc.W + 0.05, ze - 0.28, ze, -0.14, 0.0, trim)                          # eaves course

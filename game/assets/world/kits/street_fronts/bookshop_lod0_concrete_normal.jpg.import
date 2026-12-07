@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdgydq402q068"
-path="res://.godot/imported/bookshop_lod0_concrete_normal.jpg-756b5fd836ff9bdd71d1b1684561580d.ctex"
+path.s3tc="res://.godot/imported/bookshop_lod0_concrete_normal.jpg-756b5fd836ff9bdd71d1b1684561580d.s3tc.ctex"
+path.etc2="res://.godot/imported/bookshop_lod0_concrete_normal.jpg-756b5fd836ff9bdd71d1b1684561580d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "15cac47214d4af883fde67110e346ce4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/bookshop_lod0_concrete_normal.jpg"
-dest_files=["res://.godot/imported/bookshop_lod0_concrete_normal.jpg-756b5fd836ff9bdd71d1b1684561580d.ctex"]
+dest_files=["res://.godot/imported/bookshop_lod0_concrete_normal.jpg-756b5fd836ff9bdd71d1b1684561580d.s3tc.ctex", "res://.godot/imported/bookshop_lod0_concrete_normal.jpg-756b5fd836ff9bdd71d1b1684561580d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

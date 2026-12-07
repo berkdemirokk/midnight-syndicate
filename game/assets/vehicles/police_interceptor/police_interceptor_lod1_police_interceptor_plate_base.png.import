@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfdfsm2h0g3bf"
-path="res://.godot/imported/police_interceptor_lod1_police_interceptor_plate_base.png-a94aafc4aab5395411d8365028d9805c.ctex"
+path.bptc="res://.godot/imported/police_interceptor_lod1_police_interceptor_plate_base.png-a94aafc4aab5395411d8365028d9805c.bptc.ctex"
+path.astc="res://.godot/imported/police_interceptor_lod1_police_interceptor_plate_base.png-a94aafc4aab5395411d8365028d9805c.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d5a3c510e77eed404727b19d532b283f"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/police_interceptor/police_interceptor_lod1_police_interceptor_plate_base.png"
-dest_files=["res://.godot/imported/police_interceptor_lod1_police_interceptor_plate_base.png-a94aafc4aab5395411d8365028d9805c.ctex"]
+dest_files=["res://.godot/imported/police_interceptor_lod1_police_interceptor_plate_base.png-a94aafc4aab5395411d8365028d9805c.bptc.ctex", "res://.godot/imported/police_interceptor_lod1_police_interceptor_plate_base.png-a94aafc4aab5395411d8365028d9805c.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

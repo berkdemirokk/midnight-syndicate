@@ -13,9 +13,9 @@ Facts come from game/race/events.gd (the career ladder, the mode events and the 
 - Support URL: https://berkdemirokk.github.io/midnight-syndicate/support.html (published 2026-12-01 from the `pages` branch)
 - Marketing URL (optional): `TODO(owner): URL or leave empty`
 - Privacy policy URL: https://berkdemirokk.github.io/midnight-syndicate/privacy.html (published 2026-12-01 from the `pages` branch)
-- Price and availability: owner decision (not part of this draft).
+- Price: Free. Availability: owner decision.
 - Platform: iPhone only, landscape. iPad is not decided (see RELEASE_CHECKLIST.md step 27).
-- In-app purchases: five non-consumable products on the IAP branch (ids com.berkdemirok.midnightsyndicate.<starter_pack|premium_car_collection|legendary_collection|exclusive_paint_pack|vip_collection>). BLOCKED(owner): create them in App Store Connect, set tiers and the review screenshot, and answer the App Privacy and age rating questions again. Prices are never in the game; StoreKit supplies them.
+- In-app purchases: none. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.
 
 ## English (en-US)
 
@@ -64,7 +64,7 @@ Also in the game:
 - Turkish and English interface
 - Progress saved on your device
 
-The game runs offline. It has no accounts and no ads, and it collects no data. Optional one-time purchases add paint colours and reserve cars for you; a reserved car still opens in the garage only when your career reputation reaches its normal gate. Nothing in the shop changes how a car drives, and nothing is random.
+The game is free and runs offline. It has no accounts, no ads and no in-app purchases, and it collects no data.
 ```
 
 ### What's new in 1.0 (247 characters, no fixed limit)
@@ -120,7 +120,7 @@ Oyunda ayrıca:
 - Türkçe ve İngilizce arayüz
 - İlerlemenin cihazınızda kaydedilmesi
 
-Oyun çevrimdışı çalışır. Hesap ve reklam yoktur; hiçbir veri toplanmaz. İsteğe bağlı tek seferlik satın alımlar boya renkleri ekler ve sana araba ayırır; ayrılan araba garajda yine yalnızca kariyer itibarın normal kapısına ulaşınca açılır. Mağaza hiçbir aracın sürüşünü değiştirmez, hiçbir şey rastgele değildir.
+Oyun ücretsizdir ve çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın alma yoktur; hiçbir veri toplanmaz.
 ```
 
 ### Yenilikler (1.0) (231 characters, no fixed limit)

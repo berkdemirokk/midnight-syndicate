@@ -86,7 +86,7 @@ var _probe := SphereShape3D.new()  ## trunk-and-crown-base clearance probe, radi
 ## and, lit by the day sun plus its own sky fill, read as neon pink against the Bogaz frame (gpu_verify 20261202_075736).
 ## 0.66/0.92/0.72 (sRGB, so about x0.4 on red in linear) turned the spring pink into dark muddy purple (gpu_verify 20261203_191912).
 const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.9, 0.97, 0.92)}  ## a light pull toward green: a little less neon, still pink
-const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.6, 0.76, 0.5)}
+const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.44, 0.54, 0.37)}  ## street: 0.6/0.76/0.5 still read as cartoon lime on the Arden Bay day frame (2026-12-07)
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them
 

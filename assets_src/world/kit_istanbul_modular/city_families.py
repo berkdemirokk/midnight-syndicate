@@ -214,6 +214,15 @@ def win_dress(b, f, o, it, sp, detail):
         rbox(b, f, u0, u1, v0 + 0.5 * (v1 - v0) - 0.025, v0 + 0.5 * (v1 - v0) + 0.025, r - 0.06, r, "M_Frame")
 
 
+def tk_win_lod1(b, f, o, it, sp):
+    """Taksim LOD1 window: proud head and sill (a deco slot keeps only the sill), 7 quads; the reveal comes from emit_ops."""
+    u0, u1, v0, v1 = o["u0"], o["u1"], o["v0"], o["v1"]
+    trim = sp["trim"]
+    if it["style"] != "deco":
+        rbox(b, f, u0 - 0.14, u1 + 0.14, v1 + 0.06, v1 + 0.2, -0.11, 0.0, trim)
+    blk(b, f, u0 - 0.12, u1 + 0.12, v0 - 0.12, v0, -0.13, trim)
+
+
 def win_lite(b, f, o, trim):
     u0, u1, v0, v1, r = o["u0"], o["u1"], o["v0"], o["v1"], o["r"]
     um = 0.5 * (u0 + u1)
@@ -309,6 +318,26 @@ def mannequin(b, f, u, t, v0, rng):
     vprism(b, f, u, t, v0 + 1.35, 0.075, 0.28, 6, "M_Mannequin")                            # head
 
 
+def tk_shelves(b, f, u0, u1, d, rng):
+    """Taksim shops: stocked shelves on both side walls (two boards, a row of goods each), so the lit room reads as a shop and
+    not as an empty glowing box. Goods are two quads (street face and room face); about 100 triangles a shop."""
+    goods = ("M_Awn_Burgundy", "M_Awn_Navy", "M_Apt_AwningGreen", "M_Awn_Cream", "M_Apt_AwningOchre")
+    P = f.P
+    for sg, uu in ((1, u0), (-1, u1)):
+        a, c = (uu, uu + 0.36) if sg > 0 else (uu - 0.36, uu)
+        inner = c - 0.05 if sg > 0 else a + 0.05
+        for lv in (0.95, 1.7):
+            rbox(b, f, a, c, lv - 0.04, lv, 0.7, d - 0.4, "M_Wood_Planks")
+            tt = 0.8
+            while tt < d - 0.7:
+                w = 0.25 + 0.2 * rng.random()
+                h = lv + 0.22 + 0.14 * rng.random()
+                m = rng.choice(goods)
+                b.poly([P(a + 0.03, lv, tt), P(c - 0.05, lv, tt), P(c - 0.05, h, tt), P(a + 0.03, h, tt)], f.N, m)
+                b.poly([P(inner, lv, tt), P(inner, lv, tt + w), P(inner, h, tt + w), P(inner, h, tt)], f.A * sg, m)
+                tt += w + 0.12
+
+
 def shop_room(b, f, it, sp, rng, detail):
     """Deep shop window: opening already cut; floor, ceiling, walls, lit back card, furniture and the glass with a brass-capped frame."""
     u0, u1, v0, v1 = it["u0"], it["u1"], it["v0"], it["v1"]
@@ -350,6 +379,8 @@ def shop_room(b, f, it, sp, rng, detail):
         rbox(b, f, u0 + 0.2, u1 - 0.2, 0.12, 1.0, d - 1.0, d - 0.5, "M_Wood_Planks", top="M_Concrete_Smooth")    # counter along the back
         rbox(b, f, u0 + 0.05, u0 + 0.4, 0.12, 2.2, 0.8, d - 1.2, "M_Dd_ShelfBlue" if cfg[2] in (0, 2) else "M_Wood_Planks")
         vprism(b, f, cu, d * 0.45, 0.12, 0.35, 0.72, 8, "M_Wood_Planks")                                       # table
+        if sp.get("id") == "bld_tk" and sp["family"] != "tkhotel":   # hotels sit at the LOD0 budget
+            tk_shelves(b, f, u0, u1, d, rng)
     # glass, mullions, sill
     gt = 0.32
     P = f.P
@@ -479,6 +510,9 @@ def showroom(b, f, it, sp, rng, detail):
 # ----------------------------------------------------------------------------- one face
 def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=0.0, dv=0.0, counter=None, extra_ops=None):
     detail = lod == 0
+    # Taksim only: LOD1 keeps real window reveals (and a sill and head on the street face), so the Low preset, which shows LOD1
+    # from 35 m, reads modelled depth instead of window stickers. Nisantasi LOD1 stays as built.
+    tk1 = lod == 1 and sp.get("id") == "bld_tk" and (bool(items) or sp["family"] != "tkhotel")  # hotel side walls: LOD1 budget 0.30
     wall, base, trim = sp["wall"], sp["base"], sp["trim"]
     its = [sh(i, du, dv) for i in items]
     ops = []
@@ -489,9 +523,11 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
             bi.win_op(ops, rng, it["u0"], it["u1"], it["v0"], it["v1"], wall, it["p"], detail, shut=it.get("shut", False) and aligned)
             if detail:
                 ops[-1]["r"] = it.get("r", 0.2 if it["style"] in ("sash", "french") else 0.17)
+            elif tk1:
+                ops[-1]["r"] = 0.16
             pairs.append((it, ops[-1]))
         elif k == "ribbon":
-            ops.append(dict(kind="rib", u0=it["u0"], u1=it["u1"], v0=it["v0"], v1=it["v1"], r=0.3 if detail else 0.05, wall=wall))
+            ops.append(dict(kind="rib", u0=it["u0"], u1=it["u1"], v0=it["v0"], v1=it["v1"], r=0.3 if detail else (0.22 if tk1 else 0.05), wall=wall))
             pairs.append((it, ops[-1]))
         elif k in ("shop", "showroom"):
             if detail:
@@ -508,13 +544,17 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
             pairs.append((it, ops[-1]))
     for (u0, u1, v0, v1) in (extra_ops or []):
         bi.win_op(ops, rng, u0, u1, v0, v1, wall, 0.3, detail)
+        if tk1:
+            ops[-1]["r"] = 0.12
     bb.wall_decomp(b, f, ops, wall, base, gh)
-    bb.emit_ops(b, f, ops, detail and aligned)
+    bb.emit_ops(b, f, ops, (detail or tk1) and aligned)
     for (it, o) in pairs:
         k = it["k"]
         if k == "win":
             if it.get("arch"):
                 arch_window(b, f, o, it, sp, lod)
+            elif tk1:
+                tk_win_lod1(b, f, o, it, sp)
             elif detail:
                 win_dress(b, f, o, it, sp, detail)
                 if it.get("shut") and aligned:
@@ -853,18 +893,6 @@ def side_ops(sp, f, span, zlist, fh, du=0.0, dv=0.0, ground=(1.3, 2.7)):
     return out
 
 
-def flat_band(b, f, u0, u1, v0, v1, z, mat):
-    """LOD1 relief: one proud flat quad (two triangles) standing for a sill, band or cornice."""
-    b.poly([f.P(u0, v0, z), f.P(u1, v0, z), f.P(u1, v1, z), f.P(u0, v1, z)], f.N, mat)
-
-
-def side_sills(b, f, ops, trim):
-    """LOD1 window sills on a side face: one flat quad per window, the cheapest reveal that still reads at distance."""
-    for o in ops:
-        if o["kind"] == "win":
-            flat_band(b, f, o["u0"] - 0.06, o["u1"] + 0.06, o["v0"] - 0.12, o["v0"] - 0.01, -0.08, trim)
-
-
 def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None, frame=None):
     """Side/back face: wall with plain windows and a trim band under the roof."""
     ops = emit_face(b, f, [], sp, lod, rng, aligned=True, gh=gh, extra_ops=ops_boxes)
@@ -874,15 +902,11 @@ def plain_face(b, f, sp, lod, rng, ops_boxes, gh=0.0, cornice=None, frame=None):
                 win_lite(b, f, o, sp["trim"])
         if cornice is not None:
             rbox(b, f, -0.05, f.W + 0.05, cornice - 0.3, cornice + 0.1, -0.16, 0.0, sp["trim"])
-    else:
-        side_sills(b, f, ops, sp["trim"])
-        if cornice is not None:
-            flat_band(b, f, -0.05, f.W + 0.05, cornice - 0.3, cornice + 0.1, -0.16, sp["trim"])
     if frame is not None:
         side_frame(b, f, sp, frame, lod)
 
 
-def side_frame(b, f, sp, plan, lod, corners=True):
+def side_frame(b, f, sp, plan, lod):
     """Floor bands and corner columns of a side face, the front's frame. LOD1 uses flat quads: shortcut: no reveal depth at LOD1, budget +15%."""
     trim, zs, ze, W = sp["trim"], plan["zs"], plan["ze"], f.W
     for fl in range(2, sp["F"]):
@@ -891,7 +915,7 @@ def side_frame(b, f, sp, plan, lod, corners=True):
             rbox(b, f, -0.03, W + 0.03, v0, v1, -0.12, 0.0, trim)
         else:
             b.poly([f.P(-0.03, v0, -0.12), f.P(W + 0.03, v0, -0.12), f.P(W + 0.03, v1, -0.12), f.P(-0.03, v1, -0.12)], f.N, trim)
-    for uu in ((0.0, W - 0.3) if corners else ()):
+    for uu in (0.0, W - 0.3):
         if lod == 0:
             rbox(b, f, uu, uu + 0.3, zs[1], ze - 0.3, -0.1, 0.0, trim)
         else:
@@ -917,8 +941,7 @@ def build_city(sp, lod, rng):
         else:
             so = side_ops(sp, None, D, zs[1:], sp["FH"])
             sb = side_ops(sp, None, W, zs[1:], sp["FH"])
-        # showroom: one storey, no floor bands; slab (tkslab) and LOD0 budget: its floor bands are LOD1 only
-        fr = None if (fam == "nsshow" or (fam == "tkslab" and lod == 0)) else plan
+        fr = plan if fam == "nsbelle" else None
         plain_face(b, faces["right"], sp, lod, rng, so, 0.9, ze, frame=fr)
         plain_face(b, faces["left"], sp, lod, rng, so, 0.9, ze, frame=fr)
         plain_face(b, faces["back"], sp, lod, rng, sb, 0.9, ze, frame=fr)
@@ -987,9 +1010,8 @@ def build_deco(b, sp, plan, lod, rng, counter):
     emit_face(b, right, plan["right_items"], sp, lod, rng, gh=GH, counter=counter)
     so = side_ops(sp, None, D, zs[1:], sp["FH"])
     sb = side_ops(sp, None, W, zs[1:], sp["FH"])
-    fr = plan if lod == 1 else None                       # LOD0 budget (LOD0 tris limit 9500): bands on the Low block only
-    plain_face(b, left, sp, lod, rng, so, 0.9, ze, frame=fr)
-    plain_face(b, back, sp, lod, rng, sb, 0.9, ze, frame=fr)
+    plain_face(b, left, sp, lod, rng, so, 0.9, ze)
+    plain_face(b, back, sp, lod, rng, sb, 0.9, ze)
     door = [i for i in plan["items"] if i["k"] == "door"][0]
     if lod == 0:
         b.anchor("anchor_blade_01", front.P(door["u0"] - 0.35, GH + 0.7, -0.3), front.N)

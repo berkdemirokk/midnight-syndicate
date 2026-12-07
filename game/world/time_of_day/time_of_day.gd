@@ -79,9 +79,16 @@ const TRACK_HOURS: Dictionary = {
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
 	"istanbul_galata": {"night": {"road_reflection": 1.6, "road_damp_reflect": 0.7, "road_reflection_smear": 0.02, "road_specular": 0.75, "wall_wet_if_rain": 1.3}},
+	# Dolapdere day: overcast workshop quarter, soft sun, grey sky (owner bar 2026-12-07; tuned on evidence/district_dolapdere/after3).
+	"istanbul_dolapdere": {"day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
+		"ambient_color": Color(0.80, 0.81, 0.84), "grade_saturation": 0.88,
+		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
+			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
+			"haze_colour": Color(0.74, 0.75, 0.77), "haze_amount": 0.7}}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
+const SETT_REFLECTION: float = 0.45  ## granite setts (M_Cobble on the asphalt shader): share of the road mirror and puddles
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -620,15 +627,17 @@ func tune_material(m: Material) -> void:
 					sm.set_shader_parameter(k, w[k])
 			ASPHALT_SHADER:
 				_scale_param(sm, "wetness", road_wetness)
-				_scale_param(sm, "puddle_level", road_puddles)
+				_scale_param(sm, "puddle_level", road_puddles * (SETT_REFLECTION if sm.resource_name == "M_Cobble" else 1.0))
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
-				sm.set_shader_parameter("normal_strength", road_normal)
-				sm.set_shader_parameter("scan_contrast", road_scan_contrast)
+				var setts: bool = sm.resource_name == "M_Cobble"  # granite setts: own tone, half the asphalt grain (the old StandardMaterial normal_scale 0.5)
+				sm.set_shader_parameter("normal_strength", road_normal * (0.5 if setts else 1.0))
+				sm.set_shader_parameter("scan_contrast", 1.0 if setts else road_scan_contrast)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
-				sm.set_shader_parameter("albedo_scale", road_albedo_scale)
+				sm.set_shader_parameter("albedo_scale", 1.0 if setts else road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
-				sm.set_shader_parameter("reflection_strength", road_reflection)
+				# setts drain into their joints: a full asphalt mirror turned the Galata lane into a white sheet (city_quality r3)
+				sm.set_shader_parameter("reflection_strength", road_reflection * (SETT_REFLECTION if setts else 1.0))
 				sm.set_shader_parameter("damp_reflectivity", road_damp_reflect)
 				sm.set_shader_parameter("reflection_smear", road_reflection_smear)
 				sm.set_shader_parameter("vertical_streak", road_vertical_streak)

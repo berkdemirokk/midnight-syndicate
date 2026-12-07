@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1suxe8en8a2j"
-path="res://.godot/imported/bosfor_galata_lod2_bosfor_galata_plate_base.png-a70b4fef3b65a4609f567903b23d15bd.ctex"
+path.bptc="res://.godot/imported/bosfor_galata_lod2_bosfor_galata_plate_base.png-a70b4fef3b65a4609f567903b23d15bd.bptc.ctex"
+path.astc="res://.godot/imported/bosfor_galata_lod2_bosfor_galata_plate_base.png-a70b4fef3b65a4609f567903b23d15bd.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8e60003f56e7afa77387e05ae8c66f61"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/bosfor_galata/bosfor_galata_lod2_bosfor_galata_plate_base.png"
-dest_files=["res://.godot/imported/bosfor_galata_lod2_bosfor_galata_plate_base.png-a70b4fef3b65a4609f567903b23d15bd.ctex"]
+dest_files=["res://.godot/imported/bosfor_galata_lod2_bosfor_galata_plate_base.png-a70b4fef3b65a4609f567903b23d15bd.bptc.ctex", "res://.godot/imported/bosfor_galata_lod2_bosfor_galata_plate_base.png-a70b4fef3b65a4609f567903b23d15bd.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

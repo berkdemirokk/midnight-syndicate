@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvwexrvx2ncei"
-path="res://.godot/imported/police_suv_lod2_police_suv_plate_base.png-023f2d9fb4263ebab4a18287bf5544eb.ctex"
+path.bptc="res://.godot/imported/police_suv_lod2_police_suv_plate_base.png-023f2d9fb4263ebab4a18287bf5544eb.bptc.ctex"
+path.astc="res://.godot/imported/police_suv_lod2_police_suv_plate_base.png-023f2d9fb4263ebab4a18287bf5544eb.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0cbc791f5d81bdf7e6664e5bc469a875"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/police_suv/police_suv_lod2_police_suv_plate_base.png"
-dest_files=["res://.godot/imported/police_suv_lod2_police_suv_plate_base.png-023f2d9fb4263ebab4a18287bf5544eb.ctex"]
+dest_files=["res://.godot/imported/police_suv_lod2_police_suv_plate_base.png-023f2d9fb4263ebab4a18287bf5544eb.bptc.ctex", "res://.godot/imported/police_suv_lod2_police_suv_plate_base.png-023f2d9fb4263ebab4a18287bf5544eb.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

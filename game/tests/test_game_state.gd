@@ -73,6 +73,27 @@ func test_corrupt_main_restores_backup() -> void:
 	_wipe(path)
 
 
+## A phone killed mid-write leaves the main save empty or cut off: both fall back to the backup (ROADMAP step 5).
+func test_truncated_main_restores_backup() -> void:
+	for cut: String in ["", "{\"version\": 5, \"cash\": 40"]:
+		var path := _path("trunc")
+		_wipe(path)
+		var gs: Node = _open(path)
+		gs.add_rep(3)
+		gs.spend_cash(500)
+		_close(gs)
+		var good: String = FileAccess.get_file_as_string(path)
+		_write_text(path, good.substr(0, int(good.length() * 0.6)) if cut == "" else cut)
+		var restored: Node = _open(path)
+		check(restored.get_cash() == 5000 and restored.get_rep() == 3, "truncated main (%d bytes) did not load the backup: cash %d rep %d" % [cut.length(), restored.get_cash(), restored.get_rep()])
+		_close(restored)
+		_write_text(path, "")
+		var empty: Node = _open(path)
+		check(empty.get_cash() == 5000, "empty main save did not load the backup: cash %d" % empty.get_cash())
+		_close(empty)
+		_wipe(path)
+
+
 func test_both_corrupt_gives_defaults() -> void:
 	var path := _path("both")
 	_wipe(path)

@@ -48,8 +48,7 @@ args = _argv[_argv.index("--") + 1:]
 group, ids = args[0], args[1:]
 files = [i + ".glb" for i in ids] or ["bld_apt_%s.glb" % v for v in ("a1", "b1", "c1", "d1", "e1")]
 if group == "street":
-    sc = ri.street_scene(files, 14.5, back=44.0, lens=24.0, look_z=8.0, eye=1.8,
-                         lods=tuple(int(x) for x in os.environ.get("KIT_LODS", "0").split(",")))   # KIT_LODS=1 for the Low preset
+    sc = ri.street_scene(files, 14.5, back=44.0, lens=24.0, look_z=8.0, eye=1.8)
     ri.render(os.path.join(ri.REN, "street_%s.png" % ("_".join(i[8:] for i in ids) if ids else "all")))
 elif group == "close":
     sc = ri.setup(1600, 900)

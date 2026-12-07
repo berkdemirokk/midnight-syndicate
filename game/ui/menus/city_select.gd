@@ -232,6 +232,8 @@ func _refresh_action(id: String) -> void:
 	_action.disabled = false
 	if CityCatalog.is_playable(id):
 		_action.text = I18n.t("city.enter")
+	elif CityCatalog.is_purchasable(id) and not IAPService.enabled:
+		_action.visible = false  # 1.0 is free (IAPService.PURCHASES_ENABLED): a city for sale shows no buy button
 	elif CityCatalog.is_purchasable(id):
 		var price: String = IAPService.price_text(CityCatalog.sku(id))
 		_action.text = I18n.t("city.buy") % price if not price.is_empty() else I18n.t("city.price_wait")
@@ -296,7 +298,7 @@ func _on_action() -> void:
 					return
 			if not raceable.is_empty():
 				start_event(raceable[0])
-	elif CityCatalog.is_purchasable(id):
+	elif CityCatalog.is_purchasable(id) and IAPService.enabled:
 		IAPService.buy(CityCatalog.sku(id))
 
 
