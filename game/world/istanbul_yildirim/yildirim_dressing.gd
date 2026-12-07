@@ -37,6 +37,7 @@ const CAFE_CLEAR_M: float = 0.45
 const CAFE_RANGE_M: Array[float] = [70.0, 40.0]  ## High/Medium, Low
 const BOLLARD_STEP_M: float = 1.8
 const WORLD_MASK: int = 1
+const EMIT_CELL_M: float = 60.0
 const TREE_SCALE: float = 0.6  ## photo plane tree, 6.9 m tall: one by every second terrace where its crown clears the road
 const TREE_CROWN_M: float = 2.6  ## crown reach at that scale (0.4 of the height); it may overhang the pavement, not the road
 const UPLIGHTS: int = 9  ## all warm OmniLights of this node: tree uplights and the hero terrace's interior spill
@@ -46,7 +47,19 @@ const STREET_TREE_STEP_M: float = 30.0  ## 17 m made a closed tunnel of crowns o
 const STREET_TREE_SCALE: float = 0.45  ## smaller than the terrace tree: the race camera sits low and the 0.6 crowns hid the facades
 const TREE_ROAD_M: float = 0.6  ## trunk at least this far outside the drivable edge; the crown may overhang the road
 const TREE_UPLIGHT_EVERY: int = 2
-const HERO_S: Array[float] = [110.0, 190.0]  ## terrace centres along the start straight: right side, then left side
+const HERO_S: Array[float] = [120.0, 135.0]  ## terrace centres on the start straight, right then left: at 10 s the car is near s 70 (race 4-5 %)
+## People: the Taksim crowd impostor cards (standing frames only) by the terraces and at the shop fronts of the start straight.
+const CROWD_ATLAS: String = "res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png"
+const CROWD_SHADER: String = "res://world/istanbul_taksim/taksim_crowd.gdshader"
+const CROWD_TOD: Dictionary = {"day": [Vector3(0.95, 0.95, 0.95), 0.0], "sunset": [Vector3(0.9, 0.86, 0.82), 0.2], "night": [Vector3(0.85, 0.8, 0.76), 0.5]}
+const SHOPFRONT_STEP_M: float = 4.5
+const PEOPLE_RANGE_M: Array[float] = [120.0, 75.0]  ## High/Medium, Low
+## Bunting: strings of small cloth pennants from facade to facade across the start straight.
+const BUNTING_S: Array[float] = [70.0, 150.0, 215.0, 285.0, 350.0]
+const BUNTING_H_M: float = 6.8
+const BUNTING_SAG_M: float = 0.9
+const PENNANT_STEP_M: float = 0.55
+const PENNANT_COLOURS: Array[Color] = [Color(0.78, 0.1, 0.1), Color(0.92, 0.9, 0.84), Color(0.95, 0.68, 0.12), Color(0.1, 0.42, 0.62), Color(0.2, 0.55, 0.3)]
 
 var cafes: Array[Transform3D] = []
 var bollards: Array[Transform3D] = []
@@ -54,6 +67,8 @@ var trees: Array[Transform3D] = []
 var vistas: Array[Node3D] = []
 var _lit_trees: Array[int] = []
 var _spills: Array[Vector3] = []
+var people: Array = []  ## [Transform3D, Color custom] per person
+var bunting_spans: int = 0
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -69,6 +84,8 @@ func _physics_process(_delta: float) -> void:
 	_vistas(track)
 	_street(track)
 	_terraces(track)
+	_people(track)
+	_bunting(track)
 	_build()
 
 
@@ -163,6 +180,123 @@ func _street(track: Track) -> void:
 			off -= 0.4
 
 
+## Standing people: one or two beside every terrace set and, on the start straight, a loose line at the shop fronts.
+func _people(track: Track) -> void:
+	var half: float = track.width * 0.5
+	for c: Transform3D in cafes:
+		for k: int in _rng.randi_range(1, 2):
+			var off: Vector3 = Vector3(_rng.randf_range(-1.2, 1.2), 0.0, _rng.randf_range(-1.2, 1.2))
+			if off.length() < 0.8:
+				off = off.normalized() * 0.9 if off.length() > 0.01 else Vector3(0.9, 0.0, 0.0)
+			_person(track, c.origin + off, -off)
+	var s: float = STREET_S[0]
+	while s <= STREET_S[1]:
+		for side: float in [1.0, -1.0]:
+			if _rng.randf() > 0.55:
+				continue
+			var ss: float = fposmod(s + _rng.randf_range(-1.5, 1.5), track.length)
+			var p: Vector3 = track.get_point_at(ss)
+			var right: Vector3 = _flat_right(track, ss) * side
+			var at: Vector3 = p + right * (half + _rng.randf_range(2.6, 3.6))
+			var face: Vector3 = (right if _rng.randf() < 0.6 else -right).rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7))
+			_person(track, at, face)
+		s += SHOPFRONT_STEP_M
+
+
+func _person(track: Track, at: Vector3, face: Vector3) -> void:
+	var gy: float = _ground(at, at.y)
+	if is_nan(gy) or not _off_road(track, at, 0.6) or not _clear(Vector3(at.x, gy, at.z), 0.25):
+		return
+	face.y = 0.0
+	face = face.normalized() if face.length() > 0.01 else Vector3.FORWARD
+	var b := Basis(face.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, face)
+	people.append([Transform3D(b, Vector3(at.x, gy, at.z)), Color(float(_rng.randi_range(0, 7)) / 8.0, _rng.randf_range(0.93, 1.06), _rng.randf(), 0.0)])
+
+
+func _emit_people(inv: Transform3D, end_m: float) -> void:
+	if people.is_empty() or not ResourceLoader.exists(CROWD_ATLAS):
+		return
+	var look: Array = CROWD_TOD.get(String(get_parent().get("time_of_day")), CROWD_TOD["night"])
+	var mat := ShaderMaterial.new()
+	mat.shader = load(CROWD_SHADER) as Shader
+	mat.set_shader_parameter("atlas", load(CROWD_ATLAS))
+	mat.set_shader_parameter("tone", look[0])
+	mat.set_shader_parameter("fill", float(look[1]))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	var xfs: Array[Transform3D] = []
+	var data: Array[Color] = []
+	for pp: Array in people:
+		xfs.append(pp[0])
+		data.append(pp[1])
+	_emit("people", quad, xfs, inv, end_m, data, mat)
+
+
+## Bunting across the start straight: each span runs between the facades it hits at BUNTING_H_M (or 5 m past the road
+## edge where there is none), sags as a parabola, and carries small two-sided triangles in five cloth colours.
+## One mesh for all spans: one draw.
+func _bunting(track: Track) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var half: float = track.width * 0.5
+	for b: float in BUNTING_S:
+		var ss: float = fposmod(b, track.length)
+		var p: Vector3 = track.get_point_at(ss) + Vector3.UP * BUNTING_H_M
+		var right: Vector3 = _flat_right(track, ss)
+		var ends: Array[Vector3] = []
+		for side: float in [-1.0, 1.0]:
+			var to: Vector3 = p + right * side * (half + 9.0)
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(p, to, WORLD_MASK))
+			ends.append((hit["position"] as Vector3) - right * side * 0.2 if not hit.is_empty() else p + right * side * (half + 5.0))
+		var a: Vector3 = ends[0]
+		var e: Vector3 = ends[1]
+		var span: float = a.distance_to(e)
+		var n: int = int(span / PENNANT_STEP_M)
+		var along: Vector3 = (e - a).normalized()
+		var prev: Vector3 = a
+		for i: int in n + 1:
+			var u: float = float(i) / float(n)
+			var q: Vector3 = a.lerp(e, u) + Vector3.DOWN * BUNTING_SAG_M * 4.0 * u * (1.0 - u)
+			if i > 0:  # the cord: a thin dark ribbon between samples
+				_quad(st, prev, q, Vector3.DOWN * 0.03, Color(0.12, 0.1, 0.09))
+				if i < n:
+					var w: float = PENNANT_STEP_M * 0.38
+					var col: Color = PENNANT_COLOURS[(i + int(b)) % PENNANT_COLOURS.size()]
+					_tri(st, q - along * w, q + along * w, q + Vector3.DOWN * 0.42, col)
+			prev = q
+		bunting_spans += 1
+	var mesh: ArrayMesh = st.commit()
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.85
+	var mi := MeshInstance3D.new()
+	mi.name = "bunting"
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 260.0
+	mi.layers = (mi.layers & ~1) | (1 << 4)
+	mi.transform = global_transform.affine_inverse()
+	add_child(mi)
+
+
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var n: Vector3 = (b - a).cross(c - a).normalized()
+	for v: Vector3 in [a, b, c]:
+		st.set_color(col)
+		st.set_normal(n)
+		st.add_vertex(v)
+
+
+func _quad(st: SurfaceTool, a: Vector3, b: Vector3, down: Vector3, col: Color) -> void:
+	_tri(st, a, b, b + down, col)
+	_tri(st, a, b + down, a + down, col)
+
+
 func _flat_right(track: Track, s: float) -> Vector3:
 	var t: Vector3 = track.get_tangent_at(s)
 	t.y = 0.0
@@ -238,24 +372,13 @@ func _build() -> void:
 	var end_m: float = CAFE_RANGE_M[1] if low else CAFE_RANGE_M[0]
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
 	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
+	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
 	for i: int in _spills.size():  # the lit kahvehane interior spilling onto its terrace
 		_light("terrace_spill_%d" % i, _spills[i], 3.0, 9.0, inv)
-	if trees.is_empty():
-		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = Greenery._photo_mesh("plane")
-	mm.instance_count = trees.size()
+	var tree_data: Array[Color] = []
 	for i: int in trees.size():
-		mm.set_instance_transform(i, inv * trees[i])
-		mm.set_instance_custom_data(i, Color(0.5 * float(i % 2), 0.0, 0.0, 0.0))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "terrace_trees"
-	mmi.multimesh = mm
-	mmi.visibility_range_end = 220.0
-	mmi.layers = (mmi.layers & ~1) | (1 << 4)
-	add_child(mmi)
+		tree_data.append(Color(0.5 * float(i % 2), 0.0, 0.0, 0.0))
+	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, 220.0, tree_data, null, true)
 	var lights: int = 0
 	for i: int in _lit_trees:  # warm light washing up into the crown, as the concept's square tree
 		if i >= trees.size() or lights >= UPLIGHTS - _spills.size():
@@ -275,22 +398,46 @@ func _light(n: String, at: Vector3, energy: float, rng: float, inv: Transform3D)
 	add_child(l)
 
 
-func _emit(tag: String, mesh: Mesh, xfs: Array[Transform3D], inv: Transform3D, end_m: float) -> void:
+## One MultiMesh per EMIT_CELL_M square: visibility_range is measured from each instance's AABB centre, so one
+## MultiMesh spread over the whole map was culled everywhere (the pass 2 and 3 terraces never drew).
+func _emit(tag: String, mesh: Mesh, xfs: Array[Transform3D], inv: Transform3D, end_m: float, data: Array[Color] = [],
+		mat: Material = null, shadows: bool = false) -> void:
 	if mesh == null or xfs.is_empty():
 		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = xfs.size()
+	var cells: Dictionary = {}
 	for i: int in xfs.size():
-		mm.set_instance_transform(i, inv * xfs[i])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = tag
-	mmi.multimesh = mm
-	mmi.visibility_range_end = end_m
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.layers = (mmi.layers & ~1) | (1 << 4)
-	add_child(mmi)
+		var o: Vector3 = xfs[i].origin
+		var k := Vector2i(floori(o.x / EMIT_CELL_M), floori(o.z / EMIT_CELL_M))
+		if not cells.has(k):
+			cells[k] = []
+		(cells[k] as Array).append(i)
+	for k: Vector2i in cells:
+		var ids: Array = cells[k]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = not data.is_empty()
+		mm.mesh = mesh
+		mm.instance_count = ids.size()
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for j: int in ids.size():
+			var xf: Transform3D = inv * xfs[int(ids[j])]
+			mm.set_instance_transform(j, xf)
+			if not data.is_empty():
+				mm.set_instance_custom_data(j, data[int(ids[j])])
+			lo = lo.min(xf.origin)
+			hi = hi.max(xf.origin)
+		if mat != null:  # the billboard cards: the quad's own AABB does not cover a turned card
+			mm.custom_aabb = AABB(lo - Vector3(1.0, 0.5, 1.0), hi - lo + Vector3(2.0, 3.0, 2.0))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "%s_%d_%d" % [tag, k.x, k.y]
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.visibility_range_end = end_m
+		if not shadows:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.layers = (mmi.layers & ~1) | (1 << 4)
+		add_child(mmi)
 
 
 ## True when pos stands more than margin outside the drivable half width, measured to the nearest line sample.

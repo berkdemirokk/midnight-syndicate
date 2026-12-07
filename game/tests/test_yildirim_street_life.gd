@@ -72,10 +72,23 @@ func test_dressing() -> void:
 			straight_trees += 1
 	metric("yildirim_straight_trees", straight_trees)
 	check(straight_trees >= 8, "only %d trees on the start straight" % straight_trees)
+	metric("yildirim_people", dr.people.size())
+	metric("yildirim_bunting_spans", dr.bunting_spans)
+	check(dr.people.size() >= 30, "only %d people at the terraces and shop fronts" % dr.people.size())
+	check(dr.bunting_spans >= 4, "only %d bunting spans" % dr.bunting_spans)
+	var hero: int = 0
+	for xf: Transform3D in dr.cafes:
+		var hs: float = track.get_progress(xf.origin)
+		if hs >= 100.0 and hs <= 160.0:
+			hero += 1
+	check(hero >= 3, "no hero terrace at s 100-160, ahead of the car at 10 s")
 	check(dr.cafes.size() >= 26, "the hero terraces on the start straight are missing (%d cafe sets)" % dr.cafes.size())
 	var half_road: float = float(track.get("width")) * 0.5
 	var on_road: int = 0
-	for xf: Transform3D in dr.cafes + dr.bollards + dr.trees:
+	var stand: Array[Transform3D] = dr.cafes + dr.bollards + dr.trees
+	for pp: Array in dr.people:
+		stand.append(pp[0])
+	for xf: Transform3D in stand:
 		var c: Vector3 = track.get_point_at(track.get_progress(xf.origin))
 		if Vector2(xf.origin.x - c.x, xf.origin.z - c.z).length() < half_road + 0.3:
 			on_road += 1
