@@ -1,5 +1,25 @@
 # Progress
 
+## Session 2026-12-07 (device-perf, plan Track F1-F3), branch claude/device-perf-92f7ad, not pushed
+- `094fab1b` F1 perf card (TestFlight builds): mean/p95/p99, share of frames over 20 ms, fps of each full minute (min20),
+  longest frame after GO, app and video memory with peaks, iOS memory warnings, preset, device and iOS version, pass-line
+  verdict; the final card stays up as "LAST RACE" for the photo. Thermal: Godot 4.7.2 has no API, card says "thermal n/a"
+  plus the first-to-last minute fps drift. build-ios.yml now gives the iOS export the "testflight" feature: before this,
+  no CI build had it, so the card was off by default in every TestFlight build.
+- `34ef20b2` F2 memory diet: reflection_count 64 -> 48 (largest track 43 probes), reflection_size.mobile 128 pinned
+  (project.godot, lead-owned, two lines); Low halves the root positional shadow atlas; 230 of 239 lossless 3D textures VRAM
+  compressed (tools/texture_diet.py), the nine owner near-camera textures of 5110e4ec stay lossless (the commit message's
+  "345 files" is wrong: 239). New gate test_memory_diet.
+- `643e40a6` F3: the race mirror was already High only; new test that the lite studio (garage/menu on Low) has no mirror.
+- `87d8d8e2` TestFlight checklist text for the card. `0dc55265` evidence, `evidence/device_perf/F2_F3_2026-12-07.md`
+  (RTX 5060 Ti desktop, not iPhone): RenderDoc hero studio atlas 392.5 -> 294.4 MB, positional shadow 32 -> 8 MB (Low);
+  harness video memory Bogaz High 828.7 -> 725.1 MB (night). Bogaz Low launch: draws <= 226 / 230 in all runs; primitives
+  over 230,000 in 1 of 5 runs (230,376); base code shows the same spread (229,789), so the budget is not held in every run.
+- Golden compare: Bogaz day/sunset/night RANGE_BROKEN from content merged since the goldens (HUD, camera, lighting), not
+  from this branch; re-baseline is a lead/owner step.
+- Local headless (Windows): perf_card 14, memory_diet 6, perf_presets 6, settings_features 6, ui_settings 5, race_scene 17,
+  detail_profile 8, mobile_readiness 15, car_materials 16: 93 tests, 0 failed. Full suite: CI after push.
+
 ## Session 2026-12-07 (later): hero car 2, Kestrel Strike = Aerovane Raze (Firestorm redesign)
 - `4eb46091` Kestrel Strike rebuilt from "Modern Sport Car 3D Concept - Firestorm Inferno" (jojoclaim, CC BY 4.0,
   owner-approved download) and redesigned into an original car in Blender
