@@ -1,5 +1,13 @@
 # Progress
 
+## Session 2026-12-08 (02:00): Taksim High night budget, tram moved off the lap-1 pack (branch claude/district-taksim-7963cb)
+- Merged day/premium-push 26892fc3 (night passes 1-4, crowd pass 2, the test_detail_profile fix). The Taksim crowd is now this lane's.
+- Root cause of the High night overage (A/B, High night chase): with the tram's AI obstacle at s 470 the field reached it at ~10 s and braked (autopilot 107 km/h against 225 km/h with the obstacle off), so the chase frame was taken in a bunch beside the crowd: obstacle on 480,984 prims, obstacle off 360,646. The tram moved to s 650 (same straight, inside the rails, between the 640.37/660.37 surface-ray samples, 114 m before the arch); the lap-1 pack no longer brakes for it inside the first 10 s.
+- Crowd (High): 3D figure density 0.9 -> 0.55, range 58 -> 45 m, 20 m chunks with LOD0 (1100 tris) to 18 m and LOD1 (287 tris) beyond, figures out of the wet-road mirror; cards x0.7 on High at night. Tram LOD1 past 60 m.
+- Capture spot 3 (s 625, 25 m behind the tram on the chase line) added; at 25 m the 3.2 m car fills about a tenth of the frame height and shows its rear, not the concept's lit front.
+- Capture, RTX 5060 Ti, desktop profile, all lighting_valid true, chase + 4 spots: High night max of 3 runs 345,434 prims / 361 draws (runs 344,828 / 344,759 / 345,434); High day 357,744 / 333; Low 207,913 / 187. All inside the budgets (High night target <= 420k). One extra High night run crashed (segfault after a car_wheel_batch.gd MultiMesh interpolation warning, no Taksim frame in the trace) and was replaced.
+- Sheets: evidence/district_quality_20261207/before_after/taksim_street/sheet_{night,day}.jpg, frames + sidecars in frames/, the 3 High night sidecars in high_night_runs/.
+
 ## Session 2026-12-08 (night): Taksim wet setts, centre-rail tram, cast-iron bollards (branch claude/district-taksim-7963cb)
 - Base: day/premium-push c76722f8. Lead task (owner-approved 5-part fix, Taksim part): cobble street, tram on centre rails, bollards instead of the kerb wall.
 - game/world/istanbul_taksim/taksim_street.gd (new, Street node): road M_Asphalt swapped for one M_Cobble ShaderMaterial on wet_asphalt (cobblestone_floor_08, Poly Haven CC0, already in the manifest; no download), lane markings sunk 0.3 m under the setts, kerb wall meshes layers = 0 (colliders kept). 2038 cast-iron bollards (2 m apart, |lat| 5.8 m) with a sagging chain, MultiMesh chunks of 20 m, no shadows, out of the wet-road mirror, High range 40 m.

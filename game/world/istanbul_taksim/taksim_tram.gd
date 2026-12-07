@@ -11,7 +11,7 @@ extends Node3D
 const OBSTACLE: Script = preload("res://world/istanbul_taksim/taksim_obstacle.gd")
 const LOD0: String = "res://assets/world/istanbul_taksim/tram/taksim_tram_lod0.glb"
 const LOD1: String = "res://assets/world/istanbul_taksim/tram/taksim_tram_lod1.glb"
-const TRAM_S: float = 470.0  ## track offset of the car centre (between the 20 m road-surface ray samples of test_istanbul_taksim)
+const TRAM_S: float = 650.0  ## track offset of the car centre (between the 20 m road-surface ray samples of test_istanbul_taksim); past the lap-1 pack (s 470 made the field brake at ~10 s)
 const TRAM_LAT: float = 0.0  ## centre rails
 const OBSTACLE_POINTS: Array = [-6.0, -3.0, 0.0, 3.0, 6.0]  ## m along the car: AIDriver senses points, the car is 13 m long
 const SIDEWALK_LIFT_M: float = 0.0  ## the rails lie in the road
