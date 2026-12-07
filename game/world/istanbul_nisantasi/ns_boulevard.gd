@@ -8,6 +8,7 @@ extends Node3D
 ##    Yildirim) under a cream market umbrella (turned here, no asset);
 ##  - people: the Taksim crowd impostor cards, walking and standing along both pavements and around the terraces;
 ##  - black kerb bollards with a warm ring light (turned here) along both kerbs;
+##  - burgundy district banners (make_banner.py) on the promenade lamps, and pale stone slabs on the pavement;
 ##  - at night, the strait bridge (Istanbul kit prop_skyline_bridge.glb, its lamps boosted) over the far end of the two
 ##    long straights, Tesvikiye and Abdi Ipekci.
 ## Everything stays clear of the parked cars (the builder parks them on these pavements), the facades and the props.
@@ -49,6 +50,14 @@ const BOLLARD_STEP_M: float = 2.4
 const BOLLARD_KERB_M: float = 0.35
 const BOLLARD_RANGE_M: Array[float] = [110.0, 60.0]
 
+const BANNER_TEX: String = "res://assets/world/istanbul_nisantasi/banners/ns_banner.png"  ## make_banner.py
+const BANNER_SIZE: Vector2 = Vector2(0.62, 1.7)
+const BANNER_H_M: float = 3.55   ## centre height on the 4.9 m promenade lamp
+const BANNER_OUT_M: float = 0.42  ## from the pole toward the road
+const BANNER_RANGE_M: float = 160.0
+## Pavement: the concept's pale stone slabs in place of the grey setts (the shared paving shader, this track's copy)
+const PAVING_COLOUR: Color = Color(0.66, 0.63, 0.58)
+const PAVING_SLAB_M: float = 0.8
 const KIT: String = "res://assets/world/kits/istanbul/"
 const VISTA_S: Array[float] = [100.0, 560.0]  ## start of the Tesvikiye and Abdi Ipekci straights
 ## [model, metres past the straight's end, sideways, height, scale]; the cards face back up the straight. The streets end
@@ -65,6 +74,8 @@ var bollards: Array[Transform3D] = []
 var people: Array = []  ## [Transform3D, Color custom] per person
 var bulbs: int = 0
 var vistas: Array[Node3D] = []
+var banners: Array[Transform3D] = []
+var paved: int = 0  ## pavement surfaces given the slab look
 var _cars: Array[Vector2] = []
 var _taken: Array[Vector3] = []  ## trunks and tables: people keep off them
 var _k: float = 0.0
@@ -91,8 +102,10 @@ func _physics_process(_delta: float) -> void:
 	_bollards(track)
 	_people(track)
 	_vistas(track, tod)
+	_banners(track)
+	_pave(track)
 	_build()
-	print("[NisantasiBoulevard] trees %d, bulbs %d, cafe sets %d, people %d, bollards %d, vistas %d" % [trees.size(), bulbs, cafes.size(), people.size(), bollards.size(), vistas.size()])
+	print("[NisantasiBoulevard] trees %d, bulbs %d, cafe sets %d, people %d, bollards %d, vistas %d, banners %d, paved %d" % [trees.size(), bulbs, cafes.size(), people.size(), bollards.size(), vistas.size(), banners.size(), paved])
 
 
 func _read_cars(track: Track) -> void:
@@ -277,6 +290,52 @@ func _vistas(track: Track, tod: String) -> void:
 				vistas.append(root)
 
 
+## A burgundy district banner on every promenade lamp, hung on the road side of the pole, its face toward the cars
+## that come up the street.
+func _banners(track: Track) -> void:
+	var lay: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(track.get("layout_path"))))
+	if not lay is Dictionary:
+		return
+	for v: Variant in (lay as Dictionary)["instances"]:
+		var d: Dictionary = v
+		if String(d.get("category", "")) != "lamp":
+			continue
+		var lamp := Vector3(d["position"][0], d["position"][1], d["position"][2])
+		var s: float = track.get_progress(lamp)
+		var road: Vector3 = track.get_point_at(s) - lamp
+		road.y = 0.0
+		if road.length() < 0.5:
+			continue
+		var t: Vector3 = track.get_tangent_at(s)
+		t.y = 0.0
+		t = t.normalized()
+		var at: Vector3 = lamp + road.normalized() * BANNER_OUT_M + Vector3.UP * BANNER_H_M
+		# QuadMesh faces +Z: turn it to face against the race direction
+		banners.append(Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)), at))
+
+
+## The pavement surfaces of the road mesh (M_Paving) get this track's copy of the shared paving material: pale warm
+## stone, larger slabs. The copy keeps the time-of-day metadata, so the hour still scales it.
+func _pave(track: Track) -> void:
+	var copy: ShaderMaterial = null
+	for n: Node in track.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		if mi.mesh == null:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(i)
+			if m == null or m.resource_name != "M_Paving" or not m is ShaderMaterial:
+				continue
+			if copy == null:
+				copy = (m as ShaderMaterial).duplicate() as ShaderMaterial
+				copy.set_shader_parameter("base_colour", PAVING_COLOUR)
+				copy.set_shader_parameter("stone_m", PAVING_SLAB_M)
+				if copy.has_meta(&"tod_base_colour"):
+					copy.set_meta(&"tod_base_colour", {"v": PAVING_COLOUR})
+			mi.set_surface_override_material(i, copy)
+			paved += 1
+
+
 func _boost_glow(mi: MeshInstance3D, k: float) -> void:
 	for i: int in mi.mesh.get_surface_count():
 		var m: ShaderMaterial = mi.get_active_material(i) as ShaderMaterial
@@ -299,6 +358,7 @@ func _build() -> void:
 	_emit("cafe", StreetDetail._mesh_of(CAFE), cafes, inv, CAFE_RANGE_M[li])
 	_emit("umbrella", _umbrella_mesh(), umbrellas, inv, CAFE_RANGE_M[li])
 	_emit("bollard", _bollard_mesh(), bollards, inv, BOLLARD_RANGE_M[li])
+	_emit("banner", _banner_mesh(), banners, inv, BANNER_RANGE_M)
 	_emit_people(inv, PEOPLE_RANGE_M[li])
 	if _k <= 0.0 or trees.is_empty():
 		return
@@ -427,6 +487,22 @@ func _umbrella_mesh() -> Mesh:
 	_lathe(mesh, [Vector2(0.03, 0.0), Vector2(0.03, 2.62), Vector2(0.0, 2.66)], 8, true)
 	mesh.surface_set_material(1, _dark(0.35, 0.8))
 	return mesh
+
+
+## District banner: one cloth quad, both faces, lit a little by its lamp at night.
+func _banner_mesh() -> Mesh:
+	var q := QuadMesh.new()
+	q.size = BANNER_SIZE
+	var m := StandardMaterial3D.new()
+	var tex: Texture2D = load(BANNER_TEX) as Texture2D
+	m.albedo_texture = tex
+	m.roughness = 0.85
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.emission_enabled = _k > 0.0
+	m.emission_texture = tex
+	m.emission_energy_multiplier = 0.35 * _k
+	q.material = m
+	return q
 
 
 ## Kerb bollard: a 0.95 m black steel post with a domed cap and a warm ring light under the cap.
