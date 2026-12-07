@@ -31938,6 +31938,23 @@
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "\"Woman in Puffer Jacket\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: seated cafe figure puffer LOD1 (posed sitting, decimated, one material, albedo x baked AO in COLOR_0)."
+    },
+    {
+      "id": "prop_yd_cafe_set_lod",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/props/cafe_set_yd.glb",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "license": "CC0-1.0",
+      "author": "James Ray Cock",
+      "tris": 1100,
+      "texture_sizes": {},
+      "material_count": 1,
+      "bytes": 858272,
+      "sha256": "59dab05c62ee3047c48468c3092d6a1b7e9544a4ebfe28272ad24eb40eebd414",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Poly Haven outdoor_table_chair_set_01 (CC0), the shared cafe_set.glb decimated to 1.1k triangles for the Yildirim terraces (assets_src/world/tracks/istanbul_yildirim/decimate_cafe.py)."
     }
   ]
 }
