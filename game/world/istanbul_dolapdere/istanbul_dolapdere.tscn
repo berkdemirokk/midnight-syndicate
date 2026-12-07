@@ -47,7 +47,7 @@ impostor_walls = true
 lod1_rails = true
 material_looks = {
 "M_CeilingStrip": {
-"energy_mul": 1.8
+"energy_mul": 3.2
 },
 "M_Dd_ClothWhite": {
 "albedo_mul": Color(0.42, 0.42, 0.42, 1)
@@ -104,10 +104,17 @@ material_looks = {
 "albedo_mul": Color(0.75, 0.73, 0.7, 1)
 },
 "M_ImpostorAtlas": {
-"glow_energy_mul": 0.7
+"glow_energy_mul": 0.7,
+"lit_fraction": 0.3,
+"glow_tint": Vector3(1, 0.6, 0.3),
+"glow_tint_cool": Vector3(1, 0.68, 0.4)
 },
 "M_Lamp_Warm": {
-"energy_mul": 0.8
+"energy_mul": 0.8,
+"base_color": Color(1, 0.52, 0.16, 1)
+},
+"M_Lamp_Sodium": {
+"base_color": Color(1, 0.5, 0.14, 1)
 },
 "M_Metal_Rusty": {
 "albedo_mul": Color(1.2, 1.15, 1.1, 1)
@@ -152,8 +159,10 @@ material_looks = {
 },
 "M_WindowAtlas": {
 "albedo_scale_mul": 0.4,
-"glow_energy_mul": 0.8,
-"lit_fraction": 0.36
+"glow_energy_mul": 0.9,
+"lit_fraction": 0.3,
+"glow_tint": Vector3(1, 0.6, 0.3),
+"glow_tint_cool": Vector3(1, 0.68, 0.4)
 }
 }
 
