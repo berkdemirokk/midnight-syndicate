@@ -19,8 +19,13 @@ uniform float wash_strength = 2.2;
 uniform vec3 wash_colour = vec3(1.0, 0.62, 0.32);
 uniform float emission_energy = 0.0;   // emission_tex x this (windows, boutique cards, impostor night map)
 uniform float emission_day = 0.0;      // floor of the emission when night is 0 (lit interiors by day)
+uniform float near_discard_m = 0.0;    // impostor only: nothing drawn nearer than this (far LOD picks are throttled; a
+                                       // teleported camera would otherwise see a flat lit box at arm's length)
 
 void fragment() {
+	if (near_discard_m > 0.0 && length(VERTEX) < near_discard_m) {
+		discard;
+	}
 	vec3 base = texture(albedo_tex, UV).rgb * albedo_mul;
 	if (use_vertex_colour) {
 		base *= COLOR.rgb;
