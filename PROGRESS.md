@@ -1,5 +1,24 @@
 # Progress
 
+## Session 2026-12-07 (later): Nisantasi district pass (branch claude/district-nisantasi-04179e, not pushed)
+- `84d98058` Nisantasi-only LOD1 relief variants `bld_ns_<v>r` (a1-a4, b1, b2, s1; Galata keeps the shared `bld_ns_*`):
+  street faces get jambs, lintels, sills and head soffits on LOD1, which Low sees from 35 m (LOD1 <= 30% of LOD0,
+  0.08-0.29). Built by `assets_src/world/istanbul_nisantasi/build_ns_relief.py`, shipped by `ship_ns_relief.py`
+  (layout remap of 316 blocks, catalog + manifest records). New capture scenario `nisantasi_gate` (7 cameras, day/night).
+- `8e121a6b` `shop_light.gd`: warm light pools on the pavement and a facade wash above each shopfront at night
+  (two MultiMeshes, glow_pool shader, off by day). Impostor .import files now VRAM-compressed (tk_a1 settings).
+- `f004e254` LOD1 shop rooms read as lit stocked rooms (warm dim walls, brighter interior card) instead of flat
+  peach glass. Before (4eb46091) / after frames at the same cameras: `evidence/screens/nisantasi_before|after/`, Low and High.
+- Render (sidecar): RTX 5060 Ti desktop, mobile renderer, lighting_valid true; Low scale 0.67 MSAA 0, High scale 1.0 MSAA 2.
+  Low draw calls after: 80-220 (before 79-218, budget 250); primitives +5-7k. Desktop numbers, not iPhone.
+- Tests: test_memory_diet, test_mobile_readiness, test_istanbul_nisantasi, test_district_nisantasi,
+  test_istanbul_kit_families, test_galata_identity, test_world_materials pass; asset_factory validate 0 failing.
+- Golden compare (galata tod_tracks, the only district sharing bld_ns): 3 RANGE_BROKEN (car/road/city luma). Side-by-side
+  shows the cause is drift since the 2026-12-02 golden (different car spot in the race, new HUD, brighter street
+  light), not this branch: Galata still loads the shared bld_ns_*, the catalog only gained the *r entries.
+  Report in evidence/tmp/golden_compare_nisantasi/ (untracked).
+- Open: no Nisantasi golden frame in the manifest yet; day shop rooms read a little dark; far blocks are still impostors.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
