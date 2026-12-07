@@ -60,9 +60,9 @@ const FERRY_SPEED: float = 5.5  ## m/s
 const SEED: int = 4417
 const STREAK_DASHES: int = 12  ## ripple dashes per water streak
 const SHORE_STREAKS: int = 14  ## water streaks under the far-shore lights
-const STREAK_SHORE_GAP_M: float = 12.0  ## a streak ends this far before the racing line; below the quay and road (STREAK_Y) the ground hides the rest. At 0.3 m up it summed into a gold sheet on the road
+const STREAK_CAMERA_GAP_M: float = 40.0  ## a streak ends this far before the camera; below the quay and road (STREAK_Y) the ground hides the rest. At 0.3 m up it summed into a gold sheet on the road
+const STREAK_MAX_M: float = 1500.0  ## longest water streak
 const STREAK_Y: float = -0.7  ## above the Bogaz water plane (water_00 at -1.2) and its swell, below the quay and the road (0), which hide the near end
-const STREAK_VIEW_S_M: float = 150.0  ## racing-line offset the water streaks point at: the start straight
 const FERRY_KIT: String = "res://assets/world/kits/bosphorus/ferry_lod0.glb"
 
 ## Light level: 1 at night, 0.6 at sunset, 0 by day. Lights, emission and reflections follow it.
@@ -70,6 +70,9 @@ var with_bridge: bool = true  ## false on a track whose water side has no bridge
 var _k: float = 0.0
 var _lit: bool = false
 var _ferry: Node3D = null
+var _streaks: MultiMeshInstance3D = null
+var _dashes: Array = []  ## [light position, t0, t1, width m, colour] per ripple dash
+var _aim_from: Vector3 = Vector3(INF, INF, INF)
 var _phase: float = 0.5  ## starts mid-run, so the ferry is on screen early in a capture
 static var _glow: ImageTexture = null
 
@@ -80,6 +83,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		remove_child(c)
 		c.queue_free()
 	_ferry = null
+	_streaks = null
 	_k = 1.0 if time_of_day_id == "night" else (0.6 if time_of_day_id == "sunset" else 0.0)
 	_lit = _k > 0.0
 	if track != null:
@@ -96,6 +100,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_aim_streaks()
 	if _ferry == null:
 		return
 	_phase = fposmod(_phase + delta * FERRY_SPEED / FERRY_RUN, 2.0)  # one out-and-back run is 2.0
@@ -430,12 +435,9 @@ func _build_ferry() -> void:
 
 ## Light streaks on the water (owner reference 2026-12-07: long coloured streaks, red from the towers and the cables,
 ## gold from the mosque, white from the deck lamps). A reflection on rippled water runs from the light toward the viewer,
-## so every streak points at the start straight (STREAK_VIEW_S_M, where the coast road looks at the bridge) and breaks
-## into dashes like ripples. Aimed at the nearest road point they ran behind the quay houses and the mosque.
-## (The old streaks lay along the bridge, across the view, and read as flat bars.)
-func _build_reflections(track: Track) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+## so _aim_streaks turns every streak toward the camera, broken into dashes like ripples. Aimed at one fixed
+## road point (s 150) they pointed away from the golden camera at s 542 and never showed there.
+func _build_reflections(_track: Track) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED + 7
 	var red: Color = Color(1.0, 0.12, 0.08) * _k * 1.6
@@ -451,44 +453,71 @@ func _build_reflections(track: Track) -> void:
 	for i: int in SHORE_STREAKS:
 		var z: float = CENTRE.z + lerpf(-PHOTO_SPAN * 0.45, PHOTO_SPAN * 0.45, (float(i) + rng.randf_range(0.2, 0.8)) / float(SHORE_STREAKS))
 		sources.append([Vector3(SHORE_X + 10.0, 0.0, z), gold if rng.randf() < 0.65 else white, rng.randf_range(5.0, 9.0)])
+	# One soft quad per ripple dash, lying flat on the water; _aim_streaks turns every streak toward the camera.
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var q := QuadMesh.new()
+	q.orientation = PlaneMesh.FACE_Y
+	mm.mesh = q
+	_dashes.clear()
 	for src: Array in sources:
-		var at: Vector3 = src[0]
-		var to: Vector3 = at
-		if track != null:
-			to = track.get_point_at(minf(STREAK_VIEW_S_M, track.length))
-		var d: Vector3 = Vector3(to.x - at.x, 0.0, to.z - at.z)
-		var dist: float = d.length()
-		if dist < STREAK_SHORE_GAP_M + 40.0:
-			continue
-		_streak(st, at, d / dist, minf(dist - STREAK_SHORE_GAP_M, 650.0), src[2], src[1], rng)  # stops short of the quay: on the road it summed into a gold sheet
+		var col: Color = src[1]
+		for i: int in STREAK_DASHES:
+			var t0: float = float(i) / float(STREAK_DASHES)
+			var t1: float = (float(i) + 0.75) / float(STREAK_DASHES)  # a quarter gap between dashes
+			# full strength from just off the light to the near water, where the streak is largest on screen; the
+			# old fade to zero toward the viewer left only specks at the far shore (mmtest 2026-12-07)
+			var env: float = smoothstep(0.0, 0.15, t0 + 0.04) * lerpf(1.0, 0.6, t0)
+			var w: float = float(src[2]) * 0.3 * rng.randf_range(0.6, 1.2) * lerpf(1.0, 2.5, t0)  # wider toward the viewer; at full width the far dashes merged into horizontal sheets (mmtest2)
+			_dashes.append([(src[0] as Vector3) + Vector3(0.0, STREAK_Y, 0.0), t0, t1, w, Color(col.r * 2.5, col.g * 2.5, col.b * 2.5, env * rng.randf_range(0.45, 1.0))])
+	mm.instance_count = _dashes.size()
+	for i: int in _dashes.size():
+		mm.set_instance_color(i, _dashes[i][4])
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _glow_texture()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_fog = true  # fog turned the far streaks into its own dark blue
 	mat.render_priority = 1  # after the transparent water, which otherwise draws over the streaks
-	add_child(_mesh_node("WaterReflections", st.commit(), mat))
+	_streaks = MultiMeshInstance3D.new()
+	_streaks.name = "WaterReflections"
+	_streaks.multimesh = mm
+	_streaks.material_override = mat
+	_streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_streaks.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # re-aimed in _process
+	_streaks.custom_aabb = AABB(Vector3(-4000.0, -10.0, -4000.0), Vector3(8000.0, 20.0, 8000.0))
+	add_child(_streaks)
+	_aim_from = Vector3(INF, INF, INF)
 
 
-## One streak from `c` along `dir`: STREAK_DASHES quads of random strength and width with small gaps, brightest a
-## quarter of the way out and fading at both ends.
-static func _streak(st: SurfaceTool, c: Vector3, dir: Vector3, length: float, width: float, col: Color, rng: RandomNumberGenerator) -> void:
-	var side: Vector3 = Vector3(-dir.z, 0.0, dir.x)
-	var y: Vector3 = Vector3(0.0, STREAK_Y, 0.0)
-	for i: int in STREAK_DASHES:
-		var t0: float = float(i) / float(STREAK_DASHES)
-		var t1: float = (float(i) + 0.75) / float(STREAK_DASHES)  # a quarter gap between dashes
-		var env: float = smoothstep(0.0, 0.25, t0) * (1.0 - smoothstep(0.25, 1.0, t0))
-		var a: float = env * rng.randf_range(0.45, 1.0)
-		var w: float = width * rng.randf_range(0.6, 1.2) * lerpf(0.7, 1.3, t0)  # wider toward the viewer
-		var p0: Vector3 = c + dir * (t0 * length) + y
-		var p1: Vector3 = c + dir * (t1 * length) + y
-		var k: Color = Color(col.r, col.g, col.b, a)
-		var k0: Color = Color(col.r, col.g, col.b, 0.0)
-		# soft edges: a bright core strip with transparent sides
-		_quad_c(st, [p0 - side * w, p0, p1, p1 - side * w], [k0, k, k, k0])
-		_quad_c(st, [p0, p0 + side * w, p1 + side * w, p1], [k, k0, k0, k])
+## A reflection on rippled water runs from the light toward the viewer: every streak points at the camera and stops
+## STREAK_CAMERA_GAP_M short of it (under the quay and the road, which hide that end). Re-aimed after 4 m of travel.
+func _aim_streaks() -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or _streaks == null:
+		return
+	var eye: Vector3 = cam.global_position
+	if eye.distance_squared_to(_aim_from) < 16.0:
+		return
+	_aim_from = eye
+	var mm: MultiMesh = _streaks.multimesh
+	for i: int in _dashes.size():
+		var d: Array = _dashes[i]
+		var at: Vector3 = d[0]
+		var to: Vector2 = Vector2(eye.x - at.x, eye.z - at.z)
+		var dist: float = maxf(to.length(), 0.001)
+		var dir := Vector3(to.x / dist, 0.0, to.y / dist)
+		var length: float = clampf(dist - STREAK_CAMERA_GAP_M, 0.0, STREAK_MAX_M)
+		var t0: float = d[1]
+		var t1: float = d[2]
+		var centre: Vector3 = at + dir * (0.5 * (t0 + t1) * length)
+		var side := Vector3(-dir.z, 0.0, dir.x)
+		# quad: x across the streak (its width), z along it (the dash length), y up
+		mm.set_instance_transform(i, Transform3D(Basis(side * (float(d[3]) * 2.0), Vector3.UP, dir * maxf((t1 - t0) * length, 0.01)), centre))
 
 
 # --- helpers ---------------------------------------------------------------------------------------
