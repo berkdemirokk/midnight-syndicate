@@ -7,6 +7,10 @@
 - Capture (desktop RTX 5060 Ti, lighting_valid true, phone profile NOT RUN): night and sunset, High and Low, main frame + 3 spots.
   - Peaks: High 315,678 prims / 331 draws; Low 169,363 / 206. Both inside the plan budgets (High <= 450k / 500, Low <= 230k / 250).
   - Sheet: evidence/district_dolapdere/houses/houses_vs_concept.jpg. Matrix rows: capture_matrix/dolapdere.csv.
+- After merging day/premium-push (f8b3243e, includes PR #18 f949240d): ship_dd_houses.py now keeps the kit catalog's own format. validate: 1590 records, 0 failing; the 6 Dolapdere test files pass.
+  - Recapture: evidence/district_dolapdere/houses_merged/ (sheet houses_vs_concept_merged.jpg, before = evidence/day/districts/before/).
+  - Peaks: High 336,071 prims / 332 draws; Low 162,804 / 206.
+  - The race-start main frame barely changes, because the first houses stand at s=709. The houses show in the spot frames (s=1630/1880/2230).
 - Review: the houses clearly change the street. Still far from the concept: no lit open workshops, and the laundry reads flat and bright at night. The UV trim sheet still needs a MaterialLibrary hookup.
 
 ## Session 2026-12-07 (device-perf, plan Track F1-F3), branch claude/device-perf-92f7ad, not pushed
