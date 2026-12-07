@@ -31,6 +31,12 @@ const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider bo
 const CAFE_CLEAR_M: float = 0.45
 const CAFE_RANGE_M: Array[float] = [50.0, 40.0]  ## High/Medium, Low; High was 70: a cafe set is 3k triangles (High day budget)
 const BOLLARD_STEP_M: float = 1.8
+## Seated cafe guests (High only): the vinish casual-people figures posed sitting (prepare_seated.py), origin under the
+## hips, facing -Z. The cafe set has a chair at local z +-SEAT_Z_M facing the table.
+const SEATED: PackedStringArray = ["flannel", "hoodie", "denim_jacket", "puffer"]
+const SEATED_DIR: String = "res://assets/world/yildirim/crowd/crowd_%s_seated_lod0.glb"
+const SEAT_Z_M: float = 0.62
+const SEAT_FILL: float = 0.6  ## share of chairs with a guest
 const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
 const TREE_SCALE: float = 0.6  ## photo plane tree, 6.9 m tall: one by every second terrace where its crown clears the road
@@ -78,6 +84,7 @@ const LOW_LAMP_SCALE: float = 0.55
 var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
 var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
 var lamps_dimmed: int = 0
+var seated: int = 0  ## cafe guests placed (High only)
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -572,6 +579,8 @@ func _build() -> void:
 		_dim_lamps()
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
 	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
+	if Settings.get_preset_id() == "high":
+		_seated(inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
 	for i: int in _spills.size():  # the lit kahvehane interior spilling onto its terrace
 		_light("terrace_spill_%d" % i, _spills[i], 3.0, 9.0, inv)
@@ -585,6 +594,33 @@ func _build() -> void:
 			continue
 		_light("tree_uplight_%d" % lights, trees[i].origin + Vector3.UP * 0.6, 2.2, 7.5, inv)
 		lights += 1
+
+
+func _seated(inv: Transform3D, end_m: float) -> void:
+	var by_fig: Array = []
+	for i: int in SEATED.size():
+		by_fig.append([] as Array[Transform3D])
+	for c: Transform3D in cafes:
+		for side: float in [1.0, -1.0]:
+			if _rng.randf() > SEAT_FILL:
+				continue
+			# Turned toward the table centre explicitly (the figure faces -Z): the set's own basis left guests facing away.
+			var seat: Vector3 = c * Vector3(0.0, 0.0, SEAT_Z_M * side)
+			var to_table: Vector3 = c.origin - seat
+			to_table.y = 0.0
+			var b: Basis = Basis.looking_at(to_table.normalized(), Vector3.UP)
+			(by_fig[_rng.randi() % SEATED.size()] as Array[Transform3D]).append(Transform3D(b, Vector3(seat.x, c.origin.y, seat.z)))
+	var night: bool = String(get_parent().get("time_of_day")) != "day"
+	var mat := ShaderMaterial.new()  # same look as the standing street-life figures
+	mat.shader = load("res://shaders/crowd_figure.gdshader") as Shader
+	mat.set_shader_parameter("tone", Vector3(0.9, 0.88, 0.85) if night else Vector3.ONE)
+	mat.set_shader_parameter("fill", 0.06 if night else 0.0)
+	for i: int in SEATED.size():
+		var xfs: Array[Transform3D] = by_fig[i]
+		if xfs.is_empty() or not ResourceLoader.exists(SEATED_DIR % SEATED[i]):
+			continue
+		seated += xfs.size()
+		_emit("seated_" + SEATED[i], StreetProps._mesh_of(SEATED_DIR % SEATED[i]), xfs, inv, end_m, [], mat)  # no shadow pass: High day budget
 
 
 ## Low night: the street lamp spots 3-5 m from the shop fronts burnt the cream fronts, awnings and piers to flat
