@@ -1,5 +1,26 @@
 # Progress
 
+## Session 2026-12-07 (later): Dolapdere district pass (branch claude/district-dolapdere-75ea05)
+- `f16cddfe` Low preset (LOD1, 35-110 m) of the nine bld_dd_* blocks: real reveals (windows 15 cm, doors 22, shops 32)
+  with jambs, heads, sills, lintels; shutters 14 cm in with rails, bottom bar and ribs (were 2 cm). LOD0 identical,
+  every lod1_ok true. Dolapdere material_looks: soot-darkened, desaturated brick (incl. M_Plaster_Apt_Faded), grime and
+  run-off streaks up on brick, concrete and plaster.
+- `ca29df07` Same LOD1 relief in the shared build_apt (bld_apt_*; city lead approved, single writer); Dolapdere overcast
+  day in time_of_day TRACK_HOURS (city lead approved); night fill 1.5 -> 2.2, moon 0.3 -> 0.5. test_dolapdere_kit's
+  bld_apt_a1 LOD1 pin 984 -> 1420 (intended; LOD0 and width still pinned).
+- Evidence: evidence/district_dolapdere/before_after (before 4eb46091 vs after3, same cameras: race shot at 10 s, facade,
+  three spots; High and Low, day and night), evidence/district_quality_20261207/kit_lod1 (Yildirim, Nisantasi day
+  before/after), capture_matrix/dolapdere.csv. RTX 5060 Ti desktop profile; every sidecar lighting_valid true.
+  Low day 10 s: 178,720 -> 176,298 prims, 174 -> 171 draws; Low night 163,960 -> 166,998 / 167 -> 167 (cap 230k/230).
+  High day 310,832 -> 255,517 / 243 -> 237. Golden tripwire against the before frames (no Dolapdere project golden):
+  10 of 16 range broken, mostly sky (blue -> overcast, intended); pictures reviewed.
+- Owner reference (2026-12-07), checked on the after3 frames: overcast daylight yes; roll-down shutters yes (LOD0 close,
+  now with depth on Low LOD1); narrow street and rough cracked asphalt yes (unchanged); workshops partly (first row is
+  248 of 323 Dolapdere blocks, but the yellow stone/apartman blocks still dominate the race shot); weathered walls
+  partly (darker brick and streaks, flaking patches only on g3/peel blocks).
+- NOT RUN: phone-profile Low, lap-wide benchmark, sunset, iPhone. The 14 package GLBs (1.5k tris) were not shipped:
+  weaker than the bld_* LOD0; only the method (window/shutter depth) was reused.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
