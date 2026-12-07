@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.993,
+  "luma_min": 0.0,
+  "name": "nisantasi_sunset_tesvikiye_facade",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 256,
+    "draw_calls_min": 256,
+    "driver": "vulkan",
+    "fps": 280.048,
+    "frame_ms_avg": 3.571,
+    "frame_ms_p95": 4.824,
+    "frame_ms_p99": 6.992,
+    "frames": 60,
+    "objects": 256,
+    "os": "Windows",
+    "primitives": 213386,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 690.744,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/district-nisantasi-04179e/evidence/screens/nisantasi_gate/nisantasi_sunset_tesvikiye_facade.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "nisantasi_gate"
+}

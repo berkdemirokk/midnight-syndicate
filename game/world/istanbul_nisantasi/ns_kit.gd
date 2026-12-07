@@ -1,0 +1,240 @@
+extends Node3D
+## Nisantasi Belle Epoque blocks (assets_src/world/istanbul_nisantasi/belle_epoque, kit.json): after the CityBuilder has
+## built the track, every old bld_ns_<v> block it placed (first row and the second-row impostor batches) is swapped for
+## the kit block of the same footprint. The builder's colliders, occluders and corridor clearance stay as they are;
+## only the meshes change. First row: LOD0 / LOD1 by visibility range (the builder's own LOD distances), beyond LOD1 the
+## builder's far batches draw the impostor box. Second row: one MultiMesh of impostor boxes per variant. Materials are
+## this district's ns_facade shader, by surface name, so the shared material library is untouched. s1r (showroom) and l1 (Beyaz Konak) are kept.
+
+const KIT_DIR: String = "res://assets/world/istanbul_nisantasi/kit/"
+const TEX: String = KIT_DIR + "textures/"
+const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshader")
+
+var replaced_first: int = 0   ## for the capture log and tests
+var replaced_second: int = 0
+var replaced_far: int = 0     ## far LOD batches of the builder that now draw the impostor box
+var _mats: Dictionary = {}    ## surface name (+ variant for impostors) -> ShaderMaterial / StandardMaterial3D
+var _night: float = 1.0
+
+
+func _ready() -> void:
+	var track: Node = get_parent()
+	if not track.is_node_ready():
+		await track.ready
+	var kit: Variant = JSON.parse_string(FileAccess.get_file_as_string(KIT_DIR + "kit.json"))
+	if not kit is Dictionary:
+		push_warning("NisantasiKit: no kit.json")
+		return
+	var variants: Dictionary = (kit as Dictionary)["variants"]
+	var tod: String = String(track.get("time_of_day"))
+	_night = 1.0 if tod == "night" else (0.4 if tod == "sunset" else 0.0)
+	var low: bool = Settings.get_preset_id() == "low"
+	var e0: float = float(track.get("lod0_end_m"))
+	var e1: float = float(track.get("lod1_end_m"))
+	var meshes: Dictionary = {}  # asset -> {lod0, lod1, imp}
+	for asset: String in variants.keys():
+		var k: String = String((variants[asset] as Dictionary)["kit"])
+		meshes[asset] = {"lod0": _mesh(k + "_lod0", k), "lod1": _mesh(k + "_lod1", k), "imp": _mesh(k + "_imp", k)}
+	var first: Node = track.find_child("FirstRow", true, false)
+	var second: Node = track.find_child("SecondRow", true, false)
+	var far: Node = track.find_child("LOD2_Batches", true, false)
+	if first != null:
+		for b: Node in first.get_children():
+			var asset: String = _asset_of(String(b.name), variants)
+			if asset == "" or not b is Node3D:
+				continue
+			for c: Node in b.find_children("*", "MeshInstance3D", true, false):
+				(c as MeshInstance3D).visible = false   # the occluder and the builder's collider entry stay
+			var xf: Transform3D = (b as Node3D).global_transform
+			var m: Dictionary = meshes[asset]
+			_inst("%s_LOD0" % b.name, m["lod0"], xf, 0.0, e0, true)
+			_inst("%s_LOD1" % b.name, m["lod1"], xf, e0, e1, not low)
+			replaced_first += 1
+	# Beyond LOD1 the builder's own far batches take over (one MultiMesh per asset and chunk, instances picked per
+	# building by distance): their mesh becomes the impostor box, so the far row stays a handful of draws.
+	if far != null:
+		for mm: Node in far.get_children():
+			var asset: String = _asset_of(String(mm.name), variants)
+			if asset == "" or not mm is MultiMeshInstance3D:
+				continue
+			var mmi: MultiMeshInstance3D = mm
+			var lod2: Dictionary = track.call("_find_mesh", track.call("_prototype", track.call("_bld_path", asset), asset), "LOD2")
+			var rel: Transform3D = lod2.get("xf", Transform3D.IDENTITY)
+			mmi.multimesh.mesh = _moved((meshes[asset] as Dictionary)["imp"], rel.affine_inverse())
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			replaced_far += 1
+	if second != null:
+		var xfs: Dictionary = {}  # asset -> Array[Transform3D]
+		for mm: Node in second.get_children():
+			var asset: String = _asset_of(String(mm.name), variants)
+			if asset == "" or not mm is MultiMeshInstance3D:
+				continue
+			var mmi: MultiMeshInstance3D = mm
+			mmi.visible = false
+			if not xfs.has(asset):
+				xfs[asset] = []
+			for i: int in mmi.multimesh.instance_count:
+				(xfs[asset] as Array).append(mmi.global_transform * mmi.multimesh.get_instance_transform(i))
+		for asset: String in xfs.keys():
+			var arr: Array = xfs[asset]
+			var mmesh := MultiMesh.new()
+			mmesh.transform_format = MultiMesh.TRANSFORM_3D
+			mmesh.mesh = (meshes[asset] as Dictionary)["imp"]
+			mmesh.instance_count = arr.size()
+			for i: int in arr.size():
+				mmesh.set_instance_transform(i, arr[i])
+			var node := MultiMeshInstance3D.new()
+			node.name = "%s_SecondRow" % asset
+			node.multimesh = mmesh
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(node)
+			replaced_second += arr.size()
+	print("[NisantasiKit] first row %d, far batches %d, second row %d, preset %s, LOD0 to %.0f m, LOD1 to %.0f m" % [replaced_first, replaced_far, replaced_second, Settings.get_preset_id(), e0, e1])
+
+
+## "bld_ns_a1r_007" / "bld_ns_a1r_LOD2_03" / "bld_ns_a1r_LOD2" -> "bld_ns_a1r" when it is a kit variant.
+func _asset_of(node_name: String, variants: Dictionary) -> String:
+	for asset: String in variants.keys():
+		if node_name == asset or node_name.begins_with(asset + "_"):
+			return asset
+	return ""
+
+
+## The far batch instances carry the old LOD2 node's offset (building xf * rel); the impostor box is authored at the
+## building origin, so it is moved by rel's inverse once (identity for the current GLBs: then the mesh is shared).
+func _moved(mesh: Mesh, xf: Transform3D) -> Mesh:
+	if xf.is_equal_approx(Transform3D.IDENTITY):
+		return mesh
+	var out := ArrayMesh.new()
+	for i: int in mesh.get_surface_count():
+		var mdt := MeshDataTool.new()
+		mdt.create_from_surface(mesh as ArrayMesh, i)
+		for v: int in mdt.get_vertex_count():
+			mdt.set_vertex(v, xf * mdt.get_vertex(v))
+			mdt.set_vertex_normal(v, (xf.basis * mdt.get_vertex_normal(v)).normalized())
+		mdt.commit_to_surface(out)
+		out.surface_set_material(i, mesh.surface_get_material(i))
+	return out
+
+
+func _inst(nm: String, mesh: Mesh, xf: Transform3D, begin: float, end: float, shadow: bool) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = mesh
+	mi.visibility_range_begin = begin
+	mi.visibility_range_end = end
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_transform = xf
+
+
+## First mesh of a kit GLB, its surfaces bound to this district's materials by name.
+func _mesh(file: String, kit_id: String) -> Mesh:
+	var scene: PackedScene = load(KIT_DIR + file + ".glb")
+	var root: Node = scene.instantiate()
+	var src: Mesh = null
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		src = (n as MeshInstance3D).mesh
+		break
+	root.free()
+	var mesh: ArrayMesh = src.duplicate(true) as ArrayMesh
+	for s: int in mesh.get_surface_count():
+		var nm: String = mesh.surface_get_material(s).resource_name if mesh.surface_get_material(s) != null else ""
+		mesh.surface_set_material(s, _material(nm, kit_id))
+	return mesh
+
+
+func _tex(file: String) -> Texture2D:
+	return load(TEX + file) as Texture2D
+
+
+func _shader_mat(albedo: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.set_shader_parameter("albedo_tex", _tex(albedo))
+	m.set_shader_parameter("night", _night)
+	m.set_shader_parameter("wash_strength", 1.5)
+	return m
+
+
+func _material(nm: String, kit_id: String) -> Material:
+	var key: String = nm + ("|" + kit_id if nm == "M_NS_Impostor" else "")
+	if _mats.has(key):
+		return _mats[key]
+	var m: Material
+	match nm:
+		"M_NS_Trim":
+			var sm := _shader_mat("ns_trim_basecolor.png")
+			sm.set_shader_parameter("normal_tex", _tex("ns_trim_normal.png"))
+			sm.set_shader_parameter("orm_tex", _tex("ns_trim_orm.png"))
+			sm.set_shader_parameter("use_normal", true)
+			sm.set_shader_parameter("use_orm", true)
+			sm.set_shader_parameter("use_vertex_colour", true)
+			sm.set_shader_parameter("normal_depth", 1.6)
+			sm.set_shader_parameter("albedo_mul", _stone_mul())
+			m = sm
+		"M_NS_Wall":
+			var sm := _shader_mat("ns_wall_basecolor.png")
+			sm.set_shader_parameter("normal_tex", _tex("ns_wall_normal.png"))
+			sm.set_shader_parameter("use_normal", true)
+			sm.set_shader_parameter("use_vertex_colour", true)
+			sm.set_shader_parameter("normal_depth", 1.4)
+			sm.set_shader_parameter("albedo_mul", _stone_mul())
+			m = sm
+		"M_WindowAtlas":
+			var sm := _shader_mat("ns_window_atlas_basecolor.png")
+			sm.set_shader_parameter("emission_tex", _tex("ns_window_atlas_emission.png"))
+			sm.set_shader_parameter("emission_energy", 2.6)
+			sm.set_shader_parameter("roughness", 0.12)
+			sm.set_shader_parameter("albedo_mul", Vector3(0.55, 0.55, 0.6))
+			m = sm
+		"M_ShopInterior":
+			var sm := _shader_mat("ns_boutique_cards.png")
+			sm.set_shader_parameter("emission_tex", _tex("ns_boutique_cards.png"))
+			sm.set_shader_parameter("emission_energy", 1.9)
+			sm.set_shader_parameter("emission_day", 0.35)
+			sm.set_shader_parameter("roughness", 0.1)
+			m = sm
+		"M_NS_Impostor":
+			var sm := _shader_mat("%s_imp_basecolor.png" % kit_id)
+			sm.set_shader_parameter("normal_tex", _tex("%s_imp_normal.png" % kit_id))
+			sm.set_shader_parameter("emission_tex", _tex("%s_imp_emission.png" % kit_id))
+			sm.set_shader_parameter("use_normal", true)
+			sm.set_shader_parameter("emission_energy", 2.2)
+			m = sm
+		"M_NS_IronCard", "M_NS_Flowers":   # Beyoglu set: alpha-tested cards (scroll railing, planting)
+			var st := StandardMaterial3D.new()
+			st.albedo_texture = _tex("ns_iron_scroll.png" if nm == "M_NS_IronCard" else "ns_flowers.png")
+			st.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			st.alpha_scissor_threshold = 0.5
+			st.cull_mode = BaseMaterial3D.CULL_DISABLED
+			st.roughness = 0.5 if nm == "M_NS_IronCard" else 0.8
+			st.metallic = 0.6 if nm == "M_NS_IronCard" else 0.0
+			m = st
+		"M_NS_Roof":
+			m = _std(Color(0.16, 0.17, 0.19), 0.45, 0.7)
+		"M_NS_Awning":
+			m = _std(Color(0.16, 0.025, 0.04), 0.85, 0.0)
+		"M_SignText":
+			var st := _std(Color(0.75, 0.6, 0.38), 0.35, 1.0)
+			st.emission_enabled = _night > 0.0
+			st.emission = Color(1.0, 0.8, 0.5)
+			st.emission_energy_multiplier = 0.6 * _night
+			m = st
+		_:
+			m = _std(Color(0.02, 0.02, 0.022), 0.4, 0.5)   # M_Frame (with SignBand and Metal_Painted merged in)
+	_mats[key] = m
+	return m
+
+
+# The district's shop and lamp lights were tuned for the dark old blocks: pale stone reads blown out under them at night.
+func _stone_mul() -> Vector3:
+	return Vector3(0.62, 0.6, 0.58) if _night >= 1.0 else (Vector3(0.82, 0.8, 0.78) if _night > 0.0 else Vector3.ONE)
+
+
+func _std(c: Color, rough: float, metal: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.metallic = metal
+	return m
