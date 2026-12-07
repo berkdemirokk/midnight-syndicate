@@ -105,7 +105,7 @@ material_looks = {
 },
 "M_ImpostorAtlas": {
 "glow_energy_mul": 0.7,
-"lit_fraction": 0.2,
+"lit_fraction": 0.3,
 "glow_tint": Vector3(1, 0.6, 0.3),
 "glow_tint_cool": Vector3(1, 0.68, 0.4)
 },
@@ -160,7 +160,7 @@ material_looks = {
 "M_WindowAtlas": {
 "albedo_scale_mul": 0.4,
 "glow_energy_mul": 0.9,
-"lit_fraction": 0.2,
+"lit_fraction": 0.3,
 "glow_tint": Vector3(1, 0.6, 0.3),
 "glow_tint_cool": Vector3(1, 0.68, 0.4)
 }
