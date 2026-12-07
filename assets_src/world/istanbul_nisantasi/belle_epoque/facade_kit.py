@@ -431,4 +431,5 @@ def main():
         render(tod, length)
 
 
-main()
+if __name__ == "__main__" and "impostor_lod" not in " ".join(sys.argv):
+    main()

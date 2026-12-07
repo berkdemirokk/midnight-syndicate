@@ -1,0 +1,57 @@
+{
+ "ns_block_a": {
+  "lod0_tris": 5560,
+  "lod1_tris": 1468,
+  "lod1_ratio": 0.264,
+  "impostor_tris": 2,
+  "impostor": {
+   "px": 1024,
+   "ppm": 47.5,
+   "emission_peak": 1.97
+  }
+ },
+ "ns_block_b": {
+  "lod0_tris": 7832,
+  "lod1_tris": 1570,
+  "lod1_ratio": 0.2,
+  "impostor_tris": 2,
+  "impostor": {
+   "px": 1024,
+   "ppm": 41.1,
+   "emission_peak": 1.71
+  }
+ },
+ "ns_block_c": {
+  "lod0_tris": 7114,
+  "lod1_tris": 1756,
+  "lod1_ratio": 0.247,
+  "impostor_tris": 2,
+  "impostor": {
+   "px": 1024,
+   "ppm": 47.5,
+   "emission_peak": 1.85
+  }
+ },
+ "ns_block_d": {
+  "lod0_tris": 6070,
+  "lod1_tris": 1282,
+  "lod1_ratio": 0.211,
+  "impostor_tris": 2,
+  "impostor": {
+   "px": 1024,
+   "ppm": 47.5,
+   "emission_peak": 1.77
+  }
+ },
+ "ns_block_e": {
+  "lod0_tris": 6776,
+  "lod1_tris": 1722,
+  "lod1_ratio": 0.254,
+  "impostor_tris": 2,
+  "impostor": {
+   "px": 1024,
+   "ppm": 41.1,
+   "emission_peak": 1.43
+  }
+ }
+}

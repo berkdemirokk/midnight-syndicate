@@ -25,6 +25,16 @@ SHOP_NAMES = ["MAISON LERA", "ATELIER SEVAL", "KALEM & IPEK", "ROSE TERZI", "NOV
               "ARDEN COUTURE", "MIRA & DEFNE", "ESTEL", "SAFIR"]
 STRIP_M = 0.7     # walls are cut into horizontal strips this tall so vertex AO and the wash mask have samples
 
+# LOD level for everything built after set_lod(): 0 full, 1 distance version (cornice lines, openings, balcony slabs
+# and rails stay as geometry; consoles, keystones, aprons, balusters, modillions and lettering go; thin boxes lose sides)
+LOD = 0
+
+
+def set_lod(level):
+    global LOD, STRIP_M
+    LOD = level
+    STRIP_M = 0.7 if level == 0 else 1.8
+
 # measured depths, written into the report so the targets are checked, not assumed
 DEPTH = {"cornice": 0.42, "surround": 0.16, "hood": 0.24, "balcony": 0.9, "shop_recess": 0.7,
          "pilaster": 0.1, "string": 0.14, "oriel": 0.65, "window_reveal": 0.24}
@@ -82,6 +92,8 @@ def wall_uv(pts):
 def tbox(m, x0, x1, d0, d1, z0, z1, front="plain", vertical=False, mat="M_NS_Trim", sides=True, top=True, bottom=True):
     """Trim-mapped box proud of the wall from d0 to d1. Front face gets `front`, the rest `plain`."""
     w, h, dp = x1 - x0, z1 - z0, d1 - d0
+    if LOD >= 1 and dp < 0.2:
+        sides = top = False          # thin relief: front face only at distance
     fr = [P(x0, d1, z0), P(x1, d1, z0), P(x1, d1, z1), P(x0, d1, z1)]
     if mat != "M_NS_Trim":
         m.quad(fr, mat, [(0, 0), (1, 0), (1, 1), (0, 1)])
@@ -150,6 +162,8 @@ def hood(m, ox0, ox1, oz1, w=0.16):
     """Window cornice hood with consoles and a keystone."""
     z = oz1 + w
     tbox(m, ox0 - w - 0.12, ox1 + w + 0.12, 0, DEPTH["hood"], z + 0.04, z + 0.22, front="egg")
+    if LOD >= 1:
+        return
     for x in (ox0 - w - 0.06, ox1 + w - 0.06):
         tbox(m, x, x + 0.12, 0, DEPTH["hood"] - 0.04, z - 0.3, z + 0.04, front="flute", vertical=True)
     xc = (ox0 + ox1) / 2
@@ -161,6 +175,12 @@ def iron_rail(m, x0, x1, d, z0, height=1.0, n=None):
     t = 0.035
     tbox(m, x0, x1, d - t, d, z0 + height - t, z0 + height, mat="M_Metal_Painted")
     tbox(m, x0, x1, d - t, d, z0 + 0.08, z0 + 0.08 + t, mat="M_Metal_Painted")
+    if LOD >= 1:   # a few posts only
+        for i in range(4):
+            x = x0 + (x1 - x0) * i / 3 - 0.01
+            m.quad([P(x, d, z0 + 0.08), P(x + 0.02, d, z0 + 0.08), P(x + 0.02, d, z0 + height), P(x, d, z0 + height)],
+                   "M_Metal_Painted", [(0, 0), (1, 0), (1, 1), (0, 1)])
+        return
     n = n or max(4, int((x1 - x0) / 0.12))
     for i in range(n + 1):
         x = x0 + (x1 - x0) * i / n - 0.008
@@ -193,12 +213,13 @@ def piece_window(m, x, z, rng, w=BAY_W, h=FLOOR_H, ornate=True):
     oz0, oz1 = z + sill, z + sill + oh
     wall_with_opening(m, x, x + w, z, z + h, ox0, ox1, oz0, oz1, DEPTH["window_reveal"])
     pane(m, ox0, ox1, oz0, oz1, -DEPTH["window_reveal"], "M_WindowAtlas", rng)
-    tbox(m, (ox0 + ox1) / 2 - 0.03, (ox0 + ox1) / 2 + 0.03, -DEPTH["window_reveal"], -DEPTH["window_reveal"] + 0.05, oz0, oz1, mat="M_Frame")
+    if LOD == 0:
+        tbox(m, (ox0 + ox1) / 2 - 0.03, (ox0 + ox1) / 2 + 0.03, -DEPTH["window_reveal"], -DEPTH["window_reveal"] + 0.05, oz0, oz1, mat="M_Frame")
     surround(m, ox0, ox1, oz0, oz1)
     if ornate:
         hood(m, ox0, ox1, oz1)
-    # carved apron under the sill
-    tbox(m, ox0 + 0.05, ox1 - 0.05, 0, 0.05, oz0 - 0.55, oz0 - 0.12, front="ashlar")
+    if LOD == 0:   # carved apron under the sill
+        tbox(m, ox0 + 0.05, ox1 - 0.05, 0, 0.05, oz0 - 0.55, oz0 - 0.12, front="ashlar")
 
 
 def piece_balcony(m, x, z, rng, w=BAY_W, h=FLOOR_H, full_width=False):
@@ -207,18 +228,19 @@ def piece_balcony(m, x, z, rng, w=BAY_W, h=FLOOR_H, full_width=False):
     oz0, oz1 = z + 0.12, z + 0.12 + oh
     wall_with_opening(m, x, x + w, z, z + h, ox0, ox1, oz0, oz1, DEPTH["window_reveal"])
     pane(m, ox0, ox1, oz0, oz1, -DEPTH["window_reveal"], "M_WindowAtlas", rng)
-    tbox(m, (ox0 + ox1) / 2 - 0.03, (ox0 + ox1) / 2 + 0.03, -DEPTH["window_reveal"], -DEPTH["window_reveal"] + 0.05, oz0, oz1, mat="M_Frame")
+    if LOD == 0:
+        tbox(m, (ox0 + ox1) / 2 - 0.03, (ox0 + ox1) / 2 + 0.03, -DEPTH["window_reveal"], -DEPTH["window_reveal"] + 0.05, oz0, oz1, mat="M_Frame")
     surround(m, ox0, ox1, oz0, oz1, sill_extra=False)
     hood(m, ox0, ox1, oz1)
     bx0, bx1 = (x + 0.05, x + w - 0.05) if full_width else (ox0 - 0.45, ox1 + 0.45)
     bd = DEPTH["balcony"]
     tbox(m, bx0, bx1, 0, bd, z - 0.06, z + 0.12, front="frame")
-    for cx in (bx0 + 0.25, bx1 - 0.25):
+    for cx in ((bx0 + 0.25, bx1 - 0.25) if LOD == 0 else ()):
         # stone console under the slab, stepped taper
         tbox(m, cx - 0.1, cx + 0.1, 0, bd - 0.1, z - 0.3, z - 0.06, front="flute", vertical=True)
         tbox(m, cx - 0.08, cx + 0.08, 0, bd * 0.55, z - 0.6, z - 0.3, front="flute", vertical=True)
     iron_rail(m, bx0 + 0.04, bx1 - 0.04, bd - 0.02, z + 0.12)
-    for xs in (bx0 + 0.04, bx1 - 0.04 - 0.035):
+    for xs in ((bx0 + 0.04, bx1 - 0.04 - 0.035) if LOD == 0 else ()):
         tbox(m, xs, xs + 0.035, 0.05, bd - 0.02, z + 1.12 - 0.035, z + 1.12, mat="M_Metal_Painted", bottom=False)
 
 
@@ -253,7 +275,7 @@ def piece_oriel(m, x, z, rng, w=BAY_W, h=FLOOR_H):
         cu, cv = (c % 4) / 4.0, (c // 4) / 4.0
         m.quad([P(g0[0], g0[1], zb + 0.85), P(g1[0], g1[1], zb + 0.85), P(g1[0], g1[1], zt - 0.3), P(g0[0], g0[1], zt - 0.3)],
                "M_WindowAtlas", [(cu, cv), (cu + 0.25, cv), (cu + 0.25, cv + 0.25), (cu, cv + 0.25)])
-        for (p, q, zz0, zz1) in ((pb, g0, zb + 0.85, zt - 0.3), (g1, pc, zb + 0.85, zt - 0.3)):
+        for (p, q, zz0, zz1) in (((pb, g0, zb + 0.85, zt - 0.3), (g1, pc, zb + 0.85, zt - 0.3)) if LOD == 0 else ()):
             m.quad([P(p[0], p[1], zz0), P(q[0], q[1], zz0), P(q[0], q[1], zz1), P(p[0], p[1], zz1)], "M_NS_Trim",
                    band_uv_vertical("plain", 0, zz1 - zz0))
         u += L / SHEET
@@ -265,7 +287,8 @@ def piece_oriel(m, x, z, rng, w=BAY_W, h=FLOOR_H):
     # cap cornice and corbel below
     tbox(m, xa - 0.1, xb + 0.1, 0, od + 0.12, zt, zt + 0.22, front="dentil")
     tbox(m, xc0, xc1, 0, od - 0.05, zb - 0.35, zb, front="egg")
-    tbox(m, xc0 + 0.3, xc1 - 0.3, 0, od * 0.6, zb - 0.75, zb - 0.35, front="flute")
+    if LOD == 0:
+        tbox(m, xc0 + 0.3, xc1 - 0.3, 0, od * 0.6, zb - 0.75, zb - 0.35, front="flute")
 
 
 def piece_boutique(m, x, z, rng, w=BAY_W, h=GROUND_H, name=None, awning=False):
@@ -285,15 +308,16 @@ def piece_boutique(m, x, z, rng, w=BAY_W, h=GROUND_H, name=None, awning=False):
     m.quad([P(ox0, g, oz0 + 0.35), P(ox1, g, oz0 + 0.35), P(ox1, g, oz1 - 0.62), P(ox0, g, oz1 - 0.62)], "M_ShopInterior",
            [(cu, cv), (cu + 0.5, cv), (cu + 0.5, cv + 0.5), (cu, cv + 0.5)])
     fr = 0.06
-    tbox(m, ox0, ox1, g, g + 0.08, oz0, oz0 + 0.35, mat="M_Frame")                 # stall riser
+    tbox(m, ox0, ox1, g, g + 0.08, oz0, oz0 + 0.35, mat="M_Frame", sides=LOD == 0, top=LOD == 0)   # stall riser
     tbox(m, ox0, ox0 + fr, g, g + 0.1, oz0, oz1 - 0.62, mat="M_Frame")
     tbox(m, ox1 - fr, ox1, g, g + 0.1, oz0, oz1 - 0.62, mat="M_Frame")
     xm = (ox0 + ox1) / 2 + rng.choice((-0.35, 0.0, 0.35))
-    tbox(m, xm - fr / 2, xm + fr / 2, g, g + 0.1, oz0 + 0.35, oz1 - 0.62, mat="M_Frame")
+    if LOD == 0:
+        tbox(m, xm - fr / 2, xm + fr / 2, g, g + 0.1, oz0 + 0.35, oz1 - 0.62, mat="M_Frame")
     tbox(m, ox0, ox1, g, g + 0.1, oz1 - 0.62 - fr, oz1 - 0.62, mat="M_Frame", bottom=False)
     # step / threshold stone
     tbox(m, ox0, ox1, 0, 0.12, z, z + 0.12, front="plain")
-    if name:
+    if name and LOD == 0:
         m.signs.append(((ox0 + ox1) / 2, 0.04, oz1 - 0.31, ox1 - ox0 - 0.3, name))
     for px in (x + pw / 2, x + w - pw / 2):
         m.uplights.append((px, 0.25))
@@ -317,8 +341,9 @@ def string_course(m, x0, x1, z, h=0.24):
 def cornice(m, x0, x1, z):
     """Main cornice: bed mould with dentils, modillions, corona, cyma crown. Top lip 0.42 m proud."""
     tbox(m, x0, x1, 0, 0.12, z, z + 0.12, front="dentil")
-    tbox(m, x0, x1, 0, 0.18, z + 0.12, z + 0.24, front="egg")
-    n = max(2, int((x1 - x0) / 0.6))
+    if LOD == 0:
+        tbox(m, x0, x1, 0, 0.18, z + 0.12, z + 0.24, front="egg")
+    n = max(2, int((x1 - x0) / 0.6)) if LOD == 0 else 0
     for i in range(n):
         cx = x0 + (i + 0.5) * (x1 - x0) / n
         tbox(m, cx - 0.06, cx + 0.06, 0.18, 0.36, z + 0.1, z + 0.26, front="flute")
@@ -327,6 +352,9 @@ def cornice(m, x0, x1, z):
 
 
 def pilaster(m, x, z0, z1, w=0.42):
+    if LOD >= 1:
+        tbox(m, x - w / 2, x + w / 2, 0, DEPTH["pilaster"], z0, z1, front="flute", vertical=True)
+        return
     tbox(m, x - w / 2 - 0.04, x + w / 2 + 0.04, 0, DEPTH["pilaster"] + 0.04, z0, z0 + 0.3, front="plain")
     tbox(m, x - w / 2, x + w / 2, 0, DEPTH["pilaster"], z0 + 0.3, z1 - 0.35, front="flute", vertical=True)
     tbox(m, x - w / 2 - 0.06, x + w / 2 + 0.06, 0, DEPTH["pilaster"] + 0.06, z1 - 0.35, z1 - 0.15, front="egg")
@@ -353,8 +381,8 @@ def mansard(m, x0, x1, z, rng, bays):
         dx0, dx1 = cx - dw / 2, cx + dw / 2
         tbox(m, dx0 - 0.12, dx1 + 0.12, -back, dd, dz, dz + dh, front="frame", top=False)
         pane(m, dx0 + 0.1, dx1 - 0.1, dz + 0.12, dz + dh - 0.12, dd + 0.005, "M_WindowAtlas", rng)
-        # pediment cap
-        tbox(m, dx0 - 0.2, dx1 + 0.2, -back, dd + 0.08, dz + dh, dz + dh + 0.18, front="egg")
+        if LOD == 0:   # pediment cap
+            tbox(m, dx0 - 0.2, dx1 + 0.2, -back, dd + 0.08, dz + dh, dz + dh + 0.18, front="egg")
 
 
 # ---------------------------------------------------------------- block assembler
