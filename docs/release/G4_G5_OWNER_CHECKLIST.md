@@ -12,8 +12,8 @@ değişmez. Para, sözleşme, yayın, tag push ve "Submit" sadece sende.
 
 - [ ] **Adım 3 / G1**: Marka araması (TURKPATENT, TMview/EUIPO, USPTO, WIPO), sınıf 9 ve 41. Rehber ve kayıt tablosu:
       `docs/release/G1_NAME_TRADEMARK_SEARCH.md`. Mağaza adını seç (en çok 30 karakter).
-- [ ] **Adım 33**: IAP kararı: 1.0'da açık mı kapalı mı. Artı/eksi tablosu: `G2_APP_STORE_CONNECT_SHEET.md` bölüm 0
-      (öneri: kapalı, 1.1'de aç). Kararı lead'e yaz; kapalıysa `build-ios.yml` eklenti adımı kapatılacak.
+- [x] **Adım 33**: IAP kararı verildi (2026-12-07): "Ücretsiz, buton kalksın". 1.0 ücretsiz, uygulama içi satın alma
+      yok; mağaza butonunu ui-polish oturumu tüm build'lerden kaldırıyor (G2 bölüm 0, BLOCKERS B24).
 - [ ] **Adım 6**: App Store Connect'te uygulama kaydını aç (adı ayırır). Alanlar: G2 bölüm 1.
 - [ ] **Adım 4**: Mac yolu kararını yaz (şu an fiilen GitHub macOS runner; tek satır not yeter).
 - [ ] PR #18'i incele/birleştir (planın 1. hafta hedefi).
@@ -25,13 +25,13 @@ değişmez. Para, sözleşme, yayın, tag push ve "Submit" sadece sende.
 - [ ] **Adım 22**: Test edeceğin iPhone(lar)ın listesi: model, iOS sürümü, boş alan.
 - [ ] **Adım 29, 31, 32**: Yaş derecelendirme, App Privacy (Data Not Collected), export compliance formlarını G2
       bölüm 2-4'e göre doldur. Çıkan yaş sınırını ve tarihi G2'ye yaz.
-- [ ] IAP açıksa: Paid Apps sözleşmesi + banka + vergi, 5 ürün, sandbox tester (G2 bölüm 5, adım 34-35).
+- [ ] Fiyat: Free. In-App Purchases sayfasında ürün açma; Paid Apps sözleşmesi bu sürüm için gerekmez.
 
 ## Hafta 3 (22-28 Aralık)
 
 - [ ] **Adım 23**: 20+ dakikalık ısınma oturumları (Low, sonra Medium), şarjsız, ekran açık; JSON'u lead'e ver.
       Prosedür: RELEASE_CHECKLIST "Real-device test procedure". (Adım 24'ü ajan yazar.)
-- [ ] IAP açıksa: cihazda sandbox satın alma + silip yükleyip Restore (`STOREKIT_SANDBOX_TEST.md`).
+- [ ] Build 2'de ana menüde mağaza butonu olmadığını telefonda gör.
 
 ## Hafta 4 (29 Aralık - 4 Ocak)
 

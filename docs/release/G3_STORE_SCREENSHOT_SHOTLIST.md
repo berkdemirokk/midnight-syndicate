@@ -49,8 +49,8 @@ Arguments are the ones that produced the 2026-12-01 set (`docs/release/screensho
 | 10 | `10_results.png` | `--capture=evidence_career --only=results --phone --size=2868x1320 --preset=high` | Real finished race, stars match the place |
 
 Apple allows up to 10 per size class; this list uses 10 (9 if shot 04 is skipped).
-If IAP ships, the product review screenshot is taken on a TestFlight device, not with the harness (`ui_store` shows
-mock prices): see `docs/release/G2_APP_STORE_CONNECT_SHEET.md` section 5.
+1.0 is free with no in-app purchases (owner decision 2026-12-07): no store screen and no product review screenshot.
+Check every frame for a store button; the main menu must not show one.
 
 ## After capture
 

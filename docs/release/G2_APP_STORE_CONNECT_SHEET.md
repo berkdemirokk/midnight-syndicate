@@ -1,34 +1,22 @@
 # G2: App Store Connect fill-in sheet (owner)
 
-Track G2 of `docs/superpowers/plans/2026-12-07-release-to-90.md`. RELEASE_CHECKLIST steps 6, 29, 31, 32, 33 (34-35 if IAP).
+Track G2 of `docs/superpowers/plans/2026-12-07-release-to-90.md`. RELEASE_CHECKLIST steps 6, 29, 31, 32, 33 (closed: no IAP).
 Prepared 2026-12-07 against main `401e9dca` / this branch. Nothing was entered in App Store Connect, no agreement was
 accepted. Click-by-click Turkish walkthrough: `docs/store/APP_STORE_CONNECT_ADIM_ADIM.md`. Store texts:
 `docs/store/APP_STORE_METADATA.md`. Field notes: `docs/release/APP_STORE_METADATA.md`. Apple's form wording changes;
 where it differs, answer the facts in the "Basis" column, not the wording here.
 
-## 0. Decide first: IAP on or off for 1.0 (step 33)
+## 0. IAP decision: CLOSED, free with no in-app purchases (step 33)
 
-What the code does today:
-- `game/store/` (IAPService, five products in `iap_catalog.gd`: `starter_pack`, `premium_car_collection`,
-  `legendary_collection`, `exclusive_paint_pack`, `vip_collection`; plus `city_barcelona`, not sold while Barcelona is
-  unfinished, B27). Product ids are `com.berkdemirok.midnightsyndicate.<sku>`.
-- `.github/workflows/build-ios.yml` lines 127-162 always build the InAppStore plugin and set `plugins/InAppStore=true`
-  in the exported preset. So **every iOS build from CI has the store button** (`main_menu.gd:437`,
-  `IAPService.store_visible()`), unless that step is changed.
-- Never proven: a StoreKit call, a sandbox purchase, restore on a real iPhone (`docs/release/STOREKIT_SANDBOX_TEST.md`).
-
-| | IAP ON in 1.0 | IAP OFF in 1.0 (free, no purchases) |
-|---|---|---|
-| Revenue | Five one-time products | None in 1.0; IAP can come in 1.1 |
-| Extra owner work | Accept the Paid Apps agreement, bank and tax forms; create 5 products with price tier, TR+EN name/description and a review screenshot each; sandbox tester; sandbox purchase + restore on a real iPhone | None |
-| Extra code work | Fix the in-game privacy text: `game/ui/i18n.gd:103` `settings.privacy_text` says "no in-app purchases" in all 4 languages, and the published privacy page says the same (comment on line 101). Both must change before an IAP build is submitted | Gate the plugin step in `build-ios.yml` (or skip `plugins/InAppStore=true`) so the store button is hidden; check `docs/store/*` lines that mention purchases |
-| Review risk | Higher: Apple tests every product; StoreKit 1 plugin is deprecated; no receipt validation (B26, jailbreak can grant packs) | Lower |
-| Age rating / privacy | "In-app purchases: yes"; privacy label still expected Data Not Collected (section 2) | Simplest answers |
-| Matches ROADMAP | No (ROADMAP line 29 leans "free with no ads and no purchases for 1.0") | Yes |
-
-Recommendation (owner decides): **OFF for 1.0**, ship IAP in 1.1 after one real sandbox purchase. Reason: the sandbox
-path is unproven and the privacy text contradiction would need a fix and a re-publish anyway.
-Record: `Decision: ____ (date ____)`.
+Owner decision 2026-12-07, in the owner's words: "Ücretsiz, buton kalksın" (free, remove the button).
+- 1.0 is a free app. No in-app purchase products are created in App Store Connect; steps 34-35 are not needed.
+- The ui-polish session removes the store button from all builds (BLOCKERS B24). Until that lands, an iOS build from
+  CI still shows it: `.github/workflows/build-ios.yml` lines 127-162 add the InAppStore plugin and `main_menu.gd:437`
+  shows the button when `IAPService.store_visible()`. Check the next build has no store button before submitting.
+- The in-game privacy text (`game/ui/i18n.gd:103`) and the published privacy page already say "no in-app purchases";
+  they now match the build and need no change.
+- The IAP code in `game/store/` and the products in `iap_catalog.gd` stay in the repository for a later version.
+  Turning IAP on later means re-answering App Privacy and the age rating, the privacy text, and `STOREKIT_SANDBOX_TEST.md`.
 
 ## 1. App record (step 6)
 
@@ -44,7 +32,8 @@ Record: `Decision: ____ (date ____)`.
 | Privacy policy URL | https://berkdemirokk.github.io/midnight-syndicate/privacy.html (B22, live since 2026-12-01) |
 | Support URL | https://berkdemirokk.github.io/midnight-syndicate/support.html |
 | Copyright | `2026 <owner legal name>` |
-| Price | Free (if IAP off, also no Paid Apps agreement needed) |
+| Price | Free (tier 0). No Paid Apps agreement, bank or tax forms needed for 1.0 |
+| In-App Purchases | None. Create no products |
 | Devices | iPhone only (preset `targeted_device_family=0`); no iPad screenshots then (step 27) |
 
 ## 2. App Privacy (step 31): checked against the code on 2026-12-07
@@ -59,9 +48,7 @@ Code check (grep of `game/` excluding tests):
 - `OS.shell_open` opens Safari for the support, privacy and Apple terms pages (`settings_menu.gd:239,245`,
   `store_menu.gd:129,132`). The app itself sends nothing.
 - Save data stays on the device (`user://`).
-- If IAP is on: the save keeps only product ids and Apple transaction ids, on the device. Apple processes payment; the
-  developer receives no personal data, so this is not "collected" in Apple's sense (data sent off the device to the
-  developer or partners). Owner confirms against the current form, which lists "Purchases" as a data type.
+- No purchases in 1.0: answer "Purchases" as not collected (no in-app purchases exist).
 - `PrivacyInfo.xcprivacy` from the export: `NSPrivacyTracking` false; required-reason APIs are engine defaults (file
   timestamp, boot time, disk space), not data collection (IOS_EXPORT_NOTES.md section 7).
 
@@ -87,7 +74,7 @@ with no reward. No weapons, no people hurt, no blood.
 | Loot boxes / paid random items | None | All products have fixed contents |
 | Unrestricted web access | No | No web view; links open Safari |
 | User-generated content, chat, messaging | No | |
-| In-app purchases | Yes if IAP on, No if off | Section 0 |
+| In-app purchases | No | Section 0: free, no purchases, store button removed |
 | Parental controls / age assurance (new 2025 form items) | None | |
 
 Record the tier App Store Connect computes: `Tier ____ answered on ____`. Only that result counts; nothing here
@@ -102,13 +89,7 @@ predicts it. The store copy already names police pursuits (`docs/store/APP_STORE
   encryption, which is exempt. The engine contains a TLS library (mbedTLS) that 1.0 never uses for a connection.
 - France / documentation upload: not needed with the answers above.
 
-## 5. Only if IAP is ON (steps 34-35, B24)
+## 5. In-app purchases: not in 1.0
 
-1. Agreements, Tax and Banking: Paid Apps agreement + bank + tax (owner accepts; money/legal).
-2. In-App Purchases > create 5 **Non-Consumable** products with the exact ids above; TR + EN display name and
-   description (texts from the `store.*` i18n keys); price tier; a review screenshot of the store screen
-   (take it from TestFlight on a device: the harness scenario `ui_store` uses mock prices and is not a store image).
-3. Users and Access > Sandbox testers: one tester Apple ID.
-4. Device test from `docs/release/STOREKIT_SANDBOX_TEST.md`: buy one product, delete app, reinstall, Restore.
-5. Fix the privacy text (section 0) and re-publish the privacy page before submitting.
-6. Attach the products to the version before "Submit for Review".
+Nothing to do. Do not open the In-App Purchases page, do not accept the Paid Apps agreement for this release.
+If a later version sells products, the old plan is in `docs/release/STOREKIT_SANDBOX_TEST.md` and BLOCKERS B24/B26.
