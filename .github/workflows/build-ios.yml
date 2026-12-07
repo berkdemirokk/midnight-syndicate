@@ -27,12 +27,18 @@ on:
         description: "Upload to App Store Connect / TestFlight"
         type: boolean
         default: false
+      perf_card:
+        description: "Device-test build: allow the in-game perf card (never for the App Store build)"
+        type: boolean
+        default: false
   # The default branch (main) has no workflows yet, so manual runs cannot start; a pushed tag runs the job from
-  # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight.
+  # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight, ios-perf-N uploads a device-test
+  # build that allows the perf card (game/ui/hud/perf_card.gd). Only ios-release-N may become the App Store build.
   push:
     tags:
       - "ios-check-*"
       - "ios-release-*"
+      - "ios-perf-*"
 
 permissions:
   contents: read
@@ -161,10 +167,10 @@ jobs:
           grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
           grep -n 'plugins/InAppStore' game/export_presets.cfg
 
-      - name: Mark the build as a TestFlight build (perf card on by default)
-        # Settings.perf_card defaults on only with the "testflight" feature (game/ui/hud/perf_card.gd, plan Track F1).
-        # TestFlight builds are promoted to the App Store as they are: the store submission build must be made without
-        # this step (a separate tag pattern, owner decision before 1.0).
+      - name: Mark a device-test build (perf card allowed)
+        # Only ios-perf-N tags or the perf_card input: the "testflight" feature shows the SHOW PERFORMANCE switch (off by
+        # default). TestFlight builds are promoted to the App Store unchanged, so the store build (ios-release-N) never gets it.
+        if: ${{ inputs.perf_card || startsWith(github.ref_name, 'ios-perf-') }}
         run: |
           set -euo pipefail
           perl -0pi -e 's/(\[preset\.1\]\n(?:(?!\[)[^\n]*\n)*?)custom_features=""/$1custom_features="testflight"/' game/export_presets.cfg
@@ -232,7 +238,7 @@ jobs:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
-          UPLOAD: ${{ inputs.upload || startsWith(github.ref_name, 'ios-release-') }}
+          UPLOAD: ${{ inputs.upload || startsWith(github.ref_name, 'ios-release-') || startsWith(github.ref_name, 'ios-perf-') }}
         run: |
           set -euo pipefail
           DEST=export
@@ -259,7 +265,7 @@ jobs:
           ls -la build/ios/export || true
 
       - name: Upload IPA artifact (check runs)
-        if: ${{ !(inputs.upload || startsWith(github.ref_name, 'ios-release-')) }}
+        if: ${{ !(inputs.upload || startsWith(github.ref_name, 'ios-release-') || startsWith(github.ref_name, 'ios-perf-')) }}
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa

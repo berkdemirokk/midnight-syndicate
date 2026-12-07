@@ -93,6 +93,8 @@ func run() -> void:
 	if "--perf-card" in OS.get_cmdline_user_args():  # look check of the TestFlight perf card (plan Track F1)
 		Settings.perf_card = true
 		PerfCard.begin_session(tree)
+		if PerfCard.instance() != null:
+			PerfCard.instance().attach_race(_scene)
 	_scene.race.countdown_tick.connect(_on_tick)
 	_scene.race.race_started.connect(_on_go)
 	_scene.race.lap_completed.connect(_on_lap_completed)

@@ -51,9 +51,9 @@ var difficulty: String = "normal"  ## easy / normal / hard: rival skill, see dif
 var camera_shake: float = 0.6
 var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
 var language: String = "en"
-## Frame-time card (ui/hud/perf_card.gd). Default on only in TestFlight builds (export feature "testflight").
-## Turned on from the Graphics tab (SHOW PERFORMANCE), which works in every build, TestFlight or not.
-var perf_card: bool = OS.has_feature("testflight")
+## Frame-time card (ui/hud/perf_card.gd). Off by default everywhere; the Graphics tab switch (SHOW PERFORMANCE) turns
+## it on, and that switch exists only in device-test builds (export feature "testflight", ios-perf-N) and debug builds.
+var perf_card: bool = false
 
 var _presets: Dictionary = {}
 var _preset_id: String = "medium"
@@ -391,6 +391,11 @@ func set_language(lang: String) -> bool:
 	language = lang
 	_changed(SECTION_GENERAL)
 	return true
+
+
+## The card and its switch exist only here: a store build never shows them, whatever the settings file says.
+static func perf_card_allowed() -> bool:
+	return OS.has_feature("testflight") or OS.is_debug_build()
 
 
 func set_perf_card(on: bool) -> void:

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvva5xhkvldu3"
-path="res://.godot/imported/impostor_bld_ddh_a1_emissive.png-9d84c35c0ff7bd31b344ea1d3a9e56aa.ctex"
+path.bptc="res://.godot/imported/impostor_bld_ddh_a1_emissive.png-9d84c35c0ff7bd31b344ea1d3a9e56aa.bptc.ctex"
+path.astc="res://.godot/imported/impostor_bld_ddh_a1_emissive.png-9d84c35c0ff7bd31b344ea1d3a9e56aa.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/kits/buildings/textures/impostor_bld_ddh_a1_emissive.png"
-dest_files=["res://.godot/imported/impostor_bld_ddh_a1_emissive.png-9d84c35c0ff7bd31b344ea1d3a9e56aa.ctex"]
+dest_files=["res://.godot/imported/impostor_bld_ddh_a1_emissive.png-9d84c35c0ff7bd31b344ea1d3a9e56aa.bptc.ctex", "res://.godot/imported/impostor_bld_ddh_a1_emissive.png-9d84c35c0ff7bd31b344ea1d3a9e56aa.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

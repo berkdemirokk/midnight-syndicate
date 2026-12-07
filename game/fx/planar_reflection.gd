@@ -66,6 +66,11 @@ func add_target_material(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("planar_enabled", 1.0 if _enabled else 0.0)
 
 
+## The mirror render target (the perf card measures its GPU time).
+func viewport() -> SubViewport:
+	return _vp
+
+
 func texture() -> Texture2D:
 	return _vp.get_texture()
 

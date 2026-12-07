@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h8bj1qc3y3vp"
-path="res://.godot/imported/yd_trim_basecolor.png-d871d3532dd109cc787924dd8a940889.ctex"
+path.s3tc="res://.godot/imported/yd_trim_basecolor.png-d871d3532dd109cc787924dd8a940889.s3tc.ctex"
+path.etc2="res://.godot/imported/yd_trim_basecolor.png-d871d3532dd109cc787924dd8a940889.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/yildirim/trim/yd_trim_basecolor.png"
-dest_files=["res://.godot/imported/yd_trim_basecolor.png-d871d3532dd109cc787924dd8a940889.ctex"]
+dest_files=["res://.godot/imported/yd_trim_basecolor.png-d871d3532dd109cc787924dd8a940889.s3tc.ctex", "res://.godot/imported/yd_trim_basecolor.png-d871d3532dd109cc787924dd8a940889.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
