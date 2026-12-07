@@ -6,13 +6,16 @@ extends CanvasLayer
 ## warnings, the preset, the device and the pass line verdict. Keeps the last 10 minutes of frames in a ring buffer
 ## for the percentiles; the pass-line counters cover the whole session. Prints one summary line when the race scene
 ## ends and keeps the final card on screen until the next session, so the result can be photographed in the menus.
-## Shown only when Settings.perf_card is on: TestFlight builds default on, every other build off. Never created headless.
+## Shown only when Settings.perf_card is on (off by default) in a device-test or debug build. Never created headless.
 ## Thermal state: Godot 4.7.2 has no thermal API (OS.get_thermal_state does not exist; checked 2026-12-07), so the
 ## card says "thermal n/a" and shows the fps drift from the first to the last full minute as the heat proxy.
 
 const RING_CAP: int = 36000  ## 10 minutes at 60 Hz
 const REFRESH_FRAMES: int = 60
-const PCT_EVERY: int = 600  ## the percentiles sort the whole ring, so they run every 10 s, not on every refresh
+## Percentiles come from a fixed-bucket histogram of the ring (0.1 ms buckets up to 250 ms, the last bucket holds every
+## longer frame): O(1) per frame and a 2,500-step walk per refresh instead of sorting 36,000 samples.
+const BUCKETS_PER_MS: float = 10.0
+const BUCKETS: int = 2500
 const LAYER: int = 90
 const TEXT_PX: int = 18
 const TOP_FRACTION: float = 0.1  ## card top edge, share of the screen height below the safe inset
@@ -34,8 +37,7 @@ var _ring: PackedFloat32Array = PackedFloat32Array()
 var _count: int = 0  ## valid samples in the ring, up to RING_CAP
 var _next: int = 0  ## ring write index
 var _sum: float = 0.0  ## running sum of the valid samples, so the mean costs O(1) per refresh
-var _p95: float = 0.0  ## last sorted percentiles, refreshed every PCT_EVERY frames and at finish
-var _p99: float = 0.0
+var _hist: PackedInt32Array = PackedInt32Array()  ## frame count per bucket, ring samples only
 var _frames: int = 0
 var _draws: int = 0
 var _draw_min: int = 2147483647
@@ -70,6 +72,7 @@ var _lightmaps: int = 0
 func _init() -> void:
 	layer = LAYER
 	_ring.resize(RING_CAP)
+	_hist.resize(BUCKETS)
 
 
 func _ready() -> void:
@@ -96,7 +99,7 @@ func _notification(what: int) -> void:
 
 ## Starts a session, or restarts it. The card appears at once; the ring buffer starts empty.
 static func begin_session(tree: SceneTree) -> void:
-	if not Settings.perf_card or DisplayServer.get_name() == "headless":
+	if not (Settings.perf_card and Settings.perf_card_allowed()) or DisplayServer.get_name() == "headless":
 		return
 	if _inst == null or not is_instance_valid(_inst):
 		_inst = PerfCard.new()
@@ -113,8 +116,7 @@ func reset() -> void:
 	_count = 0
 	_next = 0
 	_sum = 0.0
-	_p95 = 0.0
-	_p99 = 0.0
+	_hist.fill(0)
 	_frames = 0
 	_draw_min = 2147483647
 	_draw_peak = 0
@@ -144,8 +146,10 @@ func reset() -> void:
 ## counters (slow share, longest frame after GO, minute averages) cover the whole session.
 func record(frame_ms: float) -> void:
 	if _count == RING_CAP:
-		_sum -= _ring[_next]  # the slot about to be overwritten leaves the running sum
+		_sum -= _ring[_next]  # the slot about to be overwritten leaves the running sum and the histogram
+		_hist[_bucket(_ring[_next])] -= 1
 	_ring[_next] = frame_ms
+	_hist[_bucket(frame_ms)] += 1
 	_sum += frame_ms
 	_next = (_next + 1) % RING_CAP
 	_count = mini(_count + 1, RING_CAP)
@@ -189,7 +193,11 @@ func sample_count() -> int:
 	return _count
 
 
-## Exact percentiles right now. Sorts the ring, so it is for finish() and tests, not for every frame.
+static func _bucket(frame_ms: float) -> int:
+	return clampi(int(frame_ms * BUCKETS_PER_MS), 0, BUCKETS - 1)
+
+
+## Percentiles right now (0.1 ms resolution, lower bucket edge).
 func stats() -> Dictionary:
 	var pct: Vector2 = _percentiles()
 	return _summary(pct.x, pct.y)
@@ -198,10 +206,19 @@ func stats() -> Dictionary:
 func _percentiles() -> Vector2:
 	if _count == 0:
 		return Vector2.ZERO
-	var sorted: PackedFloat32Array = _ring.slice(0, _count)
-	sorted.sort()
 	var last: float = float(_count - 1)
-	return Vector2(sorted[int(floorf(P95 * last))], sorted[int(floorf(P99 * last))])
+	var r95: int = int(floorf(P95 * last))
+	var r99: int = int(floorf(P99 * last))
+	var out := Vector2(-1.0, -1.0)
+	var seen: int = 0
+	for b: int in BUCKETS:
+		seen += _hist[b]
+		if out.x < 0.0 and seen > r95:
+			out.x = float(b) / BUCKETS_PER_MS
+		if seen > r99:
+			out.y = float(b) / BUCKETS_PER_MS
+			break
+	return out
 
 
 func _summary(p95: float, p99: float) -> Dictionary:
@@ -272,12 +289,11 @@ func _process(delta: float) -> void:
 	_since_refresh += 1
 	if _since_refresh >= REFRESH_FRAMES or _frames == 120:
 		_since_refresh = 0
-		# Refresh frames are multiples of 60 from the session start, so the PCT_EVERY frames land on one of them.
-		_refresh(_frames == 120 or _frames % PCT_EVERY == 0)
+		_refresh()
 
 
-## LightmapGI count and texture memory under root (MB, layer data as stored, mips included). Reads every layer back
-## from the GPU once, so it runs once per race scene, not per frame.
+## LightmapGI count and texture memory under root (MB). Computed from size, layer count and format (a 4x4 Image of the
+## format gives the bytes per pixel, block-compressed formats included), so nothing is read back from the GPU.
 static func lightmap_usage(root: Node) -> Vector2:
 	var n: int = 0
 	var bytes: float = 0.0
@@ -290,10 +306,9 @@ static func lightmap_usage(root: Node) -> Vector2:
 			var layered: TextureLayered = tex as TextureLayered
 			if layered == null or layered.get_layers() == 0:
 				continue
-			var layer: Image = layered.get_layer_data(0)
-			# No GPU read-back (headless): the size as RGBAH, the format Godot bakes uncompressed lightmaps in.
-			var per_layer: float = float(layer.get_data_size()) if layer != null else float(layered.get_width() * layered.get_height() * 8)
-			bytes += per_layer * float(layered.get_layers())
+			var px_bytes: float = float(Image.create_empty(4, 4, false, layered.get_format()).get_data_size()) / 16.0
+			var mips: float = 4.0 / 3.0 if layered.has_mipmaps() else 1.0
+			bytes += px_bytes * float(layered.get_width() * layered.get_height() * layered.get_layers()) * mips
 	return Vector2(n, bytes / BYTES_PER_MB)
 
 
@@ -322,15 +337,11 @@ func _sample_memory() -> void:
 	_vram_peak_mb = maxf(_vram_peak_mb, _vram_mb)
 
 
-## Updates the label. The percentile sort runs only when full is true; otherwise the last values stay on the label.
-func _refresh(full: bool) -> void:
+## Updates the label.
+func _refresh() -> void:
 	_sample_memory()
 	_sample_mirror()
-	if full:
-		var pct: Vector2 = _percentiles()
-		_p95 = pct.x
-		_p99 = pct.y
-	_label.text = card_text(_summary(_p95, _p99))
+	_label.text = card_text(stats())
 
 
 ## The card, six short lines. Public so the tests can read what the photo will show.
@@ -357,7 +368,7 @@ static func card_text(s: Dictionary) -> String:
 func finish() -> void:
 	if not _active:
 		return
-	_refresh(true)
+	_refresh()
 	var s: Dictionary = stats()
 	print("PERF session preset=%s frames=%d mean_ms=%.2f p95_ms=%.2f p99_ms=%.2f slow_share=%.4f max_after_go_ms=%.1f minute_fps=%s mem_peak_mb=%.0f vram_peak_mb=%.0f mem_warnings=%d draws_min=%d draws_peak=%d prims=%d minutes=%.2f verdict=%s" % [
 		s.preset, s.frames, s.mean_ms, s.p95_ms, s.p99_ms, s.slow_share, s.max_after_go_ms, str(Array(s.minute_fps)),

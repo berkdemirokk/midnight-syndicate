@@ -21,6 +21,11 @@ func test_running_mean_is_exact_after_the_ring_wraps() -> void:
 	for i: int in PerfCard.RING_CAP / 2:
 		c.record(4.0)  # overwrites the oldest half: 18000 x 4 and 18000 x 10 remain
 	check_range(c.stats().mean_ms, 6.999, 7.001, "running mean after the wrap is 7.0")
+	# Histogram drops the overwritten slots too: half the ring is 10 ms, so p95/p99 are 10, not a stale bucket.
+	check(is_equal_approx(float(c.stats().p99_ms), 10.0), "p99 after the wrap is 10, got %s" % str(c.stats().p99_ms))
+	for i: int in PerfCard.RING_CAP:
+		c.record(4.0)
+	check(is_equal_approx(float(c.stats().p99_ms), 4.0), "p99 after a full overwrite is 4, got %s" % str(c.stats().p99_ms))
 	c.free()
 
 
@@ -48,9 +53,11 @@ func test_card_fields_are_numbers_after_120_frames() -> void:
 	await cleanup([c])
 
 
-func test_card_gate_follows_the_settings_key() -> void:
-	# The key defaults on only in TestFlight builds; no test build has the testflight feature.
-	check(Settings.perf_card == OS.has_feature("testflight"), "perf_card default follows the testflight feature")
+func test_card_is_off_by_default_and_only_allowed_in_test_builds() -> void:
+	var s: Node = load("res://core/settings.gd").new()
+	check(not s.perf_card, "perf card is off by default in every build")
+	s.free()
+	check(Settings.perf_card_allowed() == (OS.has_feature("testflight") or OS.is_debug_build()), "allowed only in device-test or debug builds")
 
 
 func test_card_never_created_headless() -> void:
