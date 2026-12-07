@@ -4,7 +4,9 @@ extends Node3D
 ##    and Medium, every 50 m on Low, where both frontages are close; kept clear of the bulb festoons, the start line
 ##    and the traffic lights
 ##  - flags of Turkey on short wall poles, every 40 m, alternating sides, above the shop signs
-##  - the two vista landmarks (build_vista.py) at the ends of the long runs, floodlit after dark
+##  - the vista landmarks (vista_sites.json), floodlit after dark: the watch tower beyond the return run, the
+##    Galata-type tower on the axis of the Cumhuriyet / Istiklal straight and the gateway arch spanning the road near
+##    its end (a site with "s" stands on the track at that offset; garlands and flags keep clear of it)
 ## Cards are MultiMeshes in 200 m chunks with a visibility range; nothing here casts shadows or collides.
 
 const GARLAND_TEX: Texture2D = preload("res://assets/world/istanbul_taksim/dressing/taksim_garland.png")
@@ -42,6 +44,7 @@ var vistas: int = 0
 var _fronts: Array = [[], []]  ## per side (0 left, 1 right): [s, |lateral|, front point Vector3, outward Vector3]
 var _avoid_s: Array = []  ## track offsets to keep garlands away from (start line, traffic lights)
 var _festoon_s: Array = []  ## the bulb festoons' track offsets
+var _span_s: Array = []  ## track offsets of the landmarks that span the road (the arch)
 
 
 func _ready() -> void:
@@ -56,13 +59,15 @@ func _build() -> void:
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var look: Array = TOD.get(tod, TOD["night"])
 	_read_layout(track)
+	_span_s = span_offsets()
+	_avoid_s.append_array(_span_s)
 	_place_garlands(track, float(GARLAND_STEP.get(preset, 25.0)))
 	_place_flags(track)
 	_emit("Garland", garlands, _card_mesh(GARLAND_W, GARLAND_H, Vector3(0.0, -GARLAND_H * 0.5, 0.0)),
 			_card_mat(GARLAND_TEX, look[0], float(look[1]), 0.0, 0.0), float(GARLAND_RANGE.get(preset, 180.0)), track)
 	_emit("Flag", flags, _card_mesh(FLAG_W, FLAG_H, Vector3(FLAG_W * 0.5, -FLAG_H * 0.5, 0.0)),
 			_card_mat(FLAG_TEX, look[0], 0.0, float(look[2]), 0.12), float(FLAG_RANGE.get(preset, 120.0)), track)
-	_build_vistas(float(look[3]), float(look[4]))
+	_build_vistas(track, float(look[3]), float(look[4]))
 	print("[TAKSIM_DRESSING] garlands=%d flags=%d vistas=%d preset=%s" % [garlands.size(), flags.size(), vistas, preset])
 
 
@@ -151,7 +156,10 @@ func _place_flags(track: Track) -> void:
 	var side: int = 0
 	while s < track.length:
 		var f: Array = _front_near(side, s, 8.0)
-		if not f.is_empty() and float(f[1]) >= track.width * 0.5 + FLAG_W + 0.7:  # the pole tip stays over the sidewalk
+		var near_span: bool = false
+		for a: float in _span_s:
+			near_span = near_span or absf(a - s) < 8.0
+		if not near_span and not f.is_empty() and float(f[1]) >= track.width * 0.5 + FLAG_W + 0.7:  # the pole tip stays over the sidewalk
 			var out: Vector3 = f[3]
 			var base: Vector3 = f[2] + out * 0.05
 			base.y = track.get_point_at(float(f[0])).y + FLAG_MOUNT_M
@@ -209,7 +217,18 @@ func _emit(prefix: String, xfs: Array, mesh: Mesh, mat: Material, range_m: float
 
 
 ## The vista landmarks: their own mesh instances with a floodlight shader per surface, drawn at every distance.
-func _build_vistas(wash: float, lamp: float) -> void:
+## Track offsets of the vista sites that stand on the track (static: the crowd keeps clear of them too).
+static func span_offsets() -> Array:
+	var out: Array = []
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SITES))
+	if data is Array:
+		for site: Dictionary in data:
+			if site.has("s"):
+				out.append(float(site["s"]))
+	return out
+
+
+func _build_vistas(track: Track, wash: float, lamp: float) -> void:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SITES))
 	if not data is Array:
 		return
@@ -225,8 +244,17 @@ func _build_vistas(wash: float, lamp: float) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = "Vista_" + String(site["name"])
 		mi.mesh = src.mesh
-		var p: Array = site["position"]
-		mi.transform = Transform3D(Basis(Vector3.UP, float(site["yaw"])), Vector3(float(p[0]), float(p[1]), float(p[2])))
+		if site.has("s"):
+			# spans the road: local X across it, origin on the centre line
+			var sv: float = float(site["s"])
+			var t: Vector3 = track.get_tangent_at(sv)
+			t = Vector3(t.x, 0.0, t.z).normalized()
+			var right := Vector3(-t.z, 0.0, t.x)
+			mi.transform = Transform3D(Basis(right, Vector3.UP, -t), track.get_point_at(sv))
+		else:
+			var p: Array = site["position"]
+			mi.transform = Transform3D(Basis(Vector3.UP, float(site["yaw"])).scaled(Vector3.ONE * float(site.get("scale", 1.0))),
+					Vector3(float(p[0]), float(p[1]), float(p[2])))
 		var height: float = src.mesh.get_aabb().end.y
 		for i: int in mi.mesh.get_surface_count():
 			var mat_name: String = mi.mesh.surface_get_material(i).resource_name if mi.mesh.surface_get_material(i) != null else ""
@@ -235,10 +263,11 @@ func _build_vistas(wash: float, lamp: float) -> void:
 			var col: Color = VISTA_COLOURS.get(mat_name, Color(0.78, 0.72, 0.6))
 			m.set_shader_parameter("colour", col)
 			m.set_shader_parameter("height_m", height)
+			var glow: float = float(site.get("glow", 1.0))  # far sites burn brighter to read through the fog
 			if mat_name == "M_Lamp_Warm":
-				m.set_shader_parameter("lamp", lamp)
+				m.set_shader_parameter("lamp", lamp * glow)
 			else:
-				m.set_shader_parameter("wash", wash)
+				m.set_shader_parameter("wash", wash * glow)
 			mi.set_surface_override_material(i, m)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)

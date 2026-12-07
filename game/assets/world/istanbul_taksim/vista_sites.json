@@ -11,14 +11,22 @@
   "tris": 1840
  },
  {
-  "name": "clock",
-  "file": "res://assets/world/kits/istanbul/prop_taksim_vista_clock.glb",
+  "name": "galata",
+  "file": "res://assets/world/istanbul_taksim/vista/taksim_galata.glb",
   "position": [
-   480.0,
-   14.597,
-   -820.0
+   521.617,
+   40.0,
+   -895.053
   ],
-  "yaw": 0.07998,
-  "tris": 1950
+  "yaw": 0.0,
+  "scale": 1.25,
+  "glow": 1.8,
+  "tris": 4532
+ },
+ {
+  "name": "arch",
+  "file": "res://assets/world/istanbul_taksim/vista/taksim_arch.glb",
+  "s": 764.0,
+  "tris": 5674
  }
 ]

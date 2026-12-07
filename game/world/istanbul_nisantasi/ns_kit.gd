@@ -228,7 +228,7 @@ func _shader_mat(albedo: String) -> ShaderMaterial:
 	m.shader = SHADER
 	m.set_shader_parameter("albedo_tex", _tex(albedo))
 	m.set_shader_parameter("night", _night)
-	m.set_shader_parameter("wash_strength", 1.5)
+	m.set_shader_parameter("wash_strength", 0.5)
 	return m
 
 

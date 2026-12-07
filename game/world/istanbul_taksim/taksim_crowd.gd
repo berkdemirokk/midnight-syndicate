@@ -1,27 +1,39 @@
 extends Node3D
-## Taksim sidewalk crowd: hundreds of animated impostor cards (taksim_crowd.gdshader) in a few MultiMesh draws.
-## People stand or walk on both sidewalks, never on the road (a lateral gap past the road edge, checked against the
-## nearest point of the whole track) and never inside a lamp, sign, bench or the tram (layout props). Deterministic per
-## track. The Low preset places fewer people and draws them over a shorter range.
+## Taksim sidewalk crowd: a dense, dark-coated evening crowd in few MultiMesh draws.
+## Far and mid range: animated impostor cards (taksim_crowd.gdshader) re-dressed per person from a muted palette, walkers
+## in both directions across the whole pavement depth plus small standing clusters; the card layer is thinned and then
+## removed towards the camera (shader). Near range (High and Medium; Low keeps fewer, shorter): real 3D figures
+## (crowd_*_lod0.glb, taksim_figure.gdshader) standing alone or in groups of 2 to 4, each with its own tint, scale and
+## heading. Nobody is on the road (a lateral gap past the road edge, checked against the nearest point of the whole
+## track) or inside a lamp, sign, bench or the tram (layout props). Deterministic per track. No seated people: the
+## repo has no seated pose.
 
 const ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
 const SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
+const FIGURE_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_figure.gdshader")
+const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd")
+const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
+const FIGURE_DIR: String = "res://assets/world/kits/crowd/crowd_%s_lod0.glb"
+## Same order as the impostor atlas rows only by role: the dress model gets a one-piece garment grade.
+const FIGURES: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
+const TRAM_CLEAR_M: float = 12.0  ## no one on the tram's side within this far (along the track) of its centre
+const SPAN_CLEAR_M: float = 8.0  ## no one within this far (along the track) of a landmark spanning the road (arch piers; walkers move 5 m)
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
-const STEP_M: float = 1.1  ## a candidate spot every 1.1 m per side (the concept street is busy)
+const SIDEWALK_LIFT_M: float = 0.2  ## CityBuilder.SIDEWALK_LIFT_M: the pavement stands this far over the road
+const STEP_M: float = 1.0  ## a candidate card spot every 1 m per side
 const BAND_IN_M: float = 0.8  ## nearest a person stands to the road edge
-const BAND_OUT_M: float = 2.6  ## farthest (the frontage is about 3.8 m past the edge)
+const BAND_OUT_M: float = 3.3  ## farthest (the frontage is about 3.8 m past the edge)
 const ROAD_CLEAR_M: float = 0.6  ## a person's centre, and both ends of a walk, stay this far outside any road edge
-const CHUNK_M: float = 80.0  ## one MultiMesh per 80 m of track
-const WALK_LEN_M: float = 10.0
-const WALK_SHARE: float = 0.65
+const CHUNK_M: float = 80.0  ## one card MultiMesh per 80 m of track
+const FIGURE_CHUNK_M: float = 60.0
+const FIGURE_STEP_M: float = 2.0  ## a candidate figure or group every 2.4 m per side
+const WALK_SHARE: float = 0.62
+const CLUSTER_SHARE: float = 0.07  ## chance per card step of a standing cluster of 2 to 4 cards
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
-const DENSITY: Dictionary = {"high": 0.85, "medium": 0.7, "low": 0.55}
+const DENSITY: Dictionary = {"high": 0.95, "medium": 0.8, "low": 0.55}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
-## Near band (High and Medium): a second, denser layer drawn only to NEAR_RANGE_M, so the street right around the car
-## is as busy as the concept without paying for it at distance. Part of it stands in small groups at the shop fronts.
-const NEAR_DENSITY: Dictionary = {"high": 0.95, "medium": 0.7, "low": 0.0}
-const NEAR_RANGE_M: float = 60.0
-const GROUP_SHARE: float = 0.4
+const FIGURE_DENSITY: Dictionary = {"high": 0.9, "medium": 0.7, "low": 0.35}
+const FIGURE_RANGE_M: Dictionary = {"high": 58.0, "medium": 48.0, "low": 32.0}
 const TOD: Dictionary = {
 	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
 	"sunset": {"tone": Vector3(0.9, 0.86, 0.82), "fill": 0.2},
@@ -30,8 +42,10 @@ const TOD: Dictionary = {
 
 var people: int = 0  ## placed, for tests and the capture log
 var chunks: int = 0
+var figures: int = 0  ## of those, the 3D ones
 var placed: Array = []  ## [Transform3D, Color custom] per person (the headless renderer keeps no MultiMesh instance data)
 var _props: Array = []  ## [Vector2 xz, radius]
+var _span_s: Array = []  ## track offsets of the landmarks that span the road
 
 
 func _ready() -> void:
@@ -43,6 +57,7 @@ func _build() -> void:
 	if track == null or track.length <= 0.0:
 		return
 	_load_props()
+	_span_s = DRESSING.span_offsets()
 	var preset: String = Settings.get_preset_id()
 	var density: float = float(DENSITY.get(preset, 0.5))
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
@@ -58,10 +73,7 @@ func _build() -> void:
 	rng.seed = int(track.length * 1000.0) + 31
 	var half: float = track.width * 0.5
 	var by_chunk: Dictionary = {}
-	_place_layer(track, rng, half, density, false, by_chunk)
-	var near_density: float = float(NEAR_DENSITY.get(preset, 0.0))
-	if near_density > 0.0:
-		_place_layer(track, rng, half, near_density, true, by_chunk)
+	_place_cards(track, rng, half, density, by_chunk)
 	var far_m: float = float(RANGE_M.get(preset, 120.0))
 	for k: int in by_chunk:
 		var list: Array = by_chunk[k]
@@ -83,45 +95,146 @@ func _build() -> void:
 		mi.multimesh = mm
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = NEAR_RANGE_M if k >= 1000 else far_m
+		mi.visibility_range_end = far_m
 		mi.visibility_range_end_margin = 10.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 		add_child(mi)
 		people += list.size()
 		placed.append_array(list)
 	chunks = by_chunk.size()
-	print("[TAKSIM_CROWD] people=%d chunks=%d preset=%s" % [people, chunks, preset])
+	var near_chunks: int = _build_figures(track, rng, half, preset, look)
+	chunks += near_chunks
+	print("[TAKSIM_CROWD] people=%d figures=%d chunks=%d preset=%s" % [people, figures, chunks, preset])
 
 
-## One layer of people along both sidewalks into by_chunk (key = chunk, +1000 for the near band).
-func _place_layer(track: Track, rng: RandomNumberGenerator, half: float, density: float, near: bool, by_chunk: Dictionary) -> void:
-	var s: float = 1.0
+## The 3D layer: one MultiMesh per (60 m chunk, model). Standing people alone or in groups of 2 to 4, turned to each
+## other or to the window, never walking (the model has no walk pose). Returns the number of chunks used.
+func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, preset: String, look: Dictionary) -> int:
+	var fig_density: float = float(FIGURE_DENSITY.get(preset, 0.0))
+	if fig_density <= 0.0:
+		return 0
+	var groups: Dictionary = {}  ## chunk * 16 + model -> [[Transform3D, Color]]
+	var s: float = 2.0
+	var last_model: int = -1
 	while s < track.length:
 		var c: Vector3 = track.get_point_at(s)
 		var t: Vector3 = track.get_tangent_at(s)
 		t = Vector3(t.x, 0.0, t.z).normalized()
 		var right: Vector3 = t.cross(Vector3.UP).normalized()
 		for side: float in [-1.0, 1.0]:
+			if rng.randf() > fig_density:
+				continue
+			var lat: float = half + rng.randf_range(BAND_IN_M + 0.2, BAND_OUT_M)
+			var center: Vector3 = c + right * side * lat + t * rng.randf_range(-1.0, 1.0)
+			var n: int = [1, 1, 1, 2, 2, 2, 3, 3, 4][rng.randi_range(0, 8)]
+			var base_yaw: float = rng.randf() * TAU
+			for i: int in n:
+				var ang: float = base_yaw + float(i) / float(n) * TAU
+				var off: Vector3 = Vector3.ZERO if n == 1 else Vector3(sin(ang), 0.0, cos(ang)) * rng.randf_range(0.5, 0.8)
+				var pos: Vector3 = center + off + Vector3.UP * SIDEWALK_LIFT_M
+				if not _clear(track, pos, s, half) or _near_prop(pos):
+					continue
+				var yaw: float
+				if n == 1:  # alone: facing along the pavement or at the shop windows
+					yaw = atan2(t.x, t.z) + rng.randf_range(-0.5, 0.5) + (PI if rng.randf() < 0.5 else 0.0) if rng.randf() < 0.6 else atan2(right.x * side, right.z * side) + rng.randf_range(-0.7, 0.7)
+				else:  # in a group: facing the middle, a little off
+					yaw = atan2(-off.x, -off.z) + rng.randf_range(-0.55, 0.55)
+				var model: int = rng.randi_range(0, FIGURES.size() - 1)
+				if model == last_model:
+					model = (model + 1 + rng.randi_range(0, FIGURES.size() - 2)) % FIGURES.size()
+				last_model = model
+				var scl: float = rng.randf_range(0.94, 1.06)
+				var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scl)
+				var key: int = int(s / FIGURE_CHUNK_M) * 16 + model
+				if not groups.has(key):
+					groups[key] = []
+				var custom := Color(rng.randf(), rng.randf(), rng.randf(), rng.randf())
+				groups[key].append([Transform3D(basis, pos), custom])
+				placed.append([Transform3D(basis, pos), Color(0.0, scl, 0.0, 0.0)])
+				people += 1
+				figures += 1
+		s += FIGURE_STEP_M
+	var meshes: Dictionary = {}
+	var mats: Dictionary = {}
+	var seen: Dictionary = {}
+	var range_m: float = float(FIGURE_RANGE_M.get(preset, 40.0))
+	for key: int in groups:
+		var model: int = key % 16
+		if not meshes.has(model):
+			var inst: Node = (load(FIGURE_DIR % FIGURES[model]) as PackedScene).instantiate()
+			var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var mesh: ArrayMesh = (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
+			inst.free()
+			var box: AABB = mesh.get_aabb()
+			var m := ShaderMaterial.new()
+			m.shader = FIGURE_SHADER
+			m.set_shader_parameter("tone", look.tone)
+			m.set_shader_parameter("fill", float(look.fill) * 0.8)
+			m.set_shader_parameter("feet", box.position.y)
+			m.set_shader_parameter("body_h", box.size.y)
+			m.set_shader_parameter("whole", 1.0 if FIGURES[model] == "summer_dress" else 0.0)
+			for i: int in mesh.get_surface_count():
+				mesh.surface_set_material(i, m)
+			meshes[model] = mesh
+		var list: Array = groups[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = meshes[model]
+		mm.instance_count = list.size()
+		for i: int in list.size():
+			mm.set_instance_transform(i, list[i][0])
+			mm.set_instance_custom_data(i, list[i][1])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Figures%d_%s" % [key / 16, FIGURES[model]]
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = range_m
+		mmi.visibility_range_end_margin = 6.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		add_child(mmi)
+		seen[key / 16] = true
+	return seen.size()
+
+
+## The card layer into by_chunk: walkers in both directions over the whole pavement depth, singles, and standing
+## clusters of 2 to 4. Person, scale and heading are random per card and never repeat the previous card on a side.
+func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density: float, by_chunk: Dictionary) -> void:
+	var s: float = 1.0
+	var last: Array = [-1, -1]
+	while s < track.length:
+		var c: Vector3 = track.get_point_at(s)
+		var t: Vector3 = track.get_tangent_at(s)
+		t = Vector3(t.x, 0.0, t.z).normalized()
+		var right: Vector3 = t.cross(Vector3.UP).normalized()
+		for si: int in 2:
+			var side: float = -1.0 if si == 0 else 1.0
 			var roll: float = rng.randf()
 			var lat: float = half + rng.randf_range(BAND_IN_M, BAND_OUT_M)
-			var jitter: float = rng.randf_range(-0.7, 0.7)
+			var jitter: float = rng.randf_range(-0.5, 0.5)
 			var person: int = rng.randi_range(0, 7)
-			var scale: float = rng.randf_range(0.93, 1.06)
+			if person == last[si]:
+				person = (person + rng.randi_range(1, 7)) % 8
+			last[si] = person
+			var scale: float = rng.randf_range(0.94, 1.06)
 			var phase: float = rng.randf()
 			var walking: bool = rng.randf() < WALK_SHARE
 			var dir_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
-			var yaw_turn: float = rng.randf_range(-0.6, 0.6)
+			var yaw_turn: float = rng.randf_range(-0.9, 0.9)
+			var cluster: bool = rng.randf() < CLUSTER_SHARE
 			if roll > density:
 				continue
-			if near and rng.randf() < GROUP_SHARE:
-				_group(track, rng, half, s, c, t, right, side, by_chunk)
+			if cluster:
+				_card_cluster(track, rng, half, s, c, t, right, side, by_chunk)
 				continue
-			var pos: Vector3 = c + right * side * lat + t * jitter
+			var pos: Vector3 = c + right * side * lat + t * jitter + Vector3.UP * SIDEWALK_LIFT_M
 			var walk_len: float = 0.0
 			var front: Vector3
 			if walking:
 				var curv: float = absf(track.get_curvature(s))
-				walk_len = WALK_LEN_M if curv < 0.001 else minf(WALK_LEN_M, sqrt(2.4 / curv))
+				walk_len = rng.randf_range(6.0, 11.0)
+				if curv >= 0.001:
+					walk_len = minf(walk_len, sqrt(2.4 / curv))
 				front = t * dir_sign
 			else:
 				front = (-right * side).rotated(Vector3.UP, yaw_turn)  # facing the street, turned a little
@@ -130,35 +243,48 @@ func _place_layer(track: Track, rng: RandomNumberGenerator, half: float, density
 			if walking and (not _clear(track, pos + front * walk_len * 0.5, s, half) or not _clear(track, pos - front * walk_len * 0.5, s, half)
 					or _near_prop(pos + front * walk_len * 0.5) or _near_prop(pos - front * walk_len * 0.5)):
 				walk_len = 0.0
-				front = -right * side
-			var basis := Basis(front.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, front)
-			var k: int = int(s / CHUNK_M)
-			if not by_chunk.has(k):
-				by_chunk[k] = []
-			by_chunk[k].append([Transform3D(basis, pos), Color(float(person) / 8.0, scale, phase, walk_len)])
+				front = (-right * side).rotated(Vector3.UP, yaw_turn)
+			_add_card(by_chunk, s, pos, front, person, scale, phase, walk_len)
 		s += STEP_M
 
 
-## Two or three people standing together at a shop front, turned to the window or to each other.
-func _group(track: Track, rng: RandomNumberGenerator, half: float, s: float, c: Vector3, t: Vector3, right: Vector3, side: float, by_chunk: Dictionary) -> void:
-	var n: int = rng.randi_range(2, 3)
-	var lat: float = half + BAND_OUT_M - rng.randf_range(0.1, 0.5)
-	var to_shop: Vector3 = right * side
-	var k: int = int(s / CHUNK_M) + 1000
+func _add_card(by_chunk: Dictionary, s: float, pos: Vector3, front: Vector3, person: int, scale: float, phase: float, walk_len: float) -> void:
+	var basis := Basis(front.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, front)
+	var k: int = int(s / CHUNK_M)
+	if not by_chunk.has(k):
+		by_chunk[k] = []
+	by_chunk[k].append([Transform3D(basis, pos), Color(float(person) / 8.0, scale, phase, walk_len)])
+
+
+## Two to four people standing together at a random spot of the pavement, turned to each other.
+func _card_cluster(track: Track, rng: RandomNumberGenerator, half: float, s: float, c: Vector3, t: Vector3, right: Vector3, side: float, by_chunk: Dictionary) -> void:
+	var n: int = rng.randi_range(2, 4)
+	var lat: float = half + rng.randf_range(BAND_IN_M + 0.4, BAND_OUT_M)
+	var center: Vector3 = c + right * side * lat
+	var base: float = rng.randf() * TAU
+	var prev: int = -1
 	for i: int in n:
-		var pos: Vector3 = c + right * side * (lat - (0.55 if i == 2 else 0.0)) + t * (float(i) * 0.6 - 0.3)
+		var ang: float = base + float(i) / float(n) * TAU
+		var off := Vector3(sin(ang), 0.0, cos(ang)) * rng.randf_range(0.45, 0.75)
+		var pos: Vector3 = center + off + Vector3.UP * SIDEWALK_LIFT_M
 		if not _clear(track, pos, s, half) or _near_prop(pos):
 			continue
-		var front: Vector3 = to_shop.rotated(Vector3.UP, rng.randf_range(-0.9, 0.9)) if i < 2 else -to_shop
-		var basis := Basis(front.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, front)
-		if not by_chunk.has(k):
-			by_chunk[k] = []
-		by_chunk[k].append([Transform3D(basis, pos), Color(float(rng.randi_range(0, 7)) / 8.0, rng.randf_range(0.93, 1.06), rng.randf(), 0.0)])
+		var front: Vector3 = (-off).normalized().rotated(Vector3.UP, rng.randf_range(-0.6, 0.6))
+		var person: int = rng.randi_range(0, 7)
+		if person == prev:
+			person = (person + rng.randi_range(1, 7)) % 8
+		prev = person
+		_add_card(by_chunk, s, pos, front, person, rng.randf_range(0.94, 1.06), rng.randf(), 0.0)
 
 
 ## Outside the road: the nearest point of the whole track (not only this offset) leaves the road edge plus a gap.
 func _clear(track: Track, pos: Vector3, hint: float, half: float) -> bool:
 	var near_s: float = track.get_progress(pos)
+	for a: float in _span_s:
+		if absf(a - near_s) < SPAN_CLEAR_M:
+			return false
+	if absf(near_s - TRAM.TRAM_S) < TRAM_CLEAR_M and signf(track.get_lateral_offset(pos, near_s)) == signf(TRAM.TRAM_LAT):
+		return false
 	if absf(track.get_lateral_offset(pos, near_s)) < half + ROAD_CLEAR_M:
 		return false
 	return absf(track.get_lateral_offset(pos, hint)) >= half + ROAD_CLEAR_M
