@@ -64,3 +64,4 @@ Manrope, Copyright 2019 The Manrope Project Authors (https://github.com/googlefo
 Concept cars 025 and 049 by Unity Fan (https://sketchfab.com/unityfan777), public domain. Modified: Kestrel Strike, Noctra Azure.
 
 In-app purchases on iOS: "InAppStore" plugin from godot-ios-plugins (https://github.com/godotengine/godot-ios-plugins), Copyright (c) 2021 Godot Engine, MIT licence.
+"Istanbul skyline 03" by SegLig (https://commons.wikimedia.org/wiki/File:Istanbul_skyline_03.jpg), CC BY 4.0. Modified: cropped, seagull removed: far shore by day.

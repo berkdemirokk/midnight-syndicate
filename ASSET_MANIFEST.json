@@ -11639,10 +11639,10 @@
       "id": "far_photo_city_day",
       "kind": "texture",
       "path": "game/assets/world/far_photo/far_city_day.jpg",
-      "source": "generated:ai",
-      "source_url": "",
-      "license": "project-owned",
-      "author": "project (image model output, owner's ChatGPT account)",
+      "source": "cc-by:wikimedia-commons",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Istanbul_skyline_03.jpg",
+      "license": "CC-BY-4.0",
+      "author": "SegLig",
       "tris": 0,
       "texture_sizes": {
         "far_city_day.jpg": [
@@ -11651,11 +11651,11 @@
         ]
       },
       "material_count": 0,
-      "bytes": 745414,
-      "sha256": "f92421c81459860017474443f31b51d061799fe42b079a4ecca33f9b285cc144",
+      "bytes": 445082,
+      "sha256": "05bcf307aad8dbbb7856a627d18053e6da2b8eddc8c6a13252f9167b52b14c6f",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "Straight-on picture of a hillside city across water by day, the far shore of the Bosphorus track (game/world/landmarks/far_scenery.gd). Generated on 2026-11-27 with ChatGPT image generation from a text prompt written for this project (no reference picture uploaded, no text, logos or real landmarks requested). Source PNG: assets_src/ai_generated/chatgpt/photo_panorama_city_day_01.png, edited from the night picture by a text request, not pixel-aligned (the framing changed a little); resized to 2048x1024 for the shipped file."
+      "added": "2026-12-07",
+      "notes": "\"Istanbul skyline 03\" by SegLig, CC BY 4.0 (https://commons.wikimedia.org/wiki/File:Istanbul_skyline_03.jpg). Day far shore: Galata tower and the Beyoglu hill across the Golden Horn, cropped 2:1 with the bottom edge on the quay foot (the water surface in far_scenery.gd). Seagull and a pale leftover patch removed by inpainting (OpenCV TELEA); a faint seam remains in the sky at the top centre. Replaces the generated day far shore. Raw: assets_src/third_party/commons/Istanbul_skyline_03/Istanbul_skyline_03.jpg."
     },
     {
       "id": "far_photo_city_night",
