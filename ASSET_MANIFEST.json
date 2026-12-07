@@ -28621,11 +28621,11 @@
       "tris": 116,
       "texture_sizes": {},
       "material_count": 2,
-      "bytes": 9880,
-      "sha256": "f0fda7f19f930520aed7025ddf1918655e8cb2b5af04f1f07bec81b25fddfef0",
+      "bytes": 9748,
+      "sha256": "8d08eb525fe967d085375fb8b258e06bdd40c647c2b0d38fd09882a6306e2acb",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Bogaz land-side cafe awning, red canvas on iron posts; procedural, assets_src/world/props_real/bogaz/build_bogaz_real.py"
+      "notes": "Bogaz land-side cafe awning, red canvas on iron posts; transform baked; procedural, assets_src/world/props_real/bogaz/build_bogaz_real.py"
     },
     {
       "id": "props_real_bogaz_cafe_set",
@@ -28638,8 +28638,8 @@
       "tris": 284,
       "texture_sizes": {},
       "material_count": 2,
-      "bytes": 20396,
-      "sha256": "07953492392b35f8c3357e7ed1f0becba7c4c5c8882db4f225088227275752d5",
+      "bytes": 20364,
+      "sha256": "c8e1e8cddffa8760b71b53f08950ee49f3bc87968898d3db8bbb90aacd815d74",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Bogaz bistro table and two chairs; procedural, build_bogaz_real.py"
@@ -28655,8 +28655,8 @@
       "tris": 744,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 64564,
-      "sha256": "aa12a9d4ae63baba0b26c9ea55bf1f7dd402ad20ee2d5d7a095abff960908ecd",
+      "bytes": 64476,
+      "sha256": "d11250682b2c9fcf0a29688aeb3bcfdd4214e6e7fec942cf6fd60a9b3d6fd52a",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Bogaz stone flower trough with bloom; procedural, build_bogaz_real.py"
@@ -28672,8 +28672,8 @@
       "tris": 78,
       "texture_sizes": {},
       "material_count": 2,
-      "bytes": 7544,
-      "sha256": "1d8f6a2a4a3f515a202276b36a05df38931c1441977cd2172059e23e00ec6ae0",
+      "bytes": 7468,
+      "sha256": "d9197f8f492e5e0455cbb77b37d6390d946546b02c68013716fb893fbc559fda",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Bogaz period lantern post, emissive glass; procedural, build_bogaz_real.py"

@@ -9,7 +9,7 @@ extends Node3D
 const CENTRE: String = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
 const PROPS: String = "res://assets/world/props_real/bogaz/"
 const BOLLARD: String = "res://assets/world/kits/props/prop_bollard.glb"
-const CAFE_RANGES: Array = [[150.0, 240.0], [370.0, 440.0]]  ## land side terraces, arc length s (m)
+const CAFE_RANGES: Array = [[150.0, 240.0], [370.0, 440.0]]  ## land side terraces, arc length s (m); land side has no waterfront houses (those are on the sea side)
 const QUAY_RANGES: Array = [[120.0, 240.0], [360.0, 620.0]]  ## sea-side bollard runs, s (m)
 const MOSQUE_KEEP_OUT: Array = [[246.0, 354.0], [386.0, 422.0], [626.0, 658.0]]  ## the mosque, its piers and the ferry piers
 const AWNING_STEP_M: float = 16.0
@@ -28,6 +28,8 @@ const LINK_COLOUR: Color = Color(0.05, 0.05, 0.055)
 
 var stats: Dictionary = {}  ## counts for tests: nodes, instances per kind
 var placed: Array[Transform3D] = []  ## every placed transform, for tests (a headless MultiMesh does not hand its transforms back)
+var placed_s: PackedFloat32Array = PackedFloat32Array()  ## arc length s of each placed piece's origin (parallel to placed)
+var placed_aabb: Array[AABB] = []  ## local mesh bounds per placed transform (parallel to placed): the footprint for tests
 var _centre: Array = []  ## [{s, pos, right, tangent, width}]
 var _spacing: float = 2.0
 var _low: bool = false
@@ -86,21 +88,25 @@ func _kept_out(s: float) -> bool:
 
 ## Land side terraces: an awning every AWNING_STEP_M, a bistro set under it, flower boxes and lanterns beside.
 func _add_terrace() -> void:
-	var awnings: Array[Transform3D] = []
-	var sets: Array[Transform3D] = []
-	var flowers: Array[Transform3D] = []
-	var lamps: Array[Transform3D] = []
+	var awnings: Array = []
+	var sets: Array = []
+	var flowers: Array = []
+	var lamps: Array = []
 	for r: Array in CAFE_RANGES:
 		var s: float = float(r[0]) + AWNING_STEP_M * 0.5
 		while s < float(r[1]):
+			var half: float = float(_at(s)["width"]) * 0.5
 			if not _kept_out(s):
-				var half: float = float(_at(s)["width"]) * 0.5
-				awnings.append(_frame(s, half + LAND_OFF_M))
-				sets.append(_frame(s + 1.0, half + LAND_OFF_M + 2.3))
-				if not _low:
-					flowers.append(_frame(s - 6.5, half + 0.55))
-					flowers.append(_frame(s + 6.5, half + 0.55))
-					lamps.append(_frame(s + 3.6, half + 0.8))
+				awnings.append(_piece(s, half + LAND_OFF_M))
+			## every sub-piece is gated on its own s: a flower box can fall in a keep-out range its awning does not
+			if not _kept_out(s + 1.0):
+				sets.append(_piece(s + 1.0, half + LAND_OFF_M + 2.3))
+			if not _low:
+				for off: float in [-6.5, 6.5]:
+					if not _kept_out(s + off):
+						flowers.append(_piece(s + off, half + 0.55))
+				if not _kept_out(s + 3.6):
+					lamps.append(_piece(s + 3.6, half + 0.8))
 			s += AWNING_STEP_M
 	_emit("Awning", "bogaz_cafe_awning.glb", awnings, CHUNK, _lod_end())
 	_emit("CafeSet", "bogaz_cafe_set.glb", sets, CHUNK, _lod_end())
@@ -114,8 +120,8 @@ func _add_terrace() -> void:
 
 ## Sea side: bollards along the promenade kerb, chains between neighbours on High only.
 func _add_quay() -> void:
-	var bollards: Array[Transform3D] = []
-	var links: Array[Transform3D] = []
+	var bollards: Array = []
+	var links: Array = []
 	var bollard_mesh: Mesh = _mesh_of(BOLLARD)
 	for r: Array in QUAY_RANGES:
 		var s: float = float(r[0])
@@ -125,20 +131,22 @@ func _add_quay() -> void:
 				prev = -1.0  ## no chain across the mosque or a pier
 			else:
 				var lat: float = -(float(_at(s)["width"]) * 0.5 + SEA_KERB_M)
-				bollards.append(_frame(s, lat))
+				bollards.append(_piece(s, lat))
 				if prev >= 0.0 and not _low:
 					_chain(prev, s, lat, links)
 				prev = s
 			s += BOLLARD_STEP_M
 	if bollard_mesh != null:
 		_emit("Bollard", "", bollards, CHUNK_BOLLARD, _lod_end(), null, bollard_mesh)
-	_emit_links(links)
+	else:
+		push_warning("BogazDressing: %s did not load, no bollards or chains on the promenade" % BOLLARD)
+	_emit("Chain", "", links, CHUNK_LINK, _lod_end(), _link_material(), _link_mesh())
 	stats["bollards"] = bollards.size()
 	stats["chain_links"] = links.size()
 
 
-## Links of one catenary from the bollard at s0 to the one at s1, on the same kerb line.
-func _chain(s0: float, s1: float, lat: float, out: Array[Transform3D]) -> void:
+## Links of one catenary from the bollard at s0 to the one at s1, on the same kerb line. Each link keeps s0..s1 as its s.
+func _chain(s0: float, s1: float, lat: float, out: Array) -> void:
 	var a: Vector3 = (_frame(s0, lat) * Vector3(0, CHAIN_H_M, 0))
 	var b: Vector3 = (_frame(s1, lat) * Vector3(0, CHAIN_H_M, 0))
 	var n: int = maxi(int(a.distance_to(b) / LINK_STEP_M), 2)
@@ -151,36 +159,44 @@ func _chain(s0: float, s1: float, lat: float, out: Array[Transform3D]) -> void:
 		var dir: Vector3 = p1 - p0
 		if dir.length() < 0.0001:
 			continue
-		out.append(Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP), mid))
+		out.append({"xf": Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP), mid),
+			"s": lerpf(s0, s1, (u0 + u1) * 0.5)})
 
 
 func _sag(a: Vector3, b: Vector3, u: float) -> Vector3:
 	return a.lerp(b, u) + Vector3.DOWN * CHAIN_SAG_M * 4.0 * u * (1.0 - u)
 
 
+func _piece(s: float, lat: float) -> Dictionary:
+	return {"xf": _frame(s, lat), "s": s}
+
+
 func _lod_end() -> float:
 	return LOD_END_LOW_M if _low else LOD_END_M
 
 
-## One MultiMeshInstance per chunk of instances. mesh_override is used when the mesh is not a GLB node (chain links).
-func _emit(node_name: String, file: String, xforms: Array[Transform3D], chunk: int, lod_end: float,
+## One MultiMeshInstance per chunk of pieces ({xf, s} dictionaries). mesh_override is used when the mesh is not a GLB node.
+func _emit(node_name: String, file: String, pieces: Array, chunk: int, lod_end: float,
 		mat_override: Material = null, mesh_override: Mesh = null) -> void:
-	if xforms.is_empty():
+	if pieces.is_empty():
 		return
-	placed.append_array(xforms)
 	var mesh: Mesh = mesh_override if mesh_override != null else _mesh_of(PROPS + file)
 	if mesh == null:
 		return
+	for pc: Dictionary in pieces:
+		placed.append(pc["xf"])
+		placed_s.append(float(pc["s"]))
+		placed_aabb.append(mesh.get_aabb())
 	var i: int = 0
 	var n: int = 0
-	while i < xforms.size():
-		var part: Array = xforms.slice(i, mini(i + chunk, xforms.size()))
+	while i < pieces.size():
+		var part: Array = pieces.slice(i, mini(i + chunk, pieces.size()))
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
 		mm.instance_count = part.size()
 		for k: int in part.size():
-			mm.set_instance_transform(k, part[k])
+			mm.set_instance_transform(k, (part[k] as Dictionary)["xf"])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "%s%d" % [node_name, n]
 		mmi.multimesh = mm
@@ -193,21 +209,24 @@ func _emit(node_name: String, file: String, xforms: Array[Transform3D], chunk: i
 	stats[node_name.to_lower() + "_nodes"] = int(stats.get(node_name.to_lower() + "_nodes", 0)) + n
 
 
-func _emit_links(links: Array[Transform3D]) -> void:
-	if links.is_empty():
-		return
+func _link_mesh() -> Mesh:
 	var box := BoxMesh.new()
 	box.size = Vector3(0.03, 0.03, LINK_STEP_M * 0.8)
+	return box
+
+
+func _link_material() -> Material:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = LINK_COLOUR
 	mat.metallic = 0.6
 	mat.roughness = 0.45
-	_emit("Chain", "", links, CHUNK_LINK, _lod_end(), mat, box)
+	return mat
 
 
 ## First mesh of a GLB (the kit props are one mesh each). Null when the file is missing.
 func _mesh_of(full: String) -> Mesh:
 	if not ResourceLoader.exists(full):
+		push_warning("BogazDressing: missing %s" % full)
 		return null
 	var inst: Node = (load(full) as PackedScene).instantiate()
 	var mesh: Mesh = null

@@ -74,7 +74,8 @@ def join_all(objs, name):
     ob = bpy.context.active_object
     ob.name = name
     ob.data.name = name
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    ## bake the active part's origin and tilt into the vertices: the game places the mesh with no node transform
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     return ob
 
 
