@@ -13,8 +13,11 @@ const LIGHT_RANGE_M: float = 3.0  ## was 4.5: same purple lane wash; 3 m still l
 const LIGHT_ENERGY: float = 0.15  ## was 1.2: A/B city sunset (final pass) showed the purple road wash is this light plus the pool
 ## Night only: the 5beffe7b (2026-11-29) pool and light, the neon pool on the wet road (golden pairs 2026-12-03).
 ## Sunset keeps the muted colour, pool 0.35 and light 0.15 of the final pass.
-const NIGHT_STRENGTH: float = 1.3
-const NIGHT_LIGHT: float = 1.2
+## Owner rejected the full night pool on 2026-12-07 ("Hayır, düzelt"): violet and pink smears on the wet road in
+## front of the car read as fake. Night now keeps the faint sunset accent, so the road reflects the street's own lights.
+## At 0.35 a magenta pool still showed under the rival beside the player (mmtest3 2026-12-07): night pool 0.15.
+const NIGHT_STRENGTH: float = 0.15
+const NIGHT_LIGHT: float = 0.15
 const SUNSET_STRENGTH: float = 0.35
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
 

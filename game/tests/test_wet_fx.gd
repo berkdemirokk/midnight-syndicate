@@ -77,7 +77,7 @@ func test_underglow_only_at_night_and_sunset() -> void:
 	ug.apply_time_of_day("night")
 	check(ug.is_showing(), "underglow hidden at night")
 	check(ug._light.visible, "player light off at night")
-	check(ug.strength > 1.0 and ug._light.light_energy > 1.0, "night underglow is not the full 5beffe7b pool")
+	check(ug.strength < 0.5 and ug._light.light_energy < 0.5, "night underglow smears the wet road (owner 2026-12-07: faint accent only)")
 	ug.apply_time_of_day("sunset")
 	check(ug.strength < 0.5 and ug._light.light_energy < 0.5, "sunset underglow is not the faint accent")
 	ug.apply_time_of_day("night")

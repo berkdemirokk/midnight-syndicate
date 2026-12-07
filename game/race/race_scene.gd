@@ -406,6 +406,7 @@ func _build_race() -> void:
 		if Settings.get_preset_id() == "low":
 			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
 			dressing.barrier_range_m = EVENT_BARRIER_RANGE_LOW_M
+			dressing.low_life = true  # spectators and flags on the quay too, inside the same range
 		dressing.name = "EventDressing"
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)

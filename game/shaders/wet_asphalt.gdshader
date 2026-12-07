@@ -80,6 +80,10 @@ uniform vec3 sheen_color : source_color = vec3(0.09, 0.11, 0.16);
 // reflected view ray, blurred by mip level and smeared along the elevation, so lit windows streak on the wet road.
 uniform sampler2D pano_reflection : source_color, filter_linear_mipmap, repeat_enable;
 uniform float pano_strength : hint_range(0.0, 4.0) = 0.0;
+// Low: a soft, heavily blurred spill of the lit shop band under the light-only streaks. The gate below keeps the sharp
+// reflection to the lights; without this the Low night road lost the warm shop glow (scorecard 2026-12-07b).
+uniform float warm_spill : hint_range(0.0, 1.0) = 0.35;
+uniform vec3 spill_tint : source_color = vec3(1.0, 0.7, 0.42);  // shop light colour: the street pictures are cool, the shop band is sodium and tungsten
 
 varying vec3 world_pos;
 
@@ -303,6 +307,11 @@ void fragment() {
 				pr += textureLod(pano_reflection, vec2(u, v + float(i) * 0.032), lod).rgb;
 			}
 			pr *= 0.142857;
+			// the shop band as a soft glow: the same 7-tap read before the light gate, dim and broad (not the old orange sheet)
+			// half its colour from the shop light (a cool street picture gave a blue spill); brightness follows the
+			// picture, so the spill stays where the shops are (a compressed level made the Low Bogaz road one pale sheet)
+			float sl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
+			em += mix(pr, sl * spill_tint, 0.5) * f2 * patchy * wetness * warm_spill * pano_strength * 0.5;
 			// only the lights reflect: the lit facade band averaged into one orange water sheet
 			float pl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
 			pr = mix(vec3(pl), pr, reflection_saturation) * smoothstep(0.1, 0.5, pl) * 2.4;
