@@ -1451,6 +1451,144 @@
         },
         "pinned_utc": "2026-12-01T07:20:00Z"
       }
+    },
+    {
+      "id": "concrete_slab_wall",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Maslak_PodiumConcrete",
+      "use": "Maslak podium cladding and plinths, photo concrete slabs",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Concrete Slab Wall",
+        "category": "Concrete/Cast Walls & Floors/Bare Cast",
+        "authors": [
+          "Dimitrios Savva"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/concrete_slab_wall",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_slab_wall/concrete_slab_wall_diff_1k.jpg",
+            "md5": "1cd404709fbbdda83c1d2d2a6cac4e5c",
+            "size": 576735,
+            "filename": "concrete_slab_wall_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_slab_wall/concrete_slab_wall_nor_gl_1k.jpg",
+            "md5": "fb4b356ee0e9eaa8726f39bddd330f21",
+            "size": 740730,
+            "filename": "concrete_slab_wall_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_slab_wall/concrete_slab_wall_rough_1k.jpg",
+            "md5": "7acd6cb99c85f32821194d4b17a399be",
+            "size": 305483,
+            "filename": "concrete_slab_wall_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-07T19:29:10Z"
+      }
+    },
+    {
+      "id": "dirty_concrete",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Maslak_PlinthGrime",
+      "use": "Maslak plinth foot weathering, planter and bench concrete",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Dirty Concrete",
+        "category": "Concrete/Cast Walls & Floors/Bare Cast",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/dirty_concrete",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_concrete/dirty_concrete_diff_1k.jpg",
+            "md5": "c6a8dc8bd2aa5f81e7038561f7e602a8",
+            "size": 666452,
+            "filename": "dirty_concrete_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_concrete/dirty_concrete_nor_gl_1k.jpg",
+            "md5": "bf8286fc94f90dbc117efafe5bb381c0",
+            "size": 350169,
+            "filename": "dirty_concrete_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_concrete/dirty_concrete_rough_1k.jpg",
+            "md5": "8a2d15060edb6eee11f454670dd6d228",
+            "size": 276785,
+            "filename": "dirty_concrete_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-07T19:29:11Z"
+      }
+    },
+    {
+      "id": "granite_tile_03",
+      "kind": "texture",
+      "res": "1k",
+      "material": "M_Maslak_Granite",
+      "use": "Maslak lobby apron and plinth stone",
+      "maps": {
+        "basecolor": "Diffuse",
+        "normal": "nor_gl",
+        "roughness": "Rough"
+      },
+      "pin": {
+        "name": "Granite Tile 03",
+        "category": "Stone/Slabs & Tiles/Granite",
+        "authors": [
+          "Charlotte Baglioni"
+        ],
+        "licence": "CC0-1.0",
+        "licence_basis": "polyhaven.com/license (site-wide CC0); API licence field: absent",
+        "source_url": "https://polyhaven.com/a/granite_tile_03",
+        "files": {
+          "basecolor": {
+            "file_key": "Diffuse",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_diff_1k.jpg",
+            "md5": "00d37a8ed649c60d5d9f3f6d740e3bfb",
+            "size": 1056664,
+            "filename": "granite_tile_03_diff_1k.jpg"
+          },
+          "normal": {
+            "file_key": "nor_gl",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_nor_gl_1k.jpg",
+            "md5": "446391b39eec599447a4ab8b9ca35eaf",
+            "size": 778769,
+            "filename": "granite_tile_03_nor_gl_1k.jpg"
+          },
+          "roughness": {
+            "file_key": "Rough",
+            "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_rough_1k.jpg",
+            "md5": "7c5fc2113bea1833f2432138f620332e",
+            "size": 375664,
+            "filename": "granite_tile_03_rough_1k.jpg"
+          }
+        },
+        "pinned_utc": "2026-12-07T19:29:11Z"
+      }
     }
   ]
 }
