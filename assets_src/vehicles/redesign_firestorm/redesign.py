@@ -661,6 +661,80 @@ def interior():
     add_mirror(o)
 
 
+PAINT_MATS = ("CarBody", "fs_paint")
+
+
+def panel_edges():
+    """Paint ends at a crisp fold. The source rolls every panel edge through 90 degrees into an inward flange (a 3 cm
+    weighted bevel under Subsurf), so the clearcoat met a ring of one-sided, fast-turning normals at every gap: all of
+    the worst 1% paint noise sat on those rings (p99 15.3, interior only 2.8). The flange strip (the cage faces on a
+    panel's open border, the mirror seam excepted) takes the gasket material, the dark gap seen between panels, and
+    the fold edge trades its bevel for a full crease."""
+    for o in bpy.data.objects:
+        if o.type != "MESH" or not any(m.type == "SUBSURF" for m in o.modifiers):
+            continue
+        slots = {i for i, m in enumerate(o.data.materials) if m and m.name in PAINT_MATS}
+        if not slots:
+            continue
+        mirror_axes = [a for m in o.modifiers if m.type == "MIRROR" for a in range(3) if m.use_axis[a]]
+        if o.data.materials.find("fs_gasket") < 0:
+            o.data.materials.append(mat("fs_gasket"))
+        g = o.data.materials.find("fs_gasket")
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bw = bm.edges.layers.float.get("bevel_weight_edge")
+        cr = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
+        on_mirror = lambda e: any(all(abs(v.co[a]) < 1e-4 for v in e.verts) for a in mirror_axes)
+        border = [e for e in bm.edges if e.is_boundary and not on_mirror(e)]
+        border_verts = {v for e in border for v in e.verts}
+        edge_faces = {f for e in border for f in e.link_faces if f.material_index in slots}
+        # fold: an edge off the border between an edge face and a face further in. A strip panel with no face further
+        # in (a sill, a trim band) has no fold and stays paint.
+        fold_edges = [e for e in bm.edges
+                      if len(e.link_faces) == 2 and sum(f in edge_faces for f in e.link_faces) == 1
+                      and all(f.material_index in slots for f in e.link_faces)
+                      and not any(v in border_verts for v in e.verts)]
+        flange = {f for e in fold_edges for f in e.link_faces if f in edge_faces}
+        for f in flange:
+            f.material_index = g
+        for e in fold_edges:
+            if bw:
+                e[bw] = 0.0
+            e[cr] = 1.0
+        split, ngons = support_folds(bm, fold_edges, flange)
+        bm.to_mesh(o.data)
+        bm.free()
+        print("[panel_edges] %s: %d flange faces, %d folds, %d radial edges split, %d n-gons"
+              % (o.name, len(flange), len(fold_edges), split, ngons))
+
+
+SUPPORT_T = 0.3  # the support loop sits this far along each radial edge from the fold
+
+
+def support_folds(bm, fold_edges, flange):
+    """One edge loop parallel to every fold, on the panel side. The cage has a single coarse face between the fold and
+    the panel, so after one Subsurf level the last ring before the crease turned about 25 degrees and its one-sided
+    normals stayed the worst paint noise (p99 12.9). With the loop on the straight cage edge the surface runs flat into
+    the crease and the bend moves inside the panel, where it is smooth both ways. Returns (edges split, n-gons left)."""
+    fold_verts = {v for e in fold_edges for v in e.verts}
+    radial = [e for e in bm.edges
+              if sum(v in fold_verts for v in e.verts) == 1 and e.link_faces
+              and not any(x in flange for x in e.link_faces)]
+    new_verts = set()
+    for e in radial:
+        f = e.verts[0] if e.verts[0] in fold_verts else e.verts[1]
+        _e, v = bmesh.utils.edge_split(e, f, SUPPORT_T)
+        new_verts.add(v)
+    ngons = 0
+    for face in list({x for v in new_verts for x in v.link_faces}):
+        vs = [v for v in face.verts if v in new_verts]
+        if len(vs) == 2:
+            bmesh.ops.connect_verts(bm, verts=vs)
+        else:
+            ngons += 1
+    return len(radial), ngons
+
+
 def wheels():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     try:
@@ -676,7 +750,7 @@ def underbody():
 
 
 STEPS = [front_blade, ducktail, rear_lights, exhaust_and_diffuser, underbody,
-         side_intake, panels, engine_cover, hood_vents, front_intakes, badges, interior, wheels]
+         side_intake, panels, engine_cover, hood_vents, front_intakes, badges, panel_edges, interior, wheels]
 
 for step in STEPS:
     step()

@@ -1,5 +1,35 @@
 # Progress
 
+## Session 2026-12-07 (later): hero car 2, Kestrel Strike = Aerovane Raze (Firestorm redesign)
+- `4eb46091` Kestrel Strike rebuilt from "Modern Sport Car 3D Concept - Firestorm Inferno" (jojoclaim, CC BY 4.0,
+  owner-approved download) and redesigned into an original car in Blender
+  (`assets_src/vehicles/redesign_firestorm/redesign.py`, wheels in `wheels.py`): front light blade, ducktail, rear light
+  bar and claw lamps, side and front intakes, splitter, bonnet vents, slatted engine cover, new wheels and brakes,
+  AEROVANE wordmark and chevron badges, simple interior; the author's wing, lamps, exhausts and logo are gone. Every
+  step edits the sub-D cage, so the surfaces still come out of Catmull-Clark. Licence rows, credits and evidence updated.
+- Paint surface, second commit (this entry): official gates on the shipped LOD0, noise p99 26.0 -> 5.0 deg (gate 9),
+  disagreement 14.3 -> 0.0 (gate 12), LOD0 66,186 tris (gate 90k). Moved to CARS_FIXED. Root cause by per-vertex
+  probing: all of the worst 1% sat on the paint boundary (interior p99 2.6). Three fixes, each measured:
+  1. Geometry (`panel_edges` in redesign.py): the inward flange strip of every panel becomes the gasket (the dark gap
+     seen between panels), the fold edge trades its 3 cm weighted bevel for a full crease, and one support loop runs
+     beside each fold, so the paint runs flat into a crisp edge. 15.3 -> 12.0. (Swinging tucked fold vertices out was
+     tried and dropped: 12.9 -> 12.7 for moves up to 43 mm.)
+  2. Pipeline weld (`prepare_vehicle.py`): with `merge_vertices` the bucket now keys vertices by position inside each
+     source object, because the importer left UV-seam copies apart (93 of the worst 134). 12.0 -> 9.8.
+  3. `paint_unify_deg` (new config key, off by default, 30 on kestrel_strike): at each welded point, corner normals
+     within 30 deg of a group seed share one mean; the 40 deg smoothing test is per face, so three faces round one
+     point could end 5-30 deg apart on one panel and split the point. 9.8 -> 5.0.
+  Other `merge_vertices` cars (bosfor_vali, kestrel_lynx, kestrel_revenant, noctra_azure, noctra_regent) pick up fix 2
+  on their next rebuild only; their shipped files are unchanged.
+- Evidence (frames untracked, sidecars tracked): `evidence/screens/hero_car/kestrel_strike/` before/after, studio
+  `car_studio_paint5`, same cameras, 1920x1080, preset high, RTX 5060 Ti desktop, lighting_valid true. Local: 114 car
+  tests 0 failed; asset manifest 1526 records, 0 failing. Full suite: CI.
+- PR #16 and #17 are merged (main = 08bc2379), so this work needs its own branch and PR against main.
+- Studio split the same day: city-quality (lead: shared kits, Arden Bay, Galata, Bogaz, Maslak, Ortakoy pilot),
+  district-taksim, district-nisantasi, district-dolapdere, district-yildirim, gameplay-race; each on its own branch,
+  capture lock `C:\Users\berk\car race\.capture.lock`, nothing pushed without the owner. The owner's district reference
+  photos (Galata, Taksim, Maslak, Nisantasi, Dolapdere, Yildirim) were passed on as the quality bar, mood only.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
