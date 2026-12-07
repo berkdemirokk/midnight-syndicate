@@ -1,24 +1,27 @@
 extends Node3D
-## Taksim nostalgic tram on the Cumhuriyet / Istiklal straight (build_tram.py): one parked car on the left kerb-side
-## strip of the sidewalk, beside the racing line and clear of it, with two inset steel rails along the whole straight
-## under it. The road edge is the ambient traffic's lane (traffic_system.gd, 3.25 m out plus a nudge to the kerb) and
-## a car in the road stopped traffic and AI (taksim AI race and sprint tests), so the tram stands behind the kerb guard
-## at a spot (s 280-300) with no sidewalk prop and the first-row fronts at 9 m; the crowd keeps clear of it. LOD0 (lit interior, 8.2k tris) to LOD0_END_M, LOD1 (2.7k)
-## beyond. Headlamp, destination board and interior glow after dark; the glass is see-through.
-## The body collides on the props layer (8), which the kerb guard's rays ignore, so the guard wall stays on the kerb.
+## Taksim nostalgic tram on the Cumhuriyet / Istiklal straight (build_tram.py), like concept 03: one car standing on
+## centre rails in the middle of the street, at mid-straight (s 470: 340 m after the start line, 330 m before the
+## braking zone of the hairpin, the straight's curvature there is below 1/1500 m). The 10.5 m road leaves 4.05 m
+## beside the body on each side; the traffic lanes (3.25 m out) clear it by 1.15 m. The rails run the whole straight.
+## Rivals and the autopilot steer round it: OBSTACLE_POINTS marker nodes along its length join AIDriver's
+## STATIC_OBSTACLE_GROUP (sensed like a standing traffic car). The body collides on the props layer (8), which race cars
+## hit and the kerb guard's rays ignore. LOD0 (lit interior) to LOD0_END_M, LOD1 beyond; headlamp, markers,
+## destination board and interior glow after dark. Built on the track's ready signal, before the drivers' setup.
 
+const OBSTACLE: Script = preload("res://world/istanbul_taksim/taksim_obstacle.gd")
 const LOD0: String = "res://assets/world/istanbul_taksim/tram/taksim_tram_lod0.glb"
 const LOD1: String = "res://assets/world/istanbul_taksim/tram/taksim_tram_lod1.glb"
-const TRAM_S: float = 290.0  ## track offset of the car centre
-const TRAM_LAT: float = -7.0  ## lateral offset of the car centre (negative = left): body 5.8-8.2 m out, fronts at 9.05
-const SIDEWALK_LIFT_M: float = 0.2  ## CityBuilder.SIDEWALK_LIFT_M
+const TRAM_S: float = 650.0  ## track offset of the car centre (between the 20 m road-surface ray samples of test_istanbul_taksim); past the lap-1 pack (s 470 made the field brake at ~10 s)
+const TRAM_LAT: float = 0.0  ## centre rails
+const OBSTACLE_POINTS: Array = [-6.0, -3.0, 0.0, 3.0, 6.0]  ## m along the car: AIDriver senses points, the car is 13 m long
+const SIDEWALK_LIFT_M: float = 0.0  ## the rails lie in the road
 const RAIL_S0: float = 40.0  ## the rails run from here...
 const RAIL_S1: float = 840.0  ## ...to here (the end of the straight)
 const RAIL_GAUGE_HALF: float = 0.7175
 const RAIL_W: float = 0.075
 const RAIL_STEP_M: float = 4.0
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
-const LOD0_END_M: Dictionary = {"high": 80.0, "medium": 65.0, "low": 45.0}
+const LOD0_END_M: Dictionary = {"high": 60.0, "medium": 60.0, "low": 45.0}
 const LOD1_END_M: float = 700.0
 const PROPS_LAYER: int = 8
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
@@ -45,7 +48,11 @@ var lods: int = 0
 
 
 func _ready() -> void:
-	call_deferred("_build")
+	var p: Node = get_parent()
+	if p != null and not p.is_node_ready():
+		p.ready.connect(_build, CONNECT_ONE_SHOT)
+	else:
+		call_deferred("_build")
 
 
 func _build() -> void:
@@ -75,6 +82,13 @@ func _build() -> void:
 	body.add_child(cs)
 	body.transform = tram_xf
 	add_child(body)
+	for a: float in OBSTACLE_POINTS:
+		var o: Node3D = OBSTACLE.new()
+		o.name = "AIObstacle%d" % int(a)
+		o.s = fposmod(TRAM_S + a, track.length)
+		o.position = tram_xf.origin + tram_xf.basis.x * a
+		o.add_to_group(AIDriver.STATIC_OBSTACLE_GROUP)
+		add_child(o)
 	print("[TAKSIM_TRAM] lods=%d rails_m=%.0f s=%.0f lat=%.1f preset=%s tod=%s" % [lods, rail_length_m, TRAM_S, TRAM_LAT, preset, tod])
 
 
@@ -100,7 +114,8 @@ func _add_lod(path: String, nm: String, begin: float, end: float, ti: int) -> vo
 	mi.visibility_range_begin_margin = 6.0 if begin > 0.0 else 0.0
 	mi.visibility_range_end_margin = 6.0
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if begin == 0.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# sun shadow only: at night every shadowed street omni re-drew LOD0 (+128k prims on the High spot frame)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if begin == 0.0 and ti == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	root.free()
 	lods += 1
@@ -125,7 +140,7 @@ func _material(mat_name: String, ti: int) -> StandardMaterial3D:
 	return m
 
 
-## Two thin steel strips inset in the paving along the straight, at the tram's gauge, one mesh (one draw).
+## Two thin steel strips inset in the road along the straight, at the tram's gauge, one mesh (one draw).
 func _build_rails(track: Track) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
