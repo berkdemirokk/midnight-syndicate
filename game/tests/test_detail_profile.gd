@@ -20,9 +20,12 @@ const PHONE: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 140.0, "prop_lod1_b
 ## Low LOD1 to 110 m (was 35, copied from Yildirim): past 35 m the facades became grey impostor boxes on Low (Taksim Low
 ## day 2026-12-07). Measured at 110 m, Low, 10 s after GO: Taksim 165,422 tris / 202 draws worst, Nisantasi 129,449 / 140,
 ## Dolapdere 156,637 / 180, Yildirim 158,367 / 148 (desktop counts; the 230k / 230 Low cap keeps >= 10 % headroom).
-const PHONE_LOW: Dictionary = {"lod0_end_m": 10.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
-## Yildirim keeps LOD0 to 18 m on Low (fx/r4-lowdist: the district with Low draw headroom; window frames instead of flat panes)
-const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 18.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+## Low LOD0 to 35 m (was 10, Yildirim 18): at 10 m nearly every facade on Low was the flat LOD1 card (both reviewers,
+## QUALITY_SCORECARD 2026-12-07). Measured at 35 m, Low, 10 s after GO: Taksim 193,774 / 187 worst, Nisantasi 150,945 / 139,
+## Dolapdere 176,361 / 180, Yildirim 187,631 / 153 (desktop counts, under the 230k / 230 Low cap).
+const PHONE_LOW: Dictionary = {"lod0_end_m": 35.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
+## Yildirim: same as the other districts since the 35 m Low LOD0 (was 18 m, fx/r4-lowdist)
+const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 35.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 
 
 func _low(path: String) -> Dictionary:
