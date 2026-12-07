@@ -8,7 +8,10 @@ extends Node3D
 
 const DIR: String = "res://assets/world/kits/landmarks/"
 const SHADER: Shader = preload("res://world/landmarks/landmark.gdshader")
-const LOD_FILES: PackedStringArray = ["landmark_mosque_lod0.glb", "landmark_mosque_lod1.glb", "landmark_mosque_lod2.glb"]
+## v2 kit (build_mosque_v2.py, 2026-12-07): real dome drum, set-in arched windows, fluted minarets. Its origin is the
+## hall's own ground centre, so KIT_OFFSET puts the hall where the v1 kit had it, behind the quay edge.
+const LOD_FILES: PackedStringArray = ["landmark_mosque_v2_lod0.glb", "landmark_mosque_v2_lod1.glb", "landmark_mosque_v2_lod2.glb"]
+const KIT_OFFSET: Vector3 = Vector3(0.0, 0.0, -18.0)
 const LOD_RANGES: Array = [[0.0, 120.0], [120.0, 320.0], [320.0, 1400.0]]  ## metres from the camera
 const PLACE_S_M: float = 300.0  ## metres along the racing line: the straight with open water on the left
 const EDGE_LAT_M: float = -13.0  ## lateral of the quay's landward edge: the seaside railing (sea side is negative)
@@ -68,9 +71,10 @@ func setup(track: Track) -> void:
 	for i: int in LOD_FILES.size():
 		var root: Node3D = (load(DIR + LOD_FILES[i]) as PackedScene).instantiate() as Node3D
 		add_child(root)
+		root.position = KIT_OFFSET
 		for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
 			_style(mi as MeshInstance3D, i)
-	_add_photo_walls()
+	# no photo walls: they were cut for the v1 hall walls, the v2 kit carries its window relief in geometry
 	_add_collider()
 	_add_lights()
 	set_night(_night)

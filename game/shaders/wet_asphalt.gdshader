@@ -98,6 +98,10 @@ uniform float streak_saturation : hint_range(0.0, 2.0) = 1.0;
 uniform float streak_gain : hint_range(0.0, 8.0) = 0.0;
 uniform float streak_threshold : hint_range(0.0, 1.0) = 0.8;
 uniform float streak_cap : hint_range(0.5, 4.0) = 1.3;
+// Break-up of the mirror and the bold streak (0 = off, per track at night): 1 m noise cells cut the long mirror columns
+// into short soft dashes, and the road nearest the camera (under 3-16 m) keeps less of the mirror. The hard gold bars of
+// the lit shop fronts on Yildirim, Dolapdere and Nisantasi read as glass, not wet asphalt (lead review 2026-12-07).
+uniform float streak_break : hint_range(0.0, 1.0) = 0.0;
 // Puddle mask variety of the mirror pools (0 = the round 3 m pools): pools stretched along the street diagonal, sizes varied
 // by a 11 m noise, plus a sparse set of larger 7 m pools.
 uniform float puddle_variety : hint_range(0.0, 1.0) = 0.0;
@@ -414,10 +418,18 @@ void fragment() {
 		float big = smoothstep(0.66, 0.72, vnoise(wp / 7.5 + 31.0)) * puddle_variety;
 		float pool = max(max(puddle, smoothstep(pthr, pthr + 0.08, pn)), big);
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
-		EMISSION = refl * fres * amount * reflection_strength * ao;
+		float brk = 1.0;
+		if (streak_break > 0.0) {
+			float cell = smoothstep(0.32, 0.68, vnoise(wp / 0.9 + 17.0)) * 0.7 + vnoise(wp / 0.35 + 5.0) * 0.3;
+			float near = smoothstep(3.0, 16.0, length(world_pos - CAMERA_POSITION_WORLD));
+			brk = mix(1.0, mix(0.2, 1.0, cell) * mix(0.25, 1.0, near), streak_break);
+			// the pools too: spared, they carried the long mirror columns on their own (pass 2 sheet, 2026-12-08)
+			amount *= mix(1.0, mix(0.45, 1.0, smoothstep(0.4, 0.75, vnoise(wp / 0.6 + 41.0))), streak_break * pool);
+		}
+		EMISSION = refl * fres * amount * reflection_strength * ao * brk;
 		if (bold) {
 			float fs = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
-			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao;
+			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao * brk;
 			float bm = max(bs.r, max(bs.g, bs.b));
 			EMISSION += bs * (streak_cap / max(bm, streak_cap));  // cap the brightest channel, keep the hue
 		}
