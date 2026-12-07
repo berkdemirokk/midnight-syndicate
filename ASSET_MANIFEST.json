@@ -18981,8 +18981,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 483053,
-      "sha256": "cb13af5eb0ea89c19671ef63b342e4dec9cfda6416d757ce2d6bf7b9eaeaa92b",
+      "bytes": 492445,
+      "sha256": "539530b7f52eeedf81ac69f63f385c79917fce34f75757a5d2f206f417c26961",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py; Yildirim detail props appended by build_details_yildirim.py"
@@ -20050,8 +20050,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 4861,
-      "sha256": "a747cf3ac5ac7ccdec59263be03806f64d3c76fd289f5ff3ec90e0d5c448b4c4",
+      "bytes": 8481,
+      "sha256": "c11fae350df7c7954682693e4417a03ea55dea0dc1e3033456cc9248d3e8a1dd",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
@@ -28609,6 +28609,699 @@
       "test_result": "pass",
       "added": "2026-12-06",
       "notes": "Istanbul facade attachment (assets_src/world/kit_istanbul_ext)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_a1_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_a1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 616680,
+      "sha256": "00441954fc870d8242707e4d982ce0189856d7eb42b4bbe1f6afeae05e6673ff",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_a1_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_a1_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_a1_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 209902,
+      "sha256": "f569c8cbac3899dd02d8004c0fab89be47ff8ca560169eec2d2aaec24a681db6",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_a1_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_a1_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_a1_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7345,
+      "sha256": "d6d0b5ed49c9548cbe28a751b695f32b3e8a26f868836b1d19af909f122f8d31",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_a2_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_a2.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 845384,
+      "sha256": "c880a36f67f5ed36e4526133906d25d8dbf2e97a6357af1684a4ceae010e976a",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_a2_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_a2_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_a2_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 208732,
+      "sha256": "47e8a17a39ce016e839b7ccaeb648f4485216dec569aab7eaf241e481d048d1c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_a2_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_a2_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_a2_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 6953,
+      "sha256": "15582dc1bf7a7302e78c6ede71492c2ce92618214351c03e68bf14e998ce227f",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_b1_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_b1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 609704,
+      "sha256": "f69437c079b93ed49d2d7bbc06b1be2af505190ff47b701ad2bcf55ad09958ae",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_b1_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_b1_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_b1_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 170127,
+      "sha256": "66310761359078c706e2f01ad21e4469b34457267a072d80ba7757679e4d73c2",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_b1_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_b1_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_b1_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8189,
+      "sha256": "5ec8b0277045ea78f3beba0181f0e46a0720d42ee48545dab6e7c8a6e76a7327",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_b2_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_b2.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 704316,
+      "sha256": "ab3d9f82a33bca78e410213af143c9d6d3ba739e285140e53714df09c08c207e",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_b2_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_b2_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_b2_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 206586,
+      "sha256": "0529b75bd50a32dd963902da71669d4b4d38fb2533ffddc4a017539b29194b6c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_b2_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_b2_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_b2_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7836,
+      "sha256": "3fbcbaa81df800322396b8c2f7b512e1472242b7101cfc0b6a073d9b0a0899c9",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_c1_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_c1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 402868,
+      "sha256": "8c7186ae142d6c380089d20a2d299c46990a33aefdf69497d09b32dec12a575b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_c1_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_c1_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_c1_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 206420,
+      "sha256": "a0ef99f7a0582a75849a55bcacf854dda7f60fd847db7d6fb1c91666615025fc",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_c1_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_c1_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_c1_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7089,
+      "sha256": "35d70c5369847310a03daead7ed04185a14d3526ba97f7ef666f479516db3142",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_c2_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_c2.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 398532,
+      "sha256": "dd5e13db6a84a608f0d5328d81d9f0ecc89c23d39e4fbc635d71384808f8512f",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_c2_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_c2_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_c2_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 192507,
+      "sha256": "b538c36f006cb2a82f906b335c19f0880c13dd1b5e3a964868abfeb51915532c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_c2_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_c2_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_c2_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7532,
+      "sha256": "f8771e0d2acec6c2e35202504790c948a49bf2bcdcf4fcedc5d71c513063dd2d",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_d1_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_d1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1015204,
+      "sha256": "931d88af78fccf2db3626e291cd0dcb8b12e7c6cadc748a14bcd357e69a928a5",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_d1_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_d1_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_d1_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 191243,
+      "sha256": "d5fdc8a949d5ae0077e6d91c80da48f1f5154c2784c0bb4d6f15a50081a8f56f",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_d1_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_d1_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_d1_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8475,
+      "sha256": "aa7f1d17f0d2eff09d4d9d154638684a7e30963c5d79bbabfdc11b2483c6e021",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_d2_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_d2.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 810992,
+      "sha256": "3f712bfc6a2184f628631f2c725976aa875fa0545549e20910c2605fbbcbca0b",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_d2_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_d2_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_d2_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 162394,
+      "sha256": "5d4ba4fa92f3e17ec8a37ec8e0e270ecfe04c8774f383e50ebdfc0fc53169d90",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_d2_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_d2_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_d2_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8135,
+      "sha256": "8c99db1ba2f8fe6de466c25e613a571ef34f2aa4b436657bf94509ff97667964",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_e1_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_e1.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 992868,
+      "sha256": "c671a4ef36310b62b01aef3b9dc9f08b70d066388979232abbfbd7f620fa7ae5",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_e1_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_e1_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_e1_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 192367,
+      "sha256": "1754d1bf33318d468ea9827bffb125cfca85f1a5104f815ff2d6c23436bf1c10",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_e1_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_e1_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_e1_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 8649,
+      "sha256": "669858840148d17cc47734163c90a600286e83d694ba7427f6bf605bb77c5442",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_kit_bld_yd_e2_glb",
+      "kind": "model",
+      "path": "game/assets/world/yildirim/kit/bld_yd_e2.glb",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 868824,
+      "sha256": "f3d62385804c5cc19598370ea97903d7c162e7104c7421690e725e2c7a6ce8f8",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_e2_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_e2_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_e2_basecolor.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 204943,
+      "sha256": "cec71b95406ac2bc60711d2dbc3fd32c1877bb2828493867b5f61af2934a78d4",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_kits_buildings_textures_impostor_bld_yd_e2_emissive_png",
+      "kind": "texture",
+      "path": "game/assets/world/kits/buildings/textures/impostor_bld_yd_e2_emissive.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "impostor_bld_yd_e2_emissive.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 7177,
+      "sha256": "1652e589a82fb46f35282a29a9b595fec0cd982cbf3f005846da4ce5cf7d05da",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_blocks_catalog_json",
+      "kind": "generated",
+      "path": "game/assets/world/yildirim/blocks/catalog.json",
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 18297,
+      "sha256": "6595a46a14d1ae8f5b272a97ac556902d07d6fe405e361c5e3b7cf689a47f321",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim blocks bld_yd_* (assets_src/world/tracks/istanbul_yildirim/build_yd_blocks.py)"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_trim_yd_trim_basecolor_png",
+      "kind": "texture",
+      "path": "game/assets/world/yildirim/trim/yd_trim_basecolor.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "yd_trim_basecolor.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2288709,
+      "sha256": "ea7d872e7c1d6e8f1264255e68d06c92131303a2782465f28310bcdeb180133c",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim trim sheet (assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py); grain from a CC0 Poly Haven set"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_trim_yd_trim_normal_png",
+      "kind": "texture",
+      "path": "game/assets/world/yildirim/trim/yd_trim_normal.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "yd_trim_normal.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 110570,
+      "sha256": "9290b793902bc44f156ebcb12cad3f6aeba474eabcee564f8694914fd2ef6367",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim trim sheet (assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py); grain from a CC0 Poly Haven set"
+    },
+    {
+      "id": "yildirim_blocks_yildirim_trim_yd_trim_roughness_png",
+      "kind": "texture",
+      "path": "game/assets/world/yildirim/trim/yd_trim_roughness.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "yd_trim_roughness.png": [
+          2048,
+          2048
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1269700,
+      "sha256": "e0f14d647ca7cf54e35211cfaff37b11e80872393ead77eeb3b6cb019a218ef8",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Yildirim trim sheet (assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py); grain from a CC0 Poly Haven set"
     }
   ]
 }
