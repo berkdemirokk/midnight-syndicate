@@ -68,7 +68,7 @@ const TRACK_HOURS: Dictionary = {
 	# heavy blue sky and almost no clouds (gpu_verify 20261203_191912).
 	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05, "road_vertical_streak": 1.0,
 		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
-	"istanbul_taksim": {"night": {"road_streak_length": 0.8, "road_streak_saturation": 1.3, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45, "road_vertical_streak": 1.0}},
+	"istanbul_taksim": {"night": {"ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.8, "road_streak_saturation": 1.3, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45, "road_vertical_streak": 1.0}},
 	"istanbul_nisantasi": {"night": {"road_streak_length": 0.7, "road_streak_saturation": 1.25, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}, "day": {"ambient_color": Color(0.80, 0.86, 0.98), "road_vertical_streak": 1.0}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
