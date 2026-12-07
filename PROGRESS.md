@@ -1,5 +1,23 @@
 # Progress
 
+## Session 2026-12-07 (later): Velmar Fulmen on the Tokii shell, LOD0 cap 150k
+
+- Owner decision: close-up LOD0 cap 90k -> 150k (tests: test_car_licensed, _asset, _atmaca, _bruiser, _kestrel, _vela,
+  test_wave12_heroes). LOD1 28k and LOD2 7k unchanged. Desktop or iPhone frame-time cost not measured yet.
+- New pipeline step assets_src/pipeline/paint_subd.py (config key "paint_subd"): the paint faces get one creased
+  Catmull-Clark level, no collapse afterwards. Called by rebuild_vehicles.py before prepare_vehicle.py.
+- bosfor_yildirim (shown as Velmar Fulmen) now uses "Tokii Abyss GT.7 V12" by Nyx421 (CC BY 4.0, Sketchfab): maker
+  badges and sticker labels dropped at ingest, rescaled to 4.98 m (wheelbase 2.64 kept), added plate, tail lamp atlas,
+  pipes at the centre exits. Paint noise 14.8 -> 6.3, disagreement 10.6 -> 0.7. LOD0 137,612, LOD1 23,159, LOD2 6,570.
+  Credits, manifest, THIRD_PARTY_LICENSES and LICENSE_EVIDENCE updated. Frames: evidence/screens/hero_car/bosfor_yildirim/
+  (before/, after/, before_after.jpg; render block: preset high, desktop, RTX 5060 Ti, lighting_valid true).
+- noctra_sable parked: paint_subd on its retopo cage gives noise 10.4-10.5 at 172k LOD0 (smooth borders 10.4, rolled
+  edge ring 15.0, raw source 10.3). The earlier 8.9 probe did not reproduce.
+- Tests (desktop, RTX 5060 Ti): test_car_licensed 14/0, test_car_validation 4/0, test_car_asset 13/0,
+  test_car_paint_surface 4/0. test_wave12_heroes 3/2: both failures are kestrel_revenant (wheel rig 9,913 < 12,000,
+  lost its carbon surface), from the Revenant rebuild, not this change.
+- Known look issue: the Tokii's front rims read as flat discs in the studio frames; to check against the source.
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.

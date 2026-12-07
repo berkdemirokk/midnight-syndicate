@@ -22,7 +22,7 @@ const WIDTH_M: Dictionary = {"stock": 1.65, "modified": 2.165, "taxi": 1.65}
 const HEIGHT_M: Dictionary = {"stock": 1.40, "modified": 1.498, "taxi": 1.51}  ## taxi: roof sign on top
 const SIZE_TOL: float = 0.04  ## 3 percent in the brief plus mirrors and the lamp bezels
 const TRI_MAX: Array[int] = [45000, 15000, 5000]  ## the traffic sedans
-const TRI_MAX_LICENSED: Array[int] = [90000, 28000, 7000]  ## the modified car: the licensed-car contract
+const TRI_MAX_LICENSED: Array[int] = [150000, 28000, 7000]  ## the modified car: the licensed-car contract
 const MAX_GAP_M: float = 0.06
 
 

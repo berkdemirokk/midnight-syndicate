@@ -18,7 +18,7 @@ const HEROES: Array[Dictionary] = [
 	{"id": "noctra_sable", "lod0": 85000, "wheel_rig": 20000, "brake": 2000},
 	{"id": "noctra_meridian", "lod0": 84000, "wheel_rig": 25000, "brake": 2000},
 ]
-const LOD0_MAX: int = 90000
+const LOD0_MAX: int = 150000
 const LOD1_MAX: int = 28000
 const LOD2_MAX: int = 7000
 ## The engine material contract (prepare_vehicle.py KNOWN): a hero may use no other name at LOD0.

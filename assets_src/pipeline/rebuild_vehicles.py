@@ -59,6 +59,18 @@ def build(car_id):
     if not os.path.exists(os.path.join(ROOT, src)):
         print("%s: source %s is missing" % (car_id, src))
         return False
+    if cfg.get("paint_subd"):  # smooth clearcoat: one creased Catmull-Clark level on the paint faces (paint_subd.py)
+        sub = os.path.splitext(src)[0] + "-subd.glb"
+        sres = subprocess.run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-P", os.path.join(HERE, "paint_subd.py"), "--",
+                               os.path.join(ROOT, src), os.path.join(ROOT, sub), json.dumps(cfg["paint_subd"])],
+                              cwd=ROOT, capture_output=True, text=True, errors="replace")
+        if sres.returncode != 0 or "PAINT_SUBD" not in sres.stdout:
+            print("%s: the paint_subd step failed (exit %d)" % (car_id, sres.returncode))
+            for ln in (sres.stdout + sres.stderr).splitlines()[-6:]:
+                print("   " + ln)
+            return False
+        print("   " + next(ln for ln in sres.stdout.splitlines() if ln.startswith("PAINT_SUBD")))
+        src = sub
     run = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "prepare_vehicle.py"), "--", src, car_id, out],
                          cwd=ROOT, capture_output=True, text=True, errors="replace")
     lines = (run.stdout + run.stderr).splitlines()

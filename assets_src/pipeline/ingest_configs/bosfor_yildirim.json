@@ -1,0 +1,26 @@
+{
+ "source": "assets_src/third_party/sketchfab_ccby/tokii/tokii.glb",
+ "out": "assets_src/third_party/sketchfab_ccby/tokii/tokii-normalised.glb",
+ "nose": "-Y",
+ "length_m": 4.98,
+ "drop": [
+  "Icosphere",
+  "Object_73",
+  "Object_85",
+  "Object_111"
+ ],
+ "drop_materials": [
+  "StickerLabels"
+ ],
+ "wheel_materials": [
+  "RimMain",
+  "RimSecondary",
+  "RimAccent",
+  "TireTread",
+  "Brake_Disk",
+  "BrakePad"
+ ],
+ "axle_materials": [
+  "TireTread"
+ ]
+}

@@ -1,7 +1,11 @@
 # Car slots: repair or replace (decided 2026-12-07)
 
 One decision per catalog slot, made once so the car round does not go back to model hunting.
-Paint gate (game/tests/car_paint_metrics.gd): noise p99 <= 9 deg, disagreement p99 <= 12 deg, LOD0 <= 90k tris.
+Paint gate (game/tests/car_paint_metrics.gd): noise p99 <= 9 deg, disagreement p99 <= 12 deg, LOD0 <= 150k tris
+(owner decision 2026-12-07: was 90k; a creased Catmull-Clark paint shell needs about 50-140k paint triangles and every
+collapse back under 90k left slivers at the panel borders). LOD1 <= 28k and LOD2 <= 7k are unchanged. LOD0 is drawn
+within 22 m, so the player car and close rivals use it in races too: the frame-time cost is still to be measured.
+The paint step is assets_src/pipeline/paint_subd.py, switched on by "paint_subd" in a vehicle config.
 Baseline numbers: evidence/car_surface/baseline.json. Audit frames (untracked): evidence/screens/car_audit/.
 
 Rule for any new model: CC0 or CC BY 4.0, not a copy of a real car (name, tags, description and look checked),
@@ -16,8 +20,8 @@ car and gets new lamps, grille or badge in the same pass.
 
 | Order | Slot | Class | Noise | Disagr. | Source | Decision |
 |---|---|---|---|---|---|---|
-| 1 | noctra_sable | street (starter) | 18.5 | 3.2 | vinish.dev Track Day Coupe | repair |
-| 2 | bosfor_yildirim | hyper | 14.8 | 10.6 | Tokii Abyss GT.7 (new) | replace (in progress: noise 13.3, disagr. 7.9) |
+| 1 | noctra_sable | street (starter) | 18.5 | 3.2 | vinish.dev Track Day Coupe | repair (parked: the retopo cage gives 10.4 with paint_subd at 172k; needs a cleaner paint cage) |
+| 2 | bosfor_yildirim | hyper | 14.8 | 10.6 | Tokii Abyss GT.7 (new) | replaced 2026-12-07: noise 6.3, disagr. 0.7, LOD0 137.6k, LOD1 23.2k, LOD2 6.6k |
 | 3 | kestrel_strike | super | 26.0 | 14.3 | Unity Fan Concept 025 (CC0) | repair |
 | 4 | kestrel_vanta | super | 14.4 | 9.8 | vinish.dev Mid-Engine Supercar | repair |
 | 5 | kestrel_gtr | gt | 21.3 | 12.1 | vinish.dev Electric Super GT | repair |

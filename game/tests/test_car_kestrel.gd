@@ -15,7 +15,7 @@ const WIDTH_M: float = 2.096
 const HEIGHT_M: float = 1.40
 const SIZE_TOL: float = 0.03
 const MAX_GAP_M: float = 0.06
-const TRI_LOD0_MAX: int = 90000  ## the licensed-car contract (test_car_licensed.gd)
+const TRI_LOD0_MAX: int = 150000  ## the licensed-car contract (test_car_licensed.gd)
 const TRI_LOD1_MAX: int = 28000
 const TRI_LOD2_MAX: int = 7000
 

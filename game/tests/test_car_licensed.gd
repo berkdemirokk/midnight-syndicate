@@ -70,8 +70,9 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "bosfor_yildirim", "scene": "res://vehicles/bosfor_yildirim/bosfor_yildirim.tscn",
 		"spec": "res://vehicles/specs/bosfor_yildirim.tres", "name": "Velmar Fulmen",
-		"len": 4.456, "width": 2.145, "height": 1.112,  # source GLB bounding box (metres), hypercar.glb
+		"len": 4.978, "width": 2.145, "height": 1.178,  # 2026-12-07: tokii.glb rescaled to 4.98 m so the wheelbase stays 2.64
 		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+		"flame_max": 0.72,  # the Tokii's twin centre pipes sit high in the open tail (0.67 m)
 	},
 	{
 		"id": "bosfor_kivilcim", "scene": "res://vehicles/bosfor_kivilcim/bosfor_kivilcim.tscn",
@@ -194,7 +195,7 @@ const REQUIRED: PackedStringArray = [
 ]
 const SIZE_TOL: float = 0.05
 const POS_TOL_M: float = 0.02
-const TRI_LOD0_MAX: int = 90000
+const TRI_LOD0_MAX: int = 150000  ## owner decision 2026-12-07: was 90k; a smooth clearcoat needs ~110k paint triangles (docs/art/CAR_SLOTS.md)
 const TRI_LOD1_MAX: int = 28000
 const TRI_LOD2_MAX: int = 7000
 const MAX_MATERIALS_LOD0: int = 14
