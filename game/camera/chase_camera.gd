@@ -27,7 +27,7 @@ const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider 
 const CAMERA_PRESET: String = "B"
 const PRESETS: Dictionary = {
 	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
-	"B": {"rest": 4.6, "top": 5.1, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 42.0, "fov_top": 52.0},
+	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 58.0},
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
@@ -45,6 +45,8 @@ const LANDING_DIP_S: float = 0.3
 @export var height_m: float = 1.18
 @export var look_ahead_m: float = 9.0
 @export var look_height_m: float = 0.45
+@export var tail_local: Vector3 = Vector3(0.0, -0.3, 2.3)  ## rear bumper bottom in car space, kept in frame by _keep_tail_in_frame
+@export var tail_max_ndc: float = 0.97  ## lowest the tail point may sit, as a share of the half frame below the centre: where it sits on Bogaz at 189 km/h, the framing the owner accepted (2026-12-07)
 @export var wide_look_drop_m: float = 1.4  ## look point lowered by this x (1 - 16:9 / aspect) on a wider screen: its shorter view would crop the tail lamps
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
@@ -61,7 +63,7 @@ const LANDING_DIP_S: float = 0.3
 @export var fov_curve: float = 1.35  ## response exponent of the speed FOV: above 1 the lens opens slowly then surges at the top end
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
-@export var speed_drop_m: float = 0.14  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
+@export var speed_drop_m: float = 0.26  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
 @export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at full shake speed
 @export var speed_shake_from_kmh: float = 150.0
 @export var speed_shake_full_kmh: float = 240.0
@@ -274,6 +276,8 @@ func _process(delta: float) -> void:
 	_apply_roll()
 	var b: Basis = global_transform.basis
 	global_position = pos + _shake_offset(b) + _speed_shake_offset(b) + _rumble_offset(b)
+	if mode == Mode.CHASE:
+		_keep_tail_in_frame()
 
 
 ## Where the camera should be right now, without smoothing or shake.
@@ -310,6 +314,8 @@ func snap() -> void:
 	fov = _screen_fov(_fov_now)
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
+	if mode == Mode.CHASE:
+		_keep_tail_in_frame()
 
 
 func set_mode(new_mode: Mode) -> void:
@@ -603,6 +609,21 @@ func _look_point(xf: Transform3D) -> Vector3:
 	var aim_m: float = look_height_m - wide_look_drop_m * (1.0 - _wide_k())
 	var ahead_m: float = look_ahead_m * (1.0 + look_ahead_speed_gain * _speed_t())
 	return xf.origin + _dir * ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
+
+
+## Pitches the camera down just enough that the tail point (tail_local) sits no lower than tail_max_ndc of the half
+## frame below the centre. Slow, the camera is closer and the lens narrower: Galata at 106 km/h cut the plate at the
+## bottom edge while Bogaz at 189 km/h framed the whole car (owner, 2026-12-07). Runs on the final pose (after the
+## push-backs and shake), so at that speed and above it does nothing.
+func _keep_tail_in_frame() -> void:
+	# The drawn car is at its global_transform; the interpolated transform the rig follows lags it by up to a metre at speed.
+	var v: Vector3 = global_transform.affine_inverse() * (target.global_transform * tail_local)
+	if v.z > -MIN_DIV:
+		return
+	var below: float = atan2(-v.y, -v.z)
+	var max_off: float = atan(tail_max_ndc * tan(deg_to_rad(fov) * 0.5))
+	if below > max_off:
+		rotate_object_local(Vector3.RIGHT, -(below - max_off))
 
 
 func _orbit_pos(xf: Transform3D) -> Vector3:

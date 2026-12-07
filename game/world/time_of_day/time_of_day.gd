@@ -52,7 +52,7 @@ const ROAD_TONE: Dictionary = {
 		"low": {"default": 0.5, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
-	"night": {"high_medium": {"default": 1.0}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
+	"night": {"high_medium": {"default": 1.0, "istanbul_galata": 0.8}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185, "istanbul_galata": 0.8}},
 }
 ## Painted markings (M_RoadPaint): sRGB grey per hour. Night is not listed: it keeps the authored value
 ## (WorldMaterialTuning.road_paint_albedo, 0.42), which by day sat at or below the asphalt, so the lines vanished.
@@ -66,16 +66,30 @@ const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
 const TRACK_HOURS: Dictionary = {
 	# Halfway back from 0.94 / fog 0.3 / zenith 0.05,0.21,0.62 / clouds 0.3: that grade made the frame dark and dull with a
 	# heavy blue sky and almost no clouds (gpu_verify 20261203_191912).
-	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05,
+	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05, "road_vertical_streak": 1.0,
 		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
-	"istanbul_taksim": {"day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45}},
-	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
+	"istanbul_taksim": {"night": {"ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.8, "road_streak_threshold": 0.5, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 52.0, "ambient_energy": 1.25, "ambient_sky_mix": 0.45, "road_vertical_streak": 1.0}},
+	"istanbul_nisantasi": {"night": {"road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.8, "road_streak_threshold": 0.5, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}, "day": {"ambient_color": Color(0.80, 0.86, 0.98), "road_vertical_streak": 1.0}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
-	"istanbul_maslak": {"night": {"road_reflection": 1.3}},
+	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
+	# 0.42 (day/sunset value) keeps the mirror on the puddles and the streaks.
+	"istanbul_maslak": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.9, "road_streak_saturation": 1.5, "road_streak_gain": 2.2, "road_streak_threshold": 0.55, "road_puddle_variety": 0.6, "road_wet_ripple": 0.4}},
+	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
+	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
+	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
+	"istanbul_galata": {"night": {"road_reflection": 1.6, "road_damp_reflect": 0.7, "road_reflection_smear": 0.02, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.9, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.4, "road_wet_ripple": 0.3}},
+	# Dolapdere day: overcast workshop quarter, soft sun, grey sky (owner bar 2026-12-07; tuned on evidence/district_dolapdere/after3).
+	"istanbul_dolapdere": {"night": {"road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.8, "road_wet_ripple": 0.5}, "day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
+		"ambient_color": Color(0.80, 0.81, 0.84), "grade_saturation": 0.88,
+		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
+			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
+			"haze_colour": Color(0.74, 0.75, 0.77), "haze_amount": 0.7}}},
+	"istanbul_yildirim": {"night": {"road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.7, "road_wet_ripple": 0.5}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
+const SETT_REFLECTION: float = 0.45  ## granite setts (M_Cobble on the asphalt shader): share of the road mirror and puddles
 const SIGN_FILL_PREFIXES: PackedStringArray = ["neon_fill_", "landmark_accent_", "bus_shelter_panel_"]
 
 var id: String = NIGHT
@@ -145,6 +159,13 @@ var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where the
 var road_reflection: float = 2.4
 var road_damp_reflect: float = 0.55
 var road_reflection_smear: float = 0.012
+var road_streak_length: float = 0.0  ## wet_asphalt streak_length: long colour-keeping highlight streak of the mirror (High night). Per track in TRACK_HOURS
+var road_streak_saturation: float = 1.0
+var road_puddle_variety: float = 0.0  ## wet_asphalt puddle_variety: stretched, size-varied mirror pools
+var road_streak_gain: float = 0.0  ## wet_asphalt streak_gain: bold long streak on its own emission term (0 = pass-1 streak)
+var road_streak_threshold: float = 0.8
+var road_wet_ripple: float = 0.0  ## wet_asphalt wet_ripple: mild slow ripple of the wet surface without rain
+var road_vertical_streak: float = 1.0  ## wet_asphalt vertical_streak: length of the mirror's vertical streak kernel; 0 = the old 12-tap disk. Per track in TRACK_HOURS
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -196,6 +217,9 @@ func for_track(scene_path: String) -> TimeOfDay:
 		for k: String in o:
 			if k == "sky":
 				sky_params.merge(o[k], true)
+			elif k == "wall_wet_if_rain":  # wet facades only on a rainy hour (rain is set by preset() before this runs)
+				if rain:
+					wall_wet = float(o[k])
 			else:
 				set(k, o[k])
 	_resolve_road_tone(scene_path)
@@ -610,17 +634,26 @@ func tune_material(m: Material) -> void:
 					sm.set_shader_parameter(k, w[k])
 			ASPHALT_SHADER:
 				_scale_param(sm, "wetness", road_wetness)
-				_scale_param(sm, "puddle_level", road_puddles)
+				_scale_param(sm, "puddle_level", road_puddles * (SETT_REFLECTION if sm.resource_name == "M_Cobble" else 1.0))
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
-				sm.set_shader_parameter("normal_strength", road_normal)
-				sm.set_shader_parameter("scan_contrast", road_scan_contrast)
+				var setts: bool = sm.resource_name == "M_Cobble"  # granite setts: own tone, half the asphalt grain (the old StandardMaterial normal_scale 0.5)
+				sm.set_shader_parameter("normal_strength", road_normal * (0.5 if setts else 1.0))
+				sm.set_shader_parameter("scan_contrast", 1.0 if setts else road_scan_contrast)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
-				sm.set_shader_parameter("albedo_scale", road_albedo_scale)
+				sm.set_shader_parameter("albedo_scale", 1.0 if setts else road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
-				sm.set_shader_parameter("reflection_strength", road_reflection)
+				# setts drain into their joints: a full asphalt mirror turned the Galata lane into a white sheet (city_quality r3)
+				sm.set_shader_parameter("reflection_strength", road_reflection * (SETT_REFLECTION if setts else 1.0))
 				sm.set_shader_parameter("damp_reflectivity", road_damp_reflect)
 				sm.set_shader_parameter("reflection_smear", road_reflection_smear)
+				sm.set_shader_parameter("vertical_streak", road_vertical_streak)
+				sm.set_shader_parameter("streak_length", road_streak_length)
+				sm.set_shader_parameter("streak_saturation", road_streak_saturation)
+				sm.set_shader_parameter("puddle_variety", road_puddle_variety)
+				sm.set_shader_parameter("wet_ripple", road_wet_ripple)
+				sm.set_shader_parameter("streak_gain", road_streak_gain)
+				sm.set_shader_parameter("streak_threshold", road_streak_threshold)
 			PAVING_SHADER:
 				_scale_param(sm, "specular_scale", std_specular)
 				_scale_param(sm, "wetness", road_wetness)

@@ -136,3 +136,11 @@ func test_shot_sidecar_carries_the_render_block_and_survives_json() -> void:
 			check(r.has(key), "written render block has no '%s'" % key)
 		check(r.get("lighting_valid") == false and r.get("software_renderer") == true, "the unlit mark is in the written file")
 		check(int(r.get("msaa_3d", -1)) == 4 and int(r.get("anisotropic_filtering", -1)) == 16, "numbers survive the file")
+
+
+func test_capture_swallows_real_device_input() -> void:
+	var key := InputEventKey.new()
+	var pad := InputEventJoypadButton.new()
+	check(CaptureHarness.is_stray_device_event(key), "a key press is real-device input")
+	check(CaptureHarness.is_stray_device_event(pad), "a gamepad button is real-device input")
+	check(not CaptureHarness.is_stray_device_event(InputEventAction.new()), "scripted actions pass")

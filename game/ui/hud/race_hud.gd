@@ -155,6 +155,7 @@ var _cd_t: float = 0.0  ## time since the last tick: lamp breathing and the rule
 var _go_t: float = -1.0  ## time since GO, -1 before it: drives the burst and the fade
 var _intro: bool = false  ## countdown running: the race HUD keeps out of its way
 var _gear_flash: float = 0.0  ## 1 at a gear change, decays: the gear box flashes red
+var _drive_gear_seen: int = -2  ## the drive gear the flash last saw: a readout-only step does not flash
 var _pos_flash: float = 0.0  ## 1 when the place changed, decays: a blade beside the position in GO (gained) or DANGER (lost)
 var _pos_flash_col: Color = MSTheme.GO
 var _ints: Dictionary = {}  ## last integer behind each readout; strings are built only when it changes
@@ -642,6 +643,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	if car != null:
 		_connect(car.drift_started, _on_drift_started)
 		_connect(car.drift_ended, _on_drift_ended)
+		_connect(car.launch_rated, _on_launch_rated)
 	if race != null:
 		_connect(race.countdown_tick, _on_countdown_tick)
 		_connect(race.race_started, _on_race_started)
@@ -811,16 +813,39 @@ func _refresh_speed() -> void:
 		_set_text("speed", _speed_label, str(kmh))
 	# At the redline the speed reads red, like the shift lamps above it.
 	_speed_label.color = MSTheme.RED if _car.rpm_norm >= _speedo.redline_norm else MSTheme.PEARL
-	var gkey: int = _car.gear if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
+	var gkey: int = _shown_gear() if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
 	if _int_changed("gear", gkey):
 		_set_text("gear", _gear_label, _gear_text())
-		_gear_flash = 1.0  # the box flashes red on a shift
+	if _car.gear != _drive_gear_seen:
+		_gear_flash = 1.0  # the box flashes red on a real shift of the drive gear, not on a readout-only step
+		_drive_gear_seen = _car.gear
 	_speedo.set_rpm(_car.rpm_norm)
+
+
+## The gear the readout shows: the drive gear, raised while the forward speed is above that gear's upshift speed.
+## Forward speed is the quantity the gearbox shifts on (ArcadeCar.forward_speed), so the readout and the shift agree.
+func _shown_gear() -> int:
+	return shown_gear(_car.gear, _car.forward_speed * 3.6, _car.spec)
+
+
+static func shown_gear(drive_gear: int, kmh: float, spec: CarSpec) -> int:
+	var g: int = drive_gear
+	if g < 1 or spec == null or spec.gear_ratios.is_empty():
+		return g
+	while g < spec.gear_ratios.size() and kmh > _upshift_kmh(spec, g):
+		g += 1
+	return g
+
+
+## Speed at which the gearbox upshifts out of gear g (1-based): the forward speed at upshift_rpm_norm of the redline.
+static func _upshift_kmh(spec: CarSpec, g: int) -> float:
+	var rad_s: float = spec.upshift_rpm_norm * spec.redline_rpm * TAU / 60.0
+	return rad_s * spec.wheel_radius_rear / (spec.gear_ratios[g - 1] * spec.final_drive) * 3.6
 
 
 func _gear_text() -> String:
 	if _car.gear > 0:
-		return str(_car.gear)
+		return str(_shown_gear())
 	if _car.forward_speed < -REVERSE_MS:
 		return I18n.t("hud.gear_reverse")
 	return I18n.t("hud.gear_neutral")
@@ -1053,7 +1078,18 @@ func _on_drift_started() -> void:
 
 
 func _on_drift_ended(score: float) -> void:
-	_set_text("bank", _bank_label, "%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))])
+	_flash_bank("%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))])
+
+
+## A perfect start flashes on the same plate as a banked drift (nothing else uses it in the first seconds).
+func _on_launch_rated(perfect: bool) -> void:
+	_shown["perfect_start"] = perfect
+	if perfect:
+		_flash_bank(I18n.t("hud.perfect_start"))
+
+
+func _flash_bank(text: String) -> void:
+	_set_text("bank", _bank_label, text)
 	_bank_label.visible = true
 	_shown["bank_visible"] = true
 	_bank_label.modulate = Color(BANK_FLASH_BOOST, BANK_FLASH_BOOST, BANK_FLASH_BOOST, 1.0)
@@ -1080,7 +1116,8 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	_countdown.visible = true
 	_shown["countdown_visible"] = true
 	_countdown.modulate.a = 1.0
-	_cd_caption.set_text(I18n.t("hud.get_ready"))
+	# On the red lamp the caption says when to press: throttle down now is a perfect start (ArcadeCar.LAUNCH_WINDOW_S).
+	_cd_caption.set_text(I18n.t("hud.launch_hint") if seconds_left == 1 else I18n.t("hud.get_ready"))
 	_cd_caption.visible = not go
 	if go:
 		_go_t = 0.0

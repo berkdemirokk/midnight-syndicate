@@ -142,10 +142,11 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	col.add_child(_scroll)
+	ScrollFade.attach(_scroll, MSTheme.GRAPHITE_2)  # a row cut by the bottom edge reads as "more below"
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", SECTION_GAP_PX)
-	var card := PanelContainer.new()  # one graphite card under every tab: short pages no longer float on an empty screen
+	var card := PanelContainer.new()  # one graphite card under every tab, as tall as its page (D1 #12: a one-row page left a screen-high empty plate)
 	var csb: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.82), MSTheme.BORDER)
 	csb.border_width_top = 3
 	csb.border_color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
@@ -155,7 +156,6 @@ func _build() -> void:
 	csb.content_margin_bottom = MSTheme.px(28)
 	card.add_theme_stylebox_override("panel", csb)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.add_child(stack)
 	_scroll.add_child(card)
 
@@ -171,7 +171,8 @@ func _build() -> void:
 	_auto_accel.toggled.connect(_on_auto_accel)
 	_haptics.toggled.connect(_on_haptics)
 	_diff_opt.item_selected.connect(_on_difficulty)
-	_perf_card.toggled.connect(_on_perf_card)
+	if _perf_card != null:
+		_perf_card.toggled.connect(_on_perf_card)
 	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
 	_lang_opt.item_selected.connect(_on_language)
@@ -189,7 +190,8 @@ func _build_graphics(p: VBoxContainer) -> void:
 	for fps: int in Settings.FPS_CAPS:
 		_fps_opt.add_item("%d FPS" % fps)
 	_row(p, "settings.fps_cap", _fps_opt)
-	_perf_card = _toggle(p, "settings.show_perf")
+	if Settings.perf_card_allowed():  # device-test and debug builds only; the store build has no row
+		_perf_card = _toggle(p, "settings.show_perf")
 
 
 func _build_controls(p: VBoxContainer) -> void:
@@ -223,6 +225,10 @@ func _build_language(p: VBoxContainer) -> void:
 	_section(p, "settings.language")
 	_lang_opt = _option(LANG_KEYS)
 	_row(p, "settings.language", _lang_opt)
+	var desc: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	p.add_child(desc)
+	_texts[desc] = "settings.language_desc"
 
 
 func _build_about(p: VBoxContainer) -> void:
@@ -384,7 +390,8 @@ func _sync_from_settings() -> void:
 	_auto_accel.set_pressed_no_signal(Settings.auto_accelerate)
 	_haptics.set_pressed_no_signal(Settings.haptics)
 	_diff_opt.select(maxi(Settings.DIFFICULTY_IDS.find(Settings.difficulty), 0))
-	_perf_card.set_pressed_no_signal(Settings.perf_card)
+	if _perf_card != null:
+		_perf_card.set_pressed_no_signal(Settings.perf_card)
 	_shake.set_value_no_signal(Settings.camera_shake)
 	_shake_val.text = _percent(Settings.camera_shake)
 	_motion_opt.select(maxi(Settings.REDUCED_MOTION_LEVELS.find(Settings.reduced_motion), 0))

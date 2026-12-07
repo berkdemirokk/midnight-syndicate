@@ -29,6 +29,15 @@ const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
 ## Paint of the timber per variant (linear-ish, multiplied into the plank texture): ochre, oxblood red, cream, grey-green
 const TIMBER_TINT: Dictionary = {
 	"a": Color(1.4, 1.12, 0.72), "b": Color(1.25, 0.5, 0.38), "c": Color(1.7, 1.58, 1.3), "d": Color(1.1, 1.3, 1.22)}
+const BOAT_KITS: Dictionary = {"kayik": "res://assets/world/kits/landmarks/boat_kayik.glb", "launch": "res://assets/world/kits/landmarks/boat_launch.glb"}
+const WATER_Y: float = -1.2  ## the Bogaz water plane (water_00); a boat's origin is its waterline
+## Boats moored off the quay ahead of the start straight (owner reference 2026-12-07: Ortakoy at night has boats):
+## kind, arc length s, metres seaward of the shelf edge, heading off the road direction (deg). One MultiMesh per kind.
+const BOATS: Array = [["kayik", 575.0, 16.0, 25.0], ["launch", 604.0, 34.0, -15.0], ["kayik", 690.0, 20.0, 160.0],
+	["kayik", 740.0, 42.0, 70.0], ["launch", 790.0, 24.0, 10.0], ["kayik", 860.0, 30.0, -40.0]]
+const BOATS_LOW: Array = [["kayik", 575.0, 16.0, 25.0], ["kayik", 690.0, 20.0, 160.0], ["kayik", 740.0, 42.0, 70.0]]
+const BOAT_BOB_M: float = 0.08  ## swell: heave amplitude
+const BOAT_ROLL_DEG: float = 2.0  ## swell: roll amplitude
 const FERRIES: Array = [  ## x on the strait, speed m/s, z range of the out-and-back run, start phase
 	{"x": 556.0, "speed": 3.6, "z0": -430.0, "z1": 120.0, "phase": 0.15},
 	{"x": 600.0, "speed": 2.9, "z0": -200.0, "z1": 300.0, "phase": 0.7}]
@@ -41,6 +50,9 @@ var _centre: Array = []  ## [{s, pos, right, tangent}] one per sample
 var _mats: Dictionary = {}
 var _ferries: Array[Node3D] = []
 var _ferry_state: Array[float] = []
+var _boat_mm: Array[MultiMesh] = []
+var _boat_base: Array = []  ## per MultiMesh: [Transform3D] at rest
+var _clock: float = 0.0
 
 
 func _ready() -> void:
@@ -58,9 +70,18 @@ func _ready() -> void:
 		used.append([float(item[1]) - half, float(item[1]) + half])
 	_add_quay(used)
 	_add_ferries()
+	_add_boats()
 
 
 func _process(delta: float) -> void:
+	_clock += delta
+	for m: int in _boat_mm.size():
+		var base: Array = _boat_base[m]
+		for i: int in base.size():
+			var ph: float = float(i) * 1.7 + float(m) * 0.9
+			var t: Transform3D = base[i]
+			var sway := Basis(t.basis.x.normalized(), deg_to_rad(BOAT_ROLL_DEG) * sin(_clock * 0.9 + ph))
+			_boat_mm[m].set_instance_transform(i, Transform3D(sway * t.basis, t.origin + Vector3.UP * BOAT_BOB_M * sin(_clock * 1.3 + ph)))
 	for i: int in _ferries.size():
 		var f: Dictionary = FERRIES[i]
 		var run: float = absf(float(f["z1"]) - float(f["z0"]))
@@ -200,6 +221,71 @@ func _add_ferries() -> void:
 		_ferry_state.append(float((FERRIES[i] as Dictionary)["phase"]) * 2.0)
 	set_process(true)
 	stats["ferries"] = count
+
+
+# --- boats ----------------------------------------------------------------------------------------
+
+## Moored boats (assets_src/world/kit_landmarks/build_boats.py, in-house). One MultiMesh per kind: a kind costs one
+## draw per material, however many boats. Lamps and windows glow at dusk and night.
+func _add_boats() -> void:
+	var by_kind: Dictionary = {}
+	for b: Array in (BOATS_LOW if _low else BOATS):
+		var fr: Transform3D = frame_at(float(b[1]))
+		var sea: Vector3 = -fr.basis.z
+		var pos: Vector3 = fr.origin + sea * float(b[2])
+		pos.y = WATER_Y
+		var heading: Basis = Basis(Vector3.UP, deg_to_rad(float(b[3]))) * Basis(fr.basis.x, Vector3.UP, fr.basis.z).orthonormalized()
+		if not by_kind.has(b[0]):
+			by_kind[b[0]] = []
+		(by_kind[b[0]] as Array).append(Transform3D(heading, pos))
+	var count: int = 0
+	for kind: String in by_kind:
+		var path: String = BOAT_KITS[kind]
+		if not ResourceLoader.exists(path):
+			continue
+		var src: Node = (load(path) as PackedScene).instantiate()
+		var found: Array[Node] = src.find_children("*", "MeshInstance3D", true, false)
+		if found.is_empty():
+			src.free()
+			continue
+		var mesh: Mesh = (found[0] as MeshInstance3D).mesh.duplicate() as Mesh
+		src.free()
+		for si: int in mesh.get_surface_count():
+			mesh.surface_set_material(si, _boat_mat(mesh.surface_get_material(si)))
+		var xfs: Array = by_kind[kind]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = xfs.size()
+		for i: int in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Boats_%s" % kind
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.layers = MIRROR_SKIP_BIT
+		mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # the swell moves them in _process
+		add_child(mmi)
+		_boat_mm.append(mm)
+		_boat_base.append(xfs)
+		count += xfs.size()
+	stats["boats"] = count
+	set_process(true)
+
+
+func _boat_mat(src: Material) -> StandardMaterial3D:
+	var name: String = src.resource_name if src != null else ""
+	var m := StandardMaterial3D.new()
+	m.albedo_color = (src as BaseMaterial3D).albedo_color if src is BaseMaterial3D else Color(0.8, 0.8, 0.8)
+	m.roughness = 0.55
+	if name.begins_with("M_Glass") or name.begins_with("M_Lamp"):
+		var lamp: bool = name.begins_with("M_Lamp")
+		m.emission_enabled = _night > 0.0
+		m.emission = Color(1.0, 0.92, 0.75) if lamp else Color(1.0, 0.72, 0.4)
+		m.emission_energy_multiplier = (6.0 if lamp else 2.2) * _night
+	else:
+		_lamp_wash(m, null)
+	return m
 
 
 # --- materials -------------------------------------------------------------------------------------

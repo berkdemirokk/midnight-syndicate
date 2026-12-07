@@ -1,0 +1,32 @@
+[
+ {
+  "name": "tower",
+  "file": "res://assets/world/kits/istanbul/prop_taksim_vista_tower.glb",
+  "position": [
+   140.0,
+   1.105,
+   160.0
+  ],
+  "yaw": 3.03843,
+  "tris": 1840
+ },
+ {
+  "name": "galata",
+  "file": "res://assets/world/istanbul_taksim/vista/taksim_galata.glb",
+  "position": [
+   521.617,
+   40.0,
+   -895.053
+  ],
+  "yaw": 0.0,
+  "scale": 1.25,
+  "glow": 1.8,
+  "tris": 4532
+ },
+ {
+  "name": "arch",
+  "file": "res://assets/world/istanbul_taksim/vista/taksim_arch.glb",
+  "s": 764.0,
+  "tris": 5674
+ }
+]

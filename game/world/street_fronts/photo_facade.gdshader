@@ -33,6 +33,8 @@ uniform float wall_fx : hint_range(0.0, 1.0) = 0.0;
 // 0: Istanbul rows (render, timber, round arches, shutters, cumba). 1: modern brick rows (Arden Bay): the brick scan stays,
 // flat window heads, no timber, no shutters, no bay windows.
 uniform float wall_style : hint_range(0.0, 1.0) = 0.0;
+// Curtain-wall towers (Maslak): the dark-to-mid panes of the picture become smooth glass that mirrors the sky.
+uniform float glass_reflect : hint_range(0.0, 1.0) = 0.0;
 uniform float wall_uv_m = 1.5;   // metres per wall texture repeat (the house mesh UV scale)
 uniform float half_w = 2.7;      // half the house width: the side wall's distance to the street face is uv.x * wall_uv_m -/+ half_w
 uniform float wall_top_m = 14.4; // eave height
@@ -403,6 +405,16 @@ void fragment() {
 	float glass = face * (1.0 - smoothstep(0.012, 0.05, lum)) * clamp(1.0 - night * 0.5, 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.85, 0.3, glass), 0.16, wall_glass);
 	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
+	if (glass_reflect > 0.0) {
+		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - clamp(night, 0.0, 1.0));  // night: the lit rooms show, not the sky (r6 Low: a grey slab)
+		// curtain wall only above the podium (the shop floor glass mirrored as warped chrome, city_quality r3), and flat:
+		// the photo relief bent the sky into crumpled metal
+		cw *= smoothstep(7.0, 10.0, m_pos.y);
+		NORMAL_MAP_DEPTH *= 1.0 - cw;
+		ALBEDO *= 1.0 - 0.45 * cw;  // the reflection, not the printed pane, carries the glass
+		ROUGHNESS = mix(ROUGHNESS, 0.06, cw);
+		SPECULAR = mix(SPECULAR, 1.0, cw);
+	}
 	// the glow only on the street face (roofs never glow); plain walls get a faint warm lift after dark, or the steps between rows read as black holes
 	vec3 glow = is_sign > 0.5 ? sign_c * sign_gain : texture(night_tex, UV).rgb;
 	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0 && is_sign < 0.5) {

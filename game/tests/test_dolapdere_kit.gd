@@ -152,9 +152,10 @@ func test_building_glbs_have_the_kit_structure() -> void:
 
 func test_old_blocks_keep_their_numbers() -> void:
 	# the existing blocks keep their catalog numbers (the Yildirim layout depends on them)
+	# LOD1 984 -> 1420 on 2026-12-07: Low-preset window reveals, heads and sills (dd_families.lod1_*); LOD0 and footprint unchanged
 	var ents: Dictionary = _by_id(_json(KIT_CATALOG).get("buildings", []))
 	var a1: Dictionary = ents.get("bld_apt_a1", {})
-	check(a1.has("tris") and int((a1["tris"] as Dictionary)["LOD0"]) == 5984 and int((a1["tris"] as Dictionary)["LOD1"]) == 984, "bld_apt_a1 triangle count changed")
+	check(a1.has("tris") and int((a1["tris"] as Dictionary)["LOD0"]) == 5984 and int((a1["tris"] as Dictionary)["LOD1"]) == 1420, "bld_apt_a1 triangle count changed")
 	check(a1.has("width") and absf(float(a1["width"]) - 11.4) < 0.001, "bld_apt_a1 width changed")
 
 

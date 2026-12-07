@@ -85,6 +85,7 @@ extends Resource
 ## Wet facades (shaders/wet_facade.gdshader) on brick, concrete, plaster and facade-tile walls.
 ## False falls back to plain StandardMaterial3D walls (A/B perf runs and a kill switch).
 @export var use_wet_facade: bool = true
+@export var wet_cobble: bool = true  ## M_Cobble on the wet asphalt shader (wet night setts mirror the lights)
 ## Whole-wall rain film: darkening and roughness drop on every metre of wall.
 @export_range(0.0, 1.0) var facade_wall_darken: float = 0.2
 @export_range(0.0, 1.0) var facade_wall_gloss: float = 0.35

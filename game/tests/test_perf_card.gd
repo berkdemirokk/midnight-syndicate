@@ -21,6 +21,11 @@ func test_running_mean_is_exact_after_the_ring_wraps() -> void:
 	for i: int in PerfCard.RING_CAP / 2:
 		c.record(4.0)  # overwrites the oldest half: 18000 x 4 and 18000 x 10 remain
 	check_range(c.stats().mean_ms, 6.999, 7.001, "running mean after the wrap is 7.0")
+	# Histogram drops the overwritten slots too: half the ring is 10 ms, so p95/p99 are 10, not a stale bucket.
+	check(is_equal_approx(float(c.stats().p99_ms), 10.0), "p99 after the wrap is 10, got %s" % str(c.stats().p99_ms))
+	for i: int in PerfCard.RING_CAP:
+		c.record(4.0)
+	check(is_equal_approx(float(c.stats().p99_ms), 4.0), "p99 after a full overwrite is 4, got %s" % str(c.stats().p99_ms))
 	c.free()
 
 
@@ -48,9 +53,11 @@ func test_card_fields_are_numbers_after_120_frames() -> void:
 	await cleanup([c])
 
 
-func test_card_gate_follows_the_settings_key() -> void:
-	# The key defaults on only in TestFlight builds; no test build has the testflight feature.
-	check(Settings.perf_card == OS.has_feature("testflight"), "perf_card default follows the testflight feature")
+func test_card_is_off_by_default_and_only_allowed_in_test_builds() -> void:
+	var s: Node = load("res://core/settings.gd").new()
+	check(not s.perf_card, "perf card is off by default in every build")
+	s.free()
+	check(Settings.perf_card_allowed() == (OS.has_feature("testflight") or OS.is_debug_build()), "allowed only in device-test or debug builds")
 
 
 func test_card_never_created_headless() -> void:
@@ -152,7 +159,37 @@ func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
 		c.record(float(i))
 	var t: String = PerfCard.card_text(c.stats())
 	for part: String in ["PERF " + Settings.get_preset_id(), "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
-			"mem warnings 0", "thermal n/a", "min20", OS.get_name()]:
+			"mem warnings 0", "thermal n/a", "min20", OS.get_name(), "gpu ", "mirror off", "lightmaps 0"]:
 		check(t.contains(part), "card text shows '%s'" % part)
-	check(t.split("\n").size() == 5, "five lines")
+	check(t.split("\n").size() == 6, "six lines")
 	c.free()
+
+
+func test_lightmap_usage_counts_layers() -> void:
+	var root := Node3D.new()
+	var lm := LightmapGI.new()
+	root.add_child(lm)
+	var img := Image.create_empty(64, 32, false, Image.FORMAT_RGBAH)  # 64 x 32 x 8 bytes = 16 KiB per layer
+	var arr := Texture2DArray.new()
+	arr.create_from_images([img, img, img])
+	var data := LightmapGIData.new()
+	data.set("lightmap_textures", [arr])
+	lm.light_data = data
+	var u: Vector2 = PerfCard.lightmap_usage(root)
+	check(int(u.x) == 1, "one LightmapGI, got %d" % int(u.x))
+	check_range(u.y, 0.0468, 0.0470, "3 layers x 16 KiB = 0.0469 MB")
+	var empty := Node3D.new()
+	check(PerfCard.lightmap_usage(empty) == Vector2.ZERO, "no lightmap, no memory")
+	empty.free()
+	root.free()
+
+
+func test_mirror_line_reads_off_without_a_race() -> void:
+	var c: PerfCard = PerfCard.new()
+	add(c)
+	c.reset()
+	await frames(2)
+	c._sample_mirror()
+	check(c._mirror_line == "mirror off", "no race scene: mirror off, got %s" % c._mirror_line)
+	check(float(c.stats().gpu_ms) >= 0.0, "gpu ms is a number")
+	await cleanup([c])

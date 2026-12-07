@@ -46,7 +46,7 @@ func setup(track: Track, rows: Node, time_of_day_id: String, low_preset: bool) -
 	_build(low_preset)
 
 
-func _building_heights() -> Array:
+static func _building_heights() -> Array:
 	var out: Array = []
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
 	for v: Variant in layout["instances"]:
@@ -57,7 +57,7 @@ func _building_heights() -> Array:
 	return out
 
 
-func _height_at(at: Vector3, heights: Array) -> float:
+static func _height_at(at: Vector3, heights: Array) -> float:
 	var best: float = 0.0
 	var best_d: float = INF
 	var p := Vector2(at.x, at.z)

@@ -1,0 +1,23 @@
+{
+ "generator": "assets_src/world/taksim_vista/build_landmarks.py",
+ "assets": {
+  "galata": {
+   "file": "game/assets/world/istanbul_taksim/vista/taksim_galata.glb",
+   "tris": 4532,
+   "dims_m": [
+    26.0,
+    26.0,
+    89.6
+   ]
+  },
+  "arch": {
+   "file": "game/assets/world/istanbul_taksim/vista/taksim_arch.glb",
+   "tris": 5674,
+   "dims_m": [
+    18.3,
+    5.54,
+    24.07
+   ]
+  }
+ }
+}
