@@ -1,0 +1,70 @@
+extends "res://tests/test_case.gd"
+## Shared district tech (S1 wet road, S2 interior mapping): the shaders compile and keep their contracts, the High and
+## Low paths keep their texture-read budgets, and the eight room atlases ship. Looks are checked by capture, not here.
+
+const INTERIOR: String = "res://shaders/interior_mapping.gdshader"
+const ROAD: String = "res://shaders/wet_asphalt.gdshader"
+const ROOMS: Array[String] = ["cafe", "boutique", "bakery", "workshop", "office_lobby", "kiosk", "barber", "florist"]
+
+
+func _source(path: String) -> String:
+	var sh := load(path) as Shader
+	return sh.code if sh != null else ""
+
+
+func test_interior_shader_compiles() -> void:
+	var sh := load(INTERIOR) as Shader
+	check(sh != null, "interior_mapping.gdshader loads")
+	if sh == null:
+		return
+	var names: PackedStringArray = []
+	for u: Dictionary in sh.get_shader_uniform_list():
+		names.append(String(u["name"]))
+	for key: String in ["room_atlas", "room_depth_m", "parallax", "night", "lit", "mirror_strength"]:
+		check(names.has(key), "interior_mapping has uniform %s" % key)
+
+
+func test_interior_low_path_one_atlas_read() -> void:
+	# Low (parallax 0) and High (parallax 1) both read the room atlas exactly once per fragment: no ray march, no loop.
+	var code: String = _source(INTERIOR)
+	var frag: String = code.substr(code.find("void fragment()"))
+	check(frag.count("texture(room_atlas") == 1, "interior fragment has exactly one room atlas read")
+	check(frag.contains("parallax > 0.5"), "parallax gate selects the ray path; Low takes the flat branch")
+	check(not frag.contains("for ("), "interior fragment has no loop")
+
+
+func test_road_planar_is_five_vertical_taps() -> void:
+	# High planar mirror: a 5-tap vertical kernel plus the 3-tap light streak (2 texture reads in the source), not 12 + 3.
+	var code: String = _source(ROAD)
+	var start: int = code.find("if (planar_enabled > 0.5)")
+	var stop: int = code.find("} else if (sheen_strength")
+	check(start >= 0 and stop > start, "planar block located")
+	if start < 0 or stop <= start:
+		return
+	var planar: String = code.substr(start, stop - start)
+	check(planar.contains("for (int i = -2; i <= 2; i++)"), "planar mirror samples 5 vertical taps")
+	check(not planar.contains("i < 12"), "golden-angle 12-tap disk removed")
+	check(planar.count("texture(planar_reflection") == 2, "planar block: 5 blur taps + 3 streak taps in the source")
+	check(planar.contains("mix(2.4, 0.45, puddle)"), "puddles get a short vertical kernel")
+
+
+func test_road_low_path_has_no_new_fetch() -> void:
+	# The roughness break-up is procedural (vnoise): no new texture read anywhere in the road shader beyond the old ones.
+	var code: String = _source(ROAD)
+	var frag: String = code.substr(code.find("void fragment()"))
+	check(frag.contains("breakup"), "damp road has a world-space roughness break-up")
+	# Source-level read count before this change: 8 texture() calls (albedo x2, normal, roughness x2, ao, planar blur and
+	# streak) and 1 textureLod() (pano). The mask adds none.
+	check(frag.count("texture(") == 8, "road fragment texture() reads unchanged (8)")
+	check(frag.count("textureLod(") == 1, "road fragment textureLod() reads unchanged (1)")
+
+
+func test_room_atlases_ship() -> void:
+	for room: String in ROOMS:
+		check(FileAccess.file_exists("res://assets/world/interiors/%s.png" % room), "room atlas %s.png ships" % room)
+
+
+func test_maslak_window_group_uses_room() -> void:
+	var src: String = FileAccess.get_file_as_string("res://world/street_fronts/photo_fronts.gd")
+	check(src.contains("\"room\": \"boutique\""), "Maslak mid-rise window group is the interior-mapping test set")
+	check(src.contains("res://shaders/interior_mapping.gdshader"), "PhotoFronts loads the interior shader")
