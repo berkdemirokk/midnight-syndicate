@@ -564,8 +564,8 @@ def emit_face(b, f, items, sp, lod, rng, aligned=True, gh=0.0, name="front", du=
             if it.get("arch"):
                 arch_window(b, f, o, it, sp, lod)
             elif not detail and it.get("style") in ("sash", "french"):
-                rbox(b, f, o["u0"] - 0.16, o["u1"] + 0.16, o["v0"] - 0.14, o["v0"], -0.2, 0.0, sp["trim"])        # LOD1: sill and lintel keep the relief
-                rbox(b, f, o["u0"] - 0.16, o["u1"] + 0.16, o["v1"], o["v1"] + 0.2, -0.2, 0.0, sp["trim"])
+                bar(b, f, o["u0"] - 0.16, o["u1"] + 0.16, o["v0"] - 0.14, o["v0"], -0.2, 0.0, sp["trim"])        # LOD1: sill and lintel keep the relief (front + one end)
+                bar(b, f, o["u0"] - 0.16, o["u1"] + 0.16, o["v1"], o["v1"] + 0.2, -0.2, 0.0, sp["trim"])
             elif detail:
                 win_dress(b, f, o, it, sp, detail)
                 if it.get("shut") and aligned:

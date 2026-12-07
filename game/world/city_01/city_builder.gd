@@ -75,6 +75,8 @@ const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 1
 @export var lod0_end_low_m: float = 0.0  ## > 0: lod0_end_m on the Low preset; 0 = lod0_end_m everywhere
 @export var lod0_end_desktop_m: float = 0.0  ## > 0: lod0_end_m on the desktop detail profile (detail_values: Medium and High off the phone profile); 0 = lod0_end_m everywhere
 @export var second_row_cell_m: float = 0.0  ## > 0: back-row impostors are batched per asset and per cell this long along the lap (frustum-culled), not one MultiMesh per asset over the whole map; 0 = per asset
+@export var facade_uplight: Color = Color(0.0, 0.0, 0.0, 0.0)  ## alpha > 0: warm street uplight on wet_facade walls (rgb = colour, alpha = night strength; sunset takes half, day none), fading out at facade_uplight_height_m
+@export var facade_uplight_height_m: float = 8.5
 @export var second_row_lod1_m: float = 0.0  ## > 0 (High and Medium only): back-row buildings nearer than this to the camera draw their modelled LOD1 (cornices, sills, shop recess), the 10-triangle impostor beyond; 0 = impostor only
 @export var ground_cell_m: float = 0.0  ## > 0: the road GLB's map-sized "ground" mesh is cut into square cells this size so the frustum culls the part behind and beside the camera (Yildirim: 15k triangles drawn in every frame); 0 = one mesh
 @export var lod_fade_m: float = 4.0  ## dithered cross-fade band on every LOD and category switch
@@ -1191,7 +1193,8 @@ func _track_material(mat_name: String, owner_id: String) -> Material:
 	var pane: bool = (mat_name == "M_WindowAtlas" or mat_name == "M_ImpostorAtlas") and (pane_glow_tint.a > 0.0 or pane_albedo_tint.a > 0.0)
 	var look: Dictionary = material_looks.get(mat_name, {})
 	var wall: Dictionary = _impostor_wall(owner_id) if mat_name == "M_ImpostorAtlas" else {}
-	if not pane and look.is_empty() and wall.is_empty():
+	var uplit: bool = facade_uplight.a > 0.0 and time_of_day != "day" and base is ShaderMaterial and (base as ShaderMaterial).shader != null and (base as ShaderMaterial).shader.resource_path == MaterialLibrary.FACADE_SHADER
+	if not pane and look.is_empty() and wall.is_empty() and not uplit:
 		return base
 	var key: String = "%s|%s" % [mat_name, owner_id if mat_name == "M_ImpostorAtlas" else ""]  # impostors are per building
 	if not _tint_cache.has(key):
@@ -1213,6 +1216,10 @@ func _track_material(mat_name: String, owner_id: String) -> Material:
 				var t: Color = sm.get_shader_parameter("tint")
 				sm.set_shader_parameter("tint", Color(t.r * pane_albedo_tint.r, t.g * pane_albedo_tint.g, t.b * pane_albedo_tint.b))
 		_apply_look(m, look)
+		if uplit:
+			var k: float = facade_uplight.a * (1.0 if time_of_day == "night" else 0.5)
+			(m as ShaderMaterial).set_shader_parameter("uplight_color", Color(facade_uplight.r * k, facade_uplight.g * k, facade_uplight.b * k))
+			(m as ShaderMaterial).set_shader_parameter("uplight_height_m", facade_uplight_height_m)
 		if not wall.is_empty():
 			var wm: ShaderMaterial = m as ShaderMaterial
 			wm.set_shader_parameter("wall_tex", wall["tex"])

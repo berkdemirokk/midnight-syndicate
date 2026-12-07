@@ -50,8 +50,13 @@ uniform float bay_variation : hint_range(0.0, 1.0) = 0.6;
 uniform float contact_dark : hint_range(0.0, 1.0) = 0.45;
 uniform float contact_height_m : hint_range(0.05, 3.0) = 0.9;
 uniform float ao_strength : hint_range(0.0, 1.0) = 0.6;
+// Street uplight: warm light from the shop fronts and lamps on the plaster, strongest at the pavement and gone by
+// uplight_height_m above it (about the second floor). Black = off; CityBuilder.facade_uplight sets it at night only.
+uniform vec3 uplight_color : source_color = vec3(0.0);
+uniform float uplight_height_m : hint_range(1.0, 20.0) = 8.5;
 
 varying vec3 w_pos;
+varying float pav_y;  // world height of the instance origin (the pavement under a building)
 varying vec3 w_nrm;
 // World position and normal turned into the instance's own axes (its yaw): the kit buildings stand at any angle along
 // the street, and a world-axis projection stretched a wall at 30-45 degrees and banded its bay tone every metre.
@@ -76,6 +81,7 @@ float vnoise(vec2 p) {
 
 void vertex() {
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	pav_y = MODEL_MATRIX[3].y;
 	w_nrm = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	ax_x = normalize(MODEL_MATRIX[0].xyz);
 	ax_z = normalize(MODEL_MATRIX[2].xyz);
@@ -150,6 +156,8 @@ void fragment() {
 	// Baked ambient occlusion in the vertex colour (white when the mesh has none): the Mobile renderer has no SSAO.
 	ALBEDO = col * mix(vec3(1.0), COLOR.rgb, ao_strength);
 	AO = mix(1.0, COLOR.r, ao_strength);
+	float up = 1.0 - smoothstep(0.0, uplight_height_m, w_pos.y - pav_y - 0.4);
+	EMISSION = uplight_color * alb.rgb * (up * up) * (0.6 + 0.4 * dark);
 
 	rough *= (1.0 - wall_gloss) * (1.0 - wet_gloss * wet);
 	rough -= streak_gloss * streak;

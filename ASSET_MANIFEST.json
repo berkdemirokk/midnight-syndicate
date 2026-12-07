@@ -18401,7 +18401,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 62688,
-      "sha256": "1fb532d8ab86e0e6a93f15d5c5aaf25cc75ef433daed283ce4d47da75aace772",
+      "sha256": "a8bb78c3c8c055e17a2673ed53fe7fd24adfb497518cf3b8e81fcddb57bad823",
       "test_result": "unvalidated",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -18434,8 +18434,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 5023,
-      "sha256": "aebe603f8e0f8c4dc1ec5f2c40d65649d97ebf3d9167489b7f2ad222804e9fe2",
+      "bytes": 5022,
+      "sha256": "194cce643b55c92d9a65e31b9b4cc0ea34eafe32d7c11bcf2307c410a5c1359b",
       "test_result": "unvalidated",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -22931,8 +22931,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 858476,
-      "sha256": "bcd04fceedf4039a829df6d583e302d78ca7ea3bc67b86be28c4cc172bfeaedd",
+      "bytes": 839900,
+      "sha256": "25a7330a8129f1b390c9373d624892242396e0c792e56a5acb186805beded924",
       "test_result": "unvalidated",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -22948,8 +22948,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 642164,
-      "sha256": "7f62bb70d0fb8a0b9d500a78d1e890f41d636f74fbbafec2f7f09d1a9155f105",
+      "bytes": 631840,
+      "sha256": "86384b189624d18ff1c42138008d7a7c5baa86aea3f53f7efee677e9fed509d8",
       "test_result": "unvalidated",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -22965,8 +22965,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 966084,
-      "sha256": "2aca33ac30c217e8875dcbe1c564399510019beac4fcdba484e07f2cade0bdc2",
+      "bytes": 941316,
+      "sha256": "9a0d02667b9ef2a6bf608cd842fdf16b117d93e2e9803260fa6e0430cf0daa4f",
       "test_result": "unvalidated",
       "added": "2026-12-07",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
@@ -28754,6 +28754,96 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Sidewalk idle person (Quaternius, poly.pizza, CC0 1.0): idle pose baked, decimated to ~800 tris, one vertex-colour surface; raw assets_src/third_party/quaternius/poly_pizza/beach_character"
+    },
+    {
+      "id": "painted_metal_027",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/painted_metal_027",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Metal027",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2737916,
+      "sha256": "f235694ed9a0bbd0ffbb26da29fe51f5306e8cbdb2f9dd76253743869072cd45",
+      "test_result": "unvalidated",
+      "added": "2026-12-07",
+      "notes": "Taksim iron railings and brackets (M_Iron_Black via CityBuilder.material_looks, 1 m tile). 1K JPG Color/NormalGL/Roughness"
+    },
+    {
+      "id": "fabric_036",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/fabric_036",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Fabric036",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3859706,
+      "sha256": "8db2177eb60827278303534b905c7f1859038d65cc2a5ff8a528f2018a03cf92",
+      "test_result": "unvalidated",
+      "added": "2026-12-07",
+      "notes": "Taksim shop awnings (M_Awn_*, M_Awning_*, M_Apt_Awning*, via CityBuilder.material_looks, 0.8 m tile). 1K JPG Color/NormalGL/Roughness"
+    },
+    {
+      "id": "painted_wood_009c",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/painted_wood_009c",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/PaintedWood009C",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 3533160,
+      "sha256": "fdafdb12752ec803cd64f3fa15af029185c117938cae041d2e405ae7bd158221",
+      "test_result": "unvalidated",
+      "added": "2026-12-07",
+      "notes": "Taksim shutters and painted doors (M_Paint_Shutter_*, M_Paint_Door_Blue, M_Frame via CityBuilder.material_looks, 1.2 m tile). 1K JPG Color/NormalGL/Roughness"
     }
   ]
 }

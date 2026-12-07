@@ -130,25 +130,25 @@
   },
   "bld_tk_a1": {
    "lod0": 8508,
-   "lod1": 1672,
+   "lod1": 1456,
    "lod2": 10,
-   "lod1_ratio": 0.197,
+   "lod1_ratio": 0.171,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_tk_a2": {
    "lod0": 6370,
-   "lod1": 1206,
+   "lod1": 1086,
    "lod2": 10,
-   "lod1_ratio": 0.189,
+   "lod1_ratio": 0.17,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_tk_a3": {
    "lod0": 9480,
-   "lod1": 1968,
+   "lod1": 1680,
    "lod2": 10,
-   "lod1_ratio": 0.208,
+   "lod1_ratio": 0.177,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
