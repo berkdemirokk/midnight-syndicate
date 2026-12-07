@@ -240,5 +240,8 @@
       "default": 0.05
     }
   },
-  "source_file": "assets_src/third_party/vinish_cars/incoming2/ev-hatchback.glb"
+  "source_file": "assets_src/third_party/vinish_cars/incoming2/ev-hatchback.glb",
+  "paint_smooth_passes": 10,
+  "paint_unify_deg": 30,
+  "merge_vertices": true
 }

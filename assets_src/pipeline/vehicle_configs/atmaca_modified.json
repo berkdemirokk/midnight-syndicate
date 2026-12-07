@@ -292,5 +292,8 @@
       0.355,
       -2.53
     ]
-  ]
+  ],
+  "paint_smooth_passes": 10,
+  "paint_unify_deg": 30,
+  "merge_vertices": true
 }
