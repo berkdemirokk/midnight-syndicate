@@ -10,6 +10,7 @@ signal drift_ended(score: float)
 signal nitro_started
 signal nitro_ended
 signal hit(impulse: float, world_pos: Vector3)
+signal launch_rated(perfect: bool)  ## at GO (release from the grid): perfect = throttle went down in the launch window
 
 const WHEEL_COUNT: int = 4
 const FL: int = 0
@@ -58,6 +59,11 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 const GUARD_SCRUB_DELAY_S: float = 0.25  ## s of continuous guard contact before the scrub starts
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
+## Perfect start: throttle pressed on the grid no earlier than this before GO (the red "1" lamp is the last second, plus
+## a little slack for a thumb on glass). Held from earlier, the launch is a plain one. Same rule for every driver.
+const LAUNCH_WINDOW_S: float = 1.25
+const LAUNCH_BOOST_S: float = 1.6  ## s of extra drive after a perfect start
+const LAUNCH_BOOST_MULT: float = 1.3  ## drive force multiplier during it (nitro is 1.5-1.6): enough to take a place off a slow-reacting rival
 
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
 ## keeps steer_return_speed). Not a CarSpec field because car_spec.gd is outside this package.
@@ -105,6 +111,9 @@ var drift_servo: bool = false
 
 var _gravity: float = 9.8
 var _frozen: bool = false
+var _grid_throttle_s: float = 0.0  ## s the throttle has been held while frozen on the grid (0 = not pressed)
+var _launch_boost_t: float = 0.0  ## s of perfect-start boost left
+var launch_perfect: bool = false  ## read-only: the last release from the grid was a perfect start
 var _mounts: PackedVector3Array = PackedVector3Array()  ## car-local ray origins FL, FR, RL, RR
 var _ray: PhysicsRayQueryParameters3D = null
 var _hit_point: PackedVector3Array = PackedVector3Array()
@@ -220,7 +229,9 @@ func _physics_process(delta: float) -> void:
 	var steer_in: float = 0.0
 	var handbrake: bool = false
 	var nitro_key: bool = false
-	if not _frozen:
+	if _frozen:
+		_grid_throttle_s = _grid_throttle_s + delta if input.throttle > 0.0 else 0.0
+	else:
 		throttle = clampf(input.throttle, 0.0, 1.0)
 		brake = clampf(input.brake, 0.0, 1.0)
 		steer_in = clampf(input.steer, -1.0, 1.0)
@@ -349,6 +360,7 @@ func _physics_process(delta: float) -> void:
 
 	# 6. Longitudinal demand on the rear axle (drive, reverse) and the body (brake, engine brake).
 	_exit_push_t = maxf(0.0, _exit_push_t - delta)
+	_launch_boost_t = maxf(0.0, _launch_boost_t - delta)
 	var eng: float = 0.0
 	var brake_total: float = 0.0
 	if throttle > 0.0:
@@ -361,6 +373,8 @@ func _physics_process(delta: float) -> void:
 				eng = spec.engine_force * spec.engine_force_curve.sample(ratio) * throttle
 			if nitro_active:
 				eng *= spec.nitro_force_mult
+			if _launch_boost_t > 0.0:
+				eng *= LAUNCH_BOOST_MULT
 			if _exit_push_t > 0.0:
 				eng *= _exit_push_mult
 	elif brake > 0.0 and v_long < spec.reverse_engage_ms:
@@ -569,6 +583,7 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_slip_prev = 0.0
 	_servo_dir = 0.0
 	_exit_push_t = 0.0
+	_launch_boost_t = 0.0
 	_turning = false
 	gear = 1
 
@@ -585,6 +600,11 @@ func is_grip_turning() -> bool:
 
 ## While frozen the car holds its place on the grid and ignores input (engine may still rev).
 func set_frozen_for_grid(frozen: bool) -> void:
+	if _frozen and not frozen:
+		launch_perfect = _grid_throttle_s > 0.0 and _grid_throttle_s <= LAUNCH_WINDOW_S
+		_launch_boost_t = LAUNCH_BOOST_S if launch_perfect else 0.0
+		launch_rated.emit(launch_perfect)
+	_grid_throttle_s = 0.0
 	_frozen = frozen
 	freeze = frozen
 	linear_velocity = Vector3.ZERO
