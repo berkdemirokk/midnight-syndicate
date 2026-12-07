@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-12-07T17:44:03"
+    "time": "2026-12-07T17:49:08"
   },
   "test_ai_churn.gd": {
     "test_closing_car_brakes_before_contact": {
@@ -2190,14 +2190,19 @@
     "test_high_places_all_kinds_within_budget": {
       "failures": [],
       "metrics": {
-        "galata_props_multimeshes_high": 42
+        "galata_props_multimeshes_high": 56
       },
       "pass": true
     },
-    "test_low_keeps_lanterns_only": {
+    "test_lantern_glow_only_at_sunset_and_night": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_low_keeps_lanterns_and_barriers_only": {
       "failures": [],
       "metrics": {
-        "galata_props_multimeshes_low": 13
+        "galata_props_multimeshes_low": 27
       },
       "pass": true
     },
@@ -4009,7 +4014,7 @@
         "race_time_s": 48.88,
         "stuck_total": 0,
         "stuck_worst_car": 0,
-        "wall_s": 2.4
+        "wall_s": 2.1
       },
       "pass": true
     },
@@ -4029,7 +4034,7 @@
         "istanbul_sign_types": 12,
         "lights_built": 118,
         "lights_dropped": 6,
-        "load_ms": 944.0,
+        "load_ms": 885.0,
         "prop_instances": 910,
         "second_row": 167,
         "track_length_m": 1482.7

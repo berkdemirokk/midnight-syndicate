@@ -116,9 +116,9 @@ def build_lantern():
 
 
 def build_awning():
+    # one material: the valance and the canopy are the same fabric (one draw per instance set)
     fabric = mat("M_Awning_Fabric", (0.45, 0.07, 0.06), 0.85)
-    trim = mat("M_Awning_Trim", (0.82, 0.74, 0.55), 0.7)
-    b = Build("galata_awning", [fabric, trim])
+    b = Build("galata_awning", [fabric])
     w, d = 2.0, 1.1
     # sloped canopy: front edge lower than the wall edge
     pts = [(-w / 2, 0.0, 2.6), (w / 2, 0.0, 2.6), (w / 2, -d, 2.2), (-w / 2, -d, 2.2)]
@@ -129,10 +129,10 @@ def build_awning():
         x0 = -w / 2 + i * w / n
         x1 = x0 + w / n
         xm = (x0 + x1) / 2
-        b.quad([(x0, -d, 2.2), (x1, -d, 2.2), (x1, -d, 2.05), (xm, -d, 1.95), (x0, -d, 2.05)], 1)
+        b.quad([(x0, -d, 2.2), (x1, -d, 2.2), (x1, -d, 2.05), (xm, -d, 1.95), (x0, -d, 2.05)], 0)
     for i in range(n):  # thin trim strip at the wall edge
         pass
-    b.box((0, -0.01, 2.6), (w / 2, 0.01, 0.01), 1)
+    b.box((0, -0.01, 2.6), (w / 2, 0.01, 0.01), 0)
     export(b.finish())
 
 
@@ -157,20 +157,17 @@ def build_vine_card():
 
 
 def build_barrier():
+    # 3 material slots (was 4): one white concrete body, a black board, yellow chevrons (the red band is gone)
     white = mat("M_Barrier_White", (0.9, 0.88, 0.84), 0.6)
-    red = mat("M_Barrier_Red", (0.7, 0.07, 0.05), 0.6)
     board = mat("M_Chevron_Black", (0.04, 0.04, 0.04), 0.5)
     yellow = mat("M_Chevron_Yellow", (0.95, 0.72, 0.08), 0.45)
-    b = Build("galata_barrier_chevron", [white, red, board, yellow])
-    # 1.0 m tall, 1.5 m long concrete barrier: 4 sections, alternating red and white, plus a chevron board on top
-    for i in range(4):
-        x = -0.75 + 0.375 + i * 0.375
-        slot = 0 if i % 2 == 0 else 1
-        b.box((x, 0.0, 0.42), (0.19, 0.22, 0.42), slot)
-    b.box((0, -0.23, 1.0), (0.7, 0.02, 0.22), 2)  # board
+    b = Build("galata_barrier_chevron", [white, board, yellow])
+    # 1.0 m tall, 1.5 m long concrete barrier, one body box, plus a chevron board on top
+    b.box((0, 0.0, 0.42), (0.75, 0.22, 0.42), 0)
+    b.box((0, -0.23, 1.0), (0.7, 0.02, 0.22), 1)  # board
     for i in range(3):  # yellow chevrons on the board face
         x = -0.33 + i * 0.33
-        b.quad([(x - 0.1, -0.245, 0.92), (x, -0.245, 1.0), (x + 0.1, -0.245, 1.0), (x, -0.245, 0.9)], 3, two_sided=False)
+        b.quad([(x - 0.1, -0.245, 0.92), (x, -0.245, 1.0), (x + 0.1, -0.245, 1.0), (x, -0.245, 0.9)], 2, two_sided=False)
     export(b.finish())
 
 

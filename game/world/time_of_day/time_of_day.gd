@@ -52,7 +52,7 @@ const ROAD_TONE: Dictionary = {
 		"low": {"default": 0.5, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
-	"night": {"high_medium": {"default": 1.0}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
+	"night": {"high_medium": {"default": 1.0, "istanbul_galata": 0.8}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185}},
 }
 ## Painted markings (M_RoadPaint): sRGB grey per hour. Night is not listed: it keeps the authored value
 ## (WorldMaterialTuning.road_paint_albedo, 0.42), which by day sat at or below the asphalt, so the lines vanished.
@@ -73,6 +73,10 @@ const TRACK_HOURS: Dictionary = {
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	"istanbul_maslak": {"night": {"road_reflection": 1.3}},
+	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
+	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
+	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
+	"istanbul_galata": {"night": {"road_reflection": 1.6, "road_damp_reflect": 0.7, "road_reflection_smear": 0.02, "road_specular": 0.9, "wall_wet": 1.3}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0

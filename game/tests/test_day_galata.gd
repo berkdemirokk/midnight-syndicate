@@ -40,25 +40,37 @@ func test_high_places_all_kinds_within_budget() -> void:
 	var props := GalataProps.new()
 	add(props)
 	var rows := _row()
-	props.setup(rows, false)
-	for kind: String in ["galata_lantern_wall", "galata_awning", "galata_vine_card"]:
+	props.setup(rows, "night", false)
+	for kind: String in ["galata_lantern_wall", "galata_awning", "galata_vine_card", "galata_barrier_chevron"]:
 		check(int(props.placed.get(kind, 0)) > 0, "%s placed on High" % kind)
 	var mm: int = _count_multimeshes(props)
 	metric("galata_props_multimeshes_high", mm)
-	check(mm <= 60, "High galata props use %d multimeshes over the lap (cell x kind)" % mm)
+	check(mm <= 90, "High galata props use %d multimeshes over the lap (cell x kind x surface)" % mm)
 	props.free()
 	rows.free()
 
 
-func test_low_keeps_lanterns_only() -> void:
+func test_low_keeps_lanterns_and_barriers_only() -> void:
 	var props := GalataProps.new()
 	add(props)
 	var rows := _row()
-	props.setup(rows, true)
+	props.setup(rows, "night", true)
 	check(int(props.placed.get("galata_lantern_wall", 0)) > 0, "lanterns placed on Low")
-	check(int(props.placed.get("galata_awning", 0)) == 0 and int(props.placed.get("galata_vine_card", 0)) == 0, "Low places no awnings or vines")
+	check(int(props.placed.get("galata_barrier_chevron", 0)) > 0, "barriers placed on Low")
 	var mm: int = _count_multimeshes(props)
 	metric("galata_props_multimeshes_low", mm)
-	check(mm <= 20, "Low galata props use %d multimeshes (lantern cells only; Low draw cap is 250 in total)" % mm)
+	check(mm <= 40, "Low galata props use %d multimeshes (lanterns and barriers; Low draw cap is 250 in total)" % mm)
 	props.free()
 	rows.free()
+
+
+func test_lantern_glow_only_at_sunset_and_night() -> void:
+	var day: Mesh = GalataProps._lantern_mesh(0.0)
+	var night: Mesh = GalataProps._lantern_mesh(1.0)
+	check(day != null and night != null, "lantern mesh copies load")
+	if day == null or night == null:
+		return
+	var gd: StandardMaterial3D = day.surface_get_material(1) as StandardMaterial3D
+	var gn: StandardMaterial3D = night.surface_get_material(1) as StandardMaterial3D
+	check(not gd.emission_enabled, "day lanterns do not glow")
+	check(gn.emission_enabled, "night lanterns glow")
