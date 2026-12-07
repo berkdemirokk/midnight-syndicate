@@ -89,12 +89,28 @@ static func unbatch(root: Node) -> void:
 func _process(_delta: float) -> void:
 	if _lod == null or _lod.get_active_lod() != _index:  # null: a duplicate nobody unbatched
 		return
-	_sync()
+	_sync_bones()
+
+
+## Tyre instances are written on the physics tick only: with physics interpolation on, a MultiMesh written from
+## _process feeds the interpolated instance buffer out of step ("MultiMesh interpolation is being triggered from
+## outside physics process"), and a High night race segfaulted right after that warning (Taksim lane, 2026-12-08).
+func _physics_process(_delta: float) -> void:
+	if _lod == null or _lod.get_active_lod() != _index:
+		return
+	_sync_tyres()
 
 
 ## Copies the parts' current poses into the bones and the tyre instances. A pose that did not change is not written:
 ## a written transform marks the instance dirty, which redraws the light's cached shadow map (a parked car in the garage).
 func _sync() -> void:
+	_sync_bones()
+	_sync_tyres()
+	for g: Dictionary in _tyre_groups:  # first poses are a snap, not a move from the origin
+		(g["mm"] as MultiMeshInstance3D).reset_physics_interpolation()
+
+
+func _sync_bones() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	for i: int in (_bone_nodes.size() if _skeleton != null else 0):
 		var xf: Transform3D = inv * _bone_nodes[i].global_transform
@@ -104,6 +120,10 @@ func _sync() -> void:
 			continue
 		_last_bones[i] = xf
 		_skeleton.set_bone_global_pose(i, xf)
+
+
+func _sync_tyres() -> void:
+	var inv: Transform3D = global_transform.affine_inverse()
 	for gi: int in _tyre_groups.size():
 		var g: Dictionary = _tyre_groups[gi]
 		var mm: MultiMesh = (g["mm"] as MultiMeshInstance3D).multimesh
