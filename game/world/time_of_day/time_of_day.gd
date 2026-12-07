@@ -80,7 +80,7 @@ const TRACK_HOURS: Dictionary = {
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
 	"istanbul_galata": {"night": {"road_reflection": 1.6, "road_damp_reflect": 0.7, "road_reflection_smear": 0.02, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.9, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.4, "road_wet_ripple": 0.3}},
 	# Dolapdere day: overcast workshop quarter, soft sun, grey sky (owner bar 2026-12-07; tuned on evidence/district_dolapdere/after3).
-	"istanbul_dolapdere": {"night": {"road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.8, "road_wet_ripple": 0.5}, "day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
+	"istanbul_dolapdere": {"night": {"ambient_energy": 0.3, "exposure": 0.86, "grade_contrast": 1.16, "road_streak_length": 1.0, "road_streak_saturation": 1.6, "road_streak_gain": 2.5, "road_streak_threshold": 0.5, "road_puddle_variety": 0.8, "road_wet_ripple": 0.5}, "day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
 		"ambient_color": Color(0.80, 0.81, 0.84), "grade_saturation": 0.88,
 		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
 			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
