@@ -33,6 +33,13 @@ uniform sampler2D bead_nrm : hint_normal, filter_linear_mipmap_anisotropic, repe
 uniform float bead_scale = 0.0;
 uniform float bead_tiling = 1.5;
 uniform float rough_override = -1.0;  // >= 0: wet coat, replaces roughness and its map
+// Rain drops (0 = none): discrete domed water beads in object space, one per cell at most. Each is a tiny convex mirror,
+// so it throws its own sharp point of lamp light, and the coat between them stays one smooth mirror (the texture beads
+// above crumpled the whole deck highlight into foil). Dense on the deck and bonnet, sparse on the flanks.
+uniform float drops = 0.0;            // dome tilt strength, 0 = off
+uniform float drop_cells = 70.0;      // cells per metre (14 mm cells; 110 read as sand on the deck close-up)
+uniform float drop_cover_top = 0.42;  // share of cells holding a drop on up-facing paint
+uniform float drop_cover_side = 0.12; // ... on vertical paint
 
 uniform sampler2D pano : source_color, filter_linear_mipmap, repeat_enable;
 uniform float strength = 0.0;  // street picture strength; 0 = no mirror
@@ -128,13 +135,56 @@ void fragment() {
 		}
 	}
 
+	vec3 n_mirror = n;  // the normal the street mirror reads: the drops' when one is under the pixel
+	float mirror_blur = blur;
+	if (drops > 0.0) {
+		vec3 an = abs(normalize(m_nrm));
+		// project onto the dominant object axis plane (no blend: a bead is one bead, not three ghosts)
+		vec2 q;
+		vec3 ax_u;
+		vec3 ax_v;
+		if (an.y >= an.x && an.y >= an.z) {
+			q = m_pos.xz; ax_u = vec3(1.0, 0.0, 0.0); ax_v = vec3(0.0, 0.0, 1.0);
+		} else if (an.x >= an.z) {
+			q = m_pos.zy; ax_u = vec3(0.0, 0.0, 1.0); ax_v = vec3(0.0, 1.0, 0.0);
+		} else {
+			q = m_pos.xy; ax_u = vec3(1.0, 0.0, 0.0); ax_v = vec3(0.0, 1.0, 0.0);
+		}
+		vec2 g = q * drop_cells;
+		float px = length(fwidth(g));  // cells per pixel
+		float fade = 1.0 - smoothstep(0.35, 0.7, px);  // a drop under ~2 px is the wet sheen, not a flickering speck
+		if (fade > 0.0) {
+			vec2 id = floor(g);
+			vec3 h = hash33(vec3(id, 7.0));
+			float up = clamp(normalize(m_nrm).y, 0.0, 1.0);
+			float cover = mix(drop_cover_side, drop_cover_top, up);
+			if (h.z < cover) {
+				vec2 c = id + 0.3 + 0.4 * h.xy;
+				float rad = 0.12 + 0.34 * pow(fract(h.x * 13.7 + h.y * 5.1), 1.6);  // many small beads, a few big ones
+				vec2 d = (g - c) / rad;
+				float r2 = dot(d, d);
+				if (r2 < 1.0) {
+					// spherical-cap slope; the rim is steepest (a dark ring where it tilts away from the lamps)
+					vec2 slope = d * inversesqrt(max(1.0 - r2 * 0.92, 0.08));
+					vec3 dn_obj = (ax_u * slope.x + ax_v * slope.y) * drops * fade;
+					vec3 dn = (VIEW_MATRIX * MODEL_MATRIX * vec4(dn_obj, 0.0)).xyz;
+					NORMAL = normalize(NORMAL + dn);
+					n_mirror = NORMAL;
+					mirror_blur = min(blur, 0.5);  // a bead is a sharp little lens: the lamps in it are points, not smears
+					ROUGHNESS = min(ROUGHNESS, 0.03);
+					CLEARCOAT_ROUGHNESS = 0.0;
+				}
+			}
+		}
+	}
+
 	// the street in the clear coat: Fresnel-weighted panorama, street-light strips (race night), as the old second pass
 	if (strength > 0.0) {
-		vec3 rv = (INV_VIEW_MATRIX * vec4(reflect(-v, n), 0.0)).xyz;
+		vec3 rv = (INV_VIEW_MATRIX * vec4(reflect(-v, n_mirror), 0.0)).xyz;
 		vec2 uv = vec2(atan(rv.x, rv.z) / 6.2831853 + 0.5, acos(clamp(rv.y, -1.0, 1.0)) / 3.1415927);
 		uv.x += (NODE_POSITION_WORLD.x + NODE_POSITION_WORLD.z) / slide_period_m + turn;
 		float fresnel = 0.12 + 0.88 * pow(1.0 - ndv, 3.0);
-		vec3 c = min(textureLod(pano, uv, blur).rgb, vec3(6.0));
+		vec3 c = min(textureLod(pano, uv, mirror_blur).rgb, vec3(6.0));
 		c = max(c - vec3(floor_level), vec3(0.0));
 		c *= mix(road_damp, 1.0, smoothstep(-0.12, 0.12, rv.y));
 		c *= 1.0 + highlight * smoothstep(0.55, 0.95, max(c.r, max(c.g, c.b)));

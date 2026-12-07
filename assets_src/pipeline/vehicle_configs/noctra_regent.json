@@ -66,6 +66,7 @@
   "wheel_fill_lod2": "M_Tire",
   "decimate_retry": true,
   "merge_vertices": true,
+  "paint_unify_deg": 30,
   "decimate": {
     "0": {
       "exhaust": 0.0131,

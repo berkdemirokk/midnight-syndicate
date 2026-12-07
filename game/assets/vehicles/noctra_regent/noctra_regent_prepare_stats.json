@@ -2,7 +2,7 @@
  "car_id": "noctra_regent",
  "source": "assets_src/third_party/sketchfab_ccby/gourami/gourami-normalised.glb",
  "lod0": {
-  "tris": 58415,
+  "tris": 58414,
   "tris_by_node": {
    "body": 25284,
    "brake_FL": 244,
@@ -10,17 +10,17 @@
    "brake_RL": 244,
    "brake_RR": 244,
    "col_body": 90,
-   "exhaust": 399,
+   "exhaust": 400,
    "glass": 362,
    "interior": 1952,
-   "lights_front": 2500,
+   "lights_front": 2498,
    "lights_rear": 1856,
    "plate_rear": 2,
-   "trim": 8998,
+   "trim": 9000,
    "underbody": 2,
-   "wheel_FL": 3999,
+   "wheel_FL": 3998,
    "wheel_FR": 3998,
-   "wheel_RL": 3999,
+   "wheel_RL": 3998,
    "wheel_RR": 3998
   },
   "slots_by_node": {
@@ -102,11 +102,11 @@
    [
     -1.0278903245925903,
     -2.500499963760376,
-    0.00018525123596191406
+    1.4781951904296875e-05
    ],
    [
     1.0278903245925903,
-    2.894252061843872,
+    2.8939106464385986,
     1.444043517112732
    ]
   ],
@@ -114,18 +114,18 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 19242,
+  "tris": 19235,
   "tris_by_node": {
    "body": 11000,
    "col_body": 90,
    "glass": 362,
    "interior": 1198,
-   "lights_front": 498,
-   "lights_rear": 500,
-   "trim": 2998,
+   "lights_front": 496,
+   "lights_rear": 498,
+   "trim": 2997,
    "wheel_FL": 649,
-   "wheel_FR": 649,
-   "wheel_RL": 649,
+   "wheel_FR": 648,
+   "wheel_RL": 648,
    "wheel_RR": 649
   },
   "slots_by_node": {
@@ -179,13 +179,13 @@
   "material_count": 8,
   "box": [
    [
-    -1.0279645919799805,
+    -1.0278903245925903,
     -2.5059783458709717,
-    -0.001000136137008667
+    -0.0027216076850891113
    ],
    [
-    1.0279645919799805,
-    2.8968653678894043,
+    1.0278903245925903,
+    2.8940370082855225,
     1.444043517112732
    ]
   ],
@@ -193,14 +193,14 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 4718,
+  "tris": 4719,
   "tris_by_node": {
    "body": 2596,
    "col_body": 90,
    "glass": 362,
    "lights_front": 98,
    "lights_rear": 100,
-   "trim": 598,
+   "trim": 599,
    "wheel_FL": 219,
    "wheel_FR": 218,
    "wheel_RL": 219,
@@ -250,12 +250,12 @@
   "material_count": 7,
   "box": [
    [
-    -1.0280497074127197,
+    -1.0278213024139404,
     -2.50071382522583,
     -0.005579203367233276
    ],
    [
-    1.0280497074127197,
+    1.0278213024139404,
     2.8939106464385986,
     1.444043517112732
    ]

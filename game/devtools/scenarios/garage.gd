@@ -62,6 +62,9 @@ func run() -> void:
 	GameState.profile["xp"] = GameState.xp_for_level(4)
 	GameState.add_rep(600)
 	GameState.add_cash(13000)
+	# one tyre level, as a mid-career player has: the first-upgrade guide (upgrades page, lit BUY) stays off, so the
+	# frames open on the paint page like the 11-29 goldens (the guide has its own capture in ui_d1_sweep)
+	GameState.upgrade(GameState.get_selected_car(), "tires")
 	cap.set_size(DESKTOP_W, DESKTOP_H)
 	var g: Variant = await cap.load_scene(GARAGE)
 	await cap.wait_frames(SETTLE_FRAMES)
