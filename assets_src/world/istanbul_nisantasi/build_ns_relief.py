@@ -7,7 +7,7 @@ window a flat interior card 0.9 m behind the glass. From the race camera on Low 
     (the Art Deco blocks: jambs only, to stay inside the kit's LOD1 <= 30 % of LOD0 rule);
   - shop windows get a real room at LOD1: floor, ceiling, warm-lit side walls, the interior card at the back, one lit strip,
     the glass 32 cm in behind a brass (boutique) frame;
-LOD0 is the kit's own except the shop-room side walls (stone, not self-lit: room_shell below); LOD2 is the kit's impostor. Output goes to out/ beside this file (KIT_OUT), never to the shared kit's out/.
+LOD0 and the LOD2 impostor are the kit's own (the shop rooms' night balance is set per track in the tscn material_looks). Output goes to out/ beside this file (KIT_OUT), never to the shared kit's out/.
 Run (Blender 5.3, deterministic, CPU only):
   blender.exe --background --factory-startup --python assets_src/world/istanbul_nisantasi/build_ns_relief.py
 Then: py -3.10 assets_src/world/istanbul_nisantasi/ship_ns_relief.py
@@ -39,16 +39,6 @@ _orig_win_op = bm.bi.win_op
 _orig_emit_ops = bm.bb.emit_ops
 _orig_emit_face = cf.emit_face
 _orig_build_city = cf.build_city
-_orig_room_shell = cf.room_shell
-
-
-def room_shell(b, f, u0, u1, v0, v1, d, floor, ceil, wall, back_uv=None, back_mat="M_ShopInterior"):
-    """Shop rooms (LOD0 and LOD1): stone side walls instead of the kit's self-lit M_Lamp_Interior. Three walls of one flat
-    emissive colour read as a glowing peach slab at night; with stone walls the depth comes from the contrast between the
-    lit strips, the lit interior card at the back and the walls in their shade."""
-    if wall == "M_Lamp_Interior":
-        wall = "M_Plaster_Stone_White"
-    _orig_room_shell(b, f, u0, u1, v0, v1, d, floor, ceil, wall, back_uv, back_mat)
 
 
 def win_op(ops, rng, u0, u1, v0, v1, wall, p, detail, shut=False, balc=False):
@@ -86,7 +76,7 @@ def shop_room_lod1(b, f, it, sp):
     d = min(2.4, it.get("deep", 2.4))
     premium = it.get("style", "shop") in ("boutique", "lobby")
     # LOD1 seen from 35-110 m: a self-lit ceiling keeps the "lit shop" read at that size, the stone walls keep the depth
-    room_shell(b, f, u0, u1, 0.12, v1, d, "M_Floor_Polished" if premium else "M_Wood_Planks", "M_Lamp_Interior",
+    cf.room_shell(b, f, u0, u1, 0.12, v1, d, "M_Floor_Polished" if premium else "M_Wood_Planks", "M_Lamp_Interior",
                   "M_Lamp_Interior", cf.card_uv(cf.sp_shop(it.get("name", "mixed"))[2]))
     cf.light_strips(b, f, u0, u1, v1, d, "M_Lamp_Warm" if premium else "M_CeilingStrip", n=1)
     gt = 0.32
@@ -125,7 +115,6 @@ bm.bi.win_op = win_op
 bm.bb.emit_ops = emit_ops
 cf.emit_face = emit_face
 cf.build_city = build_city
-cf.room_shell = room_shell
 for fam in [k for k, v in bm.DD_BUILD.items() if v is _orig_build_city]:
     bm.DD_BUILD[fam] = build_city
 

@@ -47,6 +47,8 @@ def vram_import(png):
     tpl = open(os.path.join(BTEX, "impostor_bld_tk_a1_%s.png.import" % ch), encoding="utf-8", newline="").read()
     tpl = tpl.replace("impostor_bld_tk_a1_%s" % ch, os.path.basename(png)[:-4])
     old = png + ".import"
+    if os.path.isfile(old) and "compress/mode=2" in open(old, encoding="utf-8").read():
+        return   # already VRAM: keep the file Godot wrote (its imported paths and uid)
     if os.path.isfile(old):
         m = re.search(r'uid="(uid://[a-z0-9]+)"', open(old, encoding="utf-8").read())
         if m:
