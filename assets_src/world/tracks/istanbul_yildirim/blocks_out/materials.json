@@ -1,0 +1,104 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_yd_blocks.py",
+ "materials": {
+  "M_YdTrim_Cream": {
+   "base_color": "#E9DFC9",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#C9BFA6",
+   "licence": "project-owned",
+   "textures": {
+    "basecolor": "game/assets/world/yildirim/trim/yd_trim_basecolor.png",
+    "normal": "game/assets/world/yildirim/trim/yd_trim_normal.png",
+    "roughness": "game/assets/world/yildirim/trim/yd_trim_roughness.png"
+   },
+   "uv": "trim sheet: mesh UV = metres / 4 (the track's material_looks turn the world triplanar off)",
+   "uv_tile_m": 4.0,
+   "source": "assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py (baked relief, CC0 plaster grain)"
+  },
+  "M_YdTrim_Grey": {
+   "base_color": "#C4C2BC",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#9E9C96",
+   "licence": "project-owned",
+   "textures": {
+    "basecolor": "game/assets/world/yildirim/trim/yd_trim_basecolor.png",
+    "normal": "game/assets/world/yildirim/trim/yd_trim_normal.png",
+    "roughness": "game/assets/world/yildirim/trim/yd_trim_roughness.png"
+   },
+   "uv": "trim sheet: mesh UV = metres / 4 (the track's material_looks turn the world triplanar off)",
+   "uv_tile_m": 4.0,
+   "source": "assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py (baked relief, CC0 plaster grain)"
+  },
+  "M_Plaster_Apt_YdOxblood": {
+   "base_color": "#B86A5E",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#7E3F38",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/red_plaster_weathered/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/red_plaster_weathered/normal.jpg",
+    "roughness": "game/assets/textures/cc0/red_plaster_weathered/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.5,
+   "source": "Poly Haven cc0 set red_plaster_weathered"
+  },
+  "M_Plaster_Apt_YdStone": {
+   "base_color": "#E2D6BC",
+   "roughness": 0.86,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#A89C84",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/plastered_wall_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/plastered_wall_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/plastered_wall_02/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set plastered_wall_02"
+  },
+  "M_YdPot": {
+   "base_color": "#9C4A30",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#9C4A30",
+   "licence": "project-owned",
+   "uv": "kit UVs (metres)"
+  },
+  "M_YdLeaf": {
+   "base_color": "#3E6B2E",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#3E6B2E",
+   "licence": "project-owned",
+   "uv": "kit UVs (metres)"
+  },
+  "M_YdRug": {
+   "base_color": "#8E2B2B",
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#8E2B2B",
+   "licence": "project-owned",
+   "uv": "kit UVs (metres)"
+  }
+ }
+}

@@ -71,3 +71,6 @@ evidence/screens/**/*.gif
 
 # Yildirim look pass: full-size PNGs stay local
 evidence/district_yildirim/**/*.png
+assets_src/world/tracks/istanbul_yildirim/blocks_out/*.glb
+assets_src/world/tracks/istanbul_yildirim/blocks_out/textures/
+assets_src/world/tracks/istanbul_yildirim/blocks_renders/
