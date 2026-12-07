@@ -76,7 +76,7 @@ func test_dressing() -> void:
 		metric("yildirim_props_" + k, dr.props_built[k])
 	check(int(dr.props_built["laundry"]) >= 2, "only %d laundry lines" % dr.props_built["laundry"])
 	check(int(dr.props_built["bufe"]) == 1 and int(dr.props_built["cesme"]) == 1, "bufe or cesme missing: %s" % str(dr.props_built))
-	check(int(dr.props_built["bakery"]) >= 1, "no bakery front")
+	check(int(dr.props_built["bakery"]) >= 2, "only %d bakery fronts" % int(dr.props_built["bakery"]))
 	check(dr.cafes.size() >= 6, "only %d cafe sets" % dr.cafes.size())
 	# the start straight, in front of the race camera: street trees on both pavements and the hero terraces
 	var straight_trees: int = 0
@@ -93,9 +93,9 @@ func test_dressing() -> void:
 	var hero: int = 0
 	for xf: Transform3D in dr.cafes:
 		var hs: float = track.get_progress(xf.origin)
-		if hs >= 100.0 and hs <= 160.0:
+		if hs >= 75.0 and hs <= 120.0:
 			hero += 1
-	check(hero >= 3, "no hero terrace at s 100-160, ahead of the car at 10 s")
+	check(hero >= 6, "only %d hero cafe sets at s 75-120, in view of the car at 10 s (s 52)" % hero)
 	check(dr.cafes.size() >= 26, "the hero terraces on the start straight are missing (%d cafe sets)" % dr.cafes.size())
 	var half_road: float = float(track.get("width")) * 0.5
 	var on_road: int = 0

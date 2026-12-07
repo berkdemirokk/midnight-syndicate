@@ -23,20 +23,20 @@ const VISTAS: Array = [  # the start straight (s 0) has the 3D vista of yildirim
 const VISTA_GLOW: Dictionary = {"night": 3.0, "sunset": 1.6}
 const VISTA_NEAR_M: float = 260.0  ## hidden nearer than this: a flat card reads as a card up close
 const VISTA_FAR_M: float = 1400.0
-const CAFE: String = "res://assets/world/props_cc0/cafe_set.glb"
+const CAFE: String = "res://assets/world/yildirim/props/cafe_set_yd.glb"  ## CC0 Poly Haven set decimated 3k -> 1.1k (decimate_cafe.py)
 const BOLLARD: String = "res://assets/world/kits/props/prop_street_bollard_stone.glb"
 const TERRACE_SIGNS: PackedStringArray = ["sign_box_cumba_cay_ocagi", "sign_box_kir_kahvesi", "sign_box_pide_salonu"]
 const TERRACE_MAX: int = 12
 const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider box reaches the awning line, 1.2 m out
 const CAFE_CLEAR_M: float = 0.45
-const CAFE_RANGE_M: Array[float] = [50.0, 40.0]  ## High/Medium, Low; High was 70: a cafe set is 3k triangles (High day budget)
+const CAFE_RANGE_M: Array[float] = [80.0, 25.0]  ## High/Medium, Low; the 1.1k set lets the hero terraces at s 84-110 show from the 10 s race view (s 52)
 const BOLLARD_STEP_M: float = 1.8
 ## Seated cafe guests (High only): the vinish casual-people figures posed sitting (prepare_seated.py), origin under the
 ## hips, facing -Z. The cafe set has a chair at local z +-SEAT_Z_M facing the table.
 const SEATED: PackedStringArray = ["flannel", "hoodie", "denim_jacket", "puffer"]
-const SEATED_DIR: String = "res://assets/world/yildirim/crowd/crowd_%s_seated_lod0.glb"
+const SEATED_DIR: String = "res://assets/world/yildirim/crowd/crowd_%s_seated_lod1.glb"  ## 260 tris: guests are seen at 20-80 m from the race camera
 const SEAT_Z_M: float = 0.62
-const SEAT_FILL: float = 0.6  ## share of chairs with a guest
+const SEAT_FILL: float = 0.75  ## share of chairs with a guest
 const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
 const TREE_SCALE: float = 0.6  ## photo plane tree, 6.9 m tall: one by every second terrace where its crown clears the road
@@ -48,7 +48,7 @@ const STREET_TREE_STEP_M: float = 30.0  ## 17 m made a closed tunnel of crowns o
 const STREET_TREE_SCALE: float = 0.45  ## smaller than the terrace tree: the race camera sits low and the 0.6 crowns hid the facades
 const TREE_ROAD_M: float = 0.6  ## trunk at least this far outside the drivable edge; the crown may overhang the road
 const TREE_UPLIGHT_EVERY: int = 2
-const HERO_S: Array[float] = [120.0, 135.0]  ## terrace centres on the start straight, right then left: at 10 s the car is near s 70 (race 4-5 %)
+const HERO_S: Array[float] = [84.0, 98.0, 110.0]  ## terrace centres on the start straight, right, left, right: at 10 s the car is near s 52
 ## People: the Taksim crowd impostor cards (standing frames only) by the terraces and at the shop fronts of the start straight.
 const CROWD_ATLAS: String = "res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png"
 const CROWD_SHADER: String = "res://world/istanbul_taksim/taksim_crowd.gdshader"
@@ -69,7 +69,7 @@ const LAUNDRY_H_M: float = 9.8
 const CLOTH: Array[Color] = [Color(0.9, 0.9, 0.86), Color(0.45, 0.62, 0.8), Color(0.75, 0.16, 0.14), Color(0.92, 0.78, 0.3), Color(0.86, 0.55, 0.62), Color(0.2, 0.25, 0.45)]
 const BUFE_S: float = 86.0  ## search start: ahead of the car at 10 s (near s 70)
 const BUFE_NAME: String = "SEFA BÜFE"
-const BAKERIES: Array = [[88.0, -1.0, "ODUN FIRINI"], [158.0, 1.0, "FIRIN · PASTANE"]]  ## s, side (+1 right), sign
+const BAKERIES: Array = [[72.0, 1.0, "FIRIN"], [88.0, -1.0, "ODUN FIRINI"], [158.0, 1.0, "FIRIN · PASTANE"]]  ## s, side (+1 right), sign
 const PENNANT_COLOURS: Array[Color] = [Color(0.78, 0.1, 0.1), Color(0.92, 0.9, 0.84), Color(0.95, 0.68, 0.12), Color(0.1, 0.42, 0.62), Color(0.2, 0.55, 0.3)]
 
 var cafes: Array[Transform3D] = []
@@ -169,7 +169,7 @@ func _street(track: Track) -> void:
 				off += 0.3
 		s += STREET_TREE_STEP_M
 	for h: int in HERO_S.size():
-		var side: float = 1.0 if h == 0 else -1.0
+		var side: float = 1.0 if h % 2 == 0 else -1.0
 		var ss: float = fposmod(HERO_S[h], track.length)
 		var p: Vector3 = track.get_point_at(ss)
 		var right: Vector3 = _flat_right(track, ss) * side
@@ -460,7 +460,7 @@ func _bakeries(st: SurfaceTool, track: Track) -> void:
 			continue
 		var f: Vector3 = Vector3((at as Vector3).x, gy, (at as Vector3).z)
 		var up := Vector3.UP
-		var q: Array = [[0.05, 1.65, 0.45, 2.55, Color(0.25, 0.14, 0.08), 0.0], [0.07, 1.5, 0.55, 2.42, Color(1.0, 0.76, 0.48), 1.0]]
+		var q: Array = [[0.05, 1.65, 0.45, 2.55, Color(0.25, 0.14, 0.08), 0.0], [0.07, 1.5, 0.55, 2.42, Color(0.85, 0.6, 0.36), 0.5]]  # window glow; 1.0 read as a white slab at night
 		for r: Array in q:
 			var o: Vector3 = f - right * float(r[0])
 			YdMesh.quad(st, o - along * float(r[1]) + up * float(r[2]), o + along * float(r[1]) + up * float(r[2]), o + along * float(r[1]) + up * float(r[3]), o - along * float(r[1]) + up * float(r[3]), -right, r[4], r[5])
@@ -471,7 +471,28 @@ func _bakeries(st: SurfaceTool, track: Track) -> void:
 		var sb: Vector3 = f - right * 0.06
 		YdMesh.quad(st, sb - along * 1.8 + up * 2.7, sb + along * 1.8 + up * 2.7, sb + along * 1.8 + up * 3.3, sb - along * 1.8 + up * 3.3, -right, Color(0.45, 0.08, 0.06), 0.15)
 		_sign(String(bk[2]), sb - right * 0.03 + up * 3.0, -right, Color(1.0, 0.84, 0.5), 0.005)
+		_vitrine(st, f - right * 0.1, right, along)
 		props_built["bakery"] += 1
+
+
+## Kerb-level bakery vitrine in front of the window: a dark wood counter, a lit glass case with three shelves of loaves,
+## simit and pide, 0.55 m deep out onto the pavement (YdMesh: COLOR albedo, UV.x self-lit share).
+func _vitrine(st: SurfaceTool, f: Vector3, right: Vector3, along: Vector3) -> void:
+	var out: Vector3 = -right
+	var c: Vector3 = f + out * 0.3
+	YdMesh.box(st, c, along, out, 2.2, 0.55, 0.7, Color(0.22, 0.12, 0.07), 0.0, 0.0)  # counter body
+	YdMesh.box(st, c + Vector3.UP * 0.7, along, out, 2.2, 0.55, 0.05, Color(0.75, 0.6, 0.42), 0.2, 0.0)  # worktop
+	var g: Vector3 = c + Vector3.UP * 0.75
+	YdMesh.quad(st, g + out * 0.27 - along * 1.08, g + out * 0.27 + along * 1.08, g + out * 0.27 + along * 1.08 + Vector3.UP * 0.75,
+		g + out * 0.27 - along * 1.08 + Vector3.UP * 0.75, out, Color(0.55, 0.4, 0.26), 0.12)  # warm lit glass front (0.35 burnt white at night)
+	var bread: Array[Color] = [Color(0.82, 0.52, 0.22), Color(0.7, 0.4, 0.16), Color(0.9, 0.66, 0.34)]
+	for row: int in 3:
+		var y: float = 0.78 + 0.24 * float(row)
+		YdMesh.box(st, c + Vector3.UP * y, along, out, 2.05, 0.45, 0.02, Color(0.9, 0.85, 0.75), 0.3, 0.0)  # lit shelf
+		for j: int in 9:
+			var l: Vector3 = c + Vector3.UP * (y + 0.02) + along * (-0.92 + 0.23 * float(j)) + out * _rng.randf_range(-0.08, 0.08)
+			var w: float = 0.18 if row != 1 else 0.14
+			YdMesh.box(st, l, along, out, w, 0.12, 0.08 if row != 1 else 0.05, bread[(j + row) % 3], 0.3, 0.0)
 
 
 func _sign(text: String, at: Vector3, facing: Vector3, col: Color, px: float) -> void:
@@ -582,7 +603,7 @@ func _build() -> void:
 	if Settings.get_preset_id() == "high":
 		_seated(inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
-	for i: int in _spills.size():  # the lit kahvehane interior spilling onto its terrace
+	for i: int in (mini(_spills.size(), 2) if low else _spills.size()):  # the lit kahvehane interior spilling onto its terrace; Low keeps two (230k)
 		_light("terrace_spill_%d" % i, _spills[i], 3.0, 9.0, inv)
 	var tree_data: Array[Color] = []
 	for i: int in trees.size():
