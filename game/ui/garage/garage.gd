@@ -319,6 +319,7 @@ func show_car(id: String) -> void:
 	_refresh_hud()
 	if _hud != null:
 		_hud.play_select_entrance()
+	_refit()  # the refresh can widen the stat column (BUY row on an unowned car): fit again once the HUD has laid out
 
 
 ## Premium selection entrance: the new car settles in from a hair small while the camera sweeps

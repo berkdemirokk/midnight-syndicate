@@ -11,7 +11,8 @@ extends "res://tests/test_case.gd"
 
 const HEROES: Array[Dictionary] = [
 	# id, LOD0 visible triangles floor, wheel-rig triangles floor, brake triangles per corner floor
-	{"id": "kestrel_revenant", "lod0": 80000, "wheel_rig": 12000, "brake": 200},
+	# Revenant re-sourced 2026-12-07 (6d2be2d9, V12 Goblin shell): LOD0 wheels are undecimated source, 9913 tris.
+	{"id": "kestrel_revenant", "lod0": 80000, "wheel_rig": 9900, "brake": 200},
 	{"id": "bosfor_yildirim", "lod0": 82000, "wheel_rig": 29000, "brake": 2000},
 	{"id": "kestrel_apex", "lod0": 83000, "wheel_rig": 24000, "brake": 1000},
 	{"id": "arden_bruiser", "lod0": 87000, "wheel_rig": 19000, "brake": 1000},
@@ -27,7 +28,8 @@ const ENGINE_MATERIALS: PackedStringArray = [
 	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate",
 ]
 ## Cars whose source carries carbon parts: their LOD0 keeps a carbon surface instead of folding it into trim.
-const HAS_CARBON: PackedStringArray = ["kestrel_revenant", "bosfor_yildirim", "kestrel_apex", "noctra_sable", "noctra_meridian"]
+## The Revenant's Goblin source has no carbon parts (split.json maps none), so it is not listed.
+const HAS_CARBON: PackedStringArray = ["bosfor_yildirim", "kestrel_apex", "noctra_sable", "noctra_meridian"]
 
 var _spawned: Array[Node] = []
 
