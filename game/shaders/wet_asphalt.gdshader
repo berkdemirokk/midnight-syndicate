@@ -87,6 +87,13 @@ uniform float pano_strength : hint_range(0.0, 4.0) = 0.0;
 // so it does not burn to white.
 uniform float streak_length : hint_range(0.0, 1.0) = 0.0;
 uniform float streak_saturation : hint_range(0.0, 2.0) = 1.0;
+// Bold streak (pass 2, 0 = off: the streak joins the mirror as in pass 1). The long streak is added to EMISSION on its own,
+// not through the pool mask: damp asphalt between the pools kept 5 % of the mirror, so the streaks only showed in pools.
+// Twelve taps over a longer reach, a saturation-aware threshold (a saturated light streaks from streak_threshold, a pale
+// one only from 0.85: lit beige facades do not sheet), and a hue-keeping cap on the brightest channel instead of a white clip.
+uniform float streak_gain : hint_range(0.0, 8.0) = 0.0;
+uniform float streak_threshold : hint_range(0.0, 1.0) = 0.8;
+uniform float streak_cap : hint_range(0.5, 4.0) = 1.3;
 // Puddle mask variety of the mirror pools (0 = the round 3 m pools): pools stretched along the street diagonal, sizes varied
 // by a 11 m noise, plus a sparse set of larger 7 m pools.
 uniform float puddle_variety : hint_range(0.0, 1.0) = 0.0;
@@ -293,21 +300,37 @@ void fragment() {
 		vec3 lstreak = vec3(0.0);
 		// Taps 1-3: the light streak, one smear step apart. Taps 4-9 (streak_length > 0): the long highlight streak, further
 		// down at a longer step, one texture read site for both.
-		float lstep = max(smear * (2.0 + 6.0 * streak_length), texel_v);
-		int n_taps = streak_length > 0.0 ? 9 : 3;
+		bool bold = streak_gain > 0.0;
+		float lstep = bold ? max(min(smear * (4.0 + 20.0 * streak_length), 0.35) / 12.0, texel_v) : max(smear * (2.0 + 6.0 * streak_length), texel_v);
+		int n_taps = streak_length > 0.0 ? (bold ? 15 : 9) : 3;
+		// Bold taps start at a phase hashed per 12 cm of road (world-anchored, not screen: no sliding grain), so a small light
+		// fills its streak instead of printing stepped copies one tap apart. Fades to a fixed phase where the cells alias.
+		float lphase = bold ? mix(hash12(floor(wp * 8.0)) - 0.5, 0.0, smoothstep(0.06, 0.2, px)) : 0.0;
 		for (int j = 1; j <= n_taps; j++) {
-			float off = j <= 3 ? float(j) * smear : 3.0 * smear + float(j - 3) * lstep;
+			float off = j <= 3 ? float(j) * smear : 3.0 * smear + (float(j - 3) + lphase) * lstep;
 			vec3 t = texture(planar_reflection, suv + vec2(0.0, off)).rgb;
 			if (j <= 3) {
 				float tl = dot(t, vec3(0.2126, 0.7152, 0.0722));
 				streak += t * smoothstep(reflection_streak_threshold, reflection_streak_threshold + 0.2, tl) * (0.5 - float(j) * 0.1);
 			} else {
 				float tm = max(t.r, max(t.g, t.b));
-				lstreak += t * smoothstep(reflection_streak_threshold, reflection_streak_threshold + 0.15, tm) * (1.0 - float(j - 3) / 7.0);
+				if (bold) {
+					float sat = (tm - min(t.r, min(t.g, t.b))) / max(tm, 1e-4);
+					// tail lights: deep red is dim in the tonemapped mirror, so it streaks from a lower level and a little stronger
+					float red = smoothstep(0.4, 0.8, (t.r - max(t.g, t.b)) / max(tm, 1e-4));
+					float thr = mix(mix(0.85, streak_threshold, smoothstep(0.25, 0.6, sat)), streak_threshold * 0.65, red);
+					lstreak += t * smoothstep(thr, thr + 0.12, tm) * (1.0 - float(j - 3) / 13.0) * (1.0 + 0.8 * red);
+				} else {
+					lstreak += t * smoothstep(reflection_streak_threshold, reflection_streak_threshold + 0.15, tm) * (1.0 - float(j - 3) / 7.0);
+				}
 			}
 		}
 		refl += streak;
-		if (streak_length > 0.0) {
+		if (streak_length > 0.0 && bold) {
+			lstreak *= 0.16;  // 12 taps, falloff weights sum to about 6.5: a lone bright light still reads at full gain
+			float bl = dot(lstreak, vec3(0.2126, 0.7152, 0.0722));
+			lstreak = max(mix(vec3(bl), lstreak, streak_saturation), vec3(0.0));
+		} else if (streak_length > 0.0) {
 			lstreak *= streak_length * 0.5 * mix(1.0, 0.4, puddle);
 			float ll = dot(lstreak, vec3(0.2126, 0.7152, 0.0722));
 			lstreak = max(mix(vec3(ll), lstreak, streak_saturation), vec3(0.0));
@@ -321,7 +344,9 @@ void fragment() {
 		refl = mix(vec3(rl), refl, reflection_saturation);
 		refl /= (1.0 + rl * 0.35);  // soft shoulder: clipped windows stay bright without a blown sheet
 		refl *= light_gate;
-		refl += lstreak;  // highlight-only already: not gated, not desaturated
+		if (!bold) {
+			refl += lstreak;  // highlight-only already: not gated, not desaturated
+		}
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
 		// Puddle mask: the mirror shows in pools (vertex puddle or a sharp 3 m noise pattern); damp asphalt between them stays dark.
@@ -332,6 +357,12 @@ void fragment() {
 		float pool = max(max(puddle, smoothstep(pthr, pthr + 0.08, pn)), big);
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
 		EMISSION = refl * fres * amount * reflection_strength * ao;
+		if (bold) {
+			float fs = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
+			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao;
+			float bm = max(bs.r, max(bs.g, bs.b));
+			EMISSION += bs * (streak_cap / max(bm, streak_cap));  // cap the brightest channel, keep the hue
+		}
 	} else if (sheen_strength > 0.0 || pano_strength > 0.0) {
 		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
 		float f2 = 0.25 + 0.75 * pow(1.0 - ndv2, 3.0);
