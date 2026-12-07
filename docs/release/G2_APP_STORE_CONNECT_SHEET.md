@@ -9,6 +9,7 @@ where it differs, answer the facts in the "Basis" column, not the wording here.
 ## 0. IAP decision: CLOSED, free with no in-app purchases (step 33)
 
 Owner decision 2026-12-07, in the owner's words: "Ücretsiz, buton kalksın" (free, remove the button).
+- Monetization model (owner decision 2026-12-07, "Evet, B olsun"): 1.0 is free with no in-app purchases; 1.1 adds cosmetic one-time purchases only (paints, rims, car packs; never pay-to-win). No ads in any version, so the App Privacy label stays "Data Not Collected" (re-check the "Purchases" item when 1.1 ships). ROADMAP.md "After 1.0".
 - 1.0 is a free app. No in-app purchase products are created in App Store Connect; steps 34-35 are not needed.
 - The ui-polish session removes the store button from all builds (BLOCKERS B24). Until that lands, an iOS build from
   CI still shows it: `.github/workflows/build-ios.yml` lines 127-162 add the InAppStore plugin and `main_menu.gd:437`

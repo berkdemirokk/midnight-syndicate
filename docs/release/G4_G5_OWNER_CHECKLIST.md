@@ -14,6 +14,9 @@ değişmez. Para, sözleşme, yayın, tag push ve "Submit" sadece sende.
       `docs/release/G1_NAME_TRADEMARK_SEARCH.md`. Mağaza adını seç (en çok 30 karakter).
 - [x] **Adım 33**: IAP kararı verildi (2026-12-07): "Ücretsiz, buton kalksın". 1.0 ücretsiz, uygulama içi satın alma
       yok; mağaza butonunu ui-polish oturumu tüm build'lerden kaldırıyor (G2 bölüm 0, BLOCKERS B24).
+- [x] Gelir modeli kararı (2026-12-07, "Evet, B olsun"): 1.0 ücretsiz, satın alma yok; 1.1'de sadece görsel satın
+      alımlar (boya, jant, araba paketi; asla güç satılmaz). Reklam yok, gizlilik etiketi "Data Not Collected" kalır.
+      ROADMAP.md "After 1.0".
 - [ ] **Adım 6**: App Store Connect'te uygulama kaydını aç (adı ayırır). Alanlar: G2 bölüm 1.
 - [ ] **Adım 4**: Mac yolu kararını yaz (şu an fiilen GitHub macOS runner; tek satır not yeter).
 - [ ] PR #18'i incele/birleştir (planın 1. hafta hedefi).
