@@ -6,6 +6,8 @@ Patches both the shipped layout and its source (layout_out), like apply_square.p
 where a first-row building stands on both sides within 9 m of s (the strings hook into the facades at 9.0 m), variants a/b
 alternate; clear of the start line and the traffic lights. Category "tram": the overhead-line range of CityBuilder
 (whole prop_far_end_m, also on Low, where the 75 m prop cut would hide the receding strings).
+Also swaps the square's heritage tram (apply_square.py) for its red-livery copy prop_taksim_square_tram_red.glb (build_festoon.py):
+run this after apply_square.py.
 """
 import json
 import math
@@ -27,6 +29,9 @@ def main():
     for path in LAYOUTS:
         lay = json.load(open(path, encoding="utf-8"))
         inst = [i for i in lay["instances"] if not str(i["asset"]).startswith("taksim_festoon_")]
+        for i in inst:
+            if i["asset"] == "taksim_square_tram":    # same asset id (the square tests count it), red file
+                i.update(file=rep["tram_red"]["file"], tris_lod0=rep["tram_red"]["tris"])
         blds = [i for i in inst if i["kind"] == "building"]
         clear = [lay["racing"]["start_line"]["offset_m"]] + [i["s_offset_m"] for i in inst if i["asset"] == "traffic_light"]
         added = []
