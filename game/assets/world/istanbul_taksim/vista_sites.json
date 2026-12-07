@@ -1,0 +1,24 @@
+[
+ {
+  "name": "tower",
+  "file": "res://assets/world/kits/istanbul/prop_taksim_vista_tower.glb",
+  "position": [
+   140.0,
+   1.105,
+   160.0
+  ],
+  "yaw": 3.03843,
+  "tris": 1840
+ },
+ {
+  "name": "clock",
+  "file": "res://assets/world/kits/istanbul/prop_taksim_vista_clock.glb",
+  "position": [
+   480.0,
+   14.597,
+   -820.0
+  ],
+  "yaw": 0.07998,
+  "tris": 1950
+ }
+]

@@ -19620,8 +19620,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 539550,
-      "sha256": "29c3b9fbb3d5775dd3aa55b0f17f8203199538a6476ed35dc6e2cfed08120e8f",
+      "bytes": 538962,
+      "sha256": "b128f353f3245696e54a3b588172addc968fa33f5e87ecc17d30bab1ae4b4ad3",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "world kit and tracks, shipped by tools/ship_world.py Meydan square patch (2026-12-02): apply_square.py removes the left frontage s 1915..2046, adds the Taksim square props, a backdrop row and two accent spots."
@@ -30636,6 +30636,50 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Taksim crowd impostor atlas: the eight vinish.dev people (assets_src/third_party/vinish_env, CC BY 4.0) rendered to 8 angles x 8 frames (walk + idle) by assets_src/world/tracks/istanbul_taksim/build_crowd_cards.py, packed by pack_crowd_atlas.py"
+    },
+    {
+      "id": "world_istanbul_taksim_dressing_garland",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_taksim/dressing/taksim_garland.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_garland.png": [
+          2048,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 219362,
+      "sha256": "c0dc0fcd7e65dae0e5fdc08b37a1a242e2f08bbf549b3db3859fe499500fe4ae",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Taksim lit ornament garland card, original line drawing (assets_src/world/tracks/istanbul_taksim/make_dressing_cards.py), placed by taksim_dressing.gd"
+    },
+    {
+      "id": "world_istanbul_taksim_dressing_flag",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_taksim/dressing/taksim_flag.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_flag.png": [
+          512,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 26521,
+      "sha256": "cace8904c014659b72c878cff98f6349ee02ea0ca949551081ca4a55ad977553",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Flag of Turkey on a wall pole, drawn from the flag law proportions (make_dressing_cards.py); national flag, no brand"
     }
   ]
 }
