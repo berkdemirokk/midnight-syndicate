@@ -161,26 +161,26 @@
    "lod0_in_budget": true
   },
   "bld_ns_a1": {
-   "lod0": 5354,
-   "lod1": 668,
+   "lod0": 6002,
+   "lod1": 704,
    "lod2": 10,
-   "lod1_ratio": 0.125,
+   "lod1_ratio": 0.117,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_ns_a2": {
-   "lod0": 4764,
-   "lod1": 626,
+   "lod0": 5184,
+   "lod1": 656,
    "lod2": 10,
-   "lod1_ratio": 0.131,
+   "lod1_ratio": 0.127,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
   "bld_ns_a3": {
-   "lod0": 5048,
-   "lod1": 798,
+   "lod0": 5696,
+   "lod1": 834,
    "lod2": 10,
-   "lod1_ratio": 0.158,
+   "lod1_ratio": 0.146,
    "lod1_ok": true,
    "lod0_in_budget": true
   },
@@ -217,10 +217,10 @@
    "lod0_in_budget": true
   },
   "bld_ns_a4": {
-   "lod0": 4732,
-   "lod1": 586,
+   "lod0": 5152,
+   "lod1": 616,
    "lod2": 10,
-   "lod1_ratio": 0.124,
+   "lod1_ratio": 0.12,
    "lod1_ok": true,
    "lod0_in_budget": true
   },

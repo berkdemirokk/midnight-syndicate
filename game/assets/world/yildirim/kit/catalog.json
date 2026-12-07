@@ -2025,8 +2025,8 @@
    "depth": 15.26,
    "height": 26.84,
    "tris": {
-    "LOD0": 5354,
-    "LOD1": 668,
+    "LOD0": 6002,
+    "LOD1": 704,
     "LOD2": 10
    },
    "materials": [
@@ -2138,8 +2138,8 @@
    "depth": 14.61,
    "height": 22.54,
    "tris": {
-    "LOD0": 4764,
-    "LOD1": 626,
+    "LOD0": 5184,
+    "LOD1": 656,
     "LOD2": 10
    },
    "materials": [
@@ -2251,8 +2251,8 @@
    "depth": 14.99,
    "height": 27.04,
    "tris": {
-    "LOD0": 5048,
-    "LOD1": 798,
+    "LOD0": 5696,
+    "LOD1": 834,
     "LOD2": 10
    },
    "materials": [
@@ -2753,8 +2753,8 @@
    "depth": 14.76,
    "height": 23.14,
    "tris": {
-    "LOD0": 4732,
-    "LOD1": 586,
+    "LOD0": 5152,
+    "LOD1": 616,
     "LOD2": 10
    },
    "materials": [
