@@ -1,0 +1,251 @@
+class_name DolapdereDressing
+extends Node3D
+## Dolapdere only, after the concept frame (docs/art/refs_local/districts/06_Dolapdere.png):
+##  - a car up on the two-post lift of the open bay of every hero workshop (bld_dd_f4 with hero_workshop in the layout): the game's
+##    own LOD2 rival cars as static props, paint and lamps overridden (a car on a lift has its lamps off);
+##  - sagging cables strung across the street from facade to facade with a row of hanging bulbs, warm-lit when the lamps are on;
+##  - laundry desaturated at night: the cloth materials (track copies made by material_looks) lose most of their colour.
+## The bay lights themselves are layout lights (place_bay_lights.py), so they go through the track's light budget.
+## Child of the track (CityBuilder): it places on its first physics frame, after the track built its colliders.
+
+const LAYOUT_KEY: String = "layout_path"
+## Open bay of bld_dd_f4 in its local frame (front +Z): centre x, the lift arms' top 1.35 m up, the posts 3.0 m in.
+const LIFT_X: float = -2.42
+const LIFT_Z: float = -2.8  ## 0.2 m toward the opening, so a 4.4 m car clears the back wall
+const LIFT_TOP_M: float = 1.35
+const CARS: Array = [  # [model, paint], one per hero workshop in layout order
+	["res://assets/vehicles/kestrel_marten/kestrel_marten_lod2.glb", Color(0.36, 0.05, 0.05)],
+	["res://assets/vehicles/bosfor_sahil/bosfor_sahil_lod2.glb", Color(0.55, 0.56, 0.55)],
+	["res://assets/vehicles/bosfor_lale/bosfor_lale_lod2.glb", Color(0.06, 0.16, 0.11)],
+]
+const CAR_RANGE_M: Array[float] = [110.0, 60.0]  ## High/Medium, Low
+## Cables across the street, layout s (m): by the start houses, before and after the 1630/1650 workshops, past the 1880 one.
+const CABLE_S: Array[float] = [270.0, 1662.0, 1735.0, 1905.0, 1790.0, 330.0]  ## the last two stand in where a facade is missing
+const CABLE_MAX: int = 4
+const CABLE_H_M: Array[float] = [6.8, 5.8, 4.9]  ## anchor heights above the road centre, tried in order until both facades are hit
+const CABLE_SAG_M: float = 1.1
+const CABLE_REACH_M: float = 30.0
+const CABLE_R_M: float = 0.022
+const CABLE_SEGS: int = 18
+const BULB_STEP_M: float = 1.7
+const BULB_DROP_M: float = 0.22
+const BULB_COLOR := Color(1.0, 0.72, 0.38)
+const CLOTH_PREFIX: String = "M_Dd_Cloth"
+const CLOTH_NIGHT_SAT: float = 0.25  ## share of the colour kept at night
+const CLOTH_NIGHT_VAL: float = 0.8
+const WORLD_MASK: int = 1
+
+var cars: Array[Node3D] = []
+var cables: int = 0
+var cable_s: Array[float] = []  ## layout s of the cables that found a facade on both sides
+var bulbs: int = 0
+var cloth_dimmed: int = 0
+var _done: bool = false
+
+
+func _physics_process(_delta: float) -> void:
+	if _done:
+		return
+	_done = true
+	set_physics_process(false)
+	var track: Track = get_parent() as Track
+	if track == null or track.length <= 0.0:
+		return
+	var lay: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(track.get(LAYOUT_KEY))))
+	if not lay is Dictionary:
+		return
+	var tod: TimeOfDay = TimeOfDay.preset(String(track.get("time_of_day")), String(track.get("weather"))).for_track(track.scene_file_path)
+	var low: bool = Settings.get_preset_id() == "low"
+	_lift_cars(lay, low)
+	_cables(track, lay, tod.lamps_on)
+	if tod.is_night():
+		_dim_cloth(track)
+
+
+func _lift_cars(lay: Dictionary, low: bool) -> void:
+	var inv: Transform3D = global_transform.affine_inverse()
+	var k: int = 0
+	for d: Dictionary in lay["instances"]:
+		if not d.get("hero_workshop", false) or k >= CARS.size():
+			continue
+		var path: String = String(CARS[k][0])
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = CARS[k][1]
+		paint.metallic = 0.4
+		paint.roughness = 0.35
+		k += 1
+		if not ResourceLoader.exists(path):
+			continue
+		var car: Node3D = (load(path) as PackedScene).instantiate() as Node3D
+		var p: Array = d["position"]
+		var bld := Transform3D(Basis(Vector3.UP, float(d["yaw"])), Vector3(float(p[0]), float(p[1]), float(p[2])))
+		var low_y: float = _lowest_body_y(car)
+		car.name = "LiftCar_%d" % k
+		car.transform = inv * bld * Transform3D(Basis(), Vector3(LIFT_X, LIFT_TOP_M - low_y, LIFT_Z))  # nose out of the bay
+		add_child(car)
+		var unlit_lamp := StandardMaterial3D.new()
+		unlit_lamp.albedo_color = Color(0.18, 0.17, 0.16)
+		unlit_lamp.roughness = 0.2
+		for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = n
+			if String(mi.name).begins_with("col_"):  # the collision hull ships as a visible mesh: a white shell over the body
+				mi.visible = false
+				continue
+			mi.visibility_range_end = CAR_RANGE_M[1] if low else CAR_RANGE_M[0]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mi.mesh == null:
+				continue
+			for s: int in mi.mesh.get_surface_count():
+				var m: Material = mi.get_active_material(s)
+				var nm: String = m.resource_name if m != null else ""
+				if nm == "M_Paint" or nm == "":  # the LOD2 outer body shell ships without a material (Godot draws it white)
+					mi.set_surface_override_material(s, paint)
+				elif nm == "M_LightFront" or nm == "M_LightRear":
+					mi.set_surface_override_material(s, unlit_lamp)
+		cars.append(car)
+
+
+## Lowest point of the body (wheels left out): the sill that rests on the lift arms.
+func _lowest_body_y(root: Node3D) -> float:
+	var y: float = INF
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		if String(mi.name).begins_with("wheel") or String(mi.name).begins_with("col_") or String(mi.get_parent().name).begins_with("wheel"):
+			continue
+		var xf: Transform3D = root.global_transform.affine_inverse() * mi.global_transform if mi.is_inside_tree() else mi.transform
+		var box: AABB = xf * mi.get_aabb()
+		y = minf(y, box.position.y)
+	return 0.2 if y == INF else y
+
+
+func _cables(track: Track, lay: Dictionary, lit: bool) -> void:
+	var to_line: float = track.length / float(lay["lap_length"])
+	var inv: Transform3D = global_transform.affine_inverse()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var wire := StandardMaterial3D.new()
+	wire.albedo_color = Color(0.035, 0.035, 0.04)
+	wire.roughness = 0.75
+	var bulb_mesh := SphereMesh.new()
+	bulb_mesh.radius = 0.07
+	bulb_mesh.height = 0.16
+	bulb_mesh.radial_segments = 8
+	bulb_mesh.rings = 4
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.9, 0.85, 0.75) if not lit else BULB_COLOR
+	glow.emission_enabled = lit
+	glow.emission = BULB_COLOR
+	glow.emission_energy_multiplier = 6.0
+	bulb_mesh.material = glow
+	for s0: float in CABLE_S:
+		if cables >= CABLE_MAX:
+			break
+		var s: float = fposmod(s0 * to_line, track.length)
+		var p: Vector3 = track.get_point_at(s)
+		var t: Vector3 = track.get_tangent_at(s)
+		t.y = 0.0
+		t = t.normalized()
+		var right: Vector3 = t.cross(Vector3.UP).normalized()
+		var ends: Array[Vector3] = []
+		for h: float in CABLE_H_M:
+			var at: Vector3 = p + Vector3.UP * h
+			ends.clear()
+			for side: float in [-1.0, 1.0]:
+				var q := PhysicsRayQueryParameters3D.create(at, at + right * side * CABLE_REACH_M, WORLD_MASK)
+				var hit: Dictionary = space.intersect_ray(q)
+				if hit.is_empty():
+					break
+				ends.append((hit["position"] as Vector3) - right * side * 0.05)
+			if ends.size() == 2:
+				break
+		if ends.size() < 2:
+			continue
+		# one node per cable: a node spanning several would be culled by its visibility range from its far AABB centre
+		var a: Vector3 = inv * ends[0]
+		var b: Vector3 = inv * ends[1]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var prev: Vector3 = a
+		for i: int in range(1, CABLE_SEGS + 1):
+			var u: float = float(i) / float(CABLE_SEGS)
+			var cur: Vector3 = a.lerp(b, u) + Vector3.DOWN * CABLE_SAG_M * 4.0 * u * (1.0 - u)
+			_rod(st, prev, cur, CABLE_R_M)
+			prev = cur
+		var n_b: int = int(a.distance_to(b) / BULB_STEP_M)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = bulb_mesh
+		mm.instance_count = maxi(n_b - 1, 0)
+		for j: int in range(1, n_b):
+			var u: float = float(j) / float(n_b)
+			var c: Vector3 = a.lerp(b, u) + Vector3.DOWN * (CABLE_SAG_M * 4.0 * u * (1.0 - u) + BULB_DROP_M)
+			_rod(st, c + Vector3.UP * BULB_DROP_M, c, CABLE_R_M * 0.5)
+			mm.set_instance_transform(j - 1, Transform3D(Basis(), c))
+		bulbs += mm.instance_count
+		st.generate_normals()
+		var wmi := MeshInstance3D.new()
+		wmi.name = "street_cable_%d" % cables
+		wmi.mesh = st.commit()
+		wmi.material_override = wire
+		var bmi := MultiMeshInstance3D.new()
+		bmi.name = "street_bulbs_%d" % cables
+		bmi.multimesh = mm
+		for g: GeometryInstance3D in [wmi, bmi]:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			g.visibility_range_end = 160.0
+			add_child(g)
+		if lit:  # one warm pool on the road under the cable
+			var l := OmniLight3D.new()
+			l.name = "string_light_dd_%d" % cables
+			l.light_color = BULB_COLOR
+			l.light_energy = 2.4
+			l.omni_range = 10.0
+			l.shadow_enabled = false
+			l.position = a.lerp(b, 0.5) + Vector3.DOWN * (CABLE_SAG_M + 0.6)
+			add_child(l)
+		cables += 1
+		cable_s.append(s0)
+
+
+## Square rod from a to b (4 sides): a cable or a bulb drop.
+func _rod(st: SurfaceTool, a: Vector3, b: Vector3, r: float) -> void:
+	var d: Vector3 = (b - a).normalized()
+	var side: Vector3 = d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized() * r
+	var up: Vector3 = d.cross(side).normalized() * r
+	var ring: Array[Vector3] = [side, up, -side, -up]
+	for k: int in 4:
+		var o0: Vector3 = ring[k]
+		var o1: Vector3 = ring[(k + 1) % 4]
+		st.add_vertex(a + o0)
+		st.add_vertex(b + o0)
+		st.add_vertex(b + o1)
+		st.add_vertex(a + o0)
+		st.add_vertex(b + o1)
+		st.add_vertex(a + o1)
+
+
+## Night laundry: the track copies of the cloth materials keep CLOTH_NIGHT_SAT of their colour (grey, not glowing).
+func _dim_cloth(track: Track) -> void:
+	var cache: Variant = track.get("_tint_cache")
+	if not cache is Dictionary:
+		return
+	for key: String in (cache as Dictionary):
+		if not key.begins_with(CLOTH_PREFIX):
+			continue
+		var m: Material = (cache as Dictionary)[key]
+		var sm: ShaderMaterial = m as ShaderMaterial
+		if sm != null:
+			for p: String in ["albedo_tint", "albedo_color", "base_color"]:
+				var v: Variant = sm.get_shader_parameter(p)
+				if v is Color or v is Vector3:
+					sm.set_shader_parameter(p, _desat(v))
+		elif m is BaseMaterial3D:
+			(m as BaseMaterial3D).albedo_color = _desat((m as BaseMaterial3D).albedo_color)
+			(m as BaseMaterial3D).emission_enabled = false
+		cloth_dimmed += 1
+
+
+func _desat(v: Variant) -> Variant:
+	var c: Color = Color(v.x, v.y, v.z) if v is Vector3 else v
+	var g: float = (c.r * 0.299 + c.g * 0.587 + c.b * 0.114)
+	var o := Color(lerpf(g, c.r, CLOTH_NIGHT_SAT), lerpf(g, c.g, CLOTH_NIGHT_SAT), lerpf(g, c.b, CLOTH_NIGHT_SAT), c.a) * CLOTH_NIGHT_VAL
+	return Vector3(o.r, o.g, o.b) if v is Vector3 else Color(o.r, o.g, o.b, c.a)
