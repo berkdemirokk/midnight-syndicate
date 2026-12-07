@@ -177,6 +177,26 @@ Incident: at about 15:25 a `taskkill /IM Godot...` from this session also stoppe
   Report in evidence/tmp/golden_compare_nisantasi/ (untracked).
 - Open: no Nisantasi golden frame in the manifest yet; day shop rooms read a little dark; far blocks are still impostors.
 
+## Session 2026-12-07 (night): Belle Epoque kit shipped into Nisantasi, Beyoglu set for Taksim (same branch, not pushed)
+- `5114af72` `2801d64e` `8f2fc8e0` kit in `assets_src/world/istanbul_nisantasi/belle_epoque/` (Blender 5.3): 2K baked trim
+  sheet, modular facade family, vertex colour = tint x AO x grime (A = baked uplight wash), LOD1 20-29 %, baked impostors.
+- `83a95df1` `ship_kit.py`: 6 Nisantasi variants replace bld_ns_a1r..b2r (LOD0 5-8.8k tris). `ns_kit.gd` swaps the
+  builder's first-row and second-row blocks after the build (colliders, occluders untouched); `ns_facade.gdshader` reads
+  COLOR (RGB bake, A = night wash). `ship_beyoglu.py`: 5 Beyoglu variants (5-6 upper floors, arches, corbels, scroll
+  railing and flower alpha cards, rose tint), LOD0 5.9-8.6k, LOD1 26-29 %, in `game/assets/.../kit/beyoglu/` (not placed).
+- `fbe756e1` merged origin/day/premium-push 0cd37dd5 (PR #18, Dolapdere, Yildirim), no conflicts.
+- `056c2aac` far impostors use the builder's far-LOD MultiMeshes (12 batches) instead of a node per building: Low
+  bronz_run 261 -> 189 draws. Stone darker at night (0.62) and sunset (0.82). 33 GLBs + textures in ASSET_MANIFEST.
+- Frames `evidence/screens/nisantasi_kit/` (nisantasi_gate, night + sunset, High + Low, after the merge). Render sidecar:
+  RTX 5060 Ti desktop, mobile renderer, lighting_valid true. High max 429 draws / 413k primitives (grid overview), street
+  runs <= 395 / 294k (budget 500 / 450k). Low max 193 / 185k (budget 250 / 230k). Desktop numbers, not iPhone.
+- Tests (after merge): test_district_nisantasi, test_istanbul_nisantasi, test_nisantasi_landmark, test_istanbul_kit_families,
+  test_world_materials pass; 2 fail from merged files, not this kit: test_memory_diet (41 lossless interiors/*.png),
+  test_mobile_readiness impostor atlases (bld_ddh_*, bld_yd_* size_limit 0). asset_factory validate 1658 records, 0 failing.
+- Open: Low night run frames show the pause menu (the off-screen window loses focus and the merged background-pause
+  fires); old projecting blade signs (street_fronts) poke through the new balconies; no trees/bollards/people as in the
+  concept; mannequins still read as cones; Beyoglu set not yet placed on Taksim (lead).
+
 ## Session 2026-12-07 (later): first RenderDoc GPU capture (hero car studio)
 - RenderDoc 1.47 portable (MIT, owner-approved) in `C:\Users\berk\tools\renderdoc`, outside the repo. Vulkan layer not
   registered system-wide (needs admin): the game is launched with `VK_LAYER_PATH` + `VK_INSTANCE_LAYERS` instead.
