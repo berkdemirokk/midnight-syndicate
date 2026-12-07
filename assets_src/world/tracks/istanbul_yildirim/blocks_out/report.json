@@ -3,7 +3,7 @@
   "bld_yd_a1": {
    "lod0": 5856,
    "lod1": 1298,
-   "lod2": 34,
+   "lod2": 166,
    "lod1_ratio": 0.222,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -11,7 +11,7 @@
   "bld_yd_a2": {
    "lod0": 8404,
    "lod1": 1438,
-   "lod2": 34,
+   "lod2": 262,
    "lod1_ratio": 0.171,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -19,7 +19,7 @@
   "bld_yd_b1": {
    "lod0": 5776,
    "lod1": 1300,
-   "lod2": 34,
+   "lod2": 190,
    "lod1_ratio": 0.225,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -27,7 +27,7 @@
   "bld_yd_b2": {
    "lod0": 6908,
    "lod1": 1556,
-   "lod2": 34,
+   "lod2": 190,
    "lod1_ratio": 0.225,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -35,7 +35,7 @@
   "bld_yd_c1": {
    "lod0": 3572,
    "lod1": 744,
-   "lod2": 34,
+   "lod2": 142,
    "lod1_ratio": 0.208,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -43,7 +43,7 @@
   "bld_yd_c2": {
    "lod0": 3496,
    "lod1": 752,
-   "lod2": 34,
+   "lod2": 142,
    "lod1_ratio": 0.215,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -51,7 +51,7 @@
   "bld_yd_d1": {
    "lod0": 10678,
    "lod1": 1498,
-   "lod2": 34,
+   "lod2": 262,
    "lod1_ratio": 0.14,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -59,7 +59,7 @@
   "bld_yd_d2": {
    "lod0": 7460,
    "lod1": 2014,
-   "lod2": 34,
+   "lod2": 310,
    "lod1_ratio": 0.27,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -67,7 +67,7 @@
   "bld_yd_e1": {
    "lod0": 9422,
    "lod1": 2102,
-   "lod2": 34,
+   "lod2": 310,
    "lod1_ratio": 0.223,
    "lod1_ok": true,
    "lod0_in_budget": true
@@ -75,7 +75,7 @@
   "bld_yd_e2": {
    "lod0": 7934,
    "lod1": 2284,
-   "lod2": 34,
+   "lod2": 298,
    "lod1_ratio": 0.288,
    "lod1_ok": true,
    "lod0_in_budget": true

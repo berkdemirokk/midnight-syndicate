@@ -439,6 +439,21 @@ def lod2_yd(sp, ze):
     b = bi.lod2_boxes([(-W / 2, W / 2, ze, ze)], D, "flat")
     b.box((-W / 2 - 0.3, -0.32, ze - 0.3), (W / 2 + 0.3, 0.6, ze + 0.22), sp["ytrim"])
     b.box((-W / 2, 0.0, ze + 0.22), (W / 2, D, ze + 0.95), sp["wall"], top="M_Roof_Bitumen")
+    # back-row relief (the second row is LOD2 only): string courses and balcony / bay slabs in the trim material, so no new draw
+    tr, GH, PIER = sp["ytrim"], sp["GH"], 0.55
+    bw = (W - 2 * PIER) / sp["N"]
+    for fl in range(1, sp["F"]):
+        z0 = GH + (fl - 1) * FH
+        b.box((-W / 2 - 0.05, -0.15, z0 - 0.2), (W / 2 + 0.05, 0.0, z0 + 0.06), tr)
+        row = sp["bal"][min(fl - 1, len(sp["bal"]) - 1)]
+        for k in range(sp["N"]):
+            style = row[k % len(row)]
+            if style not in ("o", "g", "b"):
+                continue
+            x0 = -W / 2 + PIER + k * bw + 0.22
+            proj = 1.0 if style == "o" else 0.8
+            b.box((x0, -proj, z0 - 0.2), (x0 + bw - 0.44, 0.0, z0), tr)                       # slab
+    b.box((-W / 2, -0.12, GH - 0.32), (W / 2, 0.0, GH - 0.06), tr)                               # shopfront cornice
     return b
 
 
