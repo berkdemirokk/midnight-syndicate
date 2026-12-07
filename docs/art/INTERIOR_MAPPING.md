@@ -16,17 +16,19 @@ added on top.
 
 ## Atlas layout
 
-Each atlas is 512 x 512 with four 256 px faces (PNG, y-down):
+Each atlas is 512 x 512 with four 256 px tiles (PNG, y-down). Each tile holds a 240 px face inside an 8 px
+gutter of repeated edge pixels, so mip levels do not bleed across faces:
 
-| Quadrant | Face | UV origin |
+| Quadrant | Face | Tile origin |
 |---|---|---|
 | top-left | ceiling | (0.0, 0.0) |
-| top-right | floor | (0.5, 0.0) |
+| top-right | side wall | (0.5, 0.0) |
 | bottom-left | back wall | (0.0, 0.5) |
-| bottom-right | side wall | (0.5, 0.5) |
+| bottom-right | floor | (0.5, 0.5) |
 
 Each face is a 90 degree view from the room centre of a 4 x 3.2 x 6 m room, warm lamps, a few props.
-The shader's `OFF_*` constants must match this table if an atlas is re-laid out.
+The shader's `OFF_*` constants must match this table if an atlas is re-laid out. The `.import` files have
+`mipmaps/generate=true`.
 
 ## Using it on a window
 

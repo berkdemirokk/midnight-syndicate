@@ -229,13 +229,26 @@ void fragment() {
 		// lights toward the viewer (long vertical streaks); a puddle is nearly a clean mirror (short kernel). Fixed taps,
 		// no screen-space jitter (screen-anchored grain made the road look like it slides).
 		float blur_r = reflection_blur_x * clamp(rough * 7.0, 0.35, 2.5);
-		float vert = blur_r * vertical_streak * mix(2.4, 0.45, puddle);
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
-		for (int i = -2; i <= 2; i++) {
-			float w = 1.0 - 0.18 * float(abs(i));
-			refl += texture(planar_reflection, suv + vec2(0.0, float(i) * vert * 0.5)).rgb * w;
-			wsum += w;
+		if (vertical_streak > 0.0) {
+			float vert = blur_r * vertical_streak * mix(2.4, 0.45, puddle);
+			for (int i = -2; i <= 2; i++) {
+				float w = 1.0 - 0.18 * float(abs(i));
+				refl += texture(planar_reflection, suv + vec2(0.0, float(i) * vert * 0.5)).rgb * w;
+				wsum += w;
+			}
+		} else {
+			// vertical_streak 0 (a track that asks for it): the previous 12-tap golden-angle disk, not an unblurred mirror.
+			for (int i = 0; i < 12; i++) {
+				float fi = float(i) + 0.5;
+				float a = fi * 2.39996;
+				float rr = sqrt(fi / 12.0);
+				vec2 o = vec2(cos(a), sin(a) * 1.8) * rr * blur_r;
+				float w = 1.0 - 0.5 * rr;  // soft edge: outer taps count less, no ring
+				refl += texture(planar_reflection, suv + o).rgb * w;
+				wsum += w;
+			}
 		}
 		refl /= wsum;
 		// Streak: three taps further down the mirror image, added only where the tap is a light brighter than the

@@ -1,8 +1,8 @@
 shader_type spatial;
 // Interior mapping for shop windows: a room behind the glass, parallax-shifted by the view. The room is one 512 px
 // atlas rendered in Blender (assets/world/interiors/*.png, assets_src/world/interiors/make_room_atlases.py) with four
-// 256 px faces: ceiling (top-left), floor (top-right), back wall (bottom-left), side wall (bottom-right), in the PNG's
-// y-down UV. See docs/art/INTERIOR_MAPPING.md for how a district lane applies it.
+// 256 px tiles (240 px face + 8 px gutter): ceiling (top-left), side wall (top-right), back wall (bottom-left), floor
+// (bottom-right), in the PNG's y-down UV. See docs/art/INTERIOR_MAPPING.md for how a district lane applies it.
 //
 // Per vertex (same contract as storefront_glass.gdshader):
 //   UV  = position on the window in 0..1 (x from the viewer's left, y from the floor)
@@ -33,10 +33,10 @@ varying vec3 world_pos;
 varying vec3 world_n;
 
 // Atlas quadrants in y-down UV: origin of each face's 0.5 x 0.5 tile (matches make_room_atlases.py SLOT).
-const vec2 OFF_BACK = vec2(0.0, 0.5);
-const vec2 OFF_FLOOR = vec2(0.5, 0.0);
 const vec2 OFF_CEIL = vec2(0.0, 0.0);
-const vec2 OFF_SIDE = vec2(0.5, 0.5);
+const vec2 OFF_SIDE = vec2(0.5, 0.0);
+const vec2 OFF_BACK = vec2(0.0, 0.5);
+const vec2 OFF_FLOOR = vec2(0.5, 0.5);
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -85,8 +85,10 @@ void fragment() {
 	if (h > 0.5) {
 		room_uv.x = 1.0 - room_uv.x;
 	}
-	// Face tile in y-down atlas UV, clamped inside the tile so mip levels do not bleed across faces.
-	vec2 tile = clamp(vec2(room_uv.x, 1.0 - room_uv.y), 0.01, 0.99) * 0.5;
+	// Face tile in y-down atlas UV. Each 256 px tile holds the 240 px face inside an 8 px gutter of repeated edge pixels
+	// (make_room_atlases.py GUTTER): the face coordinate 0..1 maps to pixels 8..248, so mips up to 8 px never bleed.
+	vec2 face = clamp(vec2(room_uv.x, 1.0 - room_uv.y), 0.0, 1.0);
+	vec2 tile = (vec2(8.0) + face * 240.0) / 256.0 * 0.5;
 	// Only one atlas read in both paths (Low and High).
 	vec3 room = texture(room_atlas, off + tile).rgb;
 	float gain = mix(day_light, night_light, night) * mix(0.35, 1.0, lit);

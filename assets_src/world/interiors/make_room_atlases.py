@@ -8,7 +8,9 @@ from mathutils import Vector
 
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else os.path.abspath("out")
 os.makedirs(OUT, exist_ok=True)
-FACE = 256
+FACE = 256  # atlas tile: the face plus a gutter ring on each side
+GUTTER = 8  # replicated edge pixels around each face, so mip levels do not bleed across faces
+CONTENT = FACE - 2 * GUTTER  # rendered face size
 W, D, H = 4.0, 6.0, 3.2  # room: x in [-W/2, W/2], y in [0, D] (back wall at D), z up
 ROOMS = ["cafe", "boutique", "bakery", "workshop", "office_lobby", "kiosk", "barber", "florist"]
 
@@ -20,8 +22,8 @@ def new_scene():
     s.cycles.device = "CPU"
     s.cycles.samples = 48
     s.cycles.use_denoising = True
-    s.render.resolution_x = FACE
-    s.render.resolution_y = FACE
+    s.render.resolution_x = CONTENT
+    s.render.resolution_y = CONTENT
     s.render.image_settings.file_format = "PNG"
     s.world = bpy.data.worlds.new("w")
     s.world.use_nodes = True
@@ -143,11 +145,14 @@ def props(kind):
 
 def camera_at(name, loc, rot):
     # Blender cameras look down -Z: floor (0,0,0), ceiling (pi,0,0), back wall +Y (pi/2,0,0), side wall +X (0,-pi/2,0).
-    bpy.ops.object.camera_add(location=loc, rotation=rot)
+    bpy.ops.object.camera_add(location=loc)
     c = bpy.context.active_object
     c.name = name
+    c.rotation_euler = rot
     c.data.lens = 18
     c.data.sensor_width = 36
+    fwd = c.rotation_euler.to_matrix() @ Vector((0.0, 0.0, -1.0))
+    print("CAM %s forward=(%.2f, %.2f, %.2f)" % (name, fwd.x, fwd.y, fwd.z))
     return c
 
 
@@ -160,7 +165,7 @@ VIEWS = {
     "side": (CENTRE, (0.0, -1.5707963, 0.0)),
 }
 # Tile position in the atlas (col, row from the bottom: Blender's pixel rows start at the bottom).
-# Result in the PNG: ceil top-left, floor top-right, back bottom-left, side bottom-right.
+# Result in the PNG (verified by eye): ceil top-left, side top-right, back bottom-left, floor bottom-right.
 SLOT = {"back": (0, 0), "floor": (1, 0), "ceil": (0, 1), "side": (1, 1)}
 
 
@@ -182,11 +187,13 @@ def assemble(kind, paths):
     buf = [0.0] * (out_w * out_h * 4)
     for key, p in paths.items():
         t = bpy.data.images.load(p)
-        tp = list(t.pixels)
+        tp = list(t.pixels)  # CONTENT x CONTENT, rows from the bottom
         col, row = SLOT[key]
         for y in range(FACE):
+            sy = min(max(y - GUTTER, 0), CONTENT - 1)
             for x in range(FACE):
-                si = (y * FACE + x) * 4
+                sx = min(max(x - GUTTER, 0), CONTENT - 1)  # gutter repeats the nearest face edge
+                si = (sy * CONTENT + sx) * 4
                 di = ((row * FACE + y) * out_w + (col * FACE + x)) * 4
                 buf[di:di + 4] = tp[si:si + 4]
         bpy.data.images.remove(t)

@@ -43,8 +43,8 @@ func test_road_planar_is_five_vertical_taps() -> void:
 		return
 	var planar: String = code.substr(start, stop - start)
 	check(planar.contains("for (int i = -2; i <= 2; i++)"), "planar mirror samples 5 vertical taps")
-	check(not planar.contains("i < 12"), "golden-angle 12-tap disk removed")
-	check(planar.count("texture(planar_reflection") == 2, "planar block: 5 blur taps + 3 streak taps in the source")
+	check(planar.contains("vertical_streak > 0.0") and planar.contains("i < 12"), "vertical_streak 0 falls back to the 12-tap disk")
+	check(planar.count("texture(planar_reflection") == 3, "planar block: 5-tap, 12-tap fallback and 3 streak reads in the source")
 	check(planar.contains("mix(2.4, 0.45, puddle)"), "puddles get a short vertical kernel")
 
 
@@ -55,7 +55,7 @@ func test_road_low_path_has_no_new_fetch() -> void:
 	check(frag.contains("breakup"), "damp road has a world-space roughness break-up")
 	# Source-level read count before this change: 8 texture() calls (albedo x2, normal, roughness x2, ao, planar blur and
 	# streak) and 1 textureLod() (pano). The mask adds none.
-	check(frag.count("texture(") == 8, "road fragment texture() reads unchanged (8)")
+	check(frag.count("texture(") == 9, "road fragment texture() reads: 8 before plus the 12-tap fallback read (9)")
 	check(frag.count("textureLod(") == 1, "road fragment textureLod() reads unchanged (1)")
 
 
