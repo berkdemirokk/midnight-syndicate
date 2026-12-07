@@ -12688,7 +12688,7 @@
       "texture_sizes": {},
       "material_count": 1,
       "bytes": 1953940,
-      "sha256": "4a056bf35c588101128fea198a476559419e6ce87987d868bcccb2715ead2153",
+      "sha256": "741cf21280058ac94aaa1137c02e69372c4408b54cb7c870a43f0cacbe7c7724",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "StreetProps street furniture (LOD0); Poly Haven model potted_plant_02, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads)."
@@ -12773,7 +12773,7 @@
       "texture_sizes": {},
       "material_count": 1,
       "bytes": 5718740,
-      "sha256": "6b4968c7fc1b70d69db83c50521635bb5b8361855e919792834745ab93256c48",
+      "sha256": "62ad4f4055fa59da1a65d7d814458ffaef8e3f77de6118f11e8c0e9996fb789e",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "StreetProps street furniture (LOD0); Poly Haven model modular_street_seating, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads)."
@@ -12790,7 +12790,7 @@
       "texture_sizes": {},
       "material_count": 1,
       "bytes": 1477544,
-      "sha256": "9907966fbf28dff8e1405ec093f3b3fdd31e109a1fc9c180cd5c61faedfe115f",
+      "sha256": "bd6da71247cc0297acd8efb2b0c4deb3de337e88111cf3af9230cf7f1e6e872c",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "StreetProps street furniture (LOD0); Poly Haven model painted_wooden_bench, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads)."
@@ -12841,7 +12841,7 @@
       "texture_sizes": {},
       "material_count": 1,
       "bytes": 1049976,
-      "sha256": "e135df7287c34933fcdf8e193106e9c17c32950abc11d5313ff822a9b8c02e03",
+      "sha256": "b3e762ade26da57a3ce0d38f09f45b7e63ece55d817600c752b02cf46a76991b",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "StreetProps street furniture (LOD0); Poly Haven model trashbag, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads)."
@@ -12858,7 +12858,7 @@
       "texture_sizes": {},
       "material_count": 1,
       "bytes": 1852436,
-      "sha256": "def034d6c8ac898dd57574fc415cf084374d7bc98bcc4d276a7ea4a95a81d1ce",
+      "sha256": "adc85468b333d109410edfd9c6b2fa26664fecf8908eff6bc12aee9d54b725e4",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "StreetProps street furniture (LOD0); Poly Haven model concrete_road_barrier, decimated by assets_src/third_party/process_polyhaven_props.py, fetched 2026-11-28 (owner approved CC0 downloads)."
@@ -27019,7 +27019,7 @@
       "texture_sizes": {},
       "material_count": 1,
       "bytes": 2517812,
-      "sha256": "6826075337114453757bf9c5d29cda5e47295570d8be6114c74ee95a19a79b1b",
+      "sha256": "9ec643b3be1b10aed9e89f0e924c478f56951fbecf370967915b04fd9d0b688b",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Garraf massif backdrop, assets_src/world/tracks/coast_hills.py (texture CC0 marble_cliff_01, Amal Kumar / Poly Haven); test_coast_hills"
