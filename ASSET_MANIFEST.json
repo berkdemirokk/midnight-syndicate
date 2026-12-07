@@ -19513,11 +19513,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 687396,
-      "sha256": "ce86930f8e4e4bdc186330c4aefa5d1859f8b49814eea3f0af0960408806c7ea",
+      "bytes": 692022,
+      "sha256": "d6bd912c1ff7726c77a1fc4422fb239b40c74e84cca8433099a161a5a52a8d9c",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed; houses pass (place_houses.py): first-row bld_apt_* replaced by bld_ddh_* row houses"
+      "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed; houses pass (place_houses.py): first-row bld_apt_* replaced by bld_ddh_* row houses; hero pass (place_workshops.py): three lit open workshops at s 1630-1880, start-stretch houses"
     },
     {
       "id": "world_world_istanbul_taksim_istanbul_taksim_road",

@@ -70,7 +70,19 @@ def main():
     ins = layout["instances"]
     if any(x.get("asset", "").startswith("bld_ddh_") for x in ins):
         raise SystemExit("houses already placed: run on the shipped layout (git checkout the layout first)")
-    olds = sorted((x["s_offset_m"], i) for i, x in enumerate(ins) if x["kind"] == "building" and x["asset"].startswith("bld_apt_"))
+    rep = swap(layout, lambda x: x["asset"].startswith("bld_apt_"))
+    layout.setdefault("passes", []).append("place_houses.py: first-row bld_apt_* -> bld_ddh_* runs")
+    print(json.dumps(rep, indent=1))
+    if not dry:
+        with open(LAYOUT, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(layout, fh)                      # one line, as the layout generator writes it
+
+
+def swap(layout, pick):
+    """Replace the first-row blocks for which pick(instance) is true by house runs (and their facade signs / ACs); returns the report.
+    Needs BC (load_catalog())."""
+    ins = layout["instances"]
+    olds = sorted((x["s_offset_m"], i) for i, x in enumerate(ins) if x["kind"] == "building" and pick(x))
     props = [(j, x) for j, x in enumerate(ins) if x["kind"] == "prop"]
     drop, sign_pos, new = set(), [], []
     tmpl = [next((x for _, x in props if x["asset"] == a), None) for a in SIGNS]
@@ -126,11 +138,13 @@ def main():
             continue
         keep.append(l)
     layout["lights"] = keep
-    layout.setdefault("passes", []).append("place_houses.py: first-row bld_apt_* -> bld_ddh_* runs")
-    print(json.dumps(rep, indent=1))
-    if not dry:
-        with open(LAYOUT, "w", encoding="utf-8", newline="\n") as fh:
-            json.dump(layout, fh)                      # one line, as the layout generator writes it
+    return rep
+
+
+def load_catalog():
+    global BC
+    BC = {b["id"]: b for b in json.load(open(BCAT, encoding="utf-8"))["buildings"]}
+    return BC
 
 
 if __name__ == "__main__":

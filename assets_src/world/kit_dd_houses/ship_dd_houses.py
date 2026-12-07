@@ -29,15 +29,19 @@ def main():
             sm.reg(os.path.join(sm.BTEX, fn), "texture", "generated:python")
         bd["impostor_textures"] = [p.replace("textures/impostor_", "../../kits/buildings/textures/impostor_") for p in bd["impostor_textures"]]
     kpath = os.path.join(sm.DST, "catalog.json")
-    kit = json.load(open(kpath, encoding="utf-8"))
+    raw = open(kpath, encoding="utf-8", newline="").read()
+    kit = json.loads(raw)
+    nl = "\r\n" if "\r\n" in raw else "\n"                    # keep the file's own line ends and indent
+    second = raw.split("\n", 1)[1]
+    ind = len(second) - len(second.lstrip(" "))
     have = {bd["id"]: i for i, bd in enumerate(kit["buildings"])}
     for bd in cat["buildings"]:
         if bd["id"] in have:
             kit["buildings"][have[bd["id"]]] = bd
         else:
             kit["buildings"].append(bd)
-    with open(kpath, "w", newline="\r\n") as fh:              # CRLF, indent 1: as build_modular writes it
-        json.dump(kit, fh, indent=1)
+    with open(kpath, "w", newline=nl) as fh:
+        json.dump(kit, fh, indent=ind)
     sm.reg(kpath, "generated")
     print("shipped", len(cat["buildings"]), "houses")
 
