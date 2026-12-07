@@ -31379,14 +31379,22 @@
         "ns_window_atlas_emission.png": [
           1024,
           1024
+        ],
+        "photo/ns_photo_detail.png": [
+          1024,
+          1024
+        ],
+        "photo/ns_photo_streaks.png": [
+          1024,
+          512
         ]
       },
       "material_count": 0,
-      "bytes": 29267799,
-      "sha256": "86e9d63758fdcd27096b5cdf439b99e393c8b2364835c681d5498db6b8eea7b1",
+      "bytes": 31817535,
+      "sha256": "1e0086759975c79d57a2adecb82e13b425adf2464e6772ae5d176e08ca34caeb",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque: trim sheet and cards baked in Blender, impostor maps baked from LOD0; wall grain derived from Poly Haven beige_wall_001 (CC0, already recorded under game/assets/textures/cc0)"
+      "notes": "Belle Epoque kit, assets_src/world/istanbul_nisantasi/belle_epoque: trim sheet and cards baked in Blender, impostor maps baked from LOD0; wall grain derived from Poly Haven beige_wall_001 (CC0, already recorded under game/assets/textures/cc0). The photo/ subfolder is CC0 (records ns_photo_detail, ns_photo_streaks)."
     },
     {
       "id": "world_istanbul_taksim_dressing_garland",
@@ -31533,6 +31541,138 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Original gateway arch spanning the Taksim straight (build_landmarks.py), generic triumphal-arch type, no real monument copied"
+    },
+    {
+      "id": "facade_src_concrete_wall_003",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/concrete_wall_003_diff_1k.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_003",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "tris": 0,
+      "texture_sizes": {
+        "concrete_wall_003_diff_1k.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 264756,
+      "sha256": "7d1d4b9f5ed1aa3e6385ef3232e26e123a3dac5f364e44f9f34784e39bf8d6bb",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source scan (1k diff, nor_gl, rough jpg in assets_src/third_party/facade_photo_cc0, md5 checked against api.polyhaven.com, fetched 2026-12-07). Painted weathered plaster grain: packed into ns_photo_detail.png (R, BA) by assets_src/third_party/facade_photo_cc0/pack.py for the Belle Epoque facade shader."
+    },
+    {
+      "id": "facade_src_red_plaster_weathered",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/red_plaster_weathered_diff_1k.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/red_plaster_weathered",
+      "license": "CC0-1.0",
+      "author": "Amal Kumar",
+      "tris": 0,
+      "texture_sizes": {
+        "red_plaster_weathered_diff_1k.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 710340,
+      "sha256": "b49519d865609f137b1796114234183f512d936a51989b74a17a67b47d3bf668",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source scan (1k diff, nor_gl, rough jpg in assets_src/third_party/facade_photo_cc0, md5 checked, fetched 2026-12-07). Plaster mottling: luminance only, packed into ns_photo_detail.png (R) by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "facade_src_worn_rock_natural_01",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/worn_rock_natural_01_diff_1k.jpg",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/worn_rock_natural_01",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "worn_rock_natural_01_diff_1k.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 854615,
+      "sha256": "ef6c74732c61974c5df7f0f7185e7d6a97308198bf10aec7a0e95e953a617d9e",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source scan (1k diff, nor_gl, rough jpg in assets_src/third_party/facade_photo_cc0, md5 checked, fetched 2026-12-07). Sandstone/limestone grain for the stone trim: packed into ns_photo_detail.png (G, BA) by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "facade_src_leaking004",
+      "kind": "texture",
+      "path": "assets_src/third_party/facade_photo_cc0/Leaking004_1K-JPG_Opacity.jpg",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Leaking004",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "Leaking004_1K-JPG_Opacity.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 274988,
+      "sha256": "c3ecaf5ab1f129af64476f392b2054db4d6396993b614f66344402544497d612",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Source decal (1K-JPG zip; Color, Opacity, Roughness kept in assets_src/third_party/facade_photo_cc0, fetched 2026-12-07). Opacity = rain/soot streak mask, made to tile horizontally into ns_photo_streaks.png by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "ns_photo_detail",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_nisantasi/kit/textures/photo/ns_photo_detail.png",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_wall_003",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva, Rico Cilliers, Amal Kumar, Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "ns_photo_detail.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 2308628,
+      "sha256": "7a76039b605cfbf2d3df002cb06cc8866801c6322bd853d2c63ebded4059ce08",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Shipped packed detail map of ns_facade.gdshader (Taksim/Nisantasi Belle Epoque kit): R plaster luminance (Poly Haven concrete_wall_003 x red_plaster_weathered), G stone luminance (worn_rock_natural_01), BA averaged detail normal. Made by assets_src/third_party/facade_photo_cc0/pack.py. VRAM compressed, mipmaps."
+    },
+    {
+      "id": "ns_photo_streaks",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_nisantasi/kit/textures/photo/ns_photo_streaks.png",
+      "source": "cc0:ambientcg",
+      "source_url": "https://ambientcg.com/a/Leaking004",
+      "license": "CC0-1.0",
+      "author": "ambientCG (Lennart Demes)",
+      "tris": 0,
+      "texture_sizes": {
+        "ns_photo_streaks.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 241108,
+      "sha256": "deec6055e290ca30e61e6538fca560c2eb45e4dee51039f3510c4ed2deb299ea",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "Shipped streak mask of ns_facade.gdshader: ambientCG Leaking004 opacity, cross-faded to tile along a wall by assets_src/third_party/facade_photo_cc0/pack.py."
     }
   ]
 }
