@@ -1,0 +1,406 @@
+extends Node3D
+## Maslak street level (child of the CityBuilder root of istanbul_maslak.tscn). Real 3D props, each one standing on the
+## pavement or bolted to a wall or a pole: nothing emissive hangs in open air.
+##   gantries   dark steel truss on two poles with concrete footings, two sign panels bolted to the chord (own wording)
+##   plinths    granite and dirty-concrete base strip on the tower facades, weathered at the foot (maslak_plinth.gdshader)
+##   planters   photo-concrete troughs with shrubs and a warm LED line in the street face
+##   benches    concrete ends and timber slats, facing the road
+##   bollards   dark steel with a lit ring, along the kerb
+## Meshes: assets/world/istanbul_maslak/props (assets_src/world/tracks/istanbul_maslak/build_props_maslak.py).
+## Placement comes from the layout and centreline JSON, with a clearance check against towers and layout props.
+## MultiMesh per kind and 80 m chunk, with a visibility range, so the draw count stays small (Low keeps plinths,
+## bollards and gantries; planters and benches need Medium or High).
+
+const PROP_DIR: String = "res://assets/world/istanbul_maslak/props/"
+const LAYOUT_PATH: String = "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json"
+const CENTRE_PATH: String = "res://assets/world/istanbul_maslak/istanbul_maslak_centerline.json"
+const TEX_DIR: String = "res://assets/textures/cc0/"
+const PLINTH_SHADER: String = "res://world/istanbul_maslak/maslak_plinth.gdshader"
+
+const CHUNK_M: float = 80.0
+const KERB_BOLLARD_LAT: float = 9.75  ## m from the centreline: just outside the 0.3 m kerb
+const BOLLARD_EVERY_M: float = 6.0
+const GANTRY_S: Array[float] = [150.0, 440.0, 1960.0, 2150.0]  ## searched +-40 m for a free spot
+const GANTRY_POLE_LAT: float = 10.6
+const LOBBY_GAP_M: float = 5.8  ## half width of the lobby section of a facade, kept free of plinth, planters, benches
+const DISTRICTS: PackedStringArray = ["Maslak Avenue", "Levent Plaza", "Esentepe Row"]
+const PAVEMENT_M: float = 0.15
+## kind -> mesh file, visibility range end (m), minimum tier (0 low, 1 medium, 2 high)
+const KINDS: Dictionary = {
+	"planter": {"file": "maslak_planter.glb", "end": 110.0, "tier": 1},
+	"bench": {"file": "maslak_bench.glb", "end": 90.0, "tier": 1},
+	"bollard": {"file": "maslak_bollard.glb", "end": 90.0, "tier": 0},
+}
+## Prop assets that lie flat on the ground or hang high: no clearance needed against them.
+const FLAT_PROPS: PackedStringArray = ["street_puddle", "street_glow", "street_manhole", "street_alley_floor", "skyline_card", "street_cables"]
+
+var stats: Dictionary = {"multimesh": 0, "instances": 0, "gantries": 0, "kinds": {}}
+var _tier: int = 0
+var _bins: Dictionary = {}  ## "kind|chunk" -> Array[Transform3D]
+var _meshes: Dictionary = {}
+var _mats: Dictionary = {}
+var _samples: Array = []
+var _towers: Array = []
+var _grid: Dictionary = {}  ## Vector2i cell (4 m) -> Array[Vector2] layout prop positions
+var _lamps_at: Array[Vector2] = []
+var _tex_cache: Dictionary = {}
+
+
+func _ready() -> void:
+	call_deferred("_build")
+
+
+func _build() -> void:
+	var layout: Dictionary = _json(LAYOUT_PATH)
+	var centre: Dictionary = _json(CENTRE_PATH)
+	if layout.is_empty() or centre.is_empty():
+		push_warning("MaslakDress: layout or centreline missing")
+		return
+	_samples = centre["samples"]
+	_tier = _tier_of(Settings.get_preset_id())
+	for v: Variant in layout["instances"]:
+		var d: Dictionary = v
+		if String(d["kind"]) == "building":
+			_towers.append(d)
+		elif String(d["kind"]) == "prop":
+			var a: String = String(d.get("asset", ""))
+			var flat: bool = false
+			for f: String in FLAT_PROPS:
+				if a.begins_with(f):
+					flat = true
+			if not flat:
+				var p: Array = d["position"]
+				_grid_add(Vector2(float(p[0]), float(p[2])))
+	_place_gantries()
+	_dress_towers()
+	_dress_kerb()
+	_flush()
+	stats["tier"] = _tier
+
+
+static func _tier_of(preset_id: String) -> int:
+	if preset_id == "high":
+		return 2
+	if preset_id == "medium":
+		return 1
+	return 0
+
+
+func _json(path: String) -> Dictionary:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return v if v is Dictionary else {}
+
+
+# ---------------------------------------------------------------------------------------------------- clearance
+func _grid_add(p: Vector2) -> void:
+	var c := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
+	if not _grid.has(c):
+		_grid[c] = []
+	(_grid[c] as Array).append(p)
+
+
+## true when no layout prop stands within r metres of p
+func _free_of_props(p: Vector2, r: float) -> bool:
+	var c := Vector2i(floori(p.x / 4.0), floori(p.y / 4.0))
+	var n: int = ceili(r / 4.0)
+	for dx: int in range(-n, n + 1):
+		for dz: int in range(-n, n + 1):
+			var k := Vector2i(c.x + dx, c.y + dz)
+			if _grid.has(k):
+				for q: Vector2 in _grid[k]:
+					if q.distance_to(p) < r:
+						return false
+	return true
+
+
+## true when p (xz) lies outside every tower footprint grown by `grow` m. Footprint: facade centre, yaw, width, depth behind it.
+func _free_of_towers(p: Vector2, grow: float) -> bool:
+	for v: Variant in _towers:
+		var d: Dictionary = v
+		var pos: Array = d["position"]
+		var o := Vector2(float(pos[0]), float(pos[2]))
+		var w: float = float(d.get("width_m", 0.0))
+		var dep: float = float(d.get("depth_m", 0.0))
+		if o.distance_to(p) > w + dep + grow + 4.0:
+			continue
+		var yaw: float = float(d["yaw"])
+		var front := Vector2(sin(yaw), cos(yaw))
+		var along := Vector2(cos(yaw), -sin(yaw))
+		var rel: Vector2 = p - o
+		var u: float = rel.dot(along)
+		var f: float = rel.dot(front)  # > 0 in front of the facade, < 0 inside the building
+		if absf(u) < w * 0.5 + grow and f < grow and f > -dep - grow:
+			return false
+	return true
+
+
+# ---------------------------------------------------------------------------------------------------- towers
+func _dress_towers() -> void:
+	for v: Variant in _towers:
+		var d: Dictionary = v
+		var w: float = float(d.get("width_m", 0.0))
+		if w < 12.0 or String(d.get("district", "")) == "":
+			continue
+		var pos: Array = d["position"]
+		var yaw: float = float(d["yaw"])
+		var o := Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+		var bs := Basis(Vector3.UP, yaw)
+		var s: float = float(d.get("s_offset_m", 0.0))
+		var along: Vector3 = bs * Vector3.RIGHT
+		var front: Vector3 = bs * Vector3.BACK
+		# plinth strips either side of the lobby (unit box, scaled): 0.2 m high, 0.2 m proud of the facade
+		var seg_len: float = w * 0.5 - LOBBY_GAP_M
+		if seg_len >= 1.5:
+			for sg: float in [-1.0, 1.0]:
+				var cu: float = sg * (LOBBY_GAP_M + seg_len * 0.5)
+				var xf := Transform3D(bs * Basis.from_scale(Vector3(seg_len, 0.2, 0.26)), o + along * cu + front * 0.08 + Vector3(0.0, 0.1, 0.0))
+				_add("plinth", s, xf)
+		if seg_len >= 2.4:
+			for sg: float in [-1.0, 1.0]:
+				var cu: float = sg * (LOBBY_GAP_M + seg_len * 0.62)
+				var pp: Vector3 = o + along * cu + front * 0.95
+				if _free_of_props(Vector2(pp.x, pp.z), 1.8):
+					_add("planter", s, Transform3D(bs, pp))
+				var bu: float = sg * (LOBBY_GAP_M + 0.9)
+				var bp: Vector3 = o + along * bu + front * 0.7
+				if _free_of_props(Vector2(bp.x, bp.z), 1.4):
+					_add("bench", s, Transform3D(bs, bp))
+
+
+# ---------------------------------------------------------------------------------------------------- kerb
+func _dress_kerb() -> void:
+	var next_s: float = 0.0
+	for v: Variant in _samples:
+		var sm: Dictionary = v
+		var s: float = float(sm["offset_m"])
+		if s < next_s or not DISTRICTS.has(String(sm["district_name"])):
+			continue
+		next_s = s + BOLLARD_EVERY_M
+		var pos: Array = sm["pos"]
+		var right: Array = sm["right"]
+		var rv := Vector3(float(right[0]), 0.0, float(right[2]))
+		var base := Vector3(float(pos[0]), float(pos[1]) + PAVEMENT_M, float(pos[2]))
+		for sg: float in [-1.0, 1.0]:
+			var p: Vector3 = base + rv * (sg * KERB_BOLLARD_LAT)
+			if not _free_of_props(Vector2(p.x, p.z), 1.1) or not _free_of_towers(Vector2(p.x, p.z), 0.3):
+				continue
+			if _near_gantry(p):
+				continue
+			_add("bollard", s, Transform3D(Basis(), p))
+
+
+func _near_gantry(p: Vector3) -> bool:
+	for g: Transform3D in _gantry_xf:
+		for sg: float in [-1.0, 1.0]:
+			var pole: Vector3 = g * Vector3(sg * GANTRY_POLE_LAT, 0.0, 0.0)
+			if Vector2(pole.x, pole.z).distance_to(Vector2(p.x, p.z)) < 2.0:
+				return true
+	return false
+
+
+# ---------------------------------------------------------------------------------------------------- gantries
+var _gantry_xf: Array[Transform3D] = []
+
+
+func _place_gantries() -> void:
+	var mesh: Mesh = _mesh("maslak_gantry.glb")
+	if mesh == null:
+		return
+	for target: float in GANTRY_S:
+		var best: Variant = null
+		var off: float = 0.0
+		while off <= 40.0 and best == null:
+			for sgn: float in [1.0, -1.0]:
+				var s: float = target + sgn * off
+				var xf: Variant = _gantry_at(s)
+				if xf != null:
+					best = xf
+					break
+			off += 4.0
+		if best == null:
+			continue
+		var t: Transform3D = best
+		_gantry_xf.append(t)
+		print("MaslakDress: gantry at s=%.0f pos=%s" % [absf(target), str(t.origin)])
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.name = "Gantry%d" % _gantry_xf.size()
+		mi.transform = t
+		mi.visibility_range_end = 480.0
+		add_child(mi)
+		stats["gantries"] = int(stats["gantries"]) + 1
+
+
+## Transform of a gantry across the road at track offset s, or null when a pole would stand in a tower or beside a layout prop.
+func _gantry_at(s: float) -> Variant:
+	var sm: Dictionary = _sample_at(s)
+	if sm.is_empty() or not DISTRICTS.has(String(sm["district_name"])):
+		return null
+	var pos: Array = sm["pos"]
+	var right: Array = sm["right"]
+	var tg: Array = sm["tangent"]
+	var rv := Vector3(float(right[0]), 0.0, float(right[2])).normalized()
+	var tv := Vector3(float(tg[0]), 0.0, float(tg[2])).normalized()
+	var o := Vector3(float(pos[0]), float(pos[1]) + PAVEMENT_M, float(pos[2]))
+	for sg: float in [-1.0, 1.0]:
+		var p: Vector3 = o + rv * (sg * GANTRY_POLE_LAT)
+		if not _free_of_towers(Vector2(p.x, p.z), 1.2) or not _free_of_props(Vector2(p.x, p.z), 1.6):
+			return null
+	# the next samples must stay on the same grade, so the poles do not meet a ramp
+	var s2: Dictionary = _sample_at(s + 12.0)
+	if s2.is_empty() or absf(float((s2["pos"] as Array)[1]) - float(pos[1])) > 0.5:
+		return null
+	# local +X along the road's right, +Z against the travel direction (panels face the oncoming car)
+	return Transform3D(Basis(rv, Vector3.UP, -tv), o - Vector3(0.0, 0.1, 0.0))
+
+
+func _sample_at(s: float) -> Dictionary:
+	var i: int = clampi(roundi(s / 2.00014), 0, _samples.size() - 1)
+	return _samples[i]
+
+
+# ---------------------------------------------------------------------------------------------------- batching
+func _add(kind: String, s: float, xf: Transform3D) -> void:
+	if kind != "plinth" and int((KINDS[kind] as Dictionary)["tier"]) > _tier:
+		return
+	var key: String = "%s|%d" % [kind, int(s / CHUNK_M)]
+	if not _bins.has(key):
+		_bins[key] = []
+	(_bins[key] as Array).append(xf)
+
+
+func _flush() -> void:
+	for key: String in _bins:
+		var parts: PackedStringArray = key.split("|")
+		var kind: String = parts[0]
+		var xfs: Array = _bins[key]
+		var mesh: Mesh = _plinth_mesh() if kind == "plinth" else _mesh((KINDS[kind] as Dictionary)["file"])
+		if mesh == null:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = xfs.size()
+		for i: int in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = mm
+		node.name = key.replace("|", "_")
+		node.visibility_range_end = 110.0 if kind == "plinth" else float((KINDS[kind] as Dictionary)["end"])
+		add_child(node)
+		stats["multimesh"] = int(stats["multimesh"]) + 1
+		stats["instances"] = int(stats["instances"]) + xfs.size()
+		var k: Dictionary = stats["kinds"]
+		k[kind] = int(k.get(kind, 0)) + xfs.size()
+
+
+var _plinth: Mesh = null
+
+
+func _plinth_mesh() -> Mesh:
+	if _plinth == null:
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE
+		bm.material = _material("plinth")
+		_plinth = bm
+	return _plinth
+
+
+## GLB mesh with its named materials replaced by the Maslak ones.
+func _mesh(file: String) -> Mesh:
+	if _meshes.has(file):
+		return _meshes[file]
+	var scene: Variant = load(PROP_DIR + file)
+	if not scene is PackedScene:
+		push_warning("MaslakDress: %s missing" % file)
+		return null
+	var root: Node = (scene as PackedScene).instantiate()
+	var mi: MeshInstance3D = _first_mesh(root)
+	var out: ArrayMesh = null
+	if mi != null:
+		out = mi.mesh.duplicate(true) as ArrayMesh
+		for s: int in out.get_surface_count():
+			var src: Material = out.surface_get_material(s)
+			out.surface_set_material(s, _material(src.resource_name if src != null else ""))
+	root.free()
+	_meshes[file] = out
+	return out
+
+
+func _first_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n
+	for c: Node in n.get_children():
+		var r: MeshInstance3D = _first_mesh(c)
+		if r != null:
+			return r
+	return null
+
+
+func _tex(path: String) -> Texture2D:
+	if not _tex_cache.has(path):
+		_tex_cache[path] = load(path) as Texture2D
+	return _tex_cache[path]
+
+
+func _material(mat_name: String) -> Material:
+	if _mats.has(mat_name):
+		return _mats[mat_name]
+	var m: Material
+	match mat_name:
+		"plinth":
+			var sm := ShaderMaterial.new()
+			sm.shader = load(PLINTH_SHADER) as Shader
+			sm.set_shader_parameter("stone_albedo", _tex(TEX_DIR + "granite_tile_03/basecolor.jpg"))
+			sm.set_shader_parameter("stone_normal", _tex(TEX_DIR + "granite_tile_03/normal.jpg"))
+			sm.set_shader_parameter("stone_rough", _tex(TEX_DIR + "granite_tile_03/roughness.jpg"))
+			sm.set_shader_parameter("grime_albedo", _tex(TEX_DIR + "dirty_concrete/basecolor.jpg"))
+			m = sm
+		"M_MasPodium":
+			var c := StandardMaterial3D.new()
+			c.albedo_texture = _tex(TEX_DIR + "concrete_slab_wall/basecolor.jpg")
+			c.normal_enabled = true
+			c.normal_texture = _tex(TEX_DIR + "concrete_slab_wall/normal.jpg")
+			c.roughness_texture = _tex(TEX_DIR + "concrete_slab_wall/roughness.jpg")
+			c.uv1_scale = Vector3(0.45, 0.45, 1.0)
+			c.albedo_color = Color(0.5, 0.5, 0.52)  # photo concrete reads pale at night under the lamps
+			c.vertex_color_use_as_albedo = true
+			m = c
+		"M_MasFoliage":
+			var f := StandardMaterial3D.new()
+			f.albedo_color = Color(0.1, 0.3, 0.1)
+			f.roughness = 0.9
+			f.vertex_color_use_as_albedo = true
+			m = f
+		"M_MasTimber":
+			var t := StandardMaterial3D.new()
+			t.albedo_color = Color(0.33, 0.19, 0.09)
+			t.roughness = 0.65
+			m = t
+		"M_MasLedWarm":
+			var l := StandardMaterial3D.new()
+			l.albedo_color = Color(0.1, 0.07, 0.04)
+			l.emission_enabled = true
+			l.emission = Color(1.0, 0.68, 0.34)
+			l.emission_energy_multiplier = 2.2
+			m = l
+		"M_MasSignA", "M_MasSignB":
+			var sg := StandardMaterial3D.new()
+			var tex: Texture2D = _tex(PROP_DIR + ("sign_a.png" if mat_name == "M_MasSignA" else "sign_b.png"))
+			sg.albedo_texture = tex
+			sg.roughness = 0.45
+			sg.metallic = 0.1
+			# retro-reflective sheeting under the street lamps: a faint self-light, never a glow
+			sg.emission_enabled = true
+			sg.emission_texture = tex
+			sg.emission_energy_multiplier = 0.3
+			m = sg
+		_:
+			var st := StandardMaterial3D.new()  # M_MasSteel and anything unnamed: dark painted steel
+			st.albedo_color = Color(0.06, 0.065, 0.075)
+			st.metallic = 0.7
+			st.roughness = 0.42
+			m = st
+	m.resource_name = mat_name
+	_mats[mat_name] = m
+	return m

@@ -31673,6 +31673,96 @@
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Shipped streak mask of ns_facade.gdshader: ambientCG Leaking004 opacity, cross-faded to tile along a wall by assets_src/third_party/facade_photo_cc0/pack.py."
+    },
+    {
+      "id": "concrete_slab_wall",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/concrete_slab_wall",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/concrete_slab_wall",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 1622948,
+      "sha256": "bc7f406f752005cb0babc2cb8d41682fafb38689793dae6b7992ddee12881e61",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "M_Maslak_PodiumConcrete: Maslak podium cladding and plinths, photo concrete slabs. Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "dirty_concrete",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/dirty_concrete",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/dirty_concrete",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 1293406,
+      "sha256": "8f7f657308a975ca495e64d3faaf40132333a68ea372c5ea4b4b1408b4bd71e3",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "M_Maslak_PlinthGrime: Maslak plinth foot weathering, planter and bench concrete. Pinned in tools/cc0_assets.json."
+    },
+    {
+      "id": "granite_tile_03",
+      "kind": "texture",
+      "path": "game/assets/textures/cc0/granite_tile_03",
+      "source": "cc0:polyhaven",
+      "source_url": "https://polyhaven.com/a/granite_tile_03",
+      "license": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "tris": 0,
+      "texture_sizes": {
+        "basecolor.jpg": [
+          1024,
+          1024
+        ],
+        "normal.jpg": [
+          1024,
+          1024
+        ],
+        "roughness.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 1,
+      "bytes": 2211097,
+      "sha256": "a73693a339768c94fb4629275c476ae9ece9aa5e4dea5cd7fa175340b8dee515",
+      "test_result": "pass",
+      "added": "2026-12-07",
+      "notes": "M_Maslak_Granite: Maslak lobby apron and plinth stone. Pinned in tools/cc0_assets.json."
     }
   ]
 }
