@@ -13,10 +13,10 @@ road_glb = "res://assets/world/istanbul_yildirim/istanbul_yildirim_road.glb"
 catalog_path = "res://assets/world/yildirim/blocks/catalog.json"
 centre_path = "res://assets/world/istanbul_yildirim/istanbul_yildirim_centerline.json"
 lamp_district_scale = {
-"balkan": 5.8,
-"basgil": 4.0,
-"millet": 5.2,
-"sadullah": 4.0
+"balkan": 3.5,
+"basgil": 2.4,
+"millet": 3.1,
+"sadullah": 2.4
 }
 lamp_pool_radius_m = 12.0
 lamp_pool_strength = 0.3

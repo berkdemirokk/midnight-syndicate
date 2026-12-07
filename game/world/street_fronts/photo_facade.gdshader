@@ -431,6 +431,7 @@ void fragment() {
 	}
 	glow *= mix(glow_tint, vec3(1.0), is_sign);
 	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
-	vec3 wash = photo * street_wash * mix(0.18, 1.0, wash_k) * (1.0 - is_sign);
+	// upper storeys keep only a trace of the street wash: at 0.18 whole facades glowed amber to the eaves at night (lead review 2026-12-07)
+	vec3 wash = photo * street_wash * mix(0.03, 1.0, wash_k) * (1.0 - is_sign);
 	EMISSION = (glow + wash) * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
 }
