@@ -63,3 +63,12 @@ func test_featured_name_whole_and_districts_clear_of_nav() -> void:
 	if dist != null and nav != null and dist.visible:
 		check(dist.get_global_rect().position.y >= nav.get_global_rect().end.y, "the district list overlaps the nav column")
 	await cleanup([menu as Node])
+
+
+## Gap 10: the phone hero car is framed in a span that runs PHONE_CAR_UNDER_CARD behind the featured card, so it stands
+## larger than the bare gap allowed, and never past the screen edge.
+func test_phone_hero_car_runs_behind_the_card() -> void:
+	const Menu = preload("res://ui/menus/main_menu.gd")
+	check(is_equal_approx(Menu.hero_right(0.6), 0.6 + Menu.PHONE_CAR_UNDER_CARD), "hero span ends past the card edge")
+	check(Menu.hero_right(0.95) <= 0.98, "hero span stays on screen")
+	check(Menu.PHONE_CAR_UNDER_CARD > 0.0 and Menu.PHONE_CAR_UNDER_CARD <= 0.15, "the car runs only a little behind the card")

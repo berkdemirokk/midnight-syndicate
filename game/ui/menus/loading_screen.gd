@@ -8,6 +8,7 @@ const FREE_RACE: GDScript = preload("res://core/free_race.gd")  ## free race: th
 const SCENE: String = "res://ui/menus/loading_screen.tscn"
 const TARGET_KEY: String = "target"
 const NEXT_KEY: String = "next"
+const LoadingCardScript = preload("res://ui/menus/loading_card.gd")
 const TIP_KEY: String = "tip"  ## optional fixed tip index (captures); absent = random
 const TIP_COUNT: int = 6
 const MIN_SHOW_S: float = 0.8  ## a card that flashes by for 50 ms reads as a glitch
@@ -67,6 +68,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(MenuBackdrop.new(0.25))
+	var cfg: RaceConfig = _next.get(RaceScene.CONFIG_PARAM, null) as RaceConfig
+	add_child(LoadingCardScript.key_art(cfg.event_id if cfg != null and not EventCatalog.find(cfg.event_id).is_empty() else "", true))  # gap 10: the track behind the card
 	_build()
 	if _target.is_empty():
 		return

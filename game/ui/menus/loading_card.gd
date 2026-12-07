@@ -19,6 +19,7 @@ var _tip: Label
 var _event: Label
 var _track: ColorRect
 var _fill: ColorRect
+var _art: TextureRect
 
 
 func _init() -> void:
@@ -30,6 +31,9 @@ func _init() -> void:
 func _ready() -> void:
 	var back := MenuBackdrop.new(0.0, 0.9)
 	add_child(back)
+	var art: Control = key_art("", false)
+	add_child(art)
+	_art = art.get_node("Art") as TextureRect
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -84,6 +88,7 @@ func show_for(params: Dictionary) -> void:
 	if _event == null:
 		return
 	var name_text: String = event_name(params)
+	_show_art(_art, event_id(params))
 	_event.text = name_text
 	_event.visible = name_text != ""
 	_track.visible = false
@@ -98,18 +103,69 @@ func set_progress(p: float) -> void:
 	_fill.size = Vector2(_track.custom_minimum_size.x * clampf(p, 0.0, 1.0), _track.custom_minimum_size.y)
 
 
-## The event a goto's params lead to: a race config behind the loading screen, or a career "event" id.
-static func event_name(params: Dictionary) -> String:
+## The event a goto's params lead to: a race config behind the loading screen, or a career "event" id. "" if none.
+static func event_id(params: Dictionary) -> String:
 	var id: String = ""
 	var cfg: RaceConfig = (params.get(LoadingScreen.NEXT_KEY, {}) as Dictionary).get(RaceScene.CONFIG_PARAM, null) as RaceConfig
 	if cfg != null:
 		id = cfg.event_id
 	elif params.has("event"):
 		id = str(params["event"])
-	if id.is_empty() or EventCatalog.find(id).is_empty():
+	return "" if id.is_empty() or EventCatalog.find(id).is_empty() else id
+
+
+static func event_name(params: Dictionary) -> String:
+	var id: String = event_id(params)
+	if id.is_empty():
 		return ""
 	var key: String = EventCatalog.name_key(id)
 	return I18n.t(key) if I18n.has_key(key) else ""
+
+
+## Key art (gap 10, 2026-12-07): the event's track frame (EventSelect.thumb_path, the tod_tracks captures) fills the
+## screen behind the text, dimmed under a gradient so the words stay readable. Hidden when there is no event. bottom:
+## the text sits at the bottom (race loading screen), so the shade is heaviest there; else it is heaviest at the edges.
+static func key_art(id: String, bottom: bool) -> Control:
+	var root := Control.new()
+	root.name = "KeyArt"
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var art := TextureRect.new()
+	art.name = "Art"
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.modulate = Color(0.78, 0.78, 0.82)
+	root.add_child(art)
+	var g := Gradient.new()
+	g.set_color(0, Color(MSTheme.BG, 0.35 if bottom else 0.5))
+	g.set_color(1, Color(MSTheme.BG, 0.94))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	if bottom:
+		gt.fill_from = Vector2(0.5, 0.0)
+		gt.fill_to = Vector2(0.5, 1.0)
+	else:
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.05, 1.05)
+	var shade := TextureRect.new()
+	shade.name = "Shade"
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.texture = gt
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.add_child(shade)
+	_show_art(art, id)
+	return root
+
+
+static func _show_art(art: TextureRect, id: String) -> void:
+	var path: String = EventSelect.thumb_path(id) if not id.is_empty() else ""
+	art.texture = load(path) as Texture2D if not path.is_empty() else null
+	art.visible = art.texture != null
 
 
 ## Puts a tip on the card: tip_index when set, else a random one. The router calls nothing: showing the card does it.

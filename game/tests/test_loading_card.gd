@@ -77,3 +77,26 @@ func test_card_names_the_event_and_shows_progress() -> void:
 	check(LoadingCardScript.event_name({"event": "no_such_event"}) == "", "unknown event id gives no name")
 	await cleanup([c])
 	Settings.set_language(lang)
+
+
+## Gap 10: the event's track frame fills the screen behind the card text, dimmed under a shade; a goto without an
+## event shows no art. The race loading screen builds the same art from its race config.
+func test_key_art_shows_the_event_track() -> void:
+	var c: Control = _card(0)
+	add(c)
+	await frames(1)
+	var art: TextureRect = c.find_child("Art", true, false) as TextureRect
+	check(art != null, "card has a key art slot")
+	c.call("show_for", {"event": "ortakoy_night"})
+	check(art.visible and art.texture != null, "career goto shows the track frame")
+	check(art.texture.resource_path == EventSelect.thumb_path("ortakoy_night"), "art is the event's thumbnail: %s" % art.texture.resource_path)
+	check(art.find_child("Shade", false, false) != null, "the art is shaded so the text reads")
+	c.call("show_for", {})
+	check(not art.visible, "menu goto: no key art")
+	await cleanup([c])
+	var standalone: Control = LoadingCardScript.key_art("ortakoy_night", true)
+	check((standalone.get_node("Art") as TextureRect).texture != null, "race loading screen art from the event id")
+	var empty: Control = LoadingCardScript.key_art("", true)
+	check(not (empty.get_node("Art") as TextureRect).visible, "no event: hidden")
+	standalone.free()
+	empty.free()

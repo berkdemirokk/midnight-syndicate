@@ -39,6 +39,10 @@ const PHONE_COLS_NARROW: Vector2 = Vector2(430.0, 640.0)
 const PHONE_CANVAS_NARROW_W: float = 1920.0
 const PHONE_CANVAS_WIDE_W: float = 2340.0
 const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the gap between the columns the car's width may take
+## Hero car (gap 10, 2026-12-07): on a phone the gap between the nav column and the featured card is about a quarter of
+## the screen, so the car stood small in it. It now runs this share of the screen width behind the card's left edge (a
+## hero shot that bleeds under the UI); the nose stays clear of the nav column and the name plate stays in the gap.
+const PHONE_CAR_UNDER_CARD: float = 0.12
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
@@ -255,11 +259,17 @@ func _fit_car_gap() -> void:
 	var right: float = card.position.x / size.x
 	if right - left < 0.15:
 		return
-	stage.call("fit_gap", left, right, size.x / size.y, PHONE_CAR_GAP_FILL)
+	stage.call("fit_gap", left, hero_right(right), size.x / size.y, PHONE_CAR_GAP_FILL)
 	var plate: Control = _fg.get_node_or_null("CarPlate") as Control
 	if plate != null:
 		plate.offset_left = ((left + right) * 0.5 - 0.5) * size.x
 		plate.offset_right = plate.offset_left
+
+
+## Right edge (screen fraction) of the span the phone hero car is framed in: the featured card's left edge plus the
+## share it may run behind the card.
+static func hero_right(card_left: float) -> float:
+	return minf(card_left + PHONE_CAR_UNDER_CARD, 0.98)
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
