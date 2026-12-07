@@ -406,7 +406,7 @@ void fragment() {
 	ROUGHNESS = mix(mix(0.85, 0.3, glass), 0.16, wall_glass);
 	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
 	if (glass_reflect > 0.0) {
-		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - 0.6 * clamp(night, 0.0, 1.0));
+		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - clamp(night, 0.0, 1.0));  // night: the lit rooms show, not the sky (r6 Low: a grey slab)
 		// curtain wall only above the podium (the shop floor glass mirrored as warped chrome, city_quality r3), and flat:
 		// the photo relief bent the sky into crumpled metal
 		cw *= smoothstep(7.0, 10.0, m_pos.y);
