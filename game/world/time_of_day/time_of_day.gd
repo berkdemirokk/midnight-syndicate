@@ -72,7 +72,9 @@ const TRACK_HOURS: Dictionary = {
 	"istanbul_nisantasi": {"day": {"ambient_color": Color(0.80, 0.86, 0.98)}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
-	"istanbul_maslak": {"night": {"road_reflection": 1.3}},
+	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
+	# 0.42 (day/sunset value) keeps the mirror on the puddles and the streaks.
+	"istanbul_maslak": {"night": {"road_reflection": 1.3, "road_damp_reflect": 0.42}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
