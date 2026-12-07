@@ -1,7 +1,7 @@
 # Progress
 
 ## Session 2026-12-07 (later): city quality, city lead (city_01, Galata, Bogaz/Ortakoy, Maslak)
-Branch claude/city-quality-09fa64. Round 1 is commit a13fad45: damp road reflects only lights, dressed party walls, olive street trees. Rounds 3-5 are commit SHA_HERE.
+Branch claude/city-quality-09fa64. Round 1 is commit a13fad45: damp road reflects only lights, dressed party walls, olive street trees. Rounds 3-5 are commit e77dea83.
 - Ortakoy night (owner reference, mood only): the far mosque is now floodlit gold (it was pale cream). The bridge has a white lamp row on the deck fascia (the parapet hid the old row) and red cable lights (they were violet). The Bogaz night sky is deep blue (it was near black). The near landmark mosque gets a gold night albedo, a flood up to 30 m and a lit dome.
 - Galata: the cobbles (M_Cobble) now use the wet road shader at 0.45 of the asphalt mirror and puddles (SETT_REFLECTION). A full mirror blew the lane white.
 - Maslak and city_01 towers: the curtain wall reflects the sky above 7-10 m (glass_reflect 0.85), with no photo relief there. On the shop floor it read as warped chrome.
