@@ -15,6 +15,10 @@ const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshade
 ## Projecting blade signs of the old street fronts sit 4.3-6.1 m up, where the kit has balconies and oriels.
 @export var hide_prop_prefixes: PackedStringArray = ["prop_sign_blade_"]
 
+## > 0: kit blocks go to the impostor from here, and the track's far-LOD switch with them (Taksim: every first-row
+## building is a kit block, so the builder's lod1_end_m can follow; 100 m keeps its High start grid under 450k).
+@export var lod1_end_cap_m: float = 0.0
+
 var replaced_first: int = 0   ## for the capture log and tests
 var replaced_second: int = 0
 var replaced_far: int = 0     ## far LOD batches of the builder that now draw the impostor box
@@ -34,8 +38,15 @@ func _ready() -> void:
 	var tod: String = String(track.get("time_of_day"))
 	_night = 1.0 if tod == "night" else (0.4 if tod == "sunset" else 0.0)
 	var low: bool = Settings.get_preset_id() == "low"
+	var night: bool = _night >= 1.0
 	var e0: float = float(track.get("lod0_end_m"))
+	# Primitive budget (High <= 450k, Low <= 230k with the Taksim crowd): the start grid sees a dozen kit blocks, and
+	# two-variant blocks are ~16k at LOD0; LOD1 keeps the cornices, arches and balconies from there on.
+	e0 = minf(e0, 25.0 if low else 22.0)
 	var e1: float = float(track.get("lod1_end_m"))
+	if lod1_end_cap_m > 0.0 and e1 > lod1_end_cap_m:
+		e1 = lod1_end_cap_m
+		track.set("lod1_end_m", e1)   # read live by CityBuilder.update_far_lod
 	var meshes: Dictionary = {}  # asset -> {lod0, lod1, imp}
 	for asset: String in variants.keys():
 		var v: Dictionary = variants[asset]
@@ -53,8 +64,12 @@ func _ready() -> void:
 				(c as MeshInstance3D).visible = false   # the occluder and the builder's collider entry stay
 			var xf: Transform3D = (b as Node3D).global_transform
 			var m: Dictionary = meshes[asset]
-			_inst("%s_LOD0" % b.name, m["lod0"], xf, 0.0, e0, true)
-			_inst("%s_LOD1" % b.name, m["lod1"], xf, e0, e1, not low)
+			# LOD0 casts no shadow: a shadows-only LOD1 copy does (about a quarter of the triangles in the shadow pass).
+			# At night only the street lights cast, and a facade's own shadow in them is not worth the omni shadow passes.
+			_inst("%s_LOD0" % b.name, m["lod0"], xf, 0.0, e0, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			if not night:
+				_inst("%s_SHADOW" % b.name, m["lod1"], xf, 0.0, e0, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+			_inst("%s_LOD1" % b.name, m["lod1"], xf, e0, e1, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if low or night else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 			replaced_first += 1
 	# Beyond LOD1 the builder's own far batches take over (one MultiMesh per asset and chunk, instances picked per
 	# building by distance): their mesh becomes the impostor box, so the far row stays a handful of draws.
@@ -132,13 +147,13 @@ func _moved(mesh: Mesh, xf: Transform3D) -> Mesh:
 	return out
 
 
-func _inst(nm: String, mesh: Mesh, xf: Transform3D, begin: float, end: float, shadow: bool) -> void:
+func _inst(nm: String, mesh: Mesh, xf: Transform3D, begin: float, end: float, shadow: GeometryInstance3D.ShadowCastingSetting) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = nm
 	mi.mesh = mesh
 	mi.visibility_range_begin = begin
 	mi.visibility_range_end = end
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.cast_shadow = shadow
 	add_child(mi)
 	mi.global_transform = xf
 

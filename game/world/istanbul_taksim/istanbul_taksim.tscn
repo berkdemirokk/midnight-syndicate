@@ -162,3 +162,4 @@ script = ExtResource("3_dressing")
 script = ExtResource("4_ns_kit")
 kit_json = "res://assets/world/istanbul_nisantasi/kit/beyoglu/kit_beyoglu.json"
 map_key = "taksim"
+lod1_end_cap_m = 100.0
