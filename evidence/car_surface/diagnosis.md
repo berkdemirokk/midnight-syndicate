@@ -62,3 +62,31 @@ exhaust 7,327, wheels 4 x ~5,630); test_car_bruiser counts only the meshes visib
 CARS_FIXED (regression guard, passing as shipped, not rebuilt): bosfor_galata, bosfor_kartal, bosfor_lale,
 bosfor_pera, kestrel_apex, noctra_azure. The other 24 do not pass; no hero was fixed today by normals, fairing or
 density. Replacement sources: docs/art/CAR_SOURCE_CANDIDATES_2026-12-07.md (owner download pending).
+
+## Source vs shipped LOD0 (2026-12-07, "fix the cars we have" probe)
+
+Question: is the paint surface clean in the source model and broken by the pipeline (decimation or merge)?
+Method: `tools/car_paint_noise.py` with the paint-material filter switched to the source material names
+(scratch copy, same per-corner metric), run on the source GLB of each failing car that has a local source.
+
+| car | source file | source stored p99 | source plain-smooth p99 | source face dihedral p99 | shipped LOD0 noise p99 (baseline.json) |
+|---|---|---|---|---|---|
+| kestrel_revenant | cc050-normalised.glb (`plastic_smooth`, 8 pieces) | 24.6-29.3 | 19.5-26.7 | 23.1-29.0 | 18.2 |
+| bosfor_yildirim | ardore/bosfor_yildirim.glb (`Paint_Lava`) | 17.1 | 16.0 | 26.1 | 14.8 |
+| arden_bruiser | gallatin/arden_bruiser.glb (`Paint_*`) | 17.4 | 16.5 | 25.7 | 12.9 |
+| bosfor_serce | incoming2/pocket-rocket-hatch.glb (`Paint_Pocket_Yellow`) | 15.8 | 14.2 | 26.5 | 20.8 |
+
+Findings:
+- No config decimates the paint body at LOD0 (the `decimate["0"]` maps hold only wheel, trim, interior, underbody,
+  glass, exhaust). The pipeline does not reduce the paint surface.
+- Every source is already far above the 9 deg gate, in stored normals, in plain smooth normals and in raw face
+  dihedral (about 26 deg p99). The waviness is in the source geometry.
+- The Blender and GDScript metrics differ in scope (weld, panel split), so the columns are not one-to-one; the
+  conclusion does not depend on that: no source is near 9 deg.
+- noctra_sable, kestrel_strike, noctra_volta have no local source; noctra_meridian and kestrel_gtr have no
+  `source_file` in their config. They could not be probed.
+
+Verdict: hypothesis rejected. A pipeline change cannot bring these cars under the gate. With normal transfer,
+fairing and density already rejected (above), the remaining route for these cars is a replacement source
+(V12 Goblin and sid1304 Supercar, owner download pending, see docs/art/CAR_SOURCE_CANDIDATES_2026-12-07.md)
+or a hand remodel of the body panels.
