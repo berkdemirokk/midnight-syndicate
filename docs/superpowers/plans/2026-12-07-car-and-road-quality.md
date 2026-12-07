@@ -14,7 +14,7 @@
 
 - Budgets: Bogaz launch Low <= 230,000 triangles and <= 230 draws; High <= 450,000 triangles.
 - Car ids, handling, collision (`col_body`), bounding boxes (within 0.5 mm), material names, save data and licences unchanged.
-- Paint gate: corner-vs-face normal deviation p99 <= 12 degrees on M_Paint surfaces of LOD0.
+- Paint gate on M_Paint surfaces of LOD0: disagreement p99 <= 12 degrees and noise p99 <= 9 degrees (`CarPaintMetrics`).
 - No reference image from another game committed or traced. Captures only from the harness. Silent runs (`--audio-driver Dummy`).
 - One capture at a time; at most three heavy agents; shared-worktree workers run no git writes.
 - Every changed asset gets its manifest sha256 refreshed; `py -3.10 tools/asset_factory.py validate` stays at 0 failing.

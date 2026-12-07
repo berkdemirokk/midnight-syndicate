@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-07",
+ "source_commit": "23f8a85c",
+ "gate": {
+  "disagreement_p99_deg": 12,
+  "noise_p99_deg": 9
+ },
+ "cars": {
+  "arden_bruiser": {
+   "disagreement_p99_deg": 7.7,
+   "noise_p99_deg": 12.9
+  },
+  "arden_havoc": {
+   "disagreement_p99_deg": 8.3,
+   "noise_p99_deg": 13.6
+  },
+  "arden_ramjet": {
+   "disagreement_p99_deg": 8.2,
+   "noise_p99_deg": 13.7
+  },
+  "arden_shaker": {
+   "disagreement_p99_deg": 6.8,
+   "noise_p99_deg": 12.7
+  },
+  "atmaca_modified": {
+   "disagreement_p99_deg": 11.5,
+   "noise_p99_deg": 20.6
+  },
+  "bosfor_galata": {
+   "disagreement_p99_deg": 0.0,
+   "noise_p99_deg": 5.7
+  },
+  "bosfor_kartal": {
+   "disagreement_p99_deg": 0.0,
+   "noise_p99_deg": 6.5
+  },
+  "bosfor_kivilcim": {
+   "disagreement_p99_deg": 10.3,
+   "noise_p99_deg": 19.8
+  },
+  "bosfor_lale": {
+   "disagreement_p99_deg": 0.0,
+   "noise_p99_deg": 3.0
+  },
+  "bosfor_moda": {
+   "disagreement_p99_deg": 3.0,
+   "noise_p99_deg": 11.8
+  },
+  "bosfor_pera": {
+   "disagreement_p99_deg": 0.0,
+   "noise_p99_deg": 3.5
+  },
+  "bosfor_sahil": {
+   "disagreement_p99_deg": 6.0,
+   "noise_p99_deg": 14.8
+  },
+  "bosfor_serce": {
+   "disagreement_p99_deg": 10.2,
+   "noise_p99_deg": 20.8
+  },
+  "bosfor_vali": {
+   "disagreement_p99_deg": 9.7,
+   "noise_p99_deg": 15.9
+  },
+  "bosfor_yildirim": {
+   "disagreement_p99_deg": 10.6,
+   "noise_p99_deg": 14.8
+  },
+  "kestrel_apex": {
+   "disagreement_p99_deg": 0.0,
+   "noise_p99_deg": 7.9
+  },
+  "kestrel_gtr": {
+   "disagreement_p99_deg": 12.1,
+   "noise_p99_deg": 21.3
+  },
+  "kestrel_lynx": {
+   "disagreement_p99_deg": 10.1,
+   "noise_p99_deg": 18.1
+  },
+  "kestrel_marten": {
+   "disagreement_p99_deg": 11.3,
+   "noise_p99_deg": 19.4
+  },
+  "kestrel_revenant": {
+   "disagreement_p99_deg": 12.4,
+   "noise_p99_deg": 18.2
+  },
+  "kestrel_strike": {
+   "disagreement_p99_deg": 14.3,
+   "noise_p99_deg": 26.0
+  },
+  "kestrel_vanta": {
+   "disagreement_p99_deg": 9.8,
+   "noise_p99_deg": 14.4
+  },
+  "noctra_azure": {
+   "disagreement_p99_deg": 0.3,
+   "noise_p99_deg": 8.0
+  },
+  "noctra_meridian": {
+   "disagreement_p99_deg": 10.5,
+   "noise_p99_deg": 14.1
+  },
+  "noctra_regent": {
+   "disagreement_p99_deg": 14.3,
+   "noise_p99_deg": 20.3
+  },
+  "noctra_sable": {
+   "disagreement_p99_deg": 3.2,
+   "noise_p99_deg": 18.5
+  },
+  "noctra_sovereign": {
+   "disagreement_p99_deg": 5.9,
+   "noise_p99_deg": 20.0
+  },
+  "noctra_titan": {
+   "disagreement_p99_deg": 5.6,
+   "noise_p99_deg": 20.0
+  },
+  "noctra_vela": {
+   "disagreement_p99_deg": 7.3,
+   "noise_p99_deg": 12.7
+  },
+  "noctra_volta": {
+   "disagreement_p99_deg": 12.4,
+   "noise_p99_deg": 21.5
+  }
+ }
+}

@@ -38,7 +38,10 @@ own scope can: one car and one road at chase and garage distance, judged side by
 ## The bar (how "at least Asphalt / NFS level" is checked)
 
 Objective, per car (Cycles zebra render, `tools/zebra_check.py`, front and side views):
-- corner-vs-face normal deviation p99 at or below 12 degrees on paint (Tenko R shipped: 31.7);
+- paint normal disagreement at one welded vertex, p99 at or below 12 degrees, and paint normal noise (angle to the
+  mean of its panel neighbours) p99 at or below 9 degrees, both read from the shipped LOD0 by
+  `game/tests/test_car_paint_surface.gd` (baseline 2026-12-07: noise 3.0-26.0, noctra_sable 18.5, kestrel_apex 7.9;
+  the zebra renders confirmed sable broken and apex flowing);
 - zebra stripes continuous on every paint panel, judged by a reviewer from the image (no broken blocks).
 
 Objective, road (harness captures, Bogaz and Taksim night, High and Low):
