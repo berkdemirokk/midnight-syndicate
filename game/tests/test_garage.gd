@@ -65,7 +65,7 @@ func test_scene_instantiates() -> void:
 	for n: Node in lights.get_children():
 		if n is DirectionalLight3D and (n as DirectionalLight3D).shadow_enabled:
 			shadowed += 1
-	check(directional == 2 and shadowed == 1, "one shadowed key and one shadowless fill, got %d lights, %d shadowed" % [directional, shadowed])
+	check(directional == 3 and shadowed == 1, "one shadowed key plus a shadowless fill and rim (2026-12-07), got %d lights, %d shadowed" % [directional, shadowed])
 	# STREET EMPIRE (2026-11-28): the workshop room was replaced by the studio set shared with the main menu.
 	check(g.get_node_or_null("Room") == null, "the retired workshop room is not loaded")
 	check(g.find_children("CeilingPanel*", "MeshInstance3D", true, false).size() == 4, "showroom: four ceiling light panels light the paint")
