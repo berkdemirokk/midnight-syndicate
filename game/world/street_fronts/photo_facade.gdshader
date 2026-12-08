@@ -30,7 +30,7 @@ uniform float interior_end_m = 45.0;
 // roller shutters on the ground floor. Pure arithmetic: no extra texture, no geometry, no light. Features fade out into the
 // wall tone once a window is under about three pixels, so nothing crawls at distance.
 uniform float wall_fx : hint_range(0.0, 1.0) = 0.0;
-// 0: Istanbul rows (render, timber, round arches, shutters, cumba). 1: modern brick rows (Arden Bay): the brick scan stays,
+// 0: Istanbul rows (render, timber, round arches, shutters, cumba). 1: modern brick rows (City 01): the brick scan stays,
 // flat window heads, no timber, no shutters, no bay windows.
 uniform float wall_style : hint_range(0.0, 1.0) = 0.0;
 // Curtain-wall towers (Maslak): the dark-to-mid panes of the picture become smooth glass that mirrors the sky.

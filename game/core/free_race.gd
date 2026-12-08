@@ -11,17 +11,17 @@ const TODS: PackedStringArray = ["day", "sunset", "night"]
 const MIN_RIVALS: int = 1
 const MAX_RIVALS: int = 5
 const DEFAULT_RIVALS: int = 3
-## Track keys in menu order. "arden" is the default city (no "track" in the event), the other two name their scene.
+## Track keys in menu order. An event without a "track" falls back to "bogaz" (the Ortakoy coast).
 const CUP_CLASSES: PackedStringArray = ["classic", "hatch"]  ## the open cups run one car class: not a base for a free race
-const TRACKS: PackedStringArray = ["arden", "maslak", "bogaz", "galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
+const TRACKS: PackedStringArray = ["maslak", "bogaz", "galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
 ## Device-test builds (tag ios-perf-N in build-ios.yml) carry this export feature: every track is open for the owner's
 ## perf run. The repo's iOS preset, and so the App Store build, never has it (tests/test_export_perf_build.gd).
 const PERF_FEATURE: String = "perf_build"
 static var open_all: bool = OS.has_feature(PERF_FEATURE)  ## tests flip it; the game reads it as set at load
-const TRACK_NAME_KEYS: Dictionary = {"arden": "place.arden", "maslak": "place.maslak", "bogaz": "place.bogaz", "galata": "place.galata", "yildirim": "place.yildirim", "dolapdere": "place.dolapdere", "taksim": "place.taksim", "nisantasi": "place.nisantasi"}
+const TRACK_NAME_KEYS: Dictionary = {"maslak": "place.maslak", "bogaz": "place.bogaz", "galata": "place.galata", "yildirim": "place.yildirim", "dolapdere": "place.dolapdere", "taksim": "place.taksim", "nisantasi": "place.nisantasi"}
 
 
-## "arden", "maslak" or "bogaz" for an event dictionary.
+## Track key of an event dictionary ("bogaz" when it names no other scene).
 static func track_of(ev: Dictionary) -> String:
 	var scene: String = str(ev.get("track", ""))
 	if scene.contains("maslak"):
@@ -36,7 +36,7 @@ static func track_of(ev: Dictionary) -> String:
 		return "taksim"
 	if scene.contains("nisantasi"):
 		return "nisantasi"
-	return "bogaz" if scene.contains("bogaz") else "arden"
+	return "bogaz"
 
 
 ## The base event of a track: the unlocked, non-pursuit race (2+ rivals) with the highest reward multiplier. "" when

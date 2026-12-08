@@ -782,7 +782,7 @@ static func featured_event_id() -> String:
 
 ## Place of an event for its caption (the career screen groups pursuit events apart; the place stays geographic).
 static func place_of(id: String) -> String:
-	return str(EventCatalog.find(id).get("place", "arden"))
+	return str(EventCatalog.find(id).get("place", "ortakoy"))
 
 
 ## {district index (career screen order): [stars earned, stars possible]} over every event.

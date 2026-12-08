@@ -39,8 +39,8 @@ const DISTRICTS: Array[Dictionary] = [
 	{"id": 5, "rep": 4000, "boss": "galata_duel", "leader_car": "kestrel_strike", "tune": 2, "cash": 12000, "from": 3,
 		"qualifiers": ["galata_sprint", "galata_circuit", "galata_night"]},
 	# Yildirim (6): the starting region, street-class races open from the first launch. Its leader asks for 300 reputation
-	# (early, below Arden Bay's chapter 2), drives the street-class Ramjet at part level 1; reward 3 000 (economy band holds:
-	# test_economy). Drawn from Arden Bay on the map.
+	# (early, below City 01's chapter 2), drives the street-class Ramjet at part level 1; reward 3 000 (economy band holds:
+	# test_economy). Drawn from City 01 on the map.
 	{"id": 6, "rep": 300, "boss": "yildirim_duel", "leader_car": "arden_ramjet", "tune": 1, "cash": 3000, "from": 1,
 		"qualifiers": ["yildirim_simit", "yildirim_isinma", "yildirim_cumba_sprint", "yildirim_dolmus"]},
 	# Dolapdere (7): the hill loop, opened by racing the Yildirim duel. Its leader asks for 1 500 reputation (the chapter 2
