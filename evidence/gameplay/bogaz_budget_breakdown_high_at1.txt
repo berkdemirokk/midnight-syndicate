@@ -1,3 +1,9 @@
+Bogaz race-start peak, draw_breakdown --track=bogaz --mix --at=1 --moments=pack, RTX 5060 Ti desktop, 2026-12-08.
+Correction to 0e2b27a3's message: its 429-430k 'before' already had 36 parked cars. True before on 69cbd8bf:
+  High 458,822 prims / 356 draws; Low phone 220,700 / 200.
+After 0e2b27a3: High 412,162 / 412,162 / 412,272 (3 runs), 341-342 draws; Low phone 207,257 / 191.
+Rows below: the after run (b3_high_1), each row = baseline with that group hidden (d = its cost).
+
 ROW | BASELINE                                                   | peak  342 (d    0) | min  254 (d    0) | prims  412162 (d       0)
 ROW | cars: all rivals (not player)                              | peak  267 (d   75) | min  206 (d   48) | prims  321153 (d   91009)
 ROW | cars: player                                               | peak  320 (d   22) | min  240 (d   14) | prims  331079 (d   81083)
