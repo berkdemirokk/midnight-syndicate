@@ -74,9 +74,9 @@ func test_full_career_survives_restart() -> void:
 	var again: Node = _open(path)
 	check(_snapshot(again) == before, "every progression field matches after restart")
 	# 5000 start + 50000 grant - car price (14000 since the 2026-11-29 repricing) - 800 - 1600 upgrades + 3600 (2nd)
-	# + 6000 (1st) + 2880 (time trial, 2 stars): 63061
+	# + 6000 (1st) + 2880 (time trial, 2 stars): 63061; + 2000 one-time first-race bonus (EVENT is the first race, 2026-12-08)
 	check(CarCatalog.price(CAR) == 14000, "the ledger below assumes the Vela at 14000, got %d" % CarCatalog.price(CAR))
-	check(again.get_cash() == 66056, "cash is 66056 after restart, got %d" % again.get_cash())
+	check(again.get_cash() == 68056, "cash is 68056 after restart, got %d" % again.get_cash())
 	check(again.has_car(CAR) and again.has_car(CarCatalog.STARTER), "both owned cars survive")
 	check(again.get_selected_car() == CAR, "selected car survives")
 	check(again.get_setup(CAR)["paint_color"] == "1e5aa0", "paint survives, got %s" % again.get_setup(CAR)["paint_color"])
@@ -88,7 +88,7 @@ func test_full_career_survives_restart() -> void:
 	check(again.total_stars() == 5, "total stars is 5, got %d" % again.total_stars())
 	var stats: Dictionary = again.profile["stats"]
 	check(stats["races"] == 3 and stats["wins"] == 1, "stats races 3 wins 1, got %s" % str(stats))
-	check(stats["cash_earned"] == 27456, "cash_earned is 27456, got %d" % stats["cash_earned"])
+	check(stats["cash_earned"] == 29456, "cash_earned is 29456, got %d" % stats["cash_earned"])
 	metric("cash_after_restart", again.get_cash())
 	metric("total_stars", again.total_stars())
 	_close(again)

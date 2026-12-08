@@ -14,6 +14,8 @@ const DEFAULT_DRIVER_NAME: String = "Nova Rike"  ## the player name on results a
 const DRIVER_NAME_MAX: int = 16
 const RETIRED_CAR: String = "noctra_tayfun"  ## left the game in save version 3 (owner decision: silhouette too close to a famous car)
 const STARTER_CASH: int = 5000
+const FIRST_RACE_EVENT: String = "ortakoy_night"  ## the guided first race (OnboardingHints.EVENT_ID)
+const FIRST_RACE_BONUS: int = 2000  ## paid once, on the first finish of FIRST_RACE_EVENT, whatever the place
 const MAX_CASH: int = 1000000000
 const MAX_UPGRADE_LEVEL: int = 5
 const MAX_STARS: int = 3
@@ -63,6 +65,7 @@ func default_profile() -> Dictionary:
 		"stats": {"races": 0, "wins": 0, "cash_earned": 0},
 		"onboarded": false,  ## the first-launch flow ran (saves from before it existed count as onboarded: see _sanitize)
 		"hints_done": false,  ## the three first-race hints were shown or skipped
+		"first_race_paid": false,  ## the one-time first-race bonus (FIRST_RACE_BONUS) was paid
 		"driver_name": DEFAULT_DRIVER_NAME,
 		"legacy_unlocks": false,  ## saves from before the skill unlock rule keep the 1-star rule (set by _migrate)
 		"xp": 0,  ## player level comes from it (level_for_xp)
@@ -332,6 +335,12 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 			stats["cash_earned"] = mini(int(stats["cash_earned"]) + int(grant["cash"]), MAX_CASH)
 			out["conquest_cash"] = grant["cash"]
 			out["conquest_car"] = grant["car"]
+	if event_id == FIRST_RACE_EVENT and not bool(profile["first_race_paid"]):
+		profile["first_race_paid"] = true
+		profile["cash"] = mini(get_cash() + FIRST_RACE_BONUS, MAX_CASH)
+		stats["cash_earned"] = mini(int(stats["cash_earned"]) + FIRST_RACE_BONUS, MAX_CASH)
+		out["first_bonus"] = FIRST_RACE_BONUS  # the results screen names it with the car that is now the player's
+		out["first_car"] = get_selected_car()
 	var fresh: Array[String] = _goals_update()
 	_commit()
 	if not fresh.is_empty():
@@ -663,6 +672,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	# with the hints already done, so an old player never sees the tutorial. Only a new profile starts with false.
 	out["onboarded"] = data.get("onboarded") if data.get("onboarded") is bool else true
 	out["hints_done"] = data.get("hints_done") if data.get("hints_done") is bool else true
+	out["first_race_paid"] = data.get("first_race_paid") if data.get("first_race_paid") is bool else true  # older saves: no late bonus
 	out["driver_name"] = clean_driver_name(data.get("driver_name"))
 	out["legacy_unlocks"] = data.get("legacy_unlocks") == true
 

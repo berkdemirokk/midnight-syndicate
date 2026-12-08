@@ -16,6 +16,7 @@ const RACE_SCENE: String = "res://race/race_scene.tscn"
 const GOALS: GDScript = preload("res://core/goals.gd")
 const TOAST_S: float = 5.0  ## goal-complete toast: visible time before it fades
 const TOAST_PX: int = 22
+const TOAST_BONUS_PX: int = 30  ## the first-race bonus toast: the player's first reward, read at a glance
 const STAR_R: float = 26.0
 const STAR_STEP: float = 66.0
 const COUNT_UP_S: float = 1.2
@@ -429,6 +430,9 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 		_toast = null
 		_toast_label = null
 	var lines := PackedStringArray()
+	if int(rewards.get("first_bonus", 0)) > 0:  # the guided first race: the starter car is the player's, plus a one-time bonus
+		lines.append(I18n.t("onboard.car_yours") % CarBrands.display_name(str(rewards.get("first_car", ""))))
+		lines.append(I18n.t("onboard.bonus") % RaceHUD.money(int(rewards["first_bonus"])))
 	var fresh: Variant = rewards.get("goals", [])
 	if fresh is Array and not (fresh as Array).is_empty():
 		var claim: Dictionary = GameState.claim_goals()
@@ -439,7 +443,7 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 		elif ids.size() > 1:
 			lines.append(I18n.t("goals.toast_many") % [ids.size(), money])
 	# Career milestones this result reached (DistrictCatalog.MILESTONES) are paid here, once, and named in the same toast.
-	var ms: Dictionary = GameState.claim_milestones() if not rewards.is_empty() else {"ids": [], "cash": 0}
+	var ms: Dictionary = GameState.claim_milestones() if rewards.has("cash") else {"ids": [], "cash": 0}  # no record (busted, How to play replay): nothing claimed
 	var ms_ids: Array = ms["ids"]
 	if ms_ids.size() == 1:
 		lines.append(I18n.t("milestone.toast") % [I18n.t("milestone.%s" % str(ms_ids[0])), RaceHUD.money(int(ms["cash"]))])
@@ -451,7 +455,8 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", MSTheme.card(Color(0.063, 0.071, 0.086, 0.96), MSTheme.GO))
-	_toast_label = MSTheme.make_label(text, "bold", MSTheme.px(TOAST_PX), MSTheme.GO)
+	var px: int = TOAST_BONUS_PX if int(rewards.get("first_bonus", 0)) > 0 else TOAST_PX
+	_toast_label = MSTheme.make_label(text, "bold", MSTheme.px(px), MSTheme.GO)
 	panel.add_child(_toast_label)
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
