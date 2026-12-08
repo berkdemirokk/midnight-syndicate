@@ -448,6 +448,8 @@ func _build_race() -> void:
 	race.wrong_way_changed.connect(_on_wrong_way)
 	_thermal.watch(race)
 	hud.bind(player, race, track)
+	if not is_instance_valid(_coach) and config_used.tutorial:
+		_coach = OnboardingHints.attach(self, config_used, results_screen)  # How to play: a retry coaches again
 	if is_instance_valid(_coach):
 		_coach.bind(player, track)
 	if dev_track_used:

@@ -110,6 +110,7 @@ var speed_kmh: float = 0.0
 """
 const FAKE_TRACK_SRC: String = """extends Node
 var s: float = 0.0
+var length: float = 1000.0
 var corner_from: float = 300.0
 var corner_to: float = 320.0
 func get_progress(_p: Vector3, _hint: float = -1.0) -> float:
@@ -117,7 +118,7 @@ func get_progress(_p: Vector3, _hint: float = -1.0) -> float:
 func get_target_speed(at: float) -> float:
 	return 15.0 if at >= corner_from and at <= corner_to else 60.0
 func get_finish_s() -> float:
-	return 1000.0
+	return 250.0  # the start line offset: not the lap length, the coach must not wrap there
 """
 
 
@@ -188,6 +189,9 @@ func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	track.set("s", 330.0)
 	h._process(0.1)
 	check(h.current_step() == OnboardingHints.STEP_COUNT, "a clean pass of the turn clears the junction step")
+	track.set("corner_from", 20.0)
+	track.set("corner_to", 30.0)
+	check(is_equal_approx(OnboardingHints.corner_ahead(track, 960.0, 40.0), 20.0), "a turn past the lap end is found (wraps at the lap length)")
 	h._process(OnboardingHints.DONE_S + 0.1)
 	check(h.is_done(), "the set ends after the last tick")
 	check(OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs) == null, "the coach never comes back")

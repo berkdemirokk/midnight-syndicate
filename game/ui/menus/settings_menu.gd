@@ -527,14 +527,18 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The "How to play" race: the first career race with the coach, nothing recorded or paid (RaceConfig.tutorial).
 static func how_to_play_config() -> RaceConfig:
 	var c: RaceConfig = EventCatalog.config_for(OnboardingHints.EVENT_ID)
-	c.tutorial = true
+	if c != null:
+		c.tutorial = true
 	return c
 
 
 func _on_how_to_play() -> void:
 	UiSounds.click()
+	var cfg: RaceConfig = how_to_play_config()
+	if cfg == null:
+		return
 	get_tree().paused = false
-	Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE_PATH, {RaceScene.CONFIG_PARAM: how_to_play_config()}))
+	Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE_PATH, {RaceScene.CONFIG_PARAM: cfg}))
 
 
 func _on_back() -> void:

@@ -38,7 +38,7 @@ const STEP_TOUCH_KEYS: PackedStringArray = ["coach.drift_touch", "coach.nitro_to
 var _store: Node = null
 var _replay: bool = false
 var _car: Node3D = null  ## ArcadeCar in the game; duck-typed (is_drifting, nitro_active, speed_kmh, hit) so tests can feed a stand-in
-var _track: Node = null  ## Track: get_progress, get_target_speed, get_finish_s
+var _track: Node = null  ## Track: length, get_progress, get_target_speed
 var _index: int = STEP_DRIFT
 var _wait_s: float = FIRST_DELAY_S
 var _step_s: float = 0.0
@@ -74,7 +74,7 @@ static func attach(parent: Node, config: RaceConfig, results: Control = null, st
 
 ## The player car and track of the race now on (called again by a retry, which starts the set over).
 func bind(car: Node3D, track: Node) -> void:
-	if _car != null and _car.has_signal("hit") and _car.hit.is_connected(_on_hit):
+	if is_instance_valid(_car) and _car.has_signal("hit") and _car.hit.is_connected(_on_hit):
 		_car.hit.disconnect(_on_hit)
 	_car = car
 	_track = track
@@ -180,10 +180,10 @@ func junction_offset() -> float:
 static func corner_ahead(track: Node, s: float, speed_ms: float) -> float:
 	if speed_ms * 3.6 < CORNER_MIN_KMH:
 		return -1.0
-	var finish: float = float(track.get_finish_s())
+	var lap: float = float(track.get("length"))  # offsets wrap at the lap length (not at the start line's offset)
 	var d: float = CORNER_LOOK_MIN_M
 	while d <= CORNER_LOOK_MAX_M:
-		var at: float = fposmod(s + d, finish) if finish > 0.0 else s + d
+		var at: float = fposmod(s + d, lap) if lap > 0.0 else s + d
 		if float(track.get_target_speed(at)) < speed_ms * CORNER_SPEED_SHARE:
 			return at
 		d += CORNER_LOOK_STEP_M
@@ -197,9 +197,9 @@ func _tick_junction() -> void:
 		_hit = false
 		_panel.visible = _corner_s >= 0.0  # the prompt shows only with a tight turn coming
 		return
-	var finish: float = float(_track.get_finish_s())
-	var past: float = fposmod(_s - _corner_s, finish) if finish > 0.0 else _s - _corner_s
-	if past >= CORNER_PAST_M and past < finish * 0.5:
+	var lap: float = float(_track.get("length"))
+	var past: float = fposmod(_s - _corner_s, lap) if lap > 0.0 else _s - _corner_s
+	if past >= CORNER_PAST_M and past < lap * 0.5:
 		if _hit:
 			_corner_s = -1.0  # a heavy wall hit in the turn: try again at the next one
 		else:
