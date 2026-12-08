@@ -2,7 +2,7 @@ extends "res://devtools/capture_scenario.gd"
 ## UI audit (2026-12-08): every menu screen and the race HUD at iPhone 2556x1179 on the phone profile, one language per
 ## run (--lang=tr|en, default tr). Throwaway profile with cash, two cars and two results. Shots ui_<screen>_<lang>:
 ## onboarding, main, garage (overview, paint, rims, upgrades), city, career, map, loading (pre-race), hud, pause,
-## pause_settings, results, settings0 (graphics) .. settings4, store, records. docs/ui/UI_AUDIT_2026-12-08.md ranks them.
+## pause_settings, results_intro, results, settings0 (graphics) .. settings4, store, records. docs/ui/UI_AUDIT_2026-12-08.md ranks them.
 
 const MockRace = preload("res://devtools/scenarios/ui_mock_race.gd")
 const MOCK_TRACK: String = "res://devtools/scenarios/ui_mock_track.gd"
@@ -83,6 +83,12 @@ func run() -> void:
 	var rewards: Dictionary = GameState.record_result("wharf_sprint", 241.6, 2)
 	res.set_event_id("wharf_sprint")
 	res.show_results(rows, rewards)
+	await cap.wait_frames(90)
+	if res.intro != null:  # the reward sequence: every beat landed, just before it fades to the board
+		res.intro.settle()
+		await cap.wait_frames(2)
+		await cap.shot("ui_results_intro" + t)
+		res.intro.finish()
 	await cap.wait_frames(120)
 	await cap.shot("ui_results" + t)
 	backdrop.queue_free()
