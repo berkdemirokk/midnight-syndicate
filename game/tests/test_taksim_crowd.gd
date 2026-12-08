@@ -17,7 +17,8 @@ func test_crowd_placed_off_the_road() -> void:
 	metric("taksim_crowd_people", crowd.people)
 	metric("taksim_crowd_chunks", crowd.chunks)
 	check(crowd.people >= 300, "only %d people" % crowd.people)
-	check(crowd.chunks <= 60, "%d crowd chunks" % crowd.chunks)  # far layer + the short-range near layer
+	# 20 m figure chunks since d91292cf: range-culled by centre, only the near few draw (High night worst 345k measured); cap is a count guard
+	check(crowd.chunks <= 140, "%d crowd chunks" % crowd.chunks)  # far layer + the short-range near layer
 	var half: float = track.width * 0.5
 	var worst: float = 1e9
 	for rec: Array in crowd.placed:

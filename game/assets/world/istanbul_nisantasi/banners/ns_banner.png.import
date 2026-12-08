@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dywdmsovs7aoo"
-path="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.ctex"
+path.s3tc="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.s3tc.ctex"
+path.etc2="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_nisantasi/banners/ns_banner.png"
-dest_files=["res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.ctex"]
+dest_files=["res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.s3tc.ctex", "res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.etc2.ctex"]
 
 [params]
 

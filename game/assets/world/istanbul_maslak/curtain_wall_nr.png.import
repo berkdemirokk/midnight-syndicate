@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dw37fp6bp04ob"
-path="res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07ab4ebe5f.ctex"
+path.s3tc="res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07ab4ebe5f.s3tc.ctex"
+path.etc2="res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07ab4ebe5f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_maslak/curtain_wall_nr.png"
-dest_files=["res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07ab4ebe5f.ctex"]
+dest_files=["res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07ab4ebe5f.s3tc.ctex", "res://.godot/imported/curtain_wall_nr.png-f3bd565fc2c57bea34994c07ab4ebe5f.etc2.ctex"]
 
 [params]
 

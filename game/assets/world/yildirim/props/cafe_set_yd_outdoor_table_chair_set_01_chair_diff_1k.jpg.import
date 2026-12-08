@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bas32y1hf7lwo"
-path="res://.godot/imported/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg-624d8ffa64364e4c6cfb3a17ac7e5a96.ctex"
+path.s3tc="res://.godot/imported/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg-624d8ffa64364e4c6cfb3a17ac7e5a96.s3tc.ctex"
+path.etc2="res://.godot/imported/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg-624d8ffa64364e4c6cfb3a17ac7e5a96.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "453f0dec6f7f13e62a356769c2d308f2"
@@ -14,7 +16,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/yildirim/props/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg"
-dest_files=["res://.godot/imported/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg-624d8ffa64364e4c6cfb3a17ac7e5a96.ctex"]
+dest_files=["res://.godot/imported/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg-624d8ffa64364e4c6cfb3a17ac7e5a96.s3tc.ctex", "res://.godot/imported/cafe_set_yd_outdoor_table_chair_set_01_chair_diff_1k.jpg-624d8ffa64364e4c6cfb3a17ac7e5a96.etc2.ctex"]
 
 [params]
 

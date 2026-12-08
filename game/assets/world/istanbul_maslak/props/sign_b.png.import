@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8pv0vtk5dm64"
-path="res://.godot/imported/sign_b.png-561fecc83e502208ffd9c5dffac9a61e.ctex"
+path.bptc="res://.godot/imported/sign_b.png-561fecc83e502208ffd9c5dffac9a61e.bptc.ctex"
+path.astc="res://.godot/imported/sign_b.png-561fecc83e502208ffd9c5dffac9a61e.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_maslak/props/sign_b.png"
-dest_files=["res://.godot/imported/sign_b.png-561fecc83e502208ffd9c5dffac9a61e.ctex"]
+dest_files=["res://.godot/imported/sign_b.png-561fecc83e502208ffd9c5dffac9a61e.bptc.ctex", "res://.godot/imported/sign_b.png-561fecc83e502208ffd9c5dffac9a61e.astc.ctex"]
 
 [params]
 

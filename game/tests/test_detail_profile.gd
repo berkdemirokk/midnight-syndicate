@@ -36,7 +36,12 @@ func _low(path: String) -> Dictionary:
 
 
 ## Nisantasi: denser kerb parking for the boulevard concept (district pass 701b276e, 2026-12-07): 64 on the phone values, 110 on desktop.
+## Yildirim: desktop LOD0 27 m (lead-accepted budget cut 2026-12-07: High with AI cars beside the camera 413k, was 514k at 45 m).
 func _w(path: String, want: Dictionary) -> Dictionary:
+	if path.contains("yildirim") and want == DESKTOP:
+		var y: Dictionary = want.duplicate()
+		y["lod0_end_m"] = 27.0
+		return y
 	if not path.contains("nisantasi"):
 		return want
 	var d: Dictionary = want.duplicate()
