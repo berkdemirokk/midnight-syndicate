@@ -14,6 +14,13 @@ const STREAK_RATE: float = 8.0  ## 1/s, nitro edge streaks fade in and out
 ## Extra blur samples by graphics preset. All 0 since 2026-11-30: the owner saw the screen edges smear at speed ("yanlarda
 ## hep bir bulaniklik") and the ship directive bans artificial motion blur. The grade and vignette stay.
 const BLUR_TAPS: Dictionary = {"low": 0, "medium": 0, "high": 0}
+## Speed vignette (no blur: the 2026-11-30 ban stands): the grade's vignette deepens with speed and a little more on
+## nitro, so the eye is pulled to the road ahead. Medium/High only (the whole pass is hidden on Low).
+const VIG_FROM_KMH: float = 120.0
+const VIG_FULL_KMH: float = 260.0
+const VIG_SPEED_ADD: float = 0.14  ## added to the hour's vignette at VIG_FULL_KMH
+const VIG_NITRO_ADD: float = 0.06
+const VIG_RATE: float = 3.0  ## 1/s smoothing
 
 var _rect: ColorRect = ColorRect.new()
 var _blur: float = 0.0
@@ -22,6 +29,9 @@ var _burst: float = 0.0  ## decaying ignition blur
 var _was_nitro: bool = false
 var _streak: float = 0.0  ## eased nitro edge streak 0..1
 var _taps: int = 5
+var _vig_base: float = 0.32  ## the hour's vignette (set_time_of_day)
+var _vig_add: float = 0.0  ## eased speed vignette
+var _vig_target: float = 0.0
 
 
 func _ready() -> void:
@@ -57,6 +67,8 @@ func _process(delta: float) -> void:
 	sm.set_shader_parameter("blur", clampf(_blur + _burst, 0.0, 1.0))
 	_streak = lerpf(_streak, 1.0 if (_was_nitro and _taps > 0) else 0.0, 1.0 - exp(-STREAK_RATE * delta))
 	sm.set_shader_parameter("streak", _streak)
+	_vig_add = lerpf(_vig_add, _vig_target, 1.0 - exp(-VIG_RATE * delta))
+	sm.set_shader_parameter("vignette", _vig_base + _vig_add)
 
 
 func set_speed(kmh: float, nitro: bool) -> void:
@@ -64,6 +76,12 @@ func set_speed(kmh: float, nitro: bool) -> void:
 		_burst = BURST_PEAK
 	_was_nitro = nitro
 	_target = clampf(blur_for(kmh, nitro), 0.0, 1.0) if _taps > 0 else 0.0
+	_vig_target = 0.0 if Settings.reduced_motion == "off" else speed_vignette_for(kmh, nitro)
+
+
+## Vignette added on top of the hour's grade at this speed.
+static func speed_vignette_for(kmh: float, nitro: bool) -> float:
+	return smoothstep(VIG_FROM_KMH, VIG_FULL_KMH, kmh) * VIG_SPEED_ADD + (VIG_NITRO_ADD if nitro else 0.0)
 
 
 ## Blur samples for a graphics preset and a reduced_motion level: off 0, low at most 3, high as the preset.
@@ -99,4 +117,5 @@ func _grade(m: ShaderMaterial, sat: float, con: float, shadows: Color, highlight
 	m.set_shader_parameter("contrast", con)
 	m.set_shader_parameter("shadow_tint", shadows)
 	m.set_shader_parameter("highlight_tint", highlights)
-	m.set_shader_parameter("vignette", vig)
+	_vig_base = vig
+	m.set_shader_parameter("vignette", vig + _vig_add)

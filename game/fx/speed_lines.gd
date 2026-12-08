@@ -6,6 +6,7 @@ extends CanvasLayer
 @export var from_kmh: float = 160.0  ## lines start to show here
 @export var full_kmh: float = 180.0  ## full strength here (clearly visible from 180 km/h)
 @export var no_nitro_mul: float = 0.0  ## strength scale without nitro; nitro gives 1.0. 0: lines only while nitro burns (owner: edges looked blurred at speed)
+@export var max_intensity: float = 0.7  ## cap at full speed with nitro: full-strength streaks read as overdone (Lane A 2026-12-08)
 
 var _rect: ColorRect = ColorRect.new()
 
@@ -40,4 +41,4 @@ func set_speed(kmh: float, nitro: bool) -> void:
 
 func intensity_for(kmh: float, nitro: bool) -> float:
 	var k: float = smoothstep(from_kmh, full_kmh, kmh)
-	return k if nitro else k * no_nitro_mul
+	return (k if nitro else k * no_nitro_mul) * max_intensity

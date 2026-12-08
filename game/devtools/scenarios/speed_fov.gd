@@ -4,7 +4,8 @@ extends "res://devtools/capture_scenario.gd"
 ##   bogaz_<preset>_fov_on   the game's chase lens at that speed (speed FOV, any nitro kick)
 ##   bogaz_<preset>_fov_off  the chase camera stopped and its lens set back to the rest FOV (fov_rest): no speed FOV
 ## Everything else (camera position, look point, car, rivals) is the same pixel for pixel, so the pair isolates the lens.
-## Optional: --tod=day|sunset|night (default night), --min-kmh=<n> (default 200).
+## Optional: --tod=day|sunset|night (default night), --min-kmh=<n> (default 200), --nitro (wait for a nitro burn too;
+## shots get _nitro).
 
 const SCENE: String = "res://race/race_scene.tscn"
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
@@ -19,6 +20,7 @@ const SETTLE_FRAMES: int = 5
 func run() -> void:
 	var tod: String = "night"
 	var min_kmh: float = MIN_KMH
+	var want_nitro: bool = "--nitro" in OS.get_cmdline_user_args()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--tod="):
 			tod = a.trim_prefix("--tod=")
@@ -43,16 +45,18 @@ func run() -> void:
 		cap.fail("dev track or dev car in use: not the real race")
 		return
 	var t0: int = Time.get_ticks_msec()
-	while (scene.race == null or scene.race.state != RaceManager.State.RACING or scene.player.speed_kmh < min_kmh) \
+	while (scene.race == null or scene.race.state != RaceManager.State.RACING or scene.player.speed_kmh < min_kmh or (want_nitro and not scene.player.nitro_active)) \
 			and (Time.get_ticks_msec() - t0) / 1000.0 < WAIT_MAX_S:
 		await cap.wait_frames(1)
-	if scene.player.speed_kmh < min_kmh:
+	if scene.player.speed_kmh < min_kmh or (want_nitro and not scene.player.nitro_active):
 		cap.fail("speed_fov: the player never reached %.0f km/h (top %.0f)" % [min_kmh, scene.player.speed_kmh])
 		return
+	if want_nitro:
+		await cap.wait_seconds(0.5)  # let the camera's nitro push-back and FOV kick ease in (attack about 0.25 s)
 	Engine.time_scale = 0.0
 	await cap.wait_frames(SETTLE_FRAMES)
 	var c: ChaseCamera = scene.camera
-	var pre: String = "bogaz_%s_%s" % [tod, Settings.get_preset_id()]
+	var pre: String = "bogaz_%s_%s%s" % [tod, Settings.get_preset_id(), "_nitro" if want_nitro else ""]
 	var on_deg: float = c.fov
 	print("speed_fov: %.1f km/h, race time %.2f s, nitro %s, place %d, fov_on %.2f deg" % [
 		scene.player.speed_kmh, scene.race.race_time, str(scene.player.nitro_active), scene.race.get_position(scene.player), on_deg])
