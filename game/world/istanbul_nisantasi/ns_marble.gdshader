@@ -15,6 +15,8 @@ uniform float wetness : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 granite_colour : source_color = vec4(0.13, 0.13, 0.14, 1.0);
 uniform int band_every = 4;            // rows of slabs between two granite bands (0: no bands, plain slabs)
 uniform float polish = 0.32;           // honed marble roughness when dry
+uniform float tone_spread = 0.26;      // slab-to-slab value range; night widens it so the stone reads polished, not a pale slab
+uniform float vein_depth = 0.55;
 instance uniform float grid_yaw = 0.0; // street direction of this chunk, radians (atan2 of the tangent's x, z)
 
 varying vec3 world_pos;
@@ -70,10 +72,10 @@ void fragment() {
 	float vein = 1.0 - smoothstep(0.0, 0.06, abs(fract(vu.x * 0.55 + vu.y * 0.3 * (h - 0.5) + w) - 0.5) - 0.44);
 	vein *= 0.6 + 0.4 * vnoise(vu * 3.0);
 
-	float tone = 0.86 + 0.26 * hash12(cell + 7.0);  // slab to slab: the race camera must read the slab grid
+	float tone = 1.0 - 0.5 * tone_spread + tone_spread * hash12(cell + 7.0);  // slab to slab: the race camera must read the slab grid
 	float cloud = 0.93 + 0.12 * vnoise(uv * 0.9 + h * 5.0);
 	vec3 marble = base_colour.rgb * tone * cloud;
-	marble = mix(marble, marble * vec3(0.62, 0.62, 0.64), vein * 0.55);
+	marble = mix(marble, marble * vec3(0.62, 0.62, 0.64), vein * vein_depth);
 	vec3 gran = granite_colour.rgb * (0.85 + 0.3 * vnoise(uv * 30.0)) * (0.9 + 0.2 * hash12(cell + 3.0));
 	vec3 col = mix(marble, gran, granite);
 	// dirt from the street and the shoes: slow macro grime, a touch more at the joints

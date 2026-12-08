@@ -119,9 +119,16 @@ func _physics_process(_delta: float) -> void:
 
 
 ## Night palette (lead 2026-12-08, docs/research/NFS_ASPHALT_STUDY_2026-12-08.md): one dominant colour per district.
-## Nisantasi = cool white boutique light (street lamps, shop fills, their Low pools) against the warm windows above.
-const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(0.84, 0.9, 1.0), "neon_fill": Color(0.9, 0.94, 1.0)}
-const NIGHT_POOL_TINT: Color = Color(0.62, 0.7, 0.86)
+## Nisantasi = warm white about 2900 K (lead review 2026-12-08: concept05 is warm; the cool white of round 2 read as a car park).
+## The shop fills sit a touch more neutral and less saturated than the lamps, so the boutique glass parts from the warm
+## apartment windows by saturation and brightness, never by blue.
+const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.77, 0.52), "neon_fill": Color(1.0, 0.86, 0.7)}
+const NIGHT_POOL_TINT: Color = Color(0.95, 0.72, 0.5)
+## Night pavement: darker honey marble with a wider slab-to-slab range and deeper veins, so the lit stone reads polished;
+## at the day value it read as a pale slab brighter than the kerb (lead review 2026-12-08).
+const PAVING_NIGHT_COLOUR: Color = Color(0.5, 0.45, 0.38)
+const PAVING_NIGHT_TONE: float = 0.5
+const PAVING_NIGHT_VEIN: float = 0.85
 
 
 func _night_palette(track: Track) -> void:
@@ -360,7 +367,9 @@ func _pave(track: Track) -> void:
 			if m.resource_name != "M_Paving" or not m is ShaderMaterial:
 				continue
 			if copy == null:
-				copy = _stone(m as ShaderMaterial, PAVING_COLOUR, PAVING_SLAB_M)
+				copy = _stone(m as ShaderMaterial, PAVING_COLOUR.lerp(PAVING_NIGHT_COLOUR, _k), PAVING_SLAB_M)
+				copy.set_shader_parameter("tone_spread", lerpf(0.26, PAVING_NIGHT_TONE, _k))
+				copy.set_shader_parameter("vein_depth", lerpf(0.55, PAVING_NIGHT_VEIN, _k))
 			mi.set_surface_override_material(i, copy)
 			_street_yaw(track, mi)
 			paved += 1
