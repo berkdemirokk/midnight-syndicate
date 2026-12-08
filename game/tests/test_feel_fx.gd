@@ -109,6 +109,10 @@ func test_drift_smoke_rides_with_the_car() -> void:
 	check(sm._pms[0].initial_velocity_min > 25.0, "puffs do not ride with the car (%.1f m/s)" % sm._pms[0].initial_velocity_min)
 	check(sm._pms[0].direction.z < -0.8, "puffs do not leave along the car's travel")
 	check(sm._pms[0].spread <= 5.0, "a wide spread at speed flings puffs sideways")
+	var rise: float = sm._pms[0].direction.y * sm._pms[0].initial_velocity_max
+	check(rise > 0.3 and rise < 2.0, "plume rises at %.1f m/s at speed: out of the chase view above 2" % rise)
+	var side: float = tan(deg_to_rad(sm._pms[0].spread)) * sm._pms[0].initial_velocity_min
+	check(side > 1.5, "plume scatters sideways at only %.1f m/s at speed" % side)
 	check(sm._pms[0].damping_min > 2.0, "puffs never slow down: they would ride on with the car")
 	await cleanup([sm])
 
