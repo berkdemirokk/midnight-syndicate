@@ -5,6 +5,7 @@ extends "res://devtools/capture_scenario.gd"
 ## (mean of GPU_FRAMES frames). DESKTOP numbers (the machine that runs it), never iPhone numbers.
 ## Run with --preset=<low|medium|high> -- --phone-profile for the phone detail. --track=taksim (default) --tod=night.
 ## Shots: msaa_<preset>_<track>_<tod>_<off|2x|4x>. Rows on stdout: "msaa_ab: ROW ...".
+## --post: the same frame with screen-space AA off and FXAA instead (MSAA stays at the preset value).
 
 const SCENE: String = "res://race/race_scene.tscn"
 const TRACKS: Dictionary = {
@@ -17,6 +18,7 @@ const SETTLE_FRAMES: int = 20
 const GPU_FRAMES: int = 90
 const WAIT_MAX_S: float = 240.0
 const MODES: Array = [["off", Viewport.MSAA_DISABLED], ["2x", Viewport.MSAA_2X], ["4x", Viewport.MSAA_4X]]
+const POST_MODES: Array = [["post_off", Viewport.SCREEN_SPACE_AA_DISABLED], ["fxaa", Viewport.SCREEN_SPACE_AA_FXAA]]
 
 var _go_ms: int = 0
 
@@ -25,11 +27,14 @@ func run() -> void:
 	var track: String = "taksim"
 	var tod: String = "night"
 	var at_s: float = 1.0
+	var post: bool = false
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--track="):
 			track = a.trim_prefix("--track=")
 		elif a.begins_with("--tod="):
 			tod = a.trim_prefix("--tod=")
+		elif a == "--post":
+			post = true
 		elif a.begins_with("--at="):
 			at_s = float(a.trim_prefix("--at="))
 	if not TRACKS.has(track):
@@ -64,11 +69,15 @@ func run() -> void:
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var preset: String = Settings.get_preset_id()
 	var keep: Viewport.MSAA = vp.msaa_3d
+	var keep_post: Viewport.ScreenSpaceAA = vp.screen_space_aa
 	print("msaa_ab: preset=%s preset_msaa=%d scale=%.2f size=%s phone_profile=%s adapter=%s" % [preset, keep,
 		vp.scaling_3d_scale, str(vp.get_visible_rect().size), GraphicsPreset.is_phone_profile(),
 		RenderingServer.get_video_adapter_name()])
-	for m: Array in MODES:
-		vp.msaa_3d = m[1]
+	for m: Array in (POST_MODES if post else MODES):
+		if post:
+			vp.screen_space_aa = m[1]
+		else:
+			vp.msaa_3d = m[1]
 		await cap.wait_frames(SETTLE_FRAMES)
 		var gpu: float = 0.0
 		var cpu: float = 0.0
@@ -86,4 +95,5 @@ func run() -> void:
 			preset, m[0], gpu / GPU_FRAMES, cpu / GPU_FRAMES, draws, prims, vram])
 		await cap.shot("msaa_%s_%s_%s_%s" % [preset, track, tod, m[0]])
 	vp.msaa_3d = keep
+	vp.screen_space_aa = keep_post
 	Engine.time_scale = 1.0

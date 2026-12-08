@@ -621,8 +621,10 @@ func _look_point(xf: Transform3D) -> Vector3:
 ## bottom edge while Bogaz at 189 km/h framed the whole car (owner, 2026-12-07). Runs on the final pose (after the
 ## push-backs and shake), so at that speed and above it does nothing.
 func _keep_tail_in_frame() -> void:
-	# The drawn car is at its global_transform; the interpolated transform the rig follows lags it by up to a metre at speed.
-	var v: Vector3 = global_transform.affine_inverse() * (target.global_transform * tail_local)
+	# The car is drawn at its interpolated transform (physics interpolation on, the car keeps the inherited mode), the same
+	# one the rig follows. global_transform is the last physics tick: up to a tick ahead, so the pitch nudge jittered
+	# whenever frames and ticks did not line up one to one (iPhone build 22 diagnosis, 2026-12-08).
+	var v: Vector3 = global_transform.affine_inverse() * (target.get_global_transform_interpolated() * tail_local)
 	if v.z > -MIN_DIV:
 		return
 	var below: float = atan2(-v.y, -v.z)

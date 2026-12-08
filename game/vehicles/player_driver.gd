@@ -32,7 +32,7 @@ const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 @export var speed_norm_kmh: float = 286.0  ## speed at which turn_rate_high applies
 @export_group("Touch steering")
 @export var touch_turn_rate_low: float = 7.0  ## steer units per second toward a touch zone at standstill (full lock in 0.14 s)
-@export var touch_turn_rate_high: float = 3.0  ## the same at touch_speed_norm_kmh and above: a tap at speed is a nudge, holding builds the lock
+@export var touch_turn_rate_high: float = 6.0  ## the same at touch_speed_norm_kmh and above (full lock in 0.17 s); was 3.0 with the car's own follow lag on top, which read as no answer on the iPhone
 @export var touch_speed_norm_kmh: float = 200.0  ## speed at which touch_turn_rate_high applies
 @export_group("Stick")
 @export var stick_deadzone: float = 0.15
@@ -48,6 +48,7 @@ const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 ## Steer written to car.input (-1 left .. +1 right). Read by tests and the HUD.
 var steer: float = 0.0
 var touch_steer: float = 0.0
+var _touch_source: bool = false  ## the last steer came from the touch pad (not the keyboard or a stick): VehicleInput.steer_direct
 var touch_brake: bool = false
 var touch_nitro: bool = false
 var touch_handbrake: bool = false
@@ -94,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	vi.throttle = throttle
 	vi.brake = brake_in
 	vi.steer = _update_steer(delta)
+	vi.steer_direct = _touch_source and _setting_str("steering_mode", steering_mode_fallback) != MODE_TILT
 	vi.handbrake = touch_handbrake or Input.is_action_pressed("handbrake")
 	vi.nitro = touch_nitro or Input.is_action_pressed("nitro")
 	if Input.is_action_just_pressed("reset_car"):
@@ -103,6 +105,8 @@ func _physics_process(delta: float) -> void:
 ## Touch zones (TouchControls) call these every time a finger goes down or up.
 func set_touch_steer(value: float) -> void:
 	touch_steer = clampf(value, -1.0, 1.0)
+	if touch_steer != 0.0:
+		_touch_source = true
 
 
 func set_touch_brake(on: bool) -> void:
@@ -144,12 +148,15 @@ func _update_steer(delta: float) -> float:
 func _manual_steer(delta: float) -> float:
 	var stick: float = _shape(Input.get_joy_axis(PAD_DEVICE, STICK_AXIS), stick_deadzone, stick_exponent)
 	if stick != 0.0:
+		_touch_source = false
 		steer = stick
 		return steer
 	var target: float = touch_steer
 	if target == 0.0:
 		target = (1.0 if Input.is_action_pressed("steer_right") else 0.0) \
 			- (1.0 if Input.is_action_pressed("steer_left") else 0.0)
+		if target != 0.0:
+			_touch_source = false
 	var high: float = clampf(_car.speed_kmh / maxf(speed_norm_kmh, MIN_DIV), 0.0, 1.0)
 	var rate: float = lerpf(turn_rate_low, turn_rate_high, high)
 	if touch_steer != 0.0:
