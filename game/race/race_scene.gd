@@ -661,6 +661,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 			var cfx: CarFx = fx as CarFx
 			cfx.lamp_pools = rival  # rivals light the wet road with pools, the player keeps two spots
 			cfx.headlights_on = tod.headlights_on and (not rival or Settings.get_preset_id() != "low")  # sunset and night; no rival lamps on Low
+			cfx.wet_road = tod.audio_wetness > 0.0  # night roads are wet: the nitro pool is full only there
 		car.add_child(fx)
 		# Smoke, sparks and flames are particles: they must not be drawn again in the sun's shadow pass.
 		for g: Node in fx.find_children("*", "GeometryInstance3D", true, false):

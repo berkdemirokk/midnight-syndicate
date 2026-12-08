@@ -111,3 +111,24 @@ func test_drift_smoke_rides_with_the_car() -> void:
 	check(sm._pms[0].spread <= 5.0, "a wide spread at speed flings puffs sideways")
 	check(sm._pms[0].damping_min > 2.0, "puffs never slow down: they would ride on with the car")
 	await cleanup([sm])
+
+
+## A big saturated blue nitro pool painted the dry sunset road (Lane A, 2026-12-08): warm, small and faint when dry.
+func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
+	var dry := NitroFlame.new()
+	var wet := NitroFlame.new()
+	wet.wet_road = true
+	add(dry)
+	add(wet)
+	for f: NitroFlame in [dry, wet]:
+		f.set_strength(1.0)
+		f.set_active(true)
+	await frames(3)
+	check(NitroFlame.POOL_TINT.r > NitroFlame.POOL_TINT.b, "nitro pool is not warm")
+	var r_dry: float = dry._pool_mat.get_shader_parameter("radius_m")
+	var r_wet: float = wet._pool_mat.get_shader_parameter("radius_m")
+	check(r_dry < r_wet * 0.7, "dry pool radius %.2f not smaller than wet %.2f" % [r_dry, r_wet])
+	var s_dry: float = dry._pool_mat.get_shader_parameter("strength")
+	var s_wet: float = wet._pool_mat.get_shader_parameter("strength")
+	check(s_dry < s_wet * 0.5, "dry pool strength %.2f not far below wet %.2f" % [s_dry, s_wet])
+	await cleanup([dry, wet])

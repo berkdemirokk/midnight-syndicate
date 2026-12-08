@@ -33,6 +33,7 @@ const WIND_FRACTION: float = 0.3  ## puffs trail at 30% of the car's velocity
 @export var headlights_on: bool = true
 ## Rivals: the lamps are glow pools on the road, no SpotLight3D (Headlights.lamp_pools). The player keeps its spots.
 @export var lamp_pools: bool = false
+@export var wet_road: bool = false  ## race_scene: the night road is wet; the nitro road pool is full only then
 
 var car: ArcadeCar = null
 var flames: NitroFlame
@@ -87,6 +88,7 @@ func _ready() -> void:
 		add_child(trail)
 	flames.set_exhaust_points(flame_points())
 	flames.daylight = not headlights_on  # race_scene turns the lamps on at sunset and night only
+	flames.set_wet_road(wet_road)
 	flames.set_active(false)
 	headlights.set_on(headlights_on)
 	car.nitro_started.connect(_on_nitro_started)
