@@ -3,7 +3,7 @@ extends Node3D
 ## Race assembly. Reads a RaceConfig (the exported config, else Router params["config"], else the default),
 ## loads the track or the development circuit, spawns the opponents and the player through CarFactory,
 ## and wires the driver, chase camera, HUD, race manager, pause menu and results screen.
-## Optional pieces (car FX, speed lines, rain) are attached only when their scene exists.
+## Optional pieces (car FX, rain) are attached only when their scene exists.
 ## Everything under World is rebuilt by retry(); the HUD, pause and results live on for the whole scene.
 
 const CONFIG_PARAM: String = "config"
@@ -30,7 +30,6 @@ const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass 
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
-const SPEED_FX_NODE: String = "SpeedFx"
 const FORCED_NITRO_GAP_MS: float = -1000.0  ## AI nitro gate open at any speed
 const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
 const ENV_BG: Color = Color(0.03, 0.04, 0.06)
@@ -45,7 +44,6 @@ const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const FX_CAR_SCENE: String = "res://fx/car_fx.tscn"
-const FX_SPEED_SCENE: String = "res://fx/speed_lines.tscn"
 const FX_RAIN_SCENE: String = "res://fx/rain.tscn"
 const CITY_PLATES: Dictionary = {"barcelona_": "res://assets/vehicles/shared/plates/plate_bcn_%d.png"}  ## track scene key -> the city's own number pictures (8 each, assets_src/vehicles/shared/build_plates.py); Istanbul keeps the cars' own plates
 ## Render layers (see also PlanarReflection.excluded_layers, rain.gd):
@@ -105,7 +103,6 @@ var _ambient: Array[TrafficCar] = []  ## TrafficSystem.cars when this race has t
 var recorder: ReplayRecorder  ## records the race for the replay, see start_replay()
 var replay: ReplayPlayer  ## null unless a replay is playing
 var _post_fx: PostFx = null  ## speed blur, grade and vignette under the HUD
-var _speed_lines: Node = null  ## res://fx/speed_lines.tscn instance under the HUD's SpeedFx node
 var last_results: Array[Dictionary] = []
 var dev_track_used: bool = false
 var dev_car_used: bool = false
@@ -163,9 +160,6 @@ func _process(delta: float) -> void:
 		cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	if race == null:
 		return
-	# Speed lines follow the player only (never an opponent).
-	if _speed_lines != null and player != null and _speed_lines.has_method("set_speed"):
-		_speed_lines.call("set_speed", player.speed_kmh, player.nitro_active)
 	if _post_fx != null and player != null:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null and Engine.get_process_frames() % 20 == 0:
@@ -304,10 +298,6 @@ func force_player_nitro(on: bool) -> void:
 func _build_chrome() -> void:
 	hud = (load(HUD_SCENE) as PackedScene).instantiate() as RaceHUD
 	add_child(hud)
-	var speed_parent: Node = hud.find_child(SPEED_FX_NODE, true, false)
-	if speed_parent != null and ResourceLoader.exists(FX_SPEED_SCENE):
-		_speed_lines = (load(FX_SPEED_SCENE) as PackedScene).instantiate()
-		speed_parent.add_child(_speed_lines)
 	_overlay = CanvasLayer.new()
 	_overlay.name = "Overlay"
 	_overlay.layer = OVERLAY_LAYER

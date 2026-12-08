@@ -215,7 +215,7 @@ func test_event_select_screen() -> void:
 	check(screen.is_start_enabled(), "start enabled on an unlocked event")
 	var params: Dictionary = screen.build_start_params()
 	var cfg: RaceConfig = params.get(RaceScene.CONFIG_PARAM) as RaceConfig
-	check(cfg != null and cfg.event_id == "ortakoy_night" and cfg.track_scene.contains("istanbul_bogaz") and cfg.time_of_day == "night", "start params carry the RaceConfig")
+	check(cfg != null and cfg.event_id == "ortakoy_night" and cfg.track_scene.contains("istanbul_bogaz") and cfg.time_of_day == "sunset", "start params carry the RaceConfig")
 	screen.select(EventCatalog.index_of("harbour_run"))
 	check(screen.get_selected_id() == "harbour_run" and not screen.is_start_enabled(), "locked event disables start")
 	check(screen.build_start_params().is_empty(), "locked event gives no params")
