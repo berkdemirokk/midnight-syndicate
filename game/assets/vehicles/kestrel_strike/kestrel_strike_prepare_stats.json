@@ -2,9 +2,9 @@
  "car_id": "kestrel_strike",
  "source": "assets_src/third_party/sketchfab_ccby/firestorm/firestorm-normalised.glb",
  "lod0": {
-  "tris": 69050,
+  "tris": 69074,
   "tris_by_node": {
-   "body": 23080,
+   "body": 23540,
    "brake_FL": 980,
    "brake_FR": 980,
    "brake_RL": 980,
@@ -16,7 +16,7 @@
    "lights_front": 236,
    "lights_rear": 384,
    "plate_rear": 2,
-   "trim": 17744,
+   "trim": 17308,
    "underbody": 2,
    "wheel_FL": 4892,
    "wheel_FR": 4892,
@@ -100,12 +100,12 @@
   "material_count": 12,
   "box": [
    [
-    -0.9797679781913757,
+    -0.9748502373695374,
     -2.1120383739471436,
     0.0
    ],
    [
-    0.9797678589820862,
+    0.9748501181602478,
     2.07779598236084,
     1.2643728256225586
    ]
@@ -114,9 +114,9 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23642,
+  "tris": 23657,
   "tris_by_node": {
-   "body": 7384,
+   "body": 7530,
    "brake_FL": 980,
    "brake_FR": 980,
    "brake_RL": 980,
@@ -127,7 +127,7 @@
    "lights_front": 118,
    "lights_rear": 192,
    "plate_rear": 2,
-   "trim": 5776,
+   "trim": 5645,
    "wheel_FL": 1222,
    "wheel_FR": 1222,
    "wheel_RL": 1222,
@@ -205,12 +205,12 @@
   "material_count": 12,
   "box": [
    [
-    -0.9797580242156982,
+    -0.9748502373695374,
     -2.1120383739471436,
     -4.9173831939697266e-05
    ],
    [
-    0.9797580242156982,
+    0.9748501181602478,
     2.0778350830078125,
     1.2643728256225586
    ]
@@ -219,14 +219,14 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3350,
+  "tris": 3359,
   "tris_by_node": {
-   "body": 1383,
+   "body": 1410,
    "col_body": 90,
    "glass": 206,
    "lights_front": 34,
    "lights_rear": 56,
-   "trim": 709,
+   "trim": 691,
    "wheel_FL": 218,
    "wheel_FR": 218,
    "wheel_RL": 218,
@@ -276,12 +276,12 @@
   "material_count": 7,
   "box": [
    [
-    -0.974216103553772,
+    -0.9756430387496948,
     -2.112416982650757,
     -0.0019649863243103027
    ],
    [
-    0.9759554862976074,
+    0.9756430387496948,
     2.0799930095672607,
     1.2603135108947754
    ]

@@ -2,7 +2,7 @@
  "car_id": "bosfor_sahil",
  "source": "assets_src/third_party/vinish_cars/lodos/bosfor_sahil.glb",
  "lod0": {
-  "tris": 52462,
+  "tris": 52458,
   "tris_by_node": {
    "body": 20712,
    "brake_FL": 16,
@@ -12,11 +12,11 @@
    "col_body": 90,
    "exhaust": 5834,
    "glass": 359,
-   "interior": 6539,
+   "interior": 6537,
    "lights_front": 168,
    "lights_rear": 108,
    "plate_rear": 2,
-   "trim": 2914,
+   "trim": 2912,
    "underbody": 760,
    "wheel_FL": 3728,
    "wheel_FR": 3728,
@@ -99,21 +99,21 @@
   "material_count": 11,
   "box": [
    [
-    -0.8899999856948853,
+    -0.8839379549026489,
     -2.229931116104126,
     0.0
    ],
    [
-    0.8899999856948853,
+    0.8839379549026489,
     2.4599311351776123,
-    1.7200042009353638
+    1.6688038110733032
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 13355,
+  "tris": 13353,
   "tris_by_node": {
    "body": 5175,
    "brake_FL": 1,
@@ -126,7 +126,7 @@
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 2448,
+   "trim": 2446,
    "underbody": 380,
    "wheel_FL": 446,
    "wheel_FR": 446,
@@ -205,14 +205,14 @@
   "material_count": 10,
   "box": [
    [
-    -0.8901728391647339,
+    -0.8839379549026489,
     -2.2287545204162598,
     0.010621786117553711
    ],
    [
-    0.8901728391647339,
+    0.8839379549026489,
     2.4599311351776123,
-    1.7197996377944946
+    1.6691601276397705
    ]
   ],
   "stray_verts_moved": {
@@ -233,11 +233,11 @@
    "brake_RR": 0,
    "col_body": 90,
    "glass": 33,
-   "interior": 1037,
+   "interior": 1035,
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 316,
+   "trim": 318,
    "underbody": 88,
    "wheel_FL": 130,
    "wheel_FR": 130,
@@ -312,14 +312,14 @@
   "material_count": 10,
   "box": [
    [
-    -0.8904088139533997,
-    -2.145772695541382,
+    -0.878947377204895,
+    -2.025509834289551,
     0.010621786117553711
    ],
    [
-    0.8904088139533997,
+    0.878947377204895,
     2.4599311351776123,
-    1.720563292503357
+    1.6691601276397705
    ]
   ],
   "stray_verts_moved": {

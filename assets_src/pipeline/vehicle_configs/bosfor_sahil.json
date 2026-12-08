@@ -203,7 +203,7 @@
     "Lens_Red": 2.2
   },
   "deform": {
-    "preset": "vintage",
+    "preset": "vintage_wagon",
     "script": "detail_vehicle.py",
     "from": "assets_src/third_party/vinish_cars/incoming3/woodie-wagon.glb"
   }

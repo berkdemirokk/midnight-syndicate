@@ -201,7 +201,7 @@
     "Lens_Red": 2.2
   },
   "deform": {
-    "preset": "vintage",
+    "preset": "vintage_open",
     "script": "detail_vehicle.py",
     "from": "assets_src/third_party/vinish_cars/incoming3/vintage-convertible.glb"
   }
