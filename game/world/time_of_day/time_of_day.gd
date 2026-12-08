@@ -73,7 +73,7 @@ const TRACK_HOURS: Dictionary = {
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and
 	# road_streak_break 0.85 keep soft, broken coloured streaks like the concepts, not columns (pass 3 sheet, 2026-12-08).
 	# Taksim day (feel pass 2026-12-08): high warm sun down the 20 m street, warm fill, saturated grade, thinner haze
-	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 58.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.9, 0.74), "sun_energy": 3.6, "ambient_energy": 1.4, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.88, 0.86), "exposure": 1.16, "grade_contrast": 1.1, "grade_saturation": 1.24, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.35, "road_vertical_streak": 1.0},
+	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 58.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.9, 0.74), "sun_energy": 3.6, "ambient_energy": 1.4, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.88, 0.86), "exposure": 1.16, "grade_contrast": 1.1, "grade_saturation": 1.24, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.35, "road_vertical_streak": 1.0, "sett_albedo": 0.5, "sett_contrast": 1.3, "road_specular": 0.12},
 		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
 		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
 	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}, 
@@ -178,6 +178,8 @@ var road_low_night: bool = false  ## Low preset, wet night, and ROAD_TONE darken
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
 var road_specular: float = 0.75  ## asphalt specular, a share of the stock 0.5. Set per hour on its own: std_specular is a wall value and left the dry road with none. Night 0.75: at 1 stacked lamp highlights read as a white glass sheet
 var road_scan_contrast: float = 1.0  ## wet_asphalt scan_contrast: linear contrast of the asphalt scan around its mean 0.10 (day lifts it)
+var sett_albedo: float = 1.0  ## granite setts (M_Cobble) albedo_scale; per track in TRACK_HOURS (Taksim day: the light setts washed to white)
+var sett_contrast: float = 1.0  ## granite setts scan_contrast around 0.10; per track in TRACK_HOURS
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 ## Wet-road planar mirror (wet_asphalt reflection_strength, damp_reflectivity, reflection_smear), absolute per hour.
@@ -667,10 +669,10 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "rain_intensity", 1.0 if rain else 0.0)
 				var setts: bool = sm.resource_name == "M_Cobble"  # granite setts: own tone, half the asphalt grain (the old StandardMaterial normal_scale 0.5)
 				sm.set_shader_parameter("normal_strength", road_normal * (0.5 if setts else 1.0))
-				sm.set_shader_parameter("scan_contrast", 1.0 if setts else road_scan_contrast)
+				sm.set_shader_parameter("scan_contrast", sett_contrast if setts else road_scan_contrast)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
-				sm.set_shader_parameter("albedo_scale", 1.0 if setts else road_albedo_scale)
+				sm.set_shader_parameter("albedo_scale", sett_albedo if setts else road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
 				# setts drain into their joints: a full asphalt mirror turned the Galata lane into a white sheet (city_quality r3)
 				sm.set_shader_parameter("reflection_strength", road_reflection * (SETT_REFLECTION if setts else 1.0))
