@@ -242,7 +242,8 @@ func test_ui_sound_hooks_are_in_place() -> void:
 	var g := FileAccess.get_file_as_string("res://ui/garage/garage.gd")
 	check(g.contains("UiSounds.confirm()") and g.contains("UiSounds.cash()"), "garage purchase/upgrade is silent")
 	var s := FileAccess.get_file_as_string("res://ui/menus/settings_menu.gd")
-	check(s.contains("UiSounds.back()"), "settings Back is silent")
+	var t := FileAccess.get_file_as_string("res://ui/theme/ms_theme.gd")  # the shared header's back button plays it
+	check(s.contains("UiSounds.back()") or (s.contains("MSTheme.screen_header(") and t.contains("UiSounds.back()")), "settings Back is silent")
 	var p := FileAccess.get_file_as_string("res://race/pursuit/pursuit_mode.gd")
 	check(p.contains("play_pursuit()"), "pursuit track is never started")
 	check(p.contains("race_finish_sting"), "BUSTED/ESCAPED has no sting")
