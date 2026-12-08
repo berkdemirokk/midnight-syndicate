@@ -3,7 +3,7 @@
     1920,
     1061
   ],
-  "luma_max": 0.935,
+  "luma_max": 0.96,
   "luma_min": 0.006,
   "name": "bogaz_mosque_sunset",
   "perf": {
@@ -11,10 +11,10 @@
     "draw_calls": 179,
     "draw_calls_min": 179,
     "driver": "vulkan",
-    "fps": 326.694,
-    "frame_ms_avg": 3.061,
-    "frame_ms_p95": 5.592,
-    "frame_ms_p99": 5.772,
+    "fps": 144.972,
+    "frame_ms_avg": 6.898,
+    "frame_ms_p95": 3.751,
+    "frame_ms_p99": 279.506,
     "frames": 60,
     "objects": 179,
     "os": "Windows",
