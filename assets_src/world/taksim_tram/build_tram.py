@@ -73,6 +73,13 @@ def body(p, d):
     for x in px:
         p.box(x - 0.07, x + 0.07, -HW - 0.02, HW + 0.02, ZW, ZT, CREAM)
     if d == 0:
+        for x in px[:-1]:           # varnished window frames inside each side bay: sill, head and two stiles
+            for sgn in (-1, 1):
+                y0, y1 = (sgn * (HW + 0.005) - 0.02, sgn * (HW + 0.005) + 0.02)
+                p.box(x + 0.07, x + 1.08, y0, y1, ZW, ZW + 0.05, WOOD)
+                p.box(x + 0.07, x + 1.08, y0, y1, ZT - 0.05, ZT, WOOD)
+                p.box(x + 0.07, x + 0.12, y0, y1, ZW, ZT, WOOD)
+                p.box(x + 1.03, x + 1.08, y0, y1, ZW, ZT, WOOD)
         for x in px[:-1]:           # top-light transoms over each bay
             p.box(x + 0.07, x + 1.08, -HW - 0.015, -HW + 0.02, ZT - 0.2, ZT - 0.16, CREAM)
             p.box(x + 0.07, x + 1.08, HW - 0.02, HW + 0.015, ZT - 0.2, ZT - 0.16, CREAM)
@@ -250,6 +257,14 @@ def main():
     for d in (0, 1):
         part = build(d)
         obj = sq.make_object("taksim_tram_lod%d" % d, part, mats, 0.6)
+        if d == 0:  # LOD0 only: chamfer the box edges so the car does not read blocky up close
+            bev = obj.modifiers.new("bevel", "BEVEL")
+            bev.width = 0.012
+            bev.segments = 1
+            bev.limit_method = "ANGLE"
+            bev.angle_limit = math.radians(40)
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier="bevel")
         per = {}
         for poly in obj.data.polygons:
             per[MATS[poly.material_index]] = per.get(MATS[poly.material_index], 0) + len(poly.vertices) - 2
