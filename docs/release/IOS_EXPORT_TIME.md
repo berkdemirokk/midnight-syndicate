@@ -83,7 +83,44 @@ Barcelona tracks) is left out of 1.0. That is a lead/owner content decision.
 Fallback if the cache proves unreliable: A alone, plus `timeout-minutes: 120` on the job. That is still free on public
 macOS runners.
 
-## Results (cold and warm ios-check runs)
+## Results (cold and warm ios-check runs, 2026-12-08)
 
-Not measured yet. Fill in from each run's job summary: cache key matched, import minutes, reimport lines, and the
-restore/save step times.
+Both runs built 7a548d68 on macos-latest, build only (no upload), and both are green. Times are read from the run
+logs: the "import" span runs from the first to the last `reimport` line. The job-summary count read 0 in both runs,
+because Godot colours its output; the count is fixed in build-ios.yml and now reads distinct file names.
+
+| | run 22 (before) | ios-check-9 (48031652066) | ios-check-10 (48041354027) |
+|---|---|---|---|
+| S3TC/BPTC import | on | off (A) | off (A) |
+| Import cache | none | miss (cold), then saved 843 MiB in 14 s | **miss**, then saved again |
+| Distinct files reimported | 1,763 | 1,763 | 1,763 |
+| Import pass | 44.8 min | 44.1 min | 35.0 min |
+| of which `.png` / `.jpg` | 32.1 / 10.8 min | 31.5 / 11.4 min | 22.6 / 11.5 min |
+| Export step (import + export + PCK) | about 44 min | 44.7 min | 35.6 min |
+| Whole job | | 49.7 min | 42.1 min |
+
+**A (S3TC/BPTC off) saves almost nothing.** 44.8 against 44.1 min on the same asset set. The cost is the mobile
+ETC2/ASTC compression, not the desktop formats. The 9-minute gap between ios-check-9 and ios-check-10 is runner speed
+(the same 1,763 files were reimported, `.png` alone moved by 9 min). A stays because it is free and correct for iOS.
+
+**B (cache) did not hit, because of GitHub's cache scope, not because of Godot.** A run can restore only caches
+saved on its own ref or on the default branch. ios-check-9 saved under `refs/tags/ios-check-9`, which ios-check-10
+(`refs/tags/ios-check-10`) cannot see (`gh cache list`: two 842 MB entries with the same key, one per tag). The
+editor and template caches hit in both runs because they were saved on `refs/heads/main` (2026-12-06).
+
+So whether Godot skips unchanged files on a warm cache is still unmeasured.
+
+### Fix (proposal, needs the lead)
+
+Save the import cache from `main` once, so every tag run can restore it:
+1. Merge the current build-ios.yml to `main`.
+2. Dispatch build-ios on `main` with upload off. It imports, exports, and saves the cache under `refs/heads/main`.
+3. The next `ios-check`/`ios-perf` tag restores it: an exact hit when the assets match, else the prefix
+   `restore-keys` match, and Godot reimports only the changed assets (source MD5 in `.godot/imported/*.md5`).
+4. Repeat step 2 after a large asset day. Cost: one macOS run, free while the repository is public.
+
+Cache size 843 MiB per entry against GitHub's 10 GB repository limit. The two tag-scoped entries are useless and can
+be deleted (the owner's or lead's call: deleting is theirs to approve).
+
+Until then, tag builds take about 40-50 min. `timeout-minutes: 120` covers that with room for about 1,000 more
+textures at today's rate.
