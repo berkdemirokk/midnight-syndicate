@@ -96,7 +96,7 @@ const TRACK_HOURS: Dictionary = {
 	# Dolapdere night (2026-12-08 lead merge): the hero pass grade (ambient 0.3, exposure 0.86) + the Yildirim anti-column wet settings (mirror 0.55, vertical streak off)
 	# Feel-first (2026-12-08, owner after the iPhone test: open streets, not dark canyons): ambient 0.3 -> 0.42, exposure 0.86 -> 0.92 so the
 	# facades read as buildings, not one black mass on the phone; the wet-road values stay as they were.
-	"istanbul_dolapdere": {"night": {"ambient_energy": 0.42, "exposure": 0.92, "grade_contrast": 1.16, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5},
+	"istanbul_dolapdere": {"night": {"ambient_energy": 0.55, "exposure": 0.92, "grade_contrast": 1.1, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5},
 		# Dolapdere day was overcast (owner bar 2026-12-07); after the iPhone test (2026-12-08) the owner wants it bright, warm and
 		# saturated: a warm afternoon sun high enough to reach the valley street, a clear blue sky with a warm horizon haze
 		"day": {"sun_energy": 3.5, "sun_elevation_deg": 44.0, "sun_color": Color(1.0, 0.88, 0.7), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
