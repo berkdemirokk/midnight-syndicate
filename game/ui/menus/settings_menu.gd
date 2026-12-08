@@ -7,6 +7,7 @@ extends Control
 signal closed
 
 const MAIN_MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
+const RACE_SCENE_PATH: String = "res://race/race_scene.tscn"
 const TOUCH_PX: float = 88.0  ## base px; MSTheme.px() gives 132 px (44 pt) on the phone layout
 const TITLE_PX: int = 44
 const SECTION_PX: int = 18
@@ -63,6 +64,7 @@ var _thermal: CheckButton
 var _version_lbl: Label
 var _support_btn: Button
 var _rate_btn: Button
+var _how_btn: Button  ## How to play: the guided first race again (no reward, no record)
 var _privacy_btn: Button
 var _shake: HSlider
 var _shake_val: Label
@@ -94,6 +96,7 @@ func _ready() -> void:
 		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(dim)
 	_build()
+	_how_btn.visible = not (get_tree().current_scene is RaceScene)  # from the pause menu it would throw the race away
 	_sync_from_settings()
 	Settings.changed.connect(_on_settings_changed)
 	_refresh_text()
@@ -221,6 +224,13 @@ func _build_controls(p: VBoxContainer) -> void:
 	_row(p, "settings.motion_fx", _motion_opt)
 	_camera_style_opt = _option(CAMERA_STYLE_KEYS)
 	_row(p, "settings.camera_style", _camera_style_opt)
+	_how_btn = Button.new()
+	_how_btn.name = "HowToPlay"
+	_how_btn.custom_minimum_size = Vector2(MSTheme.px(CONTROL_W), MSTheme.px(TOUCH_PX))
+	_how_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_how_btn.pressed.connect(_on_how_to_play)
+	p.add_child(_how_btn)
+	_texts[_how_btn] = "settings.how_to_play"
 
 
 func _build_audio(p: VBoxContainer) -> void:
@@ -512,6 +522,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_on_back()
+
+
+## The "How to play" race: the first career race with the coach, nothing recorded or paid (RaceConfig.tutorial).
+static func how_to_play_config() -> RaceConfig:
+	var c: RaceConfig = EventCatalog.config_for(OnboardingHints.EVENT_ID)
+	c.tutorial = true
+	return c
+
+
+func _on_how_to_play() -> void:
+	UiSounds.click()
+	get_tree().paused = false
+	Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE_PATH, {RaceScene.CONFIG_PARAM: how_to_play_config()}))
 
 
 func _on_back() -> void:
