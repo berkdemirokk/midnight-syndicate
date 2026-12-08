@@ -30,6 +30,8 @@ const VOLUME_LABEL_KEYS: Dictionary = {
 const PRESET_KEYS: Array[String] = ["settings.preset_low", "settings.preset_medium", "settings.preset_high"]
 const PRESET_DESC_KEYS: Array[String] = ["settings.preset_desc_low", "settings.preset_desc_medium", "settings.preset_desc_high"]
 const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_tilt", "settings.steer_assist"]
+const CAMERA_STYLE_KEYS: Array[String] = ["settings.camera_steady", "settings.camera_dynamic"]  ## = Settings.CAMERA_STYLES
+const BLOOM_KEYS: Array[String] = ["settings.bloom_normal", "settings.bloom_soft"]  ## = Settings.BLOOM_LEVELS
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
 const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en", "settings.lang_es", "settings.lang_ca"]
 const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", "settings.diff_hard"]  ## = Settings.DIFFICULTY_IDS
@@ -65,6 +67,8 @@ var _privacy_btn: Button
 var _shake: HSlider
 var _shake_val: Label
 var _motion_opt: OptionButton
+var _camera_style_opt: OptionButton
+var _bloom_opt: OptionButton
 var _lang_opt: OptionButton
 var _volume_sliders: Dictionary = {}  ## bus key -> HSlider
 var _volume_vals: Dictionary = {}  ## bus key -> Label
@@ -177,6 +181,8 @@ func _build() -> void:
 	_thermal.toggled.connect(_on_thermal)
 	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
+	_camera_style_opt.item_selected.connect(_on_camera_style)
+	_bloom_opt.item_selected.connect(_on_bloom)
 	_lang_opt.item_selected.connect(_on_language)
 
 
@@ -193,6 +199,8 @@ func _build_graphics(p: VBoxContainer) -> void:
 	for fps: int in Settings.FPS_CAPS:
 		_fps_opt.add_item("%d FPS" % fps)
 	_row(p, "settings.fps_cap", _fps_opt)
+	_bloom_opt = _option(BLOOM_KEYS)
+	_row(p, "settings.bloom", _bloom_opt)
 	if Settings.perf_card_allowed():  # device-test and debug builds only; the store build has no row
 		_perf_card = _toggle(p, "settings.show_perf")
 
@@ -211,6 +219,8 @@ func _build_controls(p: VBoxContainer) -> void:
 	_row(p, "settings.camera_shake", _slider_box(_shake, _shake_val))
 	_motion_opt = _option(MOTION_KEYS)
 	_row(p, "settings.motion_fx", _motion_opt)
+	_camera_style_opt = _option(CAMERA_STYLE_KEYS)
+	_row(p, "settings.camera_style", _camera_style_opt)
 
 
 func _build_audio(p: VBoxContainer) -> void:
@@ -400,6 +410,8 @@ func _sync_from_settings() -> void:
 	_shake.set_value_no_signal(Settings.camera_shake)
 	_shake_val.text = _percent(Settings.camera_shake)
 	_motion_opt.select(maxi(Settings.REDUCED_MOTION_LEVELS.find(Settings.reduced_motion), 0))
+	_camera_style_opt.select(maxi(Settings.CAMERA_STYLES.find(Settings.camera_style), 0))
+	_bloom_opt.select(maxi(Settings.BLOOM_LEVELS.find(Settings.bloom), 0))
 	_lang_opt.select(maxi(Settings.LANGUAGES.find(Settings.language), 0))
 	_syncing = false
 
@@ -474,6 +486,16 @@ func _on_shake(value: float) -> void:
 	_shake_val.text = _percent(value)
 	if not _syncing:
 		Settings.set_camera_shake(value)
+
+
+func _on_camera_style(index: int) -> void:
+	if not _syncing:
+		Settings.set_camera_style(Settings.CAMERA_STYLES[index])
+
+
+func _on_bloom(index: int) -> void:
+	if not _syncing:
+		Settings.set_bloom(Settings.BLOOM_LEVELS[index])
 
 
 func _on_motion(index: int) -> void:

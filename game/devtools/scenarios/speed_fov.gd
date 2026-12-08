@@ -5,7 +5,7 @@ extends "res://devtools/capture_scenario.gd"
 ##   bogaz_<preset>_fov_off  the chase camera stopped and its lens set back to the rest FOV (fov_rest): no speed FOV
 ## Everything else (camera position, look point, car, rivals) is the same pixel for pixel, so the pair isolates the lens.
 ## Optional: --tod=day|sunset|night (default night), --min-kmh=<n> (default 200), --nitro (wait for a nitro burn too;
-## shots get _nitro).
+## shots get _nitro), --camera-style=steady|dynamic and --bloom=normal|soft (shots get _<style>_<bloom> when given).
 
 const SCENE: String = "res://race/race_scene.tscn"
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
@@ -20,12 +20,19 @@ const SETTLE_FRAMES: int = 5
 func run() -> void:
 	var tod: String = "night"
 	var min_kmh: float = MIN_KMH
+	var tag: String = ""  ## camera style / bloom suffix of the shot names
 	var want_nitro: bool = "--nitro" in OS.get_cmdline_user_args()
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--tod="):
 			tod = a.trim_prefix("--tod=")
 		elif a.begins_with("--min-kmh="):
 			min_kmh = float(a.trim_prefix("--min-kmh="))
+		elif a.begins_with("--camera-style="):
+			Settings.camera_style = a.trim_prefix("--camera-style=")
+			tag += "_" + Settings.camera_style
+		elif a.begins_with("--bloom="):
+			Settings.bloom = a.trim_prefix("--bloom=")
+			tag += "_bloom_" + Settings.bloom
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
@@ -56,7 +63,7 @@ func run() -> void:
 	Engine.time_scale = 0.0
 	await cap.wait_frames(SETTLE_FRAMES)
 	var c: ChaseCamera = scene.camera
-	var pre: String = "bogaz_%s_%s%s" % [tod, Settings.get_preset_id(), "_nitro" if want_nitro else ""]
+	var pre: String = "bogaz_%s_%s%s%s" % [tod, Settings.get_preset_id(), "_nitro" if want_nitro else "", tag]
 	var on_deg: float = c.fov
 	print("speed_fov: %.1f km/h, race time %.2f s, nitro %s, place %d, fov_on %.2f deg" % [
 		scene.player.speed_kmh, scene.race.race_time, str(scene.player.nitro_active), scene.race.get_position(scene.player), on_deg])

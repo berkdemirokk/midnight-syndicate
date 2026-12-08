@@ -77,6 +77,8 @@ const LANDING_DIP_S: float = 0.3
 @export var nitro_kick_back_m: float = 0.85  ## camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
 @export var nitro_hold_back_m: float = 0.6  ## camera held back this far while nitro burns (under the 0.85 m ignition push)
+@export var steady_kick_mul: float = 0.35  ## Steady camera style: nitro FOV kick, ignition punch and launch spike at this share; no held nitro push-back
+@export var steady_speed_fov_mul: float = 0.6  ## Steady camera style: share of the rest-to-top speed FOV gain
 @export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time
 @export_group("Lens")
 @export var fov_rest: float = 62.0
@@ -312,7 +314,7 @@ func snap() -> void:
 	_off_vel = Vector3.ZERO
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
-	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
+	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _kick_gain()
 	fov = _screen_fov(_fov_now)
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
@@ -374,7 +376,7 @@ func add_trauma(amount: float) -> void:
 ## FOV for the current speed, before the nitro kick. The response curve stays 0 at rest and
 ## exactly fov_top at top speed; above 1 the exponent makes the lens open slowly and surge at the end.
 func compute_base_fov() -> float:
-	return lerpf(fov_rest, fov_top, pow(_speed_t(), fov_curve))
+	return lerpf(fov_rest, fov_rest + (fov_top - fov_rest) * _speed_fov_gain(), pow(_speed_t(), fov_curve))
 
 
 ## Vertical FOV cap: horizontal FOV may grow at most max_hfov_gain_deg past the rest lens.
@@ -466,7 +468,7 @@ func _side_limit(origin: Vector3, side: Vector3) -> float:
 func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
 	var ignition_m: float = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t))
-	kick_back_m = (maxf(ignition_m, nitro_hold_back_m * nitro_kick) + launch_kick_back_m * launch_envelope()) * _motion_gain()
+	kick_back_m = (maxf(ignition_m, nitro_hold_back_m * nitro_kick * (0.0 if _steady() else 1.0)) + launch_kick_back_m * launch_envelope()) * _motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
@@ -643,11 +645,11 @@ func _update_lens(delta: float) -> void:
 	# Fast attack, slower release: 3 time constants (95 %) in nitro_release_s.
 	var rate: float = nitro_kick_rate if nitro_goal > nitro_kick else 3.0 / maxf(nitro_release_s, MIN_DIV)
 	nitro_kick = lerpf(nitro_kick, nitro_goal, 1.0 - exp(-rate * delta))
-	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
+	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _kick_gain()
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
 	impact_punch *= exp(-delta / nitro_punch_time)
-	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
+	fov = _screen_fov(_fov_now + nitro_punch_deg * _kick_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _kick_gain())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.
@@ -695,6 +697,19 @@ static func motion_gain(level: String) -> float:
 	if level == "off":
 		return 0.0
 	return 0.5 if level == "low" else 1.0
+
+
+## Lens kicks (nitro FOV, ignition punch, launch spike): the reduced-motion gain, smaller again on the Steady style.
+func _kick_gain() -> float:
+	return _motion_gain() * (steady_kick_mul if _steady() else 1.0)
+
+
+func _speed_fov_gain() -> float:
+	return steady_speed_fov_mul if _steady() else 1.0
+
+
+func _steady() -> bool:
+	return _settings != null and str(_settings.get("camera_style")) == "steady"
 
 
 func _motion_gain() -> float:
