@@ -36,7 +36,7 @@ const STONE: Color = Color(0.8, 0.77, 0.7)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
 ## mosque, as in the concept. A dark ribbon on the hill with its street lamps, a few cars' lights on it, houses kept off
 ## it. (u, d) control points of a Catmull-Rom path; the first one sits on the axis where the canyon frames it.
-const HILL_STREET: Array[Vector2] = [Vector2(-6.0, 370.0), Vector2(4.0, 420.0), Vector2(30.0, 462.0), Vector2(70.0, 498.0), Vector2(98.0, 538.0), Vector2(92.0, 578.0)]  ## bends right and climbs past the mosque
+const HILL_STREET: Array[Vector2] = [Vector2(-6.0, 370.0), Vector2(-22.0, 418.0), Vector2(-52.0, 450.0), Vector2(-40.0, 478.0), Vector2(-6.0, 502.0), Vector2(22.0, 530.0), Vector2(30.0, 562.0)]  ## a switchback: left, hairpin, then climbing right under the mosque, all inside the canyon window (u -90..10 around the centre u -40); at u 30-98 the right facades hid it
 const HILL_STREET_W: float = 8.0
 const HILL_STREET_STEP: float = 7.0
 const HILL_LAMP_EVERY: float = 9.0  ## dense, so the lamp line draws the bend from the race camera
@@ -88,6 +88,7 @@ func _physics_process(_delta: float) -> void:
 	mat.shader = load(SHADER) as Shader
 	mat.set_shader_parameter("glow", float(look["glow"]))
 	mat.set_shader_parameter("flood", float(look["flood"]))
+	mat.set_shader_parameter("flood_height_m", 62.0 * MOSQUE_SCALE)  # the gradient spans the mosque to the minaret tips
 	mat.set_shader_parameter("haze_colour", look["haze"])
 	mat.set_shader_parameter("flood_base_y", _w(MOSQUE_AT.x, MOSQUE_AT.y, _h(MOSQUE_AT.x, MOSQUE_AT.y)).y)
 	var mi := MeshInstance3D.new()
@@ -232,6 +233,13 @@ func _hill_street(st: SurfaceTool, lamps_on: bool, light: float) -> void:
 			_glow(st, _ws(lane + nb * e) + Vector3.UP * 0.8, 0.9, col, light * 1.3)
 
 
+## One self-lit window slit: a quad centred at c, facing n.
+func _slit(st: SurfaceTool, c: Vector3, n: Vector3, w: float, h: float, col: Color) -> void:
+	var x: Vector3 = Vector3.UP.cross(n).normalized() * w * 0.5
+	var y: Vector3 = Vector3.UP * h * 0.5
+	YdMesh.quad(st, c - x - y, c + x - y, c + x + y, c - x + y, n, col, 1.4, 0.0)
+
+
 ## World point of (u, d) on the hill surface plus lift.
 func _ws(p: Vector2) -> Vector3:
 	return _w(p.x, p.y, _h(p.x, p.y) + 0.4)
@@ -253,22 +261,33 @@ func _mosque(st: SurfaceTool) -> void:
 	var floor_y: Vector3 = base + Vector3.UP * 6.0 * k
 	YdMesh.box(st, floor_y, ax, az, 34.0 * k, 30.0 * k, 14.0 * k, STONE, 0.0, 1.0)
 	YdMesh.cyl(st, floor_y + Vector3.UP * 14.0 * k, 12.0 * k, 5.0 * k, 16, STONE, 0.0, 1.0)  # drum
-	YdMesh.dome(st, floor_y + Vector3.UP * 19.0 * k, 12.5 * k, 6, 16, STONE.darkened(0.08), 0.0, 1.0)
+	YdMesh.dome(st, floor_y + Vector3.UP * 19.0 * k, 12.5 * k, 6, 16, STONE.darkened(0.32), 0.0, 0.55)  # lead domes: darker and less floodlit than the walls
 	YdMesh.cone(st, floor_y + Vector3.UP * 31.5 * k, 0.7 * k, 5.0 * k, 6, Color(0.75, 0.62, 0.32), 0.0, 1.0)  # finial
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var cc: Vector3 = floor_y + ax * sx * 13.0 * k + az * sz * 11.0 * k + Vector3.UP * 14.0 * k
 			YdMesh.cyl(st, cc, 3.6 * k, 1.6 * k, 10, STONE, 0.0, 1.0)
-			YdMesh.dome(st, cc + Vector3.UP * 1.6 * k, 3.8 * k, 3, 10, STONE.darkened(0.08), 0.0, 1.0)
+			YdMesh.dome(st, cc + Vector3.UP * 1.6 * k, 3.8 * k, 3, 10, STONE.darkened(0.32), 0.0, 0.55)
+	# lit window slits: a row on the prayer hall front above the portico, a ring round the drum (self-lit, warm)
+	var lit := Color(1.0, 0.76, 0.44)
+	for i: int in 7:
+		var c: Vector3 = floor_y - az * (15.0 * k + 0.15) + ax * (float(i) - 3.0) * 4.0 * k + Vector3.UP * 11.0 * k
+		_slit(st, c, -az, 1.1 * k, 2.6 * k, lit)
+	for i: int in 16:
+		var ang: float = TAU * float(i) / 16.0
+		var n: Vector3 = (ax * cos(ang) + az * sin(ang)).normalized()
+		if n.dot(-az) < -0.2:
+			continue  # the back of the drum does not show
+		_slit(st, floor_y + Vector3.UP * 16.5 * k + n * (12.0 * k + 0.15), n, 1.0 * k, 2.2 * k, lit)
 	# portico toward the street, under the half dome line
 	YdMesh.box(st, floor_y - az * 19.0 * k, ax, az, 26.0 * k, 8.0 * k, 9.0 * k, STONE, 0.0, 1.0)
 	for sx: float in [-1.0, 1.0]:  # two minarets at the front corners
 		var m: Vector3 = floor_y + ax * sx * 22.0 * k - az * 20.0 * k
 		YdMesh.cyl(st, m, 2.0 * k, 4.0 * k, 10, STONE, 0.0, 1.0)
 		YdMesh.cyl(st, m + Vector3.UP * 4.0 * k, 1.5 * k, 44.0 * k, 10, STONE, 0.0, 1.0)
-		YdMesh.cyl(st, m + Vector3.UP * 46.0 * k, 2.4 * k, 1.2 * k, 12, Color(1.0, 0.8, 0.5), 1.0, 0.0)  # lit serefe balcony
+		YdMesh.cyl(st, m + Vector3.UP * 46.0 * k, 2.4 * k, 1.2 * k, 12, Color(1.0, 0.82, 0.52), 1.6, 0.0)  # lit serefe balcony
 		YdMesh.cyl(st, m + Vector3.UP * 47.2 * k, 1.3 * k, 12.0 * k, 10, STONE, 0.0, 1.0)
-		YdMesh.cyl(st, m + Vector3.UP * 56.0 * k, 1.9 * k, 0.9 * k, 12, Color(1.0, 0.8, 0.5), 1.0, 0.0)  # upper balcony
+		YdMesh.cyl(st, m + Vector3.UP * 56.0 * k, 1.9 * k, 0.9 * k, 12, Color(1.0, 0.82, 0.52), 1.6, 0.0)  # upper balcony
 		YdMesh.cone(st, m + Vector3.UP * 59.2 * k, 1.6 * k, 11.0 * k, 10, Color(0.38, 0.4, 0.44), 0.0, 0.6)
 		minarets += 1
 

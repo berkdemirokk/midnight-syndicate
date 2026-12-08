@@ -34,7 +34,7 @@ void vertex() {
 
 void fragment() {
 	float r = clamp(length(local_pos.xz) / radius_m, 0.0, 1.0);
-	float a = pow(1.0 - r, 2.0);
+	float a = pow(1.0 - r, 1.6);  // a fuller core than glow_pool's square: the pool edge reads against the dark stone
 	vec3 col;
 	float joint;
 	float granite;
