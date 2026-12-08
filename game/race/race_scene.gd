@@ -128,6 +128,7 @@ var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, 
 var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
+var _thermal: ThermalGuard = null  ## thermal step-down monitor (core/thermal_guard.gd)
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
 var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned); not hidden, read by tests and the career bot
@@ -138,6 +139,9 @@ func _ready() -> void:
 	Settings.attach_viewport(get_viewport())
 	_apply_mesh_lod()
 	Settings.changed.connect(_on_settings_changed)
+	_thermal = ThermalGuard.new()
+	_thermal.name = "ThermalGuard"
+	add_child(_thermal)
 	_build_chrome()
 	_build_race()
 
@@ -312,6 +316,9 @@ func _build_chrome() -> void:
 	pause_menu.restart_requested.connect(retry)
 	pause_menu.reset_requested.connect(reset_player)
 	pause_menu.set_keeps_running(config_used.net_hold_grid)
+	pause_menu.visibility_changed.connect(func() -> void:
+		if pause_menu.visible:
+			ThermalGuard.safe_point(self))  # pause is a safe point for a pending thermal step
 	results_screen = (load(RESULTS_SCENE) as PackedScene).instantiate() as ResultsScreen
 	_overlay.add_child(results_screen)
 	results_screen.visible = false
@@ -329,6 +336,7 @@ func _build_chrome() -> void:
 
 
 func _build_race() -> void:
+	ThermalGuard.safe_point(self)  # the next race load is a safe point: the world below is built on the stepped tier
 	_grid_t = 0.0
 	_last_s = -1.0
 	_ambient = []
@@ -436,6 +444,7 @@ func _build_race() -> void:
 	race.countdown_tick.connect(_on_countdown_tick)
 	race.race_finished.connect(_on_race_finished)
 	race.wrong_way_changed.connect(_on_wrong_way)
+	_thermal.watch(race)
 	hud.bind(player, race, track)
 	if dev_track_used:
 		_ensure_watermark()
@@ -1107,6 +1116,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	results_screen.show_results(results, rewards)
 	results_screen.visible = true
 	_set_results_up(true)
+	ThermalGuard.safe_point(self)  # results screen: safe point for a pending thermal step
 
 
 ## Results up: no mirror pass and no race HUD behind the panel. The replay and a retry bring both back.

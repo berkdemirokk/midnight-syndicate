@@ -246,6 +246,8 @@ func _summary(p50: float, p95: float, p99: float) -> Dictionary:
 		"vram_peak_mb": _vram_peak_mb,
 		"mem_warnings": _mem_warnings,
 		"preset": Settings.get_preset_id(),
+		"thermal_step": ThermalGuard.step,  ## thermal step-downs applied this session (0 = none)
+		"thermal_pending": ThermalGuard.pending,
 		"gpu_ms": _gpu_ms,
 		"mirror": _mirror_line,
 		"lightmaps": _lightmaps,
@@ -360,8 +362,8 @@ static func card_text(s: Dictionary) -> String:
 			OS.get_name(), OS.get_version(), s.minutes],
 		"%.1f ms mean  %.1f p50  %.1f p95  %.1f p99  >20ms %.1f%%  max after GO %.0f ms" % [
 			s.mean_ms, s.p50_ms, s.p95_ms, s.p99_ms, 100.0 * float(s.slow_share), s.max_after_go_ms],
-		"last min %.1f fps  first min %.1f fps  min20 %.1f fps  thermal n/a (%s)" % [
-			s.last_minute_fps, s.first_minute_fps, s.minute20_fps, drift],
+		"last min %.1f fps  first min %.1f fps  min20 %.1f fps  thermal n/a (%s)  step %d%s" % [
+			s.last_minute_fps, s.first_minute_fps, s.minute20_fps, drift, s.thermal_step, "+" if s.thermal_pending else ""],
 		"mem %.0f MB (peak %.0f)  vram %.0f MB (peak %.0f)  mem warnings %d" % [
 			s.mem_mb, s.mem_peak_mb, s.vram_mb, s.vram_peak_mb, s.mem_warnings],
 		"%d draws (min %d, peak %d)  %dk prims  %s" % [s.draws, s.draw_min, s.draw_peak, int(s.prims) / 1000, verdict(s)],
@@ -376,9 +378,9 @@ func finish() -> void:
 		return
 	_refresh()
 	var s: Dictionary = stats()
-	print("PERF session preset=%s frames=%d mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f slow_share=%.4f max_after_go_ms=%.1f minute_fps=%s mem_peak_mb=%.0f vram_peak_mb=%.0f mem_warnings=%d draws_min=%d draws_peak=%d prims=%d minutes=%.2f verdict=%s" % [
+	print("PERF session preset=%s frames=%d mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f slow_share=%.4f max_after_go_ms=%.1f minute_fps=%s mem_peak_mb=%.0f vram_peak_mb=%.0f mem_warnings=%d thermal_step=%d draws_min=%d draws_peak=%d prims=%d minutes=%.2f verdict=%s" % [
 		s.preset, s.frames, s.mean_ms, s.p50_ms, s.p95_ms, s.p99_ms, s.slow_share, s.max_after_go_ms, str(Array(s.minute_fps)),
-		s.mem_peak_mb, s.vram_peak_mb, s.mem_warnings, s.draw_min, s.draw_peak, _prims, s.minutes, verdict(s)])
+		s.mem_peak_mb, s.vram_peak_mb, s.mem_warnings, s.thermal_step, s.draw_min, s.draw_peak, _prims, s.minutes, verdict(s)])
 	_active = false
 	_label.text = "LAST RACE\n" + card_text(s)
 	_label.visible = Settings.perf_card

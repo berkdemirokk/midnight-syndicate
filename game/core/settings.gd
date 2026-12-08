@@ -54,6 +54,10 @@ var language: String = "en"
 ## Frame-time card (ui/hud/perf_card.gd). Off by default everywhere; the Graphics tab switch (SHOW PERFORMANCE) turns
 ## it on, and that switch exists only in device-test builds (export feature "testflight", ios-perf-N) and debug builds.
 var perf_card: bool = false
+## Thermal step-down (ThermalGuard): on by default. While a step holds, _thermal_hold keeps the player's own preset, fps
+## cap and dynamic-resolution choice; the file always gets those, never the session's stepped-down state.
+var thermal_guard: bool = true
+var _thermal_hold: Dictionary = {}
 
 var _presets: Dictionary = {}
 var _preset_id: String = "medium"
@@ -185,6 +189,7 @@ func get_fps_cap() -> int:
 func set_fps_cap(fps: int) -> bool:
 	if not FPS_CAPS.has(fps):
 		return false
+	_drop_thermal_hold()  # the player's own pick replaces a thermal step
 	fps_cap = fps
 	Engine.max_fps = fps
 	_changed(SECTION_GRAPHICS)
@@ -195,6 +200,7 @@ func set_preset(id: String) -> bool:
 	if not _presets.has(id):
 		push_warning("Settings: unknown preset '%s'" % id)
 		return false
+	_drop_thermal_hold()
 	_select_preset(id)
 	_apply_renderer()
 	if is_instance_valid(_viewport):
@@ -205,6 +211,7 @@ func set_preset(id: String) -> bool:
 
 ## Ignored (stays off) unless the preset's scaling is confirmed on device.
 func set_dynamic_resolution(on: bool) -> void:
+	_drop_thermal_hold()
 	var p: GraphicsPreset = get_preset()
 	_dynamic_resolution = on and p.scaling_confirmed_on_device
 	_since_step = 0.0
@@ -292,6 +299,62 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 	if is_instance_valid(_viewport):
 		_viewport.scaling_3d_scale = _viewport_scale(_showroom)
 	return _scale
+
+
+## The tier and cap the player chose: the stored ones, also while a thermal step holds.
+func chosen_preset_id() -> String:
+	return str(_thermal_hold.get("preset", _preset_id))
+
+
+func chosen_fps_cap() -> int:
+	return int(_thermal_hold.get("fps", fps_cap))
+
+
+func thermal_active() -> bool:
+	return not _thermal_hold.is_empty()
+
+
+## True when dynamic resolution cannot give more (off, or at the preset's floor): the thermal step may come next.
+func dynamic_at_floor() -> bool:
+	return not _dynamic_resolution or _scale <= get_preset().min_scaling_3d_scale + TIME_EPS
+
+
+## A thermal step (ThermalGuard.safe_point): switches tier and cap for this session without saving them.
+func apply_thermal(id: String, cap: int) -> void:
+	if not _presets.has(id) or not FPS_CAPS.has(cap):
+		return
+	if _thermal_hold.is_empty():
+		_thermal_hold = {"preset": _preset_id, "fps": fps_cap, "dyn": _dynamic_resolution}
+	_select_preset(id)
+	_apply_renderer()
+	if is_instance_valid(_viewport):
+		apply_to_viewport(_viewport)
+	fps_cap = cap
+	Engine.max_fps = cap
+	changed.emit(SECTION_GRAPHICS)  # no save: session only
+
+
+## Ends a thermal hold: back to the player's own tier, cap and dynamic resolution.
+func _drop_thermal_hold() -> void:
+	ThermalGuard.reset_session()
+	if _thermal_hold.is_empty():
+		return
+	var h: Dictionary = _thermal_hold
+	_thermal_hold = {}
+	_select_preset(str(h["preset"]))
+	_dynamic_resolution = bool(h["dyn"])
+	_apply_renderer()
+	if is_instance_valid(_viewport):
+		apply_to_viewport(_viewport)
+	fps_cap = int(h["fps"])
+	Engine.max_fps = fps_cap
+
+
+func set_thermal_guard(on: bool) -> void:
+	thermal_guard = on
+	if not on:
+		_drop_thermal_hold()
+	_changed(SECTION_GRAPHICS)
 
 
 func _select_preset(id: String) -> void:
@@ -428,9 +491,10 @@ func _changed(section: String) -> void:
 func save_settings() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION_GRAPHICS, "rev", GRAPHICS_REV)
-	cfg.set_value(SECTION_GRAPHICS, "preset", _preset_id)
-	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution)
-	cfg.set_value(SECTION_GRAPHICS, "fps_cap", fps_cap)
+	cfg.set_value(SECTION_GRAPHICS, "preset", chosen_preset_id())
+	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", bool(_thermal_hold.get("dyn", _dynamic_resolution)))
+	cfg.set_value(SECTION_GRAPHICS, "fps_cap", chosen_fps_cap())
+	cfg.set_value(SECTION_GRAPHICS, "thermal_guard", thermal_guard)
 	for key: String in AUDIO_BUSES:
 		cfg.set_value(SECTION_AUDIO, key, _volumes[key])
 	cfg.set_value(SECTION_CONTROLS, "steering_mode", steering_mode)
@@ -474,6 +538,7 @@ func load_settings() -> bool:
 	reduced_motion = _read_string(cfg, SECTION_CONTROLS, "reduced_motion", reduced_motion, REDUCED_MOTION_LEVELS)
 	language = _read_string(cfg, SECTION_GENERAL, "language", language, LANGUAGES)
 	perf_card = _read_bool(cfg, SECTION_GENERAL, "perf_card", perf_card)
+	thermal_guard = _read_bool(cfg, SECTION_GRAPHICS, "thermal_guard", thermal_guard)
 	_loading = false
 	for section: String in [SECTION_GRAPHICS, SECTION_AUDIO, SECTION_CONTROLS, SECTION_GENERAL]:
 		changed.emit(section)

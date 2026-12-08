@@ -79,6 +79,8 @@ const DICT: Dictionary = {
 	"settings.title": {"tr": "AYARLAR", "en": "SETTINGS", "es": "AJUSTES", "ca": "AJUSTOS"},
 	"settings.graphics": {"tr": "GRAFİK", "en": "GRAPHICS", "es": "GRÁFICOS", "ca": "GRÀFICS"},
 	"settings.preset": {"tr": "GRAFİK MODU", "en": "GRAPHICS MODE", "es": "MODO GRÁFICO", "ca": "MODE GRÀFIC"},
+	"settings.thermal_guard": {"tr": "ISININCA GRAFİĞİ DÜŞÜR", "en": "LOWER GRAPHICS WHEN HOT", "es": "BAJAR GRÁFICOS AL CALENTARSE", "ca": "BAIXAR GRÀFICS EN ESCALFAR-SE"},
+	"thermal.notice": {"tr": "Cihaz ısındı: grafik %s moduna indi.", "en": "Device is hot: graphics lowered to %s.", "es": "El dispositivo se ha calentado: gráficos bajados a %s.", "ca": "El dispositiu s'ha escalfat: gràfics baixats a %s."},
 	"settings.preset_low": {"tr": "PERFORMANS", "en": "PERFORMANCE", "es": "RENDIMIENTO", "ca": "RENDIMENT"},
 	"settings.preset_medium": {"tr": "DENGELİ", "en": "BALANCED", "es": "EQUILIBRADO", "ca": "EQUILIBRAT"},
 	"settings.preset_high": {"tr": "KALİTE", "en": "QUALITY", "es": "CALIDAD", "ca": "QUALITAT"},
