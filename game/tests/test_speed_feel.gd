@@ -62,3 +62,41 @@ func test_nitro_camera_holds_then_releases_over_0_6_s() -> void:
 	check(cam.kick_back_m < 0.04, "the held push-back is released with it")
 	await cleanup(_nodes)
 	_nodes.clear()
+
+
+func test_steady_camera_style_and_reduced_motion() -> void:
+	_nodes.append(add(FlatWorld.make_ground()))
+	var car := ArcadeCar.new()
+	car.position = Vector3(0.0, 0.8, 0.0)
+	_nodes.append(add(car))
+	var cam := ChaseCamera.new()
+	cam.target = car
+	_nodes.append(add(cam))
+	await frames(5)
+	var old_style: String = Settings.camera_style
+	var old_motion: String = Settings.reduced_motion
+	Settings.reduced_motion = "high"
+	Settings.camera_style = "dynamic"
+	var dyn_kick: float = cam._kick_gain()
+	var dyn_gain: float = cam._speed_fov_gain()
+	Settings.camera_style = "steady"
+	metric("steady_kick_gain", cam._kick_gain())
+	check(dyn_kick == 1.0 and is_equal_approx(cam._kick_gain(), cam.steady_kick_mul), "steady: nitro/launch lens kicks at steady_kick_mul")
+	check(dyn_gain == 1.0 and is_equal_approx(cam._speed_fov_gain(), cam.steady_speed_fov_mul), "steady: smaller speed FOV gain")
+	cam.set_process(false)
+	cam.set_physics_process(false)
+	cam.nitro_kick = 1.0
+	cam._kick_clock = 10.0
+	cam._update_feel(0.0)
+	check(cam.kick_back_m < 0.001, "steady: no held nitro push-back")
+	Settings.reduced_motion = "off"
+	check(cam._kick_gain() == 0.0, "reduced motion off: no lens kick")
+	var pf := PostFx.new()
+	add(pf)
+	pf.set_speed(260.0, true)
+	check(pf._vig_target == 0.0, "reduced motion off: no speed vignette")
+	pf.queue_free()
+	Settings.camera_style = old_style
+	Settings.reduced_motion = old_motion
+	await cleanup(_nodes)
+	_nodes.clear()

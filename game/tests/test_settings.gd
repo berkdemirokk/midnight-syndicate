@@ -118,6 +118,9 @@ func test_save_load_round_trip() -> void:
 	s.set_haptics(false)
 	s.set_auto_accelerate(false)
 	s.set_language("tr")
+	check(s.set_camera_style("steady"), "steady camera style accepted")
+	check(s.set_bloom("soft"), "soft bloom accepted")
+	check(not s.set_bloom("max"), "unknown bloom level rejected")
 	check(s.save_settings(), "save_settings writes the file")
 	_close(s)
 
@@ -131,6 +134,8 @@ func test_save_load_round_trip() -> void:
 	check(again.haptics == false, "haptics survive reload")
 	check(again.auto_accelerate == false, "auto accelerate survives reload")
 	check(again.language == "tr", "language survives reload")
+	check(again.camera_style == "steady", "camera style survives reload")
+	check(again.bloom == "soft" and is_equal_approx(again.bloom_mult(), 0.6), "soft bloom survives reload (60 % glow)")
 	check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")) - linear_to_db(0.25)) < 0.01, "music bus dB matches 0.25")
 	check(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Master")) <= -79.0, "zero master volume mutes the bus")
 	_close(again)
