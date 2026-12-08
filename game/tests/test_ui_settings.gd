@@ -261,7 +261,7 @@ func test_short_tab_card_hugs_its_content() -> void:
 	menu.show_tab(3)  # LANGUAGE
 	await frames(3)
 	var scroll: ScrollContainer = menu.get("_scroll")
-	var card: Control = scroll.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)[0] as Control
+	var card: Control = scroll.get_children().filter(func(c: Node) -> bool: return c is Container)[0] as Control
 	var tall: float = card.get_combined_minimum_size().y
 	check(card.size.y <= tall + 1.0, "language card %.0f px tall, content needs %.0f px" % [card.size.y, tall])
 	check(card.size.y < scroll.size.y * 0.6, "language card fills %.0f of %.0f px" % [card.size.y, scroll.size.y])

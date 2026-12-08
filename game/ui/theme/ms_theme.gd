@@ -298,6 +298,68 @@ static func check_texture(px: int, filled: bool) -> ImageTexture:
 	return tex
 
 
+## BACK (UI_SYSTEM): a ghost button with a left chevron, at least 44 pt tall on a phone. Every screen uses this one,
+## placed top-left at the safe inset (place_back) or as the first child of a top bar.
+static func back_button(handler: Callable, text: String = "") -> Button:
+	var b := Button.new()
+	b.name = "Back"
+	b.theme_type_variation = &"GhostButton"
+	b.text = text if not text.is_empty() else I18n.t("common.back")
+	b.icon = GarageHud._line_icon_texture("back", px(22))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(px(150), button_h())
+	b.add_theme_font_override("font", font("bold"))
+	b.add_theme_font_size_override("font_size", font_px(px(TYPE_LABEL + 2)))
+	b.pressed.connect(func() -> void: UiSounds.back())
+	b.pressed.connect(handler)
+	press_feedback(b)
+	return b
+
+
+## Pins `b` to the top-left of a full-rect parent, SP_2XL in from the safe inset (the same spot on every screen).
+static func place_back(b: Control) -> void:
+	var ins: Vector4 = safe_insets()
+	b.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	b.position = Vector2(ins.x + px(SP_2XL) * 0.5, ins.y + px(SP_L))
+
+
+## Screen header (UI_SYSTEM): BACK top-left at the safe inset, then the screen title in `slant` at TYPE_DISPLAY on the
+## same baseline, and an optional right-hand slot (wallet, level). Added to a full-rect `parent`; returns
+## {"bar": HBoxContainer, "back": Button, "title": Label, "right": HBoxContainer}. Content starts at header_bottom().
+static func screen_header(parent: Control, title: String, back_handler: Callable) -> Dictionary:
+	var ins: Vector4 = safe_insets()
+	var bar := HBoxContainer.new()
+	bar.name = "Header"
+	bar.add_theme_constant_override("separation", px(SP_L))
+	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_left = ins.x + px(SP_XL)
+	bar.offset_right = -(ins.z + px(SP_2XL))
+	bar.offset_top = ins.y + px(SP_M)
+	bar.offset_bottom = bar.offset_top + button_h()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bar)
+	var back: Button = back_button(back_handler)
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(back)
+	var t: Label = make_label(title, "slant", px(TYPE_DISPLAY), TEXT)
+	t.name = "Title"
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.clip_text = true
+	bar.add_child(t)
+	var right := HBoxContainer.new()
+	right.name = "Right"
+	right.add_theme_constant_override("separation", px(SP_M))
+	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(right)
+	return {"bar": bar, "back": back, "title": t, "right": right}
+
+
+## Canvas y where content starts under screen_header() (header plus SP_L).
+static func header_bottom() -> float:
+	return safe_insets().y + px(SP_M) + button_h() + px(SP_L)
+
+
 ## Safe-area insets in window pixels as (left, top, right, bottom). Zero when the platform reports none.
 static func safe_insets() -> Vector4:
 	if safe_override != Vector4.ZERO:

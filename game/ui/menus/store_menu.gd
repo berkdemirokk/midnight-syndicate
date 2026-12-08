@@ -1,22 +1,15 @@
 class_name StoreMenu
 extends Control
 ## The real-money shop: five cosmetic / time-saver products, restore, terms and privacy links. Prices are the strings
-## StoreKit returns (IAPService.price_text), shown only once loaded. Touch targets are 88 px (132 px on the phone layout).
-## overlay = false: BACK goes to the main menu. overlay = true: BACK emits closed and frees itself.
+## StoreKit returns (IAPService.price_text), shown only once loaded. Every button is MSTheme.button_h() tall.
+## overlay = false: the header BACK goes to the main menu. overlay = true: it emits closed and frees itself.
 
 signal closed
 
 const MAIN_MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
-const TOUCH_PX: float = 88.0
-const TITLE_PX: int = 44
-const NAME_PX: int = 28
-const BODY_PX: int = 20
-const PRICE_PX: int = 28
-const CARD_GAP_PX: int = 16
-const EDGE_PX: float = 96.0
-const EDGE_Y_PX: float = 48.0
-const BUY_W: float = 260.0
-const BACK_W: float = 220.0
+const COLUMNS: int = 3
+const BUY_W: float = 240.0
+const STAGGER_MAX: int = 9
 ## Apple's standard licensed-application EULA: the terms link App Review expects when the app has no custom EULA.
 const TERMS_URL: String = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 
@@ -25,6 +18,7 @@ const TERMS_URL: String = "https://www.apple.com/legal/internet-services/itunes/
 var _title: Label
 var _vip: Label
 var _back_btn: Button
+var _banner: PanelContainer
 var _status: Label
 var _retry_btn: Button
 var _restore_btn: Button
@@ -68,39 +62,30 @@ func _build() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
-	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
-	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", int(ins.x + MSTheme.px(MSTheme.SP_XL)))
+	margin.add_theme_constant_override("margin_top", int(MSTheme.header_bottom()))
+	margin.add_theme_constant_override("margin_right", int(ins.z + MSTheme.px(MSTheme.SP_2XL)))
+	margin.add_theme_constant_override("margin_bottom", int(ins.w + MSTheme.px(MSTheme.SP_M)))
 	add_child(margin)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", MSTheme.px(16))
+	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
 	margin.add_child(col)
 
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", MSTheme.px(20))
-	col.add_child(head)
-	_title = MSTheme.make_label("", "display", MSTheme.px(TITLE_PX), MSTheme.TEXT)
-	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(_title)
-	_vip = MSTheme.make_label("", "tracked", MSTheme.px(BODY_PX), MSTheme.GOLD)
-	_vip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_vip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(_vip)
-	_back_btn = _button(BACK_W)
-	_back_btn.pressed.connect(func() -> void: UiSounds.back())
-	_back_btn.pressed.connect(_on_back)
-	head.add_child(_back_btn)
-
+	# quiet status banner: loading, offline or the last purchase outcome, with RETRY beside it when offline
+	_banner = PanelContainer.new()
+	_banner.add_theme_stylebox_override("panel", MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.7), MSTheme.BORDER))
+	col.add_child(_banner)
 	var status_row := HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", MSTheme.px(20))
-	col.add_child(status_row)
-	_status = MSTheme.make_label("", "body", MSTheme.px(BODY_PX), MSTheme.TITANIUM)
+	status_row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
+	_banner.add_child(status_row)
+	_status = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.TITANIUM)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_row.add_child(_status)
 	_retry_btn = _button(BUY_W)
+	_retry_btn.pressed.connect(func() -> void: UiSounds.click())
 	_retry_btn.pressed.connect(IAPService.refresh_products)
 	status_row.add_child(_retry_btn)
 
@@ -109,75 +94,103 @@ func _build() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	col.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", MSTheme.px(CARD_GAP_PX))
-	scroll.add_child(list)
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", MSTheme.px(MSTheme.SP_M))
+	grid.add_theme_constant_override("v_separation", MSTheme.px(MSTheme.SP_M))
+	scroll.add_child(grid)
+	var cards: Array = []
 	for sku: String in IapCatalog.skus():
-		list.add_child(_build_card(sku))
+		var card: Control = _build_card(sku)
+		grid.add_child(card)
+		cards.append(card)
 
-	_footer = MSTheme.make_label("", "body", MSTheme.px(BODY_PX - 2), MSTheme.MUTED)
+	# footer: the legal note, then restore / terms / privacy as ghost text buttons
+	_footer = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	_footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_footer)
 	var links := HBoxContainer.new()
-	links.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
+	links.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	col.add_child(links)
-	_restore_btn = _button(BUY_W * 1.6)
-	_restore_btn.pressed.connect(IAPService.restore)
+	_restore_btn = _link(IAPService.restore)
 	links.add_child(_restore_btn)
-	_terms_btn = _button(BUY_W)
-	_terms_btn.pressed.connect(OS.shell_open.bind(TERMS_URL))
+	_terms_btn = _link(OS.shell_open.bind(TERMS_URL))
 	links.add_child(_terms_btn)
-	_privacy_btn = _button(BUY_W)
-	_privacy_btn.pressed.connect(OS.shell_open.bind(SettingsMenu.PRIVACY_URL))
+	_privacy_btn = _link(OS.shell_open.bind(SettingsMenu.PRIVACY_URL))
 	links.add_child(_privacy_btn)
+
+	var head: Dictionary = MSTheme.screen_header(self, "", _on_back)
+	_back_btn = head["back"]
+	_title = head["title"]
+	_vip = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GOLD)
+	_vip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	(head["right"] as Control).add_child(_vip)
+	MSTheme.stagger(cards.slice(0, STAGGER_MAX))
 
 
 func _button(w: float) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(MSTheme.px(w), MSTheme.px(TOUCH_PX))
+	b.custom_minimum_size = Vector2(MSTheme.px(w), MSTheme.button_h())
+	MSTheme.press_feedback(b)
+	return b
+
+
+## Ghost text button for the footer links: readable, no plate, not mistaken for a disabled control.
+func _link(handler: Callable) -> Button:
+	var b := _button(0.0)
+	b.theme_type_variation = &"GhostButton"
+	b.add_theme_font_override("font", MSTheme.font("bold"))
+	b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL + 2)))
+	b.add_theme_color_override("font_color", MSTheme.TITANIUM)
+	b.pressed.connect(func() -> void: UiSounds.click())
+	b.pressed.connect(handler)
 	return b
 
 
 func _build_card(sku: String) -> Control:
 	var card := PanelContainer.new()
-	var sb: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.88), MSTheme.BORDER)
-	sb.content_margin_left = MSTheme.px(28)
-	sb.content_margin_right = MSTheme.px(28)
-	sb.content_margin_top = MSTheme.px(18)
-	sb.content_margin_bottom = MSTheme.px(18)
+	var sb: StyleBoxFlat = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
+	sb.content_margin_left = MSTheme.px(MSTheme.SP_L)
+	sb.content_margin_right = MSTheme.px(MSTheme.SP_L)
+	sb.content_margin_top = MSTheme.px(MSTheme.SP_M)
+	sb.content_margin_bottom = MSTheme.px(MSTheme.SP_M)
 	card.add_theme_stylebox_override("panel", sb)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", MSTheme.px(24))
-	card.add_child(row)
+	card.size_flags_vertical = Control.SIZE_FILL
 	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", MSTheme.px(4))
-	row.add_child(left)
-	var name_l: Label = MSTheme.make_label("", "display", MSTheme.px(NAME_PX), MSTheme.TEXT)
+	left.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
+	card.add_child(left)
+	var name_l: Label = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_TITLE), MSTheme.TEXT)
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_l.custom_minimum_size.x = MSTheme.px(240.0)
 	left.add_child(name_l)
-	var desc_l: Label = MSTheme.make_label("", "body", MSTheme.px(BODY_PX), MSTheme.TITANIUM)
+	var desc_l: Label = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
 	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_l.custom_minimum_size.x = MSTheme.px(240.0)
 	left.add_child(desc_l)
-	var extra_l: Label = MSTheme.make_label("", "body", MSTheme.px(BODY_PX - 2), MSTheme.MUTED)
+	var extra_l: Label = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	extra_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	extra_l.custom_minimum_size.x = MSTheme.px(240.0)
 	left.add_child(extra_l)
-	var right := VBoxContainer.new()
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_theme_constant_override("separation", MSTheme.px(6))
-	row.add_child(right)
-	var price_l: Label = MSTheme.make_label("", "display", MSTheme.px(PRICE_PX), MSTheme.GOLD)
-	price_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	right.add_child(price_l)
+	var fill := Control.new()  # pushes the price row to the card's foot so the grid's buttons line up
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(fill)
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	left.add_child(foot)
+	var price_l: Label = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD)
+	price_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	price_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(price_l)
 	var buy := _button(BUY_W)
 	buy.pressed.connect(_on_buy.bind(sku))
-	right.add_child(buy)
-	var owned_l: Label = MSTheme.make_label("", "tracked", MSTheme.px(BODY_PX), MSTheme.GO)
-	owned_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	owned_l.custom_minimum_size = Vector2(MSTheme.px(BUY_W), MSTheme.px(TOUCH_PX))
+	foot.add_child(buy)
+	var owned_l: Label = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GO)
+	owned_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	owned_l.custom_minimum_size.y = MSTheme.button_h()
 	owned_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	right.add_child(owned_l)
+	foot.add_child(owned_l)
 	_cards[sku] = {"name": name_l, "desc": desc_l, "extra": extra_l, "price": price_l, "buy": buy, "owned": owned_l}
 	return card
 
@@ -185,7 +198,6 @@ func _build_card(sku: String) -> Control:
 ## Repaints every state-dependent text and button from IAPService. Called on every store signal and language change.
 func _refresh() -> void:
 	_title.text = I18n.t("store.title")
-	_back_btn.text = I18n.t("common.back")
 	_vip.text = ("★ " + I18n.t("store.vip_badge")) if IAPService.has_vip() else ""
 	_footer.text = I18n.t("store.footer")
 	_restore_btn.text = I18n.t("store.restore")
@@ -197,6 +209,7 @@ func _refresh() -> void:
 	for sku: String in _cards:
 		_refresh_card(sku)
 	_status.text = _status_text()
+	_banner.visible = not _status.text.is_empty()
 
 
 func _refresh_card(sku: String) -> void:

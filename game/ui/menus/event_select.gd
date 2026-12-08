@@ -364,6 +364,10 @@ func _label(text: String, kind: String, px: float, col: Color) -> Label:
 
 func _header() -> Control:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
+	_back_btn = MSTheme.back_button(_on_back)  # UI_SYSTEM: BACK top-left on every screen
+	_back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_back_btn)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
@@ -584,7 +588,6 @@ func _detail_panel() -> Control:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	v.add_child(foot)
-	_back_btn = _button(foot, _on_back, false)
 	_free_btn = _button(foot, open_free_race, false)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

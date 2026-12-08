@@ -4,18 +4,19 @@ extends Control
 ## "open"), one button each, and starts the picked run through Router with its RaceConfig. Tests swap nav for a recorder.
 
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
-const EDGE_PX: float = 96.0
-const EDGE_Y_PX: float = 56.0
-const ROW_W: float = 640.0
-const ROW_W_CARD: float = 920.0  ## run cards: name, place, time of day, goal, reward multiplier
-const ROW_GAP_PX: float = 14.0
-const TITLE_PX: int = 56
-const SUB_PX: int = 18
-const TOUCH_H: float = 88.0  ## touch target of each run row, the same size as the main menu buttons on a phone
+const PANEL_MIN_W: float = 560.0
 
 var nav: Callable = Router.goto  ## scene change; tests swap in a recorder
 var _list: VBoxContainer
 var _back: Button
+var _selected: String = ""
+var _cards: Dictionary = {}  ## event id -> Button
+var _d_name: Label
+var _d_rules: Label
+var _d_best: Label
+var _d_mult: Label
+var _d_caption: Label
+var _start_btn: Button
 
 
 ## Ids of the open pursuit runs, in catalog order. Pure data, so tests and the menu agree.
@@ -31,60 +32,140 @@ func _ready() -> void:
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(MenuBackdrop.new(0.0, 0.7))
+	var head: Dictionary = MSTheme.screen_header(self, I18n.t("pursuit.select.title"), back)
+	_back = head["back"] as Button
 	var ins: Vector4 = MSTheme.safe_insets()
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
-	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
-	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
-	add_child(margin)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	margin.add_child(col)
-	col.add_child(MSTheme.make_label(I18n.t("pursuit.select.title"), "display", MSTheme.px(TITLE_PX), MSTheme.TEXT))
-	col.add_child(MSTheme.make_label(I18n.t("pursuit.select.sub"), "tracked", MSTheme.px(SUB_PX), MSTheme.STEEL))
+	var body := HBoxContainer.new()
+	body.name = "Body"
+	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	body.offset_left = ins.x + MSTheme.px(MSTheme.SP_XL)
+	body.offset_right = -(ins.z + MSTheme.px(MSTheme.SP_2XL))
+	body.offset_top = MSTheme.header_bottom()
+	body.offset_bottom = -(ins.w + MSTheme.px(MSTheme.SP_L))
+	body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_XL))
+	add_child(body)
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_stretch_ratio = 3.0
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
 	_list = VBoxContainer.new()
-	_list.add_theme_constant_override("separation", int(ROW_GAP_PX))
-	_list.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_list.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
+	var first_open: String = ""
 	for id: String in run_ids():
 		var b := Button.new()
 		b.name = "Run_" + id
-		b.custom_minimum_size = Vector2(MSTheme.px(ROW_W_CARD), maxf(TOUCH_H, MSTheme.button_h()) * 1.15)
+		b.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h() * 1.15, MSTheme.px(MSTheme.TYPE_TITLE + MSTheme.TYPE_LABEL + MSTheme.SP_XL)))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.disabled = not GameState.is_event_unlocked(id)
 		_fill_card(b, id)
 		b.set_meta("event_id", id)
 		b.pressed.connect(func() -> void: UiSounds.click())
-		b.pressed.connect(start_run.bind(id))
+		b.pressed.connect(select.bind(id))
+		MSTheme.press_feedback(b)
 		_list.add_child(b)
-	_back = Button.new()
-	_back.name = "Back"
-	_back.custom_minimum_size = Vector2(ROW_W, maxf(TOUCH_H, MSTheme.button_h()))
-	_back.text = I18n.t("common.back")
-	_back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # the run rows' width, not the whole screen
-	_back.pressed.connect(func() -> void: UiSounds.back())
-	_back.pressed.connect(back)
-	col.add_child(_back)
-	if _list.get_child_count() > 0:
-		(_list.get_child(0) as Button).grab_focus()
+		_cards[id] = b
+		if first_open.is_empty() and not b.disabled:
+			first_open = id
+	var panel := PanelContainer.new()
+	panel.name = "Detail"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_stretch_ratio = 2.0
+	panel.custom_minimum_size = Vector2(MSTheme.px(PANEL_MIN_W), 0.0)
+	body.add_child(panel)
+	_build_detail(panel)
+	var ids: Array[String] = run_ids()
+	select(first_open if not first_open.is_empty() else (ids[0] if not ids.is_empty() else ""))
+	if not first_open.is_empty():
+		(_cards[first_open] as Button).grab_focus()
 	else:
 		_back.grab_focus()
+	var items: Array = _cards.values()
+	items.append(panel)
+	MSTheme.stagger(items)
 
 
-## STREET EMPIRE run card: the name in the UI face, a meta line (place, time of day, goal) and the reward
-## multiplier on the right in gold. The labels ignore the mouse, so the button underneath takes the press.
+## Right panel: the picked run big, its rules, the reward multiplier in gold and START bottom-right.
+func _build_detail(panel: PanelContainer) -> void:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	panel.add_child(col)
+	_d_name = MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.TEXT)
+	_d_name.name = "DetailName"
+	_d_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_d_name)
+	_d_rules = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
+	_d_rules.name = "DetailRules"
+	_d_rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_d_rules)
+	_d_best = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
+	_d_best.name = "DetailBest"
+	col.add_child(_d_best)
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(fill)
+	_d_mult = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.GOLD)
+	_d_mult.name = "DetailReward"
+	col.add_child(_d_mult)
+	_d_caption = MSTheme.make_label(I18n.t("pursuit.reward"), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	col.add_child(_d_caption)
+	_start_btn = Button.new()
+	_start_btn.name = "Start"
+	_start_btn.theme_type_variation = &"PrimaryButton"
+	_start_btn.text = I18n.t("event.start")
+	_start_btn.custom_minimum_size = Vector2(MSTheme.px(320.0), MSTheme.button_h() * 1.15)
+	_start_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_start_btn.add_theme_font_override("font", MSTheme.font("slant"))
+	_start_btn.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_HEADING)))
+	_start_btn.pressed.connect(func() -> void: UiSounds.click())
+	_start_btn.pressed.connect(func() -> void: start_run(_selected))
+	MSTheme.press_feedback(_start_btn)
+	col.add_child(_start_btn)
+
+
+func _goal(ev: Dictionary) -> String:
+	if ev.has("survive_s"):
+		return I18n.t("pursuit.goal.survive") % [int(ev["survive_s"]) / 60, int(ev["survive_s"]) % 60]
+	return I18n.t("pursuit.goal.escape")
+
+
+func _meta(ev: Dictionary) -> String:
+	return "%s  \u00b7  %s  \u00b7  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), _goal(ev)]
+
+
+## Marks one run as picked (red edge) and shows it in the detail panel. A tap on a card only picks; START starts.
+func select(id: String) -> void:
+	_selected = id
+	for cid: String in _cards:
+		var b: Button = _cards[cid]
+		for state: String in ["normal", "hover", "pressed"]:
+			if cid == id:
+				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
+			else:
+				b.remove_theme_stylebox_override(state)
+	if id.is_empty():
+		return
+	var ev: Dictionary = EventCatalog.find(id)
+	_d_name.text = I18n.t(EventCatalog.name_key(id))
+	_d_rules.text = _meta(ev)
+	var best: float = GameState.best_time(id)
+	_d_best.text = "%s  %s" % [I18n.t("event.best"), RaceHUD.fmt_time(best)] if best > 0.0 else ""
+	_d_best.visible = best > 0.0
+	_d_mult.text = "x%.2f" % EventCatalog.reward_multiplier(id)
+	_start_btn.disabled = not GameState.is_event_unlocked(id)
+
+
+## Run card: the name, a meta line (place, time of day, goal) and the reward multiplier on the right in gold. The
+## labels ignore the mouse, so the button underneath takes the press.
 func _fill_card(b: Button, id: String) -> void:
 	var ev: Dictionary = EventCatalog.find(id)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = MSTheme.px(24)
-	row.offset_right = -MSTheme.px(24)
+	row.offset_left = MSTheme.px(MSTheme.SP_L)
+	row.offset_right = -MSTheme.px(MSTheme.SP_L)
 	b.add_child(row)
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,32 +173,16 @@ func _fill_card(b: Button, id: String) -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
-	var name_l: Label = MSTheme.make_label(I18n.t(EventCatalog.name_key(id)), "bold", MSTheme.px(22), MSTheme.PEARL)
+	var name_l: Label = MSTheme.make_label(I18n.t(EventCatalog.name_key(id)), "display", MSTheme.px(MSTheme.TYPE_TITLE), MSTheme.PEARL)
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(name_l)
-	var goal: String = I18n.t("pursuit.goal.escape")
-	if ev.has("survive_s"):
-		goal = I18n.t("pursuit.goal.survive") % [int(ev["survive_s"]) / 60, int(ev["survive_s"]) % 60]
-	var meta: String = "%s  ·  %s  ·  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), goal]
-	var best: float = GameState.best_time(id)
-	if best > 0.0:  # the player's best finish on this run, as the career screen shows it
-		meta += "  ·  %s %s" % [I18n.t("event.best"), RaceHUD.fmt_time(best)]
-	var meta_l: Label = MSTheme.make_label(meta, "tracked", MSTheme.px(13), MSTheme.STEEL)
+	var meta_l: Label = MSTheme.make_label(_meta(ev), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	meta_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(meta_l)
-	# The multiplier stands under a small REWARD caption, so "x3.00" reads as the payout multiplier.
-	var mult_l: Label = MSTheme.make_label("x%.2f" % EventCatalog.reward_multiplier(id), "display", MSTheme.px(30), MSTheme.GOLD)
+	var mult_l: Label = MSTheme.make_label("x%.2f" % EventCatalog.reward_multiplier(id), "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD)
 	mult_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var reward_caption: Label = MSTheme.make_label(I18n.t("pursuit.reward"), "tracked", MSTheme.px(12), MSTheme.STEEL)
-	reward_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	reward_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var reward := VBoxContainer.new()
-	reward.alignment = BoxContainer.ALIGNMENT_CENTER
-	reward.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	reward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	reward.add_child(reward_caption)
-	reward.add_child(mult_l)
-	row.add_child(reward)
+	mult_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(mult_l)
 
 
 ## Starts one pursuit run through Router with its config (no config for a locked run).
