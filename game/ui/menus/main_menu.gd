@@ -27,21 +27,13 @@ const CAREER_SCREEN: Script = preload("res://ui/menus/event_select.gd")  ## one 
 
 const EDGE_PX: float = 88.0
 const EDGE_Y_PX: float = 56.0
-const NAV_W: float = 400.0
-const NAV_PX: int = 32
 const NAV_H_PX: float = 88.0  ## nav row height on desktop too: the release made 88 px the menu touch target
-const CARD_W: float = 520.0
-const PLAY_H: float = 92.0
-## Phone column widths (nav, featured card) in canvas units: 500 and 700 on a 19.5:9 canvas (2340 wide). A 16:9 phone
-## (iPhone SE) or a 4:3 iPad has a 1920 canvas, where those widths left 29 % of the width and the columns covered the car.
-const PHONE_COLS_WIDE: Vector2 = Vector2(500.0, 700.0)
-const PHONE_COLS_NARROW: Vector2 = Vector2(430.0, 640.0)
-const PHONE_CANVAS_NARROW_W: float = 1920.0
-const PHONE_CANVAS_WIDE_W: float = 2340.0
-const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the gap between the columns the car's width may take
-## Hero car (gap 10, 2026-12-07): on a phone the gap between the nav column and the featured card is about a quarter of
-## the screen, so the car stood small in it. It now runs this share of the screen width behind the card's left edge (a
-## hero shot that bleeds under the UI); the nose stays clear of the nav column and the name plate stays in the gap.
+const PLAY_H: float = 110.0  ## PLAY: the biggest button on the screen
+const TILE_H: float = 140.0  ## picture tiles, base px (x1.5 on a phone: 210)
+const TILE_PX: int = 30  ## tile caption, base px
+const PHONE_CAR_GAP_FILL: float = 0.86  ## share of the free span left of the tiles the car's width may take
+## Hero car: framed in the span left of the tile column, running this share of the screen width behind the tiles' left
+## edge (a hero shot that bleeds under the UI).
 const PHONE_CAR_UNDER_CARD: float = 0.12
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
@@ -99,6 +91,7 @@ var _district_rows: Array = []  ## [district id, name label, count label, bar]
 var _districts_title: Label
 var _map_btn: Button  ## CITY MAP, on the district panel's title row (desktop; phones open the map from the career screen)
 var _profile_card: Control = null
+var _garage_art: TextureRect = null  ## the player's car on the garage tile
 var _intro_items: Array[Control] = []
 var _text_nodes: Array = []  ## [node, i18n key] pairs refreshed on language change
 
@@ -126,8 +119,6 @@ func _ready() -> void:
 	_build_foreground()
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(_refresh_stats)
-	resized.connect(_fit_districts)
-	_fit_districts.call_deferred()
 	resized.connect(_fit_3d)  # the canvas rect changed (another aspect)
 	get_viewport().size_changed.connect(_fit_3d)  # the window pixels changed (the canvas rect may be the same)
 	_refresh_text()
@@ -225,49 +216,25 @@ func _fit_box(box: SubViewportContainer) -> void:
 		(box.get_child(0) as SubViewport).scaling_3d_scale = stage_3d_scale(_stage_base_scale, size, pxi, MSTheme.phone)
 
 
-## Desktop district progress only where it clears the nav column: with eight 88 px nav rows on a 1080 canvas it ran over
-## SETTINGS and QUIT. The career screen and its city map carry the same progress.
-func _fit_districts() -> void:
-	var dist: Control = _fg.get_node_or_null("Districts") as Control if _fg != null else null
-	var nav: Control = _fg.get_node_or_null("Menu") as Control if _fg != null else null
-	if dist == null or nav == null:
-		return
-	var top: float = size.y - (MSTheme.safe_insets().w + EDGE_Y_PX) - dist.get_combined_minimum_size().y
-	dist.visible = not MSTheme.phone and top >= nav.position.y + nav.get_combined_minimum_size().y + 12.0
-
-
-## Nav and featured card widths of the phone layout for a canvas `w` canvas units wide (see PHONE_COLS_*).
-static func phone_cols(w: float) -> Vector2:
-	var t: float = clampf((w - PHONE_CANVAS_NARROW_W) / (PHONE_CANVAS_WIDE_W - PHONE_CANVAS_NARROW_W), 0.0, 1.0)
-	return PHONE_COLS_NARROW.lerp(PHONE_COLS_WIDE, t)
-
-
 func _canvas_w() -> float:
 	return get_viewport().get_visible_rect().size.x
 
 
-## Phone: the car stands between the nav column and the featured card, whatever the screen shape. The stage sizes its dolly
-## and sideways shift from the free span; the car plate follows its centre.
+## The car is the hero of the free span between the left safe edge and the tile column (it runs a little behind the
+## tiles); the stage sizes its dolly and sideways shift from that span.
 func _fit_car_gap() -> void:
-	if not MSTheme.phone or stage == null or not is_instance_valid(stage) or size.x <= 0.0 or size.y <= 0.0:
+	if stage == null or not is_instance_valid(stage) or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var navbox: Control = _fg.get_node_or_null("Menu") as Control
-	var card: Control = _fg.get_node_or_null("Featured") as Control
-	if navbox == null or card == null:
+	var col: Control = _fg.get_node_or_null("RightCol") as Control
+	if col == null:
 		return
-	var left: float = (navbox.position.x + navbox.size.x) / size.x
-	var right: float = card.position.x / size.x
-	if right - left < 0.15:
-		return
+	var left: float = MSTheme.safe_insets().x / size.x
+	var right: float = col.position.x / size.x
 	stage.call("fit_gap", left, hero_right(right), size.x / size.y, PHONE_CAR_GAP_FILL)
-	var plate: Control = _fg.get_node_or_null("CarPlate") as Control
-	if plate != null:
-		plate.offset_left = ((left + right) * 0.5 - 0.5) * size.x
-		plate.offset_right = plate.offset_left
 
 
-## Right edge (screen fraction) of the span the phone hero car is framed in: the featured card's left edge plus the
-## share it may run behind the card.
+## Right edge (screen fraction) of the span the hero car is framed in: the tile column's left edge plus the share it
+## may run behind the tiles.
 static func hero_right(card_left: float) -> float:
 	return minf(card_left + PHONE_CAR_UNDER_CARD, 0.98)
 
@@ -305,16 +272,16 @@ func _on_orbit_input(event: InputEvent) -> void:
 
 ## Two soft graphite gradients (left, bottom) so the type reads over the bright car and studio.
 func _build_scrims() -> void:
-	for side: String in ["left", "bottom", "top"]:
+	for side: String in ["right", "bottom", "top"]:
 		var g := Gradient.new()
-		g.set_color(0, Color(MSTheme.GRAPHITE, 0.82 if side == "left" else 0.7))
+		g.set_color(0, Color(MSTheme.GRAPHITE, 0.78 if side == "right" else (0.62 if side == "bottom" else 0.55)))
 		g.set_color(1, Color(MSTheme.GRAPHITE, 0.0))
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
 		gt.width = 256
 		gt.height = 256
-		gt.fill_from = Vector2(0.0, 0.0) if side == "left" else (Vector2(0.0, 1.0) if side == "bottom" else Vector2.ZERO)
-		gt.fill_to = Vector2(1.0, 0.0) if side == "left" else (Vector2(0.0, 0.0) if side == "bottom" else Vector2(0.0, 1.0))
+		gt.fill_from = Vector2(1.0, 0.0) if side == "right" else (Vector2(0.0, 1.0) if side == "bottom" else Vector2.ZERO)
+		gt.fill_to = Vector2(0.0, 0.0) if side == "right" else (Vector2(0.0, 0.0) if side == "bottom" else Vector2(0.0, 1.0))
 		var tr := TextureRect.new()
 		tr.name = "Scrim_" + side
 		tr.texture = gt
@@ -322,23 +289,27 @@ func _build_scrims() -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		match side:
-			"left":
+			"right":
+				tr.anchor_left = 0.5
+				tr.anchor_right = 1.0
 				tr.anchor_bottom = 1.0
-				tr.anchor_right = 0.46
 			"bottom":
-				tr.anchor_top = 0.62
+				tr.anchor_top = 0.72
 				tr.anchor_right = 1.0
 				tr.anchor_bottom = 1.0
 			"top":
 				tr.anchor_right = 1.0
-				tr.anchor_bottom = 0.2
+				tr.anchor_bottom = 0.16
 		add_child(tr)
 
 
+## Layout (docs/ui/UI_SYSTEM.md, lead brief 2026-12-08): a slim top bar (wordmark, quiet links, the wallet), the car as
+## the hero over the left two thirds, and on the right four picture tiles (career, quick race, garage, pursuit) above the
+## featured event and PLAY, the biggest button on the screen.
 func _build_foreground() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
 	var ex: float = ins.x + EDGE_PX
-	var ey: float = ins.y + EDGE_Y_PX
+	var ey: float = ins.y + EDGE_Y_PX * 0.6
 	var exr: float = ins.z + EDGE_PX
 	var eyb: float = ins.w + EDGE_Y_PX
 	_fg = Control.new()
@@ -347,37 +318,54 @@ func _build_foreground() -> void:
 	_fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fg)
 
-	# Top left: wordmark, with the game's one-line identity under it.
-	var logo := Logotype.new(0.62 if not MSTheme.phone else 0.75, true)
+	# Top bar: wordmark, links, then the wallet on the right.
+	var bar := HBoxContainer.new()
+	bar.name = "TopBar"
+	bar.anchor_right = 1.0
+	bar.offset_left = ex
+	bar.offset_right = -exr
+	bar.offset_top = ey
+	bar.custom_minimum_size = Vector2(0.0, MSTheme.button_h())
+	bar.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fg.add_child(bar)
+	_intro_items.append(bar)
+	var logo := Logotype.new(0.5 if not MSTheme.phone else 0.58, false)
 	logo.name = "Logo"
-	logo.position = Vector2(ex, ey - 8.0)
-	_fg.add_child(logo)
-	_intro_items.append(logo)
-	var rule := MSTheme.make_label(I18n.t("menu.rule_world"), "tracked", MSTheme.px(18), MSTheme.RED)
-	rule.name = "RuleWorld"
-	rule.visible = not MSTheme.phone  # phone: seven 44 pt rows start right under the logo and its tagline; it overlapped CAREER
-	rule.position = Vector2(ex + 2.0, ey - 8.0 + logo.get_combined_minimum_size().y + MSTheme.px(4))
-	_fg.add_child(rule)
-	_intro_items.append(rule)
+	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(logo)
+	var gap0 := Control.new()
+	gap0.custom_minimum_size = Vector2(MSTheme.px(MSTheme.SP_L), 0.0)
+	gap0.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(gap0)
+	var cities: Button = _link(bar, "menu.cities", _on_cities)
+	cities.name = "Cities"
+	_records_btn = _link(bar, "menu.records", _on_records)
+	_records_btn.visible = not MSTheme.phone  # phone: the profile card opens records; the bar must fit a 1920 canvas
+	_settings_btn = _link(bar, "menu.settings", _on_settings)
+	if NetConfig.is_enabled():  # experimental LAN online (docs/design/ONLINE_LAN.md)
+		_online_btn = _link(bar, "net.menu_button", _on_online)
+	if IAPService.store_visible():
+		_link(bar, "menu.store", _on_store)
+	_quit_btn = _link(bar, "menu.quit", _on_quit)
+	_quit_btn.visible = not (OS.has_feature("ios") or OS.has_feature("android"))
+	var spring := Control.new()
+	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(spring)
 
-	# Top right: profile strip (REP + next unlock, cash, stars). The panel sizes itself to the stats; a button fills it
-	# and opens the profile card.
+	# Wallet: REP with its unlock bar, cash, stars, on one slim plate; the whole plate opens the profile card.
 	var pstrip := PanelContainer.new()
 	pstrip.name = "ProfileStrip"
-	var psb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE, 0.72), MSTheme.BORDER)
-	psb.content_margin_left = MSTheme.px(26)
-	psb.content_margin_right = MSTheme.px(26)
-	psb.content_margin_top = MSTheme.px(10)
-	psb.content_margin_bottom = MSTheme.px(10)
+	var psb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE, 0.62), MSTheme.BORDER)
+	psb.content_margin_left = MSTheme.px(22)
+	psb.content_margin_right = MSTheme.px(22)
+	psb.content_margin_top = MSTheme.px(6)
+	psb.content_margin_bottom = MSTheme.px(6)
 	pstrip.add_theme_stylebox_override("panel", psb)
-	pstrip.anchor_left = 1.0
-	pstrip.anchor_right = 1.0
-	pstrip.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	pstrip.offset_right = -exr
-	pstrip.offset_top = ey
 	pstrip.custom_minimum_size = Vector2(0.0, MSTheme.button_h())
-	_fg.add_child(pstrip)
-	_intro_items.append(pstrip)
+	pstrip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(pstrip)
 	_profile_btn = Button.new()
 	_profile_btn.name = "ProfileButton"
 	_profile_btn.focus_mode = Control.FOCUS_ALL
@@ -391,224 +379,167 @@ func _build_foreground() -> void:
 	pstrip.add_child(_profile_btn)
 	var strip := HBoxContainer.new()
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	strip.add_theme_constant_override("separation", MSTheme.px(36))
+	strip.add_theme_constant_override("separation", MSTheme.px(26))
 	strip.alignment = BoxContainer.ALIGNMENT_CENTER
 	pstrip.add_child(strip)
 	var rep_box: VBoxContainer = _stat_box(strip, "results.reward_rep")
 	var rep_row := HBoxContainer.new()
 	rep_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rep_row.add_theme_constant_override("separation", MSTheme.px(12))
+	rep_row.add_theme_constant_override("separation", MSTheme.px(10))
 	rep_box.add_child(rep_row)
-	_rep_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL)
+	_rep_val = MSTheme.make_label("", "digits", MSTheme.px(24), MSTheme.PEARL)
 	rep_row.add_child(_rep_val)
 	var rep_side := VBoxContainer.new()
 	rep_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rep_side.add_theme_constant_override("separation", 4)
+	rep_side.add_theme_constant_override("separation", 2)
 	rep_side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rep_row.add_child(rep_side)
-	_rep_next = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
+	_rep_next = MSTheme.make_label("", "tracked", MSTheme.px(12), MSTheme.STEEL)
+	_rep_next.visible = not MSTheme.phone  # phone: the bar alone; the profile card spells out the next unlock
 	rep_side.add_child(_rep_next)
 	_rep_bar = ProgressBar.new()
 	_rep_bar.show_percentage = false
-	_rep_bar.custom_minimum_size = Vector2(MSTheme.px(150), 4.0)
+	_rep_bar.custom_minimum_size = Vector2(MSTheme.px(90), 4.0)
 	_rep_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rep_bar.max_value = 1.0
 	_rep_bar.step = 0.0
 	rep_side.add_child(_rep_bar)
 	_stat_divider(strip)
 	var cash_box: VBoxContainer = _stat_box(strip, "results.reward_cash")
-	_cash_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.GOLD)
+	_cash_val = MSTheme.make_label("", "digits", MSTheme.px(24), MSTheme.GOLD)
 	cash_box.add_child(_cash_val)
 	_stat_divider(strip)
 	var stars_box: VBoxContainer = _stat_box(strip, "results.reward_stars")
-	_stars_val = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL)
+	_stars_val = MSTheme.make_label("", "digits", MSTheme.px(24), MSTheme.PEARL)
 	stars_box.add_child(_stars_val)
 
-	# Left: navigation.
-	var navbox := VBoxContainer.new()
-	navbox.name = "Menu"
-	navbox.add_theme_constant_override("separation", 6 if not MSTheme.phone else 2)  # phone: seven 44 pt rows must leave a bottom margin (was 4 px on a 1080 px canvas)
-	navbox.anchor_top = 0.5
-	navbox.anchor_bottom = 0.5
-	navbox.offset_left = ex - MSTheme.px(16)
-	navbox.offset_top = -400.0 if not MSTheme.phone else -380.0
-	_fg.add_child(navbox)
-	_career_btn = _nav_button(navbox, "menu.career", _on_career)
-	_nav_button(navbox, "menu.cities", _on_cities)
-	_quick_btn = _nav_button(navbox, "menu.quick_race", _on_quick_race)
-	_nav_divider(navbox)  # drive entries above, garage and system below
-	_garage_btn = _nav_button(navbox, "menu.garage", _on_garage)
-	_pursuit_btn = _nav_button(navbox, "menu.pursuit", _on_pursuit)
-	_records_btn = _nav_button(navbox, "menu.records", _on_records)
-	_records_btn.visible = not MSTheme.phone  # phone: CITIES takes the row; records stay one tap away in the profile panel
-	# Experimental LAN online: only with NetConfig.ENABLED or --experimental-online (see docs/design/ONLINE_LAN.md).
-	if NetConfig.is_enabled():
-		_online_btn = _nav_button(navbox, "net.menu_button", _on_online)
-	# Real-money store: only where a store exists (the Apple plugin on a device build, or --iap-mock in a debug build).
-	if IAPService.store_visible():
-		_nav_button(navbox, "menu.store", _on_store)
-	_settings_btn = _nav_button(navbox, "menu.settings", _on_settings)
-	_quit_btn = _nav_button(navbox, "menu.quit", _on_quit)
-	_quit_btn.visible = not (OS.has_feature("ios") or OS.has_feature("android"))
-
-	# Bottom left: district progress (desktop; phones show it on the career screen).
-	var dist := VBoxContainer.new()
-	dist.name = "Districts"
-	dist.visible = not MSTheme.phone
-	dist.add_theme_constant_override("separation", 6)
-	dist.anchor_top = 1.0
-	dist.anchor_bottom = 1.0
-	dist.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	dist.offset_left = ex
-	dist.offset_bottom = -eyb
-	dist.custom_minimum_size = Vector2(420.0, 0.0)
-	dist.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fg.add_child(dist)
-	_intro_items.append(dist)
-	var dhead := HBoxContainer.new()
-	dhead.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dist.add_child(dhead)
-	_districts_title = MSTheme.make_label("", "tracked", 15, MSTheme.STEEL)
-	_districts_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dhead.add_child(_districts_title)
-	_map_btn = Button.new()
-	_map_btn.name = "CityMap"
-	_map_btn.add_theme_font_override("font", MSTheme.font("tracked"))
-	_map_btn.add_theme_font_size_override("font_size", 15)
-	_map_btn.add_theme_color_override("font_color", MSTheme.RED)
-	var flat: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
-	for state: String in ["normal", "hover", "pressed"]:
-		_map_btn.add_theme_stylebox_override(state, flat)
-	_map_btn.pressed.connect(func() -> void: UiSounds.click())
-	_map_btn.pressed.connect(_on_map)
-	dhead.add_child(_map_btn)
-	_text_nodes.append([_map_btn, "menu.empire"])
-	for d: int in CAREER_SCREEN.DISTRICT_COUNT:
-		var row := VBoxContainer.new()
-		row.add_theme_constant_override("separation", 5)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var head := HBoxContainer.new()
-		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var nm: Label = MSTheme.make_label("", "bold", 19, MSTheme.PEARL)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var cnt: Label = MSTheme.make_label("", "digits", 17, MSTheme.TITANIUM)
-		head.add_child(nm)
-		head.add_child(cnt)
-		var bar := ProgressBar.new()
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0.0, 4.0)
-		bar.max_value = 1.0
-		bar.step = 0.0
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(head)
-		row.add_child(bar)
-		dist.add_child(row)
-		_district_rows.append([d, nm, cnt, bar])
-
-	# Bottom right: featured event card with PLAY.
-	var card := PanelContainer.new()
-	card.name = "Featured"
-	var card_sb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE, 0.86), MSTheme.BORDER)
-	card_sb.border_width_top = 3
-	card_sb.border_color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
-	card_sb.content_margin_left = MSTheme.px(28)
-	card_sb.content_margin_right = MSTheme.px(28)
-	card_sb.content_margin_top = MSTheme.px(22)
-	card_sb.content_margin_bottom = MSTheme.px(24)
-	card.add_theme_stylebox_override("panel", card_sb)
-	card.anchor_left = 1.0
-	card.anchor_right = 1.0
-	card.anchor_top = 1.0
-	card.anchor_bottom = 1.0
-	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	card.offset_right = -exr
-	card.offset_bottom = -eyb
-	card.custom_minimum_size = Vector2(MSTheme.px(CARD_W) if not MSTheme.phone else phone_cols(_canvas_w()).y, 0.0)
-	_fg.add_child(card)
-	_intro_items.append(card)
+	# Right column: the four tiles, then the featured event and PLAY at the bottom.
+	var col_w: float = right_col_w(_canvas_w())
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", MSTheme.px(8))
-	card.add_child(col)
-	var accent := ColorRect.new()  # racing-red rule over the featured event: the card reads as the primary block
-	accent.name = "Accent"
-	accent.color = MSTheme.RED
-	accent.custom_minimum_size = Vector2(0.0, 2.0)
-	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(accent)
-	accent.visible = false  # UI_SYSTEM: no rule-and-kicker above a heading; the event name leads the card
-	var cap_row := HBoxContainer.new()
-	cap_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	col.name = "RightCol"
+	col.anchor_left = 1.0
+	col.anchor_right = 1.0
+	col.anchor_bottom = 1.0
+	col.offset_left = -exr - col_w
+	col.offset_right = -exr
+	col.offset_top = ey + MSTheme.button_h() + MSTheme.px(MSTheme.SP_M)
+	col.offset_bottom = -eyb
+	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
+	_fg.add_child(col)
+	var grid := GridContainer.new()
+	grid.name = "Menu"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", MSTheme.px(MSTheme.SP_S))
+	grid.add_theme_constant_override("v_separation", MSTheme.px(MSTheme.SP_S))
+	col.add_child(grid)
+	var tile_h: float = maxf(MSTheme.px(TILE_H), MSTheme.button_h())
+	_career_btn = _tile(grid, "menu.career", EventSelect.THUMB_DIR + "bogaz_sunset.jpg", _on_career, tile_h)
+	_quick_btn = _tile(grid, "menu.quick_race", EventSelect.THUMB_DIR + "city_night.jpg", _on_quick_race, tile_h)
+	_garage_btn = _tile(grid, "menu.garage", "", _on_garage, tile_h)
+	_pursuit_btn = _tile(grid, "menu.pursuit", EventSelect.THUMB_DIR + "maslak_night.jpg", _on_pursuit, tile_h)
+	_garage_art = TextureRect.new()  # the player's car, refreshed with the stats
+	_garage_art.name = "CarArt"
+	_garage_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_garage_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_garage_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_garage_art.show_behind_parent = true
+	_garage_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_garage_art.offset_left = MSTheme.px(30)
+	_garage_art.offset_bottom = -tile_h * 0.22
+	_garage_btn.add_child(_garage_art)
+	_garage_btn.move_child(_garage_art, 1)  # over the graphite ground, under the caption shade
+	_police_band(_pursuit_btn)
+	for b: Button in [_career_btn, _quick_btn, _garage_btn, _pursuit_btn]:
+		_intro_items.append(b)
+	var spring2 := Control.new()
+	spring2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spring2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(spring2)
+
+	var card := VBoxContainer.new()  # the featured event, read straight off the scrim: no card around it
+	card.name = "Featured"
+	card.add_theme_constant_override("separation", MSTheme.px(4))
+	col.add_child(card)
+	_intro_items.append(card)
+	var cap_row := HBoxContainer.new()  # kept for the caption text; UI_SYSTEM has no kicker over a heading
+	cap_row.visible = false
 	cap_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cap_row.add_child(ICON.new("slashes", float(MSTheme.px(14)), MSTheme.RED))
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	cap_row.add_child(_f_caption)
-	col.add_child(cap_row)
-	cap_row.visible = false
-	_f_name = MSTheme.make_label("", "display", MSTheme.px(34), MSTheme.PEARL)  # Chakra Petch runs wider than Anton: 46 and 40 needed 3 lines
+	card.add_child(cap_row)
+	_f_name = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL, true)
 	_f_name.name = "FeaturedName"
-	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
+	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_f_name.max_lines_visible = 2
-	col.add_child(_f_name)
-	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.TITANIUM)
-	col.add_child(_f_meta)
+	card.add_child(_f_name)
+	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.TITANIUM, true)
+	_f_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(_f_meta)
 	var rew := HBoxContainer.new()
-	rew.add_theme_constant_override("separation", MSTheme.px(18))
-	col.add_child(rew)
-	_f_stars = STAR_PIPS.new(float(MSTheme.px(20))) as Control
+	rew.add_theme_constant_override("separation", MSTheme.px(16))
+	card.add_child(rew)
+	_f_stars = STAR_PIPS.new(float(MSTheme.px(18))) as Control
 	_f_stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rew.add_child(_f_stars)
-	_f_reward = MSTheme.make_label("", "digits", MSTheme.px(18), MSTheme.PEARL)
+	_f_reward = MSTheme.make_label("", "digits", MSTheme.px(18), MSTheme.GOLD, true)
 	_f_reward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rew.add_child(_f_reward)
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0.0, MSTheme.px(6))
-	col.add_child(gap)
 	_race_btn = Button.new()
 	_race_btn.name = "Play"
 	_race_btn.theme_type_variation = &"PrimaryButton"
-	_race_btn.custom_minimum_size = Vector2(0.0, maxf(MSTheme.px(PLAY_H), MSTheme.button_h()))
+	_race_btn.custom_minimum_size = Vector2(0.0, maxf(MSTheme.px(PLAY_H), MSTheme.button_h() * 1.3))
 	_race_btn.add_theme_font_override("font", MSTheme.font("slant"))
-	_race_btn.add_theme_font_size_override("font_size", MSTheme.px(44))
+	_race_btn.add_theme_font_size_override("font_size", MSTheme.px(52))
 	_race_btn.pressed.connect(func() -> void: UiSounds.click())
 	_race_btn.pressed.connect(_on_play)
 	MSTheme.press_feedback(_race_btn)
 	col.add_child(_race_btn)
+	_intro_items.append(_race_btn)
 	_text_nodes.append([_race_btn, "menu.race"])
 
-	# Bottom centre: car identity and the orbit hint.
+	# Desktop district progress lived bottom left; the career screen and its map carry it now. Built hidden so the
+	# stats refresh keeps one code path.
+	var dist := VBoxContainer.new()
+	dist.name = "Districts"
+	dist.visible = false
+	dist.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fg.add_child(dist)
+	_districts_title = MSTheme.make_label("", "tracked", 15, MSTheme.STEEL)
+	dist.add_child(_districts_title)
+	_map_btn = Button.new()
+	_map_btn.name = "CityMap"
+	_map_btn.pressed.connect(_on_map)
+	dist.add_child(_map_btn)
+	_text_nodes.append([_map_btn, "menu.empire"])
+	for d: int in CAREER_SCREEN.DISTRICT_COUNT:
+		var nm: Label = Label.new()
+		var cnt: Label = Label.new()
+		var pb := ProgressBar.new()
+		dist.add_child(nm)
+		dist.add_child(cnt)
+		dist.add_child(pb)
+		_district_rows.append([d, nm, cnt, pb])
+
+	# Bottom left: the car's name under the hero, big; maker above, class under it.
 	var plate := VBoxContainer.new()
 	plate.name = "CarPlate"
-	plate.alignment = BoxContainer.ALIGNMENT_CENTER
-	plate.add_theme_constant_override("separation", 2)
-	plate.anchor_left = 0.5
-	plate.anchor_right = 0.5
+	plate.add_theme_constant_override("separation", 0)
 	plate.anchor_top = 1.0
 	plate.anchor_bottom = 1.0
-	plate.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	plate.offset_left = ex
 	plate.offset_bottom = -eyb
-	plate.offset_left = MSTheme.px(40) if not MSTheme.phone else -160.0
-	plate.offset_right = plate.offset_left
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(plate)
 	_intro_items.append(plate)
-	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
-	_car_class.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	plate.add_child(_car_class)
-	_car_name = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.px(14), MSTheme.px(22), true)
+	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.RED, true)
+	_car_name = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.px(15), MSTheme.px(22), false)
 	plate.add_child(_car_name)
-	_car_name.model_label().clip_text = false  # the hero name is never cut; the gap between nav and card holds ~20 letters
-	plate.move_child(_car_class, -1)  # class under the name, not a kicker over it
-	var plate_rule := ColorRect.new()  # closes the car identity: class, name, rule, then the orbit hint
-	plate_rule.color = MSTheme.RED
-	plate_rule.custom_minimum_size = Vector2(MSTheme.px(56), 2.0)
-	plate_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	plate_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_child(plate_rule)
-	_hint = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.visible = stage != null
+	_car_name.model_label().clip_text = false  # the hero name is never cut
+	_car_name.model_label().add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
+	plate.add_child(_car_class)
+	_hint = MSTheme.make_label("", "tracked", MSTheme.px(13), MSTheme.STEEL)
+	_hint.visible = stage != null and not MSTheme.phone  # phone: dragging the car is discovered by touch
 	plate.add_child(_hint)
 
 	_version = MSTheme.make_label("", "tracked", 14, MSTheme.tint(MSTheme.STEEL, 0.7))
@@ -620,7 +551,7 @@ func _build_foreground() -> void:
 	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_version.offset_right = -exr
-	_version.offset_bottom = -(ins.w + 18.0)
+	_version.offset_bottom = -(ins.w + 14.0)
 	_version.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(_version)
 
@@ -633,12 +564,17 @@ func _build_foreground() -> void:
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(_toast)
 
-	# Focus: the nav column and PLAY reach each other with left/right.
-	for b: Button in _nav_btns:
-		b.focus_neighbor_right = _race_btn.get_path()
+	# Focus: tiles reach PLAY downward, the top bar upward.
+	for b: Button in [_pursuit_btn, _garage_btn]:
+		b.focus_neighbor_bottom = _race_btn.get_path()
+	_race_btn.focus_neighbor_top = _garage_btn.get_path()
 	_race_btn.focus_neighbor_left = _career_btn.get_path()
-	_race_btn.focus_neighbor_top = _profile_btn.get_path()
-	_profile_btn.focus_neighbor_bottom = _race_btn.get_path()
+	_profile_btn.focus_neighbor_bottom = _career_btn.get_path()
+
+
+## Width of the right column for a canvas `w` units wide: about a third, never narrower than two 44 pt tiles with labels.
+static func right_col_w(w: float) -> float:
+	return clampf(w * 0.34, 620.0, 820.0) if MSTheme.phone else clampf(w * 0.3, 520.0, 640.0)
 
 
 func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
@@ -646,75 +582,127 @@ func _stat_box(parent: Container, cap_key: String) -> VBoxContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 0)
 	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var cap: Label = MSTheme.make_label("", "tracked", MSTheme.px(14), MSTheme.STEEL)
+	var cap: Label = MSTheme.make_label("", "tracked", MSTheme.px(12), MSTheme.STEEL)
 	box.add_child(cap)
 	_text_nodes.append([cap, cap_key])
 	parent.add_child(box)
 	return box
 
 
-## Hairline between two stats of the profile strip: REP, CASH and STARS read as three columns, not one number.
+## Hairline between two wallet stats.
 func _stat_divider(parent: Container) -> void:
 	var d := ColorRect.new()
 	d.color = MSTheme.tint(MSTheme.TITANIUM, 0.22)
-	d.custom_minimum_size = Vector2(1.0, MSTheme.px(34))
+	d.custom_minimum_size = Vector2(1.0, MSTheme.px(30))
 	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(d)
 
 
-## Group break in the navigation: a short racing-red rule fading into a hairline. Adds hierarchy without a caption.
-func _nav_divider(parent: Container) -> void:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 0)
-	var red := ColorRect.new()
-	red.color = MSTheme.RED
-	red.custom_minimum_size = Vector2(MSTheme.px(28), 1.0)
-	red.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(red)
-	var line := ColorRect.new()
-	line.color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
-	line.custom_minimum_size = Vector2(0.0, 1.0)
-	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(line)
-	parent.add_child(row)
-
-
-## Navigation entry: big display-face capitals on no plate; hover lifts a graphite plate, focus adds the red edge.
-func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
+## Quiet top-bar link (CITIES, RECORDS, SETTINGS, QUIT): ghost button, 44 pt tall.
+func _link(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
-	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else phone_cols(_canvas_w()).x, maxf(NAV_H_PX, MSTheme.button_h()))
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", MSTheme.font("slant"))  # the leaning display face, as on PLAY and RACE
-	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
-	# Plain rows on a hairline (docs/ui/UI_SYSTEM.md: type carries the hierarchy, the car gets the screen); hover and
-	# focus draw the graphite plate and the red edge.
-	var clear: StyleBoxFlat = MSTheme.card(Color(0, 0, 0, 0), MSTheme.tint(MSTheme.TITANIUM, 0.14), 0)
-	clear.border_width_bottom = 1
-	clear.content_margin_left = MSTheme.px(22)
-	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.RED, 6)
-	hover.content_margin_left = MSTheme.px(22)
-	var focus: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), MSTheme.RED, 8)
-	focus.content_margin_left = MSTheme.px(22)
-	focus.draw_center = true
-	b.add_theme_stylebox_override("normal", clear)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", focus)
-	b.add_theme_stylebox_override("focus", focus)
-	b.add_theme_color_override("font_color", MSTheme.tint(MSTheme.PEARL, 0.86))
-	b.add_theme_color_override("font_hover_color", MSTheme.PEARL)
-	b.add_theme_color_override("font_focus_color", MSTheme.PEARL)
+	b.theme_type_variation = &"GhostButton"
+	b.custom_minimum_size = Vector2(0.0, maxf(NAV_H_PX, MSTheme.button_h()))
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_override("font", MSTheme.font("tracked"))
+	b.add_theme_font_size_override("font_size", MSTheme.px(17))
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.pressed.connect(handler)
 	MSTheme.press_feedback(b)
 	parent.add_child(b)
 	_nav_btns.append(b)
-	_intro_items.append(b)
 	_text_nodes.append([b, key])
 	return b
+
+
+## Picture tile: track art filling the tile (or a graphite ground for the garage car), a shade under the caption, the
+## caption bottom left in the leaning display face. The art draws behind the button so the caption stays on top.
+func _tile(parent: Container, key: String, art: String, handler: Callable, h: float) -> Button:
+	var b := Button.new()
+	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
+	b.custom_minimum_size = Vector2(0.0, h)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_contents = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_OFF
+	b.add_theme_font_override("font", MSTheme.font("slant"))
+	b.add_theme_font_size_override("font_size", MSTheme.px(TILE_PX))
+	b.add_theme_color_override("font_outline_color", MSTheme.OUTLINE)
+	b.add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
+	for st: String in ["normal", "hover", "pressed", "focus"]:
+		var sb: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), MSTheme.RED if st != "normal" else MSTheme.tint(MSTheme.PEARL, 0.18), 3 if st != "normal" else 1)
+		sb.draw_center = false
+		sb.content_margin_left = MSTheme.px(18)
+		sb.content_margin_top = h * 0.5  # the caption sits in the lower half, over the shade
+		sb.content_margin_bottom = MSTheme.px(6)
+		b.add_theme_stylebox_override(st, sb)
+	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(st, MSTheme.PEARL)
+	var ground := ColorRect.new()
+	ground.color = MSTheme.GRAPHITE_3
+	ground.show_behind_parent = true
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	b.add_child(ground)
+	if art != "" and ResourceLoader.exists(art):
+		var tr := TextureRect.new()
+		tr.name = "Art"
+		tr.texture = load(art) as Texture2D
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tr.show_behind_parent = true
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		b.add_child(tr)
+	var g := Gradient.new()
+	g.set_color(0, Color(MSTheme.GRAPHITE, 0.0))
+	g.set_color(1, Color(MSTheme.GRAPHITE, 0.88))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 4
+	gt.height = 64
+	gt.fill_from = Vector2(0.0, 0.0)
+	gt.fill_to = Vector2(0.0, 1.0)
+	var shade := TextureRect.new()
+	shade.name = "Shade"
+	shade.texture = gt
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.show_behind_parent = true
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.anchor_top = 0.35
+	b.add_child(shade)
+	b.pressed.connect(func() -> void: UiSounds.click())
+	b.pressed.connect(handler)
+	MSTheme.press_feedback(b)
+	parent.add_child(b)
+	_nav_btns.append(b)
+	_text_nodes.append([b, key])
+	return b
+
+
+## Pursuit tile: a thin light bar across the top, police blue into racing red.
+func _police_band(b: Button) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0.25, 0.45, 1.0, 0.9))
+	g.set_color(1, MSTheme.tint(MSTheme.RED, 0.9))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 64
+	gt.height = 4
+	var band := TextureRect.new()
+	band.name = "LightBar"
+	band.texture = gt
+	band.stretch_mode = TextureRect.STRETCH_SCALE
+	band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.show_behind_parent = true
+	band.anchor_right = 1.0
+	band.offset_bottom = float(MSTheme.px(6))
+	b.add_child(band)
 
 
 ## Elements fade in and rise, staggered. Runs one frame late so anchored panels have their final size and position.
@@ -894,6 +882,10 @@ func _refresh_stats() -> void:
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
 	_car_name.set_car(car_id)
+	if _garage_art != null:
+		var thumb: String = GarageHud.THUMB_DIR + car_id + ".png"
+		_garage_art.texture = load(thumb) as Texture2D if ResourceLoader.exists(thumb) else null
+		_garage_art.modulate = GarageHud._paint_tint(BrandPaint.for_car(car_id)) if GameState.has_chosen_paint(car_id) else Color.WHITE
 	_car_class.text = GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(car_id) else "garage.class_" + CarCatalog.class_id(car_id))
 	if stage != null and str(stage.get("car_id")) != car_id:
 		stage.call("show_car", car_id)
