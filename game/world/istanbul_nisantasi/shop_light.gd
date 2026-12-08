@@ -77,7 +77,6 @@ func _add(node_name: String, xfs: Array[Transform3D], radius: float, strength: f
 	sm.set_shader_parameter("strength", strength)
 	sm.set_shader_parameter("radius_m", radius)
 	sm.set_shader_parameter("vertical", vertical)
-	sm.set_shader_parameter("out_m", POOL_OUT_M)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = not vertical

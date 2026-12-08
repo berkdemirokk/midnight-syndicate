@@ -58,7 +58,7 @@ const BANNER_RANGE_M: float = 160.0
 ## Pavement: the concept's honed marble slabs with granite bands (ns_marble.gdshader, the paving uniforms plus a grid that
 ## follows the street) in place of the grey setts.
 const MARBLE: String = "res://world/istanbul_nisantasi/ns_marble.gdshader"
-const PAVING_COLOUR: Color = Color(0.56, 0.53, 0.48)  ## mid grey-beige by day: 0.74 read as a pale white slab (lead review round 3)
+const PAVING_COLOUR: Color = Color(0.45, 0.42, 0.38)  ## grey-beige by day: 0.74 and then 0.56 still read as a pale slab in the sun (lead review rounds 3-4)
 const PAVING_SLAB_M: float = 0.75
 ## The road's wetness (0.8 authored) took the slabs to 0.55: the concept's light stone keeps only a damp sheen.
 const PAVING_WET: float = 0.35
@@ -90,6 +90,7 @@ var _k: float = 0.0
 var _low: bool = false
 var _rng := RandomNumberGenerator.new()
 var _done: bool = false
+var lamp_pools: int = 0
 var _paved_yaw: Array = []  ## [global AABB, grid yaw] per pavement chunk
 
 
@@ -116,7 +117,7 @@ func _physics_process(_delta: float) -> void:
 	_build()
 	if tod == "night":
 		_night_palette(track)
-	print("[NisantasiBoulevard] trees %d, bulbs %d, cafe sets %d, people %d, bollards %d, vistas %d, banners %d, paved %d" % [trees.size(), bulbs, cafes.size(), people.size(), bollards.size(), vistas.size(), banners.size(), paved])
+	print("[NisantasiBoulevard] trees %d, bulbs %d, cafe sets %d, people %d, bollards %d, vistas %d, banners %d, paved %d, lamp pools %d" % [trees.size(), bulbs, cafes.size(), people.size(), bollards.size(), vistas.size(), banners.size(), paved, lamp_pools])
 
 
 ## Night palette (lead 2026-12-08, docs/research/NFS_ASPHALT_STUDY_2026-12-08.md): one dominant colour per district.
@@ -127,6 +128,10 @@ const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.77, 0.52), "neon_fill
 const NIGHT_POOL_TINT: Color = Color(0.95, 0.72, 0.5)
 ## Night pavement: darker honey marble with a wider slab-to-slab range and deeper veins, so the lit stone reads polished;
 ## at the day value it read as a pale slab brighter than the kerb (lead review 2026-12-08).
+const PAVE_EDGE_SHOP_M: float = -0.2  ## shop pool: centre 3.8 m out, marble to 3.6 m from the facade
+const PAVE_EDGE_LAMP_M: float = 0.6  ## lamp pool: the head stands about 0.6 m inside the kerb
+const LAMP_POOL_R_M: float = 4.2
+const LAMP_POOL_STRENGTH: float = 0.45
 const PAVING_NIGHT_COLOUR: Color = Color(0.5, 0.45, 0.38)
 const PAVING_NIGHT_TONE: float = 0.5
 const PAVING_NIGHT_VEIN: float = 0.85
@@ -395,6 +400,71 @@ func _street_yaw(track: Track, mi: MeshInstance3D) -> void:
 
 ## The shop pools (shop_light.gd, ns_marble_pool.gdshader) light the marble under them: they take the stone look of the
 ## pavement copy and, per pool, the street yaw of the smallest pavement chunk under it, so the lit slabs line up.
+## Street yaw of the smallest pavement chunk under o (marble grid_yaw), and the local z where the pavement ends.
+func _pool_custom(o: Vector3, edge: float) -> Color:
+	var best: float = INF
+	var yaw: float = 0.0
+	for e: Array in _paved_yaw:
+		var box: AABB = e[0]
+		if o.x < box.position.x or o.x > box.end.x or o.z < box.position.z or o.z > box.end.z:
+			continue
+		var area: float = box.size.x * box.size.z
+		if area < best:
+			best = area
+			yaw = float(e[1])
+	return Color(yaw, edge, 0.0, 0.0)
+
+
+## A lit marble pool under every street lamp head (concept05: a pool at each lamp), same material as the shop pools,
+## centred under the head, local +Z toward the road; the marble ends at the kerb just past the lamp. One draw.
+func _lamp_pools(track: Track, shop: MultiMeshInstance3D) -> void:
+	if _k <= 0.0:
+		return
+	var xfs: Array[Transform3D] = []
+	for l: Node in track.get_node("Lighting").get_children():
+		if not (l is Light3D and String(l.name).begins_with("lamp_head")):
+			continue
+		var p: Vector3 = (l as Node3D).global_position
+		var dup: bool = false
+		for q: Transform3D in xfs:
+			dup = dup or Vector2(q.origin.x - p.x, q.origin.z - p.z).length() < 3.0
+		if dup:
+			continue
+		var c: Vector3 = track.get_point_at(track.get_progress(p))
+		var to_road := Vector3(c.x - p.x, 0.0, c.z - p.z)
+		if to_road.length() < 1.0:
+			continue
+		var y: float = _ground(p, c.y + 0.2)
+		if is_nan(y):
+			continue
+		to_road = to_road.normalized()
+		var b := Basis(Vector3.UP.cross(to_road), Vector3.UP, to_road)
+		xfs.append(Transform3D(b, Vector3(p.x, y + 0.03, p.z)))
+	if xfs.is_empty():
+		return
+	var pl := PlaneMesh.new()
+	pl.size = Vector2.ONE * LAMP_POOL_R_M * 2.0
+	var mat: ShaderMaterial = (shop.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+	mat.set_shader_parameter("radius_m", LAMP_POOL_R_M)
+	mat.set_shader_parameter("strength", LAMP_POOL_STRENGTH * _k)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = pl
+	mm.instance_count = xfs.size()
+	var inv: Transform3D = global_transform.affine_inverse()
+	for i: int in xfs.size():
+		mm.set_instance_transform(i, inv * xfs[i])
+		mm.set_instance_custom_data(i, _pool_custom(xfs[i].origin, PAVE_EDGE_LAMP_M))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "LampMarblePools"
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	lamp_pools = xfs.size()
+
+
 func _light_pools(track: Track, stone: ShaderMaterial) -> void:
 	var mmi: MultiMeshInstance3D = track.find_child("ShopPools", true, false) as MultiMeshInstance3D
 	if mmi == null or not mmi.multimesh.use_custom_data:
@@ -414,17 +484,8 @@ func _light_pools(track: Track, stone: ShaderMaterial) -> void:
 			xf.origin.y = y + 0.03
 			mm.set_instance_transform(i, inv * xf)
 		var o: Vector3 = xf.origin
-		var best: float = INF
-		var yaw: float = 0.0
-		for e: Array in _paved_yaw:
-			var box: AABB = e[0]
-			if o.x < box.position.x or o.x > box.end.x or o.z < box.position.z or o.z > box.end.z:
-				continue
-			var area: float = box.size.x * box.size.z
-			if area < best:
-				best = area
-				yaw = float(e[1])
-		mm.set_instance_custom_data(i, Color(yaw, 0.0, 0.0, 0.0))
+		mm.set_instance_custom_data(i, _pool_custom(o, PAVE_EDGE_SHOP_M))
+	_lamp_pools(track, mmi)
 
 
 ## Copy of the road's paving material as light stone. TimeOfDay keeps its authored values in tod_* metas and scales
