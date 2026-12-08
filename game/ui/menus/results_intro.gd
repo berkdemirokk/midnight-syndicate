@@ -15,8 +15,8 @@ const REP_PX: int = 40
 const XP_PX: int = 24
 const STAR_R: float = 36.0
 const STAR_GAP: float = 24.0
-const DIM: float = 0.95  ## menu backdrop
-const DIM_OVER_RACE: float = 0.62  ## over the finish orbit: the car stays visible behind the numbers
+const DIM: float = 1.0  ## menu backdrop: opaque, nothing behind the numbers
+const DIM_OVER_RACE: float = 0.8  ## over the finish orbit: the car glows faintly through, the numbers stay clean
 const PLACE_IN_S: float = 0.4
 const STAR_T0: float = 0.55
 const STAR_STEP_S: float = 0.32
@@ -93,8 +93,22 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	_rep = rep
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.022, 0.03, DIM_OVER_RACE if over_race else DIM)
+	# Clean backdrop (the board is hidden underneath): a dark radial gradient, a touch lighter behind the numbers.
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.075, 0.085, 0.115))
+	grad.set_color(1, Color(0.008, 0.009, 0.013))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.45)
+	tex.fill_to = Vector2(1.05, 1.0)
+	tex.width = 1024  # 256 banded into rings on a 2556 px screen
+	tex.height = 512
+	var dim := TextureRect.new()
+	dim.texture = tex
+	dim.stretch_mode = TextureRect.STRETCH_SCALE
+	dim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dim.modulate.a = DIM_OVER_RACE if over_race else DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)

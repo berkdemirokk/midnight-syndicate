@@ -3,7 +3,7 @@
     2556,
     1179
   ],
-  "luma_max": 0.964,
+  "luma_max": 0.965,
   "luma_min": 0.0,
   "name": "ui_garage_upgrades_en_en",
   "perf": {
@@ -11,10 +11,10 @@
     "draw_calls": 231,
     "draw_calls_min": 231,
     "driver": "vulkan",
-    "fps": 405.562,
-    "frame_ms_avg": 2.466,
-    "frame_ms_p95": 2.601,
-    "frame_ms_p99": 2.665,
+    "fps": 399.987,
+    "frame_ms_avg": 2.5,
+    "frame_ms_p95": 3.123,
+    "frame_ms_p99": 3.169,
     "frames": 60,
     "objects": 648,
     "os": "Windows",

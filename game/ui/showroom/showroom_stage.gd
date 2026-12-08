@@ -15,10 +15,13 @@ const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
 const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_showroom.gd")
 const ROOM_TURN: float = PI  ## the room's sign wall faces the camera's rest direction: it stands behind the car
 const ROOM_RING_R: float = 2.85  ## the garage turntable radius (its floor ring is removed on this stage)
-const DAY_PHOTO: String = "res://assets/world/far_photo/far_city_day.jpg"  ## the day skyline through the glass
+const MENU_CITY_TINT: Color = Color(0.5, 0.52, 0.6)  ## night skyline through the glass, dimmed: a soft city glow behind the car, not bright squares
+const GREY_KEY_GAIN: float = 1.45  ## a grey (low-saturation) paint gets a stronger key so its body lines read
+const GREY_MIRROR: float = 0.5  ## and a stronger studio mirror in the clear coat
 const MENU_EXPOSURE: float = 1.3  ## lead brief 2026-12-08: a lit showroom, not a dark room
 const MENU_HAZE: Color = Color(0.075, 0.09, 0.12)  ## deep blue-grey depth haze: the room falls off into a soft gradient, the city behind blurs
 const MENU_FOG: float = 0.035
+const MENU_KEY_ENERGY: float = 9.0
 const MENU_KEY: Color = Color(1.0, 0.86, 0.70)  ## warm key: the body lines catch a gold-white highlight
 const MENU_RIM: Color = Color(0.62, 0.78, 1.0)  ## cool rims from behind on both sides: the silhouette separates from the room
 const MENU_LITE_MIRROR: float = 0.35  ## phone/Low floor mirror resolution: one car on a still stage, the menu can afford it
@@ -70,6 +73,7 @@ var camera: Camera3D
 var floor_material: ShaderMaterial
 var planar: Node = null
 var env: Environment
+var key: SpotLight3D
 
 var _yaw_off: float = 0.0  ## player's drag offset from the cinematic path, radians
 var _pitch_off: float = 0.0
@@ -104,9 +108,9 @@ func _ready() -> void:
 		add_child(planar)
 		planar.call("add_target_material", floor_material)
 		planar.call("set_enabled", true)
-	var key: SpotLight3D = get_node("Key") as SpotLight3D
+	key = get_node("Key") as SpotLight3D
 	key.light_color = MENU_KEY
-	key.light_energy = 9.0
+	key.light_energy = MENU_KEY_ENERGY
 	var rim: SpotLight3D = get_node("Rim") as SpotLight3D
 	rim.light_color = MENU_RIM
 	rim.light_energy = 9.0
@@ -116,7 +120,7 @@ func _ready() -> void:
 	room.name = "Room"
 	room.rotation.y = ROOM_TURN
 	add_child(room)
-	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0, DAY_PHOTO, Color(0.96, 0.97, 1.0))
+	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0, GARAGE_ROOM.CITY_PHOTO, MENU_CITY_TINT)
 	for n: String in ["TurntableGlow", "TurntableLip"]:  # no turntable here: the floor ring ran through the car plate text
 		room.get_node(n).queue_free()
 	# Glossy dark floor (after the room's polished-concrete setup): a wet-black mirror under the car.
@@ -227,9 +231,12 @@ func show_car(id: String) -> void:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	# The studio photo pass mirrored its softboxes through the body ripples as white blotches on the door, wing and arch
-	# (fx/r4-paint, 2026-12-04). The lite tier (Low, the phone default) drops it as the garage does: the sky radiance
-	# carries the gloss and the phone saves a pass over the body. The full tier reads a softer mip.
-	CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)  # menu: both tiers, the paint needs the softbox highlights (lead 2026-12-08)
+	# (fx/r4-paint, 2026-12-04). The garage drops it on Low; the menu keeps it on every tier (one car on a still stage) and
+	# reads the softest mip, so the clear coat carries soft softbox highlights rather than blotches.
+	var grey: bool = BrandPaint.for_car(id).s < 0.2  # lead 2026-12-08: the default grey read matte
+	if key != null:
+		key.light_energy = MENU_KEY_ENERGY * (GREY_KEY_GAIN if grey else 1.0)
+	CarMaterials.set_reflection(car, studio_pano(), GREY_MIRROR if grey else MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)  # menu: both tiers, the paint needs the softbox highlights (lead 2026-12-08)
 
 
 ## The studio set, shared by this stage (main menu) and the garage: environment, glossy floor with a planar mirror on
