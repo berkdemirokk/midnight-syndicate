@@ -3,7 +3,9 @@ extends "res://devtools/capture_scenario.gd"
 ## 90-degree views from 1 m above the player's grid slot, folded into an equirect panorama in the paint shader's own
 ## mapping (u = atan(x, z) / 2pi + 0.5, v = acos(y) / pi). Writes res://assets/vehicles/shared/street_pano_<track>_night.jpg,
 ## the file race_scene.gd already looks for. Original in-engine render, no outside imagery.
-## User args: --tracks=bogaz,galata (default: every Istanbul district without a panorama), --tod=night.
+## User args: --tracks=bogaz,galata (default: every Istanbul district without a panorama), --road-fill (the road half
+## becomes the street-level colour fading to dark: on Nisantasi the six views lit the road differently, which left
+## hard seams; the paint damps that half at night anyway).
 
 const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
@@ -97,6 +99,8 @@ func _bake(key: String) -> void:
 			var px: int = clampi(int((l.x / -l.z + 1.0) * 0.5 * FACE_PX), 0, FACE_PX - 1)
 			var py: int = clampi(int((1.0 - l.y / -l.z) * 0.5 * FACE_PX), 0, FACE_PX - 1)
 			out.set_pixel(x, y, imgs[fi].get_pixel(px, py))
+	if "--road-fill" in OS.get_cmdline_user_args():
+		_road_fill(out)
 	var name: String = cfg.track_scene.get_file().get_basename()
 	var path: String = "res://assets/vehicles/shared/street_pano_%s_night.jpg" % name
 	var err: Error = out.save_jpg(ProjectSettings.globalize_path(path), 0.95)
@@ -106,3 +110,31 @@ func _bake(key: String) -> void:
 	vp.queue_free()
 	scene.queue_free()
 	await cap.wait_frames(10)
+
+
+## Below the horizon: the colour just under the horizon, blurred along the row, fading to near black at the nadir.
+func _road_fill(out: Image) -> void:
+	var h0: int = OUT_H / 2 + 3
+	var band: int = 6
+	var row := PackedColorArray()
+	row.resize(OUT_W)
+	for x in OUT_W:
+		var c := Color(0, 0, 0)
+		for y in range(h0, h0 + band):
+			c += out.get_pixel(x, y)
+		row[x] = c / float(band)
+	var blur: int = 24
+	var smooth := PackedColorArray()
+	smooth.resize(OUT_W)
+	for x in OUT_W:
+		var c := Color(0, 0, 0)
+		for k in range(-blur, blur + 1):
+			c += row[posmod(x + k, OUT_W)]
+		smooth[x] = c / float(2 * blur + 1)
+	for y in range(h0, OUT_H):
+		var k: float = float(y - h0) / float(OUT_H - h0)
+		var f: float = pow(1.0 - k, 2.0) * 0.8
+		for x in OUT_W:
+			var c: Color = smooth[x] * f
+			c.a = 1.0
+			out.set_pixel(x, y, c)

@@ -60,7 +60,8 @@ func test_pool_off_the_road_and_moving() -> void:
 			check(p.distance_to(start[i]) < 0.01, "standing walker %d slid" % i)
 	metric("crowd_walkers_moving", moved)
 	metric("crowd_walkers_parked_cars_seen", w.cars.size())
-	check(w.cars.size() > 0, "walkers found no parked cars to keep clear of")
+	## Istiklal has no parked cars since Lane C e4a2ba35 (pedestrian street), so cars may be 0 here; the per-walker
+	## _near_car check above still holds whenever cars exist.
 	check(moved >= 1, "no walker moved in 30 frames")
 	var c: Dictionary = w.cost()
 	metric("crowd_walkers_tris", c["tris"])

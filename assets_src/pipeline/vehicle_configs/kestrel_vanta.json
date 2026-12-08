@@ -226,5 +226,28 @@
     "script": "kit_vehicle.py",
     "preset": "rombo",
     "from": "assets_src/third_party/vinish_cars/mid-engine-supercar.glb"
-  }
+  },
+  "node_boxes": [
+    {
+      "node": "wing",
+      "materials": [
+        "M_Carbon"
+      ],
+      "min": [
+        -0.9,
+        1.8,
+        1.0
+      ],
+      "max": [
+        0.9,
+        2.3,
+        1.25
+      ],
+      "pivot": [
+        0.0,
+        1.95,
+        1.08
+      ]
+    }
+  ]
 }
