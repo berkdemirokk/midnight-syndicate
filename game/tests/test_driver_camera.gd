@@ -209,7 +209,7 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	await _settle()
 	var fov_rest: float = _cam.fov
 	check_range(fov_rest, _cam.fov_rest - 0.5, _cam.fov_rest + 0.5, "FOV at rest (deg, the preset's rest lens)")
-	check_range(_cam.fov_rest, 40.0, 52.0, "rest lens is the medium chase lens (car fills about 40-48 % of the frame width, whole car and road ahead in view)")
+	check_range(_cam.fov_rest, 58.0, 66.0, "rest lens is the wide feel-first lens (preset D, 2026-12-08: the car about a fifth of the frame height)")
 	Input.action_press("accelerate")
 	await frames(STRAIGHT_FRAMES)
 	var fov_speed: float = _cam.fov
