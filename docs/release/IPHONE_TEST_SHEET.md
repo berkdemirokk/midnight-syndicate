@@ -88,10 +88,29 @@ Bir de genel olarak:
 - Ayarlar > Gizlilik ve Güvenlik > Analiz ve Geliştirmeler > Analiz Verileri içinde "Street Empire" ile başlayan bir
   dosya varsa adını yaz. Bu bir çökme kaydıdır. Varsa, TestFlight'ın kendi geri bildirim ekranından da gönderebilirsin.
 
+## 5b. Isınma testi: art arda 10 yarış (yaklaşık 30 dakika, ayrı bir gün olabilir)
+
+Başka oyunlarda en iyi telefonlar bile birkaç yarıştan sonra çok ısınıyor. Bizim oyunda bu ne zaman oluyor, onu görmek
+istiyoruz.
+
+1. Telefon soğukken başla. Şarj aleti takılı olmasın, kılıf çıkarılmış olsun.
+2. Ayarlara dokunma: DÜŞÜK (PERFORMANS) kalsın.
+3. **KARİYER > SERBEST YARIŞ > BOĞAZ > GECE** yarışını 10 kez art arda oyna. Aralarda mola verme.
+4. **1., 5. ve 10. yarışın sonunda** sonuç ekranındaki LAST RACE kartının fotoğrafını çek ve aşağıdaki satırı doldur.
+
+| Yarış | Telefonun arkası (soğuk / ılık / sıcak / elde tutulmayacak kadar sıcak) | Karttaki `p50` (2. satır, ms) | Pil % |
+|---|---|---|---|
+| 1 | | | |
+| 5 | | | |
+| 10 | | | |
+
+`p50` milisaniyedir. Saniyedeki kare sayısını (fps) biz hesaplarız (1000 / p50). Sen yalnızca sayıyı yaz.
+Yarışların arasında iOS "iPhone'un soğuması gerekiyor" uyarısı çıkarsa ya da ekran kararırsa kaçıncı yarışta olduğunu yaz.
+
 ## 6. Bana ne göndereceksin
 
-1. 6 fotoğraf (her pistte 2).
-2. Doldurduğun tablo.
+1. 6 fotoğraf (her pistte 2) ve ısınma testinden 3 fotoğraf.
+2. Doldurduğun iki tablo.
 3. Telefon modeli, iOS sürümü, yapı numarası.
 
 Bu sonuçlar GRAPHICS_BENCHMARK.md dosyasına telefon adıyla yazılır. Bilgisayar sayılarıyla karıştırılmaz.
