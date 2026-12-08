@@ -33,9 +33,10 @@ const MEZZ_SPAN_RAD: float = 1.55
 const WAINSCOT_H: float = 1.05  ## graphite panel wall under the window band
 
 
-static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: float, plate_y: float) -> void:
+## photo / photo_tint: the view through the glass (the main menu shows the day skyline: a lit room, not a dark one).
+static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: float, plate_y: float, photo: String = CITY_PHOTO, photo_tint: Color = Color(0.70, 0.71, 0.74)) -> void:
 	_floor(floor_material)
-	_city(parent)
+	_city(parent, photo, photo_tint)
 	_glass_frame(parent)
 	_wainscot(parent)
 	_sign_wall(parent)
@@ -94,14 +95,14 @@ static func _band(r: float, y0: float, y1: float, a0: float, a1: float, segments
 
 
 ## The skyline photo on a far ring: city lights below eye level, dusk sky above, as from a high floor.
-static func _city(parent: Node3D) -> void:
-	var tex: Texture2D = load(CITY_PHOTO) as Texture2D if ResourceLoader.exists(CITY_PHOTO) else null
+static func _city(parent: Node3D, photo: String, photo_tint: Color) -> void:
+	var tex: Texture2D = load(photo) as Texture2D if ResourceLoader.exists(photo) else null
 	var mi := MeshInstance3D.new()
 	mi.name = "CityView"
 	# 4 copies, 90 deg each (wider than the 73 deg view at 19.5:9), so the tower shows once per frame; the band is 1.5x
 	# taller to keep the photo's 2:1, scaled about the skyline row (y 2.8) so the horizon stays just above eye level.
 	mi.mesh = _band(CITY_R, -32.7, 25.8, 0.0, TAU, 96, 4.0)
-	mi.material_override = _unshaded(Color(0.70, 0.71, 0.74), tex)  # seen through tinted glazing: soft exterior light behind the car, not a poster
+	mi.material_override = _unshaded(photo_tint, tex)  # seen through tinted glazing: soft exterior light behind the car, not a poster
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.layers = 1
 	parent.add_child(mi)
