@@ -113,6 +113,9 @@ var _overlay: CanvasLayer = null
 var _watermark: Label = null
 var _touch: Node = null
 static var warmup_enabled: bool = true  ## measurement switch (devtools): false skips the pre-race warm-up
+## Track scene the loading card loaded on a worker thread (LoadingScreen); _load_track takes it instead of loading the
+## track on the main thread inside _ready, then drops it (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2a).
+static var preloaded_track: PackedScene = null
 var _warmed_key: String = ""  ## warm_key() of the last warm-up that ran to the end in this scene; a retry then skips it (pipelines stay cached)
 var _warm_pending_key: String = ""  ## key of the warm-up now running, promoted to _warmed_key when it finishes
 var _is_retry: bool = false
@@ -447,6 +450,7 @@ func _build_race() -> void:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
+	_preload_audio()
 	var key: String = warm_key(config_used)
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
@@ -477,7 +481,9 @@ static func warm_needed(key: String, warmed: String) -> bool:
 ## The track scene when it exists and is a Track, else the development circuit.
 func _load_track() -> Track:
 	if ResourceLoader.exists(config_used.track_scene):
-		var packed: PackedScene = load(config_used.track_scene) as PackedScene
+		var given: PackedScene = preloaded_track if preloaded_track != null and preloaded_track.resource_path == config_used.track_scene else null
+		preloaded_track = null
+		var packed: PackedScene = given if given != null else load(config_used.track_scene) as PackedScene
 		if packed != null:
 			var inst: Node = packed.instantiate()
 			var t: Track = inst as Track
@@ -899,6 +905,18 @@ func _apply_reflection() -> void:
 func _night_pano_path() -> String:
 	var district_pano: String = "res://assets/vehicles/shared/street_pano_%s_night.jpg" % config_used.track_scene.get_file().get_basename()
 	return district_pano if ResourceLoader.exists(district_pano) else STREET_PANO
+
+
+## Loads the music GO will start (and the chase track when police can join) and the car one-shots behind the card, not
+## in the racing frames (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
+func _preload_audio() -> void:
+	var mp: MusicPlayer = MusicPlayer.get_instance()
+	if mp != null:
+		mp.prepare_race()
+	if config_used.pursuit:
+		AudioLib.get_stream(MusicPlayer.PURSUIT_TRACK)
+	for id: StringName in CarAudio.ONE_SHOTS:
+		AudioLib.get_stream(id)
 
 
 ## Low preset, wet night: the road has no mirror, so it reflects the night street picture instead (wet_asphalt pano_strength).
