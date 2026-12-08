@@ -22,7 +22,7 @@ func test_smoke_puff_count_follows_particle_amount_scale() -> void:
 	var sm := TireSmoke.new()
 	add(sm)
 	await frames(1)
-	var scale_f: float = Settings.get_preset().particle_amount_scale
+	var scale_f: float = maxf(Settings.get_preset().particle_amount_scale, TireSmoke.MIN_AMOUNT_SCALE)
 	check(sm._emitters[0].amount == maxi(1, int(round(sm.puff_amount * scale_f))), "puff count %d ignores particle_amount_scale %.2f" % [sm._emitters[0].amount, scale_f])
 	await cleanup([sm])
 
