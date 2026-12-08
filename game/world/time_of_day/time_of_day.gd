@@ -66,8 +66,14 @@ const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
 const TRACK_HOURS: Dictionary = {
 	# Halfway back from 0.94 / fog 0.3 / zenith 0.05,0.21,0.62 / clouds 0.3: that grade made the frame dark and dull with a
 	# heavy blue sky and almost no clouds (gpu_verify 20261203_191912).
-	"istanbul_bogaz": {"day": {"exposure": 1.01, "fog_density": 0.45, "fog_aerial": 0.47, "grade_contrast": 1.14, "grade_saturation": 1.05, "road_vertical_streak": 1.0,
-		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}}},
+	# Bogaz feel pass (lead 2026-12-08, first race at sunset): day higher warm sun, warm fill, less haze, more saturation;
+	# sunset golden, not the brown haze (fog 0.45 / grade 1.05 read muddy on the Low phone frames). road_tile_scale 0.7:
+	# asphalt_02 at 4 m drew gravel-sized grain next to the car at 170-200 km/h (scan is 3 m; 2.8 m is about real size).
+	"istanbul_bogaz": {"day": {"exposure": 1.1, "fog_density": 0.35, "fog_aerial": 0.47, "grade_contrast": 1.12, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
+		"sun_elevation_deg": 42.0, "sun_color": Color(1.0, 0.9, 0.76), "sun_energy": 3.5, "ambient_energy": 1.2, "ambient_color": Color(0.9, 0.88, 0.9), "road_tile_scale": 0.7,
+		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}},
+		"sunset": {"sun_elevation_deg": 16.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.8, 0.66, 0.58), "fog_density": 0.25, "fog_color": Color(0.96, 0.74, 0.5),
+		"exposure": 1.12, "grade_contrast": 1.1, "grade_saturation": 1.22, "road_tile_scale": 0.7}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and
@@ -88,7 +94,12 @@ const TRACK_HOURS: Dictionary = {
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
 	# 0.42 (day/sunset value) keeps the mirror on the puddles and the streaks.
-	"istanbul_maslak": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}},
+	# Maslak feel pass (2026-12-08): the tower canyon read dark and cool by day and at sunset on the Low phone frames;
+	# a higher sun reaches the street, warm fill lifts the shaded glass, finer asphalt grain (see Bogaz).
+	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.92, 0.8), "sun_energy": 3.5, "ambient_energy": 1.45, "ambient_color": Color(0.9, 0.88, 0.88),
+		"exposure": 1.15, "grade_contrast": 1.1, "grade_saturation": 1.16, "fog_density": 0.4, "road_tile_scale": 0.7},
+		"sunset": {"sun_elevation_deg": 22.0, "sun_energy": 3.4, "ambient_energy": 1.5, "ambient_color": Color(0.82, 0.7, 0.62), "exposure": 1.15, "grade_contrast": 1.08, "grade_saturation": 1.2, "road_tile_scale": 0.7},
+		"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}},
 	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
@@ -178,6 +189,7 @@ var road_low_night: bool = false  ## Low preset, wet night, and ROAD_TONE darken
 var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their shaded side is not pure black (day overrides to 0)
 var road_specular: float = 0.75  ## asphalt specular, a share of the stock 0.5. Set per hour on its own: std_specular is a wall value and left the dry road with none. Night 0.75: at 1 stacked lamp highlights read as a white glass sheet
 var road_scan_contrast: float = 1.0  ## wet_asphalt scan_contrast: linear contrast of the asphalt scan around its mean 0.10 (day lifts it)
+var road_tile_scale: float = 1.0  ## asphalt tile_metres multiplier (grain size); per track in TRACK_HOURS
 var sett_albedo: float = 1.0  ## granite setts (M_Cobble) albedo_scale; per track in TRACK_HOURS (Taksim day: the light setts washed to white)
 var sett_contrast: float = 1.0  ## granite setts scan_contrast around 0.10; per track in TRACK_HOURS
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
@@ -670,6 +682,8 @@ func tune_material(m: Material) -> void:
 				var setts: bool = sm.resource_name == "M_Cobble"  # granite setts: own tone, half the asphalt grain (the old StandardMaterial normal_scale 0.5)
 				sm.set_shader_parameter("normal_strength", road_normal * (0.5 if setts else 1.0))
 				sm.set_shader_parameter("scan_contrast", sett_contrast if setts else road_scan_contrast)
+				if not setts:
+					_scale_param(sm, "tile_metres", road_tile_scale)
 				sm.set_shader_parameter("sheen_strength", _sheen_arg(road_sheen) * (LOW_NIGHT_ROAD_SHEEN if road_low_night else 1.0))
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
 				sm.set_shader_parameter("albedo_scale", sett_albedo if setts else road_albedo_scale)
