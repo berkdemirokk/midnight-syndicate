@@ -21,6 +21,28 @@ Bundle identifier: `com.berkdemirok.midnightsyndicate` (fixed; kept after the St
 - Run the real iPhone tests and the 20+ minute thermal sessions. Decide on any IAP products.
 - Invite TestFlight testers, approve each build for external testing, submit for review, press publish [E].
 
+## Still owner-only and open (2026-12-08, lane F)
+
+Agents prepare these and never do them. Release needs an independent score of at least 90 first (67 on 2026-12-08).
+
+1. **Yes to tag `ios-perf-1`** on the green CI head of `day/premium-push` (first commit with c5041e6b). It builds AND
+   uploads a device-test build to TestFlight: perf card switch on, every free-race track open (`perf_build`).
+   It is never the App Store build. Only an `ios-release-N` build may be submitted.
+2. **iPhone session** from that build, as in docs/release/IPHONE_TEST_SHEET.md: Low, Bogaz, Taksim and Nisantasi
+   night, 10 min each. Send 6 card photos plus heat, stutter and crash notes. This is the only source of iPhone numbers
+   (BLOCKERS B2, scorecard gap 1).
+3. **Store name and trademark check** of the app name and the car names (step 3, B18).
+4. **App Store Connect forms** (Apple account): app record (step 6), age rating (29), privacy labels (31), export
+   compliance (32). 1.0 is free with no in-app purchases (owner 2026-12-07, B24 closed), so steps 33 and 35 are
+   closed with no products. Do not create IAP products for 1.0.
+5. **Publish the privacy policy** at a public URL (step 30).
+6. **Approve the store text and screenshots** (steps 25 and 26). Decide on iPad (step 27); the preset is iPhone only.
+7. **Re-download** `super-saloon.glb` and `super-suv.glb` (CC BY, owner downloads) for the Sovereign and Titan cars.
+8. **Push every `ios-*` tag**, submit for review and press release (steps 41 and 42).
+
+Build notes for the owner's tags: the build number is the GitHub run number (it climbs by itself). The version is
+1.0. The StoreKit plugin builds only with the manual input `with_iap`, which stays off for 1.0.
+
 ## Ordered steps (each step blocks the ones below it)
 
 | # | step | owner | needs macOS | cost | status | evidence required to tick |
@@ -105,8 +127,9 @@ Bundle identifier: `com.berkdemirok.midnightsyndicate` (fixed; kept after the St
 
 ## Real-device test procedure (record these numbers, never desktop numbers)
 
-Desktop results are never iPhone results. The store build has no devtools (export_filter excludes devtools/*), so
-use a separate TEST build for this:
+Desktop results are never iPhone results. Current path (2026-12-08): the `ios-perf-N` build and its in-game perf card,
+steps in docs/release/IPHONE_TEST_SHEET.md. The older soak procedure below still applies when a Mac is at hand.
+The store build has no devtools (export_filter excludes devtools/*), so use a separate TEST build for this:
 - Same preset, `exclude_filter` = `tests/*` only, `user_data/accessible_from_files_app` = true, and a run scene that
   starts res://devtools/soak_boot.tscn (needs a lead-approved project.godot override). Never submit the test build.
 - Devices: list the model, iOS version, free storage and battery level at start (step 22).
