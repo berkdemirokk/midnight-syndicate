@@ -11,6 +11,7 @@ const SCENE: String = "res://race/race_scene.tscn"
 const TRACKS: Dictionary = {
 	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
 	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
+	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 }
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
