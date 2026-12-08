@@ -410,6 +410,7 @@ func _build_race() -> void:
 			fronts.name = "StreetFronts"
 			_world.add_child(fronts)
 			fronts.call("setup", track, config_used.time_of_day)
+			_skip_mirror_named(fronts, "Shops_")
 		var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
 		if Settings.get_preset_id() == "low":
 			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
@@ -777,6 +778,15 @@ func _make_camera() -> void:
 	var el: float = deg_to_rad(config_used.car_rim_elevation_deg)
 	rim.basis = Basis.looking_at(Vector3(0.0, -sin(el), cos(el)), Vector3.UP)
 	camera.add_child(rim)
+
+
+## Bogaz: the near-field 3D storefronts leave the wet-road mirror. The facade picture's own shop band (with its night
+## glow map) still reflects. Measured at the race-start peak (draw_breakdown --track=bogaz --at=1, High desktop,
+## 2026-12-08): the street fronts' mirror share went 13.4k -> 12.1k primitives.
+func _skip_mirror_named(root: Node, prefix: String) -> void:
+	for n: Node in root.find_children(prefix + "*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = n as GeometryInstance3D
+		gi.layers = (gi.layers & ~1) | MIRROR_SKIP_BIT
 
 
 ## Small street furniture, dressing and parked cars move from the default layer to the mirror-skip layer (the real cameras see both).
