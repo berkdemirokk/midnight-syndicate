@@ -537,11 +537,34 @@ def side_intake():
 
 def panels():
     set_mat(ob("Plane.038"), "fs_paint")       # quarter window becomes body: the glass ends at the door window
-    # the recess behind the front wheel: painted, it read as a dented step with a dark slot before the door
-    # (scorecard 2026-12-07c gap 9); dark, with louvres (fender_vent), it reads as a designed wheel-arch outlet
-    set_mat(ob("Plane.001"), "fs_trim_black")
+    # the panel behind the front wheel sat ~1 cm inside the fender and door around it: painted it read as a dented
+    # step (scorecard 2026-12-07c gap 9), all dark it read as a gap before the door (scorecard 2026-12-08 gap 3).
+    # It is pulled flush with its neighbours and painted; fender_vent lays a designed outlet on it.
+    outlet_flush()
+    set_mat(ob("Plane.001"), "fs_paint")
     set_mat(ob("Plane.014"), "fs_carbon")      # lowest front strip reads as a splitter
+    front_lip()
     set_mat(ob("Plane.026"), "fs_paint")       # rear glass becomes a slatted engine cover
+
+
+def front_lip():
+    """The carbon strip under the nose was a flat band on the bumper (scorecard 2026-12-08 gap 3: "flat front lip").
+    Its bottom rows (z < 0.196) slide 55 mm forward and the outer one 6 mm down, so the band ends in a blade that
+    stands out of the bumper; the push fades to 30 % at the corners (|y| 0.45 -> 0.68) to stay clear of the arches."""
+    o = ob("Plane.014")
+    mw = o.matrix_world
+    inv = mw.inverted()
+    xs = [(mw @ v.co).x for v in o.data.vertices]
+    front = min(xs)
+    for v in o.data.vertices:
+        w = mw @ v.co
+        if w.z < 0.196:
+            k = 1.0 - 0.7 * smoothstep(0.45, 0.68, abs(w.y))
+            w.x -= 0.055 * k
+            if w.x < front + 0.03 - 0.055 * k:   # the outer (front) bottom row: a sharper, lower leading edge
+                w.z -= 0.006
+            v.co = inv @ w
+    o.data.update()
 
 
 def engine_cover():
@@ -610,38 +633,87 @@ def mirrors():
         v.co = inv @ w
     stalk.data.update()
 
-    def glass(bm, surf, inv):
-        if conform_patch(bm, surf, inv, lambda u, v: Vector((1.0, -0.905 + 0.065 * u, 0.885 + 0.045 * v)),
-                         Vector((-1, 0, 0)), 6, 3, 0.0012, 0) is None:
-            raise RuntimeError("mirror glass missed the pod")
-    part_object("fs_mirror_glass", ob("Plane.040"), ["fs_chrome"], glass)
-
     # pod: Subsurf 1 over weighted bevels left a flat slab with cut ends (scorecard gap 9 "boxy mirror"); no bevel
-    # weights, two Subsurf levels and 20 % more height round it into a teardrop
+    # weights, two Subsurf levels and 20 % more height round it into a teardrop. It was still a small blob next to
+    # the door (scorecard 2026-12-08 gap 3: "small boxy mirror"): 40 % further out from its root on the arm and
+    # 15 % longer front to back, a real wing mirror of about 20 x 19 x 14 cm.
     pod = ob("Plane.040")
     bw = pod.data.attributes.get("bevel_weight_edge")
     if bw:
         for d in bw.data:
             d.value = 0.0
-    zc = sum((v.co.z for v in pod.data.vertices), 0.0) / len(pod.data.vertices)
-    for v in pod.data.vertices:
-        v.co.z = zc + (v.co.z - zc) * 1.2
+    pmw = pod.matrix_world
+    pinv = pmw.inverted()
+    W = [pmw @ v.co for v in pod.data.vertices]
+    zc = sum(w.z for w in W) / len(W)
+    xc = sum(w.x for w in W) / len(W)
+    root_y = max(w.y for w in W)   # the inboard end (the -Y half: the arm side is the larger y)
+    for v, w in zip(pod.data.vertices, W):
+        w = Vector((xc + (w.x - xc) * 1.15, root_y + (w.y - root_y) * 1.4, zc + (w.z - zc) * 1.2))
+        v.co = pinv @ w
     pod.data.update()
     for m in pod.modifiers:
         if m.type == "SUBSURF":
             m.levels = m.render_levels = 2
+    W = [pmw @ v.co for v in pod.data.vertices]
+    y0, y1 = min(w.y for w in W), max(w.y for w in W)
+    z0, z1 = min(w.z for w in W), max(w.z for w in W)
+
+    def glass(bm, surf, inv):  # the same share of the rear face as before (26-72 % across, 36-74 % up)
+        if conform_patch(bm, surf, inv, lambda u, v: Vector((1.0, y0 + (y1 - y0) * (0.26 + 0.46 * u),
+                                                             z0 + (z1 - z0) * (0.36 + 0.38 * v))),
+                         Vector((-1, 0, 0)), 6, 3, 0.0012, 0) is None:
+            raise RuntimeError("mirror glass missed the pod")
+    part_object("fs_mirror_glass", ob("Plane.040"), ["fs_chrome"], glass)
+
+
+def outlet_flush():
+    """Plane.001 (the panel between the front wheel arch and the door) moves out so its face meets the fender and door
+    cages around it: each vertex shifts by the y offset to the nearest neighbour-cage point (flange rows follow)."""
+    o = ob("Plane.001")
+    mw = o.matrix_world
+    inv = mw.inverted()
+    near = cage_bvh([ob("Plane"), ob("Plane.007")])
+    face = [v for v in o.data.vertices if (mw @ v.co).y < -0.950]   # the visible face; the flange row sits at -0.943
+    flange = [v for v in o.data.vertices if v not in face]
+    shift = {}
+    for v in face:
+        w = mw @ v.co
+        hit, _, _, dist = near.find_nearest(w)
+        dy = (hit.y - w.y) if hit is not None and dist < 0.12 else 0.0
+        shift[v.index] = dy
+    mean = sum(shift.values()) / max(len(shift), 1)
+    for v in face:
+        w = mw @ v.co
+        w.y += mean if abs(shift[v.index] - mean) > 0.01 else shift[v.index]  # outliers (a far hit) take the mean
+        v.co = inv @ w
+    for v in flange:
+        w = mw @ v.co
+        w.y += mean
+        v.co = inv @ w
+    o.data.update()
+    print("[redesign] outlet flush: mean shift %.4f m" % mean)
 
 
 def fender_vent():
-    """Three louvre blades across the dark wheel-arch outlet (Plane.001), proud of its floor like the front intakes."""
+    """The wheel-arch outlet on the flush Plane.001: a near-black throat under a raised dark bezel, crossed by three
+    carbon louvre blades (the front intakes' build), so it reads as an opening, not a step or a gap."""
     def build(bm, surf, inv):
         ray = Vector((0, 1, 0))
+        # the throat follows the panel's raked front edge (x -1.02 at the bottom, -0.985 at the top)
+        if conform_patch(bm, surf, inv, lambda u, v: Vector((-1.02 + 0.035 * v + (0.22 - 0.035 * v) * u, -3.0,
+                                                             0.618 + 0.105 * v)),
+                         ray, 16, 4, 0.0015, 1, rim=0.006, rim_proud=0.0045, rim_mat=2) is None:
+            raise RuntimeError("fender vent throat missed the outlet panel")
+        def xl(z):  # a blade runs from 12 mm inside the throat's raked front edge to 12 mm inside its rear edge
+            return -1.02 + 0.035 * (z - 0.618) / 0.105 + 0.012
         for k in range(3):
             z0 = 0.625 + 0.040 * k   # the outlet is hit by side rays over x -1.04..-0.78, z 0.61..0.73 (probe 2026-12-07)
-            if conform_patch(bm, surf, inv, lambda u, v, z0=z0: Vector((-1.03 + 0.235 * u, -3.0, z0 + 0.014 * v)),
-                             ray, 16, 1, 0.006, 0, rim=0.0, rim_proud=0.001) is None:
+            if conform_patch(bm, surf, inv, lambda u, v, z0=z0: Vector((xl(z0) + (-0.812 - xl(z0)) * u, -3.0,
+                                                                        z0 + 0.014 * v)),
+                             ray, 16, 1, 0.007, 0, rim=0.0, rim_proud=0.001) is None:
                 raise RuntimeError("fender vent blade %d missed the outlet" % k)
-    part_object("fs_fender_vent", ob("Plane.001"), ["fs_carbon"], build)
+    part_object("fs_fender_vent", ob("Plane.001"), ["fs_carbon", "fs_gasket", "fs_trim_black"], build)
 
 
 def chevron(bm, surf, inv, centre_fn, ray, w=0.08, h=0.030, stroke=0.010):

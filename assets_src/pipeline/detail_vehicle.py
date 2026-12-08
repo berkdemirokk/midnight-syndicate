@@ -240,10 +240,132 @@ def wheel_detail(ob):
     return 1
 
 
+def smoothstep(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def components(bm):
+    """Connected vertex groups (by edges) of the whole mesh."""
+    seen, out = set(), []
+    for v0 in bm.verts:
+        if v0.index in seen:
+            continue
+        stack, comp = [v0], []
+        seen.add(v0.index)
+        while stack:
+            v = stack.pop()
+            comp.append(v)
+            for e in v.link_edges:
+                w = e.other_vert(v)
+                if w.index not in seen:
+                    seen.add(w.index)
+                    stack.append(w)
+        out.append(comp)
+    return out
+
+
+def fender_groups(bm, axles):
+    """Vertex groups of the separate fender shells (outboard paint islands over an axle, > 1 m long) plus the small
+    plates inside their box (inner walls, arch lips); the headlamp mounts stand above the fender top and stay."""
+    comps = components(bm)
+    boxes = []
+    for c in comps:
+        xs = [abs(v.co.x) for v in c]
+        ys = [v.co.y for v in c]
+        zs = [v.co.z for v in c]
+        boxes.append((min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)))
+    fenders = [i for i, b in enumerate(boxes) if b[0] > 0.5 and b[1] > 0.84 and b[3] - b[2] > 1.0
+               and any(b[2] < yc < b[3] for yc in axles)]
+    groups = []
+    for i in fenders:
+        b = boxes[i]
+        side = 1.0 if comps[i][0].co.x > 0 else -1.0
+        verts = list(comps[i])
+        for j, c in enumerate(boxes):
+            if j in fenders or c[0] < 0.5 or comps[j][0].co.x * side < 0:
+                continue
+            if c[2] > b[2] - 0.05 and c[3] < b[3] + 0.05 and c[5] <= b[5] + 0.01:
+                verts += comps[j]
+        groups.append(verts)
+    return groups
+
+
+def shape_vintage(bm, roof, axles, paint):
+    """Takes the toy look out of the Lodos vintage body (scorecard 2026-12-08 gap 3, "cartoonish"):
+    - fenders: the separate fender shells sit 8 cm lower over each axle (the source left ~18 cm of air over the
+      tyre, so the arches read as bulging domes over small wheels), 35 % less outboard flare and the outer tips
+      (a pinched, lumpy vertex fan in the source) 55 % shorter (a vertex smoothing pass
+      was tried and crumpled the double-shell fender ends);
+    - panel gaps: the open seams between paint panels close to about 4 mm (they were 1-2 cm dark bands);
+    - roof (the wagon only): the greenhouse above the belt is 8 % lower."""
+    moved = 0
+    for grp in fender_groups(bm, axles):
+        uniq = list({v.index: v for v in grp}.values())
+        for v in uniq:
+            yc = min(axles, key=lambda a: abs(v.co.y - a))
+            wy = math.exp(-((v.co.y - yc) / 0.62) ** 2)
+            wz = smoothstep(0.50, 0.82, v.co.z)
+            v.co.z -= 0.08 * wy * wz
+            dy = v.co.y - yc
+            if (dy < 0) == (yc < 0):  # the tip also hangs below the bumper: its low edge folds up toward it
+                wt = smoothstep(0.30, 0.50, abs(dy))
+                if v.co.z < 0.56:
+                    v.co.z = v.co.z + (0.56 - v.co.z) * 0.8 * wt
+            if abs(dy) > 0.45 and (dy < 0) == (yc < 0):  # the outer tip (nose / tail end): a pinched, lumpy fan in
+                v.co.y = yc + math.copysign(0.45 + (abs(dy) - 0.45) * 0.45, dy)  # the source, pulled in to the bumper
+            ax = abs(v.co.x)
+            if ax > 0.82:
+                v.co.x = math.copysign(0.82 + (ax - 0.82) * 0.65, v.co.x)
+        moved += len(uniq)
+    if roof:
+        for v in bm.verts:
+            if v.co.z > 1.08 and v.co.y > -0.6:
+                v.co.z = 1.08 + (v.co.z - 1.08) * 0.92
+    seams = close_seams(bm, paint)
+    return moved, seams
+
+
+def close_seams(bm, paint, target=0.004, reach=0.025):
+    """Every open border vertex of a paint panel that faces a border vertex of another panel across a tangential gap
+    (wider than target, closer than reach, same facing) moves half of the extra width toward it; both sides do,
+    so the seam ends up about target wide. Shell thickness (an offset along the normal) is not a seam."""
+    from mathutils.kdtree import KDTree
+    border = [v for v in bm.verts if v.is_boundary and v.link_faces and all(f.material_index == paint for f in v.link_faces)]
+    if not border:
+        return 0
+    comp_of = {}
+    for k, c in enumerate(components(bm)):
+        for v in c:
+            comp_of[v.index] = k
+    kd = KDTree(len(border))
+    for i, v in enumerate(border):
+        kd.insert(v.co, i)
+    kd.balance()
+    moves = []
+    for v in border:
+        n = v.normal
+        best = None
+        for co, i, d in kd.find_range(v.co, reach):
+            w = border[i]
+            if comp_of[w.index] == comp_of[v.index] or d <= target:
+                continue
+            if w.normal.dot(n) < 0.7 or abs((co - v.co).dot(n)) > 0.35 * d:
+                continue
+            if best is None or d < best[1]:
+                best = (co, d)
+        if best is not None:
+            co, d = best
+            moves.append((v, (co - v.co).normalized() * ((d - target) / 2)))
+    for v, dv in moves:
+        v.co += dv
+    return len(moves)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     preset, src, out = argv[0], argv[1], argv[2]
-    assert preset == "vintage"
+    assert preset in ("vintage", "vintage_wagon", "vintage_open")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=src)
     for o in list(bpy.data.objects):
@@ -260,6 +382,12 @@ def main():
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.faces.ensure_lookup_table()
+    shaped = (0, 0)
+    if preset != "vintage":
+        axles = sorted({round(sum(v.co.y for v in w.data.vertices) / len(w.data.vertices), 3) for w in wheels})
+        shaped = shape_vintage(bm, preset == "vintage_wagon", [axles[0], axles[-1]],
+                               next(i for i, m in enumerate(me.materials) if m and m.name.startswith("Paint_")))
+        print("SHAPE axles=%s fender_verts=%d seam_verts=%d" % (axles, shaped[0], shaped[1]))
     n_head = lamp_bezels(bm, me, "Lamp_Glass", True)
     n_tail = lamp_bezels(bm, me, "Lens_Red", False)
     n_grille = grille(bm, me)

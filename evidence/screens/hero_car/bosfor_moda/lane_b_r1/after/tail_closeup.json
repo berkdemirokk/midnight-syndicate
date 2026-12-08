@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.954,
+  "luma_min": 0.0,
+  "name": "tail_closeup",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 40,
+    "draw_calls_min": 40,
+    "driver": "vulkan",
+    "fps": 671.682,
+    "frame_ms_avg": 1.489,
+    "frame_ms_p95": 3.038,
+    "frame_ms_p99": 3.209,
+    "frames": 60,
+    "objects": 40,
+    "os": "Windows",
+    "primitives": 90610,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 461.181,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/lane-b-cars-8d729c/evidence/screens/car_studio_any/tail_closeup.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "car_studio_any"
+}
