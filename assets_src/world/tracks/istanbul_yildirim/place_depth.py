@@ -22,8 +22,9 @@ SRC = os.path.join(HERE, "layout_out", "istanbul_yildirim_layout.json")
 DST = os.path.join(ROOT, "game", "assets", "world", "istanbul_yildirim", "istanbul_yildirim_layout.json")
 
 # (side, s of the block, metres back). Kept clear of the hero terraces (s 84-110), the bakeries and the Shato block.
-SETBACKS = [("left", 48.2, 3.0), ("left", 93.5, 2.0), ("left", 150.2, 3.5), ("left", 183.9, 2.0), ("left", 257.7, 3.0),
-            ("right", 54.3, 3.0), ("right", 124.9, 2.5), ("right", 165.1, 3.5), ("right", 226.6, 2.0), ("right", 280.4, 3.0)]
+# depths x1.6 in round 3: 2-3.5 m read only faintly down the race view (lead review 2026-12-08)
+SETBACKS = [("left", 48.2, 4.8), ("left", 93.5, 3.2), ("left", 150.2, 5.6), ("left", 183.9, 3.2), ("left", 257.7, 4.8),
+            ("right", 54.3, 4.8), ("right", 124.9, 4.0), ("right", 165.1, 5.6), ("right", 226.6, 3.2), ("right", 280.4, 4.8)]
 ALLEYS = [("left", 120.6), ("right", 138.8), ("left", 231.4), ("right", 198.2)]
 LANE_SRC = ("left", 282.81)       # the generator lane copied into each gap
 ATTACHED = ("sign", "street_wall")  # prop categories that hang on a facade and move with it

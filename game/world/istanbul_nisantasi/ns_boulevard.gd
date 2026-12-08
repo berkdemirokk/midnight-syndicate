@@ -58,7 +58,7 @@ const BANNER_RANGE_M: float = 160.0
 ## Pavement: the concept's honed marble slabs with granite bands (ns_marble.gdshader, the paving uniforms plus a grid that
 ## follows the street) in place of the grey setts.
 const MARBLE: String = "res://world/istanbul_nisantasi/ns_marble.gdshader"
-const PAVING_COLOUR: Color = Color(0.74, 0.71, 0.66)
+const PAVING_COLOUR: Color = Color(0.56, 0.53, 0.48)  ## mid grey-beige by day: 0.74 read as a pale white slab (lead review round 3)
 const PAVING_SLAB_M: float = 0.75
 ## The road's wetness (0.8 authored) took the slabs to 0.55: the concept's light stone keeps only a damp sheen.
 const PAVING_WET: float = 0.35
@@ -90,6 +90,7 @@ var _k: float = 0.0
 var _low: bool = false
 var _rng := RandomNumberGenerator.new()
 var _done: bool = false
+var _paved_yaw: Array = []  ## [global AABB, grid yaw] per pavement chunk
 
 
 func _physics_process(_delta: float) -> void:
@@ -375,6 +376,7 @@ func _pave(track: Track) -> void:
 			paved += 1
 	if copy == null:
 		return
+	_light_pools(track, copy)
 	var edge: ShaderMaterial = _stone(copy, EDGE_COLOUR, EDGE_BLOCK_M)
 	edge.set_shader_parameter("band_every", 0)
 	edge.set_shader_parameter("polish", 0.2)
@@ -388,6 +390,41 @@ func _street_yaw(track: Track, mi: MeshInstance3D) -> void:
 	var c: Vector3 = mi.global_transform * mi.get_aabb().get_center()
 	var t: Vector3 = track.get_tangent_at(track.get_progress(c))
 	mi.set_instance_shader_parameter(&"grid_yaw", atan2(t.x, t.z))
+	_paved_yaw.append([mi.global_transform * mi.get_aabb(), atan2(t.x, t.z)])
+
+
+## The shop pools (shop_light.gd, ns_marble_pool.gdshader) light the marble under them: they take the stone look of the
+## pavement copy and, per pool, the street yaw of the smallest pavement chunk under it, so the lit slabs line up.
+func _light_pools(track: Track, stone: ShaderMaterial) -> void:
+	var mmi: MultiMeshInstance3D = track.find_child("ShopPools", true, false) as MultiMeshInstance3D
+	if mmi == null or not mmi.multimesh.use_custom_data:
+		return
+	var pm: ShaderMaterial = mmi.material_override as ShaderMaterial
+	for p: String in ["base_colour", "stone_m", "joints", "granite_colour", "band_every", "tone_spread", "vein_depth"]:
+		pm.set_shader_parameter(p, stone.get_shader_parameter(p))
+	var mm: MultiMesh = mmi.multimesh
+	var inv: Transform3D = mmi.global_transform.affine_inverse()
+	for i: int in mm.instance_count:
+		var xf: Transform3D = mmi.global_transform * mm.get_instance_transform(i)
+		# the pool was laid at the building base, under the raised pavement (depth-hidden): lift it onto the stone,
+		# measured 1.8 m in front of the facade
+		var probe: Vector3 = xf.origin - xf.basis.z.normalized() * 2.0
+		var y: float = _ground(probe, xf.origin.y)
+		if not is_nan(y) and y + 0.03 > xf.origin.y:
+			xf.origin.y = y + 0.03
+			mm.set_instance_transform(i, inv * xf)
+		var o: Vector3 = xf.origin
+		var best: float = INF
+		var yaw: float = 0.0
+		for e: Array in _paved_yaw:
+			var box: AABB = e[0]
+			if o.x < box.position.x or o.x > box.end.x or o.z < box.position.z or o.z > box.end.z:
+				continue
+			var area: float = box.size.x * box.size.z
+			if area < best:
+				best = area
+				yaw = float(e[1])
+		mm.set_instance_custom_data(i, Color(yaw, 0.0, 0.0, 0.0))
 
 
 ## Copy of the road's paving material as light stone. TimeOfDay keeps its authored values in tod_* metas and scales
