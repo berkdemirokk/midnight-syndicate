@@ -42,6 +42,8 @@ func test_fade_restarts_and_footer_buttons_are_tall() -> void:
 	var first: Tween = screen.get("_fade_tw")
 	screen.show_results(_rows(), {"cash": 10, "rep": 1})
 	check(first == null or not first.is_valid(), "a second show_results kills the previous fade tween")
+	if screen.intro != null:  # the reward intro holds the board hidden until it finishes; skip it like a tap
+		screen.intro.finish()
 	await frames(40)
 	check(board.modulate.a == 1.0, "board ends fully opaque after the fade")
 	var tall: bool = true
