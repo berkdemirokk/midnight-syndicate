@@ -71,7 +71,7 @@ func test_plain_groups_keep_plain_roofs() -> void:
 	pf.free()
 
 ## Bogaz party walls are dressed (wall_fx): the window grid is sized from the group (eave height, shop band, four storeys, half width);
-## Maslak keeps plain textured walls; Arden Bay uses the modern style.
+## Maslak keeps plain textured walls; Ortakoy uses the modern style.
 func test_party_wall_dressing_per_track() -> void:
 	var group: Dictionary = _group()
 	check(bool(group.get("wall_fx", false)), "the bogaz group does not ask for dressed walls")
@@ -87,7 +87,7 @@ func test_party_wall_dressing_per_track() -> void:
 		check(is_equal_approx(float(m.get_shader_parameter("storey_h")) * float(PhotoFronts.WALL_STOREYS), h - shop_m), "four storeys do not fill the wall above the shop")
 		check(is_equal_approx(float(m.get_shader_parameter("wall_uv_m")), float(group["wall_uv"])), "wall_uv_m differs from the house mesh UV scale")
 	pf.free()
-	# Maslak's office rows stay plain; Arden Bay's brick rows are dressed in the modern style (no timber, shutters or
+	# Maslak's office rows stay plain; Ortakoy's brick rows are dressed in the modern style (no timber, shutters or
 	# cumba), so they never borrow the Bosphorus look; Galata's brick market rows take the Istanbul style.
 	for g: Variant in (PhotoFronts.SETS["istanbul_maslak"]["groups"] as Array):
 		check(not bool((g as Dictionary).get("wall_fx", false)), "istanbul_maslak rows must not get the dressed window grid")

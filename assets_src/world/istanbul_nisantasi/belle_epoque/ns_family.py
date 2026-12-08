@@ -30,7 +30,7 @@ def set_style(style):
 
 # invented shop names for the fascia (no real brands)
 SHOP_NAMES = ["MAISON LERA", "ATELIER SEVAL", "KALEM & IPEK", "ROSE TERZI", "NOVA SOIE", "LIVA",
-              "ARDEN COUTURE", "MIRA & DEFNE", "ESTEL", "SAFIR"]
+              "VERA COUTURE", "MIRA & DEFNE", "ESTEL", "SAFIR"]
 STRIP_M = 0.7     # walls are cut into horizontal strips this tall so vertex AO and the wash mask have samples
 
 # LOD level for everything built after set_lod(): 0 full, 1 distance version (cornice lines, openings, balcony slabs
