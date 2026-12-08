@@ -25,7 +25,7 @@ const LOD2_MAX: int = 7000
 ## The engine material contract (prepare_vehicle.py KNOWN): a hero may use no other name at LOD0.
 const ENGINE_MATERIALS: PackedStringArray = [
 	"M_Paint", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
-	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate",
+	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood",
 ]
 ## Cars whose source carries carbon parts: their LOD0 keeps a carbon surface instead of folding it into trim.
 ## The Revenant's Goblin source has no carbon parts (split.json maps none), so it is not listed.
