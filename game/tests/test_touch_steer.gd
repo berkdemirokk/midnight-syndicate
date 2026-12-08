@@ -75,3 +75,49 @@ func test_keyboard_ramp_unchanged() -> void:
 		check(got == int(pinned[kmh]), "keyboard ticks at %d km/h = %d, pinned %d" % [int(kmh), got, int(pinned[kmh])])
 	await cleanup(_nodes)
 	_nodes.clear()
+
+
+## iPhone build 22 (owner, 2026-12-08): touch steering read as no answer. One smoothing stage only: the driver's ramp
+## reaches 90 % lock in under 0.3 s at speed, and the car applies that steer to the wheel without its own follow lag.
+func test_touch_reaches_90_percent_wheel_under_0_3_s_at_speed() -> void:
+	_rig()
+	for kmh: float in [200.0, 300.0]:
+		var secs: float = _ticks_to_lock(kmh, true) * DT
+		metric("touch_s_to_90_%dkmh" % int(kmh), secs)
+		check(secs < 0.3, "touch 90 %% lock at %d km/h takes %.3f s, expected < 0.3 s" % [int(kmh), secs])
+	await cleanup(_nodes)
+	_nodes.clear()
+
+
+func test_touch_marks_the_steer_direct_and_keyboard_does_not() -> void:
+	_rig()
+	_driver.enabled = true
+	_driver.set_touch_steer(1.0)
+	_driver._physics_process(DT)
+	check(_car.input.steer_direct, "touch steer goes to the wheel without the car's follow lag")
+	_driver.set_touch_steer(0.0)
+	_driver._physics_process(DT)
+	check(_car.input.steer_direct, "releasing the pad keeps the touch path (the driver ramps back to centre)")
+	Input.action_press("steer_right")
+	_driver._physics_process(DT)
+	Input.action_release("steer_right")
+	check(not _car.input.steer_direct, "the keyboard keeps the car's follow lag (unchanged)")
+	_driver.enabled = false
+	await cleanup(_nodes)
+	_nodes.clear()
+
+
+func test_car_applies_a_direct_steer_in_one_tick() -> void:
+	_rig()
+	_driver.set_physics_process(false)  # the car reads the input set here, nothing overwrites it
+	_car.input.steer = 1.0
+	_car.input.steer_direct = true
+	await frames(1)
+	var want: float = deg_to_rad(_car.spec.steer_angle_low_deg)
+	check(absf(absf(_car.steer_angle_rad) - want) < want * 0.05, "direct steer: wheel at %.3f rad after one tick, want %.3f" % [_car.steer_angle_rad, want])
+	_car.steer_angle_rad = 0.0  # back to centre, then one tick on the old path
+	_car.input.steer_direct = false
+	await frames(1)
+	check(absf(_car.steer_angle_rad) < want * 0.5, "follow lag still applies without steer_direct (%.3f rad)" % _car.steer_angle_rad)
+	await cleanup(_nodes)
+	_nodes.clear()
