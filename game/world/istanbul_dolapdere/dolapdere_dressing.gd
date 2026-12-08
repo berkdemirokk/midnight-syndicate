@@ -58,6 +58,14 @@ const CLUTTER_GLB: String = "res://assets/world/istanbul_dolapdere/dd_clutter.gl
 const CLUTTER_CELL_M: float = 30.0
 const CLUTTER_RANGE_M: Array[float] = [60.0, 38.0]  ## High/Medium, Low (from the cell centre)
 const STOREY_M: float = 3.2
+## Roofline (lane D 2026-12-08): the concept's skyline is broken by chimneys and antennas; the game's hipped roofs read as
+## clean tile boxes against the sky. Istanbul kit rooftop pieces (kits/istanbul/ext, project-made) on the ridge of the
+## first-row houses (bld_ddh), found by a ray down on the block's collider, merged per cell into one draw.
+const ROOF_DIR: String = "res://assets/world/kits/istanbul/ext/"
+const ROOF_SHADER: Shader = preload("res://world/street_fronts/street_detail.gdshader")
+const ROOF_CELL_M: float = 60.0
+const ROOF_RANGE_M: Array[float] = [230.0, 120.0]  ## High/Medium, Low: the skyline is seen far up the street
+const ROOF_MIRROR_SKIP: int = 1 << 4
 
 var cars: Array[Node3D] = []
 var cables: int = 0
@@ -70,6 +78,8 @@ var bunting_flags: int = 0
 var shutters: int = 0  ## roller-shutter surfaces now drawn with dd_facade (tags)
 var clutter: Dictionary = {}  ## piece -> count placed
 var clutter_cells: int = 0
+var roof_pieces: Dictionary = {}  ## piece -> count placed on the roofs
+var roof_cells: int = 0
 var _done: bool = false
 
 
@@ -89,9 +99,31 @@ func _physics_process(_delta: float) -> void:
 	_age_walls(track, low, tod.is_night())
 	_lift_cars(lay, low)
 	_clutter(track, lay, low)
+	_roofline(track, lay, low, tod.is_night())
 	_cables(track, lay, tod.lamps_on)
 	if tod.is_night():
 		_dim_cloth(track)
+		_night_palette(track)
+
+
+## Night palette (lead 2026-12-08, docs/research/NFS_ASPHALT_STUDY_2026-12-08.md): one dominant colour per district.
+## Dolapdere = sodium orange (lamps, shop fills, their Low pools) cut by the cold fluorescent tubes of the garage bays.
+const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.56, 0.2), "neon_fill": Color(1.0, 0.6, 0.26), "workshop_fluor": Color(0.74, 0.9, 1.0)}
+const NIGHT_FLUOR_GAIN: float = 1.6  ## the bays have to read as cold boxes in the orange street
+const NIGHT_POOL_TINT: Color = Color(1.0, 0.56, 0.24)
+
+
+func _night_palette(track: Track) -> void:
+	for l: Node in track.get_node("Lighting").get_children():
+		if l is Light3D:
+			var src: String = String(l.name).rsplit("_", true, 1)[0]
+			if NIGHT_LIGHT.has(src):
+				(l as Light3D).light_color = NIGHT_LIGHT[src]
+				if src == "workshop_fluor":
+					(l as Light3D).light_energy *= NIGHT_FLUOR_GAIN
+	var pools: GeometryInstance3D = track.find_child("LampPools_warm", true, false) as GeometryInstance3D
+	if pools != null:
+		(pools.material_override as ShaderMaterial).set_shader_parameter("tint", NIGHT_POOL_TINT)
 
 
 func _lift_cars(lay: Dictionary, low: bool) -> void:
@@ -521,3 +553,78 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 		cmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		add_child(cmi)
 		clutter_cells += 1
+
+
+func _roofline(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var to_track: Transform3D = track.global_transform
+	var inv: Transform3D = global_transform.affine_inverse()
+	var cells: Dictionary = {}  # Vector2i -> Array of [piece, Transform3D]
+	var rng := RandomNumberGenerator.new()
+	var idx: int = 0
+	for d: Dictionary in lay["instances"]:
+		idx += 1
+		if String(d.get("kind", "")) != "building" or float(d.get("height_m", 0.0)) < 8.0:
+			continue
+		rng.seed = 104729 * idx + 3
+		var pa: Array = d["position"]
+		var o: Vector3 = to_track * Vector3(pa[0], pa[1], pa[2])
+		var fwd: Vector3 = (to_track.basis * Basis(Vector3.UP, float(d.get("yaw", 0.0))).z).normalized()
+		var right: Vector3 = Vector3.UP.cross(fwd).normalized()
+		var face := Basis(right, Vector3.UP, fwd)
+		var w: float = float(d.get("width_m", 8.0))
+		var dp: float = float(d.get("depth_m", 10.0))
+		var top: float = o.y + float(d["height_m"]) + 6.0
+		var pitched: bool = String(d.get("asset", "")).begins_with("bld_ddh")
+		var out: Array = []
+		if pitched:
+			# hipped tile roofs: a chimney or two and an antenna on the ridge line
+			for k: int in rng.randi_range(1, 2):
+				out.append(["ist_chimney_a" if rng.randf() < 0.5 else "ist_chimney_b", rng.randf_range(-w * 0.25, w * 0.25), dp * rng.randf_range(0.4, 0.6), rng.randf_range(0.0, TAU)])
+			if rng.randf() < 0.6:
+				out.append(["ist_antenna", rng.randf_range(-w * 0.2, w * 0.2), dp * 0.5, rng.randf_range(0.0, TAU)])
+		else:
+			# flat workshop blocks: their collider box stands above the parapet (stair houses, the bounding box), so a
+			# piece on it floats in the sky (lane D round 1): left bare until the kit carries roof anchors
+			continue
+		for e: Array in out:
+			var at: Vector3 = o + right * float(e[1]) - fwd * float(e[2])
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, top, at.z), Vector3(at.x, o.y + 4.0, at.z), WORLD_MASK))
+			if hit.is_empty() or (hit["normal"] as Vector3).y < 0.5:
+				continue
+			var xf: Transform3D = inv * Transform3D(face.rotated(Vector3.UP, float(e[3])), Vector3(at.x, (hit["position"] as Vector3).y - 0.05, at.z))
+			var key := Vector2i(floori(xf.origin.x / ROOF_CELL_M), floori(xf.origin.z / ROOF_CELL_M))
+			if not cells.has(key):
+				cells[key] = []
+			(cells[key] as Array).append([e[0], xf])
+			roof_pieces[e[0]] = int(roof_pieces.get(e[0], 0)) + 1
+	var mat := ShaderMaterial.new()
+	mat.shader = ROOF_SHADER
+	mat.set_shader_parameter("night", 1.0 if night else 0.0)
+	var meshes: Dictionary = {}
+	for key: Vector2i in cells:
+		var centre := Vector3((float(key.x) + 0.5) * ROOF_CELL_M, 0.0, (float(key.y) + 0.5) * ROOF_CELL_M)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for e: Array in cells[key]:
+			if not meshes.has(e[0]):
+				meshes[e[0]] = StreetDetail._mesh_of(ROOF_DIR + String(e[0]) + ".glb")
+			if meshes[e[0]] == null:
+				continue
+			var xf: Transform3D = e[1]
+			StreetDetail._append(st, meshes[e[0]], Transform3D(xf.basis, xf.origin - centre))
+		st.set_material(mat)
+		var mesh: ArrayMesh = st.commit()
+		if mesh == null or mesh.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = "dd_roof_%d_%d" % [key.x, key.y]
+		mi.mesh = mesh
+		mi.layers = ROOF_MIRROR_SKIP
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = ROOF_RANGE_M[1 if low else 0]
+		mi.visibility_range_end_margin = 8.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mi)
+		mi.position = centre
+		roof_cells += 1

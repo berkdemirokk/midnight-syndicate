@@ -18434,10 +18434,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 88101,
-      "sha256": "54deae36567fb7fe68dcd0bbb80b3735594fab58ddf2a61c5e0206f8c3c0aaf1",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "bytes": 88099,
+      "sha256": "07efe89288421e41608183728d123eecbc67f0e3e6fb0e699ec40a4dbab22476",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29628,10 +29628,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 352716,
-      "sha256": "f07a252160259c8f7d18d4038441d6fcbd8c21e371b709b17b423e8e4087d56d",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "bytes": 351228,
+      "sha256": "842ce4548a63e4b5d8b393c3cecb7ac46a8cf85e1ace777458cf73e9385f968a",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29652,8 +29652,8 @@
       "material_count": 0,
       "bytes": 6415,
       "sha256": "451e1eb7705c07ae7b499cb1865dfc25efbab04f1ac6dc4e9a3d21f0e479cd69",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29674,8 +29674,8 @@
       "material_count": 0,
       "bytes": 3097,
       "sha256": "d427624f0a38ecf72e25e4e6f0b8c55ef93dc3dd6b98e63daf948e54f903e83a",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29689,10 +29689,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 455196,
-      "sha256": "17abb7c41bcb496383a45e55fdb1fc0d58b70a9ec2c38e2fa1a2d95f2a8c007b",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "bytes": 453408,
+      "sha256": "217c018c79920eed2ce1863dcb0a9cd3a93294326e5a8b65fc8498e05c78f6f2",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29713,8 +29713,8 @@
       "material_count": 0,
       "bytes": 6738,
       "sha256": "6f1ad50be9149bf5ffaecc0cabc87f2512a51a0a7829e236cf1a6bfdc611c8f8",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29735,8 +29735,8 @@
       "material_count": 0,
       "bytes": 3407,
       "sha256": "93f5a6219f02dd6749916cb343b4ec496b39b53e687ed0c0339096f380adf541",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29750,10 +29750,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 374020,
-      "sha256": "a927cfac9ff136c8cc703bf6f499eba32f21a65635ee4c640a1f6c92e07ef7e6",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "bytes": 372824,
+      "sha256": "b0f2910a32906ca3d69eb933d8efa1b65c3ab21dcd0c9254e191ecde996faad2",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29774,8 +29774,8 @@
       "material_count": 0,
       "bytes": 6988,
       "sha256": "704610528f8cb13421080c6c8c3526ebd2ae92fc6ba253b8404bf186d8f724cc",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29796,8 +29796,8 @@
       "material_count": 0,
       "bytes": 3079,
       "sha256": "344c1eb6a47e77a09fad9098912a5ce9bbd6de8a3e1904baa04ce9d980d63cff",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29811,10 +29811,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 463984,
-      "sha256": "f3f050432503a84a16206474fa65f2e8f4da5039ed2c53b4cf83a1c4fb2ef067",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "bytes": 462784,
+      "sha256": "8e0058d746c1735de7517aa6ae4f3c6d98e590a924c01f80078072b56e24fc47",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29835,8 +29835,8 @@
       "material_count": 0,
       "bytes": 7139,
       "sha256": "759bca5018bd840c82138f894be01df4b1a33ce5efae21465e259da1099023ff",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29857,8 +29857,8 @@
       "material_count": 0,
       "bytes": 3074,
       "sha256": "bfc96e22011b2f3d1733ffb06cf2dca08c68cfb21d0dfa6a66c1cd1317835e86",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29872,10 +29872,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 334468,
-      "sha256": "46219ccfa56d99eff85a330e1c96648cf9bc18c535d2b68e4d48cba1b5b8ccc3",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "bytes": 332944,
+      "sha256": "def4adb5479298784a71020f62593f4e5581e83e0c5b77d1864753b3450d4aed",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29896,8 +29896,8 @@
       "material_count": 0,
       "bytes": 6406,
       "sha256": "614f056761d2ac8fa6fb3b67174cbe85b6ebf989dc277c1b30cc4f38b3bcde74",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {
@@ -29918,8 +29918,8 @@
       "material_count": 0,
       "bytes": 3146,
       "sha256": "754848fd2827c9b1754ddc971647effafa9e6941923d04f34280f318ab3804c3",
-      "test_result": "pass",
-      "added": "2026-12-07",
+      "test_result": "unvalidated",
+      "added": "2026-12-08",
       "notes": "Modular Istanbul residential kit (assets_src/world/kit_istanbul_modular)"
     },
     {

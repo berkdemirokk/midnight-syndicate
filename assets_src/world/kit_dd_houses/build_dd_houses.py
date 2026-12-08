@@ -13,7 +13,7 @@ only copies those records for the Blender QA renders.
 What a house is (Balat / Dolapdere vernacular, drawn from public street photography, nothing copied):
 - a masonry ground floor (rubble stone, brick or render) with a small shop whose glass sits 0.7 m behind the wall (P6: >= 0.6 m),
   a roll-down shutter (open, half or closed), a sign band (anchor_sign_01) and a panelled street door;
-- upper floors in painted timber boarding or worn render, with a projecting cumba (0.8-1.0 m) carried on stepped corbels,
+- upper floors in painted timber boarding or worn render, with a projecting cumba (0.8-1.0 m) carried on carved timber consoles,
   tall sash windows with louvred shutters in moulded casings (>= 0.15 m relief), floor bands and corner boards;
 - a hipped tile roof with a deep eave; downpipe, wall AC, a satellite dish, laundry lines on brackets and sagging cables.
 LOD1 (Low preset 35-110 m) keeps the cumba, corbels, reveals, casings, bands, laundry and dish: the read survives Low.
@@ -107,13 +107,30 @@ def laundry_line(b, f, u0, u1, v, reach, rng, detail):
 
 
 def corbels(b, f, u0, u1, vb, proj, detail):
-    """Stepped timber brackets under the cumba (three steps on LOD0, two on LOD1), one at each end and about every 1.4 m."""
+    """Timber consoles under the cumba, one at each end and about every 1.4 m: a flat top under the soffit and a scooped
+    quarter-ellipse underside from the tip (0.14 m deep) back to the wall (0.95 m down). The stacked boxes of the first
+    version read as stair-stepped pixel blocks from the race camera (independent score 2026-12-08); the curve reads as a
+    carved bracket on LOD0 (6 segments) and LOD1 (3)."""
     n = max(1, int(round((u1 - u0) / 1.4)))
+    segs = 6 if detail else 3
+    tip, drop, hw = 0.14, 0.95, 0.07
+    # profile: (outward m, height under vb) from the wall to the tip
+    prof = []
+    for k in range(segs + 1):
+        th = math.pi - (math.pi / 2) * k / segs
+        x = 1.0 + math.cos(th)
+        prof.append((proj * x, drop - (drop - tip) * math.sin(th)))
     for k in range(n + 1):
         uc = min(max(u0 + (u1 - u0) * k / n, u0 + 0.1), u1 - 0.1)
-        steps = ((0.0, 0.22, 1.0), (0.22, 0.55, 0.62), (0.55, 0.9, 0.28)) if detail else ((0.0, 0.3, 1.0), (0.3, 0.75, 0.45))
-        for (a, c, fr) in steps:
-            bb.fbox(b, f, uc - 0.08, uc + 0.08, vb - c, vb - a, -proj * fr + (0.04 if fr == 1.0 else 0.0), 0.0, CORBEL)
+        ua, ub = uc - hw, uc + hw
+        for (x0, d0), (x1, d1) in zip(prof[:-1], prof[1:]):
+            for u, sgn in ((ua, -1.0), (ub, 1.0)):     # side faces, one trapezoid per segment
+                b.poly([f.P(u, vb, -x0), f.P(u, vb, -x1), f.P(u, vb - d1, -x1), f.P(u, vb - d0, -x0)], f.A * sgn, CORBEL)
+            # underside: faces down and out
+            nrm = (f.N * (d0 - d1) - Vector((0.0, 0.0, 1.0)) * (x1 - x0)).normalized()
+            b.poly([f.P(ua, vb - d0, -x0), f.P(ub, vb - d0, -x0), f.P(ub, vb - d1, -x1), f.P(ua, vb - d1, -x1)], nrm, CORBEL)
+        xe, de = prof[-1]
+        b.poly([f.P(ua, vb, -xe), f.P(ub, vb, -xe), f.P(ub, vb - de, -xe), f.P(ua, vb - de, -xe)], f.N, CORBEL)   # end grain
 
 
 def windows(ops, rng, f, us, v0, v1, w, wall, detail, p=0.45):

@@ -19,18 +19,18 @@ const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
 const CAR_CLEAR_M: float = 2.9  ## from a parked car's centre (4.6 m long)
 
-const TREE_STEP_M: float = 18.0
+const TREE_STEP_M: float = 11.0  ## 18 m left gaps of sky between the crowns: the concept's canopy closes over the pavement
 const TREE_KERB_M: float = 0.8   ## trunk this far past the road edge
-const TREE_SCALE: Vector2 = Vector2(0.72, 0.82)  ## of the 11.5 m photo plane: 8.3-9.4 m, crown reach about 3.5 m
+const TREE_SCALE: Vector2 = Vector2(0.84, 0.98)  ## of the 11.5 m photo plane: 9.7-11.3 m, crown reach about 4.2 m, so neighbours meet
 const TREE_RANGE_M: float = 260.0
-const GRID_CLEAR_M: Array[float] = [30.0, 70.0]  ## no tree from the grid to 30 m past the line: a photo card at the grid camera reads flat
+const GRID_CLEAR_M: Array[float] = [18.0, 50.0]  ## no tree from the grid to 30 m past the line: a photo card at the grid camera reads flat
 const BULBS_PER_TREE: int = 42
 const BULB_M: float = 0.2
 ## crown of the plane photo card in card space (fractions of the height): centre height, half width, half height
 const CROWN: Vector3 = Vector3(0.64, 0.27, 0.22)
 const POOL_RADIUS_M: float = 2.4
 const TINT: Color = Color(1.0, 0.84, 0.67)  ## about 3500 K: a neutral warm white, not the shop orange
-const TREE_SLIM: float = 0.6  ## card width factor: a plane's trunk is slim (0.4-0.5 m) under a high crown
+const TREE_SLIM: float = 0.72  ## card width factor: a plane's trunk is slim (0.4-0.5 m) under a high crown
 const TREE_NIGHT_GLOW: float = 0.45  ## of the photo's uplit night picture (Greenery uses 1.5): dark green crowns, lit edges
 
 const CAFE: String = "res://assets/world/props_cc0/cafe_set.glb"
@@ -55,13 +55,16 @@ const BANNER_SIZE: Vector2 = Vector2(0.62, 1.7)
 const BANNER_H_M: float = 3.55   ## centre height on the 4.9 m promenade lamp
 const BANNER_OUT_M: float = 0.42  ## from the pole toward the road
 const BANNER_RANGE_M: float = 160.0
-## Pavement: the concept's pale stone slabs in place of the grey setts (the shared paving shader, this track's copy)
-const PAVING_COLOUR: Color = Color(0.66, 0.63, 0.58)
-const PAVING_SLAB_M: float = 0.8
+## Pavement: the concept's honed marble slabs with granite bands (ns_marble.gdshader, the paving uniforms plus a grid that
+## follows the street) in place of the grey setts.
+const MARBLE: String = "res://world/istanbul_nisantasi/ns_marble.gdshader"
+const PAVING_COLOUR: Color = Color(0.74, 0.71, 0.66)
+const PAVING_SLAB_M: float = 0.75
 ## The road's wetness (0.8 authored) took the slabs to 0.55: the concept's light stone keeps only a damp sheen.
 const PAVING_WET: float = 0.35
-## The track's 0.5 m barrier along the pavement edge (M_Concrete_Wall) read as a dark band: a pale stone kerb block.
-const EDGE_COLOUR: Color = Color(0.72, 0.69, 0.64)
+## The track's 0.5 m barrier along the pavement edge (M_Concrete_Wall): pale stone read as a plastic jersey wall
+## (lane D review 2026-12-08); dark polished granite reads as the concept's granite kerb and planter course.
+const EDGE_COLOUR: Color = Color(0.16, 0.16, 0.17)
 const EDGE_BLOCK_M: float = 1.2
 const KIT: String = "res://assets/world/kits/istanbul/"
 const VISTA_S: Array[float] = [100.0, 560.0]  ## start of the Tesvikiye and Abdi Ipekci straights
@@ -110,7 +113,33 @@ func _physics_process(_delta: float) -> void:
 	_banners(track)
 	_pave(track)
 	_build()
+	if tod == "night":
+		_night_palette(track)
 	print("[NisantasiBoulevard] trees %d, bulbs %d, cafe sets %d, people %d, bollards %d, vistas %d, banners %d, paved %d" % [trees.size(), bulbs, cafes.size(), people.size(), bollards.size(), vistas.size(), banners.size(), paved])
+
+
+## Night palette (lead 2026-12-08, docs/research/NFS_ASPHALT_STUDY_2026-12-08.md): one dominant colour per district.
+## Nisantasi = warm white about 2900 K (lead review 2026-12-08: concept05 is warm; the cool white of round 2 read as a car park).
+## The shop fills sit a touch more neutral and less saturated than the lamps, so the boutique glass parts from the warm
+## apartment windows by saturation and brightness, never by blue.
+const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.77, 0.52), "neon_fill": Color(1.0, 0.86, 0.7)}
+const NIGHT_POOL_TINT: Color = Color(0.95, 0.72, 0.5)
+## Night pavement: darker honey marble with a wider slab-to-slab range and deeper veins, so the lit stone reads polished;
+## at the day value it read as a pale slab brighter than the kerb (lead review 2026-12-08).
+const PAVING_NIGHT_COLOUR: Color = Color(0.5, 0.45, 0.38)
+const PAVING_NIGHT_TONE: float = 0.5
+const PAVING_NIGHT_VEIN: float = 0.85
+
+
+func _night_palette(track: Track) -> void:
+	for l: Node in track.get_node("Lighting").get_children():
+		if l is Light3D:
+			var src: String = String(l.name).rsplit("_", true, 1)[0]
+			if NIGHT_LIGHT.has(src):
+				(l as Light3D).light_color = NIGHT_LIGHT[src]
+	var pools: GeometryInstance3D = track.find_child("LampPools_warm", true, false) as GeometryInstance3D
+	if pools != null:
+		(pools.material_override as ShaderMaterial).set_shader_parameter("tint", NIGHT_POOL_TINT)
 
 
 func _read_cars(track: Track) -> void:
@@ -136,7 +165,7 @@ func _trees(track: Track) -> void:
 			var ss: float = fposmod(s + (0.0 if side > 0.0 else TREE_STEP_M * 0.5), track.length)
 			var p: Vector3 = track.get_point_at(ss)
 			var right: Vector3 = _flat_right(track, ss) * side
-			for nudge: float in [0.0, 2.5, -2.5, 5.0]:
+			for nudge: float in [0.0, 2.0, -2.0, 4.0, -4.0]:
 				var tp: Vector3 = p + right * (half + TREE_KERB_M) + Vector3.UP.cross(right) * nudge
 				var ty: float = _ground(tp, p.y)
 				if is_nan(ty):
@@ -338,21 +367,35 @@ func _pave(track: Track) -> void:
 			if m.resource_name != "M_Paving" or not m is ShaderMaterial:
 				continue
 			if copy == null:
-				copy = _stone(m as ShaderMaterial, PAVING_COLOUR, PAVING_SLAB_M)
+				copy = _stone(m as ShaderMaterial, PAVING_COLOUR.lerp(PAVING_NIGHT_COLOUR, _k), PAVING_SLAB_M)
+				copy.set_shader_parameter("tone_spread", lerpf(0.26, PAVING_NIGHT_TONE, _k))
+				copy.set_shader_parameter("vein_depth", lerpf(0.55, PAVING_NIGHT_VEIN, _k))
 			mi.set_surface_override_material(i, copy)
+			_street_yaw(track, mi)
 			paved += 1
 	if copy == null:
 		return
 	var edge: ShaderMaterial = _stone(copy, EDGE_COLOUR, EDGE_BLOCK_M)
+	edge.set_shader_parameter("band_every", 0)
+	edge.set_shader_parameter("polish", 0.2)
 	for e: Array in edges:
 		(e[0] as MeshInstance3D).set_surface_override_material(e[1], edge)
 		paved += 1
+
+
+## The slab grid of a pavement chunk runs with the street at the chunk's centre (marble grid_yaw instance uniform).
+func _street_yaw(track: Track, mi: MeshInstance3D) -> void:
+	var c: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+	var t: Vector3 = track.get_tangent_at(track.get_progress(c))
+	mi.set_instance_shader_parameter(&"grid_yaw", atan2(t.x, t.z))
 
 
 ## Copy of the road's paving material as light stone. TimeOfDay keeps its authored values in tod_* metas and scales
 ## wetness by the hour; the copy keeps that ratio, so a later TimeOfDay pass sets the same values again.
 func _stone(src: ShaderMaterial, colour: Color, slab_m: float) -> ShaderMaterial:
 	var c: ShaderMaterial = src.duplicate() as ShaderMaterial
+	if c.shader.resource_path != MARBLE:
+		c.shader = load(MARBLE) as Shader
 	c.set_shader_parameter("base_colour", colour)
 	c.set_shader_parameter("stone_m", slab_m)
 	if c.has_meta(&"tod_base_colour"):

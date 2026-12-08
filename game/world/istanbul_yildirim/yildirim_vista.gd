@@ -33,12 +33,23 @@ const PLASTER: Array[Color] = [Color(0.72, 0.64, 0.52), Color(0.66, 0.5, 0.4), C
 const ROOF: Color = Color(0.42, 0.2, 0.14)
 const GROUND: Color = Color(0.17, 0.16, 0.12)
 const STONE: Color = Color(0.8, 0.77, 0.7)
+## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
+## mosque, as in the concept. A dark ribbon on the hill with its street lamps, a few cars' lights on it, houses kept off
+## it. (u, d) control points of a Catmull-Rom path; the first one sits on the axis where the canyon frames it.
+const HILL_STREET: Array[Vector2] = [Vector2(18.0, 370.0), Vector2(14.0, 420.0), Vector2(-6.0, 470.0), Vector2(-42.0, 512.0), Vector2(-86.0, 548.0), Vector2(-120.0, 590.0)]
+const HILL_STREET_W: float = 8.0
+const HILL_STREET_STEP: float = 7.0
+const HILL_LAMP_EVERY: float = 15.0
+const HILL_CARS: Array = [[0.22, true], [0.48, false], [0.7, true]]  ## [path fraction, tail lights (away from the camera)]
+const ASPHALT: Color = Color(0.07, 0.07, 0.075)
 const WINDOW: Array[Color] = [Color(1.0, 0.74, 0.42), Color(1.0, 0.82, 0.55), Color(0.95, 0.66, 0.36), Color(0.9, 0.88, 0.8)]
 
 var houses: int = 0
 var minarets: int = 0
 var bridge_lights: int = 0
 var lit_windows: int = 0
+var street_lamps: int = 0
+var _street: PackedVector2Array = PackedVector2Array()  ## the hill street sampled every HILL_STREET_STEP m (u, d)
 var _o: Vector3
 var _r: Vector3
 var _f: Vector3
@@ -67,6 +78,8 @@ func _physics_process(_delta: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_hill(st)
+	_sample_street()
+	_hill_street(st, float(look["lit"]) > 0.0, float(look["bridge"]))
 	_houses(st, float(look["lit"]))
 	_mosque(st)
 	_bridge(st, float(look["bridge"]))
@@ -124,7 +137,7 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 		var x: float = _rng.randf_range(-1.0, 1.0)
 		var u: float = signf(x) * pow(absf(x), 1.6) * U_HALF
 		var d: float = _rng.randf_range(D0, D1 - 15.0)
-		if Vector2(u, d).distance_to(MOSQUE_AT) < 40.0 * MOSQUE_SCALE:
+		if Vector2(u, d).distance_to(MOSQUE_AT) < 40.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 9.0):
 			continue
 		var w: float = _rng.randf_range(9.0, 16.0)
 		var dd: float = _rng.randf_range(7.0, 10.0)
@@ -152,6 +165,81 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 				var wc: Color = WINDOW[_rng.randi() % WINDOW.size()]
 				YdMesh.quad(st, p - ax * 0.75, p + ax * 0.75, p + ax * 0.75 + Vector3.UP * 1.6, p - ax * 0.75 + Vector3.UP * 1.6, -az, wc, 1.0)
 				lit_windows += 1
+
+
+func _sample_street() -> void:
+	var pts: Array[Vector2] = HILL_STREET
+	var n: int = pts.size()
+	for i: int in n - 1:
+		var p0: Vector2 = pts[maxi(i - 1, 0)]
+		var p1: Vector2 = pts[i]
+		var p2: Vector2 = pts[i + 1]
+		var p3: Vector2 = pts[mini(i + 2, n - 1)]
+		var steps: int = maxi(1, int(p1.distance_to(p2) / HILL_STREET_STEP))
+		for k: int in steps:
+			var t: float = float(k) / float(steps)
+			var t2: float = t * t
+			_street.append(0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (3.0 * p1 - p0 - 3.0 * p2 + p3) * t2 * t))
+	_street.append(pts[n - 1])
+
+
+func _near_street(p: Vector2, r: float) -> bool:
+	for q: Vector2 in _street:
+		if q.distance_squared_to(p) < r * r:
+			return true
+	return false
+
+
+## The ribbon follows the hill 0.4 m up; a pale kerb line on each edge, lamps on alternate sides, cars' lights on it.
+func _hill_street(st: SurfaceTool, lamps_on: bool, light: float) -> void:
+	var half: float = HILL_STREET_W * 0.5
+	var along: float = 0.0
+	var next_lamp: float = 0.0
+	var side: float = 1.0
+	for i: int in _street.size() - 1:
+		var a: Vector2 = _street[i]
+		var b: Vector2 = _street[i + 1]
+		var t: Vector2 = (b - a).normalized()
+		var nb: Vector2 = Vector2(-t.y, t.x)
+		var tb: Vector2 = ((_street[i + 2] if i + 2 < _street.size() else b) - a).normalized()
+		var nb2: Vector2 = Vector2(-tb.y, tb.x)
+		var pa: Array[Vector3] = [_ws(a - nb * half), _ws(a + nb * half)]
+		var pb: Array[Vector3] = [_ws(b - nb2 * half), _ws(b + nb2 * half)]
+		YdMesh.quad(st, pa[0], pa[1], pb[1], pb[0], Vector3.UP, ASPHALT)
+		for e: float in [-1.0, 1.0]:  # kerb lines: what draws the bend by day
+			var ka: Vector3 = _ws(a + nb * e * half)
+			var kb: Vector3 = _ws(b + nb2 * e * half)
+			YdMesh.quad(st, ka, kb, kb + Vector3.UP * 0.5, ka + Vector3.UP * 0.5, -_f, STONE.darkened(0.3))
+		var seg: float = a.distance_to(b)
+		while lamps_on and next_lamp <= along + seg:
+			var p: Vector2 = a.lerp(b, (next_lamp - along) / seg) + nb * side * (half + 0.8)
+			_glow(st, _ws(p) + Vector3.UP * 5.5, 2.2, Color(1.0, 0.74, 0.42), light)
+			_glow(st, _ws(p + nb * -side * 2.5) + Vector3.UP * 0.2, 3.5, Color(0.5, 0.36, 0.2), light * 0.6)  # pool on the road
+			street_lamps += 1
+			side = -side
+			next_lamp += HILL_LAMP_EVERY
+		along += seg
+	if light <= 0.0:
+		return
+	for c: Array in HILL_CARS:
+		var i: int = clampi(int(float(c[0]) * float(_street.size() - 1)), 0, _street.size() - 2)
+		var t: Vector2 = (_street[i + 1] - _street[i]).normalized()
+		var nb: Vector2 = Vector2(-t.y, t.x)
+		var lane: Vector2 = _street[i] + nb * (1.8 if bool(c[1]) else -1.8)
+		var col: Color = Color(1.0, 0.1, 0.06) if bool(c[1]) else Color(1.0, 0.92, 0.75)
+		for e: float in [-0.75, 0.75]:
+			_glow(st, _ws(lane + nb * e) + Vector3.UP * 0.8, 0.9, col, light * 1.3)
+
+
+## World point of (u, d) on the hill surface plus lift.
+func _ws(p: Vector2) -> Vector3:
+	return _w(p.x, p.y, _h(p.x, p.y) + 0.4)
+
+
+func _glow(st: SurfaceTool, at: Vector3, size: float, col: Color, light: float) -> void:
+	var x: Vector3 = _r * size * 0.5
+	var y: Vector3 = Vector3.UP * size * 0.5
+	YdMesh.quad(st, at - x - y, at + x - y, at + x + y, at - x + y, -_f, col, 1.4 * light)
 
 
 func _mosque(st: SurfaceTool) -> void:
