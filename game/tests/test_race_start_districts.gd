@@ -15,7 +15,10 @@ const TRACKS: Dictionary = {
 	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
 	"nisantasi": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	# Bogaz as the race_bogaz capture runs it: five rivals in the player's own car (no catalog mix), so no slower car to pass.
+	"bogaz_same_car": "res://world/istanbul_bogaz/istanbul_bogaz.tscn",
 }
+const SAME_CAR_SUFFIX: String = "_same_car"
 const AT_S: float = 10.0
 const MAX_PLACE: int = 3
 ## Nisantasi: the stand-in is wheel to wheel with 3rd at 10 s (0.05 s, 1.5 m behind). Fourth is allowed there only that close.
@@ -30,7 +33,7 @@ func test_good_launch_is_top_three_at_ten_seconds() -> void:
 	GameState.reset_profile()
 	var places: Dictionary = {}
 	for key: String in TRACKS:
-		var r: Dictionary = await _race(String(TRACKS[key]))
+		var r: Dictionary = await _race(String(TRACKS[key]), not key.ends_with(SAME_CAR_SUFFIX))
 		places[key] = r.get("place", -1)
 		metric("place_at_10s_" + key, r.get("place", -1))
 		metric("gap_ahead_s_at_10s_" + key, r.get("gap_s", -1.0))
@@ -47,7 +50,7 @@ func test_good_launch_is_top_three_at_ten_seconds() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE + ".bak"))
 
 
-func _race(track_scene: String) -> Dictionary:
+func _race(track_scene: String, rival_mix: bool = true) -> Dictionary:
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
@@ -57,7 +60,7 @@ func _race(track_scene: String) -> Dictionary:
 	cfg.car_scene = "res://vehicles/noctra_sable/noctra_sable.tscn"
 	cfg.car_spec_path = "res://vehicles/specs/noctra_sable.tres"
 	cfg.time_of_day = "night"
-	cfg.rival_mix = true
+	cfg.rival_mix = rival_mix
 	var scene: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	add(scene)

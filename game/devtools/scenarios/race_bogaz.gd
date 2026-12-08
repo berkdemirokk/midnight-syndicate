@@ -123,6 +123,8 @@ func run() -> void:
 	var since_go: float = (Time.get_ticks_msec() - _go_ms_value) / 1000.0
 	if since_go < RACING_SHOT_S:
 		await cap.wait_seconds(RACING_SHOT_S - since_go)
+	print("race_bogaz: place %d of %d at %.2f s after GO, %.0f km/h, perfect start %s" % [_scene.race.get_position(_scene.player),
+		OPPONENTS + 1, _scene.race.race_time, _scene.player.speed_kmh, str(_scene.player.launch_perfect)])
 	if short_run:
 		await cap.shot("racing_10s_%s" % _preset_arg())
 		return

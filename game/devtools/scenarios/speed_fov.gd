@@ -1,0 +1,66 @@
+extends "res://devtools/capture_scenario.gd"
+## Speed FOV frame pair on Bogaz: the real race (autopilot player, 5 mixed rivals, night), held until the player passes
+## MIN_KMH, then the sim is frozen (Engine.time_scale = 0) and the same frame is shot twice:
+##   bogaz_<preset>_fov_on   the game's chase lens at that speed (speed FOV, any nitro kick)
+##   bogaz_<preset>_fov_off  the chase camera stopped and its lens set back to the rest FOV (fov_rest): no speed FOV
+## Everything else (camera position, look point, car, rivals) is the same pixel for pixel, so the pair isolates the lens.
+## Optional: --tod=day|sunset|night (default night), --min-kmh=<n> (default 200).
+
+const SCENE: String = "res://race/race_scene.tscn"
+const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
+const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
+const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
+const OPPONENTS: int = 5
+const MIN_KMH: float = 200.0
+const WAIT_MAX_S: float = 150.0
+const SETTLE_FRAMES: int = 5
+
+
+func run() -> void:
+	var tod: String = "night"
+	var min_kmh: float = MIN_KMH
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--tod="):
+			tod = a.trim_prefix("--tod=")
+		elif a.begins_with("--min-kmh="):
+			min_kmh = float(a.trim_prefix("--min-kmh="))
+	var cfg := RaceConfig.new()
+	cfg.use_garage_paint = false
+	cfg.autopilot = true
+	cfg.laps = 2
+	cfg.opponent_count = OPPONENTS
+	cfg.rival_mix = true
+	cfg.track_scene = TRACK
+	cfg.time_of_day = tod
+	cfg.car_scene = CAR_SCENE
+	cfg.car_spec_path = CAR_SPEC
+	var scene: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
+	scene.config = cfg
+	tree.root.add_child(scene)
+	tree.auto_accept_quit = false
+	await cap.wait_frames(20)
+	if scene.dev_track_used or scene.dev_car_used:
+		cap.fail("dev track or dev car in use: not the real race")
+		return
+	var t0: int = Time.get_ticks_msec()
+	while (scene.race == null or scene.race.state != RaceManager.State.RACING or scene.player.speed_kmh < min_kmh) \
+			and (Time.get_ticks_msec() - t0) / 1000.0 < WAIT_MAX_S:
+		await cap.wait_frames(1)
+	if scene.player.speed_kmh < min_kmh:
+		cap.fail("speed_fov: the player never reached %.0f km/h (top %.0f)" % [min_kmh, scene.player.speed_kmh])
+		return
+	Engine.time_scale = 0.0
+	await cap.wait_frames(SETTLE_FRAMES)
+	var c: ChaseCamera = scene.camera
+	var pre: String = "bogaz_%s_%s" % [tod, Settings.get_preset_id()]
+	var on_deg: float = c.fov
+	print("speed_fov: %.1f km/h, race time %.2f s, nitro %s, place %d, fov_on %.2f deg" % [
+		scene.player.speed_kmh, scene.race.race_time, str(scene.player.nitro_active), scene.race.get_position(scene.player), on_deg])
+	await cap.shot(pre + "_fov_on")
+	c.set_process(false)
+	c.set_physics_process(false)
+	c.fov = c._screen_fov(c.fov_rest)
+	print("speed_fov: fov_off %.2f deg (rest lens %.1f), gain %.2f deg" % [c.fov, c.fov_rest, on_deg - c.fov])
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot(pre + "_fov_off")
+	Engine.time_scale = 1.0
