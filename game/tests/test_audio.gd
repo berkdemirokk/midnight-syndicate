@@ -325,6 +325,16 @@ func test_prepared_race_track_is_loaded_before_go_and_played_at_go() -> void:
 	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("_preload_audio()"), "race build does not preload the GO music")
 
 
+func test_every_car_one_shot_is_preloaded() -> void:
+	var src: String = FileAccess.get_file_as_string("res://audio/car_audio.gd")
+	var rx := RegEx.create_from_string("_one_shot[(]&\"([a-z_]+)\"")
+	for m: RegExMatch in rx.search_all(src):
+		check(CarAudio.ONE_SHOTS.has(StringName(m.get_string(1))), "one-shot %s is not in CarAudio.ONE_SHOTS" % m.get_string(1))
+	for id: StringName in CarAudio.ONE_SHOTS:
+		check(AudioLib.get_stream(id) != null, "one-shot %s does not load" % id)
+	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("CarAudio.ONE_SHOTS"), "race build does not preload the one-shots")
+
+
 func test_music_release_drops_streams_before_quit() -> void:
 	var m := MusicPlayer.get_instance()
 	await frames(3)

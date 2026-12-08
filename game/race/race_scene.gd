@@ -901,14 +901,16 @@ func _night_pano_path() -> String:
 	return district_pano if ResourceLoader.exists(district_pano) else STREET_PANO
 
 
-## Loads the music GO will start (and the chase track when police can join) behind the card, not in the first racing
-## frame (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
+## Loads the music GO will start (and the chase track when police can join) and the car one-shots behind the card, not
+## in the racing frames (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
 func _preload_audio() -> void:
 	var mp: MusicPlayer = MusicPlayer.get_instance()
 	if mp != null:
 		mp.prepare_race()
 	if config_used.pursuit:
 		AudioLib.get_stream(MusicPlayer.PURSUIT_TRACK)
+	for id: StringName in CarAudio.ONE_SHOTS:
+		AudioLib.get_stream(id)
 
 
 ## Low preset, wet night: the road has no mirror, so it reflects the night street picture instead (wet_asphalt pano_strength).
