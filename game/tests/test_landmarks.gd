@@ -196,7 +196,7 @@ func test_lod0_stone_is_sliced_and_culled_by_its_own_box() -> void:
 			pieces.append(mi)
 			tris += _tris(mi.mesh)
 	metric("landmark_lod0_pieces", pieces.size())
-	check(tris == 21676, "LOD0 slices hold %d triangles, the kit has 21676" % tris)
+	check(tris == 26674, "LOD0 slices hold %d triangles, the v2 kit has 26674 (landmark_mosque_v2_report.json)" % tris)
 	check(pieces.size() >= 6, "LOD0 is cut into slices, got %d meshes" % pieces.size())
 	for mi: MeshInstance3D in pieces:
 		check(is_zero_approx(mi.visibility_range_end), "%s keeps an engine range, it must follow the script switch" % mi.name)

@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.943,
+  "luma_min": 0.0,
+  "name": "dolapdere_day_spot_0",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 258,
+    "draw_calls_min": 258,
+    "driver": "vulkan",
+    "fps": 496.997,
+    "frame_ms_avg": 2.012,
+    "frame_ms_p95": 2.889,
+    "frame_ms_p99": 3.479,
+    "frames": 60,
+    "objects": 258,
+    "os": "Windows",
+    "primitives": 246447,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 765.622,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/district-dolapdere-75ea05/evidence/screens/tod_tracks/dolapdere_day_spot_0.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "tod_tracks"
+}

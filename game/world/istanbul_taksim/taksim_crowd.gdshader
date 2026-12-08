@@ -19,7 +19,7 @@ uniform float stride_m = 1.43;     // one walk cycle (two steps) in metres
 uniform float card_w = 1.0;
 uniform float card_h = 2.0;
 uniform float near_m = 12.0;
-uniform float thin_m = 35.0;
+uniform float thin_m = 30.0;
 
 varying flat float cell_index;
 varying float fade;
@@ -62,16 +62,16 @@ void vertex() {
 void fragment() {
 	// ordered dither for the loop ends and the near thinning (alpha scissor, no blending)
 	float d = fract(dot(floor(FRAGCOORD.xy), vec2(0.5, 0.25)) + fract(floor(FRAGCOORD.y) * 0.5) * 0.5);
-	float keep = clamp((mix(0.3, 1.0, smoothstep(near_m, thin_m, cam_dist)) - keep_r) * 5.0, 0.0, 1.0);
+	float keep = clamp((mix(0.12, 1.0, smoothstep(near_m, thin_m, cam_dist)) - keep_r) * 5.0, 0.0, 1.0);
 	float vis = fade * keep;
 	if (cam_dist < near_m || (vis < 0.999 && d >= vis)) {
 		discard;
 	}
 	vec2 cell = vec2(mod(cell_index, 32.0), floor(cell_index / 32.0));
 	vec4 c = texture(atlas, (cell + UV) / vec2(32.0, 16.0));
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	ALPHA_SCISSOR_THRESHOLD = 0.6;
 	ALPHA = c.a;
-	vec3 g = crowd_grade(c.rgb, 1.0 - UV.y, is_dress, rnd);
+	vec3 g = crowd_grade(c.rgb, 1.0 - UV.y, is_dress, rnd) * mix(0.3, 1.0, smoothstep(0.6, 0.95, c.a));  // edge texels carry bled background: darken them
 	ALBEDO = g * tone;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.08;

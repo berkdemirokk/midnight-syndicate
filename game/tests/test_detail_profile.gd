@@ -27,15 +27,21 @@ const PHONE_LOW: Dictionary = {"lod0_end_m": 35.0, "lod1_end_m": 110.0, "prop_lo
 ## Yildirim: Low LOD0 50 m (district look pass 2026-12-07: balconies and reveals of the first career district to 50 m).
 ## Measured phone profile, Low, 22 harness frames (tod_tracks day/sunset/night + yildirim_gate night, RTX 5060 Ti desktop,
 ## not an iPhone): worst 197,471 prims / 205 draws, under the 230k / 230 Low cap (evidence/district_yildirim/phone_low).
+## Dolapdere shares the 50 m Low LOD0 (2026-12-07 night: Low measured 176k / 171 draws at 35 m; lane must re-measure under 230k / 250).
 const PHONE_LOW_YILDIRIM: Dictionary = {"lod0_end_m": 50.0, "lod1_end_m": 110.0, "prop_lod1_begin_m": 20.0, "prop_far_end_m": 110.0, "parked_car_count": 48}
 
 
 func _low(path: String) -> Dictionary:
-	return PHONE_LOW_YILDIRIM if path.contains("yildirim") else PHONE_LOW
+	return PHONE_LOW_YILDIRIM if (path.contains("yildirim") or path.contains("dolapdere")) else PHONE_LOW
 
 
 ## Nisantasi: denser kerb parking for the boulevard concept (district pass 701b276e, 2026-12-07): 64 on the phone values, 110 on desktop.
+## Yildirim: desktop LOD0 27 m (lead-accepted budget cut 2026-12-07: High with AI cars beside the camera 413k, was 514k at 45 m).
 func _w(path: String, want: Dictionary) -> Dictionary:
+	if path.contains("yildirim") and want == DESKTOP:
+		var y: Dictionary = want.duplicate()
+		y["lod0_end_m"] = 27.0
+		return y
 	if not path.contains("nisantasi"):
 		return want
 	var d: Dictionary = want.duplicate()

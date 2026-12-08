@@ -2,25 +2,25 @@
  "car_id": "bosfor_yildirim",
  "source": "assets_src/third_party/vinish_cars/ardore/bosfor_yildirim.glb",
  "lod0": {
-  "tris": 100878,
+  "tris": 100868,
   "tris_by_node": {
-   "body": 24901,
-   "brake_FL": 3416,
-   "brake_FR": 3416,
-   "brake_RL": 3322,
-   "brake_RR": 3322,
+   "body": 24900,
+   "brake_FL": 3415,
+   "brake_FR": 3415,
+   "brake_RL": 3321,
+   "brake_RR": 3321,
    "col_body": 90,
    "exhaust": 3864,
    "glass": 4046,
-   "interior": 5192,
+   "interior": 5191,
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17523,
-   "underbody": 1751,
-   "wheel_FL": 7123,
-   "wheel_FR": 7123,
-   "wheel_RL": 7123,
+   "trim": 17518,
+   "underbody": 1749,
+   "wheel_FL": 7124,
+   "wheel_FR": 7124,
+   "wheel_RL": 7124,
    "wheel_RR": 7124
   },
   "slots_by_node": {
@@ -102,13 +102,13 @@
   "material_count": 13,
   "box": [
    [
-    -1.0724622011184692,
+    -1.072584629058838,
     -2.3082849979400635,
     0.0
    ],
    [
-    1.0724622011184692,
-    2.2644999027252197,
+    1.072584629058838,
+    2.264512777328491,
     1.1604803800582886
    ]
   ],
@@ -116,16 +116,16 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23539,
+  "tris": 23537,
   "tris_by_node": {
-   "body": 6223,
+   "body": 6222,
    "col_body": 90,
-   "glass": 806,
+   "glass": 808,
    "interior": 3894,
-   "lights_front": 482,
+   "lights_front": 480,
    "lights_rear": 376,
-   "trim": 7874,
-   "wheel_FL": 948,
+   "trim": 7872,
+   "wheel_FL": 949,
    "wheel_FR": 949,
    "wheel_RL": 948,
    "wheel_RR": 949
@@ -181,13 +181,13 @@
   "material_count": 8,
   "box": [
    [
-    -1.073216438293457,
+    -1.0697991847991943,
     -2.3082849979400635,
-    -0.0015407800674438477
+    -0.0013274848461151123
    ],
    [
-    1.073216438293457,
-    2.2655017375946045,
+    1.0697991847991943,
+    2.2647223472595215,
     1.1596148014068604
    ]
   ],
@@ -195,16 +195,16 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6174,
+  "tris": 7781,
   "tris_by_node": {
-   "body": 1990,
+   "body": 2478,
    "col_body": 90,
    "glass": 404,
    "lights_rear": 90,
-   "trim": 1793,
-   "wheel_FL": 452,
+   "trim": 2912,
+   "wheel_FL": 451,
    "wheel_FR": 452,
-   "wheel_RL": 451,
+   "wheel_RL": 452,
    "wheel_RR": 452
   },
   "slots_by_node": {
@@ -245,18 +245,19 @@
   "material_count": 5,
   "box": [
    [
-    -1.069553017616272,
+    -1.0716567039489746,
     -2.3082849979400635,
-    -0.00754159688949585
+    -0.0026562511920928955
    ],
    [
-    1.0693954229354858,
-    2.267711639404297,
-    1.1708091497421265
+    1.0716567039489746,
+    2.250999927520752,
+    1.1348178386688232
    ]
   ],
   "stray_verts_moved": {
-   "trim": 11
+   "body": 7,
+   "trim": 29
   },
   "tail_pipes": 0
  }

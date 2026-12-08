@@ -13,7 +13,7 @@ const SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshade
 const FIGURE_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_figure.gdshader")
 const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd")
 const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
-const FIGURE_DIR: String = "res://assets/world/kits/crowd/crowd_%s_lod0.glb"
+const FIGURE_DIR: String = "res://assets/world/kits/crowd/crowd_%s_lod%d.glb"
 ## Same order as the impostor atlas rows only by role: the dress model gets a one-piece garment grade.
 const FIGURES: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
 const TRAM_CLEAR_M: float = 12.0  ## no one on the tram's side within this far (along the track) of its centre
@@ -25,15 +25,18 @@ const BAND_IN_M: float = 0.8  ## nearest a person stands to the road edge
 const BAND_OUT_M: float = 3.3  ## farthest (the frontage is about 3.8 m past the edge)
 const ROAD_CLEAR_M: float = 0.6  ## a person's centre, and both ends of a walk, stay this far outside any road edge
 const CHUNK_M: float = 80.0  ## one card MultiMesh per 80 m of track
-const FIGURE_CHUNK_M: float = 60.0
+const FIGURE_CHUNK_M: float = 20.0  ## was 60: chunks are culled by their centre, 60 m kept ~150 figures in range
+const FIGURE_LOD0_M: float = 18.0  ## LOD0 (1100 tris) to here, LOD1 (290 tris) beyond
 const FIGURE_STEP_M: float = 2.0  ## a candidate figure or group every 2.4 m per side
 const WALK_SHARE: float = 0.62
-const CLUSTER_SHARE: float = 0.07  ## chance per card step of a standing cluster of 2 to 4 cards
+const CARDS_PER_STEP: int = 4  ## candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
+const CLUSTER_SHARE: float = 0.03  ## chance per card step of a standing cluster of 2 to 4 cards
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
-const DENSITY: Dictionary = {"high": 0.95, "medium": 0.8, "low": 0.55}
+const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
-const FIGURE_DENSITY: Dictionary = {"high": 0.9, "medium": 0.7, "low": 0.35}
-const FIGURE_RANGE_M: Dictionary = {"high": 58.0, "medium": 48.0, "low": 32.0}
+const FIGURE_DENSITY: Dictionary = {"high": 0.55, "medium": 0.7, "low": 0.2}  ## High was 0.9: ~240 figures x 1100 tris in range broke the 450k night budget
+const FIGURE_RANGE_M: Dictionary = {"high": 45.0, "medium": 48.0, "low": 32.0}
+const NIGHT_CARD_SHARE_HIGH: float = 0.7  ## High at night keeps 70 % of the cards (budget); the shader already drops them within 12-30 m
 const TOD: Dictionary = {
 	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
 	"sunset": {"tone": Vector3(0.9, 0.86, 0.82), "fill": 0.2},
@@ -62,6 +65,8 @@ func _build() -> void:
 	var density: float = float(DENSITY.get(preset, 0.5))
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var look: Dictionary = TOD.get(tod, TOD["night"])
+	if preset == "high" and tod == "night":
+		density *= NIGHT_CARD_SHARE_HIGH
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("atlas", ATLAS)
@@ -161,38 +166,45 @@ func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, prese
 	for key: int in groups:
 		var model: int = key % 16
 		if not meshes.has(model):
-			var inst: Node = (load(FIGURE_DIR % FIGURES[model]) as PackedScene).instantiate()
-			var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-			var mesh: ArrayMesh = (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
-			inst.free()
-			var box: AABB = mesh.get_aabb()
-			var m := ShaderMaterial.new()
-			m.shader = FIGURE_SHADER
-			m.set_shader_parameter("tone", look.tone)
-			m.set_shader_parameter("fill", float(look.fill) * 0.8)
-			m.set_shader_parameter("feet", box.position.y)
-			m.set_shader_parameter("body_h", box.size.y)
-			m.set_shader_parameter("whole", 1.0 if FIGURES[model] == "summer_dress" else 0.0)
-			for i: int in mesh.get_surface_count():
-				mesh.surface_set_material(i, m)
-			meshes[model] = mesh
+			var pair: Array = []
+			for lod: int in 2:
+				var inst: Node = (load(FIGURE_DIR % [FIGURES[model], lod]) as PackedScene).instantiate()
+				var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+				var mesh: ArrayMesh = (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
+				inst.free()
+				var box: AABB = mesh.get_aabb()
+				var m := ShaderMaterial.new()
+				m.shader = FIGURE_SHADER
+				m.set_shader_parameter("tone", look.tone)
+				m.set_shader_parameter("fill", float(look.fill) * 0.8)
+				m.set_shader_parameter("feet", box.position.y)
+				m.set_shader_parameter("body_h", box.size.y)
+				m.set_shader_parameter("whole", 1.0 if FIGURES[model] == "summer_dress" else 0.0)
+				for i: int in mesh.get_surface_count():
+					mesh.surface_set_material(i, m)
+				pair.append(mesh)
+			meshes[model] = pair
 		var list: Array = groups[key]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = true
-		mm.mesh = meshes[model]
-		mm.instance_count = list.size()
-		for i: int in list.size():
-			mm.set_instance_transform(i, list[i][0])
-			mm.set_instance_custom_data(i, list[i][1])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Figures%d_%s" % [key / 16, FIGURES[model]]
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = range_m
-		mmi.visibility_range_end_margin = 6.0
-		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-		add_child(mmi)
+		for lod: int in 2:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_custom_data = true
+			mm.mesh = meshes[model][lod]
+			mm.instance_count = list.size()
+			for i: int in list.size():
+				mm.set_instance_transform(i, list[i][0])
+				mm.set_instance_custom_data(i, list[i][1])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "Figures%d_%s_lod%d" % [key / 16, FIGURES[model], lod]
+			mmi.multimesh = mm
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.layers = TrafficCar.MIRROR_SKIP_BIT  # out of the wet-road mirror (budget); the card crowd still reflects
+			mmi.visibility_range_begin = 0.0 if lod == 0 else FIGURE_LOD0_M
+			mmi.visibility_range_end = FIGURE_LOD0_M if lod == 0 else range_m
+			mmi.visibility_range_end_margin = 2.0 if lod == 0 else 6.0
+			mmi.visibility_range_begin_margin = 0.0 if lod == 0 else 2.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			add_child(mmi)
 		seen[key / 16] = true
 	return seen.size()
 
@@ -201,14 +213,14 @@ func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, prese
 ## clusters of 2 to 4. Person, scale and heading are random per card and never repeat the previous card on a side.
 func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density: float, by_chunk: Dictionary) -> void:
 	var s: float = 1.0
-	var last: Array = [-1, -1]
+	var last: Array = [-1, -1, -1, -1, -1, -1, -1, -1]
 	while s < track.length:
 		var c: Vector3 = track.get_point_at(s)
 		var t: Vector3 = track.get_tangent_at(s)
 		t = Vector3(t.x, 0.0, t.z).normalized()
 		var right: Vector3 = t.cross(Vector3.UP).normalized()
-		for si: int in 2:
-			var side: float = -1.0 if si == 0 else 1.0
+		for si: int in 2 * CARDS_PER_STEP:
+			var side: float = -1.0 if si % 2 == 0 else 1.0
 			var roll: float = rng.randf()
 			var lat: float = half + rng.randf_range(BAND_IN_M, BAND_OUT_M)
 			var jitter: float = rng.randf_range(-0.5, 0.5)

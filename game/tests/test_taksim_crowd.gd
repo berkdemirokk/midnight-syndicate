@@ -17,7 +17,8 @@ func test_crowd_placed_off_the_road() -> void:
 	metric("taksim_crowd_people", crowd.people)
 	metric("taksim_crowd_chunks", crowd.chunks)
 	check(crowd.people >= 300, "only %d people" % crowd.people)
-	check(crowd.chunks <= 60, "%d crowd chunks" % crowd.chunks)  # far layer + the short-range near layer
+	# 20 m figure chunks since d91292cf: range-culled by centre, only the near few draw (High night worst 345k measured); cap is a count guard
+	check(crowd.chunks <= 140, "%d crowd chunks" % crowd.chunks)  # far layer + the short-range near layer
 	var half: float = track.width * 0.5
 	var worst: float = 1e9
 	for rec: Array in crowd.placed:
@@ -66,16 +67,15 @@ func test_tram_beside_the_line() -> void:
 	var xf: Transform3D = tram.tram_xf
 	var half: float = track.width * 0.5
 	var crowd: Node = track.get_node("Crowd")
-	# the car body (2.4 m wide) stands behind the kerb (out of the traffic lane) and in front of the facades
+	# on the centre rails: 4 m of road beside the body on each side, clear of both traffic lanes, and the AI knows it
 	for k: float in [-6.5, 0.0, 6.5]:
 		var p: Vector3 = xf.origin + xf.basis.x * k
-		var lat: float = absf(track.get_lateral_offset(p, track.get_progress(p)))
-		check(lat - 1.2 >= half + 0.4, "tram body %.2f m from the road edge" % (lat - 1.2 - half))
-		check(lat + 1.2 <= 8.8, "tram body reaches %.2f m out (fronts at 9.05)" % (lat + 1.2))
-	for rec: Array in crowd.placed:  # no one stands in the tram
-		var o: Vector3 = (rec[0] as Transform3D).origin
-		var q: Vector3 = xf.affine_inverse() * o
-		check(absf(q.x) > 7.0 or absf(q.z) > 1.6, "a person stands in the tram")
+		var lat: float = track.get_lateral_offset(p, track.get_progress(p))
+		check(absf(lat) < 0.3, "tram off the centre rails by %.2f m" % lat)
+		check(half - absf(lat) - 1.2 >= 4.0, "only %.2f m of road beside the tram" % (half - absf(lat) - 1.2))
+	check(absf(track.get_curvature(tram.TRAM_S)) < 1.0 / 1000.0, "tram stands on a bend")
+	var obstacles: Array = track.get_tree().get_nodes_in_group(AIDriver.STATIC_OBSTACLE_GROUP)
+	check(obstacles.size() == tram.OBSTACLE_POINTS.size(), "AI obstacle points: %d" % obstacles.size())
 	# no one stands under the arch piers
 	var spans: Array = (track.get_node("Dressing") as Node).span_offsets()
 	check(spans.size() == 1, "spanning landmarks: %d" % spans.size())
@@ -83,4 +83,33 @@ func test_tram_beside_the_line() -> void:
 		var o: Vector3 = (rec[0] as Transform3D).origin
 		for a: float in spans:
 			check(absf(track.get_progress(o) - float(a)) >= 3.0, "a person stands under the arch")
+	await cleanup([track])
+
+
+func test_street_setts_and_bollards() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var st: Node = track.get_node_or_null("Street")
+	check(st != null, "Taksim has no Street node")
+	if st == null:
+		return
+	metric("taksim_bollards", st.bollards)
+	check(st.cobbled >= 18, "only %d road surfaces paved with setts" % st.cobbled)
+	check(st.hidden_markings >= 18, "lane markings still drawn (%d hidden)" % st.hidden_markings)
+	check(st.hidden_walls >= 9, "concrete kerb wall still drawn (%d hidden)" % st.hidden_walls)
+	check(st.bollards >= 1800, "only %d bollards" % st.bollards)
+	var road: Node = track.find_child("Road", true, false)
+	var asphalt: int = 0
+	var colliders: int = 0
+	for n: Node in road.find_children("*", "", true, false):
+		if n is StaticBody3D and String(n.get_parent().name).begins_with("structure"):
+			colliders += 1
+		if n is MeshInstance3D and (n as MeshInstance3D).layers != 0 and (n as MeshInstance3D).mesh != null:
+			for s: int in (n as MeshInstance3D).mesh.get_surface_count():
+				var m: Material = (n as MeshInstance3D).get_surface_override_material(s)
+				if m != null and m.resource_name == "M_Asphalt":
+					asphalt += 1
+	check(asphalt == 0, "%d road surfaces still asphalt" % asphalt)
+	check(colliders >= 9, "the kerb wall lost its colliders (%d)" % colliders)
 	await cleanup([track])

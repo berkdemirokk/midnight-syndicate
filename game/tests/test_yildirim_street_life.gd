@@ -62,7 +62,21 @@ func test_dressing() -> void:
 	metric("yildirim_cafe_sets", dr.cafes.size())
 	metric("yildirim_bollards", dr.bollards.size())
 	metric("yildirim_terrace_trees", dr.trees.size())
-	check(dr.vistas.size() >= 4, "only %d vista cards" % dr.vistas.size())
+	check(dr.vistas.size() >= 3, "only %d vista cards" % dr.vistas.size())
+	var vi: YildirimVista = track.get_node_or_null("Vista") as YildirimVista
+	check(vi != null, "the Yildirim track has no Vista node")
+	if vi != null:
+		metric("yildirim_vista_houses", vi.houses)
+		metric("yildirim_vista_lit_windows", vi.lit_windows)
+		metric("yildirim_vista_bridge_lights", vi.bridge_lights)
+		check(vi.houses >= 300, "only %d hillside houses" % vi.houses)
+		check(vi.minarets == 2, "%d minarets" % vi.minarets)
+		check(vi.find_children("*", "MeshInstance3D", false, false).size() == 1, "the vista is not one mesh (one draw)")
+	for k: String in dr.props_built:
+		metric("yildirim_props_" + k, dr.props_built[k])
+	check(int(dr.props_built["laundry"]) >= 2, "only %d laundry lines" % dr.props_built["laundry"])
+	check(int(dr.props_built["bufe"]) == 1 and int(dr.props_built["cesme"]) == 1, "bufe or cesme missing: %s" % str(dr.props_built))
+	check(int(dr.props_built["bakery"]) >= 2, "only %d bakery fronts" % int(dr.props_built["bakery"]))
 	check(dr.cafes.size() >= 6, "only %d cafe sets" % dr.cafes.size())
 	# the start straight, in front of the race camera: street trees on both pavements and the hero terraces
 	var straight_trees: int = 0
@@ -79,9 +93,9 @@ func test_dressing() -> void:
 	var hero: int = 0
 	for xf: Transform3D in dr.cafes:
 		var hs: float = track.get_progress(xf.origin)
-		if hs >= 100.0 and hs <= 160.0:
+		if hs >= 75.0 and hs <= 120.0:
 			hero += 1
-	check(hero >= 3, "no hero terrace at s 100-160, ahead of the car at 10 s")
+	check(hero >= 6, "only %d hero cafe sets at s 75-120, in view of the car at 10 s (s 52)" % hero)
 	check(dr.cafes.size() >= 26, "the hero terraces on the start straight are missing (%d cafe sets)" % dr.cafes.size())
 	var half_road: float = float(track.get("width")) * 0.5
 	var on_road: int = 0

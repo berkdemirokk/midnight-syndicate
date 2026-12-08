@@ -212,6 +212,10 @@ var _traffic: Array[ArcadeCar] = []
 ## Ambient traffic: TrafficSystem.cars (shared array of TrafficCar). Untyped on purpose: naming TrafficCar here makes
 ## every -s script that uses AIDriver compile it before the Settings autoload exists (diag_*.gd would not load).
 var _obstacles: Array = []
+## Fixed obstacles on the road (the Taksim tram): nodes of the track in STATIC_OBSTACLE_GROUP with the traffic car
+## fields (placed, s, speed 0, dir), read at setup and sensed like ambient traffic. Empty on every other track.
+const STATIC_OBSTACLE_GROUP: StringName = &"ai_static_obstacle"
+var _static_obstacles: Array = []
 var _racing: bool = false
 var _mode: Mode = Mode.RACE
 var _mode_t: float = 0.0
@@ -268,6 +272,7 @@ func setup(track: Track) -> void:
 		enabled = false
 		return
 	_lane_limit = maxf(0.0, track.width * 0.5 - edge_margin)
+	_static_obstacles = track.get_tree().get_nodes_in_group(STATIC_OBSTACLE_GROUP).filter(func(o: Node) -> bool: return track.is_ancestor_of(o)) if track.is_inside_tree() else []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = noise_seed
 	_phase = PackedFloat32Array([rng.randf() * TAU, rng.randf() * TAU])
@@ -754,9 +759,10 @@ func _spot_free(p: Vector3) -> bool:
 		d.y = 0.0
 		if d.length() < reset_clear_m:
 			return false
-	for o: Variant in _obstacles:
-		if is_instance_valid(o) and o.placed and Vector2(o.global_position.x - p.x, o.global_position.z - p.z).length() < reset_clear_m:
-			return false
+	for list: Array in [_obstacles, _static_obstacles]:
+		for o: Variant in list:
+			if is_instance_valid(o) and o.placed and Vector2(o.global_position.x - p.x, o.global_position.z - p.z).length() < reset_clear_m:
+				return false
 	return true
 
 
@@ -773,14 +779,15 @@ func _sense(s: float, v: float) -> void:
 		if absf(along) > sense_range:
 			continue
 		_note(other, false, along, _lateral_at(op, so), maxf(other.forward_speed, 0.0), v)
-	for o: Variant in _obstacles:
-		if not is_instance_valid(o) or not o.placed:
-			continue
-		var along: float = _wrap_signed(o.s - s)
-		var speed: float = o.speed * float(o.dir)  # along the race direction: negative for oncoming cars
-		if along < -sense_range or along > sense_range + obstacle_look_s * maxf(v - speed, 0.0):
-			continue
-		_note(o, true, along, _track.get_lateral_offset(o.global_position, o.s), speed, v)
+	for list: Array in [_obstacles, _static_obstacles]:
+		for o: Variant in list:
+			if not is_instance_valid(o) or not o.placed:
+				continue
+			var along: float = _wrap_signed(o.s - s)
+			var speed: float = o.speed * float(o.dir)  # along the race direction: negative for oncoming cars
+			if along < -sense_range or along > sense_range + obstacle_look_s * maxf(v - speed, 0.0):
+				continue
+			_note(o, true, along, _track.get_lateral_offset(o.global_position, o.s), speed, v)
 
 
 func _note(car: Node3D, obstacle: bool, along: float, lat: float, speed: float, v: float) -> void:

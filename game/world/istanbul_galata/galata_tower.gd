@@ -5,8 +5,10 @@ extends Landmarks
 ## assets_src/world/tracks/istanbul_galata/build_tower.py with the mosque kit's surfaces, so Landmarks styles it
 ## (materials, LOD ranges, mirror copy, night floodlight). Scenery only: the road's own walls keep cars off the square.
 
-const TOWER_DIR: String = "res://assets/world/istanbul_galata/"
-const TOWER_LODS: PackedStringArray = ["landmark_tower_lod0.glb", "landmark_tower_lod1.glb", "landmark_tower_lod2.glb"]
+## v2 kit (assets_src/world/kit_landmarks/build_tower_v2.py, 2026-12-07): stone courses as rings, set-in windows, an open
+## gallery with a parapet, 67 m. Same surface names as the mosque kit.
+const TOWER_DIR: String = "res://assets/world/kits/landmarks/"
+const TOWER_LODS: PackedStringArray = ["landmark_tower_v2_lod0.glb", "landmark_tower_v2_lod1.glb", "landmark_tower_v2_lod2.glb"]
 const TOWER_S_M: float = 1080.0  ## metres along the racing line: the middle of the no-build stretch in the layout config
 const TOWER_LAT_M: float = 38.0  ## tower axis right of the road; the square (26 m radius) ends at the pavement
 const GALLERY_Y: float = 39.0  ## the arcade behind the gallery: tower_centre() for cameras and tests

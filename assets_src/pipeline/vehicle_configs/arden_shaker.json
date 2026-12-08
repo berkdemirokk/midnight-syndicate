@@ -5,6 +5,10 @@
   "copyright": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
   "plate_text": "34 AS 719",
   "plate_image": "game/assets/vehicles/arden_shaker/arden_shaker_plate_base.png",
+  "merge_vertices": true,
+  "paint_unify_deg": 30,
+  "paint_passes": 10,
+  "paint_minor_share": 0.35,
   "lods": [
     0,
     1,

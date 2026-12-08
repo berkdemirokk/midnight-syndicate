@@ -1,5 +1,24 @@
 # Progress
 
+## Session 2026-12-08 (02:00): Taksim High night budget, tram moved off the lap-1 pack (branch claude/district-taksim-7963cb)
+- Merged day/premium-push 26892fc3 (night passes 1-4, crowd pass 2, the test_detail_profile fix). The Taksim crowd is now this lane's.
+- Root cause of the High night overage (A/B, High night chase): with the tram's AI obstacle at s 470 the field reached it at ~10 s and braked (autopilot 107 km/h against 225 km/h with the obstacle off), so the chase frame was taken in a bunch beside the crowd: obstacle on 480,984 prims, obstacle off 360,646. The tram moved to s 650 (same straight, inside the rails, between the 640.37/660.37 surface-ray samples, 114 m before the arch); the lap-1 pack no longer brakes for it inside the first 10 s.
+- Crowd (High): 3D figure density 0.9 -> 0.55, range 58 -> 45 m, 20 m chunks with LOD0 (1100 tris) to 18 m and LOD1 (287 tris) beyond, figures out of the wet-road mirror; cards x0.7 on High at night. Tram LOD1 past 60 m.
+- Capture spot 3 (s 625, 25 m behind the tram on the chase line) added; at 25 m the 3.2 m car fills about a tenth of the frame height and shows its rear, not the concept's lit front.
+- Capture, RTX 5060 Ti, desktop profile, all lighting_valid true, chase + 4 spots: High night max of 3 runs 345,434 prims / 361 draws (runs 344,828 / 344,759 / 345,434); High day 357,744 / 333; Low 207,913 / 187. All inside the budgets (High night target <= 420k). One extra High night run crashed (segfault after a car_wheel_batch.gd MultiMesh interpolation warning, no Taksim frame in the trace) and was replaced.
+- Sheets: evidence/district_quality_20261207/before_after/taksim_street/sheet_{night,day}.jpg, frames + sidecars in frames/, the 3 High night sidecars in high_night_runs/.
+- Tram hero spot (lead, last item): --spot=638:-2.4:1.2:0.3:40:3.0, 12 m to the tram front, 2.4 m left, tower and arch behind. Headlamp (emission 8 at night) and destination board (3.2) were already emissive on both ends; no material change. High night 220,194 / 256, day 255,141 / 236, lighting_valid true. Sheet evidence/district_quality_20261207/before_after/taksim_street/sheet_tram_hero.jpg. Against concept 03: the night windows stay dark (the concept glows warm inside), the car reads blocky, the rails barely show.
+
+## Session 2026-12-08 (night): Taksim wet setts, centre-rail tram, cast-iron bollards (branch claude/district-taksim-7963cb)
+- Base: day/premium-push c76722f8. Lead task (owner-approved 5-part fix, Taksim part): cobble street, tram on centre rails, bollards instead of the kerb wall.
+- game/world/istanbul_taksim/taksim_street.gd (new, Street node): road M_Asphalt swapped for one M_Cobble ShaderMaterial on wet_asphalt (cobblestone_floor_08, Poly Haven CC0, already in the manifest; no download), lane markings sunk 0.3 m under the setts, kerb wall meshes layers = 0 (colliders kept). 2038 cast-iron bollards (2 m apart, |lat| 5.8 m) with a sagging chain, MultiMesh chunks of 20 m, no shadows, out of the wet-road mirror, High range 40 m.
+- Tram on centre rails at s 470 (between the 20 m surface-ray samples); five AIDriver static obstacle points (group ai_static_obstacle); sun shadow only by day. Road beside the body is 4.05 m each side, not the 4.5 m the lead asked for (10.5 m road).
+- game/ai/ai_driver.gd (lead-approved): senses ai_static_obstacle nodes under the track like ambient traffic; empty on every other track. +18/-11.
+- Bug found and fixed: the bollard lathe was wound counter-clockwise, so with culling off Godot flipped its normals and the posts read cream on High by day.
+- CI run 47915862728 on 81b8ffaa: 1219 tests, 4 failed, all test_detail_profile on Nisantasi values (not this lane). Every Taksim, AI, race and traffic test passed; test_istanbul_taksim three AI races stuck 0, teleports 0, sprint 4 cars moving.
+- Capture, RTX 5060 Ti, desktop profile, all lighting_valid true (chase + 3 spots, night and day): Low peak 202,846 prims / 165 draws (pass). High day peak 386,507 / 301 (pass). High night chase 471,289 / 370: OVER the 450k budget. The peak (max of 60 frames) swung 369k-483k over seven High night runs of nearly the same content; a street-off A/B read 349k, but the A/B split did not reproduce, so the overage is not cleanly attributed. Sheets: evidence/district_quality_20261207/before_after/taksim_street/sheet_{night,day}.jpg, frames and sidecars in frames/.
+- Open: High night budget; the tram reads small from the current camera spots (concept 03 shows it large and close).
+
 ## Session 2026-12-07 (night): Taksim tram, Galata-type tower, gateway arch (branch claude/district-taksim-7963cb)
 - Base: day/premium-push f2c4912b (fast-forward). Lead task: heritage tram + rails on the Istiklal straight, Galata-style tower and a monument arch at its end, lit at night, within budget.
 - Tram: assets_src/world/taksim_tram/build_tram.py (original red/cream one-car tram, no livery/number/logo): LOD0 8150 tris (lit interior, benches, passengers, bogies), LOD1 2714 tris; game/world/istanbul_taksim/taksim_tram.gd places it parked at s 290, 7.0 m left (behind the kerb guard, body 5.8-8.2 m out), with two inset steel strips (one mesh) along s 40-840 under it. Headlamp, markers, destination board and interior glow by time of day; see-through glass; props-layer collider.
@@ -7,6 +26,22 @@
 - Vistas: assets_src/world/taksim_vista/build_landmarks.py: Galata-type tower (4532 tris, conical cap, lit gallery) placed by apply_sites.py 720 m out on the straight's axis at y 40, x1.25, glow 1.8 (it replaces the clock tower on this axis); gateway arch (5674 tris) spanning the road at s 764 (piers on the sidewalks, lit frieze, lanterns, attic relief, lamp urns). Dressing keeps garlands and flags off the arch; the crowd keeps clear of the arch and the tram.
 - Tests: test_taksim_crowd (new test_tram_beside_the_line), taksim_square, district_taksim, istanbul_taksim, wall_glance/head_on tracks: 30 tests, 0 failed (local headless).
 - Frames (RTX 5060 Ti, all lighting_valid true), chase + 3 spots, max per run: High night 368 draws / 360k prims, High sunset 320 / 363k, Low night 179 / 217k, Low sunset 178 / 217k. Sheets with concept 03: evidence/district_quality_20261207/before_after/taksim_tram_vista/sheet_*.jpg. Lap peak, GPU ms and iPhone: NOT RUN.
+
+## Session 2026-12-08 (night): Dolapdere realism, Low LOD0 50 m, road surface frames (branch claude/district-dolapdere-75ea05)
+
+- dd_facade.gdshader (Dolapdere-own; wet_facade/ns_facade untouched), swapped in by DolapdereDressing._age_walls: per-building
+  paint and age, plaster loss over CC0 brick, rust runs, soot stains, original posters/tags (dd_decals.png, make_dd_decals.py),
+  parallax relief (High 0.035 m, Low 0.018 m) to 50 m. Draw count unchanged (one copy per source material).
+- dd_clutter.glb (build_dd_clutter.py, Blender): AC, downpipe + shoe, junction box, conduit, raycast-placed, merged per 30 m
+  cell (3 draws a cell), track material copies (material_looks apply). Downpipes walk down to the real eave.
+- Low LOD0 35 -> 50 m (lead test change c4130739).
+- Captures (RTX 5060 Ti desktop, lighting_valid true, High + Low): evidence/district_dolapdere/realism2 (sheet
+  dolapdere_realism_concept_before_after.jpg), road surface sheet evidence/road_surface/road_surface_before_after.jpg
+  (frames realism1). Budgets, worst frames: High 247 draws / 252,941 prims; Low 165 draws / 160,294 prims (caps 500/450k,
+  250/230k). Not measured on an iPhone.
+- Honest gaps: day High reads clearly older (tags, dirty brick, AC); Low and night change little; ashlar/stone walls are
+  not facade materials so the ochre blocks stay clean; road surface detail is subtle in race view; the before frames are
+  older evidence from before the day/premium-push merge, so not a clean A/B. Logic tests on CI.
 
 ## Session 2026-12-07 (late): Dolapdere bays, lift cars, street cables, night laundry (branch claude/district-dolapdere-75ea05)
 

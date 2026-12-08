@@ -155,6 +155,7 @@ script = ExtResource("2_shop_light")
 
 [node name="NisantasiKit" type="Node3D" parent="."]
 script = ExtResource("3_ns_kit")
+shop_room = true
 
 [node name="Boulevard" type="Node3D" parent="."]
 script = ExtResource("4_boulevard")
