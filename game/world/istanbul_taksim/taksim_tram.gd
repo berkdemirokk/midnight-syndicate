@@ -37,7 +37,7 @@ const LOOK: Dictionary = {
 	"M_Tram_Dark": [Color(0.09, 0.09, 0.1), 0.6, 0.2, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Iron_Black": [Color(0.06, 0.06, 0.07), 0.5, 0.6, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Brass": [Color(0.75, 0.56, 0.25), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
-	"M_Tram_Glass": [Color(0.05, 0.07, 0.08, 0.08), 0.05, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
+	"M_Tram_Glass": [Color(0.07, 0.1, 0.11, 0.14), 0.04, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Lamp": [Color(1.0, 0.8, 0.55), 0.5, 0.0, Color(1.0, 0.72, 0.42), [0.4, 2.0, 3.2]],
 	"M_Tram_Head": [Color(1.0, 0.96, 0.88), 0.2, 0.0, Color(1.0, 0.93, 0.8), [1.0, 5.0, 8.0]],
 	"M_Tram_Tail": [Color(0.9, 0.08, 0.04), 0.3, 0.0, Color(1.0, 0.08, 0.03), [0.6, 2.0, 3.0]],
@@ -164,7 +164,7 @@ func _material(mat_name: String, ti: int, far: bool = false) -> StandardMaterial
 		m.emission_energy_multiplier = e
 	if mat_name == "M_Tram_Glass":
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.metallic_specular = 0.35  # 0.8 mirrored the street over the lit interior: the windscreen read solid
+		m.metallic_specular = 0.45  # 0.8 mirrored the street over the lit interior: the windscreen read solid
 		if far and ti > 0:
 			# LOD1 has no interior: its glass carries the warm interior glow itself, so the windows stay lit past 60 m
 			m.albedo_color = Color(0.3, 0.2, 0.1, 0.92)

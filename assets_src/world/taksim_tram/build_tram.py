@@ -4,9 +4,11 @@ Run from the repo root:
   "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --factory-startup --python assets_src/world/taksim_tram/build_tram.py
 
 One-car double-ended heritage tram, 13.4 m over the fenders, 2.4 m wide: red lower body, cream window band and roof
-rails, wooden clerestory roof, bow collector, two bogies with spoked wheels. LOD0 has a lit interior seen through the
-glass (cream walls, ceiling lamps, longitudinal benches, grab poles, seated passengers), LOD1 drops the interior and
-the small hardware. Lit parts: M_Tram_Lamp (warm interior strip, destination board), M_Tram_Head (headlamp),
+rails, wooden clerestory roof, bow collector, two bogies with spoked wheels. LOD0 is hand-built (body0): lofted lower
+body with tumblehome and parabolic bow ends, chamfered trim, framed single-pane glass (no glass volumes), framed glazed
+door leaves, cabs with controller and brake column and a driver at the -X end, bogies with axle boxes, leaf springs,
+brake shoes and flanged wheels, and a lit interior (dark wood ceiling with small lamps, benches, poles, passengers).
+LOD1 keeps the simple box body and drops the interior and the small hardware. Lit parts: M_Tram_Lamp (warm interior strip, destination board), M_Tram_Head (headlamp),
 M_Tram_Tail (red marker). Glass is its own material (drawn see-through in Godot).
 Frame: origin at rail level, centre of the car, Blender X along the car, Z up.
 Output: game/assets/world/istanbul_taksim/tram/taksim_tram_lod0.glb, _lod1.glb, report tram_report.json.
@@ -145,44 +147,270 @@ def body(p, d):
                 p.cyl_z(xs * (HL - 0.4), sgn * (HW + 0.03), 0.02, ZF + 0.1, ZE, 6, CREAM)
 
 
+BOW = 1.0    # LOD0: length of each bow end, where the car narrows from HW to the dash
+DASH = 0.8   # LOD0: half width of the flat dash at the very end
+
+
+def w_at(x):
+    """LOD0 plan half width: straight sides, then a parabolic bow to the dash."""
+    t = max(0.0, (abs(x) - (HL - BOW)) / BOW)
+    return HW - (HW - DASH) * t * t
+
+
+def outline():
+    """LOD0 closed plan loop (x, y), counter-clockwise from above: right side, front dash, left side, rear dash."""
+    ts = (0.0, 0.35, 0.6, 0.8, 0.93, 1.0)
+    xs = sorted({-(HL - BOW + BOW * t) for t in ts} | {HL - BOW + BOW * t for t in ts})
+    return [(x, w_at(x)) for x in xs] + [(x, -w_at(x)) for x in reversed(xs)]
+
+
+def band(p, loop, z0, z1, mat, off=0.0, skip=None):
+    """Vertical faces along a plan loop, pushed `off` out along each edge's normal."""
+    n = len(loop)
+    for i in range(n):
+        (xa, ya), (xb, yb) = loop[i], loop[(i + 1) % n]
+        ex, ey = xb - xa, yb - ya
+        ln = math.hypot(ex, ey)
+        if ln < 1e-6 or (skip and skip(xa, ya, xb, yb)):
+            continue
+        nx, ny = ey / ln, -ex / ln
+        if nx * (xa + xb) + ny * (ya + yb) < 0.0:
+            nx, ny = -nx, -ny
+        a = V((xa + nx * off, ya + ny * off, z0))
+        b = V((xb + nx * off, yb + ny * off, z0))
+        p.poly([a, b, V((b.x, b.y, z1)), V((a.x, a.y, z1))], mat, (nx, ny, 0.0))
+
+
+def rail(p, loop, z0, z1, mat, off=0.0, depth=0.04):
+    """Moulding along a plan loop: an oriented bar per edge, off..off+depth out of the skin."""
+    n = len(loop)
+    for i in range(n):
+        (xa, ya), (xb, yb) = loop[i], loop[(i + 1) % n]
+        ex, ey = xb - xa, yb - ya
+        ln = math.hypot(ex, ey)
+        if ln < 1e-6:
+            continue
+        nx, ny = ey / ln, -ex / ln
+        if nx * (xa + xb) + ny * (ya + yb) < 0.0:
+            nx, ny = -nx, -ny
+        o = off + depth / 2
+        ux, uy = ex / ln * 0.01, ey / ln * 0.01  # overlap the corners a touch so mitres do not gap
+        p.bar(V((xa - ux + nx * o, ya - uy + ny * o, (z0 + z1) / 2)), V((xb + ux + nx * o, yb + uy + ny * o, (z0 + z1) / 2)),
+              depth, z1 - z0, mat)
+
+
+def body0(p):
+    """Hand-built LOD0 shell: lofted lower body with tumblehome and parabolic bow ends, single-pane glass only (no glass
+    volumes: two stacked transparent layers plus a lit ceiling read as a solid brown windscreen head-on), framed
+    windows, framed door leaves, a cab with a driver at the -X end."""
+    loop = outline()
+    # underframe, tucked under the shell
+    p.box(-HL + 0.5, HL - 0.5, -0.85, 0.85, 0.55, 0.66, DARK)
+    # lower body: tumblehome profile lofted along the plan (bottom tucked in, flat side to the waist)
+    prof = [(-0.07, 0.64), (-0.025, 0.72), (0.0, 0.84), (0.0, ZW - 0.1)]
+    for (k, (dw, z)) in enumerate(prof[:-1]):
+        dw2, z2 = prof[k + 1]
+        n = len(loop)
+        for i in range(n):
+            (xa, ya), (xb, yb) = loop[i], loop[(i + 1) % n]
+            ex, ey = xb - xa, yb - ya
+            ln = math.hypot(ex, ey)
+            nx, ny = ey / ln, -ex / ln
+            if nx * (xa + xb) + ny * (ya + yb) < 0.0:
+                nx, ny = -nx, -ny
+            q = [V((xa + nx * dw, ya + ny * dw, z)), V((xb + nx * dw, yb + ny * dw, z)),
+                 V((xb + nx * dw2, yb + ny * dw2, z2)), V((xa + nx * dw2, ya + ny * dw2, z2))]
+            p.poly(q, RED, (nx, ny, 0.3 if dw < 0 else 0.0))
+    p.box(-HL + 0.1, HL - 0.1, -0.78, 0.78, 0.63, 0.65, DARK)                        # belly pan
+    rail(p, loop, ZW - 0.1, ZW, CREAM, 0.0, 0.03)                                     # waist rail
+    rail(p, loop, ZF + 0.05, ZF + 0.11, CREAM, 0.0, 0.015)                            # bottom beading
+    rail(p, loop, 0.64, 0.68, IRON, -0.07, 0.03)                                      # skirt edge
+    # panel mouldings on the straight sides: frames with brass rivets
+    for sgn in (-1, 1):
+        y = sgn * (HW + 0.012)
+        for xc, hw in ((-4.5, 0.55), (-3.3, 0.55), (-0.55, 0.45), (0.55, 0.45), (3.3, 0.55), (4.5, 0.55)):
+            p.box(xc - hw, xc + hw, y - 0.012, y + 0.012, ZF + 0.22, ZF + 0.26, CREAM)
+            p.box(xc - hw, xc + hw, y - 0.012, y + 0.012, ZW - 0.24, ZW - 0.2, CREAM)
+            p.box(xc - hw, xc - hw + 0.04, y - 0.012, y + 0.012, ZF + 0.22, ZW - 0.2, CREAM)
+            p.box(xc + hw - 0.04, xc + hw, y - 0.012, y + 0.012, ZF + 0.22, ZW - 0.2, CREAM)
+            for xr in (xc - hw + 0.02, xc + hw - 0.02):
+                for zr in (ZF + 0.24, ZW - 0.22):
+                    p.box(xr - 0.015, xr + 0.015, y - 0.02 if sgn < 0 else y, y if sgn < 0 else y + 0.02, zr - 0.015, zr + 0.015, BRASS)
+    # window band: one glass pane per edge, set 4 cm into the frame; none behind the door leaves
+    doors = (-2.1, 2.1)
+    straight = lambda xa, ya, xb, yb: abs(ya - yb) < 1e-6 and abs(xb - xa) > 2.0  # noqa: E731
+    band(p, loop, ZW, ZT, GLASS, -0.04, straight)
+    for sgn in (-1, 1):     # straight sides: panes between the door bays (the leaves carry their own glass)
+        y = sgn * (HW - 0.04)
+        for x0, x1 in ((-(HL - BOW), -2.65), (-1.55, 1.55), (2.65, HL - BOW)):
+            p.poly([V((x0, y, ZW)), V((x1, y, ZW)), V((x1, y, ZT)), V((x0, y, ZT))], GLASS, (0, sgn, 0))
+    # eave band and head rail
+    band(p, loop, ZT, ZE, CREAM, 0.01)
+    rail(p, loop, ZT, ZT + 0.06, CREAM, 0.01, 0.03)
+    # window pillars: straight sides every bay, bow pillars at the plan stations, dash mullions
+    for sgn in (-1, 1):
+        for x in [-4.6 + 1.15 * i for i in range(9)]:
+            if any(abs(x - xc) < 0.7 for xc in doors):
+                continue
+            p.prism("z", ZW, ZT, _oct(x - 0.07, x + 0.07, sgn * HW - 0.05, sgn * HW + 0.025, 0.02), CREAM)
+            p.box(x + 0.07, x + 1.08, sgn * HW - 0.015, sgn * HW + 0.02, ZT - 0.2, ZT - 0.16, CREAM)  # top-light transom
+        for xs in (-1, 1):
+            for x in (xs * (HL - BOW), xs * (HL - 0.4)):
+                y = sgn * w_at(x)
+                p.bar(V((x, y, ZW)), V((x, y, ZT)), 0.09, 0.09, CREAM)
+            x = xs * (HL - 0.02)
+            for y in (-DASH + 0.02, -0.27, 0.27, DASH - 0.02):
+                p.bar(V((x, y, ZW)), V((x, y, ZT)), 0.07 if abs(y) < 0.5 else 0.1, 0.06, CREAM)
+            for z in (ZW + 0.02, ZT - 0.02):                                         # dark rubber gaskets
+                p.box(x - 0.015, x + 0.015, -DASH + 0.05, DASH - 0.05, z - 0.012, z + 0.012, DARK)
+    # door leaves: framed, glazed over a solid kick panel, folding at the middle stile
+    for sgn in (-1, 1):
+        y = sgn * (HW + 0.03)
+        for xc in doors:
+            for x0, x1 in ((xc - 0.55, xc - 0.47), (xc - 0.04, xc + 0.04), (xc + 0.47, xc + 0.55)):
+                p.prism("z", ZF - 0.1, ZT, _oct(x0, x1, y - 0.03, y + 0.03, 0.012), CREAM)
+            p.box(xc - 0.55, xc + 0.55, y - 0.025, y + 0.025, ZF - 0.1, 1.45, CREAM)
+            p.box(xc - 0.55, xc + 0.55, y - 0.03, y + 0.03, ZT - 0.14, ZT, CREAM)
+            for x0, x1 in ((xc - 0.47, xc - 0.04), (xc + 0.04, xc + 0.47)):
+                p.poly([V((x0, y, 1.45)), V((x1, y, 1.45)), V((x1, y, ZT - 0.14)), V((x0, y, ZT - 0.14))], GLASS, (0, sgn, 0))
+                p.box(x0 + 0.06, x1 - 0.06, y - 0.03 if sgn < 0 else y + 0.025, y - 0.025 if sgn < 0 else y + 0.03, 0.95, 1.35, RED)  # panel inset
+            p.box(xc - 0.5, xc + 0.5, sgn * (HW + 0.18) - 0.18, sgn * (HW + 0.18) + 0.18, 0.44, 0.5, DARK)  # step
+            for dx in (-0.62, 0.62):
+                p.cyl_z(xc + dx, sgn * (HW + 0.1), 0.022, 0.95, 2.2, 8, BRASS)
+    # ends: destination box, headlamp, markers, buffer beam, fender, wiper
+    for sgn in (-1, 1):
+        x = sgn * HL
+        p.box(x - sgn * 0.05, x + sgn * 0.1, -0.7, 0.7, ZE, ZE + 0.34, DARK)
+        p.box(x + sgn * 0.1, x + sgn * 0.11, -0.6, 0.6, ZE + 0.05, ZE + 0.29, LAMP)
+        p.cyl_x(x, 0.0, 1.32, 0.17, 0.0, sgn * 0.1, 16, BRASS)
+        p.cyl_x(x + sgn * 0.1, 0.0, 1.32, 0.13, 0.0, sgn * 0.012, 16, HEAD)
+        for y in (-0.6, 0.6):
+            p.cyl_x(x, y, 1.54, 0.07, 0.0, sgn * 0.05, 10, BRASS)
+            p.cyl_x(x + sgn * 0.05, y, 1.54, 0.055, 0.0, sgn * 0.01, 10, TAIL)
+        lo, hi = (x - sgn * 0.3, x + sgn * 0.22) if sgn > 0 else (x + sgn * 0.22, x - sgn * 0.3)
+        p.prism("x", lo, hi, _oct(-1.0, 1.0, 0.5, 0.66, 0.03), DARK)              # buffer beam
+        for y in (-0.7, 0.7):
+            p.cyl_x(x + sgn * 0.22, y, 0.58, 0.09, 0.0, sgn * 0.12, 10, BRASS)
+        for y in [-0.9 + 0.15 * i for i in range(13)]:
+            p.box(x + sgn * 0.36, x + sgn * 0.4, y - 0.015, y + 0.015, 0.16, 0.48, IRON)
+        p.box(x + sgn * 0.3, x + sgn * 0.42, -0.95, 0.95, 0.44, 0.5, IRON)
+        p.bar(V((x + sgn * 0.05, 0.1, ZT - 0.05)), V((x + sgn * 0.05, -0.45, ZW + 0.15)), 0.015, 0.015, IRON)  # wiper arm
+    # roof: shallow arch, clerestory (glass sides only), eave rails, collector
+    def arc(half, z0, rise, n):
+        return [(-half + 2 * half * i / n, z0 + rise * (1 - ((-half + 2 * half * i / n) / half) ** 2)) for i in range(n + 1)]
+    top = arc(1.3, ZE, 0.26, 12)
+    rprof = [(1.3, ZE)] + [(y, z) for y, z in top[1:-1]][::-1] + [(-1.3, ZE)]
+    p.prism_x(-HL - 0.08, HL + 0.08, rprof, WOOD)
+    p.box(-HL - 0.1, HL + 0.1, -1.33, -1.27, ZE - 0.08, ZE + 0.06, CREAM)
+    p.box(-HL - 0.1, HL + 0.1, 1.27, 1.33, ZE - 0.08, ZE + 0.06, CREAM)
+    zc = ZE + 0.24
+    for sgn in (-1, 1):
+        p.poly([V((-4.6, sgn * 0.5, zc)), V((4.6, sgn * 0.5, zc)), V((4.6, sgn * 0.5, zc + 0.26)), V((-4.6, sgn * 0.5, zc + 0.26))], GLASS, (0, sgn, 0))
+    for x in (-4.6, 4.6):
+        p.box(x - 0.04, x + 0.04, -0.53, 0.53, zc - 0.05, zc + 0.26, CREAM)
+    for x in [-3.68 + 0.92 * i for i in range(9)]:
+        for sgn in (-1, 1):
+            p.box(x - 0.035, x + 0.035, sgn * 0.5 - 0.03, sgn * 0.5 + 0.03, zc, zc + 0.26, CREAM)
+    p.box(-4.6, 4.6, -0.48, 0.48, zc - 0.05, zc + 0.01, WOOD)
+    mprof = [(0.62, zc + 0.26)] + [(y, z) for y, z in arc(0.62, zc + 0.26, 0.14, 6)[1:-1]][::-1] + [(-0.62, zc + 0.26)]
+    p.prism_x(-4.8, 4.8, mprof, WOOD)
+    bx = 3.6
+    p.box(bx - 0.5, bx + 0.5, -0.55, 0.55, zc + 0.4, zc + 0.48, DARK)
+    for y in (-0.4, 0.4):
+        p.bar(V((bx + 0.4, y, zc + 0.48)), V((bx - 0.6, y * 0.6, 4.6)), 0.05, 0.05, IRON)
+        p.cyl_y(bx + 0.4, zc + 0.56, 0.1, y - 0.05, y + 0.05, 10, IRON)
+    p.bar(V((bx - 0.6, -0.3, 4.6)), V((bx - 0.6, 0.3, 4.6)), 0.05, 0.05, IRON)
+    p.bar(V((bx - 0.6, -0.55, 4.66)), V((bx - 0.6, 0.55, 4.66)), 0.07, 0.04, BRASS)
+    for x in (-5.2, 5.2):
+        p.prism("x", x - 0.35, x + 0.35, _oct(-0.9, -0.45, zc - 0.1, zc + 0.08, 0.03), DARK)
+    for sgn in (-1, 1):
+        for xs in (-1, 1):
+            p.cyl_z(xs * (HL - BOW), sgn * (HW + 0.03), 0.02, ZF + 0.1, ZE, 6, CREAM)
+
+
+def _oct(u0, u1, v0, v1, c):
+    """Chamfered rectangle (u, v), counter-clockwise: the bevel every LOD0 trim piece gets."""
+    c = min(c, 0.3 * (u1 - u0), 0.3 * (v1 - v0))
+    return [(u0 + c, v0), (u1 - c, v0), (u1, v0 + c), (u1, v1 - c), (u1 - c, v1), (u0 + c, v1), (u0, v1 - c), (u0, v0 + c)]
+
+
 def bogies(p, d):
-    n = 14 if d == 0 else 8
+    n = 18 if d == 0 else 8
     for xc in (-3.6, 3.6):
         p.box(xc - 1.15, xc + 1.15, -0.95, 0.95, 0.5, 0.62, DARK)           # bolster / frame top
         for sgn in (-1, 1):
             y = sgn * 0.78
-            p.box(xc - 1.2, xc + 1.2, y - 0.06, y + 0.06, 0.26, 0.56, IRON)  # side frame
+            if d == 0:
+                # side frame: chamfered bar dipping between the axle boxes, axle boxes, leaf spring stack, brake shoes
+                p.prism("x", xc - 1.25, xc + 1.25, _oct(y - 0.06, y + 0.06, 0.44, 0.56, 0.02), IRON)
+                p.prism("x", xc - 0.5, xc + 0.5, _oct(y - 0.05, y + 0.05, 0.26, 0.36, 0.02), IRON)
+                for k in (-1, 1):
+                    p.bar(V((xc + k * 0.5, y, 0.31)), V((xc + k * 0.75, y, 0.5)), 0.1, 0.08, IRON)
+                for dx in (-0.75, 0.75):
+                    p.prism("z", 0.22, 0.46, _oct(xc + dx - 0.13, xc + dx + 0.13, y - 0.09, y + 0.09, 0.025), DARK)
+                    p.cyl_y(xc + dx, 0.34, 0.05, y + sgn * 0.09, y + sgn * 0.11, 8, BRASS)     # axle box lid
+                for k, ln in enumerate((0.5, 0.42, 0.33, 0.24)):                            # leaf spring
+                    z = 0.6 + 0.022 * k
+                    p.bar(V((xc - ln, y, z + 0.03)), V((xc, y, z)), 0.1, 0.018, IRON)
+                    p.bar(V((xc, y, z)), V((xc + ln, y, z + 0.03)), 0.1, 0.018, IRON)
+                p.box(xc - 0.06, xc + 0.06, y - 0.06, y + 0.06, 0.56, 0.7, DARK)              # spring buckle
+                for dx in (-0.75, 0.75):
+                    xs = xc + dx - math.copysign(0.37, dx)
+                    p.prism("z", 0.18, 0.5, _oct(xs - 0.03, xs + 0.03, sgn * 0.62 - 0.05, sgn * 0.62 + 0.05, 0.01), IRON)
+            else:
+                p.box(xc - 1.2, xc + 1.2, y - 0.06, y + 0.06, 0.26, 0.56, IRON)
             for dx in (-0.75, 0.75):
-                p.cyl_y(xc + dx, 0.34, 0.34, sgn * 0.62 - 0.07, sgn * 0.62 + 0.07, n, DARK)   # wheel
+                p.cyl_y(xc + dx, 0.34, 0.34, sgn * 0.62 - 0.07, sgn * 0.62 + 0.07, n, DARK)   # tyre and wheel centre
                 if d == 0:
-                    p.cyl_y(xc + dx, 0.34, 0.12, sgn * 0.62 + sgn * 0.07 - 0.02, sgn * 0.62 + sgn * 0.07 + 0.02, 8, BRASS)  # hub cap
+                    p.cyl_y(xc + dx, 0.34, 0.375, sgn * 0.55 - 0.02, sgn * 0.55, n, IRON)    # flange on the gauge side
+                    p.cyl_y(xc + dx, 0.34, 0.12, sgn * 0.62 + sgn * 0.07 - 0.02, sgn * 0.62 + sgn * 0.07 + 0.02, 10, BRASS)  # hub cap
                     for k in range(6):  # spokes
                         a = math.pi * k / 6
                         yy = sgn * 0.62 + sgn * 0.075
                         p.bar(V((xc + dx - 0.28 * math.cos(a), yy, 0.34 - 0.28 * math.sin(a))),
                               V((xc + dx + 0.28 * math.cos(a), yy, 0.34 + 0.28 * math.sin(a))), 0.035, 0.012, IRON)
-            if d == 0:
-                for dx in (-0.4, 0.4):  # coil springs (stubby cylinders)
-                    p.cyl_z(xc + dx, y, 0.08, 0.56, 0.68, 8, IRON)
         if d == 0:
             for dx in (-0.75, 0.75):    # axles
                 p.cyl_y(xc + dx, 0.34, 0.06, -0.55, 0.55, 8, IRON)
-            p.box(xc - 0.25, xc + 0.25, -0.5, 0.5, 0.3, 0.5, DARK)           # motor
+            p.cyl_y(xc, 0.36, 0.2, -0.4, 0.4, 12, DARK)                       # motor
+            p.box(xc - 0.3, xc + 0.3, -0.12, 0.12, 0.2, 0.5, DARK)
 
 
 def interior(p):
-    # floor, walls below the sills, ceiling with a warm lamp strip, end bulkheads
-    p.box(-HL + 0.4, HL - 0.4, -HW + 0.06, HW - 0.06, ZF, ZF + 0.02, WOOD)
+    """LOD0 saloon and cabs. The lit ceiling is crossed by dark wood ribs and the cab has posts and a header, so a
+    head-on view through the windscreen reads as a deep lit room behind glass, not a flat lit plane."""
+    xi = HL - 0.9
+    p.box(-xi, xi, -HW + 0.06, HW - 0.06, ZF, ZF + 0.02, WOOD)
     for sgn in (-1, 1):
-        p.box(-HL + 0.4, HL - 0.4, sgn * (HW - 0.08) - 0.02, sgn * (HW - 0.08) + 0.02, ZF, ZW, INT)
-    p.box(-HL + 0.4, HL - 0.4, -HW + 0.08, HW - 0.08, ZT - 0.02, ZT, INT)
+        p.box(-xi, xi, sgn * (HW - 0.08) - 0.02, sgn * (HW - 0.08) + 0.02, ZF, ZW, INT)
+    p.box(-HL + 0.1, HL - 0.1, -HW + 0.08, HW - 0.08, ZT - 0.02, ZT, INT)
+    for x in [-xi + 0.3 + 0.6 * i for i in range(int(2 * xi / 0.6))]:             # dark wood ceiling ribs: depth cue
+        p.box(x - 0.03, x + 0.03, -HW + 0.08, HW - 0.08, ZT - 0.07, ZT - 0.02, WOOD)
     for x in [-4.8 + 1.2 * i for i in range(9)]:
-        p.box(x - 0.25, x + 0.25, -0.12, 0.12, ZT - 0.06, ZT - 0.02, LAMP)       # ceiling lamps
-    p.box(-4.9, 4.9, -0.95, -0.9, ZT - 0.1, ZT - 0.06, LAMP)                     # cove strips
-    p.box(-4.9, 4.9, 0.9, 0.95, ZT - 0.1, ZT - 0.06, LAMP)
+        p.box(x - 0.18, x + 0.18, -0.08, 0.08, ZT - 0.05, ZT - 0.02, LAMP)       # ceiling lamps
+    p.box(-4.9, 4.9, -0.95, -0.92, ZT - 0.08, ZT - 0.05, LAMP)                   # cove strips
+    p.box(-4.9, 4.9, 0.92, 0.95, ZT - 0.08, ZT - 0.05, LAMP)
     for sgn in (-1, 1):
-        p.box(sgn * (HL - 0.9) - 0.04, sgn * (HL - 0.9) + 0.04, -HW + 0.08, HW - 0.08, ZF, ZW - 0.2, INT)  # cab bulkhead
-        p.box(sgn * (HL - 0.6) - 0.2, sgn * (HL - 0.6) + 0.2, -0.3, 0.3, ZF, 1.85, DARK)                   # controller
+        x = sgn * xi
+        p.box(x - 0.04, x + 0.04, -HW + 0.08, HW - 0.08, ZF, ZW - 0.2, INT)      # cab bulkhead, low
+        for y0, y1 in ((-HW + 0.08, -0.45), (0.45, HW - 0.08)):                   # posts and header, open middle
+            p.box(x - 0.04, x + 0.04, y0, y1, ZW - 0.2, ZT, DARK)
+        p.box(x - 0.04, x + 0.04, -0.45, 0.45, ZT - 0.22, ZT, DARK)
+        p.box(min(x, sgn * (HL - 0.1)), max(x, sgn * (HL - 0.1)), -DASH, DASH, ZF, ZF + 0.02, DARK)   # cab floor
+        xc = sgn * (HL - 0.35)
+        p.box(xc - 0.12, xc + 0.12, -0.5, -0.22, ZF, 1.5, DARK)                  # controller
+        p.cyl_z(xc, -0.36, 0.09, 1.5, 1.56, 10, BRASS)                             # controller top
+        p.bar(V((xc, -0.36, 1.56)), V((xc - sgn * 0.15, -0.25, 1.6)), 0.03, 0.03, BRASS)  # handle
+        p.box(xc - 0.1, xc + 0.1, 0.2, 0.5, ZF, ZF + 0.9, DARK)                  # brake column
+        p.cyl_z(xc, 0.35, 0.1, ZF + 0.9, ZF + 0.95, 10, BRASS)
+    # driver in the -X cab: stool, seated figure leaning to the controller
+    xd = -(HL - 0.6)
+    p.box(xd - 0.15, xd + 0.15, -0.12, 0.18, ZF, ZF + 0.55, DARK)
+    p.box(xd - 0.17, xd + 0.17, -0.18, 0.22, ZF + 0.55, ZF + 1.15, PPL)
+    p.box(xd - 0.42, xd - 0.1, -0.15, 0.2, ZF + 0.42, ZF + 0.58, PPL)            # thighs
+    p.bar(V((xd - 0.05, -0.2, ZF + 1.05)), V((-(HL - 0.35), -0.33, 1.6)), 0.08, 0.08, PPL)  # arm to the controller
+    p.ico((xd - 0.03, 0.02, ZF + 1.3), 0.12, PPL, sub=1)
+    p.box(xd - 0.05, xd + 0.08, -0.1, 0.14, ZF + 1.38, ZF + 1.44, DARK)          # cap
     # longitudinal benches (seat + back) and grab poles
     for sgn in (-1, 1):
         for (x0, x1) in ((-4.9, -2.75), (-1.45, 1.45), (2.75, 4.9)):
@@ -195,7 +423,6 @@ def interior(p):
     p.cyl_y(0.0, ZT - 0.18, 0.018, -0.6, 0.6, 6, BRASS)
     for y in (-0.55, 0.55):
         p.bar(V((-4.9, y, ZT - 0.15)), V((4.9, y, ZT - 0.15)), 0.025, 0.025, BRASS)
-    # seated and standing passengers: low-poly figures (torso, head, legs), dark clothes, lit by the interior
     seated = [(-4.4, -1), (-3.4, -1), (-1.0, -1), (0.4, -1), (3.4, -1), (4.4, -1), (-4.0, 1), (-1.2, 1), (0.9, 1), (3.8, 1)]
     for x, sgn in seated:
         y = sgn * (HW - 0.38)
@@ -209,6 +436,18 @@ def interior(p):
 
 
 class T(sq.P):
+    def prism(self, axis, a0, a1, prof, mat):
+        """Extrude a convex (u, v) profile along axis x (u=y, v=z), y (u=x, v=z) or z (u=x, v=y)."""
+        m = {"x": lambda a, u, v: V((a, u, v)), "y": lambda a, u, v: V((u, a, v)), "z": lambda a, u, v: V((u, v, a))}[axis]
+        n = len(prof)
+        cu = sum(q[0] for q in prof) / n
+        cv = sum(q[1] for q in prof) / n
+        for i in range(n):
+            (ua, va), (ub, vb) = prof[i], prof[(i + 1) % n]
+            self.poly([m(a0, ua, va), m(a1, ua, va), m(a1, ub, vb), m(a0, ub, vb)], mat, m(0.0, (ua + ub) / 2 - cu, (va + vb) / 2 - cv))
+        self.poly([m(a0, u, v) for u, v in prof], mat, m(-1.0, 0.0, 0.0))
+        self.poly([m(a1, u, v) for u, v in prof], mat, m(1.0, 0.0, 0.0))
+
     def cyl_z(self, cx, cy, r, z0, z1, n, mat):
         r0 = [V((cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n), z0)) for k in range(n)]
         r1 = [V((q.x, q.y, z1)) for q in r0]
@@ -231,7 +470,10 @@ class T(sq.P):
 
 def build(d):
     p = T(d)
-    body(p, d)
+    if d == 0:
+        body0(p)
+    else:
+        body(p, d)
     bogies(p, d)
     if d == 0:
         interior(p)
