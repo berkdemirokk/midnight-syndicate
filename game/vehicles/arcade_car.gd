@@ -342,7 +342,10 @@ func _physics_process(delta: float) -> void:
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
 		steer_rate = spec.steer_return_speed  # centring is quicker than turn-in
-	steer_angle_rad = lerpf(steer_angle_rad, steer_target, clampf(steer_rate * delta, 0.0, 1.0))
+	if input.steer_direct:
+		steer_angle_rad = steer_target  # the touch driver already ramps the steer: one smoothing stage only
+	else:
+		steer_angle_rad = lerpf(steer_angle_rad, steer_target, clampf(steer_rate * delta, 0.0, 1.0))
 
 	# 5. Nitro: start on key with enough charge, drain while active, refill otherwise.
 	var nitro_go: bool = nitro_key and nitro_amount > 0.0 and (nitro_active or nitro_amount >= spec.nitro_min_to_start)

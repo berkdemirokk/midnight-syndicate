@@ -19,7 +19,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var particle_amount_scale: float = 0.7
 ## Soft directional shadow filter (RenderingServer.directional_soft_shadow_filter_set_quality).
 @export var shadow_filter: RenderingServer.ShadowQuality = RenderingServer.SHADOW_QUALITY_SOFT_LOW
-## Post AA on the 3D pass. Off on every preset until FXAA is measured on a phone (docs/perf/GPU_PASS_2026-11-28.md).
+## Post AA on the 3D pass. Low uses FXAA, its only anti-aliasing: +0.03 ms GPU on Taksim night, phone profile, 1954x1080
+## (RTX 5060 Ti, desktop number; msaa_ab --post, 2026-12-08). Medium and High use MSAA (docs/release/MSAA_HIGH_IPHONE.md).
 @export var screen_space_aa: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_DISABLED
 ## city_builder.gd builds the reflection probes at track load only when this is on.
 @export var reflection_probes_enabled: bool = true
@@ -43,6 +44,7 @@ static func build(preset_id: String) -> GraphicsPreset:
 	match preset_id:
 		"low":
 			p.scaling_3d_scale = 0.67
+			p.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 			p.glow_intensity = 0.35
 			p.particle_amount_scale = 0.4
 			p.reflection_probes_enabled = false
