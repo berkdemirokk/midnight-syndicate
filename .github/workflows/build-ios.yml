@@ -55,7 +55,7 @@ jobs:
   ios:
     name: iOS export, archive and upload
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
@@ -185,6 +185,25 @@ jobs:
           grep -q '^custom_features="testflight,perf_build"' game/export_presets.cfg || { echo "::error::testflight,perf_build features not set on the iOS preset"; exit 1; }
           grep -n 'custom_features' game/export_presets.cfg
 
+      - name: Import cache key (asset hash, not the commit)
+        id: importkey
+        # Hash of every .import file plus its source asset (git blob ids), so code-only commits reuse the cache.
+        run: |
+          set -euo pipefail
+          git ls-files -- 'game/*.import' | sed 's/\.import$//' > "$RUNNER_TEMP/import_sources.txt"
+          h=$( { git ls-files -s -- 'game/*.import'; tr '\n' '\0' < "$RUNNER_TEMP/import_sources.txt" | xargs -0 git --literal-pathspecs ls-files -s --; } | shasum -a 256 | cut -c1-40 )
+          echo "hash=$h" >> "$GITHUB_OUTPUT"
+          echo "import files: $(wc -l < "$RUNNER_TEMP/import_sources.txt"), hash $h"
+
+      - name: Restore the Godot import cache
+        id: importcache
+        uses: actions/cache/restore@v4
+        with:
+          path: game/.godot/imported
+          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
+          restore-keys: |
+            godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-
+
       - name: Export the Xcode project from Godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -196,7 +215,19 @@ jobs:
           sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/" game/export_presets.cfg
           sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
           mkdir -p build/ios
-          "$GODOT" --headless --audio-driver Dummy --path game --import
+          # iOS reads ETC2/ASTC only: skip the desktop S3TC/BPTC pass on the runner. The repo's project.godot is unchanged.
+          perl -0pi -e 's/(textures\/vram_compression\/import_etc2_astc=true)/$1\ntextures\/vram_compression\/import_s3tc_bptc=false/' game/project.godot
+          grep -q 'import_s3tc_bptc=false' game/project.godot || { echo "::error::S3TC/BPTC import not switched off"; exit 1; }
+          t0=$(date +%s)
+          "$GODOT" --headless --audio-driver Dummy --path game --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          t1=$(date +%s)
+          n=$(grep -c 'reimport |' "$RUNNER_TEMP/import.log" || true)
+          {
+            echo "### Godot import"
+            echo "- cache: ${{ steps.importcache.outputs.cache-matched-key || 'miss (cold)' }} (exact hit: ${{ steps.importcache.outputs.cache-hit || 'false' }})"
+            echo "- import time: $(( (t1 - t0) / 60 )) min $(( (t1 - t0) % 60 )) s"
+            echo "- reimport lines: $n"
+          } >> "$GITHUB_STEP_SUMMARY"
           "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa"
           ls -la build/ios
           # Godot 4.7 does not emit NSPrivacyTrackingDomains or NSPrivacyCollectedDataTypes: add both (empty = no tracking, no data collected).
@@ -214,6 +245,14 @@ jobs:
           if [ "$WITH_IAP" = "true" ]; then
             grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
           fi
+
+      - name: Save the Godot import cache
+        # Saved right after the export, so a later archive or upload failure still keeps the import work.
+        if: ${{ !cancelled() && steps.importcache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: game/.godot/imported
+          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
 
       - name: Xcode and SDK versions
         run: |

@@ -755,6 +755,11 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
     # the repaint with no extra surface, and its faces carry this shade as the vertex colour: the stripes read as a
     # darker tone of whatever paint the player picks (M_Paint multiplies its albedo by the vertex colour).
     paint_shade = cfg.get("paint_shade", {})
+    # "node_boxes": [{"node", "min", "max", "materials", "pivot"}]: faces of those engine materials whose centre is in the
+    # box (Blender space) go to a node of their own, origin at the pivot. A stock wing welded into a one-piece body
+    # becomes a "wing" node that CarVisual can tilt.
+    node_boxes = cfg.get("node_boxes", [])
+    box_pivot = {nb["node"]: Vector(nb["pivot"]) for nb in node_boxes}
     mats_used = {}
     rim_area = {}  # source colour -> face area among the M_Rim faces
     rim_face = {}  # source colour -> area of the M_Rim faces that look away from the car: the wheel face (spokes)
@@ -808,6 +813,11 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
                 node = DEFAULT_NODE.get(target, "trim")
             if node == "drop":  # a whole source object dropped at this LOD (by_object)
                 continue
+            for nb in node_boxes:
+                if not routed and target in nb["materials"] and all(
+                        nb["min"][k] <= f.center[k] <= nb["max"][k] for k in range(3)):
+                    node = nb["node"]
+                    break
             b = buckets.setdefault(node, {"verts": [], "faces": [], "map": {}})
             idx = []
             for vi in f.vertices:
@@ -849,7 +859,7 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
 
     for name in sorted(buckets):
         b = buckets[name]
-        origin = centres[name.replace("brake_", "wheel_")][0] if name[:6] in ("wheel_", "brake_") else Vector((0, 0, 0))
+        origin = centres[name.replace("brake_", "wheel_")][0] if name[:6] in ("wheel_", "brake_") else box_pivot.get(name, Vector((0, 0, 0)))
         me = bpy.data.meshes.new(name)
         bm = bmesh.new()
         bverts = [bm.verts.new(v - origin) for v in b["verts"]]

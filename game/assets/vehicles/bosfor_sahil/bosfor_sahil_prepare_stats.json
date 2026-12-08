@@ -2,7 +2,7 @@
  "car_id": "bosfor_sahil",
  "source": "assets_src/third_party/vinish_cars/lodos/bosfor_sahil.glb",
  "lod0": {
-  "tris": 52132,
+  "tris": 52264,
   "tris_by_node": {
    "body": 20712,
    "brake_FL": 16,
@@ -16,7 +16,7 @@
    "lights_front": 168,
    "lights_rear": 108,
    "plate_rear": 2,
-   "trim": 6541,
+   "trim": 6673,
    "underbody": 760,
    "wheel_FL": 3728,
    "wheel_FR": 3728,
@@ -115,7 +115,7 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 12829,
+  "tris": 12883,
   "tris_by_node": {
    "body": 5175,
    "brake_FL": 1,
@@ -128,7 +128,7 @@
    "lights_front": 84,
    "lights_rear": 52,
    "plate_rear": 2,
-   "trim": 3899,
+   "trim": 3953,
    "underbody": 380,
    "wheel_FL": 446,
    "wheel_FR": 446,
@@ -228,7 +228,7 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3375,
+  "tris": 3389,
   "tris_by_node": {
    "body": 1653,
    "brake_FL": 0,
@@ -241,7 +241,7 @@
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 711,
+   "trim": 725,
    "underbody": 88,
    "wheel_FL": 130,
    "wheel_FR": 130,

@@ -60,7 +60,10 @@ static func build(preset_id: String) -> GraphicsPreset:
 			p.particle_amount_scale = 1.0
 			p.shadow_filter = RenderingServer.SHADOW_QUALITY_SOFT_LOW
 		_:
-			pass # "medium" keeps the defaults above (engine soft shadow filter, no post AA).
+			# "medium" (Balanced) keeps the defaults above (engine soft shadow filter, no post AA) plus MSAA 2x: on the
+			# Taksim night race-start frame it removes the stair-steps on rails, wing and rope edges for +0.7 ms GPU and
+			# +38 MB VRAM on the RTX 5060 Ti at 1920x1061 (DESKTOP, docs/release/MSAA_HIGH_IPHONE.md). iPhone check: next perf tag.
+			p.msaa_3d = Viewport.MSAA_2X
 	return p
 
 

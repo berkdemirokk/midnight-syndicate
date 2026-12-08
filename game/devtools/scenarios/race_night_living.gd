@@ -12,6 +12,7 @@ const TRACKS: Dictionary = {
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
 	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
+	"nisantasi": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
 }
 const SETTLE_FRAMES: int = 30
 const CHASE_SHOT_S: float = 10.0

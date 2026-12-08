@@ -246,6 +246,7 @@ func _summary(p50: float, p95: float, p99: float) -> Dictionary:
 		"vram_peak_mb": _vram_peak_mb,
 		"mem_warnings": _mem_warnings,
 		"preset": Settings.get_preset_id(),
+		"msaa": [0, 2, 4, 8][clampi(int(Settings.get_preset().msaa_3d), 0, 3)],  ## live preset MSAA as a sample count (0 = off)
 		"thermal_step": ThermalGuard.step,  ## thermal step-downs applied this session (0 = none)
 		"thermal_pending": ThermalGuard.pending,
 		"gpu_ms": _gpu_ms,
@@ -367,7 +368,7 @@ static func card_text(s: Dictionary) -> String:
 		"mem %.0f MB (peak %.0f)  vram %.0f MB (peak %.0f)  mem warnings %d" % [
 			s.mem_mb, s.mem_peak_mb, s.vram_mb, s.vram_peak_mb, s.mem_warnings],
 		"%d draws (min %d, peak %d)  %dk prims  %s" % [s.draws, s.draw_min, s.draw_peak, int(s.prims) / 1000, verdict(s)],
-		"gpu %.2f ms  %s  lightmaps %d (%.1f MB)" % [s.gpu_ms, s.mirror, s.lightmaps, s.lightmap_mb],
+		"gpu %.2f ms  msaa %dx  %s  lightmaps %d (%.1f MB)" % [s.gpu_ms, s.msaa, s.mirror, s.lightmaps, s.lightmap_mb],
 	])
 
 

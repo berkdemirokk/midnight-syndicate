@@ -7,7 +7,7 @@ extends Node3D
 
 const POOL_RADIUS_M: float = 4.6
 const POOL_OUT_M: float = 3.8  ## pool centre in front of the facade: over the 3-4 m pavement and onto the kerb lane, past the barrier the race camera looks over
-const POOL_STRENGTH: float = 0.3  ## was 0.42: on Low night the pavement under it read lighter than the kerb (lead review 2026-12-08)
+const POOL_STRENGTH: float = 0.4  ## the pool lights the marble pattern (ns_marble_pool) instead of a flat wash (lead review round 3)
 const WASH_RADIUS_M: float = 3.8
 const WASH_UP_M: float = 2.0  ## wash centre above the fascia anchor: the stone between the fascia and the first-floor sills
 const WASH_STRENGTH: float = 0.34
@@ -71,13 +71,16 @@ func _add(node_name: String, xfs: Array[Transform3D], radius: float, strength: f
 		pl.size = Vector2.ONE * radius * 2.0
 		mesh = pl
 	var sm := ShaderMaterial.new()
-	sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
+	# floor pools light the marble under them (ns_boulevard sets the stone look and the street yaw per pool)
+	sm.shader = load("res://shaders/glow_pool.gdshader" if vertical else "res://world/istanbul_nisantasi/ns_marble_pool.gdshader") as Shader
 	sm.set_shader_parameter("tint", TINT)
 	sm.set_shader_parameter("strength", strength)
 	sm.set_shader_parameter("radius_m", radius)
 	sm.set_shader_parameter("vertical", vertical)
+	sm.set_shader_parameter("out_m", POOL_OUT_M)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = not vertical
 	mm.mesh = mesh
 	mm.instance_count = xfs.size()
 	for i: int in xfs.size():

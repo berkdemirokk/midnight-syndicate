@@ -14,9 +14,10 @@ const WHEEL_Y_TOL_M: float = 0.03
 const TRACK_MAX_SPEED_KMH: float = 252.0  ## Track.max_speed: a rival slower than this falls off the grid
 ## Surface ratchet (carmerge, 2026-11-28): LOD0 visible surfaces per car may not grow above what the shipped model has.
 ## These are the current counts, not the target: the draw-call target (<= 20 per car) needs a material merge that is not done yet.
+## kestrel_vanta 24 (2026-12-08): +1 is its stock rear wing, split into a "wing" node so CarVisual can tilt it.
 const LOD0_SURFACES_MAX: Dictionary = {
 	"arden_bruiser": 21, "arden_havoc": 22, "atmaca_modified": 23, "bosfor_yildirim": 23, "kestrel_gtr": 23, "kestrel_marten": 22,
-	"kestrel_vanta": 23, "noctra_meridian": 23, "noctra_sable": 23, "noctra_vela": 22,
+	"kestrel_vanta": 24, "noctra_meridian": 23, "noctra_sable": 23, "noctra_vela": 22,
 	"bosfor_kivilcim": 22, "bosfor_serce": 22, "arden_ramjet": 21, "arden_shaker": 21,
 	"bosfor_kartal": 23, "bosfor_lale": 23, "bosfor_galata": 23, "bosfor_moda": 23, "bosfor_pera": 23, "bosfor_sahil": 22,
 	"noctra_volta": 23, "noctra_sovereign": 23, "noctra_titan": 22, "kestrel_apex": 22, "bosfor_vali": 22, "kestrel_lynx": 23, "noctra_regent": 22, "kestrel_strike": 22, "noctra_azure": 21, "kestrel_revenant": 22,
