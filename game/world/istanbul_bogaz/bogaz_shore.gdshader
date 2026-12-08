@@ -31,16 +31,29 @@ void fragment() {
 	float side = 1.0 - step(0.5, abs(wnrm.y));
 	float along = wpos.x * abs(wnrm.z) + wpos.z * abs(wnrm.x);
 	float ly = wpos.y - origin.y - cust.x;
-	vec2 cell = vec2(along / 3.3, ly / 3.1);
+	// per house: window pitch and opening size vary (2026-12-08 lead look note: one uniform grid of identical windows)
+	float hs = hash21(vec2(cust.z * 17.0, 3.7));
+	vec2 pitch = vec2(mix(2.7, 4.3, hs), mix(2.9, 3.4, hash21(vec2(cust.z * 5.0, 9.1))));
+	vec2 cell = vec2(along / pitch.x, ly / pitch.y);
 	vec2 f = fract(cell);
 	vec2 id = floor(cell);
+	float half_w = mix(0.17, 0.27, hash21(vec2(cust.z * 11.0, 1.3)));  // narrow sash windows to wide flat panes
 	// one pixel of smooth edge: the hard step() grid crawled and stair-stepped on the Low preset (no MSAA)
 	vec2 w = max(fwidth(cell), vec2(0.0001));
-	float wx = smoothstep(0.28 - w.x, 0.28 + w.x, f.x) * (1.0 - smoothstep(0.72 - w.x, 0.72 + w.x, f.x));
+	float wx = smoothstep(0.5 - half_w - w.x, 0.5 - half_w + w.x, f.x) * (1.0 - smoothstep(0.5 + half_w - w.x, 0.5 + half_w + w.x, f.x));
 	float wy = smoothstep(0.25 - w.y, 0.25 + w.y, f.y) * (1.0 - smoothstep(0.72 - w.y, 0.72 + w.y, f.y));
 	float win = side * wx * wy * step(1.0, ly) * step(id.y, 6.0);
 	float lit = step(hash21(id + vec2(cust.z * 13.0, cust.z * 7.0)), cust.y);
+	// dark blocks: runs of four windows on a floor (a flat away, an office) go dark together
+	lit *= step(0.27, hash21(vec2(floor(id.x / 4.0) + cust.z * 29.0, id.y * 1.7)));
+	float hb = hash21(id + 3.0 + cust.z);
+	float bright = mix(0.5, 1.7, hb * hb);  // most rooms soft, a few bright (0.3-1.3 read dimmer than the old even grid)
+	float hc = hash21(id * 1.31 + cust.z * 3.0);
+	vec3 tint = glow_tint;  // warm tungsten
+	tint = mix(tint, vec3(1.0, 0.86, 0.66), step(0.55, hc));  // warm white LED
+	tint = mix(tint, vec3(0.66, 0.78, 1.0), step(0.86, hc));  // cool TV / daylight LED
+	tint = mix(tint, vec3(0.86, 1.0, 0.84), step(0.95, hc));  // stairwell fluorescent
 	ALBEDO = mix(base, vec3(0.05, 0.06, 0.07), win * 0.7);
 	ROUGHNESS = mix(0.9, 0.2, win);
-	EMISSION = glow_tint * glow_energy * night * win * lit * (0.7 + 0.3 * hash21(id + 3.0));
+	EMISSION = tint * glow_energy * night * win * lit * bright;
 }
