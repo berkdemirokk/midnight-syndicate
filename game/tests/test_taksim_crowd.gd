@@ -45,6 +45,12 @@ func test_dressing_and_vistas() -> void:
 	check(dr.garlands.size() >= 15, "only %d garlands" % dr.garlands.size())
 	check(dr.flags.size() >= 15, "only %d flags" % dr.flags.size())
 	check(dr.vistas == 3, "vista landmarks: %d" % dr.vistas)  # watch tower, Galata-type tower, gateway arch
+	metric("taksim_balcony_flags", dr.balcony_flags)
+	metric("taksim_toned_blocks", dr.toned)
+	check(dr.balcony_flags == 3, "balcony flags: %d" % dr.balcony_flags)
+	check(dr.toned > 0, "no kit block got a stone tone")
+	var shops: Node = track.get_node_or_null("Shops")
+	check(shops != null and shops.shops == 2, "hero shop fronts: %s" % (str(shops.shops) if shops != null else "none"))
 	var half: float = track.width * 0.5
 	for xf: Transform3D in dr.garlands:  # hung high over the road, hooks inside the facades
 		check(xf.origin.y - track.get_point_at(track.get_progress(xf.origin)).y > 6.5, "garland hung too low")
