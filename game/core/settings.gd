@@ -128,18 +128,31 @@ func set_perf_mode(id: String) -> bool:
 
 # --- graphics ---------------------------------------------------------------
 
-## The preset a fresh install starts on. Phones: low until a first-run measurement says otherwise. Desktop with a
+## The preset a fresh install starts on. Phones: by device (phone_preset_for_model). Desktop with a
 ## discrete GPU: high. Medium there drew at 0.85 scale with no anti-aliasing and bought no frame time (RTX 5060 Ti,
 ## Bogaz day: 2.67 ms at scale 1.0, 2.68 ms at 0.67; evidence/gpu_verify/20261202_095647). Integrated, virtual, CPU and
-## unknown adapters (the headless test run is one) keep medium.
-static func default_preset_for(mobile: bool, adapter: RenderingDevice.DeviceType) -> String:
+## unknown adapters (the headless test run is one) keep medium. The menu names the presets Performance (low), Balanced
+## (medium) and Quality (high); car paint reflections stay on all three (race_scene layer_paint), they go last.
+static func default_preset_for(mobile: bool, adapter: RenderingDevice.DeviceType, model: String = "") -> String:
 	if mobile:
-		return "low"
+		return phone_preset_for_model(model)
 	return "high" if adapter == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU else "medium"
 
 
+## iPhone identifiers carry the chip generation: iPhone16,x is A17 Pro (15 Pro), iPhone17,x is A18 (16 series).
+## Those start on Balanced, everything older or unknown (A16 and below, iPads, Android) on Performance. High is never
+## auto-picked. shortcut: thresholds are a guess until the iPhone perf-card numbers exist (BLOCKERS B2); move
+## BALANCED_MIN_IPHONE down once an A15/A16 phone holds 60 fps on Balanced.
+const BALANCED_MIN_IPHONE: int = 16
+
+
+static func phone_preset_for_model(model: String) -> String:
+	var m: RegExMatch = RegEx.create_from_string("^iPhone(\\d+),").search(model)
+	return "medium" if m != null and int(m.get_string(1)) >= BALANCED_MIN_IPHONE else "low"
+
+
 static func default_preset_id() -> String:
-	return default_preset_for(OS.has_feature("mobile"), RenderingServer.get_video_adapter_type())
+	return default_preset_for(OS.has_feature("mobile"), RenderingServer.get_video_adapter_type(), OS.get_model_name())
 
 
 ## Preset to use for a stored one. Files of revision 1 hold "medium" for every desktop player who ever changed any

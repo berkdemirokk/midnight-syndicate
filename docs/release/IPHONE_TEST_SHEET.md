@@ -22,12 +22,12 @@ Bu sayfa yalnızca bir yöntemdir. Henüz hiçbir iPhone sonucu yok. Bilgisayard
 ## 2. Ayarlar (2 dakika)
 
 1. Ana menüde **AYARLAR**'a gir.
-2. **GRAFİK > KALİTE**: **DÜŞÜK** seç.
+2. **GRAFİK > KALİTE**: **DÜŞÜK** seç. (Daha yeni sürümlerde aynı ayarın adı **GRAFİK MODU > PERFORMANS**.)
 3. **PERFORMANS** bölümünde **PERFORMANS KARTINI GÖSTER** düğmesini aç.
    Bu satır yoksa yanlış sürüm yüklenmiştir (mağaza sürümü). Bana yaz.
 4. Telefonda Düşük Güç Modu kapalı olsun. Şarj aletini çıkar. Telefon başlarken soğuk olsun.
 
-## 3. Üç yarış, her biri 10 dakika, hepsi DÜŞÜK kalitede
+## 3. Üç yarış, her biri 10 dakika, hepsi DÜŞÜK (PERFORMANS) ayarında
 
 Her yarışı **ANA MENÜ > KARİYER > SERBEST YARIŞ** ile aç (OYNA düğmesi değil, o önerilen yarışı açar):
 
