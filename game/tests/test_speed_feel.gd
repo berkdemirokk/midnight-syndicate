@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Lane A speed feel (2026-12-08): nitro tank colour tiers, speed vignette (no blur), capped speed lines, and the nitro
+## Lane A speed feel (2026-12-08): nitro tank colour tiers, speed vignette (no blur; the radial speed lines were removed 2026-12-08, owner ban), and the nitro
 ## camera: a held push-back while nitro burns, FOV kick and push-back released over nitro_release_s.
 
 const FlatWorld = preload("res://tests/helpers/flat_world.gd")
@@ -22,16 +22,11 @@ func test_nitro_tiers_read_cool_to_hot() -> void:
 	check(not bar.charging, "no charge blink while nitro fires")
 
 
-func test_speed_vignette_and_line_cap() -> void:
+func test_speed_vignette() -> void:
 	check_range(PostFx.speed_vignette_for(100.0, false), 0.0, 0.0, "no speed vignette below 120 km/h")
 	check_range(PostFx.speed_vignette_for(260.0, false), 0.139, 0.141, "full speed vignette at 260 km/h")
 	check(PostFx.speed_vignette_for(200.0, true) > PostFx.speed_vignette_for(200.0, false), "nitro deepens the vignette")
 	check(PostFx.speed_vignette_for(400.0, true) <= 0.2 + 0.001, "speed vignette stays light (<= 0.2 on top of the grade)")
-	var sl: SpeedLines = (load("res://fx/speed_lines.tscn") as PackedScene).instantiate() as SpeedLines
-	add(sl)
-	metric("speed_lines_max", sl.intensity_for(400.0, true))
-	check(sl.intensity_for(400.0, true) <= 0.7 + 0.001, "speed lines capped at 0.7")
-	await cleanup([sl])
 
 
 func test_nitro_camera_holds_then_releases_over_0_6_s() -> void:

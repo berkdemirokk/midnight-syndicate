@@ -891,6 +891,7 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			if n.along < maxf(pass_range, pass_lead * maxf(v - n.speed, 0.0)) and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:
+					_clear_defence()  # a pass ends the cover move: left set, the cover read as held (and blocked a re-cover) for the whole pass
 					_pass_side = side
 					_pass_car = n.car
 					_pass_anchor = _lat_me

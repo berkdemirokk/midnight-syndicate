@@ -17,7 +17,7 @@ func test_first_event_is_one_short_lap_against_starter_class_cars() -> void:
 	var cfg: RaceConfig = EventCatalog.config_for(id)
 	check(EventCatalog.is_open(id) and GameState.is_event_unlocked(id), "the first event is open on a fresh profile")
 	check(cfg.laps == 1 and not cfg.traffic_enabled, "the first race is one lap without traffic (laps %d)" % cfg.laps)
-	check(cfg.time_of_day == "night", "the first race shows the game's night look")
+	check(cfg.time_of_day == "sunset", "the first race shows the sunset look (feel pass 2026-12-08: most events by day or at sunset)")
 	var starter_class: String = CarCatalog.class_id(CarCatalog.STARTER)
 	var classes: PackedStringArray = cfg.rival_class.split(",")
 	check(starter_class in classes, "the first race's rival classes %s include the starter's class %s" % [cfg.rival_class, starter_class])
