@@ -37,6 +37,7 @@ moon_energy = 0.45
 lod0_end_m = 50.0
 lod1_end_m = 150.0
 prop_far_end_m = 200.0
+parked_car_count = 12
 material_looks = {
 "M_Brick_Red": {
 "albedo_mul": Color(1.05, 1.02, 1.0, 1)
