@@ -28,6 +28,7 @@ var _progress: float = 0.0
 var _elapsed: float = 0.0
 var _done: bool = false
 var _packed: PackedScene = null  ## the loaded target, held until Router's change_scene_to_file finds it in the cache
+var _track_path: String = ""  ## the race's track scene, loading on the worker next to the target ("" = none)
 var _bar: LoadingBar
 var _pct: Label
 var _track: Label
@@ -77,6 +78,10 @@ func _ready() -> void:
 	var err: Error = ResourceLoader.load_threaded_request(_target)
 	if err != OK:
 		push_warning("LoadingScreen: no background load for %s, Router loads it directly" % _target)  # status reads INVALID: _process hands over
+	# The race scene does not reference its track (RaceScene loads config.track_scene in _ready), so load the track here
+	# too, on the worker, and hand it over (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2a).
+	if cfg != null and ResourceLoader.exists(cfg.track_scene) and ResourceLoader.load_threaded_request(cfg.track_scene) == OK:
+		_track_path = cfg.track_scene
 
 
 func _build() -> void:
@@ -172,8 +177,14 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	var prog: Array = []
 	var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(_target, prog)
-	set_progress(float(prog[0]) if not prog.is_empty() else _progress)
-	var loaded: bool = status == ResourceLoader.THREAD_LOAD_LOADED and _elapsed >= MIN_SHOW_S
+	var p: float = float(prog[0]) if not prog.is_empty() else _progress
+	var track_busy: bool = false
+	if not _track_path.is_empty():
+		var tprog: Array = []
+		track_busy = ResourceLoader.load_threaded_get_status(_track_path, tprog) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		p = 0.5 * (p + (float(tprog[0]) if not tprog.is_empty() else 1.0))
+	set_progress(maxf(p, _progress))
+	var loaded: bool = status == ResourceLoader.THREAD_LOAD_LOADED and not track_busy and _elapsed >= MIN_SHOW_S
 	var failed: bool = status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
 	# Router ignores goto() while it is still fading this card in (a long first frame can outrun the fade).
 	if (loaded or failed) and not Router._busy:
@@ -188,6 +199,8 @@ func _finish() -> void:
 	set_progress(1.0)
 	if ResourceLoader.load_threaded_get_status(_target) == ResourceLoader.THREAD_LOAD_LOADED:
 		_packed = ResourceLoader.load_threaded_get(_target) as PackedScene  # releases the loader task; without it the scene stays pinned
+	if not _track_path.is_empty() and ResourceLoader.load_threaded_get_status(_track_path) == ResourceLoader.THREAD_LOAD_LOADED:
+		RaceScene.preloaded_track = ResourceLoader.load_threaded_get(_track_path) as PackedScene  # a failed load: RaceScene loads it itself
 	PerfCard.begin_session(get_tree())  ## the race starts here; the card is off in headless runs
 	nav.call(_target, _next)
 
