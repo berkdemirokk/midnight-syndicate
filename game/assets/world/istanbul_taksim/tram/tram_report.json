@@ -3,26 +3,26 @@
  "lods": {
   "lod0": {
    "file": "game/assets/world/istanbul_taksim/tram/taksim_tram_lod0.glb",
-   "tris": 8150,
+   "tris": 13326,
    "dims_m": [
     13.24,
     3.12,
-    4.67
+    4.71
    ],
    "tris_per_material": {
-    "M_Tram_Dark": 920,
-    "M_Tram_Red": 220,
-    "M_Tram_Cream": 1940,
-    "M_Brass": 1372,
-    "M_Tram_Glass": 356,
+    "M_Tram_Dark": 1828,
+    "M_Tram_Red": 356,
+    "M_Tram_Cream": 3572,
+    "M_Iron_Black": 3028,
+    "M_Brass": 1980,
+    "M_Tram_Glass": 124,
     "M_Tram_Lamp": 204,
-    "M_Tram_Head": 68,
-    "M_Tram_Tail": 48,
-    "M_Iron_Black": 1340,
-    "M_Tram_Wood": 546,
+    "M_Tram_Head": 92,
+    "M_Tram_Tail": 112,
+    "M_Tram_Wood": 838,
     "M_Tram_Interior": 388,
-    "M_Tram_Seat": 176,
-    "M_Tram_People": 572
+    "M_Tram_People": 628,
+    "M_Tram_Seat": 176
    }
   },
   "lod1": {
