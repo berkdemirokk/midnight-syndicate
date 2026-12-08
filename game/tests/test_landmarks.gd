@@ -196,7 +196,10 @@ func test_lod0_stone_is_sliced_and_culled_by_its_own_box() -> void:
 			pieces.append(mi)
 			tris += _tris(mi.mesh)
 	metric("landmark_lod0_pieces", pieces.size())
-	check(tris == 26674, "LOD0 slices hold %d triangles, the v2 kit has 26674 (landmark_mosque_v2_report.json)" % tris)
+	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + "landmark_mosque_v2_report.json"))
+	var kit_tris: int = int(report["lods"]["0"]["tris_after_ao"]) if report is Dictionary else -1
+	check(tris == kit_tris, "LOD0 slices hold %d triangles, the v2 kit has %d (landmark_mosque_v2_report.json)" % [tris, kit_tris])
+	check(kit_tris <= 32000, "v2 kit LOD0 %d tris > 32000 (2026-12-08: 30028 with ribs, 5 bays, LOD1 railings)" % kit_tris)
 	check(pieces.size() >= 6, "LOD0 is cut into slices, got %d meshes" % pieces.size())
 	for mi: MeshInstance3D in pieces:
 		check(is_zero_approx(mi.visibility_range_end), "%s keeps an engine range, it must follow the script switch" % mi.name)

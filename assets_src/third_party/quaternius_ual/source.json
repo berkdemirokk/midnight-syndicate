@@ -1,0 +1,13 @@
+{
+  "slug": "quaternius-universal-animation-library-standard",
+  "licence_checked": "2026-12-08",
+  "title": "Universal Animation Library (Standard, free tier)",
+  "author": "Quaternius",
+  "page": "https://quaternius.itch.io/universal-animation-library",
+  "site": "https://quaternius.com/packs/universalanimationlibrary.html",
+  "licence": "CC0 1.0 Universal (License.txt in the zip: 'CC0 1.0 Universal (CC0 1.0) Public Domain Dedication'; itch.io asset licence: Creative Commons Zero v1.0 Universal)",
+  "download": "itch.io 'Download Now', name your own price, $0 (no payment). File 'Universal Animation Library[Standard].zip'",
+  "zip_bytes": 15904933,
+  "zip_sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+  "note": "Zip not committed; its Unreal-Godot/UAL1_Standard.glb (7618436 bytes; skeleton + 45 clips, root motion off) and License.txt are committed beside this file. Only its skeleton (fingers dropped) and the clips Walk_Loop, Idle_Loop and Idle_Talking_Loop are used, baked by assets_src/world/crowd_anim/build_walkers.py into game/assets/world/crowd_anim/walker_*.glb. Its Mannequin mesh is not shipped."
+}

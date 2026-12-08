@@ -1,0 +1,94 @@
+{
+  "generator": "assets_src/world/crowd_anim/build_walkers.py",
+  "skeleton": "Quaternius UAL (CC0), fingers dropped",
+  "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "Head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r"
+  ],
+  "clips": {
+    "walk": [
+      0,
+      32
+    ],
+    "idle": [
+      0,
+      60
+    ],
+    "talk": [
+      0,
+      70
+    ]
+  },
+  "fps": 24,
+  "figures": {
+    "hoodie": {
+      "file": "game/assets/world/crowd_anim/walker_hoodie.glb",
+      "tris": 1099,
+      "source_height_m": 1.801,
+      "rig_height_m": 1.829
+    },
+    "summer_dress": {
+      "file": "game/assets/world/crowd_anim/walker_summer_dress.glb",
+      "tris": 1099,
+      "source_height_m": 1.659,
+      "rig_height_m": 1.829
+    },
+    "shorts_cap": {
+      "file": "game/assets/world/crowd_anim/walker_shorts_cap.glb",
+      "tris": 1100,
+      "source_height_m": 1.773,
+      "rig_height_m": 1.829
+    },
+    "denim_jacket": {
+      "file": "game/assets/world/crowd_anim/walker_denim_jacket.glb",
+      "tris": 1099,
+      "source_height_m": 1.689,
+      "rig_height_m": 1.829
+    },
+    "flannel": {
+      "file": "game/assets/world/crowd_anim/walker_flannel.glb",
+      "tris": 1098,
+      "source_height_m": 1.832,
+      "rig_height_m": 1.829
+    },
+    "puffer": {
+      "file": "game/assets/world/crowd_anim/walker_puffer.glb",
+      "tris": 1100,
+      "source_height_m": 1.729,
+      "rig_height_m": 1.829
+    },
+    "backpack": {
+      "file": "game/assets/world/crowd_anim/walker_backpack.glb",
+      "tris": 1099,
+      "source_height_m": 1.775,
+      "rig_height_m": 1.829
+    },
+    "tracksuit": {
+      "file": "game/assets/world/crowd_anim/walker_tracksuit.glb",
+      "tris": 1099,
+      "source_height_m": 1.706,
+      "rig_height_m": 1.829
+    }
+  }
+}

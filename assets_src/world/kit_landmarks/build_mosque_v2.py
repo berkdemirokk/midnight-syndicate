@@ -387,6 +387,9 @@ CORNICE_Z = PLINTH + WALL_V
 DRUM_R = 7.4
 DOME_R = 7.7
 MIN_X, MIN_Y = 16.5, 9.0
+BAYS = (-7.2, -3.6, 0.0, 3.6, 7.2)       # window bay centres along each hall wall (5 bays: a quicker rhythm than 3; the
+                                         # corner turrets cover the wall past x 9)
+PILASTERS = (-5.4, -1.8, 1.8, 5.4)       # narrow pilaster strips between the bays (the front skips the two beside the portal)
 
 
 def prof(depth, detail):
@@ -418,22 +421,25 @@ def hall_wall(p, ang_idx):
           Frame(0, H, -1, 0, 0, 1, PLINTH), Frame(-H, 0, 0, -1, -1, 0, PLINTH)][ang_idx]
     front = ang_idx == 0
     wins = []
-    for cu in (-8.0, 0.0, 8.0):
-        wins.append((cu, 6.9, 2.8, 3.6, prof(0.7, d)))                      # tall upper arches
+    for cu in BAYS:
         if front and cu == 0.0:
-            wins.append((cu, 0.15, 3.0, 3.8, prof(0.9, d)))                 # portal, glazed
+            wins.append((cu, 6.9, 2.2, 3.6, prof(0.7, d)))                  # tall upper arch over the portal
+            wins.append((cu, 0.15, 2.6, 3.8, prof(0.9, d)))                 # portal, glazed
         else:
-            wins.append((cu, 1.8, 2.2, 2.4, prof(0.55, d)))                 # lower arched windows
+            wins.append((cu, 6.9, 1.9, 3.6, prof(0.7, d)))                  # tall upper arches
+            wins.append((cu, 1.8, 1.6, 2.4, prof(0.55, d)))                 # lower arched windows
     p.facade(fr, -H, H, 0.0, WALL_V, wins, STONE, GLASS)
     if d == 2:
         return
     # base course, stringcourse, pilaster strips with capitals, dentils
     p.lbox(fr, -H, H, 0.0, 0.9, 0.0, 0.22, STONE)
     p.lbox(fr, -H, H, 5.75, 6.15, 0.0, 0.24, STONE)
-    for cu in (-4.0, 4.0):
-        p.lbox(fr, cu - 0.6, cu + 0.6, 0.9, 11.9, 0.0, 0.34, STONE)
-        p.lbox(fr, cu - 0.8, cu + 0.8, 11.9, 12.6, 0.0, 0.48, STONE)
-        p.lbox(fr, cu - 0.8, cu + 0.8, 0.6, 0.9, 0.0, 0.48, STONE)
+    for cu in PILASTERS:
+        if front and abs(cu) < 2.0:
+            continue
+        p.lbox(fr, cu - 0.32, cu + 0.32, 0.9, 11.9, 0.0, 0.34, STONE)
+        p.lbox(fr, cu - 0.45, cu + 0.45, 11.9, 12.6, 0.0, 0.48, STONE)
+        p.lbox(fr, cu - 0.45, cu + 0.45, 0.6, 0.9, 0.0, 0.48, STONE)
     if d == 0:
         u = -H + 0.5
         while u < H - 0.3:
@@ -512,15 +518,25 @@ def build_drum_and_dome(p, z0):
     p.lathe([(DOME_R + 0.15, zb), (DOME_R + 0.15, zb + 0.35), (DOME_R, zb + 0.4)], segs, STONE)
     p.lathe(dome, segs, DOME)
     apex = zb + DOME_R
-    if d == 0:  # ribs
+    if d < 2:  # raised ribs: a top strip and two side walls down to the lead, so they catch the light from the road
         for k in range(16):
             a = TAU * k / 16
-            for i in range(1, rings):
-                q = []
+            for i in range(0, rings):
+                if i == rings - 1 and d == 1:
+                    continue
+                q, b = [], []
                 for aa in ((math.pi / 2) * i / rings, (math.pi / 2) * (i + 1) / rings):
-                    rad, zz = DOME_R * 1.02 * math.cos(aa), zb + DOME_R * 1.02 * math.sin(aa)
-                    q.append([(rad * math.cos(a + da), rad * math.sin(a + da), zz) for da in (-0.03, 0.03)])
-                p.poly([q[0][0], q[0][1], q[1][1], q[1][0]], STONE, (math.cos(a), math.sin(a), 0.4))
+                    lift = 1.035 - 0.02 * (aa / (math.pi / 2))
+                    rad, zz = DOME_R * lift * math.cos(aa), zb + DOME_R * lift * math.sin(aa)
+                    q.append([(rad * math.cos(a + da), rad * math.sin(a + da), zz) for da in (-0.035, 0.035)])
+                    rad0, z0b = DOME_R * 0.995 * math.cos(aa), zb + DOME_R * 0.995 * math.sin(aa)
+                    b.append([(rad0 * math.cos(a + da), rad0 * math.sin(a + da), z0b) for da in (-0.035, 0.035)])
+                n_out = (math.cos(a), math.sin(a), 0.4)
+                p.poly([q[0][0], q[0][1], q[1][1], q[1][0]], STONE, n_out)
+                for e in (0, 1):  # side walls
+                    sgn = -1 if e == 0 else 1
+                    side_n = (-math.sin(a) * sgn, math.cos(a) * sgn, 0.0)
+                    p.poly([b[0][e], q[0][e], q[1][e], b[1][e]], STONE, side_n)
     # lantern, cap, spire
     p.lathe([(1.35, apex - 0.4), (1.35, apex + 0.3), (1.1, apex + 0.3), (1.1, apex + 1.7)], 16, STONE, smooth=False)
     p.lathe([(1.0, apex + 0.3), (1.0, apex + 1.7)], 16, GLASS, smooth=False)
@@ -601,6 +617,10 @@ def build_minaret(p, mx, my):
             baluster_ring(p, mx, my, r_out - 0.12, top, top + 1.0, 28, STONE, 0.07)
             p.lathe([(r_out + 0.05, top + 1.0), (r_out + 0.05, top + 1.18), (r_out - 0.3, top + 1.18)], 28, STONE, mx, my,
                     smooth=False)
+        elif d == 1:  # open railing: 16 posts and a top rail (the sky shows through, the solid band read as a drum)
+            baluster_ring(p, mx, my, r_out - 0.12, top, top + 1.0, 16, STONE, 0.09)
+            p.lathe([(r_out + 0.05, top + 1.0), (r_out + 0.05, top + 1.18), (r_out - 0.3, top + 1.18)], segs, STONE, mx, my,
+                    smooth=False)
         else:
             p.lathe([(r_out - 0.1, top), (r_out - 0.1, top + 1.0), (r_out - 0.3, top + 1.0)], segs, STONE, mx, my)
         return top
@@ -632,10 +652,13 @@ def make_part(detail):
 
 
 def stone_tint(co):
-    """Course-by-course limestone variation plus a faint warm cast, from the vertex position."""
-    c = hash01(int(math.floor(co.x / 2.4)), int(math.floor(co.y / 2.4)), int(math.floor(co.z / 1.2)))
-    t = 0.90 + 0.10 * c
-    return (t * 1.0, t * 0.97, t * 0.92)
+    """Limestone variation: a block-by-block hash, a faint alternation of courses, darker weathered stone toward the
+    plinth and a warm cast, from the vertex position."""
+    c = hash01(int(math.floor(co.x / 1.8)), int(math.floor(co.y / 1.8)), int(math.floor(co.z / 0.9)))
+    course = 0.04 if int(math.floor(co.z / 0.9)) % 2 else 0.0
+    weather = 0.84 + 0.16 * min(1.0, max(0.0, co.z / 9.0))
+    t = (0.82 + 0.18 * c - course) * weather
+    return (t * 1.0, t * 0.96, t * 0.89)
 
 
 def main():

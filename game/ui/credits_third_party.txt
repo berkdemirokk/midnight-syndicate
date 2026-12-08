@@ -68,3 +68,4 @@ Concept car 049 by Unity Fan (https://sketchfab.com/unityfan777), public domain.
 
 In-app purchases on iOS: "InAppStore" plugin from godot-ios-plugins (https://github.com/godotengine/godot-ios-plugins), Copyright (c) 2021 Godot Engine, MIT licence.
 "Istanbul skyline 03" by SegLig (https://commons.wikimedia.org/wiki/File:Istanbul_skyline_03.jpg), CC BY 4.0. Modified: cropped, seagull removed: far shore by day.
+"Universal Animation Library" by Quaternius (https://quaternius.itch.io/universal-animation-library), CC0 1.0 public domain. Used: the skeleton and the walk, idle and talking clips of the animated street crowd (the vinish.dev crowd figures above, animated).

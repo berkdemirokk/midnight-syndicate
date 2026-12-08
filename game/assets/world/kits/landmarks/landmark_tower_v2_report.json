@@ -36,17 +36,17 @@
   },
   "lods": {
     "0": {
-      "tris": 13978,
-      "tris_after_ao": 14138,
+      "tris": 15542,
+      "tris_after_ao": 15702,
       "budget": 20000,
       "within_budget": true,
       "ao": {
         "landmark_tower_v2_lod0": {
           "min": 0.35,
-          "mean": 0.68,
+          "mean": 0.67,
           "max": 1.0,
-          "loops": 28716,
-          "tris": 14138
+          "loops": 31848,
+          "tris": 15702
         }
       },
       "materials_used": [
@@ -57,26 +57,26 @@
         "M_Stone"
       ],
       "tris_per_material": {
-        "M_Stone": 12767,
-        "M_Dome": 624,
-        "M_Glass": 441,
+        "M_Stone": 13915,
+        "M_Dome": 1000,
+        "M_Glass": 481,
         "M_Lamp": 112,
         "M_Iron": 34
       },
       "file": "game/assets/world/kits/landmarks/landmark_tower_v2_lod0.glb"
     },
     "1": {
-      "tris": 3878,
-      "tris_after_ao": 3878,
+      "tris": 4506,
+      "tris_after_ao": 4506,
       "budget": 8000,
       "within_budget": true,
       "ao": {
         "landmark_tower_v2_lod1": {
           "min": 0.35,
-          "mean": 0.746,
+          "mean": 0.734,
           "max": 1.0,
-          "loops": 8036,
-          "tris": 3878
+          "loops": 9296,
+          "tris": 4506
         }
       },
       "materials_used": [
@@ -87,26 +87,26 @@
         "M_Stone"
       ],
       "tris_per_material": {
-        "M_Stone": 3371,
-        "M_Dome": 312,
-        "M_Glass": 145,
+        "M_Stone": 3703,
+        "M_Dome": 568,
+        "M_Glass": 185,
         "M_Lamp": 24,
         "M_Iron": 26
       },
       "file": "game/assets/world/kits/landmarks/landmark_tower_v2_lod1.glb"
     },
     "2": {
-      "tris": 1002,
-      "tris_after_ao": 1002,
+      "tris": 1122,
+      "tris_after_ao": 1122,
       "budget": 2500,
       "within_budget": true,
       "ao": {
         "landmark_tower_v2_lod2": {
           "min": 0.35,
-          "mean": 0.799,
+          "mean": 0.788,
           "max": 1.0,
-          "loops": 2006,
-          "tris": 1002
+          "loops": 2246,
+          "tris": 1122
         }
       },
       "materials_used": [
@@ -117,7 +117,7 @@
         "M_Stone"
       ],
       "tris_per_material": {
-        "M_Stone": 728,
+        "M_Stone": 848,
         "M_Dome": 156,
         "M_Glass": 68,
         "M_Lamp": 24,
