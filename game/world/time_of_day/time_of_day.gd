@@ -79,10 +79,10 @@ const TRACK_HOURS: Dictionary = {
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and
 	# road_streak_break 0.85 keep soft, broken coloured streaks like the concepts, not columns (pass 3 sheet, 2026-12-08).
 	# Taksim day (feel pass 2026-12-08): high warm sun down the 20 m street, warm fill, saturated grade, thinner haze
-	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 58.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.9, 0.74), "sun_energy": 3.6, "ambient_energy": 1.4, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.88, 0.86), "exposure": 1.16, "grade_contrast": 1.1, "grade_saturation": 1.24, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.35, "road_vertical_streak": 1.0, "sett_albedo": 0.5, "sett_contrast": 1.3, "road_specular": 0.12},
+	"istanbul_taksim": {"night": {"night_fog_begin_m": 110.0, "night_fog_end_m": 720.0, "fog_density": 0.55, "fog_aerial": 0.5, "night_fog_colour": Color(0.30, 0.20, 0.13), "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 58.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.9, 0.74), "sun_energy": 3.6, "ambient_energy": 1.4, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.88, 0.86), "exposure": 1.16, "grade_contrast": 1.1, "grade_saturation": 1.24, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.35, "road_vertical_streak": 1.0, "sett_albedo": 0.5, "sett_contrast": 1.3, "road_specular": 0.12},
 		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
 		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
-	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}, 
+	"istanbul_nisantasi": {"night": {"night_fog_begin_m": 120.0, "night_fog_end_m": 760.0, "fog_density": 0.45, "fog_aerial": 0.4, "night_fog_colour": Color(0.10, 0.13, 0.22), "road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}, 
 		# Nisantasi day and sunset (owner after the iPhone test, 2026-12-08: bright, warm, saturated): warm afternoon sun over the
 		# widened boulevard, warm-neutral fill instead of the cool one, a clear deep sky
 		"day": {"ambient_color": Color(0.88, 0.85, 0.84), "road_vertical_streak": 1.0, "sun_elevation_deg": 46.0, "sun_energy": 3.6,
@@ -107,7 +107,7 @@ const TRACK_HOURS: Dictionary = {
 	# Dolapdere night (2026-12-08 lead merge): the hero pass grade (ambient 0.3, exposure 0.86) + the Yildirim anti-column wet settings (mirror 0.55, vertical streak off)
 	# Feel-first (2026-12-08, owner after the iPhone test: open streets, not dark canyons): ambient 0.3 -> 0.42, exposure 0.86 -> 0.92 so the
 	# facades read as buildings, not one black mass on the phone; the wet-road values stay as they were.
-	"istanbul_dolapdere": {"night": {"ambient_energy": 0.55, "exposure": 0.92, "grade_contrast": 1.1, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5},
+	"istanbul_dolapdere": {"night": {"night_fog_begin_m": 100.0, "night_fog_end_m": 640.0, "fog_density": 0.45, "fog_aerial": 0.4, "night_fog_colour": Color(0.22, 0.17, 0.13), "ambient_energy": 0.55, "exposure": 0.92, "grade_contrast": 1.1, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5},
 		# Dolapdere day was overcast (owner bar 2026-12-07); after the iPhone test (2026-12-08) the owner wants it bright, warm and
 		# saturated: a warm afternoon sun high enough to reach the valley street, a clear blue sky with a warm horizon haze
 		"day": {"sun_energy": 3.5, "sun_elevation_deg": 44.0, "sun_color": Color(1.0, 0.88, 0.7), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
@@ -156,6 +156,9 @@ var glow_bloom: float = -1.0  ## below 0 keeps the track value (Bogaz 0.14 veils
 var fog_density: float = -1.0  ## depth fog maximum; below 0 keeps the track value (0.01: no aerial depth at all)
 var fog_aerial: float = 0.0  ## fog takes the sky colour toward the view direction
 var fog_sun_scatter: float = 0.0
+var night_fog_begin_m: float = -1.0  ## night only: distance haze start from a TRACK_HOURS row; below 0 keeps the track's exported fog
+var night_fog_end_m: float = -1.0
+var night_fog_colour: Color = Color(0, 0, 0, 0)  ## alpha 0 = the builder's night fog colour
 var grade_contrast: float = 1.0  ## Environment adjustments; 1 and 1 = off (night: untouched)
 var grade_saturation: float = 1.0
 var glow_scale: float = 1.0  ## multiplies the graphics preset's glow intensity
@@ -456,6 +459,16 @@ func _make_sunset() -> void:
 ## light (the moon at night): it becomes the sun with the one directional shadow.
 func apply_environment(env: Environment, sun: DirectionalLight3D, heading_deg: float = 0.0) -> void:
 	if is_night():
+		# night keeps the builder's fog; only a track with a TRACK_HOURS night row changes it (distance haze)
+		if night_fog_begin_m < 0.0 or "--no-night-haze" in OS.get_cmdline_user_args():  # A/B: the old look
+			return
+		env.fog_depth_begin = night_fog_begin_m
+		env.fog_depth_end = night_fog_end_m
+		if night_fog_colour.a > 0.0:
+			env.fog_light_color = night_fog_colour
+		if fog_density >= 0.0:
+			env.fog_density = fog_density
+		env.fog_aerial_perspective = fog_aerial
 		return
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = DAY_SKY
