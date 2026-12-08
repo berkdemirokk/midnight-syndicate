@@ -102,6 +102,11 @@ uniform float streak_cap : hint_range(0.5, 4.0) = 1.3;
 // into short soft dashes, and the road nearest the camera (under 3-16 m) keeps less of the mirror. The hard gold bars of
 // the lit shop fronts on Yildirim, Dolapdere and Nisantasi read as glass, not wet asphalt (lead review 2026-12-07).
 uniform float streak_break : hint_range(0.0, 1.0) = 0.0;
+// Near guard (0 = off; Taksim sets it): the mirror's streaks have a fixed length on screen, so a lit shop front a few
+// metres from a low camera (spot, crash or replay views) mirrored as gold bars from the kerb to the bottom of the frame.
+// Within this many metres of the camera, longer when the eye is low, the bold and the short streak fade out and the
+// mirror is capped harder; the chase view's mid-distance streaks stay.
+uniform float near_guard_m : hint_range(0.0, 60.0) = 0.0;
 // Puddle mask variety of the mirror pools (0 = the round 3 m pools): pools stretched along the street diagonal, sizes varied
 // by a 11 m noise, plus a sparse set of larger 7 m pools.
 uniform float puddle_variety : hint_range(0.0, 1.0) = 0.0;
@@ -387,7 +392,13 @@ void fragment() {
 				}
 			}
 		}
-		refl += streak;
+		float guard = 1.0;
+		if (near_guard_m > 0.0) {
+			float eye_h = max(CAMERA_POSITION_WORLD.y - world_pos.y, 0.3);
+			float reach = near_guard_m * clamp(1.6 / eye_h, 1.0, 3.0);
+			guard = smoothstep(reach * 0.35, reach, length(world_pos - CAMERA_POSITION_WORLD));
+		}
+		refl += streak * guard;
 		if (streak_length > 0.0 && bold) {
 			lstreak *= 0.16;  // 12 taps, falloff weights sum to about 6.5: a lone bright light still reads at full gain
 			float bl = dot(lstreak, vec3(0.2126, 0.7152, 0.0722));
@@ -431,12 +442,13 @@ void fragment() {
 			// near the camera a bright shop front still mirrored as one blown pool at the kerb (Yildirim pass 4): cap its
 			// brightest channel there, keep the hue; far streaks keep their full range
 			float near_cap = mix(0.25, 3.0, smoothstep(3.0, 25.0, length(world_pos - CAMERA_POSITION_WORLD)));  // batch 6: 0.45 over 3-16 m still left kerb bars
+			near_cap = min(near_cap, mix(0.12, 3.0, guard));
 			float em = max(EMISSION.r, max(EMISSION.g, EMISSION.b));
 			EMISSION *= near_cap / max(em, near_cap);
 		}
 		if (bold) {
 			float fs = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
-			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao * brk;
+			vec3 bs = lstreak * streak_gain * fs * wetness * mix(0.55, 1.0, pool) * ao * brk * guard;
 			float bm = max(bs.r, max(bs.g, bs.b));
 			EMISSION += bs * (streak_cap / max(bm, streak_cap));  // cap the brightest channel, keep the hue
 		}
