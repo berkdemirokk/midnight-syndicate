@@ -16,6 +16,8 @@ const BOLLARD_LAT_M: float = 5.8  ## on the wall line (its vertices sit 5.5-6.1 
 const BOLLARD_FOOT_M: float = 0.15  ## the wall's foot above the centre line
 const CHUNK_M: float = 20.0
 const MARKINGS_SINK_M: float = 0.3
+## wet_asphalt near_guard_m: no mirrored shop-front bars in front of a low camera (lead 2026-12-08, owner: no columns)
+const NEAR_GUARD_M: float = 16.0
 const RANGE_M: Dictionary = {"high": 40.0, "medium": 40.0, "low": 35.0}
 const SEGS: Dictionary = {"high": 6, "medium": 6, "low": 6}
 ## (radius, height) up the post, cast-iron Belle Epoque type: foot ring, shaft, collar, dome cap, ball finial
@@ -106,6 +108,7 @@ func _setts(asphalt: ShaderMaterial) -> ShaderMaterial:
 			if v2 != null:
 				sm.set_shader_parameter(k, v2)
 	sm.set_shader_parameter("specular_scale", 1.0)
+	sm.set_shader_parameter("near_guard_m", NEAR_GUARD_M)
 	return sm
 
 
