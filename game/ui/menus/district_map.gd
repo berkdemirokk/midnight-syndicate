@@ -410,7 +410,10 @@ func _refresh_milestones() -> void:
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_child(_label(I18n.t("milestone.%s" % str(m["id"])), "tracked", MILESTONE_PX, MSTheme.GOLD if done else MSTheme.STEEL))
+		var cap: Label = _label(I18n.t("milestone.%s" % str(m["id"])), "tracked", MILESTONE_PX, MSTheme.GOLD if done else MSTheme.STEEL)
+		cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long caption wraps instead of widening the map past a phone screen
+		cap.custom_minimum_size.x = 0.0
+		cell.add_child(cap)
 		# progress and the cash it pays once (GameState.claim_milestones; paid when this screen opens or on the results)
 		cell.add_child(_label("%d / %d  ·  +%s" % [p[0], p[1], RaceHUD.money(int(m["cash"]))], "digits", MILESTONE_VAL_PX, MSTheme.GOLD if done else MSTheme.PEARL))
 		_milestones.add_child(cell)

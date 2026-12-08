@@ -132,7 +132,7 @@ static func _file(id: String) -> Font:
 	elif entry is Array:
 		var v := FontVariation.new()
 		v.base_font = f
-		v.variation_opentype = {"wght": int(entry[1])}
+		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): int(entry[1])}
 		f = v
 	_files[id] = f
 	return f
@@ -171,6 +171,11 @@ static func font(kind: String) -> Font:
 			f.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-SKEW_RATIO, 1.0), Vector2.ZERO)
 		_:
 			f.base_font = _file("ui_medium")
+	# A FontVariation over a FontVariation keeps only the outer coordinates, so lift the weight up a level.
+	var inner := f.base_font as FontVariation
+	if inner != null:
+		f.variation_opentype = inner.variation_opentype
+		f.base_font = inner.base_font
 	_fonts[kind] = f
 	return f
 

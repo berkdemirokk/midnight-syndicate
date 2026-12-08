@@ -543,7 +543,7 @@ func _build_foreground() -> void:
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	cap_row.add_child(_f_caption)
 	col.add_child(cap_row)
-	_f_name = MSTheme.make_label("", "display", MSTheme.px(46), MSTheme.PEARL)
+	_f_name = MSTheme.make_label("", "display", MSTheme.px(40), MSTheme.PEARL)  # Chakra Petch is wide: 40 keeps two lines
 	_f_name.name = "FeaturedName"
 	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
 	_f_name.max_lines_visible = 2
