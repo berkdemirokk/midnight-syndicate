@@ -11,7 +11,11 @@ const MAT_LIGHT_REAR: String = "M_LightRear"
 const MAT_BRAKE_DISC: String = "M_BrakeDisc"
 const WING_NAME: String = "wing"  ## optional model node: pitched about its own origin (put the origin on the hinge)
 const DISC_MIN_THICK_M: float = 0.01  ## thinner brake meshes are flat wheel-face plates (vintage cars): no glow
-const DISC_GLOW_COLOUR: Color = Color(1.0, 0.27, 0.05)  ## cast iron at about 700 C reads deep orange
+const DISC_SHADER_PATH: String = "res://vehicles/disc_glow.gdshader"
+const DISC_RING_INNER: float = 0.62  ## the friction ring: from this share of the disc radius ...
+const DISC_RING_OUTER: float = 0.96  ## ... to this; the hat and the wheel face stay dark
+const DISC_RING_PROUD_M: float = 0.002
+const DISC_RING_SEGMENTS: int = 24
 const WHEEL_COUNT: int = 4
 const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
@@ -27,10 +31,12 @@ const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs
 @export var light_brake: float = CarMaterials.REAR_BRAKE  ## rear light emission multiplier while braking
 @export var light_smooth_hz: float = 12.0
 @export var brake_input_min: float = 0.05  ## brake input below this does not light the rear lamps
-@export var disc_heat_per_s: float = 0.55  ## heat gained per second of full braking at disc_heat_ref_kmh (1 = glowing)
-@export var disc_heat_ref_kmh: float = 140.0  ## braking from higher speed heats faster, capped at 1.5 times
-@export var disc_cool_s: float = 2.8  ## time constant of the cool-down
-@export var disc_glow_energy: float = 3.0  ## emission at full heat
+@export var disc_heat_per_s: float = 0.6  ## heat gained per second of hard braking at disc_heat_ref_kmh (1 = glowing)
+@export var disc_heat_ref_kmh: float = 160.0  ## braking from higher speed heats faster, capped at 1.3 times
+@export var disc_heat_min_kmh: float = 90.0  ## below this speed braking does not heat the discs visibly
+@export var disc_heat_min_brake: float = 0.5  ## a light touch of the brake never makes them glow
+@export var disc_cool_s: float = 1.2  ## time constant of the cool-down: the glow is gone 2-3 s after the stop
+@export var disc_glow_energy: float = 1.0  ## a third of round 2's emission: dim red, orange only at the peak
 @export var wing_brake_deg: float = 14.0  ## air-brake angle (trailing edge up) under hard braking
 @export var wing_nitro_deg: float = -4.0  ## flatter under nitro
 @export var wing_hz: float = 5.0  ## how fast the wing follows
@@ -63,7 +69,8 @@ var _roll_v: float = 0.0
 var _light_now: float = 0.0
 var _paint_mats: Array[StandardMaterial3D] = []
 var _light_mats: Array[StandardMaterial3D] = []
-var _disc_mat: StandardMaterial3D = null  ## one per car, on every M_BrakeDisc surface (brake nodes and the wheel batch)
+var _disc_mat: ShaderMaterial = null  ## one per car, shared by its four glow rings
+var _rings: Array[MeshInstance3D] = []
 var _disc_heat: float = 0.0
 var _wing: Node3D = null
 var _wing_rest: Basis = Basis.IDENTITY
@@ -86,8 +93,6 @@ func _ready() -> void:
 		_paint_mats.clear()
 		_light_mats.clear()
 		_collect_materials(_model, false)
-		if living_parts:
-			_bind_discs(_model)  # the wheel batch rig is built in CarLod._ready, after setup()
 
 
 ## Binds to a car and its model. The model must be a descendant of the car. Call once, after the car is built.
@@ -118,7 +123,7 @@ func setup(car: ArcadeCar, model: Node3D) -> void:
 	_collect_materials(model)
 	if not living_parts:
 		return
-	_bind_discs(model)
+	_build_disc_rings()
 	_wing = model.find_child(WING_NAME, true, false) as Node3D
 	if _wing != null:
 		_wing_rest = _wing.basis
@@ -242,11 +247,22 @@ func _update_lights(delta: float) -> void:
 ## Brake disc heat glow and the wing angle: cosmetic, from the car's own input and speed.
 func _update_living_parts(delta: float) -> void:
 	var brake: float = _car.input.brake if _car.input != null else 0.0
-	var speed_k: float = clampf(_car.speed_kmh / disc_heat_ref_kmh, 0.0, 1.5)
-	_disc_heat = clampf(_disc_heat + brake * speed_k * disc_heat_per_s * delta, 0.0, 1.0)
-	_disc_heat *= exp(-delta / disc_cool_s)
+	if brake >= disc_heat_min_brake and _car.speed_kmh >= disc_heat_min_kmh:
+		var speed_k: float = clampf(_car.speed_kmh / disc_heat_ref_kmh, 0.0, 1.3)
+		_disc_heat = minf(_disc_heat + brake * speed_k * disc_heat_per_s * delta, 1.0)
+	else:
+		_disc_heat *= exp(-delta / disc_cool_s)
+	var glow: float = smoothstep(0.35, 1.0, _disc_heat)
 	if _disc_mat != null:
-		_disc_mat.emission_energy_multiplier = disc_glow_energy * smoothstep(0.3, 1.0, _disc_heat)
+		_disc_mat.set_shader_parameter("heat", glow)
+		_disc_mat.set_shader_parameter("energy", disc_glow_energy)
+	for i: int in _rings.size():
+		var ring: MeshInstance3D = _rings[i]
+		if ring == null:
+			continue
+		ring.visible = glow > 0.01
+		if ring.visible:
+			ring.transform = (_brakes[i] as Node3D).transform
 	_update_lamp_glow()
 	if _wing != null:
 		var target: float = 0.0
@@ -302,30 +318,54 @@ func _update_lamp_glow() -> void:
 	_lamp_glow.set_gains(1.0, 1.0 + 1.4 * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
 
 
-## Gives every M_BrakeDisc surface of the model one per-car copy with emission on (energy 0 until the discs heat up),
-## so the emissive shader variant is compiled at load, not at the first hard stop.
-func _bind_discs(root: Node) -> void:
-	# A flat plate (the vintage cars' added brake) is the visible wheel face, not a disc behind spokes: it stays cold.
-	var b: MeshInstance3D = root.find_child(BRAKE_NAMES[0], true, false) as MeshInstance3D
-	if b == null or b.mesh == null:
-		return
-	var sz: Vector3 = b.mesh.get_aabb().size
-	if minf(sz.x, minf(sz.y, sz.z)) < DISC_MIN_THICK_M:
-		return
-	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var mi: MeshInstance3D = n as MeshInstance3D
-		if mi.mesh == null:
+## One dim glow ring per brake disc (disc_glow.gdshader), on the friction zone just outboard of the disc face, as a
+## sibling of the brake node (a batched brake node is hidden, so a child of it would be too). Hidden while cold.
+## A flat plate (the vintage cars' added brake) is the visible wheel face, not a disc behind spokes: no ring.
+func _build_disc_rings() -> void:
+	_disc_mat = ShaderMaterial.new()
+	_disc_mat.shader = load(DISC_SHADER_PATH) as Shader
+	for i: int in WHEEL_COUNT:
+		var b: MeshInstance3D = _brakes[i] as MeshInstance3D
+		if b == null or b.mesh == null or b.get_parent() == null:
+			_rings.append(null)
 			continue
-		for s: int in mi.mesh.get_surface_count():
-			var mat: Material = mi.get_active_material(s)
-			if mat == _disc_mat or not (mat is StandardMaterial3D) or mat.resource_name != MAT_BRAKE_DISC:
-				continue
-			if _disc_mat == null:
-				_disc_mat = mat.duplicate() as StandardMaterial3D
-				_disc_mat.emission_enabled = true
-				_disc_mat.emission = DISC_GLOW_COLOUR
-				_disc_mat.emission_energy_multiplier = 0.0
-			mi.set_surface_override_material(s, _disc_mat)
+		var box: AABB = b.mesh.get_aabb()
+		var sz: Vector3 = box.size
+		var axis: int = 0 if sz.x <= sz.y and sz.x <= sz.z else (1 if sz.y <= sz.z else 2)
+		if sz[axis] < DISC_MIN_THICK_M:
+			_rings.append(null)
+			continue
+		var r: float = 0.5 * minf(sz[(axis + 1) % 3], sz[(axis + 2) % 3])
+		var out_car: Vector3 = Vector3(signf(_chain(b).origin.x), 0.0, 0.0)
+		var out_local: Vector3 = (_chain(b).basis.inverse() * out_car)
+		var n: Vector3 = Vector3.ZERO
+		n[axis] = signf(out_local[axis]) if out_local[axis] != 0.0 else 1.0
+		var centre: Vector3 = box.get_center() + n * (sz[axis] * 0.5 + DISC_RING_PROUD_M)
+		var ring := MeshInstance3D.new()
+		ring.name = "DiscGlow%d" % i
+		ring.mesh = _ring_mesh(centre, n, r * DISC_RING_INNER, r * DISC_RING_OUTER)
+		ring.material_override = _disc_mat
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.visible = false
+		b.get_parent().add_child(ring)
+		_rings.append(ring)
+
+
+static func _ring_mesh(centre: Vector3, n: Vector3, r0: float, r1: float) -> ArrayMesh:
+	var u: Vector3 = n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
+	var v: Vector3 = n.cross(u).normalized()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k: int in DISC_RING_SEGMENTS:
+		var a0: float = TAU * float(k) / DISC_RING_SEGMENTS
+		var a1: float = TAU * float(k + 1) / DISC_RING_SEGMENTS
+		var d0: Vector3 = u * cos(a0) + v * sin(a0)
+		var d1: Vector3 = u * cos(a1) + v * sin(a1)
+		for p: Array in [[d0, r0, 0.0], [d0, r1, 1.0], [d1, r1, 1.0], [d0, r0, 0.0], [d1, r1, 1.0], [d1, r0, 0.0]]:
+			st.set_normal(n)
+			st.set_uv(Vector2(float(p[2]), 0.0))
+			st.add_vertex(centre + (p[0] as Vector3) * float(p[1]))
+	return st.commit()
 
 
 ## Heat of the brake discs, 0 cold to 1 glowing (tests, captures).

@@ -58,7 +58,11 @@ const RAIN_BEAD_SCALE_LOW: float = 0.0
 ## High/Medium since 2026-12-07 (concept parity phase 6, the Istiklal concept's beaded silver coupe): discrete domed drops
 ## in the layered paint shader (car_paint.gdshader "drops") replace the bead normal map. Each drop is its own sharp point
 ## of lamp light and the coat between them stays one smooth mirror; drops under 2 px fade into the wet sheen. Low keeps none.
-const RAIN_DROPS: float = 0.55
+## Lane B round 3 (lead review 2026-12-08): 0.55 tilt at 70 cells/m read as a coarse red glitter over the whole body
+## at race distance. Half the tilt and finer cells: the beads stay as points of lamp light up close and fade into the wet
+## sheen sooner (the shader fades a drop under ~2 px).
+const RAIN_DROPS: float = 0.28
+const RAIN_DROP_CELLS: float = 100.0  ## per metre: 10 mm cells (car_paint.gdshader default 70)
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
 const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
@@ -321,6 +325,7 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("depth", depth)
 	sm.set_shader_parameter("flake_strength", flake)
 	sm.set_shader_parameter("drops", float(src.get_meta("rain_drops", 0.0)))
+	sm.set_shader_parameter("drop_cells", RAIN_DROP_CELLS)
 	var normal_on: bool = src.normal_enabled and src.normal_texture != null
 	if normal_on and src.uv1_triplanar:  # rain beads
 		sm.set_shader_parameter("bead_nrm", src.normal_texture)

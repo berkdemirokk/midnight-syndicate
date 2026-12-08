@@ -930,6 +930,14 @@ func _on_settings_changed(section: String) -> void:
 		_apply_mesh_lod()
 	if section == Settings.SECTION_GRAPHICS and track != null and _world != null:
 		_apply_reflection()
+		# Bloom option from the pause menu: re-apply the glow (absolute from the preset, so repeating it is safe).
+		var we: WorldEnvironment = track.find_child("WorldEnvironment", true, false) as WorldEnvironment
+		if we == null:
+			we = _world.get_node_or_null("DefaultEnvironment") as WorldEnvironment
+		if we != null and we.environment != null:
+			Settings.apply_to_environment(we.environment)
+			if we.get_parent() != _world:
+				tod.apply_after_settings(we.environment)
 
 
 ## The race camera takes the preset's mesh LOD error (GraphicsPreset.race_mesh_lod_threshold); menus and the garage
