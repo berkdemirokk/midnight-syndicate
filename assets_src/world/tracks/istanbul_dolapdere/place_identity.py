@@ -43,11 +43,22 @@ SIGN_G3 = "sign_box_dd_bereket_lastik_4m"
 BLADES = ["sign_blade_eczane_sefa", "sign_blade_berber_sinan_abi", "sign_blade_kuafor_nergis", "sign_blade_terzi_hatice"]
 CANOPY = 1.45
 # retaining walls: (side, s0, s1, asset); the gaps are the building-free runs of the shipped layout (see place_walls)
-WALL_RUNS = [("left", 168.2, 186.6, "dd_retaining_wall_2m"), ("right", 713.8, 795.7, "dd_retaining_wall_4m"),
-             ("left", 787.5, 819.2, "dd_retaining_wall_4m"), ("right", 1387.9, 1430.7, "dd_retaining_wall_2m"),
-             ("right", 2447.3, 2516.8, "dd_retaining_wall_2m")]
+# Since the three-lane rebuild (2026-12-08) the runs are found, not listed: every first-row gap of at least WALL_GAP_MIN_M on a
+# side; the tall 4 m module on the hairpin (viraj), the 2 m one elsewhere. The listed runs of the 9 m road were the same rule.
+WALL_GAP_MIN_M = 17.0
+
+
+def wall_runs(ins):
+    runs = []
+    for side in ("left", "right"):
+        b = sorted((i["s_offset_m"] - i["width_m"] / 2, i["s_offset_m"] + i["width_m"] / 2, i["district"]) for i in ins
+                   if i["kind"] == "building" and i["side"] == side)
+        for p, n in zip(b, b[1:]):
+            if n[0] - p[1] >= WALL_GAP_MIN_M:
+                runs.append((side, round(p[1], 1), round(n[0], 1), "dd_retaining_wall_4m" if p[2] == "viraj" else "dd_retaining_wall_2m"))
+    return runs
 WALL_L, WALL_GAP = 8.06, 0.15
-WALL_MIN_ROAD_M = 7.4          # wall front plane (base, with batter) to the centreline
+WALL_MIN_ROAD_M = 9.2          # wall front plane (base, with batter) to the centreline (7.4 on the 9 m road, + the 1.8 m wider half)
 WALL_MIN_OTHER_LEG_M = 9.0     # to any road sample more than 45 m away along the lap (other leg of the hairpin)
 
 
@@ -81,8 +92,14 @@ def main():
     bcat = {b["id"]: b for b in json.load(open(BCAT, encoding="utf-8"))["buildings"]}
     pcat = {p["id"]: p for p in json.load(open(PCAT, encoding="utf-8"))["items"]}
     ins = layout["instances"]
-    if any(x.get("asset") in NEW for x in ins):
-        raise SystemExit("the new variants are already in the layout: run on the shipped layout (git checkout the layout first)")
+    RUNS = wall_runs(ins)   # before any swap: the gaps of the generated rows
+    if any(x.get("identity_swap") for x in ins):
+        raise SystemExit("already applied: run on the shipped layout (git checkout the layout first)")
+    if any(x.get("kind") == "prop" and x.get("asset", "").startswith("dd_retaining_wall") for x in ins):
+        raise SystemExit("already applied (retaining walls in the layout)")
+    # a layout regenerated after the variants joined the make_config pool (three-lane rebuild 2026-12-08) already has them
+    # with their own signs from the generator: then only the retaining walls (step 5) are added
+    regenerated = any(x.get("asset") in NEW for x in ins)
     names = ["irmak", "viraj", "yokus", "inis"]
     S, E, SP, LAP = cl["samples"], cl["edges"], cl["sample_spacing_m"], cl["lap_length"]
     report = {"swapped_first_row": {}, "swapped_second_row": {}, "signs_removed": 0, "signs_added": 0, "blades_added": 0, "ac_removed": 0,
@@ -90,7 +107,7 @@ def main():
 
     # ---- 1. choose the blocks to swap (first row, then second row), same pose
     swap = {}                     # instance index -> new asset
-    for row_kind in ("building", "building_lod2_only"):
+    for row_kind in (() if regenerated else ("building", "building_lod2_only")):
         for old, new, every, rem in SWAPS:
             idx = sorted((x["s_offset_m"], i) for i, x in enumerate(ins) if x["kind"] == row_kind and x["asset"] == old)
             ob, nb = bcat[old], bcat[new]
@@ -126,6 +143,7 @@ def main():
         b = ins[i]
         nb = bcat[new]
         b["asset"] = new
+        b["identity_swap"] = True
         b["file"] = BLD_DIR + new + ".glb"
         b["height_m"] = nb["height"]
         b["width_m"] = nb["width"]
@@ -203,7 +221,7 @@ def main():
     # ---- 5. retaining walls
     walls = []
     cpos = [(s["pos"][0], s["pos"][2]) for s in S]
-    for side, s0, s1, asset in WALL_RUNS:
+    for side, s0, s1, asset in RUNS:
         n = int((s1 - s0 - 1.0) // (WALL_L + WALL_GAP))
         used = n * WALL_L + (n - 1) * WALL_GAP
         start = s0 + 0.5 + 0.5 * (s1 - s0 - 1.0 - used)

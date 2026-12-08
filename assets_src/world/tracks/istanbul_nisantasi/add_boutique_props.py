@@ -19,6 +19,10 @@ TEMPLATE = {"kind": "prop", "asset": "planter_shrub", "file": "assets_src/world/
             "category": "furniture", "tris_lod0": 708, "tris_lod1": None, "materials": 2, "dressing": "boutique"}
 
 
+CATALOG = os.path.join(HERE, "..", "..", "kit_istanbul_modular", "out", "catalog.json")
+B1 = next(b for b in json.load(open(CATALOG, encoding="utf-8"))["buildings"] if b["id"] == "bld_ns_b1")
+
+
 def main():
     d = json.load(open(LAYOUT, encoding="utf-8"))
     inst = [i for i in d["instances"] if i.get("dressing") != "boutique"]
@@ -37,6 +41,13 @@ def main():
                       "yaw": round(math.atan2(math.sin(yaw + math.pi), math.cos(yaw + math.pi)), 5),  # planters face the road; lamps face away
                       "district": lamp["district"], "side": lamp["side"], "s_offset_m": round(float(lamp["s_offset_m"]) + s * SPACING_M, 2)})
             added.append(e)
+    # the landmark is unique: the generator's back rows copy the first-row asset behind it, those copies become the
+    # bld_ns_b1 block it replaced in the old layout (same footprint)
+    for i in inst:
+        if i["kind"] == "building_lod2_only" and i["asset"] == "bld_ns_l1":
+            i["asset"] = "bld_ns_b1"
+            i["file"] = i["file"].replace("bld_ns_l1", "bld_ns_b1")
+            i.update({"width_m": B1["width"], "depth_m": B1["depth"], "height_m": B1["height"]})
     d["instances"] = inst + added
     json.dump(d, open(LAYOUT, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
     print("boutique planters:", len(added))

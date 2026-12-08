@@ -653,6 +653,7 @@ static func _impostor(building_id: String) -> ShaderMaterial:
 	sm.set_shader_parameter("glow_energy", float(_recipes["M_ImpostorAtlas"]["emit_strength"]) * tuning.window_energy_scale)
 	sm.set_shader_parameter("glow_threshold", tuning.window_glow_threshold)
 	sm.set_shader_parameter("glow_saturation", tuning.window_glow_saturation)
+	sm.set_shader_parameter("far_coverage", 1.0)  # the impostor textures carry mips: see window_atlas.gdshader
 	return sm
 
 

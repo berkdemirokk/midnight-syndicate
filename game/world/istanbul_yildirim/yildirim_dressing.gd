@@ -64,6 +64,8 @@ const PENNANT_STEP_M: float = 0.55
 ## lit drinks fridge, a stone cesme fountain beside the right hero terrace, warm bakery windows on the facades.
 const PROPS_SHADER: String = "res://world/istanbul_yildirim/yd_props.gdshader"
 const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 1.1, "day": 0.35}
+## warm tree uplights and terrace spills per hour: at noon (2026-12-08 phone day frame) they lit the crowns orange as if at night
+const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.6, "day": 0.0}
 const LAUNDRY_S: Array[float] = [104.0, 182.0, 246.0]
 const LAUNDRY_H_M: float = 9.8
 const CLOTH: Array[Color] = [Color(0.9, 0.9, 0.86), Color(0.45, 0.62, 0.8), Color(0.75, 0.16, 0.14), Color(0.92, 0.78, 0.3), Color(0.86, 0.55, 0.62), Color(0.2, 0.25, 0.45)]
@@ -714,6 +716,10 @@ func _dim_lamps() -> void:
 
 
 func _light(n: String, at: Vector3, energy: float, rng: float, inv: Transform3D) -> void:
+	var k: float = float(UPLIGHT_TOD.get(String(get_parent().get("time_of_day")), 1.0))
+	if k <= 0.0:
+		return
+	energy *= k
 	var l := OmniLight3D.new()
 	l.name = n
 	l.light_color = Color(1.0, 0.72, 0.42)
