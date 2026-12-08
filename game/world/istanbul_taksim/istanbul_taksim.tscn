@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_taksim/taksim_crowd.gd" id="2_crowd"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_kit.gd" id="4_ns_kit"]
 [ext_resource type="Script" path="res://world/istanbul_taksim/taksim_tram.gd" id="5_tram"]
 [ext_resource type="Script" path="res://world/istanbul_taksim/taksim_street.gd" id="6_street"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_shops.gd" id="7_shops"]
 
 [node name="IstanbulTaksim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -171,3 +172,6 @@ script = ExtResource("5_tram")
 
 [node name="Street" type="Node3D" parent="."]
 script = ExtResource("6_street")
+
+[node name="Shops" type="Node3D" parent="."]
+script = ExtResource("7_shops")

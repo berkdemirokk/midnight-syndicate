@@ -20,10 +20,16 @@ const RAIL_S1: float = 840.0  ## ...to here (the end of the straight)
 const RAIL_GAUGE_HALF: float = 0.7175
 const RAIL_W: float = 0.075
 const RAIL_STEP_M: float = 4.0
+const GROOVE_W: float = 0.04  ## dark flangeway on the gauge side of each head
+const BAND_W: float = 0.024  ## polished running band down the middle of the head
+const BAND_GLOW: Array = [0.0, 0.25, 0.5]  ## band sheen per time of day [day, sunset, night]
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
 const LOD0_END_M: Dictionary = {"high": 60.0, "medium": 60.0, "low": 45.0}
 const LOD1_END_M: float = 700.0
 const PROPS_LAYER: int = 8
+const HEAD_LIGHT_ENERGY: float = 9.0
+const ROAD_MASK: int = 1  ## world layer: the road's StaticBody3D (the tram's own body is on the props layer)
+const ROAD_CROWN_M: float = 0.07  ## road surface over the centre line at the gauge where no ray hits
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
 const LOOK: Dictionary = {
 	"M_Tram_Red": [Color(0.5, 0.04, 0.035), 0.32, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
@@ -31,14 +37,16 @@ const LOOK: Dictionary = {
 	"M_Tram_Dark": [Color(0.09, 0.09, 0.1), 0.6, 0.2, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Iron_Black": [Color(0.06, 0.06, 0.07), 0.5, 0.6, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Brass": [Color(0.75, 0.56, 0.25), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
-	"M_Tram_Glass": [Color(0.05, 0.07, 0.08, 0.3), 0.05, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
+	"M_Tram_Glass": [Color(0.05, 0.07, 0.08, 0.08), 0.05, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Lamp": [Color(1.0, 0.8, 0.55), 0.5, 0.0, Color(1.0, 0.72, 0.42), [0.4, 2.0, 3.2]],
 	"M_Tram_Head": [Color(1.0, 0.96, 0.88), 0.2, 0.0, Color(1.0, 0.93, 0.8), [1.0, 5.0, 8.0]],
 	"M_Tram_Tail": [Color(0.9, 0.08, 0.04), 0.3, 0.0, Color(1.0, 0.08, 0.03), [0.6, 2.0, 3.0]],
 	"M_Tram_Wood": [Color(0.36, 0.24, 0.15), 0.55, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
-	"M_Tram_Interior": [Color(0.85, 0.77, 0.6), 0.7, 0.0, Color(1.0, 0.8, 0.55), [0.0, 0.25, 0.45]],
-	"M_Tram_Seat": [Color(0.32, 0.1, 0.07), 0.6, 0.0, Color(1.0, 0.6, 0.4), [0.0, 0.06, 0.12]],
-	"M_Tram_People": [Color(0.16, 0.14, 0.13), 0.8, 0.0, Color(1.0, 0.75, 0.55), [0.0, 0.05, 0.08]],
+	## concept 03: the car glows warm inside after dark, ~2700 K (sRGB 255/169/87); seats catch some of it, the
+	## passengers stay unlit so they read as silhouettes against the walls and ceiling
+	"M_Tram_Interior": [Color(0.85, 0.77, 0.6), 0.7, 0.0, Color(1.0, 0.66, 0.34), [0.0, 0.9, 1.6]],
+	"M_Tram_Seat": [Color(0.32, 0.1, 0.07), 0.6, 0.0, Color(1.0, 0.55, 0.3), [0.0, 0.2, 0.35]],
+	"M_Tram_People": [Color(0.05, 0.045, 0.045), 0.9, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Rail": [Color(0.55, 0.55, 0.56), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 }
 
@@ -62,14 +70,15 @@ func _build() -> void:
 	var preset: String = Settings.get_preset_id()
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var ti: int = {"day": 0, "sunset": 1}.get(tod, 2)
-	_build_rails(track)
 	var c: Vector3 = track.get_point_at(TRAM_S)
 	var t: Vector3 = track.get_tangent_at(TRAM_S)
 	t = Vector3(t.x, 0.0, t.z).normalized()
 	var right := Vector3(-t.z, 0.0, t.x)
-	tram_xf = Transform3D(Basis(t, Vector3.UP, right), c + right * TRAM_LAT + Vector3.UP * (SIDEWALK_LIFT_M + RAIL_LIFT_M))
-	_add_lod(LOD0, "TramLOD0", 0.0, float(LOD0_END_M.get(preset, 65.0)), ti)
-	_add_lod(LOD1, "TramLOD1", float(LOD0_END_M.get(preset, 65.0)), LOD1_END_M, ti)
+	tram_xf = Transform3D(Basis(t, Vector3.UP, right), c + right * TRAM_LAT + Vector3.UP * (SIDEWALK_LIFT_M + ROAD_CROWN_M + RAIL_LIFT_M))
+	_add_lod(LOD0, "TramLOD0", 0.0, float(LOD0_END_M.get(preset, 65.0)), ti, false)
+	_add_lod(LOD1, "TramLOD1", float(LOD0_END_M.get(preset, 65.0)), LOD1_END_M, ti, true)
+	if ti == 2:
+		_add_head_light()
 	var body := StaticBody3D.new()
 	body.name = "TramBody"
 	body.collision_layer = PROPS_LAYER
@@ -89,10 +98,29 @@ func _build() -> void:
 		o.position = tram_xf.origin + tram_xf.basis.x * a
 		o.add_to_group(AIDriver.STATIC_OBSTACLE_GROUP)
 		add_child(o)
+	await get_tree().physics_frame  # the road colliders are in the space from here on
+	_build_rails(track, ti)
 	print("[TAKSIM_TRAM] lods=%d rails_m=%.0f s=%.0f lat=%.1f preset=%s tod=%s" % [lods, rail_length_m, TRAM_S, TRAM_LAT, preset, tod])
 
 
-func _add_lod(path: String, nm: String, begin: float, end: float, ti: int) -> void:
+## Taksim's hero light after dark (lead, NFS/Asphalt study): the tram front facing the oncoming field throws a warm
+## tungsten beam down the rails, no shadow. One spot light, night only.
+func _add_head_light() -> void:
+	var sp := SpotLight3D.new()
+	sp.name = "TramHeadLight"
+	sp.light_color = Color(1.0, 0.86, 0.66)
+	sp.light_energy = HEAD_LIGHT_ENERGY
+	sp.spot_range = 38.0
+	sp.spot_angle = 26.0
+	sp.spot_attenuation = 0.8
+	sp.shadow_enabled = false
+	add_child(sp)
+	var lamp: Vector3 = tram_xf * Vector3(-6.35, 1.32, 0.0)  # the -X end's headlamp (faces the start of the straight)
+	sp.global_position = lamp
+	sp.look_at(tram_xf * Vector3(-30.0, -1.2, 0.0), Vector3.UP)
+
+
+func _add_lod(path: String, nm: String, begin: float, end: float, ti: int, far: bool) -> void:
 	var scene: PackedScene = load(path) as PackedScene
 	if scene == null:
 		return
@@ -108,7 +136,7 @@ func _add_lod(path: String, nm: String, begin: float, end: float, ti: int) -> vo
 	mi.transform = tram_xf * src.transform
 	for i: int in mi.mesh.get_surface_count():
 		var sm: Material = mi.mesh.surface_get_material(i)
-		mi.set_surface_override_material(i, _material(sm.resource_name if sm != null else "", ti))
+		mi.set_surface_override_material(i, _material(sm.resource_name if sm != null else "", ti, far))
 	mi.visibility_range_begin = begin
 	mi.visibility_range_end = end
 	mi.visibility_range_begin_margin = 6.0 if begin > 0.0 else 0.0
@@ -121,7 +149,7 @@ func _add_lod(path: String, nm: String, begin: float, end: float, ti: int) -> vo
 	lods += 1
 
 
-func _material(mat_name: String, ti: int) -> StandardMaterial3D:
+func _material(mat_name: String, ti: int, far: bool = false) -> StandardMaterial3D:
 	var look: Array = LOOK.get(mat_name, [Color(0.5, 0.5, 0.5), 0.6, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]])
 	var m := StandardMaterial3D.new()
 	m.resource_name = mat_name
@@ -136,44 +164,85 @@ func _material(mat_name: String, ti: int) -> StandardMaterial3D:
 		m.emission_energy_multiplier = e
 	if mat_name == "M_Tram_Glass":
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.metallic_specular = 0.8
+		m.metallic_specular = 0.35  # 0.8 mirrored the street over the lit interior: the windscreen read solid
+		if far and ti > 0:
+			# LOD1 has no interior: its glass carries the warm interior glow itself, so the windows stay lit past 60 m
+			m.albedo_color = Color(0.3, 0.2, 0.1, 0.92)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.66, 0.34)
+			m.emission_energy_multiplier = 1.4 if ti == 2 else 0.7
 	return m
 
 
-## Two thin steel strips inset in the road along the straight, at the tram's gauge, one mesh (one draw).
-func _build_rails(track: Track) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_normal(Vector3.UP)
+## Road surface height under p: the crowned road stands ~7 cm over the centre line at the gauge, so rails laid on the
+## centre-line height sank under the setts (invisible on Low, where no mirror showed them). Ray on the world layer.
+func _road_y(p: Vector3, fallback: float) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p - Vector3.UP * 2.0, ROAD_MASK)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	return float((hit["position"] as Vector3).y) if not hit.is_empty() else fallback + ROAD_CROWN_M
+
+
+## Two steel rails along the straight at the tram's gauge, readable on Low too (concept 03: two thin bright lines in the
+## setts): per rail a dark flangeway groove on the gauge side, a pale steel head, and down its middle a narrow polished
+## running band that holds a faint sheen after dark (Low has no road mirror to show the rails' reflection). Vertex
+## colour separates groove and head in one surface; the band is the second. One mesh, two draws.
+func _build_rails(track: Track, ti: int) -> void:
+	var steel := SurfaceTool.new()
+	steel.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var band := SurfaceTool.new()
+	band.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for g: float in [-RAIL_GAUGE_HALF, RAIL_GAUGE_HALF]:
-		var s: float = RAIL_S0
-		var prev: Array = []
-		while s <= RAIL_S1 + 0.01:
-			var c: Vector3 = track.get_point_at(s)
-			var t: Vector3 = track.get_tangent_at(s)
-			t = Vector3(t.x, 0.0, t.z).normalized()
-			var right := Vector3(-t.z, 0.0, t.x)
-			var mid: Vector3 = c + right * (TRAM_LAT + g) + Vector3.UP * (SIDEWALK_LIFT_M + RAIL_LIFT_M)
-			var a: Vector3 = mid - right * RAIL_W * 0.5
-			var b: Vector3 = mid + right * RAIL_W * 0.5
-			if not prev.is_empty():
-				st.add_vertex(prev[0])
-				st.add_vertex(prev[1])
-				st.add_vertex(b)
-				st.add_vertex(prev[0])
-				st.add_vertex(b)
-				st.add_vertex(a)
-			prev = [a, b]
-			s += RAIL_STEP_M
+		var inward: float = -signf(g)  # towards the track centre: the flangeway side
+		# strips across the rail: [lateral from the rail centre, width, lift, colour or null for the band]
+		var strips: Array = [
+			[inward * (RAIL_W * 0.5 + GROOVE_W * 0.5), GROOVE_W, RAIL_LIFT_M + 0.006, Color(0.02, 0.02, 0.02), steel],
+			[0.0, RAIL_W, RAIL_LIFT_M + 0.008, Color(0.62, 0.62, 0.64), steel],
+			[0.0, BAND_W, RAIL_LIFT_M + 0.01, Color(1, 1, 1), band],
+		]
+		for st_def: Array in strips:
+			var st: SurfaceTool = st_def[4]
+			st.set_normal(Vector3.UP)
+			st.set_color(st_def[3])
+			var s: float = RAIL_S0
+			var prev: Array = []
+			while s <= RAIL_S1 + 0.01:
+				var c: Vector3 = track.get_point_at(s)
+				var t: Vector3 = track.get_tangent_at(s)
+				t = Vector3(t.x, 0.0, t.z).normalized()
+				var right := Vector3(-t.z, 0.0, t.x)
+				var mid: Vector3 = c + right * (TRAM_LAT + g + float(st_def[0]))
+				mid.y = _road_y(mid, c.y) + SIDEWALK_LIFT_M + float(st_def[2])
+				var a: Vector3 = mid - right * float(st_def[1]) * 0.5
+				var b: Vector3 = mid + right * float(st_def[1]) * 0.5
+				if not prev.is_empty():
+					for v: Vector3 in [prev[0], prev[1], b, prev[0], b, a]:
+						st.add_vertex(v)
+				prev = [a, b]
+				s += RAIL_STEP_M
 		rail_length_m += RAIL_S1 - RAIL_S0
+	var mesh: ArrayMesh = steel.commit()
+	band.commit(mesh)
+	var head := StandardMaterial3D.new()
+	head.resource_name = "M_Rail"
+	head.vertex_color_use_as_albedo = true
+	head.metallic = 0.6
+	head.roughness = 0.22
+	head.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.surface_set_material(0, head)
+	var shine := StandardMaterial3D.new()
+	shine.resource_name = "M_Rail_Band"
+	shine.albedo_color = Color(0.85, 0.86, 0.88)
+	shine.metallic = 0.3
+	shine.roughness = 0.08
+	shine.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var glow: float = float(BAND_GLOW[ti])
+	if glow > 0.0:
+		shine.emission_enabled = true
+		shine.emission = Color(0.85, 0.82, 0.78)
+		shine.emission_energy_multiplier = glow
+	mesh.surface_set_material(1, shine)
 	var mi := MeshInstance3D.new()
 	mi.name = "Rails"
-	mi.mesh = st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.62, 0.62, 0.64)
-	m.metallic = 0.95
-	m.roughness = 0.12
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = m
+	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
