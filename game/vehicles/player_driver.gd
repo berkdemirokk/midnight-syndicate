@@ -9,6 +9,12 @@ signal reset_requested
 
 const MODE_TILT: String = "tilt"
 const MODE_ASSIST: String = "assist"
+## Touch brake-tap drift: a short tap of the brake pad while steering hard starts a drift (as the DRIFT button does);
+## holding the pad still only brakes. Overnight round 2026-12-08: the drift entry has to be easy with thumbs.
+const TAP_DRIFT_MAX_S: float = 0.3  ## a press released within this is a tap
+const TAP_DRIFT_STEER: float = 0.6  ## steer at release that turns the tap into a drift
+const TAP_DRIFT_PULSE_S: float = 0.25  ## handbrake pulse the tap sends (the DRIFT button tap the entry probe used)
+const TAP_DRIFT_MIN_KMH: float = 80.0
 const ASSIST_LOOK_S: float = 0.6  ## s, the racing line point the assist steers at is this far ahead at the current speed
 const ASSIST_LOOK_MIN_M: float = 12.0  ## m, look-ahead floor (the plan's 12 m). A fixed 12 m gave 21 body contacts on bogaz, a fixed 30 m 2-20 (chaotic)
 const ASSIST_LOOK_MAX_M: float = 45.0  ## m, look-ahead cap (AIDriver's look_ahead_max)
@@ -52,6 +58,8 @@ var _touch_source: bool = false  ## the last steer came from the touch pad (not 
 var touch_brake: bool = false
 var touch_nitro: bool = false
 var touch_handbrake: bool = false
+var _brake_press_s: float = -1.0  ## seconds the touch brake pad has been held, -1 when up
+var _tap_drift_s: float = 0.0  ## handbrake pulse left from a brake tap
 var touch_device: bool = DisplayServer.is_touchscreen_available()  ## touch has no gas zone: auto throttle is forced (test seam)
 
 var _car: ArcadeCar = null
@@ -96,13 +104,26 @@ func _physics_process(delta: float) -> void:
 	vi.brake = brake_in
 	vi.steer = _update_steer(delta)
 	vi.steer_direct = _touch_source and _setting_str("steering_mode", steering_mode_fallback) != MODE_TILT
-	vi.handbrake = touch_handbrake or Input.is_action_pressed("handbrake")
+	vi.handbrake = touch_handbrake or Input.is_action_pressed("handbrake") or _tap_drift(delta, vi.steer)
 	vi.nitro = touch_nitro or Input.is_action_pressed("nitro")
 	if Input.is_action_just_pressed("reset_car"):
 		reset_requested.emit()
 
 
 ## Touch zones (TouchControls) call these every time a finger goes down or up.
+## True while a brake-pad tap asks for a drift: the pad came up within TAP_DRIFT_MAX_S with the steer at TAP_DRIFT_STEER or
+## more above TAP_DRIFT_MIN_KMH. Touch pad only (touch_brake); the keyboard and stick keep their handbrake key.
+func _tap_drift(delta: float, steer_now: float) -> bool:
+	_tap_drift_s = maxf(_tap_drift_s - delta, 0.0)
+	if touch_brake:
+		_brake_press_s = 0.0 if _brake_press_s < 0.0 else _brake_press_s + delta
+	elif _brake_press_s >= 0.0:
+		if _brake_press_s <= TAP_DRIFT_MAX_S and absf(steer_now) >= TAP_DRIFT_STEER and _car.speed_kmh >= TAP_DRIFT_MIN_KMH:
+			_tap_drift_s = TAP_DRIFT_PULSE_S
+		_brake_press_s = -1.0
+	return _tap_drift_s > 0.0
+
+
 func set_touch_steer(value: float) -> void:
 	touch_steer = clampf(value, -1.0, 1.0)
 	if touch_steer != 0.0:

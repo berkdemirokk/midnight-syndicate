@@ -80,6 +80,11 @@ const EXIT_PUSH_MULT: float = 1.15
 const DRIFT_EXIT_PUSH_TIME_S: float = 1.1  ## and lasts longer: the yaw cap keeps a grip turn's speed, so the drift exit has to catch up for longer (exit push test, Vela)
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
 const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
+## Drift sweet spot (overnight round 2026-12-08): nitro refills fastest between these slip angles. The servo puts a
+## held steer of about 0.45..0.9 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.
+const DRIFT_SWEET_LO_DEG: float = 18.0
+const DRIFT_SWEET_HI_DEG: float = 34.0
+const DRIFT_SWEET_REFILL_MULT: float = 2.0  ## x nitro_refill_drift inside the band; it falls to half at no slip and past drift_max_angle_deg
 const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about 0.35 s to settle on a new angle)
 const DRIFT_SERVO_KD: float = 9.0  ## 1/s, servo damping on the slip rate (near critical with KP)
 const DRIFT_SERVO_MAX_SHARE: float = 0.8  ## full steer into the slide asks for this share of drift_max_angle_deg
@@ -363,7 +368,7 @@ func _physics_process(delta: float) -> void:
 	if nitro_active:
 		nitro_amount = maxf(0.0, nitro_amount - delta / maxf(spec.nitro_capacity_s, MIN_DIVISOR))
 	else:
-		var refill: float = spec.nitro_refill_drift if is_drifting else spec.nitro_refill_passive
+		var refill: float = spec.nitro_refill_drift * drift_refill_scale(drift_angle_deg, spec.drift_max_angle_deg) if is_drifting else spec.nitro_refill_passive
 		nitro_amount = minf(1.0, nitro_amount + refill * delta)
 
 	# 6. Longitudinal demand on the rear axle (drive, reverse) and the body (brake, engine brake).
@@ -562,6 +567,27 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		_guard_contact_s = 0.0
 	if best >= spec.hit_min_impulse:
 		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
+
+
+## True while the drift sits in the sweet-spot band (nitro refills at DRIFT_SWEET_REFILL_MULT).
+func in_drift_sweet_spot() -> bool:
+	return is_drifting and absf(drift_angle_deg) >= DRIFT_SWEET_LO_DEG and absf(drift_angle_deg) <= DRIFT_SWEET_HI_DEG
+
+
+## Drift nitro refill multiplier for a slip angle: 0.5 at no slip rising to 1 at the band, DRIFT_SWEET_REFILL_MULT inside it,
+## back from 1 to 0.5 between the band and max_deg.
+static func drift_refill_scale(slip_deg: float, max_deg: float) -> float:
+	var a: float = absf(slip_deg)
+	if a < DRIFT_SWEET_LO_DEG:
+		return lerpf(0.5, 1.0, a / DRIFT_SWEET_LO_DEG)
+	if a <= DRIFT_SWEET_HI_DEG:
+		return DRIFT_SWEET_REFILL_MULT
+	return lerpf(1.0, 0.5, clampf((a - DRIFT_SWEET_HI_DEG) / maxf(max_deg - DRIFT_SWEET_HI_DEG, MIN_DIVISOR), 0.0, 1.0))
+
+
+## Seconds of unbroken contact with a wall guard (0 when clear): the camera's scrape tap and rumble.
+func wall_contact_s() -> float:
+	return _guard_contact_s
 
 
 ## Teleport, zero velocities, reset drift and (optionally) nitro.

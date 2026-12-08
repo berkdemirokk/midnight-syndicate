@@ -100,14 +100,15 @@ class NearCar extends RefCounted:
 @export var corner_hold_m: float = 50.0  ## m, how far ahead the corner check looks
 @export var edge_margin: float = 1.0  ## m, lane offsets stay this far inside the kerb line
 @export var rubber_band_max: float = 0.08  ## largest change of target speed from the rubber band
-@export var rubber_band_gap: float = 150.0  ## m, the gap where the rubber band starts and grows to full
+@export var rubber_band_gap: float = 75.0  ## m, the gap where the rubber band starts and grows to full (150 until 2026-12-08: at the feel-pass speeds
+## fields spread to 350-830 m and the band only reached full at 300 m; 75 m is about 1.5 s at race pace)
 @export var pack_lead_slow: float = 0.03  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m. Small on purpose: the field stays honest (grid slot, launch variance, skills), this only trims a runaway leader
 @export var pack_lead_throttle: float = 0.0  ## largest cut of throttle for the same rival (0 = off: a launch is no longer held back)
 @export var pack_chase_boost: float = 0.02  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
 @export var pack_free_m: float = 20.0  ## m of race distance to the reference car that cost or gain nothing
 @export var pack_span_m: float = 40.0  ## m beyond pack_free_m over which the pack effect grows to full
 @export var pack_full_s: float = 6.0  ## s after GO the pack effect is at full strength
-@export var pack_end_s: float = 14.0  ## s after GO it has faded to nothing (the rubber band beyond 150 m is the only catch-up left)
+@export var pack_end_s: float = 14.0  ## s after GO it has faded to nothing (the rubber band beyond 75 m is the only catch-up left)
 @export var brake_noise: float = 0.04  ## fraction of target speed: moves braking points earlier or later
 @export var steer_noise: float = 0.0  ## steering input units, smooth noise so drivers differ. Was 0.03: its second frequency (1.6 rad/s) sits on the pursuit loop's natural frequency (1.4 rad/s at 28 m/s), so it excited a +-1.5 m lane weave; drivers still differ by skill and brake_noise
 @export var noise_rate: float = 0.7  ## 1/s

@@ -302,9 +302,9 @@ func test_rubber_band_uses_race_gap() -> void:
 	var driver: AIDriver = car.get_node("AIDriver") as AIDriver
 	driver.setup(track)
 	check(absf(driver.get_rubber_band() - 1.0) < RUBBER_TOL, "rubber band not neutral before any gap is set")
-	# gap (m), expected factor with rubber_band_max 0.08 and rubber_band_gap 150 m
-	var gaps: Array[float] = [75.0, 225.0, 700.0, -225.0, -700.0]
-	var expected: Array[float] = [1.0, 1.04, 1.08, 0.96, 0.92]
+	# gap (m), expected factor with rubber_band_max 0.08 and rubber_band_gap 75 m
+	var gaps: Array[float] = [50.0, 112.0, 700.0, -112.0, -700.0]
+	var expected: Array[float] = [1.0, 1.0394667, 1.08, 0.9605333, 0.92]
 	for i: int in gaps.size():
 		driver.set_reference_gap(gaps[i])
 		var got: float = driver.get_rubber_band()
