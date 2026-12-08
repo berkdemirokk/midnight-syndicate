@@ -3,9 +3,9 @@
  "lods": {
   "lod0": {
    "file": "game/assets/world/istanbul_taksim/tram/taksim_tram_lod0.glb",
-   "tris": 13326,
+   "tris": 13350,
    "dims_m": [
-    13.24,
+    13.31,
     3.12,
     4.71
    ],
@@ -13,7 +13,8 @@
     "M_Tram_Dark": 1828,
     "M_Tram_Red": 356,
     "M_Tram_Cream": 3572,
-    "M_Iron_Black": 3028,
+    "M_Iron_Black": 3004,
+    "M_Tram_RedShade": 48,
     "M_Brass": 1980,
     "M_Tram_Glass": 124,
     "M_Tram_Lamp": 204,

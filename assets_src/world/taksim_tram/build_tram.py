@@ -27,11 +27,11 @@ import build_taksim_square as sq  # noqa: E402
 
 OUT = os.path.join(REPO, "game", "assets", "world", "istanbul_taksim", "tram")
 MATS = ["M_Tram_Red", "M_Tram_Cream", "M_Tram_Dark", "M_Iron_Black", "M_Brass", "M_Tram_Glass", "M_Tram_Lamp",
-        "M_Tram_Head", "M_Tram_Tail", "M_Tram_Wood", "M_Tram_Interior", "M_Tram_Seat", "M_Tram_People", "M_Rail"]
+        "M_Tram_Head", "M_Tram_Tail", "M_Tram_Wood", "M_Tram_Interior", "M_Tram_Seat", "M_Tram_People", "M_Rail", "M_Tram_RedShade"]
 COLOURS = [(0.55, 0.05, 0.04), (0.9, 0.84, 0.7), (0.12, 0.12, 0.13), (0.07, 0.07, 0.08), (0.72, 0.54, 0.23),
            (0.08, 0.1, 0.12), (1.0, 0.78, 0.5), (1.0, 0.95, 0.85), (1.0, 0.1, 0.05), (0.4, 0.27, 0.17),
-           (0.85, 0.78, 0.62), (0.35, 0.12, 0.08), (0.2, 0.18, 0.17), (0.55, 0.55, 0.56)]
-RED, CREAM, DARK, IRON, BRASS, GLASS, LAMP, HEAD, TAIL, WOOD, INT, SEAT, PPL, RAIL = range(len(MATS))
+           (0.85, 0.78, 0.62), (0.35, 0.12, 0.08), (0.2, 0.18, 0.17), (0.55, 0.55, 0.56), (0.28, 0.025, 0.02)]
+RED, CREAM, DARK, IRON, BRASS, GLASS, LAMP, HEAD, TAIL, WOOD, INT, SEAT, PPL, RAIL, SHADE = range(len(MATS))
 sq.GLOW = frozenset({"M_Tram_Lamp", "M_Tram_Head", "M_Tram_Tail"})
 V = sq.V
 
@@ -233,6 +233,13 @@ def body0(p):
             p.box(xc - hw, xc + hw, y - 0.012, y + 0.012, ZW - 0.24, ZW - 0.2, CREAM)
             p.box(xc - hw, xc - hw + 0.04, y - 0.012, y + 0.012, ZF + 0.22, ZW - 0.2, CREAM)
             p.box(xc + hw - 0.04, xc + hw, y - 0.012, y + 0.012, ZF + 0.22, ZW - 0.2, CREAM)
+            # enamel panel edge: a darker shade line under the top bar and inside the leading stile, so the
+            # sheet reads as a sunk enamelled panel, not a flat red face
+            ys = sgn * (HW + 0.003)
+            p.poly([V((xc - hw + 0.04, ys, ZW - 0.27)), V((xc + hw - 0.04, ys, ZW - 0.27)), V((xc + hw - 0.04, ys, ZW - 0.24)),
+                    V((xc - hw + 0.04, ys, ZW - 0.24))], SHADE, (0, sgn, 0))
+            p.poly([V((xc - hw + 0.04, ys, ZF + 0.26)), V((xc - hw + 0.07, ys, ZF + 0.26)), V((xc - hw + 0.07, ys, ZW - 0.27)),
+                    V((xc - hw + 0.04, ys, ZW - 0.27))], SHADE, (0, sgn, 0))
             for xr in (xc - hw + 0.02, xc + hw - 0.02):
                 for zr in (ZF + 0.24, ZW - 0.22):
                     p.box(xr - 0.015, xr + 0.015, y - 0.02 if sgn < 0 else y, y if sgn < 0 else y + 0.02, zr - 0.015, zr + 0.015, BRASS)
@@ -291,9 +298,15 @@ def body0(p):
         p.prism("x", lo, hi, _oct(-1.0, 1.0, 0.5, 0.66, 0.03), DARK)              # buffer beam
         for y in (-0.7, 0.7):
             p.cyl_x(x + sgn * 0.22, y, 0.58, 0.09, 0.0, sgn * 0.12, 10, BRASS)
-        for y in [-0.9 + 0.15 * i for i in range(13)]:
-            p.box(x + sgn * 0.36, x + sgn * 0.4, y - 0.015, y + 0.015, 0.16, 0.48, IRON)
-        p.box(x + sgn * 0.3, x + sgn * 0.42, -0.95, 0.95, 0.44, 0.5, IRON)
+        # lifeguard tray: a slim dark frame raked back from 10 cm over the rails, hung from the buffer beam on two
+        # brackets (the old tall slat rake stood 16-48 cm up and read as a hovering comb)
+        xb, xt = x + sgn * 0.44, x + sgn * 0.3
+        p.bar(V((xb, -0.92, 0.115)), V((xb, 0.92, 0.115)), 0.03, 0.025, IRON)          # bottom bar, 10 cm up
+        p.bar(V((xt, -0.92, 0.3)), V((xt, 0.92, 0.3)), 0.025, 0.025, IRON)            # top bar
+        for y in [-0.88 + 0.22 * i for i in range(9)]:
+            p.bar(V((xb, y, 0.115)), V((xt, y, 0.3)), 0.014, 0.01, IRON)                # raked slats
+        for y in (-0.6, 0.6):
+            p.bar(V((xt, y, 0.3)), V((x + sgn * 0.1, y, 0.52)), 0.03, 0.02, IRON)       # brackets
         p.bar(V((x + sgn * 0.05, 0.1, ZT - 0.05)), V((x + sgn * 0.05, -0.45, ZW + 0.15)), 0.015, 0.015, IRON)  # wiper arm
     # roof: shallow arch, clerestory (glass sides only), eave rails, collector
     def arc(half, z0, rise, n):
