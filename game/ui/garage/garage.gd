@@ -37,6 +37,13 @@ const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## the fill. It draws a cool edge along the roof line, the shoulders and the wing, so the silhouette lifts off the dark
 ## room instead of melting into it. Low diffuse (it lights what the lens cannot see) and a soft glint.
 const RIM_ENERGY: float = 0.6
+## Stage (2026-12-08, lane B round 4): one soft shadowless spot straight down on the turntable. The plate was the
+## darkest thing near the car; the pool lifts the stage off the floor and draws a soft highlight along the roof and deck.
+const STAGE_ENERGY: float = 2.2
+const STAGE_SPECULAR: float = 0.45
+const STAGE_HEIGHT_M: float = 5.5
+const STAGE_ANGLE_DEG: float = 34.0  ## the pool reaches about the turntable edge (2.85 m) at the floor
+const STAGE_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const RIM_SPECULAR: float = 0.5
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
 const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
@@ -419,6 +426,19 @@ func _build_lights() -> void:
 	_rim.shadow_enabled = false
 	_rim.rotation_degrees = Vector3(RIM_PITCH_DEG, 0.0, 0.0)
 	_lights.add_child(_rim)
+	if Settings.get_preset_id() != "low":  # Low keeps the layout with cheaper light: no stage spot
+		var stage := SpotLight3D.new()
+		stage.name = "Stage"
+		stage.light_color = STAGE_COLOUR
+		stage.light_energy = STAGE_ENERGY
+		stage.light_specular = STAGE_SPECULAR
+		stage.shadow_enabled = false  # the key draws the one shadow
+		stage.spot_range = STAGE_HEIGHT_M + 2.0
+		stage.spot_angle = STAGE_ANGLE_DEG
+		stage.spot_angle_attenuation = 2.5  # soft rim to the pool
+		stage.position = Vector3(0.0, STAGE_HEIGHT_M, 0.0)
+		stage.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		_lights.add_child(stage)
 
 
 ## The fill travels along the camera's view on the floor plane, FILL_YAW_DEG to one side and FILL_PITCH_DEG down.
