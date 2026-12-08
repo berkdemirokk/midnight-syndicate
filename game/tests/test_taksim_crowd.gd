@@ -47,7 +47,9 @@ func test_dressing_and_vistas() -> void:
 	check(dr.vistas == 3, "vista landmarks: %d" % dr.vistas)  # watch tower, Galata-type tower, gateway arch
 	metric("taksim_balcony_flags", dr.balcony_flags)
 	metric("taksim_toned_blocks", dr.toned)
-	check(dr.balcony_flags == 3, "balcony flags: %d" % dr.balcony_flags)
+	check(dr.balcony_flags == 8, "balcony flags: %d" % dr.balcony_flags)
+	metric("taksim_flower_boxes", dr.flower_boxes)
+	check(dr.flower_boxes >= 40, "only %d balcony flower boxes" % dr.flower_boxes)
 	check(dr.toned > 0, "no kit block got a stone tone")
 	var shops: Node = track.get_node_or_null("Shops")
 	check(shops != null and shops.shops == 2, "hero shop fronts: %s" % (str(shops.shops) if shops != null else "none"))
@@ -70,6 +72,8 @@ func test_tram_beside_the_line() -> void:
 		return
 	check(tram.lods == 2, "tram LODs: %d" % tram.lods)
 	check(tram.rail_length_m >= 1500.0, "rails only %.0f m" % tram.rail_length_m)
+	check(tram.catenary_spans >= 20, "overhead line spans: %d" % tram.catenary_spans)
+	check(tram.route_boards == 2, "route boards: %d" % tram.route_boards)
 	var xf: Transform3D = tram.tram_xf
 	var half: float = track.width * 0.5
 	var crowd: Node = track.get_node("Crowd")

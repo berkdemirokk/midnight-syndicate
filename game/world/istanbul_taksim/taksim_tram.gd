@@ -24,6 +24,16 @@ const GROOVE_W: float = 0.04  ## dark flangeway on the gauge side of each head
 const BAND_W: float = 0.024  ## polished running band down the middle of the head
 const BAND_GLOW: Array = [0.0, 0.25, 0.5]  ## band sheen per time of day [day, sunset, night]
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
+const WIRE_H_M: float = 5.5  ## contact wire over the road centre (the LOD0/LOD1 bow collector reaches it)
+const WIRE_STAGGER_M: float = 0.2  ## the wire zig-zags this far either side of the track centre, span to span
+const WIRE_W: float = 0.03  ## drawn thickness (crossed ribbons): thinner shimmers to nothing past 20 m
+const SPAN_M: float = 30.0  ## a span wire across the street every this far, hung from facade rosettes
+const SPAN_ANCHOR_H_M: float = 7.0  ## rosette height on the facades
+const SPAN_RISE_M: float = 0.45  ## span wire over the contact wire at the hanger
+const BOARD_FONT: Font = preload("res://assets/branding/fonts/Manrope-Bold.ttf")
+const ROUTE_TEXT: String = "3   TAKSİM – TÜNEL"  ## place names and our own route number only: no operator mark
+const BOARD_X_M: float = 6.311  ## tram local: the destination board face (build_tram.py HL + 0.11)
+const BOARD_Z_M: float = 2.95  ## tram local height of the board centre
 const LOD0_END_M: Dictionary = {"high": 60.0, "medium": 60.0, "low": 45.0}
 const LOD1_END_M: float = 700.0
 const PROPS_LAYER: int = 8
@@ -54,6 +64,8 @@ const LOOK: Dictionary = {
 var tram_xf: Transform3D  ## for tests
 var rail_length_m: float = 0.0
 var lods: int = 0
+var catenary_spans: int = 0
+var route_boards: int = 0
 
 
 func _ready() -> void:
@@ -101,6 +113,8 @@ func _build() -> void:
 		add_child(o)
 	await get_tree().physics_frame  # the road colliders are in the space from here on
 	_build_rails(track, ti)
+	_build_catenary(track)
+	_add_route_boards(float(LOD0_END_M.get(preset, 65.0)), ti)
 	print("[TAKSIM_TRAM] lods=%d rails_m=%.0f s=%.0f lat=%.1f preset=%s tod=%s" % [lods, rail_length_m, TRAM_S, TRAM_LAT, preset, tod])
 
 
@@ -252,3 +266,106 @@ func _build_rails(track: Track, ti: int) -> void:
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+
+
+## The overhead line over the rails: one contact wire zig-zagging between span wires that hang from rosettes on the
+## facades every SPAN_M (concept 03 reads the tram line by it). Crossed thin ribbons in one mesh, one draw, no shadow.
+func _build_catenary(track: Track) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var dressing: Node = get_parent().get_node_or_null("Dressing")
+	var half: float = track.width * 0.5
+	var prev: Vector3 = Vector3.INF
+	var s: float = RAIL_S0
+	while s <= RAIL_S1 + 0.01:
+		var c: Vector3 = track.get_point_at(s)
+		var t: Vector3 = track.get_tangent_at(s)
+		t = Vector3(t.x, 0.0, t.z).normalized()
+		var right := Vector3(-t.z, 0.0, t.x)
+		var u: float = fposmod(s - RAIL_S0, SPAN_M) / SPAN_M  # 0 at a span, 1 at the next
+		var k: int = int((s - RAIL_S0) / SPAN_M)
+		var stagger: float = WIRE_STAGGER_M * (1.0 - 2.0 * u) * (1.0 if k % 2 == 0 else -1.0)
+		var p: Vector3 = c + right * (TRAM_LAT + stagger) + Vector3.UP * (WIRE_H_M - 0.06 * sin(PI * u))
+		if prev != Vector3.INF:
+			_ribbon(st, prev, p, WIRE_W)
+		if u < 0.001 or u > 0.999:
+			# span: rosette on each facade, wire down to a hanger over the contact wire
+			var hang: Vector3 = p + Vector3.UP * SPAN_RISE_M
+			_ribbon(st, hang, p, WIRE_W * 0.8)
+			for side: int in 2:
+				var sgn: float = -1.0 if side == 0 else 1.0
+				var anchor: Vector3 = c + right * sgn * (half + 4.2)
+				if dressing != null:
+					var f: Array = dressing.call("_front_near", side, s, 8.0)
+					if not f.is_empty():
+						var fp: Vector3 = f[2]
+						if (fp - c).dot(right) * sgn > 0.0:
+							anchor = fp
+				anchor.y = c.y + SPAN_ANCHOR_H_M
+				_ribbon(st, anchor, hang, WIRE_W * 0.8)
+				_rosette(st, anchor, (c - anchor) * Vector3(1, 0, 1))
+		prev = p
+		s += RAIL_STEP_M
+	var mesh: ArrayMesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.resource_name = "M_Catenary"
+	m.albedo_color = Color(0.05, 0.05, 0.055)
+	m.metallic = 0.7
+	m.roughness = 0.35
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.surface_set_material(0, m)
+	var mi := MeshInstance3D.new()
+	mi.name = "Catenary"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	catenary_spans = int((RAIL_S1 - RAIL_S0) / SPAN_M) + 1
+
+
+## Two crossed quads from a to b: reads as a wire from the side and from below.
+func _ribbon(st: SurfaceTool, a: Vector3, b: Vector3, w: float) -> void:
+	var d: Vector3 = (b - a).normalized()
+	var side: Vector3 = d.cross(Vector3.UP)
+	if side.length() < 0.01:
+		side = Vector3.RIGHT
+	side = side.normalized() * w * 0.5
+	var up: Vector3 = side.cross(d).normalized() * w * 0.5
+	for o: Vector3 in [side, up]:
+		st.set_normal((o.cross(d)).normalized())
+		for v: Vector3 in [a - o, a + o, b + o, a - o, b + o, b - o]:
+			st.add_vertex(v)
+
+
+## Wall rosette: a small dark plate on the facade where a span wire is anchored.
+func _rosette(st: SurfaceTool, at: Vector3, inward: Vector3) -> void:
+	var n: Vector3 = inward.normalized()
+	var a: Vector3 = n.cross(Vector3.UP).normalized() * 0.14
+	var b: Vector3 = Vector3.UP * 0.14
+	var c: Vector3 = at + n * 0.06
+	st.set_normal(n)
+	for v: Vector3 in [c - a - b, c + a - b, c + a + b, c - a - b, c + a + b, c - a + b]:
+		st.add_vertex(v)
+
+
+## Route boards at both ends: dark lettering on the lit destination board, place names and our own route number.
+func _add_route_boards(end_m: float, ti: int) -> void:
+	for sgn: float in [-1.0, 1.0]:
+		var l := Label3D.new()
+		l.name = "RouteBoard%d" % int(sgn)
+		l.text = ROUTE_TEXT
+		l.font = BOARD_FONT
+		l.font_size = 64
+		l.pixel_size = 0.0018
+		l.modulate = Color(0.12, 0.06, 0.03) if ti > 0 else Color(0.08, 0.06, 0.05)
+		l.outline_size = 0
+		l.shaded = false
+		l.double_sided = false
+		l.no_depth_test = false
+		l.fixed_size = false
+		l.visibility_range_end = end_m
+		# face out of the board: local +X end looks along +X
+		var out: Vector3 = tram_xf.basis.x.normalized() * sgn
+		var pos: Vector3 = tram_xf * Vector3(sgn * (BOARD_X_M + 0.004), BOARD_Z_M, 0.0)
+		l.transform = Transform3D(Basis.looking_at(-out, Vector3.UP), pos)
+		add_child(l)
+		route_boards += 1

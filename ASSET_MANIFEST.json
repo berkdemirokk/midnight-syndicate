@@ -31519,8 +31519,8 @@
       "tris": 13350,
       "texture_sizes": {},
       "material_count": 15,
-      "bytes": 1014800,
-      "sha256": "74ffb2c10c2906c04f9cb661684bf83bc8ddce653e5b58bb11820503f8a9f561",
+      "bytes": 1014812,
+      "sha256": "2fd1f54db6c9ca4cb422c1cc11744260d0f58fc60572bb09b9bc050b61640b7e",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "Original one-car heritage tram, red/cream, no real livery or number (assets_src/world/taksim_tram/build_tram.py), LOD0 with lit interior; placed by taksim_tram.gd"
@@ -31536,8 +31536,8 @@
       "tris": 2714,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 168716,
-      "sha256": "c451201fc143df2e71be020adefc83fcc7276da972c458ffe537f646b76afff8",
+      "bytes": 168728,
+      "sha256": "2cffe23e6cd119ff15f276a5d59af6c2598d2bf32aa791b3fbe58b6ce58bde23",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "LOD1 of the Taksim tram (build_tram.py): no interior or small hardware"
