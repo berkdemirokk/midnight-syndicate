@@ -22,6 +22,7 @@ const DICT: Dictionary = {
 	"hud.kmh": {"tr": "km/sa", "en": "KM/H", "es": "KM/H", "ca": "KM/H"},
 	"hud.nitro": {"tr": "NİTRO", "en": "NITRO", "es": "NITRO", "ca": "NITRO"},
 	"hud.drift": {"tr": "DRIFT", "en": "DRIFT", "es": "DERRAPE", "ca": "DERRAPADA"},
+	"hud.drift_sweet": {"tr": "TAM AÇI", "en": "PERFECT ANGLE", "es": "ÁNGULO PERFECTO", "ca": "ANGLE PERFECTE"},
 	"hud.banked": {"tr": "KAYDEDİLDİ", "en": "BANKED", "es": "GUARDADO", "ca": "DESAT"},
 	"hud.perfect_start": {"tr": "MÜKEMMEL KALKIŞ", "en": "PERFECT START", "es": "SALIDA PERFECTA", "ca": "SORTIDA PERFECTA"},
 	"hud.wrong_way": {"tr": "TERS YÖN", "en": "WRONG WAY", "es": "SENTIDO CONTRARIO", "ca": "SENTIT CONTRARI"},

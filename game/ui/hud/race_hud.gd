@@ -447,6 +447,8 @@ func _paint(c: Control) -> void:
 			edge = MSTheme.GOLD
 		elif t == _out_label or t == _wrong_label:
 			edge = MSTheme.DANGER
+		elif t == _drift_label and t.color == MSTheme.GOLD:
+			edge = MSTheme.GOLD  # drift sweet spot
 		if t == _drift_label:
 			var group_w: float = _drift_cap.width() + pad + t.width()
 			var x0: float = (sz.x - group_w) * 0.5
@@ -1088,6 +1090,10 @@ func _refresh_drift() -> void:
 	_show_drift(drifting)
 	if drifting and _int_changed("drift", int(_car.drift_score)):
 		_set_text("drift", _drift_label, group_int(int(_car.drift_score)))
+	# Sweet spot: the score turns gold and the caption names it, so the angle that fills nitro fastest reads at a glance.
+	var sweet: bool = drifting and _car.in_drift_sweet_spot()
+	_drift_label.color = MSTheme.GOLD if sweet else MSTheme.PEARL
+	_set_text("drift_cap", _drift_cap, I18n.t("hud.drift_sweet") if sweet else I18n.t("hud.drift"))
 
 
 ## Samples lap progress a few times a second. Steady backward progress at speed shows the warning.

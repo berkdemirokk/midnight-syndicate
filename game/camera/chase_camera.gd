@@ -24,14 +24,15 @@ const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider 
 ## A is the old rig, B is the owner pick (a medium lens: the car fills about 40-48 % of the frame width at cruise with the road ahead and the
 ## whole car in view; the 31 deg lens that reached 55-62 % cropped the tail and flattened the speed, rejected 2026-12-04), C sits closer still.
 ## D is the feel-first rig (owner direction 2026-12-08, after the iPhone 15/16 Pro test): lower and wider, the car
-## about a fifth of the frame height (B gave about a third), the lens opening 62 -> 80 with speed.
+## about a fifth of the frame height (B gave about a third), the lens opening 62 -> 80 with speed. 4.25 m read 21 % at
+## 3 s but closed in to ~30 % braking at 10 s (overnight round 2026-12-08): 4.75 m and a smaller braking lunge hold 22-25 %.
 ## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C|D after the harness "--".
 const CAMERA_PRESET: String = "D"
 const PRESETS: Dictionary = {
 	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 58.0},
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
-	"D": {"rest": 4.25, "top": 4.5, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
+	"D": {"rest": 4.75, "top": 5.0, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
@@ -54,6 +55,7 @@ const LANDING_DIP_S: float = 0.3
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
 @export var offset_smooth_s: float = 0.2  ## critically damped smoothing time of the offsets
+@export var dir_smooth_s: float = 0.25  ## critically damped smoothing time of the travel direction: the car turns in the frame before the camera follows
 @export var drift_swing_m: float = 1.2
 @export var drift_swing_norm_deg: float = 30.0
 @export var fallback_top_speed_kmh: float = 286.0  ## used when the car has no spec
@@ -72,11 +74,16 @@ const LANDING_DIP_S: float = 0.3
 @export var speed_shake_full_kmh: float = 290.0
 @export var speed_shake_hz: float = 35.0
 @export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
-@export var corner_swing_m: float = 0.4  ## camera drifts to the outside of a corner at full yaw
+@export var brake_lag_share: float = 0.3  ## share of accel_lag_m the camera comes closer under braking: the full lunge put the car at ~30 % of the frame
+@export var corner_swing_m: float = 0.7  ## camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
 @export var speed_sway_m: float = 0.022  ## low-frequency sway at full shake speed
 @export var speed_sway_hz: float = 6.0
 @export var bump_rumble_m: float = 0.03  ## vertical rumble on kerbs and rough ground at full bump
 @export var landing_dip_m: float = 0.1  ## camera drops this far after a full landing, eased back
+@export var vertical_lag_s: float = 0.1  ## the camera follows the car's height this much later: bumps and landings move the car in the frame
+@export var vertical_lag_max_m: float = 0.25  ## clamp of that lag (a long slope does not drop the camera behind)
+@export var scrape_tap: float = 0.25  ## trauma at the first tick of a wall scrape (short; the rumble carries the rest)
+@export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
 @export var nitro_kick_back_m: float = 0.85  ## camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
 @export var nitro_hold_back_m: float = 0.6  ## camera held back this far while nitro burns (under the 0.85 m ignition push)
@@ -99,7 +106,7 @@ const LANDING_DIP_S: float = 0.3
 @export_group("Shake")
 @export var max_shake_m: float = 0.35
 @export var shake_hz: float = 16.0
-@export var trauma_decay: float = 1.2  ## per second
+@export var trauma_decay: float = 1.8  ## per second (1.2 shook a full hit for 0.7 s; the owner wants it short)
 @export var nitro_trauma: float = 0.12
 @export var hit_impulse_full: float = 20000.0  ## impulse that adds full hit trauma
 @export var hit_trauma_max: float = 0.8
@@ -147,6 +154,8 @@ var _fov_now: float = 62.0
 var _prev_fwd_speed: float = 0.0
 var _prev_comp: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _air_s: float = 0.0
+var _y_s: float = NAN  ## the car height the camera follows, vertical_lag_s behind
+var _scraping: bool = false
 var _shake_clock: float = 0.0
 var _kick_clock: float = KICK_CLOCK_IDLE_S
 var _launch_clock: float = KICK_CLOCK_IDLE_S
@@ -277,7 +286,7 @@ func _process(delta: float) -> void:
 			pos = _orbit_pos(xf)
 		_:
 			_step_chase(xf, delta)
-			pos = _chase_pos(xf, _dir, _off)
+			pos = _chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta)
 	global_position = pos
 	look_at(_look_point(xf), Vector3.UP)
 	_apply_roll()
@@ -314,6 +323,8 @@ func snap() -> void:
 	bump_n = 0.0
 	landing_dip = 0.0
 	_air_s = 0.0
+	_y_s = xf.origin.y
+	_scraping = false
 	_off_vel = Vector3.ZERO
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
@@ -364,7 +375,7 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	_intro_t = minf(_intro_t + delta, _intro_s)
 	_step_chase(xf, delta)
 	var w: float = smoothstep(0.0, 1.0, _intro_t / _intro_s)
-	global_position = _intro_from_pos.lerp(_chase_pos(xf, _dir, _off), w)
+	global_position = _intro_from_pos.lerp(_chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta), w)
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()
 	fov = _screen_fov(lerpf(intro_fov_deg, _fov_now, w))
@@ -523,6 +534,13 @@ func _sample_vehicle_motion(delta: float) -> void:
 	else:
 		_air_s += delta
 	landing_dip = maxf(0.0, landing_dip - delta / LANDING_DIP_S)
+	# Wall scrape: a short tap when the guard contact starts, a rumble while it lasts (no blur, no lens change).
+	var scraping: bool = target.wall_contact_s() > 0.0 and target.speed_kmh > 30.0
+	if scraping and not _scraping:
+		add_trauma(scrape_tap)
+	if scraping:
+		bump_n = maxf(bump_n, scrape_rumble)
+	_scraping = scraping
 
 
 func _apply_roll() -> void:
@@ -537,6 +555,16 @@ func _apply_roll() -> void:
 	global_transform = t
 
 
+## Offset that makes the camera follow the car's height vertical_lag_s late, clamped to vertical_lag_max_m.
+func _vertical_lag(y: float, delta: float) -> float:
+	if is_nan(_y_s) or vertical_lag_s <= 0.0:
+		_y_s = y
+		return 0.0
+	_y_s = lerpf(_y_s, y, 1.0 - exp(-delta / vertical_lag_s))
+	_y_s = clampf(_y_s, y - vertical_lag_max_m, y + vertical_lag_max_m)
+	return (_y_s - y) * _motion_gain()
+
+
 ## Critically damped spring on the offsets (Unity SmoothDamp form with the exact exponential).
 func _step_chase(xf: Transform3D, delta: float) -> void:
 	var goal_dir: Vector3 = _goal_dir(xf)
@@ -544,12 +572,14 @@ func _step_chase(xf: Transform3D, delta: float) -> void:
 	if not _initialised:
 		snap()
 		return
+	var wd: float = 2.0 / maxf(dir_smooth_s, MIN_DIV)
+	var ed: float = exp(-wd * delta)
+	var d0: Vector3 = _dir - goal_dir
+	var t0: Vector3 = (_dir_vel + d0 * wd) * delta
+	_dir_vel = (_dir_vel - t0 * wd) * ed
+	var nd: Vector3 = goal_dir + (d0 + t0) * ed
 	var w: float = 2.0 / maxf(offset_smooth_s, MIN_DIV)
 	var e: float = exp(-w * delta)
-	var d0: Vector3 = _dir - goal_dir
-	var t0: Vector3 = (_dir_vel + d0 * w) * delta
-	_dir_vel = (_dir_vel - t0 * w) * e
-	var nd: Vector3 = goal_dir + (d0 + t0) * e
 	nd.y = 0.0
 	_dir = nd.normalized() if nd.length_squared() > MIN_DIR_LEN_SQ else goal_dir
 	var d1: Vector3 = _off - goal_off
@@ -576,7 +606,8 @@ func _goal_dir(xf: Transform3D) -> Vector3:
 
 
 func _goal_offset() -> Vector3:
-	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m + accel_lag_m * accel_n * _motion_gain()
+	var lag: float = accel_lag_m * accel_n * (brake_lag_share if accel_n < 0.0 else 1.0)
+	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m + lag * _motion_gain()
 	# The preferred minimum is subordinate to a real obstacle: otherwise a wall
 	# closer than min_distance_m leaves the camera on the wrong side of it.
 	dist = minf(maxf(dist, min_distance_m), _wall_limit)
