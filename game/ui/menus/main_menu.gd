@@ -536,6 +536,7 @@ func _build_foreground() -> void:
 	accent.custom_minimum_size = Vector2(0.0, 2.0)
 	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(accent)
+	accent.visible = false  # UI_SYSTEM: no rule-and-kicker above a heading; the event name leads the card
 	var cap_row := HBoxContainer.new()
 	cap_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	cap_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -543,6 +544,7 @@ func _build_foreground() -> void:
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	cap_row.add_child(_f_caption)
 	col.add_child(cap_row)
+	cap_row.visible = false
 	_f_name = MSTheme.make_label("", "display", MSTheme.px(34), MSTheme.PEARL)  # Chakra Petch runs wider than Anton: 46 and 40 needed 3 lines
 	_f_name.name = "FeaturedName"
 	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
@@ -570,6 +572,7 @@ func _build_foreground() -> void:
 	_race_btn.add_theme_font_size_override("font_size", MSTheme.px(44))
 	_race_btn.pressed.connect(func() -> void: UiSounds.click())
 	_race_btn.pressed.connect(_on_play)
+	MSTheme.press_feedback(_race_btn)
 	col.add_child(_race_btn)
 	_text_nodes.append([_race_btn, "menu.race"])
 
@@ -593,8 +596,10 @@ func _build_foreground() -> void:
 	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	_car_class.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	plate.add_child(_car_class)
-	_car_name = BrandBadge.new(MSTheme.px(40), MSTheme.px(14), MSTheme.px(22), true)
+	_car_name = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.px(14), MSTheme.px(22), true)
 	plate.add_child(_car_name)
+	_car_name.model_label().clip_text = false  # the hero name is never cut; the gap between nav and card holds ~20 letters
+	plate.move_child(_car_class, -1)  # class under the name, not a kicker over it
 	var plate_rule := ColorRect.new()  # closes the car identity: class, name, rule, then the orbit hint
 	plate_rule.color = MSTheme.RED
 	plate_rule.custom_minimum_size = Vector2(MSTheme.px(56), 2.0)
@@ -685,10 +690,10 @@ func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_override("font", MSTheme.font("slant"))  # the leaning display face, as on PLAY and RACE
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
-	# Chamfered graphite slabs with a racing-red edge (the garage and results language); hover and focus thicken the edge.
-	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.78), MSTheme.tint(MSTheme.RED, 0.55), 3)
+	# Plain rows on a hairline (docs/ui/UI_SYSTEM.md: type carries the hierarchy, the car gets the screen); hover and
+	# focus draw the graphite plate and the red edge.
+	var clear: StyleBoxFlat = MSTheme.card(Color(0, 0, 0, 0), MSTheme.tint(MSTheme.TITANIUM, 0.14), 0)
 	clear.border_width_bottom = 1
-	clear.border_color = MSTheme.tint(MSTheme.RED, 0.55)
 	clear.content_margin_left = MSTheme.px(22)
 	var hover: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.RED, 6)
 	hover.content_margin_left = MSTheme.px(22)
@@ -704,6 +709,7 @@ func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	b.add_theme_color_override("font_focus_color", MSTheme.PEARL)
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.pressed.connect(handler)
+	MSTheme.press_feedback(b)
 	parent.add_child(b)
 	_nav_btns.append(b)
 	_intro_items.append(b)
