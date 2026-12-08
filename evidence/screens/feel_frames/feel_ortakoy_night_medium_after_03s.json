@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.99,
+  "luma_min": 0.002,
+  "name": "feel_ortakoy_night_medium_after_03s",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 337,
+    "draw_calls_min": 337,
+    "driver": "vulkan",
+    "fps": 117.963,
+    "frame_ms_avg": 8.477,
+    "frame_ms_p95": 9.726,
+    "frame_ms_p99": 10.069,
+    "frames": 60,
+    "objects": 542,
+    "os": "Windows",
+    "primitives": 322427,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 728.255,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/lane-a-gameplay-8d06f9/evidence/screens/feel_frames/feel_ortakoy_night_medium_after_03s.png",
+  "preset": "medium",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": true,
+    "preset": "medium",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "feel_frames"
+}

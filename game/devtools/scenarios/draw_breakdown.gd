@@ -266,7 +266,6 @@ func _categories() -> Array[Array]:
 	out.append(["lights: moon (directional) hidden", _hider(_directional())])
 	out.append(["reflection probes", _hider(_nodes([lighting.get_node_or_null("ReflectionProbes") if lighting else null]))])
 	out.append(["rain (RainFx)", _hider(_with_class([_scene], "RainFx"))])
-	out.append(["speed lines (SpeedLines)", _hider(_nodes([_scene._speed_lines]))])
 	out.append(["HUD (RaceHUD CanvasLayer)", _hider(_nodes([_scene.hud]))])
 	out.append(["overlay (pause + results CanvasLayer)", _hider(_nodes([_scene._overlay]))])
 	out.append(["ALL CanvasLayers + replay UI (2D off)", _hider(_all_canvas_layers())])

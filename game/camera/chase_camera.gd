@@ -23,12 +23,15 @@ const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider 
 ## Chase presets {rest distance m, top-speed distance m, height m, look height m, look-ahead m, vertical FOV at rest and at top speed (deg, at 16:9)}:
 ## A is the old rig, B is the owner pick (a medium lens: the car fills about 40-48 % of the frame width at cruise with the road ahead and the
 ## whole car in view; the 31 deg lens that reached 55-62 % cropped the tail and flattened the speed, rejected 2026-12-04), C sits closer still.
-## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C after the harness "--".
-const CAMERA_PRESET: String = "B"
+## D is the feel-first rig (owner direction 2026-12-08, after the iPhone 15/16 Pro test): lower and wider, the car
+## about a fifth of the frame height (B gave about a third), the lens opening 62 -> 80 with speed.
+## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C|D after the harness "--".
+const CAMERA_PRESET: String = "D"
 const PRESETS: Dictionary = {
 	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 58.0},
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
+	"D": {"rest": 4.25, "top": 4.5, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
 }
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
@@ -65,8 +68,8 @@ const LANDING_DIP_S: float = 0.3
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.26  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
 @export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at full shake speed
-@export var speed_shake_from_kmh: float = 150.0
-@export var speed_shake_full_kmh: float = 240.0
+@export var speed_shake_from_kmh: float = 190.0  ## small shake only at high speed (feel pass 2026-12-08; was 150)
+@export var speed_shake_full_kmh: float = 290.0
 @export var speed_shake_hz: float = 35.0
 @export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
 @export var corner_swing_m: float = 0.4  ## camera drifts to the outside of a corner at full yaw
@@ -83,11 +86,11 @@ const LANDING_DIP_S: float = 0.3
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 7.0  ## increased from 5.5 for stronger nitro presence
+@export var nitro_fov_kick: float = 6.0  ## +6 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
 @export var nitro_kick_rate: float = 12.0  ## faster attack (was 9.0)
 @export var fov_rate: float = 3.0  ## 1/s
 @export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
-@export var nitro_punch_deg: float = 5.0  ## increased from 3.0 for stronger ignition punch
+@export var nitro_punch_deg: float = 2.0  ## small ignition punch: the +6 kick eases in rather than spiking (was 5)
 @export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Launch")
 @export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
