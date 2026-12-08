@@ -32,16 +32,16 @@ BRAKE_REACH_M = 0.42  # a disc or caliper face further than this from every whee
 DEFAULT_NODE = {
     "M_Paint": "body", "M_Trim": "trim", "M_Carbon": "trim", "M_Glass": "glass", "M_Lens": "lights_front",
     "M_LightFront": "lights_front", "M_LightRear": "lights_rear", "M_Interior": "interior", "M_Chrome": "exhaust",
-    "M_Plate": "plate_rear",
+    "M_Plate": "plate_rear", "M_Wood": "trim",
 }
 KNOWN = ["M_Paint", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
-         "M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate"]
+         "M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood"]
 
 # Engine materials whose faces carry the source material's colour as a vertex colour (COLOR_0). A source car has about
 # 60 materials (chrome, projector glass, amber lamps, tan leather, yellow calipers) and the contract has 14, so a plain
 # merge paints every part of a group one flat colour. The vertex colour keeps the part colours with no extra surface and
 # no extra draw call. Faces of every other material get white: their look is a texture or the player's choice.
-VC_TARGETS = ("M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim")
+VC_TARGETS = ("M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Wood")
 VC_FLOOR = 0.012  # pure black parts keep a little diffuse, or they read as holes in the body
 RIM_SHADE_MIN = 0.5  # darkest wheel part against the bright alloy: M_Rim carries a shade, the player picks the colour
 # (0.16 was tried: a wheel in the default gunmetal read as a black disc; the baked shade below gives the depth)
@@ -85,6 +85,7 @@ SPEC = {
     "M_Interior": dict(base=(0.05, 0.05, 0.055, 1), roughness=0.7),
     "M_Chrome": dict(base=(0.9, 0.9, 0.92, 1), metallic=1.0, roughness=0.12),
     "M_Plate": dict(base=(1, 1, 1, 1), roughness=0.5),
+    "M_Wood": dict(base=(0.35, 0.18, 0.08, 1), roughness=0.4, coat=1.0, coat_rough=0.08),  # varnished woodie panels
 }
 
 

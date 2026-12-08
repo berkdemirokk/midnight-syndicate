@@ -14110,11 +14110,11 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 52458,
+      "tris": 52132,
       "texture_sizes": {},
-      "material_count": 11,
-      "bytes": 1590836,
-      "sha256": "35d84dcffec9a649a02e39bb67b0d7987c2d1d2d08e731634016963488252e45",
+      "material_count": 12,
+      "bytes": 1559988,
+      "sha256": "8fe31175c96f0764569c974213450aa175f2d2fbc23129cc21a7edf372c2e886",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28. 2026-12-06: exhaust-mesh normal-seam defect repaired (weld + custom normal clear)."
@@ -14127,11 +14127,11 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 13353,
+      "tris": 12829,
       "texture_sizes": {},
-      "material_count": 10,
-      "bytes": 565604,
-      "sha256": "607eea12aa04ef291e2bc461883aa80ec45e6a84df8e33fbcf46a625c1ba1c65",
+      "material_count": 11,
+      "bytes": 553320,
+      "sha256": "f932da216739588524aa9e8e78cd44a449cbb1c0c74c4784f60c45a892be6454",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28."
@@ -14144,11 +14144,11 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 3771,
+      "tris": 3375,
       "texture_sizes": {},
-      "material_count": 10,
-      "bytes": 216612,
-      "sha256": "562dc364df95483786fc6b1e553104894112948c90696aec79200cdafd7e8a96",
+      "material_count": 11,
+      "bytes": 207460,
+      "sha256": "fa05c857cc651a3f2f6c48867edf2fa3e036ee707d36f42ddb05a99f522ea3d7",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28."
@@ -14164,8 +14164,8 @@
       "tris": 2287,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 144096,
-      "sha256": "da36dfa7032ad4b99274547a7f766c884b4b16ef004a7ef2c704c395b487c984",
+      "bytes": 147020,
+      "sha256": "4e397db7df0974f967c154c7a9023d29f8020caa10768b22e03d2dc44c7fc7de",
       "test_result": "pass",
       "added": "2026-11-30",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
@@ -32261,6 +32261,160 @@
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "Universal Animation Library (Standard) by Quaternius, CC0 1.0. Source file, not shipped: its skeleton (fingers dropped) and the Walk_Loop, Idle_Loop and Idle_Talking_Loop clips drive the animated crowd walkers (game/assets/world/crowd_anim/). Provenance and hashes in the source.json."
+    },
+    {
+      "id": "car_wood_grain",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/car_wood_grain.jpg",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "car_wood_grain.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 202569,
+      "sha256": "3ef0c8d68ed6396b8d892c23d8c6bd6681206e127787a46174266599c951bd9b",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Varnished wood grain for M_Wood (woodie panels), multiplied with each part's vertex tone, object-space triplanar. Procedural, original: assets_src/vehicles/shared/make_wood_grain.py (seed 1957)."
+    },
+    {
+      "id": "car_street_pano_istanbul_bogaz_night",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/street_pano_istanbul_bogaz_night.jpg",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "street_pano_istanbul_bogaz_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 141526,
+      "sha256": "c0eb97c717b8b18fb2ea65778cb781cd9013a6575b984f22ce21b98996574ea4",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Night street panorama of the bogaz district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "car_street_pano_istanbul_dolapdere_night",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/street_pano_istanbul_dolapdere_night.jpg",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "street_pano_istanbul_dolapdere_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 130271,
+      "sha256": "77bea23d383d6d930c1fcf7b5ede608c03187d73b2219a479325ad2707aa3dae",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Night street panorama of the dolapdere district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "car_street_pano_istanbul_galata_night",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/street_pano_istanbul_galata_night.jpg",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "street_pano_istanbul_galata_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 163050,
+      "sha256": "1843696bb0a0cb5c2f5c924568bd763ec2670b9f1862de31e5a439819e6a8bf7",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Night street panorama of the galata district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "car_street_pano_istanbul_nisantasi_night",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/street_pano_istanbul_nisantasi_night.jpg",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "street_pano_istanbul_nisantasi_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 203993,
+      "sha256": "0d7f0322a00b161a3dd31976fe0a0e02a8fc3b418ce989b270dd9300b7a058c5",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Night street panorama of the nisantasi district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "car_street_pano_istanbul_taksim_night",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/street_pano_istanbul_taksim_night.jpg",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "street_pano_istanbul_taksim_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 240234,
+      "sha256": "e307ee79174c4d11727a22c861b6bb8aef3349017db43a675ddcb04d804af198",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Night street panorama of the taksim district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "car_street_pano_istanbul_yildirim_night",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/street_pano_istanbul_yildirim_night.jpg",
+      "source": "generated:capture",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "street_pano_istanbul_yildirim_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 203581,
+      "sha256": "725dfd64fd5882e0e4a6ce07708b852452d2a5c010aa45855618c4b7ba2ba2f6",
+      "test_result": "pass",
+      "added": "2026-12-08",
+      "notes": "Night street panorama of the yildirim district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
     }
   ]
 }
