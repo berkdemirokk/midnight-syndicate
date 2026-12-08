@@ -17,6 +17,8 @@ func test_preset_shadow_filter_aa_and_probes() -> void:
 	check(med.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED, "medium: no post AA (FXAA unmeasured)")
 	check(high.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED, "high: MSAA only, no post AA")
 	check(high.msaa_3d == Viewport.MSAA_2X, "high MSAA unchanged at 2X")
+	check(med.msaa_3d == Viewport.MSAA_2X, "medium (Balanced) MSAA 2X since 2026-12-08")
+	check(low.msaa_3d == Viewport.MSAA_DISABLED, "low (Performance) stays without MSAA")
 	check(not low.reflection_probes_enabled, "low: reflection probes off")
 	check(med.reflection_probes_enabled and high.reflection_probes_enabled, "medium and high keep probes")
 	check(is_equal_approx(low.scale_on(false), 1.0), "phone scale still waits for the device (1.0)")
