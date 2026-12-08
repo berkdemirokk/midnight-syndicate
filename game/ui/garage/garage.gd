@@ -44,6 +44,12 @@ const STAGE_SPECULAR: float = 0.45
 const STAGE_HEIGHT_M: float = 5.5
 const STAGE_ANGLE_DEG: float = 34.0  ## the pool reaches about the turntable edge (2.85 m) at the floor
 const STAGE_COLOUR: Color = Color(1.0, 0.97, 0.93)
+## The lit pool on the plate itself is the floor shader's pad (albedo + a little emission), so it reads on Low too and
+## adds no light on the car. Round 4 had the pad at (0.22, 0.24, 0.3) over the default 4.5 m radius: wider than the
+## 2.85 m plate, so no pool shape showed. A warm pad that falls off inside the plate draws the lit stage.
+const STAGE_POOL_COLOUR: Color = Color(1.0, 0.95, 0.88)
+const STAGE_POOL_COLOUR_LOW: Color = Color(1.25, 1.19, 1.1)  ## no mirror and no stage spot on Low: a brighter pad
+const STAGE_POOL_RADIUS_M: float = 1.9
 const RIM_SPECULAR: float = 0.5
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
 const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
@@ -575,7 +581,8 @@ func _plate_material() -> ShaderMaterial:
 	var pm: ShaderMaterial = ShowroomSet.make_floor_material(2.6, 40.0)
 	pm.set_shader_parameter("fade_start", 30.0)
 	pm.set_shader_parameter("albedo_dark", Color(0.045, 0.05, 0.062))
-	pm.set_shader_parameter("pool_colour", Color(0.22, 0.24, 0.3))
+	pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR)
+	pm.set_shader_parameter("pool_radius", STAGE_POOL_RADIUS_M)
 	pm.set_shader_parameter("roughness_base", PLATE_ROUGHNESS)
 	pm.set_shader_parameter("light_specular", 0.0)
 	pm.set_shader_parameter("reflection_strength", PLATE_MIRROR)
@@ -586,8 +593,7 @@ func _plate_material() -> ShaderMaterial:
 		_set.planar.call("add_target_material", pm)
 	else:  # Low: no mirror, so a dark stage with a lit pad under the car and a falloff to the rim (a flat grey disc read as cardboard)
 		pm.set_shader_parameter("albedo_dark", Color(0.055, 0.06, 0.075))
-		pm.set_shader_parameter("pool_colour", Color(0.82, 0.84, 0.88))
-		pm.set_shader_parameter("pool_radius", 2.4)
+		pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR_LOW)
 		pm.set_shader_parameter("roughness_base", 0.3)
 	return pm
 

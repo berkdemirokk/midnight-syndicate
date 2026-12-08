@@ -4,7 +4,7 @@ extends "res://devtools/capture_scenario.gd"
 ## district street), chase_10s (the game camera 10 s after GO), brake_front34 and brake_rear34 (the player brakes hard
 ## from speed for 1.6 s, input only, then cameras riding beside the car: hot discs through the rims, tail glow).
 ## --before: CarVisual.living_parts off (no disc glow, no lamp glow). The district panorama is a file: move it aside
-## for the before run. User args: --track=<key> (default bogaz), --car=<id> (default kestrel_strike), --no-underglow.
+## for the before run. User args: --track=<key> (default bogaz), --car=<id> (default kestrel_strike), --no-underglow, --chase-only.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const TRACKS: Dictionary = {
@@ -65,6 +65,8 @@ func run() -> void:
 		return
 	await cap.wait_seconds(CHASE_SHOT_S)
 	await cap.shot("chase_10s")
+	if "--chase-only" in OS.get_cmdline_user_args():
+		return
 	var inp: VehicleInput = _scene.player.input
 	_scene.player_ai.set_physics_process(false)
 	print("race_night_living: braking from %.0f km/h" % _scene.player.speed_kmh)
