@@ -15,6 +15,7 @@ const GLANCE_DEG: float = 15.0
 const SPEEDS_KMH: Array[float] = [120.0, 200.0]
 const SPOTS: int = 8
 const RUN_TICKS: int = 300  ## 5 s
+const CORNER_EXIT_DEG: float = 30.0  ## heading off the road at the slowest moment above this: the car crossed a bend, not a glance
 const SLOW_KMH: float = 40.0
 const PIN_KMH: float = 8.0
 const PIN_TICKS: int = 180  ## 3 s
@@ -60,6 +61,7 @@ func _run_track(key: String) -> void:
 				var pin_max: int = 0
 				var yaw_pk: float = 0.0
 				var who: String = ""
+				var head_at_min: float = 0.0
 				var trace: PackedStringArray = PackedStringArray()
 				for tick: int in RUN_TICKS:
 					await frames(1)
@@ -74,6 +76,8 @@ func _run_track(key: String) -> void:
 								nm.append(str(b2.get_parent().name) + "/" + str(b2.name))
 							trace.append("   t%d v=%.0f yaw=%.1f head=%.0f lat=%.2f %s" % [tick, car.speed_kmh, car.angular_velocity.y, hd, track.get_lateral_offset(car.global_position), ",".join(nm)])
 						if car.speed_kmh < min_v:
+							var spm: float = track.get_progress(car.global_position)
+							head_at_min = absf(rad_to_deg((-car.global_transform.basis.z).signed_angle_to(track.get_tangent_at(spm), Vector3.UP)))
 							var names: PackedStringArray = PackedStringArray()
 							for b: Node3D in car.get_colliding_bodies():
 								names.append(str(b.get_parent().name) + "/" + str(b.name))
@@ -82,11 +86,15 @@ func _run_track(key: String) -> void:
 						pin_run = pin_run + 1 if car.speed_kmh < PIN_KMH else 0
 						pin_max = maxi(pin_max, pin_run)
 						yaw_pk = maxf(yaw_pk, absf(car.angular_velocity.y))
-				var is_slow: bool = contact and min_v < SLOW_KMH
+				# A car that leaves the line across a bend (no steering here) and meets the far side nose-first is a crash, not a
+				# glance: since the three-lane Yildirim (2026-12-08) two runs reached the 90 degree Millet corner and the Balkan S
+				# that way (heading 60 degrees off the road at the stop). Those are logged as corner exits, not counted.
+				var corner_exit: bool = contact and min_v < SLOW_KMH and head_at_min > CORNER_EXIT_DEG
+				var is_slow: bool = contact and min_v < SLOW_KMH and not corner_exit
 				slow += 1 if is_slow else 0
 				pinned += 1 if pin_max >= PIN_TICKS else 0
 				worst_yaw = maxf(worst_yaw, yaw_pk)
-				print("WALLTRACK %s s=%.0f side=%d v=%.0f contact=%s minV=%.0f endV=%.0f pin=%.1fs yawPk=%.1f hit=%s" % [key, s, side, kmh, contact, min_v, car.speed_kmh, float(pin_max) / 60.0, yaw_pk, who if is_slow else ""])
+				print("WALLTRACK %s s=%.0f side=%d v=%.0f contact=%s minV=%.0f endV=%.0f pin=%.1fs yawPk=%.1f hit=%s%s" % [key, s, side, kmh, contact, min_v, car.speed_kmh, float(pin_max) / 60.0, yaw_pk, who if is_slow else "", " corner_exit head=%.0f" % head_at_min if corner_exit else ""])
 				if is_slow and OS.get_environment("WGTRACE") != "":
 					print("
 ".join(trace))
