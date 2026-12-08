@@ -76,7 +76,14 @@ const TRACK_HOURS: Dictionary = {
 	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 58.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.9, 0.74), "sun_energy": 3.6, "ambient_energy": 1.4, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.88, 0.86), "exposure": 1.16, "grade_contrast": 1.1, "grade_saturation": 1.24, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.35, "road_vertical_streak": 1.0},
 		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
 		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
-	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}, "day": {"ambient_color": Color(0.80, 0.86, 0.98), "road_vertical_streak": 1.0}},
+	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}, 
+		# Nisantasi day and sunset (owner after the iPhone test, 2026-12-08: bright, warm, saturated): warm afternoon sun over the
+		# widened boulevard, warm-neutral fill instead of the cool one, a clear deep sky
+		"day": {"ambient_color": Color(0.88, 0.85, 0.84), "road_vertical_streak": 1.0, "sun_elevation_deg": 46.0, "sun_energy": 3.6,
+			"sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 1.4, "ambient_sky_mix": 0.4, "exposure": 1.16, "grade_contrast": 1.08,
+			"grade_saturation": 1.16, "fog_density": 0.4, "sky": {"zenith_colour": Color(0.05, 0.23, 0.7), "horizon_colour": Color(0.74, 0.82, 0.92),
+				"haze_amount": 0.35, "cloud_cover": 0.32}},
+		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
@@ -86,16 +93,26 @@ const TRACK_HOURS: Dictionary = {
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
 	"istanbul_galata": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3}},
-	# Dolapdere day: overcast workshop quarter, soft sun, grey sky (owner bar 2026-12-07; tuned on evidence/district_dolapdere/after3).
 	# Dolapdere night (2026-12-08 lead merge): the hero pass grade (ambient 0.3, exposure 0.86) + the Yildirim anti-column wet settings (mirror 0.55, vertical streak off)
-	"istanbul_dolapdere": {"night": {"ambient_energy": 0.3, "exposure": 0.86, "grade_contrast": 1.16, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_energy": 1.9, "sun_elevation_deg": 40.0, "ambient_energy": 1.35, "ambient_sky_mix": 0.55,
-		"ambient_color": Color(0.80, 0.81, 0.84), "grade_saturation": 0.88,
-		"sky": {"zenith_colour": Color(0.42, 0.46, 0.52), "horizon_colour": Color(0.70, 0.72, 0.74), "cloud_cover": 0.85,
-			"cloud_lit": Color(0.86, 0.87, 0.89), "cloud_shade": Color(0.52, 0.55, 0.60), "sun_disk_energy": 0.0, "halo_energy": 0.1,
-			"haze_colour": Color(0.74, 0.75, 0.77), "haze_amount": 0.7}}},
+	# Feel-first (2026-12-08, owner after the iPhone test: open streets, not dark canyons): ambient 0.3 -> 0.42, exposure 0.86 -> 0.92 so the
+	# facades read as buildings, not one black mass on the phone; the wet-road values stay as they were.
+	"istanbul_dolapdere": {"night": {"ambient_energy": 0.42, "exposure": 0.92, "grade_contrast": 1.16, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5},
+		# Dolapdere day was overcast (owner bar 2026-12-07); after the iPhone test (2026-12-08) the owner wants it bright, warm and
+		# saturated: a warm afternoon sun high enough to reach the valley street, a clear blue sky with a warm horizon haze
+		"day": {"sun_energy": 3.5, "sun_elevation_deg": 44.0, "sun_color": Color(1.0, 0.88, 0.7), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
+			"ambient_color": Color(0.88, 0.84, 0.8), "exposure": 1.1, "grade_contrast": 1.08, "grade_saturation": 1.15, "fog_density": 0.4,
+			"sky": {"zenith_colour": Color(0.06, 0.24, 0.68), "horizon_colour": Color(0.8, 0.8, 0.82), "cloud_cover": 0.35,
+				"haze_colour": Color(0.92, 0.86, 0.78), "haze_amount": 0.38}},
+		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
 	# Yildirim night only (final pass, 2026-12-08): the narrow street's lit shop fronts still mirrored as vertical columns on the left half (p10 sbs_night_high):
 	# mirror 1.3 -> 0.55, vertical streak kernel 1.0 -> 0.0 (the round 12-tap disk: a soft glow, no columns), bold streak 0.6/1.4 -> 0.4/1.0
-	"istanbul_yildirim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}},
+	"istanbul_yildirim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5},
+		# Yildirim day and sunset (owner after the iPhone test, 2026-12-08: feel-first, bright, warm, saturated, open): a higher warm
+		# sun reaches into the three-lane street, warmer sky fill, a deeper blue zenith over a clear horizon, less haze, more colour
+		"day": {"sun_elevation_deg": 48.0, "sun_energy": 3.6, "sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
+			"ambient_color": Color(0.88, 0.85, 0.84), "exposure": 1.12, "grade_contrast": 1.08, "grade_saturation": 1.2, "fog_density": 0.35,
+			"sky": {"zenith_colour": Color(0.04, 0.22, 0.72), "horizon_colour": Color(0.72, 0.82, 0.94), "haze_amount": 0.32, "cloud_cover": 0.3}},
+		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0

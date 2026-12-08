@@ -18925,10 +18925,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 10928792,
-      "sha256": "a8371f05bf24515338e271aa364115f4818bd300177a4969a9c9a7c1c3237e43",
+      "bytes": 11336236,
+      "sha256": "05a46463f2b77db015563554ec9f83987873b1d72b7a61eec2648eaabbafed6a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -18947,10 +18947,10 @@
         ]
       },
       "material_count": 0,
-      "bytes": 985312,
-      "sha256": "e070bf2413d7500562ed997221d6419a871f20eee15cb736f9fa573ec1dce1cb",
+      "bytes": 980592,
+      "sha256": "6e49e157351051135eb268177a190983aa1493564265fd3045e01fee83725b67",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -18964,10 +18964,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 573215,
-      "sha256": "3f1a120cf9409f40fd20ee9be4fcc56fc6b1d572823e98cd6496d1f53395b030",
+      "bytes": 579685,
+      "sha256": "e0c36229cc9862fe009fed89a72a67d6f673310a0477986c4b2ad3af0ec61aa6",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -18984,7 +18984,7 @@
       "bytes": 4452,
       "sha256": "c07e21689ba490581dec3aaa24f23f7e7ad6ef31ebf8e708f75f123e92e71e1e",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -18998,10 +18998,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 2309,
-      "sha256": "677ea3e9570508879185249a809e8034be2d406f3c57ca2e45234e8e8190cecb",
+      "bytes": 2311,
+      "sha256": "2e129906b7573669304644bd5d98d1ba828b08676a162ea2b147410518928626",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19015,10 +19015,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 519740,
-      "sha256": "a759b9c16f59a127eb8d1608cc839f1aca7bbaa33cbe8c223a6228a4de84dddd",
+      "bytes": 519040,
+      "sha256": "d7fb5bbe251dbff9e469b4d65d00001a69f3db3d0e6eaaa6d20c0b7860d0e88d",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py; Yildirim detail props appended by build_details_yildirim.py"
     },
     {
@@ -19035,7 +19035,7 @@
       "bytes": 31924,
       "sha256": "62579a0aa53ef5e9684e819ec9c8c8e5108c6519ecc6ed65cbc0a0b19ddfeaab",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19052,7 +19052,7 @@
       "bytes": 125936,
       "sha256": "58d745758278267405b397c2ba6e55724b68aeca592a11c140567a80d917488f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19069,7 +19069,7 @@
       "bytes": 17560,
       "sha256": "48e2cda4d5a849e6393906faa272d9e30a5ad257d066d746ab704108134895d8",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19086,7 +19086,7 @@
       "bytes": 75476,
       "sha256": "fc2945cc43de342afd2889c23d6878032b24aefcecfa6b35d95ed69b1efaca1c",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19103,7 +19103,7 @@
       "bytes": 10664,
       "sha256": "193af81e3ebed380269ee32d3e9a2c3d2246c9f15ae1abe7952879a85e9ac199",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19120,7 +19120,7 @@
       "bytes": 106556,
       "sha256": "1a715d47aaf4ae8af23b23990129ea144a200de296d66950e27e78097e710b9e",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19137,7 +19137,7 @@
       "bytes": 15332,
       "sha256": "81e83a99e01a3b8742551565b1ad5e4662a213a8d2b0af5129ba4f654ab1613d",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19154,7 +19154,7 @@
       "bytes": 72696,
       "sha256": "4006121cc753c1ac3b32f4756f86fc587e5e00d0268c54456a14554f85862f54",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19171,7 +19171,7 @@
       "bytes": 10228,
       "sha256": "e8465958e3a5f93b0c4c931d97e999b50131d1cb41c3e219779a58f83e6c9534",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19188,7 +19188,7 @@
       "bytes": 95292,
       "sha256": "3365f8cb4e39b303104d1f145a5540bfb93a46a4a8658a6f919be73defe82438",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19205,7 +19205,7 @@
       "bytes": 12332,
       "sha256": "ee9cd53962c2a750858045eaacdfe6d3963e8790d641db9a3b8f651db1d659ab",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19222,7 +19222,7 @@
       "bytes": 109984,
       "sha256": "e314f89b4fb04be484a1a7b9b7b6c6fd9167ec41e75e08455817ebe1677c2d2f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19239,7 +19239,7 @@
       "bytes": 15200,
       "sha256": "812d59d9c3aebe19af6dba29e6b21b12b7556c5dd2c8fa8251a6f5b0e6790194",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19256,7 +19256,7 @@
       "bytes": 90788,
       "sha256": "d5ec7d576df6ce01d1215ca5808f1fa2af26e099deea52d2ee35901b346d7d7c",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19273,7 +19273,7 @@
       "bytes": 11656,
       "sha256": "c7da6fbea99b0554a0809607605b4c65aa748fea327b7782c70bb386356b6e89",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19290,7 +19290,7 @@
       "bytes": 90876,
       "sha256": "43c9317b67f29b3aa3182d7c0b8103f0c85635d52466bde7ca6e4ebab93f468f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19307,7 +19307,7 @@
       "bytes": 11388,
       "sha256": "358ca07b24d3ef8615c9c21e80b0038d488d4c0ae28e7fc7eb1b5d6db83c5e9a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19324,7 +19324,7 @@
       "bytes": 91376,
       "sha256": "6739254f186d915a267244e88a50a58f7d7457ff92343f2ee87af0918176b3af",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19341,7 +19341,7 @@
       "bytes": 11516,
       "sha256": "ddaa5d0aa6c7c77163d78ab78ebb3d637521d2f2567205c5a8900432696dccb9",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19358,7 +19358,7 @@
       "bytes": 71100,
       "sha256": "c36a002f2c32efec5ba85101cb72edfb0af274b21c2caf3138c21e2756a5e3a6",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19375,7 +19375,7 @@
       "bytes": 8548,
       "sha256": "5495c68ad6b51f684e93cbd355f644cb0b7d6f4b5b6c4a6c8aeec06b3d2ca154",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19392,7 +19392,7 @@
       "bytes": 101736,
       "sha256": "be62873cf9faab7de17ffb78caf92eb4ff4be4b5c01960985f97d4f180f6fe60",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19409,7 +19409,7 @@
       "bytes": 14220,
       "sha256": "a474f104ad03ae5b74f08b6d6b1bed6d1104e3d8f47e9c19b1a810224d30c3c7",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19426,7 +19426,7 @@
       "bytes": 112260,
       "sha256": "55c0bdb08f031dd0a10d31d3954556a6bba30a557e8028885d094631dd2a9e79",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19443,7 +19443,7 @@
       "bytes": 13848,
       "sha256": "cf37be400d59ac25122130c07f60857c76e646f04c42e5f5a8c5907152c71e6b",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19457,10 +19457,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 19626188,
-      "sha256": "403f642a920ec32bc09e2b078e52dbba8c8c678306ffbab2705b47d17377bdc7",
+      "bytes": 17919396,
+      "sha256": "d632b22ee2faef1109610cffca2dc622864d9e44455f1ed13e2deae5ef30277e",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19479,10 +19479,10 @@
         ]
       },
       "material_count": 0,
-      "bytes": 852337,
-      "sha256": "f1a89045162664cd5d2b29410104f1812df9dfd46b2ef72c5c4b9ba23e5a52e1",
+      "bytes": 951059,
+      "sha256": "256842142d8d92986ef6d93af6ee6c0db0b5f0b94e2c821b243a21dd64c8e2e0",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19496,10 +19496,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 837825,
-      "sha256": "3f119f8d5bc9bb89310ff0a91169bdc3e5470279de900b738830f6b8325786f7",
+      "bytes": 912680,
+      "sha256": "fa5ff596795f67ec3ef5d4d697574508b94ceca47642b5b41653aced159729f5",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19516,7 +19516,7 @@
       "bytes": 4305,
       "sha256": "4434905180fd77626e18bc842a796874356d144453d57b1d9bad4806863c85b7",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19530,10 +19530,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 2589,
-      "sha256": "81c7ed403fe8b225e67d8d0dfcd68d386af894075fafa574d470c580d74d46f6",
+      "bytes": 2768,
+      "sha256": "ea06d6a2ffd7e596e550ac9ee9587af0524ce8309c89ebcdcd8c3481bfca9955",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19547,11 +19547,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 755995,
-      "sha256": "91de890f324f3e68ac85c3fbd7087d2b1ceb9f6a29119779dded03069765c11d",
+      "bytes": 822081,
+      "sha256": "ea9353e289a30371ece687c25786358ba7b6da759f8d53c1695c6e117d8702d8",
       "test_result": "pass",
-      "added": "2026-12-07",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py; Dolapdere identity pass (place_identity.py): bld_dd_f4/f5/g3 swapped in, retaining walls placed; houses pass (place_houses.py): first-row bld_apt_* replaced by bld_ddh_* row houses; hero pass (place_workshops.py): three lit open workshops at s 1630-1880, start-stretch houses; bay-light pass (place_bay_lights.py): brighter fluorescent fills, back-wall washes"
+      "added": "2026-12-08",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
       "id": "world_world_istanbul_taksim_istanbul_taksim_road",
@@ -19671,10 +19671,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 13341000,
-      "sha256": "44d73202a4e790681a22bdf681924aa62253dd9fd6fc7b1fead6a4555c7d2fd2",
+      "bytes": 8664116,
+      "sha256": "779d1a707f39d3c955d12f371417e6bab0a74354a16899bbc0b393d36c057367",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19693,10 +19693,10 @@
         ]
       },
       "material_count": 0,
-      "bytes": 932301,
-      "sha256": "3bdc608b91d060a62c93fa42dd6b30367b1c9c31c4465c7e806d3f6dfeb662a1",
+      "bytes": 985869,
+      "sha256": "14655527327f7b7986cd35d0af8f7a3297010d1fcde4531502dfb774e2627e99",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19710,10 +19710,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 404463,
-      "sha256": "7dd0ebb68e88dac01927287323cd862904fd874d025b18e8bc6e3b196e5c1a75",
+      "bytes": 438776,
+      "sha256": "b8db6ca3d35d02c26423bdc678aa2f3890902fd4492f4965043418dff41716c4",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19730,7 +19730,7 @@
       "bytes": 4305,
       "sha256": "4434905180fd77626e18bc842a796874356d144453d57b1d9bad4806863c85b7",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19744,10 +19744,10 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 2026,
-      "sha256": "bf5fa2ad24dff95ea3db44308e61d3f1866433494bd5dda8c7ca72a55592cf3e",
+      "bytes": 2152,
+      "sha256": "9930b5c8d93fdba39515d7bb2bb93d82394a492dab9beb429cae6fcf8a068b90",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -19761,11 +19761,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 331018,
-      "sha256": "1d662ba30d1c2f5fd3e7c9b0475ac123f7be1147170e44b965fb662f2eb29ccc",
+      "bytes": 383104,
+      "sha256": "304988e481824d3faa9592212067ed3f84be6cde4483c7cf639480c923095602",
       "test_result": "pass",
-      "added": "2026-12-07",
-      "notes": "world kit and tracks, shipped by tools/ship_world.py (bld_ns_l1 landmark replaces the bld_ns_b1 at s 435 on the right, with its three attached props removed)"
+      "added": "2026-12-08",
+      "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
       "id": "yildirim_details_dolmus",
@@ -19781,7 +19781,7 @@
       "bytes": 115984,
       "sha256": "e74ae17769667b510fec2f5cf48869d41b59a3339860ef3112ba86bbf8f73261",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19798,7 +19798,7 @@
       "bytes": 24596,
       "sha256": "cd153f7af5d25aba9f80caa328655db3b388e21f892daafc1ac20def12d8d625",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19815,7 +19815,7 @@
       "bytes": 74268,
       "sha256": "c04598f8c7b4c920602b41f0e7bf134d14c32f660720f1e3c1c063ae0d60d466",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19832,7 +19832,7 @@
       "bytes": 20268,
       "sha256": "1bbd251e37eee9e54df7c1869a7700794c14ca24da6bd4daea49244230aefb14",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19849,7 +19849,7 @@
       "bytes": 114688,
       "sha256": "a684428e7a67a7f797fe87e2d8162b7da7ba413cbdccefe2fccf1396a43aaf84",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19866,7 +19866,7 @@
       "bytes": 34916,
       "sha256": "ac9749a635dc7ace2350c87d7b75b06ae87e7f67c1445ecb4d82af00882d35ed",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19883,7 +19883,7 @@
       "bytes": 192596,
       "sha256": "2d88286cbe82e6c022c3d2b18a2fb0bc08747c19b0186bc254c3493b0957861a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19900,7 +19900,7 @@
       "bytes": 45568,
       "sha256": "ab3acada51571f11a22fc64b6170a746d38450fe708430c8c8ef9082c8480adf",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19917,7 +19917,7 @@
       "bytes": 120896,
       "sha256": "0f400b5930332284d292d3d8aae591fed77e071afc6dd87d6048dbc97f083628",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19934,7 +19934,7 @@
       "bytes": 29792,
       "sha256": "7cd58702acb34e75cd91e39af1dd026b43b9dac3e98a3b8bd9862529afa3a27d",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19951,7 +19951,7 @@
       "bytes": 120904,
       "sha256": "3f29ea1b4e0ea2bd46ec82333a3ea820b80dcabe4b6893cbe3e62f388e97c3fa",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19968,7 +19968,7 @@
       "bytes": 29800,
       "sha256": "c02382c9fbca73801da292ac582c592795e334c15f7ce3c51e0006b64b08ec97",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -19985,7 +19985,7 @@
       "bytes": 120904,
       "sha256": "1e08b6f80cf79b31e7e62be0fd11fb20bcad9462ae4070315a6a5f1c19d81f47",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -20002,7 +20002,7 @@
       "bytes": 29800,
       "sha256": "3830cd5b6021395e9916f5f72effcb6ae775bccff6f1c7a35db69d0b817784c6",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -20019,7 +20019,7 @@
       "bytes": 99820,
       "sha256": "de601febc41e8f4d34bd23a7b04a74ba5426af760259be82edb548ecc5854918",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -20036,7 +20036,7 @@
       "bytes": 19776,
       "sha256": "eb1cbb3b7c9677ada1fb42802b56c2bc48fc456903dfaaaa950156335599cbf6",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -20053,7 +20053,7 @@
       "bytes": 98964,
       "sha256": "f21f5a71bc2d11b34d40b32faa9ec53cc50dfe5c0c2492713d07511b379b91ce",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -20070,7 +20070,7 @@
       "bytes": 19804,
       "sha256": "b522af6cd2e874b52318d50b2b7de7aac2ff25278c662b99ee82c7d091ccff2a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
@@ -20087,8 +20087,8 @@
       "bytes": 13559,
       "sha256": "7a5be3671ab0985db83d921cdfefcf585e23608324ea38e0c0c9313fbc94c4a0",
       "test_result": "pass",
-      "added": "2026-12-07",
-      "notes": "Yildirim details materials plus the bld_yd block materials"
+      "added": "2026-12-08",
+      "notes": "original procedural (Blender), Yildirim neighbourhood details (assets_src/world/tracks/istanbul_yildirim/build_details_props.py)"
     },
     {
       "id": "world_world_barcelona_eixample_barcelona_eixample_road",
@@ -22135,7 +22135,7 @@
       "bytes": 42756,
       "sha256": "32db536f343848dc0477dcdff039ca506960f4666520097ec3a140a7bf33f36d",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22152,7 +22152,7 @@
       "bytes": 19960,
       "sha256": "a02bb83c0807d7b955223db778e17a15a82f5cb3bb2c20ed34298cc91b09e729",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22169,7 +22169,7 @@
       "bytes": 55160,
       "sha256": "97a8404f5a1886dffda0a9374aa35a1e5e2abd2c400621317963a5ba084a5b52",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22186,7 +22186,7 @@
       "bytes": 26444,
       "sha256": "496e6cb2b0adb712288d4c92057cba58b9120508241daaabcd736c642683ce48",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22203,7 +22203,7 @@
       "bytes": 109768,
       "sha256": "0d319f0b40b6a4a7df95979c3950e67d1c00ea481fbde22222483775035bf453",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22220,7 +22220,7 @@
       "bytes": 67668,
       "sha256": "50c9dd2de106c0a00bd257b3526573692ec894a185a1bc54131f6b5505a710c2",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22237,7 +22237,7 @@
       "bytes": 81856,
       "sha256": "c46ceebb0b2c912adc22d2929f8ed5c160ecb284ac59d904bbaa86b40730d652",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22254,7 +22254,7 @@
       "bytes": 44360,
       "sha256": "e02d9d52d72f6e90255aced71691cb9c3486a9a28138b57ff130a181ec4c0196",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22271,7 +22271,7 @@
       "bytes": 31568,
       "sha256": "9c1c24c8c4cfe046c6a6042a5b9876c356b5f7877c47d2a8aa6682c1bfd9fb37",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22288,7 +22288,7 @@
       "bytes": 60304,
       "sha256": "8b2892692baa36d02ed42233efe71018f724e21bfe5ac09540343548e1a056b1",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22305,7 +22305,7 @@
       "bytes": 18536,
       "sha256": "809d05d96ea67a0a45085f18adc6126888323cbc0f89cef10e0c4eb1ebeb2feb",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22322,7 +22322,7 @@
       "bytes": 83420,
       "sha256": "99024ef83350b9ebed57b7ac45efce0c5b76f7aaf443756b82fde2756cbfff96",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22339,7 +22339,7 @@
       "bytes": 28228,
       "sha256": "bf6e1d6777ad019f876f11e414f11e023fee60dfe09d4de276ddb50eb53be0d4",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22356,7 +22356,7 @@
       "bytes": 34912,
       "sha256": "21ce90eff13dff485883e970968b33d8a711ce8c12b15b3563be9e25cbef520f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22373,7 +22373,7 @@
       "bytes": 15348,
       "sha256": "50b6bb904f32f3c16eca2315636eb79b7529329aebe86cc2d1f7683e42d8882a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22390,7 +22390,7 @@
       "bytes": 54944,
       "sha256": "d4310f9428659c2433efe32307282c7b76c3e6e332971840f4d30efd431e2a53",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22407,7 +22407,7 @@
       "bytes": 23936,
       "sha256": "aa8e6838ae133ce81857759d3f904b607fc9f36f0587761a96cbf8dfc222b9cf",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22424,7 +22424,7 @@
       "bytes": 85076,
       "sha256": "991367ec125d8a4f3c3b2f38f880ea87a00e64edbc5227168c6b25b72b1b3c29",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22441,7 +22441,7 @@
       "bytes": 37464,
       "sha256": "0bc51ea466213fbd7cdebcd66b0048a5a16c01f959fea9628a33ee21dbb45312",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22458,7 +22458,7 @@
       "bytes": 148644,
       "sha256": "2bb342efbd3565e823c1782727dfbec3685909a20301d17091d9fe061c7eb89a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22475,7 +22475,7 @@
       "bytes": 20288,
       "sha256": "959c0fbf75cd7cc29f40f358ae1fd3346f5ecaeb9d6f355441b63df8b9a1865d",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22492,7 +22492,7 @@
       "bytes": 112204,
       "sha256": "7a0a7ae890e8f1ec0161cee74e9009c7d25ee668eed5c99680833f5ea5121400",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22509,7 +22509,7 @@
       "bytes": 13712,
       "sha256": "e333da14d989169caccfde60a1e6eaff226dde9044df4a6d725ade57a0efc3e0",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22526,7 +22526,7 @@
       "bytes": 131960,
       "sha256": "1d96c21b47ac4b36f7e8acf3ad1656a65eea3fe3cddcad749c8d989da337f6c6",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22543,7 +22543,7 @@
       "bytes": 16708,
       "sha256": "8c5ff97771089af7bdc63f6fc66783e99d5a6bd9dd8c125c5d8c69fc96110df5",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22560,7 +22560,7 @@
       "bytes": 113648,
       "sha256": "002c09c1286af65d12b40f595ad5781ebb1429adb827f8d2fa70e7102c16c3cf",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22577,7 +22577,7 @@
       "bytes": 15072,
       "sha256": "1c5baca6f0470788b852d263b7fccaba84cadf45578b2a435979cc58f8c6bf7b",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22594,7 +22594,7 @@
       "bytes": 168472,
       "sha256": "1a75e23728e8dc3c46fb5aba7b781f5b70ec144844cd77c48d675be19bcb718f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22611,7 +22611,7 @@
       "bytes": 23792,
       "sha256": "6a4890f5d9057ad32b88e31ee59f167cd5d1ea49ee45409f3f3c360c4de93d56",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22628,7 +22628,7 @@
       "bytes": 181252,
       "sha256": "17ab418e13ca872d2cf6bf4b6834e5411d0eca96bc98f8b2ba2ec79ae523f240",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22645,7 +22645,7 @@
       "bytes": 24248,
       "sha256": "6ae09859704cadad92235dddcbae62b2b8e864328ccd33d5d357aa2cd636698b",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22662,7 +22662,7 @@
       "bytes": 154336,
       "sha256": "1e43ac94f8bdf794cc6bc86cbd5d30ed9f096b96408c9dc8ea4696cc5b3dac12",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22679,7 +22679,7 @@
       "bytes": 19636,
       "sha256": "d6c5547bc97f30cc95671a3e8e27e8a2c6a04642fd06e31227ea3c0241735be0",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22696,7 +22696,7 @@
       "bytes": 151704,
       "sha256": "f0c6d45475f030cdf2d53d4ccb7bd434043fe25996884186def9ab9b0bd84a91",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22713,7 +22713,7 @@
       "bytes": 18596,
       "sha256": "bbb3c1ab15b24e63e9c66f7b7d441fb574b581a6453cc1335edb2724cea60cac",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22730,7 +22730,7 @@
       "bytes": 157796,
       "sha256": "1af400f8313f14c21ad8ebe466528bbf639992c5418a8a428dcc972a030b52ef",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22747,7 +22747,7 @@
       "bytes": 18708,
       "sha256": "37c22c62bd7c1be9641050cbce21b2e5364150b525d0a27e1f1acb65f608c357",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22764,7 +22764,7 @@
       "bytes": 167200,
       "sha256": "dd7869c1c7ec989d51dbed612f4926035a3ab09b26cfb6b992b75a85a6ef37f8",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22781,7 +22781,7 @@
       "bytes": 21496,
       "sha256": "e2d7b3ad0fc31700461aeb0f1d987ad8e717c0fd59014bef6dfcd845460fef9c",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22798,7 +22798,7 @@
       "bytes": 151532,
       "sha256": "fd13d2a6add4011f9a2bce91eac6a8b59aa08d9d7dfca00ed34e59814302985e",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22815,7 +22815,7 @@
       "bytes": 21404,
       "sha256": "0fffb4cdbe194b21cd48ac86ecd1bba3e34c25cd9184371f354e8e00b19d99b4",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22832,7 +22832,7 @@
       "bytes": 171272,
       "sha256": "2bcf01850e93a4358eab87379a81a366bc8f94ea536e01bd55171af7e27a52ed",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22849,7 +22849,7 @@
       "bytes": 22996,
       "sha256": "ab467c240456332eded45d376743c79d1404b2d04405d2a2f59415e3e39438f0",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -22866,7 +22866,7 @@
       "bytes": 16682,
       "sha256": "90d4e2d4cbe99e07492f1ed413b204cad08af544ed9aa054a2ea67f13aabde5f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24013,7 +24013,7 @@
       "bytes": 8591,
       "sha256": "b65d45cdf5cf70d2f7477d33d9b3bd1139c91dcba3bca8c9a4c5e506bc0aa746",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24030,7 +24030,7 @@
       "bytes": 89684,
       "sha256": "6991c9228bdf96aa204132d5ca0b436a5fa8ec9c7b5b84ef4491a49ae365c598",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24047,7 +24047,7 @@
       "bytes": 11060,
       "sha256": "64e2b95e605af0f5bb912f621f82b656c00e4a8c8cf09ab927cf1bc0c1da6cfd",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24064,7 +24064,7 @@
       "bytes": 104620,
       "sha256": "75525f0ea8e90e3bc49a0a63ab4db1978fe2615270aa0be775bf0ee608586a51",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24081,7 +24081,7 @@
       "bytes": 13624,
       "sha256": "10b7151d6346133421bea69b2dbba0e1d5c0293ce86f1356e5f90370aedf1d45",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24098,7 +24098,7 @@
       "bytes": 104316,
       "sha256": "dff678750752f2f6d683915353b7391a1663029b1434f86a303c9a727fb3d8a8",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24115,7 +24115,7 @@
       "bytes": 14396,
       "sha256": "72b434f0bb6d6ae4031b7147df2160b0f58f9122fdef1213ab3fdf01182f6bf3",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24132,7 +24132,7 @@
       "bytes": 110188,
       "sha256": "d671cb91307a359ac286a6bf631024328ebfaf36ee35ec1f042f5fafcd632221",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24149,7 +24149,7 @@
       "bytes": 13996,
       "sha256": "5243fdffbe0e8d34a6d427a058b1f7c396cc4c75b213b0140aa0f5aee9e7df2b",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24166,7 +24166,7 @@
       "bytes": 90636,
       "sha256": "4adcf112d55fb3cafb259021460fbd14f300e36a16fcb6a2f49acf93d443a33d",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24183,7 +24183,7 @@
       "bytes": 12212,
       "sha256": "b07b7c29d2bdad083186da519d837d1f619c61a9318efb0664c75e52129aaa4a",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24200,7 +24200,7 @@
       "bytes": 102884,
       "sha256": "31414068f3ff39becc14b1fb55e2b21afa809febc8630c15b8e24c884d3f6ca4",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24217,7 +24217,7 @@
       "bytes": 13724,
       "sha256": "a88f37a53c02d46be7fd2b4860fb30eda5feda8019149a6b89bc045422785e8f",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24234,7 +24234,7 @@
       "bytes": 87376,
       "sha256": "cdd096817d60beefb1211b953c5801dc639a29b5dc4523d5252e583824858fe0",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24251,7 +24251,7 @@
       "bytes": 10312,
       "sha256": "4d055153c8b32c324bc77fe443fd659cf01ee67c6ba2c2d70007494820b90b61",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24268,7 +24268,7 @@
       "bytes": 104856,
       "sha256": "734b588d2918fab5ff7690116c3394bd648cd55a5a6a9217b9c6b8acdb730c3e",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24285,7 +24285,7 @@
       "bytes": 13076,
       "sha256": "bc3970ae0ce4c796beda3a87b08170e01b381b19f4e25fc6bcb328a7fed06a13",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24302,7 +24302,7 @@
       "bytes": 146056,
       "sha256": "c0896a8c82483e319e7b0617e039356a940c9f2054bbac4392431d20f3a43613",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24319,7 +24319,7 @@
       "bytes": 19260,
       "sha256": "76b2da06aa921f826280f47b8fff4fba6b569ebc6def34d4dd23ee8700e480a4",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24336,7 +24336,7 @@
       "bytes": 141252,
       "sha256": "e6c937d844fe82b7bc1a025d07390a2dcc0dd3fc343cc4fe98a5fed1885d7fa6",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -24353,7 +24353,7 @@
       "bytes": 19368,
       "sha256": "dba16a7dd67a81df95d0db16f43e89ecfa3e04040dace98979b65e6d2f1e6b03",
       "test_result": "pass",
-      "added": "2026-12-01",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25663,7 +25663,7 @@
       "bytes": 56492,
       "sha256": "e6c573fd4918c715732ee4fe0ed554a20cdd2fa90e153377f1c1a2d0971daacd",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25680,7 +25680,7 @@
       "bytes": 8348,
       "sha256": "d1530c38d42937cc45edbd51bd554590f3e5f7d7fb555bb2237c52a28bc5bacd",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25697,7 +25697,7 @@
       "bytes": 82956,
       "sha256": "cb5b2fd33a195c7d9a7bd49dd294e67c488f42f49729e24084703c5a749fddac",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25714,7 +25714,7 @@
       "bytes": 11776,
       "sha256": "dab609d831a1bb4733c6ac162c12a531214413e401a1cb5dc1e373552e8092dd",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25731,7 +25731,7 @@
       "bytes": 49100,
       "sha256": "d7dd8080167605bb304e72c36e71f165525ce8fb1b116c00a472694502d9a87f",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25748,7 +25748,7 @@
       "bytes": 7052,
       "sha256": "b79ec26970268ac4d3ecc9df9bb342f69b942841dd47b76a4c20a52dd7a71028",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25765,7 +25765,7 @@
       "bytes": 116652,
       "sha256": "f91b0098638a6a04bd83caab39d21335b3b113be4f2c04885cf8680c5a5e5ac1",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25782,7 +25782,7 @@
       "bytes": 15244,
       "sha256": "42e29947b1434b0eb3a7a8cea44d607eff27fd6851c8bdb54979b957b419f1f1",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25799,7 +25799,7 @@
       "bytes": 85380,
       "sha256": "cc112906d01c1ddf0ac9cd2bf85d54bd469fb945390a88ea359a699ca15a3488",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25816,7 +25816,7 @@
       "bytes": 10652,
       "sha256": "72061a2eea19c62b538ff51e0edfa04d367cd0cae40b03a46e2af9f9df912233",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25833,7 +25833,7 @@
       "bytes": 74292,
       "sha256": "9bcbcb2413be66028a6976b3250aaa3e2fe644aa4e731364475524aab60127e5",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25850,7 +25850,7 @@
       "bytes": 10232,
       "sha256": "90cd0723ac55930eb1a6ca39af55bc6ea3dde5a96d101efc4f4e43a39c987262",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25867,7 +25867,7 @@
       "bytes": 80388,
       "sha256": "a9482c59ba0c6b277355269c39d49de3eb3b82f7b76162e78d7abfe42e9c47be",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25884,7 +25884,7 @@
       "bytes": 11176,
       "sha256": "3a89d78fa8d0db0bbbfecd9f2b933917ff16f2f80229e899fd06a3a1ffb1b110",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25901,7 +25901,7 @@
       "bytes": 62696,
       "sha256": "56c81b562bdc7d039db39200b1a8dbc481f38e7d701015587f5dfaa3d8047b19",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25918,7 +25918,7 @@
       "bytes": 8736,
       "sha256": "5b93eec53c4559e2b5203f6786540fd473f6142bf180369eae0a19d5be4e186c",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25935,7 +25935,7 @@
       "bytes": 63972,
       "sha256": "954ac83e1a072d772b4b6ca6324d895920f9df47192d83b85b881de29ef10ff2",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25952,7 +25952,7 @@
       "bytes": 8964,
       "sha256": "cfd4b6d0c4dc97b7349435c358ca11052a7a14f706c0a2b85a5280c94946a0e3",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25969,7 +25969,7 @@
       "bytes": 81404,
       "sha256": "51473ad6fcbd4badf139692a83498e84e818fb9fab186e62dcaeaa516bf651da",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -25986,7 +25986,7 @@
       "bytes": 10536,
       "sha256": "e0438690e36df8dea1bd4c6024a03cc2518863955869126b07d4fa7326489143",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26003,7 +26003,7 @@
       "bytes": 78388,
       "sha256": "c691891c4552fb18530edb0a0575d7498874fc1dbd6e02c7191b5667042340a2",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26020,7 +26020,7 @@
       "bytes": 10596,
       "sha256": "771244f35972dec1ead61a3685eb1c7add2e7259a3e5285eb76cc99b831a878c",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26037,7 +26037,7 @@
       "bytes": 115664,
       "sha256": "587202d6c340294ddd6ef7dc8fa1aed9f98bf7e43c32cb5d6b7d81e8581cc929",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26054,7 +26054,7 @@
       "bytes": 14324,
       "sha256": "f0a6d4eb52eeb02f1104b5bb55a1ed4b4a8b786eb653616f8bb0720437486d0b",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26071,7 +26071,7 @@
       "bytes": 68352,
       "sha256": "ff32f891e872f34be1177f6d7f38c3a99e6ac6528f03457c3f20dcf9ba5e8664",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26088,7 +26088,7 @@
       "bytes": 8652,
       "sha256": "4eee380426057891d17cb444e74862592ff1d729b60d65ed250deb02958009aa",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26105,7 +26105,7 @@
       "bytes": 89004,
       "sha256": "3655a9910118d3f4c8d0e7da952d0562ddc3734013d9aba0d2eb3bcd32b73c6d",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26122,7 +26122,7 @@
       "bytes": 10644,
       "sha256": "0e87a81ae545e616b8c6a81d8de1f9ad313830e642ef66fe770bbdfadd6f150b",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26139,7 +26139,7 @@
       "bytes": 110856,
       "sha256": "9655472505070e1c2124121c39cc9952ff542555364d2160cb3c95a88fa7e090",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26156,7 +26156,7 @@
       "bytes": 13552,
       "sha256": "046858f244d5a151852f0ee343a2499598861089e4a8b81a8a709c7c733510bf",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26173,7 +26173,7 @@
       "bytes": 96316,
       "sha256": "c68ab2ab0ae465b4353130ebb0d2cd353c997d7b494134acc5199728120f5b87",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26190,7 +26190,7 @@
       "bytes": 11960,
       "sha256": "d87321b7e3bfe0a74064d51fb07299e81f2465abbd6e317ab8a3a280fda8a556",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26207,7 +26207,7 @@
       "bytes": 75848,
       "sha256": "6952b5ef077f0baca3b517cb0cc97d26be78f90cc4564d08212e0fae26a788e6",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26224,7 +26224,7 @@
       "bytes": 7904,
       "sha256": "17f93afaafa95c346bba9e289830d3b04a08d8ff47f920e09cbce549fe718552",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26241,7 +26241,7 @@
       "bytes": 62492,
       "sha256": "ae86d4cc6fb485e698c79a7e75c786573cf5f10e69622e93465f8ee4d9035ad1",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26258,7 +26258,7 @@
       "bytes": 7888,
       "sha256": "083904ef7897855b186e56e0032f27c525e8583186860e40ae68aaafe184c47e",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26275,7 +26275,7 @@
       "bytes": 98604,
       "sha256": "8fc0497163d7279d90dacd7aabf2a8592e08d3e0a985bc2a9b3b71efde4b96e1",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26292,7 +26292,7 @@
       "bytes": 12524,
       "sha256": "a8938f4aa4c3ca582aa656b2a241fbd4c47036d3a6190a83cc7c5c6a03d5260f",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26309,7 +26309,7 @@
       "bytes": 122808,
       "sha256": "d4c3fc52547ad7ef6bac1c5c7a15a818406ac7909559451192c2e0596f0f3855",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26326,7 +26326,7 @@
       "bytes": 15852,
       "sha256": "085fac8a11c71000c63778b98a45c91f36cf6af3d6e8bfdc636fe34335b6705d",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26343,7 +26343,7 @@
       "bytes": 89476,
       "sha256": "7b37705a245054e6995bec3d12ff531465df28732a2bdb097bf137206c0f9581",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26360,7 +26360,7 @@
       "bytes": 11584,
       "sha256": "3f7eca64bd856ae84262aaae27f8617d340a7d1d9c6a855dce7be4ca0235774b",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26377,7 +26377,7 @@
       "bytes": 63360,
       "sha256": "b8d3c1d84d52633840789967379034ecc79a12022e631ceb693b90916bfa4054",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26394,7 +26394,7 @@
       "bytes": 8716,
       "sha256": "c5fc3da89677fdd8ce7ba1b28ff77c919303c4611734e25fa736d0052b460d5c",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26411,7 +26411,7 @@
       "bytes": 70460,
       "sha256": "5f3638f50cb9224c3b4d9318f77a9eeceab5c0970f3fb6689b0374543155d7ae",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26428,7 +26428,7 @@
       "bytes": 8700,
       "sha256": "ddfc0717aa6d6810c0b25ac799af6bbf1ec5344c2f99159d150426dc3f586622",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26445,7 +26445,7 @@
       "bytes": 38992,
       "sha256": "7cbb4071d7cff5255bd356d4dc0bc4234b66aa80db318445c56fdef10a11bddf",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26462,7 +26462,7 @@
       "bytes": 5620,
       "sha256": "6240ff8571f52fcda5882d270902eb6f77b4bd48a8e9d368563ed7c9ef7b57be",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
     },
     {
@@ -26537,10 +26537,10 @@
         ]
       },
       "material_count": 0,
-      "bytes": 57595,
-      "sha256": "67132db605815687d407767d177adb1cc11b3b48a761eed0cf30c71863a94b52",
+      "bytes": 57799,
+      "sha256": "8ed0939e2045d30097c2dda39fddaed4879c3beb42c882f72321b003187a1605",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
     },
     {
@@ -26554,8 +26554,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 476,
-      "sha256": "8b9beea322c1cc8f3f1a2e031a17763717ab0aae4600a89385f52360934fbb7e",
+      "bytes": 475,
+      "sha256": "19bd978758a3c149f0fd8616f62ca1311f61a1b185b4ef47653714d272ba9c32",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26576,10 +26576,10 @@
         ]
       },
       "material_count": 0,
-      "bytes": 86556,
-      "sha256": "fa688f8d98228983a515f01722497ecf828780f48d8a7fe11798cdebab79693c",
+      "bytes": 89797,
+      "sha256": "3c769b9b35b66dfd3c22dd43a0e550ca0054147adcbcbc961dcb7e3920aa6fd2",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
     },
     {
@@ -26594,7 +26594,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 489,
-      "sha256": "2c56d738af5e93ce5d9a4512bef3317577564f62f723a7b00f8fd5f8a121329a",
+      "sha256": "8f33f2cc32c51597f63c433cc4ab8025c9f03a282e2bab85ce7aeac6f27011b1",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26849,10 +26849,10 @@
         ]
       },
       "material_count": 0,
-      "bytes": 80296,
-      "sha256": "2cfa87c8358ff041ff83739b02aa8171ad1f2d3627dc24a0053872a708a56c8c",
+      "bytes": 80001,
+      "sha256": "5ef3d7d8b6e0b22aabdced15eeda7bfcb2585513145dfb266c1f0c2849d7d096",
       "test_result": "pass",
-      "added": "2026-12-02",
+      "added": "2026-12-08",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
     },
     {
@@ -26866,8 +26866,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 449,
-      "sha256": "f1c909805714222e008ba88e1972ac69425dec6ff786063ccb2612e5e2fe3931",
+      "bytes": 473,
+      "sha256": "09d1075bb906b434768b662b09b908c6836a29c2e0532d1152ae5dc226594962",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
