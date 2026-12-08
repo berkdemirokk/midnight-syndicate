@@ -32,7 +32,7 @@ MATS = ["M_Iron_Black", "M_Lamp_Warm", "M_Neon_Letters_Gold", "M_Brass"]
 TRAM_MATS = [("M_Metal_Red" if m == "M_Cart_Teal" else m) for m in sq.MATS]
 IRON, WARM, GOLD, BRASS = range(len(MATS))
 COLOURS = [(0.11, 0.12, 0.13), (1.0, 0.76, 0.48), (1.0, 0.75, 0.33), (0.72, 0.54, 0.23)]
-HALF = 9.0        # hook x (facades at 9.05 m)
+HALF = 10.05      # hook x (facades at 10.1 m since the 12.6 m road of 2026-12-08; was 9.0 at 9.05)
 HOOK_Z = 7.7      # hook height above the road
 REPORT = os.path.join(REPO, "game", "assets", "world", "kits", "landmarks", "taksim_festoon_report.json")
 V = sq.V
