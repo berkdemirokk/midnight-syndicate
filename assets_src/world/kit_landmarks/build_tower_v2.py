@@ -301,7 +301,7 @@ def make_mat(name, col, rough=0.8, metal=0.0):
 
 
 def tint_corners(obj, mat_idx, fn):
-    """Multiply the baked AO colour of faces in mat_idx by fn(position) -> (r, g, b). Gives the stone / steel a per-vertex
+    """Multiply the baked AO colour of faces in mat_idx by fn(face centre) -> (r, g, b). Gives the stone a per-block
     variation (courses, weathering) on top of the ambient occlusion."""
     me = obj.data
     ca = me.color_attributes["Col"]
@@ -310,8 +310,8 @@ def tint_corners(obj, mat_idx, fn):
     for p in me.polygons:
         if p.material_index not in mat_idx:
             continue
+        t = fn(p.center)  # per face: every lathe face is one block of the ashlar, so neighbours differ
         for li in p.loop_indices:
-            t = fn(me.vertices[me.loops[li].vertex_index].co)
             for c in range(3):
                 buf[li * 4 + c] *= t[c]
     ca.data.foreach_set("color", buf)
@@ -512,13 +512,57 @@ def build_gallery(p):
     return zc + 1.5
 
 
+CONE = [(8.5, 0.0), (8.45, 0.4), (7.3, 1.8), (5.2, 4.6), (3.0, 7.0), (1.2, 8.4), (0.5, 8.8), (0.0, 9.0)]  # (r, dz)
+
+
+def cone_r(dz):
+    for (r0, z0), (r1, z1) in zip(CONE, CONE[1:]):
+        if z0 <= dz <= z1:
+            return r0 + (r1 - r0) * (dz - z0) / max(z1 - z0, 1e-6)
+    return 0.0
+
+
 def build_cap(p, z0):
     d = p.detail
     segs = (48, 24, 12)[d]
-    cone = [(8.5, z0), (8.45, z0 + 0.4), (7.3, z0 + 1.8), (5.2, z0 + 4.6), (3.0, z0 + 7.0), (1.2, z0 + 8.4), (0.5, z0 + 8.8),
-            (0.0, z0 + 9.0)]
+    # eave: a projecting moulded ring the lead cone sits on, dentils under it on LOD0
+    p.lathe([(8.2, z0 - 0.5), (8.75, z0 - 0.35), (8.75, z0 - 0.05), (8.95, z0 - 0.05), (8.95, z0 + 0.15), (8.5, z0 + 0.15)],
+            segs, STONE, a0=-math.pi / segs, smooth=False)
+    if d == 0:
+        for k in range(48):
+            fr = Frame.polar(0, 0, TAU * (k + 0.5) / 48, 8.2, z0 - 0.95)
+            p.lbox(fr, -0.16, 0.16, 0.0, 0.45, 0.0, 0.42, STONE, bottom=True)
+    cone = [(r, z0 + dz) for r, dz in CONE]
     fl = (24, 0.012) if d == 0 else None
     p.lathe(cone, segs, DOME, flute=fl)
+    if d < 2:
+        # standing-seam ribs down the lead cone: a top strip and two side walls, 12 (LOD1 8)
+        nr = 12 if d == 0 else 8
+        for k in range(nr):
+            a = TAU * (k + 0.5) / nr
+            for (r0, dz0), (r1, dz1) in zip(CONE[1:-2], CONE[2:-1]):
+                q, b = [], []
+                for r, dz in ((r0, dz0), (r1, dz1)):
+                    q.append([((r + 0.14) * math.cos(a + da / max(r, 0.5)), (r + 0.14) * math.sin(a + da / max(r, 0.5)), z0 + dz + 0.06)
+                              for da in (-0.09, 0.09)])
+                    b.append([((r - 0.02) * math.cos(a + da / max(r, 0.5)), (r - 0.02) * math.sin(a + da / max(r, 0.5)), z0 + dz)
+                              for da in (-0.09, 0.09)])
+                p.poly([q[0][0], q[0][1], q[1][1], q[1][0]], DOME, (math.cos(a), math.sin(a), 0.6))
+                for e, sgn in ((0, -1), (1, 1)):
+                    p.poly([b[0][e], q[0][e], q[1][e], b[1][e]], DOME, (-math.sin(a) * sgn, math.cos(a) * sgn, 0.0))
+        # four lucarnes (small gabled dormers with a lit pane) on the lower cone, between the ribs
+        for k in range(4):
+            ang = TAU * k / 4 + TAU / 8
+            dz = 1.9
+            fr = Frame.polar(0, 0, ang, cone_r(dz) - 0.2, z0 + dz)
+            p.lbox(fr, -0.75, 0.75, 0.0, 1.5, -1.6, 0.7, STONE)
+            p.lbox(fr, -0.42, 0.42, 0.22, 1.25, 0.7, 0.74, GLASS, bottom=False)
+            p.lbox(fr, -0.85, 0.85, 1.5, 1.62, -1.6, 0.85, STONE, bottom=False)
+            A = fr.at
+            for sgn in (-1, 1):
+                p.poly([A(sgn * 0.9, 1.62, 0.9), A(0.0, 2.35, 0.9), A(0.0, 2.35, -1.8), A(sgn * 0.9, 1.62, -1.8)], DOME,
+                       (fr.tx * sgn, fr.ty * sgn, 1.2))
+            p.poly([A(-0.85, 1.62, 0.86), A(0.85, 1.62, 0.86), A(0.0, 2.3, 0.86)], STONE, tuple(fr.n3))
     zt = z0 + 9.0
     p.lathe([(0.32, zt - 0.4), (0.32, zt + 0.4)], 8 if d else 12, IRON)
     p.lathe([(0.0, zt + 0.2), (0.55, zt + 0.7), (0.0, zt + 1.2)], 12 if d else 16, LAMP)
@@ -535,10 +579,24 @@ def make_part(detail):
 
 
 def stone_tint(co):
-    ang = int(math.floor((math.atan2(co.y, co.x) + math.pi) / TAU * 16))
-    c = hash01(int(math.floor(co.z / 1.5)), ang)
-    t = 0.78 + 0.22 * c
-    return (t, t * 0.97, t * 0.91)
+    """Ashlar: one tone per block (face) from three stone families (buff, grey, warm), half-course rows, weathering
+    darker toward the foot and a sooty band under the gallery corbels."""
+    ang = math.atan2(co.y, co.x) + math.pi
+    row = int(math.floor(co.z / 0.75))
+    col = int(math.floor(ang / TAU * 32 + 0.5 * (row % 2)))
+    c = hash01(row, col)
+    fam = hash01(col, row, 7)
+    t = 0.64 + 0.36 * c
+    if fam < 0.3:
+        tone = (t * 0.88, t * 0.9, t * 0.92)       # grey
+    elif fam < 0.55:
+        tone = (t * 1.05, t * 0.9, t * 0.74)       # warm
+    else:
+        tone = (t, t * 0.97, t * 0.91)             # buff
+    w = 0.82 + 0.18 * min(1.0, max(0.0, co.z / 12.0))
+    if 40.5 < co.z < 44.5:
+        w *= 0.86
+    return (tone[0] * w, tone[1] * w, tone[2] * w)
 
 
 def main():

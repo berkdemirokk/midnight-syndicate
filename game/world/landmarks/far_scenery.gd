@@ -13,6 +13,7 @@ const CENTRE: Vector3 = Vector3(650.0, 0.0, 800.0)
 const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_v2_lod1.glb"  ## v2 (2026-12-07, 8.6k tris)  ## the mosque kit's mid LOD (about 5 000 triangles): drum windows, minaret balconies and the arcaded front read at 560 m, the 600 triangle LOD2 was a pale block
 const MOSQUE_AT: Vector3 = Vector3(255.0, 0.0, 570.0)  ## batch 6: 90 m toward the bridge's near end (was x 345) so the day dome clears the yali roof in the chase view  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
 const MOSQUE_SCALE: float = 2.8  ## v2 kit: at 2.0 the hall and dome hid behind the waterfront yali in the chase view (pass 3 Bogaz day); 2.8 lifts the dome over its roof  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
+const MOSQUE_AO: float = 0.9  ## share of the kit's baked AO x stone tint in the unshaded far mosque (0 was the flat cream block)
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
 ## Mosque colours per kit surface: [day, night] (unshaded). Night is floodlit gold, windows warm. The night stone was
 ## 0.42, 0.26, 0.12: a dim brown shape beside the dark bridge; the owner's target frame has a bright golden mosque.
@@ -29,6 +30,8 @@ const DECK_Y: float = 75.0  ## deck top above the sea, m
 const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 600 m)
 const END_X: float = 500.0  ## deck end distance from the centre, m (1 km deck)
 const TOWER_H: float = 130.0  ## tower top above the deck, m
+const TOWER_KIT: String = "res://assets/world/kits/landmarks/bridge_tower_far.glb"  ## 2026-12-08: Blender H-frame (channels, collars, saddles) replaces the box legs
+const TOWER_AO: float = 1.0  ## share of the tower kit's baked AO in its vertex colour
 const TOWER_PANEL_M: float = 12.0  ## height of one tower leg panel
 const LEG_HALF_BASE: float = 3.4  ## tower leg half width at the water, m (the old straight leg was 3.0): tapers to LEG_HALF_TOP
 const LEG_HALF_TOP: float = 2.5
@@ -170,8 +173,12 @@ func _build_bridge() -> void:
 	deck_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tower_st := SurfaceTool.new()
 	tower_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var kit: Array = _tower_kit()
 	for sx: float in [-TOWER_X, TOWER_X]:
 		var tx: float = CENTRE.x + sx
+		if not kit.is_empty():
+			_add_kit_tower(tower_st, kit, Vector3(tx, 0.0, CENTRE.z))
+			continue
 		var mid: float = (DECK_Y + TOWER_H - 6.0) * 0.5
 		var half_h: float = (DECK_Y + TOWER_H + 6.0) * 0.5
 		# Legs in 8 m panels: each panel carries its floodlight level as vertex colour (brightest at the deck, where
@@ -314,6 +321,54 @@ static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: 
 				[f0 * gk, f0 * gk, f1 * gk, f1 * gk])
 
 
+## The Blender tower kit (assets_src/world/kit_landmarks/build_bridge_tower_far.py): [[verts, normals, colours,
+## indices, is_concrete] per surface], or [] when the kit is missing (the box legs above are the fallback).
+static func _tower_kit() -> Array:
+	if not ResourceLoader.exists(TOWER_KIT):
+		return []
+	var inst: Node = (load(TOWER_KIT) as PackedScene).instantiate()
+	var out: Array = []
+	for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		var xf: Transform3D = (mi as MeshInstance3D).transform
+		for i: int in mesh.get_surface_count():
+			var a: Array = mesh.surface_get_arrays(i)
+			var src: Material = mesh.surface_get_material(i)
+			out.append([a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_COLOR], a[Mesh.ARRAY_INDEX], xf,
+					src != null and src.resource_name == "M_Concrete"])
+	inst.free()
+	return out
+
+
+## One kit tower into the tower mesh at c: vertex colour = the floodlight / day level at that height x the face shade
+## of the old box legs (FACE_MUL by normal) x the kit's baked AO, so the channels and collars read as shadow lines.
+func _add_kit_tower(st: SurfaceTool, kit: Array, c: Vector3) -> void:
+	for surf: Array in kit:
+		var verts: PackedVector3Array = surf[0]
+		var norms: PackedVector3Array = surf[1]
+		var ao: Variant = surf[2]
+		var idx: Variant = surf[3]
+		var xf: Transform3D = surf[4]
+		var concrete: bool = surf[5]
+		var n: int = (idx as PackedInt32Array).size() if idx != null else verts.size()
+		for k: int in n:
+			var j: int = (idx as PackedInt32Array)[k] if idx != null else k
+			var nw: Vector3 = (xf.basis * norms[j]).normalized()
+			var wp: Vector3 = xf * verts[j] + c
+			var col: Color = Color(0.5, 0.49, 0.46) * (0.35 if _lit else 1.0) if concrete else _bridge_tower_colour(wp.y, -1)
+			var face: float = (FACE_MUL[0] * maxf(-nw.x, 0.0) + FACE_MUL[1] * maxf(nw.x, 0.0) + FACE_MUL[2] * maxf(-nw.z, 0.0)
+					+ FACE_MUL[3] * maxf(nw.z, 0.0) + 0.9 * absf(nw.y)) / maxf(absf(nw.x) + absf(nw.y) + absf(nw.z), 0.001)
+			if not concrete and absf(wp.x - c.x) > 0.5 and nw.x * (wp.x - c.x) < -0.5:
+				face *= INNER_MUL  # faces looking into the gap between the two posts: the dark slot of the old legs
+			var occ: float = 1.0
+			if ao != null:
+				var a: Color = (ao as PackedColorArray)[j]
+				occ = lerpf(1.0, (a.r + a.g + a.b) / 3.0, TOWER_AO)
+			st.set_color(Color(col.r * face * occ, col.g * face * occ, col.b * face * occ))
+			st.set_normal(nw)
+			st.add_vertex(wp)
+
+
 ## Floodlit warm white of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
 static func _tower_colour(y: float, panel: int) -> Color:
 	var level: float = lerpf(1.3, 0.35, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.25, 1.3, clampf(y / DECK_Y, 0.0, 1.0))
@@ -347,6 +402,7 @@ func _build_mosque() -> void:
 			var arrays: Array = mesh.surface_get_arrays(i)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var ao: Variant = arrays[Mesh.ARRAY_COLOR]  # the kit's baked AO x stone tint: window reveals, cornice shadows, courses
 			var idx: Variant = arrays[Mesh.ARRAY_INDEX]
 			var n: int = (idx as PackedInt32Array).size() if idx != null else verts.size()
 			for k: int in n:
@@ -359,7 +415,10 @@ func _build_mosque() -> void:
 				var h: float = clampf((wp.y - MOSQUE_AT.y) / 90.0, 0.0, 1.0)
 				var night_shade: float = lerpf(0.3, 1.15, clampf(nw.dot(front) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(1.0, 0.62, h) * lerpf(1.0, 0.7, maxf(nw.y, 0.0))
 				var shade: float = lerpf(day_shade, night_shade, _k)
-				st.set_color(Color(col.r * shade, col.g * shade, col.b * shade))
+				var tint: Color = Color.WHITE
+				if ao != null:
+					tint = Color.WHITE.lerp((ao as PackedColorArray)[j], MOSQUE_AO)
+				st.set_color(Color(col.r * shade * tint.r, col.g * shade * tint.g, col.b * shade * tint.b))
 				st.set_normal(nw)
 				st.add_vertex(wp)
 	inst.free()
