@@ -15,7 +15,9 @@ const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
 const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_showroom.gd")
 const ROOM_TURN: float = PI  ## the room's sign wall faces the camera's rest direction: it stands behind the car
 const ROOM_RING_R: float = 2.85  ## the garage turntable radius (its floor ring is removed on this stage)
-const MENU_EXPOSURE: float = 1.8  ## lead brief 2026-12-08: a lit showroom, not a dark room
+const DAY_PHOTO: String = "res://assets/world/far_photo/far_city_day.jpg"  ## the day skyline through the glass
+const MENU_EXPOSURE: float = 1.6  ## lead brief 2026-12-08: a lit showroom, not a dark room
+const MENU_HAZE: Color = Color(0.42, 0.44, 0.47)  ## light showroom haze for the menu stage
 const ROOM_FOG: float = 0.012  ## the room is 11 m out: the studio's 0.035 fog drowned it
 const PLANAR: Script = preload("res://fx/planar_reflection.gd")
 
@@ -87,13 +89,15 @@ func _ready() -> void:
 	env = built["env"]
 	env.fog_density = ROOM_FOG
 	env.tonemap_exposure *= MENU_EXPOSURE
+	env.ambient_light_energy *= 2.0  # lift the dark walls; the car keeps its key light
+	env.fog_light_color = MENU_HAZE  # the dark BG fog swallowed the room walls (measured ~13/255)
 	floor_material = built["floor_material"]
 	planar = built["planar"]
 	var room := Node3D.new()
 	room.name = "Room"
 	room.rotation.y = ROOM_TURN
 	add_child(room)
-	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0)
+	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0, DAY_PHOTO, Color(0.96, 0.97, 1.0))
 	for n: String in ["TurntableGlow", "TurntableLip"]:  # no turntable here: the floor ring ran through the car plate text
 		room.get_node(n).queue_free()
 	_pivot = Node3D.new()
@@ -155,7 +159,7 @@ func _path_yaw() -> float:
 func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
 	var half_h: float = tan(deg_to_rad(CAMERA_FOV) * 0.5)
 	var span: float = maxf(right - left, 0.1) * fill
-	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.7, BASE_DIST * 2.6)  # 0.7: the menu hero fills about half the screen height, nose and tail in frame
+	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.86, BASE_DIST * 2.6)  # 0.86: the menu hero fills about half the screen height, nose and tail in frame
 	var vis_w: float = 2.0 * half_h * aspect * _fit_dist
 	if camera != null:
 		camera.h_offset = -((left + right) * 0.5 - 0.5) * vis_w
