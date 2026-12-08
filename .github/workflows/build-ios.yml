@@ -221,7 +221,8 @@ jobs:
           t0=$(date +%s)
           "$GODOT" --headless --audio-driver Dummy --path game --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           t1=$(date +%s)
-          n=$(grep -c 'reimport |' "$RUNNER_TEMP/import.log" || true)
+          # Godot colours its progress lines: strip the escape codes, then count distinct reimported files.
+          n=$(perl -ne 's/\e\[[0-9;]*m//g; print "$1\n" if /\] reimport \| (.+)$/' "$RUNNER_TEMP/import.log" | sort -u | wc -l | tr -d ' ')
           {
             echo "### Godot import"
             echo "- cache: ${{ steps.importcache.outputs.cache-matched-key || 'miss (cold)' }} (exact hit: ${{ steps.importcache.outputs.cache-hit || 'false' }})"
