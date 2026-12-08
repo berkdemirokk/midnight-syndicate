@@ -6,16 +6,26 @@ extends Node3D
 ## Puff count follows Settings particle_amount_scale.
 
 const FADE_S: float = 2.4  ## owner reference: drift smoke trails the car as a thick cloud (was 1.6)
-const PUFF_COLOR: Color = Color(0.78, 0.8, 0.84, 1.0)
+const PUFF_COLOR: Color = Color(0.9, 0.91, 0.94, 1.0)  ## 0.78-0.84 grey melted into the sunlit asphalt (fx_feel day 2026-12-08)
 const PUFF_PEAK_ALPHA: float = 0.3
 const MAX_DRIFT_MS: float = 4.0  ## sideways puff speed cap
-const MAX_WIND_MS: float = 8.0  ## trail speed cap, so puffs stay near the car's wake
+const MAX_WIND_MS: float = 2.5  ## trail speed cap (8 before CARRY: the puffs left the frame at once)
+## Puffs leave with this share of the car's velocity (CarFx passes it as carry), then DAMPING_MS2 slows them: a cloud that
+## hangs at the rear wheels for about half a second, then peels off. Standing still in the world, a 120 km/h drift put
+## every puff past the chase camera at once and no smoke showed in a single frame (fx_feel day and sunset 2026-12-08).
+## The velocity is set explicitly, not through inherit_velocity_ratio, so it does not hang on how the engine reads the
+## motion of an emitter that a script moves.
+const CARRY: float = 0.95
+const DAMPING_MS2: Vector2 = Vector2(3.0, 5.0)
 const QUAD_M: float = 1.4
 const SCALE_MAX: float = 1.42  ## cap 1.99 m: test_smoke_gate keeps puffs see-through and small (mobile overdraw); density comes from count and life
 const MAX_PUFF_M: float = QUAD_M * SCALE_MAX  ## widest a puff can get: a drift cloud
 const TRAIL_M: float = 20.0  ## culling radius around each emitter, longer than any trail
 ## shortcut: one emitter per rear wheel, drift and wind capped, upgrade if trails need per-wheel tuning
 @export var puff_amount: int = 56  ## at particle_amount_scale 1.0; slip ratio scales it down
+## Low's 0.4 left 22 puffs per wheel over 2.4 s: no cloud at all in a daylight drift (fx_feel 2026-12-08). Two emitters
+## only, so smoke keeps at least this share; the size and alpha caps (test_smoke_gate) still bound the overdraw.
+const MIN_AMOUNT_SCALE: float = 0.7
 @export var puff_layers: int = 1  ## render layer mask of the puffs; CarFx passes the car body's mask
 
 const BURST_PUFFS: int = 6  ## puffs per wheel on the first frame of a slide
@@ -44,8 +54,9 @@ func _ready() -> void:
 	mat.emission = Color(0.45, 0.47, 0.5, 1.0)
 	mat.emission_energy_multiplier = 0.4
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	mat.distance_fade_min_distance = 2.5  ## fully transparent inside this distance
-	mat.distance_fade_max_distance = 6.0  ## fully opaque beyond this distance
+	mat.distance_fade_min_distance = 2.5  ## fully transparent inside this distance (test_smoke_gate: no smoke on the lens)
+	mat.distance_fade_max_distance = 3.5  ## fully opaque beyond this distance. Was 6 m: the chase camera sits 5-6 m behind
+	## the rear wheels and the trail drifts toward it, so the whole drift cloud was half faded (fx_feel day 2026-12-08)
 	mat.proximity_fade_enabled = true  ## puffs melt into the road instead of being cut by it
 	mat.proximity_fade_distance = 0.7
 	var ramp_g := Gradient.new()  ## dense at the wheel, thin and long-lived later
@@ -53,7 +64,7 @@ func _ready() -> void:
 	ramp_g.colors = PackedColorArray([
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, 0.0),
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA),
-		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA * 0.45),
+		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA * 0.75),  # 0.45: the cloud thinned out within 1 s
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, 0.0),
 	])
 	var ramp_tex := GradientTexture1D.new()
@@ -79,8 +90,8 @@ func _ready() -> void:
 		pm.angle_max = 180.0
 		pm.angular_velocity_min = -35.0
 		pm.angular_velocity_max = 35.0
-		pm.damping_min = 0.25  ## puffs slow down and hang in the air instead of flying off
-		pm.damping_max = 0.6
+		pm.damping_min = DAMPING_MS2.x  ## puffs slow down and hang in the air instead of riding on with the car
+		pm.damping_max = DAMPING_MS2.y
 		pm.turbulence_enabled = true  ## gentle wind noise breaks the plume up
 		pm.turbulence_noise_strength = 0.5
 		pm.turbulence_noise_scale = 2.0
@@ -107,7 +118,7 @@ func _on_settings_changed(_section: String) -> void:
 
 
 func _apply_settings() -> void:
-	var scale_f: float = Settings.get_preset().particle_amount_scale
+	var scale_f: float = maxf(Settings.get_preset().particle_amount_scale, MIN_AMOUNT_SCALE)
 	for e: GPUParticles3D in _emitters:
 		e.amount = maxi(1, int(round(puff_amount * scale_f)))
 
@@ -121,10 +132,11 @@ func set_puff_layers(mask: int) -> void:
 ## Positions the puffs at the wheel contacts (world space) and sets their drift. Called by CarFx.
 ## slip[i] is the puff amount for wheel i, 0..1; a wheel with 0 emits nothing.
 ## lateral_dir and lateral_speed push puffs off the slide; wind (world, horizontal) is the car's trail.
-func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, lateral_dir: Vector3, lateral_speed: float, wind: Vector3 = Vector3.ZERO) -> void:
+## carry is the car's velocity: puffs leave with CARRY of it.
+func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, lateral_dir: Vector3, lateral_speed: float, wind: Vector3 = Vector3.ZERO, carry: Vector3 = Vector3.ZERO) -> void:
 	var drift: float = clampf(lateral_speed, 0.0, MAX_DRIFT_MS)
 	var trail: Vector3 = wind.limit_length(MAX_WIND_MS)
-	var vel: Vector3 = trail - lateral_dir * drift
+	var vel: Vector3 = carry * CARRY + trail - lateral_dir * drift
 	vel.y = 0.0
 	var speed: float = vel.length()
 	var dir: Vector3 = (vel.normalized() if speed > 0.001 else Vector3.ZERO) + Vector3.UP * 0.35
@@ -136,14 +148,15 @@ func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, la
 		e.amount_ratio = clampf(slip[i], 0.0, 1.0)
 		var pm := _pms[i]
 		pm.direction = dir.normalized()
-		pm.initial_velocity_min = speed * 0.5 + 0.2
-		pm.initial_velocity_max = speed * 0.8 + 0.5
+		pm.spread = clampf(100.0 / maxf(speed, 4.0), 2.0, 25.0)  # 25 degrees of a 30 m/s carry would fling puffs 12 m/s sideways
+		pm.initial_velocity_min = speed * 0.9 + 0.2
+		pm.initial_velocity_max = speed + 0.5
 		# On the first frame of a slide, puff at once: the continuous emitter needs a moment to fill.
 		var frame: int = Engine.get_physics_frames()
 		if on and _was_on[i] == 0 and frame - _burst_frame[i] >= BURST_REARM_FRAMES:
 			_burst_frame[i] = frame
 			for k: int in BURST_PUFFS:
-				e.emit_particle(Transform3D(Basis.IDENTITY, world_points[i]), dir.normalized() * (speed * 0.5 + 0.3),
+				e.emit_particle(Transform3D(Basis.IDENTITY, world_points[i]), dir.normalized() * (speed * 0.9 + 0.3),
 					Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)
 		_was_on[i] = 1 if on else 0
 
