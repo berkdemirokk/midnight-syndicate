@@ -672,8 +672,8 @@ def text_px_width(txt, cap_px, maxw=None):
 
 
 POSTERS = [
-    dict(name="HOTEL ARDEN", c1=(0.05, 0.02, 0.12), c2=(0.45, 0.05, 0.35), acc=(1.0, 0.76, 0.24),
-         shape="circle", title=["HOTEL", "ARDEN"], sub="STAY LATE", glow=(0.78, 0.3)),
+    dict(name="HOTEL ORION", c1=(0.05, 0.02, 0.12), c2=(0.45, 0.05, 0.35), acc=(1.0, 0.76, 0.24),
+         shape="circle", title=["HOTEL", "ORION"], sub="STAY LATE", glow=(0.78, 0.3)),
     dict(name="PIXEL ARCADE", c1=(0.02, 0.04, 0.12), c2=(0.02, 0.35, 0.45), acc=(0.1, 0.9, 1.0),
          shape="stripes", title=["PIXEL", "ARCADE"], sub="INSERT COIN", glow=(0.2, 0.6)),
     dict(name="AMPERE ENERGY", c1=(0.02, 0.02, 0.03), c2=(0.3, 0.02, 0.2), acc=(1.0, 0.17, 0.84),
@@ -1280,7 +1280,7 @@ def prop_registry():
     reg["traffic_light"] = p_traffic_light()
     sign_defs = [
         ("sign_blade_kirin_noodle_bar", "blade", [("KOI", "M_Neon_Cyan"), ("NOODLE", "M_Neon_Cyan"), ("BAR", "M_Neon_Magenta")]),
-        ("sign_blade_hotel_arden", "blade", [("HOTEL", "M_Neon_Magenta"), ("ARDEN", "M_Neon_Magenta")]),
+        ("sign_blade_hotel_arden", "blade", [("HOTEL", "M_Neon_Magenta"), ("ORION", "M_Neon_Magenta")]),
         ("sign_blade_pixel_arcade", "blade", [("PIXEL", "M_Neon_Cyan"), ("ARCADE", "M_Neon_Amber")]),
         ("sign_blade_syndicate_club", "blade", [("NEON", "M_Neon_Magenta"), ("CLUB", "M_Neon_Cyan")]),
         ("sign_blade_kapi_doner", "blade", [("KAPI", "M_Neon_Amber"), ("DONER", "M_Neon_Red")]),

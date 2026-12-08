@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Career ladder UI: four districts with the Ortakoy showcase in Arden Bay, a brief for every ladder race and an intro
+## Career ladder UI: four districts with the Ortakoy showcase in Ortakoy, a brief for every ladder race and an intro
 ## for every chapter in both languages, OWNED once a chapter's boss race is won, a track thumbnail for every event,
 ## and the REWARD caption of the pursuit cards.
 
@@ -35,9 +35,9 @@ func _wipe() -> void:
 
 
 func test_four_districts_with_showcase_in_arden_bay() -> void:
-	check(EventSelect.DISTRICT_COUNT == 5, "five district tabs (Arden Bay, Maslak, Bosphorus, Police, Neighbourhoods)")
+	check(EventSelect.DISTRICT_COUNT == 5, "five district tabs (Ortakoy, Maslak, Bosphorus, Police, Neighbourhoods)")
 	check(EventSelect.DISTRICT_KEYS.size() == EventSelect.DISTRICT_COUNT, "one label per district tab")
-	check(EventSelect.district_of("ortakoy_night") == EventSelect.D_ARDEN, "Ortakoy showcase sits in Arden Bay")
+	check(EventSelect.district_of("ortakoy_night") == EventSelect.D_ORTAKOY, "Ortakoy showcase sits in Ortakoy")
 	var counts: Array[int] = [0, 0, 0, 0, 0]
 	for i: int in EventCatalog.count():
 		var d: int = EventSelect.district_of(EventCatalog.id_at(i))
@@ -48,9 +48,9 @@ func test_four_districts_with_showcase_in_arden_bay() -> void:
 	for n: int in counts:
 		total += n
 	check(total == EventCatalog.count(), "every event in one of the five tabs")
-	check(counts[EventSelect.D_ARDEN] >= 2, "Arden Bay holds the showcase and the Neon Wharf races")
+	check(counts[EventSelect.D_ORTAKOY] >= 2, "Ortakoy holds the showcase and the Neon Wharf races")
 	for id: String in ["galata_duel", "yildirim_simit", "dolapdere_duel", "taksim_sprint", "nisantasi_elite"]:
-		check(EventSelect.district_of(id) == EventSelect.D_NEIGHBOURHOODS, "%s sits in the Neighbourhoods tab, not Arden Bay" % id)
+		check(EventSelect.district_of(id) == EventSelect.D_NEIGHBOURHOODS, "%s sits in the Neighbourhoods tab, not Ortakoy" % id)
 
 
 func test_briefs_and_chapter_intros_in_both_languages() -> void:

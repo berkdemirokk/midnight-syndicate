@@ -1,4 +1,4 @@
-// Night sky over Arden Bay: near-black zenith, a city light-pollution glow along the horizon, a faint band of
+// Night sky over City 01: near-black zenith, a city light-pollution glow along the horizon, a faint band of
 // low broken cloud lit from below, and a full moon with a soft halo. Static (no per-frame input), so the radiance map is drawn once.
 shader_type sky;
 
