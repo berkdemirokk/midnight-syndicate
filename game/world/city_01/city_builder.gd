@@ -108,6 +108,11 @@ const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole fa
 const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
+@export var facade_wash_strength: float = 0.5  ## Low night (0.45 of it at sunset): wash on the building front behind each lamp head; 0 = off
+@export var facade_wash_radius_m: float = 5.5
+@export var facade_wash_stretch: float = 2.5  ## along-street scale of the wash ellipse
+@export var facade_wash_height_m: float = 3.2  ## wash centre above the road at the lamp
+@export var facade_wash_reach_m: float = 7.0  ## a building front must stand within this far behind the lamp
 @export var lamp_pool_lift_m: float = 0.10  ## height above the centreline sample; tracks may need extra clearance for road crown
 @export var light_fade_begin_m: float = 70.0
 @export var light_fade_length_m: float = 30.0
@@ -277,6 +282,7 @@ func _ready() -> void:
 	_build_parked_cars(lap)
 	_build_lights(d["lights"], inst)
 	_build_lamp_pools(d["lights"])
+	_build_facade_wash(d["lights"], inst)
 	if Settings.get_preset().reflection_probes_enabled:
 		_build_probes(d["reflection_probes"])
 	_build_environment()
@@ -1982,6 +1988,86 @@ func _build_lamp_pools(raw: Array) -> void:
 		# no visibility range: it is measured to the centre of the whole MultiMesh, which for one draw over the lap is hundreds of metres away
 		root.add_child(mmi)
 	stats["lamp_pools"] = warm.size() + cool.size()
+
+
+## Low night/sunset: the lamps lost their lights to the budget and their pools lie on the road only, so the facades behind
+## them read as black masses (Dolapdere workshop bays, 2026-12-08). One vertical additive quad on the building front behind
+## every street lamp head (glow_pool, vertical): no light, two draws for the lap. Only where a building front stands within
+## facade_wash_reach_m behind the lamp, so nothing floats over the sea or an open lot.
+func _build_facade_wash(raw: Array, inst: Array) -> void:
+	if Settings.get_preset_id() != "low" or not (time_of_day == "night" or time_of_day == "sunset") or facade_wash_strength <= 0.0 or _c_pos.is_empty():
+		return
+	var fronts: Array[Vector3] = []  # x, z of the front face centre; y = half its width
+	for v: Variant in inst:
+		var b: Dictionary = v
+		if String(b.get("kind", "")) == "building":
+			var bp: Vector3 = _vec(b["position"])
+			fronts.append(Vector3(bp.x, float(b.get("width_m", 8.0)) * 0.5, bp.z))
+	var heads: Array[Vector3] = []
+	var warm: Array[Transform3D] = []
+	var cool: Array[Transform3D] = []
+	for v: Variant in raw + _dress_lights:
+		var d: Dictionary = v
+		if String(d["source"]) != "lamp_head":
+			continue
+		var p: Vector3 = _vec(d["position"])
+		var dup: bool = false
+		for q: Vector3 in heads:
+			dup = dup or q.distance_to(p) < lamp_merge_m
+		if dup:
+			continue
+		heads.append(p)
+		var p2 := Vector2(p.x, p.z)
+		var k: int = 0
+		var best: float = INF
+		for i: int in _c_pos.size():
+			var dd: float = _c_pos[i].distance_squared_to(p2)
+			if dd < best:
+				best = dd
+				k = i
+		var off: Vector2 = p2 - _c_pos[k]
+		if off.length() < 0.5:
+			continue  # a lamp over the road (gantry): no side to wash
+		var o: Vector2 = off.normalized()
+		var t := Vector2(-o.y, o.x)
+		var lamp_lat: float = off.length()
+		var front_lat: float = INF
+		for f: Vector3 in fronts:
+			var rel: Vector2 = Vector2(f.x, f.z) - _c_pos[k]
+			var lat: float = rel.dot(o)
+			if lat > lamp_lat + 0.5 and lat < lamp_lat + facade_wash_reach_m and absf((rel - off).dot(t)) < f.y + 2.0:
+				front_lat = minf(front_lat, lat)
+		if front_lat == INF:
+			continue
+		var c2: Vector2 = _c_pos[k] + o * (front_lat - 0.15) + t * off.dot(t)
+		var x3 := Vector3(t.x, 0.0, t.y)
+		# stretched along the street: lamps alternate sides about every 30 m, so each front has one every 60 m
+		var basis_w := Basis(x3 * facade_wash_stretch, Vector3.UP, x3.cross(Vector3.UP))
+		var col: Color = Color.html(String(d["color"]))
+		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(basis_w, Vector3(c2.x, _c_y[k] + facade_wash_height_m, c2.y)))
+	var root := Node3D.new()
+	root.name = "FacadeWash"
+	_geo.add_child(root)
+	var k_tod: float = 1.0 if time_of_day == "night" else 0.45
+	for set_i: int in 2:
+		var xfs: Array[Transform3D] = warm if set_i == 0 else cool
+		if xfs.is_empty():
+			continue
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE * facade_wash_radius_m * 2.0
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
+		sm.set_shader_parameter("vertical", true)
+		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else LAMP_POOL_COOL_TINT)
+		sm.set_shader_parameter("strength", facade_wash_strength * k_tod)
+		sm.set_shader_parameter("radius_m", facade_wash_radius_m)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "FacadeWash_warm" if set_i == 0 else "FacadeWash_cool"
+		mmi.multimesh = _multimesh_of(quad, xfs)
+		mmi.material_override = sm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mmi)
+	stats["facade_wash"] = warm.size() + cool.size()
 
 
 ## One warm spot per warehouse, spaced along the waterfront stretch: over the road, aimed at the facade.
