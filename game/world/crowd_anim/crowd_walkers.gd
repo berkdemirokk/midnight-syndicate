@@ -16,6 +16,9 @@ const AHEAD_M: Dictionary = {"high": 70.0, "medium": 60.0, "low": 42.0}  ## rang
 const BEHIND_M: float = 12.0  ## a walker this far behind the camera is recycled
 const BAND_IN_M: float = 1.0  ## lateral band past the road edge (Taksim pavement is about 3.8 m deep)
 const BAND_OUT_M: float = 3.0
+## Parked cars (CityBuilder ParkedCars) stand in the same pavement band: no walker spawns or walks within this
+## track distance of a car on the same side (car half length about 2.3 m plus a step).
+const CAR_CLEAR_M: float = 3.2
 const LIFT_M: float = 0.2  ## CityBuilder.SIDEWALK_LIFT_M
 const WALK_SPEED: float = 0.975  ## m/s of the UAL Walk_Loop at speed scale 1 (1.3 m per 32 frames at 24 fps)
 const WALK_SHARE: float = 0.7
@@ -27,6 +30,7 @@ const TOD: Dictionary = {  ## taksim_crowd.gd TOD, so walkers match the standing
 }
 
 var walkers: Array[Dictionary] = []  ## {node, anim, s, side, lat, dir, speed, walking}
+var cars: Array[Vector2] = []  ## (track distance, side) of each parked car
 var _track: Track
 var _rng := RandomNumberGenerator.new()
 var _ahead: float = 60.0
@@ -89,12 +93,18 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var first: bool = _cam_s < 0.0
+	if first:
+		_collect_cars()
 	_cam_s = _track.get_progress(cam.global_position, _cam_s if not first else Track.UNSET_HINT)
 	for w: Dictionary in walkers:
 		if first:
 			_respawn(w, _rng.randf_range(-BEHIND_M * 0.5, _ahead))
 		elif w.walking:
-			w.s = fposmod(float(w.s) + float(w.dir) * float(w.speed) * delta, _track.length)
+			var next: float = fposmod(float(w.s) + float(w.dir) * float(w.speed) * delta, _track.length)
+			if _near_car(next, float(w.side)):
+				w.dir = -float(w.dir)  # turn back at a parked car instead of walking through it
+			else:
+				w.s = next
 		var rel: float = _rel(float(w.s))
 		if rel < -BEHIND_M or rel > _ahead + 15.0:
 			_respawn(w, _rng.randf_range(_ahead * 0.75, _ahead))
@@ -113,6 +123,8 @@ func _respawn(w: Dictionary, rel: float) -> void:
 		var side: float = -1.0 if _rng.randf() < 0.5 else 1.0
 		var lat: float = _half + _rng.randf_range(BAND_IN_M, BAND_OUT_M)
 		var pos: Vector3 = _pos_at(s, side, lat)
+		if _near_car(s, side):
+			continue
 		if _crowd != null and (not _crowd.call("_clear", _track, pos, s, _half) or _crowd.call("_near_prop", pos)):
 			continue
 		w.s = s
@@ -135,6 +147,29 @@ func _respawn(w: Dictionary, rel: float) -> void:
 		return
 	(w.node as Node3D).visible = false  # no clear spot: try again next recycle
 	w.s = fposmod(_cam_s - BEHIND_M * 2.0, _track.length)
+
+
+## Track distance and side of every parked car on this track (MultiMesh instances under ParkedCars cells).
+func _collect_cars() -> void:
+	cars.clear()
+	var hint: float = Track.UNSET_HINT
+	for mmi: Node in _track.find_children("Parked_body_lod0", "MultiMeshInstance3D", true, false):
+		var mm: MultiMesh = (mmi as MultiMeshInstance3D).multimesh
+		for i: int in mm.instance_count:
+			var p: Vector3 = (mmi as MultiMeshInstance3D).global_transform * mm.get_instance_transform(i).origin
+			var s: float = _track.get_progress(p, hint)
+			var t: Vector3 = _track.get_tangent_at(s)
+			var right: Vector3 = Vector3(t.x, 0.0, t.z).normalized().cross(Vector3.UP)
+			cars.append(Vector2(s, signf((p - _track.get_point_at(s)).dot(right))))
+
+
+func _near_car(s: float, side: float) -> bool:
+	for c: Vector2 in cars:
+		if c.y == side:
+			var d: float = absf(fposmod(s - c.x, _track.length))
+			if minf(d, _track.length - d) < CAR_CLEAR_M:
+				return true
+	return false
 
 
 func _pos_at(s: float, side: float, lat: float) -> Vector3:

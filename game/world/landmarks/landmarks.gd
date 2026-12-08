@@ -12,7 +12,9 @@ const SHADER: Shader = preload("res://world/landmarks/landmark.gdshader")
 ## hall's own ground centre, so KIT_OFFSET puts the hall where the v1 kit had it, behind the quay edge.
 const LOD_FILES: PackedStringArray = ["landmark_mosque_v2_lod0.glb", "landmark_mosque_v2_lod1.glb", "landmark_mosque_v2_lod2.glb"]
 const KIT_OFFSET: Vector3 = Vector3(0.0, 0.0, -18.0)
-const LOD_RANGES: Array = [[0.0, 120.0], [120.0, 320.0], [320.0, 1400.0]]  ## metres from the camera
+## metres from the camera. LOD0 to 80 m (was 120): the v2 LOD0 is 30k tris and the Bogaz start grid sat inside 120 m
+## (2026-12-08 draw_breakdown High grid: Landmarks 30k + FarScenery 24k against a ~40k share).
+const LOD_RANGES: Array = [[0.0, 80.0], [80.0, 320.0], [320.0, 1400.0]]
 const PLACE_S_M: float = 300.0  ## metres along the racing line: the straight with open water on the left
 const EDGE_LAT_M: float = -13.0  ## lateral of the quay's landward edge: the seaside railing (sea side is negative)
 const CC0_DIR: String = "res://assets/textures/cc0/"
@@ -170,20 +172,21 @@ func _style(mi: MeshInstance3D, lod: int) -> void:
 	mi.mesh = smooth_dome_mesh(mi.mesh)  ## a new mesh for this instance only: the cached GLB stays as shipped
 	mi.visibility_range_begin = float(LOD_RANGES[lod][0])
 	mi.visibility_range_end = float(LOD_RANGES[lod][1])
+	if lod < 2:
+		mi.layers = (mi.layers & ~1) | MIRROR_SKIP_BIT  ## the wet-road mirror leaves LOD0 and LOD1 out (it draws LOD2)
 	if lod == 0:
-		mi.layers = (mi.layers & ~1) | MIRROR_SKIP_BIT  ## the wet-road mirror leaves the near LOD0 out
 		_split_stone(mi)
 	_apply_materials(mi)
-	if lod == 1:
-		## mirror-only copy of LOD1 for the near range: the mirror draws it where it left LOD0 out, the cameras never do
+	if lod == 1 and _lod1_ref == null:
+		_lod1_ref = mi
+	if lod == 2:
+		## mirror-only copy of LOD2 for the LOD0 and LOD1 ranges: the blurred wet-road mirror needs no more (3k tris, not 11k)
 		var mirror: MeshInstance3D = mi.duplicate() as MeshInstance3D
 		mirror.layers = MIRROR_ONLY_BIT
 		mirror.visibility_range_begin = 0.0
-		mirror.visibility_range_end = float(LOD_RANGES[0][1])
+		mirror.visibility_range_end = float(LOD_RANGES[1][1])
 		mirror.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.get_parent().add_child(mirror)
-		if _lod1_ref == null:
-			_lod1_ref = mi
 
 
 func _apply_materials(mi: MeshInstance3D) -> void:

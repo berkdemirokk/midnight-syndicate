@@ -39,6 +39,8 @@ func run() -> void:
 	walkers.name = "CrowdWalkers"
 	race.track.add_child(walkers)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
+	if GraphicsPreset.is_phone_profile():
+		suffix += "_phone"
 	var vp: RID = tree.root.get_viewport_rid()
 	for view: String in VIEWS:
 		var s: float = VIEWS[view][0]
@@ -56,6 +58,11 @@ func run() -> void:
 		cam.make_current()
 		walkers.set("_cam_s", -1.0)  # reseed the pool around the new camera
 		await cap.wait_frames(30)
+		for car: Vector2 in walkers.cars:  # parked cars near the view (the walkers keep clear of them)
+			var d: float = fposmod(car.x - s + tr.length * 0.5, tr.length) - tr.length * 0.5
+			if d > -10.0 and d < 60.0:
+				var p: Vector3 = tr.get_point_at(car.x)
+				print("crowd_anim_demo: PARKED %s s=%.1f side=%+.0f near (%.1f, %.1f, %.1f)" % [view, car.x, car.y, p.x, p.y, p.z])
 		for show: bool in [false, true]:
 			walkers.visible = show
 			await cap.wait_frames(4)
