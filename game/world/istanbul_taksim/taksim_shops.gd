@@ -17,7 +17,7 @@ const FR: float = 0.12  ## frame post width
 const SHOPS: Array = [
 	{"kind": 0, "s": 664.0, "side": 0, "w": 4.6, "h": 2.5, "depth": 6.0, "sign": "BAKIR CEZVE  KAHVECİSİ",
 		"frame": Color(0.02, 0.045, 0.035), "fascia": Color(0.015, 0.015, 0.016), "letters": Color(1.0, 0.78, 0.42), "mullions": 1, "awning": Color(0.2, 0.025, 0.035)},
-	{"kind": 1, "s": 672.0, "side": 1, "w": 3.8, "h": 2.5, "depth": 4.5, "sign": "ESKİ SAYFA  SAHAF",
+	{"kind": 1, "s": 680.0, "side": 1, "w": 3.8, "h": 2.5, "depth": 4.5, "sign": "ESKİ SAYFA  SAHAF",
 		"frame": Color(0.11, 0.045, 0.025), "fascia": Color(0.02, 0.07, 0.045), "letters": Color(0.95, 0.88, 0.7), "mullions": 2, "awning": Color(0.02, 0.09, 0.055)},
 ]
 

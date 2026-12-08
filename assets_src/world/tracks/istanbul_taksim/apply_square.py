@@ -26,13 +26,38 @@ LAYOUTS = [os.path.join(plan.REPO, "assets_src", "world", "tracks", "istanbul_ta
            os.path.join(plan.REPO, "game", "assets", "world", "istanbul_taksim", "istanbul_taksim_layout.json")]
 REPORT = os.path.join(plan.REPO, "game", "assets", "world", "kits", "landmarks", "landmark_taksim_square_report.json")
 KIT = "game/assets/world/kits/istanbul/"
-BLD_REMOVE_S = (1915.0, 2046.0)
+BLD_REMOVE_S = (1916.5, 2048.4)  # re-measured on the 2026-12-08 layout (was 1915..2046)
 PROP_REMOVE_S = (plan.PLAZA_S0 - 0.5, plan.PLAZA_S1)
 PROP_REMOVE_CATS = ("sign", "street", "street_far", "street_wall")
 
 
 def rnd(x, n=3):
     return round(float(x), n)
+
+
+ROAD_HALF_M = 6.3  # make_config.py ROAD_W / 2
+ROAD_CLEAR_M = 0.5  # a building box must stay this far outside the road edge
+
+
+def _over_road(inst):
+    """True for a building whose footprint box (front at its origin, body back along -local Z) reaches the road. The
+    12.6 m road of 2026-12-08 put one rear-row block of the south apron turn over the asphalt (world AO bake: 65 faces
+    under occluder boxes); build_layout.py checks the first row only."""
+    if inst.get("kind") not in ("building", "building_lod2_only"):
+        return False
+    x, _y, z = inst["position"]
+    yaw = inst["yaw"]
+    w, d = float(inst.get("width_m") or 10.0) / 2.0, float(inst.get("depth_m") or 15.0)
+    fx, fz, lx, lz = math.sin(yaw), math.cos(yaw), math.cos(yaw), -math.sin(yaw)
+    lim = ROAD_HALF_M + ROAD_CLEAR_M
+    for smp in plan.SAMPLES:
+        dx, dz = smp["pos"][0] - x, smp["pos"][2] - z
+        if abs(dx) > 80.0 or abs(dz) > 80.0:
+            continue
+        u, v = dx * lx + dz * lz, dx * fx + dz * fz
+        if math.hypot(max(abs(u) - w, 0.0), max(-d - v, 0.0, v)) < lim:
+            return True
+    return False
 
 
 def patch(layout_path):
@@ -118,7 +143,7 @@ def patch(layout_path):
                        "direction": [rnd(x / n, 4) for x in d], "color": "#FFE9C8", "energy": 22.0, "range": 30.0,
                        "shadows": False, "s_offset_m": rnd(s_of(m), 2)})
 
-    lay["instances"] = kept + new
+    lay["instances"] = [i for i in kept + new if not _over_road(i)]
     lay["lights"] = lights
     prev = (lay["checks"].get("taksim_square") or {}).get("removed")
     if not any(removed.values()) and prev:

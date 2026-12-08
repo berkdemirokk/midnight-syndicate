@@ -5,16 +5,16 @@
     "apron_00": {
       "lod0": {
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_apron_00.glb",
-        "tris": 1899,
+        "tris": 1844,
         "dims_m": [
-          42.72,
-          50.68,
+          40.46,
+          49.0,
           1.42
         ],
         "tris_per_material": {
-          "M_Stone_Travertine": 336,
-          "M_Stone_Ashlar": 990,
-          "M_Cobble": 357,
+          "M_Stone_Travertine": 318,
+          "M_Stone_Ashlar": 980,
+          "M_Cobble": 330,
           "M_Iron_Black": 216
         },
         "colliders": [
@@ -29,24 +29,23 @@
           "tile0_wall08-convcolonly",
           "tile0_wall09-convcolonly",
           "tile0_wall10-convcolonly",
-          "tile0_wall11-convcolonly",
-          "tile0_wall12-convcolonly"
+          "tile0_wall11-convcolonly"
         ]
       }
     },
     "apron_01": {
       "lod0": {
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_apron_01.glb",
-        "tris": 1930,
+        "tris": 1804,
         "dims_m": [
-          40.32,
-          49.15,
+          38.05,
+          47.49,
           1.42
         ],
         "tris_per_material": {
-          "M_Stone_Travertine": 404,
-          "M_Stone_Ashlar": 958,
-          "M_Cobble": 352,
+          "M_Stone_Travertine": 340,
+          "M_Stone_Ashlar": 940,
+          "M_Cobble": 308,
           "M_Iron_Black": 216
         },
         "colliders": [
@@ -61,24 +60,23 @@
           "tile1_wall08-convcolonly",
           "tile1_wall09-convcolonly",
           "tile1_wall10-convcolonly",
-          "tile1_wall11-convcolonly",
-          "tile1_wall12-convcolonly"
+          "tile1_wall11-convcolonly"
         ]
       }
     },
     "apron_02": {
       "lod0": {
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_apron_02.glb",
-        "tris": 1846,
+        "tris": 1888,
         "dims_m": [
-          42.15,
-          48.65,
+          40.42,
+          48.38,
           1.42
         ],
         "tris_per_material": {
-          "M_Stone_Travertine": 354,
-          "M_Stone_Ashlar": 946,
-          "M_Cobble": 330,
+          "M_Stone_Travertine": 368,
+          "M_Stone_Ashlar": 952,
+          "M_Cobble": 352,
           "M_Iron_Black": 216
         },
         "colliders": [
@@ -93,24 +91,23 @@
           "tile2_wall08-convcolonly",
           "tile2_wall09-convcolonly",
           "tile2_wall10-convcolonly",
-          "tile2_wall11-convcolonly",
-          "tile2_wall12-convcolonly"
+          "tile2_wall11-convcolonly"
         ]
       }
     },
     "apron_03": {
       "lod0": {
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_apron_03.glb",
-        "tris": 1954,
+        "tris": 1838,
         "dims_m": [
-          54.28,
-          52.69,
+          55.01,
+          53.97,
           1.42
         ],
         "tris_per_material": {
-          "M_Stone_Travertine": 410,
-          "M_Stone_Ashlar": 966,
-          "M_Cobble": 362,
+          "M_Stone_Travertine": 327,
+          "M_Stone_Ashlar": 954,
+          "M_Cobble": 341,
           "M_Iron_Black": 216
         },
         "colliders": [
@@ -125,25 +122,24 @@
           "tile3_wall08-convcolonly",
           "tile3_wall09-convcolonly",
           "tile3_wall10-convcolonly",
-          "tile3_wall11-convcolonly",
-          "tile3_wall12-convcolonly"
+          "tile3_wall11-convcolonly"
         ]
       }
     },
     "apron_04": {
       "lod0": {
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_apron_04.glb",
-        "tris": 2055,
+        "tris": 2020,
         "dims_m": [
-          50.54,
-          65.76,
+          48.29,
+          64.11,
           1.42
         ],
         "tris_per_material": {
-          "M_Stone_Travertine": 381,
-          "M_Stone_Ashlar": 980,
-          "M_Cobble": 430,
-          "M_Iron_Black": 264
+          "M_Stone_Travertine": 396,
+          "M_Stone_Ashlar": 972,
+          "M_Cobble": 404,
+          "M_Iron_Black": 248
         },
         "colliders": [
           "tile4_wall00-convcolonly",
@@ -157,24 +153,23 @@
           "tile4_wall08-convcolonly",
           "tile4_wall09-convcolonly",
           "tile4_wall10-convcolonly",
-          "tile4_wall11-convcolonly",
-          "tile4_wall12-convcolonly"
+          "tile4_wall11-convcolonly"
         ]
       }
     },
     "apron_05": {
       "lod0": {
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_apron_05.glb",
-        "tris": 2011,
+        "tris": 1870,
         "dims_m": [
-          51.93,
-          41.72,
+          51.25,
+          40.09,
           1.43
         ],
         "tris_per_material": {
-          "M_Stone_Travertine": 394,
-          "M_Stone_Ashlar": 1010,
-          "M_Cobble": 391,
+          "M_Stone_Travertine": 325,
+          "M_Stone_Ashlar": 988,
+          "M_Cobble": 341,
           "M_Iron_Black": 216
         },
         "colliders": [
@@ -189,8 +184,7 @@
           "tile5_wall08-convcolonly",
           "tile5_wall09-convcolonly",
           "tile5_wall10-convcolonly",
-          "tile5_wall11-convcolonly",
-          "tile5_wall12-convcolonly"
+          "tile5_wall11-convcolonly"
         ]
       }
     },
@@ -243,7 +237,7 @@
         "file": "game/assets/world/kits/istanbul/prop_taksim_square_tramline.glb",
         "tris": 2536,
         "dims_m": [
-          58.03,
+          61.35,
           4.82,
           6.42
         ],
