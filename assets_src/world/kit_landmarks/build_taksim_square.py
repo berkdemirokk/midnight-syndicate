@@ -7,7 +7,7 @@ Run from the repo root:
 
 The meydan stretch of the Taksim Ridge Loop (s 1903..2033 of the 2049 m lap) gets an open city square on the left side of
 the road: stone apron in six tiles that follow the road bend, a guard wall of stone bollards with an iron rail, one central
-monument (the "Sun Column of Arden Bay": stepped rosette, relief plinth, fluted travertine column, brass sunburst crown), a
+monument (the "Sun Column of Taksim": stepped rosette, relief plinth, fluted travertine column, brass sunburst crown), a
 short heritage tram line (flush rails, catenary) with one vintage two-tone car, lamp standards, benches and tree planters.
 The geometry plan is assets_src/world/tracks/istanbul_taksim/taksim_square_plan.py (shared with the layout patch).
 

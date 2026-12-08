@@ -6,9 +6,9 @@
    "height": 24.64,
    "tint": "cream",
    "upper_floors": 5,
-   "lod0_tris": 7988,
+   "lod0_tris": 7904,
    "lod1_tris": 2210,
-   "lod1_ratio": 0.277,
+   "lod1_ratio": 0.28,
    "impostor": {
     "emission_peak": 1.28,
     "tris": 10
@@ -21,9 +21,9 @@
    "height": 28.04,
    "tint": "rose",
    "upper_floors": 6,
-   "lod0_tris": 6938,
+   "lod0_tris": 6854,
    "lod1_tris": 2018,
-   "lod1_ratio": 0.291,
+   "lod1_ratio": 0.294,
    "impostor": {
     "emission_peak": 1.07,
     "tris": 10
@@ -51,9 +51,9 @@
    "height": 24.64,
    "tint": "grey",
    "upper_floors": 5,
-   "lod0_tris": 5862,
+   "lod0_tris": 5778,
    "lod1_tris": 1726,
-   "lod1_ratio": 0.294,
+   "lod1_ratio": 0.299,
    "impostor": {
     "emission_peak": 1.11,
     "tris": 10
@@ -66,9 +66,9 @@
    "height": 28.04,
    "tint": "dark",
    "upper_floors": 6,
-   "lod0_tris": 7814,
+   "lod0_tris": 7730,
    "lod1_tris": 2038,
-   "lod1_ratio": 0.261,
+   "lod1_ratio": 0.264,
    "impostor": {
     "emission_peak": 1.14,
     "tris": 10

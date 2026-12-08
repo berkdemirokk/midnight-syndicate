@@ -27,11 +27,11 @@ const LEVEL_W: float = 340.0
 const NODE_R: float = 34.0
 const MILESTONE_COLS: int = 4
 ## Node centres as fractions of the map panel: the bay in the south-west, up the strait to the towers, then the crown.
-const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.78), Vector2(0.42, 0.46), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.22, 0.15), Vector2(0.09, 0.15), Vector2(0.14, 0.46), Vector2(0.30, 0.46), Vector2(0.36, 0.15)]  ## a schematic in three rows on the west shore (D1 2026-12-07: the true-to-place layout stacked 7, 8, 2 and 9 under each other on a phone): north row Yildirim (6), Galata (5), Nisantasi (9); middle row Dolapdere (7), Taksim (8), the Bosphorus shore (2); Arden Bay (1) south; Maslak (3) and the crown (4) across the water
+const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.78), Vector2(0.42, 0.46), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.22, 0.15), Vector2(0.09, 0.15), Vector2(0.14, 0.46), Vector2(0.30, 0.46), Vector2(0.36, 0.15)]  ## a schematic in three rows on the west shore (D1 2026-12-07: the true-to-place layout stacked 7, 8, 2 and 9 under each other on a phone): north row Yildirim (6), Galata (5), Nisantasi (9); middle row Dolapdere (7), Taksim (8), the Bosphorus shore (2); City 01 (1) south; Maslak (3) and the crown (4) across the water
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
 const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0.58, 0.34), Vector2(0.80, 0.50), Vector2(1.0, 0.58), Vector2(1.0, 0.92), Vector2(0.72, 0.74), Vector2(0.46, 0.60)]
 const LABEL_ABOVE: int = 3  ## Maslak: the route to node 4 leaves below it, so its name sits above the ring
-const LABEL_RIGHT: int = 2  ## district whose name sits right of its ring (the route from Arden Bay ran through it below)
+const LABEL_RIGHT: int = 2  ## district whose name sits right of its ring (the route from City 01 ran through it below)
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
 const STATUS_COL: Dictionary = {
 	DistrictCatalog.STATUS_OWNED: MSTheme.GOLD,

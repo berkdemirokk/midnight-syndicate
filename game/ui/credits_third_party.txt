@@ -1,5 +1,5 @@
 "Mid-Engine Supercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Kestrel Vanta.
-"Muscle Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Havoc.
+"Muscle Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Wildfire.
 "Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Volta.
 "Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Sovereign.
 "Super SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Titan.
@@ -9,7 +9,7 @@
 "Track Day Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Sable R.
 "Drift Sedan" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Velmar Strix S.
 "Rally Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Vela.
-"Supercharged Street Machine" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Bruiser.
+"Supercharged Street Machine" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Ironclad.
 "Electric Super GT" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Kestrel GT.
 "Plane Tree" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: plane street trees.
 "Magnolia Tree" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: judas street trees.
@@ -38,8 +38,8 @@
 "v8 engine rev.wav" by overmedium (https://freesound.org/people/overmedium/sounds/651534/), CC0 1.0 public domain. Used: the V8 engine loops in assets/audio/engine_real/ are derived from it (time-sliced, pitch-corrected, crossfaded and filtered by tools/audio_synth/engine_real.py; the raw recording is not shipped), and its spectrum informed the other engine sounds. "412_revup_exh.wav" by Mihacappy (https://freesound.org/people/Mihacappy/sounds/871323/), CC0 1.0 public domain. Used: spectral reference for the engine sounds, no audio of it is played.
 "EV Hatchback" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Bosfor Kıvılcım.
 "Pocket Rocket Hatch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Bosfor Serçe.
-"Ram-Air Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Ramjet.
-"Shaker Hood Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Arden Shaker.
+"Ram-Air Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Hardline.
+"Shaker Hood Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Stampede.
 "Police Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Polis Devriye (police patrol).
 "Pursuit Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Polis Takip (police interceptor).
 "Police SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Polis SUV (police heavy unit).

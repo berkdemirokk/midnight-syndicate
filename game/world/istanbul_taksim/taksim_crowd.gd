@@ -13,6 +13,7 @@ const SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshade
 const FIGURE_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_figure.gdshader")
 const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd")
 const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
+const SHOPS: Script = preload("res://world/istanbul_taksim/taksim_shops.gd")
 const FIGURE_DIR: String = "res://assets/world/kits/crowd/crowd_%s_lod%d.glb"
 ## Same order as the impostor atlas rows only by role: the dress model gets a one-piece garment grade.
 const FIGURES: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
@@ -30,7 +31,8 @@ const FIGURE_LOD0_M: float = 12.0  ## LOD0 (1100 tris) to here, LOD1 (290 tris) 
 const FIGURE_STEP_M: float = 2.0  ## a candidate figure or group every 2.4 m per side
 const WALK_SHARE: float = 0.62
 const CARDS_PER_STEP: int = 4  ## candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
-const CLUSTER_SHARE: float = 0.03  ## chance per card step of a standing cluster of 2 to 4 cards
+const CLUSTER_SHARE: float = 0.05  ## chance per card step of a standing cluster of 2 to 4 cards (was 0.03: lead 2026-12-08, fewer spectators)
+const SHOP_FACING_SHARE: float = 0.3  ## standing cards turned to the shop windows instead of the street (about a third, with the clusters)
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
 const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
@@ -234,6 +236,7 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 			var dir_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
 			var yaw_turn: float = rng.randf_range(-0.9, 0.9)
 			var cluster: bool = rng.randf() < CLUSTER_SHARE
+			var shop_facing: bool = rng.randf() < SHOP_FACING_SHARE
 			if roll > density:
 				continue
 			if cluster:
@@ -248,6 +251,8 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 				if curv >= 0.001:
 					walk_len = minf(walk_len, sqrt(2.4 / curv))
 				front = t * dir_sign
+			elif shop_facing:
+				front = (right * side).rotated(Vector3.UP, yaw_turn)  # looking into the shop windows
 			else:
 				front = (-right * side).rotated(Vector3.UP, yaw_turn)  # facing the street, turned a little
 			if not _clear(track, pos, s, half) or _near_prop(pos):
@@ -255,7 +260,7 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 			if walking and (not _clear(track, pos + front * walk_len * 0.5, s, half) or not _clear(track, pos - front * walk_len * 0.5, s, half)
 					or _near_prop(pos + front * walk_len * 0.5) or _near_prop(pos - front * walk_len * 0.5)):
 				walk_len = 0.0
-				front = (-right * side).rotated(Vector3.UP, yaw_turn)
+				front = (right * side if shop_facing else -right * side).rotated(Vector3.UP, yaw_turn)
 			_add_card(by_chunk, s, pos, front, person, scale, phase, walk_len)
 		s += STEP_M
 
@@ -297,8 +302,12 @@ func _clear(track: Track, pos: Vector3, hint: float, half: float) -> bool:
 			return false
 	if absf(near_s - TRAM.TRAM_S) < TRAM_CLEAR_M and signf(track.get_lateral_offset(pos, near_s)) == signf(TRAM.TRAM_LAT):
 		return false
-	if absf(track.get_lateral_offset(pos, near_s)) < half + ROAD_CLEAR_M:
+	var lat: float = track.get_lateral_offset(pos, near_s)
+	if absf(lat) < half + ROAD_CLEAR_M:
 		return false
+	for tr: Dictionary in SHOPS.TERRACES:  # cafe tables: keep clear, the front band by the road stays open
+		if absf(near_s - float(tr["s"])) < float(tr["len"]) * 0.5 + 0.6 and (lat < 0.0) == (int(tr["side"]) == 0) and absf(lat) > half + SHOPS.TERRACE_IN_M - 0.5:
+			return false
 	return absf(track.get_lateral_offset(pos, hint)) >= half + ROAD_CLEAR_M
 
 
