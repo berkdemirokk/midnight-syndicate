@@ -1,5 +1,12 @@
 # Progress
 
+## Session 2026-12-08 (day): Lane B round 4, real grid shot, garage stage light, grille purple traced (branch claude/lane-b-cars-8d729c)
+- grid_front was black because the pre-race warm-up draws behind a black card (RaceWarmup). race_night_living now waits for that node to go (as race_bogaz does), then shoots 0.4 s into the countdown: a real front three-quarter frame of the car on the grid.
+- Strike rear grille purple: not the lamp_glow halo. It is present with living parts off, and gone in an A/B with the Underglow hidden (new --no-underglow switch). The player's violet Underglow OmniLight (game/fx/underglow.gd, not lane B) shines up through the engine-cover louvre gaps. Not changed here.
+- Garage (game/ui/garage/garage.gd): it already had a red-edged turntable, a mirror floor, a soft shadowed key with fill and rim, and a 0.12 rad/s idle spin after 4 s. Added one soft shadowless overhead stage spot on the turntable (energy 2.2, 34 deg, not on Low). Honest look: a small lift of the top highlights; the plate pool is subtle.
+- Tests after merging day/premium-push (local, RTX 5060 Ti): the round 3 files plus test_garage and test_garage_look give 97 passed, 0 failed. validate: 1714, 0 failing.
+- Evidence (garage on the phone profile, preset high; race on desktop high, NOT phone; all lighting_valid true): evidence/screens/hero_car/garage_r4/{before,after}, lane_b_night/r4_strike, r4_strike_noglow. Sheet: sheet_lane_b_round4.jpg.
+
 ## Session 2026-12-08 (day): Lane B round 3, disc glow mask, finer paint drops, Sahil tailgate, Nisantasi panorama, Vanta wing (branch claude/lane-b-cars-8d729c)
 - Brake disc glow (game/vehicles/car_visual.gd + new disc_glow.gdshader): the per-car emissive copy of M_BrakeDisc is gone. Each brake now gets one additive annulus on the disc's friction band (62-96 % of the disc radius, 2 mm outboard, hidden when cold), so the wheel face and spokes never glow. Heat only builds at brake >= 0.5 and >= 90 km/h, scaled by speed/160; it cools with a 1.2 s constant and shows from heat 0.35. The colour runs dim red to orange, peaking at about a third of the old emission. Flat sub-1 cm plates (vintage cars) still get no ring.
 - Paint "flake": the glitter was the rain drops in car_paint.gdshader, not flake. CarMaterials RAIN_DROPS went from 0.55 to 0.28 and drop_cells from 70 to 100/m (smaller, finer, lower contrast). Strike paint noise p99 is 5.6 (cap 6).
