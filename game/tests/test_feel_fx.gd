@@ -1,0 +1,113 @@
+extends "res://tests/test_case.gd"
+## Feel-first FX pass (lane B, 2026-12-08): world-space wind streaks, nitro air trail, daylight nitro, impact debris and
+## daylight drift smoke. No screen-space effect is added (owner ban on screen-edge and radial blur).
+
+
+func test_wind_streaks_only_at_speed() -> void:
+	check(WindStreaks.target_for(100.0) == 0.0, "streaks below 150 km/h")
+	check(WindStreaks.target_for(WindStreaks.FROM_KMH) == 0.0, "streaks at the threshold")
+	check(WindStreaks.target_for(WindStreaks.FULL_KMH) == 1.0, "streaks not full at full speed")
+	var w := WindStreaks.new()
+	add(w)
+	await frames(2)
+	check(not w._emitter.emitting, "streaks emit with no car")
+	check(w._emitter.local_coords == false, "streaks must stand still in the world")
+	check(w._emitter.amount <= 40, "streak count %d above budget" % w._emitter.amount)
+	await cleanup([w])
+
+
+func test_air_trail_shows_with_nitro_and_fades() -> void:
+	var car := ArcadeCar.new()
+	car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
+	add(car)
+	var t := AirTrail.new()
+	t.car = car
+	t.corners = PackedVector3Array([Vector3(-0.8, 0.4, 2.0), Vector3(0.8, 0.4, 2.0)])
+	car.add_child(t)
+	await frames(1)
+	check(not t.is_showing(), "trail visible before nitro")
+	t.set_active(true)
+	await frames(3)
+	check(t.is_showing(), "trail hidden while nitro burns")
+	t.set_active(false)
+	await frames(int((AirTrail.FADE_S + 0.25) * 60.0))
+	check(not t.is_showing(), "trail still visible after the fade")
+	await cleanup([car])
+
+
+## An 18 m ribbon ran past the chase camera as white slabs (fx_feel 2026-12-08): the drawn trail stops at MAX_LEN_M.
+func test_air_trail_length_is_capped() -> void:
+	var t := AirTrail.new()
+	t.corners = PackedVector3Array([Vector3.ZERO])
+	add(t)
+	await frames(1)
+	t._fade = 1.0
+	t._active = true
+	for k: int in AirTrail.SAMPLES:
+		t._hist.append(PackedVector3Array([Vector3(0.0, 0.0, 1.5 * k)]))
+	t._build(true)
+	var far: float = 0.0
+	for v: Vector3 in t._im.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		far = maxf(far, v.z)
+	check(far > 0.0 and far <= AirTrail.MAX_LEN_M + 0.001, "trail reaches %.2f m, cap %.2f m" % [far, AirTrail.MAX_LEN_M])
+	await cleanup([t])
+
+
+func test_player_car_fx_builds_streaks_and_trail_rivals_do_not() -> void:
+	for rival: bool in [false, true]:
+		var car := ArcadeCar.new()
+		car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
+		var fx := CarFx.new()
+		fx.lamp_pools = rival
+		car.add_child(fx)
+		add(car)
+		await frames(1)
+		check((fx.wind != null) == not rival, "wind streaks on the wrong car (rival=%s)" % rival)
+		check((fx.trail != null) == not rival, "air trail on the wrong car (rival=%s)" % rival)
+		if fx.trail != null:
+			check(fx.trail.corners.size() == 2 and fx.trail.corners[0].z > 0.0, "trail points are not at the tail (+Z)")
+		await cleanup([car])
+
+
+func test_nitro_flame_burns_brighter_by_day() -> void:
+	var f := NitroFlame.new()
+	f.with_light = false
+	add(f)
+	await frames(1)
+	f.set_strength(1.0)
+	f.set_active(true)
+	f.daylight = false
+	await frames(2)
+	var night_glow: float = f._core_mat.albedo_color.r
+	f.daylight = true
+	await frames(2)
+	check(f._core_mat.albedo_color.r > night_glow * 1.5, "daylight flame %.2f not brighter than night %.2f" % [f._core_mat.albedo_color.r, night_glow])
+	check(NitroFlame.LEN_MAX >= 1.4, "nitro flame too short to read on a phone")
+	await cleanup([f])
+
+
+func test_hit_burst_adds_debris() -> void:
+	var s := Sparks.new()
+	add(s)
+	await frames(1)
+	s.burst(Vector3(1.0, 0.5, 2.0))
+	check(s._debris != null and s._debris.emitting, "no debris with the sparks")
+	check(s._debris.global_position.is_equal_approx(Vector3(1.0, 0.5, 2.0)), "debris not at the hit")
+	check(s._debris.visible, "debris hidden during its burst")
+	await frames(int((Sparks.DEBRIS_LIFE_S + 0.3) * 60.0))
+	check(not s._debris.visible, "idle debris emitter still drawn")
+	await cleanup([s])
+
+
+## Drift smoke stood still in the world and left the chase view in ~0.1 s at 120 km/h (fx_feel 2026-12-08).
+func test_drift_smoke_rides_with_the_car() -> void:
+	var sm := TireSmoke.new()
+	add(sm)
+	await frames(1)
+	var pts := PackedVector3Array([Vector3.ZERO, Vector3(1.6, 0.0, 0.0)])
+	sm.update_puffs(pts, PackedFloat32Array([1.0, 1.0]), Vector3.RIGHT, 3.0, Vector3(0.0, 0.0, 10.0), Vector3(0.0, 0.0, -34.0))
+	check(sm._pms[0].initial_velocity_min > 25.0, "puffs do not ride with the car (%.1f m/s)" % sm._pms[0].initial_velocity_min)
+	check(sm._pms[0].direction.z < -0.8, "puffs do not leave along the car's travel")
+	check(sm._pms[0].spread <= 5.0, "a wide spread at speed flings puffs sideways")
+	check(sm._pms[0].damping_min > 2.0, "puffs never slow down: they would ride on with the car")
+	await cleanup([sm])
