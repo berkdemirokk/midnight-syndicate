@@ -51,6 +51,7 @@ const YAW_CENTRED_DAMP: float = 8.0  ## 1/s, extra yaw rate decay at a fully cen
 const YAW_CENTRED_DELAY_S: float = 0.3  ## s the wheel must stay centred before the damping starts: the nose keeps its swing for a moment
 const YAW_CENTRED_FADE_S: float = 0.1  ## s the damping takes to build up after that delay
 const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) during which the cap and the centred damper stay off: they fought the impact spin and held a 286 km/h car square to a thin wall until it tunnelled
+const GUARD_SCRUB_DELAY_S: float = 0.25  ## short impacts and clean glances keep their original collision response
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
 
@@ -120,6 +121,7 @@ var _brake_applied: float = 0.0
 var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, throttle control and exit
 var _centred_t: float = 0.0  ## s the wheel has been (nearly) centred
 var _contact_t: float = 0.0  ## s left of the post-contact hold that keeps the yaw cap and centred damper off
+var _guard_contact_s: float = 0.0
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
 var _static_load_r: float = 1.0
@@ -498,11 +500,34 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			state.angular_velocity -= up_axis * (yaw_rate - signf(yaw_rate) * IMPACT_YAW_MAX_RAD_S)
 	var best: float = 0.0
 	var best_local: Vector3 = Vector3.ZERO
+	var guard_impulse: float = 0.0
+	var guard_normal: Vector3 = Vector3.ZERO
 	for i: int in state.get_contact_count():
-		var imp: float = state.get_contact_impulse(i).length()
+		var impulse: Vector3 = state.get_contact_impulse(i)
+		var imp: float = impulse.length()
 		if imp > best:
 			best = imp
 			best_local = state.get_contact_local_position(i)
+		var other: Object = state.get_contact_collider_object(i)
+		if other is StaticBody3D and other.name == "GuardRails" and other.collision_layer == 32:
+			var material: PhysicsMaterial = other.physics_material_override
+			var normal: Vector3 = state.get_contact_local_normal(i)
+			if material != null and material.friction == 0.0 and not material.rough and absf(normal.y) < 0.3:
+				var load_impulse: float = absf(impulse.dot(normal))
+				guard_impulse += load_impulse
+				guard_normal += Vector3(normal.x, 0.0, normal.z) * load_impulse
+	if guard_normal.length_squared() > DIV_EPS:
+		_guard_contact_s += state.step
+		if _guard_contact_s > GUARD_SCRUB_DELAY_S and spec.guard_scrub_coefficient > 0.0:
+			var n: Vector3 = guard_normal.normalized()
+			var horizontal: Vector3 = Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
+			var tangent: Vector3 = horizontal - n * horizontal.dot(n)
+			var tangent_speed: float = tangent.length()
+			if tangent_speed > DIV_EPS:
+				var reduction: float = minf(spec.guard_scrub_coefficient * guard_impulse * state.inverse_mass, tangent_speed)
+				state.linear_velocity -= tangent / tangent_speed * reduction
+	else:
+		_guard_contact_s = 0.0
 	if best >= spec.hit_min_impulse:
 		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
 
@@ -535,6 +560,7 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_yaw_avg = 0.0
 	_centred_t = 0.0
 	_contact_t = 0.0
+	_guard_contact_s = 0.0
 	_slip_prev = 0.0
 	_servo_dir = 0.0
 	_exit_push_t = 0.0

@@ -408,8 +408,8 @@ func _cone_mesh() -> Mesh:
 func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg: int = 7 if _low else 5
-	var rings: int = 2 if not _low else 1  # Low: a 7-triangle dome; High/Medium a 5-sided 15-triangle dome (35 before fx/perf: 1249 crowns, 43.7k -> 18.7k primitives at the Bogaz High start), 650 m+ away
+	var seg: int = 5
+	var rings: int = 2 if not _low else 1  # Low: five-triangle dome on the far shore, 650 m+ away; placement and density stay unchanged.
 	for r: int in rings:
 		var p0: float = PI * 0.5 * float(r) / float(rings)
 		var p1: float = PI * 0.5 * float(r + 1) / float(rings)
