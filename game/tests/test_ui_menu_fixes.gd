@@ -9,7 +9,7 @@ const SETTINGS: String = "res://ui/menus/settings_menu.tscn"
 func test_pause_panel_hidden_behind_settings() -> void:
 	var pause: PauseMenu = add((load(PAUSE) as PackedScene).instantiate()) as PauseMenu
 	await frames(2)
-	var centre: CenterContainer = pause.get("_centre") as CenterContainer
+	var centre: Control = pause.get("_centre") as Control
 	pause.visible = true
 	check(centre.visible, "pause panel visible before settings")
 	pause.call("_on_settings")

@@ -2,7 +2,7 @@ extends "res://devtools/capture_scenario.gd"
 ## UI audit (2026-12-08): every menu screen and the race HUD at iPhone 2556x1179 on the phone profile, one language per
 ## run (--lang=tr|en, default tr; --notch previews the iPhone safe area). Throwaway profile with cash, two cars and two results. Shots ui_<screen>_<lang>:
 ## onboarding, main, garage (overview, paint, rims, upgrades), city, career, map, loading (pre-race), hud, pause,
-## pause_settings, results_intro, results, settings0 (graphics) .. settings4, store, records. docs/ui/UI_AUDIT_2026-12-08.md ranks them.
+## pause_settings, results_intro, results, settings0 (graphics) .. settings4, store, records, pursuit (police chase entry). docs/ui/UI_AUDIT_2026-12-08.md ranks them.
 
 const MockRace = preload("res://devtools/scenarios/ui_mock_race.gd")
 const MOCK_TRACK: String = "res://devtools/scenarios/ui_mock_track.gd"
@@ -56,7 +56,7 @@ func run() -> void:
 
 	for s: Array in [["city", "res://ui/menus/city_select.tscn"], ["career", "res://ui/menus/event_select.tscn"],
 			["map", "res://ui/menus/district_map.tscn"], ["store", "res://ui/menus/store_menu.tscn"],
-			["records", "res://ui/menus/records_screen.tscn"]]:
+			["records", "res://ui/menus/records_screen.tscn"], ["pursuit", "res://race/pursuit/pursuit_select.tscn"]]:
 		await cap.load_scene(s[1])
 		await cap.wait_frames(SETTLE_FRAMES)
 		await cap.shot("ui_%s%s" % [s[0], t])

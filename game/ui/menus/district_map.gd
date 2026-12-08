@@ -11,21 +11,7 @@ extends Control
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const EVENT_SELECT_SCENE: String = "res://ui/menus/event_select.tscn"
 const SCENE: String = "res://ui/menus/district_map.tscn"
-const EDGE_PX: float = 96.0
-const EDGE_Y_PX: float = 56.0
-const TITLE_PX: int = 56
-const SUB_PX: int = 16
-const LEVEL_PX: int = 40
-const DETAIL_TITLE_PX: int = 40
-const CAPTION_PX: int = 16
-const VAL_PX: int = 22
-const NOTE_PX: int = 16
-const MILESTONE_PX: int = 15
-const MILESTONE_VAL_PX: int = 20
-const DETAIL_W: float = 600.0
-const LEVEL_W: float = 340.0
 const NODE_R: float = 34.0
-const MILESTONE_COLS: int = 4
 ## Node centres as fractions of the map panel: the bay in the south-west, up the strait to the towers, then the crown.
 const NODE_AT: Array[Vector2] = [Vector2(0.16, 0.78), Vector2(0.42, 0.46), Vector2(0.66, 0.24), Vector2(0.84, 0.64), Vector2(0.22, 0.15), Vector2(0.09, 0.15), Vector2(0.14, 0.46), Vector2(0.30, 0.46), Vector2(0.36, 0.15)]  ## a schematic in three rows on the west shore (D1 2026-12-07: the true-to-place layout stacked 7, 8, 2 and 9 under each other on a phone): north row Yildirim (6), Galata (5), Nisantasi (9); middle row Dolapdere (7), Taksim (8), the Bosphorus shore (2); City 01 (1) south; Maslak (3) and the crown (4) across the water
 ## The strait, as fractions of the map panel: a band from the top edge to the bottom right corner.
@@ -85,19 +71,20 @@ var nav: Callable = Router.goto  ## scene change; tests swap in a recorder so th
 
 var _sel: int = 1
 var _back_scene: String = MENU_SCENE
-var _title: Label
+var _header: Dictionary = {}
 var _sub: Label
+var _mile: Label
+var _mile_bar: ProgressBar
 var _level: Label
 var _xp_bar: ProgressBar
 var _xp_text: Label
 var _map: MapPanel
 var _nodes: Array[Button] = []
-var _milestones: GridContainer
 var _d_name: Label
 var _d_status: Label
+var _d_crew: Label
 var _d_body: VBoxContainer
 var _go_btn: Button
-var _back_btn: Button
 
 
 func _ready() -> void:
@@ -105,30 +92,30 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(MenuBackdrop.new(0.0, 0.7))
 	_back_scene = str(Router.take_params().get("back", MENU_SCENE))
+	_header = MSTheme.screen_header(self, "", _on_back)
+	_build_level(_header["right"] as HBoxContainer)
 	var ins: Vector4 = MSTheme.safe_insets()
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
-	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
-	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
-	add_child(margin)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	margin.add_child(col)
-	col.add_child(_header())
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 4))
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(body)
-	body.add_child(_map_column())
-	body.add_child(_detail_panel())
+	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	body.offset_left = ins.x + MSTheme.px(MSTheme.SP_XL)
+	body.offset_top = MSTheme.header_bottom()
+	body.offset_right = -(ins.z + MSTheme.px(MSTheme.SP_2XL))
+	body.offset_bottom = -(ins.w + MSTheme.px(MSTheme.SP_L))
+	body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
+	add_child(body)
+	var left: Control = _map_column()
+	var right: Control = _detail_panel()
+	left.size_flags_stretch_ratio = 62.0  # the map is the hero: ~62% of the width
+	right.size_flags_stretch_ratio = 38.0
+	body.add_child(left)
+	body.add_child(right)
 	_sel = default_district()
 	GameState.claim_milestones()  # milestones reached outside a race (a fifth car bought) are paid when the map opens
 	Settings.changed.connect(_on_settings_changed)
 	GameState.profile_changed.connect(refresh)
 	refresh()
 	_nodes[_sel - 1].grab_focus()
+	MSTheme.stagger([left, right])
 
 
 # --- public --------------------------------------------------------------------------------------------
@@ -181,35 +168,21 @@ func go_to_races() -> void:
 # --- build ---------------------------------------------------------------------------------------------
 
 func _label(text: String, kind: String, px: float, col: Color) -> Label:
-	return MSTheme.make_label(text, kind, MSTheme.font_px(MSTheme.px(px)), col)
+	return MSTheme.make_label(text, kind, MSTheme.px(px), col)
 
 
-func _header() -> Control:
-	var row := HBoxContainer.new()
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title = _label("", "display", TITLE_PX, MSTheme.TEXT)
-	left.add_child(_title)
-	_sub = _label("", "tracked", SUB_PX, MSTheme.MUTED)
-	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long line wraps instead of widening the screen past the viewport
-	_sub.custom_minimum_size.x = 0.0
-	left.add_child(_sub)
-	row.add_child(left)
-	var lv := VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 6)
-	lv.custom_minimum_size = Vector2(LEVEL_W, 0.0)  # not phone-boosted: the level block must not take a third of a 1334x750 screen
-	lv.size_flags_vertical = Control.SIZE_SHRINK_END
-	_level = _label("", "display", LEVEL_PX, MSTheme.PEARL)
-	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	lv.add_child(_level)
+## Header right slot: the level big in digits, XP and rep beside it with the XP bar under.
+func _build_level(slot: HBoxContainer) -> void:
+	_level = _label("", "digits", MSTheme.TYPE_TITLE, MSTheme.PEARL)
+	slot.add_child(_level)
+	var xp := VBoxContainer.new()
+	xp.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_XS))
+	xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_xp_text = _label("", "digits", MSTheme.TYPE_LABEL, MSTheme.TITANIUM)
+	xp.add_child(_xp_text)
 	_xp_bar = _bar()
-	lv.add_child(_xp_bar)
-	_xp_text = _label("", "digits", 15, MSTheme.TITANIUM)
-	_xp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	lv.add_child(_xp_text)
-	row.add_child(lv)
-	return row
+	xp.add_child(_xp_bar)
+	slot.add_child(xp)
 
 
 func _bar() -> ProgressBar:
@@ -224,12 +197,11 @@ func _bar() -> ProgressBar:
 
 func _map_column() -> Control:
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
+	v.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_map = MapPanel.new()
 	_map.screen = self
 	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_map.clip_contents = true
 	_map.resized.connect(_place_nodes)
 	v.add_child(_map)
 	var none := StyleBoxEmpty.new()
@@ -240,13 +212,18 @@ func _map_column() -> Control:
 			b.add_theme_stylebox_override(state, none)
 		b.pressed.connect(_on_node_pressed.bind(d))
 		b.focus_entered.connect(select.bind(d))
+		MSTheme.press_feedback(b)
 		_map.add_child(b)
 		_nodes.append(b)
-	_milestones = GridContainer.new()
-	_milestones.columns = MILESTONE_COLS - (1 if MSTheme.phone else 0)  # phone: the weighted Inter rows ran 35 px past a 1920 screen
-	_milestones.add_theme_constant_override("h_separation", int(MSTheme.GRID_PX * 3))
-	_milestones.add_theme_constant_override("v_separation", int(MSTheme.GRID_PX))
-	v.add_child(_milestones)
+	# one compact strip under the map: owned and completion, then the milestone count with the next one and its cash
+	_sub = _label("", "tracked", MSTheme.TYPE_LABEL, MSTheme.MUTED)
+	_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_sub)
+	_mile = _label("", "digits", MSTheme.TYPE_LABEL, MSTheme.PEARL)
+	_mile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_mile)
+	_mile_bar = _bar()
+	v.add_child(_mile_bar)
 	return v
 
 
@@ -287,74 +264,69 @@ func _place_nodes() -> void:
 func _detail_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", MSTheme.box(MSTheme.PLATE_BG, MSTheme.BORDER))
-	panel.custom_minimum_size = Vector2(DETAIL_W, 0.0)  # not phone-boosted: the map column keeps the rest of a 1334x750 screen
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
+	v.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	panel.add_child(v)
-	_d_name = _label("", "display", DETAIL_TITLE_PX * (0.8 if MSTheme.phone else 1.0), MSTheme.TEXT)
+	_d_name = _label("", "slant", MSTheme.TYPE_TITLE, MSTheme.TEXT)
+	_d_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_d_name)
-	_d_status = _label("", "tracked", CAPTION_PX, MSTheme.MUTED)
+	_d_status = _label("", "tracked", MSTheme.TYPE_LABEL, MSTheme.MUTED)
+	_d_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_d_status)
+	_d_crew = _label("", "body", MSTheme.TYPE_LABEL, MSTheme.TITANIUM)
+	_d_crew.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_d_crew)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
-	ScrollFade.attach(scroll, MSTheme.PLATE_BG)  # a row cut by the bottom edge reads as "more below"
-	var inner := MarginContainer.new()
-	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	inner.add_theme_constant_override("margin_right", int(MSTheme.GRID_PX * 4))  # keeps values clear of the scroll bar
-	scroll.add_child(inner)
+	ScrollFade.attach(scroll, MSTheme.PLATE_BG)  # a block cut by the bottom edge reads as "more below"
 	_d_body = VBoxContainer.new()
 	_d_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_d_body.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 0.5) if MSTheme.phone else int(MSTheme.GRID_PX * 3.5))  # desktop: rows share the panel height
-	inner.add_child(_d_body)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	v.add_child(foot)
-	_back_btn = _button(foot, _on_back, false)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_child(spacer)
-	_go_btn = _button(foot, go_to_races, true)
+	_d_body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	scroll.add_child(_d_body)
+	_go_btn = Button.new()
+	_go_btn.name = "Races"
+	_go_btn.theme_type_variation = &"PrimaryButton"
+	_go_btn.custom_minimum_size = Vector2(0.0, MSTheme.button_h())
+	_go_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_go_btn.add_theme_font_override("font", MSTheme.font("slant"))
+	_go_btn.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_HEADING)))
+	_go_btn.pressed.connect(func() -> void: UiSounds.click())
+	_go_btn.pressed.connect(go_to_races)
+	MSTheme.press_feedback(_go_btn)
+	v.add_child(_go_btn)
 	return panel
 
 
-func _button(parent: Container, handler: Callable, primary: bool) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(MSTheme.BUTTON_MIN_W * (0.75 if primary else 0.5), MSTheme.button_h())
-	b.pressed.connect(func() -> void: UiSounds.click())
-	b.pressed.connect(handler)
-	b.theme_type_variation = &"PrimaryButton" if primary else &"GhostButton"
+## A stat block: STEEL caps caption over a TYPE_HEADING value that wraps whole words; an optional bar under it.
+func _stat(parent: Container, caption_key: String, value: String, col: Color = MSTheme.TEXT, bar: float = -1.0) -> void:
+	var b := VBoxContainer.new()
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_XS))
+	var cap: Label = _label(I18n.t(caption_key), "tracked", MSTheme.TYPE_LABEL, MSTheme.STEEL)
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_child(cap)
+	var val: Label = _label(value, "digits", MSTheme.TYPE_HEADING, col)
+	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # whole words wrap; a long name is never cut
+	b.add_child(val)
+	if bar >= 0.0:
+		var pb: ProgressBar = _bar()
+		pb.value = clampf(bar, 0.0, 1.0)
+		b.add_child(pb)
 	parent.add_child(b)
-	return b
 
 
-func _row(caption_key: String, value: String, col: Color = MSTheme.TEXT) -> void:
+func _pair() -> HBoxContainer:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	var tight: float = 0.7 if MSTheme.phone else 1.0  # phone: smaller rows so the detail rows fit the panel (a long boss name or car name still wraps to two lines)
-	var cap: Label = _label(I18n.t(caption_key), "tracked", CAPTION_PX * tight, MSTheme.MUTED)
-	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(cap)
-	var val: Label = _label(value, "digits", VAL_PX * tight, col)
-	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long reward line wraps instead of widening the panel past the viewport
-	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	val.size_flags_stretch_ratio = 3.0 if MSTheme.phone else 2.0  # phone: the value column wins width, so the boss name wraps later
-	h.add_child(val)
+	h.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	_d_body.add_child(h)
-
-
-func _progress(value: float) -> void:
-	var bar: ProgressBar = _bar()
-	bar.value = clampf(value, 0.0, 1.0)
-	_d_body.add_child(bar)
+	return h
 
 
 func _note(text: String, col: Color) -> void:
-	var l: Label = _label(text, "bold", NOTE_PX, col)
+	var l: Label = _label(text, "body", MSTheme.TYPE_LABEL, col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_d_body.add_child(l)
@@ -377,11 +349,9 @@ static func reward_text(district: int) -> String:
 
 func refresh() -> void:
 	var owned: int = GameState.owned_districts().size()
-	_title.text = I18n.t("district.title")
-	_sub.text = "%s  ·  %s  ·  %s" % [
-		I18n.t("district.owned_count") % [owned, DistrictCatalog.count()],
-		I18n.t("district.completion") % DistrictCatalog.completion_pct(),
-		I18n.t("district.milestones") % [DistrictCatalog.milestones_done(), DistrictCatalog.MILESTONES.size()]]
+	(_header["title"] as Label).text = I18n.t("district.title")
+	(_header["back"] as Button).text = I18n.t("common.back")
+	_sub.text = "%s  ·  %s" % [I18n.t("district.owned_count") % [owned, DistrictCatalog.count()], I18n.t("district.completion") % DistrictCatalog.completion_pct()]
 	var level: int = GameState.get_level()
 	var xp: int = GameState.get_xp()
 	_level.text = I18n.t("district.level") % level
@@ -393,27 +363,25 @@ func refresh() -> void:
 		var hi: int = GameState.xp_for_level(level + 1)
 		_xp_bar.value = float(xp - lo) / float(hi - lo)
 		_xp_text.text = "%s / %s XP  ·  %s %s" % [RaceHUD.group_int(xp), RaceHUD.group_int(hi), RaceHUD.group_int(GameState.get_rep()), I18n.t("results.reward_rep")]
-	_back_btn.text = I18n.t("common.back")
 	_go_btn.text = I18n.t("district.go")
 	_refresh_milestones()
 	_refresh_detail()
 	_map.queue_redraw()
 
 
+## One line: milestones done, then the next open one with its progress and the cash it pays.
 func _refresh_milestones() -> void:
-	for c: Node in _milestones.get_children():
-		_milestones.remove_child(c)
-		c.queue_free()
+	var done: int = DistrictCatalog.milestones_done()
+	var total: int = DistrictCatalog.MILESTONES.size()
+	var text: String = I18n.t("district.milestones") % [done, total]
 	for m: Dictionary in DistrictCatalog.MILESTONES:
 		var p: Array[int] = DistrictCatalog.milestone_progress(m)
-		var done: bool = p[0] >= p[1]
-		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 0)
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_child(_label(I18n.t("milestone.%s" % str(m["id"])), "tracked", MILESTONE_PX, MSTheme.GOLD if done else MSTheme.STEEL))
-		# progress and the cash it pays once (GameState.claim_milestones; paid when this screen opens or on the results)
-		cell.add_child(_label("%d / %d  ·  +%s" % [p[0], p[1], RaceHUD.money(int(m["cash"]))], "digits", MILESTONE_VAL_PX, MSTheme.GOLD if done else MSTheme.PEARL))
-		_milestones.add_child(cell)
+		if p[0] < p[1]:
+			text += "  ·  %s  %d / %d  ·  +%s" % [I18n.t("milestone.%s" % str(m["id"])), p[0], p[1], RaceHUD.money(int(m["cash"]))]
+			break
+	_mile.text = text
+	_mile.add_theme_color_override("font_color", MSTheme.GOLD if done >= total else MSTheme.PEARL)
+	_mile_bar.value = float(done) / float(maxi(total, 1))
 
 
 func _refresh_detail() -> void:
@@ -423,27 +391,24 @@ func _refresh_detail() -> void:
 	_d_name.text = I18n.t(DistrictCatalog.name_key(d))
 	_d_status.text = I18n.t("district.status.%s" % st)
 	_d_status.add_theme_color_override("font_color", STATUS_COL[st])
+	_d_crew.text = I18n.t(DistrictCatalog.crew_key(d))
 	for c: Node in _d_body.get_children():
 		_d_body.remove_child(c)
 		c.queue_free()
-	_row("district.crew", I18n.t(DistrictCatalog.crew_key(d)))
-	_row("district.leader", I18n.t(DistrictCatalog.leader_key(d)))
-	var setup: Dictionary = DistrictCatalog.boss_setup(boss)
-	if not setup.is_empty():
-		_row("district.leader_car", RecordsScreen.car_name(str(setup["car"])))
+	_stat(_d_body, "district.leader", I18n.t(DistrictCatalog.leader_key(d)))
+	_stat(_d_body, "district.boss", I18n.t(EventCatalog.name_key(boss)))
 	var need: int = DistrictCatalog.rep_needed(d)
 	var rep: int = GameState.get_rep()
-	_row("district.rep", "%s / %s" % [RaceHUD.group_int(mini(rep, need)), RaceHUD.group_int(need)], MSTheme.GO if rep >= need else MSTheme.TEXT)
-	_progress(float(rep) / float(maxi(need, 1)))
 	var q: Array[String] = DistrictCatalog.qualifiers(d)
 	var passed: int = DistrictCatalog.qualifiers_passed(d)
-	_row("district.qualifiers", "%d / %d" % [passed, q.size()], MSTheme.GO if passed >= q.size() else MSTheme.TEXT)
-	_progress(float(passed) / float(maxi(q.size(), 1)))
-	_row("district.boss", I18n.t(EventCatalog.name_key(boss)))
-	_row("district.reward", reward_text(d), MSTheme.GOLD)
 	if GameState.owns_district(d):  # the crew challenges an owned district back after DEFENCE_AFTER_RACES career races
 		var left: int = DistrictCatalog.DEFENCE_AFTER_RACES - DistrictCatalog.races_held(d)
-		_row("district.defence", I18n.t("district.defence_now") if left <= 0 else I18n.t("district.defence_in") % left, MSTheme.RED if left <= 0 else MSTheme.TEXT)
+		_stat(_d_body, "district.defence", I18n.t("district.defence_now") if left <= 0 else I18n.t("district.defence_in") % left, MSTheme.RED if left <= 0 else MSTheme.TEXT)
+	else:
+		var row: HBoxContainer = _pair()
+		_stat(row, "district.rep", "%s / %s" % [RaceHUD.group_int(mini(rep, need)), RaceHUD.group_int(need)], MSTheme.GO if rep >= need else MSTheme.TEXT, float(rep) / float(maxi(need, 1)))
+		_stat(row, "district.qualifiers", "%d / %d" % [passed, q.size()], MSTheme.GO if passed >= q.size() else MSTheme.TEXT, float(passed) / float(maxi(q.size(), 1)))
+	_stat(_d_body, "district.reward", reward_text(d), MSTheme.GOLD)
 	match st:
 		DistrictCatalog.STATUS_OWNED:
 			_note(I18n.t("district.note.owned"), MSTheme.GOLD)

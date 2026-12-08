@@ -5,30 +5,22 @@ extends Control
 ## store: the GameState to read (null = the autoload). Tests and captures pass a temporary profile.
 
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
-const EDGE_PX: float = 96.0
-const EDGE_Y_PX: float = 56.0
-const TITLE_PX: int = 40
-const HEAD_PX: int = 16
-const ROW_PX: int = 22
-const ROW_W: float = 1040.0
-const COL_EVENT_W: float = 380.0
-const COL_BEST_W: float = 220.0
-const COL_STARS_W: float = 120.0
-const COL_CAR_W: float = 320.0
-const ROW_GAP_PX: int = 6
+const BEST_W: float = 340.0  ## the time column; wide enough for "12:34.567" at TYPE_TITLE
+const STARS_W: float = 230.0
+const TAB_W: float = 360.0
 const MAX_STARS: int = 3
+const STAGGER_MAX: int = 10
 const GOALS: GDScript = preload("res://core/goals.gd")
 const STAR_PIPS: GDScript = preload("res://ui/theme/star_pips.gd")  ## drawn stars: the brand fonts have no star glyph
 
 var store: Node = null
 var nav: Callable = Router.goto  ## scene change; tests swap in a recorder so the runner scene stays
 
-var _col: VBoxContainer
 var _list: VBoxContainer
-var _back_btn: Button
-var _header_row: Control
+var _back_btn: Button  ## the screen header's BACK
 var _tab_records: Button
 var _tab_goals: Button
+var _tabs_row: Control
 var _goals_note: Label
 var _goals_mode: bool = false  ## the GOALS tab is showing instead of the records
 
@@ -40,48 +32,46 @@ func _ready() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX * 0.6))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
-	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX * 0.6))
-	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", int(ins.x + MSTheme.px(MSTheme.SP_XL)))
+	margin.add_theme_constant_override("margin_top", int(MSTheme.header_bottom()))
+	margin.add_theme_constant_override("margin_right", int(ins.z + MSTheme.px(MSTheme.SP_2XL)))
+	margin.add_theme_constant_override("margin_bottom", int(ins.w + MSTheme.px(MSTheme.SP_L)))
 	add_child(margin)
-	_col = VBoxContainer.new()
-	_col.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	margin.add_child(_col)
-	_col.add_child(MSTheme.make_label(I18n.t("records.title"), "display", MSTheme.px(TITLE_PX), MSTheme.TEXT))
-	_col.add_child(_tabs())
-	_header_row = _header()
-	_col.add_child(_header_row)
-	_goals_note = MSTheme.make_label("", "tracked", MSTheme.px(HEAD_PX), MSTheme.MUTED)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	margin.add_child(col)
+	_tabs_row = _tabs()
+	col.add_child(_tabs_row)
+	_goals_note = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.TITANIUM)
 	_goals_note.visible = false
-	_col.add_child(_goals_note)
+	_goals_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_goals_note)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_col.add_child(scroll)
+	col.add_child(scroll)
 	ScrollFade.attach(scroll)  # a row cut by the bottom edge reads as "more below"
 	_list = VBoxContainer.new()
-	_list.add_theme_constant_override("separation", ROW_GAP_PX)
+	_list.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
-	_back_btn = Button.new()
-	_back_btn.custom_minimum_size = Vector2(MSTheme.BUTTON_MIN_W, MSTheme.button_h())
-	_back_btn.pressed.connect(func() -> void: UiSounds.click())
-	_back_btn.pressed.connect(_on_back)
-	_col.add_child(_back_btn)
+	var head: Dictionary = MSTheme.screen_header(self, I18n.t("records.title"), _on_back)
+	_back_btn = head["back"]
 	populate()
 	_back_btn.grab_focus()
+	var enter: Array = [_tabs_row]
+	enter.append_array(_list.get_children().slice(0, STAGGER_MAX))
+	MSTheme.stagger(enter)
 
 
 ## Fills the list from the store. Safe to call again.
 func populate() -> void:
-	_back_btn.text = I18n.t("common.back")
 	_tab_records.text = I18n.t("records.title")
 	_tab_goals.text = I18n.t("goals.title")
 	# Selected tab = pressed toggle, as on the settings tabs: records has no primary action (brand rule).
 	_tab_records.set_pressed_no_signal(not _goals_mode)
 	_tab_goals.set_pressed_no_signal(_goals_mode)
-	_header_row.visible = not _goals_mode
 	_goals_note.visible = _goals_mode
 	for c: Node in _list.get_children():
 		c.queue_free()
@@ -90,14 +80,20 @@ func populate() -> void:
 		_populate_goals(gs)
 		return
 	var any: bool = false
+	var best_i: int = -1  ## the best row (most stars, first on a tie) gets the accent edge
+	var best_stars: int = 0
 	for i: int in EventCatalog.count():
-		var id: String = EventCatalog.id_at(i)
-		var rec: Dictionary = gs.career_record(id)
+		var rec: Dictionary = gs.career_record(EventCatalog.id_at(i))
 		if not rec.is_empty():
 			any = true
-		_list.add_child(_row(id, rec))
+		if int(rec.get("stars", 0)) > best_stars:
+			best_stars = int(rec["stars"])
+			best_i = i
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		_list.add_child(_row(i + 1, id, gs.career_record(id), i == best_i))
 	if not any:
-		var empty: Label = MSTheme.make_label(I18n.t("records.empty"), "body", MSTheme.px(ROW_PX), MSTheme.MUTED)
+		var empty: Label = MSTheme.make_label(I18n.t("records.empty"), "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(empty)
 
@@ -131,25 +127,25 @@ func _populate_goals(gs: Node) -> void:
 
 func _goal_row(id: String, done: bool, prog: Vector2i) -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", MSTheme.card(MSTheme.PANEL_BG, MSTheme.tint(MSTheme.GO, 0.5) if done else MSTheme.BORDER))
-	card.custom_minimum_size = Vector2(ROW_W * MSTheme.k(), 0.0)
+	card.add_theme_stylebox_override("panel", MSTheme.edged(MSTheme.PANEL_BG, MSTheme.GO) if done else MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
+	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	card.add_child(row)
 	var text := VBoxContainer.new()
-	text.custom_minimum_size = Vector2(COL_EVENT_W * 1.6 * MSTheme.k(), 0.0)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.add_theme_constant_override("separation", 0)
 	row.add_child(text)
-	text.add_child(_cell(I18n.t(GOALS.name_key(id)), COL_EVENT_W * 1.6, ROW_PX, MSTheme.GO if done else MSTheme.TEXT, "bold"))
-	var desc: Label = _cell(I18n.t(GOALS.desc_key(id)), COL_EVENT_W * 1.6, HEAD_PX, MSTheme.MUTED, "body")
-	desc.clip_text = false
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_child(desc)
+	text.add_child(_wrap(I18n.t(GOALS.name_key(id)), "bold", MSTheme.TYPE_HEADING, MSTheme.GO if done else MSTheme.TEXT))
+	text.add_child(_wrap(I18n.t(GOALS.desc_key(id)), "body", MSTheme.TYPE_LABEL, MSTheme.MUTED))
 	var state: String = I18n.t("goals.done") if done else ("%d / %d" % [prog.x, prog.y] if prog.y > 1 else "")
-	row.add_child(_cell(state, COL_STARS_W, ROW_PX, MSTheme.GO if done else MSTheme.TITANIUM, "digits"))
-	var cash: Label = _cell(RaceHUD.money(GOALS.reward(id)), COL_BEST_W * 0.8, ROW_PX, MSTheme.GOLD if not done else MSTheme.MUTED, "digits")
+	var st: Label = MSTheme.make_label(state, "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GO if done else MSTheme.TITANIUM)
+	st.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(st)
+	var cash: Label = MSTheme.make_label(RaceHUD.money(GOALS.reward(id)), "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD if not done else MSTheme.MUTED)
+	cash.custom_minimum_size = Vector2(MSTheme.px(STARS_W), 0.0)
 	cash.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(cash)
 	return card
 
@@ -183,61 +179,72 @@ static func car_name(car_id: String) -> String:
 
 func _tabs() -> Control:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
+	h.add_theme_constant_override("separation", 0)  # one segmented control: the two halves touch
 	_tab_records = _tab_button(h, show_goals.bind(false))
 	_tab_goals = _tab_button(h, show_goals.bind(true))
 	return h
 
 
+## A tab is a toggle: the selected one wears the red edge, the other a quiet plate.
 func _tab_button(parent: Container, handler: Callable) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(MSTheme.BUTTON_MIN_W * 0.6, MSTheme.button_h())
+	b.custom_minimum_size = Vector2(MSTheme.px(TAB_W), MSTheme.button_h())
+	b.add_theme_font_override("font", MSTheme.font("bold"))
+	b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_HEADING)))
+	var plate: StyleBoxFlat = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
+	var picked: StyleBoxFlat = MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED)
+	for state: String in ["normal", "hover", "focus"]:
+		b.add_theme_stylebox_override(state, plate)
+	for state: String in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, picked)
+	b.add_theme_color_override("font_color", MSTheme.TITANIUM)
+	for c: String in ["font_pressed_color", "font_hover_pressed_color", "font_hover_color", "font_focus_color"]:
+		b.add_theme_color_override(c, MSTheme.PEARL)
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.pressed.connect(handler)
+	MSTheme.press_feedback(b)
 	parent.add_child(b)
 	return b
 
 
-func _header() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	row.add_child(_cell(I18n.t("records.col_event"), COL_EVENT_W, HEAD_PX, MSTheme.MUTED, "tracked"))
-	row.add_child(_cell(I18n.t("records.col_best"), COL_BEST_W, HEAD_PX, MSTheme.MUTED, "tracked"))
-	row.add_child(_cell(I18n.t("records.col_stars"), COL_STARS_W, HEAD_PX, MSTheme.MUTED, "tracked"))
-	row.add_child(_cell(I18n.t("records.col_car"), COL_CAR_W, HEAD_PX, MSTheme.MUTED, "tracked"))
-	return row
-
-
-func _row(id: String, rec: Dictionary) -> Control:
+## One leaderboard row: rank, event and car, the best time big, the stars.
+func _row(rank: int, id: String, rec: Dictionary, is_best: bool) -> Control:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER))
-	card.custom_minimum_size = Vector2(ROW_W * MSTheme.k(), 0.0)
+	card.add_theme_stylebox_override("panel", MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.GO) if is_best else MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
+	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	card.add_child(row)
 	var has: bool = not rec.is_empty()
-	row.add_child(_cell(I18n.t(EventCatalog.name_key(id)), COL_EVENT_W, ROW_PX, MSTheme.TEXT, "bold"))
-	row.add_child(_cell(best_text(id, rec) if has else I18n.t("records.none"), COL_BEST_W, ROW_PX, MSTheme.RED if has else MSTheme.MUTED, "digits"))
+	var rk: Label = MSTheme.make_label("%02d" % rank, "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.MUTED)
+	rk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(rk)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text.add_theme_constant_override("separation", 0)
+	row.add_child(text)
+	text.add_child(_wrap(I18n.t(EventCatalog.name_key(id)), "bold", MSTheme.TYPE_HEADING, MSTheme.PEARL if has else MSTheme.TITANIUM))
+	var car: String = str(rec.get("car", ""))
+	text.add_child(_wrap(car_name(car) if has else I18n.t("records.none"), "body", MSTheme.TYPE_LABEL, MSTheme.STEEL))
+	var best: Label = MSTheme.make_label(best_text(id, rec) if has else I18n.t("records.none"), "digits", MSTheme.px(MSTheme.TYPE_TITLE if has else MSTheme.TYPE_HEADING), MSTheme.PEARL if has else MSTheme.MUTED)
+	best.custom_minimum_size = Vector2(MSTheme.px(BEST_W), 0.0)
+	best.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	best.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(best)
 	var stars: int = clampi(int(rec.get("stars", 0)), 0, MAX_STARS)
-	var star_cell := HBoxContainer.new()
-	star_cell.custom_minimum_size = Vector2(COL_STARS_W * MSTheme.k(), 0.0)
-	star_cell.add_theme_constant_override("separation", MSTheme.GRID_PX)
-	var pips: Control = STAR_PIPS.new(MSTheme.px(ROW_PX * 0.9), MAX_STARS)
+	var pips: Control = STAR_PIPS.new(MSTheme.px(MSTheme.TYPE_HEADING), MAX_STARS)
 	pips.call("set_earned", stars)
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	star_cell.add_child(pips)
-	star_cell.add_child(_cell("%d/%d" % [stars, MAX_STARS], COL_STARS_W * 0.4, ROW_PX, MSTheme.MUTED, "digits"))
-	row.add_child(star_cell)
-	var car: String = str(rec.get("car", ""))
-	row.add_child(_cell(car_name(car) if has else I18n.t("records.none"), COL_CAR_W, ROW_PX, MSTheme.TEXT if has else MSTheme.MUTED, "body"))
+	row.add_child(pips)
 	return card
 
 
-func _cell(text: String, w: float, px: int, col: Color, kind: String) -> Label:
-	var l: Label = MSTheme.make_label(text, kind, MSTheme.px(px), col)
-	l.custom_minimum_size = Vector2(w * MSTheme.k(), 0.0)
-	l.clip_text = true
+## Wrapping label: never clipped, so a longer Turkish string takes a second line.
+func _wrap(text: String, kind: String, type_px: int, col: Color) -> Label:
+	var l: Label = MSTheme.make_label(text, kind, MSTheme.px(type_px), col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = MSTheme.px(240.0)
 	return l
 
 

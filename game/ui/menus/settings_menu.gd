@@ -9,16 +9,13 @@ signal closed
 const MAIN_MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const RACE_SCENE_PATH: String = "res://race/race_scene.tscn"
 const TOUCH_PX: float = 88.0  ## base px; MSTheme.px() gives 132 px (44 pt) on the phone layout
-const TITLE_PX: int = 44
-const SECTION_PX: int = 18
-const ROW_LABEL_PX: int = 24
-const VALUE_PX: int = 24
+const SECTION_PX: int = 40  ## = MSTheme.TYPE_TITLE: section titles read as titles, not red captions
+const ROW_LABEL_PX: int = 26
+const VALUE_PX: int = 26
 const DESC_PX: int = 20
 const CONTROL_W: float = 360.0
 const VALUE_W: float = 84.0
-const BACK_W: float = 220.0
-const EDGE_PX: float = 96.0
-const EDGE_Y_PX: float = 48.0
+const RAIL_W: float = 300.0  ## tab rail width; Turkish KONTROLLER / HAKKINDA fit at TYPE_HEADING
 const ROW_GAP_PX: int = 8
 const SECTION_GAP_PX: int = 24
 const VOLUME_PERCENT: float = 100.0
@@ -105,67 +102,73 @@ func _ready() -> void:
 
 func _build() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
-	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
-	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
-	add_child(margin)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", SECTION_GAP_PX)
-	margin.add_child(col)
-
-	var head := HBoxContainer.new()
-	col.add_child(head)
-	_title = MSTheme.make_label("", "display", MSTheme.px(TITLE_PX), MSTheme.TEXT)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(_title)
+	var head: Dictionary = MSTheme.screen_header(self, "", _on_back)
+	_title = head["title"]
+	_back_btn = head["back"]
 	_texts[_title] = "settings.title"
-	_back_btn = Button.new()
-	_back_btn.custom_minimum_size = Vector2(MSTheme.px(BACK_W), MSTheme.px(TOUCH_PX))
-	_back_btn.pressed.connect(func() -> void: UiSounds.back())
-	_back_btn.pressed.connect(_on_back)
-	head.add_child(_back_btn)
 	_texts[_back_btn] = "common.back"
+	_back_btn.custom_minimum_size.y = maxf(MSTheme.button_h(), MSTheme.px(TOUCH_PX))
 
-	var tab_bar := HBoxContainer.new()
-	tab_bar.add_theme_constant_override("separation", MSTheme.GRID_PX)
-	col.add_child(tab_bar)
+	# left: a tab rail (big labels, the shown tab carries the red edge); right: the shown page, scrolling
+	var body := HBoxContainer.new()
+	body.name = "Body"
+	body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_2XL))
+	body.set_anchors_preset(Control.PRESET_FULL_RECT)
+	body.offset_left = ins.x + MSTheme.px(MSTheme.SP_2XL)
+	body.offset_right = -(ins.z + MSTheme.px(MSTheme.SP_2XL))
+	body.offset_top = MSTheme.header_bottom()
+	body.offset_bottom = -(ins.w + MSTheme.px(MSTheme.SP_XL))
+	add_child(body)
+	var rail := VBoxContainer.new()
+	rail.name = "TabRail"
+	rail.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
+	rail.custom_minimum_size.x = MSTheme.px(RAIL_W)
+	body.add_child(rail)
 	var group := ButtonGroup.new()
+	var tab_on: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, MSTheme.px(4))
+	var tab_off: StyleBoxFlat = MSTheme.card(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
+	var tab_hover: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.PEARL, 0.05), Color(0, 0, 0, 0), 0)
+	for sb: StyleBoxFlat in [tab_on, tab_off, tab_hover]:
+		sb.content_margin_left = MSTheme.px(MSTheme.SP_L)
 	for i: int in TAB_TEXT_KEYS.size():
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_group = group
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0.0, MSTheme.px(TOUCH_PX))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h(), MSTheme.px(TOUCH_PX)))
+		b.add_theme_font_override("font", MSTheme.font("display"))
+		b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_HEADING)))
+		b.add_theme_color_override("font_color", MSTheme.STEEL)
+		b.add_theme_color_override("font_hover_color", MSTheme.TITANIUM)
+		b.add_theme_color_override("font_pressed_color", MSTheme.PEARL)
+		b.add_theme_color_override("font_hover_pressed_color", MSTheme.PEARL)
+		b.add_theme_color_override("font_focus_color", MSTheme.PEARL)
+		b.add_theme_stylebox_override("normal", tab_off)
+		b.add_theme_stylebox_override("hover", tab_hover)
+		b.add_theme_stylebox_override("pressed", tab_on)
+		b.add_theme_stylebox_override("hover_pressed", tab_on)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		b.toggled.connect(_on_tab.bind(i))
-		tab_bar.add_child(b)
+		MSTheme.press_feedback(b)
+		rail.add_child(b)
 		_tabs.append(b)
 		_texts[b] = TAB_TEXT_KEYS[i]
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
-	col.add_child(_scroll)
-	ScrollFade.attach(_scroll, MSTheme.GRAPHITE_2)  # a row cut by the bottom edge reads as "more below"
+	body.add_child(_scroll)
+	ScrollFade.attach(_scroll, MSTheme.GRAPHITE)  # a row cut by the bottom edge reads as "more below"
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", SECTION_GAP_PX)
-	var card := PanelContainer.new()  # one graphite card under every tab, as tall as its page (D1 #12: a one-row page left a screen-high empty plate)
-	var csb: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.82), MSTheme.BORDER)
-	csb.border_width_top = 3
-	csb.border_color = MSTheme.tint(MSTheme.TITANIUM, 0.16)
-	csb.content_margin_left = MSTheme.px(36)
-	csb.content_margin_right = MSTheme.px(36)
-	csb.content_margin_top = MSTheme.px(24)
-	csb.content_margin_bottom = MSTheme.px(28)
-	card.add_theme_stylebox_override("panel", csb)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_child(stack)
-	_scroll.add_child(card)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_theme_constant_override("margin_right", MSTheme.px(MSTheme.SP_L))  # room for the scroll bar
+	pad.add_child(stack)
+	_scroll.add_child(pad)
 
 	_build_graphics(_page(stack))
 	_build_controls(_page(stack))
@@ -315,6 +318,7 @@ func show_tab(index: int) -> void:
 	_tabs[index].button_pressed = true
 	_tabs[index].grab_focus()  # keep the focus ring on the shown tab, not on a stale one
 	_scroll.scroll_vertical = 0
+	MSTheme.stagger(_pages[index].get_children().slice(0, 12))
 
 
 func _on_tab(on: bool, index: int) -> void:
@@ -335,7 +339,7 @@ func _option(keys: Array) -> OptionButton:
 
 
 func _value_label() -> Label:
-	var v: Label = MSTheme.make_label("", "digits", MSTheme.px(VALUE_PX), MSTheme.CYAN)
+	var v: Label = MSTheme.make_label("", "digits", MSTheme.px(VALUE_PX), MSTheme.PEARL)
 	v.custom_minimum_size = Vector2(MSTheme.px(VALUE_W), 0.0)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -360,18 +364,20 @@ func _slider_box(s: HSlider, v: Label) -> HBoxContainer:
 	return box
 
 
-## Section header with a hairline under it.
+## Section title (display face, pearl) with a hairline under it. The first section repeats the tab name, so it is skipped.
 func _section(parent: Container, text_key: String) -> void:
+	if parent.get_child_count() == 0 and text_key in TAB_TEXT_KEYS:
+		return
 	if parent.get_child_count() > 0:
 		var gap := Control.new()
 		gap.custom_minimum_size = Vector2(0.0, SECTION_GAP_PX)
 		parent.add_child(gap)
-	var l: Label = MSTheme.make_label("", "tracked", MSTheme.px(SECTION_PX), MSTheme.RED)
+	var l: Label = MSTheme.make_label("", "display", MSTheme.px(SECTION_PX), MSTheme.TEXT)
 	parent.add_child(l)
 	_texts[l] = text_key
 	var rule := ColorRect.new()
-	rule.color = MSTheme.tint(MSTheme.RED, 0.35)
-	rule.custom_minimum_size = Vector2(0.0, 2.0)
+	rule.color = MSTheme.BORDER
+	rule.custom_minimum_size = Vector2(0.0, 1.0)
 	parent.add_child(rule)
 
 
@@ -381,6 +387,7 @@ func _row(parent: Container, text_key: String, control: Control) -> void:
 	line.custom_minimum_size = Vector2(0.0, MSTheme.px(TOUCH_PX))
 	line.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
 	var l: Label = MSTheme.make_label("", "bold", MSTheme.px(ROW_LABEL_PX), MSTheme.TEXT)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(l)
@@ -388,6 +395,14 @@ func _row(parent: Container, text_key: String, control: Control) -> void:
 	line.add_child(control)
 	parent.add_child(line)
 	_texts[l] = text_key
+	_hairline(parent)
+
+
+func _hairline(parent: Container) -> void:
+	var rule := ColorRect.new()
+	rule.color = MSTheme.tint(MSTheme.TITANIUM, 0.07)
+	rule.custom_minimum_size = Vector2(0.0, 1.0)
+	parent.add_child(rule)
 
 
 ## A switch whose whole row is the touch and focus target: label left, switch right.
@@ -396,8 +411,11 @@ func _toggle(parent: Container, text_key: String) -> CheckButton:
 	c.custom_minimum_size = Vector2(0.0, MSTheme.px(TOUCH_PX))
 	c.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.add_theme_font_override("font", MSTheme.font("bold"))
+	c.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(ROW_LABEL_PX)))
 	parent.add_child(c)
 	_texts[c] = text_key
+	_hairline(parent)
 	return c
 
 
