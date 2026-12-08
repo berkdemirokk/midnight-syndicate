@@ -32,7 +32,8 @@ const ROAD_MASK: int = 1  ## world layer: the road's StaticBody3D (the tram's ow
 const ROAD_CROWN_M: float = 0.07  ## road surface over the centre line at the gauge where no ray hits
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
 const LOOK: Dictionary = {
-	"M_Tram_Red": [Color(0.5, 0.04, 0.035), 0.32, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
+	"M_Tram_Red": [Color(0.5, 0.04, 0.035), 0.42, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
+	"M_Tram_RedShade": [Color(0.28, 0.025, 0.02), 0.5, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Cream": [Color(0.86, 0.8, 0.66), 0.4, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Dark": [Color(0.09, 0.09, 0.1), 0.6, 0.2, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Iron_Black": [Color(0.06, 0.06, 0.07), 0.5, 0.6, Color(0, 0, 0), [0.0, 0.0, 0.0]],
@@ -162,6 +163,11 @@ func _material(mat_name: String, ti: int, far: bool = false) -> StandardMaterial
 		m.emission_enabled = true
 		m.emission = look[3]
 		m.emission_energy_multiplier = e
+	if mat_name == "M_Tram_Red" or mat_name == "M_Tram_RedShade":
+		# enamelled sheet: a satin base under a glossy clear coat, so close views get a crisp highlight over soft paint
+		m.clearcoat_enabled = true
+		m.clearcoat = 0.7
+		m.clearcoat_roughness = 0.12
 	if mat_name == "M_Tram_Glass":
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.metallic_specular = 0.45  # 0.8 mirrored the street over the lit interior: the windscreen read solid
