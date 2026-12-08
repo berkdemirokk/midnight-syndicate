@@ -69,3 +69,30 @@ func test_bogaz_lamp_pools_clear_crowned_road_without_changing_other_defaults() 
 	Settings.set_preset(old_preset)
 	Settings.autosave = old_autosave
 	track.free()
+
+
+## Low night: a wash quad on the building front behind a lamp, none where no front stands behind it, none on High.
+func test_facade_wash_only_on_a_building_front_on_low() -> void:
+	var old_preset: String = Settings.get_preset_id()
+	var old_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	var lamp: Array = [{"source": "lamp_head", "position": [4.0, 5.0, 5.0], "color": "#ff9a3c"}]
+	var front: Array = [{"kind": "building", "position": [7.0, 0.0, 5.0], "width_m": 10.0}]
+	var behind_road: Array = [{"kind": "building", "position": [-7.0, 0.0, 5.0], "width_m": 10.0}]
+	var cases: Array = [["low", front, 1], ["low", behind_road, 0], ["high", front, 0]]
+	for c: Array in cases:
+		Settings.set_preset(String(c[0]))
+		var track := CityBuilder.new()
+		track.time_of_day = "night"
+		track._geo = Node3D.new()
+		track.add_child(track._geo)
+		track._c_pos = PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.0, 5.0), Vector2(0.0, 10.0)])
+		track._c_y = PackedFloat32Array([2.0, 2.0, 2.0])
+		track._build_facade_wash(lamp, c[1])
+		var n: int = 0
+		for mmi: Node in track._geo.find_children("FacadeWash_*", "MultiMeshInstance3D", true, false):
+			n += (mmi as MultiMeshInstance3D).multimesh.instance_count
+		check(n == int(c[2]), "%s preset: %d facade wash quads, expected %d" % [c[0], n, c[2]])
+		track.free()
+	Settings.set_preset(old_preset)
+	Settings.autosave = old_autosave
