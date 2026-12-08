@@ -41,6 +41,7 @@ ZF = 0.9    # floor
 ZW = 1.72   # window sill
 ZT = 2.62   # window top
 ZE = 2.78   # eaves
+BOW_Z = 5.28  # bow collector head: its brass strip (top 5.36) meets taksim_tram.gd's contact wire (5.5 m over the road)
 
 
 def body(p, d):
@@ -133,9 +134,9 @@ def body(p, d):
     bx = 3.6
     p.box(bx - 0.5, bx + 0.5, -0.55, 0.55, zc + 0.4, zc + 0.48, DARK)
     for y in (-0.4, 0.4):
-        p.bar(V((bx + 0.4, y, zc + 0.48)), V((bx - 0.6, y * 0.6, 4.6)), 0.05, 0.05, IRON)
-    p.bar(V((bx - 0.6, -0.3, 4.6)), V((bx - 0.6, 0.3, 4.6)), 0.05, 0.05, IRON)
-    p.bar(V((bx - 0.6, -0.55, 4.66)), V((bx - 0.6, 0.55, 4.66)), 0.07, 0.04, BRASS)
+        p.bar(V((bx + 0.4, y, zc + 0.48)), V((bx - 0.6, y * 0.6, BOW_Z)), 0.05, 0.05, IRON)
+    p.bar(V((bx - 0.6, -0.3, BOW_Z)), V((bx - 0.6, 0.3, BOW_Z)), 0.05, 0.05, IRON)
+    p.bar(V((bx - 0.6, -0.55, BOW_Z + 0.06)), V((bx - 0.6, 0.55, BOW_Z + 0.06)), 0.07, 0.04, BRASS)
     if d == 0:
         for y in (-0.4, 0.4):
             p.cyl_y(bx + 0.4, zc + 0.56, 0.1, y - 0.05, y + 0.05, 8, IRON)   # spring drums
@@ -330,10 +331,10 @@ def body0(p):
     bx = 3.6
     p.box(bx - 0.5, bx + 0.5, -0.55, 0.55, zc + 0.4, zc + 0.48, DARK)
     for y in (-0.4, 0.4):
-        p.bar(V((bx + 0.4, y, zc + 0.48)), V((bx - 0.6, y * 0.6, 4.6)), 0.05, 0.05, IRON)
+        p.bar(V((bx + 0.4, y, zc + 0.48)), V((bx - 0.6, y * 0.6, BOW_Z)), 0.05, 0.05, IRON)
         p.cyl_y(bx + 0.4, zc + 0.56, 0.1, y - 0.05, y + 0.05, 10, IRON)
-    p.bar(V((bx - 0.6, -0.3, 4.6)), V((bx - 0.6, 0.3, 4.6)), 0.05, 0.05, IRON)
-    p.bar(V((bx - 0.6, -0.55, 4.66)), V((bx - 0.6, 0.55, 4.66)), 0.07, 0.04, BRASS)
+    p.bar(V((bx - 0.6, -0.3, BOW_Z)), V((bx - 0.6, 0.3, BOW_Z)), 0.05, 0.05, IRON)
+    p.bar(V((bx - 0.6, -0.55, BOW_Z + 0.06)), V((bx - 0.6, 0.55, BOW_Z + 0.06)), 0.07, 0.04, BRASS)
     for x in (-5.2, 5.2):
         p.prism("x", x - 0.35, x + 0.35, _oct(-0.9, -0.45, zc - 0.1, zc + 0.08, 0.03), DARK)
     for sgn in (-1, 1):

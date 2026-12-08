@@ -47,7 +47,11 @@ func test_dressing_and_vistas() -> void:
 	check(dr.vistas == 3, "vista landmarks: %d" % dr.vistas)  # watch tower, Galata-type tower, gateway arch
 	metric("taksim_balcony_flags", dr.balcony_flags)
 	metric("taksim_toned_blocks", dr.toned)
-	check(dr.balcony_flags == 3, "balcony flags: %d" % dr.balcony_flags)
+	check(dr.balcony_flags == 8, "balcony flags: %d" % dr.balcony_flags)
+	metric("taksim_flower_boxes", dr.flower_boxes)
+	check(dr.flower_boxes >= 40, "only %d balcony flower boxes" % dr.flower_boxes)
+	metric("taksim_shop_bays", dr.shop_bays)
+	check(dr.shop_bays >= 150, "only %d first-row shop bays glazed" % dr.shop_bays)
 	check(dr.toned > 0, "no kit block got a stone tone")
 	var shops: Node = track.get_node_or_null("Shops")
 	check(shops != null and shops.shops == 2, "hero shop fronts: %s" % (str(shops.shops) if shops != null else "none"))
@@ -70,6 +74,8 @@ func test_tram_beside_the_line() -> void:
 		return
 	check(tram.lods == 2, "tram LODs: %d" % tram.lods)
 	check(tram.rail_length_m >= 1500.0, "rails only %.0f m" % tram.rail_length_m)
+	check(tram.catenary_spans >= 20, "overhead line spans: %d" % tram.catenary_spans)
+	check(tram.route_boards == 2, "route boards: %d" % tram.route_boards)
 	var xf: Transform3D = tram.tram_xf
 	var half: float = track.width * 0.5
 	var crowd: Node = track.get_node("Crowd")
@@ -105,6 +111,8 @@ func test_street_setts_and_bollards() -> void:
 	check(st.hidden_markings >= 18, "lane markings still drawn (%d hidden)" % st.hidden_markings)
 	check(st.hidden_walls >= 9, "concrete kerb wall still drawn (%d hidden)" % st.hidden_walls)
 	check(st.bollards >= 1800, "only %d bollards" % st.bollards)
+	metric("taksim_rope_gaps", st.rope_gaps)
+	check(st.rope_gaps >= 40, "the rope runs unbroken (%d open bays)" % st.rope_gaps)
 	var road: Node = track.find_child("Road", true, false)
 	var asphalt: int = 0
 	var colliders: int = 0
@@ -118,4 +126,31 @@ func test_street_setts_and_bollards() -> void:
 					asphalt += 1
 	check(asphalt == 0, "%d road surfaces still asphalt" % asphalt)
 	check(colliders >= 9, "the kerb wall lost its colliders (%d)" % colliders)
+	await cleanup([track])
+
+
+## Cafe terraces (lead 2026-12-08): tables on the pavement, clear of the racing corridor, and no crowd card or figure
+## standing among them.
+func test_cafe_terraces_clear() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var shops: Node = track.get_node_or_null("Shops")
+	var crowd: Node = track.get_node_or_null("Crowd")
+	check(shops != null and crowd != null, "Taksim has no Shops or Crowd node")
+	if shops == null or crowd == null:
+		return
+	metric("taksim_terrace_tables", shops.tables)
+	check(shops.tables >= 6, "only %d terrace tables" % shops.tables)
+	var half: float = track.width * 0.5
+	var inside: int = 0
+	for tr: Dictionary in shops.TERRACES:
+		for rec: Array in crowd.placed:
+			var p: Vector3 = (rec[0] as Transform3D).origin
+			var s: float = track.get_progress(p)
+			var lat: float = track.get_lateral_offset(p, s)
+			if absf(s - float(tr["s"])) < float(tr["len"]) * 0.5 and (lat < 0.0) == (int(tr["side"]) == 0) and absf(lat) > half + float(shops.TERRACE_IN_M) and absf(lat) < half + float(shops.TERRACE_OUT_M):
+				inside += 1
+	metric("taksim_people_in_terraces", inside)
+	check(inside == 0, "%d people stand among the cafe tables" % inside)
 	await cleanup([track])
