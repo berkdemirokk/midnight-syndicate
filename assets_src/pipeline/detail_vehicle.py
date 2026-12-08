@@ -326,6 +326,32 @@ def shape_vintage(bm, roof, axles, paint):
     return moved, seams
 
 
+def tailgate(bm, me, z_top=1.08, gap_w=0.006, gap_d=0.004, rim_w=0.025, panel_d=0.008):
+    """The wagon tailgate (scorecard round 3: "a flat board"): the lower tailgate, the rear-facing wood below the
+    hatch glass, sits gap_d behind the body inside a gap_w dark shut line, and its Wood_Panel infill sits panel_d deeper
+    again inside a rim_w sloped wood moulding (the frame-and-panel build of a real woodie tailgate)."""
+    panel, frame = mat_index(me, "Wood_Panel"), mat_index(me, "Wood_Frame")
+    gap = mat_index(me, "Trim")
+    gap = gap if gap >= 0 else mat_index(me, "Chassis")
+    if min(panel, frame, gap) < 0:
+        return 0, 0
+    tail_y = max(v.co.y for f in bm.faces if f.material_index in (panel, frame) for v in f.verts)
+
+    def rear(mats):
+        return [f for f in bm.faces if f.material_index in mats and f.normal.y > 0.6
+                and f.calc_center_median().y > tail_y - 0.12 and f.calc_center_median().z < z_top]
+
+    shut = bmesh.ops.inset_region(bm, faces=rear((panel, frame)), thickness=gap_w, depth=-gap_d,
+                                  use_even_offset=True, use_boundary=True)["faces"]
+    for f in shut:
+        f.material_index = gap
+    rim = bmesh.ops.inset_region(bm, faces=rear((panel,)), thickness=rim_w, depth=-panel_d,
+                                 use_even_offset=True, use_boundary=True)["faces"]
+    for f in rim:
+        f.material_index = frame
+    return len(shut), len(rim)
+
+
 def close_seams(bm, paint, target=0.004, reach=0.025):
     """Every open border vertex of a paint panel that faces a border vertex of another panel across a tangential gap
     (wider than target, closer than reach, same facing) moves half of the extra width toward it; both sides do,
@@ -388,6 +414,8 @@ def main():
         shaped = shape_vintage(bm, preset == "vintage_wagon", [axles[0], axles[-1]],
                                next(i for i, m in enumerate(me.materials) if m and m.name.startswith("Paint_")))
         print("SHAPE axles=%s fender_verts=%d seam_verts=%d" % (axles, shaped[0], shaped[1]))
+        if preset == "vintage_wagon":
+            print("TAILGATE shut_faces=%d rim_faces=%d" % tailgate(bm, me))
     n_head = lamp_bezels(bm, me, "Lamp_Glass", True)
     n_tail = lamp_bezels(bm, me, "Lens_Red", False)
     n_grille = grille(bm, me)

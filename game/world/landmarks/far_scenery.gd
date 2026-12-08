@@ -20,9 +20,11 @@ const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, 
 ## Stone 0.92 with dome 0.62 and glass 1.0 read as one flat cream cut-out (gpu_verify 20261203_191912): the dome stays
 ## darker than the walls and the windows brighter, so the hall keeps its form.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.76, 0.63, 0.47), Color(1.0, 0.5, 0.13)],
-	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.75, 0.38, 0.08)],
-	"M_Glass": [Color(0.12, 0.15, 0.19), Color(1.0, 0.92, 0.5)],  # night windows paler than the gold stone: lit openings (vertex colour is 8 bit, so not above 1)
+	## 2026-12-08 lead look note: the gold read as an orange toy; pale stone under warm-white floods, honey not orange,
+	## windows the warmest accent (stone was 0.76, 0.63, 0.47 / 1.0, 0.5, 0.13; dome night 0.75, 0.38, 0.08; glass 1.0, 0.92, 0.5)
+	"M_Stone": [Color(0.78, 0.73, 0.64), Color(0.78, 0.6, 0.38)],
+	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.5, 0.38, 0.24)],
+	"M_Glass": [Color(0.12, 0.15, 0.19), Color(1.0, 0.72, 0.3)],  # night windows paler than the gold stone: lit openings (vertex colour is 8 bit, so not above 1)
 	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
 	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.25, 0.19, 0.12)]}
@@ -413,7 +415,7 @@ func _build_mosque() -> void:
 				# Night: ground floods aimed at the road side. Faces toward the road are lit, side faces and roofs fall off,
 				# and the light fades with height, so the hall, the dome and the minarets read as lit relief on Low too.
 				var h: float = clampf((wp.y - MOSQUE_AT.y) / 90.0, 0.0, 1.0)
-				var night_shade: float = lerpf(0.3, 1.15, clampf(nw.dot(front) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(1.0, 0.62, h) * lerpf(1.0, 0.7, maxf(nw.y, 0.0))
+				var night_shade: float = lerpf(0.3, 1.15, clampf(nw.dot(front) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(1.0, 0.45, h) * lerpf(1.0, 0.7, maxf(nw.y, 0.0))
 				var shade: float = lerpf(day_shade, night_shade, _k)
 				var tint: Color = Color.WHITE
 				if ao != null:

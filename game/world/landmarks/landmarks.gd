@@ -34,15 +34,15 @@ const PHOTO_OFF_M: float = 0.62  ## in front of the window surrounds (0.54 m pro
 const PHOTO_END_M: float = 320.0  ## to the end of LOD1
 const PHOTO_GLOW: float = 1.3
 const HALL_CENTRE_LOCAL: Vector3 = Vector3(0.0, 8.0, -18.0)  ## local (Godot) centre of the prayer hall, at the walls' mid-height
-const WARM: Color = Color(1.0, 0.64, 0.3)  ## sodium floodlight gold (0.74, 0.46 read as cold white on pale stone)
+const WARM: Color = Color(1.0, 0.74, 0.5)  ## about 3000 K warm-white flood (was sodium gold 1.0, 0.64, 0.3: the hall read flat orange, lead 2026-12-08)
 const DOME_MATERIAL: String = "M_Dome"  ## the lathe-built domes, turret caps, pencil caps and the rib prisms on the dome
 const CREASE_COS: float = 0.5  ## faces more than 60 degrees apart keep a hard edge (rib sides, the dome rim)
 
 ## Surface name (glTF material name from the kit) -> look. glow is emission at night in units of the shader.
 const MATERIALS: Dictionary = {
-	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 1.25, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "glow_color": Color(1.0, 0.6, 0.24)},
-	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.75, "glow_color": WARM},
-	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 1.8, "flood": 0.0, "glow_color": Color(1.0, 0.7, 0.35)},
+	"M_Stone": {"base": Color(0.92, 0.89, 0.83), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 1.5, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "tex_sat": 0.5, "glow_color": Color(1.0, 0.76, 0.5)},
+	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.45, "glow_color": WARM},  ## a touch darker than the walls
+	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 2.6, "flood": 0.0, "glow_color": Color(1.0, 0.6, 0.24)},  ## the warmest, brightest accent
 	"M_Lamp": {"base": Color(1.0, 0.88, 0.6), "rough": 0.3, "metal": 0.0, "glow": 6.0, "flood": 0.0, "glow_color": Color(1.0, 0.85, 0.55)},
 	"M_Iron": {"base": Color(0.1, 0.1, 0.11), "rough": 0.4, "metal": 0.8, "glow": 0.0, "flood": 0.1, "glow_color": WARM},
 	"M_Paving": {"tex": "large_sandstone_blocks_01", "tile": 3.0, "base": Color(0.8, 0.77, 0.72), "rough": 0.6, "metal": 0.0, "glow": 0.0, "flood": 0.25, "glow_color": WARM},
@@ -362,6 +362,7 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("glow", p.glow)
 	m.set_shader_parameter("flood", p.flood)
 	m.set_shader_parameter("course_m", float(p.get("course", 0.0)))
+	m.set_shader_parameter("tex_sat", float(p.get("tex_sat", 1.0)))
 	if p.has("tex"):  # photo-based CC0 set (Poly Haven), projected in model space
 		m.set_shader_parameter("albedo_tex", load(CC0_DIR + str(p.tex) + "/basecolor.jpg"))
 		m.set_shader_parameter("rough_tex", load(CC0_DIR + str(p.tex) + "/roughness.jpg"))
