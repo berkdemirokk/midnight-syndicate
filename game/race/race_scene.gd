@@ -519,8 +519,8 @@ func _ensure_environment() -> void:
 
 
 ## The spec a rival drives: a private copy with the loose-car settings floored at the lowest values the other cars use.
-## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Rostgard
-## Bruiser: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
+## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Blackridge
+## Ironclad: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
 ## 2026-11-29); with the floors it is 1 to 2. The player's own car is never passed through here.
 static func rival_spec(spec: CarSpec) -> CarSpec:
 	var out: CarSpec = spec.duplicate() as CarSpec

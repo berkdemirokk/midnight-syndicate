@@ -2,7 +2,7 @@ class_name TrafficCar
 extends RigidBody3D
 ## One civilian car: a velocity-driven RigidBody3D (no gravity, upright, height follows the road). TrafficSystem
 ## decides the wanted speed and lane; drive() steers to it. A race car that hits it pushes it for HIT_FREE_S
-## (the driving controller is off), then it eases back to its lane. Forward is -Z, the Rostgard Civic is modelled
+## (the driving controller is off), then it eases back to its lane. Forward is -Z, the traffic sedan is modelled
 ## nose +Z so its visual is turned 180 degrees.
 
 const BODY_LAYER: int = 2  ## vehicles, the layer the race cars collide with

@@ -123,19 +123,19 @@ const CARS: Array[Dictionary] = [
 	},
 	{
 		"id": "arden_havoc", "scene": "res://vehicles/arden_havoc/arden_havoc.tscn",
-		"spec": "res://vehicles/specs/arden_havoc.tres", "name": "Rostgard Havoc",
+		"spec": "res://vehicles/specs/arden_havoc.tres", "name": "Blackridge Wildfire",
 		"len": 4.87, "width": 2.11, "height": 1.368,  # source GLB bounding box (metres), muscle-coupe.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.36, "wheelbase": 2.79,
 	},
 	{
 		"id": "arden_ramjet", "scene": "res://vehicles/arden_ramjet/arden_ramjet.tscn",
-		"spec": "res://vehicles/specs/arden_ramjet.tres", "name": "Rostgard Ramjet",
+		"spec": "res://vehicles/specs/arden_ramjet.tres", "name": "Blackridge Hardline",
 		"len": 4.968, "width": 2.036, "height": 1.368,  # source GLB bounding box (metres), ram-air-coupe.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},
 	{
 		"id": "arden_shaker", "scene": "res://vehicles/arden_shaker/arden_shaker.tscn",
-		"spec": "res://vehicles/specs/arden_shaker.tres", "name": "Rostgard Shaker",
+		"spec": "res://vehicles/specs/arden_shaker.tres", "name": "Blackridge Stampede",
 		"len": 4.968, "width": 2.036, "height": 1.368,  # source GLB bounding box (metres), shaker-hood-coupe.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},
@@ -159,7 +159,7 @@ const CARS: Array[Dictionary] = [
 	},
 	{
 		"id": "arden_bruiser", "scene": "res://vehicles/arden_bruiser/arden_bruiser.tscn",
-		"spec": "res://vehicles/specs/arden_bruiser.tres", "name": "Rostgard Bruiser",
+		"spec": "res://vehicles/specs/arden_bruiser.tres", "name": "Blackridge Ironclad",
 		"len": 4.968, "width": 2.036, "height": 1.382,  # source GLB bounding box (metres), supercharged-street-machine.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},

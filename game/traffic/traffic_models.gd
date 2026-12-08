@@ -1,6 +1,6 @@
 class_name TrafficModels
 extends RefCounted
-## Shared meshes of the civilian traffic cars: the Rostgard Civic LODs (same GLBs as ParkedCars) and three CC BY 4.0 vans
+## Shared meshes of the civilian traffic cars: the traffic sedan LODs (same GLBs as ParkedCars) and three CC BY 4.0 vans
 ## and cabs (LOD1 and LOD2 only). Each model is split per LOD into body (everything except paint and lamps), paint
 ## (one material per colour), head and tail lamp surfaces. Baked once per process and model, shared by every TrafficCar.
 
@@ -8,14 +8,14 @@ const HEAD_NAME: String = "M_LightFront"
 const TAIL_NAME: String = "M_LightRear"
 const LOD_COUNT: int = 3
 
-## Pool order: index 0 is the Rostgard Civic (ParkedCars), the rest are the prepared traffic models by car id.
+## Pool order: index 0 is the traffic sedan (ParkedCars), the rest are the prepared traffic models by car id.
 const MODEL_IDS: Array[String] = ["arden_civic", "traffic_cab", "traffic_van", "traffic_panel_van"]
 
 static var _cache: Dictionary = {}  ## "model:lod" -> bake
 static var _paints: Array[StandardMaterial3D] = []
 
 
-## shortcut: only the Rostgard Civic is in the pool. The three CC BY traffic models are baked and recorded but fail the
+## shortcut: only the traffic sedan is in the pool. The three CC BY traffic models are baked and recorded but fail the
 ## studio gate (boxy read, paint not tinted in evidence/screens/car_studio_traffic). upgrade: fix the bake, then return MODEL_IDS.size().
 static func model_count() -> int:
 	return 1

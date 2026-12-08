@@ -1,5 +1,5 @@
 extends "res://devtools/capture_scenario.gd"
-## Evaluation studio for the Rostgard Shaker (CC BY 4.0 model, copy of car_studio_shaker with its own camera marks). Built in code, for looking at the car only (not a game scene).
+## Evaluation studio for the Blackridge Stampede (CC BY 4.0 model, copy of car_studio_shaker with its own camera marks). Built in code, for looking at the car only (not a game scene).
 ## The stage is ShowroomSet: glossy mirror floor, contact shadow, three-point softbox lighting, gradient backdrop, neon.
 ## Shots: empty_studio (car hidden, baseline perf), front34, rear34, side, wheel_closeup, lights_on,
 ## lod1, lod2 (forced at 40 m and 100 m), paint_variants (three paints side by side).

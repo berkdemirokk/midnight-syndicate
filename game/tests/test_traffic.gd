@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Civilian traffic (game/traffic). Checks: preset counts, the shared Rostgard Civic meshes, lane keeping and the fixed
+## Civilian traffic (game/traffic). Checks: preset counts, the shared traffic sedan meshes, lane keeping and the fixed
 ## count on City 01 with one racing car, brake lamps, a push on contact, and a 5-AI one-lap race with traffic that must
 ## finish inside the stuck limits of the City 01 sweep races (total 8, 3 per car) with no traffic on the grid.
 
@@ -253,7 +253,7 @@ func test_five_ai_race_with_traffic_finishes() -> void:
 func test_pool_models_have_lods_and_length() -> void:
 	# Cabs and vans ship LOD1 and LOD2 only (no LOD0): the pool starts them at LOD1, and each bakes with the lamp surfaces.
 	check(TrafficModels.MODEL_IDS.size() == 4, "the three new traffic models must be baked: %d ids" % TrafficModels.MODEL_IDS.size())
-	check(TrafficModels.model_count() == 1, "only the Rostgard Civic is in the pool until the new models pass the studio gate")
+	check(TrafficModels.model_count() == 1, "only the traffic sedan is in the pool until the new models pass the studio gate")
 	for model: int in range(1, TrafficModels.MODEL_IDS.size()):
 		check(TrafficModels.first_lod_of(model) == 1, "model %d must start at LOD1" % model)
 		for i: int in range(1, TrafficModels.LOD_COUNT):

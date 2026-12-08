@@ -139,7 +139,7 @@ const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var wall_wash_spacing_m: float = 35.0
 ## Waterfront floodlights: one cool-white spot above each container stack and gantry crane base, aimed at it.
 ## No distance fade: the stacks sit 100 to 300 m from the promenade, past the normal fade.
-@export var parked_car_count: int = 80  ## Rostgard Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
+@export var parked_car_count: int = 80  ## traffic sedan traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
 @export var parked_car_count_desktop: int = 0  ## > 0: parked_car_count on the desktop detail profile; 0 = parked_car_count everywhere
 const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
 ## Medium/High on the phone profile: 35/90 put 56k primitives of parked cars in the Bogaz High launch at GO + 3.3 s
