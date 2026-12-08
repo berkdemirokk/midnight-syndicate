@@ -11,7 +11,7 @@ const POOL_STRENGTH: float = 0.42
 const WASH_RADIUS_M: float = 3.8
 const WASH_UP_M: float = 2.0  ## wash centre above the fascia anchor: the stone between the fascia and the first-floor sills
 const WASH_STRENGTH: float = 0.34
-const TINT: Color = Color(1.0, 0.68, 0.38)
+const TINT: Color = Color(0.82, 0.88, 1.0)  ## cool white boutique light (night palette 2026-12-08); the windows stay warm
 ## blocks without fascia anchors: local shop-window centres (x, fascia height)
 const EXTRA: Dictionary = {"bld_ns_s1r": [Vector2(0.0, 5.0)], "bld_ns_s1": [Vector2(0.0, 5.0)]}
 

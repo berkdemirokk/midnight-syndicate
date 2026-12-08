@@ -61,16 +61,30 @@ func _dist_to_road(c: Dictionary, p: Vector2) -> float:
 	return best
 
 
+## Lane D depth pass (assets_src/world/tracks/istanbul_yildirim/place_depth.py, 2026-12-08) runs after the details pass:
+## it takes four first-row blocks and their facade props out for side alleys and appends the alley parts (tagged
+## depth_alley), recorded in checks.depth_pass.removed. The original instances keep their order; the details props still
+## come after all of them.
+func _depth_removed(l: Dictionary, kind: String) -> int:
+	return int(((l.get("checks", {}) as Dictionary).get("depth_pass", {}) as Dictionary).get("removed", {}).get(kind, 0))
+
+
 func test_layout_appends_without_moving_anything() -> void:
 	var l: Dictionary = _layout()
-	var inst: Array = l["instances"]
+	var inst: Array = []
+	for v: Variant in l["instances"]:
+		if not (v as Dictionary).get("depth_alley", false):
+			inst.append(v)
 	var new_props: Array[Dictionary] = _new_props(l)
+	var gone: int = _depth_removed(l, "building") + _depth_removed(l, "prop") + _depth_removed(l, "building_lod2_only")
+	var pre_n: int = PRE_INSTANCES - gone
 	metric("instances_total", inst.size())
 	metric("new_instances", new_props.size())
-	check(inst.size() == PRE_INSTANCES + NEW_INSTANCES, "layout has %d instances, expected %d + %d" % [inst.size(), PRE_INSTANCES, NEW_INSTANCES])
+	metric("depth_pass_removed", gone)
+	check(inst.size() == pre_n + NEW_INSTANCES, "layout has %d instances, expected %d + %d" % [inst.size(), pre_n, NEW_INSTANCES])
 	check(new_props.size() == NEW_INSTANCES, "%d new prop instances, expected %d" % [new_props.size(), NEW_INSTANCES])
 	# new instances come last, so every earlier index is untouched
-	for i: int in range(mini(PRE_INSTANCES, inst.size())):
+	for i: int in range(mini(pre_n, inst.size())):
 		if String((inst[i] as Dictionary)["asset"]).begins_with("yd_"):
 			check(false, "a new prop sits at index %d, inside the pre-existing range" % i)
 			break
@@ -97,7 +111,7 @@ func test_layout_appends_without_moving_anything() -> void:
 		check(String(d["kind"]) == "prop", "%s is not kind prop" % String(d["asset"]))
 	# the SHATO STEAK HOUSE sign: one instance, same place
 	var shato: int = 0
-	for i: int in range(mini(PRE_INSTANCES, inst.size())):
+	for i: int in range(mini(pre_n, inst.size())):
 		var d: Dictionary = inst[i]
 		if String(d["asset"]) == "sign_shato":
 			shato += 1
@@ -106,13 +120,15 @@ func test_layout_appends_without_moving_anything() -> void:
 			check(absf(float(d["s_offset_m"]) - SHATO_S) < 0.001, "the SHATO sign s offset changed")
 	check(shato == 1, "%d SHATO sign instances in the pre-existing range, expected 1" % shato)
 	var pre_kinds: Dictionary = {}
-	for i: int in range(mini(PRE_INSTANCES, inst.size())):
+	for i: int in range(mini(pre_n, inst.size())):
 		var k: String = String((inst[i] as Dictionary)["kind"])
 		pre_kinds[k] = int(pre_kinds.get(k, 0)) + 1
 	metric("pre_buildings", int(pre_kinds.get("building", 0)))
 	metric("pre_lod2_buildings", int(pre_kinds.get("building_lod2_only", 0)))
-	check(int(pre_kinds.get("building", 0)) == 210 and int(pre_kinds.get("building_lod2_only", 0)) == 377, "building counts changed: %s" % str(pre_kinds))
-	check(int(pre_kinds.get("prop", 0)) == PRE_INSTANCES - 210 - 377, "prop count changed: %s" % str(pre_kinds))
+	var b_n: int = 210 - _depth_removed(l, "building")
+	var l2_n: int = 377 - _depth_removed(l, "building_lod2_only")
+	check(int(pre_kinds.get("building", 0)) == b_n and int(pre_kinds.get("building_lod2_only", 0)) == l2_n, "building counts changed: %s" % str(pre_kinds))
+	check(int(pre_kinds.get("prop", 0)) == pre_n - b_n - l2_n, "prop count changed: %s" % str(pre_kinds))
 
 
 func test_no_new_prop_in_the_road_corridor_or_the_forbidden_stretches() -> void:

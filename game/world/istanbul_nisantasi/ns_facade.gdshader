@@ -110,7 +110,9 @@ void fragment() {
 			vec3 hit = vec3(l, 0.0) + dn * t;
 			vec2 img = clamp(0.5 + hit.xy * 0.5 / (1.0 + hit.z * (1.0 / shop_back_frac - 1.0)), 0.004, 0.996);
 			suv = (q + img) * 0.5;
-			room_shade = mix(1.0, 0.8, hit.z);   // the far room a touch dimmer than the shop floor behind the glass
+			room_shade = mix(1.0, 0.72, hit.z);   // the far room dimmer than the shop floor behind the glass
+			// reveal: the stone jamb throws a soft shadow on the first 10 % inside the frame, so the glass sits back in the wall
+			room_shade *= mix(0.45, 1.0, smoothstep(0.98, 0.86, max(abs(l.x), abs(l.y))));
 		}
 	}
 	vec3 tex = textureGrad(albedo_tex, suv, dFdx(UV), dFdy(UV)).rgb;

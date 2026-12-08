@@ -295,6 +295,7 @@ func _material(nm: String, kit_id: String) -> Material:
 			sm.set_shader_parameter("roughness", 0.1)
 			sm.set_shader_parameter("shop_room", shop_room)   # parallax room behind the glass (ns_facade)
 			sm.set_shader_parameter("shop_warm", Vector3(1.08, 0.97, 0.84))   # ~3200 K boutique light
+			sm.set_shader_parameter("shop_depth_m", 4.5)   # 3 m read as a card on the glass from the race camera (lane D 2026-12-08)
 			m = sm
 		"M_NS_Impostor":
 			var sm := _shader_mat("%s_imp_basecolor.png" % kit_id)
