@@ -7,7 +7,7 @@ extends Node3D
 
 const POOL_RADIUS_M: float = 4.6
 const POOL_OUT_M: float = 3.8  ## pool centre in front of the facade: over the 3-4 m pavement and onto the kerb lane, past the barrier the race camera looks over
-const POOL_STRENGTH: float = 0.4  ## the pool lights the marble pattern (ns_marble_pool) instead of a flat wash (lead review round 3)
+const POOL_STRENGTH: float = 0.58  ## round 5: 0.4 read modest in the race view; the pool lights the marble pattern (ns_marble_pool) instead of a flat wash (lead review round 3)
 const WASH_RADIUS_M: float = 3.8
 const WASH_UP_M: float = 2.0  ## wash centre above the fascia anchor: the stone between the fascia and the first-floor sills
 const WASH_STRENGTH: float = 0.34
