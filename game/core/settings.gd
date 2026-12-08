@@ -16,6 +16,9 @@ const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
 const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]
 const BUZZ_GAP_MS: int = 250
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
+const CAMERA_STYLES: PackedStringArray = ["steady", "dynamic"]  ## steady: small speed/nitro lens change, no nitro pull-back (players prone to motion sickness)
+const BLOOM_LEVELS: PackedStringArray = ["normal", "soft"]
+const BLOOM_SOFT_MUL: float = 0.6  ## soft bloom: the preset's (and the hour's) glow at 60 %
 ## Frame rate caps offered in the settings screen (Engine.max_fps).
 const FPS_CAPS: PackedInt32Array = [30, 60]
 const PRESSURE_SMOOTH_S: float = 0.5
@@ -50,6 +53,8 @@ var haptics: bool = true
 var difficulty: String = "normal"  ## easy / normal / hard: rival skill, see difficulty_mult()
 var camera_shake: float = 0.6
 var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
+var camera_style: String = "dynamic"
+var bloom: String = "normal"
 var language: String = "en"
 ## Frame-time card (ui/hud/perf_card.gd). Off by default everywhere; the Graphics tab switch (SHOW PERFORMANCE) turns
 ## it on, and that switch exists only in device-test builds (export feature "testflight", ios-perf-N) and debug builds.
@@ -273,7 +278,12 @@ func _viewport_scale(showroom: bool) -> float:
 func apply_to_environment(env: Environment) -> void:
 	var p: GraphicsPreset = get_preset()
 	env.glow_enabled = p.glow_enabled
-	env.glow_intensity = p.glow_intensity
+	env.glow_intensity = p.glow_intensity * bloom_mult()
+
+
+## Bloom option: 1.0 normal, BLOOM_SOFT_MUL soft.
+func bloom_mult() -> float:
+	return BLOOM_SOFT_MUL if bloom == "soft" else 1.0
 
 
 ## Call once per frame with the frame time in ms and the delta in seconds. Returns the scale in use.
@@ -461,6 +471,22 @@ func set_reduced_motion(level: String) -> bool:
 	return true
 
 
+func set_camera_style(style: String) -> bool:
+	if not CAMERA_STYLES.has(style):
+		return false
+	camera_style = style
+	_changed(SECTION_CONTROLS)
+	return true
+
+
+func set_bloom(level: String) -> bool:
+	if not BLOOM_LEVELS.has(level):
+		return false
+	bloom = level
+	_changed(SECTION_GRAPHICS)
+	return true
+
+
 func set_language(lang: String) -> bool:
 	if not LANGUAGES.has(lang):
 		return false
@@ -503,6 +529,8 @@ func save_settings() -> bool:
 	cfg.set_value(SECTION_CONTROLS, "difficulty", difficulty)
 	cfg.set_value(SECTION_CONTROLS, "camera_shake", camera_shake)
 	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
+	cfg.set_value(SECTION_CONTROLS, "camera_style", camera_style)
+	cfg.set_value(SECTION_GRAPHICS, "bloom", bloom)
 	cfg.set_value(SECTION_GENERAL, "language", language)
 	cfg.set_value(SECTION_GENERAL, "perf_card", perf_card)
 	# Atomic: write a temp file, then rename over the old one (an iOS kill mid-write left a truncated file and reset every
@@ -536,6 +564,8 @@ func load_settings() -> bool:
 	difficulty = _read_string(cfg, SECTION_CONTROLS, "difficulty", difficulty, DIFFICULTY_IDS)
 	camera_shake = _read_float(cfg, SECTION_CONTROLS, "camera_shake", camera_shake, 0.0, 1.0)
 	reduced_motion = _read_string(cfg, SECTION_CONTROLS, "reduced_motion", reduced_motion, REDUCED_MOTION_LEVELS)
+	camera_style = _read_string(cfg, SECTION_CONTROLS, "camera_style", camera_style, CAMERA_STYLES)
+	bloom = _read_string(cfg, SECTION_GRAPHICS, "bloom", bloom, BLOOM_LEVELS)
 	language = _read_string(cfg, SECTION_GENERAL, "language", language, LANGUAGES)
 	perf_card = _read_bool(cfg, SECTION_GENERAL, "perf_card", perf_card)
 	thermal_guard = _read_bool(cfg, SECTION_GRAPHICS, "thermal_guard", thermal_guard)
