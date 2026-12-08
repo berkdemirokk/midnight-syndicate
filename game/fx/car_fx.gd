@@ -1,6 +1,6 @@
 class_name CarFx
 extends Node3D
-## Put under an ArcadeCar. Drives nitro flames, tyre smoke, hit sparks, headlights and speed lines
+## Put under an ArcadeCar. Drives nitro flames, tyre smoke, hit sparks, headlights
 ## from the car's signals and state only. Everything it creates is a child of this node, so freeing
 ## the car frees every emitter. Pools are built once in _ready; nothing is allocated per frame.
 
@@ -31,16 +31,12 @@ const WIND_FRACTION: float = 0.3  ## puffs trail at 30% of the car's velocity
 @export var headlights_on: bool = true
 ## Rivals: the lamps are glow pools on the road, no SpotLight3D (Headlights.lamp_pools). The player keeps its spots.
 @export var lamp_pools: bool = false
-## Full-screen overlay: off by default. race_scene gives every car a CarFx, so only the player's
-## HUD speed lines should be driven; an opponent with this on would draw streaks on the player's screen.
-@export var speed_lines_on: bool = false
 
 var car: ArcadeCar = null
 var flames: NitroFlame
 var smoke: TireSmoke
 var sparks: Sparks
 var headlights: Headlights
-var speed_lines: SpeedLines
 var skid: SkidMarks
 var _wheel_world: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var _slip_out: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
@@ -76,9 +72,6 @@ func _ready() -> void:
 	add_child(sparks)
 	_exclude.append(car.get_rid())
 	add_child(headlights)
-	if speed_lines_on:
-		speed_lines = SpeedLines.new()
-		add_child(speed_lines)
 	flames.set_exhaust_points(flame_points())
 	flames.set_active(false)
 	headlights.set_on(headlights_on)
@@ -145,9 +138,6 @@ func _process(delta: float) -> void:
 		_wheel_world[i] = xf * rear_wheel_offsets[i]
 	smoke.update_puffs(_wheel_world, _slip_out, xf.basis.x * signf(lateral), absf(lateral), wind)
 	skid.update(_wheel_world, _marks, delta, car.get_world_3d().direct_space_state, _exclude)
-	# Speed lines: none below 160 km/h, full at 180 km/h, stronger with nitro (SpeedLines.intensity_for).
-	if speed_lines != null:
-		speed_lines.set_speed(car.speed_kmh, car.nitro_active)
 
 
 ## Lateral slip angle in degrees at rear wheel i: the velocity of that contact point, body frame.
