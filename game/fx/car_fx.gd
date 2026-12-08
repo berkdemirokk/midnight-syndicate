@@ -35,6 +35,7 @@ const WIND_FRACTION: float = 0.3  ## puffs trail at 30% of the car's velocity
 @export var lamp_pools: bool = false
 ## Full-screen overlay: off by default. race_scene gives every car a CarFx, so only the player's
 ## HUD speed lines should be driven; an opponent with this on would draw streaks on the player's screen.
+@export var wet_road: bool = false  ## race_scene: the night road is wet; the nitro road pool is full only then
 @export var speed_lines_on: bool = false
 
 var car: ArcadeCar = null
@@ -94,6 +95,7 @@ func _ready() -> void:
 		add_child(trail)
 	flames.set_exhaust_points(flame_points())
 	flames.daylight = not headlights_on  # race_scene turns the lamps on at sunset and night only
+	flames.set_wet_road(wet_road)
 	flames.set_active(false)
 	headlights.set_on(headlights_on)
 	car.nitro_started.connect(_on_nitro_started)
