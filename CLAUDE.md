@@ -44,7 +44,8 @@ godot --headless --path game -s res://devtools/golden_compare.gd -- --manifest=e
 
 ## Rules that do not bend
 - Clean-room: public sources only. Never decompile, extract or copy another game's code, art,
-  audio, names or brands. Everything in the game is original (maker "Noctra", city "Arden Bay").
+  audio, names or brands. Everything in the game is original (makers "Noctra", "Kestrel", "Bosfor", "Rostgard"; setting: Istanbul districts).
+  Owner 2026-12-08: the old "Arden" city and brand name is removed from everything a player sees.
 - Graphics first. No primitive-box cars or cities as final assets, no flat-colour-only final
   materials, no screenshot that did not come from the capture harness, no "done" without a real
   render that was looked at.
