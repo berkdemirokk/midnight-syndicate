@@ -386,12 +386,13 @@ func _build_race() -> void:
 		var pm := _world.get_node_or_null("PursuitMode") as PursuitMode
 		if pm != null:
 			pm.ambient_traffic = _ambient
+	# before the Low gate: district photo trees (Yildirim dressing) use the same material on Low, and a 0 fill lit them as at night by day
+	Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 	if not dev_track_used and Settings.get_preset_id() != "low":  # Low budget is 250 draws: trees cost about 30
 		var greenery := Greenery.new()
 		greenery.name = "Greenery"
 		_world.add_child(greenery)
 		greenery.keep_open_view = config_used.track_scene.contains(BOGAZ_TRACK_KEY)
-		Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 		greenery.setup(track)
 	# Bosphorus coast: the bridge, the far shore, the ferry and their reflections (they replace the flat bridge card).
 	if not dev_track_used and config_used.track_scene.contains(BOGAZ_TRACK_KEY):

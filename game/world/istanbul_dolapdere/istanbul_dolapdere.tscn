@@ -104,8 +104,8 @@ material_looks = {
 "albedo_mul": Color(0.75, 0.73, 0.7, 1)
 },
 "M_ImpostorAtlas": {
-"glow_energy_mul": 0.7,
-"lit_fraction": 0.3,
+"glow_energy_mul": 1.0,
+"lit_fraction": 0.46,
 "glow_tint": Vector3(1, 0.6, 0.3),
 "glow_tint_cool": Vector3(1, 0.68, 0.4)
 },
@@ -155,12 +155,12 @@ material_looks = {
 "albedo_mul": Color(0.65, 0.6, 0.55, 1)
 },
 "M_ShopInterior": {
-"glow_energy_mul": 0.7
+"glow_energy_mul": 1.3
 },
 "M_WindowAtlas": {
-"albedo_scale_mul": 0.4,
-"glow_energy_mul": 0.9,
-"lit_fraction": 0.3,
+"albedo_scale_mul": 0.6,
+"glow_energy_mul": 1.2,
+"lit_fraction": 0.46,
 "glow_tint": Vector3(1, 0.6, 0.3),
 "glow_tint_cool": Vector3(1, 0.68, 0.4)
 }
