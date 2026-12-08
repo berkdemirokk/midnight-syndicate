@@ -310,6 +310,21 @@ func test_race_rotates_and_pursuit_restarts() -> void:
 	m.stop(0.0)
 
 
+func test_prepared_race_track_is_loaded_before_go_and_played_at_go() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.stop(0.0)
+	for id: StringName in MusicPlayer.RACE_TRACKS:
+		AudioLib._cache.erase(id)
+	var id: StringName = m.prepare_race()
+	check(MusicPlayer.RACE_TRACKS.has(id), "prepare_race picked no race track")
+	check(AudioLib._cache.has(id), "prepared track is not loaded before GO")
+	m.play_race(0.0)
+	check(m.current_track() == id, "play_race did not play the prepared track (%s, now %s)" % [id, m.current_track()])
+	m.stop(0.0)
+	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("_preload_audio()"), "race build does not preload the GO music")
+
+
 func test_music_release_drops_streams_before_quit() -> void:
 	var m := MusicPlayer.get_instance()
 	await frames(3)

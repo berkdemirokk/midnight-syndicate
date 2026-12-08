@@ -447,6 +447,7 @@ func _build_race() -> void:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
+	_preload_audio()
 	var key: String = warm_key(config_used)
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
@@ -898,6 +899,16 @@ func _apply_reflection() -> void:
 func _night_pano_path() -> String:
 	var district_pano: String = "res://assets/vehicles/shared/street_pano_%s_night.jpg" % config_used.track_scene.get_file().get_basename()
 	return district_pano if ResourceLoader.exists(district_pano) else STREET_PANO
+
+
+## Loads the music GO will start (and the chase track when police can join) behind the card, not in the first racing
+## frame (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
+func _preload_audio() -> void:
+	var mp: MusicPlayer = MusicPlayer.get_instance()
+	if mp != null:
+		mp.prepare_race()
+	if config_used.pursuit:
+		AudioLib.get_stream(MusicPlayer.PURSUIT_TRACK)
 
 
 ## Low preset, wet night: the road has no mirror, so it reflects the night street picture instead (wet_asphalt pano_strength).
