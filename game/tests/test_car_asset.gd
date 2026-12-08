@@ -1,19 +1,20 @@
 extends "res://tests/test_case.gd"
 ## Noctra Sable R: scene contract, col_body, bounding box, wheel origins, paint isolation, budgets, LOD switching.
-## Since 2026-11-27 the model is the licensed "Track Day Coupe" (CC BY 4.0, vinish.dev); sizes below are its source GLB.
+## Noctra Sable R designed per CAR_01_BRIEF.md and CAR_01_BODY_SURFACE_SPEC.md
+## Official dimensions: length 4.45m, width 1.96m, height 1.19m, wheelbase 2.66m
 
 const SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const REQUIRED: PackedStringArray = [
 	"body", "glass", "trim", "interior", "underbody", "exhaust", "plate_rear", "lights_front", "lights_rear",
 	"wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "brake_FL", "brake_FR", "brake_RL", "brake_RR", "col_body",
 ]
-const LEN_M: float = 4.607  ## along Z, nose at +Z (track-day-coupe.glb bounding box)
-const WIDTH_M: float = 2.145  ## along X
-const HEIGHT_M: float = 1.30  ## along Y
+const LEN_M: float = 4.45  ## along Z, nose at +Z, per brief spec
+const WIDTH_M: float = 1.96  ## along X, per brief spec (2 x max of w_max)
+const HEIGHT_M: float = 1.19  ## overall height, per brief spec
 const SIZE_TOL: float = 0.03
-const FRONT_AXLE_M: float = 1.32
-const FRONT_RADIUS_M: float = 0.33
-const REAR_RADIUS_M: float = 0.355
+const FRONT_AXLE_M: float = 1.33  ## front axle y-position per brief: -1.33 in global, so 1.33 from midpoint
+const FRONT_RADIUS_M: float = 0.335  ## front tire outer diameter 0.67m / 2
+const REAR_RADIUS_M: float = 0.35  ## rear tire outer diameter 0.70m / 2
 const POS_TOL_M: float = 0.02
 const TRI_LOD0_RANGE: Vector2 = Vector2(45000, 90000)
 const TRI_LOD1_MAX: int = 28000
