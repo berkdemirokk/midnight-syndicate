@@ -77,9 +77,36 @@ const TARGET_RMS: float = 0.17
 static var _loops_ok: int = -1  ## cache: 1 when all 48 loops load, 0 when any is missing, -1 not checked yet
 
 
-## AudioLib id of one engine loop. load 0 = off-load, 1 = on-load.
+## AudioLib id of one engine loop. load 0 = off-load, 1 = on-load. Wave 7: a family with a real-recording set
+## (engine_v3/, see v3_ready) uses that set, otherwise the synthesised v2 loops.
 static func loop_id(eng: int, band: int, load: int) -> StringName:
+	if v3_ready(eng):
+		return v3_id(eng, band, load)
 	return StringName("eng_%s_b%d_%s" % [ENGINE_NAMES[eng], band + 1, "on" if load == 1 else "off"])
+
+
+## Wave 7 real-recording prototype sets (assets/audio/engine_v3/, made by tools/audio_synth/engine_layers_real.py).
+## Only the V6 family has one; every other family keeps its synthesised loops.
+const V3_ENGINES := [1]
+static var _v3_ok: Dictionary = {}
+
+
+static func v3_id(eng: int, band: int, load: int) -> StringName:
+	return StringName("eng3_%s_b%d_%s" % [ENGINE_NAMES[eng], band + 1, "on" if load == 1 else "off"])
+
+
+## True when every v3 loop of this family loads; checked once. A missing file silently keeps the v2 set.
+static func v3_ready(eng: int) -> bool:
+	if not V3_ENGINES.has(eng):
+		return false
+	if not _v3_ok.has(eng):
+		var ok := true
+		for b: int in BANDS:
+			for l: int in 2:
+				if AudioLib.get_stream(v3_id(eng, b, l)) == null:
+					ok = false
+		_v3_ok[eng] = ok
+	return _v3_ok[eng]
 
 
 ## Gain that brings one loop to TARGET_RMS.

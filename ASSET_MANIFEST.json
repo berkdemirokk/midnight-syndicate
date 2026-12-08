@@ -28388,6 +28388,57 @@
       "test_result": "fail: sha256 mismatch",
       "added": "2026-12-04",
       "notes": "\"Car Revving (Engine and Exhaust Mix)\" by EvanBoyerman (https://freesound.org/people/EvanBoyerman/sounds/755999/), CC BY 4.0. Modified: only its 1/3-octave spectral envelope (rev segment 0.4-1.4 s) is measured and used as a target curve for the V12 and V6 engine loops (tools/audio_synth/engine_character.py); no audio of the recording is shipped or played. Download (hq mp3 preview, 103776 bytes, sha256 5a331a5c29e1f3759ad872ca64c87842c9acbaf0abb19ca6f6e401c81a7d14da): https://cdn.freesound.org/previews/755/755999_6823432-hq.mp3 licence page shows Attribution 4.0. Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_ref_inline6_dudebrobrodude",
+      "kind": "audio",
+      "path": "assets_src/third_party/audio_cc0/engine-recordings/sources.json",
+      "source": "cc0:freesound",
+      "source_url": "https://freesound.org/people/dudebrobrodude/sounds/466715/",
+      "license": "CC0-1.0",
+      "author": "dudebrobrodude",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2210,
+      "sha256": "12cffa2f9e485d9a315a790800e6a15fd1a745a03ac7f88e6003f71f8bd3d51d",
+      "test_result": "unvalidated",
+      "added": "2026-12-05",
+      "notes": "\"Inline Six.wav\" by dudebrobrodude (https://freesound.org/people/dudebrobrodude/sounds/466715/), CC0 1.0 public domain. Six-cylinder engine recording, the source of the shipped V6 real-recording loops (game/assets/audio/engine_v3/): pitch-synchronous cycles re-timed to each band's rpm, seamless 2 s loops, on/off shaped. Derived WAVs are shipped; this raw MP3 is not committed. Download (hq mp3 preview, 66525 bytes, sha256 1d673db0896385cd2dc9fa62e077d95eca88369a132000bc47da0d15217be09c): https://cdn.freesound.org/previews/466/466715_9835095-hq.mp3 licence proof: the page's \"Creative Commons 0\" line. Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_ref_v8amg_marcelweiss",
+      "kind": "audio",
+      "path": "assets_src/third_party/audio_cc0/engine-recordings/sources.json",
+      "source": "cc0:freesound",
+      "source_url": "https://freesound.org/people/marcelweiss/sounds/505321/",
+      "license": "CC0-1.0",
+      "author": "marcelweiss",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2210,
+      "sha256": "12cffa2f9e485d9a315a790800e6a15fd1a745a03ac7f88e6003f71f8bd3d51d",
+      "test_result": "unvalidated",
+      "added": "2026-12-05",
+      "notes": "\"S63 AMG V8 Engine Revs\" by marcelweiss (https://freesound.org/people/marcelweiss/sounds/505321/), CC0 1.0 public domain. V8 reference downloaded for the wave 7 real-recording engine prototype; no shipped loop uses it yet. Download (hq mp3 preview, 138576 bytes, sha256 28c1a811eaebfd53fb7e77f272105e78b4056e905a1d38e7a0951590f1e66a85): https://cdn.freesound.org/previews/505/505321_7236652-hq.mp3 licence proof: the page's \"Creative Commons 0\" line. Raw file not committed. Not listened to by a person."
+    },
+    {
+      "id": "audio_ref_v12_janoschjr",
+      "kind": "audio",
+      "path": "assets_src/third_party/audio_cc0/engine-recordings/sources.json",
+      "source": "cc0:freesound",
+      "source_url": "https://freesound.org/people/Janosch-JR/sounds/484191/",
+      "license": "CC0-1.0",
+      "author": "Janosch-JR",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 2210,
+      "sha256": "12cffa2f9e485d9a315a790800e6a15fd1a745a03ac7f88e6003f71f8bd3d51d",
+      "test_result": "unvalidated",
+      "added": "2026-12-05",
+      "notes": "\"V12 Engine - Short Rev\" by Janosch-JR (https://freesound.org/people/Janosch-JR/sounds/484191/), CC0 1.0 public domain. V12 reference downloaded for the wave 7 real-recording engine prototype; no shipped loop uses it yet. Download (hq mp3 preview, 74510 bytes, sha256 54887e01a7a1996bdfc83e92feab139f2dd6d674ae9958a595fd7a4d474e5899): https://cdn.freesound.org/previews/484/484191_7367578-hq.mp3 licence proof: the page's \"Creative Commons 0\" line. Raw file not committed. Not listened to by a person."
     }
   ]
 }
