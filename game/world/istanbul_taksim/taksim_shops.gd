@@ -125,6 +125,8 @@ func _shop(spec: Dictionary, xf: Transform3D) -> void:
 	sign.visibility_range_end = RANGE_M
 	sign.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sign)
+	if int(spec["kind"]) == 0:
+		root.add_child(_neon(w, top))
 	# both carry an awning: it also covers the kit's own shorter awning, which would cut across the glass
 	root.add_child(_awning(w, top, spec["awning"]))
 
@@ -165,6 +167,28 @@ func _awning(w: float, top: float, colour: Color) -> MeshInstance3D:
 		m.emission_enabled = true
 		m.emission = colour * (0.6 / maxf(colour.r, maxf(colour.g, colour.b)))  # the canvas colour at full depth: the shop light warms it from below
 		m.emission_energy_multiplier = 0.35 * _night
+	mi.material_override = m
+	_finish(mi)
+	return mi
+
+
+## Cafe: a red neon tube along the fascia's foot and down both posts (the warm-red streak on the wet setts by the
+## tram line). One thin mesh, emission only after dark.
+func _neon(w: float, top: float) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r: float = 0.022
+	_box(st, Vector3(FR, top + 0.1 - r, 0.08), Vector3(w - FR, top + 0.1 + r, 0.08 + 2.0 * r))
+	for x: float in [FR + 0.06, w - FR - 0.06]:
+		_box(st, Vector3(x - r, RISER_M + 0.2, 0.08), Vector3(x + r, top + 0.1, 0.08 + 2.0 * r))
+	var mi := MeshInstance3D.new()
+	mi.name = "Neon"
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.5, 0.05, 0.04)
+	m.emission_enabled = _night > 0.0
+	m.emission = Color(1.0, 0.1, 0.06)
+	m.emission_energy_multiplier = 5.0 * _night
 	mi.material_override = m
 	_finish(mi)
 	return mi

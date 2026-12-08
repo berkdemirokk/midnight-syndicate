@@ -27,6 +27,7 @@ const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the
 const LOD0_END_M: Dictionary = {"high": 60.0, "medium": 60.0, "low": 45.0}
 const LOD1_END_M: float = 700.0
 const PROPS_LAYER: int = 8
+const HEAD_LIGHT_ENERGY: float = 9.0
 const ROAD_MASK: int = 1  ## world layer: the road's StaticBody3D (the tram's own body is on the props layer)
 const ROAD_CROWN_M: float = 0.07  ## road surface over the centre line at the gauge where no ray hits
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
@@ -76,6 +77,8 @@ func _build() -> void:
 	tram_xf = Transform3D(Basis(t, Vector3.UP, right), c + right * TRAM_LAT + Vector3.UP * (SIDEWALK_LIFT_M + ROAD_CROWN_M + RAIL_LIFT_M))
 	_add_lod(LOD0, "TramLOD0", 0.0, float(LOD0_END_M.get(preset, 65.0)), ti, false)
 	_add_lod(LOD1, "TramLOD1", float(LOD0_END_M.get(preset, 65.0)), LOD1_END_M, ti, true)
+	if ti == 2:
+		_add_head_light()
 	var body := StaticBody3D.new()
 	body.name = "TramBody"
 	body.collision_layer = PROPS_LAYER
@@ -98,6 +101,23 @@ func _build() -> void:
 	await get_tree().physics_frame  # the road colliders are in the space from here on
 	_build_rails(track, ti)
 	print("[TAKSIM_TRAM] lods=%d rails_m=%.0f s=%.0f lat=%.1f preset=%s tod=%s" % [lods, rail_length_m, TRAM_S, TRAM_LAT, preset, tod])
+
+
+## Taksim's hero light after dark (lead, NFS/Asphalt study): the tram front facing the oncoming field throws a warm
+## tungsten beam down the rails, no shadow. One spot light, night only.
+func _add_head_light() -> void:
+	var sp := SpotLight3D.new()
+	sp.name = "TramHeadLight"
+	sp.light_color = Color(1.0, 0.86, 0.66)
+	sp.light_energy = HEAD_LIGHT_ENERGY
+	sp.spot_range = 38.0
+	sp.spot_angle = 26.0
+	sp.spot_attenuation = 0.8
+	sp.shadow_enabled = false
+	add_child(sp)
+	var lamp: Vector3 = tram_xf * Vector3(-6.35, 1.32, 0.0)  # the -X end's headlamp (faces the start of the straight)
+	sp.global_position = lamp
+	sp.look_at(tram_xf * Vector3(-30.0, -1.2, 0.0), Vector3.UP)
 
 
 func _add_lod(path: String, nm: String, begin: float, end: float, ti: int, far: bool) -> void:

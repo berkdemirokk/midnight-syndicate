@@ -13,6 +13,7 @@ const GARLAND_TEX: Texture2D = preload("res://assets/world/istanbul_taksim/dress
 const FLAG_TEX: Texture2D = preload("res://assets/world/istanbul_taksim/dressing/taksim_flag.png")
 const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_card.gdshader")
 const VISTA_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_vista.gdshader")
+const BEAM_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_beam.gdshader")
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
 const SITES: String = "res://assets/world/istanbul_taksim/vista_sites.json"
 const GARLAND_W: float = 18.0  ## card size the texture was drawn for (hooks at the top corners)
@@ -36,6 +37,12 @@ const BALCONY_RAIL_M: float = 7.9  ## balcony rail height above the road (kit st
 const BALCONY_OUT_M: float = 0.95  ## the cloth hangs just outside the balcony slab
 ## Stone tones per building (the Beyoglu kit's trim stone): honey limestone, the kit's cream and a cool grey, so the
 ## street no longer reads one cream from end to end. albedo_mul factors on the kit's own value; picked per block.
+## One dominant light colour at night (lead, NFS/Asphalt study): the few cyan neon fills of the layout turn to the
+## street's warm tungsten, so the tram front and the shop light read as one mood.
+const WARM_NEON: Color = Color(1.0, 0.72, 0.32)
+## Searchlight shafts behind the gateway arch toward the tower, High night only: [lean across the road deg, lean back deg]
+const BEAMS: Array = [[-16.0, 10.0], [0.0, 14.0], [15.0, 9.0]]
+const BEAM_H_M: float = 90.0
 const STONE_TONES: Array = [Vector3(1.04, 0.9, 0.7), Vector3(1.0, 1.0, 1.0), Vector3(0.8, 0.83, 0.88)]
 const TOD: Dictionary = {  # tone, garland glow, flag fill, tower wash, tower lamps
 	"day": [Vector3(1.0, 1.0, 1.0), 0.0, 0.0, 0.0, 0.0],
@@ -52,6 +59,8 @@ var flags: Array = []
 var vistas: int = 0
 var toned: int = 0  ## kit blocks given a stone tone (for tests and the capture log)
 var balcony_flags: int = 0
+var warmed_lights: int = 0
+var beams: int = 0
 var _fronts: Array = [[], []]  ## per side (0 left, 1 right): [s, |lateral|, front point Vector3, outward Vector3]
 var _avoid_s: Array = []  ## track offsets to keep garlands away from (start line, traffic lights)
 var _festoon_s: Array = []  ## the bulb festoons' track offsets
@@ -81,7 +90,11 @@ func _build() -> void:
 	_emit("Flag", flags, _card_mesh(FLAG_W, FLAG_H, Vector3(FLAG_W * 0.5, -FLAG_H * 0.5, 0.0)),
 			_card_mat(FLAG_TEX, look[0], 0.0, float(look[2]), 0.12), float(FLAG_RANGE.get(preset, 120.0)), track)
 	_build_vistas(track, float(look[3]), float(look[4]))
-	print("[TAKSIM_DRESSING] garlands=%d flags=%d balcony_flags=%d vistas=%d toned=%d preset=%s" % [garlands.size(), flags.size(), balcony_flags, vistas, toned, preset])
+	if tod == "night":
+		_warm_lights(track)
+		if preset == "high":
+			_add_beams(track)
+	print("[TAKSIM_DRESSING] garlands=%d flags=%d balcony_flags=%d vistas=%d toned=%d warmed=%d beams=%d preset=%s" % [garlands.size(), flags.size(), balcony_flags, vistas, toned, warmed_lights, beams, preset])
 
 
 func _read_layout(track: Track) -> void:
@@ -342,3 +355,46 @@ func _build_vistas(track: Track, wash: float, lamp: float) -> void:
 		add_child(mi)
 		root.free()
 		vistas += 1
+
+
+func _warm_lights(track: Track) -> void:
+	for n: Node in track.find_children("*", "Light3D", true, false):
+		var l: Light3D = n
+		if l.light_color.b > 0.7 and l.light_color.r < 0.4:
+			l.light_color = WARM_NEON
+			warmed_lights += 1
+
+
+## Light shafts: per beam two crossed quads, wide at the top, rising from behind the arch's attic. Additive, unshaded,
+## no depth write, fading up the shaft and to its edges (taksim_beam.gdshader). One mesh, one draw.
+func _add_beams(track: Track) -> void:
+	var spans: Array = span_offsets()
+	if spans.is_empty():
+		return
+	var sv: float = float(spans[0]) + 5.0
+	var t: Vector3 = track.get_tangent_at(sv)
+	t = Vector3(t.x, 0.0, t.z).normalized()
+	var right := Vector3(-t.z, 0.0, t.x)
+	var base: Vector3 = track.get_point_at(sv) + Vector3.UP * 16.0
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b: Array in BEAMS:
+		var up: Vector3 = (Vector3.UP.rotated(t, deg_to_rad(float(b[0]))).rotated(right, -deg_to_rad(float(b[1])))).normalized()
+		var top: Vector3 = base + right * (float(b[0]) * 0.15) + up * BEAM_H_M
+		var b0: Vector3 = base + right * (float(b[0]) * 0.15)
+		for side: Vector3 in [right, t]:
+			var s0: Vector3 = side * 0.6
+			var s1: Vector3 = side * 5.0
+			var quad: Array = [[b0 - s0, Vector2(0, 0)], [b0 + s0, Vector2(1, 0)], [top + s1, Vector2(1, 1)], [top - s1, Vector2(0, 1)]]
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				st.set_uv(quad[k][1])
+				st.add_vertex(quad[k][0])
+		beams += 1
+	var mi := MeshInstance3D.new()
+	mi.name = "Beams"
+	mi.mesh = st.commit()
+	var m := ShaderMaterial.new()
+	m.shader = BEAM_SHADER
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
