@@ -5,29 +5,29 @@
   ],
   "luma_max": 1.0,
   "luma_min": 0.0,
-  "name": "galata_night_market_return_low",
+  "name": "crowd_day_street_b_bogaz_low_phone",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 126,
-    "draw_calls_min": 126,
+    "draw_calls": 134,
+    "draw_calls_min": 134,
     "driver": "vulkan",
-    "fps": 564.961,
-    "frame_ms_avg": 1.77,
-    "frame_ms_p95": 2.503,
-    "frame_ms_p99": 3.195,
+    "fps": 415.723,
+    "frame_ms_avg": 2.405,
+    "frame_ms_p95": 3.282,
+    "frame_ms_p99": 3.749,
     "frames": 60,
-    "objects": 126,
+    "objects": 134,
     "os": "Windows",
-    "primitives": 53996,
+    "primitives": 128434,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 388.17,
+    "video_mem_mb": 351.959,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/lane-e-landmarks-6befd5/evidence/screens/galata_gate/galata_night_market_return_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/lane-e-landmarks-6befd5/evidence/screens/crowd_anim_demo/crowd_day_street_b_bogaz_low_phone.png",
   "preset": "low",
   "render": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
@@ -48,5 +48,5 @@
       1061
     ]
   },
-  "scenario": "galata_gate"
+  "scenario": "crowd_anim_demo"
 }
