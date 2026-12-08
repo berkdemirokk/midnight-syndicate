@@ -191,7 +191,7 @@ var _countdown: HudText
 var _cd_caption: HudText  ## tracked caption under the countdown rule: GET READY
 var _cd_texts: Array[HudText] = []  ## the countdown's own texts, in paint order: the only texts drawn during the intro
 var _drift_cap: HudText  ## "DRIFT" caption on the left of the drift score
-var _drift_label: HudText  ## drift score, Anton slant
+var _drift_label: HudText  ## drift score, display face slanted
 var _bank_label: HudText
 var _mode_label: HudText  ## drift score and chain, or cars left
 var _out_label: HudText  ## elimination: the car that just went out

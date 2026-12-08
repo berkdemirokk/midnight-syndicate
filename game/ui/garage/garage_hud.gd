@@ -322,7 +322,7 @@ func _spacer() -> Control:
 func _build_top_bar(ins: Vector4) -> void:
 	var bar := HBoxContainer.new()
 	bar.name = "TopBar"
-	bar.add_theme_constant_override("separation", MSTheme.GRID_PX * 3)
+	bar.add_theme_constant_override("separation", MSTheme.GRID_PX * (1 if MSTheme.phone else 3))  # phone: weighted Inter tabs left no room for the gear
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top: float = _top_y(ins)
 	var bar_right: float = ins.z + MARGIN_PX
@@ -459,6 +459,8 @@ func _build_identity(ins: Vector4) -> void:
 	col.add_child(class_row)
 	# the car's own numbers (SpecSheet: power from its force curve, measured 0-100, weight, the engine the audio plays)
 	_spec_line = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.PEARL)
+	_spec_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the weighted Inter line widened the column into the car
+	_spec_line.custom_minimum_size = Vector2(MSTheme.px(left_w()), 0.0)
 	col.add_child(_spec_line)
 	_tagline = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.STEEL)
 	_tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

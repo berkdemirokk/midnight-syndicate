@@ -243,7 +243,7 @@ func _map_column() -> Control:
 		_map.add_child(b)
 		_nodes.append(b)
 	_milestones = GridContainer.new()
-	_milestones.columns = MILESTONE_COLS
+	_milestones.columns = MILESTONE_COLS - (1 if MSTheme.phone else 0)  # phone: the weighted Inter rows ran 35 px past a 1920 screen
 	_milestones.add_theme_constant_override("h_separation", int(MSTheme.GRID_PX * 3))
 	_milestones.add_theme_constant_override("v_separation", int(MSTheme.GRID_PX))
 	v.add_child(_milestones)

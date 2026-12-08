@@ -3,7 +3,7 @@
     1920,
     1080
   ],
-  "luma_max": 0.965,
+  "luma_max": 0.964,
   "luma_min": 0.0,
   "name": "rims_tab",
   "perf": {
@@ -11,17 +11,17 @@
     "draw_calls": 256,
     "draw_calls_min": 256,
     "driver": "vulkan",
-    "fps": 418.661,
-    "frame_ms_avg": 2.389,
-    "frame_ms_p95": 4.23,
-    "frame_ms_p99": 5.557,
+    "fps": 546.961,
+    "frame_ms_avg": 1.828,
+    "frame_ms_p95": 1.89,
+    "frame_ms_p99": 2.236,
     "frames": 60,
     "objects": 837,
     "os": "Windows",
     "primitives": 150016,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 568.656,
+    "video_mem_mb": 568.047,
     "viewport_size": [
       1920,
       1080

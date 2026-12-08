@@ -41,13 +41,13 @@ Screening notes (2026-12-06):
 
 | Maker | Country | Segment | Design language | Model naming | Status |
 |---|---|---|---|---|---|
-| Vexron | Germany | sports coupe, GT, supercar | silver and blue, strict grotesk, chevron | base name + motorsport trim (R9, GT-X, GT-R, RS) | weak |
-| Blackridge | USA | muscle | navy and red, blocky slab type | blunt nouns (Outlaw, Havoc, Nemesis, Surge) | weak |
-| Aerovane | Italy | hypercar, supercar | red and gold, wide slanted caps | elemental single words (Phantom, Valkyr, Eclipse, Velocity, Raze) | weak |
-| Kairova | Japan | JDM, tuner, sport | white and red, sharp geometric type | blade/nature words, variant letter (Katana, Cinder D, Shogun R) | clear |
-| Ravenholt | United Kingdom | luxury GT, saloon | British racing green, engraved serif caps | refined single words (Sovereign, Ronin, Spectre, Valiance) | clear |
-| Voltrone | France | hot hatch, small EV | blue and yellow, rounded modern type | electrical units + trim letter (Volt S, Amp R, Watt E) | clear |
-| Nightforge | Türkiye (Istanbul) | heritage classics | cream and burgundy, 1950s art deco | heritage line echoing the modern names (Phantom Mk I, Valkyr Mk I, ...) | weak |
+| Vexron | Germany | sports coupe, GT, supercar | silver and blue, strict grotesk, chevron | German word + motorsport trim (R9, GT-X, GT-R, RS) | weak |
+| Blackridge | USA | muscle | navy and red, blocky slab type | blunt American nouns (Ironclad, Stampede, Wildfire, Hardline) | weak |
+| Aerovane | Italy | hypercar, supercar | red and gold, wide slanted caps | coined Italian-sounding words (Vantaro, Aurelion, Cassira, Altessa, Furore) | weak |
+| Kairova | Japan | JDM, tuner, sport | white and red, sharp geometric type | Japanese nature words, variant letter (Kagero, Hotaru D, Tenryu R) | clear |
+| Ravenholt | United Kingdom | luxury GT, saloon | British racing green, engraved serif caps | English place, bird and family names (Ashcombe, Halcyon, Windmere, Marlowe) | clear |
+| Voltrone | France | hot hatch, small EV | blue and yellow, rounded modern type | light and energy words + trim letter (Lumen S, Flux R, Arc E) | clear |
+| Nightforge | Türkiye (Istanbul) | heritage classics | cream and burgundy, 1950s art deco | star, bird and coast names with Mk numerals (Vesper Mk I, Belvane Mk II, ...) | weak |
 
 ## Complete old-name to new-name mapping
 
@@ -55,37 +55,37 @@ Internal ids stay stable; only the shown names change.
 
 | Car id | Previous brand and model | New name |
 |---|---|---|
-| kestrel_revenant | Ardore Vortice | Aerovane Phantom |
-| bosfor_yildirim | Ardore Vampa | Aerovane Valkyr |
-| kestrel_apex | Ardore Tromba | Aerovane Eclipse |
-| kestrel_vanta | Ardore Rombo | Aerovane Velocity |
-| kestrel_strike | Ardore Favilla | Aerovane Raze |
-| noctra_titan | Vossberg Gipfel | Vexron Obsidian R9 |
-| noctra_volta | Vossberg Donner | Vexron Pulse GT-X |
-| kestrel_gtr | Vossberg Funkel GT | Vexron Apex GT-R |
-| kestrel_marten | Vossberg Elster | Vexron Raptor RS |
-| arden_bruiser | Gallatin Sledge | Blackridge Outlaw |
-| arden_shaker | Gallatin Mallet | Blackridge Havoc |
-| arden_havoc | Gallatin Anvil | Blackridge Nemesis |
-| arden_ramjet | Gallatin Ironclad | Blackridge Surge |
-| noctra_sovereign | Ashcombe Ravenscar | Ravenholt Sovereign |
-| noctra_meridian | Ashcombe Calder | Ravenholt Ronin |
-| noctra_azure | Ashcombe Kelham | Ravenholt Spectre |
-| noctra_regent | Ashcombe Ellerby | Ravenholt Valiance |
-| noctra_sable | Shinryu Tenko R | Kairova Katana |
-| kestrel_lynx | Shinryu Tsuki | Kairova Shogun R |
-| bosfor_vali | Shinryu Kaede | Kairova Warden |
-| atmaca_modified | Shinryu Kumo D | Kairova Cinder D |
-| atmaca_stock | Shinryu Kumo | Kairova Cinder |
-| noctra_vela | Marigny Voile R | Voltrone Volt S |
-| bosfor_serce | Marigny Moineau S | Voltrone Amp R |
-| bosfor_kivilcim | Marigny Lucette e | Voltrone Watt E |
-| bosfor_kartal | Lodos Rüzgar | Nightforge Raze Mk II |
-| bosfor_lale | Lodos Sümbül | Nightforge Eclipse Mk I |
-| bosfor_galata | Lodos Galata | Nightforge Phantom Mk I |
-| bosfor_moda | Lodos Liman | Nightforge Phantom Mk II |
-| bosfor_pera | Lodos Ufuk | Nightforge Valkyr Mk I |
-| bosfor_sahil | Lodos Kumsal | Nightforge Velocity Mk I |
+| kestrel_revenant | Ardore Vortice | Aerovane Vantaro |
+| bosfor_yildirim | Ardore Vampa | Aerovane Aurelion |
+| kestrel_apex | Ardore Tromba | Aerovane Cassira |
+| kestrel_vanta | Ardore Rombo | Aerovane Altessa |
+| kestrel_strike | Ardore Favilla | Aerovane Furore |
+| noctra_titan | Vossberg Gipfel | Vexron Stahl R9 |
+| noctra_volta | Vossberg Donner | Vexron Funke GT-X |
+| kestrel_gtr | Vossberg Funkel GT | Vexron Kante GT-R |
+| kestrel_marten | Vossberg Elster | Vexron Falke RS |
+| arden_bruiser | Gallatin Sledge | Blackridge Ironclad |
+| arden_shaker | Gallatin Mallet | Blackridge Stampede |
+| arden_havoc | Gallatin Anvil | Blackridge Wildfire |
+| arden_ramjet | Gallatin Ironclad | Blackridge Hardline |
+| noctra_sovereign | Ashcombe Ravenscar | Ravenholt Ashcombe |
+| noctra_meridian | Ashcombe Calder | Ravenholt Halcyon |
+| noctra_azure | Ashcombe Kelham | Ravenholt Windmere |
+| noctra_regent | Ashcombe Ellerby | Ravenholt Marlowe |
+| noctra_sable | Shinryu Tenko R | Kairova Kagero |
+| kestrel_lynx | Shinryu Tsuki | Kairova Tenryu R |
+| bosfor_vali | Shinryu Kaede | Kairova Kumo |
+| atmaca_modified | Shinryu Kumo D | Kairova Hotaru D |
+| atmaca_stock | Shinryu Kumo | Kairova Hotaru |
+| noctra_vela | Marigny Voile R | Voltrone Lumen S |
+| bosfor_serce | Marigny Moineau S | Voltrone Flux R |
+| bosfor_kivilcim | Marigny Lucette e | Voltrone Arc E |
+| bosfor_kartal | Lodos Rüzgar | Nightforge Arcturus Mk II |
+| bosfor_lale | Lodos Sümbül | Nightforge Vesper Mk I |
+| bosfor_galata | Lodos Galata | Nightforge Belvane Mk I |
+| bosfor_moda | Lodos Liman | Nightforge Belvane Mk II |
+| bosfor_pera | Lodos Ufuk | Nightforge Linnet Mk I |
+| bosfor_sahil | Lodos Kumsal | Nightforge Tidewater Mk I |
 
 Turkish district names no longer appear in any vehicle display name. Istanbul stays in the world (tracks,
 districts, architecture); the Nightforge heritage line keeps its Istanbul origin in the maker country.

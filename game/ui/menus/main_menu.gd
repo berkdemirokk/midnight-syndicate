@@ -39,6 +39,10 @@ const PHONE_COLS_NARROW: Vector2 = Vector2(430.0, 640.0)
 const PHONE_CANVAS_NARROW_W: float = 1920.0
 const PHONE_CANVAS_WIDE_W: float = 2340.0
 const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the gap between the columns the car's width may take
+## Hero car (gap 10, 2026-12-07): on a phone the gap between the nav column and the featured card is about a quarter of
+## the screen, so the car stood small in it. It now runs this share of the screen width behind the card's left edge (a
+## hero shot that bleeds under the UI); the nose stays clear of the nav column and the name plate stays in the gap.
+const PHONE_CAR_UNDER_CARD: float = 0.12
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
@@ -255,11 +259,17 @@ func _fit_car_gap() -> void:
 	var right: float = card.position.x / size.x
 	if right - left < 0.15:
 		return
-	stage.call("fit_gap", left, right, size.x / size.y, PHONE_CAR_GAP_FILL)
+	stage.call("fit_gap", left, hero_right(right), size.x / size.y, PHONE_CAR_GAP_FILL)
 	var plate: Control = _fg.get_node_or_null("CarPlate") as Control
 	if plate != null:
 		plate.offset_left = ((left + right) * 0.5 - 0.5) * size.x
 		plate.offset_right = plate.offset_left
+
+
+## Right edge (screen fraction) of the span the phone hero car is framed in: the featured card's left edge plus the
+## share it may run behind the card.
+static func hero_right(card_left: float) -> float:
+	return minf(card_left + PHONE_CAR_UNDER_CARD, 0.98)
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
@@ -533,7 +543,7 @@ func _build_foreground() -> void:
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
 	cap_row.add_child(_f_caption)
 	col.add_child(cap_row)
-	_f_name = MSTheme.make_label("", "display", MSTheme.px(46), MSTheme.PEARL)
+	_f_name = MSTheme.make_label("", "display", MSTheme.px(34), MSTheme.PEARL)  # Chakra Petch runs wider than Anton: 46 and 40 needed 3 lines
 	_f_name.name = "FeaturedName"
 	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the whole event name, on two lines when long (was cut with an ellipsis)
 	_f_name.max_lines_visible = 2
@@ -667,13 +677,13 @@ func _nav_divider(parent: Container) -> void:
 	parent.add_child(row)
 
 
-## Navigation entry: big Anton capitals on no plate; hover lifts a graphite plate, focus adds the red edge.
+## Navigation entry: big display-face capitals on no plate; hover lifts a graphite plate, focus adds the red edge.
 func _nav_button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
 	b.custom_minimum_size = Vector2(MSTheme.px(NAV_W) if not MSTheme.phone else phone_cols(_canvas_w()).x, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_override("font", MSTheme.font("slant"))  # the wordmark's leaning Anton, as on PLAY and RACE
+	b.add_theme_font_override("font", MSTheme.font("slant"))  # the leaning display face, as on PLAY and RACE
 	b.add_theme_font_size_override("font_size", MSTheme.px(NAV_PX))
 	# Chamfered graphite slabs with a racing-red edge (the garage and results language); hover and focus thicken the edge.
 	var clear: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.78), MSTheme.tint(MSTheme.RED, 0.55), 3)

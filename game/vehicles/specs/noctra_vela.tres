@@ -7,7 +7,7 @@ _data = [Vector2(0, 0.68), 0.0, 0.0, 0, 0, Vector2(0.2, 0.78), 0.0, 0.0, 0, 0, V
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Voltrone Volt S"
+display_name = "Voltrone Lumen S"
 mass_kg = 1180.0
 wheelbase = 2.6
 track_front = 1.55

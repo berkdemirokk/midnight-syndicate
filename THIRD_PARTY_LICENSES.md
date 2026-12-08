@@ -342,7 +342,7 @@ author and has the exact credit line; the game shows them in its credits.
 ## SIL Open Font License 1.1 (fonts)
 
 Licence: https://openfontlicense.org. The copyright lines and the full licence ship next to the font files
-(game/assets/branding/fonts/OFL.txt); the fonts are not sold on their own.
+(game/assets/branding/fonts/OFL.txt, OFL-ChakraPetch.txt, OFL-Inter.txt); the fonts are not sold on their own.
 
 | id | kind | source | URL | licence | author | where used | added | sha256 (first 12) |
 |---|---|---|---|---|---|---|---|---|
@@ -350,6 +350,8 @@ Licence: https://openfontlicense.org. The copyright lines and the full licence s
 | font_manrope_bold | font | ofl:google-fonts | https://github.com/googlefonts/manrope | OFL-1.1 | The Manrope Project Authors | STREET EMPIRE UI (UI captions and labels). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. | 2026-11-28 | 42f1d9457585 |
 | font_manrope_extrabold | font | ofl:google-fonts | https://github.com/googlefonts/manrope | OFL-1.1 | The Manrope Project Authors | STREET EMPIRE UI (UI buttons, titles and figures). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. | 2026-11-28 | 3182b364667e |
 | font_manrope_medium | font | ofl:google-fonts | https://github.com/googlefonts/manrope | OFL-1.1 | The Manrope Project Authors | STREET EMPIRE UI (UI body text). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL.txt. Copied from a local OFL copy, no download. | 2026-11-28 | 107539ab6cbc |
+| font_chakrapetch_bold | font | ofl:google-fonts | https://github.com/google/fonts/tree/main/ofl/chakrapetch | OFL-1.1 | The Chakra Petch Project Authors | STREET EMPIRE UI display face (headlines, menu entries, big numbers). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL-ChakraPetch.txt. Downloaded from the Google Fonts repository (owner order 2026-12-07); picked over Saira ExtraCondensed and Barlow Condensed in evidence/screens/ui_font_compare. | 2026-12-07 | 65fbf76d9565 |
+| font_inter_variable | font | ofl:google-fonts | https://github.com/google/fonts/tree/main/ofl/inter | OFL-1.1 | The Inter Project Authors | STREET EMPIRE UI face (body 500, labels 700, buttons and tabular figures 800 from one variable file). SIL OFL 1.1, licence in game/assets/branding/fonts/OFL-Inter.txt. Downloaded from the Google Fonts repository (owner order 2026-12-07). | 2026-12-07 | 29160a80ff49 |
 
 ## MIT (iOS StoreKit plugin, built in CI, not stored in the repo)
 
