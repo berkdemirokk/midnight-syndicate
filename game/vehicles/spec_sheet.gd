@@ -26,7 +26,7 @@ static func peak_hp(spec: CarSpec) -> int:
 	for i: int in 41:
 		var u: float = float(i) / 40.0
 		var share: float = spec.engine_force_curve.sample_baked(u) if spec.engine_force_curve != null else 1.0
-		best = maxf(best, spec.engine_force * share * top * u)
+		best = maxf(best, spec.engine_force * ArcadeCar.ARCADE_DRIVE_MULT * share * top * u)  # the drive the car really gets
 	return int(roundf(best / WATT_PER_HP / 5.0)) * 5
 
 

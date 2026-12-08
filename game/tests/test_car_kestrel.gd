@@ -156,7 +156,7 @@ func test_drives_and_outruns_the_sable() -> void:
 			t100 = float(tick + 1) / 60.0
 			break
 	metric("kestrel_0_100_s", t100)
-	check_range(t100, 3.0, 8.0, "Kestrel 0-100 km/h (s)")
+	check_range(t100, 2.4, 8.0, "Kestrel 0-100 km/h (s)")  # feel pass 2026-12-08: was 3.0-8.0
 	# keep the throttle down: it must keep accelerating well past 200 km/h and stay under its top speed
 	for tick: int in 60 * 14:
 		await frames(1)

@@ -62,18 +62,12 @@ func run() -> void:
 	cam_back.current = true
 	await cap.wait_frames(SETTLE)
 
-	# 1. Nitro at full strength, just after ignition, from 6 m behind. Then the same view with speed lines at 200 km/h.
+	# 1. Nitro at full strength, just after ignition, from 6 m behind.
 	flames.set_active(true)
 	flames.set_strength(1.0)
 	flames.pop()
 	await cap.wait_seconds(0.25)
 	await cap.shot("nitro_flame")
-	var lines := SpeedLines.new()
-	root.add_child(lines)
-	lines.set_speed(200.0, true)
-	await cap.wait_frames(3)
-	await cap.shot("speed_lines")
-	lines.queue_free()
 	await cap.measure("nitro_flame_measure", MEASURE_FRAMES)
 	flames.set_active(false)
 	cam.current = true

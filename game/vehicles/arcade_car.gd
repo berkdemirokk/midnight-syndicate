@@ -64,6 +64,11 @@ const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an u
 const LAUNCH_WINDOW_S: float = 1.25
 const LAUNCH_BOOST_S: float = 1.6  ## s of extra drive after a perfect start
 const LAUNCH_BOOST_MULT: float = 1.3  ## drive force multiplier during it (nitro is 1.5-1.6): enough to take a place off a slow-reacting rival
+## Feel-first pass 2026-12-08: one factor on every car's forward drive (player and AI alike, so the class ranking and the
+## AI pace stay matched) and one on the extra force of nitro (nitro_force_mult - 1). Tuned with tests/test_speed_targets.gd.
+const ARCADE_DRIVE_MULT: float = 1.25  ## flat ground, Sable: 187 -> 218 km/h at 8 s; GT and Lynx keep their lead
+const PUSH_FULL_MS: float = 5.0  ## the body push reaches full strength at this forward speed (18 km/h)
+const NITRO_EXTRA_MULT: float = 1.8  ## Sable burst +29 -> +48 km/h 3 s into a burn
 
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
 ## keeps steer_return_speed). Not a CarSpec field because car_spec.gd is outside this package.
@@ -365,6 +370,7 @@ func _physics_process(delta: float) -> void:
 	_exit_push_t = maxf(0.0, _exit_push_t - delta)
 	_launch_boost_t = maxf(0.0, _launch_boost_t - delta)
 	var eng: float = 0.0
+	var arcade_push: float = 0.0  ## the feel-pass and nitro extra drive, pushed on the body: through the rear tyres grip clipped it unevenly between cars
 	var brake_total: float = 0.0
 	if throttle > 0.0:
 		var cap_ms: float = top_ms * (spec.nitro_top_speed_mult if nitro_active else 1.0)
@@ -374,8 +380,9 @@ func _physics_process(delta: float) -> void:
 				eng = _gear_drive_force() * throttle
 			else:
 				eng = spec.engine_force * spec.engine_force_curve.sample(ratio) * throttle
+			arcade_push = eng * (ARCADE_DRIVE_MULT - 1.0)
 			if nitro_active:
-				eng *= spec.nitro_force_mult
+				arcade_push += eng * ARCADE_DRIVE_MULT * (spec.nitro_force_mult - 1.0) * NITRO_EXTRA_MULT
 			if _launch_boost_t > 0.0:
 				eng *= LAUNCH_BOOST_MULT
 			if _exit_push_t > 0.0:
@@ -448,6 +455,9 @@ func _physics_process(delta: float) -> void:
 
 	# 8. Body forces: drag, downforce, upright and yaw damping, arcade air assists.
 	apply_central_force(-v * (spec.drag * speed_ms))
+	if arcade_push > 0.0 and grounded >= 2:
+		# Faded in from standstill: a car wedged nose-first on a wall or a parked car gets no shove, so it can back out.
+		apply_central_force(fwd_car * arcade_push * clampf(v_long / PUSH_FULL_MS, 0.0, 1.0))
 	apply_central_force(-up * (spec.downforce * speed_ms * speed_ms))
 	var tilt_axis: Vector3 = _safe_normalize(up.cross(Vector3.UP), Vector3.ZERO)
 	var tilt: float = acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))

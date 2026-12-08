@@ -49,7 +49,7 @@ func test_launch_and_top_speed() -> void:
 		wander = maxf(wander, absf(car.global_position.x))
 	_say("accel_0_100_s", t100)
 	_say("top_speed_kmh", top)
-	check_range(t100, 3.6, 4.4, "0-100 km/h (s)")
+	check_range(t100, 2.8, 3.5, "0-100 km/h (s)")  # feel pass 2026-12-08: was 3.6-4.4
 	check_range(top, 274.0, 298.0, "top speed (km/h)")
 	check(wander < 1.0, "straight line wander %.2f m" % wander)
 	await cleanup([car, ground])
