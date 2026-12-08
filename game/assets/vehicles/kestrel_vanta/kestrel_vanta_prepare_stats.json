@@ -2,7 +2,7 @@
  "car_id": "kestrel_vanta",
  "source": "assets_src/third_party/vinish_cars/ardore/kestrel_vanta.glb",
  "lod0": {
-  "tris": 88185,
+  "tris": 88248,
   "tris_by_node": {
    "body": 24701,
    "brake_FL": 2276,
@@ -16,12 +16,13 @@
    "lights_front": 788,
    "lights_rear": 752,
    "plate_rear": 2,
-   "trim": 17963,
+   "trim": 17872,
    "underbody": 1751,
    "wheel_FL": 4382,
    "wheel_FR": 4383,
    "wheel_RL": 4346,
-   "wheel_RR": 4345
+   "wheel_RR": 4345,
+   "wing": 154
   },
   "slots_by_node": {
    "body": [
@@ -81,9 +82,12 @@
    "wheel_RR": [
     "M_Rim",
     "M_Tire"
+   ],
+   "wing": [
+    "M_Carbon"
    ]
   },
-  "surfaces": 23,
+  "surfaces": 24,
   "materials": [
    "M_BrakeDisc",
    "M_Carbon",
@@ -109,7 +113,7 @@
    [
     1.0790693759918213,
     2.214512825012207,
-    1.1595005989074707
+    1.159999966621399
    ]
   ],
   "stray_verts_moved": {},
