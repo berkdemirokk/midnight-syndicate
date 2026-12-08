@@ -18,6 +18,7 @@ const EASE_RATE: float = 4.0  ## 1/s
 
 var car: ArcadeCar = null
 var intensity: float = 0.0  ## 0..1, eased
+var warm: bool = false  ## FxWarm: emit at full strength with no car, so RaceWarmup compiles the material
 var _emitter: GPUParticles3D = null
 var _mat: StandardMaterial3D = null
 
@@ -54,6 +55,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var kmh: float = car.speed_kmh if car != null and is_instance_valid(car) else 0.0
+	if warm:
+		kmh = FULL_KMH
 	intensity = lerpf(intensity, target_for(kmh), 1.0 - exp(-EASE_RATE * delta))
 	var on: bool = intensity > 0.02
 	if _emitter.emitting != on:

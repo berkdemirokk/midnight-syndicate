@@ -178,3 +178,27 @@ func test_rig_duplicates_lamps_with_kind_and_scaled_reach() -> void:
 	check(seen_omni and seen_spot, "both lamp kinds present in the rig")
 	src.free()
 	await cleanup([host])
+
+
+## The first nitro and the first hit must not compile on iPhone (lead, 2026-12-08): during the warm-up every player FX
+## material draws on the rig, in front of the warm-up camera.
+func test_warm_up_draws_every_car_fx_material() -> void:
+	var host: Node = add(Node.new())
+	var track := StubTrack.new()
+	host.add_child(track)
+	var scene := StubScene.new()
+	host.add_child(scene)
+	var w: RaceWarmup = RaceWarmup.start(host, track, scene)
+	await frames(3)
+	var fx: FxWarm = w.find_child("FxWarm", true, false) as FxWarm
+	check(fx != null and fx.get_parent() == w._rig, "no FxWarm on the warm-up rig")
+	if fx != null:
+		check(fx.flames.is_emitting(), "nitro flame not drawn")
+		check(fx.trail.is_showing() and fx.trail._im.get_surface_count() > 0, "air trail not drawn")
+		check(fx.sparks.burst_count > 0, "sparks not burst")  # a one-shot emitter's flag is not reliable headless
+		check(fx.sparks._debris.visible and fx.sparks._debris.emitting, "debris not drawn")
+		check(fx.smoke._emitters[0].emitting and fx.smoke._emitters[1].emitting, "tyre smoke not drawn")
+		check(fx.wind._emitter.emitting, "wind streaks not drawn")
+		var to_fx: Vector3 = fx.global_position - w._cam.global_position
+		check(to_fx.dot(-w._cam.global_basis.z) > 1.0, "FX sit behind the warm-up camera: culled, nothing compiles")
+	await cleanup([host])
