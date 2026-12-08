@@ -42,9 +42,30 @@ r["out_dir"] = "assets_src/world/tracks/istanbul_dolapdere/road_out"
 r["render_dir"] = "assets_src/world/tracks/istanbul_dolapdere/road_renders"
 r["cp"] = [[float(p[0]), float(-p[1]), round(float(p[2]) - BASE_H, 2)] for p in PTS]
 n = len(r["cp"])
+# Feel-first pass (owner after the iPhone test, 2026-12-08): open, fast streets instead of dark canyons. The long runs become
+# sweepers: control points i0..i1 move sideways by amp * sin(pi * k * t) (t 0..1 along the run), so the run ends, the start
+# grid (cp 0-4), the hairpin (cp 30-36) and the bottom turn stay where they were. Radii stay above 230 m.
+SWEEPS = [(12, 30, 18.0, 2), (37, 54, 14.0, 2), (63, 96, 22.0, 3)]
+
+
+def _sweep(cp, i0, i1, amp, k):
+    base = [list(p) for p in cp]
+    for i in range(i0 + 1, i1):
+        a, b = base[i - 1], base[i + 1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        d = (dx * dx + dy * dy) ** 0.5
+        off = amp * math.sin(math.pi * k * (i - i0) / (i1 - i0))
+        cp[i][0] = round(base[i][0] - dy / d * off, 1)
+        cp[i][1] = round(base[i][1] + dx / d * off, 1)
+
+
+for _sw in SWEEPS:
+    _sweep(r["cp"], *_sw)
 r["terrain_follow"] = True
-r["road_w"] = 9.0
-r["narrow_w"] = 9.0
+# three lanes of 4.2 m; the hairpin keeps two lanes at 10.5 m (set here, not inherited from the Yildirim config)
+r["road_w"] = 12.6
+r["narrow_w"] = 10.5
+r["narrow_cp"] = [29, 37]
 r["edge_barrier"] = 0.5
 r["dist_names"] = ["Irmak Caddesi", "Dolapdere Virajı", "Dolapdere - Taksim Caddesi", "Feridiye İnişi"]
 # 0 valley floor (workshops), 1 hairpin and sett section, 2 the climb to the Taksim end, 3 the authored descent
@@ -53,9 +74,9 @@ assert len(r["dist_of_pt"]) == n
 r["start_cp"] = 4             # on the Irmak valley straight: the grid behind it covers cp 0-3, all straight and flat
 r["gate_cps"] = [24, 45, 70, 92]
 r["arrow_cp"] = 6
-r["arrow_lanes"] = [-2.2, 2.2]
+r["arrow_lanes"] = [-4.2, 0.0, 4.2]
 r["zebra"] = [[2, 6.0], [21, 6.0], [50, 8.0], [88, 6.0]]
-r["lane_lines"] = [0.0]
+r["lane_lines"] = [-2.1, 2.1]
 r["hairpin_cp"] = [29, 36]
 r["lap_range"] = [2300.0, 2800.0]
 r["rmin_m"] = 9.0
@@ -67,7 +88,7 @@ L = c["layout"]
 L["out_dir"] = "assets_src/world/tracks/istanbul_dolapdere/layout_out"
 L["seed"] = 20261202
 L["lap_range"] = [2300.0, 2800.0]
-L["racing_line_max_shift_m"] = 1.5
+L["racing_line_max_shift_m"] = 3.2
 L["min_cl_m"] = 8.0
 L["canopy_min_m"] = 6.0
 L["districts"] = {"0": "irmak", "1": "viraj", "2": "yokus", "3": "inis"}
