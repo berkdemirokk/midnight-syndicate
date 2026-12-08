@@ -1,4 +1,7 @@
-# iOS export time: where it goes, and a proposal (2026-12-08, lane F). Not applied; waits for the lead's yes.
+# iOS export time: where it goes, and what changed (2026-12-08, lane F)
+
+Status: A and B applied in build-ios.yml with `timeout-minutes: 120` (lead's yes, 2026-12-08). Cold and warm
+`ios-check` runs not measured yet; the results section at the end gets their numbers.
 
 ## Numbers from the run logs
 
@@ -44,13 +47,17 @@ the ETC2/ASTC files. Desktop and CI builds keep their own settings.
 **B. Cache the import between runs.**
 
 ```
-- name: Cache the Godot import (iOS formats)
-  uses: actions/cache@v4
+- uses: actions/cache/restore@v4   # before the export step; actions/cache/save@v4 right after it
   with:
     path: game/.godot/imported
-    key: godot-import-ios-v1-${{ github.sha }}
-    restore-keys: godot-import-ios-v1-
+    key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-<asset hash>
+    restore-keys: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-
 ```
+
+As applied: the asset hash is a SHA-256 of the git blob ids of every `game/**/*.import` file and its source asset, so
+commits that change only code hit the cache exactly. Restore and save are separate steps, so a failed archive or
+upload still saves the import. The export step writes the import time, the matched cache key and the number of
+`reimport |` lines to the job summary.
 
 Placed before the import step. Every run restores the newest earlier import, and the import then redoes only the
 assets whose source or `.import` settings changed. A fresh checkout has new file times, so Godot falls back to the
@@ -75,3 +82,8 @@ Barcelona tracks) is left out of 1.0. That is a lead/owner content decision.
 
 Fallback if the cache proves unreliable: A alone, plus `timeout-minutes: 120` on the job. That is still free on public
 macOS runners.
+
+## Results (cold and warm ios-check runs)
+
+Not measured yet. Fill in from each run's job summary: cache key matched, import minutes, reimport lines, and the
+restore/save step times.
