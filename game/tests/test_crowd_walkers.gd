@@ -53,11 +53,14 @@ func test_pool_off_the_road_and_moving() -> void:
 			continue
 		var gap: float = absf(track.get_lateral_offset(p, track.get_progress(p))) - half
 		check(gap >= 0.5, "walker %d is %.2f m from the road edge" % [i, gap])
+		check(not w._near_car(float(d.s), float(d.side)), "walker %d stands in a parked car at s=%.1f" % [i, d.s])
 		if d.walking and p.distance_to(start[i]) > 0.1:
 			moved += 1
 		if not d.walking:
 			check(p.distance_to(start[i]) < 0.01, "standing walker %d slid" % i)
 	metric("crowd_walkers_moving", moved)
+	metric("crowd_walkers_parked_cars_seen", w.cars.size())
+	check(w.cars.size() > 0, "walkers found no parked cars to keep clear of")
 	check(moved >= 1, "no walker moved in 30 frames")
 	var c: Dictionary = w.cost()
 	metric("crowd_walkers_tris", c["tris"])
