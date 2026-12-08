@@ -117,6 +117,11 @@ const WRONG_MIN_KMH: float = 20.0
 const WRONG_MAX_STEP: float = 0.5  ## larger progress jumps are a lap wrap, not a reversal
 const WRONG_BLINK_HZ: float = 3.0
 const REVERSE_MS: float = 0.5
+## Secondary HUD (standings rows, track caption, completion, best lap and delta) fades out at speed and on nitro, so the
+## screen is speed, nitro, place, lap and clock. Hysteresis keeps it from flickering around the threshold.
+const SECONDARY_HIDE_KMH: float = 150.0
+const SECONDARY_SHOW_KMH: float = 140.0
+const SECONDARY_FADE_RATE: float = 6.0  ## 1/s
 const HUD_PLATE: Color = Color(0.039, 0.043, 0.051, 0.84)  ## race plates: at PLATE_BG (0.74) lit facades and rain streaks showed through the lap rows
 const PLATE_PAD: float = 14.0  ## backing plates under every cluster: HUD text stays readable on bright signage
 const PHONE_HUD_SCALE: float = 1.4  ## 20 px labels are about 6 pt on an iPhone at the 1080 px base: scale the whole frame
@@ -161,6 +166,9 @@ var _pos_flash_col: Color = MSTheme.GO
 var _ints: Dictionary = {}  ## last integer behind each readout; strings are built only when it changes
 var _bank_tw: Tween = null
 var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
+var _sec_a: float = 1.0  ## secondary HUD opacity, eased
+var _sec_hidden: bool = false
+var _sec_texts: Array[HudText] = []
 var _me_row: int = -1  ## leaderboard row of the player this frame, -1 when not shown
 var _tris: HudTris = HudTris.new()
 var _paint_draws: int = 0  ## draw commands the last _paint emitted (triangle arrays, texture batches, text batches)
@@ -376,14 +384,15 @@ func _paint(c: Control) -> void:
 	# Top left: big position, then the standings card around the player.
 	_pos_total.pos = Vector2(_pos_num.width() + pad * 0.5, _pos_num.height() - _pos_total.height() - pad)
 	var lb_top: float = _pos_num.height() + pad * 0.5
-	var tl_w: float = maxf(_pos_num.width() + pad * 0.5 + _pos_total.width(), LB_W)
+	var pos_w: float = _pos_num.width() + pad * 0.5 + _pos_total.width()
+	var tl_w: float = lerpf(pos_w, maxf(pos_w, LB_W), _sec_a)  # the card narrows to the place number when the rows fade
 	for i: int in LB_ROWS:
 		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - 4.0 - _lb_place[i].height()) * 0.5
 		_lb_place[i].pos = Vector2(LB_PAD_X, ty)
 		_lb_name[i].pos = Vector2(LB_NAME_X, ty)
 		_lb_gap[i].pos = Vector2(LB_W - LB_PAD_X - _lb_gap[i].width(), ty)
 	var tl_plate: Rect2 = Rect2(-PLATE_PAD, -PLATE_PAD * 0.5, tl_w + PLATE_PAD * 2.0,
-		lb_top + float(LB_ROWS) * LB_ROW_H + PLATE_PAD * 0.5)
+		lb_top + float(LB_ROWS) * LB_ROW_H * _sec_a + PLATE_PAD * 0.5)
 
 	# Top centre: lap strip, track name and length as a caption under it. No box: a small plate under the caption only.
 	var strip_l: float = sz.x * 0.5 - STRIP_W * 0.5
@@ -399,8 +408,10 @@ func _paint(c: Control) -> void:
 		if t.text == "":
 			continue
 		t.pos = Vector2(sz.x - t.width(), ry)
-		tr_w = maxf(tr_w, t.width())
-		ry += t.height()
+		var k: float = _sec_a if t in _secondary_texts() else 1.0
+		if k > 0.01:
+			tr_w = maxf(tr_w, t.width())
+		ry += t.height() * k
 	var tr_plate: Rect2 = Rect2(sz.x - tr_w - PLATE_PAD * 1.5, -PLATE_PAD * 0.5, tr_w + PLATE_PAD * 2.5, ry + PLATE_PAD)
 
 	# Gauges (see gauge_centres): round minimap with the N marker on the rim, tachometer with speed and gear, nitro disc.
@@ -449,13 +460,14 @@ func _paint(c: Control) -> void:
 	tr.rect(Rect2(tl_plate.position.x, tl_plate.position.y, tl_plate.size.x * 0.55, 3.0), MSTheme.RED)  # racing header over the position cluster
 	if _pos_flash > 0.0:  # the place changed: a blade beside it, green when gained, red when lost
 		tr.rect(Rect2(-PLATE_PAD + 5.0, 2.0, 3.0, _pos_num.height() - 4.0), MSTheme.tint(_pos_flash_col, _pos_flash))
-	_paint_chamfer(tr, track_plate, HUD_PLATE)
+	if _sec_a > 0.01:
+		_paint_chamfer(tr, track_plate, MSTheme.tint(HUD_PLATE, HUD_PLATE.a * _sec_a))
 	_paint_chamfer(tr, tr_plate, HUD_PLATE)
 	tr.rect(Rect2(tr_plate.position.x, tr_plate.position.y + float(MSTheme.CHAMFER_PX), EDGE_PX, tr_plate.size.y - float(MSTheme.CHAMFER_PX) * 2.0), MSTheme.RED)  # racing-red edge, as on the player's standings row
 	if _me_row >= 0:
 		var y: float = lb_top + float(_me_row) * LB_ROW_H
-		tr.rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.GRAPHITE_3)
-		tr.rect(Rect2(0.0, y, EDGE_PX, LB_ROW_H - 4.0), MSTheme.RED)
+		tr.rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.tint(MSTheme.GRAPHITE_3, MSTheme.GRAPHITE_3.a * _sec_a))
+		tr.rect(Rect2(0.0, y, EDGE_PX, LB_ROW_H - 4.0), MSTheme.tint(MSTheme.RED, _sec_a))
 	for p: Dictionary in popups:
 		var r: Rect2 = p["rect"]
 		var a_mod: float = p["alpha"]
@@ -785,13 +797,31 @@ func _process(delta: float) -> void:
 		return
 	_pulse_t += delta
 	_refresh_speed()
-	_nitro.set_state(_car.nitro_amount, _car.nitro_active, _pulse_t)
+	_nitro.set_state(_car.nitro_amount, _car.nitro_active, _pulse_t, _car.is_drifting)
+	_refresh_secondary(delta)
 	_refresh_drift()
 	_refresh_mode(delta)
 	if _race != null:
 		_refresh_race()
 		_refresh_minimap()
 		_refresh_wrong_way(delta)
+
+
+## Fades the secondary HUD out above SECONDARY_HIDE_KMH or on nitro, back in below SECONDARY_SHOW_KMH.
+func _refresh_secondary(delta: float) -> void:
+	_sec_hidden = _car.nitro_active or _car.speed_kmh > (SECONDARY_SHOW_KMH if _sec_hidden else SECONDARY_HIDE_KMH)
+	_sec_a = lerpf(_sec_a, 0.0 if _sec_hidden else 1.0, 1.0 - exp(-SECONDARY_FADE_RATE * delta))
+	for t: HudText in _secondary_texts():
+		t.modulate.a = _sec_a
+
+
+func _secondary_texts() -> Array[HudText]:
+	if _sec_texts.is_empty():  # built once, after _build_texts
+		_sec_texts = [_track_label, _pct, _best_label, _delta_label]
+		_sec_texts.append_array(_lb_place)
+		_sec_texts.append_array(_lb_name)
+		_sec_texts.append_array(_lb_gap)
+	return _sec_texts
 
 
 ## True when the integer behind a readout changed. Keeps per-frame string building out of the HUD.

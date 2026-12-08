@@ -16,17 +16,34 @@ const GLOW_RING_COL: Color = Color(0.42, 0.13, 0.10)  ## red glow while firing, 
 const BOLT_UNITS: Array[Vector2] = [Vector2(0.18, -0.55), Vector2(-0.22, 0.08), Vector2(0.04, 0.08),
 	Vector2(-0.18, 0.55), Vector2(0.24, -0.06), Vector2(-0.02, -0.06)]  ## in units of the radius, from the centre
 
+## Colour tiers of the tank, read at a glance from the fill colour: a third is a short burst, two thirds a long one,
+## full is a whole tank (pulsing, red bolt). House palette, cool to hot.
+const TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.RED]
+const CHARGE_HZ: float = 6.0  ## blink of the block being filled while a drift charges the tank
+const CHARGE_COL: Color = MSTheme.PEARL
+
 var radius_px: float = 50.0
 var ring_px: float = 8.0
 var amount: float = 0.0
 var active: bool = false
 var _pulse_t: float = 0.0
+var charging: bool = false  ## a drift is filling the tank
 
 
-func set_state(value: float, firing: bool, t_s: float) -> void:
+func set_state(value: float, firing: bool, t_s: float, drift_charging: bool = false) -> void:
 	amount = clampf(value, 0.0, 1.0)
 	active = firing
 	_pulse_t = t_s
+	charging = drift_charging and not firing and amount < FULL_EPS
+
+
+## Tier of a tank at v: 0 under a third, 1 under two thirds, 2 above.
+static func tier_for(v: float) -> int:
+	return clampi(int(floor(clampf(v, 0.0, 1.0) * 3.0)), 0, 2)
+
+
+static func tier_color(v: float) -> Color:
+	return TIER_COLS[tier_for(v)]
 
 
 ## Fill of each block, 0..1, for a tank at value v. Blocks fill in order, the last one part-filled.
@@ -57,13 +74,19 @@ func paint_lines(t: HudTris, centre: Vector2) -> void:
 			fill.append_array(SpeedGauge.ring_segments(centre, radius_px, a_from, lerpf(a_from, a_to, fills[s]),
 				STEPS_PER_SEG))
 	t.multiline(track, TRACK_RING_COL, ring_px, true)
-	var col: Color = MSTheme.CYAN.lightened(0.35) if active else MSTheme.CYAN
+	var col: Color = tier_color(amount).lightened(0.35) if active else tier_color(amount)
 	if amount >= FULL_EPS:
 		col = MSTheme.tint(col, 0.6 + 0.4 * sin(_pulse_t * TAU * PULSE_HZ))
 	if not fill.is_empty():
 		if active:
 			t.multiline(fill, GLOW_RING_COL, ring_px + 8.0, true)
 		t.multiline(fill, col, ring_px, true)
+	if charging:  # the block being filled blinks pearl: the drift is paying into the tank
+		var lead: int = mini(int(floor(amount * float(SEGMENTS))), SEGMENTS - 1)
+		var a_from: float = a0 + span * float(lead) + SEG_GAP_RAD * 0.5
+		var a_to: float = a0 + span * float(lead + 1) - SEG_GAP_RAD * 0.5
+		var blink: float = 0.5 + 0.5 * sin(_pulse_t * TAU * CHARGE_HZ)
+		t.multiline(SpeedGauge.ring_segments(centre, radius_px, a_from, a_to, STEPS_PER_SEG), MSTheme.tint(CHARGE_COL, 0.35 + 0.5 * blink), ring_px, true)
 	var bolt_col: Color = MSTheme.RED if amount >= FULL_EPS and not active else (MSTheme.TEXT if amount > 0.0 else MSTheme.tint(MSTheme.TEXT, 0.35))  # red bolt: tank full, ready to fire
 	var bolt := PackedVector2Array()
 	for i: int in range(1, BOLT_UNITS.size()):

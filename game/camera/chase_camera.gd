@@ -76,6 +76,8 @@ const LANDING_DIP_S: float = 0.3
 @export var landing_dip_m: float = 0.1  ## camera drops this far after a full landing, eased back
 @export var nitro_kick_back_m: float = 0.85  ## camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
+@export var nitro_hold_back_m: float = 0.6  ## camera held back this far while nitro burns (under the 0.85 m ignition push)
+@export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
@@ -463,7 +465,8 @@ func _side_limit(origin: Vector3, side: Vector3) -> float:
 ## Smoothed look shift, roll and nitro push-back, all frame-rate independent.
 func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
-	kick_back_m = (nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope()) * _motion_gain()
+	var ignition_m: float = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t))
+	kick_back_m = (maxf(ignition_m, nitro_hold_back_m * nitro_kick) + launch_kick_back_m * launch_envelope()) * _motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
@@ -637,7 +640,9 @@ func _orbit_point(xf: Transform3D, radius: float) -> Vector3:
 
 func _update_lens(delta: float) -> void:
 	var nitro_goal: float = 1.0 if target.nitro_active else 0.0
-	nitro_kick = lerpf(nitro_kick, nitro_goal, 1.0 - exp(-nitro_kick_rate * delta))
+	# Fast attack, slower release: 3 time constants (95 %) in nitro_release_s.
+	var rate: float = nitro_kick_rate if nitro_goal > nitro_kick else 3.0 / maxf(nitro_release_s, MIN_DIV)
+	nitro_kick = lerpf(nitro_kick, nitro_goal, 1.0 - exp(-rate * delta))
 	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
