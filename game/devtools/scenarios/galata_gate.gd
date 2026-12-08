@@ -51,6 +51,13 @@ func _one(tod: String) -> void:
 	race.config = cfg
 	tree.root.add_child(race)
 	await cap.wait_frames(SETTLE_FRAMES)
+	# The pre-race warm-up flies the route behind a black card (RaceWarmup): the night grid and street shots came out
+	# blank while it ran. Wait until it has gone (as barcelona_tracks and race_bogaz), then 0.4 s more.
+	var warm_s: float = 0.0
+	while race.get_node_or_null("RaceWarmup") != null and warm_s < RaceWarmup.guard_s + 4.0:
+		await cap.wait_seconds(0.1)
+		warm_s += 0.1
+	await cap.wait_seconds(0.4)
 	if race.dev_track_used or race.dev_car_used or race.track == null or race.player == null:
 		cap.fail("%s: dev track or car used, or no track" % tod)
 		race.queue_free()
