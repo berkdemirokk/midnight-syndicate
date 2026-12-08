@@ -265,10 +265,11 @@ func _apply_profile(vp: Viewport, showroom: bool) -> void:
 		vp.positional_shadow_atlas_size = p.positional_shadow_atlas_size()
 
 
-## True when a showroom gets the sharp profile: desktop, Medium or High. Low is the player's "weak machine" choice and
-## phones wait for a device measurement, so both keep the preset values.
+## True when a showroom gets the sharp profile: Medium or High, desktop and phone alike (one static car; owner report on
+## iPhone build 22, 2026-12-08: the garage car had no anti-aliasing at all). Low is the "weak machine" choice and keeps
+## the preset values.
 func _sharp(showroom: bool) -> bool:
-	return showroom and _preset_id != "low" and GraphicsPreset.is_desktop()
+	return showroom and _preset_id != "low"
 
 
 func _viewport_scale(showroom: bool) -> float:
