@@ -1,7 +1,7 @@
 class_name PerfCard
 extends CanvasLayer
 ## On-screen performance card for device sessions (ROADMAP step 4, plan Track F1). The owner photographs it on the
-## iPhone: there is no Mac to read logs (BLOCKERS B1). It shows frame time (mean, p95, p99), the share of frames over
+## iPhone: there is no Mac to read logs (BLOCKERS B1). It shows frame time (mean, p50, p95, p99), the share of frames over
 ## 20 ms, the average fps of the last full minute, the longest frame after GO, app and video memory, iOS memory
 ## warnings, the preset, the device and the pass line verdict. Keeps the last 10 minutes of frames in a ring buffer
 ## for the percentiles; the pass-line counters cover the whole session. Prints one summary line when the race scene
@@ -21,6 +21,7 @@ const TEXT_PX: int = 18
 const TOP_FRACTION: float = 0.1  ## card top edge, share of the screen height below the safe inset
 const MS_PER_MIN: float = 60000.0
 const BYTES_PER_MB: float = 1048576.0
+const P50: float = 0.5
 const P95: float = 0.95
 const P99: float = 0.99
 ## The device pass line (ROADMAP step 4): at most 3 % of frames over 20 ms, minute-20 average at least 55 fps, no frame
@@ -199,33 +200,38 @@ static func _bucket(frame_ms: float) -> int:
 
 ## Percentiles right now (0.1 ms resolution, lower bucket edge).
 func stats() -> Dictionary:
-	var pct: Vector2 = _percentiles()
-	return _summary(pct.x, pct.y)
+	var pct: Vector3 = _percentiles()
+	return _summary(pct.x, pct.y, pct.z)
 
 
-func _percentiles() -> Vector2:
+## p50, p95, p99 in one walk of the histogram.
+func _percentiles() -> Vector3:
 	if _count == 0:
-		return Vector2.ZERO
+		return Vector3.ZERO
 	var last: float = float(_count - 1)
+	var r50: int = int(floorf(P50 * last))
 	var r95: int = int(floorf(P95 * last))
 	var r99: int = int(floorf(P99 * last))
-	var out := Vector2(-1.0, -1.0)
+	var out := Vector3(-1.0, -1.0, -1.0)
 	var seen: int = 0
 	for b: int in BUCKETS:
 		seen += _hist[b]
-		if out.x < 0.0 and seen > r95:
+		if out.x < 0.0 and seen > r50:
 			out.x = float(b) / BUCKETS_PER_MS
-		if seen > r99:
+		if out.y < 0.0 and seen > r95:
 			out.y = float(b) / BUCKETS_PER_MS
+		if seen > r99:
+			out.z = float(b) / BUCKETS_PER_MS
 			break
 	return out
 
 
-func _summary(p95: float, p99: float) -> Dictionary:
+func _summary(p50: float, p95: float, p99: float) -> Dictionary:
 	var mins: int = _minute_fps.size()
 	return {
 		"frames": _frames,
 		"mean_ms": _sum / float(_count) if _count > 0 else 0.0,
+		"p50_ms": p50,
 		"p95_ms": p95,
 		"p99_ms": p99,
 		"slow_share": float(_slow) / float(_samples) if _samples > 0 else 0.0,
@@ -352,8 +358,8 @@ static func card_text(s: Dictionary) -> String:
 	return "\n".join([
 		"PERF %s  scale %.2f  %s  %s %s  %.1f min" % [s.preset, Settings.get_render_scale(), OS.get_model_name(),
 			OS.get_name(), OS.get_version(), s.minutes],
-		"%.1f ms mean  %.1f p95  %.1f p99  >20ms %.1f%%  max after GO %.0f ms" % [
-			s.mean_ms, s.p95_ms, s.p99_ms, 100.0 * float(s.slow_share), s.max_after_go_ms],
+		"%.1f ms mean  %.1f p50  %.1f p95  %.1f p99  >20ms %.1f%%  max after GO %.0f ms" % [
+			s.mean_ms, s.p50_ms, s.p95_ms, s.p99_ms, 100.0 * float(s.slow_share), s.max_after_go_ms],
 		"last min %.1f fps  first min %.1f fps  min20 %.1f fps  thermal n/a (%s)" % [
 			s.last_minute_fps, s.first_minute_fps, s.minute20_fps, drift],
 		"mem %.0f MB (peak %.0f)  vram %.0f MB (peak %.0f)  mem warnings %d" % [
@@ -370,8 +376,8 @@ func finish() -> void:
 		return
 	_refresh()
 	var s: Dictionary = stats()
-	print("PERF session preset=%s frames=%d mean_ms=%.2f p95_ms=%.2f p99_ms=%.2f slow_share=%.4f max_after_go_ms=%.1f minute_fps=%s mem_peak_mb=%.0f vram_peak_mb=%.0f mem_warnings=%d draws_min=%d draws_peak=%d prims=%d minutes=%.2f verdict=%s" % [
-		s.preset, s.frames, s.mean_ms, s.p95_ms, s.p99_ms, s.slow_share, s.max_after_go_ms, str(Array(s.minute_fps)),
+	print("PERF session preset=%s frames=%d mean_ms=%.2f p50_ms=%.2f p95_ms=%.2f p99_ms=%.2f slow_share=%.4f max_after_go_ms=%.1f minute_fps=%s mem_peak_mb=%.0f vram_peak_mb=%.0f mem_warnings=%d draws_min=%d draws_peak=%d prims=%d minutes=%.2f verdict=%s" % [
+		s.preset, s.frames, s.mean_ms, s.p50_ms, s.p95_ms, s.p99_ms, s.slow_share, s.max_after_go_ms, str(Array(s.minute_fps)),
 		s.mem_peak_mb, s.vram_peak_mb, s.mem_warnings, s.draw_min, s.draw_peak, _prims, s.minutes, verdict(s)])
 	_active = false
 	_label.text = "LAST RACE\n" + card_text(s)

@@ -40,8 +40,8 @@ Her yarışı **ANA MENÜ > KARİYER > SERBEST YARIŞ** ile aç (OYNA düğmesi 
 - YÖN: NORMAL. RAKİP: değiştirme (varsayılan 3).
 - Bir yarış 10 dakikadan kısa biterse aynı pisti tekrar başlat. 10 dakika dolana kadar art arda oyna.
 - Üç pist arasında mola verme. Telefon ısınması da ölçümün bir parçası.
-- Pist listesinde TAKSİM ya da NİŞANTAŞI yoksa, o pist sende henüz kilitli demektir. Listede ne gördüğünü yaz ve
-  sıradakine geç.
+- Test sürümünde bütün pistler açıktır (kariyerde ilerlemen gerekmez). Pist listesinde TAKSİM ya da NİŞANTAŞI yoksa
+  yanlış sürüm yüklenmiştir. Listede ne gördüğünü yaz ve sıradakine geç.
 
 ## 4. Performans kartı: nasıl okunur, nasıl fotoğraflanır
 
@@ -58,10 +58,11 @@ Fotoğrafta kartın 6 satırının hepsi okunur olsun. Yakından çek, parlama o
 Kartta ne var (bilmen gerekmiyor, sadece fotoğraf yeterli):
 
 - 1. satır: kalite (low), telefon modeli, iOS sürümü, kaç dakikadır oynandığı.
-- 2. satır: kare süresi. `mean` ortalama, `p95` ve `p99` en yavaş karelerdir. `>20ms` takılan karelerin payıdır.
-  `max after GO` start sonrası en uzun donmadır.
-- 3. satır: son dakikanın ve ilk dakikanın kare hızı (fps), `drift` farkı. Fark eksiye giderse telefon ısınıp
-  yavaşlıyor demektir. `thermal n/a`: oyun motoru telefonun ısı durumunu okuyamıyor, ısıyı sen not edeceksin.
+- 2. satır: kare süresi. `mean` ortalama, `p50` tipik kare, `p95` ve `p99` en yavaş karelerdir. `>20ms` takılan
+  karelerin payıdır. `max after GO` start sonrası en uzun donmadır.
+- 3. satır: son dakikanın ve ilk dakikanın kare hızı (fps). **Isı göstergesi = `drift`** (son dakika eksi ilk dakika
+  fps). Gerçek ısı ölçümü değildir, dolaylı bir işarettir: eksiye giderse telefon ısınıp yavaşlıyor demektir.
+  `thermal n/a` yazar, çünkü oyun motoru telefonun ısı durumunu okuyamaz. Bu yüzden ısıyı elinle de not et (bölüm 5).
 - 4. satır: bellek (`mem`, `vram`, MB) ve iOS bellek uyarısı sayısı (`mem warnings`). 0 olmalı.
 - 5. satır: çizim sayısı ve sonuç (`PASS`, `MISS ...` ya da `wait`). `wait` normaldir: tam sonuç için 20 dakikalık
   tek oturum gerekir.

@@ -14,6 +14,10 @@ const DEFAULT_RIVALS: int = 3
 ## Track keys in menu order. "arden" is the default city (no "track" in the event), the other two name their scene.
 const CUP_CLASSES: PackedStringArray = ["classic", "hatch"]  ## the open cups run one car class: not a base for a free race
 const TRACKS: PackedStringArray = ["arden", "maslak", "bogaz", "galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
+## Device-test builds (tag ios-perf-N in build-ios.yml) carry this export feature: every track is open for the owner's
+## perf run. The repo's iOS preset, and so the App Store build, never has it (tests/test_export_perf_build.gd).
+const PERF_FEATURE: String = "perf_build"
+static var open_all: bool = OS.has_feature(PERF_FEATURE)  ## tests flip it; the game reads it as set at load
 const TRACK_NAME_KEYS: Dictionary = {"arden": "place.arden", "maslak": "place.maslak", "bogaz": "place.bogaz", "galata": "place.galata", "yildirim": "place.yildirim", "dolapdere": "place.dolapdere", "taksim": "place.taksim", "nisantasi": "place.nisantasi"}
 
 
@@ -36,7 +40,7 @@ static func track_of(ev: Dictionary) -> String:
 
 
 ## The base event of a track: the unlocked, non-pursuit race (2+ rivals) with the highest reward multiplier. "" when
-## nothing on the track is unlocked. store: the GameState to ask (is_event_unlocked).
+## nothing on the track is unlocked. store: the GameState to ask (is_event_unlocked). open_all skips the unlock check.
 static func base_event(store: Object, track: String) -> String:
 	var best: String = ""
 	var best_mult: float = -1.0
@@ -45,7 +49,7 @@ static func base_event(store: Object, track: String) -> String:
 		var ev: Dictionary = EventCatalog.find(id)
 		if track_of(ev) != track or bool(ev.get("pursuit", false)) or EventCatalog.mode_of(id) != RaceConfig.MODE_RACE:
 			continue
-		if CUP_CLASSES.has(str(ev.get("cls", ""))) or (ev.get("skills", []) as Array).size() < 2 or not bool(store.call("is_event_unlocked", id)):
+		if CUP_CLASSES.has(str(ev.get("cls", ""))) or (ev.get("skills", []) as Array).size() < 2 or not (open_all or bool(store.call("is_event_unlocked", id))):
 			continue
 		if float(ev.get("mult", 1.0)) > best_mult:
 			best_mult = float(ev.get("mult", 1.0))

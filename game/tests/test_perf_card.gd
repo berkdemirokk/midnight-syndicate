@@ -37,6 +37,14 @@ func test_p95_picks_the_95th_sample() -> void:
 	c.free()
 
 
+func test_p50_picks_the_median_sample() -> void:
+	var c: PerfCard = PerfCard.new()
+	for i: int in range(1, 101):
+		c.record(float(i))
+	check(is_equal_approx(float(c.stats().p50_ms), 50.0), "p50 of 1..100 is 50, got %s" % str(c.stats().p50_ms))
+	c.free()
+
+
 func test_card_fields_are_numbers_after_120_frames() -> void:
 	var c: PerfCard = PerfCard.new()
 	add(c)
@@ -158,7 +166,7 @@ func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
 	for i: int in range(1, 101):
 		c.record(float(i))
 	var t: String = PerfCard.card_text(c.stats())
-	for part: String in ["PERF " + Settings.get_preset_id(), "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
+	for part: String in ["PERF " + Settings.get_preset_id(), "p50", "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
 			"mem warnings 0", "thermal n/a", "min20", OS.get_name(), "gpu ", "mirror off", "lightmaps 0"]:
 		check(t.contains(part), "card text shows '%s'" % part)
 	check(t.split("\n").size() == 6, "six lines")

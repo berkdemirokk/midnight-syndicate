@@ -31,6 +31,10 @@ on:
         description: "Device-test build: allow the in-game perf card (never for the App Store build)"
         type: boolean
         default: false
+      with_iap:
+        description: "Build and link the StoreKit plugin (off: 1.0 is free with no in-app purchases, owner 2026-12-07)"
+        type: boolean
+        default: false
   # The default branch (main) has no workflows yet, so manual runs cannot start; a pushed tag runs the job from
   # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight, ios-perf-N uploads a device-test
   # build that allows the perf card (game/ui/hud/perf_card.gd). Only ios-release-N may become the App Store build.
@@ -123,7 +127,10 @@ jobs:
           ls -la "$DEST"
           rm -f "$TPZ_FILE"
 
+      # StoreKit steps run only with with_iap (tag pushes have no inputs, so never). Without the plugin the game's
+      # Engine.has_singleton("InAppStore") checks return false: no store, no review prompt.
       - name: Cache the StoreKit plugin build
+        if: ${{ inputs.with_iap }}
         id: cache-iap
         uses: actions/cache@v4
         with:
@@ -131,7 +138,7 @@ jobs:
           key: storekit-inappstore-${{ env.GODOT_TAG }}-${{ env.IAP_PLUGIN_SHA }}-${{ hashFiles('tools/ios/patch_inappstore.py') }}-v1
 
       - name: Build the StoreKit plugin (InAppStore, MIT) against Godot headers
-        if: steps.cache-iap.outputs.cache-hit != 'true'
+        if: ${{ inputs.with_iap && steps.cache-iap.outputs.cache-hit != 'true' }}
         run: |
           set -euo pipefail
           brew install scons
@@ -161,6 +168,7 @@ jobs:
           ls -R "$OUT" | head -40
 
       - name: Switch the StoreKit plugin on in the iOS preset
+        if: ${{ inputs.with_iap }}
         run: |
           set -euo pipefail
           [ -f game/ios/plugins/inappstore.gdip ] || { echo "::error::StoreKit plugin missing"; exit 1; }
@@ -169,17 +177,18 @@ jobs:
 
       - name: Mark a device-test build (perf card allowed)
         # Only ios-perf-N tags or the perf_card input: the "testflight" feature shows the SHOW PERFORMANCE switch (off by
-        # default). TestFlight builds are promoted to the App Store unchanged, so the store build (ios-release-N) never gets it.
+        # default); "perf_build" opens every free-race track (core/free_race.gd) for the owner's perf run. TestFlight builds are promoted to the App Store unchanged, so the store build (ios-release-N) never gets it.
         if: ${{ inputs.perf_card || startsWith(github.ref_name, 'ios-perf-') }}
         run: |
           set -euo pipefail
-          perl -0pi -e 's/(\[preset\.1\]\n(?:(?!\[)[^\n]*\n)*?)custom_features=""/$1custom_features="testflight"/' game/export_presets.cfg
-          grep -q '^custom_features="testflight"' game/export_presets.cfg || { echo "::error::testflight feature not set on the iOS preset"; exit 1; }
+          perl -0pi -e 's/(\[preset\.1\]\n(?:(?!\[)[^\n]*\n)*?)custom_features=""/$1custom_features="testflight,perf_build"/' game/export_presets.cfg
+          grep -q '^custom_features="testflight,perf_build"' game/export_presets.cfg || { echo "::error::testflight,perf_build features not set on the iOS preset"; exit 1; }
           grep -n 'custom_features' game/export_presets.cfg
 
       - name: Export the Xcode project from Godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          WITH_IAP: ${{ inputs.with_iap || false }}
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
@@ -202,7 +211,9 @@ jobs:
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$PROJ" .xcodeproj)" >> "$GITHUB_ENV"
           # The purchase code needs the StoreKit plugin inside the project: stop here when the export left it out.
-          grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
+          if [ "$WITH_IAP" = "true" ]; then
+            grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
+          fi
 
       - name: Xcode and SDK versions
         run: |
