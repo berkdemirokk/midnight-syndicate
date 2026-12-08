@@ -8830,7 +8830,7 @@
       "sha256": "bee4a63951028ed9f0f3e0ace941bba8d8f65b39a83806b67b989efd1ed9ea8a",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Arden Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Rostgard Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
       "id": "arden_bruiser_lod1",
@@ -8847,7 +8847,7 @@
       "sha256": "fc2a393082c0cbc93e25d9b627564e9e8802af0c5c0887a5e0cc64acce47dfae",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Arden Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Rostgard Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
       "id": "arden_bruiser_lod2",
@@ -8864,7 +8864,7 @@
       "sha256": "059ca1a4e5ae8a7273af16cd9ea95de6194a565fd5505e1c9687607b9f4a52fb",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Arden Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Rostgard Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
       "id": "arden_bruiser_lod3",
@@ -8881,7 +8881,7 @@
       "sha256": "a97188d66c49b452394c30f6aeec108aee8682b66fe725cdabeeaf574c619c81",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Arden Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Rostgard Bruiser). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "noctra_vela_lod0",
@@ -9736,7 +9736,7 @@
       "sha256": "f3fc9864f2850c3cd62e9655f8529ce2a0641f1b863b9a9c1196dc4a9c9fc890",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; sha256 f3fc9864f2850c3cd62e9655f8529ce2a0641f1b863b9a9c1196dc4a9c9fc890. Shipped as Arden Havoc (modified)."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; sha256 f3fc9864f2850c3cd62e9655f8529ce2a0641f1b863b9a9c1196dc4a9c9fc890. Shipped as Rostgard Havoc (modified)."
     },
     {
       "id": "kestrel_vanta_lod0",
@@ -9821,7 +9821,7 @@
       "sha256": "ecd9a208376e3071621c888f95a1a811737977b2784ec081caf81fbcd2694d96",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Arden Havoc). Downloaded 2026-11-26."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Rostgard Havoc). Downloaded 2026-11-26."
     },
     {
       "id": "arden_havoc_lod1",
@@ -9838,7 +9838,7 @@
       "sha256": "b538d772951111c8561e1ceb0eae480330abb649b1465fcedd9795cc2b737679",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Arden Havoc). Downloaded 2026-11-26."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Rostgard Havoc). Downloaded 2026-11-26."
     },
     {
       "id": "arden_havoc_lod2",
@@ -9855,7 +9855,7 @@
       "sha256": "47b9f395fac8a80f4523b77a0f6633c33e10eb7a32c2baa9b58a41b6bf9ffdf9",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Arden Havoc). Downloaded 2026-11-26."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Rostgard Havoc). Downloaded 2026-11-26."
     },
     {
       "id": "arden_havoc_lod3",
@@ -9872,7 +9872,7 @@
       "sha256": "49eab2d86be9216b8cf58f49ad2af1b59cb13340a2a8c4385d3af661bae5951c",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Arden Havoc). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Rostgard Havoc). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "vinish_widebody_drift_coupe",
@@ -13082,7 +13082,7 @@
       "sha256": "ab9712cff6459e061bf057028234c6ae2fa25925f3c0f6d5de02b4ef7ce2856c",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; Shipped as Arden Ramjet (modified)."
+      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; Shipped as Rostgard Ramjet (modified)."
     },
     {
       "id": "arden_ramjet_lod0",
@@ -13099,7 +13099,7 @@
       "sha256": "725b2f887539654569d2138431761dc3cee622b50e08262a1417a32836dff7ee",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Ramjet). Downloaded 2026-11-28."
+      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Ramjet). Downloaded 2026-11-28."
     },
     {
       "id": "arden_ramjet_lod1",
@@ -13116,7 +13116,7 @@
       "sha256": "861a04b33d9c387067b0b1b8cf2893f69608684d04ec49398151233951703f63",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Ramjet). Downloaded 2026-11-28."
+      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Ramjet). Downloaded 2026-11-28."
     },
     {
       "id": "arden_ramjet_lod2",
@@ -13133,7 +13133,7 @@
       "sha256": "29818b3484e9a74b00ec8cb0e8c13c1304c926a89124daf7348fccb68da73fb1",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Ramjet). Downloaded 2026-11-28."
+      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Ramjet). Downloaded 2026-11-28."
     },
     {
       "id": "arden_ramjet_lod3",
@@ -13150,7 +13150,7 @@
       "sha256": "5ca5e840dbc48f37e35f1f35f220c28cd9f80401e51d9b45bc934fd2c7faa83e",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Ramjet). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Ramjet). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "vinish_shaker_hood_coupe",
@@ -13167,7 +13167,7 @@
       "sha256": "6cd97acd07f977b9f07bf3db82c13a3b0ee30a092dee740639935888381ca74e",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; Shipped as Arden Shaker (modified)."
+      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; Shipped as Rostgard Shaker (modified)."
     },
     {
       "id": "arden_shaker_lod0",
@@ -13184,7 +13184,7 @@
       "sha256": "5decd4a767296dc49a110d0745cd7ebbd08b81841de80e58e680827b4f656993",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Shaker). Downloaded 2026-11-28."
+      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Shaker). Downloaded 2026-11-28."
     },
     {
       "id": "arden_shaker_lod1",
@@ -13201,7 +13201,7 @@
       "sha256": "ff112d9c1d5f9151755cbbb11fa5e99e84f0192a22da6e256159734ca45a098e",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Shaker). Downloaded 2026-11-28."
+      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Shaker). Downloaded 2026-11-28."
     },
     {
       "id": "arden_shaker_lod2",
@@ -13218,7 +13218,7 @@
       "sha256": "8adf7256209c7202374873ebecca2b54a82f9d58870fef072d5864dd2951644b",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Shaker). Downloaded 2026-11-28."
+      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Shaker). Downloaded 2026-11-28."
     },
     {
       "id": "arden_shaker_lod3",
@@ -13235,7 +13235,7 @@
       "sha256": "363c8c96c5af7492c437f78a705d4091880d7a9a7722cdc7b30373c0736aa9cc",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Arden Shaker). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Rostgard Shaker). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "noctra_volta_lod0",
@@ -27441,7 +27441,7 @@
       "sha256": "12fa1635a6f8067c81e5b9b8ddc8c3f040b3dc45c2d155ea4cdfd7c4e1650bfa",
       "test_result": "pass",
       "added": "2026-12-02",
-      "notes": "Taksim meydan square, original monument 'Sun Column of Arden Bay': stepped rosette, relief plinth, fluted travertine column, brass sunburst crown; two convex colliders. Original design, from assets_src/world/kit_landmarks/build_taksim_square.py (plan: assets_src/world/tracks/istanbul_taksim/taksim_square_plan.py), LOD0, vertex-colour baked AO, existing MaterialLibrary slots (CC0 textured stone, setts and timber)"
+      "notes": "Taksim meydan square, original monument 'Sun Column of Taksim': stepped rosette, relief plinth, fluted travertine column, brass sunburst crown; two convex colliders. Original design, from assets_src/world/kit_landmarks/build_taksim_square.py (plan: assets_src/world/tracks/istanbul_taksim/taksim_square_plan.py), LOD0, vertex-colour baked AO, existing MaterialLibrary slots (CC0 textured stone, setts and timber)"
     },
     {
       "id": "prop_taksim_square_tram",

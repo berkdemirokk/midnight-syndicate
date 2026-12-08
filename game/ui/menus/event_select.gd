@@ -17,14 +17,14 @@ const SELF_SCENE: String = "res://ui/menus/event_select.tscn"
 const FREE_PANEL: GDScript = preload("res://ui/menus/free_race_panel.gd")  ## the FREE RACE setup, a modal over this screen
 const DESKTOP_WINDOW_ROWS: int = 8  ## cards shown at once in a district on desktop (the rest scroll by selection)
 const PHONE_WINDOW_ROWS: int = 4  ## cards shown at once on a phone: 44 pt cards do not fit more
-const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the Neon Wharf loop, its drift and elimination events
+const D_ORTAKOY: int = 0  ## the Ortakoy coast: the showcase, the wharf events, their drift and elimination events
 const D_MASLAK: int = 1
 const D_BOGAZ: int = 2
 const D_POLICE: int = 3  ## every event with "pursuit": true, career and open runs alike (the open ones show OPEN RUN)
-const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildirim, Dolapdere, Taksim, Nisantasi): they fell through to Arden Bay (45 rows there)
+const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildirim, Dolapdere, Taksim, Nisantasi): they fell through to the first tab (45 rows there)
 const NEIGHBOURHOOD_PLACES: PackedStringArray = ["galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
 const DISTRICT_COUNT: int = 5
-const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
+const DISTRICT_KEYS: Array[String] = ["place.ortakoy", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
 const THUMB_H: float = 150.0
 const TITLE_PX: int = 56
@@ -285,7 +285,7 @@ func start_race() -> void:
 	Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE, params))
 
 
-## District of an event: the Pursuit district for every pursuit event, else by "place" (no place = Arden Bay).
+## District of an event: the Pursuit district for every pursuit event, else by "place" (no place = Ortakoy).
 ## True where the ladder enters a new chapter (the first row and each row whose chapter differs from the row before;
 ## the modes and pursuit tail, chapter 0, counts as its own). The district tabs replaced the flat list's chapter
 ## headers; the detail panel names the chapter. Kept for the career tests and any chapter-aware caller.
@@ -293,19 +293,19 @@ static func is_chapter_start(index: int) -> bool:
 	return index == 0 or EventCatalog.chapter_of(EventCatalog.id_at(index)) != EventCatalog.chapter_of(EventCatalog.id_at(index - 1))
 
 
-## "ortakoy" falls through to Arden Bay: Bogaz is locked at the start, so the showcase would hide behind a locked tab.
+## "ortakoy" (and any event without a place) is the first tab: Bogaz is locked at the start, so the showcase would hide behind a locked tab.
 static func district_of(id: String) -> int:
 	var ev: Dictionary = EventCatalog.find(id)
 	if bool(ev.get("pursuit", false)):
 		return D_POLICE
-	match str(ev.get("place", "arden")):
+	match str(ev.get("place", "ortakoy")):
 		"maslak":
 			return D_MASLAK
 		"bogaz":
 			return D_BOGAZ
 	if NEIGHBOURHOOD_PLACES.has(str(ev.get("place", ""))):
 		return D_NEIGHBOURHOODS
-	return D_ARDEN
+	return D_ORTAKOY
 
 
 ## True once the boss race closing chapter ch is won (1st place on record). Old saves get it with no migration.

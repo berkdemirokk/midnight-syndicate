@@ -27,7 +27,7 @@ func _track_key(ev: Dictionary) -> String:
 func test_save_compatible_ladder() -> void:
 	check(EventCatalog.count() >= 43, "at least the 43 original events")
 	check(EventCatalog.id_at(0) == "ortakoy_night", "showcase stays first")
-	check(EventCatalog.id_at(6) == "syndicate_final" and EventCatalog.id_at(7) == "maslak_sprint", "Arden Bay final opens the tour")
+	check(EventCatalog.id_at(6) == "syndicate_final" and EventCatalog.id_at(7) == "maslak_sprint", "Ortakoy final opens the tour")
 	check(EventCatalog.next_id("wharf_sprint") == "neon_strip_circuit", "ladder order kept")
 	check(EventCatalog.next_id("istanbul_championship") == "drift_harbour", "mode events follow the championship")
 	check(is_equal_approx(EventCatalog.reward_multiplier("bogaz_circuit"), 3.5), "reverse variant keeps its reward multiplier")

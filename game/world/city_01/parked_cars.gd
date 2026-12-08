@@ -1,6 +1,6 @@
 class_name ParkedCars
 extends RefCounted
-## Shared meshes for the parked cars of city 01, baked from the Arden Civic traffic sedan (LOD0-2) in model space.
+## Shared meshes for the parked cars of city 01, baked from the Rostgard Civic traffic sedan (LOD0-2) in model space.
 ## "body" holds every non-paint surface (headlights left out), "paint" holds the M_Paint surfaces so one
 ## MultiMesh per colour can colour them with a material override. Placement is done by CityBuilder.
 

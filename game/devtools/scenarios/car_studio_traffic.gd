@@ -1,5 +1,5 @@
 extends "res://devtools/capture_scenario.gd"
-## Evaluation studio for the traffic pool (TrafficModels): the Arden Civic (reference) and the three CC BY 4.0 models
+## Evaluation studio for the traffic pool (TrafficModels): the Rostgard Civic (reference) and the three CC BY 4.0 models
 ## Yellow City Cab (traffic_cab), City Van (traffic_van), Panel Van (traffic_panel_van), at LOD1 (the level traffic
 ## draws at a distance). Built the way TrafficCar builds its visual: LOD meshes, paint material, lamp materials, turned
 ## Visual node. Shots: traffic_row (all four), traffic_cab_34, traffic_van_34, traffic_panel_van_34.

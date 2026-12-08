@@ -1,6 +1,6 @@
 class_name TrafficSystem
 extends Node3D
-## Ambient civilian traffic. Keeps a fixed number of Arden Civic sedans driving on the outer lanes of the track:
+## Ambient civilian traffic. Keeps a fixed number of Rostgard Civic sedans driving on the outer lanes of the track:
 ## the right lane with the race direction, the left lane against it (oncoming_fraction of the cars). They follow
 ## each other and the race cars at a safe gap, ease toward the kerb when a faster race car closes in, light their
 ## brake lamps, and are pushed (TrafficCar) when a race car touches them. Cars that fall behind the player or end

@@ -98,7 +98,7 @@ func _fill_card(b: Button, id: String) -> void:
 	var goal: String = I18n.t("pursuit.goal.escape")
 	if ev.has("survive_s"):
 		goal = I18n.t("pursuit.goal.survive") % [int(ev["survive_s"]) / 60, int(ev["survive_s"]) % 60]
-	var meta: String = "%s  ·  %s  ·  %s" % [I18n.t("place." + str(ev.get("place", "arden"))), I18n.t("tod." + str(ev.get("tod", "night"))), goal]
+	var meta: String = "%s  ·  %s  ·  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), goal]
 	var best: float = GameState.best_time(id)
 	if best > 0.0:  # the player's best finish on this run, as the career screen shows it
 		meta += "  ·  %s %s" % [I18n.t("event.best"), RaceHUD.fmt_time(best)]
