@@ -7,7 +7,7 @@ const SETTINGS: GDScript = preload("res://core/settings.gd")
 ## data_scale is the preset value: rendered on desktop, and on a phone build only once confirmed on device.
 const PRESET_EXPECT: Dictionary = {
 	"low": {"data_scale": 0.67, "msaa": Viewport.MSAA_DISABLED, "glow": true, "glow_intensity": 0.35},
-	"medium": {"data_scale": 0.85, "msaa": Viewport.MSAA_DISABLED, "glow": true, "glow_intensity": 0.6},
+	"medium": {"data_scale": 0.85, "msaa": Viewport.MSAA_2X, "glow": true, "glow_intensity": 0.6},
 	"high": {"data_scale": 1.0, "msaa": Viewport.MSAA_2X, "glow": true, "glow_intensity": 0.8},
 }
 const BUS_NAMES: PackedStringArray = ["Master", "Music", "SFX", "Engine"]
