@@ -10,7 +10,7 @@ extends Node3D
 
 const RUNS: String = "res://world/istanbul_taksim/taksim_kerb_runs.json"
 const SETTS: String = "res://assets/textures/cc0/cobblestone_floor_08/"
-const SETT_TILE_M: float = 2.6  ## the 2 m library tile drew 20 cm stones; Istiklal's setts read larger in the concept
+const SETT_TILE_M: float = 1.04  ## 2.6 drew 35-40 cm toy setts next to the car at speed (lead, taksim_speed 2026-12-08); 2.5x denser = 10-15 cm stones
 const BOLLARD_STEP_M: float = 2.0
 const BOLLARD_LAT_M: float = 7.1  ## on the wall line (kerb_runs.py median 7.10 on the 12.6 m road; was 5.8 on 10.5 m), in front of nothing the car can reach
 const BOLLARD_FOOT_M: float = 0.15  ## the wall's foot above the centre line
