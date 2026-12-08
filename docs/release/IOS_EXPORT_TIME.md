@@ -97,7 +97,7 @@ because Godot colours its output; the count is fixed in build-ios.yml and now re
 | Import pass | 44.8 min | 44.1 min | 35.0 min |
 | of which `.png` / `.jpg` | 32.1 / 10.8 min | 31.5 / 11.4 min | 22.6 / 11.5 min |
 | Export step (import + export + PCK) | about 44 min | 44.7 min | 35.6 min |
-| Whole job | | 49.7 min | 42.1 min |
+| Whole job | | 49.7 min | 41.9 min |
 
 **A (S3TC/BPTC off) saves almost nothing.** 44.8 against 44.1 min on the same asset set. The cost is the mobile
 ETC2/ASTC compression, not the desktop formats. The 9-minute gap between ios-check-9 and ios-check-10 is runner speed
