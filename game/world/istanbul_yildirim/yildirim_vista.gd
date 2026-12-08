@@ -17,11 +17,11 @@ const U_HALF: float = 180.0
 const GRID_M: float = 18.0
 const HOUSES: int = 700
 const HOUSES_LOW: int = 420  ## Low preset: day Low drew 234k with 700 (budget 230k)
-const MOSQUE_AT: Vector2 = Vector2(-40.0, 600.0)  ## u, d: on the axis, the street canyon frames it
+const MOSQUE_AT: Vector2 = Vector2(0.0, 600.0)  ## u, d: the canyon centre is near u -40; 40 m right puts the dome off centre as in concept07 (at u 45 the right facades hid it)
 const MOSQUE_SCALE: float = 1.25
 const KNOLL_M: float = 28.0
 const BRIDGE_D: float = 900.0
-const BRIDGE_TOWERS_U: Array[float] = [-150.0, 40.0]
+const BRIDGE_TOWERS_U: Array[float] = [-190.0, -10.0]  ## left of the axis, clear of the mosque
 const BRIDGE_DECK_Y: float = 95.0
 const BRIDGE_TOWER_Y: float = 175.0
 const LOOK: Dictionary = {
@@ -36,7 +36,7 @@ const STONE: Color = Color(0.8, 0.77, 0.7)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
 ## mosque, as in the concept. A dark ribbon on the hill with its street lamps, a few cars' lights on it, houses kept off
 ## it. (u, d) control points of a Catmull-Rom path; the first one sits on the axis where the canyon frames it.
-const HILL_STREET: Array[Vector2] = [Vector2(18.0, 370.0), Vector2(14.0, 420.0), Vector2(-6.0, 470.0), Vector2(-42.0, 512.0), Vector2(-86.0, 548.0), Vector2(-120.0, 590.0)]
+const HILL_STREET: Array[Vector2] = [Vector2(-6.0, 370.0), Vector2(4.0, 420.0), Vector2(30.0, 462.0), Vector2(70.0, 498.0), Vector2(98.0, 538.0), Vector2(92.0, 578.0)]  ## bends right and climbs past the mosque
 const HILL_STREET_W: float = 8.0
 const HILL_STREET_STEP: float = 7.0
 const HILL_LAMP_EVERY: float = 15.0

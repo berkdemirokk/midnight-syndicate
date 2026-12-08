@@ -25,6 +25,7 @@ for d in ${TRACKS:-nisantasi dolapdere yildirim}; do
       high_t1) run "${d}_high_t1" --only=$d:night --at=1 ;;
       high) run "${d}_high" --only=$d:night ;;
       low_phone) run "${d}_low_phone" --only=$d:night --preset=low --phone-profile ;;
+      bays) run "${d}_bays" --only=$d:night "--spot=1605:1.5:2.6:0:40:2.2" ;;  # Dolapdere garage bays at layout s 1630 (left) and 1650 (right)
       low_phone_day) run "${d}_low_phone_day" --only=$d:day --preset=low --phone-profile ;;
     esac
   done
