@@ -17,9 +17,9 @@ const U_HALF: float = 180.0
 const GRID_M: float = 18.0
 const HOUSES: int = 700
 const HOUSES_LOW: int = 420  ## Low preset: day Low drew 234k with 700 (budget 230k)
-const MOSQUE_AT: Vector2 = Vector2(0.0, 600.0)  ## u, d: the canyon centre is near u -40; 40 m right puts the dome off centre as in concept07 (at u 45 the right facades hid it)
-const MOSQUE_SCALE: float = 1.25
-const KNOLL_M: float = 28.0
+const MOSQUE_AT: Vector2 = Vector2(-14.0, 600.0)  ## u, d: the canyon centre is near u -40; 26 m right keeps the dome off centre as in concept07 and inside the canyon (at u 0 the right facades hid the dome, at u 45 all of it)
+const MOSQUE_SCALE: float = 1.4
+const KNOLL_M: float = 52.0  ## round 4: the dome has to clear the far rooftops in the 10 s race view
 const BRIDGE_D: float = 900.0
 const BRIDGE_TOWERS_U: Array[float] = [-190.0, -10.0]  ## left of the axis, clear of the mosque
 const BRIDGE_DECK_Y: float = 95.0
@@ -39,7 +39,7 @@ const STONE: Color = Color(0.8, 0.77, 0.7)
 const HILL_STREET: Array[Vector2] = [Vector2(-6.0, 370.0), Vector2(4.0, 420.0), Vector2(30.0, 462.0), Vector2(70.0, 498.0), Vector2(98.0, 538.0), Vector2(92.0, 578.0)]  ## bends right and climbs past the mosque
 const HILL_STREET_W: float = 8.0
 const HILL_STREET_STEP: float = 7.0
-const HILL_LAMP_EVERY: float = 15.0
+const HILL_LAMP_EVERY: float = 9.0  ## dense, so the lamp line draws the bend from the race camera
 const HILL_CARS: Array = [[0.22, true], [0.48, false], [0.7, true]]  ## [path fraction, tail lights (away from the camera)]
 const ASPHALT: Color = Color(0.07, 0.07, 0.075)
 const WINDOW: Array[Color] = [Color(1.0, 0.74, 0.42), Color(1.0, 0.82, 0.55), Color(0.95, 0.66, 0.36), Color(0.9, 0.88, 0.8)]
@@ -209,11 +209,12 @@ func _hill_street(st: SurfaceTool, lamps_on: bool, light: float) -> void:
 		for e: float in [-1.0, 1.0]:  # kerb lines: what draws the bend by day
 			var ka: Vector3 = _ws(a + nb * e * half)
 			var kb: Vector3 = _ws(b + nb2 * e * half)
-			YdMesh.quad(st, ka, kb, kb + Vector3.UP * 0.5, ka + Vector3.UP * 0.5, -_f, STONE.darkened(0.3))
+			# lit at night (warm kerb glow): the line of the bend has to read from the race camera 400 m away
+			YdMesh.quad(st, ka, kb, kb + Vector3.UP * 1.0, ka + Vector3.UP * 1.0, -_f, STONE.darkened(0.3) if light <= 0.0 else Color(1.0, 0.7, 0.38), 0.9 * light)
 		var seg: float = a.distance_to(b)
 		while lamps_on and next_lamp <= along + seg:
 			var p: Vector2 = a.lerp(b, (next_lamp - along) / seg) + nb * side * (half + 0.8)
-			_glow(st, _ws(p) + Vector3.UP * 5.5, 2.2, Color(1.0, 0.74, 0.42), light)
+			_glow(st, _ws(p) + Vector3.UP * 5.5, 3.2, Color(1.0, 0.74, 0.42), light)
 			_glow(st, _ws(p + nb * -side * 2.5) + Vector3.UP * 0.2, 3.5, Color(0.5, 0.36, 0.2), light * 0.6)  # pool on the road
 			street_lamps += 1
 			side = -side
