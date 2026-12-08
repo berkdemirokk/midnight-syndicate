@@ -40,7 +40,7 @@ const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 const PAGE_KEYS: Dictionary = {"paint": "garage.tab_paint", "rims": "garage.tab_rims", "upgrades": "garage.tab_upgrades"}
 const MARGIN_PX: float = 40.0
 const TOP_BAR_H: float = 64.0
-const LEFT_W: float = 280.0  ## phone identity column, before MSTheme.px (the phone stat block sits right of it, not under the car)
+const LEFT_W: float = 240.0  ## phone identity column (240: the compact stat card gives the car more width, lead 2026-12-08), before MSTheme.px (the phone stat block sits right of it, not under the car)
 const PANEL_W: float = 340.0  ## right panel, before MSTheme.px (460 kept the car under half the width; the brief is 55-60 %)
 const PANEL_W_PHONE: float = 348.0  ## phone: 4 swatches of 124 px + gaps = 522 px; the car gets the rest
 const PANEL_PAD_PX: float = 64.0  ## the right panel's own padding on top of PANEL_W (its plate is this much wider)
@@ -480,7 +480,14 @@ func _build_identity(ins: Vector4) -> void:
 	stats.add_theme_constant_override("separation", MSTheme.GRID_PX / 2 if MSTheme.phone else MSTheme.GRID_PX + 4)  # desktop: BUY / SELECT ends above the strip caption
 	stats.name = "Stats"
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(stats)
+	var stat_card: PanelContainer = _plate(stats, "StatCard")  # lead brief 2026-12-08: the stats read as one compact card
+	var sb: StyleBoxFlat = (stat_card.get_theme_stylebox("panel") as StyleBoxFlat).duplicate()
+	for side: int in 4:
+		sb.set_content_margin(side, float(MSTheme.px(10)))
+	stat_card.add_theme_stylebox_override("panel", sb)
+	stat_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	stat_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(stat_card)
 	_build_stats(stats)
 
 	_car_action = Button.new()
@@ -635,12 +642,12 @@ func _fit_cards() -> void:
 		((_cards[id] as Dictionary)["button"] as Button).custom_minimum_size.x = cw
 	var divider: Control = _strip_row.get_node_or_null("ClassicsDivider") as Control
 	if divider != null:
-		divider.custom_minimum_size.x = cw * 0.6
+		divider.custom_minimum_size.x = cw  # card-sized: a narrower divider pushed the last card past the arrow (clipped name)
 	_show_current_card.call_deferred()
 
 
 func _card_min_w() -> float:
-	return MSTheme.px(CARD_W) * (0.85 if MSTheme.phone else 1.0)
+	return MSTheme.px(CARD_W) * (0.95 if MSTheme.phone else 1.0)  # phone: three wide cards, thumbnails big enough to read (lead 2026-12-08)
 
 
 ## Scrolls the strip so the shown car's card is in view.
@@ -681,7 +688,7 @@ func _strip_card(id: String) -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.anchor_left = 0.5  # thumbnail on the right half, text column on the left half: the picture never covers the class text
+		tr.anchor_left = 0.42  # thumbnail on the right 58 %, text column on the left half: the picture never covers the class text
 		tr.anchor_top = 0.0
 		tr.anchor_right = 1.0
 		tr.anchor_bottom = 1.0
@@ -904,6 +911,19 @@ static func _line_icon_texture(kind: String, px: int) -> ImageTexture:
 			pts = [[Vector2(0.15, 0.55), Vector2(0.5, 0.25), Vector2(0.85, 0.55)], [Vector2(0.15, 0.85), Vector2(0.5, 0.55), Vector2(0.85, 0.85)]]
 		"brush":
 			pts = [[Vector2(0.88, 0.1), Vector2(0.45, 0.55)], [Vector2(0.42, 0.55), Vector2(0.2, 0.9)], [Vector2(0.3, 0.6), Vector2(0.14, 0.88)]]
+		"engine":  # a lightning bolt: power
+			pts = [[Vector2(0.6, 0.08), Vector2(0.28, 0.55), Vector2(0.52, 0.55), Vector2(0.4, 0.92), Vector2(0.74, 0.42), Vector2(0.5, 0.42), Vector2(0.6, 0.08)]]
+		"tires":  # tyre and hub
+			for r: float in [0.42, 0.2]:
+				var ring2: Array = []
+				for i in 33:
+					var a2: float = TAU * float(i) / 32.0
+					ring2.append(Vector2(0.5, 0.5) + Vector2(cos(a2), sin(a2)) * r)
+				pts.append(ring2)
+		"nitro":  # the bottle
+			pts = [[Vector2(0.32, 0.92), Vector2(0.32, 0.38), Vector2(0.42, 0.28), Vector2(0.42, 0.12), Vector2(0.58, 0.12), Vector2(0.58, 0.28), Vector2(0.68, 0.38), Vector2(0.68, 0.92), Vector2(0.32, 0.92)], [Vector2(0.32, 0.55), Vector2(0.68, 0.55)]]
+		"weight":  # a feather-light arrow down onto a bar: less mass
+			pts = [[Vector2(0.5, 0.1), Vector2(0.5, 0.68)], [Vector2(0.28, 0.46), Vector2(0.5, 0.68), Vector2(0.72, 0.46)], [Vector2(0.14, 0.88), Vector2(0.86, 0.88)]]
 		"rim":
 			var ring: Array = []
 			for i in 33:
@@ -1002,69 +1022,92 @@ func _build_rims_page() -> Control:
 
 
 func _build_upgrades_page() -> Control:
-	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", MSTheme.GRID_PX if MSTheme.phone else MSTheme.GRID_PX * 2)
+	var page := GridContainer.new()  # lead brief 2026-12-08: four cards with icons and big level bars, not text rows
+	page.columns = 2
+	page.add_theme_constant_override("h_separation", MSTheme.GRID_PX)
+	page.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
 	for part: String in PARTS:
-		page.add_child(_upgrade_row(part))
+		page.add_child(_upgrade_card(part))
 	return page
 
 
-## One part per row: name and the gain on its stat, five level pips (red = owned), cost in GOLD, BUY.
-func _upgrade_row(part: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", MSTheme.GRID_PX)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.custom_minimum_size = Vector2(0.0, _touch_h())
+## One part per card, the whole card is BUY (a touch target far above 44 pt): icon, name and cost, a big five-segment
+## level bar with "2/5", and the BUY / MAX call to action in the corner. The guided part's card lights as the primary.
+func _upgrade_card(part: String) -> Button:
+	var card := Button.new()
+	card.name = "Upgrade_" + part
+	card.focus_mode = Control.FOCUS_ALL
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size = Vector2(0.0, maxf(_touch_h(), (PAGE_H_PHONE - MSTheme.GRID_PX) * 0.5 if MSTheme.phone else float(MSTheme.px(150))))
+	MSTheme.press_feedback(card)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		m.add_theme_constant_override(side, MSTheme.px(10))
+	card.add_child(m)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", MSTheme.px(6))
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(col)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", MSTheme.px(8))
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(head)
+	var icon := TextureRect.new()
+	var icon_px: int = MSTheme.px(30)
+	icon.texture = _line_icon_texture(part, icon_px * 2)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(icon_px, icon_px)
+	icon.modulate = MSTheme.RED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(icon)
 	var name_col := VBoxContainer.new()
-	name_col.custom_minimum_size = Vector2(MSTheme.px(112.0), 0.0)  # 120 made the desktop upgrades page 1-2 px wider than PANEL_W (the guided upgrade opens on it)
-	name_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	name_col.add_theme_constant_override("separation", 0)
+	name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(name_col)
 	name_col.add_child(_keyed_label(PART_KEYS[part], "bold", MSTheme.px(20), MSTheme.PEARL))
+	var price := MSTheme.make_label("", "digits", MSTheme.px(20), MSTheme.GOLD)
+	name_col.add_child(price)
 	var delta := MSTheme.make_label("", "digits", MSTheme.px(16), MSTheme.GO)
+	delta.visible = not MSTheme.phone  # the phone card has no line to spare: the gain shows on the stat bars
 	name_col.add_child(delta)
-	delta.visible = not MSTheme.phone  # the gain shows on the stat bars; the phone row has no line to spare
-	row.add_child(name_col)
-	# Level: "2/5" in figures over a five-segment bar (docs/ui/UI_SYSTEM.md stat block; hollow pips alone did not read).
-	var lvl_col := VBoxContainer.new()
-	lvl_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	lvl_col.add_theme_constant_override("separation", MSTheme.px(4))
-	lvl_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lvl_label := MSTheme.make_label("", "digits", MSTheme.px(20), MSTheme.PEARL)
-	lvl_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lvl_col.add_child(lvl_label)
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(fill)
+	var lvl_row := HBoxContainer.new()
+	lvl_row.add_theme_constant_override("separation", MSTheme.px(8))
+	lvl_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(lvl_row)
 	var pips := HBoxContainer.new()
-	pips.add_theme_constant_override("separation", maxi(2, int(PIP_GAP_PX * 0.5)))
-	pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	pips.add_theme_constant_override("separation", maxi(2, MSTheme.px(3)))
+	pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pip_list: Array = []
 	for i: int in GameState.MAX_UPGRADE_LEVEL:
 		var pip := Panel.new()
-		var pip_px: int = MSTheme.px(PIP_PX * (0.67 if MSTheme.phone else 0.6))  # desktop rows must fit PANEL_W: 24 px pips widened the panel and pushed RACE over the cards
-		pip.custom_minimum_size = Vector2(pip_px, maxf(4.0, float(MSTheme.px(5))))
+		pip.custom_minimum_size = Vector2(0.0, float(MSTheme.px(12)))
+		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pips.add_child(pip)
 		pip_list.append(pip)
-	lvl_col.add_child(pips)
-	row.add_child(lvl_col)
-	var price := MSTheme.make_label("", "digits", MSTheme.px(22), MSTheme.GOLD)
-	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	# price under the part name: the row has to fit the narrow panel
-	price.size_flags_horizontal = Control.SIZE_FILL
-	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	name_col.add_child(price)
-	var gap := Control.new()  # pips left, BUY right
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(gap)
-	var buy: Button = _button("garage.buy", Vector2(MSTheme.px(90.0 if MSTheme.phone else 96.0), _touch_h()))
-	buy.pressed.connect(_on_buy_pressed.bind(part))
-	buy.mouse_entered.connect(func() -> void: preview_requested.emit(part))
-	buy.button_down.connect(func() -> void: preview_requested.emit(part))
-	buy.mouse_exited.connect(func() -> void: preview_requested.emit(""))  ## the gain leaves with the pointer
-	row.add_child(buy)
-	_rows[part] = {"pips": pip_list, "price": price, "buy": buy, "delta": delta, "level": lvl_label}
-	return row
+	lvl_row.add_child(pips)
+	var lvl_label := MSTheme.make_label("", "digits", MSTheme.px(20), MSTheme.PEARL)
+	lvl_row.add_child(lvl_label)
+	var cta := MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.RED)
+	cta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(cta)
+	card.pressed.connect(_on_buy_pressed.bind(part))
+	card.mouse_entered.connect(func() -> void: preview_requested.emit(part))
+	card.button_down.connect(func() -> void: preview_requested.emit(part))
+	card.mouse_exited.connect(func() -> void: preview_requested.emit(""))  ## the gain leaves with the pointer
+	_rows[part] = {"pips": pip_list, "price": price, "buy": card, "delta": delta, "level": lvl_label, "cta": cta}
+	return card
 
 
 ## Purchase confirmation: a modal over the layer. CANCEL has focus when it opens; Tab and the arrows stay inside it.
@@ -1449,12 +1492,13 @@ func _refresh_parts(state: Dictionary) -> void:
 		if cost < 0:
 			price.text = I18n.t("garage.max")
 			buy.disabled = true
-			buy.text = I18n.t("garage.max")
+			(row["cta"] as Label).text = I18n.t("garage.max")
 			delta.text = ""
 		else:
 			price.text = RaceHUD.money(cost)
 			buy.disabled = false
-			buy.text = I18n.t("garage.buy")
+			(row["cta"] as Label).text = I18n.t("garage.buy") + "  ›"
+			(row["cta"] as Label).add_theme_color_override("font_color", MSTheme.PEARL if part == guided else MSTheme.RED)
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
 			delta.text = _part_delta(part, state)
 

@@ -140,16 +140,30 @@ func _build() -> void:
 	right.add_child(_name)
 	_country = MSTheme.make_label("", "body", MSTheme.px(24), MSTheme.TITANIUM)
 	right.add_child(_country)
+	# The long text scrolls; ENTER stays pinned at the bottom (the notch capture showed it running into the home bar).
+	var info_scroll := ScrollContainer.new()
+	info_scroll.name = "InfoScroll"
+	info_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(info_scroll)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", MSTheme.px(8))
+	info_scroll.add_child(info)
 	_tagline = MSTheme.make_label("", "body", MSTheme.px(22), MSTheme.STEEL)
 	_tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(_tagline)
+	info.add_child(_tagline)
 	_tracks = MSTheme.make_label("", "body", MSTheme.px(22), MSTheme.TITANIUM)
 	_tracks.name = "Tracks"
 	_tracks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(_tracks)
+	info.add_child(_tracks)
 	_progress = MSTheme.make_label("", "body", MSTheme.px(22), MSTheme.TITANIUM)
 	_progress.name = "Progress"
-	right.add_child(_progress)
+	info.add_child(_progress)
+	_events_box = VBoxContainer.new()
+	_events_box.name = "Events"
+	_events_box.add_theme_constant_override("separation", MSTheme.px(6))
+	info.add_child(_events_box)
 	_action = Button.new()
 	_action.name = "Action"
 	_action.custom_minimum_size = Vector2(MSTheme.px(320), MSTheme.button_h())
@@ -157,10 +171,6 @@ func _build() -> void:
 	_action.add_theme_font_size_override("font_size", MSTheme.px(28))
 	_action.pressed.connect(_on_action)
 	right.add_child(_action)
-	_events_box = VBoxContainer.new()
-	_events_box.name = "Events"
-	_events_box.add_theme_constant_override("separation", MSTheme.px(6))
-	right.add_child(_events_box)
 
 
 ## Shows city id in the detail panel (and remembers it in the profile when it is playable).

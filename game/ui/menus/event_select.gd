@@ -25,6 +25,7 @@ const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildiri
 const NEIGHBOURHOOD_PLACES: PackedStringArray = ["galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
 const DISTRICT_COUNT: int = 5
 const DISTRICT_KEYS: Array[String] = ["place.ortakoy", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
+const ART_ASPECT: float = 1.6  ## event card art: width over height, a cropped 16:9 track frame
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
 const THUMB_H: float = 150.0
 const TITLE_PX: int = 56
@@ -40,7 +41,7 @@ const ROW_H: float = 68.0  ## desktop card height
 const ROW_GAP_PX: float = 6.0
 const TAB_H: float = 92.0
 const LIST_W: float = 760.0
-const LIST_W_PHONE: float = 740.0  ## phone list column: the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
+const LIST_W_PHONE: float = 740.0  ## phone list column floor (wide phones grow it to 38 % of the screen for the event art, lead 2026-12-08): the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
 const EDGE_Y_PHONE_PX: float = 24.0  ## phone top and bottom margin: four 44 pt cards, tabs and header must fit 1080 px with a home-bar inset
 const TITLE_PHONE_PX: int = 38  ## unboosted: the 84 px title cost 43 px of height the cards need
 const EDGE_PX: float = 96.0
@@ -444,7 +445,7 @@ func _tab_strip() -> Control:
 
 func _list_column() -> Control:
 	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = LIST_W_PHONE if MSTheme.phone else LIST_W
+	col.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.38, LIST_W_PHONE, 900.0) if MSTheme.phone else LIST_W
 	col.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
@@ -477,15 +478,27 @@ func _row(parent: Container, index: int) -> Button:
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.add_theme_constant_override("margin_left", int(MSTheme.px(24.0)))
+	m.add_theme_constant_override("margin_left", int(MSTheme.px(6.0)))
 	m.add_theme_constant_override("margin_right", int(MSTheme.px(20.0)))
-	m.add_theme_constant_override("margin_top", int(MSTheme.px(4.0)))
-	m.add_theme_constant_override("margin_bottom", int(MSTheme.px(4.0)))
+	m.add_theme_constant_override("margin_top", int(MSTheme.px(6.0)))
+	m.add_theme_constant_override("margin_bottom", int(MSTheme.px(6.0)))
 	b.add_child(m)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(h)
+	# Event art on the left of the card (lead brief 2026-12-08: cards with art, not text rows): its track and time of day.
+	var art := TextureRect.new()
+	art.name = "Art"
+	var art_file: String = thumb_path(EventCatalog.id_at(index))
+	if not art_file.is_empty():
+		art.texture = load(art_file) as Texture2D
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.clip_contents = true
+	art.custom_minimum_size = Vector2((_row_h() - MSTheme.px(12.0)) * ART_ASPECT, 0.0)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(art)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -708,6 +721,7 @@ func _refresh_row(i: int) -> void:
 	_row_pips[i].earned = GameState.event_stars(id)
 	_row_pips[i].visible = open
 	_row_pips[i].queue_redraw()
+	(_row_btns[i].find_child("Art", true, false) as CanvasItem).modulate = Color.WHITE if open else Color(0.35, 0.35, 0.38)  # a locked event's art sits back
 	var sb: StyleBox
 	if i == _sel:
 		sb = MSTheme.edged(MSTheme.GRAPHITE_3 if open else MSTheme.DISABLED_BG, MSTheme.RED, int(MSTheme.px(ACCENT_PX)))

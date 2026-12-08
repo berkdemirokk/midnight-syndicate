@@ -114,6 +114,8 @@ var _row_tw: Tween = null  ## entrance cascade of the result rows
 var _text_nodes: Array = []  ## [node, i18n key]
 var _over_race: bool = false  ## shown over the race world: no backdrop, the finish orbit shows through
 var _dim_alpha: float = 0.84  ## the board's full-screen dim: lighter over the race so the car reads
+var _margin: MarginContainer  ## title, table slots and the footer buttons (hidden under the reward sequence)
+var intro: ResultsIntro = null  ## the full-screen reward sequence over the board, null once it ends (or reduced motion)
 var _victory: bool = false  ## the player finished first: a gold rule under the title marks the win
 
 
@@ -132,6 +134,7 @@ func _ready() -> void:
 
 	var ins: Vector4 = MSTheme.safe_insets()
 	var margin := MarginContainer.new()
+	_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
 	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
@@ -413,11 +416,42 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_hero_place = player_pos
 	_subtitle.color = MSTheme.GOLD if _victory else MSTheme.TITANIUM
 	_pop_stars()
+	_play_intro(player_pos, rewards)
 	_show_goal_toast(rewards)
 	if player_won and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
 		var wins: int = int((GameState.profile.get("stats", {}) as Dictionary).get("wins", 0))
 		get_tree().create_timer(REVIEW_DELAY_S).timeout.connect(func() -> void: ReviewPrompt.after_race(true, wins))
 	_board.queue_redraw()
+
+
+## Full-screen reward sequence first (place, stars, cash with a burst, REP/XP); the board under it is the second view.
+## The board's own entrance runs underneath, so it is settled when the sequence fades. Reduced motion "off" skips it.
+func _play_intro(player_pos: int, rewards: Dictionary) -> void:
+	if intro != null and is_instance_valid(intro):
+		intro.queue_free()
+	intro = null
+	_margin.modulate.a = 1.0
+	if MSTheme._still():
+		return
+	var tr_dot: bool = Settings.language == "tr" and player_pos > 0
+	intro = ResultsIntro.new()
+	intro.setup(player_pos, I18n.ordinal(player_pos) if player_pos > 0 and not tr_dot else "",
+		_subtitle.text, _stars if _show_stars else -1, int(rewards.get("cash", 0)), int(rewards.get("rep", 0)), _xp_full, _over_race)
+	if tr_dot:
+		intro.place_label.text += "."
+	add_child(intro)
+	# The board and its buttons stay fully hidden during the sequence (lead 2026-12-08: the dimmed table read as clutter),
+	# then fade in as the second view. Alpha only: layout and the board's own count-up run on underneath.
+	if _fade_tw != null and _fade_tw.is_valid():
+		_fade_tw.kill()
+	_board.modulate.a = 0.0
+	_margin.modulate.a = 0.0
+	intro.finished.connect(func() -> void:
+		intro = null
+		var tw: Tween = create_tween().set_parallel(true)
+		tw.tween_property(_board, "modulate:a", 1.0, 0.35)
+		tw.tween_property(_margin, "modulate:a", 1.0, 0.35)
+		_primary.grab_focus())
 
 
 ## rewards["goals"] (set by GameState.record_result) lists the goals this result completed. Their cash is claimed here

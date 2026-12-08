@@ -1,8 +1,8 @@
 extends "res://devtools/capture_scenario.gd"
 ## UI audit (2026-12-08): every menu screen and the race HUD at iPhone 2556x1179 on the phone profile, one language per
-## run (--lang=tr|en, default tr). Throwaway profile with cash, two cars and two results. Shots ui_<screen>_<lang>:
+## run (--lang=tr|en, default tr; --notch previews the iPhone safe area). Throwaway profile with cash, two cars and two results. Shots ui_<screen>_<lang>:
 ## onboarding, main, garage (overview, paint, rims, upgrades), city, career, map, loading (pre-race), hud, pause,
-## pause_settings, results, settings0 (graphics) .. settings4, store, records. docs/ui/UI_AUDIT_2026-12-08.md ranks them.
+## pause_settings, results_intro, results, settings0 (graphics) .. settings4, store, records. docs/ui/UI_AUDIT_2026-12-08.md ranks them.
 
 const MockRace = preload("res://devtools/scenarios/ui_mock_race.gd")
 const MOCK_TRACK: String = "res://devtools/scenarios/ui_mock_track.gd"
@@ -10,6 +10,7 @@ const PROFILE: String = "user://capture_ui_audit.json"
 const W: int = 2556
 const H: int = 1179
 const SETTLE_FRAMES: int = 30
+const NOTCH_SAFE: Vector4 = Vector4(177.0, 0.0, 177.0, 63.0)  ## window px, as garage_q85 PHONE_SAFE
 const CARS: Array[String] = ["bosfor_yildirim", "noctra_sable"]
 
 
@@ -18,6 +19,9 @@ func run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--lang="):
 			lang = a.trim_prefix("--lang=")
+	# --notch: iPhone notch and home bar in landscape (59 pt sides, 21 pt bottom at 3x); shots get a _notch suffix
+	var notch: bool = OS.get_cmdline_user_args().has("--notch")
+	MSTheme.safe_override = NOTCH_SAFE if notch else Vector4.ZERO
 	var saved_language: String = Settings.language
 	Settings.set_language(lang)
 	MSTheme.set_phone(true)
@@ -32,7 +36,7 @@ func run() -> void:
 	GameState.record_result("wharf_sprint", 66.4, 1)
 	GameState.record_result("neon_strip_circuit", 135.2, 3)
 	await cap.wait_frames(6)
-	var t: String = "_" + lang
+	var t: String = "_" + lang + ("_notch" if notch else "")
 
 	await cap.load_scene("res://ui/menus/main_menu.tscn")
 	await cap.wait_seconds(3.2)
@@ -83,6 +87,12 @@ func run() -> void:
 	var rewards: Dictionary = GameState.record_result("wharf_sprint", 241.6, 2)
 	res.set_event_id("wharf_sprint")
 	res.show_results(rows, rewards)
+	await cap.wait_frames(90)
+	if res.intro != null:  # the reward sequence: every beat landed, just before it fades to the board
+		res.intro.settle()
+		await cap.wait_frames(2)
+		await cap.shot("ui_results_intro" + t)
+		res.intro.finish()
 	await cap.wait_frames(120)
 	await cap.shot("ui_results" + t)
 	backdrop.queue_free()
@@ -113,6 +123,7 @@ func run() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	MSTheme.set_phone(false)
 	Settings.set_language(saved_language)
+	MSTheme.safe_override = Vector4.ZERO
 
 
 ## Race HUD with mock values (as ui_hud_mock): 187 km/h, gear 4, nitro 60 % firing, P2 of 6, lap 2 of 3, drift popup.
