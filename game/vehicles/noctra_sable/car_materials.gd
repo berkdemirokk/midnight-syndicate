@@ -10,7 +10,7 @@ extends RefCounted
 const PER_CAR: PackedStringArray = ["M_Paint", "M_Rim", "M_LightRear", "M_Plate"]  ## the plate is per car: shared, every car wore the first loaded car's number
 const KNOWN: PackedStringArray = [
 	"M_Paint", "M_Pillar", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
-	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate",
+	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood",
 ]
 const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red from the brief
 ## The player's default silver (GameState.DEFAULT_RIM "c0c0c0" = 0.753; tests/test_car_materials.gd keeps the two equal).
@@ -100,7 +100,8 @@ const LED_MAP_SIZE: Vector2i = Vector2i(128, 32)  ## texels per segment, per row
 ## Surfaces of these materials use the mesh's vertex colours when it has them: the licensed cars carry every part's
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
-const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint"]
+const WOOD_TILING: float = 0.9  ## one grain tile = 1.1 m: a few growth rings per panel
+const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint", "M_Wood"]
 const SHADOW_CASTERS: PackedStringArray = [
 	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "wheel_rig",
 ]
@@ -451,6 +452,18 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 			m.clearcoat_enabled = true
 			m.clearcoat = CARBON_CLEAR
 			m.clearcoat_roughness = CARBON_CLEAR_ROUGHNESS
+		"M_Wood":
+			# varnished woodie panels: the part's own tone (vertex colour) times a grain picture, under a deep clear coat.
+			# Object-space triplanar (the licensed cars have no UVs); grain along the car's length on sides and tailgate.
+			m.albedo_texture = _tex_file("car_wood_grain.jpg")
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3(WOOD_TILING, WOOD_TILING, WOOD_TILING)
+			m.roughness = 0.42
+			m.metallic = 0.0
+			m.clearcoat_enabled = true
+			m.clearcoat = PAINT_CLEAR
+			m.clearcoat_roughness = PAINT_CLEAR_ROUGHNESS
+			_grazing_filter(m)
 	if part_colours:
 		_use_part_colours(m, nm)
 	return m
