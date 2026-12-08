@@ -60,6 +60,8 @@ uniform vec3 frame_colour : source_color = vec3(0.10, 0.11, 0.12);
 uniform float shade_lift : hint_range(0.0, 1.0) = 0.0;
 // Mip bias on the emissive read: > 0 softens the glow picture (shop interiors: the lit room, not its painted goods).
 uniform float emissive_blur : hint_range(0.0, 8.0) = 0.0;
+// 1 on far impostors (MaterialLibrary._impostor): minified glow follows the mip average instead of the threshold.
+uniform float far_coverage : hint_range(0.0, 1.0) = 0.0;
 
 // Far impostors only (wall_mix > 0): the painted wall of the atlas is replaced by the building's own LOD1 wall texture
 // (CityBuilder._impostor_wall), projected in metres like wet_facade, so the 1-draw impostor keeps the brick or stucco of
@@ -144,6 +146,16 @@ void fragment() {
 	vec3 e = texture(emissive_tex, UV, emissive_blur).rgb;
 	float peak = max(e.r, max(e.g, e.b));
 	float on = smoothstep(glow_threshold, glow_threshold + glow_softness, peak);
+	// Far impostors (far_coverage > 0): their emissive is 0 (dark) or about 0.8 (lit), and its mips average lit and dark
+	// windows. Thresholding that average lit whole columns as stripes (A/B 2026-12-08), so once the texture is
+	// minified the glow follows the average itself (the share of lit texels) with the lit colour renormalised.
+	vec2 em_px = UV * vec2(textureSize(emissive_tex, 0));
+	float far_k = far_coverage * smoothstep(0.0, 1.5, log2(max(min(length(dFdx(em_px)), length(dFdy(em_px))), 1e-4)));
+	if (far_k > 0.0 && peak > 0.001) {
+		float lit_level = glow_threshold + glow_softness;
+		on = mix(on, clamp(peak / lit_level, 0.0, 1.0), far_k);
+		e = mix(e, e * (lit_level / peak), far_k);
+	}
 	float lum = dot(e, vec3(0.3, 0.59, 0.11));
 	float cool = clamp((e.b - e.r) * 4.0, 0.0, 1.0);
 	vec3 white = mix(glow_tint, glow_tint_cool, cool);
@@ -188,7 +200,9 @@ void fragment() {
 	// Every lit window gets its own brightness and a few turn cool: the atlas gives one flat warm value per cell, which
 	// read as a uniform wash on far facades (CITY_TOD_AUDIT.md). Walls are axis aligned, so x + z runs along the wall.
 	float wv = hash13(vec3(floor((world_pos.x + world_pos.z) / 1.3), floor(world_pos.y / 1.7), 3.0));
-	glow *= mix(0.55, 1.3, wv) * mix(vec3(1.0), vec3(0.8, 0.92, 1.12), step(0.86, fract(wv * 7.31)));
+	// Far impostors: a pixel covers several of those 1.3 m cells, so the per-cell hash turned into pixel noise; fade it
+	// to its mean there.
+	glow *= mix(mix(0.55, 1.3, wv) * mix(vec3(1.0), vec3(0.8, 0.92, 1.12), step(0.86, fract(wv * 7.31))), vec3(0.925), far_k);
 	if (interior_strength > 0.0 || glass_reflect > 0.0) {
 		vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		vec3 view = normalize(world_pos - CAMERA_POSITION_WORLD);

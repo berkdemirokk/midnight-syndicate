@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 import place_houses as ph  # noqa: E402
 
 WORKSHOP = "bld_dd_f4"
-TARGETS = [(1630.0, "left"), (1650.0, "right"), (1880.0, "left")]
+TARGETS = [(1612.0, "left"), (1650.0, "right"), (1880.0, "left")]  # left was 1630 before the three-lane rebuild (2026-12-08): no 2-house frontage there now
 START_S = (115.0, 320.0)
 START_BLOCKS = ("bld_dd_h1", "bld_dd_h2", "bld_dd_g1")
 FLUOR = {"type": "omni", "source": "workshop_fluor", "direction": None, "color": "#D6E6FF", "energy": 5.0, "range": 9.0, "shadows": False}

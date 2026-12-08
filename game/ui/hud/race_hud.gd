@@ -17,7 +17,7 @@ const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whos
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
 
 ## Four pixel sizes: every size is one more draw call per pass. Speed and position are the two display sizes.
-const SPEED_BIG_PX: int = 58  ## speed: three digits fit inside the compact tachometer ring
+const SPEED_BIG_PX: int = 76  ## speed: three digits fit inside the tachometer ring; read at a glance at 200+ km/h (docs/ui/UI_SYSTEM.md)
 const BIG_PX: int = 92  ## countdown
 const MID_PX: int = 40  ## completion, clock, lap value, gear, popups, position total
 const SMALL_PX: int = 20  ## leaderboard, track line, captions, scale numbers
@@ -27,7 +27,7 @@ const PCT_PX: int = SMALL_PX
 const CLOCK_PX: int = MID_PX
 const ROW_PX: int = SMALL_PX
 const SPEED_PX: int = SPEED_BIG_PX
-const SPEED_LIFT_PX: float = 10.0  ## speed digits sit this far above the ring centre, the unit caption below
+const SPEED_LIFT_PX: float = 12.0  ## speed digits sit this far above the ring centre, the unit caption below
 const GEAR_PX: int = MID_PX
 const DRIFT_PX: int = MID_PX
 const BANK_PX: int = MID_PX
@@ -86,16 +86,16 @@ static var STRIP_TICK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.5)
 ## (TouchControls.thumb_top), never over them or the car.
 const MM_R: float = 68.0  ## minimap radius
 const MM_PAD: float = 8.0
-const TACH_R: float = 70.0  ## arc radius of the tachometer
+const TACH_R: float = 86.0  ## arc radius of the tachometer
 const TACH_ARC_W: float = 6.0  ## thin arc: the speed is the element, the arc is the scale
-const TACH_PLATE_R: float = 88.0
+const TACH_PLATE_R: float = 108.0
 const GEAR_BOX_W: float = 50.0
 const GEAR_BOX_H: float = 36.0
 const GEAR_EDGE_PX: float = 3.0
-const GEAR_DY: float = 62.0  ## gear box below the ring centre, in the gap of the arc, clear of the caption
-const UNIT_DY: float = 14.0  ## unit caption below the ring centre
-const NITRO_R: float = 24.0
-const NITRO_RING_PX: float = 6.0
+const GEAR_DY: float = 76.0  ## gear box below the ring centre, in the gap of the arc, clear of the caption
+const UNIT_DY: float = 18.0  ## unit caption below the ring centre
+const NITRO_R: float = 34.0
+const NITRO_RING_PX: float = 8.0
 const NITRO_GAP: float = 14.0  ## between the speed plate and the nitro disc
 const GAUGE_GAP: float = 12.0  ## between a gauge and the thumb zones under it
 ## Shift lamps around the top of the tach ring, lit as the revs climb: the car's own redline tell.
@@ -337,6 +337,12 @@ static func frame_size(vp: Vector2) -> Vector2:
 static func gauge_centres(sz: Vector2, thumb_top: float) -> Dictionary:
 	var floor_y: float = minf(sz.y, thumb_top - GAUGE_GAP)
 	var mm_c := Vector2(MM_PAD + MM_R, floor_y - MM_PAD - MM_R)
+	if thumb_top < INF:
+		# Touch: the minimap leaves the left thumb's reach and sits at the top, right of the position and standings card
+		# (docs/ui/UI_SYSTEM.md HUD zones); the lap strip starts further right.
+		mm_c = Vector2(LB_W + PLATE_PAD * 2.0 + GAUGE_GAP + MM_R, MM_PAD + MM_R)
+		if mm_c.x + MM_R + GAUGE_GAP > sz.x * 0.5 - STRIP_W * 0.5:  # narrow screen: under the card instead
+			mm_c = Vector2(MM_PAD + MM_R, minf(float(POS_PX) * 1.3 + float(LB_ROWS) * LB_ROW_H + PLATE_PAD + GAUGE_GAP + MM_R, floor_y - MM_PAD - MM_R))
 	var tc := Vector2(sz.x - TACH_PLATE_R, floor_y - TACH_PLATE_R)
 	var nc := Vector2(tc.x - TACH_PLATE_R - NITRO_GAP - NITRO_R, floor_y - NITRO_R - NITRO_RING_PX)
 	return {"minimap": mm_c, "speed": tc, "nitro": nc}

@@ -108,8 +108,8 @@ func _physics_process(_delta: float) -> void:
 
 ## Night palette (lead 2026-12-08, docs/research/NFS_ASPHALT_STUDY_2026-12-08.md): one dominant colour per district.
 ## Dolapdere = sodium orange (lamps, shop fills, their Low pools) cut by the cold fluorescent tubes of the garage bays.
-const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.56, 0.2), "neon_fill": Color(1.0, 0.6, 0.26), "workshop_fluor": Color(0.74, 0.9, 1.0)}
-const NIGHT_FLUOR_GAIN: float = 1.6  ## the bays have to read as cold boxes in the orange street
+const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.56, 0.2), "neon_fill": Color(1.0, 0.6, 0.26), "workshop_fluor": Color(0.86, 0.95, 0.9)}  # cool green-white tube, not pure white (round 4)
+const NIGHT_FLUOR_GAIN: float = 1.2  ## the bays read cold in the orange street; 1.6 burnt the left bay to a white box (lead review round 4)
 const NIGHT_POOL_TINT: Color = Color(1.0, 0.56, 0.24)
 
 

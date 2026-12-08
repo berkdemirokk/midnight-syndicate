@@ -128,6 +128,7 @@ var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, 
 var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
+var _coach: OnboardingHints = null  ## guided first race (ui/hud/onboarding_hints.gd); null when it does not apply
 var _thermal: ThermalGuard = null  ## thermal step-down monitor (core/thermal_guard.gd)
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
@@ -331,8 +332,8 @@ func _build_chrome() -> void:
 		var garage_btn: Button = results_screen.get("_garage_btn") as Button
 		if garage_btn != null:
 			garage_btn.visible = false
-	# First career race only, once: the three onboarding hints (no-op for every other race and after they are done).
-	OnboardingHints.attach(self, config_used, results_screen)
+	# First career race only, once, and the "How to play" replay: the three-step coach (null for every other race).
+	_coach = OnboardingHints.attach(self, config_used, results_screen)
 
 
 func _build_race() -> void:
@@ -447,6 +448,10 @@ func _build_race() -> void:
 	race.wrong_way_changed.connect(_on_wrong_way)
 	_thermal.watch(race)
 	hud.bind(player, race, track)
+	if not is_instance_valid(_coach) and config_used.tutorial:
+		_coach = OnboardingHints.attach(self, config_used, results_screen)  # How to play: a retry coaches again
+	if is_instance_valid(_coach):
+		_coach.bind(player, track)
 	if dev_track_used:
 		_ensure_watermark()
 	_attach_optional()
@@ -519,8 +524,8 @@ func _ensure_environment() -> void:
 
 
 ## The spec a rival drives: a private copy with the loose-car settings floored at the lowest values the other cars use.
-## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Arden
-## Bruiser: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
+## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Blackridge
+## Ironclad: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
 ## 2026-11-29); with the floors it is 1 to 2. The player's own car is never passed through here.
 static func rival_spec(spec: CarSpec) -> CarSpec:
 	var out: CarSpec = spec.duplicate() as CarSpec
@@ -1115,7 +1120,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 			ca.set_enabled(false)  # rivals fall silent behind the results; the player car idles on
 	var rewards: Dictionary = {}
 	for r: Dictionary in results:
-		if bool(r.get("is_player", false)):
+		if bool(r.get("is_player", false)) and not config_used.tutorial:  # the How to play replay records nothing
 			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)))
 	rewards["mode"] = config_used.mode  # the results screen labels the mode and shows the drift score
 	for r: Dictionary in results:

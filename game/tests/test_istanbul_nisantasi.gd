@@ -139,8 +139,8 @@ func test_start_line_and_road_surface_follow_the_centreline() -> void:
 	var track: CityBuilder = await _load_track()
 	await frames(2)
 	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
-	var line_s: float = float(l["racing"]["start_line"]["offset_m"])  # Tesvikiye curves gently at the line: the projection lands up to 0.5 m off
-	check(absf(track.finish_offset_m - line_s) < 0.6, "finish_offset_m %.2f is not the layout's start line %.2f" % [track.finish_offset_m, line_s])
+	var line_s: float = float(l["racing"]["start_line"]["offset_m"])  # progress runs on the racing line, up to 3.2 m off the centre on the 12.6 m road (2026-12-08): the projection lands up to 0.8 m off
+	check(absf(track.finish_offset_m - line_s) < 1.0, "finish_offset_m %.2f is not the layout's start line %.2f" % [track.finish_offset_m, line_s])
 	check(track.grade_profile, "the prestige loop runs the grade-aware speed profile (Track.grade_profile)")
 	# Real elevation, real collision: a ray down at every 10th centreline sample must land on the road collider within
 	# 0.25 m of the centreline height (crown and camber included). A flat road with painted height would fail here.

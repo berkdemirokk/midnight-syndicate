@@ -28,9 +28,10 @@ CENTRE = os.path.join(HERE, "road_out", "istanbul_yildirim_centerline.json")
 CATALOG = os.path.join(HERE, "details_out", "catalog.json")
 GLB_DIR_REL = "assets_src/world/tracks/istanbul_yildirim/details_out/"
 
-BASE_INSTANCES = 1384            # instances in the layout before this pass (they must stay byte-identical, in order)
-HALF_W = 4.75                    # road width 9.5 m
+BASE_INSTANCES = 1385            # instances in the layout before this pass (1384 before the 2026-12-08 three-lane rebuild) (they must stay byte-identical, in order)
+HALF_W = 6.3                     # road width 12.6 m (three lanes since 2026-12-08; 10.5 m in the hairpin)
 KERB = 0.15
+WIDEN = HALF_W - 4.75             # the building line moved out with the road half width (was 4.75 m)
 CORRIDOR_MARGIN = 0.45           # test limit is half width + 0.3
 PAVE_Y = 0.15                    # pavement top above the centreline height (existing lamps and furniture sit at +0.150)
 S_MIN, S_MAX = 40.0, 1500.0
@@ -53,7 +54,7 @@ STALL_ROW = (["yd_market_stall_a", "yd_market_stall_b", "yd_market_stall_c", "yd
 STALL_PITCH = 2.95
 MOSQUE_SEARCH_S = (700.0, 1100.0)
 
-LAT_RANGE = {"yd_school_gate": (7.55, 9.2)}   # school wall near the facade line, set back from the kerb
+LAT_RANGE = {"yd_school_gate": (7.55 + WIDEN, 9.2 + WIDEN)}   # school wall near the facade line, set back from the kerb
 
 ROAD_FACING = {"yd_bus_shelter", "yd_school_gate", "yd_market_stall_a", "yd_market_stall_b", "yd_market_stall_c"}
 VEHICLES = {"yd_dolmus", "yd_delivery_van", "yd_delivery_van_blue"}
@@ -282,7 +283,7 @@ class Placer:
         b = self.road.tangent(s + half_len)
         return dot(a, b) > math.cos(math.radians(5.0))
 
-    def try_place(self, asset, side, s, lat_lo=None, lat_hi=8.3):
+    def try_place(self, asset, side, s, lat_lo=None, lat_hi=8.3 + WIDEN):
         hx, hz = self.cat[asset]["footprint_half"]
         # distance from the model centre to the road-side edge of its footprint
         reach = hx if asset in VEHICLES else hz

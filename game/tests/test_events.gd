@@ -41,7 +41,7 @@ func test_catalog_shape() -> void:
 		var c: RaceConfig = EventCatalog.config_for(id)
 		check(c != null and ResourceLoader.exists(c.track_scene) and c.track_scene.contains("istanbul"), "%s races on an Istanbul track" % id)
 		check(I18n.t(EventCatalog.name_key(id)) != EventCatalog.name_key(id), "%s has a name" % id)
-	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("city_01"), "Arden Bay events keep City 01")
+	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("bogaz"), "the former City 01 events run on the Ortakoy coast")
 	var ids: Dictionary = {}
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)
@@ -56,11 +56,32 @@ func test_catalog_shape() -> void:
 		check(EventCatalog.reward_multiplier(id) >= 1.0, "multiplier for " + id)
 	check(EventCatalog.reward_multiplier("syndicate_final") > EventCatalog.reward_multiplier("wharf_sprint"), "rewards grow along the ladder")
 	check(EventCatalog.previous_id("ortakoy_night") == "" and EventCatalog.is_open("ortakoy_night"), "the showcase comes first and is always open")
-	check(EventCatalog.next_id("syndicate_final") == "maslak_sprint", "the Arden Bay final opens the Istanbul tour")
+	check(EventCatalog.next_id("syndicate_final") == "maslak_sprint", "the Ortakoy final opens the Istanbul tour")
 	check(EventCatalog.next_id("bogaz_final") == "maslak_time_trial", "original finale leads to extended tour")
 	check(EventCatalog.next_id("istanbul_championship") == "drift_harbour", "the championship leads to the mode events")
 	check(EventCatalog.next_id("wharf_sprint") == "neon_strip_circuit", "ladder order")
 	check(EventCatalog.next_id("dev_circuit") == "", "unknown id has no next")
+
+
+## 2026-12-08: Arden Bay (City 01) left the game. Its event ids stay, run on the Ortakoy coast, and an old save that
+## holds results for them still loads and unlocks the next events.
+func test_no_event_runs_on_city_01_and_old_saves_still_work() -> void:
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		var c: RaceConfig = EventCatalog.config_for(id)
+		check(c != null and not c.track_scene.contains("city_01"), "%s does not run on City 01" % id)
+		check(not I18n.t("place." + str(EventCatalog.find(id).get("place", "ortakoy"))).to_lower().contains("arden"), "%s names no Arden place" % id)
+	for lang: String in ["tr", "en", "es", "ca"]:
+		Settings.set_language(lang)
+		for key: String in ["event.subtitle", "district.1.name", "chapter.1.name", "chapter.1.intro", "chapter.2.intro", "event.syndicate_final.name", "event.syndicate_final.brief", "goal.podium_ch1.name"]:
+			check(not I18n.t(key).to_lower().contains("arden"), "%s (%s) names no Arden" % [key, lang])
+	Settings.set_language("en")
+	var career: Dictionary = GameState.profile["career"]
+	for id: String in ["wharf_sprint", "neon_strip_circuit", "midnight_time_trial", "overpass_duel", "harbour_run", "syndicate_final"]:
+		career[id] = {"best_time": 100.0, "best_position": 1, "stars": 3}
+	check(GameState.is_event_unlocked("maslak_sprint"), "a save that finished the old City 01 chapter still opens the Istanbul tour")
+	check(GameState.event_stars("syndicate_final") == 3 and GameState.total_stars() >= 18, "its stars still count")
+	check(not GameState.record_result("wharf_sprint", 90.0, 1).is_empty(), "the old events still take results")
 
 
 func test_config_for() -> void:

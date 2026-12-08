@@ -9,10 +9,10 @@ extends "res://tests/test_case.gd"
 const SCENE_PATH: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
 const CENTRE_PATH: String = "res://assets/world/istanbul_yildirim/istanbul_yildirim_centerline.json"
 const LAYOUT_PATH: String = "res://assets/world/istanbul_yildirim/istanbul_yildirim_layout.json"
-const PRE_INSTANCES: int = 1384  ## instances in the layout before the details pass (buildings, LOD2 buildings and props)
+const PRE_INSTANCES: int = 1385  ## instances in the layout before the details pass (buildings, LOD2 buildings and props)
 const NEW_INSTANCES: int = 14
 const CORRIDOR_EXTRA_M: float = 0.3  ## new props stay half the road width plus this away from the centreline
-const SHATO_POS: Vector3 = Vector3(-299.341, 1.166, -78.063)
+const SHATO_POS: Vector3 = Vector3(-299.476, 1.171, -76.071)  ## three-lane rebuild 2026-12-08
 const SHATO_S: float = 307.4
 const KIT_DIR: String = "res://assets/world/kits/istanbul/"
 const MOSQUE_BUDGET: int = 12000
@@ -125,8 +125,8 @@ func test_layout_appends_without_moving_anything() -> void:
 		pre_kinds[k] = int(pre_kinds.get(k, 0)) + 1
 	metric("pre_buildings", int(pre_kinds.get("building", 0)))
 	metric("pre_lod2_buildings", int(pre_kinds.get("building_lod2_only", 0)))
-	var b_n: int = 210 - _depth_removed(l, "building")
-	var l2_n: int = 377 - _depth_removed(l, "building_lod2_only")
+	var b_n: int = 214 - _depth_removed(l, "building")
+	var l2_n: int = 379 - _depth_removed(l, "building_lod2_only")
 	check(int(pre_kinds.get("building", 0)) == b_n and int(pre_kinds.get("building_lod2_only", 0)) == l2_n, "building counts changed: %s" % str(pre_kinds))
 	check(int(pre_kinds.get("prop", 0)) == pre_n - b_n - l2_n, "prop count changed: %s" % str(pre_kinds))
 

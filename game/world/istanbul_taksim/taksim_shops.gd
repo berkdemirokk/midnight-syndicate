@@ -17,11 +17,21 @@ const FR: float = 0.12  ## frame post width
 const SHOPS: Array = [
 	{"kind": 0, "s": 664.0, "side": 0, "w": 4.6, "h": 2.5, "depth": 6.0, "sign": "BAKIR CEZVE  KAHVECİSİ",
 		"frame": Color(0.02, 0.045, 0.035), "fascia": Color(0.015, 0.015, 0.016), "letters": Color(1.0, 0.78, 0.42), "mullions": 1, "awning": Color(0.2, 0.025, 0.035)},
-	{"kind": 1, "s": 672.0, "side": 1, "w": 3.8, "h": 2.5, "depth": 4.5, "sign": "ESKİ SAYFA  SAHAF",
+	{"kind": 1, "s": 680.0, "side": 1, "w": 3.8, "h": 2.5, "depth": 4.5, "sign": "ESKİ SAYFA  SAHAF",
 		"frame": Color(0.11, 0.045, 0.025), "fascia": Color(0.02, 0.07, 0.045), "letters": Color(0.95, 0.88, 0.7), "mullions": 2, "awning": Color(0.02, 0.09, 0.055)},
 ]
 
+## Cafe terraces (lead 2026-12-08, concept 03): bistro tables and chairs on the pavement, set back from the road edge so
+## the racing corridor and the crowd's front band stay clear. side 0 left, 1 right; the crowd keeps out of
+## [s - len/2, s + len/2] x [half + TERRACE_IN_M, half + TERRACE_OUT_M] (taksim_crowd.gd _clear).
+const TERRACES: Array = [{"s": 668.0, "side": 0, "len": 7.0}, {"s": 300.0, "side": 0, "len": 8.0}]
+const TERRACE_IN_M: float = 1.2  ## nearest the terrace reaches to the road edge
+const TERRACE_OUT_M: float = 3.4
+const TABLE_STEP_M: float = 1.75
+const TERRACE_RANGE_M: float = 70.0
+
 var shops: int = 0  ## for tests and the capture log
+var tables: int = 0  ## terrace tables, for tests
 var _night: float = 1.0
 
 
@@ -46,7 +56,8 @@ func _build() -> void:
 		var origin: Vector3 = (f[2] as Vector3) + out * PROUD_M - along * w * 0.5
 		_shop(spec, Transform3D(Basis(along, Vector3.UP, out), origin))
 		shops += 1
-	print("[TAKSIM_SHOPS] shops=%d tod=%s" % [shops, tod])
+	_terraces(track)
+	print("[TAKSIM_SHOPS] shops=%d tables=%d tod=%s" % [shops, tables, tod])
 
 
 func _shop(spec: Dictionary, xf: Transform3D) -> void:
@@ -129,6 +140,113 @@ func _shop(spec: Dictionary, xf: Transform3D) -> void:
 		root.add_child(_neon(w, top))
 	# both carry an awning: it also covers the kit's own shorter awning, which would cut across the glass
 	root.add_child(_awning(w, top, spec["awning"]))
+
+
+## Bistro terraces: one row of round marble-top tables on cast-iron pedestals, a chair either side of each along the
+## pavement, one MultiMesh per part for both terraces (4 draws, no shadows, near range only).
+func _terraces(track: Track) -> void:
+	for ti: int in TERRACES.size():  # one set per terrace: visibility range culls by the AABB centre
+		_terrace(track, TERRACES[ti], ti)
+
+
+func _terrace(track: Track, tr: Dictionary, ti: int) -> void:
+	var half: float = track.width * 0.5
+	var parts: Dictionary = {"Top": [], "Foot": [], "Seat": [], "Back": []}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7203 + ti
+	var side: float = -1.0 if int(tr["side"]) == 0 else 1.0
+	var n: int = int(floor(float(tr["len"]) / TABLE_STEP_M))
+	for i: int in n:
+		var s: float = float(tr["s"]) - float(n - 1) * TABLE_STEP_M * 0.5 + float(i) * TABLE_STEP_M
+		var c: Vector3 = track.get_point_at(s)
+		var t: Vector3 = track.get_tangent_at(s)
+		t = Vector3(t.x, 0.0, t.z).normalized()
+		var right := Vector3(-t.z, 0.0, t.x)
+		var lat: float = half + (TERRACE_IN_M + TERRACE_OUT_M) * 0.5 + rng.randf_range(-0.15, 0.15)
+		var foot: Vector3 = c + right * side * lat + Vector3.UP * 0.2  # CityBuilder pavement lift
+		var b := Basis(Vector3.UP, rng.randf_range(-0.2, 0.2))
+		parts["Top"].append(Transform3D(b, foot + Vector3.UP * 0.74))
+		parts["Foot"].append(Transform3D(b, foot + Vector3.UP * 0.37))
+		for k: float in [-1.0, 1.0]:  # chairs face the table from either side along the pavement
+			var cb := Basis(Vector3.UP, atan2(t.x * k, t.z * k) + rng.randf_range(-0.35, 0.35))
+			var cp: Vector3 = foot - t * k * rng.randf_range(0.48, 0.58)
+			parts["Seat"].append(Transform3D(cb, cp + Vector3.UP * 0.45))
+			parts["Back"].append(Transform3D(cb, cp + cb * Vector3(0.0, 0.67, -0.2)))
+		tables += 1
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.03, 0.03, 0.03)
+	iron.metallic = 0.3
+	iron.roughness = 0.45
+	var marble := StandardMaterial3D.new()
+	marble.albedo_color = Color(0.78, 0.76, 0.72)
+	marble.roughness = 0.25
+	var cane := StandardMaterial3D.new()  # woven bistro chair seat and back
+	cane.albedo_color = Color(0.36, 0.22, 0.12)
+	cane.roughness = 0.8
+	var top := CylinderMesh.new()
+	top.top_radius = 0.33
+	top.bottom_radius = 0.33
+	top.height = 0.035
+	top.radial_segments = 14
+	top.rings = 1
+	var post := CylinderMesh.new()
+	post.top_radius = 0.035
+	post.bottom_radius = 0.2
+	post.height = 0.74
+	post.radial_segments = 8
+	post.rings = 1
+	var seat := BoxMesh.new()
+	seat.size = Vector3(0.42, 0.05, 0.42)
+	var back := BoxMesh.new()
+	back.size = Vector3(0.42, 0.4, 0.04)
+	var spec: Dictionary = {"Top": [top, marble], "Foot": [post, iron], "Seat": [seat, cane], "Back": [back, cane]}
+	for name: String in parts:
+		var list: Array = parts[name]
+		if list.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = spec[name][0]
+		mm.instance_count = list.size()
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for i: int in list.size():
+			mm.set_instance_transform(i, list[i])
+			lo = lo.min((list[i] as Transform3D).origin)
+			hi = hi.max((list[i] as Transform3D).origin)
+		mm.custom_aabb = AABB(lo - Vector3.ONE, hi - lo + Vector3.ONE * 2.0)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Terrace%d%s" % [ti, name]
+		mmi.multimesh = mm
+		mmi.material_override = spec[name][1]
+		_finish(mmi)
+		mmi.visibility_range_end = TERRACE_RANGE_M
+		add_child(mmi)
+	# chair legs: the seat box reads as a solid stool at range; four thin iron legs per chair in one more draw
+	var legs: Array = []
+	for xf: Transform3D in parts["Seat"]:
+		for lx: float in [-0.17, 0.17]:
+			for lz: float in [-0.17, 0.17]:
+				legs.append(Transform3D(xf.basis, xf * Vector3(lx, -0.225, lz)))
+	var leg := CylinderMesh.new()
+	leg.top_radius = 0.012
+	leg.bottom_radius = 0.012
+	leg.height = 0.45
+	leg.radial_segments = 4
+	leg.rings = 1
+	var lmm := MultiMesh.new()
+	lmm.transform_format = MultiMesh.TRANSFORM_3D
+	lmm.mesh = leg
+	lmm.instance_count = legs.size()
+	for i: int in legs.size():
+		lmm.set_instance_transform(i, legs[i])
+	var lmi := MultiMeshInstance3D.new()
+	lmi.name = "Terrace%dLegs" % ti
+	lmi.multimesh = lmm
+	lmi.material_override = iron
+	_finish(lmi)
+	lmi.visibility_range_end = TERRACE_RANGE_M
+	add_child(lmi)
 
 
 ## Fixed canvas awning under the fascia: 1.7 m out, 0.6 m drop, a valance and closed cheeks; one mesh, lit from below.

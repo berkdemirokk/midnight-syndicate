@@ -54,6 +54,10 @@ const LOD0_CULL_AXIS_M: float = 10.0  ## m ahead of the camera: a point inside t
 const STONE_SLICE_X: Array = [-20.0, -10.0, 0.0, 10.0, 20.0]  ## model-space x (along the road) where the LOD0 stone is cut: six slices, the hall in four of them
 
 var placed_s: float = PLACE_S_M
+## floodlight fall-off height (shader flood_height_m) and the share that reaches the top: the 25 m hall grazes from the
+## base, a taller landmark (the 67 m tower) sets its own before setup styles the meshes
+var flood_height_m: float = 12.0
+var flood_floor: float = 0.3
 var _lod0: Array[MeshInstance3D] = []  ## the LOD0 meshes: the stone slices and the rest, shown together while the camera is inside LOD_RANGES[0]
 var _lod0_on: bool = true
 var _lod1_ref: MeshInstance3D = null  ## the LOD1 mesh whose box centre decides its range: LOD0 uses the same distance, so the two never show together or leave a hole
@@ -362,6 +366,8 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("glow", p.glow)
 	m.set_shader_parameter("flood", p.flood)
 	m.set_shader_parameter("course_m", float(p.get("course", 0.0)))
+	m.set_shader_parameter("flood_height_m", flood_height_m)
+	m.set_shader_parameter("flood_floor", flood_floor)
 	m.set_shader_parameter("tex_sat", float(p.get("tex_sat", 1.0)))
 	if p.has("tex"):  # photo-based CC0 set (Poly Haven), projected in model space
 		m.set_shader_parameter("albedo_tex", load(CC0_DIR + str(p.tex) + "/basecolor.jpg"))

@@ -247,7 +247,7 @@ func test_shipped_scenes_do_not_reference_excluded_folders() -> void:
 
 
 func test_impostor_atlases_are_vram_compressed_and_capped() -> void:
-	# Every impostor atlas under kits/ (buildings, Istanbul, trees) is VRAM compressed, with mipmaps except the emissive ones.
+	# Every impostor atlas under kits/ (buildings, Istanbul, trees) is VRAM compressed with mipmaps; emissive ones also high quality.
 	# The size limit may not exceed the source size or 1024 px: lossless 1024^2 atlases were the memory problem,
 	# but a 512 px cap blurred the painted 1024 px facades (f1a2deda), so those keep full size.
 	# kits/barcelona/textures is left out: its impostor_bld_bcn_* files are unused copies (MaterialLibrary._impostor
@@ -272,11 +272,13 @@ func test_impostor_atlases_are_vram_compressed_and_capped() -> void:
 			var limit: int = int(_import_param(txt, "process/size_limit"))
 			var limit_ok: bool = src_px > 0 and ((limit == 0 and src_px <= 1024) or (limit > 0 and limit <= mini(src_px, 1024)))
 			n += 1
-			# Emissive (lit window) atlases: high-quality compression (BC7/ASTC) and no mipmaps. A mip averages each lit
-			# window with the dark wall around it, under the window shader's glow_threshold: the far towers went dark
-			# (Maslak night skyline, gpu_verify 20261203_191912; the pre-PR-14 atlases had no mipmaps either).
+			# Emissive (lit window) atlases: high-quality compression (BC7/ASTC), and mipmaps since 2026-12-08. A mip averages
+			# each lit window with the dark wall around it; under the plain glow_threshold the far towers went dark (Maslak
+			# night, gpu_verify 20261203_191912) or lit as stripes, so the impostor material reads minified texels as
+			# coverage (window_atlas.gdshader far_coverage, test_impostor_material_reads_coverage). Without mips the far
+			# facades sparkled (iPhone build 22).
 			var emissive: bool = f.contains("_emissive.")
-			var mips_ok: bool = _import_param(txt, "mipmaps/generate") == ("false" if emissive else "true")
+			var mips_ok: bool = _import_param(txt, "mipmaps/generate") == "true"
 			var hq_ok: bool = not emissive or _import_param(txt, "compress/high_quality") == "true"
 			check(_import_param(txt, "compress/mode") == "2" and mips_ok and hq_ok and limit_ok,
 				"%s: VRAM compressed, mipmaps (none on emissive, high quality), size limit %d within source %d px (cap 1024)" % [dir + f, limit, src_px])
@@ -327,3 +329,16 @@ func test_settings_save_is_atomic() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	Settings.config_path = saved
 
+
+
+## The impostor emissive atlases carry mipmaps; the impostor material must read minified texels as coverage, or the
+## far facades light as stripes / go dark under the glow threshold (see test_impostor_atlases_are_vram_compressed_and_capped).
+func test_impostor_material_reads_coverage() -> void:
+	var m: ShaderMaterial = MaterialLibrary.get_material("M_ImpostorAtlas", "bld_apt_a1") as ShaderMaterial
+	check(m != null, "impostor material builds")
+	if m != null:
+		check(float(m.get_shader_parameter("far_coverage")) == 1.0, "impostor far_coverage on")
+	var w: ShaderMaterial = MaterialLibrary.get_material("M_WindowAtlas") as ShaderMaterial
+	if w != null:
+		var fc: Variant = w.get_shader_parameter("far_coverage")
+		check(fc == null or float(fc) == 0.0, "near window atlas keeps the threshold look")

@@ -28,7 +28,7 @@ SETBACKS = [("left", 48.2, 4.8), ("left", 93.5, 3.2), ("left", 150.2, 5.6), ("le
 ALLEYS = [("left", 120.6), ("right", 138.8), ("left", 231.4), ("right", 198.2)]
 LANE_SRC = ("left", 282.81)       # the generator lane copied into each gap
 ATTACHED = ("sign", "street_wall")  # prop categories that hang on a facade and move with it
-S_TOL = 0.6
+S_NEAR = 9.0
 
 
 def yaw_axes(yaw):
@@ -47,11 +47,20 @@ def world(x, z, origin, yaw):
     return origin[0] + u[0] * x + f[0] * z, origin[2] + u[1] * x + f[1] * z
 
 
+_taken = set()
+
+
 def first_row(inst, side, s):
-    for i in inst:
-        if i["kind"] == "building" and i["side"] == side and abs(i["s_offset_m"] - s) < S_TOL:
-            return i
-    raise SystemExit("no first-row block at %s %.1f" % (side, s))
+    """The first-row block nearest to s on that side (within S_NEAR), never the SHATO block or a block used already.
+    Nearest, not exact: the road rebuild of 2026-12-08 (three lanes, sweepers) re-drew the rows, so the s targets are
+    places on the street, not ids of blocks."""
+    cand = [i for i in inst if i["kind"] == "building" and i["side"] == side and abs(i["s_offset_m"] - s) < S_NEAR
+            and not i.get("fixed_sign") and not i.get("fixed") and id(i) not in _taken]
+    if not cand:
+        raise SystemExit("no first-row block near %s %.1f" % (side, s))
+    b = min(cand, key=lambda i: abs(i["s_offset_m"] - s))
+    _taken.add(id(b))
+    return b
 
 
 def on_facade(item, b, out_max=3.5):
@@ -78,15 +87,22 @@ def main():
 
     # the source lane in its own frame: F = floor centre less 0.25 m toward the road, the block that closes it
     # the 14 m cable sets do not stretch: left out
-    lane = [i for i in inst if i["kind"] == "prop" and i["side"] == LANE_SRC[0] and abs(i["s_offset_m"] - LANE_SRC[1]) < 0.05 and i.get("street")
+    src_floor = min((i for i in inst if i["asset"] == "street_alley_floor" and i["side"] == LANE_SRC[0]),
+                    key=lambda i: abs(i["s_offset_m"] - LANE_SRC[1]))
+    lane_s = src_floor["s_offset_m"]
+    lane = [i for i in inst if i["kind"] == "prop" and i["side"] == LANE_SRC[0] and abs(i["s_offset_m"] - lane_s) < 0.05 and i.get("street")
             and i["asset"] != "street_cables_hang"]
     floor = next(i for i in lane if i["asset"] == "street_alley_floor")
     yaw_s = floor["yaw"]
     fs, _ = yaw_axes(yaw_s)
     F_s = [floor["position"][0] - fs[0] * 0.25, floor["position"][1], floor["position"][2] - fs[1] * 0.25]
-    end = min((i for i in inst if i.get("lane_end") and i["side"] == LANE_SRC[0]), key=lambda i: abs(i["s_offset_m"] - LANE_SRC[1]))
+    end = min((i for i in inst if i.get("lane_end") and i["side"] == LANE_SRC[0]), key=lambda i: abs(i["s_offset_m"] - lane_s))
     lane.append(end)
-    gw_s = 6.8  # gap of the source lane between its blocks (s 279.6 to 286.4)
+    # gap of the source lane between its two first-row blocks
+    srow = sorted((i for i in inst if i["kind"] == "building" and i["side"] == LANE_SRC[0]), key=lambda i: i["s_offset_m"])
+    before = max((i for i in srow if i["s_offset_m"] < lane_s), key=lambda i: i["s_offset_m"])
+    after = min((i for i in srow if i["s_offset_m"] > lane_s), key=lambda i: i["s_offset_m"])
+    gw_s = (after["s_offset_m"] - after["width_m"] / 2) - (before["s_offset_m"] + before["width_m"] / 2)
 
     removed = []
     removed_kinds = {}

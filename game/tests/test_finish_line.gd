@@ -145,4 +145,4 @@ func test_every_event_track_is_covered() -> void:
 		seen[tr] = true
 		check(covered.has(tr), "event %s races on %s, which test_finish_line does not check" % [id, tr])
 	metric("event_tracks", seen.size())
-	check(seen.size() == 12, "12 tracks carry events, found %d" % seen.size())
+	check(seen.size() == 11, "11 tracks carry events (Arden Bay removed 2026-12-08), found %d" % seen.size())

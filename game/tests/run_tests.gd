@@ -29,6 +29,9 @@ func _run() -> void:
 	# test snapshots root, so the leak check does not count (and free) them.
 	MusicPlayer.get_instance()
 	UiSounds.get_instance()
+	# Tests that switch language or presets with autosave on must not rewrite the player's user://settings.cfg:
+	# the capture harness reads that file, and English HUDs leaked into district captures (2026-12-08).
+	root.get_node("Settings").set("config_path", "user://settings_tests.cfg")
 	await process_frame
 	await process_frame
 	var only := PackedStringArray()
