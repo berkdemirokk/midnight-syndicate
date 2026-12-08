@@ -9,7 +9,7 @@
 - Budget, counted per node on Low: wind 1 draw / 160 tris, air trail 1 / <= 44, debris 1 / 24 only while a burst lives, smoke no new draw / +68 tris. Total <= +3 draws, < 0.3k prims. Frame sidecars: cruise 203/203 draws (day), 206/206 (sunset).
 - Found, not changed (not lane B): the radial SpeedLines overlay (game/fx/speed_lines.gd, made by race_scene, nitro only) draws large white wedges on the phone frames; it is a screen-space radial effect, which the owner banned.
 - New capture scenario devtools/scenarios/fx_feel.gd (--tod, --car, --track): cruise, paint_front34, nitro, nitro_side, drift, drift_side, scrape, scrape_side; drives nitro, drift and the wall scrape with the autopilot paused.
-- Tests: new test_feel_fx (7 tests); test_drift_fx follows the smoke floor. Results after the merge are in the commit message.
+- Tests after merging day/premium-push (local, RTX 5060 Ti): test_car_*, test_garage*, test_race_scene, test_race_warmup, test_fx, test_drift_fx, test_smoke_gate, test_wet_fx, test_speed_feel and the new test_feel_fx (7 tests) give 192 passed, 0 failed (the air trail now sits on the car layers for the fill-light check). validate: 1714 records, 0 failing.
 - Evidence (phone profile, preset low, RTX 5060 Ti, all lighting_valid true): evidence/screens/hero_car/fx_feel/{before,after}_{day,sunset}/. Before = round 5 FX code with the fixed scenario. Sheet: sheet_lane_b_round6.jpg.
 
 ## Session 2026-12-08 (day): Lane B round 5, Strike grille violet removed, garage stage pool (branch claude/lane-b-cars-8d729c)

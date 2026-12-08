@@ -90,6 +90,7 @@ func _ready() -> void:
 		trail = AirTrail.new()
 		trail.car = car
 		trail.corners = trail_points()
+		trail.layers = body_layers  ## every mesh under the car sits on the car layers (test_race_scene fill-light check)
 		add_child(trail)
 	flames.set_exhaust_points(flame_points())
 	flames.daylight = not headlights_on  # race_scene turns the lamps on at sunset and night only
