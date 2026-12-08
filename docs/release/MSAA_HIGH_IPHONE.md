@@ -39,7 +39,7 @@ number exists yet. Nothing below is an iPhone measurement.
 DESKTOP numbers: RTX 5060 Ti, Windows, Mobile renderer, `--phone-profile`, 1920x1061, scale 1.0. **Not iPhone numbers.**
 Scenario `devtools/scenarios/msaa_ab.gd`: real race, autopilot, 5 rivals, frozen 1 s after GO. The same frame is drawn
 with MSAA off, 2x and 4x, and each row is the mean of 90 frames. Shots and sidecars are in `evidence/screens/msaa_ab/`
-(`lighting_valid: true`). Crop sheet: `docs/release/msaa_ab/msaa_ab_taksim_night_crops.png`.
+(`lighting_valid: true`). Crop sheet: `docs/release/msaa_ab/msaa_ab_taksim_night_crops.jpg`.
 
 | Preset (menu name) | MSAA | GPU ms | CPU ms | draws | prims | VRAM MB |
 |---|---|---|---|---|---|---|
