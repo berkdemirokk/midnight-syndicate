@@ -57,6 +57,7 @@ var _auto_accel: CheckButton
 var _haptics: CheckButton
 var _diff_opt: OptionButton
 var _perf_card: CheckButton
+var _thermal: CheckButton
 var _version_lbl: Label
 var _support_btn: Button
 var _rate_btn: Button
@@ -173,6 +174,7 @@ func _build() -> void:
 	_diff_opt.item_selected.connect(_on_difficulty)
 	if _perf_card != null:
 		_perf_card.toggled.connect(_on_perf_card)
+	_thermal.toggled.connect(_on_thermal)
 	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
 	_lang_opt.item_selected.connect(_on_language)
@@ -185,6 +187,7 @@ func _build_graphics(p: VBoxContainer) -> void:
 	_preset_desc = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 	_preset_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p.add_child(_preset_desc)
+	_thermal = _toggle(p, "settings.thermal_guard")  # ThermalGuard: lower the tier for this session when the phone runs hot
 	_section(p, "settings.perf_group")
 	_fps_opt = _option([])
 	for fps: int in Settings.FPS_CAPS:
@@ -380,8 +383,10 @@ func _toggle(parent: Container, text_key: String) -> CheckButton:
 
 func _sync_from_settings() -> void:
 	_syncing = true
-	_preset_opt.select(maxi(Settings.PRESET_IDS.find(Settings.get_preset_id()), 0))
-	_fps_opt.select(maxi(Settings.FPS_CAPS.find(Settings.get_fps_cap()), 0))
+	# The player's own choice, also while a thermal step holds (the step is session only).
+	_preset_opt.select(maxi(Settings.PRESET_IDS.find(Settings.chosen_preset_id()), 0))
+	_fps_opt.select(maxi(Settings.FPS_CAPS.find(Settings.chosen_fps_cap()), 0))
+	_thermal.set_pressed_no_signal(Settings.thermal_guard)
 	for key: String in VOLUME_KEYS:
 		var v: float = Settings.get_volume(key)
 		(_volume_sliders[key] as HSlider).set_value_no_signal(v)
@@ -453,6 +458,11 @@ func _on_haptics(on: bool) -> void:
 func _on_difficulty(index: int) -> void:
 	if not _syncing:
 		Settings.set_difficulty(Settings.DIFFICULTY_IDS[index])
+
+
+func _on_thermal(on: bool) -> void:
+	if not _syncing:
+		Settings.set_thermal_guard(on)
 
 
 func _on_perf_card(on: bool) -> void:
