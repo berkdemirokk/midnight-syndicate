@@ -17,12 +17,17 @@ const MAX_WIND_MS: float = 2.5  ## trail speed cap (8 before CARRY: the puffs le
 ## motion of an emitter that a script moves.
 const CARRY: float = 0.95
 const DAMPING_MS2: Vector2 = Vector2(3.0, 5.0)
+## The plume climbs at RISE_MS and scatters sideways at SPREAD_MS whatever the car's speed: a wide, tall cloud behind the
+## car from the chase camera. An up share of the direction (0.35) times a 30 m/s carry shot the puffs up at 10 m/s, out
+## of the chase view, and a fixed cone angle narrowed the plume to a line at speed.
+const RISE_MS: float = 0.9
+const SPREAD_MS: float = 2.5
 const QUAD_M: float = 1.4
 const SCALE_MAX: float = 1.42  ## cap 1.99 m: test_smoke_gate keeps puffs see-through and small (mobile overdraw); density comes from count and life
 const MAX_PUFF_M: float = QUAD_M * SCALE_MAX  ## widest a puff can get: a drift cloud
 const TRAIL_M: float = 20.0  ## culling radius around each emitter, longer than any trail
 ## shortcut: one emitter per rear wheel, drift and wind capped, upgrade if trails need per-wheel tuning
-@export var puff_amount: int = 56  ## at particle_amount_scale 1.0; slip ratio scales it down
+@export var puff_amount: int = 72  ## at particle_amount_scale 1.0; slip ratio scales it down (56 before the 2026-12-08 chase-view plume)
 ## Low's 0.4 left 22 puffs per wheel over 2.4 s: no cloud at all in a daylight drift (fx_feel 2026-12-08). Two emitters
 ## only, so smoke keeps at least this share; the size and alpha caps (test_smoke_gate) still bound the overdraw.
 const MIN_AMOUNT_SCALE: float = 0.7
@@ -138,8 +143,9 @@ func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, la
 	var trail: Vector3 = wind.limit_length(MAX_WIND_MS)
 	var vel: Vector3 = carry * CARRY + trail - lateral_dir * drift
 	vel.y = 0.0
+	vel += Vector3.UP * RISE_MS
 	var speed: float = vel.length()
-	var dir: Vector3 = (vel.normalized() if speed > 0.001 else Vector3.ZERO) + Vector3.UP * 0.35
+	var dir: Vector3 = vel / speed
 	for i: int in mini(_emitters.size(), world_points.size()):
 		var e := _emitters[i]
 		var on: bool = slip[i] > 0.0
@@ -148,7 +154,7 @@ func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, la
 		e.amount_ratio = clampf(slip[i], 0.0, 1.0)
 		var pm := _pms[i]
 		pm.direction = dir.normalized()
-		pm.spread = clampf(100.0 / maxf(speed, 4.0), 2.0, 25.0)  # 25 degrees of a 30 m/s carry would fling puffs 12 m/s sideways
+		pm.spread = clampf(rad_to_deg(atan2(SPREAD_MS, speed)), 4.0, 25.0)  # the cone narrows as the carry grows: same sideways speed
 		pm.initial_velocity_min = speed * 0.9 + 0.2
 		pm.initial_velocity_max = speed + 0.5
 		# On the first frame of a slide, puff at once: the continuous emitter needs a moment to fill.
