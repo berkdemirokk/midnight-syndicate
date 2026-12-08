@@ -34,7 +34,8 @@ func test_gauges_are_restrained() -> void:
 		var boxes: Dictionary = RaceHUD.gauge_boxes(vp, phone)
 		for key: String in ["minimap", "speed"]:
 			var r: Rect2 = boxes[key]
-			check(r.size.y <= vp.y * (0.25 if phone else 0.2), "%s %s gauge is %d px tall of %d" % ["phone" if phone else "desktop", key, int(r.size.y), int(vp.y)])
+			# phone 0.3: the 2026-12-08 UI pass grew the speed dial to read at a glance at 200+ km/h (docs/ui/UI_SYSTEM.md)
+			check(r.size.y <= vp.y * (0.3 if phone else 0.2), "%s %s gauge is %d px tall of %d" % ["phone" if phone else "desktop", key, int(r.size.y), int(vp.y)])
 		for key: String in boxes:
 			check(Rect2(Vector2.ZERO, vp).encloses(boxes[key] as Rect2), "%s gauge leaves the screen" % key)
 	MSTheme.set_phone(false)
@@ -114,4 +115,14 @@ func test_settings_gear_opens_the_settings_screen_and_there_is_no_bell() -> void
 		check(hud.find_child("NotificationButton", true, false) == null and hud.find_child("Bell", true, false) == null, "no notification bell: the game has no notification system")
 		await cleanup([g])
 		_restore(old)
+	MSTheme.set_phone(false)
+
+
+## Phone: the minimap sits in the top half (a narrow 1920 canvas: under the standings card), out of the left thumb's reach, and clear of the top-centre lap strip.
+func test_phone_minimap_out_of_thumb_zone() -> void:
+	MSTheme.set_phone(true)
+	for vp: Vector2 in [Vector2(2340.0, 1080.0), Vector2(1920.0, 1080.0)]:
+		var mm: Rect2 = RaceHUD.gauge_boxes(vp, true)["minimap"]
+		check(vp.x < 2000.0 or mm.end.y <= vp.y * 0.5, "minimap ends at %d of %d px on a %dx%d screen" % [int(mm.end.y), int(vp.y), int(vp.x), int(vp.y)])
+		check(mm.end.y < TouchControls.thumb_top(vp), "minimap reaches the thumb zones on %d px" % int(vp.x))
 	MSTheme.set_phone(false)
