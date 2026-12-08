@@ -29,6 +29,6 @@ void fragment() {
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
 	float up = clamp((wy - flood_base_y) / flood_height_m, 0.0, 1.0);
-	vec3 e = a * glow * UV.x + a * flood_tint * flood * UV.y * mix(1.2, 0.45, up);
+	vec3 e = a * glow * UV.x + a * flood_tint * flood * UV.y * mix(1.5, 0.18, pow(up, 0.7));  // floodlights at the foot: bright base, falling off up the walls
 	EMISSION = e * (1.0 - hz * 0.5) + haze_colour * hz * 0.4;
 }

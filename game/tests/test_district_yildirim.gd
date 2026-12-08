@@ -83,7 +83,7 @@ func test_district_six_on_the_map() -> void:
 	check(DistrictCatalog.rep_needed(YILDIRIM) < DistrictCatalog.rep_needed(2), "an early district: below the chapter 2 reputation")
 	var setup: Dictionary = DistrictCatalog.boss_setup(BOSS)
 	check(str(setup.get("car", "")) == "arden_ramjet" and int(setup.get("tune", 0)) == 1, "the leader drives a street-class Ramjet at level 1, got %s" % str(setup))
-	check(DistrictCatalog.route_from(YILDIRIM) == 1 and DistrictCatalog.opens(YILDIRIM) == 0, "drawn from Arden Bay, opens no chapter")
+	check(DistrictCatalog.route_from(YILDIRIM) == 1 and DistrictCatalog.opens(YILDIRIM) == 0, "drawn from Ortakoy, opens no chapter")
 	check(DistrictMap.NODE_AT.size() == DistrictCatalog.count(), "the map has a node for every district")
 	for key: String in ["district.6.name", "district.6.crew", "rival.boss.yildirim", "chapter.6.name", "chapter.6.intro"]:
 		for lang: String in ["tr", "en"]:

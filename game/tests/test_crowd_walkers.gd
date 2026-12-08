@@ -67,3 +67,22 @@ func test_pool_off_the_road_and_moving() -> void:
 	metric("crowd_walkers_tris", c["tris"])
 	check(int(c["draws"]) <= w.walkers.size(), "draws %d" % c["draws"])
 	await cleanup([track, cam])
+
+
+func test_near_car_keeps_clear_of_a_synthetic_parked_car() -> void:
+	## Istiklal has no parked cars since e4a2ba35, so the avoidance is checked on its own: one car at s 100 on the +1 side
+	## of a 1000 m lap, and one at s 999 to check the wrap past the start line.
+	var tr := Track.new()
+	tr.length = 1000.0
+	var w := CrowdWalkers.new()
+	w.set("_track", tr)
+	w.cars = [Vector2(100.0, 1.0), Vector2(999.0, -1.0)]
+	var clear: float = CrowdWalkers.CAR_CLEAR_M
+	check(w._near_car(100.0, 1.0), "walker on the car is not blocked")
+	check(w._near_car(100.0 + clear - 0.1, 1.0), "walker just inside the clear distance is not blocked")
+	check(not w._near_car(100.0 + clear + 0.1, 1.0), "walker past the clear distance is blocked")
+	check(not w._near_car(100.0, -1.0), "walker across the road from the car is blocked")
+	check(w._near_car(1.0, -1.0), "car at s 999 does not block s 1 (lap wrap)")
+	check(not w._near_car(500.0, 1.0), "walker far from every car is blocked")
+	w.free()
+	tr.free()

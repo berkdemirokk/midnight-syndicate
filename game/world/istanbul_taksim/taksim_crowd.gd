@@ -13,6 +13,7 @@ const SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshade
 const FIGURE_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_figure.gdshader")
 const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd")
 const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
+const SHOPS: Script = preload("res://world/istanbul_taksim/taksim_shops.gd")
 const FIGURE_DIR: String = "res://assets/world/kits/crowd/crowd_%s_lod%d.glb"
 ## Same order as the impostor atlas rows only by role: the dress model gets a one-piece garment grade.
 const FIGURES: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
@@ -23,6 +24,9 @@ const SIDEWALK_LIFT_M: float = 0.2  ## CityBuilder.SIDEWALK_LIFT_M: the pavement
 const STEP_M: float = 1.0  ## a candidate card spot every 1 m per side
 const BAND_IN_M: float = 0.8  ## nearest a person stands to the road edge
 const BAND_OUT_M: float = 3.3  ## farthest (the frontage is about 3.8 m past the edge)
+const STAND_BACK_M: float = 2.8  ## standing people stand in [STAND_BACK_M, BAND_OUT_M] off the road edge: 2.0-2.5 m behind the bollard line (0.8 m), by the shop fronts; walkers keep the whole band (lead, taksim_speed s 641-684: faceless figures by the kerb looked cheap at speed)
+const STAND_MIN_M: float = 2.2  ## a group member (circle around a centre in the standing band) nearer than this ...
+const NEAR_STAND_KEEP: float = 0.2  ## ... is kept only at this share
 const ROAD_CLEAR_M: float = 0.6  ## a person's centre, and both ends of a walk, stay this far outside any road edge
 const CHUNK_M: float = 80.0  ## one card MultiMesh per 80 m of track
 const FIGURE_CHUNK_M: float = 20.0  ## was 60: chunks are culled by their centre, 60 m kept ~150 figures in range
@@ -30,7 +34,8 @@ const FIGURE_LOD0_M: float = 12.0  ## LOD0 (1100 tris) to here, LOD1 (290 tris) 
 const FIGURE_STEP_M: float = 2.0  ## a candidate figure or group every 2.4 m per side
 const WALK_SHARE: float = 0.62
 const CARDS_PER_STEP: int = 4  ## candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
-const CLUSTER_SHARE: float = 0.03  ## chance per card step of a standing cluster of 2 to 4 cards
+const CLUSTER_SHARE: float = 0.05  ## chance per card step of a standing cluster of 2 to 4 cards (was 0.03: lead 2026-12-08, fewer spectators)
+const SHOP_FACING_SHARE: float = 0.3  ## standing cards turned to the shop windows instead of the street (about a third, with the clusters)
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
 const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
@@ -129,7 +134,7 @@ func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, prese
 		for side: float in [-1.0, 1.0]:
 			if rng.randf() > fig_density:
 				continue
-			var lat: float = half + rng.randf_range(BAND_IN_M + 0.2, BAND_OUT_M)
+			var lat: float = half + rng.randf_range(STAND_BACK_M + 0.2, BAND_OUT_M)
 			var center: Vector3 = c + right * side * lat + t * rng.randf_range(-1.0, 1.0)
 			var n: int = [1, 1, 1, 2, 2, 2, 3, 3, 4][rng.randi_range(0, 8)]
 			var base_yaw: float = rng.randf() * TAU
@@ -137,7 +142,7 @@ func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, prese
 				var ang: float = base_yaw + float(i) / float(n) * TAU
 				var off: Vector3 = Vector3.ZERO if n == 1 else Vector3(sin(ang), 0.0, cos(ang)) * rng.randf_range(0.5, 0.8)
 				var pos: Vector3 = center + off + Vector3.UP * SIDEWALK_LIFT_M
-				if not _clear(track, pos, s, half) or _near_prop(pos):
+				if not _clear(track, pos, s, half) or _near_prop(pos) or _thin_near(track, rng, pos, s, half, STAND_MIN_M):
 					continue
 				var yaw: float
 				if n == 1:  # alone: facing along the pavement or at the shop windows
@@ -234,11 +239,14 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 			var dir_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
 			var yaw_turn: float = rng.randf_range(-0.9, 0.9)
 			var cluster: bool = rng.randf() < CLUSTER_SHARE
+			var shop_facing: bool = rng.randf() < SHOP_FACING_SHARE
 			if roll > density:
 				continue
 			if cluster:
 				_card_cluster(track, rng, half, s, c, t, right, side, by_chunk)
 				continue
+			if not walking:
+				lat = half + STAND_BACK_M + (lat - half - BAND_IN_M) * (BAND_OUT_M - STAND_BACK_M) / (BAND_OUT_M - BAND_IN_M)
 			var pos: Vector3 = c + right * side * lat + t * jitter + Vector3.UP * SIDEWALK_LIFT_M
 			var walk_len: float = 0.0
 			var front: Vector3
@@ -248,6 +256,8 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 				if curv >= 0.001:
 					walk_len = minf(walk_len, sqrt(2.4 / curv))
 				front = t * dir_sign
+			elif shop_facing:
+				front = (right * side).rotated(Vector3.UP, yaw_turn)  # looking into the shop windows
 			else:
 				front = (-right * side).rotated(Vector3.UP, yaw_turn)  # facing the street, turned a little
 			if not _clear(track, pos, s, half) or _near_prop(pos):
@@ -255,7 +265,9 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 			if walking and (not _clear(track, pos + front * walk_len * 0.5, s, half) or not _clear(track, pos - front * walk_len * 0.5, s, half)
 					or _near_prop(pos + front * walk_len * 0.5) or _near_prop(pos - front * walk_len * 0.5)):
 				walk_len = 0.0
-				front = (-right * side).rotated(Vector3.UP, yaw_turn)
+				front = (right * side if shop_facing else -right * side).rotated(Vector3.UP, yaw_turn)
+			if walk_len == 0.0 and _thin_near(track, rng, pos, s, half, STAND_BACK_M - 0.1):
+				continue
 			_add_card(by_chunk, s, pos, front, person, scale, phase, walk_len)
 		s += STEP_M
 
@@ -271,7 +283,7 @@ func _add_card(by_chunk: Dictionary, s: float, pos: Vector3, front: Vector3, per
 ## Two to four people standing together at a random spot of the pavement, turned to each other.
 func _card_cluster(track: Track, rng: RandomNumberGenerator, half: float, s: float, c: Vector3, t: Vector3, right: Vector3, side: float, by_chunk: Dictionary) -> void:
 	var n: int = rng.randi_range(2, 4)
-	var lat: float = half + rng.randf_range(BAND_IN_M + 0.4, BAND_OUT_M)
+	var lat: float = half + rng.randf_range(STAND_BACK_M + 0.2, BAND_OUT_M)
 	var center: Vector3 = c + right * side * lat
 	var base: float = rng.randf() * TAU
 	var prev: int = -1
@@ -279,7 +291,7 @@ func _card_cluster(track: Track, rng: RandomNumberGenerator, half: float, s: flo
 		var ang: float = base + float(i) / float(n) * TAU
 		var off := Vector3(sin(ang), 0.0, cos(ang)) * rng.randf_range(0.45, 0.75)
 		var pos: Vector3 = center + off + Vector3.UP * SIDEWALK_LIFT_M
-		if not _clear(track, pos, s, half) or _near_prop(pos):
+		if not _clear(track, pos, s, half) or _near_prop(pos) or _thin_near(track, rng, pos, s, half, STAND_MIN_M):
 			continue
 		var front: Vector3 = (-off).normalized().rotated(Vector3.UP, rng.randf_range(-0.6, 0.6))
 		var person: int = rng.randi_range(0, 7)
@@ -287,6 +299,12 @@ func _card_cluster(track: Track, rng: RandomNumberGenerator, half: float, s: flo
 			person = (person + rng.randi_range(1, 7)) % 8
 		prev = person
 		_add_card(by_chunk, s, pos, front, person, rng.randf_range(0.94, 1.06), rng.randf(), 0.0)
+
+
+## A standing person nearer the road edge than min_m: true (drop it) unless the NEAR_STAND_KEEP roll keeps it.
+func _thin_near(track: Track, rng: RandomNumberGenerator, pos: Vector3, hint: float, half: float, min_m: float) -> bool:
+	var near_s: float = track.get_progress(pos, hint)
+	return absf(track.get_lateral_offset(pos, near_s)) - half < min_m and rng.randf() > NEAR_STAND_KEEP
 
 
 ## Outside the road: the nearest point of the whole track (not only this offset) leaves the road edge plus a gap.
@@ -297,8 +315,12 @@ func _clear(track: Track, pos: Vector3, hint: float, half: float) -> bool:
 			return false
 	if absf(near_s - TRAM.TRAM_S) < TRAM_CLEAR_M and signf(track.get_lateral_offset(pos, near_s)) == signf(TRAM.TRAM_LAT):
 		return false
-	if absf(track.get_lateral_offset(pos, near_s)) < half + ROAD_CLEAR_M:
+	var lat: float = track.get_lateral_offset(pos, near_s)
+	if absf(lat) < half + ROAD_CLEAR_M:
 		return false
+	for tr: Dictionary in SHOPS.TERRACES:  # cafe tables: keep clear, the front band by the road stays open
+		if absf(near_s - float(tr["s"])) < float(tr["len"]) * 0.5 + 0.6 and (lat < 0.0) == (int(tr["side"]) == 0) and absf(lat) > half + SHOPS.TERRACE_IN_M - 0.5:
+			return false
 	return absf(track.get_lateral_offset(pos, hint)) >= half + ROAD_CLEAR_M
 
 

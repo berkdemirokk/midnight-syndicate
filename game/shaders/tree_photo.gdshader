@@ -3,7 +3,7 @@ render_mode cull_disabled, specular_disabled, diffuse_lambert;
 // Photo tree cards (game/world/greenery, photo species). Crossed alpha-scissor cards: the albedo is a straight-on
 // photo of the tree (alpha = leaves and trunk), the night picture of the same tree is the glow map. INSTANCE_CUSTOM.r
 // picks the left or right half of a two-tree atlas (planes). By day the crown is the photo; at night it blends to the
-// night picture, driven by the same value Greenery.set_shade_fill receives (0.5 day, 0.2 dusk, 0 night).
+// night picture, driven by the same value Greenery.set_shade_fill receives (0.28 day, 0.15 dusk, 0 night).
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D night_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -47,7 +47,9 @@ void fragment() {
 	if (t.a < alpha_cut || card_face < 0.15) {
 		discard;
 	}
-	float night = 1.0 - clamp(shade_fill * 2.0, 0.0, 1.0);
+	// 0 by day (0.28), 0.25 at dusk (0.15), 1 at night: with *2.0 the day crowns kept 44 % of the orange uplit night
+	// photo and lost a third of their albedo (Yildirim phone day frame, 2026-12-08)
+	float night = 1.0 - clamp(shade_fill * 5.0, 0.0, 1.0);
 	vec3 glow = texture(night_tex, UV).rgb * night * night_glow;
 	float deep = 1.0 - clamp(shade_fill * 10.0, 0.0, 1.0);  // 1 at night (0), 0 from 0.1 up: dusk (0.15) and day (0.28) unchanged
 	ALBEDO = t.rgb * mix(tint, vec3(1.0), deep) * mix(1.0, night_dim, night) * mix(1.0, night_deep, deep);  // tint: day and dusk only

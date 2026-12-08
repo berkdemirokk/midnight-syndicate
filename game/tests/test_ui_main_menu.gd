@@ -11,7 +11,9 @@ func test_menu_buttons_are_touch_size_and_race_leads() -> void:
 	for b: Button in [menu.get("_quick_btn"), menu.get("_garage_btn"), menu.get("_pursuit_btn"), menu.get("_records_btn"), menu.get("_settings_btn"), menu.get("_quit_btn")]:
 		check(b.custom_minimum_size.y >= 88.0, "%s is at least 88 px tall" % b.text)
 	var race: Button = menu.get("_race_btn")
-	check(race.custom_minimum_size.y > (menu.get("_garage_btn") as Button).custom_minimum_size.y, "RACE is taller than the other entries")
+	await frames(1)
+	var garage: Button = menu.get("_garage_btn")
+	check(race.size.x * race.size.y > garage.size.x * garage.size.y, "RACE is the biggest button (area) on the menu")
 	# STREET EMPIRE main screen (owner brief 2026-11-28: "prominent PLAY action", the car in a 3D showroom):
 	# PLAY is the primary and starts the featured event; CAREER and QUICK RACE are nav entries; the showroom replaces
 	# the 2D light sweep and hero stage (headless runs have no GPU, so the showroom is off there).

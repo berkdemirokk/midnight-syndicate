@@ -35,6 +35,7 @@ func test_new_profile_onboards_once() -> void:
 	var gs: Node = _open(path)
 	check(not gs.is_onboarded(), "a new profile still needs onboarding")
 	check(not gs.hints_done(), "a new profile has its hints to show")
+	check(not bool(gs.profile["first_race_paid"]), "a new profile has its first-race bonus to earn")
 	gs.set_onboarded()
 	gs.free()
 	var again: Node = _open(path)
@@ -53,6 +54,7 @@ func test_old_save_counts_as_onboarded() -> void:
 	check(gs.is_onboarded(), "a save from before the flow is already onboarded")
 	check(gs.hints_done(), "and its hints are already done")
 	check(gs.get_cash() == 1234, "the old save's cash is kept")
+	check(bool(gs.profile["first_race_paid"]), "and an old player gets no late first-race bonus")
 	gs.free()
 	_wipe(path)
 
@@ -99,7 +101,37 @@ func test_onboarding_screen_steps_and_language() -> void:
 	Settings.autosave = saved_auto
 
 
-func test_hints_show_once_in_first_race() -> void:
+## A stand-in player car and track for the coach: the fields and calls it reads, nothing else.
+const FAKE_CAR_SRC: String = """extends Node3D
+signal hit(impulse: float, world_pos: Vector3)
+var is_drifting: bool = false
+var nitro_active: bool = false
+var speed_kmh: float = 0.0
+"""
+const FAKE_TRACK_SRC: String = """extends Node
+var s: float = 0.0
+var length: float = 1000.0
+var corner_from: float = 300.0
+var corner_to: float = 320.0
+func get_progress(_p: Vector3, _hint: float = -1.0) -> float:
+	return s
+func get_target_speed(at: float) -> float:
+	return 15.0 if at >= corner_from and at <= corner_to else 60.0
+func get_finish_s() -> float:
+	return 250.0  # the start line offset: not the lap length, the coach must not wrap there
+"""
+
+
+func _fake(src: String) -> Node:
+	var sc := GDScript.new()
+	sc.source_code = src
+	sc.reload()
+	var n: Node = Node3D.new() if src.begins_with("extends Node3D") else Node.new()
+	n.set_script(sc)
+	return n
+
+
+func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	var saved_auto: bool = Settings.autosave
 	Settings.autosave = false
 	var path := _path("hints")
@@ -108,25 +140,135 @@ func test_hints_show_once_in_first_race() -> void:
 	gs.set_onboarded()
 	var parent := Node.new()
 	add(parent)
-	check(OnboardingHints.attach(parent, EventCatalog.config_for(OTHER_RACE), null, gs) == null, "no hints in other races")
+	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
+	var track: Node = _fake(FAKE_TRACK_SRC)
+	parent.add_child(car)
+	parent.add_child(track)
+	check(OnboardingHints.attach(parent, EventCatalog.config_for(OTHER_RACE), null, gs) == null, "no coach in other races")
 	var h: OnboardingHints = OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs)
-	check(h != null, "hints attach to the first race once onboarded")
+	check(h != null, "the coach attaches to the first race once onboarded")
+	h.bind(car, track)
 	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
-	check(h.is_showing() and h.current_step() == 0, "the steer hint shows after the grid")
-	h._process(OnboardingHints.HINT_S + 0.1)
-	check(not h.is_showing() and h.current_step() == 1, "the steer hint ends and the nitro hint waits")
-	h._process(OnboardingHints.GAP_S + 0.1)
-	check(h.is_showing() and h.current_step() == 1, "the nitro hint shows after the gap")
-	h._ok.pressed.emit()
-	check(not h.is_showing() and h.current_step() == 2, "OK dismisses the nitro hint")
-	check(gs.hints_done(), "the set is saved as done once a hint has shown (quitting mid-race keeps it done)")
-	h._skip.pressed.emit()
-	check(h.is_done(), "skipping ends the set")
-	check(gs.hints_done(), "the set is saved as done")
-	check(OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs) == null, "hints never come back")
+	check(h.is_showing() and h.current_step() == OnboardingHints.STEP_DRIFT, "the drift prompt shows after the grid")
+	check(gs.hints_done(), "the set is saved as done once a prompt has shown (quitting mid-race keeps it done)")
+	h._process(5.0)
+	check(h.current_step() == OnboardingHints.STEP_DRIFT, "no drift: the drift prompt stays")
+	car.set("is_drifting", true)
+	h._process(0.5)
+	car.set("is_drifting", false)
+	h._process(0.5)
+	check(h.current_step() == OnboardingHints.STEP_DRIFT, "a broken half-second drift does not count")
+	car.set("is_drifting", true)
+	for i: int in 11:
+		h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_NITRO and not h.is_showing(), "a 1 s drift clears the drift step")
+	car.set("is_drifting", false)
+	h._process(OnboardingHints.DONE_S + 0.1)  # the tick ends
+	h._process(OnboardingHints.GAP_S + 0.1)  # then the gap
+	check(h.is_showing() and h.current_step() == OnboardingHints.STEP_NITRO, "the nitro prompt follows")
+	car.set("nitro_active", true)
+	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_JUNCTION, "a nitro burn clears the nitro step")
+	car.set("nitro_active", false)
+	h._process(OnboardingHints.DONE_S + 0.1)  # the tick ends
+	h._process(OnboardingHints.GAP_S + 0.1)  # then the gap
+	check(h.is_showing() and not h._panel.visible, "the junction step waits, hidden, while the road ahead is open")
+	car.set("speed_kmh", 150.0)
+	track.set("s", 200.0)
+	h._process(0.1)
+	check(h._panel.visible and is_equal_approx(h.junction_offset(), 300.0), "a tight turn 100 m ahead arms the junction prompt")
+	car.hit.emit(15000.0, Vector3.ZERO)
+	track.set("s", 330.0)
+	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_JUNCTION and h.junction_offset() < 0.0, "a heavy wall hit in the turn re-arms it")
+	track.set("s", 220.0)
+	h._process(0.1)
+	track.set("s", 310.0)
+	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_JUNCTION, "still in the turn: not cleared yet")
+	track.set("s", 330.0)
+	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_COUNT, "a clean pass of the turn clears the junction step")
+	track.set("corner_from", 20.0)
+	track.set("corner_to", 30.0)
+	check(is_equal_approx(OnboardingHints.corner_ahead(track, 960.0, 40.0), 20.0), "a turn past the lap end is found (wraps at the lap length)")
+	h._process(OnboardingHints.DONE_S + 0.1)
+	check(h.is_done(), "the set ends after the last tick")
+	check(OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs) == null, "the coach never comes back")
 	Settings.autosave = saved_auto
 	await cleanup([parent])
 	gs.free()
+	_wipe(path)
+
+
+func test_coach_skip_and_give_up() -> void:
+	var path := _path("skip")
+	_wipe(path)
+	var gs: Node = _open(path)
+	gs.set_onboarded()
+	var parent := Node.new()
+	add(parent)
+	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
+	parent.add_child(car)
+	var h: OnboardingHints = OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs)
+	h.bind(car, _fake(FAKE_TRACK_SRC))
+	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
+	h._process(OnboardingHints.STEP_GIVE_UP_S + 0.1)
+	check(h.current_step() == OnboardingHints.STEP_NITRO, "a step not done in time moves on")
+	h._skip.pressed.emit()
+	check(h.is_done() and gs.hints_done(), "SKIP ends the set and saves it")
+	await cleanup([parent])
+	gs.free()
+	_wipe(path)
+
+
+func test_how_to_play_replay_writes_nothing() -> void:
+	var path := _path("replay")
+	_wipe(path)
+	var gs: Node = _open(path)
+	gs.set_onboarded()
+	gs.mark_hints_done()
+	var before: Dictionary = gs.profile.duplicate(true)
+	var parent := Node.new()
+	add(parent)
+	var cfg: RaceConfig = SettingsMenu.how_to_play_config()
+	check(cfg.tutorial and cfg.event_id == FIRST_RACE, "How to play runs the first race as a tutorial")
+	var h: OnboardingHints = OnboardingHints.attach(parent, cfg, null, gs)
+	check(h != null and h.is_replay(), "the coach runs again in the replay, hints already done")
+	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
+	parent.add_child(car)
+	h.bind(car, _fake(FAKE_TRACK_SRC))
+	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
+	h._skip.pressed.emit()
+	check(h.is_done(), "the replay coach can be skipped")
+	check(gs.profile == before, "the replay leaves the profile (onboarding, hints, bonus, career) untouched")
+	var fresh: Node = _open(_path("replay_new"))
+	check(OnboardingHints.attach(parent, cfg, null, fresh) != null, "the replay coach runs even before onboarding")
+	check(not fresh.hints_done() and not fresh.is_onboarded(), "and saves no flag there")
+	await cleanup([parent])
+	gs.free()
+	fresh.free()
+	_wipe(path)
+	_wipe(_path("replay_new"))
+
+
+func test_first_race_bonus_paid_once() -> void:
+	var path := _path("bonus")
+	_wipe(path)
+	var gs: Node = _open(path)
+	var cash0: int = gs.get_cash()
+	var r1: Dictionary = gs.record_result(FIRST_RACE, 90.0, 4)
+	check(int(r1.get("first_bonus", 0)) == GS.FIRST_RACE_BONUS, "the first finish of the first race pays the bonus, any place")
+	check(str(r1.get("first_car", "")) == gs.get_selected_car(), "and names the car the player drove")
+	check(gs.get_cash() == cash0 + int(r1["cash"]) + GS.FIRST_RACE_BONUS, "the bonus is added to the cash")
+	var r2: Dictionary = gs.record_result(FIRST_RACE, 88.0, 1)
+	check(not r2.has("first_bonus"), "the bonus is paid once")
+	var r3: Dictionary = gs.record_result(OTHER_RACE, 88.0, 1)
+	check(not r3.has("first_bonus"), "no bonus for other races")
+	gs.free()
+	var again: Node = _open(path)
+	check(bool(again.profile["first_race_paid"]), "the paid flag survives a reload")
+	again.free()
 	_wipe(path)
 
 

@@ -4,7 +4,7 @@ extends "res://devtools/capture_scenario.gd"
 ## district street), chase_10s (the game camera 10 s after GO), brake_front34 and brake_rear34 (the player brakes hard
 ## from speed for 1.6 s, input only, then cameras riding beside the car: hot discs through the rims, tail glow).
 ## --before: CarVisual.living_parts off (no disc glow, no lamp glow). The district panorama is a file: move it aside
-## for the before run. User args: --track=<key> (default bogaz), --car=<id> (default kestrel_strike).
+## for the before run. User args: --track=<key> (default bogaz), --car=<id> (default kestrel_strike), --no-underglow, --chase-only.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const TRACKS: Dictionary = {
@@ -18,7 +18,7 @@ const SETTLE_FRAMES: int = 30
 const CHASE_SHOT_S: float = 10.0
 const BRAKE_S: float = 1.6
 const WAIT_MAX_S: float = 30.0
-const GRID_SHOT_DELAY_S: float = 1.5
+const GRID_SHOT_DELAY_S: float = 0.4
 
 var _scene: RaceScene
 var _go: bool = false
@@ -47,8 +47,14 @@ func run() -> void:
 		cap.fail("dev track or dev car in play")
 		return
 	print("race_night_living: before=%s car=%s track=%s" % [before, car_id, cfg.track_scene])
+	if "--no-underglow" in OS.get_cmdline_user_args():  # A/B: is a colour on the body the Underglow light?
+		for u: Node in _scene.find_children("*", "Underglow", true, false):
+			(u as Node3D).visible = false
+		print("race_night_living: underglow hidden")
 	_scene.race.race_started.connect(func() -> void: _go = true)
-	await cap.wait_seconds(GRID_SHOT_DELAY_S)  # past the load fade, inside the countdown
+	while _scene.get_node_or_null("RaceWarmup") != null and not _go:  # the pre-race warm-up draws behind a black card
+		await cap.wait_frames(5)
+	await cap.wait_seconds(GRID_SHOT_DELAY_S)  # warm-up done, still on the grid inside the countdown
 	await _rider_shot("grid_front", Vector3(0.9, 0.75, -6.5), Vector3(0.0, 0.45, -1.0))
 	var waited: float = 0.0
 	while not _go and waited < WAIT_MAX_S:
@@ -59,6 +65,8 @@ func run() -> void:
 		return
 	await cap.wait_seconds(CHASE_SHOT_S)
 	await cap.shot("chase_10s")
+	if "--chase-only" in OS.get_cmdline_user_args():
+		return
 	var inp: VehicleInput = _scene.player.input
 	_scene.player_ai.set_physics_process(false)
 	print("race_night_living: braking from %.0f km/h" % _scene.player.speed_kmh)

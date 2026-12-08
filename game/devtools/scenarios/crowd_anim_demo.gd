@@ -9,21 +9,25 @@ const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const TRACK: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
+const TRACKS: Dictionary = {"taksim": TRACK, "bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn"}  ## --track=taksim|bogaz
 const VIEWS: Dictionary = {"street": [160.0, 1.0], "corner": [420.0, -1.0]}  ## name -> [s, side of the pavement]
 
 
 func run() -> void:
 	var tod: String = "day"
+	var track_key: String = "taksim"
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--tod="):
 			tod = a.trim_prefix("--tod=")
+		if a.begins_with("--track="):
+			track_key = a.trim_prefix("--track=")
 	tree.auto_accept_quit = false
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
 	cfg.laps = 2
 	cfg.opponent_count = 0
-	cfg.track_scene = TRACK
+	cfg.track_scene = TRACKS.get(track_key, TRACK)
 	cfg.car_scene = CAR_SCENE
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod
@@ -31,6 +35,11 @@ func run() -> void:
 	race.config = cfg
 	tree.root.add_child(race)
 	await cap.wait_seconds(4.0)
+	var warm_s: float = 0.0  # the pre-race warm-up flies the route behind a black card: wait until it has gone
+	while race.get_node_or_null("RaceWarmup") != null and warm_s < RaceWarmup.guard_s + 4.0:
+		await cap.wait_seconds(0.1)
+		warm_s += 0.1
+	await cap.wait_seconds(0.4)
 	if race.track == null:
 		cap.fail("no track")
 		return
@@ -39,6 +48,8 @@ func run() -> void:
 	walkers.name = "CrowdWalkers"
 	race.track.add_child(walkers)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
+	if track_key != "taksim":
+		suffix = "_" + track_key + suffix
 	if GraphicsPreset.is_phone_profile():
 		suffix += "_phone"
 	var vp: RID = tree.root.get_viewport_rid()

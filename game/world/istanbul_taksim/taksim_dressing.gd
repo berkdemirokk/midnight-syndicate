@@ -14,6 +14,9 @@ const FLAG_TEX: Texture2D = preload("res://assets/world/istanbul_taksim/dressing
 const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_card.gdshader")
 const VISTA_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_vista.gdshader")
 const BEAM_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_beam.gdshader")
+const SHOP_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_shop.gdshader")
+const ARCH_OPENING_HALF_M: float = 5.6  ## build_landmarks.py build_arch ow
+const ARCH_KERB_M: float = 0.15
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
 const SITES: String = "res://assets/world/istanbul_taksim/vista_sites.json"
 const GARLAND_W: float = 18.0  ## card size the texture was drawn for (hooks at the top corners)
@@ -31,7 +34,7 @@ const FRONT_MAX_M: float = 13.0
 const CHUNK_M: float = 200.0
 ## Flags of Turkey hung flat from first-floor balcony rails near the tram (concept 03: big flags on the fronts at the
 ## street's head): [track offset, side 0 left / 1 right]. Bigger than the pole flags, the cloth top on the rail.
-const BALCONY_FLAGS: Array = [[602.0, 1], [668.0, 0], [712.0, 1]]
+const BALCONY_FLAGS: Array = [[92.0, 1], [180.0, 0], [560.0, 0], [602.0, 1], [668.0, 0], [712.0, 1], [744.0, 0], [820.0, 1]]
 const BALCONY_FLAG_SCALE: float = 1.3
 const BALCONY_RAIL_M: float = 7.9  ## balcony rail height above the road (kit storey 3.4 m, second floor rail)
 const BALCONY_OUT_M: float = 0.95  ## the cloth hangs just outside the balcony slab
@@ -43,6 +46,21 @@ const WARM_NEON: Color = Color(1.0, 0.72, 0.32)
 ## Searchlight shafts behind the gateway arch toward the tower, High night only: [lean across the road deg, lean back deg]
 const BEAMS: Array = [[-16.0, 10.0], [0.0, 14.0], [15.0, 9.0]]
 const BEAM_H_M: float = 90.0
+const UPLIGHT_WASH: float = 1.6  ## kit wash_strength was 0.5: a warm uplight on the first two floors at night (concept 03)
+const WINDOW_LEVELS: Array = [0.45, 0.8, 1.15, 1.6]  ## per-block window emission: some flats dark, some fully lit
+const FLOWER_SHARE: int = 35  ## % of balcony runs with a flower box
+const FLOWER_RANGE: Dictionary = {"high": 55.0, "medium": 45.0, "low": 30.0}
+const FLOWER_CHUNK_M: float = 40.0
+const RAIL_CARD_DROP_M: float = 0.36  ## box centre under the rail card's top edge
+## Shop bay glass (lead 2026-12-08, gap 2): the kit's ground-floor shop cards sit 0.72 m back in the opening, so down
+## the street the stone reveals hide them and the frontage reads as dark bays. A flush pane of the interior-mapped shop
+## shader (taksim_shop.gdshader, instanced) in each first-row bay opening draws a deep lit room instead.
+const BAY_GLASS_FWD_M: float = 0.64  ## from the card's plane forward to the glass line, just inside the facade face
+const BAY_ROOM_M: float = 3.6  ## room depth behind the glass
+const BAY_RANGE: Dictionary = {"high": 70.0, "medium": 60.0, "low": 40.0}
+const BAY_CHUNK_M: float = 40.0
+const BAY_NIGHT: Dictionary = {"day": 0.0, "sunset": 0.4}
+const BLOOMS: Array = [Color(0.72, 0.06, 0.08), Color(0.85, 0.32, 0.5), Color(0.86, 0.84, 0.78), Color(0.9, 0.45, 0.1)]
 const STONE_TONES: Array = [Vector3(1.04, 0.9, 0.7), Vector3(1.0, 1.0, 1.0), Vector3(0.8, 0.83, 0.88)]
 const TOD: Dictionary = {  # tone, garland glow, flag fill, tower wash, tower lamps
 	"day": [Vector3(1.0, 1.0, 1.0), 0.0, 0.0, 0.0, 0.0],
@@ -61,6 +79,12 @@ var toned: int = 0  ## kit blocks given a stone tone (for tests and the capture 
 var balcony_flags: int = 0
 var warmed_lights: int = 0
 var beams: int = 0
+var flower_boxes: int = 0
+var _balcony_cache: Dictionary = {}  ## mesh RID -> [[x0, x1, rail top, front z]] in the block's frame
+var _flower_boxes: Array = []  ## [Transform3D, length]
+var shop_bays: int = 0  ## bay glass panes placed (tests, capture log)
+var _bay_cache: Dictionary = {}  ## mesh RID -> [[x0, x1, y0, y1, card z]] in the block's frame
+var _bays: Array = []  ## [Transform3D of the pane's lower-left corner, width, height]
 var _fronts: Array = [[], []]  ## per side (0 left, 1 right): [s, |lateral|, front point Vector3, outward Vector3]
 var _avoid_s: Array = []  ## track offsets to keep garlands away from (start line, traffic lights)
 var _festoon_s: Array = []  ## the bulb festoons' track offsets
@@ -85,6 +109,8 @@ func _build() -> void:
 	_place_flags(track)
 	_place_balcony_flags(track)
 	_tone_facades()
+	_place_flower_boxes(track, preset)
+	_place_bay_glass(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
 	_emit("Garland", garlands, _card_mesh(GARLAND_W, GARLAND_H, Vector3(0.0, -GARLAND_H * 0.5, 0.0)),
 			_card_mat(GARLAND_TEX, look[0], float(look[1]), 0.0, 0.0), float(GARLAND_RANGE.get(preset, 180.0)), track)
 	_emit("Flag", flags, _card_mesh(FLAG_W, FLAG_H, Vector3(FLAG_W * 0.5, -FLAG_H * 0.5, 0.0)),
@@ -94,7 +120,7 @@ func _build() -> void:
 		_warm_lights(track)
 		if preset == "high":
 			_add_beams(track)
-	print("[TAKSIM_DRESSING] garlands=%d flags=%d balcony_flags=%d vistas=%d toned=%d warmed=%d beams=%d preset=%s" % [garlands.size(), flags.size(), balcony_flags, vistas, toned, warmed_lights, beams, preset])
+	print("[TAKSIM_DRESSING] garlands=%d flags=%d balcony_flags=%d vistas=%d toned=%d warmed=%d beams=%d flower_boxes=%d shop_bays=%d preset=%s" % [garlands.size(), flags.size(), balcony_flags, vistas, toned, warmed_lights, beams, flower_boxes, shop_bays, preset])
 
 
 func _read_layout(track: Track) -> void:
@@ -217,7 +243,7 @@ func _tone_facades() -> void:
 	var kit: Node = get_parent().get_node_or_null("BeyogluKit")
 	if kit == null:
 		return
-	var copies: Dictionary = {}  # [material id, tone] -> ShaderMaterial
+	var copies: Dictionary = {}  # [material id, tone, window level] -> ShaderMaterial
 	for c: Node in kit.get_children():
 		if not c is MeshInstance3D:
 			continue
@@ -225,16 +251,20 @@ func _tone_facades() -> void:
 		if mi.mesh == null:
 			continue
 		var o: Vector3 = mi.global_position
-		var tone: int = posmod(int(floor(o.x / 7.0)) * 73856093 ^ int(floor(o.z / 7.0)) * 19349663, STONE_TONES.size())
-		if tone == 1:
-			toned += 1
-			continue
+		var h: int = int(floor(o.x / 7.0)) * 73856093 ^ int(floor(o.z / 7.0)) * 19349663
+		var tone: int = posmod(h, STONE_TONES.size())
+		var win: int = posmod(h / 7, WINDOW_LEVELS.size())
 		for i: int in mi.mesh.get_surface_count():
 			var m: ShaderMaterial = mi.mesh.surface_get_material(i) as ShaderMaterial
-			var pm: Variant = m.get_shader_parameter("photo_mode") if m != null else null
-			if not pm is int or int(pm) != 1:
+			if m == null:
 				continue
-			var key: String = "%d_%d" % [m.get_instance_id(), tone]
+			var pm: Variant = m.get_shader_parameter("photo_mode")
+			var stone: bool = pm is int and (int(pm) == 1 or int(pm) == 2)
+			var et: Variant = m.get_shader_parameter("emission_tex")
+			var window: bool = et is Texture2D and (et as Texture2D).resource_path.contains("window_atlas")
+			if not stone and not window:
+				continue
+			var key: String = "%d_%d_%d" % [m.get_instance_id(), tone, win]
 			if not copies.has(key):
 				var cp := ShaderMaterial.new()
 				cp.shader = m.shader
@@ -242,12 +272,206 @@ func _tone_facades() -> void:
 					var v: Variant = m.get_shader_parameter(u["name"])
 					if v != null:
 						cp.set_shader_parameter(u["name"], v)
-				var mul: Variant = m.get_shader_parameter("albedo_mul")
-				var base_mul: Vector3 = mul if mul is Vector3 else Vector3.ONE
-				cp.set_shader_parameter("albedo_mul", base_mul * (STONE_TONES[tone] as Vector3))
+				if stone:
+					cp.set_shader_parameter("wash_strength", UPLIGHT_WASH)  # the kit's pier-foot mask: floors 1-2
+					if int(pm) == 1:
+						var mul: Variant = m.get_shader_parameter("albedo_mul")
+						var base_mul: Vector3 = mul if mul is Vector3 else Vector3.ONE
+						cp.set_shader_parameter("albedo_mul", base_mul * (STONE_TONES[tone] as Vector3))
+				else:
+					var ee: Variant = m.get_shader_parameter("emission_energy")
+					cp.set_shader_parameter("emission_energy", (float(ee) if ee != null else 1.0) * float(WINDOW_LEVELS[win]))
 				copies[key] = cp
 			mi.set_surface_override_material(i, copies[key])
 		toned += 1
+		if String(mi.name).ends_with("LOD0"):
+			_collect_balconies(mi)
+			_collect_bays(mi)
+
+
+## Balcony fronts of one kit block (LOD0 only, LOD1 and the shadow copy repeat it): the kit draws each balcony rail as
+## one flat ironwork card (a quad about 1 m tall, all its vertices at one depth in front of the facade). Every such
+## quad above the shop floor is one balcony: [x0, x1, rail top, front z] in the block's frame. Cached per mesh.
+func _collect_balconies(mi: MeshInstance3D) -> void:
+	var rid: RID = mi.mesh.get_rid()
+	if not _balcony_cache.has(rid):
+		var runs: Array = []
+		for i: int in mi.mesh.get_surface_count():
+			var sm: StandardMaterial3D = mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if sm == null or sm.albedo_color.get_luminance() < 0.9:
+				continue
+			var v: PackedVector3Array = mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+			if v.size() % 4 != 0:
+				continue
+			for q: int in v.size() / 4:
+				var lo := Vector3.INF
+				var hi := -Vector3.INF
+				for j: int in 4:
+					lo = lo.min(v[q * 4 + j])
+					hi = hi.max(v[q * 4 + j])
+				var flat: bool = hi.z - lo.z < 0.01 and lo.z > 0.6
+				if flat and lo.y > 4.0 and hi.y - lo.y > 0.6 and hi.y - lo.y < 1.4 and hi.x - lo.x > 0.6:
+					runs.append([lo.x, hi.x, hi.y, hi.z])
+		_balcony_cache[rid] = runs
+	var xf: Transform3D = mi.global_transform
+	for r: Array in _balcony_cache[rid]:
+		var xc: float = (float(r[0]) + float(r[1])) * 0.5
+		var w: Vector3 = xf * Vector3(xc, float(r[2]), float(r[3]))
+		if posmod(int(floor(w.x * 3.0)) * 92821 ^ int(floor(w.y)) * 68917 ^ int(floor(w.z * 3.0)) * 31337, 100) >= FLOWER_SHARE:
+			continue
+		var length: float = clampf((float(r[1]) - float(r[0])) * 0.7, 0.6, 2.2)
+		# the card's drawn top rail sits ~0.3 m under the quad's top edge: hang the box on it, outside the rail
+		var box := Transform3D(Basis(), Vector3(xc, float(r[2]) - RAIL_CARD_DROP_M, float(r[3]) + 0.13))
+		_flower_boxes.append([xf * box, length])
+
+
+## Shop-card openings of one kit block (LOD0): every flat ground-floor rectangle of the boutique-card surface is one bay
+## [x0, x1, y0, y1, z] in the block's frame (each is two triangles: deduplicated by its rounded corners). Cached per mesh.
+func _collect_bays(mi: MeshInstance3D) -> void:
+	var rid: RID = mi.mesh.get_rid()
+	if not _bay_cache.has(rid):
+		var found: Dictionary = {}
+		for i: int in mi.mesh.get_surface_count():
+			var m: ShaderMaterial = mi.mesh.surface_get_material(i) as ShaderMaterial
+			var et: Variant = m.get_shader_parameter("emission_tex") if m != null else null
+			if not (et is Texture2D and (et as Texture2D).resource_path.contains("boutique")):
+				continue
+			var arr: Array = mi.mesh.surface_get_arrays(i)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			if idx.is_empty():
+				idx = PackedInt32Array(range(v.size()))
+			for t: int in idx.size() / 3:
+				var a: Vector3 = v[idx[t * 3]]
+				var lo: Vector3 = a.min(v[idx[t * 3 + 1]]).min(v[idx[t * 3 + 2]])
+				var hi: Vector3 = a.max(v[idx[t * 3 + 1]]).max(v[idx[t * 3 + 2]])
+				if hi.z - lo.z < 0.01 and lo.y < 0.8 and hi.y - lo.y > 1.6 and hi.x - lo.x > 0.8:
+					found["%.2f_%.2f_%.2f_%.2f" % [lo.x, hi.x, lo.y, hi.y]] = [lo.x, hi.x, lo.y, hi.y, lo.z]
+		_bay_cache[rid] = found.values()
+	var xf: Transform3D = mi.global_transform
+	for r: Array in _bay_cache[rid]:
+		var corner := Vector3(float(r[0]), float(r[2]), float(r[4]) + BAY_GLASS_FWD_M)
+		_bays.append([Transform3D(xf.basis.orthonormalized(), xf * corner), float(r[1]) - float(r[0]), float(r[3]) - float(r[2])])
+
+
+## The bay glass of the first-row blocks: one MultiMesh of a unit quad per 40 m of track, sized and given a room kind
+## (cafe or bookshop, hashed) per instance through INSTANCE_CUSTOM. Near range only; the kit's cards take over beyond.
+func _place_bay_glass(track: Track, preset: String, night: float) -> void:
+	var range_m: float = float(BAY_RANGE.get(preset, 60.0))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.center_offset = Vector3(0.5, 0.5, 0.0)  # local 0..1, scaled to the bay in the shader
+	var mat := ShaderMaterial.new()
+	mat.shader = SHOP_SHADER
+	mat.set_shader_parameter("instanced", true)
+	mat.set_shader_parameter("depth_m", BAY_ROOM_M)
+	mat.set_shader_parameter("night", night)
+	mat.set_shader_parameter("light_col", Color(1.0, 0.72, 0.46))
+	mat.set_shader_parameter("energy_night", 1.0)  # 1.7 (hero shops) blew the narrow bays out to a flat orange
+	mat.set_shader_parameter("energy_day", 0.3)  # by day a shop room reads dim behind the glass, not lit
+	var by_chunk: Dictionary = {}
+	for b: Array in _bays:
+		var xf: Transform3D = b[0]
+		var s: float = track.get_progress(xf.origin)
+		var lat: float = absf(track.get_lateral_offset(xf.origin, s))
+		if lat < FRONT_MIN_M - 2.0 or lat > FRONT_MAX_M + 1.0:
+			continue
+		var k: int = int(s / BAY_CHUNK_M)
+		if not by_chunk.has(k):
+			by_chunk[k] = []
+		by_chunk[k].append(b)
+	for k: int in by_chunk:
+		var list: Array = by_chunk[k]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = quad
+		mm.instance_count = list.size()
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for i: int in list.size():
+			var xf: Transform3D = list[i][0]
+			mm.set_instance_transform(i, xf)
+			var h: int = posmod(int(floor(xf.origin.x * 2.0)) * 73856093 ^ int(floor(xf.origin.z * 2.0)) * 19349663, 100)
+			mm.set_instance_custom_data(i, Color(float(list[i][1]), float(list[i][2]), 0.0 if h < 40 else 1.0, 0.0))
+			lo = lo.min(xf.origin)
+			hi = hi.max(xf.origin)
+		mm.custom_aabb = AABB(lo - Vector3(3.0, 1.0, 3.0), hi - lo + Vector3(6.0, 4.0, 6.0))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "BayGlass%d" % k
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.layers = TrafficCar.MIRROR_SKIP_BIT  # the kit's cards already reflect in the wet road
+		mmi.visibility_range_end = range_m
+		mmi.visibility_range_end_margin = 8.0
+		add_child(mmi)
+		shop_bays += list.size()
+
+
+## Flower boxes on about a third of the balconies: a painted box hung on the rail, a green mound in it and a flower
+## head on top, one MultiMesh each per 40 m of track, near range only.
+func _place_flower_boxes(track: Track, preset: String) -> void:
+	var range_m: float = float(FLOWER_RANGE.get(preset, 50.0))
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = Vector3(1.0, 0.22, 0.24)
+	var mound := SphereMesh.new()
+	mound.radius = 0.5
+	mound.height = 1.0
+	mound.radial_segments = 6
+	mound.rings = 3
+	var box_mat := StandardMaterial3D.new()
+	box_mat.albedo_color = Color(0.05, 0.11, 0.07)  # painted iron-green: terracotta read as red blocks under the warm night light
+	box_mat.roughness = 0.85
+	var leaf_mat := StandardMaterial3D.new()
+	leaf_mat.vertex_color_use_as_albedo = true
+	leaf_mat.roughness = 0.9
+	var by_chunk: Dictionary = {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5101
+	for fb: Array in _flower_boxes:
+		var xf: Transform3D = fb[0]
+		var k: int = int(track.get_progress(xf.origin) / FLOWER_CHUNK_M)
+		if not by_chunk.has(k):
+			by_chunk[k] = []
+		by_chunk[k].append(fb)
+	for k: int in by_chunk:
+		var list: Array = by_chunk[k]
+		var parts: Array = [[box_mesh, box_mat, "Box"], [mound, leaf_mat, "Leaf"], [mound, leaf_mat, "Bloom"]]
+		for part: Array in parts:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = part[2] != "Box"
+			mm.mesh = part[0]
+			mm.instance_count = list.size()
+			var lo := Vector3.INF
+			var hi := -Vector3.INF
+			for i: int in list.size():
+				var xf: Transform3D = list[i][0]
+				var length: float = list[i][1]
+				var local: Transform3D
+				match part[2]:
+					"Box":
+						local = Transform3D(Basis().scaled(Vector3(length, 1.0, 1.0)), Vector3.ZERO)
+					"Leaf":
+						local = Transform3D(Basis().scaled(Vector3(length * 1.0, 0.18, 0.3)), Vector3(0.0, 0.11, 0.0))
+						mm.set_instance_color(i, Color(0.09, 0.2, 0.06).lerp(Color(0.16, 0.3, 0.08), rng.randf()))
+					_:
+						local = Transform3D(Basis().scaled(Vector3(length * 0.85, 0.12, 0.24)), Vector3(0.0, 0.17, 0.02))
+						mm.set_instance_color(i, BLOOMS[rng.randi_range(0, BLOOMS.size() - 1)])
+				mm.set_instance_transform(i, xf * local)
+				lo = lo.min(xf.origin)
+				hi = hi.max(xf.origin)
+			mm.custom_aabb = AABB(lo - Vector3(2.0, 1.0, 2.0), hi - lo + Vector3(4.0, 2.0, 4.0))
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "Flower%s%d" % [part[2], k]
+			mmi.multimesh = mm
+			mmi.material_override = part[1]
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = range_m
+			mmi.visibility_range_end_margin = 8.0
+			add_child(mmi)
+	flower_boxes = _flower_boxes.size()
 
 
 func _card_mesh(w: float, h: float, offset: Vector3) -> QuadMesh:
@@ -332,7 +556,10 @@ func _build_vistas(track: Track, wash: float, lamp: float) -> void:
 			var t: Vector3 = track.get_tangent_at(sv)
 			t = Vector3(t.x, 0.0, t.z).normalized()
 			var right := Vector3(-t.z, 0.0, t.x)
-			mi.transform = Transform3D(Basis(right, Vector3.UP, -t), track.get_point_at(sv))
+			# the arch was built for the 10.5 m road (opening half 5.6, piers to 8.7): stretch it across the road so the
+			# opening clears the kerb by ARCH_KERB_M and the piers stay on the pavement (12.6 m road: piers end at 10.0)
+			var across: float = (track.width * 0.5 + ARCH_KERB_M) / ARCH_OPENING_HALF_M
+			mi.transform = Transform3D(Basis(right * across, Vector3.UP, -t), track.get_point_at(sv))
 		else:
 			var p: Array = site["position"]
 			mi.transform = Transform3D(Basis(Vector3.UP, float(site["yaw"])).scaled(Vector3.ONE * float(site.get("scale", 1.0))),

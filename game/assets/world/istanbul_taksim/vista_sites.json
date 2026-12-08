@@ -4,19 +4,19 @@
   "file": "res://assets/world/kits/istanbul/prop_taksim_vista_tower.glb",
   "position": [
    140.0,
-   1.105,
+   1.104,
    160.0
   ],
-  "yaw": 3.03843,
+  "yaw": 3.07079,
   "tris": 1840
  },
  {
   "name": "galata",
   "file": "res://assets/world/istanbul_taksim/vista/taksim_galata.glb",
   "position": [
-   521.617,
+   520.524,
    40.0,
-   -895.053
+   -895.645
   ],
   "yaw": 0.0,
   "scale": 1.25,

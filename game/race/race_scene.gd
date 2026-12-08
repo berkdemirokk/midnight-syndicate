@@ -3,7 +3,7 @@ extends Node3D
 ## Race assembly. Reads a RaceConfig (the exported config, else Router params["config"], else the default),
 ## loads the track or the development circuit, spawns the opponents and the player through CarFactory,
 ## and wires the driver, chase camera, HUD, race manager, pause menu and results screen.
-## Optional pieces (car FX, speed lines, rain) are attached only when their scene exists.
+## Optional pieces (car FX, rain) are attached only when their scene exists.
 ## Everything under World is rebuilt by retry(); the HUD, pause and results live on for the whole scene.
 
 const CONFIG_PARAM: String = "config"
@@ -30,7 +30,6 @@ const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass 
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
-const SPEED_FX_NODE: String = "SpeedFx"
 const FORCED_NITRO_GAP_MS: float = -1000.0  ## AI nitro gate open at any speed
 const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
 const ENV_BG: Color = Color(0.03, 0.04, 0.06)
@@ -45,7 +44,6 @@ const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const FX_CAR_SCENE: String = "res://fx/car_fx.tscn"
-const FX_SPEED_SCENE: String = "res://fx/speed_lines.tscn"
 const FX_RAIN_SCENE: String = "res://fx/rain.tscn"
 const CITY_PLATES: Dictionary = {"barcelona_": "res://assets/vehicles/shared/plates/plate_bcn_%d.png"}  ## track scene key -> the city's own number pictures (8 each, assets_src/vehicles/shared/build_plates.py); Istanbul keeps the cars' own plates
 ## Render layers (see also PlanarReflection.excluded_layers, rain.gd):
@@ -105,7 +103,6 @@ var _ambient: Array[TrafficCar] = []  ## TrafficSystem.cars when this race has t
 var recorder: ReplayRecorder  ## records the race for the replay, see start_replay()
 var replay: ReplayPlayer  ## null unless a replay is playing
 var _post_fx: PostFx = null  ## speed blur, grade and vignette under the HUD
-var _speed_lines: Node = null  ## res://fx/speed_lines.tscn instance under the HUD's SpeedFx node
 var last_results: Array[Dictionary] = []
 var dev_track_used: bool = false
 var dev_car_used: bool = false
@@ -128,6 +125,7 @@ var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, 
 var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
+var _coach: OnboardingHints = null  ## guided first race (ui/hud/onboarding_hints.gd); null when it does not apply
 var _thermal: ThermalGuard = null  ## thermal step-down monitor (core/thermal_guard.gd)
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
@@ -162,9 +160,6 @@ func _process(delta: float) -> void:
 		cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	if race == null:
 		return
-	# Speed lines follow the player only (never an opponent).
-	if _speed_lines != null and player != null and _speed_lines.has_method("set_speed"):
-		_speed_lines.call("set_speed", player.speed_kmh, player.nitro_active)
 	if _post_fx != null and player != null:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null and Engine.get_process_frames() % 20 == 0:
@@ -303,10 +298,6 @@ func force_player_nitro(on: bool) -> void:
 func _build_chrome() -> void:
 	hud = (load(HUD_SCENE) as PackedScene).instantiate() as RaceHUD
 	add_child(hud)
-	var speed_parent: Node = hud.find_child(SPEED_FX_NODE, true, false)
-	if speed_parent != null and ResourceLoader.exists(FX_SPEED_SCENE):
-		_speed_lines = (load(FX_SPEED_SCENE) as PackedScene).instantiate()
-		speed_parent.add_child(_speed_lines)
 	_overlay = CanvasLayer.new()
 	_overlay.name = "Overlay"
 	_overlay.layer = OVERLAY_LAYER
@@ -331,8 +322,8 @@ func _build_chrome() -> void:
 		var garage_btn: Button = results_screen.get("_garage_btn") as Button
 		if garage_btn != null:
 			garage_btn.visible = false
-	# First career race only, once: the three onboarding hints (no-op for every other race and after they are done).
-	OnboardingHints.attach(self, config_used, results_screen)
+	# First career race only, once, and the "How to play" replay: the three-step coach (null for every other race).
+	_coach = OnboardingHints.attach(self, config_used, results_screen)
 
 
 func _build_race() -> void:
@@ -385,12 +376,13 @@ func _build_race() -> void:
 		var pm := _world.get_node_or_null("PursuitMode") as PursuitMode
 		if pm != null:
 			pm.ambient_traffic = _ambient
+	# before the Low gate: district photo trees (Yildirim dressing) use the same material on Low, and a 0 fill lit them as at night by day
+	Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 	if not dev_track_used and Settings.get_preset_id() != "low":  # Low budget is 250 draws: trees cost about 30
 		var greenery := Greenery.new()
 		greenery.name = "Greenery"
 		_world.add_child(greenery)
 		greenery.keep_open_view = config_used.track_scene.contains(BOGAZ_TRACK_KEY)
-		Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 		greenery.setup(track)
 	# Bosphorus coast: the bridge, the far shore, the ferry and their reflections (they replace the flat bridge card).
 	if not dev_track_used and config_used.track_scene.contains(BOGAZ_TRACK_KEY):
@@ -447,6 +439,10 @@ func _build_race() -> void:
 	race.wrong_way_changed.connect(_on_wrong_way)
 	_thermal.watch(race)
 	hud.bind(player, race, track)
+	if not is_instance_valid(_coach) and config_used.tutorial:
+		_coach = OnboardingHints.attach(self, config_used, results_screen)  # How to play: a retry coaches again
+	if is_instance_valid(_coach):
+		_coach.bind(player, track)
 	if dev_track_used:
 		_ensure_watermark()
 	_attach_optional()
@@ -519,8 +515,8 @@ func _ensure_environment() -> void:
 
 
 ## The spec a rival drives: a private copy with the loose-car settings floored at the lowest values the other cars use.
-## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Arden
-## Bruiser: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
+## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Blackridge
+## Ironclad: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
 ## 2026-11-29); with the floors it is 1 to 2. The player's own car is never passed through here.
 static func rival_spec(spec: CarSpec) -> CarSpec:
 	var out: CarSpec = spec.duplicate() as CarSpec
@@ -1115,7 +1111,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 			ca.set_enabled(false)  # rivals fall silent behind the results; the player car idles on
 	var rewards: Dictionary = {}
 	for r: Dictionary in results:
-		if bool(r.get("is_player", false)):
+		if bool(r.get("is_player", false)) and not config_used.tutorial:  # the How to play replay records nothing
 			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)))
 	rewards["mode"] = config_used.mode  # the results screen labels the mode and shows the drift score
 	for r: Dictionary in results:

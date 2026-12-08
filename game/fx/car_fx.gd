@@ -1,6 +1,6 @@
 class_name CarFx
 extends Node3D
-## Put under an ArcadeCar. Drives nitro flames, tyre smoke, hit sparks, headlights and speed lines
+## Put under an ArcadeCar. Drives nitro flames, tyre smoke, hit sparks, headlights
 ## from the car's signals and state only. Everything it creates is a child of this node, so freeing
 ## the car frees every emitter. Pools are built once in _ready; nothing is allocated per frame.
 
@@ -12,6 +12,8 @@ const TIP_NODES: String = "exhaust_tip_*"  ## empty nodes at the tail pipe outle
 const NO_PIPE_HALF_GAP_M: float = 0.25  ## a model without pipes: two flames this far either side of the centre line
 const NO_PIPE_HEIGHT_M: float = 0.32  ## and this high above the road
 const NO_PIPE_INSET_M: float = 0.05  ## in from the tail end of the body box
+const TRAIL_INSET_M: float = 0.1  ## nitro air streaks: in from the body box corners
+const TRAIL_ABOVE_BOX_M: float = 0.15  ## and this far above the collision box top: about the rear deck line
 ## Approximate rear contact points: wheelbase 2.66 m, rear track 1.64 m (check against the spec).
 @export var rear_wheel_offsets: PackedVector3Array = PackedVector3Array([Vector3(-0.82, -0.2, 1.33), Vector3(0.82, -0.2, 1.33)])
 ## Rear slip angle above which tyre smoke starts, and the angle range over which it reaches full amount.
@@ -31,17 +33,15 @@ const WIND_FRACTION: float = 0.3  ## puffs trail at 30% of the car's velocity
 @export var headlights_on: bool = true
 ## Rivals: the lamps are glow pools on the road, no SpotLight3D (Headlights.lamp_pools). The player keeps its spots.
 @export var lamp_pools: bool = false
-## Full-screen overlay: off by default. race_scene gives every car a CarFx, so only the player's
-## HUD speed lines should be driven; an opponent with this on would draw streaks on the player's screen.
-@export var speed_lines_on: bool = false
 
 var car: ArcadeCar = null
 var flames: NitroFlame
 var smoke: TireSmoke
 var sparks: Sparks
 var headlights: Headlights
-var speed_lines: SpeedLines
 var skid: SkidMarks
+var wind: WindStreaks  ## player only (no lamp pools): world-space speed streaks
+var trail: AirTrail  ## player only: nitro air streaks off the rear corners
 var _wheel_world: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var _slip_out: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _marks: PackedByteArray = PackedByteArray([0, 0])
@@ -76,10 +76,17 @@ func _ready() -> void:
 	add_child(sparks)
 	_exclude.append(car.get_rid())
 	add_child(headlights)
-	if speed_lines_on:
-		speed_lines = SpeedLines.new()
-		add_child(speed_lines)
+	if not lamp_pools:  # the player: rivals keep their budget (lamp_pools is set before the CarFx enters the tree)
+		wind = WindStreaks.new()
+		wind.car = car
+		add_child(wind)
+		trail = AirTrail.new()
+		trail.car = car
+		trail.corners = trail_points()
+		trail.layers = body_layers  ## every mesh under the car sits on the car layers (test_race_scene fill-light check)
+		add_child(trail)
 	flames.set_exhaust_points(flame_points())
+	flames.daylight = not headlights_on  # race_scene turns the lamps on at sunset and night only
 	flames.set_active(false)
 	headlights.set_on(headlights_on)
 	car.nitro_started.connect(_on_nitro_started)
@@ -105,6 +112,15 @@ func flame_points() -> PackedVector3Array:
 		var z: float = sp.body_size.z * 0.5 - NO_PIPE_INSET_M
 		out = PackedVector3Array([Vector3(-NO_PIPE_HALF_GAP_M, y, z), Vector3(NO_PIPE_HALF_GAP_M, y, z)])
 	return out
+
+
+## Car-space points at the rear corners, high on the tail, where the nitro air streaks peel off (from the spec box).
+func trail_points() -> PackedVector3Array:
+	var sp: CarSpec = car.spec if car.spec != null else CarSpec.new()
+	var half_w: float = sp.body_size.x * 0.5 - TRAIL_INSET_M
+	var y: float = sp.body_size.y * 0.5 + TRAIL_ABOVE_BOX_M  # the box is centred on the car origin; the deck sits above it
+	var z: float = sp.body_size.z * 0.5 - TRAIL_INSET_M
+	return PackedVector3Array([Vector3(-half_w, y, z), Vector3(half_w, y, z)])
 
 
 func _exit_tree() -> void:
@@ -143,11 +159,8 @@ func _process(delta: float) -> void:
 			_marks[i] = 1 if (car.is_drifting or slip_deg >= skid_slip_deg) else 0
 		_slip_out[i] = amount
 		_wheel_world[i] = xf * rear_wheel_offsets[i]
-	smoke.update_puffs(_wheel_world, _slip_out, xf.basis.x * signf(lateral), absf(lateral), wind)
+	smoke.update_puffs(_wheel_world, _slip_out, xf.basis.x * signf(lateral), absf(lateral), wind, car.linear_velocity)
 	skid.update(_wheel_world, _marks, delta, car.get_world_3d().direct_space_state, _exclude)
-	# Speed lines: none below 160 km/h, full at 180 km/h, stronger with nitro (SpeedLines.intensity_for).
-	if speed_lines != null:
-		speed_lines.set_speed(car.speed_kmh, car.nitro_active)
 
 
 ## Lateral slip angle in degrees at rear wheel i: the velocity of that contact point, body frame.
@@ -164,10 +177,14 @@ func _rear_slip_deg(i: int, xf: Transform3D) -> float:
 func _on_nitro_started() -> void:
 	flames.set_active(true)
 	flames.pop()
+	if trail != null:
+		trail.set_active(true)
 
 
 func _on_nitro_ended() -> void:
 	flames.set_active(false)
+	if trail != null:
+		trail.set_active(false)
 
 
 func _on_hit(impulse: float, world_pos: Vector3) -> void:

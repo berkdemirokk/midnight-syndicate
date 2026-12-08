@@ -6,7 +6,7 @@ import sys
 from PIL import Image, ImageDraw
 
 CONCEPT = {"nisantasi": "05_Nisantasi.png", "dolapdere": "06_Dolapdere.png", "yildirim": "07_Yildirim.png"}
-SHOTS = ["night_t1", "night", "night_low", "day_low"]
+SHOTS = os.environ.get("SHOTS", "night_t1 night night_low day_low").split()  # phone-only rounds: SHOTS="day_low sunset_low night_low"
 W, H = 960, 540
 before, after, out = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(out, exist_ok=True)

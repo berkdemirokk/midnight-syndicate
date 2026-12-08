@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    2556,
+    1179
+  ],
+  "luma_max": 0.965,
+  "luma_min": 0.0,
+  "name": "ui_garage_en_en",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 239,
+    "draw_calls_min": 239,
+    "driver": "vulkan",
+    "fps": 385.582,
+    "frame_ms_avg": 2.593,
+    "frame_ms_p95": 2.953,
+    "frame_ms_p99": 3.308,
+    "frames": 60,
+    "objects": 670,
+    "os": "Windows",
+    "primitives": 150712,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 725.056,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/lane-e-landmarks-6befd5/evidence/screens/ui_audit/ui_garage_en_en.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 4,
+    "phone_profile": true,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": true,
+    "software_renderer": false,
+    "viewport_size": [
+      2556,
+      1179
+    ]
+  },
+  "scenario": "ui_audit"
+}
