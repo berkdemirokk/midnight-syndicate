@@ -44,7 +44,7 @@ def main():
             for b in blds:
                 if abs(b["s_offset_m"] - s) < 9.0:
                     lat = (b["position"][0] - p[0]) * r[0] + (b["position"][2] - p[2]) * r[2]
-                    if abs(abs(lat) - 9.05) < 0.3:
+                    if abs(abs(lat) - 10.1) < 0.3:  # building line (9.05 before the 12.6 m road)
                         sides.add(lat > 0)
             if len(sides) == 2 and all(abs(s - x) > KEEP_CLEAR_M for x in clear):
                 v = "ab"[k % 2]

@@ -22,21 +22,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 CENTRE = os.path.join(REPO, "game", "assets", "world", "istanbul_taksim", "istanbul_taksim_centerline.json")
 
-PLAZA_S0, PLAZA_S1 = 1903.5, 2048.5    # from the kept corner block bld_tk_c1 (ends at 1902.5) to the first Cumhuriyet block (starts at s 0 = 2049.3)
-LAT_IN = 9.05
+# Feel pass 2026-12-08: road 12.6 m (was 10.5), so every lateral moves out WIDEN_M; the outbound S-bend adds 1.9 m of lap
+# before the square (2051.2 m now), and the rebuilt layout's corner block moved: s values re-measured on that layout.
+WIDEN_M = 1.05
+PLAZA_S0, PLAZA_S1 = 1915.0, 2050.4    # from the kept corner block bld_tk_a3 (ends at 1914.0) to the first Cumhuriyet block (starts at s 0 = 2051.2)
+LAT_IN = 9.05 + WIDEN_M
 DEPTH = 42.0
 LAT_OUT = LAT_IN + DEPTH
-WALL_LAT = 9.3
+WALL_LAT = 9.3 + WIDEN_M
 N_TILES = 6
 GRID_M = 7.0                            # travertine inlay grid across the field (lines every GRID_M, 0.3 m wide)
-BAND_LATS = [9.05, 11.5, 11.8, LAT_OUT - 2.75, LAT_OUT - 2.45, LAT_OUT]   # strip edges across the apron
+BAND_LATS = [LAT_IN, 11.5 + WIDEN_M, 11.8 + WIDEN_M, LAT_OUT - 2.75, LAT_OUT - 2.45, LAT_OUT]   # strip edges across the apron
 BAND_MATS = ["trav", "ash", "cobble", "ash", "trav"]                         # material of each strip
 SIDEWALK_RISE = 0.15
 
-TRAM_LAT = 13.0
-TRAM_S0, TRAM_S1 = 1938.0, 1992.0       # rails (chord of the road curve, 54 m)
+TRAM_LAT = 13.0 + WIDEN_M
+TRAM_S0, TRAM_S1 = 1949.5, 2003.5       # rails (chord of the road curve, 54 m)
 TRAM_CAR_AT = 0.45                      # car centre as a fraction of the rail length
-MON_S, MON_LAT = 2018.0, 28.0
+MON_S, MON_LAT = 2020.0, 28.0 + WIDEN_M
 MON_YAW = 0.0
 ROSETTE_R = 13.8
 BACKDROP_LAT = LAT_IN + DEPTH + 2.0     # front of the backdrop buildings
@@ -124,7 +127,7 @@ def lamp_spots():
     s = PLAZA_S0 + 7.0
     while s < PLAZA_S1 - 4.0:
         _x, _y, _z, tx, tz = frame(s)
-        q = pt(s, 19.5)
+        q = pt(s, 19.5 + WIDEN_M)
         mo = monument()["origin"]
         if math.hypot(q[0] - mo[0], q[2] - mo[2]) > ROSETTE_R + 3.0:
             out.append((q, yaw_along(tx, tz)))
@@ -141,7 +144,7 @@ def planter_spots():
     out = []
     s = PLAZA_S0 + 6.0
     while s < PLAZA_S1 - 3.0:
-        q = pt(s, 48.5)
+        q = pt(s, 48.5 + WIDEN_M)
         mo = monument()["origin"]
         if math.hypot(q[0] - mo[0], q[2] - mo[2]) > ROSETTE_R + 4.0:
             out.append(q)
@@ -167,9 +170,9 @@ def bench_spots():
     return out
 
 
-BACKDROP_ASSETS = ["bld_tk_b1", "bld_tk_a3", "bld_tk_c2", "bld_apt_e1", "bld_tk_c1", "bld_tk_a2", "bld_tk_b1", "bld_tk_a3", "bld_tk_c2",
-                   "bld_apt_e1", "bld_tk_a2", "bld_tk_c1"]
-BACKDROP2_ASSETS = ["bld_tk_c1", "bld_tk_b1", "bld_tk_c2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_apt_e1", "bld_tk_c1", "bld_tk_a3",
+BACKDROP_ASSETS = ["bld_tk_b1", "bld_tk_a3", "bld_tk_c2", "bld_tk_a6", "bld_tk_c1", "bld_tk_a2", "bld_tk_b1", "bld_tk_a3", "bld_tk_c2",
+                   "bld_tk_a6", "bld_tk_a2", "bld_tk_c1"]
+BACKDROP2_ASSETS = ["bld_tk_c1", "bld_tk_b1", "bld_tk_c2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_tk_a6", "bld_tk_c1", "bld_tk_a3",
                     "bld_tk_b1", "bld_tk_c2", "bld_tk_a2"]
 BACKDROP2_LAT = BACKDROP_LAT + 24.0
 

@@ -1024,19 +1024,28 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	name_col.add_child(delta)
 	delta.visible = not MSTheme.phone  # the gain shows on the stat bars; the phone row has no line to spare
 	row.add_child(name_col)
+	# Level: "2/5" in figures over a five-segment bar (docs/ui/UI_SYSTEM.md stat block; hollow pips alone did not read).
+	var lvl_col := VBoxContainer.new()
+	lvl_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	lvl_col.add_theme_constant_override("separation", MSTheme.px(4))
+	lvl_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lvl_label := MSTheme.make_label("", "digits", MSTheme.px(20), MSTheme.PEARL)
+	lvl_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lvl_col.add_child(lvl_label)
 	var pips := HBoxContainer.new()
-	pips.add_theme_constant_override("separation", int(PIP_GAP_PX))
+	pips.add_theme_constant_override("separation", maxi(2, int(PIP_GAP_PX * 0.5)))
 	pips.alignment = BoxContainer.ALIGNMENT_CENTER
 	var pip_list: Array = []
 	for i: int in GameState.MAX_UPGRADE_LEVEL:
 		var pip := Panel.new()
 		var pip_px: int = MSTheme.px(PIP_PX * (0.67 if MSTheme.phone else 0.6))  # desktop rows must fit PANEL_W: 24 px pips widened the panel and pushed RACE over the cards
-		pip.custom_minimum_size = Vector2(pip_px, pip_px)
+		pip.custom_minimum_size = Vector2(pip_px, maxf(4.0, float(MSTheme.px(5))))
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pips.add_child(pip)
 		pip_list.append(pip)
-	row.add_child(pips)
+	lvl_col.add_child(pips)
+	row.add_child(lvl_col)
 	var price := MSTheme.make_label("", "digits", MSTheme.px(22), MSTheme.GOLD)
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1054,7 +1063,7 @@ func _upgrade_row(part: String) -> HBoxContainer:
 	buy.button_down.connect(func() -> void: preview_requested.emit(part))
 	buy.mouse_exited.connect(func() -> void: preview_requested.emit(""))  ## the gain leaves with the pointer
 	row.add_child(buy)
-	_rows[part] = {"pips": pip_list, "price": price, "buy": buy, "delta": delta}
+	_rows[part] = {"pips": pip_list, "price": price, "buy": buy, "delta": delta, "level": lvl_label}
 	return row
 
 
@@ -1432,6 +1441,7 @@ func _refresh_parts(state: Dictionary) -> void:
 		var pips: Array = row["pips"]
 		for i: int in pips.size():
 			(pips[i] as Panel).add_theme_stylebox_override("panel", _pip_on() if i < lvl else _pip_off())
+		(row["level"] as Label).text = "%d/%d" % [lvl, pips.size()]
 		var price: Label = row["price"]
 		var buy: Button = row["buy"]
 		var delta: Label = row["delta"]
@@ -1619,11 +1629,11 @@ func _gain_fill(on: bool) -> StyleBox:
 
 
 func _pip_on() -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.RED, MSTheme.PEARL, 1)
+	return MSTheme.card(MSTheme.RED, Color(0, 0, 0, 0), 0)
 
 
 func _pip_off() -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.GRAPHITE, MSTheme.STEEL, 2)
+	return MSTheme.card(MSTheme.tint(MSTheme.TITANIUM, 0.35), Color(0, 0, 0, 0), 0)
 
 
 func _show_page(p: String) -> void:
@@ -1678,6 +1688,7 @@ func _button(key: String, min_size: Vector2 = Vector2.ZERO, prefix: String = "",
 	b.custom_minimum_size = min_size if min_size != Vector2.ZERO else Vector2(MSTheme.BUTTON_MIN_W, MSTheme.BUTTON_MIN_H)
 	b.text = prefix + I18n.t(key) + suffix
 	b.focus_mode = Control.FOCUS_ALL
+	MSTheme.press_feedback(b)
 	_keyed.append([b, key, prefix, suffix])
 	return b
 

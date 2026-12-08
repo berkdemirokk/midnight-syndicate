@@ -15,6 +15,8 @@ const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_card.gds
 const VISTA_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_vista.gdshader")
 const BEAM_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_beam.gdshader")
 const SHOP_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_shop.gdshader")
+const ARCH_OPENING_HALF_M: float = 5.6  ## build_landmarks.py build_arch ow
+const ARCH_KERB_M: float = 0.15
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
 const SITES: String = "res://assets/world/istanbul_taksim/vista_sites.json"
 const GARLAND_W: float = 18.0  ## card size the texture was drawn for (hooks at the top corners)
@@ -554,7 +556,10 @@ func _build_vistas(track: Track, wash: float, lamp: float) -> void:
 			var t: Vector3 = track.get_tangent_at(sv)
 			t = Vector3(t.x, 0.0, t.z).normalized()
 			var right := Vector3(-t.z, 0.0, t.x)
-			mi.transform = Transform3D(Basis(right, Vector3.UP, -t), track.get_point_at(sv))
+			# the arch was built for the 10.5 m road (opening half 5.6, piers to 8.7): stretch it across the road so the
+			# opening clears the kerb by ARCH_KERB_M and the piers stay on the pavement (12.6 m road: piers end at 10.0)
+			var across: float = (track.width * 0.5 + ARCH_KERB_M) / ARCH_OPENING_HALF_M
+			mi.transform = Transform3D(Basis(right * across, Vector3.UP, -t), track.get_point_at(sv))
 		else:
 			var p: Array = site["position"]
 			mi.transform = Transform3D(Basis(Vector3.UP, float(site["yaw"])).scaled(Vector3.ONE * float(site.get("scale", 1.0))),

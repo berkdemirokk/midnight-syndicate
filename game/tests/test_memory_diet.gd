@@ -7,7 +7,7 @@ extends "res://tests/test_case.gd"
 const ATLAS_MB_MEASURED: float = 392.5  ## RenderDoc, desktop, reflection_size 256, reflection_count 64
 const ATLAS_SIZE_MEASURED: float = 256.0
 const ATLAS_COUNT_MEASURED: float = 64.0
-const PROBES_MAX_PER_TRACK: int = 43  ## Dolapdere layout; the atlas must hold every probe, or UPDATE_ONCE probes re-render
+const PROBES_MAX_PER_TRACK: int = 44  ## Dolapdere layout (44 since the three-lane road, 2026-12-08); the atlas must hold every probe, or UPDATE_ONCE probes re-render
 ## Lead review 2026-12-07: reflection_count stays at the default 64 (48 needs a look check on the busiest track first),
 ## so the phone atlas is size 128 x 64 layers = 98.1 MB estimated. Lower this budget only together with the count.
 const ATLAS_MB_PHONE_MAX: float = 100.0

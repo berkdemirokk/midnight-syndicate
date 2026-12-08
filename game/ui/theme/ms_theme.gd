@@ -58,6 +58,31 @@ const PHONE_BUTTON_H: float = 124.0  ## 44.6 pt on a 393 pt tall iPhone screen
 const PRIMARY_FILL: Color = RED
 const PLATE_BG: Color = Color(0.039, 0.043, 0.051, 0.74)  ## backing plate under HUD clusters, readable on bright signage
 
+# UI system 2026-12-08 (docs/ui/UI_SYSTEM.md). Type scale in base px at 1080 px; px() lifts it 1.5x on a phone.
+const TYPE_HERO: int = 118  ## the one number a screen is about: finish position, speed
+const TYPE_DISPLAY: int = 64  ## screen title, car name on the hero
+const TYPE_TITLE: int = 40  ## card and section titles
+const TYPE_HEADING: int = 30  ## stat values, button labels on a phone
+const TYPE_BODY: int = 24  ## running text
+const TYPE_LABEL: int = 20  ## caps captions; the phone floor (FONT_FLOOR_PX) still applies
+# Spacing on the 8 px grid.
+const SP_XS: int = 4
+const SP_S: int = 8
+const SP_M: int = 16
+const SP_L: int = 24
+const SP_XL: int = 32
+const SP_2XL: int = 48
+const SP_3XL: int = 64
+# Motion: one authored move per screen, exponential ease-out, nothing bounces except the press release.
+const MOTION_ENTER_S: float = 0.22
+const MOTION_EXIT_S: float = 0.14
+const MOTION_SLIDE_PX: float = 24.0
+const MOTION_STAGGER_S: float = 0.04
+const MOTION_PRESS_S: float = 0.06
+const MOTION_RELEASE_S: float = 0.14
+const MOTION_COUNT_S: float = 0.9
+const PRESS_SCALE: float = 0.96
+
 const FONT_DIR: String = "res://assets/branding/fonts/"
 ## A role is a file, or [variable file, weight]. Chakra Petch + Inter won the 2026-12-07 comparison (evidence/screens/
 ## ui_font_compare); the wordmark keeps Anton so it matches the printed brand on signs, boards and the icon.
@@ -432,3 +457,56 @@ static func build() -> Theme:
 	th.set_constant("v_separation", "GridContainer", GRID_PX)
 	_theme = th
 	return th
+
+
+## Settings.reduced_motion "off" keeps every UI move still (fades stay, slides and scales go).
+static func _still() -> bool:
+	var st: Node = Engine.get_main_loop().root.get_node_or_null("Settings") if Engine.get_main_loop() is SceneTree else null
+	return st != null and str(st.get("reduced_motion")) == "off"
+
+
+## Screen or floating panel entrance: fade in and slide MOTION_SLIDE_PX from the right, expo ease-out.
+## Use on nodes a container does not place (a container would snap the slide); container children use fade_in().
+static func enter(c: Control, delay: float = 0.0) -> Tween:
+	var tw: Tween = c.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	c.modulate.a = 0.0
+	tw.tween_property(c, "modulate:a", 1.0, MOTION_ENTER_S).set_delay(delay)
+	if not _still():
+		var to: Vector2 = c.position
+		c.position = to + Vector2(MOTION_SLIDE_PX, 0.0)
+		tw.parallel().tween_property(c, "position", to, MOTION_ENTER_S).set_delay(delay)
+	return tw
+
+
+## Fade a list of items in one after another (rows, cards), MOTION_STAGGER_S apart.
+static func stagger(items: Array, delay: float = 0.0) -> void:
+	for i: int in items.size():
+		var c: CanvasItem = items[i] as CanvasItem
+		if c == null:
+			continue
+		c.modulate.a = 0.0
+		c.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT) 			.tween_property(c, "modulate:a", 1.0, MOTION_ENTER_S).set_delay(delay + MOTION_STAGGER_S * i)
+
+
+## Press feedback: the button dips to PRESS_SCALE on touch and springs back on release.
+static func press_feedback(b: BaseButton) -> void:
+	if b.has_meta("ms_press"):
+		return
+	b.set_meta("ms_press", true)
+	b.button_down.connect(func() -> void: _press_to(b, PRESS_SCALE, MOTION_PRESS_S, Tween.TRANS_QUAD))
+	b.button_up.connect(func() -> void: _press_to(b, 1.0, MOTION_RELEASE_S, Tween.TRANS_BACK))
+
+
+static func _press_to(b: BaseButton, s: float, t: float, trans: Tween.TransitionType) -> void:
+	if _still() or not b.is_inside_tree():
+		return
+	b.pivot_offset = b.size * 0.5
+	b.create_tween().set_trans(trans).set_ease(Tween.EASE_OUT).tween_property(b, "scale", Vector2(s, s), t)
+
+
+## Counts a number up on `label` with expo ease-out; `fmt` turns the int into text (money, rep, time).
+static func count_up(label: Label, to: int, fmt: Callable, dur: float = MOTION_COUNT_S, from: int = 0) -> Tween:
+	var tw: Tween = label.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float) -> void: label.text = str(fmt.call(roundi(v))), float(from), float(to), dur)
+	return tw
+
