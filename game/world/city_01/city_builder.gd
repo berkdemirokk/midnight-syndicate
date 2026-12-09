@@ -107,6 +107,7 @@ const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole fa
 @export var lamp_pool_radius_m: float = 10.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
 const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
+@export var lamp_pool_cool_gain: float = 1.0  ## extra strength of the cool (LED) pool set: its blue tint is about a third as bright as the warm one in linear light (gap row 12, City 2.0)
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
 @export var facade_wash_strength: float = 0.5  ## Low night (0.45 of it at sunset): wash on the building front behind each lamp head; 0 = off
 @export var facade_wash_radius_m: float = 5.5
@@ -2022,7 +2023,7 @@ func _build_lamp_pools(raw: Array) -> void:
 		# cool set: a dim blue wet-asphalt tint; the old neutral 0.78/0.76/0.74 laid a flat grey sheet over the Low City and
 		# Maslak night lanes (fx/restore2-night 2026-12-04)
 		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else LAMP_POOL_COOL_TINT)
-		sm.set_shader_parameter("strength", lamp_pool_strength)
+		sm.set_shader_parameter("strength", lamp_pool_strength * (1.0 if set_i == 0 else lamp_pool_cool_gain))
 		sm.set_shader_parameter("radius_m", lamp_pool_radius_m)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "LampPools_warm" if set_i == 0 else "LampPools_cool"

@@ -417,7 +417,10 @@ func test_row12_city_night_lamp_pools_visible_on_low_and_medium_only() -> void:
 			check(pools.size() == 2, "%s: expected 2 pool draws (warm, cool), got %d" % [preset, pools.size()])
 			for n: Node in pools:
 				var sm: ShaderMaterial = (n as MultiMeshInstance3D).material_override as ShaderMaterial
-				check(sm != null and is_equal_approx(float(sm.get_shader_parameter("strength")), track.lamp_pool_strength), "%s: pool strength not applied" % preset)
+				var want: float = track.lamp_pool_strength * (track.lamp_pool_cool_gain if n.name.ends_with("cool") else 1.0)
+				check(sm != null and is_equal_approx(float(sm.get_shader_parameter("strength")), want), "%s %s: pool strength not applied" % [preset, n.name])
+				if n.name.ends_with("cool"):
+					check(want >= 0.5, "%s: cool LED pools at %.2f stay near black (tint is dim in linear light)" % [preset, want])
 		track.free()
 	Settings.set_preset(old_preset)
 	Settings.autosave = old_autosave
