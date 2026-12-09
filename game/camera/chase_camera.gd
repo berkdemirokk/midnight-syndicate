@@ -500,7 +500,7 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	add_trauma(minf(k, hit_trauma_max))
 	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
 	if k >= HAPTIC_HIT_MIN:
-		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
+		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))), 0.5, true)  # impact: skips the 250 ms gap (gap row 10)
 	# Differentiate wall vs rival impact by impulse strength (only impact_punch, not extra trauma)
 	if k > 0.5:  ## heavy wall hit
 		impact_punch = maxf(impact_punch, 4.0 * _motion_gain())
@@ -607,6 +607,7 @@ func _sample_vehicle_motion(delta: float) -> void:
 	var scraping: bool = target.wall_contact_s() > 0.0 and target.speed_kmh > 30.0
 	if scraping and not _scraping:
 		add_trauma(scrape_tap)
+		Settings.buzz(15, 0.3)  # gap row 10: a tap under the thumb when the wall contact starts (15 ms, amp 0.3)
 	if scraping:
 		bump_n = maxf(bump_n, scrape_rumble)
 	_scraping = scraping

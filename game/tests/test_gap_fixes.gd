@@ -148,3 +148,65 @@ func test_row3_garage_drops_offscreen_thumbnails_and_reloads_them() -> void:
 			still_empty += 1
 	check(still_empty == 0, "%d thumbnails did not reload after scrolling" % still_empty)
 	await cleanup([g])
+
+
+# --- Row 10: haptics on drift start and wall scrape; impacts skip the 250 ms gap -------------------------------------
+
+func _buzz_reset() -> void:
+	Settings.set("_last_buzz_ms", -1000000)
+	Settings.set("_last_impact_buzz_ms", -1000000)
+
+
+func test_row10_impacts_skip_the_gap_and_never_swallow_the_next_pulse() -> void:
+	var prev_haptics: bool = Settings.haptics
+	Settings.haptics = true
+	Settings.buzz_test_mode = true
+	_buzz_reset()
+	check(Settings.buzz(30), "first pulse did not fire")
+	check(not Settings.buzz(30), "a second ordinary pulse inside 250 ms was not dropped")
+	check(Settings.buzz(40, 0.5, true), "an impact inside the 250 ms gap was dropped")
+	_buzz_reset()
+	check(Settings.buzz(40, 0.5, true), "impact did not fire")
+	check(Settings.buzz(30), "the nitro pulse right after a hit was swallowed by the hit")
+	check(not Settings.buzz(40, 0.5, true), "two impacts inside IMPACT_GAP_MS both fired (grinding contact would buzz nonstop)")
+	Settings.haptics = false
+	_buzz_reset()
+	check(not Settings.buzz(30) and not Settings.buzz(40, 0.5, true), "a pulse fired with haptics off")
+	Settings.buzz_test_mode = false
+	_buzz_reset()
+	if not OS.has_feature("mobile"):
+		Settings.haptics = true
+		check(not Settings.buzz(30), "desktop build pulsed outside test mode")
+	Settings.haptics = prev_haptics
+	_buzz_reset()
+
+
+func test_row10_drift_start_and_wall_scrape_buzz_in_a_race() -> void:
+	var prev_haptics: bool = Settings.haptics
+	Settings.haptics = true
+	Settings.buzz_test_mode = true
+	var scene: RaceScene = _make_scene(_cfg())
+	for i: int in 60 * 12:
+		await frames(1)
+		if scene.race.state == RaceManager.State.RACING and scene.player.speed_kmh > 40.0:
+			break
+	check(scene.player.speed_kmh > 40.0, "player never got above 40 km/h")
+	_buzz_reset()
+	var n0: int = Settings.buzz_fired
+	scene.player.drift_started.emit()
+	check(Settings.buzz_fired == n0 + 1, "drift start did not buzz")
+	_buzz_reset()
+	var n1: int = Settings.buzz_fired
+	for i: int in 4:
+		scene.player._guard_contact_s = 0.5  # a wall guard contact, as the car records it
+		await tree.process_frame
+	check(Settings.buzz_fired >= n1 + 1, "wall scrape start did not buzz")
+	Settings.haptics = false
+	_buzz_reset()
+	var n2: int = Settings.buzz_fired
+	scene.player.drift_started.emit()
+	check(Settings.buzz_fired == n2, "drift buzzed with haptics off")
+	Settings.haptics = prev_haptics
+	Settings.buzz_test_mode = false
+	_buzz_reset()
+	await cleanup([scene])
