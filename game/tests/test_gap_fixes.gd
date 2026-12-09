@@ -248,3 +248,11 @@ func test_row16_hard_scales_rival_skill_and_stays_capped() -> void:
 	check(d.skill <= RaceScene.SKILL_CAP + 0.0001, "hard pushed the skill past SKILL_CAP (%.3f)" % d.skill)
 	d.free()
 	Settings.set_difficulty(saved_diff)
+
+
+# --- Row 17: night tail lamps rest at about 2.8, not 4.0 --------------------------------------------------------------
+
+func test_row17_tail_lamp_rest_level() -> void:
+	check_range(CarMaterials.REAR_REST, 2.6, 3.0, "rear lamp rest multiplier")
+	check(CarMaterials.REAR_REST > 1.3, "rest level under the 1.3 glow threshold: running lights would not glow at all")
+	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 2.0, "braking no longer stands out from the running light")
