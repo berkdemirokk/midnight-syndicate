@@ -34,6 +34,12 @@ func _ready() -> void:
 	get_tree().scene_changed.connect(_on_tree_scene_changed)
 
 
+## Gap audit row 3: iOS memory warning (propagated to every node) frees what rebuilds on demand.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_MEMORY_WARNING:
+		MemoryRelief.on_memory_warning(get_tree())
+
+
 ## Changes to scene_path. params are handed to the new scene through take_params().
 ## Returns once the new scene is the current scene (change_scene_to_file itself is deferred).
 func goto(scene_path: String, params: Dictionary = {}) -> void:

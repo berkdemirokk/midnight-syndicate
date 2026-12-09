@@ -86,3 +86,65 @@ func test_row2_unused_preloaded_track_is_released() -> void:
 	check(RaceScene.preloaded_track == null, "leaving the race kept a preloaded track")
 	RaceScene.preloaded_track = null
 
+
+# --- Row 3: the OS memory warning frees what rebuilds on demand ------------------------------------------------------
+
+func test_row3_memory_warning_frees_preload_and_caches_outside_a_race() -> void:
+	var before: int = MemoryRelief.warnings_handled
+	RaceScene.preloaded_track = PackedScene.new()
+	CarWheelBatch._cache["gap_test"] = ArrayMesh.new()
+	CarDrawMerge._cache["gap_test"] = {"mesh": ArrayMesh.new(), "pin": []}
+	TrafficModels._cache["gap_test"] = {}
+	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)  # what iOS delivers (SceneTree propagates it)
+	check(MemoryRelief.warnings_handled == before + 1, "Router did not hand the warning to MemoryRelief (handled %d, was %d)" % [MemoryRelief.warnings_handled, before])
+	check(RaceScene.preloaded_track == null, "memory warning kept the preloaded track")
+	check(not CarWheelBatch._cache.has("gap_test") and not CarDrawMerge._cache.has("gap_test") and not TrafficModels._cache.has("gap_test"), "memory warning kept the car/traffic mesh caches outside a race")
+	check(not bool(MemoryRelief.last_report.get("in_race", true)), "no race is running, report says in_race")
+
+
+func test_row3_memory_warning_in_a_race_keeps_shared_meshes() -> void:
+	var scene: RaceScene = _make_scene(_cfg())
+	await frames(SETTLE_FRAMES)
+	CarWheelBatch._cache["gap_test"] = ArrayMesh.new()
+	RaceScene.preloaded_track = PackedScene.new()
+	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
+	check(bool(MemoryRelief.last_report.get("in_race", false)), "race running, report says not in a race")
+	check(RaceScene.preloaded_track == null, "memory warning in a race kept the preloaded track")
+	check(CarWheelBatch._cache.has("gap_test"), "memory warning in a race cleared meshes the live cars share")
+	CarWheelBatch._cache.erase("gap_test")
+	check(scene.race != null and scene.player != null, "memory warning broke the running race")
+	await cleanup([scene])
+
+
+func test_row3_garage_drops_offscreen_thumbnails_and_reloads_them() -> void:
+	var g: Node = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate()
+	add(g)
+	await frames(4)
+	var hud: GarageHud = g.get_hud() as GarageHud
+	check(hud != null, "garage has no HUD")
+	if hud == null:
+		await cleanup([g])
+		return
+	var total: int = 0
+	for id: String in hud._strip_ids:
+		if ((hud._cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") != null:
+			total += 1
+	g.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
+	var empty: int = 0
+	for id: String in hud._strip_ids:
+		var tr: TextureRect = ((hud._cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") as TextureRect
+		if tr != null and tr.texture == null:
+			empty += 1
+	metric("row3_thumbs_total", total)
+	metric("row3_thumbs_dropped", empty)
+	check(total == 0 or empty < total, "the warning dropped the thumbnails on screen too (%d of %d)" % [empty, total])
+	if total > 4:
+		check(empty > 0, "no off-screen thumbnail was dropped (%d cards with thumbnails)" % total)
+	hud._reload_thumbs()
+	var still_empty: int = 0
+	for id: String in hud._strip_ids:
+		var tr: TextureRect = ((hud._cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") as TextureRect
+		if tr != null and tr.texture == null:
+			still_empty += 1
+	check(still_empty == 0, "%d thumbnails did not reload after scrolling" % still_empty)
+	await cleanup([g])
