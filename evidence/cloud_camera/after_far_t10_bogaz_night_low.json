@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "bogaz_night_low_t10",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 22.1.2, 256 bits)",
+    "draw_calls": 165,
+    "draw_calls_min": 116,
+    "driver": "vulkan",
+    "fps": 0.858,
+    "frame_ms_avg": 1165.388,
+    "frame_ms_p95": 2176.487,
+    "frame_ms_p99": 6145.087,
+    "frames": 60,
+    "objects": 364,
+    "os": "Linux",
+    "primitives": 166245,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.67,
+    "video_mem_mb": 314.758,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/runner/work/midnight-syndicate/midnight-syndicate/evidence/screens/tod_tracks/bogaz_night_low_t10.png",
+  "preset": "low",
+  "render": {
+    "adapter": "llvmpipe (LLVM 22.1.2, 256 bits)",
+    "adapter_type": "cpu",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": false,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.67,
+    "screen_space_aa": "fxaa",
+    "showroom": false,
+    "software_renderer": true,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "scenario": "tod_tracks"
+}
