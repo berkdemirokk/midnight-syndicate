@@ -33,7 +33,16 @@ const PRESETS: Dictionary = {
 	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 58.0},
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 	"D": {"rest": 4.75, "top": 5.0, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
+	## N is the near chase (owner feedback 2026-12-09, "we only watch the car's rear"): lower and closer, the look point further
+	## ahead and higher so the car sits in the lower third and the road fills the frame; more pull-back and lens with speed.
+	"N": {"rest": 3.9, "top": 4.8, "height": 0.86, "look_h": 1.8, "ahead": 12.0, "fov_rest": 64.0, "fov_top": 86.0},
 }
+## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
+## (a PRESETS key each), bumper/hood are HOOD-mode mounts. The choice is kept in ViewStore.
+const ViewStore = preload("res://camera/camera_view_store.gd")
+const VIEWS: PackedStringArray = ["near", "far", "bumper", "hood"]
+const DEFAULT_VIEW: String = "near"
+const VIEW_PRESET: Dictionary = {"near": "N", "far": "D"}
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
 const BRAKE_ATTACK_S: float = 0.14
@@ -43,6 +52,8 @@ const LANDING_DIP_S: float = 0.3
 
 @export var target: ArcadeCar: set = set_target
 @export var mode: Mode = Mode.CHASE
+var view: String = DEFAULT_VIEW  ## current player view (one of VIEWS)
+var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch file
 @export_group("Chase")
 @export var distance_rest_m: float = 4.5
 @export var distance_top_m: float = 5.9
@@ -55,13 +66,13 @@ const LANDING_DIP_S: float = 0.3
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
 @export var offset_smooth_s: float = 0.2  ## critically damped smoothing time of the offsets
-@export var dir_smooth_s: float = 0.25  ## critically damped smoothing time of the travel direction: the car turns in the frame before the camera follows
-@export var drift_swing_m: float = 1.2
+@export var dir_smooth_s: float = 0.32  ## (0.25 before 2026-12-09: the longer lag shows the car's flank in turns and drifts) critically damped smoothing time of the travel direction: the car turns in the frame before the camera follows
+@export var drift_swing_m: float = 1.6
 @export var drift_swing_norm_deg: float = 30.0
 @export var fallback_top_speed_kmh: float = 286.0  ## used when the car has no spec
 @export var min_distance_m: float = 2.4
 @export_group("Look, roll and speed feel")
-@export var look_inside_m: float = 3.0  ## look point shift toward the inside of a corner, at full yaw
+@export var look_inside_m: float = 3.6  ## look point shift toward the inside of a corner, at full yaw
 @export var look_smooth_s: float = 0.35  ## time constant of the look shift
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
 @export var look_ahead_speed_gain: float = 0.65  ## the look point reaches this much further ahead at top speed (the horizon opens, the road rushes)
@@ -75,7 +86,7 @@ const LANDING_DIP_S: float = 0.3
 @export var speed_shake_hz: float = 35.0
 @export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
 @export var brake_lag_share: float = 0.3  ## share of accel_lag_m the camera comes closer under braking: the full lunge put the car at ~30 % of the frame
-@export var corner_swing_m: float = 0.7  ## camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
+@export var corner_swing_m: float = 1.05  ## (0.7 before 2026-12-09) camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
 @export var speed_sway_m: float = 0.022  ## low-frequency sway at full shake speed
 @export var speed_sway_hz: float = 6.0
 @export var bump_rumble_m: float = 0.03  ## vertical rumble on kerbs and rough ground at full bump
@@ -84,20 +95,20 @@ const LANDING_DIP_S: float = 0.3
 @export var vertical_lag_max_m: float = 0.25  ## clamp of that lag (a long slope does not drop the camera behind)
 @export var scrape_tap: float = 0.25  ## trauma at the first tick of a wall scrape (short; the rumble carries the rest)
 @export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
-@export var nitro_kick_back_m: float = 0.85  ## camera pushed back on nitro ignition, eased to 0
+@export var nitro_kick_back_m: float = 1.2  ## (0.85 before 2026-12-09, a stronger kick) camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
-@export var nitro_hold_back_m: float = 0.6  ## camera held back this far while nitro burns (under the 0.85 m ignition push)
+@export var nitro_hold_back_m: float = 0.8  ## camera held back this far while nitro burns (under the ignition push)
 @export var steady_kick_mul: float = 0.35  ## Steady camera style: nitro FOV kick, ignition punch and launch spike at this share; no held nitro push-back
 @export var steady_speed_fov_mul: float = 0.6  ## Steady camera style: share of the rest-to-top speed FOV gain
 @export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 6.0  ## +6 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
+@export var nitro_fov_kick: float = 9.0  ## (6 before 2026-12-09) +6 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
 @export var nitro_kick_rate: float = 12.0  ## faster attack (was 9.0)
 @export var fov_rate: float = 3.0  ## 1/s
 @export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
-@export var nitro_punch_deg: float = 2.0  ## small ignition punch: the +6 kick eases in rather than spiking (was 5)
+@export var nitro_punch_deg: float = 4.0  ## (2 before 2026-12-09) small ignition punch: the +6 kick eases in rather than spiking (was 5)
 @export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Launch")
 @export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
@@ -107,7 +118,7 @@ const LANDING_DIP_S: float = 0.3
 @export var max_shake_m: float = 0.35
 @export var shake_hz: float = 16.0
 @export var trauma_decay: float = 1.8  ## per second (1.2 shook a full hit for 0.7 s; the owner wants it short)
-@export var nitro_trauma: float = 0.12
+@export var nitro_trauma: float = 0.18
 @export var hit_impulse_full: float = 20000.0  ## impulse that adds full hit trauma
 @export var hit_trauma_max: float = 0.8
 @export_group("Wall")
@@ -117,8 +128,12 @@ const LANDING_DIP_S: float = 0.3
 @export var side_probe_m: float = 2.0  ## lateral reach of the side-wall probes
 @export var ceiling_probe_m: float = 2.0  ## how far above the camera the ceiling probe looks
 @export_group("Hood and orbit")
-@export var hood_offset: Vector3 = Vector3(0.0, 0.5, -0.6)
+@export var hood_offset: Vector3 = Vector3(0.0, 0.5, -0.6)  ## the mount HOOD mode uses now (set by apply_view)
 @export var hood_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
+@export var bonnet_offset: Vector3 = Vector3(0.0, 0.5, -0.6)  ## "hood" view: on the bonnet, just ahead of the windscreen
+@export var bonnet_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
+@export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -2.35)  ## "bumper" view: low at the nose (tail_local mirrored), the road rushes
+@export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 0.95
 @export var orbit_rate_rad_s: float = 0.09
@@ -126,6 +141,7 @@ const LANDING_DIP_S: float = 0.3
 @export var orbit_fov_deg: float = 38.0  ## long lens for the grid and finish orbit
 @export_group("Grid intro")
 @export var intro_fov_deg: float = 52.0  ## wide lens at the start of the intro, eased to the live lens
+@export var intro_arc_m: float = 4.0  ## the intro swings this far out to the car's side mid-way (a flyby, not a straight dolly)
 
 var trauma: float = 0.0  ## 0..1, shake strength is trauma squared
 var nitro_kick: float = 0.0  ## 0..1, eased nitro state that drives the FOV kick
@@ -170,7 +186,7 @@ var _intro_from_look: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	apply_preset(_preset_id())
+	apply_view(_start_view())
 	_settings = get_node_or_null("/root/Settings")
 	_fov_now = fov_rest
 	fov = fov_rest
@@ -197,6 +213,49 @@ func _preset_id() -> String:
 		if a.begins_with("--camera="):
 			return a.trim_prefix("--camera=").to_upper()
 	return CAMERA_PRESET
+
+
+## Chase rig of a chase view; an explicit --camera=<preset> (captures) overrides both chase views.
+func _view_preset(v: String) -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--camera="):
+			return a.trim_prefix("--camera=").to_upper()
+	return str(VIEW_PRESET.get(v, CAMERA_PRESET))
+
+
+## --camview=<view> (captures) wins, then the saved view, then DEFAULT_VIEW.
+func _start_view() -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--camview="):
+			return a.trim_prefix("--camview=").to_lower()
+	return ViewStore.load_view(DEFAULT_VIEW, view_store_path)
+
+
+## Sets the rig for a view without changing mode (the grid and finish ORBIT keep running); unknown views fall back to DEFAULT_VIEW.
+func apply_view(v: String) -> void:
+	view = v if VIEWS.has(v) else DEFAULT_VIEW
+	match view:
+		"bumper":
+			hood_offset = bumper_offset
+			hood_look_local = bumper_look_local
+		"hood":
+			hood_offset = bonnet_offset
+			hood_look_local = bonnet_look_local
+		_:
+			apply_preset(_view_preset(view))
+
+
+## CHASE or HOOD, whichever the current view drives.
+func view_mode() -> Mode:
+	return Mode.HOOD if view == "bumper" or view == "hood" else Mode.CHASE
+
+
+## Next view in VIEWS, saved for the next race. Returns the new view.
+func cycle_view() -> String:
+	apply_view(VIEWS[(VIEWS.find(view) + 1) % VIEWS.size()])
+	ViewStore.save_view(view, view_store_path)
+	set_mode(view_mode())
+	return view
 
 
 ## Moves the hit and nitro connections to the new car, so a target set at any time gets trauma.
@@ -341,9 +400,11 @@ func set_mode(new_mode: Mode) -> void:
 	snap()
 
 
-## In-race toggle between CHASE and HOOD. ORBIT is entered only through set_mode().
+## In-race camera button: the next view (near chase, far chase, bumper, hood). ORBIT is entered only through set_mode().
 func toggle_mode() -> void:
-	set_mode(Mode.HOOD if mode == Mode.CHASE else Mode.CHASE)
+	if _intro_t >= 0.0:
+		return  ## the grid flyby owns the camera until GO
+	cycle_view()
 
 
 ## Results-screen camera: a slow orbit around the car (ORBIT). Call when the race finishes.
@@ -357,7 +418,7 @@ func start_grid_intro(from_pos: Vector3, from_look: Vector3, duration_s: float) 
 	_intro_from_pos = from_pos
 	_intro_from_look = from_look
 	_intro_s = maxf(duration_s, MIN_DIV)
-	mode = Mode.CHASE
+	mode = view_mode()
 	snap()  ## resets the smoothed direction and offset, so the chase state the intro hands over to is current
 	_intro_t = 0.0
 
@@ -375,7 +436,12 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	_intro_t = minf(_intro_t + delta, _intro_s)
 	_step_chase(xf, delta)
 	var w: float = smoothstep(0.0, 1.0, _intro_t / _intro_s)
-	global_position = _intro_from_pos.lerp(_chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta), w)
+	var live: Vector3 = xf * hood_offset if mode == Mode.HOOD else _chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta)
+	# Flyby: the path bows out to the car's right and back, zero at both ends, so the hand-over to the live pose does not pop.
+	var side: Vector3 = xf.basis.x
+	side.y = 0.0
+	var arc: Vector3 = side.normalized() * (sin(PI * w) * intro_arc_m * _motion_gain()) if side.length_squared() > MIN_DIR_LEN_SQ else Vector3.ZERO
+	global_position = _intro_from_pos.lerp(live, w) + arc
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()
 	fov = _screen_fov(lerpf(intro_fov_deg, _fov_now, w))

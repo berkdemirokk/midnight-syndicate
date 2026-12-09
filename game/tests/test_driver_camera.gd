@@ -185,14 +185,15 @@ func test_chase_camera_behind_car_after_five_seconds() -> void:
 	var fwd: Vector3 = -car_xf.basis.z
 	var dist: float = cam_p.distance_to(car_p)
 	var behind: float = (cam_p - car_p).dot(fwd)
-	check_range(dist, 4.0, 8.0, "camera distance to car after 5 s (m)")
+	check_range(dist, 3.5, 8.0, "camera distance to car after 5 s (m, near chase 2026-12-09)")
 	check(behind < -3.0, "camera sits behind the car along its heading")
 	check(cam_p.y > car_p.y, "camera above the car")
 	var to_car: Vector3 = (car_p - cam_p).normalized()
 	var view: Vector3 = -_cam.global_transform.basis.z
 	var angle_deg: float = rad_to_deg(acos(clampf(to_car.dot(view), -1.0, 1.0)))
-	# 2026-11-28 night diet: look_ahead 9 m puts the car about 11 deg off centre; 12 deg still keeps it on screen
-	check_range(angle_deg, 0.0, 12.0, "car angle from view centre (deg)")
+	# Near chase (2026-12-09): the look point 12 m ahead puts the car in the lower third, about 10-18 deg below centre.
+	check_range(angle_deg, 0.0, 20.0, "car angle from view centre (deg)")
+	check(to_car.dot(_cam.global_transform.basis.y) < 0.0, "car sits below the view centre (road ahead fills the frame)")
 	metric("speed_kmh_after_5s", _car.speed_kmh)
 	metric("camera_distance_m", dist)
 	metric("camera_height_above_car_m", cam_p.y - car_p.y)
@@ -497,14 +498,15 @@ func test_look_point_moves_toward_corner_inside() -> void:
 	await _settle()
 	await _hold_yaw(1.0, 60)  # positive yaw turns left, so the inside is left
 	var xf: Transform3D = _car.get_global_transform_interpolated()
-	var lateral_left: float = (_cam._look_point(xf) - xf.origin).dot(xf.basis.x)
+	# Measured in the camera's own travel frame: the lag spring trails the car's heading on purpose (shows its flank).
+	var lateral_left: float = (_cam._look_point(xf) - xf.origin).dot(_cam._dir.cross(Vector3.UP))
 	metric("look_side_left_turn", _cam.look_side)
 	metric("look_lateral_left_turn_m", lateral_left)
 	check(_cam.look_side < -0.5, "left turn: look shift goes left (look_side %.2f)" % _cam.look_side)
 	check(lateral_left < -0.3, "left turn: look point is left of the car (%.2f m)" % lateral_left)
 	await _hold_yaw(-1.0, 120)
 	xf = _car.get_global_transform_interpolated()
-	var lateral_right: float = (_cam._look_point(xf) - xf.origin).dot(xf.basis.x)
+	var lateral_right: float = (_cam._look_point(xf) - xf.origin).dot(_cam._dir.cross(Vector3.UP))
 	check(lateral_right > 0.3, "right turn: look point is right of the car (%.2f m)" % lateral_right)
 	await _hold_yaw(0.0, 240)
 	check(absf(_cam.look_side) < 0.05, "straight road: look shift returns to centre")
@@ -568,10 +570,10 @@ func test_nitro_ignition_kicks_camera_back_and_eases_out() -> void:
 	_car.nitro_started.emit()
 	await frames(1)
 	metric("kick_back_at_ignition_m", _cam.kick_back_m)
-	check_range(_cam.kick_back_m, 0.84, 0.86, "nitro ignition pushes the camera back 0.85 m")
+	check_range(_cam.kick_back_m, 1.19, 1.21, "nitro ignition pushes the camera back 1.2 m")
 	await frames(24)  # 0.4 s is about 0.36 of nitro_kick_back_s
 	metric("kick_back_at_half_m", _cam.kick_back_m)
-	check_range(_cam.kick_back_m, 0.56, 0.63, "push-back eases on a smoothstep (0.3 eased at 0.36 of its time)")
+	check_range(_cam.kick_back_m, 0.78, 0.86, "push-back eases on a smoothstep (0.32 eased at 0.38 of its time)")
 	await frames(60)
 	check(absf(_cam.kick_back_m) < 0.001, "push-back fully eased after nitro_kick_back_s")
 	await _finish()
@@ -663,4 +665,83 @@ func test_finish_orbit_circles_car_at_orbit_radius() -> void:
 	var car_p: Vector3 = _car.get_global_transform_interpolated().origin
 	var flat: Vector2 = Vector2(_cam.global_position.x - car_p.x, _cam.global_position.z - car_p.z)
 	check_range(flat.length(), _cam.orbit_radius_m - ORBIT_TOL_M, _cam.orbit_radius_m + ORBIT_TOL_M, "finish orbit radius (m)")
+	await _finish()
+
+
+const VIEW_TEST_STORE: String = "user://test_camera_view.cfg"
+
+
+func test_camera_view_cycles_and_is_saved() -> void:
+	_rig(true)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(VIEW_TEST_STORE))
+	_cam.view_store_path = VIEW_TEST_STORE
+	_cam.apply_view("near")
+	_cam.set_mode(ChaseCamera.Mode.CHASE)
+	await _settle()
+	var near_d: float = _cam.distance_rest_m
+	var near_h: float = _cam.height_m
+	var seen: PackedStringArray = []
+	for _i: int in ChaseCamera.VIEWS.size():
+		_cam.toggle_mode()  # what C, pad Y and the touch camera button do
+		seen.append(_cam.view)
+		await frames(2)
+		check(_cam.global_position.is_finite(), "camera pose finite in view %s" % _cam.view)
+		check(ChaseCamera.ViewStore.load_view("", VIEW_TEST_STORE) == _cam.view, "view %s saved" % _cam.view)
+		if _cam.view == "far":
+			check(_cam.distance_rest_m > near_d + 0.5 and _cam.height_m > near_h, "far chase sits further back and higher than near")
+			check(_cam.mode == ChaseCamera.Mode.CHASE, "far is a chase view")
+		elif _cam.view == "bumper" or _cam.view == "hood":
+			check(_cam.mode == ChaseCamera.Mode.HOOD, "%s is a car-mounted view" % _cam.view)
+			_sync_camera()
+			var xf: Transform3D = _car.get_global_transform_interpolated()
+			check(_cam.global_position.distance_to(xf * _cam.hood_offset) < 0.01, "%s camera on its mount" % _cam.view)
+	check(",".join(seen) == "far,bumper,hood,near", "views cycle far, bumper, hood, back to near")
+	_cam.apply_view("bumper")
+	var bumper_z: float = _cam.hood_offset.z
+	_cam.apply_view("hood")
+	check(bumper_z < _cam.hood_offset.z - 1.0, "bumper mount sits at the nose, well ahead of the bonnet mount")
+	_cam.apply_view("nonsense")
+	check(_cam.view == ChaseCamera.DEFAULT_VIEW, "unknown saved view falls back to the default")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(VIEW_TEST_STORE))
+	await _finish()
+
+
+func test_near_chase_puts_car_in_lower_third() -> void:
+	_rig(true)
+	_cam.apply_view("near")
+	_cam.set_mode(ChaseCamera.Mode.CHASE)
+	await _settle()
+	Input.action_press("accelerate")
+	await frames(STRAIGHT_FRAMES)
+	_sync_camera()
+	var car_xf: Transform3D = _car.get_global_transform_interpolated()
+	var vp: Vector2 = _cam.get_viewport().get_visible_rect().size
+	var car_y: float = _cam.unproject_position(car_xf.origin).y / vp.y
+	var tail_y: float = _cam.unproject_position(car_xf * _cam.tail_local).y / vp.y
+	metric("near_car_centre_screen_y", car_y)
+	metric("near_tail_screen_y", tail_y)
+	check(car_y > 0.63, "car centre in the lower third of the frame (%.2f of the height)" % car_y)
+	check(tail_y < 1.0, "rear bumper stays inside the frame (%.2f)" % tail_y)
+	await _finish()
+
+
+func test_grid_intro_flies_by_and_lands_on_the_chase_pose() -> void:
+	_rig(true)
+	_cam.apply_view("near")
+	await _settle()
+	_driver.enabled = false
+	var xf: Transform3D = _car.get_global_transform_interpolated()
+	var fwd: Vector3 = -xf.basis.z
+	_cam.start_grid_intro(xf.origin - fwd * 30.0 + Vector3.UP * 12.0, xf.origin + Vector3.UP, 2.0)
+	await frames(60)  # half way
+	var mid: Vector3 = _cam.global_position - xf.origin
+	metric("intro_mid_lateral_m", mid.dot(xf.basis.x))
+	check(mid.dot(xf.basis.x) > 2.0, "intro swings out to the car's side mid-way (%.2f m)" % mid.dot(xf.basis.x))
+	check(_cam.intro_active(), "intro still running mid-way")
+	await frames(70)
+	check(not _cam.intro_active(), "intro ends after its duration")
+	_sync_camera()
+	var gap: float = _cam.global_position.distance_to(_cam.compute_ideal_position())
+	metric("intro_end_gap_m", gap)
+	check(gap < 0.3, "intro hands over on the chase pose (gap %.3f m)" % gap)
 	await _finish()
