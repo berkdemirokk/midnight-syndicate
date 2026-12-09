@@ -268,7 +268,8 @@ func _ready() -> void:
 		"prop_multimeshes": 0, "prop_colliders": 0, "missing_props": 0, "occluders": 0, "lights": 0,
 		"lights_dropped": 0, "probes": 0, "road_surfaces": 0, "road_colliders": 0, "corridor_pushes": []}
 	_build_racing_line(racing["racing_line"])
-	_build_line()  # Track: samples the line and the speed profile
+	_load_corridor()  # before _build_line: the apex line is clamped to the real kerbs (get_kerb_span), not to +-width/2 around the layout line
+	_build_line()  # Track: samples the line, the speed profile and the apex racing line
 	if finish_offset_m == 0.0:  # laps start and end at the painted start line of the layout, not at the line's own origin
 		finish_offset_m = get_progress(_vec((racing["start_line"] as Dictionary)["pos"]))
 	_build_start_grid(racing["grid_slots"])
@@ -277,7 +278,6 @@ func _ready() -> void:
 	var n_chunks: int = maxi(1, ceili(lap / chunk_m))
 	var inst: Array = d["instances"]
 	_build_road()
-	_load_corridor()
 	_build_buildings(inst, lap)
 	_build_props(inst, lap, n_chunks)
 	_dress_districts(inst, lap, n_chunks)
@@ -732,20 +732,12 @@ func _load_corridor() -> void:
 
 
 ## Kerb lines from the centreline file, relative to the racing line at offset: the racing line is not the road centre.
+## Symmetric about the road centre (the wider kerb on both sides); get_kerb_span has each side on its own.
 func get_road_span(offset: float) -> Vector2:
 	if _c_pos.is_empty():
 		return super.get_road_span(offset)
-	var p: Vector3 = get_point_at(offset)
-	var q: Vector2 = Vector2(p.x, p.z)
-	var best: int = 0
-	var best_d2: float = INF
-	for i: int in _c_pos.size():  # shortcut: full scan (about 1100 samples), fine for a rare roadblock query
-		var d2: float = q.distance_squared_to(_c_pos[i])
-		if d2 < best_d2:
-			best_d2 = d2
-			best = i
-	var t: Vector3 = get_tangent_at(offset)
-	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
+	var best: int = _nearest_c(offset, -1)
+	var centre_lat: float = _centre_lat(offset, best)
 	var half: float = _c_half[best] - CORRIDOR_MARGIN_M
 	return Vector2(centre_lat - half, centre_lat + half)
 
@@ -754,18 +746,58 @@ func get_road_span(offset: float) -> Vector2:
 func get_kerb_span(offset: float) -> Vector2:
 	if _c_pos.is_empty():
 		return super.get_kerb_span(offset)
+	var best: int = _nearest_c(offset, -1)
+	var centre_lat: float = _centre_lat(offset, best)
+	return Vector2(centre_lat + _c_kerb_l[best], centre_lat + _c_kerb_r[best])
+
+
+## get_kerb_span at every line sample for the apex clamp (Track._build_apex_line), walking the nearest centreline
+## sample along with the line (CORRIDOR_SEARCH window around the previous one) instead of a full scan per sample.
+func _line_kerb_spans() -> PackedVector2Array:
+	if _c_pos.is_empty():
+		return super._line_kerb_spans()
+	var out: PackedVector2Array = PackedVector2Array()
+	out.resize(_count)
+	var hint: int = -1
+	for i: int in _count:
+		var s: float = float(i) * _ds
+		hint = _nearest_c(s, hint)
+		var centre_lat: float = _centre_lat(s, hint)
+		out[i] = Vector2(centre_lat + _c_kerb_l[hint], centre_lat + _c_kerb_r[hint])
+	return out
+
+
+## Index of the centreline sample nearest the racing line at offset. hint >= 0 searches CORRIDOR_SEARCH samples either
+## side of it first and falls back to the full scan (about 1100 samples) when nothing there is within CORRIDOR_NEAR_M.
+func _nearest_c(offset: float, hint: int) -> int:
 	var p: Vector3 = get_point_at(offset)
 	var q: Vector2 = Vector2(p.x, p.z)
+	var n: int = _c_pos.size()
 	var best: int = 0
 	var best_d2: float = INF
-	for i: int in _c_pos.size():
+	if hint >= 0:
+		for k: int in range(-CORRIDOR_SEARCH, CORRIDOR_SEARCH + 1):
+			var i: int = posmod(hint + k, n)
+			var d2: float = q.distance_squared_to(_c_pos[i])
+			if d2 < best_d2:
+				best_d2 = d2
+				best = i
+		if best_d2 <= CORRIDOR_NEAR_M * CORRIDOR_NEAR_M:
+			return best
+		best_d2 = INF
+	for i: int in n:
 		var d2: float = q.distance_squared_to(_c_pos[i])
 		if d2 < best_d2:
 			best_d2 = d2
 			best = i
+	return best
+
+
+## Signed metres from the racing line at offset to centreline sample c, positive = right of the race direction.
+func _centre_lat(offset: float, c: int) -> float:
+	var p: Vector3 = get_point_at(offset)
 	var t: Vector3 = get_tangent_at(offset)
-	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
-	return Vector2(centre_lat + _c_kerb_l[best], centre_lat + _c_kerb_r[best])
+	return (_c_pos[c] - Vector2(p.x, p.z)).dot(Vector2(-t.z, t.x))
 
 
 ## Signed margin of point q (x, z) inside the corridor: positive = inside kerb line + margin.
