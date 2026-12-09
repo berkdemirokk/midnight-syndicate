@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dywdmsovs7aoo"
-path.s3tc="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.s3tc.ctex"
-path.etc2="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.etc2.ctex"
+path.bptc="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.bptc.ctex"
+path.astc="res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -13,12 +13,12 @@ metadata={
 [deps]
 
 source_file="res://assets/world/istanbul_nisantasi/banners/ns_banner.png"
-dest_files=["res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.s3tc.ctex", "res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.etc2.ctex"]
+dest_files=["res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.bptc.ctex", "res://.godot/imported/ns_banner.png-8b73f7f2ac36727e54a03e9e2e967316.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

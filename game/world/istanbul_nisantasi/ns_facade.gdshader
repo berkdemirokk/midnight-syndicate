@@ -9,10 +9,10 @@ shader_type spatial;
 // Istanbul palette and a dirt amount, so neighbours differ with no extra material or draw. Merged two-part blocks carry
 // the part index in UV2.x (ns_kit._composed). High: +3 samples (two detail reads, one streak read); Low: +1.
 
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;  // anisotropic: boutique cards and window rows are seen edge-on from the chase camera (iPhone ios-perf-2: blurred signs)
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
-uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 albedo_mul = vec3(1.0);
 uniform bool use_vertex_colour = false;
 uniform bool use_normal = false;
