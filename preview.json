@@ -1,0 +1,6 @@
+{"resolution": "1280x720", "jobs": [
+ {"name": "city_before", "scenario": "tod_tracks", "args": "--only=city:day --preset=medium"},
+ {"name": "maslak_before", "scenario": "tod_tracks", "args": "--only=maslak:day --preset=medium"},
+ {"name": "dolapdere_before", "scenario": "tod_tracks", "args": "--only=dolapdere:day --preset=medium"},
+ {"name": "yildirim_before", "scenario": "tod_tracks", "args": "--only=yildirim:day --preset=medium"}
+]}
