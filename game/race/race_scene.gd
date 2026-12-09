@@ -458,6 +458,7 @@ func _build_race() -> void:
 	_apply_opponent_skills()
 	_setup_player_driver()
 	_make_camera()
+	_make_near_miss()
 	_apply_reflection()
 	race.race_started.connect(_on_race_started)
 	race.countdown_tick.connect(_on_countdown_tick)
@@ -775,6 +776,18 @@ func _setup_player_driver() -> void:
 		hud.add_child(_touch)
 		(_touch as TouchControls).bind(pd)
 		(_touch as TouchControls).pause_pressed.connect(_on_touch_pause)
+
+
+## Gap audit row 15: close rival passes at speed give a camera punch and a buzz (race/near_miss.gd).
+func _make_near_miss() -> void:
+	var nm := NearMiss.new()
+	nm.name = "NearMiss"
+	_world.add_child(nm)
+	var rivals: Array[Node3D] = []
+	for c: ArcadeCar in cars:
+		if c != player:
+			rivals.append(c)
+	nm.setup(player, rivals, camera, race)
 
 
 ## Orbit over the grid, chase at GO. The chase camera follows the player only.

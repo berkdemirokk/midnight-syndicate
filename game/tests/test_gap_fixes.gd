@@ -288,3 +288,56 @@ func test_row13_phone_low_scale_confirmed_desktop_low_unchanged() -> void:
 	s.free()
 	GraphicsPreset.set_phone_profile_for_test(-1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_gap_row13_settings.cfg"))
+
+
+# --- Row 15: near-miss cue when a rival passes within about 3 m at speed ---------------------------------------------
+
+func test_row15_close_pass_at_speed_punches_and_buzzes_with_cooldown() -> void:
+	var prev_haptics: bool = Settings.haptics
+	Settings.haptics = true
+	Settings.buzz_test_mode = true
+	var scene: RaceScene = _make_scene(_cfg(1))
+	for i: int in 60 * 12:
+		await frames(1)
+		if scene.race.state == RaceManager.State.RACING and scene.player.speed_kmh > 85.0:
+			break
+	var nm: NearMiss = scene.find_child("NearMiss", true, false) as NearMiss
+	check(nm != null, "race scene has no NearMiss node")
+	if nm == null:
+		await cleanup([scene])
+		return
+	check(nm.rivals.size() == 1 and nm.camera == scene.camera, "NearMiss not wired to the rivals and the chase camera")
+	var fast: bool = scene.player.speed_kmh >= NearMiss.MIN_KMH
+	check(fast, "player never reached %.0f km/h (%.0f)" % [NearMiss.MIN_KMH, scene.player.speed_kmh])
+	var rival: Node3D = nm.rivals[0]
+	Settings.set("_last_buzz_ms", -1000000)
+	var buzz0: int = Settings.buzz_fired
+	scene.camera.trauma = 0.0
+	nm._since_s = NearMiss.COOLDOWN_S
+	check(not nm.check_pass(rival, 4.5), "a pass 4.5 m to the side fired")
+	if fast:
+		check(nm.check_pass(rival, 2.0), "a 2 m pass at speed did not fire")
+		check(scene.camera.trauma > 0.0, "no camera punch on the near miss")
+		check(Settings.buzz_fired == buzz0 + 1, "no buzz on the near miss")
+		check(not nm.check_pass(rival, 2.0), "a second pass inside the 2 s cooldown fired")
+		nm._since_s = NearMiss.COOLDOWN_S
+		# Real crossing detection: put the rival 2 m to the side, just behind, then just ahead.
+		var xf: Transform3D = scene.player.global_transform
+		var fired_before: int = nm.fired
+		nm._prev_long[rival.get_instance_id()] = -1.0
+		rival.global_position = xf.origin + xf.basis.x.normalized() * 2.0 + (-xf.basis.z.normalized()) * 1.0
+		nm._physics_process(1.0 / 60.0)
+		check(nm.fired == fired_before + 1, "a rival crossing 2 m to the side was not detected as a pass")
+	# Reduced motion off: no punch, still the buzz.
+	var prev_rm: String = Settings.reduced_motion
+	Settings.reduced_motion = "off"
+	scene.camera.trauma = 0.0
+	nm._since_s = NearMiss.COOLDOWN_S
+	if fast:
+		nm.check_pass(rival, 2.0)
+		check(is_zero_approx(scene.camera.trauma), "near-miss punch ignores reduced motion off")
+	Settings.reduced_motion = prev_rm
+	Settings.haptics = prev_haptics
+	Settings.buzz_test_mode = false
+	Settings.set("_last_buzz_ms", -1000000)
+	await cleanup([scene])
