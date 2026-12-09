@@ -1,0 +1,4 @@
+{"resolution": "960x540", "jobs": [
+ {"name": "taksim_day_medium", "scenario": "taksim_gate", "args": "--tod=day --preset=medium --timeout=6000"},
+ {"name": "city_night_medium", "scenario": "tod_tracks", "args": "--only=city:night --preset=medium --at=3 --timeout=5400"}
+]}
