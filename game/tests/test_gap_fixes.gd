@@ -385,6 +385,44 @@ static func _collect_no_mips(dir: String, out: PackedStringArray) -> void:
 				out.append(dir + "/" + f.trim_suffix(".import"))
 
 
+# --- Row 12: City night lamp pools on Low and Medium (baked additive quads, no new lights) ---------------------------
+
+func test_row12_city_night_lamp_pools_visible_on_low_and_medium_only() -> void:
+	var default_city := CityBuilder.new()
+	var base_strength: float = default_city.lamp_pool_strength
+	default_city.free()
+	var old_preset: String = Settings.get_preset_id()
+	var old_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	var lamps: Array = [
+		{"source": "lamp_head", "position": [4.0, 5.0, 0.0], "color": "#BFD9FF"},
+		{"source": "lamp_head", "position": [4.0, 5.0, 40.0], "color": "#FFB26B"},
+	]
+	for preset: String in ["low", "medium", "high"]:
+		var track: CityBuilder = (load("res://world/city_01/city_01.tscn") as PackedScene).instantiate() as CityBuilder
+		check(track.lamp_pool_strength >= 0.28 and track.lamp_pool_strength > base_strength, "City pool strength %.2f: as faint as the default %.2f" % [track.lamp_pool_strength, base_strength])
+		check(track.lamp_pool_radius_m >= 12.0, "City pool radius %.1f m" % track.lamp_pool_radius_m)
+		Settings.set_preset(preset)
+		track.time_of_day = "night"
+		track._geo = track.get_node("Geometry") as Node3D
+		track._c_pos = PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.0, 20.0), Vector2(0.0, 40.0)])
+		track._c_y = PackedFloat32Array([0.0, 0.0, 0.0])
+		track._build_lamp_pools(lamps)
+		var pools: Array[Node] = track._geo.find_children("LampPools_*", "MultiMeshInstance3D", true, false)
+		var lights: Array[Node] = track._geo.find_children("*", "Light3D", true, false)
+		check(lights.is_empty(), "%s: lamp pools added %d real lights" % [preset, lights.size()])
+		if preset == "high":
+			check(pools.is_empty(), "High built baked pools on top of its mirror")
+		else:
+			check(pools.size() == 2, "%s: expected 2 pool draws (warm, cool), got %d" % [preset, pools.size()])
+			for n: Node in pools:
+				var sm: ShaderMaterial = (n as MultiMeshInstance3D).material_override as ShaderMaterial
+				check(sm != null and is_equal_approx(float(sm.get_shader_parameter("strength")), track.lamp_pool_strength), "%s: pool strength not applied" % preset)
+		track.free()
+	Settings.set_preset(old_preset)
+	Settings.autosave = old_autosave
+
+
 # --- Row 11: Taksim crowd clothes take 2-3 tints per model from the card colour, same draw count ----------------------
 
 func test_row11_crowd_grade_uses_card_tints_not_the_dark_palette() -> void:
