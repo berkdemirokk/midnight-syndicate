@@ -77,10 +77,14 @@ static func build(preset_id: String, phone: int = -1) -> GraphicsPreset:
 ## stays (the owner's "rough image" report). Code reading, not measured on the iPhone (the perf card is still owed):
 ## - sun shadow filter SOFT_LOW -> SOFT_VERY_LOW: fewer PCF taps per shadow lookup, a slightly grainier penumbra;
 ## - anisotropy 16x -> 8x: fewer taps per road/facade texture lookup; 8x still holds the road grain far past 4x.
+## - race 3D scale 0.85 (bilinear, the only scaler the Mobile renderer has): about 28 % fewer shaded pixels, owner decision
+##   2026-12-09 after the iPhone 16 stutter report; the showroom keeps native scale (Settings._viewport_scale).
 ## Desktop Medium (and every desktop golden frame) keeps the values above.
 static func _phone_medium(p: GraphicsPreset) -> void:
 	p.shadow_filter = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
 	p.anisotropy = Viewport.ANISOTROPY_8X
+	p.scaling_3d_scale = 0.85
+	p.scaling_confirmed_on_device = true  # owner decision, not a device measurement: undo here if the iPhone looks soft
 
 
 ## The 3D scale the renderer uses: the preset value on desktop or once confirmed on device, else 1.0. A desktop run with

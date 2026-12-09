@@ -35,6 +35,9 @@ func test_phone_medium_is_one_step_cheaper_desktop_unchanged() -> void:
 	check(phone.anisotropy == Viewport.ANISOTROPY_8X, "phone Balanced: 8x anisotropy")
 	check(phone.msaa_3d == Viewport.MSAA_2X, "phone Balanced keeps MSAA 2x (owner's rough-image report)")
 	check(phone.reflection_probes_enabled and phone.glow_enabled, "probes and glow untouched")
+	check(is_equal_approx(phone.scale_on(false), 0.85), "phone Balanced races at 0.85 3D scale")
+	check(is_equal_approx(desk.scale_on(true), 0.85) and not desk.scaling_confirmed_on_device, "desktop Balanced scale rule unchanged")
+	check(is_equal_approx(GraphicsPreset.build("low", 1).scale_on(false), 1.0), "phone Low still waits for the device (1.0)")
 	check(desk.shadow_filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW and desk.anisotropy == Viewport.ANISOTROPY_16X, "desktop Balanced unchanged")
 	for id: String in ["low", "high"]:
 		var a: GraphicsPreset = GraphicsPreset.build(id, 1)
