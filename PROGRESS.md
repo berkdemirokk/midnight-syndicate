@@ -1,5 +1,12 @@
 # Progress
 
+## Session 2026-12-09 (cloud, no GPU): city detail lane, scorecard item 1, partial (branch cloud/city-detail, draft PR berkdemirokk/midnight-syndicate#21)
+- City 01 and Maslak scenes: `impostor_walls = true`. Back-row (`building_lod2_only`) and far LOD2 impostor boxes now take the wall texture of their own LOD1 (the existing window_atlas wall_mix path, already on in Dolapdere, Yildirim, Taksim, Nisantasi) instead of the flat painted atlas wall. No new assets, no extra draws. Back-row boxes stand from about 14 m (City) and 18 m (Maslak) of the road edge (centre distance, from the layout JSON). Commit 8149a64b.
+- Evidence (lavapipe, not iPhone; desktop detail profile, Medium, 960x540, lighting_valid true): evidence/cloud_city/{before,after}/. City before (base commit, separate worktree) 239 draws / 177.0k primitives, after 227 / 178.5k. The lavapipe run is slower than real time, so the "10 s" shot lands at 7.4 to 7.9 s on the race clock and the car is at a different spot in each run: the City pair shows different buildings and does NOT prove the blank planes are gone. Needs a GPU capture (owner PC or a fixed-s scenario) to judge.
+- Tests (headless, Godot 4.7.2 Linux, cloud): test_city_01, test_istanbul_maslak, test_maslak_dress, test_rail_panels: 23 passed, 0 failed.
+- Not done: item 2 (Dolapdere/Yildirim stair-stepped walls) not started; item 3 (parked cars): City and Maslak already build 80 parked cars each, no change.
+- Cloud notes: a local Medium race render on lavapipe peaks near 14 GB RSS and is killed after the shot (the shot and COUNTS line are written first); the visual-preview CI Yildirim job was shut down by the runner (likely the same memory). Local import of the project takes about 15 min.
+
 ## Session 2026-12-08 (day): Lane B round 6, feel-first FX: nitro burst, contact FX, daylight drift smoke, world-space speed streaks (branch claude/lane-b-cars-8d729c)
 - Nitro (game/fx/nitro_flame.gd): longer flame (0.9-1.5 m), a 0.3 s ignition pop (flame x1.6, light x2.5, road flash x3.5 in the light pool), an orange heat colour at the halo root, and x2.2 glow by day (CarFx passes daylight = headlights off). New game/fx/air_trail.gd: two thin world-space ribbons from the rear body corners while nitro burns, capped at 3 m and faded inside 1.5-4 m of the lens (an uncapped 18 m ribbon ran past the chase camera as white slabs). One draw, player only.
 - Contact (game/fx/sparks.gd): 90 sparks (was 60), faster and larger quads (0.11 x 0.85 m); a new 12-puff grey-brown debris emitter per burst, hidden between bursts.
