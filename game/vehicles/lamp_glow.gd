@@ -17,6 +17,7 @@ const SIDE_MIN_M: float = 0.15  ## lamp vertices this close to the centre line c
 
 var _mat: ShaderMaterial
 var _fwd: Vector3 = Vector3.FORWARD
+var _gains: Vector3 = Vector3(-1.0, -1.0, -1.0)  ## last set_gains (front, rear, beam); -1 = never written
 
 
 ## Lamp centres per side in car space: [left, right] at the front-most (front) or rear-most (rear) row of the lamp mesh.
@@ -57,6 +58,7 @@ func build(heads: PackedVector3Array, tails: PackedVector3Array, beams: bool, fo
 			_cone(st, p)
 	mesh = st.commit()
 	_mat = ShaderMaterial.new()
+	_gains = Vector3(-1.0, -1.0, -1.0)
 	_mat.shader = load(SHADER_PATH) as Shader
 	material_override = _mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -68,6 +70,10 @@ func build(heads: PackedVector3Array, tails: PackedVector3Array, beams: bool, fo
 func set_gains(front: float, rear: float, beam: float) -> void:
 	if _mat == null:
 		return
+	var g: Vector3 = Vector3(front, rear, beam)
+	if g == _gains:  # called every frame per car: an unchanged write still re-uploads the material
+		return
+	_gains = g
 	_mat.set_shader_parameter("front_gain", front)
 	_mat.set_shader_parameter("rear_gain", rear)
 	_mat.set_shader_parameter("beam_gain", beam)

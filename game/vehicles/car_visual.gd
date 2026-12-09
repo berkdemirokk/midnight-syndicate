@@ -72,6 +72,10 @@ var _light_mats: Array[StandardMaterial3D] = []
 var _disc_mat: ShaderMaterial = null  ## one per car, shared by its four glow rings
 var _rings: Array[MeshInstance3D] = []
 var _disc_heat: float = 0.0
+## Last values written to the light and disc materials (NAN = never): a material parameter write re-uploads the material
+## on the render thread, so _process writes only a change (per car, every frame; iPhone stutter pass 2026-12-09).
+var _light_written: float = NAN
+var _disc_written: Vector2 = Vector2(NAN, NAN)  ## (heat, energy)
 var _wing: Node3D = null
 var _wing_rest: Basis = Basis.IDENTITY
 var _wing_deg: float = 0.0
@@ -239,9 +243,26 @@ func _place_wheels(f: float) -> void:
 func _update_lights(delta: float) -> void:
 	var braking: bool = _car.input != null and _car.input.brake > brake_input_min
 	var target: float = light_brake if braking else light_rest
-	_light_now = lerpf(_light_now, target, 1.0 - exp(-light_smooth_hz * delta))
+	_light_now = settle(lerpf(_light_now, target, 1.0 - exp(-light_smooth_hz * delta)), target)
+	if not param_changed(_light_written, _light_now):
+		return
+	_light_written = _light_now
 	for m: StandardMaterial3D in _light_mats:
 		m.emission_energy_multiplier = _light_now
+
+
+## Below this a material parameter change is not written (light energy and disc heat, 0..~3).
+const PARAM_EPS: float = 0.002
+
+
+## An exponential follow never lands on its target: snap the last PARAM_EPS so the writes stop. Pure, tested.
+static func settle(value: float, target: float) -> float:
+	return target if absf(value - target) < PARAM_EPS else value
+
+
+## True when value must be written over last (NAN = never written). Pure, tested.
+static func param_changed(last: float, value: float) -> bool:
+	return is_nan(last) or absf(value - last) >= PARAM_EPS or (value == 0.0) != (last == 0.0)
 
 
 ## Brake disc heat glow and the wing angle: cosmetic, from the car's own input and speed.
@@ -254,8 +275,12 @@ func _update_living_parts(delta: float) -> void:
 		_disc_heat *= exp(-delta / disc_cool_s)
 	var glow: float = smoothstep(0.35, 1.0, _disc_heat)
 	if _disc_mat != null:
-		_disc_mat.set_shader_parameter("heat", glow)
-		_disc_mat.set_shader_parameter("energy", disc_glow_energy)
+		if param_changed(_disc_written.x, glow):
+			_disc_written.x = glow
+			_disc_mat.set_shader_parameter("heat", glow)
+		if param_changed(_disc_written.y, disc_glow_energy):
+			_disc_written.y = disc_glow_energy
+			_disc_mat.set_shader_parameter("energy", disc_glow_energy)
 	for i: int in _rings.size():
 		var ring: MeshInstance3D = _rings[i]
 		if ring == null:
@@ -402,6 +427,7 @@ func _find(node_name: String) -> Node3D:
 ## Collects the M_Paint and M_LightRear materials. own = true gives every such surface its own duplicate first, so
 ## cars built from one scene stay independent; false takes the materials as they are (CarLod's are per car already).
 func _collect_materials(root: Node, own: bool = true) -> void:
+	_light_written = NAN  # new or re-collected materials: the next _update_lights writes them
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null:
