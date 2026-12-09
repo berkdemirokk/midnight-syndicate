@@ -237,6 +237,16 @@ func _finish() -> void:
 	nav.call(_target, _next)
 
 
+## Left before the hand-over (Router moved on, or the scene was replaced): take the finished background loads so the
+## loader stops pinning them, and drop them. A load still running is left to finish and is released by the cache.
+func _exit_tree() -> void:
+	if _done:
+		return
+	for path: String in [_target, _track_path]:
+		if not path.is_empty() and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_LOADED:
+			ResourceLoader.load_threaded_get(path)
+
+
 ## Thick progress bar: a graphite track and a racing-red fill, drawn in one pass.
 class LoadingBar extends Control:
 	var value: float = 0.0

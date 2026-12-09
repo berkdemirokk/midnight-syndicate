@@ -116,6 +116,7 @@ static var warmup_enabled: bool = true  ## measurement switch (devtools): false 
 ## Track scene the loading card loaded on a worker thread (LoadingScreen); _load_track takes it instead of loading the
 ## track on the main thread inside _ready, then drops it (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2a).
 static var preloaded_track: PackedScene = null
+var _retry_pending: bool = false  ## retry() is waiting one frame for the old world to be freed
 var _warmed_key: String = ""  ## warm_key() of the last warm-up that ran to the end in this scene; a retry then skips it (pipelines stay cached)
 var _warm_pending_key: String = ""  ## key of the warm-up now running, promoted to _warmed_key when it finishes
 var _is_retry: bool = false
@@ -267,10 +268,13 @@ static func _is_capture_run() -> bool:
 func retry() -> void:
 	if config_used.net_hold_grid:
 		return  ## online: the session is closed, so no new grid; NetRaceGlue leaves to the menu instead
+	if _retry_pending:
+		return  ## a second RETRY tap while the old world is still being freed
 	_release_reflection()
 	_is_retry = true
-	if _world != null:
-		_world.queue_free()
+	var old_world: Node3D = _world
+	if old_world != null:
+		old_world.queue_free()
 	_world = null
 	if _touch != null:
 		_touch.queue_free()
@@ -283,7 +287,25 @@ func retry() -> void:
 	cars.clear()
 	results_screen.visible = false
 	last_results.clear()
+	release_preloaded_track()  ## a retry never uses a menu preload; a stale one would pin a whole track
+	if old_world != null:
+		# Gap audit row 2: queue_free deletes at the end of this frame. Building now would keep two worlds (two tracks,
+		# two grids, two physics spaces' worth of bodies) alive at once, a memory spike on a phone. The new race is built
+		# on the next frame, after the old world is gone (tree_exited fires in the delete flush; the frame after it the
+		# memory is free). Both signals also fire while the tree is paused.
+		_retry_pending = true
+		await old_world.tree_exited
+		if is_inside_tree():
+			await get_tree().process_frame
+		_retry_pending = false
+		if not is_inside_tree():
+			return
 	_build_race()
+
+
+## Drops the loading screen's preloaded track (the static handover) when it is not going to be used.
+static func release_preloaded_track() -> void:
+	preloaded_track = null
 
 
 ## Capture and test hook: keeps the autopilot's nitro gate open so the player burns nitro whenever it has charge.
@@ -481,9 +503,9 @@ static func warm_needed(key: String, warmed: String) -> bool:
 
 ## The track scene when it exists and is a Track, else the development circuit.
 func _load_track() -> Track:
+	var given: PackedScene = preloaded_track if preloaded_track != null and preloaded_track.resource_path == config_used.track_scene else null
+	preloaded_track = null  # used or not, the handover is released here
 	if ResourceLoader.exists(config_used.track_scene):
-		var given: PackedScene = preloaded_track if preloaded_track != null and preloaded_track.resource_path == config_used.track_scene else null
-		preloaded_track = null
 		var packed: PackedScene = given if given != null else load(config_used.track_scene) as PackedScene
 		if packed != null:
 			var inst: Node = packed.instantiate()
@@ -964,6 +986,7 @@ func _apply_mesh_lod() -> void:
 
 
 func _exit_tree() -> void:
+	release_preloaded_track()
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 
