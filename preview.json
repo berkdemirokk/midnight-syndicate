@@ -1,0 +1,1 @@
+{"resolution": "960x540", "jobs": [{"name": "nisantasi_night_phone", "scenario": "nisantasi_gate", "args": "--tod=night --phone-profile"}, {"name": "taksim_night_phone", "scenario": "taksim_gate", "args": "--tod=night --phone-profile"}]}
