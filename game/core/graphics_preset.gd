@@ -38,7 +38,8 @@ extends Resource
 @export var anisotropy: Viewport.AnisotropicFiltering = Viewport.ANISOTROPY_16X
 
 
-static func build(preset_id: String) -> GraphicsPreset:
+## phone: 1 phone build, 0 desktop, -1 (default) from is_phone_profile().
+static func build(preset_id: String, phone: int = -1) -> GraphicsPreset:
 	var p := GraphicsPreset.new()
 	p.id = preset_id
 	match preset_id:
@@ -66,7 +67,20 @@ static func build(preset_id: String) -> GraphicsPreset:
 			# Taksim night race-start frame it removes the stair-steps on rails, wing and rope edges for +0.7 ms GPU and
 			# +38 MB VRAM on the RTX 5060 Ti at 1920x1061 (DESKTOP, docs/release/MSAA_HIGH_IPHONE.md). iPhone check: next perf tag.
 			p.msaa_3d = Viewport.MSAA_2X
+			if phone == 1 or (phone < 0 and is_phone_profile()):
+				_phone_medium(p)
 	return p
+
+
+## Balanced (medium) on a phone (iPhone16,x / 17,x start here, BALANCED_MIN_IPHONE): two per-pixel costs that a 460 ppi
+## screen at native 3D scale (about 3 MP on an iPhone 16) pays on every lit, textured pixel come down one step. MSAA 2x
+## stays (the owner's "rough image" report). Code reading, not measured on the iPhone (the perf card is still owed):
+## - sun shadow filter SOFT_LOW -> SOFT_VERY_LOW: fewer PCF taps per shadow lookup, a slightly grainier penumbra;
+## - anisotropy 16x -> 8x: fewer taps per road/facade texture lookup; 8x still holds the road grain far past 4x.
+## Desktop Medium (and every desktop golden frame) keeps the values above.
+static func _phone_medium(p: GraphicsPreset) -> void:
+	p.shadow_filter = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
+	p.anisotropy = Viewport.ANISOTROPY_8X
 
 
 ## The 3D scale the renderer uses: the preset value on desktop or once confirmed on device, else 1.0. A desktop run with

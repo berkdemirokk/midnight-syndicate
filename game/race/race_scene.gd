@@ -194,7 +194,8 @@ func _check_stuck(delta: float) -> void:
 	var touch_brake: float = 1.0 if pd != null and pd.touch_brake else 0.0  # the touch pedal sets no Input action
 	var racing: bool = wedged
 	wedged = wedged and is_wedged(player.speed_kmh, Input.get_action_strength("accelerate"), maxf(Input.get_action_strength("brake"), touch_brake))
-	if not wedged and racing:  # throttle held (auto-accelerate counts) but the car is stuck against a wall at a crawl
+	if not wedged and racing and player.speed_kmh < PINNED_SPEED_KMH:  # throttle held (auto-accelerate counts) but the car is stuck against a wall at a crawl
+		# get_colliding_bodies() builds a new Array: asked only at a crawl, not on every physics tick of the race
 		wedged = is_pinned(player.speed_kmh, player.input.throttle, player.input.brake, player.get_colliding_bodies().size() > 0)
 	_stuck_t = stuck_timer_next(_stuck_t, delta, wedged)
 	if _stuck_t >= STUCK_RESET_S:
@@ -617,6 +618,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 			# band drew a rival's LOD1 and LOD2 together (Bogaz High launch: the 22 m grid rival, fx/perf).
 			lod.fade_margin_m = 0.0
 			lod.script_switch = true
+			lod.lod3_start_m = config_used.rival_lod3_start_phone_m
 		lod.mirror_lod3 = rival and phone  # the road mirror shows rivals from LOD2 (near) and LOD3, not LOD1 and LOD2
 		lod.set_forced(lod.force_lod)  # rewrites the visibility ranges with the new switch distances
 		lod.build_mirror_lod()

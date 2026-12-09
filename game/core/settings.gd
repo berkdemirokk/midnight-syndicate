@@ -90,7 +90,7 @@ func _init() -> void:
 func _ready() -> void:
 	ensure_audio_buses()
 	load_settings()
-	Engine.max_fps = fps_cap
+	_apply_fps_cap()
 	for key: String in AUDIO_BUSES:
 		_apply_bus(key)
 	_apply_renderer()
@@ -121,6 +121,22 @@ static func pressure_ms(gpu_ms: float, cpu_ms: float, delta_ms: float, cap: int)
 	if work <= 0.0:
 		return delta_ms
 	return maxf(work * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
+
+
+## Writes the cap to Engine.max_fps, or 0 where vsync already paces at the cap (engine_max_fps).
+func _apply_fps_cap() -> void:
+	Engine.max_fps = engine_max_fps(fps_cap, OS.has_feature("mobile"),
+		DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED, DisplayServer.screen_get_refresh_rate())
+
+
+## Engine.max_fps for a cap. On a phone whose vsynced display runs at the cap (iPhone 16: 60 Hz, cap 60) the sleep-based
+## frame limiter only adds jitter on top of vsync: a frame that wakes a little late misses its vblank and shows twice
+## (IPHONE_BAD_DIAGNOSIS_2026-12-08 cause D). There vsync alone paces the frames and the limiter is off (0). A 30 cap,
+## a 120 Hz panel (refresh above the cap), an unknown refresh rate (<= 0), vsync off and desktop keep the limiter. Pure, tested.
+static func engine_max_fps(cap: int, mobile: bool, vsync_on: bool, refresh_hz: float) -> int:
+	if mobile and vsync_on and refresh_hz > 0.0 and absf(refresh_hz - float(cap)) <= 1.5:
+		return 0
+	return cap
 
 
 ## Performance: 60 FPS cap. Quality: stable 30 FPS cap. Both keep dynamic resolution (when the preset allows it) and
@@ -196,7 +212,7 @@ func set_fps_cap(fps: int) -> bool:
 		return false
 	_drop_thermal_hold()  # the player's own pick replaces a thermal step
 	fps_cap = fps
-	Engine.max_fps = fps
+	_apply_fps_cap()
 	_changed(SECTION_GRAPHICS)
 	return true
 
@@ -341,7 +357,7 @@ func apply_thermal(id: String, cap: int) -> void:
 	if is_instance_valid(_viewport):
 		apply_to_viewport(_viewport)
 	fps_cap = cap
-	Engine.max_fps = cap
+	_apply_fps_cap()
 	changed.emit(SECTION_GRAPHICS)  # no save: session only
 
 
@@ -358,7 +374,7 @@ func _drop_thermal_hold() -> void:
 	if is_instance_valid(_viewport):
 		apply_to_viewport(_viewport)
 	fps_cap = int(h["fps"])
-	Engine.max_fps = fps_cap
+	_apply_fps_cap()
 
 
 func set_thermal_guard(on: bool) -> void:
