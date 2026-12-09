@@ -155,6 +155,8 @@ static func _parks(c: CanvasItem, size: Vector2) -> void:
 
 static func _streets(c: CanvasItem, size: Vector2) -> void:
 	var step: float = size.y * 0.055
+	if step < 1.0:
+		return  # a panel laid out with no height yet: step 0 looped forever and filled memory (CI runners died, 2026-12-09)
 	# three street grids at different angles, one per old quarter: the city is not a single plan
 	for g: Array in [[Vector2(0.22, 0.52), 0.35], [Vector2(0.78, 0.32), -0.5], [Vector2(0.36, 0.14), 0.9]]:
 		c.draw_set_transform(g[0] * size, float(g[1]))

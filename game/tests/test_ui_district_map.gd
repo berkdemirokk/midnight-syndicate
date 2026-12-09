@@ -184,3 +184,14 @@ func test_markers_and_names_do_not_overlap() -> void:
 				await frames(1)
 	MSTheme.set_phone(false)
 	_end()
+
+
+## A map panel with width but no height yet drew the street grid with step 0: an endless loop that filled memory
+## (every CI logic runner died inside this file on 2026-12-09). The draw must return.
+func test_backdrop_with_zero_height_returns() -> void:
+	var c := Control.new()
+	c.draw.connect(func() -> void: CityBackdrop.paint(c, Vector2(800.0, 0.0), MSTheme.font("regular")))
+	add(c)
+	c.queue_redraw()
+	await frames(2)
+	check(is_instance_valid(c), "zero-height backdrop draw did not return")
