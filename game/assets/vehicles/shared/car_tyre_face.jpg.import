@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://ftv1ct5gfgiq"
 path="res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88bf054.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]
@@ -15,8 +15,8 @@ dest_files=["res://.godot/imported/car_tyre_face.jpg-99e682e4c23af5a96e856072c88
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

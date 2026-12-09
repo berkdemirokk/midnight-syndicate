@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://cm0upq8m0ly3t"
 path="res://.godot/imported/tail_atlas_day.jpg-e91b68dda4f620176a2e473eef7a7fcc.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 
 [deps]
@@ -15,8 +15,8 @@ dest_files=["res://.godot/imported/tail_atlas_day.jpg-e91b68dda4f620176a2e473eef
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

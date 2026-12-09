@@ -341,3 +341,45 @@ func test_row15_close_pass_at_speed_punches_and_buzzes_with_cooldown() -> void:
 	Settings.buzz_test_mode = false
 	Settings.set("_last_buzz_ms", -1000000)
 	await cleanup([scene])
+
+
+# --- Row 14: shared car textures VRAM compressed; every compressed texture has mipmaps --------------------------------
+
+static func _import_txt(path: String) -> String:
+	return FileAccess.get_file_as_string(path + ".import")
+
+
+func test_row14_shared_car_textures_are_vram_compressed() -> void:
+	var dir: String = "res://assets/vehicles/shared"
+	var hq: PackedStringArray = ["tail_atlas_day.jpg", "tail_atlas_lit.jpg", "car_tyre_face.jpg", "car_tyre_face_normal.png"]
+	var n: int = 0
+	for f: String in DirAccess.get_files_at(dir):
+		if not f.ends_with(".import"):
+			continue
+		var txt: String = FileAccess.get_file_as_string(dir + "/" + f)
+		var src: String = f.trim_suffix(".import")
+		n += 1
+		check(txt.contains("compress/mode=2"), "%s is not VRAM compressed" % src)
+		check(txt.contains("mipmaps/generate=true"), "%s has no mipmaps" % src)
+		if src in hq:
+			check(txt.contains("compress/high_quality=true"), "%s near the camera: expected high-quality compression (ASTC 4x4 / BC7)" % src)
+		if src.ends_with("_normal.png"):
+			check(txt.contains("compress/normal_map=1"), "%s: normal map not flagged (RG compression)" % src)
+	check(n >= 9, "only %d imports under %s" % [n, dir])
+
+
+func test_row14_no_vram_compressed_3d_texture_without_mipmaps() -> void:
+	var missing: PackedStringArray = []
+	for root: String in ["res://assets/vehicles", "res://assets/world"]:
+		_collect_no_mips(root, missing)
+	check(missing.is_empty(), "%d compressed texture(s) without mipmaps: %s" % [missing.size(), ", ".join(missing.slice(0, 6))])
+
+
+static func _collect_no_mips(dir: String, out: PackedStringArray) -> void:
+	for sub: String in DirAccess.get_directories_at(dir):
+		_collect_no_mips(dir + "/" + sub, out)
+	for f: String in DirAccess.get_files_at(dir):
+		if f.ends_with(".import"):
+			var txt: String = FileAccess.get_file_as_string(dir + "/" + f)
+			if txt.contains("importer=\"texture\"") and txt.contains("compress/mode=2") and txt.contains("mipmaps/generate=false"):
+				out.append(dir + "/" + f.trim_suffix(".import"))
