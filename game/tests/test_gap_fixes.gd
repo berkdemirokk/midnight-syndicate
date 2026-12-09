@@ -210,3 +210,41 @@ func test_row10_drift_start_and_wall_scrape_buzz_in_a_race() -> void:
 	Settings.buzz_test_mode = false
 	_buzz_reset()
 	await cleanup([scene])
+
+
+# --- Row 16: difficulty asked at first run; Hard about 1.08x rival skill ---------------------------------------------
+
+func test_row16_onboarding_difficulty_row_sets_settings() -> void:
+	var saved_auto: bool = Settings.autosave
+	var saved_diff: String = Settings.difficulty
+	Settings.autosave = false
+	Settings.set_difficulty("normal")
+	var screen := OnboardingScreen.new()
+	screen.nav = func(_p: String, _q: Dictionary = {}) -> void: pass
+	add(screen)
+	await frames(2)
+	check(not screen._diff_row.visible, "difficulty row shows on the language step")
+	screen.set_step(OnboardingScreen.STEP_CONTROLS)
+	check(screen._diff_row.visible, "difficulty row hidden on the controls step")
+	check(screen._diff_btns.size() == Settings.DIFFICULTY_IDS.size(), "difficulty row has %d buttons" % screen._diff_btns.size())
+	(screen._diff_btns["hard"] as Button).pressed.emit()
+	check(Settings.difficulty == "hard", "HARD button did not set the difficulty")
+	check(is_equal_approx(Settings.difficulty_mult(), 1.08), "hard is %.3f, expected 1.08" % Settings.difficulty_mult())
+	check((screen._diff_btns["hard"] as Button).text == I18n.t("settings.diff_hard"), "HARD button text not localised")
+	(screen._diff_btns["easy"] as Button).pressed.emit()
+	check(Settings.difficulty == "easy", "EASY button did not set the difficulty")
+	Settings.set_difficulty(saved_diff)
+	Settings.autosave = saved_auto
+	await cleanup([screen])
+
+
+func test_row16_hard_scales_rival_skill_and_stays_capped() -> void:
+	var saved_diff: String = Settings.difficulty
+	Settings.set_difficulty("hard")
+	var d := AIDriver.new()
+	RaceScene.configure_rival(d, 0.8 * Settings.difficulty_mult())
+	check(is_equal_approx(d.skill, minf(0.8 * 1.08, RaceScene.SKILL_CAP)), "hard rival skill %.3f" % d.skill)
+	RaceScene.configure_rival(d, 0.97 * Settings.difficulty_mult())
+	check(d.skill <= RaceScene.SKILL_CAP + 0.0001, "hard pushed the skill past SKILL_CAP (%.3f)" % d.skill)
+	d.free()
+	Settings.set_difficulty(saved_diff)

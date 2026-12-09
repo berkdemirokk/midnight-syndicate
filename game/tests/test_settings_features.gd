@@ -22,7 +22,7 @@ func test_difficulty_multiplier_per_level() -> void:
 	var s: Node = _new()
 	check(s.difficulty == "normal" and s.difficulty_mult() == 1.0, "default difficulty is normal at 1.0")
 	check(s.set_difficulty("easy") and is_equal_approx(s.difficulty_mult(), 0.90), "easy is 0.90")
-	check(s.set_difficulty("hard") and is_equal_approx(s.difficulty_mult(), 1.04), "hard is 1.04")
+	check(s.set_difficulty("hard") and is_equal_approx(s.difficulty_mult(), 1.08), "hard is 1.08")
 	check(not s.set_difficulty("nightmare") and s.difficulty == "hard", "unknown difficulty refused and kept")
 	s.free()
 
