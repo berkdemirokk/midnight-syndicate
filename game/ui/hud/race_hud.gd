@@ -715,7 +715,8 @@ func _unbind() -> void:
 	for pair: Array in _connections:
 		var sig: Signal = pair[0]
 		var cb: Callable = pair[1]
-		if sig.is_connected(cb):
+		# retry() frees the old world (cars, race) before the HUD rebinds: a freed emitter took its connections with it
+		if is_instance_valid(sig.get_object()) and sig.is_connected(cb):
 			sig.disconnect(cb)
 	_connections.clear()
 
