@@ -398,8 +398,10 @@ func snap() -> void:
 		_keep_tail_in_frame()
 
 
+## CHASE means "the player's view": with the bumper or hood view chosen it gives HOOD, so race_scene's set_mode(CHASE) at GO
+## keeps the saved view. ORBIT and HOOD are taken as given.
 func set_mode(new_mode: Mode) -> void:
-	mode = new_mode
+	mode = view_mode() if new_mode == Mode.CHASE else new_mode
 	snap()
 
 

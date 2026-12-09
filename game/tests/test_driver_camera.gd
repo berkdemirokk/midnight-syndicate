@@ -745,3 +745,18 @@ func test_grid_intro_flies_by_and_lands_on_the_chase_pose() -> void:
 	metric("intro_end_gap_m", gap)
 	check(gap < 0.3, "intro hands over on the chase pose (gap %.3f m)" % gap)
 	await _finish()
+
+
+func test_go_keeps_a_saved_car_mounted_view() -> void:
+	_rig(true)
+	_cam.apply_view("bumper")
+	_cam.set_mode(ChaseCamera.Mode.ORBIT)  # the grid, as race_scene does
+	await _settle()
+	_cam.set_mode(ChaseCamera.Mode.CHASE)  # what race_scene._on_race_started does at GO
+	check(_cam.mode == ChaseCamera.Mode.HOOD, "GO keeps the bumper view (mode %d)" % _cam.mode)
+	_cam.apply_view("near")
+	_cam.set_mode(ChaseCamera.Mode.CHASE)
+	check(_cam.mode == ChaseCamera.Mode.CHASE, "GO gives the chase on a chase view")
+	_cam.set_mode(ChaseCamera.Mode.ORBIT)
+	check(_cam.mode == ChaseCamera.Mode.ORBIT, "ORBIT is kept for the finish")
+	await _finish()
