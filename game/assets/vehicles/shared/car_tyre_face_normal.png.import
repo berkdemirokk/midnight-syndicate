@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cc2p5t7cd3t5g"
-path="res://.godot/imported/car_tyre_face_normal.png-22d75045bc1fce6007dae936f545a9ae.ctex"
+path.bptc="res://.godot/imported/car_tyre_face_normal.png-22d75045bc1fce6007dae936f545a9ae.bptc.ctex"
+path.astc="res://.godot/imported/car_tyre_face_normal.png-22d75045bc1fce6007dae936f545a9ae.astc.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/shared/car_tyre_face_normal.png"
-dest_files=["res://.godot/imported/car_tyre_face_normal.png-22d75045bc1fce6007dae936f545a9ae.ctex"]
+dest_files=["res://.godot/imported/car_tyre_face_normal.png-22d75045bc1fce6007dae936f545a9ae.bptc.ctex", "res://.godot/imported/car_tyre_face_normal.png-22d75045bc1fce6007dae936f545a9ae.astc.ctex"]
 
 [params]
 

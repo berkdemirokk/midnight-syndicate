@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cihf6kplg3v6c"
-path="res://.godot/imported/street_pano_night.jpg-a4eb79efd288680770e98f25dc89aee7.ctex"
+path.s3tc="res://.godot/imported/street_pano_night.jpg-a4eb79efd288680770e98f25dc89aee7.s3tc.ctex"
+path.etc2="res://.godot/imported/street_pano_night.jpg-a4eb79efd288680770e98f25dc89aee7.etc2.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/shared/street_pano_night.jpg"
-dest_files=["res://.godot/imported/street_pano_night.jpg-a4eb79efd288680770e98f25dc89aee7.ctex"]
+dest_files=["res://.godot/imported/street_pano_night.jpg-a4eb79efd288680770e98f25dc89aee7.s3tc.ctex", "res://.godot/imported/street_pano_night.jpg-a4eb79efd288680770e98f25dc89aee7.etc2.ctex"]
 
 [params]
 

@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6a2lpvdwdugt"
-path="res://.godot/imported/street_pano_day.jpg-637beec1a4b54333935190e7b2a6a242.ctex"
+path.s3tc="res://.godot/imported/street_pano_day.jpg-637beec1a4b54333935190e7b2a6a242.s3tc.ctex"
+path.etc2="res://.godot/imported/street_pano_day.jpg-637beec1a4b54333935190e7b2a6a242.etc2.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/shared/street_pano_day.jpg"
-dest_files=["res://.godot/imported/street_pano_day.jpg-637beec1a4b54333935190e7b2a6a242.ctex"]
+dest_files=["res://.godot/imported/street_pano_day.jpg-637beec1a4b54333935190e7b2a6a242.s3tc.ctex", "res://.godot/imported/street_pano_day.jpg-637beec1a4b54333935190e7b2a6a242.etc2.ctex"]
 
 [params]
 

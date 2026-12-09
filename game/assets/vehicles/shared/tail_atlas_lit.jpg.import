@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctvfy1cuxg7e8"
-path="res://.godot/imported/tail_atlas_lit.jpg-ab0fcc9082e23cffdfd28e3bce96e64f.ctex"
+path.bptc="res://.godot/imported/tail_atlas_lit.jpg-ab0fcc9082e23cffdfd28e3bce96e64f.bptc.ctex"
+path.astc="res://.godot/imported/tail_atlas_lit.jpg-ab0fcc9082e23cffdfd28e3bce96e64f.astc.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/shared/tail_atlas_lit.jpg"
-dest_files=["res://.godot/imported/tail_atlas_lit.jpg-ab0fcc9082e23cffdfd28e3bce96e64f.ctex"]
+dest_files=["res://.godot/imported/tail_atlas_lit.jpg-ab0fcc9082e23cffdfd28e3bce96e64f.bptc.ctex", "res://.godot/imported/tail_atlas_lit.jpg-ab0fcc9082e23cffdfd28e3bce96e64f.astc.ctex"]
 
 [params]
 
