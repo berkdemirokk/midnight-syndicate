@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 1.0,
+  "luma_min": 0.0,
+  "name": "city_night_medium_t3",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 317,
+    "draw_calls_min": 242,
+    "driver": "vulkan",
+    "fps": 0.565,
+    "frame_ms_avg": 1768.728,
+    "frame_ms_p95": 2280.041,
+    "frame_ms_p99": 3144.398,
+    "frames": 60,
+    "objects": 528,
+    "os": "Linux",
+    "primitives": 236562,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.85,
+    "video_mem_mb": 593.984,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/tod_tracks/city_night_medium_t3.png",
+  "preset": "medium",
+  "render": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_type": "cpu",
+    "anisotropic_filtering": 8,
+    "gallivm_perf": "nopt",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": true,
+    "preset": "medium",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.85,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": true,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "scenario": "tod_tracks"
+}
