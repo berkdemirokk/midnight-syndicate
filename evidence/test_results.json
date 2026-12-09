@@ -2,7 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-12-09T14:40:56"
+    "time": "2026-12-09T14:44:58"
   },
   "test_barcelona_eixample.gd": {
     "test_city_event_full_flow_with_results_and_retry": {
@@ -880,7 +880,7 @@
         "light_budget_log": 2,
         "light_worst_per_mesh_omni": 8,
         "light_worst_per_mesh_spot": 8,
-        "load_time_ms": 1327.6,
+        "load_time_ms": 1690.0,
         "probe_worst_per_mesh": 5
       },
       "pass": true
@@ -1279,8 +1279,8 @@
     "test_retry_scene_starts_countdown_sooner": {
       "failures": [],
       "metrics": {
-        "first_race_grid_frames": 90.0,
-        "retry_grid_frames": 30.0
+        "first_race_grid_frames": 90,
+        "retry_grid_frames": 28
       },
       "pass": true
     },
@@ -1295,8 +1295,8 @@
     "test_reversal_is_faster_than_before": {
       "failures": [],
       "metrics": {
-        "reversal_ticks_new_150kmh": 28.0,
-        "reversal_ticks_old_150kmh": 39.0
+        "reversal_ticks_new_150kmh": 28,
+        "reversal_ticks_old_150kmh": 39
       },
       "pass": true
     },
