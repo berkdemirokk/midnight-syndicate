@@ -1,7 +1,7 @@
 shader_type canvas_item;
-// Full-screen finishing pass under the HUD: radial motion blur that grows with speed (the centre, where the car
-// is, stays sharp), a film-like grade (contrast, saturation, cool shadows) and a vignette. One screen copy and
-// up to five taps (blur_taps); off on the Low preset.
+// Full-screen finishing pass under the HUD: radial blur while nitro burns only (PostFx.blur_for; the centre, where the
+// car is, stays sharp), a film-like grade (contrast, saturation, cool shadows) and a vignette. One screen copy and
+// up to five taps (blur_taps); the taps are skipped whenever blur is 0 (no nitro). Off on the Low preset.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disable;
 uniform float blur : hint_range(0.0, 1.0) = 0.0;

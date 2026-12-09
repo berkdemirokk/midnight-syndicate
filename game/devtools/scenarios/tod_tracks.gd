@@ -185,6 +185,9 @@ func _one(track_key: String, tod_id: String) -> void:
 			if w >= next_s:
 				next_s += 1.0
 				_print_trace(w)
+	elif "--sim-clock" in OS.get_cmdline_user_args():  # --sim-clock: at_s on the race clock, not the wall clock (lavapipe runs slower than real time; before/after pairs land at the same spot)
+		while _scene.race.race_time < at_s:
+			await cap.wait_frames(1)
 	elif since_go < at_s:
 		await cap.wait_seconds(at_s - since_go)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
@@ -206,6 +209,8 @@ func _one(track_key: String, tod_id: String) -> void:
 		suffix += "_no_lamp_pools"
 	if _arg("--at=") != "":
 		suffix += "_t" + _arg("--at=")
+	if "--no-roadside" in OS.get_cmdline_user_args():
+		suffix += "_no_roadside"  # RoadsideRhythm A/B
 	var sun: Light3D = _scene.track.find_child("Sun", true, false) as Light3D
 	print("tod_tracks: %s/%s sun=%s shadow=%s" % [track_key, tod_id, str(sun != null), str(sun != null and sun.shadow_enabled)])
 	if "--casters" in OS.get_cmdline_user_args():
@@ -221,7 +226,7 @@ func _one(track_key: String, tod_id: String) -> void:
 	await cap.wait_frames(2)
 	var vp_rid: RID = tree.root.get_viewport_rid()
 	var ps: float = _scene.track.get_progress(_scene.player.global_position)
-	print("tod_tracks: player s=%.1f lat=%.1f" % [ps, _scene.track.get_lateral_offset(_scene.player.global_position, ps)])
+	print("tod_tracks: player s=%.1f lat=%.1f kmh=%.0f sim=%.2f" % [ps, _scene.track.get_lateral_offset(_scene.player.global_position, ps), _scene.player.speed_kmh, _scene.race.race_time])
 	_print_framing()
 	print("tod_tracks: COUNTS %s/%s%s draws=%d prims=%d" % [track_key, tod_id, suffix,
 		RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),

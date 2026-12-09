@@ -1,19 +1,23 @@
 class_name PostFx
 extends CanvasLayer
-## Finishing pass under the HUD (post_grade.gdshader): speed blur, grade and vignette. Hidden on the Low preset.
+## Finishing pass under the HUD (post_grade.gdshader): nitro-only radial blur, grade and vignette. Hidden on the Low preset.
 ## set_speed(kmh, nitro) each frame; set_time_of_day(id) once per race.
 
 const LAYER: int = 2  ## under the speed lines (5) and the HUD
-const BLUR_FROM_KMH: float = 110.0
-const BLUR_FULL_KMH: float = 260.0
-const NITRO_BLUR: float = 0.35  ## extra blur while the nitro burns
 const BLUR_RATE: float = 4.0  ## 1/s smoothing so the blur does not pop
 const BURST_PEAK: float = 0.5  ## blur added on the frame nitro ignites
 const BURST_DECAY: float = 6.0  ## 1/s, the ignition burst is gone in about half a second
 const STREAK_RATE: float = 8.0  ## 1/s, nitro edge streaks fade in and out
-## Extra blur samples by graphics preset. All 0 since 2026-11-30: the owner saw the screen edges smear at speed ("yanlarda
-## hep bir bulaniklik") and the ship directive bans artificial motion blur. The grade and vignette stay.
-const BLUR_TAPS: Dictionary = {"low": 0, "medium": 0, "high": 0}
+## Extra blur samples by graphics preset. The speed blur stays off (2026-11-30: the owner saw the screen edges smear at speed,
+## "yanlarda hep bir bulaniklik"). Since the 2026-12-09 speed-feel lane the taps are used ONLY while nitro burns (blur_for is 0
+## without nitro): a short edge blur on the boost, inside this existing pass (no extra screen copy). Cost estimate for a
+## phone-class GPU, not measured: 3 taps over the outer ~70 % of a 2556x1179 frame is about 6M extra texel reads,
+## roughly 0.3-0.6 ms, and only during the boost. Low has no PostFx at all.
+const BLUR_TAPS: Dictionary = {"low": 0, "medium": 3, "high": 4}
+const NITRO_ONLY_BLUR: float = 0.55  ## blur level while nitro burns at speed (the shader keeps the centre sharp)
+const NITRO_BLUR_FROM_KMH: float = 40.0  ## a boost from a standstill blurs less, full from NITRO_BLUR_FULL_KMH
+const NITRO_BLUR_FULL_KMH: float = 140.0
+const STEADY_BLUR_MUL: float = 0.5  ## Steady camera style: half the nitro blur
 ## Speed vignette (no blur: the 2026-11-30 ban stands): the grade's vignette deepens with speed and a little more on
 ## nitro, so the eye is pulled to the road ahead. Medium/High only (the whole pass is hidden on Low).
 const VIG_FROM_KMH: float = 120.0
@@ -73,9 +77,9 @@ func _process(delta: float) -> void:
 
 func set_speed(kmh: float, nitro: bool) -> void:
 	if nitro and not _was_nitro and _taps > 0:
-		_burst = BURST_PEAK
+		_burst = BURST_PEAK * (STEADY_BLUR_MUL if Settings.camera_style == "steady" else 1.0)
 	_was_nitro = nitro
-	_target = clampf(blur_for(kmh, nitro), 0.0, 1.0) if _taps > 0 else 0.0
+	_target = clampf(blur_for(kmh, nitro, Settings.camera_style == "steady"), 0.0, 1.0) if _taps > 0 else 0.0
 	_vig_target = 0.0 if Settings.reduced_motion == "off" else speed_vignette_for(kmh, nitro)
 
 
@@ -92,8 +96,12 @@ static func blur_taps_for(preset_id: String, motion: String) -> int:
 	return mini(taps, 3) if motion == "low" else taps
 
 
-static func blur_for(kmh: float, nitro: bool) -> float:
-	return smoothstep(BLUR_FROM_KMH, BLUR_FULL_KMH, kmh) * (1.0 - NITRO_BLUR) + (NITRO_BLUR if nitro else 0.0)
+## Nitro-only blur level: 0 without nitro at any speed (the speed blur ban stands), NITRO_ONLY_BLUR at speed while nitro burns.
+static func blur_for(kmh: float, nitro: bool, steady: bool = false) -> float:
+	if not nitro:
+		return 0.0
+	var k: float = lerpf(0.4, 1.0, smoothstep(NITRO_BLUR_FROM_KMH, NITRO_BLUR_FULL_KMH, kmh))
+	return NITRO_ONLY_BLUR * k * (STEADY_BLUR_MUL if steady else 1.0)
 
 
 func get_blur() -> float:

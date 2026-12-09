@@ -80,10 +80,13 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.26  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
-@export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at full shake speed
-@export var speed_shake_from_kmh: float = 190.0  ## small shake only at high speed (feel pass 2026-12-08; was 150)
-@export var speed_shake_full_kmh: float = 290.0
+@export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at top speed (speed_shake_level 1)
+@export var speed_shake_from_kmh: float = 120.0  ## (190 before the 2026-12-09 speed-feel lane) the speed shake and the road rumble start here and grow to the car's top speed
+@export var speed_shake_exp: float = 1.6  ## response exponent above speed_shake_from_kmh: a faint start, most of it in the last third
 @export var speed_shake_hz: float = 35.0
+@export var road_rumble_m: float = 0.009  ## vertical road-surface rumble at top speed (three incommensurate tones, reads as tarmac texture, not as a sine)
+@export var road_rumble_pitch_deg: float = 0.12  ## matching pitch tremor at top speed: at 4 m behind the car a rotation reads where a centimetre of travel does not
+@export var steady_shake_mul: float = 0.4  ## Steady camera style: share of the speed shake, road rumble and sway
 @export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
 @export var brake_lag_share: float = 0.3  ## share of accel_lag_m the camera comes closer under braking: the full lunge put the car at ~30 % of the frame
 @export var corner_swing_m: float = 1.05  ## (0.7 before 2026-12-09) camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
@@ -349,6 +352,9 @@ func _process(delta: float) -> void:
 	global_position = pos
 	look_at(_look_point(xf), Vector3.UP)
 	_apply_roll()
+	var tremor: float = road_rumble_pitch_rad()
+	if tremor != 0.0:
+		rotate_object_local(Vector3.RIGHT, tremor)
 	var b: Basis = global_transform.basis
 	global_position = pos + _shake_offset(b) + _speed_shake_offset(b) + _rumble_offset(b)
 	if mode == Mode.CHASE:
@@ -765,24 +771,55 @@ func _shake_offset(b: Basis) -> Vector3:
 	return (b.x * sx + b.y * sy) * amp
 
 
-## Very small high-frequency shake that ramps in above speed_shake_from_kmh, scaled by camera_shake.
+## 0..1 speed shake level: 0 up to from_kmh, 1 at top_kmh, pow(t, exponent) between. Separate from the nitro and hit trauma.
+static func speed_shake_level(kmh: float, top_kmh: float, from_kmh: float = 120.0, exponent: float = 1.6) -> float:
+	var t: float = clampf((kmh - from_kmh) / maxf(top_kmh - from_kmh, MIN_DIV), 0.0, 1.0)
+	return pow(t, exponent)
+
+
+## The speed shake level of the target now (its spec top speed, else fallback_top_speed_kmh).
+func speed_shake_now() -> float:
+	if not is_instance_valid(target):
+		return 0.0
+	var top: float = target.spec.top_speed_kmh if target.spec != null else fallback_top_speed_kmh
+	return speed_shake_level(target.speed_kmh, top, speed_shake_from_kmh, speed_shake_exp)
+
+
+## Gain of every speed-driven shake term: the camera_shake option, the reduced-motion level and the Steady style.
+func _speed_shake_gain() -> float:
+	return _shake_scale() * _motion_gain() * (steady_shake_mul if _steady() else 1.0)
+
+
+## Very small high-frequency shake from speed_shake_from_kmh up to top speed (speed_shake_now), scaled by _speed_shake_gain.
 func _speed_shake_offset(b: Basis) -> Vector3:
-	var k: float = clampf((target.speed_kmh - speed_shake_from_kmh) / maxf(speed_shake_full_kmh - speed_shake_from_kmh, MIN_DIV), 0.0, 1.0)
-	var amp: float = speed_shake_m * k * _shake_scale() * _motion_gain()
+	var amp: float = speed_shake_m * speed_shake_now() * _speed_shake_gain()
 	if amp <= 0.0:
 		return Vector3.ZERO
 	var ph: float = _shake_clock * TAU * speed_shake_hz
 	return (b.x * sin(ph) + b.y * 0.5 * sin(ph * 1.37 + 0.8)) * amp
 
 
-## Low-frequency sway at very high speed plus kerb and rough-ground rumble; scaled by camera_shake and reduced motion.
+## Low-frequency sway and the road-surface rumble with speed, plus kerb and rough-ground rumble; scaled by camera_shake and
+## reduced motion (the speed terms by the Steady style too).
 func _rumble_offset(b: Basis) -> Vector3:
-	var k: float = clampf((target.speed_kmh - speed_shake_from_kmh) / maxf(speed_shake_full_kmh - speed_shake_from_kmh, MIN_DIV), 0.0, 1.0)
-	var gain: float = _shake_scale() * _motion_gain()
+	var k: float = speed_shake_now() * _speed_shake_gain()
 	var sp: float = _shake_clock * TAU * speed_sway_hz
-	var out: Vector3 = (b.x * sin(sp * 0.71 + 1.1) + b.y * sin(sp)) * (speed_sway_m * k * gain)
-	var amp: float = bump_rumble_m * bump_n * gain
+	var out: Vector3 = (b.x * sin(sp * 0.71 + 1.1) + b.y * sin(sp)) * (speed_sway_m * k)
+	out += b.y * (road_rumble_wave(_shake_clock) * road_rumble_m * k)
+	var amp: float = bump_rumble_m * bump_n * _shake_scale() * _motion_gain()
 	return out + b.y * (sin(_shake_clock * TAU * 23.0) + 0.6 * sin(_shake_clock * TAU * 37.0 + 1.9)) * amp
+
+
+## Road texture: three incommensurate tones (11.3, 17.9, 28.7 Hz), peak about 1, so the rumble never reads as one sine.
+static func road_rumble_wave(t: float) -> float:
+	return (sin(t * TAU * 11.3) + 0.6 * sin(t * TAU * 17.9 + 1.3) + 0.35 * sin(t * TAU * 28.7 + 2.6)) / 1.95
+
+
+## Pitch tremor (radians) of the road rumble now; _process adds it after the roll.
+func road_rumble_pitch_rad() -> float:
+	if mode != Mode.CHASE:
+		return 0.0
+	return deg_to_rad(road_rumble_pitch_deg) * road_rumble_wave(_shake_clock + 0.37) * speed_shake_now() * _speed_shake_gain()
 
 
 func _shake_scale() -> float:
