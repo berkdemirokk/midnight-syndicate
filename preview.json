@@ -1,0 +1,4 @@
+{"resolution": "960x540", "jobs": [
+ {"name": "before_t10", "scenario": "tod_tracks", "args": "--only=bogaz:night --preset=low --at=10"},
+ {"name": "before_t16", "scenario": "tod_tracks", "args": "--only=bogaz:night --preset=low --at=16"}
+]}
