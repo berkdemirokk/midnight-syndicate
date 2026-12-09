@@ -34,9 +34,15 @@ concurrency:
 
 jobs:
   logic-tests:
-    name: logic-tests (Godot 4.7.2 headless)
+    name: logic-tests (Godot 4.7.2 headless, shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 45  # the merged Istanbul + Barcelona suite ran past 20 min (run 46735014879 hit the limit at 20:00; free standard runner)
+    # One runner for the whole suite lost its runner mid-run on every branch on 2026-12-09 ("runner has received a
+    # shutdown signal" at 23-55 min, zero [FAIL] lines): four shards keep each runner short.
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_ZIP: "Godot_v4.7.2-stable_linux.x86_64.zip"
@@ -81,18 +87,18 @@ jobs:
       - name: Run logic tests (headless, fixed 60 fps)
         run: |
           rm -f evidence/test_results.json
-          godot --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd
+          godot --headless --fixed-fps 60 --path game -s res://tests/run_tests.gd -- --shard=${{ matrix.shard }}/4
 
       - name: Verify fresh test evidence
         run: |
           python3 -m unittest discover -s tools -p test_verify_test_evidence.py
-          python3 tools/verify_test_evidence.py evidence/test_results.json --minimum 600
+          python3 tools/verify_test_evidence.py evidence/test_results.json --minimum 120  # per shard; the full suite is 600+
 
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-shard-${{ matrix.shard }}
           path: evidence/test_results.json
           if-no-files-found: error
           retention-days: 14
