@@ -337,7 +337,7 @@ func test_controls_step_text_clears_the_touch_pads() -> void:
 			var pads: Array[Rect2] = t._rects.duplicate()
 			pads.append(t.get_pause_rect())
 			pads.append(t.get_camera_rect())
-			for c: Control in [screen._title, screen._body, screen._next_btn]:
+			for c: Control in [screen._title, screen._body, screen._diff_row, screen._next_btn]:
 				var r: Rect2 = c.get_global_rect()
 				for p: Rect2 in pads:
 					check(not r.grow(-1.0).intersects(p), "onboarding %s %s: %s %s overlaps touch pad %s" % [lang, size, c.name, r, p])

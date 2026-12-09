@@ -14,9 +14,9 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "game")
 DIRS = ("assets/vehicles", "assets/world")
-## Owner decision 2026-12-03 (commit 5110e4ec): the garage car looked softer with these compressed; they sit closest to
-## the camera, so they stay lossless. Same classes: car paint reflection panoramas, tail-light atlases, tyre face.
-KEEP_LOSSLESS = re.compile(r"^assets/vehicles/shared/(street_pano_.*|workshop_pano|tail_atlas_.*|car_tyre_face(_normal)?)\.(jpg|png)$")
+## Owner decision 2026-12-03 (commit 5110e4ec) kept the car paint panoramas, tail-light atlases and tyre face lossless;
+## gap audit row 14 (owner-approved 2026-12-09) compressed them too (about 71 MB on iOS). Nothing is kept lossless now.
+KEEP_LOSSLESS = re.compile(r"^$")
 LETTERING = re.compile(r"(plate|plaque|sign)", re.I)
 
 

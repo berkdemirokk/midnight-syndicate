@@ -17,6 +17,7 @@ const BODY_W: float = 720.0
 const LANG_BTN_W: float = 300.0
 const NEXT_W: float = 520.0
 const ART_DIM: float = 0.7
+const DIFF_BTN_W: float = 200.0  ## step 2 difficulty buttons (three in a row)
 const LANG_KEYS: Dictionary = {"tr": "settings.lang_tr", "en": "settings.lang_en", "es": "settings.lang_es", "ca": "settings.lang_ca"}
 
 var store: Node = null
@@ -33,6 +34,8 @@ var _promise: Label
 var _dock: Control  ## step 1: holds DEVAM in the bottom-right thumb zone
 var _art_layer: Control  ## track photo (or red glow) behind the right half, step 1 only
 var _lang_btns: Dictionary = {}  ## language code -> Button
+var _diff_row: HBoxContainer  ## step 2: EASY / NORMAL / HARD (gap audit row 16), the same Settings.difficulty as the settings screen
+var _diff_btns: Dictionary = {}  ## difficulty id -> Button
 var _next_btn: Button
 var _touch: Node = null
 
@@ -94,6 +97,18 @@ func _ready() -> void:
 		MSTheme.press_feedback(b)
 		_lang_row.add_child(b)
 		_lang_btns[code] = b
+	_diff_row = HBoxContainer.new()
+	_diff_row.name = "DifficultyRow"
+	_diff_row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	_col.add_child(_diff_row)
+	for id: String in Settings.DIFFICULTY_IDS:
+		var d := Button.new()
+		d.custom_minimum_size = Vector2(MSTheme.px(DIFF_BTN_W), MSTheme.button_h())
+		d.pressed.connect(func() -> void: UiSounds.click())
+		d.pressed.connect(_on_difficulty.bind(id))
+		MSTheme.press_feedback(d)
+		_diff_row.add_child(d)
+		_diff_btns[id] = d
 	_dock = Control.new()
 	_dock.name = "Dock"
 	_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -200,6 +215,7 @@ func set_step(s: int) -> void:
 	step = s
 	var first: bool = step == STEP_LANGUAGE
 	_lang_row.visible = first
+	_diff_row.visible = not first
 	_promise.visible = first
 	_art_layer.visible = first
 	# Step 2 draws the real touch pads in the bottom third and the pause/camera buttons top centre: the text stays top
@@ -230,8 +246,12 @@ func _on_language(code: String) -> void:
 	Settings.set_language(code)  # the whole screen refreshes through Settings.changed
 
 
+func _on_difficulty(id: String) -> void:
+	Settings.set_difficulty(id)  # saved with the settings; the screen refreshes through Settings.changed
+
+
 func _on_settings_changed(section: String) -> void:
-	if section == Settings.SECTION_GENERAL:
+	if section == Settings.SECTION_GENERAL or section == Settings.SECTION_CONTROLS:
 		_refresh_text()
 
 
@@ -260,6 +280,16 @@ func _refresh_text() -> void:
 				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
 			else:
 				b.remove_theme_stylebox_override(state)
+	for id: String in _diff_btns:
+		var d: Button = _diff_btns[id]
+		var sel: bool = id == Settings.difficulty
+		d.text = I18n.t("settings.diff_" + id)
+		d.add_theme_color_override("font_color", MSTheme.PEARL if sel else MSTheme.TITANIUM)
+		for state: String in ["normal", "hover", "pressed"]:
+			if sel:
+				d.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
+			else:
+				d.remove_theme_stylebox_override(state)
 	if step == STEP_LANGUAGE:
 		_title.text = I18n.t("onboard.title")
 		_body.text = I18n.t("onboard.lang_body")

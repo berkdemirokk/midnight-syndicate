@@ -16,6 +16,13 @@ const vec3 HAIR[7] = vec3[7](
 	vec3(0.006, 0.005, 0.005), vec3(0.012, 0.009, 0.008), vec3(0.022, 0.012, 0.007), vec3(0.045, 0.027, 0.013),
 	vec3(0.008, 0.007, 0.007), vec3(0.11, 0.105, 0.10), vec3(0.10, 0.065, 0.028));
 
+const float CLOTH_KEEP_SAT = 0.55;  // share of the card's saturation kept (the atlas is baked in flat saturated colours)
+const vec3 CLOTH_WARM = vec3(0.50, 0.44, 0.38);
+const vec3 CLOTH_COOL = vec3(0.36, 0.40, 0.46);
+const vec3 CLOTH_DARK = vec3(0.16, 0.16, 0.17);
+const float CLOTH_LOWER = 0.7;  // trousers a step darker than the top
+const float CLOTH_MAX = 0.32;  // linear albedo cap: no white-hot garment under the noon sun
+
 float crowd_hash(float n) {
 	return fract(sin(n * 12.9898) * 43758.5453);
 }
@@ -43,8 +50,13 @@ vec3 crowd_grade(vec3 src, float h, float whole, vec4 r) {
 	if (h < 0.07) {
 		return vec3(0.02 + r.z * 0.05) * shade;
 	}
-	if (h < 0.5 && whole < 0.5) {
-		return PANTS[int(r.z * 7.0 * 0.9999)] * shade;
-	}
-	return COAT[int(r.w * 12.0 * 0.9999)] * shade;
+	// Clothes (gap audit row 11): three tints per person model taken from the card's own baked colour (r.w picks warm,
+	// cool or dark), muted towards grey, instead of one near-black palette coat for everyone (a row of those read as a
+	// dark fence by day). Black baked garments stay dark (the tint scales the card's own value); COAT and PANTS are
+	// no longer used for clothes.
+	int look = int(r.w * 3.0 * 0.9999);
+	vec3 muted = mix(vec3(lum), src, CLOTH_KEEP_SAT);
+	vec3 tinted = muted * (look == 0 ? CLOTH_WARM : (look == 1 ? CLOTH_COOL : CLOTH_DARK));
+	bool lower = h < 0.5 && whole < 0.5;
+	return min(tinted * (lower ? CLOTH_LOWER : 1.0), vec3(CLOTH_MAX));
 }

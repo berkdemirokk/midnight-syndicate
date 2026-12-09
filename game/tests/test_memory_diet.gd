@@ -12,18 +12,9 @@ const PROBES_MAX_PER_TRACK: int = 44  ## Dolapdere layout (44 since the three-la
 ## so the phone atlas is size 128 x 64 layers = 98.1 MB estimated. Lower this budget only together with the count.
 const ATLAS_MB_PHONE_MAX: float = 100.0
 const POS_SHADOW_PHONE_LOW_MAX: int = 1024
-## Owner decision 2026-12-03 (5110e4ec): near-camera car textures stay lossless. Same list as tools/texture_diet.py.
-const KEEP_LOSSLESS: PackedStringArray = [
-	"res://assets/vehicles/shared/car_tyre_face.jpg",
-	"res://assets/vehicles/shared/car_tyre_face_normal.png",
-	"res://assets/vehicles/shared/street_pano_city_01_night.jpg",
-	"res://assets/vehicles/shared/street_pano_day.jpg",
-	"res://assets/vehicles/shared/street_pano_istanbul_maslak_night.jpg",
-	"res://assets/vehicles/shared/street_pano_night.jpg",
-	"res://assets/vehicles/shared/tail_atlas_day.jpg",
-	"res://assets/vehicles/shared/tail_atlas_lit.jpg",
-	"res://assets/vehicles/shared/workshop_pano.jpg",
-]
+## Owner decision 2026-12-03 (5110e4ec) kept nine near-camera car textures lossless; gap audit row 14 (2026-12-09)
+## compressed them (tail atlases and tyre face high quality). Same list as tools/texture_diet.py.
+const KEEP_LOSSLESS: PackedStringArray = []
 const KEEP_LOSSLESS_MB_MAX: float = 90.0  ## all nine as RGBA8 with mips (85.3 MB); a race loads one panorama of them
 
 

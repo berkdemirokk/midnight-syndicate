@@ -13,6 +13,8 @@ extends CanvasLayer
 ## minimap lines) goes into one HudTris triangle array (one draw), then the disc dots (one batch), the player arrow
 ## (one draw) and the text (one batch per size, font and outline: see hud_text.gd). Budget: HUD_DRAW_BUDGET.
 
+const DRIFT_BUZZ_MS: int = 25  ## haptic pulse when a drift starts (gap row 10)
+const DRIFT_BUZZ_AMP: float = 0.35
 const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whose track has no length
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
 
@@ -713,7 +715,8 @@ func _unbind() -> void:
 	for pair: Array in _connections:
 		var sig: Signal = pair[0]
 		var cb: Callable = pair[1]
-		if sig.is_connected(cb):
+		# retry() frees the old world (cars, race) before the HUD rebinds: a freed emitter took its connections with it
+		if is_instance_valid(sig.get_object()) and sig.is_connected(cb):
 			sig.disconnect(cb)
 	_connections.clear()
 
@@ -1117,6 +1120,7 @@ func _refresh_wrong_way(delta: float) -> void:
 
 func _on_drift_started() -> void:
 	_show_drift(true)
+	Settings.buzz(DRIFT_BUZZ_MS, DRIFT_BUZZ_AMP)  # gap row 10: the drift catching, felt as well as seen
 
 
 func _on_drift_ended(score: float) -> void:

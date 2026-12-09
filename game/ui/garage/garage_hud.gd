@@ -1520,6 +1520,36 @@ static func guided_part() -> String:
 	return best
 
 
+## Gap audit row 3: on the OS memory warning, thumbnails of cards scrolled out of the strip are dropped; they load
+## again when the strip scrolls (_reload_thumbs). Returns how many were dropped.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_MEMORY_WARNING:
+		drop_offscreen_thumbs()
+
+
+func drop_offscreen_thumbs() -> int:
+	if _strip_scroll == null:
+		return 0
+	var view := Rect2(_strip_scroll.global_position, _strip_scroll.size)
+	var dropped: int = 0
+	for id: String in _strip_ids:
+		var b: Button = (_cards[id] as Dictionary)["button"]
+		var tr: TextureRect = b.get_node_or_null("Thumb") as TextureRect
+		if tr != null and tr.texture != null and not view.intersects(Rect2(b.global_position, b.size)):
+			tr.texture = null
+			dropped += 1
+	if dropped > 0 and not _strip_scroll.get_h_scroll_bar().value_changed.is_connected(_reload_thumbs):
+		_strip_scroll.get_h_scroll_bar().value_changed.connect(_reload_thumbs)
+	return dropped
+
+
+func _reload_thumbs(_v: float = 0.0) -> void:
+	for id: String in _strip_ids:
+		var tr: TextureRect = ((_cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") as TextureRect
+		if tr != null and tr.texture == null:
+			tr.texture = load(THUMB_DIR + id + ".png") as Texture2D
+
+
 ## Collection cards: the current car has the red top edge; state is SELECTED, OWNED, LOCKED or the price.
 func _refresh_strip(state: Dictionary) -> void:
 	var cur: String = str(state.get("car_id", ""))

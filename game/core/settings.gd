@@ -13,8 +13,9 @@ const STEERING_MODES: PackedStringArray = ["buttons", "tilt", "assist"]
 const LANGUAGES: PackedStringArray = ["tr", "en", "es", "ca"]
 ## Rival skill factor per difficulty (race_scene applies it on top of the event's skill, capped at 1.0).
 const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
-const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]
+const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.08]  ## hard 1.04 until 2026-12-09 (gap audit row 16: barely felt)
 const BUZZ_GAP_MS: int = 250
+const IMPACT_GAP_MS: int = 80  ## impacts skip BUZZ_GAP_MS but keep this short gap, so a grinding contact is not one long buzz
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
 const CAMERA_STYLES: PackedStringArray = ["steady", "dynamic"]  ## steady: small speed/nitro lens change, no nitro pull-back (players prone to motion sickness)
 const BLOOM_LEVELS: PackedStringArray = ["normal", "soft"]
@@ -77,6 +78,9 @@ var _volumes: Dictionary = {}
 var _viewport: Viewport = null
 var _loading: bool = false
 var _last_buzz_ms: int = -1000000
+var _last_impact_buzz_ms: int = -1000000
+var buzz_fired: int = 0  ## pulses that passed every gate (tests read it)
+var buzz_test_mode: bool = false  ## tests: run the gates on desktop and count, without touching the motor
 
 
 func _init() -> void:
@@ -452,14 +456,24 @@ func set_haptics(on: bool) -> void:
 
 ## Vibrates for ms on phone builds when haptics is on. Desktop and headless runs do nothing.
 ## Pulses closer than BUZZ_GAP_MS apart are dropped, so a hit burst does not turn into a constant buzz.
-func buzz(ms: int, amp: float = 0.5) -> void:
-	if not haptics or not OS.has_feature("mobile"):
-		return
+## impact = true (car hits): skips BUZZ_GAP_MS and does not start it, so a hit never swallows the nitro or drift pulse
+## after it; impacts only keep IMPACT_GAP_MS between themselves. Returns true when the pulse fired.
+func buzz(ms: int, amp: float = 0.5, impact: bool = false) -> bool:
+	if not haptics or not (OS.has_feature("mobile") or buzz_test_mode):
+		return false
 	var now: int = Time.get_ticks_msec()
-	if now - _last_buzz_ms < BUZZ_GAP_MS:
-		return
-	_last_buzz_ms = now
-	Input.vibrate_handheld(ms, amp)
+	if impact:
+		if now - _last_impact_buzz_ms < IMPACT_GAP_MS:
+			return false
+		_last_impact_buzz_ms = now
+	else:
+		if now - _last_buzz_ms < BUZZ_GAP_MS:
+			return false
+		_last_buzz_ms = now
+	buzz_fired += 1
+	if not buzz_test_mode:
+		Input.vibrate_handheld(ms, amp)
+	return true
 
 
 func set_difficulty(id: String) -> bool:
