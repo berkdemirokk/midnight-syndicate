@@ -6,6 +6,9 @@
 - Fixes (imports and sampler flags only): plaques get mipmaps (size stays 256x128); the 9 cc0 imports move from lossless to VRAM compressed with mipmaps (normals as RG); the Manrope-Bold glyph atlas gets mipmaps (Taksim Label3D shop signs, tram boards); ns_boutique_cards and ns_banner get high-quality compression (ASTC/BC7); ns_facade.gdshader samples albedo and emission anisotropically; neon.gdshader eases HDR energy toward 1.5 on strips under about 2 px and samples its mask anisotropically.
 - VRAM (estimated from iOS formats, not measured on a device): Nisantasi +0.8 MB, Taksim about +0.1 MB, Barcelona +0.1 MB, Maslak -22 MB (7 lossless 1024 px textures went from 28 MB to 6 MB).
 - New test: tests/test_sign_textures.gd (lettering textures HQ with mips, plaque mips, every cc0 texture VRAM compressed with mips, sign-font mips, sign shader filters).
+- Tests (cloud container, Godot 4.7.2 Linux): test_sign_textures, test_world_materials, test_memory_diet, test_bcn_street_plaques, test_mobile_readiness, test_fx, test_day_road_interior: 55 passed, 0 failed. validate: 1714 records, 0 failing. GitHub CI on 9a005bac: asset-validation, all city-matrix jobs and build-windows green; logic-tests cancelled (superseded or timeout).
+- Look preview (lavapipe, phone profile, preset low; preset high ran out of memory): evidence/cloud_signs/{before,after}. The still frames at 960x540 match. Shimmer and ETC2 artefacts need a GPU or iPhone check.
+- Commits: d6fe5ca6 (fixes), 9a005bac (test, PROGRESS), af748c4d (after frames; it also reverted the fixes by mistake), then the restore commit with the before frames.
 - Not done: ns_trim cap (+6 MB); Label3D texture_filter and MSDF, taksim_card.gdshader and Yildirim signs (in other lanes' district files).
 
 ## Session 2026-12-08 (day): Lane B round 6, feel-first FX: nitro burst, contact FX, daylight drift smoke, world-space speed streaks (branch claude/lane-b-cars-8d729c)
