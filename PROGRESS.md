@@ -1,5 +1,13 @@
 # Progress
 
+## Session 2026-12-09 (cloud): signs and textures crisp on the phone (branch cloud/signs-textures, draft PR #19)
+- Trigger: owner on iPhone 16, TestFlight ios-perf-2 (9260bbfa): signs sparkle and blur. Builds on 6ec9cbee (plate and Nisantasi emission impostor mipmaps).
+- Audit of every texture .import under game/assets: 123 imports without mipmaps. 71 are UI or branding (2D, correct as is), 18 are unused Barcelona impostor copies (left alone, see test_mobile_readiness), 9 are Barcelona street plaques and 9 are the shared cc0 sets concrete_slab_wall, dirty_concrete and granite_tile_03 (lossless, used by Maslak). Only ns_trim_* (2048 px, cap 1024) and the plaques (cap 256) are capped below their source size.
+- Fixes (imports and sampler flags only): plaques get mipmaps (size stays 256x128); the 9 cc0 imports move from lossless to VRAM compressed with mipmaps (normals as RG); the Manrope-Bold glyph atlas gets mipmaps (Taksim Label3D shop signs, tram boards); ns_boutique_cards and ns_banner get high-quality compression (ASTC/BC7); ns_facade.gdshader samples albedo and emission anisotropically; neon.gdshader eases HDR energy toward 1.5 on strips under about 2 px and samples its mask anisotropically.
+- VRAM (estimated from iOS formats, not measured on a device): Nisantasi +0.8 MB, Taksim about +0.1 MB, Barcelona +0.1 MB, Maslak -22 MB (7 lossless 1024 px textures went from 28 MB to 6 MB).
+- New test: tests/test_sign_textures.gd (lettering textures HQ with mips, plaque mips, every cc0 texture VRAM compressed with mips, sign-font mips, sign shader filters).
+- Not done: ns_trim cap (+6 MB); Label3D texture_filter and MSDF, taksim_card.gdshader and Yildirim signs (in other lanes' district files).
+
 ## Session 2026-12-08 (day): Lane B round 6, feel-first FX: nitro burst, contact FX, daylight drift smoke, world-space speed streaks (branch claude/lane-b-cars-8d729c)
 - Nitro (game/fx/nitro_flame.gd): longer flame (0.9-1.5 m), a 0.3 s ignition pop (flame x1.6, light x2.5, road flash x3.5 in the light pool), an orange heat colour at the halo root, and x2.2 glow by day (CarFx passes daylight = headlights off). New game/fx/air_trail.gd: two thin world-space ribbons from the rear body corners while nitro burns, capped at 3 m and faded inside 1.5-4 m of the lens (an uncapped 18 m ribbon ran past the chase camera as white slabs). One draw, player only.
 - Contact (game/fx/sparks.gd): 90 sparks (was 60), faster and larger quads (0.11 x 0.85 m); a new 12-puff grey-brown debris emitter per burst, hidden between bursts.
