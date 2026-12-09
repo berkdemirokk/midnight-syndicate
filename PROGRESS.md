@@ -1,5 +1,16 @@
 # Progress
 
+## Session 2026-12-09: cloud lane race camera (branch cloud/race-camera, draft PR berkdemirokk/midnight-syndicate#22)
+Started at 12:01 Turkey time, after the 11:45 hard deadline; the work went on its own branch and merges nothing.
+- Owner feedback: "while playing we only watch the car's rear". game/camera/chase_camera.gd now has player views near, far, bumper and hood. The existing camera_toggle action (C, pad Y, the touch camera button already in touch_controls.gd) cycles them. The choice is saved in user://camera_view.cfg by the new game/camera/camera_view_store.gd, not in Settings: game/core/settings.gd belongs to another lane, and folding the view into the main save is a small follow-up there.
+- Near chase (new default, preset N): 3.9 m back (4.8 m at top speed), 0.86 m high, the look point 12 m ahead at 1.8 m. In the headless 16:9 test the car centre sits at 0.64 of the frame height, with the tail at 0.83. Lens 64 to 86 deg with speed. Far = the old preset D.
+- Turns and drifts: direction lag 0.32 s (was 0.25), corner swing 1.05 m (0.7), look-in 3.6 m (3.0), drift swing 1.6 m (1.2). Nitro: push-back 1.2 m (0.85), held 0.8 m (0.6), FOV kick +9 deg (+6), punch 4 deg (2), trauma 0.18 (0.12). Reduced motion and Steady still scale all of it. Wall, ceiling and side-wall checks are unchanged.
+- Grid intro (race_scene already calls start_grid_intro at the countdown): the path now bows 4 m out to the car's right, a flyby, and lands on the selected view at GO. The view button is ignored during the intro.
+- Capture override: --camview=near|far|bumper|hood.
+- No changes in game/race/** or game/vehicles/**.
+- Tests (Linux cloud container, Godot 4.7.2 headless, CPU): test_driver_camera 30/30 (3 new tests: view cycle and save, near framing, flyby hand-over; 4 retuned) and test_speed_feel (nitro hold follows nitro_hold_back_m) pass; test_reduced_motion and test_wave11_feel pass. test_race_scene, test_race_start and test_replay could not run locally (asset import incomplete in this container); CI runs them.
+- Known limit: on a phone wider than 16:9, wide_look_drop_m lowers the look point, so the car sits a little higher in the frame than in the 16:9 test. Not measured on an iPhone.
+
 ## Session 2026-12-08 (day): Lane B round 6, feel-first FX: nitro burst, contact FX, daylight drift smoke, world-space speed streaks (branch claude/lane-b-cars-8d729c)
 - Nitro (game/fx/nitro_flame.gd): longer flame (0.9-1.5 m), a 0.3 s ignition pop (flame x1.6, light x2.5, road flash x3.5 in the light pool), an orange heat colour at the halo root, and x2.2 glow by day (CarFx passes daylight = headlights off). New game/fx/air_trail.gd: two thin world-space ribbons from the rear body corners while nitro burns, capped at 3 m and faded inside 1.5-4 m of the lens (an uncapped 18 m ribbon ran past the chase camera as white slabs). One draw, player only.
 - Contact (game/fx/sparks.gd): 90 sparks (was 60), faster and larger quads (0.11 x 0.85 m); a new 12-puff grey-brown debris emitter per burst, hidden between bursts.
