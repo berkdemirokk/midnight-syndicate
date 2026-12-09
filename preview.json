@@ -1,0 +1,45 @@
+{
+ "resolution": "960x540",
+ "jobs": [
+  {
+   "name": "after_near_t10",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=10 --camview=near"
+  },
+  {
+   "name": "after_near_t16",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=16 --camview=near"
+  },
+  {
+   "name": "after_far_t10",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=10 --camview=far"
+  },
+  {
+   "name": "after_far_t16",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=16 --camview=far"
+  },
+  {
+   "name": "after_bumper_t10",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=10 --camview=bumper"
+  },
+  {
+   "name": "after_bumper_t16",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=16 --camview=bumper"
+  },
+  {
+   "name": "after_hood_t10",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=10 --camview=hood"
+  },
+  {
+   "name": "after_hood_t16",
+   "scenario": "tod_tracks",
+   "args": "--only=bogaz:night --preset=low --at=16 --camview=hood"
+  }
+ ]
+}
