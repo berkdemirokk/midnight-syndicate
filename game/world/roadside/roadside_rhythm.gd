@@ -20,15 +20,18 @@ const END_M: Dictionary = {
 	"bollard": {"low": 55.0, "medium": 80.0, "high": 100.0},
 	"delineator": {"low": 70.0, "medium": 110.0, "high": 130.0},
 }
-const KERB_GAP_M: float = 0.35  ## free gap between the corridor edge (kerb + CityBuilder.CORRIDOR_MARGIN_M) and the prop's near side
+const KERB_GAP_M: float = 0.2  ## free gap between the corridor edge (kerb + CityBuilder.CORRIDOR_MARGIN_M) and the prop's near side
 const MIN_BEHIND_M: float = 0.8  ## at least this much pavement left between the prop and the building line
 const CORNER_RADIUS_M: float = 140.0  ## bends tighter than this get delineators on their outside
 const CORNER_PROBE: int = 6  ## centreline samples either side for the bend radius (chord of about 2 x 6 x 4 m)
 const MIN_RUN: int = 3  ## a delineator run shorter than this many posts is dropped (a lone post reads as clutter)
+const GRID_M: float = 16.0  ## cell of the centreline sample grid for the global corridor check
 
 ## Placement result of the last plan(): kind -> instance count, plus distance stats to the racing line.
 var counts: Dictionary = {}
-var records: Array[Dictionary] = []  ## {kind, s, side, xf (builder space), line_m}
+var records: Array[Dictionary] = []  ## {kind, s, side, xf (builder space)}
+var rejected_cross: int = 0  ## spots dropped because another stretch of the circuit runs (or crosses) there
+var _grid: Dictionary = {}  ## Vector2i -> PackedInt32Array of centreline sample indices
 
 
 ## Builds the references under builder._geo (call after the parked cars, before the lights). Returns the planner.
@@ -54,6 +57,13 @@ func plan(b: CityBuilder, inst: Array = []) -> void:
 		b._dress_obs = b._dress_obstacles(inst)
 	var spacing: float = b._c_spacing
 	var lap: float = spacing * n
+	_grid.clear()
+	rejected_cross = 0
+	for k: int in n:
+		var cell := Vector2i(floori(b._c_pos[k].x / GRID_M), floori(b._c_pos[k].y / GRID_M))
+		if not _grid.has(cell):
+			_grid[cell] = PackedInt32Array()
+		(_grid[cell] as PackedInt32Array).append(k)
 	# 1. Outside of every bend tighter than CORNER_RADIUS_M: side per sample (0 = none).
 	var outside: PackedInt32Array = PackedInt32Array()
 	outside.resize(n)
@@ -85,6 +95,9 @@ func plan(b: CityBuilder, inst: Array = []) -> void:
 				var on_bend: bool = outside[i] == side
 				if (kind == "delineator") == on_bend:
 					var rec: Dictionary = _fit(b, i, float(side), half)
+					if not rec.is_empty() and _in_any_corridor(b, (rec["xf"] as Transform3D).origin, half):
+						rejected_cross += 1
+						rec = {}
 					if not rec.is_empty():
 						rec["kind"] = kind
 						rec["s"] = s
@@ -96,23 +109,73 @@ func plan(b: CityBuilder, inst: Array = []) -> void:
 		b._dress_obs.clear()
 
 
-## Racing-line distance of every placed prop (m): {min, median, max, share_2_6} where share_2_6 is the share within 2-6 m.
+## True when p (builder space) is inside the corridor of ANY stretch of the circuit, grown by KERB_GAP_M and half: the
+## builder's own check only searches the samples near the prop's own stretch, and a circuit that crosses or runs beside
+## itself (Dolapdere, Nisantasi, Yildirim) would get a bollard on the other road.
+func _in_any_corridor(b: CityBuilder, p: Vector3, half: float) -> bool:
+	var q := Vector2(p.x, p.z)
+	var c0 := Vector2i(floori(q.x / GRID_M), floori(q.y / GRID_M))
+	for dx: int in range(-1, 2):
+		for dy: int in range(-1, 2):
+			var cell := c0 + Vector2i(dx, dy)
+			if not _grid.has(cell):
+				continue
+			for k: int in (_grid[cell] as PackedInt32Array):
+				var d: Vector2 = q - b._c_pos[k]
+				var r: Vector2 = b._c_right[k]
+				var along: float = absf(d.dot(Vector2(r.y, -r.x)))
+				if along > b._c_spacing:
+					continue
+				if absf(d.dot(r)) < b._c_half[k] + KERB_GAP_M * 0.5 + half:
+					return true
+	return false
+
+
+## Distance (m) from every placed prop to the nearest point of the racing line (sampled every 2 m, same height band within
+## 4 m, so a stretch above or below does not count): {min, median, max, share_2_6, at_min} where share_2_6 is the share
+## within 2-6 m and at_min the prop position of the minimum. Props are in builder space; the track is the builder.
 func line_distance_stats(track: Track) -> Dictionary:
-	var d: PackedFloat32Array = PackedFloat32Array()
+	var pts: Array[Vector3] = []
+	var grid: Dictionary = {}
+	var s: float = 0.0
+	while s < track.length:
+		var t: Vector3 = track.get_tangent_at(s)
+		var p: Vector3 = track.get_point_at(s) + Vector3(-t.z, 0.0, t.x) * track.get_line_offset(s)
+		var cell := Vector2i(floori(p.x / GRID_M), floori(p.z / GRID_M))
+		if not grid.has(cell):
+			grid[cell] = []
+		(grid[cell] as Array).append(pts.size())
+		pts.append(track.to_local(p))
+		s += 2.0
+	var d: Array = []
+	var at_min := Vector3.ZERO
+	var best_min: float = INF
 	for rec: Dictionary in records:
-		var p: Vector3 = (rec["xf"] as Transform3D).origin
-		var s: float = track.get_progress(p)
-		var lat: float = track.get_lateral_offset(p, s)
-		d.append(absf(lat - track.get_line_offset(s)))
+		var o: Vector3 = (rec["xf"] as Transform3D).origin
+		var g: Vector3 = track.to_global(o)
+		var c0 := Vector2i(floori(g.x / GRID_M), floori(g.z / GRID_M))
+		var best: float = INF
+		for dx: int in range(-1, 2):
+			for dz: int in range(-1, 2):
+				for k: Variant in grid.get(c0 + Vector2i(dx, dz), []):
+					var q: Vector3 = pts[int(k)]
+					if absf(q.y - o.y) > 4.0:
+						continue
+					best = minf(best, Vector2(q.x - o.x, q.z - o.z).length())
+		if best == INF:
+			best = GRID_M  # nothing within a grid cell: at least that far
+		d.append(best)
+		if best < best_min:
+			best_min = best
+			at_min = o
 	if d.is_empty():
-		return {"min": 0.0, "median": 0.0, "max": 0.0, "share_2_6": 0.0}
-	var sorted: Array = Array(d)
-	sorted.sort()
+		return {"min": 0.0, "median": 0.0, "max": 0.0, "share_2_6": 0.0, "at_min": at_min}
+	d.sort()
 	var within: int = 0
-	for v: float in sorted:
+	for v: float in d:
 		if v >= 2.0 and v <= 6.0:
 			within += 1
-	return {"min": sorted[0], "median": sorted[sorted.size() / 2], "max": sorted[-1], "share_2_6": float(within) / float(sorted.size())}
+	return {"min": d[0], "median": d[d.size() / 2], "max": d[-1], "share_2_6": float(within) / float(d.size()), "at_min": at_min}
 
 
 ## -1 / +1: the side on the outside of a bend tighter than CORNER_RADIUS_M at sample i, 0 on a straight or gentle bend.
@@ -173,11 +236,16 @@ func emit(b: CityBuilder, preset_id: String) -> Node3D:
 	var draws: int = 0
 	for key: String in groups.keys():
 		var kind: String = key.get_slice("|", 0)
+		var centre := Vector3.ZERO
+		for xf: Transform3D in groups[key]:
+			centre += xf.origin
+		centre /= float((groups[key] as Array).size())
 		var proto: Dictionary = b._prototype(DIR + String(KINDS[kind]["file"]), "")
 		var end_m: float = float((END_M[kind] as Dictionary)[pid])
 		for m: Dictionary in proto["meshes"]:
 			var mmi: MultiMeshInstance3D = b._multimesh_node(m, groups[key], "rs_%s_%s_%s" % [kind, key.get_slice("|", 1), String(m["name"])], 0.0, end_m)
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.set_meta("centre", centre)  # builder space; tests read it (a headless run keeps no MultiMesh data)
 			root.add_child(mmi)
 			draws += (m["mesh"] as Mesh).get_surface_count()
 	root.set_meta("multimesh_surfaces", draws)
