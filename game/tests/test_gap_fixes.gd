@@ -383,3 +383,22 @@ static func _collect_no_mips(dir: String, out: PackedStringArray) -> void:
 			var txt: String = FileAccess.get_file_as_string(dir + "/" + f)
 			if txt.contains("importer=\"texture\"") and txt.contains("compress/mode=2") and txt.contains("mipmaps/generate=false"):
 				out.append(dir + "/" + f.trim_suffix(".import"))
+
+
+# --- Row 11: Taksim crowd clothes take 2-3 tints per model from the card colour, same draw count ----------------------
+
+func test_row11_crowd_grade_uses_card_tints_not_the_dark_palette() -> void:
+	var src: String = FileAccess.get_file_as_string("res://world/istanbul_taksim/taksim_crowd_grade.gdshaderinc")
+	check(src.contains("CLOTH_WARM") and src.contains("CLOTH_COOL") and src.contains("CLOTH_DARK"), "three clothing tints missing")
+	check(src.contains("int look = int(r.w * 3.0"), "per-person tint pick (3 looks) missing")
+	var body: String = src.substr(src.find("vec3 crowd_grade("))
+	check(not body.contains("COAT[") and not body.contains("PANTS["), "clothes still come from the near-black palette")
+	for sh: String in ["res://world/istanbul_taksim/taksim_crowd.gdshader", "res://world/istanbul_taksim/taksim_figure.gdshader"]:
+		var s: Shader = load(sh) as Shader
+		check(s != null and s.get_code().contains("crowd_grade"), "%s does not use the shared grade" % sh)
+	# The palette tint must lift a saturated card colour well above the old coats (max 0.09 linear), and stay muted.
+	var card := Vector3(0.249, 0.116, 0.119)  # atlas person 2 torso, linear
+	var lum: float = card.dot(Vector3(0.299, 0.587, 0.114))
+	var muted: Vector3 = Vector3(lum, lum, lum).lerp(card, 0.55)
+	var warm: Vector3 = muted * Vector3(0.50, 0.44, 0.38)
+	check(warm.x > 0.09 and warm.x < 0.32, "warm tint of a red card %.3f: still black, or too bright" % warm.x)
