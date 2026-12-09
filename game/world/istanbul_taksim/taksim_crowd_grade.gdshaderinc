@@ -16,7 +16,7 @@ const vec3 HAIR[7] = vec3[7](
 	vec3(0.006, 0.005, 0.005), vec3(0.012, 0.009, 0.008), vec3(0.022, 0.012, 0.007), vec3(0.045, 0.027, 0.013),
 	vec3(0.008, 0.007, 0.007), vec3(0.11, 0.105, 0.10), vec3(0.10, 0.065, 0.028));
 
-const float CLOTH_KEEP_SAT = 0.55;  // share of the card's saturation kept (the atlas is baked in flat saturated colours)
+const float CLOTH_KEEP_SAT = 0.45;  // share of the card's saturation kept (the atlas is baked in flat saturated colours)
 const vec3 CLOTH_WARM = vec3(0.50, 0.44, 0.38);
 const vec3 CLOTH_COOL = vec3(0.36, 0.40, 0.46);
 const vec3 CLOTH_DARK = vec3(0.16, 0.16, 0.17);

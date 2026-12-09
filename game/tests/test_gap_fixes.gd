@@ -440,6 +440,6 @@ func test_row11_crowd_grade_uses_card_tints_not_the_dark_palette() -> void:
 	# The palette tint must lift a saturated card colour well above the old coats (max 0.09 linear), and stay muted.
 	var card := Vector3(0.249, 0.116, 0.119)  # atlas person 2 torso, linear
 	var lum: float = card.dot(Vector3(0.299, 0.587, 0.114))
-	var muted: Vector3 = Vector3(lum, lum, lum).lerp(card, 0.55)
+	var muted: Vector3 = Vector3(lum, lum, lum).lerp(card, 0.45)
 	var warm: Vector3 = muted * Vector3(0.50, 0.44, 0.38)
 	check(warm.x > 0.09 and warm.x < 0.32, "warm tint of a red card %.3f: still black, or too bright" % warm.x)
