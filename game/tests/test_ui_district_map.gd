@@ -195,3 +195,4 @@ func test_backdrop_with_zero_height_returns() -> void:
 	c.queue_redraw()
 	await frames(2)
 	check(is_instance_valid(c), "zero-height backdrop draw did not return")
+	await cleanup([c])

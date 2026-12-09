@@ -152,7 +152,7 @@ func is_go_enabled() -> bool:
 
 
 func get_detail_texts() -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := PackedStringArray([_d_crew.text])  # the crew line sits above the scrolling body
 	for l: Node in _d_body.find_children("*", "Label", true, false):
 		out.append((l as Label).text)
 	return out
