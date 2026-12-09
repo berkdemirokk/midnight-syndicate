@@ -1,6 +1,6 @@
 # Progress
 
-## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes, draft PR berkdemirokk/midnight-syndicate#26)
+## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
 - Row 2 (f8f0091f, 34480723): RaceScene.retry() waits for the old world's tree_exited plus one frame before _build_race(), so two worlds never live at once; a double tap is ignored; pause RESTART still works. Unused RaceScene.preloaded_track is released (in _load_track, on retry, on _exit_tree); LoadingScreen drops finished background loads when it leaves before the hand-over. RaceHUD._unbind skips freed emitters.
 - Row 3 (fdc0c053): new core/memory_relief.gd, called from Router on NOTIFICATION_OS_MEMORY_WARNING: drops the preloaded track, and outside a race the wheel-batch, draw-merge and traffic mesh caches (in a race live cars share them). The garage drops off-screen car thumbnails (26 of 30 in the headless test) and reloads them on scroll.
