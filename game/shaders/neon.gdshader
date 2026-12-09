@@ -11,7 +11,7 @@ uniform float flicker_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float flicker_speed : hint_range(0.0, 30.0) = 7.0;
 // Scrolls the UV along x, for arrow signs. Zero for static signs.
 uniform vec2 scroll_speed = vec2(0.0, 0.0);
-uniform sampler2D mask_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D mask_tex : filter_linear_mipmap, repeat_enable;
 uniform bool use_mask = false;
 
 void fragment() {
@@ -27,11 +27,6 @@ void fragment() {
 	if (use_mask) {
 		m = texture(mask_tex, uv).r;
 	}
-	// Minified strips (thinner than ~2 px on screen) crawl and sparkle at HDR energy: the glow pass blooms whichever
-	// pixel the strip happens to cover this frame. Ease the energy toward 1.5 as the UV footprint per pixel grows.
-	vec2 fw = fwidth(UV);
-	float thin = smoothstep(0.3, 1.0, max(fw.x, fw.y));
-	float e = mix(energy, min(energy, 1.5), thin);
-	ALBEDO = base_color.rgb * e * flick * m;
+	ALBEDO = base_color.rgb * energy * flick * m;
 	ALPHA = base_color.a * m;
 }

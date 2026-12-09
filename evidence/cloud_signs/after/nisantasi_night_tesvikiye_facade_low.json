@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 0.999,
+  "luma_min": 0.0,
+  "name": "nisantasi_night_tesvikiye_facade_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 198,
+    "draw_calls_min": 198,
+    "driver": "vulkan",
+    "fps": 1.801,
+    "frame_ms_avg": 555.244,
+    "frame_ms_p95": 702.757,
+    "frame_ms_p99": 1769.967,
+    "frames": 60,
+    "objects": 198,
+    "os": "Linux",
+    "primitives": 95021,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 318.238,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/nisantasi_gate/nisantasi_night_tesvikiye_facade_low.png",
+  "preset": "low",
+  "render": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_type": "cpu",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "nopt",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "fxaa",
+    "showroom": false,
+    "software_renderer": true,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "scenario": "nisantasi_gate"
+}
