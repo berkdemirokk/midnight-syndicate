@@ -1,0 +1,387 @@
+{
+  "bogaz": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        50.82,
+        48.2
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 2,
+      "laps_s": [
+        55.1,
+        52.22
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [
+        [
+          1138,
+          186
+        ],
+        [
+          1144,
+          187
+        ],
+        [
+          1279,
+          153
+        ],
+        [
+          1283,
+          154
+        ],
+        [
+          1288,
+          156
+        ],
+        [
+          1296,
+          158
+        ],
+        [
+          1299,
+          158
+        ],
+        [
+          1304,
+          157
+        ],
+        [
+          1307,
+          156
+        ],
+        [
+          1323,
+          153
+        ],
+        [
+          1324,
+          152
+        ],
+        [
+          1465,
+          166
+        ]
+      ],
+      "wall_contact_s": 7.73,
+      "wall_episodes": 26
+    },
+    "line_min_room_m": 2.43,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 789
+  },
+  "city": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        64.97,
+        62.25
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        75.92,
+        72.78
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.8,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 1326
+  },
+  "dolapdere": {
+    "ai": {
+      "finished": true,
+      "hits": 2,
+      "laps_s": [
+        75.62,
+        72.93
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [
+        [
+          798,
+          62
+        ],
+        [
+          798,
+          60
+        ]
+      ],
+      "wall_contact_s": 0.03,
+      "wall_episodes": 2
+    },
+    "assist": {
+      "finished": true,
+      "hits": 6,
+      "laps_s": [
+        95.33,
+        93.63
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [
+        [
+          748,
+          30
+        ],
+        [
+          749,
+          27
+        ],
+        [
+          752,
+          28
+        ],
+        [
+          755,
+          37
+        ],
+        [
+          758,
+          40
+        ],
+        [
+          2496,
+          46
+        ],
+        [
+          2499,
+          43
+        ],
+        [
+          748,
+          30
+        ],
+        [
+          748,
+          26
+        ],
+        [
+          752,
+          28
+        ],
+        [
+          755,
+          36
+        ],
+        [
+          758,
+          40
+        ]
+      ],
+      "wall_contact_s": 3.27,
+      "wall_episodes": 14
+    },
+    "line_min_room_m": 0.41,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 1730
+  },
+  "galata": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        42.9,
+        39.93
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        47.1,
+        45.07
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.65,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 897
+  },
+  "maslak": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        53.83,
+        50.68
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        59.93,
+        56.57
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 4.48,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 739
+  },
+  "nisantasi": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        46.15,
+        43.02
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [
+        [
+          515,
+          68
+        ],
+        [
+          516,
+          67
+        ],
+        [
+          518,
+          66
+        ],
+        [
+          516,
+          69
+        ],
+        [
+          517,
+          68
+        ],
+        [
+          518,
+          67
+        ]
+      ],
+      "wall_contact_s": 0.43,
+      "wall_episodes": 6
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        60.67,
+        58.83
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.26,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 1076
+  },
+  "taksim": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        55.52,
+        52.77
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        67.52,
+        64.77
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.32,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 1034
+  },
+  "yildirim": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        54.27,
+        51.85
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [
+        [
+          777,
+          73
+        ],
+        [
+          775,
+          72
+        ],
+        [
+          777,
+          68
+        ]
+      ],
+      "wall_contact_s": 0.22,
+      "wall_episodes": 3
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        71.78,
+        70.17
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.47,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 990
+  }
+}

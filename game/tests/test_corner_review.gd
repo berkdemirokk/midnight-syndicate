@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
 ## Corner review (speed-feel lane 2026-12-09), from the track data the AI drives: per race track the corners with the
 ## largest speed drop on the racing-line speed profile, and the stretches where the racing line runs closer to the kerb
-## than a car's half width (the AI aims at the wall there). Metrics only, plus one check that ties it to RoadsideRhythm:
+## than a car's half width (the AI aims at the wall there). Checks: no such stretch on any track (the apex line is clamped
+## to the real kerbs since 2026-12-09: CityBuilder loads its corridor before Track._build_line), and, tied to RoadsideRhythm,
 ## the three slowest corners (under SLOW_CORNER_KMH) of every track carry delineators on their outside within CORNER_REACH_M.
 
 const TRACKS: Dictionary = {
@@ -81,8 +82,12 @@ func test_corner_review() -> void:
 			elif run_start >= 0.0:
 				tight.append({"from_s": roundi(run_start), "to_s": roundi(s2), "worst_room_m": snappedf(worst, 0.1)})
 				run_start = -1.0
+		if run_start >= 0.0:  # a run still open at the end of the lap counts too
+			tight.append({"from_s": roundi(run_start), "to_s": roundi(float(n) * STEP_M), "worst_room_m": snappedf(worst, 0.1)})
 		metric("corners_%s_line_past_kerb" % key, tight.slice(0, 12))
 		metric("corners_%s_line_past_kerb_runs" % key, tight.size())
+		check(tight.is_empty(), "%s: racing line keeps %.1f m (car half width) inside both kerbs everywhere, %d runs past it %s"
+			% [key, CAR_HALF_W, tight.size(), str(tight.slice(0, 4))])
 		# The three slowest corners carry delineators on their outside.
 		var rr: RoadsideRhythm = city.roadside
 		var dels: Array[Vector3] = []

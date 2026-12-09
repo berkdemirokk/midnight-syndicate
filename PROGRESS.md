@@ -1,5 +1,49 @@
 # Progress
 
+## Session 2026-12-09 (cloud, no GPU): apex racing line clamped to the real kerbs (branch claude/gifted-rubin-j3a65h, base cloud/speed-feel aac9dcc7)
+- Cause: `CityBuilder._ready()` ran `_build_line()` before `_load_corridor()`, so `Track._build_apex_line` clamped the
+  apex offset with the fallback `Track.get_road_span` (+-width/2 around the layout racing line). That layout line is
+  already shifted up to 3.2 m from the road centre, so the shift was applied twice.
+- Fix (`game/world/city_01/city_builder.gd`, `game/world/track.gd`): the corridor loads before `_build_line()`. The apex
+  clamp now uses each kerb line on its own (`get_kerb_span`, the measure `test_corner_review` uses) through a new
+  virtual, `Track._line_kerb_spans()`. CityBuilder overrides it with a walk that searches the nearest centreline sample
+  near the previous one (+-40 samples, full scan only as a fallback), not one full scan per sample. A road narrower than
+  2 x 1.5 m margin pins the line to the road centre. `get_road_span`/`get_kerb_span` share one `_nearest_c`/`_centre_lat`
+  helper (same results as before). The track layout data is unchanged. `set_reversed` still mirrors the clamped line.
+- `test_corner_review` now has a check: 0 `line_past_kerb` runs on every track. A run still open at the end of the lap
+  now counts too. Result: Dolapdere 4 -> 0, Nisantasi 5 -> 0, Yildirim 4 -> 0, Taksim 2 -> 0, the other four stay 0.
+  The smallest kerb room left is 0.26 m (Nisantasi) beyond the car half width.
+- Who reads the apex line: NOT the AI rivals or the career bot. `AIDriver.use_racing_line` is off (measured worse on
+  2026-11-28; `test_racing_line` asserts it stays off), so rivals steer on the centre line plus bend bias. The readers
+  are the player's ASSIST steering mode (`PlayerDriver._assist_steer`/`_assist_speed`: pure pursuit to the line and, with
+  no pedal held, its line speed) and `RoadsideRhythm.line_distance_stats`.
+- Before/after, container (Linux, 4 vCPU, CPU headless, fixed 60 fps, Low preset, no parked cars, Noctra Sable from grid
+  slot 0, two laps). New probe `game/devtools/line_lap_probe.gd`. JSON: `evidence/racing_line/line_lap_probe_{base_aac9dcc7,fix}.json`.
+  - AI solo (control, skill 1.0): identical to the hundredth on all 8 tracks; stuck 0, resets 0 everywhere, both runs.
+  - ASSIST, no input (lap 1 / lap 2 s, wall-contact s / touches / hits):
+
+    | track | before | after |
+    |---|---|---|
+    | Dolapdere | 94.20 / 92.47, 4.18 s / 23 / 6 | 95.33 / 93.63, 3.27 s / 14 / 6 |
+    | Nisantasi | 59.85 / 58.03, 1.87 s / 15 / 4 | 60.67 / 58.83, 0 / 0 / 0 |
+    | Yildirim | 70.72 / 69.08, 0.38 s / 9 / 3 | 71.78 / 70.17, 0 / 0 / 0 |
+    | Taksim | 67.38 / 64.65, 0 | 67.52 / 64.77, 0 |
+    | City 01, Maslak, Bogaz, Galata | unchanged (Bogaz keeps 7.73 s / 26 / 2 at s 1138-1465, 150-187 km/h: not a line issue) | unchanged |
+
+    The laps are about 1 s slower on the three hairpin tracks because the line speed no longer counts on an apex past
+    the kerb. No time below 5 km/h in any assist run. Still open: the assist car touches the wall in the Dolapdere
+    hairpin at s 748-758 (26-40 km/h) and at s 2496, although the line keeps 0.41 m or more of room there. That is
+    assist steering (6 deg cap) or hairpin geometry, not the line.
+- Roadside side effect (`test_roadside_rhythm` metric): the smallest prop-to-line distance goes 0.0 -> 2.0 m (Dolapdere),
+  0.1 -> 2.0 (Nisantasi), 1.2 -> 2.3 (Taksim), 0.4 -> 2.2 (Yildirim).
+- Tests (container, same 31 files on base and fix: test_city_01, all test_istanbul_*, test_ai_*, test_wave11_ai,
+  test_career_bot, test_career_stuck, test_racing_line, test_steer_assist, test_roadside_rhythm, test_speed_feel,
+  test_corner_review, test_traffic*, test_pursuit_tactics, test_yildirim_details): base 148/0 failed, fix 148/0 failed.
+  5-car AI `wall_s` moved 0.1-0.2 s on Bogaz, Galata and Maslak: their line did not change and the AI does not read it,
+  so this is run-to-run noise. No other metric moved. Load time: no measurable change (noise from parallel runs, within +-300 ms).
+- Career bot: unchanged by construction (it drives AIDriver, racing line off). `career-bot.yml` now also triggers on
+  `game/world/track.gd` and `game/world/city_01/city_builder.gd`, so the push runs it on GitHub.
+
 ## Session 2026-12-09 (cloud, no GPU): speed feel at the same km/h (branch cloud/speed-feel, base integration/merge-all-2026-12-08 d06bd741)
 - Roadside references: new game/world/roadside/roadside_rhythm.gd (RoadsideRhythm), called once from CityBuilder._ready after the parked cars (`_build_roadside`, `roadside_enabled` export), so every CityBuilder track gets it (the 8 race tracks and Barcelona). Kit props already in the repo only: prop_street_bollard_stone (220 tris, 2 surfaces) every 6 m on both kerbs, staggered; prop_street_bollard_flex (red-white delineator, 240 tris, 3 surfaces) every 4 m on the outside of bends tighter than 140 m radius (runs of 3+). They stand 0.2 m behind the corridor edge (kerb + 0.5 m), behind the TrackGuard wall, with no colliders. Placement goes through the builder's own checks (corridor margin, building line, box colliders, layout furniture and lamps, street dressing), plus a new global check against the corridor of every other stretch of the circuit. Each kind is one MultiMesh per mesh per 48 m of lap, no shadows, view range bollards 55/80/100 m and delineators 70/110/130 m (Low/Medium/High). `--no-roadside` switches it off for A/B runs.
 - Counts (headless, Medium): City 571 bollards + 167 delineators, Maslak 672 + 53, Bogaz 687 + 24, Galata 415 + 85, Yildirim 441 + 97, Dolapdere 744 + 95, Taksim 586 + 79, Nisantasi 302 + 75. Fill 0.92-1.0 of the 6 m slots. Most roadside MultiMesh surfaces within view range at any point on the lap, before frustum culling: 16 (Bogaz) to 31 (Nisantasi). That is an upper bound on the added draws. NOT a measured frame: no lavapipe race frame finished (see below). Distance to the racing line: median 7.2-9.9 m. Only 0-16 % sit within 2-6 m: the kerbs are 5.25-9 m from the centre, so nearer would mean on the road.
