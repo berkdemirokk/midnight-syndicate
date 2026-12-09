@@ -1,0 +1,2 @@
+[CAPTURE] run preset=medium profile=desktop adapter_type=cpu lighting_valid=true adapter=llvmpipe (LLVM 20.1.2, 256 bits)
+tod_tracks: COUNTS maslak/day_medium draws=135 prims=139603
