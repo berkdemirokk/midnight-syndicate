@@ -256,3 +256,35 @@ func test_row17_tail_lamp_rest_level() -> void:
 	check_range(CarMaterials.REAR_REST, 2.6, 3.0, "rear lamp rest multiplier")
 	check(CarMaterials.REAR_REST > 1.3, "rest level under the 1.3 glow threshold: running lights would not glow at all")
 	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 2.0, "braking no longer stands out from the running light")
+
+
+# --- Row 13: phone Low races at a confirmed 0.8 scale with a sane dynamic floor ---------------------------------------
+
+func test_row13_phone_low_scale_confirmed_desktop_low_unchanged() -> void:
+	var phone: GraphicsPreset = GraphicsPreset.build("low", 1)
+	var desk: GraphicsPreset = GraphicsPreset.build("low", 0)
+	check(phone.scaling_confirmed_on_device, "phone Low scale not confirmed: it would draw at native scale")
+	check(is_equal_approx(phone.scale_on(false), 0.8), "phone Low scale %.2f, expected 0.8" % phone.scale_on(false))
+	check(phone.dynamic_resolution, "phone Low lost its dynamic resolution request")
+	check(phone.min_scaling_3d_scale >= 0.7 - 0.001 and phone.min_scaling_3d_scale < phone.scaling_3d_scale, "phone Low dynamic floor %.2f not in [0.7, scale)" % phone.min_scaling_3d_scale)
+	check(phone.scale_on(false) < GraphicsPreset.build("medium", 1).scale_on(false), "phone Low draws more pixels than phone Balanced")
+	check(is_equal_approx(desk.scaling_3d_scale, 0.67) and not desk.scaling_confirmed_on_device, "desktop Low changed (golden frames are desktop)")
+	# Settings on the phone profile: dynamic resolution runs and stays inside [floor, 0.8].
+	GraphicsPreset.set_phone_profile_for_test(1)
+	var s: Node = (load("res://core/settings.gd") as GDScript).new()
+	s.config_path = "user://test_gap_row13_settings.cfg"
+	s.set_preset("low")
+	check(s.get_dynamic_resolution(), "phone Low did not turn dynamic resolution on")
+	var lo: float = 1.0
+	var hi: float = 0.0
+	for i: int in 600:
+		lo = minf(lo, s.dynamic_resolution_tick(40.0, 1.0 / 60.0))
+	for i: int in 600:
+		hi = maxf(hi, s.dynamic_resolution_tick(4.0, 1.0 / 60.0))
+	metric("row13_dyn_range", [snappedf(lo, 0.01), snappedf(hi, 0.01)])
+	check(lo >= GraphicsPreset.PHONE_LOW_DYN_FLOOR - 0.001, "dynamic resolution went below the phone Low floor (%.2f)" % lo)
+	check(lo < GraphicsPreset.PHONE_LOW_SCALE - 0.001, "slow frames never stepped the scale down")
+	check(is_equal_approx(hi, GraphicsPreset.PHONE_LOW_SCALE), "fast frames climbed to %.2f, expected the 0.8 cap" % hi)
+	s.free()
+	GraphicsPreset.set_phone_profile_for_test(-1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_gap_row13_settings.cfg"))

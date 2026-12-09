@@ -55,6 +55,8 @@ static func build(preset_id: String, phone: int = -1) -> GraphicsPreset:
 			p.race_mesh_lod_threshold = 4.0
 			p.anisotropy = Viewport.ANISOTROPY_4X
 			p.positional_shadow_halved = true
+			if phone == 1 or (phone < 0 and is_phone_profile()):
+				_phone_low(p)
 		"high":
 			p.scaling_3d_scale = 1.0
 			p.msaa_3d = Viewport.MSAA_2X
@@ -85,6 +87,20 @@ static func _phone_medium(p: GraphicsPreset) -> void:
 	p.anisotropy = Viewport.ANISOTROPY_8X
 	p.scaling_3d_scale = 0.85
 	p.scaling_confirmed_on_device = true  # owner decision, not a device measurement: undo here if the iPhone looks soft
+
+
+## Low on a phone (gap audit row 13): Low asked for 0.67 and dynamic resolution, but neither applied on a phone (scale
+## unconfirmed), so the cheapest tier drew more pixels than Balanced at 0.85. Owner decision 2026-12-09, like
+## _phone_medium: race 3D scale 0.8, not 0.67 (the 0.67 phone-profile frames looked smeared, PROGRESS lowdist), and
+## dynamic resolution may step down only to 0.7 under load. Not a device measurement: undo here if the iPhone looks soft.
+const PHONE_LOW_SCALE: float = 0.8
+const PHONE_LOW_DYN_FLOOR: float = 0.7
+
+
+static func _phone_low(p: GraphicsPreset) -> void:
+	p.scaling_3d_scale = PHONE_LOW_SCALE
+	p.min_scaling_3d_scale = PHONE_LOW_DYN_FLOOR
+	p.scaling_confirmed_on_device = true  # owner decision, not a device measurement
 
 
 ## The 3D scale the renderer uses: the preset value on desktop or once confirmed on device, else 1.0. A desktop run with
