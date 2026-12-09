@@ -283,7 +283,7 @@ func _refresh_text() -> void:
 	for id: String in _diff_btns:
 		var d: Button = _diff_btns[id]
 		var sel: bool = id == Settings.difficulty
-		d.text = I18n.t("settings.diff_" + id)
+		d.text = I18n.t(SettingsMenu.DIFF_KEYS[Settings.DIFFICULTY_IDS.find(id)])
 		d.add_theme_color_override("font_color", MSTheme.PEARL if sel else MSTheme.TITANIUM)
 		for state: String in ["normal", "hover", "pressed"]:
 			if sel:
