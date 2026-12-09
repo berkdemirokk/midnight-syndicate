@@ -44,7 +44,7 @@ func test_nitro_camera_holds_then_releases_over_0_6_s() -> void:
 	cam._kick_clock = 10.0  # the ignition push is long gone
 	cam._update_feel(0.0)
 	metric("hold_back_m", cam.kick_back_m)
-	check_range(cam.kick_back_m, 0.59, 0.61, "camera held back 0.6 m while the nitro state is full")
+	check_range(cam.kick_back_m, cam.nitro_hold_back_m - 0.01, cam.nitro_hold_back_m + 0.01, "camera held back nitro_hold_back_m (0.8 m since 2026-12-09) while the nitro state is full")
 	for i: int in 18:  # 0.3 s
 		cam._update_lens(1.0 / 60.0)
 	metric("nitro_kick_at_0_3_s", cam.nitro_kick)
