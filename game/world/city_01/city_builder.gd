@@ -155,6 +155,7 @@ const PARKED_LOD_END_PHONE_M: Array[float] = [25.0, 70.0, 150.0]
 const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bogaz Low launch over 230k primitives (fx/perf, from the earlier perf lane's fq/perf-wip)
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
+@export var roadside_enabled: bool = true  ## kerb bollards and bend delineators (RoadsideRhythm), the near speed references
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
 @export var parked_seed: int = 7
 @export var parked_cell_m: float = 40.0  ## parked cars are grouped in cells this size and culled per cell
@@ -230,6 +231,7 @@ var _c_spacing: float = 2.0
 var _solid: Array[Dictionary] = []  ## {inv, half}: world-to-box transform and half size of every building and box prop collider
 var _dress_lap: float = 0.0
 var _dress_obs: Array[Dictionary] = []  ## {pos: Vector2, r: float}: street furniture the dressing keeps clear of
+var roadside: RoadsideRhythm = null  ## the kerb speed references of this build (tests read counts and records)
 var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprint, transform and log fields
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
@@ -280,6 +282,7 @@ func _ready() -> void:
 	_build_props(inst, lap, n_chunks)
 	_dress_districts(inst, lap, n_chunks)
 	_build_parked_cars(lap)
+	_build_roadside(inst)
 	_build_lights(d["lights"], inst)
 	_build_lamp_pools(d["lights"])
 	_build_facade_wash(d["lights"], inst)
@@ -1660,6 +1663,15 @@ func _parked_range(mmi: MultiMeshInstance3D, begin_m: float, end_m: float) -> vo
 	mmi.visibility_range_end_margin = fade
 	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if fade > 0.0 else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Near speed references at the kerbs (RoadsideRhythm): bollards both sides, delineators on the outside of the bends.
+func _build_roadside(inst: Array) -> void:
+	if not roadside_enabled or _c_pos.is_empty():
+		return
+	roadside = RoadsideRhythm.build(self, Settings.get_preset_id(), inst)
+	stats["roadside_counts"] = roadside.counts.duplicate()
+	print("CityBuilder: roadside %s" % [roadside.counts])
 
 
 ## Parked cars on the kerb side outside the race corridor, kept clear of building and box prop colliders.

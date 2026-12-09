@@ -639,19 +639,25 @@ func test_side_wall_limits_camera_swing() -> void:
 	await _finish()
 
 
-func test_nitro_ignition_adds_no_post_blur() -> void:
-	# The speed blur and its nitro burst were removed on 2026-11-30 (owner: smeared screen edges at speed).
+func test_nitro_ignition_blur_is_nitro_only() -> void:
+	# The speed blur was removed on 2026-11-30 (owner: smeared screen edges at speed). Since the 2026-12-09 speed-feel lane the
+	# blur taps serve a nitro-only edge blur: none at 250 km/h without nitro, a burst at ignition where the preset has taps.
 	var fx := PostFx.new()
 	_nodes.append(add(fx))
 	await frames(2)
 	fx.set_speed(250.0, false)
 	await frames(2)
+	var mat: ShaderMaterial = fx._rect.material as ShaderMaterial
+	var before: float = mat.get_shader_parameter("blur")
+	check(before == 0.0, "no screen blur at 250 km/h without nitro, got %.3f" % before)
 	fx.set_speed(250.0, true)
 	await frames(1)
-	var mat: ShaderMaterial = fx._rect.material as ShaderMaterial
 	var shown: float = mat.get_shader_parameter("blur")
 	metric("blur_at_ignition", shown)
-	check(shown == 0.0, "no screen blur at 250 km/h with nitro ignition, got %.3f" % shown)
+	if fx._taps > 0:
+		check(shown > 0.2, "nitro ignition shows the edge blur, got %.3f" % shown)
+	else:
+		check(shown == 0.0, "no blur taps on this preset, got %.3f" % shown)
 	await _finish()
 
 
