@@ -34,15 +34,18 @@ const PRESETS: Dictionary = {
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
 	"D": {"rest": 4.75, "top": 5.0, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
 	## N is the near chase (owner feedback 2026-12-09, "we only watch the car's rear"): lower and closer, the look point further
-	## ahead and higher so the car sits in the lower third and the road fills the frame; more pull-back and lens with speed.
-	"N": {"rest": 3.9, "top": 4.8, "height": 0.86, "look_h": 1.8, "ahead": 12.0, "fov_rest": 64.0, "fov_top": 86.0},
+	## ahead so the car sits in the lower third and the road fills the frame; more pull-back and lens with speed. Height 1.55 m
+	## (was 0.86): from below the rear-wing line the wing cut the road ahead in every race frame (GPU capture 2026-12-09).
+	"N": {"rest": 4.6, "top": 5.4, "height": 1.55, "look_h": 1.15, "ahead": 14.0, "fov_rest": 64.0, "fov_top": 86.0},
+	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
+	"F": {"rest": 6.0, "top": 6.9, "height": 2.0, "look_h": 1.0, "ahead": 15.0, "fov_rest": 60.0, "fov_top": 78.0},
 }
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
 ## (a PRESETS key each), bumper/hood are HOOD-mode mounts. The choice is kept in ViewStore.
 const ViewStore = preload("res://camera/camera_view_store.gd")
 const VIEWS: PackedStringArray = ["near", "far", "bumper", "hood"]
 const DEFAULT_VIEW: String = "near"
-const VIEW_PRESET: Dictionary = {"near": "N", "far": "D"}
+const VIEW_PRESET: Dictionary = {"near": "N", "far": "F"}
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
 const BRAKE_ATTACK_S: float = 0.14
