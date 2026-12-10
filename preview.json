@@ -1,4 +1,3 @@
 {"resolution": "960x540", "jobs": [
- {"name": "taksim_night_low", "scenario": "taksim_gate", "args": "--tod=night --preset=low --timeout=6000"},
  {"name": "yildirim_night_low", "scenario": "yildirim_gate", "args": "--tod=night --preset=low --timeout=6000"}
 ]}
