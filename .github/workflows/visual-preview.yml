@@ -103,9 +103,8 @@ jobs:
           for try in 1 2; do
             echo "=== try $try ===" >> "$LOG"
             timeout -k 30 45m xvfb-run -a -s "-screen 0 ${RES}x24" \
-              godot --path game --audio-driver Dummy --resolution "$RES" \
-              res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} >> "$LOG" 2>&1
-            rc=$?
+              godot --path game --audio-driver Dummy --resolution "$RES" ${{ matrix.godot_args }} \
+              res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} >> "$LOG" 2>&1 && rc=0 || rc=$?
             echo "=== try $try exit $rc ===" >> "$LOG"
             [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] && break
           done

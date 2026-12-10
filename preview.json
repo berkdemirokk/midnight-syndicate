@@ -1,5 +1,4 @@
 {"resolution": "960x540", "jobs": [
- {"name": "bogaz_mosque_day_low", "scenario": "bogaz_landmarks", "args": "--tods=day --views=mosque --preset=low --phone-profile --timeout=2600"},
- {"name": "bogaz_bridge_day_low", "scenario": "bogaz_landmarks", "args": "--tods=day --views=bridge --preset=low --phone-profile --timeout=2600"},
- {"name": "night_rain_low", "scenario": "car_night_rain", "args": "--car=kestrel_strike --preset=low --phone-profile --timeout=2600"}
+ {"name": "bogaz_mosque_day_low", "scenario": "bogaz_landmarks", "args": "--tods=day --views=mosque --preset=low --phone-profile --timeout=600"},
+ {"name": "bogaz_bridge_day_low", "scenario": "bogaz_landmarks", "args": "--tods=day --views=bridge --preset=low --phone-profile --timeout=600"}
 ]}

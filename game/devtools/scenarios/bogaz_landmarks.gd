@@ -15,6 +15,7 @@ func run() -> void:
 	var tods: PackedStringArray = _list("--tods=", PackedStringArray(["day", "sunset", "night"]))
 	var views: PackedStringArray = _list("--views=", VIEWS)
 	tree.auto_accept_quit = false
+	RaceScene.warmup_enabled = false  # stills only: the pipeline warm-up walks the whole Bogaz route, hours on a CPU renderer (lavapipe)
 	for tod: String in tods:
 		await _one(tod, views)
 
