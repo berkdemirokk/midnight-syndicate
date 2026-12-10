@@ -24,8 +24,10 @@ const QUAY_MIN_M: float = 5.0  ## a shorter free stretch stays open water
 const QUAY_CHUNK: int = 6  ## modules per MultiMesh: one draw per surface per chunk
 ## s intervals the quay and houses leave alone: the mosque quay (Landmarks), the two ferry piers
 const KEEP_OUT: Array = [[246.0, 354.0], [386.0, 422.0], [626.0, 658.0]]
-const LOD_RANGES: Array = [[0.0, 150.0], [150.0, 300.0], [300.0, 1600.0]]  ## LOD0 (window frames, eaves, shutters) out to 150 m: at 80 m the houses read as plain boxes
-const LOD_RANGES_LOW: Array = [[0.0, 60.0], [60.0, 260.0], [260.0, 1600.0]]  ## the chase view meets the first house at 70 to 200 m: sashes, shutters and brackets (LOD1) stay that far
+## LOD2 is the photo elevation: it starts where the kit LOD1 is under about 110 px wide; nearer, the mipmapped photo
+## blurred its trim into the paint and the kit's crisp frames read better
+const LOD_RANGES: Array = [[0.0, 150.0], [150.0, 250.0], [250.0, 1600.0]]  ## LOD0 (window frames, eaves, shutters) out to 150 m: at 80 m the houses read as plain boxes
+const LOD_RANGES_LOW: Array = [[0.0, 60.0], [60.0, 200.0], [200.0, 1600.0]]  ## the chase view meets the first house at 70 to 200 m: sashes, shutters and brackets (LOD1) stay that far
 const QUAY_END_M: float = 420.0
 const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: the planar mirror leaves it out (PlanarReflection.excluded_layers)
 const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
@@ -41,6 +43,14 @@ const SURFACES: Dictionary = {
 	"M_Paving": [Color(0.95, 0.93, 0.9), "concrete_pavers_02", 2.0, 0.8, 1.0, 0.5, 2.2],
 	"M_Roof": [Color(0.66, 0.56, 0.54), "clay_roof_tiles_03", 1.8, 0.85, 1.0, 0.8, 1.0]}
 const BOARD_M: float = 0.24  ## clapboard exposure
+## LOD2: photo elevation of the timber storeys (assets_src/world/kit_landmarks/build_yali_photo.py), per variant a
+## day picture in its paint and per source picture the derived night window light
+const PHOTO_DIR: String = "res://assets/world/kits/landmarks/yali_photo/"
+const PHOTO_OF: Dictionary = {"a": "01", "b": "01", "c": "02", "d": "02"}
+const PHOTO_TRIM_WASH: float = 0.35  ## lamp wash on the photo's trim and glass (its paint takes the kit's timber wash): more and the house glowed pink-white
+const PHOTO_NIGHT_DIM: float = 0.5  ## photo albedo share at night (and the LOD2 eave trim): its trim area is far larger than the kit's, it washed the house out
+const PHOTO_FILL_K: float = 0.35  ## moon fill share on the photo: at the kit's full fill the front read lilac-grey, not dark
+const PHOTO_GLOW_K: float = 3.0  ## the photo's windows are smaller than the kit's panes: brighter, or the lit ones read dimmer than the mosque
 const PANE_GLOW: float = 0.85  ## lit pane emission at night (the pane's vertex colour is its light); 1.5 bloomed the amber to white
 const WASH_ENERGY: float = 0.6  ## promenade lamp wash on the house at night
 const TIMBER_WASH_LUMA: float = 0.28  ## the timber wash is scaled to this paint luminance: oxblood needs 2.5 times the wash, off-white half of it
@@ -51,8 +61,10 @@ const WATER_TRIES: int = 120  ## frames to wait for the builder's water meshes
 ## bogaz_water.gdshader uniforms per time of day (TimeOfDay tunes only world/materials/water.gdshader). sun_colour is
 ## the glitter of the sun or the moon (linear, with its energy); its direction is read from the sky, see _aim_glitter.
 const WATER_LOOK: Dictionary = {
-	"day": {"deep_colour": Color(0.05, 0.22, 0.32), "shore_colour": Color(0.3, 0.37, 0.38), "zenith_colour": Color(0.06, 0.23, 0.66),
-		"horizon_colour": Color(0.57, 0.71, 0.88), "sun_colour": Vector3(1.6, 1.45, 1.25), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2)},
+	## day: a darker, hazier mirror and broader, calmer ripples; the bright sky blue on fine facets read as noise at speed
+	"day": {"deep_colour": Color(0.05, 0.2, 0.3), "shore_colour": Color(0.28, 0.35, 0.36), "zenith_colour": Color(0.06, 0.22, 0.6),
+		"horizon_colour": Color(0.52, 0.66, 0.82), "sun_colour": Vector3(1.4, 1.3, 1.1), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2),
+		"chop_tile_m": 6.0, "chop_strength": 0.2, "ripple_lod": 2.5},
 	"sunset": {"deep_colour": Color(0.05, 0.14, 0.22), "shore_colour": Color(0.2, 0.18, 0.2), "zenith_colour": Color(0.12, 0.26, 0.58),
 		"horizon_colour": Color(0.98, 0.7, 0.44), "sun_colour": Vector3(3.4, 2.0, 0.9), "sun_sharp": 160.0, "streak_energy": 0.5,
 		"blocker_glow": Vector3(0.5, 0.38, 0.24)},
@@ -204,7 +216,8 @@ func _style(mi: MeshInstance3D, variant: String, lod: int, ranges: Array) -> voi
 		mi.layers = (mi.layers & ~1) | MIRROR_SKIP_BIT  ## the wet-road mirror leaves the near LOD out
 	for i: int in mi.mesh.get_surface_count():
 		var src: Material = mi.mesh.surface_get_material(i)
-		mi.set_surface_override_material(i, _material(src.resource_name if src != null else "", variant))
+		var surf: String = src.resource_name if src != null else ""
+		mi.set_surface_override_material(i, _material(surf + "/far" if lod == 2 and surf == "M_Trim" else surf, variant))
 
 
 # --- quay ------------------------------------------------------------------------------------------
@@ -364,11 +377,30 @@ func _lamp_wash(m: StandardMaterial3D) -> void:
 ## Kit surface to material. Paint, stone, tiles and panes share bogaz_waterfront.gdshader (the house is never a black
 ## cut-out at night: the shader washes it with the promenade lamps; a real light per house is over the Low budget).
 func _material(surface: String, variant: String) -> Material:
-	var key: String = surface + ("/" + variant if surface == "M_Timber" else "")
+	var key: String = surface + ("/" + variant if surface == "M_Timber" or surface == "M_Photo" else "")
+	var far_trim: bool = surface == "M_Trim/far"  # eave and cornice over the LOD2 photo: dimmed with it at night
+	if far_trim:
+		key = surface
+		surface = "M_Trim"
 	if _mats.has(key):
 		return _mats[key]
 	var m: Material
-	if SURFACES.has(surface) or surface == "M_Glass":
+	var paint: Color = (TIMBER_TINT.get(variant, Color.WHITE) as Color).srgb_to_linear()
+	var wash_k: float = clampf(TIMBER_WASH_LUMA / maxf(paint.get_luminance(), 0.01), 0.5, 2.5)
+	if surface == "M_Photo":
+		var pm := ShaderMaterial.new()
+		pm.shader = SURFACE_SHADER
+		pm.set_shader_parameter("photo", 1.0)
+		pm.set_shader_parameter("photo_tex", load(PHOTO_DIR + "yali_%s.jpg" % variant))
+		pm.set_shader_parameter("light_tex", load(PHOTO_DIR + "yali_%s_lights.jpg" % PHOTO_OF.get(variant, "01")))
+		pm.set_shader_parameter("roughness_value", 0.75)
+		pm.set_shader_parameter("photo_dim", lerpf(1.0, PHOTO_NIGHT_DIM, _night))
+		pm.set_shader_parameter("glow", PANE_GLOW * PHOTO_GLOW_K * _night)
+		pm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * wash_k)  # the paint takes the kit timber wash
+		pm.set_shader_parameter("photo_trim_wash", WASH_ENERGY * _night * PHOTO_TRIM_WASH)
+		pm.set_shader_parameter("fill", NIGHT_FILL * _night * PHOTO_FILL_K)
+		m = pm
+	elif SURFACES.has(surface) or surface == "M_Glass":
 		var sm := ShaderMaterial.new()
 		sm.shader = SURFACE_SHADER
 		if surface == "M_Glass":
@@ -384,10 +416,13 @@ func _material(surface: String, variant: String) -> Material:
 			sm.set_shader_parameter("tex_colour", r[5])
 			sm.set_shader_parameter("tex_gain", r[6])
 			sm.set_shader_parameter("board_m", BOARD_M if surface == "M_Timber" else 0.0)
-			var paint: Color = (TIMBER_TINT.get(variant, Color.WHITE) as Color).srgb_to_linear()
-			var wash_k: float = clampf(TIMBER_WASH_LUMA / maxf(paint.get_luminance(), 0.01), 0.5, 2.5) if surface == "M_Timber" else 1.0
-			sm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * wash_k)
+			sm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * (wash_k if surface == "M_Timber" else 1.0))
 			sm.set_shader_parameter("fill", NIGHT_FILL * _night)
+			if far_trim:  # at night it read as a bright white band over the dark photo front
+				var dim: float = lerpf(1.0, PHOTO_NIGHT_DIM, _night)
+				sm.set_shader_parameter("tint", (r[0] as Color) * dim)
+				sm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * dim)
+				sm.set_shader_parameter("fill", NIGHT_FILL * _night * PHOTO_FILL_K)
 		m = sm
 	else:  # M_Iron; anything unknown is drawn as iron and reported
 		var st := StandardMaterial3D.new()

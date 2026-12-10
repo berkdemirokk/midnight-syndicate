@@ -26,6 +26,11 @@ Materials (names are read by game/world/istanbul_bogaz/bogaz_waterfront.gd):
   M_Stone   plinth and ground floor        M_Paving  quay top      M_Roof  tiles
   M_Glass   every pane, shed interior and door leaf: the vertex colour is the window's light (black = unlit), so lit
             and dark windows share one draw   M_Iron  grilles, rails
+  M_Photo   LOD2 only: the timber storeys and the end bays as one photo elevation (UV 0..1 over the two storeys;
+            textures from build_yali_photo.py, picked per variant by bogaz_waterfront.gd). It replaces the timber box,
+            the window boxes, belts and corner boards of that LOD: the far house read as a pale box with dark holes,
+            and it costs fewer triangles and draws. LOD1 keeps the kit: at 60 to 160 m the mipmapped photo blurred its
+            trim into the paint and the oxblood house read pink-white.
 Shutters are M_Trim faces with a dark green vertex colour. M_Dark, M_GlassB/C and M_Shutter exist only while building:
 recolour() folds them into M_Glass and M_Trim after the AO bake.
 """
@@ -46,11 +51,12 @@ ao = bl.ao
 REPO = bl.REPO
 OUT_DIR = bl.OUT_DIR
 
-MATS = ["M_Timber", "M_Trim", "M_Stone", "M_Paving", "M_Roof", "M_Glass", "M_Dark", "M_Iron", "M_GlassB", "M_GlassC", "M_Shutter"]
-TIM, TRIM, STONE, PAVE, ROOF, GLASS, DARK, IRON, GLASSB, GLASSC, SHUT = range(11)
+MATS = ["M_Timber", "M_Trim", "M_Stone", "M_Paving", "M_Roof", "M_Glass", "M_Dark", "M_Iron", "M_GlassB", "M_GlassC", "M_Shutter",
+        "M_Photo"]
+TIM, TRIM, STONE, PAVE, ROOF, GLASS, DARK, IRON, GLASSB, GLASSC, SHUT, PHOTO = range(12)
 MAT_COLOURS = [(0.62, 0.52, 0.38, 1), (0.9, 0.88, 0.82, 1), (0.6, 0.57, 0.5, 1), (0.5, 0.48, 0.44, 1),
                (0.45, 0.2, 0.12, 1), (1.0, 0.8, 0.5, 1), (0.04, 0.05, 0.06, 1), (0.1, 0.1, 0.11, 1),
-               (1.0, 0.8, 0.5, 1), (1.0, 0.8, 0.5, 1), (0.1, 0.2, 0.15, 1)]
+               (1.0, 0.8, 0.5, 1), (1.0, 0.8, 0.5, 1), (0.1, 0.2, 0.15, 1), (0.6, 0.3, 0.25, 1)]
 # after the AO bake: building material -> (shipped material, vertex colour; None keeps the AO and multiplies by it)
 WINDOW_LIGHT = {GLASS: (1.0, 0.5, 0.14), GLASSB: (0.95, 0.62, 0.26), GLASSC: (0.5, 0.24, 0.08), DARK: (0.0, 0.0, 0.0)}
 PANE_HEAD_DIM = 0.55   # a lit pane loses this share of its light from sill to head (the room behind, not a flat card)
@@ -64,6 +70,12 @@ Z_F1, Z_F2, Z_EAVE = 3.75, 7.3, 10.75   # floor levels (top of ground floor, top
 OVER = 0.55            # overhang of the timber storeys
 
 # variant: width along the road, depth, windows per floor, roof pitch rise, cumba on the road side
+# Photo elevation per variant (build_yali_photo.py VARIANT_PHOTO) and its u ranges in the crop: the end wall's two side
+# parts (pilaster and windows), the bay front and a plain strip for the bay cheeks
+PHOTO_OF = {"a": "01", "b": "01", "c": "02", "d": "02"}
+PHOTO_U = {"01": dict(left=(0.0, 0.265), bay=(0.377, 0.623), right=(0.735, 1.0), cheek=(0.377, 0.41)),
+           "02": dict(left=(0.0, 0.168), bay=(0.168, 0.357), right=(0.832, 1.0), cheek=(0.168, 0.2))}
+
 VARIANTS = {
     "a": dict(w=17.0, d=11.0, nwin=5, rise=3.9, cumba=-3.2, chimney=5.0, seed=11),
     "b": dict(w=14.0, d=10.0, nwin=4, rise=3.5, cumba=3.0, chimney=-4.0, seed=23),
@@ -84,6 +96,19 @@ class P(bl.Part):
         self.poly(a, mat, -fr.t3)
         self.poly(b, mat, fr.t3)
         self.poly([a[1], b[1], b[2], a[2]], mat, fr.n3 - Vector((0.0, 0.0, 1.0)))
+
+    def photo(self, fr, u0, u1, z0, z1, off, c0, c1):
+        """Photo quad on a wall frame: the picture's u range c0..c1 runs left to right as seen from outside, its v is the
+        height over the two timber storeys (Z_F1 at the bottom, Z_EAVE at the top)."""
+        f = self.face(fr, u0, u1, z0, z1, off, PHOTO)
+        uv = self.bm.loops.layers.uv.verify()
+        flip = (-fr.ny * fr.tx + fr.nx * fr.ty) < 0.0  # the frame's u runs right to left for a viewer outside
+        for lp in f.loops:
+            co = lp.vert.co
+            u = (co.x - fr.cx) * fr.tx + (co.y - fr.cy) * fr.ty
+            k = (u - u0) / (u1 - u0)
+            lp[uv].uv = (c0 + ((1.0 - k) if flip else k) * (c1 - c0), (co.z - Z_F1) / (Z_EAVE - Z_F1))
+        return f
 
     def tri(self, a, b, c, mat, outward):
         return self.poly([a, b, c], mat, outward)
@@ -202,6 +227,38 @@ def end_bays(p, v, rnd, detail):
             stone = bl.Frame(fu * hx, cy, 0, 1, fu, 0, 0.0)
             for u in (-1.8, -0.6, 0.6, 1.8):
                 p.bracket(stone, u, 0.09, zb0 - 0.14, 1.25, OVER + BAY_D - 0.1, TRIM)
+
+
+def photo_body(p, v, vname):
+    """LOD2: the two timber storeys and the end bays as the photo elevation. Sea and road faces carry the whole
+    picture, each end wall its side parts left and right of the bay, the bay its bay front; the overhang soffit is trim."""
+    pu = PHOTO_U[PHOTO_OF[vname]]
+    hx = v["w"] / 2
+    ox0, ox1, oy0, oy1 = -hx - OVER, hx + OVER, SHELF_D - 0.25, SHELF_D + v["d"] + OVER
+    half_u = {"sea": (ox1 - ox0) / 2, "road": (ox1 - ox0) / 2, "east": (oy1 - oy0) / 2, "west": (oy1 - oy0) / 2}
+    for fname, fr in frames(ox0, ox1, oy0, oy1, 0.0).items():
+        hu = half_u[fname]
+        if fname in ("sea", "road"):
+            p.photo(fr, -hu, hu, Z_F1, Z_EAVE, 0.0, 0.0, 1.0)
+            continue
+        # seen from outside the left part is at the frame's -u when it runs left to right
+        flip = (-fr.ny * fr.tx + fr.nx * fr.ty) < 0.0
+        lo, hi = (pu["right"], pu["left"]) if flip else (pu["left"], pu["right"])
+        p.photo(fr, -hu, -BAY_W / 2, Z_F1, Z_EAVE, 0.0, *lo)
+        p.photo(fr, -BAY_W / 2, BAY_W / 2, Z_F1, Z_EAVE, 0.0, *pu["bay"])
+        p.photo(fr, BAY_W / 2, hu, Z_F1, Z_EAVE, 0.0, *hi)
+    p.poly([(ox0, oy0, Z_F1), (ox1, oy0, Z_F1), (ox1, oy1, Z_F1), (ox0, oy1, Z_F1)], TRIM, (0, 0, -1))  # overhang soffit
+    cy = (oy0 + oy1) / 2
+    zb0, zb1 = Z_F1 + 0.05, Z_EAVE - 0.22
+    for fu in (-1.0, 1.0):
+        xw = fu * (hx + OVER)
+        xf = xw + fu * BAY_D
+        x0, x1 = min(xw, xf), max(xw, xf)
+        p.photo(bl.Frame(xf, cy, 0, 1, fu, 0, 0.0), -BAY_W / 2, BAY_W / 2, zb0, zb1, 0.0, *pu["bay"])
+        for side in (-1.0, 1.0):
+            p.photo(bl.Frame((xw + xf) / 2, cy + side * BAY_W / 2, 1, 0, 0, side, 0.0), -BAY_D / 2, BAY_D / 2, zb0, zb1, 0.0, *pu["cheek"])
+        p.poly([(x0, cy - BAY_W / 2, zb0), (x1, cy - BAY_W / 2, zb0), (x1, cy + BAY_W / 2, zb0), (x0, cy + BAY_W / 2, zb0)], TRIM, (0, 0, -1))
+        p.box(x0 - 0.13, x1 + 0.13, cy - BAY_W / 2 - 0.13, cy + BAY_W / 2 + 0.13, zb1 - 0.2, zb1, TRIM)  # cornice: the bay's edge against the sky
 
 
 TUNNEL = 1.2
@@ -406,15 +463,9 @@ def build_lod2(vname):
     y0, y1 = SHELF_D, SHELF_D + D
     p.box(-hx - 3.0, hx + 3.0, 0.0, y0, -1.6, Z0, STONE)
     p.box(-hx, hx, y0, y1, -1.6, Z_F1, STONE)
-    ox0, ox1, oy0, oy1 = -hx - OVER, hx + OVER, y0 - 0.25, y1 + OVER
-    p.box(ox0, ox1, oy0, oy1, Z_F1, Z_EAVE, TIM)
-    # white string course, belt and eave band: without them the far house was one flat box
+    # white string course over the stone; the storeys, their windows and the end bays are the photo elevation
     p.box(-hx - 0.1, hx + 0.1, y0 - 0.1, y1 + 0.1, Z_F1 - 0.18, Z_F1, TRIM)
-    p.box(ox0 - 0.07, ox1 + 0.07, oy0 - 0.07, oy1 + 0.07, Z_F2 - 0.1, Z_F2 + 0.08, TRIM)
-    p.box(ox0 - 0.12, ox1 + 0.12, oy0 - 0.12, oy1 + 0.12, Z_EAVE - 0.22, Z_EAVE, TRIM)
-    rnd = random.Random(v["seed"])
-    storey_windows(p, v, rnd, 2)
-    end_bays(p, v, rnd, 2)
+    photo_body(p, v, vname)
     hip_roof(p, -hx - OVER - 1.2, hx + OVER + 1.2, y0 - 1.45, y1 + OVER + 1.2, Z_EAVE, v["rise"], 1.0 + (y1 - y0) * 0.5)
     return p
 
@@ -463,7 +514,7 @@ def main():
         p = fn()
         bmesh.ops.triangulate(p.bm, faces=list(p.bm.faces))
         per = {}
-        fold = {DARK: GLASS, GLASSB: GLASS, GLASSC: GLASS, SHUT: TRIM}
+        fold = {DARK: GLASS, GLASSB: GLASS, GLASSC: GLASS, SHUT: TRIM}  # M_Photo stays its own surface
         for f in p.bm.faces:
             nm = MATS[fold.get(f.material_index, f.material_index)]
             per[nm] = per.get(nm, 0) + 1

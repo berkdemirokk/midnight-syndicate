@@ -6,6 +6,8 @@ shader_type spatial;
 //  - a dark wet band where the stone meets the sea (world height)
 //  - night: a warm lamp wash from the promenade that fades up the wall, a cool moon fill on every face; panes glow
 //    with their vertex colour (pane 1)
+//  - photo 1 (LOD2): the photo elevation on UV, its own shading (no AO, boards or eave shade), the night window
+//    light from its derived light picture
 
 uniform vec3 tint : source_color = vec3(0.8);
 uniform sampler2D detail_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
@@ -23,6 +25,11 @@ uniform float glow = 0.0;  // pane light at night
 uniform vec3 wash : source_color = vec3(1.0, 0.74, 0.5);
 uniform float wash_energy = 0.0;
 uniform vec3 fill = vec3(0.0);  // night sky and moon fill, linear, times the paint
+uniform float photo = 0.0;
+uniform float photo_dim = 1.0;  // night: the photo's broad white trim caught the scene lights and the house read pink-white
+uniform float photo_trim_wash = 0.0;  // lamp wash on the photo's unpainted parts (trim, glass); its paint takes wash_energy
+uniform sampler2D photo_tex : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
+uniform sampler2D light_tex : source_color, filter_linear_mipmap, hint_default_black;
 
 varying vec3 lpos;
 varying vec3 lnrm;
@@ -34,8 +41,22 @@ void vertex() {
 	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
+// lamps stand on the promenade: strongest at their height on the landward faces, weak on the roof and at the sea
+float lamp_reach(vec3 p, vec3 n) {
+	return mix(1.0, 0.55, smoothstep(1.5, 10.0, p.y)) * smoothstep(-1.3, 0.3, p.y)
+		* mix(0.45, 1.0, n.z * 0.5 + 0.5) * (1.0 - 0.6 * max(n.y, 0.0));
+}
+
 void fragment() {
-	if (pane > 0.5) {
+	if (photo > 0.5) {
+		vec3 tex = texture(photo_tex, UV).rgb;
+		float mx = max(tex.r, max(tex.g, tex.b));
+		// saturated = the clapboard paint: it takes the kit's wash so oxblood stays red; grey trim takes little, or it glows pink
+		float paint = smoothstep(0.2, 0.45, (mx - min(tex.r, min(tex.g, tex.b))) / max(mx, 0.001));
+		ALBEDO = tex * photo_dim;
+		ROUGHNESS = roughness_value;
+		EMISSION = tex * (wash * mix(photo_trim_wash, wash_energy, paint) * lamp_reach(lpos, lnrm) + fill) + texture(light_tex, UV).rgb * glow;
+	} else if (pane > 0.5) {
 		ALBEDO = vec3(0.045, 0.06, 0.08);  // day: dull sky in the glass, not a black hole
 		ROUGHNESS = 0.12;
 		EMISSION = COLOR.rgb * glow;
@@ -61,9 +82,6 @@ void fragment() {
 		col *= shade * mix(vec3(1.0), vec3(0.3, 0.36, 0.3), wet);
 		ALBEDO = col;
 		ROUGHNESS = mix(roughness_value, 0.2, wet);
-		// lamps stand on the promenade: strongest at their height on the landward faces, weak on the roof and at the sea
-		float reach = mix(1.0, 0.55, smoothstep(1.5, 10.0, lpos.y)) * smoothstep(-1.3, 0.3, lpos.y)
-			* mix(0.45, 1.0, lnrm.z * 0.5 + 0.5) * (1.0 - 0.6 * max(lnrm.y, 0.0));
-		EMISSION = col * (wash * wash_energy * reach + fill);
+		EMISSION = col * (wash * wash_energy * lamp_reach(lpos, lnrm) + fill);
 	}
 }

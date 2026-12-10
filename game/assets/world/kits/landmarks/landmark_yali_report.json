@@ -46,20 +46,18 @@
       "file": "game/assets/world/kits/landmarks/landmark_yali_a_lod1.glb"
     },
     "landmark_yali_a_lod2": {
-      "tris": 352,
-      "tris_before_ao": 352,
+      "tris": 122,
+      "tris_before_ao": 122,
       "materials": [
-        "M_Glass",
+        "M_Photo",
         "M_Roof",
         "M_Stone",
-        "M_Timber",
         "M_Trim"
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 36,
-        "M_Trim": 208,
-        "M_Glass": 78,
+        "M_Trim": 64,
+        "M_Photo": 28,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_a_lod2.glb"
@@ -109,20 +107,18 @@
       "file": "game/assets/world/kits/landmarks/landmark_yali_b_lod1.glb"
     },
     "landmark_yali_b_lod2": {
-      "tris": 336,
-      "tris_before_ao": 336,
+      "tris": 122,
+      "tris_before_ao": 122,
       "materials": [
-        "M_Glass",
+        "M_Photo",
         "M_Roof",
         "M_Stone",
-        "M_Timber",
         "M_Trim"
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 36,
-        "M_Trim": 200,
-        "M_Glass": 70,
+        "M_Trim": 64,
+        "M_Photo": 28,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_b_lod2.glb"
@@ -172,20 +168,18 @@
       "file": "game/assets/world/kits/landmarks/landmark_yali_c_lod1.glb"
     },
     "landmark_yali_c_lod2": {
-      "tris": 368,
-      "tris_before_ao": 368,
+      "tris": 122,
+      "tris_before_ao": 122,
       "materials": [
-        "M_Glass",
+        "M_Photo",
         "M_Roof",
         "M_Stone",
-        "M_Timber",
         "M_Trim"
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 36,
-        "M_Trim": 216,
-        "M_Glass": 86,
+        "M_Trim": 64,
+        "M_Photo": 28,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_c_lod2.glb"
@@ -235,20 +229,18 @@
       "file": "game/assets/world/kits/landmarks/landmark_yali_d_lod1.glb"
     },
     "landmark_yali_d_lod2": {
-      "tris": 320,
-      "tris_before_ao": 320,
+      "tris": 122,
+      "tris_before_ao": 122,
       "materials": [
-        "M_Glass",
+        "M_Photo",
         "M_Roof",
         "M_Stone",
-        "M_Timber",
         "M_Trim"
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 36,
-        "M_Trim": 192,
-        "M_Glass": 62,
+        "M_Trim": 64,
+        "M_Photo": 28,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_d_lod2.glb"
@@ -282,4 +274,4 @@
       "file": "game/assets/world/kits/landmarks/landmark_quay_lod1.glb"
     }
   }
-}
+}
