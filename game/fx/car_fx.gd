@@ -41,7 +41,6 @@ var smoke: TireSmoke
 var sparks: Sparks
 var headlights: Headlights
 var skid: SkidMarks
-var wind: WindStreaks  ## player only (no lamp pools): world-space speed streaks
 var trail: AirTrail  ## player only: nitro air streaks off the rear corners
 var _wheel_world: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var _slip_out: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
@@ -78,9 +77,6 @@ func _ready() -> void:
 	_exclude.append(car.get_rid())
 	add_child(headlights)
 	if not lamp_pools:  # the player: rivals keep their budget (lamp_pools is set before the CarFx enters the tree)
-		wind = WindStreaks.new()
-		wind.car = car
-		add_child(wind)
 		trail = AirTrail.new()
 		trail.car = car
 		trail.corners = trail_points()

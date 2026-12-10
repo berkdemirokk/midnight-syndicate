@@ -198,7 +198,6 @@ func test_warm_up_draws_every_car_fx_material() -> void:
 		check(fx.sparks.burst_count > 0, "sparks not burst")  # a one-shot emitter's flag is not reliable headless
 		check(fx.sparks._debris.visible and fx.sparks._debris.emitting, "debris not drawn")
 		check(fx.smoke._emitters[0].emitting and fx.smoke._emitters[1].emitting, "tyre smoke not drawn")
-		check(fx.wind._emitter.emitting, "wind streaks not drawn")
 		var to_fx: Vector3 = fx.global_position - w._cam.global_position
 		check(to_fx.dot(-w._cam.global_basis.z) > 1.0, "FX sit behind the warm-up camera: culled, nothing compiles")
 	await cleanup([host])

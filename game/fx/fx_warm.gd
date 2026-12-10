@@ -13,7 +13,6 @@ var flames: NitroFlame
 var trail: AirTrail
 var sparks: Sparks
 var smoke: TireSmoke
-var wind: WindStreaks
 var _clock: float = 0.0
 
 
@@ -24,9 +23,7 @@ func _ready() -> void:
 	trail = AirTrail.new()
 	sparks = Sparks.new()
 	smoke = TireSmoke.new()
-	wind = WindStreaks.new()
-	wind.warm = true
-	for n: Node3D in [flames, trail, sparks, smoke, wind]:
+	for n: Node3D in [flames, trail, sparks, smoke]:
 		add_child(n)
 	flames.set_exhaust_points(PackedVector3Array([Vector3(-0.3, 0.3, 2.1), Vector3(0.3, 0.3, 2.1)]))
 	flames.daylight = true
@@ -61,4 +58,4 @@ func _kick() -> void:
 
 ## Every FX this warms, for the test.
 func nodes() -> Array[Node3D]:
-	return [flames, trail, sparks, smoke, wind]
+	return [flames, trail, sparks, smoke]
