@@ -165,3 +165,34 @@ func test_low_barriers_only() -> void:
 			check((n as GeometryInstance3D).visibility_range_end <= 120.0, "%s draws past the Low range" % n.name)
 	metric("event_nodes_low", nodes)
 	await cleanup([track])
+
+
+## Open water side (Bogaz, sea on the left): no barrier on that side outside the start/finish zone, the land side and the
+## grid zone keep theirs. The row hid the Bosphorus in the chase view (gap audit 2026-12-09 #8).
+func test_open_sea_side_keeps_only_the_grid_barriers() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(2)
+	var d := EventDressing.new()
+	d.open_side = -1.0
+	track.add_child(d)
+	d.setup(track, "night")
+	await frames(3)
+	var sea_in_zone: int = 0
+	var sea_outside: int = 0
+	var land: int = 0
+	for p: Dictionary in d.placements:
+		if not String(p.kind).begins_with("barrier"):
+			continue
+		if float(p.lateral) > 0.0:
+			land += 1
+		elif d._in_start_zone(float(p.s)):
+			sea_in_zone += 1
+		else:
+			sea_outside += 1
+	check(sea_outside == 0, "%d sea-side barriers outside the start/finish zone" % sea_outside)
+	check(sea_in_zone >= 20, "sea-side grid barriers %d, want >= 20 (the grid keeps its race-event row)" % sea_in_zone)
+	check(land >= 150, "land-side barriers %d, want >= 150" % land)
+	metric("sea_barriers_grid", sea_in_zone)
+	metric("land_barriers", land)
+	await cleanup([track])

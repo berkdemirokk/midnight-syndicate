@@ -1,5 +1,33 @@
 # Progress
 
+## Session 2026-12-10 (cloud, no GPU): visual reconstruction, Ortakoy sea side first (branch production/visual-reconstruction, base main 2aaee500)
+
+What really changed:
+- Bogaz/Ortakoy: the sea-side sponsor-board row (EventDressing) now stops outside the start/finish zone
+  (`open_side = -1`, 90 m before and 70 m after the line). That row stood exactly on the far-shore water line in the chase
+  view and hid the Bosphorus (gap audit 2026-12-09 #8). Land side unchanged (435 barriers); the grid keeps 20 sea-side
+  barriers. Files: `game/world/event_dressing/event_dressing.gd`, `game/race/race_scene.gd`, test in
+  `game/tests/test_event_dressing.gd` (`test_open_sea_side_keeps_only_the_grid_barriers`).
+- BLOCKERS B37 (7-district reference ZIP not available) and B38 (no GPU, no reachable owner PC).
+
+Look evidence (CPU only, NOT GPU evidence): `--capture=tod_tracks --only=bogaz:<tod> --preset=low` at 960x540 on
+llvmpipe; sidecar render block: adapter "llvmpipe (LLVM 20.1.2, 256 bits)", adapter_type cpu, gallivm_perf nopt,
+lighting_valid true, preset low, phone_profile false, msaa_3d 0. Before/after day and night, same scenario and car;
+the autopilot position differs by about 0.3 s between runs. After: the quay wall, iron railing, promenade lamps and the
+water with shore-light reflections read on the left, where before there was a strip of boards. The frames are not
+committed (repo rule since 82968c18); they were only looked at in the session.
+Open look notes from the same frames: the left bridge tower reads as a flat grey slab by day; a `WindStreaks` particle
+shows as a long white diagonal across the night sky in a 1 fps CPU still (check on a GPU at 60 fps before touching it);
+the wet road still smears into blob reflections on Low.
+
+Not done (and why): GPU frames, perf numbers, iPhone run, 90 s video, the 7-district pass, car catalogue, garage/menu
+and game-feel items of the 2026-12-10 directive. No GPU in the cloud container and no owner PC reachable (B38); the
+reference ZIP is missing (B37). The tools REA, Replica, Superpowers, Mobile Gamedev and RenderDoc are not installed in
+this session and were not used.
+
+Tests: full suite at the start, 1314 tests, 0 failed (headless, cloud container); `test_event_dressing` 9/0 and
+`test_crowd` 4/0 after the change.
+
 ## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
 - Row 2 (f8f0091f, 34480723): RaceScene.retry() waits for the old world's tree_exited plus one frame before _build_race(), so two worlds never live at once; a double tap is ignored; pause RESTART still works. Unused RaceScene.preloaded_track is released (in _load_track, on retry, on _exit_tree); LoadingScreen drops finished background loads when it leaves before the hand-over. RaceHUD._unbind skips freed emitters.
