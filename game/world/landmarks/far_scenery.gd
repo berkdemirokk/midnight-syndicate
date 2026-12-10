@@ -39,6 +39,10 @@ const LEG_HALF_BASE: float = 3.4  ## tower leg half width at the water, m (the o
 const LEG_HALF_TOP: float = 2.5
 const FACE_MUL: Array[float] = [1.0, 0.45, 0.7, 0.55]  ## shade of a leg's -X, +X, -Z, +Z faces: the lit side reads against the dark ones
 const LEG_SPLIT_X: float = 5.0  ## each tower is an H-frame seen from the shore: two legs this far either side of the tower line, a dark gap between them
+const DAY_KEY: Vector3 = Vector3(0.3, 0.8, 0.5)  ## by day, the same key light direction as the far mosque (normalised where used)
+const DAY_KEY_DARK: float = 0.55  ## day tower shade on faces turned from DAY_KEY
+const DAY_KEY_LIT: float = 1.2  ## and on faces turned to it
+const FASCIA_RIB_M: float = 12.0  ## day deck fascia stiffener spacing, m (the cross girder step)
 const INNER_MUL: float = 0.45  ## extra shade of the faces that look into the gap
 const BEAM_YS: Array[float] = [25.0, 62.0, 99.0, 124.0]  ## cross beam heights above the deck, m
 const GIRDER_STEP_M: float = 12.0  ## spacing of the deck's underside cross girders
@@ -222,7 +226,10 @@ func _build_bridge() -> void:
 			_bar(steel_st, Vector3(CENTRE.x + sx, y0, CENTRE.z - CABLE_Z - 1.0), Vector3(CENTRE.x + sx, y1, CENTRE.z + CABLE_Z + 1.0), 0.35)
 			_bar(steel_st, Vector3(CENTRE.x + sx, y0, CENTRE.z + CABLE_Z + 1.0), Vector3(CENTRE.x + sx, y1, CENTRE.z - CABLE_Z - 1.0), 0.35)
 	for sz: float in [-11.0, 11.0]:  # 4 m box-girder fascia at each deck edge: the deck reads as a structure, not a slab
-		_box(steel_st, Vector3(CENTRE.x, DECK_Y - 2.5, CENTRE.z + sz), Vector3(END_X, 2.0, 0.3))
+		if _lit:
+			_box(steel_st, Vector3(CENTRE.x, DECK_Y - 2.5, CENTRE.z + sz), Vector3(END_X, 2.0, 0.3))
+		else:
+			_day_fascia(deck_st, CENTRE.z + sz, signf(sz))
 	for sz: float in [-11.2, 11.2]:
 		_box(deck_st, Vector3(CENTRE.x, DECK_Y + 0.6, CENTRE.z + sz), Vector3(END_X, 0.6, 0.2))
 	for sz: float in [-CABLE_Z, CABLE_Z]:
@@ -360,6 +367,8 @@ func _add_kit_tower(st: SurfaceTool, kit: Array, c: Vector3) -> void:
 			var col: Color = Color(0.5, 0.49, 0.46) * (0.35 if _lit else 1.0) if concrete else _bridge_tower_colour(wp.y, -1)
 			var face: float = (FACE_MUL[0] * maxf(-nw.x, 0.0) + FACE_MUL[1] * maxf(nw.x, 0.0) + FACE_MUL[2] * maxf(-nw.z, 0.0)
 					+ FACE_MUL[3] * maxf(nw.z, 0.0) + 0.9 * absf(nw.y)) / maxf(absf(nw.x) + absf(nw.y) + absf(nw.z), 0.001)
+			if not _lit:  # by day a key light on top of the face shade: the shore sees the channels and collars as relief, not a grey cut-out
+				face *= lerpf(DAY_KEY_DARK, DAY_KEY_LIT, clampf(nw.dot(DAY_KEY.normalized()) * 0.5 + 0.5, 0.0, 1.0))
 			if not concrete and absf(wp.x - c.x) > 0.5 and nw.x * (wp.x - c.x) < -0.5:
 				face *= INNER_MUL  # faces looking into the gap between the two posts: the dark slot of the old legs
 			var occ: float = 1.0
@@ -369,6 +378,34 @@ func _add_kit_tower(st: SurfaceTool, kit: Array, c: Vector3) -> void:
 			st.set_color(Color(col.r * face * occ, col.g * face * occ, col.b * face * occ))
 			st.set_normal(nw)
 			st.add_vertex(wp)
+
+
+## Day deck fascia at one deck edge (out = +1 or -1 along z): a pale box-girder face with a dark shadow line under the
+## deck lip, a lower band in its own shade and a stiffener rib every FASCIA_RIB_M, so the deck reads as a girder by day.
+func _day_fascia(st: SurfaceTool, z: float, out: float) -> void:
+	var o: Vector3 = Vector3(0.0, 0.0, out)
+	var x0: float = CENTRE.x - END_X
+	var x1: float = CENTRE.x + END_X
+	var bands: Array = [[DECK_Y - 0.9, DECK_Y - 0.5, 0.18], [DECK_Y - 2.6, DECK_Y - 0.9, 0.95], [DECK_Y - 4.5, DECK_Y - 2.6, 0.7]]
+	for b: Array in bands:  # [bottom, top, shade]
+		var y0: float = float(b[0])
+		var y1: float = float(b[1])
+		var c: Color = Color(0.86, 0.87, 0.9) * float(b[2])
+		_quad_out_c(st, [Vector3(x0, y0, z), Vector3(x1, y0, z), Vector3(x1, y1, z), Vector3(x0, y1, z)], o, [c, c, c, c])
+	# ribs: front face a little darker than the fascia, side faces in shadow; 3 quads each (back, top and bottom unseen)
+	var rf: Color = Color(0.86, 0.87, 0.9) * 0.8
+	var rs: Color = Color(0.86, 0.87, 0.9) * 0.4
+	var yb: float = DECK_Y - 4.5
+	var yt: float = DECK_Y - 0.9
+	var zf: float = z + out * 0.4
+	var x: float = x0 + FASCIA_RIB_M * 0.5
+	while x < x1:
+		var a: float = x - 0.25
+		var b: float = x + 0.25
+		_quad_out_c(st, [Vector3(a, yb, zf), Vector3(b, yb, zf), Vector3(b, yt, zf), Vector3(a, yt, zf)], o, [rf, rf, rf, rf])
+		_quad_out_c(st, [Vector3(a, yb, z), Vector3(a, yb, zf), Vector3(a, yt, zf), Vector3(a, yt, z)], Vector3.LEFT, [rs, rs, rs, rs])
+		_quad_out_c(st, [Vector3(b, yb, z), Vector3(b, yb, zf), Vector3(b, yt, zf), Vector3(b, yt, z)], Vector3.RIGHT, [rs, rs, rs, rs])
+		x += FASCIA_RIB_M
 
 
 ## Floodlit warm white of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
