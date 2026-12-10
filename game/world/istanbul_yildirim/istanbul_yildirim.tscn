@@ -13,6 +13,7 @@ layout_path = "res://assets/world/istanbul_yildirim/istanbul_yildirim_layout.jso
 road_glb = "res://assets/world/istanbul_yildirim/istanbul_yildirim_road.glb"
 catalog_path = "res://assets/world/yildirim/blocks/catalog.json"
 centre_path = "res://assets/world/istanbul_yildirim/istanbul_yildirim_centerline.json"
+lane_lines_m = PackedFloat32Array(-2.1, 2.1)
 lamp_district_scale = {
 "balkan": 3.5,
 "basgil": 2.4,

@@ -10,6 +10,7 @@ layout_path = "res://assets/world/istanbul_galata/istanbul_galata_layout.json"
 road_glb = "res://assets/world/istanbul_galata/istanbul_galata_road.glb"
 catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_galata/istanbul_galata_centerline.json"
+lane_lines_m = PackedFloat32Array(-3.5, 0.0, 3.5)
 lamp_district_scale = {
 "bankalar": 1.6,
 "kaldirim": 1.6,
