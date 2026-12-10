@@ -30,6 +30,8 @@ const STREAK_DIR_LOCAL: Vector3 = Vector3(0.0, 0.4, 1.0)  ## thrown back and sli
 const MIST_DIR_LOCAL: Vector3 = Vector3(0.0, 0.2, 1.0)
 const RANGE_M: float = 40.0  ## culling box: trails run 20-40 m behind a car at 180 km/h
 const SHADER_PATH: String = "res://shaders/wheel_spray.gdshader"
+const MIST_SHADER_PATH: String = "res://shaders/wheel_mist.gdshader"
+const RIDE_H_M: float = 0.47  ## car origin above the road: the mist fades out toward road_y = car y - this
 
 var car: ArcadeCar = null
 var _mist: GPUParticles3D = null
@@ -37,6 +39,7 @@ var _streaks: GPUParticles3D = null
 var _mist_pm: ParticleProcessMaterial = null
 var _streak_pm: ParticleProcessMaterial = null
 var _streak_mat: ShaderMaterial = null
+var _mist_mat: ShaderMaterial = null
 var _wetness: float = 1.0  ## road wetness 0..1 (TimeOfDay.audio_wetness); night is 1
 var _active: bool = true  ## set by update_nearest
 
@@ -48,7 +51,8 @@ func _ready() -> void:
 	_streak_mat = ShaderMaterial.new()
 	_streak_mat.shader = load(SHADER_PATH) as Shader
 	_streak_mat.set_shader_parameter("spray_color", STREAK_RGBA)
-	_mist = FxUtil.emitter(MIST_AMOUNT, MIST_LIFE_S, _mist_pm, _mist_material(), Vector2(1.0, 1.0))
+	_mist_mat = _mist_material()
+	_mist = FxUtil.emitter(MIST_AMOUNT, MIST_LIFE_S, _mist_pm, _mist_mat, Vector2(1.0, 1.0))
 	_mist.position = Vector3(0.0, SPRAY_Y_M, MIST_CENTER_Z)
 	_mist.layers = SPRAY_LAYER
 	_mist.local_coords = true  ## spray moves with the car: its throw is car-relative, the car's speed is not added to it
@@ -101,6 +105,7 @@ func _process(_delta: float) -> void:
 	var ramp_t: float = smoothstep(MIN_KMH, FULL_KMH, kmh)
 	_streak_mat.set_shader_parameter("streak_dir", car.global_transform.basis * STREAK_DIR_LOCAL.normalized())
 	_streak_mat.set_shader_parameter("streak_len", lerpf(STREAK_LEN_MIN, STREAK_LEN_MAX, ramp_t))
+	_mist_mat.set_shader_parameter("road_y", car.global_position.y - RIDE_H_M)
 
 
 ## Spray strength 0..1: none below MIN_KMH, full at FULL_KMH, scaled by the road's wetness and the rear wheels on the ground.
@@ -137,24 +142,10 @@ static func update_nearest(cars: Array, player: Node3D, rivals: int = 2) -> void
 			ws.set_active(c == player or picked.has(c))
 
 
-func _mist_material() -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL  ## lit: street lights and the car fill shade the mist
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_texture = FxUtil.soft_sprite()
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	mat.vertex_color_use_as_albedo = true
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mat.billboard_keep_scale = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 1.0
-	mat.metallic_specular = 0.0
-	mat.emission_enabled = true
-	mat.emission = Color(0.3, 0.33, 0.37, 1.0)  ## dim floor so the mist reads on the dark road
-	mat.emission_energy_multiplier = 0.1
-	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	mat.distance_fade_min_distance = 3.0  ## near the lens the mist fades out, as in rain_streak
-	mat.distance_fade_max_distance = 7.0
+## Lit soft billboard that fades toward the road (wheel_mist.gdshader): the plain billboard was cut hard by the road plane.
+func _mist_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(MIST_SHADER_PATH) as Shader
 	return mat
 
 
