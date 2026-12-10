@@ -640,10 +640,25 @@ func _fit_cards() -> void:
 	var cw: float = (w - sep * float(n - 1)) / float(n)
 	for id: String in _strip_ids:
 		((_cards[id] as Dictionary)["button"] as Button).custom_minimum_size.x = cw
+		_fit_name((_cards[id] as Dictionary)["model"] as Label, cw * 0.5 - MSTheme.px(14))  # the name's column: half the card, left of the picture
 	var divider: Control = _strip_row.get_node_or_null("ClassicsDivider") as Control
 	if divider != null:
 		divider.custom_minimum_size.x = cw  # card-sized: a narrower divider pushed the last card past the arrow (clipped name)
 	_show_current_card.call_deferred()
+
+
+## Model name on a collection card: shrinks to the column, never below the 18 px floor (the phone font floor applies),
+## and a name still too long at the floor wraps onto a second line instead of being cut.
+static func _fit_name(lab: Label, col_w: float) -> void:
+	var f: Font = lab.get_theme_font("font")
+	var px: int = MSTheme.font_px(MSTheme.px(24))
+	var floor_px: int = MSTheme.font_px(MSTheme.px(18))
+	while px > floor_px and f.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > col_w:
+		px -= 1
+	lab.add_theme_font_size_override("font_size", px)
+	var fits: bool = f.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= col_w
+	lab.clip_text = false
+	lab.autowrap_mode = TextServer.AUTOWRAP_OFF if fits else TextServer.AUTOWRAP_WORD_SMART
 
 
 func _card_min_w() -> float:
@@ -730,7 +745,7 @@ func _strip_card(id: String) -> void:
 	b.pressed.connect(_jump_to.bind(id))
 	_strip_row.add_child(b)
 	_strip_ids.append(id)
-	_cards[id] = {"button": b, "state": st, "tick": tick}
+	_cards[id] = {"button": b, "state": st, "tick": tick, "model": badge.model_label()}
 
 
 func _build_panel(ins: Vector4) -> void:
@@ -743,7 +758,7 @@ func _build_panel(ins: Vector4) -> void:
 	_place(panel, 1.0, 0.0, 1.0, 0.0, -(ins.z + MARGIN_PX + MSTheme.px(panel_w())), top, -(ins.z + MARGIN_PX), top)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # wider content (Turkish tabs) grows inward, never off the right edge
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
+	col.add_theme_constant_override("separation", MSTheme.GRID_PX * (2 if MSTheme.phone else 3))  # desktop: air between tiles, the hint and RACE
 	panel.add_child(col)
 
 	var wallet := HBoxContainer.new()
@@ -1021,11 +1036,16 @@ func _build_rims_page() -> Control:
 	return page
 
 
+## Air between the four upgrade tiles: double on desktop; the phone page is a fixed height, so its gap stays.
+func _upgrade_gap() -> int:
+	return MSTheme.GRID_PX * (1 if MSTheme.phone else 2)
+
+
 func _build_upgrades_page() -> Control:
 	var page := GridContainer.new()  # lead brief 2026-12-08: four cards with icons and big level bars, not text rows
 	page.columns = 2
-	page.add_theme_constant_override("h_separation", MSTheme.GRID_PX)
-	page.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
+	page.add_theme_constant_override("h_separation", _upgrade_gap())
+	page.add_theme_constant_override("v_separation", _upgrade_gap())
 	for part: String in PARTS:
 		page.add_child(_upgrade_card(part))
 	return page
@@ -1038,16 +1058,16 @@ func _upgrade_card(part: String) -> Button:
 	card.name = "Upgrade_" + part
 	card.focus_mode = Control.FOCUS_ALL
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size = Vector2(0.0, maxf(_touch_h(), (PAGE_H_PHONE - MSTheme.GRID_PX) * 0.5 if MSTheme.phone else float(MSTheme.px(150))))
+	card.custom_minimum_size = Vector2(0.0, maxf(_touch_h(), (PAGE_H_PHONE - _upgrade_gap()) * 0.5 if MSTheme.phone else float(MSTheme.px(164))))
 	MSTheme.press_feedback(card)
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		m.add_theme_constant_override(side, MSTheme.px(10))
+		m.add_theme_constant_override(side, MSTheme.px(14))
 	card.add_child(m)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", MSTheme.px(6))
+	col.add_theme_constant_override("separation", MSTheme.px(10))
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(col)
 	var head := HBoxContainer.new()
