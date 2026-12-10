@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 const TRACK: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const ROAD_HALF_WIDTH_M: float = 7.0
 const HOUSE_MAX_TRIS: int = 165  ## the photo body (24) + stone depth (about 16) + the 3D Storefront (about 110: frames, mullions, door, reveals, step)
+const BODY_TRIS: int = 18  ## one flat pitched-roof house body: face, three walls, two roof planes, fascia, soffit, two gables
 const ROW_MAX_SURFACES: int = 5  ## up to 2 pictures + one stone depth surface on the row; the shop child keeps up to 3 (glass of each picture + trim)
 
 
@@ -76,8 +77,9 @@ func test_rows_have_3d_storefronts() -> void:
 	await cleanup([track])
 
 
-## The Bogaz rows carry real stone depth above the shop front (string courses and a seeded balcony or bay window),
-## merged into the row mesh with the stone material and drawn at every distance (unlike the near-field shop LOD).
+## The Bogaz rows carry real depth above the shop front, merged into the row mesh and drawn at every distance (unlike
+## the near-field shop LOD): the bays, railings and awnings of the picture itself (facade_relief.json, in the picture
+## surface) and a stone slab under each balcony. The generic stone ledges are gone from relief houses (they floated).
 func test_bogaz_rows_have_facade_depth() -> void:
 	var made: Array = await _populate("night")
 	var track: Track = made[0]
@@ -85,14 +87,35 @@ func test_bogaz_rows_have_facade_depth() -> void:
 	var rows_with_depth: int = 0
 	for row: Node3D in pf._buildings:
 		var depth_tris: int = 0
+		var face_tris: int = 0
 		for s: int in (row as MeshInstance3D).mesh.get_surface_count():
 			var m: ShaderMaterial = (row as MeshInstance3D).mesh.surface_get_material(s) as ShaderMaterial
+			var n: int = ((row as MeshInstance3D).mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 			if m != null and m.shader == PhotoFronts.TRIM_SHADER:
-				depth_tris += ((row as MeshInstance3D).mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
-		if depth_tris > 0:
+				depth_tris += n
+			else:
+				face_tris += n
+		if depth_tris > 0 or face_tris > BODY_TRIS * int(row.get_meta("houses")):
 			rows_with_depth += 1
 	check(rows_with_depth == pf._buildings.size(), "depth on %d of %d rows" % [rows_with_depth, pf._buildings.size()])
 	metric("rows_with_depth", rows_with_depth)
+	await cleanup([track])
+
+
+## Ortakoy pilot: both Bogaz pictures ship the offline PBR set (roughness / opening / shade pack, relief, varied night
+## lights) and a facade_relief.json entry, so their bays, balconies and awnings are built as geometry.
+func test_bogaz_pictures_use_the_pbr_set() -> void:
+	var made: Array = await _populate("night")
+	var track: Track = made[0]
+	var pf: PhotoFronts = made[1]
+	for m: ShaderMaterial in pf._facades:
+		check(m.get_shader_parameter("pbr") != null and is_equal_approx(float(m.get_shader_parameter("pbr")), 1.0), "a bogaz facade has no PBR set")
+		for p: String in ["pbr_tex", "blade_tex", "night_tex", "normal_tex"]:
+			check(m.get_shader_parameter(p) is Texture2D, "%s is not set on a bogaz facade" % p)
+	check(pf._relief.size() == pf._facades.size(), "relief entries for %d of %d pictures" % [pf._relief.size(), pf._facades.size()])
+	for k: Variant in pf._relief:
+		check(((pf._relief[k] as Dictionary)["houses"] as Array).size() == PhotoFronts.HOUSES_PER_ATLAS, "a picture's relief does not list its four houses")
+	metric("pbr_pictures", pf._relief.size())
 	await cleanup([track])
 
 

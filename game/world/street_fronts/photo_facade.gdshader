@@ -49,10 +49,22 @@ uniform float sign_gain = 1.7;
 // Street light on the lower storeys at night: the day picture lit warm from the shop windows and lamps, strongest at shop height, gone under the roof.
 uniform vec3 street_wash : source_color = vec3(0.0);
 uniform float wash_fall_m = 9.0;
+uniform float wash_floor = 0.03;  // share of the wash that reaches the eaves
 uniform float upper_wall_glow : hint_range(0.0, 1.0) = 0.4;  // night glow of the unlit upper wall, share of the photo's
+// PBR set of a picture (build_facade_pbr.py, Ortakoy rows): R roughness, G window-opening mask, B baked shade under eaves,
+// bays and window heads. The openings are drawn recess_m behind the wall: the glass shifts with the view and the far
+// jamb and the head show as a shaded reveal, darker toward the glass (near rows only). A balcony parapet (vertex green 0)
+// is see-through between its iron bars: the wall behind shows 0.6 m back. pbr 0 = no set: nothing here runs.
+uniform sampler2D pbr_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform float pbr : hint_range(0.0, 1.0) = 0.0;
+uniform float recess_m = 0.14;
+uniform float recess_end_m = 60.0;
+// Hanging blade signs (vertex alpha 0.9): a 4 x 4 grid of square boards, the cell is the sign row.
+uniform sampler2D blade_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 
 varying vec3 m_pos;
 varying flat float is_sign;
+varying flat float is_blade;
 varying flat float sign_row;
 varying vec2 sign_uv;
 varying vec3 m_nrm;
@@ -345,6 +357,7 @@ void vertex() {
 	row_id = hash12(floor(MODEL_MATRIX[3].xz * 0.5));
 	house_id = UV2.x;
 	is_sign = (COLOR.a > 0.75 && COLOR.a < 0.95) ? 1.0 : 0.0;
+	is_blade = (COLOR.a > 0.85 && COLOR.a < 0.95) ? 1.0 : 0.0;
 	sign_row = floor(COLOR.r * 16.0 + 0.5);
 	sign_uv = UV2;
 }
@@ -353,10 +366,66 @@ void fragment() {
 	float face = step(0.75, COLOR.a);
 	float roof = step(0.25, COLOR.a) - face;
 	float wall = 1.0 - step(0.25, COLOR.a);
-	vec3 photo = texture(albedo_tex, UV).rgb;
+	// recessed openings: where the view ray is recess_m behind the wall face, in UV (from screen derivatives, so it needs no tangent convention)
+	vec2 uv_dx = dFdx(UV);
+	vec2 uv_dy = dFdy(UV);
+	vec3 p_dx = dFdx(VERTEX);
+	vec3 p_dy = dFdy(VERTEX);
+	vec3 pbr_s = texture(pbr_tex, UV).rgb;
+	vec2 fuv = UV;
+	float reveal = 0.0;
+	float pbr_face = pbr * face * (1.0 - is_sign);
+	bool rail = pbr_face > 0.5 && COLOR.g < 0.5;
+	float rail_open = 0.0;
+	vec2 uv_back = UV;
+	vec3 reveal_c = vec3(0.0);
+	float near_k = 1.0 - smoothstep(recess_end_m * 0.6, recess_end_m, -VERTEX.z);
+	if (rail || (pbr_face > 0.5 && pbr_s.g > 0.5 && near_k > 0.0)) {
+		vec3 gn = normalize(NORMAL);
+		vec3 slide = gn - VIEW / max(dot(VIEW, gn), 0.45);
+		vec3 cx = cross(p_dy, gn);
+		float det = dot(p_dx, cx);
+		vec2 uv_m = (dot(slide, cx) * uv_dx + dot(slide, cross(gn, p_dx)) * uv_dy) / (abs(det) > 1e-9 ? det : 1e-9);  // UV shift one metre behind the face
+		if (rail) {
+			uv_back = UV + uv_m * 0.6;  // Storefront.BALCONY_OUT
+			// iron bars every 10 texels of a 2048 atlas (about 13 cm), a handrail and a foot rail (vertex blue: 1 at the
+			// top, 0 at the slab); the wall shows between them. Past a texel per bar the bars become an even veil.
+			float aa = (abs(uv_dx.x) + abs(uv_dy.x)) * 204.8;
+			float bars = mix(1.0 - smoothstep(0.09 - aa * 0.5, 0.09 + aa * 0.5, abs(fract(UV.x * 204.8) - 0.5)), 0.18, clamp(aa * 2.0 - 0.6, 0.0, 1.0));
+			float ah = fwidth(COLOR.b);
+			rail_open = 1.0 - max(bars, max(1.0 - smoothstep(0.06, 0.06 + ah, 1.0 - COLOR.b), 1.0 - smoothstep(0.04, 0.04 + ah, COLOR.b)));
+		} else {
+			vec2 d = uv_m * recess_m * near_k;
+			if (textureGrad(pbr_tex, UV + d, uv_dx, uv_dy).g > 0.5) {
+				fuv = UV + d;
+			} else {
+				reveal = 1.0;
+				// how deep the ray meets the jamb or the head (two steps of a bisection): lit at the wall face, dark at the glass
+				float t = textureGrad(pbr_tex, UV + d * 0.5, uv_dx, uv_dy).g > 0.5 ? 0.75 : 0.25;
+				t += textureGrad(pbr_tex, UV + d * t, uv_dx, uv_dy).g > 0.5 ? 0.125 : -0.125;
+				float head = step(0.5, textureGrad(pbr_tex, vec2(UV.x + d.x, UV.y), uv_dx, uv_dy).g) * step(d.y, 0.0);  // left through the top: the head faces down, in shade
+				reveal_c = textureLod(albedo_tex, UV + d * (t + 0.2), 3.0).rgb * mix(0.8, 0.36, t) * mix(1.0, 0.6, head);  // the casing's own paint
+			}
+		}
+	}
+	vec3 photo = textureGrad(albedo_tex, fuv, uv_dx, uv_dy).rgb;
+	if (reveal > 0.5) {
+		photo = reveal_c;
+	}
+	if (rail) {
+		photo = mix(vec3(0.035, 0.037, 0.04), textureGrad(albedo_tex, uv_back, uv_dx, uv_dy).rgb * 0.75, rail_open);  // iron, or the wall behind in the balcony's shade
+		fuv = uv_back;
+	}
+	photo *= mix(1.0, pbr_s.b, pbr_face);
+	// dark paint keeps some body under the street lamps (the green house went black after dark)
+	photo *= 1.0 + pbr_face * min(night, 1.0) * 0.07 / (dot(photo, vec3(0.2126, 0.7152, 0.0722)) + 0.04);
 	vec3 sign_c = vec3(0.0);
 	if (is_sign > 0.5) {
-		sign_c = texture(sign_tex, vec2(clamp(sign_uv.x, 0.003, 0.997), (sign_row + clamp(sign_uv.y, 0.012, 0.988)) / sign_rows)).rgb;
+		if (is_blade > 0.5) {
+			sign_c = texture(blade_tex, (vec2(mod(sign_row, 4.0), floor(sign_row / 4.0)) + clamp(sign_uv, 0.02, 0.98)) / 4.0).rgb;
+		} else {
+			sign_c = texture(sign_tex, vec2(clamp(sign_uv.x, 0.003, 0.997), (sign_row + clamp(sign_uv.y, 0.012, 0.988)) / sign_rows)).rgb;
+		}
 		photo = sign_c;
 	}
 	vec3 house_tint = vec3(1.0);
@@ -364,12 +433,12 @@ void fragment() {
 	if (wall_fx > 0.5) {
 		// each placed house gets its own paint tone and its own lit-window level and lamp colour (house_id is per placed house)
 		house_tint = mix(vec3(1.0), mix(vec3(1.1, 1.0, 0.86), vec3(0.88, 0.97, 1.1), hk(house_id, 21.0)), 0.55) * (0.86 + 0.28 * hk(house_id, 22.0));
-		glow_tint = vec3(1.0, mix(0.86, 1.06, hk(house_id, 23.0)), mix(0.7, 1.12, hk(house_id, 24.0))) * mix(0.55, 1.25, hk(house_id, 25.0));
+		glow_tint = vec3(1.0, mix(0.86, 1.06, hk(house_id, 23.0)), mix(0.7, 1.12, hk(house_id, 24.0))) * mix(mix(0.55, 0.9, pbr), 1.25, hk(house_id, 25.0));  // a PBR set has its own dark rooms
 		photo *= mix(house_tint, vec3(1.0), is_sign);
 	}
 	vec3 plain = COLOR.rgb;
-	NORMAL_MAP = texture(normal_tex, UV).rgb;
-	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign);
+	NORMAL_MAP = textureGrad(normal_tex, fuv, uv_dx, uv_dy).rgb;
+	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign) * (1.0 - reveal);
 	vec3 wall_emit = vec3(0.0);
 	float wall_glass = 0.0;
 	if (textured_walls && face < 0.5) {
@@ -393,7 +462,8 @@ void fragment() {
 			NORMAL_MAP = wnm;
 			NORMAL_MAP_DEPTH = 0.8;
 			vec3 nl = normalize(m_nrm);
-			if (wall_fx > 0.5 && (abs(nl.x) > 0.7 || nl.z > 0.7)) {
+			// not the eave fascia (the dark board, vertex green under 0.1): on a short house it took the top windows as lit strips
+			if (wall_fx > 0.5 && COLOR.g > 0.1 && (abs(nl.x) > 0.7 || nl.z > 0.7)) {
 				float px = length(fwidth(vec2(UV.x * wall_uv_m, m_pos.y)));
 				plain = dress_wall(plain, nl, m_pos, UV, px, house_id, wall_emit, wall_glass);
 				NORMAL_MAP_DEPTH = 0.8 * (1.0 - wall_glass);  // glass is smooth: the brick relief made it glitter with probe stars
@@ -404,7 +474,7 @@ void fragment() {
 	// dark glass and shop windows catch the sky at grazing angles; the lum band is linear, about sRGB 0.12 to 0.25
 	float lum = dot(photo, vec3(0.2126, 0.7152, 0.0722));
 	float glass = face * (1.0 - smoothstep(0.012, 0.05, lum)) * clamp(1.0 - night * 0.5, 0.0, 1.0);
-	ROUGHNESS = mix(mix(0.85, 0.3, glass), 0.16, wall_glass);
+	ROUGHNESS = mix(mix(mix(0.85, 0.3, glass), pbr_s.r, pbr_face), 0.16, wall_glass);
 	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
 	if (glass_reflect > 0.0) {
 		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - clamp(night, 0.0, 1.0));  // night: the lit rooms show, not the sky (r6 Low: a grey slab)
@@ -417,8 +487,8 @@ void fragment() {
 		SPECULAR = mix(SPECULAR, 1.0, cw);
 	}
 	// the glow only on the street face (roofs never glow); plain walls get a faint warm lift after dark, or the steps between rows read as black holes
-	vec3 glow = is_sign > 0.5 ? sign_c * sign_gain : texture(night_tex, UV).rgb;
-	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0 && is_sign < 0.5) {
+	vec3 glow = is_sign > 0.5 ? sign_c * sign_gain : textureGrad(night_tex, fuv, uv_dx, uv_dy).rgb * (1.0 - 0.7 * reveal) * (rail ? rail_open : 1.0);  // a lit room spills a little light on its reveal
+	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0 && is_sign < 0.5 && pbr < 0.5) {
 		float near = 1.0 - smoothstep(interior_end_m * 0.6, interior_end_m, -VERTEX.z);
 		if (near > 0.0) {
 			vec3 vts = vec3(dot(VIEW, TANGENT), dot(VIEW, BINORMAL), dot(VIEW, NORMAL));  // toward the camera, tangent space
@@ -438,6 +508,8 @@ void fragment() {
 	glow *= mix(1.0, mix(upper_wall_glow, 1.0, smoothstep(0.18, 0.45, glow_l)), upper);
 	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
 	// upper storeys keep only a trace of the street wash: at 0.18 whole facades glowed amber to the eaves at night (lead review 2026-12-07)
-	vec3 wash = photo * street_wash * mix(0.03, 1.0, wash_k) * (1.0 - is_sign);
+	vec3 wash = photo * street_wash * mix(wash_floor, 1.0, wash_k) * (1.0 - is_sign);
+	// the lamps and shop windows light the wall from below: undersides of sills, bays and mouldings catch it, tops lose it
+	wash *= mix(1.0, clamp(1.0 + 3.0 * (0.5 - NORMAL_MAP.g), 0.35, 1.9), pbr_face);
 	EMISSION = (glow + wash) * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
 }

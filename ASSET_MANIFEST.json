@@ -17244,8 +17244,8 @@
       "tris": 6558,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 438568,
-      "sha256": "f5689f71379c58a0171caea1cc7ba9863de59b04aa18d246bafd496a7b793f06",
+      "bytes": 558264,
+      "sha256": "0f47aece6c5ce7c780baca7a6defe18294e5290c514d4a5ac287c8338cbba0e1",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17261,8 +17261,8 @@
       "tris": 1173,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 87508,
-      "sha256": "877daa733de8a0287fb84c8e68fb46d1541f93861902c7bc2149b6a055a19847",
+      "bytes": 160024,
+      "sha256": "9b055bb0b372b8b4fd9a74d5374e28c6018aac1198917647990fdbdf37621562",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17278,8 +17278,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6676,
-      "sha256": "efacda44088073d7ca49ec0f9f940e7d79a78ef8afd6e93381803a6271848a6e",
+      "bytes": 29464,
+      "sha256": "a69e0e18e7dc9962e5a78a195f9adbc680622db6ab13fede3455dd1666091bba",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17295,8 +17295,8 @@
       "tris": 5532,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 376348,
-      "sha256": "fea3ae62f1db8c415a6232846aaff366db2b1aefff1536df206b946c05d54b74",
+      "bytes": 494664,
+      "sha256": "a927b1773a7a5d8a6ea25c2e4636753853d592574225257805b9c0c54f4983c0",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17312,8 +17312,8 @@
       "tris": 1053,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 79112,
-      "sha256": "103776eed40391a5fb08bb4daa61094896cd99ce945ef5b375bfa771ec235789",
+      "bytes": 146324,
+      "sha256": "bc55849e35b07f2715284f8b6c06b7cf6c01d3e76a896603e96be98750f5fbd7",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17329,8 +17329,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6656,
-      "sha256": "915aaf9b64f781bdfa6a8f6fae4f746f6c23c4d9a643ef6c742f43f50f3a765a",
+      "bytes": 28320,
+      "sha256": "0e477891cbe5146abb2d7dca54be3d166153ff746ed58b7275ed8837e52602e4",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17346,8 +17346,8 @@
       "tris": 7246,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 485004,
-      "sha256": "08557ad88058e28b85843736c60191f59fd572849dc03d3e2c80950f372a2c2b",
+      "bytes": 608132,
+      "sha256": "29c2fe9bec4595522174344e8ec35732347bb2212d6cfa6372ba061b7f0ebd91",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17363,8 +17363,8 @@
       "tris": 1269,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 94264,
-      "sha256": "648509b4a82ae12f5b8a78dd2c5fb75cc4f31305959f9171570195b14e9b12ec",
+      "bytes": 174132,
+      "sha256": "d3c1ace7cea7521d6947386a570bd661c06888e51b79552323758600dc18ffef",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17380,8 +17380,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6680,
-      "sha256": "e936f564cc20c5d5d117a881d24fbb0e4284f67d4c35ca2dfb11ad9f4759a668",
+      "bytes": 30584,
+      "sha256": "7f2108fc272e4064a038d0a6b25c081ca64897ab5f680ce131c2c04248d6bbd8",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17397,8 +17397,8 @@
       "tris": 4414,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 301712,
-      "sha256": "a701fb63701937dbc6af5eccc3c11268f5eb3d419329ef3979894925b6059351",
+      "bytes": 424376,
+      "sha256": "06b5532855dad4bbb1247c38e3512f1e2e314dc6f689a721e48afb930e7bd847",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17414,8 +17414,8 @@
       "tris": 825,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 63656,
-      "sha256": "2a177c0d20b0546114ed07842fc8cf7092d627a1b6f7a11e99f50c64a33fc661",
+      "bytes": 126684,
+      "sha256": "d35b09d67f067e8ff2fc4c16cce530592e907e747ef096325e3752910214408e",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17431,8 +17431,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6668,
-      "sha256": "197eb2bcc61efb1498b0caf53841ff471fe7aaeb4bc1e4ed198327a96fbb3813",
+      "bytes": 27212,
+      "sha256": "e68a7e423ccbab19bf952e377a8b1deea18ebfac5f9578f00cf29bccf3c07742",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17449,7 +17449,7 @@
       "texture_sizes": {},
       "material_count": 3,
       "bytes": 22588,
-      "sha256": "51cc6bd7d683be521524a02f839f606e566bc2b1f07e7592ea35ad80c9e5be2e",
+      "sha256": "564e0390d1d41737fb06abe32e14faf9649dd88e8f0a8aebf58cb92cb500ebe0",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy quay module kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Iron,M_Paving,M_Stone, vertex-colour baked AO"
@@ -17465,8 +17465,8 @@
       "tris": 60,
       "texture_sizes": {},
       "material_count": 2,
-      "bytes": 6248,
-      "sha256": "eaf76601e2df0ac4abce93c0f3dfa9c7eb9691db2f203ddec52af35f53746724",
+      "bytes": 6244,
+      "sha256": "17a6c0ed9deb0f87d408fe496358f596838f0b22e8b5211be17778013745dd73",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy quay module kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Paving,M_Stone, vertex-colour baked AO"
@@ -17482,8 +17482,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 6931,
-      "sha256": "017c3c772546312a9101cec758879a938b1addc779093545bc98ef851133ed33",
+      "bytes": 6778,
+      "sha256": "bfc79f78f9557fcf258d2be744569a337c4f90c8b2e82eb48eaac2860e7e4d94",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "yali kit build report"
@@ -32239,8 +32239,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 195500,
-      "sha256": "b85d7832594806ad4c69f165a86f6faf3eda668c0671f139f388b325f5465556",
+      "bytes": 122704,
+      "sha256": "2ad5b98f8c3ca0ecfb75ff153811c3783be26a0e3ae6b41b797264626d4a6322",
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "In-house Blender kit, assets_src/world/kit_landmarks/build_bridge_tower_far.py (tris in the kit report json)."
@@ -32415,6 +32415,468 @@
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "Night street panorama of the yildirim district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "photo_front_facade_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 730985,
+      "sha256": "ce7e92b1e38a5bb7a0a76dd2237c0c566ceb139fb96b9c1752cdaf5a8ea36a6b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of facade_row_01.jpg (house light gradients flattened, soft wall shadows lifted) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_facade_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1580512,
+      "sha256": "010a329fee4cbf19b282ad5bd65a5b2f9d2f581438aa8d70209f63ca26b346fa",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from facade_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_facade_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 707751,
+      "sha256": "f9fd11664abfa18950063d457c27f1f23459347d19585565eb32e74d665e53f9",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for facade_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), B baked shade under eaves, bays and window heads (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_facade_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 345293,
+      "sha256": "5d47e2ad002853e5e1b14a6ffb11427bc2ea56f489e7283adf8c58b1cc9ee7a5",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from facade_row_01_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "photo_front_facade_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 777127,
+      "sha256": "2be844fd1f60ba2106d27ef268b3880947884da461a0c447b12b405cb5684f63",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of facade_row_02.jpg (house light gradients flattened, soft wall shadows lifted) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_facade_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1652284,
+      "sha256": "5cb9d29fb793193c99b1cc2b511c342b725c2bfb96a8095b0589486e2e2c7c20",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from facade_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_facade_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 718618,
+      "sha256": "52543d8283cacb638481d39407e52da5be62f2f3719ce8bf15cd531ec4ea7a17",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for facade_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), B baked shade under eaves, bays and window heads (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_facade_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 455238,
+      "sha256": "81072272fa4fc2d139e4226b00519f90c149285417e55f291d43a3aa0ec2184e",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from facade_row_02_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "photo_front_shop_blades",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/shop_blades.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (tools/gen_shop_signs.py, Anton lettering OFL from game/assets/branding/fonts, invented shop names)",
+      "tris": 0,
+      "texture_sizes": {
+        "shop_blades.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 84501,
+      "sha256": "7a259212000c8cf4b00e121f1297c0ac87879068ad988742fccd195133bed272",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "12 square hanging blade signs (4 x 4 grid of 256 px cells) for the Bogaz shop fronts: the same invented shop names as shop_signs.png (Storefront.build_relief, photo_facade.gdshader)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 727985,
+      "sha256": "6aea6a5953e0f6f57eed639e4ae03f56fa847d5d2f9aab91284a02b97a0c94e6",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Atlas of four Ortakoy house fronts (512x1024 each), packed by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the owner-made ChatGPT elevations assets_src/ai_generated/chatgpt/ortakoy_facades/facade_01 to facade_04 (flat light, no text or logos); shop interiors behind the glass are taken from the project's own facade_row pictures."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 348324,
+      "sha256": "8cd0d3ec1beedcfa806da2de57b582c8b6966f8a9bc7f0ce238b4ba95c771f5e",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night picture of ortakoy_row_01, derived by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the day atlas (dark walls, lit panes and shops); input of the glow map. Atlas of: facade_01 to facade_04."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 718645,
+      "sha256": "ab47dd746f455e9127c8a352f6c319d4939fd88972f698c8711d73753b969c76",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of ortakoy_row_01.jpg (house light gradients flattened, whites rolled off, wall behind balcony railings painted in) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1520602,
+      "sha256": "c365cb6428e80809cb85b497e1381056772bb25392b260667271553dbec02ad3",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from ortakoy_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 654633,
+      "sha256": "b856fdfc783364c3b14272258c2c49e59196e44e8b9b311fe16f9d17522354d5",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for ortakoy_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), B baked shade under eaves, bays and window heads (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 272693,
+      "sha256": "9066c40319b0cceb8f423387a9e772996fc98ed95b3590ba746611535e3d9637",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from ortakoy_row_01_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 771968,
+      "sha256": "3c88dc31c1ea3e6fe5f9f267b21f132bb6be71dcfcbe66f95f0447264c849094",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Atlas of four Ortakoy house fronts (512x1024 each), packed by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the owner-made ChatGPT elevations assets_src/ai_generated/chatgpt/ortakoy_facades/facade_05, facade_06 and repainted mirror copies of facade_03 (sage) and facade_06 (blue grey) (flat light, no text or logos); shop interiors behind the glass are taken from the project's own facade_row pictures."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 365594,
+      "sha256": "5a0af09a07a5ac6aa7e12722b455fdfc89dd332537c2a5828f41c58ca756213b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night picture of ortakoy_row_02, derived by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the day atlas (dark walls, lit panes and shops); input of the glow map. Atlas of: facade_05, facade_06 and repainted mirror copies of facade_03 (sage) and facade_06 (blue grey)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 738994,
+      "sha256": "6bd41acdc9058cc1cb109c7fe0578b70e55e94b76e89bff3975643e22ddf7570",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of ortakoy_row_02.jpg (house light gradients flattened, whites rolled off, wall behind balcony railings painted in) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1544938,
+      "sha256": "59179bb8a08048a7b272443040abd21bf31dd90ce824777411de692efa5a8785",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from ortakoy_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 668378,
+      "sha256": "6d838b25525077e212389b48f03838839ecb2d9475f8b771fe989fefd399f255",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for ortakoy_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), B baked shade under eaves, bays and window heads (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 286328,
+      "sha256": "d075ede6056d6a325f2620e20064fa5e8af97c9b8fe8d1e6d05b939f309176f9",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from ortakoy_row_02_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
     }
   ]
 }

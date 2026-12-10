@@ -13,10 +13,16 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## <name>_night.jpg), the size of one building of a picture, its depth and its roof rise (0 = flat roof). "textured" puts
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
 ## Optional per-group keys: "setback" (step back from the front line, SETBACK_MAX_M) and "height_vary" (roofline break,
-## HEIGHT_VARY) let a dense old quarter and a modern office row read differently; "shop" is the 3D storefront share.
+## HEIGHT_VARY) let a dense old quarter and a modern office row read differently; "shop" is the 3D storefront share;
+## "storeys" is the number of storeys above the shop band (WALL_STOREYS).
+## "pbr" (Ortakoy pilot): the pictures that ship a PBR set (<name>_delit / _nrm / _pbr / _lights.jpg, all optional, see
+## build_facade_pbr.py) use it, and their houses get the bays, balconies, awnings and blade signs of facade_relief.json.
 const SETS: Dictionary = {
+	# Bogaz: two kit kinds (about half the frontages, mixed along the shore) take the six Ortakoy elevations (three
+	# storeys, 6.6 m wide, no painted sign board: awning and blade sign only); the rest keep the two older pictures.
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.1}]},
+		{"match": ["bld_ahsap_row_b", "bld_yali_b"], "atlases": ["ortakoy_row_01", "ortakoy_row_02"], "w": 6.6, "h": 13.6, "storeys": 3, "depth": 7.0, "roof": 2.5, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.25, "stone": Color(0.62, 0.57, 0.5), "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.08, "pbr": true},
+		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.1, "pbr": true}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
 	# square keep the bay-window pictures the Ortakoy track uses. The market row is the most irregular of the city (a
@@ -70,6 +76,8 @@ const SHOP_NIGHT: float = 1.0
 const SHOP_SUNSET: float = 0.55
 const SIGN_TEX: String = "res://assets/world/kits/photo_fronts/shop_signs.png"  ## 12 original Turkish shop signs, tools/gen_shop_signs.py
 const SIGN_ROWS: int = 12
+const BLADE_TEX: String = "res://assets/world/kits/photo_fronts/shop_blades.png"  ## the same 12 shops as square hanging signs
+const RELIEF_JSON: String = "res://assets/world/kits/photo_fronts/facade_relief.json"  ## where the bays, balconies and awnings sit in each picture
 const BOGAZ_WASH: Color = Color(0.34, 0.19, 0.085)  ## linear: warm street light on the lower storeys (photo_facade street_wash)
 const BOGAZ_SHOP_LIGHT: float = 2.3  ## shop interior emission at night (storefront_glass night_light, 1.6 elsewhere)
 const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a little of the street warm light
@@ -77,6 +85,8 @@ const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a littl
 var _night_look: bool = false  ## a group has night_look: warmer street light, brighter lit windows and walls after dark (Bogaz)
 var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
 var _facades: Array[ShaderMaterial] = []
+var _relief: Dictionary = {}  ## facade index -> its facade_relief.json entry (pictures with a PBR set only)
+var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m] of every row that has relief houses
 var _shop_glass: Array[ShaderMaterial] = []  ## storefront glass per picture (index as _facades): the picture's shop is the room
 var _trims: Dictionary = {}  ## stone texture name -> storefront trim material
 var _shop_info: Array = []  ## {"xf", "w"} of every placed house, for StreetProps
@@ -129,6 +139,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		_add_pools()
 		_add_lights(layout)
 	_apply_time()
+	_hide_wall_units(track)
 	props = StreetProps.new()
 	props.name = "StreetProps"
 	add_child(props)
@@ -178,7 +189,7 @@ func _load_groups(groups: Array) -> void:
 						facade.set_shader_parameter("half_w", float(group["w"]) / 2.0)
 						facade.set_shader_parameter("wall_top_m", gh)
 						facade.set_shader_parameter("storey_y0", shop_m)
-						facade.set_shader_parameter("storey_h", (gh - shop_m) / float(WALL_STOREYS))
+						facade.set_shader_parameter("storey_h", (gh - shop_m) / float(group.get("storeys", WALL_STOREYS)))
 				var night_path: String = ATLAS_DIR + String(atlas_name) + "_night.jpg"
 				if ResourceLoader.exists(night_path):
 					facade.set_shader_parameter("night_tex", load(night_path))
@@ -186,6 +197,9 @@ func _load_groups(groups: Array) -> void:
 				if ResourceLoader.exists(relief_path):  # relief derived from the picture: recesses and trim catch the light
 					facade.set_shader_parameter("normal_tex", load(relief_path))
 					facade.set_shader_parameter("relief", 1.0)
+				var pbr_path: String = ATLAS_DIR + String(atlas_name) + "_pbr.jpg"
+				if bool(group.get("pbr", false)) and ResourceLoader.exists(pbr_path) and "--diag-no-pbr" not in OS.get_cmdline_user_args():
+					_use_pbr_set(facade, String(atlas_name), pbr_path)
 				if bool(group.get("signs", false)):
 					facade.set_shader_parameter("sign_tex", load(SIGN_TEX))
 				facade.set_shader_parameter("uv_per_m", Vector2(1.0 / (float(HOUSES_PER_ATLAS) * float(group["w"])), 1.0 / float(group["h"])))
@@ -205,7 +219,8 @@ func _load_groups(groups: Array) -> void:
 					facade.set_shader_parameter("street_wash", BOGAZ_WASH)
 					facade.set_shader_parameter("lit_share", 0.62)  # more lit rooms on the dressed party walls (0.4)
 					gl.set_shader_parameter("closed_share", 0.03)
-					gl.set_shader_parameter("cool_share", 0.1)
+					gl.set_shader_parameter("cool_share", 0.16)
+					gl.set_shader_parameter("warm_vary", 1.0)  # candle amber to near white, shop by shop
 					gl.set_shader_parameter("night_light", BOGAZ_SHOP_LIGHT)
 					gl.set_shader_parameter("room_gain", 2.2)
 				_shop_glass.append(gl)
@@ -230,6 +245,42 @@ func _load_groups(groups: Array) -> void:
 					by_id.append(_house_mesh(h, group, (float(b) + 0.5) / float(ID_BUCKETS)))
 				(group["id_meshes"] as Array).append(by_id)
 		_groups.append(group)
+
+
+## The offline PBR set of a picture: de-lit base colour, sharper relief, roughness / opening / shade pack, varied night
+## lights. Every map is optional; the relief geometry needs the pack and the picture's facade_relief.json entry.
+func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) -> void:
+	facade.set_shader_parameter("pbr_tex", load(pbr_path))
+	facade.set_shader_parameter("pbr", 1.0)
+	facade.set_shader_parameter("sign_gain", 1.25)  # 1.7 burnt the boards to pale pink on the GPU frames
+	facade.set_shader_parameter("wash_fall_m", 12.0)  # the shop and lamp light climbs the first floor: the upper walls read cold blue-grey at 9 m
+	facade.set_shader_parameter("wash_floor", 0.1)
+	for pair: Array in [["_delit.jpg", "albedo_tex"], ["_lights.jpg", "night_tex"], ["_nrm.jpg", "normal_tex"]]:
+		if ResourceLoader.exists(ATLAS_DIR + atlas_name + String(pair[0])):
+			facade.set_shader_parameter(String(pair[1]), load(ATLAS_DIR + atlas_name + String(pair[0])))
+	if ResourceLoader.exists(ATLAS_DIR + atlas_name + "_nrm.jpg"):
+		facade.set_shader_parameter("relief", 1.0)
+	if ResourceLoader.exists(BLADE_TEX):
+		facade.set_shader_parameter("blade_tex", load(BLADE_TEX))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(RELIEF_JSON))
+	if parsed is Dictionary and (parsed as Dictionary).has(atlas_name):
+		_relief[_facades.size()] = parsed[atlas_name]  # the facade is appended right after this call
+
+
+## The layout hangs AC units on the kit wall line: on a row with relief they float in front of the bays as black
+## boxes. Their MultiMesh instances on such a frontage are collapsed (the layout and the other tracks keep them).
+func _hide_wall_units(track: Track) -> void:
+	if _relief_rows.is_empty():
+		return
+	for node: Node in track.find_children("prop_street_ac_*", "MultiMeshInstance3D", true, false):
+		var mmi := node as MultiMeshInstance3D
+		for i: int in mmi.multimesh.instance_count:
+			var at: Vector3 = mmi.global_transform * mmi.multimesh.get_instance_transform(i).origin
+			for row: Array in _relief_rows:
+				var p: Vector3 = (row[0] as Transform3D) * at
+				if absf(p.x) < float(row[1]) and absf(p.z) < 1.6:  # on the street face, not in the alley behind it
+					mmi.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), at))
+					break
 
 
 func _group_for(asset: String) -> Dictionary:
@@ -292,6 +343,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 	var glass_tools: Dictionary = {}  # facade index -> SurfaceTool of the storefront glass (near only)
 	var trim: SurfaceTool = null  # the 3D storefront stone and metal (near only)
 	var depth: SurfaceTool = null  # string courses, balconies, bay windows (always)
+	var depth_used: bool = false  # a row of relief houses without a balcony leaves it empty
 	var frac: float = float(group.get("shop", 0.0))
 	var stone_name: String = String(group.get("stone_tex", "sandstone_blocks_08"))
 	var stone: Color = group.get("stone", Color(0.6, 0.56, 0.5))
@@ -337,11 +389,23 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
 					frac, shop_rng, stone,
 					(sign_first + slots.find(slot) * 5) % SIGN_ROWS if bool(group.get("signs", false)) else -1)
-		if depth != null:
+		var relief: Dictionary = _relief.get(mat, {})
+		if depth != null and relief.is_empty():  # a relief house has the bays, balconies and eave of its own picture
 			var drng := RandomNumberGenerator.new()
 			drng.seed = int(slot["bucket"]) * 977 + house * 31 + int(round(float(d["s_offset_m"]) * 10.0))
-			Storefront.build_depth(depth, shop_xf, house_w, house_h, frac * house_h, WALL_STOREYS, drng, stone,
+			# the wall is group h * sy tall (the body scales x and y apart): with house_h the eave cornice floated over a wide house's roof
+			Storefront.build_depth(depth, shop_xf, house_w, float(group["h"]) * sy, frac * house_h, int(group.get("storeys", WALL_STOREYS)), drng, stone,
 					DEPTH_LEDGE_M, DEPTH_CORNICE_M)
+			depth_used = true
+		if not relief.is_empty() and not no_depth:
+			# the picture is house_w by group h * sy on the body (the body scales x and y apart), so the relief uses that size
+			var nth: int = slots.find(slot)
+			depth_used = depth_used or ((relief["houses"] as Array)[house] as Array).any(func(f: Variant) -> bool: return String(f[0]) == "balc")
+			Storefront.build_relief(tools[mat], depth, shop_xf, house_w, float(group["h"]) * sy,
+					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
+					(relief["houses"] as Array)[house], relief.get("awning", []) if trim != null else [],
+					(float(slot["bucket"]) + 0.5) / float(ID_BUCKETS) if group.has("id_meshes") else 0.0, frac * house_h, stone,
+					(sign_first + nth * 5) % SIGN_ROWS if (sign_first + nth) % 2 == 0 and trim != null else -1, (sign_first + nth) % 4 < 2)
 		_shop_fronts.append(root.global_transform * local)
 		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w,
 				"top_m": float(group["h"]) * sy, "rise_m": float(group["roof"]) * sy,
@@ -353,7 +417,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		st.generate_tangents()  # the wall and roof normal maps need tangents
 		st.set_material(_facades[mat])
 		st.commit(mesh)
-	if depth != null:
+	if depth != null and depth_used:
 		depth.generate_tangents()
 		depth.set_material(_trims[stone_name])
 		depth.commit(mesh)
@@ -367,6 +431,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 	parent.add_child(row)
 	row.global_transform = root.global_transform
 	_buildings.append(row)
+	if slots.any(func(s: Dictionary) -> bool: return _relief.has(int(s["mat"]))):
+		_relief_rows.append([root.global_transform.affine_inverse(), float(d["width_m"]) / 2.0 + 0.5])
 	# The 3D storefront (about four fifths of a house's triangles) is a near-field prop: past SHOP_LOD_END_M the facade
 	# picture's own shop band, now drawn down to the pavement, reads at that distance. One extra node per row, fewer
 	# draws and triangles at range.

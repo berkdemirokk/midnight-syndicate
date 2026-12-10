@@ -13,6 +13,10 @@ FONT = os.path.join(ROOT, "game", "assets", "branding", "fonts", "Anton-Regular.
 OUT = os.path.join(ROOT, "game", "assets", "world", "kits", "photo_fronts", "shop_signs.png")
 CELL_W, CELL_H, ROWS = 1024, 171, 12
 ATLAS_H = 2048  # power of two for the mobile texture compressors; row i starts at round(i * ATLAS_H / ROWS)
+# Hanging blade signs (square boards at right angles to the wall, read head-on from the road): the same 12 shops, the
+# name wrapped on up to three lines, in a 4 x 4 grid of 256 px cells (cell = row % 4, row // 4).
+BLADE_OUT = os.path.join(ROOT, "game", "assets", "world", "kits", "photo_fronts", "shop_blades.png")
+BLADE_CELL, BLADE_COLS = 256, 4
 
 # name, board colour, lettering colour, frame colour, glow letters
 SIGNS = [
@@ -68,6 +72,45 @@ def main():
         atlas.paste(cell, (0, round(i * ATLAS_H / ROWS)))
     atlas.save(OUT, optimize=True)
     print("wrote", OUT, atlas.size)
+    blades = Image.new("RGB", (BLADE_CELL * BLADE_COLS, BLADE_CELL * BLADE_COLS), (0, 0, 0))
+    for i, (name, board, ink, frame, glow) in enumerate(SIGNS):
+        blades.paste(blade_cell(name, board, ink, frame), ((i % BLADE_COLS) * BLADE_CELL, (i // BLADE_COLS) * BLADE_CELL))
+    blades.save(BLADE_OUT, optimize=True)
+    print("wrote", BLADE_OUT, blades.size)
+
+
+def blade_cell(name, board, ink, frame):
+    c = BLADE_CELL
+    cell = Image.new("RGB", (c, c), board)
+    d = ImageDraw.Draw(cell)
+    for y in range(c):
+        k = 0.8 + 0.2 * (1.0 - abs(y - c / 2) / (c / 2))
+        d.line([(0, y), (c, y)], fill=tuple(int(v * k) for v in board))
+    d.rounded_rectangle([5, 5, c - 6, c - 6], radius=18, outline=frame, width=6)
+    d.rounded_rectangle([17, 17, c - 18, c - 18], radius=10, outline=tuple(int(v * 0.6) for v in frame), width=2)
+    words = name.split(" ")
+    best = None  # the wrap (1 to 3 lines) that allows the largest lettering
+    for a in range(1, len(words) + 1):
+        for b in range(a, len(words) + 1):
+            lines = [" ".join(words[:a]), " ".join(words[a:b]), " ".join(words[b:])]
+            lines = [t for t in lines if t]
+            size = (c - 84) // len(lines)
+            while size > 16:
+                f = ImageFont.truetype(FONT, size)
+                if max(d.textbbox((0, 0), t, font=f)[2] for t in lines) <= c - 52:
+                    break
+                size -= 2
+            if best is None or size > best[0]:
+                best = (size, lines)
+    size, lines = best
+    f = ImageFont.truetype(FONT, size)
+    step = int(size * 1.08)
+    y = (c - step * len(lines)) // 2 - int(size * 0.18)
+    for t in lines:
+        l, tp, r, b = d.textbbox((0, 0), t, font=f)
+        d.text(((c - (r - l)) // 2 - l, y), t, font=f, fill=ink)
+        y += step
+    return cell
 
 
 if __name__ == "__main__":
