@@ -113,6 +113,15 @@ uniform float near_guard_m : hint_range(0.0, 60.0) = 0.0;
 uniform float puddle_variety : hint_range(0.0, 1.0) = 0.0;
 // Mild slow ripple of the wet surface without rain (0 = off): breaks the mirror a little, fades before it aliases.
 uniform float wet_ripple : hint_range(0.0, 1.0) = 0.0;
+// Low wet night, no mirror: up to 12 real light sources in view (RoadLightFeed writes them every frame). Each draws a
+// highlight stretched along the view, sitting below its source: xyz = world position, w = source radius m; colour rgb
+// linear, a = brightness. 0 lights = off (day, High, every other path).
+uniform vec4 road_light_pos[12];
+uniform vec4 road_light_col[12];
+uniform int road_light_count = 0;
+// Microfacet slope spread of the wet film: the vertical length of a streak (its width is this times the view cosine).
+uniform float road_light_spread : hint_range(0.0, 0.3) = 0.04;
+uniform float road_light_gain : hint_range(0.0, 8.0) = 1.0;
 
 const vec3 DRY_NEUTRAL = vec3(0.89, 1.01, 1.44);  // same brightness under that sun as the plain scan
 
@@ -348,18 +357,27 @@ void fragment() {
 		vec2 suv = c.xy / c.w * 0.5 + 0.5;
 		suv.y = 1.0 - suv.y;
 		// Grain breaks the mirror on damp asphalt; puddles stay almost clean.
-		suv += wn.xz * mix(reflection_grain, reflection_grain * 0.12, puddle);
+		// A stone tilted along the view moves its reflection up or down the mirror, one tilted across it moves it sideways
+		// far less: the grain spreads each light into a vertical streak of glints (world-anchored, mip-filtered normal),
+		// not a sideways shear. Was wn.xz in world axes, isotropic.
+		vec2 along = normalize(world_pos.xz - CAMERA_POSITION_WORLD.xz + vec2(1e-4));
+		vec2 tilt = vec2(dot(wn.xz, vec2(-along.y, along.x)) * 0.6, dot(wn.xz, along) * 3.0);
+		suv += tilt * mix(reflection_grain, reflection_grain * 0.12, puddle);
 		// Vertical streak kernel: 5 taps down the mirror image, length from the road's roughness. Damp asphalt stretches
 		// lights toward the viewer (long vertical streaks); a puddle is nearly a clean mirror (short kernel). Fixed taps,
 		// no screen-space jitter (screen-anchored grain made the road look like it slides).
 		float blur_r = reflection_blur_x * clamp(rough * 7.0, 0.35, 2.5);
+		float texel_v = 1.0 / float(max(textureSize(planar_reflection, 0).y, 1));
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
 		if (vertical_streak > 0.0) {
 			float vert = blur_r * vertical_streak * mix(2.4, 0.45, puddle);
-			for (int i = -2; i <= 2; i++) {
-				float w = 1.0 - 0.18 * float(abs(i));
-				refl += texture(planar_reflection, suv + vec2(0.0, float(i) * vert * 0.5)).rgb * w;
+			// Tap step at most 2 mirror texels, so bilinear filtering joins the taps: 5 taps about 15 texels apart printed
+			// every small light as a ladder of stacked copies (Bogaz High night, 2026-12-11).
+			float vstep = min(vert * 0.25, 2.0 * texel_v);
+			for (int i = -4; i <= 4; i++) {
+				float w = 1.0 - 0.15 * float(abs(i));
+				refl += texture(planar_reflection, suv + vec2(0.0, float(i) * vstep)).rgb * w;
 				wsum += w;
 			}
 		} else {
@@ -381,8 +399,8 @@ void fragment() {
 		// Streak: three taps down the mirror image, one step apart. The step is at least one mirror texel, so the taps
 		// read as a continuous line, not stepped ghost copies (the Taksim blocks). Added only where the tap is a light above
 		// the threshold, so lamps and neon stretch toward the viewer and the dim street does not.
-		float texel_v = 1.0 / float(max(textureSize(planar_reflection, 0).y, 1));
 		float smear = max(reflection_smear * mix(1.0, 0.45, puddle), texel_v);
+		float sstep = min(smear, 2.0 * texel_v);  // the 3 light-streak taps join under bilinear filtering, no stepped copies
 		vec3 streak = vec3(0.0);
 		vec3 lstreak = vec3(0.0);
 		// Taps 1-3: the light streak, one smear step apart. Taps 4-9 (streak_length > 0): the long highlight streak, further
@@ -394,7 +412,7 @@ void fragment() {
 		// fills its streak instead of printing stepped copies one tap apart. Fades to a fixed phase where the cells alias.
 		float lphase = bold ? mix(hash12(floor(wp * 8.0)) - 0.5, 0.0, smoothstep(0.06, 0.2, px)) : 0.0;
 		for (int j = 1; j <= n_taps; j++) {
-			float off = j <= 3 ? float(j) * smear : 3.0 * smear + (float(j - 3) + lphase) * lstep;
+			float off = j <= 3 ? float(j) * sstep : 3.0 * smear + (float(j - 3) + lphase) * lstep;
 			vec3 t = texture(planar_reflection, suv + vec2(0.0, off)).rgb;
 			if (j <= 3) {
 				float tl = dot(t, vec3(0.2126, 0.7152, 0.0722));
@@ -492,5 +510,49 @@ void fragment() {
 		float film = mix(f2 * patchy * glint, 0.6 + 1.6 * pow(1.0 - ndv2, 4.0), puddle);
 		// a dry night road keeps half of the sheen
 		EMISSION = sheen_color * sheen_strength * film * (0.5 + 0.5 * wetness) * ao;
+		if (low_wet && road_light_count > 0) {
+			// Mirror of each light on the wet film. A facet tilted across the view moves the reflection by 2 x tilt x the
+			// view cosine, one tilted along it by 2 x tilt: at a grazing view the lobe is long in depth and narrow sideways,
+			// the vertical streak of a wet street. The grain tilts the facet (half strength), so a streak wobbles, never scatters.
+			vec3 v = normalize(world_pos - CAMERA_POSITION_WORLD);
+			vec3 sn = normalize(mix(vec3(0.0, 1.0, 0.0), wn, 0.5));
+			vec3 rv = reflect(v, sn);
+			vec3 across = normalize(cross(v, vec3(0.0, 1.0, 0.0)));
+			vec3 along = cross(across, rv);
+			float cos_v = clamp(dot(-v, sn), 0.0, 1.0);
+			// rough patches spread and dim the streak, standing water sharpens it
+			float spread = road_light_spread * mix(clamp(rough / 0.15, 0.6, 2.5), 0.35, puddle);
+			float sv = spread * 3.0;
+			float sa = sv * max(cos_v, 0.06) * 0.5;  // narrower than the plain microfacet ratio: the defined streak of the concept, not a soft oval
+			vec3 acc = vec3(0.0);
+			for (int i = 0; i < min(road_light_count, 12); i++) {
+				vec3 to_l = road_light_pos[i].xyz - world_pos;
+				float dist = max(length(to_l), 0.5);
+				vec3 dl = to_l / dist - rv;
+				float ang = road_light_pos[i].w / dist;  // angular radius of the source
+				// a source a few metres off (a tail lamp) mirrors at a steep view where the lobe is round: squeeze it sideways
+				// and stretch it along, so it stays a short streak, not a red disc behind the car
+				float nf = clamp(dist / 12.0, 0.0, 1.0);
+				float sai = sa * mix(0.3, 1.0, nf);
+				float svi = sv * mix(2.0, 1.0, nf);
+				float wa2 = ang * ang * mix(0.4, 1.0, nf) + sai * sai;
+				float wv2 = ang * ang + svi * svi;
+				float da = dot(dl, across);
+				float dv = dot(dl, along);
+				// disc convolved with the slope lobe: the peak keeps the source's share of the lobe's solid angle
+				float g = exp(-da * da / wa2 - dv * dv / wv2);
+				g = g * g * (3.0 - 2.0 * g);  // flatter core, steeper flanks: a defined streak edge, not an airbrushed falloff
+				acc += road_light_col[i].rgb * road_light_col[i].a * g * (ang * ang / sqrt(wa2 * wv2));
+			}
+			float fres_l = 0.04 + 0.96 * pow(1.0 - cos_v, 5.0);
+			// the stones glint and the binder does not, and a thresholded noise cuts the streak into broken dashes with gaps (the
+			// concept's flecked light lines, not an airbrushed bar). Cells grow with distance so the cut never shimmers below a pixel.
+			float cd = length(world_pos - CAMERA_POSITION_WORLD);
+			float nb = mix(vnoise(wp / 0.45 + 23.0), vnoise(wp / 2.2 + 61.0), smoothstep(10.0, 30.0, cd));
+			float cut = mix(0.55, smoothstep(0.42, 0.56, nb), 1.0 - smoothstep(50.0, 110.0, cd));
+			float fleck = step(0.9, hash12(floor(wp / 0.07))) * (1.0 - smoothstep(5.0, 14.0, cd));  // near sparkle only: no far aliasing
+			float brk_l = mix(clamp(glint, 0.5, 1.6) * (mix(0.08, 1.8, cut) + fleck * 2.0), 1.0, puddle * 0.5);
+			EMISSION += acc * road_light_gain * fres_l * brk_l * mix(patchy, 1.0, puddle) * wetness * ao;
+		}
 	}
 }

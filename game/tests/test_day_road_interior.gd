@@ -33,8 +33,8 @@ func test_interior_low_path_one_atlas_read() -> void:
 	check(not frag.contains("for ("), "interior fragment has no loop")
 
 
-func test_road_planar_is_five_vertical_taps() -> void:
-	# High planar mirror: a 5-tap vertical kernel (vertical_streak > 0), the old 12-tap disk as the fallback (vertical_streak
+func test_road_planar_is_nine_vertical_taps() -> void:
+	# High planar mirror: a 9-tap vertical kernel, taps at most 2 texels apart (vertical_streak > 0), the old 12-tap disk as the fallback (vertical_streak
 	# <= 0), and the 3-tap light streak. Three texture() reads in the source.
 	var code: String = _source(ROAD)
 	var start: int = code.find("if (planar_enabled > 0.5)")
@@ -43,13 +43,13 @@ func test_road_planar_is_five_vertical_taps() -> void:
 	if start < 0 or stop <= start:
 		return
 	var planar: String = code.substr(start, stop - start)
-	check(planar.contains("for (int i = -2; i <= 2; i++)"), "planar mirror samples 5 vertical taps")
+	check(planar.contains("for (int i = -4; i <= 4; i++)"), "planar mirror samples 9 vertical taps, at most 2 texels apart")
 	# The 12-tap disk must sit in the else branch of the vertical_streak test, not anywhere in the block.
 	var gate: int = planar.find("if (vertical_streak > 0.0)")
 	var fallback: int = planar.find("} else {")
 	var disk: int = planar.find("i < 12")
 	check(gate >= 0 and fallback > gate and disk > fallback, "12-tap disk is the else branch of vertical_streak > 0.0 (fallback)")
-	check(planar.count("texture(planar_reflection") == 3, "planar block: 5-tap, 12-tap fallback and 3 streak reads in the source")
+	check(planar.count("texture(planar_reflection") == 3, "planar block: 9-tap, 12-tap fallback and 3 streak reads in the source")
 	check(planar.contains("mix(2.4, 0.45, puddle)"), "puddles get a short vertical kernel")
 
 

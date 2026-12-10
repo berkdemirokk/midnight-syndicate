@@ -966,6 +966,15 @@ func _apply_low_road_pano(on: bool) -> void:
 		if is_instance_valid(m):
 			m.set_shader_parameter("pano_reflection", pano)
 			m.set_shader_parameter("pano_strength", LOW_NIGHT_PANO_STRENGTH if pano != null else 0.0)
+	# the real lamps, shop fronts and tail lamps in view streak on the film (wet_asphalt road_light_*): no draw
+	var feed: RoadLightFeed = _world.get_node_or_null("RoadLightFeed") as RoadLightFeed if _world != null else null
+	if pano != null and feed == null and _world != null:
+		feed = RoadLightFeed.new()
+		feed.name = "RoadLightFeed"
+		_world.add_child(feed)
+		feed.setup(track, _world, cars, _road_mats)
+	elif pano == null and feed != null:
+		feed.queue_free()  # its _exit_tree switches the streaks off
 
 
 func _release_reflection() -> void:
