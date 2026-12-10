@@ -93,6 +93,7 @@ jobs:
       - name: Render ${{ matrix.name }} on the CPU (lavapipe)
         env:
           VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+          GALLIVM_PERF: nopt  # lavapipe drops the directional diffuse term without it (devtools/capture.gd)
         run: |
           set -uo pipefail
           RES="${{ needs.plan.outputs.resolution }}"

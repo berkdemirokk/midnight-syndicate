@@ -13248,8 +13248,8 @@
       "tris": 88184,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3463684,
-      "sha256": "17273c7b2f58c3d8d3c02c84cd373c3feeb7cb7d5f5a0471724dc8986e4d69e8",
+      "bytes": 3496548,
+      "sha256": "9987f8f32204372cd814481e7ca7ac09abdc571d9226a0245fe1af264d3db8df",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13316,8 +13316,8 @@
       "tris": 77827,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3062980,
-      "sha256": "ed0c9af4df86d5fb1b0e98143aa8d633f8d49c346dd89e0e53b1c9a9befb9435",
+      "bytes": 3099024,
+      "sha256": "f45a78008d9c40ea7c6102c5fad70179fe214ee51732da86605e22bd6c43c23a",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13384,8 +13384,8 @@
       "tris": 67087,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2654760,
-      "sha256": "0077ceed72ddfd1e2f6d41426d50fe3392dc7dc057b7c913851885ca39add07f",
+      "bytes": 2679912,
+      "sha256": "7d644d3ce921a5e54da470cafc578c6b789bad5cdd0c2f2d14a73ceed9029930",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."

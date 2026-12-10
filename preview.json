@@ -1,0 +1,7 @@
+{"resolution": "960x540", "jobs": [
+ {"name": "strike_studio_low", "scenario": "car_studio_any", "args": "--car=kestrel_strike --preset=low --phone-profile --timeout=6000"},
+ {"name": "garage_strike_low", "scenario": "garage_hero_phone", "args": "--car=kestrel_strike --preset=low --phone-profile --timeout=4000"},
+ {"name": "sheet_noctra3_low", "scenario": "car_studio_sheet", "args": "--cars=noctra_volta,noctra_sovereign,noctra_titan --rear --preset=low --phone-profile --timeout=5000"},
+ {"name": "night_rain_low", "scenario": "car_night_rain", "args": "--car=kestrel_strike --preset=low --phone-profile --timeout=6000"},
+ {"name": "bogaz_landmarks_day_low", "scenario": "bogaz_landmarks", "args": "--tods=day --views=mosque,bridge --preset=low --phone-profile --timeout=6000"}
+]}
