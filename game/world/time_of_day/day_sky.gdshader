@@ -23,10 +23,15 @@ uniform float cloud_cover : hint_range(0.0, 1.0) = 0.45;
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.99, 0.97);
 uniform vec3 cloud_shade : source_color = vec3(0.62, 0.70, 0.82);
 uniform float cloud_scale = 1.3;
+uniform float cloud_edge = 0.28;          // width of the cover threshold: lower = firmer cloud outlines
+uniform float cloud_flatten = 0.18;       // added to the elevation in the cloud plane projection: higher = less stretch toward the horizon
 // horizon haze: a bright thin layer of dust and moisture at the horizon, warmer toward the sun (amount 0 = off)
 uniform vec3 haze_colour : source_color = vec3(0.9, 0.85, 0.8);
 uniform float haze_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float haze_height = 0.12;
+// cumulus bank standing on the horizon (0 = off and free): towers with lit tops and shaded bases behind the far shore
+uniform float bank_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float bank_height = 0.2;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -70,9 +75,9 @@ void sky() {
 		c = mix(c, haze_colour * (1.0 + 0.6 * side), haze_amount * exp(-up / haze_height));
 		c += sun_colour * halo_energy * pow(cs, halo_power);
 		// clouds on a plane above the city; thin out toward the horizon
-		vec2 uv = EYEDIR.xz / (up + 0.18) * cloud_scale;
+		vec2 uv = EYEDIR.xz / (up + cloud_flatten) * cloud_scale;
 		float d = fbm(uv);
-		float cov = smoothstep(1.0 - cloud_cover, 1.0 - cloud_cover + 0.28, d);
+		float cov = smoothstep(1.0 - cloud_cover, 1.0 - cloud_cover + cloud_edge, d);
 		float fade = smoothstep(0.02, 0.2, up);
 		// self shadow: density a step toward the sun darkens the cloud belly
 		float d2 = fbm(uv + sd.xz * 0.25);
@@ -81,6 +86,17 @@ void sky() {
 		cc += band_colour * band_energy * 0.5 * pow(cs, band_spread) * exp(-up * 2.5);
 		cc += sun_colour * 0.5 * pow(cs, 6.0);
 		c = mix(c, cc, cov * fade * 0.92);
+		if (bank_amount > 0.0) {
+			float az = atan(EYEDIR.x, EYEDIR.z);
+			float h = up / bank_height;
+			float n = fbm(vec2(az * 3.2, up * 9.0) + 31.0) + 0.45 * noise2(vec2(az * 1.3, 4.7));  // billows + tower heights
+			float bank = smoothstep(0.56, 0.63, n - h * 0.5) * bank_amount;
+			bank *= 1.0 - smoothstep(2.8, 3.1, abs(az));  // the noise is not periodic: a gap in the bank hides the seam
+			float bl = clamp(0.25 + h * 0.6 + (n - 0.75) * 1.6 + 0.3 * side, 0.0, 1.0);  // tops and puffs bright, bases in shade
+			vec3 bc = mix(cloud_shade, cloud_lit, bl);
+			bc = mix(bc, haze_colour, haze_amount * exp(-up / haze_height));  // the base sinks into the haze
+			c = mix(c, bc, bank);
+		}
 		// sun disk (HDR so the glow pass blooms it), hidden behind thick cloud
 		float disk = smoothstep(sun_disk_cos - 0.00018, sun_disk_cos + 0.00006, cs);
 		c += sun_colour * sun_disk_energy * disk * (1.0 - cov * fade * 0.9);

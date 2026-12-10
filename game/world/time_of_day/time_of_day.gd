@@ -3,7 +3,8 @@ extends RefCounted
 ## Time-of-day presets: DAY, SUNSET and NIGHT (docs/design/TIME_OF_DAY.md). One preset holds everything that changes
 ## with the light: sun, ambient, sky, fog, exposure, emissive strength of windows, neon and signs, street lamps, how wet
 ## the road is, rain, car fill and rim lights and headlights. NIGHT is the look the game shipped with: applying it
-## changes nothing in the environment (the track's own exported values stay in charge) and restores every material
+## changes nothing in the environment (the track's own exported values stay in charge; a track that sets night_env in
+## TRACK_HOURS takes the moonlit night of _apply_night instead) and restores every material
 ## this class has scaled, so a night race after a day race in the same process is identical to a fresh one.
 ##
 ## Use: TimeOfDay.preset("day"). CityBuilder calls apply_environment / apply_lights / apply_materials while it builds,
@@ -17,6 +18,7 @@ const IDS: PackedStringArray = ["day", "sunset", "night"]
 const NIGHT_WATER: Dictionary = {"sky_fill": 0.0, "deep_colour": Color(0.016, 0.032, 0.040), "shallow_colour": Color(0.085, 0.130, 0.140), "far_roughness": 0.30, "swell_strength": 0.22}
 
 const DAY_SKY: Shader = preload("res://world/time_of_day/day_sky.gdshader")
+const MOON_SKY: Shader = preload("res://world/time_of_day/moon_night_sky.gdshader")
 const WINDOW_SHADER: String = "res://world/materials/window_atlas.gdshader"
 const WATER_SHADER: String = "res://world/materials/water.gdshader"
 const NEON_SHADER: String = "res://shaders/neon.gdshader"
@@ -39,8 +41,8 @@ const LAMP_TEMPS: Dictionary = {"lamp_head_": Color(1.0, 0.80, 0.60), "plaza_lig
 ## the day road read as pale concrete.
 ##  * "high_medium" draws sun shadows; "low" draws none, so its whole road is sunlit and sits lower by day.
 ##  * sunset: never below 0.9 (0.60 read as a dark slab, CITY_TOD_AUDIT.md).
-##  * night: the shipped look, equal to the old tint. Its "low" row is used on a wet night only; Bogaz 0.3185 is the old
-##    0.6 sRGB tint (no planar mirror on Low: the sodium-lit road read as a flat orange-brown sheet) and doubles the sheen.
+##  * night: the shipped look, equal to the old tint, but for Bogaz (see the row). Its "low" row is used on a wet night only;
+##    a "low" value under the "high_medium" one doubles the sheen (road_low_night).
 const ROAD_TONE: Dictionary = {
 	"day": {
 		# Restore lane 2 (2026-12-03, RTX 5060 Ti, tod_tracks day vs the 5beffe7b golden pairs, evidence/golden/restore2_road): the
@@ -52,7 +54,11 @@ const ROAD_TONE: Dictionary = {
 		"low": {"default": 0.5, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
-	"night": {"high_medium": {"default": 1.0, "istanbul_galata": 0.8}, "low": {"default": 1.0, "istanbul_bogaz": 0.3185, "istanbul_galata": 0.8}},
+	# Bogaz Medium/High 2.5 (moonlit night_env, 2026-12-11): away from the lamps the wet road was pure black (0,0,0) under the
+	# PostFx contrast, texture and lane lines lost; the lift shows the asphalt in the moonlight and deepens the lamp pools.
+	# Bogaz Low 0.3185 -> 0.9: the 0.3185 answered the old flood lamps (a brown sheet); under the inverse-square lamps it left
+	# the road beside the car at 7,10,17 of 255 with no grain. Still under the Medium/High row, so the Low sheen stays doubled.
+	"night": {"high_medium": {"default": 1.0, "istanbul_bogaz": 2.5, "istanbul_galata": 0.8}, "low": {"default": 1.0, "istanbul_bogaz": 0.9, "istanbul_galata": 0.8}},
 }
 ## Painted markings (M_RoadPaint): sRGB grey per hour. Night is not listed: it keeps the authored value
 ## (WorldMaterialTuning.road_paint_albedo, 0.42), which by day sat at or below the asphalt, so the lines vanished.
@@ -69,11 +75,33 @@ const TRACK_HOURS: Dictionary = {
 	# Bogaz feel pass (lead 2026-12-08, first race at sunset): day higher warm sun, warm fill, less haze, more saturation;
 	# sunset golden, not the brown haze (fog 0.45 / grade 1.05 read muddy on the Low phone frames). road_tile_scale 0.7:
 	# asphalt_02 at 4 m drew gravel-sized grain next to the car at 170-200 km/h (scan is 3 m; 2.8 m is about real size).
-	"istanbul_bogaz": {"day": {"exposure": 1.1, "fog_density": 0.35, "fog_aerial": 0.47, "grade_contrast": 1.12, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
-		"sun_elevation_deg": 42.0, "sun_color": Color(1.0, 0.9, 0.76), "sun_energy": 3.5, "ambient_energy": 1.2, "ambient_color": Color(0.9, 0.88, 0.9), "road_tile_scale": 0.7,
-		"sky": {"zenith_colour": Color(0.06, 0.23, 0.66), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.42, "cloud_cover": 0.36}},
+	# Day sky and depth (2026-12-10, GPU baseline bogaz_day_low: a plain navy-to-pale gradient, the far shore as sharp as the street):
+	# a lighter zenith, a cumulus bank on the horizon, more broken cloud, fog end 1400 -> 1000 m and density 0.35 -> 0.45 so the
+	# far shore and the bridge sit in haze, contrast 1.12 -> 1.18. Sun from the sea side (azimuth 130 -> 22, elevation 42 -> 38): at 130
+	# it stood behind the land-side row, so on Low (no sun shadows) every front the driver sees was lit by flat sky fill alone.
+	# Now the fronts take the sun and the cross faces stay in shade; exposure 1.1 -> 0.96, sun 3.5 -> 3.0 and fill 1.2 -> 1.0 hold the lit cream walls
+	# (1.0 / 3.2 still speckled the white fronts with clipped texels).
+	"istanbul_bogaz": {"day": {"exposure": 0.96, "fog_density": 0.45, "fog_aerial": 0.55, "fog_end_m": 1000.0, "grade_contrast": 1.18, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
+		"sun_elevation_deg": 38.0, "sun_azimuth_deg": 22.0, "sun_color": Color(1.0, 0.9, 0.76), "sun_energy": 2.8, "ambient_energy": 1.0, "ambient_color": Color(0.9, 0.88, 0.9), "road_tile_scale": 0.7,
+		"sky": {"zenith_colour": Color(0.09, 0.29, 0.72), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.5, "cloud_cover": 0.42, "cloud_edge": 0.14, "cloud_flatten": 0.4, "cloud_scale": 2.0,
+			"bank_amount": 0.9, "bank_height": 0.3, "halo_power": 110.0, "halo_energy": 0.4}},  # halo 30 / 0.5 washed a third of the sky white where the camera faces the sun (shore view)
 		"sunset": {"sun_elevation_deg": 16.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.8, 0.66, 0.58), "fog_density": 0.25, "fog_color": Color(0.96, 0.74, 0.5),
-		"exposure": 1.12, "grade_contrast": 1.1, "grade_saturation": 1.22, "road_tile_scale": 0.7}},
+			"exposure": 1.12, "grade_contrast": 1.1, "grade_saturation": 1.22, "road_tile_scale": 0.7},
+		# Ortakoy night (concept 01_Ortakoy_Bogaz, 2026-12-10): the track's own night was an even orange wash under a flat violet sky
+		# (GPU baseline bogaz_night_low). Moon ahead over the strait, cool ambient, glow_bloom 0.14 -> 0.02 (it veiled the whole
+		# frame), white 1.6 so lit walls keep their colour, lamps on inverse-square decay: warm pools with dark between them.
+		# Contrast 1.03, written on Low only (_apply_night): 1.09 mapped every display value under 0.04 to pure black (the Low road next
+		# to the car), and with PostFx on top the Medium/High road fell to black in front of the car.
+		# Moon at 12.5 degrees: at 21 it sat under the HUD's top scrim (race_hud TOP_SCRIM_PX), which drew the disc flat grey.
+		# Round 2 (GPU review): moon light 0.5 -> 0.35 and near vertical (white walls read as flat pale blue sheets), fill a little
+		# less blue and x1.6. Lamps: energy 3.5 -> 2.4 on 0.8 of the range (the quay paving was lit edge to edge). Low road: the baked
+		# lamp pool was one 20 m brown sheet under the chase camera: half its strength on a 6.5 m radius, and the cool sky
+		# sheen 0.35 -> 0.65 fills the dark between the pools (its colour is an sRGB uniform: at 0.35 it was about 0.005 linear, invisible;
+		# 1.1 turned the far road pale grey-blue, a daylight road).
+		"night": {"night_env": true, "sun_elevation_deg": 12.5, "sun_azimuth_deg": -60.0, "sun_color": Color(0.62, 0.74, 1.0), "sun_energy": 0.35,
+			"ambient_color": Color(0.12, 0.16, 0.27), "ambient_energy": 1.6, "exposure": 1.0, "tonemap_white": 1.6, "grade_contrast": 1.03, "grade_saturation": 1.06,
+			"glow_threshold": 1.2, "glow_bloom": 0.02, "fog_color": Color(0.03, 0.055, 0.12), "fog_density": 0.3, "fog_aerial": 0.5, "fog_begin_m": 120.0, "fog_end_m": 1400.0,
+			"lamp_energy_scale": 2.4, "lamp_attenuation": 2.0, "lamp_range_scale": 0.8, "lamp_pool_scale": 0.5, "lamp_pool_radius_m": 6.5, "road_sheen": 0.65, "night_sky": {}}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and
@@ -160,6 +188,14 @@ var grade_contrast: float = 1.0  ## Environment adjustments; 1 and 1 = off (nigh
 var grade_saturation: float = 1.0
 var glow_scale: float = 1.0  ## multiplies the graphics preset's glow intensity
 var glow_threshold: float = 1.3
+# --- night look, only for a track that sets night_env in TRACK_HOURS (every other night keeps the track's own environment) ---
+var night_env: bool = false  ## night: write this preset's ambient, tone, glow, fog, moon light and the moon sky (sun_* fields are the moon)
+var night_sky: Dictionary = {}  ## moon_night_sky.gdshader uniforms
+var lamp_energy_scale: float = 1.0  ## street lamp heads: energy multiplier
+var lamp_attenuation: float = -1.0  ## street lamp heads: distance decay (2 = inverse square: a pool, not a flood); below 0 keeps the built value
+var lamp_range_scale: float = 1.0  ## street lamp heads: multiplies the built range
+var lamp_pool_scale: float = 1.0  ## baked lamp pools of the Low/Medium night road (CityBuilder LampPools_*): strength multiplier
+var lamp_pool_radius_m: float = -1.0  ## their falloff radius; below 0 keeps the built value
 # --- emissive strength, 1 = as authored for night ---
 var window_scale: float = 1.0
 var neon_scale: float = 0.65  ## night: tamed from the authored 1.0 (round 2 fix pass: the signs read cyberpunk)
@@ -456,6 +492,8 @@ func _make_sunset() -> void:
 ## light (the moon at night): it becomes the sun with the one directional shadow.
 func apply_environment(env: Environment, sun: DirectionalLight3D, heading_deg: float = 0.0) -> void:
 	if is_night():
+		if night_env:
+			_apply_night(env, sun, heading_deg)
 		return
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = DAY_SKY
@@ -504,6 +542,43 @@ func apply_environment(env: Environment, sun: DirectionalLight3D, heading_deg: f
 	sun.shadow_normal_bias = 1.5
 
 
+## Moonlit night of a night_env track: cool ambient, true darks, glow on emitters only, depth haze, the moon sky and a
+## cool moon light from the moon's side. Ambient stays a flat colour (the builder's source), so the sky costs no radiance work.
+func _apply_night(env: Environment, moon: DirectionalLight3D, heading_deg: float) -> void:
+	var md: Vector3 = sun_vector(heading_deg)
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader = MOON_SKY
+	sky_mat.set_shader_parameter("moon_dir", md)
+	for k: String in night_sky:
+		sky_mat.set_shader_parameter(k, night_sky[k])
+	if env.sky == null:
+		env.sky = Sky.new()
+	env.sky.sky_material = sky_mat
+	env.ambient_light_color = ambient_color
+	env.ambient_light_energy = ambient_energy
+	env.tonemap_exposure = exposure
+	env.tonemap_white = tonemap_white
+	env.glow_hdr_threshold = glow_threshold
+	if glow_bloom >= 0.0:
+		env.glow_bloom = glow_bloom
+	env.fog_light_color = fog_color
+	env.fog_depth_begin = fog_begin_m
+	env.fog_depth_end = fog_end_m
+	if fog_density >= 0.0:
+		env.fog_density = fog_density
+	env.fog_aerial_perspective = fog_aerial
+	# PostFx (hidden on Low) adds its own night contrast: both stages together crushed the wet road to black
+	var contrast: float = grade_contrast if Settings.get_preset_id() == "low" else 1.0
+	env.adjustment_enabled = contrast != 1.0 or grade_saturation != 1.0
+	env.adjustment_contrast = contrast
+	env.adjustment_saturation = grade_saturation
+	moon.light_color = sun_color
+	moon.light_energy = sun_energy
+	# near vertical, leaning to the moon: skylight for the road, paving, roofs and car tops; walls take a third of it (at
+	# md + 0.6 up it washed every white front the moon faces pale blue)
+	moon.basis = Basis.looking_at(-(md * 0.35 + Vector3.UP).normalized(), Vector3.UP)
+
+
 ## After Settings.apply_to_environment (which writes the graphics preset's glow): scales that glow for this hour.
 func apply_after_settings(env: Environment) -> void:
 	if is_night():
@@ -528,6 +603,13 @@ func apply_lights(lighting: Node) -> void:
 			for pre: String in LAMP_TEMPS:
 				if nm.begins_with(pre):
 					l.light_color = (l.get_meta(&"tod_color") as Color).lerp(LAMP_TEMPS[pre], 0.4)
+			if nm.begins_with("lamp_head_"):
+				if not l.has_meta(&"tod_decay"):
+					l.set_meta(&"tod_decay", l.get_param(Light3D.PARAM_ATTENUATION))
+					l.set_meta(&"tod_range", l.get_param(Light3D.PARAM_RANGE))
+				l.set_param(Light3D.PARAM_RANGE, float(l.get_meta(&"tod_range")) * lamp_range_scale)
+				l.light_energy = base * lamp_energy_scale
+				l.set_param(Light3D.PARAM_ATTENUATION, lamp_attenuation if lamp_attenuation >= 0.0 else float(l.get_meta(&"tod_decay")))
 		elif _has_prefix(nm, SIGN_FILL_PREFIXES):
 			l.light_energy = base * sign_light_scale
 			l.visible = sign_light_scale > 0.001
@@ -601,6 +683,8 @@ func apply_materials(root: Node) -> void:
 			continue
 		if n is MultiMeshInstance3D and String(n.name).begins_with("Parked_paint_"):
 			_tune_parked_paint((n as MultiMeshInstance3D).material_override)
+		if n is MultiMeshInstance3D and String(n.name).begins_with("LampPools_"):
+			_tune_lamp_pool((n as MultiMeshInstance3D).material_override as ShaderMaterial)
 		var mats: Array[Material] = []
 		if n is MeshInstance3D:
 			var mi: MeshInstance3D = n
@@ -639,6 +723,16 @@ func _tune_crowns(mmi: MultiMeshInstance3D, seen: Dictionary) -> void:
 	if not st.has_meta(BASE_META):
 		st.set_meta(BASE_META, st.emission_energy_multiplier)
 	st.emission_energy_multiplier = float(st.get_meta(BASE_META)) * crown_scale
+
+
+## Baked lamp pools under the street lamps (glow_pool.gdshader on CityBuilder's LampPools_*): strength and falloff radius for this hour.
+func _tune_lamp_pool(sm: ShaderMaterial) -> void:
+	if sm == null:
+		return
+	_scale_param(sm, "strength", lamp_pool_scale)
+	var built: Variant = _base_param(sm, "radius_m")
+	if built != null:
+		sm.set_shader_parameter("radius_m", lamp_pool_radius_m if lamp_pool_radius_m > 0.0 else float(built))
 
 
 ## Parked car paint (material_override of the Parked_paint_* MultiMeshes): lighter and less mirror-like in daylight.

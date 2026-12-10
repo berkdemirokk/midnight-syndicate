@@ -175,6 +175,9 @@ func test_night_matches_the_old_tint() -> void:
 				# Galata night: darker wet cobble on purpose (concept 02_Galata, ROAD_TONE night row 0.8), not a regression
 				if path.contains("istanbul_galata"):
 					old *= 0.8
+				# Bogaz moonlit night: lighter road on purpose (ROAD_TONE night row, Low 0.9, Medium/High 2.5, 2026-12-11)
+				if path.contains("istanbul_bogaz"):
+					old = TimeOfDay.road_tone("night", preset_id == "low" and weather != "dry", path)
 				var now: float = _effective(road)
 				worst = maxf(worst, absf(now - old) / old)
 				check(absf(now - old) <= old * 0.01, "night %s '%s' %s: x%.4f, was x%.4f" % [preset_id, weather, path.get_file(), now, old])
