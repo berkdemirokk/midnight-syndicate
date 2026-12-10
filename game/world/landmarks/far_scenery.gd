@@ -23,9 +23,16 @@ const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, 
 ## cream (stone 0.78, 0.6, 0.38 on every face read as a pale cut-out, GPU baseline 2026-12-10). The dome stays cooler
 ## and dimmer than the walls, the windows are the brightest thing on the hall.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.78, 0.73, 0.64), Color(0.95, 0.5, 0.14), Color(0.13, 0.04, 0.01)],
+	"M_Stone": [Color(0.74, 0.66, 0.52), Color(0.95, 0.5, 0.14), Color(0.13, 0.04, 0.01)],
 	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.25, 0.25, 0.28), Color(0.04, 0.04, 0.06)],
 	"M_Glass": [Color(0.12, 0.15, 0.19), Color(1.0, 0.84, 0.46), Color(1.0, 0.84, 0.46)]}
+## Day light baked into the unshaded far mosque: cool sky fill everywhere plus the warm sun times N.L of the scene's sun,
+## so its shade side matches the street's (round 2: a fixed key from behind the hall lit the roofs and left the road-side
+## front at 0.46 under the fog, a grey ghost).
+const MOSQUE_DAY_FILL: Color = Color(0.34, 0.34, 0.38)  ## shade side: 0.40, 0.45, 0.56 left it a pale grey under the fog, 0.26, 0.3, 0.4 a blue-grey ghost from the bridge view
+const MOSQUE_DAY_SUN: Color = Color(1.05, 0.92, 0.7)  ## 0.86, 0.77, 0.6: lit and shaded faces a few levels apart under the fog, flat khaki
+const MOSQUE_DAY_HAZE: Color = Color(0.42, 0.52, 0.68)  ## day: own aerial perspective (about the horizon sky), linear; the scene fog greyed both faces to a flat khaki at 420 m
+const MOSQUE_DAY_HAZE_K: float = 0.1
 const MOSQUE_NIGHT_GAIN: float = 1.12  ## unshaded albedo scale after dark: vertex colour is 8 bit, this lifts the windows over 1 so they bloom
 const DECK_Y: float = 75.0  ## deck top above the sea, m
 const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 600 m)
@@ -34,9 +41,12 @@ const TOWER_H: float = 130.0  ## tower top above the deck, m
 const TOWER_KIT: String = "res://assets/world/kits/landmarks/bridge_tower_far.glb"  ## Blender H-frame: one leaning leg per cable plane, three portals, saddles (2026-12-10; the 12-08 kit had four posts split along the deck)
 const TOWER_AO: float = 0.8  ## share of the tower kit's baked AO in its vertex colour
 const LAMP_POST_M: float = 9.0  ## deck lamp post height above the deck
-const STEEL_DAY: Color = Color(0.21, 0.24, 0.29)  ## tower steel by day (unshaded: the face shade and the kit's baked AO carry the form); 0.46-0.56 read near white against the bright day sky, 0.27-0.35 still a pale ghost in the race frame
-const DAY_HAZE: Color = Color(0.6, 0.72, 0.88)  ## the bridge's own aerial perspective by day: its fog is off, the scene fog bleached the whole bridge white at 700 m
+const STEEL_DAY: Color = Color(0.2, 0.2, 0.21)  ## tower steel by day (unshaded: the face shade and the kit's baked AO carry the form); 0.46-0.56 read near white against the bright day sky, 0.27-0.35 still a pale ghost in the race frame, blue 0.25-0.30 pale blue on blue sky
+const DAY_HAZE: Color = Color(0.3, 0.44, 0.7)  ## the bridge's own aerial perspective by day (linear, about the horizon sky behind it): its fog is off, the scene fog bleached the whole bridge white at 700 m; 0.6, 0.72, 0.88 was paler than that sky and bleached it anyway
 const FACE_MUL: Array[float] = [1.0, 0.45, 0.55, 0.5]  ## shade of a tower's -X, +X, -Z, +Z faces (bridge frame; -X and -Z look at the coast road): the lit side reads against the dark ones
+## By day the Bogaz sun stands over the sea side (TimeOfDay azimuth 30): the -Z faces take it, the -X faces the road sees most
+## are in shade, so the towers read as dark steel with a lit edge against the pale horizon (1.0 on -X was a pale ghost).
+const DAY_FACE_MUL: Array[float] = [0.4, 0.36, 1.1, 0.4]
 const INNER_MUL: float = 0.7  ## extra shade of the faces that look into the gap between the two legs
 const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
 ## Night look of the bridge (2026-12-03, owner's target frame: red-lit towers and a violet cable necklace over the strait;
@@ -74,6 +84,7 @@ var _ferry: Node3D = null
 var _streaks: MultiMeshInstance3D = null
 var _dashes: Array = []  ## [light position, t0, t1, width m, colour, near end m from the eye] per ripple dash
 var _aim_from: Vector3 = Vector3(INF, INF, INF)
+var _key: Vector3 = Vector3(0.76, 0.64, -0.1)  ## day: world vector toward the sun (about the Bogaz day sun), read from the track in setup
 var _phase: float = 0.5  ## starts mid-run, so the ferry is on screen early in a capture
 static var _glow: ImageTexture = null
 
@@ -87,6 +98,8 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	_streaks = null
 	_k = 1.0 if time_of_day_id == "night" else (0.6 if time_of_day_id == "sunset" else 0.0)
 	_lit = _k > 0.0
+	if time_of_day_id != "night":  # night colours ignore the key
+		_key = _scene_sun(track, time_of_day_id)
 	if track != null:
 		for n: Node in track.find_children("*" + HIDES_ASSET + "*", "", true, false):
 			if n is Node3D:
@@ -109,6 +122,14 @@ func _process(delta: float) -> void:
 	var p: float = _phase if going_out else 2.0 - _phase
 	_ferry.position = Vector3(FERRY_X, -0.2, lerpf(-FERRY_RUN * 0.5, FERRY_RUN * 0.5, p))
 	_ferry.basis = Basis.looking_at(Vector3(0.0, 0.0, 1.0 if going_out else -1.0))
+
+
+## The track's sun for this hour (as CityBuilder aims it), so the baked shade of the far mosque agrees with the street.
+func _scene_sun(track: Track, time_of_day_id: String) -> Vector3:
+	if track == null:
+		return _key
+	var t: Vector3 = track.get_tangent_at(0.0)
+	return TimeOfDay.preset(time_of_day_id).for_track(track.scene_file_path).sun_vector(rad_to_deg(atan2(t.x, t.z)))
 
 
 ## Draw calls and primitives (triangles) of the visible meshes under this node, for the budget checks.
@@ -166,7 +187,7 @@ func _bridge_tower_colour(y: float) -> Color:
 
 ## Share of DAY_HAZE at bridge x: the near tower keeps its tones, the far end fades into the strait. Day only (fog off).
 func _haze_at(lx: float) -> float:
-	return 0.0 if _lit else lerpf(0.06, 0.36, clampf((lx + END_X) / (2.0 * END_X), 0.0, 1.0))
+	return 0.0 if _lit else lerpf(0.03, 0.2, clampf((lx + END_X) / (2.0 * END_X), 0.0, 1.0))
 
 
 ## A bridge tone: the day colour, turning into the night colour with the light level.
@@ -211,14 +232,14 @@ func _build_bridge() -> void:
 				_box(st, Vector3(sx * (TOWER_X + 50.0 * float(k)), (DECK_Y - 5.0) * 0.5 - 2.0, sz), Vector3(1.4, (DECK_Y - 5.0) * 0.5 + 2.0, 1.4))
 	# Cables 1.2 m and hanger ribbons 1 m wide: at 0.9 m and 0.44 m they fell under a Low pixel at 700 m and broke into dashes.
 	for sz: float in [-CABLE_Z, CABLE_Z]:
-		st.set_color(_tone(Color(0.12, 0.13, 0.16), Color(0.3, 0.03, 0.04)))
+		st.set_color(_tone(Color(0.07, 0.08, 0.1), Color(0.3, 0.03, 0.04)))  # day: thin dark lines against the sky (0.12 merged into the haze)
 		var prev := Vector3(-END_X, cable_height(-END_X), sz)
 		for i: int in 32:  # 30 chords over the main span's parabola, one straight run per side span
 			var lx: float = lerpf(-TOWER_X, TOWER_X, float(i) / 30.0) if i < 31 else END_X
 			var p := Vector3(lx, cable_height(lx), sz)
 			_bar(st, prev, p, 0.6)
 			prev = p
-		st.set_color(_tone(Color(0.19, 0.21, 0.25), Color(0.16, 0.02, 0.03)))
+		st.set_color(_tone(Color(0.11, 0.12, 0.15), Color(0.16, 0.02, 0.03)))  # day: 0.19 hangers summed into a pale curtain at 700 m
 		for lx: int in range(-285, 286, 15):
 			_ribbon(st, Vector3(float(lx), cable_height(float(lx)), sz), Vector3(float(lx), DECK_Y, sz), 0.5)
 	var mat := StandardMaterial3D.new()  # unshaded: the tones above are the look on every preset; self-lit after dark
@@ -329,8 +350,9 @@ func _add_kit_tower(st: SurfaceTool, kit: Array, c: Vector3) -> void:
 			var nw: Vector3 = (xf.basis * norms[j]).normalized()
 			var lp: Vector3 = xf * verts[j]
 			var col: Color = _tone(Color(0.5, 0.49, 0.46), Color(0.22, 0.05, 0.05)) if concrete else _bridge_tower_colour(lp.y)
-			var face: float = (FACE_MUL[0] * maxf(-nw.x, 0.0) + FACE_MUL[1] * maxf(nw.x, 0.0) + FACE_MUL[2] * maxf(-nw.z, 0.0)
-				+ FACE_MUL[3] * maxf(nw.z, 0.0) + up * maxf(nw.y, 0.0) + down * maxf(-nw.y, 0.0)) / maxf(absf(nw.x) + absf(nw.y) + absf(nw.z), 0.001)
+			var fm: Array[float] = [lerpf(DAY_FACE_MUL[0], FACE_MUL[0], _k), lerpf(DAY_FACE_MUL[1], FACE_MUL[1], _k), lerpf(DAY_FACE_MUL[2], FACE_MUL[2], _k), lerpf(DAY_FACE_MUL[3], FACE_MUL[3], _k)]
+			var face: float = (fm[0] * maxf(-nw.x, 0.0) + fm[1] * maxf(nw.x, 0.0) + fm[2] * maxf(-nw.z, 0.0)
+				+ fm[3] * maxf(nw.z, 0.0) + up * maxf(nw.y, 0.0) + down * maxf(-nw.y, 0.0)) / maxf(absf(nw.x) + absf(nw.y) + absf(nw.z), 0.001)
 			if not concrete and absf(lp.z) > 0.5 and nw.z * lp.z < -0.5:
 				face *= INNER_MUL  # a leg's face that looks across the gap at the other leg
 			face = lerpf(face, face * face, _k)  # after dark the faces part further: the bright red clips, and one shade read as a flat block
@@ -352,7 +374,6 @@ func _build_mosque() -> void:
 		return
 	var inst: Node = (load(MOSQUE_KIT) as PackedScene).instantiate()
 	var xf := Transform3D(Basis(Vector3.UP, MOSQUE_YAW).scaled(Vector3.ONE * MOSQUE_SCALE), MOSQUE_AT)
-	var key: Vector3 = Vector3(0.3, 0.8, 0.5).normalized()
 	var front: Vector3 = (Basis(Vector3.UP, MOSQUE_YAW) * Vector3(0.0, 0.25, 1.0)).normalized()  # hall front (kit +Z): toward the road
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -374,7 +395,7 @@ func _build_mosque() -> void:
 				var j: int = (idx as PackedInt32Array)[k] if idx != null else k
 				var nw: Vector3 = (local.basis * norms[j]).normalized()
 				var wp: Vector3 = local * verts[j]
-				var day_shade: float = lerpf(0.28, 1.08, clampf(nw.dot(key) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(0.8, 1.0, clampf((wp.y - MOSQUE_AT.y) / 40.0, 0.0, 1.0))  # key light plus a darker foot: a lit mass, not a flat white card
+				var day_light: Color = (MOSQUE_DAY_FILL + MOSQUE_DAY_SUN * maxf(nw.dot(_key), 0.0)) * lerpf(0.8, 1.0, clampf((wp.y - MOSQUE_AT.y) / 40.0, 0.0, 1.0))  # sun and sky fill plus a darker foot: a lit mass, not a flat white card
 				var tint: Color = Color.WHITE
 				if ao != null:
 					tint = Color.WHITE.lerp((ao as PackedColorArray)[j], MOSQUE_AO)
@@ -386,7 +407,8 @@ func _build_mosque() -> void:
 				var occ: float = (tint.r + tint.g + tint.b) / 3.0
 				var night: Color = (tones[2] as Color).lerp(tones[1], clampf(night_shade * occ * occ, 0.0, 1.0))
 				var day: Color = tones[0]
-				st.set_color(Color(day.r * day_shade * tint.r, day.g * day_shade * tint.g, day.b * day_shade * tint.b).lerp(night, _k))
+				var lit_day := Color(day.r * day_light.r * tint.r, day.g * day_light.g * tint.g, day.b * day_light.b * tint.b)
+				st.set_color((lit_day.lerp(MOSQUE_DAY_HAZE, MOSQUE_DAY_HAZE_K) if _k <= 0.0 else lit_day).lerp(night, _k))
 				st.set_normal(nw)
 				st.add_vertex(wp)
 	inst.free()
@@ -395,7 +417,7 @@ func _build_mosque() -> void:
 	mat.vertex_color_use_as_albedo = true
 	var gain: float = lerpf(1.0, MOSQUE_NIGHT_GAIN, _k)
 	mat.albedo_color = Color(gain, gain, gain)
-	mat.disable_fog = _k >= 1.0  # floodlit: the night haze only greyed the gold
+	mat.disable_fog = _k <= 0.0 or _k >= 1.0  # floodlit: the night haze only greyed the gold; by day it carries MOSQUE_DAY_HAZE
 	add_child(_mesh_node("FarMosque", st.commit(), mat))
 
 

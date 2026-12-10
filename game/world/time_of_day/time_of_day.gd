@@ -48,10 +48,11 @@ const ROAD_TONE: Dictionary = {
 		# Restore lane 2 (2026-12-03, RTX 5060 Ti, tod_tracks day vs the 5beffe7b golden pairs, evidence/golden/restore2_road): the
 		# 1.05 row read as pale grey concrete next to the dark grainy 5beffe7b road; 0.5 with scan_contrast 1.6 is dark asphalt
 		# again with readable paint. Rejected: 0.75 / contrast 1.4 (Bogaz still grey), Low 0.45 / contrast 1.8 (no visible gain).
-		"high_medium": {"default": 0.5, "istanbul_bogaz": 0.55, "istanbul_taksim": 0.45, "istanbul_maslak": 0.5},
+		"high_medium": {"default": 0.5, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_maslak": 0.5},
 		# 0.75 (x1.25, picked on a lavapipe Bogaz frame) washed every Low day road to pale concrete on the RTX frames
 		# (gpu_verify 20261203_191912, Yildirim luma 62 -> 97). 0.5 with the day scan contrast (restore lane 2): grain, not concrete.
-		"low": {"default": 0.5, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
+		# Bogaz 0.72 (round 2, 2026-12-11): the open sea-front road read charcoal next to the sunlit quay; mid-grey asphalt, still 0.082 albedo.
+		"low": {"default": 0.5, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
 	# Bogaz Medium/High 2.5 (moonlit night_env, 2026-12-11): away from the lamps the wet road was pure black (0,0,0) under the
@@ -81,9 +82,15 @@ const TRACK_HOURS: Dictionary = {
 	# it stood behind the land-side row, so on Low (no sun shadows) every front the driver sees was lit by flat sky fill alone.
 	# Now the fronts take the sun and the cross faces stay in shade; exposure 1.1 -> 0.96, sun 3.5 -> 3.0 and fill 1.2 -> 1.0 hold the lit cream walls
 	# (1.0 / 3.2 still speckled the white fronts with clipped texels).
-	"istanbul_bogaz": {"day": {"exposure": 0.96, "fog_density": 0.45, "fog_aerial": 0.55, "fog_end_m": 1000.0, "grade_contrast": 1.18, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
-		"sun_elevation_deg": 38.0, "sun_azimuth_deg": 22.0, "sun_color": Color(1.0, 0.9, 0.76), "sun_energy": 2.8, "ambient_energy": 1.0, "ambient_color": Color(0.9, 0.88, 0.9), "road_tile_scale": 0.7,
-		"sky": {"zenith_colour": Color(0.09, 0.29, 0.72), "horizon_colour": Color(0.57, 0.71, 0.88), "haze_amount": 0.5, "cloud_cover": 0.42, "cloud_edge": 0.14, "cloud_flatten": 0.4, "cloud_scale": 2.0,
+	# Crisp afternoon (round 2, 2026-12-11, bogaz_day_low: flat and hazy, pale bridge, grey far mosque, charcoal road). The start
+	# heading is about 83 degrees and the capture stretch runs toward +z, so azimuth 30 stands over the sea, a little behind the
+	# chase camera: the land fronts take the sun, the ends that look back at the camera keep a lit cool shade. 15 put the near
+	# mosque's road faces on the terminator (near black under the cooler fill, quay view), 110 put the fronts in shade.
+	# Sun 2.8 -> 3.0 on fill 1.0 -> 0.9: the shade side reads. Lighter cloud bellies: 0.62 grey read as smudges under the HUD.
+	# Fog 0.45 / 1000 m -> 0.3 / 1600 m: the mosque and the towers stay readable, the haze still grows with distance.
+	"istanbul_bogaz": {"day": {"exposure": 0.95, "fog_density": 0.3, "fog_aerial": 0.45, "fog_end_m": 1600.0, "grade_contrast": 1.18, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
+		"sun_elevation_deg": 40.0, "sun_azimuth_deg": 30.0, "sun_color": Color(1.0, 0.93, 0.82), "sun_energy": 3.0, "ambient_energy": 0.9, "ambient_color": Color(0.86, 0.89, 0.96), "road_tile_scale": 0.7,
+		"sky": {"zenith_colour": Color(0.06, 0.25, 0.70), "horizon_colour": Color(0.6, 0.74, 0.9), "haze_amount": 0.5, "cloud_cover": 0.4, "cloud_shade": Color(0.74, 0.8, 0.9), "cloud_edge": 0.1, "cloud_flatten": 0.4, "cloud_scale": 2.0,
 			"bank_amount": 0.9, "bank_height": 0.3, "halo_power": 110.0, "halo_energy": 0.4}},  # halo 30 / 0.5 washed a third of the sky white where the camera faces the sun (shore view)
 		"sunset": {"sun_elevation_deg": 16.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.8, 0.66, 0.58), "fog_density": 0.25, "fog_color": Color(0.96, 0.74, 0.5),
 			"exposure": 1.12, "grade_contrast": 1.1, "grade_saturation": 1.22, "road_tile_scale": 0.7},

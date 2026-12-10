@@ -23,11 +23,16 @@ const SPLIT_PAD_M: float = 60.0  ## a house, roof or crown reaches at most ~25 m
 const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 0.8, "night": 1.0}
 const TREE_K_BY_TOD: Dictionary = {"day": 1.0, "sunset": 0.5, "night": 1.0}  ## the low sun lit the crowns into pale parasols above a darker hill
 const TREE_HAZE_SHARE: float = 0.55  ## trees take this share of the terrain's haze: at the full share the cypresses were pale spikes on a darker hill and the crowns vanished into it
-const DAY_SHADE_GAIN: float = 1.7  ## day: the sun stands behind this shore (TimeOfDay azimuth 22), so the slopes and walls the road sees are in shade and fell to charcoal under a bright sky; ALBEDO_BY_TOD stays as tested
-const DAY_SLOPE_TINT: Color = Color(0.9, 1.0, 1.1)  ## day terrain: the warm sun (1.0, 0.9, 0.76) turned the blue haze of the upper slopes to a bare grey
+const DAY_RELIEF_KEY: Vector3 = Vector3(-0.55, 0.7, 0.45)  ## day terrain: a baked light from the road side models the ridges and gullies the backlit slope lost
+const DAY_RELIEF: Vector2 = Vector2(0.5, 1.3)  ## day terrain shade from the slope facing away from DAY_RELIEF_KEY to the slope facing it
+const DAY_SHADE_GAIN: float = 1.7  ## day: the sun stands behind this shore (TimeOfDay azimuth 30), so the slopes and walls the road sees are in shade and fell to charcoal under a bright sky; ALBEDO_BY_TOD stays as tested
+const DAY_SLOPE_TINT: Color = Color(0.95, 1.0, 1.04)  ## day terrain: the warm sun (1.0, 0.9, 0.76) turned the blue haze of the upper slopes to a bare grey; 1.1 blue then read cyan
+const DAY_HAZE_K: float = 0.7  ## day terrain haze share: at the full share the upper slope was one smooth airbrushed band, the woods gone
 const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
+## Day haze was 0.5, 0.62, 0.78: it is an albedo the sun lights again (about x2.3 here), so the hill read as one pale
+## blue-grey slope (round 2, 2026-12-11); 0.4, 0.52, 0.7 then turned cyan under the cool fill: a muted grey-blue now.
 const HAZE_BY_TOD: Dictionary = {  ## aerial perspective colour (linear): the far ridges turn toward this
-	"day": Color(0.5, 0.62, 0.78), "sunset": Color(0.55, 0.38, 0.34), "night": Color(0.025, 0.035, 0.07)}
+	"day": Color(0.44, 0.52, 0.6), "sunset": Color(0.55, 0.38, 0.34), "night": Color(0.025, 0.035, 0.07)}
 const MOSQUES: Array = [[-720.0, 0.13], [-430.0, 0.26], [-140.0, 0.18], [150.0, 0.31], [520.0, 0.15], [820.0, 0.24]]  ## z, depth fraction
 ## Wall plaster, linear colours, weighted by repetition: whitewash and cream dominate, ochre, grey and sage are accents, rose is rare.
 const PLASTER: Array = [
@@ -141,8 +146,8 @@ func _build_terrain() -> void:
 					var c: Color = (GREENS[int(gi)] as Color).lerp(GREENS[int(gi) + 1], gi - floorf(gi))
 					var steep: float = clampf(absf(_noise.get_noise_2d(p.x * 0.3, p.z * 0.3)) * 2.2, 0.0, 1.0)
 					c = c.lerp(rock, steep * 0.45)
-					c = c.lerp(_haze * 0.7, _haze_k(u) * (1.0 + 0.35 * (1.0 - patch) * smoothstep(0.1, 0.5, u)))  # gullies hold a little more mist
-					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN if _tod == "day" else c)
+					c = c.lerp(_haze * 0.7, _haze_k(u) * (DAY_HAZE_K if _tod == "day" else 1.0) * (1.0 + 0.35 * (1.0 - patch) * smoothstep(0.1, 0.5, u)))  # gullies hold a little more mist
+					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN * _relief(p) if _tod == "day" else c)
 					st.add_vertex(p)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
@@ -159,6 +164,12 @@ func _build_terrain() -> void:
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+
+
+## Day relief shade at a terrain point: the slope normal from the height field against DAY_RELIEF_KEY.
+func _relief(p: Vector3) -> float:
+	var n := Vector3(height_at(p.x - 4.0, p.z) - height_at(p.x + 4.0, p.z), 8.0, height_at(p.x, p.z - 4.0) - height_at(p.x, p.z + 4.0)).normalized()
+	return lerpf(DAY_RELIEF.x, DAY_RELIEF.y, clampf(n.dot(DAY_RELIEF_KEY.normalized()) * 0.5 + 0.5, 0.0, 1.0))
 
 
 ## Terrain arrays (normals already smooth across the cut) as two meshes: [0] triangles behind SPLIT_Z, [1] the rest.
