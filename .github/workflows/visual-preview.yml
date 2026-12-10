@@ -99,12 +99,17 @@ jobs:
           RES="${{ needs.plan.outputs.resolution }}"
           mkdir -p "evidence/screens/${{ matrix.scenario }}"
           LOG="evidence/screens/${{ matrix.scenario }}/render.log"
-          # a heavy scene can hang lavapipe for good (full race scene on Bogaz): one try, killed at 30 min so the log and
-          # frames still upload inside the job's 50 min
-          timeout -k 30 30m xvfb-run -a -s "-screen 0 ${RES}x24" \
-            godot --path game --audio-driver Dummy --resolution "$RES" ${{ matrix.godot_args }} \
-            res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} > "$LOG" 2>&1 && rc=0 || rc=$?
-          echo "=== exit $rc ===" >> "$LOG"
+          # lavapipe hangs at random while compiling the Bogaz track's shaders (the same run passes in seconds on the next
+          # try): a job may set tries (default 1) and try_minutes (default 30); the job itself stops at 50 min
+          : > "$LOG"
+          for try in $(seq 1 ${{ matrix.tries || 1 }}); do
+            echo "=== try $try ===" >> "$LOG"
+            timeout -k 30 ${{ matrix.try_minutes || 30 }}m xvfb-run -a -s "-screen 0 ${RES}x24" \
+              godot --path game --audio-driver Dummy --resolution "$RES" ${{ matrix.godot_args }} \
+              res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} >> "$LOG" 2>&1 && rc=0 || rc=$?
+            echo "=== try $try exit $rc ===" >> "$LOG"
+            if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then break; fi
+          done
           tail -200 "$LOG"
           echo "README: lavapipe software render, look preview only, not GPU or performance evidence" \
             > "evidence/screens/${{ matrix.scenario }}/LAVAPIPE_PREVIEW.txt" || true
