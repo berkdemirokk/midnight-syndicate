@@ -198,12 +198,30 @@ def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
                 gone.append(f)
                 break
     bmesh.ops.delete(bm, geom=gone, context="FACES")
-    bm.to_mesh(ob.data)
-    bm.free()
 
     def surf_x(x_side, y, z):
         hit = bvh.ray_cast(Vector((3.0 * x_side, y, z)), Vector((-x_side, 0.0, 0.0)), 4.0)
         return hit[0].x if hit[0] is not None else None
+
+    # The deleted faces leave a stair-step edge (faces are 6-9 cm at subd level 2) that reached past the lip. Snap
+    # the side-skin boundary vertices onto a circle under the lip, keeping each on the original surface (x by ray).
+    bm.normal_update()
+    for v in bm.verts:
+        if not v.is_boundary or abs(v.normal.x) < 0.5:
+            continue
+        for (x, y, R) in wheels:
+            zc, ra = R + 0.005, R + radius_pad
+            dy, dz = v.co.y - y, v.co.z - zc
+            r = math.hypot(dy, dz)
+            if v.co.x * x > 0 and r < ra + 0.10 and r > 1e-6:
+                k = (ra + 0.012) / r
+                ny, nz = y + dy * k, zc + dz * k
+                xs = surf_x(1.0 if x > 0 else -1.0, ny, nz)
+                if xs is not None:
+                    v.co = Vector((xs, ny, nz))
+                break
+    bm.to_mesh(ob.data)
+    bm.free()
 
     # roll profile: (radial offset from the opening radius, offset along x from the local surface, outward +)
     roll = [(0.040, 0.0015), (0.026, 0.0035), (0.014, 0.0045)]
