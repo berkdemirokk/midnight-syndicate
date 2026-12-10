@@ -97,9 +97,19 @@ jobs:
         run: |
           set -uo pipefail
           RES="${{ needs.plan.outputs.resolution }}"
-          xvfb-run -a -s "-screen 0 ${RES}x24" \
-            godot --path game --audio-driver Dummy --resolution "$RES" \
-            res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} 2>&1 | tail -200
+          mkdir -p "evidence/screens/${{ matrix.scenario }}"
+          LOG="evidence/screens/${{ matrix.scenario }}/render.log"
+          # lavapipe sometimes hangs for good on a heavy scene (Bogaz): cap each try at 45 min, try twice, keep the log
+          for try in 1 2; do
+            echo "=== try $try ===" >> "$LOG"
+            timeout -k 30 45m xvfb-run -a -s "-screen 0 ${RES}x24" \
+              godot --path game --audio-driver Dummy --resolution "$RES" \
+              res://devtools/capture_boot.tscn -- --capture=${{ matrix.scenario }} ${{ matrix.args }} >> "$LOG" 2>&1
+            rc=$?
+            echo "=== try $try exit $rc ===" >> "$LOG"
+            [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ] && break
+          done
+          tail -200 "$LOG"
           echo "README: lavapipe software render, look preview only, not GPU or performance evidence" \
             > "evidence/screens/${{ matrix.scenario }}/LAVAPIPE_PREVIEW.txt" || true
 
