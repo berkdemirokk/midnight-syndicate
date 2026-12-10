@@ -434,6 +434,7 @@ func _build_race() -> void:
 			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
 			dressing.barrier_range_m = EVENT_BARRIER_RANGE_LOW_M
 			dressing.low_life = true  # spectators and flags on the quay too, inside the same range
+		dressing.open_side = -1.0  # the Bosphorus is on the left of the race direction: no barrier row along the open quay
 		dressing.name = "EventDressing"
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)

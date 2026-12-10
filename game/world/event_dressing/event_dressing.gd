@@ -83,6 +83,12 @@ var barrier_range_m: float = RANGE_BARRIER_M
 ## Low preset on the Bosphorus quay: spectators and flags as well (no cafes), drawn to barrier_range_m. The owner's
 ## Ortakoy reference has people and flags on the quay; without them the Low quay read as empty (scorecard 2026-12-07b).
 var low_life: bool = false
+## Side of the road that looks out over open water (-1 left, +1 right, 0 none). There the barrier row stops outside the
+## start/finish zone, so the quay railing, the promenade lamps and the sea read from the chase camera. On Bogaz the row
+## stood on the far-shore water line and hid the Bosphorus (gap audit 2026-12-09 #8; CPU look frame 2026-12-10).
+var open_side: float = 0.0
+var open_keep_before_m: float = 90.0  ## barriers stay on the open side this far before the start/finish line (the grid)
+var open_keep_after_m: float = 70.0  ## and this far after it
 var _pending: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -132,6 +138,8 @@ func _place_barriers() -> void:
 	var s: float = 0.0
 	while s < _track.length:
 		for side: float in [-1.0, 1.0]:
+			if open_side != 0.0 and side == open_side and not _in_start_zone(s):
+				continue
 			_put_any("barrier_%d" % _rng.randi_range(0, 2), s, side, [BARRIER_LAT_M], {"board": _rng.randi_range(0, BOARD_COUNT - 1)})
 		s += BARRIER_STEP_M
 
@@ -167,6 +175,12 @@ func _place_cafes() -> void:
 		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
 		_put_any("cafe", s, side, [CAFE_LAT_M, CAFE_LAT_M - 0.8, CAFE_LAT_M + 1.0, CAFE_LAT_M + 2.0], {})
 		s += CAFE_STEP_M
+
+
+## True inside the start/finish zone, where the open side keeps its barrier row.
+func _in_start_zone(s: float) -> bool:
+	var d: float = fposmod(s - _track.finish_offset_m, _track.length)
+	return d <= open_keep_after_m or d >= _track.length - open_keep_before_m
 
 
 ## Tries the offsets (metres beyond the road half width, on the given side) in order; the first free spot wins.
