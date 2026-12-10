@@ -93,6 +93,8 @@ var festoon_bulbs: int = 0
 const LOW_LAMP_SCALE: float = 0.55
 var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
 var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
+var cesme_at: Vector3 = Vector3.INF  ## the fountain's foot and the way its face looks (to the road), for the capture gate
+var cesme_face: Vector3 = Vector3.ZERO
 var lamps_dimmed: int = 0
 var seated: int = 0  ## cafe guests placed (High only)
 var _done: bool = false
@@ -501,6 +503,8 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 			var by: float = _ground(b, c.y)
 			if not is_nan(by) and _off_road(track, b, 0.4):
 				bollards.append(Transform3D(Basis(), Vector3(b.x, by, b.z)))
+		cesme_at = c
+		cesme_face = -right
 		props_built["cesme"] = 1
 		return
 

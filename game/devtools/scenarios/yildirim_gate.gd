@@ -107,6 +107,14 @@ func _one(tod: String) -> void:
 				rt.y = 0.0
 				var eye_c: Vector3 = rp - rt.normalized() * 6.5 + Vector3.UP * 2.3
 				shots.append(["shato_racecam_%d" % int(back_m), eye_c, rp + rt.normalized() * 25.0 + Vector3.UP * 1.6, 70.0])
+	var dr: Node = race.track.get_node_or_null("Dressing")
+	if dr != null and dr.get("cesme_at") != null and (dr.get("cesme_at") as Vector3) != Vector3.INF:
+		# the stone fountain by the hero terrace, from across the pavement at standing height, and from the road
+		var cz: Vector3 = dr.get("cesme_at")
+		var cf: Vector3 = dr.get("cesme_face")
+		var side: Vector3 = cf.cross(Vector3.UP).normalized()
+		shots.append(["cesme", cz + cf * 7.5 + side * 2.5 + Vector3.UP * 1.6, cz + Vector3.UP * 1.6, 55.0])
+		shots.append(["cesme_road", cz + cf * 9.0 - side * 12.0 + Vector3.UP * 1.4, cz + Vector3.UP * 2.0, 62.0])
 	for v: Dictionary in VIEWS:
 		var p: Vector3 = race.track.get_point_at(float(v["s"]))
 		var t: Vector3 = race.track.get_tangent_at(float(v["s"]))

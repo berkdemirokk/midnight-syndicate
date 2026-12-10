@@ -22,12 +22,28 @@ const RANGE_LOW_M: Array[float] = [22.0, 70.0]
 const PLANTER: String = "res://assets/world/kits/props/prop_planter_shrub.glb"  ## kit prop, one beside the door of every second group
 const PLANTER_RANGE_M: float = 60.0
 ## Laundry lines across the street between facing facades, as in the apartment streets of Bayrampasa: one every
-## LINE_STEP_M where both facades stand within LINE_SPAN_M, 7-12 m up (well above any car), a few garments on each.
-const LINE_STEP_M: float = 55.0
+## LINE_STEP_M where both facades stand within LINE_SPAN_M, 6.5-10.5 m up (well above any car), a few garments on each;
+## on some spans a second line one storey higher (concept 07: the street is criss-crossed, not one line per block).
+## Districts-art pass 2026-12-10: every 55 m at 7-12 m read as nothing in the Low night frames (one line in view, dark
+## cloth, culled 90 m from its chunk's centre); now denser, a storey lower, lit by the windows after dark.
+const LINE_STEP_M: float = 26.0
 const LINE_SPAN_M: Array[float] = [11.0, 26.0]
-const LINE_H_M: Array[float] = [7.0, 12.0]
-const LINE_RANGE_M: float = 160.0
-const LINE_RANGE_LOW_M: float = 90.0
+const LINE_H_M: Array[float] = [6.5, 10.5]
+const LINE_STACK_CHANCE: float = 0.45  ## a second line STACK_M above
+const LINE_STACK_M: float = 2.9
+const LINE_RANGE_M: float = 170.0
+const LINE_RANGE_LOW_M: float = 140.0  ## from the 120 m chunk's centre: 90 dropped the lines 30 m ahead
+## window and lamp light on the cloth after dark (emission = cloth colour x this): the lines hang between lamp pools
+const LINE_GLOW: Dictionary = {"day": 0.0, "sunset": 0.12, "night": 0.3}
+const LINE_SHADER_CODE: String = """shader_type spatial;
+render_mode cull_disabled;
+uniform float glow = 0.0;
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.95;
+	EMISSION = COLOR.rgb * glow;
+}
+"""
 const CLOTH_COLOURS: Array[Color] = [Color(0.92, 0.91, 0.88), Color(0.85, 0.86, 0.9), Color(0.2, 0.32, 0.55), Color(0.62, 0.16, 0.14),
 	Color(0.86, 0.68, 0.22), Color(0.3, 0.45, 0.32), Color(0.55, 0.52, 0.48), Color(0.78, 0.52, 0.58), Color(0.15, 0.15, 0.17)]
 
@@ -122,6 +138,16 @@ func _place_lines(track: Track) -> void:
 		if hits.size() == 2 and hits[0].distance_to(hits[1]) >= LINE_SPAN_M[0]:
 			var skew: Vector3 = t.normalized() * _rng.randf_range(-2.0, 2.0)  # strung a little across, not square to the street
 			lines.append({"a": hits[0] + skew, "b": hits[1] - skew, "chunk": int(s / CHUNK_M)})
+			if _rng.randf() < LINE_STACK_CHANCE:
+				var up: Vector3 = Vector3.UP * LINE_STACK_M
+				var o2: Vector3 = o + up
+				var hits2: Array[Vector3] = []
+				for side2: float in [1.0, -1.0]:
+					var hit2: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(o2, o2 + right * side2 * LINE_SPAN_M[1], WORLD_MASK))
+					if not hit2.is_empty():
+						hits2.append((hit2["position"] as Vector3) - right * side2 * 0.15)
+				if hits2.size() == 2 and hits2[0].distance_to(hits2[1]) >= LINE_SPAN_M[0]:
+					lines.append({"a": hits2[0] - skew * 0.5, "b": hits2[1] + skew * 0.5, "chunk": int(s / CHUNK_M)})
 			s += LINE_STEP_M * _rng.randf_range(0.7, 1.3)
 		else:
 			s += 12.0
@@ -187,20 +213,21 @@ func _build(track: Track) -> void:
 			(by_chunk[ck] as Array).append(inv * xf)
 		for ck: int in by_chunk:
 			_add("planters_%d" % ck, pm, by_chunk[ck], 0.0, PLANTER_RANGE_M)
-	_build_lines(inv, LINE_RANGE_LOW_M if Settings.get_preset_id() == "low" else LINE_RANGE_M)
+	_build_lines(inv, LINE_RANGE_LOW_M if Settings.get_preset_id() == "low" else LINE_RANGE_M, float(LINE_GLOW.get(String(track.get("time_of_day")), 0.3)))
 
 
 ## One mesh per chunk: the cord (a thin ribbon that sags) and the garments pegged to it (cloth quads, both faces).
-func _build_lines(inv: Transform3D, range_m: float) -> void:
+func _build_lines(inv: Transform3D, range_m: float, glow: float = 0.0) -> void:
 	var by_chunk: Dictionary = {}
 	for l: Dictionary in lines:
 		if not by_chunk.has(l["chunk"]):
 			by_chunk[l["chunk"]] = []
 		(by_chunk[l["chunk"]] as Array).append(l)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.95
+	var sh := Shader.new()
+	sh.code = LINE_SHADER_CODE
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("glow", glow)
 	for ck: int in by_chunk:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)

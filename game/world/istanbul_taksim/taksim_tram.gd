@@ -42,7 +42,9 @@ const ROAD_MASK: int = 1  ## world layer: the road's StaticBody3D (the tram's ow
 const ROAD_CROWN_M: float = 0.07  ## road surface over the centre line at the gauge where no ray hits
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
 const LOOK: Dictionary = {
-	"M_Tram_Red": [Color(0.5, 0.04, 0.035), 0.42, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
+	## districts-art pass 2026-12-10: the Low night frames read the body maroon-black between the lamp pools; a brighter
+	## enamel red and a faint self-light (lamp spill on gloss) keep the hero red at night, the interior glows stronger
+	"M_Tram_Red": [Color(0.62, 0.05, 0.04), 0.4, 0.0, Color(0.55, 0.05, 0.03), [0.0, 0.08, 0.16]],
 	"M_Tram_RedShade": [Color(0.28, 0.025, 0.02), 0.5, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Cream": [Color(0.86, 0.8, 0.66), 0.4, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Dark": [Color(0.09, 0.09, 0.1), 0.6, 0.2, Color(0, 0, 0), [0.0, 0.0, 0.0]],
@@ -55,8 +57,8 @@ const LOOK: Dictionary = {
 	"M_Tram_Wood": [Color(0.36, 0.24, 0.15), 0.55, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	## concept 03: the car glows warm inside after dark, ~2700 K (sRGB 255/169/87); seats catch some of it, the
 	## passengers stay unlit so they read as silhouettes against the walls and ceiling
-	"M_Tram_Interior": [Color(0.85, 0.77, 0.6), 0.7, 0.0, Color(1.0, 0.66, 0.34), [0.0, 0.9, 1.6]],
-	"M_Tram_Seat": [Color(0.32, 0.1, 0.07), 0.6, 0.0, Color(1.0, 0.55, 0.3), [0.0, 0.2, 0.35]],
+	"M_Tram_Interior": [Color(0.85, 0.77, 0.6), 0.7, 0.0, Color(1.0, 0.66, 0.34), [0.0, 1.3, 2.6]],
+	"M_Tram_Seat": [Color(0.32, 0.1, 0.07), 0.6, 0.0, Color(1.0, 0.55, 0.3), [0.0, 0.3, 0.55]],
 	"M_Tram_People": [Color(0.05, 0.045, 0.045), 0.9, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Rail": [Color(0.55, 0.55, 0.56), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 }
@@ -190,7 +192,7 @@ func _material(mat_name: String, ti: int, far: bool = false) -> StandardMaterial
 			m.albedo_color = Color(0.3, 0.2, 0.1, 0.92)
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.66, 0.34)
-			m.emission_energy_multiplier = 1.4 if ti == 2 else 0.7
+			m.emission_energy_multiplier = 2.2 if ti == 2 else 1.0
 	return m
 
 
