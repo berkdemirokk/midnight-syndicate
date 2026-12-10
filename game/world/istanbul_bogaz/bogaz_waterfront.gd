@@ -3,6 +3,8 @@ extends Node3D
 ## Sea side of the Bogaz coast road, beyond the iron railing: waterside timber houses (yali) with stone boat sheds
 ## standing in the water, a stone quay shelf with coping and mooring bollards along the open stretches, and two more
 ## ferries far out on the strait. The pieces are the Blender kit in assets/world/kits/landmarks (build_yali.py).
+## It also dresses the strait itself: the track's water meshes get bogaz_water.gdshader, whose night light streaks stand
+## in for FarScenery's streak quads.
 ## Scenery only, no colliders: it all lies beyond the seaside railing. Placement reads the centreline JSON (arc length s,
 ## position, right vector), so it needs no Track node; the sea is on the left of the race direction (negative lateral).
 ## Time of day is read from the RaceScene above (config.time_of_day); without one it is day.
@@ -17,18 +19,56 @@ const YALI_PLAN_LOW: Array = [["a", 214.0], ["c", 522.0], ["a", 689.0]]
 const SHELF_HALF_M: Dictionary = {"a": 11.5, "b": 10.0, "c": 13.5, "d": 9.0}  ## half length of a yali module (house plus quay)
 const QUAY_S0: float = 172.0
 const QUAY_S1: float = 724.0
-const QUAY_STEP_M: float = 12.0
+const QUAY_STEP_M: float = 12.0  ## length of the kit module
+const QUAY_MIN_M: float = 5.0  ## a shorter free stretch stays open water
 const QUAY_CHUNK: int = 6  ## modules per MultiMesh: one draw per surface per chunk
 ## s intervals the quay and houses leave alone: the mosque quay (Landmarks), the two ferry piers
 const KEEP_OUT: Array = [[246.0, 354.0], [386.0, 422.0], [626.0, 658.0]]
 const LOD_RANGES: Array = [[0.0, 150.0], [150.0, 300.0], [300.0, 1600.0]]  ## LOD0 (window frames, eaves, shutters) out to 150 m: at 80 m the houses read as plain boxes
-const LOD_RANGES_LOW: Array = [[0.0, 45.0], [45.0, 170.0], [170.0, 1600.0]]
+const LOD_RANGES_LOW: Array = [[0.0, 60.0], [60.0, 260.0], [260.0, 1600.0]]  ## the chase view meets the first house at 70 to 200 m: sashes, shutters and brackets (LOD1) stay that far
 const QUAY_END_M: float = 420.0
 const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: the planar mirror leaves it out (PlanarReflection.excluded_layers)
 const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
-## Paint of the timber per variant (linear-ish, multiplied into the plank texture): ochre, oxblood red, cream, grey-green
+## Paint of the clapboards per variant: oxblood red, ochre, off-white, blue-grey (the old Bosphorus house paints)
 const TIMBER_TINT: Dictionary = {
-	"a": Color(1.4, 1.12, 0.72), "b": Color(1.25, 0.5, 0.38), "c": Color(1.7, 1.58, 1.3), "d": Color(1.1, 1.3, 1.22)}
+	"a": Color(0.37, 0.12, 0.1), "b": Color(0.8, 0.62, 0.34), "c": Color(0.86, 0.83, 0.74), "d": Color(0.5, 0.6, 0.67)}
+const SURFACE_SHADER: Shader = preload("res://world/istanbul_bogaz/bogaz_waterfront.gdshader")
+## Kit surface -> [tint, CC0 texture folder, tile m, roughness, texture share, texture colour share, texture gain]
+const SURFACES: Dictionary = {
+	"M_Timber": [Color.WHITE, "white_plaster_02", 3.0, 0.7, 0.3, 0.0, 4.0],  # weathered paint: the texture's luminance only
+	"M_Trim": [Color(0.9, 0.88, 0.82), "", 1.0, 0.6, 0.0, 0.0, 1.0],
+	"M_Stone": [Color(0.92, 0.93, 0.98), "large_sandstone_blocks_01", 2.6, 0.85, 1.0, 0.8, 1.5],
+	"M_Paving": [Color(0.95, 0.93, 0.9), "concrete_pavers_02", 2.0, 0.8, 1.0, 0.5, 2.2],
+	"M_Roof": [Color(0.66, 0.56, 0.54), "clay_roof_tiles_03", 1.8, 0.85, 1.0, 0.8, 1.0]}
+const BOARD_M: float = 0.24  ## clapboard exposure
+const PANE_GLOW: float = 0.85  ## lit pane emission at night (the pane's vertex colour is its light); 1.5 bloomed the amber to white
+const WASH_ENERGY: float = 0.6  ## promenade lamp wash on the house at night
+const TIMBER_WASH_LUMA: float = 0.28  ## the timber wash is scaled to this paint luminance: oxblood needs 2.5 times the wash, off-white half of it
+const NIGHT_FILL: Vector3 = Vector3(0.12, 0.16, 0.26)  ## moon and sky fill at night, linear share of the paint: the upper storey fell to black above the lamps
+const WATER_SHADER: Shader = preload("res://shaders/bogaz_water.gdshader")
+const WATER_TEX: String = "res://assets/world/water/"
+const WATER_TRIES: int = 120  ## frames to wait for the builder's water meshes
+## bogaz_water.gdshader uniforms per time of day (TimeOfDay tunes only world/materials/water.gdshader). sun_colour is
+## the glitter of the sun or the moon (linear, with its energy); its direction is read from the sky, see _aim_glitter.
+const WATER_LOOK: Dictionary = {
+	"day": {"deep_colour": Color(0.05, 0.22, 0.32), "shore_colour": Color(0.3, 0.37, 0.38), "zenith_colour": Color(0.06, 0.23, 0.66),
+		"horizon_colour": Color(0.57, 0.71, 0.88), "sun_colour": Vector3(1.6, 1.45, 1.25), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2)},
+	"sunset": {"deep_colour": Color(0.05, 0.14, 0.22), "shore_colour": Color(0.2, 0.18, 0.2), "zenith_colour": Color(0.12, 0.26, 0.58),
+		"horizon_colour": Color(0.98, 0.7, 0.44), "sun_colour": Vector3(3.4, 2.0, 0.9), "sun_sharp": 160.0, "streak_energy": 0.5,
+		"blocker_glow": Vector3(0.5, 0.38, 0.24)},
+	"night": {"deep_colour": Color(0.012, 0.02, 0.04), "shore_colour": Color(0.02, 0.025, 0.04), "shore_top_m": 110.0, "zenith_colour": Color(0.05, 0.065, 0.11),
+		"horizon_colour": Color(0.16, 0.19, 0.27), "sun_colour": Vector3(0.32, 0.37, 0.5), "sun_sharp": 70.0, "streak_energy": 1.0,
+		"blocker_glow": Vector3(0.85, 0.5, 0.17)}}
+const SKY_DIR_PARAMS: PackedStringArray = ["sun_dir", "moon_dir"]  ## the sky shader's light direction (TimeOfDay): day_sky, moon_night_sky
+const BLOCKER_RADIUS_M: float = 20.0  ## the quay mosque hides the far-shore lights behind it (no streaks under its plinth) and the water at its foot mirrors its wall
+## Night lights the water mirrors as streaks: world position, radius m, linear colour. Bridge (FarScenery: towers x 350
+## and 950, deck 75 m up at z 800), the far mosque, the quay mosque (Landmarks, s 300).
+const STREAK_LIGHTS: Array = [
+	[Vector3(350.0, 45.0, 800.0), 8.0, Color(1.6, 0.1, 0.05)], [Vector3(950.0, 45.0, 800.0), 8.0, Color(1.6, 0.1, 0.05)],
+	[Vector3(500.0, 72.0, 800.0), 10.0, Color(0.8, 0.2, 0.12)], [Vector3(650.0, 72.0, 800.0), 10.0, Color(1.0, 0.1, 0.05)],
+	[Vector3(800.0, 72.0, 800.0), 10.0, Color(0.8, 0.2, 0.12)], [Vector3(255.0, 25.0, 570.0), 18.0, Color(1.2, 0.72, 0.24)],
+	[Vector3(343.0, 12.0, -201.0), 14.0, Color(1.3, 0.78, 0.26)]]
+const FAR_STREAK_QUADS: String = "WaterReflections"  ## FarScenery's streak quads: hidden once the shader draws the streaks
 const BOAT_KITS: Dictionary = {"kayik": "res://assets/world/kits/landmarks/boat_kayik.glb", "launch": "res://assets/world/kits/landmarks/boat_launch.glb"}
 const WATER_Y: float = -1.2  ## the Bogaz water plane (water_00); a boat's origin is its waterline
 ## Boats moored off the quay ahead of the start straight (owner reference 2026-12-07: Ortakoy at night has boats):
@@ -53,6 +93,7 @@ var _ferry_state: Array[float] = []
 var _boat_mm: Array[MultiMesh] = []
 var _boat_base: Array = []  ## per MultiMesh: [Transform3D] at rest
 var _clock: float = 0.0
+var _water_tries: int = WATER_TRIES
 
 
 func _ready() -> void:
@@ -66,7 +107,7 @@ func _ready() -> void:
 	var used: Array = []
 	for item: Array in plan:
 		_add_yali(String(item[0]), float(item[1]))
-		var half: float = float(SHELF_HALF_M[String(item[0])]) + 0.5
+		var half: float = float(SHELF_HALF_M[String(item[0])])
 		used.append([float(item[1]) - half, float(item[1]) + half])
 	_add_quay(used)
 	_add_ferries()
@@ -75,6 +116,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _water_tries > 0:  # the builder adds the water, and RaceScene the far scenery, after this node is ready
+		_water_tries -= 1
+		if not stats.has("water_meshes"):
+			_dress_water()
+		else:
+			var aimed: bool = _aim_glitter()
+			if (_night <= 0.0 or _hide_far_streaks()) and aimed:
+				_water_tries = 0
 	for m: int in _boat_mm.size():
 		var base: Array = _boat_base[m]
 		for i: int in base.size():
@@ -130,13 +179,6 @@ func frame_at(s: float) -> Transform3D:
 	return Transform3D(Basis(tang, Vector3.UP, right), pos + right * SHELF_LAT_M)
 
 
-func _overlaps(s: float, half: float, intervals: Array) -> bool:
-	for iv: Array in intervals:
-		if s + half > float(iv[0]) and s - half < float(iv[1]):
-			return true
-	return false
-
-
 # --- yali ------------------------------------------------------------------------------------------
 
 func _add_yali(variant: String, s: float) -> void:
@@ -178,12 +220,19 @@ func _add_quay(taken: Array) -> void:
 		var src: Material = mesh.surface_get_material(i)
 		mesh.surface_set_material(i, _material(src.resource_name if src != null else "", "a"))
 	inst.free()
+	# Each free stretch between the houses, the mosque quay and the piers is filled end to end: modules on a fixed
+	# 12 m grid left open water at a house's shelf and, on a bend, a gap between every two of them.
+	blocked.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	blocked.append([QUAY_S1, QUAY_S1])
 	var spots: Array[Transform3D] = []
-	var s: float = QUAY_S0 + QUAY_STEP_M * 0.5
-	while s < QUAY_S1:
-		if not _overlaps(s, QUAY_STEP_M * 0.5, blocked):
-			spots.append(frame_at(s))
-		s += QUAY_STEP_M
+	var from: float = QUAY_S0
+	for iv: Array in blocked:
+		var to: float = minf(float(iv[0]), QUAY_S1)
+		if to - from >= QUAY_MIN_M:
+			var n: int = maxi(1, roundi((to - from) / QUAY_STEP_M))
+			for k: int in n:
+				spots.append(_span(lerpf(from, to, float(k) / float(n)), lerpf(from, to, float(k + 1) / float(n))))
+		from = maxf(from, float(iv[1]))
 	var chunk: int = 0
 	while chunk * QUAY_CHUNK < spots.size():
 		var part: Array = spots.slice(chunk * QUAY_CHUNK, (chunk + 1) * QUAY_CHUNK)
@@ -202,6 +251,14 @@ func _add_quay(taken: Array) -> void:
 		chunk += 1
 	stats["quay"] = spots.size()
 	stats["quay_chunks"] = chunk
+
+
+## Kit frame of a quay module stretched over arc lengths a..b: its ends meet its neighbours on the shelf's landward edge.
+func _span(a: float, b: float) -> Transform3D:
+	var p0: Vector3 = frame_at(a).origin
+	var p1: Vector3 = frame_at(b).origin
+	var along: Vector3 = p1 - p0
+	return Transform3D(Basis(along / QUAY_STEP_M, Vector3.UP, along.cross(Vector3.UP).normalized()), (p0 + p1) * 0.5)
 
 
 # --- ferries ---------------------------------------------------------------------------------------
@@ -284,7 +341,7 @@ func _boat_mat(src: Material) -> StandardMaterial3D:
 		m.emission = Color(1.0, 0.92, 0.75) if lamp else Color(1.0, 0.72, 0.4)
 		m.emission_energy_multiplier = (6.0 if lamp else 2.2) * _night
 	else:
-		_lamp_wash(m, null)
+		_lamp_wash(m)
 	return m
 
 
@@ -295,78 +352,107 @@ func _tex(folder: String, file: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
-func _textured(base: Color, folder: String, tile_m: float, rough: float, normal: float = 0.6) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true  ## baked ambient occlusion (the Mobile renderer has no SSAO)
-	m.albedo_color = base
-	m.albedo_texture = _tex(folder, "basecolor.jpg")
-	var nt: Texture2D = _tex(folder, "normal.jpg")
-	if nt != null:
-		m.normal_enabled = true
-		m.normal_texture = nt
-		m.normal_scale = normal
-	m.uv1_triplanar = true
-	m.uv1_scale = Vector3.ONE / tile_m
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	m.roughness = rough
-	_lamp_wash(m, m.albedo_texture)
-	return m
-
-
-## Dusk and night: the house is never a black cut-out. A faint warm wash stands for the promenade lamps and the lit windows
-## (a real light per house would cost more than the Low budget allows).
-func _lamp_wash(m: StandardMaterial3D, tex: Texture2D) -> void:
+## Dusk and night: a boat is never a black cut-out. A faint warm wash stands for the promenade lamps.
+func _lamp_wash(m: StandardMaterial3D) -> void:
 	if _night <= 0.0:
 		return
 	m.emission_enabled = true
 	m.emission = Color(1.0, 0.74, 0.5) * (m.albedo_color * 0.55 + Color(0.12, 0.12, 0.12))
 	m.emission_energy_multiplier = 0.45 * _night
-	if tex != null:
-		m.emission_texture = tex
 
 
+## Kit surface to material. Paint, stone, tiles and panes share bogaz_waterfront.gdshader (the house is never a black
+## cut-out at night: the shader washes it with the promenade lamps; a real light per house is over the Low budget).
 func _material(surface: String, variant: String) -> Material:
 	var key: String = surface + ("/" + variant if surface == "M_Timber" else "")
 	if _mats.has(key):
 		return _mats[key]
-	var m: StandardMaterial3D
-	match surface:
-		"M_Timber":
-			m = _textured(TIMBER_TINT.get(variant, Color(1.8, 1.5, 1.0)), "dark_wooden_planks", 2.4, 0.78)
-		"M_Trim":
-			m = StandardMaterial3D.new()  # white paint: no texture (the plaster set is orange)
-			m.vertex_color_use_as_albedo = true
-			m.albedo_color = Color(0.86, 0.84, 0.78)
-			m.roughness = 0.6
-			_lamp_wash(m, null)
-		"M_Stone":
-			m = _textured(Color(0.86, 0.84, 0.78), "sandstone_blocks_08", 2.6, 0.85)
-		"M_Paving":
-			m = _textured(Color(0.8, 0.78, 0.72), "concrete_pavers_02", 2.0, 0.8)
-		"M_Roof":
-			m = _textured(Color(0.42, 0.21, 0.15), "clay_plaster", 1.6, 0.9, 0.8)
-		"M_Glass":
-			m = StandardMaterial3D.new()
-			m.vertex_color_use_as_albedo = true
-			m.albedo_color = Color(0.1, 0.14, 0.19)
-			m.roughness = 0.12
-			m.metallic = 0.3
-			m.emission_enabled = _night > 0.0
-			m.emission = Color(1.0, 0.7, 0.36)
-			m.emission_energy_multiplier = 2.2 * _night
-		"M_Iron":
-			m = StandardMaterial3D.new()
-			m.vertex_color_use_as_albedo = true
-			m.albedo_color = Color(0.09, 0.09, 0.1)
-			m.metallic = 0.6
-			m.roughness = 0.5
-		_:  # M_Dark and anything unknown: unlit panes and shed interiors
-			m = StandardMaterial3D.new()
-			m.vertex_color_use_as_albedo = true
-			m.albedo_color = Color(0.03, 0.035, 0.04)
-			m.roughness = 0.45
-			if surface != "M_Dark":
-				push_warning("BogazWaterfront: unknown surface '%s'" % surface)
+	var m: Material
+	if SURFACES.has(surface) or surface == "M_Glass":
+		var sm := ShaderMaterial.new()
+		sm.shader = SURFACE_SHADER
+		if surface == "M_Glass":
+			sm.set_shader_parameter("pane", 1.0)
+			sm.set_shader_parameter("glow", PANE_GLOW * _night)
+		else:
+			var r: Array = SURFACES[surface]
+			sm.set_shader_parameter("tint", TIMBER_TINT.get(variant, Color(0.8, 0.62, 0.34)) if surface == "M_Timber" else r[0])
+			sm.set_shader_parameter("detail_tex", _tex(String(r[1]), "basecolor.jpg") if String(r[1]) != "" else null)
+			sm.set_shader_parameter("tile_m", r[2])
+			sm.set_shader_parameter("roughness_value", r[3])
+			sm.set_shader_parameter("tex_share", r[4])
+			sm.set_shader_parameter("tex_colour", r[5])
+			sm.set_shader_parameter("tex_gain", r[6])
+			sm.set_shader_parameter("board_m", BOARD_M if surface == "M_Timber" else 0.0)
+			var paint: Color = (TIMBER_TINT.get(variant, Color.WHITE) as Color).srgb_to_linear()
+			var wash_k: float = clampf(TIMBER_WASH_LUMA / maxf(paint.get_luminance(), 0.01), 0.5, 2.5) if surface == "M_Timber" else 1.0
+			sm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * wash_k)
+			sm.set_shader_parameter("fill", NIGHT_FILL * _night)
+		m = sm
+	else:  # M_Iron; anything unknown is drawn as iron and reported
+		var st := StandardMaterial3D.new()
+		st.vertex_color_use_as_albedo = true
+		st.albedo_color = Color(0.09, 0.09, 0.1)
+		st.metallic = 0.6
+		st.roughness = 0.5
+		if surface != "M_Iron":
+			push_warning("BogazWaterfront: unknown surface '%s'" % surface)
+		m = st
 	m.resource_name = key
 	_mats[key] = m
 	return m
+
+
+# --- water -----------------------------------------------------------------------------------------
+
+## Puts bogaz_water.gdshader on the track's water meshes, once the builder has added them.
+func _dress_water() -> void:
+	var meshes: Array[Node] = get_parent().find_children("water_*", "MeshInstance3D", true, false)
+	if meshes.is_empty():
+		return
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_BogazWater"
+	sm.shader = WATER_SHADER
+	sm.set_shader_parameter("swell_tex", load(WATER_TEX + "water_swell.png"))
+	sm.set_shader_parameter("chop_tex", load(WATER_TEX + "water_chop.png"))
+	var look: Dictionary = WATER_LOOK.get(_tod, WATER_LOOK["day"])
+	for k: String in look:
+		sm.set_shader_parameter(k, look[k])
+	var mosque: Vector3 = (STREAK_LIGHTS[STREAK_LIGHTS.size() - 1] as Array)[0]
+	sm.set_shader_parameter("blocker", Vector3(mosque.x, mosque.z, BLOCKER_RADIUS_M))
+	if float(look.get("streak_energy", 0.0)) > 0.0:
+		var pos := PackedVector4Array()
+		var col := PackedColorArray()
+		for l: Array in STREAK_LIGHTS:
+			var at: Vector3 = l[0]
+			pos.append(Vector4(at.x, at.y, at.z, float(l[1])))
+			col.append(l[2])
+		sm.set_shader_parameter("streak_pos", pos)
+		sm.set_shader_parameter("streak_col", col)
+	for n: Node in meshes:
+		(n as MeshInstance3D).material_override = sm
+	_mats["water"] = sm
+	stats["water_meshes"] = meshes.size()
+
+
+## Points the water's glitter at the sun or the moon of the sky (TimeOfDay writes it to the sky shader). False until
+## the sky exists.
+func _aim_glitter() -> bool:
+	for we: Node in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+		var env: Environment = (we as WorldEnvironment).environment
+		var sky: ShaderMaterial = env.sky.sky_material as ShaderMaterial if env != null and env.sky != null else null
+		for key: String in SKY_DIR_PARAMS:
+			var dir: Variant = sky.get_shader_parameter(key) if sky != null else null
+			if dir is Vector3:
+				(_mats["water"] as ShaderMaterial).set_shader_parameter("sun_dir", (dir as Vector3).normalized())
+				stats["glitter_dir"] = dir
+				return true
+	return false
+
+
+## The shader draws the streaks now: FarScenery's soft streak quads would double them. False until they exist.
+func _hide_far_streaks() -> bool:
+	var quads: Node = get_tree().root.find_child(FAR_STREAK_QUADS, true, false)
+	if quads is Node3D:
+		(quads as Node3D).visible = false
+	return quads != null

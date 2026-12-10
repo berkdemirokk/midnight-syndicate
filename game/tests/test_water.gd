@@ -6,6 +6,7 @@ const SWELL_PATH: String = "res://assets/world/water/water_swell.png"
 const CHOP_PATH: String = "res://assets/world/water/water_chop.png"
 const SHADER_PATH: String = "res://world/materials/water.gdshader"
 const DRIVEN_UNIFORMS: PackedStringArray = ["zenith_colour", "horizon_colour", "sky_fill", "deep_colour", "shallow_colour"]
+const BOGAZ_SHADER_PATH: String = "res://shaders/bogaz_water.gdshader"
 
 
 func test_slope_maps_centred_and_varied() -> void:
@@ -53,3 +54,24 @@ func test_shader_no_screen_space_or_depth() -> void:
 	var src: String = FileAccess.get_file_as_string(SHADER_PATH)
 	check(src.find("SCREEN_TEXTURE") < 0 and src.find("DEPTH_TEXTURE") < 0 and src.find("SCREEN_UV") < 0,
 		"water.gdshader reads screen or depth data; the sea must stay screen-space free")
+
+
+## The Bogaz strait has its own sea shader (night light streaks): screen-space free, and BogazWaterfront puts it on the
+## track's water meshes.
+func test_bogaz_water_is_screen_free_and_dressed() -> void:
+	var src: String = FileAccess.get_file_as_string(BOGAZ_SHADER_PATH)
+	check(src != "" and src.find("SCREEN_TEXTURE") < 0 and src.find("DEPTH_TEXTURE") < 0 and src.find("SCREEN_UV") < 0,
+		"bogaz_water.gdshader is missing or reads screen or depth data")
+	var track := Node3D.new()
+	var water := MeshInstance3D.new()
+	water.name = "water_00"
+	water.mesh = PlaneMesh.new()
+	track.add_child(water)
+	track.add_child(BogazWaterfront.new())
+	add(track)
+	await frames(3)
+	var sm: ShaderMaterial = water.material_override as ShaderMaterial
+	check(sm != null and sm.shader != null and sm.shader.resource_path == BOGAZ_SHADER_PATH, "BogazWaterfront did not put bogaz_water.gdshader on water_00")
+	if sm != null:
+		check(sm.get_shader_parameter("swell_tex") is Texture2D and sm.get_shader_parameter("chop_tex") is Texture2D, "bogaz water has no slope maps")
+	track.free()

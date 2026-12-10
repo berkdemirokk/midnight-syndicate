@@ -2,10 +2,9 @@
   "generator": "assets_src/world/kit_landmarks/build_yali.py",
   "files": {
     "landmark_yali_a_lod0": {
-      "tris": 6558,
-      "tris_before_ao": 5855,
+      "tris": 8246,
+      "tris_before_ao": 7543,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Iron",
         "M_Paving",
@@ -18,19 +17,17 @@
         "M_Stone": 136,
         "M_Paving": 12,
         "M_Iron": 320,
-        "M_Dark": 229,
-        "M_Trim": 3540,
-        "M_Timber": 1356,
-        "M_Glass": 240,
+        "M_Glass": 661,
+        "M_Trim": 5804,
+        "M_Timber": 588,
         "M_Roof": 22
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_a_lod0.glb"
     },
     "landmark_yali_a_lod1": {
-      "tris": 1173,
-      "tris_before_ao": 1173,
+      "tris": 2187,
+      "tris_before_ao": 2187,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Paving",
         "M_Roof",
@@ -41,18 +38,18 @@
       "tris_per_material": {
         "M_Stone": 112,
         "M_Paving": 12,
-        "M_Dark": 229,
-        "M_Trim": 538,
-        "M_Timber": 36,
-        "M_Glass": 240,
+        "M_Glass": 269,
+        "M_Trim": 1728,
+        "M_Timber": 60,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_a_lod1.glb"
     },
     "landmark_yali_a_lod2": {
-      "tris": 64,
-      "tris_before_ao": 64,
+      "tris": 352,
+      "tris_before_ao": 352,
       "materials": [
+        "M_Glass",
         "M_Roof",
         "M_Stone",
         "M_Timber",
@@ -60,17 +57,17 @@
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 12,
-        "M_Roof": 6,
-        "M_Trim": 22
+        "M_Timber": 36,
+        "M_Trim": 208,
+        "M_Glass": 78,
+        "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_a_lod2.glb"
     },
     "landmark_yali_b_lod0": {
-      "tris": 5532,
-      "tris_before_ao": 5063,
+      "tris": 7204,
+      "tris_before_ao": 6735,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Iron",
         "M_Paving",
@@ -83,19 +80,17 @@
         "M_Stone": 136,
         "M_Paving": 12,
         "M_Iron": 200,
-        "M_Dark": 193,
-        "M_Trim": 3108,
-        "M_Timber": 1188,
-        "M_Glass": 204,
+        "M_Glass": 589,
+        "M_Trim": 5260,
+        "M_Timber": 516,
         "M_Roof": 22
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_b_lod0.glb"
     },
     "landmark_yali_b_lod1": {
-      "tris": 1053,
-      "tris_before_ao": 1053,
+      "tris": 1995,
+      "tris_before_ao": 1995,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Paving",
         "M_Roof",
@@ -106,18 +101,18 @@
       "tris_per_material": {
         "M_Stone": 112,
         "M_Paving": 12,
-        "M_Dark": 193,
-        "M_Trim": 490,
-        "M_Timber": 36,
-        "M_Glass": 204,
+        "M_Glass": 229,
+        "M_Trim": 1576,
+        "M_Timber": 60,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_b_lod1.glb"
     },
     "landmark_yali_b_lod2": {
-      "tris": 64,
-      "tris_before_ao": 64,
+      "tris": 336,
+      "tris_before_ao": 336,
       "materials": [
+        "M_Glass",
         "M_Roof",
         "M_Stone",
         "M_Timber",
@@ -125,17 +120,17 @@
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 12,
-        "M_Roof": 6,
-        "M_Trim": 22
+        "M_Timber": 36,
+        "M_Trim": 200,
+        "M_Glass": 70,
+        "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_b_lod2.glb"
     },
     "landmark_yali_c_lod0": {
-      "tris": 7246,
-      "tris_before_ao": 6503,
+      "tris": 8974,
+      "tris_before_ao": 8231,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Iron",
         "M_Paving",
@@ -148,19 +143,17 @@
         "M_Stone": 136,
         "M_Paving": 12,
         "M_Iron": 320,
-        "M_Dark": 289,
-        "M_Trim": 3924,
-        "M_Timber": 1572,
-        "M_Glass": 228,
+        "M_Glass": 709,
+        "M_Trim": 6324,
+        "M_Timber": 708,
         "M_Roof": 22
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_c_lod0.glb"
     },
     "landmark_yali_c_lod1": {
-      "tris": 1269,
-      "tris_before_ao": 1269,
+      "tris": 2379,
+      "tris_before_ao": 2379,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Paving",
         "M_Roof",
@@ -171,18 +164,18 @@
       "tris_per_material": {
         "M_Stone": 112,
         "M_Paving": 12,
-        "M_Dark": 289,
-        "M_Trim": 586,
-        "M_Timber": 36,
-        "M_Glass": 228,
+        "M_Glass": 285,
+        "M_Trim": 1904,
+        "M_Timber": 60,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_c_lod1.glb"
     },
     "landmark_yali_c_lod2": {
-      "tris": 64,
-      "tris_before_ao": 64,
+      "tris": 368,
+      "tris_before_ao": 368,
       "materials": [
+        "M_Glass",
         "M_Roof",
         "M_Stone",
         "M_Timber",
@@ -190,17 +183,17 @@
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 12,
-        "M_Roof": 6,
-        "M_Trim": 22
+        "M_Timber": 36,
+        "M_Trim": 216,
+        "M_Glass": 86,
+        "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_c_lod2.glb"
     },
     "landmark_yali_d_lod0": {
-      "tris": 4414,
-      "tris_before_ao": 4027,
+      "tris": 6150,
+      "tris_before_ao": 5763,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Iron",
         "M_Paving",
@@ -213,19 +206,17 @@
         "M_Stone": 108,
         "M_Paving": 12,
         "M_Iron": 200,
-        "M_Dark": 197,
-        "M_Trim": 2428,
-        "M_Timber": 960,
-        "M_Glass": 108,
+        "M_Glass": 497,
+        "M_Trim": 4476,
+        "M_Timber": 456,
         "M_Roof": 14
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_d_lod0.glb"
     },
     "landmark_yali_d_lod1": {
-      "tris": 825,
-      "tris_before_ao": 825,
+      "tris": 1709,
+      "tris_before_ao": 1709,
       "materials": [
-        "M_Dark",
         "M_Glass",
         "M_Paving",
         "M_Roof",
@@ -236,18 +227,18 @@
       "tris_per_material": {
         "M_Stone": 84,
         "M_Paving": 12,
-        "M_Dark": 197,
-        "M_Trim": 394,
-        "M_Timber": 24,
-        "M_Glass": 108,
+        "M_Glass": 193,
+        "M_Trim": 1366,
+        "M_Timber": 48,
         "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_d_lod1.glb"
     },
     "landmark_yali_d_lod2": {
-      "tris": 64,
-      "tris_before_ao": 64,
+      "tris": 320,
+      "tris_before_ao": 320,
       "materials": [
+        "M_Glass",
         "M_Roof",
         "M_Stone",
         "M_Timber",
@@ -255,9 +246,10 @@
       ],
       "tris_per_material": {
         "M_Stone": 24,
-        "M_Timber": 12,
-        "M_Roof": 6,
-        "M_Trim": 22
+        "M_Timber": 36,
+        "M_Trim": 192,
+        "M_Glass": 62,
+        "M_Roof": 6
       },
       "file": "game/assets/world/kits/landmarks/landmark_yali_d_lod2.glb"
     },
@@ -270,8 +262,8 @@
         "M_Stone"
       ],
       "tris_per_material": {
-        "M_Stone": 96,
-        "M_Paving": 12,
+        "M_Stone": 84,
+        "M_Paving": 24,
         "M_Iron": 120
       },
       "file": "game/assets/world/kits/landmarks/landmark_quay_lod0.glb"
@@ -284,8 +276,8 @@
         "M_Stone"
       ],
       "tris_per_material": {
-        "M_Stone": 48,
-        "M_Paving": 12
+        "M_Stone": 36,
+        "M_Paving": 24
       },
       "file": "game/assets/world/kits/landmarks/landmark_quay_lod1.glb"
     }

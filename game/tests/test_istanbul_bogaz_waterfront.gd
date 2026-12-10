@@ -27,6 +27,10 @@ func test_waterfront_builds_on_the_sea_side() -> void:
 		# the sea is on the left of the race direction: local -Z (seaward) must point to +X on this straight, local +X along the road
 		check(y.global_transform.basis.z.x < -0.9, "%s seaward axis points to the water (+X)" % n.name)
 		check(y.global_position.x > 300.0 and y.global_position.x < 350.0, "%s stands on the sea side of the straight: x=%.1f" % [n.name, y.global_position.x])
+	# a quay module is stretched over its span: on the bend at s 178 the fixed 12 m modules left 1 m of open water between them
+	var span: Transform3D = wf._span(178.0, 190.0)
+	check((span * Vector3(-6.0, 0.0, 0.0)).distance_to(wf.frame_at(178.0).origin) < 0.01 and (span * Vector3(6.0, 0.0, 0.0)).distance_to(wf.frame_at(190.0).origin) < 0.01,
+		"a quay module meets the shelf edge at both ends of its span")
 	wf.free()
 
 
