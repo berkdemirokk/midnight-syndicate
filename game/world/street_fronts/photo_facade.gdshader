@@ -51,14 +51,19 @@ uniform vec3 street_wash : source_color = vec3(0.0);
 uniform float wash_fall_m = 9.0;
 uniform float wash_floor = 0.03;  // share of the wash that reaches the eaves
 uniform float upper_wall_glow : hint_range(0.0, 1.0) = 0.4;  // night glow of the unlit upper wall, share of the photo's
-// PBR set of a picture (build_facade_pbr.py, Ortakoy rows): R roughness, G window-opening mask, B baked shade under eaves,
-// bays and window heads. The openings are drawn recess_m behind the wall: the glass shifts with the view and the far
-// jamb and the head show as a shaded reveal, darker toward the glass (near rows only). A balcony parapet (vertex green 0)
-// is see-through between its iron bars: the wall behind shows 0.6 m back. pbr 0 = no set: nothing here runs.
+// PBR set of a picture (build_facade_pbr.py, Ortakoy rows): R roughness, G window-opening mask (0.55 + 0.45 x the height
+// in the opening), B baked shade under eaves, bays and window heads. The openings are drawn recess_m behind the wall: the
+// glass shifts with the view and the far jamb and the head show as a shaded reveal, darker toward the glass (near rows
+// only). A balcony parapet (vertex green 0) is the picture's own railing cut out by B (0 iron, 1 open): the wall behind
+// shows 0.6 m back between the scrolls, and far off the card reads as the picture does. pbr 0 = no set: nothing here runs.
 uniform sampler2D pbr_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float pbr : hint_range(0.0, 1.0) = 0.0;
 uniform float recess_m = 0.14;
 uniform float recess_end_m = 60.0;
+// Lit rooms behind the PBR openings after dark: the view ray goes room_depth_m into the room and the opening mask says
+// where it lands: back wall (lit from the ceiling lamp, darker furniture at its foot), ceiling (the lamp's hot spot halfway
+// in), floor or a side wall (darker toward the back). Curtains hang at the sides of some windows. Near rows only.
+uniform float room_end_m = 60.0;  // not past recess_end_m: the view ray is only set up that far
 // Hanging blade signs (vertex alpha 0.9): a 4 x 4 grid of square boards, the cell is the sign row.
 uniform sampler2D blade_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 
@@ -378,6 +383,7 @@ void fragment() {
 	bool rail = pbr_face > 0.5 && COLOR.g < 0.5;
 	float rail_open = 0.0;
 	vec2 uv_back = UV;
+	vec2 uv_m = vec2(0.0);  // UV shift one metre behind the face along the view ray (set for railings and near openings)
 	vec3 reveal_c = vec3(0.0);
 	float near_k = 1.0 - smoothstep(recess_end_m * 0.6, recess_end_m, -VERTEX.z);
 	if (rail || (pbr_face > 0.5 && pbr_s.g > 0.5 && near_k > 0.0)) {
@@ -385,15 +391,12 @@ void fragment() {
 		vec3 slide = gn - VIEW / max(dot(VIEW, gn), 0.45);
 		vec3 cx = cross(p_dy, gn);
 		float det = dot(p_dx, cx);
-		vec2 uv_m = (dot(slide, cx) * uv_dx + dot(slide, cross(gn, p_dx)) * uv_dy) / (abs(det) > 1e-9 ? det : 1e-9);  // UV shift one metre behind the face
+		uv_m = (dot(slide, cx) * uv_dx + dot(slide, cross(gn, p_dx)) * uv_dy) / (abs(det) > 1e-9 ? det : 1e-9);
 		if (rail) {
 			uv_back = UV + uv_m * 0.6;  // Storefront.BALCONY_OUT
-			// iron bars every 10 texels of a 2048 atlas (about 13 cm), a handrail and a foot rail (vertex blue: 1 at the
-			// top, 0 at the slab); the wall shows between them. Past a texel per bar the bars become an even veil.
-			float aa = (abs(uv_dx.x) + abs(uv_dy.x)) * 204.8;
-			float bars = mix(1.0 - smoothstep(0.09 - aa * 0.5, 0.09 + aa * 0.5, abs(fract(UV.x * 204.8) - 0.5)), 0.18, clamp(aa * 2.0 - 0.6, 0.0, 1.0));
-			float ah = fwidth(COLOR.b);
-			rail_open = 1.0 - max(bars, max(1.0 - smoothstep(0.06, 0.06 + ah, 1.0 - COLOR.b), 1.0 - smoothstep(0.04, 0.04 + ah, COLOR.b)));
+			// the picture's own scrollwork (pack B: 0 iron, 1 open); mip-mapped it stays the share of open wall, so a far
+			// railing reads as the picture's railing instead of a veil of sub-pixel bars
+			rail_open = smoothstep(0.08, 0.92, pbr_s.b);
 		} else {
 			vec2 d = uv_m * recess_m * near_k;
 			if (textureGrad(pbr_tex, UV + d, uv_dx, uv_dy).g > 0.5) {
@@ -416,7 +419,7 @@ void fragment() {
 		photo = mix(vec3(0.035, 0.037, 0.04), textureGrad(albedo_tex, uv_back, uv_dx, uv_dy).rgb * 0.75, rail_open);  // iron, or the wall behind in the balcony's shade
 		fuv = uv_back;
 	}
-	photo *= mix(1.0, pbr_s.b, pbr_face);
+	photo *= mix(1.0, rail ? 1.0 : pbr_s.b, pbr_face);  // on a railing B is its cut-out, not shade
 	// dark paint keeps some body under the street lamps (the green house went black after dark)
 	photo *= 1.0 + pbr_face * min(night, 1.0) * 0.07 / (dot(photo, vec3(0.2126, 0.7152, 0.0722)) + 0.04);
 	vec3 sign_c = vec3(0.0);
@@ -500,12 +503,58 @@ void fragment() {
 			glow = mix(glow, room, window * near);
 		}
 	}
+	if (night > 0.0 && pbr_face > 0.5 && !rail && reveal < 0.5 && pbr_s.g > 0.5 && dot(uv_m, uv_m) > 0.0) {
+		float room_k = 1.0 - smoothstep(room_end_m * 0.6, room_end_m, -VERTEX.z);
+		vec3 lamp = textureLod(night_tex, fuv, 3.0).rgb;  // the room's own light, curtain folds averaged out
+		if (room_k > 0.0 && dot(lamp, vec3(0.333)) > 0.012) {  // a dark room stays dark
+			float flat_id = house_id + floor(m_pos.y / 3.0) * 0.37;  // one flat: a house and a storey
+			vec2 dr = uv_m * room_depth_m;
+			float gb = textureGrad(pbr_tex, fuv + dr, uv_dx, uv_dy).g;
+			float shade;
+			if (gb > 0.5) {
+				float vb = clamp((gb - 0.55) / 0.45, 0.0, 1.0);  // height on the back wall within the opening
+				// the back wall: lit from the ceiling lamp, a dark band of furniture at its foot (strong, so it reads at 40 m)
+				shade = (0.45 + 1.4 * vb * vb) * mix(0.15, 1.0, smoothstep(0.24, 0.32, vb + 0.1 * hk(flat_id, 41.0)));
+			} else {
+				// how deep the ray leaves the opening (two bisection steps) and through which edge
+				float t = textureGrad(pbr_tex, fuv + dr * 0.5, uv_dx, uv_dy).g > 0.5 ? 0.75 : 0.25;
+				t += textureGrad(pbr_tex, fuv + dr * t, uv_dx, uv_dy).g > 0.5 ? 0.125 : -0.125;
+				bool level = textureGrad(pbr_tex, fuv + vec2(dr.x, 0.0) * t, uv_dx, uv_dy).g > 0.5;  // still inside sideways: it left through the head or the sill
+				if (level && dr.y < 0.0) {
+					shade = 0.4 + 2.8 * exp(-pow((t - 0.5) * 3.6, 2.0));  // ceiling, the lamp's hot spot halfway in
+				} else if (level) {
+					shade = 0.32;  // floor
+				} else {
+					shade = mix(1.05, 0.3, t);  // side wall, darker toward the back
+				}
+			}
+			// the lamp hangs high: the top of the pane is brighter than its foot, seen from any angle (this gradient is
+			// what still reads past 30 m, where the parallax is under a pixel)
+			shade *= mix(0.6, 1.4, clamp((pbr_s.g - 0.55) / 0.45, 0.0, 1.0));
+			vec3 inner = lamp * shade * (hk(flat_id, 45.0) < 0.08 ? 0.12 : 1.0);  // now and then a whole flat is out for the evening
+			// tied-back curtains on three windows in four: a wide, deep panel at each side (0.2 to 0.36 m: two pixels
+			// at 40 m), dark red, ochre or plum fabric with folds, lit only at its edge by the room
+			float cw = (0.22 + 0.14 * hk(flat_id, 43.0)) * uv_per_m.x * step(0.25, hk(flat_id, 44.0));
+			if (cw > 0.0) {
+				// a fixed, sharp mip for the edge test: the view-filtered mask is smeared at a grazing angle and lost the panels
+				float side = step(textureLod(pbr_tex, fuv - vec2(cw, 0.0), 1.0).g, 0.5) + step(textureLod(pbr_tex, fuv + vec2(cw, 0.0), 1.0).g, 0.5);
+				float folds = 0.65 + 0.35 * sin(fuv.x / max(uv_per_m.x, 1e-6) * 42.0);
+				float fab = hk(flat_id, 46.0);
+				vec3 cloth = fab < 0.45 ? vec3(0.9, 0.32, 0.2) : (fab < 0.8 ? vec3(1.0, 0.7, 0.35) : vec3(0.7, 0.32, 0.45));
+				inner = mix(inner, lamp * 0.16 * folds * cloth, min(side, 1.0));
+			}
+			glow = mix(glow, mix(inner, glow, 0.08), room_k);  // a net curtain keeps a trace of the picture's own folds
+		}
+	}
 	glow *= mix(glow_tint, vec3(1.0), is_sign);
 	// Above the shop band only the lit windows keep their glow: the night photos light the whole wall amber to the eaves
 	// (Galata, lead review 2026-12-07). Dim pixels (wall, frames) drop to upper_wall_glow, bright ones (windows) stay.
 	float glow_l = dot(glow, vec3(0.2126, 0.7152, 0.0722));
 	float upper = smoothstep(storey_y0 + 0.5, storey_y0 + 3.0, m_pos.y) * (1.0 - is_sign);
-	glow *= mix(1.0, mix(upper_wall_glow, 1.0, smoothstep(0.18, 0.45, glow_l)), upper);
+	// a PBR set says where its windows are (G, mip-mapped: the window share of the texel): a far window blended with its
+	// wall in the mips fell under the brightness test and the street 40 to 70 m ahead went dark (round 2 review)
+	float win_k = mix(smoothstep(0.18, 0.45, glow_l), smoothstep(0.02, 0.15, pbr_s.g), pbr_face * (rail ? 0.0 : 1.0));
+	glow *= mix(1.0, mix(upper_wall_glow, 1.0, win_k), upper);
 	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
 	// upper storeys keep only a trace of the street wash: at 0.18 whole facades glowed amber to the eaves at night (lead review 2026-12-07)
 	vec3 wash = photo * street_wash * mix(wash_floor, 1.0, wash_k) * (1.0 - is_sign);

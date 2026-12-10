@@ -119,6 +119,22 @@ func test_bogaz_pictures_use_the_pbr_set() -> void:
 	await cleanup([track])
 
 
+## Ortakoy start: every kind of building nearer the start than the group's s_before takes the Ortakoy pictures (one
+## coherent row from the grid), further on only its two kit kinds do; the house is 1:2 as its 512 x 1024 px picture, and
+## the houses of one frontage share one eave line.
+func test_bogaz_start_is_one_ortakoy_row() -> void:
+	var ortakoy: Dictionary = ((PhotoFronts.SETS["istanbul_bogaz"] as Dictionary)["groups"] as Array)[0]
+	check(is_equal_approx(float(ortakoy["h"]) / float(ortakoy["w"]), 2.0), "the Ortakoy house is not 1:2 like its picture")
+	check(is_zero_approx(float(ortakoy.get("height_vary", 1.0))), "the Ortakoy houses of a frontage do not share one eave line (party walls show)")
+	var made: Array = await _populate("day")
+	var pf: PhotoFronts = made[1]
+	for asset: String in ["bld_ahsap_row_a", "bld_ahsap_row_c", "bld_yali_c"]:
+		check(int(pf._group_for(asset, 300.0)["id"]) == 0, "%s near the start is not an Ortakoy row" % asset)
+		check(int(pf._group_for(asset, 1500.0)["id"]) == 1, "%s far from the start lost the older pictures" % asset)
+	check(int(pf._group_for("bld_yali_b", 1500.0)["id"]) == 0, "bld_yali_b lost the Ortakoy pictures further on")
+	await cleanup([made[0]])
+
+
 func test_glow_at_night_only() -> void:
 	var day: Array = await _populate("day")
 	var pf_day: PhotoFronts = day[1]

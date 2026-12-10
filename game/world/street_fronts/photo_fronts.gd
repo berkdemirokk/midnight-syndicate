@@ -14,14 +14,19 @@ const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x
 ## plaster walls and tile roofs on the side, back and roof planes (metre UVs), instead of the plain vertex colours.
 ## Optional per-group keys: "setback" (step back from the front line, SETBACK_MAX_M) and "height_vary" (roofline break,
 ## HEIGHT_VARY) let a dense old quarter and a modern office row read differently; "shop" is the 3D storefront share;
-## "storeys" is the number of storeys above the shop band (WALL_STOREYS).
+## "storeys" is the number of storeys above the shop band (WALL_STOREYS). "s_before" (m of lap) also gives the group every
+## building nearer the start than that, whatever its kind; "keep_aspect" makes the height follow the slot width halfway
+## (the picture keeps most of its proportions, the roofline steps a little with the plot).
 ## "pbr" (Ortakoy pilot): the pictures that ship a PBR set (<name>_delit / _nrm / _pbr / _lights.jpg, all optional, see
 ## build_facade_pbr.py) use it, and their houses get the bays, balconies, awnings and blade signs of facade_relief.json.
 const SETS: Dictionary = {
-	# Bogaz: two kit kinds (about half the frontages, mixed along the shore) take the six Ortakoy elevations (three
-	# storeys, 6.6 m wide, no painted sign board: awning and blade sign only); the rest keep the two older pictures.
+	# Bogaz: the six Ortakoy elevations (three storeys, 6.6 m wide, no painted sign board: awning and blade sign only)
+	# take every frontage from the grid to past the first bend (s_before), so the start reads as one Ortakoy street; further
+	# on two kit kinds keep them, mixed along the shore with the two older pictures. 512 x 1024 px a house: 6.6 by 13.2 m
+	# (13.6 stretched it 3 %), and keep_aspect scales the height with the slot width halfway. One eave line within a
+	# frontage and a shallow setback: steps between neighbours bared tall brick party walls (round 2 review).
 	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
-		{"match": ["bld_ahsap_row_b", "bld_yali_b"], "atlases": ["ortakoy_row_01", "ortakoy_row_02"], "w": 6.6, "h": 13.6, "storeys": 3, "depth": 7.0, "roof": 2.5, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.25, "stone": Color(0.62, 0.57, 0.5), "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.08, "pbr": true},
+		{"match": ["bld_ahsap_row_b", "bld_yali_b"], "s_before": 860.0, "keep_aspect": true, "atlases": ["ortakoy_row_01", "ortakoy_row_02"], "w": 6.6, "h": 13.2, "storeys": 3, "depth": 7.0, "roof": 2.5, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.25, "stone": Color(0.62, 0.57, 0.5), "night_look": true, "facade_depth": true, "setback": 0.12, "height_vary": 0.0, "pbr": true},
 		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.1, "pbr": true}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
 	# never shows a house twice), the bank street slots the office pictures, and only the wooden rows around the tower
@@ -129,7 +134,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		var d: Dictionary = v
 		if String(d["kind"]) != "building":
 			continue
-		var group: Dictionary = _group_for(String(d["asset"]))
+		var group: Dictionary = _group_for(String(d["asset"]), float(d.get("s_offset_m", INF)))
 		if group.is_empty() or (group["mats"] as Array).is_empty():  # no picture for this kind of building: the kit stays
 			continue
 		var root: Node3D = _nearest_root(kit, String(d["asset"]), _vec(d["position"]))
@@ -267,12 +272,15 @@ func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) 
 		_relief[_facades.size()] = parsed[atlas_name]  # the facade is appended right after this call
 
 
-## The layout hangs AC units on the kit wall line: on a row with relief they float in front of the bays as black
-## boxes. Their MultiMesh instances on such a frontage are collapsed (the layout and the other tracks keep them).
+## The layout hangs AC units and box signs on the kit wall line: on a row with relief they float in front of the bays
+## as black boxes, and an 8 m box sign ran across the Ortakoy awnings and canopies (the rows carry their own fascia and
+## blade signs). Their MultiMesh instances on such a frontage are collapsed (the layout and the other tracks keep them).
 func _hide_wall_units(track: Track) -> void:
 	if _relief_rows.is_empty():
 		return
-	for node: Node in track.find_children("prop_street_ac_*", "MultiMeshInstance3D", true, false):
+	var units: Array[Node] = track.find_children("prop_street_ac_*", "MultiMeshInstance3D", true, false)
+	units.append_array(track.find_children("*sign_box_*", "MultiMeshInstance3D", true, false))
+	for node: Node in units:
 		var mmi := node as MultiMeshInstance3D
 		for i: int in mmi.multimesh.instance_count:
 			var at: Vector3 = mmi.global_transform * mmi.multimesh.get_instance_transform(i).origin
@@ -283,10 +291,10 @@ func _hide_wall_units(track: Track) -> void:
 					break
 
 
-func _group_for(asset: String) -> Dictionary:
+func _group_for(asset: String, s: float = INF) -> Dictionary:
 	for group: Dictionary in _groups:
 		var prefixes: Array = group["match"]
-		if prefixes.is_empty() or prefixes.any(func(p: Variant) -> bool: return asset.begins_with(String(p))):
+		if s < float(group.get("s_before", -INF)) or prefixes.is_empty() or prefixes.any(func(p: Variant) -> bool: return asset.begins_with(String(p))):
 			return group
 	return {}
 
@@ -368,6 +376,11 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			tools[mat] = st
 		var sx: float = float(slot["sx"])
 		var sy: float = 1.0 + (float(slot["bucket"]) / float(ID_BUCKETS) - 0.5) * 2.0 * height_vary  ## the roofline breaks house by house
+		var keep: bool = bool(group.get("keep_aspect", false))
+		if keep:
+			# half the slot's squash goes into the height: a narrow slot gets a lower house, not a squashed one, but the
+			# eave steps stay under about a metre (sy *= sx stepped 2.7 m between frontages and bared tall party walls)
+			sy *= sqrt(sx)
 		var setback: float = float(slot["bucket"]) / float(ID_BUCKETS) * setback_max  ## and the row stops being one flat plane
 		# the model street face is -Z as in StreetFronts; width and height scale together, the picture keeps its shape
 		var basis := Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(sx, sy, 1.0))
@@ -379,7 +392,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		(tools[mat] as SurfaceTool).append_from(body, 0, local)
 		var house: int = int(slot["house"])
 		var house_w: float = float(group["w"]) * sx
-		var house_h: float = float(group["h"]) * sx * sy
+		var house_h: float = float(group["h"]) * (sy if keep else sx * sy)
 		if trim != null:
 			if not glass_tools.has(mat):
 				var gst := SurfaceTool.new()

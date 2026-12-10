@@ -7,7 +7,10 @@
   <name>_nrm.jpg     normal map (OpenGL, +Y up): board, shutter and mortar lines from the picture, plus a bevel where
                      the window openings step back and the casings stand proud.
   <name>_pbr.jpg     R roughness (glass smooth, paint mid, plaster and cloth rough), G window-opening mask (the shader
-                     sets these back behind the wall), B baked shade under eaves, bays, balcony slabs and window heads.
+                     sets these back behind the wall; inside an opening G = 0.55 + 0.45 x the height in that opening, 0 at
+                     its sill, 1 at its head, so the shader can light a room behind it), B baked shade under eaves, bays,
+                     balcony slabs and window heads; inside a balcony railing B is the railing instead: 0 on the picture's
+                     own iron scrollwork, 1 where the wall shows through (the shader cuts the railing card out with it).
   <name>_lights.jpg  night glow: the night picture with every room given its own state (off, warm, dim behind drawn
                      curtains, cool white, TV blue), seeded, so a row is not one orange grid.
 
@@ -93,6 +96,46 @@ def behind_rail(img, feats, hw):
             x0, x1 = int((h + f[1]) * hw) - 6, int((h + f[2]) * hw) + 6
             y0, y1 = int(f[3] * H) - 3, int(f[4] * H) - 4  # the slab's own top edge stays
             img[y0:y1, x0:x1] = img[y0 - (y1 - y0):y0, x0:x1][::-1]
+
+
+def rail_open(day, feats, hw):
+    """Per balcony railing: 1 where the wall shows between the bars of the picture's own railing, 0 on the iron. Over
+    the wall the iron is much darker than its light surroundings; over dark glass it is only darker than the local mean."""
+    H = day.shape[0]
+    lum = day @ LUMA
+    out = []
+    for h, house in enumerate(feats):
+        for f in house:
+            if f[0] != 'balc':
+                continue
+            x0, x1 = int((h + f[1]) * hw) - 2, int((h + f[2]) * hw) + 2
+            y0, y1 = int(f[3] * H) - 3, int(f[4] * H) - 4
+            d = lum[y0 - 8:y1 + 8, x0 - 8:x1 + 8]
+            bg = box_blur(np.asarray(Image.fromarray((d * 255.0).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)), dtype=np.float32) / 255.0, 3)
+            on_wall = np.clip((bg - d - 0.05) / 0.07, 0.0, 1.0) * np.clip((0.42 - d) / 0.1, 0.0, 1.0)
+            mean = box_blur(box_blur(d, 4), 4)
+            glassy = np.clip((0.32 - mean) / 0.06, 0.0, 1.0)
+            iron = on_wall * (1.0 - glassy) + np.clip((mean - d - 0.012) / 0.03, 0.0, 1.0) * glassy
+            out.append((slice(y0, y1), slice(x0, x1), 1.0 - iron[8:-8, 8:-8]))
+    return out
+
+
+def opening_height(rooms):
+    """Height inside each window opening, 0 at its sill and 1 at its head (bounding box of the opening)."""
+    H, W = rooms.shape
+    small = np.asarray(Image.fromarray((rooms * 255).astype(np.uint8)).resize((W // 4, H // 4), Image.NEAREST)) > 127
+    lab_s, n = labels(small)
+    lab = np.asarray(Image.fromarray(lab_s.astype(np.int32)).resize((W, H), Image.NEAREST))
+    yy = np.repeat(np.arange(H, dtype=np.float32)[:, None], W, axis=1)
+    v = np.zeros((H, W), dtype=np.float32)
+    for i in range(1, n + 1):
+        m = (lab == i) & rooms
+        if not m.any():
+            continue
+        ys = yy[m]
+        y0, y1 = float(ys.min()), float(ys.max()) + 1.0
+        v[m] = (y1 - ys) / max(y1 - y0, 1.0)
+    return v
 
 
 def build(name, relief):
@@ -189,7 +232,10 @@ def build(name, relief):
     rough[(vv > lay['awning'][0]) & (vv < lay['awning'][1])] = 0.92  # awning cloth
     glass_day = opening & (blur(lum, 2) < 0.45)
     rough = rough * (1.0 - 0.85 * blur(glass_day.astype(np.float32), 1))
-    save_jpg(np.dstack([rough, blur(rooms.astype(np.float32), 1, 1), ao]), DIR + name + '_pbr.jpg', 90, True)
+    for ys, xs, open_k in rail_open(day, feats, hw):  # the railing card's cut-out replaces the shade there
+        ao[ys, xs] = open_k
+    g = blur(rooms * (0.55 + 0.45 * opening_height(rooms)), 1, 1)
+    save_jpg(np.dstack([rough, g, ao]), DIR + name + '_pbr.jpg', 90, True)
 
     # ---- night lights: one state per room (the panes of a bay are one room)
     rng = np.random.default_rng(sum(ord(c) for c in name) * 7919)
@@ -202,8 +248,9 @@ def build(name, relief):
     grey = (night @ LUMA)[:, :, None]
     soft = np.dstack([blur(night[:, :, c], 7) for c in range(3)])
     lights = night.copy()
-    # mostly warm: with a quarter of the rooms off the two nearest houses of the race frame came out dark and cold
-    states = ['off'] * 12 + ['warm'] * 50 + ['curtain'] * 16 + ['cool'] * 6 + ['tv'] * 3 + ['dim'] * 13
+    # mostly warm: with a quarter of the rooms off the two nearest houses of the race frame came out dark and cold, and
+    # with 28 % off or dim the street 40 to 70 m ahead read unlit (round 2 review): about four rooms in five lit
+    states = ['off'] * 7 + ['warm'] * 60 + ['curtain'] * 15 + ['cool'] * 6 + ['tv'] * 2 + ['dim'] * 10
     order = rng.permutation(n) + 1
     tally = {}
     for k, i in enumerate(order):

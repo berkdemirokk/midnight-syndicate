@@ -104,6 +104,52 @@ def panes(cell):
     return m & grown
 
 
+def whole_panes(cell, glass, band):
+    """The shop glass as whole panes. panes() left holes at reflections and merged facade_05's black frames into the
+    glass, and the pasted interior came out torn into strips (High night, round 2). So: every patch of panes() and every
+    dark, neutral patch with its hairline frames kept (facade_05's panes stay apart at their thin gilt beads) is filled to
+    its bounding box, small dark patches (riser and door panels, specks) dropped, and the painted frames cut back out."""
+    a = np.asarray(cell, dtype=np.float32) / 255.0
+    sat = (a.max(axis=2) - a.min(axis=2)) / np.maximum(a.max(axis=2), 0.05)
+    paint = (sat >= 0.2).astype(np.float32)
+    # only long straight bars are frames: gilt beads, awning brackets and specks stay glass (they left black specks)
+    frame = (_run(paint, 0, 41) > 0.95) | (_run(paint, 1, 61) > 0.95)
+    return (_boxes(glass & band, 0, 0) | _boxes((a @ LUMA < 0.36) & (sat < 0.2) & band, 60, 24)) & ~frame
+
+
+def _run(a, axis, n):
+    """Mean of a over n pixels along one axis (edges clamped)."""
+    pad = [(0, 0), (0, 0)]
+    pad[axis] = (n // 2 + 1, n // 2)
+    c = np.cumsum(np.pad(a, pad, mode='edge'), axis=axis)
+    m = a.shape[axis]
+    return (np.take(c, np.arange(n, n + m), axis=axis) - np.take(c, np.arange(0, m), axis=axis)) / float(n)
+
+
+def _boxes(mask, min_h, min_w):
+    """Each 4-connected patch of mask filled to its bounding box; patches under min_h x min_w px dropped."""
+    out = np.zeros_like(mask)
+    seen = np.zeros_like(mask)
+    h, w = mask.shape
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        stack = [(y0, x0)]
+        seen[y0, x0] = True
+        ys, xs = [y0], [x0]
+        while stack:
+            y, x = stack.pop()
+            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= yy < h and 0 <= xx < w and mask[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True
+                    stack.append((yy, xx))
+                    ys.append(yy)
+                    xs.append(xx)
+        if max(ys) - min(ys) >= min_h and max(xs) - min(xs) >= min_w:
+            out[min(ys):max(ys) + 1, min(xs):max(xs) + 1] = True
+    return out
+
+
 def shop_strip(name, house, night):
     """The two display windows of a facade_row shop, side by side (its door is left out)."""
     im = Image.open(DIR + name + ('_night.jpg' if night else '.jpg')).convert('RGB')
@@ -132,7 +178,7 @@ def build_row(name):
         glass = panes(cell)
         a = np.asarray(cell, dtype=np.float32) / 255.0
         lum = a @ LUMA
-        shop = glass & (yy > AWNING[1])
+        shop = whole_panes(cell, glass, np.broadcast_to(yy > AWNING[1], glass.shape))
         rooms = glass & (yy < AWNING[0] - 0.01)
         # the shop interior behind the shop glass, by day (dim, behind glass) and lit
         ys, xs = np.nonzero(shop)
