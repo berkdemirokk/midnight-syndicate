@@ -44,6 +44,52 @@ const DRESS_KIT: Dictionary = {
 }
 const DRESS_FREE_STEP_M: float = 0.25  ## step of the walking-lane scan outward from a sidewalk prop
 const DRESS_SLACK_M: float = 0.1  ## kerb-side props sit this much inside the clearance line, not on it
+## Bogaz (Ortakoy concept): no start-zone cones on the promenade, no lamp at the ferry pier (it has its own pier lights,
+## and the post stood in the chase camera's face, High night 2026-12-11), and the land-side edge barrier drawn at kerb height.
+const BOGAZ_ROAD: String = "istanbul_bogaz_road.glb"
+const BOGAZ_NO_LAMP_S: Vector2 = Vector2(630.0, 655.0)
+const LOW_KERB_TOP_M: float = 0.32  ## visual top of the lowered barrier above the centreline: 12 cm over the 0.2 m pavement
+## Promenade lamp glass: frosted amber glass with iron mullions by day, a warm lantern after dark (no light of its own).
+const LANTERN_SHADER: String = """shader_type spatial;
+render_mode cull_disabled;  // the kit glass is single-sided, wound inward in places (the kit's neon material draws both sides)
+uniform vec3 glass : source_color = vec3(0.5, 0.4, 0.26);
+uniform vec3 glow_colour : source_color = vec3(1.0, 0.55, 0.22);
+uniform float glow = 0.0;
+varying vec3 lp;
+void vertex() { lp = VERTEX; }
+void fragment() {
+	float frame = 0.0;
+	if (lp.y > 3.6) {  // the top lantern: six iron bars round it, iron rims at its foot and cap; the arm globes stay plain
+		float a = fract(atan(lp.z, lp.x) / 6.2832 * 6.0);
+		frame = max(step(abs(a - 0.5), 0.05), step(lp.y, 4.13) + step(4.55, lp.y));
+	}
+	ALBEDO = mix(glass, vec3(0.03), frame);
+	ROUGHNESS = mix(0.45, 0.6, frame);  // frosted: clear glass mirrored the sky by day and the lantern read as empty
+	SPECULAR = 0.25;
+	EMISSION = glow_colour * glow * (1.0 - frame) * (0.7 + 0.3 * smoothstep(3.0, 4.6, lp.y));
+}
+"""
+## Quay railing plinth: sandstone with a coping course and its shadow joint (the kit's pale M_Concrete read as a flat
+## white slab by day and lavender under the moon).
+const PARAPET_SHADER: String = """shader_type spatial;
+uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec3 tint : source_color = vec3(0.8, 0.78, 0.74);
+uniform float tile_m = 2.2;
+uniform float top_m = 0.46;
+varying vec3 wp;
+varying float h;
+void vertex() { h = VERTEX.y; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec3 wn = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec2 uv = wn.y > 0.7 ? wp.xz : vec2(wp.x + wp.z, wp.y);
+	float cope = step(top_m - 0.07, h);
+	float joint = step(top_m - 0.095, h) * (1.0 - cope);
+	vec3 st = texture(stone, uv / tile_m).rgb;
+	st = mix(vec3(dot(st, vec3(0.3, 0.59, 0.11))), st, 0.45);  // the sandstone scan is orange: toward a grey limestone
+	ALBEDO = st * tint * mix(1.0, 1.3, cope) * (1.0 - 0.7 * joint);
+	ROUGHNESS = mix(0.88, 0.72, cope);
+}
+"""
 const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 10.0, -10.0, 12.0, -12.0, 14.0, -14.0, 16.0, -16.0, 18.0, -18.0, 20.0, -20.0]  ## along-road search order, 2 m steps: finds the gaps between buildings
 
 @export_group("Track data (defaults = City 01)")
@@ -377,6 +423,8 @@ func _build_road() -> void:
 	stats["road_ao_surfaces"] = MaterialLibrary.bind_road_ao(road, road_glb.get_basename() + "_ao.png" if road_ao else "",
 		road_glb.get_basename() + "_ao_world" if road_ao else "")
 	stats["road_ao_world"] = road_ao and MaterialLibrary.road_ao_world_rect(road_glb.get_basename() + "_ao_world", road).z > 0.0
+	if road_glb.get_file() == BOGAZ_ROAD:
+		stats["kerb_walls_lowered"] = _lower_land_barrier(road)
 	# The "ground" plane collider sits at about -0.3 m, above the underpass approach where the road drops below it,
 	# so cars stepped off it. The road and sidewalk colliders cover the drivable surface; the ground mesh stays.
 	var ground: Node = road.get_node_or_null("ground")
@@ -897,6 +945,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 			stats["signs_dropped_overlap"] = int(stats.get("signs_dropped_overlap", 0)) + 1
 			continue
 		var file: String = String(d["file"]).get_file()
+		if road_glb.get_file() == BOGAZ_ROAD and _bogaz_drop(d):
+			continue
 		if not ResourceLoader.exists(_prop_path(file)):
 			stats["missing_props"] = int(stats["missing_props"]) + 1
 			push_warning("CityBuilder: missing prop " + file)
@@ -1135,9 +1185,140 @@ func _prototype(path: String, owner_id: String) -> Dictionary:
 	root.free()  # the prototype never enters the tree; its meshes and shapes survive as resources
 	if path.get_file().begins_with("prop_sign_blade"):
 		_print_blade_back(meshes)
+	_restyle_kit(path, meshes)
 	var info: Dictionary = {"meshes": meshes, "shapes": shapes}
 	_proto[key] = info
 	return info
+
+
+## Istanbul kit promenade lamps and quay railings: the lamp's pale concrete foot read as a white collar (saturated blue
+## at night) under the iron post, so it takes the post's iron; the sodium glass, a white blob by day, becomes LANTERN_SHADER;
+## the railing plinth becomes PARAPET_SHADER stone. Every track with these kit pieces gets it (Bogaz, Galata).
+func _restyle_kit(path: String, meshes: Array) -> void:
+	var file: String = path.get_file()
+	var lamp: bool = file.begins_with("prop_promenade_lamp")
+	if not lamp and not file.begins_with("prop_seaside_railing"):
+		return
+	for m: Dictionary in meshes:
+		var mesh: ArrayMesh = m["mesh"] as ArrayMesh
+		if mesh == null:
+			continue
+		var s0: Material = mesh.surface_get_material(0)
+		if lamp and file.ends_with("_lod1.glb") and mesh.get_surface_count() == 1 and s0 != null and s0.resource_name.begins_with("M_Lamp"):
+			var full: ArrayMesh = _lod0_lamp_glass(path)
+			if full != null:
+				mesh = full
+				m["mesh"] = full
+		var iron: Material = null
+		for s: int in mesh.get_surface_count():
+			var sm: Material = mesh.surface_get_material(s)
+			if sm != null and sm.resource_name == "M_Metal_Dark":
+				iron = sm
+		for s: int in mesh.get_surface_count():
+			var sm: Material = mesh.surface_get_material(s)
+			var nm: String = sm.resource_name if sm != null else ""
+			if nm == "M_Concrete":
+				mesh.surface_set_material(s, iron if lamp and iron != null else _kit_shader_material("parapet"))
+			elif nm.begins_with("M_Lamp"):
+				mesh.surface_set_material(s, _kit_shader_material("lantern"))
+
+
+## LOD0 glass of the promenade lamp for its LOD1: the decimated LOD1 glass is a single triangle (a cap floating on two
+## bars by day, no lantern at night); the six-sided LOD0 lantern and arm globes cost about 70 triangles more.
+func _lod0_lamp_glass(lod1_path: String) -> ArrayMesh:
+	var root: Node3D = _scene(lod1_path.replace("_lod1.glb", ".glb")).instantiate() as Node3D
+	var out: ArrayMesh = null
+	for n: Node in _all_nodes(root):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi != null and mi.mesh != null and mi.mesh.get_surface_count() == 1 and mi.mesh.surface_get_material(0) != null \
+				and mi.mesh.surface_get_material(0).resource_name.begins_with("M_Lamp"):
+			out = mi.mesh.duplicate() as ArrayMesh
+	root.free()
+	return out
+
+
+## The lantern, parapet or kerb material of _restyle_kit and _lower_land_barrier, one per build (the lantern glow follows time_of_day).
+func _kit_shader_material(kind: String) -> ShaderMaterial:
+	var key: String = "kit_" + kind
+	if _soft_mats.has(key):
+		return _soft_mats[key]
+	var sh := Shader.new()
+	sh.code = LANTERN_SHADER if kind == "lantern" else PARAPET_SHADER  # "kerb": the parapet stone on the lowered road barrier
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	if kind == "lantern":
+		m.set_shader_parameter("glow", {"night": 3.2, "sunset": 1.6}.get(time_of_day, 0.0))
+	else:
+		var plinth: Material = MaterialLibrary.get_material("M_Stone_Plinth", "")  # the road barrier's sandstone scan
+		var tex: Variant = plinth.get("albedo_texture") if plinth is BaseMaterial3D else ((plinth as ShaderMaterial).get_shader_parameter("albedo_tex") if plinth is ShaderMaterial else null)
+		if tex is Texture2D:
+			m.set_shader_parameter("stone", tex)
+		if kind == "kerb":
+			m.set_shader_parameter("top_m", 1.0e4)  # road meshes sit in world heights: no coping course
+	_soft_mats[key] = m
+	return m
+
+
+## Bogaz layout props left out: the start-zone traffic cones (they stood on the promenade, bogaz_shore frames) and the
+## promenade lamp at the ferry pier (BOGAZ_NO_LAMP_S).
+func _bogaz_drop(d: Dictionary) -> bool:
+	var asset: String = String(d.get("asset", ""))
+	var s: float = float(d.get("s_offset_m", 0.0))
+	return asset == "traffic_cone" or (asset == "promenade_lamp" and s >= BOGAZ_NO_LAMP_S.x and s <= BOGAZ_NO_LAMP_S.y)
+
+
+## Bogaz: the land-side half of the road's 0.5 m stone edge barrier (structure_* meshes that are one plinth surface, not
+## the retaining walls of the hill) drawn at kerb height, LOW_KERB_TOP_M, so the chase camera sees the cafe terraces and
+## their light. Only the drawn mesh changes: the collider under it keeps the full wall (TrackGuard.RAY_HEIGHT_M).
+func _lower_land_barrier(road: Node) -> int:
+	var lowered: int = 0
+	var hint: int = -1
+	var t0: int = Time.get_ticks_msec()
+	for n: Node in road.find_children("structure*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() != 1:
+			continue
+		var arr: Array = mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i: int in verts.size():
+			var w: Vector3 = mi.transform * verts[i]
+			hint = _nearest_c_xz(Vector2(w.x, w.z), hint)
+			if (Vector2(w.x, w.z) - _c_pos[hint]).dot(_c_right[hint]) > 0.0 and w.y > _c_y[hint] + LOW_KERB_TOP_M:
+				var v: Vector3 = verts[i]
+				v.y -= w.y - (_c_y[hint] + LOW_KERB_TOP_M)
+				verts[i] = v
+		arr[Mesh.ARRAY_VERTEX] = verts
+		var low := ArrayMesh.new()
+		low.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mi.mesh = low
+		mi.set_surface_override_material(0, _kit_shader_material("kerb"))  # the plinth scan squashed to 12 cm read as a mustard gutter stripe
+		lowered += 1
+	stats["kerb_walls_ms"] = Time.get_ticks_msec() - t0
+	return lowered
+
+
+## Centreline sample nearest the point q (x, z): 8 samples either side of hint first (mesh vertices come in runs along
+## the road), the full scan when that misses.
+func _nearest_c_xz(q: Vector2, hint: int) -> int:
+	var n: int = _c_pos.size()
+	var best: int = 0
+	var best_d2: float = INF
+	if hint >= 0:
+		for k: int in range(-8, 9):
+			var i: int = posmod(hint + k, n)
+			var d2: float = q.distance_squared_to(_c_pos[i])
+			if d2 < best_d2:
+				best_d2 = d2
+				best = i
+		if best_d2 <= CORRIDOR_NEAR_M * CORRIDOR_NEAR_M:
+			return best
+		best_d2 = INF
+	for i: int in n:
+		var d2: float = q.distance_squared_to(_c_pos[i])
+		if d2 < best_d2:
+			best_d2 = d2
+			best = i
+	return best
 
 
 ## Box collider over all mesh children of a prototype, as {shape, xf} like a collision shape.
@@ -1749,6 +1930,8 @@ func _build_parked_cars(lap: float) -> void:
 	parked.name = "ParkedCars"
 	_geo.add_child(parked)
 	var count: int = mini(parked_car_count, found.size())
+	if road_glb.get_file() == BOGAZ_ROAD:
+		count = 0  # the Ortakoy quay has no kerbside parking; the low LODs read as toy cars once the barrier was lowered
 	var colours: Array[Color] = ParkedCars.paint_colours()
 	var names: PackedStringArray = ParkedCars.paint_names()
 	var per_colour: Array = []

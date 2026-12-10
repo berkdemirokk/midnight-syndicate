@@ -153,6 +153,8 @@ func _place_crowds() -> void:
 	var s: float = _rng.randf_range(10.0, 30.0)
 	while s < _track.length:
 		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
+		if open_side != 0.0 and side == open_side:
+			side = -side  # the open quay keeps its railing view: the photo cards stood cut out against the water (bogaz_shore 2026-12-11)
 		var n: int = _rng.randi_range(CROWD_GROUP_MIN, CROWD_GROUP_MAX)
 		for i: int in n:
 			var along: float = s + (float(i) - float(n) * 0.5) * CROWD_GAP_M + _rng.randf_range(-0.25, 0.25)
@@ -448,6 +450,7 @@ func _board_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = BOARD_SHADER
 	m.set_shader_parameter("boards", load(BOARD_ATLAS))
+	m.set_shader_parameter("concrete", Vector3(0.2, 0.195, 0.18))  # weathered concrete: the 0.42 default read as a white slab in the sun (bogaz_mosque_day 2026-12-11)
 	return m
 
 

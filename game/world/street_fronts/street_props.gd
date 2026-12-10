@@ -14,13 +14,23 @@ const LOD0_END_M: float = 45.0
 const LOD1_END_M: float = 80.0  ## measured: 120 m cost Neon Wharf night +63 draws and 468k primitives
 const FADE_M: float = 6.0
 const TREE_MIN_PAVEMENT_M: float = 1.6
-const TREE_GAP_M: float = 15.0  ## one plane per this much of shop row; the seeded 0.3 share left the race frame with a single tree (GPU frames 2026-12-11)
+const TREE_GAP_M: float = 24.0  ## one plane per this much of shop row (15 m read as a wall of crowns over the best facades, round 2 2026-12-11; a seeded 0.3 share left a single tree)
+const TREE_SETBACK_M: float = 1.4  ## trunk this far out from the shop front: toward the party wall, so a crown hides less of the facade down the street
+const TREE_START_CLEAR_M: float = 60.0  ## no plane this far past the start line: the grid and the first straight show the shop fronts
+const TREE_SQUARE_M: Vector2 = Vector2(380.0, 445.0)  ## m past the start: the open Ortakoy square before the mosque, no planes (the GO + 10 s chase view looks down it at its cafe fronts)
 const TREE_TRUNK_CLEAR_M: float = 1.3  ## trunk this far behind the kerb; the crown may lean over the gutter above car height
-## Pavement planes: the 11.5 m photo card (Greenery "plane") scaled to a street tree. Per atlas tree: the width scale that
-## gives a crown about 2.8 m each way: it roofs the terrace and leans over the gutter, its leaves start above 3 m.
+## Pavement planes: the photo plane (Greenery "plane" atlas) on a high-crown card, _street_tree_mesh: the trunk part of the
+## photo is drawn TREE_TRUNK_M tall and the crown TREE_CROWN_M above it, so the leaves start over the shop fronts at the
+## first-floor sill (as pruned street planes do) instead of at head height. Per atlas tree: the width scale of the 11.5 m
+## card that gives a crown about 2.8 m each way.
 const TREE_SPECIES: String = "plane"  ## was "judas": the blossom cards read as pink toy trees on the GPU frames (2026-12-10)
-const TREE_WIDTH_SCALE: Array[float] = [0.62, 0.5]
-const TREE_HEIGHT_SCALE: Vector2 = Vector2(0.72, 0.86)  ## 8.3 to 9.9 m tall
+const TREE_WIDTH_SCALE: Array[float] = [0.66, 0.53]  ## 0.62/0.5 read as a poplar on the high-crown card, 0.78/0.62 hid the upper floors again
+const TREE_HEIGHT_SCALE: Vector2 = Vector2(0.92, 1.08)  ## on the whole card: crown base 4.0 to 4.6 m, top 8.8 to 10.3 m
+const TREE_TRUNK_M: float = 4.3
+const TREE_CROWN_M: float = 5.2
+const TREE_SPLIT: float = 0.17  ## share of the photo height under the crown (atlas trees: leaves from 15 and 22 %)
+const TREE_ROOT_V: float = 0.955  ## photo v where the trunk starts: below it the root flare, stretched 4 m tall it read as a baobab foot
+const TREE_TONES: Array[Color] = [Color(0.68, 0.6, 0.6), Color(0.6, 0.58, 0.5)]  ## day tint per tree, alternating: Greenery.PLANE_TINT_BOGAZ and a drier olive
 const TREE_END_M: float = 260.0
 const TREE_CELL_M: float = 120.0
 ## Bogaz cafe terrace ("terrace" flavour): modules baked here from the low-poly Bogaz kit, one vertex-coloured surface
@@ -37,8 +47,9 @@ const PARASOL_CANVAS: Array[Color] = [Color(0.45, 0.07, 0.07), Color(0.8, 0.74, 
 const GLOW_GAIN: float = 1.6  ## on the cafe light pool texture: at 1.0 the lantern pool did not read from the race camera
 ## Kit colours as baked (material name -> factor): the pale stone box read as a white block and the shrub as mint
 ## green in the sun and under the lamps (GPU frames 2026-12-11).
+## M_Lamp: the terrace lantern glass (1, 0.62, 0.25) read as a white blob by day; dimmed to amber, the night halo is additive on top.
 ## M_Leaf: 0.5 left the shrub near black and the boxes read as empty crates, 0.85 and 0.6 were lime toy blobs in the sun (2026-12-11).
-const KIT_TINT: Dictionary = {"M_Stone": Color(0.4, 0.4, 0.42), "M_Leaf": Color(0.4, 0.4, 0.33), "M_Bloom": Color(0.8, 0.62, 0.68), "M_Bloom_White": Color(0.72, 0.72, 0.68)}
+const KIT_TINT: Dictionary = {"M_Lamp": Color(0.55, 0.55, 0.6), "M_Stone": Color(0.4, 0.4, 0.42), "M_Leaf": Color(0.4, 0.4, 0.33), "M_Bloom": Color(0.8, 0.62, 0.68), "M_Bloom_White": Color(0.72, 0.72, 0.68)}
 ## Per track flavour (each kind costs a draw per surface per cell: kept to the props that read at speed): share of shops
 ## with tables outside, planters, and the kerb-side props that fit the district (a waterfront promenade gets benches and
 ## potted plants, the Galata market crates, a corporate plaza utility boxes and a bench, never more than one per shop).
@@ -100,8 +111,9 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
 			for edge: float in [first, -first]:  # on a bend one end of the straight house front is too near the kerb, the other is not
 				# trunk near the kerb: the crown fills the pavement. 0.25 m slack: a house row is straight and the kerb bends, so
 				# with 0.05 m the clearance test below refused every tree outside the dead-straight stretches
-				var tat: Vector3 = xf * Vector3(edge * w / 2.0, 0.0, -(pavement - TREE_TRUNK_CLEAR_M - 0.25))
-				if absf(track.get_lateral_offset(tat)) >= KERB_M + TREE_TRUNK_CLEAR_M and _tree_gap_ok(tat):
+				var tat: Vector3 = xf * Vector3(edge * w / 2.0, 0.0, -minf(TREE_SETBACK_M, pavement - TREE_TRUNK_CLEAR_M - 0.25))
+				var past_start: float = fposmod(track.get_progress(tat) - track.finish_offset_m, track.length)
+				if absf(track.get_lateral_offset(tat)) >= KERB_M + TREE_TRUNK_CLEAR_M and past_start > TREE_START_CLEAR_M and (past_start < TREE_SQUARE_M.x or past_start > TREE_SQUARE_M.y) and _tree_gap_ok(tat):
 					var variant: int = rng.randi() % 2
 					var wide: float = TREE_WIDTH_SCALE[variant] * rng.randf_range(0.92, 1.08)
 					trees.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, rng.randf_range(TREE_HEIGHT_SCALE.x, TREE_HEIGHT_SCALE.y), wide)), tat))
@@ -179,33 +191,55 @@ func _build(low_preset: bool) -> void:
 func _build_trees(low_preset: bool) -> void:
 	if trees.is_empty():
 		return
-	var by_cell: Dictionary = {}
+	var by_cell: Dictionary = {}  # Vector3i (cell x, cell z, tone) -> indices into trees
 	for i: int in trees.size():
-		var c := Vector2i(floori(trees[i].origin.x / TREE_CELL_M), floori(trees[i].origin.z / TREE_CELL_M))
+		var c := Vector3i(floori(trees[i].origin.x / TREE_CELL_M), floori(trees[i].origin.z / TREE_CELL_M), i % TREE_TONES.size())
 		if not by_cell.has(c):
 			by_cell[c] = []
 		(by_cell[c] as Array).append(i)
-	for c: Vector2i in by_cell:
+	var card: Mesh = _street_tree_mesh()
+	for c: Vector3i in by_cell:
 		var group: Array = by_cell[c]  # indices into trees
 		var centre := Vector3((float(c.x) + 0.5) * TREE_CELL_M, trees[int(group[0])].origin.y, (float(c.y) + 0.5) * TREE_CELL_M)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
-		mm.mesh = Greenery._photo_mesh(TREE_SPECIES)
+		mm.mesh = card
 		mm.instance_count = group.size()
 		for i: int in group.size():
 			mm.set_instance_transform(i, trees[int(group[i])].translated(-centre))
 			mm.set_instance_custom_data(i, Color(0.5 * float(_tree_variant[int(group[i])]), 0.0, 0.0, 0.0))  # atlas half, as Greenery
 		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Plane_%d_%d" % [c.x, c.y]
+		mmi.name = "Plane_%d_%d_%d" % [c.x, c.y, c.z]
 		mmi.multimesh = mm
-		mmi.material_override = Greenery.tinted_photo_material(TREE_SPECIES, Greenery.PLANE_TINT_BOGAZ)
+		mmi.material_override = Greenery.tinted_photo_material(TREE_SPECIES, TREE_TONES[c.z])
 		mmi.visibility_range_end = TREE_END_M + TREE_CELL_M * 0.71
 		mmi.visibility_range_end_margin = FADE_M
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if low_preset else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		add_child(mmi)
 		mmi.position = centre
+
+
+## Greenery's three crossed photo cards (60 degree steps), each in parts: the bottom TREE_SPLIT of the photo (trunk, from TREE_ROOT_V)
+## stretched to TREE_TRUNK_M, the rest (crown) TREE_CROWN_M above it. Card width as Greenery's, so the width scale holds.
+static func _street_tree_mesh() -> Mesh:
+	var w: float = float(Greenery.PHOTO[TREE_SPECIES].h_m) * float(Greenery.PHOTO[TREE_SPECIES].w_ratio)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k: int in 3:
+		var b := Basis(Vector3.UP, float(k) * PI / 3.0)
+		st.set_normal((b * Vector3(0.0, 0.3, 1.0)).normalized())  # tilted up: crowns read lit from above, as Greenery
+		# trunk in two runs of the bark photo (half the stretch of one; widths match at the joint), then the crown
+		var mid_v: float = lerpf(TREE_ROOT_V, 1.0 - TREE_SPLIT, 0.45)
+		for part: Vector4 in [Vector4(0.0, TREE_TRUNK_M * 0.5, TREE_ROOT_V, mid_v), Vector4(TREE_TRUNK_M * 0.5, TREE_TRUNK_M, mid_v + 0.03, 1.0 - TREE_SPLIT),
+				Vector4(TREE_TRUNK_M, TREE_TRUNK_M + TREE_CROWN_M, 1.0 - TREE_SPLIT, 0.0)]:
+			for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+				st.set_uv(Vector2(c.x, lerpf(part.z, part.w, c.y)))
+				st.add_vertex(b * Vector3((c.x - 0.5) * w, lerpf(part.x, part.y, c.y), 0.0))
+	var mesh: ArrayMesh = st.commit()
+	mesh.surface_set_material(0, Greenery._photo_material(TREE_SPECIES))
+	return mesh
 
 
 static func _mesh_of(path: String) -> Mesh:
