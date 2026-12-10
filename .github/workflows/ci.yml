@@ -186,3 +186,9 @@ jobs:
 
       - name: Validate assets
         run: python tools/asset_factory.py validate
+
+      - name: No file over 50 MB in the tree
+        # GitHub warns at 50 MB and refuses 100 MB; the repo is already 12.6 GB (2026-12-10)
+        run: |
+          big=$(git ls-files -z | xargs -0 stat -c '%s %n' | awk '$1 > 52428800')
+          if [ -n "$big" ]; then echo "$big"; exit 1; fi
