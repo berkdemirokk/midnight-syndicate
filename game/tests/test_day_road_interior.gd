@@ -55,7 +55,8 @@ func test_road_planar_is_five_vertical_taps() -> void:
 
 func test_road_low_path_has_no_new_fetch() -> void:
 	# Low path = the road fragment outside the High planar mirror block. The roughness break-up is procedural (vnoise), so
-	# the Low path reads exactly the old textures: albedo x2, normal, roughness x2, ao (6 texture()) and the pano textureLod.
+	# the Low path reads albedo x2, normal x2 (the second, coarser read only on a Low wet night), roughness x2 and ao
+	# (7 texture()); the 7-tap street picture lookup is gone (2026-12-11), so a Low wet night reads 6 textures fewer.
 	var code: String = _source(ROAD)
 	var frag: String = code.substr(code.find("void fragment()"))
 	check(frag.contains("breakup"), "damp road has a world-space roughness break-up")
@@ -64,8 +65,8 @@ func test_road_low_path_has_no_new_fetch() -> void:
 	var low: String = frag
 	if start >= 0 and stop > start:
 		low = frag.substr(0, start) + frag.substr(stop)
-	check(low.count("texture(") == 6, "Low path (outside the planar mirror) reads 6 texture() as before the mask")
-	check(low.count("textureLod(") == 1, "Low path reads 1 textureLod() (pano) as before")
+	check(low.count("texture(") == 7, "Low path (outside the planar mirror) reads 7 texture()")
+	check(low.count("textureLod(") == 0, "Low path reads no textureLod(): the street picture is not mirrored")
 
 
 func test_room_atlases_ship() -> void:

@@ -79,9 +79,10 @@ uniform float scan_contrast : hint_range(0.0, 3.0) = 1.0;
 // Cheap stand-in for the planar mirror (Low preset, night): a cool dusk-sky sheen in patches, strongest at grazing angles.
 // No light, no texture read: the Low road reads as wet asphalt instead of black. 0 = off. Set by TimeOfDay.road_sheen.
 uniform float sheen_strength : hint_range(0.0, 2.0) = 0.0;
-uniform vec3 sheen_color : source_color = vec3(0.09, 0.11, 0.16);
-// Baked reflection for the Low preset at night (no planar mirror, no SSR): the night street panorama looked up by the
-// reflected view ray, blurred by mip level and smeared along the elevation, so lit windows streak on the wet road.
+uniform vec3 sheen_color : source_color = vec3(0.115, 0.12, 0.13);  // was 0.09, 0.11, 0.16: the tonemapper's toe steepens a tint, the near-black road read blue
+// Above 0 = the Low preset's wet night without a mirror (RaceScene sets it with the street picture). The picture is not
+// read any more: its lamps, windows and moon are not where this road's are, so every streak it drew had no light above it
+// (Bogaz Low, 2026-12-11). The real lamps streak through their own highlight on the smooth film instead.
 uniform sampler2D pano_reflection : source_color, filter_linear_mipmap, repeat_enable;
 uniform float pano_strength : hint_range(0.0, 4.0) = 0.0;
 // Long highlight streak of the planar mirror (0 = off, per track at night): six more taps further down the mirror image,
@@ -112,10 +113,8 @@ uniform float near_guard_m : hint_range(0.0, 60.0) = 0.0;
 uniform float puddle_variety : hint_range(0.0, 1.0) = 0.0;
 // Mild slow ripple of the wet surface without rain (0 = off): breaks the mirror a little, fades before it aliases.
 uniform float wet_ripple : hint_range(0.0, 1.0) = 0.0;
-// Low: a soft, heavily blurred spill of the lit shop band under the light-only streaks. The gate below keeps the sharp
-// reflection to the lights; without this the Low night road lost the warm shop glow (scorecard 2026-12-07b).
-uniform float warm_spill : hint_range(0.0, 1.0) = 0.35;
-uniform vec3 spill_tint : source_color = vec3(1.0, 0.7, 0.42);  // shop light colour: the street pictures are cool, the shop band is sodium and tungsten
+
+const vec3 DRY_NEUTRAL = vec3(0.89, 1.01, 1.44);  // same brightness under that sun as the plain scan
 
 varying vec3 world_pos;
 
@@ -169,14 +168,23 @@ void fragment() {
 
 	// Daylight detail in world metres, so it never tiles visibly.
 	vec2 wp = world_pos.xz;
-	// Anti-tiling: a second read of the scan, turned 37 degrees, scaled and shifted, blended in in 6.5 m world patches, so
-	// the tile does not print the same grain grid down the whole road. Albedo and roughness only (the normal would need
-	// its xy turned back too).
-	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.79 + vec2(0.31, 0.67);
-	float tb = smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0)) * anti_tile;
+	// Low preset, wet night (no mirror; RaceScene sets pano_strength).
+	bool low_wet = planar_enabled < 0.5 && pano_strength > 0.0;
+	if (low_wet) {
+		// a few shallow pools: the mirror has its own pool mask, without it the road had standing water only where the mesh paints it
+		puddle = max(puddle, smoothstep(0.66, 0.78, vnoise(wp / 3.2) * 0.6 + vnoise(wp / 1.1 + 7.0) * 0.4) * wetness);
+	}
+	// Anti-tiling: a second read of the scan, turned 37 degrees, 2.3 times finer and shifted, blended in everywhere (35 to
+	// 65 % in 6.5 m world patches): the two grids never line up, so the tile does not repeat down the road, and the stones
+	// next to the car are fine aggregate, not gravel. Albedo and roughness only (the normal would need its xy turned back too).
+	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 2.3 + vec2(0.31, 0.67);
+	float tb = (0.35 + 0.3 * smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0))) * anti_tile;
 	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
 	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
-	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast), vec3(0.0));
+	// two reads blended at tb keep sqrt(tb^2 + (1 - tb)^2) of the grain contrast (0.71 at an even mix): put it back
+	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb))), vec3(0.0));
+	// Dry asphalt (not setts) leans cool: the warm sun (linear 1.0, 0.79, 0.54) turned the neutral scan yellow-brown by day.
+	alb.rgb *= mix(vec3(1.0), DRY_NEUTRAL, (1.0 - wetness) * anti_tile);
 	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
 	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
 	float px = length(fwidth(wp));
@@ -188,7 +196,8 @@ void fragment() {
 	float macro = vnoise(wp / 14.0) * 0.6 + vnoise(wp / 4.5) * 0.3 + vnoise(wp / 1.3) * 0.1 - 0.5;
 	float tone = 1.0 + macro * 0.24 * dd;
 	// Wet patches in world metres: shared by the damp darkening and the mirror amount.
-	float wet_noise = smoothstep(0.38, 0.62, vnoise(wp / 7.0) * 0.65 + vnoise(wp / 2.2) * 0.35);
+	float wet_raw = vnoise(wp / 7.0) * 0.65 + vnoise(wp / 2.2) * 0.35;
+	float wet_noise = smoothstep(0.38, 0.62, wet_raw);
 	// Repair patches: one hashed rectangle per 8 m cell, about a third of the cells, tone shifted.
 	vec2 pc = wp / 8.0;
 	vec2 pcell = floor(pc);
@@ -273,14 +282,17 @@ void fragment() {
 	col = mix(col, vec3(0.42) * tint.rgb * albedo_scale, paint * sd);
 	col = mix(col, col * 0.15, puddle);
 
-	float rough = mix(base_r, 0.2, damp);
+	// Low wet night: the lamps' own highlights carry the wet look, so the film is smoother and even (0.15: a defined streak
+	// about as wide as its lamp's glow), and the grain breaks it into glints instead of the metre-wide roughness blotches
+	// that smeared every highlight into a soft blob.
+	float rough = mix(base_r, low_wet ? 0.15 : 0.2, damp);
 	rough = mix(rough, 0.08, puddle);
 	rough *= mix(1.0, 0.6, wear * wetness);
 	rough *= (1.0 - 0.18 * rubber * 4.0) * (1.0 - 0.3 * oil);  // polished rubber and oil are smoother than the stone
 	// Damp road breaks up in world metres: a 2.6 m and a 0.9 m noise make it rough in patches, so the mirror breaks
 	// into streaks instead of one even sheet. Puddles (puddle) and dry road are not touched.
 	float breakup = vnoise(wp / 2.6) * 0.65 + vnoise(wp / 0.9) * 0.35;
-	rough = mix(rough, clamp(rough + (breakup - 0.5) * 0.4, 0.05, 1.0), damp * (1.0 - puddle));
+	rough = mix(rough, clamp(rough + (breakup - 0.5) * (low_wet ? 0.12 : 0.4), 0.05, 1.0), damp * (1.0 - puddle));
 	// Dry road: roughness follows the macro tone and the polished racing groove, so the low sun shows patches, not a flat sheet.
 	rough = clamp(rough + macro * 0.18 * dd - wear * 0.08 * dd, 0.05, 1.0);
 	rough = clamp(rough + rough_add * sd + paint * sd * 0.2, 0.05, 1.0);
@@ -288,10 +300,18 @@ void fragment() {
 	// World-space normal for a flat road: texture x -> world X, texture y -> world Z, up = Y.
 	// Puddles flatten it to up and carry ripples.
 	vec2 tn = base_n.xy * 2.0 - 1.0;
-	vec3 wn = normalize(vec3(tn.x * 0.5 * normal_strength, 1.0, tn.y * 0.5 * normal_strength));
+	vec2 cn = vec2(0.0);
+	if (low_wet) {
+		// at driving distance the scan's normal map is mipped flat, and a flat film drew every lamp as one even bar: a second
+		// read three times coarser keeps a tilt the highlight breaks on (the mirrored elevation moves by twice the tilt)
+		cn = texture(normal_tex, uv * 0.33 + vec2(0.43, 0.11)).xy * 2.0 - 1.0;
+		tn += cn * 0.6;
+	}
+	float grain_k = (low_wet ? 0.8 : 0.5) * normal_strength;
+	vec3 wn = normalize(vec3(tn.x * grain_k, 1.0, tn.y * grain_k));
 	// Damp asphalt keeps its grain: that grain is what breaks the mirror into wet glitter.
 	// Only standing water goes flat.
-	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), clamp(puddle + damp * 0.3, 0.0, 1.0)));
+	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), clamp(puddle + damp * (low_wet ? 0.1 : 0.3), 0.0, 1.0)));
 	// Fine grain tilt: the low sun shows it as a fine speckle on dry road.
 	vec2 gr = vec2(vnoise(wp * 7.0 + vec2(0.5, 0.0)) - vnoise(wp * 7.0 - vec2(0.5, 0.0)), vnoise(wp * 7.0 + vec2(0.0, 0.5)) - vnoise(wp * 7.0 - vec2(0.0, 0.5)));
 	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * normal_strength * (1.0 - puddle) * aa_grain);
@@ -453,35 +473,24 @@ void fragment() {
 			EMISSION += bs * (streak_cap / max(bm, streak_cap));  // cap the brightest channel, keep the hue
 		}
 	} else if (sheen_strength > 0.0 || pano_strength > 0.0) {
+		// No mirror: the wet film shows the night sky, more at grazing angles. No texture read.
 		float ndv2 = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
-		float f2 = 0.25 + 0.75 * pow(1.0 - ndv2, 3.0);
-		// soft broad variation (the hard wet_noise threshold drew visible square patches here)
-		float patchy = 0.7 + 0.3 * vnoise(wp / 5.0) + 0.15 * (vnoise(wp * 0.9) - 0.5);
-		// a dry night road keeps half of it: it still reflects the lit sky a little
-		vec3 em = sheen_color * sheen_strength * f2 * patchy * (0.5 + 0.5 * wetness);
-		if (pano_strength > 0.0) {
-			vec3 r = reflect(normalize(world_pos - CAMERA_POSITION_WORLD), wn);
-			float u = atan(r.x, -r.z) * 0.15915 + 0.5;
-			float v = acos(clamp(r.y, -1.0, 1.0)) * 0.31831;
-			// rougher damp asphalt blurs more than standing water; 7 taps down the elevation make the streak
-			float lod = mix(3.0, 1.5, puddle);
-			vec3 pr = vec3(0.0);
-			for (int i = 0; i < 7; i++) {
-				pr += textureLod(pano_reflection, vec2(u, v + float(i) * 0.032), lod).rgb;
-			}
-			pr *= 0.142857;
-			// the shop band as a soft glow: the same 7-tap read before the light gate, dim and broad (not the old orange sheet)
-			// half its colour from the shop light (a cool street picture gave a blue spill); brightness follows the
-			// picture, so the spill stays where the shops are (a compressed level made the Low Bogaz road one pale sheet)
-			float sl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
-			em += mix(pr, sl * spill_tint, 0.5) * f2 * patchy * wetness * warm_spill * pano_strength * 0.5;
-			// only the lights reflect: the lit facade band averaged into one orange water sheet
-			float pl = dot(pr, vec3(0.2126, 0.7152, 0.0722));
-			pr = mix(vec3(pl), pr, reflection_saturation) * smoothstep(0.1, 0.5, pl) * 2.4;
-			float fres = 0.04 + 0.96 * pow(1.0 - ndv2, 5.0);
-			float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness;
-			em += pr * fres * amount * pano_strength;
-		}
-		EMISSION = em * ao;
+		// Low wet night: the curve is turned round. Far out the renderer's own ambient reflection lights the film; next to the
+		// car nothing did (the albedo is near zero), and the ACES toe with the Low night contrast grade maps anything under
+		// about 0.011 to pure black: no grain to see. The sheen fills that near field; 0.03 shows as about 27 of 255 (quay, 2026-12-11).
+		float fz = pow(1.0 - ndv2, 3.0);
+		float f2 = low_wet ? mix(1.85, 1.2, fz) : mix(0.25, 1.0, fz);
+		// drier patches are matte and show less sky (soft edge: the hard wet_noise threshold drew square patches here)
+		float patchy = mix(1.0, mix(1.0 - damp_patchiness, 1.0, smoothstep(0.3, 0.7, wet_raw)), wetness);
+		// the scan's stones glint, the binder between them does not, with the contrast doubled: the aggregate stays readable
+		// on a near-black road. 2.98 = 1 / (3 x the scan's mean 0.112)
+		float glint = clamp(1.0 + (dot(alb.rgb, vec3(2.98)) - 1.0) * 2.0, 0.25, 3.0);
+		// Low: the coarse grain too, a facet tilted toward the eye shows more sky (the fine scan is mipped flat a few metres out)
+		vec3 to_eye = normalize(CAMERA_POSITION_WORLD - world_pos);
+		glint *= clamp(1.0 + dot(cn, to_eye.xz) * 4.0, 0.3, 2.5);
+		// standing water: a smooth mirror, darker than the damp grain next to the car and about twice as bright far out
+		float film = mix(f2 * patchy * glint, 0.6 + 1.6 * pow(1.0 - ndv2, 4.0), puddle);
+		// a dry night road keeps half of the sheen
+		EMISSION = sheen_color * sheen_strength * film * (0.5 + 0.5 * wetness) * ao;
 	}
 }
