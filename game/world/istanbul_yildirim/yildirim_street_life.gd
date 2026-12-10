@@ -32,7 +32,7 @@ const LINE_H_M: Array[float] = [6.5, 10.5]
 const LINE_STACK_CHANCE: float = 0.45  ## a second line STACK_M above
 const LINE_STACK_M: float = 2.9
 const LINE_RANGE_M: float = 170.0
-const LINE_RANGE_LOW_M: float = 140.0  ## from the 120 m chunk's centre: 90 dropped the lines 30 m ahead
+const LINE_RANGE_LOW_M: float = 100.0  ## from the 120 m chunk's centre (140 put Low car-beside at 234k prims, lead review PR 28)
 ## window and lamp light on the cloth after dark (emission = cloth colour x this): the lines hang between lamp pools
 const LINE_GLOW: Dictionary = {"day": 0.0, "sunset": 0.12, "night": 0.3}
 const LINE_SHADER_CODE: String = """shader_type spatial;
@@ -138,7 +138,7 @@ func _place_lines(track: Track) -> void:
 		if hits.size() == 2 and hits[0].distance_to(hits[1]) >= LINE_SPAN_M[0]:
 			var skew: Vector3 = t.normalized() * _rng.randf_range(-2.0, 2.0)  # strung a little across, not square to the street
 			lines.append({"a": hits[0] + skew, "b": hits[1] - skew, "chunk": int(s / CHUNK_M)})
-			if _rng.randf() < LINE_STACK_CHANCE:
+			if _rng.randf() < LINE_STACK_CHANCE and Settings.get_preset_id() != "low":  # Low: one line a span (prim budget)
 				var up: Vector3 = Vector3.UP * LINE_STACK_M
 				var o2: Vector3 = o + up
 				var hits2: Array[Vector3] = []
