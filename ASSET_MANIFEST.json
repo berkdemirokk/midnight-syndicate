@@ -14548,8 +14548,8 @@
       "tris": 69074,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2017640,
-      "sha256": "3a85d85a8e0f29487f027544fc2801da0f14bd291836d073a99b5084d751b4ad",
+      "bytes": 2041192,
+      "sha256": "8b908563debf5de4989f0edc5d7603bb628c269bd5a00f89146e8b01762f4cc4",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
