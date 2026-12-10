@@ -1,3 +1,6 @@
 {"resolution": "960x540", "jobs": [
- {"name": "dolapdere_gate_night_low", "scenario": "dolapdere_gate", "args": "--tod=night --preset=low --timeout=6000"}
+ {"name": "taksim_night_low", "scenario": "taksim_gate", "args": "--tod=night --preset=low --timeout=6000"},
+ {"name": "dolapdere_gate_night_low", "scenario": "dolapdere_gate", "args": "--tod=night --preset=low --timeout=6000"},
+ {"name": "dolapdere_chase_night_low", "scenario": "tod_tracks", "args": "--only=dolapdere:night --preset=low --timeout=5400"},
+ {"name": "yildirim_night_low", "scenario": "yildirim_gate", "args": "--tod=night --preset=low --timeout=6000"}
 ]}
