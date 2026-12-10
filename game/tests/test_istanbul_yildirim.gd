@@ -80,7 +80,7 @@ func test_scene_builds_with_real_content() -> void:
 	check(buildings.size() >= 8, "only %d apartman block types in the first row" % buildings.size())
 	var families: Dictionary = {}
 	for b: String in buildings:
-		families[b.substr(8, 1)] = true  # bld_apt_<family><n>
+		families[b.get_slice("_", 2).left(1)] = true  # bld_yd_<family><n> (bld_apt_<family><n> before the Yildirim blocks)
 	check(families.size() >= 5, "only %d apartman families in the first row: %s" % [families.size(), str(families.keys())])
 	check(signs.size() >= 8, "only %d shop sign types placed" % signs.size())
 	await cleanup([track])

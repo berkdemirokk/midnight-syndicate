@@ -1,0 +1,473 @@
+{
+  "bogaz": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        50.82,
+        48.2
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 2,
+      "laps_s": [
+        55.1,
+        52.22
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [
+        [
+          1138,
+          186
+        ],
+        [
+          1144,
+          187
+        ],
+        [
+          1279,
+          153
+        ],
+        [
+          1283,
+          154
+        ],
+        [
+          1288,
+          156
+        ],
+        [
+          1296,
+          158
+        ],
+        [
+          1299,
+          158
+        ],
+        [
+          1304,
+          157
+        ],
+        [
+          1307,
+          156
+        ],
+        [
+          1323,
+          153
+        ],
+        [
+          1324,
+          152
+        ],
+        [
+          1465,
+          166
+        ]
+      ],
+      "wall_contact_s": 7.73,
+      "wall_episodes": 26
+    },
+    "line_min_room_m": 2.43,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 1102
+  },
+  "city": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        64.97,
+        62.25
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        75.92,
+        72.78
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.8,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 1546
+  },
+  "dolapdere": {
+    "ai": {
+      "finished": true,
+      "hits": 2,
+      "laps_s": [
+        75.62,
+        72.93
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [
+        [
+          798,
+          62
+        ],
+        [
+          798,
+          60
+        ]
+      ],
+      "wall_contact_s": 0.03,
+      "wall_episodes": 2
+    },
+    "assist": {
+      "finished": true,
+      "hits": 6,
+      "laps_s": [
+        94.2,
+        92.47
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [
+        [
+          750,
+          32
+        ],
+        [
+          751,
+          28
+        ],
+        [
+          752,
+          30
+        ],
+        [
+          755,
+          41
+        ],
+        [
+          755,
+          40
+        ],
+        [
+          756,
+          37
+        ],
+        [
+          794,
+          44
+        ],
+        [
+          794,
+          43
+        ],
+        [
+          798,
+          39
+        ],
+        [
+          821,
+          41
+        ],
+        [
+          2496,
+          44
+        ],
+        [
+          2496,
+          37
+        ]
+      ],
+      "wall_contact_s": 4.18,
+      "wall_episodes": 23
+    },
+    "line_min_room_m": -1.98,
+    "line_past_kerb_samples": 21,
+    "load_time_ms": 1573
+  },
+  "galata": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        42.9,
+        39.93
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        47.1,
+        45.07
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 0.65,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 871
+  },
+  "maslak": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        53.83,
+        50.68
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        59.93,
+        56.57
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": 4.48,
+    "line_past_kerb_samples": 0,
+    "load_time_ms": 728
+  },
+  "nisantasi": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        46.15,
+        43.02
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [
+        [
+          515,
+          68
+        ],
+        [
+          516,
+          67
+        ],
+        [
+          518,
+          66
+        ],
+        [
+          516,
+          69
+        ],
+        [
+          517,
+          68
+        ],
+        [
+          518,
+          67
+        ]
+      ],
+      "wall_contact_s": 0.43,
+      "wall_episodes": 6
+    },
+    "assist": {
+      "finished": true,
+      "hits": 4,
+      "laps_s": [
+        59.85,
+        58.03
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [
+        [
+          425,
+          47
+        ],
+        [
+          425,
+          45
+        ],
+        [
+          454,
+          42
+        ],
+        [
+          529,
+          58
+        ],
+        [
+          530,
+          58
+        ],
+        [
+          977,
+          45
+        ],
+        [
+          1080,
+          43
+        ],
+        [
+          1081,
+          44
+        ],
+        [
+          425,
+          47
+        ],
+        [
+          425,
+          45
+        ],
+        [
+          454,
+          42
+        ],
+        [
+          529,
+          58
+        ]
+      ],
+      "wall_contact_s": 1.87,
+      "wall_episodes": 15
+    },
+    "line_min_room_m": -1.96,
+    "line_past_kerb_samples": 27,
+    "load_time_ms": 933
+  },
+  "taksim": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        55.52,
+        52.77
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "assist": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        67.38,
+        64.65
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [],
+      "wall_contact_s": 0.0,
+      "wall_episodes": 0
+    },
+    "line_min_room_m": -0.81,
+    "line_past_kerb_samples": 10,
+    "load_time_ms": 1723
+  },
+  "yildirim": {
+    "ai": {
+      "finished": true,
+      "hits": 0,
+      "laps_s": [
+        54.27,
+        51.85
+      ],
+      "resets": 0,
+      "stuck": 0,
+      "wall_at_s_kmh": [
+        [
+          777,
+          73
+        ],
+        [
+          775,
+          72
+        ],
+        [
+          777,
+          68
+        ]
+      ],
+      "wall_contact_s": 0.22,
+      "wall_episodes": 3
+    },
+    "assist": {
+      "finished": true,
+      "hits": 3,
+      "laps_s": [
+        70.72,
+        69.08
+      ],
+      "slow_s": 0.0,
+      "wall_at_s_kmh": [
+        [
+          1613,
+          38
+        ],
+        [
+          1613,
+          36
+        ],
+        [
+          645,
+          63
+        ],
+        [
+          778,
+          68
+        ],
+        [
+          1381,
+          37
+        ],
+        [
+          1613,
+          36
+        ],
+        [
+          645,
+          63
+        ],
+        [
+          778,
+          68
+        ],
+        [
+          1381,
+          37
+        ]
+      ],
+      "wall_contact_s": 0.38,
+      "wall_episodes": 9
+    },
+    "line_min_room_m": -1.57,
+    "line_past_kerb_samples": 18,
+    "load_time_ms": 1350
+  }
+}

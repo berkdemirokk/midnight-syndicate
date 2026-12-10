@@ -1,0 +1,156 @@
+extends "res://tests/test_case.gd"
+## Taksim sidewalk crowd (world/istanbul_taksim/taksim_crowd.gd): hundreds of people in a few MultiMesh draws, every
+## person and both ends of every walk off the road, the vista landmarks placed as skyline props off the road, and the
+## parked tram beside the racing line with its rails.
+
+const TRACK: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
+
+
+func test_crowd_placed_off_the_road() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var crowd: Node = track.get_node("Crowd")
+	check(crowd != null, "Taksim has no Crowd node")
+	if crowd == null:
+		return
+	metric("taksim_crowd_people", crowd.people)
+	metric("taksim_crowd_chunks", crowd.chunks)
+	check(crowd.people >= 300, "only %d people" % crowd.people)
+	# 20 m figure chunks since d91292cf: range-culled by centre, only the near few draw (High night worst 345k measured); cap is a count guard
+	check(crowd.chunks <= 140, "%d crowd chunks" % crowd.chunks)  # far layer + the short-range near layer
+	var half: float = track.width * 0.5
+	var worst: float = 1e9
+	for rec: Array in crowd.placed:
+		var xf: Transform3D = rec[0]
+		var walk: float = (rec[1] as Color).a
+		for k: float in [-0.5, 0.0, 0.5]:
+			var p: Vector3 = xf.origin + xf.basis.z.normalized() * walk * k
+			worst = minf(worst, absf(track.get_lateral_offset(p, track.get_progress(p))) - half)
+	metric("taksim_crowd_min_road_gap_m", worst)
+	check(worst >= 0.5, "a person comes within %.2f m of the road edge" % worst)
+	await cleanup([track])
+
+
+func test_dressing_and_vistas() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var dr: Node = track.get_node("Dressing")
+	check(dr != null, "Taksim has no Dressing node")
+	if dr == null:
+		return
+	metric("taksim_garlands", dr.garlands.size())
+	metric("taksim_flags", dr.flags.size())
+	check(dr.garlands.size() >= 15, "only %d garlands" % dr.garlands.size())
+	check(dr.flags.size() >= 15, "only %d flags" % dr.flags.size())
+	check(dr.vistas == 3, "vista landmarks: %d" % dr.vistas)  # watch tower, Galata-type tower, gateway arch
+	metric("taksim_balcony_flags", dr.balcony_flags)
+	metric("taksim_toned_blocks", dr.toned)
+	check(dr.balcony_flags == 8, "balcony flags: %d" % dr.balcony_flags)
+	metric("taksim_flower_boxes", dr.flower_boxes)
+	check(dr.flower_boxes >= 40, "only %d balcony flower boxes" % dr.flower_boxes)
+	metric("taksim_shop_bays", dr.shop_bays)
+	check(dr.shop_bays >= 150, "only %d first-row shop bays glazed" % dr.shop_bays)
+	check(dr.toned > 0, "no kit block got a stone tone")
+	var shops: Node = track.get_node_or_null("Shops")
+	check(shops != null and shops.shops == 2, "hero shop fronts: %s" % (str(shops.shops) if shops != null else "none"))
+	var half: float = track.width * 0.5
+	for xf: Transform3D in dr.garlands:  # hung high over the road, hooks inside the facades
+		check(xf.origin.y - track.get_point_at(track.get_progress(xf.origin)).y > 6.5, "garland hung too low")
+	for xf: Transform3D in dr.flags:  # the pole and cloth stay over the sidewalk
+		var tip: Vector3 = xf.origin + xf.basis.x * 1.6
+		check(absf(track.get_lateral_offset(tip, track.get_progress(tip))) > half + 0.5, "a flag reaches over the road")
+	await cleanup([track])
+
+
+func test_tram_beside_the_line() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var tram: Node = track.get_node_or_null("Tram")
+	check(tram != null, "Taksim has no Tram node")
+	if tram == null:
+		return
+	check(tram.lods == 2, "tram LODs: %d" % tram.lods)
+	check(tram.rail_length_m >= 1500.0, "rails only %.0f m" % tram.rail_length_m)
+	check(tram.catenary_spans >= 20, "overhead line spans: %d" % tram.catenary_spans)
+	check(tram.route_boards == 2, "route boards: %d" % tram.route_boards)
+	var xf: Transform3D = tram.tram_xf
+	var half: float = track.width * 0.5
+	var crowd: Node = track.get_node("Crowd")
+	# on the centre rails: 4 m of road beside the body on each side, clear of both traffic lanes, and the AI knows it
+	for k: float in [-6.5, 0.0, 6.5]:
+		var p: Vector3 = xf.origin + xf.basis.x * k
+		var lat: float = track.get_lateral_offset(p, track.get_progress(p))
+		check(absf(lat) < 0.3, "tram off the centre rails by %.2f m" % lat)
+		check(half - absf(lat) - 1.2 >= 4.0, "only %.2f m of road beside the tram" % (half - absf(lat) - 1.2))
+	check(absf(track.get_curvature(tram.TRAM_S)) < 1.0 / 1000.0, "tram stands on a bend")
+	var obstacles: Array = track.get_tree().get_nodes_in_group(AIDriver.STATIC_OBSTACLE_GROUP)
+	check(obstacles.size() == tram.OBSTACLE_POINTS.size(), "AI obstacle points: %d" % obstacles.size())
+	# no one stands under the arch piers
+	var spans: Array = (track.get_node("Dressing") as Node).span_offsets()
+	check(spans.size() == 1, "spanning landmarks: %d" % spans.size())
+	for rec: Array in crowd.placed:
+		var o: Vector3 = (rec[0] as Transform3D).origin
+		for a: float in spans:
+			check(absf(track.get_progress(o) - float(a)) >= 3.0, "a person stands under the arch")
+	await cleanup([track])
+
+
+func test_street_setts_and_bollards() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var st: Node = track.get_node_or_null("Street")
+	check(st != null, "Taksim has no Street node")
+	if st == null:
+		return
+	metric("taksim_bollards", st.bollards)
+	check(st.cobbled >= 18, "only %d road surfaces paved with setts" % st.cobbled)
+	check(st.hidden_markings >= 18, "lane markings still drawn (%d hidden)" % st.hidden_markings)
+	check(st.hidden_walls >= 9, "concrete kerb wall still drawn (%d hidden)" % st.hidden_walls)
+	check(st.bollards >= 1800, "only %d bollards" % st.bollards)
+	metric("taksim_rope_gaps", st.rope_gaps)
+	check(st.rope_gaps >= 40, "the rope runs unbroken (%d open bays)" % st.rope_gaps)
+	var road: Node = track.find_child("Road", true, false)
+	var asphalt: int = 0
+	var colliders: int = 0
+	for n: Node in road.find_children("*", "", true, false):
+		if n is StaticBody3D and String(n.get_parent().name).begins_with("structure"):
+			colliders += 1
+		if n is MeshInstance3D and (n as MeshInstance3D).layers != 0 and (n as MeshInstance3D).mesh != null:
+			for s: int in (n as MeshInstance3D).mesh.get_surface_count():
+				var m: Material = (n as MeshInstance3D).get_surface_override_material(s)
+				if m != null and m.resource_name == "M_Asphalt":
+					asphalt += 1
+	check(asphalt == 0, "%d road surfaces still asphalt" % asphalt)
+	check(colliders >= 9, "the kerb wall lost its colliders (%d)" % colliders)
+	await cleanup([track])
+
+
+## Cafe terraces (lead 2026-12-08): tables on the pavement, clear of the racing corridor, and no crowd card or figure
+## standing among them.
+func test_cafe_terraces_clear() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var shops: Node = track.get_node_or_null("Shops")
+	var crowd: Node = track.get_node_or_null("Crowd")
+	check(shops != null and crowd != null, "Taksim has no Shops or Crowd node")
+	if shops == null or crowd == null:
+		return
+	metric("taksim_terrace_tables", shops.tables)
+	check(shops.tables >= 6, "only %d terrace tables" % shops.tables)
+	var half: float = track.width * 0.5
+	var inside: int = 0
+	for tr: Dictionary in shops.TERRACES:
+		for rec: Array in crowd.placed:
+			var p: Vector3 = (rec[0] as Transform3D).origin
+			var s: float = track.get_progress(p)
+			var lat: float = track.get_lateral_offset(p, s)
+			if absf(s - float(tr["s"])) < float(tr["len"]) * 0.5 and (lat < 0.0) == (int(tr["side"]) == 0) and absf(lat) > half + float(shops.TERRACE_IN_M) and absf(lat) < half + float(shops.TERRACE_OUT_M):
+				inside += 1
+	metric("taksim_people_in_terraces", inside)
+	check(inside == 0, "%d people stand among the cafe tables" % inside)
+	await cleanup([track])

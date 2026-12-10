@@ -154,6 +154,7 @@ func _ready() -> void:
 	_build_rig(_rig, _ghost_specs([] if diag_no_cars else cars), lamps, player)
 	add_child(_rig)
 	_lamps = _rig_lamps(_rig)
+	_rig.add_child(FxWarm.new())  ## the player's car FX emit on the rig, so the first nitro and hit compile nothing
 	_cam = Camera3D.new()
 	if not mirror_ghosts:
 		_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT

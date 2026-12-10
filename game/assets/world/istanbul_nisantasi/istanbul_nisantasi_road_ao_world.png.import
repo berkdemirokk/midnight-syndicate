@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dukn1mdm6th5h"
-path="res://.godot/imported/istanbul_nisantasi_road_ao_world.png-92d457af3bff4724ec2ee324d6fdb74e.ctex"
+path.s3tc="res://.godot/imported/istanbul_nisantasi_road_ao_world.png-92d457af3bff4724ec2ee324d6fdb74e.s3tc.ctex"
+path.etc2="res://.godot/imported/istanbul_nisantasi_road_ao_world.png-92d457af3bff4724ec2ee324d6fdb74e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_nisantasi/istanbul_nisantasi_road_ao_world.png"
-dest_files=["res://.godot/imported/istanbul_nisantasi_road_ao_world.png-92d457af3bff4724ec2ee324d6fdb74e.ctex"]
+dest_files=["res://.godot/imported/istanbul_nisantasi_road_ao_world.png-92d457af3bff4724ec2ee324d6fdb74e.s3tc.ctex", "res://.godot/imported/istanbul_nisantasi_road_ao_world.png-92d457af3bff4724ec2ee324d6fdb74e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

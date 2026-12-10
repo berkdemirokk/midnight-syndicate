@@ -1,0 +1,4 @@
+# the shipped copies live in game/assets (yildirim/kit, kits/buildings/textures); out/ keeps only the catalog and report
+out/*.glb
+out/textures/
+out/*.blend

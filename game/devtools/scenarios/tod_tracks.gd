@@ -185,6 +185,9 @@ func _one(track_key: String, tod_id: String) -> void:
 			if w >= next_s:
 				next_s += 1.0
 				_print_trace(w)
+	elif "--sim-clock" in OS.get_cmdline_user_args():  # --sim-clock: at_s on the race clock, not the wall clock (lavapipe runs slower than real time; before/after pairs land at the same spot)
+		while _scene.race.race_time < at_s:
+			await cap.wait_frames(1)
 	elif since_go < at_s:
 		await cap.wait_seconds(at_s - since_go)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
@@ -206,6 +209,8 @@ func _one(track_key: String, tod_id: String) -> void:
 		suffix += "_no_lamp_pools"
 	if _arg("--at=") != "":
 		suffix += "_t" + _arg("--at=")
+	if "--no-roadside" in OS.get_cmdline_user_args():
+		suffix += "_no_roadside"  # RoadsideRhythm A/B
 	var sun: Light3D = _scene.track.find_child("Sun", true, false) as Light3D
 	print("tod_tracks: %s/%s sun=%s shadow=%s" % [track_key, tod_id, str(sun != null), str(sun != null and sun.shadow_enabled)])
 	if "--casters" in OS.get_cmdline_user_args():
@@ -221,7 +226,8 @@ func _one(track_key: String, tod_id: String) -> void:
 	await cap.wait_frames(2)
 	var vp_rid: RID = tree.root.get_viewport_rid()
 	var ps: float = _scene.track.get_progress(_scene.player.global_position)
-	print("tod_tracks: player s=%.1f lat=%.1f" % [ps, _scene.track.get_lateral_offset(_scene.player.global_position, ps)])
+	print("tod_tracks: player s=%.1f lat=%.1f kmh=%.0f sim=%.2f" % [ps, _scene.track.get_lateral_offset(_scene.player.global_position, ps), _scene.player.speed_kmh, _scene.race.race_time])
+	_print_framing()
 	print("tod_tracks: COUNTS %s/%s%s draws=%d prims=%d" % [track_key, tod_id, suffix,
 		RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
 		RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
@@ -574,3 +580,22 @@ func _arg(prefix: String) -> String:
 func _list_arg(prefix: String, fallback: PackedStringArray) -> PackedStringArray:
 	var v: String = _arg(prefix)
 	return PackedStringArray(v.split(",")) if v != "" else fallback
+
+
+## Chase framing: camera in the car's flat frame (back, up), lens, car pitch, speed, and where the rear bumper
+## bottom (car space 0, -0.3, +2.3) lands on screen as a share of the height (1.0 = bottom edge). Read between frames:
+## the camera has not followed the car yet, so it reads about a frame late (trust the picture).
+func _print_framing() -> void:
+	var cam: Camera3D = tree.root.get_viewport().get_camera_3d()
+	var car: Node3D = _scene.player
+	var xf: Transform3D = car.global_transform
+	var fwd: Vector3 = Vector3(-xf.basis.z.x, 0.0, -xf.basis.z.z).normalized()
+	var rel: Vector3 = cam.global_position - xf.origin
+	var bumper: Vector3 = xf * Vector3(0.0, -0.3, 2.3)
+	var vp: Vector2 = Vector2(cam.get_viewport().get_visible_rect().size)
+	var py: float = cam.unproject_position(bumper).y / vp.y
+	var cc: ChaseCamera = _scene.camera
+	var anchor: Vector3 = xf.origin + Vector3.UP * cc.wall_ray_height_m
+	var probe: Dictionary = cc._cast(anchor, anchor + (cam.global_position - anchor) * 1.6)
+	print("tod_tracks: framing chase_fraction=%.2f wall_limit=%.2f ceiling=%.2f mode=%d hit=%s" % [cc._chase_fraction, cc._wall_limit, cc._ceiling_height_m, cc.mode, str(probe.get("collider", null)) + " " + (str((probe["collider"] as Node).get_path()) if probe.has("collider") else "")])
+	print("tod_tracks: framing back=%.2f up=%.2f fov=%.1f car_pitch=%.1f cam_pitch=%.1f speed=%d bumper_y=%.3f" % [-rel.dot(fwd), rel.y, cam.fov, rad_to_deg(asin(clampf(-xf.basis.z.y, -1.0, 1.0))), rad_to_deg(asin(clampf(-cam.global_transform.basis.z.y, -1.0, 1.0))), int(_scene.player.speed_kmh), py])

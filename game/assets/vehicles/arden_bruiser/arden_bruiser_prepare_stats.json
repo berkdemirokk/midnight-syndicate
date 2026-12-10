@@ -2,26 +2,26 @@
  "car_id": "arden_bruiser",
  "source": "assets_src/third_party/vinish_cars/gallatin/arden_bruiser.glb",
  "lod0": {
-  "tris": 97513,
+  "tris": 98189,
   "tris_by_node": {
    "body": 31108,
-   "brake_FL": 1751,
-   "brake_FR": 1751,
-   "brake_RL": 1751,
-   "brake_RR": 1751,
+   "brake_FL": 1792,
+   "brake_FR": 1792,
+   "brake_RL": 1792,
+   "brake_RR": 1792,
    "col_body": 90,
-   "exhaust": 7327,
+   "exhaust": 7317,
    "glass": 3884,
-   "interior": 7949,
+   "interior": 7950,
    "lights_front": 320,
    "lights_rear": 232,
    "plate_rear": 2,
-   "trim": 15465,
-   "underbody": 1599,
-   "wheel_FL": 5637,
-   "wheel_FR": 5637,
-   "wheel_RL": 5630,
-   "wheel_RR": 5629
+   "trim": 15456,
+   "underbody": 1598,
+   "wheel_FL": 5770,
+   "wheel_FR": 5770,
+   "wheel_RL": 5762,
+   "wheel_RR": 5762
   },
   "slots_by_node": {
    "body": [
@@ -98,12 +98,12 @@
   "material_count": 11,
   "box": [
    [
-    -1.0186606645584106,
-    -2.3878846168518066,
+    -1.0180093050003052,
+    -2.3877692222595215,
     0.0
    ],
    [
-    1.0186606645584106,
+    1.0180093050003052,
     2.5799906253814697,
     1.351546049118042
    ]
@@ -112,19 +112,19 @@
   "tail_pipes": 0
  },
  "lod1": {
-  "tris": 24195,
+  "tris": 24186,
   "tris_by_node": {
-   "body": 7777,
+   "body": 7776,
    "col_body": 90,
    "glass": 776,
    "interior": 4770,
    "lights_front": 160,
    "lights_rear": 114,
-   "trim": 7329,
+   "trim": 7323,
    "wheel_FL": 795,
-   "wheel_FR": 796,
+   "wheel_FR": 795,
    "wheel_RL": 794,
-   "wheel_RR": 794
+   "wheel_RR": 793
   },
   "slots_by_node": {
    "body": [
@@ -177,12 +177,12 @@
   "material_count": 8,
   "box": [
    [
-    -1.0199943780899048,
-    -2.3878846168518066,
-    -0.004021793603897095
+    -1.0179827213287354,
+    -2.3877692222595215,
+    -0.0025182366371154785
    ],
    [
-    1.0199943780899048,
+    1.0179827213287354,
     2.5799906253814697,
     1.349530816078186
    ]
@@ -191,17 +191,17 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 5166,
+  "tris": 6403,
   "tris_by_node": {
-   "body": 2487,
+   "body": 2552,
    "col_body": 90,
    "glass": 388,
    "lights_rear": 26,
-   "trim": 1087,
+   "trim": 2261,
    "wheel_FL": 272,
-   "wheel_FR": 272,
+   "wheel_FR": 271,
    "wheel_RL": 272,
-   "wheel_RR": 272
+   "wheel_RR": 271
   },
   "slots_by_node": {
    "body": [
@@ -241,18 +241,19 @@
   "material_count": 5,
   "box": [
    [
-    -0.9755285382270813,
-    -2.376359224319458,
-    -0.004021793603897095
+    -0.9700477123260498,
+    -2.371436834335327,
+    -0.0025312304496765137
    ],
    [
-    0.9733296632766724,
-    2.5575404167175293,
-    1.342052698135376
+    0.9704068303108215,
+    2.5570120811462402,
+    1.3423799276351929
    ]
   ],
   "stray_verts_moved": {
-   "trim": 4
+   "body": 5,
+   "trim": 21
   },
   "tail_pipes": 0
  }

@@ -1,0 +1,2361 @@
+{
+  "format": "golden-manifest-1",
+  "about": "Dolapdere district before/after: goldens are the BEFORE frames of this branch (evidence/district_dolapdere/before/frames, local PNGs, not committed). Not a project golden set.",
+  "machine": "NVIDIA GeForce RTX 5060 Ti, Windows 11, Vulkan, Mobile renderer (the owner's PC). Desktop GPU frames: never iPhone evidence.",
+  "ranges_status": "provisional",
+  "ranges_note": "Ranges from --suggest on the before frames with the project tolerance. A tripwire for a district pass, not a re-baseline.",
+  "rect_note": "rect is [x0, y0, x1, y1] as fractions of the frame. A range is [low, high]; null leaves that side open. luma_* and clipped are 0..1 on the stored sRGB bytes; sharpness is the mean luma step to the next pixel.",
+  "tolerance": {
+    "luma_mean": 0.05,
+    "luma_p10": 0.05,
+    "luma_p90": 0.06,
+    "clipped": 0.03,
+    "sharpness_rel": 0.3
+  },
+  "frames": [
+    {
+      "id": "dolapdere_day",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day.png",
+      "sha256": "58263f1d44a462fe62f756d69c31c76357bceb0798d9490444058c1378756166",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day.png"
+      ],
+      "regions": [
+        {
+          "name": "car",
+          "rect": [
+            0.285,
+            0.56,
+            0.69,
+            0.99
+          ],
+          "golden": {
+            "luma_mean": 0.3721,
+            "luma_p10": 0.0118,
+            "luma_p90": 0.8,
+            "clipped": 0.2207,
+            "sharpness": 0.0782
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3221,
+              0.4221
+            ],
+            "luma_p10": [
+              0.0,
+              0.0618
+            ],
+            "luma_p90": [
+              0.74,
+              0.86
+            ],
+            "clipped": [
+              null,
+              0.2507
+            ],
+            "sharpness": [
+              0.0547,
+              null
+            ]
+          }
+        },
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.3673,
+            "luma_p10": 0.1882,
+            "luma_p90": 0.5569,
+            "clipped": 0.0,
+            "sharpness": 0.215
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3173,
+              0.4173
+            ],
+            "luma_p10": [
+              0.1382,
+              0.2382
+            ],
+            "luma_p90": [
+              0.4969,
+              0.6169
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.1505,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.4273,
+            "luma_p10": 0.3843,
+            "luma_p90": 0.4706,
+            "clipped": 0.0,
+            "sharpness": 0.0012
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3773,
+              0.4773
+            ],
+            "luma_p10": [
+              0.3343,
+              0.4343
+            ],
+            "luma_p90": [
+              0.4106,
+              0.5306
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0008,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.1495,
+            "luma_p10": 0.0235,
+            "luma_p90": 0.2863,
+            "clipped": 0.0074,
+            "sharpness": 0.0496
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0995,
+              0.1995
+            ],
+            "luma_p10": [
+              0.0,
+              0.0735
+            ],
+            "luma_p90": [
+              0.2263,
+              0.3463
+            ],
+            "clipped": [
+              null,
+              0.0374
+            ],
+            "sharpness": [
+              0.0347,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_spot_0",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_spot_0.png",
+      "sha256": "abe40c08e5e2da2f865795bbbe6da0ab6ec99659a9bf1f651ec624cd496dac55",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_spot_0",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_spot_0.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.1267,
+            "luma_p10": 0.0039,
+            "luma_p90": 0.3686,
+            "clipped": 0.0,
+            "sharpness": 0.0927
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0767,
+              0.1767
+            ],
+            "luma_p10": [
+              0.0,
+              0.0539
+            ],
+            "luma_p90": [
+              0.3086,
+              0.4286
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0649,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.5114,
+            "luma_p10": 0.1373,
+            "luma_p90": 0.5961,
+            "clipped": 0.0195,
+            "sharpness": 0.0327
+          },
+          "ranges": {
+            "luma_mean": [
+              0.4614,
+              0.5614
+            ],
+            "luma_p10": [
+              0.0873,
+              0.1873
+            ],
+            "luma_p90": [
+              0.5361,
+              0.6561
+            ],
+            "clipped": [
+              null,
+              0.0495
+            ],
+            "sharpness": [
+              0.0229,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.5815,
+            "luma_p10": 0.102,
+            "luma_p90": 0.7137,
+            "clipped": 0.0139,
+            "sharpness": 0.0177
+          },
+          "ranges": {
+            "luma_mean": [
+              0.5315,
+              0.6315
+            ],
+            "luma_p10": [
+              0.052,
+              0.152
+            ],
+            "luma_p90": [
+              0.6537,
+              0.7737
+            ],
+            "clipped": [
+              null,
+              0.0439
+            ],
+            "sharpness": [
+              0.0124,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_spot_1",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_spot_1.png",
+      "sha256": "b07b658030619db270522cb656a907365fad3f7bcc95c084493881d2594a6ab0",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_spot_1",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_spot_1.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.3816,
+            "luma_p10": 0.2235,
+            "luma_p90": 0.5451,
+            "clipped": 0.0091,
+            "sharpness": 0.1423
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3316,
+              0.4316
+            ],
+            "luma_p10": [
+              0.1735,
+              0.2735
+            ],
+            "luma_p90": [
+              0.4851,
+              0.6051
+            ],
+            "clipped": [
+              null,
+              0.0391
+            ],
+            "sharpness": [
+              0.0996,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.6325,
+            "luma_p10": 0.6118,
+            "luma_p90": 0.651,
+            "clipped": 0.0,
+            "sharpness": 0.0005
+          },
+          "ranges": {
+            "luma_mean": [
+              0.5825,
+              0.6825
+            ],
+            "luma_p10": [
+              0.5618,
+              0.6618
+            ],
+            "luma_p90": [
+              0.591,
+              0.711
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0004,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.3678,
+            "luma_p10": 0.0196,
+            "luma_p90": 0.7569,
+            "clipped": 0.0332,
+            "sharpness": 0.0784
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3178,
+              0.4178
+            ],
+            "luma_p10": [
+              0.0,
+              0.0696
+            ],
+            "luma_p90": [
+              0.6969,
+              0.8169
+            ],
+            "clipped": [
+              null,
+              0.0632
+            ],
+            "sharpness": [
+              0.0549,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_spot_2",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_spot_2.png",
+      "sha256": "443ba91c8594f6e28c49db407ca5ff5b34410f9e9caed55505d1412ab8b5e9e6",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_spot_2",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_spot_2.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.0481,
+            "luma_p10": 0.0,
+            "luma_p90": 0.1765,
+            "clipped": 0.0,
+            "sharpness": 0.037
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0981
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.1165,
+              0.2365
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0259,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.3451,
+            "luma_p10": 0.0667,
+            "luma_p90": 0.7098,
+            "clipped": 0.0063,
+            "sharpness": 0.1007
+          },
+          "ranges": {
+            "luma_mean": [
+              0.2951,
+              0.3951
+            ],
+            "luma_p10": [
+              0.0167,
+              0.1167
+            ],
+            "luma_p90": [
+              0.6498,
+              0.7698
+            ],
+            "clipped": [
+              null,
+              0.0363
+            ],
+            "sharpness": [
+              0.0705,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.2912,
+            "luma_p10": 0.0706,
+            "luma_p90": 0.4392,
+            "clipped": 0.0042,
+            "sharpness": 0.0483
+          },
+          "ranges": {
+            "luma_mean": [
+              0.2412,
+              0.3412
+            ],
+            "luma_p10": [
+              0.0206,
+              0.1206
+            ],
+            "luma_p90": [
+              0.3792,
+              0.4992
+            ],
+            "clipped": [
+              null,
+              0.0342
+            ],
+            "sharpness": [
+              0.0338,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night.png",
+      "sha256": "914ff09953cd2f9a564267f12382c6a0d17e492af303bd32345d8c77763c34ab",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night.png"
+      ],
+      "regions": [
+        {
+          "name": "car",
+          "rect": [
+            0.285,
+            0.56,
+            0.69,
+            0.99
+          ],
+          "golden": {
+            "luma_mean": 0.3371,
+            "luma_p10": 0.0235,
+            "luma_p90": 0.7725,
+            "clipped": 0.107,
+            "sharpness": 0.0758
+          },
+          "ranges": {
+            "luma_mean": [
+              0.2871,
+              0.3871
+            ],
+            "luma_p10": [
+              0.0,
+              0.0735
+            ],
+            "luma_p90": [
+              0.7125,
+              0.8325
+            ],
+            "clipped": [
+              null,
+              0.137
+            ],
+            "sharpness": [
+              0.0531,
+              null
+            ]
+          }
+        },
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.1776,
+            "luma_p10": 0.0235,
+            "luma_p90": 0.3804,
+            "clipped": 0.0,
+            "sharpness": 0.0234
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1276,
+              0.2276
+            ],
+            "luma_p10": [
+              0.0,
+              0.0735
+            ],
+            "luma_p90": [
+              0.3204,
+              0.4404
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0164,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.1558,
+            "luma_p10": 0.0745,
+            "luma_p90": 0.3137,
+            "clipped": 0.0,
+            "sharpness": 0.003
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1058,
+              0.2058
+            ],
+            "luma_p10": [
+              0.0245,
+              0.1245
+            ],
+            "luma_p90": [
+              0.2537,
+              0.3737
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0021,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.1164,
+            "luma_p10": 0.0,
+            "luma_p90": 0.4039,
+            "clipped": 0.018,
+            "sharpness": 0.0325
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0664,
+              0.1664
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.3439,
+              0.4639
+            ],
+            "clipped": [
+              null,
+              0.048
+            ],
+            "sharpness": [
+              0.0227,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_spot_0",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_spot_0.png",
+      "sha256": "21e0f52325d08924998e1f8f5555b23792920811336d3e8af52a76f2a482d263",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_spot_0",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_spot_0.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.1172,
+            "luma_p10": 0.0078,
+            "luma_p90": 0.2314,
+            "clipped": 0.002,
+            "sharpness": 0.0214
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0672,
+              0.1672
+            ],
+            "luma_p10": [
+              0.0,
+              0.0578
+            ],
+            "luma_p90": [
+              0.1714,
+              0.2914
+            ],
+            "clipped": [
+              null,
+              0.032
+            ],
+            "sharpness": [
+              0.015,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.4417,
+            "luma_p10": 0.1843,
+            "luma_p90": 0.6667,
+            "clipped": 0.0021,
+            "sharpness": 0.0277
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3917,
+              0.4917
+            ],
+            "luma_p10": [
+              0.1343,
+              0.2343
+            ],
+            "luma_p90": [
+              0.6067,
+              0.7267
+            ],
+            "clipped": [
+              null,
+              0.0321
+            ],
+            "sharpness": [
+              0.0194,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.1946,
+            "luma_p10": 0.0588,
+            "luma_p90": 0.4431,
+            "clipped": 0.0004,
+            "sharpness": 0.0115
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1446,
+              0.2446
+            ],
+            "luma_p10": [
+              0.0088,
+              0.1088
+            ],
+            "luma_p90": [
+              0.3831,
+              0.5031
+            ],
+            "clipped": [
+              null,
+              0.0304
+            ],
+            "sharpness": [
+              0.0081,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_spot_1",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_spot_1.png",
+      "sha256": "de58420f835928f93effbd8358a17f51782b624ed5d5eda90f8d572341b2fc6b",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_spot_1",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_spot_1.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.0058,
+            "luma_p10": 0.0,
+            "luma_p90": 0.0078,
+            "clipped": 0.0,
+            "sharpness": 0.0014
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0558
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.0,
+              0.0678
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.001,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.21,
+            "luma_p10": 0.1451,
+            "luma_p90": 0.251,
+            "clipped": 0.0,
+            "sharpness": 0.002
+          },
+          "ranges": {
+            "luma_mean": [
+              0.16,
+              0.26
+            ],
+            "luma_p10": [
+              0.0951,
+              0.1951
+            ],
+            "luma_p90": [
+              0.191,
+              0.311
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0014,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.1456,
+            "luma_p10": 0.0,
+            "luma_p90": 0.4392,
+            "clipped": 0.0227,
+            "sharpness": 0.048
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0956,
+              0.1956
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.3792,
+              0.4992
+            ],
+            "clipped": [
+              null,
+              0.0527
+            ],
+            "sharpness": [
+              0.0336,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_spot_2",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_spot_2.png",
+      "sha256": "a9f1357015e8cd559faff17aec539d493f3ae2c8a344aa94eebb1ed3bd966d98",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_high_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_spot_2",
+      "preset": "high",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night high before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_spot_2.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.119,
+            "luma_p10": 0.0157,
+            "luma_p90": 0.4196,
+            "clipped": 0.0,
+            "sharpness": 0.0269
+          },
+          "ranges": {
+            "luma_mean": [
+              0.069,
+              0.169
+            ],
+            "luma_p10": [
+              0.0,
+              0.0657
+            ],
+            "luma_p90": [
+              0.3596,
+              0.4796
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0188,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.031,
+            "luma_p10": 0.0,
+            "luma_p90": 0.0667,
+            "clipped": 0.0023,
+            "sharpness": 0.0224
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.081
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.0067,
+              0.1267
+            ],
+            "clipped": [
+              null,
+              0.0323
+            ],
+            "sharpness": [
+              0.0157,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.0227,
+            "luma_p10": 0.0,
+            "luma_p90": 0.0706,
+            "clipped": 0.0,
+            "sharpness": 0.014
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0727
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.0106,
+              0.1306
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0098,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_low",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_low.png",
+      "sha256": "85e78cd0492c39fc4257c500c54efc1b1707310f8ddf99accdc9595fe8b4f632",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_low",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_low.png"
+      ],
+      "regions": [
+        {
+          "name": "car",
+          "rect": [
+            0.285,
+            0.56,
+            0.69,
+            0.99
+          ],
+          "golden": {
+            "luma_mean": 0.3495,
+            "luma_p10": 0.0039,
+            "luma_p90": 0.7137,
+            "clipped": 0.0559,
+            "sharpness": 0.0546
+          },
+          "ranges": {
+            "luma_mean": [
+              0.2995,
+              0.3995
+            ],
+            "luma_p10": [
+              0.0,
+              0.0539
+            ],
+            "luma_p90": [
+              0.6537,
+              0.7737
+            ],
+            "clipped": [
+              null,
+              0.0859
+            ],
+            "sharpness": [
+              0.0382,
+              null
+            ]
+          }
+        },
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.4454,
+            "luma_p10": 0.2392,
+            "luma_p90": 0.8745,
+            "clipped": 0.0,
+            "sharpness": 0.1147
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3954,
+              0.4954
+            ],
+            "luma_p10": [
+              0.1892,
+              0.2892
+            ],
+            "luma_p90": [
+              0.8145,
+              0.9345
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0803,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.3935,
+            "luma_p10": 0.3529,
+            "luma_p90": 0.4353,
+            "clipped": 0.0,
+            "sharpness": 0.0012
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3435,
+              0.4435
+            ],
+            "luma_p10": [
+              0.3029,
+              0.4029
+            ],
+            "luma_p90": [
+              0.3753,
+              0.4953
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0008,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.2112,
+            "luma_p10": 0.0588,
+            "luma_p90": 0.4431,
+            "clipped": 0.0023,
+            "sharpness": 0.0424
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1612,
+              0.2612
+            ],
+            "luma_p10": [
+              0.0088,
+              0.1088
+            ],
+            "luma_p90": [
+              0.3831,
+              0.5031
+            ],
+            "clipped": [
+              null,
+              0.0323
+            ],
+            "sharpness": [
+              0.0297,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_low_spot_0",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_low_spot_0.png",
+      "sha256": "447b04aa4f51745248e123c92d44a1797c5510b4651b125db7ad80d6de16c0de",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_low_spot_0",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_low_spot_0.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.3503,
+            "luma_p10": 0.2549,
+            "luma_p90": 0.4431,
+            "clipped": 0.0,
+            "sharpness": 0.0864
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3003,
+              0.4003
+            ],
+            "luma_p10": [
+              0.2049,
+              0.3049
+            ],
+            "luma_p90": [
+              0.3831,
+              0.5031
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0605,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.4876,
+            "luma_p10": 0.2275,
+            "luma_p90": 0.5451,
+            "clipped": 0.0,
+            "sharpness": 0.0238
+          },
+          "ranges": {
+            "luma_mean": [
+              0.4376,
+              0.5376
+            ],
+            "luma_p10": [
+              0.1775,
+              0.2775
+            ],
+            "luma_p90": [
+              0.4851,
+              0.6051
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0167,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.567,
+            "luma_p10": 0.4235,
+            "luma_p90": 0.6627,
+            "clipped": 0.0128,
+            "sharpness": 0.0157
+          },
+          "ranges": {
+            "luma_mean": [
+              0.517,
+              0.617
+            ],
+            "luma_p10": [
+              0.3735,
+              0.4735
+            ],
+            "luma_p90": [
+              0.6027,
+              0.7227
+            ],
+            "clipped": [
+              null,
+              0.0428
+            ],
+            "sharpness": [
+              0.011,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_low_spot_1",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_low_spot_1.png",
+      "sha256": "e1f04cd646b89126568afd6c5cb4d70481f107c336a2af6e5393b346d1913322",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_low_spot_1",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_low_spot_1.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.3888,
+            "luma_p10": 0.2588,
+            "luma_p90": 0.5176,
+            "clipped": 0.0,
+            "sharpness": 0.0835
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3388,
+              0.4388
+            ],
+            "luma_p10": [
+              0.2088,
+              0.3088
+            ],
+            "luma_p90": [
+              0.4576,
+              0.5776
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0585,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.5751,
+            "luma_p10": 0.5569,
+            "luma_p90": 0.5922,
+            "clipped": 0.0,
+            "sharpness": 0.0006
+          },
+          "ranges": {
+            "luma_mean": [
+              0.5251,
+              0.6251
+            ],
+            "luma_p10": [
+              0.5069,
+              0.6069
+            ],
+            "luma_p90": [
+              0.5322,
+              0.6522
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0004,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.5223,
+            "luma_p10": 0.2706,
+            "luma_p90": 0.8118,
+            "clipped": 0.0358,
+            "sharpness": 0.052
+          },
+          "ranges": {
+            "luma_mean": [
+              0.4723,
+              0.5723
+            ],
+            "luma_p10": [
+              0.2206,
+              0.3206
+            ],
+            "luma_p90": [
+              0.7518,
+              0.8718
+            ],
+            "clipped": [
+              null,
+              0.0658
+            ],
+            "sharpness": [
+              0.0364,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_day_low_spot_2",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_day_low_spot_2.png",
+      "sha256": "5ed8c4988c6de8bc5d0570fabefe33a85b31d33cec8be8d42a1e861a54492062",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_day.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_day_low_spot_2",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere day low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_day_low_spot_2.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.4064,
+            "luma_p10": 0.251,
+            "luma_p90": 0.8078,
+            "clipped": 0.0,
+            "sharpness": 0.0815
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3564,
+              0.4564
+            ],
+            "luma_p10": [
+              0.201,
+              0.301
+            ],
+            "luma_p90": [
+              0.7478,
+              0.8678
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.057,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.4281,
+            "luma_p10": 0.1412,
+            "luma_p90": 0.7882,
+            "clipped": 0.0485,
+            "sharpness": 0.0827
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3781,
+              0.4781
+            ],
+            "luma_p10": [
+              0.0912,
+              0.1912
+            ],
+            "luma_p90": [
+              0.7282,
+              0.8482
+            ],
+            "clipped": [
+              null,
+              0.0785
+            ],
+            "sharpness": [
+              0.0579,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.3806,
+            "luma_p10": 0.1451,
+            "luma_p90": 0.5804,
+            "clipped": 0.0019,
+            "sharpness": 0.0419
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3306,
+              0.4306
+            ],
+            "luma_p10": [
+              0.0951,
+              0.1951
+            ],
+            "luma_p90": [
+              0.5204,
+              0.6404
+            ],
+            "clipped": [
+              null,
+              0.0319
+            ],
+            "sharpness": [
+              0.0293,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_low",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_low.png",
+      "sha256": "97a8ab9907c402c287e7b5eeb67c3d11e14ecb80bff84818faed57c9e27eb93d",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_low",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_low.png"
+      ],
+      "regions": [
+        {
+          "name": "car",
+          "rect": [
+            0.285,
+            0.56,
+            0.69,
+            0.99
+          ],
+          "golden": {
+            "luma_mean": 0.3193,
+            "luma_p10": 0.0471,
+            "luma_p90": 0.698,
+            "clipped": 0.042,
+            "sharpness": 0.0516
+          },
+          "ranges": {
+            "luma_mean": [
+              0.2693,
+              0.3693
+            ],
+            "luma_p10": [
+              0.0,
+              0.0971
+            ],
+            "luma_p90": [
+              0.638,
+              0.758
+            ],
+            "clipped": [
+              null,
+              0.072
+            ],
+            "sharpness": [
+              0.0361,
+              null
+            ]
+          }
+        },
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.1052,
+            "luma_p10": 0.0392,
+            "luma_p90": 0.2863,
+            "clipped": 0.0141,
+            "sharpness": 0.0139
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0552,
+              0.1552
+            ],
+            "luma_p10": [
+              0.0,
+              0.0892
+            ],
+            "luma_p90": [
+              0.2263,
+              0.3463
+            ],
+            "clipped": [
+              null,
+              0.0441
+            ],
+            "sharpness": [
+              0.0097,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.1704,
+            "luma_p10": 0.098,
+            "luma_p90": 0.3098,
+            "clipped": 0.0,
+            "sharpness": 0.0026
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1204,
+              0.2204
+            ],
+            "luma_p10": [
+              0.048,
+              0.148
+            ],
+            "luma_p90": [
+              0.2498,
+              0.3698
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0018,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.1076,
+            "luma_p10": 0.0118,
+            "luma_p90": 0.3412,
+            "clipped": 0.0049,
+            "sharpness": 0.0244
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0576,
+              0.1576
+            ],
+            "luma_p10": [
+              0.0,
+              0.0618
+            ],
+            "luma_p90": [
+              0.2812,
+              0.4012
+            ],
+            "clipped": [
+              null,
+              0.0349
+            ],
+            "sharpness": [
+              0.0171,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_low_spot_0",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_low_spot_0.png",
+      "sha256": "cf87b2e555d6e456a3a1244d4c5a462cd77afd0ca5710cdcada47d74bc7b0135",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_low_spot_0",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_low_spot_0.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.0685,
+            "luma_p10": 0.0196,
+            "luma_p90": 0.149,
+            "clipped": 0.0,
+            "sharpness": 0.0125
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0185,
+              0.1185
+            ],
+            "luma_p10": [
+              0.0,
+              0.0696
+            ],
+            "luma_p90": [
+              0.089,
+              0.209
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0087,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.4219,
+            "luma_p10": 0.0627,
+            "luma_p90": 0.6471,
+            "clipped": 0.0,
+            "sharpness": 0.0162
+          },
+          "ranges": {
+            "luma_mean": [
+              0.3719,
+              0.4719
+            ],
+            "luma_p10": [
+              0.0127,
+              0.1127
+            ],
+            "luma_p90": [
+              0.5871,
+              0.7071
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0113,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.2229,
+            "luma_p10": 0.0941,
+            "luma_p90": 0.4471,
+            "clipped": 0.0007,
+            "sharpness": 0.0104
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1729,
+              0.2729
+            ],
+            "luma_p10": [
+              0.0441,
+              0.1441
+            ],
+            "luma_p90": [
+              0.3871,
+              0.5071
+            ],
+            "clipped": [
+              null,
+              0.0307
+            ],
+            "sharpness": [
+              0.0073,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_low_spot_1",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_low_spot_1.png",
+      "sha256": "28acfbc23914a750a74aafb4268304081d77da4280ab7dbe3118103cae3330e9",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_low_spot_1",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_low_spot_1.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.0388,
+            "luma_p10": 0.0157,
+            "luma_p90": 0.0902,
+            "clipped": 0.0,
+            "sharpness": 0.0104
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0888
+            ],
+            "luma_p10": [
+              0.0,
+              0.0657
+            ],
+            "luma_p90": [
+              0.0302,
+              0.1502
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0073,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.2376,
+            "luma_p10": 0.1804,
+            "luma_p90": 0.2745,
+            "clipped": 0.0,
+            "sharpness": 0.0018
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1876,
+              0.2876
+            ],
+            "luma_p10": [
+              0.1304,
+              0.2304
+            ],
+            "luma_p90": [
+              0.2145,
+              0.3345
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0013,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.1517,
+            "luma_p10": 0.0,
+            "luma_p90": 0.4235,
+            "clipped": 0.0061,
+            "sharpness": 0.0389
+          },
+          "ranges": {
+            "luma_mean": [
+              0.1017,
+              0.2017
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.3635,
+              0.4835
+            ],
+            "clipped": [
+              null,
+              0.0361
+            ],
+            "sharpness": [
+              0.0272,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dolapdere_night_low_spot_2",
+      "golden": "evidence/district_dolapdere/before/frames/dolapdere_night_low_spot_2.png",
+      "sha256": "65e431b0a6b2dd2488799e8e7471daab21695c79b5beff00dba15449c034ffd9",
+      "commit": "",
+      "captured": "2026-12-07",
+      "captured_from": "4eb46091",
+      "captured_from_source": "evidence/district_dolapdere/before/log_low_night.txt",
+      "scenario": "tod_tracks",
+      "shot": "dolapdere_night_low_spot_2",
+      "preset": "low",
+      "size": [
+        1920,
+        1061
+      ],
+      "reference_for": "Dolapdere night low before the district pass",
+      "known_weak": "",
+      "candidate": [
+        "dolapdere_night_low_spot_2.png"
+      ],
+      "regions": [
+        {
+          "name": "road_near",
+          "rect": [
+            0.16,
+            0.79,
+            0.28,
+            0.985
+          ],
+          "golden": {
+            "luma_mean": 0.239,
+            "luma_p10": 0.1451,
+            "luma_p90": 0.4196,
+            "clipped": 0.0,
+            "sharpness": 0.0151
+          },
+          "ranges": {
+            "luma_mean": [
+              0.189,
+              0.289
+            ],
+            "luma_p10": [
+              0.0951,
+              0.1951
+            ],
+            "luma_p90": [
+              0.3596,
+              0.4796
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0106,
+              null
+            ]
+          }
+        },
+        {
+          "name": "sky",
+          "rect": [
+            0.42,
+            0.105,
+            0.52,
+            0.2
+          ],
+          "golden": {
+            "luma_mean": 0.0328,
+            "luma_p10": 0.0,
+            "luma_p90": 0.0667,
+            "clipped": 0.0,
+            "sharpness": 0.0173
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0828
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.0067,
+              0.1267
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0121,
+              null
+            ]
+          }
+        },
+        {
+          "name": "city",
+          "rect": [
+            0.18,
+            0.1,
+            0.365,
+            0.4
+          ],
+          "golden": {
+            "luma_mean": 0.0156,
+            "luma_p10": 0.0,
+            "luma_p90": 0.0471,
+            "clipped": 0.0,
+            "sharpness": 0.0055
+          },
+          "ranges": {
+            "luma_mean": [
+              0.0,
+              0.0656
+            ],
+            "luma_p10": [
+              0.0,
+              0.05
+            ],
+            "luma_p90": [
+              0.0,
+              0.1071
+            ],
+            "clipped": [
+              null,
+              0.03
+            ],
+            "sharpness": [
+              0.0039,
+              null
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

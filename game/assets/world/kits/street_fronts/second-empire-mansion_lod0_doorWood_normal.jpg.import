@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvpu5mbln5qyk"
-path="res://.godot/imported/second-empire-mansion_lod0_doorWood_normal.jpg-7e0f3dbf71d9f3c7f7c482ed1dab7d6b.ctex"
+path.s3tc="res://.godot/imported/second-empire-mansion_lod0_doorWood_normal.jpg-7e0f3dbf71d9f3c7f7c482ed1dab7d6b.s3tc.ctex"
+path.etc2="res://.godot/imported/second-empire-mansion_lod0_doorWood_normal.jpg-7e0f3dbf71d9f3c7f7c482ed1dab7d6b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "03989276669e7724155e9423def92422"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/second-empire-mansion_lod0_doorWood_normal.jpg"
-dest_files=["res://.godot/imported/second-empire-mansion_lod0_doorWood_normal.jpg-7e0f3dbf71d9f3c7f7c482ed1dab7d6b.ctex"]
+dest_files=["res://.godot/imported/second-empire-mansion_lod0_doorWood_normal.jpg-7e0f3dbf71d9f3c7f7c482ed1dab7d6b.s3tc.ctex", "res://.godot/imported/second-empire-mansion_lod0_doorWood_normal.jpg-7e0f3dbf71d9f3c7f7c482ed1dab7d6b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

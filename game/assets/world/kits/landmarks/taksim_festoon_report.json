@@ -1,0 +1,37 @@
+{
+  "generator": "assets_src/world/tracks/istanbul_taksim/build_festoon.py",
+  "assets": {
+    "a": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_festoon_a.glb",
+      "tris": 696,
+      "dims_m": [
+        20.11,
+        0.24,
+        1.5
+      ]
+    },
+    "b": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_festoon_b.glb",
+      "tris": 968,
+      "dims_m": [
+        20.11,
+        2.1,
+        1.79
+      ]
+    },
+    "tram_red": {
+      "file": "game/assets/world/kits/istanbul/prop_taksim_square_tram_red.glb",
+      "tris": 3102,
+      "materials": [
+        "M_Awn_Cream",
+        "M_Brass",
+        "M_Car_Glass",
+        "M_Iron_Black",
+        "M_Lamp_Warm",
+        "M_Metal_Dark",
+        "M_Metal_Red",
+        "M_Wood_Yali_Dark"
+      ]
+    }
+  }
+}

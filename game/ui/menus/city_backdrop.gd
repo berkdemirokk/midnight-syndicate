@@ -155,6 +155,8 @@ static func _parks(c: CanvasItem, size: Vector2) -> void:
 
 static func _streets(c: CanvasItem, size: Vector2) -> void:
 	var step: float = size.y * 0.055
+	if step < 1.0:
+		return  # a panel laid out with no height yet: step 0 looped forever and filled memory (CI runners died, 2026-12-09)
 	# three street grids at different angles, one per old quarter: the city is not a single plan
 	for g: Array in [[Vector2(0.22, 0.52), 0.35], [Vector2(0.78, 0.32), -0.5], [Vector2(0.36, 0.14), 0.9]]:
 		c.draw_set_transform(g[0] * size, float(g[1]))
@@ -211,12 +213,12 @@ static func _labels(c: CanvasItem, size: Vector2, font: Font) -> void:
 	if absf(turn) > PI * 0.5:
 		turn += PI  # never upside down
 	c.draw_set_transform(mid, turn)
-	var text: String = "BOSPHORUS"
+	var text: String = I18n.t("place.bogaz")  # sea names follow the language (D1 2026-12-07: English in Turkish)
 	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	c.draw_string(font, Vector2(-w * 0.5, px * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)
 	c.draw_set_transform(Vector2.ZERO, 0.0)
-	var sea: String = "MARMARA SEA"
+	var sea: String = I18n.t("map.marmara")
 	var sw: float = font.get_string_size(sea, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	c.draw_string(font, Vector2(size.x * 0.80 - sw * 0.5, size.y * 0.93), sea, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)
-	var black: String = "BLACK SEA"
+	var black: String = I18n.t("map.black_sea")
 	c.draw_string(font, Vector2(size.x * 0.60 - font.get_string_size(black, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, size.y * 0.06), black, HORIZONTAL_ALIGNMENT_LEFT, -1, px, LABEL)

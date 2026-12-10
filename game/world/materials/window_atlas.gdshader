@@ -60,6 +60,8 @@ uniform vec3 frame_colour : source_color = vec3(0.10, 0.11, 0.12);
 uniform float shade_lift : hint_range(0.0, 1.0) = 0.0;
 // Mip bias on the emissive read: > 0 softens the glow picture (shop interiors: the lit room, not its painted goods).
 uniform float emissive_blur : hint_range(0.0, 8.0) = 0.0;
+// 1 on far impostors (MaterialLibrary._impostor): minified glow follows the mip average instead of the threshold.
+uniform float far_coverage : hint_range(0.0, 1.0) = 0.0;
 
 // Far impostors only (wall_mix > 0): the painted wall of the atlas is replaced by the building's own LOD1 wall texture
 // (CityBuilder._impostor_wall), projected in metres like wet_facade, so the 1-draw impostor keeps the brick or stucco of
@@ -69,7 +71,24 @@ uniform vec3 wall_tint : source_color = vec3(1.0);
 uniform float wall_tile_m : hint_range(0.5, 20.0) = 2.0;
 uniform float wall_mix : hint_range(0.0, 1.0) = 0.0;
 
+// Curtain-wall mode (Maslak glass towers; 0 = off, every other track is unchanged). A tiled map carries the mullion and
+// transom profile: RG = tangent normal, B = roughness, A = frame mask. The map covers curtain_tile_m metres of facade.
+// Each tower (its model origin) gets its own glass tint, whole floors go dark or lit, lit floors get ceiling light strips,
+// and the glass mirrors a skyline of lit towers instead of an empty horizon.
+uniform float curtain_strength : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D curtain_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 curtain_tile_m = vec2(1.2, 1.95);
+uniform float curtain_bump : hint_range(0.0, 2.0) = 0.9;
+uniform float floor_h_m : hint_range(2.5, 6.0) = 3.9;
+// Share of whole floors left dark (cleaners gone, lights off); the others are lit in most of their bays.
+uniform float floor_dark : hint_range(0.0, 1.0) = 0.38;
+uniform float floor_lit_bays : hint_range(0.0, 1.0) = 0.9;
+uniform float ceiling_strips : hint_range(0.0, 4.0) = 0.0;  // lit rooms: ceiling light strips (0 = none)
+uniform float tower_tint_var : hint_range(0.0, 1.0) = 1.0;
+uniform float reflect_towers : hint_range(0.0, 2.0) = 0.0;
+
 varying vec3 world_pos;
+varying float tower_id;
 // World position and the instance's horizontal axes: buildings stand at any yaw along the street, so facade-space
 // coordinates (room cells, wall texture) follow the instance's axes, not the world's.
 varying vec3 local_pos;
@@ -87,6 +106,7 @@ void vertex() {
 	ax_x = normalize(MODEL_MATRIX[0].xyz);
 	ax_z = normalize(MODEL_MATRIX[2].xyz);
 	local_pos = vec3(dot(world_pos, ax_x), world_pos.y, dot(world_pos, ax_z));
+	tower_id = hash13(floor(MODEL_MATRIX[3].xyz * 0.5 + 0.5) * 0.173 + 3.7);
 }
 
 void fragment() {
@@ -126,6 +146,16 @@ void fragment() {
 	vec3 e = texture(emissive_tex, UV, emissive_blur).rgb;
 	float peak = max(e.r, max(e.g, e.b));
 	float on = smoothstep(glow_threshold, glow_threshold + glow_softness, peak);
+	// Far impostors (far_coverage > 0): their emissive is 0 (dark) or about 0.8 (lit), and its mips average lit and dark
+	// windows. Thresholding that average lit whole columns as stripes (A/B 2026-12-08), so once the texture is
+	// minified the glow follows the average itself (the share of lit texels) with the lit colour renormalised.
+	vec2 em_px = UV * vec2(textureSize(emissive_tex, 0));
+	float far_k = far_coverage * smoothstep(0.0, 1.5, log2(max(min(length(dFdx(em_px)), length(dFdy(em_px))), 1e-4)));
+	if (far_k > 0.0 && peak > 0.001) {
+		float lit_level = glow_threshold + glow_softness;
+		on = mix(on, clamp(peak / lit_level, 0.0, 1.0), far_k);
+		e = mix(e, e * (lit_level / peak), far_k);
+	}
 	float lum = dot(e, vec3(0.3, 0.59, 0.11));
 	float cool = clamp((e.b - e.r) * 4.0, 0.0, 1.0);
 	vec3 white = mix(glow_tint, glow_tint_cool, cool);
@@ -137,11 +167,32 @@ void fragment() {
 		vec2 cell = floor(c);
 		vec2 f = fract(c) * cell_size_m;
 		float gap = step(cell_mullion_m, f.x) * step(cell_mullion_m, f.y);
-		float pick = step(hash13(vec3(cell, floor(n.x > n.z ? world_pos.x : world_pos.z))), lit_fraction);
+		float lit_f = lit_fraction;
+		if (curtain_strength > 0.0) {
+			// whole floors: a lit office floor or a dark one, per tower
+			float fy = floor(world_pos.y / floor_h_m);
+			float fl_on = step(floor_dark * (0.5 + tower_id), hash13(vec3(fy, tower_id * 91.0, 2.0)));
+			lit_f = mix(lit_fraction, floor_lit_bays, curtain_strength) * fl_on;
+		}
+		float pick = step(hash13(vec3(cell, floor(n.x > n.z ? world_pos.x : world_pos.z))), lit_f);
 		// With rooms behind the glass the atlas no longer decides which windows are lit: the cell does, so houses
 		// whose panes sample dark atlas texels still get their share of warm lit rooms.
 		on = mix(on * pick * gap, pick * gap, interior_strength);
 		lum *= mix(0.7, 1.15, hash13(vec3(cell.yx, 7.0)));
+	}
+	bool flat_mode = cell_size_m.x <= 0.0 && interior_strength <= 0.0;
+	if (curtain_strength > 0.0 && flat_mode) {
+		// Far towers (painted atlas): the lit bars become rows of single 1.5 m windows with mullion gaps, whole floors
+		// dark or lit, every window its own brightness. No texture lookup: this runs on the 1-draw impostors.
+		vec3 ni = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		float hi = ni.x > ni.z ? world_pos.z : world_pos.x;
+		vec2 ci = vec2(hi / 1.5, world_pos.y / floor_h_m);
+		vec2 cell_i = floor(ci);
+		float gap_i = step(0.07, fract(ci.x)) * step(0.1, fract(ci.y));
+		float fl_i = step(floor_dark * (0.5 + tower_id), hash13(vec3(cell_i.y, tower_id * 91.0, 2.0)));
+		float w_i = step(0.12, hash13(vec3(cell_i, floor(ni.x > ni.z ? world_pos.x : world_pos.z))));
+		on *= mix(1.0, gap_i * fl_i * w_i, curtain_strength);
+		lum *= mix(0.6, 1.2, hash13(vec3(cell_i.yx, 7.0)));
 	}
 	// Cool (LED) windows at the warm windows' energy read as flat pale-blue rectangles, worst on second-row impostors
 	// (Bogaz bld_ahsap_row_a LOD2, night): they glow at a bit over half.
@@ -149,7 +200,9 @@ void fragment() {
 	// Every lit window gets its own brightness and a few turn cool: the atlas gives one flat warm value per cell, which
 	// read as a uniform wash on far facades (CITY_TOD_AUDIT.md). Walls are axis aligned, so x + z runs along the wall.
 	float wv = hash13(vec3(floor((world_pos.x + world_pos.z) / 1.3), floor(world_pos.y / 1.7), 3.0));
-	glow *= mix(0.55, 1.3, wv) * mix(vec3(1.0), vec3(0.8, 0.92, 1.12), step(0.86, fract(wv * 7.31)));
+	// Far impostors: a pixel covers several of those 1.3 m cells, so the per-cell hash turned into pixel noise; fade it
+	// to its mean there.
+	glow *= mix(mix(0.55, 1.3, wv) * mix(vec3(1.0), vec3(0.8, 0.92, 1.12), step(0.86, fract(wv * 7.31))), vec3(0.925), far_k);
 	if (interior_strength > 0.0 || glass_reflect > 0.0) {
 		vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		vec3 view = normalize(world_pos - CAMERA_POSITION_WORLD);
@@ -182,6 +235,12 @@ void fragment() {
 				shade *= 1.0 - 0.35 * step(hit.y, cs.y * 0.34) * step(0.35, hash13(vec3(cell, floor(hit.x * 1.3))));
 			}
 			vec3 interior = room * shade * mix(1.0, 0.4, depth01);
+			float strip = 0.0;
+			if (ceiling_strips > 0.0 && th == ty && d.y > 0.0) {
+				// ceiling light strips run along the facade, every 1.8 m into the room, broken at the bay ends
+				vec2 hit_c = vec2(p.x + d.x * th, d.z * th);
+				strip = step(abs(fract(hit_c.y / 1.8 + 0.25) - 0.5), 0.045) * step(0.18, fract(hit_c.x / (cs.x * 0.5)));
+			}
 			// Lit by a ceiling lamp: bright under the ceiling, dim at the floor. Without it a tall cell (a balcony door)
 			// showed one even pale slab (Dolapdere night, GPU run 20261203_191912).
 			float lamp_y = clamp((p.y + d.y * th) / cs.y, 0.0, 1.0);
@@ -195,6 +254,7 @@ void fragment() {
 			// Soft knee: a lit room at full glow burnt to one flat pale slab (Dolapdere bld_dd_f5 LOD1 balcony door). The
 			// knee keeps the lamp and depth gradient inside the room instead of clipping it; cool rooms glow at about half.
 			vec3 room_glow = interior * lamp * white * on * glow_energy * 1.7 * mix(1.0, 0.55, cool);
+			room_glow += vec3(1.0, 0.95, 0.85) * strip * on * ceiling_strips * glow_energy * 0.6;
 			glow = mix(glow, room_glow / (1.0 + 0.4 * room_glow), interior_strength);
 			if (cell_size_m.x > 0.0) {
 				float gapm = step(cell_mullion_m, p.x) * step(cell_mullion_m, p.y);
@@ -212,6 +272,18 @@ void fragment() {
 			float roofline = 0.10 + 0.22 * hash13(vec3(floor(ang * 5.0), 1.0, 2.0)) + 0.05 * hash13(vec3(floor(ang * 23.0), 4.0, 6.0));
 			vec3 street = sky_horizon * mix(0.22, 0.42, hash13(vec3(floor(ang * 5.0), 9.0, 3.0)));
 			sky = mix(street, sky, smoothstep(roofline - 0.01, roofline + 0.01, r.y));
+			if (reflect_towers > 0.0) {
+				float colA = floor(ang * 14.0);
+				float top_y = 0.12 + 0.55 * hash13(vec3(colA, 21.0, 3.0));
+				float inside = step(r.y, top_y) * step(0.0, r.y + 0.04);
+				vec2 wcell = vec2(floor(ang * 110.0), floor(r.y * 70.0));
+				float lit = step(0.74, hash13(vec3(wcell, colA))) * step(0.12, fract(ang * 110.0)) * step(0.15, fract(r.y * 70.0));
+				vec3 face = vec3(0.012, 0.02, 0.04) + vec3(1.0, 0.82, 0.55) * lit * 0.9;
+				// a red LED edge on one tower in three
+				float edge_led = step(fract(ang * 14.0), 0.045) * step(0.66, hash13(vec3(colA, 5.5, 8.1)));
+				face += vec3(1.0, 0.06, 0.08) * edge_led * 1.4;
+				sky = mix(sky, face * reflect_towers, inside);
+			}
 			sky = mix(vec3(dot(sky, vec3(0.333))), sky, 0.5) * 0.8;  // glass greys the sky: pure sky blue read as blue paint
 			sky += sun_colour * pow(max(dot(r, normalize(sun_dir)), 0.0), 180.0) * 6.0;
 			float amount = mix(0.3, 1.0, fres) * glass_reflect;
@@ -222,5 +294,32 @@ void fragment() {
 	// Far impostor towers: the side turned away from the sun or moon got ambient only and drew pure black. A small
 	// sky-blue fill on the albedo keeps them as dark blue volumes (impostors only; 0 elsewhere).
 	glow += (ALBEDO + 0.4) * vec3(0.55, 0.62, 0.9) * shade_lift;
+	if (curtain_strength > 0.0) {
+		vec3 nwc = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		if (abs(nwc.y) < 0.5 && !flat_mode) {
+			bool azc = abs(dot(nwc, ax_x)) > abs(dot(nwc, ax_z));
+			vec3 twc = azc ? ax_z : ax_x;
+			float hhc = azc ? local_pos.z : local_pos.x;
+			vec4 cm = texture(curtain_tex, vec2(hhc, world_pos.y) / curtain_tile_m);
+			float mask = cm.a * curtain_strength;
+			vec3 pn = twc * (cm.r * 2.0 - 1.0) + vec3(0.0, 1.0, 0.0) * (cm.g * 2.0 - 1.0);
+			NORMAL = normalize(NORMAL + curtain_bump * mask * (VIEW_MATRIX * vec4(pn, 0.0)).xyz);
+			ROUGHNESS = mix(ROUGHNESS, cm.b, mask);
+			METALLIC = mix(METALLIC, 0.85, mask);
+			ALBEDO = mix(ALBEDO, frame_colour * 1.4, mask);
+			glow *= 1.0 - mask;
+		}
+		// each tower its own glass: teal, steel blue, smoky grey or bronze-green
+		vec3 c0 = vec3(0.62, 0.95, 1.0);
+		vec3 c1 = vec3(0.5, 0.62, 1.0);
+		vec3 c2 = vec3(1.0, 0.95, 0.85);
+		vec3 c3 = vec3(1.0, 0.8, 0.5);
+		float tq = tower_id * 3.999;
+		vec3 tc = tq < 1.0 ? c0 : (tq < 2.0 ? c1 : (tq < 3.0 ? c2 : c3));
+		vec3 tv = mix(vec3(1.0), tc, tower_tint_var * curtain_strength);
+		float bright = mix(1.0, 0.75 + 0.5 * fract(tower_id * 17.3), tower_tint_var * curtain_strength);
+		ALBEDO *= tv * bright;
+		glow = glow * mix(vec3(1.0), tv, 0.9);
+	}
 	EMISSION = glow;
 }

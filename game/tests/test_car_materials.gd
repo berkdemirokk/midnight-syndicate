@@ -354,8 +354,11 @@ func test_low_wet_beads_are_shallower_and_coat_is_partial() -> void:
 	CarMaterials.set_wet(lo, true, true)
 	var mh: StandardMaterial3D = _material(hi, "M_Paint")
 	var ml: StandardMaterial3D = _material(lo, "M_Paint")
-	check(is_equal_approx(mh.normal_scale, CarMaterials.RAIN_BEAD_SCALE), "High beads changed")
-	check(ml.normal_scale < mh.normal_scale and ml.roughness > mh.roughness, "Low beads not softened")
+	# phase 6 (2026-12-07): High beads are the shader's domed drops, not the bead normal map; Low has neither
+	check(is_equal_approx(float(mh.get_meta("rain_drops", 0.0)), CarMaterials.RAIN_DROPS) and CarMaterials.RAIN_DROPS > 0.0, "High drops missing")
+	check(mh.normal_scale == 0.0 or CarMaterials.RAIN_DROPS == 0.0, "High still stacks the bead map on the drops")
+	check(float(ml.get_meta("rain_drops", 0.0)) == 0.0 and ml.normal_scale <= mh.normal_scale, "Low got beads")
+	check(ml.roughness > mh.roughness, "Low beads not softened")
 	hi.free()
 	lo.free()
 

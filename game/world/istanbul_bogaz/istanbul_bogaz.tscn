@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_shore.gd" id="2_shore"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_waterfront.gd" id="3_waterfront"]
+[ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_dressing.gd" id="4_dressing"]
 
 [node name="IstanbulBogaz" type="Node3D"]
 script = ExtResource("1_builder")
@@ -14,28 +15,29 @@ catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
 lamp_pool_lift_m = 0.18
 lamp_district_scale = {
-"arnavutkoy": 4.0,
-"bebek": 4.0,
-"cengelkoy": 4.0,
-"kalyoncu": 4.0,
-"yokus": 4.0
+"arnavutkoy": 2.0,
+"bebek": 2.0,
+"cengelkoy": 2.0,
+"kalyoncu": 2.0,
+"yokus": 2.0
 }
 ambient_color = Color(0.15, 0.17, 0.22, 1)
-ambient_energy = 1.9
+ambient_energy = 1.4
 glow_intensity = 0.9
 glow_bloom = 0.14
 glow_threshold = 1.05
 sky_glow_colour = Color(0.26, 0.15, 0.08, 1)
-sky_mid_colour = Color(0.03, 0.065, 0.15, 1)
+sky_mid_colour = Color(0.05, 0.11, 0.3, 1)
 night_sky = {
 "glow_height": 0.12,
 "sky_saturation": 1.0,
-"zenith_colour": Color(0.02, 0.035, 0.085, 1)
+"zenith_colour": Color(0.025, 0.06, 0.2, 1)
 }
 moon_energy = 0.45
 lod0_end_m = 50.0
 lod1_end_m = 150.0
 prop_far_end_m = 200.0
+parked_car_count = 12
 material_looks = {
 "M_Brick_Red": {
 "albedo_mul": Color(1.05, 1.02, 1.0, 1)
@@ -95,3 +97,6 @@ script = ExtResource("2_shore")
 
 [node name="Waterfront" type="Node3D" parent="."]
 script = ExtResource("3_waterfront")
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("4_dressing")

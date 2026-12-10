@@ -14,7 +14,7 @@ const EVENT_SELECT_SCENE: String = "res://ui/menus/event_select.tscn"
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const SCENE: String = "res://ui/menus/city_select.tscn"
 const CARD_W: float = 300.0
-const CARD_H: float = 150.0
+const CARD_H: float = 124.0
 const MAX_EVENT_ROWS: int = 6
 
 var nav: Callable = Router.goto  ## scene change; tests swap in a recorder
@@ -51,116 +51,147 @@ func _build() -> void:
 	bg.color = MSTheme.GRAPHITE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	var inset: Vector4 = MSTheme.safe_insets()
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pad: int = MSTheme.px(36)
-	margin.add_theme_constant_override("margin_left", pad + int(inset.x))
-	margin.add_theme_constant_override("margin_top", MSTheme.px(24) + int(inset.y))
-	margin.add_theme_constant_override("margin_right", pad + int(inset.z))
-	margin.add_theme_constant_override("margin_bottom", MSTheme.px(24) + int(inset.w))
-	add_child(margin)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", MSTheme.px(18))
-	margin.add_child(col)
-
-	var top := HBoxContainer.new()
-	col.add_child(top)
-	_back = Button.new()
-	_back.name = "Back"
-	_back.custom_minimum_size = Vector2(MSTheme.px(160), MSTheme.button_h())
-	_back.pressed.connect(_on_back)
-	top.add_child(_back)
-	_title = MSTheme.make_label("", "display", MSTheme.px(44), MSTheme.PEARL)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	top.add_child(_title)
-
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, MSTheme.px(CARD_H) + MSTheme.px(16))
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-	var row := HBoxContainer.new()
-	row.name = "Cities"
-	row.add_theme_constant_override("separation", MSTheme.px(14))
-	scroll.add_child(row)
-	for id: String in CityCatalog.listed_ids():
-		var b := Button.new()
-		b.name = "City_" + id
-		b.custom_minimum_size = Vector2(MSTheme.px(CARD_W), MSTheme.px(CARD_H))
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "Barcelona & Costa Garraf" wraps instead of being clipped
-		b.add_theme_font_override("font", MSTheme.font("display"))
-		b.add_theme_font_size_override("font_size", MSTheme.px(26))
-		b.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.8), MSTheme.tint(MSTheme.TITANIUM, 0.25), 2))
-		b.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.tint(MSTheme.TITANIUM, 0.6), 3))
-		b.add_theme_stylebox_override("focus", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.9), MSTheme.RED, 4))
-		b.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.9), MSTheme.RED, 4))
-		b.pressed.connect(func() -> void: UiSounds.click())
-		b.pressed.connect(select.bind(id))
-		b.focus_entered.connect(select.bind(id))
-		row.add_child(b)
-		_cards[id] = b
-
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", MSTheme.px(28))
-	col.add_child(body)
-	# Left: preview.
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.1
-	body.add_child(left)
-	var frame := Control.new()
-	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.clip_contents = true
-	left.add_child(frame)
+	# The selected city fills the screen (a capture-harness frame or a plain card), under a left-heavy scrim.
 	_preview_card = ColorRect.new()
 	_preview_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(_preview_card)
+	add_child(_preview_card)
 	_preview = TextureRect.new()
 	_preview.name = "Preview"
 	_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	frame.add_child(_preview)
-	_preview_note = MSTheme.make_label("", "body", MSTheme.px(20), MSTheme.STEEL)
-	_preview_note.name = "PreviewNote"
-	_preview_note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_preview_note.position += Vector2(MSTheme.px(14), -MSTheme.px(40))
-	frame.add_child(_preview_note)
-	# Right: detail.
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", MSTheme.px(8))
-	body.add_child(right)
-	_badge = MSTheme.make_label("", "display", MSTheme.px(22), MSTheme.GOLD)
-	_badge.name = "Badge"
-	right.add_child(_badge)
-	_name = MSTheme.make_label("", "display", MSTheme.px(48), MSTheme.PEARL)
-	right.add_child(_name)
-	_country = MSTheme.make_label("", "body", MSTheme.px(24), MSTheme.TITANIUM)
-	right.add_child(_country)
-	_tagline = MSTheme.make_label("", "body", MSTheme.px(22), MSTheme.STEEL)
-	_tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(_tagline)
-	_tracks = MSTheme.make_label("", "body", MSTheme.px(22), MSTheme.TITANIUM)
-	_tracks.name = "Tracks"
-	_tracks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	right.add_child(_tracks)
-	_progress = MSTheme.make_label("", "body", MSTheme.px(22), MSTheme.TITANIUM)
-	_progress.name = "Progress"
-	right.add_child(_progress)
+	add_child(_preview)
+	add_child(_scrim(Vector2(0, 0), Vector2(1, 0), 0.96, 0.15))
+	add_child(_scrim(Vector2(0, 1), Vector2(0, 0), 0.92, 0.0))
+	var inset: Vector4 = MSTheme.safe_insets()
+	var edge: float = MSTheme.px(MSTheme.SP_2XL)
+
+	var head: Dictionary = MSTheme.screen_header(self, "", _on_back)
+	_back = head["back"]
+	_title = head["title"]
+	_title.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_TITLE)))
+
+	# bottom row: the city cards (left, scrolling) and ENTER, the one primary action, in the right thumb zone
+	var bottom := HBoxContainer.new()
+	bottom.name = "Bottom"
+	bottom.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
+	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	var card_h: float = maxf(MSTheme.px(CARD_H), MSTheme.button_h() * 1.4)
+	bottom.offset_left = inset.x + edge
+	bottom.offset_right = -(inset.z + edge)
+	bottom.offset_bottom = -(inset.w + MSTheme.px(MSTheme.SP_XL))
+	bottom.offset_top = bottom.offset_bottom - card_h
+	add_child(bottom)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bottom.add_child(scroll)
+	var row := HBoxContainer.new()
+	row.name = "Cities"
+	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	scroll.add_child(row)
+	for id: String in CityCatalog.listed_ids():
+		var b := Button.new()
+		b.name = "City_" + id
+		b.custom_minimum_size = Vector2(MSTheme.px(CARD_W), card_h)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # "Barcelona & Costa Garraf" wraps instead of being clipped
+		b.add_theme_font_override("font", MSTheme.font("bold"))
+		b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_BODY)))
+		b.add_theme_color_override("font_color", MSTheme.TITANIUM)
+		b.add_theme_color_override("font_focus_color", MSTheme.PEARL)
+		b.add_theme_color_override("font_pressed_color", MSTheme.PEARL)
+		b.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.82), MSTheme.tint(MSTheme.TITANIUM, 0.25), 2))
+		b.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.tint(MSTheme.TITANIUM, 0.6), 3))
+		b.add_theme_stylebox_override("focus", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, 6))
+		b.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, 6))
+		b.pressed.connect(func() -> void: UiSounds.click())
+		b.pressed.connect(select.bind(id))
+		b.focus_entered.connect(select.bind(id))
+		MSTheme.press_feedback(b)
+		row.add_child(b)
+		_cards[id] = b
 	_action = Button.new()
 	_action.name = "Action"
-	_action.custom_minimum_size = Vector2(MSTheme.px(320), MSTheme.button_h())
-	_action.add_theme_font_override("font", MSTheme.font("display"))
-	_action.add_theme_font_size_override("font_size", MSTheme.px(28))
+	_action.theme_type_variation = &"PrimaryButton"
+	_action.custom_minimum_size = Vector2(MSTheme.px(340), card_h)
+	_action.add_theme_font_override("font", MSTheme.font("slant"))
+	_action.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_TITLE)))
 	_action.pressed.connect(_on_action)
-	right.add_child(_action)
+	MSTheme.press_feedback(_action)
+	bottom.add_child(_action)
+
+	# left: the city as the subject (badge, the name at hero size, country), then the details, scrolling
+	var right := VBoxContainer.new()
+	right.name = "Detail"
+	right.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
+	right.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	right.offset_left = inset.x + edge
+	right.offset_top = MSTheme.header_bottom()
+	right.offset_bottom = bottom.offset_top - MSTheme.px(MSTheme.SP_L)
+	right.anchor_right = 0.5
+	add_child(right)
+	_badge = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.GOLD)
+	_badge.name = "Badge"
+	right.add_child(_badge)
+	_name = MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_HERO), MSTheme.PEARL, true)
+	right.add_child(_name)
+	_country = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
+	right.add_child(_country)
+	# The long text scrolls (the notch capture showed it running into the home bar).
+	var info_scroll := ScrollContainer.new()
+	info_scroll.name = "InfoScroll"
+	info_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(info_scroll)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
+	info_scroll.add_child(info)
+	_tagline = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.PEARL)
+	_tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(_tagline)
+	_progress = MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GOLD)
+	_progress.name = "Progress"
+	info.add_child(_progress)
+	_tracks = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.TITANIUM)
+	_tracks.name = "Tracks"
+	_tracks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(_tracks)
 	_events_box = VBoxContainer.new()
 	_events_box.name = "Events"
 	_events_box.add_theme_constant_override("separation", MSTheme.px(6))
-	right.add_child(_events_box)
+	info.add_child(_events_box)
+	_preview_note = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	_preview_note.name = "PreviewNote"
+	_preview_note.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_preview_note.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_preview_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_preview_note.offset_right = -(inset.z + edge)
+	_preview_note.offset_bottom = bottom.offset_top - MSTheme.px(MSTheme.SP_M)
+	add_child(_preview_note)
+	MSTheme.stagger([_badge, _name, _country, info_scroll])
+
+
+## A linear dark scrim from `from` (alpha a0) to `to` (alpha a1), in UV space of the full screen.
+func _scrim(from: Vector2, to: Vector2, a0: float, a1: float) -> TextureRect:
+	var g := Gradient.new()
+	g.set_color(0, Color(MSTheme.GRAPHITE.r, MSTheme.GRAPHITE.g, MSTheme.GRAPHITE.b, a0))
+	g.set_color(1, Color(MSTheme.GRAPHITE.r, MSTheme.GRAPHITE.g, MSTheme.GRAPHITE.b, a1))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = from
+	gt.fill_to = to
+	gt.width = 256
+	gt.height = 256
+	var r := TextureRect.new()
+	r.texture = gt
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 
 ## Shows city id in the detail panel (and remembers it in the profile when it is playable).
@@ -232,6 +263,8 @@ func _refresh_action(id: String) -> void:
 	_action.disabled = false
 	if CityCatalog.is_playable(id):
 		_action.text = I18n.t("city.enter")
+	elif CityCatalog.is_purchasable(id) and not IAPService.enabled:
+		_action.visible = false  # 1.0 is free (IAPService.PURCHASES_ENABLED): a city for sale shows no buy button
 	elif CityCatalog.is_purchasable(id):
 		var price: String = IAPService.price_text(CityCatalog.sku(id))
 		_action.text = I18n.t("city.buy") % price if not price.is_empty() else I18n.t("city.price_wait")
@@ -296,7 +329,7 @@ func _on_action() -> void:
 					return
 			if not raceable.is_empty():
 				start_event(raceable[0])
-	elif CityCatalog.is_purchasable(id):
+	elif CityCatalog.is_purchasable(id) and IAPService.enabled:
 		IAPService.buy(CityCatalog.sku(id))
 
 

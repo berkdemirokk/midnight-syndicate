@@ -1,0 +1,240 @@
+{
+ "coords": "godot_y_up",
+ "generator": "build_yd_blocks.py",
+ "materials": {
+  "M_YdTrim_Cream": {
+   "base_color": "#E9DFC9",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#C9BFA6",
+   "licence": "project-owned",
+   "textures": {
+    "basecolor": "game/assets/world/yildirim/trim/yd_trim_basecolor.png",
+    "normal": "game/assets/world/yildirim/trim/yd_trim_normal.png",
+    "roughness": "game/assets/world/yildirim/trim/yd_trim_roughness.png"
+   },
+   "uv": "trim sheet: mesh UV = metres / 4 (the track's material_looks turn the world triplanar off)",
+   "uv_tile_m": 4.0,
+   "source": "assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py (baked relief, CC0 plaster grain)"
+  },
+  "M_YdTrim_Grey": {
+   "base_color": "#C4C2BC",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#9E9C96",
+   "licence": "project-owned",
+   "textures": {
+    "basecolor": "game/assets/world/yildirim/trim/yd_trim_basecolor.png",
+    "normal": "game/assets/world/yildirim/trim/yd_trim_normal.png",
+    "roughness": "game/assets/world/yildirim/trim/yd_trim_roughness.png"
+   },
+   "uv": "trim sheet: mesh UV = metres / 4 (the track's material_looks turn the world triplanar off)",
+   "uv_tile_m": 4.0,
+   "source": "assets_src/world/tracks/istanbul_yildirim/trim/build_trim_sheet.py (baked relief, CC0 plaster grain)"
+  },
+  "M_Plaster_Apt_YdOxblood": {
+   "base_color": "#B86A5E",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#7E3F38",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/red_plaster_weathered/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/red_plaster_weathered/normal.jpg",
+    "roughness": "game/assets/textures/cc0/red_plaster_weathered/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.5,
+   "source": "Poly Haven cc0 set red_plaster_weathered"
+  },
+  "M_Plaster_Apt_YdStone": {
+   "base_color": "#E2D6BC",
+   "roughness": 0.86,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#A89C84",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/plastered_wall_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/plastered_wall_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/plastered_wall_02/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set plastered_wall_02"
+  },
+  "M_Plaster_Apt_YdOchre": {
+   "base_color": "#C8AE84",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#94805F",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/clay_plaster/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/clay_plaster/normal.jpg",
+    "roughness": "game/assets/textures/cc0/clay_plaster/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.4,
+   "source": "Poly Haven cc0 set clay_plaster"
+  },
+  "M_Plaster_Apt_YdSage": {
+   "base_color": "#AEB3A0",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#7E8473",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/grey_plaster_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/grey_plaster_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/grey_plaster_02/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set grey_plaster_02"
+  },
+  "M_Plaster_Apt_YdUmber": {
+   "base_color": "#BCA48A",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#86735E",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/beige_wall_001/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/beige_wall_001/normal.jpg",
+    "roughness": "game/assets/textures/cc0/beige_wall_001/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.4,
+   "source": "Poly Haven cc0 set beige_wall_001"
+  },
+  "M_Plaster_Apt_YdRose": {
+   "base_color": "#C9A398",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#93736A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/white_stucco_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/white_stucco_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/white_stucco_02/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set white_stucco_02"
+  },
+  "M_Plaster_Apt_YdGrey": {
+   "base_color": "#ABA79F",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#7B7871",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/grey_plaster_03/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/grey_plaster_03/normal.jpg",
+    "roughness": "game/assets/textures/cc0/grey_plaster_03/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.4,
+   "source": "Poly Haven cc0 set grey_plaster_03"
+  },
+  "M_Plaster_Apt_YdTerra": {
+   "base_color": "#B98068",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#86594A",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/red_brick_plaster_patch_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/red_brick_plaster_patch_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/red_brick_plaster_patch_02/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.6,
+   "source": "Poly Haven cc0 set red_brick_plaster_patch_02"
+  },
+  "M_Plaster_Apt_YdMint": {
+   "base_color": "#B5BFAF",
+   "roughness": 0.88,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#84897F",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/white_plaster_02/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/white_plaster_02/normal.jpg",
+    "roughness": "game/assets/textures/cc0/white_plaster_02/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.2,
+   "source": "Poly Haven cc0 set white_plaster_02"
+  },
+  "M_Brick_YdWorn": {
+   "base_color": "#A0675A",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#704840",
+   "licence": "CC0-1.0",
+   "textures": {
+    "basecolor": "game/assets/textures/cc0/painted_worn_brick/basecolor.jpg",
+    "normal": "game/assets/textures/cc0/painted_worn_brick/normal.jpg",
+    "roughness": "game/assets/textures/cc0/painted_worn_brick/roughness.jpg"
+   },
+   "uv": "metres, tiled every uv_tile_m",
+   "uv_tile_m": 2.0,
+   "source": "Poly Haven cc0 set painted_worn_brick"
+  },
+  "M_YdPot": {
+   "base_color": "#9C4A30",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#9C4A30",
+   "licence": "project-owned",
+   "uv": "kit UVs (metres)"
+  },
+  "M_YdLeaf": {
+   "base_color": "#3E6B2E",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#3E6B2E",
+   "licence": "project-owned",
+   "uv": "kit UVs (metres)"
+  },
+  "M_YdRug": {
+   "base_color": "#8E2B2B",
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "emission_color": "#000000",
+   "emission_strength": 0.0,
+   "tint_for_impostor": "#8E2B2B",
+   "licence": "project-owned",
+   "uv": "kit UVs (metres)"
+  }
+ }
+}

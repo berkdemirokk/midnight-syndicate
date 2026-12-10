@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rorng51w6f55"
-path="res://.godot/imported/atmaca_modified_lod0_atmaca_modified_plate_base.png-b5931881bd35f43853c9a9a764ba72a5.ctex"
+path.bptc="res://.godot/imported/atmaca_modified_lod0_atmaca_modified_plate_base.png-b5931881bd35f43853c9a9a764ba72a5.bptc.ctex"
+path.astc="res://.godot/imported/atmaca_modified_lod0_atmaca_modified_plate_base.png-b5931881bd35f43853c9a9a764ba72a5.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9db403e220696c342586eb04ab047483"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/bosfor_atmaca/atmaca_modified_lod0_atmaca_modified_plate_base.png"
-dest_files=["res://.godot/imported/atmaca_modified_lod0_atmaca_modified_plate_base.png-b5931881bd35f43853c9a9a764ba72a5.ctex"]
+dest_files=["res://.godot/imported/atmaca_modified_lod0_atmaca_modified_plate_base.png-b5931881bd35f43853c9a9a764ba72a5.bptc.ctex", "res://.godot/imported/atmaca_modified_lod0_atmaca_modified_plate_base.png-b5931881bd35f43853c9a9a764ba72a5.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

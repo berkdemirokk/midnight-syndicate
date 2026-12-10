@@ -117,7 +117,8 @@ func _grade_accel(i: int, j: int) -> float:
 
 
 ## Racing line: the centre line pushed to the inside of each bend, with the entry and exit pushed outside
-## (outside, inside, outside). Kept inside the road edges. Its own curvature gives the line speed profile.
+## (outside, inside, outside). Kept LINE_MARGIN_M inside each kerb line (get_kerb_span, which must already answer
+## with the real kerbs when this runs: CityBuilder loads its corridor before _build_line). Its own curvature gives the line speed profile.
 func _build_apex_line() -> void:
 	var k: PackedFloat32Array = PackedFloat32Array()
 	k.resize(_count)
@@ -127,12 +128,27 @@ func _build_apex_line() -> void:
 			sum += _curv[posmod(i + d, _count)]
 		k[i] = sum / float(2 * LINE_SMOOTH + 1)
 	var m: int = maxi(1, roundi(line_look_m / _ds))
+	var spans: PackedVector2Array = _line_kerb_spans()
 	_line_off.resize(_count)
 	for i: int in _count:
 		var raw: float = line_gain * (k[i] - 0.5 * (k[posmod(i - m, _count)] + k[(i + m) % _count]))
-		var span: Vector2 = get_road_span(float(i) * _ds)
-		_line_off[i] = clampf(raw, span.x + LINE_MARGIN_M, span.y - LINE_MARGIN_M)
+		var span: Vector2 = spans[i]
+		# A road narrower than twice the margin pins the line to its centre rather than past the far kerb.
+		if span.y - span.x >= 2.0 * LINE_MARGIN_M:
+			_line_off[i] = clampf(raw, span.x + LINE_MARGIN_M, span.y - LINE_MARGIN_M)
+		else:
+			_line_off[i] = 0.5 * (span.x + span.y)
 	_build_line_speed()
+
+
+## Kerb lines (get_kerb_span convention) at every line sample, for the apex clamp. A track whose kerbs come from a
+## centreline file overrides it with a hinted nearest-sample walk instead of one full scan per sample.
+func _line_kerb_spans() -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	out.resize(_count)
+	for i: int in _count:
+		out[i] = get_kerb_span(float(i) * _ds)
+	return out
 
 
 ## Speed profile from the curvature of the racing line itself (its points are centre + right normal * offset).

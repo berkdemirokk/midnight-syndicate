@@ -12,7 +12,7 @@ hairlines, pearl type, real cars in real light.
 - `game/ui/menus/logotype.gd` (`Logotype`), and the rendered files in `game/assets/branding/`.
 - STREET and EMPIRE in Anton capitals, leaning 8 degrees as one shape, split by the red **blade** (a parallelogram
   from baseline to cap height, 0.16 em wide, 0.10 em gap on each side).
-- Tagline: Manrope Bold capitals, tracked, titanium, behind a 28 px red rule. Optional (`Logotype.new(k, false)`).
+- Tagline: Inter Bold capitals (`tracked`), tracked, titanium, behind a 28 px red rule. Optional (`Logotype.new(k, false)`).
 - Minimum size: 24 px cap height on screen. Clear space: one cap height on every side.
 - Never: outline, glow, gradient fill, drop shadow, a second colour on the letters, re-spacing, or straight (unslanted)
   letters.
@@ -43,15 +43,18 @@ labels only, 24 px+ bold, which every primary button uses).
 ## Typography (commercially permitted, SIL OFL 1.1, in `game/assets/branding/fonts/`)
 | role | face | MSTheme.font kind |
 |---|---|---|
-| wordmark, hero titles | Anton, 8 degree lean | `slant` |
-| headlines, big numbers (speed, position, prices) | Anton | `display` |
-| buttons, titles in the UI face | Manrope ExtraBold | `bold` |
-| figures in tables, money, times | Manrope ExtraBold, tabular | `digits` |
-| captions, labels (capitals) | Manrope Bold, +2 px tracking | `tracked` |
-| running text | Manrope Medium | `body` |
+| STREET EMPIRE wordmark only | Anton (Logotype leans it 8 degrees) | `brand` |
+| hero titles, menu entries | Chakra Petch Bold, 8 degree lean | `slant` |
+| headlines, big numbers (speed, position, prices) | Chakra Petch Bold | `display` |
+| buttons, titles in the UI face | Inter ExtraBold (variable, wght 800) | `bold` |
+| figures in tables, money, times | Inter ExtraBold, tabular | `digits` |
+| captions, labels (capitals) | Inter Bold (wght 700), +2 px tracking | `tracked` |
+| running text | Inter Medium (wght 500) | `body` |
 
 Scale at the 1920x1080 base (phones x1.5 through `MSTheme.px`): 16 caption, 22 body, 24 button, 32 section, 44 title,
-64-96 display, 112-140 HUD speed. Turkish glyphs (ğ ş ı İ ç ö ü) are in both faces.
+64-96 display, 112-140 HUD speed. Turkish glyphs (ğ ş ı İ ç ö ü) and the lira sign are in every face. Chakra Petch + Inter replaced Anton + Manrope on
+2026-12-07 after a three-pair comparison (evidence/screens/ui_font_compare); the wordmark stays Anton to match signs,
+boards and the icon.
 
 ## Shape and space
 - Chamfer: buttons and panels cut 10 px at the top-right and bottom-left corners (`MSTheme.box`). Cards inside scroll

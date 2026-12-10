@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Arden Bruiser (muscle coupe): scene contract, bounding box, wheel origins, budgets, LODs, paint, spec character
+## Blackridge Ironclad (muscle coupe): scene contract, bounding box, wheel origins, budgets, LODs, paint, spec character
 ## (heavy, strong acceleration, loose rear) and that the model rests on the suspension the spec describes.
 
 const SCENE: String = "res://vehicles/arden_bruiser/arden_bruiser.tscn"

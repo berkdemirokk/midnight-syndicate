@@ -80,6 +80,9 @@ var _tod: String = "night"
 ## Without them the Low race read as an empty public road next to the dressed High frame.
 var barriers_only: bool = false
 var barrier_range_m: float = RANGE_BARRIER_M
+## Low preset on the Bosphorus quay: spectators and flags as well (no cafes), drawn to barrier_range_m. The owner's
+## Ortakoy reference has people and flags on the quay; without them the Low quay read as empty (scorecard 2026-12-07b).
+var low_life: bool = false
 var _pending: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -116,6 +119,9 @@ func _place() -> void:
 	_rng.seed = int(_track.length * 1000.0) + 7
 	_place_barriers()
 	if barriers_only:
+		if low_life:
+			_place_crowds()
+			_place_flags()
 		return
 	_place_crowds()
 	_place_flags()
@@ -245,6 +251,11 @@ static func _facing(dir: Vector3) -> Basis:
 	return Basis(x, Vector3.UP, z)
 
 
+## Draw range of a kind: its own on High, never past barrier_range_m on Low.
+func _range(own_m: float) -> float:
+	return minf(own_m, barrier_range_m) if barriers_only else own_m
+
+
 func _build_nodes() -> void:
 	var groups: Dictionary = {}  # "kind|chunk" -> Array of placements
 	for p: Dictionary in placements:
@@ -273,7 +284,7 @@ func _build_group(kind: String, chunk: int, items: Array, inv: Transform3D) -> v
 	elif kind == "flag":
 		for p: Dictionary in items:
 			xf.append(Transform3D(_facing(p.face), p.pos))
-		_add(tag, _kit_mesh("event_flag.glb", [_pole_material(), _flag_material()]), xf, RANGE_FLAG_M)
+		_add(tag, _kit_mesh("event_flag.glb", [_pole_material(), _flag_material()]), xf, _range(RANGE_FLAG_M))
 	elif kind == "cafe":
 		_build_cafes(chunk, items, inv, lit)
 
@@ -443,7 +454,7 @@ func _build_cards(chunk: int, items: Array) -> void:
 		var b: Basis = Basis.looking_at(p.face, Vector3.UP).rotated(Vector3.UP, float(p.yaw))
 		xf.append(Transform3D(b, p.pos))
 		cards.append(Color(float(p.fig) / 32.0, float(p.scale), 0.0, 1.0))
-	_add("crowd_c%d_cards" % chunk, _quad_mesh(1.0, 1.0, _card_material()), xf, CROWD_LOD1_M, cards, 0.0, true)
+	_add("crowd_c%d_cards" % chunk, _quad_mesh(1.0, 1.0, _card_material()), xf, _range(CROWD_LOD1_M), cards, 0.0, true)
 
 
 func _pole_material() -> StandardMaterial3D:

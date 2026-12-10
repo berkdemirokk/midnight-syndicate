@@ -27,12 +27,22 @@ on:
         description: "Upload to App Store Connect / TestFlight"
         type: boolean
         default: false
+      perf_card:
+        description: "Device-test build: allow the in-game perf card (never for the App Store build)"
+        type: boolean
+        default: false
+      with_iap:
+        description: "Build and link the StoreKit plugin (off: 1.0 is free with no in-app purchases, owner 2026-12-07)"
+        type: boolean
+        default: false
   # The default branch (main) has no workflows yet, so manual runs cannot start; a pushed tag runs the job from
-  # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight.
+  # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight, ios-perf-N uploads a device-test
+  # build that allows the perf card (game/ui/hud/perf_card.gd). Only ios-release-N may become the App Store build.
   push:
     tags:
       - "ios-check-*"
       - "ios-release-*"
+      - "ios-perf-*"
 
 permissions:
   contents: read
@@ -45,7 +55,7 @@ jobs:
   ios:
     name: iOS export, archive and upload
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
@@ -117,7 +127,10 @@ jobs:
           ls -la "$DEST"
           rm -f "$TPZ_FILE"
 
+      # StoreKit steps run only with with_iap (tag pushes have no inputs, so never). Without the plugin the game's
+      # Engine.has_singleton("InAppStore") checks return false: no store, no review prompt.
       - name: Cache the StoreKit plugin build
+        if: ${{ inputs.with_iap }}
         id: cache-iap
         uses: actions/cache@v4
         with:
@@ -125,7 +138,7 @@ jobs:
           key: storekit-inappstore-${{ env.GODOT_TAG }}-${{ env.IAP_PLUGIN_SHA }}-${{ hashFiles('tools/ios/patch_inappstore.py') }}-v1
 
       - name: Build the StoreKit plugin (InAppStore, MIT) against Godot headers
-        if: steps.cache-iap.outputs.cache-hit != 'true'
+        if: ${{ inputs.with_iap && steps.cache-iap.outputs.cache-hit != 'true' }}
         run: |
           set -euo pipefail
           brew install scons
@@ -155,15 +168,46 @@ jobs:
           ls -R "$OUT" | head -40
 
       - name: Switch the StoreKit plugin on in the iOS preset
+        if: ${{ inputs.with_iap }}
         run: |
           set -euo pipefail
           [ -f game/ios/plugins/inappstore.gdip ] || { echo "::error::StoreKit plugin missing"; exit 1; }
           grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
           grep -n 'plugins/InAppStore' game/export_presets.cfg
 
+      - name: Mark a device-test build (perf card allowed)
+        # Only ios-perf-N tags or the perf_card input: the "testflight" feature shows the SHOW PERFORMANCE switch (off by
+        # default); "perf_build" opens every free-race track (core/free_race.gd) for the owner's perf run. TestFlight builds are promoted to the App Store unchanged, so the store build (ios-release-N) never gets it.
+        if: ${{ inputs.perf_card || startsWith(github.ref_name, 'ios-perf-') }}
+        run: |
+          set -euo pipefail
+          perl -0pi -e 's/(\[preset\.1\]\n(?:(?!\[)[^\n]*\n)*?)custom_features=""/$1custom_features="testflight,perf_build"/' game/export_presets.cfg
+          grep -q '^custom_features="testflight,perf_build"' game/export_presets.cfg || { echo "::error::testflight,perf_build features not set on the iOS preset"; exit 1; }
+          grep -n 'custom_features' game/export_presets.cfg
+
+      - name: Import cache key (asset hash, not the commit)
+        id: importkey
+        # Hash of every .import file plus its source asset (git blob ids), so code-only commits reuse the cache.
+        run: |
+          set -euo pipefail
+          git ls-files -- 'game/*.import' | sed 's/\.import$//' > "$RUNNER_TEMP/import_sources.txt"
+          h=$( { git ls-files -s -- 'game/*.import'; tr '\n' '\0' < "$RUNNER_TEMP/import_sources.txt" | xargs -0 git --literal-pathspecs ls-files -s --; } | shasum -a 256 | cut -c1-40 )
+          echo "hash=$h" >> "$GITHUB_OUTPUT"
+          echo "import files: $(wc -l < "$RUNNER_TEMP/import_sources.txt"), hash $h"
+
+      - name: Restore the Godot import cache
+        id: importcache
+        uses: actions/cache/restore@v4
+        with:
+          path: game/.godot/imported
+          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
+          restore-keys: |
+            godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-
+
       - name: Export the Xcode project from Godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          WITH_IAP: ${{ inputs.with_iap || false }}
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
@@ -171,7 +215,20 @@ jobs:
           sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/" game/export_presets.cfg
           sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
           mkdir -p build/ios
-          "$GODOT" --headless --audio-driver Dummy --path game --import
+          # iOS reads ETC2/ASTC only: skip the desktop S3TC/BPTC pass on the runner. The repo's project.godot is unchanged.
+          perl -0pi -e 's/(textures\/vram_compression\/import_etc2_astc=true)/$1\ntextures\/vram_compression\/import_s3tc_bptc=false/' game/project.godot
+          grep -q 'import_s3tc_bptc=false' game/project.godot || { echo "::error::S3TC/BPTC import not switched off"; exit 1; }
+          t0=$(date +%s)
+          "$GODOT" --headless --audio-driver Dummy --path game --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          t1=$(date +%s)
+          # Godot colours its progress lines: strip the escape codes, then count distinct reimported files.
+          n=$(perl -ne 's/\e\[[0-9;]*m//g; print "$1\n" if /\] reimport \| (.+)$/' "$RUNNER_TEMP/import.log" | sort -u | wc -l | tr -d ' ')
+          {
+            echo "### Godot import"
+            echo "- cache: ${{ steps.importcache.outputs.cache-matched-key || 'miss (cold)' }} (exact hit: ${{ steps.importcache.outputs.cache-hit || 'false' }})"
+            echo "- import time: $(( (t1 - t0) / 60 )) min $(( (t1 - t0) % 60 )) s"
+            echo "- reimport lines: $n"
+          } >> "$GITHUB_STEP_SUMMARY"
           "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa"
           ls -la build/ios
           # Godot 4.7 does not emit NSPrivacyTrackingDomains or NSPrivacyCollectedDataTypes: add both (empty = no tracking, no data collected).
@@ -186,7 +243,17 @@ jobs:
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$PROJ" .xcodeproj)" >> "$GITHUB_ENV"
           # The purchase code needs the StoreKit plugin inside the project: stop here when the export left it out.
-          grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
+          if [ "$WITH_IAP" = "true" ]; then
+            grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
+          fi
+
+      - name: Save the Godot import cache
+        # Saved right after the export, so a later archive or upload failure still keeps the import work.
+        if: ${{ !cancelled() && steps.importcache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: game/.godot/imported
+          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
 
       - name: Xcode and SDK versions
         run: |
@@ -222,7 +289,7 @@ jobs:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
-          UPLOAD: ${{ inputs.upload || startsWith(github.ref_name, 'ios-release-') }}
+          UPLOAD: ${{ inputs.upload || startsWith(github.ref_name, 'ios-release-') || startsWith(github.ref_name, 'ios-perf-') }}
         run: |
           set -euo pipefail
           DEST=export
@@ -249,7 +316,7 @@ jobs:
           ls -la build/ios/export || true
 
       - name: Upload IPA artifact (check runs)
-        if: ${{ !(inputs.upload || startsWith(github.ref_name, 'ios-release-')) }}
+        if: ${{ !(inputs.upload || startsWith(github.ref_name, 'ios-release-') || startsWith(github.ref_name, 'ios-perf-')) }}
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa

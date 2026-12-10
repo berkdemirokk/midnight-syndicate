@@ -39,7 +39,7 @@ func _career_keys() -> Array[String]:
 		var ev: Dictionary = EventCatalog.find(id)
 		add.call(EventCatalog.name_key(id))
 		add.call(str(ev.get("boss_rival", "")))
-		add.call("place." + str(ev.get("place", "arden")))
+		add.call("place." + str(ev.get("place", "ortakoy")))
 		add.call("tod." + str(ev.get("tod", "night")))
 		if EventCatalog.chapter_of(id) > 0:
 			add.call(EventCatalog.chapter_name_key(EventCatalog.chapter_of(id)))

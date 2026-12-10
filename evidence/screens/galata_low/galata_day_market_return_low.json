@@ -8,26 +8,45 @@
   "name": "galata_day_market_return_low",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 113,
-    "draw_calls_min": 113,
+    "draw_calls": 126,
+    "draw_calls_min": 126,
     "driver": "vulkan",
-    "fps": 734.143,
-    "frame_ms_avg": 1.362,
-    "frame_ms_p95": 2.665,
-    "frame_ms_p99": 3.808,
+    "fps": 779.94,
+    "frame_ms_avg": 1.282,
+    "frame_ms_p95": 1.68,
+    "frame_ms_p99": 3.078,
     "frames": 60,
-    "objects": 113,
+    "objects": 126,
     "os": "Windows",
-    "primitives": 87783,
+    "primitives": 55280,
     "renderer": "mobile",
     "scaling_3d_scale": 0.67,
-    "video_mem_mb": 342.363,
+    "video_mem_mb": 376.994,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-af8dcb904f9dceedb/evidence/screens/galata_low/galata_day_market_return_low.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/lane-e-landmarks-6befd5/evidence/screens/galata_low/galata_day_market_return_low.png",
   "preset": "low",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": false,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.67,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
   "scenario": "galata_low"
 }

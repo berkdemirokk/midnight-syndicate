@@ -6,16 +6,15 @@ const FlatWorld = preload("res://tests/helpers/flat_world.gd")
 const START_H: float = 0.47  ## body origin height above flat ground at rest (as in test_vehicle)
 const SCENES: Array[String] = [
 	"res://fx/rain.tscn", "res://fx/nitro_flame.tscn", "res://fx/tire_smoke.tscn",
-	"res://fx/sparks.tscn", "res://fx/speed_lines.tscn", "res://fx/headlights.tscn", "res://fx/car_fx.tscn",
+	"res://fx/sparks.tscn", "res://fx/headlights.tscn", "res://fx/car_fx.tscn",
 ]
 const SHADERS: Array[String] = [
-	"res://shaders/wet_asphalt.gdshader", "res://shaders/neon.gdshader", "res://shaders/speed_lines.gdshader",
+	"res://shaders/wet_asphalt.gdshader", "res://shaders/neon.gdshader",
 ]
 ## Uniform that must exist once each shader has compiled (a failed compile lists no uniforms).
 const SHADER_PROBE_UNIFORM: Dictionary = {
 	"res://shaders/wet_asphalt.gdshader": "planar_vp",
 	"res://shaders/neon.gdshader": "energy",
-	"res://shaders/speed_lines.gdshader": "intensity",
 }
 
 
@@ -171,21 +170,6 @@ func test_nitro_start_at_rest_does_not_start_tyre_smoke() -> void:
 	await cleanup([car])
 
 
-func test_speed_lines_schedule() -> void:
-	var sl := load("res://fx/speed_lines.tscn").instantiate() as SpeedLines
-	add(sl)
-	await frames(1)
-	check_range(sl.intensity_for(140.0, true), 0.0, 0.0, "speed lines show below 150 km/h with nitro")
-	check_range(sl.intensity_for(120.0, false), 0.0, 0.0, "speed lines show at 120 km/h")
-	check(sl.intensity_for(200.0, true) > 0.5, "speed lines weak at 200 km/h with nitro")
-	check_range(sl.intensity_for(220.0, false), 0.0, 0.0, "speed lines show without nitro (owner: no edge smear when not boosting)")
-	check(sl.intensity_for(200.0, true) > sl.intensity_for(200.0, false), "nitro does not strengthen speed lines")
-	sl.set_speed(200.0, true)
-	check(sl.get_intensity() > 0.5, "set_speed did not reach the shader")
-	sl.queue_free()
-	await frames(1)
-
-
 func test_hit_above_threshold_triggers_sparks() -> void:
 	var car := ArcadeCar.new()
 	car.spec = load(SPEC_PATH) as CarSpec
@@ -202,18 +186,6 @@ func test_hit_above_threshold_triggers_sparks() -> void:
 	await cleanup([car])
 
 
-func test_default_car_fx_has_no_speed_lines_overlay() -> void:
-	# race_scene gives every car a CarFx; an opponent must not draw a full-screen overlay.
-	var car := ArcadeCar.new()
-	car.spec = load(SPEC_PATH) as CarSpec
-	add(car)
-	var fx := load("res://fx/car_fx.tscn").instantiate() as CarFx
-	car.add_child(fx)
-	await frames(2)
-	check(fx.speed_lines == null, "default CarFx built a speed-lines overlay")
-	await cleanup([car])
-
-
 func test_freeing_car_leaves_no_orphans() -> void:
 	var before: int = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
 	var car := ArcadeCar.new()
@@ -226,19 +198,6 @@ func test_freeing_car_leaves_no_orphans() -> void:
 	var after: int = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
 	metric("node_delta_after_free", after - before)
 	check(after <= before, "node count grew by %d after freeing the car" % (after - before))
-
-
-func test_speed_lines_intensity_clamps() -> void:
-	var sl := load("res://fx/speed_lines.tscn").instantiate() as SpeedLines
-	add(sl)
-	sl.set_intensity(5.0)
-	check_range(sl.get_intensity(), 1.0, 1.0, "intensity above 1")
-	sl.set_intensity(-3.0)
-	check_range(sl.get_intensity(), 0.0, 0.0, "intensity below 0")
-	sl.set_intensity(0.4)
-	check_range(sl.get_intensity(), 0.4, 0.4, "intensity 0.4")
-	sl.queue_free()
-	await frames(1)
 
 
 func test_tyre_smoke_silent_on_straight_acceleration_above_40() -> void:

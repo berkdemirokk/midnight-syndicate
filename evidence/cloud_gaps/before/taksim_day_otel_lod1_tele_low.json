@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    960,
+    540
+  ],
+  "luma_max": 0.996,
+  "luma_min": 0.0,
+  "name": "taksim_day_otel_lod1_tele_low",
+  "perf": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "draw_calls": 171,
+    "draw_calls_min": 159,
+    "driver": "vulkan",
+    "fps": 2.01,
+    "frame_ms_avg": 497.553,
+    "frame_ms_p95": 576.8,
+    "frame_ms_p99": 626.533,
+    "frames": 60,
+    "objects": 171,
+    "os": "Linux",
+    "primitives": 99190,
+    "renderer": "mobile",
+    "scaling_3d_scale": 0.7,
+    "video_mem_mb": 299.476,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "png": "/home/user/midnight-syndicate/evidence/screens/taksim_gate/taksim_day_otel_lod1_tele_low.png",
+  "preset": "low",
+  "render": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_type": "cpu",
+    "anisotropic_filtering": 4,
+    "gallivm_perf": "nopt",
+    "lighting_valid": true,
+    "msaa_3d": 0,
+    "phone_profile": true,
+    "preset": "low",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 0.7,
+    "screen_space_aa": "fxaa",
+    "showroom": false,
+    "software_renderer": true,
+    "viewport_size": [
+      960,
+      540
+    ]
+  },
+  "scenario": "taksim_gate"
+}

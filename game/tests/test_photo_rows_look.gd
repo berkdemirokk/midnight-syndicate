@@ -71,8 +71,8 @@ func test_plain_groups_keep_plain_roofs() -> void:
 	pf.free()
 
 ## Bogaz party walls are dressed (wall_fx): the window grid is sized from the group (eave height, shop band, four storeys, half width);
-## the other tracks' rows keep the plain textured walls.
-func test_bogaz_party_walls_are_dressed_and_other_tracks_are_not() -> void:
+## Maslak keeps plain textured walls; Ortakoy uses the modern style.
+func test_party_wall_dressing_per_track() -> void:
 	var group: Dictionary = _group()
 	check(bool(group.get("wall_fx", false)), "the bogaz group does not ask for dressed walls")
 	var pf := PhotoFronts.new()
@@ -87,9 +87,16 @@ func test_bogaz_party_walls_are_dressed_and_other_tracks_are_not() -> void:
 		check(is_equal_approx(float(m.get_shader_parameter("storey_h")) * float(PhotoFronts.WALL_STOREYS), h - shop_m), "four storeys do not fill the wall above the shop")
 		check(is_equal_approx(float(m.get_shader_parameter("wall_uv_m")), float(group["wall_uv"])), "wall_uv_m differs from the house mesh UV scale")
 	pf.free()
-	for track: String in ["istanbul_galata", "istanbul_maslak", "city_01"]:
-		for g: Variant in (PhotoFronts.SETS[track]["groups"] as Array):
-			check(not bool((g as Dictionary).get("wall_fx", false)), "%s rows must not get the Bogaz window grid" % track)
+	# Maslak's office rows stay plain; Ortakoy's brick rows are dressed in the modern style (no timber, shutters or
+	# cumba), so they never borrow the Bosphorus look; Galata's brick market rows take the Istanbul style.
+	for g: Variant in (PhotoFronts.SETS["istanbul_maslak"]["groups"] as Array):
+		check(not bool((g as Dictionary).get("wall_fx", false)), "istanbul_maslak rows must not get the dressed window grid")
+	var city_dressed: int = 0
+	for g: Variant in (PhotoFronts.SETS["city_01"]["groups"] as Array):
+		if bool((g as Dictionary).get("wall_fx", false)):
+			city_dressed += 1
+			check(is_equal_approx(float((g as Dictionary).get("wall_style", 0.0)), 1.0), "city_01 dressed rows must use the modern wall style")
+	check(city_dressed >= 1, "city_01: the brick street rows lost their dressed party walls")
 
 ## Each placed Bogaz house carries its own id in UV2.x (the shader seeds paint, window module, shutters, bay windows and the
 ## lit level from it), and neighbours along a frontage never share one.

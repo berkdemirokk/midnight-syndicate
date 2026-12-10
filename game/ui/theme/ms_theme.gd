@@ -1,7 +1,7 @@
 class_name MSTheme
 extends RefCounted
 ## STREET EMPIRE look for every menu and the race HUD. Tokens and rules: docs/design/UI_STYLE.md and
-## docs/brand/BRAND_GUIDELINES.md. Fonts are OFL files in assets/branding/fonts (Anton display, Manrope UI) wrapped in
+## docs/brand/BRAND_GUIDELINES.md. Fonts are OFL files in assets/branding/fonts (Chakra Petch display, Inter UI, Anton wordmark) wrapped in
 ## FontVariation; shapes are StyleBoxFlat with chamfered corners and drawn textures.
 ## The class keeps its old name and constant names so every screen restyles through this one file. The old colour
 ## names are aliases of the brand tokens: CYAN is the accent (racing red), MAGENTA the focus ring (pearl).
@@ -58,12 +58,40 @@ const PHONE_BUTTON_H: float = 124.0  ## 44.6 pt on a 393 pt tall iPhone screen
 const PRIMARY_FILL: Color = RED
 const PLATE_BG: Color = Color(0.039, 0.043, 0.051, 0.74)  ## backing plate under HUD clusters, readable on bright signage
 
+# UI system 2026-12-08 (docs/ui/UI_SYSTEM.md). Type scale in base px at 1080 px; px() lifts it 1.5x on a phone.
+const TYPE_HERO: int = 118  ## the one number a screen is about: finish position, speed
+const TYPE_DISPLAY: int = 64  ## screen title, car name on the hero
+const TYPE_TITLE: int = 40  ## card and section titles
+const TYPE_HEADING: int = 30  ## stat values, button labels on a phone
+const TYPE_BODY: int = 24  ## running text
+const TYPE_LABEL: int = 20  ## caps captions; the phone floor (FONT_FLOOR_PX) still applies
+# Spacing on the 8 px grid.
+const SP_XS: int = 4
+const SP_S: int = 8
+const SP_M: int = 16
+const SP_L: int = 24
+const SP_XL: int = 32
+const SP_2XL: int = 48
+const SP_3XL: int = 64
+# Motion: one authored move per screen, exponential ease-out, nothing bounces except the press release.
+const MOTION_ENTER_S: float = 0.22
+const MOTION_EXIT_S: float = 0.14
+const MOTION_SLIDE_PX: float = 24.0
+const MOTION_STAGGER_S: float = 0.04
+const MOTION_PRESS_S: float = 0.06
+const MOTION_RELEASE_S: float = 0.14
+const MOTION_COUNT_S: float = 0.9
+const PRESS_SCALE: float = 0.96
+
 const FONT_DIR: String = "res://assets/branding/fonts/"
+## A role is a file, or [variable file, weight]. Chakra Petch + Inter won the 2026-12-07 comparison (evidence/screens/
+## ui_font_compare); the wordmark keeps Anton so it matches the printed brand on signs, boards and the icon.
 const FONT_FILES: Dictionary = {
-	"display": "Anton-Regular.ttf",
-	"ui_medium": "Manrope-Medium.ttf",
-	"ui_bold": "Manrope-Bold.ttf",
-	"ui_heavy": "Manrope-ExtraBold.ttf",
+	"brand": "Anton-Regular.ttf",
+	"display": "ChakraPetch-Bold.ttf",
+	"ui_medium": ["Inter-Variable.ttf", 500],
+	"ui_bold": ["Inter-Variable.ttf", 700],
+	"ui_heavy": ["Inter-Variable.ttf", 800],
 }
 
 static var phone: bool = OS.has_feature("mobile")
@@ -72,6 +100,15 @@ static var _theme: Theme = null
 static var _fonts: Dictionary = {}
 static var _files: Dictionary = {}
 static var _textures: Dictionary = {}
+static var _font_override: Dictionary = {}  ## id -> Font; captures compare candidate faces without shipping them
+
+
+## Swaps the font files (keys as in FONT_FILES) and drops every cached font and the theme; empty restores the shipped set.
+static func use_fonts(files: Dictionary) -> void:
+	_font_override = files
+	_files.clear()
+	_fonts.clear()
+	_theme = null
 
 
 ## Switches phone layout on or off (tests and captures use it to preview the iPhone build on desktop).
@@ -109,21 +146,31 @@ static func tint(c: Color, a: float) -> Color:
 static func _file(id: String) -> Font:
 	if _files.has(id):
 		return _files[id] as Font
-	var path: String = FONT_DIR + str(FONT_FILES[id])
+	if _font_override.has(id):
+		_files[id] = _font_override[id]
+		return _files[id] as Font
+	var entry: Variant = FONT_FILES[id]
+	var path: String = FONT_DIR + str(entry[0] if entry is Array else entry)
 	var f: Font = load(path) as Font if ResourceLoader.exists(path) else null
 	if f == null:
 		f = ThemeDB.fallback_font
+	elif entry is Array:
+		var v := FontVariation.new()
+		v.base_font = f
+		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): int(entry[1])}  # int tag: the "wght" string key left the weight unapplied
+		f = v
 	_files[id] = f
 	return f
 
 
 ## kind:
-##   "body"    Manrope Medium, running text
-##   "bold"    Manrope ExtraBold, buttons and titles in the UI face
-##   "digits"  Manrope ExtraBold with tabular figures (times, money, counters)
-##   "tracked" Manrope Bold, spaced: captions and labels in capitals
-##   "display" Anton, upright: headlines, big numbers (speed, position)
-##   "slant"   Anton leaning 8 degrees: wordmark, hero titles
+##   "body"    Inter Medium, running text
+##   "bold"    Inter ExtraBold, buttons and titles in the UI face
+##   "digits"  Inter ExtraBold with tabular figures (times, money, counters)
+##   "tracked" Inter Bold, spaced: captions and labels in capitals
+##   "display" Chakra Petch Bold, upright: headlines, big numbers (speed, position)
+##   "slant"   Chakra Petch Bold leaning 8 degrees: hero titles, menu entries
+##   "brand"   Anton, upright: the STREET EMPIRE wordmark only (Logotype leans it)
 static func font(kind: String) -> Font:
 	if _fonts.has(kind):
 		return _fonts[kind] as Font
@@ -140,12 +187,20 @@ static func font(kind: String) -> Font:
 		"display":
 			f.base_font = _file("display")
 			f.spacing_glyph = 1
+		"brand":
+			f.base_font = _file("brand")
+			f.spacing_glyph = 1
 		"slant":
 			f.base_font = _file("display")
 			f.spacing_glyph = 1
 			f.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-SKEW_RATIO, 1.0), Vector2.ZERO)
 		_:
 			f.base_font = _file("ui_medium")
+	# nested FontVariation drops the inner weight: lift it onto this variation
+	var inner: FontVariation = f.base_font as FontVariation
+	if inner != null:
+		f.variation_opentype = inner.variation_opentype
+		f.base_font = inner.base_font
 	_fonts[kind] = f
 	return f
 
@@ -241,6 +296,68 @@ static func check_texture(px: int, filled: bool) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
 	_textures[key] = tex
 	return tex
+
+
+## BACK (UI_SYSTEM): a ghost button with a left chevron, at least 44 pt tall on a phone. Every screen uses this one,
+## placed top-left at the safe inset (place_back) or as the first child of a top bar.
+static func back_button(handler: Callable, text: String = "") -> Button:
+	var b := Button.new()
+	b.name = "Back"
+	b.theme_type_variation = &"GhostButton"
+	b.text = text if not text.is_empty() else I18n.t("common.back")
+	b.icon = GarageHud._line_icon_texture("back", px(22))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(px(150), button_h())
+	b.add_theme_font_override("font", font("bold"))
+	b.add_theme_font_size_override("font_size", font_px(px(TYPE_LABEL + 2)))
+	b.pressed.connect(func() -> void: UiSounds.back())
+	b.pressed.connect(handler)
+	press_feedback(b)
+	return b
+
+
+## Pins `b` to the top-left of a full-rect parent, SP_2XL in from the safe inset (the same spot on every screen).
+static func place_back(b: Control) -> void:
+	var ins: Vector4 = safe_insets()
+	b.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	b.position = Vector2(ins.x + px(SP_2XL) * 0.5, ins.y + px(SP_L))
+
+
+## Screen header (UI_SYSTEM): BACK top-left at the safe inset, then the screen title in `slant` at TYPE_DISPLAY on the
+## same baseline, and an optional right-hand slot (wallet, level). Added to a full-rect `parent`; returns
+## {"bar": HBoxContainer, "back": Button, "title": Label, "right": HBoxContainer}. Content starts at header_bottom().
+static func screen_header(parent: Control, title: String, back_handler: Callable) -> Dictionary:
+	var ins: Vector4 = safe_insets()
+	var bar := HBoxContainer.new()
+	bar.name = "Header"
+	bar.add_theme_constant_override("separation", px(SP_L))
+	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_left = ins.x + px(SP_XL)
+	bar.offset_right = -(ins.z + px(SP_2XL))
+	bar.offset_top = ins.y + px(SP_M)
+	bar.offset_bottom = bar.offset_top + button_h()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bar)
+	var back: Button = back_button(back_handler)
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(back)
+	var t: Label = make_label(title, "slant", px(TYPE_DISPLAY), TEXT)
+	t.name = "Title"
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.clip_text = true
+	bar.add_child(t)
+	var right := HBoxContainer.new()
+	right.name = "Right"
+	right.add_theme_constant_override("separation", px(SP_M))
+	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(right)
+	return {"bar": bar, "back": back, "title": t, "right": right}
+
+
+## Canvas y where content starts under screen_header() (header plus SP_L).
+static func header_bottom() -> float:
+	return safe_insets().y + px(SP_M) + button_h() + px(SP_L)
 
 
 ## Safe-area insets in window pixels as (left, top, right, bottom). Zero when the platform reports none.
@@ -402,3 +519,56 @@ static func build() -> Theme:
 	th.set_constant("v_separation", "GridContainer", GRID_PX)
 	_theme = th
 	return th
+
+
+## Settings.reduced_motion "off" keeps every UI move still (fades stay, slides and scales go).
+static func _still() -> bool:
+	var st: Node = Engine.get_main_loop().root.get_node_or_null("Settings") if Engine.get_main_loop() is SceneTree else null
+	return st != null and str(st.get("reduced_motion")) == "off"
+
+
+## Screen or floating panel entrance: fade in and slide MOTION_SLIDE_PX from the right, expo ease-out.
+## Use on nodes a container does not place (a container would snap the slide); container children use fade_in().
+static func enter(c: Control, delay: float = 0.0) -> Tween:
+	var tw: Tween = c.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	c.modulate.a = 0.0
+	tw.tween_property(c, "modulate:a", 1.0, MOTION_ENTER_S).set_delay(delay)
+	if not _still():
+		var to: Vector2 = c.position
+		c.position = to + Vector2(MOTION_SLIDE_PX, 0.0)
+		tw.parallel().tween_property(c, "position", to, MOTION_ENTER_S).set_delay(delay)
+	return tw
+
+
+## Fade a list of items in one after another (rows, cards), MOTION_STAGGER_S apart.
+static func stagger(items: Array, delay: float = 0.0) -> void:
+	for i: int in items.size():
+		var c: CanvasItem = items[i] as CanvasItem
+		if c == null:
+			continue
+		c.modulate.a = 0.0
+		c.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT) 			.tween_property(c, "modulate:a", 1.0, MOTION_ENTER_S).set_delay(delay + MOTION_STAGGER_S * i)
+
+
+## Press feedback: the button dips to PRESS_SCALE on touch and springs back on release.
+static func press_feedback(b: BaseButton) -> void:
+	if b.has_meta("ms_press"):
+		return
+	b.set_meta("ms_press", true)
+	b.button_down.connect(func() -> void: _press_to(b, PRESS_SCALE, MOTION_PRESS_S, Tween.TRANS_QUAD))
+	b.button_up.connect(func() -> void: _press_to(b, 1.0, MOTION_RELEASE_S, Tween.TRANS_BACK))
+
+
+static func _press_to(b: BaseButton, s: float, t: float, trans: Tween.TransitionType) -> void:
+	if _still() or not b.is_inside_tree():
+		return
+	b.pivot_offset = b.size * 0.5
+	b.create_tween().set_trans(trans).set_ease(Tween.EASE_OUT).tween_property(b, "scale", Vector2(s, s), t)
+
+
+## Counts a number up on `label` with expo ease-out; `fmt` turns the int into text (money, rep, time).
+static func count_up(label: Label, to: int, fmt: Callable, dur: float = MOTION_COUNT_S, from: int = 0) -> Tween:
+	var tw: Tween = label.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float) -> void: label.text = str(fmt.call(roundi(v))), float(from), float(to), dur)
+	return tw
+

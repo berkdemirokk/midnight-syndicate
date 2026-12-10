@@ -44,7 +44,7 @@ Suggested answers (owner confirms each in App Store Connect; the form wording ma
 | Simulated gambling, real gambling, contests | None | No wagers, no real-money play. Cash is earned by racing. |
 | Unrestricted web access | No | No web view or browser. LAN online code exists but stays off unless `NetConfig.ENABLED` is true or the app is launched with `--experimental-online` (net/net_config.gd); iOS users cannot pass that flag. |
 | User-generated content, messaging, ads, loot boxes | No | None. |
-| In-app purchases | Yes | BLOCKED(owner): five one-time cosmetic or reservation products on agent/monetization; answer again in App Store Connect and record the tier. |
+| In-app purchases | No | Owner decision 2026-12-07: 1.0 is free, no in-app purchases, store button removed from all builds (BLOCKERS B24). |
 | Profanity, sexual content, alcohol, tobacco, drugs, medical | None | None found in i18n strings or assets. Owner confirms. |
 
 Expected tier: the result shown by App Store Connect after the owner answers is the only one that counts.

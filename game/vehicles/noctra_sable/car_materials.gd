@@ -10,7 +10,7 @@ extends RefCounted
 const PER_CAR: PackedStringArray = ["M_Paint", "M_Rim", "M_LightRear", "M_Plate"]  ## the plate is per car: shared, every car wore the first loaded car's number
 const KNOWN: PackedStringArray = [
 	"M_Paint", "M_Pillar", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
-	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate",
+	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood",
 ]
 const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red from the brief
 ## The player's default silver (GameState.DEFAULT_RIM "c0c0c0" = 0.753; tests/test_car_materials.gd keeps the two equal).
@@ -26,7 +26,7 @@ const FINISH_SOLID: int = 0
 const FINISH_METALLIC: int = 1
 const FINISH_PEARL: int = 2
 const DEFAULT_FINISH: int = FINISH_METALLIC
-const PAINT_METALLIC: float = 0.32  ## metallic finish; solid uses 0.0, pearl PAINT_PEARL_METALLIC
+const PAINT_METALLIC: float = 0.55  ## metallic finish; solid uses 0.0, pearl PAINT_PEARL_METALLIC. 0.32 until 2026-12-07: silver read as milky white plastic at night (concept parity phase 6)
 const PAINT_PEARL_METALLIC: float = 0.6
 const PAINT_PEARL_RIM: float = 0.35  ## pearl sheen at grazing angles (no iridescence in StandardMaterial3D on Godot 4.7)
 const PAINT_ROUGHNESS: float = 0.3  ## base; the flake roughness map (0.67..1.0 red) gives 0.16..0.24: a tight lobe, so night lamps make crisp highlights instead of a pink wash
@@ -55,6 +55,14 @@ const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a
 ## deck highlight into foil (a High 0.2 was worse), so Low carries no beads at all: the wide wet lobe is the sheen, and the
 ## normal map and its triplanar samples drop out of the phone's paint shader.
 const RAIN_BEAD_SCALE_LOW: float = 0.0
+## High/Medium since 2026-12-07 (concept parity phase 6, the Istiklal concept's beaded silver coupe): discrete domed drops
+## in the layered paint shader (car_paint.gdshader "drops") replace the bead normal map. Each drop is its own sharp point
+## of lamp light and the coat between them stays one smooth mirror; drops under 2 px fade into the wet sheen. Low keeps none.
+## Lane B round 3 (lead review 2026-12-08): 0.55 tilt at 70 cells/m read as a coarse red glitter over the whole body
+## at race distance. Half the tilt and finer cells: the beads stay as points of lamp light up close and fade into the wet
+## sheen sooner (the shader fades a drop under ~2 px).
+const RAIN_DROPS: float = 0.28
+const RAIN_DROP_CELLS: float = 100.0  ## per metre: 10 mm cells (car_paint.gdshader default 70)
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
 const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
@@ -71,7 +79,7 @@ const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
 const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear coat
-const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest: well above the glow threshold (1.3), so running lights bloom at night (1.9 until 2026-12-04: a thin red bar with no halo in the chase view)
+const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest, above the glow threshold (1.3) (1.9 until 2026-12-04: a thin red bar with no halo; 4.0 from 2026-12-07 to 2026-12-09: night tail lamps bloomed into a red blob, gap audit row 17)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
 const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
@@ -96,7 +104,8 @@ const LED_MAP_SIZE: Vector2i = Vector2i(128, 32)  ## texels per segment, per row
 ## Surfaces of these materials use the mesh's vertex colours when it has them: the licensed cars carry every part's
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
-const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint"]
+const WOOD_TILING: float = 0.9  ## one grain tile = 1.1 m: a few growth rings per panel
+const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint", "M_Wood"]
 const SHADOW_CASTERS: PackedStringArray = [
 	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "wheel_rig",
 ]
@@ -230,7 +239,8 @@ static func set_wet(car: Node, wet: bool, low: bool = false) -> void:
 	if not wet:
 		return
 	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
-		m.normal_scale = RAIN_BEAD_SCALE_LOW if low else RAIN_BEAD_SCALE
+		m.set_meta("rain_drops", 0.0 if low else RAIN_DROPS)  # read by layer_paint
+		m.normal_scale = RAIN_BEAD_SCALE_LOW if low or RAIN_DROPS > 0.0 else RAIN_BEAD_SCALE
 		m.normal_enabled = m.normal_scale > 0.0
 		m.normal_texture = _tex_file("car_rain_beads_normal.png")
 		m.uv1_triplanar = true
@@ -314,6 +324,8 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("rim_tint", src.rim_tint)
 	sm.set_shader_parameter("depth", depth)
 	sm.set_shader_parameter("flake_strength", flake)
+	sm.set_shader_parameter("drops", float(src.get_meta("rain_drops", 0.0)))
+	sm.set_shader_parameter("drop_cells", RAIN_DROP_CELLS)
 	var normal_on: bool = src.normal_enabled and src.normal_texture != null
 	if normal_on and src.uv1_triplanar:  # rain beads
 		sm.set_shader_parameter("bead_nrm", src.normal_texture)
@@ -445,6 +457,18 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 			m.clearcoat_enabled = true
 			m.clearcoat = CARBON_CLEAR
 			m.clearcoat_roughness = CARBON_CLEAR_ROUGHNESS
+		"M_Wood":
+			# varnished woodie panels: the part's own tone (vertex colour) times a grain picture, under a deep clear coat.
+			# Object-space triplanar (the licensed cars have no UVs); grain along the car's length on sides and tailgate.
+			m.albedo_texture = _tex_file("car_wood_grain.jpg")
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3(WOOD_TILING, WOOD_TILING, WOOD_TILING)
+			m.roughness = 0.42
+			m.metallic = 0.0
+			m.clearcoat_enabled = true
+			m.clearcoat = PAINT_CLEAR
+			m.clearcoat_roughness = PAINT_CLEAR_ROUGHNESS
+			_grazing_filter(m)
 	if part_colours:
 		_use_part_colours(m, nm)
 	return m

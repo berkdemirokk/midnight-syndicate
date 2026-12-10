@@ -66,3 +66,29 @@ func test_measured_fit_frames_the_car_in_the_free_rect() -> void:
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)
+
+
+## 2026-12-07 showroom polish: a hatch is framed smaller than a supercar, the rim light follows the camera from behind
+## the car, and the stat bars are thick enough to read on a phone.
+func test_class_framing_rim_light_and_stat_bars() -> void:
+	const GarageScript = preload("res://ui/garage/garage.gd")
+	check(float(GarageScript.CLASS_FILL.get("hatch", 1.0)) < float(GarageScript.CLASS_FILL.get("super", 1.0)), "a hatch fills less of the frame than a supercar")
+	check(not GarageScript.CLASS_FILL.has("super") and not GarageScript.CLASS_FILL.has("hyper"), "supercars keep the full fill")
+	for phone: bool in [false, true]:
+		MSTheme.set_phone(phone)
+		var g: Node = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate()
+		add(g)
+		await frames(4)
+		var rim: DirectionalLight3D = g.find_child("Rim", true, false) as DirectionalLight3D
+		var cam: Camera3D = g.get_camera()
+		check(rim != null and not rim.shadow_enabled, "phone=%s: a shadowless rim light" % str(phone))
+		if rim != null:
+			var view: Vector3 = -cam.global_transform.basis.z
+			var shine: Vector3 = -rim.global_transform.basis.z
+			check(Vector2(shine.x, shine.z).dot(Vector2(view.x, view.z)) < 0.0, "phone=%s: the rim shines back toward the lens" % str(phone))
+		for s: String in ["speed", "accel", "handling", "nitro"]:
+			var bar: Control = g.find_child("StatBar_" + s, true, false) as Control
+			check(bar != null and bar.custom_minimum_size.y >= MSTheme.px(8.0) - 0.5, "phone=%s: %s bar %s px tall" % [str(phone), s, str(bar.custom_minimum_size.y) if bar else "missing"])
+		g.queue_free()
+		await frames(2)
+	MSTheme.set_phone(false)

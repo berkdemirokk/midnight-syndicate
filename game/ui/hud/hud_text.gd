@@ -25,7 +25,9 @@ var atlas_key: int = 0  ## the font file behind the face: items with the same si
 func _init(kind: String = "digits", px: int = 18, col: Color = MSTheme.TEXT, outline: bool = false) -> void:
 	_font = MSTheme.font(kind)
 	var base: Font = (_font as FontVariation).base_font if _font is FontVariation else _font
-	atlas_key = base.get_instance_id() if base != null else 0
+	# one variable file at two weights is two glyph atlases: the weight is part of the key
+	var coords: Dictionary = (_font as FontVariation).variation_opentype if _font is FontVariation else {}
+	atlas_key = hash([base.get_instance_id(), coords]) if base != null else 0
 	size_px = px
 	color = col
 	outlined = outline

@@ -7,7 +7,7 @@ Run from the repo root:
 
 The meydan stretch of the Taksim Ridge Loop (s 1903..2033 of the 2049 m lap) gets an open city square on the left side of
 the road: stone apron in six tiles that follow the road bend, a guard wall of stone bollards with an iron rail, one central
-monument (the "Sun Column of Arden Bay": stepped rosette, relief plinth, fluted travertine column, brass sunburst crown), a
+monument (the "Sun Column of Taksim": stepped rosette, relief plinth, fluted travertine column, brass sunburst crown), a
 short heritage tram line (flush rails, catenary) with one vintage two-tone car, lamp standards, benches and tree planters.
 The geometry plan is assets_src/world/tracks/istanbul_taksim/taksim_square_plan.py (shared with the layout patch).
 
@@ -280,7 +280,7 @@ def build_tile_colliders(k):
         q = P(0)
         pts = []
         for s in (s0 - 0.12, s1 + 0.12):
-            pts.append((B(plan.pt(s, 9.12), o), B(plan.pt(s, 9.48), o)))
+            pts.append((B(plan.pt(s, 9.12 + plan.WIDEN_M), o), B(plan.pt(s, 9.48 + plan.WIDEN_M), o)))
         (i0, o0), (i1, o1) = pts
         zb, zt = V((0, 0, -0.3)), V((0, 0, 1.55))
         q.hexa([i0 + zb, o0 + zb, o1 + zb, i1 + zb, i0 + zt, o0 + zt, o1 + zt, i1 + zt], 0)

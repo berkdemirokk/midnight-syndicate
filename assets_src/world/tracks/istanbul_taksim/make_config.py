@@ -21,6 +21,8 @@ CFG = os.path.join(HERE, "..", "configs")
 design = json.load(open(os.path.join(HERE, "taksim_centerline_design.json"), encoding="utf-8"))
 P = design["points"]
 OFFSET_M = 130.0
+ROAD_W = 12.6  ## three 4.2 m lanes (was 10.5): lead brief 2026-12-08, open and fast; every lateral constant moves out WIDEN_M
+WIDEN_M = (ROAD_W - 10.5) / 2.0
 OUT = [P[i] for i in range(4, 38)]  # design frame [x_east, z_south, height]
 d = (OUT[-1][0] - OUT[0][0], OUT[-1][1] - OUT[0][1])
 L = math.hypot(*d)
@@ -54,6 +56,21 @@ def arc(a, b, bulge_dir, h0, h1, n):
     return pts
 
 
+# Feel pass (lead brief 2026-12-08, owner iPhone test: "fast and open, not a dark canyon"): the outbound avenue's long
+# straight gets one gentle S-bend, a lateral sine of S_AMP_M over one S_WAVE_M between S_FROM_M and S_FROM_M + S_WAVE_M,
+# eased in and out (smoothstep window), so the start grid before it and the tram stop (s 650) and the arch (s 764)
+# after it stay on the straight. Min radius ~300 m: flat out at 200+ km/h, but it reads as a sweeping street.
+S_AMP_M, S_WAVE_M, S_FROM_M = 12.0, 360.0, 250.0
+acc = [0.0]
+for i in range(1, len(OUT)):
+    acc.append(acc[-1] + math.dist(OUT[i - 1][:2], OUT[i][:2]))
+for i, a in enumerate(acc):
+    u = (a - S_FROM_M) / S_WAVE_M
+    if u <= 0.0 or u >= 1.0:
+        continue
+    win = math.sin(math.pi * u) ** 2  # zero slope at both ends of the bend
+    dl = S_AMP_M * win * math.sin(2.0 * math.pi * u)
+    OUT[i] = [round(OUT[i][0] + perp[0] * dl, 1), round(OUT[i][1] + perp[1] * dl, 1), OUT[i][2]]
 north = arc(OUT[-1], RET[0], fwd, OUT[-1][2], RET[0][2], 8)
 # Hotel street chicane: a left-right kink of 11 m toward the avenue in the middle of the return (RET 13-19).
 for k, dl in zip(range(13, 20), [0.0, 4.0, 9.0, 11.0, 9.0, 4.0, 0.0]):
@@ -80,8 +97,8 @@ r["out_dir"] = "assets_src/world/tracks/istanbul_taksim/road_out"
 r["render_dir"] = "assets_src/world/tracks/istanbul_taksim/road_renders"
 r["cp"] = [[float(p[0]), float(-p[1]), round(float(p[2]) - BASE_H, 2)] for p in PTS]
 n = len(r["cp"])
-r["road_w"] = 10.5
-r["narrow_w"] = 10.5
+r["road_w"] = ROAD_W
+r["narrow_w"] = ROAD_W
 r["grade_max"] = 0.06
 r["dist_names"] = ["Cumhuriyet Caddesi", "Harbiye Virajı", "Otel Sokağı", "Meydan Apronu"]
 no, nn, nr, ns = len(OUT), len(north), len(RET), len(south)
@@ -102,8 +119,8 @@ Ly = c["layout"]
 Ly["out_dir"] = "assets_src/world/tracks/istanbul_taksim/layout_out"
 Ly["seed"] = 20261203
 Ly["lap_range"] = [1900.0, 2400.0]
-Ly["min_cl_m"] = 8.8
-Ly["canopy_min_m"] = 6.6
+Ly["min_cl_m"] = round(8.8 + WIDEN_M, 2)
+Ly["canopy_min_m"] = round(6.6 + WIDEN_M, 2)
 Ly["racing_line_max_shift_m"] = 2.2
 Ly["districts"] = {"0": "cumhuriyet", "1": "harbiye", "2": "otel", "3": "meydan"}
 Ly["district_names"] = {str(i): nm for i, nm in enumerate(r["dist_names"])}
@@ -111,7 +128,8 @@ Ly["sign_p"] = {"0": 0.8, "1": 0.6, "2": 0.7, "3": 0.5}
 Ly["fixed_buildings"] = []
 Ly["extra_building_catalogs"] = ["assets_src/world/kit_istanbul/out/catalog.json", "assets_src/world/kit_istanbul_modular/out/catalog.json"]
 # Pools: the Taksim families (bld_tk_*: pre-1950 stone apartments a1-a3, travertine slab b1, hotels c1-c2) carry every district;
-# a few existing blocks (Yildirim apartman, Dolapdere stone) are mixed in only for variety. Falls back to the Dolapdere families, then
+# Taksim variants a4-a6 (cumba sand stucco, cream stucco, red brick) replaced the Yildirim apartman blocks d1/d2/e1 one for one
+# (same widths; the shipped layout was swapped in place); one Dolapdere stone block stays for variety. Falls back to the Dolapdere families, then
 # to the apartman kit, when the Taksim families are not built.
 KIT = os.path.join(HERE, "..", "..", "kit_istanbul_modular", "out", "catalog.json")
 cat = json.load(open(KIT, encoding="utf-8"))
@@ -124,10 +142,10 @@ APT = ["bld_apt_a1", "bld_apt_a2", "bld_apt_b1", "bld_apt_b2", "bld_apt_c1", "bl
        "bld_ahsap_row_a", "bld_ahsap_row_b", "bld_ahsap_row_c"]
 if len(tk) >= 6:
     # (weights by repetition) avenue: stone apartments and slabs; Harbiye bend: mostly stone; hotel street: hotels and slabs; square apron: slabs and hotels
-    Ly["bld_pool"] = {"0": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_tk_a1", "bld_apt_d1"],
+    Ly["bld_pool"] = {"0": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_b1", "bld_tk_c2", "bld_tk_a1", "bld_tk_a4"],
                       "1": ["bld_tk_a1", "bld_tk_a2", "bld_tk_a3", "bld_tk_a3", "bld_tk_b1", "bld_dd_g1"],
-                      "2": ["bld_tk_c1", "bld_tk_c2", "bld_tk_b1", "bld_tk_a3", "bld_tk_a1", "bld_tk_c1", "bld_apt_d2"],
-                      "3": ["bld_tk_b1", "bld_tk_c1", "bld_tk_c2", "bld_tk_a3", "bld_tk_a2", "bld_apt_e1"]}
+                      "2": ["bld_tk_c1", "bld_tk_c2", "bld_tk_b1", "bld_tk_a3", "bld_tk_a1", "bld_tk_c1", "bld_tk_a5"],
+                      "3": ["bld_tk_b1", "bld_tk_c1", "bld_tk_c2", "bld_tk_a3", "bld_tk_a2", "bld_tk_a6"]}
     import city_sign_fit
     Ly["sign_fit"]["bays"].update(city_sign_fit.sign_fit_bays())
 else:

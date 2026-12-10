@@ -1,0 +1,42 @@
+extends "res://tests/test_case.gd"
+## Maslak street level (world/istanbul_maslak/maslak_dress.gd): gantries, plinths, bollards (and planters, benches on
+## Medium and High) are built on the pavement, the draw groups stay small, and the curtain-wall look is wired in the
+## track scene (material_looks reaches the window shader).
+
+const SCENE_PATH: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
+const MAX_DRESS_GROUPS: int = 120  ## MultiMeshInstance3D nodes of the dressing; visibility ranges cull all but about 3 chunks per kind (draws measured in the capture)
+
+
+func test_dress_builds_and_stays_on_the_ground() -> void:
+	var t: Node = (load(SCENE_PATH) as PackedScene).instantiate()
+	add(t)
+	await frames(3)
+	var dress: Node = t.get_node("MaslakDress")
+	var st: Dictionary = dress.stats
+	var kinds: Dictionary = st["kinds"]
+	check(int(st["gantries"]) >= 2, "gantries missing: %s" % str(st))
+	check(int(kinds.get("plinth", 0)) >= 20, "plinth strips missing: %s" % str(kinds))
+	check(int(kinds.get("bollard", 0)) >= 50, "kerb bollards missing: %s" % str(kinds))
+	check(int(st["multimesh"]) <= MAX_DRESS_GROUPS, "dressing draw groups over budget: %d" % int(st["multimesh"]))
+	# every gantry: both poles stand on the pavement of the road (no floating structure): footing y within 0.6 m of the road
+	for c: Node in dress.get_children():
+		if c is MeshInstance3D:
+			var mi: MeshInstance3D = c
+			check(mi.mesh != null and mi.mesh.get_surface_count() >= 2, "%s has no mesh" % mi.name)
+			var aabb: AABB = mi.mesh.get_aabb()
+			check(aabb.position.y >= -0.05 and aabb.position.y <= 0.1, "%s does not start at the ground (y %.2f)" % [mi.name, aabb.position.y])
+			check(aabb.size.x > 20.0 and aabb.size.y > 8.0, "%s is not a gantry span: %s" % [mi.name, str(aabb.size)])
+	await cleanup([t])
+
+
+func test_curtain_wall_is_wired_in_the_scene() -> void:
+	var scene: PackedScene = load(SCENE_PATH) as PackedScene
+	var t: Node = scene.instantiate()
+	var looks: Dictionary = t.get("material_looks")
+	var win: Dictionary = looks.get("M_WindowAtlas", {})
+	check(float(win.get("curtain_strength", 0.0)) > 0.0, "M_WindowAtlas has no curtain_strength")
+	var tex_path: String = String(win.get("curtain_tex", ""))
+	check(tex_path != "" and ResourceLoader.exists(tex_path), "curtain map missing: %s" % tex_path)
+	var shop: Dictionary = looks.get("M_ShopInterior", {})
+	check(float(shop.get("ceiling_strips", 0.0)) > 0.0, "lobby interiors have no ceiling strips")
+	t.free()

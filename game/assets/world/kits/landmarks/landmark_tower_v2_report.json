@@ -1,0 +1,155 @@
+{
+  "generator": "assets_src/world/kit_landmarks/build_tower_v2.py",
+  "name": "landmark_tower_v2",
+  "frame": "origin ground centre, glTF Y up, metres",
+  "budgets": {
+    "0": 20000,
+    "1": 8000,
+    "2": 2500
+  },
+  "materials": {
+    "M_Stone": [
+      0.84,
+      0.8,
+      0.71
+    ],
+    "M_Dome": [
+      0.38,
+      0.44,
+      0.45
+    ],
+    "M_Glass": [
+      0.1,
+      0.14,
+      0.2
+    ],
+    "M_Lamp": [
+      1.0,
+      0.85,
+      0.55
+    ],
+    "M_Iron": [
+      0.1,
+      0.1,
+      0.11
+    ]
+  },
+  "lods": {
+    "0": {
+      "tris": 15542,
+      "tris_after_ao": 15702,
+      "budget": 20000,
+      "within_budget": true,
+      "ao": {
+        "landmark_tower_v2_lod0": {
+          "min": 0.35,
+          "mean": 0.67,
+          "max": 1.0,
+          "loops": 31848,
+          "tris": 15702
+        }
+      },
+      "materials_used": [
+        "M_Dome",
+        "M_Glass",
+        "M_Iron",
+        "M_Lamp",
+        "M_Stone"
+      ],
+      "tris_per_material": {
+        "M_Stone": 13915,
+        "M_Dome": 1000,
+        "M_Glass": 481,
+        "M_Lamp": 112,
+        "M_Iron": 34
+      },
+      "file": "game/assets/world/kits/landmarks/landmark_tower_v2_lod0.glb"
+    },
+    "1": {
+      "tris": 4506,
+      "tris_after_ao": 4506,
+      "budget": 8000,
+      "within_budget": true,
+      "ao": {
+        "landmark_tower_v2_lod1": {
+          "min": 0.35,
+          "mean": 0.734,
+          "max": 1.0,
+          "loops": 9296,
+          "tris": 4506
+        }
+      },
+      "materials_used": [
+        "M_Dome",
+        "M_Glass",
+        "M_Iron",
+        "M_Lamp",
+        "M_Stone"
+      ],
+      "tris_per_material": {
+        "M_Stone": 3703,
+        "M_Dome": 568,
+        "M_Glass": 185,
+        "M_Lamp": 24,
+        "M_Iron": 26
+      },
+      "file": "game/assets/world/kits/landmarks/landmark_tower_v2_lod1.glb"
+    },
+    "2": {
+      "tris": 1122,
+      "tris_after_ao": 1122,
+      "budget": 2500,
+      "within_budget": true,
+      "ao": {
+        "landmark_tower_v2_lod2": {
+          "min": 0.35,
+          "mean": 0.788,
+          "max": 1.0,
+          "loops": 2246,
+          "tris": 1122
+        }
+      },
+      "materials_used": [
+        "M_Dome",
+        "M_Glass",
+        "M_Iron",
+        "M_Lamp",
+        "M_Stone"
+      ],
+      "tris_per_material": {
+        "M_Stone": 848,
+        "M_Dome": 156,
+        "M_Glass": 68,
+        "M_Lamp": 24,
+        "M_Iron": 26
+      },
+      "file": "game/assets/world/kits/landmarks/landmark_tower_v2_lod2.glb"
+    }
+  },
+  "bounds_blender_xyz": {
+    "min": [
+      -9.97,
+      -10.55,
+      0.0
+    ],
+    "max": [
+      9.97,
+      9.97,
+      67.2
+    ]
+  },
+  "size_godot_xyz_m": {
+    "x": 19.94,
+    "y_up": 67.2,
+    "z": 20.52
+  },
+  "design": "Galata-type round stone tower, original: banded shaft, set-in arched windows, open gallery with baluster parapet, arcade drum, lead cone and finial",
+  "heights_m": {
+    "shaft": 45.0,
+    "gallery_floor": 47.5,
+    "arcade_top": 54.5,
+    "total": 67.2
+  },
+  "night": "M_Glass = shaft windows, door, arcade openings; M_Lamp = gallery uplight ring, finial ball",
+  "notes": "door faces Godot +Z; window reveals 0.5-1.1 m deep"
+}

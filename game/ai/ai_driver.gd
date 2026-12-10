@@ -100,14 +100,15 @@ class NearCar extends RefCounted:
 @export var corner_hold_m: float = 50.0  ## m, how far ahead the corner check looks
 @export var edge_margin: float = 1.0  ## m, lane offsets stay this far inside the kerb line
 @export var rubber_band_max: float = 0.08  ## largest change of target speed from the rubber band
-@export var rubber_band_gap: float = 150.0  ## m, the gap where the rubber band starts and grows to full
+@export var rubber_band_gap: float = 75.0  ## m, the gap where the rubber band starts and grows to full (150 until 2026-12-08: at the feel-pass speeds
+## fields spread to 350-830 m and the band only reached full at 300 m; 75 m is about 1.5 s at race pace)
 @export var pack_lead_slow: float = 0.03  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m. Small on purpose: the field stays honest (grid slot, launch variance, skills), this only trims a runaway leader
 @export var pack_lead_throttle: float = 0.0  ## largest cut of throttle for the same rival (0 = off: a launch is no longer held back)
 @export var pack_chase_boost: float = 0.02  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
 @export var pack_free_m: float = 20.0  ## m of race distance to the reference car that cost or gain nothing
 @export var pack_span_m: float = 40.0  ## m beyond pack_free_m over which the pack effect grows to full
 @export var pack_full_s: float = 6.0  ## s after GO the pack effect is at full strength
-@export var pack_end_s: float = 14.0  ## s after GO it has faded to nothing (the rubber band beyond 150 m is the only catch-up left)
+@export var pack_end_s: float = 14.0  ## s after GO it has faded to nothing (the rubber band beyond 75 m is the only catch-up left)
 @export var brake_noise: float = 0.04  ## fraction of target speed: moves braking points earlier or later
 @export var steer_noise: float = 0.0  ## steering input units, smooth noise so drivers differ. Was 0.03: its second frequency (1.6 rad/s) sits on the pursuit loop's natural frequency (1.4 rad/s at 28 m/s), so it excited a +-1.5 m lane weave; drivers still differ by skill and brake_noise
 @export var noise_rate: float = 0.7  ## 1/s
@@ -212,6 +213,10 @@ var _traffic: Array[ArcadeCar] = []
 ## Ambient traffic: TrafficSystem.cars (shared array of TrafficCar). Untyped on purpose: naming TrafficCar here makes
 ## every -s script that uses AIDriver compile it before the Settings autoload exists (diag_*.gd would not load).
 var _obstacles: Array = []
+## Fixed obstacles on the road (the Taksim tram): nodes of the track in STATIC_OBSTACLE_GROUP with the traffic car
+## fields (placed, s, speed 0, dir), read at setup and sensed like ambient traffic. Empty on every other track.
+const STATIC_OBSTACLE_GROUP: StringName = &"ai_static_obstacle"
+var _static_obstacles: Array = []
 var _racing: bool = false
 var _mode: Mode = Mode.RACE
 var _mode_t: float = 0.0
@@ -243,6 +248,7 @@ var _pass_t: float = 0.0  ## s since the pass started
 var _cooldown_t: float = 0.0  ## s left before a new pass may start after an abort
 var _go_s: float = 0.0  ## track progress at GO
 var _go_lat: float = 0.0  ## lateral offset at GO (the grid lane)
+var grid_throttle: bool = false  ## frozen on the grid: hold the throttle (the autopilot presses it on the last lamp for a perfect start); cleared at GO
 var _grid_hold: bool = false  ## started behind the line: keep the grid lane for grid_hold_m
 var _race_t: float = 0.0  ## s since GO (racing, not reversing)
 var _race_m: float = 0.0  ## m along the race since GO, unwrapped (a lap is not wrapped back to zero)
@@ -267,6 +273,7 @@ func setup(track: Track) -> void:
 		enabled = false
 		return
 	_lane_limit = maxf(0.0, track.width * 0.5 - edge_margin)
+	_static_obstacles = track.get_tree().get_nodes_in_group(STATIC_OBSTACLE_GROUP).filter(func(o: Node) -> bool: return track.is_ancestor_of(o)) if track.is_inside_tree() else []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = noise_seed
 	_phase = PackedFloat32Array([rng.randf() * TAU, rng.randf() * TAU])
@@ -337,6 +344,7 @@ func set_reference_gap(gap: float) -> void:
 ## On GO (true) the grid lane is recorded: a car that starts behind the line keeps it for grid_hold_m.
 func set_racing(on: bool) -> void:
 	_racing = on
+	grid_throttle = false
 	_mode = Mode.RACE
 	_idle_t = 0.0
 	_anchor_s = -1.0
@@ -347,7 +355,9 @@ func set_racing(on: bool) -> void:
 		var pos: Vector3 = _car.global_position
 		_go_s = _track.get_progress(pos)
 		_go_lat = _lateral_at(pos, _go_s)
-		_grid_hold = _wrap_signed(_go_s) < 0.0
+		# Behind the painted start/finish line, not behind progress 0: on Dolapdere, Taksim and Nisantasi the line sits
+		# 70+ m along, the grid read as ahead of it, nobody held a lane and six cars steered for the racing line at once.
+		_grid_hold = _wrap_signed(_go_s - _track.get_finish_s()) < 0.0
 		_race_m = 0.0
 		_race_t = 0.0
 		_race_s_prev = _go_s
@@ -363,6 +373,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _racing:
 		inp.clear()
+		inp.throttle = 1.0 if grid_throttle else 0.0
 		if _car.speed_kmh > COAST_SPEED_KMH:
 			inp.brake = COAST_BRAKE
 		return
@@ -520,7 +531,11 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var fast_enough: bool = _car.nitro_active or _car.speed_kmh >= nitro_min_start_kmh
 	# An eager driver asks for nitro on a smaller speed error (and a conservative one waits for a bigger gap).
 	var nitro_gap: float = _nitro_gap()
-	inp.nitro = err > nitro_gap and charged and fast_enough and is_inf(cap) and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
+	# A car ahead that is pulling away is no reason to hold nitro back: the cap behind it still leaves room (err > nitro_gap).
+	# Behind the start's pace setter the stand-in sat on a full charge for 10 s (Nisantasi: 11.8 m behind 3rd at 10 s, now 1.5 m).
+	var lead: int = _lead_index()
+	var clear_ahead: bool = is_inf(cap) or (lead >= 0 and not _near[lead].obstacle and _near[lead].speed >= v)
+	inp.nitro = err > nitro_gap and charged and fast_enough and clear_ahead and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
 
 
 ## Launch share of the throttle (0..1): none while the driver reacts to GO, a wheelspin cap for launch_grip_s after that.
@@ -745,9 +760,10 @@ func _spot_free(p: Vector3) -> bool:
 		d.y = 0.0
 		if d.length() < reset_clear_m:
 			return false
-	for o: Variant in _obstacles:
-		if is_instance_valid(o) and o.placed and Vector2(o.global_position.x - p.x, o.global_position.z - p.z).length() < reset_clear_m:
-			return false
+	for list: Array in [_obstacles, _static_obstacles]:
+		for o: Variant in list:
+			if is_instance_valid(o) and o.placed and Vector2(o.global_position.x - p.x, o.global_position.z - p.z).length() < reset_clear_m:
+				return false
 	return true
 
 
@@ -764,14 +780,15 @@ func _sense(s: float, v: float) -> void:
 		if absf(along) > sense_range:
 			continue
 		_note(other, false, along, _lateral_at(op, so), maxf(other.forward_speed, 0.0), v)
-	for o: Variant in _obstacles:
-		if not is_instance_valid(o) or not o.placed:
-			continue
-		var along: float = _wrap_signed(o.s - s)
-		var speed: float = o.speed * float(o.dir)  # along the race direction: negative for oncoming cars
-		if along < -sense_range or along > sense_range + obstacle_look_s * maxf(v - speed, 0.0):
-			continue
-		_note(o, true, along, _track.get_lateral_offset(o.global_position, o.s), speed, v)
+	for list: Array in [_obstacles, _static_obstacles]:
+		for o: Variant in list:
+			if not is_instance_valid(o) or not o.placed:
+				continue
+			var along: float = _wrap_signed(o.s - s)
+			var speed: float = o.speed * float(o.dir)  # along the race direction: negative for oncoming cars
+			if along < -sense_range or along > sense_range + obstacle_look_s * maxf(v - speed, 0.0):
+				continue
+			_note(o, true, along, _track.get_lateral_offset(o.global_position, o.s), speed, v)
 
 
 func _note(car: Node3D, obstacle: bool, along: float, lat: float, speed: float, v: float) -> void:
@@ -875,6 +892,7 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			if n.along < maxf(pass_range, pass_lead * maxf(v - n.speed, 0.0)) and slower:
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:
+					_clear_defence()  # a pass ends the cover move: left set, the cover read as held (and blocked a re-cover) for the whole pass
 					_pass_side = side
 					_pass_car = n.car
 					_pass_anchor = _lat_me

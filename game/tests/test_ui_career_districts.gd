@@ -120,18 +120,18 @@ func test_keyboard_moves_between_cards_and_districts() -> void:
 	var rows: Array[Button] = screen.get("_row_btns")
 	screen.select(EventCatalog.index_of("wharf_sprint"))
 	await frames(2)
-	check(screen.get_district() == EventSelect.D_ARDEN, "wharf sprint is in Arden Bay")
+	check(screen.get_district() == EventSelect.D_ORTAKOY, "wharf sprint is in Ortakoy")
 	rows[EventCatalog.index_of("wharf_sprint")].grab_focus()
 	await frames(1)
 	screen._input(_key(KEY_DOWN))
 	check(screen.get_selected_id() == "neon_strip_circuit", "down moves to the next card of the district")
 	screen._input(_key(KEY_RIGHT))
-	check(screen.get_district() == EventSelect.D_MASLAK, "right switches to Maslak (Ortakoy is part of Arden Bay now)")
+	check(screen.get_district() == EventSelect.D_MASLAK, "right switches to Maslak (Ortakoy is part of Ortakoy now)")
 	var focus: Control = tree.root.gui_get_focus_owner()
 	var fi: int = rows.find(focus)
 	check(fi >= 0 and EventSelect.district_of(EventCatalog.id_at(fi)) == EventSelect.D_MASLAK, "focus follows the district")
 	screen._input(_key(KEY_LEFT))
-	check(screen.get_district() == EventSelect.D_ARDEN, "left switches back to Arden Bay")
+	check(screen.get_district() == EventSelect.D_ORTAKOY, "left switches back to Ortakoy")
 	cleanup([screen])
 	await frames(2)
 	_end()
@@ -141,12 +141,12 @@ func test_district_lock_state_follows_progress() -> void:
 	_begin()
 	var screen: EventSelect = _screen()
 	await frames(3)
-	check(screen.is_district_open(EventSelect.D_ARDEN), "Arden Bay is open")
-	check(EventSelect.district_of("ortakoy_night") == EventSelect.D_ARDEN, "the Ortakoy race sits in the open Arden Bay tab")
+	check(screen.is_district_open(EventSelect.D_ORTAKOY), "Ortakoy is open")
+	check(EventSelect.district_of("ortakoy_night") == EventSelect.D_ORTAKOY, "the Ortakoy race sits in the open Ortakoy tab")
 	check(screen.is_district_open(EventSelect.D_POLICE), "Police has open runs")
-	check(not screen.is_district_open(EventSelect.D_MASLAK), "Maslak locked until the Arden Bay final earns a star")
+	check(not screen.is_district_open(EventSelect.D_MASLAK), "Maslak locked until the Ortakoy final earns a star")
 	GameState.record_result("syndicate_final", 200.0, 1)
-	check(screen.is_district_open(EventSelect.D_MASLAK), "Maslak opens after the Arden Bay final")
+	check(screen.is_district_open(EventSelect.D_MASLAK), "Maslak opens after the Ortakoy final")
 	cleanup([screen])
 	await frames(2)
 	_end()
@@ -161,4 +161,35 @@ func test_names_and_district_labels_localized() -> void:
 		for i: int in EventCatalog.count():
 			var key: String = EventCatalog.name_key(EventCatalog.id_at(i))
 			check(I18n.t(key) != key, "event name %s %s" % [lang, key])
+	_end()
+
+
+## D1 #15: a row's info line shows the whole " · " parts that fit its width instead of ending in "…" on a phone.
+func test_row_info_shows_whole_parts_that_fit() -> void:
+	var font: Font = MSTheme.font("tracked")
+	var line: String = "RACE · NIGHT · 1 LAP · 3 RIVALS · FREE"
+	var two: float = font.get_string_size("RACE · NIGHT", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	check(EventSelect.fit_parts(line, font, 20, two + 2.0) == "RACE · NIGHT", "fit_parts keeps whole parts: '%s'" % EventSelect.fit_parts(line, font, 20, two + 2.0))
+	check(EventSelect.fit_parts(line, font, 20, 0.0) == line, "no width yet: the whole line")
+	check(EventSelect.fit_parts(line, font, 20, 1.0) == "RACE", "one part always stays")
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	_begin()
+	MSTheme.set_phone(true)
+	for lang: String in ["tr", "en"]:
+		Settings.set_language(lang)
+		var screen: EventSelect = (load(SELECT) as PackedScene).instantiate() as EventSelect
+		var sv: SubViewport = Fit.host(tree, screen, Fit.SIZES[1])
+		await frames(3)
+		var infos: Array[Label] = screen.get("_row_info")
+		var shown: int = 0
+		for l: Label in infos:
+			if not l.is_visible_in_tree() or l.text.is_empty() or l.text.contains(" · ") == false and l.text.length() > 40:
+				continue
+			shown += 1
+			var w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+			check(w <= l.size.x + 1.0, "%s: '%s' %.0f px in a %.0f px row" % [lang, l.text, w, l.size.x])
+		check(shown > 0, "%s: no visible career row info" % lang)
+		sv.queue_free()
+		await frames(1)
+	MSTheme.set_phone(false)
 	_end()

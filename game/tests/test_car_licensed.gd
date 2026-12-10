@@ -27,8 +27,8 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_strike", "scene": "res://vehicles/kestrel_strike/kestrel_strike.tscn",
 		"spec": "res://vehicles/specs/kestrel_strike.tres", "name": "Kestrel Strike",
-		"len": 4.018, "width": 2.07, "height": 1.039,  # built LOD0 box (metres), Unity Fan concept car 025 (public domain)
-		"axle": 1.255, "front_r": 0.365, "rear_r": 0.365, "wheelbase": 2.51,
+		"len": 4.19, "width": 1.952, "height": 1.264,  # built LOD0 box (metres), jojoclaim "Firestorm Inferno" redesign (CC BY 4.0)
+		"axle": 1.312, "front_r": 0.334, "rear_r": 0.354, "wheelbase": 2.623,
 	},
 	{
 		"id": "noctra_azure", "scene": "res://vehicles/noctra_azure/noctra_azure.tscn",
@@ -123,19 +123,19 @@ const CARS: Array[Dictionary] = [
 	},
 	{
 		"id": "arden_havoc", "scene": "res://vehicles/arden_havoc/arden_havoc.tscn",
-		"spec": "res://vehicles/specs/arden_havoc.tres", "name": "Arden Havoc",
+		"spec": "res://vehicles/specs/arden_havoc.tres", "name": "Blackridge Wildfire",
 		"len": 4.87, "width": 2.11, "height": 1.368,  # source GLB bounding box (metres), muscle-coupe.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.36, "wheelbase": 2.79,
 	},
 	{
 		"id": "arden_ramjet", "scene": "res://vehicles/arden_ramjet/arden_ramjet.tscn",
-		"spec": "res://vehicles/specs/arden_ramjet.tres", "name": "Arden Ramjet",
+		"spec": "res://vehicles/specs/arden_ramjet.tres", "name": "Blackridge Hardline",
 		"len": 4.968, "width": 2.036, "height": 1.368,  # source GLB bounding box (metres), ram-air-coupe.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},
 	{
 		"id": "arden_shaker", "scene": "res://vehicles/arden_shaker/arden_shaker.tscn",
-		"spec": "res://vehicles/specs/arden_shaker.tres", "name": "Arden Shaker",
+		"spec": "res://vehicles/specs/arden_shaker.tres", "name": "Blackridge Stampede",
 		"len": 4.968, "width": 2.036, "height": 1.368,  # source GLB bounding box (metres), shaker-hood-coupe.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},
@@ -159,7 +159,7 @@ const CARS: Array[Dictionary] = [
 	},
 	{
 		"id": "arden_bruiser", "scene": "res://vehicles/arden_bruiser/arden_bruiser.tscn",
-		"spec": "res://vehicles/specs/arden_bruiser.tres", "name": "Arden Bruiser",
+		"spec": "res://vehicles/specs/arden_bruiser.tres", "name": "Blackridge Ironclad",
 		"len": 4.968, "width": 2.036, "height": 1.382,  # source GLB bounding box (metres), supercharged-street-machine.glb
 		"axle": 1.395, "front_r": 0.35, "rear_r": 0.35, "wheelbase": 2.79,
 	},

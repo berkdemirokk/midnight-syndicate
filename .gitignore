@@ -68,3 +68,18 @@ evidence/screens/**/*.webp
 evidence/screens/**/*.exr
 evidence/screens/**/*.mp4
 evidence/screens/**/*.gif
+
+# Yildirim look pass: full-size PNGs stay local
+evidence/district_yildirim/**/*.png
+assets_src/world/tracks/istanbul_yildirim/blocks_out/*.glb
+assets_src/world/tracks/istanbul_yildirim/blocks_out/textures/
+assets_src/world/tracks/istanbul_yildirim/blocks_renders/
+
+# Repo size (2026-12-10: 12.6 GB, mostly old evidence/render copies): new evidence images, videos and
+# Blender render iterations stay out of git. CI uploads frames as artifacts. Already-tracked files stay.
+evidence/**/*.png
+evidence/**/*.jpg
+evidence/**/*.mp4
+evidence/**/*.webm
+assets_src/**/renders_iter/
+assets_src/**/renders/*.png

@@ -8,8 +8,13 @@ extends Node3D
 
 const DIR: String = "res://assets/world/kits/landmarks/"
 const SHADER: Shader = preload("res://world/landmarks/landmark.gdshader")
-const LOD_FILES: PackedStringArray = ["landmark_mosque_lod0.glb", "landmark_mosque_lod1.glb", "landmark_mosque_lod2.glb"]
-const LOD_RANGES: Array = [[0.0, 120.0], [120.0, 320.0], [320.0, 1400.0]]  ## metres from the camera
+## v2 kit (build_mosque_v2.py, 2026-12-07): real dome drum, set-in arched windows, fluted minarets. Its origin is the
+## hall's own ground centre, so KIT_OFFSET puts the hall where the v1 kit had it, behind the quay edge.
+const LOD_FILES: PackedStringArray = ["landmark_mosque_v2_lod0.glb", "landmark_mosque_v2_lod1.glb", "landmark_mosque_v2_lod2.glb"]
+const KIT_OFFSET: Vector3 = Vector3(0.0, 0.0, -18.0)
+## metres from the camera. LOD0 to 80 m (was 120): the v2 LOD0 is 30k tris and the Bogaz start grid sat inside 120 m
+## (2026-12-08 draw_breakdown High grid: Landmarks 30k + FarScenery 24k against a ~40k share).
+const LOD_RANGES: Array = [[0.0, 80.0], [80.0, 320.0], [320.0, 1400.0]]
 const PLACE_S_M: float = 300.0  ## metres along the racing line: the straight with open water on the left
 const EDGE_LAT_M: float = -13.0  ## lateral of the quay's landward edge: the seaside railing (sea side is negative)
 const CC0_DIR: String = "res://assets/textures/cc0/"
@@ -29,15 +34,15 @@ const PHOTO_OFF_M: float = 0.62  ## in front of the window surrounds (0.54 m pro
 const PHOTO_END_M: float = 320.0  ## to the end of LOD1
 const PHOTO_GLOW: float = 1.3
 const HALL_CENTRE_LOCAL: Vector3 = Vector3(0.0, 8.0, -18.0)  ## local (Godot) centre of the prayer hall, at the walls' mid-height
-const WARM: Color = Color(1.0, 0.64, 0.3)  ## sodium floodlight gold (0.74, 0.46 read as cold white on pale stone)
+const WARM: Color = Color(1.0, 0.74, 0.5)  ## about 3000 K warm-white flood (was sodium gold 1.0, 0.64, 0.3: the hall read flat orange, lead 2026-12-08)
 const DOME_MATERIAL: String = "M_Dome"  ## the lathe-built domes, turret caps, pencil caps and the rib prisms on the dome
 const CREASE_COS: float = 0.5  ## faces more than 60 degrees apart keep a hard edge (rib sides, the dome rim)
 
 ## Surface name (glTF material name from the kit) -> look. glow is emission at night in units of the shader.
 const MATERIALS: Dictionary = {
-	"M_Stone": {"base": Color(0.93, 0.86, 0.74), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 0.85, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "glow_color": Color(1.0, 0.74, 0.46)},
-	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.3, "glow_color": WARM},
-	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 1.8, "flood": 0.0, "glow_color": Color(1.0, 0.7, 0.35)},
+	"M_Stone": {"base": Color(0.92, 0.89, 0.83), "rough": 0.55, "metal": 0.0, "glow": 0.0, "flood": 1.5, "course": 0.0, "tex": "sandstone_blocks_05", "tile": 3.0, "tex_sat": 0.5, "glow_color": Color(1.0, 0.76, 0.5)},
+	"M_Dome": {"base": Color(0.42, 0.5, 0.5), "rough": 0.35, "metal": 0.5, "glow": 0.0, "flood": 0.45, "glow_color": WARM},  ## a touch darker than the walls
+	"M_Glass": {"base": Color(0.12, 0.15, 0.2), "rough": 0.15, "metal": 0.0, "glow": 2.6, "flood": 0.0, "glow_color": Color(1.0, 0.6, 0.24)},  ## the warmest, brightest accent
 	"M_Lamp": {"base": Color(1.0, 0.88, 0.6), "rough": 0.3, "metal": 0.0, "glow": 6.0, "flood": 0.0, "glow_color": Color(1.0, 0.85, 0.55)},
 	"M_Iron": {"base": Color(0.1, 0.1, 0.11), "rough": 0.4, "metal": 0.8, "glow": 0.0, "flood": 0.1, "glow_color": WARM},
 	"M_Paving": {"tex": "large_sandstone_blocks_01", "tile": 3.0, "base": Color(0.8, 0.77, 0.72), "rough": 0.6, "metal": 0.0, "glow": 0.0, "flood": 0.25, "glow_color": WARM},
@@ -49,6 +54,10 @@ const LOD0_CULL_AXIS_M: float = 10.0  ## m ahead of the camera: a point inside t
 const STONE_SLICE_X: Array = [-20.0, -10.0, 0.0, 10.0, 20.0]  ## model-space x (along the road) where the LOD0 stone is cut: six slices, the hall in four of them
 
 var placed_s: float = PLACE_S_M
+## floodlight fall-off height (shader flood_height_m) and the share that reaches the top: the 25 m hall grazes from the
+## base, a taller landmark (the 67 m tower) sets its own before setup styles the meshes
+var flood_height_m: float = 12.0
+var flood_floor: float = 0.3
 var _lod0: Array[MeshInstance3D] = []  ## the LOD0 meshes: the stone slices and the rest, shown together while the camera is inside LOD_RANGES[0]
 var _lod0_on: bool = true
 var _lod1_ref: MeshInstance3D = null  ## the LOD1 mesh whose box centre decides its range: LOD0 uses the same distance, so the two never show together or leave a hole
@@ -68,9 +77,10 @@ func setup(track: Track) -> void:
 	for i: int in LOD_FILES.size():
 		var root: Node3D = (load(DIR + LOD_FILES[i]) as PackedScene).instantiate() as Node3D
 		add_child(root)
+		root.position = KIT_OFFSET
 		for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
 			_style(mi as MeshInstance3D, i)
-	_add_photo_walls()
+	# no photo walls: they were cut for the v1 hall walls, the v2 kit carries its window relief in geometry
 	_add_collider()
 	_add_lights()
 	set_night(_night)
@@ -127,7 +137,7 @@ func set_night(amount: float) -> void:
 		(m as ShaderMaterial).set_shader_parameter("night", _night)
 	if _photo != null:
 		_photo.set_shader_parameter("night", _night * PHOTO_GLOW)
-		_photo.set_shader_parameter("tint", Vector3(0.9, 0.78, 0.6).lerp(Vector3(0.6, 0.55, 0.5), _night))  # by day: the sandstone of the towers
+		_photo.set_shader_parameter("tint", Vector3(0.9, 0.78, 0.6).lerp(Vector3(0.72, 0.5, 0.26), _night))  # by day: the sandstone of the towers
 	for l: OmniLight3D in _lights:
 		l.visible = _night > 0.0
 		l.light_energy = _light_energy(l.name)
@@ -166,20 +176,21 @@ func _style(mi: MeshInstance3D, lod: int) -> void:
 	mi.mesh = smooth_dome_mesh(mi.mesh)  ## a new mesh for this instance only: the cached GLB stays as shipped
 	mi.visibility_range_begin = float(LOD_RANGES[lod][0])
 	mi.visibility_range_end = float(LOD_RANGES[lod][1])
+	if lod < 2:
+		mi.layers = (mi.layers & ~1) | MIRROR_SKIP_BIT  ## the wet-road mirror leaves LOD0 and LOD1 out (it draws LOD2)
 	if lod == 0:
-		mi.layers = (mi.layers & ~1) | MIRROR_SKIP_BIT  ## the wet-road mirror leaves the near LOD0 out
 		_split_stone(mi)
 	_apply_materials(mi)
-	if lod == 1:
-		## mirror-only copy of LOD1 for the near range: the mirror draws it where it left LOD0 out, the cameras never do
+	if lod == 1 and _lod1_ref == null:
+		_lod1_ref = mi
+	if lod == 2:
+		## mirror-only copy of LOD2 for the LOD0 and LOD1 ranges: the blurred wet-road mirror needs no more (3k tris, not 11k)
 		var mirror: MeshInstance3D = mi.duplicate() as MeshInstance3D
 		mirror.layers = MIRROR_ONLY_BIT
 		mirror.visibility_range_begin = 0.0
-		mirror.visibility_range_end = float(LOD_RANGES[0][1])
+		mirror.visibility_range_end = float(LOD_RANGES[1][1])
 		mirror.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.get_parent().add_child(mirror)
-		if _lod1_ref == null:
-			_lod1_ref = mi
 
 
 func _apply_materials(mi: MeshInstance3D) -> void:
@@ -355,6 +366,9 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("glow", p.glow)
 	m.set_shader_parameter("flood", p.flood)
 	m.set_shader_parameter("course_m", float(p.get("course", 0.0)))
+	m.set_shader_parameter("flood_height_m", flood_height_m)
+	m.set_shader_parameter("flood_floor", flood_floor)
+	m.set_shader_parameter("tex_sat", float(p.get("tex_sat", 1.0)))
 	if p.has("tex"):  # photo-based CC0 set (Poly Haven), projected in model space
 		m.set_shader_parameter("albedo_tex", load(CC0_DIR + str(p.tex) + "/basecolor.jpg"))
 		m.set_shader_parameter("rough_tex", load(CC0_DIR + str(p.tex) + "/roughness.jpg"))

@@ -43,6 +43,7 @@ var _done: bool = false
 var _scene_node: Node = null
 var _probe: PerfProbe = PerfProbe.new()
 var _lighting_valid: bool = true  ## false: this run's frames are unlit (see UNLIT_WARNING), every sidecar says so
+var _stray_inputs: int = 0
 
 
 func _ready() -> void:
@@ -55,6 +56,22 @@ func _ready() -> void:
 		AudioServer.set_bus_mute(0, true)
 	get_tree().create_timer(timeout_s).timeout.connect(_on_timeout)
 	_run.call_deferred()
+
+
+## A capture is a script, never a player. The off-screen window still gets key and gamepad events from the owner's
+## desk (a pad's Y / START toggled the hood camera and opened the pause menu mid-shot). Real-device events are
+## swallowed here, before any _unhandled_input (camera toggle, pause) sees them. --allow-input keeps them.
+static func is_stray_device_event(event: InputEvent) -> bool:
+	return event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion 		or event is InputEventMouse or event is InputEventScreenTouch or event is InputEventScreenDrag
+
+
+func _input(event: InputEvent) -> void:
+	if scenario_name.is_empty() or not is_stray_device_event(event) or OS.get_cmdline_user_args().has("--allow-input"):
+		return
+	_stray_inputs += 1
+	if _stray_inputs <= 5 and not (event is InputEventMouseMotion):
+		print("[CAPTURE] ignored real input: ", event.as_text())
+	get_viewport().set_input_as_handled()
 
 
 ## Captures must not pop up on the owner's desktop or steal focus while they work: the window never

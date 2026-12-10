@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brx1xvk4djoqw"
-path="res://.godot/imported/italianate-mansion_lod0_stoneTrim_normal.jpg-f77bc5d72e72ecc21140602f4de0c3ab.ctex"
+path.s3tc="res://.godot/imported/italianate-mansion_lod0_stoneTrim_normal.jpg-f77bc5d72e72ecc21140602f4de0c3ab.s3tc.ctex"
+path.etc2="res://.godot/imported/italianate-mansion_lod0_stoneTrim_normal.jpg-f77bc5d72e72ecc21140602f4de0c3ab.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0310c38e5fd6e68ebed0b30ddf3c7648"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/italianate-mansion_lod0_stoneTrim_normal.jpg"
-dest_files=["res://.godot/imported/italianate-mansion_lod0_stoneTrim_normal.jpg-f77bc5d72e72ecc21140602f4de0c3ab.ctex"]
+dest_files=["res://.godot/imported/italianate-mansion_lod0_stoneTrim_normal.jpg-f77bc5d72e72ecc21140602f4de0c3ab.s3tc.ctex", "res://.godot/imported/italianate-mansion_lod0_stoneTrim_normal.jpg-f77bc5d72e72ecc21140602f4de0c3ab.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

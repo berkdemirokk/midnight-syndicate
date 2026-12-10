@@ -4,30 +4,49 @@
     1080
   ],
   "luma_max": 0.957,
-  "luma_min": 0.031,
+  "luma_min": 0.024,
   "name": "desktop_en_1920x1080",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 46,
-    "draw_calls_min": 46,
+    "draw_calls": 18,
+    "draw_calls_min": 18,
     "driver": "vulkan",
-    "fps": 821.603,
-    "frame_ms_avg": 1.217,
-    "frame_ms_p95": 1.609,
-    "frame_ms_p99": 1.858,
+    "fps": 335.677,
+    "frame_ms_avg": 2.979,
+    "frame_ms_p95": 4.483,
+    "frame_ms_p99": 4.574,
     "frames": 60,
-    "objects": 10193,
+    "objects": 266,
     "os": "Windows",
-    "primitives": 10790,
+    "primitives": 6032,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 75.134,
+    "video_mem_mb": 64.736,
     "viewport_size": [
       1920,
       1080
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/street-empire-ui-overhaul-55fa2f/evidence/screens/ui_hud_mock/desktop_en_1920x1080.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/ui-polish-77be74/evidence/screens/ui_hud_mock/desktop_en_1920x1080.png",
   "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1080
+    ]
+  },
   "scenario": "ui_hud_mock"
 }

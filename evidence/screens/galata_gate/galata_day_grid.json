@@ -3,31 +3,50 @@
     1920,
     1061
   ],
-  "luma_max": 0.999,
+  "luma_max": 0.0,
   "luma_min": 0.0,
   "name": "galata_day_grid",
   "perf": {
     "adapter": "NVIDIA GeForce RTX 5060 Ti",
-    "draw_calls": 266,
-    "draw_calls_min": 266,
+    "draw_calls": 669,
+    "draw_calls_min": 139,
     "driver": "vulkan",
-    "fps": 269.417,
-    "frame_ms_avg": 3.712,
-    "frame_ms_p95": 5.736,
-    "frame_ms_p99": 6.2,
+    "fps": 150.411,
+    "frame_ms_avg": 6.648,
+    "frame_ms_p95": 18.462,
+    "frame_ms_p99": 31.898,
     "frames": 60,
-    "objects": 266,
+    "objects": 669,
     "os": "Windows",
-    "primitives": 319183,
+    "primitives": 907351,
     "renderer": "mobile",
     "scaling_3d_scale": 1.0,
-    "video_mem_mb": 976.608,
+    "video_mem_mb": 773.496,
     "viewport_size": [
       1920,
       1061
     ]
   },
-  "png": "C:/Users/berk/car race/.claude/worktrees/agent-aeed8a2332eb5a0cb/evidence/screens/galata_gate/galata_day_grid.png",
+  "png": "C:/Users/berk/car race/.claude/worktrees/lane-e-landmarks-6befd5/evidence/screens/galata_gate/galata_day_grid.png",
   "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
   "scenario": "galata_gate"
 }

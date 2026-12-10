@@ -312,8 +312,6 @@ func test_results_finish_checker_and_victory_marks() -> void:
 	await frames(2)
 	var rows: Array[Dictionary] = [{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 20.0, "is_player": true}]
 	screen.show_results(rows, {"cash": 10, "rep": 1, "stars": 3})
-	var ghost: HudText = screen.get("_hero_ghost")
-	check(ghost.visible and ghost.text == "1", "the ghost place numeral shows the place")
 	check(screen.get_subtitle_text() == I18n.t("results.won"), "a win reads YOU WON")
 	check((screen.get("_subtitle") as HudText).color.is_equal_approx(MSTheme.GOLD), "a win's subtitle is gold")
 	await cleanup([screen])
@@ -323,7 +321,7 @@ func test_results_finish_checker_and_victory_marks() -> void:
 	_end()
 
 
-## Results: the new reward-panel marks and the ghost numeral stay clear of the text block and inside the panel.
+## Results: the reward-panel marks stay clear of the text block and the text ends inside the panel.
 func test_results_reward_marks_do_not_collide() -> void:
 	_begin(false)
 	GameState.open_profile("user://test_ui_r12_countdown_profile.json")
@@ -339,10 +337,8 @@ func test_results_reward_marks_do_not_collide() -> void:
 	var hero: HudText = screen.get("_hero_pos")
 	var cash_cap: HudText = screen.get("_cash_caption")
 	check(hero.pos.y + hero.height() + 5.0 <= cash_cap.pos.y, "the hero base rule sits above the CASH caption")
-	var ghost: HudText = screen.get("_hero_ghost")
-	check(ghost.pos.x >= panel.position.x and ghost.pos.x + ghost.width() <= panel.end.x + 1.0,
-		"the ghost place numeral fits the panel: %s in %s" % [ghost.pos, panel])
-	check(ghost.pos.y + ghost.height() <= panel.end.y + 1.0, "the ghost numeral ends inside the panel")
+	var rep_val: HudText = screen.get("_rep_val")
+	check(rep_val.pos.y + rep_val.height() <= panel.end.y + 1.0, "the REP value ends inside the panel: %s in %s" % [rep_val.pos, panel])
 	await cleanup([screen])
 	for p: String in ["user://test_ui_r12_countdown_profile.json", "user://test_ui_r12_countdown_profile.json.bak", "user://test_ui_r12_countdown_profile.json.tmp"]:
 		if FileAccess.file_exists(p):

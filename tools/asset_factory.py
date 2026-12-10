@@ -33,8 +33,8 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 KINDS = ("texture", "model", "hdri", "audio", "generated", "font")
-SOURCES = ("cc0:polyhaven", "cc0:ambientcg", "cc-by:vinish.dev", "cc-by:khronos", "cc0:blendswap", "cc0:sketchfab", "cc-by:sketchfab", "generated:blender", "generated:script", "generated:ai",
-           "ofl:google-fonts", "cc0:opengameart", "generated:capture", "generated:python", "cc0:freesound", "cc-by:freesound")
+SOURCES = ("cc0:polyhaven", "cc-by:wikimedia-commons", "cc0:ambientcg", "cc-by:vinish.dev", "cc-by:khronos", "cc0:blendswap", "cc0:sketchfab", "cc-by:sketchfab", "generated:blender", "generated:script", "generated:ai",
+           "ofl:google-fonts", "cc0:opengameart", "generated:capture", "generated:python", "cc0:freesound", "cc-by:freesound", "cc0:quaternius")
 LICENCES = ("CC0-1.0", "CC-BY-4.0", "OFL-1.1", "project-owned")
 THIRD_PARTY_PREFIX = "cc0:"
 # third-party source prefix -> the one licence it may carry (CC BY needs a credit line: see cmd_licenses)

@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_crowd.gd" id="2_crowd"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_dressing.gd" id="3_dressing"]
+[ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_kit.gd" id="4_ns_kit"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_tram.gd" id="5_tram"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_street.gd" id="6_street"]
+[ext_resource type="Script" path="res://world/istanbul_taksim/taksim_shops.gd" id="7_shops"]
 
 [node name="IstanbulTaksim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -39,8 +45,7 @@ prop_lod1_begin_desktop_m = 60.0
 prop_far_end_m = 110.0
 prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
-parked_car_count = 48
-parked_car_count_desktop = 80
+parked_car_count = 0
 impostor_walls = true
 lod1_rails = true
 material_looks = {
@@ -61,7 +66,7 @@ material_looks = {
 "glow_energy_mul": 1.2
 },
 "M_Lamp_Interior": {
-"energy_mul": 1.5
+"energy_mul": 1.0
 },
 "M_Lamp_Warm": {
 "energy_mul": 1.3
@@ -77,33 +82,38 @@ material_looks = {
 "tile_m": 1.8
 },
 "M_Plaster_Apt_Ochre": {
-"albedo_mul": Color(1.45, 1.25, 0.95, 1),
+"albedo_mul": Color(1.5, 1.12, 0.7, 1),
 "albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
 "normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
 "roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
 "tile_m": 1.8
 },
 "M_Plaster_Greige": {
-"albedo_mul": Color(1.42, 1.3, 1.12, 1),
+"albedo_mul": Color(1.0, 0.99, 0.99, 1),
 "albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
 "normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
 "roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
 "tile_m": 1.8
 },
 "M_Plaster_Limestone": {
-"albedo_mul": Color(1.4, 1.32, 1.18, 1),
+"albedo_mul": Color(1.2, 1.2, 1.23, 1),
 "albedo_tex": "res://assets/textures/cc0/white_plaster_02/basecolor.jpg",
 "normal_tex": "res://assets/textures/cc0/white_plaster_02/normal.jpg",
 "roughness_tex": "res://assets/textures/cc0/white_plaster_02/roughness.jpg",
 "tile_m": 1.8
 },
 "M_Plaster_Stone_White": {
-"albedo_mul": Color(1.18, 1.08, 0.95, 1),
-"albedo_tex": "res://assets/textures/cc0/seaworn_sandstone_brick/basecolor.jpg",
-"normal_tex": "res://assets/textures/cc0/seaworn_sandstone_brick/normal.jpg",
-"roughness_tex": "res://assets/textures/cc0/seaworn_sandstone_brick/roughness.jpg",
-"tile_m": 2.2,
-"bay_variation": 0.35
+"albedo_mul": Color(1.15, 1.14, 1.12, 1),
+"bay_variation": 0.2
+},
+"M_Plaster_Stucco_Sand": {
+"albedo_mul": Color(0.92, 1.1, 0.94, 1)
+},
+"M_Plaster_Stucco_Cream": {
+"albedo_mul": Color(1.28, 1.0, 0.98, 1)
+},
+"M_Metal_Red": {
+"albedo_mul": Color(1.15, 1.0, 1.0, 1)
 },
 "M_ShopInterior": {
 "glow_energy_mul": 1.9
@@ -119,7 +129,7 @@ material_looks = {
 "uv1_scale": Vector3(0.4545, 0.4545, 0.4545)
 },
 "M_Stone_Dark": {
-"albedo_mul": Color(0.9, 0.8, 0.68, 1),
+"albedo_mul": Color(0.52, 0.52, 0.56, 1),
 "albedo_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/basecolor.jpg",
 "normal_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/normal.jpg",
 "roughness_texture": "res://assets/textures/cc0/seaworn_sandstone_brick/roughness.jpg",
@@ -143,3 +153,24 @@ material_looks = {
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="Crowd" type="Node3D" parent="."]
+script = ExtResource("2_crowd")
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("3_dressing")
+
+[node name="BeyogluKit" type="Node3D" parent="."]
+script = ExtResource("4_ns_kit")
+kit_json = "res://assets/world/istanbul_nisantasi/kit/beyoglu/kit_beyoglu.json"
+map_key = "taksim"
+lod1_end_cap_m = 100.0
+
+[node name="Tram" type="Node3D" parent="."]
+script = ExtResource("5_tram")
+
+[node name="Street" type="Node3D" parent="."]
+script = ExtResource("6_street")
+
+[node name="Shops" type="Node3D" parent="."]
+script = ExtResource("7_shops")

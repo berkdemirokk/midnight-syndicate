@@ -10,6 +10,7 @@ signal drift_ended(score: float)
 signal nitro_started
 signal nitro_ended
 signal hit(impulse: float, world_pos: Vector3)
+signal launch_rated(perfect: bool)  ## at GO (release from the grid): perfect = throttle went down in the launch window
 
 const WHEEL_COUNT: int = 4
 const FL: int = 0
@@ -58,6 +59,16 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 const GUARD_SCRUB_DELAY_S: float = 0.25  ## s of continuous guard contact before the scrub starts
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
+## Perfect start: throttle pressed on the grid no earlier than this before GO (the red "1" lamp is the last second, plus
+## a little slack for a thumb on glass). Held from earlier, the launch is a plain one. Same rule for every driver.
+const LAUNCH_WINDOW_S: float = 1.25
+const LAUNCH_BOOST_S: float = 1.6  ## s of extra drive after a perfect start
+const LAUNCH_BOOST_MULT: float = 1.3  ## drive force multiplier during it (nitro is 1.5-1.6): enough to take a place off a slow-reacting rival
+## Feel-first pass 2026-12-08: one factor on every car's forward drive (player and AI alike, so the class ranking and the
+## AI pace stay matched) and one on the extra force of nitro (nitro_force_mult - 1). Tuned with tests/test_speed_targets.gd.
+const ARCADE_DRIVE_MULT: float = 1.25  ## flat ground, Sable: 187 -> 218 km/h at 8 s; GT and Lynx keep their lead
+const PUSH_FULL_MS: float = 5.0  ## the body push reaches full strength at this forward speed (18 km/h)
+const NITRO_EXTRA_MULT: float = 1.8  ## Sable burst +29 -> +48 km/h 3 s into a burn
 
 ## Speed-sensitive turn-in: quick at a crawl, calmer at the top. Multiplies spec.steer_speed on turn-in only (centring
 ## keeps steer_return_speed). Not a CarSpec field because car_spec.gd is outside this package.
@@ -69,6 +80,11 @@ const EXIT_PUSH_MULT: float = 1.15
 const DRIFT_EXIT_PUSH_TIME_S: float = 1.1  ## and lasts longer: the yaw cap keeps a grip turn's speed, so the drift exit has to catch up for longer (exit push test, Vela)
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
 const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
+## Drift sweet spot (overnight round 2026-12-08): nitro refills fastest between these slip angles. The servo puts a
+## held steer of about 0.45..0.9 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.
+const DRIFT_SWEET_LO_DEG: float = 18.0
+const DRIFT_SWEET_HI_DEG: float = 34.0
+const DRIFT_SWEET_REFILL_MULT: float = 2.0  ## x nitro_refill_drift inside the band; it falls to half at no slip and past drift_max_angle_deg
 const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about 0.35 s to settle on a new angle)
 const DRIFT_SERVO_KD: float = 9.0  ## 1/s, servo damping on the slip rate (near critical with KP)
 const DRIFT_SERVO_MAX_SHARE: float = 0.8  ## full steer into the slide asks for this share of drift_max_angle_deg
@@ -105,6 +121,9 @@ var drift_servo: bool = false
 
 var _gravity: float = 9.8
 var _frozen: bool = false
+var _grid_throttle_s: float = 0.0  ## s the throttle has been held while frozen on the grid (0 = not pressed)
+var _launch_boost_t: float = 0.0  ## s of perfect-start boost left
+var launch_perfect: bool = false  ## read-only: the last release from the grid was a perfect start
 var _mounts: PackedVector3Array = PackedVector3Array()  ## car-local ray origins FL, FR, RL, RR
 var _ray: PhysicsRayQueryParameters3D = null
 var _hit_point: PackedVector3Array = PackedVector3Array()
@@ -220,7 +239,9 @@ func _physics_process(delta: float) -> void:
 	var steer_in: float = 0.0
 	var handbrake: bool = false
 	var nitro_key: bool = false
-	if not _frozen:
+	if _frozen:
+		_grid_throttle_s = _grid_throttle_s + delta if input.throttle > 0.0 else 0.0
+	else:
 		throttle = clampf(input.throttle, 0.0, 1.0)
 		brake = clampf(input.brake, 0.0, 1.0)
 		steer_in = clampf(input.steer, -1.0, 1.0)
@@ -331,7 +352,10 @@ func _physics_process(delta: float) -> void:
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
 		steer_rate = spec.steer_return_speed  # centring is quicker than turn-in
-	steer_angle_rad = lerpf(steer_angle_rad, steer_target, clampf(steer_rate * delta, 0.0, 1.0))
+	if input.steer_direct:
+		steer_angle_rad = steer_target  # the touch driver already ramps the steer: one smoothing stage only
+	else:
+		steer_angle_rad = lerpf(steer_angle_rad, steer_target, clampf(steer_rate * delta, 0.0, 1.0))
 
 	# 5. Nitro: start on key with enough charge, drain while active, refill otherwise.
 	var nitro_go: bool = nitro_key and nitro_amount > 0.0 and (nitro_active or nitro_amount >= spec.nitro_min_to_start)
@@ -344,12 +368,14 @@ func _physics_process(delta: float) -> void:
 	if nitro_active:
 		nitro_amount = maxf(0.0, nitro_amount - delta / maxf(spec.nitro_capacity_s, MIN_DIVISOR))
 	else:
-		var refill: float = spec.nitro_refill_drift if is_drifting else spec.nitro_refill_passive
+		var refill: float = spec.nitro_refill_drift * drift_refill_scale(drift_angle_deg, spec.drift_max_angle_deg) if is_drifting else spec.nitro_refill_passive
 		nitro_amount = minf(1.0, nitro_amount + refill * delta)
 
 	# 6. Longitudinal demand on the rear axle (drive, reverse) and the body (brake, engine brake).
 	_exit_push_t = maxf(0.0, _exit_push_t - delta)
+	_launch_boost_t = maxf(0.0, _launch_boost_t - delta)
 	var eng: float = 0.0
+	var arcade_push: float = 0.0  ## the feel-pass and nitro extra drive, pushed on the body: through the rear tyres grip clipped it unevenly between cars
 	var brake_total: float = 0.0
 	if throttle > 0.0:
 		var cap_ms: float = top_ms * (spec.nitro_top_speed_mult if nitro_active else 1.0)
@@ -359,8 +385,11 @@ func _physics_process(delta: float) -> void:
 				eng = _gear_drive_force() * throttle
 			else:
 				eng = spec.engine_force * spec.engine_force_curve.sample(ratio) * throttle
+			arcade_push = eng * (ARCADE_DRIVE_MULT - 1.0)
 			if nitro_active:
-				eng *= spec.nitro_force_mult
+				arcade_push += eng * ARCADE_DRIVE_MULT * (spec.nitro_force_mult - 1.0) * NITRO_EXTRA_MULT
+			if _launch_boost_t > 0.0:
+				eng *= LAUNCH_BOOST_MULT
 			if _exit_push_t > 0.0:
 				eng *= _exit_push_mult
 	elif brake > 0.0 and v_long < spec.reverse_engage_ms:
@@ -431,6 +460,9 @@ func _physics_process(delta: float) -> void:
 
 	# 8. Body forces: drag, downforce, upright and yaw damping, arcade air assists.
 	apply_central_force(-v * (spec.drag * speed_ms))
+	if arcade_push > 0.0 and grounded >= 2:
+		# Faded in from standstill: a car wedged nose-first on a wall or a parked car gets no shove, so it can back out.
+		apply_central_force(fwd_car * arcade_push * clampf(v_long / PUSH_FULL_MS, 0.0, 1.0))
 	apply_central_force(-up * (spec.downforce * speed_ms * speed_ms))
 	var tilt_axis: Vector3 = _safe_normalize(up.cross(Vector3.UP), Vector3.ZERO)
 	var tilt: float = acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))
@@ -537,6 +569,27 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
 
 
+## True while the drift sits in the sweet-spot band (nitro refills at DRIFT_SWEET_REFILL_MULT).
+func in_drift_sweet_spot() -> bool:
+	return is_drifting and absf(drift_angle_deg) >= DRIFT_SWEET_LO_DEG and absf(drift_angle_deg) <= DRIFT_SWEET_HI_DEG
+
+
+## Drift nitro refill multiplier for a slip angle: 0.5 at no slip rising to 1 at the band, DRIFT_SWEET_REFILL_MULT inside it,
+## back from 1 to 0.5 between the band and max_deg.
+static func drift_refill_scale(slip_deg: float, max_deg: float) -> float:
+	var a: float = absf(slip_deg)
+	if a < DRIFT_SWEET_LO_DEG:
+		return lerpf(0.5, 1.0, a / DRIFT_SWEET_LO_DEG)
+	if a <= DRIFT_SWEET_HI_DEG:
+		return DRIFT_SWEET_REFILL_MULT
+	return lerpf(1.0, 0.5, clampf((a - DRIFT_SWEET_HI_DEG) / maxf(max_deg - DRIFT_SWEET_HI_DEG, MIN_DIVISOR), 0.0, 1.0))
+
+
+## Seconds of unbroken contact with a wall guard (0 when clear): the camera's scrape tap and rumble.
+func wall_contact_s() -> float:
+	return _guard_contact_s
+
+
 ## Teleport, zero velocities, reset drift and (optionally) nitro.
 func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	global_transform = xf
@@ -569,6 +622,7 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_slip_prev = 0.0
 	_servo_dir = 0.0
 	_exit_push_t = 0.0
+	_launch_boost_t = 0.0
 	_turning = false
 	gear = 1
 
@@ -585,6 +639,11 @@ func is_grip_turning() -> bool:
 
 ## While frozen the car holds its place on the grid and ignores input (engine may still rev).
 func set_frozen_for_grid(frozen: bool) -> void:
+	if _frozen and not frozen:
+		launch_perfect = _grid_throttle_s > 0.0 and _grid_throttle_s <= LAUNCH_WINDOW_S
+		_launch_boost_t = LAUNCH_BOOST_S if launch_perfect else 0.0
+		launch_rated.emit(launch_perfect)
+	_grid_throttle_s = 0.0
 	_frozen = frozen
 	freeze = frozen
 	linear_velocity = Vector3.ZERO

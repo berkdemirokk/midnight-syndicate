@@ -1,0 +1,49 @@
+{
+ "buildings": {
+  "bld_ddh_a1": {
+   "lod0": 2734,
+   "lod1": 680,
+   "lod2": 10,
+   "lod1_ratio": 0.249,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ddh_a2": {
+   "lod0": 3739,
+   "lod1": 914,
+   "lod2": 10,
+   "lod1_ratio": 0.244,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ddh_b1": {
+   "lod0": 3026,
+   "lod1": 710,
+   "lod2": 10,
+   "lod1_ratio": 0.235,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ddh_b2": {
+   "lod0": 3699,
+   "lod1": 986,
+   "lod2": 10,
+   "lod1_ratio": 0.267,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  },
+  "bld_ddh_c1": {
+   "lod0": 2478,
+   "lod1": 720,
+   "lod2": 10,
+   "lod1_ratio": 0.291,
+   "lod1_ok": true,
+   "lod0_in_budget": true
+  }
+ },
+ "summary": {
+  "buildings": 5,
+  "all_lod1_ok": true,
+  "all_lod0_in_budget": true
+ }
+}

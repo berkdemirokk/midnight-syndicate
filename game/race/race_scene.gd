@@ -3,7 +3,7 @@ extends Node3D
 ## Race assembly. Reads a RaceConfig (the exported config, else Router params["config"], else the default),
 ## loads the track or the development circuit, spawns the opponents and the player through CarFactory,
 ## and wires the driver, chase camera, HUD, race manager, pause menu and results screen.
-## Optional pieces (car FX, speed lines, rain) are attached only when their scene exists.
+## Optional pieces (car FX, rain) are attached only when their scene exists.
 ## Everything under World is rebuilt by retry(); the HUD, pause and results live on for the whole scene.
 
 const CONFIG_PARAM: String = "config"
@@ -30,7 +30,6 @@ const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass 
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
-const SPEED_FX_NODE: String = "SpeedFx"
 const FORCED_NITRO_GAP_MS: float = -1000.0  ## AI nitro gate open at any speed
 const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
 const ENV_BG: Color = Color(0.03, 0.04, 0.06)
@@ -45,7 +44,6 @@ const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const FX_CAR_SCENE: String = "res://fx/car_fx.tscn"
-const FX_SPEED_SCENE: String = "res://fx/speed_lines.tscn"
 const FX_RAIN_SCENE: String = "res://fx/rain.tscn"
 const CITY_PLATES: Dictionary = {"barcelona_": "res://assets/vehicles/shared/plates/plate_bcn_%d.png"}  ## track scene key -> the city's own number pictures (8 each, assets_src/vehicles/shared/build_plates.py); Istanbul keeps the cars' own plates
 ## Render layers (see also PlanarReflection.excluded_layers, rain.gd):
@@ -105,7 +103,6 @@ var _ambient: Array[TrafficCar] = []  ## TrafficSystem.cars when this race has t
 var recorder: ReplayRecorder  ## records the race for the replay, see start_replay()
 var replay: ReplayPlayer  ## null unless a replay is playing
 var _post_fx: PostFx = null  ## speed blur, grade and vignette under the HUD
-var _speed_lines: Node = null  ## res://fx/speed_lines.tscn instance under the HUD's SpeedFx node
 var last_results: Array[Dictionary] = []
 var dev_track_used: bool = false
 var dev_car_used: bool = false
@@ -116,6 +113,10 @@ var _overlay: CanvasLayer = null
 var _watermark: Label = null
 var _touch: Node = null
 static var warmup_enabled: bool = true  ## measurement switch (devtools): false skips the pre-race warm-up
+## Track scene the loading card loaded on a worker thread (LoadingScreen); _load_track takes it instead of loading the
+## track on the main thread inside _ready, then drops it (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2a).
+static var preloaded_track: PackedScene = null
+var _retry_pending: bool = false  ## retry() is waiting one frame for the old world to be freed
 var _warmed_key: String = ""  ## warm_key() of the last warm-up that ran to the end in this scene; a retry then skips it (pipelines stay cached)
 var _warm_pending_key: String = ""  ## key of the warm-up now running, promoted to _warmed_key when it finishes
 var _is_retry: bool = false
@@ -128,6 +129,8 @@ var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, 
 var _road_mats: Array[ShaderMaterial] = []
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
+var _coach: OnboardingHints = null  ## guided first race (ui/hud/onboarding_hints.gd); null when it does not apply
+var _thermal: ThermalGuard = null  ## thermal step-down monitor (core/thermal_guard.gd)
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
 var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned); not hidden, read by tests and the career bot
@@ -138,6 +141,9 @@ func _ready() -> void:
 	Settings.attach_viewport(get_viewport())
 	_apply_mesh_lod()
 	Settings.changed.connect(_on_settings_changed)
+	_thermal = ThermalGuard.new()
+	_thermal.name = "ThermalGuard"
+	add_child(_thermal)
 	_build_chrome()
 	_build_race()
 
@@ -158,9 +164,6 @@ func _process(delta: float) -> void:
 		cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	if race == null:
 		return
-	# Speed lines follow the player only (never an opponent).
-	if _speed_lines != null and player != null and _speed_lines.has_method("set_speed"):
-		_speed_lines.call("set_speed", player.speed_kmh, player.nitro_active)
 	if _post_fx != null and player != null:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null and Engine.get_process_frames() % 20 == 0:
@@ -192,7 +195,8 @@ func _check_stuck(delta: float) -> void:
 	var touch_brake: float = 1.0 if pd != null and pd.touch_brake else 0.0  # the touch pedal sets no Input action
 	var racing: bool = wedged
 	wedged = wedged and is_wedged(player.speed_kmh, Input.get_action_strength("accelerate"), maxf(Input.get_action_strength("brake"), touch_brake))
-	if not wedged and racing:  # throttle held (auto-accelerate counts) but the car is stuck against a wall at a crawl
+	if not wedged and racing and player.speed_kmh < PINNED_SPEED_KMH:  # throttle held (auto-accelerate counts) but the car is stuck against a wall at a crawl
+		# get_colliding_bodies() builds a new Array: asked only at a crawl, not on every physics tick of the race
 		wedged = is_pinned(player.speed_kmh, player.input.throttle, player.input.brake, player.get_colliding_bodies().size() > 0)
 	_stuck_t = stuck_timer_next(_stuck_t, delta, wedged)
 	if _stuck_t >= STUCK_RESET_S:
@@ -264,10 +268,13 @@ static func _is_capture_run() -> bool:
 func retry() -> void:
 	if config_used.net_hold_grid:
 		return  ## online: the session is closed, so no new grid; NetRaceGlue leaves to the menu instead
+	if _retry_pending:
+		return  ## a second RETRY tap while the old world is still being freed
 	_release_reflection()
 	_is_retry = true
-	if _world != null:
-		_world.queue_free()
+	var old_world: Node3D = _world
+	if old_world != null:
+		old_world.queue_free()
 	_world = null
 	if _touch != null:
 		_touch.queue_free()
@@ -280,7 +287,25 @@ func retry() -> void:
 	cars.clear()
 	results_screen.visible = false
 	last_results.clear()
+	release_preloaded_track()  ## a retry never uses a menu preload; a stale one would pin a whole track
+	if old_world != null:
+		# Gap audit row 2: queue_free deletes at the end of this frame. Building now would keep two worlds (two tracks,
+		# two grids, two physics spaces' worth of bodies) alive at once, a memory spike on a phone. The new race is built
+		# on the next frame, after the old world is gone (tree_exited fires in the delete flush; the frame after it the
+		# memory is free). Both signals also fire while the tree is paused.
+		_retry_pending = true
+		await old_world.tree_exited
+		if is_inside_tree():
+			await get_tree().process_frame
+		_retry_pending = false
+		if not is_inside_tree():
+			return
 	_build_race()
+
+
+## Drops the loading screen's preloaded track (the static handover) when it is not going to be used.
+static func release_preloaded_track() -> void:
+	preloaded_track = null
 
 
 ## Capture and test hook: keeps the autopilot's nitro gate open so the player burns nitro whenever it has charge.
@@ -299,10 +324,6 @@ func force_player_nitro(on: bool) -> void:
 func _build_chrome() -> void:
 	hud = (load(HUD_SCENE) as PackedScene).instantiate() as RaceHUD
 	add_child(hud)
-	var speed_parent: Node = hud.find_child(SPEED_FX_NODE, true, false)
-	if speed_parent != null and ResourceLoader.exists(FX_SPEED_SCENE):
-		_speed_lines = (load(FX_SPEED_SCENE) as PackedScene).instantiate()
-		speed_parent.add_child(_speed_lines)
 	_overlay = CanvasLayer.new()
 	_overlay.name = "Overlay"
 	_overlay.layer = OVERLAY_LAYER
@@ -312,6 +333,9 @@ func _build_chrome() -> void:
 	pause_menu.restart_requested.connect(retry)
 	pause_menu.reset_requested.connect(reset_player)
 	pause_menu.set_keeps_running(config_used.net_hold_grid)
+	pause_menu.visibility_changed.connect(func() -> void:
+		if pause_menu.visible:
+			ThermalGuard.safe_point(self))  # pause is a safe point for a pending thermal step
 	results_screen = (load(RESULTS_SCENE) as PackedScene).instantiate() as ResultsScreen
 	_overlay.add_child(results_screen)
 	results_screen.visible = false
@@ -324,11 +348,12 @@ func _build_chrome() -> void:
 		var garage_btn: Button = results_screen.get("_garage_btn") as Button
 		if garage_btn != null:
 			garage_btn.visible = false
-	# First career race only, once: the three onboarding hints (no-op for every other race and after they are done).
-	OnboardingHints.attach(self, config_used, results_screen)
+	# First career race only, once, and the "How to play" replay: the three-step coach (null for every other race).
+	_coach = OnboardingHints.attach(self, config_used, results_screen)
 
 
 func _build_race() -> void:
+	ThermalGuard.safe_point(self)  # the next race load is a safe point: the world below is built on the stepped tier
 	_grid_t = 0.0
 	_last_s = -1.0
 	_ambient = []
@@ -377,12 +402,13 @@ func _build_race() -> void:
 		var pm := _world.get_node_or_null("PursuitMode") as PursuitMode
 		if pm != null:
 			pm.ambient_traffic = _ambient
+	# before the Low gate: district photo trees (Yildirim dressing) use the same material on Low, and a 0 fill lit them as at night by day
+	Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 	if not dev_track_used and Settings.get_preset_id() != "low":  # Low budget is 250 draws: trees cost about 30
 		var greenery := Greenery.new()
 		greenery.name = "Greenery"
 		_world.add_child(greenery)
 		greenery.keep_open_view = config_used.track_scene.contains(BOGAZ_TRACK_KEY)
-		Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 		greenery.setup(track)
 	# Bosphorus coast: the bridge, the far shore, the ferry and their reflections (they replace the flat bridge card).
 	if not dev_track_used and config_used.track_scene.contains(BOGAZ_TRACK_KEY):
@@ -402,10 +428,12 @@ func _build_race() -> void:
 			fronts.name = "StreetFronts"
 			_world.add_child(fronts)
 			fronts.call("setup", track, config_used.time_of_day)
+			_skip_mirror_named(fronts, "Shops_")
 		var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
 		if Settings.get_preset_id() == "low":
 			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
 			dressing.barrier_range_m = EVENT_BARRIER_RANGE_LOW_M
+			dressing.low_life = true  # spectators and flags on the quay too, inside the same range
 		dressing.name = "EventDressing"
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)
@@ -430,16 +458,23 @@ func _build_race() -> void:
 	_apply_opponent_skills()
 	_setup_player_driver()
 	_make_camera()
+	_make_near_miss()
 	_apply_reflection()
 	race.race_started.connect(_on_race_started)
 	race.countdown_tick.connect(_on_countdown_tick)
 	race.race_finished.connect(_on_race_finished)
 	race.wrong_way_changed.connect(_on_wrong_way)
+	_thermal.watch(race)
 	hud.bind(player, race, track)
+	if not is_instance_valid(_coach) and config_used.tutorial:
+		_coach = OnboardingHints.attach(self, config_used, results_screen)  # How to play: a retry coaches again
+	if is_instance_valid(_coach):
+		_coach.bind(player, track)
 	if dev_track_used:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
+	_preload_audio()
 	var key: String = warm_key(config_used)
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
@@ -469,8 +504,10 @@ static func warm_needed(key: String, warmed: String) -> bool:
 
 ## The track scene when it exists and is a Track, else the development circuit.
 func _load_track() -> Track:
+	var given: PackedScene = preloaded_track if preloaded_track != null and preloaded_track.resource_path == config_used.track_scene else null
+	preloaded_track = null  # used or not, the handover is released here
 	if ResourceLoader.exists(config_used.track_scene):
-		var packed: PackedScene = load(config_used.track_scene) as PackedScene
+		var packed: PackedScene = given if given != null else load(config_used.track_scene) as PackedScene
 		if packed != null:
 			var inst: Node = packed.instantiate()
 			var t: Track = inst as Track
@@ -508,8 +545,8 @@ func _ensure_environment() -> void:
 
 
 ## The spec a rival drives: a private copy with the loose-car settings floored at the lowest values the other cars use.
-## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Arden
-## Bruiser: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
+## The AI never asks for a drift, and a car that drifts at 14 degrees of slip with little yaw damping (the Blackridge
+## Ironclad: a drift car for the player) spun and was reset 10 to 21 times in a three-lap city race (career bot log,
 ## 2026-11-29); with the floors it is 1 to 2. The player's own car is never passed through here.
 static func rival_spec(spec: CarSpec) -> CarSpec:
 	var out: CarSpec = spec.duplicate() as CarSpec
@@ -604,6 +641,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 			# band drew a rival's LOD1 and LOD2 together (Bogaz High launch: the 22 m grid rival, fx/perf).
 			lod.fade_margin_m = 0.0
 			lod.script_switch = true
+			lod.lod3_start_m = config_used.rival_lod3_start_phone_m
 		lod.mirror_lod3 = rival and phone  # the road mirror shows rivals from LOD2 (near) and LOD3, not LOD1 and LOD2
 		lod.set_forced(lod.force_lod)  # rewrites the visibility ranges with the new switch distances
 		lod.build_mirror_lod()
@@ -654,6 +692,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 			var cfx: CarFx = fx as CarFx
 			cfx.lamp_pools = rival  # rivals light the wet road with pools, the player keeps two spots
 			cfx.headlights_on = tod.headlights_on and (not rival or Settings.get_preset_id() != "low")  # sunset and night; no rival lamps on Low
+			cfx.wet_road = tod.audio_wetness > 0.0  # night roads are wet: the nitro pool is full only there
 		car.add_child(fx)
 		# Smoke, sparks and flames are particles: they must not be drawn again in the sun's shadow pass.
 		for g: Node in fx.find_children("*", "GeometryInstance3D", true, false):
@@ -739,6 +778,18 @@ func _setup_player_driver() -> void:
 		(_touch as TouchControls).pause_pressed.connect(_on_touch_pause)
 
 
+## Gap audit row 15: close rival passes at speed give a camera punch and a buzz (race/near_miss.gd).
+func _make_near_miss() -> void:
+	var nm := NearMiss.new()
+	nm.name = "NearMiss"
+	_world.add_child(nm)
+	var rivals: Array[Node3D] = []
+	for c: ArcadeCar in cars:
+		if c != player:
+			rivals.append(c)
+	nm.setup(player, rivals, camera, race)
+
+
 ## Orbit over the grid, chase at GO. The chase camera follows the player only.
 func _make_camera() -> void:
 	camera = ChaseCamera.new()
@@ -767,6 +818,15 @@ func _make_camera() -> void:
 	var el: float = deg_to_rad(config_used.car_rim_elevation_deg)
 	rim.basis = Basis.looking_at(Vector3(0.0, -sin(el), cos(el)), Vector3.UP)
 	camera.add_child(rim)
+
+
+## Bogaz: the near-field 3D storefronts leave the wet-road mirror. The facade picture's own shop band (with its night
+## glow map) still reflects. Measured at the race-start peak (draw_breakdown --track=bogaz --at=1, High desktop,
+## 2026-12-08): the street fronts' mirror share went 13.4k -> 12.1k primitives.
+func _skip_mirror_named(root: Node, prefix: String) -> void:
+	for n: Node in root.find_children(prefix + "*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = n as GeometryInstance3D
+		gi.layers = (gi.layers & ~1) | MIRROR_SKIP_BIT
 
 
 ## Small street furniture, dressing and parked cars move from the default layer to the mirror-skip layer (the real cameras see both).
@@ -853,7 +913,7 @@ func _collect_road() -> void:
 
 func _is_asphalt(mat: Material) -> bool:
 	var sm: ShaderMaterial = mat as ShaderMaterial
-	return sm != null and sm.resource_name == ASPHALT_MATERIAL_NAME and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
+	return sm != null and (sm.resource_name == ASPHALT_MATERIAL_NAME or sm.resource_name == "M_Cobble") and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
 
 
 ## High only. Medium has no mirror: it relies on the GGX lamp streaks and reflection probes of wet_asphalt.
@@ -884,6 +944,18 @@ func _night_pano_path() -> String:
 	return district_pano if ResourceLoader.exists(district_pano) else STREET_PANO
 
 
+## Loads the music GO will start (and the chase track when police can join) and the car one-shots behind the card, not
+## in the racing frames (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
+func _preload_audio() -> void:
+	var mp: MusicPlayer = MusicPlayer.get_instance()
+	if mp != null:
+		mp.prepare_race()
+	if config_used.pursuit:
+		AudioLib.get_stream(MusicPlayer.PURSUIT_TRACK)
+	for id: StringName in CarAudio.ONE_SHOTS:
+		AudioLib.get_stream(id)
+
+
 ## Low preset, wet night: the road has no mirror, so it reflects the night street picture instead (wet_asphalt pano_strength).
 func _apply_low_road_pano(on: bool) -> void:
 	on = on and tod.is_night() and tod.road_wetness > 0.0
@@ -910,6 +982,14 @@ func _on_settings_changed(section: String) -> void:
 		_apply_mesh_lod()
 	if section == Settings.SECTION_GRAPHICS and track != null and _world != null:
 		_apply_reflection()
+		# Bloom option from the pause menu: re-apply the glow (absolute from the preset, so repeating it is safe).
+		var we: WorldEnvironment = track.find_child("WorldEnvironment", true, false) as WorldEnvironment
+		if we == null:
+			we = _world.get_node_or_null("DefaultEnvironment") as WorldEnvironment
+		if we != null and we.environment != null:
+			Settings.apply_to_environment(we.environment)
+			if we.get_parent() != _world:
+				tod.apply_after_settings(we.environment)
 
 
 ## The race camera takes the preset's mesh LOD error (GraphicsPreset.race_mesh_lod_threshold); menus and the garage
@@ -919,6 +999,7 @@ func _apply_mesh_lod() -> void:
 
 
 func _exit_tree() -> void:
+	release_preloaded_track()
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 
@@ -1027,6 +1108,8 @@ func end_replay() -> void:
 
 func _on_countdown_tick(seconds_left: int) -> void:
 	UiSounds.countdown(seconds_left)
+	if seconds_left == 1 and player_ai != null:
+		player_ai.grid_throttle = true  # the stand-in plays the start as a good player does: throttle down on the red lamp
 
 
 ## Haptic tick (Settings.buzz, gated by the haptics setting): GO, the finish and a bust.
@@ -1085,7 +1168,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 			ca.set_enabled(false)  # rivals fall silent behind the results; the player car idles on
 	var rewards: Dictionary = {}
 	for r: Dictionary in results:
-		if bool(r.get("is_player", false)):
+		if bool(r.get("is_player", false)) and not config_used.tutorial:  # the How to play replay records nothing
 			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)))
 	rewards["mode"] = config_used.mode  # the results screen labels the mode and shows the drift score
 	for r: Dictionary in results:
@@ -1104,6 +1187,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	results_screen.show_results(results, rewards)
 	results_screen.visible = true
 	_set_results_up(true)
+	ThermalGuard.safe_point(self)  # results screen: safe point for a pending thermal step
 
 
 ## Results up: no mirror pass and no race HUD behind the panel. The replay and a retry bring both back.

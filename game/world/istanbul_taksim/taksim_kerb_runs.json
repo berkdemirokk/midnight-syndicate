@@ -1,0 +1,16 @@
+{
+ "generator": "assets_src/world/taksim_street/kerb_runs.py",
+ "wall_lat_median_m": 7.1,
+ "runs": [
+  [
+   -1,
+   0.0,
+   2050.0
+  ],
+  [
+   1,
+   -2.0,
+   2050.0
+  ]
+ ]
+}

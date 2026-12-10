@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hx6r36do3k32"
-path="res://.godot/imported/arden_ramjet_plate_base.png-6b7197a21c0b38e76ad555923a69c108.ctex"
+path.bptc="res://.godot/imported/arden_ramjet_plate_base.png-6b7197a21c0b38e76ad555923a69c108.bptc.ctex"
+path.astc="res://.godot/imported/arden_ramjet_plate_base.png-6b7197a21c0b38e76ad555923a69c108.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vehicles/arden_ramjet/arden_ramjet_plate_base.png"
-dest_files=["res://.godot/imported/arden_ramjet_plate_base.png-6b7197a21c0b38e76ad555923a69c108.ctex"]
+dest_files=["res://.godot/imported/arden_ramjet_plate_base.png-6b7197a21c0b38e76ad555923a69c108.bptc.ctex", "res://.godot/imported/arden_ramjet_plate_base.png-6b7197a21c0b38e76ad555923a69c108.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

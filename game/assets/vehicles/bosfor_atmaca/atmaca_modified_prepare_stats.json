@@ -2,26 +2,26 @@
  "car_id": "atmaca_modified",
  "source": "assets_src/third_party/vinish_cars/drift-sedan.glb",
  "lod0": {
-  "tris": 86997,
+  "tris": 86983,
   "tris_by_node": {
-   "body": 29150,
-   "brake_FL": 1846,
-   "brake_FR": 1846,
-   "brake_RL": 1846,
-   "brake_RR": 1846,
+   "body": 29146,
+   "brake_FL": 1845,
+   "brake_FR": 1845,
+   "brake_RL": 1845,
+   "brake_RR": 1845,
    "col_body": 90,
-   "exhaust": 6924,
+   "exhaust": 6918,
    "glass": 4788,
    "interior": 8218,
    "lights_front": 876,
    "lights_rear": 1422,
    "plate_rear": 2,
-   "trim": 10751,
-   "underbody": 1684,
-   "wheel_FL": 3927,
-   "wheel_FR": 3927,
-   "wheel_RL": 3927,
-   "wheel_RR": 3927
+   "trim": 10748,
+   "underbody": 1683,
+   "wheel_FL": 3928,
+   "wheel_FR": 3928,
+   "wheel_RL": 3928,
+   "wheel_RR": 3928
   },
   "slots_by_node": {
    "body": [
@@ -116,15 +116,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 26952,
+  "tris": 26948,
   "tris_by_node": {
-   "body": 7285,
+   "body": 7286,
    "col_body": 90,
-   "glass": 956,
-   "interior": 5479,
+   "glass": 954,
+   "interior": 5478,
    "lights_front": 828,
    "lights_rear": 710,
-   "trim": 7836,
+   "trim": 7834,
    "wheel_FL": 942,
    "wheel_FR": 942,
    "wheel_RL": 942,
@@ -181,13 +181,13 @@
   "material_count": 8,
   "box": [
    [
-    -1.0815446376800537,
+    -1.0825629234313965,
     -2.3960254192352295,
-    0.0035741031169891357
+    0.003634929656982422
    ],
    [
-    1.0815446376800537,
-    2.6328656673431396,
+    1.0825629234313965,
+    2.630378246307373,
     1.4978464841842651
    ]
   ],
@@ -195,17 +195,17 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6585,
+  "tris": 7988,
   "tris_by_node": {
-   "body": 2995,
+   "body": 2918,
    "col_body": 90,
-   "glass": 334,
-   "lights_rear": 112,
-   "trim": 1804,
-   "wheel_FL": 312,
+   "glass": 350,
+   "lights_rear": 110,
+   "trim": 3268,
+   "wheel_FL": 313,
    "wheel_FR": 313,
    "wheel_RL": 313,
-   "wheel_RR": 312
+   "wheel_RR": 313
   },
   "slots_by_node": {
    "body": [
@@ -245,19 +245,20 @@
   "material_count": 5,
   "box": [
    [
-    -1.0776816606521606,
-    -2.373351573944092,
-    0.007247060537338257
+    -1.0810518264770508,
+    -2.3667151927948,
+    0.003965198993682861
    ],
    [
-    1.0776816606521606,
-    2.6328656673431396,
-    1.49897301197052
+    1.0810518264770508,
+    2.614835739135742,
+    1.4978464841842651
    ]
   ],
   "stray_verts_moved": {
-   "body": 10,
-   "trim": 29
+   "body": 13,
+   "glass": 8,
+   "trim": 25
   },
   "tail_pipes": 0
  }

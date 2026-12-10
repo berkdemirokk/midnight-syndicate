@@ -30,6 +30,11 @@ uniform float interior_end_m = 45.0;
 // roller shutters on the ground floor. Pure arithmetic: no extra texture, no geometry, no light. Features fade out into the
 // wall tone once a window is under about three pixels, so nothing crawls at distance.
 uniform float wall_fx : hint_range(0.0, 1.0) = 0.0;
+// 0: Istanbul rows (render, timber, round arches, shutters, cumba). 1: modern brick rows (City 01): the brick scan stays,
+// flat window heads, no timber, no shutters, no bay windows.
+uniform float wall_style : hint_range(0.0, 1.0) = 0.0;
+// Curtain-wall towers (Maslak): the dark-to-mid panes of the picture become smooth glass that mirrors the sky.
+uniform float glass_reflect : hint_range(0.0, 1.0) = 0.0;
 uniform float wall_uv_m = 1.5;   // metres per wall texture repeat (the house mesh UV scale)
 uniform float half_w = 2.7;      // half the house width: the side wall's distance to the street face is uv.x * wall_uv_m -/+ half_w
 uniform float wall_top_m = 14.4; // eave height
@@ -44,6 +49,7 @@ uniform float sign_gain = 1.7;
 // Street light on the lower storeys at night: the day picture lit warm from the shop windows and lamps, strongest at shop height, gone under the roof.
 uniform vec3 street_wash : source_color = vec3(0.0);
 uniform float wash_fall_m = 9.0;
+uniform float upper_wall_glow : hint_range(0.0, 1.0) = 0.4;  // night glow of the unlit upper wall, share of the photo's
 
 varying vec3 m_pos;
 varying flat float is_sign;
@@ -146,6 +152,14 @@ vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out v
 	vec3 sign_col = sign_palette(hk(hid, 12.0));
 	float awning = step(0.6, hk(hid, 13.0));
 	float room_cool = step(0.88, hk(hid, 14.0));
+	if (wall_style > 0.5) {
+		timber = false;
+		rend = false;
+		arch = 0.0;
+		shutters = 0.0;
+		cumba_h = 0.0;
+		room_cool = step(0.7, hk(hid, 14.0));  // office and flat lighting: more cool rooms than in the old quarter
+	}
 
 	vec3 col0 = base;
 	vec3 trim_col = base * vec3(1.9, 1.8, 1.6);
@@ -392,6 +406,16 @@ void fragment() {
 	float glass = face * (1.0 - smoothstep(0.012, 0.05, lum)) * clamp(1.0 - night * 0.5, 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.85, 0.3, glass), 0.16, wall_glass);
 	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
+	if (glass_reflect > 0.0) {
+		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - clamp(night, 0.0, 1.0));  // night: the lit rooms show, not the sky (r6 Low: a grey slab)
+		// curtain wall only above the podium (the shop floor glass mirrored as warped chrome, city_quality r3), and flat:
+		// the photo relief bent the sky into crumpled metal
+		cw *= smoothstep(7.0, 10.0, m_pos.y);
+		NORMAL_MAP_DEPTH *= 1.0 - cw;
+		ALBEDO *= 1.0 - 0.45 * cw;  // the reflection, not the printed pane, carries the glass
+		ROUGHNESS = mix(ROUGHNESS, 0.06, cw);
+		SPECULAR = mix(SPECULAR, 1.0, cw);
+	}
 	// the glow only on the street face (roofs never glow); plain walls get a faint warm lift after dark, or the steps between rows read as black holes
 	vec3 glow = is_sign > 0.5 ? sign_c * sign_gain : texture(night_tex, UV).rgb;
 	if (night > 0.0 && face > 0.5 && uv_per_m.x > 0.0 && is_sign < 0.5) {
@@ -407,7 +431,13 @@ void fragment() {
 		}
 	}
 	glow *= mix(glow_tint, vec3(1.0), is_sign);
+	// Above the shop band only the lit windows keep their glow: the night photos light the whole wall amber to the eaves
+	// (Galata, lead review 2026-12-07). Dim pixels (wall, frames) drop to upper_wall_glow, bright ones (windows) stay.
+	float glow_l = dot(glow, vec3(0.2126, 0.7152, 0.0722));
+	float upper = smoothstep(storey_y0 + 0.5, storey_y0 + 3.0, m_pos.y) * (1.0 - is_sign);
+	glow *= mix(1.0, mix(upper_wall_glow, 1.0, smoothstep(0.18, 0.45, glow_l)), upper);
 	float wash_k = 1.0 - smoothstep(2.0, wash_fall_m, m_pos.y);
-	vec3 wash = photo * street_wash * mix(0.18, 1.0, wash_k) * (1.0 - is_sign);
+	// upper storeys keep only a trace of the street wash: at 0.18 whole facades glowed amber to the eaves at night (lead review 2026-12-07)
+	vec3 wash = photo * street_wash * mix(0.03, 1.0, wash_k) * (1.0 - is_sign);
 	EMISSION = (glow + wash) * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
 }

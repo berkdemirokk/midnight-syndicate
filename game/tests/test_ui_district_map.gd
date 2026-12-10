@@ -98,7 +98,7 @@ func test_both_languages_and_phone_targets() -> void:
 				var b: Button = screen.find_child("District%d" % d, true, false) as Button
 				check(map_rect.encloses(b.get_global_rect()), "%s: district %d node sits inside the map" % ["phone" if phone else "desktop", d])
 				if phone:
-					check(b.size.x >= MSTheme.PHONE_BUTTON_H and b.size.y >= MSTheme.PHONE_BUTTON_H, "district %d node is a 44 pt touch target" % d)
+					check(b.size.x >= MSTheme.PHONE_BUTTON_H and b.size.y >= MSTheme.PHONE_BUTTON_H, "district %d node is a 44 pt touch target (%s at %s, map %s)" % [d, b.size, b.position, map_rect.size])
 			await cleanup([screen])
 	_end()
 
@@ -142,3 +142,57 @@ func test_career_screen_boss_card_and_lock_reason() -> void:
 	check(screen.find_children("*", "Button", true, false).any(func(b: Node) -> bool: return (b as Button).text == I18n.t("menu.empire")), "the career screen has the CITY MAP button")
 	await cleanup([screen])
 	_end()
+
+
+## Rings, names and the 44 pt node buttons never overlap one another and stay inside the map, on phone and desktop, TR
+## and EN, on the three layout sizes (D1 2026-12-07: markers 7, 8, 2 and 9 hid GALATA, TAKSIM and NISANTASI).
+func test_markers_and_names_do_not_overlap() -> void:
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	_begin()
+	for phone: bool in [true, false]:
+		MSTheme.set_phone(phone)
+		for lang: String in ["tr", "en"]:
+			Settings.set_language(lang)
+			for size: Vector2i in Fit.SIZES:
+				var m: DistrictMap = (load(MAP) as PackedScene).instantiate() as DistrictMap
+				m.nav = func(_p: String, _q: Dictionary = {}) -> void: pass
+				var sv: SubViewport = Fit.host(tree, m, size)
+				await frames(3)
+				var panel: Control = m.get("_map")
+				var ms: Vector2 = panel.size
+				var tag: String = "%s %s %s map %s" % ["phone" if phone else "desktop", lang, size, ms]
+				var boxes: Array[Rect2] = []
+				var names: Array[String] = []
+				var nodes: Array = m.get("_nodes")
+				for d: int in range(1, DistrictCatalog.count() + 1):
+					var lab: Rect2 = DistrictMap.label_rect(d, ms)
+					check(Rect2(Vector2.ZERO, ms).encloses(lab), "%s: name %d %s leaves the map" % [tag, d, lab])
+					boxes.append(DistrictMap.ring_rect(d, ms))
+					names.append("ring %d" % d)
+					boxes.append(lab)
+					names.append("name %d" % d)
+				for i: int in boxes.size():
+					for j: int in range(i + 1, boxes.size()):
+						if i / 2 != j / 2:  # a ring and its own name may touch
+							check(not boxes[i].intersects(boxes[j]), "%s: %s %s overlaps %s %s" % [tag, names[i], boxes[i], names[j], boxes[j]])
+				for i: int in nodes.size():
+					for j: int in range(i + 1, nodes.size()):
+						var a: Rect2 = (nodes[i] as Control).get_rect()
+						var b: Rect2 = (nodes[j] as Control).get_rect()
+						check(not a.grow(-2.0).intersects(b.grow(-2.0)), "%s: touch targets of %d and %d overlap" % [tag, i + 1, j + 1])
+				sv.queue_free()
+				await frames(1)
+	MSTheme.set_phone(false)
+	_end()
+
+
+## A map panel with width but no height yet drew the street grid with step 0: an endless loop that filled memory
+## (every CI logic runner died inside this file on 2026-12-09). The draw must return.
+func test_backdrop_with_zero_height_returns() -> void:
+	var c := Control.new()
+	c.draw.connect(func() -> void: CityBackdrop.paint(c, Vector2(800.0, 0.0), MSTheme.font("regular")))
+	add(c)
+	c.queue_redraw()
+	await frames(2)
+	check(is_instance_valid(c), "zero-height backdrop draw did not return")
+	await cleanup([c])

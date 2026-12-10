@@ -22,7 +22,7 @@ extends Resource
 @export var time_of_day: String = "night"  ## "day", "sunset" or "night" (TimeOfDay presets); unknown values race at night
 @export var weather: String = ""  ## "wet" or "dry" overrides the hour's own rain; "" keeps the preset (night rains, day and sunset do not)
 @export var event_id: String = "dev_circuit"  ## key for GameState.record_result
-@export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.4  ## wet road mirror size, High preset
+@export_range(0.1, 1.0, 0.01) var reflection_fraction_high: float = 0.5  ## wet road mirror size, High preset (0.4 showed stepped texel blocks on Taksim; 0.5 is ~1.56x mirror pixels, not measured on iPhone)
 @export_range(0.5, 16.0, 0.1) var reflection_mesh_lod_threshold_high: float = 8.0 ## mirror mesh LOD error in pixels, High preset (Bogaz night: 25k primitives fewer than 1 px, no visible change in the blurred reflection)
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_m: float = 60.0 ## mirror far clip, High preset (100 m put the replay orbit at 470k primitives)
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_phone_m: float = 50.0 ## mirror far clip on the phone profile (Bogaz High launch at 450k with 60 m, fx/perf; the desktop profile keeps reflection_max_distance_m)
@@ -36,6 +36,9 @@ extends Resource
 @export_range(3.0, 60.0, 0.5) var rival_lod1_start_low_m: float = 6.0
 @export_range(5.0, 120.0, 0.5) var rival_lod2_start_low_m: float = 12.0 ## 16 m kept the grid rival 12.8 m ahead on LOD1 (24k) and city Low at 240k primitives
 @export_range(10.0, 200.0, 0.5) var rival_lod3_start_low_m: float = 28.0 ## Low: rivals take LOD3 (about 2k triangles, 3 materials) here instead of 140 m: LOD2 is 7k and 8+ draws (Bogaz/Taksim Low launch at 277-285 draws, fx/perf)
+## Phone profile, Medium/High: rivals take LOD3 (about 2k triangles, 3 materials) here instead of CarLod's 140 m. LOD2 is
+## 7k triangles and 8+ draws; a rival 60 m ahead of the chase camera is about 40 px wide on a 2556 px iPhone screen.
+@export_range(10.0, 200.0, 0.5) var rival_lod3_start_phone_m: float = 60.0
 @export_range(0.1, 1.0, 0.01) var reflection_fraction_medium: float = 0.2  ## unused: Medium has no mirror since 2026-11-24 (draw-call budget); kept for a future Medium+ preset
 @export_range(0.0, 4.0, 0.01) var car_fill_energy: float = 1.0 ## fill light on the car layer only, see RaceScene.CAR_FILL_LAYER
 @export var car_fill_color: Color = Color(0.82, 0.9, 1.0)
@@ -50,6 +53,7 @@ extends Resource
 @export var rival_class: String = ""  ## with rival_mix: only rival models of this catalog class ("street", ...); empty = every rival model
 @export var force_nitro_above_kmh: float = -1.0  ## capture only: autopilot nitro gate opens above this speed; 0 or less = off
 @export var net_hold_grid: bool = false  ## online race (net/): the grid waits for the server start message; no AI opponents are spawned
+@export var tutorial: bool = false  ## "How to play" replay of the first race: the coach runs, nothing is recorded or paid (GameState untouched)
 @export var pursuit: bool = false  ## police pursuit (race/pursuit/PursuitMode); only with PursuitMode.ENABLED, normal races never add it
 const MODE_RACE: String = "race"  ## finish the laps, placed by finish order
 const MODE_DRIFT: String = "drift"  ## timed solo run, scored by the drift chains (time_limit_s, no rivals)

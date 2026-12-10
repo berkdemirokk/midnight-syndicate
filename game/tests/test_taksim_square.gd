@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Taksim meydan square (assets_src/world/kit_landmarks/build_taksim_square.py, plan in tracks/istanbul_taksim/taksim_square_plan.py,
-## layout patch apply_square.py): the left side of the apron stretch (s 1903..2048) is an open city square with a stone apron in six
+## layout patch apply_square.py): the left side of the apron stretch (s 1915..2050 since the 12.6 m road; 1903..2048 before) is an open city square with a stone apron in six
 ## tiles, a guard wall of bollards, ONE monument, a short heritage tram line with ONE vintage car, lamp standards, benches, planters and
 ## kiosks, backed by a row of blocks. Asset contract (files import, one library material per surface, colliders, triangle budgets),
 ## layout (instances present, the old frontage gone, everything outside the race corridor) and scene (built, no missing prop, no
@@ -11,8 +11,11 @@ const LAYOUT_PATH: String = "res://assets/world/istanbul_taksim/istanbul_taksim_
 const CENTRE_PATH: String = "res://assets/world/istanbul_taksim/istanbul_taksim_centerline.json"
 const REPORT_PATH: String = "res://assets/world/kits/landmarks/landmark_taksim_square_report.json"
 const KIT: String = "res://assets/world/kits/istanbul/prop_taksim_square_"
-const PLAZA_S0: float = 1903.5
-const PLAZA_S1: float = 2048.5
+## 12.6 m road and S-bend of 2026-12-08: the plaza moved (taksim_square_plan.py PLAZA_S0/S1, apply_square.py BLD_REMOVE_S)
+const PLAZA_S0: float = 1915.0
+const PLAZA_S1: float = 2050.4
+const BLD_REMOVE_S0: float = 1916.5
+const BLD_REMOVE_S1: float = 2048.4
 const TILES: int = 6
 const BUDGET: Dictionary = {"apron": 4000, "monument": 12000, "tram": 6000, "tramline": 5000, "lamp": 1200, "bench": 600, "planter": 1500, "kiosk": 1000}
 
@@ -101,11 +104,11 @@ func test_layout_has_the_square_and_not_the_old_frontage() -> void:
 			var s: float = float(d["s_offset_m"])
 			if bool(d.get("backdrop", false)):
 				backdrop += 1
-			elif String(d.get("side", "")) == "left" and String(d.get("district", "")) == "meydan" and s > 1915.0 and s < 2046.0:
+			elif String(d.get("side", "")) == "left" and String(d.get("district", "")) == "meydan" and s > BLD_REMOVE_S0 and s < BLD_REMOVE_S1:
 				old_frontage += 1
 		elif String(d["kind"]) == "prop" and String(d.get("side", "")) == "left" and not bool(d.get("square", false)):
 			var s2: float = float(d["s_offset_m"])
-			if String(d.get("category", "")) in ["sign", "street", "street_far", "street_wall"] and s2 > PLAZA_S0 and s2 < 2046.0:
+			if String(d.get("category", "")) in ["sign", "street", "street_far", "street_wall"] and s2 > PLAZA_S0 and s2 < BLD_REMOVE_S1:
 				old_frontage += 1
 	for lt: Variant in lay["lights"]:
 		if String((lt as Dictionary).get("source", "")) == "square_accent":
@@ -184,8 +187,8 @@ func test_scene_builds_the_square_with_colliders() -> void:
 	check(not hit.is_empty() and (hit["position"] as Vector3).y > mon.y + 4.0, "the monument pedestal has no collider: %s" % str(hit))
 	var hit2: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(tram + Vector3(0.0, 8.0, 0.0), tram + Vector3(0.0, -2.0, 0.0)))
 	check(not hit2.is_empty() and (hit2["position"] as Vector3).y > tram.y + 2.0, "the tram car has no collider: %s" % str(hit2))
-	# the guard wall: the road already has a kerb wall (lateral 5.25), so cast from the plaza side: a ray from lateral 11 at 1 m
-	# height towards the road, every 4 m across the square, must stop at the new wall (lateral 9.1..9.5) first
+	# the guard wall: the road already has a kerb wall (lateral 7.1 on the 12.6 m road), so cast from the plaza side: a ray from
+	# lateral 11 at 1 m height towards the road, every 4 m across the square, must stop at the new wall (lateral 10.15..10.55) first
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))
 	var step: float = float(c["sample_spacing_m"])
 	var tested: int = 0
@@ -212,5 +215,5 @@ func test_scene_builds_the_square_with_colliders() -> void:
 	metric("guard_wall_lateral_min_m", snappedf(lo, 0.01))
 	metric("guard_wall_lateral_max_m", snappedf(hi, 0.01))
 	check(gaps == 0, "%d of %d rays across the square found no guard wall" % [gaps, tested])
-	check(lo >= 9.0 and hi <= 9.55, "the guard wall stands at lateral %.2f..%.2f m, expected 9.0..9.55" % [lo, hi])
+	check(lo >= 10.05 and hi <= 10.6, "the guard wall stands at lateral %.2f..%.2f m, expected 10.05..10.6" % [lo, hi])
 	await cleanup([track])

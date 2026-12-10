@@ -10,18 +10,21 @@ const HIDES_ASSET: String = "skyline"  ## the flat skyline cards (bridge, far ci
 ## Bridge centre over the strait. z 800: the whole bridge stands far ahead of the coast road (its loop ends at z 330), so no
 ## deck or tower is ever over the road; from the first straight it reads as a high bridge in the distance.
 const CENTRE: Vector3 = Vector3(650.0, 0.0, 800.0)
-const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_lod1.glb"  ## the mosque kit's mid LOD (about 5 000 triangles): drum windows, minaret balconies and the arcaded front read at 560 m, the 600 triangle LOD2 was a pale block
-const MOSQUE_AT: Vector3 = Vector3(345.0, 0.0, 570.0)  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
-const MOSQUE_SCALE: float = 2.4  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
+const MOSQUE_KIT: String = "res://assets/world/kits/landmarks/landmark_mosque_v2_lod1.glb"  ## v2 (2026-12-07, 8.6k tris)  ## the mosque kit's mid LOD (about 5 000 triangles): drum windows, minaret balconies and the arcaded front read at 560 m, the 600 triangle LOD2 was a pale block
+const MOSQUE_AT: Vector3 = Vector3(255.0, 0.0, 570.0)  ## batch 6: 90 m toward the bridge's near end (was x 345) so the day dome clears the yali roof in the chase view  ## the Ortakoy shoreline: the mosque stands in front of the near tower's foot
+const MOSQUE_SCALE: float = 2.8  ## v2 kit: at 2.0 the hall and dome hid behind the waterfront yali in the chase view (pass 3 Bogaz day); 2.8 lifts the dome over its roof  ## the hall is 20 m wide: a 48 m hall with minarets near 100 m, a silhouette that reads at 560 m, even by day
+const MOSQUE_AO: float = 0.9  ## share of the kit's baked AO x stone tint in the unshaded far mosque (0 was the flat cream block)
 const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, south-west
 ## Mosque colours per kit surface: [day, night] (unshaded). Night is floodlit gold, windows warm. The night stone was
 ## 0.42, 0.26, 0.12: a dim brown shape beside the dark bridge; the owner's target frame has a bright golden mosque.
 ## Stone 0.92 with dome 0.62 and glass 1.0 read as one flat cream cut-out (gpu_verify 20261203_191912): the dome stays
 ## darker than the walls and the windows brighter, so the hall keeps its form.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.76, 0.63, 0.47), Color(0.6, 0.4, 0.18)],
-	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.28, 0.19, 0.09)],
-	"M_Glass": [Color(0.2, 0.25, 0.3), Color(1.0, 0.8, 0.42)],
+	## 2026-12-08 lead look note: the gold read as an orange toy; pale stone under warm-white floods, honey not orange,
+	## windows the warmest accent (stone was 0.76, 0.63, 0.47 / 1.0, 0.5, 0.13; dome night 0.75, 0.38, 0.08; glass 1.0, 0.92, 0.5)
+	"M_Stone": [Color(0.78, 0.73, 0.64), Color(0.78, 0.6, 0.38)],
+	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.5, 0.38, 0.24)],
+	"M_Glass": [Color(0.12, 0.15, 0.19), Color(1.0, 0.72, 0.3)],  # night windows paler than the gold stone: lit openings (vertex colour is 8 bit, so not above 1)
 	"M_Lamp": [Color(1.0, 0.9, 0.7), Color(1.0, 0.72, 0.36)],
 	"M_Iron": [Color(0.15, 0.15, 0.16), Color(0.2, 0.15, 0.1)],
 	"M_Paving": [Color(0.7, 0.68, 0.64), Color(0.25, 0.19, 0.12)]}
@@ -29,6 +32,8 @@ const DECK_Y: float = 75.0  ## deck top above the sea, m
 const TOWER_X: float = 300.0  ## tower distance from the centre, m (main span 600 m)
 const END_X: float = 500.0  ## deck end distance from the centre, m (1 km deck)
 const TOWER_H: float = 130.0  ## tower top above the deck, m
+const TOWER_KIT: String = "res://assets/world/kits/landmarks/bridge_tower_far.glb"  ## 2026-12-08: Blender H-frame (channels, collars, saddles) replaces the box legs
+const TOWER_AO: float = 1.0  ## share of the tower kit's baked AO in its vertex colour
 const TOWER_PANEL_M: float = 12.0  ## height of one tower leg panel
 const LEG_HALF_BASE: float = 3.4  ## tower leg half width at the water, m (the old straight leg was 3.0): tapers to LEG_HALF_TOP
 const LEG_HALF_TOP: float = 2.5
@@ -43,7 +48,8 @@ const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
 const NIGHT_FLOOD: Color = Color(1.0, 0.13, 0.12)  ## tower floodlight hue: the vertex level times this
 const NIGHT_TOWER_GLOW: float = 0.35  ## tower self-light (was 0.1 warm white)
 const NIGHT_HALO: float = 0.75  ## floodlight halo strength up the legs (was 0.45 warm white)
-const NECKLACE_COLOUR: Color = Color(1.15, 0.5, 2.0)  ## cable lamps (was 0.7, 0.86, 1.6 pale blue)
+## Red since 2026-12-07 (owner reference: small red lights along the cables, white lamps on the deck); was violet 1.15, 0.5, 2.0
+const NECKLACE_COLOUR: Color = Color(1.9, 0.22, 0.16)
 const NECKLACE_SIZE: float = 3.0  ## m (was 1.5, 2.2 until wave 6): one lamp still reads as a dot at 700 m
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
 const SHORE_RISE: float = 380.0  ## m over which the hills climb to full height (hill_height, the terrain contract)
@@ -57,6 +63,11 @@ const FERRY_X: float = 470.0  ## ferry line, m, between the coast road and the f
 const FERRY_RUN: float = 1040.0  ## m of the out-and-back route, parallel to the shore
 const FERRY_SPEED: float = 5.5  ## m/s
 const SEED: int = 4417
+const STREAK_DASHES: int = 12  ## ripple dashes per water streak
+const SHORE_STREAKS: int = 14  ## water streaks under the far-shore lights
+const STREAK_CAMERA_GAP_M: float = 40.0  ## a streak ends this far before the camera; below the quay and road (STREAK_Y) the ground hides the rest. At 0.3 m up it summed into a gold sheet on the road
+const STREAK_MAX_M: float = 1500.0  ## longest water streak
+const STREAK_Y: float = -0.7  ## above the Bogaz water plane (water_00 at -1.2) and its swell, below the quay and the road (0), which hide the near end
 const FERRY_KIT: String = "res://assets/world/kits/bosphorus/ferry_lod0.glb"
 
 ## Light level: 1 at night, 0.6 at sunset, 0 by day. Lights, emission and reflections follow it.
@@ -64,6 +75,9 @@ var with_bridge: bool = true  ## false on a track whose water side has no bridge
 var _k: float = 0.0
 var _lit: bool = false
 var _ferry: Node3D = null
+var _streaks: MultiMeshInstance3D = null
+var _dashes: Array = []  ## [light position, t0, t1, width m, colour] per ripple dash
+var _aim_from: Vector3 = Vector3(INF, INF, INF)
 var _phase: float = 0.5  ## starts mid-run, so the ferry is on screen early in a capture
 static var _glow: ImageTexture = null
 
@@ -74,6 +88,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		remove_child(c)
 		c.queue_free()
 	_ferry = null
+	_streaks = null
 	_k = 1.0 if time_of_day_id == "night" else (0.6 if time_of_day_id == "sunset" else 0.0)
 	_lit = _k > 0.0
 	if track != null:
@@ -86,10 +101,11 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	_build_shore()
 	_build_ferry()
 	if _lit and with_bridge:  # the streaks lie under the bridge lamps
-		_build_reflections()
+		_build_reflections(track)
 
 
 func _process(delta: float) -> void:
+	_aim_streaks()
 	if _ferry == null:
 		return
 	_phase = fposmod(_phase + delta * FERRY_SPEED / FERRY_RUN, 2.0)  # one out-and-back run is 2.0
@@ -159,8 +175,12 @@ func _build_bridge() -> void:
 	deck_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tower_st := SurfaceTool.new()
 	tower_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var kit: Array = _tower_kit()
 	for sx: float in [-TOWER_X, TOWER_X]:
 		var tx: float = CENTRE.x + sx
+		if not kit.is_empty():
+			_add_kit_tower(tower_st, kit, Vector3(tx, 0.0, CENTRE.z))
+			continue
 		var mid: float = (DECK_Y + TOWER_H - 6.0) * 0.5
 		var half_h: float = (DECK_Y + TOWER_H + 6.0) * 0.5
 		# Legs in 8 m panels: each panel carries its floodlight level as vertex colour (brightest at the deck, where
@@ -250,11 +270,11 @@ func _build_bridge() -> void:
 	add_child(_glow_node("BridgeNecklace", pos, cols, 2.2 if "--diag-no-night-look" in OS.get_cmdline_user_args() else NECKLACE_SIZE))
 	pos = PackedVector3Array()
 	cols = PackedColorArray()
-	for sz: float in [-10.3, 10.3]:
+	for sz: float in [-11.6, 11.6]:  # on the deck fascia: on top (10.3 m, +1.2 m) the parapet hid them from the coast road
 		for i: int in range(-35, 36):
-			pos.append(Vector3(CENTRE.x + float(i) * 14.0, DECK_Y + 1.2, CENTRE.z + sz))
-			cols.append(Color(1.6, 1.3, 0.85) * _k)
-	add_child(_glow_node("BridgeDeckLamps", pos, cols, 1.1))
+			pos.append(Vector3(CENTRE.x + float(i) * 14.0, DECK_Y - 1.5, CENTRE.z + sz))
+			cols.append(Color(2.6, 2.4, 2.0) * _k)  # bright white deck lamps: the row of points that draws the thin deck
+	add_child(_glow_node("BridgeDeckLamps", pos, cols, 3.2))  # 2.0 did not read at 700 m; the 3.0 necklace does
 	# Tower lights: a small aviation-red beacon on every leg top and soft floodlight halos up the legs, strongest at the deck.
 	pos = PackedVector3Array()
 	cols = PackedColorArray()
@@ -303,6 +323,54 @@ static func _leg_panel(st: SurfaceTool, c: Vector3, y0: float, y1: float, span: 
 				[f0 * gk, f0 * gk, f1 * gk, f1 * gk])
 
 
+## The Blender tower kit (assets_src/world/kit_landmarks/build_bridge_tower_far.py): [[verts, normals, colours,
+## indices, is_concrete] per surface], or [] when the kit is missing (the box legs above are the fallback).
+static func _tower_kit() -> Array:
+	if not ResourceLoader.exists(TOWER_KIT):
+		return []
+	var inst: Node = (load(TOWER_KIT) as PackedScene).instantiate()
+	var out: Array = []
+	for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		var xf: Transform3D = (mi as MeshInstance3D).transform
+		for i: int in mesh.get_surface_count():
+			var a: Array = mesh.surface_get_arrays(i)
+			var src: Material = mesh.surface_get_material(i)
+			out.append([a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_COLOR], a[Mesh.ARRAY_INDEX], xf,
+					src != null and src.resource_name == "M_Concrete"])
+	inst.free()
+	return out
+
+
+## One kit tower into the tower mesh at c: vertex colour = the floodlight / day level at that height x the face shade
+## of the old box legs (FACE_MUL by normal) x the kit's baked AO, so the channels and collars read as shadow lines.
+func _add_kit_tower(st: SurfaceTool, kit: Array, c: Vector3) -> void:
+	for surf: Array in kit:
+		var verts: PackedVector3Array = surf[0]
+		var norms: PackedVector3Array = surf[1]
+		var ao: Variant = surf[2]
+		var idx: Variant = surf[3]
+		var xf: Transform3D = surf[4]
+		var concrete: bool = surf[5]
+		var n: int = (idx as PackedInt32Array).size() if idx != null else verts.size()
+		for k: int in n:
+			var j: int = (idx as PackedInt32Array)[k] if idx != null else k
+			var nw: Vector3 = (xf.basis * norms[j]).normalized()
+			var wp: Vector3 = xf * verts[j] + c
+			var col: Color = Color(0.5, 0.49, 0.46) * (0.35 if _lit else 1.0) if concrete else _bridge_tower_colour(wp.y, -1)
+			var face: float = (FACE_MUL[0] * maxf(-nw.x, 0.0) + FACE_MUL[1] * maxf(nw.x, 0.0) + FACE_MUL[2] * maxf(-nw.z, 0.0)
+					+ FACE_MUL[3] * maxf(nw.z, 0.0) + 0.9 * absf(nw.y)) / maxf(absf(nw.x) + absf(nw.y) + absf(nw.z), 0.001)
+			if not concrete and absf(wp.x - c.x) > 0.5 and nw.x * (wp.x - c.x) < -0.5:
+				face *= INNER_MUL  # faces looking into the gap between the two posts: the dark slot of the old legs
+			var occ: float = 1.0
+			if ao != null:
+				var a: Color = (ao as PackedColorArray)[j]
+				occ = lerpf(1.0, (a.r + a.g + a.b) / 3.0, TOWER_AO)
+			st.set_color(Color(col.r * face * occ, col.g * face * occ, col.b * face * occ))
+			st.set_normal(nw)
+			st.add_vertex(wp)
+
+
 ## Floodlit warm white of a tower panel at height y (m above the sea): 1.25 at the deck, 0.4 at the top, 0.3 at the water.
 static func _tower_colour(y: float, panel: int) -> Color:
 	var level: float = lerpf(1.3, 0.35, clampf((y - DECK_Y) / TOWER_H, 0.0, 1.0)) if y >= DECK_Y else lerpf(0.25, 1.3, clampf(y / DECK_Y, 0.0, 1.0))
@@ -321,6 +389,7 @@ func _build_mosque() -> void:
 	var inst: Node = (load(MOSQUE_KIT) as PackedScene).instantiate()
 	var xf := Transform3D(Basis(Vector3.UP, MOSQUE_YAW).scaled(Vector3.ONE * MOSQUE_SCALE), MOSQUE_AT)
 	var key: Vector3 = Vector3(0.3, 0.8, 0.5).normalized()
+	var front: Vector3 = (Basis(Vector3.UP, MOSQUE_YAW) * Vector3(0.0, 0.25, 1.0)).normalized()  # hall front (kit +Z): toward the road
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for mi: Node in inst.find_children("*", "MeshInstance3D", true, false):
@@ -335,14 +404,23 @@ func _build_mosque() -> void:
 			var arrays: Array = mesh.surface_get_arrays(i)
 			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var ao: Variant = arrays[Mesh.ARRAY_COLOR]  # the kit's baked AO x stone tint: window reveals, cornice shadows, courses
 			var idx: Variant = arrays[Mesh.ARRAY_INDEX]
 			var n: int = (idx as PackedInt32Array).size() if idx != null else verts.size()
 			for k: int in n:
 				var j: int = (idx as PackedInt32Array)[k] if idx != null else k
 				var nw: Vector3 = (local.basis * norms[j]).normalized()
 				var wp: Vector3 = local * verts[j]
-				var shade: float = lerpf(0.34, 1.05, clampf(nw.dot(key) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(0.8, 1.0, clampf((wp.y - MOSQUE_AT.y) / 40.0, 0.0, 1.0))  # key light plus a darker foot: a lit mass, not a flat white card
-				st.set_color(Color(col.r * shade, col.g * shade, col.b * shade))
+				var day_shade: float = lerpf(0.28, 1.08, clampf(nw.dot(key) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(0.8, 1.0, clampf((wp.y - MOSQUE_AT.y) / 40.0, 0.0, 1.0))  # key light plus a darker foot: a lit mass, not a flat white card
+				# Night: ground floods aimed at the road side. Faces toward the road are lit, side faces and roofs fall off,
+				# and the light fades with height, so the hall, the dome and the minarets read as lit relief on Low too.
+				var h: float = clampf((wp.y - MOSQUE_AT.y) / 90.0, 0.0, 1.0)
+				var night_shade: float = lerpf(0.3, 1.15, clampf(nw.dot(front) * 0.5 + 0.5, 0.0, 1.0)) * lerpf(1.0, 0.45, h) * lerpf(1.0, 0.7, maxf(nw.y, 0.0))
+				var shade: float = lerpf(day_shade, night_shade, _k)
+				var tint: Color = Color.WHITE
+				if ao != null:
+					tint = Color.WHITE.lerp((ao as PackedColorArray)[j], MOSQUE_AO)
+				st.set_color(Color(col.r * shade * tint.r, col.g * shade * tint.g, col.b * shade * tint.b))
 				st.set_normal(nw)
 				st.add_vertex(wp)
 	inst.free()
@@ -416,37 +494,91 @@ func _build_ferry() -> void:
 
 # --- reflections -----------------------------------------------------------------------------------
 
-## Stretched additive streaks on the water under the towers and the middle of the necklace.
-func _build_reflections() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var red: Color = Color(1.0, 0.72, 0.4) * _k * 1.8  # gold: the tower floodlights (the name is kept)
-	var blue: Color = Color(0.6, 0.8, 1.4) * _k * 1.8
-	_streak(st, CENTRE + Vector3(-TOWER_X, 0.0, 0.0), red)
-	_streak(st, CENTRE, blue)
-	_streak(st, CENTRE + Vector3(TOWER_X, 0.0, 0.0), red)
+## Light streaks on the water (owner reference 2026-12-07: long coloured streaks, red from the towers and the cables,
+## gold from the mosque, white from the deck lamps). A reflection on rippled water runs from the light toward the viewer,
+## so _aim_streaks turns every streak toward the camera, broken into dashes like ripples. Aimed at one fixed
+## road point (s 150) they pointed away from the golden camera at s 542 and never showed there.
+func _build_reflections(_track: Track) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED + 7
+	var red: Color = Color(1.0, 0.12, 0.08) * _k * 1.6
+	var blue: Color = Color(0.35, 0.5, 1.3) * _k * 1.4
+	var gold: Color = Color(1.0, 0.6, 0.2) * _k * 1.6
+	var white: Color = Color(1.0, 0.92, 0.78) * _k * 1.1
+	var sources: Array = [[CENTRE + Vector3(-TOWER_X, 0.0, 0.0), red, 14.0], [CENTRE + Vector3(TOWER_X, 0.0, 0.0), red, 14.0],
+		[CENTRE, blue, 10.0]]  # no mosque streak: the mosque stands on the quay, its streak lay on land
+	for x: float in [-420.0, -200.0, -100.0, 100.0, 200.0, 420.0]:
+		sources.append([CENTRE + Vector3(x, 0.0, 0.0), white if absf(x) > 150.0 else red, 5.0])
+	# The far-shore lights: the open water the start straight looks across lies in front of them (the water under the
+	# bridge is behind the Ortakoy quay houses from the road), so their gold and white streaks carry the reflections.
+	for i: int in SHORE_STREAKS:
+		var z: float = CENTRE.z + lerpf(-PHOTO_SPAN * 0.45, PHOTO_SPAN * 0.45, (float(i) + rng.randf_range(0.2, 0.8)) / float(SHORE_STREAKS))
+		sources.append([Vector3(SHORE_X + 10.0, 0.0, z), gold if rng.randf() < 0.65 else white, rng.randf_range(5.0, 9.0)])
+	# One soft quad per ripple dash, lying flat on the water; _aim_streaks turns every streak toward the camera.
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var q := QuadMesh.new()
+	q.orientation = PlaneMesh.FACE_Y
+	mm.mesh = q
+	_dashes.clear()
+	for src: Array in sources:
+		var col: Color = src[1]
+		for i: int in STREAK_DASHES:
+			var t0: float = float(i) / float(STREAK_DASHES)
+			var t1: float = (float(i) + 0.75) / float(STREAK_DASHES)  # a quarter gap between dashes
+			# full strength from just off the light to the near water, where the streak is largest on screen; the
+			# old fade to zero toward the viewer left only specks at the far shore (mmtest 2026-12-07)
+			var env: float = smoothstep(0.0, 0.15, t0 + 0.04) * lerpf(1.0, 0.6, t0)
+			var w: float = float(src[2]) * 0.3 * rng.randf_range(0.6, 1.2) * lerpf(1.0, 2.5, t0)  # wider toward the viewer; at full width the far dashes merged into horizontal sheets (mmtest2)
+			_dashes.append([(src[0] as Vector3) + Vector3(0.0, STREAK_Y, 0.0), t0, t1, w, Color(col.r * 2.5, col.g * 2.5, col.b * 2.5, env * rng.randf_range(0.45, 1.0))])
+	mm.instance_count = _dashes.size()
+	for i: int in _dashes.size():
+		mm.set_instance_color(i, _dashes[i][4])
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _glow_texture()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	add_child(_mesh_node("WaterReflections", st.commit(), mat))
+	mat.disable_fog = true  # fog turned the far streaks into its own dark blue
+	mat.render_priority = 1  # after the transparent water, which otherwise draws over the streaks
+	_streaks = MultiMeshInstance3D.new()
+	_streaks.name = "WaterReflections"
+	_streaks.multimesh = mm
+	_streaks.material_override = mat
+	_streaks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_streaks.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # re-aimed in _process
+	_streaks.custom_aabb = AABB(Vector3(-4000.0, -10.0, -4000.0), Vector3(8000.0, 20.0, 8000.0))
+	add_child(_streaks)
+	_aim_from = Vector3(INF, INF, INF)
 
 
-## Two quads, 120 m long and 10 m wide: the streak is brightest at the centre and fades to both ends.
-static func _streak(st: SurfaceTool, c: Vector3, col: Color) -> void:
-	var y: float = 0.3
-	var lo: Color = Color(col.r, col.g, col.b, 0.0)
-	var hi: Color = Color(col.r, col.g, col.b, 1.0)
-	var l: Vector3 = c + Vector3(-60.0, y, -5.0)
-	var m: Vector3 = c + Vector3(0.0, y, -5.0)
-	var r: Vector3 = c + Vector3(60.0, y, -5.0)
-	var l2: Vector3 = c + Vector3(-60.0, y, 5.0)
-	var m2: Vector3 = c + Vector3(0.0, y, 5.0)
-	var r2: Vector3 = c + Vector3(60.0, y, 5.0)
-	_quad_c(st, [l, m, m2, l2], [lo, hi, hi, lo])
-	_quad_c(st, [m, r, r2, m2], [hi, lo, lo, hi])
+## A reflection on rippled water runs from the light toward the viewer: every streak points at the camera and stops
+## STREAK_CAMERA_GAP_M short of it (under the quay and the road, which hide that end). Re-aimed after 4 m of travel.
+func _aim_streaks() -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or _streaks == null:
+		return
+	var eye: Vector3 = cam.global_position
+	if eye.distance_squared_to(_aim_from) < 16.0:
+		return
+	_aim_from = eye
+	var mm: MultiMesh = _streaks.multimesh
+	for i: int in _dashes.size():
+		var d: Array = _dashes[i]
+		var at: Vector3 = d[0]
+		var to: Vector2 = Vector2(eye.x - at.x, eye.z - at.z)
+		var dist: float = maxf(to.length(), 0.001)
+		var dir := Vector3(to.x / dist, 0.0, to.y / dist)
+		var length: float = clampf(dist - STREAK_CAMERA_GAP_M, 0.0, STREAK_MAX_M)
+		var t0: float = d[1]
+		var t1: float = d[2]
+		var centre: Vector3 = at + dir * (0.5 * (t0 + t1) * length)
+		var side := Vector3(-dir.z, 0.0, dir.x)
+		# quad: x across the streak (its width), z along it (the dash length), y up
+		mm.set_instance_transform(i, Transform3D(Basis(side * (float(d[3]) * 2.0), Vector3.UP, dir * maxf((t1 - t0) * length, 0.01)), centre))
 
 
 # --- helpers ---------------------------------------------------------------------------------------

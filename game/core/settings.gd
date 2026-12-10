@@ -13,9 +13,13 @@ const STEERING_MODES: PackedStringArray = ["buttons", "tilt", "assist"]
 const LANGUAGES: PackedStringArray = ["tr", "en", "es", "ca"]
 ## Rival skill factor per difficulty (race_scene applies it on top of the event's skill, capped at 1.0).
 const DIFFICULTY_IDS: PackedStringArray = ["easy", "normal", "hard"]
-const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.04]
+const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.08]  ## hard 1.04 until 2026-12-09 (gap audit row 16: barely felt)
 const BUZZ_GAP_MS: int = 250
+const IMPACT_GAP_MS: int = 80  ## impacts skip BUZZ_GAP_MS but keep this short gap, so a grinding contact is not one long buzz
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
+const CAMERA_STYLES: PackedStringArray = ["steady", "dynamic"]  ## steady: small speed/nitro lens change, no nitro pull-back (players prone to motion sickness)
+const BLOOM_LEVELS: PackedStringArray = ["normal", "soft"]
+const BLOOM_SOFT_MUL: float = 0.6  ## soft bloom: the preset's (and the hour's) glow at 60 %
 ## Frame rate caps offered in the settings screen (Engine.max_fps).
 const FPS_CAPS: PackedInt32Array = [30, 60]
 const PRESSURE_SMOOTH_S: float = 0.5
@@ -50,10 +54,16 @@ var haptics: bool = true
 var difficulty: String = "normal"  ## easy / normal / hard: rival skill, see difficulty_mult()
 var camera_shake: float = 0.6
 var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
+var camera_style: String = "dynamic"
+var bloom: String = "normal"
 var language: String = "en"
-## Frame-time card (ui/hud/perf_card.gd). Default on only in TestFlight builds (export feature "testflight").
-## Turned on from the Graphics tab (SHOW PERFORMANCE), which works in every build, TestFlight or not.
-var perf_card: bool = OS.has_feature("testflight")
+## Frame-time card (ui/hud/perf_card.gd). Off by default everywhere; the Graphics tab switch (SHOW PERFORMANCE) turns
+## it on, and that switch exists only in device-test builds (export feature "testflight", ios-perf-N) and debug builds.
+var perf_card: bool = false
+## Thermal step-down (ThermalGuard): on by default. While a step holds, _thermal_hold keeps the player's own preset, fps
+## cap and dynamic-resolution choice; the file always gets those, never the session's stepped-down state.
+var thermal_guard: bool = true
+var _thermal_hold: Dictionary = {}
 
 var _presets: Dictionary = {}
 var _preset_id: String = "medium"
@@ -68,6 +78,9 @@ var _volumes: Dictionary = {}
 var _viewport: Viewport = null
 var _loading: bool = false
 var _last_buzz_ms: int = -1000000
+var _last_impact_buzz_ms: int = -1000000
+var buzz_fired: int = 0  ## pulses that passed every gate (tests read it)
+var buzz_test_mode: bool = false  ## tests: run the gates on desktop and count, without touching the motor
 
 
 func _init() -> void:
@@ -81,7 +94,7 @@ func _init() -> void:
 func _ready() -> void:
 	ensure_audio_buses()
 	load_settings()
-	Engine.max_fps = fps_cap
+	_apply_fps_cap()
 	for key: String in AUDIO_BUSES:
 		_apply_bus(key)
 	_apply_renderer()
@@ -114,6 +127,22 @@ static func pressure_ms(gpu_ms: float, cpu_ms: float, delta_ms: float, cap: int)
 	return maxf(work * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
 
 
+## Writes the cap to Engine.max_fps, or 0 where vsync already paces at the cap (engine_max_fps).
+func _apply_fps_cap() -> void:
+	Engine.max_fps = engine_max_fps(fps_cap, OS.has_feature("mobile"),
+		DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED, DisplayServer.screen_get_refresh_rate())
+
+
+## Engine.max_fps for a cap. On a phone whose vsynced display runs at the cap (iPhone 16: 60 Hz, cap 60) the sleep-based
+## frame limiter only adds jitter on top of vsync: a frame that wakes a little late misses its vblank and shows twice
+## (IPHONE_BAD_DIAGNOSIS_2026-12-08 cause D). There vsync alone paces the frames and the limiter is off (0). A 30 cap,
+## a 120 Hz panel (refresh above the cap), an unknown refresh rate (<= 0), vsync off and desktop keep the limiter. Pure, tested.
+static func engine_max_fps(cap: int, mobile: bool, vsync_on: bool, refresh_hz: float) -> int:
+	if mobile and vsync_on and refresh_hz > 0.0 and absf(refresh_hz - float(cap)) <= 1.5:
+		return 0
+	return cap
+
+
 ## Performance: 60 FPS cap. Quality: stable 30 FPS cap. Both keep dynamic resolution (when the preset allows it) and
 ## scale its thresholds to the cap (see dynamic_resolution_tick).
 func get_perf_mode() -> String:
@@ -128,18 +157,31 @@ func set_perf_mode(id: String) -> bool:
 
 # --- graphics ---------------------------------------------------------------
 
-## The preset a fresh install starts on. Phones: low until a first-run measurement says otherwise. Desktop with a
+## The preset a fresh install starts on. Phones: by device (phone_preset_for_model). Desktop with a
 ## discrete GPU: high. Medium there drew at 0.85 scale with no anti-aliasing and bought no frame time (RTX 5060 Ti,
 ## Bogaz day: 2.67 ms at scale 1.0, 2.68 ms at 0.67; evidence/gpu_verify/20261202_095647). Integrated, virtual, CPU and
-## unknown adapters (the headless test run is one) keep medium.
-static func default_preset_for(mobile: bool, adapter: RenderingDevice.DeviceType) -> String:
+## unknown adapters (the headless test run is one) keep medium. The menu names the presets Performance (low), Balanced
+## (medium) and Quality (high); car paint reflections stay on all three (race_scene layer_paint), they go last.
+static func default_preset_for(mobile: bool, adapter: RenderingDevice.DeviceType, model: String = "") -> String:
 	if mobile:
-		return "low"
+		return phone_preset_for_model(model)
 	return "high" if adapter == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU else "medium"
 
 
+## iPhone identifiers carry the chip generation: iPhone16,x is A17 Pro (15 Pro), iPhone17,x is A18 (16 series).
+## Those start on Balanced, everything older or unknown (A16 and below, iPads, Android) on Performance. High is never
+## auto-picked. shortcut: thresholds are a guess until the iPhone perf-card numbers exist (BLOCKERS B2); move
+## BALANCED_MIN_IPHONE down once an A15/A16 phone holds 60 fps on Balanced.
+const BALANCED_MIN_IPHONE: int = 16
+
+
+static func phone_preset_for_model(model: String) -> String:
+	var m: RegExMatch = RegEx.create_from_string("^iPhone(\\d+),").search(model)
+	return "medium" if m != null and int(m.get_string(1)) >= BALANCED_MIN_IPHONE else "low"
+
+
 static func default_preset_id() -> String:
-	return default_preset_for(OS.has_feature("mobile"), RenderingServer.get_video_adapter_type())
+	return default_preset_for(OS.has_feature("mobile"), RenderingServer.get_video_adapter_type(), OS.get_model_name())
 
 
 ## Preset to use for a stored one. Files of revision 1 hold "medium" for every desktop player who ever changed any
@@ -172,8 +214,9 @@ func get_fps_cap() -> int:
 func set_fps_cap(fps: int) -> bool:
 	if not FPS_CAPS.has(fps):
 		return false
+	_drop_thermal_hold()  # the player's own pick replaces a thermal step
 	fps_cap = fps
-	Engine.max_fps = fps
+	_apply_fps_cap()
 	_changed(SECTION_GRAPHICS)
 	return true
 
@@ -182,6 +225,7 @@ func set_preset(id: String) -> bool:
 	if not _presets.has(id):
 		push_warning("Settings: unknown preset '%s'" % id)
 		return false
+	_drop_thermal_hold()
 	_select_preset(id)
 	_apply_renderer()
 	if is_instance_valid(_viewport):
@@ -192,6 +236,7 @@ func set_preset(id: String) -> bool:
 
 ## Ignored (stays off) unless the preset's scaling is confirmed on device.
 func set_dynamic_resolution(on: bool) -> void:
+	_drop_thermal_hold()
 	var p: GraphicsPreset = get_preset()
 	_dynamic_resolution = on and p.scaling_confirmed_on_device
 	_since_step = 0.0
@@ -236,12 +281,15 @@ func _apply_profile(vp: Viewport, showroom: bool) -> void:
 	vp.screen_space_aa = p.screen_space_aa
 	vp.scaling_3d_scale = _viewport_scale(showroom)
 	vp.anisotropic_filtering_level = p.anisotropy
+	if vp is Window:  # the root window only: sub-viewports keep their own atlas (the mirror turns its off)
+		vp.positional_shadow_atlas_size = p.positional_shadow_atlas_size()
 
 
-## True when a showroom gets the sharp profile: desktop, Medium or High. Low is the player's "weak machine" choice and
-## phones wait for a device measurement, so both keep the preset values.
+## True when a showroom gets the sharp profile: Medium or High, desktop and phone alike (one static car; owner report on
+## iPhone build 22, 2026-12-08: the garage car had no anti-aliasing at all). Low is the "weak machine" choice and keeps
+## the preset values.
 func _sharp(showroom: bool) -> bool:
-	return showroom and _preset_id != "low" and GraphicsPreset.is_desktop()
+	return showroom and _preset_id != "low"
 
 
 func _viewport_scale(showroom: bool) -> float:
@@ -251,7 +299,12 @@ func _viewport_scale(showroom: bool) -> float:
 func apply_to_environment(env: Environment) -> void:
 	var p: GraphicsPreset = get_preset()
 	env.glow_enabled = p.glow_enabled
-	env.glow_intensity = p.glow_intensity
+	env.glow_intensity = p.glow_intensity * bloom_mult()
+
+
+## Bloom option: 1.0 normal, BLOOM_SOFT_MUL soft.
+func bloom_mult() -> float:
+	return BLOOM_SOFT_MUL if bloom == "soft" else 1.0
 
 
 ## Call once per frame with the frame time in ms and the delta in seconds. Returns the scale in use.
@@ -277,6 +330,62 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 	if is_instance_valid(_viewport):
 		_viewport.scaling_3d_scale = _viewport_scale(_showroom)
 	return _scale
+
+
+## The tier and cap the player chose: the stored ones, also while a thermal step holds.
+func chosen_preset_id() -> String:
+	return str(_thermal_hold.get("preset", _preset_id))
+
+
+func chosen_fps_cap() -> int:
+	return int(_thermal_hold.get("fps", fps_cap))
+
+
+func thermal_active() -> bool:
+	return not _thermal_hold.is_empty()
+
+
+## True when dynamic resolution cannot give more (off, or at the preset's floor): the thermal step may come next.
+func dynamic_at_floor() -> bool:
+	return not _dynamic_resolution or _scale <= get_preset().min_scaling_3d_scale + TIME_EPS
+
+
+## A thermal step (ThermalGuard.safe_point): switches tier and cap for this session without saving them.
+func apply_thermal(id: String, cap: int) -> void:
+	if not _presets.has(id) or not FPS_CAPS.has(cap):
+		return
+	if _thermal_hold.is_empty():
+		_thermal_hold = {"preset": _preset_id, "fps": fps_cap, "dyn": _dynamic_resolution}
+	_select_preset(id)
+	_apply_renderer()
+	if is_instance_valid(_viewport):
+		apply_to_viewport(_viewport)
+	fps_cap = cap
+	_apply_fps_cap()
+	changed.emit(SECTION_GRAPHICS)  # no save: session only
+
+
+## Ends a thermal hold: back to the player's own tier, cap and dynamic resolution.
+func _drop_thermal_hold() -> void:
+	ThermalGuard.reset_session()
+	if _thermal_hold.is_empty():
+		return
+	var h: Dictionary = _thermal_hold
+	_thermal_hold = {}
+	_select_preset(str(h["preset"]))
+	_dynamic_resolution = bool(h["dyn"])
+	_apply_renderer()
+	if is_instance_valid(_viewport):
+		apply_to_viewport(_viewport)
+	fps_cap = int(h["fps"])
+	_apply_fps_cap()
+
+
+func set_thermal_guard(on: bool) -> void:
+	thermal_guard = on
+	if not on:
+		_drop_thermal_hold()
+	_changed(SECTION_GRAPHICS)
 
 
 func _select_preset(id: String) -> void:
@@ -347,14 +456,24 @@ func set_haptics(on: bool) -> void:
 
 ## Vibrates for ms on phone builds when haptics is on. Desktop and headless runs do nothing.
 ## Pulses closer than BUZZ_GAP_MS apart are dropped, so a hit burst does not turn into a constant buzz.
-func buzz(ms: int, amp: float = 0.5) -> void:
-	if not haptics or not OS.has_feature("mobile"):
-		return
+## impact = true (car hits): skips BUZZ_GAP_MS and does not start it, so a hit never swallows the nitro or drift pulse
+## after it; impacts only keep IMPACT_GAP_MS between themselves. Returns true when the pulse fired.
+func buzz(ms: int, amp: float = 0.5, impact: bool = false) -> bool:
+	if not haptics or not (OS.has_feature("mobile") or buzz_test_mode):
+		return false
 	var now: int = Time.get_ticks_msec()
-	if now - _last_buzz_ms < BUZZ_GAP_MS:
-		return
-	_last_buzz_ms = now
-	Input.vibrate_handheld(ms, amp)
+	if impact:
+		if now - _last_impact_buzz_ms < IMPACT_GAP_MS:
+			return false
+		_last_impact_buzz_ms = now
+	else:
+		if now - _last_buzz_ms < BUZZ_GAP_MS:
+			return false
+		_last_buzz_ms = now
+	buzz_fired += 1
+	if not buzz_test_mode:
+		Input.vibrate_handheld(ms, amp)
+	return true
 
 
 func set_difficulty(id: String) -> bool:
@@ -383,12 +502,33 @@ func set_reduced_motion(level: String) -> bool:
 	return true
 
 
+func set_camera_style(style: String) -> bool:
+	if not CAMERA_STYLES.has(style):
+		return false
+	camera_style = style
+	_changed(SECTION_CONTROLS)
+	return true
+
+
+func set_bloom(level: String) -> bool:
+	if not BLOOM_LEVELS.has(level):
+		return false
+	bloom = level
+	_changed(SECTION_GRAPHICS)
+	return true
+
+
 func set_language(lang: String) -> bool:
 	if not LANGUAGES.has(lang):
 		return false
 	language = lang
 	_changed(SECTION_GENERAL)
 	return true
+
+
+## The card and its switch exist only here: a store build never shows them, whatever the settings file says.
+static func perf_card_allowed() -> bool:
+	return OS.has_feature("testflight") or OS.is_debug_build()
 
 
 func set_perf_card(on: bool) -> void:
@@ -408,9 +548,10 @@ func _changed(section: String) -> void:
 func save_settings() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION_GRAPHICS, "rev", GRAPHICS_REV)
-	cfg.set_value(SECTION_GRAPHICS, "preset", _preset_id)
-	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution)
-	cfg.set_value(SECTION_GRAPHICS, "fps_cap", fps_cap)
+	cfg.set_value(SECTION_GRAPHICS, "preset", chosen_preset_id())
+	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", bool(_thermal_hold.get("dyn", _dynamic_resolution)))
+	cfg.set_value(SECTION_GRAPHICS, "fps_cap", chosen_fps_cap())
+	cfg.set_value(SECTION_GRAPHICS, "thermal_guard", thermal_guard)
 	for key: String in AUDIO_BUSES:
 		cfg.set_value(SECTION_AUDIO, key, _volumes[key])
 	cfg.set_value(SECTION_CONTROLS, "steering_mode", steering_mode)
@@ -419,6 +560,8 @@ func save_settings() -> bool:
 	cfg.set_value(SECTION_CONTROLS, "difficulty", difficulty)
 	cfg.set_value(SECTION_CONTROLS, "camera_shake", camera_shake)
 	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
+	cfg.set_value(SECTION_CONTROLS, "camera_style", camera_style)
+	cfg.set_value(SECTION_GRAPHICS, "bloom", bloom)
 	cfg.set_value(SECTION_GENERAL, "language", language)
 	cfg.set_value(SECTION_GENERAL, "perf_card", perf_card)
 	# Atomic: write a temp file, then rename over the old one (an iOS kill mid-write left a truncated file and reset every
@@ -452,8 +595,11 @@ func load_settings() -> bool:
 	difficulty = _read_string(cfg, SECTION_CONTROLS, "difficulty", difficulty, DIFFICULTY_IDS)
 	camera_shake = _read_float(cfg, SECTION_CONTROLS, "camera_shake", camera_shake, 0.0, 1.0)
 	reduced_motion = _read_string(cfg, SECTION_CONTROLS, "reduced_motion", reduced_motion, REDUCED_MOTION_LEVELS)
+	camera_style = _read_string(cfg, SECTION_CONTROLS, "camera_style", camera_style, CAMERA_STYLES)
+	bloom = _read_string(cfg, SECTION_GRAPHICS, "bloom", bloom, BLOOM_LEVELS)
 	language = _read_string(cfg, SECTION_GENERAL, "language", language, LANGUAGES)
 	perf_card = _read_bool(cfg, SECTION_GENERAL, "perf_card", perf_card)
+	thermal_guard = _read_bool(cfg, SECTION_GRAPHICS, "thermal_guard", thermal_guard)
 	_loading = false
 	for section: String in [SECTION_GRAPHICS, SECTION_AUDIO, SECTION_CONTROLS, SECTION_GENERAL]:
 		changed.emit(section)

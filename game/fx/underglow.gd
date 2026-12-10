@@ -9,12 +9,17 @@ const DEFAULT_COLOR: Color = Color(0.62, 0.22, 0.95)  ## violet-magenta, the 5be
 const SUNSET_COLOR: Color = Color(0.56, 0.4, 0.78)  ## muted violet of the final pass: the saturated pool washed the city sunset purple
 const RADIUS_M: float = 2.4  ## was 2.7: the night pool spread a purple sheet across the lane (Bogaz night 2026-12-07)
 const ROAD_Y_LOCAL: float = -0.44  ## the car origin is 0.47 m above the road (CAR_RESET_HEIGHT_M); the pool sits 3 cm above it
-const LIGHT_RANGE_M: float = 3.0  ## was 4.5: same purple lane wash; 3 m still lights the sills and the tarmac beside them
+const LIGHT_RANGE_M: float = 2.0  ## was 3.0 (4.5 before): at 3 m it reached up through the Strike's engine-cover louvres (violet slats, 2026-12-08)
+const LIGHT_Y_LOCAL: float = -0.38  ## 9 cm over the road (was -0.2): it grazes the sills and the tarmac, not the deck above
+const LIGHT_FALLOFF: float = 2.0  ## steeper than the default 1: full at the sills, near zero at the deck 1.6 m up and back
 const LIGHT_ENERGY: float = 0.15  ## was 1.2: A/B city sunset (final pass) showed the purple road wash is this light plus the pool
 ## Night only: the 5beffe7b (2026-11-29) pool and light, the neon pool on the wet road (golden pairs 2026-12-03).
 ## Sunset keeps the muted colour, pool 0.35 and light 0.15 of the final pass.
-const NIGHT_STRENGTH: float = 1.3
-const NIGHT_LIGHT: float = 1.2
+## Owner rejected the full night pool on 2026-12-07 ("Hayır, düzelt"): violet and pink smears on the wet road in
+## front of the car read as fake. Night now keeps the faint sunset accent, so the road reflects the street's own lights.
+## At 0.35 a magenta pool still showed under the rival beside the player (mmtest3 2026-12-07): night pool 0.15.
+const NIGHT_STRENGTH: float = 0.15
+const NIGHT_LIGHT: float = 0.15
 const SUNSET_STRENGTH: float = 0.35
 const SHOW_TODS: PackedStringArray = ["night", "sunset"]
 
@@ -52,8 +57,9 @@ func _ready() -> void:
 	add_child(_pool)
 	_light = OmniLight3D.new()
 	_light.name = "Light"
-	_light.position = Vector3(0.0, -0.2, 0.0)
+	_light.position = Vector3(0.0, LIGHT_Y_LOCAL, 0.0)
 	_light.omni_range = LIGHT_RANGE_M
+	_light.omni_attenuation = LIGHT_FALLOFF
 	_light.light_energy = LIGHT_ENERGY
 	_light.shadow_enabled = false
 	_light.light_cull_mask = ((1 << 20) - 1) & ~WheelSpray.SPRAY_LAYER  ## the spray is not lit by this light

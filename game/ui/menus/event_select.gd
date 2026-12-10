@@ -17,14 +17,15 @@ const SELF_SCENE: String = "res://ui/menus/event_select.tscn"
 const FREE_PANEL: GDScript = preload("res://ui/menus/free_race_panel.gd")  ## the FREE RACE setup, a modal over this screen
 const DESKTOP_WINDOW_ROWS: int = 8  ## cards shown at once in a district on desktop (the rest scroll by selection)
 const PHONE_WINDOW_ROWS: int = 4  ## cards shown at once on a phone: 44 pt cards do not fit more
-const D_ARDEN: int = 0  ## events without "place" and the Ortakoy showcase: the Neon Wharf loop, its drift and elimination events
+const D_ORTAKOY: int = 0  ## the Ortakoy coast: the showcase, the wharf events, their drift and elimination events
 const D_MASLAK: int = 1
 const D_BOGAZ: int = 2
 const D_POLICE: int = 3  ## every event with "pursuit": true, career and open runs alike (the open ones show OPEN RUN)
-const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildirim, Dolapdere, Taksim, Nisantasi): they fell through to Arden Bay (45 rows there)
+const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildirim, Dolapdere, Taksim, Nisantasi): they fell through to the first tab (45 rows there)
 const NEIGHBOURHOOD_PLACES: PackedStringArray = ["galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
 const DISTRICT_COUNT: int = 5
-const DISTRICT_KEYS: Array[String] = ["place.arden", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
+const DISTRICT_KEYS: Array[String] = ["place.ortakoy", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
+const ART_ASPECT: float = 1.6  ## event card art: width over height, a cropped 16:9 track frame
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
 const THUMB_H: float = 150.0
 const TITLE_PX: int = 56
@@ -40,7 +41,7 @@ const ROW_H: float = 68.0  ## desktop card height
 const ROW_GAP_PX: float = 6.0
 const TAB_H: float = 92.0
 const LIST_W: float = 760.0
-const LIST_W_PHONE: float = 740.0  ## phone list column: the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
+const LIST_W_PHONE: float = 740.0  ## phone list column floor (wide phones grow it to 38 % of the screen for the event art, lead 2026-12-08): the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
 const EDGE_Y_PHONE_PX: float = 24.0  ## phone top and bottom margin: four 44 pt cards, tabs and header must fit 1080 px with a home-bar inset
 const TITLE_PHONE_PX: int = 38  ## unboosted: the 84 px title cost 43 px of height the cards need
 const EDGE_PX: float = 96.0
@@ -98,6 +99,7 @@ class Chevron:
 var _row_btns: Array[Button] = []
 var _row_name: Array[Label] = []
 var _row_info: Array[Label] = []
+var _row_full: PackedStringArray = []  ## each row's whole info line; _fit_info shows the parts that fit
 var _row_lock: Array[Label] = []
 var _row_pips: Array[Pips] = []
 var _tabs: Array[Button] = []
@@ -284,7 +286,7 @@ func start_race() -> void:
 	Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE, params))
 
 
-## District of an event: the Pursuit district for every pursuit event, else by "place" (no place = Arden Bay).
+## District of an event: the Pursuit district for every pursuit event, else by "place" (no place = Ortakoy).
 ## True where the ladder enters a new chapter (the first row and each row whose chapter differs from the row before;
 ## the modes and pursuit tail, chapter 0, counts as its own). The district tabs replaced the flat list's chapter
 ## headers; the detail panel names the chapter. Kept for the career tests and any chapter-aware caller.
@@ -292,19 +294,19 @@ static func is_chapter_start(index: int) -> bool:
 	return index == 0 or EventCatalog.chapter_of(EventCatalog.id_at(index)) != EventCatalog.chapter_of(EventCatalog.id_at(index - 1))
 
 
-## "ortakoy" falls through to Arden Bay: Bogaz is locked at the start, so the showcase would hide behind a locked tab.
+## "ortakoy" (and any event without a place) is the first tab: Bogaz is locked at the start, so the showcase would hide behind a locked tab.
 static func district_of(id: String) -> int:
 	var ev: Dictionary = EventCatalog.find(id)
 	if bool(ev.get("pursuit", false)):
 		return D_POLICE
-	match str(ev.get("place", "arden")):
+	match str(ev.get("place", "ortakoy")):
 		"maslak":
 			return D_MASLAK
 		"bogaz":
 			return D_BOGAZ
 	if NEIGHBOURHOOD_PLACES.has(str(ev.get("place", ""))):
 		return D_NEIGHBOURHOODS
-	return D_ARDEN
+	return D_ORTAKOY
 
 
 ## True once the boss race closing chapter ch is won (1st place on record). Old saves get it with no migration.
@@ -362,6 +364,10 @@ func _label(text: String, kind: String, px: float, col: Color) -> Label:
 
 func _header() -> Control:
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
+	_back_btn = MSTheme.back_button(_on_back)  # UI_SYSTEM: BACK top-left on every screen
+	_back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_back_btn)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
@@ -443,7 +449,7 @@ func _tab_strip() -> Control:
 
 func _list_column() -> Control:
 	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = LIST_W_PHONE if MSTheme.phone else LIST_W
+	col.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.38, LIST_W_PHONE, 900.0) if MSTheme.phone else LIST_W
 	col.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
@@ -476,15 +482,27 @@ func _row(parent: Container, index: int) -> Button:
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.add_theme_constant_override("margin_left", int(MSTheme.px(24.0)))
+	m.add_theme_constant_override("margin_left", int(MSTheme.px(6.0)))
 	m.add_theme_constant_override("margin_right", int(MSTheme.px(20.0)))
-	m.add_theme_constant_override("margin_top", int(MSTheme.px(4.0)))
-	m.add_theme_constant_override("margin_bottom", int(MSTheme.px(4.0)))
+	m.add_theme_constant_override("margin_top", int(MSTheme.px(6.0)))
+	m.add_theme_constant_override("margin_bottom", int(MSTheme.px(6.0)))
 	b.add_child(m)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.add_child(h)
+	# Event art on the left of the card (lead brief 2026-12-08: cards with art, not text rows): its track and time of day.
+	var art := TextureRect.new()
+	art.name = "Art"
+	var art_file: String = thumb_path(EventCatalog.id_at(index))
+	if not art_file.is_empty():
+		art.texture = load(art_file) as Texture2D
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.clip_contents = true
+	art.custom_minimum_size = Vector2((_row_h() - MSTheme.px(12.0)) * ART_ASPECT, 0.0)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(art)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -512,6 +530,8 @@ func _row(parent: Container, index: int) -> Button:
 	parent.add_child(b)
 	_row_name.append(name_l)
 	_row_info.append(info_l)
+	_row_full.append("")
+	info_l.resized.connect(_fit_info.bind(_row_info.size() - 1))
 	_row_lock.append(lock_l)
 	_row_pips.append(pips)
 	return b
@@ -556,6 +576,7 @@ func _detail_panel() -> Control:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
+	ScrollFade.attach(scroll, MSTheme.PLATE_BG)  # a row cut by the bottom edge reads as "more below"
 	var inner := MarginContainer.new()
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_theme_constant_override("margin_right", int(MSTheme.GRID_PX * 4))  # keeps values clear of the scroll bar
@@ -567,7 +588,6 @@ func _detail_panel() -> Control:
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	v.add_child(foot)
-	_back_btn = _button(foot, _on_back, false)
 	_free_btn = _button(foot, open_free_race, false)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -695,14 +715,16 @@ func _refresh_row(i: int) -> void:
 	var open: bool = GameState.is_event_unlocked(id)
 	_row_name[i].text = I18n.t(EventCatalog.name_key(id))
 	_row_name[i].add_theme_color_override("font_color", MSTheme.TEXT if open else MSTheme.MUTED)
-	_row_info[i].text = _info_line(id, open)
+	_row_full[i] = _info_line(id, open)
 	# A locked card's reason is a sentence (event name in Title Case), so it sets in the body face, not tracked capitals.
 	_row_info[i].add_theme_font_override("font", MSTheme.font("body" if not open else "tracked"))
+	_fit_info(i)
 	_row_lock[i].text = I18n.t("event.locked")
 	_row_lock[i].visible = not open
 	_row_pips[i].earned = GameState.event_stars(id)
 	_row_pips[i].visible = open
 	_row_pips[i].queue_redraw()
+	(_row_btns[i].find_child("Art", true, false) as CanvasItem).modulate = Color.WHITE if open else Color(0.35, 0.35, 0.38)  # a locked event's art sits back
 	var sb: StyleBox
 	if i == _sel:
 		sb = MSTheme.edged(MSTheme.GRAPHITE_3 if open else MSTheme.DISABLED_BG, MSTheme.RED, int(MSTheme.px(ACCENT_PX)))
@@ -712,6 +734,20 @@ func _refresh_row(i: int) -> void:
 		sb = MSTheme.card(MSTheme.DISABLED_BG, MSTheme.tint(MSTheme.STEEL, 0.18))
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 		_row_btns[i].add_theme_stylebox_override(state, sb)
+
+
+## Shows as many whole " · " parts of row i's info line as fit its width (D1 #15: lines ended in "…" on both phone
+## sizes). The detail card carries every part; a single part that is still too long keeps the ellipsis.
+func _fit_info(i: int) -> void:
+	var l: Label = _row_info[i]
+	l.text = fit_parts(_row_full[i], l.get_theme_font("font"), l.get_theme_font_size("font_size"), l.size.x)
+
+
+static func fit_parts(line: String, font: Font, px: int, width: float) -> String:
+	var parts: PackedStringArray = line.split(" · ")
+	while parts.size() > 1 and width > 0.0 and font.get_string_size(" · ".join(parts), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		parts.remove_at(parts.size() - 1)
+	return " · ".join(parts)
 
 
 func _info_line(id: String, open: bool) -> String:

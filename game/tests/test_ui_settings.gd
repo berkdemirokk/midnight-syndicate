@@ -213,3 +213,59 @@ func test_credits_panel_shows_the_credits_file() -> void:
 	check((menu.get("_support_btn") as Button).visible == (SettingsMenu.SUPPORT_URL != ""), "support button visibility does not follow SUPPORT_URL")
 	check((menu.get("_privacy_btn") as Button).visible == (SettingsMenu.PRIVACY_URL != ""), "privacy button visibility does not follow PRIVACY_URL")
 	await cleanup([menu])
+
+
+## D1 #11: on a phone a tab longer than the screen cuts its last row at the bottom edge. A fade marks "more below"
+## while the list continues and goes away at the end of the list.
+func test_long_tab_fades_its_cut_edge_until_scrolled_to_the_end() -> void:
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	MSTheme.set_phone(true)
+	var menu: SettingsMenu = load(SCENE).instantiate() as SettingsMenu
+	var sv: SubViewport = Fit.host(tree, menu, Fit.SIZES[1])
+	await frames(2)
+	var scroll: ScrollContainer = menu.get("_scroll")
+	var fade: ScrollFade = scroll.get_node_or_null("ScrollFade") as ScrollFade
+	check(fade != null, "settings scroll has no ScrollFade")
+	var long_tabs: int = 0
+	for i: int in TAB_COUNT:
+		menu.show_tab(i)
+		scroll.scroll_vertical = 0
+		await frames(3)
+		var bar: VScrollBar = scroll.get_v_scroll_bar()
+		var overflows: bool = bar.max_value - bar.page > 1.0
+		check(fade.visible == overflows, "tab %d: fade visible=%s, list overflows=%s" % [i, str(fade.visible), str(overflows)])
+		if not overflows:
+			continue
+		long_tabs += 1
+		var r: Rect2 = scroll.get_global_rect()
+		check(absf(fade.get_global_rect().end.y - r.end.y) < 1.5, "tab %d: fade not on the scroll's bottom edge" % i)
+		check(fade.mouse_filter == Control.MOUSE_FILTER_IGNORE, "fade must not eat taps")
+		scroll.scroll_vertical = int(bar.max_value)
+		await frames(3)
+		check(not fade.visible, "tab %d: fade still shown at the end of the list" % i)
+	check(long_tabs > 0, "no settings tab overflows the phone screen: the test no longer covers the fade")
+	metric("settings_long_tabs_phone", long_tabs)
+	sv.queue_free()
+	await frames(1)
+	MSTheme.set_phone(false)
+
+
+## D1 #12: the card under a page is as tall as the page, so the one-row LANGUAGE tab is no longer a screen-high
+## empty plate; it also says what the setting changes.
+func test_short_tab_card_hugs_its_content() -> void:
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	MSTheme.set_phone(true)
+	var menu: SettingsMenu = load(SCENE).instantiate() as SettingsMenu
+	var sv: SubViewport = Fit.host(tree, menu, Fit.SIZES[1])
+	await frames(2)
+	menu.show_tab(3)  # LANGUAGE
+	await frames(3)
+	var scroll: ScrollContainer = menu.get("_scroll")
+	var card: Control = scroll.get_children().filter(func(c: Node) -> bool: return c is Container)[0] as Control
+	var tall: float = card.get_combined_minimum_size().y
+	check(card.size.y <= tall + 1.0, "language card %.0f px tall, content needs %.0f px" % [card.size.y, tall])
+	check(card.size.y < scroll.size.y * 0.6, "language card fills %.0f of %.0f px" % [card.size.y, scroll.size.y])
+	check(I18n.has_key("settings.language_desc"), "language page has no description")
+	sv.queue_free()
+	await frames(1)
+	MSTheme.set_phone(false)

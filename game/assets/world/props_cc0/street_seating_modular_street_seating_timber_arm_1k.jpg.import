@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uu1coe2l8leb"
-path="res://.godot/imported/street_seating_modular_street_seating_timber_arm_1k.jpg-b047233548322e71078505439739e29b.ctex"
+path.s3tc="res://.godot/imported/street_seating_modular_street_seating_timber_arm_1k.jpg-b047233548322e71078505439739e29b.s3tc.ctex"
+path.etc2="res://.godot/imported/street_seating_modular_street_seating_timber_arm_1k.jpg-b047233548322e71078505439739e29b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2ef3f149aa4df0c70ea3a2cdbd84ae80"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/props_cc0/street_seating_modular_street_seating_timber_arm_1k.jpg"
-dest_files=["res://.godot/imported/street_seating_modular_street_seating_timber_arm_1k.jpg-b047233548322e71078505439739e29b.ctex"]
+dest_files=["res://.godot/imported/street_seating_modular_street_seating_timber_arm_1k.jpg-b047233548322e71078505439739e29b.s3tc.ctex", "res://.godot/imported/street_seating_modular_street_seating_timber_arm_1k.jpg-b047233548322e71078505439739e29b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

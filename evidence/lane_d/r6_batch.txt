@@ -1,0 +1,9 @@
+nisantasi_high_t1: tod_tracks: COUNTS nisantasi/night_t1 draws=313 prims=303277
+nisantasi_high: tod_tracks: COUNTS nisantasi/night draws=164 prims=268288
+nisantasi_low_phone: tod_tracks: COUNTS nisantasi/night_low draws=120 prims=163400
+nisantasi_low_phone_day: tod_tracks: COUNTS nisantasi/day_low draws=109 prims=161755
+dolapdere_bays: tod_tracks: COUNTS dolapdere/night draws=252 prims=239296
+yildirim_high_t1: tod_tracks: COUNTS yildirim/night_t1 draws=258 prims=294358
+yildirim_high: tod_tracks: COUNTS yildirim/night draws=249 prims=244392
+yildirim_low_phone: tod_tracks: COUNTS yildirim/night_low draws=152 prims=189213
+yildirim_low_phone_day: tod_tracks: COUNTS yildirim/day_low draws=151 prims=178715

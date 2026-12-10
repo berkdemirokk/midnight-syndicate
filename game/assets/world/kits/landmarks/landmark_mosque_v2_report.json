@@ -1,0 +1,155 @@
+{
+  "generator": "assets_src/world/kit_landmarks/build_mosque_v2.py",
+  "name": "landmark_mosque_v2",
+  "frame": "origin ground centre, glTF Y up, metres",
+  "budgets": {
+    "0": 40000,
+    "1": 15000,
+    "2": 4000
+  },
+  "materials": {
+    "M_Stone": [
+      0.86,
+      0.82,
+      0.74
+    ],
+    "M_Dome": [
+      0.4,
+      0.46,
+      0.47
+    ],
+    "M_Glass": [
+      0.1,
+      0.14,
+      0.2
+    ],
+    "M_Lamp": [
+      1.0,
+      0.85,
+      0.55
+    ],
+    "M_Iron": [
+      0.1,
+      0.1,
+      0.11
+    ]
+  },
+  "lods": {
+    "0": {
+      "tris": 28716,
+      "tris_after_ao": 30028,
+      "budget": 40000,
+      "within_budget": true,
+      "ao": {
+        "landmark_mosque_v2_lod0": {
+          "min": 0.35,
+          "mean": 0.655,
+          "max": 1.0,
+          "loops": 60760,
+          "tris": 30028
+        }
+      },
+      "materials_used": [
+        "M_Dome",
+        "M_Glass",
+        "M_Iron",
+        "M_Lamp",
+        "M_Stone"
+      ],
+      "tris_per_material": {
+        "M_Stone": 24566,
+        "M_Dome": 2672,
+        "M_Glass": 1022,
+        "M_Lamp": 384,
+        "M_Iron": 72
+      },
+      "file": "game/assets/world/kits/landmarks/landmark_mosque_v2_lod0.glb"
+    },
+    "1": {
+      "tris": 11060,
+      "tris_after_ao": 11060,
+      "budget": 15000,
+      "within_budget": true,
+      "ao": {
+        "landmark_mosque_v2_lod1": {
+          "min": 0.35,
+          "mean": 0.68,
+          "max": 1.0,
+          "loops": 22900,
+          "tris": 11060
+        }
+      },
+      "materials_used": [
+        "M_Dome",
+        "M_Glass",
+        "M_Iron",
+        "M_Lamp",
+        "M_Stone"
+      ],
+      "tris_per_material": {
+        "M_Stone": 9142,
+        "M_Dome": 1168,
+        "M_Glass": 422,
+        "M_Lamp": 256,
+        "M_Iron": 72
+      },
+      "file": "game/assets/world/kits/landmarks/landmark_mosque_v2_lod1.glb"
+    },
+    "2": {
+      "tris": 3046,
+      "tris_after_ao": 3046,
+      "budget": 4000,
+      "within_budget": true,
+      "ao": {
+        "landmark_mosque_v2_lod2": {
+          "min": 0.35,
+          "mean": 0.812,
+          "max": 1.0,
+          "loops": 6112,
+          "tris": 3046
+        }
+      },
+      "materials_used": [
+        "M_Dome",
+        "M_Glass",
+        "M_Iron",
+        "M_Lamp",
+        "M_Stone"
+      ],
+      "tris_per_material": {
+        "M_Stone": 1974,
+        "M_Dome": 560,
+        "M_Glass": 344,
+        "M_Lamp": 96,
+        "M_Iron": 72
+      },
+      "file": "game/assets/world/kits/landmarks/landmark_mosque_v2_lod2.glb"
+    }
+  },
+  "bounds_blender_xyz": {
+    "min": [
+      -19.55,
+      -15.8,
+      0.0
+    ],
+    "max": [
+      19.55,
+      14.6,
+      51.6
+    ]
+  },
+  "size_godot_xyz_m": {
+    "x": 39.1,
+    "y_up": 51.6,
+    "z": 30.4
+  },
+  "design": "Ortakoy-style waterfront mosque, original: 24 m hall, 16-sided drum, hemispherical dome, 4 corner turrets, 2 minarets with 2 balconies",
+  "heights_m": {
+    "drum_cornice": 22.8,
+    "dome_apex": 30.5,
+    "finial_tip": 36.0,
+    "minaret_tip": 50.6
+  },
+  "night": "M_Glass = every window and portal pane, lantern glass; M_Lamp = minaret rings, finial balls",
+  "notes": "window reveals 0.3-0.9 m deep; front (portal) faces Godot +Z"
+}

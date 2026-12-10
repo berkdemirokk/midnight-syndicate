@@ -26,7 +26,7 @@
 | B21 | Two English store frames not from the final build | EN `02_ortakoy_night` (camera ended under the car on retake) and EN `07_career` (the EN capture selects the locked Maslak tab) in `iphone_6_9_en` and `iphone_6_1_en` are from the previous build | Lead: fix the two capture scenarios; owner: or approve the older frames | closed 2026-12-01: round 3 fixed both scenarios; all 36 store files are from round 3 or the head build `3230e15e` (README in `docs/release/screenshots/iphone_6_9/`) |
 | B22 | Privacy policy and support page URLs | Published on 2026-12-01 with the owner's go-ahead: https://berkdemirokk.github.io/midnight-syndicate/privacy.html and support.html (GitHub Pages, `pages` branch, EN/TR). The About page shows the privacy text and both buttons (`settings_menu.gd`), and the URLs are in `docs/store/APP_STORE_METADATA.md`. Contact is the GitHub issues page; no e-mail was published | Owner: enter the two URLs in App Store Connect and answer the App Privacy label (Data Not Collected) | resolved (2026-12-01) |
 | B23 | Primitive budget counter not decided | Per-frame COUNTS pass on every track; the TOTAL peak (with mirror and shadow passes) is over 450k on High Bogaz (619k) and Galata (549k) and over 250 draws on Low Bogaz (263) | Lead: decide which counter defines the budget; if TOTAL, cut High primitives or the mirror on Bogaz and Galata | open (2026-12-01), `GRAPHICS_BENCHMARK.md` |
-| B24 | IAP store forms | Branch agent/monetization sells five StoreKit products. docs/store/* now says so; App Privacy and the age rating questionnaire must be answered again; the products, tiers and review screenshot must be created in App Store Connect; a sandbox purchase on a real iPhone has never run (docs/release/STOREKIT_SANDBOX_TEST.md) | Owner (Apple account) | open (2026-12-01) |
+| B24 | IAP store forms | Branch agent/monetization sells five StoreKit products. docs/store/* now says so; App Privacy and the age rating questionnaire must be answered again; the products, tiers and review screenshot must be created in App Store Connect; a sandbox purchase on a real iPhone has never run (docs/release/STOREKIT_SANDBOX_TEST.md) | Owner (Apple account) | closed 2026-12-07: owner decision "Ücretsiz, buton kalksın": 1.0 is free with no in-app purchases; no products are created in App Store Connect; the ui-polish session removes the store button from all builds; IAP code stays for a later version (docs/release/G2_APP_STORE_CONNECT_SHEET.md section 0) |
 | B25 | Track pipeline is flat | build_road.py models height only as viaduct or trench, so Montjuïc and Tibidabo cannot climb; AI, checkpoints and collision on real gradients are unvalidated | Lead: add a gradient profile to build_road.py and layout, then a slope race test before any steep track | partly cleared 2026-12-01: the Istanbul lane pipeline (road.terrain_follow, road.grade_max, Track.grade_profile) is merged; Montjuic now climbs an estimated 28 m (7.1 % max, test_barcelona_montjuic_hill, 5-AI lap 0 stuck). Garraf still flat; Tibidabo not built |
 | B26 | City-pack receipts not server-validated | StoreKit 1 plugin, no server (zero-cost rule): a city pack is granted from the local transaction record (duplicate-id guard, empty-id refusal). A jailbroken device could grant itself a pack. Real iPhone purchase/restore of `city_barcelona`: NOT RUN | Owner: decide whether a free validation path (StoreKit 2 on-device JWS verification via a plugin update) is worth the work; App Store Connect product creation | open (2026-12-01) |
 | B27 | Barcelona not for sale | Availability stays `in_development` until the four tracks pass a local GPU render review (tools/render_barcelona.ps1), the 24-event career exists and the App Store product is created | Lead + owner | open (2026-12-01) |
@@ -42,3 +42,28 @@
 
 Rules: a blocker is recorded here the moment it is found, work continues on everything that does
 not depend on it, and it is removed only with evidence.
+
+## Audio ear check (release plan Track E1, opened 2026-12-07, closed 2026-12-07: all keep)
+
+Owner: play `evidence/audio/ear_check/ear_check.m3u` (about 8 minutes, headphones; what each item is:
+`evidence/audio/ear_check/README.md`) and write **keep** or **fix: <what is wrong>** in the last column.
+Track E2 fixes only what is marked fix; the audio tests stay green.
+
+| # | Item | Owner verdict |
+|---|---|---|
+| 1 | Engine v8 sweep (idle, rev, redline, shifts, lift-off) | keep (owner, 2026-12-07) |
+| 2 | Engine i4 sweep | keep (owner, 2026-12-07) |
+| 3 | Engine v6 turbo sweep | keep (owner, 2026-12-07) |
+| 4 | Engine hy (fastest cars) sweep | keep (owner, 2026-12-07) |
+| 5 | Shift clunk | keep (owner, 2026-12-07) |
+| 6-9 | Blow-off, backfires 1-3 | keep (owner, 2026-12-07) |
+| 10-13 | Turbo whistle, turbo whoosh, nitro ignite, nitro loop | keep (owner, 2026-12-07) |
+| 14-17 | Tyre squeal, scrub, wet hiss, road noise | keep (owner, 2026-12-07) |
+| 18-19 | Wind and rain (city ambience; there is no separate street bed) | keep (owner, 2026-12-07) |
+| 20-22 | Wall hit light, heavy, scrape | keep (owner, 2026-12-07) |
+| 23 | Police siren | keep (owner, 2026-12-07) |
+| 24-30 | UI click, confirm, back, cash tick, countdown, GO, finish sting | keep (owner, 2026-12-07) |
+| 31 | Menu music | keep (owner, 2026-12-07) |
+| 32-35 | Race music (four tracks) | keep (owner, 2026-12-07) |
+| 36 | Pursuit music | keep (owner, 2026-12-07) |
+| - | In-game mix (play one race): engine vs music, music ducking, overall loudness | keep (owner, 2026-12-07) |

@@ -2,7 +2,7 @@
  "car_id": "bosfor_sahil",
  "source": "assets_src/third_party/vinish_cars/lodos/bosfor_sahil.glb",
  "lod0": {
-  "tris": 52459,
+  "tris": 52264,
   "tris_by_node": {
    "body": 20712,
    "brake_FL": 16,
@@ -12,11 +12,11 @@
    "col_body": 90,
    "exhaust": 5834,
    "glass": 359,
-   "interior": 6536,
+   "interior": 2582,
    "lights_front": 168,
    "lights_rear": 108,
    "plate_rear": 2,
-   "trim": 2914,
+   "trim": 6673,
    "underbody": 760,
    "wheel_FL": 3728,
    "wheel_FR": 3728,
@@ -60,7 +60,117 @@
    ],
    "trim": [
     "M_Rim",
+    "M_Trim",
+    "M_Wood"
+   ],
+   "underbody": [
     "M_Trim"
+   ],
+   "wheel_FL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_FR": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RL": [
+    "M_Rim",
+    "M_Tire"
+   ],
+   "wheel_RR": [
+    "M_Rim",
+    "M_Tire"
+   ]
+  },
+  "surfaces": 23,
+  "materials": [
+   "M_BrakeDisc",
+   "M_Chrome",
+   "M_Glass",
+   "M_Interior",
+   "M_LightFront",
+   "M_LightRear",
+   "M_Paint",
+   "M_Plate",
+   "M_Rim",
+   "M_Tire",
+   "M_Trim",
+   "M_Wood"
+  ],
+  "material_count": 12,
+  "box": [
+   [
+    -0.8839379549026489,
+    -2.229931116104126,
+    0.0
+   ],
+   [
+    0.8839379549026489,
+    2.4599311351776123,
+    1.6688038110733032
+   ]
+  ],
+  "stray_verts_moved": {},
+  "tail_pipes": 2
+ },
+ "lod1": {
+  "tris": 12883,
+  "tris_by_node": {
+   "body": 5175,
+   "brake_FL": 1,
+   "brake_FR": 1,
+   "brake_RL": 1,
+   "brake_RR": 1,
+   "col_body": 90,
+   "glass": 69,
+   "interior": 1290,
+   "lights_front": 84,
+   "lights_rear": 52,
+   "plate_rear": 2,
+   "trim": 3953,
+   "underbody": 380,
+   "wheel_FL": 446,
+   "wheel_FR": 446,
+   "wheel_RL": 446,
+   "wheel_RR": 446
+  },
+  "slots_by_node": {
+   "body": [
+    "M_Paint"
+   ],
+   "brake_FL": [
+    "M_BrakeDisc"
+   ],
+   "brake_FR": [
+    "M_BrakeDisc"
+   ],
+   "brake_RL": [
+    "M_BrakeDisc"
+   ],
+   "brake_RR": [
+    "M_BrakeDisc"
+   ],
+   "col_body": [],
+   "glass": [
+    "M_Glass"
+   ],
+   "interior": [
+    "M_Interior"
+   ],
+   "lights_front": [
+    "M_LightFront"
+   ],
+   "lights_rear": [
+    "M_LightRear"
+   ],
+   "plate_rear": [
+    "M_Plate"
+   ],
+   "trim": [
+    "M_Rim",
+    "M_Trim",
+    "M_Wood"
    ],
    "underbody": [
     "M_Trim"
@@ -85,7 +195,6 @@
   "surfaces": 22,
   "materials": [
    "M_BrakeDisc",
-   "M_Chrome",
    "M_Glass",
    "M_Interior",
    "M_LightFront",
@@ -94,125 +203,20 @@
    "M_Plate",
    "M_Rim",
    "M_Tire",
-   "M_Trim"
+   "M_Trim",
+   "M_Wood"
   ],
   "material_count": 11,
   "box": [
    [
-    -0.8899999856948853,
-    -2.229931116104126,
-    0.0
+    -0.8839379549026489,
+    -2.2287545204162598,
+    0.010621786117553711
    ],
    [
-    0.8899999856948853,
+    0.8839379549026489,
     2.4599311351776123,
-    1.7200042009353638
-   ]
-  ],
-  "stray_verts_moved": {},
-  "tail_pipes": 2
- },
- "lod1": {
-  "tris": 13362,
-  "tris_by_node": {
-   "body": 5178,
-   "brake_FL": 1,
-   "brake_FR": 1,
-   "brake_RL": 1,
-   "brake_RR": 1,
-   "col_body": 90,
-   "glass": 71,
-   "interior": 3269,
-   "lights_front": 84,
-   "lights_rear": 52,
-   "plate_rear": 2,
-   "trim": 2446,
-   "underbody": 380,
-   "wheel_FL": 446,
-   "wheel_FR": 447,
-   "wheel_RL": 446,
-   "wheel_RR": 447
-  },
-  "slots_by_node": {
-   "body": [
-    "M_Paint"
-   ],
-   "brake_FL": [
-    "M_BrakeDisc"
-   ],
-   "brake_FR": [
-    "M_BrakeDisc"
-   ],
-   "brake_RL": [
-    "M_BrakeDisc"
-   ],
-   "brake_RR": [
-    "M_BrakeDisc"
-   ],
-   "col_body": [],
-   "glass": [
-    "M_Glass"
-   ],
-   "interior": [
-    "M_Interior"
-   ],
-   "lights_front": [
-    "M_LightFront"
-   ],
-   "lights_rear": [
-    "M_LightRear"
-   ],
-   "plate_rear": [
-    "M_Plate"
-   ],
-   "trim": [
-    "M_Rim",
-    "M_Trim"
-   ],
-   "underbody": [
-    "M_Trim"
-   ],
-   "wheel_FL": [
-    "M_Rim",
-    "M_Tire"
-   ],
-   "wheel_FR": [
-    "M_Rim",
-    "M_Tire"
-   ],
-   "wheel_RL": [
-    "M_Rim",
-    "M_Tire"
-   ],
-   "wheel_RR": [
-    "M_Rim",
-    "M_Tire"
-   ]
-  },
-  "surfaces": 21,
-  "materials": [
-   "M_BrakeDisc",
-   "M_Glass",
-   "M_Interior",
-   "M_LightFront",
-   "M_LightRear",
-   "M_Paint",
-   "M_Plate",
-   "M_Rim",
-   "M_Tire",
-   "M_Trim"
-  ],
-  "material_count": 10,
-  "box": [
-   [
-    -0.8900976181030273,
-    -2.2253613471984863,
-    0.008285939693450928
-   ],
-   [
-    0.8900976181030273,
-    2.4599311351776123,
-    1.720563292503357
+    1.6691601276397705
    ]
   ],
   "stray_verts_moved": {
@@ -224,7 +228,7 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 3778,
+  "tris": 3389,
   "tris_by_node": {
    "body": 1653,
    "brake_FL": 0,
@@ -232,17 +236,17 @@
    "brake_RL": 0,
    "brake_RR": 0,
    "col_body": 90,
-   "glass": 35,
-   "interior": 1034,
+   "glass": 33,
+   "interior": 246,
    "lights_front": 20,
    "lights_rear": 12,
    "plate_rear": 2,
-   "trim": 318,
-   "underbody": 90,
-   "wheel_FL": 131,
-   "wheel_FR": 131,
-   "wheel_RL": 131,
-   "wheel_RR": 131
+   "trim": 725,
+   "underbody": 88,
+   "wheel_FL": 130,
+   "wheel_FR": 130,
+   "wheel_RL": 130,
+   "wheel_RR": 130
   },
   "slots_by_node": {
    "body": [
@@ -278,7 +282,8 @@
    ],
    "trim": [
     "M_Rim",
-    "M_Trim"
+    "M_Trim",
+    "M_Wood"
    ],
    "underbody": [
     "M_Trim"
@@ -296,7 +301,7 @@
     "M_Tire"
    ]
   },
-  "surfaces": 17,
+  "surfaces": 18,
   "materials": [
    "M_BrakeDisc",
    "M_Glass",
@@ -307,31 +312,27 @@
    "M_Plate",
    "M_Rim",
    "M_Tire",
-   "M_Trim"
+   "M_Trim",
+   "M_Wood"
   ],
-  "material_count": 10,
+  "material_count": 11,
   "box": [
    [
-    -0.906019926071167,
-    -2.1485788822174072,
-    -0.005854487419128418
+    -0.878947377204895,
+    -2.025509834289551,
+    0.010621786117553711
    ],
    [
-    0.906019926071167,
+    0.878947377204895,
     2.4599311351776123,
-    1.720563292503357
+    1.6691601276397705
    ]
   ],
   "stray_verts_moved": {
    "brake_FL": 2,
    "brake_FR": 2,
    "brake_RL": 2,
-   "brake_RR": 2,
-   "glass": 2,
-   "wheel_FL": 1,
-   "wheel_FR": 1,
-   "wheel_RL": 1,
-   "wheel_RR": 1
+   "brake_RR": 2
   },
   "tail_pipes": 0
  }

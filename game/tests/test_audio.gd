@@ -242,7 +242,8 @@ func test_ui_sound_hooks_are_in_place() -> void:
 	var g := FileAccess.get_file_as_string("res://ui/garage/garage.gd")
 	check(g.contains("UiSounds.confirm()") and g.contains("UiSounds.cash()"), "garage purchase/upgrade is silent")
 	var s := FileAccess.get_file_as_string("res://ui/menus/settings_menu.gd")
-	check(s.contains("UiSounds.back()"), "settings Back is silent")
+	var t := FileAccess.get_file_as_string("res://ui/theme/ms_theme.gd")  # the shared header's back button plays it
+	check(s.contains("UiSounds.back()") or (s.contains("MSTheme.screen_header(") and t.contains("UiSounds.back()")), "settings Back is silent")
 	var p := FileAccess.get_file_as_string("res://race/pursuit/pursuit_mode.gd")
 	check(p.contains("play_pursuit()"), "pursuit track is never started")
 	check(p.contains("race_finish_sting"), "BUSTED/ESCAPED has no sting")
@@ -310,6 +311,31 @@ func test_race_rotates_and_pursuit_restarts() -> void:
 	m.stop(0.0)
 
 
+func test_prepared_race_track_is_loaded_before_go_and_played_at_go() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.stop(0.0)
+	for id: StringName in MusicPlayer.RACE_TRACKS:
+		AudioLib._cache.erase(id)
+	var id: StringName = m.prepare_race()
+	check(MusicPlayer.RACE_TRACKS.has(id), "prepare_race picked no race track")
+	check(AudioLib._cache.has(id), "prepared track is not loaded before GO")
+	m.play_race(0.0)
+	check(m.current_track() == id, "play_race did not play the prepared track (%s, now %s)" % [id, m.current_track()])
+	m.stop(0.0)
+	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("_preload_audio()"), "race build does not preload the GO music")
+
+
+func test_every_car_one_shot_is_preloaded() -> void:
+	var src: String = FileAccess.get_file_as_string("res://audio/car_audio.gd")
+	var rx := RegEx.create_from_string("_one_shot[(]&\"([a-z_]+)\"")
+	for m: RegExMatch in rx.search_all(src):
+		check(CarAudio.ONE_SHOTS.has(StringName(m.get_string(1))), "one-shot %s is not in CarAudio.ONE_SHOTS" % m.get_string(1))
+	for id: StringName in CarAudio.ONE_SHOTS:
+		check(AudioLib.get_stream(id) != null, "one-shot %s does not load" % id)
+	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("CarAudio.ONE_SHOTS"), "race build does not preload the one-shots")
+
+
 func test_music_release_drops_streams_before_quit() -> void:
 	var m := MusicPlayer.get_instance()
 	await frames(3)
@@ -321,6 +347,25 @@ func test_music_release_drops_streams_before_quit() -> void:
 	m.play_menu(0.0)  # usable again afterwards
 	check(m.current_player().stream != null, "cannot play after release")
 	m.stop(0.0)
+
+
+func test_interruption_mutes_master_until_resume() -> void:
+	var m := MusicPlayer.get_instance()
+	var was: bool = m.mute_on_interrupt
+	m.mute_on_interrupt = true  # the mobile path; desktop builds leave it off
+	m._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(AudioServer.is_bus_mute(0), "Master not muted when the app is paused (phone call)")
+	m._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not AudioServer.is_bus_mute(0), "Master still muted after resume")
+	m._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(AudioServer.is_bus_mute(0), "Master not muted on focus out (Control Centre, call banner)")
+	m._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not AudioServer.is_bus_mute(0), "Master still muted after focus in")
+	m.mute_on_interrupt = false
+	m._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(not AudioServer.is_bus_mute(0), "desktop focus loss must not mute")
+	m.mute_on_interrupt = was
+	AudioServer.set_bus_mute(0, false)
 
 
 func test_ui_sounds_do_not_error() -> void:

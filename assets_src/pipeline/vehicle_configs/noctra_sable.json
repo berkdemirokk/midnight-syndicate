@@ -6,6 +6,10 @@
   "source_file": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
   "plate_text": "34 MS 2026",
   "plate_image": "game/assets/vehicles/noctra_sable/noctra_sable_plate_base.png",
+  "merge_vertices": true,
+  "paint_unify_deg": 30,
+  "paint_passes": 10,
+  "paint_minor_share": 0.35,
   "lods": [
     0,
     1,
@@ -259,7 +263,7 @@
   "wheel_fill_lod2": "M_Tire",
   "decimate": {
     "0": {
-      "wheel": 0.6,
+      "wheel": 0.62,
       "trim": 0.6,
       "interior": 0.6,
       "underbody": 0.5

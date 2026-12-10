@@ -11,6 +11,7 @@ Balkan -> Sehit Sadullah Balkan Sk (the one hairpin, cp 31) -> Millet Cd north-e
 Ali Fuat Basgil Cd back down to the line.
 """
 import json
+import math
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,12 +31,33 @@ for _i, _f in CORNER_PULL.items():
     _a, _b, _c = r["cp"][_i - 1], r["cp"][_i], r["cp"][(_i + 1) % len(r["cp"])]
     for _k in (0, 1):
         r["cp"][_i][_k] = round(_b[_k] + _f * (0.5 * (_a[_k] + _c[_k]) - _b[_k]), 1)
+# Feel-first pass (owner after the iPhone test, 2026-12-08): the long straights read as dark canyons. Each run below gets a
+# sweep: control points i0..i1 move sideways by amp * sin(pi * k * t), t 0..1 along the run (k=1 one sweep, k=2 an S,
+# k=3 the curving Millet hill street), so the run ends stay where they were and the corners at its ends keep their shape.
+# Radii stay above 190 m: sweepers, not corners. Basgil (cp 54-63) holds the start grid and stays straight.
+SWEEPS = [(1, 11, 9.0, 2), (13, 18, 6.0, 1), (31, 53, 18.0, 3)]
+
+
+def _sweep(cp, i0, i1, amp, k):
+    base = [list(p) for p in cp]
+    for i in range(i0 + 1, i1):
+        a, b = base[i - 1], base[i + 1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = (dx * dx + dy * dy) ** 0.5
+        off = amp * math.sin(math.pi * k * (i - i0) / (i1 - i0))
+        cp[i][0] = round(base[i][0] - dy / n * off, 1)
+        cp[i][1] = round(base[i][1] + dx / n * off, 1)
+
+
+for _sw in SWEEPS:
+    _sweep(r["cp"], *_sw)
 r["terrain_follow"] = True
-r["road_w"] = 9.5
+# three lanes of 4.2 m on the main streets, the Sadullah hairpin street stays a two-lane 10.5 m
+r["road_w"] = 12.6
 r["edge_barrier"] = 0.5
 r["edge_barrier_material"] = None
-r["narrow_w"] = 9.5
-r["narrow_cp"] = None
+r["narrow_w"] = 10.5
+r["narrow_cp"] = [25, 32]
 r["cobble_cp"] = None
 r["prom_cp"] = None
 r["piers"] = []
@@ -45,9 +67,9 @@ assert len(r["dist_of_pt"]) == len(r["cp"]) == 64
 r["start_cp"] = 60            # on the straight Basgil run, 75 m before the Balkan right-hander; grid behind it stays straight
 r["gate_cps"] = [12, 31, 43, 54]
 r["arrow_cp"] = 1
-r["arrow_lanes"] = [-2.4, 2.4]
+r["arrow_lanes"] = [-4.2, 0.0, 4.2]
 r["zebra"] = [[6, 5.0], [40, 8.0], [52, 6.0], [62, 10.0]]
-r["lane_lines"] = [0.0]
+r["lane_lines"] = [-2.1, 2.1]
 r["hairpin_cp"] = [29, 33]
 r["lap_range"] = [1500.0, 1750.0]
 r["rmin_m"] = 9.0
@@ -58,7 +80,7 @@ L = c["layout"]
 L["out_dir"] = "assets_src/world/tracks/istanbul_yildirim/layout_out"
 L["seed"] = 20261201
 L["lap_range"] = [1500.0, 1750.0]
-L["racing_line_max_shift_m"] = 1.6   # 9.5 m road: the 4.5 m default put the line 0.6 m from the kerb barrier in the hairpin
+L["racing_line_max_shift_m"] = 3.2   # 12.6 m road (10.5 in the hairpin): 1.6 was for the old 9.5 m street; the line must stay off the kerb barrier
 L["min_cl_m"] = 8.3
 L["canopy_min_m"] = 6.2
 L["districts"] = {"0": "balkan", "1": "sadullah", "2": "millet", "3": "basgil"}

@@ -36,6 +36,7 @@ var _duck_speed: float = 60.0
 var _bed_fx: AudioEffectAmplify  ## the MusicBed effect on the Music bus; null when the bus has none
 var _bed_db: float = 0.0
 var _bed_target_db: float = 0.0
+var _prepared: StringName = &""  ## race track picked and loaded by prepare_race(), played by the next play_race()
 
 
 func _init() -> void:
@@ -58,10 +59,21 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false  # the window X quits through _notification below, after release()
 
 
+## Phone call, Control Centre, app switch (mobile): Master goes silent until the app is back in front, so no
+## sound plays over the call and nothing blasts on return. Desktop focus loss is left alone (the capture harness
+## runs off-screen without focus). Silent switch: the iOS session category stays at Godot's default Ambient,
+## which obeys the switch and lets the player's own music play alongside.
+var mute_on_interrupt: bool = OS.has_feature("mobile")
+
+
 ## Window close (X, Alt+F4) quits like the Quit button: music is released first, so no stream leaks at exit.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit_after_release()
+	elif mute_on_interrupt and (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT):
+		AudioServer.set_bus_mute(0, true)
+	elif mute_on_interrupt and (what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN):
+		AudioServer.set_bus_mute(0, false)
 
 
 ## quit_on_close = false lets a test run the release without ending the process.
@@ -107,6 +119,14 @@ func play_menu(fade: float = 1.5) -> void:
 	play_track(TRACK_MENU, fade)
 
 
+## Picks the next race track and loads its stream now (behind the loading card), so play_race() at GO does not read a
+## 1-2 MB file on the main thread in the first racing frame (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
+func prepare_race() -> StringName:
+	_prepared = _pick(RACE_TRACKS, _ids[_active])
+	AudioLib.get_stream(_prepared)
+	return _prepared
+
+
 ## A race track from RACE_TRACKS (keeps the current one when it already is a race track).
 func play_race(fade: float = 1.0) -> void:
 	_set_rotation(RACE_TRACKS, fade)
@@ -131,7 +151,9 @@ func _set_rotation(pool: Array, fade: float) -> void:
 	_rotation = pool
 	if pool.has(current_track()):
 		return
-	_crossfade(_pick(pool, _ids[_active]), fade)
+	var id: StringName = _prepared if pool.has(_prepared) else _pick(pool, _ids[_active])
+	_prepared = &""
+	_crossfade(id, fade)
 
 
 ## Crossfade to `id`. No-op when it already plays. fade <= 0 switches instantly. Leaves any rotation.

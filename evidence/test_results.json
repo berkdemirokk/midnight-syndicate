@@ -2,521 +2,7 @@
   "_meta": {
     "godot": "4.7.2-stable (official)",
     "physics_engine": "Jolt Physics",
-    "time": "2026-12-01T21:16:18"
-  },
-  "test_ai_churn.gd": {
-    "test_closing_car_brakes_before_contact": {
-      "failures": [],
-      "metrics": {
-        "closing_contacts": 0.0
-      },
-      "pass": true
-    },
-    "test_queued_car_is_not_stuck": {
-      "failures": [],
-      "metrics": {
-        "queue_gap_m": 13.31,
-        "queue_stuck_events": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_ai_defence.gd": {
-    "test_defence_is_off_by_default": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_defender_commands_one_move_toward_attacker": {
-      "failures": [],
-      "metrics": {
-        "defence_car_lateral_m": 0.0,
-        "defence_commanded_shift_m": 1.5
-      },
-      "pass": true
-    }
-  },
-  "test_ai_muscle.gd": {
-    "test_no_brake_input_at_walking_pace_behind_a_stopped_car": {
-      "failures": [],
-      "metrics": {
-        "stopped_car_brake_ticks": 0.0,
-        "stopped_car_min_forward_ms": 0.0
-      },
-      "pass": true
-    },
-    "test_sledge_two_laps_without_recovery": {
-      "failures": [],
-      "metrics": {
-        "sledge_max_abs_lateral_m": 5.41,
-        "sledge_stuck_events": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_ai_race.gd": {
-    "test_countdown": {
-      "failures": [],
-      "metrics": {
-        "countdown_moved_before_go_m": 0.0
-      },
-      "pass": true
-    },
-    "test_four_ai_race": {
-      "failures": [],
-      "metrics": {
-        "car0_min_up_y": 0.999725818634033,
-        "car1_min_up_y": 0.999738335609436,
-        "car2_min_up_y": 0.999788761138916,
-        "car3_min_up_y": 0.999796271324158,
-        "race_pos1_best_lap_s": 50.2499999999972,
-        "race_pos1_total_s": 103.866666666662,
-        "race_pos2_best_lap_s": 51.7666666666637,
-        "race_pos2_total_s": 105.016666666662,
-        "race_pos3_best_lap_s": 51.5666666666637,
-        "race_pos3_total_s": 107.549999999995,
-        "race_pos4_best_lap_s": 55.4833333333302,
-        "race_pos4_total_s": 114.983333333328
-      },
-      "pass": true
-    },
-    "test_overtake_shifts_lane": {
-      "failures": [],
-      "metrics": {
-        "overtake_max_shift_m": 3.05786609649658
-      },
-      "pass": true
-    },
-    "test_reset_never_teleports_into_occupied_candidate": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reverse_across_start_adds_no_lap": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rubber_band_uses_race_gap": {
-      "failures": [],
-      "metrics": {
-        "rubber_band_at_-225m": 0.96,
-        "rubber_band_at_-700m": 0.92,
-        "rubber_band_at_225m": 1.04,
-        "rubber_band_at_700m": 1.08,
-        "rubber_band_at_75m": 1.0
-      },
-      "pass": true
-    },
-    "test_single_ai_two_laps": {
-      "failures": [],
-      "metrics": {
-        "solo_lap1_s": 52.266666666665,
-        "solo_lap2_s": 48.7666666666639,
-        "solo_max_abs_lateral_m": 6.2507586479187,
-        "solo_stuck_events": 0.0
-      },
-      "pass": true
-    },
-    "test_stuck_recovery": {
-      "failures": [],
-      "metrics": {
-        "stuck_events_held": 1.0,
-        "stuck_forward_after_release_m": 179.788738034213
-      },
-      "pass": true
-    },
-    "test_track_maths": {
-      "failures": [],
-      "metrics": {
-        "curvature_hairpin_radius_m": 27.0688531996069,
-        "lateral_3m_left_m": -2.99999666213989,
-        "lateral_3m_right_m": 2.99999642372131,
-        "progress_max_error_m": 1.188000067031e-05,
-        "target_speed_hairpin_ms": 15.1685609817505,
-        "target_speed_straight_ms": 57.0691261291504,
-        "track_length_m": 1265.146484375,
-        "track_samples": 316.0
-      },
-      "pass": true
-    },
-    "test_wrong_way_signal": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ai_traffic.gd": {
-    "test_rival_does_not_hit_slow_traffic_car": {
-      "failures": [],
-      "metrics": {
-        "traffic_pass_min_centre_gap_m": 3.25,
-        "traffic_pass_rival_s": 213.4
-      },
-      "pass": true
-    },
-    "test_spot_free_counts_ambient_cars": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_audio.gd": {
-    "test_all_streams_load": {
-      "failures": [],
-      "metrics": {
-        "streams_loaded": 78.0
-      },
-      "pass": true
-    },
-    "test_bus_layout": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_files_have_smpl_loop_chunk": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_gear_shift_dip": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_layer_math": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_loops_flagged_and_seamless": {
-      "failures": [],
-      "metrics": {
-        "seam_jump_over_mean_step": {
-          "eng_hy_b1_off": 0.3,
-          "eng_hy_b1_on": 1.0,
-          "eng_hy_b2_off": 0.8,
-          "eng_hy_b2_on": 1.4,
-          "eng_hy_b3_off": 4.1,
-          "eng_hy_b3_on": 0.7,
-          "eng_hy_b4_off": 0.8,
-          "eng_hy_b4_on": 0.9,
-          "eng_hy_b5_off": 0.1,
-          "eng_hy_b5_on": 1.2,
-          "eng_hy_b6_off": 0.5,
-          "eng_hy_b6_on": 0.6,
-          "eng_i4_b1_off": 2.2,
-          "eng_i4_b1_on": 0.2,
-          "eng_i4_b2_off": 1.1,
-          "eng_i4_b2_on": 1.5,
-          "eng_i4_b3_off": 1.7,
-          "eng_i4_b3_on": 0.2,
-          "eng_i4_b4_off": 2.1,
-          "eng_i4_b4_on": 1.0,
-          "eng_i4_b5_off": 1.9,
-          "eng_i4_b5_on": 0.2,
-          "eng_i4_b6_off": 1.8,
-          "eng_i4_b6_on": 2.5,
-          "eng_v6_b1_off": 0.5,
-          "eng_v6_b1_on": 0.7,
-          "eng_v6_b2_off": 0.9,
-          "eng_v6_b2_on": 1.4,
-          "eng_v6_b3_off": 0.5,
-          "eng_v6_b3_on": 1.7,
-          "eng_v6_b4_off": 0.5,
-          "eng_v6_b4_on": 1.0,
-          "eng_v6_b5_off": 0.5,
-          "eng_v6_b5_on": 1.1,
-          "eng_v6_b6_off": 1.4,
-          "eng_v6_b6_on": 0.3,
-          "eng_v8_b1_off": 1.5,
-          "eng_v8_b1_on": 1.5,
-          "eng_v8_b2_off": 1.8,
-          "eng_v8_b2_on": 0.2,
-          "eng_v8_b3_off": 0.7,
-          "eng_v8_b3_on": 1.3,
-          "eng_v8_b4_off": 1.8,
-          "eng_v8_b4_on": 0.5,
-          "eng_v8_b5_off": 0.6,
-          "eng_v8_b5_on": 3.0,
-          "eng_v8_b6_off": 0.7,
-          "eng_v8_b6_on": 0.6,
-          "engine_high_loop": 0.8,
-          "engine_low_loop": 4.1,
-          "engine_mid_loop": 1.5,
-          "music_menu_loop": 0.3,
-          "nitro_loop": 1.6,
-          "rain_loop": 0.3,
-          "scrape_loop": 1.4,
-          "tyre_hiss_wet_loop": 2.7,
-          "tyre_squeal_loop": 3.7
-        }
-      },
-      "pass": true
-    },
-    "test_music_player_crossfade_and_duck": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_music_release_drops_streams_before_quit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_nitro_loop_only_with_nitro": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_opponent_has_fewer_layers_and_is_quieter": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pitch_rises_with_rpm": {
-      "failures": [],
-      "metrics": {
-        "mid_pitch_20pct": 0.82,
-        "mid_pitch_85pct": 1.45
-      },
-      "pass": true
-    },
-    "test_race_rotates_and_pursuit_restarts": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_squeal_rises_with_slip": {
-      "failures": [],
-      "metrics": {
-        "squeal_db": [
-          -80.0,
-          -19.7,
-          -8.0
-        ]
-      },
-      "pass": true
-    },
-    "test_total_size_budget": {
-      "failures": [],
-      "metrics": {
-        "total_mb": 17.1
-      },
-      "pass": true
-    },
-    "test_ui_sound_hooks_are_in_place": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ui_sounds_do_not_error": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_wet_hiss_needs_rain_and_speed": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_wind_rises_with_speed": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_audio_cc0.gd": {
-    "test_cc0_files_load_as_ogg": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_cc0_tracks_and_wind_load_as_ogg": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pursuit_hooks_are_in_place": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_siren_file_is_a_loop": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_siren_starts_on_car_and_stops_with_chase": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_audio_engine.gd": {
-    "test_crossfade_power_sums": {
-      "failures": [],
-      "metrics": {
-        "crossfade_power_error": 1.1230604712e-07
-      },
-      "pass": true
-    },
-    "test_engine_mapping_per_car": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_fallback_to_old_loops": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_layered_path_is_on_with_loops": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lift_off_fires_blowoff_and_load_tilt_and_deep_idle": {
-      "failures": [],
-      "metrics": {
-        "load_voice_gain_on_off": [
-          0.345,
-          0.339
-        ]
-      },
-      "pass": true
-    },
-    "test_limiter_bounce_only_at_redline": {
-      "failures": [],
-      "metrics": {
-        "limiter_bounce_min_max": [
-          0.57,
-          0.99
-        ]
-      },
-      "pass": true
-    },
-    "test_race_trace_20s": {
-      "failures": [],
-      "metrics": {
-        "race20_cut_seconds": 0.25,
-        "race20_max_engine_voices": 4.0,
-        "race20_min_engine_level": 0.242,
-        "race20_two_band_seconds": 11.22,
-        "race20_update_us_avg_max": [
-          16.4,
-          54.0
-        ]
-      },
-      "pass": true
-    },
-    "test_rival_level_follows_rpm_and_keeps_a_floor": {
-      "failures": [],
-      "metrics": {
-        "rival_mid_db_low_high": [
-          -12.0,
-          -18.0
-        ]
-      },
-      "pass": true
-    },
-    "test_upshift_cut_dips_throttle_and_ducks": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_voice_cap_player_and_rival": {
-      "failures": [],
-      "metrics": {
-        "player_max_bands_held": 2.0,
-        "player_max_engine_voices": 4.0,
-        "rival_max_engine_voices": 1.0
-      },
-      "pass": true
-    }
-  },
-  "test_audio_layers.gd": {
-    "test_engine_loops_registered_and_load": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_player_has_four_tyre_voices_and_quiet_squeal": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_tyre_gain_monotone_and_silent_under_0_2": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_tyre_high_slip_pitch_is_8_percent_over_mid": {
-      "failures": [],
-      "metrics": {
-        "tyre_high_over_mid": 1.08
-      },
-      "pass": true
-    },
-    "test_tyre_range_weights_equal_power": {
-      "failures": [],
-      "metrics": {
-        "tyre_range_power_error": 5.203582897e-08
-      },
-      "pass": true
-    },
-    "test_weighted_loops_are_in_tune": {
-      "failures": [],
-      "metrics": {
-        "max_audible_bands": 2.0,
-        "worst_pitch_error_cents": 0.0
-      },
-      "pass": true
-    },
-    "test_weights_equal_power": {
-      "failures": [],
-      "metrics": {
-        "max_power_error": 9.460434191e-08
-      },
-      "pass": true
-    },
-    "test_zones_overlap_only_neighbours": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_audio_measured.gd": {
-    "test_engine_loops_fire_at_their_rpm": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_engine_voice_gain_fits_under_the_player_cap": {
-      "failures": [],
-      "metrics": {
-        "engine_voice_gain_db": -0.2
-      },
-      "pass": true
-    },
-    "test_master_ends_in_a_hard_limiter": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_mix_level_choices_from_the_measurement": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_short_files_keep_headroom_and_no_dc": {
-      "failures": [],
-      "metrics": {
-        "files_scanned": 68.0,
-        "worst_peak": 0.891
-      },
-      "pass": true
-    }
+    "time": "2026-12-09T15:06:40"
   },
   "test_barcelona_eixample.gd": {
     "test_city_event_full_flow_with_results_and_retry": {
@@ -524,29 +10,29 @@
       "metrics": {
         "event": "bcn_eixample_sprint",
         "retry_cars_moving": 4.0,
-        "scene_min_upright_y": 0.9995
+        "scene_min_upright_y": 0.9994
       },
       "pass": true
     },
     "test_five_ai_cars_finish_one_lap": {
       "failures": [],
       "metrics": {
-        "min_upright_y": 0.9998,
-        "race_time_s": 53.17,
+        "min_upright_y": 0.9997,
+        "race_time_s": 51.08,
         "stuck_total": 0.0,
         "stuck_worst_car": 0.0,
-        "wall_s": 2.6,
-        "winner_time_s": 45.48
+        "wall_s": 3.5,
+        "winner_time_s": 44.65
       },
       "pass": true
     },
     "test_scene_builds_with_real_content": {
       "failures": [],
       "metrics": {
-        "first_row": 104.0,
+        "first_row": 101.0,
         "lights_built": 51.0,
-        "load_ms": 411.0,
-        "prop_instances": 717.0,
+        "load_ms": 558.0,
+        "prop_instances": 716.0,
         "second_row": 111.0,
         "track_length_m": 1408.9
       },
@@ -556,14 +42,14 @@
       "failures": [],
       "metrics": {
         "sprint_cars_moving": 4.0,
-        "sprint_traffic_cars": 14.0
+        "sprint_traffic_cars": 10.0
       },
       "pass": true
     },
     "test_track_data_matches_layout": {
       "failures": [],
       "metrics": {
-        "building_types": 4.0
+        "building_types": 6.0
       },
       "pass": true
     },
@@ -572,90 +58,6 @@
       "metrics": {
         "raceable_eixample_events": 4.0
       },
-      "pass": true
-    }
-  },
-  "test_barcelona_tracks.gd": {
-    "test_events_reach_results": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_garraf_five_ai_lap": {
-      "failures": [],
-      "metrics": {
-        "bcn_garraf_min_upright_y": 0.9998,
-        "bcn_garraf_race_time_s": 63.5,
-        "bcn_garraf_stuck_total": 0.0
-      },
-      "pass": true
-    },
-    "test_montjuic_five_ai_lap": {
-      "failures": [],
-      "metrics": {
-        "bcn_montjuic_min_upright_y": 0.9983,
-        "bcn_montjuic_race_time_s": 59.73,
-        "bcn_montjuic_stuck_total": 0.0
-      },
-      "pass": true
-    },
-    "test_sitges_five_ai_lap": {
-      "failures": [],
-      "metrics": {
-        "bcn_sitges_min_upright_y": 0.9995,
-        "bcn_sitges_race_time_s": 57.72,
-        "bcn_sitges_stuck_total": 0.0
-      },
-      "pass": true
-    },
-    "test_tracks_registered_and_built": {
-      "failures": [],
-      "metrics": {
-        "bcn_garraf_first_row": 123.0,
-        "bcn_garraf_length_m": 1638.5,
-        "bcn_garraf_sea_samples": 360.0,
-        "bcn_montjuic_first_row": 75.0,
-        "bcn_montjuic_length_m": 1346.6,
-        "bcn_montjuic_sea_samples": 0.0,
-        "bcn_sitges_first_row": 115.0,
-        "bcn_sitges_length_m": 1486.0,
-        "bcn_sitges_sea_samples": 242.0
-      },
-      "pass": true
-    }
-  },
-  "test_bogaz_stay_on_road.gd": {
-    "test_ai_cars_stay_on_the_road": {
-      "failures": [],
-      "metrics": {
-        "grid_worst_over_edge_m": -5.25,
-        "stuck_total": 0.0,
-        "worst_at_s": 185.0,
-        "worst_car": 0.0,
-        "worst_past_edge_m": -0.83
-      },
-      "pass": true
-    }
-  },
-  "test_brand_ui.gd": {
-    "test_badge_decals_stay_on_the_car": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_brand_strings_in_both_languages": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_garage_state_has_brand_and_model": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_saved_paint_beats_maker_paint": {
-      "failures": [],
-      "metrics": {},
       "pass": true
     }
   },
@@ -687,13 +89,18 @@
       "metrics": {
         "bbox_size_m": [
           2.145,
-          1.3,
+          1.299,
           4.607
         ]
       },
       "pass": true
     },
     "test_lod_switching_by_distance": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_mirror_lod3_copies_lod2_and_lod3": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -724,9 +131,9 @@
         "lod0_draw_objects": 9.0,
         "lod0_materials": 12.0,
         "tris": {
-          "lod0": 82000.0,
-          "lod1": 22107.0,
-          "lod2": 6537.0
+          "lod0": 85725.0,
+          "lod1": 23170.0,
+          "lod2": 6036.0
         }
       },
       "pass": true
@@ -734,177 +141,6 @@
     "test_wheel_origins_at_wheel_centres": {
       "failures": [],
       "metrics": {},
-      "pass": true
-    }
-  },
-  "test_car_atmaca.gd": {
-    "test_all_three_load_with_four_wheels_and_budgets": {
-      "failures": [],
-      "metrics": {
-        "modified_lod0_tris": 81083.0,
-        "modified_lod1_tris": 25526.0,
-        "modified_lod2_tris": 6495.0,
-        "modified_size": "2.17 x 1.50 x 5.03",
-        "stock_lod0_tris": 24995.0,
-        "stock_lod1_tris": 8638.0,
-        "stock_lod2_tris": 4939.0,
-        "stock_size": "1.65 x 1.36 x 4.31",
-        "taxi_lod0_tris": 25839.0,
-        "taxi_lod1_tris": 8726.0,
-        "taxi_lod2_tris": 4941.0,
-        "taxi_size": "1.65 x 1.46 x 4.31"
-      },
-      "pass": true
-    },
-    "test_model_wheels_rest_on_the_suspension": {
-      "failures": [],
-      "metrics": {
-        "modified_LOD1_wheel_gap_m": -0.022,
-        "modified_LOD2_wheel_gap_m": -0.022,
-        "stock_LOD1_wheel_gap_m": -0.025,
-        "stock_LOD2_wheel_gap_m": -0.025
-      },
-      "pass": true
-    },
-    "test_modified_drives_straight": {
-      "failures": [],
-      "metrics": {
-        "modified_speed_kmh": 76.4,
-        "modified_straight_lateral_m": 0.0,
-        "modified_straight_travel_m": 45.5
-      },
-      "pass": true
-    }
-  },
-  "test_car_brands.gd": {
-    "test_every_catalog_car_has_a_maker_and_model": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_no_real_make_in_any_name": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_seven_makers_with_emblem_and_wordmark": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_spec_name_matches_brand_and_ids_are_kept": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_car_bruiser.gd": {
-    "test_budgets": {
-      "failures": [],
-      "metrics": {
-        "lod0_draw_objects": 9.0,
-        "lod0_materials": 10.0,
-        "tris": {
-          "lod0": 82021.0,
-          "lod1": 22921.0,
-          "lod2": 5181.0
-        }
-      },
-      "pass": true
-    },
-    "test_factory_paint_survives_entering_the_tree": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lod0_bounding_box_matches_brief": {
-      "failures": [],
-      "metrics": {
-        "bbox_size_m": [
-          2.036,
-          1.382,
-          4.968
-        ]
-      },
-      "pass": true
-    },
-    "test_lod_switching_and_wheel_sets": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_model_wheels_rest_on_the_suspension": {
-      "failures": [],
-      "metrics": {
-        "LOD0_wheel_gap_m": 0.0,
-        "LOD1_wheel_gap_m": -0.015,
-        "LOD2_wheel_gap_m": -0.015
-      },
-      "pass": true
-    },
-    "test_paint_is_per_car_and_brake_lights_work": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_scene_has_three_lods_and_required_nodes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_spec_is_heavy_strong_and_loose": {
-      "failures": [],
-      "metrics": {
-        "accel_ratio_vs_hero": 1.17
-      },
-      "pass": true
-    },
-    "test_wheel_origins_at_wheel_centres": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_car_kestrel.gd": {
-    "test_budgets_and_bounding_box": {
-      "failures": [],
-      "metrics": {
-        "bbox_size_m": [
-          2.096,
-          1.4,
-          4.652
-        ],
-        "tris": {
-          "lod0": 78533.0,
-          "lod1": 23160.0,
-          "lod2": 6626.0
-        }
-      },
-      "pass": true
-    },
-    "test_drives_and_outruns_the_sable": {
-      "failures": [],
-      "metrics": {
-        "kestrel_0_100_s": 3.4,
-        "kestrel_speed_after_14s_kmh": 305.4
-      },
-      "pass": true
-    },
-    "test_loads_with_four_wheels_and_all_nodes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_model_seats_on_the_suspension": {
-      "failures": [],
-      "metrics": {
-        "LOD0_wheel_FL_gap_m": 0.0,
-        "LOD0_wheel_RR_gap_m": 0.0,
-        "LOD1_wheel_FL_gap_m": -0.015,
-        "LOD1_wheel_RR_gap_m": 0.006,
-        "LOD2_wheel_FL_gap_m": -0.015,
-        "LOD2_wheel_RR_gap_m": 0.006
-      },
       "pass": true
     }
   },
@@ -920,212 +156,212 @@
         "arden_bruiser_lod0_draw_objects": 9.0,
         "arden_bruiser_lod0_materials": 10.0,
         "arden_bruiser_tris": {
-          "lod0": 82021.0,
-          "lod1": 22921.0,
-          "lod2": 5181.0
+          "lod0": 87169.0,
+          "lod1": 22923.0,
+          "lod2": 5194.0
         },
         "arden_havoc_lod0_draw_objects": 9.0,
         "arden_havoc_lod0_materials": 11.0,
         "arden_havoc_tris": {
-          "lod0": 81623.0,
-          "lod1": 25927.0,
-          "lod2": 6589.0
+          "lod0": 83628.0,
+          "lod1": 25894.0,
+          "lod2": 5619.0
         },
         "arden_ramjet_lod0_draw_objects": 9.0,
         "arden_ramjet_lod0_materials": 10.0,
         "arden_ramjet_tris": {
-          "lod0": 79563.0,
-          "lod1": 24000.0,
-          "lod2": 6425.0
+          "lod0": 78899.0,
+          "lod1": 24062.0,
+          "lod2": 6366.0
         },
         "arden_shaker_lod0_draw_objects": 9.0,
         "arden_shaker_lod0_materials": 10.0,
         "arden_shaker_tris": {
-          "lod0": 79633.0,
-          "lod1": 24249.0,
-          "lod2": 6515.0
+          "lod0": 76735.0,
+          "lod1": 23591.0,
+          "lod2": 6201.0
         },
         "atmaca_modified_lod0_draw_objects": 9.0,
         "atmaca_modified_lod0_materials": 12.0,
         "atmaca_modified_tris": {
-          "lod0": 81083.0,
-          "lod1": 25526.0,
-          "lod2": 6495.0
+          "lod0": 79949.0,
+          "lod1": 25577.0,
+          "lod2": 6591.0
         },
         "bosfor_galata_lod0_draw_objects": 9.0,
         "bosfor_galata_lod0_materials": 11.0,
         "bosfor_galata_tris": {
-          "lod0": 45983.0,
-          "lod1": 10915.0,
-          "lod2": 2915.0
+          "lod0": 52509.0,
+          "lod1": 11840.0,
+          "lod2": 2511.0
         },
         "bosfor_kartal_lod0_draw_objects": 9.0,
         "bosfor_kartal_lod0_materials": 11.0,
         "bosfor_kartal_tris": {
-          "lod0": 44571.0,
-          "lod1": 10243.0,
-          "lod2": 2868.0
+          "lod0": 51051.0,
+          "lod1": 11154.0,
+          "lod2": 2465.0
         },
         "bosfor_kivilcim_lod0_draw_objects": 9.0,
         "bosfor_kivilcim_lod0_materials": 11.0,
         "bosfor_kivilcim_tris": {
-          "lod0": 77064.0,
-          "lod1": 26082.0,
-          "lod2": 6861.0
+          "lod0": 75827.0,
+          "lod1": 25912.0,
+          "lod2": 6148.0
         },
         "bosfor_lale_lod0_draw_objects": 9.0,
         "bosfor_lale_lod0_materials": 11.0,
         "bosfor_lale_tris": {
-          "lod0": 42568.0,
-          "lod1": 9555.0,
-          "lod2": 2458.0
+          "lod0": 49024.0,
+          "lod1": 10474.0,
+          "lod2": 2053.0
         },
         "bosfor_moda_lod0_draw_objects": 9.0,
         "bosfor_moda_lod0_materials": 11.0,
         "bosfor_moda_tris": {
-          "lod0": 43755.0,
-          "lod1": 10328.0,
-          "lod2": 3067.0
+          "lod0": 50283.0,
+          "lod1": 11314.0,
+          "lod2": 2543.0
         },
         "bosfor_pera_lod0_draw_objects": 9.0,
         "bosfor_pera_lod0_materials": 11.0,
         "bosfor_pera_tris": {
-          "lod0": 44632.0,
-          "lod1": 9395.0,
-          "lod2": 2811.0
+          "lod0": 50702.0,
+          "lod1": 10255.0,
+          "lod2": 2246.0
         },
         "bosfor_sahil_lod0_draw_objects": 9.0,
-        "bosfor_sahil_lod0_materials": 10.0,
+        "bosfor_sahil_lod0_materials": 11.0,
         "bosfor_sahil_tris": {
-          "lod0": 42667.0,
-          "lod1": 11788.0,
-          "lod2": 3691.0
+          "lod0": 48974.0,
+          "lod1": 12325.0,
+          "lod2": 2779.0
         },
         "bosfor_serce_lod0_draw_objects": 9.0,
         "bosfor_serce_lod0_materials": 11.0,
         "bosfor_serce_tris": {
-          "lod0": 71467.0,
-          "lod1": 20575.0,
-          "lod2": 6087.0
+          "lod0": 70491.0,
+          "lod1": 20511.0,
+          "lod2": 5106.0
         },
         "bosfor_vali_lod0_draw_objects": 9.0,
         "bosfor_vali_lod0_materials": 11.0,
         "bosfor_vali_tris": {
-          "lod0": 67857.0,
-          "lod1": 20228.0,
-          "lod2": 6171.0
+          "lod0": 84131.0,
+          "lod1": 19982.0,
+          "lod2": 5285.0
         },
         "bosfor_yildirim_lod0_draw_objects": 9.0,
         "bosfor_yildirim_lod0_materials": 12.0,
         "bosfor_yildirim_tris": {
-          "lod0": 82245.0,
-          "lod1": 22204.0,
-          "lod2": 6524.0
+          "lod0": 88234.0,
+          "lod1": 22173.0,
+          "lod2": 5821.0
         },
         "kestrel_apex_lod0_draw_objects": 9.0,
         "kestrel_apex_lod0_materials": 11.0,
         "kestrel_apex_tris": {
-          "lod0": 84578.0,
+          "lod0": 89650.0,
           "lod1": 26718.0,
-          "lod2": 6594.0
+          "lod2": 5522.0
         },
         "kestrel_gtr_lod0_draw_objects": 9.0,
         "kestrel_gtr_lod0_materials": 12.0,
         "kestrel_gtr_tris": {
-          "lod0": 78533.0,
-          "lod1": 23160.0,
-          "lod2": 6626.0
+          "lod0": 77669.0,
+          "lod1": 23103.0,
+          "lod2": 6488.0
         },
         "kestrel_lynx_lod0_draw_objects": 9.0,
         "kestrel_lynx_lod0_materials": 11.0,
         "kestrel_lynx_tris": {
-          "lod0": 67013.0,
-          "lod1": 21974.0,
-          "lod2": 6435.0
+          "lod0": 80317.0,
+          "lod1": 21894.0,
+          "lod2": 5557.0
         },
         "kestrel_marten_lod0_draw_objects": 9.0,
         "kestrel_marten_lod0_materials": 11.0,
         "kestrel_marten_tris": {
-          "lod0": 83056.0,
-          "lod1": 23400.0,
-          "lod2": 5599.0
+          "lod0": 81708.0,
+          "lod1": 23296.0,
+          "lod2": 5126.0
         },
         "kestrel_revenant_lod0_draw_objects": 9.0,
-        "kestrel_revenant_lod0_materials": 11.0,
+        "kestrel_revenant_lod0_materials": 10.0,
         "kestrel_revenant_tris": {
-          "lod0": 68613.0,
-          "lod1": 19997.0,
-          "lod2": 6794.0
+          "lod0": 84933.0,
+          "lod1": 25080.0,
+          "lod2": 5217.0
         },
         "kestrel_strike_lod0_draw_objects": 9.0,
         "kestrel_strike_lod0_materials": 11.0,
         "kestrel_strike_tris": {
-          "lod0": 73269.0,
-          "lod1": 19546.0,
-          "lod2": 5910.0
+          "lod0": 54648.0,
+          "lod1": 20275.0,
+          "lod2": 2396.0
         },
-        "kestrel_vanta_lod0_draw_objects": 9.0,
+        "kestrel_vanta_lod0_draw_objects": 10.0,
         "kestrel_vanta_lod0_materials": 12.0,
         "kestrel_vanta_tris": {
-          "lod0": 81097.0,
-          "lod1": 22025.0,
-          "lod2": 6363.0
+          "lod0": 80804.0,
+          "lod1": 22090.0,
+          "lod2": 5747.0
         },
         "noctra_azure_lod0_draw_objects": 9.0,
         "noctra_azure_lod0_materials": 10.0,
         "noctra_azure_tris": {
-          "lod0": 71371.0,
+          "lod0": 88655.0,
           "lod1": 19518.0,
-          "lod2": 5971.0
+          "lod2": 4379.0
         },
         "noctra_meridian_lod0_draw_objects": 9.0,
         "noctra_meridian_lod0_materials": 12.0,
         "noctra_meridian_tris": {
-          "lod0": 82329.0,
-          "lod1": 22486.0,
-          "lod2": 6605.0
+          "lod0": 85943.0,
+          "lod1": 22503.0,
+          "lod2": 5476.0
         },
         "noctra_regent_lod0_draw_objects": 8.0,
         "noctra_regent_lod0_materials": 10.0,
         "noctra_regent_tris": {
-          "lod0": 49657.0,
-          "lod1": 18565.0,
-          "lod2": 4620.0
+          "lod0": 48956.0,
+          "lod1": 18199.0,
+          "lod2": 3747.0
         },
         "noctra_sable_lod0_draw_objects": 9.0,
         "noctra_sable_lod0_materials": 12.0,
         "noctra_sable_tris": {
-          "lod0": 82000.0,
-          "lod1": 22107.0,
-          "lod2": 6537.0
+          "lod0": 85725.0,
+          "lod1": 23170.0,
+          "lod2": 6036.0
         },
         "noctra_sovereign_lod0_draw_objects": 9.0,
         "noctra_sovereign_lod0_materials": 12.0,
         "noctra_sovereign_tris": {
           "lod0": 71297.0,
           "lod1": 23897.0,
-          "lod2": 6420.0
+          "lod2": 5648.0
         },
         "noctra_titan_lod0_draw_objects": 8.0,
         "noctra_titan_lod0_materials": 10.0,
         "noctra_titan_tris": {
           "lod0": 61613.0,
           "lod1": 17869.0,
-          "lod2": 6797.0
+          "lod2": 6049.0
         },
         "noctra_vela_lod0_draw_objects": 9.0,
         "noctra_vela_lod0_materials": 11.0,
         "noctra_vela_tris": {
-          "lod0": 82127.0,
-          "lod1": 25792.0,
-          "lod2": 6414.0
+          "lod0": 81026.0,
+          "lod1": 25780.0,
+          "lod2": 6607.0
         },
         "noctra_volta_lod0_draw_objects": 9.0,
         "noctra_volta_lod0_materials": 12.0,
         "noctra_volta_tris": {
           "lod0": 81198.0,
           "lod1": 24048.0,
-          "lod2": 6855.0
+          "lod2": 5367.0
         }
       },
       "pass": true
@@ -1145,22 +381,22 @@
       "metrics": {
         "arden_bruiser_bbox_size_m": [
           2.036,
-          1.381,
+          1.352,
           4.968
         ],
         "arden_havoc_bbox_size_m": [
-          2.11,
-          1.368,
+          2.18,
+          1.34,
           4.87
         ],
         "arden_ramjet_bbox_size_m": [
           2.036,
-          1.368,
+          1.413,
           4.968
         ],
         "arden_shaker_bbox_size_m": [
           2.036,
-          1.368,
+          1.393,
           4.968
         ],
         "atmaca_modified_bbox_size_m": [
@@ -1189,9 +425,9 @@
           4.29
         ],
         "bosfor_moda_bbox_size_m": [
-          1.768,
+          1.728,
           1.39,
-          4.645
+          4.615
         ],
         "bosfor_pera_bbox_size_m": [
           1.708,
@@ -1199,13 +435,13 @@
           4.244
         ],
         "bosfor_sahil_bbox_size_m": [
-          1.78,
-          1.72,
+          1.768,
+          1.669,
           4.69
         ],
         "bosfor_serce_bbox_size_m": [
-          1.927,
-          1.635,
+          1.925,
+          1.636,
           3.594
         ],
         "bosfor_vali_bbox_size_m": [
@@ -1215,8 +451,8 @@
         ],
         "bosfor_yildirim_bbox_size_m": [
           2.145,
-          1.112,
-          4.456
+          1.16,
+          4.573
         ],
         "kestrel_apex_bbox_size_m": [
           2.338,
@@ -1235,23 +471,23 @@
         ],
         "kestrel_marten_bbox_size_m": [
           1.996,
-          1.259,
+          1.26,
           4.335
         ],
         "kestrel_revenant_bbox_size_m": [
-          2.331,
-          1.133,
-          4.367
+          2.306,
+          1.23,
+          4.85
         ],
         "kestrel_strike_bbox_size_m": [
-          2.07,
-          1.039,
-          3.986
+          1.95,
+          1.264,
+          4.19
         ],
         "kestrel_vanta_bbox_size_m": [
-          2.145,
+          2.158,
           1.16,
-          4.456
+          4.491
         ],
         "noctra_azure_bbox_size_m": [
           2.002,
@@ -1270,7 +506,7 @@
         ],
         "noctra_sable_bbox_size_m": [
           2.145,
-          1.3,
+          1.299,
           4.607
         ],
         "noctra_sovereign_bbox_size_m": [
@@ -1284,7 +520,7 @@
           4.965
         ],
         "noctra_vela_bbox_size_m": [
-          2.098,
+          2.1,
           1.523,
           4.337
         ],
@@ -1362,11 +598,11 @@
         "kestrel_marten_LOD1_wheel_gap_m": 0.023,
         "kestrel_marten_LOD2_wheel_gap_m": 0.023,
         "kestrel_revenant_LOD0_wheel_gap_m": 0.0,
-        "kestrel_revenant_LOD1_wheel_gap_m": -0.002,
-        "kestrel_revenant_LOD2_wheel_gap_m": -0.002,
+        "kestrel_revenant_LOD1_wheel_gap_m": -0.001,
+        "kestrel_revenant_LOD2_wheel_gap_m": -0.001,
         "kestrel_strike_LOD0_wheel_gap_m": 0.0,
-        "kestrel_strike_LOD1_wheel_gap_m": -0.008,
-        "kestrel_strike_LOD2_wheel_gap_m": -0.008,
+        "kestrel_strike_LOD1_wheel_gap_m": -0.01,
+        "kestrel_strike_LOD2_wheel_gap_m": -0.01,
         "kestrel_vanta_LOD0_wheel_gap_m": 0.0,
         "kestrel_vanta_LOD1_wheel_gap_m": -0.014,
         "kestrel_vanta_LOD2_wheel_gap_m": -0.014,
@@ -1424,7 +660,13 @@
     },
     "test_tail_lamps_use_the_shared_atlas_only_with_uvs": {
       "failures": [],
-      "metrics": {},
+      "metrics": {
+        "tail_lamp_kinds": {
+          "atlas": 14.0,
+          "bulb": 6.0,
+          "led": 10.0
+        }
+      },
       "pass": true
     },
     "test_wheel_origins_at_wheel_centres": {
@@ -1433,19 +675,28 @@
       "pass": true
     }
   },
-  "test_car_lod3.gd": {
-    "test_every_catalog_car_has_a_small_lod3": {
+  "test_car_materials.gd": {
+    "test_bulb_tail_lamps_stay_plain": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_forced_lod3_drives_its_wheels": {
+    "test_city_plate_picture_is_per_car": {
       "failures": [],
       "metrics": {},
       "pass": true
-    }
-  },
-  "test_car_materials.gd": {
+    },
+    "test_default_rim_is_the_players_default": {
+      "failures": [],
+      "metrics": {
+        "default_rim": [
+          0.753,
+          0.753,
+          0.753
+        ]
+      },
+      "pass": true
+    },
     "test_engine_properties_exist": {
       "failures": [],
       "metrics": {},
@@ -1463,12 +714,57 @@
       "metrics": {},
       "pass": true
     },
+    "test_grazing_textures_ask_for_anisotropic_filtering": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_led_tail_lamp_rows_keep_the_mean_light": {
+      "failures": [],
+      "metrics": {
+        "led_lamp_light": {
+          "brake_bar": 16.29,
+          "brake_gap": 1.63,
+          "brake_mean": 7.5,
+          "rest_bar": 6.08,
+          "rest_gap": 0.61,
+          "rest_mean": 2.8
+        },
+        "led_map": {
+          "gap": 0.217,
+          "mean": 0.9998,
+          "mips": 7.0,
+          "peak": 2.172,
+          "size": [
+            128.0,
+            32.0
+          ],
+          "smallest_mip": 0.9985
+        }
+      },
+      "pass": true
+    },
     "test_look_constants_in_range": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
+    "test_low_wet_beads_are_shallower_and_coat_is_partial": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_procedural_maps_load": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_race_night_paint_extras_reach_the_materials": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -1482,234 +778,8 @@
       "failures": [],
       "metrics": {},
       "pass": true
-    }
-  },
-  "test_car_seat.gd": {
-    "test_model_wheels_rest_on_the_suspension": {
-      "failures": [],
-      "metrics": {
-        "LOD1_wheel_gap_m": 0.016,
-        "LOD2_wheel_gap_m": 0.016
-      },
-      "pass": true
-    }
-  },
-  "test_car_shop.gd": {
-    "test_buy_flow": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
     },
-    "test_catalog_hides_missing_files": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_garage_carousel": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_old_profile_loads": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rival_models": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rival_pool_prefers_flagged_cars": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rivals_reach_the_speed_profile_cap": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_selection_feeds_race_config": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_car_validation.gd": {
-    "test_every_car_has_scene_lods_and_nodes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_every_car_lod0_nodes_and_surfaces_within_limits": {
-      "failures": [],
-      "metrics": {
-        "arden_bruiser_lod0_objects": 9.0,
-        "arden_bruiser_lod0_surfaces": 10.0,
-        "arden_havoc_lod0_objects": 9.0,
-        "arden_havoc_lod0_surfaces": 11.0,
-        "arden_ramjet_lod0_objects": 9.0,
-        "arden_ramjet_lod0_surfaces": 10.0,
-        "arden_shaker_lod0_objects": 9.0,
-        "arden_shaker_lod0_surfaces": 10.0,
-        "atmaca_modified_lod0_objects": 9.0,
-        "atmaca_modified_lod0_surfaces": 12.0,
-        "bosfor_galata_lod0_objects": 9.0,
-        "bosfor_galata_lod0_surfaces": 12.0,
-        "bosfor_kartal_lod0_objects": 9.0,
-        "bosfor_kartal_lod0_surfaces": 12.0,
-        "bosfor_kivilcim_lod0_objects": 9.0,
-        "bosfor_kivilcim_lod0_surfaces": 11.0,
-        "bosfor_lale_lod0_objects": 9.0,
-        "bosfor_lale_lod0_surfaces": 12.0,
-        "bosfor_moda_lod0_objects": 9.0,
-        "bosfor_moda_lod0_surfaces": 12.0,
-        "bosfor_pera_lod0_objects": 9.0,
-        "bosfor_pera_lod0_surfaces": 12.0,
-        "bosfor_sahil_lod0_objects": 9.0,
-        "bosfor_sahil_lod0_surfaces": 11.0,
-        "bosfor_serce_lod0_objects": 9.0,
-        "bosfor_serce_lod0_surfaces": 11.0,
-        "bosfor_vali_lod0_objects": 9.0,
-        "bosfor_vali_lod0_surfaces": 11.0,
-        "bosfor_yildirim_lod0_objects": 9.0,
-        "bosfor_yildirim_lod0_surfaces": 12.0,
-        "kestrel_apex_lod0_objects": 9.0,
-        "kestrel_apex_lod0_surfaces": 11.0,
-        "kestrel_gtr_lod0_objects": 9.0,
-        "kestrel_gtr_lod0_surfaces": 12.0,
-        "kestrel_lynx_lod0_objects": 9.0,
-        "kestrel_lynx_lod0_surfaces": 12.0,
-        "kestrel_marten_lod0_objects": 9.0,
-        "kestrel_marten_lod0_surfaces": 11.0,
-        "kestrel_revenant_lod0_objects": 9.0,
-        "kestrel_revenant_lod0_surfaces": 11.0,
-        "kestrel_strike_lod0_objects": 9.0,
-        "kestrel_strike_lod0_surfaces": 11.0,
-        "kestrel_vanta_lod0_objects": 9.0,
-        "kestrel_vanta_lod0_surfaces": 12.0,
-        "noctra_azure_lod0_objects": 9.0,
-        "noctra_azure_lod0_surfaces": 10.0,
-        "noctra_meridian_lod0_objects": 9.0,
-        "noctra_meridian_lod0_surfaces": 12.0,
-        "noctra_regent_lod0_objects": 8.0,
-        "noctra_regent_lod0_surfaces": 10.0,
-        "noctra_sable_lod0_objects": 9.0,
-        "noctra_sable_lod0_surfaces": 12.0,
-        "noctra_sovereign_lod0_objects": 9.0,
-        "noctra_sovereign_lod0_surfaces": 12.0,
-        "noctra_titan_lod0_objects": 8.0,
-        "noctra_titan_lod0_surfaces": 10.0,
-        "noctra_vela_lod0_objects": 9.0,
-        "noctra_vela_lod0_surfaces": 11.0,
-        "noctra_volta_lod0_objects": 9.0,
-        "noctra_volta_lod0_surfaces": 12.0,
-        "police_interceptor_lod0_objects": 9.0,
-        "police_interceptor_lod0_surfaces": 12.0,
-        "police_patrol_lod0_objects": 9.0,
-        "police_patrol_lod0_surfaces": 12.0,
-        "police_suv_lod0_objects": 9.0,
-        "police_suv_lod0_surfaces": 12.0
-      },
-      "pass": true
-    },
-    "test_every_car_spec_is_physical": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_every_car_wheels_sit_on_the_ground": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_car_vela.gd": {
-    "test_vela_drives_a_straight_line": {
-      "failures": [],
-      "metrics": {
-        "vela_straight_lateral_m": 0.0,
-        "vela_straight_speed_kmh": 120.8,
-        "vela_straight_travelled_m": 85.5
-      },
-      "pass": true
-    },
-    "test_vela_loads_with_four_wheels_and_all_nodes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_vela_size_wheels_and_budgets": {
-      "failures": [],
-      "metrics": {
-        "bbox_size_m": [
-          2.098,
-          1.523,
-          4.337
-        ],
-        "body_width_m": 1.863,
-        "tris": {
-          "lod0": 82127.0,
-          "lod1": 25792.0,
-          "lod2": 6414.0
-        }
-      },
-      "pass": true
-    },
-    "test_vela_spec_is_lighter_and_quicker_than_the_sable": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_vela_wheels_rest_on_the_suspension": {
-      "failures": [],
-      "metrics": {
-        "LOD0_wheel_gap_m": 0.0,
-        "LOD1_wheel_gap_m": -0.031,
-        "LOD2_wheel_gap_m": -0.031
-      },
-      "pass": true
-    }
-  },
-  "test_career2.gd": {
-    "test_chapter_headers_in_select": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_chapters_and_bosses": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reverse_events_ai_finish": {
-      "failures": [],
-      "metrics": {
-        "reverse_ai_lap_s_bogaz_circuit": 50.13,
-        "reverse_ai_lap_s_bogaz_duel": 50.37,
-        "reverse_ai_lap_s_bogaz_night_duel": 49.92,
-        "reverse_ai_lap_s_maslak_duel": 52.18,
-        "reverse_ai_lap_s_maslak_elite": 50.52,
-        "reverse_ai_lap_s_maslak_rush": 52.02,
-        "reverse_ai_lap_s_neon_strip_circuit": 69.0,
-        "reverse_ai_lap_s_overpass_duel": 62.93,
-        "reverse_ai_lap_s_wharf_duel": 62.93,
-        "reverse_ai_lap_s_wharf_endurance": 63.62
-      },
-      "pass": true
-    },
-    "test_reverse_events_spread_and_unique": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reverse_names_in_both_languages": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_save_compatible_ladder": {
+    "test_tiled_shared_maps_import_with_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -1742,35 +812,6 @@
       "pass": true
     },
     "test_side_qualifiers_and_city_events_follow_their_gates": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_career_names.gd": {
-    "test_boss_rival_keys_are_localized": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_driver_name_defaults_to_nova_rike": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_career_stuck.gd": {
-    "test_pinned_rule": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_timer_resets_the_car_after_three_seconds": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_wedge_rule": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -1839,7 +880,7 @@
         "light_budget_log": 2.0,
         "light_worst_per_mesh_omni": 8.0,
         "light_worst_per_mesh_spot": 8.0,
-        "load_time_ms": 906.2,
+        "load_time_ms": 1690.0,
         "probe_worst_per_mesh": 5.0
       },
       "pass": true
@@ -1855,10 +896,10 @@
     "test_single_ai_lap": {
       "failures": [],
       "metrics": {
-        "ai_lap_time_s": 62.68,
-        "ai_max_abs_lateral_m": 4.81,
-        "ai_max_abs_line_offset_m": 1.8,
-        "ai_max_lat_at_s": 1806.7,
+        "ai_lap_time_s": 64.97,
+        "ai_max_abs_lateral_m": 5.08,
+        "ai_max_abs_line_offset_m": 2.73,
+        "ai_max_lat_at_s": 1805.4,
         "ai_stuck_events": 0.0
       },
       "pass": true
@@ -1867,7 +908,7 @@
       "failures": [],
       "metrics": {
         "count_split_meshes": 17.0,
-        "count_split_pieces": 46.0,
+        "count_split_pieces": 40.0,
         "count_tunnel_strip_lights": 29.0
       },
       "pass": true
@@ -1896,658 +937,73 @@
       "pass": true
     }
   },
-  "test_city_catalog.gd": {
-    "test_city_events_resolve_through_event_catalog": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_city_ladder_unlocks": {
+  "test_detail_profile.gd": {
+    "test_built_districts_keep_the_phone_ranges_on_the_phone_profile": {
       "failures": [],
       "metrics": {
-        "barcelona_raceable_events": 12.0
+        "istanbul_dolapdere phone high_parked": 48.0,
+        "istanbul_nisantasi phone high_parked": 64.0,
+        "istanbul_taksim phone high_parked": 0.0,
+        "istanbul_yildirim phone high_parked": 48.0,
+        "istanbul_yildirim phone low_parked": 48.0
       },
       "pass": true
     },
-    "test_istanbul_is_free_default_and_unchanged": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_manifests_load_and_validate": {
+    "test_built_districts_take_the_desktop_ranges_off_the_phone_profile": {
       "failures": [],
       "metrics": {
-        "cities": 7.0
+        "istanbul_dolapdere desktop high_parked": 80.0,
+        "istanbul_nisantasi desktop high_parked": 110.0,
+        "istanbul_taksim desktop high_parked": 0.0,
+        "istanbul_yildirim desktop high_parked": 80.0,
+        "istanbul_yildirim desktop low_parked": 48.0,
+        "istanbul_yildirim desktop medium_parked": 80.0
       },
       "pass": true
     },
-    "test_saves_keep_everything_and_gain_a_city": {
+    "test_districts_resolve_desktop_values_on_medium_and_high_only": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_unfinished_cities_are_never_sold": {
+    "test_districts_resolve_phone_values_on_the_phone_profile": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_race_cars_keep_the_phone_lods_on_the_phone_profile": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_race_cars_on_the_desktop_profile": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_rival_lod2_start_by_preset_and_profile": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_track_without_overrides_is_the_same_on_both_profiles": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_city_entitlement.gd": {
-    "test_city_pack_gating_and_restore": {
+  "test_device_preset.gd": {
+    "test_high_is_never_auto_picked_on_a_phone": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_city_screen_shows_honest_states": {
+    "test_iphone_id_table": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_city_screen_starts_a_barcelona_race": {
-      "failures": [],
-      "metrics": {
-        "loading_params_keys": "[\"target\", \"next\", \"tip\"]"
-      },
-      "pass": true
-    }
-  },
-  "test_city_race.gd": {
-    "test_eight_car_race_order_a_nitro_100": {
-      "failures": [],
-      "metrics": {
-        "8car_orderA_nitro100_finish_events": 1.0,
-        "8car_orderA_nitro100_min_upright_y": 0.9983,
-        "8car_orderA_nitro100_race_time_s": 76.13,
-        "8car_orderA_nitro100_stuck_events": 0.0,
-        "8car_orderA_nitro100_stuck_worst_car": 0.0,
-        "8car_orderA_nitro100_wall_s": 5.4
-      },
-      "pass": true
-    },
-    "test_eight_car_race_order_a_nitro_140": {
-      "failures": [],
-      "metrics": {
-        "8car_orderA_nitro140_finish_events": 1.0,
-        "8car_orderA_nitro140_min_upright_y": 0.9983,
-        "8car_orderA_nitro140_race_time_s": 76.02,
-        "8car_orderA_nitro140_stuck_events": 0.0,
-        "8car_orderA_nitro140_stuck_worst_car": 0.0,
-        "8car_orderA_nitro140_wall_s": 5.4
-      },
-      "pass": true
-    },
-    "test_eight_car_race_order_a_nitro_off": {
-      "failures": [],
-      "metrics": {
-        "8car_orderA_nitro0_finish_events": 1.0,
-        "8car_orderA_nitro0_min_upright_y": 0.9981,
-        "8car_orderA_nitro0_race_time_s": 75.45,
-        "8car_orderA_nitro0_stuck_events": 0.0,
-        "8car_orderA_nitro0_stuck_worst_car": 0.0,
-        "8car_orderA_nitro0_wall_s": 5.4
-      },
-      "pass": true
-    },
-    "test_eight_car_race_order_b_nitro_100": {
-      "failures": [],
-      "metrics": {
-        "8car_orderB_nitro100_finish_events": 1.0,
-        "8car_orderB_nitro100_min_upright_y": 0.9985,
-        "8car_orderB_nitro100_race_time_s": 74.93,
-        "8car_orderB_nitro100_stuck_events": 0.0,
-        "8car_orderB_nitro100_stuck_worst_car": 0.0,
-        "8car_orderB_nitro100_wall_s": 4.6
-      },
-      "pass": true
-    },
-    "test_eight_car_race_order_b_nitro_140": {
-      "failures": [],
-      "metrics": {
-        "8car_orderB_nitro140_finish_events": 1.0,
-        "8car_orderB_nitro140_min_upright_y": 0.9986,
-        "8car_orderB_nitro140_race_time_s": 75.58,
-        "8car_orderB_nitro140_stuck_events": 0.0,
-        "8car_orderB_nitro140_stuck_worst_car": 0.0,
-        "8car_orderB_nitro140_wall_s": 4.6
-      },
-      "pass": true
-    },
-    "test_eight_car_race_order_b_nitro_off": {
-      "failures": [],
-      "metrics": {
-        "8car_orderB_nitro0_finish_events": 1.0,
-        "8car_orderB_nitro0_min_upright_y": 0.9963,
-        "8car_orderB_nitro0_race_time_s": 74.45,
-        "8car_orderB_nitro0_stuck_events": 0.0,
-        "8car_orderB_nitro0_stuck_worst_car": 0.0,
-        "8car_orderB_nitro0_wall_s": 4.5
-      },
-      "pass": true
-    },
-    "test_single_car_two_laps_keep_pace": {
-      "failures": [],
-      "metrics": {
-        "lap_limit_s": 67.1,
-        "solo_lap1_s": 62.68,
-        "solo_lap2_max_kmh": 232.9,
-        "solo_lap2_s": 63.17,
-        "stuck_events": 0.0
-      },
-      "pass": true
-    },
-    "test_six_car_race_nitro_100": {
-      "failures": [],
-      "metrics": {
-        "6car_nitro100_finish_events": 1.0,
-        "6car_nitro100_min_upright_y": 0.9983,
-        "6car_nitro100_race_time_s": 74.5,
-        "6car_nitro100_stuck_events": 0.0,
-        "6car_nitro100_stuck_worst_car": 0.0,
-        "6car_nitro100_wall_s": 3.5
-      },
-      "pass": true
-    },
-    "test_six_car_race_nitro_140": {
-      "failures": [],
-      "metrics": {
-        "6car_nitro140_finish_events": 1.0,
-        "6car_nitro140_min_upright_y": 0.9983,
-        "6car_nitro140_race_time_s": 74.48,
-        "6car_nitro140_stuck_events": 0.0,
-        "6car_nitro140_stuck_worst_car": 0.0,
-        "6car_nitro140_wall_s": 3.5
-      },
-      "pass": true
-    },
-    "test_six_car_race_nitro_off": {
-      "failures": [],
-      "metrics": {
-        "6car_nitro0_finish_events": 1.0,
-        "6car_nitro0_min_upright_y": 0.9981,
-        "6car_nitro0_race_time_s": 73.93,
-        "6car_nitro0_stuck_events": 0.0,
-        "6car_nitro0_stuck_worst_car": 0.0,
-        "6car_nitro0_wall_s": 3.5
-      },
-      "pass": true
-    }
-  },
-  "test_city_wharf_yard.gd": {
-    "test_neon_strip_signs_are_thinner": {
-      "failures": [],
-      "metrics": {
-        "neon_blade_signs": 64.0
-      },
-      "pass": true
-    },
-    "test_probes_overlap_so_a_car_sees_two": {
-      "failures": [],
-      "metrics": {
-        "racing_line_points": 551.0,
-        "racing_line_points_under_two_probes": 59.0
-      },
-      "pass": true
-    },
-    "test_yard_has_floodlights": {
-      "failures": [],
-      "metrics": {
-        "floodlights_built": 12.0,
-        "yard_floodlights_wanted": 9.0
-      },
-      "pass": true
-    },
-    "test_yard_props_stand_on_the_apron": {
-      "failures": [],
-      "metrics": {
-        "yard_cranes": 3.0,
-        "yard_stacks": 6.0
-      },
-      "pass": true
-    }
-  },
-  "test_contact_shadow.gd": {
-    "test_follows_road_and_tilts_to_normal": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_parked_day_paint_not_blown_out": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_parked_multimesh_one_per_cell": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_shared_material_and_strength_by_hour": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_crowd.gd": {
-    "test_cards_pick_a_front_cell": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_figures_load_within_budget": {
-      "failures": [],
-      "metrics": {
-        "tris_crowd_backpack_lod0": 1099.0,
-        "tris_crowd_backpack_lod1": 292.0,
-        "tris_crowd_denim_jacket_lod0": 1099.0,
-        "tris_crowd_denim_jacket_lod1": 296.0,
-        "tris_crowd_flannel_lod0": 1098.0,
-        "tris_crowd_flannel_lod1": 295.0,
-        "tris_crowd_hoodie_lod0": 1099.0,
-        "tris_crowd_hoodie_lod1": 287.0,
-        "tris_crowd_puffer_lod0": 1100.0,
-        "tris_crowd_puffer_lod1": 290.0,
-        "tris_crowd_shorts_cap_lod0": 1100.0,
-        "tris_crowd_shorts_cap_lod1": 291.0,
-        "tris_crowd_summer_dress_lod0": 1099.0,
-        "tris_crowd_summer_dress_lod1": 295.0,
-        "tris_crowd_tracksuit_lod0": 1099.0,
-        "tris_crowd_tracksuit_lod1": 294.0
-      },
-      "pass": true
-    },
-    "test_placement_clear_of_road_and_barriers": {
-      "failures": [],
-      "metrics": {
-        "crowd_figures": 109.0,
-        "min_barrier_gap_m": 1.1
-      },
-      "pass": true
-    },
-    "test_placement_is_deterministic": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_day_bounce.gd": {
-    "test_city_day_build": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_faces_road_rule": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_shade_gradient": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_defence.gd": {
-    "test_bad_defence_fields_are_sanitized": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_boss_replay_outside_a_challenge_changes_nothing": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_city_map_shows_the_attack_and_pays_milestones": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_crew_challenges_back_after_the_set_races": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_defence_state_survives_a_restart": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_losing_the_defence_loses_the_district_until_the_boss_is_beaten": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_milestones_pay_once": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_v5_save_migrates_defence_and_milestones": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_winning_the_defence_keeps_the_district_and_restarts_the_count": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_dolapdere.gd": {
-    "test_gate_order_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_after_yildirim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_galata.gd": {
-    "test_boss_needs_reputation_and_every_qualifier_podium": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_conquest_pays_once_and_the_district_is_defended": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_galata_is_a_district_with_its_own_races": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_old_save_with_four_districts_keeps_rule_the_city": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rule_the_city_counts_five_districts": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_nisantasi.gd": {
-    "test_gate_order_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_after_taksim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_taksim.gd": {
-    "test_gate_order_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_after_dolapdere": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_district_yildirim.gd": {
-    "test_boss_gate_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_district_six_on_the_map": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_free_race_lists_yildirim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_six_events_appended_on_the_yildirim_track": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_v7_save_migrates_without_loss": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_dolapdere_kit.gd": {
-    "test_building_glbs_have_the_kit_structure": {
-      "failures": [],
-      "metrics": {
-        "bld_dd_f1_tris": [
-          4482,
-          262,
-          10
-        ],
-        "bld_dd_f2_tris": [
-          4556,
-          418,
-          10
-        ],
-        "bld_dd_g1_tris": [
-          8905,
-          492,
-          10
-        ],
-        "bld_dd_g2_tris": [
-          7476,
-          494,
-          10
-        ],
-        "bld_dd_h1_tris": [
-          7468,
-          1552,
-          10
-        ],
-        "bld_dd_h2_tris": [
-          7426,
-          1558,
-          10
-        ]
-      },
-      "pass": true
-    },
-    "test_catalog_entries_match_files": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_old_blocks_keep_their_numbers": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_signs_load_with_lod1": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_stepped_lane_riser_height_is_17_cm": {
-      "failures": [],
-      "metrics": {
-        "lane_collider_top_m": 1.7
-      },
-      "pass": true
-    },
-    "test_workshop_and_stone_props_load_with_colliders": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_dome_normals.gd": {
-    "test_coplanar_neighbours_weld": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_kit_domes_smooth_and_keep_shape": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ninety_degree_fold_keeps_hard_edge": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_other_materials_untouched": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_domination.gd": {
-    "test_bad_domination_fields_are_sanitized": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_boss_drives_the_leaders_tuned_car": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_boss_needs_the_districts_reputation": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_district_table_matches_the_event_catalog": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_legacy_save_keeps_its_open_boss": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_milestones_and_completion_read_the_profile": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_owned_trophy_car_pays_half_its_price": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_v4_save_migrates_ownership_xp_and_boss_pass": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_winning_the_boss_conquers_the_district": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_xp_and_level_come_from_results": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_drift_exit.gd": {
-    "test_every_car_ends_a_drift_and_pulls_away": {
-      "failures": [],
-      "metrics": {
-        "slowest_slide_over_car": "atmaca_modified",
-        "slowest_slide_over_s": 2.05
-      },
-      "pass": true
-    }
-  },
-  "test_drift_fx.gd": {
-    "test_drifting_car_lays_skid_marks": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_skid_ribbon_fades_out_after_eight_seconds": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_skid_ribbon_grows_while_sliding": {
-      "failures": [],
-      "metrics": {
-        "skid_points": 10.0
-      },
-      "pass": true
-    },
-    "test_skid_ribbon_is_one_draw_call": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_skid_ribbon_ring_buffer_caps_points": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_skid_teleport_starts_a_new_run": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_smoke_bursts_on_the_first_frame_of_a_slide": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_smoke_culling_box_covers_the_trail": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_smoke_emits_only_on_wheels_with_slip": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_smoke_puff_count_follows_particle_amount_scale": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_smoke_puffs_take_a_multi_bit_layer_mask": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_smoke_trails_back_with_the_wind": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_drive_telemetry.gd": {
-    "test_runner_best_lap": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_runner_cleanup_removes_only_scratch": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_runner_uses_scratch_save_only": {
+    "test_phone_model_picks_the_preset": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -2561,24 +1017,49 @@
       },
       "pass": true
     },
+    "test_brake_dives_view_and_throttle_keeps_framing": {
+      "failures": [],
+      "metrics": {
+        "pitch_deg_accelerating": -0.0378186006404176,
+        "pitch_deg_braking": -1.68813440667181
+      },
+      "pass": true
+    },
+    "test_camera_view_cycles_and_is_saved": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_ceiling_keeps_camera_under_roof": {
       "failures": [],
       "metrics": {
-        "camera_y_under_roof_m": 0.453525966405869
+        "camera_y_under_roof_m": 0.30012766122818
       },
       "pass": true
     },
     "test_chase_camera_behind_car_after_five_seconds": {
       "failures": [],
       "metrics": {
-        "camera_back_m": 4.47733068466187,
-        "camera_distance_m": 4.62708330154419,
-        "camera_height_above_car_m": 1.11933124065399,
-        "camera_lateral_m": 6.1419913e-10,
-        "camera_to_ideal_gap_m": 0.00423504272475839,
-        "car_angle_from_view_deg": 11.1589505712384,
-        "car_slip_deg": 2.188596126e-08,
-        "speed_kmh_after_5s": 146.562451171875
+        "camera_back_m": 5.28366279602051,
+        "camera_distance_m": 5.47896575927734,
+        "camera_height_above_car_m": 1.39725428819656,
+        "camera_lateral_m": -0.00000000005485922,
+        "camera_to_ideal_gap_m": 0.0014263583580032,
+        "car_angle_from_view_deg": 14.2005295073746,
+        "car_slip_deg": 0.00000000006640702,
+        "speed_kmh_after_5s": 168.413117980957
+      },
+      "pass": true
+    },
+    "test_close_wall_overrides_minimum_and_spring_lag": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_diagonal_wall_limits_smoothed_chase_path": {
+      "failures": [],
+      "metrics": {
+        "diagonal_camera_fraction": 0.423423634727558
       },
       "pass": true
     },
@@ -2595,9 +1076,24 @@
     "test_fov_grows_with_speed_and_nitro": {
       "failures": [],
       "metrics": {
-        "fov_after_5s_deg": 64.9272003173828,
-        "fov_nitro_kick_deg": 4.91381201043829,
-        "fov_rest_deg": 62.0082168579102
+        "fov_after_5s_deg": 74.1682586669922,
+        "fov_nitro_kick_deg": 7.43953267316199,
+        "fov_rest_deg": 64.0064315795898
+      },
+      "pass": true
+    },
+    "test_g_lean_follows_centripetal_accel_not_speed": {
+      "failures": [],
+      "metrics": {
+        "roll_deg_gentle_fast_turn": -0.756773737654327
+      },
+      "pass": true
+    },
+    "test_grid_intro_flies_by_and_lands_on_the_chase_pose": {
+      "failures": [],
+      "metrics": {
+        "intro_end_gap_m": 0.00000286102294921,
+        "intro_mid_lateral_m": 4.0
       },
       "pass": true
     },
@@ -2616,19 +1112,27 @@
     "test_keyboard_steering_ramps_and_is_slower_at_speed": {
       "failures": [],
       "metrics": {
-        "speed_kmh_during_30kmh_steer": 33.4446796417236,
-        "speed_kmh_during_steer_test": 200.956640625,
-        "steer_after_0.1s_at_0kmh": 0.598776498745326,
-        "steer_after_0.1s_at_200kmh": 0.333522876712826,
-        "steer_after_0.1s_at_30kmh": 0.557464126000038
+        "speed_kmh_during_30kmh_steer": 34.3191055297852,
+        "speed_kmh_during_steer_test": 201.342933654785,
+        "steer_after_0.1s_at_0kmh": 0.598766470657487,
+        "steer_after_0.1s_at_200kmh": 0.333222627119585,
+        "steer_after_0.1s_at_30kmh": 0.556784753172548
       },
       "pass": true
     },
     "test_look_point_moves_toward_corner_inside": {
       "failures": [],
       "metrics": {
-        "look_lateral_left_turn_m": -1.20118951797485,
-        "look_side_left_turn": -0.9425673807493
+        "look_lateral_left_turn_m": -3.39324331283569,
+        "look_side_left_turn": -0.942567380733898
+      },
+      "pass": true
+    },
+    "test_near_chase_puts_car_in_lower_third": {
+      "failures": [],
+      "metrics": {
+        "near_car_centre_screen_y": 0.667391522725423,
+        "near_tail_screen_y": 0.870406214396159
       },
       "pass": true
     },
@@ -2642,33 +1146,33 @@
     "test_nitro_ignition_kicks_camera_back_and_eases_out": {
       "failures": [],
       "metrics": {
-        "kick_back_at_half_m": 0.576517934162562,
-        "kick_back_at_ignition_m": 0.849420513676712
+        "kick_back_at_half_m": 0.813907671758911,
+        "kick_back_at_ignition_m": 1.19918190166124
       },
       "pass": true
     },
     "test_orbit_mode_circles_target_at_set_radius": {
       "failures": [],
       "metrics": {
-        "orbit_height_m": 0.949996083974838,
-        "orbit_radius_m": 6.50000047683716
+        "orbit_height_m": 0.949987202882767,
+        "orbit_radius_m": 6.50000095367432
       },
       "pass": true
     },
     "test_roll_leans_into_turn_within_limit_and_zero_in_grid": {
       "failures": [],
       "metrics": {
-        "roll_deg_in_grid": -0.00010418319147911,
-        "roll_deg_left_turn": -2.29478750350845
+        "roll_deg_in_grid": -0.00010418319147631,
+        "roll_deg_left_turn": -2.29478750344691
       },
       "pass": true
     },
     "test_shake_offset_is_zero_at_rest_and_scales_with_trauma_squared": {
       "failures": [],
       "metrics": {
-        "shake_mean_at_0.5_m": 0.0705149011065563,
-        "shake_mean_at_1.0_m": 0.301880166182915,
-        "shake_ratio_1_vs_0.5": 4.28108330928153
+        "shake_mean_at_0.5_m": 0.0713370239362121,
+        "shake_mean_at_1.0_m": 0.321116341898839,
+        "shake_ratio_1_vs_0.5": 4.50139807046021
       },
       "pass": true
     },
@@ -2689,10 +1193,10 @@
     "test_speed_lowers_camera_and_adds_shake_above_150": {
       "failures": [],
       "metrics": {
-        "camera_height_drop_m": 0.0533128678798676,
-        "speed_kmh_for_shake": 254.129425048828,
-        "speed_shake_mean_m": 0.00535210306018901,
-        "speed_shake_peak_m": 0.00804899353533983
+        "camera_height_drop_m": 0.232120752334595,
+        "speed_kmh_for_shake": 255.337619018555,
+        "speed_shake_mean_m": 0.00537570222901801,
+        "speed_shake_peak_m": 0.00798051245510578
       },
       "pass": true
     },
@@ -2723,509 +1227,191 @@
     "test_wall_between_car_and_camera_shortens_distance": {
       "failures": [],
       "metrics": {
-        "distance_before_wall_m": 4.16203117370605,
-        "distance_with_wall_m": 2.88728284835815
+        "distance_before_wall_m": 4.85411691665649,
+        "distance_with_wall_m": 3.06794428825378
       },
       "pass": true
     }
   },
-  "test_economy.gd": {
-    "test_career_cost_ratio_is_in_band": {
+  "test_feel_fx.gd": {
+    "test_air_trail_length_is_capped": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_cash_table_falls_with_place": {
+    "test_air_trail_shows_with_nitro_and_fades": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_economy_caps_before_integer_addition": {
+    "test_drift_smoke_rides_with_the_car": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_time_trial_rewards_follow_stars": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_escape_event.gd": {
-    "test_bust_shows_result_without_reward": {
+    "test_hit_burst_adds_debris": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_escape_event_runs_to_a_result": {
+    "test_nitro_flame_burns_brighter_by_day": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_event_flag_opens_gate_with_kill_switch_off": {
+    "test_nitro_pool_is_warm_and_faint_on_a_dry_road": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_event_is_reachable_and_localized": {
+    "test_player_car_fx_builds_streaks_and_trail_rivals_do_not": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_other_events_do_not_opt_in": {
+    "test_wind_streaks_only_at_speed": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_event_dressing.gd": {
-    "test_crowd_nodes_per_chunk_are_bounded": {
+  "test_feel_pass.gd": {
+    "test_retry_scene_starts_countdown_sooner": {
       "failures": [],
       "metrics": {
-        "crowd_nodes_per_chunk_max": 1.0
+        "first_race_grid_frames": 90.0,
+        "retry_grid_frames": 28.0
       },
       "pass": true
     },
-    "test_day_builds_no_lights": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_kit_files_and_budget": {
+    "test_retry_skips_warmup_and_shortens_grid_beat": {
       "failures": [],
       "metrics": {
-        "tris_event_awning": 40.0,
-        "tris_event_barrier_0": 10.0,
-        "tris_event_barrier_1": 10.0,
-        "tris_event_barrier_2": 10.0,
-        "tris_event_cafe_set": 228.0,
-        "tris_event_flag": 124.0
+        "normal_grid_beat_s": 1.5,
+        "retry_grid_beat_s": 0.5
       },
       "pass": true
     },
-    "test_night_per_chunk_nodes_have_ranges": {
+    "test_reversal_is_faster_than_before": {
       "failures": [],
       "metrics": {
-        "event_nodes_night": 83.0
+        "reversal_ticks_new_150kmh": 28.0,
+        "reversal_ticks_old_150kmh": 39.0
       },
       "pass": true
     },
-    "test_photo_kit_present": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_placement_off_corridor_on_bogaz": {
-      "failures": [],
-      "metrics": {
-        "min_lateral_m": 7.89,
-        "placed_barrier": 794.0,
-        "placed_cafe": 9.0,
-        "placed_crowd": 109.0,
-        "placed_flag": 52.0,
-        "rejected": {
-          "ground": 363.0,
-          "inside": 629.0
-        }
-      },
-      "pass": true
-    },
-    "test_shader_contract": {
+    "test_steady_state_and_other_transitions_unchanged": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_event_race.gd": {
-    "test_event_race_runs_with_mixed_rivals_and_traffic": {
+  "test_gap_fixes.gd": {
+    "test_row10_drift_start_and_wall_scrape_buzz_in_a_race": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_row10_impacts_skip_the_gap_and_never_swallow_the_next_pulse": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_row11_crowd_grade_uses_card_tints_not_the_dark_palette": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_row12_city_night_lamp_pools_visible_on_low_and_medium_only": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_row13_phone_low_scale_confirmed_desktop_low_unchanged": {
       "failures": [],
       "metrics": {
-        "count_car_models_on_grid": 2.0,
-        "count_cars_moving": 4.0
-      },
-      "pass": true
-    }
-  },
-  "test_events.gd": {
-    "test_boss_needs_a_win_and_started_events_stay_open": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_catalog_shape": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_chase_and_class_pools": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_config_for": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_drift_and_elimination_gates": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_event_select_screen": {
-      "failures": [],
-      "metrics": {
-        "event_select_draw_calls_headless": 0
+        "row13_dyn_range": [
+          0.7,
+          0.8
+        ]
       },
       "pass": true
     },
-    "test_extended_tour_preserves_original_ids_and_unlocks": {
+    "test_row14_no_vram_compressed_3d_texture_without_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_legacy_save_keeps_the_one_star_rule": {
+    "test_row14_shared_car_textures_are_vram_compressed": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_long_career_list_keeps_selected_row_visible": {
+    "test_row15_close_pass_at_speed_punches_and_buzzes_with_cooldown": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_quick_race_is_a_random_unlocked_non_pursuit_race": {
+    "test_row16_hard_scales_rival_skill_and_stays_capped": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_results_next_event": {
+    "test_row16_onboarding_difficulty_row_sets_settings": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_stars_and_rewards": {
+    "test_row17_tail_lamp_rest_level": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_unlock_rules": {
+    "test_row2_pause_restart_still_works": {
       "failures": [],
       "metrics": {},
       "pass": true
-    }
-  },
-  "test_exit_push.gd": {
-    "test_exit_push_drift_matches_grip": {
+    },
+    "test_row2_retry_never_keeps_two_worlds": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_row2_unused_preloaded_track_is_released": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_row3_garage_drops_offscreen_thumbnails_and_reloads_them": {
       "failures": [],
       "metrics": {
-        "sable_drift_gain_kmh": 57.3750274658203,
-        "sable_exit_speed_gap_pct": 4.0,
-        "sable_grip_gain_kmh": 48.2815406799316,
-        "sable_parity_5pct": false,
-        "vela_drift_gain_kmh": 44.4228675842285,
-        "vela_exit_speed_gap_pct": 4.5,
-        "vela_grip_gain_kmh": 37.401326751709,
-        "vela_parity_5pct": false
+        "row3_thumbs_dropped": 26,
+        "row3_thumbs_total": 30
       },
       "pass": true
     },
-    "test_held_steer_does_not_arm_push": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_export_shader_baker.gd": {
-    "test_shader_baker_on_for_ios_only": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_far_scenery.gd": {
-    "test_bridge_towers_and_hill_contract": {
+    "test_row3_memory_warning_frees_preload_and_caches_outside_a_race": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_budget_night_and_day": {
-      "failures": [],
-      "metrics": {
-        "far_scenery_day_draws": 7.0,
-        "far_scenery_day_prims": 13452.0,
-        "far_scenery_night_draws": 11.0,
-        "far_scenery_night_prims": 15176.0
-      },
-      "pass": true
-    },
-    "test_far_shore_is_photo_behind_bridge": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ferry_loops_on_its_line": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_night_sky_is_static_with_moon": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_tower_is_an_h_frame_with_lights_at_night": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_finish_line.gd": {
-    "test_bogaz": {
-      "failures": [],
-      "metrics": {
-        "bogaz_finish_past_line_m": 1.08,
-        "bogaz_line_err_m": 0.0,
-        "bogaz_rev_finish_past_line_m": 1.08,
-        "bogaz_rev_line_err_m": 0.0
-      },
-      "pass": true
-    },
-    "test_city_01": {
-      "failures": [],
-      "metrics": {
-        "city_01_finish_past_line_m": 1.98,
-        "city_01_line_err_m": 0.0,
-        "city_01_rev_finish_past_line_m": 1.97,
-        "city_01_rev_line_err_m": 0.0
-      },
-      "pass": true
-    },
-    "test_galata": {
-      "failures": [],
-      "metrics": {
-        "galata_finish_past_line_m": 1.27,
-        "galata_line_err_m": 0.0,
-        "galata_rev_finish_past_line_m": 1.28,
-        "galata_rev_line_err_m": 0.0
-      },
-      "pass": true
-    },
-    "test_maslak": {
-      "failures": [],
-      "metrics": {
-        "maslak_finish_past_line_m": 0.46,
-        "maslak_line_err_m": 0.0,
-        "maslak_rev_finish_past_line_m": 0.46,
-        "maslak_rev_line_err_m": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_first_race.gd": {
-    "test_a_newcomer_pace_finishes_first_or_second": {
-      "failures": [],
-      "metrics": {
-        "first_race_position": 1.0,
-        "first_race_time_s": 61.3
-      },
-      "pass": true
-    },
-    "test_first_event_is_one_short_lap_against_starter_class_cars": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_flow_e2e.gd": {
-    "test_full_game_loop": {
-      "failures": [],
-      "metrics": {
-        "bought_car": "bosfor_kivilcim",
-        "cash_reward": 8920.0,
-        "count_errors": 0.0,
-        "count_warnings": 0.0,
-        "player_place": 2.0,
-        "race_frames": 4650.0,
-        "stars": 2.0
-      },
-      "pass": true
-    }
-  },
-  "test_fx.gd": {
-    "test_car_fx_follows_nitro_signals": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_default_car_fx_has_no_speed_lines_overlay": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_drifting_car_emits_tyre_smoke": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_freeing_car_leaves_no_orphans": {
-      "failures": [],
-      "metrics": {
-        "node_delta_after_free": 0.0
-      },
-      "pass": true
-    },
-    "test_hit_above_threshold_triggers_sparks": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_nitro_flames_are_unshaded_additive_and_only_on_nitro": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_nitro_start_at_rest_does_not_start_tyre_smoke": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_planar_reflection_keeps_default_layer_and_feeds_material": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rain_shelter_fades_out_and_back": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rain_splash_follows_road_height": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_scenes_instantiate": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_shaders_compile_on_mesh": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_speed_lines_intensity_clamps": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_speed_lines_schedule": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_tyre_smoke_silent_on_straight_acceleration_above_40": {
-      "failures": [],
-      "metrics": {
-        "straight_accel_smoke_frames": 0.0,
-        "straight_accel_top_kmh": 150.304010009766
-      },
-      "pass": true
-    }
-  },
-  "test_galata_start.gd": {
-    "test_no_crash_on_the_grid_or_first_corner": {
-      "failures": [],
-      "metrics": {
-        "player_hud_percent_10s": 6.0,
-        "player_progress_10s": 0.125,
-        "stuck_total": 0.0,
-        "worst_lateral_m": 5.1,
-        "worst_yaw_err_deg": 11.0
-      },
-      "pass": true
-    }
-  },
-  "test_game_state.gd": {
-    "test_bad_types_are_sanitised": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_blocked_backup_preserves_primary": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_blocked_backup_stage_preserves_both_copies": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_both_corrupt_gives_defaults": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_corrupt_main_restores_backup": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_driver_name_round_trip": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_migration_from_version_0": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_migration_moves_old_starter_to_new": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_migration_retires_tayfun_to_starter": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_record_result_keeps_best_time": {
-      "failures": [],
-      "metrics": {
-        "best_time_harbor": 40.0
-      },
-      "pass": true
-    },
-    "test_round_trip": {
-      "failures": [],
-      "metrics": {
-        "cash_after_round_trip": 4450.0
-      },
-      "pass": true
-    },
-    "test_spend_more_than_cash_fails": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_upgrade_costs_and_max_level": {
-      "failures": [],
-      "metrics": {
-        "engine_max_total_cost": 12000.0
-      },
-      "pass": true
-    },
-    "test_v3_save_retired_records_and_legacy_flag": {
+    "test_row3_memory_warning_in_a_race_keeps_shared_meshes": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
   "test_garage.gd": {
+    "test_fill_follows_the_camera": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_glow_is_the_studios": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_orbit_stays_inside_limits": {
       "failures": [],
       "metrics": {
@@ -3240,7 +1426,7 @@
       },
       "pass": true
     },
-    "test_paint_mirrors_the_workshop_except_on_low": {
+    "test_paint_has_no_studio_photo_pass": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -3250,10 +1436,15 @@
       "metrics": {},
       "pass": true
     },
+    "test_probe_sees_its_own_floor_and_ceiling": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_scene_instantiates": {
       "failures": [],
       "metrics": {
-        "omni_spot_lights": 0.0
+        "omni_spot_lights": 1.0
       },
       "pass": true
     },
@@ -3296,971 +1487,52 @@
       "pass": true
     }
   },
-  "test_garage_fit.gd": {
-    "test_orbit_without_a_fit_keeps_the_preset_distances": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_presets_fit_a_short_and_a_long_car": {
+  "test_guided_upgrade.gd": {
+    "test_guided_upgrade_leads_once": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_garage_look.gd": {
-    "test_garage_dressed": {
+  "test_iphone_perf_pass.gd": {
+    "test_frame_limiter_off_only_where_vsync_paces_at_the_cap": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_studio_stage": {
+    "test_lamp_glow_skips_unchanged_gains": {
       "failures": [],
       "metrics": {},
       "pass": true
-    }
-  },
-  "test_garage_photo.gd": {
-    "test_garage_scene_instantiates_with_the_studio": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pictures_load": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_goals.gd": {
-    "test_damaged_goals_block_is_cleaned": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_event_select_opens_free_race": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_first_win_podium_and_claim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_free_race_panel_options_and_start": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_free_race_payout_and_no_career": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_free_race_tracks_and_config": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_goal_data_is_complete": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_goals_list_and_claim": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_goals_round_trip": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_old_save_without_goals_loads": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_podium_needs_a_race_in_its_chapter": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_progress_kinds": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_results_toast_for_completed_goal": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_three_star_count": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_grade.gd": {
-    "test_base_follows_timeofday_write": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_environment_grade_is_absolute": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_hook_order_matches_race_scene": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_table_complete_and_safe": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_track_keys": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ungraded_track_untouched": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_greenery.gd": {
-    "test_assets_budget_and_surfaces": {
-      "failures": [],
-      "metrics": {
-        "tris_cypress_lod0": 2132.0,
-        "tris_cypress_lod1": 807.0,
-        "tris_cypress_lod2": 4.0,
-        "tris_judas_lod0": 3460.0,
-        "tris_judas_lod1": 794.0,
-        "tris_judas_lod2": 4.0,
-        "tris_plane_lod0": 3437.0,
-        "tris_plane_lod1": 746.0,
-        "tris_plane_lod2": 4.0,
-        "tris_street_lod0": 1320.0,
-        "tris_street_lod1": 549.0,
-        "tris_street_lod2": 4.0
-      },
-      "pass": true
-    },
-    "test_atlas_sizes_power_of_two": {
-      "failures": [],
-      "metrics": {
-        "impostor_cypress_px": "512x256",
-        "impostor_judas_px": "512x256",
-        "impostor_plane_px": "512x256",
-        "impostor_street_px": "512x256",
-        "photo_cypress_px": "256x512",
-        "photo_judas_px": "512x512",
-        "photo_plane_px": "512x512"
-      },
-      "pass": true
-    },
-    "test_city_trees_off_road_and_city_mix": {
-      "failures": [],
-      "metrics": {
-        "city_min_lateral_m": 9.49,
-        "city_multimesh_nodes": 40.0,
-        "city_trees": 115.0
-      },
-      "pass": true
-    },
-    "test_foliage_shader_contract": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_photo_cards_contract": {
-      "failures": [],
-      "metrics": {
-        "photo_tris_cypress": 6.0,
-        "photo_tris_judas": 6.0,
-        "photo_tris_plane": 6.0
-      },
-      "pass": true
-    },
-    "test_photo_trees_in_bogaz": {
-      "failures": [],
-      "metrics": {
-        "bogaz_photo_nodes": 20.0,
-        "bogaz_planes": 21.0
-      },
-      "pass": true
-    },
-    "test_species_mix_follows_track": {
-      "failures": [],
-      "metrics": {
-        "bogaz_rejected": {
-          "crown": 69.0,
-          "inside": 33.0
-        },
-        "bogaz_species": {
-          "cypress": 23.0,
-          "judas": 31.0,
-          "plane": 21.0
-        },
-        "maslak_rejected": {
-          "crown": 73.0,
-          "inside": 40.0,
-          "roof": 10.0
-        },
-        "maslak_species": {
-          "plane": 3.0,
-          "street": 55.0
-        }
-      },
-      "pass": true
-    }
-  },
-  "test_handling.gd": {
-    "test_braking_and_pitch": {
-      "failures": [],
-      "metrics": {
-        "accel_front_comp": 0.235877975821495,
-        "accel_rear_comp": 0.418009281158447,
-        "brake_100_0_m": 32.2152252197266,
-        "brake_front_comp": 0.399877548217773,
-        "brake_rear_comp": 0.278785884380341
-      },
-      "pass": true
-    },
-    "test_drift_control": {
-      "failures": [],
-      "metrics": {
-        "drift_exit_max_deg_per_tick": 0.74682147035805,
-        "drift_exit_straight_s": 1.16666666666667,
-        "drift_held_s_of_4": 4.0,
-        "drift_max_angle_deg": 36.4647605474826,
-        "drift_max_yaw": 1.35236036777496,
-        "drift_min_speed_kmh": 81.2330543518066
-      },
-      "pass": true
-    },
-    "test_landing": {
-      "failures": [],
-      "metrics": {
-        "landing_upright_dot": 0.999992907047272
-      },
-      "pass": true
-    },
-    "test_launch_and_top_speed": {
-      "failures": [],
-      "metrics": {
-        "accel_0_100_s": 3.91666666666667,
-        "top_speed_kmh": 286.169430541992
-      },
-      "pass": true
-    },
-    "test_skidpad": {
-      "failures": [],
-      "metrics": {
-        "skidpad_110_kmh_lat_g": 1.36656258885505,
-        "skidpad_160_kmh_lat_g": 1.52010928456638,
-        "skidpad_70_kmh_lat_g": 1.2316242173445,
-        "skidpad_best_lat_g": 1.52010928456638,
-        "skidpad_max_slip_deg": 3.60024401927539
-      },
-      "pass": true
-    },
-    "test_steering_feel": {
-      "failures": [],
-      "metrics": {
-        "steer_lock_200_deg": 12.7151521040812,
-        "steer_lock_slow_deg": 31.9382242754822,
-        "steer_return_to_10pct_s": 0.2
-      },
-      "pass": true
-    }
-  },
-  "test_handling_feel.gd": {
-    "test_feel_launch_per_class": {
-      "failures": [],
-      "metrics": {
-        "arden_bruiser_0_100_s": 4.3,
-        "arden_bruiser_90pct_top_s": 11.3166666666667,
-        "arden_bruiser_top_kmh": 268.178961181641,
-        "atmaca_stock_0_100_s": 8.53333333333333,
-        "atmaca_stock_90pct_top_s": 12.8166666666667,
-        "atmaca_stock_top_kmh": 140.062898254395,
-        "kestrel_gtr_0_100_s": 3.4,
-        "kestrel_gtr_90pct_top_s": 14.6333333333333,
-        "kestrel_gtr_top_kmh": 312.128256225586,
-        "noctra_sable_0_100_s": 3.91666666666667,
-        "noctra_sable_90pct_top_s": 12.6166666666667,
-        "noctra_sable_top_kmh": 286.169485473633,
-        "noctra_vela_0_100_s": 4.05,
-        "noctra_vela_90pct_top_s": 11.3333333333333,
-        "noctra_vela_top_kmh": 232.14111328125
-      },
-      "pass": true
-    },
-    "test_feel_nitro_kick": {
-      "failures": [],
-      "metrics": {
-        "sable_60_120_s_nitro": 1.43333333333333,
-        "sable_60_120_s_no_nitro": 2.03333333333333,
-        "sable_nitro_gain_60_120_s": 0.6
-      },
-      "pass": true
-    },
-    "test_feel_wall_hits": {
-      "failures": [],
-      "metrics": {
-        "sable_glancing_wall_speed_kept_120": 0.872939016723633,
-        "sable_head_on_wall_speed_kept_120": 0.0551815238714218,
-        "vela_glancing_wall_speed_kept_120": 0.873737265014648
-      },
-      "pass": true
-    },
-    "test_feel_yaw_response": {
-      "failures": [],
-      "metrics": {
-        "atmaca_stock_yaw_rise_120_s": 0.216666666666667,
-        "atmaca_stock_yaw_rise_180_s": 0.3,
-        "atmaca_stock_yaw_rise_60_s": 0.233333333333333,
-        "atmaca_stock_yaw_steady_120_rads": 0.366027768452962,
-        "atmaca_stock_yaw_steady_180_rads": 0.369761288166046,
-        "atmaca_stock_yaw_steady_60_rads": 0.607070867220561,
-        "kestrel_gtr_yaw_rise_120_s": 0.133333333333333,
-        "kestrel_gtr_yaw_rise_180_s": 0.116666666666667,
-        "kestrel_gtr_yaw_rise_60_s": 0.25,
-        "kestrel_gtr_yaw_steady_120_rads": 0.374602969487508,
-        "kestrel_gtr_yaw_steady_180_rads": 0.256440226236979,
-        "kestrel_gtr_yaw_steady_60_rads": 0.681425797939301,
-        "noctra_sable_yaw_rise_120_s": 0.116666666666667,
-        "noctra_sable_yaw_rise_180_s": 0.1,
-        "noctra_sable_yaw_rise_60_s": 0.216666666666667,
-        "noctra_sable_yaw_steady_120_rads": 0.366992980241776,
-        "noctra_sable_yaw_steady_180_rads": 0.252211515108744,
-        "noctra_sable_yaw_steady_60_rads": 0.654027485847473
-      },
-      "pass": true
-    }
-  },
-  "test_hud_elim.gd": {
-    "test_elim_countdown_english_text": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_elim_eta_clamps_and_floors_speed": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_elim_eta_counts_to_next_line": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_hud_percent_lang.gd": {
-    "test_percent_order_by_language": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_hud_r2.gd": {
-    "test_fmt_delta_signed_two_decimals": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lap_delta_sign_and_progress": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_nitro_segment_fills_in_order": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_iap.gd": {
-    "test_apple_event_mapping": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_cancel_failure_change_nothing": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_duplicate_transaction_is_idempotent": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_entitlements_persist_across_reload": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
     },
-    "test_error_screen_shows_no_prices": {
+    "test_material_writes_only_on_change": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_mock_disabled_in_release": {
+    "test_phone_medium_is_one_step_cheaper_desktop_unchanged": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_mock_is_debug_only_in_files": {
+    "test_phone_rivals_take_lod3_from_60_m": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_old_and_damaged_saves": {
+    "test_pursuit_lights_write_only_on_flash_change": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_pack_cars_keep_the_rep_gate": {
+    "test_settings_cap_on_desktop_still_reaches_engine": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_pending_then_approved": {
+    "test_stuck_check_asks_for_contacts_only_at_a_crawl": {
       "failures": [],
       "metrics": {},
-      "pass": true
-    },
-    "test_products_are_cosmetic_or_time_savers": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_products_use_store_prices": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_purchase_success_grants_and_finishes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_purchase_timeout_frees_the_shop": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reserved_cars_shown_in_store_and_garage": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_restore_returns_products": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_istanbul_bogaz.gd": {
-    "test_five_ai_cars_finish_one_lap": {
-      "failures": [],
-      "metrics": {
-        "min_upright_y": 0.9943,
-        "race_time_s": 51.02,
-        "stuck_total": 0.0,
-        "stuck_worst_car": 0.0,
-        "wall_s": 2.0
-      },
-      "pass": true
-    },
-    "test_race_scene_runs_with_track_scene_config": {
-      "failures": [],
-      "metrics": {
-        "scene_min_upright_y": 0.999,
-        "scene_stuck_total": 0.0
-      },
-      "pass": true
-    },
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "crown_strips": 0.0,
-        "first_row": 158.0,
-        "istanbul_sign_types": 7.0,
-        "lights_built": 150.0,
-        "lights_dropped": 19.0,
-        "load_ms": 766.0,
-        "prop_instances": 991.0,
-        "second_row": 155.0,
-        "track_length_m": 2205.4
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "cobble_samples": 306.0,
-        "hill_samples_over_2m": 157.0,
-        "water_samples": 347.0
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_bogaz_shore.gd": {
-    "test_fog_and_albedo_follow_the_hour": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_houses_sit_on_the_terrain_with_flat_faces": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_shore_builds_layers_and_stays_in_budget": {
-      "failures": [],
-      "metrics": {
-        "bogaz_shore_draws": 7.0,
-        "bogaz_shore_tris": 97602.0
-      },
-      "pass": true
-    },
-    "test_unit_meshes_face_outward": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_istanbul_bogaz_waterfront.gd": {
-    "test_waterfront_builds_on_the_sea_side": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_waterfront_materials_and_cost": {
-      "failures": [],
-      "metrics": {
-        "bogaz_waterfront_draws_all_lods": 108.0,
-        "bogaz_waterfront_tris_all_lods": 52333.0
-      },
-      "pass": true
-    },
-    "test_yali_kit_is_closed_and_has_lods": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_istanbul_dolapdere.gd": {
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "apartman_types_first_row": 10,
-        "first_row": 323,
-        "lights_built": 129,
-        "load_ms": 2221.0,
-        "prop_instances": 901,
-        "second_row": 566,
-        "sign_types": 16,
-        "track_length_m": 2550.1
-      },
-      "pass": true
-    },
-    "test_sprint_event_runs_and_free_race_lists_the_track": {
-      "failures": [],
-      "metrics": {
-        "event_cars_moving": 4
-      },
-      "pass": true
-    },
-    "test_start_line_and_road_surface_follow_the_centreline": {
-      "failures": [],
-      "metrics": {
-        "surface_rays": 128,
-        "surface_worst_dy_m": 0.098
-      },
-      "pass": true
-    },
-    "test_three_ai_races_no_stuck_no_teleports": {
-      "failures": [],
-      "metrics": {
-        "race0_min_upright_y": 0.9941,
-        "race0_stuck_total": 0,
-        "race0_teleports": 0,
-        "race0_time_s": 153.75,
-        "race1_min_upright_y": 0.9941,
-        "race1_stuck_total": 0,
-        "race1_teleports": 0,
-        "race1_time_s": 156.05,
-        "worst_over_road_edge_at_s": 750.0,
-        "worst_over_road_edge_m": -0.72
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "max_grade_40m": 0.083,
-        "max_y_m": 47.0,
-        "min_y_m": 0.0
-      },
-      "pass": true
-    },
-    "test_walls_are_continuous_both_sides": {
-      "failures": [],
-      "metrics": {
-        "wall_first_hit_worst_m": 4.82,
-        "wall_ray_misses": 0,
-        "wall_rays": 2560
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_galata.gd": {
-    "test_five_ai_cars_finish_one_lap": {
-      "failures": [],
-      "metrics": {
-        "min_upright_y": 0.9994,
-        "race_time_s": 49.0,
-        "stuck_total": 0.0,
-        "stuck_worst_car": 0.0,
-        "wall_s": 1.8
-      },
-      "pass": true
-    },
-    "test_race_scene_runs_with_track_scene_config": {
-      "failures": [],
-      "metrics": {
-        "scene_min_upright_y": 0.9994,
-        "scene_stuck_total": 0.0
-      },
-      "pass": true
-    },
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "crown_strips": 0.0,
-        "first_row": 148.0,
-        "istanbul_sign_types": 12.0,
-        "lights_built": 118.0,
-        "lights_dropped": 6.0,
-        "load_ms": 553.0,
-        "prop_instances": 933.0,
-        "second_row": 167.0,
-        "track_length_m": 1482.7
-      },
-      "pass": true
-    },
-    "test_sprint_event_runs_with_traffic": {
-      "failures": [],
-      "metrics": {
-        "sprint_cars_moving": 4.0,
-        "sprint_traffic_cars": 10.0
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "cobble_samples": 269.0,
-        "hill_samples_over_2m": 0.0,
-        "water_samples": 248.0
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_galata_decor.gd": {
-    "test_decor_glbs_have_colour_and_glass": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_decor_places_variety_on_a_row": {
-      "failures": [],
-      "metrics": {
-        "galata_decor_instances": 141.0,
-        "galata_decor_kinds": 4.0,
-        "galata_decor_multimeshes": 47.0
-      },
-      "pass": true
-    },
-    "test_trim_low_preset_drops_the_detail_mesh": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_trim_models_windows_balconies_awnings_on_a_picture_house": {
-      "failures": [],
-      "metrics": {
-        "galata_trim_tris_basic_one_house": 570.0,
-        "galata_trim_tris_detail_one_house": 1520.0
-      },
-      "pass": true
-    },
-    "test_window_data_is_sane": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_istanbul_kit.gd": {
-    "test_catalog_files_and_materials": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lod0_vertex_colours_are_baked_ao": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_skyline_materials_build": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_texture_paths_exist": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_istanbul_kit_families.gd": {
-    "test_building_glbs_have_the_kit_structure_and_budgets": {
-      "failures": [],
-      "metrics": {
-        "bld_ns_a1_tris": [
-          5354,
-          668,
-          10
-        ],
-        "bld_ns_a2_tris": [
-          4764,
-          626,
-          10
-        ],
-        "bld_ns_a3_tris": [
-          5048,
-          798,
-          10
-        ],
-        "bld_ns_a4_tris": [
-          4732,
-          586,
-          10
-        ],
-        "bld_ns_b1_tris": [
-          8958,
-          1879,
-          10
-        ],
-        "bld_ns_b2_tris": [
-          7140,
-          1491,
-          10
-        ],
-        "bld_ns_s1_tris": [
-          3314,
-          266,
-          10
-        ],
-        "bld_tk_a1_tris": [
-          7126,
-          808,
-          10
-        ],
-        "bld_tk_a2_tris": [
-          5330,
-          672,
-          10
-        ],
-        "bld_tk_a3_tris": [
-          7972,
-          954,
-          10
-        ],
-        "bld_tk_b1_tris": [
-          8940,
-          1468,
-          10
-        ],
-        "bld_tk_c1_tris": [
-          9437,
-          1466,
-          20
-        ],
-        "bld_tk_c2_tris": [
-          8534,
-          1364,
-          20
-        ]
-      },
-      "pass": true
-    },
-    "test_catalog_entries_match_files": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_city_signs_load": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_families_are_distinct_architecture": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_layouts_use_the_new_families": {
-      "failures": [],
-      "metrics": {
-        "dolapdere_layout_family_types_family_buildings_total": [
-          6,
-          248,
-          323
-        ],
-        "nisantasi_layout_family_types_family_buildings_total": [
-          7,
-          133,
-          141
-        ],
-        "taksim_layout_family_types_family_buildings_total": [
-          6,
-          194,
-          222
-        ]
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_maslak.gd": {
-    "test_city_builder_defaults_are_city_01": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_five_ai_cars_finish_one_lap": {
-      "failures": [],
-      "metrics": {
-        "min_upright_y": 0.9989,
-        "race_time_s": 59.1,
-        "stuck_total": 0.0,
-        "stuck_worst_car": 0.0,
-        "wall_s": 2.3
-      },
-      "pass": true
-    },
-    "test_led_crowns_build_when_enabled": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_race_scene_runs_with_track_scene_config": {
-      "failures": [],
-      "metrics": {
-        "scene_min_upright_y": 0.9987,
-        "scene_stuck_total": 0.0
-      },
-      "pass": true
-    },
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "crown_strips": 0.0,
-        "first_row": 103.0,
-        "istanbul_sign_types": 12.0,
-        "lights_built": 104.0,
-        "lights_dropped": 0.0,
-        "load_ms": 668.0,
-        "prop_instances": 1015.0,
-        "second_row": 254.0,
-        "track_length_m": 2243.6
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "elevated_samples": 271.0,
-        "tunnel_samples": 129.0
-      },
-      "pass": true
-    }
-  },
-  "test_istanbul_nisantasi.gd": {
-    "test_scene_builds_with_real_content": {
-      "failures": [],
-      "metrics": {
-        "apartman_types_first_row": 9,
-        "first_row": 141,
-        "lights_built": 87,
-        "load_ms": 923.0,
-        "prop_instances": 528,
-        "second_row": 194,
-        "sign_types": 14,
-        "track_length_m": 1211.8
-      },
-      "pass": true
-    },
-    "test_sprint_event_runs_and_free_race_lists_the_track": {
-      "failures": [],
-      "metrics": {
-        "event_cars_moving": 4
-      },
-      "pass": true
-    },
-    "test_start_line_and_road_surface_follow_the_centreline": {
-      "failures": [],
-      "metrics": {
-        "surface_rays": 62,
-        "surface_worst_dy_m": 0.077
-      },
-      "pass": true
-    },
-    "test_three_ai_races_no_stuck_no_teleports": {
-      "failures": [],
-      "metrics": {
-        "race0_min_upright_y": 0.9991,
-        "race0_stuck_total": 0,
-        "race0_teleports": 0,
-        "race0_time_s": 96.13,
-        "race1_min_upright_y": 0.9992,
-        "race1_stuck_total": 0,
-        "race1_teleports": 0,
-        "race1_time_s": 97.27,
-        "worst_over_road_edge_at_s": 439.0,
-        "worst_over_road_edge_m": -0.78
-      },
-      "pass": true
-    },
-    "test_track_data_matches_layout": {
-      "failures": [],
-      "metrics": {
-        "max_grade_40m": 0.025,
-        "max_y_m": 7.9,
-        "min_y_m": 0.0
-      },
-      "pass": true
-    },
-    "test_walls_are_continuous_both_sides": {
-      "failures": [],
-      "metrics": {
-        "wall_first_hit_worst_m": 4.75,
-        "wall_ray_misses": 0,
-        "wall_rays": 1224
-      },
       "pass": true
     }
   },
@@ -4268,45 +1540,46 @@
     "test_scene_builds_with_real_content": {
       "failures": [],
       "metrics": {
-        "apartman_types_first_row": 9,
-        "first_row": 222,
-        "lights_built": 114,
-        "load_ms": 1548.0,
-        "prop_instances": 901,
-        "second_row": 355,
-        "sign_types": 17,
-        "track_length_m": 2036.5
+        "apartman_types_first_row": 10.0,
+        "first_row": 239.0,
+        "lights_built": 112.0,
+        "load_ms": 1478.0,
+        "own_families": 3.0,
+        "prop_instances": 880.0,
+        "second_row": 332.0,
+        "sign_types": 17.0,
+        "track_length_m": 2038.1
       },
       "pass": true
     },
     "test_sprint_event_runs_and_free_race_lists_the_track": {
       "failures": [],
       "metrics": {
-        "event_cars_moving": 4
+        "event_cars_moving": 4.0
       },
       "pass": true
     },
     "test_start_line_and_road_surface_follow_the_centreline": {
       "failures": [],
       "metrics": {
-        "surface_rays": 103,
-        "surface_worst_dy_m": 0.087
+        "surface_rays": 103.0,
+        "surface_worst_dy_m": 0.102
       },
       "pass": true
     },
     "test_three_ai_races_no_stuck_no_teleports": {
       "failures": [],
       "metrics": {
-        "race0_min_upright_y": 0.9992,
-        "race0_stuck_total": 0,
-        "race0_teleports": 0,
-        "race0_time_s": 117.78,
-        "race1_min_upright_y": 0.9992,
-        "race1_stuck_total": 0,
-        "race1_teleports": 0,
-        "race1_time_s": 119.65,
-        "worst_over_road_edge_at_s": 1883.0,
-        "worst_over_road_edge_m": -1.3
+        "race0_min_upright_y": 0.9993,
+        "race0_stuck_total": 0.0,
+        "race0_teleports": 0.0,
+        "race0_time_s": 121.4,
+        "race1_min_upright_y": 0.9993,
+        "race1_stuck_total": 0.0,
+        "race1_teleports": 0.0,
+        "race1_time_s": 123.58,
+        "worst_over_road_edge_at_s": 867.0,
+        "worst_over_road_edge_m": -0.84
       },
       "pass": true
     },
@@ -4322,51 +1595,24 @@
     "test_walls_are_continuous_both_sides": {
       "failures": [],
       "metrics": {
-        "wall_first_hit_worst_m": 5.5,
-        "wall_ray_misses": 0,
-        "wall_rays": 2050
-      },
-      "pass": true
-    }
-  },
-  "test_kerb_geometry.gd": {
-    "test_all_tracks_kerb_geometry_clean": {
-      "failures": [],
-      "metrics": {
-        "bogaz_cross_locations": 0.0,
-        "bogaz_fold_locations": 0.0,
-        "bogaz_triangles_checked": 35364.0,
-        "bogaz_uvstretch_locations": 0.0,
-        "city01_cross_locations": 0.0,
-        "city01_fold_locations": 0.0,
-        "city01_triangles_checked": 35264.0,
-        "city01_uvstretch_locations": 0.0,
-        "galata_cross_locations": 0.0,
-        "galata_fold_locations": 0.0,
-        "galata_triangles_checked": 23842.0,
-        "galata_uvstretch_locations": 0.0,
-        "maslak_cross_locations": 0.0,
-        "maslak_fold_locations": 0.0,
-        "maslak_triangles_checked": 36000.0,
-        "maslak_uvstretch_locations": 0.0
-      },
-      "pass": true
-    },
-    "test_detectors_catch_a_kinked_kerb": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rain_lens_drop_is_smooth": {
-      "failures": [],
-      "metrics": {
-        "lens_map_max_step": 0.00233227945864201,
-        "lens_map_min_jacobian": 0.25
+        "wall_first_hit_worst_m": 6.55,
+        "wall_ray_misses": 0.0,
+        "wall_rays": 2052.0
       },
       "pass": true
     }
   },
   "test_lamp_pools.gd": {
+    "test_bogaz_lamp_pools_clear_crowned_road_without_changing_other_defaults": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_facade_wash_only_on_a_building_front_on_low": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_rival_pool_shows_with_lamps_and_has_no_spot": {
       "failures": [],
       "metrics": {},
@@ -4378,482 +1624,147 @@
       "pass": true
     }
   },
-  "test_landmarks.gd": {
-    "test_collider_is_two_boxes_and_never_blocks_the_road": {
+  "test_memory_diet.gd": {
+    "test_kept_lossless_set_stays_small": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_kit_budgets_and_surfaces": {
-      "failures": [],
-      "metrics": {
-        "landmark_lod0_tris": 21676.0,
-        "landmark_lod1_tris": 5749.0,
-        "landmark_lod2_tris": 576.0
-      },
-      "pass": true
-    },
-    "test_lod_vertex_colours_are_baked_ao": {
+    "test_largest_track_probe_count_is_the_known_one": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_mirror_layers": {
-      "failures": [],
-      "metrics": {
-        "landmark_mirror_copies": 1.0
-      },
-      "pass": true
-    },
-    "test_night_look_and_two_lights": {
+    "test_low_halves_the_positional_shadow_atlas": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_sea_side_and_clear_of_layout": {
-      "failures": [],
-      "metrics": {
-        "landmark_origin_lateral_m": -13.0,
-        "layout_instances_in_footprint": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_loading_screen.gd": {
-    "test_card_names_the_place_and_the_event": {
+    "test_no_lossless_texture_in_3d_folders": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_params_round_trip_and_tips_exist_in_both_languages": {
+    "test_reflection_atlas_fits_the_phone_and_every_probe": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_progress_is_clamped_and_shown_as_a_percentage": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_threaded_load_of_a_real_race_scene_hands_over_to_the_router_target": {
-      "failures": [],
-      "metrics": {
-        "loading_bar_values": [
-          0.0,
-          1.0
-        ],
-        "loading_frames": 48.0,
-        "loading_statuses": [
-          1.0,
-          3.0,
-          0.0
-        ]
-      },
-      "pass": true
-    }
-  },
-  "test_maslak_towers.gd": {
-    "test_catalog_has_every_family_with_variants": {
-      "failures": [],
-      "metrics": {
-        "tower_assets": 17.0
-      },
-      "pass": true
-    },
-    "test_glbs_have_lods_collider_and_budget": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_layout_uses_varied_towers": {
-      "failures": [],
-      "metrics": {
-        "distinct_tower_assets": 17.0,
-        "first_row": 103.0,
-        "height_spread_m": 118.8,
-        "max_share_pct": 12.6
-      },
-      "pass": true
-    },
-    "test_materials_resolve": {
+    "test_settings_put_the_positional_atlas_on_the_root_window_only": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_modes.gd": {
-    "test_drift_chains_bank_only_while_racing": {
+  "test_mobile_readiness.gd": {
+    "test_each_background_signal_pauses_the_race": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_drift_config_is_timed_and_solo": {
+    "test_every_phone_touch_target_is_at_least_44pt": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_drift_event_runs_timed_to_a_scored_result": {
-      "failures": [],
-      "metrics": {
-        "drift_score_autopilot": 700.0,
-        "frames_drift_harbour": 3873.0
-      },
-      "pass": true
-    },
-    "test_drift_reward_uses_the_star_tier": {
+    "test_finished_race_is_not_paused_by_background": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_drift_stars_follow_the_score": {
+    "test_impostor_atlases_are_vram_compressed_and_capped": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_elimination_config_has_cars_minus_one_laps": {
+    "test_impostor_material_reads_coverage": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_elimination_event_places_every_car": {
-      "failures": [],
-      "metrics": {
-        "elim_player_out_lap": 0.0,
-        "elim_player_place": 1.0,
-        "frames_elim_wharf": 13024.0
-      },
-      "pass": true
-    },
-    "test_elimination_places_and_lap_rules": {
+    "test_ios_preset_non_signing_fields": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_elimination_reward_uses_the_place": {
+    "test_limestone_backdrop_textures_are_vram_compressed_with_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_elimination_stars_follow_the_place": {
+    "test_multi_touch_steer_with_nitro_and_brake": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_mode_events_are_on_the_ladder": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_internet.gd": {
-    "test_host_internet_failure_and_manual_invite": {
+    "test_pads_stay_inside_the_safe_area_and_off_the_bottom_edge": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_host_internet_opens_and_closes": {
+    "test_pause_in_the_countdown_keeps_the_grid": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_internet_strings_exist_in_both_languages": {
+    "test_phone_has_no_throttle_zone_so_auto_accelerate_must_be_on": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_invite_catches_every_typo": {
+    "test_project_is_landscape_metal_mobile": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_invite_refuses_bad_input": {
+    "test_road_ao_maps_are_single_channel": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_invite_round_trip": {
+    "test_settings_save_is_atomic": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_join_by_invite_over_loopback": {
+    "test_shipped_scenes_do_not_reference_excluded_folders": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_lan_host_is_unchanged": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lobby_refuses_a_bad_invite_before_connecting": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lobby_shows_invite_and_failure": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_public_address_ranges": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_router_failures_are_named": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_router_opens_the_port": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_unreachable_host_is_named": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_join.gd": {
-    "test_hello_rate_limit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_join_code_format": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_right_and_wrong_code": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_latency.gd": {
-    "test_a_car_that_stops_sending_stands_still": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_clean_link_is_smooth": {
-      "failures": [],
-      "metrics": {
-        "lan_1ms": {
-          "frames": 1737.0,
-          "freezes": 0.0,
-          "jumps": 0.0,
-          "max_step_m": 0.92
-        }
-      },
-      "pass": true
-    },
-    "test_internet_link_draws_no_jumps": {
-      "failures": [],
-      "metrics": {
-        "rtt150_jitter40_loss5": {
-          "frames": 1734.0,
-          "freezes": 0.0,
-          "jumps": 0.0,
-          "max_step_m": 1.6
-        },
-        "rtt150_loss2": {
-          "frames": 1737.0,
-          "freezes": 0.0,
-          "jumps": 0.0,
-          "max_step_m": 1.32
-        },
-        "rtt80_loss2": {
-          "frames": 1737.0,
-          "freezes": 0.0,
-          "jumps": 0.0,
-          "max_step_m": 1.21
-        }
-      },
-      "pass": true
-    },
-    "test_late_duplicate_and_restarted_snapshots": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_two_lost_snapshots_in_a_row_draw_no_jump": {
-      "failures": [],
-      "metrics": {
-        "rtt150_burst2": {
-          "frames": 1732.0,
-          "freezes": 0.0,
-          "jumps": 0.0,
-          "max_step_m": 1.18
-        }
-      },
-      "pass": true
-    }
-  },
-  "test_net_polish.gd": {
-    "test_clean_order_drops_bad_rows": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_order_rows_rank_by_distance": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_track_allow_list": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_protocol.gd": {
-    "test_bind_is_loopback_unless_lan_is_given": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_grid_cap_matches_track": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_invalid_states_rejected": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lobby_ready_and_capacity": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reset_waives_only_the_teleport_limit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_sequence_and_teleport_rules": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_version_mismatch_rejected": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_race.gd": {
-    "test_authority_orders_finish_by_server_clock": {
-      "failures": [],
-      "metrics": {
-        "net_race_fast_time_s": 43.6999999999997,
-        "net_race_slow_time_s": 52.3999999999992,
-        "net_race_ticks": 1048.0
-      },
-      "pass": true
-    },
-    "test_claimed_speed_cannot_outrun_the_server_clock": {
-      "failures": [],
-      "metrics": {
-        "net_cheat_credited_m": 240.0
-      },
-      "pass": true
-    },
-    "test_disconnect_is_dnf_and_race_goes_on": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_projection_failures_dnf_the_car": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_repeated_resets_add_no_distance": {
-      "failures": [],
-      "metrics": {
-        "net_reset_accepted": 33.0
-      },
-      "pass": true
-    },
-    "test_teleport_and_stale_states_refused": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_time_limit_after_first_finish": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_reconnect.gd": {
-    "test_duplicate_and_reordered_states_refused": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_grace_expiry_reports_each_seat_once": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_held_seats_are_listed_for_the_end_of_race": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_live_takeover_needs_the_same_address": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_long_gap_allowance_is_not_a_teleport": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reconnect_within_grace_takes_the_seat": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reconnect_wrong_name_or_late_is_refused": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_net_reject.gd": {
-    "test_hello_deadline": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lost_link_is_still_reported": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rejected_connect_frees_the_client_role": {
+    "test_stale_half_written_tmp_does_not_hurt_the_save": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
   "test_onboarding.gd": {
+    "test_coach_skip_and_give_up": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_coach_steps_clear_on_actions_once_in_first_race": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_controls_step_text_clears_the_touch_pads": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_first_race_bonus_paid_once": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_hints_end_when_results_show": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_hints_show_once_in_first_race": {
+    "test_how_to_play_replay_writes_nothing": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -4876,45 +1787,8 @@
     "test_onboarding_screen_steps_and_language": {
       "failures": [],
       "metrics": {
-        "default_language": "tr"
+        "default_language": "en"
       },
-      "pass": true
-    }
-  },
-  "test_perf_card.gd": {
-    "test_card_fields_are_numbers_after_120_frames": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_card_gate_follows_the_settings_key": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_card_never_created_headless": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_p95_picks_the_95th_sample": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ring_buffer_caps_at_36000": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_running_mean_is_exact_after_the_ring_wraps": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_warmup_adds_nodes_then_frees_them": {
-      "failures": [],
-      "metrics": {},
       "pass": true
     }
   },
@@ -4946,6 +1820,11 @@
     }
   },
   "test_perf_presets.gd": {
+    "test_lite_studio_has_no_floor_mirror": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
     "test_mirror_environment_no_glow_linear_tonemap": {
       "failures": [],
       "metrics": {},
@@ -4965,383 +1844,8 @@
       "failures": [],
       "metrics": {},
       "pass": true
-    }
-  },
-  "test_persistence_restart.gd": {
-    "test_full_career_survives_restart": {
-      "failures": [],
-      "metrics": {
-        "cash_after_restart": 66056.0,
-        "total_stars": 5.0
-      },
-      "pass": true
     },
-    "test_missing_main_recovers_backup": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_recovered_profile_keeps_backup_clean": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_second_restart_keeps_new_progress": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_stale_staging_file_is_ignored": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_torn_main_recovers_previous_save": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_petals.gd": {
-    "test_petals_emit_and_follow_the_camera": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_photo_fronts.gd": {
-    "test_city_tracks_get_rows": {
-      "failures": [],
-      "metrics": {
-        "city_01.tscn_rows": 139.0,
-        "istanbul_maslak.tscn_rows": 103.0
-      },
-      "pass": true
-    },
-    "test_glow_at_night_only": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_houses_fill_the_frontages_outside_the_corridor": {
-      "failures": [],
-      "metrics": {
-        "houses": 557.0,
-        "rows": 157.0
-      },
-      "pass": true
-    },
-    "test_rows_have_3d_storefronts": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_photo_rows_look.gd": {
-    "test_bogaz_group_wires_plaster_and_tile": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_house_mesh_has_tangents_and_metre_uvs": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_plain_groups_keep_plain_roofs": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_roof_planes_eave_fascia_and_soffit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_polish.gd": {
-    "test_cash_reward_table": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_garage_touch_targets_at_least_88px": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_minimap_hides_eliminated_rival": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_touch_labels_follow_language": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_post_fx.gd": {
-    "test_blur_mapping_and_low_preset": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_pursuit_heat.gd": {
-    "test_heat_steps_every_25_seconds_of_chase": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_roadblock_eligible_only_from_heat_3_in_chase": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_started_at_higher_heat_is_clamped": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_pursuit_menu.gd": {
-    "test_menu_button_opens_the_pursuit_select": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_normal_races_never_get_pursuit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_results_screen_shows_the_evade_bonus": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_select_lists_the_open_pursuit_runs_and_starts_one": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_pursuit_mode.gd": {
-    "test_bust_when_parked_next_to_police": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_chase_holds_and_heat_rises": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_despawn_far_behind": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_escape_pays_cash": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_finished_player_cannot_be_busted": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_kill_switch_blocks_config_flag": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_max_police_per_heat": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_no_escape_without_police": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_no_false_escape_on_go": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_normal_race_has_no_police_node": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_police_models_by_heat": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_police_spawn_behind_player": {
-      "failures": [],
-      "metrics": {
-        "last_spawn_hidden_from_camera": 1.0
-      },
-      "pass": true
-    },
-    "test_pursuit_race_adds_one_node_with_player": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_race_finished_stops_the_chase": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_roadblock_layout_leaves_a_lane_open": {
-      "failures": [],
-      "metrics": {
-        "roadblock_layout_14m": [
-          -6.0,
-          -4.0,
-          -2.0
-        ]
-      },
-      "pass": true
-    },
-    "test_roadblock_on_city_road": {
-      "failures": [],
-      "metrics": {
-        "city_barrier_worst_kerb_margin_m": -0.0129680633544922
-      },
-      "pass": true
-    },
-    "test_roadblock_placement_is_safe": {
-      "failures": [],
-      "metrics": {
-        "roadblock_min_car_m": 138.609115600586
-      },
-      "pass": true
-    },
-    "test_roadblock_spawns_on_heat_change_to_3": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_spawn_counts_per_heat": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_pursuit_state.gd": {
-    "test_bust_requires_continuous_proximity_and_low_speed": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_escape_requires_uninterrupted_cooldown": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pursuit_inactive_and_heat_limit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_pursuit_survive.gd": {
-    "test_bust_wins_over_survive_goal": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_career_pursuit_events_are_gated_by_the_ladder": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_escape_goal_never_ends_by_timer": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pursuit_events_are_consistent": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reset_clears_survive_goal": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_survive_goal_does_not_count_cooldown": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_survive_goal_ends_in_escaped_after_chase_time": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_pursuit_tactics.gd": {
-    "test_box_gap_is_signed_and_wraps_half_a_lap": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_box_throttle_pushes_behind_holds_past_and_idles_at_the_point": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_boxers_keep_their_side_when_a_car_leaves": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_boxers_only_from_heat_4_and_one_per_side": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_escape_cooldown_fills_twice_as_fast_in_a_spot": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_hiding_spot_doubles_the_escape_cooldown_out_of_sight": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_hiding_spot_ranges_by_track_distance": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_hint_is_empty_without_a_track": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_hud_hint_shows_only_with_text_and_heat": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ram_needs_heat_5_cooldown_done_behind_range_and_lane": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ram_wiring_impulse_and_cooldown_once_per_window": {
+    "test_showroom_profile_is_native_with_msaa_on_desktop": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -5352,7 +1856,7 @@
       "failures": [],
       "metrics": {
         "results_rows": 4.0,
-        "winner_time_s": 47.4333333333319
+        "winner_time_s": 46.4999999999986
       },
       "pass": true
     },
@@ -5414,8 +1918,13 @@
     "test_reset_car_puts_displaced_car_back_on_line": {
       "failures": [],
       "metrics": {
-        "reset_lateral_m": 5.8695906091e-07
+        "reset_lateral_m": 0.00000016242368872
       },
+      "pass": true
+    },
+    "test_results_bound_the_wait_for_unfinished_rivals": {
+      "failures": [],
+      "metrics": {},
       "pass": true
     },
     "test_retry_gives_fresh_race_at_grid": {
@@ -5432,8 +1941,44 @@
       "failures": [],
       "metrics": {
         "wheel_error_grid_m": 0.0,
-        "wheel_error_racing_m": 9.146332740783e-05
+        "wheel_error_racing_m": 0.00062751024961471
       },
+      "pass": true
+    }
+  },
+  "test_race_start.gd": {
+    "test_bogaz_field_stays_bunched_for_the_first_15_seconds": {
+      "failures": [],
+      "metrics": {
+        "race_start_player_place_changes": 2.0,
+        "race_start_worst_leader_ahead_m": 46.0,
+        "race_start_worst_spread_m": 118.5
+      },
+      "pass": true
+    },
+    "test_grid_slots_put_the_player_mid_grid": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_launch_envelope_peaks_early_and_settles": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_launch_reaction_and_wheelspin_vary_per_driver": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_pack_effect_holds_a_leader_back_then_fades": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_pack_effect_is_small_bounded_and_ends_early": {
+      "failures": [],
+      "metrics": {},
       "pass": true
     }
   },
@@ -5477,50 +2022,8 @@
       "failures": [],
       "metrics": {},
       "pass": true
-    }
-  },
-  "test_racing_line.gd": {
-    "test_racing_line_inside_road_and_on_apex": {
-      "failures": [],
-      "metrics": {
-        "forward_apex_centre_speed_ms": 6.8,
-        "forward_apex_line_speed_ms": 5.13,
-        "forward_apex_offset_m": 5.5
-      },
-      "pass": true
     },
-    "test_racing_line_reversed_track": {
-      "failures": [],
-      "metrics": {
-        "reversed_apex_centre_speed_ms": 6.8,
-        "reversed_apex_line_speed_ms": 5.13,
-        "reversed_apex_offset_m": -5.5
-      },
-      "pass": true
-    },
-    "test_racing_line_switches_default_off": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_records_screen.gd": {
-    "test_best_score_and_car_are_kept": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_old_career_records_load_with_new_fields": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_records_screen_empty_profile_has_note": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_records_screen_rows_and_values": {
+    "test_warm_up_draws_every_car_fx_material": {
       "failures": [],
       "metrics": {},
       "pass": true
@@ -5553,150 +2056,6 @@
       "pass": true
     }
   },
-  "test_replay.gd": {
-    "test_director_skips_blocked_spot": {
-      "failures": [],
-      "metrics": {
-        "director_blocked_spot": 3.0,
-        "director_next_spot": 4.0
-      },
-      "pass": true
-    },
-    "test_grid_intro_ends_at_chase_pose": {
-      "failures": [],
-      "metrics": {
-        "intro_handover_step_m": 0.0237347148358822
-      },
-      "pass": true
-    },
-    "test_playback_matches_recording_and_freezes_cars": {
-      "failures": [],
-      "metrics": {
-        "replay_worst_sample_error_m": 0.0
-      },
-      "pass": true
-    },
-    "test_recorder_ring_is_preallocated_and_wraps": {
-      "failures": [],
-      "metrics": {
-        "replay_ring_samples": 9000.0
-      },
-      "pass": true
-    },
-    "test_results_replay_signal_reaches_race_scene": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_vehicles_and_wall_interior_block_view": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_results_phone.gd": {
-    "test_level_up_line_fits_the_panel": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_no_level_up_is_plain": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_rival_spec.gd": {
-    "test_loose_car_is_floored_on_a_copy": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_ordinary_car_keeps_its_values": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_road_ao.gd": {
-    "test_asphalt_shader_has_ao_uniforms": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_bind_road_ao_sets_texture_on_asphalt": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_road_glbs_carry_uv2_and_ao_png": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_road_look.gd": {
-    "test_asphalt_shader_uniforms": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_road_material_binds_daylight_detail": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_road_sheen.gd": {
-    "test_sheen_per_hour": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_sheen_shader_has_no_texture_read": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_routes.gd": {
-    "test_ai_cars_finish_one_lap_reversed": {
-      "failures": [],
-      "metrics": {
-        "reversed_race_time_s": 50.27
-      },
-      "pass": true
-    },
-    "test_reverse_grid_faces_new_direction": {
-      "failures": [],
-      "metrics": {
-        "authored_grid_progress_first_m": 249.8,
-        "authored_grid_progress_last_m": 193.9,
-        "grid_line_elevation_delta_max_m": 0.0,
-        "reverse_grid_height_error_max_m": 0.0,
-        "reverse_grid_mirror_error_max_m": 0.0,
-        "reverse_grid_progress_error_max_m": 0.02
-      },
-      "pass": true
-    },
-    "test_reverse_grid_on_every_track": {
-      "failures": [],
-      "metrics": {
-        "reverse_grid_lateral_max_m_city_01": 1.88,
-        "reverse_grid_lateral_max_m_istanbul_bogaz": 2.27,
-        "reverse_grid_lateral_max_m_istanbul_maslak": 1.83
-      },
-      "pass": true
-    },
-    "test_reverse_line_mirrors_forward": {
-      "failures": [],
-      "metrics": {
-        "reverse_curvature_error_max": 0.0,
-        "reverse_point_error_max_m": 0.0
-      },
-      "pass": true
-    }
-  },
   "test_settings.gd": {
     "test_bad_file_values_fall_back": {
       "failures": [],
@@ -5720,6 +2079,11 @@
         "scale_after_5s_slow": 0.75,
         "scale_after_recovery": 1.0
       },
+      "pass": true
+    },
+    "test_old_medium_file_moves_to_the_fresh_default_once": {
+      "failures": [],
+      "metrics": {},
       "pass": true
     },
     "test_presets_apply_to_viewport_and_environment": {
@@ -5763,9 +2127,11 @@
       "metrics": {},
       "pass": true
     },
-    "test_first_run_preset_is_low_on_phone_medium_elsewhere": {
+    "test_first_run_preset_follows_the_platform_and_gpu": {
       "failures": [],
-      "metrics": {},
+      "metrics": {
+        "default_preset_here": "medium"
+      },
       "pass": true
     },
     "test_perf_card_switch_survives_reload": {
@@ -5774,434 +2140,191 @@
       "pass": true
     }
   },
-  "test_smoke.gd": {
-    "test_input_actions_exist": {
+  "test_sign_textures.gd": {
+    "test_lettering_textures_are_hq_with_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_rigidbody_falls": {
-      "failures": [],
-      "metrics": {
-        "y_after_1s": 5.1777491569519
-      },
-      "pass": true
-    }
-  },
-  "test_smoke_gate.gd": {
-    "test_fast_drift_still_smokes": {
+    "test_shared_cc0_textures_are_vram_compressed_with_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_puff_size_alpha_and_near_fade_are_capped": {
+    "test_sign_fonts_generate_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_slow_spin_does_not_smoke": {
+    "test_sign_shaders_filter_anisotropically": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_smoke_is_noisy_rotating_billows_that_melt_into_the_ground": {
+    "test_street_plaques_have_mipmaps": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_spec_sheet.gd": {
-    "test_sheet_matches_measured_launch": {
+  "test_speed_feel.gd": {
+    "test_nitro_camera_holds_then_releases_over_0_6_s": {
       "failures": [],
       "metrics": {
-        "arden_bruiser_0_100_s": 4.3,
-        "arden_bruiser_hp": 715.0,
-        "arden_havoc_0_100_s": 3.53,
-        "arden_havoc_hp": 650.0,
-        "arden_ramjet_0_100_s": 3.77,
-        "arden_ramjet_hp": 635.0,
-        "arden_shaker_0_100_s": 3.65,
-        "arden_shaker_hp": 665.0,
-        "atmaca_modified_0_100_s": 5.92,
-        "atmaca_modified_hp": 140.0,
-        "bosfor_galata_0_100_s": 4.88,
-        "bosfor_galata_hp": 330.0,
-        "bosfor_kartal_0_100_s": 4.78,
-        "bosfor_kartal_hp": 375.0,
-        "bosfor_kivilcim_0_100_s": 4.05,
-        "bosfor_kivilcim_hp": 345.0,
-        "bosfor_lale_0_100_s": 4.9,
-        "bosfor_lale_hp": 340.0,
-        "bosfor_moda_0_100_s": 4.93,
-        "bosfor_moda_hp": 325.0,
-        "bosfor_pera_0_100_s": 4.83,
-        "bosfor_pera_hp": 360.0,
-        "bosfor_sahil_0_100_s": 4.9,
-        "bosfor_sahil_hp": 325.0,
-        "bosfor_serce_0_100_s": 3.8,
-        "bosfor_serce_hp": 385.0,
-        "bosfor_vali_0_100_s": 4.22,
-        "bosfor_vali_hp": 400.0,
-        "bosfor_yildirim_0_100_s": 2.92,
-        "bosfor_yildirim_hp": 920.0,
-        "kestrel_apex_0_100_s": 3.23,
-        "kestrel_apex_hp": 700.0,
-        "kestrel_gtr_0_100_s": 3.4,
-        "kestrel_gtr_hp": 590.0,
-        "kestrel_lynx_0_100_s": 3.28,
-        "kestrel_lynx_hp": 555.0,
-        "kestrel_marten_0_100_s": 3.08,
-        "kestrel_marten_hp": 515.0,
-        "kestrel_revenant_0_100_s": 2.97,
-        "kestrel_revenant_hp": 990.0,
-        "kestrel_strike_0_100_s": 3.15,
-        "kestrel_strike_hp": 605.0,
-        "kestrel_vanta_0_100_s": 3.28,
-        "kestrel_vanta_hp": 620.0,
-        "noctra_azure_0_100_s": 3.32,
-        "noctra_azure_hp": 615.0,
-        "noctra_meridian_0_100_s": 3.3,
-        "noctra_meridian_hp": 590.0,
-        "noctra_regent_0_100_s": 3.68,
-        "noctra_regent_hp": 595.0,
-        "noctra_sable_0_100_s": 3.92,
-        "noctra_sable_hp": 460.0,
-        "noctra_sovereign_0_100_s": 3.28,
-        "noctra_sovereign_hp": 575.0,
-        "noctra_titan_0_100_s": 3.63,
-        "noctra_titan_hp": 700.0,
-        "noctra_vela_0_100_s": 4.07,
-        "noctra_vela_hp": 330.0,
-        "noctra_volta_0_100_s": 3.4,
-        "noctra_volta_hp": 610.0
+        "hold_back_m": 0.8,
+        "nitro_kick_at_0_3_s": 0.22313016014843,
+        "nitro_kick_at_0_6_s": 0.049787068367864
+      },
+      "pass": true
+    },
+    "test_nitro_tiers_read_cool_to_hot": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_speed_vignette": {
+      "failures": [],
+      "metrics": {},
+      "pass": true
+    },
+    "test_steady_camera_style_and_reduced_motion": {
+      "failures": [],
+      "metrics": {
+        "steady_kick_gain": 0.35
       },
       "pass": true
     }
   },
-  "test_steer_assist.gd": {
-    "test_fallback_finds_the_tree_track": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_steer_assist_laps_near_the_autopilot": {
+  "test_taksim_crowd.gd": {
+    "test_cafe_terraces_clear": {
       "failures": [],
       "metrics": {
-        "assist_body_contacts": 0.0,
-        "assist_lap_s": 55.82,
-        "assist_max_steer_units": 0.264,
-        "assist_over_autopilot": 1.064,
-        "autopilot_lap_s": 52.45
-      },
-      "pass": true
-    }
-  },
-  "test_steer_hold_cars.gd": {
-    "test_brake_while_turning_all_cars": {
-      "failures": [],
-      "metrics": {
-        "worst_brake_turn_slip_deg": 11.4
+        "taksim_people_in_terraces": 0.0,
+        "taksim_terrace_tables": 8.0
       },
       "pass": true
     },
-    "test_full_lock_hold_all_cars": {
+    "test_crowd_placed_off_the_road": {
       "failures": [],
       "metrics": {
-        "worst_slip_120_deg": 9.1,
-        "worst_slip_200_deg": 12.6
+        "taksim_crowd_chunks": 128.0,
+        "taksim_crowd_min_road_gap_m": 0.604068279266357,
+        "taksim_crowd_people": 16056.0
       },
       "pass": true
     },
-    "test_handbrake_drift_all_cars": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_sable_turn_in_is_damped": {
+    "test_dressing_and_vistas": {
       "failures": [],
       "metrics": {
-        "sable_dip_ratio_120": 0.54,
-        "sable_dip_ratio_200": 0.4
+        "taksim_balcony_flags": 8.0,
+        "taksim_flags": 49.0,
+        "taksim_flower_boxes": 960.0,
+        "taksim_garlands": 40.0,
+        "taksim_shop_bays": 1203.0,
+        "taksim_toned_blocks": 476.0
       },
       "pass": true
     },
-    "test_touch_tap_all_cars": {
+    "test_street_setts_and_bollards": {
       "failures": [],
       "metrics": {
-        "worst_tap_slip_deg": 4.9
-      },
-      "pass": true
-    }
-  },
-  "test_street_fronts.gd": {
-    "test_assets_load_and_stay_in_budget": {
-      "failures": [],
-      "metrics": {
-        "barber-shop_lod0_tris": 4441.0,
-        "barber-shop_lod1_tris": 925.0,
-        "barber-shop_lod2_tris": 449.0,
-        "bookshop_lod0_tris": 4818.0,
-        "bookshop_lod1_tris": 858.0,
-        "bookshop_lod2_tris": 446.0,
-        "cafe-front_lod0_tris": 5599.0,
-        "cafe-front_lod1_tris": 1001.0,
-        "cafe-front_lod2_tris": 445.0,
-        "corner-shop_lod0_tris": 5940.0,
-        "corner-shop_lod1_tris": 1256.0,
-        "corner-shop_lod2_tris": 450.0,
-        "florist_lod0_tris": 2498.0,
-        "florist_lod1_tris": 977.0,
-        "florist_lod2_tris": 450.0,
-        "italianate-mansion_lod0_tris": 19092.0,
-        "italianate-mansion_lod1_tris": 3168.0,
-        "italianate-mansion_lod2_tris": 1350.0,
-        "pharmacy_lod0_tris": 3390.0,
-        "pharmacy_lod1_tris": 872.0,
-        "pharmacy_lod2_tris": 450.0,
-        "second-empire-mansion_lod0_tris": 17744.0,
-        "second-empire-mansion_lod1_tris": 2981.0,
-        "second-empire-mansion_lod2_tris": 1350.0,
-        "town-mansion_lod0_tris": 18839.0,
-        "town-mansion_lod1_tris": 3205.0,
-        "town-mansion_lod2_tris": 1350.0
+        "taksim_bollards": 2038.0,
+        "taksim_rope_gaps": 221.0
       },
       "pass": true
     },
-    "test_corridor_and_frontage": {
-      "failures": [],
-      "metrics": {
-        "street_front_buildings": 127.0,
-        "street_front_built_records": 127.0,
-        "street_front_kept_kit": 1.0,
-        "street_front_min_lateral_m": 8.45,
-        "street_front_replaced": 35.0
-      },
-      "pass": true
-    },
-    "test_deterministic_placement": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_night_lit_glass_and_lights_day_none": {
-      "failures": [],
-      "metrics": {
-        "night_street_lights": 6.0
-      },
-      "pass": true
-    },
-    "test_replaced_kit_keeps_occluder_loses_lod0_lod1": {
-      "failures": [],
-      "metrics": {
-        "replaced_kit_buildings": 35.0
-      },
-      "pass": true
-    }
-  },
-  "test_street_props.gd": {
-    "test_every_track_gets_props_outside_the_corridor": {
-      "failures": [],
-      "metrics": {
-        "city_01.tscn_kinds": 7.0,
-        "city_01.tscn_props": 229.0,
-        "city_01.tscn_trees": 0.0,
-        "istanbul_bogaz.tscn_kinds": 6.0,
-        "istanbul_bogaz.tscn_props": 798.0,
-        "istanbul_bogaz.tscn_trees": 282.0,
-        "istanbul_maslak.tscn_kinds": 6.0,
-        "istanbul_maslak.tscn_props": 526.0,
-        "istanbul_maslak.tscn_trees": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_time_of_day.gd": {
-    "test_city_race_at_day": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_day_environment": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_lights_toggle": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_material_scaling_and_restore": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_night_environment_untouched": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_presets": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_props_crowns_and_restore": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_race_config_field": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_weather_override": {
+    "test_tram_beside_the_line": {
       "failures": [],
       "metrics": {},
       "pass": true
     }
   },
-  "test_touch_layout.gd": {
-    "test_tilt_steering_draws_no_pads": {
+  "test_taksim_square.gd": {
+    "test_assets_import_and_follow_the_kit_contract": {
       "failures": [],
-      "metrics": {},
+      "metrics": {
+        "tris_apron_00": 1844.0,
+        "tris_apron_01": 1804.0,
+        "tris_apron_02": 1888.0,
+        "tris_apron_03": 1838.0,
+        "tris_apron_04": 2020.0,
+        "tris_apron_05": 1870.0,
+        "tris_bench": 168.0,
+        "tris_kiosk": 504.0,
+        "tris_lamp": 576.0,
+        "tris_monument": 7372.0,
+        "tris_planter": 752.0,
+        "tris_tram": 3102.0,
+        "tris_tramline": 2536.0
+      },
       "pass": true
     },
-    "test_zones_keep_clear_of_the_gauges_and_each_other": {
+    "test_layout_has_the_square_and_not_the_old_frontage": {
       "failures": [],
-      "metrics": {},
+      "metrics": {
+        "backdrop_blocks": 22.0,
+        "square_props": 39.0
+      },
+      "pass": true
+    },
+    "test_scene_builds_the_square_with_colliders": {
+      "failures": [],
+      "metrics": {
+        "corridor_pushes_near_square": 0.0,
+        "guard_wall_lateral_max_m": 10.54,
+        "guard_wall_lateral_min_m": 10.47,
+        "guard_wall_rays": 34.0
+      },
+      "pass": true
+    },
+    "test_square_is_clear_of_the_corridor": {
+      "failures": [],
+      "metrics": {
+        "closest_to_centreline_m": 11.4,
+        "square_instances_checked": 61.0
+      },
       "pass": true
     }
   },
-  "test_touch_steer.gd": {
-    "test_keyboard_ramp_unchanged": {
-      "failures": [],
-      "metrics": {
-        "keyboard_ticks_200kmh": 17.0,
-        "keyboard_ticks_60kmh": 11.0
-      },
-      "pass": true
-    },
-    "test_touch_reaches_lock_fast_at_every_speed": {
-      "failures": [],
-      "metrics": {
-        "touch_ticks_200kmh": 18.0,
-        "touch_ticks_60kmh": 10.0
-      },
-      "pass": true
-    }
-  },
-  "test_touch_survival.gd": {
-    "test_focus_loss_pauses_and_never_resumes": {
+  "test_thermal_guard.gd": {
+    "test_guard_setting_round_trips": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_layout_clear_of_hud_on_desktop": {
+    "test_hold_is_session_only_and_the_player_choice_ends_it": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_layout_clear_of_hud_on_iphone_and_ipad": {
+    "test_ladder_steps_tiers_first_then_the_cap": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_new_strings_exist": {
+    "test_median": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_online_pause_keeps_the_clock_running": {
+    "test_nothing_pending_means_no_step": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_pause_button_emits_pause_pressed": {
+    "test_only_the_30_cap_applies_mid_race": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_pause_drops_held_touches": {
+    "test_resolution_and_cooldown_come_first": {
       "failures": [],
       "metrics": {},
       "pass": true
     },
-    "test_pause_menu_actions": {
+    "test_step_needs_a_full_window_under_target": {
       "failures": [],
       "metrics": {},
-      "pass": true
-    },
-    "test_touch_pause_toggles_menu": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_traffic.gd": {
-    "test_five_ai_race_with_traffic_finishes": {
-      "failures": [],
-      "metrics": {
-        "race_traffic_grid_min_m": 119.9,
-        "race_traffic_hits": 0.0,
-        "race_traffic_min_upright_y": 0.9982,
-        "race_traffic_respawns": 48.0,
-        "race_traffic_stuck_total": 0.0,
-        "race_traffic_stuck_worst_car": 0.0,
-        "race_traffic_time_s": 71.82
-      },
-      "pass": true
-    },
-    "test_lanes_count_and_clearance": {
-      "failures": [],
-      "metrics": {
-        "solo_traffic_hits": 0.0,
-        "solo_traffic_oncoming_cars": 5.0,
-        "solo_traffic_respawns": 5.0,
-        "solo_traffic_worst_lane_err_m": 0.92
-      },
-      "pass": true
-    },
-    "test_models_share_arden_civic": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pool_models_have_lods_and_length": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_preset_counts": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_push_on_contact_and_follow": {
-      "failures": [],
-      "metrics": {
-        "push_hit_seen": true,
-        "push_peak_speed_ms": 12.7
-      },
-      "pass": true
-    },
-    "test_rival_leaves_parked_traffic": {
-      "failures": [],
-      "metrics": {
-        "rival_standstill_hits": 2.0,
-        "rival_standstill_passed_s": 6.9,
-        "rival_standstill_stuck": 0.0
-      },
-      "pass": true
-    },
-    "test_rival_steers_around_slow_traffic": {
-      "failures": [],
-      "metrics": {
-        "rival_rolling_hits": 0.0,
-        "rival_rolling_passed_s": 2.85,
-        "rival_rolling_stuck": 0.0
-      },
       "pass": true
     }
   },
@@ -6218,8 +2341,8 @@
     "test_i18n_keys_complete_and_used": {
       "failures": [],
       "metrics": {
-        "i18n_keys": 605.0,
-        "i18n_keys_used": 139.0
+        "i18n_keys": 776,
+        "i18n_keys_used": 162
       },
       "pass": true
     },
@@ -6248,851 +2371,7 @@
     "test_scenes_instantiate": {
       "failures": [],
       "metrics": {
-        "scenes_instantiated": 5.0
-      },
-      "pass": true
-    }
-  },
-  "test_ui_career_districts.gd": {
-    "test_district_lock_state_follows_progress": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_district_star_totals_match_game_state": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_every_event_in_exactly_one_district": {
-      "failures": [],
-      "metrics": {
-        "district_event_counts": [
-          21.0,
-          9.0,
-          10.0,
-          9.0,
-          0.0
-        ]
-      },
-      "pass": true
-    },
-    "test_keyboard_moves_between_cards_and_districts": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_locked_event_cannot_start": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_names_and_district_labels_localized": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_career_ladder.gd": {
-    "test_briefs_and_chapter_intros_in_both_languages": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_chapter_owned_once_its_boss_is_won": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_every_event_has_a_track_thumbnail": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_four_districts_with_showcase_in_arden_bay": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_district_map.gd": {
-    "test_both_languages_and_phone_targets": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_career_screen_boss_card_and_lock_reason": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_map_shows_real_district_state": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_results_show_xp_and_conquest": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_fit.gd": {
-    "test_phone_garage_pages_fit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_screens_fit_every_viewport": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_garage_brand.gd": {
-    "test_buying_car_asks_before_spending": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_collection_strip_and_tabs": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_upgrade_asks_before_spending": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_garage_preview.gd": {
-    "test_maxed_part_previews_its_current_stats": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_preview_matches_owning_the_next_level": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_preview_of_engine_and_weight_moves_speed_and_acceleration": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_hud_brand.gd": {
-    "test_minimap_and_gauges_use_brand_tokens": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pursuit_hud_banner_colours_follow_the_outcome": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_race_hud_is_brand_on_desktop_and_phone": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_touch_targets_keep_phone_size_and_brand_pause": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_main_menu.gd": {
-    "test_menu_buttons_are_touch_size_and_race_leads": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_quick_race_picks_an_unlocked_ladder_race": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_reduced_motion_off_shows_menu_items_at_once": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_menu_fixes.gd": {
-    "test_about_privacy_text_follows_owner_approval": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_pause_panel_hidden_behind_settings": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_phone_main_menu_keeps_a_bottom_margin": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_r12.gd": {
-    "test_event_select_desktop_window_follows_selection": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_event_select_phone_window_follows_selection": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_every_menu_button_is_a_44pt_target_on_phone": {
-      "failures": [],
-      "metrics": {
-        "phone_buttons_checked": 39.0
-      },
-      "pass": true
-    },
-    "test_every_menu_takes_focus": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_hud_frame_scales_on_phone_and_stays_inside_screen": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_main_menu_live_backdrop_wordmark_and_primary": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_phone_theme_scales_type_and_targets": {
-      "failures": [],
-      "metrics": {
-        "phone_body_px": 33.0,
-        "phone_button_px": 124.0
-      },
-      "pass": true
-    },
-    "test_results_stars_animate_to_earned_count": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_settings_has_ui_bus_slider": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_star_pop_curve": {
-      "failures": [],
-      "metrics": {
-        "star_pop_peak": 1.10000405296
-      },
-      "pass": true
-    }
-  },
-  "test_ui_results_money.gd": {
-    "test_money_is_dollar_format_in_both_languages": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_new_best_tag_sits_on_caption_row_clear_of_rep_value": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_phone_font_floor_is_11_pt_and_desktop_is_unchanged": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_standalone_results_keeps_backdrop_and_race_flag_is_off": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_results_polish.gd": {
-    "test_fade_restarts_and_footer_buttons_are_tall": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_paint_of_reads_hex_colour_and_falls_back": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_rows_carry_paint_and_new_best_tag": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_screens_brand.gd": {
-    "test_pause_resume_is_the_one_primary_on_both_sizes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_results_has_one_primary_and_no_old_name": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_settings_records_onboarding_build_on_both_sizes": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_ui_settings.gd": {
-    "test_credits_panel_shows_the_credits_file": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_every_control_persists_and_applies": {
-      "failures": [],
-      "metrics": {
-        "frame_cap_applied": 30.0
-      },
-      "pass": true
-    },
-    "test_settings_text_has_tr_and_en": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_tabs_show_one_page_each": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_touch_targets_are_88_px_and_132_on_phone": {
-      "failures": [],
-      "metrics": {
-        "targets_desktop": 23.0,
-        "targets_phone": 23.0
-      },
-      "pass": true
-    }
-  },
-  "test_ux_footer.gd": {
-    "test_results_footer_fits_turkish_labels": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_vehicle.gd": {
-    "test_acceleration": {
-      "failures": [],
-      "metrics": {
-        "accel_0_100_s": 3.91666666666667,
-        "accel_0_200_s": 8.46666666666667
-      },
-      "pass": true
-    },
-    "test_anti_roll": {
-      "failures": [],
-      "metrics": {
-        "anti_roll_off_turn_roll_deg": 1.61858301012685,
-        "anti_roll_on_turn_roll_deg": 1.2899815026325
-      },
-      "pass": true
-    },
-    "test_braking": {
-      "failures": [],
-      "metrics": {
-        "brake_100_0_heading_deg": 1.01783980603547,
-        "brake_100_0_m": 32.2152252197266,
-        "brake_200_0_heading_deg": 0.897887810388296,
-        "brake_200_0_m": 123.465530395508
-      },
-      "pass": true
-    },
-    "test_chaos": {
-      "failures": [],
-      "metrics": {
-        "chaos_min_origin_y_m": 0.464123159646988,
-        "chaos_nan_ticks": 0.0,
-        "chaos_upright_dot": 0.999913990497589
-      },
-      "pass": true
-    },
-    "test_cornering": {
-      "failures": [],
-      "metrics": {
-        "corner_200_lateral_g": 1.65895453663402,
-        "corner_200_max_slip_deg": 3.94361089203643,
-        "corner_200_max_yaw_rad_s": 0.301122307777405,
-        "corner_60_radius_m": 26.8030579132115
-      },
-      "pass": true
-    },
-    "test_default_curve": {
-      "failures": [],
-      "metrics": {
-        "default_curve_max_diff": 0.0
-      },
-      "pass": true
-    },
-    "test_drift": {
-      "failures": [],
-      "metrics": {
-        "drift_band_sustained_s": 5.0,
-        "drift_ended_after_release_s": 1.11666666666667,
-        "drift_entered_during_handbrake_s": 0.0166666666666667,
-        "drift_last_score": 177.382440460842,
-        "drift_score_gain": 161.70609184572,
-        "drift_slip_max_deg": 38.1885757774608,
-        "drift_slip_under_8_after_release_s": 0.8,
-        "drift_still_drifting_1s_after_throttle": 1.0
-      },
-      "pass": true
-    },
-    "test_drop": {
-      "failures": [],
-      "metrics": {
-        "drop_creep_5s_m": 5.8114528656e-05,
-        "drop_vertical_speed_3s_mps": 8.257729433e-08
-      },
-      "pass": true
-    },
-    "test_drop_platform": {
-      "failures": [],
-      "metrics": {
-        "drop_platform_creep_5s_m": 5.8114528656e-05,
-        "drop_platform_vertical_speed_3s_mps": 1.1160076951e-07
-      },
-      "pass": true
-    },
-    "test_frozen_and_reset": {
-      "failures": [],
-      "metrics": {
-        "frozen_moved_m": 0.0,
-        "unfrozen_speed_2s_kmh": 48.1362945556641
-      },
-      "pass": true
-    },
-    "test_gear_rpm": {
-      "failures": [],
-      "metrics": {
-        "gear_max_at_150": 3.0,
-        "gear_rpm_drop_bad": 0.0,
-        "gear_rpm_drop_checks": 1.0,
-        "gear_upshifts_to_150": 2.0
-      },
-      "pass": true
-    },
-    "test_hit": {
-      "failures": [],
-      "metrics": {
-        "hit_count": 2.0,
-        "hit_impulse_Ns": 3329.22631835938,
-        "hit_pos_y_m": 0.14023095369339
-      },
-      "pass": true
-    },
-    "test_nitro": {
-      "failures": [],
-      "metrics": {
-        "nitro_drain_s": 3.21666666666667,
-        "nitro_passive_refill_5s": 0.175000000000014,
-        "nitro_top_speed_kmh": 331.491192626953,
-        "nitro_top_speed_ratio": 1.15906011408026
-      },
-      "pass": true
-    },
-    "test_reverse": {
-      "failures": [],
-      "metrics": {
-        "reverse_max_kmh": 45.2956832885742
-      },
-      "pass": true
-    },
-    "test_settle": {
-      "failures": [],
-      "metrics": {
-        "settle_creep_5s_m": 4.023313522338e-05,
-        "settle_origin_height_m": 0.467834055423737,
-        "settle_vertical_speed_mps": 3.3256134202e-07
-      },
-      "pass": true
-    },
-    "test_slope": {
-      "failures": [],
-      "metrics": {
-        "slope_10pct_climb_dz_m": 24.5548448562622,
-        "slope_10pct_max_kmh": 286.107000732422,
-        "slope_10pct_rise_over_run": 0.0999733625875571,
-        "slope_10pct_time_to_60_s": 2.91666666666667
-      },
-      "pass": true
-    },
-    "test_top_speed": {
-      "failures": [],
-      "metrics": {
-        "top_speed_kmh": 286.169430541992,
-        "top_speed_lateral_wander_m": 9.09696245798e-06,
-        "top_speed_reach_96pct_s": 14.4666666666667
-      },
-      "pass": true
-    },
-    "test_wheel_visuals": {
-      "failures": [],
-      "metrics": {
-        "wheel_centre_fl_y_m": 0.32999649643898,
-        "wheel_compression_fl": 0.287827163934708,
-        "wheel_spin_expected_step_rad": 0.965631243208764,
-        "wheel_spin_step_rad": 0.965631008148193
-      },
-      "pass": true
-    }
-  },
-  "test_wall_friction_rule.gd": {
-    "test_wall_friction_rule_lowest_wins_rough_wall_wins": {
-      "failures": [],
-      "metrics": {
-        "body005_wall005_along_wall_ratio": 0.986602552942029,
-        "body005_wall005_kept_speed": 0.952984886169434,
-        "body005_wall1_along_wall_ratio": 0.986602552942029,
-        "body005_wall1_kept_speed": 0.952984886169434,
-        "body005_wall1_rough_wall_along_wall_ratio": 0.732050886367119,
-        "body005_wall1_rough_wall_kept_speed": 0.707106857299805,
-        "body1_wall005_along_wall_ratio": 0.986602552942029,
-        "body1_wall005_kept_speed": 0.952984886169434,
-        "body1_wall1_along_wall_ratio": 0.732050886367119,
-        "body1_wall1_kept_speed": 0.707106857299805
-      },
-      "pass": true
-    }
-  },
-  "test_wall_glance_tracks.gd": {
-    "test_glance_bogaz": {
-      "failures": [],
-      "metrics": {
-        "bogaz_pinned_runs": 0.0,
-        "bogaz_slow_runs": 0.0,
-        "bogaz_worst_yaw_rad_s": 3.6
-      },
-      "pass": true
-    },
-    "test_glance_city": {
-      "failures": [],
-      "metrics": {
-        "city_01_pinned_runs": 0.0,
-        "city_01_slow_runs": 0.0,
-        "city_01_worst_yaw_rad_s": 3.6
-      },
-      "pass": true
-    },
-    "test_glance_galata": {
-      "failures": [],
-      "metrics": {
-        "galata_pinned_runs": 0.0,
-        "galata_slow_runs": 0.0,
-        "galata_worst_yaw_rad_s": 3.5
-      },
-      "pass": true
-    },
-    "test_glance_maslak": {
-      "failures": [],
-      "metrics": {
-        "maslak_pinned_runs": 0.0,
-        "maslak_slow_runs": 0.0,
-        "maslak_worst_yaw_rad_s": 3.6
-      },
-      "pass": true
-    },
-    "test_guard_in_front_bogaz": {
-      "failures": [],
-      "metrics": {
-        "bogaz_guard_behind_samples": 0.0
-      },
-      "pass": true
-    },
-    "test_guard_in_front_city": {
-      "failures": [],
-      "metrics": {
-        "city_01_guard_behind_samples": 0.0
-      },
-      "pass": true
-    },
-    "test_guard_in_front_galata": {
-      "failures": [],
-      "metrics": {
-        "galata_guard_behind_samples": 0.0
-      },
-      "pass": true
-    },
-    "test_guard_in_front_maslak": {
-      "failures": [],
-      "metrics": {
-        "maslak_guard_behind_samples": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_wall_head_on_tracks.gd": {
-    "test_head_on_bogaz": {
-      "failures": [],
-      "metrics": {
-        "bogaz_headon_through": 0.0
-      },
-      "pass": true
-    },
-    "test_head_on_city": {
-      "failures": [],
-      "metrics": {
-        "city_01_headon_through": 0.0
-      },
-      "pass": true
-    },
-    "test_head_on_galata": {
-      "failures": [],
-      "metrics": {
-        "galata_headon_through": 0.0
-      },
-      "pass": true
-    },
-    "test_head_on_maslak": {
-      "failures": [],
-      "metrics": {
-        "maslak_headon_through": 0.0
-      },
-      "pass": true
-    }
-  },
-  "test_water.gd": {
-    "test_material_builds_with_maps_and_uniforms": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_shader_no_screen_space_or_depth": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_slope_maps_centred_and_varied": {
-      "failures": [],
-      "metrics": {
-        "water_slope_sd_water_chop": 0.207,
-        "water_slope_sd_water_swell": 0.147
-      },
-      "pass": true
-    }
-  },
-  "test_wet_fx.gd": {
-    "test_rain_on_lens_follows_rain_and_preset": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_shaders_load": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_spray_activity_needs_speed_wet_road_and_grip": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_spray_has_two_emitters_and_follows_particle_scale": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_spray_only_nearest_cars_emit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_underglow_colour_is_violet_by_default": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_underglow_only_at_night_and_sunset": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_wharf_kit.gd": {
-    "test_city_scene_builds_with_harbour_kit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_city_waterfront_is_a_port_mix": {
-      "failures": [],
-      "metrics": {
-        "cranes": 7.0,
-        "harbour_asset_types": 7.0,
-        "high_masts": 3.0,
-        "old_sheds": 1.0,
-        "stacks": 12.0,
-        "waterfront_buildings": 10.0
-      },
-      "pass": true
-    },
-    "test_harbour_buildings_ship_with_lods": {
-      "failures": [],
-      "metrics": {
-        "harbour_buildings": 8.0
-      },
-      "pass": true
-    },
-    "test_props_ship_with_lights_and_lods": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_wharf_port.gd": {
-    "test_nothing_is_placed_on_the_road_side": {
-      "failures": [],
-      "metrics": {
-        "port_max_lateral_m": -17.0
-      },
-      "pass": true
-    },
-    "test_port_builds_and_low_is_lighter": {
-      "failures": [],
-      "metrics": {
-        "port_instances_high": 739.0,
-        "port_instances_low": 431.0
-      },
-      "pass": true
-    },
-    "test_yard_shows_on_the_first_frame_the_camera_is_near": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_window_close_music.gd": {
-    "test_close_request_releases_music_and_takes_over_quit": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    }
-  },
-  "test_world_materials.gd": {
-    "test_apply_leaves_no_blank_surface": {
-      "failures": [],
-      "metrics": {
-        "roots": 30.0,
-        "surfaces_bound": 448.0
-      },
-      "pass": true
-    },
-    "test_glb_names_all_bound": {
-      "failures": [],
-      "metrics": {
-        "glb_distinct_names": 87.0,
-        "glb_files": 157.0,
-        "glb_surfaces": 1001.0
-      },
-      "pass": true
-    },
-    "test_json_names_all_bound": {
-      "failures": [],
-      "metrics": {
-        "json_names": 122.0
-      },
-      "pass": true
-    },
-    "test_shared_instances_across_buildings": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_stone_plinth_is_textured_sandstone": {
-      "failures": [],
-      "metrics": {},
-      "pass": true
-    },
-    "test_textures_referenced_exist": {
-      "failures": [],
-      "metrics": {
-        "textures_referenced": 177.0
-      },
-      "pass": true
-    }
-  },
-  "test_yildirim_details.gd": {
-    "test_every_new_asset_glb_loads_with_collider_lod1_and_budget": {
-      "failures": [],
-      "metrics": {
-        "tris_lod0_yd_bus_shelter": 898.0,
-        "tris_lod0_yd_delivery_van": 1284.0,
-        "tris_lod0_yd_delivery_van_blue": 1284.0,
-        "tris_lod0_yd_dolmus": 1562.0,
-        "tris_lod0_yd_market_stall_a": 1721.0,
-        "tris_lod0_yd_market_stall_b": 1721.0,
-        "tris_lod0_yd_market_stall_c": 1721.0,
-        "tris_lod0_yd_mosque": 2382.0,
-        "tris_lod0_yd_school_gate": 1839.0,
-        "tris_lod1_yd_bus_shelter": 176.0,
-        "tris_lod1_yd_delivery_van": 192.0,
-        "tris_lod1_yd_delivery_van_blue": 192.0,
-        "tris_lod1_yd_dolmus": 228.0,
-        "tris_lod1_yd_market_stall_a": 236.0,
-        "tris_lod1_yd_market_stall_b": 236.0,
-        "tris_lod1_yd_market_stall_c": 236.0,
-        "tris_lod1_yd_mosque": 544.0,
-        "tris_lod1_yd_school_gate": 380.0
-      },
-      "pass": true
-    },
-    "test_layout_appends_without_moving_anything": {
-      "failures": [],
-      "metrics": {
-        "instances_total": 1398.0,
-        "new_instances": 14.0,
-        "pre_buildings": 210.0,
-        "pre_lod2_buildings": 377.0
-      },
-      "pass": true
-    },
-    "test_no_new_prop_in_the_road_corridor_or_the_forbidden_stretches": {
-      "failures": [],
-      "metrics": {
-        "min_new_prop_distance_to_centreline_m": 6.2,
-        "mosque_distance_to_centreline_m": 25.5
-      },
-      "pass": true
-    },
-    "test_scene_builds_the_details_without_missing_props_or_unbound_materials": {
-      "failures": [],
-      "metrics": {
-        "missing_props": 0.0,
-        "prop_instances": 780.0,
-        "signs_dropped_overlap": 31.0,
-        "yd_multimesh_nodes": 26.0
-      },
-      "pass": true
-    }
-  },
-  "test_drift_harbour_autopilot.gd": {
-    "test_drift_harbour_runs_without_recovery": {
-      "failures": [],
-      "metrics": {
-        "drift_harbour_stuck": 0,
-        "drift_harbour_teleports": 0
+        "scenes_instantiated": 5
       },
       "pass": true
     }

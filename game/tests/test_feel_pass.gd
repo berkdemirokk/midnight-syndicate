@@ -96,7 +96,7 @@ func test_retry_scene_starts_countdown_sooner() -> void:
 	await frames(1)
 	var first: int = await _frames_on_grid(scene)
 	scene.retry()
-	await frames(1)
+	await frames(3)  # retry() builds the new race one frame after the old world is freed (gap audit row 2)
 	check(scene.race.state == RaceManager.State.GRID, "retry not on the grid")
 	var again: int = await _frames_on_grid(scene)
 	metric("first_race_grid_frames", first)

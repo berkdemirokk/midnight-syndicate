@@ -32,16 +32,16 @@ BRAKE_REACH_M = 0.42  # a disc or caliper face further than this from every whee
 DEFAULT_NODE = {
     "M_Paint": "body", "M_Trim": "trim", "M_Carbon": "trim", "M_Glass": "glass", "M_Lens": "lights_front",
     "M_LightFront": "lights_front", "M_LightRear": "lights_rear", "M_Interior": "interior", "M_Chrome": "exhaust",
-    "M_Plate": "plate_rear",
+    "M_Plate": "plate_rear", "M_Wood": "trim",
 }
 KNOWN = ["M_Paint", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
-         "M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate"]
+         "M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood"]
 
 # Engine materials whose faces carry the source material's colour as a vertex colour (COLOR_0). A source car has about
 # 60 materials (chrome, projector glass, amber lamps, tan leather, yellow calipers) and the contract has 14, so a plain
 # merge paints every part of a group one flat colour. The vertex colour keeps the part colours with no extra surface and
 # no extra draw call. Faces of every other material get white: their look is a texture or the player's choice.
-VC_TARGETS = ("M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim")
+VC_TARGETS = ("M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Wood")
 VC_FLOOR = 0.012  # pure black parts keep a little diffuse, or they read as holes in the body
 RIM_SHADE_MIN = 0.5  # darkest wheel part against the bright alloy: M_Rim carries a shade, the player picks the colour
 # (0.16 was tried: a wheel in the default gunmetal read as a black disc; the baked shade below gives the depth)
@@ -85,6 +85,7 @@ SPEC = {
     "M_Interior": dict(base=(0.05, 0.05, 0.055, 1), roughness=0.7),
     "M_Chrome": dict(base=(0.9, 0.9, 0.92, 1), metallic=1.0, roughness=0.12),
     "M_Plate": dict(base=(1, 1, 1, 1), roughness=0.5),
+    "M_Wood": dict(base=(0.35, 0.18, 0.08, 1), roughness=0.4, coat=1.0, coat_rough=0.08),  # varnished woodie panels
 }
 
 
@@ -285,7 +286,7 @@ SMOOTH_PASSES = 3  # relaxation passes over the paint normals
 SMOOTH_NEIGHBOUR = 0.5  # weight of each neighbouring corner normal against the corner's own (1.0)
 
 
-def smooth_paint(verts, faces, minor_share=0.0):
+def smooth_paint(verts, faces, minor_share=0.0, unify_deg=0.0, passes=SMOOTH_PASSES):
     """LOD0 only: area-weighted vertex normals for the M_Paint faces of one bucket. Neighbours across an edge
     sharper than 40 degrees (panel gaps) do not blend. Vertices are welded by position: a source that splits vertices
     at UV or material seams would otherwise give each copy its own normal, and the clearcoat mirrors that jitter as dark
@@ -323,7 +324,7 @@ def smooth_paint(verts, faces, minor_share=0.0):
         ks = [key(vi) for vi in faces[fi][0]]
         for i, k in enumerate(ks):
             nbr.setdefault(k, set()).update((ks[i - 1], ks[(i + 1) % len(ks)]))
-    for _ in range(SMOOTH_PASSES):
+    for _ in range(passes):
         at = {}
         for fi, corners in out.items():
             for vi, n in zip(faces[fi][0], corners):
@@ -342,6 +343,36 @@ def smooth_paint(verts, faces, minor_share=0.0):
         out = nxt
     if minor_share > 0:
         out = weight_minor_corners(out, face_n, faces, key, minor_share)
+    if unify_deg > 0:
+        out = unify_corners(out, faces, key, math.cos(math.radians(unify_deg)))
+    return out
+
+
+def unify_corners(out, faces, key, cos_group):
+    """paint_unify_deg (config): at each welded position, corner normals within the angle of a group's first corner
+    take the group's mean. The 40 degree test above is per face, so three faces round one point can end with three
+    normals 5-30 degrees apart on one smooth panel: the GLB splits the point into copies, each copy sees half its
+    neighbours, and the clearcoat shows a seam (Kestrel Strike: 59 of the worst 120 noise vertices)."""
+    at = {}
+    for fi, corners in out.items():
+        for ci, vi in enumerate(faces[fi][0]):
+            at.setdefault(key(vi), []).append((fi, ci))
+    for refs in at.values():
+        seeds, groups = [], []
+        for fi, ci in refs:
+            n = out[fi][ci]
+            for seed, g in zip(seeds, groups):
+                if n.dot(seed) >= cos_group:
+                    g.append((fi, ci))
+                    break
+            else:
+                seeds.append(n)
+                groups.append([(fi, ci)])
+        for g in groups:
+            if len(g) > 1:
+                mean = sum((out[fi][ci] for fi, ci in g), Vector((0.0, 0.0, 0.0))).normalized()
+                for fi, ci in g:
+                    out[fi][ci] = mean
     return out
 
 
@@ -673,8 +704,13 @@ def scale_lenses(cfg):
             bm.free()
 
 
+def weld_key(co):
+    return (round(co.x * 1e5), round(co.y * 1e5), round(co.z * 1e5))  # 0.01 mm
+
+
 def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
-    load_source(src, bool(cfg.get("merge_vertices")))
+    weld = bool(cfg.get("merge_vertices"))
+    load_source(src, weld)
     if cfg.get("add_plate"):
         add_plate(cfg)
     if cfg.get("add_brakes"):
@@ -719,6 +755,11 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
     # the repaint with no extra surface, and its faces carry this shade as the vertex colour: the stripes read as a
     # darker tone of whatever paint the player picks (M_Paint multiplies its albedo by the vertex colour).
     paint_shade = cfg.get("paint_shade", {})
+    # "node_boxes": [{"node", "min", "max", "materials", "pivot"}]: faces of those engine materials whose centre is in the
+    # box (Blender space) go to a node of their own, origin at the pivot. A stock wing welded into a one-piece body
+    # becomes a "wing" node that CarVisual can tilt.
+    node_boxes = cfg.get("node_boxes", [])
+    box_pivot = {nb["node"]: Vector(nb["pivot"]) for nb in node_boxes}
     mats_used = {}
     rim_area = {}  # source colour -> face area among the M_Rim faces
     rim_face = {}  # source colour -> area of the M_Rim faces that look away from the car: the wheel face (spokes)
@@ -772,10 +813,17 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
                 node = DEFAULT_NODE.get(target, "trim")
             if node == "drop":  # a whole source object dropped at this LOD (by_object)
                 continue
+            for nb in node_boxes:
+                if not routed and target in nb["materials"] and all(
+                        nb["min"][k] <= f.center[k] <= nb["max"][k] for k in range(3)):
+                    node = nb["node"]
+                    break
             b = buckets.setdefault(node, {"verts": [], "faces": [], "map": {}})
             idx = []
             for vi in f.vertices:
-                key = (o.name, vi)
+                # weld: the importer leaves some UV-seam copies apart (same place, same normal), and every copy on the
+                # paint met the noise test with one side of its neighbours missing (Kestrel Strike: 93 of the worst 134)
+                key = (o.name, weld_key(me.vertices[vi].co) if weld else vi)
                 if key not in b["map"]:
                     b["map"][key] = len(b["verts"])
                     b["verts"].append(me.vertices[vi].co + me.vertices[vi].normal * lift.get(src_mat, 0.0))
@@ -811,7 +859,7 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
 
     for name in sorted(buckets):
         b = buckets[name]
-        origin = centres[name.replace("brake_", "wheel_")][0] if name[:6] in ("wheel_", "brake_") else Vector((0, 0, 0))
+        origin = centres[name.replace("brake_", "wheel_")][0] if name[:6] in ("wheel_", "brake_") else box_pivot.get(name, Vector((0, 0, 0)))
         me = bpy.data.meshes.new(name)
         bm = bmesh.new()
         bverts = [bm.verts.new(v - origin) for v in b["verts"]]
@@ -821,7 +869,9 @@ def build_lod(src, cfg, level, out_dir, stats, colours, metallic):
             slot_mats.append(materials[mname])
         loop_normals, loop_cols = [], []
         # paint_minor_share (config): face-weighted normals at crease slivers, see weight_minor_corners
-        paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0)) if level == 0 else {}
+        paint_norms = smooth_paint(b["verts"], b["faces"], cfg.get("paint_minor_share", 0.0),
+                                   cfg.get("paint_unify_deg", 0.0),
+                                   cfg.get("paint_passes", cfg.get("paint_smooth_passes", SMOOTH_PASSES))) if level == 0 else {}
         # Far LODs: one mean shade for the whole rim. The collapse to 12 % of the wheel smears the per-corner pocket
         # shade over the spoke faces (blotchy rims, left and right wheels different, measured on the LOD1 files).
         rim_flat = None

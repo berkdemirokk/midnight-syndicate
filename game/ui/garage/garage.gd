@@ -29,10 +29,30 @@ const DOUBLE_TAP_PX: float = 40.0
 const KEY_ENERGY: float = 1.2  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
 const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
-const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black
+const FILL_ENERGY: float = 0.5  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
 const FILL_PITCH_DEG: float = -30.0
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
+## Rim (2026-12-07, showroom polish): a shadowless light from behind the car toward the lens, following the camera like
+## the fill. It draws a cool edge along the roof line, the shoulders and the wing, so the silhouette lifts off the dark
+## room instead of melting into it. Low diffuse (it lights what the lens cannot see) and a soft glint.
+const RIM_ENERGY: float = 0.6
+## Stage (2026-12-08, lane B round 4): one soft shadowless spot straight down on the turntable. The plate was the
+## darkest thing near the car; the pool lifts the stage off the floor and draws a soft highlight along the roof and deck.
+const STAGE_ENERGY: float = 2.2
+const STAGE_SPECULAR: float = 0.45
+const STAGE_HEIGHT_M: float = 5.5
+const STAGE_ANGLE_DEG: float = 34.0  ## the pool reaches about the turntable edge (2.85 m) at the floor
+const STAGE_COLOUR: Color = Color(1.0, 0.97, 0.93)
+## The lit pool on the plate itself is the floor shader's pad (albedo + a little emission), so it reads on Low too and
+## adds no light on the car. Round 4 had the pad at (0.22, 0.24, 0.3) over the default 4.5 m radius: wider than the
+## 2.85 m plate, so no pool shape showed. A warm pad that falls off inside the plate draws the lit stage.
+const STAGE_POOL_COLOUR: Color = Color(1.0, 0.95, 0.88)
+const STAGE_POOL_COLOUR_LOW: Color = Color(1.25, 1.19, 1.1)  ## no mirror and no stage spot on Low: a brighter pad
+const STAGE_POOL_RADIUS_M: float = 1.9
+const RIM_SPECULAR: float = 0.5
+const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
+const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
 const PROBE_INTENSITY: float = 3.0  ## the paint's gloss is the probe: soft light strips above, a lit floor below
 ## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
 ## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
@@ -57,6 +77,9 @@ const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stag
 ## with a bulging nose and every panel ripple magnified (owner, 2026-12-03). 0.72 is the 6.1 m of the 11-29 frames.
 const FIT_FILL: Dictionary = {"front": 0.72, "rear34": 0.9}
 const FIT_FILL_DEFAULT: float = 1.0
+## Framing per car class (2026-12-07): a hatch fills less of the frame than a supercar, so the showroom keeps their sizes
+## apart instead of blowing every car up to the same silhouette. Missing class: 1.0.
+const CLASS_FILL: Dictionary = {"hatch": 0.86, "street": 0.94, "classic": 0.94, "muscle": 0.97}
 const FIT_VOXEL_M: float = 0.06  ## silhouette sampling cell (a box's empty 3/4 corners framed the car 18 % small)
 const FIT_STEPS: int = 8
 const SHIFT_RATE: float = 6.0  ## 1/s, how fast the aim follows a new view's fitted shift
@@ -79,6 +102,7 @@ var _camera: Camera3D
 var _probe: ReflectionProbe
 var _key: DirectionalLight3D
 var _fill: DirectionalLight3D
+var _rim: DirectionalLight3D
 var _env: Environment
 var _set: ShowroomSet
 var _hud: GarageHud
@@ -400,6 +424,27 @@ func _build_lights() -> void:
 	_fill.shadow_enabled = false
 	_fill.rotation_degrees = Vector3(FILL_PITCH_DEG, 180.0, 0.0)
 	_lights.add_child(_fill)
+	_rim = DirectionalLight3D.new()
+	_rim.name = "Rim"
+	_rim.light_color = RIM_COLOUR
+	_rim.light_energy = RIM_ENERGY
+	_rim.light_specular = RIM_SPECULAR
+	_rim.shadow_enabled = false
+	_rim.rotation_degrees = Vector3(RIM_PITCH_DEG, 0.0, 0.0)
+	_lights.add_child(_rim)
+	if Settings.get_preset_id() != "low":  # Low keeps the layout with cheaper light: no stage spot
+		var stage := SpotLight3D.new()
+		stage.name = "Stage"
+		stage.light_color = STAGE_COLOUR
+		stage.light_energy = STAGE_ENERGY
+		stage.light_specular = STAGE_SPECULAR
+		stage.shadow_enabled = false  # the key draws the one shadow
+		stage.spot_range = STAGE_HEIGHT_M + 2.0
+		stage.spot_angle = STAGE_ANGLE_DEG
+		stage.spot_angle_attenuation = 2.5  # soft rim to the pool
+		stage.position = Vector3(0.0, STAGE_HEIGHT_M, 0.0)
+		stage.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+		_lights.add_child(stage)
 
 
 ## The fill travels along the camera's view on the floor plane, FILL_YAW_DEG to one side and FILL_PITCH_DEG down.
@@ -408,6 +453,8 @@ func _aim_fill() -> void:
 		return
 	var view: Vector3 = -_camera.global_transform.basis.z
 	_fill.rotation = Vector3(deg_to_rad(FILL_PITCH_DEG), atan2(view.x, view.z) + PI + deg_to_rad(FILL_YAW_DEG), 0.0)
+	if _rim != null:  # shines back toward the lens: its -Z runs against the view
+		_rim.rotation = Vector3(deg_to_rad(RIM_PITCH_DEG), atan2(view.x, view.z), 0.0)
 
 
 func _build_probe() -> void:
@@ -534,7 +581,8 @@ func _plate_material() -> ShaderMaterial:
 	var pm: ShaderMaterial = ShowroomSet.make_floor_material(2.6, 40.0)
 	pm.set_shader_parameter("fade_start", 30.0)
 	pm.set_shader_parameter("albedo_dark", Color(0.045, 0.05, 0.062))
-	pm.set_shader_parameter("pool_colour", Color(0.22, 0.24, 0.3))
+	pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR)
+	pm.set_shader_parameter("pool_radius", STAGE_POOL_RADIUS_M)
 	pm.set_shader_parameter("roughness_base", PLATE_ROUGHNESS)
 	pm.set_shader_parameter("light_specular", 0.0)
 	pm.set_shader_parameter("reflection_strength", PLATE_MIRROR)
@@ -545,8 +593,7 @@ func _plate_material() -> ShaderMaterial:
 		_set.planar.call("add_target_material", pm)
 	else:  # Low: no mirror, so a dark stage with a lit pad under the car and a falloff to the rim (a flat grey disc read as cardboard)
 		pm.set_shader_parameter("albedo_dark", Color(0.055, 0.06, 0.075))
-		pm.set_shader_parameter("pool_colour", Color(0.82, 0.84, 0.88))
-		pm.set_shader_parameter("pool_radius", 2.4)
+		pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR_LOW)
 		pm.set_shader_parameter("roughness_base", 0.3)
 	return pm
 
@@ -566,6 +613,9 @@ func _build_hud() -> void:
 	_hud.car_step_pressed.connect(step_car)
 	_hud.car_action_pressed.connect(car_action)
 	_refresh_hud()
+	if GarageHud.guided_part() != "":  # first-ten-minutes guided upgrade (ROADMAP step 7): open on the parts, name the step
+		_hud.set_active_page("upgrades")
+		_hud.show_message("garage.guided", false, GarageHud.GUIDE_HOLD_S)
 
 
 ## Stats after one more level of the previewed part; empty when nothing is previewed or the part is maxed.
@@ -633,9 +683,9 @@ func _fit_orbit() -> void:
 		_view_shift[view] = sh
 
 
-## Share of the HUD's free rect the car fills in a preset view (width or height, whichever limits).
-static func fit_fill(view: String) -> float:
-	return float(FIT_FILL.get(view, FIT_FILL_DEFAULT))
+## Share of the HUD's free rect the car fills in a preset view (width or height, whichever limits), scaled by its class.
+func fit_fill(view: String) -> float:
+	return float(FIT_FILL.get(view, FIT_FILL_DEFAULT)) * float(CLASS_FILL.get(CarCatalog.class_id(car_id), 1.0))
 
 
 ## Screen rect (canvas px) of the car in a preset view once its fit is done (tests check it against the HUD's free rect).

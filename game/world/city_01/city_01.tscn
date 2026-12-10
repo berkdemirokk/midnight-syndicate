@@ -5,10 +5,14 @@
 
 [node name="City01" type="Node3D"]
 script = ExtResource("1_builder")
-track_name = "Arden Bay"
+track_name = "City 01"
+impostor_walls = true
 catalog_path = "res://assets/world/kits/towers/catalog.json"
 sky_glow_colour = Color(0.3, 0.2, 0.13, 1)
 sky_mid_colour = Color(0.07, 0.11, 0.24, 1)
+lamp_pool_radius_m = 12.0
+lamp_pool_strength = 0.3
+lamp_pool_cool_gain = 2.0
 
 [node name="Geometry" type="Node3D" parent="."]
 

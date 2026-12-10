@@ -7,7 +7,7 @@ extends Node3D
 ## - a key spot with one soft shadow (not on Low), cool side fills, a pearl rim from behind;
 ## - a generated studio panorama mirrored in the paint (CarMaterials.set_reflection), so the body shows the strips;
 ## - a slow cinematic camera path, drag to orbit with inertia, auto-resume after the player lets go.
-## Tiers (quality): "full" mirror + shadow + reflection; "lite" (Low preset or phone fallback) no mirror, no shadow,
+## Tiers (quality): "full" mirror + shadow + reflection; "lite" (Low preset or phone fallback) a lower-resolution mirror, no shadow,
 ## reflection kept (one cheap extra pass on the paint only).
 ## Car frame: model nose toward +Z, tyre contact plane at y = 0.
 
@@ -15,7 +15,16 @@ const SHOWROOM_SET: Script = preload("res://world/garage_set/showroom_set.gd")
 const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_showroom.gd")
 const ROOM_TURN: float = PI  ## the room's sign wall faces the camera's rest direction: it stands behind the car
 const ROOM_RING_R: float = 2.85  ## the garage turntable radius (its floor ring is removed on this stage)
-const ROOM_FOG: float = 0.012  ## the room is 11 m out: the studio's 0.035 fog drowned it
+const MENU_CITY_TINT: Color = Color(0.5, 0.52, 0.6)  ## night skyline through the glass, dimmed: a soft city glow behind the car, not bright squares
+const GREY_KEY_GAIN: float = 1.45  ## a grey (low-saturation) paint gets a stronger key so its body lines read
+const GREY_MIRROR: float = 0.5  ## and a stronger studio mirror in the clear coat
+const MENU_EXPOSURE: float = 1.3  ## lead brief 2026-12-08: a lit showroom, not a dark room
+const MENU_HAZE: Color = Color(0.075, 0.09, 0.12)  ## deep blue-grey depth haze: the room falls off into a soft gradient, the city behind blurs
+const MENU_FOG: float = 0.035
+const MENU_KEY_ENERGY: float = 9.0
+const MENU_KEY: Color = Color(1.0, 0.86, 0.70)  ## warm key: the body lines catch a gold-white highlight
+const MENU_RIM: Color = Color(0.62, 0.78, 1.0)  ## cool rims from behind on both sides: the silhouette separates from the room
+const MENU_LITE_MIRROR: float = 0.35  ## phone/Low floor mirror resolution: one car on a still stage, the menu can afford it
 const PLANAR: Script = preload("res://fx/planar_reflection.gd")
 
 const TARGET: Vector3 = Vector3(0.0, 0.62, 0.0)
@@ -64,6 +73,7 @@ var camera: Camera3D
 var floor_material: ShaderMaterial
 var planar: Node = null
 var env: Environment
+var key: SpotLight3D
 
 var _yaw_off: float = 0.0  ## player's drag offset from the cinematic path, radians
 var _pitch_off: float = 0.0
@@ -84,16 +94,41 @@ func _init(q: String = "full") -> void:
 func _ready() -> void:
 	var built: Dictionary = build_studio(self, quality, true, true, false)
 	env = built["env"]
-	env.fog_density = ROOM_FOG
+	env.fog_density = MENU_FOG
+	env.tonemap_exposure *= MENU_EXPOSURE
+	env.fog_light_color = MENU_HAZE
 	floor_material = built["floor_material"]
 	planar = built["planar"]
+	if planar == null:  # lite tier: the menu still gets the glossy floor mirror, at a lower resolution
+		planar = PLANAR.new()
+		planar.name = "FloorMirror"
+		planar.set("plane_height", 0.0)
+		planar.set("resolution_fraction", MENU_LITE_MIRROR)
+		planar.set("max_distance_m", 30.0)
+		add_child(planar)
+		planar.call("add_target_material", floor_material)
+		planar.call("set_enabled", true)
+	key = get_node("Key") as SpotLight3D
+	key.light_color = MENU_KEY
+	key.light_energy = MENU_KEY_ENERGY
+	var rim: SpotLight3D = get_node("Rim") as SpotLight3D
+	rim.light_color = MENU_RIM
+	rim.light_energy = 9.0
+	_spot(self, Vector3(6.0, 1.9, -4.5), MENU_RIM, 7.0, 30.0, false).name = "RimR"
+	(get_node("RimR") as SpotLight3D).spot_range = 10.0
 	var room := Node3D.new()
 	room.name = "Room"
 	room.rotation.y = ROOM_TURN
 	add_child(room)
-	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0)
+	GARAGE_ROOM.build(room, floor_material, ROOM_RING_R, 0.0, GARAGE_ROOM.CITY_PHOTO, MENU_CITY_TINT)
 	for n: String in ["TurntableGlow", "TurntableLip"]:  # no turntable here: the floor ring ran through the car plate text
 		room.get_node(n).queue_free()
+	# Glossy dark floor (after the room's polished-concrete setup): a wet-black mirror under the car.
+	floor_material.set_shader_parameter("concrete_gain", 0.05)
+	floor_material.set_shader_parameter("roughness_base", 0.1)
+	floor_material.set_shader_parameter("rough_var", 0.06)
+	floor_material.set_shader_parameter("reflection_strength", 0.95)
+	floor_material.set_shader_parameter("reflection_smear", 0.005)
 	_pivot = Node3D.new()
 	_pivot.name = "CarPivot"
 	add_child(_pivot)
@@ -153,7 +188,7 @@ func _path_yaw() -> float:
 func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
 	var half_h: float = tan(deg_to_rad(CAMERA_FOV) * 0.5)
 	var span: float = maxf(right - left, 0.1) * fill
-	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), PHONE_DIST_K * BASE_DIST, BASE_DIST * 2.6)
+	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.86, BASE_DIST * 2.6)  # 0.86: the menu hero fills about half the screen height, nose and tail in frame
 	var vis_w: float = 2.0 * half_h * aspect * _fit_dist
 	if camera != null:
 		camera.h_offset = -((left + right) * 0.5 - 0.5) * vis_w
@@ -196,10 +231,12 @@ func show_car(id: String) -> void:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	# The studio photo pass mirrored its softboxes through the body ripples as white blotches on the door, wing and arch
-	# (fx/r4-paint, 2026-12-04). The lite tier (Low, the phone default) drops it as the garage does: the sky radiance
-	# carries the gloss and the phone saves a pass over the body. The full tier reads a softer mip.
-	if quality == "full":
-		CarMaterials.set_reflection(car, studio_pano(), MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)
+	# (fx/r4-paint, 2026-12-04). The garage drops it on Low; the menu keeps it on every tier (one car on a still stage) and
+	# reads the softest mip, so the clear coat carries soft softbox highlights rather than blotches.
+	var grey: bool = BrandPaint.for_car(id).s < 0.2  # lead 2026-12-08: the default grey read matte
+	if key != null:
+		key.light_energy = MENU_KEY_ENERGY * (GREY_KEY_GAIN if grey else 1.0)
+	CarMaterials.set_reflection(car, studio_pano(), GREY_MIRROR if grey else MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)  # menu: both tiers, the paint needs the softbox highlights (lead 2026-12-08)
 
 
 ## The studio set, shared by this stage (main menu) and the garage: environment, glossy floor with a planar mirror on

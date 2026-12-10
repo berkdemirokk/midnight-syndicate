@@ -45,6 +45,9 @@ const HEAVY_HIT_IMPULSE := 6000.0
 const MIN_HIT_IMPULSE := 700.0
 const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifting off is audible as a change of timbre
 const LOAD_TILT_OFF := 0.75
+## Every one-shot this script plays; RaceScene loads them before the race so the first nitro, shift or hit does not read a
+## WAV on the main thread mid-race (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2c).
+const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"impact_heavy", &"impact_light"]
 const SHIFT_POP_DB := -11.0  ## small pop on every hard upshift, under the engine
 const PEAK_DECAY := 2.5  ## 1/s, throttle peak memory: the blow-off fires on a lift from a recent peak, even when the input eases off over a few frames
 const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is not 10 stacked voices

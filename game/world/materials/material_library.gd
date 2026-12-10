@@ -238,6 +238,8 @@ static func _build(mat_name: String) -> Material:
 	var r: Dictionary = _recipes[mat_name]
 	if mat_name == "M_Asphalt":
 		return _asphalt()
+	if mat_name == "M_Cobble" and tuning.wet_cobble:
+		return _wet_cobble()
 	if mat_name == "M_Paving" or mat_name == "M_Curb":
 		return _paving(mat_name, r)
 	if mat_name == "M_Water":
@@ -546,6 +548,28 @@ static func _asphalt() -> ShaderMaterial:
 	return sm
 
 
+## Granite setts on the wet asphalt shader (Galata, Ortakoy plaza): a wet night street of setts darkens, holds puddles
+## and mirrors the shop lights like the asphalt roads (owner quality bar 2026-12-07: "wet reflective paving"). Same
+## world-XZ projection and tile as the StandardMaterial it replaces; no procedural asphalt wear and no rotated second read.
+static func _wet_cobble() -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.resource_name = "M_Cobble"
+	sm.shader = load(ASPHALT_SHADER) as Shader
+	var set_tex: Dictionary = _cc0_set(CC0_OVERRIDES["M_Cobble"][0])
+	sm.set_shader_parameter("albedo_tex", _tex(set_tex["basecolor"]))
+	sm.set_shader_parameter("normal_tex", _tex(set_tex["normal"]))
+	sm.set_shader_parameter("roughness_tex", _tex(set_tex["roughness"]))
+	sm.set_shader_parameter("tile_metres", float(CC0_OVERRIDES["M_Cobble"][1]))
+	sm.set_shader_parameter("tint", Color(0.9, 0.87, 0.83))  # the warm lift of the StandardMaterial setts
+	sm.set_shader_parameter("dry_detail", 0.0)  # no repair patches, drain grates or oil bands on setts
+	sm.set_shader_parameter("anti_tile", 0.0)
+	sm.set_shader_parameter("wetness", 1.0)
+	sm.set_shader_parameter("puddle_level", tuning.asphalt_puddle_level)
+	sm.set_shader_parameter("rain_intensity", tuning.asphalt_rain)
+	sm.set_shader_parameter("specular_scale", 1.0)
+	return sm
+
+
 ## Sidewalk slabs and kerb stones: the recipe colour, lifted like the old StandardMaterial, with the stone shader.
 static func _paving(mat_name: String, r: Dictionary) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
@@ -629,6 +653,7 @@ static func _impostor(building_id: String) -> ShaderMaterial:
 	sm.set_shader_parameter("glow_energy", float(_recipes["M_ImpostorAtlas"]["emit_strength"]) * tuning.window_energy_scale)
 	sm.set_shader_parameter("glow_threshold", tuning.window_glow_threshold)
 	sm.set_shader_parameter("glow_saturation", tuning.window_glow_saturation)
+	sm.set_shader_parameter("far_coverage", 1.0)  # the impostor textures carry mips: see window_atlas.gdshader
 	return sm
 
 

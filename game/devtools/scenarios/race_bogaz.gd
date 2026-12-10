@@ -90,6 +90,11 @@ func run() -> void:
 	tree.root.close_requested.connect(func() -> void: print("race_bogaz: WM close requested (ignored)"))
 	tree.root.focus_exited.connect(func() -> void: print("race_bogaz: window lost focus"))
 	tree.root.tree_exiting.connect(func() -> void: print("race_bogaz: tree exiting at %.1f s" % (Time.get_ticks_msec() / 1000.0)))
+	if "--perf-card" in OS.get_cmdline_user_args():  # look check of the TestFlight perf card (plan Track F1)
+		Settings.perf_card = true
+		PerfCard.begin_session(tree)
+		if PerfCard.instance() != null:
+			PerfCard.instance().attach_race(_scene)
 	_scene.race.countdown_tick.connect(_on_tick)
 	_scene.race.race_started.connect(_on_go)
 	_scene.race.lap_completed.connect(_on_lap_completed)
@@ -118,6 +123,8 @@ func run() -> void:
 	var since_go: float = (Time.get_ticks_msec() - _go_ms_value) / 1000.0
 	if since_go < RACING_SHOT_S:
 		await cap.wait_seconds(RACING_SHOT_S - since_go)
+	print("race_bogaz: place %d of %d at %.2f s after GO, %.0f km/h, perfect start %s" % [_scene.race.get_position(_scene.player),
+		OPPONENTS + 1, _scene.race.race_time, _scene.player.speed_kmh, str(_scene.player.launch_perfect)])
 	if short_run:
 		await cap.shot("racing_10s_%s" % _preset_arg())
 		return

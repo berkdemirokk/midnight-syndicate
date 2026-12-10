@@ -23,13 +23,29 @@ const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider 
 ## Chase presets {rest distance m, top-speed distance m, height m, look height m, look-ahead m, vertical FOV at rest and at top speed (deg, at 16:9)}:
 ## A is the old rig, B is the owner pick (a medium lens: the car fills about 40-48 % of the frame width at cruise with the road ahead and the
 ## whole car in view; the 31 deg lens that reached 55-62 % cropped the tail and flattened the speed, rejected 2026-12-04), C sits closer still.
-## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C after the harness "--".
-const CAMERA_PRESET: String = "B"
+## D is the feel-first rig (owner direction 2026-12-08, after the iPhone 15/16 Pro test): lower and wider, the car
+## about a fifth of the frame height (B gave about a third), the lens opening 62 -> 80 with speed. 4.25 m read 21 % at
+## 3 s but closed in to ~30 % braking at 10 s (overnight round 2026-12-08): 4.75 m and a smaller braking lunge hold 22-25 %.
+## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C|D after the harness "--".
+const CAMERA_PRESET: String = "D"
 const PRESETS: Dictionary = {
 	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
-	"B": {"rest": 4.6, "top": 5.1, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 42.0, "fov_top": 52.0},
+	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 58.0},
 	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
+	"D": {"rest": 4.75, "top": 5.0, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
+	## N is the near chase (owner feedback 2026-12-09, "we only watch the car's rear"): lower and closer, the look point further
+	## ahead so the car sits in the lower third and the road fills the frame; more pull-back and lens with speed. Height 1.55 m
+	## (was 0.86): from below the rear-wing line the wing cut the road ahead in every race frame (GPU capture 2026-12-09).
+	"N": {"rest": 4.6, "top": 5.4, "height": 1.55, "look_h": 1.15, "ahead": 14.0, "fov_rest": 64.0, "fov_top": 86.0},
+	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
+	"F": {"rest": 6.0, "top": 6.9, "height": 2.0, "look_h": 1.0, "ahead": 15.0, "fov_rest": 60.0, "fov_top": 78.0},
 }
+## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
+## (a PRESETS key each), bumper/hood are HOOD-mode mounts. The choice is kept in ViewStore.
+const ViewStore = preload("res://camera/camera_view_store.gd")
+const VIEWS: PackedStringArray = ["near", "far", "bumper", "hood"]
+const DEFAULT_VIEW: String = "near"
+const VIEW_PRESET: Dictionary = {"near": "N", "far": "F"}
 const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
 const BRAKE_ATTACK_S: float = 0.14
@@ -39,49 +55,66 @@ const LANDING_DIP_S: float = 0.3
 
 @export var target: ArcadeCar: set = set_target
 @export var mode: Mode = Mode.CHASE
+var view: String = DEFAULT_VIEW  ## current player view (one of VIEWS)
+var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch file
 @export_group("Chase")
 @export var distance_rest_m: float = 4.5
 @export var distance_top_m: float = 5.9
 @export var height_m: float = 1.18
 @export var look_ahead_m: float = 9.0
 @export var look_height_m: float = 0.45
+@export var tail_local: Vector3 = Vector3(0.0, -0.3, 2.3)  ## rear bumper bottom in car space, kept in frame by _keep_tail_in_frame
+@export var tail_max_ndc: float = 0.97  ## lowest the tail point may sit, as a share of the half frame below the centre: where it sits on Bogaz at 189 km/h, the framing the owner accepted (2026-12-07)
 @export var wide_look_drop_m: float = 1.4  ## look point lowered by this x (1 - 16:9 / aspect) on a wider screen: its shorter view would crop the tail lamps
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
 @export var offset_smooth_s: float = 0.2  ## critically damped smoothing time of the offsets
-@export var drift_swing_m: float = 1.2
+@export var dir_smooth_s: float = 0.32  ## (0.25 before 2026-12-09: the longer lag shows the car's flank in turns and drifts) critically damped smoothing time of the travel direction: the car turns in the frame before the camera follows
+@export var drift_swing_m: float = 1.6
 @export var drift_swing_norm_deg: float = 30.0
 @export var fallback_top_speed_kmh: float = 286.0  ## used when the car has no spec
 @export var min_distance_m: float = 2.4
 @export_group("Look, roll and speed feel")
-@export var look_inside_m: float = 3.0  ## look point shift toward the inside of a corner, at full yaw
+@export var look_inside_m: float = 3.6  ## look point shift toward the inside of a corner, at full yaw
 @export var look_smooth_s: float = 0.35  ## time constant of the look shift
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
 @export var look_ahead_speed_gain: float = 0.65  ## the look point reaches this much further ahead at top speed (the horizon opens, the road rushes)
 @export var fov_curve: float = 1.35  ## response exponent of the speed FOV: above 1 the lens opens slowly then surges at the top end
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
-@export var speed_drop_m: float = 0.14  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
-@export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at full shake speed
-@export var speed_shake_from_kmh: float = 150.0
-@export var speed_shake_full_kmh: float = 240.0
+@export var speed_drop_m: float = 0.26  ## camera lowered by this much at top speed: more road rushes under the lens (0.06 did not read)
+@export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at top speed (speed_shake_level 1)
+@export var speed_shake_from_kmh: float = 120.0  ## (190 before the 2026-12-09 speed-feel lane) the speed shake and the road rumble start here and grow to the car's top speed
+@export var speed_shake_exp: float = 1.6  ## response exponent above speed_shake_from_kmh: a faint start, most of it in the last third
 @export var speed_shake_hz: float = 35.0
+@export var road_rumble_m: float = 0.009  ## vertical road-surface rumble at top speed (three incommensurate tones, reads as tarmac texture, not as a sine)
+@export var road_rumble_pitch_deg: float = 0.12  ## matching pitch tremor at top speed: at 4 m behind the car a rotation reads where a centimetre of travel does not
+@export var steady_shake_mul: float = 0.4  ## Steady camera style: share of the speed shake, road rumble and sway
 @export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
-@export var corner_swing_m: float = 0.4  ## camera drifts to the outside of a corner at full yaw
+@export var brake_lag_share: float = 0.3  ## share of accel_lag_m the camera comes closer under braking: the full lunge put the car at ~30 % of the frame
+@export var corner_swing_m: float = 1.05  ## (0.7 before 2026-12-09) camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
 @export var speed_sway_m: float = 0.022  ## low-frequency sway at full shake speed
 @export var speed_sway_hz: float = 6.0
 @export var bump_rumble_m: float = 0.03  ## vertical rumble on kerbs and rough ground at full bump
 @export var landing_dip_m: float = 0.1  ## camera drops this far after a full landing, eased back
-@export var nitro_kick_back_m: float = 0.85  ## camera pushed back on nitro ignition, eased to 0
+@export var vertical_lag_s: float = 0.1  ## the camera follows the car's height this much later: bumps and landings move the car in the frame
+@export var vertical_lag_max_m: float = 0.25  ## clamp of that lag (a long slope does not drop the camera behind)
+@export var scrape_tap: float = 0.25  ## trauma at the first tick of a wall scrape (short; the rumble carries the rest)
+@export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
+@export var nitro_kick_back_m: float = 1.2  ## (0.85 before 2026-12-09, a stronger kick) camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
+@export var nitro_hold_back_m: float = 0.8  ## camera held back this far while nitro burns (under the ignition push)
+@export var steady_kick_mul: float = 0.35  ## Steady camera style: nitro FOV kick, ignition punch and launch spike at this share; no held nitro push-back
+@export var steady_speed_fov_mul: float = 0.6  ## Steady camera style: share of the rest-to-top speed FOV gain
+@export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 7.0  ## increased from 5.5 for stronger nitro presence
+@export var nitro_fov_kick: float = 9.0  ## (6 before 2026-12-09) +6 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
 @export var nitro_kick_rate: float = 12.0  ## faster attack (was 9.0)
 @export var fov_rate: float = 3.0  ## 1/s
 @export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
-@export var nitro_punch_deg: float = 5.0  ## increased from 3.0 for stronger ignition punch
+@export var nitro_punch_deg: float = 4.0  ## (2 before 2026-12-09) small ignition punch: the +6 kick eases in rather than spiking (was 5)
 @export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Launch")
 @export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
@@ -90,8 +123,8 @@ const LANDING_DIP_S: float = 0.3
 @export_group("Shake")
 @export var max_shake_m: float = 0.35
 @export var shake_hz: float = 16.0
-@export var trauma_decay: float = 1.2  ## per second
-@export var nitro_trauma: float = 0.12
+@export var trauma_decay: float = 1.8  ## per second (1.2 shook a full hit for 0.7 s; the owner wants it short)
+@export var nitro_trauma: float = 0.18
 @export var hit_impulse_full: float = 20000.0  ## impulse that adds full hit trauma
 @export var hit_trauma_max: float = 0.8
 @export_group("Wall")
@@ -101,8 +134,12 @@ const LANDING_DIP_S: float = 0.3
 @export var side_probe_m: float = 2.0  ## lateral reach of the side-wall probes
 @export var ceiling_probe_m: float = 2.0  ## how far above the camera the ceiling probe looks
 @export_group("Hood and orbit")
-@export var hood_offset: Vector3 = Vector3(0.0, 0.5, -0.6)
+@export var hood_offset: Vector3 = Vector3(0.0, 0.5, -0.6)  ## the mount HOOD mode uses now (set by apply_view)
 @export var hood_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
+@export var bonnet_offset: Vector3 = Vector3(0.0, 0.5, -0.6)  ## "hood" view: on the bonnet, just ahead of the windscreen
+@export var bonnet_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
+@export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -2.35)  ## "bumper" view: low at the nose (tail_local mirrored), the road rushes
+@export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 0.95
 @export var orbit_rate_rad_s: float = 0.09
@@ -110,6 +147,7 @@ const LANDING_DIP_S: float = 0.3
 @export var orbit_fov_deg: float = 38.0  ## long lens for the grid and finish orbit
 @export_group("Grid intro")
 @export var intro_fov_deg: float = 52.0  ## wide lens at the start of the intro, eased to the live lens
+@export var intro_arc_m: float = 4.0  ## the intro swings this far out to the car's side mid-way (a flyby, not a straight dolly)
 
 var trauma: float = 0.0  ## 0..1, shake strength is trauma squared
 var nitro_kick: float = 0.0  ## 0..1, eased nitro state that drives the FOV kick
@@ -138,6 +176,8 @@ var _fov_now: float = 62.0
 var _prev_fwd_speed: float = 0.0
 var _prev_comp: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _air_s: float = 0.0
+var _y_s: float = NAN  ## the car height the camera follows, vertical_lag_s behind
+var _scraping: bool = false
 var _shake_clock: float = 0.0
 var _kick_clock: float = KICK_CLOCK_IDLE_S
 var _launch_clock: float = KICK_CLOCK_IDLE_S
@@ -152,7 +192,7 @@ var _intro_from_look: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	apply_preset(_preset_id())
+	apply_view(_start_view())
 	_settings = get_node_or_null("/root/Settings")
 	_fov_now = fov_rest
 	fov = fov_rest
@@ -179,6 +219,49 @@ func _preset_id() -> String:
 		if a.begins_with("--camera="):
 			return a.trim_prefix("--camera=").to_upper()
 	return CAMERA_PRESET
+
+
+## Chase rig of a chase view; an explicit --camera=<preset> (captures) overrides both chase views.
+func _view_preset(v: String) -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--camera="):
+			return a.trim_prefix("--camera=").to_upper()
+	return str(VIEW_PRESET.get(v, CAMERA_PRESET))
+
+
+## --camview=<view> (captures) wins, then the saved view, then DEFAULT_VIEW.
+func _start_view() -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--camview="):
+			return a.trim_prefix("--camview=").to_lower()
+	return ViewStore.load_view(DEFAULT_VIEW, view_store_path)
+
+
+## Sets the rig for a view without changing mode (the grid and finish ORBIT keep running); unknown views fall back to DEFAULT_VIEW.
+func apply_view(v: String) -> void:
+	view = v if VIEWS.has(v) else DEFAULT_VIEW
+	match view:
+		"bumper":
+			hood_offset = bumper_offset
+			hood_look_local = bumper_look_local
+		"hood":
+			hood_offset = bonnet_offset
+			hood_look_local = bonnet_look_local
+		_:
+			apply_preset(_view_preset(view))
+
+
+## CHASE or HOOD, whichever the current view drives.
+func view_mode() -> Mode:
+	return Mode.HOOD if view == "bumper" or view == "hood" else Mode.CHASE
+
+
+## Next view in VIEWS, saved for the next race. Returns the new view.
+func cycle_view() -> String:
+	apply_view(VIEWS[(VIEWS.find(view) + 1) % VIEWS.size()])
+	ViewStore.save_view(view, view_store_path)
+	set_mode(view_mode())
+	return view
 
 
 ## Moves the hit and nitro connections to the new car, so a target set at any time gets trauma.
@@ -268,12 +351,17 @@ func _process(delta: float) -> void:
 			pos = _orbit_pos(xf)
 		_:
 			_step_chase(xf, delta)
-			pos = _chase_pos(xf, _dir, _off)
+			pos = _chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta)
 	global_position = pos
 	look_at(_look_point(xf), Vector3.UP)
 	_apply_roll()
+	var tremor: float = road_rumble_pitch_rad()
+	if tremor != 0.0:
+		rotate_object_local(Vector3.RIGHT, tremor)
 	var b: Basis = global_transform.basis
 	global_position = pos + _shake_offset(b) + _speed_shake_offset(b) + _rumble_offset(b)
+	if mode == Mode.CHASE:
+		_keep_tail_in_frame()
 
 
 ## Where the camera should be right now, without smoothing or shake.
@@ -303,23 +391,31 @@ func snap() -> void:
 	bump_n = 0.0
 	landing_dip = 0.0
 	_air_s = 0.0
+	_y_s = xf.origin.y
+	_scraping = false
 	_off_vel = Vector3.ZERO
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
-	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
+	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _kick_gain()
 	fov = _screen_fov(_fov_now)
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
+	if mode == Mode.CHASE:
+		_keep_tail_in_frame()
 
 
+## CHASE means "the player's view": with the bumper or hood view chosen it gives HOOD, so race_scene's set_mode(CHASE) at GO
+## keeps the saved view. ORBIT and HOOD are taken as given.
 func set_mode(new_mode: Mode) -> void:
-	mode = new_mode
+	mode = view_mode() if new_mode == Mode.CHASE else new_mode
 	snap()
 
 
-## In-race toggle between CHASE and HOOD. ORBIT is entered only through set_mode().
+## In-race camera button: the next view (near chase, far chase, bumper, hood). ORBIT is entered only through set_mode().
 func toggle_mode() -> void:
-	set_mode(Mode.HOOD if mode == Mode.CHASE else Mode.CHASE)
+	if _intro_t >= 0.0:
+		return  ## the grid flyby owns the camera until GO
+	cycle_view()
 
 
 ## Results-screen camera: a slow orbit around the car (ORBIT). Call when the race finishes.
@@ -333,7 +429,7 @@ func start_grid_intro(from_pos: Vector3, from_look: Vector3, duration_s: float) 
 	_intro_from_pos = from_pos
 	_intro_from_look = from_look
 	_intro_s = maxf(duration_s, MIN_DIV)
-	mode = Mode.CHASE
+	mode = view_mode()
 	snap()  ## resets the smoothed direction and offset, so the chase state the intro hands over to is current
 	_intro_t = 0.0
 
@@ -351,7 +447,12 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	_intro_t = minf(_intro_t + delta, _intro_s)
 	_step_chase(xf, delta)
 	var w: float = smoothstep(0.0, 1.0, _intro_t / _intro_s)
-	global_position = _intro_from_pos.lerp(_chase_pos(xf, _dir, _off), w)
+	var live: Vector3 = xf * hood_offset if mode == Mode.HOOD else _chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta)
+	# Flyby: the path bows out to the car's right and back, zero at both ends, so the hand-over to the live pose does not pop.
+	var side: Vector3 = xf.basis.x
+	side.y = 0.0
+	var arc: Vector3 = side.normalized() * (sin(PI * w) * intro_arc_m * _motion_gain()) if side.length_squared() > MIN_DIR_LEN_SQ else Vector3.ZERO
+	global_position = _intro_from_pos.lerp(live, w) + arc
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()
 	fov = _screen_fov(lerpf(intro_fov_deg, _fov_now, w))
@@ -366,7 +467,7 @@ func add_trauma(amount: float) -> void:
 ## FOV for the current speed, before the nitro kick. The response curve stays 0 at rest and
 ## exactly fov_top at top speed; above 1 the exponent makes the lens open slowly and surge at the end.
 func compute_base_fov() -> float:
-	return lerpf(fov_rest, fov_top, pow(_speed_t(), fov_curve))
+	return lerpf(fov_rest, fov_rest + (fov_top - fov_rest) * _speed_fov_gain(), pow(_speed_t(), fov_curve))
 
 
 ## Vertical FOV cap: horizontal FOV may grow at most max_hfov_gain_deg past the rest lens.
@@ -407,7 +508,7 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	add_trauma(minf(k, hit_trauma_max))
 	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
 	if k >= HAPTIC_HIT_MIN:
-		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))))
+		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))), 0.5, true)  # impact: skips the 250 ms gap (gap row 10)
 	# Differentiate wall vs rival impact by impulse strength (only impact_punch, not extra trauma)
 	if k > 0.5:  ## heavy wall hit
 		impact_punch = maxf(impact_punch, 4.0 * _motion_gain())
@@ -457,7 +558,8 @@ func _side_limit(origin: Vector3, side: Vector3) -> float:
 ## Smoothed look shift, roll and nitro push-back, all frame-rate independent.
 func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
-	kick_back_m = (nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t)) + launch_kick_back_m * launch_envelope()) * _motion_gain()
+	var ignition_m: float = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t))
+	kick_back_m = (maxf(ignition_m, nitro_hold_back_m * nitro_kick * (0.0 if _steady() else 1.0)) + launch_kick_back_m * launch_envelope()) * _motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
@@ -509,6 +611,14 @@ func _sample_vehicle_motion(delta: float) -> void:
 	else:
 		_air_s += delta
 	landing_dip = maxf(0.0, landing_dip - delta / LANDING_DIP_S)
+	# Wall scrape: a short tap when the guard contact starts, a rumble while it lasts (no blur, no lens change).
+	var scraping: bool = target.wall_contact_s() > 0.0 and target.speed_kmh > 30.0
+	if scraping and not _scraping:
+		add_trauma(scrape_tap)
+		Settings.buzz(15, 0.3)  # gap row 10: a tap under the thumb when the wall contact starts (15 ms, amp 0.3)
+	if scraping:
+		bump_n = maxf(bump_n, scrape_rumble)
+	_scraping = scraping
 
 
 func _apply_roll() -> void:
@@ -523,6 +633,16 @@ func _apply_roll() -> void:
 	global_transform = t
 
 
+## Offset that makes the camera follow the car's height vertical_lag_s late, clamped to vertical_lag_max_m.
+func _vertical_lag(y: float, delta: float) -> float:
+	if is_nan(_y_s) or vertical_lag_s <= 0.0:
+		_y_s = y
+		return 0.0
+	_y_s = lerpf(_y_s, y, 1.0 - exp(-delta / vertical_lag_s))
+	_y_s = clampf(_y_s, y - vertical_lag_max_m, y + vertical_lag_max_m)
+	return (_y_s - y) * _motion_gain()
+
+
 ## Critically damped spring on the offsets (Unity SmoothDamp form with the exact exponential).
 func _step_chase(xf: Transform3D, delta: float) -> void:
 	var goal_dir: Vector3 = _goal_dir(xf)
@@ -530,12 +650,14 @@ func _step_chase(xf: Transform3D, delta: float) -> void:
 	if not _initialised:
 		snap()
 		return
+	var wd: float = 2.0 / maxf(dir_smooth_s, MIN_DIV)
+	var ed: float = exp(-wd * delta)
+	var d0: Vector3 = _dir - goal_dir
+	var t0: Vector3 = (_dir_vel + d0 * wd) * delta
+	_dir_vel = (_dir_vel - t0 * wd) * ed
+	var nd: Vector3 = goal_dir + (d0 + t0) * ed
 	var w: float = 2.0 / maxf(offset_smooth_s, MIN_DIV)
 	var e: float = exp(-w * delta)
-	var d0: Vector3 = _dir - goal_dir
-	var t0: Vector3 = (_dir_vel + d0 * w) * delta
-	_dir_vel = (_dir_vel - t0 * w) * e
-	var nd: Vector3 = goal_dir + (d0 + t0) * e
 	nd.y = 0.0
 	_dir = nd.normalized() if nd.length_squared() > MIN_DIR_LEN_SQ else goal_dir
 	var d1: Vector3 = _off - goal_off
@@ -562,7 +684,8 @@ func _goal_dir(xf: Transform3D) -> Vector3:
 
 
 func _goal_offset() -> Vector3:
-	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m + accel_lag_m * accel_n * _motion_gain()
+	var lag: float = accel_lag_m * accel_n * (brake_lag_share if accel_n < 0.0 else 1.0)
+	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_t()) + kick_back_m + lag * _motion_gain()
 	# The preferred minimum is subordinate to a real obstacle: otherwise a wall
 	# closer than min_distance_m leaves the camera on the wrong side of it.
 	dist = minf(maxf(dist, min_distance_m), _wall_limit)
@@ -605,6 +728,23 @@ func _look_point(xf: Transform3D) -> Vector3:
 	return xf.origin + _dir * ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m)
 
 
+## Pitches the camera down just enough that the tail point (tail_local) sits no lower than tail_max_ndc of the half
+## frame below the centre. Slow, the camera is closer and the lens narrower: Galata at 106 km/h cut the plate at the
+## bottom edge while Bogaz at 189 km/h framed the whole car (owner, 2026-12-07). Runs on the final pose (after the
+## push-backs and shake), so at that speed and above it does nothing.
+func _keep_tail_in_frame() -> void:
+	# The car is drawn at its interpolated transform (physics interpolation on, the car keeps the inherited mode), the same
+	# one the rig follows. global_transform is the last physics tick: up to a tick ahead, so the pitch nudge jittered
+	# whenever frames and ticks did not line up one to one (iPhone build 22 diagnosis, 2026-12-08).
+	var v: Vector3 = global_transform.affine_inverse() * (target.get_global_transform_interpolated() * tail_local)
+	if v.z > -MIN_DIV:
+		return
+	var below: float = atan2(-v.y, -v.z)
+	var max_off: float = atan(tail_max_ndc * tan(deg_to_rad(fov) * 0.5))
+	if below > max_off:
+		rotate_object_local(Vector3.RIGHT, -(below - max_off))
+
+
 func _orbit_pos(xf: Transform3D) -> Vector3:
 	return _orbit_point(xf, minf(maxf(orbit_radius_m, min_distance_m), _orbit_limit))
 
@@ -616,12 +756,14 @@ func _orbit_point(xf: Transform3D, radius: float) -> Vector3:
 
 func _update_lens(delta: float) -> void:
 	var nitro_goal: float = 1.0 if target.nitro_active else 0.0
-	nitro_kick = lerpf(nitro_kick, nitro_goal, 1.0 - exp(-nitro_kick_rate * delta))
-	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _motion_gain()
+	# Fast attack, slower release: 3 time constants (95 %) in nitro_release_s.
+	var rate: float = nitro_kick_rate if nitro_goal > nitro_kick else 3.0 / maxf(nitro_release_s, MIN_DIV)
+	nitro_kick = lerpf(nitro_kick, nitro_goal, 1.0 - exp(-rate * delta))
+	var goal: float = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov() + nitro_fov_kick * nitro_kick * _kick_gain()
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The ignition punch is added after smoothing, so it peaks at once instead of being filtered away.
 	impact_punch *= exp(-delta / nitro_punch_time)
-	fov = _screen_fov(_fov_now + nitro_punch_deg * _motion_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _motion_gain())
+	fov = _screen_fov(_fov_now + nitro_punch_deg * _kick_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _kick_gain())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.
@@ -635,24 +777,55 @@ func _shake_offset(b: Basis) -> Vector3:
 	return (b.x * sx + b.y * sy) * amp
 
 
-## Very small high-frequency shake that ramps in above speed_shake_from_kmh, scaled by camera_shake.
+## 0..1 speed shake level: 0 up to from_kmh, 1 at top_kmh, pow(t, exponent) between. Separate from the nitro and hit trauma.
+static func speed_shake_level(kmh: float, top_kmh: float, from_kmh: float = 120.0, exponent: float = 1.6) -> float:
+	var t: float = clampf((kmh - from_kmh) / maxf(top_kmh - from_kmh, MIN_DIV), 0.0, 1.0)
+	return pow(t, exponent)
+
+
+## The speed shake level of the target now (its spec top speed, else fallback_top_speed_kmh).
+func speed_shake_now() -> float:
+	if not is_instance_valid(target):
+		return 0.0
+	var top: float = target.spec.top_speed_kmh if target.spec != null else fallback_top_speed_kmh
+	return speed_shake_level(target.speed_kmh, top, speed_shake_from_kmh, speed_shake_exp)
+
+
+## Gain of every speed-driven shake term: the camera_shake option, the reduced-motion level and the Steady style.
+func _speed_shake_gain() -> float:
+	return _shake_scale() * _motion_gain() * (steady_shake_mul if _steady() else 1.0)
+
+
+## Very small high-frequency shake from speed_shake_from_kmh up to top speed (speed_shake_now), scaled by _speed_shake_gain.
 func _speed_shake_offset(b: Basis) -> Vector3:
-	var k: float = clampf((target.speed_kmh - speed_shake_from_kmh) / maxf(speed_shake_full_kmh - speed_shake_from_kmh, MIN_DIV), 0.0, 1.0)
-	var amp: float = speed_shake_m * k * _shake_scale() * _motion_gain()
+	var amp: float = speed_shake_m * speed_shake_now() * _speed_shake_gain()
 	if amp <= 0.0:
 		return Vector3.ZERO
 	var ph: float = _shake_clock * TAU * speed_shake_hz
 	return (b.x * sin(ph) + b.y * 0.5 * sin(ph * 1.37 + 0.8)) * amp
 
 
-## Low-frequency sway at very high speed plus kerb and rough-ground rumble; scaled by camera_shake and reduced motion.
+## Low-frequency sway and the road-surface rumble with speed, plus kerb and rough-ground rumble; scaled by camera_shake and
+## reduced motion (the speed terms by the Steady style too).
 func _rumble_offset(b: Basis) -> Vector3:
-	var k: float = clampf((target.speed_kmh - speed_shake_from_kmh) / maxf(speed_shake_full_kmh - speed_shake_from_kmh, MIN_DIV), 0.0, 1.0)
-	var gain: float = _shake_scale() * _motion_gain()
+	var k: float = speed_shake_now() * _speed_shake_gain()
 	var sp: float = _shake_clock * TAU * speed_sway_hz
-	var out: Vector3 = (b.x * sin(sp * 0.71 + 1.1) + b.y * sin(sp)) * (speed_sway_m * k * gain)
-	var amp: float = bump_rumble_m * bump_n * gain
+	var out: Vector3 = (b.x * sin(sp * 0.71 + 1.1) + b.y * sin(sp)) * (speed_sway_m * k)
+	out += b.y * (road_rumble_wave(_shake_clock) * road_rumble_m * k)
+	var amp: float = bump_rumble_m * bump_n * _shake_scale() * _motion_gain()
 	return out + b.y * (sin(_shake_clock * TAU * 23.0) + 0.6 * sin(_shake_clock * TAU * 37.0 + 1.9)) * amp
+
+
+## Road texture: three incommensurate tones (11.3, 17.9, 28.7 Hz), peak about 1, so the rumble never reads as one sine.
+static func road_rumble_wave(t: float) -> float:
+	return (sin(t * TAU * 11.3) + 0.6 * sin(t * TAU * 17.9 + 1.3) + 0.35 * sin(t * TAU * 28.7 + 2.6)) / 1.95
+
+
+## Pitch tremor (radians) of the road rumble now; _process adds it after the roll.
+func road_rumble_pitch_rad() -> float:
+	if mode != Mode.CHASE:
+		return 0.0
+	return deg_to_rad(road_rumble_pitch_deg) * road_rumble_wave(_shake_clock + 0.37) * speed_shake_now() * _speed_shake_gain()
 
 
 func _shake_scale() -> float:
@@ -669,6 +842,19 @@ static func motion_gain(level: String) -> float:
 	if level == "off":
 		return 0.0
 	return 0.5 if level == "low" else 1.0
+
+
+## Lens kicks (nitro FOV, ignition punch, launch spike): the reduced-motion gain, smaller again on the Steady style.
+func _kick_gain() -> float:
+	return _motion_gain() * (steady_kick_mul if _steady() else 1.0)
+
+
+func _speed_fov_gain() -> float:
+	return steady_speed_fov_mul if _steady() else 1.0
+
+
+func _steady() -> bool:
+	return _settings != null and str(_settings.get("camera_style")) == "steady"
 
 
 func _motion_gain() -> float:

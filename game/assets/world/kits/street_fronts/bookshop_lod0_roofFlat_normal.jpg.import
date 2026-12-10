@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvkmuyrwydbhe"
-path="res://.godot/imported/bookshop_lod0_roofFlat_normal.jpg-86f7fe64ccedc03aa3d6e60d22b5ffeb.ctex"
+path.s3tc="res://.godot/imported/bookshop_lod0_roofFlat_normal.jpg-86f7fe64ccedc03aa3d6e60d22b5ffeb.s3tc.ctex"
+path.etc2="res://.godot/imported/bookshop_lod0_roofFlat_normal.jpg-86f7fe64ccedc03aa3d6e60d22b5ffeb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6348115bf5375c6d8496daa65c57abc5"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/world/kits/street_fronts/bookshop_lod0_roofFlat_normal.jpg"
-dest_files=["res://.godot/imported/bookshop_lod0_roofFlat_normal.jpg-86f7fe64ccedc03aa3d6e60d22b5ffeb.ctex"]
+dest_files=["res://.godot/imported/bookshop_lod0_roofFlat_normal.jpg-86f7fe64ccedc03aa3d6e60d22b5ffeb.s3tc.ctex", "res://.godot/imported/bookshop_lod0_roofFlat_normal.jpg-86f7fe64ccedc03aa3d6e60d22b5ffeb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

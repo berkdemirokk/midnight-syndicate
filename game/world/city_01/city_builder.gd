@@ -107,7 +107,13 @@ const SPLIT_FAR_MARGIN_M: float = 20.0  ## split meshes switch to their whole fa
 @export var lamp_pool_radius_m: float = 10.0  ## Low and Medium night: baked additive pool under every lamp head (no planar mirror there)
 const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var lamp_pool_strength: float = 0.17  ## centre brightness of that pool, linear; 0 switches the pools off
+@export var lamp_pool_cool_gain: float = 1.0  ## extra strength of the cool (LED) pool set: its blue tint is about a third as bright as the warm one in linear light (gap row 12, City 2.0)
 @export var lamp_pool_shift_m: float = 3.5  ## the pool sits this far from the lamp head toward the centreline
+@export var facade_wash_strength: float = 0.5  ## Low night (0.45 of it at sunset): wash on the building front behind each lamp head; 0 = off
+@export var facade_wash_radius_m: float = 5.5
+@export var facade_wash_stretch: float = 2.5  ## along-street scale of the wash ellipse
+@export var facade_wash_height_m: float = 3.2  ## wash centre above the road at the lamp
+@export var facade_wash_reach_m: float = 7.0  ## a building front must stand within this far behind the lamp
 @export var lamp_pool_lift_m: float = 0.10  ## height above the centreline sample; tracks may need extra clearance for road crown
 @export var light_fade_begin_m: float = 70.0
 @export var light_fade_length_m: float = 30.0
@@ -139,7 +145,7 @@ const LAMP_POOL_COOL_TINT: Color = Color(0.34, 0.41, 0.56)
 @export var wall_wash_spacing_m: float = 35.0
 ## Waterfront floodlights: one cool-white spot above each container stack and gantry crane base, aimed at it.
 ## No distance fade: the stacks sit 100 to 300 m from the promenade, past the normal fade.
-@export var parked_car_count: int = 80  ## Arden Civic traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
+@export var parked_car_count: int = 80  ## traffic sedan traffic sedan (docs/art/TRAFFIC_CAR_BRIEF.md), LOD by distance
 @export var parked_car_count_desktop: int = 0  ## > 0: parked_car_count on the desktop detail profile; 0 = parked_car_count everywhere
 const PARKED_LOD_END_M: Array[float] = [35.0, 90.0, 150.0]  ## LOD0 to 35 m, LOD1 to 90 m, LOD2 to 150 m (from the cell centre)
 ## Medium/High on the phone profile: 35/90 put 56k primitives of parked cars in the Bogaz High launch at GO + 3.3 s
@@ -150,6 +156,7 @@ const PARKED_LOD_END_PHONE_M: Array[float] = [25.0, 70.0, 150.0]
 const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bogaz Low launch over 230k primitives (fx/perf, from the earlier perf lane's fq/perf-wip)
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
+@export var roadside_enabled: bool = true  ## kerb bollards and bend delineators (RoadsideRhythm), the near speed references
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
 @export var parked_seed: int = 7
 @export var parked_cell_m: float = 40.0  ## parked cars are grouped in cells this size and culled per cell
@@ -225,6 +232,7 @@ var _c_spacing: float = 2.0
 var _solid: Array[Dictionary] = []  ## {inv, half}: world-to-box transform and half size of every building and box prop collider
 var _dress_lap: float = 0.0
 var _dress_obs: Array[Dictionary] = []  ## {pos: Vector2, r: float}: street furniture the dressing keeps clear of
+var roadside: RoadsideRhythm = null  ## the kerb speed references of this build (tests read counts and records)
 var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprint, transform and log fields
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
@@ -261,7 +269,8 @@ func _ready() -> void:
 		"prop_multimeshes": 0, "prop_colliders": 0, "missing_props": 0, "occluders": 0, "lights": 0,
 		"lights_dropped": 0, "probes": 0, "road_surfaces": 0, "road_colliders": 0, "corridor_pushes": []}
 	_build_racing_line(racing["racing_line"])
-	_build_line()  # Track: samples the line and the speed profile
+	_load_corridor()  # before _build_line: the apex line is clamped to the real kerbs (get_kerb_span), not to +-width/2 around the layout line
+	_build_line()  # Track: samples the line, the speed profile and the apex racing line
 	if finish_offset_m == 0.0:  # laps start and end at the painted start line of the layout, not at the line's own origin
 		finish_offset_m = get_progress(_vec((racing["start_line"] as Dictionary)["pos"]))
 	_build_start_grid(racing["grid_slots"])
@@ -270,13 +279,14 @@ func _ready() -> void:
 	var n_chunks: int = maxi(1, ceili(lap / chunk_m))
 	var inst: Array = d["instances"]
 	_build_road()
-	_load_corridor()
 	_build_buildings(inst, lap)
 	_build_props(inst, lap, n_chunks)
 	_dress_districts(inst, lap, n_chunks)
 	_build_parked_cars(lap)
+	_build_roadside(inst)
 	_build_lights(d["lights"], inst)
 	_build_lamp_pools(d["lights"])
+	_build_facade_wash(d["lights"], inst)
 	if Settings.get_preset().reflection_probes_enabled:
 		_build_probes(d["reflection_probes"])
 	_build_environment()
@@ -723,20 +733,12 @@ func _load_corridor() -> void:
 
 
 ## Kerb lines from the centreline file, relative to the racing line at offset: the racing line is not the road centre.
+## Symmetric about the road centre (the wider kerb on both sides); get_kerb_span has each side on its own.
 func get_road_span(offset: float) -> Vector2:
 	if _c_pos.is_empty():
 		return super.get_road_span(offset)
-	var p: Vector3 = get_point_at(offset)
-	var q: Vector2 = Vector2(p.x, p.z)
-	var best: int = 0
-	var best_d2: float = INF
-	for i: int in _c_pos.size():  # shortcut: full scan (about 1100 samples), fine for a rare roadblock query
-		var d2: float = q.distance_squared_to(_c_pos[i])
-		if d2 < best_d2:
-			best_d2 = d2
-			best = i
-	var t: Vector3 = get_tangent_at(offset)
-	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
+	var best: int = _nearest_c(offset, -1)
+	var centre_lat: float = _centre_lat(offset, best)
 	var half: float = _c_half[best] - CORRIDOR_MARGIN_M
 	return Vector2(centre_lat - half, centre_lat + half)
 
@@ -745,18 +747,58 @@ func get_road_span(offset: float) -> Vector2:
 func get_kerb_span(offset: float) -> Vector2:
 	if _c_pos.is_empty():
 		return super.get_kerb_span(offset)
+	var best: int = _nearest_c(offset, -1)
+	var centre_lat: float = _centre_lat(offset, best)
+	return Vector2(centre_lat + _c_kerb_l[best], centre_lat + _c_kerb_r[best])
+
+
+## get_kerb_span at every line sample for the apex clamp (Track._build_apex_line), walking the nearest centreline
+## sample along with the line (CORRIDOR_SEARCH window around the previous one) instead of a full scan per sample.
+func _line_kerb_spans() -> PackedVector2Array:
+	if _c_pos.is_empty():
+		return super._line_kerb_spans()
+	var out: PackedVector2Array = PackedVector2Array()
+	out.resize(_count)
+	var hint: int = -1
+	for i: int in _count:
+		var s: float = float(i) * _ds
+		hint = _nearest_c(s, hint)
+		var centre_lat: float = _centre_lat(s, hint)
+		out[i] = Vector2(centre_lat + _c_kerb_l[hint], centre_lat + _c_kerb_r[hint])
+	return out
+
+
+## Index of the centreline sample nearest the racing line at offset. hint >= 0 searches CORRIDOR_SEARCH samples either
+## side of it first and falls back to the full scan (about 1100 samples) when nothing there is within CORRIDOR_NEAR_M.
+func _nearest_c(offset: float, hint: int) -> int:
 	var p: Vector3 = get_point_at(offset)
 	var q: Vector2 = Vector2(p.x, p.z)
+	var n: int = _c_pos.size()
 	var best: int = 0
 	var best_d2: float = INF
-	for i: int in _c_pos.size():
+	if hint >= 0:
+		for k: int in range(-CORRIDOR_SEARCH, CORRIDOR_SEARCH + 1):
+			var i: int = posmod(hint + k, n)
+			var d2: float = q.distance_squared_to(_c_pos[i])
+			if d2 < best_d2:
+				best_d2 = d2
+				best = i
+		if best_d2 <= CORRIDOR_NEAR_M * CORRIDOR_NEAR_M:
+			return best
+		best_d2 = INF
+	for i: int in n:
 		var d2: float = q.distance_squared_to(_c_pos[i])
 		if d2 < best_d2:
 			best_d2 = d2
 			best = i
+	return best
+
+
+## Signed metres from the racing line at offset to centreline sample c, positive = right of the race direction.
+func _centre_lat(offset: float, c: int) -> float:
+	var p: Vector3 = get_point_at(offset)
 	var t: Vector3 = get_tangent_at(offset)
-	var centre_lat: float = (_c_pos[best] - q).dot(Vector2(-t.z, t.x))
-	return Vector2(centre_lat + _c_kerb_l[best], centre_lat + _c_kerb_r[best])
+	return (_c_pos[c] - Vector2(p.x, p.z)).dot(Vector2(-t.z, t.x))
 
 
 ## Signed margin of point q (x, z) inside the corridor: positive = inside kerb line + margin.
@@ -1656,6 +1698,15 @@ func _parked_range(mmi: MultiMeshInstance3D, begin_m: float, end_m: float) -> vo
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Near speed references at the kerbs (RoadsideRhythm): bollards both sides, delineators on the outside of the bends.
+func _build_roadside(inst: Array) -> void:
+	if not roadside_enabled or _c_pos.is_empty():
+		return
+	roadside = RoadsideRhythm.build(self, Settings.get_preset_id(), inst)
+	stats["roadside_counts"] = roadside.counts.duplicate()
+	print("CityBuilder: roadside %s" % [roadside.counts])
+
+
 ## Parked cars on the kerb side outside the race corridor, kept clear of building and box prop colliders.
 ## Candidates are every parked_spacing_m along the centreline on both sides; accepted ones are thinned evenly to
 ## parked_car_count. Each colour is one MultiMesh (a paint override), plus one body MultiMesh for all cars.
@@ -1972,7 +2023,7 @@ func _build_lamp_pools(raw: Array) -> void:
 		# cool set: a dim blue wet-asphalt tint; the old neutral 0.78/0.76/0.74 laid a flat grey sheet over the Low City and
 		# Maslak night lanes (fx/restore2-night 2026-12-04)
 		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else LAMP_POOL_COOL_TINT)
-		sm.set_shader_parameter("strength", lamp_pool_strength)
+		sm.set_shader_parameter("strength", lamp_pool_strength * (1.0 if set_i == 0 else lamp_pool_cool_gain))
 		sm.set_shader_parameter("radius_m", lamp_pool_radius_m)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "LampPools_warm" if set_i == 0 else "LampPools_cool"
@@ -1982,6 +2033,86 @@ func _build_lamp_pools(raw: Array) -> void:
 		# no visibility range: it is measured to the centre of the whole MultiMesh, which for one draw over the lap is hundreds of metres away
 		root.add_child(mmi)
 	stats["lamp_pools"] = warm.size() + cool.size()
+
+
+## Low night/sunset: the lamps lost their lights to the budget and their pools lie on the road only, so the facades behind
+## them read as black masses (Dolapdere workshop bays, 2026-12-08). One vertical additive quad on the building front behind
+## every street lamp head (glow_pool, vertical): no light, two draws for the lap. Only where a building front stands within
+## facade_wash_reach_m behind the lamp, so nothing floats over the sea or an open lot.
+func _build_facade_wash(raw: Array, inst: Array) -> void:
+	if Settings.get_preset_id() != "low" or not (time_of_day == "night" or time_of_day == "sunset") or facade_wash_strength <= 0.0 or _c_pos.is_empty():
+		return
+	var fronts: Array[Vector3] = []  # x, z of the front face centre; y = half its width
+	for v: Variant in inst:
+		var b: Dictionary = v
+		if String(b.get("kind", "")) == "building":
+			var bp: Vector3 = _vec(b["position"])
+			fronts.append(Vector3(bp.x, float(b.get("width_m", 8.0)) * 0.5, bp.z))
+	var heads: Array[Vector3] = []
+	var warm: Array[Transform3D] = []
+	var cool: Array[Transform3D] = []
+	for v: Variant in raw + _dress_lights:
+		var d: Dictionary = v
+		if String(d["source"]) != "lamp_head":
+			continue
+		var p: Vector3 = _vec(d["position"])
+		var dup: bool = false
+		for q: Vector3 in heads:
+			dup = dup or q.distance_to(p) < lamp_merge_m
+		if dup:
+			continue
+		heads.append(p)
+		var p2 := Vector2(p.x, p.z)
+		var k: int = 0
+		var best: float = INF
+		for i: int in _c_pos.size():
+			var dd: float = _c_pos[i].distance_squared_to(p2)
+			if dd < best:
+				best = dd
+				k = i
+		var off: Vector2 = p2 - _c_pos[k]
+		if off.length() < 0.5:
+			continue  # a lamp over the road (gantry): no side to wash
+		var o: Vector2 = off.normalized()
+		var t := Vector2(-o.y, o.x)
+		var lamp_lat: float = off.length()
+		var front_lat: float = INF
+		for f: Vector3 in fronts:
+			var rel: Vector2 = Vector2(f.x, f.z) - _c_pos[k]
+			var lat: float = rel.dot(o)
+			if lat > lamp_lat + 0.5 and lat < lamp_lat + facade_wash_reach_m and absf((rel - off).dot(t)) < f.y + 2.0:
+				front_lat = minf(front_lat, lat)
+		if front_lat == INF:
+			continue
+		var c2: Vector2 = _c_pos[k] + o * (front_lat - 0.15) + t * off.dot(t)
+		var x3 := Vector3(t.x, 0.0, t.y)
+		# stretched along the street: lamps alternate sides about every 30 m, so each front has one every 60 m
+		var basis_w := Basis(x3 * facade_wash_stretch, Vector3.UP, x3.cross(Vector3.UP))
+		var col: Color = Color.html(String(d["color"]))
+		(warm if col.r > col.b + 0.12 else cool).append(Transform3D(basis_w, Vector3(c2.x, _c_y[k] + facade_wash_height_m, c2.y)))
+	var root := Node3D.new()
+	root.name = "FacadeWash"
+	_geo.add_child(root)
+	var k_tod: float = 1.0 if time_of_day == "night" else 0.45
+	for set_i: int in 2:
+		var xfs: Array[Transform3D] = warm if set_i == 0 else cool
+		if xfs.is_empty():
+			continue
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE * facade_wash_radius_m * 2.0
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/glow_pool.gdshader") as Shader
+		sm.set_shader_parameter("vertical", true)
+		sm.set_shader_parameter("tint", Color(0.95, 0.70, 0.48) if set_i == 0 else LAMP_POOL_COOL_TINT)
+		sm.set_shader_parameter("strength", facade_wash_strength * k_tod)
+		sm.set_shader_parameter("radius_m", facade_wash_radius_m)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "FacadeWash_warm" if set_i == 0 else "FacadeWash_cool"
+		mmi.multimesh = _multimesh_of(quad, xfs)
+		mmi.material_override = sm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mmi)
+	stats["facade_wash"] = warm.size() + cool.size()
 
 
 ## One warm spot per warehouse, spaced along the waterfront stretch: over the road, aimed at the facade.

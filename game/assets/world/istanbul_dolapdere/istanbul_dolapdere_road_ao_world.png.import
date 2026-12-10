@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dv6jfjh7nu33a"
-path="res://.godot/imported/istanbul_dolapdere_road_ao_world.png-59bd6520bef39b02c1a1ef6fe06beda6.ctex"
+path.s3tc="res://.godot/imported/istanbul_dolapdere_road_ao_world.png-59bd6520bef39b02c1a1ef6fe06beda6.s3tc.ctex"
+path.etc2="res://.godot/imported/istanbul_dolapdere_road_ao_world.png-59bd6520bef39b02c1a1ef6fe06beda6.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/istanbul_dolapdere/istanbul_dolapdere_road_ao_world.png"
-dest_files=["res://.godot/imported/istanbul_dolapdere_road_ao_world.png-59bd6520bef39b02c1a1ef6fe06beda6.ctex"]
+dest_files=["res://.godot/imported/istanbul_dolapdere_road_ao_world.png-59bd6520bef39b02c1a1ef6fe06beda6.s3tc.ctex", "res://.godot/imported/istanbul_dolapdere_road_ao_world.png-59bd6520bef39b02c1a1ef6fe06beda6.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

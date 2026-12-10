@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://htr8pd56vowi"
-path="res://.godot/imported/noctra_volta_lod0_noctra_volta_plate_base.png-64b92d243e06e5c3ce6322df00884be2.ctex"
+path.bptc="res://.godot/imported/noctra_volta_lod0_noctra_volta_plate_base.png-64b92d243e06e5c3ce6322df00884be2.bptc.ctex"
+path.astc="res://.godot/imported/noctra_volta_lod0_noctra_volta_plate_base.png-64b92d243e06e5c3ce6322df00884be2.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e2582c2e738e7c54aaa47b0ebbe5b5fb"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vehicles/noctra_volta/noctra_volta_lod0_noctra_volta_plate_base.png"
-dest_files=["res://.godot/imported/noctra_volta_lod0_noctra_volta_plate_base.png-64b92d243e06e5c3ce6322df00884be2.ctex"]
+dest_files=["res://.godot/imported/noctra_volta_lod0_noctra_volta_plate_base.png-64b92d243e06e5c3ce6322df00884be2.bptc.ctex", "res://.godot/imported/noctra_volta_lod0_noctra_volta_plate_base.png-64b92d243e06e5c3ce6322df00884be2.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

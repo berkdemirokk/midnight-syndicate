@@ -68,6 +68,7 @@ var _player_s: float = -1.0  ## track progress of the player, search hint
 var _spawn_t: float = 0.0
 var _roadblock_cd: float = 0.0
 var _flash_t: float = 0.0
+var _red_on_written: Variant = null  ## last flash state written to the light materials (null = never)
 var _hints: Dictionary = {}  ## police car -> last track progress, search hint
 var _had_police: bool = false  ## a police car existed in this chase: no cooldown or escape before that
 var _survive_s: float = 0.0  ## survive goal of this race (EventCatalog "survive_s"); 0 = escape goal
@@ -110,6 +111,7 @@ func setup(track: Track, race_player: ArcadeCar, race_cars: Array[ArcadeCar], ra
 	player = race_player
 	_cars = race_cars
 	_red = _lamp_material(LIGHT_RED)
+	_red_on_written = null
 	_blue = _lamp_material(LIGHT_BLUE)
 	_hud = PursuitHud.new()
 	add_child(_hud)
@@ -437,6 +439,9 @@ func _process(delta: float) -> void:
 		return
 	_flash_t += delta
 	var red_on: bool = int(_flash_t / LIGHT_FLASH_S) % 2 == 0
+	if red_on == _red_on_written:  # a material write re-uploads it: only on a flash change, not every frame
+		return
+	_red_on_written = red_on
 	_red.emission_energy_multiplier = 3.0 if red_on else 0.15
 	_blue.emission_energy_multiplier = 0.15 if red_on else 3.0
 

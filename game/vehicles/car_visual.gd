@@ -8,6 +8,14 @@ const WHEEL_NAMES: PackedStringArray = ["wheel_FL", "wheel_FR", "wheel_RL", "whe
 const BRAKE_NAMES: PackedStringArray = ["brake_FL", "brake_FR", "brake_RL", "brake_RR"]
 const MAT_PAINT: String = "M_Paint"
 const MAT_LIGHT_REAR: String = "M_LightRear"
+const MAT_BRAKE_DISC: String = "M_BrakeDisc"
+const WING_NAME: String = "wing"  ## optional model node: pitched about its own origin (put the origin on the hinge)
+const DISC_MIN_THICK_M: float = 0.01  ## thinner brake meshes are flat wheel-face plates (vintage cars): no glow
+const DISC_SHADER_PATH: String = "res://vehicles/disc_glow.gdshader"
+const DISC_RING_INNER: float = 0.62  ## the friction ring: from this share of the disc radius ...
+const DISC_RING_OUTER: float = 0.96  ## ... to this; the hat and the wheel face stay dark
+const DISC_RING_PROUD_M: float = 0.002
+const DISC_RING_SEGMENTS: int = 24
 const WHEEL_COUNT: int = 4
 const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
@@ -23,6 +31,17 @@ const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs
 @export var light_brake: float = CarMaterials.REAR_BRAKE  ## rear light emission multiplier while braking
 @export var light_smooth_hz: float = 12.0
 @export var brake_input_min: float = 0.05  ## brake input below this does not light the rear lamps
+@export var disc_heat_per_s: float = 0.6  ## heat gained per second of hard braking at disc_heat_ref_kmh (1 = glowing)
+@export var disc_heat_ref_kmh: float = 160.0  ## braking from higher speed heats faster, capped at 1.3 times
+@export var disc_heat_min_kmh: float = 90.0  ## below this speed braking does not heat the discs visibly
+@export var disc_heat_min_brake: float = 0.5  ## a light touch of the brake never makes them glow
+@export var disc_cool_s: float = 1.2  ## time constant of the cool-down: the glow is gone 2-3 s after the stop
+@export var disc_glow_energy: float = 1.0  ## a third of round 2's emission: dim red, orange only at the peak
+@export var wing_brake_deg: float = 14.0  ## air-brake angle (trailing edge up) under hard braking
+@export var wing_nitro_deg: float = -4.0  ## flatter under nitro
+@export var wing_hz: float = 5.0  ## how fast the wing follows
+
+static var living_parts: bool = true  ## devtools before/after: off = no disc glow, no lamp glow, no wing (set before setup)
 
 var _car: ArcadeCar = null
 var _model: Node3D = null
@@ -50,6 +69,19 @@ var _roll_v: float = 0.0
 var _light_now: float = 0.0
 var _paint_mats: Array[StandardMaterial3D] = []
 var _light_mats: Array[StandardMaterial3D] = []
+var _disc_mat: ShaderMaterial = null  ## one per car, shared by its four glow rings
+var _rings: Array[MeshInstance3D] = []
+var _disc_heat: float = 0.0
+## Last values written to the light and disc materials (NAN = never): a material parameter write re-uploads the material
+## on the render thread, so _process writes only a change (per car, every frame; iPhone stutter pass 2026-12-09).
+var _light_written: float = NAN
+var _disc_written: Vector2 = Vector2(NAN, NAN)  ## (heat, energy)
+var _wing: Node3D = null
+var _wing_rest: Basis = Basis.IDENTITY
+var _wing_deg: float = 0.0
+var _lamp_glow: LampGlow = null
+var _headlights: Headlights = null
+var _headlights_look: int = 0  ## frames left to look for the car's Headlights (CarFx is added after the visual)
 var _warned: bool = false
 
 
@@ -93,6 +125,13 @@ func setup(car: ArcadeCar, model: Node3D) -> void:
 	_prev_vel = _car.linear_velocity
 	_seat_model_on_suspension()
 	_collect_materials(model)
+	if not living_parts:
+		return
+	_build_disc_rings()
+	_wing = model.find_child(WING_NAME, true, false) as Node3D
+	if _wing != null:
+		_wing_rest = _wing.basis
+	_build_lamp_glow()
 
 
 ## The model's wheels rest where its author put them (Noctra: wheel centres 0.49 m above where the suspension holds
@@ -158,6 +197,7 @@ func _process(delta: float) -> void:
 	_update_tilt(delta)
 	_place_wheels(f)
 	_update_lights(delta)
+	_update_living_parts(delta)
 
 
 func _update_tilt(delta: float) -> void:
@@ -203,9 +243,159 @@ func _place_wheels(f: float) -> void:
 func _update_lights(delta: float) -> void:
 	var braking: bool = _car.input != null and _car.input.brake > brake_input_min
 	var target: float = light_brake if braking else light_rest
-	_light_now = lerpf(_light_now, target, 1.0 - exp(-light_smooth_hz * delta))
+	_light_now = settle(lerpf(_light_now, target, 1.0 - exp(-light_smooth_hz * delta)), target)
+	if not param_changed(_light_written, _light_now):
+		return
+	_light_written = _light_now
 	for m: StandardMaterial3D in _light_mats:
 		m.emission_energy_multiplier = _light_now
+
+
+## Below this a material parameter change is not written (light energy and disc heat, 0..~3).
+const PARAM_EPS: float = 0.002
+
+
+## An exponential follow never lands on its target: snap the last PARAM_EPS so the writes stop. Pure, tested.
+static func settle(value: float, target: float) -> float:
+	return target if absf(value - target) < PARAM_EPS else value
+
+
+## True when value must be written over last (NAN = never written). Pure, tested.
+static func param_changed(last: float, value: float) -> bool:
+	return is_nan(last) or absf(value - last) >= PARAM_EPS or (value == 0.0) != (last == 0.0)
+
+
+## Brake disc heat glow and the wing angle: cosmetic, from the car's own input and speed.
+func _update_living_parts(delta: float) -> void:
+	var brake: float = _car.input.brake if _car.input != null else 0.0
+	if brake >= disc_heat_min_brake and _car.speed_kmh >= disc_heat_min_kmh:
+		var speed_k: float = clampf(_car.speed_kmh / disc_heat_ref_kmh, 0.0, 1.3)
+		_disc_heat = minf(_disc_heat + brake * speed_k * disc_heat_per_s * delta, 1.0)
+	else:
+		_disc_heat *= exp(-delta / disc_cool_s)
+	var glow: float = smoothstep(0.35, 1.0, _disc_heat)
+	if _disc_mat != null:
+		if param_changed(_disc_written.x, glow):
+			_disc_written.x = glow
+			_disc_mat.set_shader_parameter("heat", glow)
+		if param_changed(_disc_written.y, disc_glow_energy):
+			_disc_written.y = disc_glow_energy
+			_disc_mat.set_shader_parameter("energy", disc_glow_energy)
+	for i: int in _rings.size():
+		var ring: MeshInstance3D = _rings[i]
+		if ring == null:
+			continue
+		ring.visible = glow > 0.01
+		if ring.visible:
+			ring.transform = (_brakes[i] as Node3D).transform
+	_update_lamp_glow()
+	if _wing != null:
+		var target: float = 0.0
+		if brake > brake_input_min and _car.speed_kmh > 60.0:
+			target = wing_brake_deg * brake
+		elif _car.nitro_active:
+			target = wing_nitro_deg
+		_wing_deg = lerpf(_wing_deg, target, 1.0 - exp(-wing_hz * delta))
+		_wing.basis = Basis(Vector3.RIGHT, deg_to_rad(_wing_deg)) * _wing_rest
+
+
+## The night lamp glow sits on the tilting body, built from the model's own lamp meshes.
+func _build_lamp_glow() -> void:
+	var front: MeshInstance3D = _model.find_child("lights_front", true, false) as MeshInstance3D
+	var rear: MeshInstance3D = _model.find_child("lights_rear", true, false) as MeshInstance3D
+	if front == null and rear == null:
+		return
+	var to_local: Transform3D = _chain(_tilt_node).affine_inverse()
+	var heads := PackedVector3Array()
+	var tails := PackedVector3Array()
+	if front != null:
+		for p: Vector3 in LampGlow.lamp_centres(front, _chain(front), true):
+			heads.append(to_local * p)
+	if rear != null:
+		for p: Vector3 in LampGlow.lamp_centres(rear, _chain(rear), false):
+			tails.append(to_local * p)
+	_lamp_glow = LampGlow.new()
+	_lamp_glow.name = "LampGlow"
+	_tilt_node.add_child(_lamp_glow)
+	_lamp_glow.build(heads, tails, true, to_local.basis * Vector3.FORWARD)
+	_headlights_look = 600
+
+
+## Lamps glow when the car's head lamps are on (CarFx: sunset and night). Beams only with real spots (the player).
+func _update_lamp_glow() -> void:
+	if _lamp_glow == null:
+		return
+	if _headlights == null and _headlights_look > 0:
+		_headlights_look -= 1
+		for c: Node in _car.get_children():
+			if c is CarFx:
+				_headlights = (c as CarFx).headlights
+	var on: bool = false
+	if _headlights != null:
+		for c: Node in _headlights.get_children():
+			if c is Node3D and (c as Node3D).visible:
+				on = true
+	if not on:
+		if _lamp_glow.visible:
+			_lamp_glow.set_gains(0.0, 0.0, 0.0)
+		return
+	var brake_k: float = clampf((_light_now - light_rest) / maxf(light_brake - light_rest, MIN_DT), 0.0, 1.0)
+	_lamp_glow.set_gains(1.0, 1.0 + 1.4 * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
+
+
+## One dim glow ring per brake disc (disc_glow.gdshader), on the friction zone just outboard of the disc face, as a
+## sibling of the brake node (a batched brake node is hidden, so a child of it would be too). Hidden while cold.
+## A flat plate (the vintage cars' added brake) is the visible wheel face, not a disc behind spokes: no ring.
+func _build_disc_rings() -> void:
+	_disc_mat = ShaderMaterial.new()
+	_disc_mat.shader = load(DISC_SHADER_PATH) as Shader
+	for i: int in WHEEL_COUNT:
+		var b: MeshInstance3D = _brakes[i] as MeshInstance3D
+		if b == null or b.mesh == null or b.get_parent() == null:
+			_rings.append(null)
+			continue
+		var box: AABB = b.mesh.get_aabb()
+		var sz: Vector3 = box.size
+		var axis: int = 0 if sz.x <= sz.y and sz.x <= sz.z else (1 if sz.y <= sz.z else 2)
+		if sz[axis] < DISC_MIN_THICK_M:
+			_rings.append(null)
+			continue
+		var r: float = 0.5 * minf(sz[(axis + 1) % 3], sz[(axis + 2) % 3])
+		var out_car: Vector3 = Vector3(signf(_chain(b).origin.x), 0.0, 0.0)
+		var out_local: Vector3 = (_chain(b).basis.inverse() * out_car)
+		var n: Vector3 = Vector3.ZERO
+		n[axis] = signf(out_local[axis]) if out_local[axis] != 0.0 else 1.0
+		var centre: Vector3 = box.get_center() + n * (sz[axis] * 0.5 + DISC_RING_PROUD_M)
+		var ring := MeshInstance3D.new()
+		ring.name = "DiscGlow%d" % i
+		ring.mesh = _ring_mesh(centre, n, r * DISC_RING_INNER, r * DISC_RING_OUTER)
+		ring.material_override = _disc_mat
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ring.visible = false
+		b.get_parent().add_child(ring)
+		_rings.append(ring)
+
+
+static func _ring_mesh(centre: Vector3, n: Vector3, r0: float, r1: float) -> ArrayMesh:
+	var u: Vector3 = n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
+	var v: Vector3 = n.cross(u).normalized()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k: int in DISC_RING_SEGMENTS:
+		var a0: float = TAU * float(k) / DISC_RING_SEGMENTS
+		var a1: float = TAU * float(k + 1) / DISC_RING_SEGMENTS
+		var d0: Vector3 = u * cos(a0) + v * sin(a0)
+		var d1: Vector3 = u * cos(a1) + v * sin(a1)
+		for p: Array in [[d0, r0, 0.0], [d0, r1, 1.0], [d1, r1, 1.0], [d0, r0, 0.0], [d1, r1, 1.0], [d1, r0, 0.0]]:
+			st.set_normal(n)
+			st.set_uv(Vector2(float(p[2]), 0.0))
+			st.add_vertex(centre + (p[0] as Vector3) * float(p[1]))
+	return st.commit()
+
+
+## Heat of the brake discs, 0 cold to 1 glowing (tests, captures).
+func disc_heat() -> float:
+	return _disc_heat
 
 
 ## Writes a car-space pose into a node by converting through its parent chain, which may carry the tilt.
@@ -237,6 +427,7 @@ func _find(node_name: String) -> Node3D:
 ## Collects the M_Paint and M_LightRear materials. own = true gives every such surface its own duplicate first, so
 ## cars built from one scene stay independent; false takes the materials as they are (CarLod's are per car already).
 func _collect_materials(root: Node, own: bool = true) -> void:
+	_light_written = NAN  # new or re-collected materials: the next _update_lights writes them
 	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null:
