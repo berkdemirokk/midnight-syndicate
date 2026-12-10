@@ -22,6 +22,9 @@ const SPLIT_PAD_M: float = 60.0  ## a house, roof or crown reaches at most ~25 m
 ## in the round 2 capture), dusk and night light it far less, so those keep the full value.
 const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 0.8, "night": 1.0}
 const TREE_K_BY_TOD: Dictionary = {"day": 1.0, "sunset": 0.5, "night": 1.0}  ## the low sun lit the crowns into pale parasols above a darker hill
+const TREE_HAZE_SHARE: float = 0.55  ## trees take this share of the terrain's haze: at the full share the cypresses were pale spikes on a darker hill and the crowns vanished into it
+const DAY_SHADE_GAIN: float = 1.7  ## day: the sun stands behind this shore (TimeOfDay azimuth 22), so the slopes and walls the road sees are in shade and fell to charcoal under a bright sky; ALBEDO_BY_TOD stays as tested
+const DAY_SLOPE_TINT: Color = Color(0.9, 1.0, 1.1)  ## day terrain: the warm sun (1.0, 0.9, 0.76) turned the blue haze of the upper slopes to a bare grey
 const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
 const HAZE_BY_TOD: Dictionary = {  ## aerial perspective colour (linear): the far ridges turn toward this
 	"day": Color(0.5, 0.62, 0.78), "sunset": Color(0.55, 0.38, 0.34), "night": Color(0.025, 0.035, 0.07)}
@@ -139,12 +142,13 @@ func _build_terrain() -> void:
 					var steep: float = clampf(absf(_noise.get_noise_2d(p.x * 0.3, p.z * 0.3)) * 2.2, 0.0, 1.0)
 					c = c.lerp(rock, steep * 0.45)
 					c = c.lerp(_haze * 0.7, _haze_k(u) * (1.0 + 0.35 * (1.0 - patch) * smoothstep(0.1, 0.5, u)))  # gullies hold a little more mist
-					st.set_color(c)
+					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN if _tod == "day" else c)
 					st.add_vertex(p)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0
+	mat.metallic_specular = 0.0  # backlit by the day sun, the default 0.5 laid a grey sheen over the whole slope
 	mat.disable_fog = _fog_off  # own aerial perspective in the vertex colours
 	mat.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
 	var halves: Array[ArrayMesh] = _split_by_z(st.commit_to_arrays())
@@ -240,9 +244,11 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 			var dens: float = (0.95 - 1.05 * u) * smoothstep(0.32, 0.6, clump + 0.18 * (1.0 - u))
 			if rng.randf() < dens and not _near_mosque(at, spots):
 				var floors: float = rng.randf_range(2.0, 4.6) if u < 0.3 else rng.randf_range(1.8, 3.6)
-				var w: float = rng.randf_range(7.0, 12.5)
+				# two of three boxes are a terrace of houses along the contour (the shader gives every ~9 m its own plaster):
+				# 7-12 m boxes on this grid stood apart like loose white cubes on the slope (GPU baseline 2026-12-10)
+				var w: float = rng.randf_range(7.0, 12.5) if rng.randf() < 0.35 else rng.randf_range(14.0, 26.0)
 				var d: float = rng.randf_range(6.5, 9.5)
-				var yaw: float = PI * 0.5 + rng.randf_range(-0.35, 0.35)
+				var yaw: float = PI * 0.5 + rng.randf_range(-0.35, 0.35) * (1.0 if w < 13.0 else 0.4)
 				_add_house(walls, roofs, flats, rng, at, yaw, w, floors * 3.1 + 1.0, d, PLASTER[rng.randi() % PLASTER.size()], 0.7 + 0.2 * rng.randf(), 0.25 + 0.2 * rng.randf(), false)
 			zc += step_z
 		x_cur += step_x
@@ -255,7 +261,7 @@ func _build_houses(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> voi
 func _add_house(walls: Array, roofs: Array, flats: Array, rng: RandomNumberGenerator, at: Vector3, yaw: float, w: float, h: float, d: float, plaster: Color, tone: float, lit: float, plinth: bool) -> void:
 	var g: float = height_at(at.x, at.z)
 	var gx: float = absf(height_at(at.x + d, at.z) - height_at(at.x - d, at.z)) * 0.5
-	var sink: float = 2.0 + gx
+	var sink: float = 2.0 + gx + absf(height_at(at.x, at.z + w * 0.5) - height_at(at.x, at.z - w * 0.5)) * 0.5  # a terrace also spans the slope along the shore
 	var origin := Vector3(at.x, g - sink, at.z)
 	var basis := Basis(Vector3.UP, yaw)
 	var hz: float = _haze_k(clampf((at.x - X0) / (X1 - X0), 0.0, 1.0))
@@ -264,13 +270,13 @@ func _add_house(walls: Array, roofs: Array, flats: Array, rng: RandomNumberGener
 	var tile: Color = (TILES[rng.randi() % TILES.size()] as Color) * rng.randf_range(0.8, 1.15)
 	tile = tile.lerp(_haze * 0.7, hz)
 	var roof_y: float = 0.0
-	if not plinth and h > 8.0 and rng.randf() < 0.35:  # taller blocks get a flat grey roof
+	if not plinth and h > 8.0 and rng.randf() < 0.2:  # some taller blocks get a flat grey roof (0.35: too few tile roofs showed from the water)
 		flats.append([Transform3D(basis.scaled(Vector3(d + 0.5, 0.7, w + 0.5)), Vector3(at.x, g + h, at.z)), FLAT_ROOF.lerp(_haze * 0.7, hz), Color(0, 0, 0, 0)])
 		roof_y = (flats[-1][0] as Transform3D).origin.y
 	else:
-		var rise: float = rng.randf_range(1.9, 3.1)
-		var rb: Basis = basis.scaled(Vector3(d + 0.5, rise, w + 0.5))
-		if not plinth and rng.randf() < 0.35:  # ridge across: the gable end faces the water
+		var rise: float = rng.randf_range(2.6, 4.2)  # 1.9-3.1 showed two pixels of tile from the road, 70 m below
+		var rb: Basis = basis.scaled(Vector3(d + 1.2, rise, w + 1.2))
+		if not plinth and w < 13.0 and rng.randf() < 0.35:  # ridge across: the gable end faces the water (single houses only)
 			rb = Basis(Vector3.UP, yaw + PI * 0.5).scaled(Vector3(w + 0.5, rise, d + 0.5))
 		roofs.append([Transform3D(rb, Vector3(at.x, g + h, at.z)), tile, Color(0, 0, 0, 0)])
 		roof_y = (roofs[-1][0] as Transform3D).origin.y
@@ -318,12 +324,13 @@ func _commit_part(node_name: String, mesh: Mesh, items: Array, wall_shader: bool
 			day_shader.code = SHADER.code.replace("// FOG_MARKER", "render_mode fog_disabled;")
 			sm.shader = day_shader
 		sm.set_shader_parameter("night", _night())
-		sm.set_shader_parameter("albedo_k", _albedo_k)
+		sm.set_shader_parameter("albedo_k", _albedo_k * (DAY_SHADE_GAIN if _tod == "day" else 1.0))
 		mmi.material_override = sm
 	else:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.9
+		m.metallic_specular = 0.0  # as the terrain: the sheen burnt crowns and cypresses to cream
 		m.disable_fog = _fog_off
 		m.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
 		mmi.material_override = m
@@ -372,27 +379,30 @@ func _gable_mesh() -> Mesh:
 func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void:
 	var cones: Array = []
 	var blobs: Array = []
-	var tries: int = 5200 if not _low else 2200
+	var shade: float = DAY_SHADE_GAIN if _tod == "day" else 1.0
+	var tries: int = 5200 if not _low else 3000  # Low was 2200: bare slopes between the houses; the far bridge gave back the triangles (2026-12-10)
 	for i: int in tries:
 		var x: float = rng.randf_range(X0 + 18.0, X0 + (X1 - X0) * 0.95)
 		var z: float = rng.randf_range(-Z_HALF, Z_HALF)
 		var u: float = (x - X0) / (X1 - X0)
 		var clump: float = (_clump.get_noise_2d(x * 0.8, z) + 1.0) * 0.5
-		var dens: float = (0.25 + 0.75 * u) * (1.15 - smoothstep(0.32, 0.6, clump))
+		var dens: float = (0.5 + 0.5 * u) * (1.15 - smoothstep(0.32, 0.6, clump))  # 0.25 at the water: no tree masses between the houses of the lower town
 		if rng.randf() > dens or _near_mosque(Vector3(x, 0, z), spots):
 			continue
 		var at := Vector3(x, height_at(x, z) - 0.5, z)
 		var s: float = rng.randf_range(0.8, 1.5)
 		var g: float = rng.randf_range(0.7, 1.15)
 		if rng.randf() < 0.3:  # cypress: tall dark cone
-			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 2.4, s * 15.0, s * 2.4)), at), (Color(0.04, 0.09, 0.04) * g * _tree_k).lerp(_tree_haze, _haze_k(u)), Color()])
+			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), at), (Color(0.03, 0.07, 0.03) * g * _tree_k * shade).lerp(_tree_haze, _haze_k(u) * TREE_HAZE_SHARE), Color()])
 		else:  # pine / plane crown: a flattened green mass
-			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s * 9.0, s * 8.0, s * 9.0)), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 1.05 * g * _tree_k).lerp(_tree_haze, _haze_k(u)), Color()])
+			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 0.85 * g * _tree_k * shade).lerp(_tree_haze, _haze_k(u) * TREE_HAZE_SHARE), Color()])
 	_commit_boxes("FarCypress", _cone_mesh(), cones, false)
 	_commit_boxes("FarCrowns", _blob_mesh(), blobs, false, true)
 	stats["trees"] = cones.size() + blobs.size()
 
 
+## Cypress, 2.4 m wide and 15 m tall at scale 1. The shape is in the mesh, not in the instance scale: stretched 2.4 x 15
+## by the instance, the normals were stretched too and the sun burnt every cypress to a cream spike (GPU frames 2026-12-10).
 func _cone_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -400,13 +410,14 @@ func _cone_mesh() -> Mesh:
 	for i: int in seg:
 		var a0: float = TAU * float(i) / float(seg)
 		var a1: float = TAU * float(i + 1) / float(seg)
-		for p: Vector3 in [Vector3(cos(a1), 0, sin(a1)) * 0.5, Vector3(0, 1.0, 0), Vector3(cos(a0), 0, sin(a0)) * 0.5]:
+		for p: Vector3 in [Vector3(cos(a1), 0, sin(a1)) * 1.2, Vector3(0, 15.0, 0), Vector3(cos(a0), 0, sin(a0)) * 1.2]:
 			st.set_color(Color.WHITE)
 			st.add_vertex(p)
 	st.generate_normals()
 	return st.commit()
 
 
+## Pine / plane crown, 13 m wide and 6 m tall at scale 1 (shape in the mesh, as _cone_mesh).
 func _blob_mesh() -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -418,9 +429,10 @@ func _blob_mesh() -> Mesh:
 		for i: int in seg:
 			var a0: float = TAU * float(i) / float(seg)
 			var a1: float = TAU * float(i + 1) / float(seg)
+			var size := Vector3(6.5, 6.0, 6.5)
 			var q: Array[Vector3] = [
-				Vector3(cos(a0) * cos(p0), sin(p0), sin(a0) * cos(p0)) * 0.5, Vector3(cos(a1) * cos(p0), sin(p0), sin(a1) * cos(p0)) * 0.5,
-				Vector3(cos(a1) * cos(p1), sin(p1), sin(a1) * cos(p1)) * 0.5, Vector3(cos(a0) * cos(p1), sin(p1), sin(a0) * cos(p1)) * 0.5]
+				Vector3(cos(a0) * cos(p0), sin(p0), sin(a0) * cos(p0)) * size, Vector3(cos(a1) * cos(p0), sin(p0), sin(a1) * cos(p0)) * size,
+				Vector3(cos(a1) * cos(p1), sin(p1), sin(a1) * cos(p1)) * size, Vector3(cos(a0) * cos(p1), sin(p1), sin(a0) * cos(p1)) * size]
 			# the top ring closes at the pole: its second triangle has no area, so it is left out
 			for k: int in ([0, 1, 2] if r == rings - 1 else [0, 1, 2, 0, 2, 3]):
 				st.set_color(Color.WHITE)

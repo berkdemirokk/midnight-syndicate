@@ -97,15 +97,25 @@ func test_night_sky_is_static_with_moon() -> void:
 
 
 func test_tower_is_an_h_frame_with_lights_at_night() -> void:
-	check(FarScenery.LEG_HALF_BASE >= 3.4 and FarScenery.LEG_HALF_TOP >= 2.5, "tower legs got narrower than the old 6 m legs")
-	check(FarScenery.LEG_SPLIT_X > FarScenery.LEG_HALF_BASE, "the two legs of a tower overlap: no gap")
+	check(ResourceLoader.exists(FarScenery.TOWER_KIT), "bridge tower kit missing: the bridge would have no towers")
+	check(absf(FarScenery.BRIDGE_YAW) > 0.3, "bridge square to the strait: the coast road sees its towers edge-on, as slabs")
 	var fs := FarScenery.new()
 	add(fs)
 	await frames(2)
 	fs.setup(null, "night")
 	await frames(2)
 	check(fs.get_node_or_null("BridgeTowerLights") != null, "night tower beacons and floodlight halos missing")
+	check(fs.get_node_or_null("BridgeHangerLights") != null, "night hanger light strings missing")
 	fs.setup(null, "day")
 	await frames(2)
 	check(fs.get_node_or_null("BridgeTowerLights") == null, "day must have no tower lights")
+	# two legs with daylight between them: at mid height no tower vertex sits on the tower axis, both sides of it have some
+	var towers: MeshInstance3D = fs.get_node_or_null("BridgeTowers") as MeshInstance3D
+	check(towers != null and towers.mesh != null, "bridge towers missing")
+	if towers != null and towers.mesh != null:
+		var sides: Array[int] = [0, 0, 0]
+		for v: Vector3 in (towers.mesh.surface_get_arrays(0) as Array)[Mesh.ARRAY_VERTEX]:
+			if v.x < 0.0 and v.y > 90.0 and v.y < 120.0:
+				sides[1 + signi(roundi(v.z / 6.0))] += 1
+		check(sides[0] > 0 and sides[2] > 0 and sides[1] == 0, "tower is not an H-frame with an open gap: %s" % str(sides))
 	await cleanup([fs])
