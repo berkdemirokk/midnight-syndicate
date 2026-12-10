@@ -89,6 +89,9 @@ var low_life: bool = false
 var open_side: float = 0.0
 var open_keep_before_m: float = 90.0  ## barriers stay on the open side this far before the start/finish line (the grid)
 var open_keep_after_m: float = 70.0  ## and this far after it
+## Both sides open outside the start/finish zone. On Bogaz the land side is a cafe row and the board wall hid its ground
+## floor (GPU frames 2026-12-10); the road's own stone edge barrier still lines the kerb there.
+var open_both: bool = false
 var _pending: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -138,7 +141,7 @@ func _place_barriers() -> void:
 	var s: float = 0.0
 	while s < _track.length:
 		for side: float in [-1.0, 1.0]:
-			if open_side != 0.0 and side == open_side and not _in_start_zone(s):
+			if (open_both or (open_side != 0.0 and side == open_side)) and not _in_start_zone(s):
 				continue
 			_put_any("barrier_%d" % _rng.randi_range(0, 2), s, side, [BARRIER_LAT_M], {"board": _rng.randi_range(0, BOARD_COUNT - 1)})
 		s += BARRIER_STEP_M

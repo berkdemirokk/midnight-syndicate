@@ -196,3 +196,28 @@ func test_open_sea_side_keeps_only_the_grid_barriers() -> void:
 	metric("sea_barriers_grid", sea_in_zone)
 	metric("land_barriers", land)
 	await cleanup([track])
+
+## Bogaz in the race: both sides open. Barriers stand only in the start/finish zone, on both sides of the grid.
+func test_open_both_sides_keeps_only_the_grid_barriers() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(2)
+	var d := EventDressing.new()
+	d.open_side = -1.0
+	d.open_both = true
+	track.add_child(d)
+	d.setup(track, "night")
+	await frames(3)
+	var in_zone: Array[int] = [0, 0]  # sea, land
+	var outside: int = 0
+	for p: Dictionary in d.placements:
+		if not String(p.kind).begins_with("barrier"):
+			continue
+		if d._in_start_zone(float(p.s)):
+			in_zone[1 if float(p.lateral) > 0.0 else 0] += 1
+		else:
+			outside += 1
+	check(outside == 0, "%d barriers outside the start/finish zone" % outside)
+	check(in_zone[0] >= 20 and in_zone[1] >= 20, "grid barriers sea %d land %d, want >= 20 each" % [in_zone[0], in_zone[1]])
+	metric("open_both_grid_barriers", in_zone)
+	await cleanup([track])

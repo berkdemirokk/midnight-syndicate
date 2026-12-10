@@ -28,7 +28,6 @@ const CHUNK_M: float = 240.0
 const SPACING_MIN_M: float = 9.0  ## was 18-30: about 70 trees per track read as bare streets
 const SPACING_MAX_M: float = 16.0
 const OPEN_VIEW_M: float = 36.0  ## no ground this far outward of a spot: it is the water side, the view matters more than shade
-const OPEN_SKIP: float = 0.7  ## share of open-view spots left empty
 const SIDEWALK_MIN_M: float = 2.5  ## from the road edge, clear of the kerb
 const SIDEWALK_MAX_M: float = 6.5
 const TRIES_PER_STEP: int = 3
@@ -50,9 +49,9 @@ const SPECIES: Dictionary = {
 	"cypress": {"blob_m": 2.2, "scale": Vector2(0.9, 1.15)},
 	"street": {"blob_m": 2.8, "scale": Vector2(0.9, 1.1)},
 }
-## Species weights by track. Bogaz: erguvan, cypress and planes; Maslak: planters and planes; City 01: planters.
+## Species weights by track. Bogaz: planes and cypresses; Maslak: planters and planes; City 01: planters.
 const MIX: Dictionary = {
-	"bogaz": {"judas": 0.45, "cypress": 0.2, "plane": 0.35},
+	"bogaz": {"plane": 0.75, "cypress": 0.25},  # no erguvan: the blossom cards read as pink toy trees next to the Ortakoy concept (2026-12-10)
 	"maslak": {"street": 0.5, "plane": 0.5},
 	"galata": {"plane": 0.7, "cypress": 0.3},  # old stone quarter: planes and cypresses, no erguvan
 	"yildirim": {"plane": 0.55, "street": 0.45},  # apartman streets: planes and potted street trees
@@ -86,6 +85,9 @@ var _probe := SphereShape3D.new()  ## trunk-and-crown-base clearance probe, radi
 ## and, lit by the day sun plus its own sky fill, read as neon pink against the Bogaz frame (gpu_verify 20261202_075736).
 ## 0.66/0.92/0.72 (sRGB, so about x0.4 on red in linear) turned the spring pink into dark muddy purple (gpu_verify 20261203_191912).
 const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.9, 0.97, 0.92)}  ## a light pull toward green: a little less neon, still pink
+## Bogaz planes only (own material copy, tinted_photo_material): the sunlit photo crowns read as a lime hedge along the
+## cafe row (GPU frames 2026-12-11); darker and toward olive. The other tracks keep the untinted photo.
+const PLANE_TINT_BOGAZ: Color = Color(0.68, 0.6, 0.6)
 const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.44, 0.54, 0.37)}  ## street: 0.6/0.76/0.5 still read as cartoon lime on the City 01 day frame (2026-12-07)
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them
@@ -160,13 +162,12 @@ func _place() -> void:
 			if reason == "":
 				break
 		if reason == "":
-			# Open side (a quay, the sea): keep the view. Most spots stay empty and the rest take a narrow species.
+			# Open side (a quay, the sea): keep the view, no tree at all. With 3 in 10 spots left to cypresses, one stood
+			# as a black column in front of the bridge and the yali (GPU frames 2026-12-11).
 			if keep_open_view and _open_view(pos, right * side):
-				if _rng.randf() < OPEN_SKIP or not (mix.has("cypress") or mix.has("street")):
-					rejected["view"] = int(rejected.get("view", 0)) + 1
-					s += _rng.randf_range(SPACING_MIN_M, SPACING_MAX_M)
-					continue
-				species = "cypress" if mix.has("cypress") else "street"
+				rejected["view"] = int(rejected.get("view", 0)) + 1
+				s += _rng.randf_range(SPACING_MIN_M, SPACING_MAX_M)
+				continue
 			# A wide crown must not poke into a facade: the picked species keeps its weight, a spot that cannot take it is skipped.
 			if _crown_blocked(pos, float(CROWN_R_M.get(species, 1.5))):
 				rejected["crown"] = int(rejected.get("crown", 0)) + 1
@@ -334,6 +335,8 @@ func _add_photo_multimesh(group: Array, species: String, node_name: String) -> v
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
+	if species == "plane" and _mix_key() == "bogaz":
+		mmi.material_override = tinted_photo_material(species, PLANE_TINT_BOGAZ)
 	mmi.visibility_range_begin = LOD_RANGES[0][0]
 	mmi.visibility_range_end = LOD_RANGES[2][1]
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if CROWN_SHADOW else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -381,6 +384,17 @@ static func _photo_material(species: String) -> ShaderMaterial:
 	_leaf_materials.append(m)
 	_photo_materials[species] = m
 	return m
+
+
+## Own copy of a species' photo material with another day tint; the shared one stays as every other track has it.
+static func tinted_photo_material(species: String, tint: Color) -> ShaderMaterial:
+	var key: String = "%s#%s" % [species, tint.to_html()]
+	if not _photo_materials.has(key):
+		var m: ShaderMaterial = _photo_material(species).duplicate() as ShaderMaterial
+		m.set_shader_parameter("tint", tint)
+		_leaf_materials.append(m)  # follows set_shade_fill
+		_photo_materials[key] = m
+	return _photo_materials[key]
 
 
 static func _black_texture() -> ImageTexture:
