@@ -14,6 +14,7 @@ layout_path = "res://assets/world/istanbul_nisantasi/istanbul_nisantasi_layout.j
 road_glb = "res://assets/world/istanbul_nisantasi/istanbul_nisantasi_road.glb"
 catalog_path = "res://assets/world/yildirim/kit/catalog.json"
 centre_path = "res://assets/world/istanbul_nisantasi/istanbul_nisantasi_centerline.json"
+lane_lines_m = PackedFloat32Array(-2.1, 2.1)
 lamp_district_scale = {
 "abdiipekci": 5.5,
 "bronz": 4.0,

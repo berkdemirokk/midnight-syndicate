@@ -13,6 +13,7 @@ layout_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json"
 road_glb = "res://assets/world/istanbul_bogaz/istanbul_bogaz_road.glb"
 catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
+lane_lines_m = PackedFloat32Array(-3.5, 0.0, 3.5)
 lamp_pool_lift_m = 0.18
 lamp_district_scale = {
 "arnavutkoy": 2.0,

@@ -17,6 +17,7 @@ layout_path = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
 road_glb = "res://assets/world/istanbul_taksim/istanbul_taksim_road.glb"
 catalog_path = "res://assets/world/yildirim/kit/catalog.json"
 centre_path = "res://assets/world/istanbul_taksim/istanbul_taksim_centerline.json"
+lane_lines_m = PackedFloat32Array(0.0)
 lamp_district_scale = {
 "cumhuriyet": 4.5,
 "harbiye": 3.0,
