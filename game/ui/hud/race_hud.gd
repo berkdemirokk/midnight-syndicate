@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Broadcast layout (heading up): top left position and a four-row standings card around the player (red edge on
 ## the player's row); top centre a thin lap strip with the track name and length as a tracked caption; top right
 ## lap, race clock and completion; bottom left a small round minimap; bottom right a compact tachometer ring with the
-## speed and a gear box, and a small segmented round nitro gauge beside it. With touch controls the minimap and the
+## speed and a gear box, and a segmented vertical nitro bar beside it. With touch controls the minimap and the
 ## speed cluster sit above the thumb zones in the lower corners (gauge_centres). Popups sit in the centre column on
 ## graphite plates with a red edge.
 ## Every displayed string is cached in _shown, so a text is reshaped only when its value changes.
@@ -19,7 +19,7 @@ const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whos
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
 
 ## Four pixel sizes: every size is one more draw call per pass. Speed and position are the two display sizes.
-const SPEED_BIG_PX: int = 76  ## speed: three digits fit inside the tachometer ring; read at a glance at 200+ km/h (docs/ui/UI_SYSTEM.md)
+const SPEED_BIG_PX: int = 84  ## speed: three digits (widest "888") keep ~10 px from the tachometer arc; read at a glance at 200+ km/h (docs/ui/UI_SYSTEM.md)
 const BIG_PX: int = 92  ## countdown
 const MID_PX: int = 40  ## completion, clock, lap value, gear, popups, position total
 const SMALL_PX: int = 20  ## leaderboard, track line, captions, scale numbers
@@ -88,17 +88,17 @@ static var STRIP_TICK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.5)
 ## (TouchControls.thumb_top), never over them or the car.
 const MM_R: float = 68.0  ## minimap radius
 const MM_PAD: float = 8.0
-const TACH_R: float = 86.0  ## arc radius of the tachometer
+const TACH_R: float = 92.0  ## arc radius of the tachometer: outer edge 95 meets the shift lamps' backs (101 - 6), never overlaps them
 const TACH_ARC_W: float = 6.0  ## thin arc: the speed is the element, the arc is the scale
 const TACH_PLATE_R: float = 108.0
 const GEAR_BOX_W: float = 50.0
 const GEAR_BOX_H: float = 36.0
 const GEAR_EDGE_PX: float = 3.0
-const GEAR_DY: float = 76.0  ## gear box below the ring centre, in the gap of the arc, clear of the caption
-const UNIT_DY: float = 18.0  ## unit caption below the ring centre
-const NITRO_R: float = 34.0
-const NITRO_RING_PX: float = 8.0
-const NITRO_GAP: float = 14.0  ## between the speed plate and the nitro disc
+const GEAR_DY: float = 82.0  ## gear box below the ring centre, in the gap of the arc, clear of the caption
+const UNIT_DY: float = 24.0  ## unit caption below the ring centre
+const NITRO_W: float = 40.0  ## nitro bar plate: a column of blocks under a bolt, as tall as most of the speed plate
+const NITRO_H: float = TACH_PLATE_R * 1.8
+const NITRO_GAP: float = 14.0  ## between the speed plate and the nitro bar
 const GAUGE_GAP: float = 12.0  ## between a gauge and the thumb zones under it
 ## Shift lamps around the top of the tach ring, lit as the revs climb: the car's own redline tell.
 const SHIFT_LIGHTS: int = 5
@@ -248,8 +248,7 @@ func _build() -> void:
 	_speedo.arc_width_px = TACH_ARC_W
 	_speedo.tick_len_px = 7.0
 	_nitro = NitroBar.new()
-	_nitro.radius_px = NITRO_R
-	_nitro.ring_px = NITRO_RING_PX
+	_nitro.size_px = Vector2(NITRO_W, NITRO_H)
 	_minimap = MiniMap.new()
 	_minimap.radius_px = MM_R
 	_minimap.line_px = 3.0
@@ -346,7 +345,7 @@ static func gauge_centres(sz: Vector2, thumb_top: float) -> Dictionary:
 		if mm_c.x + MM_R + GAUGE_GAP > sz.x * 0.5 - STRIP_W * 0.5:  # narrow screen: under the card instead
 			mm_c = Vector2(MM_PAD + MM_R, minf(float(POS_PX) * 1.3 + float(LB_ROWS) * LB_ROW_H + PLATE_PAD + GAUGE_GAP + MM_R, floor_y - MM_PAD - MM_R))
 	var tc := Vector2(sz.x - TACH_PLATE_R, floor_y - TACH_PLATE_R)
-	var nc := Vector2(tc.x - TACH_PLATE_R - NITRO_GAP - NITRO_R, floor_y - NITRO_R - NITRO_RING_PX)
+	var nc := Vector2(tc.x - TACH_PLATE_R - NITRO_GAP - NITRO_W * 0.5, tc.y)
 	return {"minimap": mm_c, "speed": tc, "nitro": nc}
 
 
@@ -356,11 +355,11 @@ static func gauge_boxes(vp: Vector2, touch: bool) -> Dictionary:
 	var k: float = hud_scale()
 	var origin: Vector2 = frame_origin()
 	var c: Dictionary = gauge_centres(frame_size(vp), _thumb_top_local(vp, touch))
-	var radii: Dictionary = {"minimap": MM_R + 2.0, "speed": TACH_PLATE_R, "nitro": NITRO_R + NITRO_RING_PX}
+	var half: Dictionary = {"minimap": Vector2.ONE * (MM_R + 2.0), "speed": Vector2.ONE * TACH_PLATE_R, "nitro": Vector2(NITRO_W, NITRO_H) * 0.5}
 	var out: Dictionary = {}
 	for key: String in c:
-		var r: float = float(radii[key])
-		out[key] = Rect2(origin + (c[key] as Vector2 - Vector2(r, r)) * k, Vector2(r, r) * 2.0 * k)
+		var h: Vector2 = half[key]
+		out[key] = Rect2(origin + (c[key] as Vector2 - h) * k, h * 2.0 * k)
 	return out
 
 

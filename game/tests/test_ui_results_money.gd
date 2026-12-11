@@ -38,7 +38,8 @@ func test_phone_font_floor_is_11_pt_and_desktop_is_unchanged() -> void:
 	MSTheme.set_phone(was)
 
 
-func test_new_best_tag_sits_on_caption_row_clear_of_rep_value() -> void:
+## NEW BEST hangs under the stars beside the place (2026-12-11 results pass): clear of the place digits and above REP.
+func test_new_best_tag_sits_under_the_stars_clear_of_rep_value() -> void:
 	var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen
 	add(screen)
 	await frames(2)
@@ -46,10 +47,12 @@ func test_new_best_tag_sits_on_caption_row_clear_of_rep_value() -> void:
 	await frames(2)
 	var tag: HudText = screen.get("_best_tag")
 	var rep: HudText = screen.get("_rep_val")
-	var caption: HudText = screen.get("_rep_caption")
+	var hero: HudText = screen.get("_hero_pos")
+	var panel: Rect2 = screen.call("_local_rect", screen.get("_reward_slot"))
 	check(tag.text == I18n.t("results.new_best"), "NEW BEST shown")
-	check(tag.pos.y + tag.height() <= rep.pos.y + 0.5, "NEW BEST ends above the REP value (no overlap with the stars row)")
-	check(tag.pos.x >= caption.pos.x + caption.width(), "NEW BEST sits right of the REP caption")
+	check(tag.pos.y + tag.height() <= rep.pos.y + 0.5, "NEW BEST ends above the REP value")
+	check(tag.pos.x >= hero.pos.x + hero.width() or tag.pos.y >= hero.pos.y + hero.height(), "NEW BEST is clear of the place digits")
+	check(tag.pos.x + tag.width() <= panel.end.x + 1.0, "NEW BEST ends inside the hero panel")
 	cleanup([screen])
 	await frames(2)
 
