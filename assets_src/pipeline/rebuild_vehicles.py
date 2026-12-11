@@ -19,6 +19,8 @@ Two optional keys make a car fully reproducible when its look is more than prepa
 Blender: the BLENDER environment variable, else the default install path of Blender 5.3 on Windows.
 """
 import glob
+import shutil
+import tempfile
 import hashlib
 import json
 import os
@@ -30,6 +32,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from asset_factory import Manifest  # noqa: E402  the lock and the atomic write of every manifest writer
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+STEP_S = 1800  # one Blender step; a hung step must not hang the rebuild (or a serial job queue) forever
 
 
 def load_config(car_id):
@@ -44,6 +47,36 @@ def paths(cfg):
 
 
 def build(car_id):
+    """Runs the car's steps with its shipped files backed up first: on any failure (a step error, a timeout, an
+    exception) the shipped GLBs/stats and the previous source come back, so a failed rebuild never loses a working car."""
+    cfg = load_config(car_id)
+    src, out = paths(cfg)
+    keep = [os.path.join(ROOT, out, f) for f in os.listdir(os.path.join(ROOT, out)) if f.startswith(car_id) and f.endswith((".glb", "_prepare_stats.json"))] if os.path.isdir(os.path.join(ROOT, out)) else []
+    if os.path.exists(os.path.join(ROOT, src)):
+        keep.append(os.path.join(ROOT, src))
+    tmp = tempfile.mkdtemp(prefix="rebuild_%s_" % car_id)
+    saved = []
+    for i, f in enumerate(keep):
+        dst = os.path.join(tmp, "%d_%s" % (i, os.path.basename(f)))
+        shutil.copy2(f, dst)
+        saved.append((dst, f))
+    try:
+        ok = _build_steps(car_id)
+    except subprocess.TimeoutExpired as e:
+        print("%s: a step timed out after %d s: %s" % (car_id, STEP_S, " ".join(str(a) for a in e.cmd[-4:])))
+        ok = False
+    except Exception as e:  # noqa: BLE001  any failure restores the shipped car
+        print("%s: rebuild failed: %r" % (car_id, e))
+        ok = False
+    if not ok:
+        for dst, f in saved:
+            shutil.copy2(dst, f)
+        print("%s: FAILED, the %d shipped/source files were restored" % (car_id, len(saved)))
+    shutil.rmtree(tmp, ignore_errors=True)
+    return ok
+
+
+def _build_steps(car_id):
     cfg = load_config(car_id)
     src, out = paths(cfg)
     ingest = os.path.join(HERE, "ingest_configs", car_id + ".json")
@@ -58,7 +91,7 @@ def build(car_id):
             os.remove(os.path.join(ROOT, src))  # a failed deform must not leave a stale derived source behind
         dres = subprocess.run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-P", os.path.join(HERE, cfg["deform"].get("script", "deform_vehicle.py")), "--",
                                cfg["deform"]["preset"], os.path.join(ROOT, cfg["deform"]["from"]), os.path.join(ROOT, src)] + ([str(cfg["deform"]["smooth_m"])] if "smooth_m" in cfg["deform"] else []),
-                              cwd=ROOT, capture_output=True, text=True, errors="replace")
+                              cwd=ROOT, timeout=STEP_S, capture_output=True, text=True, errors="replace")
         if dres.returncode != 0 or not os.path.exists(os.path.join(ROOT, src)):
             print("%s: the %s step failed (exit %d)" % (car_id, cfg["deform"].get("script", "deform_vehicle.py"), dres.returncode))
             for ln in (dres.stdout + dres.stderr).splitlines()[-6:]:
@@ -66,12 +99,12 @@ def build(car_id):
             return False
     if not os.path.exists(os.path.join(ROOT, src)) and os.path.exists(ingest):  # the normalised source is derived: make it
         subprocess.run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "-P", os.path.join(HERE, "ingest_vehicle.py"), "--", ingest],
-                       cwd=ROOT, capture_output=True, text=True, errors="replace")
+                       cwd=ROOT, timeout=STEP_S, capture_output=True, text=True, errors="replace")
     if not os.path.exists(os.path.join(ROOT, src)):
         print("%s: source %s is missing" % (car_id, src))
         return False
     run = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(HERE, "prepare_vehicle.py"), "--", src, car_id, out],
-                         cwd=ROOT, capture_output=True, text=True, errors="replace")
+                         cwd=ROOT, timeout=STEP_S, capture_output=True, text=True, errors="replace")
     lines = (run.stdout + run.stderr).splitlines()
     summary = " | ".join(ln for ln in lines if ln.startswith("LOD"))
     problems = [ln for ln in lines if "Traceback" in ln or "Error" in ln or "unmapped" in ln or ln.startswith("WARN LOD")]
@@ -90,7 +123,7 @@ def build(car_id):
 
 def _blender(car_id, what, step):
     res = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(ROOT, step["script"]), "--"] + [str(a) for a in step.get("args", [])],
-                         cwd=ROOT, capture_output=True, text=True, errors="replace")
+                         cwd=ROOT, timeout=STEP_S, capture_output=True, text=True, errors="replace")
     bad = res.returncode != 0 or "Traceback" in res.stdout + res.stderr
     if bad:
         print("%s: the %s step %s failed (exit %d)" % (car_id, what, step["script"], res.returncode))

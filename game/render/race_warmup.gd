@@ -12,6 +12,7 @@ extends Node
 ## credited against the grid beat (RaceScene), so the countdown does not start much later.
 
 const STEP_M: float = 60.0  ## route metres between two views
+const FADE_TRANSPARENCY := 0.5  ## instance transparency of the translucent ghost set (see _build_rig)
 const MAX_STEPS: int = 400  ## cap whatever the track length
 const REACH_SCALE: float = 2.0  ## ghost lamps reach this much further than the real ones
 const CAM_BACK_M: float = 9.0
@@ -57,6 +58,7 @@ var _cam: Camera3D = null
 var _rig: Node3D = null
 var _lamps: Array = []
 var _card: CanvasLayer = null
+var _canvas_ghost: CanvasLayer = null  ## draw commands hidden under the card (_add_canvas_ghost)
 var _fill: ColorRect = null  ## progress bar on the card
 var _bar_w: float = 0.0
 var _job: int = 0
@@ -153,10 +155,14 @@ func _ready() -> void:
 	_plan_jobs()
 	_rig = Node3D.new()
 	_rig.name = "Rig"
-	_build_rig(_rig, _ghost_specs([] if diag_no_cars else cars), lamps, player)
+	var ambient: Array = (_scene.get("_ambient") as Array) if _scene != null and _scene.get("_ambient") != null else []
+	_build_rig(_rig, _ghost_specs([] if diag_no_cars else cars, [] if diag_no_cars else ambient), lamps, player)
 	add_child(_rig)
 	_lamps = _rig_lamps(_rig)
-	_rig.add_child(FxWarm.new())  ## the player's car FX emit on the rig, so the first nitro and hit compile nothing
+	var fx := FxWarm.new()  ## the player's car FX emit on the rig, so the first nitro and hit compile nothing
+	fx.body_layers = body_layers_of(player)
+	_rig.add_child(fx)
+	_add_canvas_ghost()
 	_cam = Camera3D.new()
 	if not mirror_ghosts:
 		_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
@@ -180,6 +186,61 @@ func _ready() -> void:
 	_saved = true
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  ## one view per frame: do not wait for the display
+
+
+## Render layers CarFx gives the FX of a car: those of its first mesh (the fill-light bit included, the mirror-only bit
+## never), so a ghost FX meets the same lights as the real one.
+static func body_layers_of(car: Node3D) -> int:
+	if car != null:
+		for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+			var l: int = (n as MeshInstance3D).layers & ~CarLod.MIRROR_LAYER_BIT
+			if l != 0:
+				return l
+	return 1
+
+
+## Draw commands of the kinds the HUD finish banner and the results screen use, one frame each, on a canvas layer just
+## under the black card (the card hides them, but a canvas item under an opaque one is still drawn and its pipeline
+## compiled). The soak counted 2-3 "canvas" compiles at the finish that no frame before it asked for.
+func _add_canvas_ghost() -> void:
+	_canvas_ghost = CanvasLayer.new()
+	_canvas_ghost.layer = CARD_LAYER - 1
+	_canvas_ghost.add_child(CanvasGhost.new())
+	add_child(_canvas_ghost)
+
+
+class CanvasGhost extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size = Vector2(32.0, 32.0)
+
+	func _draw() -> void:
+		var tex: Texture2D = FxUtil.soft_sprite()
+		draw_rect(Rect2(0, 0, 8, 8), Color.WHITE)
+		draw_rect(Rect2(0, 0, 8, 8), Color(1, 1, 1, 0.5), false, 2.0)
+		draw_texture_rect(tex, Rect2(8, 0, 8, 8), false, Color(1, 0, 0, 0.7))
+		draw_colored_polygon(PackedVector2Array([Vector2(16, 0), Vector2(24, 0), Vector2(20, 8)]), Color(1, 1, 1, 0.6))
+		draw_polygon(PackedVector2Array([Vector2(24, 0), Vector2(32, 0), Vector2(28, 8)]),
+			PackedColorArray([Color.RED, Color.WHITE, Color(1, 1, 1, 0.3)]))
+		draw_line(Vector2(0, 10), Vector2(8, 12), Color.WHITE, 1.0)
+		draw_line(Vector2(8, 10), Vector2(16, 12), Color.WHITE, 2.0, true)
+		draw_polyline(PackedVector2Array([Vector2(16, 10), Vector2(20, 14), Vector2(24, 10)]), Color.WHITE, 2.0, true)
+		draw_polyline_colors(PackedVector2Array([Vector2(24, 10), Vector2(28, 14), Vector2(32, 10)]), PackedColorArray([Color.WHITE, Color.RED, Color.WHITE]), 1.0)
+		draw_arc(Vector2(4, 22), 3.0, 0.0, PI * 1.5, 12, Color.WHITE, 2.0, true)
+		draw_circle(Vector2(12, 22), 3.0, Color(1, 1, 1, 0.8))
+		draw_multiline(PackedVector2Array([Vector2(16, 18), Vector2(20, 26), Vector2(20, 18), Vector2(24, 26)]), Color.WHITE, 1.0)
+		draw_primitive(PackedVector2Array([Vector2(28, 22)]), PackedColorArray([Color.WHITE]), PackedVector2Array())
+		draw_mesh(QuadMesh.new(), null, Transform2D(0.0, Vector2(8, 8), 0.0, Vector2(26, 28)))
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.1, 0.1, 0.12, 0.8)
+		box.set_corner_radius_all(3)
+		box.set_border_width_all(1)
+		box.border_color = Color(1, 1, 1, 0.5)
+		box.shadow_size = 3
+		box.shadow_color = Color(0, 0, 0, 0.5)
+		draw_style_box(box, Rect2(0, 24, 14, 8))
+		draw_string(ThemeDB.fallback_font, Vector2(14, 31), "12", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Color.WHITE)
+		draw_string_outline(ThemeDB.fallback_font, Vector2(22, 31), "1", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, 2, Color.BLACK)
 
 
 ## Event title, a thin progress bar and a label over the black card, so the ~4 s of pipeline compiling is not a dead screen.
@@ -480,10 +541,14 @@ static func _rig_lamps(rig: Node3D) -> Array:
 
 
 ## One entry per distinct mesh+materials among the cars: the source node and its car-local transform.
-static func _ghost_specs(cars: Array) -> Array[Dictionary]:
+## ambient: traffic cars, whose per-car lamp materials would make every car its own entry: they are keyed by mesh only.
+static func _ghost_specs(cars: Array, ambient: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	for c: Variant in cars:
+	var all: Array = []  # not cars + ambient: two typed arrays of other element types do not add
+	all.append_array(cars)
+	all.append_array(ambient)
+	for c: Variant in all:
 		var car: Node3D = c as Node3D
 		if car == null or not is_instance_valid(car):
 			continue
@@ -495,6 +560,8 @@ static func _ghost_specs(cars: Array) -> Array[Dictionary]:
 			if not mirror_ghosts and gi.layers != 0 and (gi.layers & ~CarLod.MIRROR_LAYER_BIT) == 0:
 				continue  ## mirror-only copies are drawn by the planar mirror camera, not by this one
 			var key: String = _geo_key(gi)
+			if not ambient.is_empty() and ambient.has(c) and gi is MeshInstance3D:
+				key = "t%d" % (gi as MeshInstance3D).mesh.get_instance_id() if (gi as MeshInstance3D).mesh != null else ""
 			if key.is_empty() or seen.has(key):
 				continue
 			seen[key] = true
@@ -525,11 +592,15 @@ static func _geo_key(gi: GeometryInstance3D) -> String:
 static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Light3D], player: Node3D) -> void:
 	# Second set of the same meshes AHEAD_M in front: a rival in the player's beam and underglow. The lamps sit inside the
 	# first set's own bodies, so that set never meets "a spot plus the underglow" (HITCHES.md, round 3).
-	_add_ghosts(rig, ghosts, Vector3.ZERO)
+	var skels: Dictionary = {}  ## source skeleton id -> its ghost Skeleton3D, shared by every set
+	_add_ghosts(rig, ghosts, Vector3.ZERO, skels)
 	if ahead_set:
-		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M))
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M), skels)
 	for d: float in far_sets:
-		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -d))
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -d), skels)
+	# LOD crossfade (FADE_SELF on CarLod, traffic, contact shadow): the engine draws a fading instance through the transparent list, a
+	# different pipeline for every car material. Instance transparency takes the same path, so one translucent set compiles them.
+	_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M), skels, FADE_TRANSPARENCY)
 	if player == null:
 		return
 	var inv: Transform3D = player.global_transform.affine_inverse()
@@ -545,7 +616,7 @@ static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Ligh
 		rig.add_child(dup)
 
 
-static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) -> void:
+static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3, skels: Dictionary = {}, fade: float = 0.0) -> void:
 	for g: Dictionary in ghosts:
 		var src: GeometryInstance3D = g["src"] as GeometryInstance3D
 		var copy: GeometryInstance3D = null
@@ -554,6 +625,10 @@ static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) 
 			mi.mesh = (src as MeshInstance3D).mesh
 			for i: int in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(i, (src as MeshInstance3D).get_surface_override_material(i))
+			var sk: Skeleton3D = _ghost_skeleton(rig, src as MeshInstance3D, skels)
+			if sk != null:  # a skinned mesh (the wheel rig) is another vertex format from the same mesh without a skeleton: another pipeline
+				mi.skin = (src as MeshInstance3D).skin
+				mi.skeleton = NodePath("../" + String(sk.name))
 			copy = mi
 		else:
 			var mm := MultiMeshInstance3D.new()
@@ -563,6 +638,33 @@ static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) 
 		copy.material_overlay = src.material_overlay
 		copy.layers = src.layers
 		copy.cast_shadow = src.cast_shadow
+		copy.transparency = fade
 		var xf: Transform3D = g["xf"] as Transform3D
 		copy.transform = Transform3D(xf.basis, xf.origin + shift)
 		rig.add_child(copy)
+
+
+## A Skeleton3D under the rig with the bones (names, parents, rest and current pose) of the one the skinned mesh src
+## uses; null for an unskinned mesh. One per source skeleton, kept in skels.
+static func _ghost_skeleton(rig: Node3D, src: MeshInstance3D, skels: Dictionary) -> Skeleton3D:
+	if src.skin == null or src.skeleton.is_empty():
+		return null
+	var orig: Skeleton3D = src.get_node_or_null(src.skeleton) as Skeleton3D
+	if orig == null:
+		return null
+	var id: int = orig.get_instance_id()
+	if skels.has(id):
+		return skels[id] as Skeleton3D
+	var sk := Skeleton3D.new()
+	sk.name = "GhostSkeleton%d" % skels.size()
+	for i: int in orig.get_bone_count():
+		sk.add_bone(orig.get_bone_name(i))
+	for i: int in orig.get_bone_count():
+		sk.set_bone_parent(i, orig.get_bone_parent(i))
+		sk.set_bone_rest(i, orig.get_bone_rest(i))
+		sk.set_bone_pose_position(i, orig.get_bone_pose_position(i))
+		sk.set_bone_pose_rotation(i, orig.get_bone_pose_rotation(i))
+		sk.set_bone_pose_scale(i, orig.get_bone_pose_scale(i))
+	rig.add_child(sk)
+	skels[id] = sk
+	return sk

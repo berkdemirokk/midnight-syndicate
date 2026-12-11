@@ -25,6 +25,19 @@
 ##     (RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME read in _process: the last finished frame's count)
 ##   races[].phase_compiles.<phase> / races[].compiles_after_go: same totals for that race only
 ##   races[].warmup_stats: RaceWarmup.last_stats of that race ({} when no warm-up ran, e.g. the same key warmed already)
+##   compile_events[]: EVERY frame from GO on (race state RACING or FINISHED) whose compile delta is > 0, not only slow frames
+##     (cap COMPILE_EVENTS_MAX). Counters read in frame N describe the render of frame N-1, so the context is the scene one
+##     frame later than the draw that compiled: look at the *_ago and lod_changes fields (last 2 frames) as well as the
+##     snapshot. Fields: t_s, race (tag), phase (tag as in slow_frames: the frame after GO still says countdown), race_state,
+##     race_time_s, wall_ms, compiles{} (deltas incl. total), draw_calls, and
+##       player: speed_kmh, gear, nitro, brake (input 0..1), drift, pos [x, y, z]; hit_ago_frames (frames since the player's
+##         car emitted hit(), -1 never), any_hit_ago_frames (same for any car: the sparks of a rival bump);
+##       rivals: nearest_rival_m, rivals_nitro / rivals_braking / rivals_drifting (counts), cars[] = {i, player, lod (CarLod
+##         active index), dist_m (to the player)}, lod_changes (list "car i: a->b" of LOD switches in this and the previous frame);
+##       world: lamps_on, headlights_on (TimeOfDay), camera_mode (ChaseCamera.Mode name), finish_banner (HUD banner up),
+##         results_up (results screen visible), particles_emitting {total, by_parent{name: n}} (GPUParticles3D/CPUParticles3D
+##         that are emitting and visible in the tree).
+##     Context is read only on a compile frame; the only per-frame work is the LOD-change check of the cars (one int each).
 ## The pipeline counters are read as cumulative and diffed per frame; a counter that falls is taken as a reset.
 ## Counters, draw calls and wall time read in frame N's _process describe frame N-1's render, so each is tagged with the
 ## phase that was current at the end of N-1 (the phase is updated after the sample). The first frame of a phase is
@@ -42,6 +55,7 @@ const FINISH_FRAMES: int = 180  ## rendered frames kept measuring after race_fin
 const MAX_TICKS: int = 54000  ## 900 s of simulated race time
 const SLOW_MS: float = 33.0
 const BYTES_PER_MB: float = 1048576.0
+const COMPILE_EVENTS_MAX: int = 600  ## compile_events kept per run
 const RENDER_ABORT_GRACE_S: float = 150.0  ## a race still running this long after the soak window is cut
 const COMPILE_COUNTERS: Dictionary = {
 	"canvas": RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS,
@@ -80,6 +94,10 @@ var _tag: String = ""
 var _prev_compiles: Dictionary = {}
 var _phase_compiles: Dictionary = {}  ## whole run, phase -> {canvas..specialization, total}
 var _race_compiles: Dictionary = {}  ## current race only, same shape
+var _compile_events: Array = []  ## every after-GO frame with a compile delta > 0, see the header
+var _hit_frame: Dictionary = {}  ## car instance id -> process frame of its last hit()
+var _lod_seen: Dictionary = {}  ## car instance id -> CarLod active index at the last frame
+var _lod_changes: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]  ## switches of this frame and the one before
 
 
 func _ready() -> void:
@@ -190,6 +208,7 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	add_child(scene)
 	await get_tree().process_frame
 	_scene = scene  # warm-up already runs from add_child; only the instantiate hitch frame stays "load"
+	_hook_cars(scene)
 	_update_phase()
 	for i: int in SETTLE_FRAMES - 1:
 		await get_tree().process_frame
@@ -256,7 +275,7 @@ func _render_soak() -> Dictionary:
 	var wall_s: float = (float(Time.get_ticks_msec()) - _t0_ms) / 1000.0
 	return {"wall_seconds": snappedf(wall_s, 0.1), "frames_total": _frame_ms.size(),
 		"per_minute": _per_minute(), "per_minute_race": _per_minute_race(), "per_phase": _per_phase(),
-		"compiles_after_go": _after_go(_phase_compiles), "slow_frames": _slow, "minute_memory": _minute_mem, "races": races}
+		"compiles_after_go": _after_go(_phase_compiles), "compile_events": _compile_events, "slow_frames": _slow, "minute_memory": _minute_mem, "races": races}
 
 
 ## Frame deltas collected in _process while the render soak runs.
@@ -278,12 +297,113 @@ func _process(delta: float) -> void:
 		_slow.append({"t_s": snappedf(elapsed_ms / 1000.0, 0.01), "race": _tag, "phase": _phase, "wall_ms": snappedf(wall, 0.01),
 			"delta_ms": snappedf(delta * 1000.0, 0.01), "compiles": deltas,
 			"draw_calls": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))})
+	_track_lods()  # before the event: the render counted now is last frame's, so [prev, now] must include this check
+	if int(deltas["total"]) > 0 and _compile_events.size() < COMPILE_EVENTS_MAX and _is_after_go():
+		_compile_events.append(_compile_context(elapsed_ms, wall, deltas))
 	_update_phase()
 	if minute > _last_minute:
 		_last_minute = minute
 		var snap: Dictionary = _mem()
 		snap["minute"] = minute
 		_minute_mem.append(snap)
+
+
+## From GO on: the race is RACING or FINISHED (the phase tag lags one frame, so this is not _phase).
+func _is_after_go() -> bool:
+	if _scene == null or not is_instance_valid(_scene) or _scene.race == null:
+		return false
+	return _scene.race.state == RaceManager.State.RACING or _scene.race.state == RaceManager.State.FINISHED
+
+
+## Remembers the frame of every car's hit() (sparks, debris), so a compile frame can say a collision was just before it.
+func _hook_cars(scene: RaceScene) -> void:
+	_hit_frame.clear()
+	_lod_seen.clear()
+	for car: ArcadeCar in scene.cars:
+		var id: int = car.get_instance_id()
+		car.hit.connect(func(_impulse: float, _pos: Vector3) -> void: _hit_frame[id] = Engine.get_process_frames())
+
+
+## Per frame: which cars changed LOD since the last frame. Two frames are kept (the counter lags the render by one).
+func _track_lods() -> void:
+	if _scene == null or not is_instance_valid(_scene):
+		return
+	_lod_changes.pop_front()
+	var now := PackedStringArray()
+	for i: int in _scene.cars.size():
+		var lod: CarLod = _scene._car_lod(_scene.cars[i])
+		if lod == null:
+			continue
+		var id: int = _scene.cars[i].get_instance_id()
+		var a: int = lod.get_active_lod()
+		if _lod_seen.has(id) and int(_lod_seen[id]) != a:
+			now.append("car %d: %d->%d" % [i, int(_lod_seen[id]), a])
+		_lod_seen[id] = a
+	_lod_changes.append(now)
+
+
+## What was going on when a compile happened (header lists the fields). Only called on a compile frame, so it may walk the tree.
+func _compile_context(elapsed_ms: float, wall: float, deltas: Dictionary) -> Dictionary:
+	var ev: Dictionary = {"t_s": snappedf(elapsed_ms / 1000.0, 0.01), "race": _tag, "phase": _phase,
+		"race_state": RaceManager.State.keys()[_scene.race.state], "race_time_s": snappedf(float(_scene.race.race_time), 0.01),
+		"wall_ms": snappedf(wall, 0.01), "compiles": deltas,
+		"draw_calls": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))}
+	var frame: int = Engine.get_process_frames()
+	var p: ArcadeCar = _scene.player
+	if p != null and is_instance_valid(p):
+		ev["speed_kmh"] = snappedf(p.speed_kmh, 0.1)
+		ev["gear"] = p.gear
+		ev["nitro"] = p.nitro_active
+		ev["brake"] = snappedf(p.input.brake, 0.01)
+		ev["drift"] = p.is_drifting
+		ev["pos"] = [snappedf(p.global_position.x, 0.1), snappedf(p.global_position.y, 0.1), snappedf(p.global_position.z, 0.1)]
+		ev["hit_ago_frames"] = frame - int(_hit_frame[p.get_instance_id()]) if _hit_frame.has(p.get_instance_id()) else -1
+	var any_hit: int = -1
+	for id: int in _hit_frame:
+		var ago: int = frame - int(_hit_frame[id])
+		any_hit = ago if any_hit < 0 else mini(any_hit, ago)
+	ev["any_hit_ago_frames"] = any_hit
+	var near: float = INF
+	var rows: Array = []
+	var r_nitro: int = 0
+	var r_brake: int = 0
+	var r_drift: int = 0
+	for i: int in _scene.cars.size():
+		var c: ArcadeCar = _scene.cars[i]
+		var lod: CarLod = _scene._car_lod(c)
+		var d: float = c.global_position.distance_to(p.global_position) if p != null else -1.0
+		rows.append({"i": i, "player": c == p, "lod": lod.get_active_lod() if lod != null else -1, "dist_m": snappedf(d, 0.1)})
+		if c != p:
+			near = minf(near, d)
+			r_nitro += int(c.nitro_active)
+			r_brake += int(c.input.brake > 0.05)
+			r_drift += int(c.is_drifting)
+	ev["nearest_rival_m"] = snappedf(near, 0.1) if near < INF else -1.0
+	ev["rivals_nitro"] = r_nitro
+	ev["rivals_braking"] = r_brake
+	ev["rivals_drifting"] = r_drift
+	ev["cars"] = rows
+	ev["lod_changes"] = Array(_lod_changes[0]) + Array(_lod_changes[1])
+	ev["lamps_on"] = _scene.tod.lamps_on
+	ev["headlights_on"] = _scene.tod.headlights_on
+	ev["camera_mode"] = ChaseCamera.Mode.keys()[_scene.camera.mode] if _scene.camera != null else "none"
+	ev["finish_banner"] = bool(_scene.hud.get("_fin_on")) if _scene.hud != null else false
+	ev["results_up"] = _scene.results_screen != null and _scene.results_screen.visible
+	ev["particles_emitting"] = _emitting_particles()
+	return ev
+
+
+## Emitting, visible particle systems under the race scene: total and a count per parent node name.
+func _emitting_particles() -> Dictionary:
+	var by: Dictionary = {}
+	var total: int = 0
+	for n: Node in _scene.find_children("*", "GPUParticles3D", true, false) + _scene.find_children("*", "CPUParticles3D", true, false):
+		var on: bool = bool(n.get("emitting")) and (n as Node3D).is_visible_in_tree()
+		if on:
+			total += 1
+			var key: String = str(n.get_parent().name)
+			by[key] = int(by.get(key, 0)) + 1
+	return {"total": total, "by_parent": by}
 
 
 ## The phase follows the scene: a live RaceWarmup node, then the RaceManager state. load and teardown are set by _race.

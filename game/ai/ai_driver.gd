@@ -1094,7 +1094,10 @@ func _lane_limits(s: float) -> Vector2:
 		return Vector2(-_lane_limit, _lane_limit)
 	var k: int = int(s / SPAN_BUCKET_M)
 	if not _span_cache.has(k):
-		var sp: Vector2 = _track.get_road_span((float(k) + 0.5) * SPAN_BUCKET_M)
+		var sp := Vector2(-INF, INF)
+		for f: float in [0.0, 0.5, 1.0]:  # the tightest of start, middle and end: a narrowing inside the bucket is not missed
+			var q: Vector2 = _track.get_road_span((float(k) + f) * SPAN_BUCKET_M)
+			sp = Vector2(maxf(sp.x, q.x), minf(sp.y, q.y))
 		var lo: float = maxf(-_lane_limit, sp.x + edge_margin)
 		var hi: float = minf(_lane_limit, sp.y - edge_margin)
 		_span_cache[k] = Vector2(lo, hi) if lo <= hi else Vector2.ONE * (sp.x + sp.y) * 0.5
