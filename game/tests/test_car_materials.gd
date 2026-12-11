@@ -411,8 +411,19 @@ func test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint() -> vo
 	if sm != null:
 		check(float(sm.get_shader_parameter("strength")) > 0.0 and sm.get_shader_parameter("pano") == tex, "mirror not folded in")
 		check(is_equal_approx(float(sm.get_shader_parameter("strip")), CarMaterials.STREET_STRIP), "street strip lost")
+		check(is_equal_approx(float(sm.get_shader_parameter("mirror_max")), CarMaterials.MIRROR_MAX), "mirror emission not capped")
 		check(is_equal_approx(float(sm.get_shader_parameter("clearcoat")), std.clearcoat), "clear coat differs from the standard paint")
 		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(std.albedo_color), "paint colour differs")
 		CarMaterials.set_paint(car, Color(0.9, 0.1, 0.1))
 		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(Color(0.9, 0.1, 0.1)), "set_paint does not reach the layered paint")
 	car.free()
+
+
+## 2026-12-11 materials audit: brake lamps bloomed into red blobs (7.5 = 2.7x rest) and the night paint mirror alone
+## passed the glow threshold. The ratio and the cap are held here, measured against the default night TimeOfDay.
+func test_brake_lamp_and_mirror_stay_under_the_bloom_limits() -> void:
+	check(CarMaterials.REAR_BRAKE / CarMaterials.REAR_REST <= 1.8, "brake lamp %.2fx the rest level (max 1.8)" % (CarMaterials.REAR_BRAKE / CarMaterials.REAR_REST))
+	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 1.3, "braking must still read brighter than the running lights")
+	var tod := TimeOfDay.new()
+	check(CarMaterials.MIRROR_MAX < tod.glow_threshold, "paint mirror cap %.2f reaches the night glow threshold %.2f" % [CarMaterials.MIRROR_MAX, tod.glow_threshold])
+

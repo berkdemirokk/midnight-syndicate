@@ -55,6 +55,7 @@ uniform vec3 strip_colour : source_color = vec3(1.0, 0.82, 0.58);
 uniform float strip_low = 0.16;
 uniform float strip_high = 0.55;
 uniform float road_damp = 1.0;
+uniform float mirror_max = 6.0;  // cap of the mirror's emission per channel (CarMaterials.MIRROR_MAX in races)
 
 varying vec3 m_pos;
 varying vec3 m_nrm;
@@ -191,6 +192,6 @@ void fragment() {
 		c += vec3(ground_level) * (1.0 - smoothstep(-ground_soft, ground_soft * 0.5, rv.y));
 		float bands = exp(-pow((rv.y - strip_low) / 0.035, 2.0)) + 0.8 * exp(-pow((rv.y - strip_high) / 0.05, 2.0));
 		c += strip_colour * strip * bands;
-		EMISSION = c * strength * fresnel;
+		EMISSION = min(c * strength * fresnel, vec3(mirror_max));
 	}
 }

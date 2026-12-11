@@ -44,6 +44,7 @@ const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no spark
 const PAINT_FLAKE_TILING: float = 48.0  ## fine tiling of the 512 px flake normal: at race distance it averages out, no sandpaper
 const EDGE_SHEEN_LOW: float = 0.4  ## Low race: paint rim strength (set_edge_sheen)
 const EDGE_SHEEN_TINT: float = 0.35  ## 0 = the light's colour, 1 = the paint's: warm white tipped with red
+const MIRROR_MAX: float = 1.2  ## race paint (car_paint.gdshader mirror_max): cap of the street mirror's emission, under the night glow threshold (1.3), so the painted street and its light strips never bloom into white patches on their own (night peak was (1 + STREET_STRIP) x 0.55 = 1.43 at grazing)
 const STREET_STRIP: float = 1.6  ## race night: street-light strip bands in the paint mirror (shaders/car_reflection.gdshader): a continuous highlight line on shoulders and haunches
 const STREET_ROAD_DAMP: float = 0.35  ## share of the panorama's wet-road half left in the paint: its orange smears made blotches on the bumper
 const RAIN_BEAD_SCALE: float = 0.08  ## bead normal strength on wet paint (0.4 glittered like sand in the race view; 0.2 until 2026-12-04 crumpled the deck highlight into foil blotches)
@@ -82,7 +83,7 @@ const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear 
 const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest, above the glow threshold (1.3) (1.9 until 2026-12-04: a thin red bar with no halo; 4.0 from 2026-12-07 to 2026-12-09: night tail lamps bloomed into a red blob, gap audit row 17)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
-const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
+const REAR_BRAKE: float = 4.5  ## rear lamp emission multiplier while braking. 7.5 until 2026-12-11: 2.7x the rest level, the lit LED cells (tail_atlas_lit red 0.77-1.0 linear) reached 5.8-7.5 against a night glow threshold of 1.3, so every braking car in a pack bloomed into a red blob; 4.5 gives 3.5-4.5 (1.6x rest)
 ## Rear lamps whose faces carry no UVs (apply(), tail_lamps). Ten modern licensed cars and the six vintage ones have such
 ## lamps; one flat red emission turned a modern lamp into a glowing slab next to the atlas cars' LED strips.
 const TAIL_AUTO: int = -1  ## apply() asks led_tail_lamps(car)
@@ -327,6 +328,7 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("rim_tint", src.rim_tint)
 	sm.set_shader_parameter("depth", depth)
 	sm.set_shader_parameter("flake_strength", flake)
+	sm.set_shader_parameter("mirror_max", MIRROR_MAX)
 	sm.set_shader_parameter("drops", float(src.get_meta("rain_drops", 0.0)))
 	sm.set_shader_parameter("drop_cells", RAIN_DROP_CELLS)
 	var normal_on: bool = src.normal_enabled and src.normal_texture != null
