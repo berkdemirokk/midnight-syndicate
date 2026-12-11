@@ -50,3 +50,33 @@ Next step, a separate bounded task: with G switched on, find what makes the extr
 Evidence (JSON per run, logs) is in the session scratchpad `C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/p/<variant><condition>/<track>.json`. The aggregator is `agg.py` beside it.
 
 AI tests: test_ai_churn, test_ai_defence, test_ai_muscle, test_ai_race, test_ai_road_span, test_ai_squeeze, test_ai_traffic and test_day_race_start. 24 tests, 0 failed, headless.
+
+## Round 2, 2026-12-11: tuning for the corrected line (branch fix/ai-line-tune)
+
+G showed where the extra contacts come from. At 200 km/h on near-straight road (k ≈ 0.001) the slip compensation overshoots every lane change by 2-3 m:
+- Bogaz: Deniz, Mert and Selim, t 7-8.5 s.
+
+New exports `pursuit_slip_k0` / `pursuit_slip_k1` (0.002 / 0.005 1/m) fade the compensation in with the bend's curvature. On straights the compensation is 0, so lane changes keep their damping. Default `pursuit_slip_comp` is still 0.0, so the shipped behaviour is unchanged.
+
+The gate (lead, 2026-12-11) is that on every one of the 7 tracks:
+- car-car contacts and player contacts are at or below base;
+- edge riding and wall contacts stay at base.
+
+The numbers are totals over 4 conditions per track (night, skill 0.9, 4 opponents, 7 opponents). Each cell is base -> variant.
+
+| Variant | Car-car | With player | Edge s | Wall | Stuck | Player place sum | Tracks failing the gate |
+|---|---|---|---|---|---|---|---|
+| K: comp 1.0, bias 0.25, curvature gate | 20 -> 26 | 12 -> 18 | 103 -> 101 | 54 -> 46 | 0 -> 0 | 66 -> 67 | 6 of 7 |
+| L: K + side_clearance 0.95 | 20 -> 22 | 12 -> 11 | 103 -> 96 | 54 -> 32 | 0 -> 0 | 66 -> 68 | 6 of 7 |
+| M: K + side_lead_s 1.1 | 20 -> 19 | 12 -> 16 | 103 -> 108 | 54 -> 48 | 0 -> 0 | 66 -> 73 | 6 of 7 |
+| N: comp 0.7, bias 0.6, squeeze_yield_ms 4.5 | 20 -> 15 | 12 -> 10 | 103 -> 103 | 54 -> 44 | 0 -> 0 | 66 -> 71 | 6 of 7 |
+
+Rival lane error in bends: base -0.61 m with 33% of samples off by more than 1 m. K, L and M: about -0.03 m, 13%. N: -0.22 m, 14%.
+
+Verdict: no variant passes the per-track gate, so none is switched on.
+
+The per-track gate compares integer counts of 0-8 over 4 chaotic races. Any change to the lane loop reshuffles those counts.
+
+On totals, N is the strongest candidate: fewer contacts, fewer player contacts, fewer wall hits, the same edge time, no stuck. Its cost is that the autopilot player finishes 5 places lower in sum over 28 races (0.18 a race), because the rivals are quicker. L cuts wall contacts the most (54 to 32). Choosing either one against totals instead of per track is the lead's call.
+
+Per-track tables come from `pertrack.py` in the session scratchpad: `py -3.10 pertrack.py <scratchpad> B N`.
