@@ -19,7 +19,7 @@ const WORLD_MASK: int = 1
 const EMIT_CELL_M: float = 60.0
 const CAR_CLEAR_M: float = 2.9  ## from a parked car's centre (4.6 m long)
 
-const TREE_STEP_M: float = 11.0  ## 18 m left gaps of sky between the crowns: the concept's canopy closes over the pavement
+const TREE_STEP_M: float = 16.5  ## 11 m closed the crowns into one wall that hid every facade and boutique (GPU frames 2026-12-11); the concept shows the fronts between the trunks
 const TREE_KERB_M: float = 0.8   ## trunk this far past the road edge
 const TREE_SCALE: Vector2 = Vector2(0.84, 0.98)  ## of the 11.5 m photo plane: 9.7-11.3 m, crown reach about 4.2 m, so neighbours meet
 const TREE_RANGE_M: float = 260.0
@@ -31,6 +31,7 @@ const CROWN: Vector3 = Vector3(0.64, 0.27, 0.22)
 const POOL_RADIUS_M: float = 2.4
 const TINT: Color = Color(1.0, 0.84, 0.67)  ## about 3500 K: a neutral warm white, not the shop orange
 const TREE_SLIM: float = 0.72  ## card width factor: a plane's trunk is slim (0.4-0.5 m) under a high crown
+const TREE_DAY_TINT: Color = Color(0.72, 0.63, 0.58)  ## the sunlit photo crowns read lime (as Bogaz): toward a dusty olive plane green
 const TREE_NIGHT_GLOW: float = 0.45  ## of the photo's uplit night picture (Greenery uses 1.5): dark green crowns, lit edges
 
 const CAFE: String = "res://assets/world/props_cc0/cafe_set.glb"
@@ -67,10 +68,14 @@ const PAVING_WET: float = 0.35
 const EDGE_COLOUR: Color = Color(0.16, 0.16, 0.17)
 const EDGE_BLOCK_M: float = 1.2
 const KIT: String = "res://assets/world/kits/istanbul/"
-const VISTA_S: Array[float] = [100.0, 560.0]  ## start of the Tesvikiye and Abdi Ipekci straights
-## [model, metres past the straight's end, sideways, height, scale]; the cards face back up the straight. The streets end
-## on blocks, so the set stands above their roofline: the lit Asian-shore hills under the bridge ground its towers.
-const VISTA_PARTS: Array = [["prop_skyline_asia_hills.glb", 260.0, 0.0, 6.0, 1.6], ["prop_skyline_bridge.glb", 300.0, 0.0, 34.0, 1.6]]
+## Tesvikiye and Abdi Ipekci: [start, a point near the end] of each long street. The set lies far out on that chord: the
+## streets sweep a few degrees, so the old "until the line turns 12 degrees" end stopped after 40-60 m and put the bridge
+## 120-280 m from the race camera, inside VISTA_NEAR_M (culled; it only flickered in at one spot, GPU frames 2026-12-11).
+const VISTA_S: Array[Vector2] = [Vector2(100.0, 440.0), Vector2(560.0, 860.0)]
+## [model, metres along the chord, sideways, height, scale]; the cards face back up the street. Half scale at 650 m: about
+## a fifth of the frame wide from mid-street, the deck (28 % of the card) just over the end blocks' roofline, the lit
+## Asian-shore hills under it (their base behind the roofline seen from the street's start).
+const VISTA_PARTS: Array = [["prop_skyline_asia_hills.glb", 610.0, 0.0, 56.0, 0.5], ["prop_skyline_bridge.glb", 650.0, 0.0, 71.0, 0.5]]
 const VISTA_GLOW: Dictionary = {"night": 6.0}
 const VISTA_NEAR_M: float = 300.0
 const VISTA_FAR_M: float = 1600.0
@@ -289,34 +294,26 @@ func _person(track: Track, at: Vector3, face: Vector3, walk_len: float) -> void:
 	people.append([Transform3D(b, at), Color(float(_rng.randi_range(0, 7)) / 8.0, _rng.randf_range(0.93, 1.06), _rng.randf(), walk_len)])
 
 
-## The bridge in the gap where each long straight ends: the straight runs from s0 until the line turns by 12 degrees.
+## The bridge far out past the end of each long street, on the chord from its start to its end (VISTA_S).
 func _vistas(track: Track, tod: String) -> void:
 	# night only: by day the raised set would read as floating
 	if tod != "night":
 		return
 	var glow: float = float(VISTA_GLOW.get(tod, 1.0))
-	for s_start: float in VISTA_S:
-		var s0: float = fposmod(s_start, track.length)
-		var p0: Vector3 = track.get_point_at(s0)
-		var t0: Vector3 = track.get_tangent_at(s0)
+	for se: Vector2 in VISTA_S:
+		var p0: Vector3 = track.get_point_at(fposmod(se.x, track.length))
+		var t0: Vector3 = track.get_point_at(fposmod(se.y, track.length)) - p0
 		t0.y = 0.0
 		t0 = t0.normalized()
-		var run: float = 0.0
-		while run < 800.0:
-			var t: Vector3 = track.get_tangent_at(fposmod(s0 + run + 10.0, track.length))
-			t.y = 0.0
-			if t.normalized().dot(t0) < cos(deg_to_rad(12.0)):
-				break
-			run += 10.0
 		var right: Vector3 = t0.cross(Vector3.UP)
 		for v: Array in VISTA_PARTS:
 			var path: String = KIT + String(v[0])
 			if not ResourceLoader.exists(path):
 				continue
-			var at: Vector3 = p0 + t0 * (run + float(v[1])) + right * float(v[2]) + Vector3.UP * float(v[3])
+			var at: Vector3 = p0 + t0 * float(v[1]) + right * float(v[2]) + Vector3.UP * float(v[3])
 			for flip: float in [0.0, PI]:  # the cards are one-sided: both turns, the one facing away is culled
 				var root: Node3D = (load(path) as PackedScene).instantiate() as Node3D
-				root.name = "Vista_%s_%d_%d" % [String(v[0]).get_basename(), int(s_start), int(flip)]
+				root.name = "Vista_%s_%d_%d" % [String(v[0]).get_basename(), int(se.x), int(flip)]
 				root.transform = global_transform.affine_inverse() * Transform3D(Basis(Vector3.UP, atan2(-t0.x, -t0.z) + flip).scaled(Vector3.ONE * float(v[4])), at)
 				add_child(root)
 				MaterialLibrary.apply(root)
@@ -523,8 +520,10 @@ func _build() -> void:
 	var tree_data: Array[Color] = []
 	for i: int in trees.size():
 		tree_data.append(Color(0.5 * float(i % 2), 0.0, 0.0, 0.0))
-	var tree_mat: ShaderMaterial = Greenery._photo_material("plane").duplicate() as ShaderMaterial
+	# own tinted copy (Greenery keeps it in its leaf list, so the hour still sets its sky fill)
+	var tree_mat: ShaderMaterial = Greenery.tinted_photo_material("plane", TREE_DAY_TINT)
 	tree_mat.set_shader_parameter("night_glow", TREE_NIGHT_GLOW)
+	tree_mat.set_shader_parameter("translucency", 0.35)
 	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, TREE_RANGE_M, tree_data, tree_mat, not _low)
 	_emit("cafe", StreetDetail._mesh_of(CAFE), cafes, inv, CAFE_RANGE_M[li])
 	_emit("umbrella", _umbrella_mesh(), umbrellas, inv, CAFE_RANGE_M[li])

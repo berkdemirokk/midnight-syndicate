@@ -156,6 +156,20 @@ script = ExtResource("2_shop_light")
 [node name="NisantasiKit" type="Node3D" parent="."]
 script = ExtResource("3_ns_kit")
 shop_room = true
+aliases = {
+"bld_apt_c1": "bld_ns_a1r",
+"bld_apt_c2": "bld_ns_a4r",
+"bld_ns_s1": "bld_ns_a1r"
+}
+wash_strength = 0.85
+window_emission = 3.3
+shop_emission = 2.2
+shop_emission_day = 0.35
+shop_depth_m = 2.8
+night_stone_mul = Vector3(0.76, 0.73, 0.68)
+shop_cards = "res://assets/world/kits/photo_fronts/nisantasi_shop_cards.jpg"
+shop_albedo = 0.15
+sign_end_m = 70.0
 
 [node name="Boulevard" type="Node3D" parent="."]
 script = ExtResource("4_boulevard")
