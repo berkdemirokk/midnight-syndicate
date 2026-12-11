@@ -131,6 +131,10 @@ func _run() -> void:
 		tod = cfg.time_of_day
 		opponents = cfg.opponent_count
 	else:
+		if not TRACKS.has(track_key):  # a script error here left Godot running until the wrapper's timeout, with no JSON
+			push_error("race_start_probe: no track %s (known: %s)" % [track_key, ", ".join(TRACKS.keys())])
+			get_tree().quit(1)
+			return
 		cfg.laps = 2
 		cfg.opponent_count = opponents
 		cfg.track_scene = TRACKS[track_key]
