@@ -210,6 +210,10 @@ func _add_canvas_ghost() -> void:
 
 
 class CanvasGhost extends Control:
+	## Held here: draw_mesh keeps only the mesh RID, so a QuadMesh.new() freed after _draw left a dead RID that
+	## the canvas renderer read every frame ("Parameter \"mesh\" is null", 222 per Bogaz warm-up).
+	var _quad := QuadMesh.new()
+
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		size = Vector2(32.0, 32.0)
@@ -230,7 +234,7 @@ class CanvasGhost extends Control:
 		draw_circle(Vector2(12, 22), 3.0, Color(1, 1, 1, 0.8))
 		draw_multiline(PackedVector2Array([Vector2(16, 18), Vector2(20, 26), Vector2(20, 18), Vector2(24, 26)]), Color.WHITE, 1.0)
 		draw_primitive(PackedVector2Array([Vector2(28, 22)]), PackedColorArray([Color.WHITE]), PackedVector2Array())
-		draw_mesh(QuadMesh.new(), null, Transform2D(0.0, Vector2(8, 8), 0.0, Vector2(26, 28)))
+		draw_mesh(_quad, null, Transform2D(0.0, Vector2(8, 8), 0.0, Vector2(26, 28)))
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.1, 0.1, 0.12, 0.8)
 		box.set_corner_radius_all(3)
