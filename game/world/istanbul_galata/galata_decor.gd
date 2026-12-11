@@ -18,6 +18,7 @@ const CUMBA_KINDS: PackedStringArray = ["ist_cumba_a", "ist_cumba_b", "ist_cumba
 const CUMBA_W: Dictionary = {"ist_cumba_a": 2.6, "ist_cumba_b": 3.3, "ist_cumba_c": 1.9}
 const BALCONY_KINDS: PackedStringArray = ["ist_balcony_a", "ist_balcony_b"]
 const BALCONY_W: Dictionary = {"ist_balcony_a": 2.2, "ist_balcony_b": 3.0}
+const GALATA_ROW: String = "galata_row"  ## pictures of build_galata_rows.py: bay, balcony and lantern are in the picture and its relief
 const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.45, "night": 1.0}
 
 var placed: Dictionary = {}  ## kind -> instance count (tests, metrics)
@@ -84,7 +85,8 @@ func _dress_house(track: Track, shop: Dictionary, heights: Array, low_preset: bo
 	var colour := Color(tint, tint * rng.randf_range(0.94, 1.0), tint * rng.randf_range(0.88, 1.0), 1.0)
 	var face := xf.basis * Basis(Vector3.UP, PI)  # asset +Z (out of the wall) -> house -Z (the street)
 	var used_floor: int = -1
-	if not trimmed and rng.randf() < 0.42 and w >= 4.6:  # a trimmed house has its windows modelled: a bay pasted over them would cut through
+	# a trimmed house has its windows modelled: a bay pasted over them would cut through; a Galata row house has its own relief bay
+	if not trimmed and rng.randf() < 0.42 and w >= 4.6 and not String(shop.get("atlas", "")).begins_with(GALATA_ROW):
 		var kind: String = CUMBA_KINDS[rng.randi() % CUMBA_KINDS.size()]
 		if w < float(CUMBA_W[kind]) + 1.2:
 			kind = "ist_cumba_c"

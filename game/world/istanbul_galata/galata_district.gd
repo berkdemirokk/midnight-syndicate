@@ -7,9 +7,10 @@ extends RefCounted
 const TRACK_KEY: String = "istanbul_galata"
 ## The skyline tower: on the line of sight down the street from the grid and the 10 s chase view (heading about 28 degrees
 ## north of east at s 1230), 500 m on (measured: camera (-93, -113) facing (0.75, -0.66) 10 s after GO), 7 degrees right of the view axis, in the clear sky between the two tram poles and the right-hand rows. 2.2 times the model: 136 m, the tower on its hill.
-const SKYLINE_AT: Vector3 = Vector3(314.0, 0.0, -392.0)
-const SKYLINE_YAW: float = 2.18  ## the door (local -Z) faces the road
-const SKYLINE_SCALE: float = 2.2
+## 2026-12-11: 16 m further right (camera right (0.66, 0.75)) at 3.0x: the wider tower sat behind the left tram mast.
+const SKYLINE_AT: Vector3 = Vector3(324.6, 0.0, -380.0)
+const SKYLINE_YAW: float = 5.32  ## 2.18 + PI: the door porch turned away (at 3.0x it read as a pale box stuck on the base)
+const SKYLINE_SCALE: float = 3.0  ## 2.2 read as a small grey post at the street end; the concept closes the view with it
 
 
 static func dress(world: Node, track: Track, time_of_day_id: String, night: bool) -> void:
@@ -33,6 +34,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	rows.name = "StreetFronts"
 	world.add_child(rows)
 	rows.setup(track, time_of_day_id)
+	_drop_repeated_sign(track)
 	var decor := GalataDecor.new()  # cumba bays, balconies, string course and downpipes on the photo rows
 	decor.name = "FacadeDecor"
 	world.add_child(decor)
@@ -46,6 +48,53 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 		dressing.name = "EventDressing"
 		world.add_child(dressing)
 		dressing.setup(track, time_of_day_id)
+
+
+## The layout hangs the same pink neon box (30 of them) over most fronts: in the race view it read as one sign repeated
+## down both sides, a neon strip and not the concept's old stone street. Its MultiMeshes are switched off; the blade
+## signs, the other boxes and the pictures' own shop boards stay.
+const REPEATED_SIGN: String = "sign_box_nar_evi"
+
+
+static func _drop_repeated_sign(track: Node) -> void:
+	var spots: Array[Vector3] = []
+	for node: Node in track.find_children("*" + REPEATED_SIGN + "*", "MultiMeshInstance3D", true, false):  # prop_sign_box_nar_evi_4m_<chunk>_<mesh>
+		var mmi := node as MultiMeshInstance3D
+		mmi.visible = false
+		for j: int in mmi.multimesh.instance_count:
+			spots.append(mmi.global_transform * mmi.multimesh.get_instance_transform(j).origin)
+	# the sign's pink neon fill lamp (layout light 0.8 m off the box) would still tint the wall with no sign there
+	for light: Node in track.find_children("neon_fill_*", "OmniLight3D", true, false):
+		if _near_any((light as Node3D).global_position, spots, SIGN_LIGHT_M):
+			(light as OmniLight3D).visible = false
+	_drop_sign_streaks.call_deferred(track, spots)
+
+
+const SIGN_LIGHT_M: float = 1.5  ## a layout neon_fill this close to a dropped sign belongs to it
+
+
+static func _near_any(p: Vector3, spots: Array[Vector3], r: float) -> bool:
+	for q: Vector3 in spots:
+		if q.distance_to(p) < r:
+			return true
+	return false
+
+
+## Low wet night: RoadLightFeed (added by RaceScene right after dress()) mirrors every layout neon_fill on the setts,
+## the dropped signs' pink ones too (a magenta streak with nothing above it). Their sources get a zero show range, the
+## feed's own "no mesh shown" test, so they are never picked.
+static func _drop_sign_streaks(track: Node, spots: Array[Vector3]) -> void:
+	if not is_instance_valid(track) or track.get_parent() == null:
+		return
+	var feed: Node = track.get_parent().get_node_or_null("RoadLightFeed")
+	if feed == null:
+		return
+	var pos: Array = feed.get("_pos")
+	var shown: Array = feed.get("_shown")
+	for i: int in mini(pos.size(), shown.size()):
+		var p: Vector4 = pos[i]
+		if _near_any(Vector3(p.x, p.y, p.z), spots, SIGN_LIGHT_M):
+			shown[i] = Vector4(p.x, p.y, p.z, 0.0)
 
 
 ## Kule Meydani beyond the tower GLB (paving pattern, fountain, stone benches, lamp posts are in the model): a belt of
