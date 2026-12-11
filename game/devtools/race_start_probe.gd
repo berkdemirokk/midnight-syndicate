@@ -73,6 +73,8 @@ func _run() -> void:
 	var last_slot: bool = false
 	var old_pack: bool = false
 	var out_path: String = "evidence/race_start/probe.json"
+	var ai_rivals_only: bool = false  # --ai-rivals: --ai= leaves the player's autopilot alone
+	var ai_spec: String = ""  # --ai=name=value,...: AIDriver exports set on every driver, the player's autopilot included (A/B of a tunable)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--track="):
 			track_key = a.trim_prefix("--track=")
@@ -98,6 +100,10 @@ func _run() -> void:
 			old_pack = true
 		elif a == "--edgelog":
 			_edge_log_on = true
+		elif a == "--ai-rivals":
+			ai_rivals_only = true
+		elif a.begins_with("--ai="):
+			ai_spec = a.trim_prefix("--ai=")
 
 		elif a.begins_with("--out="):
 			out_path = a.trim_prefix("--out=")
@@ -129,6 +135,20 @@ func _run() -> void:
 	if legacy and _scene.player_ai != null:
 		_scene.player_ai.grid_hold_m = 150.0
 		_scene.player_ai.pass_held = false
+	if ai_spec != "":
+		var drivers: Array = []
+		for car: ArcadeCar in _scene.cars:
+			if car != _scene.player:
+				drivers.append(car.get_node_or_null("AIDriver"))
+		if not ai_rivals_only:
+			drivers.append(_scene.player_ai)
+		for d in drivers:
+			if d == null:
+				continue
+			for kv: String in ai_spec.split(",", false):
+				var parts: PackedStringArray = kv.split("=")
+				if parts.size() == 2:
+					d.set(parts[0], float(parts[1]))
 	if nolaunch:
 		_scene.camera.launch_fov_deg = 0.0
 		_scene.camera.launch_kick_back_m = 0.0
@@ -347,7 +367,7 @@ func _log_edge(car: ArcadeCar, s: float, lat: float, span: Vector2, edge: bool) 
 	if d != null:
 		var lim: Vector2 = d._lane_limits(s)
 		var v: float = maxf(car.forward_speed, 0.0)
-		e.merge({"lane_cmd": snappedf(d._lane_cmd, 0.01), "lim": [snappedf(lim.x, 0.01), snappedf(lim.y, 0.01)], "shift": snappedf(d._shift, 0.01),
+		e.merge({"yaw_gain": snappedf(d._yaw_gain, 0.01), "slip_cut": snappedf(d._slip_cut, 0.01), "lane_cmd": snappedf(d._lane_cmd, 0.01), "lim": [snappedf(lim.x, 0.01), snappedf(lim.y, 0.01)], "shift": snappedf(d._shift, 0.01),
 			"line_base": snappedf(d._line_base(s, v), 0.01), "taste": snappedf(d._p_lane * d.p_lane_max, 0.01), "pass": d._pass_side,
 			"defend": d._defend_side, "held": d._held, "grid_hold": d._grid_hold and d._race_m < d.grid_hold_m,
 			"want_raw": snappedf(d.lane_offset + d._shift + d._line_base(s, v) + d._p_lane * d.p_lane_max, 0.01)})
