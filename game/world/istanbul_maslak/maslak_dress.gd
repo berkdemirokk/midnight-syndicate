@@ -6,6 +6,8 @@ extends Node3D
 ##   planters   photo-concrete troughs with shrubs and a warm LED line in the street face
 ##   benches    concrete ends and timber slats, facing the road
 ##   bollards   dark steel with a lit ring, along the kerb
+##   glass      every far LOD2 impostor of the track turns into a curtain-wall tower (maslak_glass.gdshader), and a ring of
+##              taller glass towers stands far behind them, so the skyline over the street end is a business district
 ## Meshes: assets/world/istanbul_maslak/props (assets_src/world/tracks/istanbul_maslak/build_props_maslak.py).
 ## Placement comes from the layout and centreline JSON, with a clearance check against towers and layout props.
 ## MultiMesh per kind and 80 m chunk, with a visibility range, so the draw count stays small (Low keeps plinths,
@@ -16,6 +18,12 @@ const LAYOUT_PATH: String = "res://assets/world/istanbul_maslak/istanbul_maslak_
 const CENTRE_PATH: String = "res://assets/world/istanbul_maslak/istanbul_maslak_centerline.json"
 const TEX_DIR: String = "res://assets/textures/cc0/"
 const PLINTH_SHADER: String = "res://world/istanbul_maslak/maslak_plinth.gdshader"
+const GLASS_SHADER: String = "res://world/istanbul_maslak/maslak_glass.gdshader"
+const CURTAIN_TEX: String = "res://assets/world/kits/photo_fronts/maslak_row_01_curtain.jpg"  ## build_maslak_rows.py
+const CURTAIN_NIGHT: String = "res://assets/world/kits/photo_fronts/maslak_row_01_curtain_night.jpg"
+const SKYLINE_TOWERS: int = 140  ## far ring, one MultiMesh (1 draw); 12 triangles each; 90 left the street-end sky empty
+const SKYLINE_NEAR_M: float = 160.0  ## from the centreline: at 250 m the street-end sightline showed one fogged tower
+const SKYLINE_FAR_M: float = 520.0
 
 const CHUNK_M: float = 80.0
 const KERB_BOLLARD_LAT: float = 9.75  ## m from the centreline: just outside the 0.3 m kerb
@@ -75,6 +83,8 @@ func _build() -> void:
 	_dress_towers()
 	_dress_kerb()
 	_flush()
+	_glass_impostors()
+	_skyline_ring(layout)
 	stats["tier"] = _tier
 
 
@@ -257,6 +267,121 @@ func _gantry_at(s: float) -> Variant:
 func _sample_at(s: float) -> Dictionary:
 	var i: int = clampi(roundi(s / 2.00014), 0, _samples.size() - 1)
 	return _samples[i]
+
+
+# ---------------------------------------------------------------------------------------------------- glass towers
+var _glass_by_mesh: Dictionary = {}  ## Mesh -> ShaderMaterial (bounds differ per kit tower)
+
+
+## The glass material for a mesh with these model-space bounds, set up for the track's hour.
+func _glass_material(box: AABB) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.resource_name = "M_MasGlassTower"  # not M_ImpostorAtlas: TimeOfDay must not retint it, the hour is set here
+	m.shader = load(GLASS_SHADER) as Shader
+	m.set_shader_parameter("box_min", box.position)
+	m.set_shader_parameter("box_max", box.end)
+	var tr: Node = get_parent()
+	var hour: String = String(tr.get("time_of_day")) if tr != null and tr.get("time_of_day") != null else "night"
+	var tod: TimeOfDay = TimeOfDay.preset(hour, String(tr.get("weather")) if tr != null and tr.get("weather") != null else "").for_track(tr.scene_file_path if tr != null else "")
+	m.set_shader_parameter("night", 1.0 if hour == "night" else (0.45 if hour == "sunset" else 0.0))
+	m.set_shader_parameter("reflect_gain", 1.0 if hour == "night" else 0.6)
+	if ResourceLoader.exists(CURTAIN_TEX) and ResourceLoader.exists(CURTAIN_NIGHT):
+		m.set_shader_parameter("facade_tex", _tex(CURTAIN_TEX))
+		m.set_shader_parameter("facade_night", _tex(CURTAIN_NIGHT))
+		m.set_shader_parameter("tex_mix", 1.0)
+		m.set_shader_parameter("bay_w_m", 3.2)  # the picture's bays: 8 across the 25.6 m tile  # by day the pale horizon in the glass washed the towers out
+	if tod.sky_params.has("zenith_colour") and hour != "night":
+		m.set_shader_parameter("sky_zenith", tod.sky_params["zenith_colour"])
+		m.set_shader_parameter("sky_horizon", tod.sky_params["horizon_colour"])
+		m.set_shader_parameter("sun_dir", tod.sun_vector(0.0))
+		m.set_shader_parameter("sun_colour", tod.sun_color)
+	return m
+
+
+## Every LOD2 impostor batch of the CityBuilder (punched-window grey boxes) gets the curtain-wall glass. Material swap only.
+func _glass_impostors() -> void:
+	var tr: Node = get_parent()
+	if tr == null:
+		return
+	var n: int = 0
+	for node: Node in tr.find_children("*_LOD2*", "MultiMeshInstance3D", true, false):
+		var mmi: MultiMeshInstance3D = node
+		var mesh: Mesh = mmi.multimesh.mesh if mmi.multimesh != null else null
+		if mesh == null or mesh.get_surface_count() == 0:
+			continue
+		var src: Material = mesh.surface_get_material(0)
+		if src == null or src.resource_name != "M_ImpostorAtlas":
+			continue
+		if not _glass_by_mesh.has(mesh):
+			_glass_by_mesh[mesh] = _glass_material(mesh.get_aabb())
+		mmi.material_override = _glass_by_mesh[mesh]
+		n += 1
+	stats["glass_impostors"] = n
+
+
+## A ring of tall glass towers far behind the street rows: the sky over the street end read empty. Unit boxes, one MultiMesh.
+func _skyline_ring(layout: Dictionary) -> void:
+	var pts: Array[Vector2] = []
+	for i: int in range(0, _samples.size(), 8):
+		var p: Array = (_samples[i] as Dictionary)["pos"]
+		pts.append(Vector2(float(p[0]), float(p[2])))
+	var taken: Array[Vector2] = []
+	for v: Variant in layout["instances"]:
+		var d: Dictionary = v
+		if String(d["kind"]).begins_with("building"):
+			var bp: Array = d["position"]
+			taken.append(Vector2(float(bp[0]), float(bp[2])))
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p: Vector2 in pts:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4407  # fixed: the same skyline every run
+	var xfs: Array[Transform3D] = []
+	var tries: int = 0
+	while xfs.size() < SKYLINE_TOWERS and tries < 4000:
+		tries += 1
+		var c := Vector2(rng.randf_range(lo.x - SKYLINE_FAR_M, hi.x + SKYLINE_FAR_M), rng.randf_range(lo.y - SKYLINE_FAR_M, hi.y + SKYLINE_FAR_M))
+		var dmin: float = INF
+		for p: Vector2 in pts:
+			dmin = minf(dmin, p.distance_to(c))
+		if dmin < SKYLINE_NEAR_M or dmin > SKYLINE_FAR_M:
+			continue
+		var clear: bool = true
+		for t: Vector2 in taken:
+			if t.distance_to(c) < 70.0:  # closer ring: keep clear of kit back rows
+				clear = false
+				break
+		if not clear:
+			continue
+		taken.append(c)
+		var w: float = rng.randf_range(24.0, 42.0)
+		var dep: float = rng.randf_range(24.0, 42.0)
+		var h: float = rng.randf_range(150.0, 300.0)
+		var b := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(w, h, dep))
+		xfs.append(Transform3D(b, Vector3(c.x, h * 0.5 - 2.0, c.y)))
+	if xfs.is_empty():
+		return
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = box
+	mm.instance_count = xfs.size()
+	for i: int in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "SkylineGlass"
+	mmi.multimesh = mm
+	var ring_mat: ShaderMaterial = _glass_material(box.get_aabb())
+	if float(ring_mat.get_shader_parameter("night")) < 0.5:
+		ring_mat.set_shader_parameter("reflect_gain", 0.35)  # darker glass by day: in the haze the ring read as pale ghosts
+	mmi.material_override = ring_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	stats["skyline_towers"] = xfs.size()
+	print("MaslakDress: %d glass impostor batches, %d skyline towers" % [int(stats.get("glass_impostors", 0)), xfs.size()])
 
 
 # ---------------------------------------------------------------------------------------------------- batching
