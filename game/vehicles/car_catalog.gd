@@ -6,39 +6,39 @@ extends RefCounted
 
 const STARTER: String = "noctra_sable"
 const DEFAULT_CARS: Array[Dictionary] = [
-	# Every listed car is a CC BY 4.0 model, see THIRD_PARTY_LICENSES.md. "rival": true marks the cars that fill the rival
-	# grid: all but the Strix S (170 km/h) and the Vela (232 km/h). A rival drives its own spec, and a car slower than
+	# Every listed car is a CC BY 4.0 model (noctra_azure: public domain), see THIRD_PARTY_LICENSES.md. "rival": true marks
+	# the cars that fill the rival grid: all but the Hotaru D (170 km/h) and the Vela (232 km/h). A rival drives its own spec, and a car slower than
 	# the track speed profile (Track.max_speed, 252 km/h) falls off the back of every grid, the final included.
 	{"id": "noctra_sable", "class": "street", "price": 0, "rep": 0, "rival": true},
 	# The cheap tuner sedan. Its stock and taxi variants (project-made models) run in traffic only.
-	{"id": "atmaca_modified", "class": "classic", "price": 7000, "rep": 0,
+	{"id": "atmaca_modified", "class": "classic", "price": 6000, "rep": 0,
 		"scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn", "spec": "res://vehicles/specs/atmaca_modified.tres"},
 	{"id": "noctra_vela", "class": "hatch", "price": 14000, "rep": 150},
-	{"id": "bosfor_kivilcim", "class": "hatch", "price": 6000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_kivilcim", "class": "hatch", "price": 7000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_serce", "class": "hatch", "price": 9000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_kartal", "class": "classic", "price": 24000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_lale", "class": "classic", "price": 18000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_lale", "class": "classic", "price": 20000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_galata", "class": "classic", "price": 16000, "rep": 150},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_moda", "class": "classic", "price": 20000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_pera", "class": "classic", "price": 10000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_sahil", "class": "classic", "price": 12000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_moda", "class": "classic", "price": 18000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_pera", "class": "classic", "price": 12000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_sahil", "class": "classic", "price": 10000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "arden_bruiser", "class": "muscle", "price": 15000, "rep": 300, "rival": true},
-	{"id": "kestrel_gtr", "class": "gt", "price": 30000, "rep": 800, "rival": true},
+	{"id": "kestrel_gtr", "class": "gt", "price": 30000, "rep": 750, "rival": true},
 	{"id": "kestrel_vanta", "class": "super", "price": 45000, "rep": 1200, "rival": true},
 	{"id": "arden_havoc", "class": "muscle", "price": 16000, "rep": 400, "rival": true},
-	{"id": "kestrel_marten", "class": "sport", "price": 22000, "rep": 500, "rival": true},
-	{"id": "arden_ramjet", "class": "street", "price": 12000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "arden_shaker", "class": "muscle", "price": 14000, "rep": 600, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "kestrel_marten", "class": "sport", "price": 23000, "rep": 550, "rival": true},
+	{"id": "arden_ramjet", "class": "street", "price": 12000, "rep": 200, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_shaker", "class": "muscle", "price": 14000, "rep": 250, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_meridian", "class": "gt", "price": 28000, "rep": 700, "rival": true},
 	{"id": "noctra_sovereign", "class": "sport", "price": 20000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_volta", "class": "gt", "price": 26000, "rep": 650},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_titan", "class": "super", "price": 40000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	# CC BY 4.0 models from Sketchfab (MMC Works, Fishboe), see THIRD_PARTY_LICENSES.md and the in-game credits
 	{"id": "bosfor_vali", "class": "street", "price": 9000, "rep": 100},
-	{"id": "noctra_regent", "class": "sport", "price": 20000, "rep": 450},
-	{"id": "kestrel_lynx", "class": "sport", "price": 22000, "rep": 550, "rival": true},
+	{"id": "noctra_regent", "class": "sport", "price": 18000, "rep": 450},
+	{"id": "kestrel_lynx", "class": "sport", "price": 22000, "rep": 500, "rival": true},
 	# Concept cars by Unity Fan (Sketchfab), public domain by the author's statement: assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md
-	{"id": "noctra_azure", "class": "gt", "price": 30000, "rep": 750, "rival": true},
+	{"id": "noctra_azure", "class": "gt", "price": 31000, "rep": 800, "rival": true},
 	{"id": "kestrel_strike", "class": "super", "price": 52000, "rep": 1400, "rival": true},
 	{"id": "kestrel_apex", "class": "super", "price": 60000, "rep": 1600, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 90000, "rep": 2500, "rival": true},
@@ -84,13 +84,22 @@ static func is_heritage(id: String) -> bool:
 	return CarBrands.brand(id).get("segment", "") == "heritage"
 
 
-## Garage collection order: available cars in catalog order, the heritage cars last (their own section).
+## Garage collection order: cheapest first, the heritage cars last (their own section). Equal prices keep catalog order.
+## Only the garage strip is sorted: rival grids read available_ids(), whose catalog order the seeded grids depend on.
 static func garage_ids() -> Array[String]:
 	var street: Array[String] = []
 	var classics: Array[String] = []
 	for id: String in available_ids():
 		(classics if is_heritage(id) else street).append(id)
-	return street + classics
+	return _by_price(street) + _by_price(classics)
+
+
+## ids sorted by price; the catalog index breaks ties so the order is stable.
+static func _by_price(ids: Array[String]) -> Array[String]:
+	var out: Array[String] = ids.duplicate()
+	out.sort_custom(func(a: String, b: String) -> bool:
+		return price(a) < price(b) or (price(a) == price(b) and ids.find(a) < ids.find(b)))
+	return out
 
 static func price(id: String) -> int:
 	return int(info(id).get("price", 0))

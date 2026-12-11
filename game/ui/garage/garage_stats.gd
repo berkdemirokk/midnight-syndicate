@@ -22,7 +22,7 @@ static func compute(spec: CarSpec, upgrades: Dictionary) -> Dictionary:
 	var tuned: CarSpec = tuned_spec(spec, upgrades)
 	var top_kmh: float = tuned.top_speed_kmh
 	var mass: float = tuned.mass_kg
-	var force: float = tuned.engine_force
+	var force: float = _drive_force(tuned)
 	var grip: float = (tuned.grip_front + tuned.grip_rear) * 0.5
 	var nitro_s: float = tuned.nitro_capacity_s
 	return {
@@ -38,7 +38,7 @@ static func values(spec: CarSpec, upgrades: Dictionary) -> Dictionary:
 	var tuned: CarSpec = tuned_spec(spec, upgrades)
 	return {
 		"speed": tuned.top_speed_kmh,
-		"accel": tuned.engine_force / maxf(tuned.mass_kg, 1.0),
+		"accel": _drive_force(tuned) / maxf(tuned.mass_kg, 1.0),
 		"handling": (tuned.grip_front + tuned.grip_rear) * 0.5,
 		"nitro": tuned.nitro_capacity_s,
 	}
@@ -67,3 +67,8 @@ static func tuned_spec(spec: CarSpec, upgrades: Dictionary) -> CarSpec:
 	out.nitro_capacity_s *= 1.0 + NITRO_CAP * nit
 	out.mass_kg *= 1.0 - WEIGHT_MASS * wgt
 	return out
+
+
+## Forward force the car can really put down: the traction-control cap when the spec has one (the geared starter), else engine_force.
+static func _drive_force(s: CarSpec) -> float:
+	return minf(s.engine_force, s.drive_force_limit_n) if s.drive_force_limit_n > 0.0 else s.engine_force
