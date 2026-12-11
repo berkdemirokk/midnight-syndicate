@@ -69,7 +69,7 @@ const ASPHALT_MATERIAL_NAME: String = "M_Asphalt"
 const ASPHALT_SHADER_PATH: String = "res://shaders/wet_asphalt.gdshader"
 const SHADOW_PROXY_NAME: String = CarLod.SHADOW_PROXY_NAME
 const FILL_LIGHT_NAME: String = "CarFillLight"
-const CAR_MESH_LOD_BIAS_LOW: float = 0.3  ## Low: car meshes take their imported mesh LODs sooner (CarLod.mesh_lod_bias); not the player's off the phone profile
+const CAR_MESH_LOD_BIAS_LOW: float = 0.3  ## Low: car meshes take their imported mesh LODs sooner (CarLod.mesh_lod_bias); never the player's
 const RIM_LIGHT_NAME: String = "CarRimLight"
 const UNDERGLOW_RIVAL: Array[Color] = [Color(1.0, 0.2, 0.55), Color(0.2, 0.75, 1.0), Color(1.0, 0.55, 0.15), Color(0.35, 1.0, 0.5)]  ## rival underglow colours, by grid slot
 const ISTANBUL_NAMES: PackedStringArray = ["Mert", "Emir", "Kerem", "Deniz", "Aras", "Baran", "Selim"]  ## rival names on the Istanbul tracks
@@ -631,14 +631,13 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 		if Settings.get_preset_id() == "low":
 			# Low: hard switches, so one car never draws two LODs. Rivals skip LOD0 (74-112k triangles; LOD1 is 20-28k).
 			# The player keeps LOD0 (its LOD1 loses the plate, the carbon and the round exhaust in the chase view).
-			# Every car takes its imported mesh LODs sooner (the player body 25k -> 12.5k at chase distance); off the phone
-			# profile the player does not: the hero car fills the chase view and a desktop GPU has room for it.
+			# Rivals take their imported mesh LODs sooner; the player never does: a 0.3 bias is the suspected cause of the
+			# crumpled hero car on the phone grid shot (holes in the flank, black blobs for wheels); not yet confirmed by a phone capture.
 			# Script switching: one LOD root per car, chosen from the car origin (engine ranges switch each mesh on its own centre).
 			lod.fade_margin_m = 0.0
 			lod.script_switch = true
-			if rival or phone:
-				lod.mesh_lod_bias = CAR_MESH_LOD_BIAS_LOW
 			if rival:
+				lod.mesh_lod_bias = CAR_MESH_LOD_BIAS_LOW
 				lod.min_lod = 1
 		elif rival and phone:
 			# Phone profile, Medium/High: rivals switch like on Low, one LOD root at a time from the car origin. The 2 m dither
@@ -1219,6 +1218,8 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 func _set_results_up(on: bool) -> void:
 	_results_up = on
 	hud.visible = not on and replay == null
+	if _touch != null and replay == null:  # the pads are a nested CanvasLayer, so hud.visible does not reach them; covers the bust path too
+		(_touch as TouchControls).set_race_over(on)
 	if _reflection != null:
 		_reflection.set_enabled(not on)
 

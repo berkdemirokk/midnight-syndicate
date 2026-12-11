@@ -460,3 +460,23 @@ func test_busted_race_cannot_be_paused() -> void:
 	check(scene.pause_menu.is_paused_menu_open(), "focus out pauses a race that is not busted")
 	scene.pause_menu.resume()
 	await cleanup([scene])
+
+
+## The touch pads are a nested CanvasLayer: hiding the HUD does not hide them, so every results path (a finish and a
+## pursuit bust, which fires neither race signal) must switch them off through _set_results_up.
+func test_touch_pads_hide_behind_busted_results() -> void:
+	var scene: RaceScene = _make_scene(_cfg(false, 1, 2))
+	await frames(2)
+	var touch: TouchControls = scene._touch as TouchControls
+	check(touch != null, "the race scene owns touch controls")
+	if touch != null:
+		touch.force_visible = true
+		touch.set_race_over(false)
+		check(touch.visible, "pads show during the race")
+		scene._pursuit_busted = true
+		scene._show_busted()
+		check(not touch.visible, "pads hide behind the busted results")
+		scene._set_results_up(false)
+		check(touch.visible, "pads return when the results close")
+	scene._pursuit_busted = false
+	await cleanup([scene])

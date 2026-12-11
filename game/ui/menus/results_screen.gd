@@ -40,6 +40,10 @@ const COL_TIME_W: float = 176.0
 const COL_GAP_W: float = 176.0  ## fits "+1:05.48" at the phone font size
 const COL_BEST_W: float = 176.0
 const ROW_MIN_H: float = 56.0
+const ROW_MIN_H_RACE: float = 40.0  ## over the race world the rows are tighter so the plates end high and the car shows below
+const HERO_RACE_K: float = 0.4  ## over the race world the place and the cash figures are smaller for the same reason
+const REWARD_RACE_K: float = 0.65
+const EDGE_Y_RACE_PX: float = 32.0  ## top edge over the race world: the title sits higher so the plates end higher
 const TABLE_W: float = 760.0  ## minimum; the table takes the rest of the row after the hero column
 const REWARD_W: float = 520.0
 const REWARD_W_PHONE: float = 600.0
@@ -143,7 +147,7 @@ func _ready() -> void:
 	_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
+	margin.add_theme_constant_override("margin_top", int(ins.y + (EDGE_Y_RACE_PX if _over_race else EDGE_Y_PX)))
 	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
 	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
 	add_child(margin)
@@ -168,13 +172,24 @@ func _ready() -> void:
 	_reward_slot.size_flags_stretch_ratio = HERO_STRETCH
 	_table_slot = _slot(body, Vector2(TABLE_W, 0.0))
 	_table_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if _over_race:
+		# The panels hug their content and the footer keeps the bottom edge, so the car stays visible in the open
+		# lower part of the frame instead of sitting under a plate that runs down to the buttons.
+		body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var open_h := Control.new()
+		open_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		open_h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(open_h)
+		_reward_slot.resized.connect(_fit_body)
 
-	_hero_pos = _ptext("display", HERO_PX, MSTheme.TEXT)
-	_hero_suffix = _ptext("display", HERO_SUFFIX_PX, MSTheme.TITANIUM)
+	var hero_k: float = HERO_RACE_K if _over_race else 1.0
+	var reward_k: float = REWARD_RACE_K if _over_race else 1.0
+	_hero_pos = _ptext("display", roundi(HERO_PX * hero_k), MSTheme.TEXT)
+	_hero_suffix = _ptext("display", roundi(HERO_SUFFIX_PX * maxf(hero_k, 0.7)), MSTheme.TITANIUM)
 	_cash_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
-	_cash_val = _ptext("digits", REWARD_PX, MSTheme.GOLD)
+	_cash_val = _ptext("digits", roundi(REWARD_PX * reward_k), MSTheme.GOLD)
 	_rep_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
-	_rep_val = _ptext("digits", REWARD_PX, MSTheme.TEXT)  # cash and REP both count up at display size, cash in gold
+	_rep_val = _ptext("digits", roundi(REWARD_PX * reward_k), MSTheme.TEXT)  # cash and REP both count up at display size, cash in gold
 	_reward_px = _cash_val.size_px
 	_best_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.GO)
 	_best_tag.set_text("")
@@ -201,6 +216,46 @@ func _ready() -> void:
 	_refresh_text()
 	_sort_texts()
 	_retry_btn.grab_focus()
+
+
+## Shrink factor of the CASH and REP figures for a hero column col_w wide. One copy, so _fit_body measures the same
+## figures _paint_board draws.
+func _reward_fit(col_w: float) -> float:
+	var sep: float = float(MSTheme.GRID_PX * 2)
+	var pair_w: float = maxf(_cash_final_w, _cash_caption.width()) + maxf(_rep_final_w, _rep_caption.width())
+	return clampf((col_w - sep * 4.0) / maxf(pair_w, 1.0), 0.6, 1.0)
+
+
+## Over the race world: sets the body height to the taller of the hero column and the timing table, so both plates
+## end level and no lower than their content needs. Mirrors the hero column's own height maths in _paint_board.
+func _fit_body() -> void:
+	if not _over_race or _head_texts.is_empty():
+		return
+	var sep: float = float(MSTheme.GRID_PX * 2)
+	var star_r: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
+	var star_step: float = STAR_STEP * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
+	var stars_w: float = star_step * float(GameState.MAX_STARS - 1) + star_r * 2.0
+	var hero_w: float = _hero_pos.width() + ((float(MSTheme.GRID_PX) + _hero_suffix.width()) if _hero_suffix.text != "" else 0.0)
+	var col_w: float = _reward_slot.size.x - MSTheme.BUTTON_PAD_X * 2.5
+	var stars_beside: bool = col_w <= 0.0 or hero_w + sep * 2.0 + stars_w <= col_w
+	var best_h: float = (_best_tag.height() + sep * 0.5) if _best_tag.text != "" else 0.0
+	var stars_h: float = (star_r * 2.0 + sep + best_h) if _show_stars and not stars_beside else 0.0
+	var fit: float = _reward_fit(col_w)
+	_set_px(_cash_val, roundi(float(_reward_px) * fit))
+	_set_px(_rep_val, roundi(float(_reward_px) * fit))
+	var xp_h: float = (_xp_tag.height() + sep * 0.5) if _xp_tag.text != "" else 0.0
+	var text_h: float = _hero_pos.height() + _cash_caption.height() + _cash_val.height() + sep * 2.0 + xp_h
+	var hero_h: float = MSTheme.BUTTON_PAD_Y * 3.0 + text_h + stars_h + sep * 1.5  # the free height between hero and CASH is 0.75 sep: tight, the plates end high
+	var head_h: float = _head_texts[0].height() + ROW_PAD_Y * 2.0
+	var table_h: float = MSTheme.BUTTON_PAD_Y * 2.0 + head_h + float(_row_texts.size()) * _row_min_h()
+	var h: float = maxf(hero_h, table_h)
+	if not is_equal_approx(_reward_slot.custom_minimum_size.y, h):
+		_reward_slot.custom_minimum_size.y = h
+		_table_slot.custom_minimum_size.y = h
+
+
+func _row_min_h() -> float:
+	return ROW_MIN_H_RACE if _over_race else ROW_MIN_H
 
 
 ## True when a race scene owns this screen (its results overlay), so the 3D world is behind it. Checked by the
@@ -277,6 +332,7 @@ func _refresh_text() -> void:
 func _on_settings_changed(section: String) -> void:
 	if section == Settings.SECTION_GENERAL:
 		_refresh_text()
+		_fit_body()  # a new language changes the text heights
 
 
 ## Event the results belong to, for the NEXT EVENT button. Normally read from the RaceScene above this screen;
@@ -391,6 +447,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		_subtitle.set_text(I18n.t("results.defended") % I18n.t(DistrictCatalog.name_key(int(rewards["defended"]))))
 	elif int(rewards.get("lost", 0)) > 0:
 		_subtitle.set_text(I18n.t("results.lost") % I18n.t(DistrictCatalog.name_key(int(rewards["lost"]))))
+	_fit_body()
 	_board.modulate.a = 0.0  # entrance: the board fades in (one alpha tween, no per-frame cost)
 	if _fade_tw != null and _fade_tw.is_valid():
 		_fade_tw.kill()
@@ -750,7 +807,7 @@ func _paint_board(c: Control) -> void:
 	var row_slot: float = (table.end.y - MSTheme.BUTTON_PAD_Y - y) / maxf(float(_row_texts.size()), 1.0)
 	for ri: int in _row_texts.size():
 		var cells: Array = _row_texts[ri]
-		var row_h: float = clampf(row_slot, maxf(ROW_MIN_H, (cells[0] as HudText).height() + ROW_PAD_Y * 2.0), ROW_MAX_H)
+		var row_h: float = clampf(row_slot, maxf(_row_min_h(), (cells[0] as HudText).height() + ROW_PAD_Y * 2.0), ROW_MAX_H)
 		for i: int in cells.size():
 			var t: HudText = cells[i]
 			t.pos = Vector2(_aligned_x(col_x[i], col_w[i], t.width(), i >= 2), y + (row_h - t.height()) * 0.5)
@@ -787,8 +844,7 @@ func _paint_board(c: Control) -> void:
 	# count-up does not shift it), the XP line under them. A pair wider than the column (a five-digit payout on the
 	# 16:9 phone) shrinks both figures to fit instead of running into the table. On a narrow column (seen on the
 	# 2868x1320 store frame: the line ran past the panel) LEVEL UP moves to the subtitle under the title.
-	var pair_w: float = maxf(_cash_final_w, _cash_caption.width()) + maxf(_rep_final_w, _rep_caption.width())
-	var fit: float = clampf((r_right - rx - sep * 4.0) / maxf(pair_w, 1.0), 0.6, 1.0)
+	var fit: float = _reward_fit(r_right - rx)
 	_set_px(_cash_val, roundi(float(_reward_px) * fit))
 	_set_px(_rep_val, roundi(float(_reward_px) * fit))
 	if _xp_full != _xp_short and not _lvl_moved and rx + _xp_tag.width() > r_right:

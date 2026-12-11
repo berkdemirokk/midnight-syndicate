@@ -10,8 +10,8 @@ extends Node3D
 ## Opponent (is_player = false): 1 engine loop (voice budget) + squeal, positional with Doppler, quieter.
 
 const SHIFT_TIME := 0.20  ## seconds of rpm dip + level dip after an upshift
-const SHIFT_RPM_DIP := 0.16
-const SHIFT_CUT_TIME := 0.06  ## upshift cut: throttle dip and volume duck, seconds
+const SHIFT_RPM_DIP := 0.22
+const SHIFT_CUT_TIME := 0.08  ## upshift cut: throttle dip and volume duck, seconds
 const SHIFT_CUT_THROTTLE := 0.4  ## throttle multiplier during the cut
 const SHIFT_CUT_GAIN := 0.3  ## volume multiplier during the cut
 ## Downshift rev-match blip (cloud sprint 2026-12-02; the feel lane measured no downshift handling at all): for this
@@ -44,7 +44,7 @@ const RIVAL_MID_FLOOR := 0.5  ## rival level floor (-6 dB): the mid weight is ze
 const HEAVY_HIT_IMPULSE := 6000.0
 const MIN_HIT_IMPULSE := 700.0
 const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifting off is audible as a change of timbre
-const LOAD_TILT_OFF := 0.75
+const LOAD_TILT_OFF := 0.6
 ## Every one-shot this script plays; RaceScene loads them before the race so the first nitro, shift or hit does not read a
 ## WAV on the main thread mid-race (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2c).
 const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"impact_heavy", &"impact_light"]

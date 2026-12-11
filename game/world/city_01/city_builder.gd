@@ -49,6 +49,10 @@ const DRESS_SLACK_M: float = 0.1  ## kerb-side props sit this much inside the cl
 ## and the post stood in the chase camera's face, High night 2026-12-11), and the land-side edge barrier drawn at kerb height.
 const BOGAZ_ROAD: String = "istanbul_bogaz_road.glb"
 const BOGAZ_NO_LAMP_S: Vector2 = Vector2(630.0, 655.0)
+## Bogaz first-row houses moved back from the road ("asset|s_offset_m" -> m). PhotoFronts keeps the whole kit house when one
+## of its row-house slots reaches within 7.3 m of the centre line; at the Cengelkoy bend the end slot of bld_yali_a stood at
+## 6.6 m, so the plain blue-grey kit box (streaked LOD facade, painted windows) stayed beside the finish straight.
+const BOGAZ_SETBACK_M: Dictionary = {"bld_yali_a|150.1": 1.5}
 const LOW_KERB_TOP_M: float = 0.32  ## visual top of the lowered barrier above the centreline: 12 cm over the 0.2 m pavement
 ## Promenade lamp glass: frosted amber glass with iron mullions by day, a warm lantern after dark (no light of its own).
 const LANTERN_SHADER: String = """shader_type spatial;
@@ -561,6 +565,7 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		var xf := Transform3D(Basis(Vector3.UP, float(d["yaw"])), _vec(d["position"]))
 		if kind == "building" and colliders.has(asset):
 			xf = _clear_corridor(xf, asset, float(d.get("s_offset_m", 0.0)), lap, colliders[asset])
+			xf = _bogaz_setback(xf, asset, float(d.get("s_offset_m", 0.0)), lap)
 		if kind == "building_lod2_only":
 			var bucket: String = asset
 			if second_row_cell_m > 0.0:
@@ -612,6 +617,19 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		second.add_child(mmi)
 		stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
 		stats["second_row_instances"] = int(stats["second_row_instances"]) + arr.size()
+
+
+## BOGAZ_SETBACK_M: the building moves straight back (away from the road) along its facing normal.
+func _bogaz_setback(xf: Transform3D, asset: String, s: float, lap: float) -> Transform3D:
+	var push: float = float(BOGAZ_SETBACK_M.get("%s|%.1f" % [asset, s], 0.0))
+	if push == 0.0 or road_glb.get_file() != BOGAZ_ROAD or _c_pos.is_empty():
+		return xf
+	var ci: int = roundi(fposmod(s, lap) / _c_spacing) % _c_pos.size()
+	var front: Vector3 = xf.basis.z.normalized()
+	var lat: float = (Vector2(xf.origin.x, xf.origin.z) - _c_pos[ci]).dot(_c_right[ci])
+	var sign_dir: float = signf(lat) * signf(Vector2(front.x, front.z).dot(_c_right[ci]))
+	xf.origin += front * (sign_dir if sign_dir != 0.0 else 1.0) * push
+	return xf
 
 
 ## Pulls the LOD2 impostor out of a first-row building (one MeshInstance3D per building was ~1 draw each) and files it

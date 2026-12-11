@@ -12,6 +12,8 @@ uniform float flood : hint_range(0.0, 4.0) = 0.0;
 // 30 m (was 16): the owner reference (2026-12-07) has the minarets floodlit to the top, not dark above the roof
 uniform float flood_height_m : hint_range(1.0, 40.0) = 12.0;  // with flood_floor 0.3 the minaret tops keep 30 %
 uniform float night : hint_range(0.0, 1.0) = 1.0;
+// night level where the floodlight wash starts: 0 = the plain linear ramp, 0.5 = sun-lit stone through sunset (mosque)
+uniform float flood_start : hint_range(0.0, 0.99) = 0.0;
 // Photo-based stone, projected from three sides in model space (the kit has no UVs). tex_mix 0 = flat colour.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -61,10 +63,12 @@ void fragment() {
 	vec3 ao = mix(vec3(1.0), COLOR.rgb, ao_strength);
 	ALBEDO = base_color.rgb * tex * ao * joint;
 	// night: warm-white floods on pale stone (was the sodium gold 1.0, 0.74, 0.42: one flat orange toy, lead 2026-12-08)
-	ALBEDO *= mix(vec3(1.0), night_tint, night);
+	// the floodlight wash only exists at night: at sunset (night 0.3) the sun lights the stone and shades its form
+	float flood_k = clamp((night - flood_start) / (1.0 - flood_start), 0.0, 1.0);
+	ALBEDO *= mix(vec3(1.0), night_tint, flood_k);
 	AO = ao.r;
 	ROUGHNESS = clamp(roughness * mix(1.0, rough_t * 1.3, tex_mix), 0.05, 1.0);
 	METALLIC = metallic;
 	float fl = flood * mix(flood_floor, 1.0, exp(-height_m / flood_height_m));  // grazing: brightest at the base
-	EMISSION = glow_color.rgb * (glow + fl * joint * ao.r * dot(tex, vec3(0.333))) * night;
+	EMISSION = glow_color.rgb * (glow * night + fl * joint * ao.r * dot(tex, vec3(0.333)) * flood_k);
 }

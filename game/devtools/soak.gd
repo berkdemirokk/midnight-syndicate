@@ -161,9 +161,15 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	scene.race.race_finished.connect(func(results: Array[Dictionary]) -> void:
 		st["done"] = true
 		st["results"] = results)
+	var focus_pauses: int = 0
 	while not bool(st["done"]) and int(st["ticks"]) < MAX_TICKS and float(Time.get_ticks_msec()) < abort_ms:
 		await get_tree().physics_frame
 		st["ticks"] = int(st["ticks"]) + 1
+		# RaceScene pauses itself on window focus loss (the soak is no --capture run): the race clock and this
+		# node's _process stop. Resume and count it, so a stuck race shows up as a number, not a silent timeout.
+		if scene.pause_menu != null and scene.pause_menu.is_paused_menu_open():
+			scene.pause_menu.resume()
+			focus_pauses += 1
 	var player_pos: Variant = null
 	for r: Dictionary in st["results"]:
 		if bool(r.get("is_player", false)):
@@ -176,7 +182,7 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 		await get_tree().process_frame
 	var after_free: Dictionary = _mem()
 	return {"tag": tag, "load_ms": load_ms, "timed_out": not bool(st["done"]), "ticks": int(st["ticks"]),
-		"race_time_s": snappedf(race_time, 0.01), "player_position": player_pos,
+		"race_time_s": snappedf(race_time, 0.01), "focus_pauses": focus_pauses, "player_position": player_pos,
 		"before": before, "at_finish": at_finish, "after_free": after_free}
 
 

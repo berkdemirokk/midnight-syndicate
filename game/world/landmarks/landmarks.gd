@@ -31,6 +31,9 @@ const PHOTO_SHADER: Shader = preload("res://world/street_fronts/photo_facade.gds
 const HALL_HALF_M: float = 10.0
 const WALL_TOP_M: float = 15.0
 const PHOTO_OFF_M: float = 0.62  ## in front of the window surrounds (0.54 m proud of the glass)
+const FOUNDATION_HALF_M: float = 14.8  ## just wider than the kit's 14.6 m plinth edge
+const FOUNDATION_DEPTH_M: float = 1.6  ## from the plinth base down past the water plane at -1.2 m
+const FOUNDATION_STEPS_M: float = 1.5  ## extra block on the road (+Z) side: the entrance steps reach 15.8 m from the hall centre, still open-bottomed
 const PHOTO_END_M: float = 320.0  ## to the end of LOD1
 const PHOTO_GLOW: float = 1.3
 const HALL_CENTRE_LOCAL: Vector3 = Vector3(0.0, 8.0, -18.0)  ## local (Godot) centre of the prayer hall, at the walls' mid-height
@@ -58,6 +61,9 @@ var placed_s: float = PLACE_S_M
 ## base, a taller landmark (the 67 m tower) sets its own before setup styles the meshes
 var flood_height_m: float = 12.0
 var flood_floor: float = 0.3
+## night level where the floodlight wash starts (shader flood_start): 0 keeps the old linear ramp (Galata), the mosque sets
+## 0.5 in setup so at sunset (night 0.3) the sun alone lights its stone
+var flood_start: float = 0.0
 var _lod0: Array[MeshInstance3D] = []  ## the LOD0 meshes: the stone slices and the rest, shown together while the camera is inside LOD_RANGES[0]
 var _lod0_on: bool = true
 var _lod1_ref: MeshInstance3D = null  ## the LOD1 mesh whose box centre decides its range: LOD0 uses the same distance, so the two never show together or leave a hole
@@ -68,6 +74,7 @@ var _photo: ShaderMaterial = null
 
 
 func setup(track: Track) -> void:
+	flood_start = 0.5
 	var c: Vector3 = track.get_point_at(placed_s)
 	var t: Vector3 = track.get_tangent_at(placed_s)
 	t.y = 0.0
@@ -81,6 +88,7 @@ func setup(track: Track) -> void:
 		for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
 			_style(mi as MeshInstance3D, i)
 	# no photo walls: they were cut for the v1 hall walls, the v2 kit carries its window relief in geometry
+	_add_foundation()
 	_add_collider()
 	_add_lights()
 	set_night(_night)
@@ -368,6 +376,7 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("course_m", float(p.get("course", 0.0)))
 	m.set_shader_parameter("flood_height_m", flood_height_m)
 	m.set_shader_parameter("flood_floor", flood_floor)
+	m.set_shader_parameter("flood_start", flood_start)
 	m.set_shader_parameter("tex_sat", float(p.get("tex_sat", 1.0)))
 	if p.has("tex"):  # photo-based CC0 set (Poly Haven), projected in model space
 		m.set_shader_parameter("albedo_tex", load(CC0_DIR + str(p.tex) + "/basecolor.jpg"))
@@ -378,6 +387,21 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("night", _night)
 	_materials[surface] = m
 	return m
+
+
+## The v2 hall's plinth has no underside (bottom=False) and the kit has no quay, so the hall hovered over the water with a
+## straight edge. A stone block from below the water plane (-1.2) up to the plinth's base closes it and meets the water.
+func _add_foundation() -> void:
+	var block := MeshInstance3D.new()
+	block.name = "Foundation"
+	var box := BoxMesh.new()
+	box.size = Vector3(FOUNDATION_HALF_M * 2.0, FOUNDATION_DEPTH_M, FOUNDATION_HALF_M * 2.0 + FOUNDATION_STEPS_M)
+	block.mesh = box
+	block.set_surface_override_material(0, _material(STONE_MATERIAL))
+	block.layers = MIRROR_SKIP_BIT  ## like LOD0/LOD1 (the wet-road mirror draws LOD2 only); tests tell it from the LOD0 stone by its name
+	block.visibility_range_end = float(LOD_RANGES[2][1])  ## as far as the LOD2 hall, or it hovers again from 320 m
+	block.position = Vector3(HALL_CENTRE_LOCAL.x, -FOUNDATION_DEPTH_M * 0.5, HALL_CENTRE_LOCAL.z + FOUNDATION_STEPS_M * 0.5)
+	add_child(block)
 
 
 ## Two boxes: the quay (80 x 32 m, top at the kerb height 0.15 m) and the prayer hall. Nothing else blocks a car.
