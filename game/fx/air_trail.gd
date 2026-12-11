@@ -92,7 +92,7 @@ func _build(moving: bool) -> void:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
-	_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var open: bool = false  # the surface opens at the first quad: a car held still while moving (stuck recovery) has only zero-length segments, and an empty surface is an engine error
 	for s: int in corners.size():
 		var run: float = 0.0
 		for k: int in _hist.size() - 1:
@@ -112,10 +112,14 @@ func _build(moving: bool) -> void:
 			var w1: float = WIDTH_M * (1.0 - t1 * 0.6)
 			var c0 := Color(COLOUR.r, COLOUR.g, COLOUR.b, ALPHA * _fade * (1.0 - t0) * minf(1.0, float(k) + 0.3))
 			var c1 := Color(COLOUR.r, COLOUR.g, COLOUR.b, ALPHA * _fade * (1.0 - t1))
+			if not open:
+				_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+				open = true
 			_quad(a - side * w0, a + side * w0, b + side * w1, b - side * w1, c0, c1)
 			if run >= MAX_LEN_M - 0.001:
 				break
-	_im.surface_end()
+	if open:
+		_im.surface_end()
 
 
 func _quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color) -> void:
