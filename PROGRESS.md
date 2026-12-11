@@ -1,5 +1,31 @@
 # Progress
 
+## Session 2026-12-10/11 (local, no Godot or Blender renders on this PC): cars and landmarks, scorecard gaps 3 and 6 (branch cloud/cars-landmarks, draft PR berkdemirokk/midnight-syndicate#29, base integration/merge-all-2026-12-08)
+- Cars 30 of 30 in CARS_FIXED (6d92c422): noctra_volta, noctra_sovereign, noctra_titan paint re-smoothed on the shipped LOD0 with the new
+  assets_src/pipeline/repaint_lod0.py (the vinish sources are not on this machine); Blender noise p99 21.5/19.9/20.0 -> 8.2/6.3/7.4. CI green.
+- Strike headlamps (a94f9747): assets_src/vehicles/redesign_firestorm/add_projectors.py adds one projector per side under the light blade
+  (M_Trim housing, M_LightFront core, M_Glass dome) on the shipped LOD0; the parts join existing nodes and materials, LOD0 surfaces stay 23,
+  nodes 18, +384 triangles. Seen on lavapipe studio frames (run 48641287327, strike_studio_low nose_closeup / front34).
+- Strike intake and mirror: the rework from 979401b2 / db18b8b1 checked on frames (run 48584788288 strike_studio_low): rounded body-colour
+  mirror shell, dark scoop intake, no gap.
+- Garage on the phone (Low) profile: run 48584788288 garage_strike_low, 4 shots, preset low, phone_profile true, lighting_valid true,
+  draws 168-195, prims 72-88k (Low budget 250 / 230k).
+- Night rain (c7d1e6c9): car_night_rain holds the car (lavapipe reached GO before the close views) and adds rain_rear34_brake; tail bar and
+  brake step read, glow stays thin on Low. REAR_REST / REAR_BRAKE not retuned from a CPU frame (4.0 bloomed into a blob, gap audit row 17).
+- Landmarks: near mosque by day already carries modelled relief (arched windows, courses, crenellation; run 48641287327
+  bogaz_mosque_day_low_light, draws 111 prims 114k in the landmarks-only scene). Bridge by day was plain: 25cd3472 adds a pale box-girder
+  fascia with a shadow line and a rib every 12 m, and a key light on the kit towers by day (night unchanged, no new draws, about +1k tris).
+- Preview tooling: visual-preview.yml gets GALLIVM_PERF=nopt, a kept render.log, per-job tries / try_minutes / godot_args and a 50 min job
+  cap; bogaz_landmarks skips the race warm-up (eacc7814, it walks the whole route, hours on lavapipe, and the paused tree held the capture
+  timeout); new bogaz_landmarks_light scenario (track, far shore, mosque, no race). The full race scene on Bogaz still stalls on lavapipe
+  shader compiles after bld_ahsap_row_c.glb (verbose log, run 48641287327 bogaz_race_diag). The light scenario passed once (run
+  48641287327) and then stalled on every try in runs 48651004438, 48659538425, 48667094411, 48674533899 (track without its kit
+  buildings: stalls on another SceneForwardMobileShaderRD variant) and 48681125457 (LP_NUM_THREADS=0). BLOCKED: the 25cd3472 bridge day
+  relief is built in CI (test_far_scenery green) but not yet seen on a frame; it needs a GPU capture:
+  godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=bogaz_landmarks --tods=day --views=bridge,mosque --preset=low --phone-profile
+- Commits: 6d92c422, c7d1e6c9, eacc7814, a94f9747, b5343c5b, 25cd3472, 0c666d2d and the preview-tooling commits after it. CI green on
+  25cd3472 and 0c666d2d.
+
 ## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
 - Row 2 (f8f0091f, 34480723): RaceScene.retry() waits for the old world's tree_exited plus one frame before _build_race(), so two worlds never live at once; a double tap is ignored; pause RESTART still works. Unused RaceScene.preloaded_track is released (in _load_track, on retry, on _exit_tree); LoadingScreen drops finished background loads when it leaves before the hand-over. RaceHUD._unbind skips freed emitters.
