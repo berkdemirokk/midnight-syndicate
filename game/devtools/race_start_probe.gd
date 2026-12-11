@@ -189,9 +189,13 @@ func _run() -> void:
 		"touches": _touches,
 		"samples": samples,
 	}
-	var abs_path: String = ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
+	var abs_path: String = out_path if out_path.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
 	var f: FileAccess = FileAccess.open(abs_path, FileAccess.WRITE)
+	if f == null:  # a script error here left the process hanging until the caller's timeout (40 min of a serial GPU queue)
+		push_error("race_start_probe: cannot write %s (%s)" % [abs_path, error_string(FileAccess.get_open_error())])
+		get_tree().quit(1)
+		return
 	f.store_string(JSON.stringify(report, "\t"))
 	f.close()
 	print("RACE_START_PROBE ", JSON.stringify(summary))

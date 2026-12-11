@@ -231,6 +231,8 @@ var _last_stuck_s: float = -1.0e9  ## lap offset of the previous stuck event (re
 var _time: float = 0.0
 var _phase: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _lane_limit: float = 0.0
+var _span_cache: Dictionary = {}  ## int bucket of SPAN_BUCKET_M -> Vector2 lane limits inside the real road edges
+const SPAN_BUCKET_M: float = 4.0
 var _reference_gap: float = 0.0  ## m of race distance, reference car minus this car (positive = it is ahead)
 var _has_reference: bool = false
 var _near: Array[NearCar] = []  ## sensing list, reused every tick; the first _near_n entries are valid
@@ -280,6 +282,7 @@ func setup(track: Track) -> void:
 	_launch_react = rng.randf() * launch_react_max_s
 	_launch_cap = 1.0 - rng.randf() * launch_grip_var
 	_last_s = -1.0
+	_span_cache.clear()
 	_lane_f = NAN
 	_shift = 0.0
 	_mode = Mode.RACE
@@ -1059,8 +1062,9 @@ func _clamp_lane(lane: float) -> float:
 				continue
 			# Traffic ahead: go by on the side that has road (its lane is by the kerb), whichever side of it we are on.
 			var need_o: float = need + obstacle_side_extra  # a traffic car does not move over for us: the pass keeps more room
-			var left_ok: bool = n.lat - need_o >= -_lane_limit
-			var right_ok: bool = n.lat + need_o <= _lane_limit
+			var lim: Vector2 = _lane_limits(_last_s)
+			var left_ok: bool = n.lat - need_o >= lim.x
+			var right_ok: bool = n.lat + need_o <= lim.y
 			var go_left: bool = n.dl >= 0.0  # no road on either side: stay on the side we are on
 			if left_ok != right_ok:
 				go_left = left_ok
@@ -1078,7 +1082,23 @@ func _clamp_lane(lane: float) -> float:
 		out = _lat_me  # cars on both sides: hold the current offset
 	else:
 		out = clampf(out, lo, hi)
-	return clampf(out, -_lane_limit, _lane_limit)
+	var l: Vector2 = _lane_limits(_last_s)
+	return clampf(out, l.x, l.y)
+
+
+## Lane limits: edge_margin inside the real road edges (Track.get_road_span) where the road is narrower than track.width.
+## The flat +-(width/2 - margin) put the target 0.6 m inside the left wall on 10 m Bosphorus streets (wall rub, then a
+## nose-to-nose stop with oncoming traffic; day reel 2026-12-11). Cached per SPAN_BUCKET_M: CityBuilder scans the centreline.
+func _lane_limits(s: float) -> Vector2:
+	if _track == null or s < 0.0:
+		return Vector2(-_lane_limit, _lane_limit)
+	var k: int = int(s / SPAN_BUCKET_M)
+	if not _span_cache.has(k):
+		var sp: Vector2 = _track.get_road_span((float(k) + 0.5) * SPAN_BUCKET_M)
+		var lo: float = maxf(-_lane_limit, sp.x + edge_margin)
+		var hi: float = minf(_lane_limit, sp.y - edge_margin)
+		_span_cache[k] = Vector2(lo, hi) if lo <= hi else Vector2.ONE * (sp.x + sp.y) * 0.5
+	return _span_cache[k]
 
 
 ## True while the road ahead brakes hard into a bend: target speed at corner_hold_m ahead is below our speed and

@@ -10,6 +10,12 @@ refreshes the car's three records in ASSET_MANIFEST.json (bytes, sha256, tris, m
   py -3.10 tools/asset_factory.py licenses      (THIRD_PARTY_LICENSES.md carries the sha256 of every car file)
 and the tests. A car whose LOD1 or LOD2 reaches beyond its LOD0 box fails the run. Config keys this script reads: source_file (default: assets_src/third_party/vinish_cars/<source_title
 in lower case with dashes>.glb) and out_dir (default: game/assets/vehicles/<car_id>).
+Two optional keys make a car fully reproducible when its look is more than prepare_vehicle.py's output:
+  "build": {"script": "<path from the repo root>", "args": [...]}   Blender script that WRITES source_file (an original body
+           built from parameters, e.g. assets_src/vehicles/hero_bodies/); run before prepare, like "deform".
+  "post":  [{"script": "<path>", "args": [...]}, ...]                 Blender scripts run in order AFTER prepare on the shipped
+           GLBs (light signatures, reshapes, LOD3). Without this list a script that edits the shipped GLBs in place is
+           lost on the next rebuild. Each runs as: blender -b --factory-startup -P <script> -- <args...>
 Blender: the BLENDER environment variable, else the default install path of Blender 5.3 on Windows.
 """
 import glob
@@ -41,6 +47,11 @@ def build(car_id):
     cfg = load_config(car_id)
     src, out = paths(cfg)
     ingest = os.path.join(HERE, "ingest_configs", car_id + ".json")
+    if cfg.get("build"):  # an original body built from parameters: redone on every run, never a stale file
+        if os.path.exists(os.path.join(ROOT, src)):
+            os.remove(os.path.join(ROOT, src))
+        if not _blender(car_id, "build", cfg["build"]):
+            return False
     if cfg.get("deform"):  # a reshaped body (the Gallatin cars): derived from the vinish source, redone on every run
         os.makedirs(os.path.dirname(os.path.join(ROOT, src)), exist_ok=True)
         if os.path.exists(os.path.join(ROOT, src)):
@@ -69,7 +80,23 @@ def build(car_id):
         problems.append(lines[-1])  # the SystemExit message of prepare_vehicle.py
     for ln in problems[:8]:
         print("   " + ln)
-    return run.returncode == 0 and not any("Traceback" in ln or "unmapped" in ln for ln in problems)
+    if run.returncode != 0 or any("Traceback" in ln or "unmapped" in ln for ln in problems):
+        return False
+    for i, step in enumerate(cfg.get("post", [])):  # after-steps on the shipped GLBs, in the config's order
+        if not _blender(car_id, "post %d" % i, step):
+            return False
+    return True
+
+
+def _blender(car_id, what, step):
+    res = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(ROOT, step["script"]), "--"] + [str(a) for a in step.get("args", [])],
+                         cwd=ROOT, capture_output=True, text=True, errors="replace")
+    bad = res.returncode != 0 or "Traceback" in res.stdout + res.stderr
+    if bad:
+        print("%s: the %s step %s failed (exit %d)" % (car_id, what, step["script"], res.returncode))
+        for ln in (res.stdout + res.stderr).splitlines()[-6:]:
+            print("   " + ln)
+    return not bad
 
 
 def refresh_manifest(car_ids):
