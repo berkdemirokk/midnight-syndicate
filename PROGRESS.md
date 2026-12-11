@@ -1,5 +1,34 @@
 # Progress
 
+## Session 2026-12-10/11 (local PC, RTX 5060 Ti): visual reconstruction rounds 1-3 on the six other districts, UI and garage (branch production/visual-reconstruction, draft PR #31)
+
+What really changed (every change judged on real GPU frames at the same camera, before against after, through the
+serial runner; review sheets in docs/art/review/districts_round1/, districts_round2/, districts_round3/):
+- District round 1 (ec376d9f, 21a57cdb, 0d2b3ecc, 7ba48e74, 5c630b0e, cd5df56f, 2898ea3b, 04d3ae57): Maslak glass towers,
+  Galata spire, facade rows and no pink road, Yildirim apartment rows, Dolapdere lit bays, Taksim infills, Nisantasi facades.
+- UI round 1 (25e89010, da1040ba, 6b67bc6a): results hero column, HUD nitro bar, scrolling career with a NEXT tag,
+  START HERE chip, catalogue dominations fixed (garage_stats uses the traction-control cap of the geared starter).
+- District round 2 (8311dace, aee855d5, 2537c3a4, 29f29334, 71b84f3d, ff485162, dbb0c239): Maslak gantry, Galata concept
+  tower with fewer High draws, Yildirim vista, Dolapdere orange fix, Taksim warm signs, Nisantasi awnings.
+- Independent score 99a6bbd9: 73/100 (was 67), evidence/final_premium/QUALITY_SCORECARD_2026-12-11.md. The round 1 and 2
+  READMEs were corrected to 60-frame averages (the single-frame COUNTS line understated High night).
+- Round 3 (2c31e2ab, a8324aa3, 5ccc39df, de4d5c8c, 3d026126, 725310da): navy moon skies on Galata, Yildirim and Nisantasi;
+  wet Low film on Nisantasi and Maslak; Maslak row_02 frontage and crisp crowns; Dolapdere workshop board and navy sky;
+  Ortakoy day water, hill groves and an open mosque quay; city map reward line, no QUIT on phones, TR %N; garage stat
+  bars on real performance and a cleaned-up wall sign.
+
+Perf (desktop, NOT iPhone; 60-frame sidecar averages, render scale 0.67, phone_profile false): every Low frame of the seven
+districts is inside 250 draws / 230,000 prims (highest: Dolapdere night Low 208 draws). High night is 241-405 draws;
+which counter is the High budget is still B23.
+
+Tests: the suite runs in GitHub CI on push (owner rule); the local PC is for GPU work only. Round 3 test edits:
+test_road_tone, test_time_of_day, test_maslak_dress, test_istanbul_dolapdere, test_ui_main_menu, test_hud_percent_lang,
+test_loading_screen, test_ui_district_map, test_ui_garage_preview. CI result on the round 3 head: see PR #31.
+
+Not done (and why): iPhone run (B2, needs the owner's device and a TestFlight build); merge of PR #28 (districts art) and
+PR #29 (cars and landmarks) needs the owner's yes; the play test of the duel bosses (B20) needs the owner; the bigger HUD
+position chip (HUD at 15 of 16 draws); Taksim tram. Score target 90 not met: 73 independent.
+
 ## Session 2026-12-10 (cloud, no GPU): visual reconstruction, Ortakoy sea side first (branch production/visual-reconstruction, base main 2aaee500)
 
 What really changed:
