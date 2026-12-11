@@ -5,6 +5,9 @@
 ##   --mode=render rendered, under the GPU lock: repeat races for --minutes, frame time per minute and memory per minute.
 ## Headless:
 ##   godot --headless --audio-driver Dummy --fixed-fps 60 --path game res://devtools/soak_boot.tscn -- --mode=sim --races=10 --out=<abs json>
+## Per-district moving run (round 4): add --track=<bogaz|galata|taksim|nisantasi|dolapdere|yildirim|maslak>
+## --preset=<low|high> --laps=1 --minutes=1.5 --hard-stop (the race is cut at the window instead of running to the flag).
+## Each race records load_ms: scene load, instantiate and the settle frames, until the race is on screen.
 ## Rendered (preset high, real frame timing, no --headless, no --fixed-fps):
 ##   godot --audio-driver Dummy --resolution 1920x1080 --position 20000,0 --path game res://devtools/soak_boot.tscn -- --mode=render --minutes=16 --out=<abs json>
 
@@ -26,6 +29,10 @@ var _mode: String = "sim"
 var _races: int = 10
 var _minutes: float = 16.0
 var _out: String = ""
+var _track: String = TRACK
+var _preset: String = "high"
+var _laps: int = LAPS
+var _hard_stop: bool = false
 var _render_on: bool = false
 var _t0_ms: float = 0.0
 var _last_minute: int = -1
@@ -44,6 +51,15 @@ func _ready() -> void:
 			_minutes = float(a.trim_prefix("--minutes="))
 		elif a.begins_with("--out="):
 			_out = a.trim_prefix("--out=")
+		elif a.begins_with("--track="):
+			var k: String = a.trim_prefix("--track=")
+			_track = "res://world/istanbul_%s/istanbul_%s.tscn" % [k, k]
+		elif a.begins_with("--preset="):
+			_preset = a.trim_prefix("--preset=")
+		elif a.begins_with("--laps="):
+			_laps = maxi(1, int(a.trim_prefix("--laps=")))
+		elif a == "--hard-stop":
+			_hard_stop = true
 	if _out.is_empty():
 		push_error("soak: --out=<absolute path> is required")
 		get_tree().quit(1)
@@ -56,14 +72,14 @@ func _run() -> void:
 	var gs: Node = get_node("/root/GameState")
 	gs.call("open_profile", SCRATCH_SAVE)
 	var data: Dictionary = {"mode": _mode, "machine": MACHINE_NOTE, "cpu": OS.get_processor_name(),
-		"godot": Engine.get_version_info()["string"], "car": CAR_ID, "track": TRACK.get_file(), "grid": OPPONENTS + 1,
-		"laps": LAPS, "time_of_day": "night"}
+		"godot": Engine.get_version_info()["string"], "car": CAR_ID, "track": _track.get_file(), "grid": OPPONENTS + 1,
+		"laps": _laps, "time_of_day": "night"}
 	if _mode == "render":
 		var st: Node = get_node("/root/Settings")
 		st.set("autosave", false)
-		st.call("set_preset", "high")
+		st.call("set_preset", _preset)
 		st.call("attach_viewport", get_tree().root)
-		data["preset"] = "high"
+		data["preset"] = _preset
 		data["adapter"] = RenderingServer.get_video_adapter_name()
 		data["renderer"] = RenderingServer.get_current_rendering_method()
 		data["screen_refresh_hz"] = DisplayServer.screen_get_refresh_rate()
@@ -97,10 +113,10 @@ func _write(data: Dictionary) -> void:
 func _config(tag: String) -> RaceConfig:
 	var c := RaceConfig.new()
 	c.event_id = "soak_" + tag
-	c.track_scene = TRACK
+	c.track_scene = _track
 	c.car_scene = CarCatalog.scene_path(CAR_ID)
 	c.car_spec_path = CarCatalog.spec_path(CAR_ID)
-	c.laps = LAPS
+	c.laps = _laps
 	c.opponent_count = OPPONENTS
 	c.rival_mix = false
 	c.traffic_enabled = false
@@ -124,11 +140,13 @@ func _mem() -> Dictionary:
 ## One full race in the real scene. Stops early at abort_ms (wall clock) and records it as timed out.
 func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	var before: Dictionary = _mem()
+	var load_t0: int = Time.get_ticks_msec()
 	var scene: RaceScene = (load(RACE_SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	add_child(scene)
 	for i: int in SETTLE_FRAMES:
 		await get_tree().process_frame
+	var load_ms: int = Time.get_ticks_msec() - load_t0
 	var st: Dictionary = {"done": false, "results": [], "ticks": 0}
 	scene.race.race_finished.connect(func(results: Array[Dictionary]) -> void:
 		st["done"] = true
@@ -146,7 +164,7 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	for i: int in TEARDOWN_FRAMES:
 		await get_tree().process_frame
 	var after_free: Dictionary = _mem()
-	return {"tag": tag, "timed_out": not bool(st["done"]), "ticks": int(st["ticks"]),
+	return {"tag": tag, "load_ms": load_ms, "timed_out": not bool(st["done"]), "ticks": int(st["ticks"]),
 		"race_time_s": snappedf(race_time, 0.01), "player_position": player_pos,
 		"before": before, "at_finish": at_finish, "after_free": after_free}
 
@@ -169,7 +187,7 @@ func _render_soak() -> Dictionary:
 	while float(Time.get_ticks_msec()) - _t0_ms < run_ms:
 		k += 1
 		var tag: String = "render_%02d" % k
-		var abort_ms: float = _t0_ms + run_ms + RENDER_ABORT_GRACE_S * 1000.0
+		var abort_ms: float = _t0_ms + run_ms + (0.0 if _hard_stop else RENDER_ABORT_GRACE_S * 1000.0)
 		races.append(await _race(tag, _config(tag), abort_ms))
 		print("soak: %s done after %.0f s" % [tag, (float(Time.get_ticks_msec()) - _t0_ms) / 1000.0])
 	_render_on = false

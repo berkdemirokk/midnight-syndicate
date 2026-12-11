@@ -301,6 +301,8 @@ func _flow(track_key: String, tod_id: String) -> void:
 		return
 	await cap.wait_seconds(1.0)
 	await cap.shot("%s_%s_results" % [track_key, tod_id])
+	await cap.wait_seconds(5.0)  # the intro has handed over to the board over the finish orbit
+	await cap.shot("%s_%s_results_board" % [track_key, tod_id])
 	_scene.results_screen._replay_btn.pressed.emit()
 	await cap.wait_seconds(6.0)
 	await cap.shot("%s_%s_replay" % [track_key, tod_id])

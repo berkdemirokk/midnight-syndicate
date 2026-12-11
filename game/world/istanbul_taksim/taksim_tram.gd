@@ -22,7 +22,7 @@ const RAIL_W: float = 0.075
 const RAIL_STEP_M: float = 4.0
 const GROOVE_W: float = 0.04  ## dark flangeway on the gauge side of each head
 const BAND_W: float = 0.024  ## polished running band down the middle of the head
-const BAND_GLOW: Array = [0.0, 0.25, 0.5]  ## band sheen per time of day [day, sunset, night]
+const BAND_GLOW: Array = [0.0, 0.15, 0.25]  ## band sheen per time of day [day, sunset, night]
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
 const WIRE_H_M: float = 5.5  ## contact wire over the road centre (the LOD0/LOD1 bow collector reaches it)
 const WIRE_STAGGER_M: float = 0.2  ## the wire zig-zags this far either side of the track centre, span to span
@@ -49,7 +49,7 @@ const LOOK: Dictionary = {
 	"M_Iron_Black": [Color(0.06, 0.06, 0.07), 0.5, 0.6, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Brass": [Color(0.75, 0.56, 0.25), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Glass": [Color(0.07, 0.1, 0.11, 0.14), 0.04, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
-	"M_Tram_Lamp": [Color(1.0, 0.8, 0.55), 0.5, 0.0, Color(1.0, 0.72, 0.42), [0.4, 2.0, 3.2]],
+	"M_Tram_Lamp": [Color(1.0, 0.8, 0.55), 0.5, 0.0, Color(1.0, 0.72, 0.42), [0.4, 1.4, 1.9]],  ## 3.2 at night blew the destination board out under its lettering (round 4)
 	"M_Tram_Head": [Color(1.0, 0.96, 0.88), 0.2, 0.0, Color(1.0, 0.93, 0.8), [1.0, 5.0, 8.0]],
 	"M_Tram_Tail": [Color(0.9, 0.08, 0.04), 0.3, 0.0, Color(1.0, 0.08, 0.03), [0.6, 2.0, 3.0]],
 	"M_Tram_Wood": [Color(0.36, 0.24, 0.15), 0.55, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
@@ -357,7 +357,8 @@ func _add_route_boards(end_m: float, ti: int) -> void:
 		l.font_size = 64
 		l.pixel_size = 0.0018
 		l.modulate = Color(0.12, 0.06, 0.03) if ti > 0 else Color(0.08, 0.06, 0.05)
-		l.outline_size = 0
+		l.outline_size = 10  # same colour as the letters: a bolder stroke so the place names read at 20 m
+		l.outline_modulate = l.modulate
 		l.shaded = false
 		l.double_sided = false
 		l.no_depth_test = false
