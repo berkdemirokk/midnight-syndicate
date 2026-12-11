@@ -367,8 +367,11 @@ func test_props_crowns_and_restore() -> void:
 	sunset.apply_materials(root)
 	# was road_track_lift 1.5: through the sRGB tint that was x3.87 linear, a near-white road. The lift is gone (ROAD_TONE).
 	check_range(sunset.road_albedo_scale, 0.9, 1.1, "sunset: Maslak road at the scan's own tone, no lift")
+	var preset_was: String = Settings.get_preset_id()
+	Settings.set_preset("high")  # Low has its own wet-night row for Maslak (0.6, round 3); this fact is the Medium/High road
 	night.apply_materials(root)
 	check(is_equal_approx(night.road_albedo_scale, 1.0), "night: Maslak road as shipped")  # was road_track_lift 1.0: same fact, new field
+	Settings.set_preset(preset_was)
 	var before: String = Settings.get_preset_id()
 	Settings.set_preset("low")
 	sunset.apply_materials(root)

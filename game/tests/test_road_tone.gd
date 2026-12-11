@@ -175,14 +175,17 @@ func test_night_matches_the_old_tint() -> void:
 				# Galata night: darker wet cobble on purpose (concept 02_Galata, ROAD_TONE night row 0.8), not a regression
 				if path.contains("istanbul_galata"):
 					old *= 0.8
-				# Bogaz moonlit night: lighter road on purpose (ROAD_TONE night row, Low 0.9, Medium/High 2.5, 2026-12-11)
-				if path.contains("istanbul_bogaz"):
+				# Bogaz moonlit night: lighter road on purpose (ROAD_TONE night row, Low 0.9, Medium/High 2.5, 2026-12-11);
+				# Nisantasi 0.25 and Maslak 0.6 on a wet Low night: darker binder so the doubled sheen reads as a wet film (round 3, 2026-12-11)
+				var tuned: bool = path.contains("istanbul_bogaz") or path.contains("istanbul_nisantasi") or path.contains("istanbul_maslak")
+				if tuned:
 					old = TimeOfDay.road_tone("night", preset_id == "low" and weather != "dry", path)
 				var now: float = _effective(road)
 				worst = maxf(worst, absf(now - old) / old)
 				check(absf(now - old) <= old * 0.01, "night %s '%s' %s: x%.4f, was x%.4f" % [preset_id, weather, path.get_file(), now, old])
 				# the doubled Low sheen goes with the darkened road, as before
-				var bogaz_low_wet: bool = preset_id == "low" and weather != "dry" and path.contains("istanbul_bogaz")
+				var bogaz_low_wet: bool = preset_id == "low" and weather != "dry" and tuned \
+						and TimeOfDay.road_tone("night", true, path) < TimeOfDay.road_tone("night", false, path)
 				var sheen: float = night.road_sheen * (TimeOfDay.LOW_NIGHT_ROAD_SHEEN if bogaz_low_wet else 1.0)
 				check(is_equal_approx(float(road.get_shader_parameter("sheen_strength")), sheen), "night %s '%s' %s: sheen %.3f" % [preset_id, weather, path.get_file(), sheen])
 				check(is_equal_approx(float(road.get_shader_parameter("specular_scale")), OLD_NIGHT_SPECULAR), "night %s %s: asphalt specular as before" % [preset_id, path.get_file()])
