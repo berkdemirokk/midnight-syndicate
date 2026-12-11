@@ -40,12 +40,13 @@ under 1 px, so it does not shimmer). Solid finish keeps metallic 0 but gets the 
 
 ## 3. Artificial white flares (P1)
 
-The street mirror is written to `EMISSION`, so it ignores the scene light and can add up to 6.0 per channel
-(`min(textureLod(...), vec3(6.0))`) times `1 + highlight` (`car_reflection_highlight` 0.35 in the night look). That is
-where the white patches come from that sit on the body like stickers: they glow past the bloom threshold whatever the
-lamp in front of them does. Fixes: clamp at 2.0 instead of 6.0; multiply the mirror by the clear coat strength
-(it is the coat that mirrors); in day scenes cap `highlight` at 0. Check against the Bogaz night frame, where the red
-bridge strips must stay.
+Corrected on 2026-12-11. The first version of this note blamed the 6.0 clamp. That was wrong for races: every race panorama is a JPG (`street_pano_*.jpg`, at most 1.0 per channel), so that clamp never acts.
+
+The real peak comes from the street-light strips. The night value at a grazing angle is (pano 1.0 + `STREET_STRIP` 1.6) x `car_reflection` 0.55 x Fresnel 1.0 = 1.43, which is above the night glow threshold of 1.3. Day stays below its threshold: (1 + highlight 0.35) x 0.32 = 0.43, against 2.2.
+
+Fix, on branch fix/lamp-mirror-clamp: a new `mirror_max` uniform in `car_paint.gdshader`. Races set it to `CarMaterials.MIRROR_MAX` = 1.2, so the mirror on its own never blooms. The garage studio shader (`car_reflection.gdshader`, HDR softboxes) is unchanged.
+
+The lamp specular on the clear coat (`PAINT_CLEAR_ROUGHNESS` 0.04, a near-mirror lobe) is the other likely source of white points. It needs a GPU A/B.
 
 ## 4. Flat rims (P1)
 
@@ -65,10 +66,11 @@ streak map kept); on Low, opaque glass with albedo 0.02 and the same specular, n
 
 ## 6. Over-bright brake lamps (P1)
 
-`REAR_REST` 2.8 and `REAR_BRAKE` 7.5 against a glow threshold of about 1.3 and `glow_intensity` 0.6-0.8: braking
-multiplies the lamp by 2.7 over a level that already blooms, so every braking car turns into a red blob in a pack.
-Fixes: `REAR_BRAKE` 4.5; keep the shape of the lit lamp by keeping the lens albedo (`LENS_SMOKE`) and letting only the
-LED cells pass the threshold. A test can hold the ratio: brake / rest <= 1.8.
+Done on branch fix/lamp-mirror-clamp: `REAR_BRAKE` goes from 7.5 to 4.5. `REAR_REST` stays at 2.8. A new test holds brake / rest at 1.8 or below, and checks that braking still reads brighter.
+
+Lamp emission, computed from the lit LED cells: `tail_atlas_lit.jpg` red is 0.77-1.0 linear (p95 to max) x the multiplier x emission red 1.0. Before, braking was 5.8-7.5, which is 4.4-5.8x the night glow threshold of 1.3. After, it is 3.5-4.5, which is 2.7-3.5x. The rest level is 2.2-2.8 and does not change.
+
+These are computed values, not rendered frames. A GPU night pack frame before and after is still owed.
 
 ## 7. Carbon and tyres
 
