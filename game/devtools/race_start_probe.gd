@@ -47,6 +47,8 @@ const CONTACT_CAR_RANGE_M: float = 3.4  ## another car this close to the hit poi
 const EDGE_RIDE_M: float = 1.2  ## car centre this close to the road edge (about 0.2 m of body to the wall) counts as wall riding
 const EDGE_RIDE_MIN_KMH: float = 30.0
 var _edge_s: Dictionary = {}  ## car -> seconds ridden along the road edge
+var _peak_kmh: Dictionary = {}  ## car -> highest speed of the race (catch-up check: against the spec top speed)
+var _peak_band: Dictionary = {}  ## car -> highest rubber-band factor its driver applied
 var _edge_log: Array = []  ## --edgelog: per-car lane state every EDGE_LOG_S while a car rides the edge or hits a wall
 var _edge_log_on: bool = false
 var _edge_log_next: Dictionary = {}  ## car -> race time of its next log line
@@ -398,6 +400,10 @@ func _on_position_changed(car: ArcadeCar, place: int) -> void:
 ## Wall riding: seconds each car spends at speed with its centre within EDGE_RIDE_M of the road edge.
 func _track_edges() -> void:
 	for car: ArcadeCar in _scene.cars:
+		_peak_kmh[car] = maxf(float(_peak_kmh.get(car, 0.0)), car.speed_kmh)
+		var ad: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+		if ad != null:
+			_peak_band[car] = maxf(float(_peak_band.get(car, 1.0)), ad.get_rubber_band())
 		var s: float = _scene.track.get_progress(car.global_position)
 		var lat: float = _scene.track.get_lateral_offset(car.global_position, s)
 		var span: Vector2 = _scene.track.get_road_span(s)
@@ -449,7 +455,9 @@ func _ai_quality() -> Dictionary:
 			if ev["other"] == "wall" and ev["car"] == str(_names.get(car, car.name)):
 				walls += 1
 		out[str(_names.get(car, car.name))] = {"stuck": d.stuck_count if d != null else -1, "resets": d.reset_count if d != null else -1,
-			"wall_hits": walls, "edge_ride_s": snappedf(float(_edge_s.get(car, 0.0)), 0.1), "is_player": car == _scene.player}
+			"wall_hits": walls, "edge_ride_s": snappedf(float(_edge_s.get(car, 0.0)), 0.1), "is_player": car == _scene.player,
+			"peak_kmh": snappedf(float(_peak_kmh.get(car, 0.0)), 0.1), "top_kmh": car.spec.top_speed_kmh if car.spec != null else -1.0,
+			"peak_band": snappedf(float(_peak_band.get(car, 1.0)), 0.001)}
 	return out
 
 
