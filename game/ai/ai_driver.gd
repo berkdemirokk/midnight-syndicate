@@ -148,6 +148,8 @@ class NearCar extends RefCounted:
 @export var traction_throttle: float = 1.0  ## 0 = off. The throttle is capped to what the rear tyres have left after cornering (friction circle) for cars whose drive force is near their rear grip: a RWD muscle car at full throttle in a correction spun
 @export var corner_grip_ref: float = 1.5  ## 0 = off. A car whose lowest axle grip is below this takes the track's corner speeds scaled by sqrt(grip / ref): the profile assumes one car
 @export var lane_rate_ms: float = 2.5 ## m/s, fastest move of the lane target the steering follows (the clamps and releases jump)
+@export var pursuit_slip_comp: float = 0.0  ## 0..1. Share of the smoothed body slip angle the pure-pursuit frame turns by (0 = aim from the nose, 1 = from the velocity heading)
+@export var pursuit_slip_tau_s: float = 0.6  ## s, smoothing of that slip angle
 @export var front_slip_limit: float = 0.7  ## x the car's peak slip angle: the steer is cut so the front tyres are not asked for more. 0 = off
 @export var slide_lift_deg: float = 5.0  ## deg of body slip angle (velocity vs the car's own heading) where the throttle starts to ease off (sliding). Tyre peak is about 8 deg: ordinary cornering and lane changes stay below it
 @export var slide_cut_deg: float = 9.0  ## deg of body slip at which the throttle is fully lifted; ramps in between (no step)
@@ -239,6 +241,8 @@ var _has_reference: bool = false
 var _near: Array[NearCar] = []  ## sensing list, reused every tick; the first _near_n entries are valid
 var _near_n: int = 0
 var _lane_speed: float = 0.0  ## m/s, smoothed speed of the lane target (lane_slack_lag_s)
+var _slip_f: float = 0.0  ## smoothed body slip angle, rad, + = moving to the right of the nose
+var _slip_cut: float = 0.0  ## this tick: steer removed by _limit_front_slip (diagnostic, + = toward the right)
 var _lane_cmd: float = 0.0  ## this tick: the lane offset the steering aims for (after _clamp_lane)
 var _squeeze: NearCar = null  ## this tick: a rival alongside and ahead that leaves no room to the road edge (_clamp_lane); we drop back behind it
 var _lat_me: float = 0.0  ## this tick: our lateral offset from the line
@@ -467,8 +471,18 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var t: Vector3 = _track.get_tangent_at(o)
 	var target: Vector3 = c + Vector3(-t.z, 0.0, t.x) * lane
 	var b: Basis = _car.global_transform.basis
+	var slip_now: float = atan2(_car.linear_velocity.dot(b.x), _car.forward_speed) if _car.forward_speed > SLIP_LIMIT_MIN_MS else 0.0
+	_slip_f = lerpf(_slip_f, slip_now, clampf(get_physics_process_delta_time() / maxf(pursuit_slip_tau_s, 0.01), 0.0, 1.0))
 	var fwd: Vector3 = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
 	var rgt: Vector3 = Vector3(b.x.x, 0.0, b.x.z).normalized()
+	if pursuit_slip_comp > 0.0:
+		# Aim from where the car is going, not where its nose points: a bend's body slip turned the nose inside the path,
+		# the target read further outside than it was, and the car settled 1-2 m outside its lane. The slip is a slow
+		# average (pursuit_slip_tau_s): the raw velocity heading lags the yaw and made the lane loop weave +-2.4 m.
+		var a: float = _slip_f * pursuit_slip_comp
+		var f2: Vector3 = fwd * cos(a) + rgt * sin(a)
+		rgt = rgt * cos(a) - fwd * sin(a)
+		fwd = f2
 	var d: Vector3 = target - pos
 	d.y = 0.0
 	var lx: float = d.dot(rgt)
@@ -486,7 +500,9 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var steer: float = clampf(steer_rad / deg_to_rad(lock_deg), -1.0, 1.0)
 	var steer_wobble: float = steer_noise + (p_lapse_steer * _p_mistake if _lapse_t > 0.0 else 0.0)
 	steer = clampf(steer + steer_wobble * _noise(NOISE_STEER), -1.0, 1.0)
+	var steer_pre: float = steer
 	steer = _limit_front_slip(steer, v, lock_deg)
+	_slip_cut = steer_pre - steer
 	# Speed: target speed read a little ahead, scaled by skill, rubber band and braking-point noise.
 	var want: float = _planned_speed(s, v) * skill * get_rubber_band() * get_pack_factor()
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
