@@ -98,8 +98,22 @@ static func _lower_barriers(track: Node) -> void:
 		arr[Mesh.ARRAY_VERTEX] = verts
 		var low := ArrayMesh.new()
 		low.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		mi.mesh = low
-		mi.set_surface_override_material(0, city._kit_shader_material("kerb"))
+		# A new sibling, not mi.mesh = low: swapping the base of a built instance logged 27 renderer errors per race
+		# (instance_set_base: dep_instance->array_index == -1, career-bot run 48712905424); the original is hidden.
+		var lowered := MeshInstance3D.new()
+		lowered.name = String(mi.name) + "_low"
+		lowered.mesh = low
+		lowered.transform = mi.transform
+		lowered.layers = mi.layers
+		lowered.cast_shadow = mi.cast_shadow
+		lowered.visibility_range_begin = mi.visibility_range_begin
+		lowered.visibility_range_end = mi.visibility_range_end
+		lowered.visibility_range_begin_margin = mi.visibility_range_begin_margin
+		lowered.visibility_range_end_margin = mi.visibility_range_end_margin
+		lowered.visibility_range_fade_mode = mi.visibility_range_fade_mode
+		lowered.set_surface_override_material(0, city._kit_shader_material("kerb"))
+		mi.visible = false
+		mi.add_sibling(lowered)
 
 
 ## Night: the pavements were dry beige next to the dark wet setts (a flat pale wedge at the frame's lower left, High).
