@@ -1,4 +1,4 @@
 {"resolution": "960x540", "jobs": [
- {"name": "landmarks_light_day_low", "scenario": "bogaz_landmarks_light", "args": "--tods=day --views=mosque,bridge,bridge_close --preset=low --phone-profile --timeout=600", "godot_args": "--verbose", "tries": 2, "try_minutes": 15},
- {"name": "landmarks_light_night_low", "scenario": "bogaz_landmarks_light", "args": "--tods=night --views=bridge --preset=low --phone-profile --timeout=600", "tries": 2, "try_minutes": 15}
+ {"name": "landmarks_light_day_low", "scenario": "bogaz_landmarks_light", "args": "--tods=day --views=mosque,bridge,bridge_close --preset=low --phone-profile --timeout=600", "lp_threads": "0", "tries": 1, "try_minutes": 32},
+ {"name": "landmarks_light_night_low", "scenario": "bogaz_landmarks_light", "args": "--tods=night --views=bridge --preset=low --phone-profile --timeout=600", "lp_threads": "0", "tries": 1, "try_minutes": 32}
 ]}
