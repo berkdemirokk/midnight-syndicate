@@ -14,7 +14,7 @@ catalog_path = "res://assets/world/yildirim/kit/catalog.json"
 centre_path = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_centerline.json"
 lamp_district_scale = {
 "inis": 2.5,
-"irmak": 3.0,
+"irmak": 2.4,
 "viraj": 2.0,
 "yokus": 2.5
 }

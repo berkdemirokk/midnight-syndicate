@@ -25,9 +25,10 @@ const CARS: Array = [  # [model, paint], one per hero workshop in layout order
 	["res://assets/vehicles/bosfor_lale/bosfor_lale_lod2.glb", Color(0.06, 0.16, 0.11)],
 ]
 const CAR_RANGE_M: Array[float] = [110.0, 60.0]  ## High/Medium, Low
-## Cables across the street, layout s (m): by the start houses, before and after the 1630/1650 workshops, past the 1880 one.
-const CABLE_S: Array[float] = [270.0, 1662.0, 1735.0, 1905.0, 1790.0, 330.0]  ## the last two stand in where a facade is missing
-const CABLE_MAX: int = 4
+## Cables across the street, layout s (m): by the start houses (352 to 440 in the race frame's view up the street, round 2:
+## the concept's sky is crossed by wires), before and after the 1630/1650 workshops, past the 1880 one.
+const CABLE_S: Array[float] = [270.0, 352.0, 395.0, 440.0, 1735.0, 1905.0, 1662.0, 1790.0, 330.0]  ## the last two stand in where a facade is missing
+const CABLE_MAX: int = 7
 const CABLE_H_M: Array[float] = [6.8, 5.8, 4.9]  ## anchor heights above the road centre, tried in order until both facades are hit
 const CABLE_SAG_M: float = 1.3
 const CABLE_REACH_M: float = 30.0
@@ -38,6 +39,19 @@ const BULB_DROP_M: float = 0.22
 const BULB_COLOR := Color(1.0, 0.72, 0.38)
 ## Extra wires per cable: (offset along the street m, anchor height offset m, sag m).
 const BUNDLE: Array[Vector3] = [Vector3(0.18, 0.25, 1.6), Vector3(-0.22, -0.15, 0.9), Vector3(0.35, 0.45, 2.1), Vector3(-0.4, 0.1, 1.3)]
+## Wires along the fronts (round 2, concept 06_Dolapdere: power and phone lines sag from house to house over the shops):
+## anchors found by a ray from the road every WIRE_STEP_M at WIRE_H_M up, consecutive anchors of a side strung with two
+## wires, merged per WIRE_CELL_M cell (one draw a cell, the cable material).
+const WIRE_STEP_M: float = 24.0
+const WIRE_H_M: Array[float] = [5.6, 4.9]  ## tried in order until a facade is hit (at 6.4 the near span ran up into the timer HUD)
+const WIRE_REACH_M: float = 16.0
+const WIRE_OUT_M: float = 0.35  ## off the wall, toward the road
+const WIRE_SAG_M: Array[float] = [1.3, 1.8]  ## 5 % of a 24 m span or more: at 0.55 they read ruler-straight
+const WIRE_DROP_M: float = 0.3  ## the second wire hangs this much lower
+const WIRE_MAX_SPAN_M: float = 34.0
+const WIRE_SEGS: int = 8
+const WIRE_CELL_M: float = 80.0
+const WIRE_RANGE_M: Array[float] = [150.0, 100.0]  ## High/Medium, Low
 const BUNTING_LINES: int = 2  ## the first cables also carry a chequered flag line beside them
 const BUNTING_OFFSET_M: float = 1.6
 const FLAG_STEP_M: float = 0.42
@@ -53,11 +67,14 @@ const UNDER_BRICK: String = "res://assets/textures/cc0/red_brick_plaster_patch_0
 const RELIEF_M: Array[float] = [0.035, 0.018]  ## parallax depth High/Medium, Low (shallow on Low: no MSAA, a deep offset shimmers)
 const RELIEF_END_M: float = 50.0
 const DECAL_NIGHT: float = 0.75
+const WALL_NIGHT_WASH: Vector3 = Vector3(0.2, 0.17, 0.14)  ## warm-grey self light of the walls after dark (shop and bay light, the lamps)
 const SHUTTER_PREFIX: String = "M_Dd_Shutter"
+const SHUTTER_TILE_M: float = 5.0  ## 9 cm slats, a real roller shutter
 const CLUTTER_GLB: String = "res://assets/world/istanbul_dolapdere/dd_clutter.glb"
 const CLUTTER_CELL_M: float = 30.0
 const CLUTTER_RANGE_M: Array[float] = [60.0, 38.0]  ## High/Medium, Low (from the cell centre)
 const STOREY_M: float = 3.2
+const AC_OVER_SIGN_M: float = 2.2  ## box signs hang 3.6 to 5 m up: first-floor AC units go above them
 ## Roofline (lane D 2026-12-08): the concept's skyline is broken by chimneys and antennas; the game's hipped roofs read as
 ## clean tile boxes against the sky. Istanbul kit rooftop pieces (kits/istanbul/ext, project-made) on the ridge of the
 ## first-row houses (bld_ddh), found by a ray down on the block's collider, merged per cell into one draw.
@@ -81,10 +98,21 @@ const BAY_Z_M: float = -0.3  ## just behind the frame front, in front of the kit
 const BAY_SHADER: String = "res://world/istanbul_dolapdere/dd_bay.gdshader"
 const BAY_SPILL_SHADER: String = "res://world/istanbul_dolapdere/dd_bay_spill.gdshader"
 const BAY_WALL: String = "res://assets/world/garage_photo/garage_side_wall_day.jpg"
+const BAY_SPILL_PAD_M: float = 0.6  ## the spill quad reaches this far past each jamb, room for the pool to fan out
 const BAY_SPILL_M: float = 6.0  ## the pool reaches this far out from the opening, past the kerb barrier onto the wet road (at 3.2 m the race camera never saw it)
 const BAY_RAY_UP_M: float = 3.2  ## the pool's ground ray starts this high over the block base (below it, on the climbing street, it started under the pavement)
 const BAY_CELL_M: float = 60.0
 const BAY_RANGE_M: Array[float] = [220.0, 160.0]  ## High/Medium, Low (from the cell centre)
+## Hanging trade signs (round 2, concept 06_Dolapdere: square boards on brackets out over the pavement, TORNA FREZE KAYNAK,
+## EGZOZ PERFORMANS): one on most workshop blocks, on a pier beside the bays (local x, either listed side), merged into
+## the bay cell mesh (one more surface a cell). Atlas dd_blades.png, 4 x 2 boards, make_dd_blades.py, invented trades.
+const BLADE_TEX: String = "res://assets/world/istanbul_dolapdere/dd_blades.png"
+const BLADE_CELLS: int = 8
+const BLADE_SHARE: float = 0.75
+const BLADE_X: Dictionary = {"bld_dd_f1": [4.6, 6.9], "bld_dd_f2": [-4.95, 4.95], "bld_dd_f4": [-4.95, 4.95], "bld_dd_f5": [-4.9, -6.6]}
+const BLADE_Y_M: Array[float] = [3.4, 4.9]  ## board bottom and top above the block base (1.5 m: at 1 m it was a blob on Low)
+const BLADE_Z_M: Array[float] = [0.3, 1.75]  ## board inner and outer edge, out from the facade
+const BLADE_NIGHT_GLOW: float = 0.45
 
 var cars: Array[Node3D] = []
 var cables: int = 0
@@ -94,6 +122,7 @@ var cloth_dimmed: int = 0
 var aged_walls: int = 0  ## wall surfaces now drawn with dd_facade
 var aged_materials: int = 0  ## distinct dd_facade copies
 var bunting_flags: int = 0
+var wire_spans: int = 0  ## facade-to-facade wire spans along the street
 var shutters: int = 0  ## roller-shutter surfaces now drawn with dd_facade (tags)
 var clutter: Dictionary = {}  ## piece -> count placed
 var clutter_cells: int = 0
@@ -102,6 +131,7 @@ var roof_cells: int = 0
 var bays: int = 0  ## open bays given a lit room
 var bay_cells: int = 0
 var spill_hits: int = 0  ## bay pools that found the pavement (the rest lie at a fixed height)
+var blades: int = 0  ## hanging trade signs on the workshop blocks
 var _done: bool = false
 
 
@@ -124,6 +154,8 @@ func _physics_process(_delta: float) -> void:
 	_clutter(track, lay, low)
 	_roofline(track, lay, low, tod.is_night())
 	_cables(track, lay, tod.lamps_on)
+	_facade_wires(track, low)
+	print("DolapdereDressing: cables at s %s, wire spans %d" % [str(cable_s), wire_spans])
 	if tod.is_night():
 		_dim_cloth(track)
 		_night_palette(track)
@@ -134,6 +166,7 @@ func _physics_process(_delta: float) -> void:
 const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.56, 0.2), "neon_fill": Color(1.0, 0.6, 0.26), "workshop_fluor": Color(0.86, 0.95, 0.9)}  # cool green-white tube, not pure white (round 4)
 const NIGHT_FLUOR_GAIN: float = 1.2  ## the bays read cold in the orange street; 1.6 burnt the left bay to a white box (lead review round 4)
 const NIGHT_POOL_TINT: Color = Color(1.0, 0.56, 0.24)
+const PHOTO_NIGHT_TINT: Vector3 = Vector3(0.24, 0.24, 0.25)  ## PhotoFronts NIGHT_TINT is (0.55, 0.5, 0.5)
 
 
 func _night_palette(track: Track) -> void:
@@ -147,6 +180,20 @@ func _night_palette(track: Track) -> void:
 	var pools: GeometryInstance3D = track.find_child("LampPools_warm", true, false) as GeometryInstance3D
 	if pools != null:
 		(pools.material_override as ShaderMaterial).set_shader_parameter("tint", NIGHT_POOL_TINT)
+	# the photo row's pale concrete beside a sodium lamp burnt to an orange sheet (round 2): its lit albedo comes down, the
+	# picture's own lit rooms (emission) stay
+	# the rows (race_scene "StreetFronts") are the track's sibling, not its child: searched from the parent
+	var seen: Dictionary = {}
+	var rows_root: Node = track.get_parent() if track.get_parent() != null else track
+	for n: Node in rows_root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var sm: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
+			if sm != null and sm.shader == PhotoFronts.FACADE_SHADER and not seen.has(sm):
+				seen[sm] = true
+				sm.set_shader_parameter("tint", PHOTO_NIGHT_TINT)
 
 
 func _lift_cars(lay: Dictionary, low: bool) -> void:
@@ -427,6 +474,7 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 				m.set_shader_parameter("under_tex", load(UNDER_BRICK))
 				m.set_shader_parameter("decal_tex", load(DECALS))
 				m.set_shader_parameter("decal_night", DECAL_NIGHT if night else 1.0)
+				m.set_shader_parameter("night_wash", WALL_NIGHT_WASH if night else Vector3.ZERO)
 				m.set_shader_parameter("relief_depth_m", RELIEF_M[1 if low else 0])
 				m.set_shader_parameter("relief_end_m", RELIEF_END_M)
 				copies[src] = m
@@ -444,7 +492,10 @@ func _shutter_copy(st: StandardMaterial3D, shader: Shader, night: bool) -> Shade
 	m.set_shader_parameter("albedo_tex", st.albedo_texture)
 	m.set_shader_parameter("normal_tex", st.normal_texture)
 	m.set_shader_parameter("roughness_tex", st.roughness_texture)
-	m.set_shader_parameter("tile_m", 1.5)
+	# about 55 corrugations a tile: at 1.5 m (2.7 cm slats) they beat against the kit's 20 cm ribs into a hatched moire on High
+	m.set_shader_parameter("tile_m", SHUTTER_TILE_M)
+	m.set_shader_parameter("normal_strength", 0.5)
+	m.set_shader_parameter("wall_gloss", 0.1)
 	var c: Color = st.albedo_color
 	m.set_shader_parameter("albedo_tint", Vector3(c.r, c.g, c.b))
 	m.set_shader_parameter("roughness_base", st.roughness)
@@ -460,6 +511,7 @@ func _shutter_copy(st: StandardMaterial3D, shader: Shader, night: bool) -> Shade
 	m.set_shader_parameter("decal_tex", load(DECALS))
 	m.set_shader_parameter("under_tex", load(UNDER_BRICK))
 	m.set_shader_parameter("decal_night", DECAL_NIGHT if night else 1.0)
+	m.set_shader_parameter("night_wash", WALL_NIGHT_WASH if night else Vector3.ZERO)
 	return m
 
 
@@ -524,6 +576,10 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 			var fl: int = rng.randi_range(1, maxi(floors - 1, 1)) if floors > 1 else 0
 			var ax: float = rng.randf_range(-w * 0.5 + 0.7, w * 0.5 - 0.7)
 			var ah: float = fl * STOREY_M + (2.3 if fl == 0 else rng.randf_range(0.5, 1.0))
+			if fl == 1:  # the first upper floor is the fascia band: an AC there hid the box sign lettering
+				if floors <= 2:
+					continue  # a shed: above the band is its roof, the unit floated over it
+				ah += AC_OVER_SIGN_M
 			var hit: Dictionary = _wall_at(space, o, right, fwd, ax, ah)
 			if not hit.is_empty():
 				out.append(["ac_unit", Transform3D(Basis(right, Vector3.UP, fwd), hit["position"])])
@@ -662,7 +718,7 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 	var to_track: Transform3D = track.global_transform
 	var inv: Transform3D = global_transform.affine_inverse()
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var cells: Dictionary = {}  # Vector2i -> [room SurfaceTool, spill SurfaceTool, centre]
+	var cells: Dictionary = {}  # Vector2i -> [room SurfaceTool, spill SurfaceTool, centre, blade-sign SurfaceTool, signs in it]
 	for d: Dictionary in lay["instances"]:
 		var asset: String = String(d.get("asset", ""))
 		if String(d.get("kind", "")) != "building" or not BAYS.has(asset) or d.get("hero_workshop", false):
@@ -674,9 +730,11 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 			var centre := Vector3((float(key.x) + 0.5) * BAY_CELL_M, xf.origin.y, (float(key.y) + 0.5) * BAY_CELL_M)
 			var a := SurfaceTool.new()
 			var b := SurfaceTool.new()
+			var g := SurfaceTool.new()
 			a.begin(Mesh.PRIMITIVE_TRIANGLES)
 			b.begin(Mesh.PRIMITIVE_TRIANGLES)
-			cells[key] = [a, b, centre]
+			g.begin(Mesh.PRIMITIVE_TRIANGLES)
+			cells[key] = [a, b, centre, g, 0]
 		var c: Array = cells[key]
 		var local: Transform3D = Transform3D(Basis(), -(c[2] as Vector3)) * xf
 		var world: Transform3D = global_transform * xf
@@ -691,8 +749,16 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * (BAY_RAY_UP_M + 3.0), WORLD_MASK))
 			var y: float = (world.affine_inverse() * (hit["position"] as Vector3)).y + 0.04 if not hit.is_empty() else 0.2
 			spill_hits += 0 if hit.is_empty() else 1
-			_quad(c[1], local, [Vector3(x0 - 0.3, y, 0.0), Vector3(x1 + 0.3, y, 0.0), Vector3(x1 + 0.3, y, BAY_SPILL_M), Vector3(x0 - 0.3, y, BAY_SPILL_M)], Vector2.ZERO)
+			# padded quad: the pool fans out past the jambs as it leaves the bay (dd_bay_spill.gdshader, UV2 = bay, quad width)
+			_quad(c[1], local, [Vector3(x0 - BAY_SPILL_PAD_M, y, 0.0), Vector3(x1 + BAY_SPILL_PAD_M, y, 0.0), Vector3(x1 + BAY_SPILL_PAD_M, y, BAY_SPILL_M), Vector3(x0 - BAY_SPILL_PAD_M, y, BAY_SPILL_M)], Vector2(x1 - x0, x1 - x0 + 2.0 * BAY_SPILL_PAD_M))
 			bays += 1
+		# a hanging trade sign on most workshops, seeded by position so a block keeps its sign
+		var bh: float = fposmod(sin(float(pa[0]) * 12.9898 + float(pa[2]) * 78.233) * 43758.5453, 1.0)
+		if bh < BLADE_SHARE:
+			var xs: Array = BLADE_X[asset]
+			_blade(c[3], local, float(xs[int(bh * 97.0) % xs.size()]), int(bh * 131.0) % BLADE_CELLS)
+			c[4] = int(c[4]) + 1
+			blades += 1
 	var room := ShaderMaterial.new()
 	room.shader = load(BAY_SHADER) as Shader
 	room.set_shader_parameter("wall_tex", load(BAY_WALL))
@@ -701,6 +767,15 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 	var spill := ShaderMaterial.new()
 	spill.shader = load(BAY_SPILL_SHADER) as Shader
 	spill.set_shader_parameter("tint", NIGHT_LIGHT["workshop_fluor"])
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_texture = load(BLADE_TEX) as Texture2D
+	blade_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	blade_mat.roughness = 0.7
+	blade_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if lit:  # the lettering reads after dark: a weak glow of the picture, not a neon box
+		blade_mat.emission_enabled = true
+		blade_mat.emission_texture = blade_mat.albedo_texture
+		blade_mat.emission_energy_multiplier = BLADE_NIGHT_GLOW
 	for key: Vector2i in cells:
 		var c: Array = cells[key]
 		var am := ArrayMesh.new()
@@ -709,6 +784,9 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 		if lit:  # the spill only exists at night
 			(c[1] as SurfaceTool).set_material(spill)
 			(c[1] as SurfaceTool).commit(am)
+		if int(c[4]) > 0:
+			(c[3] as SurfaceTool).set_material(blade_mat)
+			(c[3] as SurfaceTool).commit(am)
 		var mi := MeshInstance3D.new()
 		mi.name = "dd_bays_%d_%d" % [key.x, key.y]
 		mi.mesh = am
@@ -719,7 +797,7 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		add_child(mi)
 		bay_cells += 1
-	print("DolapdereDressing: bays=%d cells=%d pool_hits=%d" % [bays, bay_cells, spill_hits])
+	print("DolapdereDressing: bays=%d cells=%d pool_hits=%d blades=%d" % [bays, bay_cells, spill_hits, blades])
 
 
 ## Quad p0..p3 (counter-clockwise from bottom-left, seen from the street) in `xf` space; UV 0..1 over it, UV2 = size_m.
@@ -732,3 +810,92 @@ func _quad(st: SurfaceTool, xf: Transform3D, p: Array, size_m: Vector2, shade: f
 		st.set_uv(uv[i])
 		st.set_uv2(size_m)
 		st.add_vertex(xf * (p[i] as Vector3))
+
+
+## Hanging board at local x of a block (front +Z), atlas cell `cell`: two faces 6 cm apart, each with its lettering the
+## right way round from its side, and a flat bracket arm over it. Into `st` in the cell's frame `xf`.
+func _blade(st: SurfaceTool, xf: Transform3D, x: float, cell: int) -> void:
+	var u0: float = float(cell % 4) * 0.25
+	var v0: float = floorf(float(cell) / 4.0) * 0.5
+	var y0: float = BLADE_Y_M[0]
+	var y1: float = BLADE_Y_M[1]
+	var zi: float = BLADE_Z_M[0]
+	var zo: float = BLADE_Z_M[1]
+	for side: float in [1.0, -1.0]:
+		var px: float = x + 0.03 * side
+		# seen from +x the viewer's right is -z: the lettering starts at the outer edge; mirrored for the other face
+		var ul: float = u0 if side > 0.0 else u0 + 0.25
+		var ur: float = u0 + 0.25 if side > 0.0 else u0
+		var p: Array[Vector3] = [Vector3(px, y0, zo), Vector3(px, y0, zi), Vector3(px, y1, zi), Vector3(px, y1, zo)]
+		var uv: Array[Vector2] = [Vector2(ul, v0 + 0.5), Vector2(ur, v0 + 0.5), Vector2(ur, v0), Vector2(ul, v0)]
+		var nrm: Vector3 = (xf.basis * Vector3(side, 0.0, 0.0)).normalized()
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(nrm)
+			st.set_uv(uv[i])
+			st.add_vertex(xf * p[i])
+	# bracket: a dark strip from the wall to past the board, 5 cm over it (a corner texel of the board frame)
+	var dark := Vector2(u0 + 0.004, v0 + 0.004)
+	var up: Vector3 = (xf.basis * Vector3.UP).normalized()
+	var b: Array[Vector3] = [Vector3(x, y1 + 0.03, 0.0), Vector3(x, y1 + 0.03, zo + 0.08), Vector3(x, y1 + 0.09, zo + 0.08), Vector3(x, y1 + 0.09, 0.0)]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(up)
+		st.set_uv(dark)
+		st.add_vertex(xf * b[i])
+
+
+func _facade_wires(track: Track, low: bool) -> void:
+	var inv: Transform3D = global_transform.affine_inverse()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var cells: Dictionary = {}  # Vector2i -> SurfaceTool
+	var last: Array = [null, null]  # previous anchor per side (local), or null after a gap
+	var n: int = int(track.length / WIRE_STEP_M)
+	for i: int in n + 1:
+		var sd: float = fposmod(float(i) * WIRE_STEP_M, track.length)
+		var p: Vector3 = track.get_point_at(sd)
+		var t: Vector3 = track.get_tangent_at(sd)
+		t.y = 0.0
+		var right: Vector3 = t.normalized().cross(Vector3.UP).normalized()
+		for k: int in 2:
+			var side: float = -1.0 if k == 0 else 1.0
+			var hit: Dictionary = {}
+			for h: float in WIRE_H_M:
+				var at: Vector3 = p + Vector3.UP * h
+				hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + right * side * WIRE_REACH_M, WORLD_MASK))
+				if not hit.is_empty():
+					break
+			if hit.is_empty():
+				last[k] = null
+				continue
+			var a: Vector3 = inv * ((hit["position"] as Vector3) - right * side * WIRE_OUT_M)
+			if last[k] != null and (last[k] as Vector3).distance_to(a) < WIRE_MAX_SPAN_M:
+				var b: Vector3 = last[k]
+				var mid: Vector3 = (a + b) * 0.5
+				var key := Vector2i(floori(mid.x / WIRE_CELL_M), floori(mid.z / WIRE_CELL_M))
+				if not cells.has(key):
+					var st0 := SurfaceTool.new()
+					st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+					cells[key] = st0
+				var st: SurfaceTool = cells[key]
+				for w: int in WIRE_SAG_M.size():
+					var off: Vector3 = Vector3.DOWN * WIRE_DROP_M * float(w)
+					var prev: Vector3 = b + off
+					for j: int in range(1, WIRE_SEGS + 1):
+						var u: float = float(j) / float(WIRE_SEGS)
+						var cur: Vector3 = b.lerp(a, u) + off + Vector3.DOWN * WIRE_SAG_M[w] * 4.0 * u * (1.0 - u)
+						_rod(st, prev, cur, CABLE_R_M * 0.7)
+						prev = cur
+				wire_spans += 1
+			last[k] = a
+	var wire := StandardMaterial3D.new()
+	wire.albedo_color = Color(0.035, 0.035, 0.04)
+	wire.roughness = 0.75
+	for key: Vector2i in cells:
+		var st: SurfaceTool = cells[key]
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = "dd_wires_%d_%d" % [key.x, key.y]
+		mi.mesh = st.commit()
+		mi.material_override = wire
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = WIRE_RANGE_M[1 if low else 0]
+		add_child(mi)

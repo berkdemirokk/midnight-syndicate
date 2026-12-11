@@ -104,6 +104,12 @@ func test_workshop_bays_and_photo_row() -> void:
 	check(dress.bays >= 40, "only %d workshop bays got a room" % dress.bays)
 	check(dress.bay_cells >= 3 and dress.bay_cells * 2 < dress.bays, "%d bay cells for %d bays: the rooms are not merged per cell" % [dress.bay_cells, dress.bays])
 	check(PhotoFronts.has_set(SCENE_PATH), "the Dolapdere photo row picture is not shipped")
+	# round 2: hanging trade signs on the workshops and wires along the fronts (concept 06_Dolapdere)
+	metric("blade_signs", dress.blades)
+	metric("wire_spans", dress.wire_spans)
+	check(dress.blades >= 20, "only %d workshop blade signs" % dress.blades)
+	check(dress.wire_spans >= 40, "only %d wire spans along the fronts" % dress.wire_spans)
+	check(ResourceLoader.exists(DolapdereDressing.BLADE_TEX), "the blade sign atlas is missing")
 	await cleanup([track])
 
 func test_track_data_matches_layout() -> void:

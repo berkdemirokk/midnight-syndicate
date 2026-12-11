@@ -53,6 +53,7 @@ uniform float relief_depth_m : hint_range(0.0, 0.1) = 0.03;  // 0 = off (Low)
 uniform float relief_end_m : hint_range(5.0, 120.0) = 50.0;
 uniform float tex_swap : hint_range(0.0, 1.0) = 0.0;   // 1: the scan turned 90 degrees (roller-shutter slats run across)
 uniform float tags_only : hint_range(0.0, 1.0) = 0.0;  // 1: decals are spray tags only (shutters), every cell a chance
+uniform vec3 night_wash : source_color = vec3(0.0);  // after dark: shop and bay light on the lower storeys (black walls on Low, round 2)
 
 varying vec3 w_pos;
 varying vec3 w_nrm;
@@ -247,6 +248,7 @@ void fragment() {
 	col *= 1.0 - contact_dark * contact * contact;
 	vec3 wn = normalize(t * nt.x + b * nt.y + n * nt.z);
 	ALBEDO = col * mix(vec3(1.0), COLOR.rgb, ao_strength);
+	EMISSION = col * night_wash * mix(1.0, 0.3, smoothstep(1.0, 8.0, ry)) * (wall ? 1.0 : 0.0);  // no extra light, no extra draw
 	AO = mix(1.0, COLOR.r, ao_strength);
 
 	rough *= (1.0 - wall_gloss) * (1.0 - wet_gloss * wet);
