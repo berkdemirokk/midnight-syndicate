@@ -10,8 +10,12 @@ const CONFIG_PARAM: String = "config"
 const AUTOPILOT_GRID_HOLD_M: float = 30.0  ## m the autopilot keeps its grid lane after GO (the rivals keep 150): it starts passing in the first corner, as a person does
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
 const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
-const GRID_INTRO_BACK_M: float = 30.0  ## grid intro starts this far behind the pack centre...
-const GRID_INTRO_UP_M: float = 14.0  ## ...and this high, then sweeps down to the chase pose at GO
+const GRID_INTRO_BACK_M: float = 8.0  ## grid intro starts this far behind the player car...
+const GRID_INTRO_UP_M: float = 1.6  ## ...this high (low: the player is the hero), then eases to the chase pose at GO
+const GRID_INTRO_SIDE_M: float = 3.2  ## ...and this far out on the side with no rival, so no grid car stands between lens and player
+const GRID_INTRO_LOOK_AHEAD_M: float = 20.0  ## the start looks this far down the road...
+const GRID_INTRO_LOOK_UP_M: float = 4.5  ## ...and this high, which seats the player in the lower third, under the countdown numeral
+const GRID_INTRO_RIVAL_RANGE_M: float = 20.0  ## rivals this close (along the road) decide which side is open
 const MAX_OPPONENTS: int = 7  ## the grid has 8 slots
 const CAR_RESET_HEIGHT_M: float = 0.47  ## car origin height on the line, as in the AI reset
 const DEV_WATERMARK: String = "DEV TRACK"
@@ -1085,16 +1089,26 @@ func start_net_countdown() -> void:
 	_start_grid_intro()
 
 
-## Countdown camera: from high behind the pack, down over the cars to the chase pose at GO (see ChaseCamera).
+## Countdown camera: from low beside the player car, away from its neighbours, to the chase pose at GO (see ChaseCamera).
 func _start_grid_intro() -> void:
-	var c: Vector3 = Vector3.ZERO
-	for car: ArcadeCar in cars:
-		c += car.global_position
-	c /= float(cars.size())
-	var fwd: Vector3 = track.get_tangent_at(track.get_progress(c))
+	var c: Vector3 = player.global_position  # the pack centre framed a rival at the lens and left the player small and far
+	var s: float = track.get_progress(c)
+	var fwd: Vector3 = track.get_tangent_at(s)
 	fwd.y = 0.0
 	fwd = fwd.normalized()
-	camera.start_grid_intro(c - fwd * GRID_INTRO_BACK_M + Vector3.UP * GRID_INTRO_UP_M, c + Vector3.UP, float(race.countdown_seconds))
+	var right: Vector3 = Vector3(-fwd.z, 0.0, fwd.x)
+	var crowd: float = 0.0  # signed lateral sum of the rivals near the player: the intro starts on the other side
+	for car: ArcadeCar in cars:
+		var d: Vector3 = car.global_position - c
+		if car != player and absf(d.dot(fwd)) < GRID_INTRO_RIVAL_RANGE_M:
+			crowd += d.dot(right)
+	var side: float = -1.0 if crowd > 0.0 else 1.0
+	var span: Vector2 = track.get_road_span(s)
+	var room: float = (span.y if side > 0.0 else -span.x) - side * track.get_lateral_offset(c, s)  # to the kerb
+	var out_m: float = clampf(room - 0.5, 0.0, GRID_INTRO_SIDE_M)
+	var from_pos: Vector3 = c - fwd * GRID_INTRO_BACK_M + right * (side * out_m) + Vector3.UP * GRID_INTRO_UP_M
+	var look: Vector3 = c + fwd * GRID_INTRO_LOOK_AHEAD_M + Vector3.UP * GRID_INTRO_LOOK_UP_M
+	camera.start_grid_intro(from_pos, look, float(race.countdown_seconds))
 
 
 ## Replay after the race: results and HUD hide, the replay player takes the camera. Leaving it shows the results.

@@ -475,7 +475,9 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	# Flyby: the path bows out to the car's right and back, zero at both ends, so the hand-over to the live pose does not pop.
 	var side: Vector3 = xf.basis.x
 	side.y = 0.0
-	var arc: Vector3 = side.normalized() * (sin(PI * w) * intro_arc_m * _motion_gain()) if side.length_squared() > MIN_DIR_LEN_SQ else Vector3.ZERO
+	# It bows to the side the shot starts on, so it never swings through the grid row the start avoided.
+	var out: float = -1.0 if (_intro_from_pos - xf.origin).dot(side) < 0.0 else 1.0
+	var arc: Vector3 = side.normalized() * (out * sin(PI * w) * intro_arc_m * _motion_gain()) if side.length_squared() > MIN_DIR_LEN_SQ else Vector3.ZERO
 	global_position = _intro_from_pos.lerp(live, w) + arc
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()

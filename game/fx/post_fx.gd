@@ -115,7 +115,8 @@ func set_time_of_day(tod_id: String) -> void:
 		"day":
 			_grade(m, 1.06, 1.05, Color(0.97, 0.99, 1.04), Color(1.02, 1.0, 0.97), 0.18)
 		"sunset":
-			_grade(m, 1.1, 1.07, Color(0.95, 0.93, 1.06), Color(1.07, 1.0, 0.92), 0.26)
+			# Warm-neutral shadows: the cool 0.95/0.93/1.06 tint turned building-shaded asphalt navy on High (PostFx is hidden on Low, which stays grey).
+			_grade(m, 1.1, 1.07, Color(1.0, 0.98, 0.96), Color(1.07, 1.0, 0.92), 0.26)
 		_:
 			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.36)
 
