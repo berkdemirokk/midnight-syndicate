@@ -53,6 +53,8 @@ func test_dressing_and_vistas() -> void:
 	metric("taksim_shop_bays", dr.shop_bays)
 	check(dr.shop_bays >= 150, "only %d first-row shop bays glazed" % dr.shop_bays)
 	check(dr.toned > 0, "no kit block got a stone tone")
+	metric("taksim_infills", dr.infills)
+	check(dr.infills >= 50, "only %d slots between first-row blocks closed" % dr.infills)  # ~170 slots of 0.4-9.5 m in the layout
 	var shops: Node = track.get_node_or_null("Shops")
 	check(shops != null and shops.shops == 2, "hero shop fronts: %s" % (str(shops.shops) if shops != null else "none"))
 	var half: float = track.width * 0.5

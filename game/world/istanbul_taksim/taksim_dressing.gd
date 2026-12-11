@@ -47,7 +47,7 @@ const WARM_NEON: Color = Color(1.0, 0.72, 0.32)
 const BEAMS: Array = [[-16.0, 10.0], [0.0, 14.0], [15.0, 9.0]]
 const BEAM_H_M: float = 90.0
 const UPLIGHT_WASH: float = 1.6  ## kit wash_strength was 0.5: a warm uplight on the first two floors at night (concept 03)
-const WINDOW_LEVELS: Array = [0.45, 0.8, 1.15, 1.6]  ## per-block window emission: some flats dark, some fully lit
+const WINDOW_LEVELS: Array = [0.65, 0.95, 1.3, 1.7]  ## round 3: 0.45 left whole upper fronts black; concept 03 is lit to the eaves  ## per-block window emission: some flats dark, some fully lit
 const FLOWER_SHARE: int = 35  ## % of balcony runs with a flower box
 const FLOWER_RANGE: Dictionary = {"high": 55.0, "medium": 45.0, "low": 30.0}
 const FLOWER_CHUNK_M: float = 40.0
@@ -60,6 +60,25 @@ const BAY_ROOM_M: float = 3.6  ## room depth behind the glass
 const BAY_RANGE: Dictionary = {"high": 70.0, "medium": 60.0, "low": 40.0}
 const BAY_CHUNK_M: float = 40.0
 const BAY_NIGHT: Dictionary = {"day": 0.0, "sunset": 0.4}
+const BAY_STREAK_RADIUS_M: float = 0.35  ## RoadLightFeed source per bay: a shop window (0.45 drew round white puddles)
+const BAY_STREAK_COLOUR: Color = Color(1.0, 0.5, 0.18)  ## linear warm tungsten, a touch deeper than the room so the wet setts read amber, not white
+const BAY_STREAK_BRIGHTNESS: float = 9.0  ## 14 clipped to white next to the car
+## Infill fronts (round 3, concept 03 is one unbroken frontage): slots wider than INFILL_MIN_M and narrower than
+## INFILL_MAX_M (wider ones are real side streets) between neighbouring first-row blocks get a slice of the kit's baked front.
+const INFILL_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_infill.gdshader")
+const INFILL_TEX: String = "res://assets/world/kits/photo_fronts/taksim_row_01"  ## two generated neo-classical elevations (build_taksim_rows.py)
+const INFILL_U_PER_M: float = 0.0333  ## one house is half the picture and about 15 m wide (five bays)
+const INFILL_MIN_M: float = 0.4
+const INFILL_MAX_M: float = 9.5
+const INFILL_OVERLAP_M: float = 0.3  ## the slice runs this far behind each neighbour's corner pilaster: no sliver of sky
+const INFILL_BACK_M: float = 0.15  ## set back from the front line, behind the neighbours' pilasters
+const INFILL_RANGE: Dictionary = {"high": 400.0, "medium": 320.0, "low": 260.0}
+## Night light pool on the pavement in front of each infill shop (fix round: the lit glass cast no light, so it read
+## pasted on): an additive quad from the front line to the kerb, the beam shader's soft core and falloff. One draw a chunk.
+const POOL_COLOUR: Color = Color(1.0, 0.6, 0.3)
+const POOL_INTENSITY: float = 0.3
+const POOL_SPILL_M: float = 1.6  ## the pool runs this far past each side of the slot
+const POOL_RANGE: Dictionary = {"high": 120.0, "medium": 100.0, "low": 80.0}
 const BLOOMS: Array = [Color(0.72, 0.06, 0.08), Color(0.85, 0.32, 0.5), Color(0.86, 0.84, 0.78), Color(0.9, 0.45, 0.1)]
 const STONE_TONES: Array = [Vector3(1.04, 0.9, 0.7), Vector3(1.0, 1.0, 1.0), Vector3(0.8, 0.83, 0.88)]
 const TOD: Dictionary = {  # tone, garland glow, flag fill, tower wash, tower lamps
@@ -83,9 +102,13 @@ var flower_boxes: int = 0
 var _balcony_cache: Dictionary = {}  ## mesh RID -> [[x0, x1, rail top, front z]] in the block's frame
 var _flower_boxes: Array = []  ## [Transform3D, length]
 var shop_bays: int = 0  ## bay glass panes placed (tests, capture log)
+var infills: int = 0  ## slots between first-row blocks closed by an infill front (tests, capture log)
+var road_sources: int = 0  ## bay panes given to the Low road light feed (capture log)
 var _bay_cache: Dictionary = {}  ## mesh RID -> [[x0, x1, y0, y1, card z]] in the block's frame
 var _bays: Array = []  ## [Transform3D of the pane's lower-left corner, width, height]
-var _fronts: Array = [[], []]  ## per side (0 left, 1 right): [s, |lateral|, front point Vector3, outward Vector3]
+var _glazed: Array = []  ## the _bays that got a pane (first row)
+var _infill_shops: Array = []  ## world point of each infill slot's shop glass (Low road light feed)
+var _fronts: Array = [[], []]  ## per side (0 left, 1 right): [s, |lateral|, front point Vector3, outward Vector3, width, height]
 var _avoid_s: Array = []  ## track offsets to keep garlands away from (start line, traffic lights)
 var _festoon_s: Array = []  ## the bulb festoons' track offsets
 var _span_s: Array = []  ## track offsets of the landmarks that span the road (the arch)
@@ -111,6 +134,7 @@ func _build() -> void:
 	_tone_facades()
 	_place_flower_boxes(track, preset)
 	_place_bay_glass(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
+	_place_infills(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
 	_emit("Garland", garlands, _card_mesh(GARLAND_W, GARLAND_H, Vector3(0.0, -GARLAND_H * 0.5, 0.0)),
 			_card_mat(GARLAND_TEX, look[0], float(look[1]), 0.0, 0.0), float(GARLAND_RANGE.get(preset, 180.0)), track)
 	_emit("Flag", flags, _card_mesh(FLAG_W, FLAG_H, Vector3(FLAG_W * 0.5, -FLAG_H * 0.5, 0.0)),
@@ -118,9 +142,10 @@ func _build() -> void:
 	_build_vistas(track, float(look[3]), float(look[4]))
 	if tod == "night":
 		_warm_lights(track)
+		_feed_road_lights(track)
 		if preset == "high":
 			_add_beams(track)
-	print("[TAKSIM_DRESSING] garlands=%d flags=%d balcony_flags=%d vistas=%d toned=%d warmed=%d beams=%d flower_boxes=%d shop_bays=%d preset=%s" % [garlands.size(), flags.size(), balcony_flags, vistas, toned, warmed_lights, beams, flower_boxes, shop_bays, preset])
+	print("[TAKSIM_DRESSING] garlands=%d flags=%d balcony_flags=%d vistas=%d toned=%d warmed=%d beams=%d flower_boxes=%d shop_bays=%d infills=%d road_sources=%d preset=%s" % [garlands.size(), flags.size(), balcony_flags, vistas, toned, warmed_lights, beams, flower_boxes, shop_bays, infills, road_sources, preset])
 
 
 func _read_layout(track: Track) -> void:
@@ -139,7 +164,7 @@ func _read_layout(track: Track) -> void:
 			var to_road: Vector3 = track.get_point_at(s) - pos
 			if out.dot(Vector3(to_road.x, 0.0, to_road.z)) < 0.0:
 				out = -out
-			_fronts[0 if lat < 0.0 else 1].append([s, absf(lat), pos, out])
+			_fronts[0 if lat < 0.0 else 1].append([s, absf(lat), pos, out, float(inst.get("width_m", 10.0)), float(inst.get("height_m", 24.0))])
 		elif inst.get("festoon", false):
 			_festoon_s.append(track.get_progress(pos, float(inst.get("s_offset_m", 0.0))))
 		elif asset.contains("traffic") or asset.contains("signal") or asset.contains("start"):
@@ -368,7 +393,7 @@ func _place_bay_glass(track: Track, preset: String, night: float) -> void:
 	mat.set_shader_parameter("night", night)
 	mat.set_shader_parameter("light_col", Color(1.0, 0.72, 0.46))
 	mat.set_shader_parameter("energy_night", 1.0)  # 1.7 (hero shops) blew the narrow bays out to a flat orange
-	mat.set_shader_parameter("energy_day", 0.3)  # by day a shop room reads dim behind the glass, not lit
+	mat.set_shader_parameter("energy_day", 0.45)  # by day a shop room reads lit behind the glass (0.3: dark bays on a sunny avenue)
 	var by_chunk: Dictionary = {}
 	for b: Array in _bays:
 		var xf: Transform3D = b[0]
@@ -376,6 +401,7 @@ func _place_bay_glass(track: Track, preset: String, night: float) -> void:
 		var lat: float = absf(track.get_lateral_offset(xf.origin, s))
 		if lat < FRONT_MIN_M - 2.0 or lat > FRONT_MAX_M + 1.0:
 			continue
+		_glazed.append(b)
 		var k: int = int(s / BAY_CHUNK_M)
 		if not by_chunk.has(k):
 			by_chunk[k] = []
@@ -407,6 +433,124 @@ func _place_bay_glass(track: Track, preset: String, night: float) -> void:
 		mmi.visibility_range_end_margin = 8.0
 		add_child(mmi)
 		shop_bays += list.size()
+
+
+## Infill fronts: for each pair of neighbouring first-row blocks on a side, the slot between their nearest front corners
+## gets one quad (a MultiMesh instance, one draw per CHUNK_M) with a slice of the kit's baked front elevation.
+func _place_infills(track: Track, preset: String, night: float) -> void:
+	var xfs: Array = []
+	var custom: Array = []
+	var pools: Array = []  ## per slot: pavement pool transform (unit quad scaled to the slot, Y toward the front)
+	var half: float = track.width * 0.5
+	for side: int in 2:
+		var row: Array = (_fronts[side] as Array).filter(func(f: Array) -> bool: return float(f[1]) >= FRONT_MIN_M and float(f[1]) <= FRONT_MAX_M)
+		row.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		for i: int in range(row.size() - 1):
+			var a: Array = row[i]
+			var b: Array = row[i + 1]
+			var best: Array = []
+			var bd: float = INF
+			for ka: float in [-0.5, 0.5]:
+				for kb: float in [-0.5, 0.5]:
+					var ca: Vector3 = (a[2] as Vector3) + Vector3.UP.cross(a[3] as Vector3).normalized() * float(a[4]) * ka
+					var cb: Vector3 = (b[2] as Vector3) + Vector3.UP.cross(b[3] as Vector3).normalized() * float(b[4]) * kb
+					var dd: float = Vector2(ca.x - cb.x, ca.z - cb.z).length()
+					if dd < bd:
+						bd = dd
+						best = [ca, cb]
+			if bd < INFILL_MIN_M or bd > INFILL_MAX_M:
+				continue
+			var out: Vector3 = ((a[3] as Vector3) + (b[3] as Vector3)).normalized()
+			var along: Vector3 = Vector3.UP.cross(out).normalized()
+			var p0: Vector3 = best[0]
+			var p1: Vector3 = best[1]
+			if (p1 - p0).dot(along) < 0.0:
+				var tmp: Vector3 = p0
+				p0 = p1
+				p1 = tmp
+			var x: Vector3 = Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
+			var w: float = x.length() + 2.0 * INFILL_OVERLAP_M
+			x = x.normalized()
+			var z: Vector3 = x.cross(Vector3.UP).normalized()  # = outward, toward the road
+			var origin: Vector3 = p0 - x * INFILL_OVERLAP_M - z * INFILL_BACK_M
+			origin.y = minf(p0.y, p1.y) - 0.2
+			xfs.append(Transform3D(Basis(x, Vector3.UP, z), origin))
+			var h: int = posmod(int(floor(origin.x)) * 73856093 ^ int(floor(origin.z)) * 19349663, 999)
+			# a slice inside one house of the picture: house by hash, centre shifted up to 0.12 but never across its edge
+			var room: float = maxf(0.25 - w * INFILL_U_PER_M * 0.5, 0.0)
+			var u: float = float(h % 2) * 0.5 + 0.25 + clampf((float(h % 7) / 6.0 - 0.5) * 0.24, -room, room)
+			custom.append(Color(w, minf(float(a[5]), float(b[5])) - 0.4, u, float(h % 3)))
+			_infill_shops.append(origin + x * (w * 0.5) + z * INFILL_BACK_M + Vector3.UP * 2.2)
+			var ps: float = track.get_progress(origin)
+			var depth: float = clampf(minf(float(a[1]), float(b[1])) - half - 0.3, 0.8, 4.0)  # front line to the kerb
+			var pw: float = w + 2.0 * POOL_SPILL_M
+			var foot: Vector3 = origin - x * POOL_SPILL_M + z * (INFILL_BACK_M + depth)
+			foot.y = track.get_point_at(ps).y + 0.24  # CityBuilder pavement lift 0.2 m, plus a hair against z-fighting
+			pools.append(Transform3D(Basis(x * pw, -z * depth, Vector3.UP), foot))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.center_offset = Vector3(0.5, 0.5, 0.0)  # local 0..1, scaled to the slot in the shader
+	var mat := ShaderMaterial.new()
+	mat.shader = INFILL_SHADER
+	mat.set_shader_parameter("albedo_tex", load(INFILL_TEX + ".jpg"))
+	mat.set_shader_parameter("emission_tex", load(INFILL_TEX + "_night.jpg"))
+	mat.set_shader_parameter("u_per_m", INFILL_U_PER_M)
+	mat.set_shader_parameter("emission_energy", 1.2)  # the shader's soft knee and the stone-only wash hold the glass below clipping
+	mat.set_shader_parameter("night", night)
+	mat.set_shader_parameter("wash_strength", UPLIGHT_WASH)  # the kit's warm uplight on the first floors, as the neighbours
+	var pool_mat: ShaderMaterial = null
+	if night > 0.0:
+		pool_mat = ShaderMaterial.new()
+		pool_mat.shader = BEAM_SHADER
+		pool_mat.set_shader_parameter("colour", Vector3(POOL_COLOUR.r, POOL_COLOUR.g, POOL_COLOUR.b))
+		pool_mat.set_shader_parameter("intensity", POOL_INTENSITY * night)
+	var by_chunk: Dictionary = {}
+	for i: int in xfs.size():
+		var k: int = int(track.get_progress((xfs[i] as Transform3D).origin) / CHUNK_M)
+		if not by_chunk.has(k):
+			by_chunk[k] = []
+		by_chunk[k].append(i)
+	for k: int in by_chunk:
+		var list: Array = by_chunk[k]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = quad
+		mm.instance_count = list.size()
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for j: int in list.size():
+			var xf: Transform3D = xfs[list[j]]
+			mm.set_instance_transform(j, xf)
+			mm.set_instance_custom_data(j, custom[list[j]])
+			lo = lo.min(xf.origin)
+			hi = hi.max(xf.origin)
+		mm.custom_aabb = AABB(lo - Vector3(10.0, 1.0, 10.0), hi - lo + Vector3(20.0, 32.0, 20.0))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Infill%d" % k
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = float(INFILL_RANGE.get(preset, 300.0))
+		mmi.visibility_range_end_margin = 20.0
+		add_child(mmi)
+		if pool_mat != null:
+			var pm := MultiMesh.new()
+			pm.transform_format = MultiMesh.TRANSFORM_3D
+			pm.mesh = quad
+			pm.instance_count = list.size()
+			for j: int in list.size():
+				pm.set_instance_transform(j, pools[list[j]])
+			pm.custom_aabb = mm.custom_aabb
+			var pmi := MultiMeshInstance3D.new()
+			pmi.name = "InfillPool%d" % k
+			pmi.multimesh = pm
+			pmi.material_override = pool_mat
+			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			pmi.visibility_range_end = float(POOL_RANGE.get(preset, 100.0))
+			pmi.visibility_range_end_margin = 10.0
+			add_child(pmi)
+	infills = xfs.size()
 
 
 ## Flower boxes on about a third of the balconies: a painted box hung on the rail, a green mound in it and a flower
@@ -582,6 +726,21 @@ func _build_vistas(track: Track, wash: float, lamp: float) -> void:
 		add_child(mi)
 		root.free()
 		vistas += 1
+
+
+## Low wet night: RaceScene's RoadLightFeed (set up before this deferred build) streaks the lamps on the setts but knows
+## no Taksim shop; every bay pane becomes a warm source, so the lit shops mirror on the wet avenue (concept 03). No draw.
+func _feed_road_lights(track: Track) -> void:
+	var feed: Node = track.get_parent().get_node_or_null("RoadLightFeed") if track.get_parent() != null else null
+	if feed == null or not feed.has_method("add_source"):
+		return
+	for b: Array in _glazed:
+		var xf: Transform3D = b[0]
+		feed.call("add_source", xf * Vector3(float(b[1]) * 0.5, float(b[2]) * 0.55, 0.0), BAY_STREAK_RADIUS_M, BAY_STREAK_COLOUR, BAY_STREAK_BRIGHTNESS, 1.0)
+		road_sources += 1
+	for p: Vector3 in _infill_shops:  # the infill shops mirror on the setts like the kit bays
+		feed.call("add_source", p, BAY_STREAK_RADIUS_M, BAY_STREAK_COLOUR, BAY_STREAK_BRIGHTNESS, 1.0)
+		road_sources += 1
 
 
 func _warm_lights(track: Track) -> void:

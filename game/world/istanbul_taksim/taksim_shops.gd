@@ -138,6 +138,10 @@ func _shop(spec: Dictionary, xf: Transform3D) -> void:
 	root.add_child(sign)
 	if int(spec["kind"]) == 0:
 		root.add_child(_neon(w, top))
+		# Low wet night: the red tube streaks on the setts by the tram line (RoadLightFeed, set up before this build)
+		var feed: Node = get_parent().get_parent().get_node_or_null("RoadLightFeed") if _night >= 1.0 and get_parent().get_parent() != null else null
+		if feed != null and feed.has_method("add_source"):
+			feed.call("add_source", xf * Vector3(w * 0.5, top + 0.1, 0.1), 0.5, Color(1.0, 0.08, 0.05), 12.0, 1.5)
 	# both carry an awning: it also covers the kit's own shorter awning, which would cut across the glass
 	root.add_child(_awning(w, top, spec["awning"]))
 
