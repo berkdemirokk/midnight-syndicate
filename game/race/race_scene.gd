@@ -420,7 +420,7 @@ func _build_race() -> void:
 		landmark.name = "Landmarks"
 		_world.add_child(landmark)
 		landmark.setup(track)
-		landmark.set_night(1.0 if tod.is_night() else (0.6 if config_used.time_of_day == "sunset" else 0.0))
+		landmark.set_night(1.0 if tod.is_night() else (0.3 if config_used.time_of_day == "sunset" else 0.0))  # sunset: floodlights just on; at 0.6 the photo walls glowed flat yellow-white over the water
 		# Licensed street fronts (CC BY models) replace the kit houses on the land side when the module is present.
 		var fronts_script: String = PHOTO_FRONTS_SCRIPT if ResourceLoader.exists(PHOTO_FRONTS_SCRIPT) else STREET_FRONTS_SCRIPT
 		if ResourceLoader.exists(fronts_script):
@@ -465,6 +465,7 @@ func _build_race() -> void:
 	_apply_reflection()
 	race.race_started.connect(_on_race_started)
 	race.countdown_tick.connect(_on_countdown_tick)
+	race.player_crossed.connect(_on_player_crossed)
 	race.race_finished.connect(_on_race_finished)
 	race.wrong_way_changed.connect(_on_wrong_way)
 	_thermal.watch(race)
@@ -732,13 +733,14 @@ func _apply_opponent_skills() -> void:
 	for i: int in cars.size() - 1:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
-			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id))
+			var ev: Dictionary = EventCatalog.find(config_used.event_id)
+			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)))
 
 
 ## The production setup of one rival driver: the scaled skill, a personality from its noise seed, the cover move,
 ## launch room, a wider pass and the held-car pass rule. The boss keeps its own rubber band. Static so a test can
 ## drive the same setup without building a whole RaceScene.
-static func configure_rival(d: AIDriver, skill: float, boss: bool = false) -> void:
+static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubber: float = 0.0, rubber_gap: float = 0.0) -> void:
 	d.skill = minf(skill, SKILL_CAP)
 	d.personality = true
 	d.defence_shift = RIVAL_DEFENCE_SHIFT
@@ -750,6 +752,11 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false) -> vo
 	d.derive_personality()
 	if boss:
 		d.rubber_band_max = BOSS_RUBBER_BAND_MAX
+	elif rubber > 0.0:
+		# skill x band stays under 0.98 of the planned speed (before the 2 % early pack boost, which fades by 14 s): a catching rival stays beatable by a clean lap
+		d.rubber_band_max = clampf(minf(rubber, 0.98 / maxf(d.skill, 0.01) - 1.0), 0.0, rubber)
+		if rubber_gap > 0.0:
+			d.rubber_band_gap = rubber_gap
 
 
 ## Autopilot: an AIDriver on the player. Otherwise keyboard, controller and touch through PlayerDriver.
@@ -1164,15 +1171,21 @@ func _show_busted() -> void:
 	_set_results_up(true)
 
 
+## The finish beat lands on the line, not when the results cut in.
+func _on_player_crossed(_total_time: float) -> void:
+	if config_used.net_hold_grid or _pursuit_busted:
+		return
+	_pulse()
+	UiSounds.finish()
+
+
 func _on_race_finished(results: Array[Dictionary]) -> void:
 	if config_used.net_hold_grid:
 		return  ## online: NetRaceGlue shows the server results instead
 	if _pursuit_busted:
 		return  ## busted: the result screen is already up with no reward
 	last_results = results
-	_pulse()
 	MusicPlayer.get_instance().duck(-10.0, 0.15)
-	UiSounds.finish()
 	get_tree().create_timer(2.5).timeout.connect(func() -> void: MusicPlayer.get_instance().unduck(1.0))
 	for car: ArcadeCar in cars:
 		var ca: CarAudio = car.get_node_or_null("CarAudio") as CarAudio

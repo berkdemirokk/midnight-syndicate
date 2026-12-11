@@ -99,6 +99,7 @@ func test_autopilot_completes_one_lap_with_results() -> void:
 
 func test_results_bound_the_wait_for_unfinished_rivals() -> void:
 	var race := RaceManager.new()
+	race.finish_wait_s = 5.0  # pins the wait-then-extrapolate rule, independent of the tuned default
 	var track := Track.new()
 	track.length = 1000.0
 	race._track = track

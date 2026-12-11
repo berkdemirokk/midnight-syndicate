@@ -92,8 +92,8 @@ const TRACK_HOURS: Dictionary = {
 		"sun_elevation_deg": 40.0, "sun_azimuth_deg": 30.0, "sun_color": Color(1.0, 0.93, 0.82), "sun_energy": 3.0, "ambient_energy": 0.9, "ambient_color": Color(0.86, 0.89, 0.96), "road_tile_scale": 0.7,
 		"sky": {"zenith_colour": Color(0.06, 0.25, 0.70), "horizon_colour": Color(0.6, 0.74, 0.9), "haze_amount": 0.5, "cloud_cover": 0.4, "cloud_shade": Color(0.74, 0.8, 0.9), "cloud_edge": 0.1, "cloud_flatten": 0.4, "cloud_scale": 2.0,
 			"bank_amount": 0.9, "bank_height": 0.3, "halo_power": 110.0, "halo_energy": 0.4}},  # halo 30 / 0.5 washed a third of the sky white where the camera faces the sun (shore view)
-		"sunset": {"sun_elevation_deg": 16.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.8, 0.66, 0.58), "fog_density": 0.25, "fog_color": Color(0.96, 0.74, 0.5),
-			"exposure": 1.12, "grade_contrast": 1.1, "grade_saturation": 1.22, "road_tile_scale": 0.7},
+		"sunset": {"sun_elevation_deg": 16.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.62, 0.66, 0.78), "fog_density": 0.25, "fog_color": Color(0.86, 0.74, 0.66),
+			"exposure": 1.0, "grade_contrast": 1.1, "grade_saturation": 1.08, "sett_albedo": 0.45, "sett_contrast": 1.35, "road_tile_scale": 0.7},
 		# Ortakoy night (concept 01_Ortakoy_Bogaz, 2026-12-10): the track's own night was an even orange wash under a flat violet sky
 		# (GPU baseline bogaz_night_low). Moon ahead over the strait, cool ambient, glow_bloom 0.14 -> 0.02 (it veiled the whole
 		# frame), white 1.6 so lit walls keep their colour, lamps on inverse-square decay: warm pools with dark between them.

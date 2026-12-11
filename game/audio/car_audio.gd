@@ -107,6 +107,7 @@ var _turbo_armed: bool = true  ## armed again only after the throttle is release
 var _turbo_wait: float = 0.0  ## brief launch window while the engine reaches boost
 var _cool_turbo: float = 0.0
 var _cool_bov: float = 0.0
+var _cool_nitro_shot: float = 0.0  ## repeated nitro taps must not machine-gun the ignite / cut-off one-shots
 var _thr_peak: float = 0.0
 var _shift_pop_t: float = -1.0  ## time until the upshift pop, -1 none
 var _clunk_t: float = -1.0  ## time until the gear clunk, -1 none
@@ -561,14 +562,17 @@ func _update_wind() -> void:
 
 func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
-	if on and not _nitro_prev:
-		_one_shot(&"nitro_ignite", -4.0, 1.0)
-	if _nitro_prev and not on:
-		_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
+	_cool_nitro_shot = maxf(0.0, _cool_nitro_shot - delta)
+	if on != _nitro_prev and _cool_nitro_shot <= 0.0:
+		if on:
+			_one_shot(&"nitro_ignite", -4.0, 1.0)
+		else:
+			_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
+		_cool_nitro_shot = 0.3
 	_nitro_prev = on
 	_nitro_gain = move_toward(_nitro_gain, 1.0 if on else 0.0, (7.0 if on else 4.0) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
-	_set_loop(nitro, _db(_nitro_gain * 0.75) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured)
+	_set_loop(nitro, _db(_nitro_gain * 0.3) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured); 0.75 still masked the mix
 
 
 func _update_turbo(thr: float, delta: float) -> void:

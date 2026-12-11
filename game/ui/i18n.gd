@@ -501,6 +501,7 @@ const DICT: Dictionary = {
 	"career.boss": {"tr": "BÖLÜM FİNALİ", "en": "CHAPTER FINAL", "es": "FINAL DE CAPÍTULO", "ca": "FINAL DE CAPÍTOL"},
 	# --- street empire: screens ---
 	"common.loading": {"tr": "YÜKLENİYOR", "en": "LOADING", "es": "CARGANDO", "ca": "CARREGANT"},
+	"common.preparing_track": {"tr": "PİST HAZIRLANIYOR", "en": "PREPARING TRACK", "es": "PREPARANDO PISTA", "ca": "PREPARANT PISTA"},
 	# --- street empire: city domination ---
 	"district.1.name": {"tr": "ORTAKÖY", "en": "ORTAKÖY", "es": "ORTAKÖY", "ca": "ORTAKÖY"},
 	"district.2.name": {"tr": "BOĞAZ SAHİLİ", "en": "BOSPHORUS SHORE", "es": "COSTA DEL BÓSFORO", "ca": "COSTA DEL BÒSFOR"},

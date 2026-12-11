@@ -151,6 +151,7 @@ var _online_rows: Array = []  ## online race: the server's live order, rows of {
 var _connections: Array = []  ## [Signal, Callable] pairs made by bind()
 var _shown: Dictionary = {}
 var _pulse_t: float = 0.0
+var _frozen_clock_s: float = -1.0  ## the player's total time once the line is crossed; the clock stops there
 var _sample_t: float = 0.0
 var _last_progress: float = 0.0
 var _wrong_t: float = 0.0
@@ -657,6 +658,9 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	_race = race
 	_track = track
 	_pulse_t = 0.0
+	_frozen_clock_s = -1.0
+	_finish_label.visible = false  # the HUD is reused on retry
+	_shown.erase("finished_visible")
 	_sample_t = 0.0
 	_wrong_t = 0.0
 	_last_progress = 0.0
@@ -669,6 +673,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 		_connect(race.countdown_tick, _on_countdown_tick)
 		_connect(race.race_started, _on_race_started)
 		_connect(race.position_changed, _on_position_changed)
+		_connect(race.player_crossed, _on_player_crossed)
 		_connect(race.race_finished, _on_race_finished)
 		_connect(race.car_eliminated, _on_car_eliminated)
 	_cars = _all_cars()
@@ -905,8 +910,11 @@ func _refresh_race() -> void:
 		_set_text("lap_cap", _lap_cap, "" if timed else I18n.t("hud.lap"))
 	var pct: int = clampi(roundi((float(lap - 1) + lap_p) / float(laps_total) * 100.0), 0, 100)
 	var clock_s: float = _race.race_time
-	if timed:
+	if _frozen_clock_s >= 0.0:
+		clock_s = _frozen_clock_s
+	elif timed:
 		clock_s = maxf(_race.time_limit_s - _race.race_time, 0.0)
+	if timed:
 		pct = clampi(roundi(_race.race_time / maxf(_race.time_limit_s, 0.1) * 100.0), 0, 100)
 	if _int_changed("pct", pct):
 		# Captioned: a bare "% 6" under the clock read as nothing (race share done; the drift session's time used)
@@ -1224,6 +1232,12 @@ func _on_race_started() -> void:
 func _on_position_changed(_car_changed: ArcadeCar, _pos: int) -> void:
 	if _race != null and _car != null:
 		_refresh_position()
+
+
+func _on_player_crossed(total_time: float) -> void:
+	_frozen_clock_s = total_time
+	_finish_label.visible = true
+	_shown["finished_visible"] = true
 
 
 func _on_race_finished(_results: Array[Dictionary]) -> void:

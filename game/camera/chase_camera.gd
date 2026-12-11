@@ -141,7 +141,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -2.35)  ## "bumper" view: low at the nose (tail_local mirrored), the road rushes
 @export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var orbit_radius_m: float = 6.5
-@export var orbit_height_m: float = 0.95
+@export var orbit_height_m: float = 1.5
 @export var orbit_rate_rad_s: float = 0.09
 @export var orbit_look_height_m: float = 0.55
 @export var orbit_fov_deg: float = 38.0  ## long lens for the grid and finish orbit
@@ -182,6 +182,7 @@ var _shake_clock: float = 0.0
 var _kick_clock: float = KICK_CLOCK_IDLE_S
 var _launch_clock: float = KICK_CLOCK_IDLE_S
 var _orbit_angle: float = 0.0
+var _orbit_dir: float = 1.0  ## sign of the drift; the results orbit drifts away from the wall
 var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()  ## reused every physics tick
 var _exclude: Array[RID] = []  ## the car's RID, kept out of the wall ray
 var _intro_t: float = -1.0  ## seconds into the grid intro, -1 when none runs
@@ -337,7 +338,7 @@ func _process(delta: float) -> void:
 	_shake_clock += delta
 	_kick_clock += delta
 	_launch_clock += delta
-	_orbit_angle += orbit_rate_rad_s * delta
+	_orbit_angle += orbit_rate_rad_s * _orbit_dir * delta
 	_update_lens(delta)
 	_update_feel(delta)
 	if _intro_t >= 0.0:
@@ -421,6 +422,15 @@ func toggle_mode() -> void:
 ## Results-screen camera: a slow orbit around the car (ORBIT). Call when the race finishes.
 func start_finish_orbit() -> void:
 	set_mode(Mode.ORBIT)
+	if not is_instance_valid(target):
+		return
+	# _orbit_angle ran from scene load, so the camera parked at a random angle (bollard and parapet instead of the car):
+	# start in front of the car, 40 deg to the side with more open road. Ring is (cos, sin) in x,z, so +angle from
+	# the forward bearing is the car's right.
+	var f: Vector3 = -target.global_basis.z
+	var side: float = 1.0 if _side_limit_right_m >= _side_limit_left_m else -1.0
+	_orbit_angle = atan2(f.z, f.x) + side * deg_to_rad(40.0)
+	_orbit_dir = side  # swings front 3/4 -> side -> rear on the open side, about 27 s before it reaches the wall side
 
 
 ## Grid intro: moves from from_pos (looking at from_look) to the live chase pose over duration_s, then hands

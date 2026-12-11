@@ -11,7 +11,7 @@ extends RefCounted
 
 const BASE_META: StringName = &"grade_base"
 ## Track scene file name -> table key. Anything else (the development circuit, unknown tracks) is not graded.
-const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", "istanbul_bogaz": "bogaz", "istanbul_galata": "bogaz", "istanbul_yildirim": "yildirim", "istanbul_dolapdere": "yildirim", "istanbul_taksim": "maslak", "istanbul_nisantasi": "bogaz"}
+const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", "istanbul_bogaz": "bogaz", "istanbul_galata": "galata", "istanbul_yildirim": "yildirim", "istanbul_dolapdere": "yildirim", "istanbul_taksim": "maslak", "istanbul_nisantasi": "galata"}
 ## Per track and hour. exposure, contrast and saturation multiply the environment's own values.
 ## ambient: rgb multiplier of the ambient light (the shadows, the street in shade); fog: the depth fog colour, mixed in by fog_mix.
 ## Every ambient multiplier stays at or under 1.2 (shade only: the sunlit faces are not multiplied) and luma_max is checked in the capture JSON.
@@ -28,7 +28,13 @@ const TABLE: Dictionary = {
 	},
 	"bogaz": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.4},  # warm gold haze on the Bosphorus
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(0.98, 1.0, 1.04), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.15},  # neutral golden hour: warmth comes from the sun, the fill and haze stay cool
+		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
+	},
+	# Galata and Nisantasi: the Bogaz day and night, and the warmer sunset they had before the Bogaz golden hour was neutralised.
+	"galata": {
+		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.4},  # warm gold haze
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
 	},
 	# Yildirim: the Bogaz grade, and on the Low preset (no sun shadows, so the street is lit end to end) a lower day exposure:

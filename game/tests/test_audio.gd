@@ -201,7 +201,8 @@ func test_nitro_loop_only_with_nitro() -> void:
 	car.nitro_active = true
 	_settle(ca)
 	check(ca.nitro.playing, "nitro loop not playing with nitro")
-	check(ca.nitro.volume_db > -6.0, "nitro too quiet: %.1f" % ca.nitro.volume_db)
+	# nitro mix gain is 0.3 (about -10.5 dB) so the loop sits under the engine; -12 still catches a silent loop
+	check(ca.nitro.volume_db > -12.0, "nitro too quiet: %.1f" % ca.nitro.volume_db)
 	car.nitro_active = false
 	_settle(ca, 60)
 	check(not ca.nitro.playing, "nitro loop did not stop after nitro ended")

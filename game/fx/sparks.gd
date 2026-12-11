@@ -22,6 +22,9 @@ var burst_count: int = 0  ## bursts since _ready, for tests and the perf log
 func _ready() -> void:
 	var mat := FxUtil.billboard_material(true, Color(2.5, 1.6, 0.8, 1.0))  # HDR so the glow picks the hot core up
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED  # BILLBOARD_PARTICLES overrode align_y: sparks were upright dots, not streaks
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA  # at 200 km/h the chase camera drove through the cloud: 60 % of the screen
+	mat.distance_fade_min_distance = 2.5
+	mat.distance_fade_max_distance = 7.0
 	var pm := ParticleProcessMaterial.new()
 	pm.direction = Vector3(0.0, 1.0, 0.0)
 	pm.spread = 80.0
@@ -32,8 +35,9 @@ func _ready() -> void:
 	pm.scale_max = 1.0
 	pm.particle_flag_align_y = true
 	pm.color_ramp = FxUtil.ramp(PackedColorArray([Color(1.0, 1.0, 0.8, 1.0), Color(1.0, 0.5, 0.15, 1.0), Color(0.6, 0.1, 0.0, 0.0)]))
+	var amount: int = maxi(1, roundi(spark_amount * Settings.get_preset().particle_amount_scale))
 	for i: int in POOL_SIZE:
-		var e := FxUtil.emitter(spark_amount, lifetime, pm, mat, Vector2(0.11, 0.85))  # 0.08 x 0.6 before: a few pixels on a phone
+		var e := FxUtil.emitter(amount, lifetime, pm, mat, Vector2(0.07, 0.5))  # 0.11 x 0.85 before the 2026-12-11 near-lens fix; 0.08 x 0.6 before that
 		e.one_shot = true
 		e.explosiveness = 1.0  # one burst: every spark leaves at once, not spread over the lifetime
 		e.local_coords = false
