@@ -204,8 +204,8 @@ const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
 const HERO_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a project-made model: no vertex colours
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
-const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent"]  ## no tail_cell in their config: the rear lamp faces carry no UVs
-## Of those, the vintage cars ("tail_cell": null in their config): round bulb lamps, one plain red glow. The other ten are
+const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent", "kestrel_vanta", "noctra_sable", "bosfor_yildirim"]  ## no tail_cell in their config: the rear lamp faces carry no UVs (Lumessa, Kagero, Aurelion: own lamps from assets_src/vehicles/hero_signatures, LOD0-2)
+## Of those, the vintage cars ("tail_cell": null in their config): round bulb lamps, one plain red glow. The other thirteen are
 ## modern cars and get LED rows by projection (CarMaterials.TAIL_LED). The list is the expected result; the engine reads
 ## the maker's segment in the brand table, not a list.
 const BULB_TAIL: PackedStringArray = ["bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]

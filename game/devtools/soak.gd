@@ -39,6 +39,14 @@ var _last_minute: int = -1
 var _frame_ms := PackedFloat64Array()
 var _frame_minute := PackedInt32Array()
 var _minute_mem: Array = []
+## Race phase of the current frame: per_minute counts every frame (delta, as before); per_minute_race counts only "race"
+## frames on the wall clock. Load, settle and teardown frames were counted as race hitches, and delta is clamped by
+## the engine near 83 ms, so a multi-second load showed as one 70-82 ms frame (hitch-hunt 2026-12-11).
+var _phase: String = "load"
+var _last_us: int = 0
+var _wall_ms := PackedFloat64Array()
+var _wall_race := PackedByteArray()
+var _slow: Array = []  ## every frame over SLOW_MS on the wall clock: {t_s, phase, wall_ms, delta_ms}
 
 
 func _ready() -> void:
@@ -141,12 +149,14 @@ func _mem() -> Dictionary:
 func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	var before: Dictionary = _mem()
 	var load_t0: int = Time.get_ticks_msec()
+	_phase = "load"
 	var scene: RaceScene = (load(RACE_SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	add_child(scene)
 	for i: int in SETTLE_FRAMES:
 		await get_tree().process_frame
 	var load_ms: int = Time.get_ticks_msec() - load_t0
+	_phase = "race"
 	var st: Dictionary = {"done": false, "results": [], "ticks": 0}
 	scene.race.race_finished.connect(func(results: Array[Dictionary]) -> void:
 		st["done"] = true
@@ -160,6 +170,7 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 			player_pos = r["position"]
 	var race_time: float = float(scene.race.race_time) if scene.race != null else -1.0
 	var at_finish: Dictionary = _mem()
+	_phase = "teardown"
 	scene.queue_free()
 	for i: int in TEARDOWN_FRAMES:
 		await get_tree().process_frame
@@ -193,7 +204,7 @@ func _render_soak() -> Dictionary:
 	_render_on = false
 	var wall_s: float = (float(Time.get_ticks_msec()) - _t0_ms) / 1000.0
 	return {"wall_seconds": snappedf(wall_s, 0.1), "frames_total": _frame_ms.size(),
-		"per_minute": _per_minute(), "minute_memory": _minute_mem, "races": races}
+		"per_minute": _per_minute(), "per_minute_race": _per_minute_race(), "slow_frames": _slow, "minute_memory": _minute_mem, "races": races}
 
 
 ## Frame deltas collected in _process while the render soak runs.
@@ -204,6 +215,13 @@ func _process(delta: float) -> void:
 	var minute: int = int(elapsed_ms / 60000.0)
 	_frame_ms.append(delta * 1000.0)
 	_frame_minute.append(minute)
+	var now_us: int = Time.get_ticks_usec()
+	var wall: float = float(now_us - _last_us) / 1000.0 if _last_us > 0 else delta * 1000.0
+	_last_us = now_us
+	_wall_ms.append(wall)
+	_wall_race.append(1 if _phase == "race" else 0)
+	if wall > SLOW_MS:
+		_slow.append({"t_s": snappedf(elapsed_ms / 1000.0, 0.01), "phase": _phase, "wall_ms": snappedf(wall, 0.01), "delta_ms": snappedf(delta * 1000.0, 0.01)})
 	if minute > _last_minute:
 		_last_minute = minute
 		var snap: Dictionary = _mem()
@@ -220,6 +238,23 @@ func _per_minute() -> Array:
 	for i: int in range(1, n + 1):
 		if i == n or _frame_minute[i] != _frame_minute[start]:
 			out.append(_minute_stats(_frame_minute[start], _frame_ms.slice(start, i)))
+			start = i
+	return out
+
+
+## Same buckets as _per_minute, wall-clock frame times of race-phase frames only.
+func _per_minute_race() -> Array:
+	var out: Array = []
+	var n: int = _wall_ms.size()
+	var start: int = 0
+	for i: int in range(1, n + 1):
+		if i == n or _frame_minute[i] != _frame_minute[start]:
+			var arr := PackedFloat64Array()
+			for j: int in range(start, i):
+				if _wall_race[j] == 1:
+					arr.append(_wall_ms[j])
+			if not arr.is_empty():
+				out.append(_minute_stats(_frame_minute[start], arr))
 			start = i
 	return out
 

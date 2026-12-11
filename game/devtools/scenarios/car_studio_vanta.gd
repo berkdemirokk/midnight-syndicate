@@ -44,7 +44,7 @@ func run() -> void:
 	_cam.fov = CAM_FOV
 	_root.add_child(_cam)
 	_cam.current = true
-	_car = _spawn_car(PAINTS[0], false)
+	_car = _spawn_car(_main_paint(), false)
 	await cap.wait_frames(SETTLE_FRAMES)
 
 	_car.visible = false
@@ -115,6 +115,11 @@ func run() -> void:
 	_aim(EYE_PAINT)
 	await cap.wait_frames(SHOT_SETTLE_FRAMES)
 	await cap.shot("paint_variants")
+
+
+## Paint of the main car (every shot but paint_variants). Subclasses may show the car's factory paint instead.
+func _main_paint() -> Color:
+	return PAINTS[0]
 
 
 func _spawn_car(paint: Color, force0: bool, x: float = 0.0) -> CarLod:

@@ -3087,14 +3087,14 @@
       "source_url": "https://vinish.dev/free-3d-models/sports-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 94545,
+      "tris": 95225,
       "texture_sizes": {},
-      "material_count": 13,
-      "bytes": 2913224,
-      "sha256": "a43cb99a3feb690de0530f4b3127a68d070e956a4d911d2dad2625b5e0fabd29",
+      "material_count": 12,
+      "bytes": 3084372,
+      "sha256": "a2525656a4ad328868d36060df348ed49d2063bc79f09d4295b74483fe003055",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. 2026-12-06: normal-seam repair, LOD0 re-exported."
+      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. 2026-12-06: normal-seam repair, LOD0 re-exported. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "noctra_sable_lod1",
@@ -3104,14 +3104,14 @@
       "source_url": "https://vinish.dev/free-3d-models/sports-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 24604,
+      "tris": 25281,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1026952,
-      "sha256": "7e3e575b7c5f73fdfe80362e92058376fd20cd23f8a3162bf8b29fdec79bef1e",
+      "bytes": 1126496,
+      "sha256": "160106e26d051b753a04655ee86bed3a8c4d5996b6f0fbddc99751d8e11352f7",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "noctra_sable_lod2",
@@ -3121,14 +3121,14 @@
       "source_url": "https://vinish.dev/free-3d-models/sports-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 7978,
+      "tris": 8125,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 435492,
-      "sha256": "9a659317388c2463f8b672f25200c1005464faed722183af3c29d84a6d5f2642",
+      "bytes": 451472,
+      "sha256": "165f73e631977d3211d93369c3f89f81ad1a4c9bbc85a78a133b33887556efc8",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "noctra_sable_lod3",
@@ -9746,14 +9746,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 88248,
+      "tris": 88604,
       "texture_sizes": {},
-      "material_count": 13,
-      "bytes": 2785336,
-      "sha256": "c6d7e2f1e32cb40cf8571f6120071cf78275780d84812acdc218f413ca88822a",
+      "material_count": 12,
+      "bytes": 2939724,
+      "sha256": "92f14e0f40932fdff8a906cdef39cea64bc786317762841089c39485c033cfcf",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "kestrel_vanta_lod1",
@@ -9763,14 +9763,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 23346,
+      "tris": 23680,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1007824,
-      "sha256": "72a2561f205b0e793491d7eb8fea2edbed03bd1f53faae26ba0481706424aa8e",
+      "bytes": 1087820,
+      "sha256": "d11e59df0cf8b401f5792072929f16aa1ee8fe485c22f89396f4ab7e40c21f84",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "kestrel_vanta_lod2",
@@ -9780,14 +9780,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 7553,
+      "tris": 7550,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 405068,
-      "sha256": "9848e6d4d892af60843fe0b9a6c381faf8db5717d24c087609d576f052e69744",
+      "bytes": 413284,
+      "sha256": "a63f699bd287c68adc56436b66f836acb16ed32487da0ae27e249e3cdc14e41d",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "kestrel_vanta_lod3",
@@ -10086,14 +10086,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 100868,
+      "tris": 101254,
       "texture_sizes": {},
-      "material_count": 13,
-      "bytes": 3081392,
-      "sha256": "eab3129e015181e0fba401479481be424194a9466e8b6fe61dece099f2cb4bdb",
+      "material_count": 12,
+      "bytes": 3174588,
+      "sha256": "21bf475953d108cf8f3d4b5bbe07d7221b66bfc8382c632e8328fd33e833b620",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "bosfor_yildirim_lod1",
@@ -10103,14 +10103,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 23537,
+      "tris": 23966,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1021488,
-      "sha256": "a0b01f767f94430065a631d700640da45dccc8a7f86eed0ee8fa81495c6aa5d3",
+      "bytes": 1076304,
+      "sha256": "c8fc04ed19d44d33859e5ace60edec221766f7687d59993699bed58abcf214b4",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "bosfor_yildirim_lod2",
@@ -10120,14 +10120,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 7781,
+      "tris": 7844,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 425252,
-      "sha256": "6a08b636aef3a1cd4def108461872c9f1dccf7f4c542bb0a4d22a9066f73058d",
+      "bytes": 432856,
+      "sha256": "ef7171dadf93f7755f1f7ae068804750f3c1d4ae8ef704791539691e4c5379dd",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "bosfor_yildirim_lod3",
@@ -10137,14 +10137,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 2288,
+      "tris": 2286,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 145872,
-      "sha256": "f82bff6ddabafbaf00f6d04f79a682f35054b4c6629fa2e92584964126933254",
+      "bytes": 145720,
+      "sha256": "8b53ef41a8fcad80e11f9a70d3f690bc2f98553c63381234b3fb27ec99c816d6",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py)."
     },
     {
       "id": "sandstone_blocks_08",
@@ -33779,6 +33779,57 @@
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Night glow map derived from ortakoy_row_02_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "ai_design_sheet_aurelion",
+      "kind": "generated",
+      "path": "assets_src/ai_generated/chatgpt/car_design/aurelion_design_sheet.png",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1245499,
+      "sha256": "b950f098cce0c378379714f3c0d11e01227fc241019761d70f0cf86ee9ce4fbd",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Reference only, not shipped: five-view design sheet for the hero car's lamp signatures (assets_src/vehicles/hero_signatures)."
+    },
+    {
+      "id": "ai_design_sheet_lumessa",
+      "kind": "generated",
+      "path": "assets_src/ai_generated/chatgpt/car_design/lumessa_design_sheet.png",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1253534,
+      "sha256": "3c42c731a5723844b576fc40eda21c4bc1039e85058a2ccccef1f143d129a3c5",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Reference only, not shipped: five-view design sheet for the hero car's lamp signatures (assets_src/vehicles/hero_signatures)."
+    },
+    {
+      "id": "ai_design_sheet_kagero",
+      "kind": "generated",
+      "path": "assets_src/ai_generated/chatgpt/car_design/kagero_design_sheet.png",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1248076,
+      "sha256": "f3b03970c77ebb3605d4a157be4e1cf81a957f67d62fccf22b709a8133015b5a",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Reference only, not shipped: five-view design sheet for the hero car's lamp signatures (assets_src/vehicles/hero_signatures)."
     }
   ]
 }

@@ -7,6 +7,7 @@ extends Track
 ## Build notes and numbers: docs/design/CITY_01_ENGINE.md.
 
 const FAR_LOD_UPDATE_MS: int = 100
+const FAR_LOD_CUT_M: float = 20.0  ## the eye moved this far since the last LOD2 update: a cut, update now
 const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
 const BUILDING_DIR: String = "res://assets/world/kits/buildings/"
 const PROP_DIR: String = "res://assets/world/kits/props/"
@@ -282,6 +283,7 @@ var roadside: RoadsideRhythm = null  ## the kerb speed references of this build 
 var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprint, transform and log fields
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
+var _far_eye: Vector3 = Vector3.INF
 var _crown_xfs: Array[Transform3D] = []  ## LED crown strips (scaled unit boxes) of the tall first-row buildings
 static var _UNIFORM_RX: RegEx = RegEx.create_from_string(r"uniform\s+\w+\s+(\w+)")
 var _tint_cache: Dictionary = {}  ## "material|owner" -> tinted copy of a window material
@@ -677,12 +679,17 @@ func _process(_delta: float) -> void:
 	if not _signal_lens.is_empty():
 		_update_signals()
 	var now: int = Time.get_ticks_msec()  # wall clock: the draw_breakdown freeze sets time_scale 0
-	if now < _far_next_ms:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var eye: Vector3 = cam.global_position
+	# a camera cut (race start, replay, results orbit, capture views) updates at once: on the timer alone the old
+	# impostors stood over the real buildings for up to FAR_LOD_UPDATE_MS (grey blocks in the Yildirim Low frames)
+	if now < _far_next_ms and eye.distance_squared_to(_far_eye) < FAR_LOD_CUT_M * FAR_LOD_CUT_M:
 		return
 	_far_next_ms = now + FAR_LOD_UPDATE_MS
-	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	if cam != null:
-		update_far_lod(cam.global_position)
+	_far_eye = eye
+	update_far_lod(eye)
 
 
 ## Shows, per batch, the buildings whose LOD2 centre is at least lod1_end_m from eye. Rewrites a batch only when its set changed.

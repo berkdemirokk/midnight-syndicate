@@ -284,7 +284,7 @@
       "default": 0.12
     }
   },
-  "tail_cell": 0,
+  "tail_cell": null,
   "front_plate_material": "M_Trim",
   "tail_pipes": [
     [
